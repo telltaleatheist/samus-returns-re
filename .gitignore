@@ -1,0 +1,13 @@
+# The player's own game files and everything derived from them
+game/
+analysis-output/
+*.3ds
+*.cia
+*.cxi
+code.bin
+exefs/
+romfs/
+
+# Builds
+build/
+build-*/
