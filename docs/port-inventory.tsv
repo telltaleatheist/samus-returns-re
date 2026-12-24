@@ -702,16 +702,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00114258	112	12		33	engine	high	file 33: reads its variable 007711D8			
 001142C8	44	8		33	engine	high	file 33: between 00114258 and 00114534	extern/lua-5.1.4/src/lauxlib.c		
 001142F4	92	4		33	engine	high	file 33: between 00114258 and 00114534	src/game/lua/lua_state.cpp	lua_scripts lua_suite	
-00114350	24	8		33	engine	high	file 33: between 00114258 and 00114534			
-00114368	28	12		33	engine	high	file 33: between 00114258 and 00114534			
-00114384	112	40		33	engine	high	file 33: between 00114258 and 00114534			
+00114350	24	8		33	engine	high	file 33: between 00114258 and 00114534	src/game/script/natives.cpp	script_calls	
+00114368	28	12		33	engine	high	file 33: between 00114258 and 00114534	src/game/script/natives.cpp	script_calls	
+00114384	112	40		33	engine	high	file 33: between 00114258 and 00114534	src/game/script/vector_type.cpp	script_calls	
 001143F4	32	8		33	engine	high	file 33: between 00114258 and 00114534			
-00114414	32	16		33	engine	high	file 33: between 00114258 and 00114534			
+00114414	32	16		33	engine	high	file 33: between 00114258 and 00114534	src/game/script/natives.cpp	script_calls	
 00114434	8			33	engine	high	file 33: between 00114258 and 00114534			
-0011443C	84	28		33	engine	high	file 33: between 00114258 and 00114534			
-00114490	84	28		33	engine	high	file 33: between 00114258 and 00114534			
-001144E4	40	24		33	engine	high	file 33: between 00114258 and 00114534			
-0011450C	40	24		33	engine	high	file 33: between 00114258 and 00114534			
+0011443C	84	28		33	engine	high	file 33: between 00114258 and 00114534	src/game/script/object_type.cpp	script_calls	
+00114490	84	28		33	engine	high	file 33: between 00114258 and 00114534	src/game/script/natives.cpp	script_calls	
+001144E4	40	24		33	engine	high	file 33: between 00114258 and 00114534	src/game/script/natives.cpp	script_calls	
+0011450C	40	24		33	engine	high	file 33: between 00114258 and 00114534	src/game/script/natives.cpp	script_calls	
 00114534	88	12		33	engine	high	file 33: reads its variable 007711D8			
 0011458C	268	4			unknown	none	no evidence	extern/lua-5.1.4/src/lstate.c	lua_scripts lua_suite	
 00114698	272	4			unknown	none	no evidence			
@@ -1025,7 +1025,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001204F8	96				world	weak	related code 0.69, strength 1.0: neighbors			
 00120558	156	12			engine	weak	related code 0.69, strength 1.5: callers			
 001205F4	20	4			engine	weak	related code 0.74, strength 1.5: callers			
-00120608	236	12			unknown	none	no evidence			
+00120608	236	12			unknown	none	no evidence	src/game/script/script_host.cpp	script_calls	
 001206F4	4				unknown	none	no evidence			
 001206F8	4				engine	weak	related code 0.69, strength 1.5: callers			
 001206FC	400	8			enemies	weak	related code 0.69, strength 1.0: neighbors			
@@ -1637,8 +1637,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0012DE0C	28				sdk	high	makes a system call			
 0012DE28	48				sdk	high	makes a system call			
 0012DE58	116				unknown	none	no evidence			
-0012DECC	100	4			engine	weak	related code 0.64, strength 1.5: callers			
-0012DF30	236	8			lua	weak	related code 0.70, strength 1.4: callers, neighbors			
+0012DECC	100	4			engine	weak	related code 0.64, strength 1.5: callers	src/game/script/vector_type.cpp	script_calls	
+0012DF30	236	8			lua	weak	related code 0.70, strength 1.4: callers, neighbors	src/game/script/script_host.cpp	script_calls	
 0012E01C	16				unknown	none	no evidence	extern/lua-5.1.4/src/lapi.c		
 0012E02C	8				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	0012E034
 0012E034	404	48			engine	weak	related code 0.68, strength 2.8: callers	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
@@ -1705,8 +1705,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00134AB4	52				unknown	none	no evidence			
 00134AE8	932	128			world	high	read: starts and ends cutscenes			
 00134E8C	240	4			unknown	none	no evidence			
-00134F7C	652	8			unknown	none	no evidence			
-00135208	480	8			unknown	none	no evidence			
+00134F7C	652	8			unknown	none	no evidence	src/game/script/script_host.cpp	script_calls	
+00135208	480	8			unknown	none	no evidence	src/game/script/script_host.cpp	script_calls	
 001353E8	12	4	returns constant	722	bosses	high	file 722: reads its variable 007912B4			
 001353F4	140	20		852	samus	high	class 00799010: sets its vtable			
 00135480	88			852	samus	high	file 852: between 001353F4 and 00135AA4			
@@ -1730,7 +1730,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001376A0	256	4			unknown	none	no evidence			
 001377A0	336	16			unknown	none	no evidence			
 001378F0	12	4	returns constant	354	enemies	high	file 354: reads its variable 00782EC0			
-001378FC	136	4			unknown	none	no evidence			
+001378FC	136	4			unknown	none	no evidence	src/game/script/delayed_calls.cpp	script_calls	
 00137984	388	16		959	sdk	high	makes a system call			
 00137B08	44	8			sdk	likely	related code 1.00, strength 4.4: neighbors, callers, shared data			
 00137B34	48	4			sdk	high	same code as A Link Between Worlds 001020F0			
@@ -1893,7 +1893,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00142254	156				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
 001422F0	92				lua	weak	related code 0.78, strength 2.0: neighbors	extern/lua-5.1.4/src/lgc.c	lua_scripts lua_suite	
 0014234C	100				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
-001423B0	500	20			lua	weak	related code 0.73, strength 1.2: neighbors			
+001423B0	500	20			lua	weak	related code 0.73, strength 1.2: neighbors	src/game/script/script_host.cpp	script_calls	
 001425A4	144	8			lua	weak	related code 1.00, strength 0.8: neighbors			
 00142634	284				unknown	none	no evidence	extern/lua-5.1.4/src/lgc.c	lua_scripts lua_suite	
 00142750	272				lua	weak	related code 0.62, strength 0.8: neighbors	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
@@ -1966,7 +1966,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0014A814	296	8			world	weak	related code 0.82, strength 1.3: callers, neighbors			
 0014A93C	976	24			world	weak	related code 0.69, strength 2.1: callers, shared data, neighbors			
 0014AD0C	28				unknown	none	no evidence			
-0014AD28	872	8			unknown	none	no evidence			
+0014AD28	872	8			unknown	none	no evidence	src/game/script/script_host.cpp	script_calls	
 0014B090	80	12			world	weak	related code 0.82, strength 1.5: callers			
 0014B0E0	328				unknown	none	no evidence			
 0014B228	284	20			unknown	none	no evidence			
@@ -1994,7 +1994,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0014E030	496				unknown	none	no evidence			
 0014E220	120				unknown	none	no evidence			
 0014E298	136				unknown	none	no evidence			
-0014E320	696				unknown	none	no evidence			
+0014E320	696				unknown	none	no evidence	src/game/script/delayed_calls.cpp	script_calls	
 0014E5D8	348	20		959	sdk	high	file 959: reads its variable 0079CD98			
 0014E734	352	8			sdk	high	same code as A Link Between Worlds 0010EC5C			
 0014E894	56	4			sdk	high	same code as A Link Between Worlds 0010412C			
@@ -2279,7 +2279,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0015BEA0	144	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
 0015BF30	52				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
 0015BF64	320	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lgc.c	lua_scripts lua_suite	
-0015C0A4	172	16			lua	weak	related code 0.84, strength 2.3: neighbors, shared data			
+0015C0A4	172	16			lua	weak	related code 0.84, strength 2.3: neighbors, shared data	src/game/script/script_host.cpp	script_calls	
 0015C150	96				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
 0015C1B0	52				lua	weak	related code 0.82, strength 2.0: neighbors	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
 0015C1E4	240	32			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
@@ -2714,8 +2714,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0017E468	20				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
 0017E47C	76				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
 0017E4C8	1124	52			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldebug.c	lua_scripts lua_suite	
-0017E92C	104	32			lua	likely	related code 0.89, strength 3.2: callers, neighbors			
-0017E994	1492	20			lua	weak	related code 0.74, strength 2.0: neighbors, shared data			
+0017E92C	104	32			lua	likely	related code 0.89, strength 3.2: callers, neighbors	src/game/script/arguments.cpp	script_calls	
+0017E994	1492	20			lua	weak	related code 0.74, strength 2.0: neighbors, shared data	src/game/script/arguments.cpp	script_calls	
 0017EF68	252	16			lua	weak	related code 1.00, strength 1.5: neighbors	extern/lua-5.1.4/src/ldebug.c		
 0017F064	144	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldebug.c	lua_scripts lua_suite	
 0017F0F4	116				lua	likely	related code 1.00, strength 3.5: neighbors, callers	extern/lua-5.1.4/src/lstring.c	lua_scripts lua_suite	
@@ -2729,7 +2729,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0017F32C	80				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
 0017F37C	24	4			lua	weak	related code 0.82, strength 2.0: neighbors			
 0017F394	196				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
-0017F458	96	20			lua	likely	related code 0.91, strength 2.9: neighbors, callers			
+0017F458	96	20			lua	likely	related code 0.91, strength 2.9: neighbors, callers	src/game/script/arguments.cpp	script_calls	
 0017F4B8	88				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldo.c	lua_scripts lua_suite	
 0017F510	32				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
 0017F530	80				unknown	none	no evidence			
@@ -2780,7 +2780,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00183D9C	228				world	likely	called only by 001761BC and what it calls			
 00183E80	240				world	weak	related code 0.64, strength 1.0: neighbors			
 00183F70	252	16			world	weak	related code 0.63, strength 1.4: callers, neighbors			
-0018406C	120	4			unknown	none	no evidence			
+0018406C	120	4			unknown	none	no evidence	src/game/script/script_host.cpp	script_calls	
 001840E4	364	4			engine	weak	related code 0.74, strength 2.0: callees			
 00184250	688				unknown	none	no evidence			
 00184500	28				unknown	none	no evidence			
@@ -2938,7 +2938,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00191130	32				sdk	weak	related code 0.64, strength 0.9: callers			
 00191150	160	4			sdk	weak	related code 0.84, strength 3.1: callers, shared data			
 001911F0	28				unknown	none	no evidence			
-0019120C	156				unknown	none	no evidence			
+0019120C	156				unknown	none	no evidence	src/game/script/script_host.cpp	script_calls	
 001912A8	100				engine	high	read: makes a string	src/game/base/string.h String	string_new_001912A8	
 0019130C	168				engine	weak	related code 0.72, strength 1.5: neighbors, callers			
 001913B4	12				unknown	none	no evidence			001913C0
@@ -3232,7 +3232,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A3444	100				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
 001A34A8	700	72			unknown	none	no evidence	extern/lua-5.1.4/src/lauxlib.c		
 001A3764	48				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
-001A3794	132	4			lua	likely	related code 0.88, strength 3.7: callers, neighbors			
+001A3794	132	4			lua	likely	related code 0.88, strength 3.7: callers, neighbors	src/game/script/vector_type.cpp	script_calls	
 001A3818	36				lua	weak	related code 0.77, strength 1.5: neighbors	extern/lua-5.1.4/src/lapi.c		
 001A383C	172	44			lua	weak	related code 1.00, strength 1.5: neighbors	extern/lua-5.1.4/src/ldo.c		
 001A38E8	108	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldo.c	lua_scripts lua_suite	
@@ -3730,7 +3730,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001C3B2C	36				sdk	high	same code as A Link Between Worlds 0010639C			
 001C3B50	64				unknown	none	no evidence			
 001C3B90	28				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
-001C3BAC	224				unknown	none	no evidence			
+001C3BAC	224				unknown	none	no evidence	src/game/script/script_host.cpp	script_calls	
 001C3C8C	76	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
 001C3CD8	60	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
 001C3D14	372	12			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldebug.c	lua_scripts lua_suite	
@@ -4126,7 +4126,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001DDC44	372	40			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lundump.c	lua_scripts lua_shipped lua_suite	
 001DDDB8	728	28			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lvm.c	lua_scripts lua_suite	
 001DE090	424	8			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lparser.c	lua_scripts lua_suite	
-001DE238	256	8			unknown	none	no evidence			
+001DE238	256	8			unknown	none	no evidence	src/game/script/script_host.cpp	script_calls	
 001DE338	268	24			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lobject.c	lua_scripts lua_suite	
 001DE444	640				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lstring.c	lua_scripts lua_suite	
 001DE6C4	5768	280			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lvm.c	lua_scripts lua_suite	
@@ -4441,7 +4441,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001F088C	84				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lzio.c	lua_scripts lua_suite	
 001F08E0	140	72			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldebug.c	lua_scripts lua_suite	
 001F096C	84	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltm.c	lua_scripts lua_suite	
-001F09C0	356	48			lua	weak	related code 0.76, strength 2.3: neighbors, callers			
+001F09C0	356	48			lua	weak	related code 0.76, strength 2.3: neighbors, callers	src/game/script/arguments.cpp	script_calls	
 001F0B24	176				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lfunc.c	lua_scripts lua_suite	
 001F0BD4	36	12			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldebug.c	lua_scripts lua_suite	
 001F0BF8	36	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltable.c	lua_scripts lua_suite	
@@ -4626,7 +4626,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001FF8E4	80	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltable.c	lua_scripts lua_suite	
 001FF934	260				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lstring.c	lua_scripts lua_suite	
 001FFA38	144				lua	weak	related code 0.73, strength 1.5: neighbors			001FFAC8
-001FFAC8	2776	8			lua	likely	related code 1.00, strength 3.0: neighbors, callers			
+001FFAC8	2776	8			lua	likely	related code 1.00, strength 3.0: neighbors, callers	src/game/script/arguments.cpp	script_calls	
 002005A0	720	24			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lundump.c	lua_scripts lua_shipped lua_suite	
 00200870	80				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lvm.c	lua_scripts lua_suite	
 002008C0	1564	8			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lgc.c	lua_scripts lua_suite	
@@ -4751,9 +4751,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0020D4B8	156	8			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
 0020D554	140				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lobject.c	lua_scripts lua_suite	
 0020D5E0	772	88			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/llex.c	lua_scripts lua_suite	
-0020D8E4	132	4			lua	likely	related code 0.89, strength 4.2: callers, neighbors			
+0020D8E4	132	4			lua	likely	related code 0.89, strength 4.2: callers, neighbors	src/game/script/arguments.cpp	script_calls	
 0020D968	132	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
-0020D9EC	288	12			lua	weak	related code 0.75, strength 3.8: callers, neighbors			
+0020D9EC	288	12			lua	weak	related code 0.75, strength 3.8: callers, neighbors	src/game/script/arguments.cpp	script_calls	
 0020DB0C	72	12			unknown	none	no evidence			
 0020DB54	880	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltable.c	lua_scripts lua_suite	
 0020DEC4	1120	36			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltable.c	lua_scripts lua_suite	
@@ -5085,21 +5085,21 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00220150	28	8		1137	sdk	high	file 1137: reads its variable 007C59A4			
 0022016C	140				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/ldump.c	lua_scripts lua_shipped lua_suite	
 002201F8	88	8			lua	high	in the script function table 006C7E18			
-00220250	44	4			lua	high	in the script function table 006C6BE8			
-0022027C	8				lua	high	in the script function table 006C6BE8			
-00220284	124	8			lua	high	in the script function table 006C6BE8			
+00220250	44	4			lua	high	in the script function table 006C6BE8	src/game/script/delayed_calls.cpp	script_calls	
+0022027C	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
+00220284	124	8			lua	high	in the script function table 006C6BE8	src/game/script/delayed_calls.cpp	script_calls	
 00220300	40	4			lua	likely	related code 1.00, strength 2.0: neighbors			
 00220328	232	12			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
 00220410	64	4			lua	likely	related code 1.00, strength 2.8: callers, neighbors	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
 00220450	296	76			lua	weak	related code 0.69, strength 1.5: neighbors	src/game/lua/lua_state.cpp	lua_scripts lua_suite	
 00220578	124	4			lua	weak	related code 0.77, strength 1.5: neighbors	extern/lua-5.1.4/src/lauxlib.c		
-002205F4	196	4			lua	high	in the script function table 006C829C			
-002206B8	244	32			lua	high	in the script function table 006C829C			
-002207AC	184	4			lua	likely	related code 1.00, strength 3.0: neighbors, callers			
-00220864	112	4			lua	likely	related code 1.00, strength 3.0: neighbors, callers			
-002208D4	236	28			lua	high	in the script function table 006C829C			
-002209C0	196	4			lua	high	in the script function table 006C829C			
-00220A84	120	4			lua	high	in the script function table 006C829C			
+002205F4	196	4			lua	high	in the script function table 006C829C	src/game/script/vector_type.cpp	script_calls	
+002206B8	244	32			lua	high	in the script function table 006C829C	src/game/script/vector_type.cpp	script_calls	
+002207AC	184	4			lua	likely	related code 1.00, strength 3.0: neighbors, callers	src/game/script/vector_type.cpp	script_calls	
+00220864	112	4			lua	likely	related code 1.00, strength 3.0: neighbors, callers	src/game/script/vector_type.cpp	script_calls	
+002208D4	236	28			lua	high	in the script function table 006C829C	src/game/script/vector_type.cpp	script_calls	
+002209C0	196	4			lua	high	in the script function table 006C829C	src/game/script/vector_type.cpp	script_calls	
+00220A84	120	4			lua	high	in the script function table 006C829C	src/game/script/vector_type.cpp	script_calls	
 00220AFC	112				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
 00220B6C	128				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
 00220BEC	536	72			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldo.c	lua_scripts lua_suite	
@@ -5111,8 +5111,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00220F04	188				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
 00220FC0	1468	136			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
 0022157C	252	16			lua	high	in the script function table 006C7E18			
-00221678	44	4			lua	high	in the script function table 006C6BE8			
-002216A4	108	8			lua	high	in the script function table 006C6BE8			
+00221678	44	4			lua	high	in the script function table 006C6BE8	src/game/script/delayed_calls.cpp	script_calls	
+002216A4	108	8			lua	high	in the script function table 006C6BE8	src/game/script/script_host.cpp	script_calls	
 00221710	140	16			lua	high	in the script function table 006C6BE8			
 0022179C	112	20			lua	high	in the script function table 006C6BE8			
 0022180C	56	48			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c		
@@ -5127,7 +5127,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00221B38	248	28			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
 00221C30	104				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
 00221C98	92				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lundump.c	lua_scripts lua_shipped lua_suite	
-00221CF4	148	12			lua	likely	related code 1.00, strength 3.5: neighbors, callers			
+00221CF4	148	12			lua	likely	related code 1.00, strength 3.5: neighbors, callers	src/game/script/vector_type.cpp	script_calls	
 00221D88	116				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
 00221DFC	64				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
 00221E3C	124				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
@@ -5143,17 +5143,17 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00222898	112	12			lua	high	in the script function table 006C6BE8			
 00222908	200	16			lua	high	in the script function table 006C6BE8			
 002229D0	28	4			lua	high	in the script function table 006C6BE8			
-002229EC	16	4			lua	high	in the script function table 006C6BE8			
-002229FC	16	4			lua	high	in the script function table 006C6BE8			
-00222A0C	48	4			lua	high	in the script function table 006C6BE8			
+002229EC	16	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
+002229FC	16	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
+00222A0C	48	4			lua	high	in the script function table 006C6BE8	src/game/script/script_host.cpp	script_calls	
 00222A3C	192	16			lua	high	in the script function table 006C6BE8			
 00222AFC	104	8			lua	high	in the script function table 006C6BE8			
 00222B64	32	4			lua	high	in the script function table 006C6BE8			
-00222B84	72	4			lua	weak	related code 0.83, strength 3.4: neighbors, callers			
+00222B84	72	4			lua	weak	related code 0.83, strength 3.4: neighbors, callers	src/game/script/arguments.cpp	script_calls	
 00222BCC	128	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
 00222C4C	372	104			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
 00222DC0	456	72			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
-00222F88	220	4			lua	likely	related code 1.00, strength 3.0: neighbors, callers			
+00222F88	220	4			lua	likely	related code 1.00, strength 3.0: neighbors, callers	src/game/script/vector_type.cpp	script_calls	
 00223064	200	16			lua	likely	related code 1.00, strength 3.5: neighbors, callers			
 0022312C	80	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
 0022317C	12				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
@@ -5163,11 +5163,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002233F4	8				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	002233FC
 002233FC	584	12			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
 00223644	356				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/ldump.c	lua_scripts lua_shipped lua_suite	
-002237A8	44	4			lua	high	in the script function table 006C6BE8			
+002237A8	44	4			lua	high	in the script function table 006C6BE8	src/game/script/delayed_calls.cpp	script_calls	
 002237D4	32	4			lua	high	in the script function table 006C6BE8			
-002237F4	16	4			lua	high	in the script function table 006C6BE8			
+002237F4	16	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 00223804	404	68			lua	high	in the script function table 006C6BE8			
-00223998	48	4			lua	high	in the script function table 006C6BE8			
+00223998	48	4			lua	high	in the script function table 006C6BE8	src/game/script/script_host.cpp		
 002239C8	36	4			lua	high	in the script function table 006C6BE8			
 002239EC	328	36			lua	high	in the script function table 006C6BE8			
 00223B34	64	12			lua	high	in the script function table 006C6BE8			
@@ -5184,18 +5184,18 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00224590	20				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
 002245A4	188	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
 00224660	64	16			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
-002246A0	104	4			lua	likely	related code 1.00, strength 3.5: neighbors, callers			
+002246A0	104	4			lua	likely	related code 1.00, strength 3.5: neighbors, callers	src/game/script/vector_type.cpp	script_calls	
 00224708	380				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lvm.c	lua_scripts lua_suite	
 00224884	64				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
 002248C4	120	28			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
 0022493C	36	12			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltablib.c	lua_scripts lua_suite	
 00224960	284	44			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
-00224A7C	8				lua	high	in the script function table 006C6B3C			
+00224A7C	8				lua	high	in the script function table 006C6B3C	src/game/script/natives_blackboards.cpp	script_calls	
 00224A84	28	4			lua	high	in the script function table 006C7E18			
 00224AA0	88	8			lua	high	in the script function table 006C7E18			
 00224AF8	48	4			lua	high	in the script function table 006C7E18			
-00224B28	8				lua	high	in the script function table 006C6BE8			
-00224B30	88	8			lua	high	in the script function table 006C6BE8			
+00224B28	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
+00224B30	88	8			lua	high	in the script function table 006C6BE8	src/game/script/delayed_calls.cpp	script_calls	
 00224B88	32	4			lua	high	in the script function table 006C6BE8			
 00224BA8	40	4			lua	high	in the script function table 006C6BE8			
 00224BD0	64	8			lua	high	in the script function table 006C6BE8			
@@ -5203,16 +5203,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00224C84	144	12			lua	high	in the script function table 006C6BE8			
 00224D14	48	4			lua	high	in the script function table 006C6BE8			
 00224D44	156	12			lua	high	in the script function table 006C6BE8			
-00224DE0	16	4			lua	high	in the script function table 006C6BE8			
-00224DF0	16	4			lua	high	in the script function table 006C6BE8			
-00224E00	16	4			lua	high	in the script function table 006C6BE8			
+00224DE0	16	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
+00224DF0	16	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
+00224E00	16	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 00224E10	264	16			lua	high	in the script function table 006C6BE8			
 00224F18	148	16			lua	high	in the script function table 006C6BE8			
 00224FAC	480	48			lua	high	in the script function table 006C6BE8			
 0022518C	44	8			lua	high	in the script function table 006C6BE8			
-002251B8	40				lua	likely	related code 1.00, strength 9.9: callers, neighbors			
+002251B8	40				lua	likely	related code 1.00, strength 9.9: callers, neighbors	src/game/script/arguments.cpp	script_calls	
 002251E0	452	4			lua	likely	related code 1.00, strength 2.3: callers, neighbors			
-002253A4	1636	4			lua	likely	related code 1.00, strength 3.8: neighbors, callers			
+002253A4	1636	4			lua	likely	related code 1.00, strength 3.8: neighbors, callers	src/game/script/arguments.cpp	script_calls	
 00225A08	32				lua	likely	related code 1.00, strength 4.8: callers, neighbors			
 00225A28	220	68			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
 00225B04	32				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
@@ -5232,7 +5232,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00226B40	156	12			lua	high	in the script function table 006C6BE8			
 00226BDC	284	20			lua	high	in the script function table 006C6BE8			
 00226CF8	232	16			lua	high	in the script function table 006C6BE8			
-00226DE0	8				lua	high	in the script function table 006C6BE8			
+00226DE0	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 00226DE8	64	4			lua	high	in the script function table 006C6BE8			
 00226E28	40	8			lua	high	in the script function table 006C6BE8			
 00226E50	160	16			lua	high	in the script function table 006C6BE8			
@@ -5245,9 +5245,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00227208	188	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
 002272C4	180				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
 00227378	76				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
-002273C4	616	56			lua	high	in the script function table 006C829C			
-0022762C	332	52			lua	high	in the script function table 006C829C			
-00227778	172	28			lua	high	in the script function table 006C829C			
+002273C4	616	56			lua	high	in the script function table 006C829C	src/game/script/vector_type.cpp	script_calls	
+0022762C	332	52			lua	high	in the script function table 006C829C	src/game/script/vector_type.cpp	script_calls	
+00227778	172	28			lua	high	in the script function table 006C829C	src/game/script/vector_type.cpp	script_calls	
 00227824	48				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
 00227854	24				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lmathlib.c	lua_scripts	
 0022786C	36	4			lua	high	in the script function table 006C6B3C			
@@ -5262,7 +5262,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002281BC	128	12			lua	high	in the script function table 006C6BE8			
 0022823C	92	8			lua	high	in the script function table 006C6BE8			
 00228298	84	8			lua	high	in the script function table 006C6BE8			
-002282EC	8				lua	high	in the script function table 006C6BE8			
+002282EC	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 002282F4	16				lua	high	in the script function table 006C6BE8			
 00228304	16				lua	high	in the script function table 006C6BE8			
 00228314	92	4			lua	high	in the script function table 006C6BE8			
@@ -5272,7 +5272,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00228470	136	12			lua	high	in the script function table 006C6BE8			
 002284F8	240	24			lua	high	in the script function table 006C6BE8			
 002285E8	48	4			lua	high	in the script function table 006C6BE8			
-00228618	616	120			lua	likely	related code 1.00, strength 3.8: neighbors, callers			
+00228618	616	120			lua	likely	related code 1.00, strength 3.8: neighbors, callers	src/game/script/object_type.cpp	script_calls	
 00228880	400	24			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
 00228A10	1444	72			lua	high	in the script function table 006C7E18			
 00228FB4	260	12			lua	high	in the script function table 006C7E18			
@@ -5292,7 +5292,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0022993C	48	8			lua	high	in the script function table 006C6BE8			
 0022996C	36	12			lua	high	in the script function table 006C6BE8			
 00229990	120	12			lua	high	in the script function table 006C6BE8			
-00229A08	16	4			lua	high	in the script function table 006C6BE8			
+00229A08	16	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 00229A18	152	16			lua	high	in the script function table 006C6BE8			
 00229AB0	400	24			lua	high	in the script function table 006C6BE8			
 00229C40	148	16			lua	high	in the script function table 006C6BE8			
@@ -5307,9 +5307,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0022A244	92	12			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
 0022A2A0	208	72			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
 0022A370	108				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
-0022A3DC	276	36			lua	high	in the script function table 006C6B0C			
-0022A4F0	132	4			lua	high	in the script function table 006C6B0C			
-0022A574	216	4			lua	likely	related code 0.94, strength 3.4: neighbors, callers			
+0022A3DC	276	36			lua	high	in the script function table 006C6B0C	src/game/script/object_type.cpp	script_calls	
+0022A4F0	132	4			lua	high	in the script function table 006C6B0C	src/game/script/object_type.cpp	script_calls	
+0022A574	216	4			lua	likely	related code 0.94, strength 3.4: neighbors, callers	src/game/script/delayed_calls.cpp	script_calls	
 0022A64C	572				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
 0022A888	36	4			lua	weak	related code 0.75, strength 2.0: neighbors			
 0022A8AC	1080	40			lua	high	in the script function table 006C6B3C			
@@ -5331,17 +5331,17 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0022BAE8	76	12			lua	high	in the script function table 006C6BE8			
 0022BB34	64	12			lua	high	in the script function table 006C6BE8			
 0022BB74	52	4			lua	high	in the script function table 006C6BE8			
-0022BBA8	8				lua	high	in the script function table 006C6BE8			
+0022BBA8	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0022BBB0	64	4			lua	high	in the script function table 006C6BE8			
-0022BBF0	144	8			lua	high	in the script function table 006C6BE8			
+0022BBF0	144	8			lua	high	in the script function table 006C6BE8	src/game/script/script_host.cpp	script_calls	
 0022BC80	48	8			lua	high	in the script function table 006C6BE8			
-0022BCB0	8				lua	high	in the script function table 006C6BE8			
-0022BCB8	8				lua	high	in the script function table 006C6BE8			
+0022BCB0	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
+0022BCB8	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0022BCC0	156	12			lua	high	in the script function table 006C6BE8			
 0022BD5C	240	12			lua	high	in the script function table 006C6BE8			
 0022BE4C	144	12			lua	high	in the script function table 006C6BE8			
-0022BEDC	8				lua	high	in the script function table 006C6BE8			
-0022BEE4	1076	16			lua	likely	related code 0.90, strength 4.6: callers, neighbors, shared data			
+0022BEDC	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
+0022BEE4	1076	16			lua	likely	related code 0.90, strength 4.6: callers, neighbors, shared data	src/game/script/delayed_calls.cpp	script_calls	
 0022C318	28	4			lua	high	in the script function table 006C7E18			
 0022C334	116	8			lua	high	in the script function table 006C7E18			
 0022C3A8	24	8			lua	high	in the script function table 006C6BE8			
@@ -5351,7 +5351,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0022C4B0	188	24			lua	high	in the script function table 006C6BE8			
 0022C56C	20	4			lua	high	in the script function table 006C6BE8			
 0022C580	192	16			lua	high	in the script function table 006C6BE8			
-0022C640	8				lua	high	in the script function table 006C6BE8			
+0022C640	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0022C648	136	12			lua	high	in the script function table 006C6BE8			
 0022C6D0	100	16			lua	high	in the script function table 006C6BE8			
 0022C734	76	8			lua	high	in the script function table 006C6BE8			
@@ -5365,7 +5365,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0022CCE4	68	8			lua	high	in the script function table 006C6BE8			
 0022CD28	56	12			lua	high	in the script function table 006C6BE8			
 0022CD60	264	24			lua	high	in the script function table 006C6BE8			
-0022CE68	124	8			lua	high	in the script function table 006C6BE8			
+0022CE68	124	8			lua	high	in the script function table 006C6BE8	src/game/script/script_host.cpp	script_calls	
 0022CEE4	92	8			lua	high	in the script function table 006C6BE8			
 0022CF40	84	8			lua	high	in the script function table 006C6BE8			
 0022CF94	88	8			lua	high	in the script function table 006C6BE8			
@@ -5373,7 +5373,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0022D04C	68	12			lua	high	in the script function table 006C6BE8			
 0022D090	292	16			lua	high	in the script function table 006C6BE8			
 0022D1B4	88	8			lua	high	in the script function table 006C6BE8			
-0022D20C	8				lua	high	in the script function table 006C6BE8			
+0022D20C	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0022D214	204	20			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
 0022D2E0	276	36			lua	high	in the script function table 006C6BA4			
 0022D3F4	132	4			lua	high	in the script function table 006C6BA4			
@@ -5385,7 +5385,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0022D76C	8				lua	high	in the script function table 006C6BE8			
 0022D774	72	8			lua	high	in the script function table 006C6BE8			
 0022D7BC	32	4			lua	high	in the script function table 006C6BE8			
-0022D7DC	8				lua	high	in the script function table 006C6BE8			
+0022D7DC	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0022D7E4	96	8			lua	high	in the script function table 006C6BE8			
 0022D844	72	8			lua	high	in the script function table 006C6BE8			
 0022D88C	32	4			lua	high	in the script function table 006C6BE8			
@@ -5395,20 +5395,20 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0022D938	204	20			lua	high	in the script function table 006C6BE8			
 0022DA04	48	8			lua	high	in the script function table 006C6BE8			
 0022DA34	128	4			lua	high	in the script function table 006C6BE8			
-0022DAB4	8				lua	high	in the script function table 006C6BE8			
-0022DABC	8				lua	high	in the script function table 006C6BE8			
-0022DAC4	64	4			lua	high	in the script function table 006C6BE8			
+0022DAB4	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
+0022DABC	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
+0022DAC4	64	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0022DB04	248	36		873	lua	high	in the script function table 006C6BE8			
-0022DBFC	8				lua	high	in the script function table 006C6BE8			
+0022DBFC	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0022DC04	264	28			lua	high	in the script function table 006C6BE8			
 0022DD0C	504	40			lua	high	in the script function table 006C6BE8			
 0022DF04	492	40			lua	high	in the script function table 006C6BE8			
 0022E0F0	192	16			lua	high	in the script function table 006C6BE8			
-0022E1B0	8				lua	high	in the script function table 006C6BE8			
-0022E1B8	8				lua	high	in the script function table 006C6BE8			
-0022E1C0	8				lua	high	in the script function table 006C6BE8			
+0022E1B0	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
+0022E1B8	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
+0022E1C0	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0022E1C8	292	16			lua	high	in the script function table 006C6BE8			
-0022E2EC	8				lua	high	in the script function table 006C6BE8			
+0022E2EC	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0022E2F4	128	8			lua	high	in the script function table 006C6BE8			
 0022E374	296	20			lua	high	in the script function table 006C6BE8			
 0022E49C	480	28			lua	high	in the script function table 006C6BE8			
@@ -5436,15 +5436,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0022FBD4	100	16			lua	high	in the script function table 006C6BE8			
 0022FC38	36	8			lua	high	in the script function table 006C6BE8			
 0022FC5C	84	8			lua	high	in the script function table 006C6BE8			
-0022FCB0	16	4			lua	high	in the script function table 006C6BE8			
+0022FCB0	16	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0022FCC0	88	8			lua	high	in the script function table 006C6BE8			
 0022FD18	196	16			lua	high	in the script function table 006C6BE8			
 0022FDDC	172	16			lua	high	in the script function table 006C6BE8			
-0022FE88	76	4			lua	high	in the script function table 006C6BE8			
-0022FED4	228	12			lua	high	in the script function table 006C6BE8			
+0022FE88	76	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
+0022FED4	228	12			lua	high	in the script function table 006C6BE8	src/game/script/script_host.cpp	script_calls	
 0022FFB8	540	40			lua	high	in the script function table 006C6BE8			
 002301D4	64	8			lua	high	in the script function table 006C6BE8			
-00230214	16	4			lua	high	in the script function table 006C6BE8			
+00230214	16	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 00230224	164	12			lua	high	in the script function table 006C6BE8			
 002302C8	164	12			lua	high	in the script function table 006C6BE8			
 0023036C	108	12			lua	high	in the script function table 006C6BE8			
@@ -5453,14 +5453,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023055C	92	20			lua	high	in the script function table 006C6BE8			
 002305B8	88	12			lua	high	in the script function table 006C6BE8			
 00230610	1128	4			unknown	none	no evidence			
-00230A78	8				lua	high	in the script function table 006C80A8			
+00230A78	8				lua	high	in the script function table 006C80A8	src/game/script/natives_blackboards.cpp	script_calls	
 00230A80	148	12			lua	high	in the script function table 006C6B3C			
 00230B14	552	16			lua	high	in the script function table 006C7E18			
 00230D3C	652	28			lua	high	in the script function table 006C7E18			
 00230FC8	124	12			lua	high	in the script function table 006C7E18			
 00231044	216	28			lua	high	in the script function table 006C7E18			
 0023111C	172	16			lua	high	in the script function table 006C7E18			
-002311C8	8				lua	high	in the script function table 006C7E18			
+002311C8	8				lua	high	in the script function table 006C7E18	src/game/script/natives_gui.cpp	script_calls	
 002311D0	36	4			lua	high	in the script function table 006C7E18			
 002311F4	112	8			lua	high	in the script function table 006C6BE8			
 00231264	3016	104			lua	high	in the script function table 006C6BE8			
@@ -5471,15 +5471,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00231FA4	56	8			lua	high	in the script function table 006C6BE8			
 00231FDC	192	16			lua	high	in the script function table 006C6BE8			
 0023209C	88	12			lua	high	in the script function table 006C6BE8			
-002320F4	16	4			lua	high	in the script function table 006C6BE8			
+002320F4	16	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 00232104	184	12			lua	high	in the script function table 006C6BE8			
 002321BC	184	12			lua	high	in the script function table 006C6BE8			
 00232274	148	12			lua	high	in the script function table 006C6BE8			
 00232308	148	12			lua	high	in the script function table 006C6BE8			
 0023239C	28	4			lua	high	in the script function table 006C6BE8			
-002323B8	8				lua	high	in the script function table 006C6BE8			
-002323C0	8				lua	high	in the script function table 006C6BE8			
-002323C8	8				lua	high	in the script function table 006C6BE8			
+002323B8	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
+002323C0	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
+002323C8	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 002323D0	104	8			lua	high	in the script function table 006C6BE8			
 00232438	812	220			lua	high	in the script function table 006C6BE8			
 00232764	176	16			lua	high	in the script function table 006C6BE8			
@@ -5488,7 +5488,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002328E0	424	36			lua	high	in the script function table 006C6BE8			
 00232A88	112	16			lua	high	in the script function table 006C6BE8			
 00232AF8	80	8			lua	high	in the script function table 006C6BE8			
-00232B48	8				lua	high	in the script function table 006C6BE8			
+00232B48	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 00232B50	48	8			lua	high	in the script function table 006C6BE8			
 00232B80	64	4			lua	high	in the script function table 006C6BE8			
 00232BC0	272	32			lua	high	in the script function table 006C6BE8			
@@ -5496,19 +5496,19 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00232DE8	68	4			lua	high	in the script function table 006C6BE8			
 00232E2C	156	12			lua	high	in the script function table 006C6BE8			
 00232EC8	28	4			lua	high	in the script function table 006C6BE8			
-00232EE4	8				lua	high	in the script function table 006C6BE8			
-00232EEC	8				lua	high	in the script function table 006C6BE8			
+00232EE4	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
+00232EEC	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 00232EF4	192	16			lua	high	in the script function table 006C6BE8			
 00232FB4	212	16			lua	high	in the script function table 006C6BE8			
 00233088	252	12			lua	high	in the script function table 006C6BE8			
-00233184	8				lua	high	in the script function table 006C6BE8			
+00233184	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0023318C	112	8			lua	high	in the script function table 006C6BE8			
 002331FC	340	32			lua	high	in the script function table 006C6BE8			
 00233350	480	52			lua	high	in the script function table 006C6BE8			
 00233530	48	8			lua	high	in the script function table 006C6BE8			
 00233560	100	16			lua	high	in the script function table 006C6BE8			
 002335C4	52	4			lua	high	in the script function table 006C80A8			
-002335F8	8				lua	high	in the script function table 006C80F0			
+002335F8	8				lua	high	in the script function table 006C80F0	src/game/script/natives_blackboards.cpp	script_calls	
 00233600	96	20			lua	likely	related code 1.00, strength 2.0: neighbors			
 00233660	524	16			lua	high	in the script function table 006C7E18			
 0023386C	224	64			lua	high	in the script function table 006C7E18			
@@ -5526,7 +5526,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00233ED4	240	16			lua	high	in the script function table 006C6BE8			
 00233FC4	116	12			lua	high	in the script function table 006C6BE8			
 00234038	48	4			lua	high	in the script function table 006C6BE8			
-00234068	16	4			lua	high	in the script function table 006C6BE8			
+00234068	16	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 00234078	64	8			lua	high	in the script function table 006C6BE8			
 002340B8	116	12			lua	high	in the script function table 006C6BE8			
 0023412C	336	36			lua	high	in the script function table 006C6BE8			
@@ -5543,10 +5543,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002349B8	80	8			lua	high	in the script function table 006C6BE8			
 00234A08	336	48			lua	high	in the script function table 006C6BE8			
 00234B58	36	4			lua	high	in the script function table 006C80A8			
-00234B7C	868	68			lua	high	in the script function table 006C6B0C			
-00234EE0	204	36			lua	high	in the script function table 006C6B0C			
+00234B7C	868	68			lua	high	in the script function table 006C6B0C	src/game/script/object_type.cpp	script_calls	
+00234EE0	204	36			lua	high	in the script function table 006C6B0C	src/game/script/object_type.cpp	script_calls	
 00234FAC	36	4			lua	weak	related code 0.75, strength 2.0: neighbors			
-00234FD0	504	56			lua	likely	related code 1.00, strength 3.0: neighbors, callers			
+00234FD0	504	56			lua	likely	related code 1.00, strength 3.0: neighbors, callers	src/game/script/object_type.cpp	script_calls	
 002351C8	232	40			lua	high	in the script function table 006C6B3C			
 002352B0	280	12			lua	high	in the script function table 006C7E18			
 002353C8	44	4			lua	high	in the script function table 006C7E18			
@@ -5565,7 +5565,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00235DEC	68	8			lua	high	in the script function table 006C6BE8			
 00235E30	272	12			lua	high	in the script function table 006C6BE8			
 00235F40	320	24			lua	high	in the script function table 006C6BE8			
-00236080	8				lua	high	in the script function table 006C6BE8			
+00236080	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 00236088	64	4			lua	high	in the script function table 006C6BE8			
 002360C8	60	4			lua	high	in the script function table 006C6BE8			
 00236104	156	8			lua	high	in the script function table 006C6BE8			
@@ -5592,7 +5592,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00237178	156	12			lua	high	in the script function table 006C6BE8			
 00237214	124	16			lua	high	in the script function table 006C6BE8			
 00237290	72	12			lua	high	in the script function table 006C6BE8			
-002372D8	8				lua	high	in the script function table 006C6BE8			
+002372D8	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 002372E0	280	16			lua	high	in the script function table 006C6BE8			
 002373F8	576	12			lua	high	in the script function table 006C6BE8			
 00237638	60	8			lua	high	in the script function table 006C6BE8			
@@ -5601,16 +5601,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00237714	36	4			lua	high	in the script function table 006C6BE8			
 00237738	64	4			lua	high	in the script function table 006C6BE8			
 00237778	188	16			lua	high	in the script function table 006C6BE8			
-00237834	8				lua	high	in the script function table 006C6BE8			
-0023783C	16	4			lua	high	in the script function table 006C6BE8			
+00237834	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
+0023783C	16	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0023784C	72	12			lua	high	in the script function table 006C6BE8			
-00237894	8				lua	high	in the script function table 006C6BE8			
+00237894	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0023789C	208	16			lua	high	in the script function table 006C6BE8			
 0023796C	88	8			lua	high	in the script function table 006C6BE8			
 002379C4	64	4			lua	high	in the script function table 006C6BE8			
 00237A04	1884	64			lua	high	in the script function table 006C6BE8			
 00238160	60	4			lua	high	in the script function table 006C6BE8			
-0023819C	16	4			lua	high	in the script function table 006C6BE8			
+0023819C	16	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 002381AC	1080	40			lua	high	in the script function table 006C80A8			
 002385E4	2060	16			lua	high	in the script function table 006C80A8			
 00238DF0	204	24			lua	likely	related code 0.96, strength 5.4: callers, neighbors			
@@ -5618,7 +5618,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00239544	1828	112			lua	high	in the script function table 006C6BA4			
 00239C68	268	8			lua	likely	related code 1.00, strength 3.5: neighbors, callers			
 00239D74	104	4			lua	high	in the script function table 006C7E18			
-00239DDC	8				lua	high	in the script function table 006C7E18			
+00239DDC	8				lua	high	in the script function table 006C7E18	src/game/script/natives_gui.cpp	script_calls	
 00239DE4	108	4			lua	high	in the script function table 006C7E18			
 00239E50	720	28			lua	high	in the script function table 006C6BE8			
 0023A120	84	20			lua	high	in the script function table 006C6BE8			
@@ -5626,13 +5626,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023A1CC	236	12			lua	high	in the script function table 006C6BE8			
 0023A2B8	104	8			lua	high	in the script function table 006C6BE8			
 0023A320	280	12			lua	high	in the script function table 006C6BE8			
-0023A438	8				lua	high	in the script function table 006C6BE8			
+0023A438	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0023A440	348	72			lua	high	in the script function table 006C6BE8			
 0023A59C	40	8			lua	high	in the script function table 006C6BE8			
 0023A5C4	136	12			lua	high	in the script function table 006C6BE8			
 0023A64C	52	8			lua	high	in the script function table 006C6BE8			
 0023A680	408	32			lua	high	in the script function table 006C6BE8			
-0023A818	192	12			lua	high	in the script function table 006C6BE8			
+0023A818	192	12			lua	high	in the script function table 006C6BE8	src/game/script/script_host.cpp	script_calls	
 0023A8D8	248	20			lua	high	in the script function table 006C6BE8			
 0023A9D0	48	8			lua	high	in the script function table 006C6BE8			
 0023AA00	76	8			lua	high	in the script function table 006C6BE8			
@@ -5663,7 +5663,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023C578	88	24			lua	high	in the script function table 006C6BE8			
 0023C5D0	236	12			lua	high	in the script function table 006C6BE8			
 0023C6BC	148	12			lua	high	in the script function table 006C6BE8			
-0023C750	8				lua	high	in the script function table 006C6BE8			
+0023C750	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0023C758	104	12			lua	high	in the script function table 006C6BE8			
 0023C7C0	48	8			lua	high	in the script function table 006C6BE8			
 0023C7F0	860	104			lua	high	in the script function table 006C6BE8			
@@ -5673,7 +5673,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023CC4C	384	36			lua	high	in the script function table 006C6BE8			
 0023CDCC	32	4			lua	high	in the script function table 006C6BE8			
 0023CDEC	268	16			lua	high	in the script function table 006C6BE8			
-0023CEF8	64	4			lua	high	in the script function table 006C6BE8			
+0023CEF8	64	4			lua	high	in the script function table 006C6BE8	src/game/script/script_host.cpp	script_calls	
 0023CF38	36	4			lua	high	in the script function table 006C6BE8			
 0023CF5C	216	12			lua	high	in the script function table 006C6BE8			
 0023D034	136	12			lua	high	in the script function table 006C6BE8			
@@ -5682,11 +5682,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023D194	88	8			lua	high	in the script function table 006C6BE8			
 0023D1EC	124	16			lua	high	in the script function table 006C6BE8			
 0023D268	200	12			lua	high	in the script function table 006C6BE8			
-0023D330	8				lua	high	in the script function table 006C6BE8			
+0023D330	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0023D338	56	4			lua	high	in the script function table 006C6BE8			
 0023D370	652	16			lua	high	in the script function table 006C6BE8			
 0023D5FC	332	24			lua	high	in the script function table 006C6BE8			
-0023D748	8				lua	high	in the script function table 006C6BE8			
+0023D748	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0023D750	244	92			unknown	none	no evidence			
 0023D844	108	8			lua	high	in the script function table 006C6B3C			
 0023D8B0	52	4			lua	high	in the script function table 006C7E18			
@@ -5700,7 +5700,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023DBC8	32	8		62	lua	high	in the script function table 006C6BE8			
 0023DBE8	88	12		62	lua	high	in the script function table 006C6BE8			
 0023DC40	84	8		62	lua	high	in the script function table 006C6BE8			
-0023DC94	8			62	lua	high	in the script function table 006C6BE8			
+0023DC94	8			62	lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0023DC9C	52	8		62	lua	high	in the script function table 006C6BE8			
 0023DCD0	64	4		62	lua	high	in the script function table 006C6BE8			
 0023DD10	28	4		62	lua	high	in the script function table 006C6BE8			
@@ -5726,7 +5726,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023E7A4	992	100		873	lua	high	in the script function table 006C6BE8			
 0023EB84	84	8			lua	high	in the script function table 006C6BE8			
 0023EBD8	32	8			lua	high	in the script function table 006C6BE8			
-0023EBF8	8				lua	high	in the script function table 006C6BE8			
+0023EBF8	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0023EC00	40	4			lua	high	in the script function table 006C6BE8			
 0023EC28	96	8			lua	high	in the script function table 006C6BE8			
 0023EC88	188	8			lua	high	in the script function table 006C6BE8			
@@ -5741,7 +5741,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023F308	148	16			lua	high	in the script function table 006C6BE8			
 0023F39C	36	12			lua	high	in the script function table 006C6BE8			
 0023F3C0	84	12			lua	high	in the script function table 006C6BE8			
-0023F414	16	4			lua	high	in the script function table 006C6BE8			
+0023F414	16	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0023F424	388	20			lua	high	in the script function table 006C6BE8			
 0023F5A8	8				lua	high	in the script function table 006C6BE8			
 0023F5B0	32	4			lua	high	in the script function table 006C6BE8			
@@ -5760,7 +5760,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023FC7C	208	12			lua	high	in the script function table 006C6BE8			
 0023FD4C	136	12			lua	high	in the script function table 006C6BE8			
 0023FDD4	152	12			lua	high	in the script function table 006C6BE8			
-0023FE6C	8				lua	high	in the script function table 006C6BE8			
+0023FE6C	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0023FE74	76	8			lua	high	in the script function table 006C6BE8			
 0023FEC0	380	36			lua	high	in the script function table 006C6BE8			
 0024003C	300	28			lua	high	in the script function table 006C6BE8			
@@ -5810,7 +5810,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00243014	364	28			lua	high	in the script function table 006C6BE8			
 00243180	116	12			lua	high	in the script function table 006C6BE8			
 002431F4	504	44			lua	high	in the script function table 006C6BE8			
-002433EC	8				lua	high	in the script function table 006C6BE8			
+002433EC	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 002433F4	104	8			lua	high	in the script function table 006C6BE8			
 0024345C	68	8			lua	high	in the script function table 006C6BE8			
 002434A0	104	8			lua	high	in the script function table 006C6BE8			
@@ -5844,7 +5844,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002444B8	64	12			lua	high	in the script function table 006C6BE8			
 002444F8	136	12			lua	high	in the script function table 006C6BE8			
 00244580	84	8			lua	high	in the script function table 006C6BE8			
-002445D4	8				lua	high	in the script function table 006C6BE8			
+002445D4	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 002445DC	256	8			lua	high	in the script function table 006C6BE8			
 002446DC	140	16			lua	high	in the script function table 006C6BE8			
 00244768	108	12			lua	high	in the script function table 006C6BE8			
@@ -5853,11 +5853,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002448B8	84	8			lua	high	in the script function table 006C6BE8			
 0024490C	108	8			lua	high	in the script function table 006C6BE8			
 00244978	196	16			lua	high	in the script function table 006C7E18			
-00244A3C	8				lua	high	in the script function table 006C6BE8			
-00244A44	8				lua	high	in the script function table 006C6BE8			
+00244A3C	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
+00244A44	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 00244A4C	36	12			lua	high	in the script function table 006C6BE8			
 00244A70	88	16			lua	high	in the script function table 006C6BE8			
-00244AC8	48	4			lua	high	in the script function table 006C6BE8			
+00244AC8	48	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp		
 00244AF8	72	8			lua	high	in the script function table 006C6BE8			
 00244B40	296	20			lua	high	in the script function table 006C6BE8			
 00244C68	108	8			lua	high	in the script function table 006C6BE8			
@@ -5876,7 +5876,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002450D8	36	4			lua	high	in the script function table 006C7E18			
 002450FC	32	4			lua	high	in the script function table 006C7E18			
 0024511C	32	4			lua	high	in the script function table 006C7E18			
-0024513C	8				lua	high	in the script function table 006C6BE8			
+0024513C	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 00245144	104	8			lua	high	in the script function table 006C6BE8			
 002451AC	108	8			lua	high	in the script function table 006C6BE8			
 00245218	444	16			lua	high	in the script function table 006C80A8			
@@ -5887,13 +5887,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0024557C	108	12			lua	high	in the script function table 006C6BE8			
 002455E8	116	12			lua	high	in the script function table 006C6BE8			
 0024565C	28	4			lua	high	in the script function table 006C6BE8			
-00245678	8				lua	high	in the script function table 006C6BE8			
+00245678	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 00245680	104	8			lua	high	in the script function table 006C6BE8			
 002456E8	28	4			lua	high	in the script function table 006C6BE8			
 00245704	104	8			lua	high	in the script function table 006C6BE8			
 0024576C	56	8			lua	high	in the script function table 006C6BE8			
 002457A4	64	8			lua	high	in the script function table 006C6BE8			
-002457E4	8				lua	high	in the script function table 006C6BE8			
+002457E4	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 002457EC	84	8			lua	high	in the script function table 006C6BE8			
 00245840	52	4			lua	high	in the script function table 006C6B3C			
 00245874	116	12			lua	high	in the script function table 006C6BE8			
@@ -5922,7 +5922,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00246F5C	220	40			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltablib.c	lua_scripts lua_suite	
 00247038	172				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltablib.c	lua_scripts lua_suite	
 002470E4	280	16			lua	high	in the script function table 006C7E18			
-002471FC	48	4			lua	high	in the script function table 006C6BE8			
+002471FC	48	4			lua	high	in the script function table 006C6BE8	src/game/script/script_host.cpp	script_calls	
 0024722C	236	8			unknown	none	no evidence			
 00247318	264	8			graphics-engine	likely	called only by 005579C4 and what it calls			
 00247420	184				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltablib.c	lua_scripts	
@@ -5951,8 +5951,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0024847C	72				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
 002484C4	60				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
 00248500	108				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/ldump.c	lua_scripts lua_shipped lua_suite	
-0024856C	300	8			lua	high	in the script function table 006C829C			
-00248698	8				lua	high	in the script function table 006C829C			
+0024856C	300	8			lua	high	in the script function table 006C829C	src/game/script/vector_type.cpp	script_calls	
+00248698	8				lua	high	in the script function table 006C829C	src/game/script/vector_type.cpp	script_calls	
 002486A0	88				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
 002486F8	148	52			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
 0024878C	36				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lmathlib.c	lua_scripts lua_suite	
@@ -6130,9 +6130,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00251C84	608	104			gui	weak	related code 0.80, strength 2.5: callees, neighbors			
 00251EE4	180	8			unknown	none	no evidence			
 00251F98	44	4			unknown	none	no evidence			
-00251FC4	76	4			unknown	none	no evidence			
+00251FC4	76	4			unknown	none	no evidence	src/game/script/delayed_calls.cpp	script_calls	
 00252010	24	4			lua	weak	related code 0.75, strength 1.5: callers			
-00252028	60	8			samus	weak	related code 1.00, strength 1.0: neighbors			
+00252028	60	8			samus	weak	related code 1.00, strength 1.0: neighbors	src/game/script/delayed_calls.cpp	script_calls	
 00252064	124	12		694	samus	high	class 0078FDC4: vtable			
 002520E0	144	20	create	694	samus	high	class 0078FDC4: create			
 00252170	268	12		694	samus	high	class 0078FDC4: vtable			
@@ -6613,7 +6613,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002767BC	8			863	engine	high	class 007994B0: vtable			
 002767C4	144			863	engine	high	file 863: between 002767BC and 002771A4			
 00276854	512	8		863	engine	high	file 863: between 002767BC and 002771A4			
-00276A54	844			863	engine	high	file 863: between 002767BC and 002771A4			
+00276A54	844			863	engine	high	file 863: between 002767BC and 002771A4	src/game/script/object_type.cpp	script_calls	
 00276DA0	136			863	engine	high	file 863: between 002767BC and 002771A4			
 00276E28	136			863	engine	high	file 863: between 002767BC and 002771A4			
 00276EB0	136			863	engine	high	file 863: between 002767BC and 002771A4			
@@ -9581,9 +9581,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00316804	196	4		121	graphics-engine	high	file 121: between 00316800 and 003168C8			
 003168C8	120	12		121	graphics-engine	high	class 0077A2C0: constructor			
 00316940	16			121	graphics-engine	high	class 0077A2C0: vtable			
-00316950	24				graphics-engine	weak	related code 0.75, strength 1.0: neighbors			
+00316950	24				graphics-engine	weak	related code 0.75, strength 1.0: neighbors	src/game/script/delayed_calls.cpp	script_calls	
 00316968	36	4			unknown	none	no evidence			
-0031698C	32	4			bosses	weak	related code 0.75, strength 1.0: neighbors			
+0031698C	32	4			bosses	weak	related code 0.75, strength 1.0: neighbors	src/game/script/delayed_calls.cpp	script_calls	
 003169AC	68	4	create	517	bosses	high	class 007890CC: create			
 003169F0	116			517	bosses	high	file 517: between 003169AC and 00316AB4			
 00316A64	80	4		517	bosses	high	file 517: between 003169AC and 00316AB4			
@@ -10052,11 +10052,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00335D70	16			846	world	high	file 846: between 00335B3C and 00335D80			
 00335D80	456	12		846	world	high	file 846: reads its variable 00758188			
 00335F48	68	8			unknown	none	no evidence			
-00335F8C	236	12			lua	weak	related code 0.68, strength 1.5: callers			
-00336078	216	4			unknown	none	no evidence			
+00335F8C	236	12			lua	weak	related code 0.68, strength 1.5: callers	src/game/script/script_host.cpp	script_calls	
+00336078	216	4			unknown	none	no evidence	src/game/script/script_host.cpp	script_calls	
 00336150	136	4			unknown	none	no evidence			
 003361D8	20				lua	weak	related code 0.68, strength 1.5: callers			
-003361EC	176				unknown	none	no evidence			
+003361EC	176				unknown	none	no evidence	src/game/script/script_host.cpp	script_calls	
 0033629C	24			722	bosses	high	class 007912B4: vtable			
 003362B4	316	28		722	bosses	high	class 007912B4: vtable			
 003363F0	64		create	722	bosses	high	class 007912B4: create			
@@ -10337,8 +10337,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0034D418	4			699	samus	high	class 00790300: vtable			
 0034D41C	1448	44		699	samus	high	class 007902A0: vtable			
 0034D9C4	128	4		699	samus	high	class 007902A0: vtable			
-0034DA44	856	16			unknown	none	no evidence			
-0034DD9C	60				unknown	none	no evidence			
+0034DA44	856	16			unknown	none	no evidence	src/game/script/delayed_calls.cpp	script_calls	
+0034DD9C	60				unknown	none	no evidence	src/game/script/delayed_calls.cpp	script_calls	
 0034DDD8	4			729	enemies	high	class 00791754: vtable			
 0034DDDC	104	8	create	729	enemies	high	class 00791754: create			
 0034DE44	8			729	enemies	high	class 00791754: vtable			
@@ -12701,12 +12701,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003E0990	40	4		562	bosses	high	class 0078AA3C: sets its vtable			
 003E09B8	16			562	bosses	high	class 0078AA3C: vtable			
 003E09C8	4			562	bosses	high	class 0078AA3C: vtable			
-003E09CC	296				bosses	weak	related code 0.62, strength 1.0: neighbors			
-003E0AF4	224				lua	weak	related code 0.68, strength 1.5: callers			
+003E09CC	296				bosses	weak	related code 0.62, strength 1.0: neighbors	src/game/script/delayed_calls.cpp	script_calls	
+003E0AF4	224				lua	weak	related code 0.68, strength 1.5: callers	src/game/script/delayed_calls.cpp	script_calls	
 003E0BD4	376				unknown	none	no evidence			
-003E0D4C	256				unknown	none	no evidence			
-003E0E4C	220				lua	weak	related code 0.68, strength 1.5: callers			
-003E0F28	380	4			unknown	none	no evidence			
+003E0D4C	256				unknown	none	no evidence	src/game/script/delayed_calls.cpp	script_calls	
+003E0E4C	220				lua	weak	related code 0.68, strength 1.5: callers	src/game/script/delayed_calls.cpp	script_calls	
+003E0F28	380	4			unknown	none	no evidence	src/game/script/delayed_calls.cpp	script_calls	
 003E10A4	8			657	enemies	high	class 0078E144: vtable			
 003E10AC	100	8		657	enemies	high	class 0078E144: accessor			
 003E1110	100	8		657	enemies	high	class 0078E144: accessor			
@@ -18251,7 +18251,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0059FEAC	16	4		692	samus	high	class 0078FC2C: vtable			
 0059FEBC	16	4		692	samus	high	class 0078FC2C: vtable			
 0059FECC	12	4	returns constant	692	samus	high	class 0078FC2C: vtable			
-0059FED8	32	24			samus	likely	related code 1.00, strength 2.0: neighbors			
+0059FED8	32	24			samus	likely	related code 1.00, strength 2.0: neighbors	src/game/script/delayed_calls.cpp	script_calls	
 0059FEF8	16	4		694	samus	high	class 0078FDC4: vtable			
 0059FF08	12	4	returns constant	694	samus	high	class 0078FE3C: vtable			
 0059FF14	16	4		694	samus	high	class 0078FDC4: vtable			
@@ -18835,7 +18835,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AEA8C	192	4		410	bosses	high	class 00784FF8: vtable			
 005AEB4C	12	4	returns constant	410	bosses	high	class 00784FF8: vtable			
 005AEB58	12	4	returns constant	121	graphics-engine	high	class 0077A2C0: vtable			
-005AEB64	20	4			graphics-engine	weak	related code 0.75, strength 1.0: neighbors			
+005AEB64	20	4			graphics-engine	weak	related code 0.75, strength 1.0: neighbors	src/game/script/delayed_calls.cpp	script_calls	
 005AEB78	56	4			bosses	weak	related code 0.65, strength 1.3: shared data, neighbors			
 005AEBB0	40	4			bosses	likely	related code 0.88, strength 2.5: callers, neighbors			
 005AEBD8	240	8			bosses	likely	related code 0.89, strength 2.0: callers, neighbors			

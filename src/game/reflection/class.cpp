@@ -11,6 +11,32 @@ void CTypedObject::declare(Declare<CTypedObject>& d) {
     d.function<&CTypedObject::print_type_lists>("PrintTypeLists");
 }
 
+namespace {
+
+void let_go(Link*& link) {
+    if (link && --link->users == 0)
+        delete link;
+    link = nullptr;
+}
+
+}  // namespace
+
+CTypedObject::~CTypedObject() {
+    if (link_)
+        link_->object = nullptr;
+    let_go(link_);
+}
+
+ObjectRef::ObjectRef(CTypedObject* object) {
+    if (!object) return;
+    if (!object->link_)
+        object->link_ = new Link{object, 1};
+    link_ = object->link_;
+    ++link_->users;
+}
+
+void ObjectRef::clear() { let_go(link_); }
+
 const CClass* CTypedObject::get_class() const { return &s_class; }
 
 // @ 0x001337E8

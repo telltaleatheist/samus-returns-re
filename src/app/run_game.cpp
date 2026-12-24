@@ -3,6 +3,7 @@
 #include <SDL3/SDL.h>
 
 #include <memory>
+#include <string>
 
 #include "crt/arm_float.h"
 #include "game/engine/frame.h"
@@ -16,6 +17,8 @@
 #include "game/input/prompt.h"
 #include "game/lua/script_garbage.h"
 #include "game/lua/lua_state.h"
+#include "game/script/delayed_calls.h"
+#include "game/script/script_host.h"
 #include "platform/clock/step_wait.h"
 #include "platform/system/close_request.h"
 
@@ -35,15 +38,27 @@ void take_events(PcInput& input) {
 
 }  // namespace
 
-RunResult run_game(uint32_t frames, PcInput& input) {
+RunResult run_game(uint32_t frames, PcInput& input, const file::Registry& files) {
     crt::set_game_float_mode();
 
-    // From the original's start-up (0x001096C0): the scripts' Lua (without a script host yet), which goes first here as the
-    // only part that can fail; then, in the original's order, the input, the prompt, the clock and the loop's callbacks.
+    // From the original's start-up (0x001096C0): the scripts' Lua, which goes first here as the only part that can fail;
+    // then, in the original's order, the input, the prompt, the clock, the loop's callbacks and the first scripts.
     lua::g_state = lua::new_state();
     if (!lua::g_state)
         return {0, 0.0f};
     lua::open_libraries(lua::g_state);
+    script::add_game_to_scripts(lua::g_state);
+    script::ScriptHost scripts([&files](const std::string& path, std::string* data) {
+        file::FilePtr file;
+        if (!files.open_file(path, &file))
+            return false;
+        const file::Bytes bytes = file->bytes();
+        data->assign(bytes.begin(), bytes.end());
+        return true;
+    });
+    script::g_script_host = &scripts;
+    auto delayed = std::make_unique<script::DelayedCalls>();
+    script::g_delayed_calls = delayed.get();
     game::g_input_source = &input;
     game::InputDevices devices;
     game::g_input_devices = &devices;
@@ -63,6 +78,7 @@ RunResult run_game(uint32_t frames, PcInput& input) {
     object->ask_for_mode(String("MAINMENU"));
     game::set_home_refused(game::show_home_refused);
     game::set_before_sleep(game::wait_for_save);
+    script::load_start_up_scripts(scripts);
 
     StepPacer pacer;
     const StepHost host = {.now_ns = SDL_GetTicksNS, .rest = SDL_DelayNS, .show_again = nullptr};
@@ -82,6 +98,10 @@ RunResult run_game(uint32_t frames, PcInput& input) {
     game::g_prompt = nullptr;
     game::g_input_devices = nullptr;
     game::g_input_source = nullptr;
+    scripts.unload_all();
+    script::g_delayed_calls = nullptr;
+    delayed.reset();   // while the state it has functions in is there
+    script::g_script_host = nullptr;
     lua_close(lua::g_state);
     lua::g_state = nullptr;
     return {static_cast<uint32_t>(pacer.steps_taken()), clock.m_total};

@@ -11,9 +11,12 @@
 #include "game/base/string_id.h"
 #include "game/math/vector3.h"
 
+struct lua_State;
+
 namespace msr {
 struct CClass;
 class CTypedObject;
+struct Link;
 template <class C> class Declare;
 
 // What a field holds, or a function is given. A text belongs to whoever gave it, and may be null.
@@ -69,10 +72,40 @@ class CTypedObject {
     static CClass s_class;   // @ 0x007994B0
     static void declare(Declare<CTypedObject>&);
 
-    virtual ~CTypedObject() = default;
+    CTypedObject() = default;
+    CTypedObject(const CTypedObject&) {}                              // a copy is an object of its own
+    CTypedObject& operator=(const CTypedObject&) { return *this; }
+    virtual ~CTypedObject();                                          // @ 0x00133848
     virtual const CClass* get_class() const;   // vtable +0x08. @ 0x005A4E58
     virtual void set_defaults();               // vtable +0x0C: writes every field's default. @ 0x001337E8
+    // vtable +0x10: pushes a field that only scripts know and answers true; no class has one but CEntity (0x00592F00).
+    // @ 0x002767BC
+    virtual bool push_script_field(lua_State*, const StringId& /*name*/) { return false; }
     void print_type_lists();                   // reads every field and does nothing with it. @ 0x002766FC
+
+ private:
+    friend class ObjectRef;
+    Link* link_ = nullptr;              // +0x04, shared with every ObjectRef to this object; made with the first one
+};
+
+// What an object and the pointers to it share, until the last of them lets go.
+struct Link {
+    CTypedObject* object;   // null once it is gone
+    int32_t users;
+};
+
+// A pointer to an object that may go away in the meantime: then it is null.
+class ObjectRef {
+ public:
+    explicit ObjectRef(CTypedObject* object);
+    ObjectRef(const ObjectRef&) = delete;
+    ObjectRef& operator=(const ObjectRef&) = delete;
+    ~ObjectRef() { clear(); }
+    void clear();
+    CTypedObject* get() const { return link_ ? link_->object : nullptr; }
+
+ private:
+    Link* link_ = nullptr;
 };
 
 // Whether an object is of a class or of one derived from it. @ 0x001EB828

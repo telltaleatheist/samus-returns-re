@@ -97,7 +97,7 @@ static int math_floor (lua_State *L) {
 static int math_fmod (lua_State *L) {
   lua_Number a = luaL_checknumber(L, 1);  /* MSR: argument 1 first, whatever the compiler does */
   lua_Number b = luaL_checknumber(L, 2);
-  lua_pushnumber(L, fmodf(a, b));
+  lua_pushnumber(L, msr::crt::canonical(fmodf(a, b)));  /* MSR: the 3DS's NaN */
   return 1;
 }
 
@@ -110,7 +110,7 @@ static int math_modf (lua_State *L) {
 }
 
 static int math_sqrt (lua_State *L) {
-  lua_pushnumber(L, sqrtf(luaL_checknumber(L, 1)));
+  lua_pushnumber(L, msr::crt::canonical(sqrtf(luaL_checknumber(L, 1))));  /* MSR: the 3DS's NaN */
   return 1;
 }
 

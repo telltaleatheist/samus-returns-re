@@ -114,8 +114,8 @@ Everything of ours is in `src/game/lua`:
 | `lua_api.h` | what our own code includes, never Lua's headers |
 
 It is built as C++, so an error is a C++ exception and runs the destructors of our functions. The original's `longjmp`
-runs none, but the port of a native function may hold objects the original didn't. The engine's own allocator, the
-delayed calls and the native functions are not in it.
+runs none, but the port of a native function may hold objects the original didn't. The engine's own allocator is not in
+it; loading scripts, the native functions and the delayed calls are in `src/game/script` ("Our script host").
 
 **Every thread that runs Lua sets the game's float mode first** (docs/arm-arithmetic.md), and the C library's locale stays
 "C": Lua's number formats and string compares follow it.
@@ -151,9 +151,24 @@ nearest float.
 - **Error output.** 0x75AACC is the hook for script load errors (0x114258). It also only fills buffers. The panic
   function is replaced with 0x114534; the program still exits afterward.
 - **Libraries.** 0x1142F4 opens base (with `coroutine`), `table`, `string` and `math`, from the list at 0x6C8274.
-- **Loading.** 0x1423B0 reads a chunk, makes sure the global table named after the script exists, runs the chunk, and
-  can then call that table's `main` function. `.lua` names become `.lc` (0x1425A4). Unloading sets the global to nil
-  and does a collection step (0x14AD28).
+
+### Loading scripts
+
+The script host at 0x76F280 keeps a list of the scripts that are loaded, each with a count (0x134F7C).
+
+- **A new script** goes on the list first, then its file is run (0x1423B0): the global table with the script's name is
+  made if there is none, the chunk runs, and then the table's `main` is called without arguments, if there is one and the
+  caller asked for it. An error in the chunk takes the script off the list again. An error in `main` is dropped, and the
+  script counts as loaded.
+- **A known script** is only counted. Reading it again is meant to be possible, but the check at 0x135178 never lets it
+  happen, so `Game.ReloadLuaScripts` (0x22FED4) reads nothing and raises every count by one.
+- **The file's name** is the script's with everything from the last dot replaced by `.lc`, in small letters (0x12DF30). A
+  name without a dot is no file.
+- **Unloading** (0x14AD28) counts down. At 0 the script leaves the list, a global is set to nil, and one collection step
+  is done. The list has names in small letters (0x19120C), and that is the name of the global it clears. So a script with
+  a capital in its name (`Scenario`, `Init`) keeps its table, and loading it again adds to what is there.
+- `Game.ImportLibrary` names the script after its file (0x336078); `Game.DoFile` runs a file without a table or a place
+  on the list (0x2216A4).
 
 ### Garbage collection
 
@@ -179,6 +194,9 @@ They are registered with `luaI_openlib` from tables of name and address:
 
 Each is an ordinary `int f(lua_State *)`.
 
+51 of them do nothing (46 of `Game`'s, 3 blackboard ones and 2 of `GUI`'s), and `Log`, `LogWarn` and `LogError` only read
+their arguments. 14 of `Game`'s give a fixed answer, among them `IsDebug` (0x2229EC, no) and `IsInFINAL` (0x224DE0, yes).
+
 **Reading arguments.** 0x2251B8 reads them all by a format string, and 0x2253A4 is the version that starts at any
 argument. It returns 0 if there are more arguments than the format has.
 
@@ -190,7 +208,7 @@ argument. It returns 0 if there are more arguments than the format has.
 | `s` | string pointer |
 | `v` | vector, three floats |
 | `o` | typed object, or null |
-| `t` | table of named properties |
+| `t` | table of named properties: texts, booleans and numbers, others left out. A number is a float if it is written with a point or its name starts with `f`, else an integer |
 | `S`, `B`, `F`, `I` | table read into a list of strings, booleans, floats or integers |
 | `_` | skips the argument |
 | `\|` | the arguments after it are optional |
@@ -206,12 +224,16 @@ error's text goes to a local buffer that 0x18406C ignores, so **script errors ar
 
 - **Vector.** The global `V3D(x, y, z)` (0x12DECC) makes a userdata of three floats with the metatable
   `base::math::CVector3D` (methods at 0x6C829C). It has `+ - * /`, unary minus, `==`, `tostring`, the fields `x y z` or
-  0 to 2, and `dot`, `cross`, `mod`, `modSqr` and `norm`.
+  0 to 2, and `dot`, `cross`, `mod`, `modSqr` and `norm`. A number left out of `V3D` is the one before it: `V3D(2)` is
+  2, 2, 2. `==` allows 0.001 in each part. `*` and `/` work part by part with another vector. By a number they always fail:
+  the test for a second vector (0x1A3794) takes the number off the stack before it is read.
 - **Typed object** (`__TypedObjectType`, methods at 0x6C6B0C). It points at an engine object that may be gone. Reading a
-  field (0x234B7C) looks for a reflected property and then a reflected function, by name.
+  field (0x234B7C) looks for a reflected property and then a reflected function, by name; a name that is neither is an
+  error. Setting one (0x234EE0, 0x276A54) takes the value's type from the first letter of the field's name (`i b f v s e`),
+  and does nothing when that isn't the field's type. `==` on an object that is gone is an error.
 - **Display object** (`__DisplayObjectType`, methods at 0x6C6BA4). The same for the menus and HUD (0x238EBC, 0x239544).
 
-These methods were read only far enough to say this. Lua itself has no built-in vector type.
+The display object's methods were read only far enough to say this. Lua itself has no built-in vector type.
 
 ## Work across frames
 
@@ -224,13 +246,56 @@ Scripts delay work with a list of calls instead:
   a name or a Lua function. The format's letters are `b f i s`. They return an id for `DelSFByID`; `DelSF` removes by
   name.
 - Each entry keeps the time left as a float at +8. `AddPSF` and `AddGUISF` set the byte at +4: 0x14E320, which clears
-  the list, keeps those entries. 0x116774 and 0x25194C call it. `AddGUISF` also sets the byte at +5.
+  the list, keeps those entries. Loading a level calls it (0x116AE0), and 0x251B70. `AddGUISF` also sets the byte at +5.
 - 0x3E0F28 is the update. It subtracts the time step from every entry and calls those at 0 or below, in the order they
-  were added. If its last argument is set, only `AddGUISF` entries count down; what sets it was not followed.
+  were added. If its last argument is set, only `AddGUISF` entries count down.
 - A call added during an update waits for the next one. Each call runs once.
 
-The delay has the unit of the time step the game modes pass in (0x2513FC, 0x262E98, 0x2729B4 and three more). What
-that unit is was not followed here.
+**The delay is in seconds of game time.** The six callers of the update (0x2513FC, 0x262E98, 0x2729B4, 0x2A68DC, 0x2AEFBC,
+0x2D70F4) are the game modes' own updates. Each passes on the time step it was given, unchanged, and as the last argument
+its own answer to whether the game is paused (the mode's virtual function at +0x28). So a wait is slowed with slow motion,
+as docs/timing.md, "Where `dt` goes", says.
+
+- A function given by name is looked up when the wait is over; if it isn't there then, nothing is called. `DelSF` finds
+  function values under the name `__[ANONYMOUS CLOSURE]__`.
+- A NaN delay never ends.
+- A letter other than `b f i s` in the format takes no argument, and the call then fails when it is due.
+
+## Our script host
+
+`src/game/script`:
+
+| File | What |
+|---|---|
+| `script_host.h`, `.cpp` | loading, unloading and calling scripts, and the native functions that do so |
+| `arguments.h`, `.cpp` | reading a native function's arguments and pushing values. The format is checked against the variables when the program is built |
+| `natives.h`, `.cpp`, `natives_*.cpp` | the five tables of native functions, kept by hand: name, address and, once it is ported, ours |
+| `delayed_calls.h`, `.cpp` | `AddSF` and its relatives. Nothing calls the update yet: it comes with the game modes |
+| `vector_type.cpp`, `object_type.cpp` | `V3D` and the typed object. The display object has its metatable, with methods that aren't ported |
+| `report.h` | what goes wrong with a script, for our log |
+
+**A native function that isn't ported** is there under its name. Calling it says so in the log, once, with its name and
+address, and returns nothing: the script reads nil where the original gives a value. Script errors are as silent for the
+game as in the original, but the log has them.
+
+**A typed object's functions** read their arguments from a stream in the original (0x228618), each as it likes. Ours take
+the ones they were registered with; other types are reported and the function isn't called. The letter `o`, which 3
+registered functions have, isn't there yet, as none of the three is ported.
+
+### What the start-up scripts still need
+
+The game loads seven scripts before its first mode (0x10D6B8): init, scenario, camerafxpresets, cutscenes, husks, enemies
+and sound. From the player's own dump all seven load, with what they import, and run to the end. They call these native
+functions that aren't ported:
+
+| Function | Address |
+|---|---|
+| `Game.SetDefaultPath` | 0x22CFEC |
+| `Game.SetScenarioBlackboardSectionID` | 0x244840 |
+| `Game.AddCameraFXPreset` | 0x2311F4 |
+| `Game.AddHusk` | 0x222750 |
+| `Blackboard.SetDefaultPackage` | 0x23D844 |
+| `Blackboard.AddPackage` | 0x22EB64 |
 
 ## How this was checked
 
@@ -247,6 +312,8 @@ the game's float mode:
 | `lua_scripts` | the scripts in `tests/lua`: bytecode, then output | the bytecode is the same byte for byte, the output but for the differences above |
 | `lua_suite` | 19 scripts of the official 5.1 test suite the same way, with failed asserts printed instead of stopping | the same |
 | `lua_shipped` | every script in the player's dump, loose and in packs, through our loader and back out through our writer | all 242 load, and come back byte for byte |
+| `script_calls` | loading, calling and unloading made-up scripts, native functions' arguments, `V3D`, a typed object and the delayed calls: 150 runs of drawn commands | the same |
+| `open_dump_real` | the seven start-up scripts from the player's dump, in our program | all load; only the functions listed above are missing |
 | `random_00103580` | 20,000 numbers of `rand`, from the start and from 49 seeds | the same |
 
 `compare.py` lists the lines that may differ and by how much; anything else fails. Of the suite, `all.lua`, `main.lua` and
@@ -256,4 +323,4 @@ numbers, in stock either.
 Before that, the original was compared with a stock build of the same configuration, without the game's float mode. About
 82% of the mapped code ran in those runs; the 23 functions that never ran were read in the disassembly.
 
-Not covered: the engine's allocator, loading through the engine, and builds other than macOS on ARM64.
+Not covered: the engine's allocator, and builds other than macOS on ARM64.

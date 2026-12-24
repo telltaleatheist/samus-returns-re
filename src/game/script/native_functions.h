@@ -1,0 +1,26 @@
+// The native functions that are the script host's own, for the lists (natives_*.cpp).
+#pragma once
+#include "game/script/natives.h"
+
+namespace msr::script {
+
+// For the many whose original only does this.
+int does_nothing(lua_State* L);
+int answers_no(lua_State* L);
+int answers_yes(lua_State* L);
+
+int do_file(lua_State* L);                  // @ 0x002216A4
+int import_library(lua_State* L);           // @ 0x0022BBF0
+int import_library_with_name(lua_State* L); // @ 0x0023A818
+int release_library(lua_State* L);          // @ 0x0022CE68
+int release_all_libraries(lua_State* L);    // @ 0x0023CEF8
+int reload_scripts(lua_State* L);           // @ 0x0022FED4
+int log_message(lua_State* L);              // @ 0x002471FC, and the same at 0x00222A0C and 0x00223998
+
+int add_sf(lua_State* L);        // @ 0x00220250
+int add_psf(lua_State* L);       // @ 0x00221678
+int add_guisf(lua_State* L);     // @ 0x002237A8
+int del_sf(lua_State* L);        // @ 0x00220284
+int del_sf_by_id(lua_State* L);  // @ 0x00224B30
+
+}  // namespace msr::script

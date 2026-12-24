@@ -1,0 +1,649 @@
+#!/usr/bin/env python3
+"""The script host, ours (src/game/script) against the original's, on the same drawn commands.
+
+The original sets up its own Lua, types, native functions and script list (0x0010C450) in Unicorn and loads and calls
+scripts through them. Only what lies under it is replaced: the allocator, the locks, the reading of a file and where text
+is printed. After each command everything it said is compared, in order, with the depth of Lua's stack and the loaded
+scripts with their counts. Every script is made up here. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+import os
+from pathlib import Path
+import random
+import re
+import struct
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tests"))
+from harness.original import BSS, BSS_SIZE, DATA, FPSCR, MEMORY, MEMORY_SIZE, RETURN, STACK_TOP, Original  # noqa: E402
+
+uc = Original().uc
+from unicorn import UC_HOOK_CODE, UcError  # noqa: E402
+from unicorn import arm_const as arm  # noqa: E402
+
+R = [getattr(arm, f"UC_ARM_REG_R{i}") for i in range(4)]
+S0, SP, LR, PC = arm.UC_ARM_REG_S0, arm.UC_ARM_REG_SP, arm.UC_ARM_REG_LR, arm.UC_ARM_REG_PC
+ALLOCATOR, VTABLE, SCRATCH, HEAP = MEMORY, MEMORY + 0x100, MEMORY + 0x1000, MEMORY + 0x4000
+TAKE, GIVE_BACK, SIZE_OF = RETURN + 0x100, RETURN + 0x104, RETURN + 0x108
+STATE, HOST, DELAYED = 0x706390, 0x76F280, 0x76F2B4
+GLOBALS = -10002
+# The classes of the object the scripts get, base first: (record, the static initializer that registers it).
+CLASSES = ((0x7994B0, 0x600C34), (0x77EB88, 0x5EE508), (0x77EB08, 0x6168D4), (0x780A84, 0x668C3C))
+
+out, cartridge, blocks, objects = [], {}, {}, {}
+reading = ["", 0, False]
+top = HEAP
+
+
+def word(at):
+    return struct.unpack("<I", uc.mem_read(at, 4))[0]
+
+
+def signed(value):
+    return value - ((value & 0x80000000) << 1)
+
+
+def put(at, *words):
+    uc.mem_write(at, struct.pack(f"<{len(words)}I", *(w & 0xFFFFFFFF for w in words)))
+
+
+def bytes_at(at):
+    text = b""
+    while b"\0" not in text:
+        text += bytes(uc.mem_read(at + len(text), 64))
+    return text.split(b"\0")[0]
+
+
+def text_at(at):
+    return bytes_at(at).decode("latin-1") if at else ""
+
+
+def arg(i):
+    return uc.reg_read(R[i]) if i < 4 else word(uc.reg_read(SP) + 4 * (i - 4))
+
+
+# --- what lies under the script host -----------------------------------------------------------------------------------------
+
+def allocate(size):
+    """Memory is never used twice within a run."""
+    global top
+    at, top = top, top + (size + 31 & ~15)
+    if top > MEMORY + MEMORY_SIZE:
+        raise SystemExit(f"the test's heap is full: {size} bytes more for 0x{uc.reg_read(LR):08X}")
+    uc.mem_write(at, b"\xA5" * size)
+    blocks[at] = size
+    return at
+
+
+def give_back(at):
+    if at and blocks.pop(at, None) is None:
+        raise SystemExit(f"the original frees 0x{at:08X}, which it doesn't hold")
+    return 0
+
+
+def open_file():
+    """0x00191690: a buffer, a path (its device and its name) and a mode."""
+    path = text_at(word(word(arg(1) + 4)))
+    out.append(f"opens {path}\n")
+    if path not in cartridge:
+        return 0
+    data = cartridge[path]
+    at = allocate(len(data) + 1)
+    uc.mem_write(at, data)
+    put(arg(0) + 0x14, at, len(data))
+    return 1
+
+
+CALLED = {
+    TAKE: lambda: allocate(arg(1)), GIVE_BACK: lambda: give_back(arg(1)), SIZE_OF: lambda: blocks[arg(1)],
+    0x18F964: lambda: ALLOCATOR, 0x19E928: lambda: allocate(arg(0)), 0x30490C: lambda: give_back(arg(0)),
+    0x151004: lambda: ALLOCATOR, 0x13AE20: lambda: 0, 0x107CB0: lambda: 0,                 # its heaps; what to do at exit
+    0x13C7BC: lambda: 1, 0x13C7A8: lambda: 1, 0x13C7D8: lambda: 1, 0x2FD658: lambda: 0,    # locks
+    0x191690: open_file,
+    0x12E6FC: lambda: out.append(text_at(arg(0))) or 0,                                    # print
+    0x114258: lambda: out.append(f"load error: {text_at(arg(1))}\n") or 0,
+}
+
+
+def at_call(_uc, address, _size, _data):
+    uc.reg_write(R[0], CALLED[address]())
+    uc.reg_write(PC, uc.reg_read(LR))
+
+
+for hooked in CALLED:
+    uc.hook_add(UC_HOOK_CODE, at_call, begin=hooked, end=hooked)
+# Where 0x001C3BAC measures the text of an error.
+uc.hook_add(UC_HOOK_CODE, lambda *_: out.append(f"call error: {text_at(arg(0))}\n"), begin=0x1C3BEC, end=0x1C3BEC)
+
+
+def call(function, *arguments, floats=()):
+    stack = arguments[4:]
+    sp = STACK_TOP - 64 - (4 * len(stack) + 7 & ~7)
+    if stack:
+        put(sp, *stack)
+    for r, value in zip(R, arguments):
+        uc.reg_write(r, value & 0xFFFFFFFF)
+    for i, value in enumerate(floats):
+        uc.reg_write(S0 + i, value)
+    uc.reg_write(SP, sp)
+    uc.reg_write(LR, RETURN)
+    uc.reg_write(arm.UC_ARM_REG_FPSCR, FPSCR)
+    try:
+        uc.emu_start(function, RETURN, count=50_000_000)
+    except UcError as error:
+        raise SystemExit(f"the original stopped at 0x{uc.reg_read(PC):08X}: {error}") from None
+    if uc.reg_read(PC) != RETURN:
+        raise SystemExit(f"the original didn't return from 0x{function:08X}")
+    return uc.reg_read(R[0])
+
+
+def slot(thing, offset, *arguments):
+    return call(word(word(thing) + offset), thing, *arguments)
+
+
+def text_in(at, text):
+    uc.mem_write(at, text + b"\0")
+    return at
+
+
+def string_of(text, at=SCRATCH + 0x60):
+    """The game's own string of a text (0x001912A8)."""
+    return call(0x1912A8, at, text_in(SCRATCH + 0x400, text.encode()))
+
+
+def path_of(path):
+    return string_of(path, SCRATCH + 0x20)
+
+
+# --- TestRead: a native function that reads its arguments by the format "read" gave ---------------------------------------------
+
+THUNK, PLACES, FORMAT, VALUES = 0x06000000, SCRATCH + 0x800, SCRATCH + 0x900, SCRATCH + 0x1000
+PROPERTIES = SCRATCH + 0x2800
+uc.mem_map(THUNK, 0x1000)
+STREAM_VTABLE = word(0x1D1410)
+
+
+def list_of_named(tag):
+    """The members of the game's growing array, empty."""
+    return (0, 0, 0, 10, 1 | tag << 8, ALLOCATOR)
+
+
+def no_properties():
+    """An empty table of properties: two arrays and a stream."""
+    put(PROPERTIES, *list_of_named(6), *list_of_named(6), STREAM_VTABLE, ALLOCATOR, 4, 0, 0x16, 0, 0, 0, 0)
+
+
+def fresh_places():
+    """Something to read into for each letter, set as our side's variables are."""
+    at, places = VALUES, []
+    for letter in reading[0]:
+        if letter in "|_?":
+            continue
+        if letter == "t":
+            no_properties()
+            places.append(PROPERTIES)
+            at += 0x100
+            continue
+        uc.mem_write(at, bytes(0x100))
+        if letter in "SBFI":
+            put(at, 0, 0, 0, 0, ALLOCATOR, 6)
+        places.append(at)
+        at += 0x100
+    put(PLACES, *places, 0)
+    return places
+
+
+def before_reading(*_):
+    fresh_places()
+    text_in(FORMAT, reading[0].encode())
+    uc.reg_write(R[1], reading[1])
+    uc.reg_write(R[2], int(reading[2]))
+    uc.reg_write(R[3], FORMAT)
+
+
+def after_reading(*_):
+    said, at = [f"read {arg(0)}"], VALUES
+    for letter in reading[0]:
+        if letter in "|_?":
+            continue
+        if letter == "f":
+            said.append(f"f{word(at):08x}")
+        elif letter == "d":
+            said.append(f"d{word(at + 4):08x}{word(at):08x}")
+        elif letter == "i":
+            said.append(f"i{signed(word(at))}")
+        elif letter == "b":
+            said.append(f"b{word(at) & 0xFF}")
+        elif letter == "s":
+            said.append("s" + (text_at(word(at)) if word(at) else "(none)"))
+        elif letter == "v":
+            said.append(f"v{word(at):08x},{word(at + 4):08x},{word(at + 8):08x}")
+        elif letter == "o":
+            said.append(f"o{int(word(at) != 0)}")
+        elif letter == "t":
+            for i in range(word(PROPERTIES + 4)):
+                name, where, kind = struct.unpack("<IIB", uc.mem_read(word(PROPERTIES) + 12 * i, 9))
+                held = word(PROPERTIES + 0x44) + where
+                said.append(f"{name:08x}=" + {"f": lambda: f"f{word(held):08x}", "i": lambda: f"i{signed(word(held))}", "b": lambda: f"b{uc.mem_read(held, 1)[0]}",
+                                              "s": lambda: "s" + text_at(held)}[chr(kind)]())
+        else:
+            one, size = word(at + 8), 0x14 if letter == "S" else 4
+            while one:
+                value = word(one)
+                said.append(letter + {"S": lambda: text_at(value), "B": lambda: str(value & 0xFF), "F": lambda: f"{value:08x}",
+                                      "I": lambda: str(signed(value))}[letter]())
+                one = word(one + size)
+        at += 0x100
+    out.append(" ".join(said) + "\n")
+
+
+# push {r4, lr}; sub sp, #8; ldr r12, =PLACES; str r12, [sp]; ldr r12, =0x002253A4; blx r12; mov r0, #0; add sp, #8; pop {r4, pc}
+put(THUNK, 0xE92D4010, 0xE24DD008, 0xE59FC018, 0xE58DC000, 0xE59FC014, 0xE12FFF3C, 0xE3A00000, 0xE28DD008, 0xE8BD8010, 0,
+    PLACES, 0x2253A4)
+uc.hook_add(UC_HOOK_CODE, before_reading, begin=THUNK + 0x10, end=THUNK + 0x10)
+uc.hook_add(UC_HOOK_CODE, after_reading, begin=THUNK + 0x18, end=THUNK + 0x18)
+
+
+# --- the commands, on the original's side ------------------------------------------------------------------------------------
+
+def set_up():
+    """What the game does before its first script, kept to start every run from."""
+    put(ALLOCATOR, VTABLE)
+    put(VTABLE + 0x20, TAKE, GIVE_BACK, SIZE_OF)
+    put(0x704A38, ALLOCATOR)
+    for start in (0x6A3988, 0x5ECD24, *(start for _, start in CLASSES)):
+        call(start)
+    for record, _ in CLASSES:
+        call(0x13CACC, record)
+    call(0x306158 | 1, 0x1F, text_in(SCRATCH, b"C"))   # setlocale, for the C library's tables
+    call(0x10C450)
+    no_properties()
+    put(DELAYED, call(0x1378FC, allocate(0x4C)))
+    state = word(STATE)
+    call(0x12E3C8, state, THUNK, 0)
+    call(0x14234C, state, GLOBALS, text_in(SCRATCH, b"TestRead"))
+
+
+def keep():
+    return top, dict(blocks), bytes(uc.mem_read(DATA, BSS + BSS_SIZE - DATA)), bytes(uc.mem_read(MEMORY, top - MEMORY))
+
+
+def new():
+    global top
+    top, data, memory = START[0], START[2], START[3]
+    blocks.clear()
+    blocks.update(START[1])
+    uc.mem_write(DATA, data)
+    uc.mem_write(MEMORY, memory)
+    cartridge.clear()
+    objects.clear()
+
+
+def file(path, data):
+    cartridge[path] = data
+
+
+def read(form, skipped, more):
+    reading[:] = form, skipped, more
+
+
+def load(path, name, main):
+    at = string_of(name)
+    out.append(f"load {call(0x134F7C, word(HOST), path_of(path), at, 0, int(main))}\n")
+
+
+def loadfile(path, main):
+    out.append(f"load {call(0x336078, word(HOST), path_of(path), 0, int(main))}\n")
+
+
+def run(path):
+    at = string_of("")
+    out.append(f"ran {call(0x12DF30, path_of(path), at, 0, 1)}\n")
+
+
+def unload(name):
+    call(0x14AD28, word(HOST), string_of(name))
+
+
+def unloadall():
+    call(0x120608, word(HOST))
+
+
+def a_call(name, *values):
+    words, letters, at = [], "", SCRATCH + 0x2000
+    for letter, value in values:
+        letters += letter if letter != "n" else "s"
+        if letter == "f":
+            words += [0] * (len(words) % 2)
+            words += struct.unpack("<II", struct.pack("<d", struct.unpack("<f", struct.pack("<I", value))[0]))
+        elif letter in "sv":
+            uc.mem_write(at, value.encode() + b"\0" if letter == "s" else struct.pack("<3I", *value))
+            words.append(at)
+            at += 0x100
+        elif letter == "t":
+            words.append(PROPERTIES)
+        else:
+            words.append(0 if letter == "n" else int(value))
+    form = text_in(SCRATCH + 0x700, letters.encode())
+    out.append(f"call {call(0x18406C, text_in(SCRATCH + 0x500, name.encode()), form, *words)}\n")
+
+
+def answer(name):
+    state = word(STATE)
+    if not call(0x1DE238, state, text_in(SCRATCH + 0x500, name.encode())):
+        out.append("no function\n")
+        return
+    put(SCRATCH + 0x80, 0, 0)
+    worked = call(0x1C3BAC, state, 0, SCRATCH + 0x600, 0x100, SCRATCH + 0x80, SCRATCH + 0x84)
+    out.append(f"answer {worked} {uc.mem_read(SCRATCH + 0x84, 1)[0]} {signed(word(SCRATCH + 0x80))}\n")
+
+
+def update(delta, gui):
+    call(0x3E0F28, word(DELAYED), int(gui), floats=(delta,))
+
+
+def clear():
+    call(0x14E320, word(DELAYED))
+
+
+def an_object(name):
+    objects[name] = call(0x29176C, 6)
+    call(0x20D9EC, word(STATE), objects[name])
+    call(0x14234C, word(STATE), GLOBALS, text_in(SCRATCH, name.encode()))
+
+
+def destroy(name):
+    slot(objects.pop(name), 4)
+
+
+def show():
+    state, scripts, one = call(0x17E468, word(STATE)), "", word(word(HOST) + 0x2C)
+    while one:
+        scripts += f" {text_at(word(one))}:{word(word(one + 0x14) + 0x14)}"
+        one = word(one + 0x18)
+    out.append(f"stack {state}{scripts}\n")
+
+
+COMMANDS = {"new": new, "file": file, "read": read, "load": load, "loadfile": loadfile, "run": run, "unload": unload,
+            "unloadall": unloadall, "call": a_call, "answer": answer, "update": update, "clear": clear, "object": an_object,
+            "destroy": destroy}
+
+
+def on_our_line(command):
+    """The command as our side reads it: parts separated by tabs, texts that may hold anything in hex."""
+    what, *parts = command
+    if what == "file":
+        parts = [parts[0], parts[1].hex()]
+    elif what == "call":
+        def value(letter, v):
+            if letter == "s":
+                return "s" + v.encode().hex()
+            return letter + ("" if letter in "nt" else f"{v:08x}" if letter == "f" else "".join(f"{x:08x}" for x in v)
+                             if letter == "v" else str(int(v)))
+        parts = [parts[0], *(value(*v) for v in parts[1:])]
+    elif what == "update":
+        parts = [f"{parts[0]:08x}", parts[1]]
+    return "\t".join([what, *(str(int(p)) if isinstance(p, bool) else str(p) for p in parts)])
+
+
+# --- what is drawn ------------------------------------------------------------------------------------------------------------
+
+def bits(value):
+    return struct.unpack("<I", struct.pack("<f", value))[0]
+
+
+NUMBERS = ["0", "-0", "1", "-1", "2", "0.5", "-2.5", "3.7", "1e10", "-1e10", "1e-3", "1e38", "1/0", "-1/0", "0/0", "255", "1e-40", "0.0005", "-(0/0)", "math.sqrt(-1)", "math.fmod(1, 0)"]
+TEXTS = ["''", "'x'", "'Hello'", "'12'", "'0x10'", "'1.5'", "'a b'"]
+INDICES = ["0", "1", "2", "3", "-1", "1.5", "true", "'x'", "'y'", "'z'", "'w'", "'xy'"]
+SCRIPTS = ["Alpha", "Beta", "Gamma"]
+# Not main by "call": our side can't tell its failure from that of a script's main, which the original keeps to itself.
+FUNCTIONS = ["main", "Echo", "Count", "Nothing", "Fail", "Text", "Big", "Missing", "notone", "Later", "Yes", "Deep"]
+FIELDS = ["bNegate", "eReturnStatusSuccess", "fDistance", "sDistance", "vOffset", "eCompareOperator", "eMode", "eAxis",
+          "m_fDistance", "fMissing", "x", "", "iWhole", "Distance"]
+
+
+def a_number(rng):
+    return rng.choice(NUMBERS)
+
+
+def a_vector(rng):
+    made = f"V3D({', '.join(a_number(rng) for _ in range(rng.choice((3, 3, 3, 2, 0))))})"
+    kind = rng.randrange(20)
+    if kind == 0:
+        return f"({made} {rng.choice('+-*/')} {a_vector(rng)})"
+    return f"(-{made})" if kind == 1 else f"{made}:norm()" if kind == 2 else made
+
+
+def a_table(rng):
+    kind = rng.randrange(4)
+    if kind == 0:
+        return "{" + ", ".join(a_number(rng) for _ in range(rng.randrange(5))) + "}"
+    if kind == 1:
+        return "{" + ", ".join(rng.choice((a_number(rng), rng.choice(TEXTS), "true", "false", "{}")) for _ in range(rng.randrange(5))) + "}"
+    return "{" + ", ".join(f"{k} = {rng.choice((a_number(rng), a_number(rng), a_number(rng), rng.choice(TEXTS), 'true', 'false', '{}', 'print'))}"
+                           for k in rng.sample(("fSpeed", "iCount", "bOn", "sName", "x"), rng.randrange(5))) + "}"
+
+
+def a_value(rng):
+    return rng.choice((a_number, a_number, a_number, lambda r: r.choice(TEXTS), lambda r: r.choice(TEXTS), a_vector, a_table,
+                       lambda r: r.choice(("true", "false", "nil", "print", "obj", "obj", "other", "Game"))))(rng)
+
+
+def a_fitting_value(rng, letter):
+    if rng.random() < 0.07:
+        return a_value(rng)
+    return {"f": a_number, "d": a_number, "i": a_number, "b": lambda r: r.choice(("true", "false")),
+            "s": lambda r: r.choice((*TEXTS, "12")), "v": a_vector, "o": lambda r: r.choice(("obj", "other", "nil")),
+            "t": a_table, "_": a_value}.get(letter, a_table)(rng)
+
+
+def a_module(rng, name):
+    """A script of the kind the game's are: it fills its own global table."""
+    main = rng.choice((
+        "print('main')", "print('main', select('#', ...))", "error('main fails')", "local x = nil + 1", "return 1, 2, 3",
+        f"Game.ImportLibrary('dir/{rng.choice(SCRIPTS)}.lua'{rng.choice(('', ', false', ', true'))})",
+        f"Game.ImportLibraryWithName('dir/{rng.choice(SCRIPTS)}.lua', '{rng.choice(SCRIPTS)}')",
+        f"Game.ReleaseLibrary('{rng.choice(SCRIPTS)}')", "Game.DoFile('dir/part.lua')", f"Game.AddSF(0.1, '{name}.Later', '')"))
+    text = f"""
+function {name}.main(...) {main} end
+function {name}.Echo(...)
+  local n = select('#', ...)
+  for i = 1, n do
+    local v = select(i, ...)
+    print(i, type(v) == 'userdata' and v.x and string.format('%g %g %g', v.x, v.y, v.z) or
+          type(v) == 'table' and (tostring(v.fSpeed) .. tostring(v.iCount) .. tostring(v.bOn) .. tostring(v.sName)) or v)
+  end
+  return n
+end
+function {name}.Count() {name}.n = ({name}.n or 0) + 1.75 return {name}.n end
+function {name}.Nothing() end
+function {name}.Fail(...) error(rng_text .. select('#', ...)) end
+function {name}.Text() return '17.9' end
+function {name}.Yes() return true end
+function {name}.Big() return {a_number(rng)} end
+function {name}.Later(...) print('{name} later') {name}.Echo(...) if {name}.again then {name}.again = nil Game.AddSF(0, '{name}.Later', 's', 'again') end end
+function {name}.Deep() local function f() return f() + 1 end return f() end
+{name}.notone = 4
+""".replace("rng_text", repr(rng.choice(("fails", "x" * 300, "")))).replace(f"\nfunction {name}.main", "\n" + rng.choice(
+        ("", "", "", "local early = 1\n", f"function {name}.x() end\n")) + f"function {name}.main", 1)
+    spoil = rng.random()
+    if spoil < 0.04:
+        text += "this is no Lua"
+    elif spoil < 0.08:
+        text += "error('the chunk fails')"
+    elif spoil < 0.1:
+        text += "error()"
+    elif spoil < 0.14:
+        text += "do return 5, 6 end"
+    elif spoil < 0.2:
+        text = text.replace(f"function {name}.main", f"function {name}.other")
+    elif spoil < 0.22:
+        text += f"{name}.main = 3"
+    return text
+
+
+def a_statement(rng):
+    """(the format TestRead is to use or None, a piece of a script)"""
+    kind = rng.randrange(100)
+    show_v = "print(string.format('%.9g %.9g %.9g', v.x, v.y, v.z))"
+    if kind < 34:
+        form = "".join(rng.choice("fdibsvvottSBFI_ffiisb") for _ in range(rng.randrange(5)))
+        if rng.random() < 0.4:
+            at = rng.randrange(len(form) + 1)
+            form = form[:at] + "|" + form[at:]
+        if form.count("t") > 1:
+            form = form.replace("t", "s", 1)
+        if rng.random() < 0.02:
+            form += "?"
+        skipped = rng.choice((0, 0, 0, 1, 2))
+        values = [a_value(rng) for _ in range(skipped)] + [a_fitting_value(rng, c) for c in form if c not in "|?"]
+        if rng.random() < 0.15 and values:
+            values.pop()
+        if rng.random() < 0.1:
+            values.append(a_value(rng))
+        return (form, skipped, rng.random() < 0.2), f"TestRead({', '.join(values)})"
+    if kind < 52:
+        a, b, n = a_vector(rng), a_vector(rng), a_number(rng)
+        # past 17 digits the PC's printf goes on where the original writes zeros (docs/lua.md)
+        small = f"V3D({', '.join(a_number(rng) for _ in range(3))})".replace("1e38", "1e10")
+        return None, rng.choice((
+            f"local v = {a} + {b} {show_v}", f"local v = {a} - {b} {show_v}", f"local v = {a} * {b} {show_v}",
+            f"local v = {a} / {b} {show_v}", f"local v = {a} * {n} {show_v}", f"local v = {a} / {n} {show_v}",
+            f"local v = {n} * {a} {show_v}", f"local v = -{a} {show_v}", f"print({a} == {b}, {a} == {a})",
+            f"local w = {a} print(w == w + V3D({n}, 0, 0.0005))", f"print({small})", f"print(tostring({small}))",
+            f"print({a}:dot({b}), {a}:mod(), {a}:modSqr())", f"local v = {a}:cross({b}) {show_v}",
+            f"local v = {a}:norm() {show_v}", f"local v = {a} v[{rng.choice(INDICES)}] = {a_value(rng)} {show_v}",
+            f"local v = {a} print(v[{rng.choice(INDICES)}])", f"print({a} + {n})",
+            f"local v = V3D({a_value(rng)}, {a_value(rng)}) {show_v}", f"print({a}.nothing)", f"print(#({a}))"))
+    if kind < 72:
+        field = rng.choice(FIELDS)
+        return None, rng.choice((
+            f"obj.{field or 'x'} = {a_value(rng)}", f"other['{field}'] = {a_value(rng)}",
+            f"obj['{field}'] = {a_number(rng)}", f"obj.vOffset = {a_vector(rng)}", f"obj.fDistance = {a_number(rng)}",
+            "obj.eMode = 'LEFT'", "obj.eCompareOperator = '>'", "obj.bNegate = true",
+            f"local v = obj['{field}'] print(type(v) == 'userdata' and v.x or v)",
+            f"local v = other['{field}'] print(type(v) == 'userdata' and v.z or v)",
+            "for _, n in ipairs({'bNegate', 'eMode', 'fDistance', 'eCompareOperator', 'sDistance'}) do print(n, obj[n]) end",
+            "print(obj == obj, obj == other)", "print(obj == 3)", "local o = obj obj = nil collectgarbage() obj = o",
+            "other = nil collectgarbage()", "print(type(obj.PrintTypeLists))",
+            f"print(obj:PrintTypeLists({', '.join(a_value(rng) for _ in range(rng.randrange(3)))}))"))
+    if kind < 90:
+        add, name = rng.choice(("AddSF", "AddSF", "AddPSF", "AddGUISF")), rng.choice(SCRIPTS)
+        called = rng.choice((f"'{name}.Later'", f"'{name}.Echo'", f"'{name}.Fail'", "'Nobody.home'", "'nodot'",
+                             "function(...) print('closure', ...) end", "function(...) error('closure fails') end",
+                             "nil", "{}", "12", f"function() Game.DelSF('{name}.Later') end",
+                             f"function() print(Game.AddSF({a_number(rng)}, '{name}.Later', '')) end"))
+        form = "".join(rng.choice("bfis") for _ in range(rng.randrange(4)))
+        delay = rng.choice(("0", "0.05", "0.1", "0.2", "1", "-1", "0/0", "1/0", "'0.1'", a_value(rng)))
+        values = [a_fitting_value(rng, c) for c in form]
+        return None, f"print(Game.{add}({', '.join([delay, called, repr(form) if rng.random() < 0.95 else 'nil', *values])}))"
+    return None, rng.choice((
+        f"Game.DelSF('{rng.choice(SCRIPTS)}.Later')", f"Game.DelSF('{rng.choice(SCRIPTS)}.Echo')", "Game.DelSF('__[ANONYMOUS CLOSURE]__')",
+        f"Game.DelSFByID({rng.randrange(-1, 6)})", "Game.DelSFByID(nil)", "print(Game.ReloadLuaScripts())", "Game.ReleaseAllLUALibraries()",
+        "Game.LogWarn(1, 'x')", "Game.Log(1, 'x', 3)", "Game.LogWarn('x')", "print(Game.IsDebug(), Game.IsInFINAL())",
+        "Game.LogLUALibraries()", f"Game.ReleaseLibrary('{rng.choice(SCRIPTS)}')", f"{rng.choice(SCRIPTS)}.again = true",
+        "Game.ImportLibrary('nodot')", "Game.ImportLibrary('a.b/c')", "print(type(Game.AddEntity), type(GUI.AddDisplayObject), type(Blackboard.GetProp))",
+        "print(#'x', type(__TypedObjectType), type(__DisplayObjectType))"))
+
+
+def every_plain_native():
+    """A run that calls each native function that only returns, or gives one answer: those natives_*.cpp says do."""
+    yield ("new",)
+    for file in sorted((ROOT / "src/game/script").glob("natives_*.cpp")):
+        for table, body in re.findall(r"std::vector<Native> k(\w+)Natives = {(.*?)\n};", file.read_text(), re.S):
+            table = {"Gui": "GUI"}.get(table, table)
+            for name in re.findall(r'{"(\w+)", 0x\w+, (?:does_nothing|answers_no|answers_yes)}', body):
+                if name == "PrintEntitiesToUpdateInCutscene":   # walks a list of the game's, which isn't there
+                    continue
+                yield "file", "t.lc", f"print('{name}', select('#', {table}.{name}()), {table}.{name}())".encode()
+                yield "run", "t.lua"
+
+
+def a_run(rng):
+    """The commands of one run. A call's value "t" is the last table TestRead read."""
+    yield ("new",)
+    for name in SCRIPTS:
+        if rng.random() < 0.93:
+            yield "file", f"dir/{name.lower()}.lc", a_module(rng, name).encode()
+    if rng.random() < 0.8:
+        yield "file", "dir/part.lc", rng.choice((b"print('part')", b"return 7", b"oops", b"print(...)"))
+    for name in ("obj", "other"):
+        yield "object", name
+    names = {"obj", "other"}
+    for name in SCRIPTS[:rng.randrange(4)]:
+        yield "load", f"dir/{name}.lua", name, True
+    for number in range(rng.randrange(10, 60)):
+        what, name = rng.randrange(100), rng.choice(SCRIPTS)
+        if what < 7:
+            yield "load", f"dir/{name}{rng.choice(('.lua', '.lua', '.lua', '.lc', ''))}", rng.choice((name, name, name, "Alias")), rng.random() < 0.8
+        elif what < 11:
+            yield "loadfile", rng.choice((f"dir/{name}.lua", f"dir/{name}.lua", f"{name}.lua", "nodot", "dir/.lua", "a.b/c", "")), rng.random() < 0.8
+        elif what < 16:
+            yield "unload", rng.choice((name, name, "Alias", "Nobody"))
+        elif what < 17:
+            yield ("unloadall",)
+        elif what < 27:
+            values = []
+            for _ in range(rng.choice((0, 1, 1, 2, 3, 4))):
+                letter = rng.choice("fibsvntt")
+                values.append((letter, {"f": lambda: bits(rng.choice((0.0, 1.5, -2.25, 1e10, float("inf"), 1e-40))),
+                                        "i": lambda: rng.choice((0, 1, -1, 16777217, -2147483648, 2147483647)),
+                                        "b": lambda: rng.random() < 0.5, "s": lambda: rng.choice(("", "text", "12")),
+                                        "v": lambda: tuple(bits(rng.choice((0.0, 1.0, -3.5))) for _ in range(3)),
+                                        "n": lambda: None, "t": lambda: None}[letter]()))
+            yield "call", rng.choice((f"{name}.Echo", f"{name}.Echo", f"{name}.{rng.choice(FUNCTIONS[1:])}", "nodot", "Nobody.x", "Alpha.a.b")), *values
+        elif what < 35:
+            yield "answer", f"{name}.{rng.choice(FUNCTIONS)}"
+        elif what < 50:
+            yield "update", bits(rng.choice((1 / 30, 1 / 30, 0.1, 0.05, 1.0, 0.0, float("nan")))), rng.random() < 0.25
+        elif what < 52:
+            if rng.random() < 0.5:
+                yield "file", "t.lc", f"Game.DelSF('{name}.Later') Game.DelSFByID({number // 8})".encode()
+                yield "run", "t.lua"
+            yield ("clear",)
+        elif what < 53 and names:
+            name = rng.choice(sorted(names))
+            names.discard(name)
+            yield "destroy", name
+        else:
+            form, statement = a_statement(rng)
+            if form:
+                yield "read", *form
+            yield "file", f"t{number}.lc", statement.encode()
+            yield "run", f"t{number}.lua"
+
+
+def main():
+    rng = random.Random("script_calls")
+    runs, commands, theirs, lines, kinds = 150, [], [], [], {}
+    for number in range(runs):
+        for command in a_run(rng) if number else every_plain_native():
+            out.clear()
+            COMMANDS[command[0]](*command[1:])
+            if command[0] not in ("file", "read"):
+                show()
+                kinds[command[0]] = kinds.get(command[0], 0) + 1
+            lines.append(on_our_line(command))
+            commands.append((number, command))
+            theirs.append("".join(out).encode("latin-1"))
+    program = subprocess.run([os.environ["MSR_PROGRAM"]], input=("\n".join(lines) + "\n").encode(), stdout=subprocess.PIPE)
+    ours, at = program.stdout, 0
+    for (number, command), wanted in zip(commands, theirs):
+        got = ours[at:at + len(wanted)]
+        if got != wanted:
+            got = ours[at:at + len(wanted) + 200].split(b"\n")
+            wanted = wanted.split(b"\n")
+            first = next(i for i in range(len(wanted)) if i >= len(got) or got[i] != wanted[i])
+            before = [c for n, c in commands[:commands.index((number, command))] if n == number][-1:]
+            raise SystemExit(f"run {number}, {command}, after {before}, line {first}:\n  the original: {wanted[first]}\n"
+                             f"  ours:         {got[first] if first < len(got) else 'nothing'} (stopped with {program.returncode})")
+        at += len(wanted)
+    if program.returncode or at != len(ours):
+        raise SystemExit(f"our program stopped with {program.returncode} and said {len(ours) - at} bytes more")
+    print(f"{runs} runs, {sum(kinds.values())} commands answered as the original does ({', '.join(f'{n} {k}' for k, n in sorted(kinds.items()))})")
+
+
+set_up()
+START = keep()
+if __name__ == "__main__":
+    main()

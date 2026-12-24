@@ -34,11 +34,12 @@ inline void msr_number2str(char* text, float number) {
 #define lua_str2number(s, p) (msr::crt::to_f32(strtod((s), (p))))
 
 // Arithmetic, all in float (0x1DE6C4, 0x1F0C1C, 0x21D84C). The build never fuses the product and the subtraction of mod.
-#define luai_numadd(a, b) ((a) + (b))
-#define luai_numsub(a, b) ((a) - (b))
-#define luai_nummul(a, b) ((a) * (b))
-#define luai_numdiv(a, b) ((a) / (b))
-#define luai_nummod(a, b) ((a) - floorf((a) / (b)) * (b))
+// canonical: a native function can see which NaN a script made, and an x86-64 makes another (docs/arm-arithmetic.md).
+#define luai_numadd(a, b) (msr::crt::canonical((a) + (b)))
+#define luai_numsub(a, b) (msr::crt::canonical((a) - (b)))
+#define luai_nummul(a, b) (msr::crt::canonical((a) * (b)))
+#define luai_numdiv(a, b) (msr::crt::canonical((a) / (b)))
+#define luai_nummod(a, b) (msr::crt::canonical((a) - floorf((a) / (b)) * (b)))
 #define luai_numpow(a, b) (msr::crt::f32_pow(a, b))
 #define luai_numunm(a) (-(a))
 #define luai_numeq(a, b) ((a) == (b))

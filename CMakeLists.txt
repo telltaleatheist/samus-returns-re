@@ -136,6 +136,15 @@ add_library(msr_game STATIC
   src/game/math/vector3.cpp
   src/game/reflection/class.cpp
   src/game/reflection/classes.cpp
+  src/game/script/arguments.cpp
+  src/game/script/delayed_calls.cpp
+  src/game/script/natives.cpp
+  src/game/script/natives_blackboards.cpp
+  src/game/script/natives_game.cpp
+  src/game/script/natives_gui.cpp
+  src/game/script/object_type.cpp
+  src/game/script/script_host.cpp
+  src/game/script/vector_type.cpp
   src/game/tunables/ability_tunables.cpp
   src/game/tunables/enemy_shield.cpp
   src/game/tunables/enemy_tunables.cpp
@@ -236,6 +245,8 @@ target_link_libraries(settings_renderer_test PRIVATE msr_platform)
 
 add_executable(float_math_probe EXCLUDE_FROM_ALL tests/crt/float_math_probe.cpp)
 target_link_libraries(float_math_probe PRIVATE msr_float_math)
+add_executable(script_calls_probe EXCLUDE_FROM_ALL tests/script/script_calls_probe.cpp)
+target_link_libraries(script_calls_probe PRIVATE msr_game)
 add_executable(lua_probe EXCLUDE_FROM_ALL tests/lua/lua_probe.cpp)
 target_link_libraries(lua_probe PRIVATE msr_game)
 

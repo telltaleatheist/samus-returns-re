@@ -2,6 +2,7 @@
 #pragma once
 #include <cstdint>
 
+#include "game/file/devices.h"
 #include "platform/input/pc_input.h"
 
 namespace msr {
@@ -12,7 +13,7 @@ struct RunResult {
 };
 
 // Runs the main loop for `frames` frames, at the speed the game runs, on the calling thread, which
-// must be the program's first (SDL's events come there).
-RunResult run_game(uint32_t frames, PcInput& input);
+// must be the program's first (SDL's events come there). The game's scripts come out of `files`.
+RunResult run_game(uint32_t frames, PcInput& input, const file::Registry& files);
 
 }  // namespace msr

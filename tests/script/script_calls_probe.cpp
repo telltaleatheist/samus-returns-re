@@ -1,0 +1,255 @@
+// Our script host (src/game/script) on the commands of tests/script/script_calls.py, which has the original's side.
+// stdin: a command to a line, its parts separated by tabs, texts in hex; stdout: what each says, then what it leaves.
+#include <bit>
+#include <cstdio>
+#include <iostream>
+#include <map>
+#include <memory>
+#include <sstream>
+#include <string>
+#include <vector>
+
+#include "crt/arm_float.h"
+#include "game/behavior/target_distance_condition.h"
+#include "game/lua/lua_state.h"
+#include "game/lua/script_garbage.h"
+#include "game/reflection/class.h"
+#include "game/script/delayed_calls.h"
+#include "game/script/report.h"
+#include "game/script/script_host.h"
+
+using namespace msr;
+using namespace msr::script;
+
+namespace {
+
+std::map<std::string, std::string> cartridge;
+
+unsigned bits(float value) { return std::bit_cast<uint32_t>(value); }
+
+std::string from_hex(const std::string& hex) {
+    std::string text;
+    for (size_t i = 0; i + 1 < hex.size(); i += 2)
+        text += static_cast<char>(std::stoi(hex.substr(i, 2), nullptr, 16));
+    return text;
+}
+
+// The variables a format is read into, whichever it has.
+struct Places {
+    std::string format;
+    int skipped = 0;
+    bool more_allowed = false;
+    struct Place {
+        float f = 0;
+        double d = 0;
+        int32_t i = 0;
+        bool b = false;
+        const char* s = nullptr;
+        Vector3 v{0, 0, 0};
+        CTypedObject* o = nullptr;
+        std::vector<std::string> S;
+        std::vector<bool> B;
+        std::vector<float> F;
+        std::vector<int32_t> I;
+    };
+    std::vector<Place> places;
+} reading;
+Properties properties;   // of the last t
+
+void show_properties() {
+    for (const auto& [name, held] : properties.values) {
+        std::printf(" %08x=", name.hash());
+        if (const auto* number = std::get_if<float>(&held))
+            std::printf("f%08x", bits(*number));
+        else if (const auto* whole = std::get_if<int32_t>(&held))
+            std::printf("i%d", *whole);
+        else if (const auto* on = std::get_if<bool>(&held))
+            std::printf("b%d", *on);
+        else if (const auto* text = std::get_if<std::string>(&held))
+            std::printf("s%s", text->c_str());
+    }
+}
+
+// What a script knows as TestRead: reads its arguments as the last "read" said and says what came of it.
+int test_read(lua_State* L) {
+    reading.places.assign(reading.format.size(), {});
+    std::vector<void*> out;
+    size_t at = 0;
+    for (const char c : reading.format) {
+        Places::Place& p = reading.places[at++];
+        switch (c) {
+            case 'f': out.push_back(&p.f); break;
+            case 'd': out.push_back(&p.d); break;
+            case 'i': out.push_back(&p.i); break;
+            case 'b': out.push_back(&p.b); break;
+            case 's': out.push_back(&p.s); break;
+            case 'v': out.push_back(&p.v); break;
+            case 'o': out.push_back(&p.o); break;
+            case 't': properties.values.clear(); out.push_back(&properties); break;
+            case 'S': out.push_back(&p.S); break;
+            case 'B': out.push_back(&p.B); break;
+            case 'F': out.push_back(&p.F); break;
+            case 'I': out.push_back(&p.I); break;
+            default: break;
+        }
+    }
+    const bool good = arguments::read(L, reading.skipped, reading.more_allowed, reading.format.c_str(), out.data());
+    std::printf("read %d", good);
+    at = 0;
+    for (const char c : reading.format) {
+        const Places::Place& p = reading.places[at++];
+        switch (c) {
+            case 'f': std::printf(" f%08x", bits(p.f)); break;
+            case 'd': std::printf(" d%016llx", static_cast<unsigned long long>(std::bit_cast<uint64_t>(p.d))); break;
+            case 'i': std::printf(" i%d", p.i); break;
+            case 'b': std::printf(" b%d", p.b); break;
+            case 's': std::printf(" s%s", p.s ? p.s : "(none)"); break;
+            case 'v': std::printf(" v%08x,%08x,%08x", bits(p.v.x), bits(p.v.y), bits(p.v.z)); break;
+            case 'o': std::printf(" o%d", p.o != nullptr); break;
+            case 't': show_properties(); break;
+            case 'S': for (const auto& s : p.S) std::printf(" S%s", s.c_str()); break;
+            case 'B': for (const bool b : p.B) std::printf(" B%d", b); break;
+            case 'F': for (const float f : p.F) std::printf(" F%08x", bits(f)); break;
+            case 'I': for (const int32_t i : p.I) std::printf(" I%d", i); break;
+            default: break;
+        }
+    }
+    std::printf("\n");
+    return 0;
+}
+
+// Values as the commands give them: a letter and the value.
+std::vector<ScriptValue> values_of(const std::vector<std::string>& given, std::vector<std::string>& texts) {
+    std::vector<ScriptValue> values;
+    texts.reserve(given.size());
+    for (const std::string& one : given) {
+        const std::string rest = one.substr(1);
+        const auto real = [](const std::string& hex) { return std::bit_cast<float>(static_cast<uint32_t>(std::stoul(hex, nullptr, 16))); };
+        switch (one[0]) {
+            case 'f': values.emplace_back(real(rest)); break;
+            case 'i': values.emplace_back(static_cast<int32_t>(std::stol(rest))); break;
+            case 'b': values.emplace_back(rest == "1"); break;
+            case 's': texts.push_back(from_hex(rest)); values.emplace_back(texts.back().c_str()); break;
+            case 'n': values.emplace_back(static_cast<const char*>(nullptr)); break;
+            case 'v': values.emplace_back(Vector3{real(rest.substr(0, 8)), real(rest.substr(8, 8)), real(rest.substr(16, 8))}); break;
+            case 't': values.emplace_back(&properties); break;
+            default: break;
+        }
+    }
+    return values;
+}
+
+bool call_with(const char* name, const std::vector<ScriptValue>& v) {
+    switch (v.size()) {
+        case 0: return call(name);
+        case 1: return call(name, {v[0]});
+        case 2: return call(name, {v[0], v[1]});
+        case 3: return call(name, {v[0], v[1], v[2]});
+        default: return call(name, {v[0], v[1], v[2], v[3]});
+    }
+}
+
+}  // namespace
+
+int main() {
+    crt::set_game_float_mode();
+    build_classes();
+    lua::hooks.print = [](const char* text) { std::printf("%s", text); };
+    // What the original tells its own two hooks, and its caller's buffer. It says nothing of a main that fails.
+    on_report = [](const Report& report) {
+        if (report.kind == Report::kLoadFailed && !report.detail.empty())
+            std::printf("load error: %s\n", report.detail.c_str());
+        else if (report.kind == Report::kCallFailed && !report.name.ends_with(".main"))
+            std::printf("call error: %s\n", report.detail.c_str());
+    };
+    std::unique_ptr<ScriptHost> host;
+    std::unique_ptr<DelayedCalls> delayed;
+    std::map<std::string, std::unique_ptr<CTypedObject>> objects;
+    const auto stop = [&] {
+        delayed.reset();
+        if (lua::g_state)
+            lua_close(lua::g_state);
+        lua::g_state = nullptr;
+    };
+    std::string line;
+    while (std::getline(std::cin, line)) {
+        std::vector<std::string> part;
+        std::istringstream words(line);
+        for (std::string word; std::getline(words, word, '\t');)
+            part.push_back(word);
+        const std::string& what = part[0];
+        lua_State* L = lua::g_state;
+        if (what == "file") {
+            cartridge[part[1]] = from_hex(part[2]);
+            continue;
+        }
+        if (what == "read") {
+            reading.format = part[1];
+            reading.skipped = std::stoi(part[2]);
+            reading.more_allowed = part[3] == "1";
+            continue;
+        }
+        if (what == "new") {
+            stop();
+            objects.clear();
+            cartridge.clear();
+            properties.values.clear();
+            L = lua::g_state = lua::new_state();
+            lua::open_libraries(L);
+            add_game_to_scripts(L);
+            host = std::make_unique<ScriptHost>([](const std::string& path, std::string* data) {
+                const auto found = cartridge.find(path);
+                std::printf("opens %s\n", path.c_str());
+                if (found == cartridge.end())
+                    return false;
+                *data = found->second;
+                return true;
+            });
+            g_script_host = host.get();
+            delayed = std::make_unique<DelayedCalls>();
+            g_delayed_calls = delayed.get();
+            lua_pushcfunction(L, test_read);
+            lua_setfield(L, LUA_GLOBALSINDEX, "TestRead");
+        } else if (what == "load") {
+            std::printf("load %d\n", static_cast<int>(host->load(part[1], part[2], part[3] == "1")));
+        } else if (what == "loadfile") {
+            std::printf("load %d\n", static_cast<int>(host->load_by_file_name(part.size() > 1 ? part[1] : "", part.back() == "1")));
+        } else if (what == "run") {
+            std::printf("ran %d\n", host->run_file(part[1], nullptr, true));
+        } else if (what == "unload") {
+            host->unload(part[1]);
+        } else if (what == "unloadall") {
+            host->unload_all();
+        } else if (what == "call") {
+            std::vector<std::string> texts;
+            const auto values = values_of({part.begin() + 2, part.end()}, texts);
+            std::printf("call %d\n", call_with(part[1].c_str(), values));
+        } else if (what == "answer") {
+            if (find_function(L, part[1].c_str())) {
+                const Answer answer = call_pushed(L, 0, "");
+                std::printf("answer %d %d %d\n", answer.worked, answer.given, answer.number);
+            } else {
+                std::printf("no function\n");
+            }
+        } else if (what == "update") {
+            delayed->update(std::bit_cast<float>(static_cast<uint32_t>(std::stoul(part[1], nullptr, 16))), part[2] == "1");
+        } else if (what == "clear") {
+            delayed->clear();
+        } else if (what == "object") {
+            objects[part[1]].reset(game::CTargetDistanceCondition::s_class.code->create());
+            push_object(L, *objects[part[1]]);
+            lua_setfield(L, LUA_GLOBALSINDEX, part[1].c_str());
+        } else if (what == "destroy") {
+            objects.erase(part[1]);
+        } else {
+            std::fprintf(stderr, "no such command: %s\n", what.c_str());
+            return 2;
+        }
+        std::printf("stack %d", lua_gettop(L));
+        for (const auto& script : host->scripts())
+            std::printf(" %s:%d", script.name.c_str(), script.loads);
+        std::printf("\n");
+    }
+    stop();
+    return 0;
+}
