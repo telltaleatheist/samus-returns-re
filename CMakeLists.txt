@@ -164,6 +164,8 @@ add_executable(input_steps_probe EXCLUDE_FROM_ALL tests/input/input_steps_probe.
 target_link_libraries(input_steps_probe PRIVATE msr_game)
 add_executable(pc_input_test EXCLUDE_FROM_ALL tests/input/pc_input_test.cpp)
 target_link_libraries(pc_input_test PRIVATE msr_game msr_platform)
+add_executable(device_requests_probe EXCLUDE_FROM_ALL tests/file/device_requests_probe.cpp)
+target_link_libraries(device_requests_probe PRIVATE msr_data)
 add_executable(file_devices_test EXCLUDE_FROM_ALL tests/file/file_devices_test.cpp)
 target_link_libraries(file_devices_test PRIVATE msr_data msr_platform)
 

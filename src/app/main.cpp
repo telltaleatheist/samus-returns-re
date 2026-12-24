@@ -137,10 +137,8 @@ int main(int argc, char** argv) {
     }
     say(stdout, {"files.ready", {{"packs", std::to_string(files->packs->packs().size())}}});
     if (!arguments.file.empty()) {
-        msr::StringId name;
-        msr::file::Device* const device = files->devices.split(arguments.file, &name);
         msr::file::FilePtr file;
-        if (!device || device->open_file(name, &file) != msr::file::Status::Ok) {
+        if (!files->devices.open_file(arguments.file, &file)) {
             say(stderr, {"files.not_found", {{"name", arguments.file}}});
             return 1;
         }

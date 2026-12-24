@@ -79,7 +79,7 @@ Then it reads, in order: `system/files.toc` (through the queue), the system pack
 
 ### Opening a file (0x51F5E8)
 
-1. If the hash is already open, the same file is shared and its count goes up.
+1. If the hash is already open, the same file is shared and its count goes up ("Closing a file").
 2. If `files.toc` doesn't list the hash, the answer is "not found" at once. **No device is asked, so a file missing
    from the table can't be opened, even when it is there.** A mod that adds a file has to add it to the table too.
 3. The queue asks each device until one answers anything but "not found" (0x51E954). An error ends the search as well.
@@ -89,8 +89,26 @@ Then it reads, in order: `system/files.toc` (through the queue), the system pack
 Statuses: 0 found, 1 not found, 4 size not readable, 0x7FFFFFFF any other error. "Not found" is a plain false to the
 caller; above 1 the registry's error function is called first, and it does nothing in this build (0x12E3C0).
 
+### Closing a file
+
+**Closing one of two holds on a file closes it for both.** A caller gets an object that points at the shared file. When that object
+closes, in its destructor (0x51FECC) or by its own function (0x51FE10), it always asks for a forced close, and 0x51E010 then
+frees the shared file whatever its count says. The pack it came from counts one open file less, and the next open asks the
+devices anew. A second hold is left pointing at freed memory. Whether the game ever holds one file twice: not checked.
+
+Ours does the same, except that a second hold keeps its bytes (FIX (A)).
+
+The count matters only for a close by name without force (the registry's, 0x51EAC4): 0x15C608 does that for a list of files
+after unmounting their packs. It fits an open that hands out no object and only counts, which 0x51F5E8 allows. Who opens
+files that way was not found.
+
+Closing by name in `packs` (0x51F81C) counts down the first pack that has the file, also a locked or unmounted one, and also when nothing in it
+is open.
+
+### Asking about a file
+
 Asking whether a file exists, or its size (0x51F4DC), is answered from `files.toc` alone. A listed file that isn't
-there "exists" and then fails to open.
+there "exists" and then fails to open. `rom`, asked itself about a file it can't open, leaves the caller's answer as it was (0x520098).
 
 ### The entries with no file
 
@@ -200,13 +218,28 @@ devices and `src/game/file/pack_manager.h` mounting by request and the order boo
 `src/game/file/storage.h`: `src/platform/fs/storages.h` puts the player's dump behind `rom` and the `save` folder in their
 write folder behind `savedata`. A save is written beside the old one and moved over it.
 
-Not ported: listing a folder and deleting (0x5207C8, 0x52040C), the loader thread and the locks that go with it, and the
-two flags that make `rom` (+0x1D) and `binaries` (+0xC0) answer "not found" to everything. Who sets those was not looked
-for. The device function that closes a pack's file by hash alone (0x51F81C) isn't ported either: files close through the
-pack they came from (0x51FACC), and no caller of the other was found.
+Not ported: listing a folder and deleting (0x5207C8, 0x52040C), and the loader thread and the locks that go with it.
 
-`tests/file/file_devices_test.cpp` checks the devices, counts and order on made-up files against what this page says. It
-does not run the original's own devices beside ours. `tools/packs.py` does the same from the command line, straight from a dump:
+**Three switches are left out, because I found nothing that turns them on.** Each makes its object refuse everything:
+
+| switch | what it would do | written by |
+|---|---|---|
+| `rom` and `savedata` +0x1D | opening answers "not found" (0x5209DC) | the constructor, 0 (0x12863C) |
+| `binaries` +0xC0 | the same (0x51F5E8) | the constructor, 0 (0x1284EC) |
+| the pack manager +0x70 | no pack is mounted (0x1B2660, 0x151674) | the constructor, 0 (0x16CD10) |
+
+What I searched: every byte store at the first two offsets in the device code and in each function that names the registry or
+looks a device up. The four found outside the device code (0x11799C, 0x1766E4, 0x1916EC, 0x1962A8) write other structures. For the manager:
+the same in each function that names it, where the only one (0x1164D4) writes another structure too. A store in a function that is handed
+one of these objects wouldn't show in such a search.
+
+`tests/file/device_requests.py` boots the original's own devices (0x11262C) in Unicorn from a made-up cartridge and puts the same
+drawn requests to them and to ours: opening, closing, asking, mounting, unmounting, sweeping, locking and the request ring, on
+sound, damaged and unreadable files. After each it compares the answer, what was opened on the cartridge, the packs in order with their
+counts, and the shared files. It doesn't write, list or delete files, and it reads no file that another hold has closed.
+`tests/file/file_devices_test.cpp` has the save folder and what only a PC needs.
+
+`tools/packs.py` looks files up by the same rules from the command line, straight from a dump:
 
 ```sh
 python3 tools/packs.py "/path/to/your dump.3ds" summary

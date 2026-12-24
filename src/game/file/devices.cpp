@@ -19,9 +19,11 @@ class LoadedFile : public File {
 class PackedFile : public File {
  public:
     PackedFile(const std::shared_ptr<Pack>& pack, Bytes bytes) : pack_(pack), memory_(pack->file), bytes_(bytes) {}
-    ~PackedFile() override {
+    ~PackedFile() override { PackedFile::close(); }
+    void close() override {
         if (const std::shared_ptr<Pack> pack = pack_.lock())
             --pack->open_files;
+        pack_.reset();
     }
     Bytes bytes() const override { return bytes_; }
 
@@ -35,13 +37,14 @@ class PackedFile : public File {
 }  // namespace
 
 Status StorageDevice::info(const StringId& file, Info* out) {
-    out->exists = false;
     uint64_t size = 0;
-    if (*file.c_str() && storage_->size(file.c_str(), &size) == Status::Ok && size > 0) {
-        out->exists = true;
+    const Status status = *file.c_str() ? storage_->size(file.c_str(), &size) : Status::NoSize;
+    if (status == Status::NotFound)
+        return Status::Ok;   // what `out` says stays: 0x520098 answers the same for a file it can't open
+    out->exists = status == Status::Ok && size > 0;
+    if (out->exists)
         out->size = uint32_t(size);
-    }
-    return Status::Ok;   // also for a file that isn't there
+    return Status::Ok;
 }
 
 Status StorageDevice::open_file(const StringId& file, FilePtr* out) {
@@ -66,9 +69,9 @@ void PackDevice::close() {
     open_ = false;
 }
 
-std::shared_ptr<Pack> PackDevice::pack_with(uint32_t hash) const {
+std::shared_ptr<Pack> PackDevice::pack_with(uint32_t hash, bool any) const {
     for (const auto& pack : packs_) {
-        if (!pack->locked && pack->mounts != 0 && pack->table.find(hash))
+        if ((any || (!pack->locked && pack->mounts != 0)) && pack->table.find(hash))
             return pack;
     }
     return nullptr;
@@ -87,8 +90,17 @@ Status PackDevice::open_file(const StringId& file, FilePtr* out) {
     const std::shared_ptr<Pack> pack = pack_with(file.hash());
     if (!pack)
         return Status::NotFound;
-    *out = std::make_unique<PackedFile>(pack, *pack->table.find(file.hash()));
+    if (out)
+        *out = std::make_unique<PackedFile>(pack, *pack->table.find(file.hash()));
     ++pack->open_files;
+    return Status::Ok;
+}
+
+std::optional<Status> PackDevice::close_file(const StringId& file, bool /*force*/) {
+    const std::shared_ptr<Pack> pack = pack_with(file.hash(), true);
+    if (!pack)
+        return Status::NotFound;
+    --pack->open_files;   // also when none is open
     return Status::Ok;
 }
 
@@ -162,6 +174,13 @@ Status QueueDevice::open_file(const StringId& file, FilePtr* out) {
     return status;
 }
 
+std::optional<Status> QueueDevice::close_file(const StringId& file, bool force) {
+    std::optional<Status> status = Status::NotFound;
+    for (size_t i = 0; i < devices_.size() && status == Status::NotFound; ++i)
+        status = devices_[i]->close_file(file, force);
+    return status;
+}
+
 std::optional<Status> QueueDevice::write(const StringId& file, Bytes data) {
     std::optional<Status> status;
     for (size_t i = 0; i < devices_.size() && !status; ++i)
@@ -172,23 +191,45 @@ std::optional<Status> QueueDevice::write(const StringId& file, Bytes data) {
 // One user's hold on a shared open file (0x51FF44).
 class BinariesDevice::Handle : public File {
  public:
-    Handle(std::shared_ptr<Open> files, uint32_t hash, std::shared_ptr<Shared> shared)
-        : files_(std::move(files)), hash_(hash), shared_(std::move(shared)) {}
-    ~Handle() override {   // 0x51F4C8, 0x51E010
-        const auto it = files_->find(hash_);
-        // FIX (A): after the device was closed the original looks up a file that is gone.
-        if (it != files_->end() && it->second == shared_ && --shared_->uses == 0)
-            files_->erase(it);
+    Handle(BinariesDevice* device, std::shared_ptr<Open> files, uint32_t hash, std::shared_ptr<Shared> shared)
+        : device_(device), files_(std::move(files)), hash_(hash), shared_(std::move(shared)) {}
+    ~Handle() override { Handle::close(); }
+    void close() override {   // 0x51FECC, 0x51FE10
+        const std::shared_ptr<Open> files = files_.lock();
+        if (!files)
+            return;
+        const auto it = files->find(hash_);
+        // FIX (A): when another user closed the file, the original's points at one that was freed.
+        if (it != files->end() && it->second == shared_)
+            device_->close_file(hash_, true);
+        files_.reset();
     }
     Bytes bytes() const override { return shared_->file->bytes(); }
 
  private:
-    std::shared_ptr<Open> files_;
+    BinariesDevice* device_;       // there as long as files_ is
+    std::weak_ptr<Open> files_;
     uint32_t hash_;
     std::shared_ptr<Shared> shared_;
 };
 
-void BinariesDevice::close() { files_->clear(); }
+void BinariesDevice::close() {
+    const Open closed = std::exchange(*files_, {});
+    for (const auto& [hash, shared] : closed)
+        shared->file->close();
+}
+
+Status BinariesDevice::close_file(uint32_t hash, bool force) {
+    const auto it = files_->find(hash);
+    if (it == files_->end())
+        return Status::NotFound;
+    const std::shared_ptr<Shared> shared = it->second;
+    if (--shared->uses == 0 || force) {
+        files_->erase(it);
+        shared->file->close();
+    }
+    return Status::Ok;
+}
 
 Status BinariesDevice::info(const StringId& file, Info* out) {
     if (!have_table_)
@@ -214,7 +255,8 @@ Status BinariesDevice::open_file(const StringId& file, FilePtr* out) {
         files_->emplace(file.hash(), shared);
     }
     ++shared->uses;
-    *out = std::make_unique<Handle>(files_, file.hash(), shared);
+    if (out)
+        *out = std::make_unique<Handle>(this, files_, file.hash(), shared);
     return Status::Ok;
 }
 
@@ -267,6 +309,24 @@ Device* Registry::split(const std::string& path, StringId* file) const {
     const bool named = colon != std::string::npos && colon != 0;
     *file = StringId(path.c_str() + (colon == std::string::npos ? 0 : colon + 1));
     return named ? find(StringId(path.substr(0, colon).c_str())) : default_;
+}
+
+bool Registry::open_file(const std::string& path, FilePtr* out) const {
+    StringId file;
+    Device* const device = split(path, &file);
+    return device && device->open_file(file, out) == Status::Ok;
+}
+
+bool Registry::info(const std::string& path, Info* out) const {
+    StringId file;
+    Device* const device = split(path, &file);
+    return device && device->info(file, out) == Status::Ok;
+}
+
+bool Registry::close_file(const std::string& path, bool force) const {
+    StringId file;
+    Device* const device = split(path, &file);
+    return device && device->close_file(file, force) == Status::Ok;
 }
 
 }  // namespace msr::file

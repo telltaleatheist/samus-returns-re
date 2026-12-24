@@ -21,6 +21,7 @@ class File {
  public:
     virtual ~File() = default;
     virtual Bytes bytes() const = 0;
+    virtual void close() {}   // lets go of what it was opened in, once; the bytes stay as long as this object
 };
 using FilePtr = std::unique_ptr<File>;
 
@@ -39,6 +40,8 @@ class Device {
     virtual bool is_open() const = 0;                                     // +0x14
     virtual Status info(const StringId& file, Info* out) = 0;             // +0x18
     virtual Status open_file(const StringId& file, FilePtr* out) = 0;     // +0x1C
+    // One use of an open file less, by name; with `force` it is closed for every other user too. None: can't (2).
+    virtual std::optional<Status> close_file(const StringId&, bool /*force*/) { return std::nullopt; }   // +0x20
     virtual std::optional<Status> write(const StringId&, Bytes) { return std::nullopt; }   // +0x40; none: can't (2)
 
  private:
@@ -79,7 +82,8 @@ class PackDevice : public Device {
     void close() override;                                                // 0x51FBB4
     bool is_open() const override { return open_; }                       // 0x51FCEC
     Status info(const StringId& file, Info* out) override;                // 0x51F898
-    Status open_file(const StringId& file, FilePtr* out) override;        // 0x51FCF4
+    Status open_file(const StringId& file, FilePtr* out) override;        // 0x51FCF4; `out` may be null: only counted
+    std::optional<Status> close_file(const StringId& file, bool force) override;   // 0x51F81C
 
     bool mount(const StringId& name);                                     // 0x16D6E4
     bool unmount(const StringId& name, bool force);                       // 0x16D2B4; true when the pack is gone
@@ -89,7 +93,7 @@ class PackDevice : public Device {
     std::function<void()> on_forced;   // +0x34: a pack with open files is being thrown out
 
  private:
-    std::shared_ptr<Pack> pack_with(uint32_t hash) const;                 // 0x51F91C
+    std::shared_ptr<Pack> pack_with(uint32_t hash, bool any = false) const;   // 0x51F91C; any: locked and unmounted ones too
     Device* below_;
     bool open_ = false;
     std::vector<std::shared_ptr<Pack>> packs_;
@@ -105,13 +109,15 @@ class QueueDevice : public Device {
     bool is_open() const override;                                        // 0x51E918
     Status info(const StringId& file, Info* out) override;                // 0x51E780
     Status open_file(const StringId& file, FilePtr* out) override;        // 0x51E954
+    std::optional<Status> close_file(const StringId& file, bool force) override;   // 0x51E734
     std::optional<Status> write(const StringId& file, Bytes data) override;   // 0x51E9D0
 
  private:
     std::vector<Device*> devices_;
 };
 
-// binaries (0x128498, vtable 0x6E69C8): the open files, shared by hash, and files.toc.
+// binaries (0x128498, vtable 0x6E69C8): the open files, shared by hash, and files.toc. Closing one of the FilePtrs of a
+// shared file closes it for all of them: docs/packs.md, "Closing a file".
 class BinariesDevice : public Device {
  public:
     BinariesDevice(const StringId& name, Device* below) : Device(name), below_(below) {}
@@ -119,7 +125,8 @@ class BinariesDevice : public Device {
     void close() override;                                                // 0x51E1E8
     bool is_open() const override { return true; }                        // 0x51F5E0
     Status info(const StringId& file, Info* out) override;                // 0x51F4DC
-    Status open_file(const StringId& file, FilePtr* out) override;        // 0x51F5E8
+    Status open_file(const StringId& file, FilePtr* out) override;        // 0x51F5E8; `out` may be null: only counted
+    std::optional<Status> close_file(const StringId& file, bool force) override { return close_file(file.hash(), force); }   // 0x51F4C8
     std::optional<Status> write(const StringId& file, Bytes data) override { return below_->write(file, data); }   // 0x51F728
     bool read_table(const StringId& file);                                // 0x1283C8
     int uses(const StringId& file) const;
@@ -130,6 +137,7 @@ class BinariesDevice : public Device {
         int uses = 0;
     };
     class Handle;
+    Status close_file(uint32_t hash, bool force);                         // 0x51E010
     using Open = std::unordered_map<uint32_t, std::shared_ptr<Shared>>;
     Device* below_;
     bool have_table_ = false;
@@ -149,6 +157,10 @@ class Registry {
     Device* save_device() const { return save_; }
     // "device:file", or a file alone for the default device (0x16D928, 0x1B267C). Null for a device there isn't.
     Device* split(const std::string& path, StringId* file) const;
+    // By such a path. True when it worked; the original also calls a function for an error, which is empty (0x12E3C0).
+    bool open_file(const std::string& path, FilePtr* out) const;          // 0x51F124
+    bool info(const std::string& path, Info* out) const;                  // 0x51EB50
+    bool close_file(const std::string& path, bool force) const;           // 0x51EAC4
 
  private:
     std::vector<std::unique_ptr<Device>> devices_;

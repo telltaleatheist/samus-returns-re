@@ -1,5 +1,5 @@
-// The file devices, mounting and the save folder on made-up files. What each check expects of the original is in
-// docs/packs.md with its address; the original's own functions are not run here.
+// The file devices, mounting and the save folder on made-up files: what ours does on a PC, and the few rules that are easiest
+// to read here. tests/file/device_requests.py runs the same devices beside the original's.
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
@@ -172,7 +172,12 @@ void sharing() {
     CHECK(all->open_file(x, &one) == Status::Ok && all->open_file(x, &two) == Status::Ok);
     CHECK(rom.asked.size() == 1 && all->uses(x) == 2 && one->bytes().data() == two->bytes().data());
     one.reset();
-    CHECK(all->uses(x) == 1);
+    CHECK(all->uses(x) == 0 && two->bytes().size() == 1);   // closed for both; the other's bytes stay
+    CHECK(all->open_file(x, &one) == Status::Ok && rom.asked.size() == 2);
+    two.reset();
+    CHECK(all->uses(x) == 1);   // and its own close does nothing to the file opened since
+    CHECK(all->open_file(x, nullptr) == Status::Ok && all->close_file(x, false) == Status::Ok && all->uses(x) == 1);
+    CHECK(all->open_file(x, &two) == Status::Ok);
     all->close();
     CHECK(all->uses(x) == 0 && two->bytes().size() == 1);
     CHECK(all->open_file(x, &one) == Status::Ok);
