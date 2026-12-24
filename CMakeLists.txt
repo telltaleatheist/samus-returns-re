@@ -51,6 +51,10 @@ add_library(msr_platform STATIC
 target_include_directories(msr_platform PUBLIC src)
 target_link_libraries(msr_platform PUBLIC SDL3::SDL3 PRIVATE rekit_3ds)
 
+# The game's own data files, read from memory (docs/packs.md).
+add_library(msr_data STATIC src/game/data/pack_files.cpp)
+target_include_directories(msr_data PUBLIC src)
+
 add_executable(msr_native src/app/main.cpp)
 target_link_libraries(msr_native PRIVATE msr_platform)
 

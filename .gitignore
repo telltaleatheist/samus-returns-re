@@ -1,5 +1,5 @@
 # The player's own game files and everything derived from them
-game/
+/game/
 analysis-output/
 *.3ds
 *.cia

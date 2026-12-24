@@ -68,6 +68,7 @@ A pointer cast to an integer too small to hold it doesn't compile either: nothin
 | Folder | What |
 |---|---|
 | `src/app` | the program |
+| `src/game` | the game's own code and data readers |
 | `src/platform` | the PC's side: files, settings, text |
 | `shared` | data files the build and the program read |
 | `extern` | submodules: `re-kit`, the setup kit, whose 3DS dump reader is the only part built |
