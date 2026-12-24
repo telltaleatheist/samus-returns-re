@@ -20,8 +20,8 @@ game, so they stay out of git. The exit status is 0 when everything was read, 1 
 2. **43 classes replace slot 3**, and their version can set more after the defaults: 0x003FC940 applies the defaults,
    then stores 1 at +0x54, +0x5C and +0x8C. Read the function in `defaults_fn` whenever it is not 0x001337E8.
 3. **A tunable's default may not be the value in play.** At boot 0x00133C60 gives every tunable its defaults, then
-   overwrites them from `system/tunables/tunables.bmtun`, matching class name, field name and type. The tool reads
-   only `code.bin`. Which shipped values differ from the defaults: not checked.
+   overwrites them from `system/tunables/tunables.bmtun`, matching class name, field name and type. Two values in
+   three differ. `tools/reflection.py` reads only `code.bin`; for the value in play use `tools/tunables.py` (below).
 4. **No range is registered.** A field record has no room for one and no registrar takes one. Some descriptions give
    a range or list the choices in words; nothing seen here enforces it.
 5. **A setter can do more than store.** The note column says so, and the setter's address is there to read.
@@ -99,6 +99,61 @@ loads a default from a variable instead of a constant, as 0x0059B11C does.
 a pointer to member function (+0x00, +0x04), the name's string id (+0x08) and a string of type letters (+0x0C). Bit 0
 of the pointer's second word marks a virtual function, and the first word is then a vtable offset. What the letters'
 order means was not checked.
+
+## Tunables: the value in play
+
+`tools/tunables.py` sets each tunable's default against the value in your own dump's file:
+
+    python3 tools/tunables.py "path/to/your dump.3ds" path/to/code.bin
+    python3 tools/tunables.py "path/to/your dump.3ds" path/to/code.bin --show LifeQueen
+
+It needs Unicorn, as `reflection.py` does. The list goes to `analysis-output/reflection/tunables.tsv` and stays out of
+git. `result` says `same`, `rounded` (the default, written with six digits), `changed`, `not in the file`, or why the
+game doesn't take a value. The exit status is 1 when there are such values (17 today, below), 2 when the tool can't run.
+
+**What 0x00133C60 does**, once, at boot (called at 0x0010D75C):
+
+1. For every tunable in the list, sets the count at +0x34 to 0, writes every default (0x001590B0) and sets the byte at
+   +0x08.
+2. Opens `system/tunables/tunables.bmtun` by name. It ships inside one pack.
+3. Skips 8 bytes, the magic `MTUN` and the version, without looking at them. Then, all little-endian:
+
+        int32 class count
+          text path, int32 value count
+            text field, char type, value
+
+   A text ends with a zero. A value is 4 bytes for `i` and `f`, 12 for `v`, 1 for `b`, a text for `s`.
+4. Stores each value that matches and adds one to the count at +0x34.
+
+**What matches:**
+
+- **The class by its whole path**, `GROUP|Name`, case included (0x00148994). Some paths have no group. The first in the
+  list wins.
+- **The field by its name's string id**, so without `m_`: the registrar drops that, the loader doesn't. All shipped
+  names are already without it.
+- **The type letter must be the same.** Nothing is converted.
+- A property goes through its setter (0x00159554 and its neighbors). A read-only field would be ignored.
+- A value given twice is stored twice, so the last one stays. The file has none.
+
+**Traps in the original, for whoever ports it:**
+
+- **A field name nobody registered isn't refused cleanly.** The search ends at the entry one past the table's last, and
+  the code reads the type letter there. The table grows with spare room that nobody clears, so what it finds is
+  whatever the memory held. If that byte happened to match, the value would be stored through a stale entry. The
+  shipped file has 17 such values, all in `Sound|Reverb`. That none of them is stored in the real game was not checked.
+- An unknown type letter reads no value, and the rest of the file is then read out of step. None is shipped.
+- A cut-off file isn't noticed.
+
+**What the shipped file holds** (the tool's counts): 1,376 values for 64 classes. The 65 tunable classes that have
+fields register 1,373: 458 ship as their default, 3 are only rounded, 898 are changed and 14 aren't in the file, so
+their default is the value in play. Of those 14, 11 are the reverb's: the file still has the settings of another reverb,
+the 17 above, and none of the 3DS one's. Two tunable classes have no fields.
+
+**Checked by hand**, in the file's bytes and in the code that registers the default: one value of each of four types
+(CTunableCharClassAIComponent `fLifeQueen`, CTunableMinimapScenario `iScanningPulseRadiusInTiles`,
+CTunableCharClassQueenAIComponent `bLifeFeedbackByStages`, CTunableEnemyShield `sFunction`). For a `v`, CTunableAim
+`vLaserUnlockedColor0`, only the file's side was. All agree with the list. The tool also refuses a file that is cut
+off, has bytes left over or has an unknown type. Not checked: that the game uses each value it loads.
 
 ## The tables
 
