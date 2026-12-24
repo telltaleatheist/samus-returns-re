@@ -28,6 +28,7 @@ class Class:
     def __init__(self, row):
         self.name, self.line, self.vtable, self.size = row["name"], row["line"], row["vtable"], row["size"]
         self.bases, self.members = row["bases"], row["members"]   # [(name, 3DS offset)], [(name, 3DS offset, line)]
+        self.unkept = row["unkept"]        # [(3DS offset, bytes)]: what the original has there and ours says it doesn't
         self.leaves = None                 # see _open
         self.native_size = self.native_vtable = None
 
@@ -80,15 +81,14 @@ class _Tree:
     def _walk(self, node, scope, owner=None):
         here = self._at(node["loc"]) if node.get("loc") else (self._file, self._line)
         begin = self._at(node["range"]["begin"]) if node.get("range", {}).get("begin") else here
-        if node.get("range", {}).get("end"):
-            self._at(node["range"]["end"])
+        end = self._at(node["range"]["end"]) if node.get("range", {}).get("end") else here
         kind, name, inside, mine = node.get("kind"), node.get("name"), scope, owner
         if kind == "NamespaceDecl":
             inside = scope + [name] if name else scope
         elif kind in ("CXXRecordDecl", "ClassTemplateSpecializationDecl", "ClassTemplatePartialSpecializationDecl"):
             inside, mine = scope + [name or ""], None
             if node.get("completeDefinition") and not node.get("isImplicit"):
-                mine = {"name": "::".join(inside), "file": here[0], "line": f"{here[0]}:{here[1]}", "at": here[1], "begin": begin[1], "fields": [],
+                mine = {"name": "::".join(inside), "file": here[0], "line": f"{here[0]}:{here[1]}", "at": here[1], "begin": begin[1], "end": end[1], "fields": [],
                         "bases": [(b["type"].get("desugaredQualType") or b["type"]["qualType"], b.get("isVirtual", False)) for b in node.get("bases", [])],
                         "template": kind != "CXXRecordDecl", "size": None}
                 self.classes[mine["name"] if name and not mine["template"] else (*here, len(self.classes))] = mine
@@ -137,7 +137,7 @@ class _Tree:
         row["vtable"] = int(vtable[1], 16) if vtable else None
         offsets = [re.search(r"\+0x([0-9A-Fa-f]+)\b", self._comment(place)) for _, place, _ in row["fields"]]
         row["placed"] = bool(vtable or row["size"] is not None or any(offsets) or any(self._placed(base) for base, _ in row["bases"]))
-        row["members"] = []
+        row["members"], row["unkept"] = [], []
         if not row["placed"]:
             return
         if row["template"]:
@@ -153,6 +153,14 @@ class _Tree:
                 raise RuntimeError(f"{where}: {used[place]} and {name} share a line and so an offset: one member to a line")
             used[place] = name
             row["members"].append((name, int(offset[1], 16), where))
+        inner = [r for r in self.classes.values() if r is not row and r["file"] == row["file"] and row["at"] <= r["at"] and r["end"] <= row["end"]]
+        for line in range(row["at"], row["end"] + 1):
+            text = self._text(row["file"], line).strip()
+            if text.startswith("//") and "not kept" in text and not any(r["at"] <= line <= r["end"] for r in inner):
+                said = re.match(r"// \+0x([0-9A-Fa-f]+) not kept, (\d+) bytes?: \S", text)
+                if not said:
+                    raise RuntimeError(f"{row['file']}:{line}: what ours doesn't keep is said as `// +0x08 not kept, 4 bytes: why`")
+                row["unkept"].append((int(said[1], 16), int(said[2])))
         if len(row["bases"]) > 1:
             head, line = "", row["at"]
             while "{" not in head:
@@ -180,7 +188,7 @@ def _read(glue_file, folder):
     tree = _Tree(glue_file)
     done = subprocess.run([*native.compiler(), "-MM", str(glue_file)], cwd=ROOT, capture_output=True, text=True)
     files = done.stdout.replace("\\\n", " ").split(": ", 1)[1].split()
-    classes = [{k: row[k] for k in ("name", "line", "vtable", "size", "bases", "members")} for row in tree.classes.values() if row["placed"]]
+    classes = [{k: row[k] for k in ("name", "line", "vtable", "size", "bases", "members", "unkept")} for row in tree.classes.values() if row["placed"]]
     record.write_text(json.dumps({"stamp": native.stamp(["clang"], [__file__, *files]), "files": files, "classes": classes, "globals": list(tree.globals.values())}))
     return classes, list(tree.globals.values())
 
@@ -276,7 +284,7 @@ class Layouts:
 
     def _open(self, c, raw):
         """A class's leaves, those of its bases and of the classes and arrays in it included: (name, 3DS offset, offset here,
-        kind, size there, size here, the class a pointer points to)."""
+        kind, size there, size here, the class a pointer points to). Of kind "-": bytes only the original has, and may use."""
         if c.leaves is not None:
             return
         c.leaves, parts = [], []           # parts: (3DS offset, end, what), to find overlaps
@@ -294,13 +302,16 @@ class Layouts:
         for name, there, line, member in raw[c.name]:
             size = self._leaves(f"{c.name}::{name}", name, there, line, member, raw, c.leaves)
             parts.append((there, there + size, name))
+        for there, size in c.unkept:
+            c.leaves.append((f"what isn't kept at +0x{there:X}", there, 0, "-", size, 0, None))
+            parts.append((there, there + size, "what isn't kept"))
         parts.sort()
         for (_, end, before), (there, _, name) in zip(parts, parts[1:]):
             if there < end:
                 raise RuntimeError(f"{c.line}: in {c.name}, {name} at +0x{there:X} overlaps {before}, which ends at +0x{end:X}")
         end = parts[-1][1] if parts else 0
         if c.size is None:
-            widest = max((size for _, _, _, _, size, _, _ in c.leaves), default=1)
+            widest = max((size for _, _, _, kind, size, _, _ in c.leaves if kind != "-"), default=1)
             c.size = max(-(-end // widest) * widest, 1)
         elif end > c.size:
             raise RuntimeError(f"{c.line}: {c.name}'s members end at +0x{end:X}, past its k3dsSize 0x{c.size:X}")
@@ -313,8 +324,8 @@ class Layouts:
             raise RuntimeError(f"{line}: {what} is of a type the harness can't lay out: a class that says nothing of where its members are, or no plain value")
         if kind == "c":
             self._open(inner, raw)
-        size = 4 if kind == "p" else inner.size if kind == "c" else stride
-        if there % (size if kind != "c" else max((s for _, _, _, _, s, _, _ in inner.leaves), default=1)):
+        size = 4 if kind in "pt" else inner.size if kind == "c" else stride
+        if there % (size if kind != "c" else max((s for _, _, _, k, s, _, _ in inner.leaves if k != "-"), default=1)):
             raise RuntimeError(f"{line}: {what} at +0x{there:X} isn't aligned as the 3DS would have it")
         for i in range(member.count):
             label = f"{name}[{i}]" if member.count > 1 else name
@@ -356,12 +367,13 @@ template <class T> const void* harness_vtable() {
     }
     return nullptr;
 }
-// The kinds: f float or double, b bool, i integer or enum, p pointer to data, c class.
+// The kinds: f float or double, b bool, i integer or enum, p pointer to data, t pointer to text, c class.
 template <class M> constexpr HarnessMember harness_member(size_t offset) {
     using E = std::remove_cv_t<std::remove_all_extents_t<M>>;
     using P = std::remove_cv_t<std::remove_pointer_t<E>>;
     constexpr char kind = std::is_same_v<E, float> || std::is_same_v<E, double> ? 'f' : std::is_same_v<E, bool> ? 'b'
                           : std::is_integral_v<E> || std::is_enum_v<E> ? 'i'
+                          : std::is_pointer_v<E> && std::is_same_v<P, char> ? 't'
                           : std::is_pointer_v<E> && !std::is_function_v<P> ? 'p' : std::is_class_v<E> ? 'c' : '?';
     return {static_cast<uint32_t>(offset), static_cast<uint32_t>(sizeof(M) / sizeof(E)), static_cast<uint32_t>(sizeof(E)), kind, harness_id<P>};
 }

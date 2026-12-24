@@ -10,12 +10,13 @@ declare must be left alone by the original too.
 What is wrong here shows in the inputs or in our answers, so this file counts for no test by itself."""
 import ctypes
 
-from harness import floats
+from harness import floats, original
 
 MEMORY = 0x08000000        # a case's blocks and objects, on the original's side
 FILL = 0xA5                # what surrounds everything, and what a test left unsaid holds: reading it is never by chance
 ZONE = 64
 UNSAID = 0xA5A5A5A5
+FREED = 0xDD               # what freed memory holds, on both sides
 
 
 class Block:
@@ -23,6 +24,14 @@ class Block:
 
     def __init__(self, data, at=0):
         self.data, self.at = bytes(data), at
+
+
+class ProgramText(Block):
+    """Text in the original's own read-only data, by its address. Ours gets a copy."""
+
+    def __init__(self, address):
+        super().__init__(original.code_bin.string(address))
+        self.address = address
 
 
 class Object:
@@ -84,6 +93,7 @@ def needs_layouts(cases):
 class Memory:
     def __init__(self, case, layouts=None):
         self.layouts, self.items, self._of, self._buffers = layouts, [], {}, []
+        self.texts = {}            # (item, row, leaf) -> the item of the text it points to, when heap.py compares it as text
         self._classes = list(layouts.classes.values()) if layouts else []
         self._variables = list(layouts.globals.values()) if layouts else []
         self._vtables = {c.native_vtable: c for c in self._classes if c.native_vtable}
@@ -97,7 +107,7 @@ class Memory:
         for item in self.items:           # start: the original's memory before the call, {address: bytes}
             if isinstance(item.source, Global):
                 self.start[item.there] = item.image
-            else:
+            elif not isinstance(item.source, ProgramText):
                 self._put(self._arena, item, item.image)
         self.start[MEMORY] = bytes(self._arena)
 
@@ -120,8 +130,8 @@ class Memory:
         else:
             size = len(source.data)
             item = _Item(source, f"block {sum(isinstance(i.source, Block) for i in self.items)}",
-                         _aligned(self._top, 32) + source.at, size, self._room(size, source.at), size)
-        if not isinstance(source, Global):
+                         getattr(source, "address", _aligned(self._top, 32) + source.at), size, self._room(size, source.at), size)
+        if not isinstance(source, (Global, ProgramText)):
             self._top = item.there + item.size + ZONE
         self.items.append(item)
         self._of[source] = item
@@ -160,6 +170,8 @@ class Memory:
                         raise RuntimeError(f"{item.label}'s virtual functions aren't in the test: add their source to sources")
                 elif label in values:
                     a, b = self._both(item, label, kind, size, values.pop(label))
+                elif kind == "-":
+                    a = b = 0
                 elif kind == "b" and not is_global:
                     a = b = 1             # any other byte isn't a bool to C++
                 else:
@@ -177,7 +189,7 @@ class Memory:
             for inner, v in value.items():
                 self._spread(item, f"{name}.{inner}", v, out)
         elif isinstance(value, list):
-            inside = [leaf[0] for leaf in item.leaves if leaf[0].startswith((name + "[", name + "."))]
+            inside = [leaf[0] for leaf in item.leaves if leaf[3] != "-" and leaf[0].startswith((name + "[", name + "."))]
             if len(inside) != len(value):
                 raise RuntimeError(f"{item.label}::{name} takes {len(inside)} values, not {len(value)}")
             out.update(zip(inside, value))
@@ -185,7 +197,7 @@ class Memory:
             out[name] = value
 
     def _both(self, item, label, kind, size, value):
-        if kind == "p":
+        if kind in "pt":
             return self.pointer(value)
         if kind == "f":
             return (floats.of(value, size),) * 2
@@ -236,10 +248,18 @@ class Memory:
         raise RuntimeError("ours left a pointer to something that isn't the case's, nor a global with its address beside it")
 
     def after(self):
-        """The original's memory as it would be had it done what ours did: {address: bytes}."""
+        """The original's memory as it would be had it done what ours did: {address: bytes}. Blocks that ours allocated are
+        among the items by now (heap.py), each at a made-up address."""
         arena, out, listed = bytearray(self._arena), {}, set()
         for item in self.items:
             image = self._read(item)
+            if isinstance(item.source, ProgramText):
+                if image != item.source.data:
+                    raise RuntimeError("ours wrote to the program's own text")
+                continue
+            if item.source is None:
+                out[item.there] = image
+                continue
             if isinstance(item.source, Global):
                 out[item.there] = image
                 listed.add(item.here)
@@ -255,19 +275,38 @@ class Memory:
                 raise RuntimeError(f"ours wrote {g.name}, which the case doesn't list (uses=[Global(...)])")
         return {**out, MEMORY: bytes(arena)}
 
+    def unkept(self, after):
+        """The original's memory with what ours says it doesn't keep as it was before the call."""
+        out = {at: bytearray(data) for at, data in after.items()}
+        for item in self.items:
+            for i in range(item.size // item.stride if item.leaves and not item.freed else 0):
+                for _, there, _, kind, size, _, _ in item.leaves:
+                    for at, data in out.items() if kind == "-" else ():
+                        place = item.there + i * item.stride + there - at
+                        if 0 <= place < len(data):
+                            data[place:place + size] = bytes(size)
+        return {at: bytes(data) for at, data in out.items()}
+
     def restore(self):
-        """The globals as they were before the case."""
+        """Our globals as they were before the case."""
         for g, was in self._kept:
             ctypes.memmove(g.native, was, g.native_size)
 
     def _read(self, item):
         native = ctypes.string_at(item.here, item.native_size)
+        if item.freed:
+            if native != bytes([FREED]) * item.native_size:
+                raise RuntimeError(f"ours wrote to {item.label} after freeing it")
+            return bytes([FREED]) * item.size
         if item.leaves is None:
             return native
         image = bytearray(item.image)
         for i in range(item.native_size // item.native_stride):
-            for label, there, here, kind, size, native_size, target in item.leaves:
+            for n, (label, there, here, kind, size, native_size, target) in enumerate(item.leaves):
                 there, here = there + i * item.stride, here + i * item.native_stride
+                if (item, i, n) in self.texts:
+                    image[there:there + size] = self.texts[item, i, n].there.to_bytes(4, "little")
+                    continue
                 value = native[here:here + native_size]
                 if value == item.before[here:here + native_size]:
                     continue
@@ -276,7 +315,7 @@ class Memory:
                     if not c or not c.vtable:
                         raise RuntimeError(f"ours left {item.label} with a vtable whose 3DS address isn't said above its class")
                     value = c.vtable.to_bytes(4, "little")
-                elif kind == "p":
+                elif kind in "pt":
                     try:
                         value = self.there(int.from_bytes(value, "little"), target).to_bytes(4, "little")
                     except RuntimeError as why:

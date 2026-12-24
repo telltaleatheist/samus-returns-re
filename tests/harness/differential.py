@@ -12,7 +12,7 @@ import sys
 
 from harness import floats, native, original, registry
 from harness.layout import Layouts
-from harness.memory import Array, Block, Case, Global, Memory, Object, needs_layouts   # noqa: F401 (for the tests)
+from harness.memory import Array, Block, Case, Global, Memory, Object, ProgramText, needs_layouts   # noqa: F401 (for the tests)
 
 TAKES = ("pointer", "u32", "f32")
 # What a function returns, and the bits of it that count; f32x3 is a class of three floats, which comes back in s0 to s2.
@@ -50,6 +50,8 @@ class Differential:
         for addition in self.additions:
             addition.before_ours(self._ours.library, case)
         value = self._ours(*arguments)
+        for addition in self.additions:
+            addition.read_ours(self._ours.library, case, value if self.returns == "pointer" else None)
         after = memory.after()
         if self.returns == "pointer":
             try:
@@ -74,7 +76,7 @@ class Differential:
         self._ours = native.Function(path, self.takes, self.returns if self.returns.startswith("f32") else "u64")
         inputs, answers, self._runs = hashlib.sha256(), hashlib.sha256(), []
         for i, case in enumerate(self._cases):
-            memory = Memory(case, self._layouts)
+            memory = case.memory = Memory(case, self._layouts)
             theirs, mine = self._arguments(case, memory)
             try:
                 answer = self._call_ours(case, memory, mine)
@@ -84,6 +86,8 @@ class Differential:
                 memory.restore()
             inputs.update(repr((theirs, memory.start, sorted(case.given.items()))).encode())
             answers.update(repr(answer).encode())
+            for more in filter(None, (a.key(case) for a in self.additions)):
+                answers.update(repr(more).encode())
             self._runs.append((theirs, memory.start, answer))
         files = dict.fromkeys([original.__file__, *(sys.modules[type(a).__module__].__file__ for a in self.additions)])
         return {"original": _hash(original.version(), *(registry.python_text(f) for f in files)),
@@ -101,21 +105,28 @@ class Differential:
             words, singles, after = emulator.call(self.address, integers, [a for a, kind in zip(arguments, self.takes) if kind == "f32"], start)
             value = sum(s << 32 * n for n, s in enumerate(singles)) if self.returns.startswith("f32") else words[0] | words[1] << 32
             value &= RETURNS[self.returns] if self.returns != "pointer" else 0xFFFFFFFF
-            theirs = value, after, [a.after_original(emulator, case) for a in self.additions]
+            for addition in self.additions:
+                value, after = addition.read_original(emulator, case, value, after)
+            theirs = value, case.memory.unkept(after), [a.after_original(emulator, case) for a in self.additions]
             if theirs != ours:
                 shown = ", ".join(f"0x{a:08X}" for a in arguments)
                 return f"case {i} of {len(self._cases)}, arguments {shown}: {self._difference(case, theirs, ours)}", ""
         return None, f"{len(self._cases)} cases"
 
     def _difference(self, case, theirs, ours):
-        memory = Memory(case, self._layouts)
-        memory.restore()
+        memory = case.memory
         if theirs[0] != ours[0]:
             return f"the original returned {_shown(theirs[0], self.returns, memory)}, ours {_shown(ours[0], self.returns, memory)}"
-        places = [(at + i, a, b) for at in theirs[1] for i, (a, b) in enumerate(zip(theirs[1][at], ours[1][at])) if a != b]
+        for at in sorted(theirs[1].keys() & ours[1].keys()):
+            a, b = len(theirs[1][at]), len(ours[1][at])
+            if a != b:
+                return f"the original allocated {a} bytes for {memory.where(at)}, ours {b}"
+        places = [(at + i, a, b) for at in theirs[1] if at in ours[1] for i, (a, b) in enumerate(zip(theirs[1][at], ours[1][at])) if a != b]
         if places:
             at, a, b = places[0]
             return f"{len(places)} bytes of memory differ, the first in {memory.where(at)}: the original left 0x{a:02X}, ours 0x{b:02X}"
+        if len(theirs[1]) != len(ours[1]):
+            return f"what the original left leads to {len(theirs[1]) - 1} globals and allocated blocks, ours to {len(ours[1]) - 1}"
         what, a, b = next((type(x).__name__, a, b) for x, a, b in zip(self.additions, theirs[2], ours[2]) if a != b)
         return f"{what}: the original's {a}, ours {b}"
 

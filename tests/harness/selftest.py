@@ -124,6 +124,73 @@ extern "C" uint64_t ours() { return clock_now; }""")
 def ticks(rng):
     yield Case(now=0x123456789A)
 '''
+# The game's allocator: a function that allocates an object if there is none; one that frees one; the game's string set to
+# a text (it frees the old one, and keeps a pointer to text of the program's own).
+HEAP = '''"""Made-up tests on allocations."""
+from harness.differential import Array, Block, Case, Object, ProgramText, differential
+from harness.heap import Heap
+GLUE = """#include <cstdint>
+#include <cstring>
+namespace msr::toy {
+struct Big {
+    static constexpr uint32_t k3dsSize = 0xBC;
+    Big* first;       // +0x00
+    void* second;     // +0x04
+};
+struct Holder {
+    Big* big;         // +0x14
+};
+// vtable 0x006E6D44
+struct Freed {
+    virtual ~Freed() = default;
+};
+struct Text {
+    char* text;       // +0x00
+    int length;       // +0x04
+    // +0x08 not kept, 4 bytes: the allocator
+    unsigned hash;    // +0x10
+};
+}
+using namespace msr::toy;
+"""
+
+@differential(0x001E3AE4, takes=["pointer"], returns="pointer", additions=[Heap()], glue=GLUE + """
+extern "C" void* ours(Holder* holder) {
+    if (!holder->big) {
+        holder->big = new Big;
+        holder->big->first = nullptr;
+    }
+    return holder->big;
+}""")
+def makes(rng):
+    yield Case(Object("Holder", big=None))
+    yield Case(Object("Holder", big=Object("Big")))
+
+@differential(0x005239B8, takes=["pointer"], returns="void", additions=[Heap()], glue=GLUE + """
+extern "C" void ours(Freed* it) { delete it; }""")
+def frees(rng):
+    yield Case(Object("Freed"))
+
+@differential(0x0016E660, takes=["pointer", "pointer"], returns="void", additions=[Heap(keeps_text=True)], glue=GLUE + """
+static unsigned crc(const char* p) {
+    unsigned c = ~0u;
+    for (; *p; ++p) { c ^= (unsigned char)*p; for (int i = 0; i < 8; ++i) c = c >> 1 ^ (c & 1 ? 0xEDB88320u : 0); }
+    return c;
+}
+extern "C" void ours(Text* it, const char* text) {
+    char* const copy = new char[std::strlen(text) + 1];
+    std::strcpy(copy, text);
+    delete[] it->text;
+    it->text = copy;
+    it->length = int(std::strlen(text));
+    it->hash = crc(text);
+}""")
+def sets_text(rng):
+    old = Block(b"before\\0")
+    yield Case(Object("Text", text=None), Block(b"after\\0"))
+    yield Case(Object("Text", text=old), Block(b"after\\0"))
+    yield Case(Object("Text", text=None), ProgramText(0x006E92A4))
+'''
 # What the harness reads of a class, or why it won't: (what stands in namespace msr, the words expected).
 CLASSES = [
     ("struct A { int x;   // +0x04\n int y; };", "types.h:4: msr::A::y has no 3DS offset beside it"),
@@ -132,6 +199,8 @@ CLASSES = [
     ("struct A { int x;   // +0x04\n int& y; };   // +0x08", "types.h:4: msr::A has a reference"),
     ("struct A { int x;   // +0x04\n union { int y; float z; }; };   // +0x08", "types.h:4: msr::A has a member without a name"),
     ("struct A { int x;   // +0x04\n int y; };   // +0x06", "types.h:4: msr::A::y at +0x6 isn't aligned"),
+    ("struct A { int x;   // +0x04\n // not kept: +0x08\n };", "types.h:4: what ours doesn't keep is said as"),
+    ("struct A { int x;   // +0x04\n // +0x06 not kept, 2 bytes: a flag\n };", "types.h:3: in msr::A, what isn't kept at +0x6 overlaps x"),
     ("struct A { int x[2];   // +0x04\n int y; };   // +0x08", "types.h:3: in msr::A, y at +0x8 overlaps x, which ends at +0xC"),
     ("struct A {\n static constexpr uint32_t k3dsSize = 8;\n int x; };   // +0x08", "types.h:3: msr::A's members end at +0xC, past its k3dsSize 0x8"),
     ("struct Plain { int p; };\nstruct A { int x;   // +0x00\n Plain y; };   // +0x04", "types.h:5: msr::A::y is of a type the harness can't lay out"),
@@ -298,14 +367,56 @@ class WhatATestCatches(Scratch):
         self.assertIn("a run that long needs a --reason", self.ledger("run", "clear")[1])
 
 
-class ObjectsAndGlobals(Scratch):
-    TESTS = OBJECTS
-
+class Failing(Scratch):
     def failed(self, *words):
         code, said = self.run_all()
         self.assertEqual(code, 1, said)
         for word in words:
             self.assertIn(word, said)
+
+
+class Allocations(Failing):
+    TESTS = HEAP
+
+    def broken(self, old, new, *words):
+        """A break in ours, and the words that must come."""
+        self.edit("tests/toy/test_toy.py", old, new)
+        self.failed(*words, "2 ok, 1 failed")
+
+    def test_they_pass(self):
+        code, said = self.run_all()
+        self.assertEqual(code, 0, said)
+
+    def test_the_wrong_content(self):
+        self.broken("big->first = nullptr;", "big->first = nullptr; holder->big->second = nullptr;", "makes: case 0 of 2", "msr::toy::Holder::big's block::second (+0x4)")
+
+    def test_the_wrong_size(self):
+        self.broken("k3dsSize = 0xBC", "k3dsSize = 0xB8", "makes: ", "188 bytes on the 3DS, no whole number of msr::toy::Big, which has 184")
+
+    def test_a_text_too_short(self):
+        self.broken("new char[std::strlen(text) + 1]", "new char[std::strlen(text) + 2]", "sets_text: case 0 of 3", "the original allocated 6 bytes for msr::toy::Text::text's block at 0, ours 7")
+
+    def test_another_text(self):
+        self.broken("std::strcpy(copy, text);", "std::strcpy(copy, text); if (text[0] != 'a') copy[0] ^= 1;", "sets_text: case 2 of 3", "Text::text's block at 0: the original left")
+
+    def test_nothing_freed(self):
+        self.broken("{ delete it; }", "{ (void)it; }", "frees: case 0 of 1")
+
+    def test_a_block_left_behind(self):
+        self.broken("strcpy(copy, text);", "strcpy(copy, text); (void)::operator new(4);", "sets_text: case 0 of 3", "'blocks that nothing leads to': 1")
+
+    def test_freed_twice(self):
+        self.broken("delete[] it->text;", "delete[] it->text; delete[] it->text;", "sets_text: case 1 of 3: ours freed a block twice")
+
+    def test_written_after_it_was_freed(self):
+        self.broken("delete[] it->text;", "delete[] it->text; if (it->text) it->text[1] = 0;", "sets_text: case 1 of 3: ours wrote to block 0 after freeing it")
+
+    def test_written_beside_a_block(self):
+        self.broken("strcpy(copy, text);", "strcpy(copy, text); copy[std::strlen(text) + 1] = 0;", "sets_text: case 0 of 3: ours wrote beside a block of 6 bytes")
+
+
+class ObjectsAndGlobals(Failing):
+    TESTS = OBJECTS
 
     def test_they_pass_and_what_makes_them_due(self):
         code, said = self.run_all()

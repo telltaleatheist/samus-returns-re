@@ -150,6 +150,25 @@ class CThing : public CBase {
   virtual bases, templates' own classes, and a member of a class that says nothing of its own offsets (a `std::vector`).
   A pointer to such a class is fine, as long as the test leaves it null or unset.
 
+- **What ours leaves out on purpose** has a line of its own in the class: `// +0x08 not kept, 4 bytes: the allocator`. It
+  starts as 0 on the original's side, and what the original does to it isn't compared.
+
+### Allocations
+
+`additions=[Heap()]` (from `harness.heap`) answers the game's allocator. The original allocates through the object that
+0x18F964 returns, by 0x19E928 (new) and 0x30490C (delete) or the object's own functions. Ours uses `new` and `delete`, which
+the harness takes over in the test's library.
+
+- **What is compared is what the call leaves**: the blocks that the case's objects and the returned pointer lead to, by size
+  and content; which of the case's own blocks and objects were freed; how many blocks nothing leads to. The addresses, the
+  order of the calls and the tag (0x19E928's second argument) aren't: the game's own code is free to copy before it frees.
+- A block is an object of the class whose vtable it has, else of the class of the pointer that leads to it. Its size must
+  be a whole number of that class's `k3dsSize`. Otherwise it is bytes, and the sizes must be the same.
+- A new block holds 0xA5 bytes, a freed one 0xDD. Freeing twice, or writing to a freed block or beside a live one, fails.
+- **Text.** `Heap(keeps_text=True)` has 0x1510B4 say yes to the program's read-only data, so that the original keeps a
+  pointer where ours copies; a `char*` is then compared by its text. `ProgramText(0x006E92A4)` is such a text as an argument.
+- Not followed yet: a pointer to pointers (an array of them), and a pointer inside a block that is only bytes.
+
 ### Additions
 
 A function may ask the 3DS's kernel something, or call a part of the game that isn't ported. A test brings its own answer:
@@ -157,8 +176,8 @@ an `Addition` (`tests/harness/additions.py`) with a hook on the original's side 
 `additions=[Clock()]`. What a case says by name (`Case(now=5)`) reaches it as `case.given`, and what it saw on each side is
 compared. Put it in a file of its own beside its tests: the whole file counts for the tests that name it, and for no others.
 
-What a differential test can't do yet: functions that call the game's allocator or make a name, doubles as arguments, and
-more than 16 floats. `tests/data/test_packs.py` answers the allocator and the names for itself.
+What a differential test can't do yet: functions that make a name, doubles as arguments, and more than 16
+floats. `tests/data/test_packs.py` answers the allocator and the names for itself.
 
 ## Adding an instruction test
 
