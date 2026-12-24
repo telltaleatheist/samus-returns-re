@@ -148,7 +148,8 @@ target_link_libraries(msr_platform PUBLIC SDL3::SDL3 PRIVATE rekit_3ds)
 add_library(msr_data STATIC
   src/game/data/pack_files.cpp
   src/game/file/devices.cpp
-  src/game/file/pack_manager.cpp)
+  src/game/file/pack_manager.cpp
+  src/game/tunables/balance_file.cpp)
 target_include_directories(msr_data PUBLIC src)
 target_link_libraries(msr_data PUBLIC msr_game)
 msr_game_code(msr_data)
@@ -175,6 +176,10 @@ add_executable(device_requests_probe EXCLUDE_FROM_ALL tests/file/device_requests
 target_link_libraries(device_requests_probe PRIVATE msr_data)
 add_executable(file_devices_test EXCLUDE_FROM_ALL tests/file/file_devices_test.cpp)
 target_link_libraries(file_devices_test PRIVATE msr_data msr_platform)
+add_executable(balance_file_test EXCLUDE_FROM_ALL tests/tunables/balance_file_test.cpp)
+target_link_libraries(balance_file_test PRIVATE msr_data)
+add_executable(shipped_values_probe EXCLUDE_FROM_ALL tests/tunables/shipped_values_probe.cpp)
+target_link_libraries(shipped_values_probe PRIVATE msr_data msr_platform)
 
 add_executable(float_math_probe EXCLUDE_FROM_ALL tests/crt/float_math_probe.cpp)
 target_link_libraries(float_math_probe PRIVATE msr_float_math)

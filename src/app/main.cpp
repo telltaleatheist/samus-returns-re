@@ -16,6 +16,8 @@
 
 #include "app/run_game.h"
 #include "game/file/pack_manager.h"
+#include "game/reflection/class.h"
+#include "game/tunables/balance_file.h"
 #include "platform/fs/folders.h"
 #include "platform/fs/game_code.h"
 #include "platform/fs/storages.h"
@@ -136,6 +138,11 @@ int main(int argc, char** argv) {
         return 1;
     }
     say(stdout, {"files.ready", {{"packs", std::to_string(files->packs->packs().size())}}});
+    msr::build_classes();   // 0x0011E3E0
+    if (!msr::game::load_tunables(files->devices)) {
+        say(stderr, {"files.no_balance", {{"file", dump}}});
+        return 1;
+    }
     if (!arguments.file.empty()) {
         msr::file::FilePtr file;
         if (!files->devices.open_file(arguments.file, &file)) {

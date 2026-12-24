@@ -71,6 +71,8 @@ Ours are written by hand, when the class is ported: `src/game/reflection/declare
 | `d.choice<&C::member, kNames>("m_eName", "NAME")` | an enum by name, with what an unknown name stores |
 | `d.function<&C::call>("Name")` | a function; its letters come from its arguments |
 
+- **A whole family of alike classes** can share a base class of ours that the original doesn't have: `MetroidFactors` in
+  `src/game/tunables/metroid_tunables.h`.
 - **In the list:** `src/game/reflection/classes.cpp`, in the order of the original's source files. It is one list by hand
   so that no linker can leave a class out or change the order.
 - **A member's initializer is what the constructor writes; the default is what the registration passes.** Write an
@@ -182,11 +184,19 @@ game doesn't take a value. The exit status is 1 when there are such values (17 t
 **Traps in the original, for whoever ports it:**
 
 - **A field name nobody registered isn't refused cleanly.** The search ends at the entry one past the table's last, and
-  the code reads the type letter there. The table grows with spare room that nobody clears, so what it finds is
-  whatever the memory held. If that byte happened to match, the value would be stored through a stale entry. The
-  shipped file has 17 such values, all in `Sound|Reverb`. That none of them is stored in the real game was not checked.
+  the code reads the type letter there. A finished table is trimmed to its size (0x0013CB9C), so what it finds is
+  whatever follows in the heap. If that byte happened to match, the value would be stored through it. The shipped file
+  has 17 such values, all in `Sound|Reverb`. **The original stores none of them** (below).
 - An unknown type letter reads no value, and the rest of the file is then read out of step. None is shipped.
-- A cut-off file isn't noticed.
+- A cut-off file isn't noticed. The reads stop at the end (0x00191854), and what they should have filled keeps its old
+  bytes.
+
+**Ours** is `src/game/tunables/balance_file.cpp`. It reads the whole file before it stores anything, and refuses a damaged one
+(docs/fixes.md). The test `shipped_values` compares every tunable after loading your own file with the tool's list.
+
+**In the original, right after the load** (the emulator, stopped at 0x0010D760, 2026-12-24): the counts at +0x34 are those the
+tool expects for every tunable, 1,359 in all, and 0 for the reverb. All 1,343 numbers in the objects are the tool's; the 30
+texts weren't compared. The byte after the reverb's table, which decides, was 0x10, no type letter.
 
 **What the shipped file holds** (the tool's counts): 1,376 values for 64 classes. The 65 tunable classes that have
 fields register 1,373: 458 ship as their default, 3 are only rounded, 898 are changed and 14 aren't in the file, so

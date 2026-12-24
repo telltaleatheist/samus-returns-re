@@ -34,5 +34,6 @@ dump.remembered,{file} is the settings file's path.,"I'll use this dump from now
 files.ready,{packs} is a number.,"The game's files are ready. Packs loaded: {packs}"
 input.no_gamepads,{detail} is the system's own words.,"Gamepads can't be used right now, only the keyboard. ({detail})"
 files.missing,{file} is the dump's path.,"The game's own list of files or its first pack can't be read, so this dump is damaged or incomplete: {file}. Dump the game again."
+files.no_balance,{file} is the dump's path.,"The game's balance file (health, damage and the like) can't be read, so this dump is damaged or incomplete: {file}. Dump the game again."
 files.opened,{name} is one of the game's file names; {size} is a number of bytes.,"Opened {name}: {size} bytes"
 files.not_found,{name} is what was typed after --file.,"The game has no file called {name}"

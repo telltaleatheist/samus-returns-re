@@ -1691,7 +1691,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00133B64	104				engine	weak	related code 0.94, strength 1.8: callers, neighbors			
 00133BCC	12				engine	weak	related code 1.00, strength 2.0: callers, neighbors			
 00133BD8	136	4			unknown	none	no evidence			
-00133C60	1780	52			engine	high	read: loads the tunables file			
+00133C60	1780	52			engine	high	read: loads the tunables file	src/game/tunables/balance_file.cpp load_tunables	balance_file shipped_values	
 00134354	16				engine	weak	related code 0.62, strength 1.0: neighbors			
 00134364	344	8			unknown	none	no evidence			
 001344BC	160	4			unknown	none	no evidence			
@@ -1944,7 +1944,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0014648C	304	4			world	weak	related code 0.83, strength 2.6: neighbors, callers			
 001465BC	6640	128			world	high	read: loads the sub-areas			
 00147FAC	2536	56			world	likely	related code 0.87, strength 4.5: callees, neighbors			
-00148994	496	8			engine	weak	related code 0.65, strength 1.8: callers			
+00148994	496	8			engine	weak	related code 0.65, strength 1.8: callers	src/game/tunables/balance_file.cpp find_tunable	balance_file shipped_values	
 00148B84	224				samus	weak	related code 0.75, strength 1.5: callers			
 00148C64	36				graphics-engine	weak	related code 0.60, strength 0.9: callers			
 00148C88	200				unknown	none	no evidence			
@@ -6099,8 +6099,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0024DBA0	340	48		692	samus	high	class 0078FC2C: vtable			
 0024DCF4	72	8		692	samus	high	class 0078FC2C: vtable			
 0024DD3C	8		create	692	samus	high	class 0078FCAC: create			
-0024DD44	1024	288	fields	692	samus	high	class 0078FCAC: fields			
-0024E144	1704	156		692	samus	high	file 692: between 0024DD44 and 0024E7EC			
+0024DD44	1024	288	fields	692	samus	high	class 0078FCAC: fields	src/game/tunables/weapon_tunables.cpp CTunableIceBeam::declare	registrations	
+0024E144	1704	156		692	samus	high	file 692: between 0024DD44 and 0024E7EC	src/game/combat/damage_source.cpp DamageSources::add	add_source_IceBeam_005E3D5C	
 0024E7EC	36	4		692	samus	high	class 0078FCAC: vtable			
 0024E810	32	4		692	samus	high	class 0078FCAC: vtable			
 0024E830	284	48		692	samus	high	class 0078FC2C: vtable			
@@ -6137,8 +6137,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002520E0	144	20	create	694	samus	high	class 0078FDC4: create			
 00252170	268	12		694	samus	high	class 0078FDC4: vtable			
 0025227C	8		create	694	samus	high	class 0078FE3C: create			
-00252284	844	172	fields	694	samus	high	class 0078FE3C: fields			
-002525D0	1704	156		694	samus	high	file 694: between 00252284 and 00252C78			
+00252284	844	172	fields	694	samus	high	class 0078FE3C: fields	src/game/tunables/weapon_tunables.cpp CTunableMissile::declare	registrations	
+002525D0	1704	156		694	samus	high	file 694: between 00252284 and 00252C78	src/game/combat/damage_source.cpp DamageSources::add	add_source_Missile_005E3DA0	
 00252C78	36	4		694	samus	high	class 0078FE3C: vtable			
 00252C9C	32	4		694	samus	high	class 0078FE3C: vtable			
 00252CBC	240	12		694	samus	high	class 0078FDC4: vtable			
@@ -6351,7 +6351,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0025FB4C	524			926	gui	high	file 926: between 0025EA80 and 0025FD58			
 0025FD58	1148	68		926	gui	high	file 926: reads its variable 0079BB18			
 002601D4	8		create	926	gui	high	class 0079BBAC: create			
-002601DC	1752	724	fields	926	gui	high	class 0079BBAC: fields			
+002601DC	1752	724	fields	926	gui	high	class 0079BBAC: fields	src/game/tunables/world_tunables.cpp CTunableCredits::declare	registrations	
 002608B4	16			926	gui	high	class 0079BBAC: vtable			
 002608C4	512	28		926	gui	high	file 926: between 002608B4 and 00260AC4			
 00260AC4	1108	180		926	gui	high	file 926: reads its variable 0075F9C0			
@@ -6457,7 +6457,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0026F074	852	40			unknown	none	no evidence			
 0026F3C8	144				unknown	none	no evidence			
 0026F458	8		create	23	game-sound	high	class 007708BC: create			
-0026F460	692	84	fields	23	game-sound	high	class 007708BC: fields			
+0026F460	692	84	fields	23	game-sound	high	class 007708BC: fields	src/game/tunables/world_tunables.cpp CTunableMusicVolume::declare	registrations	
 0026F714	16			23	game-sound	high	class 007708BC: vtable			
 0026F724	4			23	game-sound	high	class 007708BC: vtable			
 0026F728	104				unknown	none	no evidence			
@@ -6570,7 +6570,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002744D4	172	4			enemies	weak	related code 0.71, strength 2.6: callers, shared data			
 00274580	76	4			unknown	none	no evidence			
 002745CC	8		create	936	world	high	class 0079C0A0: create			
-002745D4	732	84	fields	936	world	high	class 0079C0A0: fields			
+002745D4	732	84	fields	936	world	high	class 0079C0A0: fields	src/game/tunables/enemy_tunables.cpp CTunableTeamManager::declare	registrations	
 002748B0	16			936	world	high	class 0079C0A0: vtable			
 002748C0	4			936	world	high	class 0079C0A0: vtable			
 002748C4	88			936	world	high	file 936: between 002748C0 and 0027491C			
@@ -6628,8 +6628,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00277678	16			703	samus	high	class 0079064C: vtable			
 00277688	192	64		703	samus	high	class 0079064C: vtable			
 00277748	8		create	703	samus	high	class 007906EC: create			
-00277750	1900	964	fields	703	samus	high	class 007906EC: fields			
-00277EBC	1704	156		703	samus	high	file 703: between 00277750 and 00278564			
+00277750	1900	964	fields	703	samus	high	class 007906EC: fields	src/game/tunables/weapon_tunables.cpp CTunableWaveBeam::declare	registrations	
+00277EBC	1704	156		703	samus	high	file 703: between 00277750 and 00278564	src/game/combat/damage_source.cpp DamageSources::add	add_source_WaveBeam_005E405C	
 00278564	44	4		703	samus	high	class 007906EC: vtable			
 00278590	40	4		703	samus	high	class 007906EC: vtable			
 002785B8	704	192		703	samus	high	class 0079064C: vtable			
@@ -7666,7 +7666,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0029E4A4	32			300	enemies	high	file 300: between 0029E4A0 and 0029E4C4			
 0029E4C4	16			300	enemies	high	class 00780F10: vtable			
 0029E4D4	8		create	138	samus	high	class 0077B75C: create			
-0029E4DC	1676	696	fields	138	samus	high	class 0077B75C: fields			
+0029E4DC	1676	696	fields	138	samus	high	class 0077B75C: fields	src/game/tunables/weapon_tunables.cpp CTunableAim::declare	registrations	
 0029EB68	16			138	samus	high	class 0077B75C: vtable			
 0029EB78	4			138	samus	high	class 0077B75C: vtable			
 0029EB7C	4			138	samus	high	file 138: between 0029EB78 and 0029EB80			0029EB80
@@ -7742,7 +7742,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002A3C54	112	4		109	graphics-engine	high	class 00779CB0: vtable			
 002A3CC4	280	4			world	weak	related code 0.71, strength 2.5: callers, neighbors			
 002A3DDC	8		create	1108	world	high	class 007C4D14: create			
-002A3DE4	716	108	fields	1108	world	high	class 007C4D14: fields			
+002A3DE4	716	108	fields	1108	world	high	class 007C4D14: fields	src/game/tunables/world_tunables.cpp CTunableArenaManager::declare	registrations	
 002A40B0	16			1108	world	high	class 007C4D14: vtable			
 002A40C0	4			1108	world	high	class 007C4D14: vtable			
 002A40C4	64	4			world	likely	related code 1.00, strength 2.5: callers, neighbors			
@@ -7901,8 +7901,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002AF958	192	64		696	samus	high	class 0078FFFC: vtable			
 002AFA18	672	188		696	samus	high	class 0078FFFC: vtable			
 002AFCB8	8		create	696	samus	high	class 00790084: create			
-002AFCC0	1056	320	fields	696	samus	high	class 00790084: fields			
-002B00E0	1704	156		696	samus	high	file 696: between 002AFCC0 and 002B0788			
+002AFCC0	1056	320	fields	696	samus	high	class 00790084: fields	src/game/tunables/weapon_tunables.cpp CTunablePowerBeam::declare	registrations	
+002B00E0	1704	156		696	samus	high	file 696: between 002AFCC0 and 002B0788	src/game/combat/damage_source.cpp DamageSources::add	add_source_PowerBeam_005E54F0	
 002B0788	36	4		696	samus	high	class 00790084: vtable			
 002B07AC	32	4		696	samus	high	class 00790084: vtable			
 002B07CC	4		fields	696	samus	high	class 0078FFFC: fields			
@@ -7912,8 +7912,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002B0D38	68	8	create	697	samus	high	class 00790110: create			
 002B0D7C	40	4		697	samus	high	class 00790110: vtable			
 002B0DA4	8		create	697	samus	high	class 00790188: create			
-002B0DAC	844	172	fields	697	samus	high	class 00790188: fields			
-002B10F8	1704	156		697	samus	high	file 697: between 002B0DAC and 002B17A0			
+002B0DAC	844	172	fields	697	samus	high	class 00790188: fields	src/game/tunables/weapon_tunables.cpp CTunablePowerBomb::declare	registrations	
+002B10F8	1704	156		697	samus	high	file 697: between 002B0DAC and 002B17A0	src/game/combat/damage_source.cpp DamageSources::add	add_source_PowerBomb_005E5534	
 002B17A0	36	4		697	samus	high	class 00790188: vtable			
 002B17C4	32	4		697	samus	high	class 00790188: vtable			
 002B17E4	4		fields	697	samus	high	class 00790110: fields			
@@ -7992,7 +7992,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002B4BF0	4		fields	677	world	high	class 0078F048: fields			
 002B4BF4	3840	188		677	world	high	class 0078F048: vtable			
 002B5AF4	8		create	677	world	high	class 0078F0C0: create			
-002B5AFC	1092	292	fields	677	world	high	class 0078F0C0: fields			
+002B5AFC	1092	292	fields	677	world	high	class 0078F0C0: fields	src/game/tunables/world_tunables.cpp CTunableDropComponent::declare	registrations	
 002B5F40	16			677	world	high	class 0078F0C0: vtable			
 002B5F50	4			677	world	high	class 0078F0C0: vtable			
 002B5F54	16	4		677	world	high	file 677: between 002B5F50 and 002B5F64			
@@ -8177,8 +8177,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002C2878	704	192		695	samus	high	class 0078FEC8: vtable			
 002C2B38	4		fields	695	samus	high	class 0078FEC8: fields			
 002C2B3C	8		create	695	samus	high	class 0078FF70: create			
-002C2B44	2036	1052	fields	695	samus	high	class 0078FF70: fields			
-002C3338	1704	156		695	samus	high	file 695: between 002C2B44 and 002C39E0			
+002C2B44	2036	1052	fields	695	samus	high	class 0078FF70: fields	src/game/tunables/weapon_tunables.cpp CTunablePlasmaBeam::declare	registrations	
+002C3338	1704	156		695	samus	high	file 695: between 002C2B44 and 002C39E0	src/game/combat/damage_source.cpp DamageSources::add	add_source_PlasmaBeam_005E5664	
 002C39E0	44	4		695	samus	high	class 0078FF70: vtable			
 002C3A0C	40	4		695	samus	high	class 0078FF70: vtable			
 002C3A34	76	12		695	samus	high	class 0078FEC8: vtable			
@@ -8265,8 +8265,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002CD940	704	192		701	samus	high	class 00790418: vtable			
 002CDC00	4		fields	701	samus	high	class 00790418: fields			
 002CDC04	8		create	701	samus	high	class 007904BC: create			
-002CDC0C	1976	1016	fields	701	samus	high	class 007904BC: fields			
-002CE3C4	1704	156		701	samus	high	file 701: between 002CDC0C and 002CEA6C			
+002CDC0C	1976	1016	fields	701	samus	high	class 007904BC: fields	src/game/tunables/weapon_tunables.cpp CTunableSpazerBeam::declare	registrations	
+002CE3C4	1704	156		701	samus	high	file 701: between 002CDC0C and 002CEA6C	src/game/combat/damage_source.cpp DamageSources::add	add_source_SpazerBeam_005E56B8	
 002CEA6C	44	4		701	samus	high	class 007904BC: vtable			
 002CEA98	40	4		701	samus	high	class 007904BC: vtable			
 002CEAC0	80	16		701	samus	high	class 00790418: vtable			
@@ -8382,7 +8382,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002D6388	108	4		689	samus	high	file 689: between 002D62F0 and 002D6460			
 002D63F4	108	4		689	samus	high	file 689: between 002D62F0 and 002D6460			
 002D6460	8		create	689	samus	high	class 0078FA18: create			
-002D6468	744	108	fields	689	samus	high	class 0078FA18: fields			
+002D6468	744	108	fields	689	samus	high	class 0078FA18: fields	src/game/tunables/weapon_tunables.cpp CTunableGrappleBeamGun::declare	registrations	
 002D6750	16			689	samus	high	class 0078FA18: vtable			
 002D6760	4			689	samus	high	class 0078FA18: vtable			
 002D6764	268	4		689	samus	high	class 0078F9B8: vtable			
@@ -8500,7 +8500,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002DDD08	108			887	samus	high	file 887: between 002DD954 and 002DDD74			
 002DDD74	32	4		887	samus	high	class 00799E78: accessor			
 002DDD94	8		create	887	samus	high	class 00799EDC: create			
-002DDD9C	848	188	fields	887	samus	high	class 00799EDC: fields			
+002DDD9C	848	188	fields	887	samus	high	class 00799EDC: fields	src/game/tunables/samus_tunables.cpp CTunablePlayerMovement::declare	registrations	
 002DE0EC	16			887	samus	high	class 00799EDC: vtable			
 002DE0FC	4			887	samus	high	class 00799EDC: vtable			
 002DE100	92	8		887	samus	high	class 00799E78: accessor			
@@ -8521,7 +8521,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002DF108	88				unknown	none	no evidence			
 002DF160	24	4			unknown	none	no evidence			
 002DF178	8		create	28	world	high	class 00770B4C: create			
-002DF180	732	96	fields	28	world	high	class 00770B4C: fields			
+002DF180	732	96	fields	28	world	high	class 00770B4C: fields	src/game/tunables/world_tunables.cpp CTunableSubAreaManager::declare	registrations	
 002DF45C	16			28	world	high	class 00770B4C: vtable			
 002DF46C	4			28	world	high	class 00770B4C: vtable			
 002DF470	912	12			world	weak	related code 0.69, strength 4.5: callees, shared data, neighbors			
@@ -8789,7 +8789,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002F0C88	572	24		681	enemies	high	file 681: reads its variable 0078F31C			
 002F0EC4	1400	144		681	enemies	high	file 681: reads its variable 0078F31C			
 002F143C	8		create	681	enemies	high	class 0078F488: create			
-002F1444	5980	3484	fields	681	enemies	high	class 0078F488: fields			
+002F1444	5980	3484	fields	681	enemies	high	class 0078F488: fields	src/game/tunables/enemy_tunables.cpp CTunableFrozenComponent::declare	registrations	
 002F2BA0	16			681	enemies	high	class 0078F488: vtable			
 002F2BB0	4			681	enemies	high	class 0078F488: vtable			
 002F2BB4	196	8		681	enemies	high	file 681: reads its variable 0078F31C			
@@ -8881,7 +8881,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002F6D68	96	8	create	852	samus	high	class 00799010: create			
 002F6DC8	4		fields	852	samus	high	class 00799010: fields			
 002F6DCC	8		create	852	samus	high	class 00799078: create			
-002F6DD4	912	228	fields	852	samus	high	class 00799078: fields			
+002F6DD4	912	228	fields	852	samus	high	class 00799078: fields	src/game/tunables/samus_tunables.cpp CTunableReserveTanks::declare	registrations	
 002F7164	16			852	samus	high	class 00799078: vtable			
 002F7174	4			852	samus	high	class 00799078: vtable			
 002F7178	52	8		852	samus	high	class 00799010: sets its vtable			
@@ -8916,8 +8916,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002F83EC	256	12		702	samus	high	class 00790548: vtable			
 002F84EC	4		fields	702	samus	high	class 00790548: fields			
 002F84F0	8		create	702	samus	high	class 007905C0: create			
-002F84F8	844	172	fields	702	samus	high	class 007905C0: fields			
-002F8844	1704	156		702	samus	high	file 702: between 002F84F8 and 002F8EEC			
+002F84F8	844	172	fields	702	samus	high	class 007905C0: fields	src/game/tunables/weapon_tunables.cpp CTunableSuperMissile::declare	registrations	
+002F8844	1704	156		702	samus	high	file 702: between 002F84F8 and 002F8EEC	src/game/combat/damage_source.cpp DamageSources::add	add_source_SuperMissile_005E579C	
 002F8EEC	36	4		702	samus	high	class 007905C0: vtable			
 002F8F10	32	4		702	samus	high	class 007905C0: vtable			
 002F8F30	308	16		702	samus	high	class 00790548: vtable			
@@ -9040,7 +9040,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002FD320	12				sdk	high	Thumb code: only the libraries have any			
 002FD32C	20	4			sdk	high	Thumb code: only the libraries have any			
 002FD340	8		create	632	bosses	high	class 0078D388: create			
-002FD348	784	148	fields	632	bosses	high	class 0078D388: fields			
+002FD348	784	148	fields	632	bosses	high	class 0078D388: fields	src/game/tunables/metroid_tunables.cpp CTunableZetaAIComponent::declare	registrations	
 002FD658	4				unknown	none	no evidence			002FD65C
 002FD65C	56				sdk	high	same code as A Link Between Worlds 0010C0C0			
 002FD694	96	4			sdk	high	same code as A Link Between Worlds 00103CBC			
@@ -9417,7 +9417,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00308734	24			128	sdk	high	Thumb code: only the libraries have any			
 0030874C	68	18		128	crt	high	read: the C library errors			
 00308790	8		create	128	samus	high	class 0077A6DC: create			
-00308798	1204	444	fields	128	samus	high	class 0077A6DC: fields			
+00308798	1204	444	fields	128	samus	high	class 0077A6DC: fields	src/game/tunables/samus_tunables.cpp CTunableAbilityComponent::declare	registrations	
 00308C4C	20				sdk	high	Thumb code: only the libraries have any			
 00308C60	28	10		1202	sdk	high	Thumb code: only the libraries have any			
 00308C7C	24				sdk	high	Thumb code: only the libraries have any			
@@ -9728,7 +9728,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00322AA8	72			899	world	high	class 0079A580: vtable			
 00322AF0	196	8		899	world	high	file 899: between 00322AA8 and 00322BB4			
 00322BB4	8		create	899	world	high	class 0079A5E8: create			
-00322BBC	808	108	fields	899	world	high	class 0079A5E8: fields			
+00322BBC	808	108	fields	899	world	high	class 0079A5E8: fields	src/game/tunables/world_tunables.cpp CTunableTriggerComponent::declare	registrations	
 00322EE4	16			899	world	high	class 0079A5E8: vtable			
 00322EF4	4			899	world	high	class 0079A5E8: vtable			
 00322EF8	1376	52		899	world	high	file 899: reads its variable 0075C870			
@@ -9815,7 +9815,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00327028	44			130	samus	high	file 130: between 00326FB0 and 00327054			00327054
 00327054	420	16		130	samus	high	file 130: reads its variable 0077B048			
 003271F8	8		create	130	samus	high	class 0077AFB0: create			
-00327200	5212	2916	fields	130	samus	high	class 0077AFB0: fields			
+00327200	5212	2916	fields	130	samus	high	class 0077AFB0: fields	src/game/tunables/ability_tunables.cpp CTunableAbilityEnergyWave::declare	registrations	
 0032865C	16			130	samus	high	class 0077AFB0: vtable			
 0032866C	4			130	samus	high	class 0077AFB0: vtable			
 00328670	16			130	samus	high	class 0077AE38: vtable			00328680
@@ -9874,7 +9874,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0032ABD0	748	8			samus	weak	related code 0.83, strength 2.5: callers, neighbors			
 0032AEBC	616	8		727	samus	high	file 727: reads its variable 00791668			
 0032B124	8		create	727	samus	high	class 00791648: create			
-0032B12C	700	92	fields	727	samus	high	class 00791648: fields			
+0032B12C	700	92	fields	727	samus	high	class 00791648: fields	src/game/tunables/samus_tunables.cpp CTunableCharacterMovement::declare	registrations	
 0032B3E8	16			727	samus	high	class 00791648: vtable			
 0032B3F8	4			727	samus	high	class 00791648: vtable			
 0032B3FC	164	4		727	samus	high	file 727: between 0032B3F8 and 0032BC60			
@@ -9914,7 +9914,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0032EC6C	308	16		711	world	high	class 00790B34: vtable			
 0032EDA0	200	28		711	world	high	file 711: reads its variable 0074BE88			
 0032EE68	8		create	711	world	high	class 00790C20: create			
-0032EE70	704	96	fields	711	world	high	class 00790C20: fields			
+0032EE70	704	96	fields	711	world	high	class 00790C20: fields	src/game/tunables/world_tunables.cpp CTunableDoorLifeComponent::declare	registrations	
 0032F130	16			711	world	high	class 00790C20: vtable			
 0032F140	4			711	world	high	class 00790C20: vtable			
 0032F144	192	24		711	world	high	file 711: between 0032F140 and 0032F204			
@@ -10044,7 +10044,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0033523C	924	52			unknown	none	no evidence			
 003355D8	748	28			unknown	none	no evidence			
 003358C4	8		create	846	world	high	class 00798D28: create			
-003358CC	608	20	fields	846	world	high	class 00798D28: fields			
+003358CC	608	20	fields	846	world	high	class 00798D28: fields	src/game/tunables/enemy_tunables.cpp CTunableHusks::declare	registrations	
 00335B2C	16			846	world	high	class 00798D28: vtable			
 00335B3C	4			846	world	high	class 00798D28: vtable			
 00335B40	180	12		846	world	high	file 846: between 00335B3C and 00335D80			
@@ -10149,7 +10149,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00340928	20	4		725	samus	high	file 725: between 0034034C and 00340BDC			
 0034093C	672	24		725	samus	high	file 725: between 0034034C and 00340BDC			
 00340BDC	8		create	725	samus	high	class 007914C8: create			
-00340BE4	984	240	fields	725	samus	high	class 007914C8: fields			
+00340BE4	984	240	fields	725	samus	high	class 007914C8: fields	src/game/tunables/samus_tunables.cpp CTunableMorphBallMovement::declare	registrations	
 00340FBC	16			725	samus	high	class 007914C8: vtable			
 00340FCC	4			725	samus	high	class 007914C8: vtable			
 00340FD0	32			725	samus	high	file 725: between 00340FCC and 00341238			
@@ -10332,7 +10332,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0034CF2C	200	8		699	samus	high	file 699: between 0034CAF8 and 0034CFF4			
 0034CFF4	260	24		699	samus	high	file 699: reads its variable 0074AD54			
 0034D0F8	8		create	699	samus	high	class 00790300: create			
-0034D100	776	132	fields	699	samus	high	class 00790300: fields			
+0034D100	776	132	fields	699	samus	high	class 00790300: fields	src/game/tunables/weapon_tunables.cpp CTunableSamusGunComponent::declare	registrations	
 0034D408	16			699	samus	high	class 00790300: vtable			
 0034D418	4			699	samus	high	class 00790300: vtable			
 0034D41C	1448	44		699	samus	high	class 007902A0: vtable			
@@ -10591,7 +10591,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00362340	112	4		669	world	high	class 0078EB88: vtable			
 003623B0	152	8		669	world	high	class 0078EB88: vtable			
 00362448	8		create	669	world	high	class 0078EBE8: create			
-00362450	776	140	fields	669	world	high	class 0078EBE8: fields			
+00362450	776	140	fields	669	world	high	class 0078EBE8: fields	src/game/tunables/world_tunables.cpp CTunableDroppable::declare	registrations	
 00362758	16			669	world	high	class 0078EBE8: vtable			
 00362768	4			669	world	high	class 0078EBE8: vtable			
 0036276C	68	36	fields	669	world	high	class 0078EB88: fields			
@@ -10609,7 +10609,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003639EC	280	148	fields	915	enemies	high	class 0079AFC0: fields			
 00363B04	328	8		915	enemies	high	file 915: between 003639EC and 00363C4C			
 00363C4C	8		create	915	enemies	high	class 0079B01C: create			
-00363C54	712	104	fields	915	enemies	high	class 0079B01C: fields			
+00363C54	712	104	fields	915	enemies	high	class 0079B01C: fields	src/game/tunables/enemy_tunables.cpp CTunableEnemyLifeComponent::declare	registrations	
 00363F1C	16			915	enemies	high	class 0079B01C: vtable			
 00363F2C	4			915	enemies	high	class 0079B01C: vtable			
 00363F30	1888	84		915	enemies	high	file 915: reads its variable 0079AFE0			
@@ -10922,7 +10922,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003734F8	388	36		129	samus	high	file 129: reads its variable 0077A788			
 0037367C	164	12		129	samus	high	file 129: reads its variable 0077A788			
 00373720	8		create	129	samus	high	class 0077AD6C: create			
-00373728	27076	17672	fields	129	samus	high	class 0077AD6C: fields			
+00373728	27076	17672	fields	129	samus	high	class 0077AD6C: fields	src/game/tunables/ability_tunables.cpp CTunableAbilityEnergyShield::declare	registrations	
 0037A0EC	16			129	samus	high	class 0077AD6C: vtable			
 0037A0FC	4			129	samus	high	class 0077AD6C: vtable			
 0037A100	152	8		129	samus	high	file 129: reads its variable 0070E44C			
@@ -11098,7 +11098,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00383624	36	4		917	samus	high	class 0079B154: vtable			
 00383648	316	16		917	samus	high	file 917: reads its variable 0075E980			
 00383784	8		create	917	samus	high	class 0079B1CC: create			
-0038378C	1396	596	fields	917	samus	high	class 0079B1CC: fields			
+0038378C	1396	596	fields	917	samus	high	class 0079B1CC: fields	src/game/tunables/samus_tunables.cpp CTunablePlayerLifeComponent::declare	registrations	
 00383D00	16			917	samus	high	class 0079B1CC: vtable			
 00383D10	4			917	samus	high	class 0079B1CC: vtable			
 00383D14	628	160		917	samus	high	file 917: between 00383D10 and 0038402C			
@@ -11256,7 +11256,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0038C81C	4		fields	136	world	high	class 0077B47C: fields			
 0038C820	224	16		136	world	high	file 136: between 0038C81C and 0038C900			
 0038C900	8		create	136	enemies	high	class 0077B4D4: create			
-0038C908	608	20	fields	136	enemies	high	class 0077B4D4: fields			
+0038C908	608	20	fields	136	enemies	high	class 0077B4D4: fields	src/game/tunables/world_tunables.cpp CTunableADNComponent::declare	registrations	
 0038CB68	16			136	enemies	high	class 0077B4D4: vtable			
 0038CB78	4			136	enemies	high	class 0077B4D4: vtable			
 0038CB7C	4			136	world	high	class 0077B47C: vtable			
@@ -11291,7 +11291,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0038E15C	1096	96		132	samus	high	file 132: reads its variable 0077B1FC			
 0038E5A4	276	8		132	samus	high	class 0077B198: vtable			
 0038E6B8	8		create	132	samus	high	class 0077B238: create			
-0038E6C0	1456	516	fields	132	samus	high	class 0077B238: fields			
+0038E6C0	1456	516	fields	132	samus	high	class 0077B238: fields	src/game/tunables/samus_tunables.cpp CTunableAbilityScanningPulse::declare	registrations	
 0038EC70	44	4		132	samus	high	class 0077B238: vtable			
 0038EC9C	40	4		132	samus	high	class 0077B238: vtable			
 0038ECC4	376	40		132	samus	high	file 132: between 0038EC9C and 0038EE3C			
@@ -11341,7 +11341,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003922D0	44			364	enemies	high	class 00783484: vtable			
 003922FC	1892	1088	fields	364	enemies	high	class 00783484: fields			
 00392A60	8		create	364	enemies	high	class 007835AC: create			
-00392A68	3060	1148	fields	364	enemies	high	class 007835AC: fields			
+00392A68	3060	1148	fields	364	enemies	high	class 007835AC: fields	src/game/tunables/enemy_tunables.cpp CTunableCharClassAIComponent::declare	registrations	
 0039365C	16			364	enemies	high	class 007835AC: vtable			
 0039366C	4			364	enemies	high	class 007835AC: vtable			
 00393670	444	84		364	enemies	high	class 00783484: constructor			
@@ -11476,7 +11476,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00399F74	872	36			samus	likely	related code 0.87, strength 2.8: shared data, neighbors, callers			
 0039A2DC	268	4			samus	likely	related code 1.00, strength 4.5: neighbors, callers, callees			
 0039A3E8	8		create	684	samus	high	class 0078F684: create			
-0039A3F0	788	128	fields	684	samus	high	class 0078F684: fields			
+0039A3F0	788	128	fields	684	samus	high	class 0078F684: fields	src/game/tunables/weapon_tunables.cpp CTunableGrappleBeamComponent::declare	registrations	
 0039A704	16			684	samus	high	class 0078F684: vtable			
 0039A714	4			684	samus	high	class 0078F684: vtable			
 0039A718	72			684	samus	high	file 684: between 0039A714 and 0039A760			
@@ -12018,7 +12018,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003B6D18	24			382	enemies	high	class 00783F6C: vtable			
 003B6D30	4			382	enemies	high	class 00783F6C: vtable			
 003B6D34	8		create	382	enemies	high	class 00783FEC: create			
-003B6D3C	856	208	fields	382	enemies	high	class 00783FEC: fields			
+003B6D3C	856	208	fields	382	enemies	high	class 00783FEC: fields	src/game/tunables/enemy_tunables.cpp CFleechSwarmSound::declare	registrations	
 003B7094	44	4		382	enemies	high	class 00783FEC: vtable			
 003B70C0	40	4		382	enemies	high	class 00783FEC: vtable			
 003B70E8	4		fields	382	enemies	high	class 00783F6C: fields			
@@ -12218,7 +12218,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003C1884	176	4		137	samus	high	class 0077B56C: accessor			
 003C1934	168	12		137	samus	high	file 137: reads its variable 0070F18C			
 003C19DC	8		create	137	samus	high	class 0077B608: create			
-003C19E4	1500	572	fields	137	samus	high	class 0077B608: fields			
+003C19E4	1500	572	fields	137	samus	high	class 0077B608: fields	src/game/tunables/world_tunables.cpp CTunableADNScannerUserComponent::declare	registrations	
 003C1FC0	36	4		137	samus	high	class 0077B608: vtable			
 003C1FE4	32	4		137	samus	high	class 0077B608: vtable			
 003C2004	16	4		137	samus	high	file 137: between 003C1FE4 and 003C2014			
@@ -12347,7 +12347,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003C80B0	124	4			world	weak	related code 0.62, strength 2.5: neighbors, callees			
 003C812C	464	16		845	world	high	file 845: reads its variable 00798BC0			
 003C82FC	8		create	845	world	high	class 00798C64: create			
-003C8304	2900	1732	fields	845	world	high	class 00798C64: fields			
+003C8304	2900	1732	fields	845	world	high	class 00798C64: fields	src/game/tunables/world_tunables.cpp CTunableDroppableBillboard::declare	registrations	
 003C8E58	76	4		845	world	high	class 00798C64: vtable			
 003C8EA4	72	4		845	world	high	class 00798C64: vtable			
 003C8EEC	1108	28			world	likely	related code 0.85, strength 5.8: callees, callers, neighbors			
@@ -12428,7 +12428,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003CBDF8	4		fields	131	samus	high	class 0077B060: fields			
 003CBDFC	20	4		131	samus	high	class 0077B060: vtable			
 003CBE10	8		create	131	samus	high	class 0077B0F4: create			
-003CBE18	1396	416	fields	131	samus	high	class 0077B0F4: fields			
+003CBE18	1396	416	fields	131	samus	high	class 0077B0F4: fields	src/game/tunables/samus_tunables.cpp CTunableAbilityPhaseDisplacement::declare	registrations	
 003CC38C	16			131	samus	high	class 0077B0F4: vtable			
 003CC39C	4			131	samus	high	class 0077B0F4: vtable			
 003CC3A0	100	4		131	samus	high	class 0077B060: vtable			
@@ -12497,7 +12497,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003CEFC0	932	564	fields	662	enemies	high	class 0078E48C: fields			
 003CF364	1700	156		662	enemies	high	class 0078E48C: accessor			
 003CFA08	8		create	662	enemies	high	class 0078E7C0: create			
-003CFA10	10304	5208	fields	662	enemies	high	class 0078E7C0: fields			
+003CFA10	10304	5208	fields	662	enemies	high	class 0078E7C0: fields	src/game/tunables/enemy_tunables.cpp CTunableCharClassAttackComponent::declare	registrations	
 003D2250	16			662	enemies	high	class 0078E7C0: vtable			
 003D2260	4			662	enemies	high	class 0078E7C0: vtable			
 003D2264	44	8		662	enemies	high	file 662: between 003D2260 and 003D22BC			
@@ -12564,11 +12564,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003D5018	300	12		630	bosses	high	class 0078D038: vtable			
 003D5144	328	96		630	bosses	high	file 630: between 003D5018 and 003D528C			
 003D528C	8		create	630	bosses	high	class 0078D1B8: create			
-003D5294	1904	908	fields	630	bosses	high	class 0078D1B8: fields			
+003D5294	1904	908	fields	630	bosses	high	class 0078D1B8: fields	src/game/tunables/metroid_tunables.cpp CTunableCharClassZetaAIComponent::declare	registrations	
 003D5A04	16			630	bosses	high	class 0078D1B8: vtable			
 003D5A14	4			630	bosses	high	class 0078D1B8: vtable			
 003D5A18	8		create	630	bosses	high	class 0078D1D8: create			
-003D5A20	1908	912	fields	630	bosses	high	class 0078D1D8: fields			
+003D5A20	1908	912	fields	630	bosses	high	class 0078D1D8: fields	src/game/tunables/metroid_tunables.cpp CTunableCharClassZetaEvolvedAIComponent::declare	registrations	
 003D6194	16			630	bosses	high	class 0078D1D8: vtable			
 003D61A4	4			630	bosses	high	class 0078D1D8: vtable			
 003D61A8	212	8		630	bosses	high	class 0078D038: sets its vtable			
@@ -12739,7 +12739,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003E24A0	52			657	enemies	high	file 657: between 003E22E4 and 003E24D8			
 003E24D4	4			657	enemies	high	file 657: between 003E22E4 and 003E24D8			
 003E24D8	8		create	657	enemies	high	class 0078E1B0: create			
-003E24E0	1164	452	fields	657	enemies	high	class 0078E1B0: fields			
+003E24E0	1164	452	fields	657	enemies	high	class 0078E1B0: fields	src/game/tunables/enemy_tunables.cpp CTunableSwarmDamage::declare	registrations	
 003E296C	16			657	enemies	high	class 0078E1B0: vtable			
 003E297C	4			657	enemies	high	class 0078E1B0: vtable			
 003E2980	632	16		657	enemies	high	file 657: reads its variable 0078E1D0			
@@ -12809,13 +12809,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003E60B0	336	60		321	bosses	high	file 321: between 003E5CD8 and 003E6344			
 003E6200	324	68		321	bosses	high	file 321: between 003E5CD8 and 003E6344			
 003E6344	8		create	321	bosses	high	class 00781C6C: create			
-003E634C	1904	908	fields	321	bosses	high	class 00781C6C: fields			
+003E634C	1904	908	fields	321	bosses	high	class 00781C6C: fields	src/game/tunables/metroid_tunables.cpp CTunableCharClassAlphaAIComponent::declare	registrations	
 003E6ABC	16			321	bosses	high	class 00781C6C: vtable			
 003E6ACC	4			321	bosses	high	class 00781C6C: vtable			
 003E6AD0	372	68		321	bosses	high	class 00781AEC: vtable			
 003E6C44	624	200		321	bosses	high	file 321: between 003E6AD0 and 003E6EB4			
 003E6EB4	8		create	321	bosses	high	class 00781C8C: create			
-003E6EBC	1912	916	fields	321	bosses	high	class 00781C8C: fields			
+003E6EBC	1912	916	fields	321	bosses	high	class 00781C8C: fields	src/game/tunables/metroid_tunables.cpp CTunableCharClassAlphaEvolvedAIComponent::declare	registrations	
 003E7634	16			321	bosses	high	class 00781C8C: vtable			
 003E7644	4			321	bosses	high	class 00781C8C: vtable			
 003E7648	316	40		321	bosses	high	class 00781AEC: constructor			
@@ -12846,12 +12846,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003E9C70	412	80		420	bosses	high	file 420: between 003E90C4 and 003E9F54			
 003E9E0C	328	60		420	bosses	high	file 420: between 003E90C4 and 003E9F54			
 003E9F54	8		create	420	bosses	high	class 007856F0: create			
-003E9F5C	1904	908	fields	420	bosses	high	class 007856F0: fields			
+003E9F5C	1904	908	fields	420	bosses	high	class 007856F0: fields	src/game/tunables/metroid_tunables.cpp CTunableCharClassGammaAIComponent::declare	registrations	
 003EA6CC	16			420	bosses	high	class 007856F0: vtable			
 003EA6DC	4			420	bosses	high	class 007856F0: vtable			
 003EA6E0	324	48		420	bosses	high	file 420: between 003EA6DC and 003EA824			
 003EA824	8		create	420	bosses	high	class 00785710: create			
-003EA82C	1912	916	fields	420	bosses	high	class 00785710: fields			
+003EA82C	1912	916	fields	420	bosses	high	class 00785710: fields	src/game/tunables/metroid_tunables.cpp CTunableCharClassGammaEvolvedAIComponent::declare	registrations	
 003EAFA4	16			420	bosses	high	class 00785710: vtable			
 003EAFB4	4			420	bosses	high	class 00785710: vtable			
 003EAFB8	376	84		420	bosses	high	file 420: between 003EAFB4 and 003EB270			
@@ -12885,11 +12885,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003ED1D4	300	12		516	bosses	high	class 00788E20: vtable			
 003ED300	908	296		516	bosses	high	file 516: between 003ED1D4 and 003ED68C			
 003ED68C	8		create	516	bosses	high	class 00789020: create			
-003ED694	3004	1624	fields	516	bosses	high	class 00789020: fields			
+003ED694	3004	1624	fields	516	bosses	high	class 00789020: fields	src/game/tunables/metroid_tunables.cpp CTunableCharClassOmegaAIComponent::declare	registrations	
 003EE250	16			516	bosses	high	class 00789020: vtable			
 003EE260	4			516	bosses	high	class 00789020: vtable			
 003EE264	8		create	516	bosses	high	class 00789040: create			
-003EE26C	3012	1632	fields	516	bosses	high	class 00789040: fields			
+003EE26C	3012	1632	fields	516	bosses	high	class 00789040: fields	src/game/tunables/metroid_tunables.cpp CTunableCharClassOmegaEvolvedAIComponent::declare	registrations	
 003EEE30	16			516	bosses	high	class 00789040: vtable			
 003EEE40	4			516	bosses	high	class 00789040: vtable			
 003EEE44	268	20		516	bosses	high	class 00788E20: constructor			
@@ -12923,7 +12923,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003F16B4	364	68		539	bosses	high	file 539: between 003F0618 and 003F198C			
 003F1820	364	68		539	bosses	high	file 539: between 003F0618 and 003F198C			
 003F198C	8		create	539	bosses	high	class 00789DA8: create			
-003F1994	2016	764	fields	539	bosses	high	class 00789DA8: fields			
+003F1994	2016	764	fields	539	bosses	high	class 00789DA8: fields	src/game/tunables/metroid_tunables.cpp CTunableCharClassQueenAIComponent::declare	registrations	
 003F2174	16			539	bosses	high	class 00789DA8: vtable			
 003F2184	4			539	bosses	high	class 00789DA8: vtable			
 003F2188	360	52		539	bosses	high	file 539: between 003F2184 and 003F25FC			
@@ -13037,7 +13037,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003F6EC4	996	44		1080	samus	high	file 1080: reads its variable 007C3F28			
 003F72A8	1140	28		1080	samus	high	file 1080: reads its variable 007C3F70			
 003F771C	8		create	1080	samus	high	class 007C3F08: create			
-003F7724	3124	1684	fields	1080	samus	high	class 007C3F08: fields			
+003F7724	3124	1684	fields	1080	samus	high	class 007C3F08: fields	src/game/tunables/samus_tunables.cpp CTunableSamusGrappleMovementState::declare	registrations	
 003F8358	16			1080	samus	high	class 007C3F08: vtable			
 003F8368	4			1080	samus	high	class 007C3F08: vtable			
 003F836C	72				samus	likely	related code 1.00, strength 2.3: neighbors, callees			
@@ -13212,7 +13212,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00400F58	360	72		576	bosses	high	file 576: between 00400F54 and 00401210			
 004010C0	336	72		576	bosses	high	file 576: between 00400F54 and 00401210			
 00401210	8		create	576	bosses	high	class 0078B294: create			
-00401218	1588	452	fields	576	bosses	high	class 0078B294: fields			
+00401218	1588	452	fields	576	bosses	high	class 0078B294: fields	src/game/tunables/metroid_tunables.cpp CTunableCharClassRidleyAIComponent::declare	registrations	
 0040184C	16			576	bosses	high	class 0078B294: vtable			
 0040185C	4			576	bosses	high	class 0078B294: vtable			
 00401860	492	68		576	bosses	high	class 0078B1E4: constructor			
@@ -13445,7 +13445,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00412F9C	76	4	create	487	bosses	high	class 00787DDC: create			
 00412FE8	4		fields	487	bosses	high	class 00787DDC: fields			
 00412FEC	8		create	487	bosses	high	class 00787E44: create			
-00412FF4	844	148	fields	487	bosses	high	class 00787E44: fields			
+00412FF4	844	148	fields	487	bosses	high	class 00787E44: fields	src/game/tunables/metroid_tunables.cpp CTunableCharClassMetroidAIComponent::declare	registrations	
 00413340	16			487	bosses	high	class 00787E44: vtable			
 00413350	4			487	bosses	high	class 00787E44: vtable			
 00413354	16			487	bosses	high	class 00787DDC: vtable			
@@ -13503,7 +13503,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004150C0	68	4		383	enemies	high	class 00784078: vtable			
 00415104	80	4		383	enemies	high	class 00784078: vtable			
 00415154	8		create	383	enemies	high	class 00784134: create			
-0041515C	1112	376	fields	383	enemies	high	class 00784134: fields			
+0041515C	1112	376	fields	383	enemies	high	class 00784134: fields	src/game/tunables/enemy_tunables.cpp CFleechSwarmEffectsSound::declare	registrations	
 004155B4	68	4		383	enemies	high	class 00784134: vtable			
 004155F8	64	4		383	enemies	high	class 00784134: vtable			
 00415638	392	4		383	enemies	high	class 00784078: vtable			
@@ -13548,7 +13548,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00418B74	320			467	bosses	high	file 467: between 00418B40 and 00418CB4			
 00418CB4	80	12		467	bosses	high	file 467: reads its variable 00731594			
 00418D04	8		create	467	bosses	high	class 00787158: create			
-00418D0C	1128	396	fields	467	bosses	high	class 00787158: fields			
+00418D0C	1128	396	fields	467	bosses	high	class 00787158: fields	src/game/tunables/metroid_tunables.cpp CTunableManicMinerBotHiddenMovement::declare	registrations	
 00419174	16			467	bosses	high	class 00787158: vtable			
 00419184	4			467	bosses	high	class 00787158: vtable			
 00419188	544	8		467	bosses	high	file 467: between 00419184 and 004193A8			
@@ -14359,7 +14359,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00431FD8	4			745	world	high	class 00792020: vtable			
 00431FDC	4			745	world	high	class 00792020: vtable			
 00431FE0	8		create	745	world	high	class 00792090: create			
-00431FE8	820	176	fields	745	world	high	class 00792090: fields			
+00431FE8	820	176	fields	745	world	high	class 00792090: fields	src/game/tunables/world_tunables.cpp CTunableUnlockAreaSmartObjectComponent::declare	registrations	
 0043231C	36	4		745	world	high	class 00792090: vtable			
 00432340	32	4		745	world	high	class 00792090: vtable			
 00432360	88	24		745	world	high	file 745: between 00432340 and 004323B8			
@@ -14684,7 +14684,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00441158	380	116		484	bosses	high	file 484: between 00440768 and 004413BC			
 004412D4	232	60		484	bosses	high	file 484: between 00440768 and 004413BC			
 004413BC	8		create	484	bosses	high	class 00787BE8: create			
-004413C4	1052	284	fields	484	bosses	high	class 00787BE8: fields			
+004413C4	1052	284	fields	484	bosses	high	class 00787BE8: fields	src/game/tunables/metroid_tunables.cpp CTunableCharClassManicMinerBotAIComponent::declare	registrations	
 004417E0	16			484	bosses	high	class 00787BE8: vtable			
 004417F0	4			484	bosses	high	class 00787BE8: vtable			
 004417F4	408	48		484	bosses	high	class 00787B74: constructor			
@@ -15422,7 +15422,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004A3B8C	4		fields	819	gui	high	class 00797D48: fields			
 004A3B90	504	16		819	gui	high	file 819: between 004A3B8C and 004A3D88			
 004A3D88	8		create	819	gui	high	class 00797DB4: create			
-004A3D90	916	208	fields	819	gui	high	class 00797DB4: fields			
+004A3D90	916	208	fields	819	gui	high	class 00797DB4: fields	src/game/tunables/world_tunables.cpp CTunableMetroidRadar::declare	registrations	
 004A4124	16			819	gui	high	class 00797DB4: vtable			
 004A4134	4			819	gui	high	class 00797DB4: vtable			
 004A4138	1960	108		819	gui	high	file 819: reads its variable 00755C90			
@@ -15925,7 +15925,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004E6794	92			822	gui	high	file 822: between 004E6490 and 004E697C			
 004E67F0	396	4		822	gui	high	file 822: between 004E6490 and 004E697C			
 004E697C	8		create	822	gui	high	class 00798044: create			
-004E6984	724	108	fields	822	gui	high	class 00798044: fields			
+004E6984	724	108	fields	822	gui	high	class 00798044: fields	src/game/tunables/world_tunables.cpp CTunableMinimapScenario::declare	registrations	
 004E6C58	16			822	gui	high	class 00798044: vtable			
 004E6C68	4			822	gui	high	class 00798044: vtable			
 004E6C6C	376	16		822	gui	high	file 822: between 004E6C68 and 004E7034			
@@ -16506,7 +16506,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0051A7C0	236	16			samus	weak	related code 0.74, strength 2.8: callers, neighbors			
 0051A8AC	148	4			samus	likely	related code 0.86, strength 3.1: callers, neighbors			
 0051A940	8		create	690	samus	high	class 0078FB14: create			
-0051A948	1196	448	fields	690	samus	high	class 0078FB14: fields			
+0051A948	1196	448	fields	690	samus	high	class 0078FB14: fields	src/game/tunables/weapon_tunables.cpp CTunableGun::declare	registrations	
 0051ADF4	16			690	samus	high	class 0078FB14: vtable			
 0051AE04	4			690	samus	high	class 0078FB14: vtable			
 0051AE08	16			690	samus	high	file 690: between 0051AE04 and 0051B294			
@@ -16948,7 +16948,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00545D3C	244	12		833	collision	high	class 007985EC: vtable			
 00545E30	56				unknown	none	no evidence			
 00545E68	8		create	838	engine	high	class 00798878: create			
-00545E70	756	120	fields	838	engine	high	class 00798878: fields			
+00545E70	756	120	fields	838	engine	high	class 00798878: fields	src/game/tunables/world_tunables.cpp CShapeEditorTunables::declare	registrations	
 00546164	16			838	engine	high	class 00798878: vtable			
 00546174	4			838	engine	high	class 00798878: vtable			
 00546178	84	8	create	471	bosses	high	class 00787388: create			
@@ -18096,8 +18096,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00594F28	16			686	samus	high	class 0078F79C: vtable			
 00594F38	4			686	samus	high	class 0078F79C: vtable			
 00594F3C	8		create	687	samus	high	class 0078F8A0: create			
-00594F44	844	172	fields	687	samus	high	class 0078F8A0: fields			
-00595290	1704	156		687	samus	high	file 687: between 00594F44 and 00595938			
+00594F44	844	172	fields	687	samus	high	class 0078F8A0: fields	src/game/tunables/weapon_tunables.cpp CTunableBomb::declare	registrations	
+00595290	1704	156		687	samus	high	file 687: between 00594F44 and 00595938	src/game/combat/damage_source.cpp DamageSources::add	add_source_Bomb_005E8730	
 00595938	36	4		687	samus	high	class 0078F8A0: vtable			
 0059595C	32	4		687	samus	high	class 0078F8A0: vtable			
 0059597C	68	8	create	687	samus	high	class 0078F828: create			
@@ -18132,7 +18132,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005982B8	72	4			unknown	none	no evidence			
 00598300	1036	12			game-sound	likely	related code 0.97, strength 5.5: callees, callers, neighbors			
 0059870C	8		create	62	game-sound	high	class 00771EA0: create			
-00598714	376	100	fields	62	game-sound	high	class 00771EA0: fields			
+00598714	376	100	fields	62	game-sound	high	class 00771EA0: fields	src/game/tunables/world_tunables.cpp SoundModifiers::declare	registrations	
 0059888C	16			62	game-sound	high	class 00771EA0: vtable			
 0059889C	4			62	game-sound	high	class 00771EA0: vtable			
 005988A0	268	4		62	sdk	high	makes a system call			
@@ -18158,7 +18158,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0059A9A4	772	8		62	sdk	high	makes a system call			
 0059ACA8	1132	60		62	game-sound	high	file 62: reads its variable 00771E44			
 0059B114	8		create	62	game-sound	high	class 00771E80: create			
-0059B11C	1328	668	fields	62	game-sound	high	class 00771E80: fields			
+0059B11C	1328	668	fields	62	game-sound	high	class 00771E80: fields	src/game/tunables/world_tunables.cpp Reverb::declare	registrations	
 0059B64C	16			62	game-sound	high	class 00771E80: vtable			
 0059B65C	4			62	game-sound	high	class 00771E80: vtable			
 0059B660	136	12		62	game-sound	high	file 62: reads its variable 00771E44			
@@ -18188,7 +18188,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0059C3D0	60	8			unknown	none	no evidence			
 0059C40C	12				unknown	none	no evidence			
 0059C418	8		create	870	world	high	class 00799788: create			
-0059C420	704	96	fields	870	world	high	class 00799788: fields			
+0059C420	704	96	fields	870	world	high	class 00799788: fields	src/game/tunables/world_tunables.cpp CTunableCutscene::declare	registrations	
 0059C6E0	16			870	world	high	class 00799788: vtable			
 0059C6F0	4			870	world	high	class 00799788: vtable			
 0059C6F4	240	4			world	likely	related code 1.00, strength 2.5: callers, neighbors			
@@ -20300,10 +20300,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E3C94	4				engine	weak	related code 1.00, strength 1.0: neighbors			
 005E3C98	76			881	engine	high	class 00799BBC: accessor			
 005E3CE4	100			881	engine	high	class 00799BBC: accessor			
-005E3D48	20	4		692	samus	high	class 0078FCAC: accessor			
-005E3D5C	48			692	samus	high	class 0078FCAC: accessor			
-005E3D8C	20	4		694	samus	high	class 0078FE3C: accessor			
-005E3DA0	48			694	samus	high	class 0078FE3C: accessor			
+005E3D48	20	4		692	samus	high	class 0078FCAC: accessor	src/game/tunables/weapon_tunables.h	registrations shipped_values	
+005E3D5C	48			692	samus	high	class 0078FCAC: accessor	src/game/tunables/weapon_tunables.h	add_source_IceBeam_005E3D5C	
+005E3D8C	20	4		694	samus	high	class 0078FE3C: accessor	src/game/tunables/weapon_tunables.h	registrations shipped_values	
+005E3DA0	48			694	samus	high	class 0078FE3C: accessor	src/game/tunables/weapon_tunables.h	add_source_Missile_005E3DA0	
 005E3DD0	40	8		851	samus	high	class 00798F84: accessor			
 005E3DF8	8			851	samus	high	class 00798F84: accessor			
 005E3E00	8			851	samus	high	class 00798F84: accessor			
@@ -20312,14 +20312,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E3E44	64	4		900	enemies	high	class 0079A674: accessor			
 005E3E84	12			900	enemies	high	class 0079A674: accessor			
 005E3E90	8			900	enemies	high	class 0079A674: accessor			
-005E3E98	12			926	gui	high	class 0079BBAC: accessor			
-005E3EA4	132	8		926	gui	high	class 0079BBAC: accessor			
-005E3F28	12			926	gui	high	class 0079BBAC: accessor			
-005E3F34	132	8		926	gui	high	class 0079BBAC: accessor			
-005E3FB8	12			926	gui	high	class 0079BBAC: accessor			
-005E3FC4	132	8		926	gui	high	class 0079BBAC: accessor			
-005E4048	20	4		703	samus	high	class 007906EC: accessor			
-005E405C	48			703	samus	high	class 007906EC: accessor			
+005E3E98	12			926	gui	high	class 0079BBAC: accessor	src/game/tunables/world_tunables.h	registrations shipped_values	
+005E3EA4	132	8		926	gui	high	class 0079BBAC: accessor	src/game/tunables/world_tunables.h	registrations shipped_values	
+005E3F28	12			926	gui	high	class 0079BBAC: accessor	src/game/tunables/world_tunables.h	registrations shipped_values	
+005E3F34	132	8		926	gui	high	class 0079BBAC: accessor	src/game/tunables/world_tunables.h	registrations shipped_values	
+005E3FB8	12			926	gui	high	class 0079BBAC: accessor	src/game/tunables/world_tunables.h	registrations shipped_values	
+005E3FC4	132	8		926	gui	high	class 0079BBAC: accessor	src/game/tunables/world_tunables.h	registrations shipped_values	
+005E4048	20	4		703	samus	high	class 007906EC: accessor	src/game/tunables/weapon_tunables.h	registrations shipped_values	
+005E405C	48			703	samus	high	class 007906EC: accessor	src/game/tunables/weapon_tunables.h	add_source_WaveBeam_005E405C	
 005E408C	124	32		233	enemies	high	class 0077EB08: accessor			
 005E4108	220	28		233	enemies	high	class 0077EB08: accessor			
 005E41E4	124	32		233	enemies	high	class 0077EB08: accessor			
@@ -20372,10 +20372,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E54C4	8			138	samus	high	class 0077B694: accessor			
 005E54CC	8			138	samus	high	class 0077B694: accessor			
 005E54D4	8			138	samus	high	class 0077B694: accessor			
-005E54DC	20	4		696	samus	high	class 00790084: accessor			
-005E54F0	48			696	samus	high	class 00790084: accessor			
-005E5520	20	4		697	samus	high	class 00790188: accessor			
-005E5534	48			697	samus	high	class 00790188: accessor			
+005E54DC	20	4		696	samus	high	class 00790084: accessor	src/game/tunables/weapon_tunables.h	registrations shipped_values	
+005E54F0	48			696	samus	high	class 00790084: accessor	src/game/tunables/weapon_tunables.h	add_source_PowerBeam_005E54F0	
+005E5520	20	4		697	samus	high	class 00790188: accessor	src/game/tunables/weapon_tunables.h	registrations shipped_values	
+005E5534	48			697	samus	high	class 00790188: accessor	src/game/tunables/weapon_tunables.h	add_source_PowerBomb_005E5534	
 005E5564	56			910	enemies	high	class 0079ACEC: accessor			
 005E559C	44	12		910	enemies	high	class 0079ACEC: accessor			
 005E55C8	76	8		910	enemies	high	class 0079ACEC: accessor			
@@ -20385,12 +20385,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E5630	16			916	enemies	high	class 0079B0C8: accessor			
 005E5640	8			916	enemies	high	class 0079B0C8: accessor			
 005E5648	8			916	enemies	high	class 0079B0C8: accessor			
-005E5650	20	4		695	samus	high	class 0078FF70: accessor			
-005E5664	48			695	samus	high	class 0078FF70: accessor			
+005E5650	20	4		695	samus	high	class 0078FF70: accessor	src/game/tunables/weapon_tunables.h	registrations shipped_values	
+005E5664	48			695	samus	high	class 0078FF70: accessor	src/game/tunables/weapon_tunables.h	add_source_PlasmaBeam_005E5664	
 005E5694	8			739	samus	high	class 00791CE4: accessor			
 005E569C	8			739	samus	high	class 00791CE4: accessor			
-005E56A4	20	4		701	samus	high	class 007904BC: accessor			
-005E56B8	48			701	samus	high	class 007904BC: accessor			
+005E56A4	20	4		701	samus	high	class 007904BC: accessor	src/game/tunables/weapon_tunables.h	registrations shipped_values	
+005E56B8	48			701	samus	high	class 007904BC: accessor	src/game/tunables/weapon_tunables.h	add_source_SpazerBeam_005E56B8	
 005E56E8	12			706	samus	high	class 00790890: accessor			
 005E56F4	12			887	samus	high	class 00799E78: accessor			
 005E5700	32	4		35	graphics-engine	high	class 007716BC: accessor			
@@ -20404,8 +20404,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E5770	8			35	graphics-engine	high	class 007716BC: accessor			
 005E5778	8			35	graphics-engine	high	class 007716BC: accessor			
 005E5780	8			35	graphics-engine	high	class 007716BC: accessor			
-005E5788	20	4		702	samus	high	class 007905C0: accessor			
-005E579C	48			702	samus	high	class 007905C0: accessor			
+005E5788	20	4		702	samus	high	class 007905C0: accessor	src/game/tunables/weapon_tunables.h	registrations shipped_values	
+005E579C	48			702	samus	high	class 007905C0: accessor	src/game/tunables/weapon_tunables.h	add_source_SuperMissile_005E579C	
 005E57CC	8			128	samus	high	class 0077A658: accessor			
 005E57D4	8			128	samus	high	class 0077A658: accessor			
 005E57DC	12			319	bosses	high	class 007819C4: accessor			
@@ -21131,30 +21131,30 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E86F0	12			839	engine	high	class 00798904: accessor			
 005E86FC	8			839	engine	high	class 00798904: accessor			
 005E8704	24	4		839	engine	high	class 00798904: accessor			
-005E871C	20	4		687	samus	high	class 0078F8A0: accessor			
-005E8730	48			687	samus	high	class 0078F8A0: accessor			
-005E8760	8			62	game-sound	high	class 00771E80: accessor			
-005E8768	72			62	game-sound	high	class 00771E80: accessor			
-005E87B0	8			62	game-sound	high	class 00771E80: accessor			
-005E87B8	72			62	game-sound	high	class 00771E80: accessor			
-005E8800	8			62	game-sound	high	class 00771E80: accessor			
-005E8808	72			62	game-sound	high	class 00771E80: accessor			
-005E8850	8			62	game-sound	high	class 00771E80: accessor			
-005E8858	72			62	game-sound	high	class 00771E80: accessor			
-005E88A0	8			62	game-sound	high	class 00771E80: accessor			
-005E88A8	72			62	game-sound	high	class 00771E80: accessor			
-005E88F0	8			62	game-sound	high	class 00771E80: accessor			
-005E88F8	72			62	game-sound	high	class 00771E80: accessor			
-005E8940	8			62	game-sound	high	class 00771E80: accessor			
-005E8948	72			62	game-sound	high	class 00771E80: accessor			
-005E8990	8			62	game-sound	high	class 00771E80: accessor			
-005E8998	72			62	game-sound	high	class 00771E80: accessor			
-005E89E0	24	4		62	game-sound	high	class 00771E80: accessor			
-005E89F8	80			62	game-sound	high	class 00771E80: accessor			
-005E8A48	24	4		62	game-sound	high	class 00771E80: accessor			
-005E8A60	80			62	game-sound	high	class 00771E80: accessor			
-005E8AB0	24	4		62	game-sound	high	class 00771E80: accessor			
-005E8AC8	80			62	game-sound	high	class 00771E80: accessor			
+005E871C	20	4		687	samus	high	class 0078F8A0: accessor	src/game/tunables/weapon_tunables.h	registrations shipped_values	
+005E8730	48			687	samus	high	class 0078F8A0: accessor	src/game/tunables/weapon_tunables.h	add_source_Bomb_005E8730	
+005E8760	8			62	game-sound	high	class 00771E80: accessor	src/game/tunables/world_tunables.h	registrations shipped_values	
+005E8768	72			62	game-sound	high	class 00771E80: accessor	src/game/tunables/world_tunables.h	registrations shipped_values	
+005E87B0	8			62	game-sound	high	class 00771E80: accessor	src/game/tunables/world_tunables.h	registrations shipped_values	
+005E87B8	72			62	game-sound	high	class 00771E80: accessor	src/game/tunables/world_tunables.h	registrations shipped_values	
+005E8800	8			62	game-sound	high	class 00771E80: accessor	src/game/tunables/world_tunables.h	registrations shipped_values	
+005E8808	72			62	game-sound	high	class 00771E80: accessor	src/game/tunables/world_tunables.h	registrations shipped_values	
+005E8850	8			62	game-sound	high	class 00771E80: accessor	src/game/tunables/world_tunables.h	registrations shipped_values	
+005E8858	72			62	game-sound	high	class 00771E80: accessor	src/game/tunables/world_tunables.h	registrations shipped_values	
+005E88A0	8			62	game-sound	high	class 00771E80: accessor	src/game/tunables/world_tunables.h	registrations shipped_values	
+005E88A8	72			62	game-sound	high	class 00771E80: accessor	src/game/tunables/world_tunables.h	registrations shipped_values	
+005E88F0	8			62	game-sound	high	class 00771E80: accessor	src/game/tunables/world_tunables.h	registrations shipped_values	
+005E88F8	72			62	game-sound	high	class 00771E80: accessor	src/game/tunables/world_tunables.h	registrations shipped_values	
+005E8940	8			62	game-sound	high	class 00771E80: accessor	src/game/tunables/world_tunables.h	registrations shipped_values	
+005E8948	72			62	game-sound	high	class 00771E80: accessor	src/game/tunables/world_tunables.h	registrations shipped_values	
+005E8990	8			62	game-sound	high	class 00771E80: accessor	src/game/tunables/world_tunables.h	registrations shipped_values	
+005E8998	72			62	game-sound	high	class 00771E80: accessor	src/game/tunables/world_tunables.h	registrations shipped_values	
+005E89E0	24	4		62	game-sound	high	class 00771E80: accessor	src/game/tunables/world_tunables.h	get_comb_0_005E89E0 registrations shipped_values	
+005E89F8	80			62	game-sound	high	class 00771E80: accessor	src/game/tunables/world_tunables.h	set_comb_0_005E89F8 registrations shipped_values	
+005E8A48	24	4		62	game-sound	high	class 00771E80: accessor	src/game/tunables/world_tunables.h	get_comb_1_005E8A48 registrations shipped_values	
+005E8A60	80			62	game-sound	high	class 00771E80: accessor	src/game/tunables/world_tunables.h	set_comb_1_005E8A60 registrations shipped_values	
+005E8AB0	24	4		62	game-sound	high	class 00771E80: accessor	src/game/tunables/world_tunables.h	get_all_pass_005E8AB0 registrations shipped_values	
+005E8AC8	80			62	game-sound	high	class 00771E80: accessor	src/game/tunables/world_tunables.h	set_all_pass_005E8AC8 registrations shipped_values	
 005E8B18	72	4			game-sound	weak	related code 0.69, strength 1.0: neighbors			
 005E8B60	20				sdk	weak	related code 0.69, strength 1.5: callers			
 005E8B74	20				sdk	weak	related code 0.74, strength 1.5: callers			
