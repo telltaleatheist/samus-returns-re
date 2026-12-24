@@ -1,0 +1,117 @@
+#include "game/base/named_values.h"
+
+#include <cstring>
+
+namespace msr {
+
+const NamedValues::Entry* NamedValues::find(uint32_t id) const {
+    for (const Entry& entry : entries_)
+        if (entry.id == id)
+            return &entry;
+    return nullptr;
+}
+
+// To where the value of that name is, or will be: a new one goes to the end of the values.
+void NamedValues::go_to(uint32_t id, char kind) {
+    uint32_t place = values_.size();
+    if (const Entry* const entry = find(id))
+        place = entry->place;
+    else
+        entries_.append({id, place, kind});
+    values_.move_to(place);
+}
+
+bool NamedValues::go_to_value(uint32_t id, char kind) {
+    const Entry* const entry = find(id);
+    if (!entry || entry->kind != kind)
+        return false;
+    values_.move_to(entry->place);
+    return true;
+}
+
+void NamedValues::keep(const StringId& name) {
+    if (names_.find(name) == names_.end())
+        names_.append(name);
+}
+
+void NamedValues::set(uint32_t id, bool value) {
+    go_to(id, 'b');
+    values_.write(&value, 1);
+}
+
+void NamedValues::set(uint32_t id, int32_t value) {
+    go_to(id, 'i');
+    values_.write(&value, 4);
+}
+
+void NamedValues::set(uint32_t id, float value) {
+    go_to(id, 'f');
+    values_.write(&value, 4);
+}
+
+void NamedValues::set(uint32_t id, const char* text) {
+    go_to(id, 's');
+    const size_t length = std::strlen(text) + 1;
+    const uint32_t count = length < MemoryStream::kText ? static_cast<uint32_t>(length) : MemoryStream::kText;
+    values_.write(text, count);
+    if (count < MemoryStream::kText)
+        values_.fill(0, MemoryStream::kText - count);
+}
+
+void NamedValues::set(const StringId& name, bool value) {
+    set(name.hash(), value);
+    keep(name);
+}
+
+void NamedValues::set(const StringId& name, int32_t value) {
+    set(name.hash(), value);
+    keep(name);
+}
+
+void NamedValues::set(const StringId& name, float value) {
+    set(name.hash(), value);
+    keep(name);
+}
+
+void NamedValues::set(const StringId& name, const char* text) {
+    set(name.hash(), text);
+    keep(name);
+}
+
+bool NamedValues::get(uint32_t id, bool* value) {
+    if (!go_to_value(id, 'b'))
+        return false;
+    uint8_t byte = *value;
+    values_.read(&byte, 1);
+    *value = byte != 0;
+    return true;
+}
+
+bool NamedValues::get(uint32_t id, int32_t* value) {
+    return go_to_value(id, 'i') && (values_.read(value, 4), true);
+}
+
+bool NamedValues::get(uint32_t id, float* value) {
+    return go_to_value(id, 'f') && (values_.read(value, 4), true);
+}
+
+bool NamedValues::get(uint32_t id, String* value) {
+    if (!go_to_value(id, 's'))
+        return false;
+    char text[MemoryStream::kText + 1];
+    values_.read_text(text);
+    value->set(text);
+    return true;
+}
+
+bool NamedValues::get_number(const StringId& name, float* value) {
+    if (get(name.hash(), value))
+        return true;
+    int32_t number = 0;
+    if (!get(name.hash(), &number))
+        return false;
+    *value = static_cast<float>(number);
+    return true;
+}
+
+}  // namespace msr

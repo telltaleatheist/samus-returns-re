@@ -210,6 +210,7 @@ the harness takes over in the test's library.
 - **A name is given by its text**: `Object("CThing", name="Walk")` for a `StringId name;   // +0x10`, and `Name("Walk")`
   where the function takes a name by itself. `""` is the empty id, which is also what a name holds when the test says
   nothing, and `None` a released one.
+- **A list of names** has them as `Array("StringId", [{"": "Walk"}, {"": None}])`.
 - **Compared**: each handle by its name's hash, and how the uses of each name changed. A name made and never released shows.
 - StringId is stood in for on our side too, so that its pool isn't counted by `Heap()`. Don't list
   `src/game/base/string_id.cpp` in such a test's `sources`; `name_hash` comes with the addition. The real one has its own

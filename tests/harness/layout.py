@@ -320,6 +320,9 @@ class Layouts:
         kind, size there, size here, the class a pointer points to; a vtable's: whose, and where in it). Of kind "-": bytes only the original has, and may use."""
         if c.leaves is not None:
             return
+        if c.name == "msr::StringId":      # by itself, as in a list of names
+            c.leaves, c.size = [("", 0, 0, "n", 4, 8, None)], 4
+            return
         c.leaves, parts = [], []           # parts: (3DS offset, end, what), to find overlaps
         for base, there, here in c.bases:
             self._open(base, raw)

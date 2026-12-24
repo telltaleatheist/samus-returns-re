@@ -1755,7 +1755,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00139CB8	1124				unknown	none	no evidence			
 0013A11C	1580				engine	weak	related code 0.79, strength 1.8: callers, neighbors			
 0013A748	288	4			gui	weak	related code 0.69, strength 1.0: neighbors			
-0013A868	772	4			gui	likely	related code 1.00, strength 2.8: callers, neighbors			
+0013A868	772	4			gui	likely	related code 1.00, strength 2.8: callers, neighbors	src/game/base/named_values.h	hand_over_0013A868	
 0013AB6C	12	4	returns constant	944	gui	high	file 944: reads its variable 0079C498			
 0013AB78	244	16			gui	weak	related code 0.61, strength 1.0: neighbors			
 0013AC6C	96	12			unknown	none	no evidence			
@@ -2950,7 +2950,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0019157C	168				unknown	none	no evidence			
 00191624	108				unknown	none	no evidence			
 00191690	452	16			unknown	none	no evidence			
-00191854	224				unknown	none	no evidence			
+00191854	224				unknown	none	no evidence	src/game/base/memory_stream.cpp	stream_read_00191854	
 00191934	84	4			world	weak	related code 1.00, strength 1.5: callers			
 00191988	92				unknown	none	no evidence			
 001919E4	472	12			unknown	none	no evidence			
@@ -3006,7 +3006,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00194A08	276	16			unknown	none	no evidence			
 00194B1C	608	4			unknown	none	no evidence			
 00194D7C	96	8			unknown	none	no evidence			
-00194DDC	200				lua	weak	related code 0.61, strength 3.3: callers			
+00194DDC	200				lua	weak	related code 0.61, strength 3.3: callers	src/game/base/named_values.h	destroy_values_00194DDC	
 00194EA4	84	8			gui	weak	related code 0.60, strength 1.5: callers			
 00194EF8	112	12			world	likely	called only by 001761BC and what it calls			
 00194F68	92	12			unknown	none	no evidence			
@@ -3894,13 +3894,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D0DD4	108	4			engine	high	read: copies a string	src/game/base/string_id.cpp	string_ids	
 001D0E40	532				unknown	none	no evidence			
 001D1054	476				unknown	none	no evidence			
-001D1230	16				unknown	none	no evidence			
-001D1240	128				unknown	none	no evidence			
-001D12C0	88				unknown	none	no evidence			
-001D1318	96				unknown	none	no evidence			
-001D1378	92				unknown	none	no evidence			
-001D13D4	64	4			unknown	none	no evidence			
-001D1414	104	4			unknown	none	no evidence			
+001D1230	16				unknown	none	no evidence	src/game/base/memory_stream.cpp	get_number_001D988C	
+001D1240	128				unknown	none	no evidence	src/game/base/memory_stream.cpp	stream_move_001D1240	
+001D12C0	88				unknown	none	no evidence	src/game/base/memory_stream.cpp	stream_destroy_001D1414	
+001D1318	96				unknown	none	no evidence	src/game/base/memory_stream.cpp	stream_read_text_001D1318	
+001D1378	92				unknown	none	no evidence	src/game/base/memory_stream.cpp	stream_write_001D1378	
+001D13D4	64	4			unknown	none	no evidence	src/game/base/memory_stream.cpp	make_values_0057CA80	
+001D1414	104	4			unknown	none	no evidence	src/game/base/memory_stream.cpp	stream_destroy_001D1414	
 001D147C	92				gui	weak	related code 1.00, strength 1.5: callers			
 001D14D8	92				gui	likely	related code 1.00, strength 2.3: callers			
 001D1534	64				unknown	none	no evidence			
@@ -3955,7 +3955,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D4030	36	8			unknown	none	no evidence			
 001D4054	112				unknown	none	no evidence			
 001D40C4	104	8			unknown	none	no evidence			
-001D412C	416	4			unknown	none	no evidence			
+001D412C	416	4			unknown	none	no evidence	src/game/base/named_values.cpp	keep_name_001D412C	
 001D42CC	28				unknown	none	no evidence			
 001D42E8	120	12			graphics-engine	weak	related code 0.61, strength 1.1: callers			
 001D4360	8				unknown	none	no evidence			
@@ -4064,8 +4064,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D9690	100	4			unknown	none	no evidence			
 001D96F4	240				unknown	none	no evidence			
 001D97E4	104				world	weak	related code 0.87, strength 1.4: callers			
-001D984C	64				enemies	weak	related code 0.93, strength 1.9: callers			
-001D988C	160				unknown	none	no evidence			
+001D984C	64				enemies	weak	related code 0.93, strength 1.9: callers	src/game/base/named_values.cpp	get_number_001D988C	
+001D988C	160				unknown	none	no evidence	src/game/base/named_values.cpp	get_number_001D988C	
 001D992C	16				unknown	none	no evidence			
 001D993C	44	4			unknown	none	no evidence			
 001D9968	320				unknown	none	no evidence			
@@ -4117,7 +4117,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001DCCAC	88				gui	likely	related code 1.00, strength 2.1: callers			
 001DCD04	88				gui	likely	related code 1.00, strength 2.4: callers			
 001DCD5C	272	12			unknown	none	no evidence			
-001DCE6C	476				unknown	none	no evidence			
+001DCE6C	476				unknown	none	no evidence	src/game/base/named_values.cpp	set_float_001DCE6C	
 001DD048	936				unknown	none	no evidence			
 001DD3F0	16				graphics-engine	weak	related code 0.60, strength 1.5: callers			001DD400
 001DD400	20				unknown	none	no evidence			
@@ -4225,8 +4225,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E4C2C	20	4			unknown	none	no evidence			
 001E4C40	28	4			unknown	none	no evidence			
 001E4C5C	40				unknown	none	no evidence			
-001E4C84	80				unknown	none	no evidence			
-001E4CD4	16				unknown	none	no evidence			
+001E4C84	80				unknown	none	no evidence	src/game/base/memory_stream.cpp	stream_fill_001E4C84	
+001E4CD4	16				unknown	none	no evidence	src/game/base/memory_stream.cpp	set_text_001F7B8C	
 001E4CE4	76				unknown	none	no evidence			
 001E4D30	44				unknown	none	no evidence			
 001E4D5C	44	8			unknown	none	no evidence			
@@ -4528,7 +4528,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001F7830	152	4			unknown	none	no evidence			
 001F78C8	132	4			unknown	none	no evidence			
 001F794C	576	12			unknown	none	no evidence			
-001F7B8C	548				unknown	none	no evidence			
+001F7B8C	548				unknown	none	no evidence	src/game/base/named_values.cpp	set_text_001F7B8C	
 001F7DB0	664	4			unknown	none	no evidence			
 001F8048	124	8			unknown	none	no evidence			
 001F80C4	84				unknown	none	no evidence			
@@ -4909,7 +4909,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00218620	72	8			sdk	weak	related code 0.81, strength 1.2: callers, neighbors			
 00218668	712	4			unknown	none	no evidence			
 00218930	268				unknown	none	no evidence	src/game/base/list.h		
-00218A3C	472				unknown	none	no evidence			
+00218A3C	472				unknown	none	no evidence	src/game/base/named_values.cpp	set_bool_00218A3C	
 00218C14	220				sdk	high	same code as A Link Between Worlds 00114A40			
 00218CF0	612	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lparser.c	lua_scripts lua_suite	
 00218F54	340	64			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lcode.c	lua_scripts lua_suite	
@@ -16806,10 +16806,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00538400	16				sdk	weak	related code 1.00, strength 1.0: neighbors	src/game/resource/resource_manager.cpp	resource_requests	
 00538410	16				unknown	none	no evidence	src/game/resource/resource_manager.cpp	resource_requests	
 00538420	80	4			engine	weak	related code 0.82, strength 1.5: callers			
-00538470	268				unknown	none	no evidence			
+00538470	268				unknown	none	no evidence	src/game/base/memory_stream.cpp	stream_write_001D1378 stream_fill_001E4C84	
 0053857C	244				engine	weak	related code 0.88, strength 1.5: callers			
 00538670	160				engine	weak	related code 0.90, strength 1.5: callers			
-00538710	8				unknown	none	no evidence			
+00538710	8				unknown	none	no evidence	src/game/base/memory_stream.cpp	set_bool_00218A3C	
 00538718	120	4			engine	weak	related code 1.00, strength 1.8: callers			
 00538790	108	4			unknown	none	no evidence			
 005387FC	56				gui	weak	related code 1.00, strength 1.5: callers			
@@ -17483,9 +17483,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0057C5D8	156	24			unknown	none	no evidence			
 0057C674	552	8			unknown	none	no evidence			
 0057C89C	76				gui	weak	related code 0.75, strength 1.5: callers			
-0057C8E8	220				gui	weak	related code 0.60, strength 1.5: callers			
+0057C8E8	220				gui	weak	related code 0.60, strength 1.5: callers	src/game/base/named_values.cpp	set_text_by_id_0057C8E8	
 0057C9C4	188				lua	likely	related code 1.00, strength 2.1: callers			
-0057CA80	116				lua	likely	related code 0.88, strength 4.2: callers			
+0057CA80	116				lua	likely	related code 0.88, strength 4.2: callers	src/game/base/named_values.h	make_values_0057CA80	
 0057CAF4	640				gui	weak	related code 0.65, strength 1.8: callers			
 0057CD74	308				graphics-engine	weak	related code 0.75, strength 1.5: callers			
 0057CEA8	528	8			graphics-engine	weak	related code 0.82, strength 1.5: callers			
@@ -22928,8 +22928,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006BC6B8	92				unknown	none	no evidence			
 006BC714	120				unknown	none	no evidence			
 006BC78C	80	8			unknown	none	no evidence			
-006BC7DC	176				gui	weak	related code 1.00, strength 1.8: callers, neighbors			
-006BC88C	180				gui	weak	related code 1.00, strength 1.8: callers, neighbors			
+006BC7DC	176				gui	weak	related code 1.00, strength 1.8: callers, neighbors	src/game/base/named_values.cpp	set_bool_by_id_006BC7DC	
+006BC88C	180				gui	weak	related code 1.00, strength 1.8: callers, neighbors	src/game/base/named_values.cpp	set_float_by_id_006BC88C	
 006BC940	472				lua	weak	related code 0.72, strength 1.7: callers			
 006BCB18	436				samus	weak	related code 0.60, strength 1.5: callers			
 006BCCCC	164				gui	likely	related code 1.00, strength 2.4: callers			

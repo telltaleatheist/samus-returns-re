@@ -97,6 +97,8 @@ add_library(msr_game STATIC
   src/crt/c_string.cpp
   src/crt/random.cpp
   src/game/base/list.cpp
+  src/game/base/memory_stream.cpp
+  src/game/base/named_values.cpp
   src/game/base/string.cpp
   src/game/base/string_id.cpp
   src/game/behavior/base_condition.cpp
