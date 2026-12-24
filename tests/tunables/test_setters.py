@@ -1,9 +1,10 @@
 """The tunables' setters that do more than store, against the original's: a weapon's kinds of damage, and the reverb's sizes."""
 from harness.differential import Block, Case, Object, differential
 from harness.heap import Heap
+from harness.names import Names
 
-SOURCES = ["src/game/base/string.cpp", "src/game/base/string_id.cpp", "src/game/combat/damage_source.cpp",
-           "src/game/reflection/class.cpp", "src/game/tunables/tunable.cpp"]
+SOURCES = ["src/game/base/string.cpp", "src/game/combat/damage_source.cpp", "src/game/reflection/class.cpp",
+           "src/game/tunables/tunable.cpp"]
 # The setter, and the vtable. The harness reads the vtable of a class whose virtual functions are all inline only when the
 # class is the test's own, so each test derives one that adds nothing.
 WEAPONS = {"PowerBeam": (0x005E54F0, 0x006E4294), "IceBeam": (0x005E3D5C, 0x006E0B64), "WaveBeam": (0x005E405C, 0x006E0C20),
@@ -36,7 +37,7 @@ def add_source(weapon, address, vtable):
                                   "source.names.length_": 0, "source.names.hash_": 0xFFFFFFFF}), Block(text.encode() + b"\0"))
     cases.__name__ = f"add_source_{weapon}_{address:08X}"
     differential(address, takes=["pointer", "pointer"], returns="void", sources=[*SOURCES, "src/game/tunables/weapon_tunables.cpp"],
-                 additions=[Heap()], glue=f"""
+                 additions=[Names(), Heap()], glue=f"""
 #include "game/tunables/weapon_tunables.h"
 {own("Weapon", "CTunable" + weapon, vtable)}
 extern "C" void ours(msr::test::Weapon* weapon, const char* names) {{ weapon->add_source(names); }}
@@ -49,7 +50,7 @@ for weapon, addresses in WEAPONS.items():
 
 def filter_size(member, setter, getter):
     glue = '#include "game/tunables/world_tunables.h"\n' + own("Echo", "Reverb", 0x006E8D7C)
-    sources = [*SOURCES, "src/game/tunables/world_tunables.cpp"]
+    sources = [*SOURCES, "src/game/base/string_id.cpp", "src/game/tunables/world_tunables.cpp"]
 
     def sets(rng):
         for frames in (0, 1, 13, 19, 23, -1, 0x7FFFFFFF, 0x01999999, 0x0199999A, *(rng.getrandbits(32) for _ in range(8))):
