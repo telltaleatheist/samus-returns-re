@@ -188,9 +188,9 @@ def game_end_slow_motion_00143A60(rng):
             yield Case(slow(rng, function=function), *NONE, during=during)
 
 
-@tested(0x0026E910, {}, "g->call_at_slow_motion_end(static_cast<const char*>(a), static_cast<const char*>(b));",
+@tested(0x0026E910, {}, "g->call_at_slow_motion_end(static_cast<const char*>(a), static_cast<const char*>(b), nullptr);",
         takes=("pointer", "pointer", "pointer"),
-        before=lambda calls, case: (arrange(calls, case), calls.set("r3", 0), calls.note("drop_slow_motion_arguments")))
+        before=lambda calls, case: (arrange(calls, case), calls.set("r3", 0)))
 def game_call_at_slow_motion_end_0026E910(rng):
     for function, kinds in itertools.product(("Slow.End", ""), ("", "bfis")):
         yield Case(slow(rng), Block(function.encode() + b"\0"), Block(kinds.encode() + b"\0"), *NONE)

@@ -4,6 +4,7 @@
 #include <iterator>
 
 #include "game/engine/game_steps.h"
+#include "game/script/script_host.h"
 
 namespace msr::game {
 
@@ -46,7 +47,7 @@ void MainMenuMode::set_up() {
 }
 bool MainMenuMode::is_paused() const { return false; }
 bool MainMenuMode::toggle_pause() { return false; }
-void MainMenuMode::on_start() { call_script("Init.LoadNewGame"); }
+void MainMenuMode::on_start() { script::call("Init.LoadNewGame"); }
 
 IngameMenuMode::IngameMenuMode() : GameMode("INGAME_MENU") {}
 bool IngameMenuMode::steps_while_paused() const { return true; }
@@ -82,7 +83,7 @@ bool CreditsMode::toggle_pause() { return false; }
 IntroLogosMode::IntroLogosMode() : GameMode("INTROLOGOS") {}
 bool IntroLogosMode::is_paused() const { return false; }
 bool IntroLogosMode::toggle_pause() { return false; }
-void IntroLogosMode::on_start() { call_script("Init.LoadNewGame"); }
+void IntroLogosMode::on_start() { script::call("Init.LoadNewGame"); }
 
 RecoveryMode::RecoveryMode() : GameMode("RECOVERY") {}
 void RecoveryMode::leave(const String&) {}

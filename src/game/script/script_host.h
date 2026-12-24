@@ -6,8 +6,9 @@
 #include <string>
 #include <vector>
 
-#include "game/lua/lua_api.h"
 #include "game/script/arguments.h"
+
+struct lua_State;   // game/lua/lua_api.h has the rest
 
 namespace msr::script {
 
@@ -69,5 +70,8 @@ Answer call_pushed(lua_State* L, int arguments, const char* name);
 
 // Calls a script's function by name. False when there is none or it stopped with an error. @ 0x0018406C
 bool call(const char* name, std::initializer_list<ScriptValue> values = {});
+
+// Makes the calls scripts have put off that are due (delayed_calls.h). `only_gui`: while the game is paused.
+void make_delayed_calls(float delta, bool only_gui);
 
 }  // namespace msr::script

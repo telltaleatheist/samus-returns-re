@@ -2,22 +2,12 @@
 // or gives the answer the game has at rest. One that is ported moves to its own file, and its line goes.
 // docs/game-object.md has where each stands in the order.
 #pragma once
-#include <initializer_list>
 
 #include "game/base/string.h"
 
 namespace msr::game {
 
 struct ScenarioRequest;
-
-// Scripts.
-void call_script(const char* function, std::initializer_list<const char*> texts = {});   // 0x0018406C
-// 0x0018406C, "guicallbacks.OnLoadScenarioRequest": level, scenario, start point, false
-void ask_scripts_to_load(const ScenarioRequest& request);
-// the second half of 0x00143A60: with the object's +0x3AC as arguments
-void call_slow_motion_function(const String& function, const String& kinds);
-void drop_slow_motion_arguments();             // 0x00194DDC on +0x3AC
-void load_start_up_scripts();                  // 0x00134F7C, for each of the seven
 
 // The start and the end.
 void read_language_texts();                    // 0x0011F844

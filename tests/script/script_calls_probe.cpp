@@ -11,6 +11,7 @@
 
 #include "crt/arm_float.h"
 #include "game/behavior/target_distance_condition.h"
+#include "game/engine/game_object.h"
 #include "game/lua/lua_state.h"
 #include "game/lua/script_garbage.h"
 #include "game/reflection/class.h"
@@ -164,6 +165,7 @@ int main() {
     };
     std::unique_ptr<ScriptHost> host;
     std::unique_ptr<DelayedCalls> delayed;
+    std::unique_ptr<game::GameObject> object;   // for slow motion's end
     std::map<std::string, std::unique_ptr<CTypedObject>> objects;
     const auto stop = [&] {
         delayed.reset();
@@ -208,6 +210,8 @@ int main() {
             g_script_host = host.get();
             delayed = std::make_unique<DelayedCalls>();
             g_delayed_calls = delayed.get();
+            object = std::make_unique<game::GameObject>();
+            game::g_game = object.get();
             lua_pushcfunction(L, test_read);
             lua_setfield(L, LUA_GLOBALSINDEX, "TestRead");
         } else if (what == "load") {
@@ -235,6 +239,8 @@ int main() {
             delayed->update(std::bit_cast<float>(static_cast<uint32_t>(std::stoul(part[1], nullptr, 16))), part[2] == "1");
         } else if (what == "clear") {
             delayed->clear();
+        } else if (what == "slowend") {
+            object->end_slow_motion();
         } else if (what == "object") {
             objects[part[1]].reset(game::CTargetDistanceCondition::s_class.code->create());
             push_object(L, *objects[part[1]]);

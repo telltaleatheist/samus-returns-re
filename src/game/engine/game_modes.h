@@ -1,5 +1,5 @@
 // The game's nine modes: each says what a step does. docs/game-object.md, "The nine modes".
-// What a mode's step, enter and leave do isn't ported: mode_steps.cpp holds them, empty.
+// What a mode's step, enter and leave do isn't ported, but for the calls scripts put off: mode_steps.cpp.
 #pragma once
 #include <cstdint>
 

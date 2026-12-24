@@ -2,6 +2,7 @@
 
 #include <bit>
 #include <cmath>
+#include <utility>
 
 #include "crt/arm_float.h"
 #include "game/engine/frame_steps.h"
@@ -9,6 +10,8 @@
 #include "game/engine/game_steps.h"
 #include "game/input/input_devices.h"
 #include "game/input/input_queue.h"
+#include "game/script/script_host.h"
+#include "game/script/slow_motion_end.h"
 
 namespace msr::game {
 
@@ -38,6 +41,7 @@ GameObject::~GameObject() {
     for (GameMode* mode : s_modes)
         delete mode;
     s_modes.clear();
+    delete m_slow_end_values;
 }
 
 void GameObject::add_mode(GameMode* mode) { s_modes.push_back(mode); }
@@ -66,7 +70,7 @@ void GameObject::start() {
     add_mode(new RecoveryMode);
     add(new LoadingMode);
 
-    load_start_up_scripts();
+    script::load_start_up_scripts(*script::g_script_host);
     g_input_queue->listen(&m_input);
     give_renderer_its_callbacks();
 }
@@ -118,7 +122,7 @@ void GameObject::change_mode() {
         return;
     m_mode = mode;
     mode->enter(m_previous_mode);
-    call_script("guicallbacks.OnGameModeChanged", {m_previous_mode.c_str(), m_mode->m_name.c_str()});
+    script::call("guicallbacks.OnGameModeChanged", {m_previous_mode.c_str(), m_mode->m_name.c_str()});
 }
 
 void GameObject::set_free_camera_stops_time(bool stops) {
@@ -149,10 +153,10 @@ void GameObject::ease_speed_for(float speed, float seconds, const StringId& curv
     m_slow_seconds_left = seconds;
 }
 
-void GameObject::call_at_slow_motion_end(const char* function, const char* kinds) {
+void GameObject::call_at_slow_motion_end(const char* function, const char* kinds, script::SlowMotionValues* values) {
     m_slow_end_function.set(function);
     m_slow_end_kinds.set(kinds);
-    drop_slow_motion_arguments();
+    delete std::exchange(m_slow_end_values, values);
 }
 
 void GameObject::end_slow_motion() {
@@ -163,7 +167,9 @@ void GameObject::end_slow_motion() {
     m_slow_end_function.set("");
     const String kinds = m_slow_end_kinds;
     m_slow_end_kinds.set("");
-    call_slow_motion_function(function, kinds);
+    const script::SlowMotionValues* const values = std::exchange(m_slow_end_values, nullptr);
+    script::call_slow_motion_end(function, kinds, values);
+    delete values;
 }
 
 void GameObject::keep_speed() {
@@ -291,7 +297,8 @@ bool GameObject::take_scenario_request() {
     turn_off_player_input();
     if (!m_skip_recovery_once && !m_request.m59 && !m_request.m70 && !scenario_needs_no_restart(m_request.m_scenario)) {
         show_loading_screen();
-        ask_scripts_to_load(m_request);
+        script::call("guicallbacks.OnLoadScenarioRequest",
+                     {m_request.m_level.c_str(), m_request.m_scenario.c_str(), m_request.m_start_point.c_str(), false});
         ask_for_mode(String("RECOVERY"));
         return false;
     }

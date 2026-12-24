@@ -270,7 +270,8 @@ as docs/timing.md, "Where `dt` goes", says.
 | `script_host.h`, `.cpp` | loading, unloading and calling scripts, and the native functions that do so |
 | `arguments.h`, `.cpp` | reading a native function's arguments and pushing values. The format is checked against the variables when the program is built |
 | `natives.h`, `.cpp`, `natives_*.cpp` | the five tables of native functions, kept by hand: name, address and, once it is ported, ours |
-| `delayed_calls.h`, `.cpp` | `AddSF` and its relatives. Nothing calls the update yet: it comes with the game modes |
+| `delayed_calls.h`, `.cpp` | `AddSF` and its relatives. Six modes' steps call the update (`src/game/engine/mode_steps.cpp`) |
+| `slow_motion_end.h`, `.cpp` | the function a script wants called when slow motion ends, `CallbackOnEndSlomo` and `CallbackOnEndSlomoWithParams` |
 | `vector_type.cpp`, `object_type.cpp` | `V3D` and the typed object. The display object has its metatable, with methods that aren't ported |
 | `report.h` | what goes wrong with a script, for our log |
 
@@ -312,7 +313,7 @@ the game's float mode:
 | `lua_scripts` | the scripts in `tests/lua`: bytecode, then output | the bytecode is the same byte for byte, the output but for the differences above |
 | `lua_suite` | 19 scripts of the official 5.1 test suite the same way, with failed asserts printed instead of stopping | the same |
 | `lua_shipped` | every script in the player's dump, loose and in packs, through our loader and back out through our writer | all 242 load, and come back byte for byte |
-| `script_calls` | loading, calling and unloading made-up scripts, native functions' arguments, `V3D`, a typed object and the delayed calls: 150 runs of drawn commands | the same |
+| `script_calls` | loading, calling and unloading made-up scripts, native functions' arguments, `V3D`, a typed object, the delayed calls and the call at slow motion's end: 150 runs of drawn commands | the same |
 | `open_dump_real` | the seven start-up scripts from the player's dump, in our program | all load; only the functions listed above are missing |
 | `random_00103580` | 20,000 numbers of `rand`, from the start and from 49 seeds | the same |
 

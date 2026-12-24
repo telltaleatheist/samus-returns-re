@@ -23,4 +23,7 @@ int add_guisf(lua_State* L);     // @ 0x002237A8
 int del_sf(lua_State* L);        // @ 0x00220284
 int del_sf_by_id(lua_State* L);  // @ 0x00224B30
 
+int call_at_slow_motion_end(lua_State* L);        // @ 0x00233B50
+int call_at_slow_motion_end_with(lua_State* L);   // @ 0x0024296C
+
 }  // namespace msr::script

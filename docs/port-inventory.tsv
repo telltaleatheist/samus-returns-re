@@ -1912,7 +1912,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001437CC	236	12		851	samus	high	file 851: reads its variable 00758AA4			
 001438B8	96	4			unknown	none	no evidence			
 00143918	328	56			unknown	none	no evidence			
-00143A60	1112	28			unknown	none	no evidence	src/game/engine/game_object.cpp	game_end_slow_motion_00143A60 game_step_0010C688	
+00143A60	1112	28			unknown	none	no evidence	src/game/engine/game_object.cpp	game_end_slow_motion_00143A60 game_step_0010C688 script_calls	
 00143EB8	668	44			gui	weak	related code 0.64, strength 0.9: callers			
 00144154	312	20			unknown	none	no evidence			
 0014428C	848	16			unknown	none	no evidence			
@@ -5515,7 +5515,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023394C	288	16			lua	high	in the script function table 006C7E18			
 00233A6C	88	8			lua	high	in the script function table 006C7E18			
 00233AC4	140	12			lua	high	in the script function table 006C6BE8			
-00233B50	68	12			lua	high	in the script function table 006C6BE8			
+00233B50	68	12			lua	high	in the script function table 006C6BE8	src/game/script/slow_motion_end.cpp	script_calls	
 00233B94	64	8			lua	high	in the script function table 006C6BE8			
 00233BD4	492	32			lua	high	in the script function table 006C6BE8			
 00233DC0	92	12			lua	high	in the script function table 006C6BE8			
@@ -5800,7 +5800,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002428B4	44	4		677	lua	high	in the script function table 006C7E18			
 002428E0	84			677	lua	high	in the script function table 006C7E18			
 00242934	56	8		677	lua	high	in the script function table 006C6BE8			
-0024296C	892	16		677	lua	high	in the script function table 006C6BE8			
+0024296C	892	16		677	lua	high	in the script function table 006C6BE8	src/game/script/slow_motion_end.cpp	script_calls	
 00242CE8	116	12		677	lua	high	in the script function table 006C6BE8			
 00242D5C	108	12		677	lua	high	in the script function table 006C6BE8			
 00242DC8	24	8		677	lua	high	in the script function table 006C6BE8			
@@ -6450,7 +6450,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0026E4CC	440	8			unknown	none	no evidence			
 0026E684	528	8			unknown	none	no evidence			
 0026E894	124				graphics-engine	weak	related code 1.00, strength 1.8: callers	src/game/engine/game_object.cpp	game_set_free_camera_stops_time_0026E894	
-0026E910	72				lua	weak	related code 0.92, strength 1.8: callers	src/game/engine/game_object.cpp	game_call_at_slow_motion_end_0026E910	
+0026E910	72				lua	weak	related code 0.92, strength 1.8: callers	src/game/engine/game_object.cpp	game_call_at_slow_motion_end_0026E910 script_calls	
 0026E958	216	28			unknown	none	no evidence			
 0026EA30	1424	96			lua	weak	related code 0.71, strength 1.8: callers			
 0026EFC0	180				unknown	none	no evidence			

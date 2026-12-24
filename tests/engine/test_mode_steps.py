@@ -1,0 +1,80 @@
+"""The calls that scripts have put off, in each mode's step: made with the step it was given, and its own answer to whether
+the game is paused. The rest of a mode's step isn't ported, so the original's ends where that call is made."""
+import itertools
+
+from engine.game_object_calls import arrange, game, text
+from engine.calls import Calls
+from harness.differential import Case, Object, differential
+from harness.floats import bits
+from harness.names import Names
+
+UPDATE, MADE = 0x3E0F28, 0x07610800
+SAVED = ["sp", *(f"r{i}" for i in range(4, 12)), *(f"d{i}" for i in range(8, 16))]
+SOURCES = ["src/game/engine/mode_steps.cpp", "src/game/engine/game_modes.cpp", "src/game/base/string.cpp"]
+
+
+def begin(calls, case):
+    arrange(calls, case)
+    calls.write(0x76F2B4, MADE)                    # the list of the calls
+    calls.write(0x76F314, calls.there(case.arguments[2]))
+    calls.kept = {name: calls.reg(name) for name in [*SAVED, "lr"]}
+
+
+def update(calls):
+    calls.expect("list", calls.reg("r0"), MADE)
+    calls.note(f"update {calls.reg('s0'):08X} {calls.reg('r1')}")
+    for name in SAVED:
+        calls.set(name, calls.kept[name])
+    calls.set("pc", calls.kept["lr"])
+    return calls.RUN
+
+
+QUIET = (0x1802CC, 0x5E1160, 0x19B2E4, 0x262964, 0x262D5C)       # what comes before it
+CALLS = {**{a: (None, "") for a in QUIET}, UPDATE: update, 0x44A2FC: lambda calls: calls.given("menus_pause_game")}
+GLUE = """
+#include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
+#include "game/script/script_host.h"
+using namespace msr;
+void calls_during(const char*) {}
+static const game::GameObject* tested;
+namespace msr::script {
+ScriptHost* g_script_host;
+void make_delayed_calls(float delta, bool only_gui) { note("update %08X %d", shown(delta), only_gui); }
+bool call(const char*, std::initializer_list<ScriptValue>) { return true; }
+}
+namespace msr::game {
+GameObject* g_game;
+bool scenario_is_loading() { return tested->m_scenario_is_loading; }
+bool menus_pause_game() { return given("menus_pause_game") != 0; }
+void choose_mode_sounds(int32_t) {}
+void show_main_layer(bool) {}
+bool free_camera_has_controls() { return false; }
+void skip_cutscene() {}
+bool cutscene_is_playing() { return false; }
+void call_59CD00() {}
+}
+extern "C" void ours(game::GameMode* mode, float delta, const game::GameObject* object) {
+    tested = object;
+    static_cast<game::KIND*>(mode)->KIND::step(delta);
+}
+"""
+DELTAS = (1 / 30, 0.0, -0.5, bits(0x7FC00000))
+
+
+def steps(address, kind, **members):
+    def cases(rng):
+        for delta, loading, menus, *values in itertools.product(DELTAS, (0, 1), (0, 1), *members.values()):
+            yield Case(Object(kind, m_name=text("NAME"), **dict(zip(members, values))), delta, game(m_scenario_is_loading=loading),
+                       answers={"menus_pause_game": [menus]})
+    cases.__name__ = f"mode_step_{kind}_{address:08X}"
+    differential(address, takes=["pointer", "f32", "pointer"], returns="void", sources=SOURCES,
+                 additions=[Calls(CALLS, at=address, before=begin), Names()], glue=GLUE.replace("KIND", kind))(cases)
+
+
+steps(0x002513FC, "IngameMode", m_paused=(0, 1))
+steps(0x002AEFBC, "MainMenuMode")
+steps(0x002D70F4, "IngameMenuMode")
+steps(0x002A68DC, "CutsceneMode", m_paused=(0, 1))
+steps(0x00262E98, "CreditsMode")
+steps(0x002729B4, "LoadingMode", m_paused=(0, 1))

@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstring>
 
+#include "game/lua/lua_api.h"
 #include "game/lua/script_garbage.h"
 #include "game/script/native_functions.h"
 #include "game/script/report.h"
@@ -38,7 +39,7 @@ bool Callback::push() const {
     return false;
 }
 
-int32_t DelayedCalls::add(float delay, bool kept, bool gui, std::unique_ptr<Callback> callback, std::string format, std::vector<Held> values) {
+int32_t DelayedCalls::add(float delay, bool kept, bool gui, std::unique_ptr<Callback> callback, std::string format, std::vector<HeldValue> values) {
     const int32_t number = next_;
     next_ = static_cast<int32_t>(static_cast<uint32_t>(next_) + 1);
     added_.push_back(std::make_shared<Call>(Call{number, kept, gui, delay, std::move(callback), std::move(format), std::move(values)}));
@@ -84,6 +85,8 @@ void DelayedCalls::update(float delta, bool only_gui) {
     added_.clear();
 }
 
+void make_delayed_calls(float delta, bool only_gui) { g_delayed_calls->update(delta, only_gui); }
+
 void DelayedCalls::make(const Call& call) {
     lua_State* const L = lua::g_state;
     // A letter that isn't one of these four leaves nothing to push, so the original's call fails: it calls whatever lies
@@ -94,16 +97,7 @@ void DelayedCalls::make(const Call& call) {
     }
     if (!call.callback->push())
         return;
-    for (const Held& value : call.values) {
-        if (const auto* number = std::get_if<float>(&value))
-            lua_pushnumber(L, *number);
-        else if (const auto* whole = std::get_if<int32_t>(&value))
-            lua_pushinteger(L, *whole);
-        else if (const auto* on = std::get_if<bool>(&value))
-            lua_pushboolean(L, *on);
-        else
-            lua_pushstring(L, std::get<std::string>(value).c_str());
-    }
+    push_held(L, call.values);
     call_pushed(L, static_cast<int>(call.values.size()), call.callback->name());
 }
 
@@ -116,17 +110,7 @@ int32_t add_from_script(lua_State* L, bool kept, bool gui) {
     if (!callback)
         return -1;
     const std::string format = luaL_checkstring(L, 3);
-    std::vector<DelayedCalls::Held> values;
-    int argument = 4;
-    for (const char letter : format) {
-        switch (letter) {
-            case 'b': values.emplace_back(check_boolean(L, argument++)); break;
-            case 'f': values.emplace_back(luaL_checknumber(L, argument++)); break;
-            case 'i': values.emplace_back(static_cast<int32_t>(luaL_checkinteger(L, argument++))); break;
-            case 's': values.emplace_back(std::string(luaL_checkstring(L, argument++))); break;
-            default: break;   // takes no argument
-        }
-    }
+    std::vector<HeldValue> values = read_held(L, 4, format.c_str());
     return g_delayed_calls->add(delay, kept, gui, std::move(callback), format, std::move(values));
 }
 

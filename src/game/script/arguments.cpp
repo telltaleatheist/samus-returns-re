@@ -4,6 +4,7 @@
 #include <new>
 
 #include "crt/arm_float.h"
+#include "game/lua/lua_api.h"
 #include "game/reflection/class.h"
 #include "game/script/object_types.h"
 
@@ -116,6 +117,33 @@ bool arguments::read(lua_State* L, int first, bool more_allowed, const char* for
         ++next;
     }
     return more_allowed || lua_gettop(L) == last;
+}
+
+std::vector<HeldValue> read_held(lua_State* L, int argument, const char* format) {
+    std::vector<HeldValue> values;
+    for (; *format; ++format) {
+        switch (*format) {
+            case 'b': values.emplace_back(check_boolean(L, argument++)); break;
+            case 'f': values.emplace_back(luaL_checknumber(L, argument++)); break;
+            case 'i': values.emplace_back(static_cast<int32_t>(luaL_checkinteger(L, argument++))); break;
+            case 's': values.emplace_back(std::string(luaL_checkstring(L, argument++))); break;
+            default: break;
+        }
+    }
+    return values;
+}
+
+void push_held(lua_State* L, const std::vector<HeldValue>& values) {
+    for (const HeldValue& value : values) {
+        if (const auto* number = std::get_if<float>(&value))
+            lua_pushnumber(L, *number);
+        else if (const auto* whole = std::get_if<int32_t>(&value))
+            lua_pushinteger(L, *whole);
+        else if (const auto* on = std::get_if<bool>(&value))
+            lua_pushboolean(L, *on);
+        else
+            lua_pushstring(L, std::get<std::string>(value).c_str());
+    }
 }
 
 int push_values(lua_State* L, std::initializer_list<ScriptValue> values) {

@@ -11,6 +11,10 @@
 #include "game/engine/game_modes.h"
 #include "game/input/input_listener.h"
 
+namespace msr::script {
+struct SlowMotionValues;
+}
+
 namespace msr::game {
 
 // FIX (A): what the original's constructor leaves unset (+0x310, +0x314, +0x36C, +0x1841, +0x1844) starts at 0.
@@ -39,7 +43,8 @@ class GameObject {
     void ease_speed(float speed, float seconds);                     // @ 0x001809DC
     void set_speed_for(float speed, float seconds);                  // @ 0x0026C6BC, 0 or less: until changed
     void ease_speed_for(float speed, float seconds, const StringId& curve);   // @ 0x0026DB9C
-    void call_at_slow_motion_end(const char* function, const char* kinds);    // @ 0x0026E910, without the arguments
+    // Takes the values over; `kinds` has a letter for each.
+    void call_at_slow_motion_end(const char* function, const char* kinds, script::SlowMotionValues* values);   // @ 0x0026E910
     void end_slow_motion();                                          // @ 0x00143A60
     void keep_speed();                                               // @ 0x0026BEE0: and goes on at full speed
     void give_back_speed();                                          // @ 0x0026CD94
@@ -77,7 +82,7 @@ class GameObject {
     float m_ease_back_seconds = 0.0f;          // +0x380
     String m_slow_end_function{""};            // +0x384
     String m_slow_end_kinds{""};               // +0x398, a letter for each argument
-    // +0x3AC not kept, 4 bytes: that function's arguments, 0x194DDC
+    script::SlowMotionValues* m_slow_end_values = nullptr;   // +0x3AC, that function's arguments
     float m_time_played = 0.0f;                // +0x3B0
     // +0x3B4 not kept, 92 bytes: the save or load being done, 0x116CB0
     // +0x410 not kept, 4 bytes: a handle, the camera entity, 0x144CE8

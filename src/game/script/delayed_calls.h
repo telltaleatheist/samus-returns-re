@@ -6,8 +6,9 @@
 #include <string_view>
 #include <vector>
 
-#include "game/lua/lua_api.h"
 #include "game/script/arguments.h"
+
+struct lua_State;   // game/lua/lua_api.h has the rest
 
 namespace msr::script {
 
@@ -33,11 +34,9 @@ class Callback {
 // The one at 0x0076F2B4, made by 0x001378FC.
 class DelayedCalls {
  public:
-    using Held = std::variant<float, int32_t, bool, std::string>;
-
     // Answers the call's number. Delays are in seconds of game time. A call `kept` stays when the list is cleared; a `gui`
     // one also counts down while the rest of the game stands still. @ 0x003E0AF4
-    int32_t add(float delay, bool kept, bool gui, std::unique_ptr<Callback> callback, std::string format, std::vector<Held> values);
+    int32_t add(float delay, bool kept, bool gui, std::unique_ptr<Callback> callback, std::string format, std::vector<HeldValue> values);
     void remove(std::string_view name);   // @ 0x003E0D4C
     void remove(int32_t number);          // @ 0x003E0E4C
     void clear();                         // all but the kept ones. @ 0x0014E320
@@ -53,7 +52,7 @@ class DelayedCalls {
         float left;                           // +0x08
         std::unique_ptr<Callback> callback;   // +0x0C
         std::string format;                   // +0x10
-        std::vector<Held> values;             // +0x24
+        std::vector<HeldValue> values;         // +0x24
         bool done = false;                    // the original has a third list for these, at +0x30
     };
     using List = std::vector<std::shared_ptr<Call>>;

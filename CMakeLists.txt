@@ -148,6 +148,7 @@ add_library(msr_game STATIC
   src/game/script/natives_gui.cpp
   src/game/script/object_type.cpp
   src/game/script/script_host.cpp
+  src/game/script/slow_motion_end.cpp
   src/game/script/vector_type.cpp
   src/game/tunables/ability_tunables.cpp
   src/game/tunables/enemy_shield.cpp

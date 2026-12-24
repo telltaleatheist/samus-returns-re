@@ -42,7 +42,7 @@ RunResult run_game(uint32_t frames, PcInput& input, const file::Registry& files)
     crt::set_game_float_mode();
 
     // From the original's start-up (0x001096C0): the scripts' Lua, which goes first here as the only part that can fail;
-    // then, in the original's order, the input, the prompt, the clock, the loop's callbacks and the first scripts.
+    // then, in the original's order, the input, the prompt, the clock, the game object with the first scripts, and the loop's callbacks.
     lua::g_state = lua::new_state();
     if (!lua::g_state)
         return {0, 0.0f};
@@ -78,7 +78,6 @@ RunResult run_game(uint32_t frames, PcInput& input, const file::Registry& files)
     object->ask_for_mode(String("MAINMENU"));
     game::set_home_refused(game::show_home_refused);
     game::set_before_sleep(game::wait_for_save);
-    script::load_start_up_scripts(scripts);
 
     StepPacer pacer;
     const StepHost host = {.now_ns = SDL_GetTicksNS, .rest = SDL_DelayNS, .show_again = nullptr};

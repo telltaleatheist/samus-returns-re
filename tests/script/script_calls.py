@@ -25,7 +25,7 @@ R = [getattr(arm, f"UC_ARM_REG_R{i}") for i in range(4)]
 S0, SP, LR, PC = arm.UC_ARM_REG_S0, arm.UC_ARM_REG_SP, arm.UC_ARM_REG_LR, arm.UC_ARM_REG_PC
 ALLOCATOR, VTABLE, SCRATCH, HEAP = MEMORY, MEMORY + 0x100, MEMORY + 0x1000, MEMORY + 0x4000
 TAKE, GIVE_BACK, SIZE_OF = RETURN + 0x100, RETURN + 0x104, RETURN + 0x108
-STATE, HOST, DELAYED = 0x706390, 0x76F280, 0x76F2B4
+STATE, HOST, DELAYED, GAME = 0x706390, 0x76F280, 0x76F2B4, 0x76F314
 GLOBALS = -10002
 # The classes of the object the scripts get, base first: (record, the static initializer that registers it).
 CLASSES = ((0x7994B0, 0x600C34), (0x77EB88, 0x5EE508), (0x77EB08, 0x6168D4), (0x780A84, 0x668C3C))
@@ -259,6 +259,11 @@ def set_up():
     call(0x10C450)
     no_properties()
     put(DELAYED, call(0x1378FC, allocate(0x4C)))
+    game = allocate(0x18C8)   # the game object, of which only what slow motion has is used
+    uc.mem_write(game, bytes(0x18C8))
+    for name in (0x384, 0x398):
+        string_of("", game + name)
+    put(GAME, game)
     state = word(STATE)
     call(0x12E3C8, state, THUNK, 0)
     call(0x14234C, state, GLOBALS, text_in(SCRATCH, b"TestRead"))
@@ -346,6 +351,11 @@ def clear():
     call(0x14E320, word(DELAYED))
 
 
+def slowend():
+    """Slow motion ends."""
+    call(0x143A60, word(GAME))
+
+
 def an_object(name):
     objects[name] = call(0x29176C, 6)
     call(0x20D9EC, word(STATE), objects[name])
@@ -365,7 +375,7 @@ def show():
 
 
 COMMANDS = {"new": new, "file": file, "read": read, "load": load, "loadfile": loadfile, "run": run, "unload": unload,
-            "unloadall": unloadall, "call": a_call, "answer": answer, "update": update, "clear": clear, "object": an_object,
+            "unloadall": unloadall, "call": a_call, "answer": answer, "update": update, "clear": clear, "slowend": slowend, "object": an_object,
             "destroy": destroy}
 
 
@@ -536,6 +546,12 @@ def a_statement(rng):
         form = "".join(rng.choice("bfis") for _ in range(rng.randrange(4)))
         delay = rng.choice(("0", "0.05", "0.1", "0.2", "1", "-1", "0/0", "1/0", "'0.1'", a_value(rng)))
         values = [a_fitting_value(rng, c) for c in form]
+        if rng.random() < 0.3:
+            called = rng.choice((called, f"'{name}.Later'", f"'{name}.Echo'"))
+            if rng.random() < 0.2:
+                return None, f"print(Game.CallbackOnEndSlomo({called}{rng.choice(('', '', ', 1'))}))"
+            values = [repr("y" * rng.choice((254, 255))) if c == "s" and rng.random() < 0.1 else v for c, v in zip(form, values)]
+            return None, f"print(Game.CallbackOnEndSlomoWithParams({', '.join([called, repr(form) if rng.random() < 0.95 else 'nil', *values])}))"
         return None, f"print(Game.{add}({', '.join([delay, called, repr(form) if rng.random() < 0.95 else 'nil', *values])}))"
     return None, rng.choice((
         f"Game.DelSF('{rng.choice(SCRIPTS)}.Later')", f"Game.DelSF('{rng.choice(SCRIPTS)}.Echo')", "Game.DelSF('__[ANONYMOUS CLOSURE]__')",
@@ -546,8 +562,8 @@ def a_statement(rng):
         "print(#'x', type(__TypedObjectType), type(__DisplayObjectType))"))
 
 
-def every_plain_native():
-    """A run that calls each native function that only returns, or gives one answer: those natives_*.cpp says do."""
+def the_first_run():
+    """Calls each native function that only returns, or gives one answer: those natives_*.cpp says do."""
     yield ("new",)
     for file in sorted((ROOT / "src/game/script").glob("natives_*.cpp")):
         for table, body in re.findall(r"std::vector<Native> k(\w+)Natives = {(.*?)\n};", file.read_text(), re.S):
@@ -557,6 +573,10 @@ def every_plain_native():
                     continue
                 yield "file", "t.lc", f"print('{name}', select('#', {table}.{name}()), {table}.{name}())".encode()
                 yield "run", "t.lua"
+    # The longest text that slow motion's end can take.
+    yield "file", "t.lc", b"function Game.Show(text) print(#text) end Game.CallbackOnEndSlomoWithParams('Game.Show', 's', string.rep('y', 255))"
+    yield "run", "t.lua"
+    yield ("slowend",)
 
 
 def a_run(rng):
@@ -596,12 +616,14 @@ def a_run(rng):
             yield "answer", f"{name}.{rng.choice(FUNCTIONS)}"
         elif what < 50:
             yield "update", bits(rng.choice((1 / 30, 1 / 30, 0.1, 0.05, 1.0, 0.0, float("nan")))), rng.random() < 0.25
-        elif what < 52:
+        elif what < 55:
+            yield ("slowend",)
+        elif what < 57:
             if rng.random() < 0.5:
                 yield "file", "t.lc", f"Game.DelSF('{name}.Later') Game.DelSFByID({number // 8})".encode()
                 yield "run", "t.lua"
             yield ("clear",)
-        elif what < 53 and names:
+        elif what < 58 and names:
             name = rng.choice(sorted(names))
             names.discard(name)
             yield "destroy", name
@@ -617,7 +639,7 @@ def main():
     rng = random.Random("script_calls")
     runs, commands, theirs, lines, kinds = 150, [], [], [], {}
     for number in range(runs):
-        for command in a_run(rng) if number else every_plain_native():
+        for command in a_run(rng) if number else the_first_run():
             out.clear()
             COMMANDS[command[0]](*command[1:])
             if command[0] not in ("file", "read"):

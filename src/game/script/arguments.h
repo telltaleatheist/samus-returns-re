@@ -10,8 +10,9 @@
 #include <vector>
 
 #include "game/base/string_id.h"
-#include "game/lua/lua_api.h"
 #include "game/math/vector3.h"
+
+struct lua_State;   // game/lua/lua_api.h has the rest
 
 namespace msr {
 class CTypedObject;
@@ -85,6 +86,12 @@ template <class... T> bool read_arguments(lua_State* L, std::type_identity_t<arg
 
 // A value given to a script. A null text is nil.
 using ScriptValue = std::variant<float, int32_t, bool, const char*, Vector3, const Properties*>;
+
+// Values a script gave to be handed to a function later: one for each of a format's letters f i b s. Any other letter takes
+// nothing, so the values are then fewer than the letters.
+using HeldValue = std::variant<float, int32_t, bool, std::string>;
+std::vector<HeldValue> read_held(lua_State* L, int argument, const char* format);
+void push_held(lua_State* L, const std::vector<HeldValue>& values);
 
 // Pushes them in order and answers how many. @ 0x001F09C0
 int push_values(lua_State* L, std::initializer_list<ScriptValue> values);

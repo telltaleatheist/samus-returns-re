@@ -2,11 +2,6 @@
 
 namespace msr::game {
 
-void call_script(const char*, std::initializer_list<const char*>) {}
-void ask_scripts_to_load(const ScenarioRequest&) {}
-void call_slow_motion_function(const String&, const String&) {}
-void drop_slow_motion_arguments() {}
-void load_start_up_scripts() {}
 void read_language_texts() {}
 void read_item_drops() {}
 void load_item_drop_models() {}

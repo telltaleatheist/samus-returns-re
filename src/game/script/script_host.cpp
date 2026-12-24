@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstring>
 
+#include "game/lua/lua_api.h"
 #include "game/lua/script_garbage.h"
 #include "game/script/native_functions.h"
 #include "game/script/object_types.h"

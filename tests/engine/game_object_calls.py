@@ -35,7 +35,7 @@ def script(calls):
     kinds = calls.text(calls.reg("r1"))
     stack = calls.reg("sp")
     values = [calls.reg("r2"), calls.reg("r3"), calls.word(stack), calls.word(stack + 4)][:len(kinds)]
-    calls.note(" ".join(["call", calls.text(calls.reg("r0")), *(calls.text(v) if k == "s" else str(v)
+    calls.note(" ".join(["call", calls.text(calls.reg("r0")), *(calls.text(v) if k == "s" else k + str(v)
                                                                       for k, v in zip(kinds, values))]))
     return calls.RUN if not kinds and calls.done_in("slow motion's end") else 0
 
@@ -105,20 +105,6 @@ void step_second_fade(float d) { note("step_second_fade %08X", shown(d)); }
 void tell_renderer_of_pause(bool paused) { note("tell_renderer_of_pause %08X", shown(paused)); }
 void set_motion_blur(float strength) { note("set_motion_blur %08X", shown(strength)); }
 void draw_pause_text() { note("draw_pause_text"); }
-void call_script(const char* function, std::initializer_list<const char*> texts) {
-    char line[512];
-    int length = std::snprintf(line, sizeof line, "call %s", function);
-    for (const char* text : texts) length += std::snprintf(line + length, sizeof line - size_t(length), " %s", text);
-    note("%s", line);
-}
-void call_slow_motion_function(const String& function, const String&) {
-    note("call %s", function.c_str());
-    calls_done("slow motion's end");
-}
-void ask_scripts_to_load(const ScenarioRequest& r) {
-    note("call guicallbacks.OnLoadScenarioRequest %s %s %s 0", r.m_level.c_str(), r.m_scenario.c_str(),
-         r.m_start_point.c_str());
-}
 void load_scenario(const ScenarioRequest& r) { note("load_scenario %s", r.m_scenario.c_str()); }
 bool cutscene_is_loading() { return given("cutscene_is_loading") != 0; }
 bool cutscene_is_playing() { return given("cutscene_is_playing") != 0; }
@@ -128,8 +114,7 @@ float GameClock::elapsed_seconds() const { return std::bit_cast<float>(given("ra
 GameClock::GameClock() {}
 """
 QUIET = ["read_language_texts", "read_item_drops", "load_item_drop_models", "black_out", "make_transition_fade",
-         "load_start_up_scripts",
-         "give_renderer_its_callbacks", "end_cutscenes", "end_item_drops", "close_menus", "drop_entities", "drop_slow_motion_arguments",
+         "give_renderer_its_callbacks", "end_cutscenes", "end_item_drops", "close_menus", "drop_entities",
          "tell_renderer_speed_is_kept"]
 MODES = ["IngameMode", "MainMenuMode", "IngameMenuMode", "MapMenuMode", "CutsceneMode", "CreditsMode", "IntroLogosMode",
          "RecoveryMode", "LoadingMode"]
@@ -143,6 +128,31 @@ for mode in MODES:
     if mode != "RecoveryMode":             # which has none
         OURS += f"void {mode}::leave(const String&) {{}}\n"
 OURS += """
+}
+namespace msr::script {
+ScriptHost* g_script_host;
+void load_start_up_scripts(ScriptHost&) { note("load_start_up_scripts"); }
+bool call(const char* function, std::initializer_list<ScriptValue> values) {
+    char line[512];
+    int length = std::snprintf(line, sizeof line, "call %s", function);
+    for (const ScriptValue& value : values) {
+        if (const auto* text = std::get_if<const char*>(&value))
+            length += std::snprintf(line + length, sizeof line - size_t(length), " %s", *text);
+        else if (const auto* on = std::get_if<bool>(&value))
+            length += std::snprintf(line + length, sizeof line - size_t(length), " b%d", *on);
+        else
+            std::abort();
+    }
+    note("%s", line);
+    return true;
+}
+// Without values: with them it is compared in tests/script/script_calls.py.
+void call_slow_motion_end(const String& function, const String&, const SlowMotionValues*) {
+    note("call %s", function.c_str());
+    calls_done("slow motion's end");
+}
+}
+namespace msr::game {
 void MainMenuMode::v44() {}
 void CreditsMode::v44() {}
 void IntroLogosMode::set_up() { note("IntroLogosMode::set_up"); }
@@ -154,6 +164,8 @@ INCLUDE = """
 #include "game/engine/game_clock.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/script/script_host.h"
+#include "game/script/slow_motion_end.h"
 namespace msr::game {
 // vtable 0x%08X
 struct TestMode : GameMode {
@@ -210,7 +222,7 @@ def game(mode=None, **members):
         m_request=dict(m_asked=0, m_level=text("s_level"), m_scenario=text("s_scenario"), m_start_point="Start", m59=0,
                        m70=0),
         m_free_camera_step=0.125, m_speed=0.5, m_slow_seconds_left=0.0, m_ease_back_seconds=0.25,
-        m_slow_end_function=text(""), m_slow_end_kinds=text(""),
+        m_slow_end_function=text(""), m_slow_end_kinds=text(""), m_slow_end_values=None,
         m_speed_easing=dict(m_from=1.0, m_to=1.0, m_length=0.0, m_difference=0.0, m_time=0.0, m_curve=text(""), m_last=1.0),
         m_scenario_is_loading=0, m_skip_recovery_once=0, m_motion_blur=1.0, m_free_camera_stops_time=0, m_game_time=10.0,
         m_menu_fades_sound=0, m_sound_is_paused=0, m_input=dict(m_count=0)), **members})

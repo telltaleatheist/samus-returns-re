@@ -292,14 +292,15 @@ this game's (docs/discoveries.md). No file on the cartridge has the mode's name 
 these are lower limits. The call table misses calls through a pointer.
 
 **Ported (`src/game/engine/game_object.*`, `game_modes.*`, `easing.*`):** the object, start, step, input and change (12.7 KB); slow motion (0x151908, 0x128654, 0x143A60, 0x1809DC, 0x26C6BC, 0x26DB9C,
-0x26E910, 0x26BEE0, 0x26CD94: 1.7 KB); the modes' base and their short functions (yes, no, their flag). Each mode's step, enter and leave is a hook until its story.
+0x26E910, 0x26BEE0, 0x26CD94: 1.7 KB); the modes' base and their short functions (yes, no, their flag). Each mode's step, enter and leave is a hook until its story, but for the scripts' delayed calls.
 What they call that isn't ported is a named function in `game_steps.h` that does nothing or answers as the game does at rest. The modes' own work is in
-`mode_steps.cpp`, still empty.
+`mode_steps.cpp`: six steps make the calls that scripts have put off (docs/lua.md, "Work across frames"), and the rest is empty.
+Calls of script functions go to the script host (`src/game/script`).
 
 - The original keeps the modes in a linked list (+0x268); ours is a `std::vector` beside the object, in the same order.
 - The classes (0x11E3E0) and the balance file (0x133C60), which the start reads after the texts, are read before it: the program stops when they can't be.
-- Compared with the original (`tests/engine/test_game_object.py`, `test_game_modes.py`, `test_easing.py`): the making, the start, the step with its calls in
-  order, the change, asking, slow motion, and the modes' making and short functions. **Not compared:** the end (0x10D594) and the destructor (0x10EBC8).
+- Compared with the original (`tests/engine/test_game_object.py`, `test_game_modes.py`, `test_mode_steps.py`, `test_easing.py`): the making, the start, the step with its calls in
+  order, the change, asking, slow motion, the delayed calls, and the modes' making and short functions. **Not compared:** the end (0x10D594) and the destructor (0x10EBC8).
 - The step reads members that ours doesn't keep, so what it does to them isn't compared: the player's handle (+0xFC), the list of cutscenes to load (+0x18AC,
   which it also empties), the fades (+0x744, +0x75C, +0x78C, +0x7B4), +0x13D0, and the camera (+0x410) through 0x144CE8.
 
@@ -309,19 +310,18 @@ What they call that isn't ported is a named function in `game_steps.h` that does
 | B. INGAME_MENU and MAP_MENU, with 0x270AB0 and 0x271724 | 3.4 | this |
 | C. RECOVERY: never reached, for preservation | 1.2 | this |
 | D. The entities' lists: add, remove, find, step, the camera entity (0x26DBD4, 0x13313C, 0x14428C, 0x116338, 0x144CE8, 0x26C724 and 14 more) | 21.1, 11.0 of it on the object | MSR-44; `CEntity`'s step (0x19B850) as a hook |
-| E. The scripts' timers (0x3E0F28, 0x14E320) | 2.2 | MSR-48 |
 | F. Saving and loading: 0x116CB0, 0x26EA30, 0x26C11C and 13 more | 14.3 | the save thread (the blackboards are in: [blackboards.md](blackboards.md)) |
 | G. Asking for, unloading and loading a scenario (0x143918, 0x10D144, 0x1329FC, 0x132594, 0x116450) | 10.1 on the object and its loader; **94 with all they alone use** | D, MSR-48; loading itself (0x130790, 75 KB) is several stories |
 | H. Cutscenes: the manager and loader (0x120140, 0x134AE8, 0x1498B4) 6.9; the player's step (0x2EDC8C) 4.4 | 11.3 | the packs' loader; the rest of the cutscene code is not in this count |
 | I. CUTSCENE and LOADING | 4.6 | H |
-| J. INGAME's step, enter and leave, with the HUD's making | 15.9 | D, E, H; the HUD's part waits for the menus' toolkit |
+| J. INGAME's step, enter and leave, with the HUD's making | 15.9 | D, H; the HUD's part waits for the menus' toolkit |
 | K. INTROLOGOS: seems never reached, for preservation | 5.3 | the menus' toolkit; its cutscene waits for I |
 | L. MAINMENU, with its screen's making | 4.1 | the menus' toolkit, F, G |
 | M. CREDITS | 29.7 | the menus' toolkit |
 | N. What the player does, told to others (+0x15B4) | 4.6 | D |
 
 **Side by side, once this is merged:** A, B, C, and F's blackboards. They touch different files and none needs another.
-**When MSR-44 and MSR-48 are in:** D and E, also side by side. G and H can start with D's interfaces settled.
+**When MSR-44 is in:** D. G and H can start with D's interfaces settled.
 **Last:** I, J, L and M. The menus' toolkit (0x126DE4 and the widgets) is what most of them share, so it is worth starting early. C and K can wait for the end.
 
 The smaller of 0x1218EC (0.6 KB), 0x1255F8 (3.4), 0x1211E8 (0.3), 0x11483C (0.4), 0x273E94 (5.9) and 0x3A8108 (0.1) go with item drops, sound and graphics.
