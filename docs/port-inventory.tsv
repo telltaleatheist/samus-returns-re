@@ -9177,7 +9177,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002FFCD4	20	4		632	bosses	high	file 632: between 002FFAF8 and 002FFDB0			
 002FFCE8	136			632	sdk	high	same code as A Link Between Worlds 001163A0			
 002FFD70	16			632	sdk	high	Thumb code: only the libraries have any			
-002FFD80	48			632	sdk	high	same code as A Link Between Worlds 00110710			
+002FFD80	48			632	sdk	high	same code as A Link Between Worlds 00110710	src/crt/arm_int.h		
 002FFDB0	424			632	bosses	high	class 0078D328: vtable			
 002FFF58	60	6		632	sdk	high	Thumb code: only the libraries have any			
 002FFF94	84			632	crt	high	read: memset to zero			
@@ -9252,7 +9252,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00302D54	60			128	sdk	high	Thumb code: only the libraries have any			
 00302D90	108	16		128	sdk	high	Thumb code: only the libraries have any			
 00302DFC	3196	252		128	samus	high	file 128: reads its variable 0077A6FC			
-00303A78	560	4		128	sdk	high	same code as A Link Between Worlds 001104E4			
+00303A78	560	4		128	sdk	high	same code as A Link Between Worlds 001104E4	src/crt/arm_int.h		
 00303CA8	200	24		128	crt	high	called only by the C library			
 00303D70	40			128	crt	high	called only by the C library			
 00303D98	64			128	sdk	high	Thumb code: only the libraries have any			

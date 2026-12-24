@@ -59,6 +59,16 @@ function whose result or object a test compares.
 - `canonical` tests the bits. Don't write `x != x ? nan : x` in its place: clang 21 removes that after a square root,
   because it holds all NaNs to be equal.
 
+## Integers
+
+Adding, subtracting and multiplying wrap on both (`-fwrapv`). `src/crt/arm_int.h` has what doesn't come out the same by
+itself (`tests/crt/test_arm_int.py`):
+
+| The original | Write |
+|---|---|
+| `lsl`, `lsr`, `asr` by a register, alone or in another instruction | `lsl(x, by)`, `lsr(x, by)`, `asr(x, by)`: only the low byte of `by` counts, and 32 or more shifts everything out. A PC takes `by` modulo 32. A plain `<<` or `>>` is enough where `by` is known to be below 32 |
+| a call to 0x00303A78 (signed) or 0x002FFD80 (unsigned) | `divide(a, b)`, whose quotient and remainder are what comes back in r0 and r1. By 0: the quotient is 0 and the remainder `a`. An x86-64 stops the program there. A plain `/` or `%` is enough where the divisor is known not to be 0, or -1 for a signed one |
+
 ## One difference we accept
 
 The 3DS and ARM64 flush a result to zero when it is too small before rounding; an x86-64 decides after. So a product that
