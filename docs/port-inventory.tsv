@@ -647,7 +647,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00111784	1812	60			engine	weak	related code 0.82, strength 1.5: callers			
 00111E98	1720	20			unknown	none	no evidence			
 00112550	220	44			unknown	none	no evidence			
-0011262C	956	192			engine	weak	related code 0.91, strength 1.7: callers, neighbors			
+0011262C	956	192			engine	weak	related code 0.91, strength 1.7: callers, neighbors	src/game/file/pack_manager.cpp	file_devices	
 001129E8	408	28			unknown	none	no evidence			
 00112B80	156	16			unknown	none	no evidence	src/game/engine/frame.cpp	loop_order	
 00112C1C	236	32			unknown	none	no evidence	src/game/engine/frame_counts.cpp	count_frame_00112C1C loop_order	
@@ -1535,23 +1535,23 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00127B08	104	12		18	engine	high	file 18: reads its variable 00704B2C			
 00127B70	56	4			engine	weak	related code 0.69, strength 1.0: neighbors			
 00127BA8	44	4			unknown	none	no evidence			
-00127BD4	212	4			unknown	none	no evidence			
+00127BD4	212	4			unknown	none	no evidence	src/game/file/pack_manager.cpp	file_devices	
 00127CA8	128	28			unknown	none	no evidence			
-00127D28	120	8			unknown	none	no evidence			
-00127DA0	112				unknown	none	no evidence			
-00127E10	120	12			unknown	none	no evidence			
+00127D28	120	8			unknown	none	no evidence	src/game/file/pack_manager.cpp	file_devices	
+00127DA0	112				unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
+00127E10	120	12			unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
 00127E88	748				unknown	none	no evidence			
-00128174	72				unknown	none	no evidence			
-001281BC	24				unknown	none	no evidence			
-001281D4	24				unknown	none	no evidence			
+00128174	72				unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
+001281BC	24				unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
+001281D4	24				unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
 001281EC	224	4			unknown	none	no evidence			
-001282CC	252	4			unknown	none	no evidence			
-001283C8	208	4			unknown	none	no evidence			
-00128498	104	8			unknown	none	no evidence			
-00128500	188	8			unknown	none	no evidence			
+001282CC	252	4			unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
+001283C8	208	4			unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
+00128498	104	8			unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
+00128500	188	8			unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
 001285BC	20	4			unknown	none	no evidence			
 001285D0	20	4			unknown	none	no evidence			
-001285E4	112	12			unknown	none	no evidence			
+001285E4	112	12			unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
 00128654	92				engine	weak	related code 1.00, strength 1.5: callers			
 001286B0	308	4			unknown	none	no evidence			
 001287E4	452	12			lua	weak	related code 0.85, strength 2.1: callers			
@@ -1770,15 +1770,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0013AFD4	84				unknown	none	no evidence			
 0013B028	176	4			unknown	none	no evidence			
 0013B0D8	124	8			unknown	none	no evidence			
-0013B154	1044	4			unknown	none	no evidence			
+0013B154	1044	4			unknown	none	no evidence	src/game/data/pack_files.cpp	packs	
 0013B568	152	8			unknown	none	no evidence			
 0013B600	508	8			unknown	none	no evidence			
 0013B7FC	208	4			unknown	none	no evidence			
 0013B8CC	108	8			unknown	none	no evidence			
 0013B938	28				unknown	none	no evidence			
 0013B954	48	4			unknown	none	no evidence			
-0013B984	104				engine	weak	related code 0.91, strength 2.4: callers			
-0013B9EC	1872	8			unknown	none	no evidence			
+0013B984	104				engine	weak	related code 0.91, strength 2.4: callers	src/game/file/devices.cpp	file_devices	
+0013B9EC	1872	8			unknown	none	no evidence	src/game/data/pack_files.cpp	packs	
 0013C13C	256				unknown	none	no evidence			
 0013C23C	700	44			unknown	none	no evidence			
 0013C4F8	52				unknown	none	no evidence			
@@ -2047,7 +2047,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00151584	4				unknown	none	no evidence	src/game/engine/main_loop.cpp	loop_order	00151588
 00151588	232	24			engine	weak	related code 0.66, strength 2.5: shared data, callers	src/game/engine/main_loop.cpp	loop_order	
 00151670	4				unknown	none	no evidence			00151674
-00151674	364	4			unknown	none	no evidence			
+00151674	364	4			unknown	none	no evidence	src/game/file/pack_manager.cpp	file_devices	
 001517E0	40	4			unknown	none	no evidence			
 00151808	24				unknown	none	no evidence			
 00151820	172	8			unknown	none	no evidence			
@@ -2065,9 +2065,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001523A8	4				unknown	none	no evidence			
 001523AC	4				unknown	none	no evidence			
 001523B0	64				unknown	none	no evidence			
-001523F0	248	8			engine	weak	related code 0.66, strength 0.9: callers			
-001524E8	104				engine	weak	related code 0.64, strength 0.9: callers			
-00152550	740	20			engine	weak	related code 0.63, strength 1.1: callers			
+001523F0	248	8			engine	weak	related code 0.66, strength 0.9: callers	src/game/base/string_id.cpp	string_ids	
+001524E8	104				engine	weak	related code 0.64, strength 0.9: callers	src/game/base/string_id.cpp	string_ids	
+00152550	740	20			engine	weak	related code 0.63, strength 1.1: callers	src/game/base/string_id.cpp	string_ids	
 00152834	224	8			unknown	none	no evidence			
 00152914	308	4			world	weak	related code 0.69, strength 1.0: neighbors			
 00152A48	148	12			world	likely	related code 1.00, strength 2.8: callers, neighbors			
@@ -2429,17 +2429,17 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0016CC00	80				gui	likely	related code 1.00, strength 2.0: callers, neighbors			
 0016CC50	8				graphics-engine	weak	related code 0.82, strength 1.5: callers			
 0016CC58	44	4			unknown	none	no evidence	src/game/engine/main_loop.cpp	loop_order	
-0016CC84	120				world	weak	related code 0.69, strength 1.4: callers			
+0016CC84	120				world	weak	related code 0.69, strength 1.4: callers	src/game/file/pack_manager.cpp	file_devices	
 0016CCFC	180	8			unknown	none	no evidence			
 0016CDB0	328	8			unknown	none	no evidence			
 0016CEF8	8				unknown	none	no evidence			0016CF00
-0016CF00	940	4			unknown	none	no evidence			
-0016D2AC	8				unknown	none	no evidence			0016D2B4
-0016D2B4	372				unknown	none	no evidence			
-0016D428	700				world	weak	related code 0.64, strength 1.7: callers			
-0016D6E4	440	8			unknown	none	no evidence			
-0016D89C	140	12			engine	weak	related code 0.69, strength 1.0: neighbors			
-0016D928	300	16		59	engine	high	file 59: reads its variable 00709518			
+0016CF00	940	4			unknown	none	no evidence	src/game/data/pack_files.cpp	packs	
+0016D2AC	8				unknown	none	no evidence	src/game/file/pack_manager.cpp	file_devices	0016D2B4
+0016D2B4	372				unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
+0016D428	700				world	weak	related code 0.64, strength 1.7: callers	src/game/file/devices.cpp	file_devices	
+0016D6E4	440	8			unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
+0016D89C	140	12			engine	weak	related code 0.69, strength 1.0: neighbors	src/game/file/devices.cpp	file_devices	
+0016D928	300	16		59	engine	high	file 59: reads its variable 00709518	src/game/file/devices.cpp	file_devices	
 0016DA54	96	4			unknown	none	no evidence			
 0016DAB4	516	4			sdk	weak	related code 0.80, strength 2.0: callers, neighbors			
 0016DCB8	300	8			sdk	likely	related code 0.88, strength 2.5: callers, neighbors			
@@ -2472,7 +2472,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0016EA10	156				engine	weak	related code 0.87, strength 1.4: callers			0016EAAC
 0016EAAC	4				unknown	none	no evidence			
 0016EAB0	356				unknown	none	no evidence			
-0016EC14	404				engine	weak	related code 0.88, strength 1.8: callers			
+0016EC14	404				engine	weak	related code 0.88, strength 1.8: callers	src/game/base/string_id.cpp	string_ids	
 0016EDA8	68				unknown	none	no evidence			
 0016EDEC	64				unknown	none	no evidence			
 0016EE2C	3536	36			unknown	none	no evidence			
@@ -2917,14 +2917,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001900F4	72				unknown	none	no evidence			
 0019013C	116	4			unknown	none	no evidence			
 001901B0	156	16			unknown	none	no evidence			
-0019024C	116				world	weak	related code 0.87, strength 1.4: callers			
-001902C0	80				world	weak	related code 0.87, strength 1.4: callers			
+0019024C	116				world	weak	related code 0.87, strength 1.4: callers	src/game/file/pack_manager.cpp	file_devices	
+001902C0	80				world	weak	related code 0.87, strength 1.4: callers	src/game/file/pack_manager.cpp	file_devices	
 00190310	128				world	weak	related code 1.00, strength 1.5: callers			
-00190390	152				unknown	none	no evidence			
+00190390	152				unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
 00190428	576	12			graphics-engine	weak	related code 0.68, strength 0.9: callers, neighbors			
 00190668	64				unknown	none	no evidence			
 001906A8	24				unknown	none	no evidence			
-001906C0	1232	4			unknown	none	no evidence			
+001906C0	1232	4			unknown	none	no evidence	src/game/data/pack_files.cpp	packs	
 00190B90	160	8			graphics-engine	weak	related code 0.69, strength 1.0: neighbors			
 00190C30	96	4			graphics-engine	likely	related code 0.94, strength 2.1: callers			
 00190C90	440	4			graphics-engine	weak	related code 0.80, strength 1.7: neighbors, callers			
@@ -3450,8 +3450,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B2638	12				unknown	none	no evidence			
 001B2644	12				unknown	none	no evidence			
 001B2650	16	4			graphics-engine	weak	related code 0.62, strength 1.8: callers			
-001B2660	28				unknown	none	no evidence			
-001B267C	76	4			unknown	none	no evidence			
+001B2660	28				unknown	none	no evidence	src/game/file/pack_manager.cpp	file_devices	
+001B267C	76	4			unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
 001B26C8	108				unknown	none	no evidence			
 001B2734	28	4			gui	weak	related code 0.77, strength 2.4: callers, neighbors			
 001B2750	72	4			gui	likely	related code 0.91, strength 2.1: callers			
@@ -3470,11 +3470,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B2C20	220	4			unknown	none	no evidence			
 001B2CFC	112				unknown	none	no evidence			
 001B2D6C	40				engine	weak	related code 0.69, strength 1.0: neighbors			001B2D94
-001B2D94	296	16			engine	high	read: makes a string id			
-001B2EBC	292	20			unknown	none	no evidence			
-001B2FE0	156	16			unknown	none	no evidence			
+001B2D94	296	16			engine	high	read: makes a string id	src/game/base/string_id.cpp	string_ids	
+001B2EBC	292	20			unknown	none	no evidence	src/game/base/string_id.cpp	string_ids	
+001B2FE0	156	16			unknown	none	no evidence	src/game/base/string_id.cpp	string_ids	
 001B307C	260				unknown	none	no evidence			001B3180
-001B3180	80	4			engine	high	read: releases a string id			
+001B3180	80	4			engine	high	read: releases a string id	src/game/base/string_id.cpp	string_ids	
 001B31D0	100				unknown	none	no evidence			
 001B3234	68				unknown	none	no evidence			
 001B3278	64				engine	high	read: joins strings			
@@ -3882,7 +3882,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D019C	100	4			unknown	none	no evidence			
 001D0200	32				unknown	none	no evidence			
 001D0220	40				unknown	none	no evidence			
-001D0248	304	4			unknown	none	no evidence			
+001D0248	304	4			unknown	none	no evidence	src/game/base/string_id.cpp	packs	
 001D0378	76				gui	likely	related code 0.93, strength 2.9: callers, neighbors			
 001D03C4	1116	84		926	gui	high	file 926: reads its variable 0075FA04			001D0820
 001D0820	44				gui	likely	related code 0.89, strength 2.7: callers, neighbors			
@@ -3891,7 +3891,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D08C4	40				gui	likely	related code 0.88, strength 2.3: callers, neighbors			
 001D08EC	64	8			unknown	none	no evidence			
 001D092C	1192	8			unknown	none	no evidence			001D0DD4
-001D0DD4	108	4			engine	high	read: copies a string			
+001D0DD4	108	4			engine	high	read: copies a string	src/game/base/string_id.cpp	string_ids	
 001D0E40	532				unknown	none	no evidence			
 001D1054	476				unknown	none	no evidence			
 001D1230	16				unknown	none	no evidence			
@@ -16611,14 +16611,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0051DEBC	16	4			graphics-engine	weak	related code 0.69, strength 1.5: callers			
 0051DECC	16	4			graphics-engine	weak	related code 0.60, strength 1.5: callers			
 0051DEDC	16	4		18	engine	high	file 18: reads its variable 007706F8			
-0051DEEC	108				engine	weak	related code 0.64, strength 1.0: neighbors			
+0051DEEC	108				engine	weak	related code 0.64, strength 1.0: neighbors	src/game/data/pack_files.cpp	packs	
 0051DF58	184	4			unknown	none	no evidence			
-0051E010	472				unknown	none	no evidence			
-0051E1E8	8				unknown	none	no evidence			0051E1F0
-0051E1F0	200				unknown	none	no evidence			
+0051E010	472				unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
+0051E1E8	8				unknown	none	no evidence	src/game/file/devices.cpp	file_devices	0051E1F0
+0051E1F0	200				unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
 0051E2B8	84	4			unknown	none	no evidence			
-0051E30C	40				unknown	none	no evidence			
-0051E334	240	4			unknown	none	no evidence			
+0051E30C	40				unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
+0051E334	240	4			unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
 0051E424	112				unknown	none	no evidence			
 0051E494	196	4			unknown	none	no evidence			
 0051E558	20				lua	weak	related code 0.75, strength 1.5: callers			
@@ -16626,14 +16626,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0051E6AC	4				sdk	likely	related code 1.00, strength 2.5: callers, neighbors			
 0051E6B0	132	8			sdk	high	makes a system call			
 0051E734	76				sdk	weak	related code 1.00, strength 1.0: neighbors			
-0051E780	84				unknown	none	no evidence			
+0051E780	84				unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
 0051E7D4	76				unknown	none	no evidence			
 0051E820	112				unknown	none	no evidence			
-0051E890	48				unknown	none	no evidence			
-0051E8C0	88				unknown	none	no evidence			
-0051E918	60				unknown	none	no evidence			
-0051E954	124				unknown	none	no evidence			
-0051E9D0	84				unknown	none	no evidence			
+0051E890	48				unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
+0051E8C0	88				unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
+0051E918	60				unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
+0051E954	124				unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
+0051E9D0	84				unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
 0051EA24	116	8			unknown	none	no evidence			
 0051EA98	44				engine	weak	related code 1.00, strength 2.5: vtable, neighbors			
 0051EAC4	140	4		59	engine	high	file 59: reads its variable 00709518			
@@ -16648,64 +16648,64 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0051F25C	16				engine	weak	related code 1.00, strength 2.5: vtable, neighbors			
 0051F26C	228	8			engine	weak	related code 0.82, strength 2.0: vtable, neighbors			
 0051F350	376	4			sdk	weak	related code 0.82, strength 1.5: callers			
-0051F4C8	20				unknown	none	no evidence			
-0051F4DC	188				unknown	none	no evidence			
+0051F4C8	20				unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
+0051F4DC	188				unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
 0051F598	16				unknown	none	no evidence			
 0051F5A8	44				unknown	none	no evidence			
-0051F5D4	12				unknown	none	no evidence			
-0051F5E0	8				unknown	none	no evidence			
-0051F5E8	320				unknown	none	no evidence			
-0051F728	16				unknown	none	no evidence			
+0051F5D4	12				unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
+0051F5E0	8				unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
+0051F5E8	320				unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
+0051F728	16				unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
 0051F738	64	4			unknown	none	no evidence			
 0051F778	40				unknown	none	no evidence			
 0051F7A0	8				unknown	none	no evidence			
-0051F7A8	44	4			unknown	none	no evidence			
-0051F7D4	72	4			unknown	none	no evidence			
+0051F7A8	44	4			unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
+0051F7D4	72	4			unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
 0051F81C	124				unknown	none	no evidence			
-0051F898	132				unknown	none	no evidence			
-0051F91C	432	16			unknown	none	no evidence			
-0051FACC	64				unknown	none	no evidence			
+0051F898	132				unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
+0051F91C	432	16			unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
+0051FACC	64				unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
 0051FB0C	4				unknown	none	no evidence			
 0051FB10	164	60			unknown	none	no evidence			
-0051FBB4	240				unknown	none	no evidence			
-0051FCA4	72				unknown	none	no evidence			
-0051FCEC	8				unknown	none	no evidence			
-0051FCF4	152				unknown	none	no evidence			
+0051FBB4	240				unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
+0051FCA4	72				unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
+0051FCEC	8				unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
+0051FCF4	152				unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
 0051FD8C	8				unknown	none	no evidence			
 0051FD94	124	4			unknown	none	no evidence			
 0051FE10	44				unknown	none	no evidence			
 0051FE3C	16				unknown	none	no evidence			
-0051FE4C	32	4			unknown	none	no evidence			
+0051FE4C	32	4			unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
 0051FE6C	96	4			unknown	none	no evidence			
 0051FECC	92	4			unknown	none	no evidence			
 0051FF28	28				unknown	none	no evidence			
-0051FF44	36	4			unknown	none	no evidence			
+0051FF44	36	4			unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
 0051FF68	16				unknown	none	no evidence			
 0051FF78	108	4			unknown	none	no evidence			
 0051FFE4	8				unknown	none	no evidence			
 0051FFEC	160	16			engine	weak	related code 0.69, strength 1.5: callers			
-0052008C	12				unknown	none	no evidence			00520098
-00520098	628	12			unknown	none	no evidence			
-0052030C	256	16			unknown	none	no evidence			
+0052008C	12				unknown	none	no evidence	src/platform/fs/storages.cpp	file_devices	00520098
+00520098	628	12			unknown	none	no evidence	src/platform/fs/storages.cpp	file_devices	
+0052030C	256	16			unknown	none	no evidence	src/platform/fs/storages.cpp	file_devices	
 0052040C	16				unknown	none	no evidence			0052041C
 0052041C	628	16			engine	weak	related code 1.00, strength 1.8: callers			
 00520690	252	12			engine	weak	related code 0.87, strength 1.4: callers			
 0052078C	60	8			engine	weak	related code 1.00, strength 2.3: callers			
 005207C8	460	8			unknown	none	no evidence			
 00520994	32				engine	weak	related code 1.00, strength 1.5: callers			
-005209B4	12				unknown	none	no evidence			
-005209C0	20				unknown	none	no evidence			
-005209D4	8				unknown	none	no evidence			
-005209DC	140	4			unknown	none	no evidence			
-00520A68	28				unknown	none	no evidence			
+005209B4	12				unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
+005209C0	20				unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
+005209D4	8				unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
+005209DC	140	4			unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
+00520A68	28				unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
 00520A84	184				engine	weak	related code 1.00, strength 1.5: callers			
-00520B3C	720	16			engine	weak	related code 0.77, strength 1.1: callers			
-00520E0C	640	20			unknown	none	no evidence			
+00520B3C	720	16			engine	weak	related code 0.77, strength 1.1: callers	src/platform/fs/storages.cpp	file_devices	
+00520E0C	640	20			unknown	none	no evidence	src/platform/fs/storages.cpp	file_devices	
 0052108C	40	4			unknown	none	no evidence			
 005210B4	716	12			unknown	none	no evidence			
 00521380	64				unknown	none	no evidence			
-005213C0	92				unknown	none	no evidence			
-0052141C	224				unknown	none	no evidence			
+005213C0	92				unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
+0052141C	224				unknown	none	no evidence	src/game/file/devices.cpp	file_devices	
 005214FC	104	8			unknown	none	no evidence			
 00521564	288	4			unknown	none	no evidence			
 00521684	84	4			engine	weak	related code 1.00, strength 1.8: callers			
@@ -16713,7 +16713,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0052172C	8				unknown	none	no evidence			
 00521734	8				unknown	none	no evidence			
 0052173C	28				unknown	none	no evidence			
-00521758	108				unknown	none	no evidence			
+00521758	108				unknown	none	no evidence	src/game/data/pack_files.cpp	packs	
 005217C4	184	4			unknown	none	no evidence			
 0052187C	100	4			unknown	none	no evidence			
 005218E0	224	12			unknown	none	no evidence			
