@@ -302,6 +302,9 @@ COMMANDS = {
 }
 
 
+SHOW_TOO = []   # what a test built on this one shows besides (tests/resource/resource_requests.py)
+
+
 def show():
     """What a request leaves: the mounted packs in order, and the shared files."""
     packs = device("packs")
@@ -317,8 +320,8 @@ def show():
         while node:
             uses[word(node)] = word(word(node + 4) + 4)
             node = word(node + 8)
-    out.extend(f"uses {name} {uses.pop(name_hash(name))}" for name in names if name_hash(name) in uses)
-    if uses:
+    out.extend(f"uses {name} {uses[name_hash(name)]}" for name in names if name_hash(name) in uses)
+    if uses.keys() - set(map(name_hash, names)):
         raise SystemExit("the original shares a file under a name the test didn't give")
 
 
@@ -436,26 +439,31 @@ def a_run(rng):
     yield "shut", "binaries_queue"
 
 
-def main():
-    rng = random.Random("device_requests")
+def close_some(command):
+    """Which files are open is only known on the way."""
+    if command[0] == "CLOSE":
+        n = sorted(held)[int(command[1] * len(held))] if held else None
+        # Not read when another user has closed it: the original would read freed memory.
+        return [("read", n)] * bool(held and slot(held[n], 8)) + [("close", n)] * bool(held)
+    if command[0] == "CLOSE ALL":
+        return [("close", n) for n in sorted(held)]
+    return [command]
+
+
+def main(label="device_requests", a_run=a_run, runs=400, on_the_way=close_some):
+    rng = random.Random(label)
     program = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
-    runs, requests, kinds = 400, 0, {}
+    requests, kinds = 0, {}
     lines, commands, theirs = [], [], []
     for number in range(runs):
         for command in a_run(rng):
-            # Which files are open is only known on the way.
-            todo = [command]
-            if command[0] == "CLOSE":
-                n = sorted(held)[int(command[1] * len(held))] if held else None
-                # Not read when another user has closed it: the original would read freed memory.
-                todo = [("read", n)] * bool(held and slot(held[n], 8)) + [("close", n)] * bool(held)
-            elif command[0] == "CLOSE ALL":
-                todo = [("close", n) for n in sorted(held)]
-            for one in todo:
+            for one in on_the_way(command):
                 out.clear()
                 COMMANDS[one[0]](*one[1:])
                 if one[0] not in ("new", "file", "name"):
                     show()
+                    for more in SHOW_TOO:
+                        more()
                     requests += 1
                     kinds[one[0]] = kinds.get(one[0], 0) + 1
                 lines.append(" ".join(map(str, one)))
@@ -477,4 +485,5 @@ def main():
     print(f"{runs} runs, {requests} requests answered as the original does ({', '.join(f'{n} {k}' for k, n in sorted(kinds.items()))})")
 
 
-main()
+if __name__ == "__main__":
+    main()

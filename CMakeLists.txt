@@ -156,6 +156,7 @@ add_library(msr_data STATIC
   src/game/data/pack_files.cpp
   src/game/file/devices.cpp
   src/game/file/pack_manager.cpp
+  src/game/resource/resource_manager.cpp
   src/game/tunables/balance_file.cpp)
 target_include_directories(msr_data PUBLIC src)
 target_link_libraries(msr_data PUBLIC msr_game)
@@ -183,6 +184,8 @@ add_executable(pc_input_test EXCLUDE_FROM_ALL tests/input/pc_input_test.cpp)
 target_link_libraries(pc_input_test PRIVATE msr_game msr_platform)
 add_executable(device_requests_probe EXCLUDE_FROM_ALL tests/file/device_requests_probe.cpp)
 target_link_libraries(device_requests_probe PRIVATE msr_data)
+add_executable(resource_test EXCLUDE_FROM_ALL tests/resource/resource_test.cpp)
+target_link_libraries(resource_test PRIVATE msr_data)
 add_executable(file_devices_test EXCLUDE_FROM_ALL tests/file/file_devices_test.cpp)
 target_link_libraries(file_devices_test PRIVATE msr_data msr_platform)
 add_executable(balance_file_test EXCLUDE_FROM_ALL tests/tunables/balance_file_test.cpp)

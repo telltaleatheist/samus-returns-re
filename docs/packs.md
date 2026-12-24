@@ -195,7 +195,7 @@ The place that names the kind, by its extension in the code. One row is not a fu
 
 | kind | where |
 |---|---|
-| `bctex`, `bcmdl`, `bcskla`, `bcptl`, `bcwav` (and `ogg`, never shipped) | 0x16C508, the resource loader: the kind comes from the extension |
+| `bctex`, `bcmdl`, `bcskla`, `bcptl`, `bcwav` (and `ogg`, never shipped) | 0x16C508, the resource manager's load ([resources.md](resources.md)): the kind comes from the extension |
 | `bmssd`, `bmsld`, `bmscd`, `bmscc`, `bmsnd`, `bmsnav`, `bmsbk` | 0x130790, scenario load |
 | `bmssa` | 0x1465BC |
 | `bmsev` | 0x14B4CC |

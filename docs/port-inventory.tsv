@@ -655,7 +655,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00112D8C	76	4			engine	weak	related code 1.00, strength 2.5: callers, neighbors			
 00112DD8	52	8		8	engine	high	file 8: reads its variable 007705E8			
 00112E0C	200	4			engine	weak	related code 0.75, strength 1.3: neighbors			
-00112ED4	192	4			engine	weak	related code 1.00, strength 2.5: callers, neighbors			
+00112ED4	192	4			engine	weak	related code 1.00, strength 2.5: callers, neighbors	src/game/resource/resource_manager.cpp	resource_requests	
 00112F94	16	4			engine	weak	related code 1.00, strength 2.8: callers, neighbors	src/game/engine/main_loop.cpp	loop_order	
 00112FA4	516	20		18	engine	high	file 18: reads its variable 00704B2C	src/game/engine/main_loop.cpp	loop_order	
 001131A8	16	4			engine	weak	related code 1.00, strength 2.5: callers, neighbors	src/game/engine/main_loop.cpp	loop_order	
@@ -689,7 +689,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00113DF8	52	4			unknown	none	no evidence			
 00113E2C	52	4			engine	weak	related code 0.77, strength 0.9: callers			
 00113E60	52	4			engine	weak	related code 0.77, strength 0.9: callers			
-00113E94	52	4			unknown	none	no evidence			
+00113E94	52	4			unknown	none	no evidence	src/game/resource/resource_manager.cpp	resource_requests	
 00113EC8	52	4			engine	weak	related code 0.66, strength 0.9: callers			
 00113EFC	52	4			unknown	none	no evidence			
 00113F30	52	4			unknown	none	no evidence			
@@ -2420,9 +2420,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0016BD84	472	16			gui	likely	related code 0.86, strength 3.7: callers, shared data, callees			
 0016BF5C	976	176			gui	weak	related code 0.70, strength 5.1: shared data, neighbors, callers			
 0016C32C	476	24			gui	likely	related code 0.85, strength 3.4: callers, shared data, callees			
-0016C508	860	32			gui	weak	related code 0.75, strength 1.3: neighbors			
-0016C864	88				unknown	none	no evidence			
-0016C8BC	140	4			unknown	none	no evidence			
+0016C508	860	32			gui	weak	related code 0.75, strength 1.3: neighbors	src/game/resource/resource_manager.cpp	resource_requests	
+0016C864	88				unknown	none	no evidence	src/game/resource/resource_manager.cpp	resource_requests	
+0016C8BC	140	4			unknown	none	no evidence	src/game/resource/resource_manager.cpp	resource_requests	
 0016C948	604	12			gui	likely	related code 0.94, strength 6.9: callers			
 0016CBA4	80				gui	likely	related code 1.00, strength 2.5: callers, neighbors			
 0016CBF4	12				world	weak	related code 0.60, strength 1.5: callers			
@@ -2908,11 +2908,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0018F6FC	568	36		820	gui	high	file 820: reads its variable 00797EC0			
 0018F934	48				unknown	none	no evidence			
 0018F964	16	4			engine	high	read: the default allocator			
-0018F974	248	64			engine	weak	related code 1.00, strength 1.0: neighbors			
-0018FA6C	32				unknown	none	no evidence			
-0018FA8C	788				unknown	none	no evidence			
-0018FDA0	576	20			unknown	none	no evidence			
-0018FFE0	160	8			graphics-engine	weak	related code 0.66, strength 0.9: callers			
+0018F974	248	64			engine	weak	related code 1.00, strength 1.0: neighbors	src/game/resource/resource_manager.cpp		
+0018FA6C	32				unknown	none	no evidence	src/game/resource/resource_manager.cpp	resource_requests	
+0018FA8C	788				unknown	none	no evidence	src/game/resource/resource_manager.cpp	resource_requests	
+0018FDA0	576	20			unknown	none	no evidence	src/game/resource/resource_manager.cpp	resource_requests	
+0018FFE0	160	8			graphics-engine	weak	related code 0.66, strength 0.9: callers	src/game/resource/resource_manager.cpp	resource_requests	
 00190080	116	4			graphics-engine	weak	related code 0.90, strength 1.5: callers			
 001900F4	72				unknown	none	no evidence			
 0019013C	116	4			unknown	none	no evidence			
@@ -3429,7 +3429,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B15C8	12	4	returns constant	820	gui	high	file 820: reads its variable 00797E50			
 001B15D4	192	8			gui	likely	related code 0.93, strength 2.7: callers, neighbors, callees			
 001B1694	292	8			world	weak	related code 0.60, strength 1.5: callers			
-001B17B8	644	20			unknown	none	no evidence			
+001B17B8	644	20			unknown	none	no evidence	src/game/resource/resource_manager.cpp	resource_requests	
 001B1A3C	28				game-sound	weak	related code 0.72, strength 1.4: callers			
 001B1A58	36				unknown	none	no evidence			
 001B1A7C	556	12			unknown	none	no evidence			
@@ -4056,7 +4056,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D91D4	168				unknown	none	no evidence			
 001D927C	124	4			unknown	none	no evidence			
 001D92F8	156				unknown	none	no evidence			
-001D9394	72	8			unknown	none	no evidence			
+001D9394	72	8			unknown	none	no evidence	src/game/resource/resource_manager.cpp	resource_requests	
 001D93DC	240				unknown	none	no evidence			
 001D94CC	280				unknown	none	no evidence			
 001D95E4	104				graphics-engine	weak	related code 0.83, strength 1.5: callers			
@@ -16563,14 +16563,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0051C024	8				unknown	none	no evidence			
 0051C02C	104	4			unknown	none	no evidence			
 0051C094	72	4			unknown	none	no evidence			
-0051C0DC	16				unknown	none	no evidence			
-0051C0EC	220	8			unknown	none	no evidence			
-0051C1C8	4				unknown	none	no evidence			
-0051C1CC	300	4			unknown	none	no evidence			
-0051C2F8	220	4			unknown	none	no evidence			
-0051C3D4	24				unknown	none	no evidence			
-0051C3EC	200	8			unknown	none	no evidence			
-0051C4B4	196	8			unknown	none	no evidence			
+0051C0DC	16				unknown	none	no evidence	src/game/resource/resource_manager.cpp		
+0051C0EC	220	8			unknown	none	no evidence	src/game/resource/resource_manager.cpp		
+0051C1C8	4				unknown	none	no evidence	src/game/resource/resource_manager.cpp		
+0051C1CC	300	4			unknown	none	no evidence	src/game/resource/resource_manager.cpp	resource_requests	
+0051C2F8	220	4			unknown	none	no evidence	src/game/resource/resource_manager.cpp	resource_requests	
+0051C3D4	24				unknown	none	no evidence	src/game/resource/resource_manager.cpp	resource_requests	
+0051C3EC	200	8			unknown	none	no evidence	src/game/resource/resource_manager.cpp	resource_requests	
+0051C4B4	196	8			unknown	none	no evidence	src/game/resource/resource_manager.cpp		
 0051C578	1120	4			unknown	none	no evidence			
 0051C9D8	4				unknown	none	no evidence			0051C9DC
 0051C9DC	56				unknown	none	no evidence			
@@ -16803,8 +16803,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005383BC	4				graphics-engine	weak	related code 0.75, strength 1.5: callers			
 005383C0	4				unknown	none	no evidence			
 005383C4	60				sdk	high	makes a system call			
-00538400	16				sdk	weak	related code 1.00, strength 1.0: neighbors			
-00538410	16				unknown	none	no evidence			
+00538400	16				sdk	weak	related code 1.00, strength 1.0: neighbors	src/game/resource/resource_manager.cpp	resource_requests	
+00538410	16				unknown	none	no evidence	src/game/resource/resource_manager.cpp	resource_requests	
 00538420	80	4			engine	weak	related code 0.82, strength 1.5: callers			
 00538470	268				unknown	none	no evidence			
 0053857C	244				engine	weak	related code 0.88, strength 1.5: callers			

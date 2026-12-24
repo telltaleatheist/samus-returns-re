@@ -157,7 +157,7 @@ Main hands it to 0x109CA0 (372 bytes), which first calls 0x1131C8 and makes a sm
 | 0x113A30, 0x51CE10 | 24, 4 | 21.5 | sound: the player at `*0x76F340`, the DSP, 4 stream threads and 2 sound threads | R C |
 | 0x113E60, 0x113880 | 52, 432 | 12.7 | the game's own sounds and music, `*0x76F2C8`; reads the sound tables | R ? |
 | 0x110E94 | 64 | 0.1 | object at `*0x76F328` with two names | R ? |
-| 0x113E94, 0x112ED4, 0x16C8BC | 52, 192, 140 | 1.1 | the resource manager, `*0x76F2D8`, and its first folder, "maps/textures/" | R C |
+| 0x113E94, 0x112ED4, 0x16C8BC | 52, 192, 140 | 1.1 | the resource manager, `*0x76F2D8`, and its first folder, "maps/textures/" ([resources.md](resources.md)) | R C |
 | 0x113B28, 0x113A48 | 156, 224 | 80.9 | the renderer, `*0x76F360`: opens the GPU, its memory and interrupt thread, the two screens, the default scene and light | R C |
 | 0x1129E8 | 408 | 6.0 | reads all 55 shader files in `system/shd` | R C |
 | 0x113EFC | 52 | 0.1 | object at `*0x76F300`, used by menus, Samus and scripts | R ? |

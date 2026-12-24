@@ -1,14 +1,16 @@
-// Our file devices and pack manager (src/game/file) on the requests of tests/file/device_requests.py, which has the
-// original's side. stdin: a command to a line, "-" for an empty name; stdout: what each answers, then what it leaves.
+// Our file devices, pack manager (src/game/file) and resource manager (src/game/resource) on the requests of
+// tests/file/device_requests.py and tests/resource/resource_requests.py, which have the original's side. stdin: a command to a line, "-" for an empty name; stdout: what each answers, then what it leaves.
 #include <cstdio>
 #include <iostream>
 #include <map>
 #include <memory>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "game/file/pack_manager.h"
+#include "game/resource/resource_manager.h"
 
 using namespace msr;
 using namespace msr::file;
@@ -53,14 +55,36 @@ struct Cartridge : Storage {
 
 std::string shown(const std::string& name) { return name == "-" ? "" : name; }
 
+std::unique_ptr<resource::ResourceManager> resources;
+
+// What the test's maker makes: the plain resource, but it says when it goes.
+struct Noted : resource::Resource {
+    using Resource::Resource;
+    ~Noted() override { std::printf("gone %08x\n", name()); }
+};
+
+std::string aim;   // the resource that the maker gives back next
+resource::Resource* named(const std::string& name) { return const_cast<resource::Resource*>(resources->find(name_hash(name))); }
+
+// Fails for a name with "bad" or "swap" in it, for the second after giving back the resource aimed at.
+resource::Resource* make(FilePtr file, const StringId& name, uint8_t kind) {
+    std::printf("makes %s %d\n", name.c_str(), kind);
+    const std::string text = name.c_str();
+    if (text.find("swap") != std::string::npos && !aim.empty())
+        resources->give_back(named(std::exchange(aim, "")));
+    if (text.find("bad") != std::string::npos || text.find("swap") != std::string::npos)
+        return nullptr;
+    return new Noted(std::move(file), name);
+}
+
 }  // namespace
 
 int main() {
     std::unique_ptr<Cartridge> rom, save;
     std::unique_ptr<Files> files;
     std::map<int, FilePtr> held;
-    std::vector<std::string> names;
     std::string line;
+    std::vector<std::string> names;
     while (std::getline(std::cin, line)) {
         std::istringstream words(line);
         std::string what;
@@ -69,6 +93,8 @@ int main() {
         const auto number = [&words] { int n = 0; words >> n; return n; };
         if (what == "new") {
             held.clear();
+            resources.reset();
+            aim.clear();
             files.reset();
             names.clear();
             rom = std::make_unique<Cartridge>("rom:/");
@@ -169,12 +195,52 @@ int main() {
                 std::printf(" %s", pack.c_str());
             std::printf("\n");
         }
+        if (what == "resources") {
+            resources = resource::start_resources(&files->devices);
+            resources->set_maker(resource::Group::Graphics, make);
+        } else if (what == "aim") {
+            aim = text();
+        } else if (what == "push") {
+            resources->push_folder(StringId(text().c_str()));
+        } else if (what == "pop") {
+            resources->pop_folder();
+        } else if (what == "load" || what == "hold") {
+            const std::string holder = what == "hold" ? text() : "", name = text();
+            const auto group = static_cast<resource::Group>(number());
+            const auto kind = static_cast<uint8_t>(number());
+            std::vector<StringId> folders;
+            for (std::string folder; words >> folder;)
+                folders.emplace_back(folder.c_str());
+            resource::Resource* const by = named(holder);   // null when the original has it and ours doesn't: then the answers differ
+            const resource::Resource* const resource = what == "load" ? resources->load(StringId(name.c_str()), group, kind, folders)
+                                                       : by ? by->hold(StringId(name.c_str()), group, kind) : nullptr;
+            if (what == "load") aim.clear();
+            std::printf("loaded %08x ", resource ? resource->name() : 0);
+            for (const uint8_t b : resource ? resource->bytes() : data::Bytes())
+                std::printf("%02x", b);
+            std::printf("\n");
+        } else if (what == "give") {
+            std::printf("left %d\n", resources->give_back(named(text())));
+        }
         for (const auto& pack : files->packs->packs())
             std::printf("pack %s %d %d %d\n", pack->name.c_str(), pack->mounts, pack->open_files, pack->locked);
         const auto* const binaries = static_cast<BinariesDevice*>(files->devices.find(StringId("binaries")));
         for (const std::string& name : names)
             if (const int uses = binaries->uses(StringId(name.c_str())))
                 std::printf("uses %s %d\n", name.c_str(), uses);
+        if (!resources)
+            continue;
+        std::printf("resources %zu", resources->count());
+        for (size_t i = resources->folders().size(); i-- > 0;)
+            std::printf(" %s", resources->folders()[i].c_str());
+        std::printf("\n");
+        for (const std::string& name : names)
+            if (const resource::Resource* const resource = named(name)) {
+                std::printf("resource %s %d %d", name.c_str(), resource->uses(), resource->kind());
+                for (const auto& held : resource->held())
+                    std::printf(" %08x:%d", held.resource->name(), held.uses);
+                std::printf("\n");
+            }
     }
     return 0;
 }
