@@ -277,6 +277,14 @@ CLASSES = [
      " Outer* next = nullptr; /* } */   // +0x1C\n};\nstruct C : Outer {};",
      [["in[0].on", 8, 0, "b", 1, 1], ["in[0].at", 12, 4, "f", 4, 4], ["in[1].on", 16, 8, "b", 1, 1], ["in[1].at", 20, 12, "f", 4, 4],
       ["e", 24, 16, "i", 1, 1], ["next", 28, 24, "p", 4, 8]]),
+    ("struct A { int x; };   // +0x00\nstruct B { int y; };   // +0x00\ntemplate <class T> struct List {\n T* data;   // +0x00\n"
+     " // +0x04 not kept, 1 byte: a tag\n // +0x08 not kept, 4 bytes, the allocator: ours uses new\n};\nstruct C {\n List<A> a;   // +0x00\n List<B> b;   // +0x0C\n};",
+     [["a.data", 0, 0, "p", 4, 8], ["a.what isn't kept at +0x4", 4, 0, "-", 1, 0], ["a.what isn't kept at +0x8", 8, 0, "-", 4, 0],
+      ["b.data", 12, 8, "p", 4, 8], ["b.what isn't kept at +0x4", 16, 8, "-", 1, 0], ["b.what isn't kept at +0x8", 20, 8, "-", 4, 0]]),
+    ("struct A { int x; };   // +0x00\n// +0x04 not kept, 4 bytes: outside", "types.h:4: this belongs to no class that says where its members are"),
+    ("struct A { int x; };   // +0x00\nstruct B {\n int y;\n // +0x04 not kept, 4 bytes: in a class without places\n};",
+     "types.h:6: this belongs to no class that says where its members are"),
+    ("template <class T> struct Unused {\n T x;   // +0x00\n // +0x04 not kept, 4 bytes: nothing here makes one\n};\nstruct C { int x; };   // +0x00", [["x", 0, 0, "i", 4, 4]]),
 ]
 
 

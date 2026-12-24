@@ -68,12 +68,24 @@ class _Tree:
             raise RuntimeError(f"the test's glue doesn't compile:\n{done.stderr[-3000:]}")
         self._file = self._line = None
         self._texts, self.classes, self.globals = {}, {}, {}
+        self._templates, self._claimed = set(), set()      # (file, first line, last line); (file, line) of what a class says it doesn't keep
         text, at, decoder = done.stdout, 0, json.JSONDecoder()
         while (at := text.find("{", at)) >= 0:
             node, at = decoder.raw_decode(text, at)
             self._walk(node, [])
         for row in self.classes.values():
             self._finish(row)
+        self._check_unkept()
+
+    def _check_unkept(self):
+        """Every line that says what ours doesn't keep belongs to a class that was read, or to a template nothing here uses."""
+        used = {(row["file"], row["at"], row["end"]) for row in self.classes.values()}
+        unused = self._templates - used
+        for file in sorted({row["file"] for row in self.classes.values()}):
+            self._text(file, 1)
+            for line, text in enumerate(self._texts[file], 1):
+                if re.match(r"\s*// \+0x[0-9A-Fa-f]+ not kept\b", text) and (file, line) not in self._claimed and not any(f == file and a <= line <= b for f, a, b in unused):
+                    raise RuntimeError(f"{file}:{line}: this belongs to no class that says where its members are")
 
     def _at(self, place):
         """(file, line) of a place in the tree, which names either only when it changes."""
@@ -110,6 +122,7 @@ class _Tree:
                         "template": kind == "ClassTemplatePartialSpecializationDecl", "size": None}
                 self.classes[mine["name"] if name and not mine["template"] else (*here, len(self.classes))] = mine
         elif kind == "ClassTemplateDecl":
+            self._templates.add((here[0], here[1], end[1]))
             for part in node.get("inner", []):          # the pattern itself is no class; what is made from it is
                 self._walk(part, scope) if part.get("kind") == "ClassTemplateSpecializationDecl" else self._pass(part)
             return
@@ -171,13 +184,15 @@ class _Tree:
                 raise RuntimeError(f"{where}: {used[place]} and {name} share a line and so an offset: one member to a line")
             used[place] = name
             row["members"].append((name, int(offset[1], 16), where))
-        inner = [r for r in self.classes.values() if r is not row and r["file"] == row["file"] and row["at"] <= r["at"] and r["end"] <= row["end"]]
+        inner = [r for r in self.classes.values() if r["file"] == row["file"] and row["at"] <= r["at"] and r["end"] <= row["end"]
+                 and (r["at"], r["end"]) != (row["at"], row["end"])]      # the same lines: another instance of its template
         for line in range(row["at"], row["end"] + 1):
             text = self._text(row["file"], line).strip()
             if text.startswith("//") and "not kept" in text and not any(r["at"] <= line <= r["end"] for r in inner):
                 said = re.match(r"// \+0x([0-9A-Fa-f]+) not kept, (\d+) bytes?(, the allocator)?: \S", text)
                 if not said:
                     raise RuntimeError(f"{row['file']}:{line}: what ours doesn't keep is said as `// +0x08 not kept, 4 bytes: why`")
+                self._claimed.add((row["file"], line))
                 row["unkept"].append((int(said[1], 16), int(said[2]), bool(said[3])))
         if len(row["bases"]) > 1:
             head, line = "", row["at"]
