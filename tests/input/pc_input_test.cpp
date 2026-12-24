@@ -11,6 +11,7 @@
 
 #include "crt/arm_float.h"
 #include "game/engine/game_clock.h"
+#include "game/engine/game_object.h"
 #include "game/input/input_devices.h"
 #include "game/input/input_queue.h"
 #include "platform/input/pc_input.h"
@@ -36,6 +37,7 @@ void check(bool right, const char* what, int line) {
 struct Game {
     explicit Game(const ControlSettings& settings = {}) : input(settings) {
         g_clock = &clock;
+        g_game = &object;
         g_input_source = &input;
         g_input_devices = &devices;
         g_input_queue = &queue;
@@ -65,6 +67,7 @@ struct Game {
 
     PcInput input;
     GameClock clock;
+    GameObject object;   // at rest: not paused
     InputDevices devices;
     InputQueue queue;
     InputListener listener;

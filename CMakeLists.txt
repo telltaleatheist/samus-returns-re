@@ -102,11 +102,16 @@ add_library(msr_game STATIC
   src/game/behavior/base_condition.cpp
   src/game/behavior/target_distance_condition.cpp
   src/game/combat/damage_source.cpp
+  src/game/engine/easing.cpp
   src/game/engine/frame.cpp
   src/game/engine/frame_counts.cpp
   src/game/engine/frame_steps.cpp
   src/game/engine/game_clock.cpp
+  src/game/engine/game_modes.cpp
+  src/game/engine/game_object.cpp
+  src/game/engine/game_steps.cpp
   src/game/engine/main_loop.cpp
+  src/game/engine/mode_steps.cpp
   src/game/engine/system_steps.cpp
   src/game/graphics/color_mixing.cpp
   src/game/graphics/draw.cpp

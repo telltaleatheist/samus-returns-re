@@ -1,0 +1,169 @@
+// The one object that holds what the game is doing: its mode, the scenario, the players, the saved data, slow motion.
+// docs/game-object.md. Members whose class isn't ported are left out and say so; one named after its offset isn't
+// understood.
+#pragma once
+#include <cstdint>
+#include <vector>
+
+#include "game/base/string.h"
+#include "game/base/string_id.h"
+#include "game/engine/easing.h"
+#include "game/engine/game_modes.h"
+#include "game/input/input_listener.h"
+
+namespace msr::game {
+
+// FIX (A): what the original's constructor leaves unset (+0x310, +0x314, +0x36C, +0x1841, +0x1844) starts at 0.
+class GameObject {
+ public:
+    static constexpr uint32_t k3dsSize = 0x18C8;
+
+    GameObject();                                                    // @ 0x0010DF68
+    ~GameObject();                                                   // @ 0x0010EBC8
+    GameObject(const GameObject&) = delete;
+    GameObject& operator=(const GameObject&) = delete;
+
+    void start();                                                    // @ 0x0010D6B8
+    void end();                                                      // @ 0x0010D594, before the destructor
+    void step(float delta);                                          // @ 0x0010C688
+
+    // The mode changes at one place in the step. Asking twice keeps the last; what is asked for while a mode leaves is lost.
+    void ask_for_mode(const String& name);                           // @ 0x0012F7C8
+    void take_back_mode_request();                                   // @ 0x0026FA00
+    void change_mode();                                              // @ 0x001302DC
+    GameMode* find_mode(const String& name) const;                   // @ 0x001A5608
+    bool is_paused() const { return m_mode && m_mode->is_paused(); }   // 0x001406A0
+    void set_free_camera_stops_time(bool stops);                     // @ 0x0026E894: pauses or goes on with it
+
+    // Slow motion. Each of the first three ends what was going on, script function included.
+    void ease_speed(float speed, float seconds);                     // @ 0x001809DC
+    void set_speed_for(float speed, float seconds);                  // @ 0x0026C6BC, 0 or less: until changed
+    void ease_speed_for(float speed, float seconds, const StringId& curve);   // @ 0x0026DB9C
+    void call_at_slow_motion_end(const char* function, const char* kinds);    // @ 0x0026E910, without the arguments
+    void end_slow_motion();                                          // @ 0x00143A60
+    void keep_speed();                                               // @ 0x0026BEE0: and goes on at full speed
+    void give_back_speed();                                          // @ 0x0026CD94
+
+    // The modes, in the order they were added. The original has a linked list of them at +0x268.
+    static std::vector<GameMode*> s_modes;
+
+    // +0x000 not kept, 24 bytes: a list, of entities (?), 0x232DE8
+    // +0x018 not kept, 28 bytes: the entities stepped each step, 0x12D8BC
+    // +0x034 not kept, 160 bytes: one object, stepped after them (?), 0x125940
+    // +0x0D4 not kept, 28 bytes: a second array of entities, 0x12D8BC
+    // +0x0F0 not kept, 16 bytes: handles of the first, second, a third and the present player, 0x1C310C
+    // +0x100 not kept, 148 bytes: what is kept of the player between scenarios (?), 0x115B40
+    // +0x194 not kept, 192 bytes: three pooled lists, 0x15AEA8
+    String m_previous_mode{""};                // +0x254
+    // +0x268 not kept, 24 bytes: the list of modes: s_modes
+    GameMode* m_mode = nullptr;                // +0x280
+    ScenarioRequest m_request;                 // +0x284
+    bool m_mode_is_asked_for = false;          // +0x2F8
+    String m_mode_asked_for{""};               // +0x2FC
+    uint32_t m_unload = 0;                     // +0x310, what to unload on leaving, as bits
+    uint8_t m_unload_packs = 0;                // +0x314, 0 to 2
+    // +0x318 not kept, 4 bytes: the scenario, 0x130790
+    StringId m31C;                             // +0x31C
+    StringId m_level;                          // +0x320
+    StringId m_scenario;                       // +0x324
+    bool m328 = false;                         // +0x328
+    String m_data_path{""};                    // +0x32C
+    float m_free_camera_step = 0x1.111112p-5f; // +0x340, 1/30: a step's length while the free camera stops time
+    Easing m_speed_easing;                     // +0x344
+    float m370 = 1.0f;                         // +0x370
+    float m_speed = 1.0f;                      // +0x374
+    float m378 = 0.0f;                         // +0x378
+    float m_slow_seconds_left = 0.0f;          // +0x37C
+    float m_ease_back_seconds = 0.0f;          // +0x380
+    String m_slow_end_function{""};            // +0x384
+    String m_slow_end_kinds{""};               // +0x398, a letter for each argument
+    // +0x3AC not kept, 4 bytes: that function's arguments, 0x194DDC
+    float m_time_played = 0.0f;                // +0x3B0
+    // +0x3B4 not kept, 92 bytes: the save or load being done, 0x116CB0
+    // +0x410 not kept, 4 bytes: a handle, the camera entity, 0x144CE8
+    String m_profile{""};                      // +0x414
+    // +0x428 not kept, 768 bytes: six blackboards, 0x114D0C
+    // +0x728 not kept, 28 bytes: a map of names for a scenario's blackboard section, 0x12DA2C
+    // +0x744 not kept, 24 bytes: the fade behind the menus, 0x12BC9C
+    // +0x75C not kept, 40 bytes: the first screen fade, 0x1153DC
+    float m784 = 0.0f;                         // +0x784
+    float m_fade_in_seconds = -1.0f;           // +0x788, asked for by a script; -1: not
+    // +0x78C not kept, 40 bytes: the second screen fade, 0x1153DC
+    // +0x7B4 not kept, 4 bytes: the transition's fade, 0x1205F4
+    bool m_transition_fades = true;            // +0x7B8
+    bool m_ai_is_on = true;                    // +0x7B9
+    // +0x7BC not kept, 24 bytes: a list of texts, 0x1445DC
+    InputListener m_input;                     // +0x7D8
+    bool m_scenario_is_loading = false;        // +0x1340
+    // +0x1344 not kept, 48 bytes: a map, the camera's effect presets, 0x26E4CC
+    float m_kept_speed = 1.0f;                 // +0x1374
+    bool m1378 = false;                        // +0x1378
+    bool m1379 = false;                        // +0x1379
+    bool m137A = false;                        // +0x137A
+    // +0x137C not kept, 24 bytes: a list, 0x10DF68
+    bool m1394 = false;                        // +0x1394
+    bool m1395 = false;                        // +0x1395
+    uint32_t m1398 = 0;                        // +0x1398
+    bool m139C = false;                        // +0x139C
+    bool m_recovery_is_off = false;            // +0x139D
+    bool m_skip_recovery_once = false;         // +0x139E
+    bool m139F = false;                        // +0x139F
+    bool m13A0 = false;                        // +0x13A0
+    uint32_t m13A4 = 0;                        // +0x13A4
+    uint32_t m13A8 = 0;                        // +0x13A8
+    // +0x13AC not kept, 24 bytes: an array, 0x12CF3C
+    bool m13C4 = false;                        // +0x13C4
+    bool m13C5 = false;                        // +0x13C5
+    float m_motion_blur = 1.0f;                // +0x13C8
+    bool m13CC = true;                         // +0x13CC
+    bool m13CD = false;                        // +0x13CD
+    // +0x13D0 not kept, 484 bytes: objects of 0x12195C, among them one stepped with the time, 0x1218EC
+    // +0x15B4 not kept, 568 bytes: who listens to what the player does, 0x2A9680
+    // +0x17EC not kept, 8 bytes: two handles, for the AI's tools, 0x26DAE0
+    StringId m17F4;                            // +0x17F4
+    StringId m17F8;                            // +0x17F8
+    // +0x17FC not kept, 4 bytes: a handle, the minimap, 0x1A4D30
+    bool m1800 = false;                        // +0x1800
+    bool m1801 = false;                        // +0x1801
+    bool m1802 = false;                        // +0x1802
+    bool m1803 = false;                        // +0x1803
+    bool m_free_camera_stops_time = false;     // +0x1804
+    float m1808 = 0.0f;                        // +0x1808
+    uint32_t m180C = 0;                        // +0x180C
+    // +0x1810 not kept, 44 bytes: a map, the logic cameras, 0x26E4CC
+    float m_ear_distance = 0x1.47ae14p-1f;     // +0x183C, 0.64: how far the ear is from the camera toward the player
+    bool m_menu_fades_sound = false;           // +0x1840
+    bool m_sound_is_paused = false;            // +0x1841
+    float m_volume_before = 0.0f;              // +0x1844
+    uint32_t m1848 = 0;                        // +0x1848
+    uint32_t m184C = 0;                        // +0x184C
+    StringId m1850;                            // +0x1850
+    bool m1854 = false;                        // +0x1854
+    bool m1855 = false;                        // +0x1855
+    bool m1856 = false;                        // +0x1856
+    bool m_player_is_stepping = false;         // +0x1858
+    bool m_fusion = false;                     // +0x1859
+    bool m_fusion_is_forced = false;           // +0x185A
+    bool m_hard = false;                       // +0x185B
+    bool m_hard_is_forced = false;             // +0x185C
+    float m_game_time = 0.0f;                  // +0x1860, in seconds; stands still in a pause
+    // +0x1864 not kept, 72 bytes: three lists (?), 0x10EBC8
+    // +0x18AC not kept, 24 bytes: a list of cutscenes to have loaded by the next step, 0x15CD1C
+
+ private:
+    void take_input();                         // @ 0x00115EF8
+    bool take_scenario_request();              // the end of 0x0010C688. False: the step ends there
+    void add_mode(GameMode* mode);             // @ 0x0012DD68
+};
+
+extern GameObject* g_game;   // @ 0x0076F314
+
+// What others ask of it, there or not.
+float game_speed();                // its +0x374
+bool scenario_is_loading();        // @ 0x001300C8, which the scripts know as IsLoadingScenario
+void step_game(float delta);
+bool game_is_paused();             // @ 0x001406A0, which the scripts know as IsGamePaused
+bool free_camera_stops_time();     // its +0x1804
+bool pause_lets_drawing_move();    // its mode's vtable +0x24
+
+}  // namespace msr::game

@@ -12,6 +12,7 @@
 #include "crt/arm_float.h"
 #include "game/engine/frame_steps.h"
 #include "game/engine/game_clock.h"
+#include "game/engine/game_object.h"
 #include "game/input/input_devices.h"
 #include "game/input/input_queue.h"
 #include "game/input/prompt.h"

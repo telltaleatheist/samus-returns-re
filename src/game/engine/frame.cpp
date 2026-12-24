@@ -4,6 +4,8 @@
 #include "game/engine/frame_counts.h"
 #include "game/engine/frame_steps.h"
 #include "game/engine/game_clock.h"
+#include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
 #include "game/input/input_devices.h"
 #include "game/input/prompt.h"
 #include "game/lua/script_garbage.h"
@@ -48,7 +50,7 @@ bool run_frame() {
 }
 
 void draw_frame(float delta) {
-    if (drawing_is_held())
+    if (cutscene_is_loading())
         return;
     if (game_is_paused() && (free_camera_stops_time() || !pause_lets_drawing_move()))
         delta = 0.0f;

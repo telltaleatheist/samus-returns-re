@@ -47,7 +47,8 @@ whole microseconds, as in the original: a step's elapsed time reads 0.033333, no
    otherwise
 9. one step of Lua's garbage collector (`script_garbage.h`), then the gate on the menus' input
 
-What isn't ported yet is a function in `frame_steps.h`, named after what it does, with its address. It does nothing, or answers as the game
+What isn't ported yet is a function in `frame_steps.h`, or `game_steps.h` for what the game's own step calls, named after what it does, with its
+address. It does nothing, or answers as the game
 does at rest. Porting one means moving it to a file of its own; the frame doesn't change.
 
 Left out: the calls that only make sure an object exists (0x00113EFC, 0x00113DF8, 0x00113E94 and the like), and three results that nothing uses

@@ -606,12 +606,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0010C450	236	44			engine	weak	related code 0.98, strength 14.8: callees, callers, neighbors			
 0010C53C	140	8			engine	weak	related code 1.00, strength 2.0: callers, neighbors			
 0010C5C8	192	16			engine	weak	related code 0.69, strength 1.0: neighbors			
-0010C688	2748	240			engine	high	read: the frame's game update			
+0010C688	2748	240			engine	high	read: the frame's game update	src/game/engine/game_object.cpp	game_step_0010C688	
 0010D144	1104	72			engine	weak	related code 0.67, strength 1.5: neighbors			
-0010D594	292	32			unknown	none	no evidence			
-0010D6B8	2224	356			engine	high	read: loads the engine's own scripts			
-0010DF68	3168	136		844	engine	high	class 00798B40: sets its vtable			
-0010EBC8	3236	104		844	engine	high	class 00798B40: sets its vtable			
+0010D594	292	32			unknown	none	no evidence	src/game/engine/game_object.cpp		
+0010D6B8	2224	356			engine	high	read: loads the engine's own scripts	src/game/engine/game_object.cpp	game_start_0010D6B8	
+0010DF68	3168	136		844	engine	high	class 00798B40: sets its vtable	src/game/engine/game_object.cpp	game_new_0010DF68	
+0010EBC8	3236	104		844	engine	high	class 00798B40: sets its vtable	src/game/engine/game_object.cpp		
 0010F86C	816	20			unknown	none	no evidence			
 0010FB9C	192				unknown	none	no evidence			
 0010FC5C	188	4			unknown	none	no evidence			
@@ -726,7 +726,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001151EC	12	4	returns constant	890	graphics-engine	high	file 890: reads its variable 0079A088			
 001151F8	108				unknown	none	no evidence			
 00115264	12	4	returns constant	692	samus	high	file 692: reads its variable 0078FC2C			
-00115270	124	20			unknown	none	no evidence			
+00115270	124	20			unknown	none	no evidence	src/game/engine/game_modes.cpp	mode_new_IngameMode_00115270	
 001152EC	240	8			unknown	none	no evidence			
 001153DC	612	44			engine	weak	related code 0.64, strength 1.5: callers			
 00115640	40	4			unknown	none	no evidence			
@@ -742,17 +742,17 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00115CF0	12	4	returns constant	613	bosses	high	file 613: reads its variable 0078C6EC			
 00115CFC	12	4	returns constant	107	enemies	high	file 107: reads its variable 00779C10			
 00115D08	12	4	returns constant	901	enemies	high	file 901: reads its variable 0079A700			
-00115D14	472	28			unknown	none	no evidence			
+00115D14	472	28			unknown	none	no evidence	src/game/engine/game_modes.cpp	mode_new_CreditsMode_00115D14	
 00115EEC	12	4	returns constant	379	enemies	high	file 379: reads its variable 00783DC8			
-00115EF8	776	12			unknown	none	no evidence			
+00115EF8	776	12			unknown	none	no evidence	src/game/engine/game_object.cpp	game_step_0010C688	
 00116200	312	24			unknown	none	no evidence			
 00116338	280	8			unknown	none	no evidence			
 00116450	2144	200			world	high	read: loads a scenario			
 00116CB0	4460	260		59	engine	high	file 59: reads its variable 00709518			
 00117E1C	12	4	returns constant	399	bosses	high	file 399: reads its variable 007849F4			
 00117E28	12	4	returns constant	786	enemies	high	file 786: reads its variable 007937C4			
-00117E34	152	24			unknown	none	no evidence			
-00117ECC	92	24			unknown	none	no evidence			
+00117E34	152	24			unknown	none	no evidence	src/game/engine/game_modes.cpp	mode_new_LoadingMode_00117E34	
+00117ECC	92	24			unknown	none	no evidence	src/game/engine/game_modes.cpp	mode_new_MapMenuMode_00117ECC	
 00117F28	12	4	returns constant	529	bosses	high	file 529: reads its variable 0078975C			
 00117F34	13464	580		27	samus	high	file 27: reads its variable 00770AA0			
 0011B3CC	12104	1152			samus	high	read: loads the beam and missile effects			
@@ -926,12 +926,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0011EC90	12	4	returns constant	161	enemies	high	file 161: reads its variable 0077C414			
 0011EC9C	12	4	returns constant	775	samus	high	file 775: reads its variable 007931A4			
 0011ECA8	12	4	returns constant	154	enemies	high	file 154: reads its variable 0077C040			
-0011ECB4	196	28			unknown	none	no evidence			
+0011ECB4	196	28			unknown	none	no evidence	src/game/engine/game_modes.cpp	mode_new_CutsceneMode_0011ECB4	
 0011ED78	268	16			unknown	none	no evidence			
-0011EE84	192	20			unknown	none	no evidence			
+0011EE84	192	20			unknown	none	no evidence	src/game/engine/game_modes.cpp	mode_new_MainMenuMode_0011EE84	
 0011EF44	12	4	returns constant	696	samus	high	file 696: reads its variable 0078FFFC			
 0011EF50	12	4	returns constant	697	samus	high	file 697: reads its variable 00790110			
-0011EF5C	136	20			unknown	none	no evidence			
+0011EF5C	136	20			unknown	none	no evidence	src/game/engine/game_modes.cpp	mode_new_RecoveryMode_0011EF5C	
 0011EFE4	12	4	returns constant	561	bosses	high	file 561: reads its variable 0078A9B0			
 0011EFF0	12	4	returns constant	700	samus	high	file 700: reads its variable 0079038C			
 0011EFFC	12	4	returns constant	633	bosses	high	file 633: reads its variable 0078D474			
@@ -948,8 +948,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0011F080	12	4	returns constant	689	samus	high	file 689: reads its variable 0078F9B8			
 0011F08C	12	4	returns constant	453	enemies	high	file 453: reads its variable 0078694C			
 0011F098	12	4	returns constant	794	samus	high	file 794: reads its variable 00793C00			
-0011F0A4	92	24			unknown	none	no evidence			
-0011F100	128	24			unknown	none	no evidence			
+0011F0A4	92	24			unknown	none	no evidence	src/game/engine/game_modes.cpp	mode_new_IngameMenuMode_0011F0A4	
+0011F100	128	24			unknown	none	no evidence	src/game/engine/game_modes.cpp	mode_new_IntroLogosMode_0011F100	
 0011F180	12	4	returns constant	693	samus	high	file 693: reads its variable 0078FD38			
 0011F18C	12	4	returns constant	118	graphics-engine	high	file 118: reads its variable 0077A128			
 0011F198	12	4	returns constant	925	engine	high	file 925: reads its variable 0079BA8C			
@@ -1552,7 +1552,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001285BC	20	4			unknown	none	no evidence			
 001285D0	20	4			unknown	none	no evidence			
 001285E4	112	12			unknown	none	no evidence	src/game/file/devices.cpp	file_devices device_requests	
-00128654	92				engine	weak	related code 1.00, strength 1.5: callers			
+00128654	92				engine	weak	related code 1.00, strength 1.5: callers	src/game/engine/easing.cpp	easing_step_00128654 game_step_0010C688	
 001286B0	308	4			unknown	none	no evidence			
 001287E4	452	12			lua	weak	related code 0.85, strength 2.1: callers			
 001289A8	12				unknown	none	no evidence			
@@ -1632,7 +1632,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0012DC74	48				unknown	none	no evidence			
 0012DCA4	104	4			unknown	none	no evidence			
 0012DD0C	92	4			engine	weak	related code 0.82, strength 1.5: callers			
-0012DD68	112				engine	weak	related code 0.75, strength 1.5: callers			
+0012DD68	112				engine	weak	related code 0.75, strength 1.5: callers	src/game/engine/game_object.cpp	game_start_0010D6B8	
 0012DDD8	52	8			sdk	weak	related code 0.69, strength 1.0: neighbors			
 0012DE0C	28				sdk	high	makes a system call			
 0012DE28	48				sdk	high	makes a system call			
@@ -1662,12 +1662,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0012F2FC	496	8			unknown	none	no evidence			
 0012F4EC	32				world	weak	related code 1.00, strength 1.8: callers, neighbors			
 0012F50C	700	4			unknown	none	no evidence			
-0012F7C8	44				unknown	none	no evidence			
+0012F7C8	44				unknown	none	no evidence	src/game/engine/game_object.cpp	game_ask_for_mode_0012F7C8 game_step_0010C688 game_change_mode_001302DC	
 0012F7F4	508	76			unknown	none	no evidence			
 0012F9F0	1752	208			world	high	read: starts a scenario			
-001300C8	12				unknown	none	no evidence			
+001300C8	12				unknown	none	no evidence	src/game/engine/game_object.cpp		
 001300D4	520	8			world	weak	related code 0.62, strength 0.8: neighbors			
-001302DC	360	44			unknown	none	no evidence			
+001302DC	360	44			unknown	none	no evidence	src/game/engine/game_object.cpp	game_change_mode_001302DC game_step_0010C688	
 00130444	548	68			world	weak	related code 0.69, strength 2.2: callers, neighbors			
 00130668	296	8			unknown	none	no evidence			
 00130790	7684	644			world	high	read: loads a scenario's files			
@@ -1685,7 +1685,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001339F0	12				samus	weak	related code 0.82, strength 1.5: callers			
 001339FC	60				samus	weak	related code 0.86, strength 1.5: callers			
 00133A38	68				samus	weak	related code 0.88, strength 1.5: callers			
-00133A7C	72	8			unknown	none	no evidence			
+00133A7C	72	8			unknown	none	no evidence	src/game/engine/game_modes.cpp	mode_new_IngameMode_00115270	
 00133AC4	80				engine	weak	related code 0.93, strength 1.7: callers, neighbors			
 00133B14	80				engine	weak	related code 0.93, strength 1.8: callers, neighbors			
 00133B64	104				engine	weak	related code 0.94, strength 1.8: callers, neighbors			
@@ -1780,7 +1780,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0013B984	104				engine	weak	related code 0.91, strength 2.4: callers	src/game/file/devices.cpp	file_devices device_requests	
 0013B9EC	1872	8			unknown	none	no evidence	src/game/data/pack_files.cpp	packs device_requests	
 0013C13C	256				unknown	none	no evidence			
-0013C23C	700	44			unknown	none	no evidence			
+0013C23C	700	44			unknown	none	no evidence	src/game/engine/easing.cpp	follow_curve_0013C23C	
 0013C4F8	52				unknown	none	no evidence	src/game/input/input_devices.cpp	input_steps	
 0013C52C	44				unknown	none	no evidence	src/game/input/input_devices.cpp	input_steps	
 0013C558	176	12			engine	weak	related code 1.00, strength 1.5: callers			
@@ -1852,7 +1852,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00140540	168	12		850	world	high	class 00798EF8: constructor			
 001405E8	72	4		850	world	high	class 00798EF8: vtable			
 00140630	112				world	weak	related code 0.69, strength 1.0: neighbors			
-001406A0	44				unknown	none	no evidence			
+001406A0	44				unknown	none	no evidence	src/game/engine/game_object.cpp		
 001406CC	428	336			unknown	none	no evidence			
 00140878	108	4			graphics-engine	weak	related code 0.64, strength 0.9: callers			
 001408E4	12				engine	weak	related code 0.88, strength 1.5: callers			
@@ -1912,7 +1912,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001437CC	236	12		851	samus	high	file 851: reads its variable 00758AA4			
 001438B8	96	4			unknown	none	no evidence			
 00143918	328	56			unknown	none	no evidence			
-00143A60	1112	28			unknown	none	no evidence			
+00143A60	1112	28			unknown	none	no evidence	src/game/engine/game_object.cpp	game_end_slow_motion_00143A60 game_step_0010C688	
 00143EB8	668	44			gui	weak	related code 0.64, strength 0.9: callers			
 00144154	312	20			unknown	none	no evidence			
 0014428C	848	16			unknown	none	no evidence			
@@ -2052,7 +2052,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00151808	24				unknown	none	no evidence			
 00151820	172	8			unknown	none	no evidence			
 001518CC	60	8			bosses	weak	related code 0.77, strength 1.7: callers			
-00151908	116	8			unknown	none	no evidence			
+00151908	116	8			unknown	none	no evidence	src/game/engine/easing.cpp	easing_start_00151908 game_step_0010C688	
 0015197C	8				gui	weak	related code 0.69, strength 2.3: callers			00151984
 00151984	1804	100			sdk	high	makes a system call			
 00152090	80	4			gui	weak	related code 0.63, strength 1.9: callers			
@@ -2747,7 +2747,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001801E8	228	4			unknown	none	no evidence			
 001802CC	20				unknown	none	no evidence			
 001802E0	1788	80			unknown	none	no evidence			
-001809DC	88	8			graphics-engine	weak	related code 0.63, strength 2.2: callers, neighbors			
+001809DC	88	8			graphics-engine	weak	related code 0.63, strength 2.2: callers, neighbors	src/game/engine/game_object.cpp	game_ease_speed_001809DC	
 00180A34	116				graphics-engine	likely	called only by 001668C8 and what it calls			
 00180AA8	124	20		866	graphics-engine	high	class 00799590: sets its vtable			
 00180B24	328				unknown	none	no evidence			
@@ -3260,7 +3260,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A53BC	228				graphics-engine	likely	called only by 001668C8 and what it calls			
 001A54A0	136	8			unknown	none	no evidence			
 001A5528	224				unknown	none	no evidence			
-001A5608	76				unknown	none	no evidence			
+001A5608	76				unknown	none	no evidence	src/game/engine/game_object.cpp		
 001A5654	16				unknown	none	no evidence			
 001A5664	172	4			unknown	none	no evidence			
 001A5710	272	8			unknown	none	no evidence			
@@ -6111,7 +6111,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0024EF90	16			692	samus	high	class 0078FC2C: vtable			
 0024EFA0	268	28			samus	weak	related code 0.72, strength 1.2: neighbors			
 0024F0AC	4				samus	weak	related code 1.00, strength 0.7: neighbors			
-0024F0B0	180	8			unknown	none	no evidence			
+0024F0B0	180	8			unknown	none	no evidence	src/game/engine/game_modes.cpp	mode_toggle_pause_IngameMode_0024F0B0	
 0024F164	4				unknown	none	no evidence			
 0024F168	212	52			gui	weak	related code 0.78, strength 2.4: callers			
 0024F23C	1104	140			unknown	none	no evidence			
@@ -6120,12 +6120,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0024FD90	3056	140		929	gui	likely	file 929: reads its variable 0075FF58			
 00250980	388	8			gui	likely	related code 0.89, strength 2.3: neighbors, callers			
 00250B04	416	84			gui	weak	related code 0.73, strength 1.5: neighbors			
-00250CA4	8				gui	weak	related code 1.00, strength 1.5: neighbors			
+00250CA4	8				gui	weak	related code 1.00, strength 1.5: neighbors	src/game/engine/game_modes.cpp		
 00250CAC	1872	76			gui	high	read: the in-game menu			
 002513FC	844	48			gui	weak	related code 0.66, strength 2.0: neighbors, callees			
 00251748	516	88			unknown	none	no evidence			
 0025194C	676	80			unknown	none	no evidence			
-00251BF0	48	4			unknown	none	no evidence			
+00251BF0	48	4			unknown	none	no evidence	src/game/engine/game_modes.cpp	mode_is_paused_IngameMode_00251BF0	
 00251C20	100	24			lua	weak	related code 0.88, strength 1.5: callers			
 00251C84	608	104			gui	weak	related code 0.80, strength 2.5: callees, neighbors			
 00251EE4	180	8			unknown	none	no evidence			
@@ -6338,8 +6338,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0025D61C	32	4		117	graphics-engine	high	class 0077A0A8: vtable			
 0025D63C	1504	32			unknown	none	no evidence			
 0025DC1C	412	4			gui	weak	related code 0.78, strength 1.8: callers, neighbors			
-0025DDB8	12				gui	weak	related code 0.85, strength 1.8: vtable, neighbors			
-0025DDC4	8				unknown	none	no evidence			
+0025DDB8	12				gui	weak	related code 0.85, strength 1.8: vtable, neighbors	src/game/engine/game_modes.cpp	mode_set_up_CreditsMode_0025DDB8	
+0025DDC4	8				unknown	none	no evidence	src/game/engine/game_modes.cpp		
 0025DDCC	1304	20			gui	weak	related code 0.67, strength 2.8: callers, neighbors, shared data			
 0025E2E4	832	24		926	gui	high	file 926: reads its variable 0075FA04			
 0025E624	360	36		926	gui	high	file 926: between 0025E2E4 and 0025E95C			
@@ -6366,7 +6366,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00262E98	896	56		926	gui	high	file 926: reads its variable 0079BB18			
 00263218	1812	148		926	gui	high	file 926: reads its variable 0079BC4C			
 0026392C	496	64		926	gui	high	file 926: between 00263218 and 00263B24			
-00263B1C	8			926	gui	high	file 926: between 00263218 and 00263B24			
+00263B1C	8			926	gui	high	file 926: between 00263218 and 00263B24	src/game/engine/game_modes.cpp		
 00263B24	2932	236		926	gui	high	file 926: reads its variable 0079BB88			
 00264698	4				gui	weak	related code 0.75, strength 1.0: neighbors			
 0026469C	16				gui	weak	related code 0.80, strength 2.0: vtable, neighbors			
@@ -6420,14 +6420,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0026BA44	368	24		913	graphics-engine	high	class 0079AEA8: constructor			
 0026BBB4	16			913	graphics-engine	high	class 0079AEA8: vtable			
 0026BBC4	796	16		913	graphics-engine	high	class 0079AEA8: vtable			
-0026BEE0	48	12			graphics-engine	weak	related code 0.69, strength 1.0: neighbors			
+0026BEE0	48	12			graphics-engine	weak	related code 0.69, strength 1.0: neighbors	src/game/engine/game_object.cpp	game_keep_speed_0026BEE0	
 0026BF10	524	20			gui	weak	related code 0.75, strength 1.5: callers			
 0026C11C	532	20			unknown	none	no evidence			
 0026C330	908	52			gui	weak	related code 0.65, strength 2.3: callers			
-0026C6BC	104	8			lua	weak	related code 0.88, strength 1.5: callers			
+0026C6BC	104	8			lua	weak	related code 0.88, strength 1.5: callers	src/game/engine/game_object.cpp	game_set_speed_for_0026C6BC	
 0026C724	1584	96			graphics-engine	weak	related code 0.67, strength 3.0: callees, neighbors			
 0026CD54	64	12			gui	weak	related code 0.64, strength 2.4: callers, shared data			
-0026CD94	20	4			unknown	none	no evidence			
+0026CD94	20	4			unknown	none	no evidence	src/game/engine/game_object.cpp	game_give_back_speed_0026CD94	
 0026CDA8	220	4			unknown	none	no evidence			
 0026CE84	584	8			enemies	weak	related code 1.00, strength 1.5: callers			
 0026D0CC	112				samus	weak	related code 1.00, strength 1.5: callers			
@@ -6441,7 +6441,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0026D768	832	52			unknown	none	no evidence			
 0026DAA8	56	8			graphics-engine	weak	related code 1.00, strength 1.5: callers			
 0026DAE0	188	36			unknown	none	no evidence			
-0026DB9C	56				unknown	none	no evidence			
+0026DB9C	56				unknown	none	no evidence	src/game/engine/game_object.cpp	game_ease_speed_for_0026DB9C	
 0026DBD4	1048	36			unknown	none	no evidence			
 0026DFEC	148				unknown	none	no evidence			
 0026E080	104	12			unknown	none	no evidence			
@@ -6449,8 +6449,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0026E2D4	504	8			lua	weak	related code 0.69, strength 1.5: callers			
 0026E4CC	440	8			unknown	none	no evidence			
 0026E684	528	8			unknown	none	no evidence			
-0026E894	124				graphics-engine	weak	related code 1.00, strength 1.8: callers			
-0026E910	72				lua	weak	related code 0.92, strength 1.8: callers			
+0026E894	124				graphics-engine	weak	related code 1.00, strength 1.8: callers	src/game/engine/game_object.cpp	game_set_free_camera_stops_time_0026E894	
+0026E910	72				lua	weak	related code 0.92, strength 1.8: callers	src/game/engine/game_object.cpp	game_call_at_slow_motion_end_0026E910	
 0026E958	216	28			unknown	none	no evidence			
 0026EA30	1424	96			lua	weak	related code 0.71, strength 1.8: callers			
 0026EFC0	180				unknown	none	no evidence			
@@ -6463,7 +6463,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0026F728	104				unknown	none	no evidence			
 0026F790	384	12			lua	weak	related code 0.75, strength 1.5: callers			
 0026F910	240	8			lua	weak	related code 0.82, strength 1.5: callers			
-0026FA00	60	4			lua	weak	related code 0.86, strength 1.5: callers			
+0026FA00	60	4			lua	weak	related code 0.86, strength 1.5: callers	src/game/engine/game_object.cpp	game_take_back_mode_request_0026FA00	
 0026FA3C	108	4			unknown	none	no evidence			
 0026FAA8	132	8			lua	weak	related code 0.79, strength 1.4: callers			
 0026FB2C	860	100			unknown	none	no evidence			
@@ -6519,14 +6519,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0027241C	716	12		786	enemies	high	file 786: between 00271F2C and 002726E8			
 002726E8	16			786	enemies	high	class 007937C4: vtable			
 002726F8	4				enemies	weak	related code 1.00, strength 1.0: neighbors			
-002726FC	28				unknown	none	no evidence			
+002726FC	28				unknown	none	no evidence	src/game/engine/game_modes.cpp	mode_toggle_pause_LoadingMode_002726FC	
 00272718	4				unknown	none	no evidence			
 0027271C	584	52			unknown	none	no evidence			
 00272964	80	4			lua	weak	related code 0.88, strength 1.5: callers			
 002729B4	188	20			unknown	none	no evidence			
 00272A70	140	20			unknown	none	no evidence			
 00272AFC	216	12			unknown	none	no evidence			
-00272BD4	8				unknown	none	no evidence			
+00272BD4	8				unknown	none	no evidence	src/game/engine/game_modes.cpp	mode_is_paused_LoadingMode_00272BD4	
 00272BDC	116	12			unknown	none	no evidence			
 00272C50	1464	168			world	weak	related code 0.88, strength 1.8: callers			
 00273208	20				world	weak	related code 0.82, strength 1.5: callers			
@@ -6537,16 +6537,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002733DC	900	56		866	graphics-engine	high	file 866: reads its variable 00799590			
 00273760	44	4		866	graphics-engine	high	class 00799590: vtable			
 0027378C	4				graphics-engine	weak	related code 0.75, strength 1.0: neighbors			
-00273790	8				unknown	none	no evidence			
+00273790	8				unknown	none	no evidence	src/game/engine/game_modes.cpp		
 00273798	4				gui	weak	related code 0.75, strength 1.0: neighbors			
 0027379C	68	12			gui	likely	related code 0.91, strength 2.6: callers			
 002737E0	104	36			gui	weak	related code 1.00, strength 1.0: neighbors			
 00273848	8				unknown	none	no evidence			
-00273850	8				unknown	none	no evidence			
+00273850	8				unknown	none	no evidence	src/game/engine/game_modes.cpp		
 00273858	308	56			unknown	none	no evidence			
 0027398C	228	40			unknown	none	no evidence			
 00273A70	712	88			unknown	none	no evidence			
-00273D38	8				unknown	none	no evidence			
+00273D38	8				unknown	none	no evidence	src/game/engine/game_modes.cpp		
 00273D40	36	4			bosses	weak	related code 1.00, strength 1.0: neighbors			
 00273D64	76	4	create	529	bosses	high	class 0078975C: create			
 00273DB0	4		fields	529	bosses	high	class 0078975C: fields			
@@ -7789,29 +7789,29 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002A653C	16			154	enemies	high	class 0077C040: vtable			
 002A654C	4			154	enemies	high	class 0077C040: vtable			
 002A6550	4				enemies	weak	related code 1.00, strength 1.0: neighbors			
-002A6554	28				unknown	none	no evidence			
-002A6570	124	4			unknown	none	no evidence			
+002A6554	28				unknown	none	no evidence	src/game/engine/game_modes.cpp	mode_toggle_pause_CutsceneMode_002A6554	
+002A6570	124	4			unknown	none	no evidence	src/game/engine/game_modes.cpp	game_step_0010C688	
 002A65EC	568	64			unknown	none	no evidence			
 002A6824	184	52			lua	weak	related code 0.85, strength 1.9: callers			
 002A68DC	916	136			unknown	none	no evidence			
 002A6C70	424	84			unknown	none	no evidence			
 002A6E18	292	20			unknown	none	no evidence			
-002A6F3C	8				unknown	none	no evidence			
+002A6F3C	8				unknown	none	no evidence	src/game/engine/game_modes.cpp	mode_is_paused_CutsceneMode_002A6F3C	
 002A6F44	1036	104			unknown	none	no evidence			
 002A7350	556	68			unknown	none	no evidence			
 002A757C	156	12			unknown	none	no evidence			
 002A7618	420	8			unknown	none	no evidence			
 002A77BC	1052	60			graphics-engine	weak	related code 0.69, strength 1.0: callees			
 002A7BD8	4				unknown	none	no evidence			
-002A7BDC	4				unknown	none	no evidence			
-002A7BE0	4				unknown	none	no evidence			
-002A7BE4	4				unknown	none	no evidence			
-002A7BE8	4				unknown	none	no evidence			
-002A7BEC	8				unknown	none	no evidence			
-002A7BF4	4				unknown	none	no evidence			
+002A7BDC	4				unknown	none	no evidence	src/game/engine/game_modes.cpp		
+002A7BE0	4				unknown	none	no evidence	src/game/engine/game_modes.cpp		
+002A7BE4	4				unknown	none	no evidence	src/game/engine/game_modes.cpp		
+002A7BE8	4				unknown	none	no evidence	src/game/engine/game_modes.cpp		
+002A7BEC	8				unknown	none	no evidence	src/game/engine/game_modes.cpp		
+002A7BF4	4				unknown	none	no evidence	src/game/engine/game_modes.cpp		
 002A7BF8	64	4			unknown	none	no evidence			
-002A7C38	4				unknown	none	no evidence			
-002A7C3C	4				unknown	none	no evidence			
+002A7C38	4				unknown	none	no evidence	src/game/engine/game_modes.cpp		
+002A7C3C	4				unknown	none	no evidence	src/game/engine/game_modes.cpp		
 002A7C40	32	4			unknown	none	no evidence			
 002A7C60	28	4			unknown	none	no evidence			
 002A7C7C	36				lua	weak	related code 0.75, strength 1.5: callers			
@@ -7876,9 +7876,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002AD938	616	56		691	samus	high	class 0078FBA0: constructor			
 002ADBA0	16			691	samus	high	class 0078FBA0: vtable			
 002ADBB0	628	12		691	samus	high	class 0078FBA0: vtable			
-002ADE24	36	4			samus	weak	related code 0.80, strength 1.0: neighbors			
-002ADE48	8				unknown	none	no evidence			
-002ADE50	36	24			unknown	none	no evidence			
+002ADE24	36	4			samus	weak	related code 0.80, strength 1.0: neighbors	src/game/engine/game_modes.cpp	mode_set_up_MainMenuMode_002ADE24	
+002ADE48	8				unknown	none	no evidence	src/game/engine/game_modes.cpp		
+002ADE50	36	24			unknown	none	no evidence	src/game/engine/game_modes.cpp	game_step_0010C688	
 002ADE74	64	12			unknown	none	no evidence			
 002ADEB4	76				gui	likely	related code 0.93, strength 2.6: callers, callees			
 002ADF00	16	4			gui	weak	related code 1.00, strength 1.0: neighbors			
@@ -7889,7 +7889,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002AEFBC	248	12			unknown	none	no evidence			
 002AF0B4	904	132			unknown	none	no evidence			
 002AF43C	280	32			unknown	none	no evidence			
-002AF554	8				unknown	none	no evidence			
+002AF554	8				unknown	none	no evidence	src/game/engine/game_modes.cpp		
 002AF55C	164	52			unknown	none	no evidence			
 002AF600	152	4			samus	weak	related code 1.00, strength 1.0: neighbors			
 002AF698	212	40	create	696	samus	high	class 0078FFFC: create			
@@ -7920,12 +7920,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002B17E8	832	52		697	samus	high	class 00790110: vtable			
 002B1B28	4			697	samus	high	class 00790110: vtable			
 002B1B2C	16			697	samus	high	class 00790110: vtable			
-002B1B3C	4				samus	weak	related code 1.00, strength 1.0: neighbors			
-002B1B40	8				unknown	none	no evidence			
+002B1B3C	4				samus	weak	related code 1.00, strength 1.0: neighbors	src/game/engine/game_modes.cpp		
+002B1B40	8				unknown	none	no evidence	src/game/engine/game_modes.cpp		
 002B1B48	876	80			unknown	none	no evidence			
 002B1EB4	148	4			unknown	none	no evidence			
-002B1F48	4				unknown	none	no evidence			
-002B1F4C	8				unknown	none	no evidence			
+002B1F48	4				unknown	none	no evidence	src/game/engine/game_modes.cpp		
+002B1F4C	8				unknown	none	no evidence	src/game/engine/game_modes.cpp		
 002B1F54	76	4			bosses	weak	related code 1.00, strength 1.0: neighbors			
 002B1FA0	108	8	create	561	bosses	high	class 0078A9B0: create			
 002B200C	4		fields	561	bosses	high	class 0078A9B0: fields			
@@ -8407,15 +8407,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002D7010	4			782	samus	high	class 007935A0: vtable			002D7014
 002D7014	76	4		794	samus	high	class 00793C00: vtable			
 002D7060	4				samus	weak	related code 1.00, strength 1.0: neighbors			
-002D7064	8				unknown	none	no evidence			
+002D7064	8				unknown	none	no evidence	src/game/engine/game_modes.cpp		
 002D706C	4				unknown	none	no evidence			
 002D7070	116	36			unknown	none	no evidence			
 002D70E4	8				lua	weak	related code 0.88, strength 1.5: callers			
-002D70EC	8				unknown	none	no evidence			
+002D70EC	8				unknown	none	no evidence	src/game/engine/game_modes.cpp		
 002D70F4	404	60			unknown	none	no evidence			
 002D7288	232	36			unknown	none	no evidence			
 002D7370	652	84			unknown	none	no evidence			
-002D75FC	8				unknown	none	no evidence			
+002D75FC	8				unknown	none	no evidence	src/game/engine/game_modes.cpp		
 002D7604	36	4			samus	weak	related code 1.00, strength 1.0: neighbors			
 002D7628	8			706	samus	high	class 00790890: vtable			
 002D7630	156	48		706	samus	high	class 00790890: vtable			
@@ -8443,14 +8443,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002D9EBC	496	52			samus	weak	related code 0.64, strength 1.0: neighbors			
 002DA0AC	56	8			unknown	none	no evidence			
 002DA0E4	1004	196			unknown	none	no evidence			
-002DA4D0	8				unknown	none	no evidence			
-002DA4D8	36	24			unknown	none	no evidence			
+002DA4D0	8				unknown	none	no evidence	src/game/engine/game_modes.cpp		
+002DA4D8	36	24			unknown	none	no evidence	src/game/engine/game_modes.cpp	game_step_0010C688	
 002DA4FC	92	64			unknown	none	no evidence			
 002DA558	136	12			unknown	none	no evidence			
 002DA5E0	604	92			unknown	none	no evidence			
 002DA83C	312	52			gui	weak	related code 1.00, strength 1.3: callees, neighbors			
 002DA974	88	8			unknown	none	no evidence			
-002DA9CC	8				gui	weak	related code 1.00, strength 1.0: neighbors			
+002DA9CC	8				gui	weak	related code 1.00, strength 1.0: neighbors	src/game/engine/game_modes.cpp		
 002DA9D4	2248	148			gui	high	read: the splash screens			
 002DB29C	16				gui	weak	related code 0.86, strength 1.0: neighbors			
 002DB2AC	280	4			unknown	none	no evidence			

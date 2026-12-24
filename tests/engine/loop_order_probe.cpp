@@ -15,6 +15,8 @@
 #include "game/engine/frame_counts.h"
 #include "game/engine/frame_steps.h"
 #include "game/engine/game_clock.h"
+#include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
 #include "game/engine/main_loop.h"
 #include "game/engine/system_steps.h"
 #include "game/input/input_devices.h"
@@ -79,7 +81,7 @@ void set_layer_player_position(unsigned layer, const Vector3& p) { called("set_l
 bool loading_screen_is_active() { called("loading_screen_is_active"); return answer("screen"); }
 void collect_script_garbage() { called("collect_script_garbage"); }
 void gate_menu_input(float) { called("gate_menu_input"); }
-bool drawing_is_held() { return answer("held"); }
+bool cutscene_is_loading() { return answer("held"); }
 bool game_is_paused() { called("game_is_paused"); return answer("paused"); }
 bool free_camera_stops_time() { return answer("free"); }
 bool pause_lets_drawing_move() { called("pause_lets_drawing_move"); return answer("moves"); }

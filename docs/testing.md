@@ -221,6 +221,9 @@ an `Addition` (`tests/harness/additions.py`) with a hook on the original's side 
 `additions=[Clock()]`. What a case says by name (`Case(now=5)`) reaches it as `case.given`, and what it saw on each side is
 compared. Put it in a file of its own beside its tests: the whole file counts for the tests that name it, and for no others.
 
+`tests/engine/calls.py` is one for a function that calls much that isn't ported: each such call becomes a note on both sides, and the notes are
+compared, so their order is.
+
 What a differential test can't do yet: doubles as arguments, and more than 16 floats.
 `tests/data/test_packs.py` is older than the two additions above and answers the allocator and the names for itself.
 

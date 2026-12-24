@@ -1,0 +1,63 @@
+"""The nine modes against the original's: how each is made, and their short functions."""
+import itertools
+
+from engine.game_object_calls import CAMERA, CONTROLLER_CLASS, FREE_CAMERA, tested, text
+from harness.differential import Case, Object
+
+NONE = [None] * 4
+KEEPS = {a: lambda calls: calls.reg("r0") for a in (0x13389C, 0x140934)}   # the main menu's blackboards
+CREATED = {"IngameMode": 0x115270, "MainMenuMode": 0x11EE84, "IngameMenuMode": 0x11F0A4, "MapMenuMode": 0x117ECC,
+           "CutsceneMode": 0x11ECB4,
+           "CreditsMode": 0x115D14, "IntroLogosMode": 0x11F100, "RecoveryMode": 0x11EF5C, "LoadingMode": 0x117E34}
+
+
+def made(kind, address):
+    def cases(rng):
+        yield Case(Object(kind), *NONE)
+    cases.__name__ = f"mode_new_{kind}_{address:08X}"
+    tested(address, KEEPS if kind == "MainMenuMode" else {}, f"return new (g) {kind};", takes=("pointer",),
+           returns="pointer", before=None)(cases)
+
+
+for kind, address in CREATED.items():
+    made(kind, address)
+
+
+def short(address, kind, call, *, returns="void", calls=None, answers=({},), **members):
+    """A test of a mode's function without arguments, with every mix of the members' values."""
+    def cases(rng):
+        for values in itertools.product(*members.values()):
+            for given in answers:
+                yield Case(Object(kind, m_name=text("NAME"), **dict(zip(members, values))), *NONE, answers=given)
+    cases.__name__ = f"mode_{call.split('(')[0]}_{kind}_{address:08X}"
+    text_of_call = f"reinterpret_cast<{kind}*>(g)->{call};"
+    tested(address, calls or {}, text_of_call if returns == "void" else f"return {text_of_call}", takes=("pointer",),
+           returns=returns)(cases)
+
+
+BOTH = (0, 1)
+short(0x002A6554, "CutsceneMode", "toggle_pause()", returns="bool", m_paused=BOTH)
+short(0x002726FC, "LoadingMode", "toggle_pause()", returns="bool", m_paused=BOTH)
+short(0x002A6F3C, "CutsceneMode", "is_paused()", returns="bool", m_paused=BOTH)
+short(0x00272BD4, "LoadingMode", "is_paused()", returns="bool", m_paused=BOTH)
+short(0x002ADE24, "MainMenuMode", "set_up()", m_hears_start=BOTH, m48=(text("before"),))
+short(0x0025DDB8, "CreditsMode", "set_up()", m_hears_start=BOTH)
+
+MENUS = {0x0044A2FC: lambda calls: calls.given("menus_pause_game")}
+short(0x00251BF0, "IngameMode", "is_paused()", returns="bool", calls=MENUS, m_paused=BOTH,
+      answers=[{"menus_pause_game": [n]} for n in BOTH])
+
+
+def main_layer(calls):
+    calls.expect("last argument", calls.reg("r2"), 0)
+    calls.note(f"show_main_layer {calls.reg('r1')}")
+
+
+short(0x0024F0B0, "IngameMode", "toggle_pause()", returns="bool", m_paused=BOTH,
+      calls={**MENUS, 0x001802CC: lambda calls: CAMERA if calls.given("free_camera_has_controls") else 0,
+             0x001826E8: lambda calls: CAMERA,
+             CONTROLLER_CLASS: lambda calls: FREE_CAMERA, 0x0011F074: lambda calls: FREE_CAMERA if calls.given("other_camera") == 0 else 1,
+             0x005E1160: lambda calls: 2,          # neither shown nor hidden: ours is told every time
+             0x0019B2E4: main_layer},
+      answers=[{"menus_pause_game": [a], "free_camera_has_controls": [b], "other_camera": [c]} for a, b,
+               c in itertools.product(BOTH, repeat=3)])

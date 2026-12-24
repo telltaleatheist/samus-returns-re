@@ -4,6 +4,7 @@
 
 #include "game/engine/frame_steps.h"
 #include "game/engine/game_clock.h"
+#include "game/engine/game_object.h"
 
 namespace msr::game {
 

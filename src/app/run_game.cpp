@@ -7,6 +7,8 @@
 #include "crt/arm_float.h"
 #include "game/engine/frame.h"
 #include "game/engine/game_clock.h"
+#include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
 #include "game/engine/main_loop.h"
 #include "game/engine/system_steps.h"
 #include "game/input/input_devices.h"
@@ -54,6 +56,11 @@ RunResult run_game(uint32_t frames, PcInput& input) {
     game::GameClock clock;
     game::g_clock = &clock;
     clock.restart();
+    auto object = std::make_unique<game::GameObject>();
+    game::g_game = object.get();
+    object->start();
+    game::load_player_pack();
+    object->ask_for_mode(String("MAINMENU"));
     game::set_home_refused(game::show_home_refused);
     game::set_before_sleep(game::wait_for_save);
 
@@ -65,6 +72,11 @@ RunResult run_game(uint32_t frames, PcInput& input) {
         if (pacer.steps_taken() == frames)
             request_close();
     });
+    object->m_unload = 9;   // the end of the program (0x001091EC)
+    game::unload_all(object->m_unload);
+    object->end();
+    object.reset();
+    game::g_game = nullptr;
     game::g_clock = nullptr;
     game::g_input_queue = nullptr;
     game::g_prompt = nullptr;

@@ -193,6 +193,24 @@ Two things a port must not smooth over:
 - The mode's step uses the old `delta` in the step where the speed changes. The new speed counts from the next frame, through the clock.
 - After a change of mode in 10, the new mode's own step first runs a step later.
 
+### Easing
+
+An easing goes from one number to another in a time (0x151908 starts it, 0x128654 steps it). Its curve is a text, and each letter changes the value `x` that
+the one before left (0x13C23C). `x` starts as `t`, the share of the time that has passed. Without letters it is a straight line.
+
+| letter | `x` becomes |
+|---|---|
+| `2`, `a`, `q` | x², x² (2 - x), √x |
+| `i`, `z` | 1 - x, 2x - 1 |
+| `s`, `S` | a smooth start and end, and its reverse |
+| `o` | up to 1 and back: 2x, from the half on 2 - 2x |
+| `d` | 1.1x - 0.1, but 1 below 0.1 |
+| `I`, `O` | x (1 - t), x times `o` of t |
+| `P`, `C` | (2x - 1) (1 - t), (2x - 1) times `o` of t |
+| `r`, `R` | x times a random number from 0 to 1, x times one from -1 to 1 |
+
+At the end of the time, an `x` within 0.00001 of 0 or of 1 is made exactly that. Once the time is up, the easing stays at the value worked out at its start.
+
 ## 5. The nine modes
 
 The base (constructor 0x133A7C, vtable 0x6CCC3C) holds the name at +0x04 and six flags from +0x18. Virtual functions, by offset; the others are 0:
@@ -273,9 +291,17 @@ this game's (docs/discoveries.md). No file on the cartridge has the mode's name 
 "Own" is code that nothing else in the game uses, counted from the call table: it is what a story must port. Shared code below it comes on top, so
 these are lower limits. The call table misses calls through a pointer.
 
-**This story, about 15 KB:** the object, start, step, input and change (12.7 KB); slow motion (0x151908, 0x128654, 0x143A60, 0x1809DC, 0x26C6BC, 0x26DB9C,
+**Ported (`src/game/engine/game_object.*`, `game_modes.*`, `easing.*`):** the object, start, step, input and change (12.7 KB); slow motion (0x151908, 0x128654, 0x143A60, 0x1809DC, 0x26C6BC, 0x26DB9C,
 0x26E910, 0x26BEE0, 0x26CD94: 1.7 KB); the modes' base and their short functions (yes, no, their flag). Each mode's step, enter and leave is a hook until its story.
-`game_speed`, `step_game`, `game_is_paused`, `free_camera_stops_time`, `pause_lets_drawing_move` and `scenario_is_loading` then leave `frame_steps.h`.
+What they call that isn't ported is a named function in `game_steps.h` that does nothing or answers as the game does at rest. The modes' own work is in
+`mode_steps.cpp`, still empty.
+
+- The original keeps the modes in a linked list (+0x268); ours is a `std::vector` beside the object, in the same order.
+- The classes (0x11E3E0) and the balance file (0x133C60), which the start reads after the texts, are read before it: the program stops when they can't be.
+- Compared with the original (`tests/engine/test_game_object.py`, `test_game_modes.py`, `test_easing.py`): the making, the start, the step with its calls in
+  order, the change, asking, slow motion, and the modes' making and short functions. **Not compared:** the end (0x10D594) and the destructor (0x10EBC8).
+- The step reads members that ours doesn't keep, so what it does to them isn't compared: the player's handle (+0xFC), the list of cutscenes to load (+0x18AC,
+  which it also empties), the fades (+0x744, +0x75C, +0x78C, +0x7B4), +0x13D0, and the camera (+0x410) through 0x144CE8.
 
 | next story | own KB | waits for |
 |---|---|---|
