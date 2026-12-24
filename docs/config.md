@@ -20,11 +20,33 @@ fails instead of writing among a player's files.
 |---|---|---|
 | `[game] dump` | `''` | the player's dump, as a full path. `--dump` changes it once the dump is found to be right |
 
+| `[keyboard]` and `[gamepad]`: `a`, `b`, `x`, `y`, `l`, `r`, `zl`, `zr`, `start`, `select`, `up`, `down`, `left`, `right`, `circle_up` and so on, `second_up` and so on | see "Controls" | the keys and the gamepad's buttons that work each control, as a list on one line: `a = ['L', 'Space']`. `[]` is none |
+| `[gamepad] circle_pad` | `'left'` | the stick that is the Circle Pad, `'left'` or `'right'`. The other is the second stick |
+| `[gamepad] dead_zone` | 10 | percent of a stick's travel that counts as the middle, 0 to 90 |
+| `[gamepad] full_at` | 95 | percent of it that counts as all the way, 91 to 100 |
+| `[gamepad] trigger` | 40 | percent of a trigger's travel that presses it, 1 to 100 |
+
 - A setting that is missing takes its default. One the program doesn't know, or can't read, is named with its line number
   and skipped.
 - Changing a setting from the program rewrites that one value; other lines and comments stay as they are.
-- The program reads the part of TOML it uses: `[tables]`, `key = 'text'` or `"text"`, and `#` comments. In
+- The program reads the part of TOML it uses: `[tables]`, `key = 'text'` or `"text"`, whole numbers,
+  lists of texts on one line, and `#` comments. In
   `"double quotes"` a backslash starts an escape, so Windows paths are easier in `'single quotes'`.
+
+## Controls
+
+| Control | Key | Gamepad |
+|---|---|---|
+| A, B, X, Y | L, K, I, J | the right, bottom, top and left face button, by place and not by letter |
+| L, R | Q, E | the shoulder buttons |
+| ZL, ZR | U, O | the triggers |
+| START, SELECT | Return, Backspace | start, back |
+| D-pad | the arrow keys | the D-pad |
+| Circle Pad | W, A, S, D | the left stick |
+| the second stick | keypad 8, 4, 2, 6 | the right stick |
+
+Keys have SDL's names, gamepad buttons `south`, `east`, `west`, `north` or SDL's names. A name the program doesn't know is told with its line
+number and left out of the list. How they become the console's input: docs/input.md.
 
 ## Text
 

@@ -1,0 +1,92 @@
+// SPDX-License-Identifier: MIT
+// The PC's gamepads and keyboard as the console's buttons and sticks (docs/input.md, "On the PC"). The gamepad connected
+// first plays, and the keyboard always does.
+// The gamepads' handling and the sticks' scaling are adapted from the A Link Between Worlds rebuild's pad_input (MIT).
+#pragma once
+#include <SDL3/SDL.h>
+
+#include <array>
+#include <cstdint>
+#include <string>
+#include <vector>
+
+#include "game/input/input_source.h"
+#include "platform/input/controls.h"
+
+namespace msr {
+
+// A gamepad's buttons by SDL's number, then its two triggers.
+constexpr int kLeftTrigger = SDL_GAMEPAD_BUTTON_COUNT, kRightTrigger = kLeftTrigger + 1, kSourceCount = kRightTrigger + 1;
+constexpr int kNoSource = -1;
+int gamepad_source(const std::string& name);
+
+// Something held or not, shown to the game once a step. What was pressed and let go between two steps is held for one of
+// them, and what was let go and pressed again is let go for one, so no press is lost.
+class Latch {
+public:
+    void set(bool down) {
+        m_unseen_press |= down && !m_down;
+        m_down = down;
+    }
+    bool step() {
+        if (m_shown)
+            m_shown = m_down && !m_unseen_press;
+        else if (m_down || m_unseen_press)
+            m_shown = true, m_unseen_press = false;
+        return m_shown;
+    }
+
+private:
+    bool m_down = false, m_shown = false, m_unseen_press = false;
+};
+
+// A stick's position, each axis -1 to 1, as the console's -154 to 154 (kFarthest) along the same direction.
+constexpr int kFarthest = 154;
+void scale_stick(float x, float y, const ControlSettings& settings, int16_t* out_x, int16_t* out_y);
+
+class PcInput final : public game::InputSource {
+public:
+    explicit PcInput(const ControlSettings& settings);
+    ~PcInput() override;
+    PcInput(const PcInput&) = delete;
+    PcInput& operator=(const PcInput&) = delete;
+
+    bool start();                                  // SDL's gamepads; false when it has none to give, and the keyboard still works
+    void handle_event(const SDL_Event& event);     // keys, gamepads, and gamepads that come and go
+    void touch(bool down, float x, float y);       // on the lower screen, 320 by 240: for whoever shows it
+    void step();                                   // what happened up to now is what the game sees until the next step
+
+    bool has_second_stick() override { return true; }       // as a New 3DS
+    bool second_stick_answers() override { return true; }
+    bool newest_pad(game::PadSample* sample) override;
+    bool newest_pad_with_second_stick(game::PadSample* sample) override;
+    bool newest_touch(game::TouchSample* sample) override;
+    bool is_withheld() override { return false; }
+
+private:
+    void open(SDL_JoystickID id);
+    void close(SDL_JoystickID id);
+    void read_gamepad();     // the playing one's buttons and sticks as they are now
+    void refresh();          // the controls, from the keys and the buttons
+
+    struct Gamepad {
+        SDL_JoystickID id;
+        SDL_Gamepad* handle;
+    };
+
+    ControlSettings m_settings;
+    std::array<std::vector<SDL_Scancode>, kControlCount> m_keys_of;
+    std::array<std::vector<int>, kControlCount> m_sources_of;
+    std::vector<Gamepad> m_gamepads;   // in the order they connected: the first plays
+    std::array<bool, SDL_SCANCODE_COUNT> m_key_down{};
+    std::array<bool, kSourceCount> m_source_down{};
+    std::array<float, 4> m_axes{};     // the left stick, then the right one
+    std::array<Latch, kControlCount> m_controls;
+    Latch m_pen;
+    game::PadSample m_pad;
+    game::TouchSample m_touch;
+    uint16_t m_pen_x = 0, m_pen_y = 0;
+    bool m_started = false;
+};
+
+}  // namespace msr

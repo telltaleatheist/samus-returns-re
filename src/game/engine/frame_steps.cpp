@@ -7,8 +7,6 @@ float game_speed() { return 1.0f; }
 void step_sub_areas(float) {}
 void step_lighting(float) {}
 bool scenario_is_loading() { return false; }
-void step_prompt(float) {}
-void step_input(float) {}
 void begin_scene(bool) {}
 void drop_unused_resources(bool) {}
 void step_game(float) {}
@@ -24,5 +22,7 @@ bool pause_lets_drawing_move() { return false; }
 void prepare_drawing(float) {}
 void draw_scene() {}
 void present() {}
+
+void nothing_was_pressed() {}
 
 }  // namespace msr::game

@@ -2,6 +2,8 @@
 #pragma once
 #include <cstdint>
 
+#include "platform/input/pc_input.h"
+
 namespace msr {
 
 struct RunResult {
@@ -9,7 +11,8 @@ struct RunResult {
     float game_seconds;   // the game clock's total
 };
 
-// Runs the main loop for `frames` frames, at the speed the game runs, on the calling thread.
-RunResult run_game(uint32_t frames);
+// Runs the main loop for `frames` frames, at the speed the game runs, on the calling thread, which
+// must be the program's first (SDL's events come there).
+RunResult run_game(uint32_t frames, PcInput& input);
 
 }  // namespace msr

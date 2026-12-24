@@ -3,12 +3,14 @@
 #include <string>
 #include <vector>
 
+#include "platform/input/controls.h"
 #include "platform/text/strings.h"
 
 namespace msr {
 
 struct Settings {
     std::string dump;   // [game] dump: the player's dump, "" when none is chosen
+    ControlSettings controls;   // [keyboard] and [gamepad]
 };
 
 // Reads the file, writing the commented default one first when there is none. What is wrong in it goes to `problems`,

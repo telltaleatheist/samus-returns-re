@@ -1,0 +1,39 @@
+// The console's buttons and sticks as the player's settings name them, and which keys and gamepad buttons work them.
+// docs/config.md, "Controls".
+#pragma once
+#include <array>
+#include <string>
+#include <vector>
+
+namespace msr {
+
+enum Control {
+    kA, kB, kX, kY, kL, kR, kZL, kZR, kStart, kSelect, kUp, kDown, kLeft, kRight,
+    kCircleUp, kCircleDown, kCircleLeft, kCircleRight,     // the Circle Pad, pushed all the way
+    kSecondUp, kSecondDown, kSecondLeft, kSecondRight,     // the second stick, the same
+    kControlCount
+};
+
+struct ControlDefault {
+    const char* name;     // in settings.toml
+    const char* key;      // SDL's name of the key
+    const char* button;   // "" for none
+};
+extern const std::array<ControlDefault, kControlCount> kControls;
+
+struct ControlSettings {
+    using Names = std::array<std::vector<std::string>, kControlCount>;   // any one of them works the control
+    Names keys, buttons;
+    std::string circle_pad = "left";   // the gamepad's stick that is the Circle Pad; the other is the second stick
+    int dead_zone = 10;                // percent of a stick's travel that counts as the middle, 0 to 90
+    int full_at = 95;                  // percent of it that already counts as all the way, above the dead zone, to 100
+    int trigger = 40;                  // percent of a trigger's travel that presses it, 1 to 100
+
+    ControlSettings();                 // the defaults
+};
+
+bool is_key(const std::string& name);
+// "south", "east", "west", "north" by position, "lefttrigger", "righttrigger", or SDL's name of a gamepad's button.
+bool is_gamepad_button(const std::string& name);
+
+}  // namespace msr

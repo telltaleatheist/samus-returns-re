@@ -2,7 +2,10 @@
 
 #include <SDL3/SDL.h>
 
+#include <algorithm>
+#include <charconv>
 #include <optional>
+#include <set>
 
 #include "platform/fs/whole_file.h"
 
@@ -11,13 +14,44 @@ namespace {
 
 constexpr const char* kTable = "game";
 constexpr const char* kDump = "dump";
-constexpr const char* kDefaultFile =
+constexpr const char* kKeyboard = "keyboard";
+constexpr const char* kGamepad = "gamepad";
+constexpr const char* kCirclePad = "circle_pad";
+constexpr const char* kGameSection =
     "# Settings for the Metroid: Samus Returns rebuild. Delete a line, or this whole file, to go back to the default.\n"
     "\n"
     "[game]\n"
     "# Your own decrypted dump of the game (.3ds, .cci, .cxi or .cia), as a full path in 'single quotes'.\n"
     "# Starting the program with --dump changes it.\n"
     "dump = ''\n";
+constexpr const char* kKeyboardSection =
+    "\n"
+    "# The controls, named as on the console. Each takes a list, and any one in it works: a = ['L', 'Space']\n"
+    "# circle_ is the Circle Pad, second_ the right stick (a New 3DS's C-stick).\n"
+    "[keyboard]\n"
+    "# The names on a US keyboard: 'A', '1', 'Return', 'Left Shift', 'Space', 'Up', 'Keypad 8', and so on.\n";
+constexpr const char* kGamepadSection =
+    "\n"
+    "[gamepad]\n"
+    "# 'south', 'east', 'west', 'north' are the four face buttons by their place. Also 'dpup', 'dpdown', 'dpleft', 'dpright',\n"
+    "# 'leftshoulder', 'rightshoulder', 'lefttrigger', 'righttrigger', 'leftstick', 'rightstick' (pressed in), 'start', 'back',\n"
+    "# 'guide'.\n";
+constexpr const char* kStickSection =
+    "# The stick that is the Circle Pad, 'left' or 'right'. The other one is the second stick.\n"
+    "circle_pad = 'left'\n";
+
+struct NumberSetting {
+    const char* name;
+    const char* comment;
+    int ControlSettings::* value;
+    int least, most;
+};
+constexpr NumberSetting kNumbers[] = {
+    {"dead_zone", "How far a stick must go before it counts, in percent. The game has a dead zone of its own after this one.",
+     &ControlSettings::dead_zone, 0, 90},
+    {"full_at", "Where a stick counts as pushed all the way, in percent.", &ControlSettings::full_at, 91, 100},
+    {"trigger", "How far a trigger must go to count as pressed, in percent.", &ControlSettings::trigger, 1, 100},
+};
 
 bool read_file(const std::string& path, std::string* text) {
     std::vector<uint8_t> data;
@@ -78,6 +112,24 @@ std::string quoted(const std::string& text) {
     return out + '"';
 }
 
+std::string control_line(const char* name, const std::string& value) {
+    return std::string(name) + " = [" + (value.empty() ? "" : quoted(value)) + "]\n";
+}
+
+std::string default_file() {
+    const ControlSettings standard;
+    std::string text = std::string(kGameSection) + kKeyboardSection;
+    for (const ControlDefault& c : kControls)
+        text += control_line(c.name, c.key);
+    text += kGamepadSection;
+    for (const ControlDefault& c : kControls)
+        text += control_line(c.name, c.button);
+    text += kStickSection;
+    for (const NumberSetting& n : kNumbers)
+        text += std::string("# ") + n.comment + "\n" + n.name + " = " + std::to_string(standard.*n.value) + "\n";
+    return text;
+}
+
 struct Line {
     enum Kind { Nothing, Table, Value, Bad } kind = Nothing;
     std::string name;          // the table's, or the key's
@@ -120,6 +172,41 @@ Line read_line(const std::string& line) {
     return out;
 }
 
+// A ['list', 'of texts'] on one line, or one text alone.
+std::optional<std::vector<std::string>> read_list(const std::string& line, size_t at) {
+    const auto skip = [&] { at = std::min(line.find_first_not_of(" \t", at), line.size()); };
+    std::vector<std::string> out;
+    if (at >= line.size() || line[at] != '[') {
+        const auto text = read_quoted(line, &at);
+        if (!text || !only_comment(line, at))
+            return std::nullopt;
+        return std::vector{*text};
+    }
+    for (++at, skip(); at < line.size() && line[at] != ']'; skip()) {
+        const auto text = read_quoted(line, &at);
+        if (!text)
+            return std::nullopt;
+        out.push_back(*text);
+        skip();
+        if (at < line.size() && line[at] == ',')
+            ++at;
+        else if (at >= line.size() || line[at] != ']')
+            return std::nullopt;
+    }
+    if (at >= line.size() || !only_comment(line, at + 1))
+        return std::nullopt;
+    return out;
+}
+
+std::optional<int> read_number(const std::string& line, size_t at) {
+    int value = 0;
+    const char* const end = line.data() + line.size();
+    const auto [stopped, error] = std::from_chars(line.data() + at, end, value);
+    if (error != std::errc() || !only_comment(line, static_cast<size_t>(stopped - line.data())))
+        return std::nullopt;
+    return value;
+}
+
 // The file's lines, each without its line feed; a byte-order mark is dropped.
 std::vector<std::string> split(const std::string& text) {
     std::vector<std::string> lines;
@@ -131,12 +218,60 @@ std::vector<std::string> split(const std::string& text) {
     return lines;
 }
 
+const ControlDefault* control_named(const std::string& name) {
+    const auto at = std::find_if(kControls.begin(), kControls.end(), [&](const ControlDefault& c) { return name == c.name; });
+    return at == kControls.end() ? nullptr : &*at;
+}
+
+const NumberSetting* number_named(const std::string& name) {
+    const auto at = std::find_if(std::begin(kNumbers), std::end(kNumbers), [&](const NumberSetting& n) { return name == n.name; });
+    return at == std::end(kNumbers) ? nullptr : at;
+}
+
+bool is_control_setting(const std::string& table, const std::string& name) {
+    return (table == kKeyboard && control_named(name)) ||
+           (table == kGamepad && (control_named(name) || number_named(name) || name == kCirclePad));
+}
+
+// One line of [keyboard] or [gamepad]. A name in a list that isn't a key or a button is left out of it.
+void read_control(const std::string& line, const Line& read, const std::string& table, const std::string& at, ControlSettings* out,
+                  std::vector<Message>* problems) {
+    const std::string key = table + "." + read.name;
+    if (const ControlDefault* const control = control_named(read.name)) {
+        const auto list = read_list(line, read.value);
+        if (!list) {
+            problems->push_back({"settings.bad_list", {{"line", at}, {"key", key}}});
+            return;
+        }
+        const bool keyboard = table == kKeyboard;
+        std::vector<std::string>& names = (keyboard ? out->keys : out->buttons)[static_cast<size_t>(control - kControls.data())];
+        names.clear();
+        for (const std::string& name : *list) {
+            if (keyboard ? is_key(name) : is_gamepad_button(name))
+                names.push_back(name);
+            else
+                problems->push_back({keyboard ? "settings.no_such_key" : "settings.no_such_button", {{"line", at}, {"key", key}, {"name", name}}});
+        }
+    } else if (const NumberSetting* const number = number_named(read.name)) {
+        const auto value = read_number(line, read.value);
+        if (value && *value >= number->least && *value <= number->most)
+            out->*number->value = *value;
+        else
+            problems->push_back({"settings.bad_number", {{"line", at}, {"key", key}, {"least", std::to_string(number->least)},
+                                                         {"most", std::to_string(number->most)}}});
+    } else if (read.text && (*read.text == "left" || *read.text == "right")) {
+        out->circle_pad = *read.text;
+    } else {
+        problems->push_back({"settings.bad_side", {{"line", at}, {"key", key}}});
+    }
+}
+
 }  // namespace
 
 Settings load_settings(const std::string& path, std::vector<Message>* problems) {
     Settings settings;
     if (!SDL_GetPathInfo(path.c_str(), nullptr)) {
-        if (!write_file(path, kDefaultFile))
+        if (!write_file(path, default_file()))
             problems->push_back({"settings.not_written", {{"file", path}}});
         return settings;
     }
@@ -146,7 +281,7 @@ Settings load_settings(const std::string& path, std::vector<Message>* problems) 
         return settings;
     }
     std::string table;
-    bool have_dump = false;
+    std::set<std::string> seen;
     int number = 0;
     for (const std::string& line : split(text)) {
         const std::string at = std::to_string(++number);
@@ -157,17 +292,17 @@ Settings load_settings(const std::string& path, std::vector<Message>* problems) 
             problems->push_back({"settings.bad_line", {{"line", at}}});
         } else if (read.kind == Line::Value) {
             const std::string key = table.empty() ? read.name : table + "." + read.name;
-            if (table != kTable || read.name != kDump) {
+            const bool dump = table == kTable && read.name == kDump;
+            if (!dump && !is_control_setting(table, read.name))
                 problems->push_back({"settings.unknown_key", {{"line", at}, {"key", key}}});
-            } else if (have_dump) {
+            else if (!seen.insert(key).second)
                 problems->push_back({"settings.repeated_key", {{"line", at}, {"key", key}}});
-            } else {
-                have_dump = true;
-                if (read.text)
-                    settings.dump = *read.text;
-                else
-                    problems->push_back({"settings.bad_value", {{"line", at}, {"key", key}}});
-            }
+            else if (!dump)
+                read_control(line, read, table, at, &settings.controls, problems);
+            else if (read.text)
+                settings.dump = *read.text;
+            else
+                problems->push_back({"settings.bad_value", {{"line", at}, {"key", key}}});
         }
     }
     return settings;

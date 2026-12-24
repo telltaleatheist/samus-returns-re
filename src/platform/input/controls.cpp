@@ -1,0 +1,35 @@
+#include "platform/input/controls.h"
+
+#include <SDL3/SDL.h>
+
+#include "platform/input/pc_input.h"
+
+namespace msr {
+
+// The face buttons lie on the keyboard as they do on the console, and go by position on a gamepad.
+const std::array<ControlDefault, kControlCount> kControls = {{
+    {"a", "L", "east"}, {"b", "K", "south"}, {"x", "I", "north"}, {"y", "J", "west"},
+    {"l", "Q", "leftshoulder"}, {"r", "E", "rightshoulder"}, {"zl", "U", "lefttrigger"}, {"zr", "O", "righttrigger"},
+    {"start", "Return", "start"}, {"select", "Backspace", "back"},
+    {"up", "Up", "dpup"}, {"down", "Down", "dpdown"}, {"left", "Left", "dpleft"}, {"right", "Right", "dpright"},
+    {"circle_up", "W", ""}, {"circle_down", "S", ""}, {"circle_left", "A", ""}, {"circle_right", "D", ""},
+    {"second_up", "Keypad 8", ""}, {"second_down", "Keypad 2", ""}, {"second_left", "Keypad 4", ""}, {"second_right", "Keypad 6", ""},
+}};
+
+ControlSettings::ControlSettings() {
+    for (int i = 0; i < kControlCount; ++i) {
+        keys[i] = {kControls[i].key};
+        if (kControls[i].button[0])
+            buttons[i] = {kControls[i].button};
+    }
+}
+
+bool is_key(const std::string& name) {
+    return SDL_GetScancodeFromName(name.c_str()) != SDL_SCANCODE_UNKNOWN;
+}
+
+bool is_gamepad_button(const std::string& name) {
+    return gamepad_source(name) != kNoSource;
+}
+
+}  // namespace msr

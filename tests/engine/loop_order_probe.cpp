@@ -17,6 +17,8 @@
 #include "game/engine/game_clock.h"
 #include "game/engine/main_loop.h"
 #include "game/engine/system_steps.h"
+#include "game/input/input_devices.h"
+#include "game/input/prompt.h"
 #include "game/lua/script_garbage.h"
 #include "platform/clock/system_tick.h"
 #include "platform/system/close_request.h"

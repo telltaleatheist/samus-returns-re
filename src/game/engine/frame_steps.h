@@ -12,8 +12,6 @@ float game_speed();                            // the game object's +0x374: 1, l
 void step_sub_areas(float delta);              // 0x00146300
 void step_lighting(float delta);               // 0x00110718: the blend of the lights and the fog
 bool scenario_is_loading();                    // 0x001300C8, which the scripts know as IsLoadingScenario
-void step_prompt(float delta);                 // 0x00113760: hands on the answer of the object at *0x0076F308
-void step_input(float delta);                  // 0x001136C4
 void begin_scene(bool playing);                // 0x0013EFC8
 void drop_unused_resources(bool now);          // 0x0010FE58: when not now, 20 frames after the last load
 void step_game(float delta);                   // 0x0010C688
@@ -30,5 +28,8 @@ bool pause_lets_drawing_move();                // the game mode's vtable +0x24
 void prepare_drawing(float delta);             // 0x0012BAB0
 void draw_scene();                             // 0x0012BA84, which holds the view test (0x005827F4)
 void present();                                // 0x0012BB0C, without its wait (0x00156450): docs/main-loop.md
+
+// Called by InputQueue::hand_out (0x00135EFC).
+void nothing_was_pressed();                    // 0x00136214: when the camera is a CAnimatedCameraCtrl, calls its vtable +0x2C
 
 }  // namespace msr::game

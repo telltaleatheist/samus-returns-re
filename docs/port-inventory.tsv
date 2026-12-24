@@ -629,7 +629,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0011066C	172	20			engine	weak	related code 0.90, strength 1.5: callers			
 00110718	64	4			unknown	none	no evidence			
 00110758	76				unknown	none	no evidence			
-001107A4	72	12			engine	weak	related code 0.90, strength 1.5: callers			
+001107A4	72	12			engine	weak	related code 0.90, strength 1.5: callers	src/game/input/input_devices.cpp	input_steps	
 001107EC	92	4			unknown	none	no evidence			
 00110848	208	4			unknown	none	no evidence			
 00110918	1404	812			unknown	none	no evidence			
@@ -664,11 +664,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00113368	128				unknown	none	no evidence			
 001133E8	224	4			unknown	none	no evidence			
 001134C8	396	12			unknown	none	no evidence			
-00113654	112				engine	weak	related code 1.00, strength 1.5: callers			
-001136C4	116				unknown	none	no evidence			
+00113654	112				engine	weak	related code 1.00, strength 1.5: callers	src/game/input/input_devices.cpp	input_steps	
+001136C4	116				unknown	none	no evidence	src/game/input/input_devices.cpp	input_steps	
 00113738	20				unknown	none	no evidence			
 0011374C	20				engine	weak	related code 1.00, strength 1.5: callers			
-00113760	116	20			unknown	none	no evidence			
+00113760	116	20			unknown	none	no evidence	src/game/input/prompt.cpp	input_steps	
 001137D4	68	8			engine	weak	related code 1.00, strength 1.5: callers	src/game/engine/game_clock.cpp	clock_restart_001137D4	
 00113818	104	8			engine	weak	related code 1.00, strength 1.5: callers	src/game/engine/game_clock.cpp	clock_constructor_00113818	
 00113880	432	4			engine	weak	related code 1.00, strength 1.5: callers			
@@ -1116,11 +1116,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00121FB4	12	4	returns constant	407	bosses	high	file 407: reads its variable 00784E54			
 00121FC0	12	4	returns constant	430	enemies	high	file 430: reads its variable 00785CA8			
 00121FCC	12	4	returns constant	684	samus	high	file 684: reads its variable 0078F620			
-00121FD8	196	24			samus	weak	related code 0.76, strength 2.0: neighbors, callees			
-0012209C	180	24			samus	weak	related code 0.70, strength 1.5: callees, neighbors			
-00122150	184				unknown	none	no evidence			
-00122208	196				unknown	none	no evidence			
-001222CC	132	16			unknown	none	no evidence			
+00121FD8	196	24			samus	weak	related code 0.76, strength 2.0: neighbors, callees	src/game/input/input_devices.cpp	input_steps	
+0012209C	180	24			samus	weak	related code 0.70, strength 1.5: callees, neighbors	src/game/input/input_devices.cpp	input_steps	
+00122150	184				unknown	none	no evidence	src/game/input/input_queue.cpp	input_steps	
+00122208	196				unknown	none	no evidence	src/game/input/input_queue.cpp	input_steps	
+001222CC	132	16			unknown	none	no evidence	src/game/input/input_queue.cpp	input_steps	
 00122350	348	12			world	weak	related code 0.62, strength 1.0: neighbors			
 001224AC	1612	544		24	world	high	file 24: reads its variable 00705358			
 00122AF8	920	68			unknown	none	no evidence			
@@ -1556,10 +1556,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001286B0	308	4			unknown	none	no evidence			
 001287E4	452	12			lua	weak	related code 0.85, strength 2.1: callers			
 001289A8	12				unknown	none	no evidence			
-001289B4	40	8			unknown	none	no evidence			
+001289B4	40	8			unknown	none	no evidence	src/game/input/touch_device.cpp	input_steps	
 001289DC	140	24			lua	weak	related code 0.60, strength 0.9: callers			
 00128A68	44				unknown	none	no evidence			
-00128A94	320	8			collision	weak	related code 0.69, strength 1.0: neighbors			
+00128A94	320	8			collision	weak	related code 0.69, strength 1.0: neighbors	src/game/input/pad_device.cpp	input_steps	
 00128BD4	12	4	returns constant	105	collision	high	file 105: reads its variable 00779B04			
 00128BE0	12	4	returns constant	103	collision	high	file 103: reads its variable 00779A18			
 00128BEC	12	4	returns constant	835	collision	high	file 835: reads its variable 007986D8			
@@ -1717,8 +1717,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00135AA4	132	20		852	samus	high	class 00799010: sets its vtable			
 00135B28	204	4		852	samus	high	file 852: between 00135AA4 and 00136AD4			
 00135BF4	272	4		852	samus	high	file 852: between 00135AA4 and 00136AD4			
-00135D04	504	4		852	samus	high	file 852: between 00135AA4 and 00136AD4			
-00135EFC	992	20		852	samus	high	file 852: between 00135AA4 and 00136AD4			
+00135D04	504	4		852	samus	high	file 852: between 00135AA4 and 00136AD4	src/game/input/input_queue.cpp	input_steps	
+00135EFC	992	20		852	samus	high	file 852: between 00135AA4 and 00136AD4	src/game/input/input_queue.cpp	input_steps	
 001362DC	140	8		852	samus	high	file 852: between 00135AA4 and 00136AD4			
 00136368	708			852	samus	high	file 852: between 00135AA4 and 00136AD4			
 0013662C	456	4		852	samus	high	file 852: between 00135AA4 and 00136AD4			
@@ -1781,8 +1781,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0013B9EC	1872	8			unknown	none	no evidence	src/game/data/pack_files.cpp	packs	
 0013C13C	256				unknown	none	no evidence			
 0013C23C	700	44			unknown	none	no evidence			
-0013C4F8	52				unknown	none	no evidence			
-0013C52C	44				unknown	none	no evidence			
+0013C4F8	52				unknown	none	no evidence	src/game/input/input_devices.cpp	input_steps	
+0013C52C	44				unknown	none	no evidence	src/game/input/input_devices.cpp	input_steps	
 0013C558	176	12			engine	weak	related code 1.00, strength 1.5: callers			
 0013C608	304	24			graphics-engine	weak	related code 0.70, strength 1.1: callers, shared data	src/game/engine/game_clock.cpp	clock_step_0013C608 clock_fixed_step_0013C608	
 0013C738	112				gui	weak	related code 0.62, strength 1.4: callers			
@@ -1955,7 +1955,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00149260	212	4			gui	weak	related code 0.87, strength 1.9: neighbors, callers			
 00149334	416	12		933	gui	high	file 933: reads its variable 0079BF68			
 001494D4	12				gui	weak	related code 0.62, strength 1.0: neighbors			
-001494E0	368	4			samus	weak	related code 0.68, strength 1.5: callers			
+001494E0	368	4			samus	weak	related code 0.68, strength 1.5: callers	src/game/input/input_queue.cpp	input_steps	
 00149650	132				unknown	none	no evidence			
 001496D4	348	4			unknown	none	no evidence			
 00149830	132				world	weak	related code 0.62, strength 1.3: callers, neighbors			
@@ -2006,8 +2006,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0014E944	72	4			sdk	weak	related code 0.84, strength 2.3: neighbors, shared data			
 0014E98C	84	8			sdk	likely	related code 1.00, strength 2.5: callers, shared data, neighbors			
 0014E9E0	16	4			sdk	weak	related code 0.80, strength 1.8: neighbors, shared data			
-0014E9F0	8				sdk	weak	related code 0.64, strength 1.0: neighbors			0014E9F8
-0014E9F8	72				sdk	weak	related code 0.71, strength 1.3: neighbors			
+0014E9F0	8				sdk	weak	related code 0.64, strength 1.0: neighbors	src/game/input/pad_reader.cpp	input_steps	0014E9F8
+0014E9F8	72				sdk	weak	related code 0.71, strength 1.3: neighbors	src/game/input/pad_reader.cpp	input_steps	
 0014EA40	100	12			sdk	high	same code as A Link Between Worlds 003D4CD4			
 0014EAA4	12	4	returns constant	962	sdk	high	file 962: reads its variable 0079D02C			
 0014EAB0	120	4		1138	sdk	high	same code as A Link Between Worlds 00104710			
@@ -13953,23 +13953,23 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0042697C	168				sdk	high	same code as A Link Between Worlds 003D374C			
 00426A24	12	4	returns constant	962	sdk	high	file 962: reads its variable 0079D034			
 00426A30	40				sdk	high	same code as A Link Between Worlds 003CDBB0			
-00426A58	424				sdk	weak	related code 0.69, strength 1.0: neighbors			
-00426C00	44				unknown	none	no evidence			
-00426C2C	60				unknown	none	no evidence			
+00426A58	424				sdk	weak	related code 0.69, strength 1.0: neighbors	src/game/input/pad_reader.cpp	input_steps	
+00426C00	44				unknown	none	no evidence	src/game/input/pad_reader.cpp	input_steps	
+00426C2C	60				unknown	none	no evidence	src/game/input/pad_reader.cpp	input_steps	
 00426C68	16	4			unknown	none	no evidence			
 00426C78	132				unknown	none	no evidence			
-00426CFC	8				unknown	none	no evidence			00426D04
-00426D04	124	8			unknown	none	no evidence			
-00426D80	76				sdk	high	same code as A Link Between Worlds 003D4978			
-00426DCC	148				sdk	high	same code as A Link Between Worlds 003D4C40			
+00426CFC	8				unknown	none	no evidence	src/game/input/pad_reader.cpp	input_steps	00426D04
+00426D04	124	8			unknown	none	no evidence	src/game/input/pad_reader.cpp	input_steps	
+00426D80	76				sdk	high	same code as A Link Between Worlds 003D4978	src/game/input/pad_reader.cpp	input_steps	
+00426DCC	148				sdk	high	same code as A Link Between Worlds 003D4C40	src/game/input/pad_reader.cpp	input_steps	
 00426E60	16	4			sdk	weak	related code 0.82, strength 2.0: neighbors			
 00426E70	148	20		1137	sdk	high	file 1137: reads its variable 007C59C4			
 00426F04	24			1137	sdk	high	file 1137: between 00426E70 and 00426F1C			
 00426F1C	64	12		1137	sdk	high	file 1137: reads its variable 007C5998			
 00426F5C	236	44		1137	sdk	high	file 1137: reads its variable 007C5998			
 00427048	96	12		1137	sdk	high	file 1137: reads its variable 007C59C4			
-004270A8	304	4			sdk	weak	related code 0.69, strength 1.2: neighbors			
-004271D8	8				unknown	none	no evidence			
+004270A8	304	4			sdk	weak	related code 0.69, strength 1.2: neighbors	src/game/input/pad_reader.cpp	input_steps	
+004271D8	8				unknown	none	no evidence	src/game/input/pad_reader.cpp	input_steps	
 004271E0	184	36			sdk	weak	related code 0.61, strength 2.3: shared data, neighbors			
 00427298	132				unknown	none	no evidence			
 0042731C	116	8			sdk	high	same code as A Link Between Worlds 003DBD18			
@@ -14093,11 +14093,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0042AE64	20	4			unknown	none	no evidence			
 0042AE78	264	24			sdk	high	same code as A Link Between Worlds 003E30DC			
 0042AF80	112	8			sdk	high	makes a system call			
-0042AFF0	260				sdk	high	same code as A Link Between Worlds 003E5B78			
-0042B0F4	228				sdk	high	same code as A Link Between Worlds 003E5C7C			
-0042B1D8	460	16			sdk	high	same code as A Link Between Worlds 003E5D60			
-0042B3A4	12				sdk	weak	related code 0.77, strength 1.5: neighbors			
-0042B3B0	216				sdk	weak	related code 0.73, strength 1.5: neighbors			
+0042AFF0	260				sdk	high	same code as A Link Between Worlds 003E5B78	src/game/input/pad_reader.cpp	input_steps	
+0042B0F4	228				sdk	high	same code as A Link Between Worlds 003E5C7C	src/game/input/pad_reader.cpp	input_steps	
+0042B1D8	460	16			sdk	high	same code as A Link Between Worlds 003E5D60	src/game/input/pad_reader.cpp	input_steps	
+0042B3A4	12				sdk	weak	related code 0.77, strength 1.5: neighbors	src/game/input/pad_reader.cpp	input_steps	
+0042B3B0	216				sdk	weak	related code 0.73, strength 1.5: neighbors	src/game/input/pad_reader.cpp	input_steps	
 0042B488	424				sdk	high	same code as A Link Between Worlds 003E5F2C			
 0042B630	408				sdk	weak	related code 0.82, strength 2.0: neighbors			
 0042B7C8	372				sdk	high	same code as A Link Between Worlds 003E6100			
@@ -16761,21 +16761,21 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00523174	28				lua	weak	related code 1.00, strength 1.5: callers			
 00523190	28				lua	weak	related code 0.77, strength 0.9: callers			
 005231AC	28				lua	weak	related code 1.00, strength 1.5: callers			
-005231C8	228	20			unknown	none	no evidence			
+005231C8	228	20			unknown	none	no evidence	src/game/input/touch_device.cpp	input_steps	
 005232AC	20				unknown	none	no evidence			
 005232C0	72				unknown	none	no evidence			
 00523308	4				unknown	none	no evidence			
 0052330C	76				lua	weak	related code 1.00, strength 1.5: callers			
-00523358	48				unknown	none	no evidence			
-00523388	8				unknown	none	no evidence			
+00523358	48				unknown	none	no evidence	src/game/input/pad_device.cpp	input_steps	
+00523388	8				unknown	none	no evidence	src/game/input/pad_device.cpp	input_steps	
 00523390	4				unknown	none	no evidence			
 00523394	4				unknown	none	no evidence			
 00523398	4				unknown	none	no evidence			
 0052339C	4				unknown	none	no evidence			
 005233A0	8				unknown	none	no evidence			
 005233A8	32				unknown	none	no evidence			
-005233C8	236	4			engine	weak	related code 0.75, strength 1.0: callees			
-005234B4	600	8			unknown	none	no evidence			
+005233C8	236	4			engine	weak	related code 0.75, strength 1.0: callees	src/game/input/pad_device.cpp	input_steps	
+005234B4	600	8			unknown	none	no evidence	src/game/input/pad_device.cpp	input_steps	
 0052370C	40	4			gui	weak	related code 1.00, strength 1.0: neighbors			
 00523734	92				gui	likely	related code 1.00, strength 2.3: callers			
 00523790	156	12			gui	likely	related code 1.00, strength 2.8: callers, neighbors			
@@ -19968,20 +19968,20 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005CCB7C	156	4			unknown	none	no evidence			
 005CCC18	52				unknown	none	no evidence			
 005CCC4C	52				unknown	none	no evidence			
-005CCC80	16				unknown	none	no evidence			
-005CCC90	76				unknown	none	no evidence			
+005CCC80	16				unknown	none	no evidence	src/game/input/touch_device.cpp	input_steps	
+005CCC90	76				unknown	none	no evidence	src/game/input/touch_device.cpp	input_steps	
 005CCCDC	8				unknown	none	no evidence			
 005CCCE4	16	4			unknown	none	no evidence			
-005CCCF4	8				unknown	none	no evidence			
-005CCCFC	672	12			unknown	none	no evidence			
-005CCF9C	448	4			unknown	none	no evidence			
-005CD15C	596				unknown	none	no evidence			
-005CD3B0	648	4			unknown	none	no evidence			
-005CD638	228				unknown	none	no evidence			
-005CD71C	236	8			unknown	none	no evidence			
-005CD808	144	8			unknown	none	no evidence			
-005CD898	100				unknown	none	no evidence			
-005CD8FC	68				unknown	none	no evidence			
+005CCCF4	8				unknown	none	no evidence	src/game/input/pad_device.cpp	input_steps	
+005CCCFC	672	12			unknown	none	no evidence	src/game/input/pad_device.cpp	input_steps	
+005CCF9C	448	4			unknown	none	no evidence	src/game/input/pad_device.cpp	input_steps	
+005CD15C	596				unknown	none	no evidence	src/game/input/pad_device.cpp	input_steps	
+005CD3B0	648	4			unknown	none	no evidence	src/game/input/pad_device.cpp	input_steps	
+005CD638	228				unknown	none	no evidence	src/game/input/pad_device.cpp	input_steps	
+005CD71C	236	8			unknown	none	no evidence	src/game/input/pad_device.cpp	input_steps	
+005CD808	144	8			unknown	none	no evidence	src/game/input/pad_device.cpp	input_steps	
+005CD898	100				unknown	none	no evidence	src/game/input/pad_device.cpp	input_steps	
+005CD8FC	68				unknown	none	no evidence	src/game/input/pad_device.cpp	input_steps	
 005CD940	8				unknown	none	no evidence			
 005CD948	20				gui	weak	related code 0.92, strength 1.8: callers			
 005CD95C	24				gui	weak	related code 0.90, strength 1.8: callers			

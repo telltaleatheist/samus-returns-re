@@ -120,10 +120,10 @@ functions in the table are 746 KB. They register the classes, fields and names, 
 |---|---|---|---|
 | start 0x1264A4, priority 0x18 | 0x100148 | waits on the service manager's notification signal (0x1003F8) and hands each to its handler (0x1008EC). Asleep otherwise | R C |
 | start 0x100BA0, priority 0x2F | 0x100584 | waits on three signals from the applet service (home button, sleep and the like). The main loop reads the result | R C |
-| start 0x105D8C, priority 0x2A | 0x105FD8 | **the Circle Pad Pro**: opens `ir:USER`, reads the add-on's 6-byte packets (0x105AF0), and stores two stick axes, buttons and the battery | R C |
+| start 0x105D8C, priority 0x2A | 0x105FD8 | **the second stick**: opens `ir:USER`, reads 6-byte packets (0x105AF0), and stores two stick axes, buttons and the battery | R C |
 
-The first two have no part in a port. The third is an input device: a second stick on a modern controller takes its place. What the game does
-with that stick: not checked.
+The first two have no part in a port. The third is an input device, made only on a New 3DS: a second stick on a modern controller takes its place.
+docs/input.md has what the game does with it.
 
 ## 5. Services, in the order they are opened
 
@@ -139,7 +139,7 @@ Every service is opened by 0x2FD6F4, except `srv:` itself.
 | `cfg:u` | the console's settings, first asked by the sound (?) | 0x2FF044, from the same |
 | `gsp::Gpu` | graphics | 0x1AE03C, from 0x153154 |
 | `hid:USER` | buttons, circle pad, touch | 0x1264B8 |
-| `ir:USER` | Circle Pad Pro, opened twice | 0x305234 |
+| `ir:USER` | the second stick, ZL and ZR, opened twice | 0x305234 |
 
 NFC, for amiibo, was not opened by the first frame.
 
@@ -161,7 +161,7 @@ Main hands it to 0x109CA0 (372 bytes), which first calls 0x1131C8 and makes a sm
 | 0x113B28, 0x113A48 | 156, 224 | 80.9 | the renderer, `*0x76F360`: opens the GPU, its memory and interrupt thread, the two screens, the default scene and light | R C |
 | 0x1129E8 | 408 | 6.0 | reads all 55 shader files in `system/shd` | R C |
 | 0x113EFC | 52 | 0.1 | object at `*0x76F300`, used by menus, Samus and scripts | R ? |
-| 0x113654 | 112 | 8.4 | input: buttons, Circle Pad Pro, NFC's object | R C |
+| 0x113654 | 112 | 8.4 | input: buttons, the second stick, NFC's object (docs/input.md) | R C |
 | 0x113F30, 0x1289DC | 52, 140 | 0.2 | object at `*0x76F308` with "Title" and "Description" | R ? |
 | 0x113DC0, 0x1107A4 | 56, 72 | 0.3 | the game's view of the input, `*0x76F298`; 0x1107A4 connects the two | R ? |
 | 0x10C450 | 236 | 17.5 | **Lua**: makes the state (0x1142C8) and adds the engine's types, `Game` and the blackboards (docs/lua.md) | R C |
@@ -278,7 +278,6 @@ and it was sorted by the step that first reached it, so take it as a guide. "New
 
 - Steps marked "?".
 - A boot with a save file, a start from the home menu after sleep, and another region or language.
-- What the Circle Pad Pro's stick does in the game.
 - What turns heap slot 2 on, and what the game does when a heap is full.
 - The GPU's own memory: how much is asked for, and where.
 - How long each step takes: the emulator can't tell (docs/emulator.md).

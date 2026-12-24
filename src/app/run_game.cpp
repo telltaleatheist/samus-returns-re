@@ -2,11 +2,16 @@
 
 #include <SDL3/SDL.h>
 
+#include <memory>
+
 #include "crt/arm_float.h"
 #include "game/engine/frame.h"
 #include "game/engine/game_clock.h"
 #include "game/engine/main_loop.h"
 #include "game/engine/system_steps.h"
+#include "game/input/input_devices.h"
+#include "game/input/input_queue.h"
+#include "game/input/prompt.h"
 #include "game/lua/script_garbage.h"
 #include "game/lua/lua_state.h"
 #include "platform/clock/step_wait.h"
@@ -14,15 +19,38 @@
 
 namespace msr {
 
-RunResult run_game(uint32_t frames) {
+namespace {
+
+void take_events(PcInput& input) {
+    for (SDL_Event event; SDL_PollEvent(&event);) {
+        if (event.type == SDL_EVENT_QUIT)
+            request_close();
+        else
+            input.handle_event(event);
+    }
+    input.step();
+}
+
+}  // namespace
+
+RunResult run_game(uint32_t frames, PcInput& input) {
     crt::set_game_float_mode();
 
-    // From the original's start-up (0x001096C0), in its order: the scripts' Lua (without a script host yet), the clock, the
-    // loop's callbacks.
+    // From the original's start-up (0x001096C0): the scripts' Lua (without a script host yet), which goes first here as the
+    // only part that can fail; then, in the original's order, the input, the prompt, the clock and the loop's callbacks.
     lua::g_state = lua::new_state();
     if (!lua::g_state)
         return {0, 0.0f};
     lua::open_libraries(lua::g_state);
+    game::g_input_source = &input;
+    game::InputDevices devices;
+    game::g_input_devices = &devices;
+    devices.start();
+    game::Prompt prompt;
+    game::g_prompt = &prompt;
+    const auto queue = std::make_unique<game::InputQueue>();
+    game::g_input_queue = queue.get();
+    game::connect_input_queue();
     game::GameClock clock;
     game::g_clock = &clock;
     clock.restart();
@@ -33,10 +61,15 @@ RunResult run_game(uint32_t frames) {
     const StepHost host = {.now_ns = SDL_GetTicksNS, .rest = SDL_DelayNS, .show_again = nullptr};
     game::run_main_loop(game::run_frame, [&] {
         wait_for_step(pacer, host);
+        take_events(input);
         if (pacer.steps_taken() == frames)
             request_close();
     });
     game::g_clock = nullptr;
+    game::g_input_queue = nullptr;
+    game::g_prompt = nullptr;
+    game::g_input_devices = nullptr;
+    game::g_input_source = nullptr;
     lua_close(lua::g_state);
     lua::g_state = nullptr;
     return {static_cast<uint32_t>(pacer.steps_taken()), clock.m_total};

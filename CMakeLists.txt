@@ -84,6 +84,12 @@ add_library(msr_game STATIC
   src/game/engine/game_clock.cpp
   src/game/engine/main_loop.cpp
   src/game/engine/system_steps.cpp
+  src/game/input/input_devices.cpp
+  src/game/input/input_queue.cpp
+  src/game/input/pad_device.cpp
+  src/game/input/pad_reader.cpp
+  src/game/input/prompt.cpp
+  src/game/input/touch_device.cpp
   src/game/lua/lua_state.cpp
   src/game/lua/script_garbage.cpp
   src/game/math/interpolate.cpp
@@ -106,6 +112,8 @@ add_library(msr_platform STATIC
   src/platform/fs/sha1.cpp
   src/platform/fs/storages.cpp
   src/platform/fs/whole_file.cpp
+  src/platform/input/controls.cpp
+  src/platform/input/pc_input.cpp
   src/platform/settings/settings.cpp
   src/platform/text/strings.cpp)
 target_include_directories(msr_platform PUBLIC src)
@@ -133,6 +141,10 @@ add_executable(registration_test EXCLUDE_FROM_ALL tests/reflection/registration_
 target_link_libraries(registration_test PRIVATE msr_game)
 add_executable(registrations_probe EXCLUDE_FROM_ALL tests/reflection/registrations_probe.cpp)
 target_link_libraries(registrations_probe PRIVATE msr_game)
+add_executable(input_steps_probe EXCLUDE_FROM_ALL tests/input/input_steps_probe.cpp)
+target_link_libraries(input_steps_probe PRIVATE msr_game)
+add_executable(pc_input_test EXCLUDE_FROM_ALL tests/input/pc_input_test.cpp)
+target_link_libraries(pc_input_test PRIVATE msr_game msr_platform)
 add_executable(file_devices_test EXCLUDE_FROM_ALL tests/file/file_devices_test.cpp)
 target_link_libraries(file_devices_test PRIVATE msr_data msr_platform)
 

@@ -1,0 +1,207 @@
+// SPDX-License-Identifier: MIT
+#include "platform/input/pc_input.h"
+
+#include <algorithm>
+#include <cmath>
+
+namespace msr {
+namespace {
+
+using namespace game;
+
+constexpr float kFullAxis = 32767.0f;
+
+// In the order of the first controls.
+constexpr uint32_t kButtons[] = {kButtonA, kButtonB, kButtonX, kButtonY, kButtonL, kButtonR, kButtonZL, kButtonZR,
+                                 kButtonStart, kButtonSelect, kButtonUp, kButtonDown, kButtonLeft, kButtonRight};
+
+float axis(Sint16 value) { return std::max(-1.0f, static_cast<float>(value) / kFullAxis); }
+
+int whole(float x) { return static_cast<int>(std::lround(x)); }
+
+// Four directions held or not as a stick pushed all the way; a diagonal goes no farther than one of them does.
+bool pushed(bool up, bool down, bool left, bool right, int16_t* x, int16_t* y) {
+    const int across = int{right} - int{left}, along = int{up} - int{down};
+    if (!across && !along)
+        return false;
+    const float far = across && along ? kFarthest / std::sqrt(2.0f) : float{kFarthest};
+    *x = static_cast<int16_t>(whole(static_cast<float>(across) * far));
+    *y = static_cast<int16_t>(whole(static_cast<float>(along) * far));
+    return true;
+}
+
+}  // namespace
+
+int gamepad_source(const std::string& name) {
+    if (name == "lefttrigger")
+        return kLeftTrigger;
+    if (name == "righttrigger")
+        return kRightTrigger;
+    const SDL_GamepadButton button = name == "south" ? SDL_GAMEPAD_BUTTON_SOUTH : name == "east" ? SDL_GAMEPAD_BUTTON_EAST
+                                     : name == "west" ? SDL_GAMEPAD_BUTTON_WEST : name == "north" ? SDL_GAMEPAD_BUTTON_NORTH
+                                     : SDL_GetGamepadButtonFromString(name.c_str());
+    return button == SDL_GAMEPAD_BUTTON_INVALID ? kNoSource : static_cast<int>(button);
+}
+
+void scale_stick(float x, float y, const ControlSettings& settings, int16_t* out_x, int16_t* out_y) {
+    const float length = std::sqrt(x * x + y * y), dead = static_cast<float>(settings.dead_zone) / 100.0f,
+                full = static_cast<float>(settings.full_at) / 100.0f;
+    *out_x = *out_y = 0;
+    if (length <= dead)
+        return;
+    const float travel = length >= full ? 1.0f : (length - dead) / (full - dead);
+    *out_x = static_cast<int16_t>(whole(x / length * travel * kFarthest));
+    *out_y = static_cast<int16_t>(whole(y / length * travel * kFarthest));
+}
+
+PcInput::PcInput(const ControlSettings& settings) : m_settings(settings) {
+    for (int i = 0; i < kControlCount; ++i) {
+        for (const std::string& name : settings.keys[i])
+            if (is_key(name))
+                m_keys_of[i].push_back(SDL_GetScancodeFromName(name.c_str()));
+        for (const std::string& name : settings.buttons[i])
+            if (gamepad_source(name) != kNoSource)
+                m_sources_of[i].push_back(gamepad_source(name));
+    }
+}
+
+PcInput::~PcInput() {
+    for (const Gamepad& g : m_gamepads)
+        SDL_CloseGamepad(g.handle);
+    if (m_started)
+        SDL_QuitSubSystem(SDL_INIT_GAMEPAD);
+}
+
+bool PcInput::start() {
+    m_started = SDL_InitSubSystem(SDL_INIT_GAMEPAD);
+    if (!m_started)
+        return false;
+    int count = 0;
+    SDL_JoystickID* const ids = SDL_GetGamepads(&count);
+    for (int i = 0; ids && i < count; ++i)
+        open(ids[i]);
+    SDL_free(ids);
+    return true;
+}
+
+void PcInput::open(SDL_JoystickID id) {
+    if (std::any_of(m_gamepads.begin(), m_gamepads.end(), [id](const Gamepad& g) { return g.id == id; }))
+        return;
+    SDL_Gamepad* const handle = SDL_OpenGamepad(id);
+    if (!handle)
+        return;
+    m_gamepads.push_back({id, handle});
+    if (m_gamepads.size() == 1)
+        read_gamepad();
+}
+
+void PcInput::close(SDL_JoystickID id) {
+    const auto at = std::find_if(m_gamepads.begin(), m_gamepads.end(), [id](const Gamepad& g) { return g.id == id; });
+    if (at == m_gamepads.end())
+        return;
+    const bool played = at == m_gamepads.begin();
+    SDL_CloseGamepad(at->handle);
+    m_gamepads.erase(at);
+    if (played)
+        read_gamepad();
+}
+
+void PcInput::read_gamepad() {
+    m_source_down.fill(false);
+    m_axes.fill(0.0f);
+    if (!m_gamepads.empty()) {
+        SDL_Gamepad* const g = m_gamepads.front().handle;
+        for (int i = 0; i < SDL_GAMEPAD_BUTTON_COUNT; ++i)
+            m_source_down[i] = SDL_GetGamepadButton(g, static_cast<SDL_GamepadButton>(i));
+        for (int i = 0; i < 4; ++i)
+            m_axes[i] = axis(SDL_GetGamepadAxis(g, static_cast<SDL_GamepadAxis>(SDL_GAMEPAD_AXIS_LEFTX + i)));
+        const float least = static_cast<float>(m_settings.trigger) / 100.0f;
+        m_source_down[kLeftTrigger] = axis(SDL_GetGamepadAxis(g, SDL_GAMEPAD_AXIS_LEFT_TRIGGER)) >= least;
+        m_source_down[kRightTrigger] = axis(SDL_GetGamepadAxis(g, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER)) >= least;
+    }
+    refresh();
+}
+
+void PcInput::refresh() {
+    for (int i = 0; i < kControlCount; ++i)
+        m_controls[i].set(std::any_of(m_keys_of[i].begin(), m_keys_of[i].end(), [this](SDL_Scancode k) { return m_key_down[k]; }) ||
+                          std::any_of(m_sources_of[i].begin(), m_sources_of[i].end(), [this](int s) { return m_source_down[s]; }));
+}
+
+// One event at a time, so that a press and its release between two steps are both seen.
+void PcInput::handle_event(const SDL_Event& event) {
+    const auto plays = [this](SDL_JoystickID id) { return !m_gamepads.empty() && m_gamepads.front().id == id; };
+    switch (event.type) {
+        case SDL_EVENT_KEY_DOWN:
+        case SDL_EVENT_KEY_UP:
+            if (event.key.scancode < SDL_SCANCODE_COUNT) {
+                m_key_down[event.key.scancode] = event.key.down;
+                refresh();
+            }
+            break;
+        case SDL_EVENT_GAMEPAD_ADDED: open(event.gdevice.which); break;
+        case SDL_EVENT_GAMEPAD_REMOVED: close(event.gdevice.which); break;
+        case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
+        case SDL_EVENT_GAMEPAD_BUTTON_UP:
+            if (plays(event.gbutton.which) && event.gbutton.button < SDL_GAMEPAD_BUTTON_COUNT) {
+                m_source_down[event.gbutton.button] = event.gbutton.down;
+                refresh();
+            }
+            break;
+        case SDL_EVENT_GAMEPAD_AXIS_MOTION: {
+            if (!plays(event.gaxis.which))
+                break;
+            const float value = axis(event.gaxis.value);
+            if (event.gaxis.axis <= SDL_GAMEPAD_AXIS_RIGHTY) {
+                m_axes[event.gaxis.axis] = value;
+            } else if (event.gaxis.axis <= SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) {
+                const int trigger = event.gaxis.axis == SDL_GAMEPAD_AXIS_LEFT_TRIGGER ? kLeftTrigger : kRightTrigger;
+                m_source_down[trigger] = value >= static_cast<float>(m_settings.trigger) / 100.0f;
+                refresh();
+            }
+            break;
+        }
+        default: break;
+    }
+}
+
+void PcInput::touch(bool down, float x, float y) {
+    m_pen.set(down);
+    if (!down)
+        return;   // a tap is shown where it was
+    m_pen_x = static_cast<uint16_t>(whole(std::clamp(x, 0.0f, 319.0f)));
+    m_pen_y = static_cast<uint16_t>(whole(std::clamp(y, 0.0f, 239.0f)));
+}
+
+// FIX (B): the original looks at the console's newest reading only, and misses a press shorter than a step.
+void PcInput::step() {
+    std::array<bool, kControlCount> held;
+    for (int i = 0; i < kControlCount; ++i)
+        held[i] = m_controls[i].step();
+    m_pad = {.connected = true};
+    for (size_t i = 0; i < std::size(kButtons); ++i)
+        m_pad.held |= held[i] ? kButtons[i] : 0;
+    const int circle = m_settings.circle_pad == "right" ? 2 : 0, second = 2 - circle;   // SDL's y goes down
+    if (!pushed(held[kCircleUp], held[kCircleDown], held[kCircleLeft], held[kCircleRight], &m_pad.x, &m_pad.y))
+        scale_stick(m_axes[circle], -m_axes[circle + 1], m_settings, &m_pad.x, &m_pad.y);
+    if (!pushed(held[kSecondUp], held[kSecondDown], held[kSecondLeft], held[kSecondRight], &m_pad.second_x, &m_pad.second_y))
+        scale_stick(m_axes[second], -m_axes[second + 1], m_settings, &m_pad.second_x, &m_pad.second_y);
+    const bool touched = m_pen.step();
+    m_touch = touched ? TouchSample{m_pen_x, m_pen_y, true} : TouchSample{};
+}
+
+bool PcInput::newest_pad(PadSample* sample) {
+    *sample = m_pad;
+    return true;
+}
+
+bool PcInput::newest_pad_with_second_stick(PadSample* sample) {
+    return newest_pad(sample);
+}
+
+bool PcInput::newest_touch(TouchSample* sample) {
+    *sample = m_touch;
+    return true;
+}
+
+}  // namespace msr

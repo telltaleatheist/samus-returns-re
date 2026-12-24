@@ -147,7 +147,10 @@ int main(int argc, char** argv) {
         say(stdout, {"files.opened", {{"name", arguments.file}, {"size", std::to_string(file->bytes().size())}}});
     }
     if (arguments.frame_count) {
-        const msr::RunResult ran = msr::run_game(arguments.frame_count);
+        msr::PcInput input(settings.controls);
+        if (!input.start())
+            say(stderr, {"input.no_gamepads", {{"detail", SDL_GetError()}}});
+        const msr::RunResult ran = msr::run_game(arguments.frame_count, input);
         char seconds[32];
         std::snprintf(seconds, sizeof seconds, "%.3f", static_cast<double>(ran.game_seconds));
         say(stdout, {"app.frames_done", {{"frames", std::to_string(ran.frames)}, {"seconds", seconds}}});
