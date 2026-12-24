@@ -1,0 +1,143 @@
+// What the game tells our renderer: how the next draw looks, as plain values. docs/graphics.md, "What the renderer is told".
+// The numbers are the 3DS graphics chip's own, as libctru's gpu/enums.h (zlib) names them.
+#pragma once
+#include <cstdint>
+
+namespace msr::gfx {
+
+// Settings hold until they are told again. These name the parts told since the last draw.
+enum Changed : uint32_t {
+    kViewport = 1 << 0,
+    kBlend = 1 << 1,
+    kBlendColor = 1 << 2,
+    kAlphaTest = 1 << 3,
+    kStencil = 1 << 4,
+    kDepth = 1 << 5,
+    kDepthRange = 1 << 6,
+    kCull = 1 << 7,
+    kTargetWrites = 1 << 8,
+    kTexture0 = 1 << 9,        // the units after it follow
+    kStage0 = 1 << 12,         // the stages after it follow
+    kStageColors = 1 << 18,
+    kStageBuffer = 1 << 19,
+    kFog = 1 << 20,
+    kFogTable = 1 << 21,
+    kProgramSwitches = 1 << 22,
+};
+
+struct Viewport {
+    uint32_t x, y, width, height;
+};
+
+// Off is add, one, zero.
+struct Blend {
+    uint8_t color_equation, alpha_equation;   // 0 add, 1 subtract, 2 reverse subtract, 3 the smaller, 4 the larger
+    uint8_t color_source, alpha_source, color_target, alpha_target;   // the factors
+    uint8_t color[4];
+};
+
+// Compares: 0 never, 1 always, 2 equal, 3 not equal, 4 less, 5 less or equal, 6 greater, 7 greater or equal.
+struct AlphaTest {
+    bool on;
+    uint8_t reference, compare;
+};
+
+struct Stencil {
+    bool on;
+    uint8_t compare, write_mask, reference, mask;
+    uint8_t fail, depth_fail, pass;   // 0 keep, 1 zero, 2 replace, 3 and 4 one more or less, 5 invert, 6 and 7 the same, wrapping
+};
+
+struct Depth {
+    bool test, write;
+    uint8_t compare;
+    uint8_t color_mask;   // bits 0 to 3: red, green, blue, alpha
+};
+
+// Whether the target takes color, depth and stencil at all. Both this and Depth must allow a write.
+struct TargetWrites {
+    bool color, depth, stencil;
+};
+
+// depth = z * scale + offset, z from -1 to 0; by_w: times w as well.
+struct DepthRange {
+    bool by_w;
+    float scale, offset;
+};
+
+struct TextureUnit {
+    uint8_t kind;             // 0 flat, 1 cube, 2 shadow, 3 projected, 4 shadow cube, 5 none (units 1 and 2: 0 none, else flat)
+    const void* texels;       // as the game's file has them
+    uint16_t width, height;
+    uint8_t format;           // 0 to 13: RGBA8, RGB8, RGBA5551, RGB565, RGBA4, LA8, HILO8, L8, A8, LA4, L4, A4, ETC1, ETC1A4
+    uint8_t wrap_s, wrap_t;   // 0 edge, 1 border, 2 repeat, 3 mirror
+    bool magnify_linear;
+    uint8_t minify;           // 0 nearest, 3 linear, no smaller sizes; 1, 2 nearest and 4, 5 linear, in the nearest size or between two
+    float size_bias;          // sizes 0 when `minify` uses no smaller ones, as are the next two
+    uint8_t first_size, last_size;
+    uint8_t border[4];
+};
+
+// One of the six steps that mix a pixel's color.
+struct Stage {
+    uint8_t combine[2], scale[2];             // color, alpha
+    uint8_t color_sources[3], color_operands[3];
+    uint8_t alpha_sources[3], alpha_operands[3];
+    uint8_t color[4];                         // the constant
+};
+
+struct StageBuffer {
+    bool keeps_color[4], keeps_alpha[4];      // stages 1 to 4: whether each one's result goes on into the buffer
+    uint8_t start[4];
+};
+
+struct FogStep {
+    uint16_t value;   // 1/2048
+    int16_t step;     // to the next value, 1/2048
+};
+
+struct Fog {
+    bool on, flipped;
+    uint8_t color[3];
+    FogStep table[128];
+};
+
+// The numbers a vertex program reads, by their place in it.
+struct ProgramNumbers {
+    float rows[96][4];
+    uint8_t loops[4][3];
+    uint16_t switches;
+    uint32_t rows_changed[3];   // a bit for each row told since the last draw
+    uint8_t loops_changed;
+};
+
+struct DrawSettings {
+    Viewport viewport;
+    Blend blend;
+    AlphaTest alpha_test;
+    Stencil stencil;
+    Depth depth;
+    DepthRange depth_range;
+    uint8_t cull;               // 0 nothing, 1 and 2 the faces that turn one way or the other
+    TargetWrites target_writes;
+    TextureUnit textures[3];
+    Stage stages[6];
+    StageBuffer stage_buffer;
+    Fog fog;
+    ProgramNumbers numbers;
+    uint32_t changed;           // of Changed
+};
+
+struct Draw {
+    const void* indices;
+    uint32_t count;
+    bool wide;                  // 16-bit indices, else 8-bit
+};
+
+class Renderer {
+public:
+    virtual ~Renderer() = default;
+    virtual void draw(const DrawSettings& settings, const Draw& draw) = 0;
+};
+
+}  // namespace msr::gfx

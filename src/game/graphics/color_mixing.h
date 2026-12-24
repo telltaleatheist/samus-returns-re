@@ -1,0 +1,78 @@
+// How a pixel's color is mixed from the textures, the light and constant colors, in six stages.
+#pragma once
+#include <cstdint>
+
+#include "platform/gfx/draw_settings.h"
+
+namespace msr::game {
+
+struct Rgba {
+    static constexpr uint32_t k3dsSize = 4;
+
+    uint8_t r;   // +0x00
+    uint8_t g;   // +0x01
+    uint8_t b;   // +0x02
+    uint8_t a;   // +0x03
+};
+
+struct MixStage {
+    static constexpr uint32_t k3dsSize = 0x18;
+
+    uint8_t m_color_combine;       // +0x00
+    uint8_t m_color_operands[3];   // +0x01
+    uint8_t m_color_sources[3];    // +0x04
+    uint8_t m_color_scale;         // +0x07
+    uint8_t m_color_kept;          // +0x08, 1: the result goes on into the buffer
+    uint8_t m_alpha_combine;       // +0x09
+    uint8_t m_alpha_operands[3];   // +0x0A
+    uint8_t m_alpha_sources[3];    // +0x0D
+    uint8_t m_alpha_scale;         // +0x10
+    uint8_t m_alpha_kept;          // +0x11
+    Rgba m_color;                  // +0x12
+    // +0x16 not kept, 2 bytes: which stage of the chip's this is
+};
+
+struct StageColorChoice {
+    int32_t m_color;               // +0x00, which of the constant colors
+    bool m_stage_changed;          // +0x04
+};
+
+struct ToldColor {
+    Rgba m_color;                  // +0x00
+    // +0x04 not kept, 4 bytes: which stage of the chip's it goes to
+};
+
+// The stages and the buffer.
+struct MixStages {
+    MixStage m_stages[6];          // +0x00
+    Rgba m_buffer_start;           // +0x90
+};
+
+struct ColorMixing {
+    MixStages m_all;               // +0x00
+    Rgba m_colors[6];              // +0x94, the constant colors
+    StageColorChoice m_choices[6];   // +0xAC
+    ToldColor m_told_colors[6];    // +0xE0
+    bool m_colors_changed;         // +0x110
+    bool m_stages_changed;         // +0x111
+    bool m_buffer_changed;         // +0x112
+};
+
+extern ColorMixing g_color_mixing;             // @ 0x0079FA68
+
+// `slot` is one of a stage's three inputs.
+void set_stage_color_combine(int stage, uint8_t how);     // @ 0x001E587C
+void set_stage_alpha_combine(int stage, uint8_t how);     // @ 0x001E5A9C
+void set_stage_color_scale(int stage, uint8_t scale);     // @ 0x001E58BC
+void set_stage_alpha_scale(int stage, uint8_t scale);     // @ 0x001E5ADC
+void set_stage_color_kept(int stage, uint8_t kept);       // @ 0x001E5838
+void set_stage_alpha_kept(int stage, uint8_t kept);       // @ 0x001E5A58
+void set_stage_color_input(int stage, int slot, uint8_t source, uint8_t operand);   // 0x001E58FC, 0x001E5950, 0x001E59A4
+void set_stage_alpha_input(int stage, int slot, uint8_t source, uint8_t operand);   // 0x001E5B1C, 0x001E5B70, 0x001E5BC4
+void choose_stage_color(int stage, int color, bool always);   // @ 0x001E5C48
+bool set_mix_color(int color, uint8_t r, uint8_t g, uint8_t b, uint8_t a);   // @ 0x00171C8C, true when it changes
+
+void tell_mixing(gfx::DrawSettings& told);        // @ 0x0054CCF0, without the lights, nor what a lit material keeps made (docs/graphics.md)
+void tell_stage_colors(gfx::DrawSettings& told);  // @ 0x0054D6B8
+
+}  // namespace msr::game

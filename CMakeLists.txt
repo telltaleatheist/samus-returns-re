@@ -107,6 +107,12 @@ add_library(msr_game STATIC
   src/game/engine/game_clock.cpp
   src/game/engine/main_loop.cpp
   src/game/engine/system_steps.cpp
+  src/game/graphics/color_mixing.cpp
+  src/game/graphics/draw.cpp
+  src/game/graphics/draw_state.cpp
+  src/game/graphics/fog.cpp
+  src/game/graphics/texture_units.cpp
+  src/game/graphics/vertex_numbers.cpp
   src/game/input/input_devices.cpp
   src/game/input/input_queue.cpp
   src/game/input/pad_device.cpp

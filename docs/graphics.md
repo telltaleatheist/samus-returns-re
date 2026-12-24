@@ -65,7 +65,7 @@ Decision #1084: the game's code tells the renderer what it draws, in its own ter
 - **So tell the renderer there**: at 0x5497F8 hand it the changed groups as values, and at 0x54B044 the draw. That is two places instead of the 46 functions
   known to write commands.
 - **A vertex program's numbers have ids**, looked up when the program is chosen (0x1750BC, 0x1BDCCC): matrices (0x19395C), rows (0x1B4D24, 0x1B4DB8), switches
-  (0x1B4CF0). Told by id, they need no register numbers.
+  (0x1B4CF0). Each handle names a place in the program, and ours tells numbers by that place.
 - **Fills and copies** go through the same request queue as command lists (0x1AE170) and are told on their own.
 - **One way around it**: for a sprite, when 0x549D98 answers 2, 0x58BFA0 calls the parts of 0x5497F8 and the draw's inner function (0x54AF38) itself. It needs telling too.
 - **0x54B044 with 1 repeats the last draw's commands.** Told as the same draw with the settings as they are now.
@@ -74,6 +74,46 @@ Decision #1084: the game's code tells the renderer what it draws, in its own ter
 are on (0x080), fog with the combiner's buffer (0x0E0), blending (0x100), the alpha test (0x104), and what is read and written of color and depth (0x112 to 0x115). When a material's
 kept render state is used, the depth range (0x5C6A80), the depth and color masks (0x5C6EAC) and the blend rule are written after it. Told from the structs at 0x5497F8 each group is
 whole, so the renderer has no halves to put together. The tests that compare with the original's commands must apply the byte masks.
+
+## The settings
+
+`src/game/graphics/` has the original's groups and setters. Each setter compares, keeps, and marks its group as changed, as the original's does.
+
+| file | what | the original's data |
+|---|---|---|
+| `draw_state` | blending, alpha test, stencil, depth, culling, depth range, viewports | 0x70B094, 0x777628, 0x7776A8 |
+| `texture_units` | the three textures and how each is read | 0x7646E0, 0x7AD480, 0x7ADC8C, 0x7ADCE0 |
+| `color_mixing` | the six combiner stages, their buffer and constant colors | 0x79FA68 |
+| `fog` | the fog's color and table | 0x7A07B8 |
+| `vertex_numbers` | a vertex program's rows, loops and switches | 0x764694 |
+| `draw` | what changed goes to the renderer (0x5497F8), then the draw (0x54B044) | 0x7645C8, 0x764730 |
+
+**What the renderer is told** is `src/platform/gfx/draw_settings.h`: one struct of plain values that holds everything told so far, with a bit for each part that changed since the
+last draw. No command is made or read in the program.
+
+**Beside ALBW's `draw_record`:** the structs were written for this game's groups, and no text was copied, but not blind: `draw_record.h` had been read in full for the check below, shortly
+before. What is alike: settings hold until told again; a target's own write switches are apart from the depth test's; the name `by_w`; a fog step as a value and the way to the next.
+What differs: one struct of everything with changed bits, where ALBW has a list of small settings; the chip's numbers, where ALBW has enums; texels by pointer, where ALBW has the 3DS's
+addresses. It includes none of ALBW's headers.
+
+- **A material's kept state** is a copy of the struct, where the original keeps the finished commands (0x54A220 and 0x54AD28 make them).
+- **Left out, because nothing turns it on:** logic operations and shadow maps in the state (+0x10 and +0x18 of 0x777628), and cube faces. I looked at every place in the code that names
+  these structs' addresses.
+- **Not told, because it only helps the 3DS:** whether the target is read (0x5C6CA0). A blend that takes the smaller or larger value with the factors one and zero is counted there as
+  not reading the target. What a console draws then: not checked.
+- **A draw repeated with the same vertex format and index buffer** uses the count from the first time, even if the buffer's count has changed (0x54AF38). Kept as it is.
+
+**The tests** (`tests/graphics/`) compare every setter's memory with the original's. `commands.py` reads the commands the original writes, byte masks applied, and makes the
+same registers from what ours told; a register that only one side has fails the test.
+
+**Not ported yet:**
+
+- **lights**: their setters (0x54BC34 to 0x54C2C4, 0x1D2F80 to 0x1D3080), their tables (0x1AD478, 0x54BEC4) and what is told of them (0x54CF6C, 0x54C2F0, 0x1BD064), with the stages that a
+  lit material keeps made (0x1E5EC8). `tell_mixing` leaves them out. The menus use none.
+- **the vertex format's attributes** (0x1B49C4), so `Draw` has only the indices.
+- **the sprite function itself** (0x58BFA0), which belongs with the menus' items. The parts it calls are here: `tell_state_and_viewport`, `tell_first_texture`, `tell_stage_colors`, `draw`.
+- **choosing a program** (0x1750BC) and finding its numbers by id (0x1BDCCC), which need the shader files. The ids: 0 to 6, 0x57, 0x7A, 0x7B, 0x8A, 0x8B, 0x8D to 0x98, 0xC8, 0xC9, 0xD5 to 0xDF and 0xE6.
+- setters that take a whole material or the screen: 0x170840, 0x170B4C, 0x549DA8.
 
 ## What the captures use
 
