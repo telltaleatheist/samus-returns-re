@@ -18,7 +18,8 @@ from unicorn import UC_HOOK_CODE  # noqa: E402
 
 POOL, USED, CURRENT, UNITS = 0x7AD48C, 0x7646E8, 0x7AD480, (0x7ADCE0, 0x7ADD1C, 0x7ADD40)
 SET = (0x54A51C, 0x54A5DC, 0x54A69C)
-TEXTURE, NONE = 3, 9
+TEXTURE, FONT, GLYPHS = 3, 5, 8
+uc.mem_write(0x54DE84, struct.pack("<I", 0xE320F000))   # FIX (bug), done to the original: a font leaves its texture to that one's own resource
 records, spare = {}, []
 QUIET = files.RETURN + 0x304   # an allocator's function around the pool's start, which answers nothing
 for called, answer in {QUIET: lambda: 0, 0x5E8B18: lambda: files.allocate(files.arg(0)),
@@ -46,14 +47,24 @@ def made_texture(one):
     return thing if thing and u8(thing) else 0
 
 
+def made(one, kind):
+    """Any other object."""
+    thing = word(one + 0x30) if one and word(one) == 0x6E77C4 and u8(one + 0x34) == kind else 0
+    return thing if thing and u8(thing) else 0
+
+
+OFFSETS = {TEXTURE: (0x18, 0x1C), FONT: (8, 0x20, 0x24), GLYPHS: (0xC,)}   # in the file, where the original keeps addresses
+
+
 def loaded(one):
     if not one:
         out.append("loaded 00000000 ")
         return
     at, size = file_of(one)
     data = bytearray(uc.mem_read(at, size))
-    if made_texture(one):
-        for offset in (0x18, 0x1C):
+    kind = u8(one + 0x34) if word(one) == 0x6E77C4 else 0
+    if made(one, kind):
+        for offset in OFFSETS.get(kind, ()):
             if there := struct.unpack_from("<I", data, offset)[0]:
                 struct.pack_into("<I", data, offset, there - at)
     out.append(f"loaded {word(one + 8):08x} {data.hex()}")
@@ -127,6 +138,11 @@ def show():
                 alive[texels] = name
                 line += (f" record {records[texture]} place {word(texture + 0x24)} at {texels - file_of(one)[0]} format {word(texture + 0xC)}"
                          f" {u16(texture + 0x10)}x{u16(texture + 0x12)} {u8(texture + 0x14)}")
+        if thing := made(one, GLYPHS):
+            line += f" glyphs {word(thing + 0x14)} " + " ".join(str(call(0x5DEF44, thing, c)) for c in CHARACTERS)
+        if thing := made(one, FONT):
+            texture = word(thing + 4)
+            line += f" font {records[texture] if texture else -1} {word(word(thing + 8) + 0x1C)} " + " ".join(str(call(0x5DEF3C, thing, c)) for c in CHARACTERS)
         out.append(line)
     for unit, at in enumerate(UNITS):
         if word(at) not in alive and word(at):   # FIX (A), done to the original: a unit lets go of a texture that is gone
@@ -141,8 +157,10 @@ files.SHOW_TOO.append(show)
 
 # --- the draws -----------------------------------------------------------------------------------------------------------------
 
+CHARACTERS = (0, 32, 65, 66, 67, 300, 0xFFFF)
 BITS = {0: 32, 1: 24, 2: 16, 3: 16, 4: 16, 5: 16, 6: 16, 7: 8, 8: 8, 9: 8, 10: 4, 11: 4, 12: 4, 13: 8, 0x10: 32, 0x20: 32, 14: 24, 99: 24}
 NAMES = [f"t{i}.bctex" for i in range(6)] + ["maps/textures/t7.bctex", "u0.bcmdl", "u1.bin"]
+FONTS, TABLES = ["f0.bfont", "f1.bfont", "fonts/f2.bfont"], ["g0.buct", "g1.buct"]
 LETTERS = [b"MMDL", b"MSHD", b"MANM", b"MTXT", b"MCAN", b"MFNT", b"MPSY", b"MLTG", b"MUCT"]
 
 
@@ -157,21 +175,43 @@ def texture_file(rng, number):
     return header + bytes(at - 0x20) + picture + b"picture%d\0" % number
 
 
+def glyph_table(rng):
+    count, gap = rng.choice((0, 1, 5, 30)), rng.choice((0, 8))
+    entries = b"".join(struct.pack("<2HI", rng.choice((*CHARACTERS, rng.randrange(1 << 16))), rng.randrange(1 << 16), rng.choice((rng.randrange(40), rng.randrange(1 << 32))))
+                       for _ in range(count))
+    return struct.pack("<4s3I", b"MUCT", 0x30001, count, 0x10 + gap) + bytes(gap) + entries
+
+
+def font_file(rng, texture, table):
+    """Its glyphs' numbers are small, or anything."""
+    def number():
+        return rng.choice((rng.randrange(40), rng.randrange(1 << 16), 0xFFFF - rng.randrange(9)))
+    count = rng.choice((0, 1, 2, 7, 40))
+    glyphs = b"".join(struct.pack("<7H", *(number() for _ in range(7))) for _ in range(count))
+    names = texture.encode() + b"\0", table.encode() + b"\0"
+    header = struct.pack("<4s9I", b"MFNT", 0x90001, 0x28, rng.choice((256, 512, 100)), rng.choice((128, 256, 7)), rng.randrange(1 << 32),
+                         rng.choice((0, 17, -5, 70000)) & 0xFFFFFFFF, count, 0x28 + len(names[0]), 0x28 + len(names[0]) + len(glyphs))
+    return header + names[0] + glyphs + names[1]
+
+
 def a_run(rng):
     yield ("new",)
     spare.clear()
     records.clear()
     kinds = [f"k{i}.bin" for i in range(8)]
-    every = NAMES + kinds + ["p.pkg"]
+    every = NAMES + FONTS + TABLES + kinds + ["p.pkg"]
     for name in every + ["t7.bctex"]:
         yield "name", name
     there = {name: texture_file(rng, i) if rng.random() < 0.85 else b"none" + rng.randbytes(9) for i, name in enumerate(NAMES)}
+    there.update({name: glyph_table(rng) for name in TABLES})
+    there.update({name: font_file(rng, rng.choice(NAMES + ["t7.bctex"]), rng.choice(TABLES)) for name in FONTS if rng.random() < 0.9})
     for name in kinds:
         letters = bytearray(rng.choice(LETTERS))
         if rng.random() < 0.3:
             letters[rng.randrange(4)] ^= rng.choice((1, 0x20, 0x80))
         there[name] = bytes(letters) + rng.randbytes(4)
-    inside = [name for name in there if rng.random() < 0.3]
+    # Not the tables: the original spoils one's bytes at its first load, and a pack hands out the same bytes again.
+    inside = [name for name in there if rng.random() < 0.3 and name not in TABLES]
     entries, data, at = b"", b"", 12 + 12 * len(inside)
     for name in inside:
         entries += struct.pack("<3I", files.name_hash(name), at + len(data), at + len(data) + len(there[name]))
@@ -189,7 +229,7 @@ def a_run(rng):
     if rng.random() < 0.25:
         yield "fill", rng.randrange(506, 515)
     for _ in range(rng.randrange(20, 60)):
-        what, name = rng.randrange(100), rng.choice(NAMES + ["t7.bctex"])
+        what, name = rng.randrange(100), rng.choice(NAMES + ["t7.bctex"] + 2 * FONTS + TABLES)
         if what < 35:
             yield "load", name, 1, rng.choice((2, 3, 0xC, 0x1B))
         elif what < 45:

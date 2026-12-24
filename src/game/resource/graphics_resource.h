@@ -1,6 +1,8 @@
-// What the renderer makes of a loaded file: a texture so far. docs/resources.md, "Graphics resources".
+// What the renderer makes of a loaded file: a texture, a font or a glyph table so far. docs/resources.md, "Graphics resources".
 #pragma once
 #include <memory>
+#include <unordered_map>
+#include <vector>
 
 #include "game/graphics/texture_pool.h"
 #include "game/resource/resource_manager.h"
@@ -50,6 +52,52 @@ class TextureFile {
     // +0x20 not kept, 8 bytes: the file's bytes and the resource
 };
 
+// Which glyph of a font a character has (MUCT).
+class GlyphTable {
+ public:
+    explicit GlyphTable(file::Bytes bytes);                     // 0x550DC8, 0x550BA0
+    uint32_t glyph(char16_t character) const;                   // 0x5DEF44: 0 for one that isn't there
+    size_t count() const { return glyphs_.size(); }
+
+ private:
+    // +0x00 not kept, 12 bytes: whether it is made, the file's bytes and the resource
+    std::unordered_map<char16_t, uint32_t> glyphs_;             // +0x0C
+};
+
+class GraphicsResource;
+
+// A font's file (MFNT): where each glyph is in a texture. The texture and the glyph table are resources that the font's holds.
+class FontFile {
+ public:
+    struct Glyph {
+        uint16_t u, v, width, height;   // in the texture's pixels
+        int16_t x, y;                   // from the pen to the glyph
+        uint16_t advance;
+    };
+
+    explicit FontFile(GraphicsResource* resource);              // 0x54DE4C, 0x54DD5C
+
+    const game::Texture* texture() const { return texture_; }
+    uint32_t glyph(char16_t character) const { return table_ ? table_->glyph(character) : 0; }   // 0x5DEF3C
+    uint32_t texture_width() const { return texture_width_; }
+    uint32_t texture_height() const { return texture_height_; }
+    uint16_t size() const { return size_; }                     // 0x5DEE2C
+    int line_height() const { return line_height_; }            // 0x5DEDF4: 0 or less when the glyphs decide
+    const std::vector<Glyph>& glyphs() const { return glyphs_; }
+
+ private:
+    // +0x00 not kept, 1 byte: whether it is made
+    const game::Texture* texture_ = nullptr;   // +0x04
+    // +0x08 not kept, 4 bytes: the file's bytes, whose parts follow
+    uint32_t texture_width_ = 0;               // the file's +0x0C
+    uint32_t texture_height_ = 0;              // the file's +0x10
+    uint16_t size_ = 0;                        // the file's +0x14
+    int line_height_ = 0;                      // the file's +0x18
+    std::vector<Glyph> glyphs_;                // the file's +0x20, their number at +0x1C
+    const GlyphTable* table_ = nullptr;        // +0x0C
+    // +0x10 not kept, 4 bytes: the resource
+};
+
 // Vtable 0x6E77C4. What it makes is made at its first use and goes with its last, before the file does.
 class GraphicsResource : public Resource {
  public:
@@ -60,9 +108,13 @@ class GraphicsResource : public Resource {
 
     GraphicsType type() const { return type_; }
     const TextureFile* texture_file() const { return texture_file_.get(); }
+    const FontFile* font_file() const { return font_file_.get(); }
+    const GlyphTable* glyph_table() const { return glyph_table_.get(); }
 
  private:
-    std::unique_ptr<TextureFile> texture_file_;   // +0x30, for its type
+    std::unique_ptr<TextureFile> texture_file_;   // +0x30, the one for its type
+    std::unique_ptr<FontFile> font_file_;
+    std::unique_ptr<GlyphTable> glyph_table_;
     GraphicsType type_;                           // +0x34
 };
 

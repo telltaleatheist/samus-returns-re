@@ -185,6 +185,8 @@ add_library(msr_data STATIC
   src/game/resource/graphics_resource.cpp
   src/game/resource/resource_manager.cpp
   src/game/graphics/shader_list.cpp
+  src/game/text/font.cpp
+  src/game/text/fonts.cpp
   src/game/text/texts.cpp
   src/game/tunables/balance_file.cpp)
 target_include_directories(msr_data PUBLIC src)

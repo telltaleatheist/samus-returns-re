@@ -46,6 +46,52 @@ that form a byte 1 and the byte after it are one kana (0x19157C).
 are written without the mark. Replaced text isn't looked through again. A label has a switch for this (+0x181).
 `Texts::with_keys` is the replacing; the label itself isn't ported.
 
+## Fonts
+
+**A font is a file of measures** (MFNT, `.bfont`): a header of 0x28 bytes, the name of a texture with its glyphs drawn
+in it, the name of a glyph table, and 14 bytes for each glyph. Texture and table are resources that the font's resource
+holds ([resources.md](resources.md)).
+
+| at | what |
+|---|---|
+| 0x00, 0x04 | letters, version |
+| 0x08 | where the texture's name is |
+| 0x0C, 0x10 | the texture's width and height |
+| 0x14 | a size, 2 in all four fonts |
+| 0x18 | the line's height; at 0 or less the glyphs decide |
+| 0x1C, 0x20 | how many glyphs, and where |
+| 0x24 | where the glyph table's name is |
+
+A glyph is seven 16-bit numbers: its place in the texture (2), its width and height, how far from the pen it is put (2,
+signed), and how far the pen goes on.
+
+**The glyph table** (MUCT, `.buct`) has 8 bytes for each character: the character, and 4 bytes later its glyph's number.
+All four fonts share one. Of two entries for one character the first counts (0x550BA0). **A character that isn't in it
+gets glyph 0** (0x5DEF44).
+
+**What the game works out of it** (0x584598; ours `Font`): the measures as floats, places as parts of the texture, and
+two of its own. The base is the largest of the glyphs' distances down. The line's height is the largest of base less
+distance plus height, each with the base as it was when that glyph came, so the order of the glyphs counts; then the
+file's own height goes over it.
+
+**By name** (0x44C79C; ours `Fonts`). Scripts give a font's file a name (0x22157C, 0x44C3A8), and menus ask by that name
+and a stage of the scene, 0 to 4. A name that wasn't given has no font, even when it is a file's. Each stage has its own
+object for a font, all loaded when the name is given. Along with the file the script gives another string, a number from
+0 to 2 and a yes or no; ours keeps them, and what they do is not checked.
+
+**Not ported:** putting the font into its stage of the scene (0x15B088, 0x19B1B4), and drawing.
+
+**Two slips in the original.**
+
+- **A font frees its texture twice.** When the last use of a font goes, its resource gives the texture's back, which
+  frees the texture's record; then the font frees the same record itself (0x54DE84). Tried on the original's code with a
+  font and three textures loaded: of the two textures loaded next, both got the one record, so the first showed the
+  second's picture. Ours leaves the record to the texture's resource (FIX (bug)). When the game lets a font go while it
+  goes on playing: not checked.
+- **A glyph table's file is spoiled by its first use.** The game writes an address over the offset at 0x0C, and nothing
+  undoes it, as 0x54D8FC has no case for this type. Loaded a second time from a pack that stayed mounted, it reads far
+  outside the file. Ours never writes into a file.
+
 ## Where the original runs out of room
 
 Each of these is a FIX (A) in ours, which has no such bounds.
@@ -63,3 +109,8 @@ Each of these is a FIX (A) in ours, which has no such bounds.
 - `text_requests_real`: the player's own files (`MSR_DUMP`), each of the nine numbers, every key and every text of up to
   265 characters.
 - `texts`: what ours does where the original runs out of room.
+- `font_requests`: made-up fonts, every measure bit for bit, and fonts by name and stage. The scene's part is left out
+  on the original's side.
+- `font_requests_real`: the fonts of the player's own copy, every glyph and the characters 1 to 591.
+- The files themselves, held and given back: `graphics_requests` and `graphics_resources` in
+  [resources.md](resources.md). The original's second freeing is taken out there.

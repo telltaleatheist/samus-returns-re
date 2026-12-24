@@ -1,5 +1,7 @@
 // Our file devices, pack manager (src/game/file) and resource manager (src/game/resource) on the requests of
-// tests/file/device_requests.py, tests/resource/resource_requests.py and graphics_requests.py, which have the original's side. stdin: a command to a line, "-" for an empty name; stdout: what each answers, then what it leaves.
+// tests/file/device_requests.py, tests/resource/resource_requests.py and graphics_requests.py, and tests/text/font_requests.py, which have the original's side. stdin: a command to a line, "-" for an empty name; stdout: what each answers, then what it leaves.
+#include <algorithm>
+#include <bit>
 #include <cstdio>
 #include <iostream>
 #include <map>
@@ -13,6 +15,7 @@
 #include "game/graphics/draw.h"
 #include "game/resource/graphics_resource.h"
 #include "game/resource/resource_manager.h"
+#include "game/text/fonts.h"
 
 #include "printing_cartridge.h"
 
@@ -48,10 +51,12 @@ struct Graphics {
     bool on = false;
     const game::Texture* first_record = nullptr;
     std::vector<const game::Texture*> spare;
+    std::vector<char16_t> asked;    // the characters whose glyphs are shown
     std::vector<uint8_t> picture;   // a CTPK of one gray picture of 8 by 8
 
     void start() {
         on = true;
+        asked = {0, 32, 65, 66, 67, 300, 0xFFFF};
         spare.clear();
         game::g_textures = {};
         game::g_texture_pool.restart();
@@ -87,6 +92,18 @@ struct Graphics {
                                 t->m_width, t->m_height, t->m_sizes);
                 }
             }
+            const auto characters = [this](const auto& has) {
+                for (const char16_t c : asked)
+                    std::printf(" %u", has.glyph(c));
+            };
+            if (const resource::GlyphTable* const table = one->glyph_table()) {
+                std::printf(" glyphs %zu", table->count());
+                characters(*table);
+            }
+            if (const resource::FontFile* const font = one->font_file()) {
+                std::printf(" font %td %zu", font->texture() ? font->texture() - first_record : -1, font->glyphs().size());
+                characters(*font);
+            }
             std::printf("\n");
         }
         const game::TextureState* const units[] = {&game::g_textures.m_first, &game::g_textures.m_second, &game::g_textures.m_third};
@@ -98,7 +115,26 @@ struct Graphics {
                         units[i]->m_width, units[i]->m_height, units[i]->m_format, units[i]->m_last_size);
         }
     }
+    void measures(const text::Font& font) const {
+        const game::Texture* const texture = font.texture();
+        std::printf("measures %zu %td %u %u %u %u %u\n", font.count(), texture ? texture - first_record : -1, font.texture_width(), font.texture_height(),
+                    font.size() & 0xFFFF, static_cast<unsigned>(font.line_height()), static_cast<int>(font.base()) & 0xFFFF);
+        for (uint32_t i = 0; i < font.count(); ++i) {
+            const text::Font::Glyph& g = *font.glyph(i);
+            const char* gap = "";
+            for (const float f : {g.width, g.height, g.u, g.v, g.x, g.y, g.advance})
+                std::printf("%s%08x", std::exchange(gap, " "), std::bit_cast<uint32_t>(f));
+            std::printf("\n");
+        }
+        std::printf("characters");
+        for (const char16_t c : asked)
+            std::printf(" %u:%u:%u", font.glyph_of(c), font.width_of(c), font.bottom_of(c));
+        std::printf("\n");
+    }
 } graphics;
+
+std::unique_ptr<text::Fonts> fonts;
+std::vector<const text::Font*> seen;
 
 }  // namespace
 
@@ -116,6 +152,7 @@ int main() {
         const auto number = [&words] { int n = 0; words >> n; return n; };
         if (what == "new") {
             held.clear();
+            fonts.reset();
             resources.reset();
             graphics.on = false;
             aim.clear();
@@ -240,6 +277,33 @@ int main() {
             game::set_texture(unit, file ? file->texture() : nullptr);
         } else if (what == "type") {
             std::printf("type %d\n", static_cast<int>(resource::graphics_type_of(held.at(number())->bytes())));
+        } else if (what == "measure") {
+            const auto* const one = dynamic_cast<const resource::GraphicsResource*>(named(text()));
+            graphics.measures(text::Font(one ? one->font_file() : nullptr));
+        } else if (what == "every") {
+            graphics.asked.clear();
+            for (char16_t c = 1; c < 0x250; ++c)
+                graphics.asked.push_back(c);
+        } else if (what == "fonts") {
+            fonts = std::make_unique<text::Fonts>(resources.get());
+            seen.clear();
+        } else if (what == "name_font") {
+            const std::string name = text(), file = text(), other = text();
+            const auto value = static_cast<uint32_t>(number());
+            fonts->name(name, {file, other, value, number() != 0});
+        } else if (what == "named") {
+            if (const text::Fonts::Named* const one = fonts->named(text()))
+                std::printf("named %s [%s] %u %d\n", one->file.c_str(), one->other.c_str(), one->value, one->flag);
+            else
+                std::printf("named -\n");
+        } else if (what == "font") {
+            const int stage = number();
+            const text::Font* const one = fonts->get(stage, text());
+            if (one && std::find(seen.begin(), seen.end(), one) == seen.end())
+                seen.push_back(one);
+            std::printf("font %td\n", one ? std::find(seen.begin(), seen.end(), one) - seen.begin() : -1);
+            if (one)
+                graphics.measures(*one);
         } else if (what == "aim") {
             aim = text();
         } else if (what == "push") {
