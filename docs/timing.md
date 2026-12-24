@@ -162,7 +162,7 @@ tick; the others found are sound, NFC and SDK code. Three details:
 | 4 sound streams (0x59BA84) | 0x24, 0 | not checked: only if the game asks whether a sound is still playing |
 | sound (0x59B9F8, 0x59BB00) | 0x22 and 0x28, 1 | same |
 | GPU interrupts (0x1E2CE8) | 0x1A, default core | releases the vblank wait |
-| three SDK threads (0x1264A4, 0x100BA0, 0x105D8C) | 0x18, 0x2F, 0x2A, default core | not checked; none of their code was read through |
+| three SDK threads (0x1264A4, 0x100BA0, 0x105D8C) | 0x18, 0x2F, 0x2A, default core | service notifications; applet events; the Circle Pad Pro's input (docs/startup.md) |
 
 The priorities and cores were read in the emulator at each `svcCreateThread` (0x15B934) between boot and the first frame: 13 threads.
 NFC's thread is only created on demand, so its row is from the code. Main's 0x30 is the exheader's. Main, the pack loader and the loading screen
