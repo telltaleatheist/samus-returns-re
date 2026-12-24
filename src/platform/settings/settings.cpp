@@ -4,6 +4,8 @@
 
 #include <optional>
 
+#include "platform/fs/whole_file.h"
+
 namespace msr {
 namespace {
 
@@ -18,22 +20,15 @@ constexpr const char* kDefaultFile =
     "dump = ''\n";
 
 bool read_file(const std::string& path, std::string* text) {
-    size_t size = 0;
-    void* data = SDL_LoadFile(path.c_str(), &size);
-    if (!data)
+    std::vector<uint8_t> data;
+    if (!read_whole_file(path, &data))
         return false;
-    text->assign(static_cast<const char*>(data), size);
-    SDL_free(data);
+    text->assign(data.begin(), data.end());
     return true;
 }
 
-// Written beside the file and moved over it, so that a full disk leaves the old one whole.
 bool write_file(const std::string& path, const std::string& text) {
-    const std::string fresh = path + ".new";
-    if (SDL_SaveFile(fresh.c_str(), text.data(), text.size()) && SDL_RenamePath(fresh.c_str(), path.c_str()))
-        return true;
-    SDL_RemovePath(fresh.c_str());
-    return false;
+    return write_whole_file(path, text.data(), text.size());
 }
 
 std::string trim(const std::string& s) {

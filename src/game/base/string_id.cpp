@@ -80,7 +80,10 @@ StringId& StringId::operator=(const StringId& other) {
 
 void StringId::release() {
     // FIX (A): the original counts down through null when the id was already released.
-    if (entry_ && !empty() && --entry_->uses == 0) pool().names.erase(entry_->hash);
+    if (entry_ && !empty() && --entry_->uses == 0) {
+        const uint32_t hash = entry_->hash;   // the entry is gone before erase returns
+        pool().names.erase(hash);
+    }
     entry_ = nullptr;
 }
 

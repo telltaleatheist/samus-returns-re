@@ -3,6 +3,7 @@ app.usage,"Printed by --help and after a wrong argument. The words after -- are 
 
   --dump <file>          Your own decrypted dump of Metroid: Samus Returns (.3ds, .cci, .cxi or .cia). It is remembered.
   --write-dir <folder>   Keep settings in this folder instead of your user folder.
+  --file <name>          Open one of the game's files by its name and say how long it is.
   --help                 Show this."
 app.bad_argument,{argument} is what was typed.,"I don't know what to do with ""{argument}""."
 app.missing_value,{argument} is an option typed with nothing after it.,"{argument} needs a file or folder after it."
@@ -22,3 +23,7 @@ dump.wrong_title,"{product}, {region} and {title} say what the dump is; {wanted_
 dump.wrong_code,{file} is the dump's path.,"This is the USA release of Metroid: Samus Returns, but its code isn't the original version 0: {file}. It may be updated, patched or damaged. Use a clean dump of the original release."
 dump.good,{file} is the dump's path.,"Found your copy of Metroid: Samus Returns (USA, version 0), and its code is right: {file}"
 dump.remembered,{file} is the settings file's path.,"I'll use this dump from now on. The choice is kept in {file}"
+files.ready,{packs} is a number.,"The game's files are ready. Packs loaded: {packs}"
+files.missing,{file} is the dump's path.,"The game's own list of files or its first pack can't be read, so this dump is damaged or incomplete: {file}. Dump the game again."
+files.opened,{name} is one of the game's file names; {size} is a number of bytes.,"Opened {name}: {size} bytes"
+files.not_found,{name} is what was typed after --file.,"The game has no file called {name}"

@@ -1,0 +1,27 @@
+// Where the rom and savedata devices keep their files: the inside of the original's one class over the 3DS's file
+// service. docs/packs.md, "The seam".
+#pragma once
+#include <cstdint>
+#include <string>
+#include <vector>
+
+namespace msr::file {
+
+// What the original's file functions answer.
+enum class Status : uint32_t {
+    Ok = 0,
+    NotFound = 1,        // also what a device that has nothing to say answers, so the next one is asked
+    NoSize = 4,          // a size that can't be read; also any failed write
+    Failed = 0x7FFFFFFF,
+};
+
+// Paths are the game's own: '/' between parts, no device in front.
+class Storage {
+ public:
+    virtual ~Storage() = default;
+    virtual Status read(const std::string& path, std::vector<uint8_t>* out) = 0;        // 0x520B3C
+    virtual Status size(const std::string& path, uint64_t* out) = 0;                    // 0x52008C
+    virtual Status write(const std::string& path, const uint8_t* data, size_t size) = 0;   // 0x520E0C
+};
+
+}  // namespace msr::file

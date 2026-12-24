@@ -195,8 +195,18 @@ The place that names the kind, by its extension in the code. One row is not a fu
 
 ## Our reader and its test
 
-`src/game/data/pack_files.h` reads the three formats from memory, every offset checked. It is a reader, not the
-devices: those are still to be ported. `tools/packs.py` does the same from the command line, straight from a dump:
+`src/game/data/pack_files.h` reads the three formats from memory, every offset checked. `src/game/file/devices.h` has the
+devices and `src/game/file/pack_manager.h` mounting by request and the order boot does it all in. The seam is
+`src/game/file/storage.h`: `src/platform/fs/storages.h` puts the player's dump behind `rom` and the `save` folder in their
+write folder behind `savedata`. A save is written beside the old one and moved over it.
+
+Not ported: listing a folder and deleting (0x5207C8, 0x52040C), the loader thread and the locks that go with it, and the
+two flags that make `rom` (+0x1D) and `binaries` (+0xC0) answer "not found" to everything. Who sets those was not looked
+for. The device function that closes a pack's file by hash alone (0x51F81C) isn't ported either: files close through the
+pack they came from (0x51FACC), and no caller of the other was found.
+
+`tests/file/file_devices_test.cpp` checks the devices, counts and order on made-up files against what this page says. It
+does not run the original's own devices beside ours. `tools/packs.py` does the same from the command line, straight from a dump:
 
 ```sh
 python3 tools/packs.py "/path/to/your dump.3ds" summary

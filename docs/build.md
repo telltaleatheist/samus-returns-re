@@ -37,7 +37,7 @@ ninja -C build msr_native
 build/msr_native --dump "/path/to/your dump.3ds"
 ```
 
-The dump is remembered, so the next start needs no `--dump`. `--write-dir <folder>` keeps the settings somewhere else than
+`--file <name>` also opens one of the game's files by its name and says how long it is. The dump is remembered, so the next start needs no `--dump`. `--write-dir <folder>` keeps the settings somewhere else than
 the user folder; development and test runs always give one (docs/config.md). The exit code is 0 when the dump is right, 1
 when it isn't or something failed, 2 when the arguments make no sense.
 

@@ -75,22 +75,29 @@ add_library(msr_platform STATIC
   src/platform/fs/folders.cpp
   src/platform/fs/game_code.cpp
   src/platform/fs/sha1.cpp
+  src/platform/fs/storages.cpp
+  src/platform/fs/whole_file.cpp
   src/platform/settings/settings.cpp
   src/platform/text/strings.cpp)
 target_include_directories(msr_platform PUBLIC src)
 target_link_libraries(msr_platform PUBLIC SDL3::SDL3 PRIVATE rekit_3ds)
 
 # The game's own data files, read from memory (docs/packs.md).
-add_library(msr_data STATIC src/game/data/pack_files.cpp)
+add_library(msr_data STATIC
+  src/game/data/pack_files.cpp
+  src/game/file/devices.cpp
+  src/game/file/pack_manager.cpp)
 target_include_directories(msr_data PUBLIC src)
 target_link_libraries(msr_data PUBLIC msr_game)
 
 add_executable(msr_native src/app/main.cpp)
-target_link_libraries(msr_native PRIVATE msr_platform)
+target_link_libraries(msr_native PRIVATE msr_data msr_platform)
 
 # Test programs, built by the ledger when it needs them (docs/testing.md).
 add_executable(sha1_test EXCLUDE_FROM_ALL tests/fs/sha1_test.cpp)
 target_link_libraries(sha1_test PRIVATE msr_platform)
+add_executable(file_devices_test EXCLUDE_FROM_ALL tests/file/file_devices_test.cpp)
+target_link_libraries(file_devices_test PRIVATE msr_data msr_platform)
 
 add_executable(lua_probe EXCLUDE_FROM_ALL tests/lua/lua_probe.cpp)
 target_link_libraries(lua_probe PRIVATE msr_game)

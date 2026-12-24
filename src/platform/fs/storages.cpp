@@ -1,0 +1,108 @@
+#include "platform/fs/storages.h"
+
+#include <SDL3/SDL.h>
+
+#include <algorithm>
+#include <utility>
+
+#include "platform/fs/whole_file.h"
+#include "rekit/ds_dump.h"
+
+namespace msr {
+namespace {
+
+using file::Status;
+
+class DumpFiles : public file::Storage {
+ public:
+    bool open(const std::string& path, std::string* why) { return dump_.open(path, why); }
+    Status read(const std::string& path, std::vector<uint8_t>* out) override {
+        const rekit::ds::Dump::File* f = find(path);
+        if (!f)
+            return Status::NotFound;
+        std::vector<uint8_t> data(f->size);
+        if (!dump_.read(*f, 0, data.size(), data.data()))
+            return Status::Failed;
+        *out = std::move(data);
+        return Status::Ok;
+    }
+    Status size(const std::string& path, uint64_t* out) override {
+        const rekit::ds::Dump::File* f = find(path);
+        if (!f)
+            return Status::NotFound;
+        *out = f->size;
+        return Status::Ok;
+    }
+    Status write(const std::string&, const uint8_t*, size_t) override { return Status::NoSize; }
+
+ private:
+    // The kit finds a name in any case; the console's file system only in its own.
+    const rekit::ds::Dump::File* find(const std::string& path) const {
+        const std::string whole = "romfs/" + path;
+        const rekit::ds::Dump::File* f = dump_.find(whole);
+        return f && f->path == whole ? f : nullptr;
+    }
+    rekit::ds::Dump dump_;
+};
+
+// Only plain names between '/': no "..", no '\' and no ':', which Windows reads as a parent, a separator and a drive.
+bool stays_inside(const std::string& path) {
+    if (path.empty() || path.find_first_of("\\:") != std::string::npos)
+        return false;
+    for (size_t at = 0; at <= path.size();) {
+        const size_t end = std::min(path.find('/', at), path.size());
+        const std::string part = path.substr(at, end - at);
+        if (part.empty() || part == "." || part == "..")
+            return false;
+        at = end + 1;
+    }
+    return true;
+}
+
+class SaveFiles : public file::Storage {
+ public:
+    explicit SaveFiles(const std::string& folder) : folder_(folder) {}
+    Status read(const std::string& path, std::vector<uint8_t>* out) override {
+        if (!is_file(path))
+            return Status::NotFound;
+        return read_whole_file(folder_ + path, out) ? Status::Ok : Status::Failed;
+    }
+    Status size(const std::string& path, uint64_t* out) override {
+        SDL_PathInfo info;
+        if (!is_file(path, &info))
+            return Status::NotFound;
+        *out = info.size;
+        return Status::Ok;
+    }
+    Status write(const std::string& path, const uint8_t* data, size_t size) override {
+        if (!stays_inside(path))
+            return Status::NoSize;
+        const std::string whole = folder_ + path;
+        // 0x520E0C makes the folder first; a folder that can't be made is the other error (0x52030C).
+        if (!SDL_CreateDirectory(whole.substr(0, whole.find_last_of('/')).c_str()))
+            return Status::Failed;
+        return write_whole_file(whole, data, size) ? Status::Ok : Status::NoSize;
+    }
+
+ private:
+    bool is_file(const std::string& path, SDL_PathInfo* info = nullptr) const {
+        SDL_PathInfo found;
+        if (!stays_inside(path) || !SDL_GetPathInfo((folder_ + path).c_str(), &found) || found.type != SDL_PATHTYPE_FILE)
+            return false;
+        if (info)
+            *info = found;
+        return true;
+    }
+    std::string folder_;
+};
+
+}  // namespace
+
+std::unique_ptr<file::Storage> open_dump_files(const std::string& path, std::string* why) {
+    auto files = std::make_unique<DumpFiles>();
+    return files->open(path, why) ? std::move(files) : nullptr;
+}
+
+std::unique_ptr<file::Storage> open_save_files(const std::string& folder) { return std::make_unique<SaveFiles>(folder); }
+
+}  // namespace msr

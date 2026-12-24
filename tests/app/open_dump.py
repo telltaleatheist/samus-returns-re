@@ -115,6 +115,20 @@ class MadeUpDumps(Program):
 
 
 class RealDump(Program):
+    def test_the_games_files_open_by_name(self):
+        def opened(name):
+            code, out, err = self.run_program("--dump", os.environ["MSR_DUMP"], "--file", name)
+            return code, out.splitlines()[-1], err
+        code, out, err = opened("system/files.toc")
+        self.assertEqual((code, err), (0, ""))
+        self.assertRegex(out, r"^Opened system/files.toc: \d+ bytes$")
+        self.assertEqual(opened("rom:system/files.toc")[1].split(": ")[-1], out.split(": ")[-1])
+        for name in ("no/such/file", "nowhere:system/files.toc"):
+            code, out, err = opened(name)
+            self.assertEqual(code, 1)
+            self.assertIn("Packs loaded: 2", out)
+            self.assertIn("no file called " + name, err)
+
     def test_the_real_dump_is_remembered(self):
         first = "# my notes\r\n[other]\r\ndump = 'theirs'\r\n[game]\r\n  dump = 'old'  # mine\r\n"
         self.write_settings(first)
