@@ -1627,7 +1627,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0012D6EC	232	12			unknown	none	no evidence			
 0012D7D4	232	12			unknown	none	no evidence			
 0012D8BC	368	4			engine	weak	related code 1.00, strength 1.5: callers			
-0012DA2C	372	4			engine	weak	related code 0.77, strength 0.9: callers			
+0012DA2C	372	4			engine	weak	related code 0.77, strength 0.9: callers	src/game/engine/game_object.cpp GameObject::add_blackboard_section	script_calls	
 0012DBA0	212	8			unknown	none	no evidence			
 0012DC74	48				unknown	none	no evidence			
 0012DCA4	104	4			unknown	none	no evidence			
@@ -3714,7 +3714,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001C2B80	172				unknown	none	no evidence	src/game/base/list.h		
 001C2C2C	152				world	weak	related code 0.82, strength 1.5: callers	src/game/base/list.h		
 001C2CC4	580	4			unknown	none	no evidence			
-001C2F08	168				unknown	none	no evidence			
+001C2F08	168				unknown	none	no evidence	src/game/world/husks.cpp add_husk	script_calls	
 001C2FB0	340	4			game-sound	likely	called only by 001657E0 and what it calls			
 001C3104	4				unknown	none	no evidence			
 001C3108	4				unknown	none	no evidence			
@@ -5137,7 +5137,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0022221C	384	56			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lmathlib.c	lua_scripts lua_suite	
 0022239C	140				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
 00222428	808				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/ldump.c	lua_scripts lua_shipped lua_suite	
-00222750	128	12			lua	high	in the script function table 006C6BE8			
+00222750	128	12			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp add_husk	script_calls	
 002227D0	108	16			lua	high	in the script function table 006C6BE8			
 0022283C	92	4			lua	high	in the script function table 006C6BE8			
 00222898	112	12			lua	high	in the script function table 006C6BE8			
@@ -5369,7 +5369,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0022CEE4	92	8			lua	high	in the script function table 006C6BE8			
 0022CF40	84	8			lua	high	in the script function table 006C6BE8			
 0022CF94	88	8			lua	high	in the script function table 006C6BE8			
-0022CFEC	96	8			lua	high	in the script function table 006C6BE8			
+0022CFEC	96	8			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp set_default_path	script_calls	
 0022D04C	68	12			lua	high	in the script function table 006C6BE8			
 0022D090	292	16			lua	high	in the script function table 006C6BE8			
 0022D1B4	88	8			lua	high	in the script function table 006C6BE8			
@@ -5849,7 +5849,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002446DC	140	16			lua	high	in the script function table 006C6BE8			
 00244768	108	12			lua	high	in the script function table 006C6BE8			
 002447D4	108	8			lua	high	in the script function table 006C6BE8			
-00244840	120	8			lua	high	in the script function table 006C6BE8			
+00244840	120	8			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp set_scenario_blackboard_section	script_calls	
 002448B8	84	8			lua	high	in the script function table 006C6BE8			
 0024490C	108	8			lua	high	in the script function table 006C6BE8			
 00244978	196	16			lua	high	in the script function table 006C7E18			
@@ -6490,7 +6490,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0027114C	144				lua	weak	related code 0.88, strength 1.5: callers			
 002711DC	136	8			samus	weak	related code 0.62, strength 1.4: callers			
 00271264	760	76			unknown	none	no evidence			
-0027155C	172	4			lua	weak	related code 1.00, strength 1.5: callers			
+0027155C	172	4			lua	weak	related code 1.00, strength 1.5: callers	src/game/engine/game_object.cpp GameObject::add_blackboard_section	script_calls	
 00271608	96				lua	weak	related code 1.00, strength 1.5: callers			
 00271668	92				lua	weak	related code 1.00, strength 1.5: callers			
 002716C4	96	4			unknown	none	no evidence			
@@ -10050,7 +10050,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00335B40	180	12		846	world	high	file 846: between 00335B3C and 00335D80			
 00335BF4	380			846	world	high	file 846: between 00335B3C and 00335D80			
 00335D70	16			846	world	high	file 846: between 00335B3C and 00335D80			
-00335D80	456	12		846	world	high	file 846: reads its variable 00758188			
+00335D80	456	12		846	world	high	file 846: reads its variable 00758188	src/game/world/husks.cpp add_husk	script_calls	
 00335F48	68	8			unknown	none	no evidence			
 00335F8C	236	12			lua	weak	related code 0.68, strength 1.5: callers	src/game/script/script_host.cpp	script_calls	
 00336078	216	4			unknown	none	no evidence	src/game/script/script_host.cpp	script_calls	

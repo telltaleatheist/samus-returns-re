@@ -292,9 +292,6 @@ functions that aren't ported:
 
 | Function | Address |
 |---|---|
-| `Game.SetDefaultPath` | 0x22CFEC |
-| `Game.SetScenarioBlackboardSectionID` | 0x244840 |
-| `Game.AddHusk` | 0x222750 |
 | `Blackboard.SetDefaultPackage` | 0x23D844 |
 | `Blackboard.AddPackage` | 0x22EB64 |
 
@@ -313,7 +310,7 @@ the game's float mode:
 | `lua_scripts` | the scripts in `tests/lua`: bytecode, then output | the bytecode is the same byte for byte, the output but for the differences above |
 | `lua_suite` | 19 scripts of the official 5.1 test suite the same way, with failed asserts printed instead of stopping | the same |
 | `lua_shipped` | every script in the player's dump, loose and in packs, through our loader and back out through our writer | all 242 load, and come back byte for byte |
-| `script_calls` | loading, calling and unloading made-up scripts, native functions' arguments, `V3D`, typed objects, the delayed calls, the call at slow motion's end and the camera's presets: 150 runs of drawn commands | the same |
+| `script_calls` | loading, calling and unloading made-up scripts, native functions' arguments, `V3D`, typed objects, the delayed calls, the call at slow motion's end, the camera's presets, and what else the start-up scripts hand to the game: 150 runs of drawn commands | the same |
 | `open_dump_real` | the seven start-up scripts from the player's dump, in our program | all load; only the functions listed above are missing |
 | `random_00103580` | 20,000 numbers of `rand`, from the start and from 49 seeds | the same |
 

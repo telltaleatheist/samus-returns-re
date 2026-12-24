@@ -3,6 +3,7 @@
 // understood.
 #pragma once
 #include <cstdint>
+#include <utility>
 #include <vector>
 
 #include "game/base/string.h"
@@ -49,6 +50,10 @@ class GameObject {
     void keep_speed();                                               // @ 0x0026BEE0: and goes on at full speed
     void give_back_speed();                                          // @ 0x0026CD94
 
+    void add_blackboard_section(const StringId& scenario, const StringId& section);   // @ 0x0027155C
+    // Each scenario's section in the blackboards. The original has two arrays at +0x728.
+    static std::vector<std::pair<StringId, StringId>> s_blackboard_sections;
+
     // The modes, in the order they were added. The original has a linked list of them at +0x268.
     static std::vector<GameMode*> s_modes;
 
@@ -88,7 +93,7 @@ class GameObject {
     // +0x410 not kept, 4 bytes: a handle, the camera entity, 0x144CE8
     String m_profile{""};                      // +0x414
     // +0x428 not kept, 768 bytes: six blackboards (blackboard.h), 0x114D0C
-    // +0x728 not kept, 28 bytes: a map of names for a scenario's blackboard section, 0x12DA2C
+    // +0x728 not kept, 28 bytes: each scenario's blackboard section: s_blackboard_sections
     // +0x744 not kept, 24 bytes: the fade behind the menus, 0x12BC9C
     // +0x75C not kept, 40 bytes: the first screen fade, 0x1153DC
     float m784 = 0.0f;                         // +0x784

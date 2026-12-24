@@ -26,6 +26,9 @@ int del_sf_by_id(lua_State* L);  // @ 0x00224B30
 int call_at_slow_motion_end(lua_State* L);        // @ 0x00233B50
 int call_at_slow_motion_end_with(lua_State* L);   // @ 0x0024296C
 
-int add_camera_fx_preset(lua_State* L);   // @ 0x002311F4
+int add_camera_fx_preset(lua_State* L);              // @ 0x002311F4
+int add_husk(lua_State* L);                          // @ 0x00222750
+int set_default_path(lua_State* L);                  // @ 0x0022CFEC
+int set_scenario_blackboard_section(lua_State* L);   // @ 0x00244840
 
 }  // namespace msr::script

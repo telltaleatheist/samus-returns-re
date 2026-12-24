@@ -25,14 +25,14 @@ R = [getattr(arm, f"UC_ARM_REG_R{i}") for i in range(4)]
 S0, SP, LR, PC = arm.UC_ARM_REG_S0, arm.UC_ARM_REG_SP, arm.UC_ARM_REG_LR, arm.UC_ARM_REG_PC
 ALLOCATOR, VTABLE, SCRATCH, HEAP = MEMORY, MEMORY + 0x100, MEMORY + 0x1000, MEMORY + 0x4000
 TAKE, GIVE_BACK, SIZE_OF = RETURN + 0x100, RETURN + 0x104, RETURN + 0x108
-STATE, HOST, DELAYED, GAME = 0x706390, 0x76F280, 0x76F2B4, 0x76F314
+STATE, HOST, DELAYED, GAME, HUSKS = 0x706390, 0x76F280, 0x76F2B4, 0x76F314, 0x76F278
 GLOBALS = -10002
 CLASS_REGISTRY = 0x76F230
 # The static initializers that register the classes in use, base first: CTypedObject, those of the object the scripts get, the
 # camera's presets.
 CLASSES = (0x600C34, 0x5EE508, 0x6168D4, 0x668C3C, 0x5EE774, 0x61B33C, 0x646884, 0x64CE60, 0x63E44C, 0x65C090)
 CREATE = {"CTargetDistanceCondition": 0x29176C, "CCameraFX_CrossShake": 0x37F428}
-PRESETS = 0x1344   # in the game object
+PATH, SECTIONS, PRESETS = 0x32C, 0x728, 0x1344   # in the game object
 
 out, cartridge, blocks, objects = [], {}, {}, {}
 reading = ["", 0, False]
@@ -259,14 +259,16 @@ def set_up():
         call(start)
     put(CLASS_REGISTRY, call(0x1A5820, allocate(0x58)))
     call(0x11E3E0, word(CLASS_REGISTRY))   # which builds their tables
+    call(0x637DF4)   # makes the names of a husk's three texts
     call(0x306158 | 1, 0x1F, text_in(SCRATCH, b"C"))   # setlocale, for the C library's tables
     call(0x10C450)
     no_properties()
     put(DELAYED, call(0x1378FC, allocate(0x4C)))
     game = allocate(0x18C8)   # the game object, of which only slow motion's and the presets' members are used
     uc.mem_write(game, bytes(0x18C8))
-    for name in (0x384, 0x398):
+    for name in (PATH, 0x384, 0x398):
         string_of("", game + name)
+    put(game + SECTIONS, 0, 0, 0, 0, 10, 6, ALLOCATOR)
     put(game + PRESETS + 4, ALLOCATOR, 0, 0, allocate(4 * 7), 7, 7)   # an empty map of 7 lists
     uc.mem_write(word(game + PRESETS + 0x10), bytes(4 * 7))
     put(GAME, game)
@@ -388,6 +390,18 @@ def presets():
         one = word(one + 8)
 
 
+def kept():
+    """What scripts gave the game to keep: the path, the scenarios' sections and the husks."""
+    game = word(GAME)
+    out.append(f"path {text_at(word(game + PATH))}\n")
+    for i in range(word(game + SECTIONS + 8)):
+        section, scenario = (text_at(word(word(word(game + SECTIONS + 4 * which) + 4 * i))) for which in (0, 1))
+        out.append(f"section {scenario} {section}\n")
+    husks = word(HUSKS)
+    for at in range(husks + 4, husks + 4 + 0x40 * word(husks), 0x40) if husks else ():
+        out.append(f"husk {text_at(word(at))} {text_at(word(at + 0x14))} {text_at(word(at + 0x28))} {uc.mem_read(at + 0x3C, 1)[0]}\n")
+
+
 def destroy(name):
     slot(objects.pop(name), 4)
 
@@ -401,7 +415,7 @@ def show():
 
 
 COMMANDS = {"new": new, "file": file, "read": read, "load": load, "loadfile": loadfile, "run": run, "unload": unload,
-            "unloadall": unloadall, "call": a_call, "answer": answer, "update": update, "clear": clear, "slowend": slowend, "presets": presets, "object": an_object,
+            "unloadall": unloadall, "call": a_call, "answer": answer, "update": update, "clear": clear, "slowend": slowend, "presets": presets, "kept": kept, "object": an_object,
             "destroy": destroy}
 
 
@@ -554,6 +568,13 @@ def a_statement(rng):
             f"local v = {a}:norm() {show_v}", f"local v = {a} v[{rng.choice(INDICES)}] = {a_value(rng)} {show_v}",
             f"local v = {a} print(v[{rng.choice(INDICES)}])", f"print({a} + {n})",
             f"local v = V3D({a_value(rng)}, {a_value(rng)}) {show_v}", f"print({a}.nothing)", f"print(#({a}))"))
+    if kind < 55 and rng.random() < 0.5:
+        fields = ", ".join(f"{f} = {rng.choice((*TEXTS, a_number(rng), 'true'))}" for f in rng.sample(("sMap", "sSG", "sHusk", "sOther"), rng.randrange(5)))
+        return None, rng.choice((
+            f"print(Game.AddHusk({{{fields}}}))", f"print(Game.AddHusk({{{fields}}}))", f"Game.AddHusk({a_value(rng)})", "Game.AddHusk({}, 1)",
+            f"print(Game.SetDefaultPath({rng.choice(TEXTS)}))", f"Game.SetDefaultPath({a_value(rng)})", "Game.SetDefaultPath('a', 'b')",
+            f"print(Game.SetScenarioBlackboardSectionID({rng.choice(TEXTS)}, {rng.choice(TEXTS)}))",
+            f"Game.SetScenarioBlackboardSectionID({a_value(rng)}, {a_value(rng)})", "Game.SetScenarioBlackboardSectionID('a', 'b', 'c')"))
     if kind < 57:
         fields = ", ".join(f"{f} = {rng.choice((a_number(rng), a_number(rng), rng.choice(TEXTS), 'true', 'false'))}"
                            for f in rng.sample(SHAKE_FIELDS, rng.randrange(8)))
@@ -617,6 +638,10 @@ def the_first_run():
     yield "file", "t.lc", b"function Game.Show(text) print(#text) end Game.CallbackOnEndSlomoWithParams('Game.Show', 's', string.rep('y', 255))"
     yield "run", "t.lua"
     yield ("slowend",)
+    # One scenario given two sections.
+    yield "file", "t.lc", b"for _, s in ipairs({'a', 'b', 'a'}) do Game.SetScenarioBlackboardSectionID('x', s) end"
+    yield "run", "t.lua"
+    yield ("kept",)
 
 
 def a_run(rng):
@@ -674,6 +699,7 @@ def a_run(rng):
             yield "file", f"t{number}.lc", statement.encode()
             yield "run", f"t{number}.lua"
     yield ("presets",)
+    yield ("kept",)
 
 
 def main():

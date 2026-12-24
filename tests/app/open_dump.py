@@ -162,8 +162,7 @@ class RealDump(Program):
         self.assertIn("ran 45 times: 1.500 seconds of game time", out)
         # The start-up scripts load and run; what they ask for and we don't have yet is the list in docs/lua.md.
         self.assertEqual(re.sub(r"The game's scripts asked for (\S+) \(0x\w+\), which isn't there yet, so nothing happened\.", r"\1", err).split(),
-                         ["Game.SetDefaultPath", "Game.SetScenarioBlackboardSectionID", "Blackboard.SetDefaultPackage", "Blackboard.AddPackage",
-                          "Game.AddHusk"])
+                         ["Blackboard.SetDefaultPackage", "Blackboard.AddPackage"])
 
 
 if __name__ == "__main__":

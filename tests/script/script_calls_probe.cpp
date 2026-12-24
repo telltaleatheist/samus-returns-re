@@ -19,6 +19,7 @@
 #include "game/script/delayed_calls.h"
 #include "game/script/report.h"
 #include "game/script/script_host.h"
+#include "game/world/husks.h"
 
 using namespace msr;
 using namespace msr::script;
@@ -213,6 +214,7 @@ int main() {
             objects.clear();
             cartridge.clear();
             properties.values.clear();
+            game::g_husks.clear();
             L = lua::g_state = lua::new_state();
             lua::open_libraries(L);
             add_game_to_scripts(L);
@@ -261,6 +263,12 @@ int main() {
         } else if (what == "presets") {
             for (const CTypedObject* preset : game::g_camera_presets)
                 show_fields(*preset);
+        } else if (what == "kept") {
+            std::printf("path %s\n", object->m_data_path.c_str());
+            for (const auto& [scenario, section] : object->s_blackboard_sections)
+                std::printf("section %s %s\n", scenario.c_str(), section.c_str());
+            for (const game::Husk& husk : game::g_husks)
+                std::printf("husk %s %s %s %d\n", husk.map.c_str(), husk.place.c_str(), husk.name.c_str(), husk.m3C);
         } else if (what == "object") {
             objects[part[1]].reset(find_class(StringId(part[2].c_str()))->code->create());
             push_object(L, *objects[part[1]]);

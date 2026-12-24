@@ -1,7 +1,9 @@
 // The native functions that hand what a script gives to another part of the game.
 #include "game/camera/camera_presets.h"
+#include "game/engine/game_object.h"
 #include "game/script/arguments.h"
 #include "game/script/native_functions.h"
+#include "game/world/husks.h"
 
 namespace msr::script {
 
@@ -11,6 +13,28 @@ int add_camera_fx_preset(lua_State* L) {
     Properties fields;
     if (read_arguments(L, "sst", &name, &class_name, &fields))
         game::add_camera_preset(name, class_name, fields);
+    return 0;
+}
+
+int add_husk(lua_State* L) {
+    Properties fields;
+    if (read_arguments(L, "t", &fields))
+        game::add_husk(fields);
+    return 0;
+}
+
+int set_default_path(lua_State* L) {
+    const char* path = nullptr;
+    if (read_arguments(L, "s", &path))
+        game::g_game->m_data_path = String(path);
+    return 0;
+}
+
+int set_scenario_blackboard_section(lua_State* L) {
+    const char* scenario = nullptr;
+    const char* section = nullptr;
+    if (read_arguments(L, "ss", &scenario, &section))
+        game::g_game->add_blackboard_section(StringId(scenario), StringId(section));
     return 0;
 }
 

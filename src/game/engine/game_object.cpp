@@ -20,6 +20,7 @@ using crt::canonical;
 
 GameObject* g_game = nullptr;
 std::vector<GameMode*> GameObject::s_modes;
+std::vector<std::pair<StringId, StringId>> GameObject::s_blackboard_sections;
 
 namespace {
 
@@ -43,7 +44,13 @@ GameObject::~GameObject() {
     for (GameMode* mode : s_modes)
         delete mode;
     s_modes.clear();
+    s_blackboard_sections.clear();
     delete m_slow_end_values;
+}
+
+// A scenario given twice is there twice.
+void GameObject::add_blackboard_section(const StringId& scenario, const StringId& section) {
+    s_blackboard_sections.emplace_back(scenario, section);
 }
 
 void GameObject::add_mode(GameMode* mode) { s_modes.push_back(mode); }

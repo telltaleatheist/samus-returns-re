@@ -169,7 +169,8 @@ add_library(msr_game STATIC
   src/game/tunables/samus_tunables.cpp
   src/game/tunables/tunable.cpp
   src/game/tunables/weapon_tunables.cpp
-  src/game/tunables/world_tunables.cpp)
+  src/game/tunables/world_tunables.cpp
+  src/game/world/husks.cpp)
 target_include_directories(msr_game PUBLIC src)
 target_link_libraries(msr_game PUBLIC msr_lua msr_clock msr_float_math)
 msr_game_code(msr_game)
