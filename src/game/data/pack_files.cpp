@@ -56,6 +56,7 @@ class Reader {
 
 uint32_t name_hash(std::string_view name) {
     uint32_t c = 0xFFFFFFFFu;
+    // FIX (A): the original indexes its table with a signed byte; 0x80 and up reads outside it.
     for (const char ch : name) c = kCrc[(c ^ uint8_t(ch)) & 0xFF] ^ (c >> 8);
     return c;
 }

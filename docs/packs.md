@@ -56,7 +56,7 @@ shipped packs, table and sets have no such pair.
 ours refuses the file (FIX (A)): an entry that ends before it starts, more pairs in `files.toc` than its count (it
 writes through null), and a pack-set name over 263 bytes (it overruns a 264-byte stack buffer). An entry past the end
 of its pack is refused by the original when it is opened (0x52141C); ours refuses the pack. A cut-off `.bpsi` keeps
-the sets read so far; ours keeps none.
+the sets read so far; ours keeps none. Each departure has its row in [fixes.md](fixes.md).
 
 ## The devices
 
