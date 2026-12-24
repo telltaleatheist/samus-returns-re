@@ -39,7 +39,7 @@ class Class:
 
 
 class Plain:
-    """What stands alone where a class could: a pointer in an array of them."""
+    """What stands alone where a class could: a pointer in an array of them, a name's handle."""
 
     def __init__(self, name, kind, target=None):
         self.name, self.line, self.size, self.native_size = name, "", 4, 8
@@ -348,7 +348,7 @@ class Layouts:
             self._open(inner, raw)
         if kind in "PT":               # a pointer to pointers
             inner, kind = Plain("pointers", kind.lower(), inner), "p"
-        size = 4 if kind in "pt" else inner.size if kind == "c" else stride
+        size = 4 if kind in "ptn" else inner.size if kind == "c" else stride
         if there % (size if kind != "c" else max((s for _, _, _, k, s, _, _ in inner.leaves if k != "-"), default=1)):
             raise RuntimeError(f"{line}: {what} at +0x{there:X} isn't aligned as the 3DS would have it")
         for i in range(member.count):
@@ -394,6 +394,7 @@ TABLE = """
 struct HarnessMember { uint32_t offset, count, size; char kind; int32_t target; };
 struct HarnessClass { uint32_t size; bool polymorphic; };
 struct HarnessGlobal { HarnessMember member; const volatile void* address; };
+namespace msr { class StringId; }
 template <class T> inline constexpr int harness_id = -1;
 template <class D, class B> uint32_t harness_base() {
     D* const at = reinterpret_cast<D*>(uintptr_t{4096});
@@ -406,12 +407,13 @@ template <class T> const void* harness_vtable() {
     }
     return nullptr;
 }
-// The kinds: f float or double, b bool, i integer or enum, p pointer to data, t pointer to text, P and T pointer to such pointers, c class.
+// The kinds: f float or double, b bool, i integer or enum, p pointer to data, t pointer to text, P and T pointer to such pointers,
+// n a name's handle, c class.
 template <class M> constexpr HarnessMember harness_member(size_t offset) {
     using E = std::remove_cv_t<std::remove_all_extents_t<M>>;
     using P = std::remove_cv_t<std::remove_pointer_t<E>>;
     using Q = std::remove_cv_t<std::remove_pointer_t<P>>;
-    constexpr char kind = std::is_pointer_v<E> && std::is_pointer_v<P>
+    constexpr char kind = std::is_same_v<E, msr::StringId> ? 'n' : std::is_pointer_v<E> && std::is_pointer_v<P>
                               ? (std::is_same_v<Q, char> ? 'T' : std::is_function_v<Q> || std::is_pointer_v<Q> ? '?' : 'P') : std::is_same_v<E, float> || std::is_same_v<E, double> ? 'f' : std::is_same_v<E, bool> ? 'b'
                           : std::is_integral_v<E> || std::is_enum_v<E> ? 'i'
                           : std::is_pointer_v<E> && std::is_same_v<P, char> ? 't'

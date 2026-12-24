@@ -217,6 +217,39 @@ def appends(rng):
         old = Pointers(([b, a, None, a] * 2)[:room]) if room else None
         yield Case(Object("List<msr::toy::Big *>", data=old, count=count, room=room, step=step), Pointers([b]))
 '''
+# Names: a function that sets an object's name from a text; one that takes an object apart, its name too, and frees it; the
+# original's assignment itself is answered by the harness, so it isn't one to test here.
+NAMES = '''"""Made-up tests on names."""
+from harness.differential import Block, Case, Object, differential
+from harness.heap import Heap
+from harness.names import Names
+GLUE = """#include "game/base/string_id.h"
+namespace msr::toy {
+struct Named {
+    StringId name;    // +0x44
+};
+// vtable 0x006E7814
+struct Gone {
+    virtual ~Gone() = default;
+    StringId name;    // +0x10
+};
+}
+using namespace msr::toy;
+"""
+
+@differential(0x005E5D50, takes=["pointer", "pointer"], returns="void", additions=[Names()], glue=GLUE + """
+extern "C" void ours(Named* it, const char* text) { it->name = msr::StringId(text); }""")
+def renames(rng):
+    for was in ("Walk", "", "Run"):
+        for text in (b"Walk\\0", b"\\0"):
+            yield Case(Object("Named", name=was), Block(text))
+
+@differential(0x005520D8, takes=["pointer"], returns="void", additions=[Names(), Heap()], glue=GLUE + """
+extern "C" void ours(Gone* it) { delete it; }""")
+def goes(rng):
+    yield Case(Object("Gone", name="Walk"))
+    yield Case(Object("Gone"))
+'''
 # What the harness reads of a class, or why it won't: (what stands in namespace msr, the words expected).
 CLASSES = [
     ("struct A { int x;   // +0x04\n int y; };", "types.h:4: msr::A::y has no 3DS offset beside it"),
@@ -255,7 +288,7 @@ class Scratch(unittest.TestCase):
         cls.scratch = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.scratch.cleanup)
         cls.root = Path(cls.scratch.name).resolve()
-        for file in ["tools/test_ledger.py", "shared/game_flags.txt", "CMakeLists.txt", "src/crt/arm_float.h",
+        for file in ["tools/test_ledger.py", "shared/game_flags.txt", "CMakeLists.txt", "src/crt/arm_float.h", "src/game/base/string_id.h", "src/game/base/string_id.cpp",
                      *(f"tests/harness/{f.name}" for f in (ROOT / "tests/harness").glob("*.py") if f.name != "test_harness.py")]:
             (cls.root / file).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(ROOT / file, cls.root / file)
@@ -446,6 +479,55 @@ class Allocations(Failing):
 
     def test_written_beside_a_block(self):
         self.broken("strcpy(copy, text);", "strcpy(copy, text); copy[std::strlen(text) + 1] = 0;", "sets_text: case 0 of 3: ours wrote beside a block of 6 bytes")
+
+
+class NamesOfThings(Failing):
+    TESTS = NAMES
+
+    def broken(self, old, new, *words):
+        self.edit("tests/toy/test_toy.py", old, new)
+        self.failed(*words, "1 ok, 1 failed")
+
+    def test_they_pass(self):
+        code, said = self.run_all()
+        self.assertEqual(code, 0, said)
+
+    def test_another_name(self):
+        self.broken("msr::StringId(text)", 'msr::StringId(*text ? "Run" : "")', "renames: case 0 of 6", "the first in msr::toy::Named::name (+0x44)")
+
+    def test_a_use_too_many(self):
+        self.broken("{ it->name =", "{ new (new char[8]) msr::StringId(text); it->name =", "renames: case 0 of 6", "Names: the original's {}, ours {'Walk': 1}")
+
+    def test_a_name_left_behind(self):
+        self.broken("{ delete it; }", "{ new (&it->name) msr::StringId; delete it; }", "goes: case 0 of 2", "Names: the original's {'Walk': -1}, ours {}")
+
+    def test_the_addition_is_asked_for(self):
+        self.broken("additions=[Names()]", 'sources=["src/game/base/string_id.cpp"]', "renames: ", "the case has names, which take additions=[Names()]")
+
+    def test_the_entries_are_as_the_original_makes_them(self):
+        """What names.py puts in the original's memory for a name, against what the original's own pool holds for it."""
+        self.write("tests/toy/pool.py", '''import os, struct, sys
+from pathlib import Path
+sys.path[:0] = [str(Path(__file__).resolve().parents[1]), sys.argv[1]]
+from harness.names import Names, NO_NAME
+from harness.original import Original
+import test_string_ids
+real = test_string_ids.Original(Path(os.environ["MSR_CODE_BIN"]).read_bytes())
+mine, names = Original(), Names()
+names.attach(mine)
+def entry(uc, at):
+    text, length, a, b, hashed, uses = struct.unpack("<6I", uc.mem_read(at, 24))
+    return bytes(uc.mem_read(text, length + 1)) if text else None, length, b, hashed, uses   # a: the allocator
+assert entry(mine.uc, NO_NAME) == entry(real.uc, real.peek(real.POOL) + 4), "the empty id"
+for text in (b"Walk", b"a", b"actors/items/one.bin"):
+    real.step("m", 0, 0, text)
+    real.step("m", 1, 0, text)
+    names._make(text)
+    a, b = entry(real.uc, real.peek(real.handles)), entry(mine.uc, names._make(text))
+    assert a == b, (a, b)
+''')
+        done = subprocess.run([sys.executable, self.root / "tests/toy/pool.py", ROOT / "tests/base"], capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
 
 
 class ObjectsAndGlobals(Failing):

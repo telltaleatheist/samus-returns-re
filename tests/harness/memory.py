@@ -8,6 +8,7 @@ our function leaves is written back into the 3DS's, so that one comparison of by
 declare must be left alone by the original too.
 
 What is wrong here shows in the inputs or in our answers, so this file counts for no test by itself."""
+import binascii
 import ctypes
 
 from harness import floats, original
@@ -18,6 +19,7 @@ FILL = 0xA5                # what surrounds everything, and what a test left uns
 ZONE = 64
 UNSAID = 0xA5A5A5A5
 ALLOCATOR = 0x07100000     # the stand-in for the game's allocator (heap.py)
+NAMES, NO_NAME = 0x40000000, 0x07300004   # where names.py has the original find a name's entry, and the empty id's
 FREED = 0xDD               # what freed memory holds, on both sides
 
 
@@ -59,6 +61,14 @@ class Pointers(Array):
         self.type, self.rows = Plain("pointers", "p"), [{"": value} for value in values]
 
 
+class Name(Object):
+    """A name's handle (StringId) by itself, passed by its address. As everywhere, a name is given by its text; "" is the
+    empty id and None a released one."""
+
+    def __init__(self, text=""):
+        self.type, self.rows = Plain("name", "n"), [{"": text}]
+
+
 class Global(Object):
     """A variable of the game's own data that the case sets, by the name ours has: its members, or `value`. What isn't
     set is 0. The function may write it, and both sides' are compared; writing one the case doesn't list fails the test."""
@@ -94,6 +104,11 @@ def filled(size):
     return bytes([FILL]) * size
 
 
+def name_place(hashed):
+    """Where a name's entry is on the original's side, which its hash alone decides."""
+    return NAMES + (hashed >> 7 << 5)
+
+
 def needs_layouts(cases):
     """Whether any case has an object or a global."""
     return any(isinstance(v[0] if isinstance(v, tuple) else v, Object) for case in cases for v in (*case.arguments, *case.uses))
@@ -102,6 +117,8 @@ def needs_layouts(cases):
 class Memory:
     def __init__(self, case, layouts=None):
         self.layouts, self.items, self._of, self._buffers = layouts, [], {}, []
+        self.names = []            # (item, where in ours, text) of each name's handle: names.py makes ours before the call
+        self.read_name = None      # its reader of one of ours: the handle's bytes, what it is -> its entry's place
         self.texts = {}            # (item, row, leaf) -> the item of the text it points to, when heap.py compares it as text
         self._classes = list(layouts.classes.values()) if layouts else []
         self._variables = list(layouts.globals.values()) if layouts else []
@@ -178,6 +195,13 @@ class Memory:
                         raise RuntimeError(f"{c.line}: {c.name}'s vtable{f' for its base at +0x{place:X}' if place else ''} isn't said above it (// vtable 0x006CC7A8{f', +0x{place:X} 0x...' if place else ''})")
                     if not b:
                         raise RuntimeError(f"{c.name}'s virtual functions aren't in the test: add their source to sources")
+                elif kind == "n":
+                    text = values.pop(label, "")
+                    if text is not None and not isinstance(text, (str, bytes)):
+                        raise RuntimeError(f"{item.label}::{label} is a name: give its text, or None for a released one")
+                    data = text.encode() if isinstance(text, str) else text
+                    a, b = 0 if data is None else name_place(binascii.crc32(data) ^ 0xFFFFFFFF) if data else NO_NAME, 0
+                    self.names.append((item, here + i * item.native_stride, data))
                 elif label in values:
                     a, b = self._both(item, label, kind, size, values.pop(label))
                 elif kind == "-":
@@ -318,6 +342,11 @@ class Memory:
                     image[there:there + size] = self.texts[item, i, n].there.to_bytes(4, "little")
                     continue
                 value = native[here:here + native_size]
+                if kind == "n":
+                    if not self.read_name:
+                        raise RuntimeError(f"{item.label}::{label} is a name, which takes additions=[Names()] (harness.names)")
+                    image[there:there + size] = self.read_name(value, f"{item.label}::{label}").to_bytes(4, "little")
+                    continue
                 if value == item.before[here:here + native_size]:
                     continue
                 if kind == "vtable":

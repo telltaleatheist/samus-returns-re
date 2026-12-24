@@ -175,6 +175,20 @@ the harness takes over in the test's library.
   `// +0x14 not kept, 4 bytes, the allocator: ours uses new`.
 - Not followed yet: a pointer to pointers to pointers, and a pointer inside a block that is only bytes.
 
+### Names
+
+`additions=[Names()]` (from `harness.names`) answers the functions that make, copy and release a name (docs/string-ids.md):
+0x1B2D94, 0x1B2EBC, 0x1B2FE0, 0x1D0DD4, 0x1B3180.
+
+- **A name is given by its text**: `Object("CThing", name="Walk")` for a `StringId name;   // +0x10`, and `Name("Walk")`
+  where the function takes a name by itself. `""` is the empty id, which is also what a name holds when the test says
+  nothing, and `None` a released one.
+- **Compared**: each handle by its name's hash, and how the uses of each name changed. A name made and never released shows.
+- StringId is stood in for on our side too, so that its pool isn't counted by `Heap()`. Don't list
+  `src/game/base/string_id.cpp` in such a test's `sources`; `name_hash` comes with the addition. The real one has its own
+  test, `string_ids`, so a test of these functions themselves goes there.
+- With both additions: `additions=[Names(), Heap()]`.
+
 ### Additions
 
 A function may ask the 3DS's kernel something, or call a part of the game that isn't ported. A test brings its own answer:
@@ -182,8 +196,8 @@ an `Addition` (`tests/harness/additions.py`) with a hook on the original's side 
 `additions=[Clock()]`. What a case says by name (`Case(now=5)`) reaches it as `case.given`, and what it saw on each side is
 compared. Put it in a file of its own beside its tests: the whole file counts for the tests that name it, and for no others.
 
-What a differential test can't do yet: functions that make a name, doubles as arguments, and more than 16
-floats. `tests/data/test_packs.py` answers the allocator and the names for itself.
+What a differential test can't do yet: doubles as arguments, and more than 16 floats.
+`tests/data/test_packs.py` is older than the two additions above and answers the allocator and the names for itself.
 
 ## Adding an instruction test
 

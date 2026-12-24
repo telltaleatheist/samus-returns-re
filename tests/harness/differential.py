@@ -12,7 +12,7 @@ import sys
 
 from harness import floats, native, original, registry
 from harness.layout import Layouts
-from harness.memory import Array, Block, Case, Global, Memory, Object, Pointers, ProgramText, needs_layouts   # noqa: F401 (for the tests)
+from harness.memory import Array, Block, Case, Global, Memory, Name, Object, Pointers, ProgramText, needs_layouts   # noqa: F401 (for the tests)
 
 TAKES = ("pointer", "u32", "f32")
 # What a function returns, and the bits of it that count; f32x3 is a class of three floats, which comes back in s0 to s2.
@@ -47,6 +47,8 @@ class Differential:
         return tuple(a for a, _ in pairs), [b for _, b in pairs]
 
     def _call_ours(self, case, memory, arguments):
+        if memory.names and not any(hasattr(a, "answers_names") for a in self.additions):
+            raise RuntimeError("the case has names, which take additions=[Names()] (harness.names)")
         for addition in self.additions:
             addition.before_ours(self._ours.library, case)
         value = self._ours(*arguments)
