@@ -42,6 +42,7 @@ class Resource {
 
     // On every load, the first included. The answer is ignored.
     virtual bool prepare(const StringId& name);                                // +0x18, 0x51C3D4: one use more
+    void add_use() { ++uses_; }                                                // +0x08, 0x538410: without a load
     // When someone gives it back.
     virtual bool release();                                                    // +0x1C, 0x51C2F8: one use less; at 0, gives back what it holds
 

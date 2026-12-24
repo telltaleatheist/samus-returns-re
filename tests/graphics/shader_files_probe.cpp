@@ -6,6 +6,7 @@
 
 #include "game/file/pack_manager.h"
 #include "game/graphics/shader_list.h"
+#include "game/resource/resource_manager.h"
 #include "platform/fs/storages.h"
 
 using namespace msr;
@@ -42,7 +43,8 @@ int from_dump(const char* dump, const char* folder) {
     if (!rom) return std::printf("%s\n", why.c_str()), 2;
     const auto saves = open_save_files(folder);
     const auto files = file::start_files(rom.get(), saves.get());
-    ShaderList shaders(files->devices);
+    const auto resources = resource::start_resources(&files->devices);
+    ShaderList shaders(files->devices, *resources);
     shaders.read_materials();
     for (const std::string& name : files->devices.files("rom:system/shd")) {
         const std::string stem = name.substr(0, name.find("_ctr."));

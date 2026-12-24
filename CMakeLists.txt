@@ -235,6 +235,8 @@ add_executable(shipped_values_probe EXCLUDE_FROM_ALL tests/tunables/shipped_valu
 target_link_libraries(shipped_values_probe PRIVATE msr_data msr_platform)
 add_executable(shader_files_probe EXCLUDE_FROM_ALL tests/graphics/shader_files_probe.cpp)
 target_link_libraries(shader_files_probe PRIVATE msr_data msr_platform)
+add_executable(shader_uses_probe EXCLUDE_FROM_ALL tests/graphics/shader_uses_probe.cpp)
+target_link_libraries(shader_uses_probe PRIVATE msr_data)
 
 add_executable(texture_decoder_test EXCLUDE_FROM_ALL tests/graphics/texture_decoder_test.cpp)
 target_link_libraries(texture_decoder_test PRIVATE msr_platform)

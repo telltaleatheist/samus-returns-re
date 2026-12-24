@@ -1824,7 +1824,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0013E15C	160	8			samus	weak	related code 0.61, strength 1.7: callers			
 0013E1FC	48				unknown	none	no evidence			
 0013E22C	88				graphics-engine	weak	related code 0.77, strength 1.5: neighbors, callees			
-0013E284	932	24		1030	graphics-engine	high	file 1030: reads its variable 00765104	src/game/graphics/shader_list.cpp	shader_files	
+0013E284	932	24		1030	graphics-engine	high	file 1030: reads its variable 00765104	src/game/graphics/shader_list.cpp	shader_files shader_uses	
 0013E628	56	4			graphics-engine	weak	related code 0.82, strength 2.0: neighbors			
 0013E660	620	40		83	graphics-engine	high	file 83: reads its variable 00777164			
 0013E8CC	1788	92		83	graphics-engine	high	file 83: reads its variable 00777164			
@@ -2099,7 +2099,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00153A88	28				graphics-engine	weak	related code 0.61, strength 2.2: neighbors, callers			
 00153AA4	120	4			graphics-engine	weak	related code 0.71, strength 1.5: neighbors			
 00153B1C	124	4			graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors			
-00153B98	604	4			graphics-engine	likely	related code 1.00, strength 3.8: neighbors, callers			
+00153B98	604	4			graphics-engine	likely	related code 1.00, strength 3.8: neighbors, callers	src/game/graphics/shader_list.cpp	shader_uses	
 00153DF4	620	8			graphics-engine	likely	related code 1.00, strength 2.5: callers, neighbors			
 00154060	12	4		1033	graphics-engine	high	file 1033: reads its variable 007C2B74			
 0015406C	12	4		1033	graphics-engine	high	file 1033: reads its variable 007C2B74			
@@ -2996,8 +2996,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00193B04	44	8		1001	graphics-engine	high	file 1001: reads its variable 007A07B8	src/game/graphics/fog.cpp	set_fog_table_00193B04	
 00193B30	36	4		84	graphics-engine	high	file 84: reads its variable 007774B0			
 00193B54	36	4		84	graphics-engine	high	file 84: reads its variable 007774B0			
-00193B78	752	12			graphics-engine	likely	related code 0.89, strength 2.5: callers, neighbors	src/game/graphics/shader_list.cpp	shader_files	
-00193E68	836	4			graphics-engine	weak	related code 0.82, strength 2.0: neighbors, callers			
+00193B78	752	12			graphics-engine	likely	related code 0.89, strength 2.5: callers, neighbors	src/game/graphics/shader_list.cpp	shader_files shader_uses	
+00193E68	836	4			graphics-engine	weak	related code 0.82, strength 2.0: neighbors, callers	src/game/graphics/shader_list.cpp	shader_uses	
 001941AC	504	8			gui	weak	related code 0.75, strength 1.5: callers			
 001943A4	200				graphics-engine	weak	related code 0.89, strength 1.7: callers, neighbors			
 0019446C	80				graphics-engine	weak	related code 0.80, strength 1.4: callers, neighbors			
@@ -3138,7 +3138,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0019E148	104	4			sdk	weak	related code 0.69, strength 1.0: neighbors			
 0019E1B0	56				unknown	none	no evidence			
 0019E1E8	208	12			sdk	high	makes a system call	src/game/engine/game_clock.cpp	system_time_us_0019E1E8	
-0019E2B8	328	32		1030	graphics-engine	high	file 1030: reads its variable 00765104	src/game/graphics/shader_list.cpp	shader_files	
+0019E2B8	328	32		1030	graphics-engine	high	file 1030: reads its variable 00765104	src/game/graphics/shader_list.cpp	shader_files shader_uses	
 0019E400	120				unknown	none	no evidence			
 0019E478	360				world	weak	related code 0.75, strength 1.5: callers			
 0019E5E0	12				unknown	none	no evidence			
@@ -3974,7 +3974,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D503C	244	8			unknown	none	no evidence			
 001D5130	24				unknown	none	no evidence			001D5148
 001D5148	4				unknown	none	no evidence			
-001D514C	216	12			graphics-engine	weak	related code 0.74, strength 1.5: callers, neighbors, callees	src/game/graphics/shader_list.cpp	shader_files	
+001D514C	216	12			graphics-engine	weak	related code 0.74, strength 1.5: callers, neighbors, callees	src/game/graphics/shader_list.cpp	shader_files shader_uses	
 001D5224	324	12			graphics-engine	weak	related code 0.85, strength 2.4: neighbors, callers, callees			
 001D5368	48	4		1149	graphics-engine	high	file 1149: reads its variable 007C7BEC			
 001D5398	48	4			graphics-engine	weak	related code 0.78, strength 1.8: neighbors, callers			

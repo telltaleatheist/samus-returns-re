@@ -149,6 +149,18 @@ The game's vertex programs are the player's data. Ours reads the files for names
 brightness, two for mixing, one for menus) are read when something asks (0x1D514C), and registered by their whole path. A file that isn't there becomes "error" (0x19E2B8), which
 isn't on the cartridge either.
 
+**Who uses a shader.** Its file is loaded by the resource manager ([resources.md](resources.md)), and two counts say when it may go:
+
+- **The file's uses.** Every asking loads it again, so counts one use more. The shader itself takes one more when it is made (0x193B78), but not when it is there already.
+- **The shader's uses**, one for each asking.
+
+Whoever asked gives both back once for each asking (0x584004; the renderer's end does it for the materials, 0x156204). At 0 uses the shader is no longer found by its name (0x193E68), but it is
+destroyed later (0x153B98, from 0x13EFFC; how often that runs: not checked), and only then gives back its own use of the file. Asked for again before that, it is a new shader, with a new number, on the same
+file. Two shaders can share a file: a material asked for by its path is a second one (0x174B44).
+
+What we read in a file is made anew when the file is loaded anew, and the old kept, as the program chosen last may be one of its. The original hands its programs out of a pool of 69 and
+0x54B348 never takes one back. Nothing ported calls `give_back` or `destroy_unused` yet.
+
 **The renderer knows a program by its file's name**, without folder and ending: `shader_hud_ctr` for the menus, `pp_mixer_ctr` for mixing. All 55 are different. Each input is told as a pointer, a
 step, a kind of number and how many, or as a constant.
 
@@ -158,8 +170,7 @@ addresses out in the wrong order (0x19366C). Both are kept as they are. Whether 
 
 **In place of the engine's own containers:** `ShaderFile` has `std::vector` where the original has plain arrays from its allocator, and `ShaderList` has `std::unordered_map` for the engine's hash
 table (its buckets are the only engine's list here, docs/lists.md). 0x153DF4 makes a second table, of every shader there is by its address, and a list with room for 512. Ours has neither:
-nothing ported here reads them. What does: not checked. The files come straight from the file devices, in one function (`ShaderList::read`), where the original asks the
-resource manager (docs/resources.md).
+nothing ported here reads them. What does: not checked.
 
 **SDK code that falls away**, because it only prepares or drives the 3DS's chip:
 
