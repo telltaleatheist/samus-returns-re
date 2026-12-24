@@ -129,17 +129,29 @@ As of 2026-12-23, read only.
 | **models with joints, their vertex programs** | none drawn yet; two programs have a stand-in, and both are ALBW's own game's |
 | **the bottom screen** | drawn into its own buffer, not shown |
 
-**What waits for the license check.** Four parts of ALBW's renderer were written with GPL code at hand, and MSR may not use them until each is checked (note #1078):
+**What MSR may take from it.** Five parts of ALBW's renderer were written with GPL code at hand (note #1078). On 2026-12-24 they were read beside the code they name as their
+source, for how it is written, not for the facts it holds (register layouts, formats, the ETC1 tables). "Fresh" means MSR writes its own and takes nothing. In doubt, it's fresh.
 
-| part | what depends on it |
-|---|---|
-| texture | **the menus**, for ETC1. The other three formats they use are plain bytes in a tiled order |
-| combiner | **the menus**, for one setup, and the scene |
-| lighting | the scene |
-| shader | only a tool that reads or runs the original's programs, for tests; not the menus |
+ALBW as a whole is GPL-2.0-or-later. Its files may be used here only where they were written new, by the same author, who can give them under the MIT license as well. When one is taken
+over, its header here says MIT and `THIRD-PARTY.md` gets a row, as `pc_input` has.
 
-`draw_record.h` includes the first three, so it can't be taken over alone. The menus' single combiner setup and four formats are small enough to write fresh from public
-descriptions, if the check takes long.
+| part | verdict | why |
+|---|---|---|
+| texture | **fresh** | the decoder is albw-native's `texdecode.c` over again: the same helpers, in the same order, with the same local names |
+| lighting | **fresh** | one long function that follows Azahar's step for step, and settings that carry its register fields' names |
+| combiner, and `combiner.hlsli` | **fresh**, in doubt | written in its own form, but the formulas and the order of a stage come from reading Azahar and albw-native |
+| shader: running programs | **fresh**, if ever needed | the stacks and the ends of scopes are Azahar's interpreter's |
+| shader: reading files, 24-bit floats, the listing | may be used after changes | their own form; the file layout is also in nihstro's headers (BSD, to be credited). `shader.h` has to lose what belongs to running. It says its rules were checked against albw-native's `dvlb.c` (GPL), so the reader is set against that file once more when it's taken. Only a test tool would need it |
+| `cpu_render` | **fresh**, if ever needed | the rasterizer follows Azahar's; the rest was not compared |
+| `draw_record`, `file_lists`, `frame_drawer` | may be used after changes | their own design. They use the types of the first three parts, so those types are written fresh first |
+| `video_config` | **fresh** | it reads its file with `toml_lite.h`, which has no license line. MSR has its own settings reader (`src/platform/settings`); the `[video]` table belongs there |
+| `renderer`, `screen_buffers`, `built_shaders.h`, `plain.hlsl` | may be used as they are, but for `video_config` | written on SDL's GPU API; no such code in either GPL project's part read. Nothing outside the renderer is behind them except `video_config` |
+
+**Written fresh for the menus:**
+
+- the types the record needs: a color, a stage of the combiner, a texture's format, a light. Public source for the numbers: libctru's `gpu/enums.h` and `gpu/registers.h` (zlib);
+- the combiner's one setup, with the operations it uses. The operations are the OpenGL texture environment's. How the chip rounds isn't in a public source we have read: not checked;
+- the decoder for RGBA8, gray, gray with alpha and ETC1. Public source for ETC1: Khronos' `OES_compressed_ETC1_RGB8_texture`. The tiles' order can be checked against our own captures.
 
 ## How far the menus are
 
@@ -171,7 +183,7 @@ Sizes are own code that start-up reaches, with no overlap. "ALBW" is SDK code wi
 
 | # | story | KB | needs |
 |---|---|---:|---|
-| 1 | The license check of ALBW's combiner, texture and lighting parts, and what is written fresh instead | - | - |
+| 1 | The license check of ALBW's combiner, texture and lighting parts (done), and what is written fresh instead | - | - |
 | 2 | The settings layer: setters, 0x5497F8, a program's numbers, told to the renderer | 22, and 5 ALBW | 1 |
 | 3 | Set-up: the device, the screens' buffers, the scene and its passes | 43, and 23 ALBW | 2 |
 | 4 | The shader files read from the player's copy, and the menus' and the mixing program written for ours | 5 | 2 |
