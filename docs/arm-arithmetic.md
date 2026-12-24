@@ -2,7 +2,8 @@
 
 The game's floats are single precision on the ARM11's VFP. A PC computes most of it the same way once its thread is in the
 right mode; `src/crt/arm_float.h` has the rest. Every line below is tested against the original's own instruction
-(`tests/crt/test_arm_float.py`), special values, NaN and denormals included.
+(`tests/crt/test_arm_float.py`), special values, NaN and denormals included, as ARM64 and as x86-64. The x86-64 half runs
+through Rosetta on a Mac, not on a real PC (docs/testing.md, "Both processors").
 
 ## The mode
 
@@ -42,8 +43,7 @@ with their addresses. They give the original's bits for every input tried: the s
 sides of every limit their code compares with, and a million draws each (`tests/crt/test_float_math.py`; ten million, once,
 by hand).
 
-- **Checked on ARM64 and as x86-64**, the same million draws on both. The x86-64 build ran on a Mac through Rosetta, not on
-  a real PC. A new NaN has the other sign there, which an ARM64 machine never shows: hence each `canonical()` in the file.
+- **Checked as ARM64 and as x86-64**, the same million draws on both, the second through Rosetta. A new NaN has the other sign there, which an ARM64 machine never shows: hence each `canonical()` in the file.
 - **The PC's don't compile in the game's code.** The build puts `src/crt/no_pc_math.h` before every file of it, and a call
   to one of them, or to another inexact one such as `hypotf` or `log2f`, stops with the name to call instead.
 - `floorf`, `ceilf`, `fmodf`, `sqrtf`, `fabsf`, `frexpf`, `ldexpf` and `modf` are exact, so the PC's are right.
@@ -98,4 +98,6 @@ itself (`tests/crt/test_arm_int.py`):
 
 The 3DS and ARM64 flush a result to zero when it is too small before rounding; an x86-64 decides after. So a product that
 falls short of the smallest normal float by less than half its last place is 0 on the 3DS and that smallest float on an
-x86-64. Only a product can land there; the double to float conversion could too, and `to_f32` handles it.
+x86-64. Only a product can land there; the double to float conversion could too, and `to_f32` handles it. Rosetta does
+as an x86-64 here (0x00800001 times 0x3F7FFFFE is 0x00800000), so a test that draws such a product fails its x86-64 half:
+leave that input out, and say why beside it.

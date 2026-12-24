@@ -15,6 +15,7 @@ import fcntl
 import fnmatch
 import json
 import os
+import platform
 from pathlib import Path
 import signal
 import subprocess
@@ -23,6 +24,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tests"))
 sys.dont_write_bytecode = True
+from harness import x86_64  # noqa: E402
 from harness.capped import Capped  # noqa: E402
 
 LONG_RUN = 30 * 60
@@ -50,24 +52,25 @@ class Ledger:
             file.write(json.dumps(row) + "\n")
         self.rows.append(row)
 
-    def of(self, test):
-        return [row for row in self.rows if row["test"] == test]
+    def of(self, test, half=None):
+        """half: x86_64.HALF for the test's other half; a line without one is of this machine's own processor."""
+        return [row for row in self.rows if row["test"] == test and row.get("half") == half]
 
-    def passed_keys(self, test):
+    def passed_keys(self, test, half=None):
         """The keys whose last result is a pass."""
-        last = {json.dumps(row["key"], sort_keys=True): row for row in self.of(test) if row.get("key")}
+        last = {json.dumps(row["key"], sort_keys=True): row for row in self.of(test, half) if row.get("key")}
         return [row["key"] for row in last.values() if row["result"] == "ok"]
 
-    def why_due(self, test, key):
-        passed = [row["key"] for row in self.of(test) if row["result"] == "ok"]
+    def why_due(self, test, key, half=None):
+        passed = [row["key"] for row in self.of(test, half) if row["result"] == "ok"]
         if not passed:
-            return "it failed" if self.of(test) else "it never ran"
+            return "it failed" if self.of(test, half) else "it never ran"
         changed = [part for part in key if key[part] != passed[-1].get(part)]
         return "changed since it passed: " + ", ".join(changed) if changed else "it failed since it passed"
 
 
-def reports(do, tests, ledger, args):
-    """Each test's report. A worker that dies fails the test it was at, and another goes on with the rest."""
+def reports(do, tests, ledger, args, python=None):
+    """Each test's report, and after it that of its x86-64 half when there is a `python` to run that. A worker that dies fails the test it was at, and another goes on with the rest."""
     left = list(tests)
     while left or do == "list":
         worker = Capped([sys.executable, ROOT / "tests/harness/worker.py"], args.mem_gb, args.secs,
@@ -76,29 +79,36 @@ def reports(do, tests, ledger, args):
         try:
             with worker.process.stdin as asked:
                 json.dump({"do": do, "tests": left, "passed": {t: ledger.passed_keys(t) for t in left} if ledger else {},
-                           "force": args.force}, asked)
+                           "passed_x86_64": {t: ledger.passed_keys(t, x86_64.HALF) for t in left} if python else {},
+                           "force": args.force, "x86_64": python}, asked)
             for line in worker.process.stdout:
                 worker.still_going()
                 report = json.loads(line)
                 if do == "list":
                     yield report
                 elif report["state"] == "started":
-                    at = report["test"]
+                    at = report
                 else:
                     at = None
-                    left.remove(report["test"])
+                    if not report.get("half"):
+                        left.remove(report["test"])
                     yield report
             code = worker.wait()
         finally:
             worker.kill()
         if at:
-            left.remove(at)
+            if not at.get("half"):
+                left.remove(at["test"])
             how = worker.why or (f"it crashed ({signal.Signals(code).name})" if code in signal.valid_signals() and code > 1 else f"it ended the worker, exit code {code}")
-            yield {"test": at, "state": "failed", "note": how}
+            yield {**at, "state": "failed", "note": how}
         elif left or code:
             die(f"the worker ended early: {worker.why or f'exit code {code}'}")
         if do == "list":
             return
+
+
+def called(report):
+    return report["test"] + (f" as {report['half']}" if report.get("half") else "")
 
 
 def git(*command):
@@ -124,15 +134,25 @@ def main():
     if unknown:
         die(f"no test is called {', '.join(unknown)}. There are: {', '.join(there)}")
 
+    python, why_not = x86_64.find()
+    left_out = f"{x86_64.HALF} left out: {why_not}" if why_not else None
+
     if args.do == "status":
-        due = 0
-        for report in reports("status", wanted, ledger, args):
+        due, all_of, out = {None: 0, x86_64.HALF: 0}, {None: 0, x86_64.HALF: 0}, 0
+        for report in reports("status", wanted, ledger, args, python):
+            half = report.get("half")
+            if report["state"] == "left out":
+                out += 1
+                print(f"LEFT OUT {called(report)}: {report['note']}")
+                continue
+            all_of[half] += 1
             if report["state"] != "passed before":
-                due += 1
-                why = report["note"] if report["state"] == "failed" else ledger.why_due(report["test"], report["key"])
-                print(f"NOT RUN  {report['test']}: {why}")
-        print(f"{len(wanted)} tests: {len(wanted) - due} passed on this code, {due} not run")
-        return due != 0
+                due[half] += 1
+                why = report.get("note") or ledger.why_due(report["test"], report["key"], half)
+                print(f"NOT RUN  {called(report)}: {why}")
+        print(f"{all_of[None]} tests: {all_of[None] - due[None]} passed on this code, {due[None]} not run")
+        print(left_out or f"as {x86_64.HALF}: {all_of[x86_64.HALF]} tests: {all_of[x86_64.HALF] - due[x86_64.HALF]} passed on this code, {due[x86_64.HALF]} not run" + (f", {out} more left out" if out else ""))
+        return any(due.values())
 
     if not args.tests and not args.all:
         die("name the tests to run: your own, and those of the functions you changed")
@@ -146,17 +166,18 @@ def main():
     commit, dirty = git("rev-parse", "HEAD"), bool(git("status", "--porcelain"))
     if dirty:
         print("this checkout has changes that aren't committed; the results are marked so")
-    counts = {"ok": 0, "failed": 0, "passed before": 0, "can't run": 0}
-    for report in reports("run", wanted, ledger, args):
-        state, note = report["state"], report.get("note", "")
-        counts[state] += 1
-        print(f"{state:13}  {report['test']}" + (f": {note}" if note else ""), flush=True)
+    counts = {half: {"ok": 0, "failed": 0, "passed before": 0, "can't run": 0, "left out": 0} for half in (None, x86_64.HALF)}
+    for report in reports("run", wanted, ledger, args, python):
+        state, note, half = report["state"], report.get("note", ""), report.get("half")
+        counts[half][state] += 1
+        print(f"{state:13}  {called(report)}" + (f": {note}" if note else ""), flush=True)
         if state in ("ok", "failed"):
-            ledger.add({"test": report["test"], "result": state, "key": report.get("key"), "secs": report.get("secs"), "note": note[-400:],
+            ledger.add({"test": report["test"], **({"half": half} if half else {}), "machine": platform.machine(), "result": state, "key": report.get("key"), "secs": report.get("secs"), "note": note[-400:],
                         "commit": commit, "dirty": dirty, "when": datetime.datetime.now().isoformat(timespec="seconds"),
                         "reason": args.reason, "forced": args.force})
-    print(", ".join(f"{n} {state}" for state, n in counts.items()))
-    return counts["failed"] + counts["can't run"] != 0
+    print(", ".join(f"{n} {state}" for state, n in counts[None].items() if state != "left out"))
+    print(left_out or f"as {x86_64.HALF}: " + ", ".join(f"{n} {state}" for state, n in counts[x86_64.HALF].items() if n or state != "left out"))
+    return any(c["failed"] + c["can't run"] for c in counts.values())
 
 
 if __name__ == "__main__":

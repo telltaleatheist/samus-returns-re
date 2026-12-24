@@ -2,4 +2,5 @@
 from harness.program import program
 
 program("step_pacer", target="step_pacer_test")
-program("loop_order", target="loop_order_probe", script="tests/engine/loop_order.py", files=["tests/harness/original.py"], needs=["MSR_CODE_BIN"])
+program("loop_order", target="loop_order_probe", script="tests/engine/loop_order.py", files=["tests/harness/original.py"], needs=["MSR_CODE_BIN"],
+        x86_64="tests/engine/loop_order_both.py")

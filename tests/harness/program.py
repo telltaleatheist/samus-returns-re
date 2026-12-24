@@ -40,8 +40,9 @@ def _content(file):
 
 
 class Program:
-    def __init__(self, name, target, script, arguments, files, needs):
+    def __init__(self, name, target, script, arguments, files, needs, x86_64):
         self.name, self.target, self.script, self.arguments, self.files, self.needs = name, target, script, arguments, files, needs
+        self.x86_64 = x86_64
 
     def key(self):
         """What a pass stands for: the program itself, which no comment or unused code reaches, and the test's script
@@ -73,7 +74,10 @@ class Program:
         return (None, said.splitlines()[-1] if said else "") if done.returncode == 0 else (f"exit code {done.returncode}\n{said[-3000:]}", "")
 
 
-def program(name, *, target=None, script=None, arguments=(), files=(), needs=()):
+def program(name, *, target=None, script=None, arguments=(), files=(), needs=(), x86_64=None):
     """target: the CMake program to build, run by itself or by `script` (which finds it in MSR_PROGRAM). files: what else
-    the test reads or builds; a C++ file brings its headers. needs: environment variables it can't run without."""
-    registry.add(Program(name, target, script, list(arguments), list(files), list(needs)))
+    the test reads or builds; a C++ file brings its headers. needs: environment variables it can't run without.
+    x86_64: for a program that does the game's arithmetic, so that it is also run as x86-64 and must say the same. True when
+    `script` gives it all its input before it does anything else; else a script that compares MSR_PROGRAM and
+    MSR_PROGRAM_X86_64 (docs/testing.md, "Both processors")."""
+    registry.add(Program(name, target, script, list(arguments), list(files), list(needs), x86_64))

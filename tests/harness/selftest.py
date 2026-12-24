@@ -250,6 +250,30 @@ def goes(rng):
     yield Case(Object("Gone", name="Walk"))
     yield Case(Object("Gone"))
 '''
+# The game's interpolate (docs/arm-arithmetic.md), where a NaN that is made has another sign on an x86-64.
+FLOATS = '''"""Made-up tests on floats."""
+import platform
+from harness.differential import Case, differential
+from harness.floats import bits
+GLUE = """#include "crt/arm_float.h"
+#include <bit>
+"""
+
+@differential(0x00522904, takes=["f32", "f32", "f32"], returns="f32", glue=GLUE + """
+extern "C" float ours(float a, float b, float t) {
+    if (std::bit_cast<int32_t>(t) >= 0x3F800000) return b;
+    if (t < 0.0f) return a;
+    return msr::crt::canonical((1.0f - t) * a + b * t);
+}""")
+def between(rng):
+    yield Case(1.0, 2.0, 0.25)
+    yield Case(bits(0x7F800000), bits(0xFF800000), 0.5)
+
+@differential(0x002FD694, takes=["pointer"], returns="u32", glue='extern "C" unsigned ours(const char* s) { return __builtin_strlen(s); }')
+def length(rng):
+    from harness.differential import Block
+    yield Case(Block(b"twelve bytes\\0"))
+'''
 # What the harness reads of a class, or why it won't: (what stands in namespace msr, the words expected).
 CLASSES = [
     ("struct A { int x;   // +0x04\n int y; };", "types.h:4: msr::A::y has no 3DS offset beside it"),
@@ -290,6 +314,7 @@ CLASSES = [
 
 class Scratch(unittest.TestCase):
     TESTS = TESTS
+    PYTHON = "none"   # no x86-64 half
 
     @classmethod
     def setUpClass(cls):
@@ -320,7 +345,7 @@ class Scratch(unittest.TestCase):
         self.write(file, text.replace(old, new))
 
     def ledger(self, *args):
-        env = dict(os.environ, MSR_TEST_LEDGER=str(self.root / "ledger.jsonl"))
+        env = dict(os.environ, MSR_TEST_LEDGER=str(self.root / "ledger.jsonl"), MSR_X86_64_PYTHON=self.PYTHON)
         done = subprocess.run([sys.executable, self.root / "tools/test_ledger.py", *args], env=env, capture_output=True, text=True)
         return done.returncode, done.stdout + done.stderr
 
@@ -536,6 +561,100 @@ for text in (b"Walk", b"a", b"actors/items/one.bin"):
 ''')
         done = subprocess.run([sys.executable, self.root / "tests/toy/pool.py", ROOT / "tests/base"], capture_output=True, text=True)
         self.assertEqual(done.returncode, 0, done.stderr)
+
+
+class GivenByName(Scratch):
+    """What a case names for its additions counts by its content."""
+    TESTS = TESTS.replace("import Block, Case, differential", "import Block, Case, Object, differential") + """
+class Any:
+    pass
+"""
+
+    def given(self, what):
+        self.edit("tests/toy/test_toy.py", 'yield Case(Block(b"twelve bytes\\0"))', "kept = [bytes(n) for n in range(7)]\n    text = Block(b'twelve bytes\\0')\n    yield Case(text, " + what + ")")
+        return self.ledger("run", "length")
+
+    def test_the_same_in_another_process(self):
+        code, said = self.given("a=text, b=[(text, 3), Block(b'other', at=1)], c=Object('Any', x=Block(b'x')), d={'p': Block(b'in')}, e={'one', 'two', 'three'}, f=1.5")
+        self.assertEqual(code, 0, said)
+        self.assertNotIn("length", self.due())
+        self.edit("tests/toy/test_toy.py", "b'in'", "b'on'")
+        self.assertEqual(self.due()["length"], "changed since it passed: inputs")
+
+    def test_what_has_no_content_is_refused(self):
+        code, said = self.given("a=Any()")
+        self.assertEqual(code, 1, said)
+        self.assertIn("failed         length: case 0 of 1: it is given a Any, which has no content the ledger can compare", said)
+
+
+class BothProcessors(Scratch):
+    TESTS = FLOATS
+    PYTHON = os.environ.get("MSR_X86_64_PYTHON", "")
+
+    def setUp(self):
+        super().setUp()
+        if "x86-64 left out" in self.ledger("status")[1]:
+            self.skipTest("nothing here runs as x86-64")
+
+    def rows(self):
+        return [(row["test"], row.get("half"), row["result"]) for row in map(json.loads, (self.root / "ledger.jsonl").read_text().splitlines())]
+
+    def test_one_run_covers_both(self):
+        code, said = self.run_all()
+        self.assertEqual(code, 0, said)
+        self.assertIn("2 ok, 0 failed, 0 passed before, 0 can't run\nas x86-64: 2 ok, 0 failed", said)
+        self.assertEqual(self.rows(), [(t, half, "ok") for t in ("between", "length") for half in (None, "x86-64")])
+        self.assertEqual(self.due(), {})
+
+    def test_a_half_left_out_is_filled_in_later(self):
+        self.PYTHON = "none"
+        code, said = self.run_all()
+        self.assertEqual(code, 0, said)
+        self.assertIn("2 ok, 0 failed, 0 passed before, 0 can't run\nx86-64 left out: ", said)
+        del self.PYTHON
+        self.assertEqual(self.due(), {"between as x86-64": "it never ran", "length as x86-64": "it never ran"})
+        code, said = self.run_all()
+        self.assertIn("0 ok, 0 failed, 2 passed before, 0 can't run\nas x86-64: 2 ok, 0 failed", said)
+
+    def test_a_nan_that_is_not_canonical(self):
+        self.edit("tests/toy/test_toy.py", "msr::crt::canonical((1.0f - t) * a + b * t)", "(1.0f - t) * a + b * t")
+        code, said = self.run_all()
+        self.assertEqual(code, 1, said)
+        self.assertIn("between as x86-64: case 1 of 2, arguments 0x7F800000, 0xFF800000, 0x3F000000: the original returned 0x7FC00000, ours 0xFFC00000", said)
+        self.assertIn("2 ok, 0 failed, 0 passed before, 0 can't run\nas x86-64: 1 ok, 1 failed", said)
+        self.assertEqual(self.due(), {"between as x86-64": "it failed"})
+
+    def test_a_failure_as_arm64_leaves_the_other_half_unrun(self):
+        self.edit("tests/toy/test_toy.py", "return b;", "return a;")
+        self.edit("tests/toy/test_toy.py", "yield Case(1.0, 2.0, 0.25)", "yield Case(1.0, 2.0, 1.0)")
+        code, said = self.run_all()
+        self.assertEqual(code, 1, said)
+        self.assertIn("1 ok, 1 failed, 0 passed before, 0 can't run\nas x86-64: 1 ok, 0 failed", said)
+
+    def test_names_and_allocations_are_answered_there_too(self):
+        self.write("tests/toy/test_toy.py", NAMES)
+        code, said = self.run_all()
+        self.assertEqual(code, 0, said)
+        self.assertIn("as x86-64: 2 ok, 0 failed", said)
+
+    def test_what_that_python_lacks_is_left_out(self):
+        self.edit("tests/toy/test_toy.py", "    yield Case(1.0, 2.0, 0.25)", "    if platform.machine() != 'arm64':\n        import a_module_nobody_has\n    yield Case(1.0, 2.0, 0.25)")
+        code, said = self.run_all()
+        self.assertEqual(code, 0, said)
+        self.assertIn("left out       between as x86-64: No module named 'a_module_nobody_has'", said)
+        self.assertIn("as x86-64: 1 ok, 0 failed, 0 passed before, 0 can't run, 1 left out", said)
+        self.assertNotIn(("between", "x86-64", "ok"), self.rows())
+        self.assertIn("as x86-64: 1 tests: 1 passed on this code, 0 not run, 1 more left out", self.ledger("status")[1])
+
+    def test_other_inputs_fail(self):
+        self.edit("tests/toy/test_toy.py", "yield Case(1.0, 2.0, 0.25)", "yield Case(1.0, 2.0, 0.25 if platform.machine() == 'arm64' else 0.5)")
+        self.assertIn("between as x86-64: the x86-64 Python made other inputs", self.run_all()[1])
+
+    def test_a_crash_there_fails_that_half_alone(self):
+        self.edit("tests/toy/test_toy.py", "    if (t < 0.0f) return a;", "#ifdef __x86_64__\n    *reinterpret_cast<volatile int*>(8) = 1;\n#endif")
+        _, said = self.run_all()
+        self.assertIn("between as x86-64: it crashed (SIGSEGV)", said)
+        self.assertIn("as x86-64: 1 ok, 1 failed", said)
 
 
 class ObjectsAndGlobals(Failing):

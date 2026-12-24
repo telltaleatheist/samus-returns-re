@@ -14,7 +14,7 @@ import traceback
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.dont_write_bytecode = True
-from harness import registry  # noqa: E402
+from harness import registry, x86_64  # noqa: E402
 
 
 def end_quietly_on_a_crash():
@@ -50,6 +50,35 @@ def main():
     if asked["do"] == "list":
         say(tests=sorted(tests))
         return
+    other = x86_64.Half(asked["x86_64"]) if asked.get("x86_64") else None
+
+    def x86_64_half(name, key, state):
+        """After the ARM64 half: only a pass there makes this one mean anything."""
+        row = {"test": name, "half": x86_64.HALF}
+        if state not in ("ok", "passed before"):
+            if asked["do"] == "status":
+                say(**row, state="due", note="after its ARM64 half")
+            return
+        say(**row, state="started")
+        started = time.time()
+        try:
+            row["key"] = other.key(tests[name], key)
+            if row["key"] in asked["passed_x86_64"].get(name, []) and not asked["force"]:
+                return say(**row, state="passed before")
+            if asked["do"] == "status":
+                return say(**row, state="due")
+            wrong, note = other.judge(tests[name], key, row["key"])
+        except x86_64.LeftOut as why:
+            return say(**row, state="left out", note=str(why))
+        except Exception as error:
+            wrong, note = str(error) if isinstance(error, RuntimeError) else traceback.format_exc(), ""
+        say(**row, state="failed" if wrong else "ok", note=wrong or note, secs=round(time.time() - started, 2))
+
+    def finish(row, **more):
+        say(**row, **more)
+        if other and other.of(tests[row["test"]]):
+            x86_64_half(row["test"], row.get("key"), more["state"])
+
     for name in asked["tests"]:
         say(test=name, state="started")
         started = time.time()
@@ -57,10 +86,10 @@ def main():
         try:
             row["key"] = tests[name].key()
             if row["key"] in asked["passed"].get(name, []) and not asked["force"]:
-                say(**row, state="passed before")
+                finish(row, state="passed before")
                 continue
             if asked["do"] == "status":
-                say(**row, state="due")
+                finish(row, state="due")
                 continue
             wrong, note = tests[name].run()
         except registry.CannotRun as why:
@@ -69,7 +98,7 @@ def main():
         except Exception as error:
             wrong = str(error) if isinstance(error, RuntimeError) else traceback.format_exc()
             note = ""
-        say(**row, state="failed" if wrong else "ok", note=wrong or note, secs=round(time.time() - started, 2))
+        finish(row, state="failed" if wrong else "ok", note=wrong or note, secs=round(time.time() - started, 2))
 
 
 if __name__ == "__main__":

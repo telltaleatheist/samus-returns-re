@@ -1,0 +1,225 @@
+"""The other processor: our side of a test once more, built as x86-64 and called by an x86-64 Python. On an ARM Mac both run
+through Rosetta. docs/testing.md, "Both processors".
+
+The original isn't run for it. A test's ARM64 half has passed, so its answers are the original's, and the x86-64 half passes
+when it gives the same ones to the same inputs. What is wrong here fails that half, so this file counts for no test by itself.
+
+Run as a program, this is the x86-64 Python's end: a line of JSON in for each question, one out."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import pickle
+import platform
+import shutil
+import signal
+import subprocess
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from harness import native, program, registry  # noqa: E402
+from harness.differential import Differential  # noqa: E402
+from harness.instructions import Instructions  # noqa: E402
+from harness import instructions  # noqa: E402
+
+HALF = "x86-64"
+OLDEST = (3, 9)
+
+
+def find():
+    """(the command of an x86-64 Python this machine can run, None), or (None, why there is none)."""
+    named = os.environ.get("MSR_X86_64_PYTHON")
+    if named == "none":
+        return None, "MSR_X86_64_PYTHON is none"
+    if platform.machine() in ("x86_64", "AMD64"):
+        return None, "this machine is x86-64 itself"
+    if platform.machine() != "arm64" or sys.platform != "darwin":
+        return None, "it needs an ARM Mac"
+    asks = "import json, platform, sys; print(json.dumps([platform.machine(), sys.version_info[:2]]))"
+    for python in dict.fromkeys([named] if named else filter(None, [shutil.which("python3"), "/usr/local/bin/python3", "/usr/bin/python3"])):
+        command = ["arch", "-x86_64", python]
+        try:
+            said = subprocess.run([*command, "-c", asks], capture_output=True, text=True, timeout=60)
+            machine, version = json.loads(said.stdout)
+        except (OSError, ValueError, subprocess.TimeoutExpired):
+            continue
+        if machine == "x86_64" and tuple(version) >= OLDEST:
+            return command, None
+    return None, "no Python 3.9 or later here runs as x86-64 (it needs Rosetta; MSR_X86_64_PYTHON names one)"
+
+
+class LeftOut(Exception):
+    """This test can't run in the x86-64 Python: neither a pass nor a failure."""
+
+
+class Half:
+    """The x86-64 half of the tests, for the worker."""
+
+    def __init__(self, command):
+        self._command, self._process = command, None
+
+    def _ask(self, **question):
+        if self._process is None:
+            self._process = subprocess.Popen([*self._command, __file__], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, cwd=native.ROOT)
+        try:
+            self._process.stdin.write(json.dumps(question) + "\n")
+            self._process.stdin.flush()
+            line = self._process.stdout.readline()
+        except BrokenPipeError:
+            line = ""
+        if not line:
+            code, self._process = self._process.wait(), None
+            raise RuntimeError(f"it crashed ({signal.Signals(code).name})" if code in signal.valid_signals() and code > 1 else f"its Python ended, exit code {code}")
+        said = json.loads(line)
+        if "left out" in said:
+            raise LeftOut(said["left out"])
+        if "error" in said:
+            raise RuntimeError(said["error"])
+        return said
+
+    @staticmethod
+    def of(test):
+        """Whether the test has such a half: each on a function or an instruction, and the programs that ask for one."""
+        return not isinstance(test, program.Program) or bool(test.x86_64)
+
+    def key(self, test, key):
+        """What a pass stands for. key: the ARM64 half's, whose answers the original has given."""
+        if isinstance(test, program.Program):
+            self._programs = _programs(test)
+            parts = {"program": registry.digest(self._programs[1].read_bytes()), "arm64": registry.digest(json.dumps(key, sort_keys=True).encode())}
+            if test.x86_64 is not True:
+                parts["script"] = registry.digest(registry.python_text(native.ROOT / test.x86_64).encode())
+            return parts
+        return {"original": key["original"], **self._ask(test=test.name)}
+
+    def judge(self, test, key, mine):
+        """What is wrong, None when nothing is, and a note. mine: what key() gave."""
+        if isinstance(test, program.Program):
+            return _judge_program(test, *self._programs)
+        if mine["inputs"] != key["inputs"]:
+            return "the x86-64 Python made other inputs from the same test: the two halves can't be compared", ""
+        if mine["answers"] == key["answers"]:
+            return None, "the same answers"
+        cases, theirs = _answers(test), self._ask(test=test.name, cases=True)["cases"]
+        for i, (answer, digest) in enumerate(zip(cases, theirs)):
+            if _digest(answer) != digest:
+                other = pickle.loads(bytes.fromhex(self._ask(test=test.name, case=i)["answer"]))
+                return f"case {i} of {len(cases)}{_told(test, i, answer, other)}. Ours as ARM64 gives what the original does", ""
+        return "the answers are the same, but not what an addition's key() says of our side", ""
+
+
+def _answers(test):
+    return [run[2] for run in test._runs] if isinstance(test, Differential) else test._answers
+
+
+def _digest(answer):
+    return hashlib.sha256(repr(answer).encode()).hexdigest()[:20]
+
+
+def _told(test, i, answer, other):
+    if isinstance(test, Differential):
+        shown = ", ".join(f"0x{a:08X}" for a in test._runs[i][0])
+        return f", arguments {shown}: {test._difference(test._cases[i], answer, other)}"
+    given = ", ".join(f"{name} = 0x{value:08X}" for name, value in zip(test.takes, test._cases[i]))
+    return f", {test.text} with {given}: the original gives 0x{answer:08X}, ours 0x{other:08X}"
+
+
+# --- tests that are programs ---
+RECORDER = """#!/bin/sh
+printf '%s\\n' "$@" > "$0.arguments"
+cat > "$0.input"
+exit 1
+"""
+
+
+def _programs(test):
+    """The test's program as both processors run it: (ARM64, x86-64)."""
+    build = program.BUILD / "x86_64"
+    if not (build / "build.ninja").exists():
+        done = subprocess.run(["cmake", "-S", native.ROOT, "-B", build, "-G", "Ninja", "-DCMAKE_OSX_ARCHITECTURES=x86_64"], capture_output=True, text=True)
+        if done.returncode:
+            raise RuntimeError(f"the x86-64 build folder can't be made:\n{done.stderr[-3000:]}")
+    done = subprocess.run(["ninja", "-C", build, "-j2", test.target], capture_output=True, text=True)
+    if done.returncode:
+        raise RuntimeError(f"{test.target} doesn't build as x86-64:\n{done.stdout[-3000:]}")
+    return program.BUILD / test.target, build / test.target
+
+
+def _judge_program(test, arm64, x86_64):
+    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", MSR_NO_USER_FOLDERS="1", SDL_VIDEO_DRIVER="dummy", SDL_AUDIO_DRIVER="dummy")
+    if test.x86_64 is not True:
+        done = subprocess.run([sys.executable, native.ROOT / test.x86_64, *test.arguments], cwd=native.ROOT, capture_output=True, text=True,
+                              env=dict(env, MSR_PROGRAM=str(arm64), MSR_PROGRAM_X86_64=str(x86_64)))
+        said = (done.stdout + done.stderr).strip()
+        return (None, said.splitlines()[-1] if said else "") if done.returncode == 0 else (f"exit code {done.returncode}\n{said[-3000:]}", "")
+    # What the script gives our program, taken by one that ends with an error, so that the script goes no further.
+    folder = native.BUILD / test.name
+    folder.mkdir(parents=True, exist_ok=True)
+    recorder = folder / "recorder"
+    arguments, given = Path(f"{recorder}.arguments"), Path(f"{recorder}.input")
+    for file in (arguments, given):
+        file.unlink(missing_ok=True)
+    recorder.write_text(RECORDER)
+    recorder.chmod(0o755)
+    done = subprocess.run([sys.executable, native.ROOT / test.script, *test.arguments], cwd=native.ROOT, env=dict(env, MSR_PROGRAM=str(recorder)), capture_output=True)
+    if done.returncode == 0 or not given.exists():
+        return f"{test.script} doesn't give our program all its input before anything else: x86_64=True needs that", ""
+    said = [subprocess.run([file, *arguments.read_text().splitlines()], stdin=open(given, "rb"), stdout=subprocess.PIPE, cwd=native.ROOT, env=env)
+            for file in (arm64, x86_64)]
+    given.unlink()
+    if any(s.returncode for s in said):
+        return f"exit code {said[0].returncode} as ARM64, {said[1].returncode} as x86-64", ""
+    a, b = (s.stdout for s in said)
+    if a == b:
+        return None, f"the same {len(a)} bytes"
+    at = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
+    start = at & ~3
+    return f"the output differs from byte {at} of {len(a)}: ARM64, and the original, {_shown(a[start:start + 16])}; x86-64 {_shown(b[start:start + 16])}", ""
+
+
+def _shown(data):
+    return repr(data.decode()) if data.isascii() and data.decode().isprintable() else data.hex(" ", 4)
+
+
+# --- the x86-64 Python's end ---
+def _serve():
+    from harness.worker import end_quietly_on_a_crash, end_with_the_ledger
+    end_with_the_ledger()
+    end_quietly_on_a_crash()
+    answers = os.fdopen(os.dup(1), "w")
+    os.dup2(2, 1)
+    plain, native.BUILD = native.compiler, native.ROOT / "build/tests-x86_64"
+    native.compiler = lambda: [*plain(), "-arch", "x86_64"]
+    tests, at = registry.tests(may_lack=("unicorn",)), None
+    for line in sys.stdin:
+        question = json.loads(line)
+        try:
+            if question["test"] not in tests:
+                raise ModuleNotFoundError("its file wants a module this Python lacks: " + ", ".join(f"{file} wants {module}" for file, module in registry.lacking.items()))
+            test = tests[question["test"]]
+            if "cases" in question:
+                said = {"cases": [_digest(a) for a in _answers(test)]}
+            elif "case" in question:
+                said = {"answer": pickle.dumps(_answers(test)[question["case"]], protocol=4).hex()}
+            else:
+                if at:
+                    at._runs = at._cases = at._answers = None
+                at, said = test, _instruction_answers(test) if isinstance(test, Instructions) else test.answers()
+        except ModuleNotFoundError as missing:
+            said = {"left out": str(missing)}
+        except Exception as error:  # noqa: BLE001
+            said = {"error": str(error) if isinstance(error, RuntimeError) else f"{type(error).__name__}: {error}"}
+        print(json.dumps(said), file=answers, flush=True)
+
+
+def _instruction_answers(test):
+    """As Instructions.key(), whose file counts in the original's part of the key and so is left as it is."""
+    test._cases = [tuple(instructions.floats.of(v, instructions.SIZES[kind]) if kind[0] == "f" else v & 0xFFFFFFFF for v, kind in zip(case, test.takes.values()))
+                   for case in test.cases(instructions.random.Random(test.name))]
+    ours = native.Function(native.library(test.name, test.sources, test.glue), list(test.takes.values()), "u32" if test.result == "cpsr" else test.kind)
+    test._answers = [ours(*case) for case in test._cases]
+    return {"inputs": instructions._hash(test.address, test.count, test.takes, test.result, test.kind, test._cases), "answers": instructions._hash(test._answers)}
+
+
+if __name__ == "__main__":
+    _serve()

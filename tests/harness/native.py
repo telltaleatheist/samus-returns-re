@@ -16,14 +16,14 @@ BUILD = ROOT / "build" / "tests"
 
 
 @functools.cache
-def _is_clang(command):
-    return "clang" in subprocess.run([command, "--version"], capture_output=True, text=True).stdout
+def _version(command):
+    return subprocess.run([command, "--version"], capture_output=True).stdout
 
 
 def compiler():
     """The command that compiles a source as the game is compiled, run from ROOT."""
     command, lines = os.environ.get("CXX", "c++"), (ROOT / "shared/game_flags.txt").read_text().splitlines()
-    flags = [f for f in lines if f.startswith("-")] + [f.removeprefix("clang: ") for f in lines if f.startswith("clang: ") and _is_clang(command)]
+    flags = [f for f in lines if f.startswith("-")] + [f.removeprefix("clang: ") for f in lines if f.startswith("clang: ") and b"clang" in _version(command)]
     standard = re.search(r"CMAKE_CXX_STANDARD (\d+)", (ROOT / "CMakeLists.txt").read_text()).group(1)
     return [command, f"-std=c++{standard}", "-O2", *flags, "-fPIC", "-I", "src"]
 
@@ -40,8 +40,7 @@ extern "C" void harness_leave() { std::fesetenv(&harness_mode); }
 
 
 def stamp(command, files):
-    version = subprocess.run([command[0], "--version"], capture_output=True).stdout
-    h = hashlib.sha256(repr(command).encode() + version)
+    h = hashlib.sha256(repr(command).encode() + _version(command[0]))
     for f in files:
         h.update(hashlib.sha256((ROOT / f).read_bytes()).digest())
     return h.hexdigest()

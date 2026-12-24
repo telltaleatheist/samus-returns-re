@@ -50,6 +50,8 @@ Only what can change its outcome. Each pass is kept under a key, and a test is d
 | `inputs` | every case as data: the function's address, its arguments, the memory it starts from |
 | `answers` | what our code returns and leaves in memory on those inputs |
 
+What a case names for its additions (`Case(now=5)`) is part of `inputs`, by its content.
+
 If none of the three changed, the comparison can't come out differently. So a function added beside ours, a function
 rewritten that still answers the same, a comment, a new case in another test, or a change to the ledger make nothing due.
 To know our answers, `status` builds our side and runs it, which is quick; it never starts the emulator.
@@ -66,6 +68,28 @@ Python counts by its code: comments, docstrings and layout don't.
 **Keep it so.** `original.py` reaches every differential test. What only some tests need goes in a file of its own, and
 into the key of the tests that use it. Hooks on the emulator are put on at the first use, never when an object is made: a
 hook that every test gets makes every test due when it changes.
+
+## Both processors
+
+Most players' PCs are x86-64, and some slips can't show on an ARM Mac: a new NaN has a clear sign there and a set one on
+x86-64, so a missing `canonical()` (docs/arm-arithmetic.md) passes every ARM64 test. So on an ARM Mac our side runs twice,
+as ARM64 and, through Rosetta, as x86-64: in every differential and instruction test, and in the program tests that ask.
+
+- **The original runs once.** When the ARM64 half has passed, its answers are the original's. The x86-64 half makes the same
+  cases and must give the same answers, memory included. A failure names the case, what the original gave and what ours
+  gave as x86-64.
+- **The ledger keeps the halves apart.** A test can have passed as ARM64 with `as x86-64: it never ran`, and the next run
+  fills that in. A test that fails as ARM64 isn't run as x86-64.
+- **How:** `tests/harness/x86_64.py` starts an x86-64 Python, 3.9 or later, that builds our side for itself and calls it.
+  macOS's own `/usr/bin/python3` will do; `MSR_X86_64_PYTHON` names another, and `none` leaves the half out. It needs no
+  Unicorn, so a test file imports `unicorn` only inside the functions that use it. If its Python makes other cases than
+  ours does, the test fails.
+- **A test that can't run there**, because it or one of its additions wants a module that Python lacks, is `left out`, with
+  the module's name. That is never counted or recorded as passed.
+- **Without one** (no Rosetta, or Linux) the ledger ends with `x86-64 left out` and why, and records only the half that ran.
+
+**What a pass proves:** that our code, as the same clang builds it for x86-64, gives the original's answers when Rosetta runs
+it. It isn't a real PC, and it isn't MSVC or GCC, Windows or Linux.
 
 ## Adding a differential test
 
@@ -215,6 +239,14 @@ Our function always runs in the game's float mode, whatever kind the test is.
 `program("sha1", target="sha1_test")` in a `test_*.py` builds that CMake target and runs it; exit code 0 is a pass. With
 `script=`, a Python script is run instead, and finds the program in `MSR_PROGRAM`. `needs=` names the environment
 variables it can't run without: without them it is reported as such, not as a failure.
+
+A program that does the game's arithmetic also runs as x86-64 when the test says so ("Both processors"); the build folder
+for that, `build/x86_64`, is made at the first run.
+
+- `x86_64=True`: when the script gives our program all its input at once, before anything else, and stops if the program
+  fails. That input then goes to both programs, and their output must be the same.
+- `x86_64="tests/lua/both.py"`: else, a script that compares `MSR_PROGRAM` with `MSR_PROGRAM_X86_64` itself, without the
+  original.
 
 `harness` is the harness's and the ledger's own test: it makes the changes described above in a scratch copy, and checks
 what is due after each.

@@ -7,6 +7,7 @@ import sys
 
 TESTS = Path(__file__).resolve().parents[1]
 _tests = {}
+lacking = {}   # {a test file left out: the module it wants}
 
 
 class CannotRun(Exception):
@@ -19,14 +20,20 @@ def add(test):
     _tests[test.name] = test
 
 
-def tests():
-    """{name: test}, from every tests/*/test_*.py. Importing one must do nothing but register its tests."""
+def tests(may_lack=()):
+    """{name: test}, from every tests/*/test_*.py. Importing one must do nothing but register its tests. may_lack: modules
+    this Python needn't have; a file that wants one of them is left out."""
     if not _tests:
         for file in sorted(TESTS.glob("*/test_*.py")):
             spec = importlib.util.spec_from_file_location(f"{file.parent.name}_{file.stem}", file)
             module = importlib.util.module_from_spec(spec)
             sys.modules[spec.name] = module
-            spec.loader.exec_module(module)
+            try:
+                spec.loader.exec_module(module)
+            except ModuleNotFoundError as missing:
+                if missing.name not in may_lack:
+                    raise
+                lacking[file.name] = missing.name
     return _tests
 
 

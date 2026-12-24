@@ -7,7 +7,7 @@ FILES = ["tests/harness/original.py", "tests/harness/floats.py"]
 
 def _function(name, address):
     program(f"{name}f_{address:08X}", target="float_math_probe", script="tests/crt/compare_float_math.py", arguments=[name],
-            files=FILES, needs=["MSR_CODE_BIN"])
+            files=FILES, needs=["MSR_CODE_BIN"], x86_64=True)
 
 
 _function("sin", 0x001ED860)

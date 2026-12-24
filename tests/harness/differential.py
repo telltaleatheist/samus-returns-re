@@ -32,6 +32,29 @@ def _shown(value, returns, memory):
     return str(value)
 
 
+def _content(value, memory, within=()):
+    """What the fingerprint says of a value that a case or an addition names: the value itself when it is plain; a block or an
+    object by its place in the case's memory, whose content is counted there, or by its own content when it has none. Its
+    Python address, another in every process, never."""
+    if isinstance(value, (Block, Object)):
+        if value in memory._of:
+            return "at", memory.pointer(value)[0]
+        if any(value is v for v in within):
+            return "within", next(i for i, v in enumerate(within) if v is value)
+        return type(value).__name__, _content(sorted(vars(value).items()), memory, (*within, value))
+    if isinstance(value, (list, tuple)):
+        parts = [_content(v, memory, within) for v in value]
+        return value if all(a is b for a, b in zip(parts, value)) else parts
+    if isinstance(value, dict):
+        parts = {_content(k, memory, within): _content(v, memory, within) for k, v in value.items()}
+        return value if all(a is b and parts[a] is value[b] for a, b in zip(parts, value)) else parts
+    if isinstance(value, (set, frozenset)):   # their order is another in every process
+        return "set", sorted(repr(_content(v, memory, within)) for v in value)
+    if " at 0x" in repr(value) and not isinstance(value, (str, bytes)):
+        raise RuntimeError(f"it is given a {type(value).__name__}, which has no content the ledger can compare: give plain values, blocks or objects")
+    return value
+
+
 class Differential:
     def __init__(self, name, cases, address, takes, returns, sources, glue, additions):
         self.name, self.cases, self.address, self.takes = name, cases, address, takes
@@ -66,6 +89,11 @@ class Differential:
 
     def key(self):
         """What a pass stands for: the original's side, the inputs, and what ours answers to them. Runs our side only."""
+        files = dict.fromkeys([original.__file__, *(sys.modules[type(a).__module__].__file__ for a in self.additions)])
+        return {"original": _hash(original.version(), *(registry.python_text(f) for f in files)), **self.answers()}
+
+    def answers(self):
+        """The inputs, and what ours answers to them."""
         self._cases = list(self.cases(random.Random(self.name)))
         if not self._cases:
             raise RuntimeError("the test has no cases")
@@ -86,14 +114,18 @@ class Differential:
                 raise RuntimeError(f"case {i} of {len(self._cases)}: {why}") from None
             finally:
                 memory.restore()
-            inputs.update(repr((theirs, memory.start, sorted(case.given.items()))).encode())
+            try:
+                given = _content(sorted(case.given.items()), memory)
+                more = [_content(m, memory) for m in filter(None, (a.key(case) for a in self.additions))]
+                _content(answer[2], memory)
+            except RuntimeError as why:
+                raise RuntimeError(f"case {i} of {len(self._cases)}: {why}") from None
+            inputs.update(repr((theirs, memory.start, given)).encode())
             answers.update(repr(answer).encode())
-            for more in filter(None, (a.key(case) for a in self.additions)):
-                answers.update(repr(more).encode())
+            for m in more:
+                answers.update(repr(m).encode())
             self._runs.append((theirs, memory.start, answer))
-        files = dict.fromkeys([original.__file__, *(sys.modules[type(a).__module__].__file__ for a in self.additions)])
-        return {"original": _hash(original.version(), *(registry.python_text(f) for f in files)),
-                "inputs": _hash(self.address, self.takes, self.returns, inputs.hexdigest()), "answers": answers.hexdigest()[:20]}
+        return {"inputs": _hash(self.address, self.takes, self.returns, inputs.hexdigest()), "answers": answers.hexdigest()[:20]}
 
     def run(self):
         """After key(): the original on the same inputs. Returns what differs, None when nothing does, and a note."""
