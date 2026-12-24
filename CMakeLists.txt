@@ -120,6 +120,7 @@ add_library(msr_game STATIC
   src/game/graphics/pixel_settings.cpp
   src/game/graphics/program_choice.cpp
   src/game/graphics/shader_file.cpp
+  src/game/graphics/texture_pool.cpp
   src/game/graphics/texture_units.cpp
   src/game/graphics/vertex_format.cpp
   src/game/graphics/vertex_numbers.cpp
@@ -170,6 +171,7 @@ add_library(msr_data STATIC
   src/game/data/pack_files.cpp
   src/game/file/devices.cpp
   src/game/file/pack_manager.cpp
+  src/game/resource/graphics_resource.cpp
   src/game/resource/resource_manager.cpp
   src/game/graphics/shader_list.cpp
   src/game/tunables/balance_file.cpp)
@@ -201,6 +203,8 @@ add_executable(device_requests_probe EXCLUDE_FROM_ALL tests/file/device_requests
 target_link_libraries(device_requests_probe PRIVATE msr_data)
 add_executable(resource_test EXCLUDE_FROM_ALL tests/resource/resource_test.cpp)
 target_link_libraries(resource_test PRIVATE msr_data)
+add_executable(graphics_resource_test EXCLUDE_FROM_ALL tests/resource/graphics_resource_test.cpp)
+target_link_libraries(graphics_resource_test PRIVATE msr_data)
 add_executable(file_devices_test EXCLUDE_FROM_ALL tests/file/file_devices_test.cpp)
 target_link_libraries(file_devices_test PRIVATE msr_data msr_platform)
 add_executable(balance_file_test EXCLUDE_FROM_ALL tests/tunables/balance_file_test.cpp)

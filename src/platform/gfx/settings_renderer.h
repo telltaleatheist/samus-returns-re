@@ -26,7 +26,7 @@ public:
     // A texture whose texels are at this address is that picture, for the effects that read what was drawn. -1: no longer.
     void read_as_picture(const void* texels, GraphicsCard::Picture picture);
     // The texture's bytes changed, or are gone.
-    void texture_changed(const void* texels);
+    void texture_changed(const void* texels) override;
 
     // How many draws were left out for each Missing. One draw may count for several.
     const std::array<uint64_t, size_t(Missing::kCount)>& left_out() const { return left_out_; }

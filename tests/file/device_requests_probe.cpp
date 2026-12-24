@@ -1,5 +1,5 @@
 // Our file devices, pack manager (src/game/file) and resource manager (src/game/resource) on the requests of
-// tests/file/device_requests.py and tests/resource/resource_requests.py, which have the original's side. stdin: a command to a line, "-" for an empty name; stdout: what each answers, then what it leaves.
+// tests/file/device_requests.py, tests/resource/resource_requests.py and graphics_requests.py, which have the original's side. stdin: a command to a line, "-" for an empty name; stdout: what each answers, then what it leaves.
 #include <cstdio>
 #include <iostream>
 #include <map>
@@ -10,6 +10,8 @@
 #include <vector>
 
 #include "game/file/pack_manager.h"
+#include "game/graphics/draw.h"
+#include "game/resource/graphics_resource.h"
 #include "game/resource/resource_manager.h"
 
 using namespace msr;
@@ -77,6 +79,63 @@ resource::Resource* make(FilePtr file, const StringId& name, uint8_t kind) {
     return new Noted(std::move(file), name);
 }
 
+// For tests/resource/graphics_requests.py: the renderer's own maker, the texture pool and the units.
+struct Graphics {
+    bool on = false;
+    const game::Texture* first_record = nullptr;
+    std::vector<const game::Texture*> spare;
+    std::vector<uint8_t> picture;   // a CTPK of one gray picture of 8 by 8
+
+    void start() {
+        on = true;
+        spare.clear();
+        game::g_textures = {};
+        game::g_texture_pool.restart();
+        game::restart_textures();
+        picture.assign(0x48 + 64, 0);
+        picture[6] = 1;
+        picture[8] = 0x48;
+        picture[0x2C] = 7;
+        picture[0x30] = picture[0x32] = 8;
+        picture[0x34] = 1;
+        first_record = game::g_texture_pool.make(picture);
+        game::g_texture_pool.destroy(first_record);
+        resources->set_maker(resource::Group::Graphics, resource::make_graphics_resource);
+    }
+    static const resource::TextureFile* file_of(const std::string& name) {
+        const auto* const one = dynamic_cast<const resource::GraphicsResource*>(named(name));
+        return one ? one->texture_file() : nullptr;
+    }
+    void show(const std::vector<std::string>& names) const {
+        std::printf("pool %u\n", game::g_texture_pool.used());
+        std::map<const void*, std::string> alive;
+        for (const std::string& name : names) {
+            const auto* const one = dynamic_cast<const resource::GraphicsResource*>(named(name));
+            if (!one)
+                continue;
+            std::printf("graphics %s %d", name.c_str(), static_cast<int>(one->type()));
+            const resource::TextureFile* const file = one->texture_file();
+            if (file) {
+                std::printf(" [%s] %u %u %u %u %u", file->name().c_str(), file->version(), file->format(), file->width(), file->height(), file->sizes());
+                if (const game::Texture* const t = file->texture()) {
+                    alive[t->m_texels] = name;
+                    std::printf(" record %td place %d at %td format %d %dx%d %d", t - first_record, t->m_place, t->m_texels - one->bytes().data(), t->m_format,
+                                t->m_width, t->m_height, t->m_sizes);
+                }
+            }
+            std::printf("\n");
+        }
+        const game::TextureState* const units[] = {&game::g_textures.m_first, &game::g_textures.m_second, &game::g_textures.m_third};
+        for (int i = 0; i < 3; ++i) {
+            const game::Texture* const current = game::g_current_textures[i];
+            const ptrdiff_t record = current ? current - first_record : -1;
+            const auto name = alive.find(units[i]->m_texels);
+            std::printf("unit %d %td %s %dx%d %d %d\n", i, record >= 0 && record < 512 ? record : -1, name == alive.end() ? "gone" : name->second.c_str(),
+                        units[i]->m_width, units[i]->m_height, units[i]->m_format, units[i]->m_last_size);
+        }
+    }
+} graphics;
+
 }  // namespace
 
 int main() {
@@ -94,6 +153,7 @@ int main() {
         if (what == "new") {
             held.clear();
             resources.reset();
+            graphics.on = false;
             aim.clear();
             files.reset();
             names.clear();
@@ -195,9 +255,27 @@ int main() {
                 std::printf(" %s", pack.c_str());
             std::printf("\n");
         }
-        if (what == "resources") {
+        if (what == "resources" || what == "graphics") {
             resources = resource::start_resources(&files->devices);
             resources->set_maker(resource::Group::Graphics, make);
+            if (what == "graphics")
+                graphics.start();
+        } else if (what == "fill") {
+            for (int i = number(); i > 0; --i)
+                if (const game::Texture* const one = game::g_texture_pool.make(graphics.picture))
+                    graphics.spare.push_back(one);
+            std::printf("spare %zu\n", graphics.spare.size());
+        } else if (what == "free") {
+            const auto one = graphics.spare.begin() + number();
+            game::g_texture_pool.destroy(*one);
+            graphics.spare.erase(one);
+            std::printf("spare %zu\n", graphics.spare.size());
+        } else if (what == "set_unit") {
+            const int unit = number();
+            const resource::TextureFile* const file = Graphics::file_of(text());
+            game::set_texture(unit, file ? file->texture() : nullptr);
+        } else if (what == "type") {
+            std::printf("type %d\n", static_cast<int>(resource::graphics_type_of(held.at(number())->bytes())));
         } else if (what == "aim") {
             aim = text();
         } else if (what == "push") {
@@ -241,6 +319,8 @@ int main() {
                     std::printf(" %08x:%d", held.resource->name(), held.uses);
                 std::printf("\n");
             }
+        if (graphics.on)
+            graphics.show(names);
     }
     return 0;
 }

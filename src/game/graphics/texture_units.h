@@ -6,13 +6,14 @@
 
 namespace msr::game {
 
-// A texture the game has loaded. Made by the texture loader, which isn't ported.
+// A texture the game has loaded: a record of TexturePool.
 struct Texture {
     int32_t m_format;          // +0x0C, 0 to 13; 0x10 and 0x20 also mean 0
     uint16_t m_width;          // +0x10
     uint16_t m_height;         // +0x12
     uint8_t m_sizes;           // +0x14, how many sizes it holds
     const uint8_t* m_texels;   // +0x20
+    int32_t m_place;           // +0x24, in the pool's order
 };
 
 // What the game's code asked for, in its own numbers.
@@ -80,6 +81,10 @@ void set_texture_magnify(int unit, int filter);   // 0x001714DC, 0x0054AA14, 0x0
 void set_texture_minify(int unit, int filter);    // 0x00171534, 0x0054AA6C, 0x0054AB18: 0 and 1 nearest, 2 linear
 void set_texture_border(int unit, int color);  // 0x0054A75C, 0x0054A7B8, 0x0054A814
 void restart_textures();                       // @ 0x0054AB6C, at the start of a frame
+
+// The texture with these texels is gone: no unit reads them any more. The next one set is set, even if
+// it has the same record.
+void forget_texels(const uint8_t* texels);
 
 uint8_t chip_texture_format(int format);       // @ 0x0054ADD0
 

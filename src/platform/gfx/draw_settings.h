@@ -151,7 +151,8 @@ struct Draw {
 class Renderer {
 public:
     virtual ~Renderer() = default;
-    virtual void draw(const DrawSettings& settings, const Draw& draw) = 0;
+    virtual void draw(const DrawSettings& settings, const Draw& draw) = 0;   // done with every byte it was told of when it returns
+    virtual void texture_changed(const void* /*texels*/) {}                  // these texels changed, or are about to go
 };
 
 }  // namespace msr::gfx

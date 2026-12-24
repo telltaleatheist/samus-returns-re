@@ -83,6 +83,7 @@ whole, so the renderer has no halves to put together. The tests that compare wit
 |---|---|---|
 | `draw_state` | blending, alpha test, stencil, depth, culling, depth range, viewports | 0x70B094, 0x777628, 0x7776A8 |
 | `texture_units` | the three textures and how each is read | 0x7646E0, 0x7AD480, 0x7ADC8C, 0x7ADCE0 |
+| `texture_pool` | the records of loaded textures ([resources.md](resources.md), "Textures") | 0x7646E8, 0x7AD48C |
 | `color_mixing` | the six combiner stages, their buffer and constant colors | 0x79FA68 |
 | `fog` | the fog's color and table | 0x7A07B8 |
 | `vertex_numbers` | a vertex program's rows, loops and switches | 0x764694 |

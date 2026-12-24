@@ -50,26 +50,50 @@ followed, so that is not proof that one thread alone uses it. Ours checks it in 
 50 places call the load. One is the sound player's, with group 0 and kind 0x0B (0x1B1A7C). One is the holding above, which passes on the group and
 kind it is given. The other 48 use group 1, graphics. Kinds they ask for by number: 9 (8 places), 3 (2), 0x1B, 0x3B; the rest pass a variable.
 
-## What graphics resources need
+## Graphics resources
 
-**The renderer's maker isn't ported, so ours loads none of group 1 but shaders** (kind 9), which get the plain resource with the file's
-bytes. Any other is refused, named on stderr and counted (`refused()`), so that nothing takes a texture for loaded. Code that gets a
-null here has to do without, as when the file is missing.
+The renderer's start sets a maker for group 1 (0x13E978): 0x153918, ours `make_graphics_resource`. What it makes is the plain resource with
+one thing more, made of the file at its first use (0x54D9F8) and destroyed with its last (0x54D8FC), before the file goes. The file's
+first four letters say what (0x171F58), not its name or kind:
 
-What that maker takes, for its own story:
+| type | letters | what (from the files' names, but for the lights, which I guess from the letters) | made by | destroyed by |
+|---|---|---|---|---|
+| 0 | MMDL | model | 0x54F7A4, 0x54F248 | 0x54F7B8 |
+| 1 | MSHD | shader programs | 0x5503E8, 0x54FBB4 | 0x550558 |
+| 2 | MANM | a model's animation | 0x550B58, 0x550B20 | 0x550B68 |
+| 3 | MTXT | texture | 0x550764, 0x55067C | 0x55079C |
+| 4 | MCAN | the camera's animation | 0x551AA0, 0x551A44 | 0x551AB4 |
+| 5 | MFNT | font: it names a texture and a glyph table | 0x54DE4C, 0x54DD5C | 0x54DE64 |
+| 6 | MPSY | particles | 0x55142C, 0x551344 | 0x551450 |
+| 7 | MLTG | lights | 0x54E568, 0x54E0D4 | 0x54E57C |
+| 8 | MUCT | a font's glyph table | 0x550DC8, 0x550BA0 | nothing: 0x54D8FC has no case for it |
+| 9 | any other | nothing | | |
 
-| address | bytes | what |
-|---|---|---|
-| 0x13E978 | | where the renderer's start sets it |
-| 0x153918, 0x171F58 | 52, 292 | the maker, and its object: 0x38 bytes, vtable 0x6E77C4, the made thing at +0x30 and its type at +0x34 |
-| 0x54D9F8 | 840 | on the first use, makes the thing by type, 0 to 8 |
-| 0x54D8FC | 252 | at 0 uses, destroys it |
-| 0x54FBB4 | 1,604 | called by 0x54D9F8 |
-| 0x54F248 | 1,200 | the same; pushes a folder and pops it |
-| 0x55067C, 0x551A44, 0x54DD5C, 0x550BA0, 0x551344, 0x54E0D4 | 232, 92, 240, 552, 232, 92 | the same, each after making a small object |
-| 0x54DE4C, 0x54E568, 0x54F7A4, 0x5503E8, 0x550764, 0x550B20, 0x550B58, 0x550DC8, 0x55142C, 0x551AA0 | 24, 20, 20, 368, 56, 56, 16, 68, 36, 20 | the rest that it calls |
+**Ours makes textures.** A shader gets the resource with its bytes. The other seven are refused, named on stderr and counted
+(`graphics_refused()`), so that nothing takes them for loaded. Code that gets a null here has to do without, as when the file is missing.
+With no maker set, the resource manager itself refuses all but shaders.
 
-With what those call, two calls deep, it is about 17 KB, some of it small helpers used elsewhere too.
+### Textures
+
+An MTXT is a header of 0x20 bytes (letters, version, format, width, height, sizes, where the name is, where the pictures are) and a CTPK,
+Nintendo's own container, of which the game takes the first picture. All 1,194 in the game have one picture, flat, 1 to 7 sizes, in ETC1, ETC1A4,
+RGB8, L8, LA8 or RGBA8.
+
+- **The texels are drawn from where they lie in the file.** The original neither copies nor changes them, and neither do we. It does write
+  the header's two offsets back as addresses, and undoes that at the end; ours leaves the file alone (FIX (A)).
+- **512 records** (0x7AD48C, 0x1715D8; ours `texture_pool.h`) hold what the units need. The record freed last is handed out next
+  (0x171318). When all are taken a texture's resource is loaded all the same, with no texture in it.
+- **A file that says more than it has** gives no texture (FIX (A)). Every one in the game passes that check.
+- Pictures that the game draws in and then reads take records from the same pool (0x171648). Not ported.
+
+**How long the texels live.** The original's commands are drawn by the chip while the game works out the next frame: when it shows a picture
+(0x171DF8) it waits for the commands before (0x192E20), then starts the new ones (0x192DCC). Giving a texture back waits for nothing: there is no wait in
+0x54D8FC, 0x55079C or 0x171318. So a texture given back early in a frame could still be being drawn. Whether the game ever does that: not checked.
+
+In ours a draw is done with the texels when `Renderer::draw` returns, so no told draw outlives a file. When a texture goes, the renderer is told
+(`Renderer::texture_changed`), because it may have kept its own picture of texels at that address, and another file may come to lie there. The three
+units and what was told let go of the address (`TexturePool::destroy`, FIX (A)): a draw that still wants it has no texture, and the next texture set is
+set even if it has the same record, which the original would skip. A material's kept state isn't covered: its model holds the textures it names.
 
 ## Tests
 
@@ -78,3 +102,6 @@ back, folders, makers that fail, one that gives something back and then fails, a
 answer, the files opened, what was made and destroyed, all in order, and every resource with its uses. It never gives back more than it
 loaded: then the original reads freed memory. `tests/resource/resource_test.cpp` checks what differs without the renderer's maker, and
 the order of the folders by itself.
+
+`graphics_requests` does the same with the original's own maker: textures loaded, held, given back and set to the units, and the pool filled to its end. Types are compared for all nine
+letters and for near misses. `graphics_resources` checks what only ours has: refusals, damaged files, and what lets go of a texture that is gone.

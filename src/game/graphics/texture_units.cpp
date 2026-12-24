@@ -75,6 +75,16 @@ void set_texture(int unit, const Texture* texture) {
     changed(unit);
 }
 
+void forget_texels(const uint8_t* texels) {
+    static constexpr Texture kGone{};   // not null: setting null still turns the unit off
+    for (int unit = 0; unit < 3; ++unit) {
+        if (state_of(unit).m_texels == texels) {
+            state_of(unit).m_texels = nullptr;
+            g_current_textures[unit] = &kGone;
+        }
+    }
+}
+
 void set_texture_on(int unit, bool on) {
     TextureRequest& request = g_texture_requests[unit];
     if (request.m_on == on)
