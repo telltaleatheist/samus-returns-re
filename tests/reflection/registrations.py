@@ -1,0 +1,256 @@
+#!/usr/bin/env python3
+"""Every class we registered against the original's registrations, read from code.bin by running them (tools/reflection.py).
+
+    MSR_CODE_BIN=/path/to/code.bin MSR_PROGRAM=build/registrations_probe python3 tests/reflection/registrations.py [--missing]
+
+Fails when a class or a field differs, and when a class in src/ is missing from the list in classes.cpp or out of order.
+Classes nobody ported yet are counted; --missing names them. Says where a constructor leaves something other than the
+default: that is no fault, but it can matter in play.
+"""
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT / "tests"), str(ROOT / "tools")]
+
+import reflection  # noqa: E402
+from harness import native  # noqa: E402
+from harness.layout import Layouts  # noqa: E402
+
+LIST = "src/game/reflection/classes.cpp"
+UNKNOWN = "no such name"
+faults, untried = [], []
+
+
+def fault(text):
+    faults.append(text)
+
+
+def plain(name):
+    return name.removeprefix("m_")
+
+
+def source_classes():
+    """The record of every class in src/, by the address beside it: every `static CClass s_class;` in a header."""
+    found = {}
+    for file in sorted((ROOT / "src").rglob("*.h")):
+        for number, line in enumerate(file.read_text().splitlines(), 1):
+            if re.search(r"\bstatic\s+CClass\s+s_class\b", line):
+                where = f"{file.relative_to(ROOT)}:{number}"
+                address = re.search(r"@ 0x([0-9A-Fa-f]{8})\b", line)
+                if address:
+                    found[int(address[1], 16)] = where
+                else:
+                    fault(f"{where}: s_class has no address beside it (// @ 0x...)")
+    return found
+
+
+def layouts():
+    """Where the members are, on the 3DS and here, of every class the list's headers bring."""
+    glue = "\n".join(re.findall(r'^#include ".*"$', (ROOT / LIST).read_text(), re.M)) + "\n"
+    known = Layouts("registrations", glue)
+    records = {g.address: g for g in known.globals.values()}
+    known.globals = {}                       # their addresses here would need the whole game linked in
+    known.load(native.library("registrations", [], glue, known.table()))
+    return known, records
+
+
+class Program:
+    def __init__(self):
+        self.run = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        self.rows = {"class": [], "field": [], "function": [], "wrong": [], "after": [], "tunable": []}
+        for line in self.run.stdout:
+            kind, *rest = line.rstrip("\n").split("\t")
+            if kind == "end":
+                return
+            self.rows[kind].append(rest)
+        sys.exit("our program stopped before its end")
+
+    def stores(self, name, field, text):
+        self.run.stdin.write(f"{name}\t{field}\t{text}\n")
+        self.run.stdin.flush()
+        answer = self.run.stdout.readline().strip()
+        if not answer:
+            sys.exit(f"our program stopped at {name}.{field}")
+        return None if answer == "-" else int(answer, 16)
+
+
+def their_default(f):
+    if f["kind"] == reflection.READ_ONLY:
+        return None
+    return f["default"] if f["type"] == "s" else f["default_bits"]
+
+
+def check_choices(reader, program, name, f):
+    """Each name the original's setter knows, one it doesn't, and null: the number that ends up in the object."""
+    m = reader.machine
+    for text in [*(v.rpartition(":")[0] for v in f["values"].split(" ")), UNKNOWN, None]:
+        raw = (text or "").encode() + b"\0"
+        at = m.allocate(len(raw)) if text is not None else 0
+        if at:
+            m.uc.mem_write(at, raw)
+        finished, reads, _ = reader.probe(f["setter"], (at,), fill={f["offset"]: b"\x55"})
+        theirs = m.uc.mem_read(reader.object + f["offset"], 1)[0] if finished else None
+        if theirs is None and text is None:
+            theirs = 0x55                    # it crashes on null; ours leaves the field: FIX (A) in docs/fixes.md
+        ours = program.stores(name, plain(f["name"]), "(null)" if text is None else text)
+        if ours is None:
+            untried.append(f"{name}.{f['name']}")
+            return
+        if ours != theirs:
+            fault(f"{name}.{f['name']}: {text!r} stores {ours}, the original's stores {theirs}")
+
+
+def original_defaults(reader, names):
+    """What 0x1337E8 (set_defaults) leaves in an object of each class, its tables built by 0x13CACC."""
+    m = reader.machine
+    m.restore(reader.after_init)
+    left = {}
+    for c in reversed(reader.classes):
+        if c["name"] in names and not m.run(0x0013CACC, (c["record"],)):
+            fault(f"{c['name']}: the original's tables weren't built: {m.fault}")
+    for c in reader.classes:
+        if c["name"] not in names or not c["vtable"]:
+            continue
+        line = [a["name"] for a in reader.ancestors(c)]
+        fields = [f for f in reader.fields if f["class"] in line]
+        at = m.allocate(0x400)
+        m.uc.mem_write(at, b"\xA5" * 0x400)
+        m.put(at, c["vtable"])
+        for f in fields:                       # setting a text or an id lets go of the old one, so that has to be valid
+            if f["type"] == "s" and f["kind"] == reflection.MEMBER:
+                m.uc.mem_write(at + f["offset"], bytes(0x14))
+            elif f["kind"] == reflection.STRING_ID:
+                m.put(at + f["offset"], m.pool + 4)
+        if not m.run(0x001337E8, (at,)):
+            fault(f"{c['name']}: the original's set_defaults didn't finish: {m.fault}")
+            continue
+        for f in fields:
+            left[c["name"], plain(f["name"])] = value_left(m, at + f["offset"], f)
+    return left
+
+
+def value_left(m, at, f):
+    if f.get("values"):
+        number = m.uc.mem_read(at, 1)[0]
+        return next((f'"{v.rpartition(":")[0]}"' for v in f["values"].split(" ") if v.endswith(f":{number}")), number)
+    if f["type"] == "s":
+        text = m.get(at)                                           # a string object's text, or an id's entry
+        return f'"{m.text(m.get(text) if f["kind"] == reflection.STRING_ID else text) or ""}"'
+    if f["type"] == "b":
+        return f"{m.uc.mem_read(at, 1)[0]:02X}"
+    return " ".join(f"{m.get(at + 4 * i):08X}" for i in range(3 if f["type"] == "v" else 1))
+
+
+def main():
+    reader = reflection.Reader(reflection.Image(os.environ["MSR_CODE_BIN"]))
+    reader.read()
+    program, (places, records) = Program(), layouts()
+    theirs = {c["name"]: c for c in reader.classes}
+    order = {c["name"]: i for i, c in enumerate(reader.classes)}
+    fields, functions = {}, {}
+    for f in reader.fields:
+        fields.setdefault(f["class"], []).append(f)
+    for f in reader.functions:
+        functions.setdefault(f["class"], []).append(f)
+
+    listed = [row[0] for row in program.rows["class"]]
+    for a, b in zip(listed, listed[1:]):
+        if a in order and b in order and order[a] >= order[b]:
+            fault(f"{LIST}: {b} comes before {a} in the original's order")
+    by_record = {c["record"]: c["name"] for c in reader.classes}
+    for record, where in source_classes().items():
+        if record not in by_record:
+            fault(f"{where}: no class has its record at 0x{record:08X}")
+        elif by_record[record] not in listed:
+            fault(f"{where}: {by_record[record]} isn't in the list in {LIST}")
+
+    ours_of, functions_of = {}, {}
+    for name, *rest in program.rows["field"]:
+        ours_of.setdefault(name, []).append(rest)
+    for name, *rest in program.rows["function"]:
+        functions_of.setdefault(name, []).append(rest)
+    count, differs = 0, []
+    for name, parent, makes in program.rows["class"]:
+        c = theirs.get(name)
+        if not c:
+            fault(f"{name}: the original has no such class")
+            continue
+        line = [a for a in reader.ancestors(c)]
+        layout = places.find(name)
+        record = next((a for a, g in records.items() if g.name == f"{layout.name}::s_class"), None)
+        expected = [("parent", parent, c["parent"]), ("record", record, c["record"]), ("vtable", layout.vtable, c["vtable"]),
+                    ("object made", makes, "abstract" if not c["create"] else "null" if c["parent"] == "CTunable" else "object")]
+        if c["size"]:
+            expected.append(("size", layout.size, c["size"]))
+        for what, ours, original in expected:
+            if ours != original:
+                fault(f"{name}: its {what} is {ours}, the original's {original}")
+        wanted = [(a["name"], f) for a in line for f in fields.get(a["name"], [])]
+        got = ours_of.get(name, [])
+        for missing in [f["name"] for _, f in wanted if plain(f["name"]) not in [g[0] for g in got]]:
+            fault(f"{name}: the field {missing} is missing")
+        for extra in [g[0] for g in got if g[0] not in [plain(f["name"]) for _, f in wanted]]:
+            fault(f"{name}: the original has no field {extra}")
+        if [g[0] for g in got] != [plain(f["name"]) for _, f in wanted]:
+            fault(f"{name}: its fields aren't in the original's order")
+            continue
+        for (owner, f), (field, kind, letter, default, native_at, constructed) in zip(wanted, got):
+            count += 1
+            for what, ours, original in (("kind", int(kind), f["kind"]), ("type", letter, f["type"]),
+                                         ("default", default if their_default(f) is not None else None, their_default(f))):
+                if ours != original:
+                    fault(f"{name}.{f['name']}: its {what} is {ours}, the original's {original}")
+            at = next((there for _, there, here, *_ in layout.leaves if here == int(native_at)), None)
+            if int(native_at) >= 0 and f["offset"] is not None and at != f["offset"]:
+                fault(f"{name}.{f['name']}: it is at +0x{at or 0:X}, the original's at +0x{f['offset']:X}")
+            if f.get("values") and owner == name:
+                check_choices(reader, program, name, f)
+            if constructed != "-" and constructed != default:
+                differs.append(f"{name}.{field}: " + ("not written" if constructed == "unset" else constructed) +
+                               f", then the default {default}")
+        seen, wanted = set(), []
+        for a in line:
+            for f in functions.get(a["name"], []):
+                if f["name"] not in seen:
+                    seen.add(f["name"])
+                    wanted.append([f["name"], f["signature"]])
+        if functions_of.get(name, []) != wanted:
+            fault(f"{name}: its functions are {functions_of.get(name, [])}, the original's {wanted}")
+    left = original_defaults(reader, listed)
+    for name, field, ours in program.rows["after"]:
+        if ours != left.get((name, field)):
+            fault(f"{name}.{field}: set_defaults leaves {ours}, the original's {left.get((name, field))}")
+    for row in program.rows["wrong"]:
+        fault(" ".join(row))
+    paths = {name: path for name, path in program.rows["tunable"]}
+    for name in listed:
+        c = theirs.get(name, {})
+        if c.get("tunable_path") and paths.get(name) != c["tunable_path"]:
+            fault(f"{name}: its path is {paths.get(name)}, the original's {c['tunable_path']}")
+        if c.get("instance"):
+            own = next((a for a, g in records.items() if g.name.endswith(f"::{name}::s_tunable")), None)
+            if own != c["instance"]:
+                fault(f"{name}: s_tunable's address isn't 0x{c['instance']:08X}")
+
+    for text in differs:
+        print("constructor:", text)
+    for text in untried:
+        print("names not tried, no ported class that has it can be made:", text)
+    if "--missing" in sys.argv:
+        for c in reader.classes:
+            if c["name"] not in listed:
+                print(f"not ported: {c['name']}: {c['create_kind'] or 'abstract'}" + (f" ({c['work']})" if c["work"] else ""))
+    for text in faults:
+        print("FAIL:", text)
+    print(f"{len(listed)} of {len(theirs)} classes registered, {count} fields and "
+          f"{len(program.rows['after'])} defaults written compared, "
+          f"{len(differs)} that the constructor leaves otherwise, {len(faults)} faults")
+    return 1 if faults else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

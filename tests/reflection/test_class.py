@@ -56,3 +56,12 @@ def derives_from_001D28A0(rng):
             chain.append(Object("CClass", parent=chain[-1]))
         for asked in (*chain, Object("CClass", parent=None)):
             yield Case(chain[-1], asked)
+
+
+# A virtual function: the third slot of the vtable 0x006CC7A8.
+@differential(0x005A4E58, takes=["pointer"], returns="pointer", sources=SOURCES, glue="""
+#include "game/reflection/class.h"
+extern "C" const msr::CClass* ours(const msr::CTypedObject* object) { return object->CTypedObject::get_class(); }
+""")
+def get_class_005A4E58(rng):
+    yield Case(Object("CTypedObject"), uses=[Global("CTypedObject::s_class")])

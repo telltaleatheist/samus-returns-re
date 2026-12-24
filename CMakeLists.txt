@@ -129,6 +129,10 @@ add_executable(step_pacer_test EXCLUDE_FROM_ALL tests/engine/step_pacer_test.cpp
 target_link_libraries(step_pacer_test PRIVATE msr_clock)
 add_executable(loop_order_probe EXCLUDE_FROM_ALL tests/engine/loop_order_probe.cpp)
 target_link_libraries(loop_order_probe PRIVATE msr_game)
+add_executable(registration_test EXCLUDE_FROM_ALL tests/reflection/registration_test.cpp)
+target_link_libraries(registration_test PRIVATE msr_game)
+add_executable(registrations_probe EXCLUDE_FROM_ALL tests/reflection/registrations_probe.cpp)
+target_link_libraries(registrations_probe PRIVATE msr_game)
 add_executable(file_devices_test EXCLUDE_FROM_ALL tests/file/file_devices_test.cpp)
 target_link_libraries(file_devices_test PRIVATE msr_data msr_platform)
 

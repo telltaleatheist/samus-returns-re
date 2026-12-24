@@ -760,7 +760,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0011E354	116	4			engine	weak	related code 0.60, strength 1.5: callers			
 0011E3C8	12	4	returns constant	163	enemies	high	file 163: reads its variable 0077C52C			
 0011E3D4	12	4	returns constant	164	enemies	high	file 164: reads its variable 0077C5B8			
-0011E3E0	280	8			engine	weak	related code 0.78, strength 3.5: callers, neighbors, callees			
+0011E3E0	280	8			engine	weak	related code 0.78, strength 3.5: callers, neighbors, callees	src/game/reflection/classes.cpp build_classes	registrations	
 0011E4F8	12	4	returns constant	863	engine	high	file 863: reads its variable 007994B0			
 0011E504	12	4	returns constant	703	samus	high	file 703: reads its variable 0079064C			
 0011E510	12	4	returns constant	235	enemies	high	file 235: reads its variable 0077EC14			
@@ -1677,7 +1677,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0013313C	1156	8			unknown	none	no evidence			
 001335C0	548	48			world	weak	related code 0.61, strength 2.2: shared data, callers, neighbors			
 001337E4	4			135	graphics-engine	high	class 0077B3F0: vtable			001337E8
-001337E8	92			863	engine	high	class 007994B0: vtable			
+001337E8	92			863	engine	high	class 007994B0: vtable	src/game/reflection/class.cpp CTypedObject::set_defaults	registrations	
 00133844	4			161	enemies	high	class 0077C414: vtable			00133848
 00133848	84	4		863	engine	high	class 007994B0: vtable			
 0013389C	272	4			engine	weak	related code 0.69, strength 1.0: neighbors			
@@ -1794,7 +1794,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0013C974	132	4			world	likely	related code 1.00, strength 2.5: callers, neighbors			
 0013C9F8	136	16		676	world	high	class 0078EFBC: sets its vtable			
 0013CA80	76	8		676	world	high	class 0078EFBC: vtable			
-0013CACC	1048	4			engine	high	read: builds a class's field table			
+0013CACC	1048	4			engine	high	read: builds a class's field table	src/game/reflection/class.cpp CClass::build	registrations	
 0013CEE4	16				unknown	none	no evidence			0013CEF4
 0013CEF4	16	4			unknown	none	no evidence			
 0013CF04	4				unknown	none	no evidence			
@@ -2460,8 +2460,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0016E57C	28				sdk	likely	related code 1.00, strength 2.3: callers, neighbors			
 0016E598	28				sdk	likely	related code 1.00, strength 2.8: callers, neighbors			
 0016E5B4	172				sdk	high	makes a system call			
-0016E660	68				unknown	none	no evidence			0016E6A4
-0016E6A4	264	4			unknown	none	no evidence			
+0016E660	68				unknown	none	no evidence	src/game/base/string.cpp String::set	string_set_0016E660	0016E6A4
+0016E6A4	264	4			unknown	none	no evidence	src/game/base/string.cpp String::assign	string_assign_0016E6A4	
 0016E7AC	228	4			unknown	none	no evidence			
 0016E890	80	4			gui	weak	related code 0.80, strength 2.1: callers			
 0016E8E0	84	4			unknown	none	no evidence			
@@ -2473,7 +2473,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0016EAAC	4				unknown	none	no evidence			
 0016EAB0	356				unknown	none	no evidence			
 0016EC14	404				engine	weak	related code 0.88, strength 1.8: callers	src/game/base/string_id.cpp	string_ids	
-0016EDA8	68				unknown	none	no evidence			
+0016EDA8	68				unknown	none	no evidence	src/game/base/string.cpp String::equals	string_equals_0016EDA8	
 0016EDEC	64				unknown	none	no evidence			
 0016EE2C	3536	36			unknown	none	no evidence			
 0016FBFC	1180	20		103	collision	high	class 00779A18: constructor			
@@ -2939,11 +2939,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00191150	160	4			sdk	weak	related code 0.84, strength 3.1: callers, shared data			
 001911F0	28				unknown	none	no evidence			
 0019120C	156				unknown	none	no evidence			
-001912A8	100				engine	high	read: makes a string			
+001912A8	100				engine	high	read: makes a string	src/game/base/string.h String	string_new_001912A8	
 0019130C	168				engine	weak	related code 0.72, strength 1.5: neighbors, callers			
 001913B4	12				unknown	none	no evidence			001913C0
-001913C0	84				unknown	none	no evidence			
-00191414	32				unknown	none	no evidence			
+001913C0	84				unknown	none	no evidence	src/game/base/string.cpp String::String	string_copy_001913C0	
+00191414	32				unknown	none	no evidence	src/game/base/string.h String	string_new_empty_00191414	
 00191434	68	4			unknown	none	no evidence			
 00191478	160	4			unknown	none	no evidence			
 00191518	100	8			gui	weak	related code 0.71, strength 2.3: callers			
@@ -3462,7 +3462,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B2828	120				unknown	none	no evidence			
 001B28A0	36	4			unknown	none	no evidence			
 001B28C4	36				engine	weak	related code 0.64, strength 1.0: neighbors			001B28E8
-001B28E8	104	4			engine	high	read: frees a string			
+001B28E8	104	4			engine	high	read: frees a string	src/game/base/string.h ~String	string_delete_001B28E8	
 001B2950	48				unknown	none	no evidence			
 001B2980	348	4			unknown	none	no evidence			
 001B2ADC	196	4			unknown	none	no evidence			
@@ -3878,8 +3878,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D00B8	80	4			unknown	none	no evidence			
 001D0108	112	4			unknown	none	no evidence			
 001D0178	8				lua	weak	related code 0.90, strength 1.5: callers			001D0180
-001D0180	28				unknown	none	no evidence			
-001D019C	100	4			unknown	none	no evidence			
+001D0180	28				unknown	none	no evidence	src/game/base/string.cpp String::operator=	string_assign_string_001D0180	
+001D019C	100	4			unknown	none	no evidence	src/game/base/string.cpp String::clear	string_clear_001D019C	
 001D0200	32				unknown	none	no evidence			
 001D0220	40				unknown	none	no evidence			
 001D0248	304	4			unknown	none	no evidence	src/game/base/string_id.cpp	packs	
@@ -6607,9 +6607,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00275C30	1092	16		863	engine	high	file 863: between 00275974 and 00276074			
 00276074	68	4	create	863	engine	high	class 007994B0: create			
 002760B8	1448	16		863	engine	high	file 863: between 00276074 and 002766FC			
-00276660	156			863	engine	high	file 863: between 00276074 and 002766FC			
-002766FC	44			863	engine	high	class 007994B0: accessor			
-00276728	148	40	fields	863	engine	high	class 007994B0: fields			
+00276660	156			863	engine	high	file 863: between 00276074 and 002766FC	src/game/reflection/class.cpp CClass::function	registration	
+002766FC	44			863	engine	high	class 007994B0: accessor	src/game/reflection/class.cpp CTypedObject::print_type_lists		
+00276728	148	40	fields	863	engine	high	class 007994B0: fields	src/game/reflection/class.cpp CTypedObject::declare	registrations	
 002767BC	8			863	engine	high	class 007994B0: vtable			
 002767C4	144			863	engine	high	file 863: between 002767BC and 002771A4			
 00276854	512	8		863	engine	high	file 863: between 002767BC and 002771A4			
@@ -6751,7 +6751,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0027B92C	4			233	enemies	high	class 0077EB08: vtable			
 0027B930	8			233	enemies	high	file 233: between 0027B92C and 0027B938			
 0027B938	4			233	enemies	high	class 0077EB08: vtable			
-0027B93C	304	184	fields	233	enemies	high	class 0077EB08: fields			
+0027B93C	304	184	fields	233	enemies	high	class 0077EB08: fields	src/game/behavior/base_condition.cpp CBaseCondition::declare	registrations	
 0027BA6C	56	4		233	enemies	high	class 0077EB08: constructor			
 0027BAA4	16			233	enemies	high	class 0077EB08: vtable			
 0027BAB4	4			233	enemies	high	class 0077EB08: vtable			
@@ -7292,7 +7292,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0029159C	448	12		289	enemies	high	file 289: between 00291598 and 0029175C			
 0029175C	16			289	enemies	high	class 0078096C: vtable			
 0029176C	144	12	create	291	enemies	high	class 00780A84: create			
-002917FC	476	260	fields	291	enemies	high	class 00780A84: fields			
+002917FC	476	260	fields	291	enemies	high	class 00780A84: fields	src/game/behavior/target_distance_condition.cpp CTargetDistanceCondition::declare	registrations	
 002919D8	584	44		291	enemies	high	file 291: between 002917FC and 00291D50			
 00291C20	120	16		291	enemies	high	file 291: between 002917FC and 00291D50			
 00291C98	184	32		291	enemies	high	file 291: between 002917FC and 00291D50			
@@ -7611,7 +7611,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0029D1CC	448	8			enemies	likely	related code 0.90, strength 3.0: callers, neighbors			
 0029D38C	8				enemies	weak	related code 1.00, strength 1.5: neighbors			
 0029D394	8				enemies	weak	related code 1.00, strength 1.5: neighbors			
-0029D39C	4		fields	234	enemies	high	class 0077EB88: fields			
+0029D39C	4		fields	234	enemies	high	class 0077EB88: fields	src/game/behavior/base_condition.cpp CBehavior::declare	registrations	
 0029D3A0	4			234	enemies	high	file 234: between 0029D39C and 0029D45C			
 0029D3A4	4			234	enemies	high	file 234: between 0029D39C and 0029D45C			0029D3A8
 0029D3A8	4			234	enemies	high	file 234: between 0029D39C and 0029D45C			
@@ -11400,7 +11400,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00396338	16	4		714	enemies	high	class 00790DD0: vtable			
 00396348	104	72	fields	714	enemies	high	class 00790DD0: fields			
 003963B0	8		create	714	enemies	high	class 00790E44: create			
-003963B8	852	184	fields	714	enemies	high	class 00790E44: fields			
+003963B8	852	184	fields	714	enemies	high	class 00790E44: fields	src/game/tunables/enemy_shield.cpp CTunableEnemyShield::declare	registrations	
 0039670C	36	4		714	enemies	high	class 00790E44: vtable			
 00396730	32	4		714	enemies	high	class 00790E44: vtable			
 00396750	724	60		714	enemies	high	class 00790DD0: vtable			
@@ -16986,8 +16986,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00548944	376	8		847	samus	high	file 847: between 0054800C and 00548ABC			
 00548ABC	456	16		847	samus	high	file 847: reads its variable 00798DC0			
 00548C84	268	8			samus	weak	related code 0.67, strength 1.0: neighbors			
-00548D90	792	12			unknown	none	no evidence			
-005490A8	120	4			unknown	none	no evidence			
+00548D90	792	12			unknown	none	no evidence	src/game/reflection/declare.h function	registration	
+005490A8	120	4			unknown	none	no evidence	src/game/reflection/declare.h id_of	registrations	
 00549120	44				graphics-engine	weak	related code 0.86, strength 1.5: callers			
 0054914C	44				unknown	none	no evidence			
 00549178	44				unknown	none	no evidence			
@@ -17005,7 +17005,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00549410	52				unknown	none	no evidence			
 00549444	52				unknown	none	no evidence			
 00549478	76	8			unknown	none	no evidence			
-005494C4	744	4			unknown	none	no evidence			
+005494C4	744	4			unknown	none	no evidence	src/game/reflection/declare.h add	registrations	
 005497AC	56	4			unknown	none	no evidence			
 005497E4	20				unknown	none	no evidence			
 005497F8	556	24		84	graphics-engine	high	file 84: reads its variable 007776A8			
@@ -18344,14 +18344,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A4AB8	8			163	enemies	high	class 0077C52C: vtable			
 005A4AC0	12	4	returns constant	163	enemies	high	class 0077C52C: vtable			
 005A4ACC	12	4	returns constant	164	enemies	high	class 0077C5B8: vtable			
-005A4AD8	108				unknown	none	no evidence			
+005A4AD8	108				unknown	none	no evidence	src/game/reflection/class.cpp CClass::field	registration	
 005A4B44	136				enemies	likely	related code 0.92, strength 2.0: callers, neighbors			
 005A4BCC	136				enemies	weak	related code 0.63, strength 1.9: neighbors, callers			
 005A4C54	136				unknown	none	no evidence			
 005A4CDC	136				unknown	none	no evidence			
 005A4D64	136				unknown	none	no evidence			
 005A4DEC	108				enemies	weak	related code 0.67, strength 2.0: callers, neighbors			
-005A4E58	12	4	returns constant	863	engine	high	class 007994B0: vtable			
+005A4E58	12	4	returns constant	863	engine	high	class 007994B0: vtable	src/game/reflection/class.cpp CTypedObject::get_class	get_class_005A4E58	
 005A4E64	44	4		703	samus	high	class 0079064C: vtable			
 005A4E90	16	4		703	samus	high	class 0079064C: vtable			
 005A4EA0	16	4		703	samus	high	class 0079064C: vtable			

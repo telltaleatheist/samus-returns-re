@@ -659,6 +659,25 @@ def function_kind(labels, a):
     return ''
 
 
+def check_ported(rows):
+    """Refuse a ported_where that names a file or a function that isn't in the tree. It reads
+    `src/a/b.cpp`, or `src/a/b.cpp Class::name` to say which."""
+    wrong = []
+    for r in rows:
+        if r['ported_where']:
+            path, _, name = r['ported_where'].partition(' ')
+            file = os.path.join(ROOT, path)
+            if not os.path.isfile(file):
+                wrong.append('%s: %s' % (r['address'], r['ported_where']))
+                continue
+            with open(file, encoding='utf-8') as f:
+                if name and not re.search(r'(?<!\w)%s(?!\w)' % re.escape(name), f.read()):
+                    wrong.append('%s: %s' % (r['address'], r['ported_where']))
+    if wrong:
+        raise SystemExit('inventory: ported_where names what is not in the tree (a file, or a file, a space and a function):\n  ' +
+                         '\n  '.join(wrong))
+
+
 def make_rows(labels, label, old):
     rows = []
     for a in labels.order:
@@ -693,6 +712,8 @@ def make_files(labels, rows):
 
 
 def write(code):
+    if os.path.exists(TABLE):
+        check_ported(read_table(TABLE))
     labels = read_code(code)
     label = dict(labels.label)
     label.update(labels.infer(labels.label))
@@ -836,7 +857,9 @@ def summary(labels, label, rows):
             '  names of the files are not in the game.',
             '- **confidence**: `high`, `likely`, `weak` or `none`, scored below. **evidence** says what the '
             'label rests on.',
-            '- **ported_where**, **reaching_tests**: filled in by hand as functions are ported; the tool keeps them.',
+            '- **ported_where**, **reaching_tests**: filled in by hand as functions are ported; the tool keeps them. Of a',
+            '  registered class, `fields`, `create`, and the getters and setters its `declare` replaces count as ported with',
+            '  that class. A source file\'s `initializer` counts once every class and variable in it is ported.',
             '- **falls_into**: the function runs on into the next one, because the linker dropped a jump to it. '
             'Port the two',
             '  together.', '',
