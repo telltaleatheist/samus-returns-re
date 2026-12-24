@@ -1,0 +1,93 @@
+# The emulator reference (tests only)
+
+A 3DS emulator runs the player's own dump, so we can watch what the original really does: stop it at an address, read its memory, see
+which code writes a value. It is a test tool and is never part of the game. What it saves (memory, screenshots, save states) comes from the
+game, so it never goes into git.
+
+## What we use
+
+A Link Between Worlds (ALBW) built the tool, and we use it from its own checkout, unchanged: its patched build of Azahar 2127.1 and
+`tools/emu_probe.py`. The manual is ALBW's `docs/emulator.md`: `serve`, `run`, `shot`, `stop`, drive scripts, and what the patch changes. This page has only
+what differs for Metroid: Samus Returns.
+
+## Setting it up
+
+**Write the settings before the first start.** An empty home gets Azahar's defaults: sound, and the graphics card. The file is
+`<home>/Library/Application Support/Azahar/config/qt-config.ini`. Each key needs its `\default=false` line beside it, or Azahar ignores the value:
+
+| section | key | value |
+|---|---|---|
+| `[Audio]` | `output_type` | `1` (no sound) |
+| | `input_type` | `1` (no microphone) |
+| | `volume` | `0` |
+| `[Data%20Storage]` | `nand_directory`, `sdmc_directory` | `<home>/Library/Application Support/Azahar/nand/` and `.../sdmc/` |
+| `[Debugging]` | `use_gdbstub`, `enable_rpc_server`, `deterministic_async_operations` | `true` |
+| | `gdbstub_port` | `24789` |
+| `[Renderer]` | `graphics_api` | `0` (software) |
+| `[System]` | `init_clock`, `init_time` | `1`, `946681277` (a fixed clock) |
+| `[UI]` | `firstStart` | `false` |
+
+The two storage folders are full paths: change them when the home moves. `log/azahar_log.txt` in the home lists the settings really in use (`Renderer_GraphicsAPI:
+Software`, `Audio_OutputType: 1`).
+
+The environment, on every command:
+
+| variable | value |
+|---|---|
+| `ALBW_EMU` | the built `azahar` executable |
+| `ALBW_EMU_HOME` | **our own** home folder, never ALBW's |
+| `ALBW_DUMP` | the decrypted dump of Samus Returns, read only |
+| `QT_PLUGIN_PATH` | the plugins of the Qt it was built with |
+| `QT_QPA_PLATFORM` | `offscreen` |
+| `ALBW_EMU_DRAW_EVERY` | `60` for driving into play; leave it out when the picture itself matters |
+| `PYTHONDONTWRITEBYTECODE` | `1`, so nothing is written in ALBW's checkout |
+
+## Running it
+
+Our debugger port is **24789** (ALBW's is 24689), given with `--port` on `serve`, `run` and `stop`. `emu_probe.py` below is ALBW's.
+
+```
+# boot, stop at the game's main and at its frame function, save some memory, and end the emulator
+emu_probe.py run --port 24789 --break 0x00108E1C --break 0x001099AC --hits 2 --dump 0x00700000:0x1000 --out <scratch>
+
+# boot to the title screen, with a screenshot
+emu_probe.py run --port 24789 --script tools/emu_drive/to-title.txt --out <scratch>
+
+# keep one running, play into the first area, then look around in it
+emu_probe.py serve --port 24789 --idle-minutes 15
+emu_probe.py run --attach --port 24789 --script tools/emu_drive/to-gameplay.txt --out <scratch>
+emu_probe.py stop
+```
+
+- **The scripting port, UDP 45987, is fixed and only one emulator can hold it.** Check who has it before every command (`emu_probe.py` does).
+  If ALBW holds it, wait. Never stop an emulator that isn't ours.
+- **Always `stop` when done**, and check that the PID is gone. A forgotten game runs at full speed.
+- Never `--window`. Run it under `nice -n 20`; it used 1.1 to 1.7 GB of memory.
+
+## What works
+
+- **Stops** at code addresses, from the game's first instruction.
+- **Joining a game in progress**: connect to the debugger port, ask `?`, set stops, and detach with `D`. The game runs on, with no reset.
+- **Write watchpoints** (`Z2,<address>,<size>`). The stop names the address written and the code that wrote it. `emu_probe.py run` has no option for
+  them; use its `Gdb` class.
+- **Reading memory without stopping**: request 1 on the scripting port takes an address and a size. Use this for anything about timing: a stop
+  every frame makes the emulated frames longer (mostly 83 ms and up, instead of 33).
+- **Reading the clock**: the clock object is at `*0x76F368`, and `dt` is at +0x28 (docs/timing.md).
+- **A new game** needs no save.
+
+## What doesn't, or wasn't tried
+
+- **The cartridge save file** can't simply be copied in: the emulator keeps saves as loose files, not as a cartridge image. Not tried.
+- **Save states**: saving one works. After loading one, the screenshot request got no answer within its time. Probably the loaded game waits for
+  the debugger, as every boot does; not checked.
+- **Every screenshot with one frame drawn in 60**: some came out blank or in one flat color. Take another, or draw every frame.
+- **Real timing**: the emulator doesn't time a 3DS's processor and graphics, so it can't show where the original slows down. That needs a console.
+- **The graphics commands** the game sends (which GPU features it uses) were not captured yet.
+
+## Checked (2026-12-24)
+
+- Boot to the title screen, both with every frame drawn and with one in 60.
+- `run` with an emulator of its own: stopped at 0x108E1C and then 0x1099AC, 11 seconds in all, and the emulator was gone afterwards.
+- `tools/emu_drive/to-gameplay.txt`, once from boot, with an emulator of its own: it ended with Samus walking on her ship. `to-title.txt` is that
+  script's first two steps and wasn't run apart.
+- The results on the frame time, the threads and the visibility flag are in docs/timing.md.

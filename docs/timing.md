@@ -1,7 +1,7 @@
 # Timing: how fast the game runs, and how ours should
 
 *Metroid: Samus Returns*, USA v0. Addresses are in the decompressed `code.bin`, loaded at 0x100000. Everything here was
-read in the code; nothing was measured on a console. Function names are ours unless they are the game's class names.
+read in the code, and some of it was then watched in an emulator (docs/emulator.md); nothing was measured on a console. Function names are ours unless they are the game's class names.
 
 ## Decision (2026-12-24)
 
@@ -40,7 +40,11 @@ found that changes it. So 33 ms is the shortest frame, not a promise. A model of
 | one to two refreshes | 33.43 ms | 29.92 fps |
 | two to three refreshes | 50.14 ms | 19.9 fps |
 
-How often real scenes fall in each row is **not checked**: it needs a console or an emulator that times the hardware well.
+The emulator agrees with the first row. The game's own clock, sampled while it ran freely, gave a mean of 32.9 to 33.0 ms at the title
+screen and in the first area with Samus running and shooting (243 to 652 ticks a sample). Frames alternate between about 32.4 and 33.4 ms.
+In every sample `dt` was `min(elapsed, 0.1)`; with the game slowed by breakpoints the 0.1 s cap showed too. The FixedStepTime flag was
+off, the minimum frame time 0 and the game speed 1. An emulator doesn't time a 3DS's processor and graphics, so this confirms the code path,
+not the rate of heavy scenes. How often real scenes fall in the other rows is **not checked**: it needs a console.
 
 **Float mode:** 0x142210 writes 0x03000000 to the FPSCR (the VMSR at 0x142214): denormals flush to zero, NaNs become the default NaN,
 rounding is to nearest. It is the only VMSR FPSCR found, and it is reached from the thread wrapper (0x15B964). This is the same as ALBW.
@@ -158,10 +162,12 @@ tick; the others found are sound, NFC and SDK code. Three details:
 | 4 sound streams (0x59BA84) | 0x24, 0 | not checked: only if the game asks whether a sound is still playing |
 | sound (0x59B9F8, 0x59BB00) | 0x22 and 0x28, 1 | same |
 | GPU interrupts (0x1E2CE8) | 0x1A, default core | releases the vblank wait |
+| three SDK threads (0x1264A4, 0x100BA0, 0x105D8C) | 0x18, 0x2F, 0x2A, default core | not checked; none of their code was read through |
 
-The main thread's and the GPU thread's priorities come from the earlier survey; the others were re-read where each thread is created. The first
-three need a fixed order for repeatable runs. ALBW's one-core, strict-priority scheme fits those on core 0. A scenario load resets the
-clock (0x1D08EC), so loading time does not leak into the first step.
+The priorities and cores were read in the emulator at each `svcCreateThread` (0x15B934) between boot and the first frame: 13 threads.
+NFC's thread is only created on demand, so its row is from the code. Main's 0x30 is the exheader's. Main, the pack loader and the loading screen
+need a fixed order for repeatable runs. ALBW's one-core, strict-priority scheme fits those on core 0. A scenario load resets the clock
+(0x1D08EC), so loading time does not leak into the first step.
 
 ## In-between drawing
 
@@ -170,8 +176,29 @@ Running the game's draw pass twice per step is not safe:
 - Particles advance while being rendered (0x1B9958). They and 0x1D3B78 are guarded by the tick counter, so a second draw does not move them.
 - Other things are not guarded: the light or material value (0x585974) and the post-effect timer (0x590E24) advance on every draw.
 - Drawing also flips buffers and frees objects (0x156450, 0x13FE40).
-- **Logic may depend on drawing.** An entity can stay asleep until its model's flag at +0xEC changes (0x19B850), and 0x3AAE4C uses the same flag to
-  note when a model was last visible. Whether the draw pass writes that flag was not found.
+- **Logic depends on the draw pass's view test.** See below.
+
+### The view test belongs to the logic step
+
+While rendering, 0x5827F4 tests each model against the camera's view and calls vtable +0x30 (0x57E228) on the model's render part, which stores
+"not visible" at the part's +0xDC (0x57E25C). The part starts 16 bytes into the model: the model's constructor 0x154C14 writes a 16-byte
+header and builds the part right after it (0x154C20 to 0x154C30). So this is the same byte as the +0xEC that logic reads from the model
+(0x19B8C4). In the emulator, a write watchpoint on that byte in four models hit once per frame for each (24 hits, all there), inside the render
+pass (0x112B80 -> 0x12BA84 -> 0x1740C4 -> 0x582C3C). The next step's logic reads the flag:
+
+| reader | what it does with it |
+|---|---|
+| 0x25B630 (AI) | puts some entities to sleep (entity+0x1C5) while they are not visible |
+| 0x19B850 (entity update) | wakes a sleeping entity once it is visible; counts the updates spent out of view (+0x1C0) |
+| 0x1BE718 (on-screen test, 22 calls) | decides for attacks, aiming, drops and AI |
+| 0x28ADD4, 0x28B1C4, 0x3817B0, 0x381898, 0x5AEE28 | Gamma valves and the Queen |
+
+So in ours:
+
+1. The view test runs **once per logic step**, at the same point (after the logic), even when a step isn't drawn, as in a catch-up after a stall.
+2. A picture shown again, or an in-between one, never writes the flag.
+3. It uses the **original's camera and screen shape**. A wider picture has its own test for drawing; if it wrote the flag, enemies would wake
+   earlier than in the original.
 
 An optional interpolated mode would need:
 
@@ -184,9 +211,8 @@ An optional interpolated mode would need:
 
 ## Not checked
 
-- Frame times on real hardware, and which scenes slow down.
+- Frame times on real hardware, and which scenes slow down (the emulator can't show this).
 - Which components set an update period, and the values.
-- What writes the visibility flag at +0xEC.
 - Whether the draw pass uses the random generator outside effects, and where the generator is seeded.
 - Whether game logic waits on sound playback.
 - Whole-frame counters outside the 193 functions scanned.

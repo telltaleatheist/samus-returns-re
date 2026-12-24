@@ -1,0 +1,3 @@
+# From boot to the title screen (docs/emulator.md). Nothing to press: the title comes by itself.
+wait 40
+shot title

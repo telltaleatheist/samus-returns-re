@@ -1,0 +1,63 @@
+# From boot to Samus standing on her ship, at the start of a new game (docs/emulator.md).
+# For an emulator home without a save, and times for ALBW_EMU_DRAW_EVERY=60. Each tap answers the title, the menus or a
+# line of the opening; a tap too many is harmless until Samus can be moved, where A is a jump or a shot of nothing.
+wait 40
+shot title
+tap A 0.3
+wait 7
+tap A 0.3
+wait 7
+tap A 0.3
+wait 7
+tap A 0.3
+wait 7
+tap A 0.3
+wait 7
+tap A 0.3
+wait 7
+tap A 0.3
+wait 7
+tap A 0.3
+wait 7
+tap A 0.3
+wait 7
+tap A 0.3
+wait 7
+tap A 0.3
+wait 7
+tap A 0.3
+wait 7
+tap A 0.3
+wait 7
+tap A 0.3
+wait 7
+tap A 0.3
+wait 7
+tap A 0.3
+wait 7
+tap A 0.3
+wait 7
+tap A 0.3
+wait 7
+tap A 0.3
+wait 7
+tap A 0.3
+wait 7
+tap A 0.3
+wait 7
+tap A 0.3
+wait 7
+tap A 0.3
+wait 7
+tap A 0.3
+wait 7
+tap A 0.3
+wait 7
+tap A 0.3
+wait 7
+shot opening
+wait 40
+shot start
+pad 1 0 1.0        # she walks right
+wait 2
+shot walked
