@@ -23,6 +23,8 @@ enum Changed : uint32_t {
     kFog = 1 << 20,
     kFogTable = 1 << 21,
     kProgramSwitches = 1 << 22,
+    kProgram = 1 << 23,
+    kVertices = 1 << 24,
 };
 
 struct Viewport {
@@ -111,6 +113,16 @@ struct ProgramNumbers {
     uint8_t loops_changed;
 };
 
+// One of the values a vertex program takes for each corner.
+struct VertexInput {
+    uint8_t count;       // numbers for each corner, 1 to 4: the program gets 0, 0, 0, 1 for those left out, by position
+    uint8_t type;        // 0 int8, 1 uint8, 2 int16, 3 float; whole numbers reach the program unscaled
+    const void* data;    // the first corner's; null: every corner has `constant`
+    uint32_t stride;     // bytes from one corner to the next
+    uint32_t bytes;      // that `data` has. FIX (A): a draw whose indices lead past them is refused
+    float constant[4];
+};
+
 struct DrawSettings {
     Viewport viewport;
     Blend blend;
@@ -126,6 +138,8 @@ struct DrawSettings {
     Fog fog;
     ProgramNumbers numbers;
     uint32_t changed;           // of Changed
+    const char* program;        // its file's name, without folder and ending; null: none. It lasts as long as the game's list
+    VertexInput inputs[12];     // by the program's own numbers; count 0: not given
 };
 
 struct Draw {
