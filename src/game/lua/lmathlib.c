@@ -19,7 +19,7 @@
 
 #include "crt/random.h"
 
-/* MSR: every function here is the C library's float one, where stock calls the double one. */
+/* MSR: every function here is the game's C library's float one, where stock calls the double one. */
 
 
 #undef PI
@@ -33,54 +33,54 @@ static int math_abs (lua_State *L) {
 }
 
 static int math_sin (lua_State *L) {
-  lua_pushnumber(L, sinf(luaL_checknumber(L, 1)));
+  lua_pushnumber(L, msr::crt::f32_sin(luaL_checknumber(L, 1)));
   return 1;
 }
 
 static int math_sinh (lua_State *L) {
-  lua_pushnumber(L, sinhf(luaL_checknumber(L, 1)));
+  lua_pushnumber(L, msr::crt::f32_sinh(luaL_checknumber(L, 1)));
   return 1;
 }
 
 static int math_cos (lua_State *L) {
-  lua_pushnumber(L, cosf(luaL_checknumber(L, 1)));
+  lua_pushnumber(L, msr::crt::f32_cos(luaL_checknumber(L, 1)));
   return 1;
 }
 
 static int math_cosh (lua_State *L) {
-  lua_pushnumber(L, coshf(luaL_checknumber(L, 1)));
+  lua_pushnumber(L, msr::crt::f32_cosh(luaL_checknumber(L, 1)));
   return 1;
 }
 
 static int math_tan (lua_State *L) {
-  lua_pushnumber(L, tanf(luaL_checknumber(L, 1)));
+  lua_pushnumber(L, msr::crt::f32_tan(luaL_checknumber(L, 1)));
   return 1;
 }
 
 static int math_tanh (lua_State *L) {
-  lua_pushnumber(L, tanhf(luaL_checknumber(L, 1)));
+  lua_pushnumber(L, msr::crt::f32_tanh(luaL_checknumber(L, 1)));
   return 1;
 }
 
 static int math_asin (lua_State *L) {
-  lua_pushnumber(L, asinf(luaL_checknumber(L, 1)));
+  lua_pushnumber(L, msr::crt::f32_asin(luaL_checknumber(L, 1)));
   return 1;
 }
 
 static int math_acos (lua_State *L) {
-  lua_pushnumber(L, acosf(luaL_checknumber(L, 1)));
+  lua_pushnumber(L, msr::crt::f32_acos(luaL_checknumber(L, 1)));
   return 1;
 }
 
 static int math_atan (lua_State *L) {
-  lua_pushnumber(L, atanf(luaL_checknumber(L, 1)));
+  lua_pushnumber(L, msr::crt::f32_atan(luaL_checknumber(L, 1)));
   return 1;
 }
 
 static int math_atan2 (lua_State *L) {
   lua_Number a = luaL_checknumber(L, 1);  /* MSR: argument 1 first, whatever the compiler does */
   lua_Number b = luaL_checknumber(L, 2);
-  lua_pushnumber(L, atan2f(a, b));
+  lua_pushnumber(L, msr::crt::f32_atan2(a, b));
   return 1;
 }
 
@@ -117,22 +117,22 @@ static int math_sqrt (lua_State *L) {
 static int math_pow (lua_State *L) {
   lua_Number a = luaL_checknumber(L, 1);  /* MSR: argument 1 first, whatever the compiler does */
   lua_Number b = luaL_checknumber(L, 2);
-  lua_pushnumber(L, powf(a, b));
+  lua_pushnumber(L, msr::crt::f32_pow(a, b));
   return 1;
 }
 
 static int math_log (lua_State *L) {
-  lua_pushnumber(L, logf(luaL_checknumber(L, 1)));
+  lua_pushnumber(L, msr::crt::f32_log(luaL_checknumber(L, 1)));
   return 1;
 }
 
 static int math_log10 (lua_State *L) {
-  lua_pushnumber(L, log10f(luaL_checknumber(L, 1)));
+  lua_pushnumber(L, msr::crt::f32_log10(luaL_checknumber(L, 1)));
   return 1;
 }
 
 static int math_exp (lua_State *L) {
-  lua_pushnumber(L, expf(luaL_checknumber(L, 1)));
+  lua_pushnumber(L, msr::crt::f32_exp(luaL_checknumber(L, 1)));
   return 1;
 }
 

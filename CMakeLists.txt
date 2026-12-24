@@ -42,6 +42,7 @@ endforeach()
 add_library(msr_lua STATIC ${lua_files})
 set_source_files_properties(${lua_files} PROPERTIES LANGUAGE CXX)
 target_include_directories(msr_lua PUBLIC src)
+target_link_libraries(msr_lua PUBLIC msr_float_math)
 target_include_directories(msr_lua SYSTEM PUBLIC ${lua_src})
 set(lua_config "${CMAKE_SOURCE_DIR}/src/game/lua/lua_config.h")
 if(MSVC)
@@ -69,6 +70,27 @@ add_library(msr_clock STATIC
   src/platform/clock/system_tick.cpp
   src/platform/system/close_request.cpp)
 target_include_directories(msr_clock PUBLIC src)
+
+# What the game's own code is built with besides: clang's flag for its float mode, and the PC's sin, pow and the like as
+# errors, because they aren't the 3DS's to the last digit.
+function(msr_game_code target)
+  if(CMAKE_CXX_COMPILER_ID MATCHES "Clang" AND NOT MSVC)
+    file(STRINGS shared/game_flags.txt clang_flags REGEX "^clang: ")
+    list(TRANSFORM clang_flags REPLACE "^clang: " "")
+    target_compile_options(${target} PRIVATE ${clang_flags})
+  endif()
+  set(guard "${CMAKE_SOURCE_DIR}/src/crt/no_pc_math.h")
+  if(MSVC)
+    target_compile_options(${target} PRIVATE "/FI${guard}")
+  else()
+    target_compile_options(${target} PRIVATE -include "${guard}")
+  endif()
+endfunction()
+
+# The C library's float functions, for Lua and the game alike (docs/arm-arithmetic.md).
+add_library(msr_float_math STATIC src/crt/float_math.cpp)
+target_include_directories(msr_float_math PUBLIC src)
+msr_game_code(msr_float_math)
 
 # The game's code, decompiled by hand.
 add_library(msr_game STATIC
@@ -99,12 +121,8 @@ add_library(msr_game STATIC
   src/game/tunables/enemy_shield.cpp
   src/game/tunables/tunable.cpp)
 target_include_directories(msr_game PUBLIC src)
-target_link_libraries(msr_game PUBLIC msr_lua msr_clock)
-if(CMAKE_CXX_COMPILER_ID MATCHES "Clang" AND NOT MSVC)
-  file(STRINGS shared/game_flags.txt clang_flags REGEX "^clang: ")
-  list(TRANSFORM clang_flags REPLACE "^clang: " "")
-  target_compile_options(msr_game PRIVATE ${clang_flags})
-endif()
+target_link_libraries(msr_game PUBLIC msr_lua msr_clock msr_float_math)
+msr_game_code(msr_game)
 
 add_library(msr_platform STATIC
   src/platform/fs/folders.cpp
@@ -126,6 +144,7 @@ add_library(msr_data STATIC
   src/game/file/pack_manager.cpp)
 target_include_directories(msr_data PUBLIC src)
 target_link_libraries(msr_data PUBLIC msr_game)
+msr_game_code(msr_data)
 
 add_executable(msr_native src/app/main.cpp src/app/run_game.cpp)
 target_link_libraries(msr_native PRIVATE msr_data msr_platform)
@@ -148,6 +167,8 @@ target_link_libraries(pc_input_test PRIVATE msr_game msr_platform)
 add_executable(file_devices_test EXCLUDE_FROM_ALL tests/file/file_devices_test.cpp)
 target_link_libraries(file_devices_test PRIVATE msr_data msr_platform)
 
+add_executable(float_math_probe EXCLUDE_FROM_ALL tests/crt/float_math_probe.cpp)
+target_link_libraries(float_math_probe PRIVATE msr_float_math)
 add_executable(lua_probe EXCLUDE_FROM_ALL tests/lua/lua_probe.cpp)
 target_link_libraries(lua_probe PRIVATE msr_game)
 

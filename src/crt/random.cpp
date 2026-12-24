@@ -6,13 +6,13 @@ namespace {
 constexpr int kWords = 55;
 
 struct Generator {
-    uint32_t words[kWords];   // 0x007CC11C
-    int from;                 // 0x007CC1F8, a pointer in the original
-    int to;                   // 0x007CC1FC, the same
+    uint32_t words[kWords] = {};   // 0x007CC11C
+    int from = 0;                  // 0x007CC1F8, a pointer in the original
+    int to = 0;                    // 0x007CC1FC, the same
 
-    explicit Generator(uint32_t seed) { fill(seed); }
+    constexpr explicit Generator(uint32_t seed) { fill(seed); }
 
-    void fill(uint32_t seed) {
+    constexpr void fill(uint32_t seed) {
         from = 31;
         to = 0;
         for (int i = kWords - 1; i >= 0; --i) {
@@ -22,7 +22,8 @@ struct Generator {
     }
 };
 
-Generator generator(1);
+// Already filled when the program starts, whatever the order of static constructors.
+constinit Generator generator(1);
 
 }  // namespace
 

@@ -10,6 +10,8 @@
 #include <string.h>
 #include <luaconf.h>
 #include "crt/arm_float.h"
+#include "crt/float_math.h"
+#include "crt/no_pc_math.h"
 
 // Numbers are floats, printed with 7 digits (0x1E0244, 0x1DDDB8).
 #undef LUA_NUMBER_DOUBLE
@@ -37,7 +39,7 @@ inline void msr_number2str(char* text, float number) {
 #define luai_nummul(a, b) ((a) * (b))
 #define luai_numdiv(a, b) ((a) / (b))
 #define luai_nummod(a, b) ((a) - floorf((a) / (b)) * (b))
-#define luai_numpow(a, b) (powf(a, b))
+#define luai_numpow(a, b) (msr::crt::f32_pow(a, b))
 #define luai_numunm(a) (-(a))
 #define luai_numeq(a, b) ((a) == (b))
 #define luai_numlt(a, b) ((a) < (b))

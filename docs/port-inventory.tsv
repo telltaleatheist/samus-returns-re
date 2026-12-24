@@ -88,7 +88,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00100FB6	18				sdk	high	Thumb code: only the libraries have any			
 00100FC8	2				sdk	high	Thumb code: only the libraries have any			
 00100FCA	54	32			sdk	high	Thumb code: only the libraries have any			
-00101000	44				sdk	high	Thumb code: only the libraries have any			
+00101000	44				sdk	high	Thumb code: only the libraries have any	src/crt/random.cpp	lua_scripts lua_suite random_00103580	
 0010102C	16				sdk	weak	related code 1.00, strength 1.5: neighbors			0010103C
 0010103C	8				sdk	weak	related code 0.77, strength 1.5: neighbors			
 00101044	48	26			sdk	high	Thumb code: only the libraries have any			
@@ -278,7 +278,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001034E8	56	6		1143	sdk	high	Thumb code: only the libraries have any			
 00103520	88				sdk	high	Thumb code: only the libraries have any			
 00103578	8				unknown	none	no evidence			
-00103580	56	4			sdk	high	Thumb code: only the libraries have any			
+00103580	56	4			sdk	high	Thumb code: only the libraries have any	src/crt/random.cpp	lua_scripts lua_suite random_00103580	
 001035B8	44	4			sdk	high	Thumb code: only the libraries have any			
 001035E4	8				sdk	weak	related code 0.82, strength 2.0: neighbors			
 001035EC	88				sdk	high	Thumb code: only the libraries have any			
@@ -700,8 +700,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00114030	232	4			unknown	none	no evidence			
 00114118	320	24			unknown	none	no evidence			
 00114258	112	12		33	engine	high	file 33: reads its variable 007711D8			
-001142C8	44	8		33	engine	high	file 33: between 00114258 and 00114534			
-001142F4	92	4		33	engine	high	file 33: between 00114258 and 00114534			
+001142C8	44	8		33	engine	high	file 33: between 00114258 and 00114534	extern/lua-5.1.4/src/lauxlib.c		
+001142F4	92	4		33	engine	high	file 33: between 00114258 and 00114534	src/game/lua/lua_state.cpp	lua_scripts lua_suite	
 00114350	24	8		33	engine	high	file 33: between 00114258 and 00114534			
 00114368	28	12		33	engine	high	file 33: between 00114258 and 00114534			
 00114384	112	40		33	engine	high	file 33: between 00114258 and 00114534			
@@ -713,7 +713,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001144E4	40	24		33	engine	high	file 33: between 00114258 and 00114534			
 0011450C	40	24		33	engine	high	file 33: between 00114258 and 00114534			
 00114534	88	12		33	engine	high	file 33: reads its variable 007711D8			
-0011458C	268	4			unknown	none	no evidence			
+0011458C	268	4			unknown	none	no evidence	extern/lua-5.1.4/src/lstate.c	lua_scripts lua_suite	
 00114698	272	4			unknown	none	no evidence			
 001147A8	12	4	returns constant	115	graphics-engine	high	file 115: reads its variable 00779FA8			
 001147B4	12	4	returns constant	938	engine	high	file 938: reads its variable 0079C198			
@@ -1639,18 +1639,18 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0012DE58	116				unknown	none	no evidence			
 0012DECC	100	4			engine	weak	related code 0.64, strength 1.5: callers			
 0012DF30	236	8			lua	weak	related code 0.70, strength 1.4: callers, neighbors			
-0012E01C	16				unknown	none	no evidence			
-0012E02C	8				lua	high	Lua's libraries or interpreter, or called by them			0012E034
-0012E034	404	48			engine	weak	related code 0.68, strength 2.8: callers			
-0012E1C8	504	4			engine	weak	related code 0.60, strength 1.5: callers			
+0012E01C	16				unknown	none	no evidence	extern/lua-5.1.4/src/lapi.c		
+0012E02C	8				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	0012E034
+0012E034	404	48			engine	weak	related code 0.68, strength 2.8: callers	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
+0012E1C8	504	4			engine	weak	related code 0.60, strength 1.5: callers	extern/lua-5.1.4/src/lstate.c	lua_scripts lua_suite	
 0012E3C0	4				lua	weak	related code 0.75, strength 1.3: neighbors			0012E3C4
 0012E3C4	4				lua	likely	related code 1.00, strength 2.8: callers, neighbors			
-0012E3C8	180				lua	high	Lua's libraries or interpreter, or called by them			
-0012E47C	120	4			engine	weak	related code 0.63, strength 2.1: callers			
-0012E4F4	228				lua	weak	related code 0.65, strength 0.8: neighbors			
-0012E5D8	96	56			unknown	none	no evidence			
-0012E638	56	4			unknown	none	no evidence			
-0012E670	64				lua	high	Lua's libraries or interpreter, or called by them			
+0012E3C8	180				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+0012E47C	120	4			engine	weak	related code 0.63, strength 2.1: callers	extern/lua-5.1.4/src/lauxlib.c		
+0012E4F4	228				lua	weak	related code 0.65, strength 0.8: neighbors	extern/lua-5.1.4/src/lgc.c	lua_scripts lua_suite	
+0012E5D8	96	56			unknown	none	no evidence	extern/lua-5.1.4/src/lauxlib.c		
+0012E638	56	4			unknown	none	no evidence	src/game/lua/lua_state.cpp		
+0012E670	64				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
 0012E6B0	76				engine	weak	related code 0.76, strength 3.1: callers, neighbors			
 0012E6FC	112	12		33	engine	high	file 33: reads its variable 007711D8			
 0012E76C	1448	16			world	weak	related code 0.60, strength 1.5: callers			
@@ -1890,16 +1890,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0014221C	40	8			sdk	high	same code as A Link Between Worlds 00106320			
 00142244	8				sdk	high	makes a system call			
 0014224C	8				sdk	high	makes a system call			
-00142254	156				lua	high	Lua's libraries or interpreter, or called by them			
-001422F0	92				lua	weak	related code 0.78, strength 2.0: neighbors			
-0014234C	100				lua	high	Lua's libraries or interpreter, or called by them			
+00142254	156				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+001422F0	92				lua	weak	related code 0.78, strength 2.0: neighbors	extern/lua-5.1.4/src/lgc.c	lua_scripts lua_suite	
+0014234C	100				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
 001423B0	500	20			lua	weak	related code 0.73, strength 1.2: neighbors			
 001425A4	144	8			lua	weak	related code 1.00, strength 0.8: neighbors			
-00142634	284				unknown	none	no evidence			
-00142750	272				lua	weak	related code 0.62, strength 0.8: neighbors			
-00142860	192	8			lua	weak	related code 0.73, strength 1.2: neighbors			
-00142920	84				lua	high	Lua's libraries or interpreter, or called by them			
-00142974	304	20			lua	weak	related code 0.69, strength 1.0: neighbors			
+00142634	284				unknown	none	no evidence	extern/lua-5.1.4/src/lgc.c	lua_scripts lua_suite	
+00142750	272				lua	weak	related code 0.62, strength 0.8: neighbors	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
+00142860	192	8			lua	weak	related code 0.73, strength 1.2: neighbors	extern/lua-5.1.4/src/lauxlib.c		
+00142920	84				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lfunc.c	lua_scripts lua_suite	
+00142974	304	20			lua	weak	related code 0.69, strength 1.0: neighbors	extern/lua-5.1.4/src/lstate.c	lua_scripts lua_suite	
 00142AA4	620	4			unknown	none	no evidence			
 00142D10	1308	696			world	weak	related code 0.82, strength 1.5: callers			
 0014322C	124				unknown	none	no evidence			001432A8
@@ -2274,20 +2274,20 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0015BCC8	60				unknown	none	no evidence			
 0015BD04	52				lua	high	Lua's libraries or interpreter, or called by them			
 0015BD38	64				lua	high	Lua's libraries or interpreter, or called by them			
-0015BD78	172	12			lua	high	Lua's libraries or interpreter, or called by them			
-0015BE24	124	16			lua	high	Lua's libraries or interpreter, or called by them			
-0015BEA0	144	4			lua	high	Lua's libraries or interpreter, or called by them			
-0015BF30	52				lua	high	Lua's libraries or interpreter, or called by them			
-0015BF64	320	4			lua	high	Lua's libraries or interpreter, or called by them			
+0015BD78	172	12			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
+0015BE24	124	16			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
+0015BEA0	144	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+0015BF30	52				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+0015BF64	320	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lgc.c	lua_scripts lua_suite	
 0015C0A4	172	16			lua	weak	related code 0.84, strength 2.3: neighbors, shared data			
-0015C150	96				lua	high	Lua's libraries or interpreter, or called by them			
-0015C1B0	52				lua	weak	related code 0.82, strength 2.0: neighbors			
-0015C1E4	240	32			lua	high	Lua's libraries or interpreter, or called by them			
+0015C150	96				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+0015C1B0	52				lua	weak	related code 0.82, strength 2.0: neighbors	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+0015C1E4	240	32			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
 0015C2D4	24	4			unknown	none	no evidence	src/game/lua/script_garbage.cpp	open_dump_real	
-0015C2EC	88	4			lua	weak	related code 0.69, strength 1.0: neighbors			
-0015C344	80	4			lua	weak	related code 0.84, strength 2.3: neighbors, shared data			
-0015C394	108				lua	high	Lua's libraries or interpreter, or called by them			0015C400
-0015C400	16				lua	high	Lua's libraries or interpreter, or called by them			
+0015C2EC	88	4			lua	weak	related code 0.69, strength 1.0: neighbors	extern/lua-5.1.4/src/ltm.c	lua_scripts lua_suite	
+0015C344	80	4			lua	weak	related code 0.84, strength 2.3: neighbors, shared data	extern/lua-5.1.4/src/llex.c	lua_scripts lua_suite	
+0015C394	108				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	0015C400
+0015C400	16				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
 0015C410	504	20		24	world	high	file 24: reads its variable 0077095C			
 0015C608	752	12			unknown	none	no evidence			
 0015C8F8	132	8			unknown	none	no evidence			
@@ -2664,7 +2664,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0017AC68	44				unknown	none	no evidence			
 0017AC94	36				world	weak	related code 0.60, strength 1.5: callers			
 0017ACB8	328	16			sdk	high	same code as A Link Between Worlds 00103294			
-0017AE00	452	60			lua	high	Lua's libraries or interpreter, or called by them			
+0017AE00	452	60			lua	high	Lua's libraries or interpreter, or called by them	src/crt/float_math.cpp	logf_0017AE00 lua_scripts lua_suite	
 0017AFC4	764	8			sdk	high	same code as A Link Between Worlds 001033DC			
 0017B2C0	28	4			sdk	likely	related code 1.00, strength 4.2: neighbors, callers, shared data			
 0017B2DC	840	12			sdk	high	same code as A Link Between Worlds 001036F4			
@@ -2710,28 +2710,28 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0017E338	24				sdk	high	makes a system call			
 0017E350	16				unknown	none	no evidence			
 0017E360	176	40			lua	weak	related code 0.73, strength 1.3: neighbors, shared data			
-0017E410	88				lua	high	Lua's libraries or interpreter, or called by them			0017E468
-0017E468	20				lua	high	Lua's libraries or interpreter, or called by them			
-0017E47C	76				lua	high	Lua's libraries or interpreter, or called by them			
-0017E4C8	1124	52			lua	high	Lua's libraries or interpreter, or called by them			
+0017E410	88				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	0017E468
+0017E468	20				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+0017E47C	76				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+0017E4C8	1124	52			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldebug.c	lua_scripts lua_suite	
 0017E92C	104	32			lua	likely	related code 0.89, strength 3.2: callers, neighbors			
 0017E994	1492	20			lua	weak	related code 0.74, strength 2.0: neighbors, shared data			
-0017EF68	252	16			lua	weak	related code 1.00, strength 1.5: neighbors			
-0017F064	144	4			lua	high	Lua's libraries or interpreter, or called by them			
-0017F0F4	116				lua	likely	related code 1.00, strength 3.5: neighbors, callers			
-0017F168	32				lua	high	Lua's libraries or interpreter, or called by them			
-0017F188	124				lua	high	Lua's libraries or interpreter, or called by them			
+0017EF68	252	16			lua	weak	related code 1.00, strength 1.5: neighbors	extern/lua-5.1.4/src/ldebug.c		
+0017F064	144	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldebug.c	lua_scripts lua_suite	
+0017F0F4	116				lua	likely	related code 1.00, strength 3.5: neighbors, callers	extern/lua-5.1.4/src/lstring.c	lua_scripts lua_suite	
+0017F168	32				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+0017F188	124				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
 0017F204	24	4			unknown	none	no evidence			
-0017F21C	80				lua	high	Lua's libraries or interpreter, or called by them			
-0017F26C	108				lua	likely	related code 0.87, strength 3.0: neighbors, callers			
-0017F2D8	44				lua	high	Lua's libraries or interpreter, or called by them			
-0017F304	40				lua	high	Lua's libraries or interpreter, or called by them			
-0017F32C	80				lua	high	Lua's libraries or interpreter, or called by them			
+0017F21C	80				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+0017F26C	108				lua	likely	related code 0.87, strength 3.0: neighbors, callers	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+0017F2D8	44				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+0017F304	40				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+0017F32C	80				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
 0017F37C	24	4			lua	weak	related code 0.82, strength 2.0: neighbors			
-0017F394	196				lua	high	Lua's libraries or interpreter, or called by them			
+0017F394	196				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
 0017F458	96	20			lua	likely	related code 0.91, strength 2.9: neighbors, callers			
-0017F4B8	88				lua	high	Lua's libraries or interpreter, or called by them			
-0017F510	32				lua	high	Lua's libraries or interpreter, or called by them			
+0017F4B8	88				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldo.c	lua_scripts lua_suite	
+0017F510	32				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
 0017F530	80				unknown	none	no evidence			
 0017F580	32			706	samus	high	class 00790890: vtable			0017F5A0
 0017F5A0	100				unknown	none	no evidence			
@@ -3218,7 +3218,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A2B14	724				graphics-engine	weak	related code 0.60, strength 0.9: callers			
 001A2DE8	632				unknown	none	no evidence			
 001A3060	92				unknown	none	no evidence			
-001A30BC	16				lua	high	Lua's libraries or interpreter, or called by them			
+001A30BC	16				lua	high	Lua's libraries or interpreter, or called by them	src/crt/float_math.cpp	lua_scripts lua_suite powf_0020B850	
 001A30CC	60				sdk	high	same code as A Link Between Worlds 001150CC			
 001A3108	76				sdk	high	same code as A Link Between Worlds 00115108			
 001A3154	8				sdk	high	makes a system call			
@@ -3227,18 +3227,18 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A3168	4				unknown	none	no evidence			
 001A316C	108	4			lua	high	Lua's libraries or interpreter, or called by them			
 001A31D8	4				unknown	none	no evidence			
-001A31DC	416	20			lua	high	Lua's libraries or interpreter, or called by them			
-001A337C	200				lua	high	Lua's libraries or interpreter, or called by them			
-001A3444	100				lua	high	Lua's libraries or interpreter, or called by them			
-001A34A8	700	72			unknown	none	no evidence			
-001A3764	48				lua	high	Lua's libraries or interpreter, or called by them			
+001A31DC	416	20			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldo.c	lua_scripts lua_suite	
+001A337C	200				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lfunc.c	lua_scripts lua_suite	
+001A3444	100				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+001A34A8	700	72			unknown	none	no evidence	extern/lua-5.1.4/src/lauxlib.c		
+001A3764	48				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
 001A3794	132	4			lua	likely	related code 0.88, strength 3.7: callers, neighbors			
-001A3818	36				lua	weak	related code 0.77, strength 1.5: neighbors			
-001A383C	172	44			lua	weak	related code 1.00, strength 1.5: neighbors			
-001A38E8	108	4			lua	high	Lua's libraries or interpreter, or called by them			
-001A3954	64	4			lua	high	Lua's libraries or interpreter, or called by them			
-001A3994	24				lua	high	Lua's libraries or interpreter, or called by them			
-001A39AC	140	4			lua	high	Lua's libraries or interpreter, or called by them			
+001A3818	36				lua	weak	related code 0.77, strength 1.5: neighbors	extern/lua-5.1.4/src/lapi.c		
+001A383C	172	44			lua	weak	related code 1.00, strength 1.5: neighbors	extern/lua-5.1.4/src/ldo.c		
+001A38E8	108	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldo.c	lua_scripts lua_suite	
+001A3954	64	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+001A3994	24				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lzio.c	lua_scripts lua_suite	
+001A39AC	140	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
 001A3A38	424	16		938	engine	high	file 938: reads its variable 0079C198			
 001A3BE0	12	4	returns constant	881	engine	high	file 881: reads its variable 00799BBC			
 001A3BEC	2376	328		937	graphics-engine	high	file 937: reads its variable 00760C80			
@@ -3729,24 +3729,24 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001C3B24	8				sdk	high	makes a system call			
 001C3B2C	36				sdk	high	same code as A Link Between Worlds 0010639C			
 001C3B50	64				unknown	none	no evidence			
-001C3B90	28				lua	high	Lua's libraries or interpreter, or called by them			
+001C3B90	28				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
 001C3BAC	224				unknown	none	no evidence			
-001C3C8C	76	4			lua	high	Lua's libraries or interpreter, or called by them			
-001C3CD8	60	4			lua	high	Lua's libraries or interpreter, or called by them			
-001C3D14	372	12			lua	high	Lua's libraries or interpreter, or called by them			
-001C3E88	140				lua	high	Lua's libraries or interpreter, or called by them			
-001C3F14	44				lua	likely	related code 0.91, strength 2.9: neighbors, callers			
-001C3F40	92				lua	high	Lua's libraries or interpreter, or called by them			
-001C3F9C	60				lua	high	Lua's libraries or interpreter, or called by them			001C3FD8
-001C3FD8	800	20			lua	high	Lua's libraries or interpreter, or called by them			
+001C3C8C	76	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+001C3CD8	60	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+001C3D14	372	12			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldebug.c	lua_scripts lua_suite	
+001C3E88	140				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+001C3F14	44				lua	likely	related code 0.91, strength 2.9: neighbors, callers	extern/lua-5.1.4/src/lapi.c		
+001C3F40	92				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+001C3F9C	60				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	001C3FD8
+001C3FD8	800	20			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lobject.c	lua_scripts lua_suite	
 001C42F8	136	12			unknown	none	no evidence			
-001C4380	108	4			lua	weak	related code 0.77, strength 1.5: neighbors			
-001C43EC	236	8			lua	high	Lua's libraries or interpreter, or called by them			
-001C44D8	32	4			lua	high	Lua's libraries or interpreter, or called by them			
-001C44F8	192	12			lua	high	Lua's libraries or interpreter, or called by them			
-001C45B8	164	4			lua	high	Lua's libraries or interpreter, or called by them			
-001C465C	8				lua	high	Lua's libraries or interpreter, or called by them			001C4664
-001C4664	184	20			lua	high	Lua's libraries or interpreter, or called by them			
+001C4380	108	4			lua	weak	related code 0.77, strength 1.5: neighbors	extern/lua-5.1.4/src/lauxlib.c		
+001C43EC	236	8			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldo.c	lua_scripts lua_suite	
+001C44D8	32	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+001C44F8	192	12			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+001C45B8	164	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lgc.c	lua_scripts lua_suite	
+001C465C	8				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	001C4664
+001C4664	184	20			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldo.c	lua_scripts lua_suite	
 001C471C	3120	68			engine	weak	related code 0.60, strength 1.5: callers			
 001C534C	120				graphics-engine	weak	related code 0.66, strength 2.3: callers			
 001C53C4	100				unknown	none	no evidence			
@@ -4084,8 +4084,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D9E8C	168	4			unknown	none	no evidence			
 001D9F34	20	4			unknown	none	no evidence			
 001D9F48	28				gui	weak	related code 0.68, strength 2.1: callers			
-001D9F64	368	72			lua	high	Lua's libraries or interpreter, or called by them			
-001DA0D4	432	64			unknown	none	no evidence			
+001D9F64	368	72			lua	high	Lua's libraries or interpreter, or called by them	src/crt/float_math.cpp	atanf_001D9F64 lua_scripts lua_suite	
+001DA0D4	432	64			unknown	none	no evidence	src/crt/float_math.cpp	lua_scripts lua_suite tanf_001DA0D4	
 001DA284	2268	220			sdk	high	same code as A Link Between Worlds 00592430			
 001DAB60	200	16			sdk	likely	related code 1.00, strength 4.5: neighbors, callers, shared data			
 001DAC28	552	8			sdk	likely	related code 1.00, strength 4.8: shared data, neighbors, callers			
@@ -4122,25 +4122,25 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001DD3F0	16				graphics-engine	weak	related code 0.60, strength 1.5: callers			001DD400
 001DD400	20				unknown	none	no evidence			
 001DD414	348				unknown	none	no evidence			
-001DD570	1748	20			lua	high	Lua's libraries or interpreter, or called by them			
-001DDC44	372	40			lua	high	Lua's libraries or interpreter, or called by them			
-001DDDB8	728	28			lua	high	Lua's libraries or interpreter, or called by them			
-001DE090	424	8			lua	high	Lua's libraries or interpreter, or called by them			
+001DD570	1748	20			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lgc.c	lua_scripts lua_suite	
+001DDC44	372	40			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lundump.c	lua_scripts lua_shipped lua_suite	
+001DDDB8	728	28			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lvm.c	lua_scripts lua_suite	
+001DE090	424	8			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lparser.c	lua_scripts lua_suite	
 001DE238	256	8			unknown	none	no evidence			
-001DE338	268	24			lua	high	Lua's libraries or interpreter, or called by them			
-001DE444	640				lua	high	Lua's libraries or interpreter, or called by them			
-001DE6C4	5768	280			lua	high	Lua's libraries or interpreter, or called by them			
-001DFD4C	68				lua	high	Lua's libraries or interpreter, or called by them			
-001DFD90	184				lua	high	Lua's libraries or interpreter, or called by them			001DFE48
-001DFE48	84				lua	high	Lua's libraries or interpreter, or called by them			
-001DFE9C	40				lua	high	Lua's libraries or interpreter, or called by them			001DFEC4
-001DFEC4	428	28			lua	high	Lua's libraries or interpreter, or called by them			
-001E0070	468	28			lua	high	Lua's libraries or interpreter, or called by them			
-001E0244	108	8			lua	high	Lua's libraries or interpreter, or called by them			
-001E02B0	112				lua	high	Lua's libraries or interpreter, or called by them			
-001E0320	56				lua	high	Lua's libraries or interpreter, or called by them			
-001E0358	112	4			lua	high	Lua's libraries or interpreter, or called by them			
-001E03C8	96				lua	high	Lua's libraries or interpreter, or called by them			
+001DE338	268	24			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lobject.c	lua_scripts lua_suite	
+001DE444	640				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lstring.c	lua_scripts lua_suite	
+001DE6C4	5768	280			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lvm.c	lua_scripts lua_suite	
+001DFD4C	68				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lfunc.c	lua_suite	
+001DFD90	184				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lfunc.c	lua_scripts lua_suite	001DFE48
+001DFE48	84				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lmem.c	lua_scripts lua_suite	
+001DFE9C	40				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	001DFEC4
+001DFEC4	428	28			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lvm.c	lua_scripts lua_suite	
+001E0070	468	28			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lvm.c	lua_scripts lua_suite	
+001E0244	108	8			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lvm.c	lua_scripts lua_suite	
+001E02B0	112				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lzio.c	lua_scripts lua_suite	
+001E0320	56				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+001E0358	112	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
+001E03C8	96				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lobject.c	lua_scripts lua_suite	
 001E0428	460	4			lua	weak	related code 0.69, strength 1.0: neighbors			
 001E05F4	404	8			unknown	none	no evidence			
 001E0788	104				unknown	none	no evidence			
@@ -4386,15 +4386,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001ED404	32				unknown	none	no evidence			001ED424
 001ED424	52	4			unknown	none	no evidence			
 001ED458	20				unknown	none	no evidence			
-001ED46C	44				sdk	high	same code as A Link Between Worlds 0058FBFC			
+001ED46C	44				sdk	high	same code as A Link Between Worlds 0058FBFC	src/crt/float_math.cpp	asinf_001FE194 atan2f_001FE2CC atanf_001D9F64 expf_005E8DD8 lua_scripts powf_0020B850 sinf_001ED860 sinhf_005E9420 tanf_001DA0D4 tanhf_005E9574	
 001ED498	200	4			sdk	high	same code as A Link Between Worlds 005902C4			
 001ED560	404	8			sdk	high	same code as A Link Between Worlds 0059038C			
 001ED6F4	144	12			unknown	none	no evidence			
 001ED784	4				unknown	none	no evidence			001ED788
 001ED788	216	8			lua	high	Lua's libraries or interpreter, or called by them			
-001ED860	456	64			unknown	none	no evidence			
-001EDA28	16	4			lua	high	Lua's libraries or interpreter, or called by them			
-001EDA38	324	24			unknown	none	no evidence			
+001ED860	456	64			unknown	none	no evidence	src/crt/float_math.cpp	lua_scripts lua_suite sinf_001ED860	
+001EDA28	16	4			lua	high	Lua's libraries or interpreter, or called by them	src/crt/float_math.cpp	asinf_001FE194 atan2f_001FE2CC atanf_001D9F64 expf_005E8DD8 lua_scripts powf_0020B850 sinf_001ED860 sinhf_005E9420 tanf_001DA0D4 tanhf_005E9574	
+001EDA38	324	24			unknown	none	no evidence	src/crt/float_math.cpp	cosf_001FE540 sinf_001ED860 tanf_001DA0D4	
 001EDB7C	4				sdk	weak	related code 0.83, strength 2.5: callers, neighbors			
 001EDB80	144	4			sdk	high	same code as A Link Between Worlds 006026E0			
 001EDC10	164				unknown	none	no evidence			
@@ -4420,38 +4420,38 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001EECCC	740				unknown	none	no evidence			
 001EEFB0	4				unknown	none	no evidence			
 001EEFB4	128				sdk	high	same code as A Link Between Worlds 00116428			
-001EF034	500	44			lua	high	Lua's libraries or interpreter, or called by them			
-001EF228	168				lua	high	Lua's libraries or interpreter, or called by them			001EF2D0
-001EF2D0	436	12			lua	high	Lua's libraries or interpreter, or called by them			
-001EF484	92	4			lua	high	Lua's libraries or interpreter, or called by them			
-001EF4E0	60	40			lua	high	Lua's libraries or interpreter, or called by them			
-001EF51C	32				lua	high	Lua's libraries or interpreter, or called by them			
+001EF034	500	44			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldebug.c	lua_scripts lua_suite	
+001EF228	168				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldebug.c	lua_scripts lua_suite	001EF2D0
+001EF2D0	436	12			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldo.c	lua_scripts lua_suite	
+001EF484	92	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltable.c	lua_scripts lua_suite	
+001EF4E0	60	40			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lmem.c		
+001EF51C	32				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lobject.c	lua_scripts lua_suite	
 001EF53C	8				lua	weak	related code 1.00, strength 1.5: neighbors			001EF544
 001EF544	88	4			unknown	none	no evidence			
-001EF59C	1388	36			lua	high	Lua's libraries or interpreter, or called by them			
-001EFB08	292				lua	high	Lua's libraries or interpreter, or called by them			
-001EFC2C	1640	40			lua	high	Lua's libraries or interpreter, or called by them			
-001F0294	36	16			lua	high	Lua's libraries or interpreter, or called by them			
-001F02B8	236	4			lua	high	Lua's libraries or interpreter, or called by them			
-001F03A4	288	104			lua	high	Lua's libraries or interpreter, or called by them			
-001F04C4	92	20			lua	likely	related code 0.90, strength 4.5: callers, neighbors			
-001F0520	552	32			lua	high	Lua's libraries or interpreter, or called by them			
-001F0748	156				lua	high	Lua's libraries or interpreter, or called by them			
-001F07E4	168				lua	high	Lua's libraries or interpreter, or called by them			
-001F088C	84				lua	high	Lua's libraries or interpreter, or called by them			
-001F08E0	140	72			lua	high	Lua's libraries or interpreter, or called by them			
-001F096C	84	4			lua	high	Lua's libraries or interpreter, or called by them			
+001EF59C	1388	36			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lundump.c	lua_scripts lua_shipped lua_suite	
+001EFB08	292				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldo.c	lua_scripts lua_suite	
+001EFC2C	1640	40			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldo.c	lua_scripts lua_suite	
+001F0294	36	16			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+001F02B8	236	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldo.c		
+001F03A4	288	104			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
+001F04C4	92	20			lua	likely	related code 0.90, strength 4.5: callers, neighbors	extern/lua-5.1.4/src/lauxlib.c		
+001F0520	552	32			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lvm.c	lua_scripts lua_suite	
+001F0748	156				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/llex.c	lua_scripts lua_suite	
+001F07E4	168				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lfunc.c	lua_scripts lua_suite	
+001F088C	84				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lzio.c	lua_scripts lua_suite	
+001F08E0	140	72			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldebug.c	lua_scripts lua_suite	
+001F096C	84	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltm.c	lua_scripts lua_suite	
 001F09C0	356	48			lua	weak	related code 0.76, strength 2.3: neighbors, callers			
-001F0B24	176				lua	high	Lua's libraries or interpreter, or called by them			
-001F0BD4	36	12			lua	high	Lua's libraries or interpreter, or called by them			
-001F0BF8	36	4			lua	high	Lua's libraries or interpreter, or called by them			
-001F0C1C	544	28			lua	high	Lua's libraries or interpreter, or called by them			
-001F0E3C	184	8			lua	high	Lua's libraries or interpreter, or called by them			
-001F0EF4	220	4			lua	high	Lua's libraries or interpreter, or called by them			
-001F0FD0	468	12			lua	high	Lua's libraries or interpreter, or called by them			
-001F11A4	176				lua	high	Lua's libraries or interpreter, or called by them			
-001F1254	284	4			lua	high	Lua's libraries or interpreter, or called by them			
-001F1370	360	28			lua	high	Lua's libraries or interpreter, or called by them			
+001F0B24	176				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lfunc.c	lua_scripts lua_suite	
+001F0BD4	36	12			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldebug.c	lua_scripts lua_suite	
+001F0BF8	36	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltable.c	lua_scripts lua_suite	
+001F0C1C	544	28			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lvm.c	lua_scripts lua_suite	
+001F0E3C	184	8			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lparser.c	lua_scripts lua_suite	
+001F0EF4	220	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltable.c	lua_scripts lua_suite	
+001F0FD0	468	12			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltable.c	lua_scripts lua_suite	
+001F11A4	176				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lvm.c	lua_scripts lua_suite	
+001F1254	284	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltable.c	lua_scripts lua_suite	
+001F1370	360	28			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lgc.c	lua_scripts lua_suite	
 001F14D8	8				lua	weak	related code 0.69, strength 1.0: neighbors			
 001F14E0	224				unknown	none	no evidence			
 001F15C0	2096	16			unknown	none	no evidence			
@@ -4600,11 +4600,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001FE05C	228	4			unknown	none	no evidence			
 001FE140	40	4			unknown	none	no evidence			
 001FE168	44	8			unknown	none	no evidence			
-001FE194	312	52			unknown	none	no evidence			
-001FE2CC	628	96			unknown	none	no evidence			
-001FE540	376	64			unknown	none	no evidence			
+001FE194	312	52			unknown	none	no evidence	src/crt/float_math.cpp	asinf_001FE194 lua_scripts lua_suite	
+001FE2CC	628	96			unknown	none	no evidence	src/crt/float_math.cpp	atan2f_001FE2CC lua_scripts lua_suite	
+001FE540	376	64			unknown	none	no evidence	src/crt/float_math.cpp	cosf_001FE540 lua_scripts lua_suite	
 001FE6B8	156	16			gui	weak	related code 0.67, strength 3.9: callers			
-001FE754	80	4			sdk	high	same code as A Link Between Worlds 00601AA0			
+001FE754	80	4			sdk	high	same code as A Link Between Worlds 00601AA0	src/crt/float_math.cpp	acosf_005E8BB4 asinf_001FE194 lua_scripts lua_suite	
 001FE7A4	284				sdk	weak	related code 0.69, strength 1.0: neighbors			
 001FE8C0	816	4			unknown	none	no evidence			
 001FEBF0	160				unknown	none	no evidence			
@@ -4620,30 +4620,30 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001FF624	44	4			sdk	likely	related code 1.00, strength 3.5: neighbors, callers			
 001FF650	240	4			sdk	high	same code as A Link Between Worlds 0011629C			
 001FF740	56				sdk	high	same code as A Link Between Worlds 001138B4			
-001FF778	144	8			lua	high	Lua's libraries or interpreter, or called by them			
-001FF808	164				lua	high	Lua's libraries or interpreter, or called by them			
-001FF8AC	56				lua	high	Lua's libraries or interpreter, or called by them			
-001FF8E4	80	4			lua	high	Lua's libraries or interpreter, or called by them			
-001FF934	260				lua	high	Lua's libraries or interpreter, or called by them			
+001FF778	144	8			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lundump.c	lua_scripts lua_shipped lua_suite	
+001FF808	164				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lobject.c	lua_scripts lua_suite	
+001FF8AC	56				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltm.c	lua_scripts lua_suite	
+001FF8E4	80	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltable.c	lua_scripts lua_suite	
+001FF934	260				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lstring.c	lua_scripts lua_suite	
 001FFA38	144				lua	weak	related code 0.73, strength 1.5: neighbors			001FFAC8
 001FFAC8	2776	8			lua	likely	related code 1.00, strength 3.0: neighbors, callers			
-002005A0	720	24			lua	high	Lua's libraries or interpreter, or called by them			
-00200870	80				lua	high	Lua's libraries or interpreter, or called by them			
-002008C0	1564	8			lua	high	Lua's libraries or interpreter, or called by them			
-00200EDC	28				lua	high	Lua's libraries or interpreter, or called by them			
-00200EF8	252	68			lua	high	Lua's libraries or interpreter, or called by them			
-00200FF4	88	24			lua	high	Lua's libraries or interpreter, or called by them			
-0020104C	32				lua	high	Lua's libraries or interpreter, or called by them			
-0020106C	156				lua	high	Lua's libraries or interpreter, or called by them			00201108
-00201108	248	28			lua	high	Lua's libraries or interpreter, or called by them			
-00201200	28				lua	high	Lua's libraries or interpreter, or called by them			0020121C
-0020121C	284				lua	high	Lua's libraries or interpreter, or called by them			
-00201338	116				lua	high	Lua's libraries or interpreter, or called by them			
-002013AC	400	56			lua	high	Lua's libraries or interpreter, or called by them			
+002005A0	720	24			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lundump.c	lua_scripts lua_shipped lua_suite	
+00200870	80				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lvm.c	lua_scripts lua_suite	
+002008C0	1564	8			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lgc.c	lua_scripts lua_suite	
+00200EDC	28				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldebug.c	lua_scripts lua_suite	
+00200EF8	252	68			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldebug.c	lua_scripts lua_suite	
+00200FF4	88	24			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldebug.c	lua_scripts lua_suite	
+0020104C	32				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lgc.c	lua_scripts lua_suite	
+0020106C	156				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lgc.c	lua_scripts lua_suite	00201108
+00201108	248	28			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lgc.c	lua_scripts lua_suite	
+00201200	28				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldo.c	lua_scripts lua_suite	0020121C
+0020121C	284				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldo.c	lua_scripts lua_suite	
+00201338	116				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lfunc.c	lua_scripts lua_suite	
+002013AC	400	56			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lundump.c	lua_scripts lua_shipped lua_suite	
 0020153C	76	4			unknown	none	no evidence			
 00201588	40				unknown	none	no evidence			
-002015B0	36				lua	high	Lua's libraries or interpreter, or called by them			
-002015D4	4936	160			lua	high	Lua's libraries or interpreter, or called by them			
+002015B0	36				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lgc.c	lua_scripts lua_suite	
+002015D4	4936	160			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lparser.c	lua_scripts lua_suite	
 0020291C	276	4			lua	weak	related code 0.69, strength 1.0: neighbors			
 00202A30	12				unknown	none	no evidence			
 00202A3C	252				unknown	none	no evidence			
@@ -4719,7 +4719,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0020B438	952	24			unknown	none	no evidence			
 0020B7F0	28				unknown	none	no evidence			
 0020B80C	68	4			unknown	none	no evidence			
-0020B850	1888	152			lua	high	Lua's libraries or interpreter, or called by them			
+0020B850	1888	152			lua	high	Lua's libraries or interpreter, or called by them	src/crt/float_math.cpp	lua_scripts lua_suite powf_0020B850	
 0020BFB0	72	8			sdk	high	same code as A Link Between Worlds 00110CFC			
 0020BFF8	268				sdk	weak	related code 0.64, strength 1.0: neighbors			
 0020C104	176				unknown	none	no evidence			
@@ -4738,32 +4738,32 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0020CAE8	16				sdk	weak	related code 1.00, strength 1.5: neighbors			
 0020CAF8	20				sdk	likely	related code 0.89, strength 2.3: neighbors, callers			
 0020CB0C	104				sdk	high	same code as A Link Between Worlds 00114690			
-0020CB74	876	52			lua	high	Lua's libraries or interpreter, or called by them			
-0020CEE0	176	8			lua	high	Lua's libraries or interpreter, or called by them			
-0020CF90	132	4			lua	high	Lua's libraries or interpreter, or called by them			
-0020D014	40				lua	high	Lua's libraries or interpreter, or called by them			
-0020D03C	52				lua	high	Lua's libraries or interpreter, or called by them			
-0020D070	52	4			lua	high	Lua's libraries or interpreter, or called by them			
-0020D0A4	216	4			lua	high	Lua's libraries or interpreter, or called by them			
-0020D17C	660	28			lua	high	Lua's libraries or interpreter, or called by them			
-0020D410	16				lua	high	Lua's libraries or interpreter, or called by them			
-0020D420	152	8			lua	high	Lua's libraries or interpreter, or called by them			
-0020D4B8	156	8			lua	high	Lua's libraries or interpreter, or called by them			
-0020D554	140				lua	high	Lua's libraries or interpreter, or called by them			
-0020D5E0	772	88			lua	high	Lua's libraries or interpreter, or called by them			
+0020CB74	876	52			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lparser.c	lua_scripts lua_suite	
+0020CEE0	176	8			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltable.c	lua_scripts lua_suite	
+0020CF90	132	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltable.c	lua_scripts lua_suite	
+0020D014	40				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lcode.c	lua_scripts lua_suite	
+0020D03C	52				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+0020D070	52	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+0020D0A4	216	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltable.c	lua_scripts lua_suite	
+0020D17C	660	28			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/llex.c	lua_scripts lua_suite	
+0020D410	16				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lcode.c	lua_scripts lua_suite	
+0020D420	152	8			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldo.c	lua_scripts lua_suite	
+0020D4B8	156	8			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
+0020D554	140				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lobject.c	lua_scripts lua_suite	
+0020D5E0	772	88			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/llex.c	lua_scripts lua_suite	
 0020D8E4	132	4			lua	likely	related code 0.89, strength 4.2: callers, neighbors			
-0020D968	132	4			lua	high	Lua's libraries or interpreter, or called by them			
+0020D968	132	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
 0020D9EC	288	12			lua	weak	related code 0.75, strength 3.8: callers, neighbors			
 0020DB0C	72	12			unknown	none	no evidence			
-0020DB54	880	4			lua	high	Lua's libraries or interpreter, or called by them			
-0020DEC4	1120	36			lua	high	Lua's libraries or interpreter, or called by them			
-0020E324	84	8			lua	high	Lua's libraries or interpreter, or called by them			
-0020E378	436	12			lua	high	Lua's libraries or interpreter, or called by them			
-0020E52C	400	44			lua	high	Lua's libraries or interpreter, or called by them			
-0020E6BC	56				lua	high	Lua's libraries or interpreter, or called by them			
-0020E6F4	1576	152			lua	high	Lua's libraries or interpreter, or called by them			
-0020ED1C	48	4			lua	high	Lua's libraries or interpreter, or called by them			
-0020ED4C	188				lua	high	Lua's libraries or interpreter, or called by them			
+0020DB54	880	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltable.c	lua_scripts lua_suite	
+0020DEC4	1120	36			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltable.c	lua_scripts lua_suite	
+0020E324	84	8			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lundump.c	lua_scripts lua_shipped lua_suite	
+0020E378	436	12			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lparser.c	lua_scripts lua_suite	
+0020E52C	400	44			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltable.c	lua_scripts lua_suite	
+0020E6BC	56				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+0020E6F4	1576	152			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldebug.c	lua_scripts lua_suite	
+0020ED1C	48	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lobject.c	lua_scripts lua_suite	
+0020ED4C	188				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lzio.c	lua_scripts lua_suite	
 0020EE08	136	8			unknown	none	no evidence			
 0020EE90	44	4			unknown	none	no evidence			
 0020EEBC	8				unknown	none	no evidence			0020EEC4
@@ -4842,41 +4842,41 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00214340	88				collision	likely	related code 0.87, strength 3.4: callers, neighbors			
 00214398	104	16			unknown	none	no evidence			
 00214400	84				sdk	high	same code as A Link Between Worlds 00114E20			
-00214454	1524	108			lua	high	Lua's libraries or interpreter, or called by them			
-00214A48	1688	44			lua	high	Lua's libraries or interpreter, or called by them			
-002150E0	28				lua	high	Lua's libraries or interpreter, or called by them			
-002150FC	32				lua	high	Lua's libraries or interpreter, or called by them			
-0021511C	860	24			lua	high	Lua's libraries or interpreter, or called by them			
-00215478	216	28			lua	high	Lua's libraries or interpreter, or called by them			
-00215550	52				lua	high	Lua's libraries or interpreter, or called by them			
-00215584	132				lua	high	Lua's libraries or interpreter, or called by them			
-00215608	336				lua	high	Lua's libraries or interpreter, or called by them			
-00215758	8				lua	high	Lua's libraries or interpreter, or called by them			00215760
-00215760	264	40			lua	high	Lua's libraries or interpreter, or called by them			
-00215868	48				lua	high	Lua's libraries or interpreter, or called by them			
-00215898	60				lua	high	Lua's libraries or interpreter, or called by them			
-002158D4	44				lua	high	Lua's libraries or interpreter, or called by them			
-00215900	52				lua	high	Lua's libraries or interpreter, or called by them			
-00215934	104				lua	high	Lua's libraries or interpreter, or called by them			
-0021599C	108	20			lua	high	Lua's libraries or interpreter, or called by them			
-00215A08	100				lua	high	Lua's libraries or interpreter, or called by them			
-00215A6C	32				lua	high	Lua's libraries or interpreter, or called by them			
-00215A8C	172				lua	high	Lua's libraries or interpreter, or called by them			00215B38
-00215B38	20				lua	high	Lua's libraries or interpreter, or called by them			
-00215B4C	28				lua	high	Lua's libraries or interpreter, or called by them			
-00215B68	1148	76			lua	high	Lua's libraries or interpreter, or called by them			
-00215FE4	176	28			lua	high	Lua's libraries or interpreter, or called by them			
-00216094	8				lua	high	Lua's libraries or interpreter, or called by them			0021609C
-0021609C	1000	88			lua	high	Lua's libraries or interpreter, or called by them			
-00216484	96				lua	high	Lua's libraries or interpreter, or called by them			
-002164E4	188	4			lua	high	Lua's libraries or interpreter, or called by them			
-002165A0	184				lua	high	Lua's libraries or interpreter, or called by them			
-00216658	104	4			lua	high	Lua's libraries or interpreter, or called by them			
-002166C0	500	28			lua	high	Lua's libraries or interpreter, or called by them			
-002168B4	72	4			lua	high	Lua's libraries or interpreter, or called by them			
-002168FC	240	4			lua	high	Lua's libraries or interpreter, or called by them			
-002169EC	76	4			lua	high	Lua's libraries or interpreter, or called by them			
-00216A38	68				lua	high	Lua's libraries or interpreter, or called by them			
+00214454	1524	108			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lparser.c	lua_scripts lua_suite	
+00214A48	1688	44			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lparser.c	lua_scripts lua_suite	
+002150E0	28				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lcode.c	lua_scripts lua_suite	
+002150FC	32				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lcode.c	lua_scripts lua_suite	
+0021511C	860	24			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lparser.c	lua_scripts lua_suite	
+00215478	216	28			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/llex.c	lua_scripts lua_suite	
+00215550	52				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lgc.c		
+00215584	132				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lfunc.c	lua_scripts lua_suite	
+00215608	336				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lcode.c	lua_scripts lua_suite	
+00215758	8				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/llex.c	lua_scripts lua_suite	00215760
+00215760	264	40			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/llex.c	lua_scripts lua_suite	
+00215868	48				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+00215898	60				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+002158D4	44				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lfunc.c	lua_scripts lua_suite	
+00215900	52				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lcode.c	lua_scripts lua_suite	
+00215934	104				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lcode.c	lua_scripts lua_suite	
+0021599C	108	20			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/llex.c	lua_scripts lua_suite	
+00215A08	100				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lstate.c	lua_scripts lua_suite	
+00215A6C	32				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lfunc.c	lua_scripts lua_suite	
+00215A8C	172				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lparser.c	lua_scripts lua_suite	00215B38
+00215B38	20				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lcode.c	lua_scripts lua_suite	
+00215B4C	28				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lobject.c	lua_scripts lua_suite	
+00215B68	1148	76			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lparser.c	lua_scripts lua_suite	
+00215FE4	176	28			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/llex.c	lua_scripts lua_suite	
+00216094	8				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lparser.c	lua_scripts lua_suite	0021609C
+0021609C	1000	88			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lparser.c	lua_scripts lua_suite	
+00216484	96				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lparser.c	lua_scripts lua_suite	
+002164E4	188	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lcode.c	lua_scripts lua_suite	
+002165A0	184				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/llex.c	lua_scripts lua_suite	
+00216658	104	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltable.c	lua_scripts lua_suite	
+002166C0	500	28			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltable.c	lua_scripts lua_suite	
+002168B4	72	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lcode.c	lua_scripts lua_suite	
+002168FC	240	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lcode.c	lua_scripts lua_suite	
+002169EC	76	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/llex.c	lua_scripts lua_suite	
+00216A38	68				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lzio.c	lua_scripts lua_suite	
 00216A7C	240	24			enemies	weak	related code 0.71, strength 2.7: callers			
 00216B6C	88				unknown	none	no evidence			
 00216BC4	676	16			unknown	none	no evidence			
@@ -4911,28 +4911,28 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00218930	268				unknown	none	no evidence			
 00218A3C	472				unknown	none	no evidence			
 00218C14	220				sdk	high	same code as A Link Between Worlds 00114A40			
-00218CF0	612	4			lua	high	Lua's libraries or interpreter, or called by them			
-00218F54	340	64			lua	high	Lua's libraries or interpreter, or called by them			
-002190A8	228	60			lua	high	Lua's libraries or interpreter, or called by them			
-0021918C	600	60			lua	high	Lua's libraries or interpreter, or called by them			
-002193E4	864	68			lua	high	Lua's libraries or interpreter, or called by them			
-00219744	60				lua	high	Lua's libraries or interpreter, or called by them			
-00219780	20				lua	high	Lua's libraries or interpreter, or called by them			
-00219794	120	4			lua	high	Lua's libraries or interpreter, or called by them			
-0021980C	36				lua	high	Lua's libraries or interpreter, or called by them			
-00219830	456	124			lua	high	Lua's libraries or interpreter, or called by them			
-002199F8	304	44			lua	high	Lua's libraries or interpreter, or called by them			
-00219B28	24				lua	high	Lua's libraries or interpreter, or called by them			
-00219B40	76				lua	high	Lua's libraries or interpreter, or called by them			
-00219B8C	196				lua	high	Lua's libraries or interpreter, or called by them			
-00219C50	288	24			lua	high	Lua's libraries or interpreter, or called by them			00219D70
-00219D70	92				lua	high	Lua's libraries or interpreter, or called by them			
-00219DCC	228	4			lua	high	Lua's libraries or interpreter, or called by them			
-00219EB0	148	4			lua	high	Lua's libraries or interpreter, or called by them			
-00219F44	84	4			lua	high	Lua's libraries or interpreter, or called by them			
-00219F98	2760	112			lua	high	Lua's libraries or interpreter, or called by them			
-0021AA60	536	8			lua	high	Lua's libraries or interpreter, or called by them			
-0021AC78	28				lua	high	Lua's libraries or interpreter, or called by them			
+00218CF0	612	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lparser.c	lua_scripts lua_suite	
+00218F54	340	64			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lcode.c	lua_scripts lua_suite	
+002190A8	228	60			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lparser.c	lua_scripts lua_suite	
+0021918C	600	60			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lcode.c	lua_scripts lua_suite	
+002193E4	864	68			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lcode.c	lua_scripts lua_suite	
+00219744	60				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lobject.c	lua_scripts lua_suite	
+00219780	20				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lcode.c	lua_scripts lua_suite	
+00219794	120	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lcode.c	lua_scripts lua_suite	
+0021980C	36				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lcode.c	lua_scripts lua_suite	
+00219830	456	124			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lparser.c	lua_scripts lua_suite	
+002199F8	304	44			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lcode.c	lua_scripts lua_suite	
+00219B28	24				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/llex.c	lua_scripts lua_suite	
+00219B40	76				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/llex.c	lua_scripts lua_suite	
+00219B8C	196				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lparser.c	lua_scripts lua_suite	
+00219C50	288	24			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lcode.c	lua_scripts lua_suite	00219D70
+00219D70	92				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lcode.c	lua_scripts lua_suite	
+00219DCC	228	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lcode.c	lua_scripts lua_suite	
+00219EB0	148	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lcode.c	lua_scripts lua_suite	
+00219F44	84	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lcode.c	lua_scripts lua_suite	
+00219F98	2760	112			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/llex.c	lua_scripts lua_suite	
+0021AA60	536	8			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lcode.c	lua_scripts lua_suite	
+0021AC78	28				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lcode.c	lua_scripts lua_suite	
 0021AC94	384	12			unknown	none	no evidence			
 0021AE14	208	4			unknown	none	no evidence			
 0021AEE4	264				unknown	none	no evidence			
@@ -4962,19 +4962,19 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0021C7BC	4				unknown	none	no evidence			
 0021C7C0	840	128			sdk	high	same code as A Link Between Worlds 001146F8			
 0021CB08	612				sdk	high	same code as A Link Between Worlds 00114B1C			
-0021CD6C	416	12			lua	high	Lua's libraries or interpreter, or called by them			
-0021CF0C	160	12			lua	high	Lua's libraries or interpreter, or called by them			
-0021CFAC	388	40			lua	high	Lua's libraries or interpreter, or called by them			
-0021D130	524	56			lua	high	Lua's libraries or interpreter, or called by them			
-0021D33C	220	4			lua	high	Lua's libraries or interpreter, or called by them			
-0021D418	100	36			lua	high	Lua's libraries or interpreter, or called by them			
-0021D47C	24				lua	high	Lua's libraries or interpreter, or called by them			0021D494
-0021D494	360	36			lua	high	Lua's libraries or interpreter, or called by them			
-0021D5FC	320	28			lua	high	Lua's libraries or interpreter, or called by them			
-0021D73C	272	4			lua	high	Lua's libraries or interpreter, or called by them			
-0021D84C	544	40			lua	high	Lua's libraries or interpreter, or called by them			
-0021DA6C	36				lua	high	Lua's libraries or interpreter, or called by them			0021DA90
-0021DA90	232	20			lua	high	Lua's libraries or interpreter, or called by them			
+0021CD6C	416	12			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lcode.c	lua_scripts lua_suite	
+0021CF0C	160	12			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lcode.c	lua_scripts lua_suite	
+0021CFAC	388	40			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lcode.c	lua_scripts lua_suite	
+0021D130	524	56			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lcode.c	lua_scripts lua_suite	
+0021D33C	220	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lmem.c	lua_scripts lua_suite	
+0021D418	100	36			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lcode.c	lua_scripts lua_suite	
+0021D47C	24				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lcode.c	lua_scripts lua_suite	0021D494
+0021D494	360	36			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lcode.c	lua_scripts lua_suite	
+0021D5FC	320	28			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lcode.c	lua_scripts lua_suite	
+0021D73C	272	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lcode.c	lua_scripts lua_suite	
+0021D84C	544	40			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lcode.c	lua_scripts lua_suite	
+0021DA6C	36				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lcode.c	lua_scripts lua_suite	0021DA90
+0021DA90	232	20			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lcode.c	lua_scripts lua_suite	
 0021DB78	1352	16			unknown	none	no evidence			
 0021E0C0	248	4			sdk	high	same code as A Link Between Worlds 003E1B2C			
 0021E1B8	264	4			sdk	weak	related code 0.69, strength 1.0: neighbors			
@@ -5083,16 +5083,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00220118	28	8		1062	bosses	high	file 1062: reads its variable 007C36E0			
 00220134	28	8		577	bosses	high	file 577: reads its variable 0078B3AC			
 00220150	28	8		1137	sdk	high	file 1137: reads its variable 007C59A4			
-0022016C	140				lua	high	Lua's libraries or interpreter, or called by them			
+0022016C	140				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/ldump.c	lua_scripts lua_shipped lua_suite	
 002201F8	88	8			lua	high	in the script function table 006C7E18			
 00220250	44	4			lua	high	in the script function table 006C6BE8			
 0022027C	8				lua	high	in the script function table 006C6BE8			
 00220284	124	8			lua	high	in the script function table 006C6BE8			
 00220300	40	4			lua	likely	related code 1.00, strength 2.0: neighbors			
-00220328	232	12			lua	high	Lua's libraries or interpreter, or called by them			
-00220410	64	4			lua	likely	related code 1.00, strength 2.8: callers, neighbors			
-00220450	296	76			lua	weak	related code 0.69, strength 1.5: neighbors			
-00220578	124	4			lua	weak	related code 0.77, strength 1.5: neighbors			
+00220328	232	12			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
+00220410	64	4			lua	likely	related code 1.00, strength 2.8: callers, neighbors	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
+00220450	296	76			lua	weak	related code 0.69, strength 1.5: neighbors	src/game/lua/lua_state.cpp	lua_scripts lua_suite	
+00220578	124	4			lua	weak	related code 0.77, strength 1.5: neighbors	extern/lua-5.1.4/src/lauxlib.c		
 002205F4	196	4			lua	high	in the script function table 006C829C			
 002206B8	244	32			lua	high	in the script function table 006C829C			
 002207AC	184	4			lua	likely	related code 1.00, strength 3.0: neighbors, callers			
@@ -5100,43 +5100,43 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002208D4	236	28			lua	high	in the script function table 006C829C			
 002209C0	196	4			lua	high	in the script function table 006C829C			
 00220A84	120	4			lua	high	in the script function table 006C829C			
-00220AFC	112				lua	high	Lua's libraries or interpreter, or called by them			
-00220B6C	128				lua	high	Lua's libraries or interpreter, or called by them			
-00220BEC	536	72			lua	high	Lua's libraries or interpreter, or called by them			
-00220E04	68				lua	high	Lua's libraries or interpreter, or called by them			
-00220E48	36				lua	high	Lua's libraries or interpreter, or called by them			
-00220E6C	52				lua	high	Lua's libraries or interpreter, or called by them			
-00220EA0	64				lua	high	Lua's libraries or interpreter, or called by them			
-00220EE0	36				lua	high	Lua's libraries or interpreter, or called by them			
-00220F04	188				lua	high	Lua's libraries or interpreter, or called by them			
-00220FC0	1468	136			lua	high	Lua's libraries or interpreter, or called by them			
+00220AFC	112				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+00220B6C	128				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+00220BEC	536	72			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldo.c	lua_scripts lua_suite	
+00220E04	68				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lmathlib.c	lua_scripts lua_suite	
+00220E48	36				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lmathlib.c	lua_scripts lua_suite	
+00220E6C	52				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lmathlib.c	lua_scripts lua_suite	
+00220EA0	64				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lmathlib.c	lua_scripts lua_suite	
+00220EE0	36				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lmathlib.c	lua_scripts lua_suite	
+00220F04	188				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
+00220FC0	1468	136			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
 0022157C	252	16			lua	high	in the script function table 006C7E18			
 00221678	44	4			lua	high	in the script function table 006C6BE8			
 002216A4	108	8			lua	high	in the script function table 006C6BE8			
 00221710	140	16			lua	high	in the script function table 006C6BE8			
 0022179C	112	20			lua	high	in the script function table 006C6BE8			
-0022180C	56	48			lua	high	Lua's libraries or interpreter, or called by them			
-00221844	112	24			lua	high	Lua's libraries or interpreter, or called by them			
-002218B4	132	8			lua	high	Lua's libraries or interpreter, or called by them			
-00221938	96				lua	likely	related code 1.00, strength 2.0: neighbors			
-00221998	40				lua	high	Lua's libraries or interpreter, or called by them			
-002219C0	68	4			lua	likely	related code 1.00, strength 3.5: neighbors, callers			
-00221A04	64				lua	high	Lua's libraries or interpreter, or called by them			
-00221A44	76				lua	high	Lua's libraries or interpreter, or called by them			
-00221A90	168	20			lua	high	Lua's libraries or interpreter, or called by them			
-00221B38	248	28			lua	high	Lua's libraries or interpreter, or called by them			
-00221C30	104				lua	high	Lua's libraries or interpreter, or called by them			
-00221C98	92				lua	high	Lua's libraries or interpreter, or called by them			
+0022180C	56	48			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c		
+00221844	112	24			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts	
+002218B4	132	8			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
+00221938	96				lua	likely	related code 1.00, strength 2.0: neighbors	extern/lua-5.1.4/src/lbaselib.c		
+00221998	40				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
+002219C0	68	4			lua	likely	related code 1.00, strength 3.5: neighbors, callers	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
+00221A04	64				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
+00221A44	76				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
+00221A90	168	20			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
+00221B38	248	28			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
+00221C30	104				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
+00221C98	92				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lundump.c	lua_scripts lua_shipped lua_suite	
 00221CF4	148	12			lua	likely	related code 1.00, strength 3.5: neighbors, callers			
-00221D88	116				lua	high	Lua's libraries or interpreter, or called by them			
-00221DFC	64				lua	high	Lua's libraries or interpreter, or called by them			
-00221E3C	124				lua	high	Lua's libraries or interpreter, or called by them			
-00221EB8	296	32			lua	high	Lua's libraries or interpreter, or called by them			
-00221FE0	148				lua	high	Lua's libraries or interpreter, or called by them			
-00222074	424				lua	high	Lua's libraries or interpreter, or called by them			
-0022221C	384	56			lua	high	Lua's libraries or interpreter, or called by them			
-0022239C	140				lua	high	Lua's libraries or interpreter, or called by them			
-00222428	808				lua	high	Lua's libraries or interpreter, or called by them			
+00221D88	116				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+00221DFC	64				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+00221E3C	124				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+00221EB8	296	32			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+00221FE0	148				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+00222074	424				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
+0022221C	384	56			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lmathlib.c	lua_scripts lua_suite	
+0022239C	140				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
+00222428	808				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/ldump.c	lua_scripts lua_shipped lua_suite	
 00222750	128	12			lua	high	in the script function table 006C6BE8			
 002227D0	108	16			lua	high	in the script function table 006C6BE8			
 0022283C	92	4			lua	high	in the script function table 006C6BE8			
@@ -5150,19 +5150,19 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00222AFC	104	8			lua	high	in the script function table 006C6BE8			
 00222B64	32	4			lua	high	in the script function table 006C6BE8			
 00222B84	72	4			lua	weak	related code 0.83, strength 3.4: neighbors, callers			
-00222BCC	128	4			lua	high	Lua's libraries or interpreter, or called by them			
-00222C4C	372	104			lua	high	Lua's libraries or interpreter, or called by them			
-00222DC0	456	72			lua	high	Lua's libraries or interpreter, or called by them			
+00222BCC	128	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
+00222C4C	372	104			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
+00222DC0	456	72			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
 00222F88	220	4			lua	likely	related code 1.00, strength 3.0: neighbors, callers			
 00223064	200	16			lua	likely	related code 1.00, strength 3.5: neighbors, callers			
-0022312C	80	4			lua	high	Lua's libraries or interpreter, or called by them			
-0022317C	12				lua	high	Lua's libraries or interpreter, or called by them			
-00223188	28				lua	high	Lua's libraries or interpreter, or called by them			
-002231A4	432	108			lua	likely	related code 1.00, strength 2.0: neighbors			
-00223354	160	44			lua	high	Lua's libraries or interpreter, or called by them			
-002233F4	8				lua	high	Lua's libraries or interpreter, or called by them			002233FC
-002233FC	584	12			lua	high	Lua's libraries or interpreter, or called by them			
-00223644	356				lua	high	Lua's libraries or interpreter, or called by them			
+0022312C	80	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+0022317C	12				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+00223188	28				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+002231A4	432	108			lua	likely	related code 1.00, strength 2.0: neighbors	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
+00223354	160	44			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lmathlib.c	lua_scripts lua_suite	
+002233F4	8				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	002233FC
+002233FC	584	12			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
+00223644	356				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/ldump.c	lua_scripts lua_shipped lua_suite	
 002237A8	44	4			lua	high	in the script function table 006C6BE8			
 002237D4	32	4			lua	high	in the script function table 006C6BE8			
 002237F4	16	4			lua	high	in the script function table 006C6BE8			
@@ -5172,24 +5172,24 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002239EC	328	36			lua	high	in the script function table 006C6BE8			
 00223B34	64	12			lua	high	in the script function table 006C6BE8			
 00223B74	780	28			lua	high	in the script function table 006C6BE8			
-00223E80	132	24			lua	high	Lua's libraries or interpreter, or called by them			
-00223F04	160	20			lua	high	Lua's libraries or interpreter, or called by them			
-00223FA4	196	24			lua	high	Lua's libraries or interpreter, or called by them			
-00224068	76				lua	likely	related code 1.00, strength 2.0: neighbors			
-002240B4	292	32			lua	likely	related code 1.00, strength 3.0: neighbors, callers			
-002241D8	64				lua	high	Lua's libraries or interpreter, or called by them			
-00224218	292	20			lua	high	Lua's libraries or interpreter, or called by them			
-0022433C	324	40			lua	high	Lua's libraries or interpreter, or called by them			
-00224480	272				lua	high	Lua's libraries or interpreter, or called by them			
-00224590	20				lua	high	Lua's libraries or interpreter, or called by them			
-002245A4	188	4			lua	high	Lua's libraries or interpreter, or called by them			
-00224660	64	16			lua	high	Lua's libraries or interpreter, or called by them			
+00223E80	132	24			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
+00223F04	160	20			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
+00223FA4	196	24			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
+00224068	76				lua	likely	related code 1.00, strength 2.0: neighbors	extern/lua-5.1.4/src/lbaselib.c		
+002240B4	292	32			lua	likely	related code 1.00, strength 3.0: neighbors, callers	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
+002241D8	64				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
+00224218	292	20			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
+0022433C	324	40			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
+00224480	272				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
+00224590	20				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
+002245A4	188	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
+00224660	64	16			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
 002246A0	104	4			lua	likely	related code 1.00, strength 3.5: neighbors, callers			
-00224708	380				lua	high	Lua's libraries or interpreter, or called by them			
-00224884	64				lua	high	Lua's libraries or interpreter, or called by them			
-002248C4	120	28			lua	high	Lua's libraries or interpreter, or called by them			
-0022493C	36	12			lua	high	Lua's libraries or interpreter, or called by them			
-00224960	284	44			lua	high	Lua's libraries or interpreter, or called by them			
+00224708	380				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lvm.c	lua_scripts lua_suite	
+00224884	64				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+002248C4	120	28			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+0022493C	36	12			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltablib.c	lua_scripts lua_suite	
+00224960	284	44			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
 00224A7C	8				lua	high	in the script function table 006C6B3C			
 00224A84	28	4			lua	high	in the script function table 006C7E18			
 00224AA0	88	8			lua	high	in the script function table 006C7E18			
@@ -5214,13 +5214,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002251E0	452	4			lua	likely	related code 1.00, strength 2.3: callers, neighbors			
 002253A4	1636	4			lua	likely	related code 1.00, strength 3.8: neighbors, callers			
 00225A08	32				lua	likely	related code 1.00, strength 4.8: callers, neighbors			
-00225A28	220	68			lua	high	Lua's libraries or interpreter, or called by them			
-00225B04	32				lua	high	Lua's libraries or interpreter, or called by them			
-00225B24	332				lua	high	Lua's libraries or interpreter, or called by them			
-00225C70	116	4			lua	high	Lua's libraries or interpreter, or called by them			
-00225CE4	124				lua	high	Lua's libraries or interpreter, or called by them			
-00225D60	48				lua	high	Lua's libraries or interpreter, or called by them			
-00225D90	208	40			lua	high	Lua's libraries or interpreter, or called by them			
+00225A28	220	68			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
+00225B04	32				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
+00225B24	332				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lstate.c	lua_scripts lua_suite	
+00225C70	116	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
+00225CE4	124				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+00225D60	48				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+00225D90	208	40			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
 00225E60	52	4			lua	high	in the script function table 006C6B3C			
 00225E94	2840	44			lua	high	in the script function table 006C7E18			
 002269AC	32	4			lua	high	in the script function table 006C7E18			
@@ -5236,20 +5236,20 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00226DE8	64	4			lua	high	in the script function table 006C6BE8			
 00226E28	40	8			lua	high	in the script function table 006C6BE8			
 00226E50	160	16			lua	high	in the script function table 006C6BE8			
-00226EF0	104				lua	high	Lua's libraries or interpreter, or called by them			
-00226F58	228				lua	high	Lua's libraries or interpreter, or called by them			
-0022703C	68	20			lua	high	Lua's libraries or interpreter, or called by them			
-00227080	184	8			lua	likely	related code 1.00, strength 3.5: neighbors, callers			
-00227138	36	4			lua	high	Lua's libraries or interpreter, or called by them			
-0022715C	172	4			lua	high	Lua's libraries or interpreter, or called by them			
-00227208	188	4			lua	high	Lua's libraries or interpreter, or called by them			
-002272C4	180				lua	high	Lua's libraries or interpreter, or called by them			
-00227378	76				lua	high	Lua's libraries or interpreter, or called by them			
+00226EF0	104				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
+00226F58	228				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
+0022703C	68	20			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
+00227080	184	8			lua	likely	related code 1.00, strength 3.5: neighbors, callers	extern/lua-5.1.4/src/lauxlib.c		
+00227138	36	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
+0022715C	172	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
+00227208	188	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
+002272C4	180				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
+00227378	76				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
 002273C4	616	56			lua	high	in the script function table 006C829C			
 0022762C	332	52			lua	high	in the script function table 006C829C			
 00227778	172	28			lua	high	in the script function table 006C829C			
-00227824	48				lua	high	Lua's libraries or interpreter, or called by them			
-00227854	24				lua	high	Lua's libraries or interpreter, or called by them			
+00227824	48				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+00227854	24				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lmathlib.c	lua_scripts	
 0022786C	36	4			lua	high	in the script function table 006C6B3C			
 00227890	28				lua	likely	related code 0.95, strength 8.8: callers, neighbors			
 002278AC	44	4			lua	high	in the script function table 006C7E18			
@@ -5273,7 +5273,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002284F8	240	24			lua	high	in the script function table 006C6BE8			
 002285E8	48	4			lua	high	in the script function table 006C6BE8			
 00228618	616	120			lua	likely	related code 1.00, strength 3.8: neighbors, callers			
-00228880	400	24			lua	high	Lua's libraries or interpreter, or called by them			
+00228880	400	24			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
 00228A10	1444	72			lua	high	in the script function table 006C7E18			
 00228FB4	260	12			lua	high	in the script function table 006C7E18			
 002290B8	36	12			lua	high	in the script function table 006C7E18			
@@ -5304,13 +5304,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0022A1EC	36	4			lua	high	in the script function table 006C6BE8			
 0022A210	28	4			lua	high	in the script function table 006C6BE8			
 0022A22C	24	4			unknown	none	no evidence			
-0022A244	92	12			lua	high	Lua's libraries or interpreter, or called by them			
-0022A2A0	208	72			lua	high	Lua's libraries or interpreter, or called by them			
-0022A370	108				lua	high	Lua's libraries or interpreter, or called by them			
+0022A244	92	12			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
+0022A2A0	208	72			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
+0022A370	108				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
 0022A3DC	276	36			lua	high	in the script function table 006C6B0C			
 0022A4F0	132	4			lua	high	in the script function table 006C6B0C			
 0022A574	216	4			lua	likely	related code 0.94, strength 3.4: neighbors, callers			
-0022A64C	572				lua	high	Lua's libraries or interpreter, or called by them			
+0022A64C	572				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
 0022A888	36	4			lua	weak	related code 0.75, strength 2.0: neighbors			
 0022A8AC	1080	40			lua	high	in the script function table 006C6B3C			
 0022ACE4	2120	16			lua	high	in the script function table 006C6B3C			
@@ -5374,7 +5374,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0022D090	292	16			lua	high	in the script function table 006C6BE8			
 0022D1B4	88	8			lua	high	in the script function table 006C6BE8			
 0022D20C	8				lua	high	in the script function table 006C6BE8			
-0022D214	204	20			lua	high	Lua's libraries or interpreter, or called by them			
+0022D214	204	20			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
 0022D2E0	276	36			lua	high	in the script function table 006C6BA4			
 0022D3F4	132	4			lua	high	in the script function table 006C6BA4			
 0022D478	36	4			lua	high	in the script function table 006C7E18			
@@ -5899,75 +5899,75 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00245874	116	12			lua	high	in the script function table 006C6BE8			
 002458E8	56	8			lua	high	in the script function table 006C6BE8			
 00245920	48	8			lua	high	in the script function table 006C6BE8			
-00245950	52				lua	high	Lua's libraries or interpreter, or called by them			
-00245984	152	4			lua	high	Lua's libraries or interpreter, or called by them			
-00245A1C	72	20			lua	high	Lua's libraries or interpreter, or called by them			
-00245A64	128	4			lua	high	Lua's libraries or interpreter, or called by them			
+00245950	52				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltablib.c	lua_scripts lua_suite	
+00245984	152	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltablib.c	lua_scripts	
+00245A1C	72	20			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltablib.c	lua_scripts	
+00245A64	128	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltablib.c	lua_scripts lua_suite	
 00245AE4	52	4			lua	high	in the script function table 006C6BE8			
 00245B18	52	4			lua	high	in the script function table 006C6BE8			
 00245B4C	68	8			lua	high	in the script function table 006C6BE8			
 00245B90	400	24			lua	high	in the script function table 006C6BE8			
-00245D20	1792	192			lua	high	Lua's libraries or interpreter, or called by them			
-00246420	88	4			lua	high	Lua's libraries or interpreter, or called by them			
-00246478	168	4			lua	high	Lua's libraries or interpreter, or called by them			
-00246520	20				lua	high	Lua's libraries or interpreter, or called by them			
+00245D20	1792	192			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
+00246420	88	4			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
+00246478	168	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldo.c	lua_scripts lua_suite	
+00246520	20				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
 00246534	80	4			unknown	none	no evidence			
 00246584	76	4			unknown	none	no evidence			
-002465D0	1484	36			lua	high	Lua's libraries or interpreter, or called by them			
-00246B9C	176				lua	high	Lua's libraries or interpreter, or called by them			
-00246C4C	40				lua	high	Lua's libraries or interpreter, or called by them			
-00246C74	116				lua	high	Lua's libraries or interpreter, or called by them			
-00246CE8	180	4			lua	high	Lua's libraries or interpreter, or called by them			
-00246D9C	448	60			lua	high	Lua's libraries or interpreter, or called by them			
-00246F5C	220	40			lua	high	Lua's libraries or interpreter, or called by them			
-00247038	172				lua	high	Lua's libraries or interpreter, or called by them			
+002465D0	1484	36			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltablib.c	lua_scripts lua_suite	
+00246B9C	176				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltablib.c	lua_scripts	
+00246C4C	40				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
+00246C74	116				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
+00246CE8	180	4			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
+00246D9C	448	60			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltablib.c	lua_scripts lua_suite	
+00246F5C	220	40			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltablib.c	lua_scripts lua_suite	
+00247038	172				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltablib.c	lua_scripts lua_suite	
 002470E4	280	16			lua	high	in the script function table 006C7E18			
 002471FC	48	4			lua	high	in the script function table 006C6BE8			
 0024722C	236	8			unknown	none	no evidence			
 00247318	264	8			graphics-engine	likely	called only by 005579C4 and what it calls			
-00247420	184				lua	high	Lua's libraries or interpreter, or called by them			
-002474D8	232	4			lua	likely	related code 1.00, strength 3.5: neighbors, callers			
-002475C0	80				lua	high	Lua's libraries or interpreter, or called by them			
-00247610	36				lua	high	Lua's libraries or interpreter, or called by them			
-00247634	36				lua	high	Lua's libraries or interpreter, or called by them			
-00247658	44	4			lua	high	Lua's libraries or interpreter, or called by them			
-00247684	36				lua	high	Lua's libraries or interpreter, or called by them			
-002476A8	36				lua	high	Lua's libraries or interpreter, or called by them			
-002476CC	108				lua	high	Lua's libraries or interpreter, or called by them			
-00247738	108				lua	high	Lua's libraries or interpreter, or called by them			
-002477A4	68				lua	high	Lua's libraries or interpreter, or called by them			
-002477E8	44	4			lua	high	Lua's libraries or interpreter, or called by them			
-00247814	36				lua	high	Lua's libraries or interpreter, or called by them			
-00247838	36				lua	high	Lua's libraries or interpreter, or called by them			
-0024785C	264	24			lua	high	Lua's libraries or interpreter, or called by them			
-00247964	172	16			lua	high	Lua's libraries or interpreter, or called by them			
-00247A10	140	36			lua	high	Lua's libraries or interpreter, or called by them			
-00247A9C	1324	76			lua	high	Lua's libraries or interpreter, or called by them			
+00247420	184				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltablib.c	lua_scripts	
+002474D8	232	4			lua	likely	related code 1.00, strength 3.5: neighbors, callers	extern/lua-5.1.4/src/lauxlib.c		
+002475C0	80				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+00247610	36				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lmathlib.c	lua_scripts lua_suite	
+00247634	36				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lmathlib.c	lua_scripts lua_suite	
+00247658	44	4			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lmathlib.c	lua_scripts lua_suite	
+00247684	36				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lmathlib.c	lua_scripts lua_suite	
+002476A8	36				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lmathlib.c	lua_scripts lua_suite	
+002476CC	108				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lmathlib.c	lua_scripts lua_suite	
+00247738	108				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lmathlib.c	lua_scripts	
+002477A4	68				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lmathlib.c	lua_scripts	
+002477E8	44	4			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lmathlib.c	lua_scripts lua_suite	
+00247814	36				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lmathlib.c	lua_scripts lua_suite	
+00247838	36				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lmathlib.c	lua_scripts lua_suite	
+0024785C	264	24			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
+00247964	172	16			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
+00247A10	140	36			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
+00247A9C	1324	76			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
 00247FC8	260	8			unknown	none	no evidence			
 002480CC	280	8			graphics-engine	likely	called only by 005579C4 and what it calls			
-002481E4	444	92			lua	high	Lua's libraries or interpreter, or called by them			
-002483A0	92				lua	likely	related code 1.00, strength 3.5: neighbors, callers			
-002483FC	128	12			lua	high	Lua's libraries or interpreter, or called by them			
-0024847C	72				lua	high	Lua's libraries or interpreter, or called by them			
-002484C4	60				lua	high	Lua's libraries or interpreter, or called by them			
-00248500	108				lua	high	Lua's libraries or interpreter, or called by them			
+002481E4	444	92			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
+002483A0	92				lua	likely	related code 1.00, strength 3.5: neighbors, callers	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
+002483FC	128	12			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
+0024847C	72				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
+002484C4	60				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
+00248500	108				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/ldump.c	lua_scripts lua_shipped lua_suite	
 0024856C	300	8			lua	high	in the script function table 006C829C			
 00248698	8				lua	high	in the script function table 006C829C			
-002486A0	88				lua	high	Lua's libraries or interpreter, or called by them			
-002486F8	148	52			lua	high	Lua's libraries or interpreter, or called by them			
-0024878C	36				lua	high	Lua's libraries or interpreter, or called by them			
-002487B0	36				lua	high	Lua's libraries or interpreter, or called by them			
-002487D4	36				lua	high	Lua's libraries or interpreter, or called by them			
-002487F8	36				lua	high	Lua's libraries or interpreter, or called by them			
-0024881C	36				lua	high	Lua's libraries or interpreter, or called by them			
-00248840	68				lua	high	Lua's libraries or interpreter, or called by them			
-00248884	88				lua	high	Lua's libraries or interpreter, or called by them			
-002488DC	36				lua	high	Lua's libraries or interpreter, or called by them			
-00248900	40				lua	high	Lua's libraries or interpreter, or called by them			
-00248928	36				lua	high	Lua's libraries or interpreter, or called by them			
-0024894C	144				lua	high	Lua's libraries or interpreter, or called by them			
-002489DC	8				lua	high	Lua's libraries or interpreter, or called by them			
-002489E4	144				lua	high	Lua's libraries or interpreter, or called by them			
+002486A0	88				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
+002486F8	148	52			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
+0024878C	36				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lmathlib.c	lua_scripts lua_suite	
+002487B0	36				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lmathlib.c	lua_scripts lua_suite	
+002487D4	36				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lmathlib.c	lua_scripts lua_suite	
+002487F8	36				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lmathlib.c	lua_scripts lua_suite	
+0024881C	36				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lmathlib.c	lua_scripts lua_suite	
+00248840	68				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lmathlib.c	lua_scripts lua_suite	
+00248884	88				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lmathlib.c	lua_scripts lua_suite	
+002488DC	36				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lmathlib.c	lua_scripts lua_suite	
+00248900	40				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lmathlib.c	lua_scripts lua_suite	
+00248928	36				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lmathlib.c	lua_scripts lua_suite	
+0024894C	144				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
+002489DC	8				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
+002489E4	144				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
 00248A74	460	4			unknown	none	no evidence			
 00248C40	424	4			graphics-engine	weak	related code 0.67, strength 1.0: neighbors			
 00248DE8	184	8	create	115	graphics-engine	high	class 00779FA8: create			
@@ -21160,16 +21160,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E8B74	20				sdk	weak	related code 0.74, strength 1.5: callers			
 005E8B88	20				unknown	none	no evidence			
 005E8B9C	24				world	weak	related code 0.74, strength 1.5: callers			
-005E8BB4	300	56			unknown	none	no evidence			
+005E8BB4	300	56			unknown	none	no evidence	src/crt/float_math.cpp	acosf_005E8BB4 lua_scripts lua_suite	
 005E8CE0	72	8			engine	weak	related code 0.60, strength 1.5: callers			
-005E8D28	176	24			lua	high	Lua's libraries or interpreter, or called by them			
-005E8DD8	560	76			lua	high	Lua's libraries or interpreter, or called by them			
+005E8D28	176	24			lua	high	Lua's libraries or interpreter, or called by them	src/crt/float_math.cpp	coshf_005E8D28 lua_scripts lua_suite	
+005E8DD8	560	76			lua	high	Lua's libraries or interpreter, or called by them	src/crt/float_math.cpp	expf_005E8DD8 lua_scripts lua_suite	
 005E9008	116	8			lua	high	Lua's libraries or interpreter, or called by them			
 005E907C	196	8			lua	high	Lua's libraries or interpreter, or called by them			
-005E9140	472	68			lua	high	Lua's libraries or interpreter, or called by them			
+005E9140	472	68			lua	high	Lua's libraries or interpreter, or called by them	src/crt/float_math.cpp	log10f_005E9140 lua_scripts lua_suite	
 005E9318	264	8			lua	high	Lua's libraries or interpreter, or called by them			
-005E9420	340	36			lua	high	Lua's libraries or interpreter, or called by them			
-005E9574	264	28			lua	high	Lua's libraries or interpreter, or called by them			
+005E9420	340	36			lua	high	Lua's libraries or interpreter, or called by them	src/crt/float_math.cpp	lua_scripts lua_suite sinhf_005E9420	
+005E9574	264	28			lua	high	Lua's libraries or interpreter, or called by them	src/crt/float_math.cpp	lua_scripts lua_suite tanhf_005E9574	
 005E967C	500	72	initializer	1091	lua	weak	related code 1.00, strength 1.0: neighbors			
 005E9870	628	124	initializer	140	enemies	high	initializer of file 140			
 005E9AE4	568	88	initializer	941	gui	high	initializer of file 941			

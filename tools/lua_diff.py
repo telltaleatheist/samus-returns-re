@@ -126,9 +126,8 @@ def functions():
         return {c[2]: int(c[0], 16) for c in (l.split('\t') for l in f) if c[0] != 'address'}
 
 
-def compare(probe, code, mode, path, coverage=None, leave_out=None):
-    """[(line, ours, the game's)] where the two differ, and how many lines (or bytes of bytecode) there were. Lines that
-    match the pattern leave_out don't count."""
+def compare(probe, code, mode, path, coverage=None):
+    """[(line, ours, the game's)] where the two differ, and how many lines (or bytes of bytecode) there were."""
     with open(path, 'rb') as f:
         text, name = f.read(), b'@' + os.path.basename(path).encode()
     ours = subprocess.run([probe, mode, path], capture_output=True, timeout=TIMEOUT).stdout
@@ -139,8 +138,6 @@ def compare(probe, code, mode, path, coverage=None, leave_out=None):
     if mode == 'dump':
         return ([] if ours == game else [(0, b'%d bytes' % len(ours), b'%d other bytes' % len(game))]), len(game)
     ours, game = plain(ours).split(b'\n'), plain(game).split(b'\n')
-    if leave_out:
-        ours, game = ([x for x in side if not re.search(leave_out, x)] for side in (ours, game))
     pairs = [(i, x, y) for i, (x, y) in enumerate(zip(ours, game), 1) if x != y]
     if len(ours) != len(game):
         pairs.append((min(len(ours), len(game)) + 1, b'%d lines' % len(ours), b'%d lines' % len(game)))

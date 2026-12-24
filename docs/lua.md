@@ -121,51 +121,23 @@ delayed calls and the native functions are not in it.
 "C": Lua's number formats and string compares follow it.
 
 `rand` and `srand` (0x103580, 0x101000) are ported in `src/crt/random.cpp`. The engine and `math.random` share one
-sequence.
+sequence. `^` and the `math` library use the game's own functions, `src/crt/float_math.cpp` (docs/arm-arithmetic.md,
+"Sines, angles and powers"). Of `math`, the shipped scripts use only `random`, `sqrt`, `min` and `abs`, and they take a
+power in one place: `ProcessMetroidRadarDistance` squares two numbers with `^ 2`, which `powf` doesn't always round to the
+nearest float.
 
 ### What still differs from the original
 
-- **The last digit of the C library's functions:** `sin cos tan asin acos atan atan2 exp log log10 sinh cosh tanh` and
-  `^`. Ours are the PC's, so they can also differ between two PCs. See below.
 - **`string.format`'s `%e %f %g`** are the PC's printf. The original's stops at 17 digits and writes zeros after them, so
   `%.2f` of 1e38 differs. macOS's `%.7g` keeps zeros after rounding a tie (10000005 gives `1.000000e+07`). Numbers turned
-  to text without a format don't go through printf and are right.
+  to text without a format don't go through printf and are right. Two shipped scripts format a fraction, with `%0.2f` and
+  `%.3f`; those are the same up to 17 digits (`tests/lua/fractions.lua`).
 - **Memory figures.** Our objects are bigger, so `collectgarbage("count")` is, and collections come at other moments. A
   script could see that only through a finalizer or a weak table, and no shipped script names `__gc` or `__mode`.
 - **The order of `pairs`** over a table whose keys are tables, functions or userdata: it follows addresses, as it does in
   the original.
 - **Length limits.** "string length overflow" and "block too big" come at 32-bit sizes in the original, at 64-bit ones in
   ours.
-
-### What matching the math functions would take
-
-Of `math`, the shipped scripts use only `random`, `sqrt`, `min` and `abs`, which are exact here. They take a power in one
-place: `ProcessMetroidRadarDistance` squares two numbers with `^ 2`. **There the last bit can differ**, because neither
-`powf` always gives the exactly rounded square. In 3,000 random squares the original gave something
-other than `x * x` 31 times and macOS's `powf` 25 times, and the two differed 38 times.
-
-So for scripts alone, `powf` (0x20B850) is the only one to port: about 670 bytes and the helpers it calls (0x20BB1C and
-three pieces after 0x20BC5C). The engine calls the rest itself, so they are worth porting on its account:
-
-| Function | Address | Bytes | Calls to it |
-|---|---|---|---|
-| `atan2f` | 0x1FE2CC | 628 | 101 |
-| `sinf` | 0x1ED860 | 428 | 60 |
-| `cosf` | 0x1FE540 | 348 | 31 |
-| `tanf` | 0x1DA0D4 | 416 | 19 |
-| `acosf` | 0x5E8BB4 | 300 | 15 |
-| `powf` | 0x20B850 | 672 | 7 |
-| `asinf` | 0x1FE194 | 312 | 6 |
-| `expf` | 0x5E8DD8 | 544 | 6 |
-| `atanf` | 0x1D9F64 | 368 | 3 |
-| `logf` | 0x17AE00 | 452 | 3 |
-| `log10f`, `coshf`, `sinhf`, `tanhf` | 0x5E9140, 0x5E8D28, 0x5E9420, 0x5E9574 | 472, 176, 340, 264 | 1 each |
-
-Together that is about 6 KB, constants included, plus small shared helpers (0x1EDA38, 324 bytes, is called by `sinf`,
-`cosf` and `tanf`). Sizes run to the next known function, and calls are counted over ARM `bl` and `blx` only. All take and return one or two
-floats, so each can be tested against the original on its own. Which C
-library and version they come from is not checked. `floorf`, `ceilf`, `fmodf`, `frexpf`, `ldexpf`, `modf` and `sqrt` are
-exact by definition and gave no difference.
 
 ## How the game sets Lua up
 
@@ -273,7 +245,7 @@ the game's float mode:
 | Test | What | Result |
 |---|---|---|
 | `lua_scripts` | the scripts in `tests/lua`: bytecode, then output | the bytecode is the same byte for byte, the output but for the differences above |
-| `lua_suite` | 19 scripts of the official 5.1 test suite the same way, with failed asserts printed instead of stopping | the same, but for asserts on the last digits of math functions |
+| `lua_suite` | 19 scripts of the official 5.1 test suite the same way, with failed asserts printed instead of stopping | the same |
 | `lua_shipped` | every script in the player's dump, loose and in packs, through our loader and back out through our writer | all 242 load, and come back byte for byte |
 | `random_00103580` | 20,000 numbers of `rand`, from the start and from 49 seeds | the same |
 

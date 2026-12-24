@@ -22,11 +22,6 @@ sys.path.insert(0, str(HERE.parent.parent / 'tools'))
 import lua_diff  # noqa: E402
 import packs  # noqa: E402
 
-# The C library's functions, whose last digit may differ until they are ported: {first field of a line: {fields}}.
-LAST_DIGIT = {name: {2} for name in 'sin cos tan asin acos atan exp log log10 sinh cosh tanh pow'.split()}
-LAST_DIGIT['two'] = {3, 4}   # atan2 and pow
-# Asserts of the suite's math.lua on what those functions give: both sides fail some of them, not all the same.
-LAST_DIGIT_ASSERTS = rb'^ASSERT\tfalse\tmath\.lua:(9[3-7]|10[5-7]): '
 SUITE = '49e4ca6561f82ea605908c5041ab5fad66ed9930fa0686675bd51b02767f18ad'
 LEFT_OUT = {
     'all.lua': 'runs the others', 'main.lua': 'tests the lua program', 'files.lua': 'tests io, which the game lacks',
@@ -52,38 +47,19 @@ end
 '''.replace('\n', ' ')
 
 
-def number(text):
-    try:
-        return float(text)
-    except ValueError:
-        return None
-
-
 def allowed(ours, game):
-    """Whether two lines differ only as docs/lua.md says they may."""
-    a, b = ours.decode('latin1').split('\t'), game.decode('latin1').split('\t')
-    if len(a) != len(b):
-        return False
-    loose = LAST_DIGIT.get(a[0], ())
-    for i, (x, y) in enumerate(zip(a, b)):
-        if x == y:
-            continue
-        p, q = number(x), number(y)
-        if i in loose and p is not None and q is not None and abs(p - q) <= 2e-6 * abs(q):
-            continue
-        # The original's printf stops at 17 digits and writes zeros after them.
-        long = re.compile(r'\d{18,}(\.\d*)?')
-        if long.search(y) and long.sub(lambda m: repr(float(m[0])), x) == long.sub(lambda m: repr(float(m[0])), y):
-            continue
-        return False
-    return True
+    """Whether two lines differ only as docs/lua.md says they may: the original's printf stops at 17 digits and writes zeros
+    after them."""
+    long = re.compile(r'\d{18,}(\.\d*)?')
+    a, b = (long.sub(lambda m: repr(float(m[0])), line.decode('latin1')) for line in (ours, game))
+    return a == b
 
 
 def compare(paths, probe, code):
     failed = 0
     for path in paths:
         bytecode, size = lua_diff.compare(probe, code, 'dump', str(path))
-        lines, count = lua_diff.compare(probe, code, 'run', str(path), leave_out=LAST_DIGIT_ASSERTS)
+        lines, count = lua_diff.compare(probe, code, 'run', str(path))
         wrong = [d for d in lines if not allowed(*d[1:])]
         for i, ours, game in bytecode + wrong[:12]:
             print('FAIL: %s line %d\n    ours %.200s\n    game %.200s' % (path.name, i, ours.decode('latin1'), game.decode('latin1')))

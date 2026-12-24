@@ -1,4 +1,4 @@
--- The only power a shipped script takes is a square. The last bit differs from the original's powf (docs/lua.md).
+-- The only power a shipped script takes is a square. The game's powf doesn't always give the nearest float.
 math.randomseed(7)
 for i = 1, 1500 do
   local x = (math.random() - 0.5) * 2 ^ math.random(-40, 40)

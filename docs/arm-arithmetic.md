@@ -34,6 +34,31 @@ Never a plain cast from a float to an integer: C++ leaves out-of-range values an
 **A division by a constant** may be a `vmul` by the reciprocal in the original. The two differ in the last place, so write
 what the instructions do.
 
+## Sines, angles and powers
+
+`sinf cosf tanf asinf acosf atanf atan2f expf logf log10f powf sinhf coshf tanhf` round their last digit in their own way in
+every C library, so a PC's give other numbers. **Call `f32_sin` and its like, `src/crt/float_math.h`,** which has all 14
+with their addresses. They give the original's bits for every input tried: the special values, denormals and NaNs, both
+sides of every limit their code compares with, and a million draws each (`tests/crt/test_float_math.py`; ten million, once,
+by hand).
+
+- **Checked on ARM64 and as x86-64**, the same million draws on both. The x86-64 build ran on a Mac through Rosetta, not on
+  a real PC. A new NaN has the other sign there, which an ARM64 machine never shows: hence each `canonical()` in the file.
+- **The PC's don't compile in the game's code.** The build puts `src/crt/no_pc_math.h` before every file of it, and a call
+  to one of them, or to another inexact one such as `hypotf` or `log2f`, stops with the name to call instead.
+- `floorf`, `ceilf`, `fmodf`, `sqrtf`, `fabsf`, `frexpf`, `ldexpf` and `modf` are exact, so the PC's are right.
+- The original's work in the caller's float mode and set `errno`. Ours need the game's float mode and set nothing: the only
+  code found that reads `errno` outside the C library is Lua's message for a file it can't open (0x1A34A8).
+- `powf` of a denormal answers as if it were 2^-154, not zero: a leftover of its scaling, which the game's mode defeats.
+
+**Where they come from.** By their constants the game's belong to ARM's own math library, which came with its compiler.
+ARM published six of them, `sinf cosf tanf expf logf powf`, in
+[optimized-routines](https://github.com/ARM-software/optimized-routines), MIT since commit 11253b0; most of their
+constants are the game's, but not all. Ours are written from the game's instructions, all 14.
+
+**Their tables** are worked out by `tools/math_tables.py` from what they hold (powers of 2, logarithms, 2/pi), and a test
+compares each with `code.bin`'s.
+
 ## Compares
 
 After `vcmpe` or `vcmp`, the condition decides what a NaN on either side does, and the compiler used both kinds:
