@@ -193,6 +193,14 @@ def reads_a_number_001EDF40(rng):
         yield from places(*shape)
 
 
+@differential(0x001EDF40, takes=["pointer", "u32"], returns="void", sources=SOURCES, additions=NUMBERS, glue=TYPES + """
+extern "C" void ours(List<Marked>* list, uint32_t index) { (*list)[index]; }""")
+def reads_place_minus_1_001EDF40(rng):
+    """What it leaves of the list. The answer isn't compared: the original's is a place before the block (FIX (A), docs/fixes.md)."""
+    for make, *_ in lists("msr::test::Marked", rows("Marked", lambda i, live: {"value": rng.randrange(1 << 32), "mark": i})):
+        yield Case(make(), 0xFFFFFFFF)
+
+
 @differential(0x001DBB64, takes=["pointer", "u32"], returns="pointer", sources=SOURCES, additions=NUMBERS, glue=TYPES + """
 extern "C" void* ours(List<Thing*>* list, uint32_t index) { return &(*list)[index]; }""")
 def reads_a_pointer_001DBB64(rng):

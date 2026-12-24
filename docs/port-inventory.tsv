@@ -4404,7 +4404,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001EDCD4	4				unknown	none	no evidence			
 001EDCD8	352	4			engine	weak	related code 0.80, strength 1.7: callers			
 001EDE38	264				gui	weak	related code 0.83, strength 1.9: callers, neighbors	src/game/base/list.h	resizes_numbers_001EDE38	
-001EDF40	264				gui	weak	related code 0.82, strength 2.3: callers, neighbors	src/game/base/list.h	reads_a_number_001EDF40	
+001EDF40	264				gui	weak	related code 0.82, strength 2.3: callers, neighbors	src/game/base/list.h	reads_a_number_001EDF40 reads_place_minus_1_001EDF40	
 001EE048	228				gui	weak	related code 0.90, strength 1.9: callers, neighbors, callees			
 001EE12C	292	12			unknown	none	no evidence			
 001EE250	172				gui	weak	related code 0.78, strength 1.7: callers, neighbors	src/game/base/list.h		

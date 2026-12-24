@@ -18,6 +18,10 @@ Most lists are made with a step of 10 and may grow on access (0x1287E4). Some ar
 - **Access past the end** (0x1EDF40, 279 callers). When the list allows it, the room grows in whole steps, empty elements
   fill it up to the one asked for, and the list is that long from then on. **So reading an element can change a list.** When it
   doesn't allow it, the answer is a place in the room past the end, with whatever is there.
+- **`list[-1]` empties a list that may grow on access.** The place is taken for one past the end, and the new count, place + 1, wraps
+  to 0 (0x1EE028): every element is destroyed, and the original answers with a place just before the block (ours with an empty
+  element that isn't in the list). A caller that looks for something and
+  uses "not found" (-1) as a place does this. A list that may not grow is left as it is.
 - **Copies, not moves.** When a list gets new room, each element is copied and its old one destroyed before the next is
   copied; then the old block is freed. A name's count goes up and down again, and a string's text is copied.
 - **Removing** destroys the element, then copies each later one down and destroys where it came from. The order is

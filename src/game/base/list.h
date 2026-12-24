@@ -1,5 +1,6 @@
 // The engine's list: a growing array, which most of its classes hold their things in. docs/lists.md.
 #pragma once
+#include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <new>
@@ -119,7 +120,8 @@ class List {
     }
 
     static T& nowhere() {
-        static T* const element = new T();
+        alignas(T) static std::byte place[sizeof(T)];
+        static T* const element = new (place) T();
         std::destroy_at(element);
         return *new (element) T();
     }
