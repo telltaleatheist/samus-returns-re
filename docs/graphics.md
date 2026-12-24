@@ -1,0 +1,195 @@
+# Graphics: how the game draws, and what our renderer needs
+
+*Metroid: Samus Returns*, USA v0. Addresses are in the decompressed `code.bin`, loaded at 0x100000. The code was read in a decompiler; the counts come
+from command lists captured in the emulator (`tools/gpu_capture.py`, docs/emulator.md). Function names are ours. "Own code" leaves out the 3DS's SDK, the
+C library, Lua and class registration, which are replaced or have their own stories (docs/startup.md, section 9).
+
+## In short
+
+- **To the title and file menus on screen: about 564 KB of own code** (538 KB without sound), with no 3D scene behind them. The top screen's 3D scene adds
+  271 KB, 235 of it loading the scenario and 36 drawing it.
+- **Graphics is a small part of that**: 85 KB for the menus, 29 KB more for the scene and its effects. The menus' own code and the game object are the bulk.
+- **The menus need very little of a renderer**: one vertex program, one combiner setup, three blends and four texture formats.
+- **Our renderer plugs in at two functions**: 0x5497F8, where the changed settings are written out of plain structs, and 0x54B044, which draws.
+- **A Link Between Worlds' (ALBW) renderer lacks, for this game**: pixel lighting, fog, smaller texture sizes, copies of raw bytes, and this game's vertex programs.
+  The menus need only the last of these, and only one program.
+
+## One frame
+
+The frame function 0x1099AC calls the draw, 0x112B80, once per logic step, in three parts:
+
+| part | what it does |
+|---|---|
+| 0x12BAB0 | keeps `dt`, frees what was let go (0x13FE40), gets each pass ready (0x154E34) |
+| 0x12BA84 | first settings (0x13F084), what the camera sees of a list the renderer keeps (0x156564; which list wasn't identified), then draws each pass (0x154D9C, 0x1740C4) |
+| 0x12BB0C | shows the frame through the limiter (0x13FDC4; docs/timing.md) |
+
+**The scene** (0x12AF00, at +0x214 of the renderer at `*0x76F360`) holds five passes with room for 2048, 2048, 256, 128 and 64 objects. A pass has a camera, a
+list of objects and a kind that draws it:
+
+- **The 3D kind** (0x582C3C, 0x590608): drops objects the camera can't see (0x5827F4), sorts the rest into lights (as it seems: they go to 0x54C2F0) and things to draw (0x58F8CC), draws them
+  (0x58F59C), then the post effects (0x58FEF8, 0x590140).
+- **The flat kind** (0x582A6C, 0x58F2C4): draws its objects in order, for the menus and the HUD.
+
+**An object becomes items** (0x5893F8). An item has a kind, a sort key, and a mark for solid or see-through:
+
+| object | item | drawn by |
+|---|---|---|
+| 0x2 | a model's mesh, one item each | 0x58B4EC, 0x58A9F8 |
+| 0x20 | two sorts of effect | not read |
+| 0x80 | a text | 0x58B7D0 |
+| 0x100 | a picture (sprite) | 0x58BFA0 |
+| 0x200 | not identified | not read |
+
+Solid meshes are sorted by a key (0x58C9F4, 0x58C440) so the same material and mesh come together: 0x58B4EC sets a material or a mesh only when it changes.
+Which object belongs to which file is still to be read.
+
+**A material** is set by 0x58B8DC: its vertex program (0x1750BC), textures, render state, colors for lighting and combiner, and the program's switches and numbers.
+The first time, it writes its textures and its render state as graphics commands and keeps them (0x54BACC, 0x54BB9C); later draws copy them. **The game makes these
+from its own plain settings**, so ours never has to read commands back.
+
+**A draw** goes through 0x5899DC: it writes the settings that changed (0x5497F8), then draws (0x54B044). With 3D on (0x152C54) it draws twice, once per eye. When the next mesh
+is the same as the last, 0x58B4EC changes only the matrix and draws again, without 0x5497F8.
+
+**The screens.** The top picture is drawn into one buffer per eye, 400x240, and the post effects use smaller pictures: 3 full size, 2 half, 5 quarter and 3
+eighth. The chip's copy engine makes the smaller sizes. Then both eyes are copied out, and the bottom screen is drawn into the first eye's buffer and copied out.
+
+**Stereoscopic 3D is left out of ours**: 0x152C54 answers no. In the captures both eyes get the same number of scene draws, so ours makes about half of them.
+
+## Where our renderer plugs in
+
+Decision #1084: the game's code tells the renderer what it draws, in its own terms.
+
+- **Settings are plain values until 0x5497F8.** The setters (0x1707C8 to 0x171FFF, 0x549B20 to 0x54AB18) only store a value and mark its group as changed. The groups are at
+  0x70B094 (what changed), 0x777628 (render state), 0x79FA68 (combiner) and 0x79FB7C (lighting tables).
+- **So tell the renderer there**: at 0x5497F8 hand it the changed groups as values, and at 0x54B044 the draw. That is two places instead of the 46 functions
+  known to write commands.
+- **A vertex program's numbers have ids**, looked up when the program is chosen (0x1750BC, 0x1BDCCC): matrices (0x19395C), rows (0x1B4D24, 0x1B4DB8), switches
+  (0x1B4CF0). Told by id, they need no register numbers.
+- **Fills and copies** go through the same request queue as command lists (0x1AE170) and are told on their own.
+- **One way around it**: for a sprite, when 0x549D98 answers 2, 0x58BFA0 calls the parts of 0x5497F8 and the draw's inner function (0x54AF38) itself. It needs telling too.
+- **0x54B044 with 1 repeats the last draw's commands.** Told as the same draw with the settings as they are now.
+
+**Settings written only in part.** Commands can change some bytes of a register and leave the rest. In the captures that happens to 25 registers, among them: which texture units
+are on (0x080), fog with the combiner's buffer (0x0E0), blending (0x100), the alpha test (0x104), and what is read and written of color and depth (0x112 to 0x115). When a material's
+kept render state is used, the depth range (0x5C6A80), the depth and color masks (0x5C6EAC) and the blend rule are written after it. Told from the structs at 0x5497F8 each group is
+whole, so the renderer has no halves to put together. The tests that compare with the original's commands must apply the byte masks.
+
+## What the captures use
+
+One whole frame each. Draws are counted for both eyes, as the original sends them.
+
+| | title | file screen | a file's menu | opening | in play | after walking |
+|---|---:|---:|---:|---:|---:|---:|
+| draws | 78 | 105 | 109 | 161 | 228 | 238 |
+| of them: scene | 58 | 58 | 58 | 136 | 182 | 192 |
+| of them: menus and HUD | 18 | 45 | 49 | 23 | 44 | 44 |
+| of them: mixing the effects in | 2 | 2 | 2 | 2 | 2 | 2 |
+| corners in the scene | 87,774 | 87,774 | 87,774 | 46,782 | 54,600 | 57,522 |
+| draws that use lighting | 42 | 42 | 42 | 90 | 154 | 166 |
+| of them with highlights | 12 | 12 | 12 | 76 | 140 | 152 |
+
+The top screen shows the same 3D scene behind the title and the file screens. "In play" includes the map on the bottom screen, which was still empty.
+
+| feature | used |
+|---|---|
+| vertex programs | 7 scene, 1 menu, 1 mixing. No geometry program |
+| combiner | 11 setups in the scene, 1 in the menus, 1 for mixing; 1 to 6 stages |
+| lighting | always 1 light, with tables for highlights; no bump map, no shadow |
+| fog | on every scene draw, with a table |
+| textures | up to 3 at once, all flat; ETC1, ETC1 with alpha, RGBA8, gray and gray with alpha; up to 6 smaller sizes; repeat, edge and (mixing only) border |
+| blending | 3 rules: replace, normal see-through, add |
+| depth | tested on scene draws; not used by the menus |
+| alpha test, stencil, logic operations | never |
+| per frame | 3 fills, 9 copies, 6 copies of raw bytes, 15 command lists |
+
+**These are six frames near the start.** A feature missing here may be used later (water, bosses, special effects): the library code can write shadows, for example (0x5C6F54).
+
+**The menus alone** use: 1 program of 21 instructions; 1 combiner setup; the 3 blends; RGBA8, gray, gray with alpha and, for 4 draws, ETC1; no depth, fog or lighting colors.
+
+**The 55 shader files** (read by 0x1129E8) hold one vertex program each and **29 different ones**. The 50 for materials begin with the same 75 instructions, a shared set of helpers.
+Without that start, the 29 come to 2,041 instructions, 21 to 127 each. They use no instruction that ALBW's shader reader lacks (LIT, EMIT, SETEMIT).
+
+## Against ALBW's renderer
+
+As of 2026-12-23, read only.
+
+| needed here | ALBW |
+|---|---|
+| draws told in plain terms | has it: `draw_record` covers every setting in the table above |
+| combiner, all stages | has it, in one pixel shader |
+| blending, depth, fills | has it |
+| scaled copies | has them |
+| texture formats | reads all of them |
+| **pixel lighting** | a reference in C++, not in the renderer: counted as "not drawn" |
+| **fog** | told, not drawn |
+| **smaller texture sizes** | told, not used |
+| **texture border** | drawn as the edge; here only the 2 mixing draws |
+| **copies of raw bytes** | left out; 6 per frame here, for the effects |
+| **models with joints, their vertex programs** | none drawn yet; two programs have a stand-in, and both are ALBW's own game's |
+| **the bottom screen** | drawn into its own buffer, not shown |
+
+**What waits for the license check.** Four parts of ALBW's renderer were written with GPL code at hand, and MSR may not use them until each is checked (note #1078):
+
+| part | what depends on it |
+|---|---|
+| texture | **the menus**, for ETC1. The other three formats they use are plain bytes in a tiled order |
+| combiner | **the menus**, for one setup, and the scene |
+| lighting | the scene |
+| shader | only a tool that reads or runs the original's programs, for tests; not the menus |
+
+`draw_record.h` includes the first three, so it can't be taken over alone. The menus' single combiner setup and four formats are small enough to write fresh from public
+descriptions, if the check takes long.
+
+## How far the menus are
+
+A start-up trace lists every function in the order it first ran. A second one, of everything the first had not reached, went on through the title and the file
+screens. **Up to the title nothing new ran.** The file screen then added 77 functions (35 KB), a file's own menu 47 (24 KB).
+
+| own code, not ported yet | KB |
+|---|---:|
+| the menus: their system 80, their screens 149 | 229 |
+| the game object 63, tunables 22, script host 10 | 95 |
+| graphics: set-up and shader files 51, the menus' share of the draw 23 | 74 |
+| first run in frame 2 or later | 56 |
+| pools 31, the loading screen 21, the rest of frame 1 25 | 77 |
+| sound | 26 |
+| files, memory, input | 8 |
+| **title and file menus, no 3D scene** | **564** |
+| loading the scenario 235, drawing it 36 | 271 |
+| **with the 3D scene** | **836** |
+
+- Not in the table: class registration (1,017 KB, replaced by MSR-33), SDK and C library (108 KB), Lua (70 KB); and the file screens' own 59 KB, which come after the title.
+- docs/startup.md said about 490 KB. This one adds what first runs after frame 1, and the rest of frame 1.
+- It is an upper limit: whole functions are counted, and some of the pools, the loading screen and the later frames serve only the scene.
+- The menus' share of the draw follows direct calls plus the two item drawers; calls through tables could move a few KB either way.
+- The table sorts by when a function first ran, the stories below by what it does, so their graphics figures differ a little.
+
+## Proposed stories
+
+Sizes are own code that start-up reaches, with no overlap. "ALBW" is SDK code with the same bytes there.
+
+| # | story | KB | needs |
+|---|---|---:|---|
+| 1 | The license check of ALBW's combiner, texture and lighting parts, and what is written fresh instead | - | - |
+| 2 | The settings layer: setters, 0x5497F8, a program's numbers, told to the renderer | 22, and 5 ALBW | 1 |
+| 3 | Set-up: the device, the screens' buffers, the scene and its passes | 43, and 23 ALBW | 2 |
+| 4 | The shader files read from the player's copy, and the menus' and the mixing program written for ours | 5 | 2 |
+| 5 | Flat passes: pictures and text on both screens. **The first menu picture**, once the menus' own code runs | 16, and 2 ALBW | 3, 4 |
+| 6 | The renderer: one light with its tables, fog, smaller texture sizes, texture border | ours | 1 |
+| 7 | Models: visibility, lights, sorting, materials, meshes | 24 | 3, 6 |
+| 8 | The 27 other vertex programs, on the shared start | 1,987 instructions | 4 |
+| 9 | Post effects: smaller pictures, mixing, raw copies | 4 | 7 |
+| 10 | The rest of the engine's drawing that start-up doesn't reach: effects, animation, special materials | up to 303 | 7; cut later |
+
+- **Stories 2 to 5 can be tested before any menu code runs**: call the functions in Unicorn, compare the commands with what was told.
+- **Story 8 is for the lead to decide**: write the programs by hand, or turn the player's own files into our shaders when the game starts. By hand fits "native, no generated source"
+  (#1084), and the shared start makes it smaller than 55 files sound. By hand is what this document assumes.
+
+## Not checked
+
+- What each pass is for, and the kinds of effect behind object 0x20 and 0x200.
+- Whether the alpha test, stencil, shadows, cube textures or more than one light are used later in the game.
+- The full map with explored rooms, water, bosses, cutscenes.
+- How a picture's colors compare with a console's: the emulator's renderer stands in for one.
+- `dt` inside the draw (docs/timing.md): each place still has to move out or be kept per step.

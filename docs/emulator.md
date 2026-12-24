@@ -34,7 +34,7 @@ The environment, on every command:
 
 | variable | value |
 |---|---|
-| `ALBW_EMU` | the built `azahar` executable |
+| `ALBW_EMU` | the patched `azahar` ALBW built, not the released one, which has no offscreen mode |
 | `ALBW_EMU_HOME` | **our own** home folder, never ALBW's |
 | `ALBW_DUMP` | the decrypted dump of Samus Returns, read only |
 | `QT_PLUGIN_PATH` | the plugins of the Qt it was built with |
@@ -74,6 +74,9 @@ emu_probe.py stop
   every frame makes the emulated frames longer (mostly 83 ms and up, instead of 33).
 - **Reading the clock**: the clock object is at `*0x76F368`, and `dt` is at +0x28 (docs/timing.md).
 - **A new game** needs no save.
+- **The graphics commands** of whole frames: `tools/gpu_capture.py save <folder>` while the emulator runs, then `count`. It stops at the request queue
+  (0x1AE170) and once a frame (0x156450). `ALBW_TOOLS` names the folder of ALBW's `emu_probe.py`. What was found is in docs/graphics.md.
+- **The home may hold a save** from an earlier run. The title's first taps then open that file's menu, not a new game.
 
 ## What doesn't, or wasn't tried
 
@@ -82,7 +85,6 @@ emu_probe.py stop
   the debugger, as every boot does; not checked.
 - **Every screenshot with one frame drawn in 60**: some came out blank or in one flat color. Take another, or draw every frame.
 - **Real timing**: the emulator doesn't time a 3DS's processor and graphics, so it can't show where the original slows down. That needs a console.
-- **The graphics commands** the game sends (which GPU features it uses) were not captured yet.
 
 ## Checked (2026-12-24)
 
