@@ -1,0 +1,192 @@
+# Timing: how fast the game runs, and how ours should
+
+*Metroid: Samus Returns*, USA v0. Addresses are in the decompressed `code.bin`, loaded at 0x100000. Everything here was
+read in the code; nothing was measured on a console. Function names are ours unless they are the game's class names.
+
+## Decision (2026-12-24)
+
+1. **Logic runs in fixed steps of 1/30 s, and the game is handed exactly 1/30 as its `dt`.** Steps are owed from the
+   display's clock, as in A Link Between Worlds (ALBW).
+2. **On faster screens the finished picture is shown again.** The game's draw pass is not run a second time.
+3. **In-between drawing is a later upgrade, off by default.** It needs the work listed under "In-between drawing".
+4. **Mark it FIX (A)**: a measured step becomes a fixed one, because the 3DS's timer and sleep are gone.
+
+The code allows it. The game reads its time in one place, draws once per logic step, and already treats 1/30 s as its
+nominal step: 0x1408F0 returns the constant 1/30, and the collision code uses it whatever the measured `dt` is.
+Raising the logic rate is not recommended: results depend on the step size (see "Where a constant step differs").
+
+After a stall, at most 100 ms (3 steps) is owed; the rest is dropped. ALBW allows 250 ms, but 100 ms is this game's own limit.
+
+## What the original does
+
+One main thread repeats: measure time, read input, logic, draw, present, wait (frame function 0x1099AC).
+
+| what | where |
+|---|---|
+| measure `dt` | 0x13C608: `dt = min(elapsed, 0.1 s) * game speed` |
+| the cap | 0.1 at 0x13C724; 1/30 at 0x13C720 instead if the "FixedStepTime" flag (clock+0x38) is on |
+| one-shot override | clock+0x2C replaces `dt` once, not multiplied by the speed; used after HOME (0x112FA4) |
+| wait | 0x156450: present and wait for the vblank (0x171DF8), then sleep until 33 whole ms after the last stamp |
+
+"FixedStepTime" only lowers the cap; it does not make the step fixed. Its name occurs once in the card image, in a debug menu
+script. `SetFramerate`, which could change the rate, does not occur in a raw byte search (compressed data would be missed).
+
+**Is it really 33 ms in play?** The limiter is `if (d < 33) sleep(33 - d)`, on every normal frame, and no shipped script was
+found that changes it. So 33 ms is the shortest frame, not a promise. A model of that code against the 3DS's 59.83 Hz screen gives:
+
+| work per frame | frame | rate |
+|---|---|---|
+| under one refresh | 33.00 ms | 30.30 fps |
+| one to two refreshes | 33.43 ms | 29.92 fps |
+| two to three refreshes | 50.14 ms | 19.9 fps |
+
+How often real scenes fall in each row is **not checked**: it needs a console or an emulator that times the hardware well.
+
+**Float mode:** 0x142210 writes 0x03000000 to the FPSCR (the VMSR at 0x142214): denormals flush to zero, NaNs become the default NaN,
+rounding is to nearest. It is the only VMSR FPSCR found, and it is reached from the thread wrapper (0x15B964). This is the same as ALBW.
+
+## Where `dt` goes
+
+### Order inside a step
+
+1. Clock tick (0x13C608), then the fades (0x145D28) and the fog and light blends (0x14B698).
+2. **Input** (0x1136C4): once per frame, before the logic. Buttons and touch take only the latest sample, and presses are found by
+   comparing it with the previous read (0x5234B4, 0x5231C8). A tap shorter than a frame can be missed.
+3. Game update (0x10C688), which in play is 0x2513FC: Lua's scheduler, the play-time clock, cutscenes, then the entities (0x26DBD4).
+4. Entities: Samus first, then the camera, then the rest. The rest get `dt * factor`, a slow-motion factor per entity (0x5E315C).
+5. Draw (0x112B80), with the same `dt`.
+
+An entity (0x19B850) calls each component's `Update(dt)` (vtable +0x54). A component with a period (+0x10) is only called when at
+least one period has built up, with a whole number of periods as its `dt`.
+
+### Who uses it, and how
+
+| part | use of `dt` | where |
+|---|---|---|
+| Samus's movement | seconds. `pos += v*dt + a*dt*dt/2`, then `v += a*dt`: exact under constant acceleration, at any step | 0x32A6BC, 0x345E24, 0x2C6478 |
+| damping | `v -= v * min(k*dt, 1)`: depends on the step size | 0x344458 |
+| collision | one swept move per step, no smaller time steps; a loop over contacts uses up the remaining time | 0x5432A8 |
+| pushing out of walls | limited by the constant 1/30 from 0x1408F0, not by `dt` alone | 0x543E5C |
+| enemy movement | `dt`, and the animation's root motion between t and t+dt | 0x2B9BAC, 0x2BACF0, 0x5B3938 |
+| AI and attacks | timers in seconds | 0x25B630, 0x3AF0FC, 0x3BD9BC, 0x43498C |
+| behavior trees | no `dt` argument (vtable +0x28); they choose once per update | |
+| timer component | seconds; keeps the remainder and can fire more than once | 0x2E032C |
+| Lua waits (`AddSF`, `AddPSF`, `AddGUISF`) | seconds of game time, slowed with slow motion; fire on the first step at or after the time; the remainder is dropped | 0x3E0F28 |
+| animation | seconds, no snapping to whole frames | 0x2D0620 |
+| cutscenes | seconds, but snap to 30 fps frames in a listed set; events fire on every frame number passed | 0x1BAB74, 0x1D7C70, 0x1EAFA0 |
+| camera shake | seconds, with `dt` capped at 1/30 | 0x2D4968 |
+| one amiibo screen | counts by 1/30 per call, ignoring `dt` | 0x49DFDC |
+
+I looked for whole-frame counters in 193 update functions of components, attacks and states, by pattern. The increments in the
+Omega, Queen roar, Ramulken rush, triple charge and vortex code (0x317BF0, 0x2F601C, 0x36D7D0, 0x370ED0, 0x447270) sit behind
+conditions, so they appear to count shots or phases, not frames. Functions they call were not covered.
+
+### Everything found that reads the clock or the game speed
+
+The list follows literal loads of the clock pointer (0x76F368). A read through a pointer passed along could be missing.
+
+**The measured `dt` (clock+0x28), read directly:**
+
+| reader | what it is for |
+|---|---|
+| 0x1099AC | the frame function, which passes it on |
+| 0x2C6478, 0x33CCE4, 0x2B9BAC, 0x2BACF0 | Samus, morph ball and enemy movement: a distance divided by `dt` to get a speed |
+| 0x145920, 0x145D28, 0x15E008, 0x15F8F4 | sub-area changes |
+| 0x2D4EE0, 0x336430, 0x419D38 | free, Metroid and Manic Miner Bot cameras |
+| 0x5E1498 | an animation track, advanced in pieces of at most `dt` |
+| 0x273858, 0x2D70F4, 0x27398C | blur fades (the last not identified) |
+| 0x1B9958, 0x585974, 0x590140, 0x590E24 | particles, a light or material value, post effects: **in the draw pass** |
+| 0x114118, 0x13DE88, 0x15660C | loading |
+
+**Raw elapsed time (0x12C7F8), without the cap or the game speed:** the frame function; slow motion's easing and length (0x10C688);
+the play-time clock (0x2513FC, 0x2A68DC, at most 1 s per frame); 0x2729B4 (not read).
+
+**Total game time (clock+0x24):** GUI repeat (0x1381B0), input event stamps (0x121FD8, 0x135BF4), minimum intervals (0x16C948, 0x1B1CA8),
+0x1C86C4 and 0x1C87E0, a Lua getter (0x229834).
+
+**Seconds since start (0x1BD4FC):** 0x116450, 0x130790 (result unused), 0x120964 (rain and fog), 0x14B090 and 0x33715C (Metroid camera),
+0x1A62A8 and 0x1A63CC (not identified), 0x2B2D1C, 0x2B3178 and 0x2B348C (camera easing), 0x3AAE4C (when a model was last visible).
+**Milliseconds (0x17AB90):** the limiter, and an overlay fade in the draw pass (0x58C820).
+
+**The tick counter (0x7049FC):** 0x1B9958, 0x1D3B78 and 0x590E24 (effects), 0x1EBF04 (collision transforms), 0x1F4978 (radar).
+
+**Game speed (game+0x374):** 0x1099AC and 0x10C688 apply and ease it. 0x126DE4 (GUI), 0x1255F8, 0x2EB3B0 (camera) and 0x301174 (abilities) divide it
+back out, so slow motion does not affect them. 0x2D4EE0 and 0x2D54F8 (free camera) store it. It is set from 0x10D6B8, 0x130790, 0x1809DC,
+0x26C6BC and 0x26DB9C, and saved or restored at 0x26BEE0, 0x26CD94 and 0x15197C.
+
+## Where a constant step differs
+
+| place | original | ours at 1/30 | noticeable? |
+|---|---|---|---|
+| steps per second | 30.30 or 29.92 | 30 | No. Game time follows real time in both; the step differs by 1% or less |
+| jump arc | exact at any step under constant acceleration | same | No. Letting go of jump and speed limits still take effect on step edges |
+| damping, k = 5, after 0.25 s (0x344458) | 25.5% of the speed left | 25.5% | No |
+| the same on slow frames | 23.7% at 50 ms steps, 17.7% at 100 ms | 25.5% | Hardly; it only happened during slowdown |
+| a 0.5 s Lua wait (0x3E0F28) | 16 steps (0.528 s) or 15 (0.501 s) | 16 steps (0.533 s) | No, at most one step |
+| slow frames, up to 100 ms | one long step: longer collision sweeps, input read less often | several normal steps, or none owed | **Yes**: smoother and quicker to respond in heavy scenes |
+| frames over 100 ms | game time is lost | lost beyond our own stall limit | Only as a short hitch |
+| pushing out of walls (0x543E5C) | limit fixed at 1/30, step varies | limit and step agree | No |
+| random rolls | one set per step, so the count varies with load | steady count | No. The original's sequence already varies from run to run on this point |
+
+The 0.5 s row shows a trap: at exactly 1/30, waits that are whole numbers of steps land on the edge, and float rounding decides whether
+they take one more step. In a simple float model, 226 of the 300 waits from 1 to 300 steps take the extra one. It is
+deterministic and never more than one step, so it should be left alone, not "fixed".
+
+## Does ALBW's clock fit?
+
+**Clock at the game's own wait: yes.** 0x156450 is the only frame limiter, once per loop, after the draw. Our wait goes there and replaces both
+the vblank wait and the 33 ms sleep. The 33 ms itself must go: a 33 ms rule and 33.33 ms steps would drift apart. The loading thread has
+its own wait (60 ms) and needs separate handling.
+
+**Time counted from steps, never wall time: yes.** All game time comes through 0x19E1E8, one of a few places that read the system
+tick; the others found are sound, NFC and SDK code. Three details:
+
+- That function returns whole microseconds, so a counted tick would give 0.033333, not 1/30. Set the step to exactly 1/30 inside 0x13C608,
+  before the game speed is applied. Do not use the clock's own override for this: it skips the game speed and would break slow motion.
+- 0x13C608 repeats until a whole millisecond has passed, so the counted tick must move before it is called, or it never returns.
+- The readers of raw and total seconds then follow the steps too, which is what we want.
+
+**Threads (compare ALBW #870).** Lower priority numbers run first.
+
+| thread | priority, core | can it affect game state? |
+|---|---|---|
+| main (0x108E1C) | 0x30, 0 | yes: all the logic |
+| pack loader (0x13B8CC) | 0x22, 0 | yes: when a load finishes, and a callback it runs itself (0x151674) |
+| loading screen (0x15660C) | 0x22, 0 | yes: it ticks the **same clock** and turns the FixedStep flag off and on around it |
+| save data (0x11FB38) | 0x22, 0 | when a save finishes |
+| NFC (0x16DE44) | 0x30, default core | amiibo results only |
+| 4 sound streams (0x59BA84) | 0x24, 0 | not checked: only if the game asks whether a sound is still playing |
+| sound (0x59B9F8, 0x59BB00) | 0x22 and 0x28, 1 | same |
+| GPU interrupts (0x1E2CE8) | 0x1A, default core | releases the vblank wait |
+
+The main thread's and the GPU thread's priorities come from the earlier survey; the others were re-read where each thread is created. The first
+three need a fixed order for repeatable runs. ALBW's one-core, strict-priority scheme fits those on core 0. A scenario load resets the
+clock (0x1D08EC), so loading time does not leak into the first step.
+
+## In-between drawing
+
+Running the game's draw pass twice per step is not safe:
+
+- Particles advance while being rendered (0x1B9958). They and 0x1D3B78 are guarded by the tick counter, so a second draw does not move them.
+- Other things are not guarded: the light or material value (0x585974) and the post-effect timer (0x590E24) advance on every draw.
+- Drawing also flips buffers and frees objects (0x156450, 0x13FE40).
+- **Logic may depend on drawing.** An entity can stay asleep until its model's flag at +0xEC changes (0x19B850), and 0x3AAE4C uses the same flag to
+  note when a model was last visible. Whether the draw pass writes that flag was not found.
+
+An optional interpolated mode would need:
+
+1. The previous and current step's transforms for entities, bones, attached objects and the camera.
+2. The same for particles, texture scrolling, material and light values, fog, and moving GUI parts.
+3. Shader constants that logic writes straight to the renderer (0x13D93C) held per step.
+4. The draw's own time advanced once per step, apart from rendering.
+5. No blending across teleports, camera cuts, sub-area changes, spawns or cutscene cuts.
+6. One more step of delay, about 33 ms, since it shows the time between two finished steps.
+
+## Not checked
+
+- Frame times on real hardware, and which scenes slow down.
+- Which components set an update period, and the values.
+- What writes the visibility flag at +0xEC.
+- Whether the draw pass uses the random generator outside effects, and where the generator is seeded.
+- Whether game logic waits on sound playback.
+- Whole-frame counters outside the 193 functions scanned.
