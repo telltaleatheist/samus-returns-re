@@ -1,0 +1,244 @@
+# The menus: how they are built, and what the title screen needs
+
+*Metroid: Samus Returns*, USA v0. Addresses are in the decompressed `code.bin`, loaded at 0x100000; sizes are in bytes, KB are 1,024. Names are
+ours unless quoted. This is the map made before porting (MSR-56). Nothing here is ported.
+
+## In short
+
+- **The menus are a tree of widgets**, as in Flash: containers, sprites and labels, each placed relative to its parent. The toolkit is the studio's own.
+  It is not Nintendo's layout library, so A Link Between Worlds' (ALBW) menu code doesn't help (section 7).
+- **Scripts make the widgets, C++ drives them.** A script lists a screen's parts with their places and pictures. The C++ of that screen then finds
+  each part by name and does everything else: its states, its buttons, its movement.
+- **Which screen a widget is on is one number**, its own or the nearest parent's that has one. It is set in few places, all listed in section 4.
+- **The toolkit is small, the screens are large.** Widgets, text and their manager are about 180 KB of the 1,009 KB; the pause menu alone is 358 KB and
+  the main menu 264 KB.
+- **For the title and the file menu: about 206 KB** of the menus' own code, 92 of it toolkit, on top of the engine parts in docs/graphics.md.
+- **The first screen to aim for is the loading screen**: seven widgets, no text, nearly all of it made by its script (section 8).
+
+**How it was found.** The functions named here were read as decompiled C, except where "Not checked" says otherwise. The game's own compiled scripts
+were run in our Lua with stand-ins that print each call; that gave the widget counts. "Ran" sizes come from the two start-up traces of docs/graphics.md.
+
+## 1. The manager
+
+One object, at `*0x76F32C` (made at 0x111784, started at 0x111428). It keeps:
+
+| at | what |
+|---|---|
+| +0x00, +0x04, +0x08 | the five stages (section 4), 0x3C bytes each; their names; how many (0x44C880) |
+| +0x1C | the root container, "Root" |
+| +0x24, +0x3C | the list of widgets being drawn anew, and the one being filled |
+| +0x78 | the timed work that widgets ask for (0x13AD90) |
+| +0x88 | the loaded fonts, one table per stage number (0x44C79C) |
+| +0x164 | the fonts' names (0x44C3A8) |
+| +0x190 | the tables of symbols (0x44A0FC) |
+| +0x270 | the widget with the focus |
+
+**Its step** (0x126DE4, once per step of the game):
+
+1. undoes slow motion: `dt` is divided by the game's speed, so menus keep their pace
+2. tells the scripts when the input device changed
+3. the input (0x1381B0, section 5), unless a cutscene or a change of screen holds it
+4. the timed work
+5. takes the list of widgets to draw anew, sorts it by depth (+0xDC, +0xD8) and calls each one's redraw (+0x2C)
+
+A widget enters that list through 0x1C9F88, once, however many of its properties changed. The widgets' own step (+0x28) runs down the tree from the root.
+
+## 2. The widgets
+
+Each is a class the engine knows by name (docs/reflection.md), so a script can ask for one by its name.
+
+| class | table | what it is |
+|---|---|---|
+| `CDisplayObject` | 0x6E513C | the base: place, size, color, name, parent. 0xF4 bytes (0x1AFE48) |
+| `CDisplayObjectContainer` | 0x6E5548 | holds others |
+| `CSprite` | 0x6E5FF8 | one picture from a sheet |
+| `CText`, `CLabel` | 0x6E5CA0, 0x6E5DAC | text on one line; text with lines, pages and symbols |
+| `CButton`, `CList`, `CSpriteGrid` | 0x6E5EBC, 0x6E5B7C, 0x6E4DB8 | as named |
+| `CScene3D`, `CModel3D` | 0x6E6354, 0x6E6240 | a model shown in a menu |
+| `CHUD`, `CMinimap`, `CMetroidRadar` | 0x6E5A5C, 0x6E6120, - | parts of the lower screen in play |
+| `CLowerScreenMenu` | 0x6E5248 | **the main menu** (0x1314 bytes, made at 0x4E437C) |
+| `CIngameMenu` | 0x6E4C98 | **the pause menu** |
+
+**Place.** Units are parts of the screen: 0 to 1 across, 0 to 1 down. A widget has its own values and the ones worked out from its parents. When a parent moves,
+the ones below are marked out of date (+0xEB) and worked out when next asked for (0x1AFABC, 0x1D8ACC): places add, colors multiply, on and visible need every
+parent to be so.
+
+| own | worked out | what |
+|---|---|---|
+| +0x48, +0x4C | +0x08, +0x0C | which edge or middle X and Y mean |
+| +0x50, +0x54 | +0x10, +0x14 | X, Y |
+| +0x58 | +0x18 | angle |
+| +0x5C, +0x60 | +0x1C, +0x20 | size |
+| +0x64, +0x68 | +0x24, +0x28 | scale |
+| +0x6C | +0x2C | depth |
+| +0x70 to +0x7C | +0x30 to +0x3C | color with alpha |
+| +0x80 | +0x40 | stage number; 0x7FFFFFFF means the parent's |
+| +0x84, +0x85, +0x86 | +0x44, +0x45, +0x46 | on, visible, in the tree |
+
+Also: event handlers +0x88, running effects (fades, moves, blinks) +0xB8, parent +0xC8, name +0xD0, focus number +0xD4, the shape that takes touches +0xE4.
+
+**The virtual functions that matter:**
+
+| slot | base | what |
+|---|---|---|
+| +0x28 | 0x4A8408 | step |
+| +0x2C | 0x4A83E4 | drawn anew: hand its item to the renderer again |
+| +0x34 | 0x4A567C | read a property by name |
+| +0x44, +0x48, +0x4C, +0x50 | 0x4A60C8, 0x4A6008, 0x4A6480, 0x4A6EE0 | set one by name: yes or no, whole number, number, text |
+| +0x54 | 0x4A7010 | call one of its functions by name, from a script |
+| +0x5C | 0x4A6D18 | its stage changed |
+| +0x6C | 0x4A84C8 | an event, passed on to one of the slots +0x78 to +0xE4 |
+| +0xF4 | 0x4A8194 | what lies under a touch |
+
+## 3. How a screen is made
+
+1. At start the manager loads `gui/scripts/guimanager.lua` and calls its `main`. That names the pictures (`AddSpriteSheetItem`: a sheet's texture and a
+   rectangle), the touch shapes and the fonts, and makes the loading screen, the message box and the cutscene's labels.
+2. A screen is one script, called a composition. `CreateCompInstanceEx(name, script, properties)` (0x2352B0, 0x44A7FC) loads `gui/scripts/<script>.lua` and
+   calls its `Create(name, properties)` (0x44C0A8), which gives back the top widget.
+3. `Create` is a long list of `CreateDisplayObjectEx(name, class, properties)` (0x236B5C): 0x44B290 makes the class by name, and 0x18CE4C sets the properties.
+4. The C++ of the screen finds the parts it drives by name (0x4F1108) and keeps them. **The names are what ties the two together**: a missing one is a missing part.
+
+| screen | its C++ | widgets its script makes |
+|---|---|---:|
+| loading, both screens | none of its own | 7 |
+| title, files, options, gallery | `CLowerScreenMenu`, 0x4B2FA0 | 253: 184 sprites, 49 labels, 20 containers |
+| pause menu, map and HUD | `CIngameMenu`, 0x45648C | 430: 357 sprites, 33 texts and labels, 39 containers, the HUD |
+
+The C++ makes more by hand, all of the title's upper screen among them: the logo, its flare, the copyright line (0x4B2FA0).
+
+**Two menus in one place.** The normal title screen is made at 0x2AE68C. 0x2AE31C makes the developers' menu instead, from scripts alone (docs/discoveries.md).
+The scripts' own menu classes (`menu`, `menu_root`, `msemenu`) serve that one; the player's menus don't use them.
+
+### States
+
+Both big menus are state machines with the same shape. The main menu has **50 states**, the pause menu **30**. A state is 11 functions, some empty (0x4BFD6C):
+enter, leave, three kinds of step (at rest, coming in, going out), two for
+buttons, and one for each of the four rows a menu can have (0x4C8994). Changing: 0x49E630 for the pause menu; the main menu's step is 0x4E3B60.
+
+## 4. Which screen a widget is on
+
+**A stage** is a name, a number, on or off, a camera, and its screen's width and height (made at 0x127068 and 0x13AB78, all five in 0x111428). The number is
+the pass of the renderer that draws it (docs/graphics.md). Pass 0 is the 3D scene.
+
+| stage | number | drawn on | room for |
+|---|---:|---|---:|
+| "Up" | 2 | upper | 256 items |
+| "Down" | 1 | lower | 2,048 |
+| "LoadingUp" | 3 | upper | 128 |
+| "LoadingDn" | 4 | lower | 64 |
+| "SystemErrorMessageScene" | 1 | lower | shares "Down"'s |
+
+The two loading passes are made switched off (0x12AF00). Touches only ever look at the first stage with number 1 (0x1381B0).
+
+**Everything that sets it.** C++ calls 0x4A609C with the number. A script gives `StageID`, a stage's name (0x4A6EE0). Every direct call to 0x4A609C is in
+this table, and in the menus' code I found no other write to a widget's +0x80.
+
+| who | upper | lower |
+|---|---|---|
+| title and files (0x2AE68C, 0x4B2FA0) | game logo, its flare, copyright line; the gallery's pictures, frames, transitions and label; a black fade | the root, so everything else; one label of the gallery |
+| gallery (0x4AFC08, 0x4B08CC, 0x4B0A00, 0x4B0B34, 0x4DED74) | pictures, padlock, circles, bars, flare | - |
+| another picture of the main menu (0x4C513C) | - | one |
+| in play and pause (0x250CAC, 0x228A10, 0x45648C) | **the message window** (`USM…`, 19 parts with its two buttons), **the tutorial window** (`UST…`, 14 parts), a fade, and `USSEF`, not read | the root, so the map, the HUD (energy, missiles, special energy), the ability buttons, DNA and Metroid counts, all pause screens; "press START to skip"; an elevator effect |
+| credits (0x262408) | - | background, logo, "press START to skip" |
+| ending (0x263B24) | background, clear time, its labels | - |
+| start-up logos (0x2DA9D4) | all | - |
+| loading (script) | one composition | another |
+| messages (script) | the message's container, the frame rate | version number, memory figures |
+| cutscene labels (script) | both, one on "Up", one on "LoadingUp" | - |
+
+**In play the upper screen has no HUD.** The captures of docs/graphics.md show the same: the upper screen is the 3D scene alone, and the lower one has everything.
+The menus' upper parts are small: a logo, two kinds of window, the gallery's pictures, and fades.
+
+**Sizes.** A stage has the size of its screen, read from the renderer (0x17AC0C): 400 by 240 above, 320 by 240 below. As places are parts of a stage, a widget
+moved from one to the
+other would be stretched by 1.25 across. Label text is laid out in its stage's pixels (0x50098C asks for the size of one), and fonts are kept per stage.
+
+## 5. Input
+
+0x1381B0 (6,640 bytes) turns the pad and the touch screen into **events**, a number from 0 to 0x29, and hands each to a widget and its parents (0x18E2B8, 0x18C52C).
+
+- **Touch:** the widget under the finger, by its touch shape, on the stage "Down". Press, drag, let go; a drag stays with the widget it started on.
+- **Pad:** the widget with the focus. A direction repeats: the first event at a stick past 0.3, more after 0.2 seconds.
+- **With no answer to a direction**, the manager looks for the nearest widget that way that can take the focus (0x14F09C) and moves it there (0x169A98).
+- The main menu mostly does without this: its states have a function per button, and it keeps its own selected row.
+
+What touch alone can do in these menus wasn't listed.
+
+## 6. Text
+
+**Where the strings come from.**
+
+- One file per language, `system/localization/*.txt`: a short head, then pairs of a key and its text in UTF-16. 0x1345DC reads it into a table and doesn't
+  check the head.
+- 0x1406CC picks the file, from a number for the console's region and language: US English, French, Spanish; European German, Italian, Dutch; Japanese; and
+  `mse_english`, the studio's. On the US cartridge European English, French and Spanish are there, but this function never names them.
+- Labels hold keys such as `#GUI_PRESS_START_TO_SKIP`. A key, from `#` on, is looked up and replaced when the text is set (0x503A9C).
+
+**Fonts.** A `.bfont` file is a texture and a list of glyphs. Widgets use four names, and the script `guimanager.lua` ties each to a file by language:
+`digital_small`,
+`digital_medium`, `digital_hefty`, `digital_big` (0x22157C). Japanese has files of its own. A font is loaded the first time a label on a stage needs it
+(0x44C79C, 0x44C8F0, 0x584598).
+
+**A label's layout** (`CLabel`, 0x50098C, 4,540 bytes) goes character by character: it breaks lines at spaces when the box is full, ends a page at `|`, and fills
+in marks between `@`: `[name]` places a small picture in the line, such as a button's, `[0]` to `[9]` one the caller gives. 0x5021FC then lines the
+lines up and gives each to a text item of the renderer. Outline, blinking, spacing and a least width per character are properties.
+
+**Drawing.** A sprite and a text item are drawn by 0x58BFA0 and 0x58B7D0 in the flat pass (0x582A6C, 0x58F2C4). Both belong with the graphics story for flat passes.
+
+## 7. What ALBW can't help with
+
+- **Its menus are on Nintendo's layout library** (`nw::lyt`), with that library's files, text boxes and fonts, and ALBW has ported it. None of the 374 functions the
+  two games share (`tools/library_matches.tsv`) is in this game's menu code, and `code.bin` holds no name of that library or its file types. docs/graphics.md
+  has the same result for the drawing: none of ALBW's 15 layout functions match.
+- So the tree, the layout, labels, the font file and the menus' scripts have to be ported here from nothing. ALBW's font code reads another format.
+- What carries over is below the menus: the renderer, input from SDL, the test tools, and how ALBW brought a second screen into one view, as experience.
+
+## 8. How big, and what comes next
+
+**The whole interface, 1,009 KB**, by what it serves (inventory; the split of code with no source file known is by address and rough):
+
+| part | KB |
+|---|---:|
+| pause menu, `CIngameMenu` | 358 |
+| main menu, `CLowerScreenMenu` | 264 |
+| manager and low helpers | 103 |
+| widgets 55, labels and text 24 | 79 |
+| the rest: HUD 30, map 20, ending 15, 3D in menus 20, registration, item lists | 205 |
+
+**What the title and the file menu need**, own code that ran and isn't ported, without the 3D scene, modes, sound and graphics:
+
+| # | story | KB | needs |
+|---|---|---:|---|
+| 1 | The manager, its stages, the base widget and the container: place, properties by name, effects, events, the redraw list | 46 | the renderer's scene as a hook |
+| 2 | Sprites and the sheets they come from | 8 | 1 |
+| 3 | Text: language files, fonts, `CText`, `CLabel` | 21 | 1 |
+| 4 | Input and focus | 7 | 1 |
+| 5 | What scripts call: the 81 `GUI` functions (18 KB; 13 ran, 5 KB) and a widget's four (3.9 KB) | 9 | 1, MSR-48 |
+| 6 | **The loading screen on both screens: the first picture of ours from the game's own script** | - | 2, 5, graphics story 5 |
+| 7 | The main menu is made: finds its 190 or so parts, adds the upper screen's (0x4B2FA0 alone is 49 KB of the same few calls) | 59 | 2, 3, 5 |
+| 8 | The main menu's states: the title | 13 | 4, 7 |
+| 9 | the file list | 26 | 8, the save slots |
+| 10 | a file's own menu | 17 | 9 |
+| | **sum** | **206** | |
+
+- **In order:** 1, then 2 to 5 **side by side** (different files, and none calls another except through the base), then 6 as the proof, 7, then 8 to 10 one
+  after another.
+- **7 can be split in two**: the lower screen's parts and the upper screen's.
+- **1 to 4 need no script and no picture to be tested**: a widget's values, a label's lines and the event a button makes can be compared in the emulator tests.
+- **A title without its file menu** is 1 to 5, 7 and 8: 163 KB. **The loading screen alone** is 1, 2 and 5: 63 KB.
+- **Not in these numbers:** the mode MAINMENU itself (docs/game-object.md, story L), saving (F there), the 3D scene behind the title.
+- The numbers are upper limits for the functions counted (whole functions, though only some of a function may run) and lower limits for the story: branches
+  that never ran call more.
+
+**After the file menu:** what never ran of the main menu, 133 KB (options, gallery, amiibo, erase and copy); the pause menu 358, the map 20, the HUD 30; the
+messages; the credits and ending.
+
+## Not checked
+
+- What the slots of `CButton`, `CList`, `CSpriteGrid` add; how `CScene3D` draws.
+- The full list of the event numbers, and which of a state's two buttons is accept and which is back.
+- The names of the 50 states; which state each file screen is.
+- Which font file goes with Japanese for each name.
+- The property reader also knows a `ScreenIdx`; none of the 53 GUI scripts holds that word.
+- The counts of widgets come from scripts run with stand-ins, so parts made only under a condition may be missing.
