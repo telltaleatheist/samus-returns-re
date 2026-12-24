@@ -12,6 +12,7 @@
 #include "game/engine/game_steps.h"
 #include "game/engine/main_loop.h"
 #include "game/engine/system_steps.h"
+#include "game/graphics/frame_drawing.h"
 #include "game/input/input_devices.h"
 #include "game/input/input_queue.h"
 #include "game/input/prompt.h"
@@ -71,6 +72,9 @@ RunResult run_game(uint32_t frames, PcInput& input, const file::Registry& files)
     game::GameClock clock;
     game::g_clock = &clock;
     clock.restart();
+    auto drawing = std::make_unique<game::FrameDrawing>();
+    game::g_frame_drawing = drawing.get();
+    drawing->start();
     auto object = std::make_unique<game::GameObject>();
     game::g_game = object.get();
     object->start();
@@ -92,6 +96,8 @@ RunResult run_game(uint32_t frames, PcInput& input, const file::Registry& files)
     object->end();
     object.reset();
     game::g_game = nullptr;
+    drawing.reset();
+    game::g_frame_drawing = nullptr;
     game::g_clock = nullptr;
     game::g_input_queue = nullptr;
     game::g_prompt = nullptr;

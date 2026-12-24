@@ -1,0 +1,275 @@
+"""A frame's start, its order and its end, the pools of the scene and the buffers of the sprites, against the original's."""
+import itertools
+import struct
+
+from engine.calls import PAGE, Calls
+from graphics.commands import commands_end
+from harness.differential import Block, Case, Global, Object, Pointers, differential
+from harness.floats import SPECIAL, bits, draw
+from harness.heap import Heap
+from harness.memory import MEMORY
+
+FRAME = "src/game/graphics/frame_drawing.cpp"
+POOLS = "src/game/graphics/item_pools.cpp"
+NONE = (None, "")
+HEADERS = """
+#include "game/engine/frame_steps.h"
+#include "game/graphics/frame_drawing.h"
+#include "game/graphics/item_pools.h"
+#include "game/graphics/quad_buffers.h"
+#include "game/graphics/scene_steps.h"
+void calls_during(const char*) {}
+"""
+# What frame_drawing.cpp and the headers need to link, and a frame doesn't reach.
+UNUSED = """
+namespace msr::game {
+Scene::Scene() {}
+Scene::~Scene() {}
+void Scene::set_clear_color(uint32_t, float, float, float) {}
+ShownRange g_shown;
+DrawnItem* g_pass_items[0x400];
+FrameStart g_frame_start;
+AllLight g_all_light;
+float g_76488C;
+QuadBuffers g_quads;
+void QuadBuffers::start() {}
+void QuadBuffers::end() {}
+LargeItemPool* g_large_items;
+SmallItemPool* g_small_items;
+ItemBounds::~ItemBounds() {}
+SmallItemPool::~SmallItemPool() {}
+LargeItemPool::LargeItemPool() {}
+LargeItemPool::~LargeItemPool() {}
+void LargeItemPool::reset() {}
+void SmallItemPool::reset() {}
+}
+"""
+
+
+# --- a frame ---
+STEPS = {0x13DCE8: ("void Scene::step(float)", "s0"), 0x13D97C: ("void Scene::draw()", ""), 0x13DB6C: ("void Scene::begin()", ""),
+         0x13F084: ("void FrameSettings::tell() const", ""), 0x13FE40: ("void free_let_go()", ""), 0x13EFFC: ("void show_pictures()", ""),
+         0x13D1D8: ("void free_put_off()", ""), 0x13FDC4: NONE}
+SPEED_GOES_TO, SETTINGS = 0x0076F348, 0x230
+
+
+def frame(address, call, takes=(), parameters=""):
+    steps = Calls(STEPS, at=address, before=lambda calls, _case: calls.write(SPEED_GOES_TO, calls.word(calls.object + SETTINGS)))
+    return differential(address, takes=["pointer", *takes], returns="void", sources=[FRAME, "src/game/graphics/color_mixing.cpp"], additions=[steps],
+                        glue=HEADERS + steps.definitions + UNUSED + f'extern "C" void ours(msr::game::FrameDrawing* p{parameters}) {{ p->{call}; }}')
+
+
+def frames():
+    for on, paused, speed in itertools.product((0, 1), (0, 1), (1.0, 0.5, bits(0x7FC00001))):
+        yield Object("FrameDrawing", m_on=on, m_paused=paused, m_speed=speed, m_scene=Object("Scene"), m_settings=Object("FrameSettings", m_speed=9.0))
+
+
+@frame(0x0012BAB0, "prepare(a)", ["f32"], ", float a")
+def frame_prepares_0012BAB0(rng):
+    for it, delta in itertools.product(frames(), (0.0, 1 / 30)):
+        yield Case(it, delta)
+
+
+@frame(0x0012BB0C, "present()")
+def frame_is_shown_0012BB0C(rng):
+    for it in frames():
+        yield Case(it)
+
+
+@frame(0x0012BA84, "draw()")
+def frame_draws_0012BA84(rng):
+    for it in frames():
+        yield Case(it)
+
+
+@frame(0x0013EFC8, "begin()", ["u32"], ", bool")
+def frame_begins_0013EFC8(rng):
+    yield Case(Object("FrameDrawing", m_scene=Object("Scene")), 1)
+
+
+# --- the settings it starts with ---
+MIXING = {"sources": ["src/game/graphics/fog.cpp"], "returns": "void"}
+FOG_GLUE = '#include "game/graphics/fog.h"\n'
+
+
+def fog(rng):
+    return Global("g_fog", m_color=[rng.randrange(3) for _ in range(3)], m_changed=rng.getrandbits(1))
+
+
+@differential(0x001538BC, takes=["u32"] * 3, glue=FOG_GLUE + 'extern "C" void ours(uint8_t r, uint8_t g, uint8_t b) { msr::game::set_fog_color(r, g, b); }', **MIXING)
+def set_fog_color_001538BC(rng):
+    for color in itertools.product(range(3), repeat=3):
+        for _ in range(4):
+            yield Case(*color, uses=[fog(rng)])
+
+
+def ranges(rng):
+    near = [0.0, 0.0009, 0.001, 0.0010001, -0.001, 0.5, 1.0]
+    yield from itertools.product(SPECIAL, SPECIAL)
+    yield from itertools.product(near, near)
+    yield from ((draw(rng), draw(rng)) for _ in range(100))
+    yield from ((rng.uniform(-1, 3), rng.uniform(0, 3)) for _ in range(100))
+
+
+@differential(0x001535D4, takes=["f32", "f32"], glue=FOG_GLUE + 'extern "C" void ours(float a, float b) { msr::game::set_fog_range(a, b); }', **MIXING)
+def set_fog_range_001535D4(rng):
+    for start, end in ranges(rng):
+        for was in ((0.0, 1.0), (start, end), (bits(0x7FC00000), 1.0)):
+            yield Case(start, end, uses=[Global("g_fog_range", m_start=was[0], m_end=was[1]), Global("g_fog_values"), fog(rng)])
+
+
+TOLD = Calls({0x171F40: NONE, 0x153794: ("void clear_pictures()", "")})   # the first: the eyes' distance (0x0019FFCC), of 3D
+
+
+@differential(0x0013F084, takes=["pointer"], returns="void", additions=[TOLD],
+              sources=[f"src/game/graphics/{name}.cpp" for name in ("frame_settings", "fog", "color_mixing")],
+              glue='#include "game/graphics/fog.h"\n#include "game/graphics/frame_settings.h"\n#include "game/graphics/scene_steps.h"\n' + TOLD.definitions
+                   + 'void calls_during(const char*) {}\nextern "C" void ours(const msr::game::FrameSettings* p) { p->tell(); }')
+def frame_settings_0013F084(rng):
+    some = lambda: rng.choice((*SPECIAL, 0.25, 0.999, 1.5)) if rng.random() < 0.5 else rng.random()
+    color = lambda: dict(zip("rgba", (rng.randrange(256) for _ in range(4))))
+    for i in range(300):
+        yield Case(Object("FrameSettings", m8B70=some(), m_fog_color=[some() for _ in range(3)], m_fog_start=some(), m_fog_end=some(), m_light=[some() for _ in range(3)],
+                          m_third_color=color(), m_fourth_color=color(), m_fifth_color=color()),
+                   uses=[Global("g_frame_start", m_clears_pictures=i % 2, m_brightness=1.0 if i % 3 else some()), Global("g_all_light"), Global("g_76488C"), Global("g_color_mixing"),
+                         Global("g_fog"), Global("g_fog_range"), Global("g_fog_values")])
+
+
+# --- the screens ---
+class NoObject(Calls):
+    """For a function whose first argument is a number."""
+    def before_original(self, original, case):
+        self.case, self.notes, self._asked, self._ready = case, [], {}, False
+
+
+@differential(0x00549DA8, takes=["u32"], returns="void", sources=["src/game/graphics/draw_state.cpp"],
+              additions=[NoObject({0x18B778: lambda calls: calls.reg("r0"), 0x19DFE0: lambda calls: calls.reg("r1")})],
+              glue='''#include "game/graphics/draw_state.h"
+namespace msr {
+extern uint32_t g_commands_end;   // @ 0x0076CA5C
+uint32_t g_commands_end;
+}
+void calls_during(const char*) {}
+extern "C" void ours(uint32_t screen) { msr::game::choose_screen(screen); }''')
+def choose_screen_00549DA8(rng):
+    for screen, was, changed in itertools.product(range(4), (0, 1), (0, 1)):
+        yield Case(screen, uses=[Global("g_draw_request", m_target=was, m_target_changed=changed, m_screen=3, m_target_now=Object("DrawTarget")), Global("g_targets"), commands_end()])
+
+
+# --- the buffers of the sprites ---
+@differential(0x00154228, takes=[], returns="void", sources=["src/game/graphics/quad_buffers.cpp"], additions=[Heap()],
+              glue='#include "game/graphics/quad_buffers.h"\nextern "C" void ours() { msr::game::g_quads.start(); }')
+def quad_buffers_00154228(rng):
+    for used in (0, 1):
+        yield Case(uses=[Global("g_quads", m_in_use=used, m_first=5, m_used=6)])
+
+
+# --- the pools ---
+POOL_GLUE = """#include <new>
+#include "game/graphics/item_pools.h"
+#include "game/graphics/scene_steps.h"
+void calls_during(const char*) {}
+namespace msr::game {
+struct CameraView { uint32_t id; };       // +0x00
+struct TestOwner { uint32_t id; };        // +0x44
+bool sphere_is_seen(const float (&c)[3], float r, const CameraView* view) {
+    note("seen? %08X %08X %08X %08X %u", shown(c[0]), shown(c[1]), shown(c[2]), shown(r), view->id);
+    return given("seen");
+}
+void owner_is_seen(void* owner) { note("owner %u", static_cast<TestOwner*>(owner)->id); }
+}
+"""
+
+
+def seen(calls):
+    calls.note("seen? {:08X} {:08X} {:08X} {:08X} {}".format(*(calls.reg(f"s{i}") for i in range(4)), calls.word(calls.reg("r0"))))
+    return calls.given("seen")
+
+
+POOL_CALLS = {0x19E6F0: seen, 0x194B1C: lambda calls: calls.note(f"owner {calls.reg('r0')}")}
+
+
+def pool(address, type, call, **more):
+    return differential(address, takes=["pointer"], returns="void", sources=[POOLS], additions=[Calls(POOL_CALLS), Heap()],
+                        glue=POOL_GLUE + f'extern "C" void ours(msr::game::{type}* p) {{ using namespace msr::game; {call}; }}', **more)
+
+
+@pool(0x001568D8, "SmallItemPool", "new (p) SmallItemPool")
+def small_pool_is_made_001568D8(rng):
+    yield Case(Object("SmallItemPool"))
+
+
+@pool(0x00156990, "LargeItemPool", "new (p) LargeItemPool")
+def large_pool_is_made_00156990(rng):
+    yield Case(Object("LargeItemPool"))
+
+
+@pool(0x0015688C, "SmallItemPool", "p->reset()")
+def small_pool_empties_0015688C(rng):
+    yield Case(Object("SmallItemPool", m_taken=1, m_seen_count=2, m_used_count=3))
+
+
+class FreeItems(Calls):
+    """What a large pool holds after, in few words: 10,000 pointers into it take minutes to compare one by one."""
+    def read_original(self, original, case, value, after):
+        free_items(self)
+        return value, {**after, MEMORY: case.memory.start[MEMORY]}
+
+
+def free_items(calls):
+    at, room = calls.object, 10000
+    free = struct.unpack(f"<{room}I", bytes(calls.uc.mem_read(at + 4, 4 * room)))
+    calls.note(f"in order {sum(p == at + 0x9C44 + 0x84 * i for i, p in enumerate(free))}")
+    calls.note("counts {} {} {}".format(*(calls.word(at + o) for o in (0x155D1C, 0x155D20, 0x155D24))))
+
+
+@differential(0x00156930, takes=["pointer"], returns="void", sources=[POOLS], additions=[FreeItems({})],
+              glue=POOL_GLUE + """#include <memory>
+extern "C" void ours(void*) {
+    const auto p = std::make_unique<msr::game::LargeItemPool>();
+    p->m_taken = p->m_seen_count = p->m_used_count = 5;
+    p->reset();
+    uint32_t in_order = 0;
+    for (uint32_t i = 0; i < p->kRoom; ++i) in_order += p->m_free[i] == &p->m_items[i];
+    note("in order %u", in_order);
+    note("counts %u %u %u", p->m_taken, p->m_seen_count, p->m_used_count);
+}""")
+def large_pool_empties_00156930(rng):
+    yield Case(Block(b"\x05" * 0x155D2C))
+
+
+@pool(0x001B9864, "LargeItemPool", "p->end_layer()")
+def large_pool_ends_layer_001B9864(rng):
+    for held in (0, 1):
+        yield Case(Object("LargeItemPool", m_seen_count=4, m_held=held))
+
+
+def owners(count):
+    return [Object("TestOwner", id=i) for i in range(count)]
+
+
+def padded(things, room):
+    return things + [None] * (room - len(things))
+
+
+@pool(0x001B97E4, "SmallItemPool", "p->end_layer()")
+def small_pool_ends_layer_001B97E4(rng):
+    for held, count in itertools.product((0, 1), (0, 1, 2, 5, 100)):
+        yield Case(Object("SmallItemPool", m_seen_count=4, m_held=held, m_seen_owners=padded(owners(count), 100), m_seen_owner_count=count))
+
+
+@differential(0x00156564, takes=["pointer"], returns="void", sources=[POOLS], additions=[Calls(POOL_CALLS), Heap()],
+              glue=POOL_GLUE + 'extern "C" void ours(const msr::game::CameraView* view) { msr::game::g_small_items->find_seen(view); }')
+def small_pool_finds_seen_00156564(rng):
+    def case(count, some, on=1, held=0, answers=None):
+        its = owners(some)
+        used = [Object("PoolItem", m_owner=rng.choice(its) if its and rng.random() < 0.9 else None,
+                       m_bounds=dict(m_radius=rng.random(), m_center=[rng.random() for _ in range(3)])) for _ in range(count)]
+        it = Object("SmallItemPool", m_on=on, m_held=held, m_used=padded(used, 256), m_used_count=count, m_seen_count=9, m_seen_owners=padded(owners(3), 100), m_seen_owner_count=3)
+        return Case(Object("CameraView", id=5), uses=[Global("g_small_items", value=it), it],
+                    answers={"seen": answers or [rng.getrandbits(1) for _ in range(count or 1)]})
+    for on, held in itertools.product((0, 1), (0, 1)):
+        yield case(6, 3, on, held)
+    for _ in range(30):
+        yield case(rng.randrange(20), rng.randrange(8))
+    yield case(256, 200, answers=[1])      # more owners than there is room for

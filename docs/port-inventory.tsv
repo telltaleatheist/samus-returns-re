@@ -1575,10 +1575,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0012A2F8	664	8			unknown	none	no evidence			
 0012A590	464	8			unknown	none	no evidence			
 0012A760	100	4			gui	weak	related code 0.77, strength 0.9: callers			
-0012A7C4	80				unknown	none	no evidence			
+0012A7C4	80				unknown	none	no evidence	src/game/graphics/scene.cpp	set_clear_color_0012A7C4	
 0012A814	672	12			unknown	none	no evidence			
 0012AAB4	1100	44			unknown	none	no evidence			
-0012AF00	1328	4			unknown	none	no evidence			
+0012AF00	1328	4			unknown	none	no evidence	src/game/graphics/scene.cpp	scene_is_made_0012AF00	
 0012B430	716				unknown	none	no evidence			
 0012B6FC	28	4			unknown	none	no evidence			
 0012B718	20	4			graphics-engine	weak	related code 0.72, strength 1.2: callees, neighbors			
@@ -1590,9 +1590,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0012B8B4	424	12		20	graphics-engine	high	file 20: reads its variable 00704B58			
 0012BA5C	20				graphics-engine	weak	related code 0.62, strength 1.0: neighbors			
 0012BA70	20				engine	weak	related code 0.68, strength 1.5: callers			
-0012BA84	44				graphics-engine	weak	related code 0.66, strength 1.3: callees, neighbors			
-0012BAB0	92	4			unknown	none	no evidence			
-0012BB0C	56				unknown	none	no evidence			
+0012BA84	44				graphics-engine	weak	related code 0.66, strength 1.3: callees, neighbors	src/game/graphics/frame_drawing.cpp	frame_draws_0012BA84	
+0012BAB0	92	4			unknown	none	no evidence	src/game/graphics/frame_drawing.cpp	frame_prepares_0012BAB0	
+0012BB0C	56				unknown	none	no evidence	src/game/graphics/frame_drawing.cpp	frame_is_shown_0012BB0C	
 0012BB44	112	4			unknown	none	no evidence			
 0012BBB4	12	4	returns constant	140	enemies	high	file 140: reads its variable 0077B898			
 0012BBC0	12	4	returns constant	127	samus	high	file 127: reads its variable 0077A5CC			
@@ -1804,22 +1804,22 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0013D1B8	32	4			unknown	none	no evidence			
 0013D1D8	1116	76			unknown	none	no evidence			
 0013D634	68	8			unknown	none	no evidence			
-0013D678	20				unknown	none	no evidence			
+0013D678	20				unknown	none	no evidence	src/game/graphics/scene.cpp	set_only_seen_0013D678	
 0013D68C	12				unknown	none	no evidence			
 0013D698	52				unknown	none	no evidence			
-0013D6CC	384	12			unknown	none	no evidence			
+0013D6CC	384	12			unknown	none	no evidence	src/game/graphics/scene.cpp	scene_is_made_0012AF00	
 0013D84C	136				unknown	none	no evidence			
 0013D8D4	60				unknown	none	no evidence			
 0013D910	44				unknown	none	no evidence			
 0013D93C	8				unknown	none	no evidence			0013D944
 0013D944	56				graphics-engine	weak	related code 1.00, strength 1.5: callers			
-0013D97C	496	4			graphics-engine	weak	related code 0.69, strength 1.0: callees			
-0013DB6C	380				unknown	none	no evidence			
-0013DCE8	416	4			unknown	none	no evidence			
+0013D97C	496	4			graphics-engine	weak	related code 0.69, strength 1.0: callees	src/game/graphics/scene.cpp	scene_draws_0013D97C	
+0013DB6C	380				unknown	none	no evidence	src/game/graphics/scene.cpp	scene_begins_0013DB6C	
+0013DCE8	416	4			unknown	none	no evidence	src/game/graphics/scene.cpp	scene_steps_0013DCE8	
 0013DE88	396	8			unknown	none	no evidence			
-0013E014	64	4			unknown	none	no evidence			
-0013E054	128	4			unknown	none	no evidence			
-0013E0D4	64	4			unknown	none	no evidence			
+0013E014	64	4			unknown	none	no evidence	src/game/graphics/scene.cpp	scene_is_made_0012AF00	
+0013E054	128	4			unknown	none	no evidence	src/game/graphics/scene.cpp	scene_is_made_0012AF00	
+0013E0D4	64	4			unknown	none	no evidence	src/game/graphics/scene.cpp	scene_is_made_0012AF00	
 0013E114	72				unknown	none	no evidence			
 0013E15C	160	8			samus	weak	related code 0.61, strength 1.7: callers			
 0013E1FC	48				unknown	none	no evidence			
@@ -1828,11 +1828,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0013E628	56	4			graphics-engine	weak	related code 0.82, strength 2.0: neighbors			
 0013E660	620	40		83	graphics-engine	high	file 83: reads its variable 00777164			
 0013E8CC	1788	92		83	graphics-engine	high	file 83: reads its variable 00777164			
-0013EFC8	52			83	graphics-engine	high	file 83: between 0013E8CC and 0013EFFC			0013EFFC
+0013EFC8	52			83	graphics-engine	high	file 83: between 0013E8CC and 0013EFFC	src/game/graphics/frame_drawing.cpp	frame_begins_0013EFC8	0013EFFC
 0013EFFC	136	12		83	graphics-engine	high	file 83: reads its variable 00777164			
-0013F084	464	20			graphics-engine	likely	related code 0.93, strength 5.8: callees, neighbors			
+0013F084	464	20			graphics-engine	likely	related code 0.93, strength 5.8: callees, neighbors	src/game/graphics/frame_settings.cpp	frame_settings_0013F084	
 0013F254	2020	40			graphics-engine	likely	related code 0.89, strength 3.5: callees, neighbors			
-0013FA38	20	4			graphics-engine	weak	related code 0.69, strength 1.0: neighbors			
+0013FA38	20	4			graphics-engine	weak	related code 0.69, strength 1.0: neighbors	src/game/graphics/frame_drawing.cpp	frame_prepares_0012BAB0	
 0013FA4C	76	4			unknown	none	no evidence			
 0013FA98	28	4			unknown	none	no evidence			
 0013FAB4	20	4			unknown	none	no evidence			
@@ -2086,13 +2086,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00152F1C	124	8		84	graphics-engine	high	file 84: between 00152B78 and 00152F98			
 00152F98	444	24		84	graphics-engine	high	file 84: reads its variable 0077757C			
 00153154	1152	76		84	graphics-engine	high	file 84: reads its variable 007776A8			
-001535D4	232	24		84	graphics-engine	high	file 84: between 00153154 and 00153794			
+001535D4	232	24		84	graphics-engine	high	file 84: between 00153154 and 00153794	src/game/graphics/fog.cpp	set_fog_range_001535D4	
 001536BC	156			84	graphics-engine	high	file 84: between 00153154 and 00153794			00153758
 00153758	60	4		84	graphics-engine	high	file 84: between 00153154 and 00153794			
 00153794	224	12		84	graphics-engine	high	file 84: reads its variable 0077757C			
 00153874	72				graphics-engine	likely	related code 1.00, strength 3.5: neighbors, callers			
-001538BC	60	4		1001	graphics-engine	high	file 1001: reads its variable 007A07B8			
-001538F8	24	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4			
+001538BC	60	4		1001	graphics-engine	high	file 1001: reads its variable 007A07B8	src/game/graphics/fog.cpp	set_fog_color_001538BC	
+001538F8	24	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4	src/game/graphics/frame_settings.cpp	frame_settings_0013F084	
 00153910	8				graphics-engine	weak	related code 0.82, strength 2.0: neighbors			
 00153918	52				graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors			
 0015394C	316	8			graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors	src/game/graphics/shader_list.cpp	shader_files	
@@ -2109,7 +2109,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00154120	72	4			unknown	none	no evidence			
 00154168	72	4			unknown	none	no evidence			
 001541B0	120	4			graphics-engine	weak	related code 1.00, strength 1.7: callers, neighbors			
-00154228	244	8			graphics-engine	weak	related code 1.00, strength 1.7: callers, neighbors			
+00154228	244	8			graphics-engine	weak	related code 1.00, strength 1.7: callers, neighbors	src/game/graphics/quad_buffers.cpp	quad_buffers_00154228	
 0015431C	24	4			graphics-engine	weak	related code 1.00, strength 1.5: callers			
 00154334	40	8			graphics-engine	weak	related code 1.00, strength 1.5: callers			
 0015435C	384	32			samus	weak	related code 1.00, strength 1.5: callers			
@@ -2131,10 +2131,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00154D30	44	4			unknown	none	no evidence			
 00154D5C	32				unknown	none	no evidence			
 00154D7C	32	4			unknown	none	no evidence			
-00154D9C	72				unknown	none	no evidence			
-00154DE4	32				unknown	none	no evidence			
+00154D9C	72				unknown	none	no evidence	src/game/graphics/scene.cpp	pass_draws_00154D9C	
+00154DE4	32				unknown	none	no evidence	src/game/graphics/scene.cpp	scene_begins_0013DB6C	
 00154E04	48				unknown	none	no evidence			00154E34
-00154E34	32				unknown	none	no evidence			
+00154E34	32				unknown	none	no evidence	src/game/graphics/scene.cpp	pass_steps_00154E34	
 00154E54	16				unknown	none	no evidence			
 00154E64	16				unknown	none	no evidence			
 00154E74	164				samus	weak	related code 0.77, strength 0.9: callers			
@@ -2176,13 +2176,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001564DC	28	4		83	graphics-engine	high	file 83: between 00156000 and 0015660C			
 001564F8	44			83	graphics-engine	high	file 83: between 00156000 and 0015660C			
 00156524	64	4		83	graphics-engine	high	file 83: between 00156000 and 0015660C			
-00156564	20	4		83	graphics-engine	high	file 83: between 00156000 and 0015660C			
-00156578	148	4		83	graphics-engine	high	file 83: between 00156000 and 0015660C			
+00156564	20	4		83	graphics-engine	high	file 83: between 00156000 and 0015660C	src/game/graphics/item_pools.cpp	small_pool_finds_seen_00156564	
+00156578	148	4		83	graphics-engine	high	file 83: between 00156000 and 0015660C	src/game/graphics/item_drawer.cpp		
 0015660C	640	32		83	graphics-engine	high	file 83: reads its variable 00777164			
-0015688C	76				graphics-engine	likely	related code 1.00, strength 2.5: callers, neighbors			
-001568D8	88	8			graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors			
-00156930	96	4			graphics-engine	likely	related code 1.00, strength 2.5: callers, neighbors			
-00156990	140	16			graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors			
+0015688C	76				graphics-engine	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/graphics/item_pools.cpp	small_pool_empties_0015688C	
+001568D8	88	8			graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors	src/game/graphics/item_pools.cpp	small_pool_is_made_001568D8	
+00156930	96	4			graphics-engine	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/graphics/item_pools.cpp	large_pool_empties_00156930	
+00156990	140	16			graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors	src/game/graphics/item_pools.cpp	large_pool_is_made_00156990	
 00156A1C	200				unknown	none	no evidence			
 00156AE4	28				unknown	none	no evidence			
 00156B00	100	4			graphics-engine	weak	related code 1.00, strength 1.8: callers, neighbors			
@@ -2494,7 +2494,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00170C60	32			84	graphics-engine	high	file 84: between 00170B90 and 00170D98			
 00170C80	100	8		84	graphics-engine	high	file 84: between 00170B90 and 00170D98			
 00170CE4	180	8		84	graphics-engine	high	file 84: between 00170B90 and 00170D98			
-00170D98	144	12		84	graphics-engine	high	file 84: reads its variable 0077757C			
+00170D98	144	12		84	graphics-engine	high	file 84: reads its variable 0077757C	src/game/graphics/draw_state.cpp	choose_screen_00549DA8	
 00170E28	32	4		84	graphics-engine	high	file 84: reads its variable 0077757C			
 00170E48	36	4		84	graphics-engine	high	file 84: reads its variable 0077757C			
 00170E6C	44	8		84	graphics-engine	high	file 84: reads its variable 0077757C			
@@ -2580,7 +2580,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00173FF0	48				unknown	none	no evidence			
 00174020	68				unknown	none	no evidence			
 00174064	96				world	weak	related code 0.69, strength 1.0: callees			
-001740C4	184				unknown	none	no evidence			
+001740C4	184				unknown	none	no evidence	src/game/graphics/scene.cpp	pass_draws_00154D9C	
 0017417C	32				unknown	none	no evidence			
 0017419C	16				unknown	none	no evidence			
 001741AC	36				unknown	none	no evidence			
@@ -2621,9 +2621,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00175604	20				unknown	none	no evidence			
 00175618	32	4			graphics-engine	weak	related code 1.00, strength 1.5: callers			
 00175638	280	8			graphics-engine	likely	related code 1.00, strength 2.5: callers, shared data			
-00175750	128	4			graphics-engine	weak	related code 1.00, strength 1.5: callers			
+00175750	128	4			graphics-engine	weak	related code 1.00, strength 1.5: callers	src/game/graphics/item_pools.cpp	small_pool_is_made_001568D8	
 001757D0	472	4			graphics-engine	weak	related code 1.00, strength 1.5: callers			
-001759A8	128	4			graphics-engine	weak	related code 0.90, strength 1.5: callers			
+001759A8	128	4			graphics-engine	weak	related code 0.90, strength 1.5: callers	src/game/graphics/item_pools.cpp	large_pool_is_made_00156990	
 00175A28	84				unknown	none	no evidence			
 00175A7C	124	72			unknown	none	no evidence			
 00175AF8	24				world	weak	related code 0.82, strength 1.5: callers			
@@ -3582,8 +3582,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B974C	20	4			unknown	none	no evidence			
 001B9760	48				unknown	none	no evidence			
 001B9790	84	12			unknown	none	no evidence			
-001B97E4	128				unknown	none	no evidence			
-001B9864	40	4			unknown	none	no evidence			
+001B97E4	128				unknown	none	no evidence	src/game/graphics/item_pools.cpp	small_pool_ends_layer_001B97E4	
+001B9864	40	4			unknown	none	no evidence	src/game/graphics/item_pools.cpp	large_pool_ends_layer_001B9864	
 001B988C	204	8			unknown	none	no evidence			
 001B9958	360	16			unknown	none	no evidence			
 001B9AC0	164				unknown	none	no evidence			
@@ -3999,7 +3999,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D623C	72	4			unknown	none	no evidence			
 001D6284	40				graphics-engine	weak	related code 1.00, strength 1.5: callers			001D62AC
 001D62AC	100	8			unknown	none	no evidence			
-001D6310	88	8			unknown	none	no evidence			
+001D6310	88	8			unknown	none	no evidence	src/game/graphics/item_pools.cpp	large_pool_is_made_00156990	
 001D6368	196				unknown	none	no evidence			
 001D642C	56	12			unknown	none	no evidence			
 001D6464	16	4			unknown	none	no evidence			
@@ -17015,7 +17015,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00549B9C	188	44		84	graphics-engine	high	file 84: reads its variable 00777668	src/game/graphics/draw_state.cpp	set_stencil_compare_00549B9C	
 00549C58	320	20		84	graphics-engine	high	file 84: reads its variable 007775C4			
 00549D98	16	4		84	graphics-engine	high	file 84: between 00549C58 and 00549E0C			
-00549DA8	100	4		84	graphics-engine	high	file 84: between 00549C58 and 00549E0C			
+00549DA8	100	4		84	graphics-engine	high	file 84: between 00549C58 and 00549E0C	src/game/graphics/draw_state.cpp	choose_screen_00549DA8	
 00549E0C	76	12		84	graphics-engine	high	file 84: reads its variable 00777628	src/game/graphics/draw_state.cpp	set_alpha_reference_00549E0C	
 00549E58	20	4		84	graphics-engine	high	file 84: between 00549E0C and 00549E6C			
 00549E6C	152	40		84	graphics-engine	high	file 84: reads its variable 00777570	src/game/graphics/draw_state.cpp	set_alpha_compare_00549E6C	
@@ -17718,34 +17718,34 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005827F4	588				unknown	none	no evidence			
 00582A40	8				unknown	none	no evidence			
 00582A48	4				unknown	none	no evidence			
-00582A4C	8				unknown	none	no evidence			
-00582A54	8				unknown	none	no evidence			
-00582A5C	16				unknown	none	no evidence			
-00582A6C	264				unknown	none	no evidence			
-00582B74	16				unknown	none	no evidence			
+00582A4C	8				unknown	none	no evidence	src/game/graphics/scene.cpp	scene_is_made_0012AF00	
+00582A54	8				unknown	none	no evidence	src/game/graphics/scene.cpp	scene_is_made_0012AF00	
+00582A5C	16				unknown	none	no evidence	src/game/graphics/scene.cpp		
+00582A6C	264				unknown	none	no evidence	src/game/graphics/scene.cpp	pass_draws_00154D9C	
+00582B74	16				unknown	none	no evidence	src/game/graphics/scene.cpp		
 00582B84	16				unknown	none	no evidence			
-00582B94	8				unknown	none	no evidence			
-00582B9C	68	4			unknown	none	no evidence			
+00582B94	8				unknown	none	no evidence	src/game/graphics/scene.cpp	pass_draws_00154D9C	
+00582B9C	68	4			unknown	none	no evidence	src/game/graphics/scene.cpp		
 00582BE0	16				unknown	none	no evidence			
-00582BF0	8				unknown	none	no evidence			
+00582BF0	8				unknown	none	no evidence	src/game/graphics/scene.cpp	scene_is_made_0012AF00	
 00582BF8	16				unknown	none	no evidence			
-00582C08	8				unknown	none	no evidence			
-00582C10	44				unknown	none	no evidence			
-00582C3C	432				unknown	none	no evidence			
-00582DEC	44				unknown	none	no evidence			
+00582C08	8				unknown	none	no evidence	src/game/graphics/scene.cpp	scene_is_made_0012AF00	
+00582C10	44				unknown	none	no evidence	src/game/graphics/scene.cpp	world_stops_00582C10	
+00582C3C	432				unknown	none	no evidence	src/game/graphics/scene.cpp	pass_draws_00154D9C	
+00582DEC	44				unknown	none	no evidence	src/game/graphics/scene.cpp	world_starts_00582DEC	
 00582E18	16				unknown	none	no evidence			
-00582E28	8				unknown	none	no evidence			
+00582E28	8				unknown	none	no evidence	src/game/graphics/scene.cpp	pass_draws_00154D9C	
 00582E30	16				unknown	none	no evidence			
 00582E40	16				unknown	none	no evidence			
-00582E50	216	4			unknown	none	no evidence			
-00582F28	8				unknown	none	no evidence			
-00582F30	8				unknown	none	no evidence			
-00582F38	16				unknown	none	no evidence			
-00582F48	264				unknown	none	no evidence			
-00583050	16				unknown	none	no evidence			
+00582E50	216	4			unknown	none	no evidence	src/game/graphics/scene.cpp		
+00582F28	8				unknown	none	no evidence	src/game/graphics/scene.cpp	scene_is_made_0012AF00	
+00582F30	8				unknown	none	no evidence	src/game/graphics/scene.cpp	scene_is_made_0012AF00	
+00582F38	16				unknown	none	no evidence	src/game/graphics/scene.cpp		
+00582F48	264				unknown	none	no evidence	src/game/graphics/scene.cpp	pass_draws_00154D9C	
+00583050	16				unknown	none	no evidence	src/game/graphics/scene.cpp		
 00583060	16				unknown	none	no evidence			
-00583070	8				unknown	none	no evidence			
-00583078	68	4			unknown	none	no evidence			
+00583070	8				unknown	none	no evidence	src/game/graphics/scene.cpp	pass_draws_00154D9C	
+00583078	68	4			unknown	none	no evidence	src/game/graphics/scene.cpp		
 005830BC	80				unknown	none	no evidence			
 0058310C	56	4			unknown	none	no evidence			
 00583144	64	4			unknown	none	no evidence			

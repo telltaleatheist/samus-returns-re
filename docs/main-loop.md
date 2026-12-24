@@ -36,7 +36,7 @@ whole microseconds, as in the original: a step's elapsed time reads 0.033333, no
 
 `run_frame` (0x001099AC) is what the loop calls. The order is the original's:
 
-1. the clock's step
+1. the world's clear color goes back to black (0x0012A7C4), then the clock's step
 2. sub-areas, then lights and fog
 3. **While a scenario loads (0x001300C8), the frame ends here.**
 4. the prompt's answer, then input
@@ -47,7 +47,7 @@ whole microseconds, as in the original: a step's elapsed time reads 0.033333, no
    otherwise
 9. one step of Lua's garbage collector (`script_garbage.h`), then the gate on the menus' input
 
-What isn't ported yet is a function in `frame_steps.h`, or `game_steps.h` for what the game's own step calls, named after what it does, with its
+Steps 5 and 8 are in `frame_drawing` (docs/scene.md). What isn't ported yet is a function in `frame_steps.h`, or `game_steps.h` for what the game's own step calls, named after what it does, with its
 address. It does nothing, or answers as the game
 does at rest. Porting one means moving it to a file of its own; the frame doesn't change.
 
@@ -96,5 +96,5 @@ The loading screen's thread (0x0015660C) steps the same clock and waits 60 ms by
 
 ## Not checked
 
-- What the renderer's three values cleared at the start of each frame are (0x0012A7C4), and what the shaders do with the player's position.
+- What the shaders do with the player's position.
 - Whether 0x00100D4C, the last call of the closing, ever returns on a console.

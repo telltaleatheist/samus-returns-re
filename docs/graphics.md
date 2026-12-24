@@ -81,11 +81,11 @@ whole, so the renderer has no halves to put together. The tests that compare wit
 
 | file | what | the original's data |
 |---|---|---|
-| `draw_state` | blending, alpha test, stencil, depth, culling, depth range, viewports | 0x70B094, 0x777628, 0x7776A8 |
+| `draw_state` | blending, alpha test, stencil, depth, culling, depth range, viewports, the screen | 0x70B094, 0x777628, 0x7776A8, 0x77757C |
 | `texture_units` | the three textures and how each is read | 0x7646E0, 0x7AD480, 0x7ADC8C, 0x7ADCE0 |
 | `texture_pool` | the records of loaded textures ([resources.md](resources.md), "Textures") | 0x7646E8, 0x7AD48C |
 | `color_mixing` | the six combiner stages, their buffer and constant colors | 0x79FA68 |
-| `fog` | the fog's color and table | 0x7A07B8 |
+| `fog` | the fog's color, range and table | 0x7A07B8, 0x764698, 0x7ACDB8 |
 | `vertex_numbers` | a vertex program's rows, loops and switches | 0x764694 |
 | `shader_file`, `shader_list` | the shader files, and the game's shaders by name | `*0x76F334` |
 | `pixel_settings` | what a shader file says of pixels | 0x7AD1F0, 0x764564 |
@@ -117,7 +117,7 @@ same registers from what ours told; a register that only one side has fails the 
   program's numbers for them (0x19A2A4, 0x193ADC) and what is told of them (0x54CF6C, 0x54C2F0, 0x1BD064). `LightHooks` in `pixel_settings.h` has the three places where they belong.
   The menus use none.
 - **the sprite function itself** (0x58BFA0), which belongs with the menus' items. The parts it calls are here: `tell_state_and_viewport`, `tell_first_texture`, `tell_stage_colors`, `draw`.
-- setters that take a whole material or the screen: 0x170840, 0x170B4C, 0x549DA8.
+- setters that take a whole material: 0x170840, 0x170B4C.
 
 ## The shader files
 

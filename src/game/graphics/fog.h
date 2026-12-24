@@ -21,6 +21,17 @@ extern gfx::FogStep g_fog_table[128];
 void set_fog(bool on);                 // @ 0x00193AB8
 void set_fog_flipped(bool flipped);    // @ 0x00193A94
 void set_fog_table(const float (&values)[128]);   // @ 0x00193B04
+void set_fog_color(uint8_t r, uint8_t g, uint8_t b);   // @ 0x001538BC
+
+struct FogRange {
+    float m_start = 0.0f;              // +0x00
+    float m_end = 1.0f;                // +0x04
+};
+extern FogRange g_fog_range;           // @ 0x00764698
+extern float g_fog_values[128];        // @ 0x007ACDB8, the table's values as last made
+
+// @ 0x001535D4. A table that is full fog up to start / end and falls evenly from there. Nothing for less than 0.001 of change.
+void set_fog_range(float start, float end);
 
 // @ 0x001AD820. `last_step`: from the last value on.
 void make_fog_table(float last_step, const float (&values)[128], gfx::FogStep (&table)[128]);

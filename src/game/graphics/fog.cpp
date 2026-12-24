@@ -9,6 +9,8 @@ namespace msr::game {
 
 FogSettings g_fog;
 gfx::FogStep g_fog_table[128];
+FogRange g_fog_range;
+float g_fog_values[128];
 
 void set_fog(bool on) {
     if (g_fog.m_on == on)
@@ -27,6 +29,27 @@ void set_fog_flipped(bool flipped) {
 void set_fog_table(const float (&values)[128]) {
     make_fog_table(0.0f, values, g_fog_table);
     g_fog.m_table_changed = true;
+}
+
+void set_fog_color(uint8_t r, uint8_t g, uint8_t b) {
+    uint8_t (&color)[3] = g_fog.m_color;
+    if (color[0] == r && color[1] == g && color[2] == b)
+        return;
+    color[0] = r, color[1] = g, color[2] = b;
+    g_fog.m_changed = true;
+}
+
+void set_fog_range(float start, float end) {
+    const auto close = [](float was, float now) { return was - 0.001f <= now && was + 0.001f >= now; };
+    if (close(g_fog_range.m_start, start) && close(g_fog_range.m_end, end))
+        return;
+    g_fog_range = {start, end};
+    const float first = crt::canonical(start / end);
+    for (int i = 0; i < 128; ++i) {
+        const float x = crt::canonical(static_cast<float>(i) * 0.0078125f - first);
+        g_fog_values[i] = crt::canonical(1.0f - (x <= 0.0f ? 0.0f : x >= 1.0f ? 1.0f : x));   // a NaN stays one
+    }
+    set_fog_table(g_fog_values);
 }
 
 void make_fog_table(float last_step, const float (&values)[128], gfx::FogStep (&table)[128]) {

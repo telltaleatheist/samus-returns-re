@@ -7,6 +7,7 @@ namespace msr::game {
 DrawState g_draw_state;
 DrawRequest g_draw_request;
 ViewportRequest g_viewports[50];
+DrawTarget g_targets[2];
 uint8_t g_stencil_operations[8];
 
 namespace {
@@ -40,6 +41,20 @@ void switch_state(bool& request, bool& state, bool on) {
 }
 
 }  // namespace
+
+void choose_screen(uint32_t screen) {
+    DrawRequest& request = g_draw_request;
+    if (replace(request.m_target, uint32_t{screen == 1}))
+        request.m_target_changed = true;
+    if (request.m_target_changed) {
+        request.m_target_changed = false;
+        request.m_target_now = &g_targets[request.m_target];
+    }
+    request.m_viewport_changed = true;
+    request.m_screen = static_cast<uint8_t>(screen);
+    request.m_target_now->m_height = 240;
+    request.m_target_now->m_width = screen == 2 ? 320 : 400;
+}
 
 void set_blend(bool on) { switch_state(g_draw_request.m_blend, g_draw_state.m_blend, on); }
 void set_alpha_test(bool on) { switch_state(g_draw_request.m_alpha_test, g_draw_state.m_alpha_test, on); }

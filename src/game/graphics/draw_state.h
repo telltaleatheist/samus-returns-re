@@ -54,6 +54,16 @@ struct DrawState {
     // +0x7C not kept, 4 bytes: the address of this
 };
 
+// A picture that is drawn in, lying on its side as the 3DS's screens do.
+struct DrawTarget {
+    static constexpr uint32_t k3dsSize = 0x48;
+
+    uint32_t m_place;                   // +0x00, in the 3DS's video memory; ours leaves it 0
+    uint32_t m_height;                  // +0x40, of the upright picture
+    uint32_t m_width;                   // +0x44
+};
+extern DrawTarget g_targets[2];         // @ 0x0077757C, the second for the right eye
+
 // What the game's code asked for, in its own numbers, and what of it isn't told yet.
 struct DrawRequest {
     bool m_color_writes = true;         // +0x00
@@ -83,6 +93,8 @@ struct DrawRequest {
     float m_depth_by_w = 1.0f;          // +0x44
     float m_depth_near = 0.0f;          // +0x48
     float m_depth_far = 1.0f;           // +0x4C
+    uint32_t m_target = 0;              // +0x68, which of g_targets
+    DrawTarget* m_target_now = nullptr;   // +0x6C
     int32_t m_viewport = 0;             // +0x70, from 1
     const DrawState* m_kept_told = nullptr;   // +0x74, the last of these told
     const DrawState* m_kept = nullptr;  // +0x78, a material's own state, made once; null: g_draw_state holds all
@@ -102,6 +114,10 @@ extern DrawState g_draw_state;             // @ 0x00777628
 extern DrawRequest g_draw_request;         // @ 0x0070B094
 extern ViewportRequest g_viewports[50];    // @ 0x007776A8
 extern uint8_t g_stencil_operations[8];    // @ 0x0070B120
+
+// @ 0x00549DA8, with 0x00170D98. 0 the top screen, 2 the touch screen; both through the same target, one after the other. 1 the
+// right eye's.
+void choose_screen(uint32_t screen);
 
 // The game's numbers for compares are the chip's with 0 and 1 the other way around: 0 always, 1 never.
 void set_blend(bool on);                          // @ 0x00170884
