@@ -93,4 +93,13 @@ bool is_a(const CTypedObject& object, const CClass* type) {
     return own && own->derives_from(type);
 }
 
+bool set_by_name(CTypedObject& object, const StringId& name, const Value& value) {
+    const CClass* own = object.get_class();
+    const Field* field = own ? own->field(name) : nullptr;
+    if (!field || !field->set || letter_of(field->initial) != letter_of(value))
+        return false;
+    field->set(object, value);
+    return true;
+}
+
 }  // namespace msr

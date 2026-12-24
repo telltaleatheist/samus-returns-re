@@ -110,9 +110,14 @@ class ObjectRef {
 
 // Whether an object is of a class or of one derived from it. @ 0x001EB828
 bool is_a(const CTypedObject& object, const CClass* type);
+// Sets the field of that name, if the object has one, it can be set and it holds just this type. False when nothing was set.
+// The original has a function for each type: @ 0x00159434, 0x00159554, 0x001594C4, 0x001592F4
+bool set_by_name(CTypedObject& object, const StringId& name, const Value& value);
 
 // Every ported class, in the order of the original's source files (classes.cpp).
 std::span<CClass* const> all_classes();
+// The class of that name, or null. The original has a hash table of them. @ 0x001E15D8
+const CClass* find_class(const StringId& name);
 // Fills the tables of all of them, at start-up. @ 0x0011E3E0
 void build_classes();
 

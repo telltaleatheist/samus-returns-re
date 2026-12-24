@@ -114,7 +114,7 @@ float GameClock::elapsed_seconds() const { return std::bit_cast<float>(given("ra
 GameClock::GameClock() {}
 """
 QUIET = ["read_language_texts", "read_item_drops", "load_item_drop_models", "black_out", "make_transition_fade",
-         "give_renderer_its_callbacks", "end_cutscenes", "end_item_drops", "close_menus", "drop_entities",
+         "give_renderer_its_callbacks", "end_cutscenes", "end_item_drops", "close_menus", "drop_entities", "drop_camera_presets",
          "tell_renderer_speed_is_kept"]
 MODES = ["IngameMode", "MainMenuMode", "IngameMenuMode", "MapMenuMode", "CutsceneMode", "CreditsMode", "IntroLogosMode",
          "RecoveryMode", "LoadingMode"]

@@ -103,6 +103,8 @@ add_library(msr_game STATIC
   src/game/base/string_id.cpp
   src/game/behavior/base_condition.cpp
   src/game/behavior/target_distance_condition.cpp
+  src/game/camera/camera_fx.cpp
+  src/game/camera/camera_presets.cpp
   src/game/combat/damage_source.cpp
   src/game/engine/blackboard.cpp
   src/game/engine/easing.cpp
@@ -142,6 +144,7 @@ add_library(msr_game STATIC
   src/game/reflection/classes.cpp
   src/game/script/arguments.cpp
   src/game/script/delayed_calls.cpp
+  src/game/script/game_functions.cpp
   src/game/script/natives.cpp
   src/game/script/natives_blackboards.cpp
   src/game/script/natives_game.cpp

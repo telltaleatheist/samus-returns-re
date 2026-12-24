@@ -2,6 +2,7 @@
 // fails when one is missing or out of order.
 #include "game/behavior/base_condition.h"
 #include "game/behavior/target_distance_condition.h"
+#include "game/camera/camera_fx.h"
 #include "game/reflection/class.h"
 #include "game/reflection/class_table.h"
 #include "game/tunables/ability_tunables.h"
@@ -82,6 +83,12 @@ std::span<CClass* const> all_classes() {
         &CTypedObject::s_class,
         &game::CTunableCutscene::s_class,
         &game::CTunablePlayerMovement::s_class,
+        &game::CCameraFX::s_class,
+        &game::CCameraFX_CrossShake::s_class,
+        &game::CCameraFX_MotionShake::s_class,
+        &game::CCameraFX_RandShake::s_class,
+        &game::CCameraFX_RotationShake::s_class,
+        &game::CCameraFX_Shake::s_class,
         &game::CTunableTriggerComponent::s_class,
         &game::CTunableEnemyLifeComponent::s_class,
         &game::CTunablePlayerLifeComponent::s_class,
@@ -99,6 +106,13 @@ ClassTable& table() {
     return all;
 }
 }  // namespace
+
+const CClass* find_class(const StringId& name) {
+    for (const CClass* one : all_classes())
+        if (name == StringId(one->name))
+            return one;
+    return nullptr;
+}
 
 // @ 0x0011E3E0. Each class went to the front of the original's list (0x005497AC), so the last comes first.
 void build_classes() {

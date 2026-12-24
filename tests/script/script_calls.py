@@ -27,8 +27,12 @@ ALLOCATOR, VTABLE, SCRATCH, HEAP = MEMORY, MEMORY + 0x100, MEMORY + 0x1000, MEMO
 TAKE, GIVE_BACK, SIZE_OF = RETURN + 0x100, RETURN + 0x104, RETURN + 0x108
 STATE, HOST, DELAYED, GAME = 0x706390, 0x76F280, 0x76F2B4, 0x76F314
 GLOBALS = -10002
-# The classes of the object the scripts get, base first: (record, the static initializer that registers it).
-CLASSES = ((0x7994B0, 0x600C34), (0x77EB88, 0x5EE508), (0x77EB08, 0x6168D4), (0x780A84, 0x668C3C))
+CLASS_REGISTRY = 0x76F230
+# The static initializers that register the classes in use, base first: CTypedObject, those of the object the scripts get, the
+# camera's presets.
+CLASSES = (0x600C34, 0x5EE508, 0x6168D4, 0x668C3C, 0x5EE774, 0x61B33C, 0x646884, 0x64CE60, 0x63E44C, 0x65C090)
+CREATE = {"CTargetDistanceCondition": 0x29176C, "CCameraFX_CrossShake": 0x37F428}
+PRESETS = 0x1344   # in the game object
 
 out, cartridge, blocks, objects = [], {}, {}, {}
 reading = ["", 0, False]
@@ -251,18 +255,20 @@ def set_up():
     put(ALLOCATOR, VTABLE)
     put(VTABLE + 0x20, TAKE, GIVE_BACK, SIZE_OF)
     put(0x704A38, ALLOCATOR)
-    for start in (0x6A3988, 0x5ECD24, *(start for _, start in CLASSES)):
+    for start in (0x6A3988, 0x5ECD24, *CLASSES):
         call(start)
-    for record, _ in CLASSES:
-        call(0x13CACC, record)
+    put(CLASS_REGISTRY, call(0x1A5820, allocate(0x58)))
+    call(0x11E3E0, word(CLASS_REGISTRY))   # which builds their tables
     call(0x306158 | 1, 0x1F, text_in(SCRATCH, b"C"))   # setlocale, for the C library's tables
     call(0x10C450)
     no_properties()
     put(DELAYED, call(0x1378FC, allocate(0x4C)))
-    game = allocate(0x18C8)   # the game object, of which only what slow motion has is used
+    game = allocate(0x18C8)   # the game object, of which only slow motion's and the presets' members are used
     uc.mem_write(game, bytes(0x18C8))
     for name in (0x384, 0x398):
         string_of("", game + name)
+    put(game + PRESETS + 4, ALLOCATOR, 0, 0, allocate(4 * 7), 7, 7)   # an empty map of 7 lists
+    uc.mem_write(word(game + PRESETS + 0x10), bytes(4 * 7))
     put(GAME, game)
     state = word(STATE)
     call(0x12E3C8, state, THUNK, 0)
@@ -356,10 +362,30 @@ def slowend():
     call(0x143A60, word(GAME))
 
 
-def an_object(name):
-    objects[name] = call(0x29176C, 6)
+def an_object(name, kind):
+    objects[name] = call(CREATE[kind], 6)
     call(0x20D9EC, word(STATE), objects[name])
     call(0x14234C, word(STATE), GLOBALS, text_in(SCRATCH, name.encode()))
+
+
+def fields_of(thing):
+    """Every field in the order of its class's table: the letter of its type and what it holds."""
+    table, said = word(slot(thing, 8) + 0x10), ""
+    for i in range(word(table + 8)):
+        kind, letter = uc.mem_read(word(table) + 0x24 * i, 1)[0], chr(uc.mem_read(word(table) + 0x24 * i + 0xC, 1)[0])
+        at = thing + word(word(table) + 0x24 * i + 8)
+        said += " " + letter + {"f": lambda: f"{word(at):08x}", "i": lambda: str(signed(word(at))), "b": lambda: str(uc.mem_read(at, 1)[0]),
+                                "s": lambda: text_at(word(word(at)) if kind == 5 else word(at))}[letter]()
+    return said
+
+
+def presets():
+    """The camera's presets, the first one added first."""
+    one = word(word(GAME) + PRESETS + 0x2C)
+    while one:
+        thing = word(one + 4)
+        out.append(f"preset {text_at(word(slot(thing, 8)))}{fields_of(thing)}\n")
+        one = word(one + 8)
 
 
 def destroy(name):
@@ -375,7 +401,7 @@ def show():
 
 
 COMMANDS = {"new": new, "file": file, "read": read, "load": load, "loadfile": loadfile, "run": run, "unload": unload,
-            "unloadall": unloadall, "call": a_call, "answer": answer, "update": update, "clear": clear, "slowend": slowend, "object": an_object,
+            "unloadall": unloadall, "call": a_call, "answer": answer, "update": update, "clear": clear, "slowend": slowend, "presets": presets, "object": an_object,
             "destroy": destroy}
 
 
@@ -410,6 +436,9 @@ SCRIPTS = ["Alpha", "Beta", "Gamma"]
 FUNCTIONS = ["main", "Echo", "Count", "Nothing", "Fail", "Text", "Big", "Missing", "notone", "Later", "Yes", "Deep"]
 FIELDS = ["bNegate", "eReturnStatusSuccess", "fDistance", "sDistance", "vOffset", "eCompareOperator", "eMode", "eAxis",
           "m_fDistance", "fMissing", "x", "", "iWhole", "Distance"]
+SHAKES = ["CCameraFX_CrossShake", "CCameraFX_MotionShake", "CCameraFX_RandShake", "CCameraFX_RotationShake"]
+# fIterations is an integer by its type and a float by its name.
+SHAKE_FIELDS = ["fTime", "fDistance", "fIterations", "iIterations", "fTwist", "fAmplitude", "sFunction", "bCentered", "sID", "m_fTime", "x"]
 
 
 def a_number(rng):
@@ -525,6 +554,17 @@ def a_statement(rng):
             f"local v = {a}:norm() {show_v}", f"local v = {a} v[{rng.choice(INDICES)}] = {a_value(rng)} {show_v}",
             f"local v = {a} print(v[{rng.choice(INDICES)}])", f"print({a} + {n})",
             f"local v = V3D({a_value(rng)}, {a_value(rng)}) {show_v}", f"print({a}.nothing)", f"print(#({a}))"))
+    if kind < 57:
+        fields = ", ".join(f"{f} = {rng.choice((a_number(rng), a_number(rng), rng.choice(TEXTS), 'true', 'false'))}"
+                           for f in rng.sample(SHAKE_FIELDS, rng.randrange(8)))
+        # Another ported class would send the original through null: FIX (A) in docs/fixes.md.
+        made = rng.choice((*SHAKES, *SHAKES, "CCameraFX", "CCameraFX_Shake", "ccamerafx", "Nobody", ""))
+        return None, rng.choice((
+            *[f"print(Game.AddCameraFXPreset('{rng.choice(('Near', 'Far', 'Hit', ''))}', '{made}', {{{fields}}}))"] * 4,
+            f"Game.AddCameraFXPreset('Odd', '{made}', {a_value(rng)})", "Game.AddCameraFXPreset('Few', 'CCameraFX_RandShake')",
+            f"Game.AddCameraFXPreset({a_value(rng)}, 'CCameraFX_RandShake', {{}}, 1)",
+            f"shake.{rng.choice(SHAKE_FIELDS)} = {a_value(rng)}", f"shake.fIterations = {a_number(rng)}", f"shake.fDistance = {a_number(rng)}",
+            "print(shake.fTime, shake.fDistance, shake.fIterations, shake.sID, shake.iIterations)"))
     if kind < 72:
         field = rng.choice(FIELDS)
         return None, rng.choice((
@@ -587,9 +627,9 @@ def a_run(rng):
             yield "file", f"dir/{name.lower()}.lc", a_module(rng, name).encode()
     if rng.random() < 0.8:
         yield "file", "dir/part.lc", rng.choice((b"print('part')", b"return 7", b"oops", b"print(...)"))
-    for name in ("obj", "other"):
-        yield "object", name
-    names = {"obj", "other"}
+    names = {"obj": "CTargetDistanceCondition", "other": "CTargetDistanceCondition", "shake": "CCameraFX_CrossShake"}
+    for name, kind in names.items():
+        yield "object", name, kind
     for name in SCRIPTS[:rng.randrange(4)]:
         yield "load", f"dir/{name}.lua", name, True
     for number in range(rng.randrange(10, 60)):
@@ -625,7 +665,7 @@ def a_run(rng):
             yield ("clear",)
         elif what < 58 and names:
             name = rng.choice(sorted(names))
-            names.discard(name)
+            del names[name]
             yield "destroy", name
         else:
             form, statement = a_statement(rng)
@@ -633,6 +673,7 @@ def a_run(rng):
                 yield "read", *form
             yield "file", f"t{number}.lc", statement.encode()
             yield "run", f"t{number}.lua"
+    yield ("presets",)
 
 
 def main():

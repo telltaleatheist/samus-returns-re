@@ -64,6 +64,19 @@ void read_properties(lua_State* L, Properties* out, int argument) {
     lua_pop(L, 1);
 }
 
+void set_fields(CTypedObject& object, const Properties& properties) {
+    for (const auto& [name, held] : properties.values) {
+        if (const auto* number = std::get_if<float>(&held))
+            set_by_name(object, name, *number);
+        else if (const auto* whole = std::get_if<int32_t>(&held))
+            set_by_name(object, name, *whole);
+        else if (const auto* on = std::get_if<bool>(&held))
+            set_by_name(object, name, *on);
+        else if (const auto* text = std::get_if<std::string>(&held))
+            set_by_name(object, name, text->c_str());
+    }
+}
+
 namespace {
 
 // The values of a table, in the order lua_next gives them. Nothing for what is no table.

@@ -100,7 +100,7 @@ class GameObject {
     // +0x7BC not kept, 24 bytes: a list of texts, 0x1445DC
     InputListener m_input;                     // +0x7D8
     bool m_scenario_is_loading = false;        // +0x1340
-    // +0x1344 not kept, 48 bytes: a map, the camera's effect presets, 0x26E4CC
+    // +0x1344 not kept, 48 bytes: the camera's presets: g_camera_presets (camera_presets.h)
     float m_kept_speed = 1.0f;                 // +0x1374
     bool m1378 = false;                        // +0x1378
     bool m1379 = false;                        // +0x1379

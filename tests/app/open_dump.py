@@ -163,7 +163,7 @@ class RealDump(Program):
         # The start-up scripts load and run; what they ask for and we don't have yet is the list in docs/lua.md.
         self.assertEqual(re.sub(r"The game's scripts asked for (\S+) \(0x\w+\), which isn't there yet, so nothing happened\.", r"\1", err).split(),
                          ["Game.SetDefaultPath", "Game.SetScenarioBlackboardSectionID", "Blackboard.SetDefaultPackage", "Blackboard.AddPackage",
-                          "Game.AddCameraFXPreset", "Game.AddHusk"])
+                          "Game.AddHusk"])
 
 
 if __name__ == "__main__":

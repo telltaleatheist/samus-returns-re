@@ -98,7 +98,7 @@ Everything not named otherwise starts at 0, empty or "no name".
 | +0x7B4, +0x7B8 | the transition's fade, and whether to use it | `TransitionFadeOut` |
 | +0x7BC | a list of texts, emptied by 0x10D144 | 0x1445DC, 0x1A53BC |
 | +0x7D8 | its input listener: priority 11, inputs 0x00B010FF, room for 120 messages, their count at +0x1338 | 0x122150, 0x115EF8 |
-| +0x1344, +0x1810 | maps: the camera's effect presets, the logic cameras | `AddCameraFXPreset`, 0x26E4CC |
+| +0x1344, +0x1810 | maps: the camera's presets (below, "The camera's presets"), the logic cameras | `AddCameraFXPreset`, 0x26E4CC |
 | +0x13C8 | motion blur's strength, 1 at first | 0x10C688 |
 | +0x13D0 | a 0x94-byte object stepped with the time (?) | 0x1215BC, 0x1218EC |
 | +0x1468 | which tiles are shown to the player | `SetRevealTilesMode` |
@@ -285,6 +285,40 @@ compares 1.0 with a number of at most 0.6 picked by the scenario's name, so it a
 this game's (docs/discoveries.md). No file on the cartridge has the mode's name either.
 
 **CREDITS.** The scrolling names and the reward pictures. By far the largest.
+
+### The camera's presets
+
+`AddCameraFXPreset` (0x2311F4) gives 0x26E2D4 a name, a class's name and a table of fields. The class is looked up by its
+name (0x1E15D8) and must derive from `CCameraFX`; the object gets the name, then its fields (0x2760B8), and goes into the map
+at +0x1344. Ours keeps a list beside the object (`src/game/camera/camera_presets.*`); of two with one name the original
+finds the later one first.
+
+| class | size | what a script can set |
+|---|---|---|
+| `CCameraFX` | 0x18 | `sID`, its name |
+| `CCameraFX_Shake` | 0x24 | `fTime` |
+| `CCameraFX_CrossShake` | 0x2C | `fDistance`; not `fIterations`, see below |
+| `CCameraFX_MotionShake` | 0x2C | `fDistance`, `sFunction` |
+| `CCameraFX_RandShake` | 0x40 | `sFunction`, `fDistance`, `fTwist` |
+| `CCameraFX_RotationShake` | 0x40 | `fAmplitude`, `sFunction`, `bCentered` |
+
+A field is set only by a value of its own type. `m_fIterations` is an integer, and a number whose name starts with an f
+always arrives as a float (0x1FFAC8), so it stays 0.
+
+**Not ported: what plays a preset,** 3.0 KB. It has no caller among the ported functions.
+
+- 0x26EFC0 (180 bytes) finds a preset by its name, gives it a direction and hands it to the camera (0x2EB2E4). Its callers:
+  the script functions 0x2340B8 (`PlayCameraFXPreset`), 0x243D84 (`PlayDirectionalCameraFXPreset`) and 0x22DB04, and
+  0x257D00, 0x278BB0, 0x2A1858, 0x2BFEBC, 0x2C3E14, 0x2CEEA0, 0x2D3884, 0x33F458, 0x347718, 0x357854, 0x36AD98, 0x383648,
+  0x41BA70 and 0x43498C.
+- The classes' own functions, reached through their vtables and from one another:
+
+| vtable | what, read only as far as this | `CCameraFX` | `_Shake` | `_CrossShake` | `_MotionShake` | `_RandShake` | `_RotationShake` |
+|---|---|---|---|---|---|---|---|
+| +0x14 | one step of the shake | 0x59C348 | 0x2D4968 | 0x37F5D8, with 0x37F510 | 0x392030 | 0x35D96C | 0x3B3704 |
+| +0x18 | is it over? | 0x59C27C (yes) | 0x2D48A0 | 0x37F420 | 0x391F2C | 0x35D6D8 | 0x3B35AC |
+| +0x1C | start over | 0x59C2F0 | 0x2D4904 | the same | the same | 0x35D758 | the same |
+| +0x20 | forget the direction | 0x59C344 | 0x2D4950 | the same | the same | the same | the same |
 
 ## 6. How big, and what comes next
 

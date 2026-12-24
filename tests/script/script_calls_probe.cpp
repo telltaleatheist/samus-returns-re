@@ -10,7 +10,8 @@
 #include <vector>
 
 #include "crt/arm_float.h"
-#include "game/behavior/target_distance_condition.h"
+#include "game/camera/camera_fx.h"
+#include "game/camera/camera_presets.h"
 #include "game/engine/game_object.h"
 #include "game/lua/lua_state.h"
 #include "game/lua/script_garbage.h"
@@ -69,6 +70,22 @@ void show_properties() {
         else if (const auto* text = std::get_if<std::string>(&held))
             std::printf("s%s", text->c_str());
     }
+}
+
+void show_fields(const CTypedObject& object) {
+    std::printf("preset %s", object.get_class()->name);
+    for (const Field& field : *object.get_class()->fields) {
+        const Value value = field.get(object);
+        if (const auto* number = std::get_if<float>(&value))
+            std::printf(" f%08x", bits(*number));
+        else if (const auto* whole = std::get_if<int32_t>(&value))
+            std::printf(" i%d", *whole);
+        else if (const auto* on = std::get_if<bool>(&value))
+            std::printf(" b%d", *on);
+        else if (const auto* text = std::get_if<const char*>(&value))
+            std::printf(" s%s", *text);
+    }
+    std::printf("\n");
 }
 
 // What a script knows as TestRead: reads its arguments as the last "read" said and says what came of it.
@@ -241,8 +258,11 @@ int main() {
             delayed->clear();
         } else if (what == "slowend") {
             object->end_slow_motion();
+        } else if (what == "presets") {
+            for (const CTypedObject* preset : game::g_camera_presets)
+                show_fields(*preset);
         } else if (what == "object") {
-            objects[part[1]].reset(game::CTargetDistanceCondition::s_class.code->create());
+            objects[part[1]].reset(find_class(StringId(part[2].c_str()))->code->create());
             push_object(L, *objects[part[1]]);
             lua_setfield(L, LUA_GLOBALSINDEX, part[1].c_str());
         } else if (what == "destroy") {

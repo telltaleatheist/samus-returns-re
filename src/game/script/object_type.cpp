@@ -132,10 +132,7 @@ int set_field(lua_State* L) {
         case 's': value = luaL_checkstring(L, 3); break;
         default: return 0;
     }
-    const CClass* const own = object->get_class();
-    const Field* const field = own ? own->field(StringId(name)) : nullptr;
-    if (field && field->set && letter_of(field->initial) == letter_of(value))
-        field->set(*object, value);
+    set_by_name(*object, StringId(name), value);
     return 0;
 }
 

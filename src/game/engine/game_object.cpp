@@ -5,6 +5,7 @@
 #include <utility>
 
 #include "crt/arm_float.h"
+#include "game/camera/camera_presets.h"
 #include "game/engine/frame_steps.h"
 #include "game/engine/game_clock.h"
 #include "game/engine/game_steps.h"
@@ -38,6 +39,7 @@ GameObject::GameObject() {
 GameObject::~GameObject() {
     close_menus();
     drop_entities();
+    drop_camera_presets();
     for (GameMode* mode : s_modes)
         delete mode;
     s_modes.clear();

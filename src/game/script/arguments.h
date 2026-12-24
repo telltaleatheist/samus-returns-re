@@ -36,6 +36,9 @@ CTypedObject* check_object(lua_State* L, int argument);
 // Adds a table's named numbers, texts and booleans; other values are left out. A number is whole unless it is written with a
 // point or its name starts with an f. @ 0x001FFAC8
 void read_properties(lua_State* L, Properties* out, int argument);
+// Sets the object's fields of those names. A name it doesn't have, or a value of another type than the field's, is passed
+// over. @ 0x002760B8
+void set_fields(CTypedObject& object, const Properties& properties);
 
 namespace arguments {
 

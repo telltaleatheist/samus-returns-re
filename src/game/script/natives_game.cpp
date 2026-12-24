@@ -433,7 +433,7 @@ const std::vector<Native> kGameNatives = {
     {"base::math::utils::Factorizer", 0x226AA8},
     {"FactorizerTest", 0x22C640, does_nothing},
     {"SaveCurrentScenarioGameWithAllPreviousMapsCellsVisited", 0x245B90},
-    {"AddCameraFXPreset", 0x2311F4},
+    {"AddCameraFXPreset", 0x2311F4, add_camera_fx_preset},
     {"IsInVerticalMode", 0x22FCB0, answers_no},
     {"SetRecoveryModeTemporarilyDisabled", 0x244FD8},
     {"GetPreviousGameMode", 0x235928},
