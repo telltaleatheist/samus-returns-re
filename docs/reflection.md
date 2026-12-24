@@ -54,7 +54,7 @@ is run for this. The vtable a created object ends up with is only the cross-chec
 
 A field function calls one registrar per field: r0 the record, r1 the name, r2 a description, r3 an offset or a
 function. All 17 registrars go through 0x005490A8, which drops a leading `m_` from the name. The description is never
-stored. The field record is 0x24 bytes:
+stored, so our registrations leave it out. The field record is 0x24 bytes:
 
 | Offset | Content |
 |---|---|
@@ -70,7 +70,7 @@ stored. The field record is 0x24 bytes:
 |---|---|---|---:|
 | 1 | member | directly at the offset | 1,904 |
 | 2 | property | getter and setter | 415 |
-| 3 | property-ref | getter and setter, `v` only; how it differs from kind 2 was not checked | 5 |
+| 3 | property-ref | getter and setter, `v` only; the getter returns the three floats, where kind 2's returns their address (0x005E3F28, 0x005E7214) | 5 |
 | 4 | read-only | getter; the default writer skips it | 21 |
 | 5 | string-id | a string id at the offset, through 0x00432474 and 0x0043248C | 284 |
 
@@ -81,6 +81,15 @@ stored. The field record is 0x24 bytes:
 | `b` | 0x005493E4 | 0x005492C0 | | 0x00549178 | |
 | `s` | 0x005493B0 | 0x00549284 | | 0x0054914C | 0x00549478 |
 | `v` | 0x00549374 | 0x00549240 | 0x005491FC | 0x00549120 | |
+
+**A name registered twice.** Fields are always added at the end (0x005494C4) and the search takes the first match
+(0x006B5450), so a class's own would win over an ancestor's. No field name repeats along any line of descent. Functions
+differ: 0x00548D90 looks for the name first and leaves the table alone when it is there. One name repeats:
+`SetDefaultLoop`, in CGlowflyAnimationComponent and in its ancestor CAnimationComponent, and the first is the one called.
+
+**An enum property** takes a name and holds a number. There are 39, each with its own setter. A name it doesn't know
+stores a fixed number in 35 of them (0 in most) and leaves the old one in 4. Null crashes 21, leaves the old number in 17
+and stores 0 in one, CFollowPathAction `m_ePathType` (0x005E45D0). 38 setters were run with both; that one was read.
 
 0x001590B0 writes a field's default into an object. 0x0059F2D0 reads a field through its record. 0x001337E8 is the
 usual slot 3: it calls the writer for every entry of the class's table.

@@ -74,6 +74,7 @@ target_include_directories(msr_clock PUBLIC src)
 add_library(msr_game STATIC
   src/crt/c_string.cpp
   src/crt/random.cpp
+  src/game/base/string.cpp
   src/game/base/string_id.cpp
   src/game/engine/frame.cpp
   src/game/engine/frame_counts.cpp
