@@ -1,7 +1,7 @@
 # The menus: how they are built, and what the title screen needs
 
 *Metroid: Samus Returns*, USA v0. Addresses are in the decompressed `code.bin`, loaded at 0x100000; sizes are in bytes, KB are 1,024. Names are
-ours unless quoted. This is the map made before porting (MSR-56). Nothing here is ported.
+ours unless quoted. This is the map made before porting. What is ported since is in section 9.
 
 ## In short
 
@@ -233,6 +233,53 @@ lines up and gives each to a text item of the renderer. Outline, blinking, spaci
 
 **After the file menu:** what never ran of the main menu, 133 KB (options, gallery, amiibo, erase and copy); the pause menu 358, the map 20, the HUD 30; the
 messages; the credits and ending.
+
+## 9. The widget and the container, as ported
+
+`src/game/menus/`: `placement`, `display_object`, `display_container`. Compared with the original function by function in `tests/menus/`, on trees of
+made-up widgets.
+
+### Place
+
+- **A child's place follows only what changed.** It is scaled and turned with the parent only if the parent has been scaled or turned since it was last drawn
+  (0x1D8ACC, the flags at +0xE0); otherwise it is only added.
+- **Turning assumes the lower screen's shape.** Places are parts of a stage, so a turn first makes them square: by 0.75 and 1.33333, 240 to 320 and back
+  (0x1EC178, 0x212E00). The upper screen has another shape, so a widget turned there comes out skewed.
+- **An edge** (+0x48, +0x4C) says which part of the widget its X or Y places: 0 its origin, 1 its middle, 2 the near edge, 3 the far one. The far edge ignores the
+  number and lies on the parent's (0x1D897C).
+- **A new stage number** (0x4A609C) has the widget and all below it drawn anew. It doesn't mark the values worked out from the parents as old, so
+  +0x40 keeps the old stage until something else changes.
+- **What lies under a touch** (0x4A637C): the box has the widget's own size and scale, without the parents' scale, and it **doesn't turn with the widget**. The
+  original does turn the point back by the widget's angle, then compares the one it had before. A touch shape gets the unturned point too.
+
+### The tree
+
+- A container refuses a child whose name it has already (0x1B11F4). Widgets without a name count as having the same one.
+- Adding before a place that isn't in the list (0x4F02A0) gives the widget its parent and leaves it out of the list.
+- 0x4F0EDC deletes the children whose name does **not** begin with a text. If the manager deletes at once, only the first of them goes: the walk ends
+  when its place has left the list.
+- A path such as `Box.One` is followed name by name (0x4F0458). An empty one gives the widget itself.
+- A widget doesn't notice when it is deleted without being taken apart (0x14FFCC): its effects are left over.
+
+### States
+
+A widget can have a state machine from a file at +0xCC. **It is left out**: 28 functions, 6.7 KB (0x4A4F90 to 0x4A54B4, 0x4EF444 to 0x4EFEB4, 0x4F34C4 to 0x4F42C0).
+None of them ran on the way to a file's own menu, and none of the 53 GUI scripts holds the word `SetState`. +0xCC is always null in ours, and then setting a
+state does nothing (0x4A892C).
+
+### What the widgets ask the manager
+
+Declared in `menu_calls.h`. They do nothing yet, except that a deleted widget goes at once.
+
+| call | behind it | the original |
+|---|---|---|
+| `redraw_later` | the list of widgets drawn anew (section 1) | 0x1C9F88 |
+| `sort_widgets` | the order is worked out again before the next redraw | 0x1C9F7C |
+| `add_to_focus_list`, `take_from_focus_list` | the widgets that can take the focus | 0x1C9DDC, 0x169CF0 |
+| `focus_number_changed` | the same list, by number | 0x44A53C |
+| `delete_widget` | deletion, put off when the widget is being drawn anew just then | 0x18C774 |
+| `send_event` | an event made and handed up and down the tree (section 5) | 0x18E2B8, 0x18C52C |
+| `holds_point` | the touch shapes | 0x6BE234 |
 
 ## Not checked
 

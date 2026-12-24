@@ -1,0 +1,32 @@
+// What the widgets call that isn't ported, most of it the manager's (the object at *0x0076F32C): each a function with the
+// original's address, that does nothing or as little as the widgets can't do without. One that is ported moves to its own
+// file, and its line goes. docs/menus.md, "What the widgets ask the manager".
+#pragma once
+#include "game/math/vector2.h"
+#include "game/menus/widget_event.h"
+
+namespace msr::game {
+
+class CDisplayObject;
+struct TouchShape;
+
+// Puts it on the list of widgets to draw anew, and notes that in the widget (+0xEF). 0x001C9F88
+void redraw_later(CDisplayObject& widget);
+// The order of the widgets has to be worked out again. 0x001C9F7C
+void sort_widgets();
+
+// The list of the widgets that can have the focus, in the order of their focus numbers.
+void add_to_focus_list(CDisplayObject& widget);        // 0x001C9DDC
+void take_from_focus_list(CDisplayObject& widget);     // 0x00169CF0, which takes the focus from it too
+void focus_number_changed(CDisplayObject& widget);     // 0x0044A53C
+
+// Takes it out of its parent and deletes it, or puts that off when it is on the redraw list and the manager is at work on
+// it. 0x0018C774; ours always does it at once
+void delete_widget(CDisplayObject& widget);
+
+// Tells the widget and its parents. 0x0018E2B8, 0x0018C52C, 0x0018E3D4
+void send_event(CDisplayObject& widget, EventKind kind);
+
+bool holds_point(const TouchShape& shape, const Vector2& point);   // 0x006BE234, with 0 as its third argument
+
+}  // namespace msr::game

@@ -2023,7 +2023,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0014FE50	56	4			unknown	none	no evidence			
 0014FE88	12	4	returns constant	951	gui	high	file 951: reads its variable 0079C948			
 0014FE94	312	8			gui	likely	related code 0.90, strength 2.4: neighbors, callers			
-0014FFCC	232	4			gui	likely	related code 0.87, strength 2.7: neighbors, callers			
+0014FFCC	232	4			gui	likely	related code 0.87, strength 2.7: neighbors, callers	src/game/menus/display_object.cpp	widget_take_apart_0014FFCC	
 001500B4	296	4			gui	likely	related code 1.00, strength 2.8: callers, neighbors			
 001501DC	12	4	returns constant	818	gui	high	file 818: reads its variable 00795B34			
 001501E8	20				gui	weak	related code 0.74, strength 1.2: neighbors			
@@ -2879,8 +2879,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0018CD0C	44				gui	likely	related code 1.00, strength 2.0: callers, neighbors			
 0018CD38	44				gui	likely	related code 1.00, strength 2.5: callers, neighbors			
 0018CD64	124	8		951	gui	high	class 0079C948: sets its vtable			
-0018CDE0	32				gui	likely	related code 0.92, strength 5.4: callers, neighbors			
-0018CE00	76				gui	likely	related code 0.91, strength 2.9: neighbors, callers			
+0018CDE0	32				gui	likely	related code 0.92, strength 5.4: callers, neighbors	src/game/menus/display_object.cpp	widget_on_stage_0018CDE0	
+0018CE00	76				gui	likely	related code 0.91, strength 2.9: neighbors, callers	src/game/menus/display_object.cpp	widget_inside_0018CE00	
 0018CE4C	232				gui	likely	related code 0.86, strength 3.2: callers, neighbors			
 0018CF34	204	8			gui	likely	related code 0.97, strength 3.6: callers, neighbors			
 0018D000	816	76		815	gui	high	file 815: reads its variable 00794C54			
@@ -2894,8 +2894,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0018DE44	296	8			gui	likely	related code 1.00, strength 2.5: callers, neighbors			
 0018DF6C	380	4			gui	likely	related code 1.00, strength 3.2: callers, neighbors			
 0018E0E8	48				gui	likely	related code 1.00, strength 2.0: callers, neighbors			
-0018E118	184				gui	likely	related code 0.91, strength 2.9: neighbors, callers			
-0018E1D0	232	4			gui	likely	related code 0.92, strength 2.4: callers, neighbors			
+0018E118	184				gui	likely	related code 0.91, strength 2.9: neighbors, callers	src/game/menus/display_container.cpp	container_remove_0018E118	
+0018E1D0	232	4			gui	likely	related code 0.92, strength 2.4: callers, neighbors	src/game/menus/display_container.cpp	container_add_first_0018E1D0	
 0018E2B8	284	4			gui	weak	related code 0.77, strength 3.0: neighbors, callers			
 0018E3D4	340				gui	weak	related code 0.77, strength 3.0: neighbors, callers			
 0018E528	12	4	returns constant	950	gui	high	file 950: reads its variable 0079C8BC			
@@ -3399,19 +3399,19 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001AF148	456	36			gui	likely	related code 1.00, strength 2.8: callers, neighbors			
 001AF310	964	24		1086	gui	high	file 1086: reads its variable 007C41AC			
 001AF6D4	64				gui	likely	related code 1.00, strength 2.7: callers, neighbors			001AF714
-001AF714	340	4			gui	likely	related code 0.97, strength 7.4: callers, neighbors			
-001AF868	96	4			gui	likely	related code 1.00, strength 3.8: callers, neighbors			
-001AF8C8	96	4			gui	likely	related code 1.00, strength 4.4: callers, neighbors			
-001AF928	172	8			gui	likely	related code 0.99, strength 8.2: callers, neighbors			
+001AF714	340	4			gui	likely	related code 0.97, strength 7.4: callers, neighbors	src/game/menus/display_object.cpp	widget_set_enabled_001AF714	
+001AF868	96	4			gui	likely	related code 1.00, strength 3.8: callers, neighbors	src/game/menus/display_object.cpp	widget_set_visible_001AF868	
+001AF8C8	96	4			gui	likely	related code 1.00, strength 4.4: callers, neighbors	src/game/menus/display_object.cpp	widget_set_autosize_001AF8C8	
+001AF928	172	8			gui	likely	related code 0.99, strength 8.2: callers, neighbors	src/game/menus/display_object.cpp	widget_set_position_001AF928	
 001AF9D4	40			814	gui	high	class 00794694: vtable			001AF9FC
-001AF9FC	168	4			gui	likely	related code 0.99, strength 5.7: callers, neighbors			
+001AF9FC	168	4			gui	likely	related code 0.99, strength 5.7: callers, neighbors	src/game/menus/display_object.cpp	widget_set_focusable_001AF9FC	
 001AFAA4	24				gui	likely	related code 0.90, strength 4.4: neighbors, callers, callees			
-001AFABC	288				gui	likely	related code 0.92, strength 3.7: callers, neighbors			
+001AFABC	288				gui	likely	related code 0.92, strength 3.7: callers, neighbors	src/game/menus/display_object.cpp	widget_on_stage_0018CDE0	
 001AFBDC	8			826	gui	high	class 00798248: vtable			001AFBE4
-001AFBE4	144	8			gui	likely	related code 0.99, strength 6.0: callers, neighbors			
-001AFC74	144	8			gui	likely	related code 0.98, strength 4.2: callers, neighbors			
-001AFD04	324	4			gui	likely	related code 1.00, strength 4.7: callers, neighbors			
-001AFE48	300	12		943	gui	high	class 0079C40C: constructor			
+001AFBE4	144	8			gui	likely	related code 0.99, strength 6.0: callers, neighbors	src/game/menus/display_object.cpp	widget_set_size_001AFBE4	
+001AFC74	144	8			gui	likely	related code 0.98, strength 4.2: callers, neighbors	src/game/menus/display_object.cpp	widget_set_scale_001AFC74	
+001AFD04	324	4			gui	likely	related code 1.00, strength 4.7: callers, neighbors	src/game/menus/display_object.cpp	widget_set_parent_001AFD04	
+001AFE48	300	12		943	gui	high	class 0079C40C: constructor	src/game/menus/display_object.cpp	widget_new_CDisplayObject_001AFE48	
 001AFF74	1640	40		1087	gui	high	file 1087: reads its variable 007C4278			
 001B05DC	1020				gui	likely	related code 0.89, strength 2.3: neighbors, callers			
 001B09D8	380	4			gui	likely	related code 1.00, strength 3.8: neighbors, callers			
@@ -3420,7 +3420,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B10A0	164	4			gui	likely	related code 1.00, strength 3.3: callers, neighbors			
 001B1144	168	4			gui	weak	related code 0.79, strength 1.7: neighbors, callees			
 001B11EC	8				gui	likely	related code 1.00, strength 2.0: callers, neighbors			001B11F4
-001B11F4	244	4			gui	likely	related code 0.94, strength 3.9: callers, neighbors			
+001B11F4	244	4			gui	likely	related code 0.94, strength 3.9: callers, neighbors	src/game/menus/display_container.cpp	container_add_001B11F4	
 001B12E8	160	8			gui	likely	related code 0.89, strength 3.5: callers, neighbors			
 001B1388	352	16			gui	likely	related code 0.86, strength 5.2: neighbors, callers, shared data			
 001B14E8	28	4			gui	likely	related code 1.00, strength 6.4: callers, neighbors			
@@ -3623,7 +3623,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001BCF98	104				unknown	none	no evidence			
 001BD000	100				unknown	none	no evidence			
 001BD064	624	24			sdk	high	same code as A Link Between Worlds 005626C0			
-001BD2D4	252	12			gui	weak	related code 0.81, strength 4.7: callers			
+001BD2D4	252	12			gui	weak	related code 0.81, strength 4.7: callers	src/game/menus/placement.cpp	placement_place_of_edge_001BD2D4	
 001BD3D0	16				gui	weak	related code 0.83, strength 2.4: callers			
 001BD3E0	12				unknown	none	no evidence			
 001BD3EC	108				gui	weak	related code 0.64, strength 0.9: callers			
@@ -3839,7 +3839,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001CA1C0	148	4			gui	likely	related code 1.00, strength 3.0: callers, shared data, neighbors			
 001CA254	8				gui	likely	related code 1.00, strength 3.0: neighbors, callers			001CA25C
 001CA25C	140				gui	likely	related code 1.00, strength 3.2: neighbors, callers, callees			
-001CA2E8	144	4			gui	likely	related code 1.00, strength 8.1: callers, neighbors			
+001CA2E8	144	4			gui	likely	related code 1.00, strength 8.1: callers, neighbors	src/game/menus/display_object.cpp	widget_set_color_001CA2E8	
 001CA378	164				gui	likely	related code 0.91, strength 2.9: neighbors, callers			
 001CA41C	1636	16			gui	likely	called only by 001CBC24 and what it calls			
 001CAA80	3200	40			gui	weak	related code 0.72, strength 3.8: callers, neighbors, shared data			
@@ -4043,8 +4043,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D85EC	156				unknown	none	no evidence			
 001D8688	556	40			sdk	high	same code as A Link Between Worlds 005613D4			
 001D88B4	200	4			unknown	none	no evidence	src/game/graphics/vertex_numbers.cpp	set_rows_001B4DB8	
-001D897C	336	12			unknown	none	no evidence			
-001D8ACC	332				gui	weak	related code 0.79, strength 1.8: callers			
+001D897C	336	12			unknown	none	no evidence	src/game/menus/placement.cpp	placement_origin_in_001D897C	
+001D8ACC	332				gui	weak	related code 0.79, strength 1.8: callers	src/game/menus/placement.cpp	placement_combine_001D8ACC	
 001D8C18	404				unknown	none	no evidence			
 001D8DAC	32				unknown	none	no evidence			
 001D8DCC	116				unknown	none	no evidence			
@@ -4200,7 +4200,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E34E0	136	12			gui	weak	related code 0.62, strength 1.3: neighbors, shared data, callees			
 001E3568	52				gui	weak	related code 0.79, strength 1.5: neighbors, callers			
 001E359C	408	16			gui	weak	related code 0.62, strength 2.9: neighbors, callers, shared data			
-001E3734	84	4			gui	likely	related code 0.95, strength 3.8: callers, neighbors			
+001E3734	84	4			gui	likely	related code 0.95, strength 3.8: callers, neighbors	src/game/menus/display_object.cpp	widget_changed_001E3734	
 001E3788	40	4			gui	likely	related code 0.92, strength 5.0: callers, neighbors			
 001E37B0	668	60			gui	likely	called only by 001CBC24 and what it calls			
 001E3A4C	152				gui	likely	related code 0.88, strength 2.5: neighbors, callers			
@@ -4215,7 +4215,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E4598	292	8			gui	likely	related code 1.00, strength 3.8: callers, neighbors, callees			
 001E46BC	112	4			gui	likely	related code 0.98, strength 5.3: callers			
 001E472C	412	4			gui	weak	related code 0.69, strength 3.2: neighbors, callers, shared data			
-001E48C8	68				gui	weak	related code 0.85, strength 1.6: callers, neighbors			
+001E48C8	68				gui	weak	related code 0.85, strength 1.6: callers, neighbors	src/game/menus/placement.cpp	placement_combine_001D8ACC	
 001E490C	76				unknown	none	no evidence			
 001E4958	140				unknown	none	no evidence			
 001E49E4	84	4			unknown	none	no evidence			
@@ -4349,7 +4349,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001EBF04	412	12			unknown	none	no evidence			
 001EC0A0	56				enemies	weak	related code 0.73, strength 3.2: callers			
 001EC0D8	160	8			sdk	high	same code as A Link Between Worlds 00561600			
-001EC178	136	12			sdk	weak	related code 0.69, strength 1.0: neighbors			
+001EC178	136	12			sdk	weak	related code 0.69, strength 1.0: neighbors	src/game/menus/placement.cpp	placement_outside_001EC178	
 001EC200	308	4			gui	weak	related code 0.68, strength 2.3: callers, callees			
 001EC334	480				unknown	none	no evidence			
 001EC514	188	20			unknown	none	no evidence			
@@ -4572,7 +4572,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001FB0C0	1324	80		1186	sdk	high	file 1186: reads its variable 0076F0A4	src/game/graphics/vertex_format.cpp	set_vertex_format_001B49C4	
 001FB5EC	132	8			unknown	none	no evidence	src/game/graphics/color_mixing.cpp	tell_changes_005497F8	
 001FB670	172				unknown	none	no evidence	src/game/graphics/color_mixing.cpp	tell_changes_005497F8	
-001FB71C	568	20		949	gui	high	file 949: reads its variable 00761FF8			
+001FB71C	568	20		949	gui	high	file 949: reads its variable 00761FF8	src/game/menus/placement.cpp	placement_box_001FB71C	
 001FB954	172				unknown	none	no evidence			
 001FBA00	308				unknown	none	no evidence			
 001FBB34	3504	60			collision	high	read: tests a pair of shapes by their kinds			
@@ -4640,7 +4640,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0020121C	284				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldo.c	lua_scripts lua_suite	
 00201338	116				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lfunc.c	lua_scripts lua_suite	
 002013AC	400	56			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lundump.c	lua_scripts lua_shipped lua_suite	
-0020153C	76	4			unknown	none	no evidence			
+0020153C	76	4			unknown	none	no evidence	src/game/math/vector2.cpp	turned_0020153C	
 00201588	40				unknown	none	no evidence			
 002015B0	36				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lgc.c	lua_scripts lua_suite	
 002015D4	4936	160			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lparser.c	lua_scripts lua_suite	
@@ -4673,7 +4673,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00204A38	60	12		1134	sdk	high	same code as A Link Between Worlds 003D290C			
 00204A74	12	4		1134	sdk	high	file 1134: reads its variable 0076C9F0			
 00204A80	12	4	returns constant		sdk	likely	related code 0.89, strength 3.1: callers, neighbors			
-00204A8C	160	16			graphics-engine	likely	related code 0.86, strength 5.6: callers			
+00204A8C	160	16			graphics-engine	likely	related code 0.86, strength 5.6: callers	src/game/math/vector2.cpp	table_sin_cos_00204A8C	
 00204B2C	196	4			unknown	none	no evidence			
 00204BF0	228	8			gui	weak	related code 0.69, strength 1.8: callers			
 00204CD4	624	24			unknown	none	no evidence			
@@ -4705,7 +4705,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0020A348	20				gui	weak	related code 0.67, strength 2.1: callers, neighbors			
 0020A35C	80				unknown	none	no evidence			
 0020A3AC	228	4			gui	likely	related code 1.00, strength 2.1: callers			
-0020A490	164	4			gui	likely	related code 0.93, strength 2.5: callers, neighbors			
+0020A490	164	4			gui	likely	related code 0.93, strength 2.5: callers, neighbors	src/game/menus/placement.cpp	placement_box_001FB71C	
 0020A534	128				unknown	none	no evidence			
 0020A5B4	316	20			unknown	none	no evidence			
 0020A6F0	104				unknown	none	no evidence			
@@ -4813,7 +4813,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00212C44	24				graphics-engine	likely	related code 0.91, strength 2.6: callers, neighbors			
 00212C5C	172	12			unknown	none	no evidence			
 00212D08	248				graphics-engine	weak	related code 0.75, strength 1.6: callers, neighbors, callees			
-00212E00	156	12			gui	weak	related code 0.73, strength 1.8: callers			
+00212E00	156	12			gui	weak	related code 0.73, strength 1.8: callers	src/game/menus/placement.cpp	placement_place_of_00212E00	
 00212E9C	48	4			collision	weak	related code 0.67, strength 1.5: callers, neighbors			
 00212ECC	48	4			collision	weak	related code 0.74, strength 2.0: callers, neighbors			
 00212EFC	84	4			collision	likely	called only by 001FBB34 and what it calls			
@@ -15440,7 +15440,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004A54B4	4				gui	likely	inside the block of GUI code			
 004A54B8	156	4			gui	likely	related code 1.00, strength 3.1: callers, neighbors			
 004A5554	44			826	gui	high	class 00798248: vtable			004A5580
-004A5580	128	4		943	gui	high	class 0079C40C: vtable			
+004A5580	128	4		943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.cpp	widget_on_left_004A5580	
 004A5600	4			943	gui	high	class 0079C40C: vtable			
 004A5604	4			943	gui	high	class 0079C40C: vtable			
 004A5608	100	12		943	gui	high	class 0079C40C: vtable			
@@ -15452,28 +15452,28 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004A6008	84	8		943	gui	high	class 0079C40C: vtable			
 004A605C	4			822	gui	high	class 00797FE8: vtable			004A6060
 004A6060	4			943	gui	high	class 0079C40C: vtable			
-004A6064	4			943	gui	high	class 0079C40C: vtable			
+004A6064	4			943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.cpp		
 004A6068	4			943	gui	high	class 0079C40C: vtable			
 004A606C	4			943	gui	high	class 0079C40C: vtable			
-004A6070	44	4		943	gui	high	file 943: between 004A606C and 004A60BC			
-004A609C	32			943	gui	high	file 943: between 004A606C and 004A60BC			
-004A60BC	12			943	gui	high	class 0079C40C: vtable			
+004A6070	44	4		943	gui	high	file 943: between 004A606C and 004A60BC	src/game/menus/display_object.cpp	widget_set_focus_number_004A6070	
+004A609C	32			943	gui	high	file 943: between 004A606C and 004A60BC	src/game/menus/display_object.cpp	widget_set_stage_004A609C	
+004A60BC	12			943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.cpp	widget_order_is_known_004A60BC	
 004A60C8	516	24		943	gui	high	class 0079C40C: vtable			
 004A62CC	64		create	943	gui	high	class 0079C40C: create			
-004A630C	4			943	gui	high	class 0079C40C: vtable			
+004A630C	4			943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.cpp		
 004A6310	4			943	gui	high	class 0079C40C: vtable			
 004A6314	100	12		943	gui	high	class 0079C40C: vtable			
-004A6378	4			943	gui	high	class 0079C40C: vtable			
-004A637C	260	4		943	gui	high	class 0079C40C: vtable			
+004A6378	4			943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.cpp		
+004A637C	260	4		943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.cpp	widget_holds_004A637C	
 004A6480	2200	124		943	gui	high	class 0079C40C: vtable			
-004A6D18	64	4		943	gui	high	class 0079C40C: vtable			
+004A6D18	64	4		943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.cpp	widget_stage_changed_004A6D18	
 004A6D58	4			943	gui	high	class 0079C40C: vtable			
-004A6D5C	4			943	gui	high	class 0079C40C: vtable			
+004A6D5C	4			943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.cpp		
 004A6D60	4			943	gui	high	class 0079C40C: vtable			
 004A6D64	4			943	gui	high	class 0079C40C: vtable			
 004A6D68	116			943	gui	high	file 943: between 004A6D64 and 004A6DDC			
 004A6DDC	4			943	gui	high	class 0079C40C: vtable			
-004A6DE0	136	8		943	gui	high	class 0079C40C: vtable			
+004A6DE0	136	8		943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.cpp	widget_start_004A6DE0	
 004A6E68	4			943	gui	high	class 0079C40C: vtable			
 004A6E6C	4			943	gui	high	class 0079C40C: vtable			
 004A6E70	112	8		943	gui	high	file 943: between 004A6E6C and 004A6EE0			
@@ -15487,28 +15487,28 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004A7FD4	4			943	gui	high	class 0079C40C: vtable			
 004A7FD8	4			943	gui	high	file 943: between 004A7FD4 and 004A7FDC			004A7FDC
 004A7FDC	4			943	gui	high	class 0079C40C: vtable			
-004A7FE0	4		fields	943	gui	high	class 0079C40C: fields			
-004A7FE4	60			943	gui	high	file 943: between 004A7FE0 and 004A8020			
-004A8020	4			943	gui	high	class 0079C40C: vtable			
+004A7FE0	4		fields	943	gui	high	class 0079C40C: fields	src/game/menus/display_object.cpp		
+004A7FE4	60			943	gui	high	file 943: between 004A7FE0 and 004A8020	src/game/menus/display_object.cpp	widget_size_inside_004A7FE4	
+004A8020	4			943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.cpp		
 004A8024	28			943	gui	high	file 943: between 004A8020 and 004A8040			
-004A8040	36	4		943	gui	high	class 0079C40C: vtable			
-004A8064	16			943	gui	high	class 0079C40C: vtable			
-004A8074	76			943	gui	high	file 943: between 004A8064 and 004A80C0			
+004A8040	36	4		943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.cpp	widget_set_order_004A8040	
+004A8064	16			943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.cpp	widget_redrawn_004A8064	
+004A8074	76			943	gui	high	file 943: between 004A8064 and 004A80C0	src/game/menus/display_object.cpp	widget_size_inside_parent_004A8074	
 004A80C0	4			943	gui	high	class 0079C40C: vtable			
 004A80C4	4			943	gui	high	class 0079C40C: vtable			
 004A80C8	4			953	gui	high	class 0079CA60: vtable			004A80CC
 004A80CC	4			943	gui	high	class 0079C40C: vtable			
 004A80D0	156	4		943	gui	high	file 943: between 004A80CC and 004A8194			
 004A816C	40	4		943	gui	high	file 943: between 004A80CC and 004A8194			
-004A8194	124			943	gui	high	class 0079C40C: vtable			
-004A8210	28			943	gui	high	class 0079C40C: vtable			
+004A8194	124			943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.cpp	widget_widget_at_004A8194	
+004A8210	28			943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.cpp	widget_take_place_in_order_004A8210	
 004A822C	4			943	gui	high	class 0079C40C: vtable			
-004A8230	4			943	gui	high	class 0079C40C: vtable			
+004A8230	4			943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.cpp		
 004A8234	20			943	gui	high	class 0079C40C: vtable			
 004A8248	104			943	gui	high	file 943: between 004A8234 and 004A83E4			
 004A82B0	308	12		943	gui	high	file 943: between 004A8234 and 004A83E4			
-004A83E4	36			943	gui	high	class 0079C40C: vtable			
-004A8408	192			943	gui	high	class 0079C40C: vtable			
+004A83E4	36			943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.cpp	widget_redraw_004A83E4	
+004A8408	192			943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.cpp	widget_step_004A8408	
 004A84C8	780	168		943	gui	high	class 0079C40C: vtable			
 004A87D4	4			943	gui	high	class 0079C40C: vtable			
 004A87D8	80	4			gui	likely	related code 1.00, strength 4.0: callers, neighbors, callees			
@@ -15518,12 +15518,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004A8860	204	8		943	gui	high	file 943: between 004A885C and 004A892C			
 004A892C	24			943	gui	high	class 0079C40C: vtable			
 004A8944	156	4		943	gui	high	file 943: between 004A892C and 004A89E0			
-004A89E0	128	4		943	gui	high	class 0079C40C: vtable			
+004A89E0	128	4		943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.cpp	widget_on_entered_004A89E0	
 004A8A60	4			943	gui	high	class 0079C40C: vtable			
 004A8A64	4			943	gui	high	class 0079C40C: vtable			
 004A8A68	4			943	gui	high	class 0079C40C: vtable			
-004A8A6C	156	4		943	gui	high	class 0079C40C: vtable			
-004A8B08	144	4		943	gui	high	class 0079C40C: vtable			
+004A8A6C	156	4		943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.cpp	widget_end_CDisplayObject_004A8A6C	
+004A8B08	144	4		943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.cpp		
 004A8B98	332	4			gui	likely	related code 1.00, strength 3.5: neighbors, callers			
 004A8CE4	32			821	gui	high	class 00797F5C: vtable			004A8D04
 004A8D04	400				gui	likely	related code 1.00, strength 3.4: callers, neighbors			
@@ -15981,43 +15981,43 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004EFEB4	248	8			gui	likely	inside the block of GUI code			
 004EFFAC	80	4			gui	likely	related code 1.00, strength 2.8: callers, neighbors			
 004EFFFC	156			822	gui	high	class 00797FE8: vtable			004F0098
-004F0098	104			944	gui	high	class 0079C498: vtable			
-004F0100	56			944	gui	high	class 0079C498: vtable			
+004F0098	104			944	gui	high	class 0079C498: vtable	src/game/menus/display_container.cpp	widget_on_left_container_004F0098	
+004F0100	56			944	gui	high	class 0079C498: vtable	src/game/menus/display_container.cpp	widget_order_is_known_container_004F0100	
 004F0138	172	16	create	944	gui	high	class 0079C498: create			
 004F01E4	60			953	gui	high	class 0079CA60: vtable			004F0220
-004F0220	12			944	gui	high	class 0079C498: vtable			
+004F0220	12			944	gui	high	class 0079C498: vtable	src/game/menus/display_container.cpp	widget_on_take_apart_004F0220	
 004F022C	4			941	gui	high	class 0079C310: vtable			004F0230
 004F0230	4			944	gui	high	class 0079C498: vtable			
-004F0234	84			944	gui	high	class 0079C498: vtable			
+004F0234	84			944	gui	high	class 0079C498: vtable	src/game/menus/display_container.cpp	widget_stage_changed_container_004F0234	
 004F0288	4			953	gui	high	class 0079CA60: vtable			004F028C
-004F028C	12			944	gui	high	class 0079C498: vtable			
+004F028C	12			944	gui	high	class 0079C498: vtable	src/game/menus/display_container.cpp		
 004F0298	4			945	gui	high	class 0079C574: vtable			004F029C
-004F029C	4			944	gui	high	class 0079C498: vtable			
-004F02A0	424	4			gui	likely	related code 1.00, strength 3.5: neighbors, callers			
+004F029C	4			944	gui	high	class 0079C498: vtable	src/game/menus/display_container.cpp		
+004F02A0	424	4			gui	likely	related code 1.00, strength 3.5: neighbors, callers	src/game/menus/display_container.cpp	container_add_before_004F02A0	
 004F0448	4			945	gui	high	class 0079C574: vtable			004F044C
-004F044C	12			944	gui	high	class 0079C498: vtable			
-004F0458	916	28		944	gui	high	file 944: reads its variable 0079C498			
-004F07EC	40			944	gui	high	class 0079C498: vtable			
-004F0814	60	4		944	gui	high	class 0079C498: vtable			
+004F044C	12			944	gui	high	class 0079C498: vtable	src/game/menus/display_container.cpp	widget_on_start_004F044C	
+004F0458	916	28		944	gui	high	file 944: reads its variable 0079C498	src/game/menus/display_container.cpp	container_find_004F0458	
+004F07EC	40			944	gui	high	class 0079C498: vtable	src/game/menus/display_container.cpp	widget_start_container_004F07EC	
+004F0814	60	4		944	gui	high	class 0079C498: vtable	src/game/menus/display_container.cpp	widget_delete_children_004F0814	
 004F0850	4			820	gui	high	class 00797E50: vtable			004F0854
 004F0854	1228	132		944	gui	high	class 0079C498: vtable			
-004F0D20	4		fields	944	gui	high	class 0079C498: fields			
+004F0D20	4		fields	944	gui	high	class 0079C498: fields	src/game/menus/display_container.cpp		
 004F0D24	4			817	gui	high	class 00795AB4: vtable			004F0D28
-004F0D28	4			944	gui	high	class 0079C498: vtable			
-004F0D2C	80			944	gui	high	class 0079C498: vtable			
-004F0D7C	224			944	gui	high	class 0079C498: vtable			
-004F0E5C	64			944	gui	high	class 0079C498: vtable			
-004F0E9C	64			944	gui	high	class 0079C498: vtable			
-004F0EDC	252	8		944	gui	high	class 0079C498: vtable			
+004F0D28	4			944	gui	high	class 0079C498: vtable	src/game/menus/display_container.cpp		
+004F0D2C	80			944	gui	high	class 0079C498: vtable	src/game/menus/display_container.cpp	widget_set_order_container_004F0D2C	
+004F0D7C	224			944	gui	high	class 0079C498: vtable	src/game/menus/display_container.cpp	widget_widget_at_container_004F0D7C	
+004F0E5C	64			944	gui	high	class 0079C498: vtable	src/game/menus/display_container.cpp	widget_take_place_in_order_container_004F0E5C	
+004F0E9C	64			944	gui	high	class 0079C498: vtable	src/game/menus/display_container.cpp	widget_v3C_container_004F0E9C	
+004F0EDC	252	8		944	gui	high	class 0079C498: vtable	src/game/menus/display_container.cpp	container_delete_children_but_at_once_004F0EDC container_delete_children_but_put_off_004F0EDC	
 004F0FD8	56			944	gui	high	class 0079C498: vtable			
-004F1010	100			944	gui	high	class 0079C498: vtable			
+004F1010	100			944	gui	high	class 0079C498: vtable	src/game/menus/display_container.cpp	widget_redraw_container_004F1010	
 004F1074	84			944	gui	high	class 0079C498: vtable			
-004F10C8	64			944	gui	high	file 944: between 004F1074 and 004F1150			
-004F1108	72			944	gui	high	file 944: between 004F1074 and 004F1150			
-004F1150	96			944	gui	high	class 0079C498: vtable			
-004F11B0	36	4		944	gui	high	class 0079C498: vtable			
+004F10C8	64			944	gui	high	file 944: between 004F1074 and 004F1150	src/game/menus/display_container.cpp	container_child_by_hash_004F10C8	
+004F1108	72			944	gui	high	file 944: between 004F1074 and 004F1150	src/game/menus/display_container.cpp	container_child_004F1108	
+004F1150	96			944	gui	high	class 0079C498: vtable	src/game/menus/display_container.cpp	widget_on_entered_container_004F1150	
+004F11B0	36	4		944	gui	high	class 0079C498: vtable	src/game/menus/display_container.cpp	widget_end_CDisplayObjectContainer_004F11B0	
 004F11D4	7072	24		815	gui	high	class 00794714: vtable			004F2D74
-004F2D74	32	4		944	gui	high	class 0079C498: vtable			
+004F2D74	32	4		944	gui	high	class 0079C498: vtable	src/game/menus/display_container.cpp		
 004F2D94	124	4	create	816	gui	high	class 00795A94: create			
 004F2E10	428			816	gui	high	file 816: between 004F2D94 and 004F2FBC			
 004F2FBC	12	4		816	gui	high	class 00795A94: vtable			
@@ -19845,7 +19845,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005CB0BC	140	4			graphics-engine	likely	related code 1.00, strength 3.5: neighbors, callers			
 005CB148	12	4	returns constant	740	graphics-engine	high	class 00791D70: vtable			
 005CB154	12	4	returns constant	593	enemies	high	class 0078BBFC: vtable			
-005CB160	144	8			gui	weak	related code 0.80, strength 4.0: callers, neighbors			
+005CB160	144	8			gui	weak	related code 0.80, strength 4.0: callers, neighbors	src/game/menus/placement.cpp	placement_origin_005CB160	
 005CB1F0	1568	716			gui	high	read: the teleport stations on the map			
 005CB810	12	4	returns constant	815	gui	high	class 00794714: vtable			
 005CB81C	12	4	returns constant	951	gui	high	class 0079C948: vtable			
@@ -22705,7 +22705,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006B4358	232	12			unknown	none	no evidence			
 006B4440	232	12			graphics-engine	likely	related code 1.00, strength 3.5: shared data, callers			
 006B4528	232	12			enemies	likely	related code 1.00, strength 3.5: shared data, callers			
-006B4610	232	12			gui	likely	related code 1.00, strength 3.8: shared data, callers			
+006B4610	232	12			gui	likely	related code 1.00, strength 3.8: shared data, callers	src/game/menus/display_container.cpp	widget_end_CDisplayObjectContainer_004F11B0	
 006B46F8	232	12			collision	likely	related code 1.00, strength 3.5: shared data, callers			
 006B47E0	128	8			collision	weak	related code 0.69, strength 1.0: neighbors			
 006B4860	220	4			unknown	none	no evidence			

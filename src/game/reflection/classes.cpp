@@ -3,6 +3,8 @@
 #include "game/behavior/base_condition.h"
 #include "game/behavior/target_distance_condition.h"
 #include "game/camera/camera_fx.h"
+#include "game/menus/display_container.h"
+#include "game/menus/display_object.h"
 #include "game/reflection/class.h"
 #include "game/reflection/class_table.h"
 #include "game/tunables/ability_tunables.h"
@@ -94,6 +96,8 @@ std::span<CClass* const> all_classes() {
         &game::CTunablePlayerLifeComponent::s_class,
         &game::CTunableCredits::s_class,
         &game::CTunableTeamManager::s_class,
+        &game::CDisplayObject::s_class,
+        &game::CDisplayObjectContainer::s_class,
         &game::CTunableSamusGrappleMovementState::s_class,
         &game::CTunableArenaManager::s_class,
     };

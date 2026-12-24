@@ -147,7 +147,12 @@ add_library(msr_game STATIC
   src/game/lua/script_garbage.cpp
   src/game/math/interpolate.cpp
   src/game/math/matrix.cpp
+  src/game/math/vector2.cpp
   src/game/math/vector3.cpp
+  src/game/menus/display_container.cpp
+  src/game/menus/display_object.cpp
+  src/game/menus/menu_calls.cpp
+  src/game/menus/placement.cpp
   src/game/reflection/class.cpp
   src/game/reflection/class_table.cpp
   src/game/reflection/classes.cpp
