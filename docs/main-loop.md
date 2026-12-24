@@ -90,9 +90,10 @@ The loading screen's thread (0x0015660C) steps the same clock and waits 60 ms by
   original's, over every combination of answers in a frame and 2,000 drawn runs of the loop.
 - `step_pacer`: the pacing on 30, 60, 75, 120 and 144 Hz, uneven refreshes, no screen, stalls, a slow machine.
 - `open_dump_real`: `msr_native --frames 45` runs, takes 1.5 s of game time and ends.
+- `tests/engine/test_game_clock.py`: the clock's functions and the frame counter, one by one, against the original's. The step is compared both ways:
+  measured, and ours at 1/30 s against the original with a step that its 1/30 s cap cuts.
 
 ## Not checked
 
-- The clock's own functions and the frame counter have no committed test yet.
 - What the renderer's three values cleared at the start of each frame are (0x0012A7C4), and what the shaders do with the player's position.
 - Whether 0x00100D4C, the last call of the closing, ever returns on a console.

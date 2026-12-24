@@ -650,7 +650,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0011262C	956	192			engine	weak	related code 0.91, strength 1.7: callers, neighbors			
 001129E8	408	28			unknown	none	no evidence			
 00112B80	156	16			unknown	none	no evidence	src/game/engine/frame.cpp	loop_order	
-00112C1C	236	32			unknown	none	no evidence	src/game/engine/frame.cpp		
+00112C1C	236	32			unknown	none	no evidence	src/game/engine/frame_counts.cpp	count_frame_00112C1C loop_order	
 00112D08	132	4			engine	weak	related code 1.00, strength 2.0: callers, neighbors			
 00112D8C	76	4			engine	weak	related code 1.00, strength 2.5: callers, neighbors			
 00112DD8	52	8		8	engine	high	file 8: reads its variable 007705E8			
@@ -669,8 +669,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00113738	20				unknown	none	no evidence			
 0011374C	20				engine	weak	related code 1.00, strength 1.5: callers			
 00113760	116	20			unknown	none	no evidence			
-001137D4	68	8			engine	weak	related code 1.00, strength 1.5: callers	src/game/engine/game_clock.cpp		
-00113818	104	8			engine	weak	related code 1.00, strength 1.5: callers	src/game/engine/game_clock.cpp		
+001137D4	68	8			engine	weak	related code 1.00, strength 1.5: callers	src/game/engine/game_clock.cpp	clock_restart_001137D4	
+00113818	104	8			engine	weak	related code 1.00, strength 1.5: callers	src/game/engine/game_clock.cpp	clock_constructor_00113818	
 00113880	432	4			engine	weak	related code 1.00, strength 1.5: callers			
 00113A30	24	4			engine	weak	related code 1.00, strength 1.5: callers			
 00113A48	224	4			engine	weak	related code 0.88, strength 1.5: callers			
@@ -1608,7 +1608,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0012BD58	2524	1068			world	high	read: the list of areas			
 0012C734	16				unknown	none	no evidence			
 0012C744	180				collision	weak	related code 0.63, strength 1.9: callers			
-0012C7F8	40	4			unknown	none	no evidence	src/game/engine/game_clock.cpp		
+0012C7F8	40	4			unknown	none	no evidence	src/game/engine/game_clock.cpp	clock_elapsed_seconds_0012C7F8	
 0012C820	100				sdk	high	same code as A Link Between Worlds 00103B8C			
 0012C884	96				sdk	weak	related code 0.69, strength 1.0: neighbors			
 0012C8E4	1624	8			unknown	none	no evidence			
@@ -1784,7 +1784,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0013C4F8	52				unknown	none	no evidence			
 0013C52C	44				unknown	none	no evidence			
 0013C558	176	12			engine	weak	related code 1.00, strength 1.5: callers			
-0013C608	304	24			graphics-engine	weak	related code 0.70, strength 1.1: callers, shared data	src/game/engine/game_clock.cpp		
+0013C608	304	24			graphics-engine	weak	related code 0.70, strength 1.1: callers, shared data	src/game/engine/game_clock.cpp	clock_step_0013C608 clock_fixed_step_0013C608	
 0013C738	112				gui	weak	related code 0.62, strength 1.4: callers			
 0013C7A8	20				unknown	none	no evidence			
 0013C7BC	16				unknown	none	no evidence			
@@ -2657,7 +2657,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0017A758	100	4			unknown	none	no evidence			
 0017A7BC	12				world	weak	related code 1.00, strength 1.7: callers, neighbors			
 0017A7C8	968				unknown	none	no evidence			
-0017AB90	40				graphics-engine	weak	related code 0.68, strength 0.9: callers	src/game/engine/game_clock.cpp		
+0017AB90	40				graphics-engine	weak	related code 0.68, strength 0.9: callers	src/game/engine/game_clock.cpp	clock_ms_since_start_0017AB90	
 0017ABB8	40	4			graphics-engine	weak	related code 0.88, strength 1.5: callers			
 0017ABE0	44				unknown	none	no evidence			
 0017AC0C	92				gui	weak	related code 0.60, strength 0.9: callers			
@@ -3137,7 +3137,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0019E0E4	100				gui	weak	related code 0.64, strength 3.0: callers			
 0019E148	104	4			sdk	weak	related code 0.69, strength 1.0: neighbors			
 0019E1B0	56				unknown	none	no evidence			
-0019E1E8	208	12			sdk	high	makes a system call	src/game/engine/game_clock.cpp		
+0019E1E8	208	12			sdk	high	makes a system call	src/game/engine/game_clock.cpp	system_time_us_0019E1E8	
 0019E2B8	328	32		1030	graphics-engine	high	file 1030: reads its variable 00765104			
 0019E400	120				unknown	none	no evidence			
 0019E478	360				world	weak	related code 0.75, strength 1.5: callers			
@@ -3630,7 +3630,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001BD458	32				graphics-engine	weak	related code 0.75, strength 1.5: callers			
 001BD478	92				unknown	none	no evidence			
 001BD4D4	40				unknown	none	no evidence			
-001BD4FC	48	4			unknown	none	no evidence	src/game/engine/game_clock.cpp		
+001BD4FC	48	4			unknown	none	no evidence	src/game/engine/game_clock.cpp	clock_seconds_since_start_001BD4FC	
 001BD52C	88	8			bosses	weak	related code 0.60, strength 1.5: callers			
 001BD584	712	12			enemies	weak	related code 0.63, strength 1.8: callers			
 001BD84C	1088	24			unknown	none	no evidence			
