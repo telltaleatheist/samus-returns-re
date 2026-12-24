@@ -4,3 +4,4 @@
 |---|---|---|
 | [SDL3](https://libsdl.org) | linked, not included | zlib |
 | [re-kit](https://github.com/telltaleatheist/re-kit), the setup kit | `extern/re-kit`, a submodule | MIT. What it carries is in its own `THIRD-PARTY.md` |
+| [Lua 5.1.4](https://www.lua.org) | `extern/lua-5.1.4` as released; `src/game/lua/*.c` are changed copies of four of its files | MIT, Copyright (C) 1994-2008 Lua.org, PUC-Rio (`extern/lua-5.1.4/COPYRIGHT`) |

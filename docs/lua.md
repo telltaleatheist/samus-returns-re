@@ -1,11 +1,13 @@
 # The game's Lua
 
 The game runs its scripts on **Lua 5.1.4** with `float` numbers, a changed chunk loader, its own `print` and its own
-allocator. The rest matches the stock source. The scripts ship compiled: the USA release has 245 different chunks.
+allocator. The rest matches the stock source. The scripts ship compiled: the USA release has 242 different chunks.
+
+Ours is that same Lua: the official 5.1.4 source with the game's changes put in by hand ("Our Lua" below).
 
 - [lua-map.tsv](lua-map.tsv) lists every Lua function found in `code.bin` (381, about 99 KB with their constants).
 - `tools/lua_map.py` checks that map against `code.bin` and the stock source.
-- `tools/lua_diff.py` runs scripts in the game's own Lua and in stock, and compares the results.
+- `tools/lua_diff.py` runs scripts in the game's own Lua and in ours, and compares the results.
 
 Addresses are for the USA release, v0.
 
@@ -16,14 +18,15 @@ Addresses are for the USA release, v0.
 | size | Bytes to the next function, constants included |
 | status | `same`; `config`: differs only through the number type and `luaconf.h`; `changed`: the code itself differs |
 | compared | `decompile`: Ghidra's output read against the stock function, control flow and constants. `disassembly`: the instructions read as well. `shape`: only its calls, strings and place |
-| run | Percentage of its instructions that ran while the game's Lua and stock were compared on scripts |
+| run | Percentage of its instructions that ran while the game's Lua was compared with stock, or with ours, on scripts |
 | note | What differs. `lua_map.py` accepts a difference only if the note names it |
 
 Rows with the file `crt` are the C library functions Lua calls. Their size is not worked out, and nothing else about
 them was checked.
 
-**Trust a row by its `compared` and `run` columns together.** 14 rows are `config`, 7 `changed` and 360 `same`; 24 rows
-never ran (mostly API functions only the engine calls, errors and file loading). Ghidra drops `x != x`, so its output
+**Trust a row by its `compared` and `run` columns together.** 14 rows are `config`, 7 `changed` and 360 `same`. 23 rows
+never ran (mostly API functions only the engine calls, errors and file loading): those were read in the disassembly,
+against the stock source line by line. Ghidra drops `x != x`, so its output
 hides the NaN tests. For anything on numbers, read the disassembly.
 
 Some stock functions have no copy of their own. Nearly all of them are static functions the compiler put inside their
@@ -55,12 +58,13 @@ Behavior that 5.1.5 changed and the game does not have:
 - Numbers print with `%.7g` (0x1E0244, 0x1DDDB8). Stock uses `%.14g`.
 - Text becomes a number through `(float)strtod`, and hexadecimal through `strtoul` (0x1FF808).
 - `a % b` is `a - floorf(a / b) * b`, all in float, and the product is rounded before the subtraction (0x1DEE40,
-  0x1F0D68, 0x21D84C). **The port must not let the compiler fuse the multiply and the subtraction.**
+  0x1F0D68, 0x21D84C). The compiler must not fuse the multiply and the subtraction; the build's flags see to it.
 - `^` is `powf`, and the `math` library uses the C library's float functions.
 - Float to integer truncates and saturates, as the ARM instruction does. `string.format` uses 32 bits: `%x` of a
-  negative number gives 0. The port needs the saturating helper here.
+  negative number gives 0.
 - Comparisons with NaN are the normal ones: `<`, `<=` and `==` are false, and a numeric `for` with a NaN limit does not
   run. NaN as a table key is an error (0x20E660), and constant folding does not make a NaN (0x21D94C).
+- A NaN prints as `nan`, never `-nan`.
 - `math.random` is stock, but in float `rand() / RAND_MAX` can round up to exactly 1. `math.random(n)` can then return
   `n + 1`, about 3 times in 100 million calls.
 
@@ -82,7 +86,7 @@ swapping. Dread's loader does the same.
 - `LoadFunction` (0x1EF59C) has no "code too deep" check.
 - `LoadConstants` (0x2005A0) stores a boolean as read.
 
-All 245 shipped chunks have the same header: version 5.1, little-endian, 4-byte `int`, `size_t` and instruction,
+All 242 shipped chunks have the same header: version 5.1, little-endian, 4-byte `int`, `size_t` and instruction,
 4-byte floating-point number. So the swap never runs on them.
 
 ### `print`
@@ -96,6 +100,72 @@ stray arguments.
 The constant tables are the stock ones: opcodes, operator priorities, reserved words, event names and all library
 tables. So are the limits and the garbage collector's defaults (pause 200, step multiplier 200). `LUAL_BUFFERSIZE` is
 512. Errors use `setjmp` and `longjmp` (0x15BD04, 0x15BD38).
+
+## Our Lua
+
+`extern/lua-5.1.4` holds the official source as released (its SHA-256 is the one lua.org publishes) and is never edited.
+Everything of ours is in `src/game/lua`:
+
+| File | What |
+|---|---|
+| `lua_config.h` | the game's configuration over `luaconf.h`, put before every Lua file by the build |
+| `lundump.c`, `ldump.c`, `lstrlib.c`, `lmathlib.c` | the official files with changes, built in their place. Each change says `MSR` and, where the game has it too, its address: `diff` against `extern` shows them all |
+| `lua_state.h`, `lua_state.cpp` | making the state, the allocator and print hooks, `print` and the library list |
+| `lua_api.h` | what our own code includes, never Lua's headers |
+
+It is built as C++, so an error is a C++ exception and runs the destructors of our functions. The original's `longjmp`
+runs none, but the port of a native function may hold objects the original didn't. The engine's own allocator, the
+delayed calls and the native functions are not in it.
+
+**Every thread that runs Lua sets the game's float mode first** (docs/arm-arithmetic.md), and the C library's locale stays
+"C": Lua's number formats and string compares follow it.
+
+`rand` and `srand` (0x103580, 0x101000) are ported in `src/crt/random.cpp`. The engine and `math.random` share one
+sequence.
+
+### What still differs from the original
+
+- **The last digit of the C library's functions:** `sin cos tan asin acos atan atan2 exp log log10 sinh cosh tanh` and
+  `^`. Ours are the PC's, so they can also differ between two PCs. See below.
+- **`string.format`'s `%e %f %g`** are the PC's printf. The original's stops at 17 digits and writes zeros after them, so
+  `%.2f` of 1e38 differs. macOS's `%.7g` keeps zeros after rounding a tie (10000005 gives `1.000000e+07`). Numbers turned
+  to text without a format don't go through printf and are right.
+- **Memory figures.** Our objects are bigger, so `collectgarbage("count")` is, and collections come at other moments. A
+  script could see that only through a finalizer or a weak table, and no shipped script names `__gc` or `__mode`.
+- **The order of `pairs`** over a table whose keys are tables, functions or userdata: it follows addresses, as it does in
+  the original.
+- **Length limits.** "string length overflow" and "block too big" come at 32-bit sizes in the original, at 64-bit ones in
+  ours.
+
+### What matching the math functions would take
+
+Of `math`, the shipped scripts use only `random`, `sqrt`, `min` and `abs`, which are exact here. They take a power in one
+place: `ProcessMetroidRadarDistance` squares two numbers with `^ 2`. **There the last bit can differ**, because neither
+`powf` always gives the exactly rounded square. In 3,000 random squares the original gave something
+other than `x * x` 31 times and macOS's `powf` 25 times, and the two differed 38 times.
+
+So for scripts alone, `powf` (0x20B850) is the only one to port: about 670 bytes and the helpers it calls (0x20BB1C and
+three pieces after 0x20BC5C). The engine calls the rest itself, so they are worth porting on its account:
+
+| Function | Address | Bytes | Calls to it |
+|---|---|---|---|
+| `atan2f` | 0x1FE2CC | 628 | 101 |
+| `sinf` | 0x1ED860 | 428 | 60 |
+| `cosf` | 0x1FE540 | 348 | 31 |
+| `tanf` | 0x1DA0D4 | 416 | 19 |
+| `acosf` | 0x5E8BB4 | 300 | 15 |
+| `powf` | 0x20B850 | 672 | 7 |
+| `asinf` | 0x1FE194 | 312 | 6 |
+| `expf` | 0x5E8DD8 | 544 | 6 |
+| `atanf` | 0x1D9F64 | 368 | 3 |
+| `logf` | 0x17AE00 | 452 | 3 |
+| `log10f`, `coshf`, `sinhf`, `tanhf` | 0x5E9140, 0x5E8D28, 0x5E9420, 0x5E9574 | 472, 176, 340, 264 | 1 each |
+
+Together that is about 6 KB, constants included, plus small shared helpers (0x1EDA38, 324 bytes, is called by `sinf`,
+`cosf` and `tanf`). Sizes run to the next known function, and calls are counted over ARM `bl` and `blx` only. All take and return one or two
+floats, so each can be tested against the original on its own. Which C
+library and version they come from is not checked. `floorf`, `ceilf`, `fmodf`, `frexpf`, `ldexpf`, `modf` and `sqrt` are
+exact by definition and gave no difference.
 
 ## How the game sets Lua up
 
@@ -197,18 +267,21 @@ that unit is was not followed here.
 `lua_map.py check` compares each function's calls and strings with the stock function of its name: no difference that
 a note does not explain.
 
-`lua_diff.py` runs the original machine code in Unicorn:
+**Ours against the original,** in the test ledger (docs/testing.md). The original's machine code runs in Unicorn, both in
+the game's float mode:
 
-- **Compiler:** the same bytecode as stock on the five scripts in `tests/lua`, the official 5.1 test suite and the
-  sample scripts in the 5.1.4 source.
-- **Running** `tests/lua`: three scripts print the same as stock. The other two differ only in the last digit of some
-  `cos`, `tan` and `atan2` results, in digits after the 17th in `%.2f` of 1e38, and in the loader accepting a chunk
-  marked with the other endianness.
-- **Running the test suite**, with failed asserts printed instead of stopping: the scripts that finished gave the same
-  results, apart from one assert on `math.tan`. `life.lua` and `big.lua` ran out of time, and `nextvar.lua` never
-  ended in the stock build either.
+| Test | What | Result |
+|---|---|---|
+| `lua_scripts` | the scripts in `tests/lua`: bytecode, then output | the bytecode is the same byte for byte, the output but for the differences above |
+| `lua_suite` | 19 scripts of the official 5.1 test suite the same way, with failed asserts printed instead of stopping | the same, but for asserts on the last digits of math functions |
+| `lua_shipped` | every script in the player's dump, loose and in packs, through our loader and back out through our writer | all 242 load, and come back byte for byte |
+| `random_00103580` | 20,000 numbers of `rand`, from the start and from 49 seeds | the same |
 
-About 82% of the mapped code ran in these comparisons.
+`compare.py` lists the lines that may differ and by how much; anything else fails. Of the suite, `all.lua`, `main.lua` and
+`files.lua` test what the game lacks, `big.lua` is too long for the emulator, and `nextvar.lua` never ends with `float`
+numbers, in stock either.
 
-Not covered: the float mode the game sets (these runs used the processor's default, with denormals), the real
-allocator, and loading through the engine.
+Before that, the original was compared with a stock build of the same configuration, without the game's float mode. About
+82% of the mapped code ran in those runs; the 23 functions that never ran were read in the disassembly.
+
+Not covered: the engine's allocator, loading through the engine, and builds other than macOS on ARM64.

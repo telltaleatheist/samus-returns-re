@@ -9,7 +9,7 @@
       What one mapped function calls and which strings it uses, by name.
 
 code.bin is the decompressed program from the player's own dump, loaded at 0x100000: --code or MSR_CODE_BIN.
-The stock source is an unpacked lua-5.1.4 folder: --lua or MSR_LUA_SRC. `check` compiles it with clang to read
+The stock source is extern/lua-5.1.4, or the folder --lua or MSR_LUA_SRC names. `check` compiles it with clang to read
 its call graph. Exit status 1 if anything differs.
 """
 import argparse, bisect, os, re, struct, subprocess, sys
@@ -241,7 +241,7 @@ def tables(code, src):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--code', default=os.environ.get('MSR_CODE_BIN'))
-    p.add_argument('--lua', default=os.environ.get('MSR_LUA_SRC'))
+    p.add_argument('--lua', default=os.environ.get('MSR_LUA_SRC') or os.path.join(os.path.dirname(MAP), '..', 'extern', 'lua-5.1.4'))
     p.add_argument('command', choices=('tables', 'check', 'calls'))
     p.add_argument('address', nargs='?')
     a = p.parse_args()
@@ -258,8 +258,6 @@ def main():
         for x in sorted(s):
             print('  %r' % x)
         return 0
-    if not a.lua:
-        p.error('give the lua-5.1.4 folder with --lua or MSR_LUA_SRC')
     src = os.path.join(a.lua, 'src') if os.path.isdir(os.path.join(a.lua, 'src')) else a.lua
     return 1 if (tables if a.command == 'tables' else check)(code, src) else 0
 

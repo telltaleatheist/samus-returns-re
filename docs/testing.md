@@ -15,6 +15,7 @@ build/venv/bin/pip install unicorn==2.1.4
 export MSR_TEST_LEDGER=/path/outside/the/repo/test-ledger.jsonl
 export MSR_CODE_BIN=/path/to/code.bin          # yours; its SHA-1 is checked
 export MSR_DUMP="/path/to/your dump.3ds"       # only for the tests that read the whole game
+export MSR_LUA_TESTS=/path/to/lua5.1-tests.tar.gz   # only for lua_suite; from lua.org/tests, its SHA-256 is checked
 ```
 
 Neither file is ever written, and nothing from them goes into the repo. `MSR_TEST_LEDGER` names one file for the whole

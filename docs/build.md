@@ -69,7 +69,7 @@ A pointer cast to an integer too small to hold it doesn't compile either: nothin
 | `src/platform` | the PC's side: files, settings, text |
 | `shared` | data files the build and the program read |
 | `tests`, `tools` | the tests and the ledger that runs them |
-| `extern` | submodules: `re-kit`, the setup kit, whose 3DS dump reader is the only part built |
+| `extern` | `lua-5.1.4`, Lua's source as released (docs/lua.md), and `re-kit`, the setup kit, a submodule whose 3DS dump reader is the only part built |
 
 The 3DS parts shared with the author's other 3DS rebuild join `extern` as a submodule of their own; `CMakeLists.txt` marks
 the place, after the arithmetic flags and before our own targets.

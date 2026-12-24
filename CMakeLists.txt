@@ -30,6 +30,26 @@ add_subdirectory(extern/re-kit EXCLUDE_FROM_ALL)
 
 # The shared 3DS modules belong here: a submodule in extern/, added like the kit, before our own targets.
 
+# The game's Lua: the official 5.1.4 source, unchanged in extern/, with the files the game changed taken from src/game/lua
+# and the game's configuration put before every file (docs/lua.md). Built as C++, so that an error runs the destructors of
+# our own functions on its way out: FIX (A). Left out: the libraries the game doesn't have, and linit.c, which lists them.
+set(lua_src extern/lua-5.1.4/src)
+set(lua_files src/game/lua/ldump.c src/game/lua/lmathlib.c src/game/lua/lstrlib.c src/game/lua/lundump.c)
+foreach(name lapi lauxlib lbaselib lcode ldebug ldo lfunc lgc llex lmem lobject lopcodes lparser lstate lstring ltable
+             ltablib ltm lvm lzio)
+  list(APPEND lua_files ${lua_src}/${name}.c)
+endforeach()
+add_library(msr_lua STATIC ${lua_files})
+set_source_files_properties(${lua_files} PROPERTIES LANGUAGE CXX)
+target_include_directories(msr_lua PUBLIC src)
+target_include_directories(msr_lua SYSTEM PUBLIC ${lua_src})
+set(lua_config "${CMAKE_SOURCE_DIR}/src/game/lua/lua_config.h")
+if(MSVC)
+  target_compile_options(msr_lua PRIVATE "/FI${lua_config}")
+else()
+  target_compile_options(msr_lua PRIVATE -include "${lua_config}" -Wno-deprecated -Wno-empty-body)
+endif()
+
 # --- Our own code: stricter than what the submodules are held to ---
 # Errors: a float turned into an integer or a double into a float without saying so (the 3DS's conversions differ from
 # the PC's), and a pointer cast to an integer too small for it.
@@ -45,8 +65,11 @@ endif()
 # The game's code, decompiled by hand.
 add_library(msr_game STATIC
   src/crt/c_string.cpp
-  src/game/base/string_id.cpp)
+  src/crt/random.cpp
+  src/game/base/string_id.cpp
+  src/game/lua/lua_state.cpp)
 target_include_directories(msr_game PUBLIC src)
+target_link_libraries(msr_game PUBLIC msr_lua)
 
 add_library(msr_platform STATIC
   src/platform/fs/folders.cpp
@@ -68,6 +91,9 @@ target_link_libraries(msr_native PRIVATE msr_platform)
 # Test programs, built by the ledger when it needs them (docs/testing.md).
 add_executable(sha1_test EXCLUDE_FROM_ALL tests/fs/sha1_test.cpp)
 target_link_libraries(sha1_test PRIVATE msr_platform)
+
+add_executable(lua_probe EXCLUDE_FROM_ALL tests/lua/lua_probe.cpp)
+target_link_libraries(lua_probe PRIVATE msr_game)
 
 # What the program reads from beside itself.
 add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/strings.csv"
