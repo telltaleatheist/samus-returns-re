@@ -37,6 +37,8 @@ build/venv/bin/python tools/test_ledger.py run --all --reason "..." # everything
 - Every run has a memory cap (`--mem-gb`, default 2) over everything it starts, compilers and programs included, and a
   time limit for each test (`--secs`, default 300). Past either, the whole family of processes is killed and the test at
   hand fails. A test that crashes fails alone; the others go on.
+- A crash is named by its signal and ends the program at once, so that macOS doesn't hold it for a crash report. The worker does it for
+  differential tests; every test program has it built in (`tests/harness/quiet_crash.cpp`, put there by `CMakeLists.txt`; not on Windows).
 
 ## What makes a test due
 
