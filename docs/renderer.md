@@ -15,7 +15,7 @@ not tried. How the original draws is in docs/graphics.md. Code: `src/platform/gf
 ## What isn't drawn yet
 
 A draw that asks for something ours doesn't have is left out whole, counted and named (`Missing`, and the `not_drawn` rows of `shared/strings.csv`), never drawn wrongly:
-vertex programs without one of ours, texture kinds other than flat, formats other than the four, smaller texture sizes, the lights' colors, dot products, the fourth texture, fog, a
+vertex programs without one of ours, texture kinds other than flat, formats other than the six, smaller texture sizes, the lights' colors, dot products, the fourth texture, fog, a
 stencil, blending by the smaller or larger value or by the constant's alpha, and depth written without a test. A
 vertex program that has none of ours is counted by its name too. So is a draw whose indices lead past the bytes of its corners: it is refused before anything is read.
 Nothing prints the counts yet: that comes with the drawing set-up.
@@ -31,9 +31,11 @@ A texture that the game made by drawing is told with `read_as_picture`. When a t
 
 ## Textures
 
-Four formats: RGBA8, gray with alpha, gray and ETC1, the four the menus use. In memory a picture is tiles of 8 by 8 pixels, row by row, and in each tile the bits of x and y take turns.
+Six formats: RGBA8, gray with alpha, gray and ETC1, the four the menus use, and RGB8 and ETC1 with 4 bits of alpha, which other textures of the game use.
+In memory a picture is tiles of 8 by 8 pixels, row by row, and in each tile the bits of x and y take turns.
 Sources: 3dbrew's pages on the GPU for the order and the bytes, and Khronos' `OES_compressed_ETC1_RGB8_texture`, whose blocks of 64 bits are kept lowest byte first. The
-extension leaves open what a second color outside 5 bits is; ours wraps it.
+extension leaves open what a second color outside 5 bits is; ours wraps it. The order of RGB8's bytes, and of the alpha that comes before each block of ETC1, is from GBATEK's page on
+the 3DS's texture formats. That page gives RGB8's colors as bits of a number and not as bytes, so I looked at textures of the game too: lowest byte first, blue, gives the right colors.
 
 A texture's border isn't in SDL, so the shader works out how much of a sample is border.
 

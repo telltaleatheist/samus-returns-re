@@ -51,7 +51,7 @@ void left_out() {
         {Missing::kVertices, [](DrawSettings&, Draw& d) { d.count = 5; }},
         {Missing::kVertices, [](DrawSettings&, Draw& d) { d.indices = nullptr; }},
         {Missing::kTextureKind, [](DrawSettings& s, Draw&) { s.textures[0].kind = 1; }},
-        {Missing::kTextureFormat, [](DrawSettings& s, Draw&) { s.textures[0].format = 13; }},
+        {Missing::kTextureFormat, [](DrawSettings& s, Draw&) { s.textures[0].format = 2; }},
         {Missing::kTextureFormat, [](DrawSettings& s, Draw&) { s.textures[0].width = 9; }},
         {Missing::kTextureOff, [](DrawSettings& s, Draw&) { s.textures[0].kind = 5; }},
         {Missing::kTextureOff, [](DrawSettings& s, Draw&) { s.stages[5].color_sources[0] = 4; }},

@@ -8,8 +8,10 @@ namespace {
 uint32_t bits_per_pixel(uint8_t format) {
     switch (format) {
         case kRgba8: return 32;
+        case kRgb8: return 24;
         case kGrayAlpha8: return 16;
-        case kGray8: return 8;
+        case kGray8:
+        case kEtc1Alpha4: return 8;
         case kEtc1: return 4;
         default: return 0;
     }
@@ -61,19 +63,31 @@ constexpr unsigned place_in_tile(unsigned x, unsigned y) {
     return at;
 }
 
+// 64 bits, the lowest byte first.
+uint64_t number_at(const uint8_t* from) {
+    uint64_t number = 0;
+    for (int i = 7; i >= 0; --i)
+        number = number << 8 | from[i];
+    return number;
+}
+
 void read_pixel(uint8_t format, const uint8_t* tile, unsigned x, unsigned y, uint8_t* rgba) {
-    if (format == kEtc1) {   // four blocks of 4 by 4, each a 64-bit number with its lowest byte first
-        const uint8_t* const from = tile + 8 * ((y / 4) * 2 + x / 4);
-        uint64_t block = 0;
-        for (int i = 7; i >= 0; --i)
-            block = block << 8 | from[i];
-        Etc1Block(block).pixel(x % 4, y % 4, rgba);
+    if (format == kEtc1 || format == kEtc1Alpha4) {   // four blocks of 4 by 4
+        const bool alpha = format == kEtc1Alpha4;     // 4 bits for each pixel, down the columns, before the block's colors
+        const uint8_t* const from = tile + (alpha ? 16 : 8) * ((y / 4) * 2 + x / 4);
+        Etc1Block(number_at(from + (alpha ? 8 : 0))).pixel(x % 4, y % 4, rgba);
+        if (alpha)
+            rgba[3] = uint8_t((number_at(from) >> 4 * (x % 4 * 4 + y % 4) & 15) * 17);
         return;
     }
     const uint8_t* const from = tile + place_in_tile(x, y) * bits_per_pixel(format) / 8;
     if (format == kRgba8) {   // the last byte is red
         for (int c = 0; c < 4; ++c)
             rgba[c] = from[3 - c];
+    } else if (format == kRgb8) {
+        for (int c = 0; c < 3; ++c)
+            rgba[c] = from[2 - c];
+        rgba[3] = 255;
     } else {
         const bool alpha = format == kGrayAlpha8;   // alpha, then gray
         rgba[0] = rgba[1] = rgba[2] = from[alpha ? 1 : 0];

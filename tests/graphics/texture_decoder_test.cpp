@@ -27,6 +27,7 @@ void plain_formats() {
         int bytes;
         Color (*color)(const uint8_t*);
     } kinds[] = {{kRgba8, 4, [](const uint8_t* p) { return Color{p[3], p[2], p[1], p[0]}; }},
+                 {kRgb8, 3, [](const uint8_t* p) { return Color{p[2], p[1], p[0], 255}; }},
                  {kGrayAlpha8, 2, [](const uint8_t* p) { return Color{p[1], p[1], p[1], p[0]}; }},
                  {kGray8, 1, [](const uint8_t* p) { return Color{p[0], p[0], p[0], 255}; }}};
     for (const auto& kind : kinds) {
@@ -74,10 +75,27 @@ void etc1() {
     }
 }
 
+// ETC1's first block, with a different alpha for each of its pixels; the block beside it has them the other way around.
+void etc1_with_alpha() {
+    std::vector<uint8_t> memory, colors;
+    for (int i = 0; i < 4; ++i) {
+        put(colors, 0xF1840C1C'0C0C0A0A);
+        put(memory, i % 2 ? 0x01234567'89ABCDEF : 0xFEDCBA98'76543210);
+        put(memory, 0xF1840C1C'0C0C0A0A);
+    }
+    same("ETC1's bytes with alpha", texture_bytes(kEtc1Alpha4, 8, 8), 64);
+    const auto got = decode_texture(kEtc1Alpha4, 8, 8, memory.data()), plain = decode_texture(kEtc1, 8, 8, colors.data());
+    for (size_t y = 0; y < 8; ++y)
+        for (size_t x = 0; x < 8; ++x) {
+            const size_t at = y * 8 + x, place = x % 4 * 4 + y % 4;
+            expect("ETC1 with alpha", got, at, {plain[at * 4], plain[at * 4 + 1], plain[at * 4 + 2], uint8_t((x < 4 ? place : 15 - place) * 17)});
+        }
+}
+
 void refused() {
     const uint8_t nothing[64] = {};
-    CHECK(!can_decode(kRgba8, 12, 8) && !can_decode(kRgba8, 8, 0) && !can_decode(1, 8, 8) && !can_decode(13, 8, 8) && !can_decode(200, 8, 8));
-    CHECK(decode_texture(1, 8, 8, nothing).empty() && texture_bytes(1, 8, 8) == 0);
+    CHECK(!can_decode(kRgba8, 12, 8) && !can_decode(kRgba8, 8, 0) && !can_decode(2, 8, 8) && !can_decode(14, 8, 8) && !can_decode(200, 8, 8));
+    CHECK(decode_texture(2, 8, 8, nothing).empty() && texture_bytes(2, 8, 8) == 0);
 }
 
 }  // namespace
@@ -85,6 +103,7 @@ void refused() {
 int main() {
     plain_formats();
     etc1();
+    etc1_with_alpha();
     refused();
-    return finish("four formats");
+    return finish("six formats");
 }
