@@ -96,6 +96,7 @@ msr_game_code(msr_float_math)
 add_library(msr_game STATIC
   src/crt/c_string.cpp
   src/crt/random.cpp
+  src/game/base/list.cpp
   src/game/base/string.cpp
   src/game/base/string_id.cpp
   src/game/behavior/base_condition.cpp
@@ -166,6 +167,8 @@ target_link_libraries(msr_native PRIVATE msr_data msr_platform)
 # Test programs, built by the ledger when it needs them (docs/testing.md).
 add_executable(sha1_test EXCLUDE_FROM_ALL tests/fs/sha1_test.cpp)
 target_link_libraries(sha1_test PRIVATE msr_platform)
+add_executable(list_test EXCLUDE_FROM_ALL tests/base/list_test.cpp)
+target_link_libraries(list_test PRIVATE msr_game)
 add_executable(step_pacer_test EXCLUDE_FROM_ALL tests/engine/step_pacer_test.cpp)
 target_link_libraries(step_pacer_test PRIVATE msr_clock)
 add_executable(loop_order_probe EXCLUDE_FROM_ALL tests/engine/loop_order_probe.cpp)

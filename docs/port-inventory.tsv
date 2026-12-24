@@ -1613,13 +1613,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0012C884	96				sdk	weak	related code 0.69, strength 1.0: neighbors			
 0012C8E4	1624	8			unknown	none	no evidence			
 0012CF3C	220				unknown	none	no evidence			
-0012D018	104				engine	weak	related code 0.88, strength 1.8: callers			
-0012D080	104				engine	weak	related code 0.90, strength 1.8: callers			
-0012D0E8	104				engine	weak	related code 0.92, strength 1.8: callers			
-0012D150	104				engine	weak	related code 1.00, strength 1.8: callers			
-0012D1B8	104				engine	weak	related code 1.00, strength 1.8: callers			
-0012D220	104				engine	weak	related code 1.00, strength 1.8: callers			
-0012D288	104				engine	weak	related code 1.00, strength 1.8: callers			
+0012D018	104				engine	weak	related code 0.88, strength 1.8: callers	src/game/base/list.h		
+0012D080	104				engine	weak	related code 0.90, strength 1.8: callers	src/game/base/list.h		
+0012D0E8	104				engine	weak	related code 0.92, strength 1.8: callers	src/game/base/list.h		
+0012D150	104				engine	weak	related code 1.00, strength 1.8: callers	src/game/base/list.h		
+0012D1B8	104				engine	weak	related code 1.00, strength 1.8: callers	src/game/base/list.h		
+0012D220	104				engine	weak	related code 1.00, strength 1.8: callers	src/game/base/list.h		
+0012D288	104				engine	weak	related code 1.00, strength 1.8: callers	src/game/base/list.h		
 0012D2F0	56	8			unknown	none	no evidence			
 0012D328	52	4			unknown	none	no evidence			
 0012D35C	592	4			unknown	none	no evidence			
@@ -1868,9 +1868,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00140D3C	304	8			unknown	none	no evidence			
 00140E6C	320				unknown	none	no evidence			
 00140FAC	424				unknown	none	no evidence			
-00141154	328	4			unknown	none	no evidence			
+00141154	328	4			unknown	none	no evidence	src/game/base/list.h		
 0014129C	272				unknown	none	no evidence			
-001413AC	152				unknown	none	no evidence			
+001413AC	152				unknown	none	no evidence	src/game/base/list.h		
 00141444	320	12			unknown	none	no evidence			
 00141584	232	12			graphics-engine	weak	related code 0.76, strength 2.0: shared data			
 0014166C	232	12			graphics-engine	weak	related code 0.75, strength 2.0: shared data			
@@ -2245,13 +2245,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00159C58	840				unknown	none	no evidence			
 00159FA0	400	4			unknown	none	no evidence			
 0015A130	908	4			unknown	none	no evidence			
-0015A4BC	160				unknown	none	no evidence			
-0015A55C	436				unknown	none	no evidence			
-0015A710	152				unknown	none	no evidence			
-0015A7A8	164				unknown	none	no evidence			
-0015A84C	152				unknown	none	no evidence			
-0015A8E4	152				enemies	weak	related code 0.76, strength 1.8: callers			
-0015A97C	152				world	weak	related code 0.77, strength 0.9: callers			
+0015A4BC	160				unknown	none	no evidence	src/game/base/list.h		
+0015A55C	436				unknown	none	no evidence	src/game/base/list.h		
+0015A710	152				unknown	none	no evidence	src/game/base/list.h		
+0015A7A8	164				unknown	none	no evidence	src/game/base/list.h		
+0015A84C	152				unknown	none	no evidence	src/game/base/list.h		
+0015A8E4	152				enemies	weak	related code 0.76, strength 1.8: callers	src/game/base/list.h	reserves_numbers_0015A8E4	
+0015A97C	152				world	weak	related code 0.77, strength 0.9: callers	src/game/base/list.h		
 0015AA14	592	4			unknown	none	no evidence			
 0015AC64	580	4			unknown	none	no evidence			
 0015AEA8	264	12			unknown	none	no evidence			
@@ -2685,18 +2685,18 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0017CF28	12				unknown	none	no evidence			
 0017CF34	4				sdk	weak	related code 0.61, strength 1.0: neighbors			
 0017CF38	100				sdk	likely	related code 0.94, strength 2.8: callers			
-0017CF9C	404	4			unknown	none	no evidence			
-0017D130	180				unknown	none	no evidence			
+0017CF9C	404	4			unknown	none	no evidence	src/game/base/list.h		
+0017D130	180				unknown	none	no evidence	src/game/base/list.h		
 0017D1E4	128				unknown	none	no evidence			
-0017D264	164				unknown	none	no evidence			
+0017D264	164				unknown	none	no evidence	src/game/base/list.h		
 0017D308	288				gui	likely	related code 0.99, strength 4.5: callers			
 0017D428	52				unknown	none	no evidence			
 0017D45C	392				world	weak	related code 0.79, strength 1.8: callers			
-0017D5E4	152				world	weak	related code 0.82, strength 1.5: callers			
-0017D67C	152				unknown	none	no evidence			
-0017D714	152				unknown	none	no evidence			
-0017D7AC	152				unknown	none	no evidence			
-0017D844	484				unknown	none	no evidence			
+0017D5E4	152				world	weak	related code 0.82, strength 1.5: callers	src/game/base/list.h		
+0017D67C	152				unknown	none	no evidence	src/game/base/list.h		
+0017D714	152				unknown	none	no evidence	src/game/base/list.h		
+0017D7AC	152				unknown	none	no evidence	src/game/base/list.h		
+0017D844	484				unknown	none	no evidence	src/game/base/list.h		
 0017DA28	308	4			world	weak	related code 1.00, strength 1.8: callers			
 0017DB5C	308	4			world	weak	related code 1.00, strength 1.8: callers			
 0017DC90	196	24			unknown	none	no evidence			
@@ -3195,21 +3195,21 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A10E0	324				game-sound	likely	called only by 00164B60 and what it calls			
 001A1224	956	4			unknown	none	no evidence			
 001A15E0	448				world	weak	related code 0.69, strength 1.8: callers			
-001A17A0	396	4			unknown	none	no evidence			
+001A17A0	396	4			unknown	none	no evidence	src/game/base/list.h		
 001A192C	528	24			unknown	none	no evidence			
 001A1B3C	220				gui	likely	related code 0.90, strength 2.6: callers			
-001A1C18	248	8			gui	likely	related code 0.86, strength 2.1: callers, neighbors			
+001A1C18	248	8			gui	likely	related code 0.86, strength 2.1: callers, neighbors	src/game/base/list.h		
 001A1D10	172				collision	weak	related code 0.66, strength 1.9: callers			
-001A1DBC	204				collision	weak	related code 0.77, strength 1.7: callers			
-001A1E88	288				unknown	none	no evidence			
-001A1FA8	224	4			world	weak	related code 0.77, strength 1.4: callers			
+001A1DBC	204				collision	weak	related code 0.77, strength 1.7: callers	src/game/base/list.h		
+001A1E88	288				unknown	none	no evidence	src/game/base/list.h		
+001A1FA8	224	4			world	weak	related code 0.77, strength 1.4: callers	src/game/base/list.h		
 001A2088	528	8			unknown	none	no evidence			
 001A2298	248				world	weak	related code 1.00, strength 1.8: callers			
-001A2390	160				unknown	none	no evidence			
-001A2430	152				unknown	none	no evidence			
-001A24C8	152				unknown	none	no evidence			
-001A2560	152				unknown	none	no evidence			
-001A25F8	172				unknown	none	no evidence			
+001A2390	160				unknown	none	no evidence	src/game/base/list.h		
+001A2430	152				unknown	none	no evidence	src/game/base/list.h		
+001A24C8	152				unknown	none	no evidence	src/game/base/list.h		
+001A2560	152				unknown	none	no evidence	src/game/base/list.h		
+001A25F8	172				unknown	none	no evidence	src/game/base/list.h		
 001A26A4	156	12			world	weak	related code 0.67, strength 2.1: callers			
 001A2740	248	16			gui	weak	related code 0.69, strength 1.0: shared data			
 001A2838	4				unknown	none	no evidence			
@@ -3691,28 +3691,28 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001C1210	1396	4			game-sound	likely	called only by 00164B60 and what it calls			
 001C1784	468				unknown	none	no evidence			
 001C1958	712				unknown	none	no evidence			
-001C1C20	204				unknown	none	no evidence			
-001C1CEC	224	4			graphics-engine	weak	related code 0.86, strength 1.5: callers			
-001C1DCC	212	4			graphics-engine	weak	related code 0.88, strength 1.5: callers			
-001C1EA0	212	4			graphics-engine	weak	related code 0.90, strength 1.5: callers			
-001C1F74	212	4			graphics-engine	weak	related code 1.00, strength 1.5: callers			
-001C2048	224	4			graphics-engine	weak	related code 1.00, strength 1.5: callers			
-001C2128	224	4			graphics-engine	weak	related code 1.00, strength 1.5: callers			
-001C2208	224	4			graphics-engine	weak	related code 1.00, strength 1.5: callers			
-001C22E8	164				unknown	none	no evidence			
-001C238C	336	8			unknown	none	no evidence			
-001C24DC	164				world	weak	related code 1.00, strength 1.5: callers			
-001C2580	172				unknown	none	no evidence			
-001C262C	124				unknown	none	no evidence			
-001C26A8	152				unknown	none	no evidence			
+001C1C20	204				unknown	none	no evidence	src/game/base/list.h		
+001C1CEC	224	4			graphics-engine	weak	related code 0.86, strength 1.5: callers	src/game/base/list.h		
+001C1DCC	212	4			graphics-engine	weak	related code 0.88, strength 1.5: callers	src/game/base/list.h		
+001C1EA0	212	4			graphics-engine	weak	related code 0.90, strength 1.5: callers	src/game/base/list.h		
+001C1F74	212	4			graphics-engine	weak	related code 1.00, strength 1.5: callers	src/game/base/list.h		
+001C2048	224	4			graphics-engine	weak	related code 1.00, strength 1.5: callers	src/game/base/list.h		
+001C2128	224	4			graphics-engine	weak	related code 1.00, strength 1.5: callers	src/game/base/list.h		
+001C2208	224	4			graphics-engine	weak	related code 1.00, strength 1.5: callers	src/game/base/list.h		
+001C22E8	164				unknown	none	no evidence	src/game/base/list.h		
+001C238C	336	8			unknown	none	no evidence	src/game/base/list.h		
+001C24DC	164				world	weak	related code 1.00, strength 1.5: callers	src/game/base/list.h		
+001C2580	172				unknown	none	no evidence	src/game/base/list.h	reserves_strings_001C2580	
+001C262C	124				unknown	none	no evidence	src/game/base/list.h	destroys_strings_001C262C	
+001C26A8	152				unknown	none	no evidence	src/game/base/list.h		
 001C2740	288	8			unknown	none	no evidence			
-001C2860	104				world	weak	related code 0.70, strength 1.3: callers			
-001C28C8	240	4			unknown	none	no evidence			
+001C2860	104				world	weak	related code 0.70, strength 1.3: callers	src/game/base/list.h	resizes_names_001C2860	
+001C28C8	240	4			unknown	none	no evidence	src/game/base/list.h	assigns_names_001C28C8	
 001C29B8	152				world	weak	related code 0.77, strength 0.9: callers			
-001C2A50	152				unknown	none	no evidence			
-001C2AE8	152				unknown	none	no evidence			
-001C2B80	172				unknown	none	no evidence			
-001C2C2C	152				world	weak	related code 0.82, strength 1.5: callers			
+001C2A50	152				unknown	none	no evidence	src/game/base/list.h		
+001C2AE8	152				unknown	none	no evidence	src/game/base/list.h		
+001C2B80	172				unknown	none	no evidence	src/game/base/list.h		
+001C2C2C	152				world	weak	related code 0.82, strength 1.5: callers	src/game/base/list.h		
 001C2CC4	580	4			unknown	none	no evidence			
 001C2F08	168				unknown	none	no evidence			
 001C2FB0	340	4			game-sound	likely	called only by 001657E0 and what it calls			
@@ -4093,20 +4093,20 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001DB0F8	164				unknown	none	no evidence			
 001DB19C	680				unknown	none	no evidence			
 001DB444	680				unknown	none	no evidence			
-001DB6EC	228	4			game-sound	likely	called only by 00164B60 and what it calls			
-001DB7D0	336	4			collision	weak	related code 0.68, strength 2.8: callers			
-001DB920	320				unknown	none	no evidence			
-001DBA60	176				unknown	none	no evidence			
+001DB6EC	228	4			game-sound	likely	called only by 00164B60 and what it calls	src/game/base/list.h		
+001DB7D0	336	4			collision	weak	related code 0.68, strength 2.8: callers	src/game/base/list.h		
+001DB920	320				unknown	none	no evidence	src/game/base/list.h	appends_a_key_001DB920	
+001DBA60	176				unknown	none	no evidence	src/game/base/list.h		
 001DBB10	84	4			unknown	none	no evidence			
-001DBB64	436				unknown	none	no evidence			
-001DBD18	204	4			unknown	none	no evidence			
-001DBDE4	272	4			unknown	none	no evidence			
+001DBB64	436				unknown	none	no evidence	src/game/base/list.h	reads_a_pointer_001DBB64	
+001DBD18	204	4			unknown	none	no evidence	src/game/base/list.h	reserves_names_001DBD18	
+001DBDE4	272	4			unknown	none	no evidence	src/game/base/list.h	copies_names_001DBDE4	
 001DBEF4	272				unknown	none	no evidence			
 001DC004	272				world	weak	related code 0.84, strength 2.0: callers			
-001DC114	152				gui	weak	related code 0.83, strength 1.8: callers			
-001DC1AC	152				unknown	none	no evidence			
-001DC244	152				unknown	none	no evidence			
-001DC2DC	152				unknown	none	no evidence			
+001DC114	152				gui	weak	related code 0.83, strength 1.8: callers	src/game/base/list.h		
+001DC1AC	152				unknown	none	no evidence	src/game/base/list.h		
+001DC244	152				unknown	none	no evidence	src/game/base/list.h		
+001DC2DC	152				unknown	none	no evidence	src/game/base/list.h		
 001DC374	288	16			collision	weak	related code 0.83, strength 3.2: callers, shared data			
 001DC494	256	12			gui	likely	related code 1.00, strength 3.8: shared data, callers			
 001DC594	380				unknown	none	no evidence			
@@ -4403,11 +4403,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001EDCD0	4				sdk	weak	related code 0.61, strength 1.4: callers, neighbors			
 001EDCD4	4				unknown	none	no evidence			
 001EDCD8	352	4			engine	weak	related code 0.80, strength 1.7: callers			
-001EDE38	264				gui	weak	related code 0.83, strength 1.9: callers, neighbors			
-001EDF40	264				gui	weak	related code 0.82, strength 2.3: callers, neighbors			
+001EDE38	264				gui	weak	related code 0.83, strength 1.9: callers, neighbors	src/game/base/list.h	resizes_numbers_001EDE38	
+001EDF40	264				gui	weak	related code 0.82, strength 2.3: callers, neighbors	src/game/base/list.h	reads_a_number_001EDF40	
 001EE048	228				gui	weak	related code 0.90, strength 1.9: callers, neighbors, callees			
 001EE12C	292	12			unknown	none	no evidence			
-001EE250	172				gui	weak	related code 0.78, strength 1.7: callers, neighbors			
+001EE250	172				gui	weak	related code 0.78, strength 1.7: callers, neighbors	src/game/base/list.h		
 001EE2FC	492	8			unknown	none	no evidence			
 001EE4E8	208	16			gui	likely	called only by 001CBC24 and what it calls			
 001EE5B8	648				gui	weak	related code 0.64, strength 1.0: neighbors			
@@ -4607,9 +4607,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001FE754	80	4			sdk	high	same code as A Link Between Worlds 00601AA0	src/crt/float_math.cpp	acosf_005E8BB4 asinf_001FE194 lua_scripts lua_suite	
 001FE7A4	284				sdk	weak	related code 0.69, strength 1.0: neighbors			
 001FE8C0	816	4			unknown	none	no evidence			
-001FEBF0	160				unknown	none	no evidence			
+001FEBF0	160				unknown	none	no evidence	src/game/base/list.h		
 001FEC90	172				collision	weak	related code 0.70, strength 1.8: callers, callees			
-001FED3C	180				unknown	none	no evidence			
+001FED3C	180				unknown	none	no evidence	src/game/base/list.h		
 001FEDF0	116				unknown	none	no evidence			
 001FEE64	128				unknown	none	no evidence			
 001FEEE4	4				graphics-engine	weak	related code 0.86, strength 1.5: callers			
@@ -4723,15 +4723,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0020BFB0	72	8			sdk	high	same code as A Link Between Worlds 00110CFC			
 0020BFF8	268				sdk	weak	related code 0.64, strength 1.0: neighbors			
 0020C104	176				unknown	none	no evidence			
-0020C1B4	252	4			unknown	none	no evidence			
+0020C1B4	252	4			unknown	none	no evidence	src/game/base/list.h		
 0020C2B0	268	8			unknown	none	no evidence			
-0020C3BC	164				gui	weak	related code 0.73, strength 1.7: callers			
-0020C460	164				collision	weak	related code 0.67, strength 2.4: callers			
-0020C504	152				unknown	none	no evidence			
-0020C59C	152				world	weak	related code 0.66, strength 0.9: callers			
+0020C3BC	164				gui	weak	related code 0.73, strength 1.7: callers	src/game/base/list.h		
+0020C460	164				collision	weak	related code 0.67, strength 2.4: callers	src/game/base/list.h		
+0020C504	152				unknown	none	no evidence	src/game/base/list.h		
+0020C59C	152				world	weak	related code 0.66, strength 0.9: callers	src/game/base/list.h		
 0020C634	368	4			unknown	none	no evidence			
 0020C7A4	112				world	weak	related code 0.63, strength 1.1: callers			
-0020C814	76				collision	weak	related code 0.82, strength 2.9: callers			
+0020C814	76				collision	weak	related code 0.82, strength 2.9: callers	src/game/base/list.h		
 0020C860	524				sdk	weak	related code 0.69, strength 1.0: neighbors			
 0020CA6C	120				sdk	high	same code as A Link Between Worlds 00114D80			
 0020CAE4	4				sdk	weak	related code 1.00, strength 1.5: neighbors			
@@ -4835,7 +4835,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00213ED0	56	12			lua	high	Lua's libraries or interpreter, or called by them			
 00213F08	156	4			unknown	none	no evidence			
 00213FA4	316	20			unknown	none	no evidence			
-002140E0	392	4			unknown	none	no evidence			
+002140E0	392	4			unknown	none	no evidence	src/game/base/list.h	appends_a_class_with_a_name_002140E0	
 00214268	40				collision	likely	related code 0.86, strength 2.8: callers, neighbors			
 00214290	88				collision	likely	related code 0.86, strength 2.7: callers, neighbors			
 002142E8	88				collision	likely	called only by 001FBB34 and what it calls			
@@ -4908,7 +4908,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002185D8	72	8			sdk	weak	related code 0.80, strength 1.1: callers, neighbors			
 00218620	72	8			sdk	weak	related code 0.81, strength 1.2: callers, neighbors			
 00218668	712	4			unknown	none	no evidence			
-00218930	268				unknown	none	no evidence			
+00218930	268				unknown	none	no evidence	src/game/base/list.h		
 00218A3C	472				unknown	none	no evidence			
 00218C14	220				sdk	high	same code as A Link Between Worlds 00114A40			
 00218CF0	612	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lparser.c	lua_scripts lua_suite	
@@ -4958,7 +4958,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0021C31C	688	8			unknown	none	no evidence			
 0021C5CC	60				graphics-engine	weak	related code 0.75, strength 1.4: callers			
 0021C608	116				unknown	none	no evidence			
-0021C67C	320	8			unknown	none	no evidence			
+0021C67C	320	8			unknown	none	no evidence	src/game/base/list.h		
 0021C7BC	4				unknown	none	no evidence			
 0021C7C0	840	128			sdk	high	same code as A Link Between Worlds 001146F8			
 0021CB08	612				sdk	high	same code as A Link Between Worlds 00114B1C			
@@ -4987,7 +4987,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0021EB8C	20				unknown	none	no evidence			
 0021EBA0	156				unknown	none	no evidence			
 0021EC3C	72	8			sdk	weak	related code 1.00, strength 1.8: callers, neighbors			
-0021EC84	364	4			unknown	none	no evidence			
+0021EC84	364	4			unknown	none	no evidence	src/game/base/list.h		
 0021EDF0	208	12			sdk	weak	related code 0.62, strength 1.0: neighbors			
 0021EEC0	284	4			sdk	high	same code as A Link Between Worlds 00114F58			
 0021EFDC	48				sdk	high	same code as A Link Between Worlds 00300720			
@@ -22616,81 +22616,81 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006ADDF8	224	8			enemies	weak	related code 0.65, strength 2.3: callers, shared data			
 006ADED8	440	4			samus	likely	related code 0.97, strength 2.7: callers			
 006AE090	888	4			samus	weak	related code 0.69, strength 1.0: neighbors			
-006AE408	444	4			unknown	none	no evidence			
-006AE5C4	460	4			unknown	none	no evidence			
-006AE790	192				unknown	none	no evidence			
+006AE408	444	4			unknown	none	no evidence	src/game/base/list.h		
+006AE5C4	460	4			unknown	none	no evidence	src/game/base/list.h		
+006AE790	192				unknown	none	no evidence	src/game/base/list.h		
 006AE850	356	4			gui	weak	related code 0.63, strength 1.3: callers			
 006AE9B4	288	4			gui	weak	related code 0.69, strength 1.5: callers			
 006AEAD4	1496	4			unknown	none	no evidence			
 006AF0AC	544	12			unknown	none	no evidence			
 006AF2CC	408	4			samus	weak	related code 0.75, strength 1.9: callers			
-006AF464	224	4			graphics-engine	weak	related code 0.65, strength 1.8: callers			
+006AF464	224	4			graphics-engine	weak	related code 0.65, strength 1.8: callers	src/game/base/list.h		
 006AF544	508	4			bosses	likely	related code 1.00, strength 3.3: callers, neighbors			
 006AF740	300				bosses	likely	related code 1.00, strength 2.1: callers			
 006AF86C	460				enemies	likely	related code 0.95, strength 2.3: callers			
 006AFA38	412	4			enemies	likely	related code 1.00, strength 3.0: callers			
-006AFBD4	164				enemies	likely	related code 0.93, strength 3.0: callers			
-006AFC78	216	4			enemies	likely	related code 0.97, strength 3.4: callers			
-006AFD50	456				enemies	likely	related code 1.00, strength 3.6: callers, neighbors			
-006AFF18	164				enemies	likely	related code 1.00, strength 3.8: callers, neighbors			
-006AFFBC	216	4			enemies	likely	related code 0.94, strength 2.1: callers			
-006B0094	160				bosses	likely	related code 1.00, strength 2.1: callers			
-006B0134	164				enemies	likely	related code 1.00, strength 2.1: callers			
-006B01D8	404	4			unknown	none	no evidence			
-006B036C	304				gui	weak	related code 0.83, strength 2.5: callers, neighbors			
-006B049C	328	8			gui	likely	related code 0.90, strength 2.8: callers, neighbors			
-006B05E4	280				gui	likely	related code 1.00, strength 3.2: callers			
-006B06FC	188				gui	likely	related code 0.96, strength 2.4: callers			
+006AFBD4	164				enemies	likely	related code 0.93, strength 3.0: callers	src/game/base/list.h		
+006AFC78	216	4			enemies	likely	related code 0.97, strength 3.4: callers	src/game/base/list.h		
+006AFD50	456				enemies	likely	related code 1.00, strength 3.6: callers, neighbors	src/game/base/list.h		
+006AFF18	164				enemies	likely	related code 1.00, strength 3.8: callers, neighbors	src/game/base/list.h		
+006AFFBC	216	4			enemies	likely	related code 0.94, strength 2.1: callers	src/game/base/list.h		
+006B0094	160				bosses	likely	related code 1.00, strength 2.1: callers	src/game/base/list.h		
+006B0134	164				enemies	likely	related code 1.00, strength 2.1: callers	src/game/base/list.h		
+006B01D8	404	4			unknown	none	no evidence	src/game/base/list.h		
+006B036C	304				gui	weak	related code 0.83, strength 2.5: callers, neighbors	src/game/base/list.h		
+006B049C	328	8			gui	likely	related code 0.90, strength 2.8: callers, neighbors	src/game/base/list.h		
+006B05E4	280				gui	likely	related code 1.00, strength 3.2: callers	src/game/base/list.h		
+006B06FC	188				gui	likely	related code 0.96, strength 2.4: callers	src/game/base/list.h		
 006B07B8	240				gui	likely	related code 1.00, strength 2.6: callers, callees			
-006B08A8	304				gui	likely	related code 1.00, strength 3.0: neighbors, callers			
-006B09D8	320	4			gui	likely	related code 1.00, strength 3.3: callers, neighbors			
-006B0B18	280				gui	likely	related code 0.92, strength 3.1: callers			
-006B0C30	272				gui	likely	related code 0.88, strength 2.5: callers, neighbors			
+006B08A8	304				gui	likely	related code 1.00, strength 3.0: neighbors, callers	src/game/base/list.h		
+006B09D8	320	4			gui	likely	related code 1.00, strength 3.3: callers, neighbors	src/game/base/list.h		
+006B0B18	280				gui	likely	related code 0.92, strength 3.1: callers	src/game/base/list.h		
+006B0C30	272				gui	likely	related code 0.88, strength 2.5: callers, neighbors	src/game/base/list.h		
 006B0D40	292	4			gui	weak	related code 0.83, strength 3.1: callers, neighbors			
 006B0E64	248	16			gui	weak	related code 0.78, strength 3.6: callers, shared data, neighbors			
-006B0F5C	120				collision	likely	called only by 005D8F74 and what it calls			
+006B0F5C	120				collision	likely	called only by 005D8F74 and what it calls	src/game/base/list.h		
 006B0FD4	372	4			collision	likely	related code 1.00, strength 2.8: callers, neighbors			
 006B1148	252				collision	likely	related code 1.00, strength 2.3: callers, neighbors			
-006B1244	352				unknown	none	no evidence			
-006B13A4	596				unknown	none	no evidence			
-006B15F8	436				unknown	none	no evidence			
+006B1244	352				unknown	none	no evidence	src/game/base/list.h		
+006B13A4	596				unknown	none	no evidence	src/game/base/list.h	assigns_strings_006B13A4	
+006B15F8	436				unknown	none	no evidence	src/game/base/list.h		
 006B17AC	624				samus	likely	related code 0.87, strength 2.7: callers, neighbors			
 006B1A1C	212				samus	likely	related code 1.00, strength 2.1: callers			
 006B1AF0	352				samus	likely	related code 0.94, strength 2.8: callers, neighbors			
-006B1C50	152				samus	likely	related code 0.88, strength 2.4: callers, neighbors			
-006B1CE8	432				samus	likely	related code 0.90, strength 2.2: callers, neighbors			
-006B1E98	152				enemies	weak	related code 0.65, strength 1.8: callers, neighbors			
-006B1F30	432				bosses	weak	related code 0.60, strength 1.5: callers			
-006B20E0	152				unknown	none	no evidence			
-006B2178	432				enemies	likely	related code 1.00, strength 2.3: callers			
-006B2328	152				unknown	none	no evidence			
-006B23C0	152				enemies	likely	related code 0.93, strength 2.2: callers, neighbors			
-006B2458	152				enemies	likely	related code 1.00, strength 2.6: callers, neighbors			
-006B24F0	152				unknown	none	no evidence			
-006B2588	268				gui	weak	related code 0.79, strength 1.8: callers			
-006B2694	152				samus	weak	related code 0.82, strength 1.5: callers			
-006B272C	268				gui	weak	related code 0.88, strength 1.8: callers			
-006B2838	152				samus	weak	related code 0.88, strength 1.5: callers			
-006B28D0	268				gui	weak	related code 0.92, strength 1.8: callers			
-006B29DC	152				samus	weak	related code 1.00, strength 1.5: callers			
-006B2A74	268				gui	weak	related code 1.00, strength 1.8: callers			
-006B2B80	152				engine	weak	related code 1.00, strength 1.5: callers			
-006B2C18	268				gui	weak	related code 1.00, strength 1.8: callers			
-006B2D24	152				samus	weak	related code 0.90, strength 1.5: callers			
-006B2DBC	268				unknown	none	no evidence			
-006B2EC8	268				gui	weak	related code 0.88, strength 1.8: callers			
-006B2FD4	104				bosses	weak	related code 0.70, strength 1.9: callers			
+006B1C50	152				samus	likely	related code 0.88, strength 2.4: callers, neighbors	src/game/base/list.h		
+006B1CE8	432				samus	likely	related code 0.90, strength 2.2: callers, neighbors	src/game/base/list.h		
+006B1E98	152				enemies	weak	related code 0.65, strength 1.8: callers, neighbors	src/game/base/list.h		
+006B1F30	432				bosses	weak	related code 0.60, strength 1.5: callers	src/game/base/list.h		
+006B20E0	152				unknown	none	no evidence	src/game/base/list.h		
+006B2178	432				enemies	likely	related code 1.00, strength 2.3: callers	src/game/base/list.h		
+006B2328	152				unknown	none	no evidence	src/game/base/list.h		
+006B23C0	152				enemies	likely	related code 0.93, strength 2.2: callers, neighbors	src/game/base/list.h		
+006B2458	152				enemies	likely	related code 1.00, strength 2.6: callers, neighbors	src/game/base/list.h		
+006B24F0	152				unknown	none	no evidence	src/game/base/list.h		
+006B2588	268				gui	weak	related code 0.79, strength 1.8: callers	src/game/base/list.h		
+006B2694	152				samus	weak	related code 0.82, strength 1.5: callers	src/game/base/list.h		
+006B272C	268				gui	weak	related code 0.88, strength 1.8: callers	src/game/base/list.h		
+006B2838	152				samus	weak	related code 0.88, strength 1.5: callers	src/game/base/list.h		
+006B28D0	268				gui	weak	related code 0.92, strength 1.8: callers	src/game/base/list.h		
+006B29DC	152				samus	weak	related code 1.00, strength 1.5: callers	src/game/base/list.h		
+006B2A74	268				gui	weak	related code 1.00, strength 1.8: callers	src/game/base/list.h		
+006B2B80	152				engine	weak	related code 1.00, strength 1.5: callers	src/game/base/list.h		
+006B2C18	268				gui	weak	related code 1.00, strength 1.8: callers	src/game/base/list.h		
+006B2D24	152				samus	weak	related code 0.90, strength 1.5: callers	src/game/base/list.h		
+006B2DBC	268				unknown	none	no evidence	src/game/base/list.h	appends_a_number_006B2DBC appends_a_pointer_006B2DBC	
+006B2EC8	268				gui	weak	related code 0.88, strength 1.8: callers	src/game/base/list.h		
+006B2FD4	104				bosses	weak	related code 0.70, strength 1.9: callers	src/game/base/list.h		
 006B303C	52				graphics-engine	weak	related code 0.75, strength 1.5: callers			
-006B3070	268				enemies	weak	related code 0.69, strength 1.0: neighbors			
-006B317C	432				enemies	likely	related code 1.00, strength 2.3: callers			
-006B332C	172				unknown	none	no evidence			
-006B33D8	152				gui	likely	related code 0.95, strength 2.3: callers			
-006B3470	172				gui	likely	related code 1.00, strength 2.8: callers			
-006B351C	152				gui	likely	related code 0.95, strength 2.3: callers			
-006B35B4	152				gui	likely	related code 0.85, strength 2.8: callers, neighbors			
-006B364C	196				unknown	none	no evidence			
-006B3710	76				enemies	likely	related code 0.95, strength 2.3: callers			
-006B375C	104				enemies	weak	related code 0.75, strength 1.3: neighbors			
+006B3070	268				enemies	weak	related code 0.69, strength 1.0: neighbors	src/game/base/list.h		
+006B317C	432				enemies	likely	related code 1.00, strength 2.3: callers	src/game/base/list.h		
+006B332C	172				unknown	none	no evidence	src/game/base/list.h		
+006B33D8	152				gui	likely	related code 0.95, strength 2.3: callers	src/game/base/list.h		
+006B3470	172				gui	likely	related code 1.00, strength 2.8: callers	src/game/base/list.h		
+006B351C	152				gui	likely	related code 0.95, strength 2.3: callers	src/game/base/list.h		
+006B35B4	152				gui	likely	related code 0.85, strength 2.8: callers, neighbors	src/game/base/list.h		
+006B364C	196				unknown	none	no evidence	src/game/base/list.h		
+006B3710	76				enemies	likely	related code 0.95, strength 2.3: callers	src/game/base/list.h	destroys_numbers_006B3710	
+006B375C	104				enemies	weak	related code 0.75, strength 1.3: neighbors	src/game/base/list.h		
 006B37C4	72	8			gui	weak	related code 0.64, strength 3.0: callers			
 006B380C	580	4			enemies	weak	related code 0.71, strength 1.3: neighbors			
 006B3A50	232	12			enemies	likely	related code 1.00, strength 3.8: shared data, callers			
@@ -22829,8 +22829,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006B7B08	96				unknown	none	no evidence			
 006B7B68	296				unknown	none	no evidence			
 006B7C90	104	4			unknown	none	no evidence			
-006B7CF8	200	4			collision	likely	called only by 0053C2AC and what it calls			
-006B7DC0	488	4			unknown	none	no evidence			
+006B7CF8	200	4			collision	likely	called only by 0053C2AC and what it calls	src/game/base/list.h		
+006B7DC0	488	4			unknown	none	no evidence	src/game/base/list.h		
 006B7FA8	524	4			unknown	none	no evidence			
 006B81B4	100				enemies	likely	related code 0.90, strength 2.9: callers, neighbors			
 006B8218	156				enemies	weak	related code 0.71, strength 3.8: vtable, neighbors, callees			
