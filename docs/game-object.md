@@ -1,0 +1,310 @@
+# The game object, its nine modes and its step
+
+*Metroid: Samus Returns*, USA v0. Addresses are in the decompressed `code.bin`, loaded at 0x100000; sizes are in bytes, KB are 1,024. Names
+are ours unless quoted. This is the map made before porting (MSR-49).
+
+## In short
+
+- One object of **0x18C8 bytes**, kept at `*0x76F314`, holds what the game is doing: the mode, the scenario, the players, the entities, the
+  saved data, the fades and the slow motion. 134 functions work on it, 50 KB in all; nearly everything else reads it.
+- **Nine modes** say what a step does. A mode is asked for by name and changed at one fixed place in the step, so a mode never ends in the
+  middle of its own work.
+- **The step** (0x10C688) is short and mostly calls others: input, slow motion, the mode, the menus, the fades, the change of mode, then loading.
+- **Two of the modes are never entered**, as far as I can find: RECOVERY and INTROLOGOS (section 5).
+- The object and the step can be ported now with hooks. The modes and the parts they call are at least another 216 KB, listed at the end as stories.
+
+**Its class's name is probably `CGameManager`:** its input listener is named "GameManager" (0x10E4F0), and the matching Dread decompilation
+(MIT, read as a reference) has that class with the same parts: a list of modes, blackboards, player info. This version doesn't register it, so the
+name isn't in our copy of the game.
+
+**How it was found.** The constructor was run in the CPU emulator, with four of its callees stubbed, to see every member's first value. Every
+function that reads or writes a member was listed from the code, with the script function's name where it is one (docs/lua.md). All functions with a
+size below in sections 2 to 4 were read as decompiled C; the change of mode was read as instructions too. Marks: **?** is a guess from who uses it.
+
+## 1. The members
+
+"Handle" is a counted weak reference to an entity: empty once the entity is gone. "Name" is a string id, "text" the engine's string.
+Everything not named otherwise starts at 0, empty or "no name".
+
+### Entities and players
+
+| offset | what | from |
+|---|---|---|
+| +0x000 | a list, of entities (?) | 0x232DE8, `PrintGameEntities` |
+| +0x018 | entities stepped each step: an array with room for 256, count at +0x20 | 0x26DBD4, `GetEntities` |
+| +0x034 | one 0xA0-byte object stepped after the entities (?) | 0x125940, 0x3D7A0C, 0x14E220 |
+| +0x0D4 | a second array of 256 entities, not in the step's loop | 0x13313C, 0x26E0E8 |
+| +0x0F0, +0x0F4 | handles: the first and second player | `GetDefaultPlayer`, `GetSecondaryPlayer` |
+| +0x0F8 | handle: a third entity, shown in the player's place in 0x24FD90 | 0x24FD90, 0x130668 |
+| +0x0FC | handle: the player now. `GetPlayer`, 275 callers | 0x1A5654 |
+| +0x100 | what is kept about the player between scenarios (0x94 bytes) (?) | 0x115B40, 0x1437CC |
+| +0x194, +0x1D4, +0x214 | three pooled lists: (?); handles to delete; entities to add | 0x18002C; 0x1A5528; 0x1C5CE8 |
+| +0x410 | handle: the camera entity, found again by 0x144CE8 when empty | 0x144CE8 |
+| +0x7B9 | entities' AI is on | `EnableAI`, 0x26CDA8 |
+| +0x17EC to +0x17F8 | handle and names the AI's tools and the camera's enemy use | `GetSelectedAI`, 0x26DAE0 |
+| +0x17FC | handle: the minimap (121 callers) | 0x1A4D30 |
+| +0x183C | 0.64: how far the ear sits from the camera toward the player | 0x26DBD4 |
+| +0x1858 | 1 while the player is being stepped | 0x26DBD4 |
+
+### Modes and scenarios
+
+| offset | what | from |
+|---|---|---|
+| +0x254 | text: the mode before | `GetPreviousGameMode` |
+| +0x268 | the list of modes; first at +0x270 | 0x12DD68, 0x1A5608 |
+| +0x280 | the mode now | `GetCurrentGameModeID` |
+| +0x284 | the scenario asked for, 0x72 bytes: a flag, level (+0x288), scenario (+0x29C), a text (+0x2B0), start point (+0x2C4), texts (+0x2C8, +0x2E0), flags +0x2DC to +0x2DE, +0x2F4, +0x2F5 | 0x143918, `LoadScenario` |
+| +0x2F8, +0x2FC | a mode is asked for, and its name | `IsGameModeChangePending` |
+| +0x310, +0x314 | what to unload when leaving, as bits (section 3), and which packs: 0, 1 or 2 | 0x10D144, `SetCutsceneModeForceUnloadPacks` |
+| +0x318 | the scenario (over 200 readers) | 0x130790 |
+| +0x31C, +0x320, +0x324 | names: packs loaded for the scenario (?), the level, the scenario | 0x1335C0, 0x116450 |
+| +0x32C | text: where data is read from | `SetDefaultPath` |
+| +0x1340 | a scenario is loading | `IsLoadingScenario`, 0x1300C8 |
+| +0x139D, +0x139E | "RECOVERY" is off; skip it once | 0x12BD58, 0x251748 |
+| +0x1801, +0x1802 | the player's two packs are loaded | 0x12F7F4, 0x116200 |
+
+### Time and slow motion
+
+| offset | first | what | from |
+|---|---|---|---|
+| +0x340 | 1/30 | the step's length while the free camera stops time | 0x10C688 |
+| +0x344 | | the easing: from, to (+0x348), length (+0x34C), difference (+0x350), time so far (+0x354), the curve's name (+0x358), last value (+0x36C) | 0x151908, 0x128654 |
+| +0x370 | 1 | not found out | |
+| +0x374 | 1 | **the game's speed**, which the clock multiplies the next step by | `SetSlomo`, 0x1099AC |
+| +0x37C, +0x380 | 0 | slow motion's time left, and how long it takes to ease back | 0x10C688, 0x26C6BC |
+| +0x384, +0x398, +0x3AC | | the script function called when it ends, its arguments' kinds, the arguments | `CallbackOnEndSlomo` |
+| +0x3B0 | 0 | the time played | `GetTotalPlayTime` |
+| +0x1374 | | the speed kept while a menu is open | 0x26BEE0, 0x26CD94 |
+| +0x1804 | 0 | the free camera stops time | 0x26E894 |
+| +0x1860 | 0 | game time, standing still in a pause | `GetGameTimeStamp` |
+
+### Saved data
+
+| offset | what | from |
+|---|---|---|
+| +0x3B4 to +0x40F | the save or load being done: done, being handled, who to call, files, result (+0x3D8), kind (+0x3DC: 2 load, 3 save, 4 delete, 5 the slots' summary), a lock (+0x404) | 0x116CB0, `IsSaveDataBusy` |
+| +0x414 | text: the profile's name | 0x26C11C |
+| +0x428, +0x4A8, +0x528, +0x5A8, +0x628, +0x6A8 | six blackboards of 0x80 bytes: profile, the game now, checkpoint, last save, (?), one emptied with the scenario | 0x114D0C, 0x26EA30, 0x1329FC |
+| +0x728 | a map of names for a scenario's blackboard section | `SetScenarioBlackboardSectionID` |
+| +0x1859 to +0x185C | fusion mode, forced fusion, hard mode, forced hard mode | scripts |
+
+### Fades, input, sound and the rest
+
+| offset | what | from |
+|---|---|---|
+| +0x744 | a fade behind the menus | `FadeOutBG`, 0x12BBCC |
+| +0x75C, +0x78C | two screen fades, drawn at depth -25000 and -20000; only the second runs in a pause | `FadeIn`, `FadeOut`, 0x1152EC |
+| +0x788 | -1, or the fade-in's length asked for by a script | `OverrideScenarioRequestPostponeFadeInTime` |
+| +0x7B4, +0x7B8 | the transition's fade, and whether to use it | `TransitionFadeOut` |
+| +0x7BC | a list of texts, emptied by 0x10D144 | 0x1445DC, 0x1A53BC |
+| +0x7D8 | its input listener: priority 11, inputs 0x00B010FF, room for 120 messages, their count at +0x1338 | 0x122150, 0x115EF8 |
+| +0x1344, +0x1810 | maps: the camera's effect presets, the logic cameras | `AddCameraFXPreset`, 0x26E4CC |
+| +0x13C8 | motion blur's strength, 1 at first | 0x10C688 |
+| +0x13D0 | a 0x94-byte object stepped with the time (?) | 0x1215BC, 0x1218EC |
+| +0x1468 | which tiles are shown to the player | `SetRevealTilesMode` |
+| +0x15B4 to +0x17EB | who listens to what the player does: a list and seven groups of 0x50 bytes | 0x2A9680, 0x2AB228 |
+| +0x1840, +0x1841, +0x1844 | sound faded for a menu: asked for, done, the volume before | 0x270AB0 |
+| +0x1864, +0x187C, +0x1894 | three lists (?) | 0x10EBC8 |
+| +0x18AC | texts: cutscenes to have loaded by the start of the next step | 0x15CD1C, 0x1496D4 |
+| the rest | single bytes scripts and debug tools set: +0x328, +0x1379, +0x137A, +0x1394, +0x13C4, +0x13C5, +0x13CD, +0x1594 | |
+
+## 2. Made, started, ended
+
+| address | size | what |
+|---|---|---|
+| 0x10DF68 | 3,168 | the constructor. The size 0x18C8 is at 0x109860, in set-up (0x1096C0) |
+| 0x10D6B8 | 2,224 | the start |
+| 0x10D594 | 292 | the first part of the end: cutscenes, the input listener, the class registry |
+| 0x10EBC8 | 3,236 | the destructor |
+
+**The start,** in order:
+
+1. The text for the language (0x11F844), the classes (0x11E3E0), the balance file (0x133C60), item drops (0x15D4F0, 0x11E314) and their models (0x12355C).
+2. An easing from the speed to itself, so slow motion is at rest (0x151908). The cutscene manager (0x11F27C).
+3. The first fade goes to black at once (0x14369C with a length of 0). The transition's fade is made (0x1205F4).
+4. The modes are made and added in this order: INGAME, MAINMENU, INGAME_MENU, MAP_MENU, CUTSCENE, CREDITS, INTROLOGOS, RECOVERY, LOADING. Each one's
+   set-up (vtable +0x18) runs too, except INTROLOGOS's (0x2DA0AC) and RECOVERY's (0x2B1B3C), which aren't called here. Whether anything calls them is
+   not checked.
+5. The scripts `init`, `scenario`, `camerafxpresets`, `cutscenes`, `husks`, `enemies` and `sound` (0x134F7C).
+6. The input listener (0x122150), and two graphics settings (0x12BA70, 0x13FDA8).
+
+Then set-up loads the player's pack (0x12F7F4) and asks for the first mode: **MAINMENU** (0x1096C0).
+
+## 3. Asking for a mode, and the change
+
+**Asking** (0x12F7C8, 44 bytes) writes the name to +0x2FC, sets +0x2F8, and puts +0x310 to 0 and +0x314 to 2. Asking twice keeps the last.
+
+**The change** (0x1302DC, 360 bytes) does nothing unless +0x2F8 is set. It finds the mode by its name. With no such mode the request is dropped. Else:
+
+1. the mode's name now goes to +0x254, and its **leave** (vtable +0x14) runs, told the next name; neither happens when there is no mode yet
+2. the player, if there is one, is told both names (0x156B64)
+3. the request is cleared
+4. +0x280 is the new mode, and its **enter** (+0x10) runs, told the name before
+5. the script function `guicallbacks.OnGameModeChanged` gets both names (0x18406C)
+
+The order matters: **a request made while leaving is lost, one made while entering stands** for the next change. A mode may be changed to itself.
+
+It is called from three places: twice in the step, and at once by the cutscene manager (0x120140).
+
+**Unloading** (0x10D144, 1,104 bytes) is what INGAME, MAINMENU, CUTSCENE and INTROLOGOS do on leaving: entities, sounds, packs, then the scenario (0x1329FC,
+1,276 bytes), which gets +0x310 as bits: 1 also ends the entities, 2 empties the blackboard at +0x6A8, 4 drops the scenario's scripts, 8 forgets the players.
+
+| who leaves | +0x310 |
+|---|---|
+| INGAME, MAINMENU | 11 |
+| INGAME to LOADING | 6 |
+| CUTSCENE | 3 |
+| INTROLOGOS | 1 |
+| the end of the program (0x1091EC) | 9 |
+
+## 4. The step (0x10C688, 2,748 bytes)
+
+`delta` is the clock's step, slowed by the game's speed; "raw" is the clock's elapsed time without it (0x12C7F8).
+
+1. With +0x1804 set, `delta` is +0x340 instead.
+2. Sound for a menu: once the volume has reached 0, the sounds are paused (0x1274E8, 0x13B028, 0x13AF84) and +0x1841 is set.
+3. **Cutscenes loading:** if the loader's byte +0x44 is set (0x163740), only the cutscene manager (0x120140) and the change of mode run, and **the step ends**.
+4. **A scenario is loading** (+0x1340): the step ends.
+5. The cutscenes named at +0x18AC are loaded, unless they are already (0x1496D4), and the list emptied.
+6. The renderer is told whether the game is paused (+0x23D) and a number (+0x20C).
+7. **Its own input** (0x115EF8, 776 bytes): goes through its messages and empties them. While the free camera stops time and the mode isn't paused, it calls the
+   mode's +0x2C. START pressed calls the mode's +0x30, if the mode's byte +0x18 is set; else one more button calls +0x3C, if +0x1C is; then +0x38 gets the two analog
+   values, if +0x1A is. So START doesn't pause here: the pause in play comes from elsewhere, `TogglePause` for one.
+8. Motion blur goes toward 0 in a cutscene and 1 outside it, by `delta` as the weight, and to the shaders as "MOTION_BLUR_LEVEL".
+9. Then one of two (paused is the mode's +0x28; with no mode it is not paused):
+
+| | not paused | paused |
+|---|---|---|
+| a | game time +0x1860 | the mode's step, only if its +0x24 says so |
+| b | 0x1218EC (?), 0x1255F8 (item drops, ?), 0x1211E8 (sound, ?) | the camera's step, if it is the free camera; else "PAUSED" in the middle of the screen, if the menus allow (0x126AEC) |
+| c | the speed from the easing, by raw time (0x128654); slow motion's time left, and at its end the ease back to 1 and the script function (0x143A60) | |
+| d | **the mode's step** (vtable +0x08) | |
+| e | the menus (0x126DE4) | the menus |
+| f | both fades, the fade behind the menus, the transition's fade | the second fade |
+
+10. 0x11483C (?), **the change of mode**, the cutscene manager, the sound manager's step; the sound player's, unless the loading screen is up (0x1755F0).
+11. **A scenario is asked for** (+0x284), in INGAME, MAINMENU or CREDITS only. The player's input is turned off (0x17F5A0), then:
+    - with +0x139E, +0x2DD or +0x2F4 set, or when 0x12BD58 says yes, which it always does: +0x139E is cleared and the scenario is loaded (0x116450)
+    - otherwise, so never, the loading screen is shown (0x1362DC), the script function `guicallbacks.OnLoadScenarioRequest` is called, RECOVERY is asked for, and **the step ends**
+12. Entities waiting to go or come (0x116338), the save thread's object, and what a finished save or load has to tell (0x116CB0, 4,460 bytes).
+
+Two things a port must not smooth over:
+
+- The mode's step uses the old `delta` in the step where the speed changes. The new speed counts from the next frame, through the clock.
+- After a change of mode in 10, the new mode's own step first runs a step later.
+
+## 5. The nine modes
+
+The base (constructor 0x133A7C, vtable 0x6CCC3C) holds the name at +0x04 and six flags from +0x18. Virtual functions, by offset; the others are 0:
+
+| offset | what | in the base |
+|---|---|---|
+| +0x00, +0x04 | destructors | 0x2A7C60, 0x2A7C40 |
+| +0x08 | step(delta) | nothing (0x2A7BF4) |
+| +0x10 | enter(name before) | sets the sounds for the mode by its name (0x2A7BF8, 64 bytes) |
+| +0x14 | leave(name after) | nothing (0x2A7C38) |
+| +0x18 | set-up | 0x2A7BDC |
+| +0x24 | steps while paused | no (0x2A7BEC) |
+| +0x28 | is paused | none: each mode has its own |
+| +0x2C | pause or go on | none: each mode has its own |
+| +0x30 | the start button | nothing (0x2A7BE4) |
+| +0x38, +0x3C, +0x44 | the analog input, another button, and a call when a scenario has loaded (?) | nothing (0x2A7BE0, 0x2A7C3C, 0x2A7BE8). Only MAINMENU (0x2ADF00) and CREDITS (0x261AE0) do something at +0x44 |
+
+Where each mode's functions are, with sizes:
+
+| mode | object | vtable | constructor | step | enter | leave |
+|---|---|---|---|---|---|---|
+| INGAME | 0x70 | 0x6CBD88 | 0x115270 | 0x2513FC (844) | 0x251748 (516) | 0x25194C (676) |
+| MAINMENU | 0x25C | 0x6CCD30 | 0x11EE84 | 0x2AEFBC (248) | 0x2AF0B4 (904) | 0x2AF43C (280) |
+| INGAME_MENU | 0x3C | 0x6CE7F8 | 0x11F0A4 | 0x2D70F4 (404) | 0x2D7288 (232) | 0x2D7370 (652) |
+| MAP_MENU | 0x3C | 0x6CC664 | 0x117ECC | 0x273858 (308) | 0x27398C (228) | 0x273A70 (712) |
+| CUTSCENE | 0x70 | 0x6CCBD8 | 0x11ECB4 | 0x2A68DC (916) | 0x2A6C70 (424) | 0x2A6E18 (292) |
+| CREDITS | 0x16C | 0x6CC374 | 0x115D14 | 0x262E98 (896) | 0x263218 (1,812) | 0x26392C (496) |
+| INTROLOGOS | 0x68 | 0x6CE8D0 | 0x11F100 | 0x2DA5E0 (604) | 0x2DA83C (312) | 0x2DA974 (88) |
+| RECOVERY | 0x94 | 0x6CCEE8 | 0x11EF5C | 0x2B1B48 (876) | 0x2B1EB4 (148) | 0x2B1F48, nothing |
+| LOADING | 0x5C | 0x6CC5F8 | 0x117E34 | 0x2729B4 (188) | 0x272A70 (140) | 0x272AFC (216) |
+
+| mode | steps while paused | is paused | pause | start button |
+|---|---|---|---|---|
+| INGAME | yes, 0x250CA4 | its flag +0x1D, or 0x44A2FC: 0x251BF0 | 0x24F0B0 (180) | nothing |
+| MAINMENU | no | never, 0x2AF554 | nothing | the script `Init.LoadNewGame`, 0x2ADE50 |
+| INGAME_MENU | yes, 0x2D70EC | **always**, 0x2D75FC | nothing | nothing |
+| MAP_MENU | yes, 0x273850 | **always**, 0x273D38 | nothing | nothing |
+| CUTSCENE | no | its flag, 0x2A6F3C | 0x2A6554 | skips, 0x2A6570 (124) |
+| CREDITS | no | never, 0x263B1C | nothing | 0x25E790 (460) |
+| INTROLOGOS | no | never, 0x2DA9CC | nothing | `Init.LoadNewGame`, 0x2DA4D8 |
+| RECOVERY | no | never, 0x2B1F4C | nothing | nothing |
+| LOADING | no | its flag, 0x272BD4 | 0x2726FC | nothing |
+
+So the map and the pause menu are the game paused, in a mode that steps all the same. That is what the draw's +0x24 question is for.
+
+**INGAME.** Step: whether the main layer shows (hidden in a pause, unless the free camera is on); the scripts' timers (0x3E0F28), told whether it is
+paused; the time played, by raw time of at most 1 s, not in a cutscene; paused, it ends here. Then item drops (0x27498C), the cutscene if there is
+one, else the entities (0x26DBD4), then 0x273E94 and 0x3A8108 (graphics, ?). When byte +0x68 is above 0, 0x24FD90 runs too, a sequence of six parts with white
+fades that puts the third entity in the player's place. It looks like Samus's death, but who starts it is not checked.
+Enter: gives back the speed; from the menus and the credits it goes on where it was; from the main menu and the like it makes the camera "MainCamera" (0x26C724) and
+the HUD (0x251C84); from a cutscene it sets +0x139E. Leave: keeps the speed; to INGAME_MENU and MAP_MENU it unloads nothing; to CREDITS it drops the HUD; to
+LOADING it unloads the scenario only (0x132594); to anything else it unloads all.
+
+**MAINMENU.** Step: timers, cutscene, entities. Enter: music, asks for the scenario behind the menu, reads the profile the first time (0x26E958) and the slots' summary
+(0x26FAA8), builds the screen (0x2AE68C, 1,968). It holds three blackboards for the slots.
+
+**INGAME_MENU, MAP_MENU.** Step: the blur behind the menu ("BLUR_LEVEL"); INGAME_MENU also runs the timers. Enter from INGAME: sound fades (0x270AB0) and
+the main layer hides. Leave to INGAME undoes that and calls the script function kept at +0x24. Leave to MAINMENU enters INGAME by hand and leaves it, so that INGAME unloads.
+
+**CUTSCENE.** Step: timers, cutscene (0x2EDC8C), time played, the player's clock on screen (0x2A7350); at the end it goes to INTROLOGOS or MAINMENU, unless something else
+is asked for. Enter: reads the sound script again, starts the cutscene (0x2A65EC) and its screen (0x2A6F44).
+
+**LOADING.** The same as CUTSCENE without the screen: it plays the cutscene named at +0x20 while something loads (0x27271C).
+
+**INTROLOGOS.** Six screens by number (+0x20), each with a length (0x2DA0E4); number 3 is a cutscene, `cs00_intromse`. Ends in MAINMENU.
+**I found nothing that starts it.** Its name is in the code twice: in its constructor, and where CUTSCENE goes back to it after that cutscene (0x2A6C08). No file on the
+cartridge has the name, scripts included (searched in every file, packs included).
+
+**RECOVERY.** One step long. Enter copies the scenario asked for. Its step takes the start point from the current game's blackboard, puts the request back with +0x2F4 set,
+and asks for INGAME: the way to start a scenario again from a clean heap. **It is never reached:** only the step asks for it (0x10D134), when 0x12BD58 says no. That function
+compares 1.0 with a number of at most 0.6 picked by the scenario's name, so it always says yes (0x12BDC8, 0x12C6B4). The scenarios it knows aren't
+this game's (docs/discoveries.md). No file on the cartridge has the mode's name either.
+
+**CREDITS.** The scrolling names and the reward pictures. By far the largest.
+
+## 6. How big, and what comes next
+
+"Own" is code that nothing else in the game uses, counted from the call table: it is what a story must port. Shared code below it comes on top, so
+these are lower limits. The call table misses calls through a pointer.
+
+**This story, about 15 KB:** the object, start, step, input and change (12.7 KB); slow motion (0x151908, 0x128654, 0x143A60, 0x1809DC, 0x26C6BC, 0x26DB9C,
+0x26E910, 0x26BEE0, 0x26CD94: 1.7 KB); the modes' base and their short functions (yes, no, their flag). Each mode's step, enter and leave is a hook until its story.
+`game_speed`, `step_game`, `game_is_paused`, `free_camera_stops_time`, `pause_lets_drawing_move` and `scenario_is_loading` then leave `frame_steps.h`.
+
+| next story | own KB | waits for |
+|---|---|---|
+| A. The fades (0x1152EC, 0x1153DC, 0x12BBCC, 0x120558 and what starts them) | 3.2 | this; a hook draws the rectangle until the renderer takes it |
+| B. INGAME_MENU and MAP_MENU, with 0x270AB0 and 0x271724 | 3.4 | this |
+| C. RECOVERY: never reached, for preservation | 1.2 | this |
+| D. The entities' lists: add, remove, find, step, the camera entity (0x26DBD4, 0x13313C, 0x14428C, 0x116338, 0x144CE8, 0x26C724 and 14 more) | 21.1, 11.0 of it on the object | MSR-44; `CEntity`'s step (0x19B850) as a hook |
+| E. The scripts' timers (0x3E0F28, 0x14E320) | 2.2 | MSR-48 |
+| F. Saving and loading: 0x116CB0, 0x26EA30, 0x26C11C and 13 more | 14.3 | the blackboards (0x114D0C) as a class; the save thread |
+| G. Asking for, unloading and loading a scenario (0x143918, 0x10D144, 0x1329FC, 0x132594, 0x116450) | 10.1 on the object and its loader; **94 with all they alone use** | D, MSR-48; loading itself (0x130790, 75 KB) is several stories |
+| H. Cutscenes: the manager and loader (0x120140, 0x134AE8, 0x1498B4) 6.9; the player's step (0x2EDC8C) 4.4 | 11.3 | the packs' loader; the rest of the cutscene code is not in this count |
+| I. CUTSCENE and LOADING | 4.6 | H |
+| J. INGAME's step, enter and leave, with the HUD's making | 15.9 | D, E, H; the HUD's part waits for the menus' toolkit |
+| K. INTROLOGOS: seems never reached, for preservation | 5.3 | the menus' toolkit; its cutscene waits for I |
+| L. MAINMENU, with its screen's making | 4.1 | the menus' toolkit, F, G |
+| M. CREDITS | 29.7 | the menus' toolkit |
+| N. What the player does, told to others (+0x15B4) | 4.6 | D |
+
+**Side by side, once this is merged:** A, B, C, and F's blackboards. They touch different files and none needs another.
+**When MSR-44 and MSR-48 are in:** D and E, also side by side. G and H can start with D's interfaces settled.
+**Last:** I, J, L and M. The menus' toolkit (0x126DE4 and the widgets) is what most of them share, so it is worth starting early. C and K can wait for the end.
+
+The smaller of 0x1218EC (0.6 KB), 0x1255F8 (3.4), 0x1211E8 (0.3), 0x11483C (0.4), 0x273E94 (5.9) and 0x3A8108 (0.1) go with item drops, sound and graphics.
+
+## Not checked
+
+- Members marked (?), and every byte the rest row only names.
+- What 0x1218EC, 0x1255F8, 0x1211E8 and 0x11483C step. They were read, but only their callees would say.
+- What sets INGAME's +0x68.
+- What sets CUTSCENE's +0x20, which sends it back to INTROLOGOS, other than INTROLOGOS itself (0x2DA0E4).
+- Which button the "one more" in 0x115EF8 is. It is read from the button object at run time.
+- The order of the modes as seen in a running game. This is all from the code.

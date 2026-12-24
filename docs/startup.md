@@ -181,7 +181,7 @@ Main hands it to 0x109CA0 (372 bytes), which first calls 0x1131C8 and makes a sm
 | 0x113DF8, 0x110918 | 52, 1404 | 18.1 | the loading screen, `*0x76F2A0`: the elevator, hatchling and teleporter models | R C |
 | 0x1131B8, 0x1131A8 | 16, 16 | 0.2 | two callbacks for the main loop, 0x113BC4 and 0x11FAF0 (the second waits for a save in progress, ?) | R C |
 
-**Starting the game object** (0x10D6B8). New KB in brackets:
+**Starting the game object** (0x10D6B8; docs/game-object.md has the object itself). New KB in brackets:
 
 1. 0x11F844 [3.1]: the text file for the console's region and language, one of eight.
 2. 0x1A5820, 0x11E3E0 [246.8]: the class registry; walks the class list and registers every class with its fields (docs/reflection.md).
