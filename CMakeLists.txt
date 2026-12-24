@@ -185,6 +185,7 @@ add_library(msr_data STATIC
   src/game/resource/graphics_resource.cpp
   src/game/resource/resource_manager.cpp
   src/game/graphics/shader_list.cpp
+  src/game/text/texts.cpp
   src/game/tunables/balance_file.cpp)
 target_include_directories(msr_data PUBLIC src)
 target_link_libraries(msr_data PUBLIC msr_game)
@@ -229,6 +230,10 @@ add_executable(resource_test EXCLUDE_FROM_ALL tests/resource/resource_test.cpp)
 target_link_libraries(resource_test PRIVATE msr_data)
 add_executable(graphics_resource_test EXCLUDE_FROM_ALL tests/resource/graphics_resource_test.cpp)
 target_link_libraries(graphics_resource_test PRIVATE msr_data)
+add_executable(texts_test EXCLUDE_FROM_ALL tests/text/texts_test.cpp)
+target_link_libraries(texts_test PRIVATE msr_data)
+add_executable(text_requests_probe EXCLUDE_FROM_ALL tests/text/text_requests_probe.cpp)
+target_link_libraries(text_requests_probe PRIVATE msr_data)
 add_executable(file_devices_test EXCLUDE_FROM_ALL tests/file/file_devices_test.cpp)
 target_link_libraries(file_devices_test PRIVATE msr_data msr_platform)
 add_executable(balance_file_test EXCLUDE_FROM_ALL tests/tunables/balance_file_test.cpp)
