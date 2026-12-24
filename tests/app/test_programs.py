@@ -1,0 +1,6 @@
+"""The program and the parts of it that have a test program of their own."""
+from harness.program import program
+
+program("sha1", target="sha1_test")
+program("open_dump_made_up", target="msr_native", script="tests/app/open_dump.py", arguments=["MadeUpDumps"])
+program("open_dump_real", target="msr_native", script="tests/app/open_dump.py", arguments=["RealDump"], needs=["MSR_DUMP"])

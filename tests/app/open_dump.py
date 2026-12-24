@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
 """The program run on made-up dumps and settings files: what it refuses, what it says, what it remembers.
 
-    MSR_PROGRAM=build/msr_native [MSR_DUMP=<your own dump>] python3 tests/app/test_open_dump.py
-
-MSR_DUMP is only read. Without it the tests that need the real game are skipped."""
+Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM. RealDump reads your own dump, named by MSR_DUMP."""
 import os
 from pathlib import Path
 import subprocess
@@ -13,11 +11,10 @@ import unittest
 import made_up_dump
 
 PROGRAM = os.path.abspath(os.environ["MSR_PROGRAM"])
-REAL_DUMP = os.environ.get("MSR_DUMP")
 TITLE, PRODUCT, CODE_SIZE = 0x00040000001BB200, b"CTR-P-A9AE", 6754304
 
 
-class OpenDump(unittest.TestCase):
+class Program(unittest.TestCase):
     def setUp(self):
         scratch = tempfile.TemporaryDirectory()
         self.addCleanup(scratch.cleanup)
@@ -48,6 +45,8 @@ class OpenDump(unittest.TestCase):
         self.folder.mkdir()
         self.settings.write_bytes(text.encode("utf-8"))
 
+
+class MadeUpDumps(Program):
     def test_another_game(self):
         self.refused(self.made_up(b"not a game", 0x0004000000FF1200, b"CTR-P-TESP"),
                      "different game", "CTR-P-TESP", "Europe", "0004000000FF1200", "CTR-P-A9AE", "00040000001BB200")
@@ -114,12 +113,13 @@ class OpenDump(unittest.TestCase):
                 self.assertIn("C:\\new\\{gone}.3ds", err)
                 self.assertNotIn("settings.toml", err)
 
-    @unittest.skipUnless(REAL_DUMP, "MSR_DUMP isn't set")
+
+class RealDump(Program):
     def test_the_real_dump_is_remembered(self):
         first = "# my notes\r\n[other]\r\ndump = 'theirs'\r\n[game]\r\n  dump = 'old'  # mine\r\n"
         self.write_settings(first)
         dump = self.scratch / "Sam's \"copy\".3ds"
-        dump.symlink_to(os.path.abspath(REAL_DUMP))
+        dump.symlink_to(os.path.abspath(os.environ["MSR_DUMP"]))
         code, out, err = self.run_program("--dump", dump)
         self.assertEqual(code, 0, err)
         self.assertIn("its code is right: " + str(dump), out)
@@ -129,13 +129,12 @@ class OpenDump(unittest.TestCase):
         self.assertEqual(code, 0, err)
         self.assertNotIn("from now on", out)
 
-    @unittest.skipUnless(REAL_DUMP, "MSR_DUMP isn't set")
     def test_the_real_dump_is_remembered_in_a_new_or_bare_file(self):
         for text in (None, "[game]\n", "# nothing here\n"):
             with self.subTest(text):
                 if text is not None:
                     self.settings.write_text(text, "utf-8")
-                code, out, err = self.run_program("--dump", REAL_DUMP)
+                code, out, err = self.run_program("--dump", os.environ["MSR_DUMP"])
                 self.assertEqual((code, err), (0, ""))
                 self.assertIn("from now on", out)
                 self.assertEqual(self.settings.read_text("utf-8").count("[game]"), 1)

@@ -41,25 +41,19 @@ The dump is remembered, so the next start needs no `--dump`. `--write-dir <folde
 the user folder; development and test runs always give one (docs/config.md). The exit code is 0 when the dump is right, 1
 when it isn't or something failed, 2 when the arguments make no sense.
 
-The test runs the program on made-up dumps, and on a real one when `MSR_DUMP` names it:
-
-```sh
-MSR_PROGRAM=build/msr_native MSR_DUMP="/path/to/your dump.3ds" python3 tests/app/test_open_dump.py
-```
-
-`sha1_test` checks the hash by itself: `ninja -C build sha1_test && build/sha1_test`.
+The tests: docs/testing.md.
 
 ## Arithmetic
 
 The original's numbers have to come out the same on every machine, so the build fixes how arithmetic is compiled:
 
 - **`shared/game_flags.txt`** holds the flags that decide what is computed: no fused multiply-add, no fast math. Every
-  target gets them, the submodules' too, and a test that compiles a source by itself reads the same file. MSVC gets
-  `/fp:precise`.
+  target gets them, the submodules' too, and the differential tests build with the same file. MSVC gets `/fp:precise`.
 - **Conversions are errors in our code.** A float turned into an integer, or a double into a float, without a cast doesn't
   compile: the 3DS converts out-of-range numbers and NaN differently from a PC, so each one has to be a decision.
-- **Wrap-around is not left to a flag.** Where the original's integers wrap, the code says so with unsigned arithmetic.
-  `-fwrapv` is left out, so that nothing comes to depend on it.
+- **Wrap-around is written out.** Where the original's integers wrap, the code says so with unsigned arithmetic.
+  `-fwrapv` is in the flags as a safety net, for a place somebody missed. Nothing may count on it: MSVC has no such flag,
+  so on Windows a signed overflow is still undefined.
 
 A pointer cast to an integer too small to hold it doesn't compile either: nothing here depends on the size of a pointer.
 
@@ -69,8 +63,10 @@ A pointer cast to an integer too small to hold it doesn't compile either: nothin
 |---|---|
 | `src/app` | the program |
 | `src/game` | the game's own code and data readers |
+| `src/crt` | the original's C library functions that the game's code calls |
 | `src/platform` | the PC's side: files, settings, text |
 | `shared` | data files the build and the program read |
+| `tests`, `tools` | the tests and the ledger that runs them |
 | `extern` | submodules: `re-kit`, the setup kit, whose 3DS dump reader is the only part built |
 
 The 3DS parts shared with the author's other 3DS rebuild join `extern` as a submodule of their own; `CMakeLists.txt` marks

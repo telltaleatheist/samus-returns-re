@@ -6,3 +6,5 @@
 -ffp-contract=off
 # No reordering, and NaN and infinity mean what they are.
 -fno-fast-math
+# Signed overflow wraps, as the 3DS's adds do. A safety net only: the code never counts on it (docs/build.md).
+-fwrapv

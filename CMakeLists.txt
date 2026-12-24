@@ -42,6 +42,10 @@ else()
   endif()
 endif()
 
+# The game's code, decompiled by hand.
+add_library(msr_game STATIC src/crt/c_string.cpp)
+target_include_directories(msr_game PUBLIC src)
+
 add_library(msr_platform STATIC
   src/platform/fs/folders.cpp
   src/platform/fs/game_code.cpp
@@ -58,7 +62,7 @@ target_include_directories(msr_data PUBLIC src)
 add_executable(msr_native src/app/main.cpp)
 target_link_libraries(msr_native PRIVATE msr_platform)
 
-# Tests are built by name: ninja -C build sha1_test
+# Test programs, built by the ledger when it needs them (docs/testing.md).
 add_executable(sha1_test EXCLUDE_FROM_ALL tests/fs/sha1_test.cpp)
 target_link_libraries(sha1_test PRIVATE msr_platform)
 
