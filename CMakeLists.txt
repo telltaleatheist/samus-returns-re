@@ -117,7 +117,11 @@ add_library(msr_game STATIC
   src/game/graphics/draw.cpp
   src/game/graphics/draw_state.cpp
   src/game/graphics/fog.cpp
+  src/game/graphics/pixel_settings.cpp
+  src/game/graphics/program_choice.cpp
+  src/game/graphics/shader_file.cpp
   src/game/graphics/texture_units.cpp
+  src/game/graphics/vertex_format.cpp
   src/game/graphics/vertex_numbers.cpp
   src/game/input/input_devices.cpp
   src/game/input/input_queue.cpp
@@ -167,6 +171,7 @@ add_library(msr_data STATIC
   src/game/file/devices.cpp
   src/game/file/pack_manager.cpp
   src/game/resource/resource_manager.cpp
+  src/game/graphics/shader_list.cpp
   src/game/tunables/balance_file.cpp)
 target_include_directories(msr_data PUBLIC src)
 target_link_libraries(msr_data PUBLIC msr_game)
@@ -202,6 +207,8 @@ add_executable(balance_file_test EXCLUDE_FROM_ALL tests/tunables/balance_file_te
 target_link_libraries(balance_file_test PRIVATE msr_data)
 add_executable(shipped_values_probe EXCLUDE_FROM_ALL tests/tunables/shipped_values_probe.cpp)
 target_link_libraries(shipped_values_probe PRIVATE msr_data msr_platform)
+add_executable(shader_files_probe EXCLUDE_FROM_ALL tests/graphics/shader_files_probe.cpp)
+target_link_libraries(shader_files_probe PRIVATE msr_data msr_platform)
 
 add_executable(texture_decoder_test EXCLUDE_FROM_ALL tests/graphics/texture_decoder_test.cpp)
 target_link_libraries(texture_decoder_test PRIVATE msr_platform)

@@ -6,28 +6,35 @@
 
 namespace msr::game {
 
-// One number of a program's, found by its id when the program is loaded (0x001BDFE8, not ported). docs/graphics.md lists
-// the ids.
+struct PixelSettings;
+
+// Something a program is given by name: one of its inputs, a row, a loop or a switch. docs/graphics.md lists the ids that
+// stand for the names.
 struct ProgramNumber {
-    uint8_t m_place;        // +0x02, the first of its rows, its loop or its switch
+    static constexpr uint32_t k3dsSize = 8;
+    enum Kind : uint8_t { kInput = 1, kRow, kLoop, kSwitch };
+
+    uint8_t m_kind;         // +0x01
+    uint8_t m_place;        // +0x02, the first of its rows, its loop, its switch or its input
+    uint8_t m_last;         // +0x03
+    const char* m_name;     // +0x04, null: the program has no such thing
 };
 
 struct VertexShader {
+    const char* m_file;     // +0x10, its file's name without folder and ending; the original has what the file holds here
+    // +0xA0 not kept, 4 bytes: how the chip starts it
     uint32_t m_switches;    // +0xA4, a bit each
-};
-
-struct MaterialLights {
-    bool m_lit;             // +0xE10
+    ProgramNumber m_inputs[9];   // +0x33C, by what they are: VertexFormat's order
 };
 
 struct VertexProgram {
-    VertexShader* m_shader;     // +0x00
-    MaterialLights* m_lights;   // +0x04
+    VertexShader* m_shader;      // +0x00
+    PixelSettings* m_pixels;     // +0x04
 };
 
 struct ProgramChoice {
-    bool m_changed;             // +0x00
-    VertexProgram* m_current;   // +0x18
+    bool m_changed;                    // +0x00
+    const VertexProgram* m_current;    // +0x18
 };
 
 extern ProgramChoice g_program_choice;   // @ 0x00764694

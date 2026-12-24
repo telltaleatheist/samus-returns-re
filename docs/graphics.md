@@ -86,6 +86,10 @@ whole, so the renderer has no halves to put together. The tests that compare wit
 | `color_mixing` | the six combiner stages, their buffer and constant colors | 0x79FA68 |
 | `fog` | the fog's color and table | 0x7A07B8 |
 | `vertex_numbers` | a vertex program's rows, loops and switches | 0x764694 |
+| `shader_file`, `shader_list` | the shader files, and the game's shaders by name | `*0x76F334` |
+| `pixel_settings` | what a shader file says of pixels | 0x7AD1F0, 0x764564 |
+| `program_choice` | choosing a shader for a draw, and the numbers it starts with | 0x764694, 0x70AE50 |
+| `vertex_format` | vertices and indices in memory, and what each input of a program reads | 0x764730, 0x7645C8 |
 | `draw` | what changed goes to the renderer (0x5497F8), then the draw (0x54B044) | 0x7645C8, 0x764730 |
 
 **What the renderer is told** is `src/platform/gfx/draw_settings.h`: one struct of plain values that holds everything told so far, with a bit for each part that changed since the
@@ -108,12 +112,64 @@ same registers from what ours told; a register that only one side has fails the 
 
 **Not ported yet:**
 
-- **lights**: their setters (0x54BC34 to 0x54C2C4, 0x1D2F80 to 0x1D3080), their tables (0x1AD478, 0x54BEC4) and what is told of them (0x54CF6C, 0x54C2F0, 0x1BD064), with the stages that a
-  lit material keeps made (0x1E5EC8). `tell_mixing` leaves them out. The menus use none.
-- **the vertex format's attributes** (0x1B49C4), so nothing fills in `Draw`'s inputs yet.
+- **lights** (1.8 KB of 0x1750BC and what it calls, and more below it): their setters (0x54BC34 to 0x54C2C4, 0x1D2F80 to 0x1D3080, 0x1E5810), their tables (0x1AD478, 0x54BEC4), a
+  program's numbers for them (0x19A2A4, 0x193ADC) and what is told of them (0x54CF6C, 0x54C2F0, 0x1BD064). `LightHooks` in `pixel_settings.h` has the three places where they belong.
+  The menus use none.
 - **the sprite function itself** (0x58BFA0), which belongs with the menus' items. The parts it calls are here: `tell_state_and_viewport`, `tell_first_texture`, `tell_stage_colors`, `draw`.
-- **choosing a program** (0x1750BC) and finding its numbers by id (0x1BDCCC), which need the shader files. The ids: 0 to 6, 0x57, 0x7A, 0x7B, 0x8A, 0x8B, 0x8D to 0x98, 0xC8, 0xC9, 0xD5 to 0xDF and 0xE6.
 - setters that take a whole material or the screen: 0x170840, 0x170B4C, 0x549DA8.
+
+## The shader files
+
+The game's vertex programs are the player's data. Ours reads the files for names, places and settings, and never for the instructions: our own programs are written by hand
+(decision #1091).
+
+**The file** (`system/shd/NAME_ctr.bshdat`, read by 0x54FBB4) is a header and lists; a list is links of {item, next}, each place counted from the file's start.
+
+| header | what |
+|---|---|
+| +0x00, +0x04 | "MSHD", version 0x30001 |
+| +0x08 | the programs: each a compiled vertex program and its pixel settings |
+| +0x0C | the choices {mask, value, program}: the first whose bits fit what is asked for decides (0x5DEEE8) |
+| +0x10 | the program when none fits |
+| +0x14, +0x1C | two more lists of names. The search for them always answers nothing (0x1E560C), so ours leaves them out |
+| +0x18 | the names of the program's numbers, each with an id |
+| +0x20 | the names of its inputs, each with what it is for |
+
+- **A name's place** is looked up in the list that the compiled program carries (0x1FAE18). The first name that fits decides; what follows a dot isn't part of it. Places are: inputs below
+  0x10, rows from 0x10, loops from 0x70, switches from 0x78 to 0x87. An input whose name has another kind of place still counts as one. No shipped file has that.
+- **Ids** go from 0 to 0xE6 and on from 0x3E8 (0x1D94CC). Choosing a shader looks for 0 to 6, 0x57, 0x7A, 0x7B, 0x8A, 0x8B, 0x8D to 0x98, 0xC8, 0xC9, 0xD5 to 0xDF and 0xE6 (0x1BDCCC);
+  `find_numbers` says which is which.
+- **Pixel settings** (0x54B494): three tables for lights, and up to six mixing stages. The first time a program is chosen its stages are set one by one and kept; after that they are told whole
+  (0x1D2E98, 0x54CCF0). The original keeps commands, ours a copy of the settings.
+- **What the inputs are for**: 0 place, 1 normal, 2 to 4 texture coordinates, 5 color, 6 joints, 7 their weights, 8 tangent. A use that the vertices lack gets a constant: white, a normal
+  straight up, or zeros.
+
+**The list of shaders** (`*0x76F334`). At the start 0x1129E8 reads the 50 files whose names begin with `mp_`, for materials, each registered by its name. The other five (two for blurring and
+brightness, two for mixing, one for menus) are read when something asks (0x1D514C), and registered by their whole path. A file that isn't there becomes "error" (0x19E2B8), which
+isn't on the cartridge either.
+
+**The renderer knows a program by its file's name**, without folder and ending: `shader_hud_ctr` for the menus, `pp_mixer_ctr` for mixing. All 55 are different. Each input is told as a pointer, a
+step, a kind of number and how many, or as a constant.
+
+**Vertices.** An attribute's numbers are always floats when set by 0x193768. When vertices lie one after another, an attribute's place in them follows from those before it, and one that the program
+has no input for counts as a single byte at the start (0x1D28E4), so the others are read from the wrong place. When the data moves and each attribute lies by itself, the original gives the new
+addresses out in the wrong order (0x19366C). Both are kept as they are. Whether the game ever does either: not checked.
+
+**In place of the engine's own containers:** `ShaderFile` has `std::vector` where the original has plain arrays from its allocator, and `ShaderList` has `std::unordered_map` for the engine's hash
+table (its buckets are the only engine's list here, docs/lists.md). 0x153DF4 makes a second table, of every shader there is by its address, and a list with room for 512. Ours has neither:
+nothing ported here reads them. What does: not checked. The files come straight from the file devices, in one function (`ShaderList::read`), where the original asks the
+resource manager (docs/resources.md).
+
+**SDK code that falls away**, because it only prepares or drives the 3DS's chip:
+
+| address | what it does there |
+|---|---|
+| 0x54B0A8, 0x54B348, 0x171928 | hand out compiled programs from fixed pools; ours are made with the file |
+| 0x5C6468, 0x424110, 0x1C9010 | measure a compiled program and turn it into commands |
+| 0x1D8688 | writes those commands when a program is chosen; ours tells the name |
+| 0x1E2540, 0x1E2670, 0x1E2708, 0x1FB0C0 | make commands from the inputs' layout. What they work out is in `give_apart` and `give_interleaved` |
+| 0x1E552C | keeps an input layout's commands with the format; ours keeps the inputs |
+| 0x1939A4 | makes both eyes' matrices: no stereoscopic 3D in ours |
 
 ## What the captures use
 
@@ -147,7 +203,7 @@ The top screen shows the same 3D scene behind the title and the file screens. "I
 
 **The menus alone** use: 1 program of 21 instructions; 1 combiner setup; the 3 blends; RGBA8, gray, gray with alpha and, for 4 draws, ETC1; no depth, fog or lighting colors.
 
-**The 55 shader files** (read by 0x1129E8) hold one vertex program each and **29 different ones**. The 50 for materials begin with the same 75 instructions, a shared set of helpers.
+**The 55 shader files** hold one vertex program each and **29 different ones**. The 50 for materials begin with the same 75 instructions, a shared set of helpers.
 Without that start, the 29 come to 2,041 instructions, 21 to 127 each. They use no instruction that ALBW's shader reader lacks (LIT, EMIT, SETEMIT).
 
 ## Against ALBW's renderer
@@ -218,6 +274,30 @@ screens. **Up to the title nothing new ran.** The file screen then added 77 func
 - The menus' share of the draw follows direct calls plus the two item drawers; calls through tables could move a few KB either way.
 - The table sorts by when a function first ran, the stories below by what it does, so their graphics figures differ a little.
 
+**What the graphics set-up comes to for the menus.** The table's 51 KB for set-up and shader files, looked at closer: from the start-up trace, the direct calls, and reading the
+main functions (not every small one). About 21 KB of it is needed.
+
+| needed for the menus | KB |
+|---|---:|
+| the renderer's object, the screens, the buffers for flat pictures | 4.6 |
+| the scene and its passes | 3.1 |
+| the pools of things to draw | 0.8 |
+| the list of shaders and the files' structures | 8.3 |
+| reading the shader files | 4.6 |
+| **together** | **21.3** |
+| counted elsewhere in the trace: choosing a program 3.8 (1.8 of it lights), the vertex format 1.9, the frame's three steps 1.8 | 7.5 |
+
+| not needed for the menus | KB |
+|---|---:|
+| the scene's light, and the setters for light and fog | 6.0 |
+| the post effects and their pictures | 6.9 |
+| the resource manager's load (MSR-53) | 3.4 |
+| the video memory's allocator, which falls away | 3.1 |
+| sound threads that the trace caught in between | 2.5 |
+| arithmetic ported already | 2.3 |
+| a fill, which is told | 1.1 |
+| the list of objects and the loading thread | 1.3 |
+
 ## Proposed stories
 
 Sizes are own code that start-up reaches, with no overlap. "ALBW" is SDK code with the same bytes there.
@@ -226,8 +306,8 @@ Sizes are own code that start-up reaches, with no overlap. "ALBW" is SDK code wi
 |---|---|---:|---|
 | 1 | The license check of ALBW's combiner, texture and lighting parts (done), and what is written fresh instead | - | - |
 | 2 | The settings layer: setters, 0x5497F8, a program's numbers, told to the renderer | 22, and 5 ALBW | 1 |
-| 3 | Set-up: the device, the screens' buffers, the scene and its passes | 43, and 23 ALBW | 2 |
-| 4 | The shader files read from the player's copy, and the menus' and the mixing program written for ours | 5 | 2 |
+| 3 | Set-up for the menus: the screens' buffers, the scene and its passes, the frame's three steps (MSR-52) | about 10 | 4 |
+| 4 | The shader files, choosing a program, the vertex format (MSR-51, done); the menus' and the mixing program written for ours (MSR-50) | 17 | 2 |
 | 5 | Flat passes: pictures and text on both screens. **The first menu picture**, once the menus' own code runs | 16, and 2 ALBW | 3, 4 |
 | 6 | The renderer: one light with its tables, fog, smaller texture sizes, texture border | ours | 1 |
 | 7 | Models: visibility, lights, sorting, materials, meshes | 24 | 3, 6 |

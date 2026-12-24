@@ -7,8 +7,7 @@ STATE = {"sources": ["src/game/graphics/draw_state.cpp"]}
 TEXTURE = {"sources": ["src/game/graphics/texture_units.cpp"], "additions": [AsTheyAre()]}
 MIXING = {"sources": ["src/game/graphics/color_mixing.cpp"]}
 FOG = {"sources": ["src/game/graphics/fog.cpp"]}
-INDICES = {"sources": [f"src/game/graphics/{name}.cpp" for name in ("draw", "draw_state", "texture_units", "color_mixing", "fog", "vertex_numbers")],
-           "additions": [AsTheyAre()]}
+INDICES = {"sources": [f"src/game/graphics/{name}.cpp" for name in ("vertex_format", "vertex_numbers")], "additions": [AsTheyAre()]}
 
 
 def glue(header, call, takes="int v"):

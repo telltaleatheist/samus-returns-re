@@ -33,6 +33,14 @@ class DumpFiles : public file::Storage {
         *out = f->size;
         return Status::Ok;
     }
+    std::vector<std::string> files(const std::string& folder) override {
+        const std::string whole = "romfs/" + folder + "/";
+        std::vector<std::string> names;
+        for (const rekit::ds::Dump::File& f : dump_.files())
+            if (f.path.starts_with(whole) && f.path.find('/', whole.size()) == std::string::npos)
+                names.push_back(f.path.substr(whole.size()));
+        return names;
+    }
     Status write(const std::string&, const uint8_t*, size_t) override { return Status::NoSize; }
 
  private:

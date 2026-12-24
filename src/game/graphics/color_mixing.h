@@ -58,7 +58,15 @@ struct ColorMixing {
     bool m_buffer_changed;         // +0x112
 };
 
+// A chosen program's own stages, told whole when they aren't the last ones told. The original keeps their commands.
+struct KeptMixing {
+    const MixStages* m_told;       // +0x14
+    const MixStages* m_current;    // +0x18
+    // +0x1C not kept, 8 bytes: how long the commands are
+};
+
 extern ColorMixing g_color_mixing;             // @ 0x0079FA68
+extern KeptMixing g_kept_mixing;               // @ 0x00764564
 
 // `slot` is one of a stage's three inputs.
 void set_stage_color_combine(int stage, uint8_t how);     // @ 0x001E587C
@@ -72,7 +80,8 @@ void set_stage_alpha_input(int stage, int slot, uint8_t source, uint8_t operand)
 void choose_stage_color(int stage, int color, bool always);   // @ 0x001E5C48
 bool set_mix_color(int color, uint8_t r, uint8_t g, uint8_t b, uint8_t a);   // @ 0x00171C8C, true when it changes
 
-void tell_mixing(gfx::DrawSettings& told);        // @ 0x0054CCF0, without the lights, nor what a lit material keeps made (docs/graphics.md)
+void tell_mixing(gfx::DrawSettings& told);        // @ 0x0054CCF0, without the lights
+void tell_kept_mixing(const MixStages& kept, gfx::DrawSettings& told);   // @ 0x001E5EC8, without the lights
 void tell_stage_colors(gfx::DrawSettings& told);  // @ 0x0054D6B8
 
 }  // namespace msr::game

@@ -329,4 +329,10 @@ bool Registry::close_file(const std::string& path, bool force) const {
     return device && device->close_file(file, force) == Status::Ok;
 }
 
+std::vector<std::string> Registry::files(const std::string& folder) const {
+    StringId path;
+    Device* const device = split(folder, &path);
+    return device ? device->files(path.c_str()) : std::vector<std::string>();
+}
+
 }  // namespace msr::file

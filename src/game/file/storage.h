@@ -21,6 +21,8 @@ class Storage {
     virtual ~Storage() = default;
     virtual Status read(const std::string& path, std::vector<uint8_t>* out) = 0;        // 0x520B3C
     virtual Status size(const std::string& path, uint64_t* out) = 0;                    // 0x52008C
+    // The names of the files right in a folder, in the order it holds them.
+    virtual std::vector<std::string> files(const std::string& /*folder*/) { return {}; }
     virtual Status write(const std::string& path, const uint8_t* data, size_t size) = 0;   // 0x520E0C
 };
 

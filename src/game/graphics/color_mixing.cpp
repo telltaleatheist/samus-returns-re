@@ -3,6 +3,7 @@
 namespace msr::game {
 
 ColorMixing g_color_mixing;
+KeptMixing g_kept_mixing;
 
 namespace {
 
@@ -116,8 +117,22 @@ void tell_stage_colors(gfx::DrawSettings& told) {
     told.changed |= gfx::kStageColors;
 }
 
+void tell_kept_mixing(const MixStages& kept, gfx::DrawSettings& told) {
+    for (int i = 0; i < 6; ++i)
+        tell_stage(i, kept.m_stages[i], told);
+    tell_buffer(kept, told);
+}
+
 void tell_mixing(gfx::DrawSettings& told) {
     ColorMixing& mixing = g_color_mixing;
+    if (g_kept_mixing.m_current) {
+        if (g_kept_mixing.m_told != g_kept_mixing.m_current) {
+            tell_kept_mixing(*g_kept_mixing.m_current, told);
+            g_kept_mixing.m_told = g_kept_mixing.m_current;
+        }
+        tell_stage_colors(told);
+        return;
+    }
     if (!mixing.m_stages_changed && !mixing.m_colors_changed)
         return;
     for (int i = 0; i < 6; ++i) {

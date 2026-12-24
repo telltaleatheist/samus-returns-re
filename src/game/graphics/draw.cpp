@@ -1,5 +1,8 @@
 #include "game/graphics/draw.h"
 
+#include <algorithm>
+#include <iterator>
+
 #include "game/graphics/color_mixing.h"
 #include "game/graphics/draw_state.h"
 #include "game/graphics/fog.h"
@@ -8,8 +11,6 @@
 
 namespace msr::game {
 
-IndexBufferChoice g_index_buffer;
-VertexFormatChoice g_vertex_format;
 gfx::Draw g_last_draw;
 gfx::DrawSettings g_told;
 gfx::Renderer* g_renderer = nullptr;
@@ -32,31 +33,16 @@ void draw_current(const VertexFormat* format, const IndexBuffer* indices) {
         g_last_draw = {indices->m_indices, indices->m_count, !indices->m_narrow};
         choice.m_last_drawn = format;
         choice.m_last_indices = indices;
+        if (choice.m_changed && format->m_kept) {
+            std::copy(std::begin(format->m_kept->inputs), std::end(format->m_kept->inputs), g_told.inputs);
+            g_told.changed |= gfx::kVertices;
+        }
         choice.m_changed = false;
     }
     draw_now(g_last_draw);
 }
 
 }  // namespace
-
-void set_index_buffer(IndexBuffer* buffer) {
-    IndexBufferChoice& choice = g_index_buffer;
-    if (!buffer) {
-        choice.m_current = nullptr;
-        return;
-    }
-    if (choice.m_current == buffer)
-        return;
-    choice.m_bytes_used += buffer->m_bytes;
-    if (choice.m_most_bytes_used < choice.m_bytes_used)
-        choice.m_most_bytes_used = choice.m_bytes_used;
-    choice.m_current = buffer;
-}
-
-void restart_index_buffer() {
-    g_index_buffer.m_current = nullptr;
-    g_index_buffer.m_bytes_used = 0;
-}
 
 bool tell_changes() {
     DrawRequest& request = g_draw_request;

@@ -159,7 +159,7 @@ Main hands it to 0x109CA0 (372 bytes), which first calls 0x1131C8 and makes a sm
 | 0x110E94 | 64 | 0.1 | object at `*0x76F328` with two names | R ? |
 | 0x113E94, 0x112ED4, 0x16C8BC | 52, 192, 140 | 1.1 | the resource manager, `*0x76F2D8`, and its first folder, "maps/textures/" ([resources.md](resources.md)) | R C |
 | 0x113B28, 0x113A48 | 156, 224 | 80.9 | the renderer, `*0x76F360`: opens the GPU, its memory and interrupt thread, the two screens, the default scene and light | R C |
-| 0x1129E8 | 408 | 6.0 | reads all 55 shader files in `system/shd` | R C |
+| 0x1129E8 | 408 | 6.0 | reads the 50 shader files in `system/shd` whose names begin with `mp_` | R C |
 | 0x113EFC | 52 | 0.1 | object at `*0x76F300`, used by menus, Samus and scripts | R ? |
 | 0x113654 | 112 | 8.4 | input: buttons, the second stick, NFC's object (docs/input.md) | R C |
 | 0x113F30, 0x1289DC | 52, 140 | 0.2 | object at `*0x76F308` with "Title" and "Description" | R ? |
@@ -198,7 +198,7 @@ After set-up, 0x10915C (144 bytes) handles a start argument, with "samus" and "S
 | when | file | asked by |
 |---|---|---|
 | set-up | `system/files.toc`, then `packs/system/system.pkg`, `system_discardables.pkg` and `system/pkg/pack_sets.bpsi` | 0x11262C |
-| set-up | the 55 shaders | 0x1129E8 |
+| set-up | the 50 shaders for materials | 0x1129E8 |
 | set-up | `system/localization/us_english.txt` | 0x11F844 |
 | set-up | `packs/players/samus.pkg` | 0x12F7F4 |
 | set-up | 15 menu scripts, `gui/scripts/guimanager.lc` first | 0x111428 |

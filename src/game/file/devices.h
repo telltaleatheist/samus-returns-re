@@ -42,6 +42,7 @@ class Device {
     virtual Status open_file(const StringId& file, FilePtr* out) = 0;     // +0x1C
     // One use of an open file less, by name; with `force` it is closed for every other user too. None: can't (2).
     virtual std::optional<Status> close_file(const StringId&, bool /*force*/) { return std::nullopt; }   // +0x20
+    virtual std::vector<std::string> files(const std::string& /*folder*/) { return {}; }   // +0x30, their names alone
     virtual std::optional<Status> write(const StringId&, Bytes) { return std::nullopt; }   // +0x40; none: can't (2)
 
  private:
@@ -57,6 +58,7 @@ class StorageDevice : public Device {
     bool is_open() const override { return open_; }                       // 0x5209D4
     Status info(const StringId& file, Info* out) override;                // 0x52008C
     Status open_file(const StringId& file, FilePtr* out) override;        // 0x5209DC
+    std::vector<std::string> files(const std::string& folder) override { return storage_->files(folder); }
     std::optional<Status> write(const StringId& file, Bytes data) override;   // 0x520A68
 
  private:
@@ -161,6 +163,7 @@ class Registry {
     bool open_file(const std::string& path, FilePtr* out) const;          // 0x51F124
     bool info(const std::string& path, Info* out) const;                  // 0x51EB50
     bool close_file(const std::string& path, bool force) const;           // 0x51EAC4
+    std::vector<std::string> files(const std::string& folder) const;
 
  private:
     std::vector<std::unique_ptr<Device>> devices_;
