@@ -1,0 +1,214 @@
+# The game's Lua
+
+The game runs its scripts on **Lua 5.1.4** with `float` numbers, a changed chunk loader, its own `print` and its own
+allocator. The rest matches the stock source. The scripts ship compiled: the USA release has 245 different chunks.
+
+- [lua-map.tsv](lua-map.tsv) lists every Lua function found in `code.bin` (381, about 99 KB with their constants).
+- `tools/lua_map.py` checks that map against `code.bin` and the stock source.
+- `tools/lua_diff.py` runs scripts in the game's own Lua and in stock, and compares the results.
+
+Addresses are for the USA release, v0.
+
+## Reading the map
+
+| Column | Meaning |
+|---|---|
+| size | Bytes to the next function, constants included |
+| status | `same`; `config`: differs only through the number type and `luaconf.h`; `changed`: the code itself differs |
+| compared | `decompile`: Ghidra's output read against the stock function, control flow and constants. `disassembly`: the instructions read as well. `shape`: only its calls, strings and place |
+| run | Percentage of its instructions that ran while the game's Lua and stock were compared on scripts |
+| note | What differs. `lua_map.py` accepts a difference only if the note names it |
+
+Rows with the file `crt` are the C library functions Lua calls. Their size is not worked out, and nothing else about
+them was checked.
+
+**Trust a row by its `compared` and `run` columns together.** 14 rows are `config`, 7 `changed` and 360 `same`; 24 rows
+never ran (mostly API functions only the engine calls, errors and file loading). Ghidra drops `x != x`, so its output
+hides the NaN tests. For anything on numbers, read the disassembly.
+
+Some stock functions have no copy of their own. Nearly all of them are static functions the compiler put inside their
+callers. The libraries `io`, `os`, `debug` and `package` are not in the program, and neither are the API functions
+nothing calls (`lua_cpcall`, `lua_equal`, `lua_status`, `luaL_gsub`, `luaL_loadstring` and others).
+
+## Which release
+
+Behavior that starts with 5.1.4:
+
+- `unpack` has the "too many results to unpack" check (0x221B38).
+- `table.concat` says "invalid value (%s) at index %d in table for 'concat'" (0x246D9C).
+- `lua_checkstack` tests `size > 8000` first (0x225CE4).
+- The bytecode checker has the 5.1.4 tests for `SETLIST` and `LOADBOOL` (0x20E6F4).
+- `string.sub` positions clamp to 0 (0x246CE8).
+
+Behavior that 5.1.5 changed and the game does not have:
+
+- `luaV_settable` does not clear the table's flags or copy the value first (0x1E0070).
+- `luaK_goiftrue` still treats a false constant as a jump (0x2199F8).
+- `luaD_precall` does not check the stack again after making the `arg` table (0x1EFC2C).
+- `luaX_newstring` has no garbage collection check (0x219B40).
+
+## What differs from stock 5.1.4
+
+### Numbers
+
+- `lua_Number` is `float`. Integers are exact only up to 2^24.
+- Numbers print with `%.7g` (0x1E0244, 0x1DDDB8). Stock uses `%.14g`.
+- Text becomes a number through `(float)strtod`, and hexadecimal through `strtoul` (0x1FF808).
+- `a % b` is `a - floorf(a / b) * b`, all in float, and the product is rounded before the subtraction (0x1DEE40,
+  0x1F0D68, 0x21D84C). **The port must not let the compiler fuse the multiply and the subtraction.**
+- `^` is `powf`, and the `math` library uses the C library's float functions.
+- Float to integer truncates and saturates, as the ARM instruction does. `string.format` uses 32 bits: `%x` of a
+  negative number gives 0. The port needs the saturating helper here.
+- Comparisons with NaN are the normal ones: `<`, `<=` and `==` are false, and a numeric `for` with a NaN limit does not
+  run. NaN as a table key is an error (0x20E660), and constant folding does not make a NaN (0x21D94C).
+- `math.random` is stock, but in float `rand() / RAND_MAX` can round up to exactly 1. `math.random(n)` can then return
+  `n + 1`, about 3 times in 100 million calls.
+
+### The order of `pairs`
+
+- A float key hashes by its one 32-bit word (0x20CEE0, 0x20D0A4), so the order of a table with number keys in its hash
+  part differs from a stock build with `double`.
+- String keys hash as in stock. A port with the same `float` numbers gave the same order in the test scripts.
+- Tables, functions and userdata used as keys hash by address, so their order depends on the allocator. Whether a
+  shipped script walks such a table: not checked.
+
+### The chunk loader
+
+It behaves like the loader of 5.1.3 or earlier, with byte swapping added. No stock release from 5.1 to 5.1.5 has the
+swapping. Dread's loader does the same.
+
+- `luaU_undump` (0x1DDC44) does not reject a chunk of the other endianness; it sets a flag.
+- `LoadBlock` (0x2013AC) then swaps each element. Sizes other than 1, 2, 4 and 8 give "bad size".
+- `LoadFunction` (0x1EF59C) has no "code too deep" check.
+- `LoadConstants` (0x2005A0) stores a boolean as read.
+
+All 245 shipped chunks have the same header: version 5.1, little-endian, 4-byte `int`, `size_t` and instruction,
+4-byte floating-point number. So the swap never runs on them.
+
+### `print`
+
+`luaB_print` (0x220450) writes through a function pointer at 0x75AAC8. The game points it at 0x12E6FC, which formats the
+text into two memory buffers and shows nothing. It uses the printed text as the format string, so a `%` in it reads
+stray arguments.
+
+### Everything else
+
+The constant tables are the stock ones: opcodes, operator priorities, reserved words, event names and all library
+tables. So are the limits and the garbage collector's defaults (pause 200, step multiplier 200). `LUAL_BUFFERSIZE` is
+512. Errors use `setjmp` and `longjmp` (0x15BD04, 0x15BD38).
+
+## How the game sets Lua up
+
+- **One state.** 0x10C450 makes it at start-up with `luaL_newstate` (0x1142C8) and keeps it at 0x706390. 0x10C3CC closes
+  it. No other call to `lua_newstate` was found.
+- **Allocator.** `l_alloc` (0x12E638) calls two hooks that 0x10C450 sets:
+  - 0x75AAC0, realloc: 0x1273B8. It takes blocks from the engine heap at 0x704A38. A block that is already big enough
+    is kept, so shrinking never moves or frees memory. If growing fails, it copies to a null pointer before Lua can
+    raise "not enough memory".
+  - 0x75AAC4, free: 0x1274BC.
+- **Error output.** 0x75AACC is the hook for script load errors (0x114258). It also only fills buffers. The panic
+  function is replaced with 0x114534; the program still exits afterward.
+- **Libraries.** 0x1142F4 opens base (with `coroutine`), `table`, `string` and `math`, from the list at 0x6C8274.
+- **Loading.** 0x1423B0 reads a chunk, makes sure the global table named after the script exists, runs the chunk, and
+  can then call that table's `main` function. `.lua` names become `.lc` (0x1425A4). Unloading sets the global to nil
+  and does a collection step (0x14AD28).
+
+### Garbage collection
+
+The collector is never stopped or retuned by the engine: the only engine calls to `lua_gc` (0x15C1E4) are these two.
+
+- 0x15C2D4 does one step of size 1. The main loop calls it once per frame that reaches 0x109B74, and script unloading
+  and some other code call it too.
+- 0x17F204 does a full collection, from 0x1619AC, together with other clean-up.
+
+Normal steps on allocation also run, as in stock.
+
+## Native functions
+
+They are registered with `luaI_openlib` from tables of name and address:
+
+| Global | Table | Functions |
+|---|---|---|
+| `Game` | 0x6C6BE8 | 581 |
+| `GUI` | 0x6C7E18 | 81 |
+| `Blackboard` | 0x6C6B3C | 12 |
+| `ProfileBlackboard` | 0x6C80A8 | 8 |
+| `VolatileBlackboard` | 0x6C80F0 | 6 |
+
+Each is an ordinary `int f(lua_State *)`.
+
+**Reading arguments.** 0x2251B8 reads them all by a format string, and 0x2253A4 is the version that starts at any
+argument. It returns 0 if there are more arguments than the format has.
+
+| Letter | Reads |
+|---|---|
+| `f`, `d` | number, stored as float or double |
+| `i` | integer |
+| `b` | boolean, one byte |
+| `s` | string pointer |
+| `v` | vector, three floats |
+| `o` | typed object, or null |
+| `t` | table of named properties |
+| `S`, `B`, `F`, `I` | table read into a list of strings, booleans, floats or integers |
+| `_` | skips the argument |
+| `\|` | the arguments after it are optional |
+
+**Pushing results.** 0x1F09C0 pushes values by the letters `i b f d s t v`, and anything else is an error. 0x227890 is
+the version most natives call.
+
+**Calling scripts.** 0x18406C takes a name such as `Scenario.OnEvent`, a format and the values. 0x1DE238 splits the name
+at the first dot and finds the function, and 0x1C3BAC calls it with `lua_pcall`. A missing function does nothing. An
+error's text goes to a local buffer that 0x18406C ignores, so **script errors are silent**.
+
+### Object types
+
+- **Vector.** The global `V3D(x, y, z)` (0x12DECC) makes a userdata of three floats with the metatable
+  `base::math::CVector3D` (methods at 0x6C829C). It has `+ - * /`, unary minus, `==`, `tostring`, the fields `x y z` or
+  0 to 2, and `dot`, `cross`, `mod`, `modSqr` and `norm`.
+- **Typed object** (`__TypedObjectType`, methods at 0x6C6B0C). It points at an engine object that may be gone. Reading a
+  field (0x234B7C) looks for a reflected property and then a reflected function, by name.
+- **Display object** (`__DisplayObjectType`, methods at 0x6C6BA4). The same for the menus and HUD (0x238EBC, 0x239544).
+
+These methods were read only far enough to say this. Lua itself has no built-in vector type.
+
+## Work across frames
+
+**Coroutines are not used.** The library is there and works, but no shipped chunk contains the word `coroutine`, and
+only the library itself calls `lua_newthread` and `lua_resume`. Nothing in the engine schedules them.
+
+Scripts delay work with a list of calls instead:
+
+- `Game.AddSF(delay, function, format, ...)`, `AddPSF` and `AddGUISF` take the same arguments (0x22BEE4). The function is
+  a name or a Lua function. The format's letters are `b f i s`. They return an id for `DelSFByID`; `DelSF` removes by
+  name.
+- Each entry keeps the time left as a float at +8. `AddPSF` and `AddGUISF` set the byte at +4: 0x14E320, which clears
+  the list, keeps those entries. 0x116774 and 0x25194C call it. `AddGUISF` also sets the byte at +5.
+- 0x3E0F28 is the update. It subtracts the time step from every entry and calls those at 0 or below, in the order they
+  were added. If its last argument is set, only `AddGUISF` entries count down; what sets it was not followed.
+- A call added during an update waits for the next one. Each call runs once.
+
+The delay has the unit of the time step the game modes pass in (0x2513FC, 0x262E98, 0x2729B4 and three more). What
+that unit is was not followed here.
+
+## How this was checked
+
+`lua_map.py tables` compares 13 constant tables with the stock source: all the same.
+
+`lua_map.py check` compares each function's calls and strings with the stock function of its name: no difference that
+a note does not explain.
+
+`lua_diff.py` runs the original machine code in Unicorn:
+
+- **Compiler:** the same bytecode as stock on the five scripts in `tests/lua`, the official 5.1 test suite and the
+  sample scripts in the 5.1.4 source.
+- **Running** `tests/lua`: three scripts print the same as stock. The other two differ only in the last digit of some
+  `cos`, `tan` and `atan2` results, in digits after the 17th in `%.2f` of 1e38, and in the loader accepting a chunk
+  marked with the other endianness.
+- **Running the test suite**, with failed asserts printed instead of stopping: the scripts that finished gave the same
+  results, apart from one assert on `math.tan`. `life.lua` and `big.lua` ran out of time, and `nextvar.lua` never
+  ended in the stock build either.
+
+About 82% of the mapped code ran in these comparisons.
+
+Not covered: the float mode the game sets (these runs used the processor's default, with denormals), the real
+allocator, and loading through the engine.

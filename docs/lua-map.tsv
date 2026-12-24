@@ -1,0 +1,441 @@
+address	size	name	file	status	compared	run	note
+100FA0	0	fprintf	crt				
+101000	0	srand	crt				
+10204C	0	exit	crt				
+102AD4	0	ferror	crt				
+103580	0	rand	crt				
+1035B8	0	sprintf	crt				
+103684	0	getc	crt				
+10368C	0	ungetc	crt				
+1036D8	0	strerror	crt				
+103A3E	0	feof	crt				
+103A46	0	strcspn	crt				
+103A68	0	strncat	crt				
+103A8C	0	memcmp	crt				
+103B00	0	strcpy	crt				
+103B08	0	strcat	crt				
+103B20	0	fread	crt				
+103D08	0	strcoll	crt				
+103D3E	0	strchr	crt				
+103DB4	0	strtoul	crt				
+103E2C	0	localeconv	crt				
+1048E4	0	tolower	crt				
+1048FE	0	toupper	crt				
+104CA4	0	strpbrk	crt				
+104D18	0	memchr	crt				
+1142C8	44	luaL_newstate	lauxlib.c	same	decompile	0	
+1142F4	92	luaL_openlibs	linit.c	changed	decompile	100	the list at 0x6C8274 is base, table, string, math; no package, io, os, debug
+11458C	268	lua_close	lstate.c	same	decompile	100	
+12E01C	16	lua_atpanic	lapi.c	same	shape	0	
+12E02C	8	luaL_register	lauxlib.c	same	decompile	100	
+12E034	404	luaL_openlib	lauxlib.c	same	decompile	80	
+12E1C8	508	lua_newstate	lstate.c	same	decompile	67	calls 12E3C4, an empty function: luai_userstateopen
+12E3C8	180	lua_pushcclosure	lapi.c	same	decompile	100	
+12E47C	120	luaL_newmetatable	lauxlib.c	same	decompile	0	
+12E4F4	228	luaC_separateudata	lgc.c	same	decompile	89	
+12E5D8	96	panic	lauxlib.c	same	disassembly	0	replaced by the game right after the state is made (0x114534)
+12E638	56	l_alloc	lauxlib.c	changed	disassembly	0	calls the hooks at 0x75AAC0 (realloc) and 0x75AAC4 (free)
+12E670	64	lua_call	lapi.c	same	decompile	69	
+142254	156	lua_insert	lapi.c	same	decompile	72	
+1422F0	92	luaC_freeall	lgc.c	same	decompile	100	
+14234C	100	lua_setfield	lapi.c	same	decompile	100	
+142634	4	callallgcTM	lstate.c	same	decompile	100	
+142638	280	luaC_callGCTM	lgc.c	same	decompile	97	
+142750	272	luaL_findtable	lauxlib.c	same	decompile	93	
+142860	192	luaL_optnumber	lauxlib.c	same	decompile	0	
+142920	84	luaF_newCclosure	lfunc.c	same	decompile	100	
+142974	304	f_luaopen	lstate.c	same	decompile	93	
+15BD04	0	setjmp	crt				
+15BD38	0	longjmp	crt				
+15BD78	172	luaL_error	lauxlib.c	same	decompile	92	
+15BE24	124	luaL_where	lauxlib.c	same	decompile	87	
+15BEA0	144	lua_concat	lapi.c	same	decompile	97	
+15BF30	52	lua_rawget	lapi.c	same	decompile	100	
+15BF64	320	luaC_fullgc	lgc.c	same	decompile	97	
+15C150	96	lua_getfield	lapi.c	same	decompile	100	
+15C1B0	52	lua_settable	lapi.c	same	decompile	100	
+15C1E4	240	lua_gc	lapi.c	same	decompile	80	
+15C2EC	88	luaT_init	ltm.c	same	decompile	100	
+15C344	80	luaX_init	llex.c	same	decompile	100	
+15C394	108	luaB_error	lbaselib.c	same	decompile	100	
+15C400	16	lua_error	lapi.c	same	decompile	50	
+17AE00	0	logf	crt				
+17E410	88	luaB_pcall	lbaselib.c	same	decompile	100	
+17E468	20	lua_gettop	lapi.c	same	decompile	100	
+17E47C	76	lua_remove	lapi.c	same	decompile	100	
+17E4C8	1124	lua_getinfo	ldebug.c	same	decompile	67	
+17EF68	252	lua_getlocal	ldebug.c	same	decompile	0	
+17F064	144	lua_getstack	ldebug.c	same	decompile	86	
+17F0F4	116	luaS_newudata	lstring.c	same	decompile	100	
+17F168	32	lua_pushnumber	lapi.c	same	decompile	100	
+17F188	124	lua_pushstring	lapi.c	same	decompile	77	
+17F21C	80	lua_createtable	lapi.c	same	decompile	100	
+17F26C	108	lua_newuserdata	lapi.c	same	decompile	100	
+17F2D8	44	lua_pushboolean	lapi.c	same	decompile	100	
+17F304	40	lua_pushinteger	lapi.c	config	decompile	100	int to float rounds above 2^24
+17F32C	104	lua_pushlstring	lapi.c	same	decompile	80	
+17F394	196	lua_setmetatable	lapi.c	same	decompile	100	
+17F4B8	88	luaD_rawrunprotected	ldo.c	same	decompile	100	
+17F510	32	getS	lauxlib.c	same	shape	100	
+1A316C	0	strncpy	crt				
+1A31DC	416	luaD_pcall	ldo.c	same	decompile	99	
+1A337C	200	luaF_close	lfunc.c	same	decompile	70	
+1A3444	100	lua_settop	lapi.c	same	decompile	100	
+1A34A8	700	luaL_loadfile	lauxlib.c	same	decompile	0	the first byte of '\x1bLua' is compared as a constant
+1A3764	48	lua_pushvalue	lapi.c	same	decompile	100	
+1A3818	36	luaA_pushobject	lapi.c	same	decompile	0	
+1A383C	172	luaD_seterrorobj	ldo.c	same	decompile	0	
+1A38E8	108	luaD_protectedparser	ldo.c	same	decompile	100	
+1A3954	64	lua_load	lapi.c	same	decompile	94	
+1A3994	24	luaZ_init	lzio.c	same	decompile	100	
+1A39AC	140	lua_pcall	lapi.c	same	decompile	100	
+1C3B90	28	lua_pushnil	lapi.c	same	decompile	100	
+1C3C8C	76	lua_rawequal	lapi.c	same	decompile	94	
+1C3CD8	60	lua_tonumber	lapi.c	same	decompile	93	
+1C3D14	372	luaG_runerror	ldebug.c	same	decompile	87	
+1C3E88	140	lua_tolstring	lapi.c	same	decompile	100	
+1C3F14	44	lua_touserdata	lapi.c	same	decompile	0	
+1C3F40	92	lua_getmetatable	lapi.c	same	decompile	100	
+1C3F9C	60	lua_pushvfstring	lapi.c	same	decompile	100	
+1C3FD8	800	luaO_pushvfstring	lobject.c	same	decompile	72	
+1C4380	108	getF	lauxlib.c	same	shape	0	
+1C43EC	236	f_parser	ldo.c	same	decompile	75	the first byte of '\x1bLua' is compared as a constant
+1C44D8	32	lua_type	lapi.c	same	decompile	100	
+1C44F8	192	index2adr	lapi.c	same	decompile	80	
+1C45B8	164	luaC_step	lgc.c	same	decompile	100	
+1C465C	8	f_call	lapi.c	same	shape	100	
+1C4664	184	luaD_call	ldo.c	same	decompile	87	
+1D9F64	0	atanf	crt				
+1DA0D4	0	tanf	crt				
+1DD570	1748	singlestep	lgc.c	same	decompile	94	
+1DDC44	372	luaU_undump	lundump.c	changed	decompile	91	byte 6 of the header (endianness) sets a swap flag and is not checked; the first byte of '\x1bLua' is compared as a constant
+1DDDB8	728	luaV_concat	lvm.c	config	decompile	93	number to string with %.7g
+1DE090	424	luaY_parser	lparser.c	same	decompile	85	
+1DE338	268	luaO_chunkid	lobject.c	same	decompile	87	
+1DE444	640	luaS_newlstr	lstring.c	same	decompile	99	
+1DE6C4	5768	luaV_execute	lvm.c	config	decompile	86	float arithmetic; OP_MOD is a - floorf(a/b)*b with vdiv, floorf, vmls (two roundings); OP_POW is powf; compares, mod and for loop also in the disassembly
+1DFD4C	68	luaF_newupval	lfunc.c	same	decompile	0	
+1DFD90	184	luaF_freeproto	lfunc.c	same	decompile	100	
+1DFE48	84	luaM_realloc_	lmem.c	same	decompile	100	
+1DFE9C	40	lua_gettable	lapi.c	same	decompile	100	
+1DFEC4	428	luaV_gettable	lvm.c	same	decompile	91	
+1E0070	468	luaV_settable	lvm.c	same	decompile	84	
+1E0244	108	luaV_tostring	lvm.c	config	disassembly	93	%.7g, stock %.14g
+1E02B0	112	luaZ_lookahead	lzio.c	same	decompile	100	
+1E0320	56	lua_pushfstring	lapi.c	same	decompile	100	
+1E0358	112	luaL_checklstring	lauxlib.c	same	decompile	100	
+1E03C8	96	pushstr	lobject.c	same	decompile	88	
+1ED6F4	0	ceilf	crt				
+1ED788	0	fmodf	crt				
+1ED860	0	sinf	crt				
+1EF034	500	getobjname	ldebug.c	same	decompile	82	
+1EF228	168	luaG_errormsg	ldebug.c	same	decompile	86	
+1EF2D0	436	luaD_throw	ldo.c	same	decompile	9	
+1EF484	92	luaH_setnum	ltable.c	same	decompile	100	
+1EF4E0	60	luaM_toobig	lmem.c	same	decompile	0	
+1EF51C	32	luaO_fb2int	lobject.c	same	decompile	100	
+1EF59C	1388	LoadFunction	lundump.c	changed	decompile	82	no nesting check, so no code too deep and no nCcalls count
+1EFB08	292	luaD_poscall	ldo.c	same	decompile	63	
+1EFC2C	1640	luaD_precall	ldo.c	same	decompile	87	
+1F0294	36	lua_typename	lapi.c	same	decompile	62	
+1F02B8	236	luaD_callhook	ldo.c	same	decompile	0	
+1F03A4	288	luaL_argerror	lauxlib.c	same	decompile	42	
+1F04C4	92	luaL_typerror	lauxlib.c	same	decompile	0	
+1F0520	552	luaV_equalval	lvm.c	same	decompile	62	number compare also in the disassembly
+1F0748	156	luaX_setinput	llex.c	same	decompile	100	
+1F07E4	168	luaF_findupval	lfunc.c	same	decompile	100	
+1F088C	84	luaZ_openspace	lzio.c	same	decompile	90	
+1F08E0	140	luaG_ordererror	ldebug.c	same	decompile	41	
+1F096C	84	luaT_gettmbyobj	ltm.c	same	decompile	100	
+1F0B24	176	luaF_newLclosure	lfunc.c	same	decompile	100	
+1F0BD4	36	luaG_concaterror	ldebug.c	same	decompile	67	
+1F0BF8	36	luaH_resizearray	ltable.c	same	decompile	100	
+1F0C1C	544	Arith	lvm.c	config	disassembly	83	as luaV_execute: floorf, vmls, powf
+1F0E3C	184	chunk	lparser.c	same	decompile	93	
+1F0EF4	220	luaH_get	ltable.c	same	decompile	100	
+1F0FD0	468	luaH_new	ltable.c	same	decompile	94	
+1F11A4	176	callTMres	lvm.c	same	decompile	93	
+1F1254	284	luaH_getn	ltable.c	same	decompile	87	
+1F1370	368	sweeplist	lgc.c	same	decompile	89	
+1FE194	0	asinf	crt				
+1FE2CC	0	atan2f	crt				
+1FE540	0	cosf	crt				
+1FE6B8	0	floorf	crt				
+1FF778	144	LoadString	lundump.c	same	decompile	100	
+1FF808	164	luaO_str2d	lobject.c	config	disassembly	100	(float)strtod; hexadecimal through strtoul to float
+1FF8AC	56	luaT_gettm	ltm.c	same	decompile	100	
+1FF8E4	80	luaH_getstr	ltable.c	same	decompile	100	
+1FF934	260	luaS_resize	lstring.c	same	decompile	97	
+2005A0	720	LoadConstants	lundump.c	changed	decompile	77	a boolean is stored as read, stock stores != 0
+200870	80	luaV_tonumber	lvm.c	same	decompile	100	
+2008C0	1564	propagatemark	lgc.c	same	decompile	98	
+200EDC	28	luaG_checkcode	ldebug.c	same	decompile	100	
+200EF8	252	luaG_typeerror	ldebug.c	same	decompile	68	
+200FF4	88	luaG_aritherror	ldebug.c	same	decompile	64	
+20104C	32	luaC_barrierback	lgc.c	same	decompile	100	
+20106C	156	luaC_linkupval	lgc.c	same	decompile	56	
+201108	248	reallymarkobject	lgc.c	same	decompile	89	
+201200	28	luaD_growstack	ldo.c	same	decompile	71	
+20121C	284	luaD_reallocstack	ldo.c	same	decompile	97	
+201338	116	luaF_getlocalname	lfunc.c	same	decompile	100	
+2013AC	400	LoadBlock	lundump.c	changed	decompile	42	swaps the bytes of each element if the flag is set; bad size for elements not of 1, 2, 4 or 8 bytes
+2015B0	36	luaC_link	lgc.c	same	disassembly	100	
+2015D4	4936	statement	lparser.c	same	decompile	85	
+20B850	0	powf	crt				
+20CB74	876	assignment	lparser.c	same	decompile	83	
+20CEE0	176	luaH_getnum	ltable.c	config	disassembly	98	hash of a float is its one word; 0 and -0 go to node 0
+20CF90	132	luaH_setstr	ltable.c	same	decompile	100	
+20D014	40	luaK_numberK	lcode.c	same	decompile	100	
+20D03C	52	lua_isnumber	lapi.c	same	decompile	100	
+20D070	52	lua_isstring	lapi.c	same	decompile	100	
+20D0A4	216	mainposition	ltable.c	config	disassembly	98	hash of a float is its one word; 0 and -0 go to node 0
+20D17C	660	read_numeral	llex.c	same	decompile	96	
+20D410	16	luaK_getlabel	lcode.c	same	decompile	100	
+20D420	152	luaD_reallocCI	ldo.c	same	decompile	94	
+20D4B8	156	luaL_checknumber	lauxlib.c	same	decompile	97	
+20D554	140	luaO_rawequalObj	lobject.c	same	decompile	89	number compare also in the disassembly
+20D5E0	772	read_long_string	llex.c	same	decompile	81	
+20D968	132	luaL_checkinteger	lauxlib.c	same	decompile	100	
+20DB54	880	newkey	ltable.c	same	decompile	100	
+20DEC4	1120	resize	ltable.c	same	decompile	77	NaN test at 0x20E288 seen in the disassembly
+20E324	84	LoadInt	lundump.c	same	decompile	58	
+20E378	436	forbody	lparser.c	same	decompile	91	
+20E52C	400	luaH_set	ltable.c	same	disassembly	87	
+20E6BC	56	lua_next	lapi.c	same	decompile	100	
+20E6F4	1576	symbexec	ldebug.c	same	decompile	47	
+20ED1C	48	luaO_log2	lobject.c	same	decompile	100	
+20ED4C	188	luaZ_read	lzio.c	same	decompile	81	luaZ_lookahead is inlined
+213ED0	0	strtod	crt				
+214454	1524	primaryexp	lparser.c	same	decompile	79	
+214A48	1688	constructor	lparser.c	same	decompile	63	
+2150E0	28	luaK_fixline	lcode.c	same	decompile	100	
+2150FC	32	luaK_indexed	lcode.c	same	decompile	100	
+21511C	860	singlevaraux	lparser.c	same	decompile	94	
+215478	216	inclinenumber	llex.c	same	decompile	74	
+215550	52	luaC_barrierf	lgc.c	same	decompile	0	
+215584	132	luaF_newproto	lfunc.c	same	decompile	100	
+215608	336	luaK_storevar	lcode.c	same	decompile	99	
+215758	8	luaX_syntaxerror	llex.c	same	decompile	100	
+215760	264	luaX_lexerror	llex.c	same	decompile	86	
+215868	48	lua_toboolean	lapi.c	same	decompile	100	
+215898	60	lua_tointeger	lapi.c	config	decompile	100	float to int saturates
+2158D4	44	luaF_freeupval	lfunc.c	same	decompile	100	
+215900	52	luaK_patchlist	lcode.c	same	decompile	100	
+215934	104	luaK_setoneret	lcode.c	same	decompile	62	
+21599C	108	luaX_token2str	llex.c	same	decompile	73	
+215A08	100	luaE_freethread	lstate.c	same	decompile	100	
+215A6C	32	luaF_freeclosure	lfunc.c	same	decompile	100	
+215A8C	172	leaveblock	lparser.c	same	decompile	100	
+215B38	20	luaK_patchtohere	lcode.c	same	decompile	100	
+215B4C	28	luaO_pushfstring	lobject.c	same	decompile	100	
+215B68	1148	body	lparser.c	same	decompile	83	
+215FE4	176	save	llex.c	same	decompile	70	
+216094	8	expr	lparser.c	same	decompile	100	
+21609C	1000	subexpr	lparser.c	same	decompile	92	
+216484	96	explist1	lparser.c	same	decompile	100	
+2164E4	188	luaK_nil	lcode.c	same	decompile	98	
+2165A0	184	skip_sep	llex.c	same	decompile	96	
+216658	104	luaH_free	ltable.c	same	decompile	100	
+2166C0	500	luaH_next	ltable.c	same	decompile	89	
+2168B4	72	luaK_jump	lcode.c	same	decompile	100	
+2168FC	240	luaK_self	lcode.c	same	decompile	95	
+2169EC	76	luaX_next	llex.c	same	decompile	100	
+216A38	68	luaZ_fill	lzio.c	same	decompile	100	
+218CF0	612	close_func	lparser.c	same	decompile	93	
+218F54	340	luaK_infix	lcode.c	same	decompile	81	
+2190A8	228	check_match	lparser.c	same	decompile	42	
+21918C	600	luaK_posfix	lcode.c	same	decompile	87	
+2193E4	864	luaK_prefix	lcode.c	same	decompile	89	
+219744	60	luaO_int2fb	lobject.c	same	decompile	100	
+219780	20	luaK_codeABx	lcode.c	same	decompile	100	
+219794	120	luaK_setlist	lcode.c	same	decompile	83	
+21980C	36	luaK_stringK	lcode.c	same	decompile	100	
+219830	456	new_localvar	lparser.c	same	decompile	65	
+2199F8	304	luaK_goiftrue	lcode.c	same	decompile	88	
+219B28	24	luaX_lookahead	llex.c	same	decompile	100	
+219B40	76	luaX_newstring	llex.c	same	decompile	100	
+219B8C	196	adjustlocalvars	lparser.c	same	decompile	100	
+219C50	288	luaK_exp2RK	lcode.c	same	decompile	92	
+219D70	92	luaK_exp2anyreg	lcode.c	same	decompile	100	
+219DCC	228	luaK_setreturns	lcode.c	same	decompile	95	
+219EB0	148	luaK_exp2nextreg	lcode.c	same	decompile	100	
+219F44	84	luaK_reserveregs	lcode.c	same	decompile	85	
+219F98	2760	llex	llex.c	same	decompile	91	
+21AA60	536	exp2reg	lcode.c	same	decompile	99	
+21AC78	28	luaK_ret	lcode.c	same	decompile	100	
+21CD6C	416	jumponcond	lcode.c	same	decompile	97	
+21CF0C	160	luaK_concat	lcode.c	same	decompile	92	
+21CFAC	388	patchlistaux	lcode.c	same	decompile	86	
+21D130	524	discharge2reg	lcode.c	same	decompile	89	
+21D33C	220	luaM_growaux_	lmem.c	same	decompile	76	
+21D418	100	luaK_checkstack	lcode.c	same	decompile	52	
+21D47C	24	luaK_exp2val	lcode.c	same	decompile	83	
+21D494	360	luaK_dischargevars	lcode.c	same	decompile	90	
+21D5FC	320	addk	lcode.c	same	decompile	89	
+21D73C	272	codecomp	lcode.c	same	decompile	100	
+21D84C	544	codearith	lcode.c	config	decompile	92	constant folding inlined; floorf and powf; the NaN test is at 0x21D94C
+21DA6C	36	luaK_codeABC	lcode.c	same	decompile	100	
+21DA90	232	luaK_code	lcode.c	same	decompile	91	
+22016C	140	DumpString	ldump.c	same	decompile	94	
+220328	232	gmatch_aux	lstrlib.c	same	decompile	100	
+220410	64	luaB_pairs	lbaselib.c	same	decompile	100	
+220450	296	luaB_print	lbaselib.c	changed	disassembly	72	writes through the hook at 0x75AAC8, not fputs(stdout)
+220578	124	luaL_unref	lauxlib.c	same	decompile	0	
+220AFC	112	lua_objlen	lapi.c	same	decompile	61	
+220B6C	128	lua_rawset	lapi.c	same	decompile	100	
+220BEC	536	lua_resume	ldo.c	same	decompile	34	
+220E04	68	math_atan2	lmathlib.c	same	decompile	100	
+220E48	36	math_floor	lmathlib.c	same	decompile	100	
+220E6C	52	math_frexp	lmathlib.c	same	decompile	100	
+220EA0	64	math_ldexp	lmathlib.c	same	decompile	100	
+220EE0	36	math_log10	lmathlib.c	same	decompile	100	
+220F04	188	max_expand	lstrlib.c	same	decompile	100	
+220FC0	1468	str_format	lstrlib.c	config	decompile	86	%d and %x convert float to 32 bits and saturate
+22180C	56	gfind_nodef	lstrlib.c	same	decompile	0	
+221844	112	luaB_assert	lbaselib.c	same	decompile	68	
+2218B4	132	luaB_cowrap	lbaselib.c	same	decompile	87	
+221938	96	luaB_dofile	lbaselib.c	same	decompile	0	
+221998	40	luaB_gcinfo	lbaselib.c	same	decompile	100	
+2219C0	68	luaB_ipairs	lbaselib.c	same	decompile	100	
+221A04	64	luaB_rawget	lbaselib.c	same	decompile	100	
+221A44	76	luaB_rawset	lbaselib.c	same	decompile	100	
+221A90	168	luaB_select	lbaselib.c	same	decompile	88	
+221B38	248	luaB_unpack	lbaselib.c	same	decompile	89	
+221C30	104	luaB_xpcall	lbaselib.c	same	decompile	100	
+221C98	92	luaU_header	lundump.c	same	decompile	100	the first byte of '\x1bLua' is compared as a constant
+221D88	116	lua_getfenv	lapi.c	same	decompile	62	
+221DFC	64	lua_rawgeti	lapi.c	same	decompile	100	
+221E3C	124	lua_rawseti	lapi.c	same	decompile	100	
+221EB8	296	lua_replace	lapi.c	same	decompile	39	
+221FE0	148	lua_setfenv	lapi.c	same	decompile	97	
+222074	424	match_class	lstrlib.c	same	decompile	94	
+22221C	384	math_random	lmathlib.c	config	disassembly	0	rand() % 0x7FFFFFFF as float times 2^-31; can round up to 1.0
+22239C	140	str_reverse	lstrlib.c	same	decompile	100	
+222428	808	DumpFunction	ldump.c	same	decompile	100	
+222BCC	128	luaB_auxwrap	lbaselib.c	same	decompile	100	
+222C4C	372	luaB_getfenv	lbaselib.c	same	decompile	68	
+222DC0	456	luaB_setfenv	lbaselib.c	same	decompile	75	
+22312C	80	lua_lessthan	lapi.c	same	decompile	95	
+22317C	12	lua_setlevel	lapi.c	same	decompile	100	
+223188	28	lua_tothread	lapi.c	same	decompile	100	
+2231A4	432	luaopen_base	lbaselib.c	same	decompile	81	
+223354	160	luaopen_math	lmathlib.c	same	decompile	74	
+2233F4	8	str_find	lstrlib.c	same	decompile	100	
+2233FC	584	str_find_aux	lstrlib.c	same	decompile	97	
+223644	356	DumpConstants	ldump.c	same	decompile	99	
+223E80	132	luaB_cocreate	lbaselib.c	same	decompile	70	
+223F04	160	luaB_coresume	lbaselib.c	same	decompile	78	
+223FA4	196	luaB_costatus	lbaselib.c	same	decompile	71	
+224068	76	luaB_loadfile	lbaselib.c	same	decompile	0	
+2240B4	292	luaB_newproxy	lbaselib.c	same	decompile	90	
+2241D8	64	luaB_rawequal	lbaselib.c	same	decompile	100	
+224218	292	luaB_tonumber	lbaselib.c	same	decompile	88	
+22433C	324	luaB_tostring	lbaselib.c	same	decompile	88	
+224480	272	luaL_addvalue	lauxlib.c	same	decompile	100	
+224590	20	luaL_buffinit	lauxlib.c	same	decompile	100	
+2245A4	188	luaL_callmeta	lauxlib.c	same	decompile	91	
+224660	64	luaL_checkany	lauxlib.c	same	decompile	75	
+224708	380	luaV_lessthan	lvm.c	same	decompile	88	number compare also in the disassembly
+224884	64	lua_newthread	lapi.c	same	decompile	100	
+2248C4	120	lua_topointer	lapi.c	same	decompile	33	
+22493C	36	luaopen_table	ltablib.c	same	decompile	75	
+224960	284	push_captures	lstrlib.c	same	decompile	77	
+225A28	220	generic_reader	lbaselib.c	same	shape	69	
+225B04	32	luaB_corunning	lbaselib.c	same	decompile	100	
+225B24	332	luaE_newthread	lstate.c	same	decompile	100	
+225C70	116	luaL_checktype	lauxlib.c	same	decompile	100	
+225CE4	124	lua_checkstack	lapi.c	same	decompile	100	
+225D60	48	lua_pushthread	lapi.c	same	decompile	100	
+225D90	208	luaopen_string	lstrlib.c	same	decompile	84	
+226EF0	104	luaB_loadstring	lbaselib.c	same	decompile	100	
+226F58	228	luaL_addlstring	lauxlib.c	same	decompile	100	
+22703C	68	luaL_checkstack	lauxlib.c	same	decompile	41	
+227080	184	luaL_checkudata	lauxlib.c	same	decompile	0	
+227138	36	luaL_loadbuffer	lauxlib.c	same	decompile	100	
+22715C	172	luaL_optinteger	lauxlib.c	same	decompile	48	
+227208	188	luaL_optlstring	lauxlib.c	same	decompile	59	
+2272C4	180	luaL_prepbuffer	lauxlib.c	same	decompile	100	
+227378	76	luaL_pushresult	lauxlib.c	same	decompile	100	
+227824	48	lua_iscfunction	lapi.c	same	decompile	100	
+227854	24	math_randomseed	lmathlib.c	same	disassembly	100	
+228880	400	luaL_checkoption	lauxlib.c	same	decompile	46	
+22A244	92	luaB_getmetatable	lbaselib.c	same	decompile	65	
+22A2A0	208	luaB_setmetatable	lbaselib.c	same	decompile	58	
+22A370	108	luaL_getmetafield	lauxlib.c	same	decompile	100	
+22A64C	572	matchbracketclass	lstrlib.c	same	decompile	75	
+22D214	204	luaB_collectgarbage	lbaselib.c	same	decompile	94	
+245950	52	getn	ltablib.c	same	decompile	100	
+245984	152	maxn	ltablib.c	same	decompile	97	
+245A1C	72	setn	ltablib.c	same	decompile	44	
+245A64	128	sort	ltablib.c	same	decompile	97	
+245D20	1792	match	lstrlib.c	same	decompile	82	
+246420	88	gmatch	lstrlib.c	same	decompile	100	
+246478	168	resume	ldo.c	same	disassembly	98	
+246520	20	writer	lstrlib.c	same	shape	100	
+2465D0	1484	auxsort	ltablib.c	same	decompile	97	
+246B9C	176	foreach	ltablib.c	same	decompile	98	
+246C4C	40	str_len	lstrlib.c	same	decompile	100	
+246C74	116	str_rep	lstrlib.c	same	decompile	100	
+246CE8	180	str_sub	lstrlib.c	same	decompile	98	
+246D9C	448	tconcat	ltablib.c	same	decompile	77	
+246F5C	220	tinsert	ltablib.c	same	decompile	82	
+247038	172	tremove	ltablib.c	same	decompile	100	
+247420	184	foreachi	ltablib.c	same	decompile	96	
+2474D8	232	luaL_ref	lauxlib.c	same	decompile	0	
+2475C0	80	lua_dump	lapi.c	same	decompile	100	
+247610	36	math_abs	lmathlib.c	same	decompile	100	
+247634	36	math_cos	lmathlib.c	same	decompile	100	
+247658	44	math_deg	lmathlib.c	config	disassembly	91	multiplies by 0x42652EE1; stock divides by PI/180
+247684	36	math_exp	lmathlib.c	same	decompile	100	
+2476A8	36	math_log	lmathlib.c	same	decompile	100	
+2476CC	108	math_max	lmathlib.c	same	disassembly	100	
+247738	108	math_min	lmathlib.c	same	disassembly	100	
+2477A4	68	math_pow	lmathlib.c	same	decompile	100	
+2477E8	44	math_rad	lmathlib.c	config	decompile	91	multiplies by 0x3C8EFA35
+247814	36	math_sin	lmathlib.c	same	decompile	100	
+247838	36	math_tan	lmathlib.c	same	decompile	100	
+24785C	264	str_byte	lstrlib.c	same	decompile	86	
+247964	172	str_char	lstrlib.c	same	decompile	91	
+247A10	140	str_dump	lstrlib.c	same	decompile	76	
+247A9C	1324	str_gsub	lstrlib.c	same	decompile	92	
+2481E4	444	auxresume	lbaselib.c	same	decompile	75	
+2483A0	92	ipairsaux	lbaselib.c	same	decompile	100	
+2483FC	128	luaB_load	lbaselib.c	same	decompile	94	
+24847C	72	luaB_next	lbaselib.c	same	decompile	100	
+2484C4	60	luaB_type	lbaselib.c	same	decompile	100	
+248500	108	luaU_dump	ldump.c	same	decompile	100	
+2486A0	88	lua_xmove	lapi.c	same	decompile	100	
+2486F8	148	luaB_yield	lbaselib.c	same	decompile	65	
+24878C	36	math_acos	lmathlib.c	same	decompile	100	
+2487B0	36	math_asin	lmathlib.c	same	decompile	100	
+2487D4	36	math_atan	lmathlib.c	same	decompile	100	
+2487F8	36	math_ceil	lmathlib.c	same	decompile	100	
+24881C	36	math_cosh	lmathlib.c	same	decompile	100	
+248840	68	math_fmod	lmathlib.c	same	decompile	100	
+248884	88	math_modf	lmathlib.c	same	decompile	100	
+2488DC	36	math_sinh	lmathlib.c	same	decompile	100	
+248900	40	math_sqrt	lmathlib.c	same	decompile	100	
+248928	36	math_tanh	lmathlib.c	same	decompile	100	
+24894C	144	str_lower	lstrlib.c	same	decompile	100	
+2489DC	8	str_match	lstrlib.c	same	decompile	100	
+2489E4	144	str_upper	lstrlib.c	same	decompile	100	
+2FD694	0	strlen	crt				
+2FFCD4	0	ctype_table	crt				
+2FFCE8	0	memcpy	crt				
+2FFD80	0	uidivmod	crt				
+2FFF94	0	memclr	crt				
+30111C	0	fclose	crt				
+301518	0	freopen	crt				
+3015AC	0	fopen	crt				
+302214	0	strcmp	crt				
+302918	0	errno	crt				
+302D90	0	strtod_core	crt				
+5E8BB4	0	acosf	crt				
+5E8D28	0	coshf	crt				
+5E8DD8	0	expf	crt				
+5E9008	0	frexpf	crt				
+5E907C	0	ldexpf	crt				
+5E9140	0	log10f	crt				
+5E9318	0	modf	crt				
+5E9420	0	sinhf	crt				
+5E9574	0	tanhf	crt				
