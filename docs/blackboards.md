@@ -1,0 +1,54 @@
+# Blackboards
+
+What the game remembers: what Samus carries, which doors are open, how far the story is. A blackboard holds sections by id, and each section
+is a table of [values by name](named-values.md). The game object has six (+0x428 and on, [game-object.md](game-object.md)): the profile, the
+game now, the checkpoint, the last save, and two more. Ours is `Blackboard` in `src/game/engine/blackboard.h`. The game's own scripts know the name: `Blackboard.GetProp`,
+`SetProp` and ten others. `Section` and `SectionPackage` are our words; the script calls the latter a package (`AddPackage`, 0x22EB64).
+
+## The objects
+
+**A blackboard,** 0x80 bytes, made by 0x114D0C and destroyed by 0x114E8C:
+
+| offset | what |
+|---|---|
+| +0x04 | the sections: a list of pairs, the id (the hash of the section's name) and the section |
+| +0x20 | the packages by name, in a hash table that keeps their order |
+| +0x50 | the default package, or null |
+| +0x54, +0x68 | text: the file it is saved in when it has no packages, and the ending of its files' names (0x24B744) |
+| +0x7C | locked: nothing can be set |
+
+**A section,** 0x5C bytes: its package or null, the table of values at +0x04, and at +0x58 whether it changed. Its first value is its own id, of the
+kind `u`, under the name `ID`.
+
+**A package,** 0x58 bytes, made by 0x24B060: sections that are saved in a file of their own. It has its blackboard, its name, the ids that belong in it
+(+0x08, a hash table), the sections that are there (+0x38, pairs) and whether one changed (+0x54).
+
+**A list of pairs** (`src/game/base/pair_list.h`) keeps keys and values in two arrays, looks through them from the first, and puts the last one in the place of one taken
+out. **The hash table** (`src/game/base/ordered_table.h`) has nodes of 20 bytes: key, value, next, previous, next in the bucket. A new one goes
+to the front of its bucket, so of two with one key the later is found.
+
+## Quirks, kept
+
+- **Looking makes a section.** Reading a value, or only asking whether it is there (0x1C53C4), makes its section when it is missing (0x1C5428), also
+  in a locked blackboard. Only 0x143368 looks without making.
+- **A float that is nearly the same isn't set.** 0x22ACE4 leaves the old one when they differ by at most 2^-23, whatever their size (0x22AEB0). So a number
+  that is itself smaller can't be put in the place of a 0.
+- **Setting what is there already** does nothing: the section isn't marked as changed. Bytes (0x1BF7F0) are always set and marked.
+- **A copied section forgets its names.** 0x1C5A30 copies the entries and the values, not the list of names, and the copy is in no package until it is added.
+- **A section goes to the first package that has its id,** else to the default one, which then has its id too (0x1A4534). Taking a section out (0x1A47F8) doesn't
+  mark the package as changed.
+- **`AddPackage` always makes a new package,** also when there is one of that name (0x24B060).
+
+## Copying
+
+- 0x24B4C0 empties one and copies all of the other's sections into it, with their marks.
+- 0x1A494C takes over sections and marks each as changed. Its two flags say which: all; those that changed or are missing here; or only those that changed.
+
+## Not ported
+
+Reading one from a file (0x24B744, 0x24C0F4, 0x211D4C) and writing one, which come with the saves; the script's functions.
+
+## Tests
+
+`tests/engine/test_blackboard.py` runs each function beside the original's, on blackboards of 0 to 11 sections with 0 to 3 packages, with and without a
+default one. The getters for a yes or no and for a whole number are only inline in the original; ours are the table's own, which the table's tests reach.

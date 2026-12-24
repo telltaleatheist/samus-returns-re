@@ -78,6 +78,23 @@ void NamedValues::set(const StringId& name, const char* text) {
     keep(name);
 }
 
+void NamedValues::set(const StringId& name, const uint8_t* bytes, uint32_t count) {
+    go_to(name.hash(), 'c');
+    values_.write(&count, 4);
+    values_.write(bytes, count);
+    keep(name);
+}
+
+void NamedValues::set_hash(uint32_t id, uint32_t value) {
+    go_to(id, 'u');
+    values_.write(&value, 4);
+}
+
+void NamedValues::copy_values(const NamedValues& other) {
+    entries_ = other.entries_;
+    values_.write(other.values_);
+}
+
 bool NamedValues::get(uint32_t id, bool* value) {
     if (!go_to_value(id, 'b'))
         return false;

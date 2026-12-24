@@ -197,7 +197,8 @@ the harness takes over in the test's library.
 - A new block holds 0xA5 bytes, a freed one 0xDD. Freeing twice, or writing to a freed block or beside a live one, fails.
 - **Text.** `Heap(keeps_text=True)` has 0x1510B4 say yes to the program's read-only data, so that the original keeps a
   pointer where ours copies; a `char*` is then compared by its text. `ProgramText(0x006E92A4)` is such a text as an argument.
-- **An array of pointers** is followed when a member points to it as `CThing** data`; in a case it is `Pointers([a, None, b])`.
+- **An array of pointers** is followed when a member points to it as `CThing** data`; in a case it is `Pointers([a, None, b])`,
+  or `Pointers([a], of="CThing")` when the function may put a new one among them.
 - An object the original allocates through (the engine's lists keep the allocator at +0x14) says so:
   `// +0x14 not kept, 4 bytes, the allocator: ours uses new`.
 - Not followed yet: a pointer to pointers to pointers, and a pointer inside a block that is only bytes.

@@ -1,7 +1,7 @@
 """Values kept by name, and the stream they lie in, against the original's."""
 import struct
-from zlib import crc32
 
+from base.named_values import WORDS, drawn_text, hashed, id_of, stream, values
 from engine.calls import Calls
 from harness.differential import Array, Block, Case, Name, Object, differential
 from harness.floats import SPECIAL
@@ -18,18 +18,7 @@ VALUES = """
 #include "game/base/named_values.h"
 using namespace msr;
 """
-WORDS = ["Walk", "Run", "Idle", "Jump", "Turn", "Fall", "Stop", "Wait", "Hide", "Look", "Aim", "Fire"]
-
-
-def hashed(word):
-    return crc32(word.encode()) ^ 0xFFFFFFFF
-
-
 # --- the stream ---
-def stream(data, place=0):
-    return {"place_": place, "data_": Block(data) if data is not None else None, "size_": len(data or b"")}
-
-
 def streams(rng):
     yield stream(None)
     for size in (1, 4, 7, 0x100, 0x130):
@@ -98,35 +87,6 @@ def stream_destroy_001D1414(rng):
 
 
 # --- the values ---
-def value(rng, kind):
-    if kind == "b":
-        return bytes([rng.getrandbits(1)])
-    if kind == "s":
-        text = bytes(rng.randrange(0x20, 0x7F) for _ in range(rng.choice((0, 3, 30, 0xFF))))     # not 0x100: FIX (A), docs/fixes.md
-        return text.ljust(0x100, b"\0")
-    return rng.choice((rng.randbytes(4), struct.pack("<i", rng.randrange(-99, 99)) if kind == "i" else struct.pack("<f", rng.uniform(-9, 9))))
-
-
-def values(rng, count, room=None, kinds="bfis", names=None):
-    """A table with the first `count` words. Of these, those in `names` keep their name too."""
-    entries, data = [], b""
-    for word in WORDS[:count]:
-        kind = rng.choice(kinds)
-        entries.append({"id": hashed(word), "place": len(data), "kind": ord(kind)})
-        data += value(rng, kind)
-    names = [w for w in WORDS[:count] if rng.random() < 0.7] if names is None else names
-    room = room if room is not None else (count + 9) // 10 * 10
-    kept = (len(names) + 9) // 10 * 10
-    blank = {"id": 0, "place": 0, "kind": 0}
-    return {
-        "entries_": {"data_": Array("NamedValues::Entry", entries + [blank] * (room - count)) if room else None, "count_": count, "room_": room,
-                     "step_": 10, "grows_on_access_": True},
-        "names_": {"data_": Array("StringId", [{"": w} for w in names + [None] * (kept - len(names))]) if kept else None, "count_": len(names),
-                   "room_": kept, "step_": 10, "grows_on_access_": True},
-        "values_": stream(data if count else None, rng.randrange(len(data) + 1)),
-    }
-
-
 def tables(rng):
     """Each table with a word to look for: in it, or new."""
     for count in (0, 1, 2, 5, 9, 10, 11):
@@ -135,10 +95,6 @@ def tables(rng):
 
 
 TABLES = dict(sources=SOURCES, additions=[Names(), Heap()])
-
-
-def drawn_text(rng):
-    return Block(bytes(rng.randrange(1, 256) for _ in range(rng.choice((0, 1, 30, 0xFE, 0xFF, 0x100, 0x120)))) + b"\0")
 
 
 @differential(0x00218A3C, takes=["pointer", "pointer", "u32"], returns="void", **TABLES, glue=VALUES + """
@@ -162,10 +118,6 @@ def set_text_001F7B8C(rng):
         yield Case(table, Name(word), drawn_text(rng))
 
 
-def id_of(word):
-    return Block(struct.pack("<I", hashed(word)))
-
-
 @differential(0x006BC7DC, takes=["pointer", "pointer", "u32"], returns="void", **TABLES, glue=VALUES + """
 extern "C" void ours(NamedValues* it, const uint32_t* id, uint32_t value) { it->set(*id, value != 0); }""")
 def set_bool_by_id_006BC7DC(rng):
@@ -185,57 +137,6 @@ extern "C" void ours(NamedValues* it, const uint32_t* id, const char* text) { it
 def set_text_by_id_0057C8E8(rng):
     for table, word in tables(rng):
         yield Case(table, id_of(word), drawn_text(rng))
-
-
-# --- numbers, set where a blackboard does it: ours by what the table gives, in a section of the test's own ---
-def section_given(calls):
-    """0x001C5428 finds the section, or makes it."""
-    return calls.there(calls.case.uses[0])
-
-
-SECTION = VALUES + """
-namespace msr::test {
-struct Section {
-    void* owner;            // +0x00
-    NamedValues values;     // +0x04
-    uint8_t changed;        // +0x58
-};
-template <class Name> void set(Section* it, const Name& name, uint32_t id, int32_t value) {
-    int32_t was;
-    if (it->values.get(id, &was) && was == value) return;
-    it->values.set(name, value);
-    it->changed = 1;
-}
-}
-void calls_during(const char*) {}
-"""
-BOARD = Block(bytes(0x80))
-IN_SECTION = dict(sources=SOURCES, additions=[Calls({0x001C5428: section_given}), Names(), Heap()])
-
-
-def sections(rng):
-    for table, word in tables(rng):
-        members = table.rows[0]
-        section = Object("test::Section", owner=None, values=members, changed=0)
-        value = rng.randbytes(4)
-        for entry in members["entries_"]["data_"].rows if members["entries_"]["data_"] else ():
-            if entry["id"] == hashed(word) and rng.random() < 0.5:   # what is there already
-                value = members["values_"]["data_"].data[entry["place"]:][:4].ljust(4, b"\0")
-        yield section, word, value
-
-
-@differential(0x001DB444, takes=["pointer", "pointer", "pointer", "pointer", "pointer"], returns="void", **IN_SECTION, glue=SECTION + """
-extern "C" void ours(void*, void*, const StringId* name, const int32_t* value, test::Section* it) { test::set(it, *name, name->hash(), *value); }""")
-def set_int_001DB444(rng):
-    for section, word, value in sections(rng):
-        yield Case(BOARD, None, Name(word), Block(value), section, uses=[section])
-
-
-@differential(0x006A5A4C, takes=["pointer", "pointer", "u32", "pointer", "pointer"], returns="void", **IN_SECTION, glue=SECTION + """
-extern "C" void ours(void*, void*, uint32_t id, const int32_t* value, test::Section* it) { test::set(it, id, id, *value); }""")
-def set_int_by_id_006A5A4C(rng):
-    for section, word, value in sections(rng):
-        yield Case(BOARD, None, hashed(word), Block(value), section, uses=[section])
 
 
 @differential(0x001D412C, takes=["pointer", "pointer"], returns="void", **TABLES, glue="""

@@ -721,8 +721,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0011483C	436	4			engine	weak	related code 0.80, strength 2.0: callers, neighbors			
 001149F0	784	12			engine	weak	related code 0.65, strength 1.8: callers, neighbors			
 00114D00	12	4	returns constant	159	enemies	high	file 159: reads its variable 0077C2FC			
-00114D0C	384	12			unknown	none	no evidence			
-00114E8C	864	8			unknown	none	no evidence			
+00114D0C	384	12			unknown	none	no evidence	src/game/engine/blackboard.cpp	make_blackboard_00114D0C	
+00114E8C	864	8			unknown	none	no evidence	src/game/engine/blackboard.cpp	destroy_blackboard_00114E8C	
 001151EC	12	4	returns constant	890	graphics-engine	high	file 890: reads its variable 0079A088			
 001151F8	108				unknown	none	no evidence			
 00115264	12	4	returns constant	692	samus	high	file 692: reads its variable 0078FC2C			
@@ -1904,8 +1904,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00142D10	1308	696			world	weak	related code 0.82, strength 1.5: callers			
 0014322C	124				unknown	none	no evidence			001432A8
 001432A8	192				unknown	none	no evidence			
-00143368	100				lua	weak	related code 0.62, strength 1.5: callers, neighbors			
-001433CC	252				unknown	none	no evidence			
+00143368	100				lua	weak	related code 0.62, strength 1.5: callers, neighbors	src/game/engine/blackboard.cpp	has_section_00143368	
+001433CC	252				unknown	none	no evidence	src/game/engine/blackboard.cpp	clear_blackboard_001433CC	
 001434C8	272	8			lua	weak	related code 0.68, strength 2.0: callers			
 001435D8	196	16			unknown	none	no evidence			
 0014369C	304	52			unknown	none	no evidence			
@@ -3242,12 +3242,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A3A38	424	16		938	engine	high	file 938: reads its variable 0079C198			
 001A3BE0	12	4	returns constant	881	engine	high	file 881: reads its variable 00799BBC			
 001A3BEC	2376	328		937	graphics-engine	high	file 937: reads its variable 00760C80			
-001A4534	464				unknown	none	no evidence			
+001A4534	464				unknown	none	no evidence	src/game/engine/blackboard.cpp	add_section_001A4534 find_section_001C5428	
 001A4704	164				unknown	none	no evidence			
-001A47A8	80				unknown	none	no evidence			001A47F8
-001A47F8	340				unknown	none	no evidence			
-001A494C	284				unknown	none	no evidence			
-001A4A68	224				unknown	none	no evidence			
+001A47A8	80				unknown	none	no evidence	src/game/engine/blackboard.cpp	remove_section_001A47A8	001A47F8
+001A47F8	340				unknown	none	no evidence	src/game/engine/blackboard.cpp	remove_section_001A47A8 remove_all_but_0024B5CC take_sections_001A494C	
+001A494C	284				unknown	none	no evidence	src/game/engine/blackboard.cpp	take_sections_001A494C	
+001A4A68	224				unknown	none	no evidence	src/game/engine/blackboard.cpp	clear_blackboard_001433CC remove_section_001A47A8	
 001A4B48	184				unknown	none	no evidence			
 001A4C00	12	4	returns constant	900	enemies	high	file 900: reads its variable 0079A674			
 001A4C0C	12	4	returns constant	117	graphics-engine	high	file 117: reads its variable 0077A0A8			
@@ -3675,7 +3675,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001BF604	152	12			sdk	high	same code as A Link Between Worlds 00602598			
 001BF69C	176	16			sdk	high	same code as A Link Between Worlds 00602630			
 001BF74C	164				unknown	none	no evidence			
-001BF7F0	316				gui	weak	related code 0.80, strength 2.0: callers, neighbors			
+001BF7F0	316				gui	weak	related code 0.80, strength 2.0: callers, neighbors	src/game/engine/blackboard.cpp	set_bytes_001BF7F0	
 001BF92C	704	4			unknown	none	no evidence			
 001BFBEC	156	4			gui	likely	related code 0.92, strength 2.9: callers			
 001BFC88	76				unknown	none	no evidence			
@@ -3749,11 +3749,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001C4664	184	20			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldo.c	lua_scripts lua_suite	
 001C471C	3120	68			engine	weak	related code 0.60, strength 1.5: callers			
 001C534C	120				graphics-engine	weak	related code 0.66, strength 2.3: callers			
-001C53C4	100				unknown	none	no evidence			
-001C5428	584	4			unknown	none	no evidence			
-001C5670	160				unknown	none	no evidence			
-001C5710	800	8			unknown	none	no evidence			
-001C5A30	336				unknown	none	no evidence			
+001C53C4	100				unknown	none	no evidence	src/game/engine/blackboard.cpp	has_value_001C53C4	
+001C5428	584	4			unknown	none	no evidence	src/game/engine/blackboard.cpp	find_section_001C5428	
+001C5670	160				unknown	none	no evidence	src/game/engine/blackboard.cpp	get_text_001C5670	
+001C5710	800	8			unknown	none	no evidence	src/game/engine/blackboard.cpp	set_section_text_001C5710	
+001C5A30	336				unknown	none	no evidence	src/game/engine/blackboard.cpp	copy_section_001C5A30	
 001C5B80	108				unknown	none	no evidence			
 001C5BEC	84				bosses	weak	related code 1.00, strength 1.8: callers			001C5C40
 001C5C40	168				unknown	none	no evidence			
@@ -3903,7 +3903,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D1414	104	4			unknown	none	no evidence	src/game/base/memory_stream.cpp	stream_destroy_001D1414	
 001D147C	92				gui	weak	related code 1.00, strength 1.5: callers			
 001D14D8	92				gui	likely	related code 1.00, strength 2.3: callers			
-001D1534	64				unknown	none	no evidence			
+001D1534	64				unknown	none	no evidence	src/game/base/string.cpp	set_section_text_001C5710	
 001D1574	92				gui	weak	related code 1.00, strength 1.8: callers			
 001D15D0	116	8			collision	weak	related code 0.69, strength 1.0: callers			
 001D1644	244	4			collision	weak	related code 0.69, strength 1.0: callers			
@@ -4090,9 +4090,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001DAB60	200	16			sdk	likely	related code 1.00, strength 4.5: neighbors, callers, shared data			
 001DAC28	552	8			sdk	likely	related code 1.00, strength 4.8: shared data, neighbors, callers			
 001DAE50	680	8			sdk	high	same code as A Link Between Worlds 00601AF0			
-001DB0F8	164				unknown	none	no evidence			
-001DB19C	680				unknown	none	no evidence			
-001DB444	680				unknown	none	no evidence			
+001DB0F8	164				unknown	none	no evidence	src/game/engine/blackboard.cpp	get_float_001DB0F8	
+001DB19C	680				unknown	none	no evidence	src/game/engine/blackboard.cpp	set_bool_001DB19C	
+001DB444	680				unknown	none	no evidence	src/game/engine/blackboard.cpp	set_int_001DB444	
 001DB6EC	228	4			game-sound	likely	called only by 00164B60 and what it calls	src/game/base/list.h		
 001DB7D0	336	4			collision	weak	related code 0.68, strength 2.8: callers	src/game/base/list.h		
 001DB920	320				unknown	none	no evidence	src/game/base/list.h	appends_a_key_001DB920	
@@ -4109,7 +4109,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001DC2DC	152				unknown	none	no evidence	src/game/base/list.h		
 001DC374	288	16			collision	weak	related code 0.83, strength 3.2: callers, shared data			
 001DC494	256	12			gui	likely	related code 1.00, strength 3.8: shared data, callers			
-001DC594	380				unknown	none	no evidence			
+001DC594	380				unknown	none	no evidence	src/game/base/pair_list.h	add_section_001A4534 find_section_001C5428	
 001DC710	4				unknown	none	no evidence			
 001DC714	632				unknown	none	no evidence			
 001DC98C	632				unknown	none	no evidence			
@@ -6040,14 +6040,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0024AED4	188				enemies	likely	related code 1.00, strength 3.3: vtable, neighbors			
 0024AF90	108	4			enemies	likely	related code 1.00, strength 3.8: vtable, neighbors, shared data			
 0024AFFC	100	4			enemies	likely	related code 1.00, strength 2.4: callers, neighbors			
-0024B060	612	8			unknown	none	no evidence			
-0024B2C4	248				lua	weak	related code 0.83, strength 2.5: callers, neighbors			
-0024B3BC	100				lua	likely	related code 0.94, strength 2.8: callers			
-0024B420	132				lua	likely	related code 1.00, strength 2.5: callers, neighbors			
+0024B060	612	8			unknown	none	no evidence	src/game/engine/blackboard.cpp	add_package_0024B2C4 set_default_package_0024B420	
+0024B2C4	248				lua	weak	related code 0.83, strength 2.5: callers, neighbors	src/game/engine/blackboard.cpp	add_package_0024B2C4	
+0024B3BC	100				lua	likely	related code 0.94, strength 2.8: callers	src/game/engine/blackboard.cpp	kind_of_value_0024B3BC	
+0024B420	132				lua	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/engine/blackboard.cpp	set_default_package_0024B420	
 0024B4A4	28				lua	likely	related code 0.91, strength 2.8: callers, neighbors			0024B4C0
-0024B4C0	132				unknown	none	no evidence			
-0024B544	136				lua	weak	related code 0.75, strength 1.3: neighbors			
-0024B5CC	376				lua	likely	related code 0.92, strength 2.0: callers, neighbors			
+0024B4C0	132				unknown	none	no evidence	src/game/engine/blackboard.cpp	copy_blackboard_0024B4C0	
+0024B544	136				lua	weak	related code 0.75, strength 1.3: neighbors	src/game/engine/blackboard.cpp	set_all_changed_0024B544	
+0024B5CC	376				lua	likely	related code 0.92, strength 2.0: callers, neighbors	src/game/engine/blackboard.cpp	remove_all_but_0024B5CC	
 0024B744	544	8			lua	weak	related code 0.80, strength 2.8: callers, neighbors			
 0024B964	184				engine	weak	related code 0.78, strength 1.8: callers, neighbors			
 0024BA1C	104				unknown	none	no evidence			
@@ -22363,7 +22363,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006A5358	320	8			lua	weak	related code 0.69, strength 1.8: callers			
 006A5498	400	8			unknown	none	no evidence			
 006A5628	1060	4			world	likely	related code 0.92, strength 2.4: callers			
-006A5A4C	652				unknown	none	no evidence			
+006A5A4C	652				unknown	none	no evidence	src/game/engine/blackboard.cpp	set_int_by_id_006A5A4C	
 006A5CD8	660				world	weak	related code 0.70, strength 2.3: callers, neighbors			
 006A5F6C	240	4			gui	likely	related code 0.88, strength 2.5: callers, neighbors			
 006A605C	156	4			gui	likely	related code 1.00, strength 2.1: callers			

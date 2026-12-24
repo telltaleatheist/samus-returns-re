@@ -1,0 +1,106 @@
+// What the game remembers, by section and name: the profile, the game now, the checkpoint, the last save. docs/blackboards.md.
+#pragma once
+#include <cstdint>
+#include <span>
+
+#include "game/base/named_values.h"
+#include "game/base/ordered_table.h"
+#include "game/base/pair_list.h"
+#include "game/base/string.h"
+#include "game/base/string_id.h"
+
+namespace msr::game {
+
+class Blackboard;
+struct Section;
+
+// Sections that are saved in a file of their own.
+struct SectionPackage {
+    static constexpr uint32_t k3dsSize = 0x58;
+    SectionPackage(Blackboard* its, const StringId& called) : owner(its), name(called), ids(kBuckets) {}
+    static constexpr uint32_t kBuckets = 11;
+
+    Blackboard* owner;                              // +0x00
+    StringId name;                                  // +0x04
+    OrderedTable<uint32_t, uint32_t> ids;           // +0x08, of the sections that belong in it, there or not
+    PairList<uint32_t, Section*> sections;          // +0x38, those that are there
+    bool changed = false;                           // +0x54
+};
+
+struct Section {
+    static constexpr uint32_t k3dsSize = 0x5C;
+    static StringId s_id_name;   // @ 0x00708508, "ID": what a section keeps its own id under
+    Section() = default;
+    explicit Section(const Section& other);         // @ 0x001C5A30: in no package, and without the names (docs/blackboards.md)
+
+    void set_changed();                             // inline at 0x001C5428
+    // Sets the text unless it is there already.
+    void set_text(const StringId& name, const String& text);   // @ 0x001C5710
+
+    SectionPackage* package = nullptr;              // +0x00
+    NamedValues values;                             // +0x04
+    bool changed = false;                           // +0x58
+};
+
+// vtable 0x006CBC20
+class Blackboard {
+ public:
+    static constexpr uint32_t k3dsSize = 0x80;
+
+    Blackboard() = default;                         // @ 0x00114D0C
+    virtual ~Blackboard();                          // @ 0x00114E8C
+    Blackboard(const Blackboard&) = delete;
+    Blackboard& operator=(const Blackboard&) = delete;
+
+    // The section with that id, made if it isn't there. So all that reads or writes a value makes its section, has_value too.
+    Section& section(uint32_t id);                  // @ 0x001C5428
+    bool has_section(uint32_t id) const;            // @ 0x00143368
+    bool has_value(uint32_t id, const StringId& name);          // @ 0x001C53C4
+    // The value's letter (docs/named-values.md), or 'n' when there is none.
+    char kind_of(uint32_t id, const StringId& name);            // @ 0x0024B3BC
+
+    // Set a value, and mark its section and package as changed, unless the value is there already. Nothing is set while locked.
+    void set(uint32_t id, const StringId& name, bool value);              // @ 0x001DB19C
+    void set(uint32_t id, const StringId& name, int32_t value);           // @ 0x001DB444
+    void set(uint32_t id, uint32_t name, int32_t value);                  // @ 0x006A5A4C
+    void set(uint32_t id, const StringId& name, float value);             // inline at 0x0022ACE4
+    void set(uint32_t id, const StringId& name, const String& text);      // inline at 0x00335B40
+    // Bytes are always written, and marked as changed.
+    void set(uint32_t id, const StringId& name, std::span<const uint8_t> bytes);   // @ 0x001BF7F0
+
+    // The value if it is there with that kind. If not, `value` stays as it is and the answer is false.
+    bool get(uint32_t id, const StringId& name, bool* value);             // inline at 0x0022A8AC
+    bool get(uint32_t id, const StringId& name, int32_t* value);          // inline at 0x0022A8AC
+    bool get(uint32_t id, const StringId& name, float* value);            // @ 0x001DB0F8
+    bool get(uint32_t id, const StringId& name, String* value);           // @ 0x001C5670
+
+    void add(uint32_t id, Section* section);        // @ 0x001A4534, which it then owns
+    void remove(uint32_t id);                       // @ 0x001A47A8
+    void remove_all_but(std::span<const uint32_t> ids);                   // @ 0x0024B5CC
+    void clear();                                   // @ 0x001433CC, the packages stay
+    void copy_from(const Blackboard* other);        // @ 0x0024B4C0; null just clears
+    // Takes over the other's sections: all of them, or those that changed there, with or without those that are missing here.
+    enum class Take { kAll, kChangedAndMissing, kChanged };
+    void take_from(const Blackboard* other, Take what);                   // @ 0x001A494C
+    void set_changed();                             // @ 0x0024B544
+
+    // A package is made anew each time, also when there is one of that name.
+    SectionPackage& add_package(const StringId& name, std::span<const uint32_t> ids);   // @ 0x0024B2C4
+    // Where the sections go that no package names. Made if it isn't there.
+    void set_default_package(const StringId& name);  // @ 0x0024B420
+
+ private:
+    SectionPackage& make_package(const StringId& name);   // @ 0x0024B060
+    void remove_at(uint32_t index);                 // @ 0x001A47F8
+    template <class Name, class V>
+    void set_number(uint32_t id, const Name& name, V value);
+
+    PairList<uint32_t, Section*> sections_;         // +0x04
+    OrderedTable<StringId, SectionPackage*> packages_{SectionPackage::kBuckets};   // +0x20
+    SectionPackage* default_package_ = nullptr;     // +0x50
+    String file_{""};                               // +0x54, where it is saved without packages (0x24B744)
+    String ending_{""};                             // +0x68, of its files' names
+    bool locked_ = false;                           // +0x7C
+};
+
+}  // namespace msr::game

@@ -82,7 +82,7 @@ class GameObject {
     // +0x3B4 not kept, 92 bytes: the save or load being done, 0x116CB0
     // +0x410 not kept, 4 bytes: a handle, the camera entity, 0x144CE8
     String m_profile{""};                      // +0x414
-    // +0x428 not kept, 768 bytes: six blackboards, 0x114D0C
+    // +0x428 not kept, 768 bytes: six blackboards (blackboard.h), 0x114D0C
     // +0x728 not kept, 28 bytes: a map of names for a scenario's blackboard section, 0x12DA2C
     // +0x744 not kept, 24 bytes: the fade behind the menus, 0x12BC9C
     // +0x75C not kept, 40 bytes: the first screen fade, 0x1153DC

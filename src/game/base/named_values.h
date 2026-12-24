@@ -15,7 +15,7 @@ class NamedValues {
     struct Entry {
         uint32_t id;       // +0x00, the name's hash
         uint32_t place;    // +0x04, of the value among the values
-        char kind;         // +0x08, 'b', 'f', 'i' or 's' (docs/named-values.md has the others)
+        char kind;         // +0x08, 'b', 'c', 'f', 'i', 's' or 'u' (docs/named-values.md)
     };
 
     // @ 0x0057CA80, 0x00194DDC: made empty, and destroyed.
@@ -32,12 +32,18 @@ class NamedValues {
     void set(const StringId& name, float value);              // @ 0x001DCE6C
     void set(const StringId& name, const char* text);         // @ 0x001F7B8C
 
+    void set(const StringId& name, const uint8_t* bytes, uint32_t count);   // inline at 0x001BF7F0
+    void set_hash(uint32_t id, uint32_t value);               // inline at 0x001C5428
+
     // The value of that name if it is there with that kind. If not, `value` stays as it is and the answer is false.
     bool get(uint32_t id, bool* value);                       // these four inline in 0x0013A868 and many more
     bool get(uint32_t id, int32_t* value);
     bool get(uint32_t id, float* value);
     bool get(uint32_t id, String* value);
     bool get_number(const StringId& name, float* value);      // @ 0x001D988C: a float, or an int made one
+
+    // Copies the other's values into this one, which has none, but not its names.
+    void copy_values(const NamedValues& other);               // inline at 0x001C5A30
 
     const List<Entry>& entries() const { return entries_; }
     const List<StringId>& names() const { return names_; }    // of those set by a StringId

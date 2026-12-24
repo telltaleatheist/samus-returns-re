@@ -104,6 +104,7 @@ add_library(msr_game STATIC
   src/game/behavior/base_condition.cpp
   src/game/behavior/target_distance_condition.cpp
   src/game/combat/damage_source.cpp
+  src/game/engine/blackboard.cpp
   src/game/engine/easing.cpp
   src/game/engine/frame.cpp
   src/game/engine/frame_counts.cpp

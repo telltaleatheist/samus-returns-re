@@ -272,7 +272,7 @@ class Layouts:
         lines += ["    {}};", "static const uint32_t harness_base_list[] = {"]
         lines += [f"    harness_base<::{c.name}, ::{base.name}>()," for c in self._order for base, _ in c.bases]
         lines += ["    0};", "static const HarnessMember harness_member_list[] = {"]
-        lines += [f"    harness_member<decltype(::{c.name}::{name})>(offsetof(::{c.name}, {name}))," for c in self._order for name, _, _ in c.members]
+        lines += [f"    harness_member<decltype(::{c.name}::{name})>(__builtin_offsetof(::{c.name}, {name}))," for c in self._order for name, _, _ in c.members]
         lines += ["    {}};", "static const HarnessGlobal harness_global_list[] = {"]
         lines += [f"    {{harness_member<decltype(::{g.name})>(0), &::{g.name}}}," for g in self.globals.values()]
         lines += ["    {}};"]

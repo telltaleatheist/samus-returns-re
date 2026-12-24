@@ -25,7 +25,7 @@ tables. Ours is `NamedValues` in `src/game/base/named_values.h`. The names of th
 | `u` | a number without a sign, as a name's hash (0x1C5428) | 4 |
 | `c` | bytes, after their count (0x1BF7F0) | 4 and up |
 
-Ours has the first four. I saw the last two only where blackboards and saves use them (0x211D4C reads all six from a file).
+I saw the last two only where blackboards and saves use them (0x211D4C reads all six from a file). Nothing hands them to a widget.
 
 ## Quirks, kept
 
@@ -43,8 +43,7 @@ Reading a text of 256 characters goes on into what lies behind it in the origina
 - **Widgets:** 0x18CE4C and 0x4A6D68 go through a table and hand each value to the widget's own function for its kind (0x13A868): vtable +0x44 for
   `b`, +0x48 for `i`, +0x4C for `f`, +0x50 for `s`. `u` and `c` are passed over. When any of them answers yes, +0x58 is called at the end.
   0x4A567C puts a widget's property into one, by its hash.
-- **Blackboards:** 0x1DB19C and 0x1DB444 set a value in a section: a table with 4 bytes before it and a mark after it that says it changed. If the
-  value is there already and the same, nothing is written. Not ported yet.
+- **Blackboards:** each of a blackboard's sections is one, with a mark that says it changed ([blackboards.md](blackboards.md)).
 
 ## Tests
 

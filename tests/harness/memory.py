@@ -55,10 +55,10 @@ class Array(Object):
 
 
 class Pointers(Array):
-    """Pointers one after another."""
+    """Pointers one after another. of: the class they point to, for a test whose function puts a new object among them."""
 
-    def __init__(self, values):
-        self.type, self.rows = Plain("pointers", "p"), [{"": value} for value in values]
+    def __init__(self, values, of=None):
+        self.type, self.of, self.rows = Plain("pointers", "p"), of, [{"": value} for value in values]
 
 
 class Name(Object):
@@ -151,6 +151,8 @@ class Memory:
             item = _Item(source, g.name, g.address, g.size, g.native, g.native_size, g.type, g.leaves, g.size, g.native_size)
         elif isinstance(source, Object):
             c = source.type if isinstance(source.type, Plain) else self.layouts.find(source.type)
+            if getattr(source, "of", None):
+                c = Plain("pointers", "p", self.layouts.find(source.of))
             size, native = c.size * len(source.rows), c.native_size * len(source.rows)
             item = _Item(source, c.name, _aligned(self._top, 32), size, self._room(native), native, c, c.leaves, c.size, c.native_size)
         else:

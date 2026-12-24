@@ -20,6 +20,7 @@ class MemoryStream {
     bool move_to(uint32_t place);                            // @ 0x001D1240
     // Both answer how many bytes. Reading past the end gives what there is.
     uint32_t write(const void* bytes, uint32_t count);       // @ 0x001D1378
+    uint32_t write(const MemoryStream& other) { return write(other.data_, other.size_); }   // all of it: 0x1E4CD4 at 0x1C5B64
     uint32_t fill(uint8_t value, uint32_t count);            // @ 0x001E4C84
     uint32_t read(void* out, uint32_t count);                // @ 0x00191854
     // Up to a 0 or kText characters, whichever comes first. `out` has room for one more, which is always 0.
