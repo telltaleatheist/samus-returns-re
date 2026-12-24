@@ -138,8 +138,8 @@ deterministic and never more than one step, so it should be left alone, not "fix
 
 ## Does ALBW's clock fit?
 
-**Clock at the game's own wait: yes.** 0x156450 is the only frame limiter, once per loop, after the draw. Our wait goes there and replaces both
-the vblank wait and the 33 ms sleep. The 33 ms itself must go: a 33 ms rule and 33.33 ms steps would drift apart. The loading thread has
+**Clock at the game's own wait: yes.** 0x156450 is the only frame limiter, once per loop, after the draw. Our wait replaces both
+the vblank wait and the 33 ms sleep; it stands at the head of the loop, so that frames that draw nothing are paced too (docs/main-loop.md). The 33 ms itself must go: a 33 ms rule and 33.33 ms steps would drift apart. The loading thread has
 its own wait (60 ms) and needs separate handling.
 
 **Time counted from steps, never wall time: yes.** All game time comes through 0x19E1E8, one of a few places that read the system

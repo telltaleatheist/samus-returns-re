@@ -62,14 +62,28 @@ else()
   endif()
 endif()
 
+# What the game's code asks of the PC's side, and the pacing of its steps: no SDL in here.
+add_library(msr_clock STATIC
+  src/platform/clock/step_pacer.cpp
+  src/platform/clock/step_wait.cpp
+  src/platform/clock/system_tick.cpp
+  src/platform/system/close_request.cpp)
+target_include_directories(msr_clock PUBLIC src)
+
 # The game's code, decompiled by hand.
 add_library(msr_game STATIC
   src/crt/c_string.cpp
   src/crt/random.cpp
   src/game/base/string_id.cpp
-  src/game/lua/lua_state.cpp)
+  src/game/engine/frame.cpp
+  src/game/engine/frame_steps.cpp
+  src/game/engine/game_clock.cpp
+  src/game/engine/main_loop.cpp
+  src/game/engine/system_steps.cpp
+  src/game/lua/lua_state.cpp
+  src/game/lua/script_garbage.cpp)
 target_include_directories(msr_game PUBLIC src)
-target_link_libraries(msr_game PUBLIC msr_lua)
+target_link_libraries(msr_game PUBLIC msr_lua msr_clock)
 
 add_library(msr_platform STATIC
   src/platform/fs/folders.cpp
@@ -90,12 +104,16 @@ add_library(msr_data STATIC
 target_include_directories(msr_data PUBLIC src)
 target_link_libraries(msr_data PUBLIC msr_game)
 
-add_executable(msr_native src/app/main.cpp)
+add_executable(msr_native src/app/main.cpp src/app/run_game.cpp)
 target_link_libraries(msr_native PRIVATE msr_data msr_platform)
 
 # Test programs, built by the ledger when it needs them (docs/testing.md).
 add_executable(sha1_test EXCLUDE_FROM_ALL tests/fs/sha1_test.cpp)
 target_link_libraries(sha1_test PRIVATE msr_platform)
+add_executable(step_pacer_test EXCLUDE_FROM_ALL tests/engine/step_pacer_test.cpp)
+target_link_libraries(step_pacer_test PRIVATE msr_clock)
+add_executable(loop_order_probe EXCLUDE_FROM_ALL tests/engine/loop_order_probe.cpp)
+target_link_libraries(loop_order_probe PRIVATE msr_game)
 add_executable(file_devices_test EXCLUDE_FROM_ALL tests/file/file_devices_test.cpp)
 target_link_libraries(file_devices_test PRIVATE msr_data msr_platform)
 

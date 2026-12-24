@@ -80,7 +80,7 @@ class MadeUpDumps(Program):
         self.assertIn("I need your own copy", err)
 
     def test_arguments(self):
-        for args, word in ((["--dunp", "x"], '"--dunp"'), (["--dump"], "--dump needs")):
+        for args, word in ((["--dunp", "x"], '"--dunp"'), (["--dump"], "--dump needs"), (["--frames", "0"], '"0"'), (["--frames", "9x"], '"9x"')):
             code, _, err = self.run_program(*args)
             self.assertEqual(code, 2)
             self.assertIn(word, err)
@@ -154,6 +154,11 @@ class RealDump(Program):
                 self.assertEqual(self.settings.read_text("utf-8").count("[game]"), 1)
                 code, out, err = self.run_program()
                 self.assertEqual((code, err), (0, ""))
+
+    def test_the_loop_runs_and_ends(self):
+        code, out, err = self.run_program("--dump", os.environ["MSR_DUMP"], "--frames", "45")
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn("ran 45 times: 1.500 seconds of game time", out)
 
 
 if __name__ == "__main__":

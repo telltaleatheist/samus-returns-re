@@ -1,12 +1,15 @@
 ﻿key,context,en
-app.usage,"Printed by --help and after a wrong argument. The words after -- are typed as they are: don't translate them.","Usage: msr_native [--dump <file>] [--write-dir <folder>]
+app.usage,"Printed by --help and after a wrong argument. The words after -- are typed as they are: don't translate them.","Usage: msr_native [--dump <file>] [--write-dir <folder>] [--frames <count>]
 
   --dump <file>          Your own decrypted dump of Metroid: Samus Returns (.3ds, .cci, .cxi or .cia). It is remembered.
   --write-dir <folder>   Keep settings in this folder instead of your user folder.
   --file <name>          Open one of the game's files by its name and say how long it is.
+  --frames <count>       For developers: run the game's loop this many times, without a window, then stop.
   --help                 Show this."
 app.bad_argument,{argument} is what was typed.,"I don't know what to do with ""{argument}""."
-app.missing_value,{argument} is an option typed with nothing after it.,"{argument} needs a file or folder after it."
+app.missing_value,{argument} is an option typed with nothing after it.,"{argument} needs a value after it."
+app.bad_frames,{value} is what was typed.,"--frames needs a whole number from 1 up, not ""{value}""."
+app.frames_done,{frames} is a whole number; {seconds} has three decimals.,"The game's loop ran {frames} times: {seconds} seconds of game time."
 folder.not_made,{folder} is a path; {detail} is the system's own words.,"The folder for your settings can't be made: {folder} ({detail})"
 folder.user_forbidden,Only developers see this: a test run forgot to name a folder. The capitals are names: don't translate them.,"MSR_NO_USER_FOLDERS is set, so your user folder is left alone. Name a folder with --write-dir or MSR_WRITE_DIR."
 settings.unreadable,{file} is the settings file's path.,"The settings file can't be read, so the defaults are used: {file}"

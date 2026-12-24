@@ -1,0 +1,5 @@
+"""The main loop's tests that are programs of their own."""
+from harness.program import program
+
+program("step_pacer", target="step_pacer_test")
+program("loop_order", target="loop_order_probe", script="tests/engine/loop_order.py", files=["tests/harness/original.py"], needs=["MSR_CODE_BIN"])

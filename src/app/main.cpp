@@ -1,16 +1,20 @@
 // The program: finds the player's own dump of the game (--dump, or the one settings.toml remembers), checks that its
 // code is the release this program was made from, starts the game's file devices on it, and says so. With --file it opens
-// one of the game's files by name and says how long it is. It opens no window. docs/build.md says how to run it.
+// one of the game's files by name and says how long it is; with --frames it runs the game's loop that many times. It opens
+// no window. docs/build.md says how to run it.
 // Exit codes: 0 the dump is right, 1 it isn't or something failed, 2 the arguments make no sense.
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>   // on Windows, main's arguments as UTF-8
 
+#include <charconv>
+#include <cstdint>
 #include <cstdio>
 #include <filesystem>
 #include <string>
 #include <system_error>
 #include <vector>
 
+#include "app/run_game.h"
 #include "game/file/pack_manager.h"
 #include "platform/fs/folders.h"
 #include "platform/fs/game_code.h"
@@ -24,6 +28,8 @@ struct Arguments {
     std::string dump;
     std::string write_dir;
     std::string file;
+    std::string frames;
+    uint32_t frame_count = 0;   // 0: the loop isn't run
     bool help = false;
 };
 
@@ -34,7 +40,8 @@ bool read_arguments(int argc, char** argv, Arguments* out, msr::Message* why) {
             out->help = true;
             continue;
         }
-        std::string* value = name == "--dump" ? &out->dump : name == "--write-dir" ? &out->write_dir : name == "--file" ? &out->file : nullptr;
+        std::string* value = name == "--dump" ? &out->dump : name == "--write-dir" ? &out->write_dir : name == "--file" ? &out->file
+                             : name == "--frames" ? &out->frames : nullptr;
         if (!value) {
             *why = {"app.bad_argument", {{"argument", name}}};
             return false;
@@ -44,6 +51,14 @@ bool read_arguments(int argc, char** argv, Arguments* out, msr::Message* why) {
             return false;
         }
         *value = argv[++i];
+    }
+    if (!out->frames.empty()) {
+        const char* end = out->frames.data() + out->frames.size();
+        const auto [stopped, error] = std::from_chars(out->frames.data(), end, out->frame_count);
+        if (error != std::errc() || stopped != end || out->frame_count == 0) {
+            *why = {"app.bad_frames", {{"value", out->frames}}};
+            return false;
+        }
     }
     return true;
 }
@@ -130,6 +145,12 @@ int main(int argc, char** argv) {
             return 1;
         }
         say(stdout, {"files.opened", {{"name", arguments.file}, {"size", std::to_string(file->bytes().size())}}});
+    }
+    if (arguments.frame_count) {
+        const msr::RunResult ran = msr::run_game(arguments.frame_count);
+        char seconds[32];
+        std::snprintf(seconds, sizeof seconds, "%.3f", static_cast<double>(ran.game_seconds));
+        say(stdout, {"app.frames_done", {{"frames", std::to_string(ran.frames)}, {"seconds", seconds}}});
     }
     return 0;
 }
