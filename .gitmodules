@@ -1,0 +1,3 @@
+[submodule "extern/re-kit"]
+	path = extern/re-kit
+	url = https://github.com/telltaleatheist/re-kit.git

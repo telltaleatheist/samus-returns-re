@@ -6,7 +6,8 @@ original did, with no emulator and no recompiled machine code. Graphics, sound a
 renderer, the game plays on one screen with a controller, and the touch screen's map and menus become part of the
 view.
 
-**Status: research.** Nothing is playable yet.
+**Status: research.** Nothing is playable yet. The program so far opens your dump of the game and checks that it is the right
+release: [docs/build.md](docs/build.md) says how to build and run it.
 
 ## You need your own game
 

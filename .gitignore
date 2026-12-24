@@ -11,3 +11,6 @@ romfs/
 # Builds
 build/
 build-*/
+
+# Python
+__pycache__/

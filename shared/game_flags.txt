@@ -1,0 +1,8 @@
+# The compiler flags that decide what the game's arithmetic computes, one per line. CMakeLists.txt gives them to every
+# file it builds, and a test that builds a source by itself reads them from here, so both compute the same.
+# docs/build.md, "Arithmetic".
+#
+# A multiply and an add round as two steps, as the 3DS's do: never joined into one fused multiply-add.
+-ffp-contract=off
+# No reordering, and NaN and infinity mean what they are.
+-fno-fast-math

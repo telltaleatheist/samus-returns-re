@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""The program run on made-up dumps and settings files: what it refuses, what it says, what it remembers.
+
+    MSR_PROGRAM=build/msr_native [MSR_DUMP=<your own dump>] python3 tests/app/test_open_dump.py
+
+MSR_DUMP is only read. Without it the tests that need the real game are skipped."""
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+import made_up_dump
+
+PROGRAM = os.path.abspath(os.environ["MSR_PROGRAM"])
+REAL_DUMP = os.environ.get("MSR_DUMP")
+TITLE, PRODUCT, CODE_SIZE = 0x00040000001BB200, b"CTR-P-A9AE", 6754304
+
+
+class OpenDump(unittest.TestCase):
+    def setUp(self):
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.scratch = Path(scratch.name)
+        self.folder = self.scratch / "player é"   # a user name outside ASCII
+        self.settings = self.folder / "settings.toml"
+
+    def run_program(self, *args, write_dir=True):
+        env = dict(os.environ, MSR_NO_USER_FOLDERS="1", SDL_VIDEO_DRIVER="dummy", SDL_AUDIO_DRIVER="dummy")
+        env.pop("MSR_WRITE_DIR", None)
+        where = ["--write-dir", str(self.folder)] if write_dir else []
+        done = subprocess.run([PROGRAM, *where, *map(str, args)], env=env, capture_output=True, timeout=60)
+        return done.returncode, done.stdout.decode("utf-8"), done.stderr.decode("utf-8")
+
+    def made_up(self, *args, **kwargs):
+        path = self.scratch / "made up ü.3ds"
+        path.write_bytes(made_up_dump.make(*args, **kwargs))
+        return path
+
+    def refused(self, dump, *words):
+        code, out, err = self.run_program("--dump", dump)
+        self.assertEqual((code, out), (1, ""), err)
+        for word in (str(dump), *words):
+            self.assertIn(word, err)
+        self.assertIn("dump = ''", self.settings.read_text("utf-8"))   # a refused dump is not remembered
+
+    def write_settings(self, text):
+        self.folder.mkdir()
+        self.settings.write_bytes(text.encode("utf-8"))
+
+    def test_another_game(self):
+        self.refused(self.made_up(b"not a game", 0x0004000000FF1200, b"CTR-P-TESP"),
+                     "different game", "CTR-P-TESP", "Europe", "0004000000FF1200", "CTR-P-A9AE", "00040000001BB200")
+
+    def test_a_product_code_is_never_printed_raw(self):
+        self.refused(self.made_up(b"not a game", 0x0004000000FF1200, b"CTR\x1b[2JX"), "CTR?[2JX")
+
+    def test_right_title_wrong_size(self):
+        self.refused(self.made_up(b"not the code", TITLE, PRODUCT), "isn't the original version 0")
+
+    def test_right_title_and_size_wrong_bytes(self):
+        self.refused(self.made_up(bytes(CODE_SIZE), TITLE, PRODUCT), "isn't the original version 0")
+
+    def test_no_code(self):
+        self.refused(self.made_up(None, TITLE, PRODUCT), "game's code can't be read")
+
+    def test_encrypted(self):
+        self.refused(self.made_up(b"not a game", TITLE, PRODUCT, encrypted=True), "This dump is encrypted, or damaged: ", "GodMode9")
+
+    def test_not_a_dump(self):
+        path = self.scratch / "notes.txt"
+        path.write_text("hello " * 200)
+        self.refused(path, "can't be read as a 3DS game")
+
+    def test_missing_file(self):
+        self.refused(self.scratch / "gone.3ds", "can't be read as a 3DS game")
+
+    def test_no_dump_chosen(self):
+        code, _, err = self.run_program()
+        self.assertEqual(code, 1)
+        self.assertIn("I need your own copy", err)
+
+    def test_arguments(self):
+        for args, word in ((["--dunp", "x"], '"--dunp"'), (["--dump"], "--dump needs")):
+            code, _, err = self.run_program(*args)
+            self.assertEqual(code, 2)
+            self.assertIn(word, err)
+            self.assertIn("Usage:", err)
+        code, out, _ = self.run_program("--help")
+        self.assertEqual(code, 0)
+        self.assertIn("Usage:", out)
+        self.assertFalse(self.folder.exists())
+
+    def test_user_folder_is_refused_in_tests(self):
+        code, _, err = self.run_program(write_dir=False)
+        self.assertEqual(code, 1)
+        self.assertIn("MSR_NO_USER_FOLDERS", err)
+
+    def test_settings_mistakes_are_named_and_skipped(self):
+        self.write_settings('\ufeff[game]\nspeed = 2\nwhat\ndump = "C:\\Games\\a.3ds"\ndump = \'b\'\n[video]\nsize = 1\n')
+        _, _, err = self.run_program()
+        for words in ("line 2: there is no setting called game.speed", "line 3: not understood", "line 4: game.dump needs text",
+                      "line 5: game.dump is set twice", "line 7: there is no setting called video.size", "I need your own copy"):
+            self.assertIn(words, err)
+
+    def test_the_remembered_dump_is_used(self):
+        for text in ("dump = 'C:\\new\\{gone}.3ds'  # mine", 'dump = "C:\\\\new\\\\{gone}.3ds"'):
+            with self.subTest(text):
+                if not self.folder.exists():
+                    self.write_settings("")
+                self.settings.write_text("[game]\r\n" + text + "\r\n", "utf-8", newline="")
+                code, _, err = self.run_program()
+                self.assertEqual(code, 1)
+                self.assertIn("C:\\new\\{gone}.3ds", err)
+                self.assertNotIn("settings.toml", err)
+
+    @unittest.skipUnless(REAL_DUMP, "MSR_DUMP isn't set")
+    def test_the_real_dump_is_remembered(self):
+        first = "# my notes\r\n[other]\r\ndump = 'theirs'\r\n[game]\r\n  dump = 'old'  # mine\r\n"
+        self.write_settings(first)
+        dump = self.scratch / "Sam's \"copy\".3ds"
+        dump.symlink_to(os.path.abspath(REAL_DUMP))
+        code, out, err = self.run_program("--dump", dump)
+        self.assertEqual(code, 0, err)
+        self.assertIn("its code is right: " + str(dump), out)
+        kept = str(dump).replace('"', '\\"')
+        self.assertEqual(self.settings.read_bytes().decode("utf-8"), first.replace("'old'", f'"{kept}"'))
+        code, out, err = self.run_program()
+        self.assertEqual(code, 0, err)
+        self.assertNotIn("from now on", out)
+
+    @unittest.skipUnless(REAL_DUMP, "MSR_DUMP isn't set")
+    def test_the_real_dump_is_remembered_in_a_new_or_bare_file(self):
+        for text in (None, "[game]\n", "# nothing here\n"):
+            with self.subTest(text):
+                if text is not None:
+                    self.settings.write_text(text, "utf-8")
+                code, out, err = self.run_program("--dump", REAL_DUMP)
+                self.assertEqual((code, err), (0, ""))
+                self.assertIn("from now on", out)
+                self.assertEqual(self.settings.read_text("utf-8").count("[game]"), 1)
+                code, out, err = self.run_program()
+                self.assertEqual((code, err), (0, ""))
+
+
+if __name__ == "__main__":
+    unittest.main()
