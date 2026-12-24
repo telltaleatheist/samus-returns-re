@@ -1,0 +1,65 @@
+# Arithmetic: what to write so the numbers come out as on the 3DS
+
+The game's floats are single precision on the ARM11's VFP. A PC computes most of it the same way once its thread is in the
+right mode; `src/crt/arm_float.h` has the rest. Every line below is tested against the original's own instruction
+(`tests/crt/test_arm_float.py`), special values, NaN and denormals included.
+
+## The mode
+
+The game's threads run with FPSCR 0x03000000: denormals count as zero going in and coming out, every NaN made is
+0x7FC00000, rounding is to nearest, nothing traps. It is set at 0x00142210, by the only ARM instruction in the text that
+writes FPSCR.
+
+**Every thread that runs the game's code calls `set_game_float_mode()` first.** Whether a new thread inherits the mode
+depends on the system, so set it in each. A thread that runs only our own code (SDL's audio callback) doesn't need it.
+
+## What to use
+
+| The original | Write |
+|---|---|
+| `vcvt.s32.f32` | `to_s32(x)`: toward zero, the nearest limit when out of range, 0 for a NaN |
+| `vcvt.u32.f32` | `to_u32(x)`: the same, 0 for negatives |
+| either, then `sxth`, `uxth`, `strb` ... | the 32-bit one, then the integer cast: `static_cast<int16_t>(to_s32(x))` |
+| `vcvt.f64.f32`, `vcvt.f32.f64` | `to_f64(x)`, `to_f32(x)` |
+| `vcvt.f32.s32`, `vcvt.f32.u32` | `static_cast<float>(i)`, with the right sign |
+| `vadd`, `vsub`, `vmul`, `vdiv`, `vsqrt` | `+ - * /`, `std::sqrt` |
+| `vmla d, n, m` | `d + n * m`: two roundings, which `-ffp-contract=off` keeps |
+| `vmls`, `vnmls`, `vnmul` | `d - n * m`, `n * m - d`, `-(n * m)` |
+| `cmp` on a float's bits (`vmov r0, s0`) | the same compare on `std::bit_cast<int32_t>(x)`, or `uint32_t` when it is unsigned |
+
+Never a plain cast from a float to an integer: C++ leaves out-of-range values and NaN undefined, and an x86-64 gives
+0x80000000 for all of them. The build stops on an implicit one.
+
+**A division by a constant** may be a `vmul` by the reciprocal in the original. The two differ in the last place, so write
+what the instructions do.
+
+## Compares
+
+After `vcmpe` or `vcmp`, the condition decides what a NaN on either side does, and the compiler used both kinds:
+
+| Condition | Write | With a NaN |
+|---|---|---|
+| `eq`, `gt`, `ge`, `mi`, `lo`, `ls` | `==`, `>`, `>=`, `<`, `<`, `<=` | false |
+| `ne` | `!=` | true |
+| `lt`, `le`, `hi`, `hs` (`pl`) | `lt_or_nan`, `le_or_nan`, `gt_or_nan`, `ge_or_nan` | true |
+
+Mind the direction of a branch: `blt` over a block means the block runs when `a >= b`, and not for a NaN.
+
+## NaN
+
+A NaN made on the 3DS is always 0x7FC00000. An x86-64 keeps the payload of the one that went in, and makes 0xFFC00000 of
+its own. Compares, conversions and further arithmetic can't tell them apart, so most code needs nothing. **Where the bits
+can be seen, pass the result of the arithmetic through `canonical()`**: a bit compare, a value written to a save, a
+function whose result or object a test compares.
+
+- Only the result of arithmetic. A float that is loaded, moved, negated (`vneg`) or made positive (`vabs`) keeps its bits
+  on the 3DS too.
+- `vnmul` negates after the product: `-canonical(n * m)`.
+- `canonical` tests the bits. Don't write `x != x ? nan : x` in its place: clang 21 removes that after a square root,
+  because it holds all NaNs to be equal.
+
+## One difference we accept
+
+The 3DS and ARM64 flush a result to zero when it is too small before rounding; an x86-64 decides after. So a product that
+falls short of the smallest normal float by less than half its last place is 0 on the 3DS and that smallest float on an
+x86-64. Only a product can land there; the double to float conversion could too, and `to_f32` handles it.

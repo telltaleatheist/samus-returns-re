@@ -45,6 +45,8 @@ The tests: docs/testing.md.
 
 ## Arithmetic
 
+What to write for each of the original's instructions is in docs/arm-arithmetic.md.
+
 The original's numbers have to come out the same on every machine, so the build fixes how arithmetic is compiled:
 
 - **`shared/game_flags.txt`** holds the flags that decide what is computed: no fused multiply-add, no fast math. Every

@@ -21,6 +21,17 @@ def compiler():
     return [os.environ.get("CXX", "c++"), f"-std=c++{standard}", "-O2", *flags, "-fPIC", "-I", "src"]
 
 
+# Every library can put its thread in the game's float mode and back. Python calls these around the test's function, so no
+# compiler can move arithmetic across the switch.
+MODE = """
+#include <cfenv>
+#include "crt/arm_float.h"
+static std::fenv_t harness_mode;
+extern "C" void harness_enter() { std::fegetenv(&harness_mode); msr::crt::set_game_float_mode(); }
+extern "C" void harness_leave() { std::fesetenv(&harness_mode); }
+"""
+
+
 def _stamp(command, files):
     version = subprocess.run([command[0], "--version"], capture_output=True).stdout
     h = hashlib.sha256(repr(command).encode() + version)
@@ -35,6 +46,7 @@ def library(name, sources, glue):
     folder = BUILD / name
     folder.mkdir(parents=True, exist_ok=True)
     glue_file, out, record = folder / "glue.cpp", folder / "ours.so", folder / "built_from.json"
+    glue += MODE
     if not glue_file.exists() or glue_file.read_text() != glue:
         glue_file.write_text(glue)
     command, parts = compiler(), [str(glue_file.relative_to(ROOT)), *sources]
@@ -61,13 +73,54 @@ def library(name, sources, glue):
     return out
 
 
+# Subclasses, because ctypes would turn a plain c_float into a Python number and lose a NaN's bits.
+class _F32(ctypes.c_float):
+    pass
+
+
+class _F64(ctypes.c_double):
+    pass
+
+
+class _F32x2(ctypes.Structure):
+    _fields_ = [("v", ctypes.c_float * 2)]
+
+
+class _F32x3(ctypes.Structure):
+    _fields_ = [("v", ctypes.c_float * 3)]
+
+
+class _F32x4(ctypes.Structure):
+    _fields_ = [("v", ctypes.c_float * 4)]
+
+
+TYPES = {"u32": ctypes.c_uint32, "u64": ctypes.c_uint64, "pointer": ctypes.c_void_p, "f32": _F32, "f64": _F64,
+         "f32x2": _F32x2, "f32x3": _F32x3, "f32x4": _F32x4}
+
+
+class Function:
+    """The library's function `ours`, called in the game's float mode. Values go in and come out as integers: a float as
+    its bits, two to four floats as one long integer, the first lowest."""
+
+    def __init__(self, path, takes, returns="u64"):
+        library = ctypes.CDLL(str(path))
+        self._enter, self._leave, self._function = library.harness_enter, library.harness_leave, library.ours
+        self._takes = [TYPES[kind] for kind in takes]
+        self._function.argtypes, self._function.restype = self._takes, TYPES[returns]
+
+    def __call__(self, *values):
+        given = [kind.from_buffer_copy(value.to_bytes(ctypes.sizeof(kind), "little")) for kind, value in zip(self._takes, values)]
+        self._enter()
+        result = self._function(*given)
+        self._leave()
+        return result if isinstance(result, int) else int.from_bytes(bytes(result), "little")
+
+
 class Ours:
     """The test's function, called on memory laid out as the original's is."""
 
     def __init__(self, path, takes):
-        self._function = ctypes.CDLL(str(path)).ours
-        self._function.restype = ctypes.c_uint64
-        self._function.argtypes = [ctypes.c_void_p if kind == "pointer" else ctypes.c_uint32 for kind in takes]
+        self._takes, self._function = takes, Function(path, takes)
 
     def call(self, arguments, memory):
         """`arguments` are integers, or offsets into `memory` where the function takes a pointer (None: a null one).
@@ -75,7 +128,5 @@ class Ours:
         room = ctypes.create_string_buffer(len(memory) + 64)
         base = -(-ctypes.addressof(room) // 64) * 64   # aligned at least as the original's memory is
         ctypes.memmove(base, bytes(memory), len(memory))
-        pointers = [a if kind is ctypes.c_uint32 else None if a is None else base + a
-                    for a, kind in zip(arguments, self._function.argtypes)]
-        value = self._function(*pointers)
+        value = self._function(*[a if kind == "u32" else 0 if a is None else base + a for a, kind in zip(arguments, self._takes)])
         return value, base, ctypes.string_at(base, len(memory))

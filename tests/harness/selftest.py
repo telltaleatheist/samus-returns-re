@@ -50,7 +50,7 @@ class Scratch(unittest.TestCase):
         cls.scratch = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.scratch.cleanup)
         cls.root = Path(cls.scratch.name).resolve()
-        for file in ["tools/test_ledger.py", "shared/game_flags.txt", "CMakeLists.txt",
+        for file in ["tools/test_ledger.py", "shared/game_flags.txt", "CMakeLists.txt", "src/crt/arm_float.h",
                      *(f"tests/harness/{f.name}" for f in (ROOT / "tests/harness").glob("*.py") if f.name != "test_harness.py")]:
             (cls.root / file).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(ROOT / file, cls.root / file)

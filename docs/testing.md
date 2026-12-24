@@ -53,6 +53,9 @@ If none of the three changed, the comparison can't come out differently. So a fu
 rewritten that still answers the same, a comment, a new case in another test, or a change to the ledger make nothing due.
 To know our answers, `status` builds our side and runs it, which is quick; it never starts the emulator.
 
+**An instruction test** (`tests/harness/instructions.py`) has the same three parts, and that file counts with
+`original.py`.
+
 **A program test** (`tests/harness/program.py`) counts the built program byte for byte, which comments and unlinked code
 don't reach, and the code of its Python script. Files it lists count too: Python by its code, C++ by what the preprocessor
 makes of it, headers included. What it reads and doesn't list isn't counted, so list it.
@@ -87,9 +90,19 @@ def strlen_002FD694(rng):
   empty, one, each alignment, the largest, the values its own code treats apart.
 - **Break it.** Change our function so that it is wrong, see the test fail, put it back.
 
-What the harness can't do yet: float arguments and results, memory that holds pointers, functions that call the game's
+What a differential test can't do yet: float arguments and results, memory that holds pointers, functions that call the game's
 allocator or intern a name, and functions that write the game's own data. A test that runs into one fails and says so.
 `tests/data/test_packs.py` answers the allocator and the names for itself.
+
+## Adding an instruction test
+
+For arithmetic, a helper is checked against the original's instruction itself, run where it stands in `code.bin`.
+`tests/crt/test_arm_float.py` has them all: `@instructions(address, "the instructions", takes={"s0": "f32"},
+gives={"s1": "u32"}, glue=...)`, and cases that are tuples of values. `harness.floats` draws the floats: `SPECIAL` holds
+the ones that go wrong (zeros, denormals, limits, NaNs), and `bits(0x7FA00000)` names one by its bits. Results are
+compared by their bits.
+
+Our function always runs in the game's float mode, whatever kind the test is.
 
 ## Adding a program test
 
