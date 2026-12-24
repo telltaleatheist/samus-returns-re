@@ -28,6 +28,8 @@ class Class:
     def __init__(self, row):
         self.name, self.line, self.vtable, self.size = row["name"], row["line"], row["vtable"], row["size"]
         self.bases, self.members = row["bases"], row["members"]   # [(name, 3DS offset)], [(name, 3DS offset, line)]
+        self.further = {int(k): v for k, v in row["further"].items()}   # its bases' further vtables: {3DS offset: address}
+        self.vtables = {}                  # every one of them, at last: {3DS offset: (address there, address here)}
         self.unkept = row["unkept"]        # [(3DS offset, bytes)]: what the original has there and ours says it doesn't
         self.leaves = None                 # see _open
         self.native_size = self.native_vtable = None
@@ -133,7 +135,8 @@ class _Tree:
         while self._text(row["file"], line - 1).lstrip().startswith("//"):
             line -= 1
             above.append(self._text(row["file"], line))
-        vtable = re.search(r"\bvtable (?:at |@ )?0x([0-9A-Fa-f]{8})\b", " ".join(reversed(above)))
+        vtable = re.search(r"\bvtable 0x([0-9A-Fa-f]{8})\b((?:, \+0x[0-9A-Fa-f]+ 0x[0-9A-Fa-f]{8}\b)*)", " ".join(reversed(above)))
+        row["further"] = {int(at, 16): int(address, 16) for at, address in re.findall(r"\+0x(\w+) 0x(\w+)", vtable[2])} if vtable else {}
         row["vtable"] = int(vtable[1], 16) if vtable else None
         offsets = [re.search(r"\+0x([0-9A-Fa-f]+)\b", self._comment(place)) for _, place, _ in row["fields"]]
         row["placed"] = bool(vtable or row["size"] is not None or any(offsets) or any(self._placed(base) for base, _ in row["bases"]))
@@ -188,7 +191,7 @@ def _read(glue_file, folder):
     tree = _Tree(glue_file)
     done = subprocess.run([*native.compiler(), "-MM", str(glue_file)], cwd=ROOT, capture_output=True, text=True)
     files = done.stdout.replace("\\\n", " ").split(": ", 1)[1].split()
-    classes = [{k: row[k] for k in ("name", "line", "vtable", "size", "bases", "members", "unkept")} for row in tree.classes.values() if row["placed"]]
+    classes = [{k: row[k] for k in ("name", "line", "vtable", "size", "bases", "members", "unkept", "further")} for row in tree.classes.values() if row["placed"]]
     record.write_text(json.dumps({"stamp": native.stamp(["clang"], [__file__, *files]), "files": files, "classes": classes, "globals": list(tree.globals.values())}))
     return classes, list(tree.globals.values())
 
@@ -284,21 +287,25 @@ class Layouts:
 
     def _open(self, c, raw):
         """A class's leaves, those of its bases and of the classes and arrays in it included: (name, 3DS offset, offset here,
-        kind, size there, size here, the class a pointer points to). Of kind "-": bytes only the original has, and may use."""
+        kind, size there, size here, the class a pointer points to; a vtable's: whose, and where in it). Of kind "-": bytes only the original has, and may use."""
         if c.leaves is not None:
             return
         c.leaves, parts = [], []           # parts: (3DS offset, end, what), to find overlaps
         for base, there, here in c.bases:
             self._open(base, raw)
-            if base.polymorphic and (there or here):
-                raise RuntimeError(f"{c.line}: {base.name}, a further base of {c.name}, has virtual functions of its own, which the harness can't lay out yet: its vtable there has an address of its own")
             if c.polymorphic and not base.polymorphic and there == 0:
                 raise RuntimeError(f"{c.line}: {c.name} has virtual functions and its base {base.name} at +0x0 has none")
-            c.leaves += [(name, at + there, native + here, *rest) for name, at, native, *rest in base.leaves]
+            for name, at, native, kind, *rest, of in base.leaves:      # a base's own vtables give way to this class's
+                c.leaves.append((name, at + there, native + here, kind, *rest, (c, at + there) if kind == "vtable" and of[0] is base else of))
             parts.append((there, there + max((at + size for _, at, _, _, size, _, _ in base.leaves), default=0), base.name))
         if c.polymorphic and not any(leaf[3] == "vtable" for leaf in c.leaves):
-            c.leaves.insert(0, ("vtable", 0, 0, "vtable", 4, 8, None))
+            c.leaves.insert(0, ("vtable", 0, 0, "vtable", 4, 8, (c, 0)))
             parts.append((0, 4, "its vtable"))
+        for _, there, here, kind, *_ in c.leaves:
+            if kind == "vtable" and there not in c.vtables:
+                c.vtables[there] = c.further.get(there) if there else c.vtable, _vtable_at(c.native_vtable, here)
+        for there in c.further.keys() - c.vtables.keys():
+            raise RuntimeError(f"{c.line}: {c.name} has no base with virtual functions at +0x{there:X}, where a vtable is said to be")
         for name, there, line, member in raw[c.name]:
             size = self._leaves(f"{c.name}::{name}", name, there, line, member, raw, c.leaves)
             parts.append((there, there + size, name))
@@ -334,6 +341,17 @@ class Layouts:
             else:
                 out.append((label, there + i * size, here + i * stride, kind, size, stride, inner))
         return size * member.count
+
+
+def _vtable_at(first, here):
+    """The vtable of a class's part at `here`, given the class's first: they lie one after another, each after the offset
+    back to the object, negative, and the pointer to the class's type information."""
+    if not here or not first:
+        return first
+    words, i = ctypes.cast(first - 16, ctypes.POINTER(ctypes.c_int64)), 0
+    while words[i] != -here or words[i + 1] != words[1]:
+        i += 1
+    return first + 8 * i
 
 
 class _Member(ctypes.Structure):

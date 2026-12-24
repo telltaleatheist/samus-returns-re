@@ -145,7 +145,8 @@ class CThing : public CBase {
 - A global or a static member has its address: `// @ 0x007994B0`. Without it, it isn't the original's, and isn't compared.
 - The vtable's address stands above the class, `// vtable 0x006CC7A8`, when the class has one of its own.
 - **Several bases** go on a line each, with the offset of each: `public COther,   // +0x10`. A further base with virtual
-  functions of its own has a second vtable, which the harness can't lay out yet.
+  functions has a vtable of its own in the object, which is said with the class's: `// vtable 0x006CF450, +0x1F4 0x006CF5A8`.
+  A class that inherits such a base has one too, at another address. 19 of the 859 registered classes have a second vtable.
 - Not laid out, and refused with the file and line: bit-fields, references, members without a name, function pointers,
   virtual bases, templates' own classes, and a member of a class that says nothing of its own offsets (a `std::vector`).
   A pointer to such a class is fine, as long as the test leaves it null or unset.

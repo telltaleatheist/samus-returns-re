@@ -208,8 +208,8 @@ CLASSES = [
     ("struct A {\n void (*f)(); };   // +0x00", "types.h:4: msr::A::f is of a type"),
     ("template <class T> struct A {\n T x; };   // +0x00\ntemplate struct A<int>;", "types.h:5: msr::A is made from a template"),
     ("struct A { int x; };   // +0x00\nstruct B { int y; };   // +0x00\nstruct C : A, B {\n int z; };   // +0x08", "types.h:5: msr::C has 2 bases"),
-    ("struct A { virtual void g(); int x; };   // +0x04\nstruct B { virtual void f(); int y; };   // +0x04\nstruct C : A,   // +0x00\n B {   // +0x08\n int z; };   // +0x10",
-     "types.h:5: msr::B, a further base of msr::C, has virtual functions"),
+    ("struct A { virtual void g(); int x; };   // +0x04\n// vtable 0x006CC7A8, +0x04 0x006CC7B8\nstruct C : A {};",
+     "types.h:5: msr::C has no base with virtual functions at +0x4"),
     ("struct A { int x; };   // +0x00\nstruct B { void* y; };   // +0x00\nstruct C : public A,   // +0x00\n protected B   // +0x04\n{\n char z[2]; };   // +0x08",
      [["x", 0, 0, "i", 4, 4], ["y", 4, 8, "p", 4, 8], ["z[0]", 8, 16, "i", 1, 1], ["z[1]", 9, 17, "i", 1, 1]]),
     ("struct Outer {\n struct In {\n bool on;   // +0x00\n float at;   // +0x04\n };\n In in[2];   // +0x08\n"
@@ -457,6 +457,45 @@ class ObjectsAndGlobals(Failing):
     def test_what_an_addition_saw_is_compared(self):
         self.edit("tests/toy/test_toy.py", "        return 1\n", "        return 2\n")
         self.failed("ticks: case 0 of 1", "Clock: the original's 1, ours 2")
+
+    def test_a_second_vtable(self):
+        self.write("tests/toy/second.py", '''import ctypes, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from harness import native
+from harness.layout import Layouts
+from harness.memory import Case, Memory, Object
+glue = """#include <new>
+namespace msr {
+// vtable 0x006CC000
+struct A { virtual int a() { return 1; } int x; };   // +0x04
+// vtable 0x006CC010
+struct B { virtual int b() { return 2; } int y; };   // +0x04
+// vtable 0x006CC020, +0x08 0x006CC030
+struct C : A,   // +0x00
+           B {  // +0x08
+    int b() override { return 3; }
+};
+// vtable 0x006CC040, +0x08 0x006CC050
+struct D : C { int b() override { return 4; } };
+struct E { D d; };   // +0x04
+}
+using namespace msr;
+int run(B* b) { return b->b(); }
+extern "C" int ours(E* e) { const int was = run(&e->d); new (&e->d) C; return was; }
+"""
+layouts = Layouts("second", glue)
+path = native.library("second", [], glue, layouts.table())
+layouts.load(path)
+memory = Memory(Case(Object("E")), layouts)
+item = memory.items[0]
+said = ctypes.CDLL(str(path)).ours(ctypes.c_void_p(item.here))
+after = next(iter(memory.after().values()))
+words = lambda data, at: [hex(int.from_bytes(data[at + i:at + i + 4], "little")) for i in (4, 12)]
+print(said, *words(item.image, 0), *words(after, item.there - 0x08000000))
+''')
+        done = subprocess.run([sys.executable, self.root / "tests/toy/second.py"], capture_output=True, text=True)
+        self.assertEqual(done.stdout, "4 0x6cc040 0x6cc050 0x6cc020 0x6cc030\n", done.stderr)
 
     def test_reading_classes(self):
         self.write("tests/toy/read.py", """import json, sys

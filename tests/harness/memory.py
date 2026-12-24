@@ -96,7 +96,7 @@ class Memory:
         self.texts = {}            # (item, row, leaf) -> the item of the text it points to, when heap.py compares it as text
         self._classes = list(layouts.classes.values()) if layouts else []
         self._variables = list(layouts.globals.values()) if layouts else []
-        self._vtables = {c.native_vtable: c for c in self._classes if c.native_vtable}
+        self._vtables = {here: there for c in self._classes for there, here in c.vtables.values() if here}
         self._kept = [(g, ctypes.string_at(g.native, g.native_size)) for g in self._variables]
         self._top = MEMORY + ZONE
         for source in [*case.arguments, *case.uses]:
@@ -161,13 +161,14 @@ class Memory:
             values = {}
             for name, value in row.items():
                 self._spread(item, "" if is_global and not item.type and name == "value" else name, value, values)
-            for label, there, here, kind, size, native_size, _ in item.leaves:
+            for label, there, here, kind, size, native_size, target in item.leaves:
                 if kind == "vtable":
-                    a, b = item.type.vtable, item.type.native_vtable
+                    c, place = target
+                    a, b = c.vtables[place]
                     if not a:
-                        raise RuntimeError(f"{item.type.line}: {item.label}'s vtable isn't said above it (// vtable 0x006CC7A8)")
+                        raise RuntimeError(f"{c.line}: {c.name}'s vtable{f' for its base at +0x{place:X}' if place else ''} isn't said above it (// vtable 0x006CC7A8{f', +0x{place:X} 0x...' if place else ''})")
                     if not b:
-                        raise RuntimeError(f"{item.label}'s virtual functions aren't in the test: add their source to sources")
+                        raise RuntimeError(f"{c.name}'s virtual functions aren't in the test: add their source to sources")
                 elif label in values:
                     a, b = self._both(item, label, kind, size, values.pop(label))
                 elif kind == "-":
@@ -311,10 +312,10 @@ class Memory:
                 if value == item.before[here:here + native_size]:
                     continue
                 if kind == "vtable":
-                    c = self._vtables.get(int.from_bytes(value, "little"))
-                    if not c or not c.vtable:
+                    address = self._vtables.get(int.from_bytes(value, "little"))
+                    if not address:
                         raise RuntimeError(f"ours left {item.label} with a vtable whose 3DS address isn't said above its class")
-                    value = c.vtable.to_bytes(4, "little")
+                    value = address.to_bytes(4, "little")
                 elif kind in "pt":
                     try:
                         value = self.there(int.from_bytes(value, "little"), target).to_bytes(4, "little")
