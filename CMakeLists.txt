@@ -43,7 +43,9 @@ else()
 endif()
 
 # The game's code, decompiled by hand.
-add_library(msr_game STATIC src/crt/c_string.cpp)
+add_library(msr_game STATIC
+  src/crt/c_string.cpp
+  src/game/base/string_id.cpp)
 target_include_directories(msr_game PUBLIC src)
 
 add_library(msr_platform STATIC
@@ -58,6 +60,7 @@ target_link_libraries(msr_platform PUBLIC SDL3::SDL3 PRIVATE rekit_3ds)
 # The game's own data files, read from memory (docs/packs.md).
 add_library(msr_data STATIC src/game/data/pack_files.cpp)
 target_include_directories(msr_data PUBLIC src)
+target_link_libraries(msr_data PUBLIC msr_game)
 
 add_executable(msr_native src/app/main.cpp)
 target_link_libraries(msr_native PRIVATE msr_platform)

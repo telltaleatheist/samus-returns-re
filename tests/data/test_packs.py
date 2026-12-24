@@ -35,7 +35,7 @@ class Ours:
         program = os.path.join(folder, 'packs_probe')
         subprocess.run([os.environ.get('CXX', 'c++'), '-std=c++20', '-O1', '-g', '-Wall', '-Wextra', '-Werror',
                         '-fsanitize=address,undefined', '-fno-sanitize-recover=all', '-I', os.path.join(ROOT, 'src'),
-                        os.path.join(ROOT, 'src/game/data/pack_files.cpp'),
+                        os.path.join(ROOT, 'src/game/base/string_id.cpp'), os.path.join(ROOT, 'src/game/data/pack_files.cpp'),
                         os.path.join(ROOT, 'tests/data/packs_probe.cpp'), '-o', program], check=True)
         self.run = subprocess.Popen([program], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
 

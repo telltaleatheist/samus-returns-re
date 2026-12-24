@@ -13,10 +13,6 @@ namespace msr::data {
 
 using Bytes = std::span<const uint8_t>;
 
-// The number a file name is looked up by (0x1D0248): CRC-32 from 0xFFFFFFFF, without the usual final inversion.
-// The name is taken as it is: no change of case or slashes.
-uint32_t name_hash(std::string_view name);
-
 // A .pkg archive (0x1906C0). Entries point into the bytes given, which must outlive it.
 class PackFile {
  public:

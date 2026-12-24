@@ -4,22 +4,13 @@
 #include <array>
 #include <utility>
 
+#include "game/base/string_id.h"
+
 namespace msr::data {
 namespace {
 
 // The original's buffer for a pack set's name is 264 bytes and it writes a zero after the name (0x13B9EC).
 constexpr uint32_t kLongestName = 263;
-
-constexpr std::array<uint32_t, 256> make_crc_table() {
-    std::array<uint32_t, 256> table{};
-    for (uint32_t i = 0; i < 256; ++i) {
-        uint32_t c = i;
-        for (int bit = 0; bit < 8; ++bit) c = (c >> 1) ^ ((c & 1) ? 0xEDB88320u : 0);
-        table[i] = c;
-    }
-    return table;
-}
-constexpr std::array<uint32_t, 256> kCrc = make_crc_table();   // the original's is at 0x7090A8
 
 class Reader {
  public:
@@ -78,13 +69,6 @@ class SetNames {
 };
 
 }  // namespace
-
-uint32_t name_hash(std::string_view name) {
-    uint32_t c = 0xFFFFFFFFu;
-    // FIX (A): the original indexes its table with a signed byte; 0x80 and up reads outside it.
-    for (const char ch : name) c = kCrc[(c ^ uint8_t(ch)) & 0xFF] ^ (c >> 8);
-    return c;
-}
 
 bool PackFile::open(Bytes file) {
     entries_.clear();

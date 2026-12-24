@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "game/base/string_id.h"
 #include "game/data/pack_files.h"
 
 namespace {
@@ -52,7 +53,7 @@ int main() {
                 const std::vector<uint8_t> text = read_block();
                 const std::string name(text.begin(), text.end());
                 if (kind == 'h') {
-                    write_word(msr::data::name_hash(name));
+                    write_word(msr::name_hash(name));
                     continue;
                 }
                 const std::vector<std::string>* packs = sets.find(name);
