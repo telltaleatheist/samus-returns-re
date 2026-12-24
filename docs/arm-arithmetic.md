@@ -26,6 +26,7 @@ depends on the system, so set it in each. A thread that runs only our own code (
 | `vmla d, n, m` | `d + n * m`: two roundings, which `-ffp-contract=off` keeps |
 | `vmls`, `vnmls`, `vnmul` | `d - n * m`, `n * m - d`, `-(n * m)` |
 | `cmp` on a float's bits (`vmov r0, s0`) | the same compare on `std::bit_cast<int32_t>(x)`, or `uint32_t` when it is unsigned |
+| `bics rX, rX, #0x80000000`, a zero of either sign | `(std::bit_cast<uint32_t>(x) & 0x7FFFFFFF) == 0`, not `x == 0`: a denormal differs |
 
 Never a plain cast from a float to an integer: C++ leaves out-of-range values and NaN undefined, and an x86-64 gives
 0x80000000 for all of them. The build stops on an implicit one.

@@ -8,3 +8,7 @@
 -fno-fast-math
 # Signed overflow wraps, as the 3DS's adds do. A safety net only: the code never counts on it (docs/build.md).
 -fwrapv
+#
+# For clang only, and for the game's own code only, whose threads flush denormals (docs/arm-arithmetic.md, "The mode").
+# Without it clang turns a test of a float's bits for zero into a float compare, which takes a denormal for zero.
+clang: -fdenormal-fp-math=preserve-sign

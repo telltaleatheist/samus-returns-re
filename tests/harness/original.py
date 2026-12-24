@@ -19,7 +19,7 @@ TEXT, RODATA, DATA, BSS, BSS_SIZE = 0x100000, 0x6C5000, 0x700000, 0x771000, 0x5D
 PAGE = 0x1000
 
 RETURN = 0x07000000               # the return address given to the function: reaching it ends the call
-MEMORY = 0x08000000               # the test's own memory (differential.Memory)
+MEMORY = 0x08000000               # the test's own memory (memory.py)
 MEMORY_SIZE = 0x1000000
 STACK_TOP, STACK_SIZE = 0x10000000, 0x20000   # the main thread's size, from the extended header
 STACK_FILL = 0xCD
@@ -63,7 +63,14 @@ def version():
 class Original:
     def __init__(self):
         self._uc = None
-        self._stray = []          # writes to the game's own data, which no test compares: (address, size)
+        self._written = []        # writes to the game's own data: (address, size)
+
+    @property
+    def uc(self):
+        """Unicorn, started with the game's memory at the first use. An addition puts its hooks on here."""
+        if self._uc is None:
+            self._start()
+        return self._uc
 
     def _start(self):
         import unicorn
@@ -81,38 +88,45 @@ class Original:
         uc.mem_map(STACK_TOP - STACK_SIZE, STACK_SIZE, unicorn.UC_PROT_READ | unicorn.UC_PROT_WRITE)
         uc.reg_write(arm.UC_ARM_REG_C1_C0_2, 0xF << 20)   # the floating-point unit: allowed, then on
         uc.reg_write(arm.UC_ARM_REG_FPEXC, 1 << 30)
-        uc.hook_add(unicorn.UC_HOOK_MEM_WRITE, lambda _uc, _kind, address, size, _value, _data: self._stray.append((address, size)),
+        uc.hook_add(unicorn.UC_HOOK_MEM_WRITE, lambda _uc, _kind, address, size, _value, _data: self._written.append((address, size)),
                     begin=DATA, end=BSS + BSS_SIZE)
         self._uc = uc
 
-    def call(self, address, arguments, memory):
-        """Calls the function at `address` (odd for a Thumb one) with 32-bit integer arguments and `memory` at MEMORY.
-        Returns r0 and the memory afterwards."""
+    def call(self, address, integers, floats, memory):
+        """Calls the function at `address` (odd for a Thumb one) as the 3DS's calls go: integers and pointers in r0 to r3
+        and then on the stack, floats, as their bits, in s0 to s15. memory: {address: bytes}, put in place first. Returns
+        r0 and r1, s0 to s3, and the same memory afterwards. A write to the game's data outside `memory` is an error."""
         import unicorn
         from unicorn import arm_const as arm
-        if self._uc is None:
-            self._start()
-        uc = self._uc
-        if len(memory) > MEMORY_SIZE:
-            raise RuntimeError(f"a case has {len(memory)} bytes of memory; {MEMORY_SIZE} is the most")
-        uc.mem_write(MEMORY, bytes(memory))
+        uc = self.uc
+        if len(floats) > 16:
+            raise RuntimeError("more than 16 floats go on the stack, which this harness doesn't do")
+        kept = {at: bytes(uc.mem_read(at, len(data))) for at, data in memory.items() if DATA <= at < BSS + BSS_SIZE}
+        for at, data in memory.items():
+            uc.mem_write(at, data)
         uc.mem_write(STACK_TOP - STACK_SIZE, bytes([STACK_FILL]) * STACK_SIZE)
-        registers, stack = arguments[:4], arguments[4:]
+        registers, stack = integers[:4], integers[4:]
         sp = STACK_TOP - (len(stack) * 4 + 7 & ~7)
         uc.mem_write(sp, struct.pack(f"<{len(stack)}I", *stack))
-        names = [getattr(arm, f"UC_ARM_REG_R{i}") for i in range(13)]
-        for i, name in enumerate(names):
-            uc.reg_write(name, registers[i] if i < len(registers) else 0xDEAD0000 + i)
+        for i in range(13):
+            uc.reg_write(getattr(arm, f"UC_ARM_REG_R{i}"), registers[i] if i < len(registers) else 0xDEAD0000 + i)
+        for i in range(32):
+            uc.reg_write(getattr(arm, f"UC_ARM_REG_S{i}"), floats[i] if i < len(floats) else 0xDEAD0100 + i)
         uc.reg_write(arm.UC_ARM_REG_SP, sp)
         uc.reg_write(arm.UC_ARM_REG_LR, RETURN)
         uc.reg_write(arm.UC_ARM_REG_FPSCR, FPSCR)
+        self._written.clear()
         try:
             uc.emu_start(address, RETURN, count=INSTRUCTIONS)
         except unicorn.UcError as error:
             raise RuntimeError(f"the original stopped at 0x{uc.reg_read(arm.UC_ARM_REG_PC):08X}: {error}") from None
         if uc.reg_read(arm.UC_ARM_REG_PC) != RETURN:
             raise RuntimeError(f"the original didn't return: it was at 0x{uc.reg_read(arm.UC_ARM_REG_PC):08X} after {INSTRUCTIONS} instructions")
-        if self._stray:
-            address, size = self._stray[0]
-            raise RuntimeError(f"the original wrote {size} bytes of the game's own data at 0x{address:08X}, which this harness doesn't compare")
-        return uc.reg_read(arm.UC_ARM_REG_R0), bytes(uc.mem_read(MEMORY, len(memory)))
+        for at, size in self._written:
+            if not any(start <= at and at + size <= start + len(data) for start, data in memory.items()):
+                raise RuntimeError(f"the original wrote {size} bytes of the game's own data at 0x{at:08X}, which the case doesn't list (uses=[Global(...)])")
+        after = {at: bytes(uc.mem_read(at, len(data))) for at, data in memory.items()}
+        for at, data in kept.items():
+            uc.mem_write(at, data)
+        words = [uc.reg_read(getattr(arm, f"UC_ARM_REG_{name}")) for name in ("R0", "R1")]
+        return words, [uc.reg_read(getattr(arm, f"UC_ARM_REG_S{i}")) for i in range(4)], after

@@ -54,7 +54,8 @@ What to write for each of the original's instructions is in docs/arm-arithmetic.
 The original's numbers have to come out the same on every machine, so the build fixes how arithmetic is compiled:
 
 - **`shared/game_flags.txt`** holds the flags that decide what is computed: no fused multiply-add, no fast math. Every
-  target gets them, the submodules' too, and the differential tests build with the same file. MSVC gets `/fp:precise`.
+  target gets them, the submodules' too, and the differential tests build with the same file. A line for clang alone goes to
+  the game's own code. MSVC gets `/fp:precise`.
 - **Conversions are errors in our code.** A float turned into an integer, or a double into a float, without a cast doesn't
   compile: the 3DS converts out-of-range numbers and NaN differently from a PC, so each one has to be a decision.
 - **Wrap-around is written out.** Where the original's integers wrap, the code says so with unsigned arithmetic.

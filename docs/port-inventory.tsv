@@ -3458,7 +3458,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B2798	68	8			gui	weak	related code 0.64, strength 1.0: neighbors			
 001B27DC	12				graphics-engine	weak	related code 0.69, strength 1.5: callers			001B27E8
 001B27E8	36				unknown	none	no evidence			
-001B280C	28				graphics-engine	weak	related code 0.60, strength 4.2: callers			
+001B280C	28				graphics-engine	weak	related code 0.60, strength 4.2: callers	src/game/math/vector3.cpp		
 001B2828	120				unknown	none	no evidence			
 001B28A0	36	4			unknown	none	no evidence			
 001B28C4	36				engine	weak	related code 0.64, strength 1.0: neighbors			001B28E8
@@ -3928,7 +3928,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D2728	8				world	weak	related code 0.67, strength 1.7: callers			
 001D2730	108				collision	weak	related code 0.72, strength 3.0: callers, neighbors			
 001D279C	260	20		833	collision	high	class 007985EC: constructor			
-001D28A0	68				unknown	none	no evidence			
+001D28A0	68				unknown	none	no evidence	src/game/reflection/class.cpp		
 001D28E4	504	48		1008	graphics-engine	high	file 1008: reads its variable 007C1EE8			
 001D2ADC	376	44		1008	graphics-engine	high	file 1008: reads its variable 007C1EE8			
 001D2C54	500				graphics-engine	likely	related code 0.98, strength 28.8: callees, neighbors			
@@ -4335,7 +4335,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001EB080	880	36			unknown	none	no evidence			
 001EB3F0	188				unknown	none	no evidence			
 001EB4AC	892	28			samus	weak	related code 0.66, strength 0.9: callers			
-001EB828	44				unknown	none	no evidence			
+001EB828	44				unknown	none	no evidence	src/game/reflection/class.cpp		
 001EB854	292	32			unknown	none	no evidence			
 001EB978	92				unknown	none	no evidence			
 001EB9D4	36	4			unknown	none	no evidence			
@@ -16735,7 +16735,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00522878	8				graphics-engine	weak	related code 0.82, strength 1.5: callers			
 00522880	40				unknown	none	no evidence			
 005228A8	92	4			unknown	none	no evidence			
-00522904	60	8			gui	likely	related code 0.92, strength 5.4: callers			
+00522904	60	8			gui	likely	related code 0.92, strength 5.4: callers	src/game/math/interpolate.cpp		
 00522940	132	8			unknown	none	no evidence			
 005229C4	116	12			graphics-engine	weak	related code 0.67, strength 1.5: callers			
 00522A38	24	4			graphics-engine	weak	related code 0.69, strength 1.5: callers			

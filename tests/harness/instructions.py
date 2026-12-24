@@ -6,7 +6,7 @@
 
 `takes` names the registers the instruction reads and what they hold, in the order of our function's parameters; `gives`
 is the one result. Each case is a tuple of values. "conditions" as a result is which of the ARM's conditions hold after a
-compare, one bit each in the order of CONDITIONS."""
+compare, one bit each in the order of CONDITIONS; "zero" is whether `eq` holds."""
 import hashlib
 import random
 
@@ -16,7 +16,7 @@ CONDITIONS = {"eq": lambda n, z, c, v: z, "ne": lambda n, z, c, v: not z, "hs": 
               "mi": lambda n, z, c, v: n, "pl": lambda n, z, c, v: not n, "vs": lambda n, z, c, v: v, "vc": lambda n, z, c, v: not v,
               "hi": lambda n, z, c, v: c and not z, "ls": lambda n, z, c, v: not c or z, "ge": lambda n, z, c, v: n == v,
               "lt": lambda n, z, c, v: n != v, "gt": lambda n, z, c, v: not z and n == v, "le": lambda n, z, c, v: z or n != v}
-SIZES = {"f32": 4, "u32": 4, "f64": 8, "conditions": 4}
+SIZES = {"f32": 4, "u32": 4, "f64": 8, "conditions": 4, "zero": 4}
 
 
 def _hash(*parts):
@@ -34,16 +34,14 @@ class Instructions:
         if not cases:
             raise RuntimeError("the test has no cases")
         ours = native.Function(native.library(self.name, self.sources, self.glue), list(self.takes.values()),
-                               "u32" if self.kind == "conditions" else self.kind)
+                               "u32" if self.result == "cpsr" else self.kind)
         self._cases, self._answers = cases, [ours(*case) for case in cases]
         return {"original": _hash(original.version(), registry.python_text(original.__file__), registry.python_text(__file__)),
                 "inputs": _hash(self.address, self.count, self.takes, self.result, self.kind, cases), "answers": _hash(self._answers)}
 
     def run(self):
         from unicorn import arm_const as arm
-        machine = original.Original()
-        machine._start()
-        uc, registers = machine._uc, {name: getattr(arm, f"UC_ARM_REG_{name.upper()}") for name in (*self.takes, self.result)}
+        uc, registers = original.Original().uc, {name: getattr(arm, f"UC_ARM_REG_{name.upper()}") for name in (*self.takes, self.result)}
         for case, ours in zip(self._cases, self._answers):
             uc.reg_write(arm.UC_ARM_REG_FPSCR, original.FPSCR)
             for name, value in zip(self.takes, case):
@@ -53,6 +51,8 @@ class Instructions:
             if self.kind == "conditions":
                 flags = [bool(theirs >> bit & 1) for bit in (31, 30, 29, 28)]
                 theirs = sum(bool(holds(*flags)) << i for i, holds in enumerate(CONDITIONS.values()))
+            elif self.kind == "zero":
+                theirs = theirs >> 30 & 1
             if theirs != ours:
                 given = ", ".join(f"{name} = 0x{value:08X}" for name, value in zip(self.takes, case))
                 return f"{self.text} with {given}: the original gives 0x{theirs:08X}, ours 0x{ours:08X}", ""

@@ -4,110 +4,128 @@
     def strlen_002FD694(rng):
         yield Case(Block(b"text\\0"))
 
-docs/testing.md says how to write one."""
+docs/testing.md says how to write one. What is wrong here shows in the inputs or in our answers, so this file counts for no
+test by itself."""
 import hashlib
 import random
+import sys
 
-from harness import native, original, registry
+from harness import floats, native, original, registry
+from harness.layout import Layouts
+from harness.memory import Array, Block, Case, Global, Memory, Object, needs_layouts   # noqa: F401 (for the tests)
 
-FILL = 0xA5                # what surrounds a test's blocks: a write there differs from the other side's
-ZONE = 64
-RETURNS = {"void": 0, "u8": 0xFF, "u16": 0xFFFF, "u32": 0xFFFFFFFF, "pointer": None}   # and the bits that count
-
-
-class Block:
-    """Memory a case gives the function, `at` bytes past a 32-byte boundary. Passing the block passes its address."""
-
-    def __init__(self, data, at=0):
-        self.data, self.at = bytes(data), at
-
-
-class Case:
-    """One call. Each argument is an integer, a block, a (block, offset) pair for a pointer into one, or None for a null
-    pointer."""
-
-    def __init__(self, *arguments):
-        self.arguments = arguments
-
-    def laid_out(self):
-        """The arguments with each pointer as an offset, and the memory both sides start from."""
-        memory, places, out = bytearray([FILL] * ZONE), {}, []
-        for argument in self.arguments:
-            block, offset = argument if isinstance(argument, tuple) else (argument, 0)
-            if not isinstance(block, Block):
-                out.append(block)
-                continue
-            if id(block) not in places:
-                start = -(-len(memory) // 32) * 32 + block.at
-                memory += bytes([FILL]) * (start - len(memory)) + block.data + bytes([FILL]) * ZONE
-                places[id(block)] = start
-            out.append(places[id(block)] + offset)
-        return out, bytes(memory)
-
-
-def _said(value, returns, base, size):
-    if returns != "pointer":
-        return value & RETURNS[returns]
-    if value == 0:
-        return "null"
-    return f"memory + {value - base}" if 0 <= value - base <= size else "outside the case's memory"
+TAKES = ("pointer", "u32", "f32")
+# What a function returns, and the bits of it that count; f32x3 is a class of three floats, which comes back in s0 to s2.
+RETURNS = {"void": 0, "bool": 0xFF, "u8": 0xFF, "u16": 0xFFFF, "u32": 0xFFFFFFFF, "pointer": None, "u64": (1 << 64) - 1,
+           "f32": (1 << 32) - 1, "f32x2": (1 << 64) - 1, "f32x3": (1 << 96) - 1, "f32x4": (1 << 128) - 1}
 
 
 def _hash(*parts):
     return hashlib.sha256(repr(parts).encode()).hexdigest()[:20]
 
 
-def _difference(theirs, ours):
-    if theirs[0] != ours[0]:
-        return f"the original returned {theirs[0]}, ours {ours[0]}"
-    at = next(i for i, (a, b) in enumerate(zip(theirs[1], ours[1])) if a != b)
-    count = sum(a != b for a, b in zip(theirs[1], ours[1]))
-    return f"{count} bytes of memory differ, the first at {at}: the original left 0x{theirs[1][at]:02X}, ours 0x{ours[1][at]:02X}"
+def _shown(value, returns, memory):
+    if returns == "pointer":
+        return memory.where(value) if value else "null"
+    if returns.startswith("f32"):
+        return " ".join(f"0x{value >> 32 * i & 0xFFFFFFFF:08X}" for i in range(int(returns[4:] or 1)))
+    return str(value)
 
 
 class Differential:
-    def __init__(self, name, cases, address, takes, returns, sources, glue):
+    def __init__(self, name, cases, address, takes, returns, sources, glue, additions):
         self.name, self.cases, self.address, self.takes = name, cases, address, takes
-        self.returns, self.sources, self.glue = returns, sources, glue
+        self.returns, self.sources, self.glue, self.additions = returns, sources, glue, additions
+
+    def _arguments(self, case, memory):
+        """The arguments as the original and ours take them."""
+        if len(case.arguments) != len(self.takes):
+            raise RuntimeError(f"a case has {len(case.arguments)} arguments; the function takes {len(self.takes)}")
+        pairs = []
+        for value, kind in zip(case.arguments, self.takes):
+            pairs.append(memory.pointer(value) if kind == "pointer" else (floats.of(value),) * 2 if kind == "f32" else (int(value) & 0xFFFFFFFF,) * 2)
+        return tuple(a for a, _ in pairs), [b for _, b in pairs]
+
+    def _call_ours(self, case, memory, arguments):
+        for addition in self.additions:
+            addition.before_ours(self._ours.library, case)
+        value = self._ours(*arguments)
+        after = memory.after()
+        if self.returns == "pointer":
+            try:
+                value = memory.there(value)
+            except RuntimeError:
+                raise RuntimeError("ours returned a pointer to something that isn't the case's") from None
+        else:
+            value &= RETURNS[self.returns]
+        return value, after, [a.after_ours(self._ours.library, case) for a in self.additions]
 
     def key(self):
         """What a pass stands for: the original's side, the inputs, and what ours answers to them. Runs our side only."""
-        laid_out = []
-        for case in self.cases(random.Random(self.name)):
-            arguments, memory = case.laid_out()
-            if len(arguments) != len(self.takes):
-                raise RuntimeError(f"a case has {len(arguments)} arguments; the function takes {len(self.takes)}")
-            laid_out.append((arguments, memory))
-        if not laid_out:
+        self._cases = list(self.cases(random.Random(self.name)))
+        if not self._cases:
             raise RuntimeError("the test has no cases")
-        ours = native.Ours(native.library(self.name, self.sources, self.glue), self.takes)
-        self._laid_out, self._answers = laid_out, []
-        for arguments, memory in laid_out:
-            value, base, after = ours.call(arguments, memory)
-            self._answers.append((_said(value, self.returns, base, len(memory)), after))
-        return {"original": _hash(original.version(), registry.python_text(original.__file__)),
-                "inputs": _hash(self.address, self.takes, self.returns, laid_out),
-                "answers": _hash(self._answers)}
+        glue = "\n".join([*(a.glue for a in self.additions), self.glue])
+        sources = [*self.sources, *(s for a in self.additions for s in a.sources if s not in self.sources)]
+        self._layouts = Layouts(self.name, glue) if needs_layouts(self._cases) else None
+        path = native.library(self.name, sources, glue, self._layouts.table() if self._layouts else "")
+        if self._layouts:
+            self._layouts.load(path)
+        self._ours = native.Function(path, self.takes, self.returns if self.returns.startswith("f32") else "u64")
+        inputs, answers, self._runs = hashlib.sha256(), hashlib.sha256(), []
+        for i, case in enumerate(self._cases):
+            memory = Memory(case, self._layouts)
+            theirs, mine = self._arguments(case, memory)
+            try:
+                answer = self._call_ours(case, memory, mine)
+            except RuntimeError as why:
+                raise RuntimeError(f"case {i} of {len(self._cases)}: {why}") from None
+            finally:
+                memory.restore()
+            inputs.update(repr((theirs, memory.start, sorted(case.given.items()))).encode())
+            answers.update(repr(answer).encode())
+            self._runs.append((theirs, memory.start, answer))
+        files = dict.fromkeys([original.__file__, *(sys.modules[type(a).__module__].__file__ for a in self.additions)])
+        return {"original": _hash(original.version(), *(registry.python_text(f) for f in files)),
+                "inputs": _hash(self.address, self.takes, self.returns, inputs.hexdigest()), "answers": answers.hexdigest()[:20]}
 
     def run(self):
         """After key(): the original on the same inputs. Returns what differs, None when nothing does, and a note."""
         emulator = original.Original()
-        for i, ((arguments, memory), ours) in enumerate(zip(self._laid_out, self._answers)):
-            words = [original.MEMORY + a if kind == "pointer" and a is not None else (a or 0) & 0xFFFFFFFF
-                     for a, kind in zip(arguments, self.takes)]
-            value, after = emulator.call(self.address, words, memory)
-            theirs = (_said(value, self.returns, original.MEMORY, len(memory)), after)
+        for addition in self.additions:
+            addition.attach(emulator)
+        for i, (case, (arguments, start, ours)) in enumerate(zip(self._cases, self._runs)):
+            for addition in self.additions:
+                addition.before_original(emulator, case)
+            integers = [a for a, kind in zip(arguments, self.takes) if kind != "f32"]
+            words, singles, after = emulator.call(self.address, integers, [a for a, kind in zip(arguments, self.takes) if kind == "f32"], start)
+            value = sum(s << 32 * n for n, s in enumerate(singles)) if self.returns.startswith("f32") else words[0] | words[1] << 32
+            value &= RETURNS[self.returns] if self.returns != "pointer" else 0xFFFFFFFF
+            theirs = value, after, [a.after_original(emulator, case) for a in self.additions]
             if theirs != ours:
-                return f"case {i} of {len(self._answers)}, arguments {arguments}: {_difference(theirs, ours)}", ""
-        return None, f"{len(self._answers)} cases"
+                shown = ", ".join(f"0x{a:08X}" for a in arguments)
+                return f"case {i} of {len(self._cases)}, arguments {shown}: {self._difference(case, theirs, ours)}", ""
+        return None, f"{len(self._cases)} cases"
+
+    def _difference(self, case, theirs, ours):
+        memory = Memory(case, self._layouts)
+        memory.restore()
+        if theirs[0] != ours[0]:
+            return f"the original returned {_shown(theirs[0], self.returns, memory)}, ours {_shown(ours[0], self.returns, memory)}"
+        places = [(at + i, a, b) for at in theirs[1] for i, (a, b) in enumerate(zip(theirs[1][at], ours[1][at])) if a != b]
+        if places:
+            at, a, b = places[0]
+            return f"{len(places)} bytes of memory differ, the first in {memory.where(at)}: the original left 0x{a:02X}, ours 0x{b:02X}"
+        what, a, b = next((type(x).__name__, a, b) for x, a, b in zip(self.additions, theirs[2], ours[2]) if a != b)
+        return f"{what}: the original's {a}, ours {b}"
 
 
-def differential(address, *, takes, returns, sources, glue):
+def differential(address, *, takes, returns, sources=(), glue, additions=()):
     """Registers the decorated function, which yields the test's cases from a random.Random of its own."""
-    if returns not in RETURNS or not set(takes) <= {"pointer", "u32"}:
-        raise ValueError("takes is a list of 'pointer' and 'u32'; returns is one of " + ", ".join(RETURNS))
+    if returns not in RETURNS or not set(takes) <= set(TAKES):
+        raise ValueError(f"takes is a list of {', '.join(TAKES)}; returns is one of {', '.join(RETURNS)}")
 
     def register(cases):
-        registry.add(Differential(cases.__name__, cases, address, list(takes), returns, list(sources), glue))
+        registry.add(Differential(cases.__name__, cases, address, list(takes), returns, list(sources), glue, list(additions)))
         return cases
     return register

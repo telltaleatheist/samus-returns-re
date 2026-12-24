@@ -4,5 +4,6 @@ from pathlib import Path
 from harness.program import program
 
 HERE = Path(__file__).resolve().parent
-program("harness", script="tests/harness/selftest.py", needs=["MSR_CODE_BIN"],
-        files=["tools/test_ledger.py", *(f"tests/harness/{f.name}" for f in sorted(HERE.glob("*.py")) if f.name != "selftest.py")])
+FILES = ["tools/test_ledger.py", *(f"tests/harness/{f.name}" for f in sorted(HERE.glob("*.py")) if f.name != "selftest.py")]
+for name, parts in {"harness": ["WhatMakesATestDue", "WhatATestCatches"], "harness_objects": ["ObjectsAndGlobals"]}.items():
+    program(name, script="tests/harness/selftest.py", arguments=parts, needs=["MSR_CODE_BIN"], files=FILES)

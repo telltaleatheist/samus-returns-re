@@ -99,6 +99,15 @@ def float_compares(rng):
         yield value, bits(value ^ rng.choice((0, 1)))
 
 
+# The original tests a float for zero by its bits in 35 places, so a denormal isn't one. shared/game_flags.txt keeps clang
+# from making a float compare of it.
+@instructions(0x001FB3A0, "vmov r3, s0; bics sb, r3, #0x80000000", count=2, takes={"s0": "f32"}, gives={"cpsr": "zero"},
+              glue='#include <bit>\n' + HEADER + """
+extern "C" unsigned ours(float x) { return (std::bit_cast<uint32_t>(x) & 0x7FFFFFFF) == 0; }""")
+def float_bits_are_zero(rng):
+    yield from one(rng)
+
+
 # What needs no helper once the thread is in the game's mode, but canonical() where a NaN's bits can be seen.
 @instructions(0x001FE6DC, "vadd.f32 s1, s0, s1", takes={"s0": "f32", "s1": "f32"}, gives={"s1": "f32"},
               glue=HEADER + 'extern "C" float ours(float a, float b) { return canonical(a + b); }')

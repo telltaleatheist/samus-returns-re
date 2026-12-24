@@ -1,0 +1,302 @@
+"""What a case gives a function: numbers, bytes and the game's objects, made once for both sides.
+
+    owner = Object("CEntity", m70=1.5)
+    yield Case(Object("CThing", owner=owner, at=[1, 2, 3]), 0.5)
+
+A case is laid out as the 3DS has it. Ours is made from the same values in this machine's own layout (layout.py), and what
+our function leaves is written back into the 3DS's, so that one comparison of bytes covers everything: a member we don't
+declare must be left alone by the original too.
+
+What is wrong here shows in the inputs or in our answers, so this file counts for no test by itself."""
+import ctypes
+
+from harness import floats
+
+MEMORY = 0x08000000        # a case's blocks and objects, on the original's side
+FILL = 0xA5                # what surrounds everything, and what a test left unsaid holds: reading it is never by chance
+ZONE = 64
+UNSAID = 0xA5A5A5A5
+
+
+class Block:
+    """Plain bytes, `at` bytes past a 32-byte boundary. Passing the block passes its address."""
+
+    def __init__(self, data, at=0):
+        self.data, self.at = bytes(data), at
+
+
+class Object:
+    """An object of one of the game's classes, by name (as short as it stays clear), with the members the test sets. A
+    member that isn't set holds 0xA5 bytes, on both sides (a bool: true). A list sets an array or a small class such as
+    a vector; a dict sets the members of a class inside."""
+
+    def __init__(self, type, **members):
+        self.type, self.rows = type, [members]
+
+
+class Array(Object):
+    """Objects one after another: a dict of members for each."""
+
+    def __init__(self, type, rows):
+        self.type, self.rows = type, list(rows)
+
+
+class Global(Object):
+    """A variable of the game's own data that the case sets, by the name ours has: its members, or `value`. What isn't
+    set is 0. The function may write it, and both sides' are compared; writing one the case doesn't list fails the test."""
+
+    def __init__(self, name, **members):
+        self.name, self.rows = name, [members]
+
+
+class Case:
+    """One call. Each argument is a number, a block, an object, a (block, offset) or (object, "member") pair for a pointer
+    into one, or None for a null pointer. uses: globals and objects the function reaches by itself. What else is named goes
+    to the test's additions (additions.py)."""
+
+    def __init__(self, *arguments, uses=(), **given):
+        self.arguments, self.uses, self.given = arguments, list(uses), given
+
+
+class _Item:
+    """A block, an object, a global or an allocation in its places: `there` on the 3DS, `here` in this process."""
+
+    def __init__(self, source, label, there, size, here, native_size, type=None, leaves=None, stride=0, native_stride=0):
+        self.source, self.label, self.there, self.size, self.here, self.native_size = source, label, there, size, here, native_size
+        self.type, self.leaves, self.stride, self.native_stride = type, leaves, stride, native_stride   # leaves: None for plain bytes
+        self.freed = False
+        self.image = self.before = None   # what it starts as, there and here
+
+
+def _aligned(value, to):
+    return -(-value // to) * to
+
+
+def filled(size):
+    return bytes([FILL]) * size
+
+
+def needs_layouts(cases):
+    """Whether any case has an object or a global."""
+    return any(isinstance(v[0] if isinstance(v, tuple) else v, Object) for case in cases for v in (*case.arguments, *case.uses))
+
+
+class Memory:
+    def __init__(self, case, layouts=None):
+        self.layouts, self.items, self._of, self._buffers = layouts, [], {}, []
+        self._classes = list(layouts.classes.values()) if layouts else []
+        self._variables = list(layouts.globals.values()) if layouts else []
+        self._vtables = {c.native_vtable: c for c in self._classes if c.native_vtable}
+        self._kept = [(g, ctypes.string_at(g.native, g.native_size)) for g in self._variables]
+        self._top = MEMORY + ZONE
+        for source in [*case.arguments, *case.uses]:
+            self._add(source[0] if isinstance(source, tuple) else source)
+        for item in self.items:           # every address is known now
+            self._fill(item)
+        self._arena, self.start = bytearray(filled(self._top - MEMORY)), {}
+        for item in self.items:           # start: the original's memory before the call, {address: bytes}
+            if isinstance(item.source, Global):
+                self.start[item.there] = item.image
+            else:
+                self._put(self._arena, item, item.image)
+        self.start[MEMORY] = bytes(self._arena)
+
+    @staticmethod
+    def _put(arena, item, image, beside=0):
+        at = item.there - MEMORY - beside
+        arena[at:at + len(image)] = image
+
+    # --- making it ---
+    def _add(self, source):
+        if not isinstance(source, (Block, Object)) or source in self._of:
+            return
+        if isinstance(source, Global):
+            g = self.layouts.find_global(source.name)
+            item = _Item(source, g.name, g.address, g.size, g.native, g.native_size, g.type, g.leaves, g.size, g.native_size)
+        elif isinstance(source, Object):
+            c = self.layouts.find(source.type)
+            size, native = c.size * len(source.rows), c.native_size * len(source.rows)
+            item = _Item(source, c.name, _aligned(self._top, 32), size, self._room(native), native, c, c.leaves, c.size, c.native_size)
+        else:
+            size = len(source.data)
+            item = _Item(source, f"block {sum(isinstance(i.source, Block) for i in self.items)}",
+                         _aligned(self._top, 32) + source.at, size, self._room(size, source.at), size)
+        if not isinstance(source, Global):
+            self._top = item.there + item.size + ZONE
+        self.items.append(item)
+        self._of[source] = item
+        for row in getattr(source, "rows", ()):
+            self._reach(row)
+
+    def _reach(self, value):
+        for v in value.values() if isinstance(value, dict) else value:
+            self._reach(v) if isinstance(v, (dict, list, tuple)) else self._add(v)
+
+    def _room(self, size, at=0):
+        """Memory of this process with ZONE filled bytes to each side, `at` past a 64-byte boundary."""
+        buffer = ctypes.create_string_buffer(filled(size + 4 * ZONE), size + 4 * ZONE)
+        self._buffers.append(buffer)
+        return _aligned(ctypes.addressof(buffer) + ZONE, 64) + at
+
+    def _fill(self, item):
+        image, native = (item.source.data,) * 2 if item.leaves is None else self._filled(item)
+        ctypes.memmove(item.here, bytes(native), item.native_size)
+        item.image, item.before = bytes(image), bytes(native)
+
+    def _filled(self, item):
+        is_global = isinstance(item.source, Global)
+        make = bytes if is_global else filled
+        image, native = bytearray(make(item.size)), bytearray(make(item.native_size))
+        for i, row in enumerate(item.source.rows):
+            values = {}
+            for name, value in row.items():
+                self._spread(item, "" if is_global and not item.type and name == "value" else name, value, values)
+            for label, there, here, kind, size, native_size, _ in item.leaves:
+                if kind == "vtable":
+                    a, b = item.type.vtable, item.type.native_vtable
+                    if not a:
+                        raise RuntimeError(f"{item.type.line}: {item.label}'s vtable isn't said above it (// vtable 0x006CC7A8)")
+                    if not b:
+                        raise RuntimeError(f"{item.label}'s virtual functions aren't in the test: add their source to sources")
+                elif label in values:
+                    a, b = self._both(item, label, kind, size, values.pop(label))
+                elif kind == "b" and not is_global:
+                    a = b = 1             # any other byte isn't a bool to C++
+                else:
+                    continue
+                there, here = there + i * item.stride, here + i * item.native_stride
+                image[there:there + size] = a.to_bytes(size, "little")
+                native[here:here + native_size] = b.to_bytes(native_size, "little")
+            if values:
+                raise RuntimeError(f"{item.label} has no member {next(iter(values))!r} with a 3DS offset")
+        return image, native
+
+    def _spread(self, item, name, value, out):
+        """A member's value as the values of its leaves, by their names."""
+        if isinstance(value, dict):
+            for inner, v in value.items():
+                self._spread(item, f"{name}.{inner}", v, out)
+        elif isinstance(value, list):
+            inside = [leaf[0] for leaf in item.leaves if leaf[0].startswith((name + "[", name + "."))]
+            if len(inside) != len(value):
+                raise RuntimeError(f"{item.label}::{name} takes {len(inside)} values, not {len(value)}")
+            out.update(zip(inside, value))
+        else:
+            out[name] = value
+
+    def _both(self, item, label, kind, size, value):
+        if kind == "p":
+            return self.pointer(value)
+        if kind == "f":
+            return (floats.of(value, size),) * 2
+        if not isinstance(value, int):
+            raise RuntimeError(f"{item.label}::{label} takes a whole number, not {value!r}")
+        return (int(value) & (1 << 8 * size) - 1,) * 2
+
+    def pointer(self, value):
+        """A pointer a test gave, on each side."""
+        if value is None:
+            return 0, 0
+        source, offset = value if isinstance(value, tuple) else (value, 0)
+        item = self._of.get(source) if isinstance(source, (Block, Object)) else None
+        if not item:
+            raise RuntimeError(f"{value!r} isn't a pointer: a block, an object, a pair with a place in one, or None")
+        if isinstance(offset, str):
+            for label, there, here, *_ in item.leaves:
+                if label == offset or label.startswith((offset + "[", offset + ".")):
+                    return item.there + there, item.here + here
+            raise RuntimeError(f"{item.label} has no member {offset!r}")
+        if item.leaves is not None:       # a number steps over whole objects
+            return item.there + offset * item.stride, item.here + offset * item.native_stride
+        return item.there + offset, item.here + offset
+
+    # --- reading back what ours left ---
+    def there(self, pointer, target=None):
+        """The 3DS address of what a pointer of ours points at. target: the class it is declared to point to."""
+        if pointer == 0:
+            return 0
+        if pointer == UNSAID << 32 | UNSAID:
+            return UNSAID
+        for item in self.items:
+            if not item.here <= pointer <= item.here + item.native_size:
+                continue
+            offset = pointer - item.here
+            if item.leaves is None:
+                return item.there + offset
+            row, inside = divmod(offset, item.native_stride)
+            if inside == 0:
+                return item.there + row * item.stride
+            for _, there, here, *_ in item.leaves:
+                if here == inside:
+                    return item.there + row * item.stride + there
+            raise RuntimeError(f"ours points {offset} bytes into {item.label}, where no member starts")
+        for g in self._variables:
+            if g.native == pointer:
+                return g.address
+        raise RuntimeError("ours left a pointer to something that isn't the case's, nor a global with its address beside it")
+
+    def after(self):
+        """The original's memory as it would be had it done what ours did: {address: bytes}."""
+        arena, out, listed = bytearray(self._arena), {}, set()
+        for item in self.items:
+            image = self._read(item)
+            if isinstance(item.source, Global):
+                out[item.there] = image
+                listed.add(item.here)
+                continue
+            near = ZONE // 2 if item.leaves is None else 0   # a write just beside a block shows as a difference
+            before, after = ctypes.string_at(item.here - near, near), ctypes.string_at(item.here + item.native_size, near)
+            self._put(arena, item, before + image + after, near)
+            for side in (item.here - ZONE, item.here + item.native_size + near):
+                if ctypes.string_at(side, ZONE - near) != filled(ZONE - near):
+                    raise RuntimeError(f"ours wrote outside {item.label}")
+        for g, was in self._kept:
+            if g.native not in listed and ctypes.string_at(g.native, g.native_size) != was:
+                raise RuntimeError(f"ours wrote {g.name}, which the case doesn't list (uses=[Global(...)])")
+        return {**out, MEMORY: bytes(arena)}
+
+    def restore(self):
+        """The globals as they were before the case."""
+        for g, was in self._kept:
+            ctypes.memmove(g.native, was, g.native_size)
+
+    def _read(self, item):
+        native = ctypes.string_at(item.here, item.native_size)
+        if item.leaves is None:
+            return native
+        image = bytearray(item.image)
+        for i in range(item.native_size // item.native_stride):
+            for label, there, here, kind, size, native_size, target in item.leaves:
+                there, here = there + i * item.stride, here + i * item.native_stride
+                value = native[here:here + native_size]
+                if value == item.before[here:here + native_size]:
+                    continue
+                if kind == "vtable":
+                    c = self._vtables.get(int.from_bytes(value, "little"))
+                    if not c or not c.vtable:
+                        raise RuntimeError(f"ours left {item.label} with a vtable whose 3DS address isn't said above its class")
+                    value = c.vtable.to_bytes(4, "little")
+                elif kind == "p":
+                    try:
+                        value = self.there(int.from_bytes(value, "little"), target).to_bytes(4, "little")
+                    except RuntimeError as why:
+                        raise RuntimeError(f"{item.label}::{label}: {why}") from None
+                image[there:there + size] = value
+        return bytes(image)
+
+    def where(self, address):
+        """What the case has at an address of the original's memory, for a message."""
+        for item in self.items:
+            if not item.there <= address < item.there + item.size:
+                continue
+            offset = address - item.there
+            if item.leaves is None:
+                return f"{item.label} at {offset}"
+            row, inside = divmod(offset, item.stride)
+            row = f"[{row}]" if item.size > item.stride else ""
+            for label, there, _, _, size, _, _ in item.leaves:
+                if there <= inside < there + size:
+                    return f"{item.label}{row}{'::' + label if label else ''} (+0x{there:X})"
+            return f"{item.label}{row} at +0x{inside:X}, where ours has no member"
+        beside = min(self.items, key=lambda i: min(abs(address - i.there), abs(address - i.there - i.size)), default=None)
+        return f"0x{address:08X}" + (f", beside {beside.label}" if beside else "")

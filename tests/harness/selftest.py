@@ -43,8 +43,117 @@ def thumb_copy(rng):
     yield Case(Block(rng.randbytes(8)), Block(bytes(8)))
 '''
 
+# Objects, globals, floats and additions, on four more: one that writes 4 ones to its argument; one that stores its argument
+# in a variable of the game's; one that asks the kernel for the time; and the test of whether a class derives from another.
+TOY = """#pragma once
+#include <cstdint>
+namespace msr::toy {
+struct Four {
+    float a;      // +0x00
+    float b[2];   // +0x04
+    float d;      // +0x0C
+};
+struct Record {
+    const Record* parent;   // +0x04
+};
+extern uint32_t g_kept;   // @ 0x00762C40
+extern uint32_t g_beside;   // @ 0x00762C44
+}
+"""
+OBJECTS = '''"""Made-up tests on objects."""
+from harness.additions import Addition
+from harness.differential import Array, Case, Global, Object, differential
+GLUE = """#include "toy.h"
+using namespace msr::toy;
+uint32_t msr::toy::g_kept, msr::toy::g_beside;
+"""
+
+@differential(0x001B14E8, takes=["pointer"], returns="void", glue=GLUE + """
+extern "C" void ours(Four* four) { *four = {1, {1, 1}, 1}; }""")
+def ones(rng):
+    yield Case(Object("Four"))
+    four = Array("Four", [{"a": 5, "b": [6, 7]}, {}, {"d": 8}])
+    yield Case((four, 1))
+    yield Case((four, "a"))
+
+@differential(0x001264A8, takes=["u32"], returns="void", glue=GLUE + """
+extern "C" void ours(uint32_t value) { g_kept = value; }""")
+def keeps(rng):
+    yield Case(7, uses=[Global("g_kept", value=5)])
+    yield Case(0, uses=[Global("g_kept", value=5)])
+
+@differential(0x001D28A0, takes=["pointer", "pointer"], returns="bool", glue=GLUE + """
+extern "C" bool ours(const Record* type, const Record* other) {
+    for (; type; type = type->parent) if (type == other) return true;
+    return false;
+}""")
+def derives(rng):
+    top = Object("Record", parent=None)
+    middle = Object("Record", parent=top)
+    yield Case(middle, top)
+    yield Case(middle, Object("Record", parent=middle))
+
+class Clock(Addition):
+    glue = "#include <cstdint>\\nstatic uint64_t clock_now; extern \\"C\\" void set_clock(uint64_t now) { clock_now = now; }"
+
+    def attach(self, original):
+        import unicorn
+        from unicorn import arm_const as arm
+
+        def answer(uc, number, _data):
+            uc.reg_write(arm.UC_ARM_REG_R0, self.now & 0xFFFFFFFF)
+            uc.reg_write(arm.UC_ARM_REG_R1, self.now >> 32)
+            self.asked += 1
+        original.uc.hook_add(unicorn.UC_HOOK_INTR, answer)
+
+    def before_original(self, original, case):
+        self.now, self.asked = case.given["now"], 0
+
+    def after_original(self, original, case):
+        return self.asked
+
+    def before_ours(self, library, case):
+        import ctypes
+        library.set_clock(ctypes.c_uint64(case.given["now"]))
+
+    def after_ours(self, library, case):
+        return 1
+
+@differential(0x001A3160, takes=[], returns="u64", additions=[Clock()], glue=GLUE + """
+extern "C" uint64_t ours() { return clock_now; }""")
+def ticks(rng):
+    yield Case(now=0x123456789A)
+'''
+# What the harness reads of a class, or why it won't: (what stands in namespace msr, the words expected).
+CLASSES = [
+    ("struct A { int x;   // +0x04\n int y; };", "types.h:4: msr::A::y has no 3DS offset beside it"),
+    ("struct A { int x;   // +0x04\n int y, z; };   // +0x08", "types.h:4: y and z share a line"),
+    ("struct A { int x;   // +0x04\n unsigned y : 3; };   // +0x08", "types.h:4: msr::A has a bit-field"),
+    ("struct A { int x;   // +0x04\n int& y; };   // +0x08", "types.h:4: msr::A has a reference"),
+    ("struct A { int x;   // +0x04\n union { int y; float z; }; };   // +0x08", "types.h:4: msr::A has a member without a name"),
+    ("struct A { int x;   // +0x04\n int y; };   // +0x06", "types.h:4: msr::A::y at +0x6 isn't aligned"),
+    ("struct A { int x[2];   // +0x04\n int y; };   // +0x08", "types.h:3: in msr::A, y at +0x8 overlaps x, which ends at +0xC"),
+    ("struct A {\n static constexpr uint32_t k3dsSize = 8;\n int x; };   // +0x08", "types.h:3: msr::A's members end at +0xC, past its k3dsSize 0x8"),
+    ("struct Plain { int p; };\nstruct A { int x;   // +0x00\n Plain y; };   // +0x04", "types.h:5: msr::A::y is of a type the harness can't lay out"),
+    ("struct Plain { int p; };\nstruct A : Plain {\n int x; };   // +0x04", "types.h:4: msr::A's base msr::Plain says nothing of where"),
+    ("struct A {\n void (*f)(); };   // +0x00", "types.h:4: msr::A::f is of a type"),
+    ("template <class T> struct A {\n T x; };   // +0x00\ntemplate struct A<int>;", "types.h:5: msr::A is made from a template"),
+    ("struct A { int x; };   // +0x00\nstruct B { int y; };   // +0x00\nstruct C : A, B {\n int z; };   // +0x08", "types.h:5: msr::C has 2 bases"),
+    ("struct A { virtual void g(); int x; };   // +0x04\nstruct B { virtual void f(); int y; };   // +0x04\nstruct C : A,   // +0x00\n B {   // +0x08\n int z; };   // +0x10",
+     "types.h:5: msr::B, a further base of msr::C, has virtual functions"),
+    ("struct A { int x; };   // +0x00\nstruct B { void* y; };   // +0x00\nstruct C : public A,   // +0x00\n protected B   // +0x04\n{\n char z[2]; };   // +0x08",
+     [["x", 0, 0, "i", 4, 4], ["y", 4, 8, "p", 4, 8], ["z[0]", 8, 16, "i", 1, 1], ["z[1]", 9, 17, "i", 1, 1]]),
+    ("struct Outer {\n struct In {\n bool on;   // +0x00\n float at;   // +0x04\n };\n In in[2];   // +0x08\n"
+     " template <class T> void any(T t) { struct Local { int unseen; } l; (void)l; (void)t; }\n private:\n enum class E : uint8_t { a, b };\n E e{};   // +0x18\n"
+     " Outer* next = nullptr; /* } */   // +0x1C\n};\nstruct C : Outer {};",
+     [["in[0].on", 8, 0, "b", 1, 1], ["in[0].at", 12, 4, "f", 4, 4], ["in[1].on", 16, 8, "b", 1, 1], ["in[1].at", 20, 12, "f", 4, 4],
+      ["e", 24, 16, "i", 1, 1], ["next", 28, 24, "p", 4, 8]]),
+]
+
 
 class Scratch(unittest.TestCase):
+    TESTS = TESTS
+
     @classmethod
     def setUpClass(cls):
         cls.scratch = tempfile.TemporaryDirectory()
@@ -61,7 +170,8 @@ class Scratch(unittest.TestCase):
         shutil.copy(ROOT / "tests/harness/original.py", self.root / "tests/harness/original.py")
         (self.root / "ledger.jsonl").unlink(missing_ok=True)
         self.write("src/ours.cpp", OURS)
-        self.write("tests/toy/test_toy.py", TESTS)
+        self.write("src/toy.h", TOY)
+        self.write("tests/toy/test_toy.py", self.TESTS)
 
     def write(self, file, text):
         (self.root / file).parent.mkdir(parents=True, exist_ok=True)
@@ -188,5 +298,79 @@ class WhatATestCatches(Scratch):
         self.assertIn("a run that long needs a --reason", self.ledger("run", "clear")[1])
 
 
+class ObjectsAndGlobals(Scratch):
+    TESTS = OBJECTS
+
+    def failed(self, *words):
+        code, said = self.run_all()
+        self.assertEqual(code, 1, said)
+        for word in words:
+            self.assertIn(word, said)
+
+    def test_they_pass_and_what_makes_them_due(self):
+        code, said = self.run_all()
+        self.assertEqual(code, 0, said)
+        self.edit("src/toy.h", "    float d;      // +0x0C", "    float d;      // +0x0C\n    int unused;   // +0x10")   # the inputs of the test on it
+        self.assertEqual(set(self.due()), {"ones"})
+        self.write("src/toy.h", TOY)
+        self.edit("tests/toy/test_toy.py", "self.asked += 1", "self.asked = 1")   # an addition reaches only its own test
+        self.assertEqual(self.due(), {"ticks": "changed since it passed: original"})
+
+    def test_what_differs_is_named(self):
+        self.edit("tests/toy/test_toy.py", "{1, {1, 1}, 1}", "{1, {1, 2}, 1}")
+        self.failed("ones: case 0 of 3", "the first in msr::toy::Four::b[1] (+0x8)", "3 ok, 1 failed")
+
+    def test_a_member_ours_does_not_have(self):
+        self.edit("src/toy.h", "    float d;      // +0x0C\n", "    static constexpr uint32_t k3dsSize = 0x10;\n")
+        self.edit("tests/toy/test_toy.py", "{1, {1, 1}, 1}", "{1, {1, 1}}")
+        self.edit("tests/toy/test_toy.py", ', {"d": 8}', "")
+        self.failed("msr::toy::Four at +0xC, where ours has no member", "3 ok, 1 failed")
+
+    def test_a_global_that_differs(self):
+        self.edit("tests/toy/test_toy.py", "g_kept = value;", "g_kept = value + 1;")
+        self.failed("keeps: case 0 of 2", "the first in msr::toy::g_kept (+0x0): the original left 0x07, ours 0x08")
+
+    def test_a_global_that_is_not_listed(self):
+        self.edit("tests/toy/test_toy.py", "g_kept = value;", "g_kept = value; g_beside = 1;")
+        self.failed("keeps: case 0 of 2: ours wrote msr::toy::g_beside, which the case doesn't list")
+
+    def test_the_original_writes_a_global_that_is_not_listed(self):
+        self.edit("tests/toy/test_toy.py", '7, uses=[Global("g_kept", value=5)]', "7")
+        self.edit("tests/toy/test_toy.py", "g_kept = value;", "if (value == 0) g_kept = value;")
+        self.failed("the original wrote 4 bytes of the game's own data at 0x00762C40")
+
+    def test_an_offset_that_is_wrong(self):
+        self.edit("src/toy.h", "// +0x04\n};", "// +0x08\n};")
+        self.failed("derives: ", "3 ok, 1 failed")
+
+    def test_what_an_addition_saw_is_compared(self):
+        self.edit("tests/toy/test_toy.py", "        return 1\n", "        return 2\n")
+        self.failed("ticks: case 0 of 1", "Clock: the original's 1, ours 2")
+
+    def test_reading_classes(self):
+        self.write("tests/toy/read.py", """import json, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from harness import native
+from harness.layout import Layouts
+said = []
+for text, _ in json.load(sys.stdin):
+    (native.ROOT / "src/types.h").write_text("#include <cstdint>\\nnamespace msr {\\n" + text + "\\n}\\n")
+    try:
+        glue = '#include "types.h"\\nextern "C" void ours() {}\\n'
+        layouts = Layouts("reading", glue)
+        layouts.load(native.library(f"reading{len(said)}", [], glue, layouts.table()))
+        said.append([leaf[:6] for leaf in layouts.find("C").leaves])
+    except RuntimeError as why:
+        said.append(str(why))
+print(json.dumps(said))
+""")
+        done = subprocess.run([sys.executable, self.root / "tests/toy/read.py"], input=json.dumps(CLASSES), capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        for (text, wanted), said in zip(CLASSES, json.loads(done.stdout), strict=True):
+            with self.subTest(text):
+                self.assertEqual(said, wanted) if isinstance(wanted, list) else self.assertIn(wanted, said)
+
+
 if __name__ == "__main__":
-    unittest.main()
+    unittest.main()   # with the names of the classes to run

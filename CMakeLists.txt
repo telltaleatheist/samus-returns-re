@@ -81,9 +81,17 @@ add_library(msr_game STATIC
   src/game/engine/main_loop.cpp
   src/game/engine/system_steps.cpp
   src/game/lua/lua_state.cpp
-  src/game/lua/script_garbage.cpp)
+  src/game/lua/script_garbage.cpp
+  src/game/math/interpolate.cpp
+  src/game/math/vector3.cpp
+  src/game/reflection/class.cpp)
 target_include_directories(msr_game PUBLIC src)
 target_link_libraries(msr_game PUBLIC msr_lua msr_clock)
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang" AND NOT MSVC)
+  file(STRINGS shared/game_flags.txt clang_flags REGEX "^clang: ")
+  list(TRANSFORM clang_flags REPLACE "^clang: " "")
+  target_compile_options(msr_game PRIVATE ${clang_flags})
+endif()
 
 add_library(msr_platform STATIC
   src/platform/fs/folders.cpp

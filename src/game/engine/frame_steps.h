@@ -2,11 +2,9 @@
 // the game has at rest. They stand in the original's order. One that is ported moves to its own file, and its line goes.
 #pragma once
 
-namespace msr::game {
+#include "game/math/vector3.h"
 
-struct Vector3 {
-    float x, y, z;
-};
+namespace msr::game {
 
 // Called by run_frame (0x001099AC).
 void zero_layer_vector(unsigned layer);        // 0x0012A7C4: sets +0x5C, +0x60 and +0x64 of the renderer's layer to 0

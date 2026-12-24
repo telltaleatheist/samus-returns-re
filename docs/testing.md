@@ -6,8 +6,8 @@ emulator; only the tests do. The test ledger runs them all and remembers what pa
 
 ## Setting up
 
-The tests are written for macOS and Linux (on Windows, WSL); so far they have run on macOS. They need Python 3.11 or later
-with Unicorn, in a virtual environment, and a configured build folder (docs/build.md) for the tests of the program itself:
+The tests are written for macOS and Linux (on Windows, WSL); so far they have run on macOS. They need clang, Python 3.11 or
+later with Unicorn in a virtual environment, and a configured build folder (docs/build.md) for the tests of the program itself:
 
 ```sh
 python3 -m venv build/venv
@@ -46,7 +46,7 @@ Only what can change its outcome. Each pass is kept under a key, and a test is d
 
 | Part | What it is |
 |---|---|
-| `original` | the emulator's side: `tests/harness/original.py`, `code.bin`'s SHA-1, Unicorn's version |
+| `original` | the emulator's side: `tests/harness/original.py`, `code.bin`'s SHA-1, Unicorn's version, and the test's additions |
 | `inputs` | every case as data: the function's address, its arguments, the memory it starts from |
 | `answers` | what our code returns and leaves in memory on those inputs |
 
@@ -80,20 +80,85 @@ def strlen_002FD694(rng):
     yield Case(Block(b"text\0", at=1))
 ```
 
-- **The address** is the original's, odd for a Thumb function. `takes` lists `"pointer"` and `"u32"`; `returns` is `"void"`,
-  `"u8"`, `"u16"`, `"u32"` or `"pointer"`.
+- **The address** is the original's, odd for a Thumb function. `takes` lists `"pointer"`, `"u32"` and `"f32"`; `returns` is
+  `"void"`, `"bool"`, `"u8"`, `"u16"`, `"u32"`, `"u64"`, `"pointer"`, `"f32"`, or `"f32x2"` to `"f32x4"` for a class of that
+  many floats. A signed number goes as `"u32"`; `glue` gives it its real type.
 - **`glue`** defines `ours`, which calls our function.
 - **A `Block`** is memory the function gets a pointer to, `at` bytes past an aligned address. `(block, 4)` points into
   one, `None` is a null pointer. All of it is compared afterwards, with what lies around it.
+- **A float** is a number (`1.5`), or its bits (`bits(0x7FC00000)`, from `harness.floats`). Results are compared by their
+  bits, so a function that returns the result of arithmetic needs `canonical()` (docs/arm-arithmetic.md).
 - **`rng`** is seeded by the test's name, so the cases are the same every time.
 - **Inputs come from the function's real callers.** Find them in `code.bin` first (every call to it, Thumb ones too, and
   every word naming it), give the function what they give it, and write the callers down. Then add the edges on purpose:
   empty, one, each alignment, the largest, the values its own code treats apart.
 - **Break it.** Change our function so that it is wrong, see the test fail, put it back.
 
-What a differential test can't do yet: float arguments and results, memory that holds pointers, functions that call the game's
-allocator or intern a name, and functions that write the game's own data. A test that runs into one fails and says so.
-`tests/data/test_packs.py` answers the allocator and the names for itself.
+## Objects and globals
+
+The original's objects have 4-byte pointers at fixed offsets; ours are plain C++ with this machine's. A test makes an object
+once, by its members' names, and the harness makes both from it:
+
+```python
+parent = Object("CEntity", m70=1.5)
+yield Case(Object("CThing", owner=parent, at=[1, 2, 3], flags=[0, 1]), uses=[Global("s_active", value=parent)])
+```
+
+- A list sets an array or a small class such as a vector, a dict the members of a class inside. A pointer is an object, a
+  block, `(object, "member")` or None. `Array("CThing", [{...}, {...}])` is several in a row.
+- `Global("name", ...)` is a variable of the game's own data that the function reads or writes: by its members, or by
+  `value`. What isn't set is 0. `uses=` lists what the function reaches without being passed it.
+- A member that isn't set holds 0xA5 bytes on both sides, a pointer too, so a function that reads it is caught or gets the
+  same nonsense twice.
+- **Everything is compared afterwards, by where it is on the 3DS.** If the original writes a member ours doesn't have, or
+  a global the case doesn't list, the test fails and names it.
+- An object's vtable is the real one on both sides. To stand in for a class that isn't ported, write a small one in
+  `glue`, in a namespace inside `msr`, with that class's vtable address (`tests/reflection/test_class.py`).
+
+**Where the mapping comes from.** The offsets are the ones written beside the members in the game's own headers, and
+nowhere else. Clang's syntax tree says which members a class has, the compiler that builds the test says where ours are, and
+only the comment is read as text. So a test writes no mapping, the game's code knows nothing of tests, and a wrong offset
+fails. The other ways: a converter written by hand for each class is slow to write and can be wrong by itself; the game's
+own registrations (docs/reflection.md) know only some members of some classes. The price is that these tests need clang, on
+Linux too (`MSR_CLANG` names it if it isn't `clang++`).
+
+### How a class is written
+
+```cpp
+// The first of the reflected classes.
+// vtable 0x006CC7A8
+class CThing : public CBase {
+ public:
+    static constexpr uint32_t k3dsSize = 0x30;   // when the code that makes one says so
+    static CThing* s_active;   // @ 0x007994B0
+
+    virtual void update(float dt);
+
+ private:
+    float at[3];               // +0x08
+    CEntity* owner = nullptr;  // +0x14
+};
+```
+
+- **Every member has its 3DS offset on its own line**: `// +0x14`, with more words after it if they help. One member to a
+  line. As soon as one member has an offset, all need one.
+- A global or a static member has its address: `// @ 0x007994B0`. Without it, it isn't the original's, and isn't compared.
+- The vtable's address stands above the class, `// vtable 0x006CC7A8`, when the class has one of its own.
+- **Several bases** go on a line each, with the offset of each: `public COther,   // +0x10`. A further base with virtual
+  functions of its own has a second vtable, which the harness can't lay out yet.
+- Not laid out, and refused with the file and line: bit-fields, references, members without a name, function pointers,
+  virtual bases, templates' own classes, and a member of a class that says nothing of its own offsets (a `std::vector`).
+  A pointer to such a class is fine, as long as the test leaves it null or unset.
+
+### Additions
+
+A function may ask the 3DS's kernel something, or call a part of the game that isn't ported. A test brings its own answer:
+an `Addition` (`tests/harness/additions.py`) with a hook on the original's side and a stand-in on ours, given as
+`additions=[Clock()]`. What a case says by name (`Case(now=5)`) reaches it as `case.given`, and what it saw on each side is
+compared. Put it in a file of its own beside its tests: the whole file counts for the tests that name it, and for no others.
+
+What a differential test can't do yet: functions that call the game's allocator or make a name, doubles as arguments, and
+more than 16 floats. `tests/data/test_packs.py` answers the allocator and the names for itself.
 
 ## Adding an instruction test
 

@@ -2,6 +2,7 @@
 
 What is wrong here shows in our answers, so this file counts for no test by itself."""
 import ctypes
+import functools
 import hashlib
 import json
 import os
@@ -14,11 +15,17 @@ ROOT = Path(__file__).resolve().parents[2]
 BUILD = ROOT / "build" / "tests"
 
 
+@functools.cache
+def _is_clang(command):
+    return "clang" in subprocess.run([command, "--version"], capture_output=True, text=True).stdout
+
+
 def compiler():
     """The command that compiles a source as the game is compiled, run from ROOT."""
-    flags = [f for f in (ROOT / "shared/game_flags.txt").read_text().splitlines() if f.startswith("-")]
+    command, lines = os.environ.get("CXX", "c++"), (ROOT / "shared/game_flags.txt").read_text().splitlines()
+    flags = [f for f in lines if f.startswith("-")] + [f.removeprefix("clang: ") for f in lines if f.startswith("clang: ") and _is_clang(command)]
     standard = re.search(r"CMAKE_CXX_STANDARD (\d+)", (ROOT / "CMakeLists.txt").read_text()).group(1)
-    return [os.environ.get("CXX", "c++"), f"-std=c++{standard}", "-O2", *flags, "-fPIC", "-I", "src"]
+    return [command, f"-std=c++{standard}", "-O2", *flags, "-fPIC", "-I", "src"]
 
 
 # Every library can put its thread in the game's float mode and back. Python calls these around the test's function, so no
@@ -32,7 +39,7 @@ extern "C" void harness_leave() { std::fesetenv(&harness_mode); }
 """
 
 
-def _stamp(command, files):
+def stamp(command, files):
     version = subprocess.run([command[0], "--version"], capture_output=True).stdout
     h = hashlib.sha256(repr(command).encode() + version)
     for f in files:
@@ -40,19 +47,20 @@ def _stamp(command, files):
     return h.hexdigest()
 
 
-def library(name, sources, glue):
-    """The path of the library holding `sources` and `glue`, C++ text that defines the test's extern "C" function. Built
-    only when a file it was made from, a flag or the compiler has changed."""
+def library(name, sources, glue, table=""):
+    """The path of the library holding `sources` and `glue`, C++ text that defines the test's extern "C" function. table:
+    layout.py's, which reads private members too. Built only when a file it was made from, a flag or the compiler has
+    changed."""
     folder = BUILD / name
     folder.mkdir(parents=True, exist_ok=True)
     glue_file, out, record = folder / "glue.cpp", folder / "ours.so", folder / "built_from.json"
-    glue += MODE
+    glue += MODE + table
     if not glue_file.exists() or glue_file.read_text() != glue:
         glue_file.write_text(glue)
     command, parts = compiler(), [str(glue_file.relative_to(ROOT)), *sources]
     try:
         was = json.loads(record.read_text())
-        if out.exists() and was["parts"] == parts and was["stamp"] == _stamp(command, was["files"]):
+        if out.exists() and was["parts"] == parts and was["stamp"] == stamp(command, was["files"]):
             return out
     except (OSError, ValueError, KeyError):
         pass
@@ -60,7 +68,8 @@ def library(name, sources, glue):
     started, files, objects = time.time(), set(), []
     for i, source in enumerate(parts):
         made, found = folder / f"{i}.o", folder / f"{i}.d"
-        done = subprocess.run([*command, "-c", source, "-o", made, "-MMD", "-MF", found], cwd=ROOT, capture_output=True, text=True)
+        seeing = ["-fno-access-control", "-Wno-invalid-offsetof"] if table and i == 0 else []
+        done = subprocess.run([*command, *seeing, "-c", source, "-o", made, "-MMD", "-MF", found], cwd=ROOT, capture_output=True, text=True)
         if done.returncode:
             raise RuntimeError(f"{source} doesn't compile:\n{done.stderr[-3000:]}")
         files.update(found.read_text().replace("\\\n", " ").split(": ", 1)[1].split())
@@ -69,7 +78,7 @@ def library(name, sources, glue):
     if done.returncode:
         raise RuntimeError(f"{name} doesn't link:\n{done.stderr[-3000:]}")
     if all((ROOT / f).stat().st_mtime < started - 1 for f in files):   # else a file may have changed under the build
-        record.write_text(json.dumps({"parts": parts, "stamp": _stamp(command, sorted(files)), "files": sorted(files)}))
+        record.write_text(json.dumps({"parts": parts, "stamp": stamp(command, sorted(files)), "files": sorted(files)}))
     return out
 
 
@@ -103,7 +112,7 @@ class Function:
     its bits, two to four floats as one long integer, the first lowest."""
 
     def __init__(self, path, takes, returns="u64"):
-        library = ctypes.CDLL(str(path))
+        self.library = library = ctypes.CDLL(str(path))
         self._enter, self._leave, self._function = library.harness_enter, library.harness_leave, library.ours
         self._takes = [TYPES[kind] for kind in takes]
         self._function.argtypes, self._function.restype = self._takes, TYPES[returns]
@@ -114,19 +123,3 @@ class Function:
         result = self._function(*given)
         self._leave()
         return result if isinstance(result, int) else int.from_bytes(bytes(result), "little")
-
-
-class Ours:
-    """The test's function, called on memory laid out as the original's is."""
-
-    def __init__(self, path, takes):
-        self._takes, self._function = takes, Function(path, takes)
-
-    def call(self, arguments, memory):
-        """`arguments` are integers, or offsets into `memory` where the function takes a pointer (None: a null one).
-        Returns what the function returned, a pointer as its offset, and the memory afterwards."""
-        room = ctypes.create_string_buffer(len(memory) + 64)
-        base = -(-ctypes.addressof(room) // 64) * 64   # aligned at least as the original's memory is
-        ctypes.memmove(base, bytes(memory), len(memory))
-        value = self._function(*[a if kind == "u32" else 0 if a is None else base + a for a, kind in zip(arguments, self._takes)])
-        return value, base, ctypes.string_at(base, len(memory))
