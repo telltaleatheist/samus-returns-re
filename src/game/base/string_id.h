@@ -40,7 +40,7 @@ class StringId {
     struct Pool;
     static Pool& pool();
     static Entry* intern(std::string_view text, uint32_t hash);
-    Entry* entry_;
+    Entry* entry_;   // +0x00
 };
 
 }  // namespace msr

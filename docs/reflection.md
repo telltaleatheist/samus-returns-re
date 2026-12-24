@@ -50,6 +50,41 @@ No name is registered twice along any ancestry (the tool checks).
 tool finds vtables: it looks for the getter that returns each record, then for the vtable naming that getter. No code
 is run for this. The vtable a created object ends up with is only the cross-check.
 
+## Registering a class
+
+Ours are written by hand, when the class is ported: `src/game/reflection/declare.h`, with
+`src/game/behavior/target_distance_condition.cpp` as the example and `src/game/tunables/enemy_shield.cpp` for a tunable.
+
+- **The namespace** is `msr::game`. Only `base`, `math` and `reflection` are in `msr` itself.
+- **In the header:** `static CClass s_class;   // @ 0x...` (the record), `static void declare(Declare<CThing>& d);` and
+  `get_class()`, with the vtable's address above the class and each member's offset beside it. The offset is written
+  there and nowhere else: a registration names the member.
+- **In the source:** `constinit CClass CThing::s_class = a_class<CThing, CParent>("CThing");` (`an_abstract_class`
+  without a create function, `a_tunable` for a tunable) and `declare`, one line a field, names as the original gives them.
+
+| Line | For |
+|---|---|
+| `d.field<&C::member>("m_fName", 1.0f)` | kinds 1 and 5; the member's type decides which, and the letter |
+| `d.property<&C::member>("fName", 1.0f)` | kind 2, when the getter and setter only load and store |
+| `d.property<&C::get, &C::set>("fName", 1.0f)` | kind 2, and kind 3 when the getter returns a `Vector3` itself |
+| `d.read_only<&C::get>("fName")` | kind 4 |
+| `d.choice<&C::member, kNames>("m_eName", "NAME")` | an enum by name, with what an unknown name stores |
+| `d.function<&C::call>("Name")` | a function; its letters come from its arguments |
+
+- **In the list:** `src/game/reflection/classes.cpp`, in the order of the original's source files. It is one list by hand
+  so that no linker can leave a class out or change the order.
+- **A member's initializer is what the constructor writes; the default is what the registration passes.** Write an
+  initializer only where the constructor stores that value.
+
+The compiler refuses a default of another type, a parent that isn't a base, a class without its own `get_class` and the
+names of another enum. The test `registrations` compares the rest with the original's registrations, run from `code.bin`:
+parent, record, vtable, size, each field's name, order, kind, type, default and offset, the number each enum name stores,
+functions, and a tunable's path and object. It fails when a class in `src/` isn't in the list or is out of order, and says
+where a constructor leaves something other than the default. By hand, `--missing` names the classes nobody ported, and
+what each one's create function holds that is work for that class (`create_kind` and `work` below):
+
+    MSR_PROGRAM=build/registrations_probe python3 tests/reflection/registrations.py --missing
+
 ## Fields
 
 A field function calls one registrar per field: r0 the record, r1 the name, r2 a description, r3 an offset or a

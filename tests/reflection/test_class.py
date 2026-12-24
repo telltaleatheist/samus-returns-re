@@ -1,6 +1,8 @@
 """What an object says of its class."""
 from harness.differential import Case, Global, Object, differential
 
+SOURCES = ["src/game/reflection/class.cpp", "src/game/base/string.cpp", "src/game/base/string_id.cpp"]
+
 # Stand-ins with the vtables of real classes: CAIBaseState, whose class derives from CTypedObject's, and CAIInitialState,
 # whose class derives from that one. The last has no class: its "vtable" is a place in the read-only data whose third word
 # leads to a function that returns 0.
@@ -32,7 +34,7 @@ def lineage():
 
 
 # 1,767 callers, every one a bl. r1 is the static record of the class asked for.
-@differential(0x001EB828, takes=["pointer", "pointer"], returns="bool", sources=["src/game/reflection/class.cpp"], glue=CLASSES + """
+@differential(0x001EB828, takes=["pointer", "pointer"], returns="bool", sources=SOURCES, glue=CLASSES + """
 extern "C" bool ours(const msr::CTypedObject* object, const msr::CClass* type) { return msr::is_a(*object, type); }
 """)
 def is_a_001EB828(rng):
@@ -43,7 +45,7 @@ def is_a_001EB828(rng):
 
 
 # 88 callers, 87 bl and one b.
-@differential(0x001D28A0, takes=["pointer", "pointer"], returns="bool", sources=["src/game/reflection/class.cpp"], glue="""
+@differential(0x001D28A0, takes=["pointer", "pointer"], returns="bool", sources=SOURCES, glue="""
 #include "game/reflection/class.h"
 extern "C" bool ours(const msr::CClass* type, const msr::CClass* other) { return type->derives_from(other); }
 """)

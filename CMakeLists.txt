@@ -76,6 +76,8 @@ add_library(msr_game STATIC
   src/crt/random.cpp
   src/game/base/string.cpp
   src/game/base/string_id.cpp
+  src/game/behavior/base_condition.cpp
+  src/game/behavior/target_distance_condition.cpp
   src/game/engine/frame.cpp
   src/game/engine/frame_counts.cpp
   src/game/engine/frame_steps.cpp
@@ -86,7 +88,10 @@ add_library(msr_game STATIC
   src/game/lua/script_garbage.cpp
   src/game/math/interpolate.cpp
   src/game/math/vector3.cpp
-  src/game/reflection/class.cpp)
+  src/game/reflection/class.cpp
+  src/game/reflection/classes.cpp
+  src/game/tunables/enemy_shield.cpp
+  src/game/tunables/tunable.cpp)
 target_include_directories(msr_game PUBLIC src)
 target_link_libraries(msr_game PUBLIC msr_lua msr_clock)
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang" AND NOT MSVC)

@@ -1,10 +1,57 @@
 #include "game/reflection/class.h"
 
+#include "game/reflection/declare.h"
+
 namespace msr {
 
-CClass CTypedObject::s_class;
+constinit CClass CTypedObject::s_class{"CTypedObject", nullptr, &kClassCode<CTypedObject>};
+
+// @ 0x00276728
+void CTypedObject::declare(Declare<CTypedObject>& d) {
+    d.function<&CTypedObject::print_type_lists>("PrintTypeLists");
+}
 
 const CClass* CTypedObject::get_class() const { return &s_class; }
+
+// @ 0x001337E8
+void CTypedObject::set_defaults() {
+    const CClass* own = get_class();
+    if (!own || !own->fields) return;
+    for (const Field& field : *own->fields)
+        if (field.set) field.set(*this, field.initial);
+}
+
+// 0x005DED68: whatever printed is not in the game.
+void CTypedObject::print_type_lists() {
+    const CClass* own = get_class();
+    if (!own || !own->fields) return;
+    for (const Field& field : *own->fields) field.get(*this);
+}
+
+// @ 0x0013CACC
+void CClass::build() {
+    if (fields || functions) return;
+    fields = new std::vector<Field>;
+    functions = new std::vector<Function>;
+    for (const CClass* c = this; c; c = c->parent)
+        c->code->declare(*this);
+}
+
+// @ 0x005A4AD8
+const Field* CClass::field(const StringId& name) const {
+    if (fields)
+        for (const Field& f : *fields)
+            if (f.name == name) return &f;
+    return nullptr;
+}
+
+// @ 0x00276660
+const Function* CClass::function(const StringId& name) const {
+    if (functions)
+        for (const Function& f : *functions)
+            if (f.name == name) return &f;
+    return nullptr;
+}
 
 // @ 0x001D28A0
 bool CClass::derives_from(const CClass* other) const {
