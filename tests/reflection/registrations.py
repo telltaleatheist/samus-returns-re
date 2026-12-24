@@ -22,6 +22,7 @@ from harness.layout import Layouts  # noqa: E402
 
 LIST = "src/game/reflection/classes.cpp"
 UNKNOWN = "no such name"
+CURRENT_SCENES = 0x0076F314
 faults, untried = [], []
 
 
@@ -112,25 +113,38 @@ def original_defaults(reader, names):
     for c in reversed(reader.classes):
         if c["name"] in names and not m.run(0x0013CACC, (c["record"],)):
             fault(f"{c['name']}: the original's tables weren't built: {m.fault}")
+    m.put(CURRENT_SCENES, m.allocate(0x400))    # none: the credits' colors look for a running "CREDITS"
     for c in reader.classes:
         if c["name"] not in names or not c["vtable"]:
             continue
         line = [a["name"] for a in reader.ancestors(c)]
         fields = [f for f in reader.fields if f["class"] in line]
-        at = m.allocate(0x400)
-        m.uc.mem_write(at, b"\xA5" * 0x400)
-        m.put(at, c["vtable"])
+        at = c["instance"]                     # a tunable's one object, as its constructor left it
+        if not at:
+            at = m.allocate(0x400)
+            m.uc.mem_write(at, b"\xA5" * 0x400)
+            m.put(at, c["vtable"])
         for f in fields:                       # setting a text or an id lets go of the old one, so that has to be valid
-            if f["type"] == "s" and f["kind"] == reflection.MEMBER:
+            if text_object(f):
                 m.uc.mem_write(at + f["offset"], bytes(0x14))
             elif f["kind"] == reflection.STRING_ID:
                 m.put(at + f["offset"], m.pool + 4)
+            else:                              # so that a field nobody writes shows
+                m.uc.mem_write(at + f["offset"], b"\xA5" * {"v": 12, "b": 1, "s": 1}.get(f["type"], 4))
         if not m.run(0x001337E8, (at,)):
             fault(f"{c['name']}: the original's set_defaults didn't finish: {m.fault}")
             continue
         for f in fields:
-            left[c["name"], plain(f["name"])] = value_left(m, at + f["offset"], f)
+            if f["kind"] == reflection.PROPERTY and f["type"] == "i":        # some getters convert
+                m.run(f["getter"], (at,))
+                left[c["name"], plain(f["name"])] = f"{m.reg(0):08X}"
+            else:
+                left[c["name"], plain(f["name"])] = value_left(m, at + f["offset"], f)
     return left
+
+
+def text_object(f):
+    return f["type"] == "s" and (f["kind"] == reflection.MEMBER or "held as a string object" in (f["note"] or ""))
 
 
 def value_left(m, at, f):

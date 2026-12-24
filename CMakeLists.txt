@@ -100,6 +100,7 @@ add_library(msr_game STATIC
   src/game/base/string_id.cpp
   src/game/behavior/base_condition.cpp
   src/game/behavior/target_distance_condition.cpp
+  src/game/combat/damage_source.cpp
   src/game/engine/frame.cpp
   src/game/engine/frame_counts.cpp
   src/game/engine/frame_steps.cpp
@@ -118,8 +119,14 @@ add_library(msr_game STATIC
   src/game/math/vector3.cpp
   src/game/reflection/class.cpp
   src/game/reflection/classes.cpp
+  src/game/tunables/ability_tunables.cpp
   src/game/tunables/enemy_shield.cpp
-  src/game/tunables/tunable.cpp)
+  src/game/tunables/enemy_tunables.cpp
+  src/game/tunables/metroid_tunables.cpp
+  src/game/tunables/samus_tunables.cpp
+  src/game/tunables/tunable.cpp
+  src/game/tunables/weapon_tunables.cpp
+  src/game/tunables/world_tunables.cpp)
 target_include_directories(msr_game PUBLIC src)
 target_link_libraries(msr_game PUBLIC msr_lua msr_clock msr_float_math)
 msr_game_code(msr_game)

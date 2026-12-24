@@ -3,19 +3,91 @@
 #include "game/behavior/base_condition.h"
 #include "game/behavior/target_distance_condition.h"
 #include "game/reflection/class.h"
+#include "game/tunables/ability_tunables.h"
 #include "game/tunables/enemy_shield.h"
+#include "game/tunables/enemy_tunables.h"
+#include "game/tunables/metroid_tunables.h"
+#include "game/tunables/samus_tunables.h"
 #include "game/tunables/tunable.h"
+#include "game/tunables/weapon_tunables.h"
+#include "game/tunables/world_tunables.h"
 
 namespace msr {
 
 std::span<CClass* const> all_classes() {
     static constexpr CClass* kClasses[] = {
+        &game::CTunableMusicVolume::s_class,
+        &game::CTunableSubAreaManager::s_class,
+        &game::Reverb::s_class,
+        &game::SoundModifiers::s_class,
+        &game::CTunableAbilityComponent::s_class,
+        &game::CTunableAbilityEnergyShield::s_class,
+        &game::CTunableAbilityEnergyWave::s_class,
+        &game::CTunableAbilityPhaseDisplacement::s_class,
+        &game::CTunableAbilityScanningPulse::s_class,
+        &game::CTunableADNComponent::s_class,
+        &game::CTunableADNScannerUserComponent::s_class,
+        &game::CTunableAim::s_class,
         &game::CBaseCondition::s_class,
         &game::CBehavior::s_class,
         &game::CTargetDistanceCondition::s_class,
+        &game::CTunableCharClassAlphaAIComponent::s_class,
+        &game::CTunableCharClassAlphaEvolvedAIComponent::s_class,
+        &game::CTunableCharClassAIComponent::s_class,
+        &game::CFleechSwarmSound::s_class,
+        &game::CFleechSwarmEffectsSound::s_class,
+        &game::CTunableCharClassGammaAIComponent::s_class,
+        &game::CTunableCharClassGammaEvolvedAIComponent::s_class,
+        &game::CTunableManicMinerBotHiddenMovement::s_class,
+        &game::CTunableCharClassManicMinerBotAIComponent::s_class,
+        &game::CTunableCharClassMetroidAIComponent::s_class,
+        &game::CTunableCharClassOmegaAIComponent::s_class,
+        &game::CTunableCharClassOmegaEvolvedAIComponent::s_class,
+        &game::CTunableCharClassQueenAIComponent::s_class,
+        &game::CTunableCharClassRidleyAIComponent::s_class,
+        &game::CTunableCharClassZetaAIComponent::s_class,
+        &game::CTunableCharClassZetaEvolvedAIComponent::s_class,
+        &game::CTunableZetaAIComponent::s_class,
+        &game::CTunableSwarmDamage::s_class,
+        &game::CTunableCharClassAttackComponent::s_class,
+        &game::CTunableDroppable::s_class,
+        &game::CTunableDropComponent::s_class,
+        &game::CTunableFrozenComponent::s_class,
+        &game::CTunableGrappleBeamComponent::s_class,
+        &game::CTunableBomb::s_class,
+        &game::CTunableGrappleBeamGun::s_class,
+        &game::CTunableGun::s_class,
+        &game::CTunableIceBeam::s_class,
+        &game::CTunableMissile::s_class,
+        &game::CTunablePlasmaBeam::s_class,
+        &game::CTunablePowerBeam::s_class,
+        &game::CTunablePowerBomb::s_class,
+        &game::CTunableSamusGunComponent::s_class,
+        &game::CTunableSpazerBeam::s_class,
+        &game::CTunableSuperMissile::s_class,
+        &game::CTunableWaveBeam::s_class,
+        &game::CTunableDoorLifeComponent::s_class,
         &game::CTunableEnemyShield::s_class,
+        &game::CTunableMorphBallMovement::s_class,
+        &game::CTunableCharacterMovement::s_class,
+        &game::CTunableUnlockAreaSmartObjectComponent::s_class,
+        &game::CTunableMetroidRadar::s_class,
+        &game::CTunableMinimapScenario::s_class,
+        &game::CShapeEditorTunables::s_class,
+        &game::CTunableDroppableBillboard::s_class,
+        &game::CTunableHusks::s_class,
+        &game::CTunableReserveTanks::s_class,
         &game::CTunable::s_class,
         &CTypedObject::s_class,
+        &game::CTunableCutscene::s_class,
+        &game::CTunablePlayerMovement::s_class,
+        &game::CTunableTriggerComponent::s_class,
+        &game::CTunableEnemyLifeComponent::s_class,
+        &game::CTunablePlayerLifeComponent::s_class,
+        &game::CTunableCredits::s_class,
+        &game::CTunableTeamManager::s_class,
+        &game::CTunableSamusGrappleMovementState::s_class,
+        &game::CTunableArenaManager::s_class,
     };
     return kClasses;
 }
