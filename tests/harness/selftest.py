@@ -127,7 +127,7 @@ def ticks(rng):
 # The game's allocator: a function that allocates an object if there is none; one that frees one; the game's string set to
 # a text (it frees the old one, and keeps a pointer to text of the program's own).
 HEAP = '''"""Made-up tests on allocations."""
-from harness.differential import Array, Block, Case, Object, ProgramText, differential
+from harness.differential import Block, Case, Object, Pointers, ProgramText, differential
 from harness.heap import Heap
 GLUE = """#include <cstdint>
 #include <cstring>
@@ -150,6 +150,15 @@ struct Text {
     // +0x08 not kept, 4 bytes: the allocator
     unsigned hash;    // +0x10
 };
+template <class T> struct List {
+    T* data;          // +0x00
+    unsigned count;   // +0x04
+    unsigned room;    // +0x08
+    unsigned step;    // +0x0C
+    // +0x10 not kept, 2 bytes: a flag, and the tag of its allocations
+    // +0x14 not kept, 4 bytes, the allocator: ours uses new
+};
+using Bigs = List<Big*>;
 }
 using namespace msr::toy;
 """
@@ -190,6 +199,23 @@ def sets_text(rng):
     yield Case(Object("Text", text=None), Block(b"after\\0"))
     yield Case(Object("Text", text=old), Block(b"after\\0"))
     yield Case(Object("Text", text=None), ProgramText(0x006E92A4))
+
+@differential(0x006B2DBC, takes=["pointer", "pointer"], returns="void", additions=[Heap()], glue=GLUE + """
+extern "C" void ours(Bigs* it, Big* const* more) {
+    if (it->count >= it->room) {
+        it->room = (it->count / it->step + 1) * it->step;
+        Big** const data = new Big*[it->room];
+        for (unsigned i = 0; i < it->count; ++i) data[i] = it->data[i];
+        delete[] it->data;
+        it->data = data;
+    }
+    it->data[it->count++] = *more;
+}""")
+def appends(rng):
+    a, b = Object("Big", first=None), Object("Big", first=None)
+    for count, room, step in ((0, 0, 4), (2, 2, 4), (4, 4, 4), (1, 3, 0)):
+        old = Pointers(([b, a, None, a] * 2)[:room]) if room else None
+        yield Case(Object("List<msr::toy::Big *>", data=old, count=count, room=room, step=step), Pointers([b]))
 '''
 # What the harness reads of a class, or why it won't: (what stands in namespace msr, the words expected).
 CLASSES = [
@@ -206,7 +232,8 @@ CLASSES = [
     ("struct Plain { int p; };\nstruct A { int x;   // +0x00\n Plain y; };   // +0x04", "types.h:5: msr::A::y is of a type the harness can't lay out"),
     ("struct Plain { int p; };\nstruct A : Plain {\n int x; };   // +0x04", "types.h:4: msr::A's base msr::Plain says nothing of where"),
     ("struct A {\n void (*f)(); };   // +0x00", "types.h:4: msr::A::f is of a type"),
-    ("template <class T> struct A {\n T x; };   // +0x00\ntemplate struct A<int>;", "types.h:5: msr::A is made from a template"),
+    ("template <class T> struct A {\n T x;   // +0x00\n T* y; };   // +0x04\nstruct C : A<int> {};", [["x", 0, 0, "i", 4, 4], ["y", 4, 8, "p", 4, 8]]),
+    ("template <class T> struct A {\n T x;   // +0x00\n int y; };   // +0x04\nstruct C : A<double> {};", "types.h:3: in msr::A<double>, y at +0x4 overlaps x"),
     ("struct A { int x; };   // +0x00\nstruct B { int y; };   // +0x00\nstruct C : A, B {\n int z; };   // +0x08", "types.h:5: msr::C has 2 bases"),
     ("struct A { virtual void g(); int x; };   // +0x04\n// vtable 0x006CC7A8, +0x04 0x006CC7B8\nstruct C : A {};",
      "types.h:5: msr::C has no base with virtual functions at +0x4"),
@@ -381,7 +408,7 @@ class Allocations(Failing):
     def broken(self, old, new, *words):
         """A break in ours, and the words that must come."""
         self.edit("tests/toy/test_toy.py", old, new)
-        self.failed(*words, "2 ok, 1 failed")
+        self.failed(*words, "3 ok, 1 failed")
 
     def test_they_pass(self):
         code, said = self.run_all()
@@ -389,6 +416,12 @@ class Allocations(Failing):
 
     def test_the_wrong_content(self):
         self.broken("big->first = nullptr;", "big->first = nullptr; holder->big->second = nullptr;", "makes: case 0 of 2", "msr::toy::Holder::big's block::second (+0x4)")
+
+    def test_the_wrong_pointer(self):
+        self.broken("data[i] = it->data[i]", "data[i] = it->data[0]", "appends: case 1 of 4", "msr::toy::List<msr::toy::Big *>::data's block[1] (+0x0)")
+
+    def test_too_much_room(self):
+        self.broken("(it->count / it->step + 1) * it->step", "(it->count / it->step + 2) * it->step", "appends: case 0 of 4", "allocated 16 bytes", "ours 32")
 
     def test_the_wrong_size(self):
         self.broken("k3dsSize = 0xBC", "k3dsSize = 0xB8", "makes: ", "188 bytes on the 3DS, no whole number of msr::toy::Big, which has 184")
@@ -493,9 +526,17 @@ said = ctypes.CDLL(str(path)).ours(ctypes.c_void_p(item.here))
 after = next(iter(memory.after().values()))
 words = lambda data, at: [hex(int.from_bytes(data[at + i:at + i + 4], "little")) for i in (4, 12)]
 print(said, *words(item.image, 0), *words(after, item.there - 0x08000000))
+from harness.layout import Plain, _vtable_at
+for table in ([0, 7, 1, 1, 0, 7, -16, 7] + [1] * 8, [0, 7] + [1] * 5000):   # the next class's lies after this one's; no end
+    c, table = Plain("Odd", "p"), (ctypes.c_int64 * len(table))(*table)
+    c.native_vtable = ctypes.addressof(table) + 16
+    try:
+        print(_vtable_at(c, 16))
+    except RuntimeError as why:
+        print(why)
 ''')
         done = subprocess.run([sys.executable, self.root / "tests/toy/second.py"], capture_output=True, text=True)
-        self.assertEqual(done.stdout, "4 0x6cc040 0x6cc050 0x6cc020 0x6cc030\n", done.stderr)
+        self.assertEqual(done.stdout, "4 0x6cc040 0x6cc050 0x6cc020 0x6cc030\n" + 2 * ": Odd's vtable for its part 16 bytes in isn't after its first, where this compiler should have put it\n", done.stderr)
 
     def test_reading_classes(self):
         self.write("tests/toy/read.py", """import json, sys

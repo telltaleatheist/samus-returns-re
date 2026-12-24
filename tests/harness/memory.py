@@ -11,11 +11,13 @@ What is wrong here shows in the inputs or in our answers, so this file counts fo
 import ctypes
 
 from harness import floats, original
+from harness.layout import Plain
 
 MEMORY = 0x08000000        # a case's blocks and objects, on the original's side
 FILL = 0xA5                # what surrounds everything, and what a test left unsaid holds: reading it is never by chance
 ZONE = 64
 UNSAID = 0xA5A5A5A5
+ALLOCATOR = 0x07100000     # the stand-in for the game's allocator (heap.py)
 FREED = 0xDD               # what freed memory holds, on both sides
 
 
@@ -48,6 +50,13 @@ class Array(Object):
 
     def __init__(self, type, rows):
         self.type, self.rows = type, list(rows)
+
+
+class Pointers(Array):
+    """Pointers one after another."""
+
+    def __init__(self, values):
+        self.type, self.rows = Plain("pointers", "p"), [{"": value} for value in values]
 
 
 class Global(Object):
@@ -124,7 +133,7 @@ class Memory:
             g = self.layouts.find_global(source.name)
             item = _Item(source, g.name, g.address, g.size, g.native, g.native_size, g.type, g.leaves, g.size, g.native_size)
         elif isinstance(source, Object):
-            c = self.layouts.find(source.type)
+            c = source.type if isinstance(source.type, Plain) else self.layouts.find(source.type)
             size, native = c.size * len(source.rows), c.native_size * len(source.rows)
             item = _Item(source, c.name, _aligned(self._top, 32), size, self._room(native), native, c, c.leaves, c.size, c.native_size)
         else:
@@ -172,7 +181,7 @@ class Memory:
                 elif label in values:
                     a, b = self._both(item, label, kind, size, values.pop(label))
                 elif kind == "-":
-                    a = b = 0
+                    a, b = ALLOCATOR if target else 0, 0
                 elif kind == "b" and not is_global:
                     a = b = 1             # any other byte isn't a bool to C++
                 else:
@@ -285,7 +294,7 @@ class Memory:
                     for at, data in out.items() if kind == "-" else ():
                         place = item.there + i * item.stride + there - at
                         if 0 <= place < len(data):
-                            data[place:place + size] = bytes(size)
+                            data[place:place + size] = item.image[place + at - item.there:][:size]
         return {at: bytes(data) for at, data in out.items()}
 
     def restore(self):

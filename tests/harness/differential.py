@@ -12,7 +12,7 @@ import sys
 
 from harness import floats, native, original, registry
 from harness.layout import Layouts
-from harness.memory import Array, Block, Case, Global, Memory, Object, ProgramText, needs_layouts   # noqa: F401 (for the tests)
+from harness.memory import Array, Block, Case, Global, Memory, Object, Pointers, ProgramText, needs_layouts   # noqa: F401 (for the tests)
 
 TAKES = ("pointer", "u32", "f32")
 # What a function returns, and the bits of it that count; f32x3 is a class of three floats, which comes back in s0 to s2.

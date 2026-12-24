@@ -147,8 +147,10 @@ class CThing : public CBase {
 - **Several bases** go on a line each, with the offset of each: `public COther,   // +0x10`. A further base with virtual
   functions has a vtable of its own in the object, which is said with the class's: `// vtable 0x006CF450, +0x1F4 0x006CF5A8`.
   A class that inherits such a base has one too, at another address. 19 of the 859 registered classes have a second vtable.
+- **A template** is written the same way, and its offsets must hold for whatever it is made with. A test names what is made:
+  `Object("List<msr::CThing *>", ...)`, as clang spells it.
 - Not laid out, and refused with the file and line: bit-fields, references, members without a name, function pointers,
-  virtual bases, templates' own classes, and a member of a class that says nothing of its own offsets (a `std::vector`).
+  virtual bases, special cases of templates, and a member of a class that says nothing of its own offsets (a `std::vector`).
   A pointer to such a class is fine, as long as the test leaves it null or unset.
 
 - **What ours leaves out on purpose** has a line of its own in the class: `// +0x08 not kept, 4 bytes: the allocator`. It
@@ -168,7 +170,10 @@ the harness takes over in the test's library.
 - A new block holds 0xA5 bytes, a freed one 0xDD. Freeing twice, or writing to a freed block or beside a live one, fails.
 - **Text.** `Heap(keeps_text=True)` has 0x1510B4 say yes to the program's read-only data, so that the original keeps a
   pointer where ours copies; a `char*` is then compared by its text. `ProgramText(0x006E92A4)` is such a text as an argument.
-- Not followed yet: a pointer to pointers (an array of them), and a pointer inside a block that is only bytes.
+- **An array of pointers** is followed when a member points to it as `CThing** data`; in a case it is `Pointers([a, None, b])`.
+- An object the original allocates through (the engine's lists keep the allocator at +0x14) says so:
+  `// +0x14 not kept, 4 bytes, the allocator: ours uses new`.
+- Not followed yet: a pointer to pointers to pointers, and a pointer inside a block that is only bytes.
 
 ### Additions
 

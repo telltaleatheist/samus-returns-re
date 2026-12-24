@@ -24,15 +24,27 @@ from harness import native
 from harness.native import ROOT
 
 
+MOST_SLOTS = 2048          # in all the vtables of one class: the search for a further one goes no further
+
+
 class Class:
     def __init__(self, row):
         self.name, self.line, self.vtable, self.size = row["name"], row["line"], row["vtable"], row["size"]
         self.bases, self.members = row["bases"], row["members"]   # [(name, 3DS offset)], [(name, 3DS offset, line)]
         self.further = {int(k): v for k, v in row["further"].items()}   # its bases' further vtables: {3DS offset: address}
         self.vtables = {}                  # every one of them, at last: {3DS offset: (address there, address here)}
-        self.unkept = row["unkept"]        # [(3DS offset, bytes)]: what the original has there and ours says it doesn't
+        self.unkept = row["unkept"]        # [(3DS offset, bytes, whether the allocator)]: what the original has there and ours says it doesn't
         self.leaves = None                 # see _open
         self.native_size = self.native_vtable = None
+
+
+class Plain:
+    """What stands alone where a class could: a pointer in an array of them."""
+
+    def __init__(self, name, kind, target=None):
+        self.name, self.line, self.size, self.native_size = name, "", 4, 8
+        self.vtable = self.native_vtable = None
+        self.leaves = [("", 0, 0, kind, 4, 8, target)]
 
 
 class Global:
@@ -88,11 +100,14 @@ class _Tree:
         if kind == "NamespaceDecl":
             inside = scope + [name] if name else scope
         elif kind in ("CXXRecordDecl", "ClassTemplateSpecializationDecl", "ClassTemplatePartialSpecializationDecl"):
+            if name and kind == "ClassTemplateSpecializationDecl":
+                given = [p for p in node.get("inner", []) if p.get("kind") == "TemplateArgument"]
+                name += f"<{', '.join(str(p['value']) if 'value' in p else p.get('type', {}).get('qualType', '') for p in given)}>"
             inside, mine = scope + [name or ""], None
             if node.get("completeDefinition") and not node.get("isImplicit"):
                 mine = {"name": "::".join(inside), "file": here[0], "line": f"{here[0]}:{here[1]}", "at": here[1], "begin": begin[1], "end": end[1], "fields": [],
                         "bases": [(b["type"].get("desugaredQualType") or b["type"]["qualType"], b.get("isVirtual", False)) for b in node.get("bases", [])],
-                        "template": kind != "CXXRecordDecl", "size": None}
+                        "template": kind == "ClassTemplatePartialSpecializationDecl", "size": None}
                 self.classes[mine["name"] if name and not mine["template"] else (*here, len(self.classes))] = mine
         elif kind == "ClassTemplateDecl":
             for part in node.get("inner", []):          # the pattern itself is no class; what is made from it is
@@ -144,7 +159,7 @@ class _Tree:
         if not row["placed"]:
             return
         if row["template"]:
-            raise RuntimeError(f"{row['line']}: {row['name']} is made from a template, which the harness can't lay out yet: its members have no offsets of their own")
+            raise RuntimeError(f"{row['line']}: {row['name']} is a special case of a template, which the harness can't lay out")
         used = {}
         for (name, place, odd), offset in zip(row["fields"], offsets):
             where = f"{place[0]}:{place[1]}"
@@ -160,10 +175,10 @@ class _Tree:
         for line in range(row["at"], row["end"] + 1):
             text = self._text(row["file"], line).strip()
             if text.startswith("//") and "not kept" in text and not any(r["at"] <= line <= r["end"] for r in inner):
-                said = re.match(r"// \+0x([0-9A-Fa-f]+) not kept, (\d+) bytes?: \S", text)
+                said = re.match(r"// \+0x([0-9A-Fa-f]+) not kept, (\d+) bytes?(, the allocator)?: \S", text)
                 if not said:
                     raise RuntimeError(f"{row['file']}:{line}: what ours doesn't keep is said as `// +0x08 not kept, 4 bytes: why`")
-                row["unkept"].append((int(said[1], 16), int(said[2])))
+                row["unkept"].append((int(said[1], 16), int(said[2]), bool(said[3])))
         if len(row["bases"]) > 1:
             head, line = "", row["at"]
             while "{" not in head:
@@ -303,14 +318,14 @@ class Layouts:
             parts.append((0, 4, "its vtable"))
         for _, there, here, kind, *_ in c.leaves:
             if kind == "vtable" and there not in c.vtables:
-                c.vtables[there] = c.further.get(there) if there else c.vtable, _vtable_at(c.native_vtable, here)
+                c.vtables[there] = c.further.get(there) if there else c.vtable, _vtable_at(c, here)
         for there in c.further.keys() - c.vtables.keys():
             raise RuntimeError(f"{c.line}: {c.name} has no base with virtual functions at +0x{there:X}, where a vtable is said to be")
         for name, there, line, member in raw[c.name]:
             size = self._leaves(f"{c.name}::{name}", name, there, line, member, raw, c.leaves)
             parts.append((there, there + size, name))
-        for there, size in c.unkept:
-            c.leaves.append((f"what isn't kept at +0x{there:X}", there, 0, "-", size, 0, None))
+        for there, size, allocator in c.unkept:
+            c.leaves.append((f"what isn't kept at +0x{there:X}", there, 0, "-", size, 0, allocator))
             parts.append((there, there + size, "what isn't kept"))
         parts.sort()
         for (_, end, before), (there, _, name) in zip(parts, parts[1:]):
@@ -331,6 +346,8 @@ class Layouts:
             raise RuntimeError(f"{line}: {what} is of a type the harness can't lay out: a class that says nothing of where its members are, or no plain value")
         if kind == "c":
             self._open(inner, raw)
+        if kind in "PT":               # a pointer to pointers
+            inner, kind = Plain("pointers", kind.lower(), inner), "p"
         size = 4 if kind in "pt" else inner.size if kind == "c" else stride
         if there % (size if kind != "c" else max((s for _, _, _, k, s, _, _ in inner.leaves if k != "-"), default=1)):
             raise RuntimeError(f"{line}: {what} at +0x{there:X} isn't aligned as the 3DS would have it")
@@ -343,15 +360,19 @@ class Layouts:
         return size * member.count
 
 
-def _vtable_at(first, here):
-    """The vtable of a class's part at `here`, given the class's first: they lie one after another, each after the offset
-    back to the object, negative, and the pointer to the class's type information."""
-    if not here or not first:
-        return first
-    words, i = ctypes.cast(first - 16, ctypes.POINTER(ctypes.c_int64)), 0
-    while words[i] != -here or words[i + 1] != words[1]:
-        i += 1
-    return first + 8 * i
+def _vtable_at(c, here):
+    """The vtable of a class's part at `here`: a class's vtables lie one after another, each after the offset back to the
+    object, negative but for the first, and the pointer to the class's type information. No word among them is 0 but that
+    first offset, so a 0 is their end."""
+    if not here or not c.native_vtable:
+        return c.native_vtable
+    words = ctypes.cast(c.native_vtable - 16, ctypes.POINTER(ctypes.c_int64))
+    for i in range(1, MOST_SLOTS):
+        if words[i] == -here and words[i + 1] == words[1]:
+            return c.native_vtable + 8 * i
+        if words[i] == 0:
+            break
+    raise RuntimeError(f"{c.line}: {c.name}'s vtable for its part {here} bytes in isn't after its first, where this compiler should have put it")
 
 
 class _Member(ctypes.Structure):
@@ -385,14 +406,16 @@ template <class T> const void* harness_vtable() {
     }
     return nullptr;
 }
-// The kinds: f float or double, b bool, i integer or enum, p pointer to data, t pointer to text, c class.
+// The kinds: f float or double, b bool, i integer or enum, p pointer to data, t pointer to text, P and T pointer to such pointers, c class.
 template <class M> constexpr HarnessMember harness_member(size_t offset) {
     using E = std::remove_cv_t<std::remove_all_extents_t<M>>;
     using P = std::remove_cv_t<std::remove_pointer_t<E>>;
-    constexpr char kind = std::is_same_v<E, float> || std::is_same_v<E, double> ? 'f' : std::is_same_v<E, bool> ? 'b'
+    using Q = std::remove_cv_t<std::remove_pointer_t<P>>;
+    constexpr char kind = std::is_pointer_v<E> && std::is_pointer_v<P>
+                              ? (std::is_same_v<Q, char> ? 'T' : std::is_function_v<Q> || std::is_pointer_v<Q> ? '?' : 'P') : std::is_same_v<E, float> || std::is_same_v<E, double> ? 'f' : std::is_same_v<E, bool> ? 'b'
                           : std::is_integral_v<E> || std::is_enum_v<E> ? 'i'
                           : std::is_pointer_v<E> && std::is_same_v<P, char> ? 't'
                           : std::is_pointer_v<E> && !std::is_function_v<P> ? 'p' : std::is_class_v<E> ? 'c' : '?';
-    return {static_cast<uint32_t>(offset), static_cast<uint32_t>(sizeof(M) / sizeof(E)), static_cast<uint32_t>(sizeof(E)), kind, harness_id<P>};
+    return {static_cast<uint32_t>(offset), static_cast<uint32_t>(sizeof(M) / sizeof(E)), static_cast<uint32_t>(sizeof(E)), kind, harness_id<std::conditional_t<std::is_pointer_v<P>, Q, P>>};
 }
 """

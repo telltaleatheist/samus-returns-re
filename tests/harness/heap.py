@@ -14,7 +14,7 @@ from harness.additions import Addition
 from harness.memory import FILL, FREED, Global, ProgramText
 from harness.original import DATA, RODATA
 
-STAND_IN = 0x07100000             # the allocator of the original's side: the object, its vtable, and where its slots lead
+STAND_IN = cases.ALLOCATOR        # the allocator of the original's side: the object, its vtable, and where its slots lead
 SLOTS = 32
 HEAP, HEAP_SIZE = 0x08800000, 0x800000   # its blocks; in the test's own memory, past the case's
 GUARD = 32
