@@ -2,5 +2,6 @@
 from harness.program import program
 
 program("sha1", target="sha1_test")
+program("script_log", target="script_log_test", arguments=["shared/strings.csv"], files=["shared/strings.csv"])
 program("open_dump_made_up", target="msr_native", script="tests/app/open_dump.py", arguments=["MadeUpDumps"])
 program("open_dump_real", target="msr_native", script="tests/app/open_dump.py", arguments=["RealDump"], needs=["MSR_DUMP"])

@@ -54,3 +54,4 @@ script.not_ported,"In the log, for each function of the game's that its scripts 
 script.load_failed,"In the log. {file} is one of the game's script files, {detail} the script language's own words, which may be empty.","The game's script {file} couldn't be loaded. {detail}"
 script.call_failed,"In the log. {name} is a function in one of the game's scripts, {detail} the script language's own words.","The game's script function {name} stopped with an error: {detail}"
 script.bad_arguments,"In the log. {name} is a function a script wanted to call.","A script asked for {name} with values it can't take, so it wasn't called."
+script.again,"In the log, when one of the lines about the game's scripts comes back. {count} is how often it has come by now, {text} that whole line.","{count} times so far: {text}"

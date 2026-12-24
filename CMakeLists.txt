@@ -209,7 +209,7 @@ target_include_directories(msr_data PUBLIC src)
 target_link_libraries(msr_data PUBLIC msr_game)
 msr_game_code(msr_data)
 
-add_executable(msr_native src/app/main.cpp src/app/run_game.cpp)
+add_executable(msr_native src/app/main.cpp src/app/run_game.cpp src/app/script_log.cpp)
 target_link_libraries(msr_native PRIVATE msr_data msr_platform)
 
 # Test programs, built by the ledger when it needs them (docs/testing.md). When all are known, each gets quiet_crash.cpp.
@@ -228,6 +228,8 @@ if(UNIX)
 endif()
 add_executable(sha1_test EXCLUDE_FROM_ALL tests/fs/sha1_test.cpp)
 target_link_libraries(sha1_test PRIVATE msr_platform)
+add_executable(script_log_test EXCLUDE_FROM_ALL tests/app/script_log_test.cpp src/app/script_log.cpp)
+target_link_libraries(script_log_test PRIVATE msr_platform)
 add_executable(list_test EXCLUDE_FROM_ALL tests/base/list_test.cpp)
 target_link_libraries(list_test PRIVATE msr_game)
 add_executable(step_pacer_test EXCLUDE_FROM_ALL tests/engine/step_pacer_test.cpp)

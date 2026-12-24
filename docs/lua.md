@@ -278,7 +278,8 @@ as docs/timing.md, "Where `dt` goes", says.
 
 **A native function that isn't ported** is there under its name. Calling it says so in the log, once, with its name and
 address, and returns nothing: the script reads nil where the original gives a value. Script errors are as silent for the
-game as in the original, but the log has them.
+game as in the original, but the log has each one once. One that comes back is told again at its 10th time, its 100th and
+so on, with the count (`src/app/script_log.h`).
 
 **A typed object's functions** read their arguments from a stream in the original (0x228618), each as it likes. Ours take
 the ones they were registered with; other types are reported and the function isn't called. The letter `o`, which 3

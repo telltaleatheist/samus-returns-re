@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "app/run_game.h"
+#include "app/script_log.h"
 #include "game/file/pack_manager.h"
 #include "game/reflection/class.h"
 #include "game/script/report.h"
@@ -72,19 +73,6 @@ std::string full_path(const std::string& path) {
     const std::filesystem::path full = std::filesystem::absolute(std::u8string(path.begin(), path.end()), error);
     const std::u8string text = full.u8string();
     return error ? path : std::string(text.begin(), text.end());
-}
-
-msr::Message message_of(const msr::script::Report& report) {
-    using msr::script::Report;
-    char address[16];
-    std::snprintf(address, sizeof address, "0x%06X", static_cast<unsigned>(report.address));
-    switch (report.kind) {
-        case Report::kNotPorted: return {"script.not_ported", {{"name", report.name}, {"address", address}}};
-        case Report::kLoadFailed: return {"script.load_failed", {{"file", report.name}, {"detail", report.detail}}};
-        case Report::kCallFailed: return {"script.call_failed", {{"name", report.name}, {"detail", report.detail}}};
-        case Report::kBadArguments: break;
-    }
-    return {"script.bad_arguments", {{"name", report.name}}};
 }
 
 }  // namespace
@@ -169,7 +157,8 @@ int main(int argc, char** argv) {
         msr::PcInput input(settings.controls);
         if (!input.start())
             say(stderr, {"input.no_gamepads", {{"detail", SDL_GetError()}}});
-        msr::script::on_report = [&say](const msr::script::Report& report) { say(stderr, message_of(report)); };
+        msr::ScriptLog script_log(strings, [](const std::string& line) { std::fprintf(stderr, "%s\n", line.c_str()); });
+        msr::script::on_report = [&script_log](const msr::script::Report& report) { script_log.add(report); };
         const msr::RunResult ran = msr::run_game(arguments.frame_count, input, files->devices);
         char seconds[32];
         std::snprintf(seconds, sizeof seconds, "%.3f", static_cast<double>(ran.game_seconds));
