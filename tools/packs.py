@@ -124,26 +124,47 @@ def read_toc(data):
 
 
 def read_sets(data):
-    """{key: [pack, ...]} (0x13B9EC)."""
-    at = 12
+    """(whole, {key: [pack, ...]}) (0x13B9EC). A cut-off file is not whole and keeps the sets up to the cut."""
+    if len(data) < 12:
+        return False, {}
+    at, ok, buffer = 12, True, bytearray(LONGEST_NAME + 1)
+
+    def word():
+        nonlocal at
+        if at + 4 > len(data):
+            return None
+        at += 4
+        return words(data, at - 4, 1)[0]
 
     def text():
-        nonlocal at
-        length = words(data, at, 1)[0]
-        if length > LONGEST_NAME or at + 4 + length > len(data):
-            raise BadFile('a pack set name is too long')
-        at += 4 + length
-        return data[at - length:at].split(b'\0')[0].decode('utf-8', 'replace')
+        """The next name, or None for one over the longest. All names share a buffer, as in the original."""
+        nonlocal at, ok
+        length = word()
+        ok = length is not None and length <= LONGEST_NAME and at + length <= len(data)
+        if length is not None and length > LONGEST_NAME:
+            return None
+        if ok:
+            buffer[:length] = data[at:at + length]
+            at += length
+        buffer[length or 0] = 0
+        return bytes(buffer).split(b'\0')[0].decode('utf-8', 'replace')
 
     sets = {}
     for _ in range(words(data, 8, 1)[0]):
         key = text()
-        count = words(data, at, 1)[0]
-        at += 4
-        if count > (len(data) - at) // 4:
-            raise BadFile('a pack set is longer than its file')
-        sets[key] = [text() for _ in range(count)]
-    return sets
+        if key is None:
+            break
+        packs = []
+        for _ in range(word() or 0):
+            if not ok:
+                break
+            pack = text()
+            if pack is not None:
+                packs.append(pack)
+        sets[key] = packs
+        if not ok:
+            break
+    return ok, sets
 
 
 def packs_of(rom):
@@ -168,7 +189,7 @@ def summary(rom):
     print('%d packed files and %d loose ones are missing from files.toc' % (
         len(sizes.keys() - toc.keys()), len(loose.keys() - toc.keys())))
     for path in (SETS, SETS_AUTO):
-        sets = read_sets(rom.read(path))
+        sets = read_sets(rom.read(path))[1]
         named = {p for packs in sets.values() for p in packs}
         print('%s: %d sets, %d packs named, %d of them not here' % (
             path, len(sets), len(named), len(named - rom.files.keys())))
@@ -212,7 +233,7 @@ def main():
             for h, start, end in read_pack(data):
                 print('%08x 0x%08x %9d %r' % (h, start, end - start, data[start:min(end, start + 4)]))
         else:
-            sets = read_sets(rom.read(SETS_AUTO if args.auto else SETS))
+            sets = read_sets(rom.read(SETS_AUTO if args.auto else SETS))[1]
             if args.name not in sets:
                 raise BadFile('no such set')
             for pack in sets[args.name]:

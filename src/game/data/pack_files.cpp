@@ -1,5 +1,6 @@
 #include "game/data/pack_files.h"
 
+#include <algorithm>
 #include <array>
 #include <utility>
 
@@ -36,20 +37,44 @@ class Reader {
         at_ += 4;
         return true;
     }
-    // A length that counts the closing zero, then the text.
-    bool name(std::string* out) {
-        uint32_t length = 0;
-        // FIX (A): a longer name overruns the original's stack buffer.
-        if (!word(&length) || length > kLongestName || length > left()) return false;
-        const std::string_view text(reinterpret_cast<const char*>(bytes_.data() + at_), length);
-        *out = text.substr(0, text.find('\0'));
-        at_ += length;
+    bool copy(size_t n, char* out) {
+        if (n > left()) return false;
+        std::copy_n(bytes_.data() + at_, n, out);
+        at_ += n;
         return true;
     }
 
  private:
     Bytes bytes_;
     size_t at_ = 0;
+};
+
+// The names of a .bpsi: a length that counts the closing zero, then the text. All of them pass through one buffer, so
+// a name the file is too short for comes out as the start of the name before it (0x13B9EC).
+class SetNames {
+ public:
+    explicit SetNames(Reader* in) : in_(in) {}
+    bool ok() const { return ok_; }
+    bool too_long() const { return too_long_; }
+    std::string next() {
+        uint32_t length = 0;
+        ok_ = in_->word(&length);
+        // FIX (A): a longer name overruns the original's stack buffer.
+        if (length > kLongestName) {
+            too_long_ = true;
+            ok_ = false;
+            return {};
+        }
+        if (ok_) ok_ = in_->copy(length, buffer_.data());
+        buffer_[length] = '\0';
+        return buffer_.data();
+    }
+
+ private:
+    Reader* in_;
+    std::array<char, kLongestName + 1> buffer_{};
+    bool ok_ = true;
+    bool too_long_ = false;
 };
 
 }  // namespace
@@ -109,21 +134,22 @@ std::optional<uint32_t> FileTable::size_of(uint32_t hash) const {
 bool PackSets::open(Bytes file) {
     sets_.clear();
     Reader in(file);
-    std::unordered_map<uint32_t, std::vector<std::string>> sets;
     uint32_t set_count = 0;
     if (!in.skip(8) || !in.word(&set_count)) return false;   // the original skips the magic and version unread
-    for (uint32_t i = 0; i < set_count; ++i) {
-        std::string key;
+    SetNames names(&in);
+    for (uint32_t i = 0; names.ok() && i < set_count; ++i) {
+        const std::string key = names.next();
+        if (names.too_long()) break;
         uint32_t pack_count = 0;
-        if (!in.name(&key) || !in.word(&pack_count) || pack_count > in.left() / 4) return false;
-        std::vector<std::string> packs(pack_count);
-        for (std::string& pack : packs) {
-            if (!in.name(&pack)) return false;
+        in.word(&pack_count);   // a missing count is 0 and is not an error by itself
+        std::vector<std::string> packs;
+        for (uint32_t j = 0; names.ok() && j < pack_count; ++j) {
+            std::string pack = names.next();
+            if (!names.too_long()) packs.push_back(std::move(pack));
         }
-        sets[name_hash(key)] = std::move(packs);
+        sets_[name_hash(key)] = std::move(packs);
     }
-    sets_ = std::move(sets);
-    return true;
+    return names.ok();
 }
 
 const std::vector<std::string>* PackSets::find(std::string_view key) const {

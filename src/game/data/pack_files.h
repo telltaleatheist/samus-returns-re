@@ -1,5 +1,5 @@
 // The game's own file containers: .pkg archives, the table of every file (files.toc) and the pack sets (.bpsi).
-// Each reads bytes already in memory. A malformed file is refused whole. docs/packs.md.
+// Each reads bytes already in memory. A malformed .pkg or files.toc is refused whole. docs/packs.md.
 #pragma once
 #include <cstdint>
 #include <optional>
@@ -42,7 +42,7 @@ class FileTable {
 // The pack sets (0x13B9EC): which packs a scenario or a part of one needs, in the file's order.
 class PackSets {
  public:
-    bool open(Bytes file);
+    bool open(Bytes file);   // false for a cut-off file, whose sets up to the cut are kept
     const std::vector<std::string>* find(std::string_view key) const;   // 0x16CF00; null when there is no such set
     size_t size() const { return sets_.size(); }
 

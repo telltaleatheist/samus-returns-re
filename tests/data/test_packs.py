@@ -85,6 +85,10 @@ class Ours:
         return ok, answers
 
 
+class NoMemory(Exception):
+    """The original asked for more than the console's 128 MB."""
+
+
 class Original:
     """The game's code in Unicorn, with its allocator and its interned names (a hash and a text) answered here."""
     FILE, HEAP, STACK, STOP = 0x20000000, 0x40000000, 0x60000000, 0x70000000
@@ -148,6 +152,8 @@ class Original:
         elif stub == 0x20:
             self.poke(uc.reg_read(r.UC_ARM_REG_R0), self.name(self.text(uc.reg_read(r.UC_ARM_REG_R1))))
         elif stub == 0x40:
+            if uc.reg_read(r.UC_ARM_REG_R1) > 128 << 20:
+                raise NoMemory
             uc.reg_write(r.UC_ARM_REG_R0, self.alloc(uc.reg_read(r.UC_ARM_REG_R1)))
         elif stub == 0x50:
             uc.reg_write(r.UC_ARM_REG_R0, self.FILE)
@@ -211,6 +217,7 @@ class Original:
         self.load(data)
         table = self.alloc(0x100)
         self.call(0x151820, table)
+        self.uc.mem_write(self.STACK, bytes(0x100000))   # its name buffer starts as whatever the stack held
         ok = self.call(0x13B9EC, table, self.file) & 0xFF
         answers = []
         for text in keys:
@@ -245,12 +252,9 @@ def tool_toc(data, hashes):
 
 
 def tool_sets(data, keys):
-    try:
-        sets = tool.read_sets(data)
-    except tool.BadFile:
-        return False, [None] * len(keys)
+    ok, sets = tool.read_sets(data)
     answers = [sets.get(k.decode()) for k in keys]
-    return True, [None if a is None else [p.encode() for p in a] for a in answers]
+    return ok, [None if a is None else [p.encode() for p in a] for a in answers]
 
 
 def text(s):
@@ -321,9 +325,16 @@ def made_up(ours, original):
     compare('sets', 'a name of 263 bytes', make_sets([(b'k' * 262, [b'p' * 262])]), [b'k' * 262], ours, original)
     check('a name of 264 bytes', compare('sets', 'a name of 264 bytes', make_sets([(b'k' * 263, [])]), keys, ours, original,
                                          strict=False)[0], False)
+    parts = sorted({name[:n] for key, packs in sets for name in [key] + packs for n in range(len(name) + 1)})
+    kept, no_memory = [], []
     for cut in range(len(good)):
-        check('sets cut at %d' % cut,
-              compare('sets', 'sets cut at %d' % cut, good[:cut], keys, ours, original, strict=False)[0], False)
+        try:
+            kept.append(compare('sets', 'sets cut at %d' % cut, good[:cut], keys + parts, ours, original))
+        except NoMemory:   # it takes the text after a cut name for a count, and makes room for that many packs
+            no_memory.append(cut)
+    if original:
+        check('the cuts the original has no memory for', no_memory, [52])
+    check('the last cut keeps the sets before it', kept[-1][1][1:3], [[b'y.pkg', b'z.pkg', b'x.pkg'], []])
     for _ in range(3000):
         kind, base = rng.choice((('pack', make_pack(e, 0x80)), ('toc', pairs), ('sets', good)))
         data = bytearray(base)
@@ -354,7 +365,7 @@ def real(ours, original, rom):
     names = [p.encode() for p in rom.files]
     for path in (tool.SETS, tool.SETS_AUTO):
         data = rom.read(path)
-        sets = tool.read_sets(data)
+        sets = tool.read_sets(data)[1]
         names += [p.encode() for packs in sets.values() for p in packs]
         check('the sets are sound', compare('sets', 'the pack sets', data, [k.encode() for k in sets] + [b'none'], ours,
                                             original)[0], True)
