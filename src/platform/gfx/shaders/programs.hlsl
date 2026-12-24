@@ -1,0 +1,60 @@
+// The game's two flat vertex programs, written by hand after the originals' instructions, and what a pixel goes through.
+// Built ahead for every system by tools/build_shaders.py. The spaces are the ones SDL's GPU API asks for.
+#include "color_mix.hlsli"
+
+cbuffer Numbers : register(b0, space1) {
+    float4 rows[96];   // as the game numbers them
+    float4 depth;      // the depth of everything flat, 0 to 1
+};
+
+struct VertexIn {
+    float4 place : TEXCOORD0;
+    float4 color : TEXCOORD1;
+    float4 uv : TEXCOORD2;
+};
+
+// The place both programs start from, right and down on the turned screen.
+float2 on_screen(VertexIn v) {
+    const float4 p = float4(v.place.xy, 0, 1);
+    return float2(dot(rows[25], p), dot(rows[26], p));
+}
+
+float4 flat_place(float x, float y) { return float4(x, y, depth.x, 1); }
+
+// The game's texture coordinates run down, the console's run up.
+float2 upward(float2 uv) { return float2(uv.x, 1 - uv.y); }
+
+// shader_hud_ctr: pictures and text. Rows 27 and 29 move it sideways for each eye.
+Between flat_vertex(VertexIn v) {
+    const float2 at = on_screen(v);
+    Between o;
+    o.position = flat_place(at.y - rows[27].w * rows[29].x, -at.x);
+    o.color = v.color;
+    o.uv0 = o.uv1 = o.uv2 = upward(v.uv.xy);
+    return o;
+}
+
+// Turned and scaled about `middle` by two rows.
+float2 about(float2 uv, float2 middle, float4 across, float4 down) {
+    const float4 from = float4(uv - middle, 1, 0);
+    return middle + float2(dot(across, from), dot(down, from));
+}
+
+// pp_mixer_ctr: the effects over the whole screen, two of the three textures moved on their own.
+Between mixing_vertex(VertexIn v) {
+    const float2 at = on_screen(v);
+    Between o;
+    o.position = flat_place(-at.y, at.x);
+    o.color = v.color;
+    o.uv0 = upward(about(v.uv.xy, rows[17].xy, rows[13], rows[14]));
+    o.uv1 = upward(about(v.uv.xy, rows[18].xy, rows[15], rows[16]));
+    o.uv2 = upward(v.uv.xy);
+    return o;
+}
+
+float4 mixed_color(Between b) : SV_Target0 {
+    float4 color = mix_color(b);
+    if (alpha_test.x && !passes(int(round(color.a * 255)), alpha_test.y, alpha_test.z))
+        discard;
+    return color;
+}

@@ -1,0 +1,405 @@
+// SPDX-License-Identifier: MIT
+#include "platform/gfx/graphics_card.h"
+
+#include <algorithm>
+#include <cstddef>
+#include <cstring>
+#include <tuple>
+#include <utility>
+
+namespace msr::gfx {
+namespace {
+
+constexpr SDL_GPUTextureFormat kColorFormat = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
+constexpr SDL_GPUShaderFormat kShaderFormats = SDL_GPU_SHADERFORMAT_SPIRV | SDL_GPU_SHADERFORMAT_DXIL | SDL_GPU_SHADERFORMAT_MSL;
+
+bool inside(const Rect& r, int width, int height) {
+    return r.x >= 0 && r.y >= 0 && r.width > 0 && r.height > 0 && r.width <= width - r.x && r.height <= height - r.y;
+}
+
+}  // namespace
+
+bool Image::save_png(const std::string& path) const {
+    if (width <= 0 || height <= 0 || rgba.size() != size_t(width) * size_t(height) * 4)
+        return SDL_SetError("the picture is empty");
+    SDL_Surface* const s = SDL_CreateSurface(width, height, SDL_PIXELFORMAT_RGBA32);
+    if (!s)
+        return false;
+    const size_t row = size_t(width) * 4;
+    for (int y = 0; y < height; ++y)
+        std::memcpy(static_cast<uint8_t*>(s->pixels) + ptrdiff_t(y) * s->pitch, &rgba[size_t(y) * row], row);
+    const bool saved = SDL_SavePNG(s, path.c_str());
+    SDL_DestroySurface(s);
+    return saved;
+}
+
+Image Image::upright() const {
+    Image out{height, width, std::vector<uint8_t>(rgba.size())};
+    for (int y = 0; y < height; ++y)
+        for (int x = 0; x < width; ++x)
+            std::memcpy(&out.rgba[(size_t(width - 1 - x) * size_t(height) + size_t(y)) * 4], &rgba[(size_t(y) * size_t(width) + size_t(x)) * 4], 4);
+    return out;
+}
+
+std::unique_ptr<GraphicsCard> GraphicsCard::open(Failure* failure, bool debug) {
+    std::unique_ptr<GraphicsCard> card(new GraphicsCard);
+    card->device_ = SDL_CreateGPUDevice(kShaderFormats, debug, nullptr);
+    if (!card->device_)
+        card->fail("no graphics device");
+    else if (card->start())
+        return card;
+    if (failure)
+        *failure = {!card->device_, card->problem_};
+    return nullptr;
+}
+
+SDL_GPUShader* GraphicsCard::make_shader(const char* name, bool vertex, uint32_t samplers) {
+    const SDL_GPUShaderFormat formats = SDL_GetGPUShaderFormats(device_);
+    const bool metal = formats & SDL_GPU_SHADERFORMAT_MSL, direct3d = formats & SDL_GPU_SHADERFORMAT_DXIL;
+    const BuiltShader* const end = kBuiltShaders + kBuiltShaderCount;
+    const BuiltShader* const b = std::find_if(kBuiltShaders, end, [&](const BuiltShader& s) { return std::strcmp(s.name, name) == 0; });
+    SDL_GPUShader* made = nullptr;
+    if (b == end) {
+        SDL_SetError("it is not among the built ones");
+    } else {
+        const ShaderBytes& form = metal ? b->msl : direct3d ? b->dxil : b->spirv;
+        SDL_GPUShaderCreateInfo s = {};
+        s.format = metal ? SDL_GPU_SHADERFORMAT_MSL : direct3d ? SDL_GPU_SHADERFORMAT_DXIL : SDL_GPU_SHADERFORMAT_SPIRV;
+        s.code = form.data;
+        s.code_size = form.size;
+        s.entrypoint = name;
+        s.stage = vertex ? SDL_GPU_SHADERSTAGE_VERTEX : SDL_GPU_SHADERSTAGE_FRAGMENT;
+        s.num_uniform_buffers = 1;
+        s.num_samplers = samplers;
+        made = SDL_CreateGPUShader(device_, &s);
+    }
+    if (!made)
+        fail((std::string("the shader ") + name + " could not be made").c_str());
+    return made;
+}
+
+bool GraphicsCard::start() {
+    // SDL promises one of the two; 24 bits is what the console has.
+    for (const SDL_GPUTextureFormat f : {SDL_GPU_TEXTUREFORMAT_D24_UNORM_S8_UINT, SDL_GPU_TEXTUREFORMAT_D32_FLOAT_S8_UINT})
+        if (depth_format_ == SDL_GPU_TEXTUREFORMAT_INVALID &&
+            SDL_GPUTextureSupportsFormat(device_, f, SDL_GPU_TEXTURETYPE_2D, SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET))
+            depth_format_ = f;
+    if (depth_format_ == SDL_GPU_TEXTUREFORMAT_INVALID)
+        return fail("no depth format with a stencil");
+    if (!(flat_ = make_shader("flat_vertex", true, 0)) || !(mixing_ = make_shader("mixing_vertex", true, 0)) ||
+        !(color_ = make_shader("mixed_color", false, 3)))
+        return false;
+    const uint8_t nothing[4] = {};
+    unread_ = make_texture(1, 1, nothing);
+    return unread_ >= 0;
+}
+
+GraphicsCard::~GraphicsCard() {
+    if (!device_)
+        return;
+    if (commands_)
+        SDL_SubmitGPUCommandBuffer(commands_);
+    SDL_WaitForGPUIdle(device_);
+    for (const PipelineKept& p : pipelines_)
+        SDL_ReleaseGPUGraphicsPipeline(device_, p.pipe);
+    for (const LookKept& l : looks_)
+        SDL_ReleaseGPUSampler(device_, l.sampler);
+    for (SDL_GPUShader* const s : {flat_, mixing_, color_})
+        SDL_ReleaseGPUShader(device_, s);
+    for (const PictureParts& p : pictures_) {
+        SDL_ReleaseGPUTexture(device_, p.color);
+        SDL_ReleaseGPUTexture(device_, p.depth);
+    }
+    for (SDL_GPUTexture* const t : textures_)
+        SDL_ReleaseGPUTexture(device_, t);
+    SDL_ReleaseGPUBuffer(device_, vertices_);
+    SDL_ReleaseGPUTransferBuffer(device_, vertices_up_);
+    SDL_DestroyGPUDevice(device_);
+}
+
+bool GraphicsCard::fail(const char* what) {
+    problem_ = std::string(what) + ": " + SDL_GetError();
+    return false;
+}
+
+const char* GraphicsCard::api() const { return SDL_GetGPUDeviceDriver(device_); }
+
+SDL_GPUCommandBuffer* GraphicsCard::commands() {
+    if (!commands_) {
+        commands_ = SDL_AcquireGPUCommandBuffer(device_);
+        if (!commands_)
+            fail("no command buffer");
+    }
+    return commands_;
+}
+
+SDL_GPUTexture* GraphicsCard::make(SDL_GPUTextureFormat format, SDL_GPUTextureUsageFlags usage, int width, int height) {
+    SDL_GPUTextureCreateInfo t = {};
+    t.type = SDL_GPU_TEXTURETYPE_2D;
+    t.format = format;
+    t.usage = usage;
+    t.width = uint32_t(std::max(width, 0));
+    t.height = uint32_t(std::max(height, 0));
+    t.layer_count_or_depth = t.num_levels = 1;
+    return SDL_CreateGPUTexture(device_, &t);
+}
+
+GraphicsCard::Picture GraphicsCard::make_picture(int width, int height) {
+    PictureParts p = {make(kColorFormat, SDL_GPU_TEXTUREUSAGE_COLOR_TARGET | SDL_GPU_TEXTUREUSAGE_SAMPLER, width, height), nullptr, width, height};
+    if (p.color)
+        p.depth = make(depth_format_, SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET, width, height);
+    if (!p.depth) {
+        fail("no room for a picture");
+        SDL_ReleaseGPUTexture(device_, p.color);
+        return -1;
+    }
+    pictures_.push_back(p);
+    Clear all;   // a new one holds whatever was in its memory
+    all.color = all.depth = true;
+    const Picture made = int(pictures_.size()) - 1;
+    return clear(made, all) ? made : -1;
+}
+
+GraphicsCard::Texture GraphicsCard::make_texture(int width, int height, const uint8_t* rgba) {
+    SDL_GPUCommandBuffer* const c = commands();
+    if (!c)
+        return -1;
+    const uint32_t bytes = uint32_t(width) * uint32_t(height) * 4;
+    const SDL_GPUTransferBufferCreateInfo b = {SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD, bytes, 0};
+    SDL_GPUTexture* const texture = make(kColorFormat, SDL_GPU_TEXTUREUSAGE_SAMPLER, width, height);
+    SDL_GPUTransferBuffer* const up = texture ? SDL_CreateGPUTransferBuffer(device_, &b) : nullptr;
+    void* const at = up ? SDL_MapGPUTransferBuffer(device_, up, false) : nullptr;
+    if (!at) {
+        fail("no room for a texture");
+        SDL_ReleaseGPUTexture(device_, texture);
+        SDL_ReleaseGPUTransferBuffer(device_, up);
+        return -1;
+    }
+    std::memcpy(at, rgba, bytes);
+    SDL_UnmapGPUTransferBuffer(device_, up);
+    SDL_GPUCopyPass* const pass = SDL_BeginGPUCopyPass(c);
+    const SDL_GPUTextureTransferInfo from = {up, 0, uint32_t(width), uint32_t(height)};
+    const SDL_GPUTextureRegion to = {texture, 0, 0, 0, 0, 0, uint32_t(width), uint32_t(height), 1};
+    SDL_UploadToGPUTexture(pass, &from, &to, false);
+    SDL_EndGPUCopyPass(pass);
+    SDL_ReleaseGPUTransferBuffer(device_, up);   // kept by SDL until the copy is done
+    const auto free = std::find(textures_.begin(), textures_.end(), nullptr);
+    if (free != textures_.end()) {
+        *free = texture;
+        return int(free - textures_.begin());
+    }
+    textures_.push_back(texture);
+    return int(textures_.size()) - 1;
+}
+
+void GraphicsCard::forget_texture(Texture texture) {
+    SDL_ReleaseGPUTexture(device_, std::exchange(textures_.at(size_t(texture)), nullptr));
+}
+
+bool GraphicsCard::clear(Picture picture, const Clear& what) {
+    SDL_GPUCommandBuffer* const c = commands();
+    if (!c)
+        return false;
+    const PictureParts& p = pictures_.at(size_t(picture));
+    SDL_GPUColorTargetInfo color = {};
+    color.texture = p.color;
+    color.clear_color = {what.rgba[0], what.rgba[1], what.rgba[2], what.rgba[3]};
+    color.load_op = what.color ? SDL_GPU_LOADOP_CLEAR : SDL_GPU_LOADOP_LOAD;
+    color.store_op = SDL_GPU_STOREOP_STORE;
+    SDL_GPUDepthStencilTargetInfo depth = {};
+    depth.texture = p.depth;
+    depth.clear_depth = what.to_depth;
+    depth.load_op = depth.stencil_load_op = what.depth ? SDL_GPU_LOADOP_CLEAR : SDL_GPU_LOADOP_LOAD;
+    depth.store_op = depth.stencil_store_op = SDL_GPU_STOREOP_STORE;
+    SDL_GPURenderPass* const pass = SDL_BeginGPURenderPass(c, &color, 1, &depth);
+    if (!pass)
+        return fail("a picture could not be cleared");
+    SDL_EndGPURenderPass(pass);
+    return true;
+}
+
+bool PixelRules::operator==(const PixelRules& other) const {
+    const auto blend_fields = [](const SDL_GPUColorTargetBlendState& b) {
+        return std::tie(b.src_color_blendfactor, b.dst_color_blendfactor, b.color_blend_op, b.src_alpha_blendfactor, b.dst_alpha_blendfactor, b.alpha_blend_op,
+                        b.color_write_mask, b.enable_blend, b.enable_color_write_mask);
+    };
+    const auto stencil_fields = [](const SDL_GPUStencilOpState& s) { return std::tie(s.fail_op, s.pass_op, s.depth_fail_op, s.compare_op); };
+    const auto depth_fields = [](const SDL_GPUDepthStencilState& d) {
+        return std::tie(d.compare_op, d.compare_mask, d.write_mask, d.enable_depth_test, d.enable_depth_write, d.enable_stencil_test);
+    };
+    return cull == other.cull && blend_fields(blend) == blend_fields(other.blend) && depth_fields(depth_stencil) == depth_fields(other.depth_stencil) &&
+           stencil_fields(depth_stencil.front_stencil_state) == stencil_fields(other.depth_stencil.front_stencil_state) &&
+           stencil_fields(depth_stencil.back_stencil_state) == stencil_fields(other.depth_stencil.back_stencil_state);
+}
+
+SDL_GPUGraphicsPipeline* GraphicsCard::pipeline(Program program, const PixelRules& rules) {
+    for (const PipelineKept& p : pipelines_)
+        if (p.program == program && p.rules == rules)
+            return p.pipe;
+    const SDL_GPUVertexBufferDescription buffer = {0, sizeof(ShaderVertex), SDL_GPU_VERTEXINPUTRATE_VERTEX, 0};
+    SDL_GPUVertexAttribute inputs[3];
+    for (uint32_t i = 0; i < 3; ++i)
+        inputs[i] = {i, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4, i * uint32_t(sizeof ShaderVertex::inputs[0])};
+    SDL_GPUColorTargetDescription target = {};
+    target.format = kColorFormat;
+    target.blend_state = rules.blend;
+    SDL_GPUGraphicsPipelineCreateInfo p = {};
+    p.vertex_shader = program == Program::kMixing ? mixing_ : flat_;
+    p.fragment_shader = color_;
+    p.vertex_input_state = {&buffer, 1, inputs, 3};
+    p.primitive_type = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
+    p.rasterizer_state.enable_depth_clip = true;
+    p.rasterizer_state.cull_mode = rules.cull;
+    p.rasterizer_state.front_face = SDL_GPU_FRONTFACE_COUNTER_CLOCKWISE;
+    p.depth_stencil_state = rules.depth_stencil;
+    p.target_info.color_target_descriptions = &target;
+    p.target_info.num_color_targets = 1;
+    p.target_info.has_depth_stencil_target = true;
+    p.target_info.depth_stencil_format = depth_format_;
+    SDL_GPUGraphicsPipeline* const pipe = SDL_CreateGPUGraphicsPipeline(device_, &p);
+    if (!pipe) {
+        fail("a way of drawing could not be made");
+        return nullptr;
+    }
+    pipelines_.push_back({program, rules, pipe});
+    return pipe;
+}
+
+SDL_GPUSampler* GraphicsCard::sampler(const Look& look) {
+    for (const LookKept& l : looks_)
+        if (l.look == look)
+            return l.sampler;
+    SDL_GPUSamplerCreateInfo s = {};
+    s.mag_filter = look.up;
+    s.min_filter = look.down;
+    s.address_mode_u = look.across;
+    s.address_mode_v = look.along;
+    s.address_mode_w = SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE;
+    SDL_GPUSampler* const made = SDL_CreateGPUSampler(device_, &s);
+    if (made)
+        looks_.push_back({look, made});
+    else
+        fail("no sampler");
+    return made;
+}
+
+// The vertices sent ahead of the draw that uses them. Both buffers are written as SDL's next one each time, so an earlier draw keeps its own.
+bool GraphicsCard::upload(const std::vector<ShaderVertex>& vertices) {
+    const uint32_t bytes = uint32_t(vertices.size() * sizeof(ShaderVertex));
+    if (bytes > vertices_size_) {
+        SDL_ReleaseGPUBuffer(device_, vertices_);
+        SDL_ReleaseGPUTransferBuffer(device_, vertices_up_);
+        vertices_size_ = std::max<uint32_t>(bytes, 0x10000);
+        const SDL_GPUBufferCreateInfo b = {SDL_GPU_BUFFERUSAGE_VERTEX, vertices_size_, 0};
+        const SDL_GPUTransferBufferCreateInfo u = {SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD, vertices_size_, 0};
+        vertices_ = SDL_CreateGPUBuffer(device_, &b);
+        vertices_up_ = SDL_CreateGPUTransferBuffer(device_, &u);
+    }
+    void* const at = vertices_ && vertices_up_ ? SDL_MapGPUTransferBuffer(device_, vertices_up_, true) : nullptr;
+    if (!at) {
+        vertices_size_ = 0;
+        return fail("no room for the vertices");
+    }
+    std::memcpy(at, vertices.data(), bytes);
+    SDL_UnmapGPUTransferBuffer(device_, vertices_up_);
+    SDL_GPUCopyPass* const pass = SDL_BeginGPUCopyPass(commands_);
+    const SDL_GPUTransferBufferLocation from = {vertices_up_, 0};
+    const SDL_GPUBufferRegion to = {vertices_, 0, bytes};
+    SDL_UploadToGPUBuffer(pass, &from, &to, true);
+    SDL_EndGPUCopyPass(pass);
+    return true;
+}
+
+bool GraphicsCard::draw(Picture in, const ShaderDraw& what, const Source (&sources)[3]) {
+    if (what.vertices.empty() || what.viewport.w <= 0 || what.viewport.h <= 0)
+        return true;
+    const PictureParts& p = pictures_.at(size_t(in));
+    SDL_GPUTextureSamplerBinding textures[3];
+    for (int i = 0; i < 3; ++i) {
+        const Source& s = sources[i];
+        textures[i].texture = s.picture >= 0 ? pictures_.at(size_t(s.picture)).color : textures_.at(size_t(s.texture >= 0 ? s.texture : unread_));
+        textures[i].sampler = sampler(what.looks[i]);
+        if (!textures[i].sampler)
+            return false;
+        if (!textures[i].texture || s.picture == in) {
+            SDL_SetError("a texture that was let go, or the picture drawn in");
+            return fail("nothing could be drawn");
+        }
+    }
+    SDL_GPUGraphicsPipeline* const pipe = pipeline(what.program, what.rules);
+    if (!pipe || !commands() || !upload(what.vertices))
+        return false;
+    SDL_GPUColorTargetInfo color = {};
+    color.texture = p.color;
+    color.load_op = SDL_GPU_LOADOP_LOAD;
+    color.store_op = SDL_GPU_STOREOP_STORE;
+    SDL_GPUDepthStencilTargetInfo depth = {};
+    depth.texture = p.depth;
+    depth.load_op = depth.stencil_load_op = SDL_GPU_LOADOP_LOAD;
+    depth.store_op = depth.stencil_store_op = SDL_GPU_STOREOP_STORE;
+    SDL_GPURenderPass* const pass = SDL_BeginGPURenderPass(commands_, &color, 1, &depth);
+    if (!pass)
+        return fail("nothing could be drawn");
+    const SDL_GPUBufferBinding buffer = {vertices_, 0};
+    const SDL_Rect whole = {0, 0, p.width, p.height};
+    SDL_BindGPUGraphicsPipeline(pass, pipe);
+    SDL_BindGPUVertexBuffers(pass, 0, &buffer, 1);
+    SDL_BindGPUFragmentSamplers(pass, 0, textures, 3);
+    SDL_SetGPUViewport(pass, &what.viewport);
+    SDL_SetGPUScissor(pass, &whole);
+    SDL_SetGPUBlendConstants(pass, {what.blend_color[0], what.blend_color[1], what.blend_color[2], what.blend_color[3]});
+    SDL_PushGPUVertexUniformData(commands_, 0, &what.vertex, sizeof what.vertex);
+    SDL_PushGPUFragmentUniformData(commands_, 0, &what.pixel, sizeof what.pixel);
+    SDL_DrawGPUPrimitives(pass, uint32_t(what.vertices.size()), 1, 0, 0);
+    SDL_EndGPURenderPass(pass);
+    return true;
+}
+
+bool GraphicsCard::copy(Picture from, const Rect& source, Picture to, const Rect& target) {
+    const PictureParts &a = pictures_.at(size_t(from)), &b = pictures_.at(size_t(to));
+    if (from == to || !inside(source, a.width, a.height) || !inside(target, b.width, b.height)) {
+        SDL_SetError("the same picture, or a piece outside it");
+        return fail("a picture could not be copied");
+    }
+    if (!commands())
+        return false;
+    SDL_GPUBlitInfo blit = {};
+    blit.source = {a.color, 0, 0, uint32_t(source.x), uint32_t(source.y), uint32_t(source.width), uint32_t(source.height)};
+    blit.destination = {b.color, 0, 0, uint32_t(target.x), uint32_t(target.y), uint32_t(target.width), uint32_t(target.height)};
+    blit.load_op = SDL_GPU_LOADOP_LOAD;
+    blit.filter = SDL_GPU_FILTER_LINEAR;
+    SDL_BlitGPUTexture(commands_, &blit);
+    return true;
+}
+
+bool GraphicsCard::read(Picture picture, Image* out) {
+    const PictureParts& p = pictures_.at(size_t(picture));
+    if (!commands())
+        return false;
+    const uint32_t bytes = uint32_t(p.width) * uint32_t(p.height) * 4;
+    const SDL_GPUTransferBufferCreateInfo b = {SDL_GPU_TRANSFERBUFFERUSAGE_DOWNLOAD, bytes, 0};
+    SDL_GPUTransferBuffer* const down = SDL_CreateGPUTransferBuffer(device_, &b);
+    if (!down)
+        return fail("no room to read a picture");
+    SDL_GPUCopyPass* const pass = SDL_BeginGPUCopyPass(commands_);
+    const SDL_GPUTextureRegion from = {p.color, 0, 0, 0, 0, 0, uint32_t(p.width), uint32_t(p.height), 1};
+    const SDL_GPUTextureTransferInfo to = {down, 0, uint32_t(p.width), uint32_t(p.height)};
+    SDL_DownloadFromGPUTexture(pass, &from, &to);
+    SDL_EndGPUCopyPass(pass);
+    SDL_GPUFence* fence = SDL_SubmitGPUCommandBufferAndAcquireFence(std::exchange(commands_, nullptr));
+    const void* const at = fence && SDL_WaitForGPUFences(device_, true, &fence, 1) ? SDL_MapGPUTransferBuffer(device_, down, false) : nullptr;
+    if (at) {
+        out->width = p.width;
+        out->height = p.height;
+        out->rgba.assign(static_cast<const uint8_t*>(at), static_cast<const uint8_t*>(at) + bytes);
+        SDL_UnmapGPUTransferBuffer(device_, down);
+    } else {
+        fail("a picture could not be read");
+    }
+    if (fence)
+        SDL_ReleaseGPUFence(device_, fence);
+    SDL_ReleaseGPUTransferBuffer(device_, down);
+    return at != nullptr;
+}
+
+}  // namespace msr::gfx

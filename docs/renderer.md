@@ -1,0 +1,73 @@
+# Our renderer
+
+What draws on the PC, on SDL's GPU API: Metal, Vulkan or Direct3D 12. Run so far on Metal only: the shaders for the other two are built,
+not tried. How the original draws is in docs/graphics.md. Code: `src/platform/gfx/`.
+
+| file | what |
+|---|---|
+| `draw_settings.h` | what the game tells: the settings, a draw, its vertices and program |
+| `draw_rules` | from those to a draw of ours, and what can't be drawn yet. No graphics card in it |
+| `texture_decoder` | the console's textures as pictures |
+| `graphics_card` | the graphics card: pictures, textures, one draw, copies, reading back, PNG files |
+| `settings_renderer` | puts them together: the `Renderer` the game's code calls |
+| `shaders/` | the two vertex programs and the color mixing |
+
+## What isn't drawn yet
+
+A draw that asks for something ours doesn't have is left out whole, counted and named (`Missing`, and the `not_drawn` rows of `shared/strings.csv`), never drawn wrongly:
+vertex programs without one of ours, texture kinds other than flat, formats other than the four, smaller texture sizes, the lights' colors, dot products, the fourth texture, fog, a
+stencil, blending by the smaller or larger value or by the constant's alpha, and depth written without a test. A
+vertex program that has none of ours is counted by its name too. So is a draw whose indices lead past the bytes of its corners: it is refused before anything is read.
+Nothing prints the counts yet: that comes with the drawing set-up.
+
+## Pictures
+
+The console keeps its pictures lying on their sides: the top screen is 240 by 400, the bottom one 240 by 320, each row running up the screen. Ours do the same, so the game's
+places and sizes hold. `Image::upright` stands one up. The two screens are two pictures. How they share a window isn't decided.
+
+Rows count up from the lowest on the console and down from the top on the PC. A texture's first row in memory is the PC's first row, and the shaders turn the coordinate over.
+
+A texture that the game made by drawing is told with `read_as_picture`. When a texture's bytes change, `texture_changed` has to say so; until then the first picture made of them is used.
+
+## Textures
+
+Four formats: RGBA8, gray with alpha, gray and ETC1, the four the menus use. In memory a picture is tiles of 8 by 8 pixels, row by row, and in each tile the bits of x and y take turns.
+Sources: 3dbrew's pages on the GPU for the order and the bytes, and Khronos' `OES_compressed_ETC1_RGB8_texture`, whose blocks of 64 bits are kept lowest byte first. The
+extension leaves open what a second color outside 5 bits is; ours wraps it.
+
+A texture's border isn't in SDL, so the shader works out how much of a sample is border.
+
+## Mixing colors
+
+Six stages, each with three inputs for color and three for alpha: OpenGL's `ARB_texture_env_combine`, with libctru's numbers (`gpu/enums.h`). The scale comes last, then the result is
+cut to 0 to 1.
+
+Certain from those sources: the inputs, the parts of a color, and operations 0 to 5. **Not certain on a console:**
+
+- **When a kept color can be read.** Ours lets the stage after the next read it, not the next one. The game's own mixing program needs that: its stages 1 and 2 both keep their color, and
+  stage 3 adds the kept one to the one before. Were it there at once, stage 3 would add stage 2 to itself and stage 1 would be lost.
+- **Operation 9** (add, then multiply): ours cuts the sum at 1 before it multiplies.
+- **What "the stage before" is in the first stage**: the vertex's color, as in OpenGL.
+- **Rounding.** Ours mixes in floats and rounds once, at the end.
+
+## The game's vertex programs
+
+Written by hand from the originals' instructions, with the constants kept beside them in the shader files. Of 29, two are here: `shader_hud_ctr` (pictures and text) and
+`pp_mixer_ctr` (the effects over the scene). Everything they draw is flat, at depth `DepthRange::offset`.
+
+Not checked against a picture of the game yet: which way round its triangles turn, and which way up its textures lie. The first picture of the menus will show both.
+
+## The shaders
+
+Built ahead for all three systems and kept in the repository as `built_shaders.cpp`, so a build needs no shader tools. **To change one:** edit the source, then
+`MSR_SHADER_TOOLS=<folder> python3 tools/build_shaders.py`. The folder holds `bin/dxc`, `bin/spirv-val` and `bin/spirv-cross`. `--check` says whether the file is as old as its sources.
+
+**No array read by a number in the shader.** The mixing first kept its sources in one. On an M1 Ultra (Metal) the alpha test then compared something other than the color it wrote,
+in whole blocks of a picture and not each time: up to a third of a 240 by 240 picture showed that should not have. With each source under its own name, none did in 400 draws at each
+of three sizes. Why isn't known.
+
+## Tests
+
+- `texture_decoder` and `draw_rules` need no graphics card.
+- `settings_renderer` draws made-up settings on the computer's own card, without a window, and compares with values worked out from the rules above. It runs only with
+  `MSR_GPU_TESTS=1`; without it the ledger says it can't run, which isn't a pass.

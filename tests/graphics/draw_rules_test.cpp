@@ -1,0 +1,221 @@
+// What becomes of the game's settings before a graphics card is asked: what is left out and why, and the numbers handed on.
+#include "platform/gfx/draw_rules.h"
+
+#include <cstring>
+#include <functional>
+
+#include "check.h"
+#include "platform/gfx/graphics_card.h"
+#include "platform/text/strings.h"
+
+using namespace msr::gfx;
+
+namespace {
+
+const uint8_t kTexels[256] = {};
+const Quad kQuad({1, 1, 1, 1});
+
+// The menus' setup: five stages on one texture, and the kept color.
+DrawSettings menu_settings() {
+    DrawSettings s = plain_settings(240, 400);
+    s.textures[0] = {0, kTexels, 8, 8, 0, 0, 0, false, 0, 0, 0, 0, {}};
+    const auto stage = [&](int i, uint8_t how, std::array<uint8_t, 3> color, std::array<uint8_t, 3> alpha) {
+        s.stages[i].combine[0] = s.stages[i].combine[1] = how;
+        std::copy(color.begin(), color.end(), s.stages[i].color_sources);
+        std::copy(alpha.begin(), alpha.end(), s.stages[i].alpha_sources);
+    };
+    stage(0, 1, {0, 3, 3}, {0, 3, 14});
+    stage(1, 1, {15, 14, 3}, {15, 14, 14});
+    stage(4, 4, {13, 15, 14}, {13, 15, 14});
+    s.stages[4].color_operands[2] = 4;
+    s.stages[4].alpha_operands[2] = 2;
+    s.stage_buffer.keeps_color[1] = s.stage_buffer.keeps_alpha[1] = true;
+    return s;
+}
+
+uint32_t missing_of(DrawSettings s) {
+    const Draw d = kQuad.draw(s);
+    return find_missing(s, d, Program::kFlat);
+}
+
+void left_out() {
+    same("the menus' setup", missing_of(menu_settings()), 0);
+    const struct {
+        Missing what;
+        std::function<void(DrawSettings&, Draw&)> change;
+    } cases[] = {
+        {Missing::kVertices, [](DrawSettings& s, Draw&) { s.inputs[0].count = 0; }},
+        {Missing::kVertices, [](DrawSettings& s, Draw&) { s.inputs[2].count = 0; }},
+        {Missing::kVertices, [](DrawSettings& s, Draw&) { s.inputs[1].count = 5; }},
+        {Missing::kVertices, [](DrawSettings& s, Draw&) { s.inputs[1].type = 4; }},
+        {Missing::kVertices, [](DrawSettings&, Draw& d) { d.count = 5; }},
+        {Missing::kVertices, [](DrawSettings&, Draw& d) { d.indices = nullptr; }},
+        {Missing::kTextureKind, [](DrawSettings& s, Draw&) { s.textures[0].kind = 1; }},
+        {Missing::kTextureFormat, [](DrawSettings& s, Draw&) { s.textures[0].format = 13; }},
+        {Missing::kTextureFormat, [](DrawSettings& s, Draw&) { s.textures[0].width = 9; }},
+        {Missing::kTextureOff, [](DrawSettings& s, Draw&) { s.textures[0].kind = 5; }},
+        {Missing::kTextureOff, [](DrawSettings& s, Draw&) { s.stages[5].color_sources[0] = 4; }},
+        {Missing::kSmallerSizes, [](DrawSettings& s, Draw&) { s.textures[0].minify = 4; }},
+        {Missing::kLightColors, [](DrawSettings& s, Draw&) { s.stages[0].alpha_sources[0] = 1; }},
+        {Missing::kLightColors, [](DrawSettings& s, Draw&) { s.stages[4].color_sources[2] = 2; }},
+        {Missing::kMixing, [](DrawSettings& s, Draw&) { s.stages[3].combine[0] = 6; }},
+        {Missing::kMixing, [](DrawSettings& s, Draw&) { s.stages[3].combine[1] = 7; }},
+        {Missing::kMixing, [](DrawSettings& s, Draw&) { s.stages[3].scale[1] = 3; }},
+        {Missing::kMixing, [](DrawSettings& s, Draw&) { s.stages[3].color_sources[0] = 6; }},
+        {Missing::kMixing, [](DrawSettings& s, Draw&) { s.stages[3].color_operands[0] = 6; }},
+        {Missing::kMixing, [](DrawSettings& s, Draw&) { s.stages[3].alpha_operands[0] = 8; }},
+        {Missing::kFog, [](DrawSettings& s, Draw&) { s.fog.on = true; }},
+        {Missing::kStencil, [](DrawSettings& s, Draw&) { s.stencil.on = true; }},
+        {Missing::kBlending, [](DrawSettings& s, Draw&) { s.blend.alpha_equation = 3; }},
+        {Missing::kBlending, [](DrawSettings& s, Draw&) { s.blend.color_target = 12; }},
+        {Missing::kDepthWrites, [](DrawSettings& s, Draw&) { s.depth.write = true; }},
+    };
+    int number = 0;
+    for (const auto& c : cases) {
+        DrawSettings s = menu_settings();
+        Draw d = kQuad.draw(s);
+        c.change(s, d);
+        const uint32_t wanted = 1u << unsigned(c.what);
+        if (const uint32_t got = find_missing(s, d, Program::kFlat); got != wanted) {
+            std::printf("case %d of what is left out: %X, not %X\n", number, got, wanted);
+            ++failures;
+        }
+        ++number;
+    }
+    // An input that its operation doesn't use may name anything.
+    DrawSettings s = menu_settings();
+    s.stages[0].color_sources[2] = 1;
+    s.stages[5].color_sources[1] = 5;
+    same("inputs that aren't used", missing_of(s), 0);
+    same("the textures read", textures_read(s), 1);
+}
+
+void programs_and_corners() {
+    CHECK(find_program("shader_hud_ctr") == Program::kFlat && find_program("pp_mixer_ctr") == Program::kMixing);
+    CHECK(find_program("hud_ctr") == Program::kNone && find_program("") == Program::kNone && find_program(nullptr) == Program::kNone);
+    DrawSettings s = menu_settings();
+    Draw d = kQuad.draw(s);
+    same("a program without one of ours", find_missing(s, d, Program::kNone), 1u << unsigned(Missing::kProgram));
+    // The last corner ends exactly where the bytes do, though a whole stride wouldn't fit; one byte less and the draw is refused.
+    const uint32_t vertices = 1u << unsigned(Missing::kVertices);
+    static constexpr uint32_t kSizes[] = {1, 1, 2, 4};
+    for (uint8_t type = 0; type < 4; ++type)
+        for (uint8_t count = 1; count <= 4; ++count)
+            for (const uint32_t stride : {0u, 20u}) {
+                s.inputs[1] = {count, type, kTexels, stride, 3 * stride + count * kSizes[type], {}};
+                same("corners that just fit", find_missing(s, d, Program::kFlat), 0);
+                --s.inputs[1].bytes;
+                same("corners one byte too far", find_missing(s, d, Program::kFlat), vertices);
+            }
+    s.inputs[1] = {4, 3, nullptr, 0, 0, {1, 1, 1, 1}};
+    same("a constant needs no bytes", find_missing(s, d, Program::kFlat), 0);
+    // So far that 32 bits can't count it; and a wide index's high byte counts.
+    s.inputs[1] = {1, 1, kTexels, 0x55555556, 200, {}};
+    same("a stride past 32 bits", find_missing(s, d, Program::kFlat), vertices);
+    s.inputs[1] = {1, 1, kTexels, 1, 200, {}};
+    const uint8_t wide[6] = {0, 0, 1, 0, 1, 1};
+    d = {wide, 3, true};
+    s.inputs[0].bytes = s.inputs[2].bytes = 0x10000;
+    same("a wide index past the end", find_missing(s, d, Program::kFlat), vertices);
+}
+
+void named(const char* strings) {
+    msr::Strings table;
+    CHECK(table.load(strings));
+    for (int i = 0; i < int(Missing::kCount); ++i)
+        CHECK(table.text({message_key(Missing(i)), {{"count", "3"}}}).find("3") != std::string::npos);
+}
+
+void handed_on() {
+    DrawSettings s = menu_settings();
+    s.viewport = {10, 30, 100, 50};
+    s.blend = {1, 2, 6, 6, 7, 1, {51, 102, 153, 204}};
+    s.depth = {true, true, 4, 7};
+    s.cull = 2;
+    s.depth_range = {false, -1, 0.25f};
+    const uint8_t wide[12] = {2, 0, 1, 0, 0, 1};
+    std::vector<int16_t> places(2 * 257, 0);
+    places[4] = -7, places[5] = 300, places[512] = 12;
+    const Draw d = {wide, 3, true};
+    s.inputs[0] = {2, 2, places.data(), 4, uint32_t(places.size() * 2), {}};
+    s.inputs[1] = {1, 0, places.data(), 0, 1, {}};
+    s.inputs[2] = {2, 3, nullptr, 0, 0, {5, 6, 7, 8}};
+    ShaderDraw r = make_shader_draw(s, d, Program::kFlat, 400);
+    CHECK(r.viewport.x == 10 && r.viewport.y == 320 && r.viewport.w == 100 && r.viewport.h == 50);
+    CHECK(r.rules.blend.color_blend_op == SDL_GPU_BLENDOP_SUBTRACT && r.rules.blend.alpha_blend_op == SDL_GPU_BLENDOP_REVERSE_SUBTRACT);
+    CHECK(r.rules.blend.src_color_blendfactor == SDL_GPU_BLENDFACTOR_SRC_ALPHA && r.rules.blend.dst_color_blendfactor == SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA);
+    CHECK(r.rules.blend.src_alpha_blendfactor == SDL_GPU_BLENDFACTOR_SRC_ALPHA && r.rules.blend.dst_alpha_blendfactor == SDL_GPU_BLENDFACTOR_ONE);
+    CHECK(r.rules.blend.color_write_mask == 7 && r.blend_color[0] == 0.2f && r.blend_color[3] == 0.8f);
+    CHECK(r.rules.depth_stencil.enable_depth_test && r.rules.depth_stencil.enable_depth_write);
+    CHECK(r.rules.depth_stencil.compare_op == SDL_GPU_COMPAREOP_LESS && r.rules.cull == SDL_GPU_CULLMODE_BACK && r.vertex.depth[0] == 0.25f);
+    CHECK(r.vertices.size() == 3 && r.vertices[0].inputs[0][0] == -7 && r.vertices[0].inputs[0][1] == 300 && r.vertices[2].inputs[0][0] == 12);
+    CHECK(r.vertices[1].inputs[0][2] == 0 && r.vertices[1].inputs[0][3] == 1 && r.vertices[0].inputs[2][0] == 5 && r.vertices[2].inputs[2][3] == 8);
+    s.target_writes = {false, false, false};
+    s.cull = 1;
+    r = make_shader_draw(s, d, Program::kFlat, 400);
+    CHECK(r.rules.blend.color_write_mask == 0 && !r.rules.depth_stencil.enable_depth_write && r.rules.cull == SDL_GPU_CULLMODE_FRONT);
+}
+
+// The same rules whatever lies between their fields; other rules when any one field differs.
+void rules_compared() {
+    PixelRules a = {}, b = {};
+    fill_padding(a, 0);
+    fill_padding(b, 0xA5);
+    CHECK(a == b);
+    int field = 0;
+    const auto differs = [&](auto change) {
+        PixelRules c = a;
+        change(c);
+        ++field;
+        if (c == a) {
+            std::printf("field %d of the rules isn't compared\n", field);
+            ++failures;
+        }
+    };
+    differs([](PixelRules& r) { r.cull = SDL_GPU_CULLMODE_BACK; });
+    differs([](PixelRules& r) { r.blend.src_color_blendfactor = SDL_GPU_BLENDFACTOR_ONE; });
+    differs([](PixelRules& r) { r.blend.dst_color_blendfactor = SDL_GPU_BLENDFACTOR_ONE; });
+    differs([](PixelRules& r) { r.blend.color_blend_op = SDL_GPU_BLENDOP_ADD; });
+    differs([](PixelRules& r) { r.blend.src_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ONE; });
+    differs([](PixelRules& r) { r.blend.dst_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ONE; });
+    differs([](PixelRules& r) { r.blend.alpha_blend_op = SDL_GPU_BLENDOP_ADD; });
+    differs([](PixelRules& r) { r.blend.color_write_mask = 1; });
+    differs([](PixelRules& r) { r.blend.enable_blend = true; });
+    differs([](PixelRules& r) { r.blend.enable_color_write_mask = true; });
+    differs([](PixelRules& r) { r.depth_stencil.compare_op = SDL_GPU_COMPAREOP_LESS; });
+    differs([](PixelRules& r) { r.depth_stencil.compare_mask = 1; });
+    differs([](PixelRules& r) { r.depth_stencil.write_mask = 1; });
+    differs([](PixelRules& r) { r.depth_stencil.enable_depth_test = true; });
+    differs([](PixelRules& r) { r.depth_stencil.enable_depth_write = true; });
+    differs([](PixelRules& r) { r.depth_stencil.enable_stencil_test = true; });
+    for (SDL_GPUStencilOpState SDL_GPUDepthStencilState::* side : {&SDL_GPUDepthStencilState::front_stencil_state, &SDL_GPUDepthStencilState::back_stencil_state}) {
+        differs([=](PixelRules& r) { (r.depth_stencil.*side).fail_op = SDL_GPU_STENCILOP_ZERO; });
+        differs([=](PixelRules& r) { (r.depth_stencil.*side).pass_op = SDL_GPU_STENCILOP_ZERO; });
+        differs([=](PixelRules& r) { (r.depth_stencil.*side).depth_fail_op = SDL_GPU_STENCILOP_ZERO; });
+        differs([=](PixelRules& r) { (r.depth_stencil.*side).compare_op = SDL_GPU_COMPAREOP_LESS; });
+    }
+}
+
+// 2 wide and 3 high lying down: each row runs up the screen, the first row at the left.
+void stood_up() {
+    Image lying{2, 3, {}};
+    for (uint8_t i = 0; i < 6; ++i)
+        lying.rgba.insert(lying.rgba.end(), {i, i, i, i});
+    const Image up = lying.upright();
+    CHECK(up.width == 3 && up.height == 2);
+    const uint8_t wanted[6] = {1, 3, 5, 0, 2, 4};
+    for (size_t i = 0; i < 6; ++i)
+        same("a picture stood up", up.rgba[i * 4], wanted[i]);
+}
+
+}  // namespace
+
+int main(int, char** arguments) {
+    left_out();
+    programs_and_corners();
+    named(arguments[1]);
+    handed_on();
+    rules_compared();
+    stood_up();
+    return finish("what is left out, and what is handed on");
+}

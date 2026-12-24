@@ -1,0 +1,30 @@
+// From the game's settings to a draw of ours, with no graphics card in it. docs/renderer.md.
+#pragma once
+#include <cstdint>
+
+#include "platform/gfx/shader_draw.h"
+
+namespace msr::gfx {
+
+// What a draw may ask for that ours can't do. A draw that asks is left out, counted and named: never drawn wrongly.
+enum class Missing : uint8_t {
+    kProgram, kVertices, kTextureKind, kTextureFormat, kTextureOff, kSmallerSizes, kLightColors, kMixing,
+    kFog, kStencil, kBlending, kDepthWrites, kCount
+};
+
+// The row of shared/strings.csv that says it.
+const char* message_key(Missing missing);
+
+// Ours for the game's vertex program of that name (DrawSettings::program); kNone when there is none.
+Program find_program(const char* name);
+
+// A bit for each Missing. `program` is find_program's.
+uint32_t find_missing(const DrawSettings& settings, const Draw& draw, Program program);
+
+// Which of the three textures the mixing reads: a bit each.
+uint32_t textures_read(const DrawSettings& settings);
+
+// The draw in a picture `height` high. Only for one that find_missing has nothing to say of.
+ShaderDraw make_shader_draw(const DrawSettings& settings, const Draw& draw, Program program, uint32_t height);
+
+}  // namespace msr::gfx

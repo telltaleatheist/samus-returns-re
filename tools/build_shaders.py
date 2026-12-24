@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""Builds src/platform/gfx/shaders/ for every system and writes src/platform/gfx/built_shaders.cpp. docs/renderer.md, "The shaders".
+
+MSR_SHADER_TOOLS is the folder that holds bin/dxc, bin/spirv-val and bin/spirv-cross. --check only says whether the file is up to date."""
+import hashlib
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parent.parent
+SOURCES = ROOT / "src/platform/gfx/shaders"
+OUT = ROOT / "src/platform/gfx/built_shaders.cpp"
+SHADERS = {"flat_vertex": "vs_6_0", "mixing_vertex": "vs_6_0", "mixed_color": "ps_6_0"}
+
+
+def fingerprint():
+    sources = b"".join(f.name.encode() + f.read_bytes().replace(b"\r\n", b"\n") for f in sorted(SOURCES.iterdir()))
+    return hashlib.sha256(sources + repr(SHADERS).encode()).hexdigest()[:32]
+
+
+def build(tools, name, profile, folder):
+    def run(tool, *arguments):
+        subprocess.run([tools / "bin" / tool, *map(str, arguments)], check=True)
+
+    source, spirv, dxil, metal = SOURCES / "programs.hlsl", folder / "a.spv", folder / "a.dxil", folder / "a.metal"
+    common = ["-nologo", "-E", name, "-T", profile, "-O3", "-WX", "-Wno-ignored-attributes", source]
+    run("dxc", *common, "-Fo", dxil)
+    run("dxc", *common, "-spirv", "-fspv-target-env=vulkan1.0", "-Fo", spirv)
+    run("spirv-val", "--target-env", "vulkan1.0", spirv)
+    run("spirv-cross", spirv, "--msl", "--msl-version", "20100", "--output", metal)
+    return {"spirv": spirv.read_bytes(), "dxil": dxil.read_bytes(), "msl": metal.read_bytes() + b"\0"}
+
+
+def main():
+    first = f"// Written by tools/build_shaders.py from shaders/ ({fingerprint()}). Don't edit it."
+    if "--check" in sys.argv:
+        sys.exit(0 if OUT.exists() and OUT.read_text().splitlines()[0] == first else "built_shaders.cpp is older than its sources: run tools/build_shaders.py")
+    if not os.environ.get("MSR_SHADER_TOOLS"):
+        sys.exit("MSR_SHADER_TOOLS isn't set: the folder that holds bin/dxc, bin/spirv-val and bin/spirv-cross")
+    tools = Path(os.environ["MSR_SHADER_TOOLS"])
+    lines, rows = [first, '#include "platform/gfx/built_shaders.h"', "", "namespace msr::gfx {", "namespace {", ""], []
+    for name, profile in SHADERS.items():
+        with tempfile.TemporaryDirectory() as folder:
+            forms = build(tools, name, profile, Path(folder))
+        for form, data in forms.items():
+            lines.append(f"constexpr unsigned char {name}_{form}[] = {{")
+            lines += ["    " + "".join(f"{b}," for b in data[i:i + 40]) for i in range(0, len(data), 40)]
+            lines += ["};", ""]
+        rows.append(f'    {{"{name}", ' + ", ".join(f"{{{name}_{f}, sizeof {name}_{f}}}" for f in forms) + "},")
+    lines += ["}  // namespace", "", "const BuiltShader kBuiltShaders[] = {", *rows, "};", "const unsigned kBuiltShaderCount = sizeof kBuiltShaders / sizeof kBuiltShaders[0];",
+              "", "}  // namespace msr::gfx", ""]
+    OUT.write_text("\n".join(lines))
+
+
+if __name__ == "__main__":
+    main()

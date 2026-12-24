@@ -1,0 +1,509 @@
+// The renderer on the computer's own graphics card, without a window: made-up settings drawn, read back, and compared with values worked out here
+// from the rules in docs/renderer.md.
+#include "platform/gfx/settings_renderer.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstdlib>
+#include <functional>
+#include <random>
+
+#include "check.h"
+#include "platform/gfx/draw_rules.h"
+#include "platform/gfx/texture_decoder.h"
+
+using namespace msr::gfx;
+using Float4 = std::array<double, 4>;
+
+namespace {
+
+GraphicsCard* card;
+std::mt19937 rng(46);
+int any(int count) { return int(rng() % unsigned(count)); }
+
+Color to_bytes(const Float4& c) {
+    Color out;
+    for (size_t i = 0; i < 4; ++i)
+        out[i] = uint8_t(std::lround(std::clamp(c[i], 0.0, 1.0) * 255));
+    return out;
+}
+Float4 to_parts(const uint8_t* c) { return {c[0] / 255.0, c[1] / 255.0, c[2] / 255.0, c[3] / 255.0}; }
+
+void expect(const char* what, int number, const Image& picture, int x, int y, Color wanted, int apart = 1) {
+    const uint8_t* const got = &picture.rgba[size_t((y * picture.width + x) * 4)];
+    for (size_t c = 0; c < 4; ++c)
+        if (std::abs(got[c] - wanted[c]) > apart) {
+            if (++failures < 12)
+                std::printf("%s %d at %d, %d: %d %d %d %d, not %d %d %d %d\n", what, number, x, y, got[0], got[1], got[2], got[3], wanted[0], wanted[1],
+                            wanted[2], wanted[3]);
+            return;
+        }
+}
+
+Image read(GraphicsCard::Picture picture) {
+    Image out;
+    if (!card->read(picture, &out)) {
+        std::printf("%s\n", card->problem().c_str());
+        std::exit(1);
+    }
+    return out;
+}
+
+// A texture of one color, as the console keeps it.
+std::vector<uint8_t> one_color(Color c) {
+    std::vector<uint8_t> out;
+    for (int i = 0; i < 64; ++i)
+        out.insert(out.end(), {c[3], c[2], c[1], c[0]});
+    return out;
+}
+
+// 8 by 8, every pixel another gray.
+std::vector<uint8_t> grays() {
+    std::vector<uint8_t> out(64);
+    for (size_t i = 0; i < 64; ++i)
+        out[i] = uint8_t(i * 4);
+    return out;
+}
+
+TextureUnit flat_texture(const std::vector<uint8_t>& texels, uint8_t format, uint8_t kind) {
+    TextureUnit t = {};
+    t.kind = kind;
+    t.texels = texels.data();
+    t.width = t.height = 8;
+    t.format = format;
+    return t;
+}
+
+// The mixing's rules, one part of a color at a time.
+double part_of(const Float4& c, int part, bool for_alpha, int channel) {
+    static constexpr int kAlphaParts[4] = {3, 0, 1, 2};
+    double v;
+    if (for_alpha)
+        v = c[size_t(kAlphaParts[part / 2])];
+    else
+        v = part < 2 ? c[size_t(channel)] : part < 4 ? c[3] : part < 6 ? c[0] : part < 10 ? c[1] : c[2];
+    return part % 2 ? 1 - v : v;
+}
+
+double operate(int how, double a, double b, double c) {
+    switch (how) {
+        case 0: return a;
+        case 1: return a * b;
+        case 2: return a + b;
+        case 3: return a + b - 0.5;
+        case 4: return a * c + b * (1 - c);
+        case 5: return a - b;
+        case 8: return a * b + c;
+        default: return std::min(a + b, 1.0) * c;
+    }
+}
+
+Float4 mix(const DrawSettings& s, const Float4& vertex, const std::array<Float4, 3>& textures) {
+    std::array<Float4, 7> results;   // what each stage leaves; the first is what comes in
+    std::array<Float4, 7> kept;      // what is kept once each stage is done
+    results[0] = vertex;
+    kept[0] = to_parts(s.stage_buffer.start);
+    for (size_t i = 0; i < 6; ++i) {
+        const Stage& stage = s.stages[i];
+        const auto source = [&](int from) -> Float4 {
+            if (from == 0)
+                return vertex;
+            if (from <= 5)
+                return textures[size_t(from - 3)];
+            return from == 13 ? kept[i ? i - 1 : 0] : from == 14 ? to_parts(stage.color) : results[i];
+        };
+        for (int channel = 0; channel < 4; ++channel) {
+            const bool alpha = channel == 3;
+            double in[3];
+            for (int k = 0; k < 3; ++k)
+                in[k] = part_of(source(alpha ? stage.alpha_sources[k] : stage.color_sources[k]), alpha ? stage.alpha_operands[k] : stage.color_operands[k], alpha,
+                                channel);
+            results[i + 1][size_t(channel)] = std::clamp(operate(stage.combine[alpha], in[0], in[1], in[2]) * (1 << stage.scale[alpha]), 0.0, 1.0);
+        }
+        kept[i + 1] = kept[i];
+        for (size_t channel = 0; i < 4 && channel < 4; ++channel)
+            if (channel < 3 ? s.stage_buffer.keeps_color[i] : s.stage_buffer.keeps_alpha[i])
+                kept[i + 1][channel] = results[i + 1][channel];
+    }
+    return results[6];
+}
+
+Color random_color() { return {uint8_t(any(256)), uint8_t(any(256)), uint8_t(any(256)), uint8_t(any(256))}; }
+
+void colors_mixed() {
+    static constexpr uint8_t kSources[] = {0, 3, 4, 5, 13, 14, 15}, kOperations[] = {0, 1, 2, 3, 4, 5, 8, 9}, kColorParts[] = {0, 1, 2, 3, 4, 5, 8, 9, 12, 13};
+    SettingsRenderer renderer(card);
+    const GraphicsCard::Picture picture = card->make_picture(64, 64);
+    renderer.draw_in(picture);
+    std::vector<Color> wanted;
+    std::vector<std::vector<uint8_t>> kept;
+    kept.reserve(768);
+    for (int i = 0; i < 256; ++i) {
+        DrawSettings s = plain_settings(64, 64);
+        s.viewport = {uint32_t(i % 16 * 4), uint32_t(60 - i / 16 * 4), 4, 4};
+        std::array<Float4, 3> textures;
+        for (size_t unit = 0; unit < 3; ++unit) {
+            const Color c = random_color();
+            textures[unit] = to_parts(c.data());
+            kept.push_back(one_color(c));
+            s.textures[unit] = flat_texture(kept.back(), kRgba8, unit ? 1 : 0);
+        }
+        for (int k = 0; k < 6; ++k) {
+            Stage& stage = s.stages[k];
+            if (k && any(3) == 0)
+                continue;   // hands on what it was given
+            for (int kind = 0; kind < 2; ++kind) {
+                stage.combine[kind] = kOperations[any(8)];
+                stage.scale[kind] = uint8_t(any(4) ? 0 : any(3));
+            }
+            for (int input = 0; input < 3; ++input) {
+                stage.color_sources[input] = kSources[any(7)], stage.alpha_sources[input] = kSources[any(7)];
+                stage.color_operands[input] = kColorParts[any(10)], stage.alpha_operands[input] = uint8_t(any(8));
+            }
+            const Color c = random_color();
+            std::copy(c.begin(), c.end(), stage.color);
+        }
+        for (int k = 0; k < 4; ++k)
+            s.stage_buffer.keeps_color[k] = any(2), s.stage_buffer.keeps_alpha[k] = any(2);
+        const Color start = random_color(), vertex = random_color();
+        std::copy(start.begin(), start.end(), s.stage_buffer.start);
+        const Float4 v = to_parts(vertex.data());
+        const Quad quad({float(v[0]), float(v[1]), float(v[2]), float(v[3])});
+        renderer.draw(s, quad.draw(s));
+        wanted.push_back(to_bytes(mix(s, v, textures)));
+    }
+    same("mixing: failed", (long long)renderer.failed(), 0);
+    for (const uint64_t left_out : renderer.left_out())
+        same("mixing: left out", (long long)left_out, 0);
+    const Image got = read(picture);
+    for (int i = 0; i < 256; ++i)
+        for (const int at : {0, 3})
+            expect("mixing", i, got, i % 16 * 4 + at, i / 16 * 4 + at, wanted[size_t(i)], 1);
+}
+
+int wrapped(int at, int wrap) {   // -1: the border
+    switch (wrap) {
+        case 0: return std::clamp(at, 0, 7);
+        case 1: return at < 0 || at > 7 ? -1 : at;
+        case 2: return at & 7;
+        default: return (at & 15) < 8 ? at & 7 : 7 - (at & 7);
+    }
+}
+
+// An 8 by 8 texture over 32 by 32 pixels, uv from -1 to 3: each way of going on past its sides, sharp and smooth.
+void textures_looked_up() {
+    const std::vector<uint8_t> texels = grays();
+    const std::vector<uint8_t> plain = decode_texture(kGray8, 8, 8, texels.data());
+    const GraphicsCard::Picture small = card->make_picture(32, 32), large = card->make_picture(64, 64);
+    int number = 0;
+    for (const bool smooth : {false, true})
+        for (uint8_t s_wrap = 0; s_wrap < 4; ++s_wrap)
+            for (uint8_t t_wrap = 0; t_wrap < 4; ++t_wrap, ++number) {
+                SettingsRenderer renderer(card);
+                const int size = smooth ? 64 : 32;
+                const GraphicsCard::Picture picture = smooth ? large : small;
+                renderer.draw_in(picture);
+                DrawSettings s = plain_settings(uint32_t(size), uint32_t(size));
+                s.textures[0] = flat_texture(texels, kGray8, 0);
+                s.textures[0].wrap_s = s_wrap, s.textures[0].wrap_t = t_wrap;
+                s.textures[0].magnify_linear = smooth;
+                const Color border = {200, 100, 50, 25};
+                std::copy(border.begin(), border.end(), s.textures[0].border);
+                s.stages[0].color_sources[0] = s.stages[0].alpha_sources[0] = 3;
+                Quad quad({1, 1, 1, 1});
+                for (Corner& c : quad.corners)
+                    c.uv[0] = c.uv[0] * 4 - 1, c.uv[1] = c.uv[1] * 4 - 1;
+                renderer.draw(s, quad.draw(s));
+                const auto texel = [&](int x, int y) {
+                    // t runs up on the console: row 0 of the picture is t's 7.
+                    const int at_x = wrapped(x, s_wrap), at_y = wrapped(y, t_wrap);
+                    return at_x < 0 || at_y < 0 ? to_parts(border.data()) : to_parts(&plain[size_t((at_y * 8 + at_x) * 4)]);
+                };
+                const Image got = read(picture);
+                for (int y = 0; y < size; ++y)
+                    for (int x = 0; x < size; ++x) {
+                        if (!smooth) {
+                            expect("a sharp texture", number, got, x, y, to_bytes(texel(x - 8, y - 8)), 0);
+                            continue;
+                        }
+                        const double u = (x + 0.5) / 2 - 8 - 0.5, v = (y + 0.5) / 2 - 8 - 0.5;
+                        const int left = int(std::floor(u)), top = int(std::floor(v));
+                        const double right_share = u - left, low_share = v - top;
+                        Float4 mixed = {};
+                        for (int k = 0; k < 4; ++k) {
+                            const Float4 t = texel(left + (k & 1), top + (k >> 1));
+                            for (size_t c = 0; c < 4; ++c)
+                                mixed[c] += t[c] * (k & 1 ? right_share : 1 - right_share) * (k >> 1 ? low_share : 1 - low_share);
+                        }
+                        expect("a smooth texture", number, got, x, y, to_bytes(mixed), 1);
+                    }
+            }
+}
+
+void blended() {
+    const GraphicsCard::Picture picture = card->make_picture(8, 8);
+    const Color below = {40, 200, 90, 180};
+    const Float4 d = to_parts(below.data());
+    for (int i = 0; i < 200; ++i) {
+        SettingsRenderer renderer(card);
+        renderer.draw_in(picture);
+        Clear clear;
+        clear.color = clear.depth = true;
+        for (size_t c = 0; c < 4; ++c)
+            clear.rgba[c] = float(d[c]);
+        card->clear(picture, clear);
+        DrawSettings s = plain_settings(8, 8);
+        const Color constant = random_color(), over = random_color();
+        s.blend = {uint8_t(any(3)), uint8_t(any(3)), uint8_t(any(12)), uint8_t(any(12)), uint8_t(any(12)), uint8_t(any(12)), {}};
+        if (i < 3)   // the game's three
+            s.blend = {0, 0, uint8_t(i ? 6 : 1), uint8_t(i ? 6 : 1), uint8_t(i == 1 ? 7 : i == 2 ? 1 : 0), uint8_t(i == 1 ? 7 : i == 2 ? 1 : 0), {}};
+        std::copy(constant.begin(), constant.end(), s.blend.color);
+        s.depth.color_mask = uint8_t(i % 5 ? 15 : any(16));
+        const Float4 o = to_parts(over.data()), k = to_parts(constant.data());
+        const Quad quad({float(o[0]), float(o[1]), float(o[2]), float(o[3])});
+        renderer.draw(s, quad.draw(s));
+        const auto factor = [&](int f, size_t c) {
+            const double v[6] = {0, o[c], d[c], o[3], d[3], k[c]};
+            return f == 0 ? 0.0 : f == 1 ? 1.0 : f % 2 ? 1 - v[f / 2] : v[f / 2];
+        };
+        Float4 wanted;
+        for (size_t c = 0; c < 4; ++c) {
+            const bool a = c == 3;
+            const double from = o[c] * factor(a ? s.blend.alpha_source : s.blend.color_source, c), to = d[c] * factor(a ? s.blend.alpha_target : s.blend.color_target, c);
+            const int how = a ? s.blend.alpha_equation : s.blend.color_equation;
+            wanted[c] = s.depth.color_mask >> c & 1 ? how == 0 ? from + to : how == 1 ? from - to : to - from : d[c];
+        }
+        same("blending: failed", (long long)renderer.failed(), 0);
+        expect("blending", i, read(picture), 4, 4, to_bytes(wanted), 1);
+    }
+}
+
+// A draw over a green picture whose depth is a half: whether it shows, by what is tested.
+void shown_or_not() {
+    // Every pixel is looked at, over more than one of the blocks a graphics card draws in.
+    constexpr int kSize = 80;
+    const GraphicsCard::Picture picture = card->make_picture(kSize, kSize);
+    const auto shows = [&](const char* what, int number, bool wanted, const std::function<void(DrawSettings&, Draw&)>& change, int rows = kSize) {
+        SettingsRenderer renderer(card);
+        renderer.draw_in(picture);
+        Clear clear;
+        clear.color = clear.depth = true;
+        clear.rgba[1] = clear.rgba[3] = 1;
+        clear.to_depth = 0.5f;
+        card->clear(picture, clear);
+        DrawSettings s = plain_settings(kSize, kSize);
+        s.blend.color_target = s.blend.alpha_target = 0;
+        const Quad quad({1, 0, 0, 100 / 255.0f});
+        Draw d = quad.draw(s);
+        change(s, d);
+        renderer.draw(s, d);
+        same("drawing: failed", (long long)renderer.failed(), 0);
+        const Image got = read(picture);
+        const int earlier = failures;
+        for (int i = 0; i < rows * kSize && failures == earlier; ++i)
+            expect(what, number, got, i % kSize, i / kSize, wanted ? Color{255, 0, 0, 100} : Color{0, 255, 0, 255}, 0);
+    };
+    const auto holds = [](int compare, double value, double with) {
+        const bool all[8] = {false, true, value == with, value != with, value < with, value <= with, value > with, value >= with};
+        return all[compare];
+    };
+    for (uint8_t compare = 0; compare < 8; ++compare)
+        for (int step = -1; step <= 1; ++step) {
+            shows("the alpha test", compare * 10 + step, holds(compare, 100, 100 + step), [&](DrawSettings& s, Draw&) { s.alpha_test = {true, uint8_t(100 + step), compare}; });
+            shows("the depth test", compare * 10 + step, holds(compare, 0.5 + step * 0.25, 0.5), [&](DrawSettings& s, Draw&) {
+                s.depth.test = true, s.depth.compare = compare;
+                s.depth_range.offset = 0.5f + float(step) * 0.25f;
+            });
+        }
+    const uint8_t other_way[6] = {0, 2, 1, 2, 3, 1};
+    for (uint8_t cull = 0; cull < 3; ++cull) {
+        shows("culling", cull, cull != 1, [&](DrawSettings& s, Draw&) { s.cull = cull; });
+        shows("culling, turned the other way", cull, cull != 2, [&](DrawSettings& s, Draw& d) { s.cull = cull, d.indices = other_way; });
+    }
+    shows("the target's colors shut", 0, false, [](DrawSettings& s, Draw&) { s.target_writes.color = false; });
+    shows("a viewport beside it", 0, false, [](DrawSettings& s, Draw&) { s.viewport = {0, 0, kSize, 30}; }, 50);   // rows count up: the lower part
+    shows("a viewport on it", 0, true, [](DrawSettings& s, Draw&) { s.viewport = {0, 30, kSize, 50}; }, 50);
+    shows("moved off by the eye's shift", 0, false, [](DrawSettings& s, Draw&) { s.numbers.rows[27][3] = 4, s.numbers.rows[29][0] = 0.5f; });
+    SettingsRenderer renderer(card);
+    renderer.draw_in(picture);
+    Clear black;
+    black.color = true;
+    card->clear(picture, black);
+    DrawSettings half = plain_settings(kSize, kSize);
+    half.numbers.rows[27][3] = 2, half.numbers.rows[29][0] = 0.5f;
+    renderer.draw(half, Quad({1, 0, 0, 1}).draw(half));
+    expect("moved half off, what is left", 0, read(picture), 38, 40, {255, 0, 0, 255}, 0);
+    expect("moved half off, what isn't", 0, read(picture), 42, 40, {0, 0, 0, 0}, 0);
+    // Depth written, then tested against.
+    for (const bool writes : {false, true}) {
+        Clear clear;
+        clear.color = clear.depth = true;
+        card->clear(picture, clear);
+        DrawSettings s = plain_settings(kSize, kSize);
+        s.depth = {true, writes, 4, 15};
+        s.depth_range.offset = 0.25f;
+        renderer.draw(s, Quad({1, 0, 0, 1}).draw(s));
+        s.depth_range.offset = 0.75f;
+        renderer.draw(s, Quad({0, 0, 1, 1}).draw(s));
+        expect("depth kept", writes, read(picture), 40, 40, writes ? Color{255, 0, 0, 255} : Color{0, 0, 255, 255}, 0);
+    }
+}
+
+// The mixing program: a picture of ours read as a texture, moved, turned and scaled about a point.
+void effects_laid_over() {
+    const std::vector<uint8_t> texels = grays();
+    const std::vector<uint8_t> plain = decode_texture(kGray8, 8, 8, texels.data());
+    const GraphicsCard::Picture drawn = card->make_picture(8, 8), picture = card->make_picture(8, 8);
+    SettingsRenderer renderer(card);
+    DrawSettings s = plain_settings(8, 8);
+    s.textures[0] = flat_texture(texels, kGray8, 0);
+    s.stages[0].color_sources[0] = s.stages[0].alpha_sources[0] = 3;
+    const Quad quad({1, 1, 1, 1});
+    renderer.draw_in(drawn);
+    renderer.draw(s, quad.draw(s));
+    // Its place comes out turned half round from the flat program's.
+    for (const int row : {25, 26})
+        for (float& v : s.numbers.rows[row])
+            v = -v;
+    renderer.draw_in(picture);
+    const int here = 0;
+    renderer.read_as_picture(&here, drawn);
+    for (int unit = 0; unit < 3; ++unit) {
+        s.textures[unit] = {};
+        s.textures[unit].kind = unit ? 1 : 0;
+        s.textures[unit].texels = &here;
+        s.textures[unit].width = s.textures[unit].height = 8;
+        s.stages[0].color_sources[0] = s.stages[0].alpha_sources[0] = uint8_t(3 + unit);
+        auto& rows = s.numbers.rows;
+        // The first turns a quarter about the middle, the second moves by a quarter to the right.
+        const float middle[2] = {0.5f, 0.5f}, turn[2][4] = {{0, 1, 0, 9}, {-1, 0, 0, 9}}, move[2][4] = {{1, 0, 0.25f, 9}, {0, 1, 0, 9}};
+        std::copy(middle, middle + 2, rows[17]);
+        std::copy(middle, middle + 2, rows[18]);
+        for (int i = 0; i < 2; ++i)
+            std::copy(turn[i], turn[i] + 4, rows[13 + i]), std::copy(move[i], move[i] + 4, rows[15 + i]);
+        renderer.draw(s, quad.draw(s, "pp_mixer_ctr"));
+        const Image got = read(picture);
+        for (int y = 0; y < 8; ++y)
+            for (int x = 0; x < 8; ++x) {
+                const int from_x = unit == 0 ? y : unit == 1 ? std::min(x + 2, 7) : x, from_y = unit == 0 ? 7 - x : y;
+                expect("the mixing program", unit, got, x, y, to_bytes(to_parts(&plain[size_t((from_y * 8 + from_x) * 4)])), 0);
+            }
+    }
+    same("the mixing program: failed", (long long)renderer.failed(), 0);
+}
+
+void kept_and_counted() {
+    std::vector<uint8_t> texels = one_color({10, 20, 30, 255});
+    const GraphicsCard::Picture picture = card->make_picture(8, 8);
+    SettingsRenderer renderer(card);
+    renderer.draw_in(picture);
+    DrawSettings s = plain_settings(8, 8);
+    s.textures[0] = flat_texture(texels, kRgba8, 0);
+    s.stages[0].color_sources[0] = s.stages[0].alpha_sources[0] = 3;
+    const Quad quad({1, 1, 1, 1});
+    renderer.draw(s, quad.draw(s));
+    const std::vector<uint8_t> other = one_color({90, 80, 70, 255});
+    std::copy(other.begin(), other.end(), texels.begin());
+    renderer.draw(s, quad.draw(s));
+    expect("a texture that wasn't told as changed", 0, read(picture), 4, 4, {10, 20, 30, 255}, 0);
+    renderer.texture_changed(texels.data());
+    renderer.draw(s, quad.draw(s));
+    expect("a texture told as changed", 0, read(picture), 4, 4, {90, 80, 70, 255}, 0);
+    s.fog.on = true;
+    Clear clear;
+    clear.color = true;
+    card->clear(picture, clear);
+    renderer.draw(s, quad.draw(s));
+    renderer.draw(s, quad.draw(s));
+    expect("a draw left out", 0, read(picture), 4, 4, {0, 0, 0, 0}, 0);
+    same("draws left out for fog", (long long)renderer.left_out()[size_t(Missing::kFog)], 2);
+    s.fog.on = false;
+    const Draw other_program = quad.draw(s, "ground_ctr");
+    renderer.draw(s, other_program);
+    s.changed = 0;   // the name isn't looked at again until it is told
+    s.program = "shader_hud_ctr";
+    renderer.draw(s, other_program);
+    expect("a draw with a program of the game's alone", 0, read(picture), 4, 4, {0, 0, 0, 0}, 0);
+    same("draws left out for their program", (long long)renderer.left_out()[size_t(Missing::kProgram)], 2);
+    CHECK(renderer.unknown_programs().count("ground_ctr") == 1);
+    s.changed = kProgram;
+    renderer.draw(s, other_program);
+    expect("a draw whose program is told again", 0, read(picture), 4, 4, {90, 80, 70, 255}, 0);
+    same("draws left out for a stencil", (long long)renderer.left_out()[size_t(Missing::kStencil)], 0);
+}
+
+// One pipeline for the same rules, whatever lies between their fields; another for other rules.
+void pipelines_kept() {
+    const GraphicsCard::Picture picture = card->make_picture(8, 8);
+    const Quad quad({1, 1, 1, 1});
+    DrawSettings s = plain_settings(8, 8);
+    s.depth = {true, false, 6, 5};
+    const Draw d = quad.draw(s);
+    ShaderDraw what = make_shader_draw(s, d, Program::kFlat, 8);
+    const size_t before = card->pipelines();
+    for (int bytes : {0, 0xA5, 0x5A}) {
+        fill_padding(what.rules, bytes);
+        CHECK(card->draw(picture, what, {}));
+    }
+    same("pipelines made for one set of rules", (long long)(card->pipelines() - before), 1);
+    what.rules.cull = SDL_GPU_CULLMODE_BACK;
+    CHECK(card->draw(picture, what, {}));
+    same("pipelines made for two", (long long)(card->pipelines() - before), 2);
+}
+
+// Both screens at the console's sizes, one part copied from the other's buffer; saved when a folder is given.
+void two_screens(const char* folder) {
+    const int across = SettingsRenderer::kAcross, top_length = SettingsRenderer::kTopLength, low_length = SettingsRenderer::kBottomLength;
+    const GraphicsCard::Picture top = card->make_picture(across, top_length), bottom = card->make_picture(across, low_length);
+    SettingsRenderer renderer(card);
+    renderer.draw_in(top);
+    DrawSettings s = plain_settings(uint32_t(across), uint32_t(top_length));
+    renderer.draw(s, Quad({1, 0, 0, 1}, 0.5f, 0, 1, 0.5f).draw(s));   // lying down: right and low, so standing up it is at the top right
+    CHECK(card->copy(top, {0, 80, across, low_length}, bottom, {0, 0, across, low_length}));
+    const Image a = read(top).upright(), b = read(bottom).upright();
+    CHECK(a.width == 400 && a.height == 240 && b.width == 320 && b.height == 240);
+    expect("the top screen", 0, a, 300, 20, {255, 0, 0, 255}, 0);
+    expect("the top screen", 1, a, 100, 20, {0, 0, 0, 0}, 0);
+    expect("the top screen", 2, a, 300, 200, {0, 0, 0, 0}, 0);
+    expect("the bottom screen", 0, b, 125, 20, {255, 0, 0, 255}, 0);
+    expect("the bottom screen", 1, b, 115, 20, {0, 0, 0, 0}, 0);
+    if (folder) {
+        CHECK(a.save_png(std::string(folder) + "/top.png"));
+        CHECK(b.save_png(std::string(folder) + "/bottom.png"));
+    }
+}
+
+}  // namespace
+
+int main(int count, char** arguments) {
+    // The tests' harness names SDL's dummy screen, which has no graphics card. No window is made, and the program stays in the background.
+    SDL_ResetHint(SDL_HINT_VIDEO_DRIVER);
+#if defined(__APPLE__)
+    SDL_SetHintWithPriority(SDL_HINT_VIDEO_DRIVER, "cocoa", SDL_HINT_OVERRIDE);
+#elif defined(_WIN32)
+    SDL_SetHintWithPriority(SDL_HINT_VIDEO_DRIVER, "windows", SDL_HINT_OVERRIDE);
+#else
+    SDL_SetHintWithPriority(SDL_HINT_VIDEO_DRIVER, "offscreen", SDL_HINT_OVERRIDE);
+#endif
+    SDL_SetHint(SDL_HINT_MAC_BACKGROUND_APP, "1");
+    if (!SDL_Init(SDL_INIT_VIDEO)) {
+        std::printf("SDL: %s\n", SDL_GetError());
+        return 1;
+    }
+    GraphicsCard::Failure failure;
+    const auto opened = GraphicsCard::open(&failure, true);
+    if (!opened) {
+        std::printf("%s\n", failure.why.c_str());
+        return 1;
+    }
+    card = opened.get();
+    colors_mixed();
+    textures_looked_up();
+    blended();
+    shown_or_not();
+    effects_laid_over();
+    kept_and_counted();
+    pipelines_kept();
+    two_screens(count > 1 ? arguments[1] : nullptr);
+    return finish(card->api());
+}

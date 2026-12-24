@@ -110,7 +110,7 @@ same registers from what ours told; a register that only one side has fails the 
 
 - **lights**: their setters (0x54BC34 to 0x54C2C4, 0x1D2F80 to 0x1D3080), their tables (0x1AD478, 0x54BEC4) and what is told of them (0x54CF6C, 0x54C2F0, 0x1BD064), with the stages that a
   lit material keeps made (0x1E5EC8). `tell_mixing` leaves them out. The menus use none.
-- **the vertex format's attributes** (0x1B49C4), so `Draw` has only the indices.
+- **the vertex format's attributes** (0x1B49C4), so nothing fills in `Draw`'s inputs yet.
 - **the sprite function itself** (0x58BFA0), which belongs with the menus' items. The parts it calls are here: `tell_state_and_viewport`, `tell_first_texture`, `tell_stage_colors`, `draw`.
 - **choosing a program** (0x1750BC) and finding its numbers by id (0x1BDCCC), which need the shader files. The ids: 0 to 6, 0x57, 0x7A, 0x7B, 0x8A, 0x8B, 0x8D to 0x98, 0xC8, 0xC9, 0xD5 to 0xDF and 0xE6.
 - setters that take a whole material or the screen: 0x170840, 0x170B4C, 0x549DA8.
@@ -186,6 +186,7 @@ over, its header here says MIT and `THIRD-PARTY.md` gets a row, as `pc_input` ha
 | `draw_record`, `file_lists`, `frame_drawer` | may be used after changes | their own design. They use the types of the first three parts, so those types are written fresh first |
 | `video_config` | **fresh** | it reads its file with `toml_lite.h`, which has no license line. MSR has its own settings reader (`src/platform/settings`); the `[video]` table belongs there |
 | `renderer`, `screen_buffers`, `built_shaders.h`, `plain.hlsl` | may be used as they are, but for `video_config` | written on SDL's GPU API; no such code in either GPL project's part read. Nothing outside the renderer is behind them except `video_config` |
+| the four commands of `tools/build_shaders.py` | may be used as they are | written by the same author, who gives them under MIT here: only the options passed to dxc, spirv-val and spirv-cross |
 
 **Written fresh for the menus:**
 

@@ -1,0 +1,61 @@
+// One draw as the graphics card takes it: what draw_rules.h makes of the game's settings.
+#pragma once
+#include <SDL3/SDL_gpu.h>
+
+#include <cstdint>
+#include <vector>
+
+#include "platform/gfx/draw_settings.h"
+
+namespace msr::gfx {
+
+// Our vertex programs, in shaders/programs.hlsl.
+enum class Program : uint8_t { kNone, kFlat, kMixing };
+
+constexpr int kProgramInputs = 3;   // both programs': place, color, texture coordinates
+struct ShaderVertex {
+    float inputs[kProgramInputs][4];
+};
+
+// The numbers the shaders read, laid out as in shaders/programs.hlsl and shaders/color_mix.hlsli.
+struct VertexNumbers {
+    float rows[96][4];
+    float depth[4];
+};
+struct PixelNumbers {
+    int32_t color_from[6][4], color_part[6][4], alpha_from[6][4], alpha_part[6][4];
+    float constants[6][4];
+    int32_t keeps_color[4], keeps_alpha[4];
+    float kept_at_first[4];
+    int32_t alpha_test[4];
+    float borders[3][4], looks[3][4];
+    int32_t linear_looks[4];
+};
+
+// What becomes of a pixel once its color is known.
+struct PixelRules {
+    SDL_GPUColorTargetBlendState blend;
+    SDL_GPUDepthStencilState depth_stencil;
+    SDL_GPUCullMode cull;
+    bool operator==(const PixelRules& other) const;   // field by field: the bytes between fields say nothing
+};
+
+// How a texture is looked up.
+struct Look {
+    SDL_GPUFilter up, down;
+    SDL_GPUSamplerAddressMode across, along;
+    bool operator==(const Look&) const = default;
+};
+
+struct ShaderDraw {
+    Program program;
+    PixelRules rules;
+    SDL_GPUViewport viewport;
+    float blend_color[4];
+    Look looks[3];
+    VertexNumbers vertex;
+    PixelNumbers pixel;
+    std::vector<ShaderVertex> vertices;   // three for each triangle
+};
+
+}  // namespace msr::gfx

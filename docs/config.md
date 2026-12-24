@@ -19,7 +19,7 @@ fails instead of writing among a player's files.
 | Setting | Default | What |
 |---|---|---|
 | `[game] dump` | `''` | the player's dump, as a full path. `--dump` changes it once the dump is found to be right |
-
+| `[video] vsync` | `true` | each picture waits for the screen's refresh. Nothing reads it until the program has a window |
 | `[keyboard]` and `[gamepad]`: `a`, `b`, `x`, `y`, `l`, `r`, `zl`, `zr`, `start`, `select`, `up`, `down`, `left`, `right`, `circle_up` and so on, `second_up` and so on | see "Controls" | the keys and the gamepad's buttons that work each control, as a list on one line: `a = ['L', 'Space']`. `[]` is none |
 | `[gamepad] circle_pad` | `'left'` | the stick that is the Circle Pad, `'left'` or `'right'`. The other is the second stick |
 | `[gamepad] dead_zone` | 10 | percent of a stick's travel that counts as the middle, 0 to 90 |
@@ -29,7 +29,7 @@ fails instead of writing among a player's files.
 - A setting that is missing takes its default. One the program doesn't know, or can't read, is named with its line number
   and skipped.
 - Changing a setting from the program rewrites that one value; other lines and comments stay as they are.
-- The program reads the part of TOML it uses: `[tables]`, `key = 'text'` or `"text"`, whole numbers,
+- The program reads the part of TOML it uses: `[tables]`, `key = 'text'` or `"text"`, whole numbers, `true` and `false`,
   lists of texts on one line, and `#` comments. In
   `"double quotes"` a backslash starts an escape, so Windows paths are easier in `'single quotes'`.
 

@@ -1,0 +1,116 @@
+// SPDX-License-Identifier: MIT
+// The computer's graphics card through SDL's GPU API: pictures of our own to draw in, cleared, copied, read back and saved.
+// It knows nothing of the game's settings. One thread uses it, the one that made it. docs/renderer.md.
+// Adapted from the A Link Between Worlds rebuild's renderer.
+#pragma once
+#include <SDL3/SDL.h>
+
+#include <cstdint>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "platform/gfx/built_shaders.h"
+#include "platform/gfx/shader_draw.h"
+
+namespace msr::gfx {
+
+// A picture in memory: 8 bits each of red, green, blue and alpha, the top row first.
+struct Image {
+    int width = 0, height = 0;
+    std::vector<uint8_t> rgba;
+
+    bool save_png(const std::string& path) const;   // the path is UTF-8; SDL_GetError() says why not
+    // The console keeps its pictures lying on their left side: each row runs up the screen. This stands one up.
+    Image upright() const;
+};
+
+struct Rect {
+    int x = 0, y = 0, width = 0, height = 0;   // from the top left corner
+};
+
+struct Clear {
+    bool color = false, depth = false;
+    float rgba[4] = {0, 0, 0, 0};
+    float to_depth = 1;
+};
+
+class GraphicsCard {
+public:
+    using Picture = int;   // -1 is none
+    using Texture = int;
+
+    struct Failure {
+        bool no_graphics = false;   // this computer, or SDL's video driver, has no card for us; else something of ours is broken
+        std::string why;
+    };
+
+    // Every shader is made here, so a broken one is known at once. `debug` turns on the graphics API's own checks.
+    static std::unique_ptr<GraphicsCard> open(Failure* failure, bool debug = false);
+    ~GraphicsCard();
+    GraphicsCard(const GraphicsCard&) = delete;
+    GraphicsCard& operator=(const GraphicsCard&) = delete;
+
+    const char* api() const;   // as SDL names it: "metal", "vulkan", "direct3d12"
+
+    // -1 or false when the graphics API refuses, and problem() says why.
+    Picture make_picture(int width, int height);   // black, with depths of its own
+    Texture make_texture(int width, int height, const uint8_t* rgba);
+    void forget_texture(Texture texture);   // let go once what was asked for with it is done
+    int height(Picture picture) const { return pictures_.at(size_t(picture)).height; }
+    bool clear(Picture picture, const Clear& what);
+    // What a texture of the shader's is: one of ours, or a picture other than the one drawn in, or neither when it isn't read.
+    struct Source {
+        Texture texture = -1;
+        Picture picture = -1;
+    };
+    bool draw(Picture in, const ShaderDraw& what, const Source (&sources)[3]);
+    // Colors only, stretched to fit.
+    bool copy(Picture from, const Rect& source, Picture to, const Rect& target);
+    // The picture's colors, once everything asked for before is done.
+    bool read(Picture picture, Image* out);
+
+    const std::string& problem() const { return problem_; }
+    size_t pipelines() const { return pipelines_.size(); }   // one for each program and set of rules drawn with
+
+private:
+    struct PictureParts {
+        SDL_GPUTexture *color, *depth;
+        int width, height;
+    };
+    struct PipelineKept {
+        Program program;
+        PixelRules rules;
+        SDL_GPUGraphicsPipeline* pipe;
+    };
+    struct LookKept {
+        Look look;
+        SDL_GPUSampler* sampler;
+    };
+
+    GraphicsCard() = default;
+    bool start();
+    bool fail(const char* what);   // problem() from SDL's error; false
+    SDL_GPUCommandBuffer* commands();
+    SDL_GPUShader* make_shader(const char* name, bool vertex, uint32_t samplers);
+    SDL_GPUTexture* make(SDL_GPUTextureFormat format, SDL_GPUTextureUsageFlags usage, int width, int height);
+    SDL_GPUGraphicsPipeline* pipeline(Program program, const PixelRules& rules);
+    SDL_GPUSampler* sampler(const Look& look);
+    bool upload(const std::vector<ShaderVertex>& vertices);
+
+    SDL_GPUDevice* device_ = nullptr;
+    SDL_GPUCommandBuffer* commands_ = nullptr;
+    SDL_GPUTextureFormat depth_format_ = SDL_GPU_TEXTUREFORMAT_INVALID;
+    SDL_GPUShader *flat_ = nullptr, *mixing_ = nullptr, *color_ = nullptr;
+    SDL_GPUBuffer* vertices_ = nullptr;
+    SDL_GPUTransferBuffer* vertices_up_ = nullptr;
+    uint32_t vertices_size_ = 0;
+    std::vector<PictureParts> pictures_;
+    std::vector<SDL_GPUTexture*> textures_;   // null: let go
+    std::vector<PipelineKept> pipelines_;
+    std::vector<LookKept> looks_;
+    Texture unread_ = -1;   // bound where the shader reads nothing
+    std::string problem_;
+};
+
+}  // namespace msr::gfx

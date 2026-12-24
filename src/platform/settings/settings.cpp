@@ -17,6 +17,8 @@ constexpr const char* kDump = "dump";
 constexpr const char* kKeyboard = "keyboard";
 constexpr const char* kGamepad = "gamepad";
 constexpr const char* kCirclePad = "circle_pad";
+constexpr const char* kVideo = "video";
+constexpr const char* kVsync = "vsync";
 constexpr const char* kGameSection =
     "# Settings for the Metroid: Samus Returns rebuild. Delete a line, or this whole file, to go back to the default.\n"
     "\n"
@@ -24,6 +26,11 @@ constexpr const char* kGameSection =
     "# Your own decrypted dump of the game (.3ds, .cci, .cxi or .cia), as a full path in 'single quotes'.\n"
     "# Starting the program with --dump changes it.\n"
     "dump = ''\n";
+constexpr const char* kVideoSection =
+    "\n"
+    "[video]\n"
+    "# true: each picture waits for the screen's refresh, so none is torn. false: it is shown at once.\n"
+    "vsync = true\n";
 constexpr const char* kKeyboardSection =
     "\n"
     "# The controls, named as on the console. Each takes a list, and any one in it works: a = ['L', 'Space']\n"
@@ -118,7 +125,7 @@ std::string control_line(const char* name, const std::string& value) {
 
 std::string default_file() {
     const ControlSettings standard;
-    std::string text = std::string(kGameSection) + kKeyboardSection;
+    std::string text = std::string(kGameSection) + kVideoSection + kKeyboardSection;
     for (const ControlDefault& c : kControls)
         text += control_line(c.name, c.key);
     text += kGamepadSection;
@@ -266,6 +273,14 @@ void read_control(const std::string& line, const Line& read, const std::string& 
     }
 }
 
+void read_switch(const std::string& line, const Line& read, const std::string& at, const std::string& key, bool* out, std::vector<Message>* problems) {
+    const std::string value = trim(line.substr(read.value, line.find('#', read.value) - read.value));
+    if (value == "true" || value == "false")
+        *out = value == "true";
+    else
+        problems->push_back({"settings.bad_switch", {{"line", at}, {"key", key}}});
+}
+
 }  // namespace
 
 Settings load_settings(const std::string& path, std::vector<Message>* problems) {
@@ -292,11 +307,13 @@ Settings load_settings(const std::string& path, std::vector<Message>* problems) 
             problems->push_back({"settings.bad_line", {{"line", at}}});
         } else if (read.kind == Line::Value) {
             const std::string key = table.empty() ? read.name : table + "." + read.name;
-            const bool dump = table == kTable && read.name == kDump;
-            if (!dump && !is_control_setting(table, read.name))
+            const bool dump = table == kTable && read.name == kDump, vsync = table == kVideo && read.name == kVsync;
+            if (!dump && !vsync && !is_control_setting(table, read.name))
                 problems->push_back({"settings.unknown_key", {{"line", at}, {"key", key}}});
             else if (!seen.insert(key).second)
                 problems->push_back({"settings.repeated_key", {{"line", at}, {"key", key}}});
+            else if (vsync)
+                read_switch(line, read, at, key, &settings.vsync, problems);
             else if (!dump)
                 read_control(line, read, table, at, &settings.controls, problems);
             else if (read.text)

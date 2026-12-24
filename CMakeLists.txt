@@ -149,6 +149,11 @@ add_library(msr_platform STATIC
   src/platform/fs/sha1.cpp
   src/platform/fs/storages.cpp
   src/platform/fs/whole_file.cpp
+  src/platform/gfx/built_shaders.cpp
+  src/platform/gfx/draw_rules.cpp
+  src/platform/gfx/graphics_card.cpp
+  src/platform/gfx/settings_renderer.cpp
+  src/platform/gfx/texture_decoder.cpp
   src/platform/input/controls.cpp
   src/platform/input/pc_input.cpp
   src/platform/settings/settings.cpp
@@ -197,6 +202,13 @@ add_executable(balance_file_test EXCLUDE_FROM_ALL tests/tunables/balance_file_te
 target_link_libraries(balance_file_test PRIVATE msr_data)
 add_executable(shipped_values_probe EXCLUDE_FROM_ALL tests/tunables/shipped_values_probe.cpp)
 target_link_libraries(shipped_values_probe PRIVATE msr_data msr_platform)
+
+add_executable(texture_decoder_test EXCLUDE_FROM_ALL tests/graphics/texture_decoder_test.cpp)
+target_link_libraries(texture_decoder_test PRIVATE msr_platform)
+add_executable(draw_rules_test EXCLUDE_FROM_ALL tests/graphics/draw_rules_test.cpp)
+target_link_libraries(draw_rules_test PRIVATE msr_platform)
+add_executable(settings_renderer_test EXCLUDE_FROM_ALL tests/graphics/settings_renderer_test.cpp)
+target_link_libraries(settings_renderer_test PRIVATE msr_platform)
 
 add_executable(float_math_probe EXCLUDE_FROM_ALL tests/crt/float_math_probe.cpp)
 target_link_libraries(float_math_probe PRIVATE msr_float_math)

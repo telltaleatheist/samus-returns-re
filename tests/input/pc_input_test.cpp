@@ -15,6 +15,7 @@
 #include "game/input/input_devices.h"
 #include "game/input/input_queue.h"
 #include "platform/input/pc_input.h"
+#include "platform/fs/whole_file.h"
 #include "platform/settings/settings.h"
 
 using namespace msr;
@@ -337,6 +338,13 @@ void the_settings_file(const std::string& folder) {
     const ControlSettings beyond = load_settings(path, &problems).controls;
     CHECK(problems.size() == 4 && problems[3].key == "settings.bad_side" && beyond.circle_pad == "left");
     CHECK(beyond.dead_zone == standard.dead_zone && beyond.full_at == standard.full_at && beyond.trigger == standard.trigger);
+    // [video] vsync: true where nothing says otherwise.
+    CHECK(read.vsync);
+    problems.clear();
+    write_whole_file(path, "[video]\nvsync = false # at once\n", 32);
+    CHECK(!load_settings(path, &problems).vsync && problems.empty());
+    write_whole_file(path, "[video]\nvsync = 'no'\n", 21);
+    CHECK(load_settings(path, &problems).vsync && problems.size() == 1 && problems[0].key == "settings.bad_switch");
 }
 
 }  // namespace

@@ -1,0 +1,53 @@
+// Draws what the game's settings say, in pictures of our own: the top screen, the bottom screen, and any other the game draws in.
+// docs/renderer.md.
+#pragma once
+#include <array>
+#include <cstdint>
+#include <map>
+#include <string>
+#include <tuple>
+
+#include "platform/gfx/draw_rules.h"
+#include "platform/gfx/draw_settings.h"
+#include "platform/gfx/graphics_card.h"
+
+namespace msr::gfx {
+
+class SettingsRenderer : public Renderer {
+public:
+    // The console's sizes, its pictures lying on their sides.
+    static constexpr int kAcross = 240, kTopLength = 400, kBottomLength = 320;
+
+    explicit SettingsRenderer(GraphicsCard* card) : card_(card) {}
+
+    void draw_in(GraphicsCard::Picture picture) { target_ = picture; }
+    void draw(const DrawSettings& settings, const Draw& draw) override;
+
+    // A texture whose texels are at this address is that picture, for the effects that read what was drawn. -1: no longer.
+    void read_as_picture(const void* texels, GraphicsCard::Picture picture);
+    // The texture's bytes changed, or are gone.
+    void texture_changed(const void* texels);
+
+    // How many draws were left out for each Missing. One draw may count for several.
+    const std::array<uint64_t, size_t(Missing::kCount)>& left_out() const { return left_out_; }
+    // The vertex programs asked for that have none of ours, by name, and how many draws were left out for each.
+    const std::map<std::string, uint64_t>& unknown_programs() const { return unknown_programs_; }
+    // Draws that the graphics card refused; its problem() has the last one's reason.
+    uint64_t failed() const { return failed_; }
+
+private:
+    using Key = std::tuple<const void*, uint8_t, uint16_t, uint16_t>;   // texels, format, width, height
+
+    bool find_source(const TextureUnit& unit, GraphicsCard::Source* out);
+
+    GraphicsCard* card_;
+    GraphicsCard::Picture target_ = -1;
+    std::map<Key, GraphicsCard::Texture> textures_;
+    std::map<const void*, GraphicsCard::Picture> pictures_;
+    std::array<uint64_t, size_t(Missing::kCount)> left_out_ = {};
+    std::map<std::string, uint64_t> unknown_programs_;
+    Program program_ = Program::kNone;
+    uint64_t failed_ = 0;
+};
+
+}  // namespace msr::gfx
