@@ -138,6 +138,7 @@ add_library(msr_game STATIC
   src/game/math/interpolate.cpp
   src/game/math/vector3.cpp
   src/game/reflection/class.cpp
+  src/game/reflection/class_table.cpp
   src/game/reflection/classes.cpp
   src/game/script/arguments.cpp
   src/game/script/delayed_calls.cpp

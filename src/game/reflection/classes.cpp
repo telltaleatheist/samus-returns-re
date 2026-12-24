@@ -3,6 +3,7 @@
 #include "game/behavior/base_condition.h"
 #include "game/behavior/target_distance_condition.h"
 #include "game/reflection/class.h"
+#include "game/reflection/class_table.h"
 #include "game/tunables/ability_tunables.h"
 #include "game/tunables/enemy_shield.h"
 #include "game/tunables/enemy_tunables.h"
@@ -92,10 +93,22 @@ std::span<CClass* const> all_classes() {
     return kClasses;
 }
 
+namespace {
+ClassTable& table() {
+    static ClassTable all;
+    return all;
+}
+}  // namespace
+
 // @ 0x0011E3E0. Each class went to the front of the original's list (0x005497AC), so the last comes first.
 void build_classes() {
     const std::span<CClass* const> classes = all_classes();
-    for (size_t i = classes.size(); i-- > 0;) classes[i]->build();
+    for (size_t i = classes.size(); i-- > 0;) {
+        classes[i]->build();
+        table().add(classes[i]);
+    }
 }
+
+const ClassTable& class_table() { return table(); }
 
 }  // namespace msr

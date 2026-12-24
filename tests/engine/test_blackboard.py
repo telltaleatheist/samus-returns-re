@@ -276,6 +276,18 @@ def lua_number(calls):
     calls.set("s0", calls.word(calls.there(calls.case.arguments[4])))
 
 
+def set_prop(it, word, name, new):
+    """The case for a blackboard that lies in the game object."""
+    game = Object("test::Game", now=it.rows[0])
+    for package in it.rows[0]["packages_"]["buckets_"]["data_"].rows:
+        node = package[""]
+        while node:
+            node.rows[0]["value"].rows[0]["owner"] = (game, "now")
+            node = node.rows[0]["next_in_bucket"]
+    return Case(Block(bytes(4)), Block(word.encode() + b"\0"), Block(name.encode() + b"\0"), Block(b"f\0"), Block(new),
+                uses=[ID, Global("s_game", value=game)])
+
+
 @differential(0x0022ACE4, takes=["pointer", "pointer", "pointer", "pointer", "pointer"], returns="void", sources=SOURCES,
               additions=[Calls({0x001E0358: lua_text, 0x0020D4B8: lua_number}), Names(), Heap()], glue=BOARD + """
 namespace msr::test {
@@ -298,14 +310,16 @@ def set_float_0022ACE4(rng):
         if rng.random() < 0.4:                      # just as near as makes no difference, and just not
             near = struct.unpack("<f", new)[0]
             new = struct.pack("<f", near + rng.choice((-1, 1)) * rng.choice((2.0 ** -24, 2.0 ** -23, 2.0 ** -22))) if abs(near) < 1e30 else new
-        game = Object("test::Game", now=it.rows[0])
-        for package in it.rows[0]["packages_"]["buckets_"]["data_"].rows:
-            node = package[""]
-            while node:
-                node.rows[0]["value"].rows[0]["owner"] = (game, "now")
-                node = node.rows[0]["next_in_bucket"]
-        yield Case(Block(bytes(4)), Block(word.encode() + b"\0"), Block(name.encode() + b"\0"), Block(b"f\0"), Block(new),
-                   uses=[ID, Global("s_game", value=game)])
+        yield set_prop(it, word, name, new)
+    for was in (0.0, 1.0, -0.5):                    # the largest difference that is none, and those beside it
+        for apart in (2.0 ** -24, 2.0 ** -23, 2.0 ** -22):
+            for new in (was + apart, was - apart):
+                it = board(rng, 1, 1, most=0)
+                values = it.rows[0]["sections_"]["values_"].rows[0][""].rows[0]["values"]
+                values["values_"] = stream(values["values_"]["data_"].data + struct.pack("<f", was))
+                values["entries_"]["count_"] = 2
+                values["entries_"]["data_"].rows[1] = {"id": hashed("Walk"), "place": 4, "kind": ord("f")}
+                yield set_prop(it, SECTIONS[0], "Walk", struct.pack("<f", new))
 
 
 # --- adding, taking away, copying ---

@@ -2,6 +2,7 @@
 #include <cstdio>
 #include <cstring>
 
+#include "game/reflection/class_table.h"
 #include "game/reflection/declare.h"
 
 using namespace msr;
@@ -122,6 +123,12 @@ int main() {
     check(text(label->get(*d))[0] == '\0', "null clears a string");
     d->print_type_lists();
     delete d;
+
+    check(!class_table().find(StringId("CTunable")), "no class is known before the start");
+    build_classes();
+    bool found = true;
+    for (const CClass* one : all_classes()) found &= class_table().find(StringId(one->name)) == one;
+    check(found, "every class is found by its name");
     std::printf("%s\n", failed ? "failed" : "all good");
     return failed != 0;
 }

@@ -50,13 +50,14 @@ The other 28 are shown to be the list too, but call an element's function that i
 What that leaves out: code that is inline in a larger function; lists of elements that hold lists; and anything the
 tool couldn't show, which says nothing about it either way.
 
-## Its relatives, not ported
+## Its relatives
 
 Seen on the way, each a type of its own that holds a list:
 
 - **A list with more after it,** 0x30 bytes in all, its elements three floats each (copied by 0x1F6E94). An append like the
   list's that also sets a byte at +0x1D (0x6B7B68) may be its own; what the class is for: not checked.
-- **Hash tables** whose buckets are a list of pointers (0x1E15D8, 0x51E424).
+- **Hash tables** whose buckets are a list of pointers. Only two were found, and each is ported where it is used: every class by its name (0x1E15D8,
+  [reflection.md](reflection.md)) and the file devices' open files (0x51E424, `src/game/file/devices.cpp`).
 
 A list with fixed room inside the object, and one that sorts itself, weren't found; nothing more than the functions above was
 searched for them.

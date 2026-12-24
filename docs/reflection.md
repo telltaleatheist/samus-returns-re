@@ -46,6 +46,10 @@ class. It fills a static record and links it into the list at 0x007075D8:
 each ancestor's, all into the one record's tables. So a class's table holds its inherited fields too, its own first.
 No name is registered twice along any ancestry (the tool checks).
 
+**From name to class:** it also puts each record in a table by its name's hash, with 1,000 buckets (0x1A5820). A class is found there by a text (0x1E15D8), a
+name (0x1C5FB4) or a hash (0x275908): that is how a level's file or a script makes an object from a class's name. Ours is `class_table()` in
+`src/game/reflection/class_table.h`, which holds the ported classes only.
+
 **From object to class:** slot 2 of a reflected class's vtable (+0x08) returns the class's record. That is how the
 tool finds vtables: it looks for the getter that returns each record, then for the vtable naming that getter. No code
 is run for this. The vtable a created object ends up with is only the cross-check.

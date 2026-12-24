@@ -3264,7 +3264,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A5654	16				unknown	none	no evidence			
 001A5664	172	4			unknown	none	no evidence			
 001A5710	272	8			unknown	none	no evidence			
-001A5820	500	8			unknown	none	no evidence			
+001A5820	500	8			unknown	none	no evidence	src/game/reflection/class_table.h	registration	
 001A5A14	12	4	returns constant	138	samus	high	file 138: reads its variable 0077B694			
 001A5A20	12	4	returns constant	114	graphics-engine	high	file 114: reads its variable 00779F28			
 001A5A2C	128	4			unknown	none	no evidence			
@@ -3760,7 +3760,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001C5CE8	188				unknown	none	no evidence			
 001C5DA4	104	20			unknown	none	no evidence			
 001C5E0C	424	4			unknown	none	no evidence			
-001C5FB4	108				unknown	none	no evidence			
+001C5FB4	108				unknown	none	no evidence	src/game/reflection/class_table.h	class_by_name_001C5FB4	
 001C6020	192				unknown	none	no evidence			
 001C60E0	1764	36		1108	world	high	file 1108: reads its variable 007C4DA0			
 001C67C4	12	4	returns constant	691	samus	high	file 691: reads its variable 0078FBA0			
@@ -4151,7 +4151,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E10B8	500	16			unknown	none	no evidence			
 001E12AC	452	16			unknown	none	no evidence			
 001E1470	360	4			samus	weak	related code 0.62, strength 1.0: callees			
-001E15D8	128				unknown	none	no evidence			
+001E15D8	128				unknown	none	no evidence	src/game/reflection/class_table.h	class_by_text_001E15D8	
 001E1658	24				graphics-engine	weak	related code 1.00, strength 1.0: callees			001E1670
 001E1670	180	4			unknown	none	no evidence			
 001E1724	192	12			unknown	none	no evidence			
@@ -6602,7 +6602,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00275858	4			584	enemies	high	class 0078B714: vtable			0027585C
 0027585C	148	8		164	enemies	high	class 0077C5B8: vtable			
 002758F0	24				unknown	none	no evidence			
-00275908	108				unknown	none	no evidence			
+00275908	108				unknown	none	no evidence	src/game/reflection/class_table.h	class_by_hash_00275908	
 00275974	700	12		863	engine	high	file 863: reads its variable 007994B0			
 00275C30	1092	16		863	engine	high	file 863: between 00275974 and 00276074			
 00276074	68	4	create	863	engine	high	class 007994B0: create			
