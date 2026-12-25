@@ -1,33 +1,16 @@
 #include "game/collision/line_tests.h"
 
-#include <bit>
 #include <cmath>
 
 #include "crt/arm_float.h"
 #include "crt/float_math.h"
+#include "game/collision/plane.h"
 
 namespace msr::game {
+using namespace plane;
 namespace {
 
 using crt::canonical, crt::ge_or_nan, crt::gt_or_nan, crt::le_or_nan, crt::lt_or_nan;
-
-// The original compares some floats as whole numbers: a NaN is then the greatest, and what is below zero less than any above.
-int32_t whole(float x) { return std::bit_cast<int32_t>(canonical(x)); }
-int32_t whole_less(float x) { return std::bit_cast<int32_t>(-canonical(x)); }   // of -x
-constexpr int32_t kOne = 0x3F800000;
-
-Vector2 minus(const Vector2& a, const Vector2& b) { return {canonical(a.x - b.x), canonical(a.y - b.y)}; }
-Vector2 plus(const Vector2& a, const Vector2& b) { return {canonical(a.x + b.x), canonical(a.y + b.y)}; }
-Vector2 times(const Vector2& a, float by) { return {canonical(a.x * by), canonical(a.y * by)}; }
-float dot(const Vector2& a, const Vector2& b) { return a.x * b.x + a.y * b.y; }
-Vector3 flat(const Vector2& v) { return {v.x, v.y, 0}; }
-Vector2 xy(const Vector3& v) { return {v.x, v.y}; }
-
-Vector2 over_length(const Vector2& v) {
-    const float length = std::sqrt(dot(v, v));
-    return length == 0.0f ? v : Vector2{canonical(v.x / length), canonical(v.y / length)};
-}
-bool near(float a, float b, float by) { return a - by <= b && a + by >= b; }
 
 struct Edge {
     Vector2 from, to;
@@ -57,11 +40,7 @@ bool goes_in(const Polygon& polygon, uint32_t corner, const Contact& contact) {
     const float squared = dot(along, along);
     const int32_t share = whole(dot(along, minus(xy(contact.m_at), edge.from)) / squared);              // 0x0021F19C
     if (static_cast<uint32_t>(share) - 0x3727C5ACu <= 0x085839ACu) return true;                         // from 0.00001 to 0.99999
-    Vector2 normal{0, 0};                                                                               // 0x0020FBF0
-    if (whole(squared) > 0x34000000) {
-        const float by = canonical(1.0f / std::sqrt(squared));
-        normal = {-canonical(along.y * by), canonical(along.x * by)};
-    }
+    const Vector2 normal = left_of(along);
     const Vector2 back{-contact.m_toward.x, -contact.m_toward.y};
     const bool at_its_end = share > 0x3F7FFF58;
     const Vector2 out = at_its_end ? along : minus(edge.from, edge.to);

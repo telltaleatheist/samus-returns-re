@@ -129,6 +129,14 @@ int main() {
                 said += touches ? "yes\n" : "no\n";
                 break;
             }
+            case 'z': {                                           // a collider's shape at a place; b: whether anyone is told, the flags, their answers
+                const Matrix place = read_one<Matrix>();
+                Told told(read_one<uint32_t>());
+                said.clear();
+                const bool touches = level->m_space.test_shape(step.a, *c->m_shape, place, step.b & 4 ? &told : nullptr, step.b & 3);
+                said += touches ? "yes\n" : "no\n";
+                break;
+            }
             case '?':
                 said.clear();
                 say_space(level->m_space), say_space(level->m_camera_space);

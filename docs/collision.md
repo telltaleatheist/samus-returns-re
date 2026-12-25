@@ -68,7 +68,7 @@ A collider keeps the box around it (0x1ECE90) and whether it is old (+0x8E). Add
 
 ## How things are tested: the map
 
-The line is ported, the rest isn't. Sizes are in bytes, from `docs/port-inventory.tsv`.
+The line is ported, and circles, boxes and lines against each other; the rest isn't. Sizes are in bytes, from `docs/port-inventory.tsv`.
 
 **A shape against the space: 0x1BD84C (1088)**, called by 43 functions (creatures, bosses, what Samus does). It takes the space, layers, a shape, its place, someone to tell (or none) and flags.
 It puts a box around the shape, goes along the tree, and for each collider that is on (+0x8A), shares a layer and isn't the shape itself, tests the pair. Then it does the same with the plain
@@ -118,6 +118,21 @@ What to know about it (`src/game/collision/line_tests.cpp`):
 
 A contact is 0x2C bytes (copied at 0x2174C4, handed on at 0x208EFC and 0x2177F8). From polygons it comes with the number of the edge, by which 0x213924 finds the polygon.
 
+What to know about two shapes (`src/game/collision/shape_tests.cpp`):
+
+- The sums are done where one of the two stands: the other is moved by the difference of their places. Contacts are then moved back, with a z halfway between the two (0x2177F8).
+- Which of the two comes first is fixed for each pair. If the asker's shape is the other one, the contact's two directions change places. For two circles the original asks for a box to
+  come first, so they always change places.
+- Flag 1 says that only outlines count. Without it, a shape inside the other gives one contact with neither direction, at its middle or halfway between the ends of a line; two circles give
+  (0, 1) and (0, -1).
+- **A line that is wholly inside a box isn't noticed** (0x20FE68), with or without the flag; in a circle it is, by where it starts.
+- A circle that only just touches a box doesn't count (0x213B84); one that just touches another circle or a line does, and so do two boxes.
+- The directions, before any change of places: with a line and a circle, the line's left and away from the circle; with a box and a line, the box's side and the line's left; with a box and
+  a circle, the box's side and away from the circle; with two circles, toward the first one's middle and away from the second's, but if they only just touch, from the first to the second
+  and back; with two boxes, up or down and sideways, by which of them reaches further.
+- A line shorter than 0.001 both ways touches nothing.
+- A pair that isn't ported is named in the log once and counts as not touching.
+
 **Ways for creatures to walk** are worked out from the walls while the game runs: 0x53C2AC and what only it calls, most of 0x53B994 to 0x541914 (25 KB) and of 0x5CDD88 to 0x5DE218 (55 KB). It has a
 space of its own. That is a matter of its own, not of testing shapes. Not read closely.
 
@@ -128,7 +143,7 @@ Sizes are of what no earlier story has.
 | | what | KB | points |
 |---|---|---|---|
 | 1 | a line against the space and against every kind of shape: 0x20B438 | 10.4 | written |
-| 2 | a shape against the space, the choice by pair, and lines, circles and boxes among themselves: 0x1BD84C, 0x1ECC44, 0x1FBB34 | 14.3, of which 3.5 is the swapping | 8 |
+| 2 | a shape against the space, the choice by pair, and lines, circles and boxes among themselves: 0x1BD84C, 0x1ECC44, 0x1FBB34 | 14.3, of which 3.5 is the swapping | written |
 | 3 | polygons with lines, circles, boxes and polygons, and a point inside: what a wall needs, with lines against lines | 10.5 | 8 |
 | 4 | capsules with everything, polygons included | 7.5 | 5 |
 | 5 | turned boxes with everything | 10.9 | 8 |
@@ -139,7 +154,7 @@ level files have 23.
 
 ## What isn't ported
 
-- The tests above, but for the line.
+- The tests above with polygons, capsules and turned boxes, but for a line against them.
 - Shapes made of others: always empty here, since no file can give one, so their box (0x5DBF4C) and scaling (0x542B4C) have nothing to do.
 - Not compared with the original: choosing walls with a blackboard to keep their name in (the third argument of 0x178FCC).
 
@@ -147,4 +162,5 @@ level files have 23.
 kind of shape at three places each, and the shapes scaled and copied. `collision_spaces`: a random row of adding, moving, changing layers, taking out and choosing walls and camera shapes; both
 spaces' lists, groups and trees are the original's after each step. `lines_in_space`: 7,200 lines in drawn spaces with every
 kind of shape, many of them exactly at corners, ends and sides, of no length or not a number; every contact told, in its order, is the original's. `lines_in_levels`: 1,500 through the walls of
-five of the cartridge's levels.
+five of the cartridge's levels. `shapes_in_space`: 6,000 circles, boxes and lines among others of their kind, with corners, sides and middles put exactly or nearly onto each other, some of
+no size or not a number, with each flag.

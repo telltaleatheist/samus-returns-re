@@ -6,10 +6,12 @@
 #include "game/base/list.h"
 #include "game/base/string_id.h"
 #include "game/collision/contact.h"
+#include "game/math/matrix.h"
 
 namespace msr::game {
 
 class Collider;
+class Shape;
 
 // The colliders on some of the layers, for questions about none but those.
 struct ColliderGroup {
@@ -37,6 +39,8 @@ class Space {
     // Whether the line touches a collider on one of the layers. The listener is told of each contact until it has enough, in no order of distance: first
     // those in the tree, then those of the first group that is for all the layers. A collider in a tree is looked for where it was at the last sort.
     bool test_line(uint32_t layers, const Line& line, TouchListener* listener);   // @ 0x0020B438, 0x00213C50
+    // The same for a shape put there, unless it is the collider's own. flags: shape_tests.h. Its box is found anew.
+    bool test_shape(uint32_t layers, Shape& shape, const Matrix& place, TouchListener* listener, uint32_t flags = 0);   // @ 0x001BD84C, 0x001ECC44
 
     StringId m_name;                                 // +0x00
     std::deque<Collider*> m_colliders;               // +0x04, all, in the order they came: a list in the original

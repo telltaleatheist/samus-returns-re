@@ -25,7 +25,7 @@ struct Contact {                                     // @ 0x002174F0
     // What it says; and what is touched: an edge of polygons, or a collider.
     enum : uint32_t { kEdge = 0x01, kAt = 0x08, kNormal = 0x10, kToward = 0x20, kColliders = 0x40, kShare = 0x200 };
     Vector3 m_at{0, 0, 0};                           // +0x00
-    Vector3 m_toward{0, 0, 0};                       // +0x0C, the line's direction; for a circle, toward its middle
+    Vector3 m_toward{0, 0, 0};                       // +0x0C, for a line its direction, or toward a circle's middle; for two shapes one's, docs/collision.md
     Vector3 m_normal{0, 0, 0};                       // +0x18, away from what is touched
     float m_share = 0;                               // +0x24, of the line's length up to there
     uint32_t m_says = 0;                             // +0x28
