@@ -150,6 +150,7 @@ void AnimationTree::clear() {
 }
 
 // FIX (A): a tree without a root has only its controls. The original reads through null.
+// FIX (A): what ends while the followers start may make the list longer. The original then goes on in the old one, past its end.
 void AnimationTree::step(float seconds, bool back) {
     m148 = m149 = false;
     m14A = back;

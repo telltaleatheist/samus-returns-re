@@ -327,6 +327,8 @@ void CEntity::make_kept_calls() {
     ++mE4;
 }
 
+// The original also empties each part's own handles (its +0x04), before the entity's. Ours has none to a part: what holds one of a stored entity
+// beyond its use must let go here. docs/entities.md, "The store"
 void CEntity::put_away() {
     is_going = false;
     for (uint32_t i = 0; i < parts.size(); ++i) parts[i]->put_away();

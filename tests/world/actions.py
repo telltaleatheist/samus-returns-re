@@ -4,6 +4,10 @@
 command the clock of every node, the part and the tree are compared bit by bit, and what the actions told on the way (0x5E3BD8): who hears of it
 sometimes starts another action from inside, or makes the node wait.
 
+The original's tree has room here for all the actions that end in a step (its +0x54). Its own list grows by one at a time, and 0x59C15C, which starts what
+follows each, goes on in the old block when it grows on the way, past its end. That happens when a follower ends at once and more end than ever before,
+which these short drawn actions do. With the room given, that step is compared too: docs/fixes.md, `AnimationTree::step`.
+
 Without an argument: drawn models, trees, animations and actor files. With "real": the actions of the player's own actor files, each on the tree its
 file names, with a model and animations that fit the tree: of an action's own animation only the length is the file's. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import os
@@ -49,6 +53,7 @@ files.CALLED[0x2184F0] = animation_then
 LOOKED_UP = 0x34F194   # looks for an animation among the shared ones, and nobody takes the answer
 files.CALLED[LOOKED_UP] = lambda: 0
 uc.hook_add(files.UC_HOOK_CODE, files.at_call, begin=LOOKED_UP, end=LOOKED_UP)
+ROOM = 64   # for the actions that ended in a step: the head says why
 LISTENER = files.RETURN + 0x400   # who hears of what happens in an action. Its code calls the original again: push {r3, lr}; blx ip; pop {r3, pc}
 uc.mem_write(LISTENER, struct.pack("<3I", 0xE92D4008, 0xE12FFF3C, 0xE8BD8008))
 
@@ -97,6 +102,7 @@ def creature(model, tree, actor):
     call(0x354580, part)
     settings = allocate(0x30)
     uc.mem_write(settings, bytes(0x30))
+    put(the["tree"] + 0x54, allocate(0x10 * ROOM), 0, ROOM)
     put(part + 8, entity)
     put(part + 0x30, the["tree"])
     put(entity + 0x5C, actors.actors()["creature"])
@@ -332,7 +338,7 @@ def run_of(rng, model, tree, actor_file, animations, count, brings=()):
             yield "backward", rng.randrange(2)
         if rng.random() < 0.06:
             yield "default", rng.choice(names)
-        if rng.random() < 0.1:
+        if rng.random() < 0.08:
             yield "renew", rng.choice(("-", *names)), rng.choice(("-", *names))
         if rng.random() < 0.05:
             yield "again", rng.choice((-1.0, 0.1)), rng.choice((2, 4, 0))

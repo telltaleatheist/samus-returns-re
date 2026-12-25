@@ -255,6 +255,10 @@ Shots, bombs, the things that bosses throw and many creatures are made ahead, as
 - **It goes** with its actor file: a sub-area that goes first deletes those in use of its files (0x185390), then forgets them (0x184980), which deletes those at rest at once and the others later. As a level goes, each file that only the stored ones still use is forgotten, until none is left (0x185488).
   Each entity is a use of its file, so the file goes with the last of them (0x184500).
 
+**Handles to a part** (its +0x04) are emptied too (0x19B77C to 0x19B7F0), before the entity's own. Ours has no such handles. Two of the original's are bare pointers in ours, and neither can keep hold of a stored entity's part: the animation part's to who hears
+of its actions (+0xB0), which is a part of the same entity and is looked for again each time one is taken; and a camera controller's to the camera part (+0x8C), which isn't stored. Whoever ports something that holds a part for longer, such as
+a sound, an effect or a shot of the gun, has to see to it that `CEntity::put_away` empties it.
+
 The scenario's lists hold bare pointers, which stay when one is put back, unlike handles. Ours has a second kind of handle for them, `EntityPointer`, which only a deletion empties.
 
 ## `CComponent`'s table

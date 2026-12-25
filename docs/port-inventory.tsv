@@ -10403,7 +10403,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0035112C	224	12		889	graphics-engine	high	class 00799FFC: vtable	src/game/camera/animated_camera.cpp CAnimatedCameraCtrl::~CAnimatedCameraCtrl	camera_files camera_files_real	
 0035120C	52	4		922	graphics-engine	high	class 0079B8E8: vtable	src/game/world/animation_component.cpp CAnimationComponent::start	actions, actions_real	
 00351240	4			922	graphics-engine	high	class 0079B8E8: vtable			
-00351244	140	8		922	graphics-engine	high	file 922: between 00351240 and 00351394			
+00351244	140	8		922	graphics-engine	high	file 922: between 00351240 and 00351394	src/game/world/animation_component.cpp CAnimationComponent::go_on	actions actions_real	
 003512D0	196	4		922	graphics-engine	high	file 922: between 00351240 and 00351394	src/game/world/animation_component.cpp CAnimationComponent::may_play	actions, actions_real	
 00351394	64		create	922	graphics-engine	high	class 0079B8E8: create			
 003513D4	156	4		922	graphics-engine	high	file 922: between 00351394 and 00351470	src/game/graphics/animation_nodes.cpp CAnimatedNode::action_stopped	actions, actions_real	
@@ -18170,10 +18170,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0059BB00	96	4			game-sound	weak	related code 0.74, strength 2.0: callers, shared data			
 0059BB60	1052	12			enemies	weak	related code 0.76, strength 1.8: callers			
 0059BF7C	28	4			unknown	none	no evidence	src/game/graphics/animation_tree.cpp AnimationTree::clear	tree_steps, tree_steps_real	
-0059BF98	292				bosses	weak	related code 0.62, strength 1.0: neighbors			
+0059BF98	292				bosses	weak	related code 0.62, strength 1.0: neighbors	src/game/graphics/animation_nodes.cpp CAnimatedNode::action_ended	actions actions_real	
 0059C0BC	132	4			bosses	likely	related code 0.87, strength 3.2: callers			
 0059C140	28				unknown	none	no evidence			
-0059C15C	272				graphics-engine	likely	related code 1.00, strength 3.0: callers, callees, neighbors			
+0059C15C	272				graphics-engine	likely	related code 1.00, strength 3.0: callers, callees, neighbors	src/game/graphics/animation_tree.cpp AnimationTree::step	actions actions_real	
 0059C26C	16				graphics-engine	likely	related code 0.86, strength 4.8: neighbors, vtable, callees			
 0059C27C	8			893	graphics-engine	high	class 0079A238: vtable			
 0059C284	108	12	create	893	graphics-engine	high	class 0079A238: create			
