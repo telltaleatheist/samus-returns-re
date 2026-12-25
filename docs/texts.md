@@ -44,7 +44,7 @@ that form a byte 1 and the byte after it are one kana (0x19157C).
 
 **In a label's text** a key goes from `#` to the next `#`, or to the end (0x503A9C). Both marks go. Keys in the files
 are written without the mark. Replaced text isn't looked through again. A label has a switch for this (+0x181).
-`Texts::with_keys` is the replacing; the label itself isn't ported.
+`Texts::with_keys` is the replacing. The widget, `CLabel`, isn't ported; how it lays its text out is, under "Labels".
 
 ## Fonts
 
@@ -114,3 +114,38 @@ Each of these is a FIX (A) in ours, which has no such bounds.
 - `font_requests_real`: the fonts of the player's own copy, every glyph and the characters 1 to 591.
 - The files themselves, held and given back: `graphics_requests` and `graphics_resources` in
   [resources.md](resources.md). The original's second freeing is taken out there.
+
+## Labels
+
+`lay_out` (0x50098C) breaks a label's text into pages, lines and pictures. `align` (0x503524) moves the lines of the page
+that shows, and `lines_shown` (0x50343C) says how many fit. All lengths are parts of the screen's width or height. The
+font and the pictures' sizes are given to it.
+
+**Where a line ends.** At a line break (character 10), and before the character that would make it wider than allowed.
+Then the line goes back to its last space, which is left out; without one it ends right there. A line always gets one
+character or picture, however narrow the label. A picture must be narrower than the room left, where a character may
+just fill it. **A page ends** when it has the label's number of lines, or at `@|`.
+
+**Marks**, when the label's switch for them is on (+0x181, the same as for the keys):
+
+| in the text | what it does |
+|---|---|
+| `\|` | ends the line, as a line break does |
+| `@\|` | ends the page |
+| `@@` | an @ |
+| `@[name]` | a small picture, 255 pixels wide at most. The label may have an ending for its pictures' names (+0x134, or the second name given with its font): the name with it is tried first, then without. One that isn't found is left out |
+| `@[name:0.5]` | the same, with a number that is kept with the picture (-1 without one). What for: not checked |
+| `@[1f3]` | a picture by number, 0 to 9, and a hexadecimal number. It gets no room: the function that is asked for its width (0x449E60) always answers that there is none |
+
+**In the lines the renderer gets,** a 9 and the character after it are room to leave free, in pixels: a picture's place. A
+character of 1 to 9 in the text itself is kept for the one after it, which is then taken as it is, even if it is a
+line break, `|` or @.
+
+**A least width** (+0x18C, in pixels) puts room on both sides of a narrower character. On the left that is a 9 and the
+room. On the right the original packs both into one 16-bit character, which isn't that code. What the renderer makes of
+it is not checked; ours keeps it.
+
+**Checked:** the 2,872 texts of the US cartridge's eight language files, each with one of its four fonts and in one of
+two made-up scales, give the same 7,558 lines as the original, bit for bit, and so do 28 made-up texts with every
+mark (`label_requests`). The pictures' sizes and the labels' were made up too, and keys were left as they stand. No text of the files has a
+picture by number.

@@ -180,8 +180,8 @@ What touch alone can do in these menus wasn't listed.
 `digital_medium`, `digital_hefty`, `digital_big` (0x22157C). Japanese has files of its own. A font is loaded the first time a label on a stage needs it
 (0x44C79C, 0x44C8F0, 0x584598).
 
-**A label's layout** (`CLabel`, 0x50098C, 4,540 bytes) goes character by character: it breaks lines at spaces when the box is full, ends a page at `|`, and fills
-in marks between `@`: `[name]` places a small picture in the line, such as a button's, `[0]` to `[9]` one the caller gives. 0x5021FC then lines the
+**A label's layout** (`CLabel`, 0x50098C) goes character by character and is ported: docs/texts.md, "Labels". It breaks lines at spaces when the box is full, ends
+a line at `|` and a page at `@|`, and `@[name]` places a small picture in the line, such as a button's. 0x5021FC then lines the
 lines up and gives each to a text item of the renderer. Outline, blinking, spacing and a least width per character are properties.
 
 **Drawing.** A sprite and a text item are drawn by 0x58B3E0 and 0x58B7D0 in the flat pass (0x582A6C, 0x58F2C4), both ported: docs/graphics.md, "The flat pass".

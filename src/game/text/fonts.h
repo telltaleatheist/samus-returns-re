@@ -17,7 +17,7 @@ class Fonts {
 
     struct Named {
         std::string file;    // +0x14
-        std::string other;   // +0x28, what for: not checked
+        std::string other;   // +0x28, what the names of its labels' pictures may end in (0x44BE8C)
         uint32_t value;      // +0x3C, 0 to 2: what for: not checked
         bool flag;           // +0x40, the same
     };

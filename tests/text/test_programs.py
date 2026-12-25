@@ -11,3 +11,6 @@ FONT_FILES = [*FILES, "tests/resource/resource_requests.py", "tests/resource/gra
 program("font_requests", target="device_requests_probe", script="tests/text/font_requests.py", arguments=["made_up"], files=FONT_FILES, needs=["MSR_CODE_BIN"])
 program("font_requests_real", target="device_requests_probe", script="tests/text/font_requests.py", arguments=["real"], files=FONT_FILES,
         needs=["MSR_CODE_BIN", "MSR_DUMP"])
+program("label_requests", target="label_requests_probe", script="tests/text/label_requests.py", arguments=["made_up"], files=FONT_FILES, needs=["MSR_CODE_BIN"])
+program("label_requests_real", target="label_requests_probe", script="tests/text/label_requests.py", arguments=["real"], files=FONT_FILES,
+        needs=["MSR_CODE_BIN", "MSR_DUMP"])

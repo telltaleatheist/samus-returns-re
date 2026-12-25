@@ -1785,7 +1785,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0013C52C	44				unknown	none	no evidence	src/game/input/input_devices.cpp	input_steps	
 0013C558	176	12			engine	weak	related code 1.00, strength 1.5: callers			
 0013C608	304	24			graphics-engine	weak	related code 0.70, strength 1.1: callers, shared data	src/game/engine/game_clock.cpp	clock_step_0013C608 clock_fixed_step_0013C608	
-0013C738	112				gui	weak	related code 0.62, strength 1.4: callers			
+0013C738	112				gui	weak	related code 0.62, strength 1.4: callers	src/game/text/label_layout.cpp	label_requests label_requests_real	
 0013C7A8	20				unknown	none	no evidence			
 0013C7BC	16				unknown	none	no evidence			
 0013C7CC	12				unknown	none	no evidence			
@@ -4190,7 +4190,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E2E94	80				sdk	high	same code as A Link Between Worlds 003E3E60			
 001E2EE4	80	4			sdk	high	same code as A Link Between Worlds 003E3EB0			
 001E2F34	16	4			sdk	likely	related code 0.93, strength 2.8: callers, neighbors, shared data			
-001E2F44	116				gui	weak	related code 0.75, strength 2.9: callers, neighbors			
+001E2F44	116				gui	weak	related code 0.75, strength 2.9: callers, neighbors	src/game/text/label_layout.cpp	label_requests label_requests_real	
 001E2FB8	24				unknown	none	no evidence			001E2FD0
 001E2FD0	16				unknown	none	no evidence			
 001E2FE0	12				unknown	none	no evidence			001E2FEC
@@ -14925,7 +14925,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0044BB80	108				gui	likely	related code 1.00, strength 2.8: callers, neighbors			
 0044BBEC	80	12			gui	likely	related code 1.00, strength 2.3: callers	src/game/menus/stage.cpp	menu_stage_in_camera_0044BBEC	
 0044BC3C	184				unknown	none	no evidence			
-0044BCF4	160	4			gui	likely	related code 1.00, strength 2.3: callers, neighbors			
+0044BCF4	160	4			gui	likely	related code 1.00, strength 2.3: callers, neighbors	src/game/text/label_layout.cpp	label_requests label_requests_real	
 0044BD94	248	4			gui	likely	related code 0.86, strength 2.1: callers, neighbors			
 0044BE8C	68	4			gui	likely	related code 1.00, strength 2.2: callers, neighbors, callees			
 0044BED0	16				lua	weak	related code 0.75, strength 1.5: callers			
@@ -16171,7 +16171,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005005DC	48			946	gui	high	class 0079C6D8: vtable			
 0050060C	32			946	gui	high	file 946: between 005005DC and 00501B48			
 0050062C	864	8		946	gui	high	file 946: between 005005DC and 00501B48			
-0050098C	4540	68		946	gui	high	file 946: between 005005DC and 00501B48			
+0050098C	4540	68		946	gui	high	file 946: between 005005DC and 00501B48	src/game/text/label_layout.cpp	label_requests label_requests_real	
 00501B48	528	48		946	gui	high	class 0079C6D8: vtable			
 00501D58	552	16		946	gui	high	class 0079C6D8: vtable			
 00501F80	128	8		946	gui	high	class 0079C6D8: vtable			
@@ -16192,10 +16192,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005033BC	40	4		946	gui	high	file 946: between 005033B8 and 005037C0			
 005033E4	60			946	gui	high	file 946: between 005033B8 and 005037C0			
 00503420	28			946	gui	high	file 946: between 005033B8 and 005037C0			
-0050343C	168	4		946	gui	high	file 946: between 005033B8 and 005037C0			
+0050343C	168	4		946	gui	high	file 946: between 005033B8 and 005037C0	src/game/text/label_layout.cpp	label_requests label_requests_real	
 005034E4	48			946	gui	high	file 946: between 005033B8 and 005037C0			
 00503514	16			946	gui	high	file 946: between 005033B8 and 005037C0			
-00503524	668	20		946	gui	high	file 946: between 005033B8 and 005037C0			
+00503524	668	20		946	gui	high	file 946: between 005033B8 and 005037C0	src/game/text/label_layout.cpp	label_requests label_requests_real	
 005037C0	32			946	gui	high	class 0079C6D8: vtable			
 005037E0	148	4		946	gui	high	class 0079C6D8: vtable			
 00503874	84			946	gui	high	class 0079C6D8: vtable			
@@ -19988,7 +19988,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005CD974	20				gui	weak	related code 0.88, strength 1.8: callers			
 005CD988	176	8			gui	weak	related code 0.85, strength 1.8: callers			
 005CDA38	40				gui	weak	related code 0.75, strength 1.5: callers			
-005CDA60	144	4			gui	weak	related code 0.60, strength 1.5: callers			
+005CDA60	144	4			gui	weak	related code 0.60, strength 1.5: callers	src/game/text/label_layout.cpp	label_requests label_requests_real	
 005CDAF0	204	12			sdk	high	makes a system call			
 005CDBBC	44				unknown	none	no evidence			
 005CDBE8	20				enemies	weak	related code 0.66, strength 2.4: callers			
