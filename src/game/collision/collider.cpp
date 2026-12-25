@@ -1,0 +1,65 @@
+#include "game/collision/collider.h"
+
+#include <algorithm>
+#include <utility>
+
+#include "game/data/file_reader.h"
+
+namespace msr::game {
+namespace {
+
+constexpr size_t kHead = 8;   // what the file is, and its version: nothing looks at them
+
+constexpr std::pair<std::string_view, uint16_t> kLayers[] = {
+    {"GENERIC", kGeneric}, {"AI", kAi}, {"CAMERA_RED", kCameraRed}, {"PLAYER_COLLISIONS", kPlayerCollisions},
+    {"CHARACTER_PLAYER", kCharacterPlayer}, {"HITTABLE_PLAYER", kHittablePlayer}, {"CHARACTER_ENEMY", kCharacterEnemy},
+    {"HITTABLE_ENEMY", kHittableEnemy}, {"DAMAGE", kDamage}, {"CHARACTER_FROZEN", kCharacterFrozen}, {"HITTABLE_PROP", kHittableProp},
+    {"GRAPPLE_HELPER", kGrappleHelper}, {"HITTABLE_ENEMY_NO_AUTOAIM", kHittableEnemyNoAutoaim},
+    {"BREAKABLE_TILE_BLOCKER", kBreakableTileBlocker}, {"LISTENER", kListener}, {"ROTATING", kRotating}, {"ALL", 0xFFFF},
+};
+
+// @ 0x001926BC
+ColliderRow read_row(data::FileReader& file, bool m8C) {
+    ColliderRow row;
+    row.m_name = StringId(file.text());
+    row.m_kind = StringId(file.text());
+    row.m08 = StringId(file.text());
+    row.m_layers = layers_of(file.text());
+    row.m_collider = std::make_unique<Collider>();
+    Collider& collider = *row.m_collider;
+    collider.m_name = row.m_name;
+    collider.m8C = m8C;
+    collider.m_layers = row.m_layers;
+    collider.m8A = file.flag();
+    collider.m_shape = read_shape(file);
+    return row;
+}
+
+}  // namespace
+
+uint16_t layers_of(std::string_view names) {
+    uint16_t layers = 0;
+    while (!names.empty()) {
+        const size_t end = std::min(names.find('|'), names.size());
+        for (const auto& [name, layer] : kLayers)
+            if (names.substr(0, end) == name) layers |= layer;
+        names.remove_prefix(std::min(end + 1, names.size()));
+    }
+    return layers;
+}
+
+bool read_colliders(data::Bytes bytes, bool m8C, std::vector<ColliderRow>& rows) {
+    rows.clear();
+    data::FileReader file(bytes);
+    file.skip(kHead);
+    const uint32_t layers = file.take<uint32_t>();
+    for (uint32_t i = 0; i < layers && file.good(); ++i) {
+        file.text();                                             // the layer's name, for the editor
+        const uint32_t count = file.take<uint32_t>();
+        for (uint32_t j = 0; j < count && file.good(); ++j) rows.push_back(read_row(file, m8C));
+    }
+    if (!file.good()) rows.clear();                              // FIX (A): the original goes on with what the memory held
+    return file.good();
+}
+
+}  // namespace msr::game

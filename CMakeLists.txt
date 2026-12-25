@@ -222,6 +222,8 @@ add_library(msr_game STATIC
   src/game/tunables/tunable.cpp
   src/game/tunables/weapon_tunables.cpp
   src/game/tunables/world_tunables.cpp
+  src/game/collision/collider.cpp
+  src/game/collision/shape.cpp
   src/game/world/camera_shapes.cpp
   src/game/world/husks.cpp
   src/game/world/sub_areas.cpp)
@@ -347,6 +349,8 @@ add_executable(surroundings_files_probe EXCLUDE_FROM_ALL tests/graphics/surround
 target_link_libraries(surroundings_files_probe PRIVATE msr_data)
 add_executable(sub_areas_probe EXCLUDE_FROM_ALL tests/world/sub_areas_probe.cpp)
 target_link_libraries(sub_areas_probe PRIVATE msr_game)
+add_executable(colliders_probe EXCLUDE_FROM_ALL tests/collision/colliders_probe.cpp)
+target_link_libraries(colliders_probe PRIVATE msr_game)
 add_executable(material_lives_test EXCLUDE_FROM_ALL tests/graphics/material_lives_test.cpp)
 target_link_libraries(material_lives_test PRIVATE msr_data msr_platform)
 add_executable(model_object_probe EXCLUDE_FROM_ALL tests/graphics/model_object_probe.cpp)
