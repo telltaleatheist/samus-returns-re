@@ -2409,7 +2409,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0016A700	572	16		1087	gui	high	file 1087: reads its variable 007C4228			
 0016A93C	24			1087	gui	high	file 1087: between 0016A700 and 0016A954			
 0016A954	2852	124		1087	gui	high	file 1087: reads its variable 007C4278			
-0016B478	72				gui	likely	related code 0.91, strength 2.9: neighbors, callers			
+0016B478	72				gui	likely	related code 0.91, strength 2.9: neighbors, callers	src/game/menus/sprite_sheet.cpp SpriteSheet::remove_item	script_calls	
 0016B4C0	124	16		952	gui	high	class 0079C9D4: constructor			
 0016B53C	160				gui	weak	related code 0.85, strength 2.5: neighbors, callers			
 0016B5DC	40	4			gui	weak	related code 0.80, strength 2.1: neighbors, callers			
@@ -5315,7 +5315,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0022A8AC	1080	40			lua	high	in the script function table 006C6B3C			
 0022ACE4	2120	16			lua	high	in the script function table 006C6B3C			
 0022B52C	176	20			lua	high	in the script function table 006C7E18	src/game/script/gui_functions.cpp add_sprite_sheet	script_calls	
-0022B5DC	116	12			lua	high	in the script function table 006C7E18			
+0022B5DC	116	12			lua	high	in the script function table 006C7E18	src/game/script/gui_functions.cpp add_symbol_table	script_calls	
 0022B650	32	4			lua	high	in the script function table 006C7E18			
 0022B670	28	4			lua	high	in the script function table 006C7E18			
 0022B68C	132	4			lua	high	in the script function table 006C7E18			
@@ -5510,7 +5510,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002335C4	52	4			lua	high	in the script function table 006C80A8			
 002335F8	8				lua	high	in the script function table 006C80F0	src/game/script/natives_blackboards.cpp	script_calls	
 00233600	96	20			lua	likely	related code 1.00, strength 2.0: neighbors			
-00233660	524	16			lua	high	in the script function table 006C7E18			
+00233660	524	16			lua	high	in the script function table 006C7E18	src/game/script/gui_functions.cpp add_symbol_glyph_table	script_calls	
 0023386C	224	64			lua	high	in the script function table 006C7E18			
 0023394C	288	16			lua	high	in the script function table 006C7E18			
 00233A6C	88	8			lua	high	in the script function table 006C7E18			
@@ -5657,7 +5657,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023BE8C	676	24			lua	high	in the script function table 006C7E18			
 0023C130	88	8			lua	high	in the script function table 006C7E18			
 0023C188	88	16			lua	high	in the script function table 006C7E18			
-0023C1E0	740	52			lua	high	in the script function table 006C7E18			
+0023C1E0	740	52			lua	high	in the script function table 006C7E18	src/game/script/gui_functions.cpp set_sprite_sheet_item_alias	script_calls	
 0023C4C4	88	8			lua	high	in the script function table 006C6BE8			
 0023C51C	92	8			lua	high	in the script function table 006C6BE8			
 0023C578	88	24			lua	high	in the script function table 006C6BE8			
@@ -5753,7 +5753,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023F7F8	180	16			lua	high	in the script function table 006C6BE8			
 0023F8AC	148	12			lua	high	in the script function table 006C80F0			
 0023F940	236	4			lua	weak	related code 0.82, strength 2.0: neighbors			
-0023FA2C	160	20			lua	high	in the script function table 006C7E18			
+0023FA2C	160	20			lua	high	in the script function table 006C7E18	src/game/script/gui_functions.cpp destroy_sprite_sheet_item_alias	script_calls	
 0023FACC	92	8			lua	high	in the script function table 006C6BE8			
 0023FB28	156	20			lua	high	in the script function table 006C6BE8			
 0023FBC4	184	12			lua	high	in the script function table 006C6BE8			
@@ -14897,7 +14897,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00449D70	240				lua	weak	related code 0.61, strength 1.8: callers			
 00449E60	276	4			gui	weak	related code 0.87, strength 1.9: callers, neighbors, callees			
 00449F74	392	4			unknown	none	no evidence	src/game/menus/sprite_sheet.cpp SpriteSheets::add_sheet	script_calls	
-0044A0FC	176				lua	weak	related code 0.67, strength 1.5: callers			
+0044A0FC	176				lua	weak	related code 0.67, strength 1.5: callers	src/game/menus/symbol_tables.cpp SymbolTables::set	script_calls	
 0044A1AC	136				gui	weak	related code 0.73, strength 1.2: neighbors			
 0044A234	16	4			gui	likely	related code 1.00, strength 2.8: callers, shared data			
 0044A244	184				gui	weak	related code 0.70, strength 2.4: neighbors, callers	src/game/menus/sprite_sheet.cpp SpriteSheets::sheet	script_calls	
@@ -14921,7 +14921,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0044B534	416	8			gui	weak	related code 1.00, strength 1.9: callers, neighbors			
 0044B6D4	424	12			lua	weak	related code 0.82, strength 1.5: callers			
 0044B87C	108	24			unknown	none	no evidence			
-0044B8E8	664	4			lua	weak	related code 0.61, strength 1.8: callers			
+0044B8E8	664	4			lua	weak	related code 0.61, strength 1.8: callers	src/game/menus/sprite_sheet.cpp SpriteSheets::remove_item	script_calls	
 0044BB80	108				gui	likely	related code 1.00, strength 2.8: callers, neighbors			
 0044BBEC	80	12			gui	likely	related code 1.00, strength 2.3: callers	src/game/menus/stage.cpp	menu_stage_in_camera_0044BBEC	
 0044BC3C	184				unknown	none	no evidence			
@@ -15402,12 +15402,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004A2E1C	92			821	gui	high	class 00797F5C: vtable			
 004A2E78	100	12		821	gui	high	class 00797F5C: sets its vtable			
 004A2EDC	36	4		821	gui	high	class 00797F5C: vtable			
-004A2F00	352	4			gui	likely	inside the block of GUI code			
+004A2F00	352	4			gui	likely	inside the block of GUI code	src/game/menus/sprite_sheet.cpp SpriteSheet::remove_item	script_calls	
 004A3060	400	4			gui	likely	inside the block of GUI code	src/game/menus/sprite_sheet.cpp SpriteSheet::add_item	script_calls	
 004A31F0	184				gui	likely	inside the block of GUI code	src/game/menus/sprite_sheet.cpp SpriteSheet::add_item	script_calls	
 004A32A8	248	4			gui	likely	inside the block of GUI code	src/game/menus/sprite_sheet.h SpriteSheet	script_calls	
-004A33A0	140	4			gui	likely	inside the block of GUI code			
-004A342C	244	28			gui	likely	inside the block of GUI code			
+004A33A0	140	4			gui	likely	inside the block of GUI code	src/game/menus/symbol_tables.cpp SymbolTables::load		
+004A342C	244	28			gui	likely	inside the block of GUI code	src/game/menus/symbol_tables.cpp SymbolTables::set	script_calls	
 004A3520	60	4			gui	likely	related code 0.92, strength 2.4: callers, neighbors			
 004A355C	52				gui	likely	related code 1.00, strength 2.5: callers, neighbors			
 004A3590	4		fields	952	gui	high	class 0079C9D4: fields			

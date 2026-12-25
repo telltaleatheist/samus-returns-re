@@ -334,6 +334,11 @@ The table itself (`src/game/base/name_table.h`) has 11 buckets, chosen by the EL
 | `AddSpriteSheet(name, width, height)`, 0x22B52C | adds a sheet, its size rounded; nothing if there is one of that name |
 | `AddSpriteSheetItem(name, sheet, values)`, 0x230D3C | adds an item with one frame. A sheet that isn't there is made, `TextureWidth` by `TextureHeight`. `""` is the sheet `[ALIAS]` |
 | `SetSpriteSheetItemFrameProperties(name, frame, values)`, 0x244CF8 | sets one more frame. The list of frames then ends with it, so frames are set in order |
+| `SetSpriteSheetItemAlias(name, other, tell)`, 0x23C1E0 | takes the item `name` on the sheet `[ALIAS]` away and, if `other` is there still, makes it again from that one's first frame |
+| `DestroySpriteSheetItemAlias(name, tell)`, 0x23FA2C | takes it away |
+
+**Taking an item away** (0x44B8E8): it goes out of the table of all by its name, and the one on the sheet named is deleted. With `tell`, every widget hears of it
+first through its slot +0x3C, so that a sprite can let go of it. An item of the same name on another sheet doesn't come back into the table of all.
 
 **A frame's values** (0x4EE14C), each later line over the one before; what isn't given stays (at first the whole sheet, no angle):
 
@@ -344,8 +349,17 @@ The table itself (`src/game/base/name_table.h`) has 11 buckets, chosen by the EL
 **Checked:** made-up calls against the original's own functions, every number the same (`script_calls`). The ten scripts of sheets on the cartridge give both the
 same 30 sheets and 431 items, up to ten frames each, with no error. They ask for 432: one item is named twice on one sheet, and the second is refused.
 
-**Not ported:** taking an item or a sheet away (0x44B8E8, 0x44A904), `SetSpriteSheetItemAlias`, and the sprite that shows an item. **Not checked:** what the heap
-is for that some screens give with an item (+0x30).
+**Not ported:** taking a whole sheet away (`DestroySpriteSheet`, 0x44A904), and the sprite that shows an item. The widgets aren't told yet that an item goes
+(`picture_goes` in `menu_calls.h`), and no test sees that. **Not checked:** what the heap is for that some screens give with an item (+0x30).
+
+### Symbols
+
+`src/game/menus/symbol_tables.h`. The manager's list at +0x190 holds tables of symbols by number. `AddSymbolTable(number, name)` (0x22B5DC, 0x44A0FC) reads
+`gui/symbols/<name>.uct`, whose first two numbers are the first character and the last. What follows them isn't known. `AddSymbolGlyphTable` (0x233660) takes
+three texts and only makes the list longer.
+
+**Nothing uses them:** no script names `AddSymbolTable`, the cartridge's own file list has no `gui/symbols` and no `.uct`, and the one function that looks a symbol up (0x449E60,
+from the labels) finds the table and still answers 0. That one isn't ported; it belongs to the labels.
 
 ## Not checked
 

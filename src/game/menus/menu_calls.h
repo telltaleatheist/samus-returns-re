@@ -10,6 +10,7 @@ namespace msr::game {
 class CDisplayObject;
 struct MenuStage;
 struct SceneCamera;
+class SpriteItem;
 struct TouchShape;
 
 // Puts it on the list of widgets to draw anew, and notes that in the widget (+0xEF). 0x001C9F88
@@ -42,6 +43,8 @@ void make_camera(MenuStage& stage);                                // 0x00150770
 void show_through(const SceneCamera* camera, int32_t pass);        // 0x0015548C
 bool sees_through(const SceneCamera* camera, int32_t pass);        // 0x00158FFC
 void delete_camera(const SceneCamera* camera, int32_t pass);       // 0x0019B120
+// Tells every widget that this picture is about to go: the root's slot +0x3C, which CDisplayObject::v3C is.
+void picture_goes(const SpriteItem& item);
 
 bool holds_point(const TouchShape& shape, const Vector2& point);   // 0x006BE234, with 0 as its third argument
 

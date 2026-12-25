@@ -48,6 +48,9 @@ class SpriteSheet {
     // Null when there is one of that name.
     SpriteItem* add_item(const String& name, NamedValues& values);   // @ 0x004A3060
 
+    // Deletes it. False when there is none.
+    bool remove_item(const String& name);                            // @ 0x004A2F00
+
     String m_name;                    // +0x00, the texture's
     uint32_t m_width, m_height;       // +0x14, +0x18, in pixels
     NameTable<SpriteItem*> m_items;   // +0x1C
@@ -65,6 +68,10 @@ class SpriteSheets {
     SpriteSheet& add_sheet(const String& name, uint32_t width, uint32_t height);              // @ 0x00449F74
     // Null when there is no such sheet, or when it has an item of that name.
     SpriteItem* add_item(const String& sheet, const String& name, NamedValues& values);       // @ 0x0044A58C
+
+    // Takes the item of that name out of the table of all, and deletes the one on that sheet; with one name on two sheets
+    // they needn't be the same. False when there was none to delete. tell: whether the widgets that show it hear of it.
+    bool remove_item(const String& sheet, const String& name, bool tell);                     // @ 0x0044B8E8
 
     NameTable<SpriteSheet*> m_sheets;   // +0x00
     NameTable<SpriteItem*> m_items;     // +0x2C, of all sheets; the first of a name

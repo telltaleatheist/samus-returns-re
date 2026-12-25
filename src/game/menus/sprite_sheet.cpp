@@ -1,6 +1,7 @@
 #include "game/menus/sprite_sheet.h"
 
 #include "crt/arm_float.h"
+#include "game/menus/menu_calls.h"
 
 namespace msr::game {
 
@@ -41,6 +42,14 @@ SpriteItem* SpriteSheet::add_item(const String& name, NamedValues& values) {
     return item;
 }
 
+bool SpriteSheet::remove_item(const String& name) {
+    const auto* const node = m_items.find(name);
+    if (!node) return false;
+    delete node->value;   // 0x0016B478
+    m_items.remove(name);
+    return true;
+}
+
 SpriteSheet* SpriteSheets::sheet(const String& name) {
     const auto* const node = m_sheets.find(name);
     return node ? node->value : nullptr;
@@ -63,6 +72,15 @@ SpriteItem* SpriteSheets::add_item(const String& sheet_name, const String& name,
     SpriteItem* const item = on ? on->add_item(name, values) : nullptr;
     if (item) m_items.add(name, item);
     return item;
+}
+
+bool SpriteSheets::remove_item(const String& sheet_name, const String& name, bool tell) {
+    SpriteSheet* const on = sheet(sheet_name);
+    SpriteItem* const known = on ? item(name) : nullptr;
+    if (!known) return false;
+    if (tell) picture_goes(*known);
+    m_items.remove(name);
+    return on->remove_item(name);
 }
 
 }  // namespace msr::game

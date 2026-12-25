@@ -13,6 +13,7 @@ void take_from_focus_list(CDisplayObject&) {}
 void focus_number_changed(CDisplayObject&) {}
 void send_event(CDisplayObject&, EventKind) {}
 Vector2 lower_screen() { return {320, 240}; }
+void picture_goes(const SpriteItem&) {}
 bool holds_point(const TouchShape&, const Vector2&) { return false; }
 
 void pass_size(int32_t pass, int32_t& width, int32_t& height) { g_frame_drawing->m_scene->size_of(uint32_t(pass), width, height); }

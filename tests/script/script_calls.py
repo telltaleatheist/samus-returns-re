@@ -24,7 +24,7 @@ from unicorn import arm_const as arm  # noqa: E402
 R = [getattr(arm, f"UC_ARM_REG_R{i}") for i in range(4)]
 S0, SP, LR, PC = arm.UC_ARM_REG_S0, arm.UC_ARM_REG_SP, arm.UC_ARM_REG_LR, arm.UC_ARM_REG_PC
 ALLOCATOR, VTABLE, SCRATCH, HEAP = MEMORY, MEMORY + 0x100, MEMORY + 0x1000, MEMORY + 0x4000
-TAKE, GIVE_BACK, SIZE_OF = RETURN + 0x100, RETURN + 0x104, RETURN + 0x108
+TAKE, GIVE_BACK, SIZE_OF, GOES = RETURN + 0x100, RETURN + 0x104, RETURN + 0x108, RETURN + 0x10C
 STATE, HOST, DELAYED, GAME, HUSKS, MENUS = 0x706390, 0x76F280, 0x76F2B4, 0x76F314, 0x76F278, 0x76F32C
 GLOBALS = -10002
 CLASS_REGISTRY = 0x76F230
@@ -33,7 +33,7 @@ CLASS_REGISTRY = 0x76F230
 CLASSES = (0x600C34, 0x5EE508, 0x6168D4, 0x668C3C, 0x5EE774, 0x61B33C, 0x646884, 0x64CE60, 0x63E44C, 0x65C090)
 CREATE = {"CTargetDistanceCondition": 0x29176C, "CCameraFX_CrossShake": 0x37F428}
 PATH, SAVED_BOARD, SECTIONS, PRESETS = 0x32C, 0x5A8, 0x728, 0x1344   # in the game object
-SHEETS, ITEMS = 0x1A8, 0x1D4                                          # in the menus' manager
+TOP, SYMBOLS, SHEETS, ITEMS = 0x1C, 0x190, 0x1A8, 0x1D4                # in the menus' manager
 SHEET_NAMES = {0x708630: b"InitFromSpriteSheetItemFrame0", 0x708F24: b"UOffset", 0x708F6C: b"VOffset", 0x707E0C: b"AngleOffset",
                0x708F40: b"UScale", 0x708F7C: b"VScale", 0x708F34: b"UPixelOffset", 0x708F74: b"VPixelOffset",
                0x708F38: b"UPixelScale", 0x708F78: b"VPixelScale", 0x708E84: b"TextureWidth", 0x708E80: b"TextureHeight"}
@@ -104,6 +104,7 @@ def open_file():
 
 CALLED = {
     TAKE: lambda: allocate(arg(1)), GIVE_BACK: lambda: give_back(arg(1)), SIZE_OF: lambda: blocks[arg(1)],
+    GOES: lambda: 0,
     0x18F964: lambda: ALLOCATOR, 0x19E928: lambda: allocate(arg(0)), 0x30490C: lambda: give_back(arg(0)),
     0x151004: lambda: ALLOCATOR, 0x13AE20: lambda: 0, 0x107CB0: lambda: 0,                 # its heaps; what to do at exit
     0x13C7BC: lambda: 1, 0x13C7A8: lambda: 1, 0x13C7D8: lambda: 1, 0x2FD658: lambda: 0,    # locks
@@ -280,7 +281,11 @@ def set_up():
     put(GAME, game)
     for at, name in SHEET_NAMES.items():
         call(0x1B2D94, at, text_in(SCRATCH, name))
-    menus = allocate(0x200)   # the menus' manager, of which only the sheets are used
+    menus = allocate(0x200)   # the menus' manager, of which only the sheets and the symbols are used
+    put(menus + TOP, menus + 0x20)   # a root whose slot +0x3C does nothing
+    put(menus + 0x20, menus + 0x24)
+    put(menus + 0x24 + 0x3C, GOES)
+    put(menus + SYMBOLS, *list_of_named(6))
     for table in (SHEETS, ITEMS):
         put(menus + table, 0, allocate(4 * 11), 0, 11, 10, 1, ALLOCATOR, 0, 0, 0, 0)
     put(MENUS, menus)
@@ -440,6 +445,15 @@ def sheets():
     out.append("items " + " ".join(name for name, _ in nodes(word(MENUS) + ITEMS)) + "\n")
 
 
+def symbols():
+    """The tables of symbols: each one's name, its first character and how many."""
+    table = word(MENUS) + SYMBOLS
+    for i in range(word(table + 4)):
+        one = word(word(table) + 4 * i)
+        first, count = struct.unpack("<2H", uc.mem_read(one + 0x3C, 4)) if one else (0, 0)
+        out.append(f"symbols {i} {text_at(word(one))} {first} {count}\n" if one else f"symbols {i} none\n")
+
+
 def text_id(name):
     """The hash of a text (0x001D0248), in memory, as 0x001C5428 takes it."""
     put(SCRATCH + 0x90, call(0x1D0248, text_in(SCRATCH + 0x400, name.encode()), len(name), -1))
@@ -459,7 +473,7 @@ def show():
 
 
 COMMANDS = {"new": new, "file": file, "read": read, "load": load, "loadfile": loadfile, "run": run, "unload": unload,
-            "unloadall": unloadall, "call": a_call, "answer": answer, "update": update, "clear": clear, "slowend": slowend, "presets": presets, "kept": kept, "packages": packages, "sheets": sheets, "object": an_object,
+            "unloadall": unloadall, "call": a_call, "answer": answer, "update": update, "clear": clear, "slowend": slowend, "presets": presets, "kept": kept, "packages": packages, "sheets": sheets, "symbols": symbols, "object": an_object,
             "destroy": destroy}
 
 
@@ -695,6 +709,13 @@ SHEET_SCRIPTS = (
     b"GUI.SetSpriteSheetItemFrameProperties('nobody', 0, {}) GUI.SetSpriteSheetItemFrameProperties('flat', 0, {UOffset = 1}, 1)",
     # More than the table has places for, some in one place.
     b"for i = 1, 14 do GUI.AddSpriteSheetItem('item\\200' .. i, 'one', {UPixelOffset = i}) end",
+    # Aliases: one made, changed, of itself, of nobody, with the name of an item on a sheet; then taken away, the first and the last too.
+    b"GUI.SetSpriteSheetItemAlias('nick', 'pixels', true) GUI.SetSpriteSheetItemAlias('nack', 'made', false) GUI.SetSpriteSheetItemAlias('nick', 'made', true)",
+    b"GUI.SetSpriteSheetItemAlias('gone', 'made', false) GUI.SetSpriteSheetItemAlias('gone', 'nobody', true) GUI.SetSpriteSheetItemAlias('nack', 'nack', true)",
+    b"GUI.SetSpriteSheetItemAlias('points', 'made', false) GUI.SetSpriteSheetItemAlias('points', 'pixels', false)",
+    b"GUI.DestroySpriteSheetItemAlias('again') GUI.DestroySpriteSheetItemAlias('lost', false) GUI.DestroySpriteSheetItemAlias('nobody') GUI.DestroySpriteSheetItemAlias('parts')",
+    b"for i = 1, 14, 3 do GUI.SetSpriteSheetItemAlias('last' .. i, 'pixels', false) end for i = 1, 14, 6 do GUI.DestroySpriteSheetItemAlias('last' .. i) end",
+    b"print(GUI.AddSymbolTable(1, 'some')) GUI.AddSymbolTable(1, 'none') GUI.AddSymbolTable(3, 'some') GUI.AddSymbolGlyphTable(12, 'a', 'b', 'c')",
 )
 
 
@@ -726,10 +747,12 @@ def the_first_run():
 
     # The menus' sheets, and pictures on them.
     yield ("new",)
+    yield "file", "gui/symbols/some.uct", struct.pack("<2H", 0x41, 0x5A) + bytes(range(52))
     for given in SHEET_SCRIPTS:
         yield "file", "t.lc", given
         yield "run", "t.lua"
     yield ("sheets",)
+    yield ("symbols",)
 
 
 def a_run(rng):

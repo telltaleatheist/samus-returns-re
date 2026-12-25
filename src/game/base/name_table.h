@@ -52,7 +52,24 @@ class NameTable {
         ++count_;
     }
 
+    // False when the name isn't there.
+    bool remove(const String& name) {                    // inline in 0x0044B8E8, 0x004A2F00
+        Node** at = &bucket_of(name);
+        while (*at && !is_named(**at, name)) at = &(*at)->next_in_bucket;
+        Node* const node = *at;
+        if (!node) return false;
+        *at = node->next_in_bucket;
+        (node->previous ? node->previous->next : first_) = node->next;
+        (node->next ? node->next->previous : last_) = node->previous;
+        delete node;
+        --count_;
+        return true;
+    }
+
  private:
+    static bool is_named(const Node& node, const String& name) {   // @ 0x001D1534, which answers 0 for yes
+        return node.name.hash() == name.hash() && node.name == name.c_str();
+    }
     Node*& bucket_of(const String& name) {
         uint32_t hash = 0;
         for (const char* c = name.c_str(); *c; ++c) {
@@ -63,7 +80,7 @@ class NameTable {
     }
     Node* find_any(const String& name) {
         Node* node = bucket_of(name);
-        while (node && (node->name.hash() != name.hash() || !(node->name == name.c_str()))) node = node->next_in_bucket;
+        while (node && !is_named(*node, name)) node = node->next_in_bucket;
         return node;
     }
 

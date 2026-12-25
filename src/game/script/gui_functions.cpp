@@ -2,6 +2,7 @@
 #include "crt/arm_float.h"
 #include "game/base/named_values.h"
 #include "game/menus/sprite_sheet.h"
+#include "game/menus/symbol_tables.h"
 #include "game/script/arguments.h"
 #include "game/script/native_functions.h"
 
@@ -66,6 +67,48 @@ int set_sprite_sheet_item_frame(lua_State* L) {
         fill(values, properties);
         item->set_frame(uint32_t(number), values);
     }
+    return 0;
+}
+
+int set_sprite_sheet_item_alias(lua_State* L) {
+    const char* name = "";
+    const char* other = "";
+    bool tell = false;
+    if (!read_arguments_from(L, 0, true, "ssb", &name, &other, &tell))
+        return 0;
+    auto& sheets = game::sprite_sheets();
+    const String alias(name), sheet(kNoSheet);
+    sheets.add_sheet(sheet, 0, 0);
+    sheets.remove_item(sheet, alias, tell);
+    if (sheets.item(String(other))) {
+        NamedValues values;
+        values.set(StringId("InitFromSpriteSheetItemFrame0"), other);
+        sheets.add_item(sheet, alias, values);
+    }
+    return 0;
+}
+
+int destroy_sprite_sheet_item_alias(lua_State* L) {
+    const char* name = "";
+    bool tell = true;
+    if (read_arguments_from(L, 0, true, "sb", &name, &tell))
+        game::sprite_sheets().remove_item(String(kNoSheet), String(name), tell);
+    return 0;
+}
+
+int add_symbol_table(lua_State* L) {
+    int32_t number = 0;
+    const char* name = "";
+    if (read_arguments(L, "is", &number, &name))
+        game::g_symbol_tables->set(number, String(name));
+    return 0;
+}
+
+int add_symbol_glyph_table(lua_State* L) {
+    int32_t number = 0;
+    const char* texts[3] = {"", "", ""};
+    if (read_arguments(L, "isss", &number, &texts[0], &texts[1], &texts[2]))
+        game::g_symbol_tables->make_room(number);
     return 0;
 }
 
