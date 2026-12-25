@@ -116,6 +116,9 @@ class SubAreas {
     void enter(SubAreaState& state, bool again);
     void turn_scenery_on();                                       // in 0x00145B90, of all of them, to stay; only with m_all_scenery
 
+    // The first whose setup, as it is now, has that shape among its cameras, unless they wait. Null when none has.
+    SubAreaState* with_camera(const StringId& shape);             // @ 0x0014648C
+
     // Those parts of that sub-area stay as they are from now on, or no longer: then those of the one that is entered are turned on again, and
     // any other's off. Nothing when there is none of that name. @ 0x001A6D74, without a crossing, and without
     // what of another stays on because the one that is entered has it too

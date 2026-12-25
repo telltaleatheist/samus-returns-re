@@ -1,6 +1,6 @@
-// The game itself, without a window, in the first level with the player: Samus is put beside the ship by hand, since the start point isn't ported, stands
-// there with her model and its action "relax", runs to the right while the test pushes the stick, and stands again
-// and gets another suit. It prints what is so on the way.
+// The game itself, without a window, in the first level with the player: the loading puts Samus at the start point on the ship and into the sub-area there.
+// She stands with her model and its action "relax", runs down from the ship to the right while the test pushes the stick, stands again and gets another suit.
+// It prints what is so on the way.
 // With MSR_PICTURES, a folder, pictures of it are saved there, which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <cmath>
 #include <cstdio>
@@ -42,8 +42,7 @@ using namespace msr::game;
 
 namespace {
 
-constexpr uint32_t kAsk = 60, kPut = 200, kPush = 260, kLetGo = 300, kStands = 330, kEnd = 350, kFrames = 352;
-constexpr Vector3 kStart{-9100, 2450, 0};                // to the right of the ship, above the ground
+constexpr uint32_t kAsk = 60, kPut = 200, kPush = 260, kLetGo = 290, kStands = 330, kEnd = 350, kFrames = 352;
 constexpr int kAcross = gfx::SettingsRenderer::kAcross, kLength = gfx::SettingsRenderer::kTopLength;
 const char* const pictures = std::getenv("MSR_PICTURES");
 int right = 0, wrong = 0;
@@ -110,6 +109,11 @@ void look_at(const CEntity& samus) {
     camera->play(wanted.controller, true);
 }
 
+const CEntity* start_point() {
+    const ScenarioEntities* const level = game_entities().m_scenario;
+    return level ? level->find(StringId("StartPoint0")) : nullptr;
+}
+
 void at_step(uint32_t frame) {
     GameObject& game = *g_game;
     if (frame == kAsk) {
@@ -124,26 +128,26 @@ void at_step(uint32_t frame) {
     if (!model || !movement) return frame == kPut ? check(false, "Samus has a model and a movement") : void();
     static float from = 0;
     const Vector3 at = samus->place.place();
+    static Vector3 start;
     if (frame == kPut) {
         g_renderer = &keeper;
-        if (pictures) g_frame_drawing->m_scene->set_own_light(true);   // the level's own lights aren't read yet
-        g_sub_areas->enter(*g_sub_areas->begin(), false);
-        samus->put_at(kStart);
-        samus->face({0, 0x1.921fb6p0f, 0});
+        const CEntity* const point = start_point();
+        check(point && g_sub_areas->now(), "the start point is there, and a sub-area is entered");
+        if (point) start = point->place.place();
     }
     if (frame % 10 == 0 || frame == kEnd)
         std::printf("%u: %s at %.1f %.1f, %s, %zu draws\n", frame, actions_of(*samus).c_str(), double(at.x), double(at.y), movement->in_air ? "in the air" : "on the ground", keeper.told.size());
     if (frame == kPush) {
         from = at.x;
         check(actions_of(*samus) == "relax relax", "she stands and relaxes");
-        check(!movement->in_air && std::abs(at.x - kStart.x) < 30 && at.y < kStart.y - 20, "she has landed by the ship");
+        check(!movement->in_air && at.x == start.x && at.y < start.y && at.y > start.y - 50, "she has landed on the ship, right below the start point");
         check(std::string(model->alias()) == "Default" && model->m_held && model->drawn_model()->model(), "she has the Power Suit's model");
         check(!model->is_out_of_view(), "the camera sees her");
         movement->force_stick(1, 0);
     }
     if (frame == kLetGo) {
         check(actions_of(*samus) == "run run", "she runs");
-        check(at.x > from + 100, "to the right");
+        check(at.x > from + 500 && at.y < start.y - 150, "to the right, and down from the ship");
         movement->free_stick();
     }
     if (frame == kStands) check(actions_of(*samus) == "relax relax" && !movement->in_air, "she stands again");
@@ -193,5 +197,5 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    return right == 10 && !wrong ? 0 : 1;
+    return right == 11 && !wrong ? 0 : 1;
 }

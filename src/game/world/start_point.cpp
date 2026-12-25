@@ -1,0 +1,113 @@
+#include "game/world/start_point.h"
+
+#include <string>
+
+#include "crt/arm_float.h"
+#include "game/camera/camera_component.h"
+#include "game/collision/collider.h"
+#include "game/collision/find_contact.h"
+#include "game/collision/space.h"
+#include "game/engine/game_steps.h"
+#include "game/reflection/declare.h"
+#include "game/world/collision_component.h"
+#include "game/world/entity.h"
+#include "game/world/entity_lists.h"
+#include "game/world/level_shapes.h"
+#include "game/world/model_component.h"
+#include "game/world/player_movement.h"
+
+namespace msr::game {
+
+constinit CClass CStartPointComponent::s_class = a_class<CStartPointComponent, CComponent>("CStartPointComponent");
+
+namespace {
+
+using Text = char[MemoryStream::kText + 1];
+
+void read_text(MemoryStream& given, String& to) {
+    Text text;
+    given.read_text(text);
+    to.set(text);
+}
+
+void tell_movement(CEntity& player, const StringId& function, float value) {
+    static const StringId kMovement("MOVEMENT");
+    FunctionCall call;
+    call.part = kMovement;
+    call.function = function;
+    call.m30 = true;
+    call.arguments.write(&value, sizeof value);
+    player.call(call);
+}
+
+}  // namespace
+
+void CStartPointComponent::set_scenario_params(MemoryStream& given) {
+    CComponent::set_scenario_params(given);
+    read_text(given, on_teleport);
+    if (given.has_more()) read_text(given, camera);
+    for (bool* const each : {&camera_at_once, &to_ground, &m5A}) {
+        uint8_t is = 0;
+        if (given.has_more() && given.read(&is, 1)) *each = is != 0;
+    }
+}
+
+int32_t CStartPointComponent::call(FunctionCall& given) {
+    static const StringId kOnTeleport("OnTeleport");
+    if (!(given.function == kOnTeleport) || !given.m30) return CComponent::call(given);
+    given.arguments.move_to(0);
+    read_text(given.arguments, on_teleport);
+    return 1;
+}
+
+// Left out: the script's function, as the part that has the script isn't ported, and the elevators' message (0x001663E4).
+void CStartPointComponent::arrived(CEntity& player) {
+    if (auto* const its = dynamic_cast<CCharacterMovement*>(player.way(Way::kSamusMovement))) {
+        if (!its->on_ground) its->on_ground = true, its->ground_changed();
+        if (its->in_air) its->in_air = false, its->air_changed();
+    }
+    if (*on_teleport.c_str()) log_once(std::string("Not called, as an actor's script isn't ported: ") + on_teleport.c_str());
+    if (!*camera.c_str() || !game_entities().m_scenario) return;
+    CLogicCamera* const wanted = find_level_camera(game_entities(), StringId(camera.c_str()));   // @ 0x001FA944
+    if (CCameraComponent* const its = game_camera(game_entities()); wanted && its) its->show(*wanted, camera_at_once, true, true);
+}
+
+Vector3 ground_under(const CEntity& entity, const Vector3& place) {
+    if (!g_level_shapes) return place;               // FIX (A): the original reads through null
+    SegmentShape down;
+    down.m_from = {place.x, place.y};
+    down.m_to = {place.x, crt::canonical(place.y - 1000.0f)};
+    NearestTouch ground(place);
+    if (!g_level_shapes->m_space.test_shape(entity.m38 & 0xFFFF, down, scale_matrix(1, 1, 1), &ground)) return place;
+    Vector3 at = ground.m_touch.m_contact.m_at;
+    if (const auto* const model = dynamic_cast<const CModelUpdaterComponent*>(entity.way(Way::kModelUpdater))) at.y = crt::canonical(model->m_floor + at.y);
+    return at;
+}
+
+Collider* put_at_start(CEntity& player, const CEntity& start, Space& cameras) {
+    const Vector3 at = start.place.place();
+    player.place.put_at(at);
+    player.was_placed = true;
+    if (auto* const its = dynamic_cast<CCollisionComponent*>(player.way(Way::kCollision))) its->place_all(true);
+    return polygons_at(cameras, kCameraRed, {at.x, at.y}, nullptr);
+}
+
+// Left out: the scenario's triggers are told (its list at +0x1B0), as they aren't ported.
+void start_at(CEntity& player, CEntity& start) {
+    static const StringId kStartPoint("STARTPOINT"), kDirX("DirX"), kViewDirX("ViewDirX");
+    auto* const point = dynamic_cast<CStartPointComponent*>(start.part(kStartPoint));   // FIX (A): the original reads through null without one
+    Vector3 at = start.place.place();
+    if (point && point->to_ground) at = ground_under(player, at);
+    player.put_at(at);
+    const Vector3 angles = start.place.angles();
+    player.face(angles);
+    if (auto* const its = dynamic_cast<CMovementComponent*>(player.way(Way::kPlayerMovement))) {
+        const float side = angles.y > 0 ? 1.0f : -1.0f;
+        tell_movement(player, kDirX, side);
+        tell_movement(player, kViewDirX, side);
+        its->stop(true);
+    }
+    if (point) point->arrived(player);
+}
+
+}  // namespace msr::game

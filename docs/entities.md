@@ -242,7 +242,7 @@ At 0x6CBB28. Ours has those that ported code calls: +0x14 to +0x34, +0x3C to +0x
 
 ## Not ported yet
 
-- **Of the players:** where they start; the store of entities; what is kept of the inventory (0x186FB8) and what a Gravity Suit there changes (0x15CB78); a factor that slows the player's time (0x203D18); what the minimap's screen
+- **Of the players:** the store of entities; what is kept of the inventory (0x186FB8) and what a Gravity Suit there changes (0x15CB78); a factor that slows the player's time (0x203D18); what the minimap's screen
   shows of the weapons (0x1F452C); and what the parts that aren't ported do as they begin to play, stop, or are set back. The log names those parts.
 - **The store of entities** (`*0x76F270`, filled by 0x14A814, 0x184CE4): entities of each actor file with +0x114 set, made ahead. None of the player's three files has it. One that comes out of it a second time is set back first (the second half of 0x19B3C4).
 - **Left out of the step:** the kept player's timers (0x254300), the player exchanged for another (0x1E12AC), where the ears are (0x1B2090), entities without an actor file dropped when
@@ -262,7 +262,7 @@ At 0x6CBB28. Ours has those that ported code calls: +0x14 to +0x34, +0x3C to +0x
   the joints, the files opened and their uses. `model_component_real` does it with six of the player's own.
 - `samus_model`: Samus's and the ball's model parts side by side, the same way, with a drawn model for each suit and one or two inventories, whose suits come and go; some files aren't there. Compared are also the alias, what the part follows, and the uses of
   every suit's file. The original's inventory is answered for by the test, and Samus has no gun.
-- `samus_in_play`: the game itself, without a window, in the first level: Samus is put on her ship by hand, stands, runs off it to the right with the stick, stands again, and gets the Gravity Suit's model, which goes on moving. With `MSR_PICTURES`: pictures of it.
+- `samus_in_play`: the game itself, without a window, in the first level: the loading puts Samus at the start point on the ship and into the sub-area there; Samus stands, runs down from it to the right with the stick, stands again, and gets the Gravity Suit's model, which goes on moving. With `MSR_PICTURES`: pictures of it.
 - `actors_in_scene`: the first level's actors, made from its list. Each whose file names a model has it where it stands, the camera finds those before it, and none is left when their groups are off. The camera is the game's own, told by the test where to go. With `MSR_PICTURES`: three pictures.
 - `entities`: drawn actor files, through 0x18451C and 0x1A8290. Each component is a double on both sides: it has the class, the parent and the functions of the original's, says what it is
   asked, and does what `CComponent` does. Compared are what is asked of whom, in order and with the arguments; the parts, the pointers and the numbers; then the same as the entity

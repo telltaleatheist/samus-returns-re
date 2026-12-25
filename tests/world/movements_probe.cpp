@@ -29,10 +29,12 @@
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/level_shapes.h"
+#include "game/world/model_component.h"
 #include "game/world/player_movement.h"
 #include "game/world/samus_movement.h"
 #include "game/world/scenario_entities.h"
 #include "game/world/shared_animations.h"
+#include "game/world/start_point.h"
 
 using namespace said_shapes;
 
@@ -281,6 +283,41 @@ int main() {
             case 'p': entity->put_at(read_one<Vector3>()); break;
             case 'f': entity->face(read_one<Vector3>()); break;
             case 's': movement->stop(true); break;
+            case 'j': case 'J': {                                 // at a start point: while the level is loaded, or after it
+                CEntity start;
+                CCharClassComponent its;
+                its.name = StringId("STARTPOINT");
+                auto part = std::make_unique<CStartPointComponent>();
+                CStartPointComponent& point = *part;
+                part->take_settings(&its, false);
+                start.add(std::move(part));
+                start.place.put_at(read_one<Vector3>());
+                start.place.take_angles(read_one<Vector3>());
+                CModelUpdaterComponent model;
+                model.m_floor = read_one<float>();
+                entity->m38 = step.b;
+                FunctionCall call;
+                const auto given = bytes(step.a);
+                call.arguments.write(given.data(), step.a);
+                point.set_scenario_params(call.arguments);
+                const String camera = point.camera;
+                point.camera.clear();                             // there is no game here that has cameras
+                if (step.what == 'J') {
+                    if (model.m_floor != 0) entity->ways[static_cast<size_t>(Way::kModelUpdater)] = &model;
+                    start_at(*entity, start);
+                    entity->ways[static_cast<size_t>(Way::kModelUpdater)] = nullptr;
+                } else {
+                    Space none(StringId("none"));
+                    if (put_at_start(*entity, start, none)) return 1;
+                }
+                call.function = StringId("OnTeleport");
+                call.m30 = true;
+                answer = std::string("point ") + point.on_teleport.c_str() + "|" + camera.c_str();
+                const int32_t answered = point.call(call);
+                say(point.camera_at_once, point.to_ground, point.m5A, answered);
+                answer += said + "|" + point.on_teleport.c_str() + "\n", said.clear();
+                break;
+            }
             case 'k': {
                 Blackboard none;
                 step.a == 0 ? movement->renew() : step.a == 1 ? movement->player_is_reset(none) : movement->level_changed();

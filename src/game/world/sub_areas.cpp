@@ -82,6 +82,16 @@ const SubAreaSetup* SubAreaState::setup() const {
     return its ? its : m_area->find(default_setup());
 }
 
+SubAreaState* SubAreas::with_camera(const StringId& shape) {
+    for (SubAreaState& state : m_states) {
+        const SubAreaSetup* const its = state.setup();
+        if (!its || its->m_cameras_wait) continue;
+        for (const StringId& each : its->m_cameras)
+            if (each == shape) return &state;
+    }
+    return nullptr;
+}
+
 StringId group_of_part(const SubArea& area, const SubAreaSetup* setup, SubAreaPart part) {
     struct Names {
         StringId SubAreaSetup::*of_setup;

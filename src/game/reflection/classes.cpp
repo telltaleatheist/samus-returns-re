@@ -32,6 +32,7 @@
 #include "game/world/samus_model.h"
 #include "game/world/samus_movement.h"
 #include "game/world/scenario.h"
+#include "game/world/start_point.h"
 
 namespace msr {
 
@@ -144,6 +145,7 @@ std::span<CClass* const> all_classes() {
         &game::CTunableTriggerComponent::s_class,
         &game::CTunableEnemyLifeComponent::s_class,
         &game::CTunablePlayerLifeComponent::s_class,
+        &game::CStartPointComponent::s_class,
         &game::CModelUpdaterComponent::s_class,
         &game::CAnimationComponent::s_class,
         &game::CTunableCredits::s_class,

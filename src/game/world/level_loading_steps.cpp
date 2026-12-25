@@ -24,6 +24,7 @@
 #include "game/world/players.h"
 #include "game/world/scenario.h"
 #include "game/world/scenery.h"
+#include "game/world/start_point.h"
 #include "game/world/sub_areas.h"
 
 namespace msr::game {
@@ -233,7 +234,13 @@ void fill_entity_store() { leave_out("the store of entities made ahead, for shot
 bool start_point_is_there(const String& name) { return level->scenario->find(StringId(name.c_str())) != nullptr; }
 bool game_has_player() { return game_entities().m_player.get() != nullptr; }
 bool a_player_is_there() { return game_has_player() || first_player_is_there(); }
-void put_player_at(const String&) { leave_out("the player's place at a start point, and the sub-area there (0x00131C94)"); }
+void put_player_at(const String& name) {
+    const EntityLists& lists = game_entities();
+    CEntity* const player = lists.m_player.get() ? lists.m_player.get() : lists.m_first_player.get();
+    const Collider* const camera = put_at_start(*player, *level->scenario->find(StringId(name.c_str())), level->shapes.m_camera_space);
+    if (SubAreaState* const there = camera ? sub_areas->with_camera(camera->m_name) : nullptr) sub_areas->enter(*there, true);
+    leave_out("what the lower screen's menu is told of a start point (0x00131D98)");
+}
 bool has_one_sub_area() { return sub_areas->end() - sub_areas->begin() == 1; }
 void enter_only_sub_area() { sub_areas->enter(*sub_areas->begin(), false); }
 void reset_player() { reset_players(game_entities(), g_game->m_board); }
@@ -269,7 +276,13 @@ void put_players_in_scenario() {
 }
 
 bool first_player_is_there() { return game_entities().m_first_player.get() != nullptr; }
-void start_player_at(const String&) { leave_out("the player's start (0x0012FB34)"); }
+void start_player_at(const String& name) {
+    const EntityLists& lists = game_entities();
+    CEntity* const player = lists.m_first_player.get();
+    if (lists.m_player.get() != player) leave_out("the ball's change to Samus (0x001A52D8)");
+    if (CEntity* const start = *name.c_str() && level ? level->scenario->find(StringId(name.c_str())) : nullptr) start_at(*player, *start);
+    leave_out("the players' being shown again (0x001D6480), and the camera that follows them set back (0x0014B090)");
+}
 void start_baby() { leave_out("the baby's start (0x0014DF74)"); }
 void tell_minimap_of_start() { leave_out("the minimap's start (0x0014F5AC)"); }
 void restore_level_things() { leave_out("what the level's things were before (0x0015D704)"); }

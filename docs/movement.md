@@ -245,6 +245,7 @@ After these: hanging and the grapple, water, being hit, the ball
 - `samus_falls`: Samus made up, dropped from heights, on slopes, at ledges, along walls and into corners, over gaps, and under ceilings that are too low to stand; with creatures under her.
   After each whole step (+0x54 of her table) all that her movement holds, her place and her colliders are compared. The original's functions that are left out are answered with "no".
 - `samus_falls_in_levels`: the same with her own file in 4 levels, 12 places in each, falling or thrown.
+- `samus_starts`: a player put at start points above a floor, in it, far above it and over nothing, by the point's own wishes, and then falling from there.
 - `samus_walks`: she has a drawn model, animation tree and actions, with the tags that say how she stands, walks and turns; on floors, slopes, stairs, at walls and over gaps, with a stick that is held to one side
   for a while and then changes. Her movement and her actions run in two copies of the original that share their memory. After each step the action at play and how far it is are compared too.
   Three colliders hang on bones, one of which her model doesn't have, while the model is moved and its joints step before her, after her or not at all, shown and hidden.

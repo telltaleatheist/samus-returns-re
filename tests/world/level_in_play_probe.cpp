@@ -7,8 +7,11 @@
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
+#include <map>
 #include <set>
 #include <string>
+#include <utility>
+#include <vector>
 
 #include "app/run_game.h"
 #include "game/camera/animated_camera.h"
@@ -57,6 +60,25 @@ Counts count() {
     return is;
 }
 
+// The parts that do nothing yet, of the actors in play: how many of each of the commonest.
+void say_unported() {
+    std::map<std::string, unsigned> of;
+    const EntityLists& lists = game_entities();
+    if (!lists.m_scenario) return;
+    for (const EntityHandle& handle : lists.m_scenario->m_actors) {
+        const CEntity* const actor = handle.get();
+        if (!actor || actor->group != lists.m_scenario) continue;
+        for (const CComponent* const part : actor->parts)
+            if (dynamic_cast<const UnportedComponent*>(part)) ++of[part->settings ? part->settings->name.c_str() : "no name"];
+    }
+    std::vector<std::pair<unsigned, std::string>> most;
+    for (const auto& [name, times] : of) most.emplace_back(times, name);
+    std::sort(most.rbegin(), most.rend());
+    std::printf("parts not ported yet:");
+    for (size_t i = 0; i < most.size() && i < 8; ++i) std::printf(" %s %u", most[i].second.c_str(), most[i].first);
+    std::printf("\n");
+}
+
 // Of the three players: who is there, on, in play, and who plays; how many of the parts do something.
 bool say_players() {
     const EntityLists& lists = game_entities();
@@ -91,6 +113,7 @@ void at_step(uint32_t frame) {
         const Counts is = count();
         std::printf("%u of %u actors in play, %u of them in the list of those that step, %u of their %u parts stepped in the last %u frames, %u colliders in the space\n",
                     is.in_play, is.made, is.stepped, is.parts_on_time, is.parts, kFrames - 1 - kLook, g_level_shapes ? unsigned(g_level_shapes->m_space.m_colliders.size()) : 0u);
+        say_unported();
         const CCameraComponent* const camera = game_camera(game_entities());
         const auto* const mover = camera ? dynamic_cast<const CAnimatedCameraCtrl*>(camera->first()) : nullptr;
         const bool moved = mover && mover->m_animation && mover->m_state == CAnimatedCameraCtrl::kPlaying;

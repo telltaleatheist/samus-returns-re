@@ -18,4 +18,7 @@ bool segments_cross(const Vector2& a, const Vector2& a_to, const Vector2& b, con
 // Whether a point is inside one of the closed polygons, or on a corner. In the polygons' own place.
 bool polygons_hold(const PolygonsShape& polygons, const Vector2& point);   // @ 0x00213240
 
+// The same for each of them alone: whether any holds it. With one polygon both say the same.
+bool one_polygon_holds(const PolygonsShape& polygons, const Vector2& point);   // @ 0x001700FC
+
 }  // namespace msr::game

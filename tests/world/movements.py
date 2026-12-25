@@ -32,9 +32,9 @@ CALLS = {b"fSpeed": 0x34643C, b"GravityEnabled": 0x346444, b"IsOnAir": 0x346448,
 TOLD_ALONE, ASKED_ALONE = (b"fSpeed", b"InitialAng", b"SetSpecificNavigationParameters"), (b"IsOnAir", b"CurrentPos", b"PosX", b"AngY")
 SAMUS = 2                                                       # which of the three a character is: 0 any, 1 a player's
 # Left out of her step: turning, running and relaxing (samus_walks.py has them), in the air to the side, walls, crouching; the way to a ledge and its hanging; what is under her;
-# creatures that own a collider; her gun; the action she starts.
+# creatures that own a collider; her gun; the action she starts; at a start point, the camera that it names and the elevators' message.
 NOT_HERS = (0x2C8418, 0x2C4AD4, 0x2C89AC, 0x2C5E70, 0x2C8230, 0x2C984C, 0x2C6C1C, 0x36EAE8, 0x2C8EF4, 0x2DD420, 0x2DDD08, 0x2DD7F4, 0x1E1FF8, 0x1BECA4, 0x1EB828,
-            0x12091C, 0x1208D4, 0x2A8AFC)
+            0x12091C, 0x1208D4, 0x2A8AFC, 0x1FA944, 0x1663E4)
 ZERO = (0.0, 0.0, 0.0)
 LEVEL = (1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
 found = collections.Counter()
@@ -57,6 +57,15 @@ for at, its in ((STAND_IN, lambda: 0), (LANDED, land), (0x344EFC, as_she_looks),
                  *((each, lambda: 0) for each in NOT_HERS), (0x1D1534, lambda: 1), (0x1ED054, lambda: 0), *((each, lambda: 0) for each in TAGS)):
     guest.CALLED[at] = its
     guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
+
+def to_movement(_uc, _address, _size, _data):
+    """A call for one of the player's parts (0x1E9714) goes on in the movement."""
+    moving = word(guest.arg(0) + 0x14C)
+    uc.reg_write(guest.R[0], moving)
+    uc.reg_write(guest.arm.UC_ARM_REG_PC, word(word(moving) + 0x6C))
+
+
+uc.hook_add(guest.UC_HOOK_CODE, to_movement, begin=0x1E9714, end=0x1E9714)
 
 # The table's +0xF4 as a class without exceptions would have it. It is told (this, touch, all touches, options, motion, step, state); 0x32B3FC wants
 # (touch, ., options, motion, step, state, what crushed this).
@@ -101,6 +110,8 @@ class Original(moves.Original):
             guest.new_name(word(at), text)
         guest.put(0x799E0C, 0, 0, 0, *[0x3F800000] * 3)
         guest.put(0x791D04, 0, 0, 0)
+        for at, text in ((0x708A4C, b"OnTeleport"), (0x70891C, b"MOVEMENT")):
+            guest.new_name(at, text)
         guest.put(word(0x32A9B0), 3)                              # what of a place isn't known any more, 0x634E24
         guest.put(word(0x344218) + 0x44, 0, 0xBF800000, 0)        # CMovementComponent's way down
         guest.put(0x791D1C, 0, 0x3F800000, 0, 0, 0xBF800000, 0)   # and Samus's up and down (0x619780)
@@ -183,7 +194,7 @@ class Original(moves.Original):
         guest.call(word(word(self.moving) + slot), self.moving, *arguments)
 
     def do(self, what, a, b, more):
-        numbers = struct.unpack(f"<{len(more) // 4}f", more) if what not in "cna" else ()
+        numbers = struct.unpack(f"<{len(more) // 4}f", more) if what not in "cnajJ" else ()
         if what == "c":
             player, follows, in_tree, *rest = struct.unpack("<3I5f", more[:32])
             self.make(more[32:], player, follows, in_tree, *rest)
@@ -199,6 +210,8 @@ class Original(moves.Original):
             guest.call({"p": 0x1D73E0, "f": 0x1D7200, "v": 0x203F04}[what], self.moving if what == "v" else self.entity, self.vector, 0)
         elif what == "s":
             self.its(0xCC, 1)
+        elif what in "jJ":
+            return self.at_start(what, b, struct.unpack("<7f", more[:28]), more[28:])
         elif what == "k":              # as new, set back, or in another level
             self.its((0x34, 0x4C, 0x50)[a], 0)
         elif what == "x":
@@ -237,6 +250,50 @@ class Original(moves.Original):
         elif what == "m":
             self.go(a, b, *numbers[:2], numbers[2:5], numbers[5:])
         return self.lines()
+
+    def at_start(self, what, layers, numbers, params):
+        """At a start point: the parts of the loading that put a player there (0x131C94 to 0x131CC8, 0x12FBD0 to 0x12FEEC)."""
+        start, point, model, stream, call = (guest.allocate(size) for size in (0x1C8, 0x5C, 0x2E4, 0x24, 0x34))
+        for at, size in ((start, 0x1C8), (model, 0x2E4)):
+            uc.mem_write(at, bytes(size))
+        put_floats(start + 0x64, *LEVEL, *numbers[3:6], 1, 1, 1)
+        guest.put(start + 0xBC, 3)
+        for i in range(3):
+            put_floats(start + 0x70 + 0x10 * i, numbers[i])
+        guest.call(0x38BC24, point)
+        guest.put(point + 8, start)
+        guest.call(0x1D13D4, stream)
+        given = guest.allocate(len(params) + 1)
+        uc.mem_write(given, params)
+        guest.call(0x1D1378, stream, given, len(params), 1)
+        guest.call(0x38BAE0, point, stream)
+        put_floats(model + 0x38, numbers[6])
+        entity, r = self.entity, guest.arm
+        guest.put(entity + 0x38, layers)
+        ways = {0x14C: self.moving, 0x150: self.moving, 0x160: model if numbers[6] else 0}
+        for at, part in ways.items() if what == "J" else ():
+            guest.put(entity + at, part)
+        first, last, registers = {
+            "j": (0x131C94, 0x131CC8, {r.UC_ARM_REG_R6: entity, r.UC_ARM_REG_SB: start}),
+            "J": (0x12FBD0, 0x12FEEC, {r.UC_ARM_REG_R4: word(finds.THE_GAME), r.UC_ARM_REG_R5: 0, r.UC_ARM_REG_R7: entity, r.UC_ARM_REG_R8: point,
+                                       r.UC_ARM_REG_FP: start, r.UC_ARM_REG_S16: 0})}[what]
+        for register, value in {**registers, r.UC_ARM_REG_SP: guest.STACK_TOP - 0x1000, r.UC_ARM_REG_FPSCR: guest.FPSCR}.items():
+            uc.reg_write(register, value)
+        uc.emu_start(first, last, count=50_000_000)
+        if uc.reg_read(r.UC_ARM_REG_PC) != last:
+            raise SystemExit("the original's start didn't come to its end")
+        for at in ways:
+            guest.put(entity + at, 0)
+        text = lambda at: guest.text_at(word(at)).decode("latin-1")   # noqa: E731
+        said = f"point {text(point + 0x30)}|{text(point + 0x44)}"
+        uc.mem_write(call, bytes(0x34))
+        guest.new_name(call + 4, b"OnTeleport")
+        guest.call(0x1D13D4, call + 8)
+        guest.call(0x1D1378, call + 8, given, len(params), 1)
+        guest.put(call + 0x30, 1)
+        guest.call(0x38BBAC, point, call)
+        answered = uc.reg_read(guest.R[0])
+        return [*self.lines(), said + bits(byte(point + 0x58), byte(point + 0x59), byte(point + 0x5A), answered) + f"|{text(point + 0x30)}"]
 
     def lines_after(self, answer):
         return [*self.lines(), "answered" + bits(*answer)]
@@ -645,6 +702,28 @@ def samus_falls(rng):
     return summary()
 
 
+def starts(rng):
+    """At start points above a floor, in it, far above it and over nothing, by the flags of the point; then she falls from there."""
+    ground = a_file(a_box(b"floor", b"GENERIC", 900, 200), a_box(b"step", b"PLAYER_COLLISIONS", 200, 100, 300, 150), a_box(b"low", b"CHARACTER_ENEMY", 200, 20, -300, 110),
+                    a_floor((1000, 0), (1000, 300), (1200, 400), (1500, 300), (1500, 0), name=b"hill"))
+    for turn in range(60):
+        both = Both(ground, False)
+        both.make(made_up_samus(), player=SAMUS, greatest=90, follows=turn % 4 > 0)
+        start(both, None, (0, 101, 0), rng.choice((-1, 1)))
+        for _ in range(turn % 3):
+            both.step()
+        texts = b"".join(rng.choice((b"", b"Current.OnStart", b"x")) + b"\0" for _ in range(rng.choice((1, 2, 2, 2))))
+        params = texts + bytes(rng.randrange(2) for _ in range(rng.choice((0, 1, 2, 3, 3)) if texts.count(b"\0") > 1 else 0))
+        x = rng.choice((0, 0, 300, 300, -300, 449.5, 460, 1200, rng.uniform(-900, 1600)))
+        place = (x, rng.choice((100, 130, 260, 900, 1099, 1101, 5000, 50)), rng.choice((0, 0, 40)))
+        angles = (0, rng.choice((math.pi / 2, -math.pi / 2, 0, -0.0, 1e-9, math.nan if turn == 7 else 1)), 0)
+        both.do("j" if turn % 5 == 4 else "J", len(params), rng.choice((1, 9, 9, 0x41, 0)), floats(*place, *angles, rng.choice((0, 0, 72.5, -3))) + params)
+        for _ in range(8):
+            both.step()
+        found["starts"] += 1
+    return summary()
+
+
 def samus_in_levels(rng):
     files = sorted(colliders.of_the_dump(), key=lambda data: (len(data), data))
     walls = [data for data in files if b"collision\0" in data and shapes.POLYGONS in data][-4:]
@@ -669,4 +748,4 @@ def summary():
 
 if __name__ == "__main__":
     ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-    print({"drawn": drawn, "real": in_levels, "samus": samus_falls, "samus_real": samus_in_levels}[sys.argv[1]](random.Random(sys.argv[1])))
+    print({"drawn": drawn, "real": in_levels, "samus": samus_falls, "samus_real": samus_in_levels, "starts": starts}[sys.argv[1]](random.Random(sys.argv[1])))

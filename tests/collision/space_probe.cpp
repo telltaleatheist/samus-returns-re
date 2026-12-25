@@ -264,6 +264,11 @@ int main() {
                 said = wall_between(level->m_space, from, to) ? "yes\n" : "no\n";
                 break;
             }
+            case 'H': {                                           // the last of the camera's that holds a point, a: layers, b: not that one
+                const Collider* const its = polygons_at(level->m_camera_space, step.a, read_one<Vector2>(), step.b < all.size() ? all[step.b] : nullptr);
+                said = std::string(its ? its->m_name.c_str() : "none") + (its ? "\nyes\n" : "\nno\n");
+                break;
+            }
             case '?':
                 said.clear();
                 say_space(level->m_space), say_space(level->m_camera_space);

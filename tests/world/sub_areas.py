@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """A level's sub-areas (.bmssa), as ours reads and starts them (src/game/world/sub_areas.h) and as the original does (0x1A71A8, 0x1465BC with
-0x15F054, 0x146058). What the manager holds afterwards is written out and compared.
+0x15F054, 0x146058), and which one a camera's shape belongs to (0x14648C). What the manager holds afterwards is written out and compared.
 
 Without an argument: made-up files, with made-up music, and damaged ones, which only ours is given. With "real": every such file of the player's
 dump, once, with the level's music as the original's 0x164B60 reads it. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
@@ -209,6 +209,10 @@ def original(data, scenario, keep):
     put(SECTION + 4, table, len(board))
     call(0x146058, MANAGER, 0)
     lines += [f"started {said(word(state))}|{said(state + 4)}" for state in rows(MANAGER + 0x140, 0x2C)] + used
+    for text in sorted({texts[word(each)] for area in rows(MANAGER + 0x158, 0x40) for setup in rows(area + 4, 0x80) for each in rows(setup + 0x4C, 4)} | {b"no such shape"}):
+        call(0x14648C, MANAGER, new_name(ARGUMENTS + 8, text))
+        its = uc.reg_read(R[0])
+        lines.append(f"where {text.decode('latin-1')} is: {(its - word(MANAGER + 0x140)) // 0x2C if its else 'nowhere'}")
     return "".join(line + "\n" for line in lines), b"".join(texts[key] + b"\0" + text + b"\0" for key, text in board)
 
 

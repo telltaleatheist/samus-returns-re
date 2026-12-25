@@ -157,6 +157,9 @@ What the callers want of all the contacts (`src/game/collision/find_contact.h`):
 - **A wall between two points** (0x158E4C): a line shape against the layer GENERIC, and the answer is whether the count of contacts is **odd**, of 32 at most. With closed walls that says that one of the
   points is in the rock and the other isn't. Its one caller (0x136B58, something that flies to Samus) switches its mark for being in the rock (+0x7C) by it.
 
+- **Whose polygons hold a point** (0x159030): of some layers, and not one given collider. Each polygon is asked alone (0x1700FC), and where the shapes stand isn't taken into account: the camera's are
+  never moved. The last one that holds it is the answer.
+
 A contact keeps its collider by a handle, which is empty once the collider is gone (0x213F08, 0x208DF4, 0x541FE4): `src/game/base/handle.h`, the same as an entity's. So it can be kept from one frame to
 the next, as Samus's movement does.
 

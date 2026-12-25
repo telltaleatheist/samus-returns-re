@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """What is kept of contacts, and the questions with one answer, as ours has them (src/game/collision/find_contact.h) and as the original does: its three
-listeners (0x6B91C0, 0x6B93CC, 0x6B9DB4), the ground under a thing (0x1F2B28), two colliders (0x1F3480) and a wall between two points (0x158E4C).
+listeners (0x6B91C0, 0x6B93CC, 0x6B9DB4), the ground under a thing (0x1F2B28), two colliders (0x1F3480), a wall between two points (0x158E4C) and
+whose polygons hold a point (0x159030).
 
 "drawn": among circles, boxes, lines and polygons. "real": the cartridge's circles and boxes let down in the walls of five of its levels, and points
 in and around the rock. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
@@ -80,6 +81,12 @@ class Original(shapes.Original):
             uc.mem_write(at, more)
             guest.call(0x158E4C, 0, at, at + 8)
             return [yes()]
+        if what == "H":
+            at = guest.allocate(8)
+            uc.mem_write(at, more)
+            guest.call(0x159030, self.at, at, a, self.colliders[b] if b < len(self.colliders) else 0)
+            its = uc.reg_read(guest.R[0])
+            return [space.said(its + 0x28) if its else "none", yes()]
         return super().do(what, which, a, b, more)
 
 
@@ -93,7 +100,7 @@ def ask(both, what, *rest):
 
 
 def told():
-    names = {"x": "lines", "e": "things over ground", "i": "pairs", "v": "ways between points"}
+    names = {"x": "lines", "e": "things over ground", "i": "pairs", "v": "ways between points", "H": "points in polygons"}
     return "; ".join(f"{name}: {found[what, 'yes']} found, {found[what, 'no']} not" for what, name in names.items() if found[what, "yes"] + found[what, "no"])
 
 
@@ -132,7 +139,41 @@ def drawn(rng):
             both.do("p", which, more=shapes.at_place(*near(), 0))
             ask(both, "i", which, rng.randrange(len(kinds)))
     crowd(rng)
+    held(rng)
     return told()
+
+
+def held(rng):
+    """Points in, on and beside the polygons of some shapes, which stand as the camera's."""
+    for _ in range(12):
+        made = [shapes.shape(rng, shapes.POLYGONS) for _ in range(8)]
+        file = b"MSCD" + bytes(4) + struct.pack("<I", 1) + b"layer\0" + struct.pack("<I", len(made)) + b"".join(
+            b"thing_%d\0\0\0" % i + rng.choice((b"GENERIC", b"CAMERA_RED")) + b"\0\1" + shapes.POLYGONS + b"\0" + data
+            for i, (data, _) in enumerate(made))
+        both = space.Both(space.file_of([], []), file)
+        for i in range(len(made)):
+            both.do("a", i, 1)
+        for _ in range(60):
+            x, y = rng.choice(rng.choice(made)[1])
+            if rng.random() < 0.8:
+                x, y = (v + rng.choice((0, 0, 1, -1, 0.0005, rng.uniform(-3, 3))) for v in (x, y))
+            ask(both, "H", 0, rng.choice((1, 4, 5)), rng.choice((99, 99, rng.randrange(8))), struct.pack("<2f", x, y))
+
+
+def cameras(rng):
+    """The camera's own shapes in the player's levels, and points in and around them."""
+    import colliders
+    files = sorted((data for data in colliders.of_the_dump() if b"collision_camera_" in data), key=lambda data: (len(data), data))
+    for data in files[::3]:
+        both = space.Both(space.file_of([], []), data)
+        points = []
+        for i, at in enumerate(both.original.colliders):
+            both.do("a", i, 1)
+            points += [struct.unpack("<2f", uc.mem_read(corner, 8)) for polygon in space.rows(word(at + 0x74) + 0x44, 0x30) for corner in space.rows(polygon, 0xC)]
+        for _ in range(40):
+            x, y = (v + rng.uniform(-900, 900) for v in rng.choice(points))
+            ask(both, "H", 0, 4, 99999, struct.pack("<2f", x, y))
+        found["files", "yes"] += 1
 
 
 def crowd(rng):
@@ -169,6 +210,7 @@ def real(rng):
             ask(both, "v", 0, 0, 0, struct.pack("<4f", x, y, x1, y1))
             both.do("p", which, more=shapes.at_place(x, y, 0))
             ask(both, "i", which, level)
+    cameras(rng)
     return told()
 
 

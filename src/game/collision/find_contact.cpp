@@ -2,6 +2,7 @@
 
 #include "game/collision/collider.h"
 #include "game/collision/plane.h"
+#include "game/collision/polygon_tests.h"
 #include "game/collision/shape_tests.h"
 #include "game/collision/space.h"
 
@@ -89,6 +90,16 @@ bool wall_between(Space& space, const Vector2& a, const Vector2& b) {
     TouchList touches;
     space.test_shape(kGeneric, between, Matrix{{{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}}}, &touches);
     return touches.m_count & 1;
+}
+
+// FIX (A): the original reads through null for one of another shape, or of none.
+Collider* polygons_at(const Space& space, uint32_t layers, const Vector2& point, const Collider* but) {
+    Collider* last = nullptr;
+    for (Collider* const each : space.m_colliders) {
+        if (!(each->m_layers & layers) || each == but || !each->m_shape || each->m_shape->kind() != ShapeKind::kPolygons) continue;
+        if (one_polygon_holds(static_cast<const PolygonsShape&>(*each->m_shape), point)) last = each;
+    }
+    return last;
 }
 
 }  // namespace msr::game

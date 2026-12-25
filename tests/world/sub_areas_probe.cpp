@@ -2,6 +2,7 @@
 // each with its length. The answer is a length and a text that says what the manager holds then, or "damaged".
 #include <cstdio>
 #include <cstring>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -91,6 +92,14 @@ int main() {
             all.start(board, kSection);
             say_states("started ", all);
             said += used;
+            std::set<std::string> shapes{"no such shape"};
+            for (const SubArea& area : all.areas())
+                for (const SubAreaSetup& setup : area.m_setups)
+                    for (const StringId& each : setup.m_cameras) shapes.insert(each.c_str());
+            for (const std::string& each : shapes) {
+                const SubAreaState* const its = all.with_camera(StringId(each.c_str()));
+                said += "where " + each + " is: " + (its ? std::to_string(its - all.begin()) : "nowhere") + "\n";
+            }
         } else {
             said = all.areas().empty() && all.begin() == all.end() ? "damaged\n" : "damaged, but not emptied\n";
         }

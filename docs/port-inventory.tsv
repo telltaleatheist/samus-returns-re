@@ -1941,7 +1941,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001462D4	44	8		28	world	high	file 28: reads its variable 00705AA0	src/game/world/level_loading_steps.cpp turn_loose_actors_on	title_in_play level_in_play	
 00146300	24				world	weak	related code 0.85, strength 2.5: neighbors, callees			00146318
 00146318	372	32			world	likely	related code 1.00, strength 2.8: callers, neighbors, callees			
-0014648C	304	4			world	weak	related code 0.83, strength 2.6: neighbors, callers			
+0014648C	304	4			world	weak	related code 0.83, strength 2.6: neighbors, callers	src/game/world/sub_areas.cpp	sub_areas sub_areas_real samus_in_play	
 001465BC	6640	128			world	high	read: loads the sub-areas	src/game/world/sub_areas.cpp	sub_areas sub_areas_real	
 00147FAC	2536	56			world	high	read: turns one part of a sub-area on or off	src/game/world/sub_area_parts.cpp turn	sub_area_parts	
 00148994	496	8			engine	weak	related code 0.65, strength 1.8: callers	src/game/tunables/balance_file.cpp find_tunable	balance_file shipped_values	
@@ -1975,7 +1975,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0014B4CC	460	40			unknown	none	no evidence			
 0014B698	68	8			unknown	none	no evidence	src/game/graphics/surroundings.cpp	surroundings_step_00120C4C	
 0014B6DC	2532	36		829	world	high	file 829: reads its variable 00756F18			
-0014C0C0	444	20			world	weak	related code 0.79, strength 3.0: neighbors, callers			
+0014C0C0	444	20			world	weak	related code 0.79, strength 3.0: neighbors, callers	src/game/world/start_point.cpp	samus_starts samus_in_play	
 0014C27C	1068	4			unknown	none	no evidence			
 0014C6A8	1156	36		830	world	high	file 830: reads its variable 00756F74			
 0014CB2C	320				unknown	none	no evidence			
@@ -2219,7 +2219,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00158FDC	16				unknown	none	no evidence	src/game/graphics/surroundings_drawing.cpp	set_world_fog_color_0013FDD4 set_world_fog_range_0012BB44 world_fog_color_001D9BAC	
 00158FEC	16	4			graphics-engine	weak	related code 0.92, strength 1.9: callers, neighbors	src/game/graphics/item_drawer.cpp	flat_pass_0058F2C4	
 00158FFC	52				unknown	none	no evidence	src/game/graphics/scene_layers.cpp	sees_through_00158FFC pictures_on_stages	
-00159030	128				unknown	none	no evidence			
+00159030	128				unknown	none	no evidence	src/game/collision/find_contact.cpp	contacts_found contacts_found_in_levels samus_in_play	
 001590B0	564				engine	weak	related code 0.77, strength 0.9: callers			
 001592E4	16				engine	weak	related code 1.00, strength 1.5: callers			001592F4
 001592F4	136				engine	weak	related code 1.00, strength 2.8: callers	src/game/reflection/class.cpp set_by_name	script_calls	
@@ -2479,7 +2479,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0016FBFC	1180	20		103	collision	high	class 00779A18: constructor			
 00170098	72	8			unknown	none	no evidence			
 001700E0	28	4			collision	weak	related code 0.67, strength 2.2: callers, neighbors			
-001700FC	1740	40			graphics-engine	weak	related code 0.76, strength 1.9: neighbors, callers			
+001700FC	1740	40			graphics-engine	weak	related code 0.76, strength 1.9: neighbors, callers	src/game/collision/polygon_tests.cpp	contacts_found contacts_found_in_levels samus_in_play	
 001707C8	120	28		84	graphics-engine	high	file 84: reads its variable 00777570	src/game/graphics/draw_state.cpp	set_blend_equation_001707C8	
 00170840	68			84	graphics-engine	high	file 84: between 001707C8 and 00170884			00170884
 00170884	48	8		84	graphics-engine	high	file 84: reads its variable 00777628	src/game/graphics/draw_state.cpp	set_blend_00170884	
@@ -4546,7 +4546,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001F8794	108				unknown	none	no evidence			
 001F8800	2140	20			unknown	none	no evidence	src/game/world/actor_actions.cpp Action::read	actor_files, actor_files_real	
 001F905C	480	16			unknown	none	no evidence	src/game/world/actor_actions.h Action	actor_files, actor_files_real	
-001F923C	492	24			unknown	none	no evidence			
+001F923C	492	24			unknown	none	no evidence	src/game/world/start_point.cpp	samus_starts samus_in_play	
 001F9428	128	8		887	samus	high	file 887: reads its variable 00799E98	src/game/world/players.cpp let_play	players players_real	
 001F94A8	76				samus	weak	related code 0.69, strength 1.0: neighbors	src/game/world/players.cpp let_play	players players_real	
 001F94F4	416				unknown	none	no evidence	src/game/world/entity.cpp take_out	players players_real	
@@ -11212,9 +11212,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0038B898	464	8		904	world	high	class 0079A8A4: vtable			
 0038BA68	116	8	create	918	world	high	class 0079B2B8: create			
 0038BADC	4		fields	918	world	high	class 0079B2B8: fields			
-0038BAE0	204	8		918	world	high	class 0079B2B8: vtable			
-0038BBAC	120	8		918	world	high	class 0079B2B8: vtable			
-0038BC24	72	8		918	world	high	class 0079B2B8: sets its vtable			
+0038BAE0	204	8		918	world	high	class 0079B2B8: vtable	src/game/world/start_point.cpp	samus_starts samus_in_play	
+0038BBAC	120	8		918	world	high	class 0079B2B8: vtable	src/game/world/start_point.cpp	samus_starts samus_in_play	
+0038BC24	72	8		918	world	high	class 0079B2B8: sets its vtable	src/game/world/start_point.cpp	samus_starts samus_in_play	
 0038BC6C	44	4		918	world	high	class 0079B2B8: vtable			
 0038BC98	92	8	create	602	enemies	high	class 0078C0E8: create			
 0038BCF4	4		fields	602	enemies	high	class 0078C0E8: fields			

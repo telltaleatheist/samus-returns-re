@@ -77,4 +77,8 @@ bool colliders_touch(Collider& a, Collider& b);      // @ 0x001F3480, less findi
 // Whether a line between two points touches the walls an odd number of times: so one of the points is in the rock, and the other isn't.
 bool wall_between(Space& space, const Vector2& a, const Vector2& b);   // @ 0x00158E4C
 
+// The last collider on those layers, but for that one, whose polygons hold the point; null when none do. As if each stood at 0, 0: the original
+// doesn't ask where they are.
+Collider* polygons_at(const Space& space, uint32_t layers, const Vector2& point, const Collider* but);   // @ 0x00159030
+
 }  // namespace msr::game

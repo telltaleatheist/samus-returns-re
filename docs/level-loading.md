@@ -86,13 +86,29 @@ Not followed: the name ending in `.bgph` that 0x130790 also builds. The title's 
 
 **In ours** the actors' file is read into the scenario's list, the shapes and the sub-areas are read, the surroundings' look is kept, and the scripts are loaded and called. The actors
 that no sub-area has get their group, and the only sub-area is entered (section 3). Left
-out and named in the log: the sounds, the names of `.bmsel`, the blocks and their groups, the creatures' paths, the store of entities, the player's start, the sub-area at a start point and the minimap.
+out and named in the log: the sounds, the names of `.bmsel`, the blocks and their groups, the creatures' paths, the store of entities and the minimap.
 Also left out, without a line in the log: a list at the game object's +0x1384 that 0x130790 empties (0x1313E4); what is in it: not checked.
 
 ### 0x12F9F0, 1,752 bytes: starting it
 
 Calls `Scenario.HideLoadingScreen`, puts each player there is into the scenario (0x1D7F6C) and at the start point, tells the minimap (0x14DF74, 0x14F5AC, 0x157970) and
 calls `Scenario.ActivateDefaultCamera`. Before all that it waits for a second (0x15237C with 1,000); ours doesn't (docs/fixes.md). Most of it runs only with a player, so little of it at the title.
+
+### The start point
+
+A start point is an actor of the level with the part `CStartPointComponent` (`src/game/world/start_point.h`). The level tells it (0x38BAE0), in this order: a script's function, a
+camera of the level, whether that camera looks at once (+0x58), whether the player is put on the ground (+0x59), and one more yes or no (+0x5A; what for: not checked).
+
+1. **While the files are read** (0x131C94 to 0x131CEC) the player goes to the point's place, with the colliders. The camera's shape there, looked for in the layer CAMERA_RED (0x159030, each
+   polygon alone: 0x1700FC), names the sub-area (0x14648C), and that one is entered.
+2. **When the scenario starts** (0x12FB94 to 0x12FEE8) the player is put there again and turned as the point is; the sides of the movement follow from the angle, and it is stopped.
+   With +0x59 the place is that of the ground less than 1,000 below, higher by how far the model reaches down (0x1F923C); without such ground it is the point's own.
+3. Then the point tells that someone arrived (0x14C0C0): its script's function is called, and its camera looks.
+
+In the first level the point is above the ship, and +0x59 is off: Samus falls about 20 units onto the ship's lid, whose collider hangs on a bone of the ship's model. An earlier test that put Samus
+there by hand saw a push of 19 units to the left; with the loading's own start it doesn't happen, and it wasn't explained.
+
+**Not ported:** the script's function, as an actor's script isn't; the lower screen's menu (0x131D98); and what is done when the ball was at play (0x1A52D8, 0x1D6480, 0x14B090). The log names them.
 
 ## 2. From the actors' list to something in play
 

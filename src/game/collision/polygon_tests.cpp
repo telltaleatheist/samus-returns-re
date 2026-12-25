@@ -89,50 +89,70 @@ bool segments_cross(const Vector2& a, const Vector2& a_to, const Vector2& b, con
     return true;
 }
 
+namespace {
+
+constexpr float kFar = 100000.0f, kSlope = kFar * 0x1.da8804p-18f;        // the direction of the long line, over its length
+float along(const Vector2& v) { return v.x * kSlope + v.y * kSlope; }
+
 // A long line goes from the point up and to the right. The nearest edge that it crosses says by its side whether the point is inside.
-bool polygons_hold(const PolygonsShape& polygons, const Vector2& point) {
-    constexpr float kFar = 100000.0f, kSlope = kFar * 0x1.da8804p-18f;    // the line's direction, over its length
-    const auto along = [&](const Vector2& v) { return v.x * kSlope + v.y * kSlope; };
+struct Crossed {
+    bool look(const Polygon& polygon, const Vector2& point);              // true: the point is on a corner
+    bool holds() const { return !lt_or_nan(distance, 0.0f) && !ge_or_nan(along(left_of(minus(nearest.to, nearest.from))), 0.0f); }
+
+    Edge nearest{{0, 0}, {0, 0}};
+    float distance = -1.0f;                                               // to where that one is crossed, squared
+};
+
+bool Crossed::look(const Polygon& polygon, const Vector2& point) {
     const auto unit = [](const Vector2& v) {
         const float length = std::sqrt(dot(v, v));
         return length == 0.0f ? v : times(v, canonical(1.0f / length));
     };
     const auto squared = [](const Vector2& v) { return canonical(dot(v, v)); };
+    if (!polygon.m_closed || polygon.m_corners.size() == 0 || is_far(polygon, point)) return false;
     const Vector2 end = plus(point, {kFar, kFar});
-    Edge nearest{{0, 0}, {0, 0}};
-    float distance = -1.0f;                                               // to where that one is crossed, squared
-    for (uint32_t i = polygons.m_polygons.size(); i-- != 0;) {
-        const Polygon& polygon = polygons.m_polygons.begin()[i];
-        if (!polygon.m_closed || polygon.m_corners.size() == 0 || is_far(polygon, point)) continue;
-        const Edge nearest_before = nearest;
-        const float distance_before = distance;
-        bool counts = true;                                               // not if all that was crossed is an end of an edge that the line leaves by
-        Vector2 last{0, 0};
-        for (uint32_t j = edges_of(polygon); j-- != 0;) {
-            const Edge edge = edge_of(polygon, j);
-            if (near(point, edge.from) || near(point, edge.to)) return true;
-            Contact contact;
-            if (!segments_cross(point, end, edge.from, edge.to, contact)) continue;
-            const Vector2 at = xy(contact.m_at);
-            const bool clear = !((near(at, edge.from) || near(at, edge.to)) && 0.0f < along(left_of(minus(edge.to, edge.from))));
-            const float its = squared(minus(at, point));
-            if (!ge_or_nan(distance, 0.0f)) {
-                counts = clear;
-            } else if (lt_or_nan(its, distance - 0.1f) || lt_or_nan(distance + 0.1f, its)) {
-                if (ge_or_nan(its, distance)) continue;
-                if (!counts && whole(squared(minus(at, last))) > 0x3DCCCCCD) counts = clear;   // 0.1
-            } else {                                                      // as near as the last: two edges at one corner
-                const bool follows = near(edge.from, nearest.to);
-                const Vector2 out = unit(follows ? minus(edge.to, edge.from) : minus(edge.from, edge.to));
-                const Vector2 back = unit(follows ? minus(nearest.from, nearest.to) : minus(nearest.to, nearest.from));
-                if (ge_or_nan(along(out), along(back))) continue;
-                counts |= clear;
-            }
-            nearest = edge, distance = its, last = at;
+    const Crossed before = *this;
+    bool counts = true;                                                   // not if all that was crossed is an end of an edge that the line leaves by
+    Vector2 last{0, 0};
+    for (uint32_t j = edges_of(polygon); j-- != 0;) {
+        const Edge edge = edge_of(polygon, j);
+        if (near(point, edge.from) || near(point, edge.to)) return true;
+        Contact contact;
+        if (!segments_cross(point, end, edge.from, edge.to, contact)) continue;
+        const Vector2 at = xy(contact.m_at);
+        const bool clear = !((near(at, edge.from) || near(at, edge.to)) && 0.0f < along(left_of(minus(edge.to, edge.from))));
+        const float its = squared(minus(at, point));
+        if (!ge_or_nan(distance, 0.0f)) {
+            counts = clear;
+        } else if (lt_or_nan(its, distance - 0.1f) || lt_or_nan(distance + 0.1f, its)) {
+            if (ge_or_nan(its, distance)) continue;
+            if (!counts && whole(squared(minus(at, last))) > 0x3DCCCCCD) counts = clear;   // 0.1
+        } else {                                                          // as near as the last: two edges at one corner
+            const bool follows = near(edge.from, nearest.to);
+            const Vector2 out = unit(follows ? minus(edge.to, edge.from) : minus(edge.from, edge.to));
+            const Vector2 back = unit(follows ? minus(nearest.from, nearest.to) : minus(nearest.to, nearest.from));
+            if (ge_or_nan(along(out), along(back))) continue;
+            counts |= clear;
         }
-        if (!counts) nearest = nearest_before, distance = distance_before;
+        nearest = edge, distance = its, last = at;
     }
-    return !lt_or_nan(distance, 0.0f) && !ge_or_nan(along(left_of(minus(nearest.to, nearest.from))), 0.0f);
+    if (!counts) *this = before;
+    return false;
+}
+
+}  // namespace
+
+bool polygons_hold(const PolygonsShape& polygons, const Vector2& point) {
+    Crossed all;
+    for (uint32_t i = polygons.m_polygons.size(); i-- != 0;)
+        if (all.look(polygons.m_polygons.begin()[i], point)) return true;
+    return all.holds();
+}
+
+bool one_polygon_holds(const PolygonsShape& polygons, const Vector2& point) {
+    for (const Polygon& polygon : polygons.m_polygons)
+        if (Crossed its; its.look(polygon, point) || its.holds()) return true;
+    return false;
 }
 
 uint32_t polygons_meet_segment(const PolygonsShape& polygons, const Matrix& place, const Shape& other, const Matrix& its_place, ShapeListener* listener, uint32_t flags) {
