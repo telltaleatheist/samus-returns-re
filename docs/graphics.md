@@ -57,6 +57,11 @@ eighth. The chip's copy engine makes the smaller sizes. Then both eyes are copie
 
 **Stereoscopic 3D is left out of ours**: 0x152C54 answers no. In the captures both eyes get the same number of scene draws, so ours makes about half of them.
 
+**In the original it always answers yes** (0x70B094+0x0C: the only store found is of a 1, at 0x153248, as the graphics start; it read as 1 at the title in the emulator).
+So one thing of 3D's stays in ours: **every frame begins with the top picture cleared** to black, color and depth (0x13F0A0 to 0x13F100, once per eye). A pass's own clear on the top screen
+then only keeps its color for the next frame's, and only while the byte after that one is set (0x211A68; it was 0 at the title, and seems to be the slider's: not checked). Ours clears there as well (0x1536E4 to 0x153714). Without the first clear, a top screen with no world to draw kept the
+last frame, and what is added to it, like the flare of the title's logo, grew brighter with every frame (MSR-94).
+
 ## Where our renderer plugs in
 
 Decision #1084: the game's code tells the renderer what it draws, in its own terms.

@@ -2088,7 +2088,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00153154	1152	76		84	graphics-engine	high	file 84: reads its variable 007776A8			
 001535D4	232	24		84	graphics-engine	high	file 84: between 00153154 and 00153794	src/game/graphics/fog.cpp	set_fog_range_001535D4	
 001536BC	156			84	graphics-engine	high	file 84: between 00153154 and 00153794	src/game/graphics/flat_pass.cpp	clear_screen_001536BC flat_pass_0058F2C4	00153758
-00153758	60	4		84	graphics-engine	high	file 84: between 00153154 and 00153794	src/game/graphics/flat_pass.cpp	clear_screen_001536BC flat_pass_0058F2C4	
+00153758	60	4		84	graphics-engine	high	file 84: between 00153154 and 00153794	src/game/graphics/flat_pass.cpp	clear_screen_001536BC flat_pass_0058F2C4 frame_settings_0013F084	
 00153794	224	12		84	graphics-engine	high	file 84: reads its variable 0077757C			
 00153874	72				graphics-engine	likely	related code 1.00, strength 3.5: neighbors, callers			
 001538BC	60	4		1001	graphics-engine	high	file 1001: reads its variable 007A07B8	src/game/graphics/fog.cpp	set_fog_color_001538BC	

@@ -1,6 +1,8 @@
 #include "game/graphics/frame_settings.h"
 
 #include "crt/arm_float.h"
+#include "game/graphics/draw.h"
+#include "game/graphics/draw_state.h"
 #include "game/graphics/fog.h"
 #include "game/graphics/scene_steps.h"
 
@@ -13,9 +15,18 @@ namespace {
 
 uint8_t to_byte(float x) { return static_cast<uint8_t>(crt::to_u32(x)); }
 
+// From 0x0013F0A0: the top screen's picture for each eye, of which ours has one. The color (+0x8F00) stays 0
+// unless the byte at 0x0070B0A1 is set (0x001536FC). docs/graphics.md.
+void clear_top_picture() {
+    settle_target();
+    if (g_renderer)
+        g_renderer->clear({false, true, true, {0.0f, 0.0f, 0.0f, 0.0f}, 1.0f});
+}
+
 }  // namespace
 
 void Drawer::tell_frame() const {
+    clear_top_picture();
     if (g_draw_defaults.m_clears_pictures) {
         clear_pictures();
         g_draw_defaults.m_clears_pictures = false;

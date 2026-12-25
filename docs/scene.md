@@ -51,7 +51,7 @@ The scene (0x12AF00) has five passes. Each has a kind, which turns its objects i
 |---|---|---|
 | begin | 0x13EFC8 | each pass's objects begin the frame; what was put off is freed |
 | prepare | 0x12BAB0 | the scene's speed, 0 while paused; what nothing holds is let go; the passes step |
-| draw | 0x12BA84 | the settings a frame starts with (0x13F084): three constant colors, the light on everything, the fog. Then the small pool's view test, and the passes |
+| draw | 0x12BA84 | the top picture is cleared, and the settings a frame starts with (0x13F084): three constant colors, the light on everything, the fog. Then the small pool's view test, and the passes |
 | present | 0x12BB0C | what was told goes to the graphics chip. Its wait is the main loop's (main-loop.md) |
 
 **The fog's range** starts as 0 to 0. The original divides the two for its table, so until a scene sets a range, the table's values are NaN. Ours keeps that; `set_fog_table` makes 0 of them, as the

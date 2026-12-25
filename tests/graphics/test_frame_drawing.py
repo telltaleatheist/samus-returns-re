@@ -183,13 +183,63 @@ def set_fog_range_001535D4(rng):
             yield Case(start, end, uses=[Global("g_fog_range", m_start=was[0], m_end=was[1]), Global("g_fog_values"), fog(rng)])
 
 
-TOLD = Calls({0x171F40: NONE, 0x153794: ("void clear_pictures()", "")})   # the first: the eyes' distance (0x0019FFCC), of 3D
+EYES = {1: "left", 2: "right"}                                        # what the two eyes' pictures are known by here
+
+
+def choose_eye(calls):
+    calls.eye = EYES.get(calls.reg("r0"))
+    if not calls.eye:                                                 # 0, once both are cleared
+        for at, was in calls.kept:
+            calls.write(at, was)
+
+
+def cleared_to(calls):
+    calls.color = calls.reg("r0")
+
+
+def depth_cleared_to(calls):
+    calls.depth = calls.reg("s0")
+
+
+def filled(calls):
+    """0x0017A320, once for each eye. Ours has the left one's picture."""
+    if calls.eye == "left":
+        calls.note(f"clear {calls.reg('r1')} {calls.color:08X} {calls.depth:08X}")
+
+
+def two_eyes(calls, _case):
+    """Which picture is each eye's, and the color, as 0x0013F254 leaves it. Ours has none of the three."""
+    drawer, calls.eye = calls.reg("r0"), None
+    given = {drawer + 0x8CF0: 1, drawer + 0x8CF4: 2, drawer + 0x8F00: 0}
+    calls.kept = [(at, calls.word(at)) for at in given]
+    for at, value in given.items():
+        calls.write(at, value)
+
+
+# 0x00171F40: the eyes' distance (0x0019FFCC), of 3D. 0x00152C54: there are two eyes, always (docs/graphics.md).
+TOLD = Calls({0x152C54: lambda calls: 1, 0x171F40: NONE, 0x153794: ("void clear_pictures()", ""), 0x152C74: choose_eye, 0x152BB0: cleared_to,
+              0x152C20: depth_cleared_to, 0x170D98: lambda calls: None, 0x17A320: filled}, at=0x0013F084, before=two_eyes)
+CLEARED = """
+#include "platform/gfx/draw_settings.h"
+namespace msr::game {
+gfx::Renderer* g_renderer;
+void settle_target() {}
+}
+struct NotingRenderer : msr::gfx::Renderer {
+    void draw(const msr::gfx::DrawSettings&, const msr::gfx::Draw&) override {}
+    void clear(const msr::gfx::ScreenClear& c) override {
+        uint32_t color = 0;
+        for (float part : c.rgba) color = color << 8 | uint32_t(part * 255.0f);
+        if (!c.touch_screen) note("clear %d %08X %08X", c.color | c.depth << 1, color, shown(c.to_depth));
+    }
+};
+"""
 
 
 @differential(0x0013F084, takes=["pointer"], returns="void", additions=[TOLD],
               sources=[f"src/game/graphics/{name}.cpp" for name in ("frame_settings", "drawer", "fog", "color_mixing")],
-              glue='#include "game/graphics/fog.h"\n#include "game/graphics/frame_settings.h"\n#include "game/graphics/scene_steps.h"\n' + TOLD.definitions
-                   + 'void calls_during(const char*) {}\nextern "C" void ours(const msr::game::Drawer* p) { p->tell_frame(); }')
+              glue='#include "game/graphics/fog.h"\n#include "game/graphics/frame_settings.h"\n#include "game/graphics/scene_steps.h"\n' + TOLD.definitions + CLEARED
+                   + 'void calls_during(const char*) {}\nextern "C" void ours(const msr::game::Drawer* p) { NotingRenderer noting; msr::game::g_renderer = &noting; p->tell_frame(); msr::game::g_renderer = nullptr; }')
 def frame_settings_0013F084(rng):
     some = lambda: rng.choice((*SPECIAL, 0.25, 0.999, 1.5)) if rng.random() < 0.5 else rng.random()
     color = lambda: dict(zip("rgba", (rng.randrange(256) for _ in range(4))))
