@@ -81,7 +81,7 @@ void show_through(CameraObject* camera, int32_t pass) { note("show_through %08X 
 bool sees_through(const CameraObject* camera, int32_t pass) { note("sees_through %08X %d", number(camera), pass); return given("sees_through"); }
 void delete_object(CameraObject* camera, int32_t pass) { note("delete_camera %08X %d", number(camera), pass); }
 void send_focused(CDisplayObject& w, bool backwards) { note("send_focused %s %d", w.m_name.c_str(), backwards); }
-void send_event(CDisplayObject&, EventKind) { std::abort(); }
+bool send_event(CDisplayObject&, EventKind, NamedValues*) { std::abort(); }
 void take_menu_input(float) { std::abort(); }
 bool save_is_going_on() { std::abort(); }
 bool holds_point(const TouchShape&, const Vector2&) { std::abort(); }

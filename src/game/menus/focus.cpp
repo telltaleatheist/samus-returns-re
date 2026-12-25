@@ -48,7 +48,7 @@ void add_to_focus_list(CDisplayObject& widget) { g_menus->m_focus_list.add(widge
 void take_from_focus_list(CDisplayObject& widget) {
     MenuManager& menus = *g_menus;
     if (menus.m_focus.get() == &widget) {
-        widget.on_unselected({ObjectRef(&widget), EventKind::kUnselected, false, EventPhase::kAtWidget});
+        widget.on_unselected({ObjectRef(&widget), EventKind::kUnselected});
         menus.m_focus = ObjectRef();
     }
     if (menus.m_focus_root.get() == &widget) menus.m_focus_root = ObjectRef();

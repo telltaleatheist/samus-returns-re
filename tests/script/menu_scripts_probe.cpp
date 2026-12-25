@@ -39,21 +39,26 @@ namespace msr::game {
 CDisplayObject* composition;
 void begin_main_menu(CLowerScreenMenu& menu) { menu.m_composition = ObjectRef(composition); }
 
-// Notes the events kGoLeft and kGoRight, and does something once when it gets one in a phase: see send() in menu_scripts.py.
+// Notes the events that a traced container gets, and does something once when it gets one in a phase: see send() in menu_scripts.py.
 struct Act {
     std::string what;
     CDisplayObject* other = nullptr;
 };
 std::map<std::pair<std::string, int>, Act> acts;
-class Traced : public CDisplayObjectContainer {
- public:
-    void on_go_left(WidgetEvent& event) override { note("left", event); }
-    void on_go_right(WidgetEvent& event) override { note("right", event); }
-
- private:
-    void note(const char* direction, WidgetEvent& event) {
-        std::printf("%s %s %d\n", direction, m_name.c_str(), int(event.m_phase));
-        const auto found = acts.find({m_name.c_str(), int(event.m_phase)});
+struct Tracer : EventHandler {
+    explicit Tracer(CDisplayObject& widget) : widget(widget) {}
+    void handle(WidgetEvent& event) override {
+        std::printf("event %s %d %d", widget.m_name.c_str(), int(event.m_kind), int(event.m_phase));
+        static const NamedValues kNone;
+        for (const NamedValues::Entry& entry : (event.m_values ? *event.m_values : kNone).entries()) {
+            bool yes = false;
+            int32_t number = 0;
+            if (event.m_values->get(entry.id, &yes)) number = yes;
+            else event.m_values->get(entry.id, &number);
+            std::printf(" %08X %c %d", entry.id, entry.kind, number);
+        }
+        std::printf("\n");
+        const auto found = acts.find({widget.m_name.c_str(), int(event.m_phase)});
         if (found == acts.end()) return;
         const Act act = found->second;
         acts.erase(found);
@@ -61,7 +66,14 @@ class Traced : public CDisplayObjectContainer {
         if (act.what == "delete") delete_widget(*act.other);
         if (act.what == "send") send_event(*act.other, EventKind::kGoRight);
     }
+    CDisplayObject& widget;
 };
+CDisplayObjectContainer* traced(const StringId& name) {
+    CDisplayObjectContainer* const made = make_container(name, nullptr);
+    for (int kind = 0; kind < int(EventKind::kWithoutName); ++kind)
+        made->add_handler(EventKind(kind), std::make_unique<Tracer>(*made), nullptr, 7);
+    return made;
+}
 }  // namespace msr::game
 
 // No font is there, as on the other side.
@@ -204,9 +216,14 @@ int main() {
             const auto* const menu = static_cast<CLowerScreenMenu*>(main_menu.get());
             std::printf("main %d %d\n", menu->m_came_from, g_menus->m_focus.get() != nullptr);
         } else if (what == "traced") {
-            auto* const made = new Traced;
-            start_widget(*made, StringId(part[1].c_str()), nullptr);
-            static_cast<CDisplayObjectContainer*>(g_menus->m_root->find(String(part[2].c_str())))->add(*made);
+            static_cast<CDisplayObjectContainer*>(g_menus->m_root->find(String(part[2].c_str())))->add(*traced(StringId(part[1].c_str())));
+        } else if (what == "focusable") {
+            CDisplayObject& widget = *g_menus->m_root->find(String(part[1].c_str()));
+            widget.set_position({std::stof(part[3]), std::stof(part[4])}, Edge::kMiddle, Edge::kMiddle);
+            widget.set_focusable(true);
+            widget.set_focus_number(std::stoi(part[2]));
+        } else if (what == "focus") {
+            g_menus->set_focus(part[1] == "none" ? nullptr : g_menus->m_root->find(String(part[1].c_str())), std::stoi(part[2]));
         } else if (what == "send") {
             game::acts.clear();
             for (size_t i = 3; i < part.size(); ++i) {
@@ -219,7 +236,7 @@ int main() {
             send_event(*g_menus->m_root->find(String(part[1].c_str())), EventKind(std::stoi(part[2])));
         } else if (what == "event") {
             const bool left = part[1] == "left";
-            WidgetEvent event{ObjectRef(), left ? EventKind::kLeft : EventKind::kEntered, false, EventPhase(std::stoi(part[2]))};
+            WidgetEvent event{ObjectRef(), left ? EventKind::kLeft : EventKind::kEntered, nullptr, false, EventPhase(std::stoi(part[2]))};
             auto* const menu = static_cast<CLowerScreenMenu*>(main_menu.get());
             left ? menu->on_left(event) : menu->on_entered(event);
         } else if (what == "language") {

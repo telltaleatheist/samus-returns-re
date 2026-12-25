@@ -192,7 +192,7 @@ const TouchShape* touch_shape(uint32_t) { std::abort(); }
 std::unique_ptr<EventHandler> script_handler(const char*) { std::abort(); }
 Vector2 lower_screen() { std::abort(); }
 void send_focused(CDisplayObject& w, bool backwards) { note("backwards %d", backwards); send_event(w, EventKind::kSelected); }
-void send_event(CDisplayObject& w, EventKind kind) { note("send_event %s %d", named(w), int(kind)); }
+bool send_event(CDisplayObject& w, EventKind kind, NamedValues*) { note("send_event %s %d", named(w), int(kind)); return false; }
 bool holds_point(const TouchShape&, const Vector2&) { std::abort(); }
 void pass_size(int32_t, int32_t&, int32_t&) { std::abort(); }
 void empty_pass(int32_t) { std::abort(); }

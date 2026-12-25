@@ -142,6 +142,19 @@ def add_traced(name, parent):
     call(0x1B11F4, call(0x4F0458, root(), string_of(parent)), call(0x6ACBD4, word(MENUS), name_id(name), 0))
 
 
+def focusable(path, number, x, y):
+    """Lets a widget have the focus, with that focus number, and puts its middle there."""
+    widget, at = call(0x4F0458, root(), string_of(path)), allocate(8)
+    put(at, *struct.unpack("<2I", struct.pack("<2f", x, y)))
+    call(0x1AF928, widget, at, 1, 1)
+    call(0x1AF9FC, widget, 1)
+    call(0x4A6070, widget, number & 0xFFFFFFFF)
+
+
+def focus(path, backwards):
+    call(0x169A98, word(MENUS), 0 if path == "none" else call(0x4F0458, root(), string_of(path)), backwards)
+
+
 def make_event(widget, kind):
     at, of_kind = allocate(0x18), allocate(4)
     put(of_kind, kind)
@@ -164,12 +177,22 @@ def send(path, kind, *does):
 acts, traced = {}, set()
 
 
-def at_direction(_uc, address, *_):
-    """The widgets' answer to the events kGoLeft and kGoRight, which does nothing: noted."""
-    name, phase = name_of(arg(0)), word(arg(1) + 0x10)
-    if name not in traced:
+def values_of(event):
+    """The values that come with an event, as its bytes at +0x08 hold them: entries of an id, a place and a kind, and a stream."""
+    values, text = word(event + 8), ""
+    for i in range(word(values + 4) if values else 0):
+        at = word(values) + 12 * i
+        number, kind = word(word(values + 0x30 + 0x14) + word(at + 4)), chr(uc.mem_read(at + 8, 1)[0])
+        text += f" {word(at):08X} {kind} {number & 1 if kind == 'b' else signed(number)}"
+    return text
+
+
+def at_dispatch(_uc, _address, *_):
+    """A widget gets an event: noted for the traced ones."""
+    name, kind, phase = name_of(arg(0)), uc.mem_read(arg(1) + 4, 1)[0], word(arg(1) + 0x10)
+    if name not in traced or uc.mem_read(arg(1) + 0xE, 1)[0]:
         return
-    out.append(f"{'left' if address == 0x4A6D64 else 'right'} {name} {phase}\n")
+    out.append(f"event {name} {kind} {phase}{values_of(arg(1))}\n")
     what, other = acts.pop((name, phase), (None, 0))
     if what == "stop":
         uc.mem_write(arg(1) + 0xE, b"\1")
@@ -179,8 +202,7 @@ def at_direction(_uc, address, *_):
         uc.reg_write(sc.PC, 0x18C774 if what == "delete" else 0x18C52C)
 
 
-for direction in (0x4A6D64, 0x4A6E68):
-    uc.hook_add(sc.UC_HOOK_CODE, at_direction, begin=direction, end=direction)
+uc.hook_add(sc.UC_HOOK_CODE, at_dispatch, begin=0x4A84C8, end=0x4A84C8)
 
 
 def at_set_up(*_):
@@ -232,7 +254,8 @@ def tree(at=None, depth=0):
 
 
 COMMANDS = {"new": sc.new, "file": sc.file, "run": sc.run, "start": start, "delete": delete, "language": language, "tree": tree, "sprite": sprite,
-            "container": container, "find": find, "main": main_menu, "event": event, "traced": add_traced, "send": send}
+            "container": container, "find": find, "main": main_menu, "event": event, "traced": add_traced, "send": send,
+            "focusable": focusable, "focus": focus}
 
 MANAGER = b"""
 GUI.AddFont('small', 'a.bfont', 'x', 2, true) GUI.AddFont('odd', 'b.bfont', '', 3, false) GUI.AddFont('less', '', '', -1, false)
@@ -328,6 +351,10 @@ def made_up():
                     ("A.B.C", 5, "C 2 send D.E"), ("A.B.C", 5, "C 2 send A"),   # and up through the parents of the second one
                     ("A.B.C", 5, "C 2 send D.E", "E 2 stop"), ("A.B.C", 5, "A 1 delete A.B.C")):
         yield "send", *command
+    yield "focusable", "A", 1, 0.25, 0.5
+    yield "focusable", "D.E", 2, 0.75, 0.5
+    for command in ("A", 0), ("D.E", 1), ("none", 0), ("A", 1):
+        yield "focus", *command
     yield ("tree",)
 
 

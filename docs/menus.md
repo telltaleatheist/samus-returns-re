@@ -376,7 +376,9 @@ it on the script's stack itself and answers how many it put there.
 **Sending an event** (0x18C52C, `send_event.cpp`). It goes down from the topmost parent to the nearest one (phase 1), to the widget itself (2), and up
 again from the nearest to the topmost (4). It ends when someone stops it or its widget is deleted.
 
-- **Two flags of the event** (0x18E2B8): +0x0D, whether it goes up again, is always set there; +0x0C says whether it deletes its values when it ends (0x18E3D4). Ours has neither.
+- **Values by name** can come with it (+0x08), a `NamedValues`: whether the focus went backwards ("SelectedBackwards", event 2), the pad's number ("uUserIndex", events 0x11 and 0x21).
+- **Two flags of the event** (0x18E2B8): +0x0D, whether it goes up again, is always set there; +0x0C says whether it deletes its values when it ends (0x18E3D4). Ours has neither:
+  the values are the sender's.
 - **The parents are one list in the manager** (+0xEA0), for all events. When a widget answers an event by sending another, the first one goes up again through the
   parents of the *second*.
 - **When a parent does that,** on the way down or up, the original goes on from a node that was just freed. Where that leads depends on its heap. Ours goes on over the list
@@ -394,7 +396,7 @@ Those of the redraw list, deletion, the focus and the stages are the manager's, 
 | `focus_number_changed` | the same list, by number | 0x44A53C |
 | `delete_widget` | deletion, put off when the widget is being drawn anew just then | 0x18C774 |
 | `send_event` | an event made and handed down and up the tree ("Events") | 0x18E2B8, 0x18C52C |
-| `send_focused` | the same for event 2. Its one value, whether the focus went backwards, isn't kept: nothing ported reads it | in 0x169A98 |
+| `send_focused` | the same for event 2, with whether the focus went backwards | in 0x169A98 |
 | `holds_point` | whether a point is in a touch shape ("Shapes") | 0x6BE234 |
 | `stage_called`, `stage_name` | the stages by name and number | 0x44C880, 0x18C730 |
 | `touch_shape` | the touch shapes by name ("Shapes") | 0x44BB80 |

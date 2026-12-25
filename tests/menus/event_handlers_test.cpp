@@ -39,7 +39,7 @@ int main() {
     int depth = 0;
     auto widget = std::make_unique<CDisplayObject>();
     const auto send = [&] {
-        WidgetEvent event{ObjectRef(widget.get()), EventKind::kSelected, false, EventPhase::kAtWidget};
+        WidgetEvent event{ObjectRef(widget.get()), EventKind::kSelected};
         widget->m_handlers.run(event);
     };
     const auto add = [&](char name, std::function<void()> then, const bool* condition = nullptr) {

@@ -120,7 +120,7 @@ void sort_widgets() { note("sort_widgets"); }
 void add_to_focus_list(CDisplayObject& w) { note("add_to_focus_list %s", named(w)); }
 void take_from_focus_list(CDisplayObject& w) { note("take_from_focus_list %s", named(w)); }
 void focus_number_changed(CDisplayObject& w) { note("focus_number_changed %s", named(w)); }
-void send_event(CDisplayObject& w, EventKind kind) { note("send_event %s %d", named(w), int(kind)); }
+bool send_event(CDisplayObject& w, EventKind kind, NamedValues*) { note("send_event %s %d", named(w), int(kind)); return false; }
 std::optional<int32_t> stage_called(const StringId& name) {
     note("stage_called %s", name.c_str());
     const uint32_t stage = given("stage");
