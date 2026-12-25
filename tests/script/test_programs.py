@@ -3,3 +3,7 @@ from harness.program import program
 
 program("script_calls", target="script_calls_probe", script="tests/script/script_calls.py",
         files=["tests/harness/original.py"], needs=["MSR_CODE_BIN"], x86_64=True)
+program("menu_scripts", target="menu_scripts_probe", script="tests/script/menu_scripts.py", arguments=["made-up"],
+        files=["tests/harness/original.py"], needs=["MSR_CODE_BIN"], x86_64=True)
+program("menu_scripts_of_the_dump", target="menu_scripts_probe", script="tests/script/menu_scripts.py", arguments=["dump"],
+        files=["tests/harness/original.py", "tools/packs.py"], needs=["MSR_CODE_BIN", "MSR_DUMP"], x86_64=True)

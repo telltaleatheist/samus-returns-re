@@ -14,7 +14,7 @@ inline constexpr char kDisplayObjectType[] = "__DisplayObjectType";
 void* userdata_of(lua_State* L, int index, const char* type);
 
 void add_vector_type(lua_State* L);           // the metatable (0x006C829C) and the global V3D. @ 0x00114384
-void add_display_object_type(lua_State* L);   // the metatable alone (0x006C6BA4): its methods aren't ported. @ 0x00114490
+void add_display_object_type(lua_State* L);   // the metatable (0x006C6BA4). In widget_type.cpp. @ 0x00114490
 void add_object_type(lua_State* L);           // the metatable (0x006C6B0C). @ 0x0011443C
 
 }  // namespace msr::script

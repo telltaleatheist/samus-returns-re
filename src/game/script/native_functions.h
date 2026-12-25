@@ -54,4 +54,15 @@ int load_shapes(lua_State* L);                   // @ 0x00224AA0
 int add_symbol_table(lua_State* L);                 // @ 0x0022B5DC
 int add_symbol_glyph_table(lua_State* L);           // @ 0x00233660
 
+int get_widget(lua_State* L);                // @ 0x0022D49C, 0x0022E8E0
+int make_widget(lua_State* L);               // @ 0x00236B5C
+int make_widget_in(lua_State* L);            // @ 0x0023394C
+int make_composition(lua_State* L);          // @ 0x002352B0
+int set_properties(lua_State* L);            // @ 0x00229190, and the same at 0x00239D74
+int set_sprite_second_color(lua_State* L);   // @ 0x00240844
+int set_sprite_smooth(lua_State* L);         // @ 0x00239DE4
+int set_label_text(lua_State* L);            // @ 0x002278D8
+int add_font(lua_State* L);                  // @ 0x0022157C
+int get_language(lua_State* L);              // @ 0x00233DC0
+
 }  // namespace msr::script

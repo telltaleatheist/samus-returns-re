@@ -188,6 +188,8 @@ add_library(msr_game STATIC
   src/game/script/script_host.cpp
   src/game/script/slow_motion_end.cpp
   src/game/script/vector_type.cpp
+  src/game/script/widget_functions.cpp
+  src/game/script/widget_type.cpp
   src/game/tunables/ability_tunables.cpp
   src/game/tunables/enemy_shield.cpp
   src/game/tunables/enemy_tunables.cpp
@@ -320,6 +322,8 @@ add_executable(float_math_probe EXCLUDE_FROM_ALL tests/crt/float_math_probe.cpp)
 target_link_libraries(float_math_probe PRIVATE msr_float_math)
 add_executable(script_calls_probe EXCLUDE_FROM_ALL tests/script/script_calls_probe.cpp)
 target_link_libraries(script_calls_probe PRIVATE msr_game)
+add_executable(menu_scripts_probe EXCLUDE_FROM_ALL tests/script/menu_scripts_probe.cpp)
+target_link_libraries(menu_scripts_probe PRIVATE msr_data)
 add_executable(lua_probe EXCLUDE_FROM_ALL tests/lua/lua_probe.cpp)
 target_link_libraries(lua_probe PRIVATE msr_game)
 

@@ -1,0 +1,129 @@
+// The native functions that make the menus' widgets and set them.
+#include "game/menus/display_container.h"
+#include "game/menus/label.h"
+#include "game/menus/menu_manager.h"
+#include "game/menus/sprite.h"
+#include "game/script/arguments.h"
+#include "game/script/native_functions.h"
+#include "game/script/object_types.h"
+#include "game/text/fonts.h"
+
+namespace msr::script {
+
+namespace {
+
+using game::CDisplayObject;
+
+// By the names from the root on, with points between them. @ 0x0044A4D8
+CDisplayObject* widget_called(const char* path) {
+    game::CDisplayObjectContainer* const root = game::g_menus->m_root;
+    const String name(path);
+    return !root || name == "[Root]" ? root : root->find(name);
+}
+
+// The widget a script means: one of its own, or one by its path. Null when it is gone or isn't there. @ 0x00238DF0
+CDisplayObject* widget_at(lua_State* L, int argument) {
+    switch (lua_type(L, argument)) {
+        case LUA_TSTRING: return widget_called(lua_tostring(L, argument));
+        case LUA_TUSERDATA:
+            return static_cast<CDisplayObject*>(static_cast<const ObjectRef*>(luaL_checkudata(L, argument, kDisplayObjectType))->get());
+        default: return nullptr;
+    }
+}
+
+// The first argument when it is a widget of that class.
+template <class T> T* first_as(lua_State* L) {
+    CDisplayObject* const widget = widget_at(L, 1);
+    return widget && is_a(*widget, &T::s_class) ? static_cast<T*>(widget) : nullptr;
+}
+
+CDisplayObject* make(const char* name, const char* class_name, const Properties& given) {
+    NamedValues properties;
+    fill(properties, given);
+    return game::g_menus->make_widget(StringId(name), String(class_name), &properties);
+}
+
+int give(lua_State* L, CDisplayObject* widget) {
+    if (!widget) return 0;
+    push_widget(L, *widget);
+    return 1;
+}
+
+}  // namespace
+
+int get_widget(lua_State* L) {
+    const char* path = nullptr;
+    return read_arguments(L, "s", &path) ? give(L, widget_called(path)) : 0;
+}
+
+int make_widget(lua_State* L) {
+    const char* name = "";
+    const char* class_name = "";
+    Properties properties;
+    return read_arguments(L, "sst", &name, &class_name, &properties) ? give(L, make(name, class_name, properties)) : 0;
+}
+
+// The new one is given even when the first widget is no container, or already has one of that name: then it is in nothing.
+int make_widget_in(lua_State* L) {
+    const char* name = "";
+    const char* class_name = "";
+    Properties properties;
+    CDisplayObject* const in = widget_at(L, 1);
+    if (!in || !read_arguments(L, "_sst", &name, &class_name, &properties)) return 0;
+    CDisplayObject* const made = make(name, class_name, properties);
+    if (made && is_a(*in, &game::CDisplayObjectContainer::s_class)) static_cast<game::CDisplayObjectContainer*>(in)->add(*made);
+    return give(L, made);
+}
+
+int make_composition(lua_State* L) {
+    const char* name = "";
+    const char* composition = "";
+    Properties properties;
+    return read_arguments(L, "sst", &name, &composition, &properties)
+               ? give(L, game::make_composition(String(name), String(composition), &properties))
+               : 0;
+}
+
+int set_properties(lua_State* L) {
+    Properties given;
+    CDisplayObject* const widget = widget_at(L, 1);
+    if (widget && read_arguments(L, "_t", &given)) {
+        NamedValues properties;
+        fill(properties, given);
+        widget->set_properties(properties);
+    }
+    return 0;
+}
+
+int set_sprite_second_color(lua_State* L) {
+    bool used = true;
+    if (widget_at(L, 1) && read_arguments(L, "_b", &used))
+        if (auto* const sprite = first_as<game::CSprite>(L)) sprite->set_second_color(used);
+    return 0;
+}
+
+int set_sprite_smooth(lua_State* L) {
+    bool smooth = true;
+    if (widget_at(L, 1) && read_arguments(L, "_b", &smooth))
+        if (auto* const sprite = first_as<game::CSprite>(L)) sprite->set_smooth(smooth);
+    return 0;
+}
+
+int set_label_text(lua_State* L) {
+    const char* text = "";
+    if (auto* const label = first_as<game::CLabel>(L); label && read_arguments(L, "_s", &text)) label->set_text(String(text));
+    return 0;
+}
+
+int add_font(lua_State* L) {
+    const char* name = "";
+    const char* file = "";
+    const char* other = "";
+    int32_t number = 0;
+    bool flag = false;
+    if (read_arguments(L, "sssib", &name, &file, &other, &number, &flag))
+        text::g_fonts->name(name, {file, other, number >= 0 && number < 3 ? uint32_t(number) : 0, flag});
+    return 0;
+}
+
+}  // namespace msr::script

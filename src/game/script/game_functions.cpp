@@ -3,6 +3,7 @@
 #include "game/engine/game_object.h"
 #include "game/script/arguments.h"
 #include "game/script/native_functions.h"
+#include "game/text/texts.h"
 #include "game/world/husks.h"
 
 namespace msr::script {
@@ -36,6 +37,11 @@ int set_scenario_blackboard_section(lua_State* L) {
     if (read_arguments(L, "ss", &scenario, &section))
         game::g_game->add_blackboard_section(StringId(scenario), StringId(section));
     return 0;
+}
+
+int get_language(lua_State* L) {
+    lua_pushstring(L, text::g_texts ? text::language_name(text::g_texts->language()) : "");
+    return 1;
 }
 
 // FIX (A): what is no text in the list, the original measures at null.

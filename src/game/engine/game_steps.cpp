@@ -1,10 +1,15 @@
 #include "game/engine/game_steps.h"
 
 #include "game/menus/menu_manager.h"
+#include "game/text/texts.h"
 
 namespace msr::game {
 
-void read_language_texts() {}
+// The original asks the console for its language: 1 there is English. The player's choice isn't a setting yet.
+void read_language_texts() {
+    if (text::g_texts) text::g_texts->start(1);
+}
+
 void read_item_drops() {}
 void load_item_drop_models() {}
 void give_renderer_its_callbacks() {}

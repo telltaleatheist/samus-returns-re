@@ -23,7 +23,7 @@ const std::vector<Native> kGameNatives = {
     {"GetFileInfo", 0x227E74},
     {"ReloadLuaScripts", 0x22FED4, reload_scripts},
     {"GetCurrentLanguageSuffix", 0x23E4F8},
-    {"GetCurrentLanguage", 0x233DC0},
+    {"GetCurrentLanguage", 0x233DC0, get_language},
     {"SetCurrentLanguage", 0x234554},
     {"SetLanguageAndRegionDebug", 0x23F6E8},
     {"SetMainMenuNextGUIPath", 0x23D104},

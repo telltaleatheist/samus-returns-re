@@ -100,7 +100,10 @@ Also: event handlers +0x88, running effects (fades, moves, blinks) +0xB8, parent
 2. A screen is one script, called a composition. `CreateCompInstanceEx(name, script, properties)` (0x2352B0, 0x44A7FC) loads `gui/scripts/<script>.lua` and
    calls its `Create(name, properties)` (0x44C0A8), which gives back the top widget. A script that is loaded already isn't run again, and its `main` is
    not called here.
+   A script that isn't there, or an error in it, gives nothing.
 3. `Create` is a long list of `CreateDisplayObjectEx(name, class, properties)` (0x236B5C): 0x44B290 makes the class by name, and 0x18CE4C sets the properties.
+   `CreateDisplayObject` (0x23394C) also puts it in a container. When that is no container, or has a child of that name already, the script still gets the new
+   widget, which is then in nothing. Functions that take a widget take its path as well (0x238DF0): the names from the root on with dots between, or `[Root]`.
 4. The C++ of the screen finds the parts it drives by name (0x4F1108) and keeps them. **The names are what ties the two together**: a missing one is a missing part.
 
 | screen | its C++ | widgets its script makes |
@@ -278,7 +281,8 @@ made-up widgets.
   library's sort leaves (docs/lists.md, "Sorting").
 - **Deleting** (0x18C774) is put off for a widget that is on the list while the manager works through it: it stays in its parent until the end of the step, and is only noted by a
   pointer that knows when it is gone. So the walk of 0x4F0EDC goes on over such a child, and stops at the first one that does go at once.
-  The other way to empty a container (0x4F0814) waits for its children to go: for a container that isn't on the list itself but has a child there, it never ends. Whether the game ever does that: not checked.
+  The other way to empty a container (0x4F0814) waits for its children to go: for a container that isn't on the list itself but has a child there, it never ends. A script
+  gets there only by the widget's function `DestroyChildren`, and no script on the cartridge has that name, nor `DestroyChildrenWithoutPreffix`. Whether the C++ does it: not checked.
 - **Bindings** (0x2470E4, `GUI.Bind`) hand a value from a component's messages or a blackboard to a widget's property or a script's function, every so many seconds. **No
   script uses them**: none in the RomFS holds the words `Bind`, `Unbind` or `ForceRefreshBinding`. The list and its step are ported; the two sources, the two targets and what makes a
   binding from a script's table are not (0x4EFE04, 0x4F3A90, 0x4F5D3C, 0x4F4178, 0x4A4F9C, 0x4A5408, 0x5067A4).

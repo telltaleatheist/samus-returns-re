@@ -24,6 +24,8 @@
 #include "game/resource/resource_manager.h"
 #include "game/script/delayed_calls.h"
 #include "game/script/script_host.h"
+#include "game/text/fonts.h"
+#include "game/text/texts.h"
 #include "platform/clock/step_wait.h"
 #include "platform/system/close_request.h"
 
@@ -63,7 +65,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Registry& files, gfx::
     };
     script::ScriptHost scripts(read_file);
     script::g_script_host = &scripts;
-    const auto menus = std::make_unique<game::MenuManager>(read_file);   // not started: its script needs GUI functions that aren't ported
+    const auto menus = std::make_unique<game::MenuManager>(read_file);
     game::g_menus = menus.get();
     auto delayed = std::make_unique<script::DelayedCalls>();
     script::g_delayed_calls = delayed.get();
@@ -85,11 +87,16 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Registry& files, gfx::
     game::g_frame_drawing = drawing.get();
     drawing->start(files, *resources);
     game::g_shader_list->read_materials();
+    auto texts = std::make_unique<text::Texts>(&files);
+    text::g_texts = texts.get();
+    auto fonts = std::make_unique<text::Fonts>(resources.get());
+    text::g_fonts = fonts.get();
     auto object = std::make_unique<game::GameObject>();
     game::g_game = object.get();
     object->start();
     game::load_player_pack();
     object->ask_for_mode(String("MAINMENU"));
+    menus->start();   // 0x00109928
     game::set_home_refused(game::show_home_refused);
     game::set_before_sleep(game::wait_for_save);
 
@@ -106,6 +113,9 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Registry& files, gfx::
     object->end();
     object.reset();
     game::g_game = nullptr;
+    text::g_fonts = nullptr;
+    fonts.reset();   // while the resources are there
+    text::g_texts = nullptr;
     drawing.reset();
     game::g_frame_drawing = nullptr;
     game::g_renderer = nullptr;

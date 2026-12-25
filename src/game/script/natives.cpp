@@ -56,20 +56,4 @@ std::span<const NativeTable> native_tables() {
     return tables;
 }
 
-// FIX (A): called by hand on something else it reads through null in the original. @ 0x0022D3F4
-static int release_widget(lua_State* L) {
-    if (lua_type(L, 1) == LUA_TUSERDATA) static_cast<ObjectRef*>(luaL_checkudata(L, 1, kDisplayObjectType))->clear();
-    return 0;
-}
-
-// 0x006C6BA4
-const std::vector<Native> kDisplayObjectMethods = {
-    {"__gc", 0x22D3F4, release_widget}, {"__eq", 0x22D2E0}, {"__newindex", 0x239544}, {"__index", 0x238EBC}};
-
-void add_display_object_type(lua_State* L) {
-    luaL_newmetatable(L, kDisplayObjectType);
-    add_natives(L, nullptr, kDisplayObjectMethods);
-    lua_setfield(L, LUA_GLOBALSINDEX, kDisplayObjectType);
-}
-
 }  // namespace msr::script

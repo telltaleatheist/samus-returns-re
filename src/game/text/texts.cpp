@@ -39,6 +39,11 @@ const char* language_file(int language) {
     return language >= 0 && language < 9 ? kFiles[language] : "us_english";   // no such file
 }
 
+const char* language_name(int language) {
+    static constexpr const char* kNames[] = {"MSE_ENGLISH", "ENGLISH", "GERMAN", "ITALIAN", "FRENCH", "JAPANESE", "SPANISH", "PORTUGUESE", "DUTCH"};
+    return language >= 0 && language < 9 ? kNames[language] : "";
+}
+
 std::u16string widen(std::string_view text) {
     std::u16string wide;
     const size_t end = std::min<size_t>(text.size(), 256);

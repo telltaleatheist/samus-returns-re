@@ -231,9 +231,13 @@ error's text goes to a local buffer that 0x18406C ignores, so **script errors ar
   field (0x234B7C) looks for a reflected property and then a reflected function, by name; a name that is neither is an
   error. Setting one (0x234EE0, 0x276A54) takes the value's type from the first letter of the field's name (`i b f v s e`),
   and does nothing when that isn't the field's type. `==` on an object that is gone is an error.
-- **Display object** (`__DisplayObjectType`, methods at 0x6C6BA4). The same for the menus and HUD (0x238EBC, 0x239544).
+- **Display object** (`__DisplayObjectType`, methods at 0x6C6BA4). The same for a widget of the menus and HUD (`src/game/script/widget_type.cpp`).
+  Reading a field (0x238EBC) asks the widget for a property of that name and then for a function, and a name that is neither is an
+  error. The function (0x239C68) is called with what the script gives: yes or no, numbers, texts, widgets, and a vector as three
+  numbers. With 16 values or more it isn't called at all, and the script gets nothing. A widget that is gone reads as nothing and
+  its functions do nothing, but `==` with it is an error. Setting a field is 0x239544, not ported.
 
-The display object's methods were read only far enough to say this. Lua itself has no built-in vector type.
+Lua itself has no built-in vector type.
 
 ## Work across frames
 

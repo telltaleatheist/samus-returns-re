@@ -19,6 +19,8 @@ namespace {
 // Where the items go whose script names no sheet.
 constexpr const char* kNoSheet = "[ALIAS]";
 
+}  // namespace
+
 void fill(NamedValues& to, const Properties& from) {
     for (const auto& [name, held] : from.values) {
         if (const auto* number = std::get_if<float>(&held))
@@ -31,6 +33,8 @@ void fill(NamedValues& to, const Properties& from) {
             to.set(name, text->c_str());
     }
 }
+
+namespace {
 
 const Properties::Held* held(const Properties& from, const std::string& name) {
     const uint32_t hash = name_hash(name.c_str());

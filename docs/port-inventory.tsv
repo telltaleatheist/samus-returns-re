@@ -5110,7 +5110,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00220EE0	36				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lmathlib.c	lua_scripts lua_suite	
 00220F04	188				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
 00220FC0	1468	136			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
-0022157C	252	16			lua	high	in the script function table 006C7E18			
+0022157C	252	16			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp	menu_scripts menu_scripts_of_the_dump	
 00221678	44	4			lua	high	in the script function table 006C6BE8	src/game/script/delayed_calls.cpp	script_calls	
 002216A4	108	8			lua	high	in the script function table 006C6BE8	src/game/script/script_host.cpp	script_calls	
 00221710	140	16			lua	high	in the script function table 006C6BE8			
@@ -5253,7 +5253,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0022786C	36	4			lua	high	in the script function table 006C6B3C	src/game/script/blackboard_functions.cpp reset	script_calls	
 00227890	28				lua	likely	related code 0.95, strength 8.8: callers, neighbors			
 002278AC	44	4			lua	high	in the script function table 006C7E18			
-002278D8	128	4			lua	high	in the script function table 006C7E18			
+002278D8	128	4			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp	menu_scripts menu_scripts_of_the_dump	
 00227958	88	8			lua	high	in the script function table 006C6BE8			
 002279B0	1220	20			lua	high	in the script function table 006C6BE8			
 00227E74	664	44			lua	high	in the script function table 006C6BE8			
@@ -5272,13 +5272,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00228470	136	12			lua	high	in the script function table 006C6BE8			
 002284F8	240	24			lua	high	in the script function table 006C6BE8			
 002285E8	48	4			lua	high	in the script function table 006C6BE8			
-00228618	616	120			lua	likely	related code 1.00, strength 3.8: neighbors, callers	src/game/script/object_type.cpp	script_calls	
+00228618	616	120			lua	likely	related code 1.00, strength 3.8: neighbors, callers	src/game/script/object_type.cpp	script_calls menu_scripts menu_scripts_of_the_dump	
 00228880	400	24			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
 00228A10	1444	72			lua	high	in the script function table 006C7E18			
 00228FB4	260	12			lua	high	in the script function table 006C7E18			
 002290B8	36	12			lua	high	in the script function table 006C7E18			
 002290DC	180	12			lua	high	in the script function table 006C7E18			
-00229190	104	4			lua	high	in the script function table 006C7E18			
+00229190	104	4			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp	menu_scripts menu_scripts_of_the_dump	
 002291F8	132	12			lua	high	in the script function table 006C6BE8			
 0022927C	136	12			lua	high	in the script function table 006C6BE8			
 00229304	100	8			lua	high	in the script function table 006C6BE8			
@@ -5375,10 +5375,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0022D1B4	88	8			lua	high	in the script function table 006C6BE8			
 0022D20C	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0022D214	204	20			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
-0022D2E0	276	36			lua	high	in the script function table 006C6BA4			
-0022D3F4	132	4			lua	high	in the script function table 006C6BA4	src/game/script/natives.cpp	script_calls	
+0022D2E0	276	36			lua	high	in the script function table 006C6BA4	src/game/script/widget_type.cpp	menu_scripts menu_scripts_of_the_dump	
+0022D3F4	132	4			lua	high	in the script function table 006C6BA4	src/game/script/widget_type.cpp	script_calls menu_scripts menu_scripts_of_the_dump	
 0022D478	36	4			lua	high	in the script function table 006C7E18			
-0022D49C	48	4			lua	high	in the script function table 006C7E18			
+0022D49C	48	4			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp	menu_scripts menu_scripts_of_the_dump	
 0022D4CC	292	12			lua	high	in the script function table 006C7E18			
 0022D5F0	120	24			lua	high	in the script function table 006C6BE8			
 0022D668	260	24			lua	high	in the script function table 006C6BE8			
@@ -5417,7 +5417,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0022E778	180	16			lua	high	in the script function table 006C6BE8			
 0022E82C	64	4			lua	high	in the script function table 006C6BE8			
 0022E86C	116	16			lua	high	in the script function table 006C6BE8			
-0022E8E0	356	16			lua	likely	related code 1.00, strength 3.0: neighbors, callers			
+0022E8E0	356	16			lua	likely	related code 1.00, strength 3.0: neighbors, callers	src/game/script/widget_functions.cpp	menu_scripts menu_scripts_of_the_dump	
 0022EA44	288	12			lua	weak	related code 0.82, strength 3.7: neighbors, callers	src/game/script/arguments.cpp	script_calls	
 0022EB64	232	12			lua	high	in the script function table 006C6B3C	src/game/script/game_functions.cpp add_blackboard_package	script_calls	
 0022EC4C	180	12			lua	high	in the script function table 006C6B3C	src/game/script/blackboard_functions.cpp exists_prop	script_calls	
@@ -5512,13 +5512,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00233600	96	20			lua	likely	related code 1.00, strength 2.0: neighbors			
 00233660	524	16			lua	high	in the script function table 006C7E18	src/game/script/gui_functions.cpp add_symbol_glyph_table	script_calls	
 0023386C	224	64			lua	high	in the script function table 006C7E18			
-0023394C	288	16			lua	high	in the script function table 006C7E18			
+0023394C	288	16			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp	menu_scripts menu_scripts_of_the_dump	
 00233A6C	88	8			lua	high	in the script function table 006C7E18			
 00233AC4	140	12			lua	high	in the script function table 006C6BE8			
 00233B50	68	12			lua	high	in the script function table 006C6BE8	src/game/script/slow_motion_end.cpp	script_calls	
 00233B94	64	8			lua	high	in the script function table 006C6BE8			
 00233BD4	492	32			lua	high	in the script function table 006C6BE8			
-00233DC0	92	12			lua	high	in the script function table 006C6BE8			
+00233DC0	92	12			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp	menu_scripts menu_scripts_of_the_dump	
 00233E1C	36	12			lua	high	in the script function table 006C6BE8			
 00233E40	72	20			lua	high	in the script function table 006C6BE8			
 00233E88	44	4			lua	high	in the script function table 006C6BE8			
@@ -5548,7 +5548,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00234FAC	36	4			lua	weak	related code 0.75, strength 2.0: neighbors			
 00234FD0	504	56			lua	likely	related code 1.00, strength 3.0: neighbors, callers	src/game/script/object_type.cpp	script_calls	
 002351C8	232	40			lua	high	in the script function table 006C6B3C	src/game/script/blackboard_functions.cpp delete_blackboard_section	script_calls	
-002352B0	280	12			lua	high	in the script function table 006C7E18			
+002352B0	280	12			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp	menu_scripts menu_scripts_of_the_dump	
 002353C8	44	4			lua	high	in the script function table 006C7E18			
 002353F4	124	12			lua	high	in the script function table 006C6BE8			
 00235470	176	12			lua	high	in the script function table 006C6BE8			
@@ -5581,7 +5581,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00236A50	48	8			lua	high	in the script function table 006C6BE8			
 00236A80	184	52			lua	likely	related code 1.00, strength 2.0: neighbors			
 00236B38	36	4			lua	high	in the script function table 006C80F0	src/game/script/blackboard_functions.cpp reset	script_calls	
-00236B5C	228	12			lua	high	in the script function table 006C7E18			
+00236B5C	228	12			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp	menu_scripts menu_scripts_of_the_dump	
 00236C40	60	8			lua	high	in the script function table 006C7E18			
 00236C7C	176	20			lua	high	in the script function table 006C7E18			
 00236D2C	676	12			lua	high	in the script function table 006C7E18			
@@ -5613,13 +5613,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023819C	16	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 002381AC	1080	40			lua	high	in the script function table 006C80A8	src/game/script/blackboard_functions.cpp get_prop	script_calls	
 002385E4	2060	16			lua	high	in the script function table 006C80A8	src/game/script/blackboard_functions.cpp set_prop	script_calls	
-00238DF0	204	24			lua	likely	related code 0.96, strength 5.4: callers, neighbors			
-00238EBC	1672	72			lua	high	in the script function table 006C6BA4			
+00238DF0	204	24			lua	likely	related code 0.96, strength 5.4: callers, neighbors	src/game/script/widget_functions.cpp	menu_scripts menu_scripts_of_the_dump	
+00238EBC	1672	72			lua	high	in the script function table 006C6BA4	src/game/script/widget_type.cpp	menu_scripts menu_scripts_of_the_dump	
 00239544	1828	112			lua	high	in the script function table 006C6BA4			
-00239C68	268	8			lua	likely	related code 1.00, strength 3.5: neighbors, callers			
-00239D74	104	4			lua	high	in the script function table 006C7E18			
+00239C68	268	8			lua	likely	related code 1.00, strength 3.5: neighbors, callers	src/game/script/widget_type.cpp	menu_scripts menu_scripts_of_the_dump	
+00239D74	104	4			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp	menu_scripts menu_scripts_of_the_dump	
 00239DDC	8				lua	high	in the script function table 006C7E18	src/game/script/natives_gui.cpp	script_calls	
-00239DE4	108	4			lua	high	in the script function table 006C7E18			
+00239DE4	108	4			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp	menu_scripts menu_scripts_of_the_dump	
 00239E50	720	28			lua	high	in the script function table 006C6BE8			
 0023A120	84	20			lua	high	in the script function table 006C6BE8			
 0023A174	88	24			lua	high	in the script function table 006C6BE8			
@@ -5774,7 +5774,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0024040C	644	32			lua	high	in the script function table 006C6BE8			
 00240690	264	36			lua	high	in the script function table 006C7E18			
 00240798	172	12			lua	high	in the script function table 006C7E18			
-00240844	108	4			lua	high	in the script function table 006C7E18			
+00240844	108	4			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp	menu_scripts menu_scripts_of_the_dump	
 002408B0	140	16			lua	high	in the script function table 006C6BE8			
 0024093C	332	24			lua	high	in the script function table 006C6BE8			
 00240A88	32	4			lua	high	in the script function table 006C6BE8			
@@ -8813,7 +8813,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002F3AC0	76	4		933	gui	high	file 933: reads its variable 007606C8			
 002F3B0C	184	72		933	gui	high	file 933: between 002F3AC0 and 002F3EAC	src/game/text/texts.cpp	text_requests	
 002F3BC4	744	140		933	gui	high	file 933: between 002F3AC0 and 002F3EAC			
-002F3EAC	32	8		933	gui	high	file 933: reads its variable 007606C8			
+002F3EAC	32	8		933	gui	high	file 933: reads its variable 007606C8	src/game/text/texts.cpp	menu_scripts menu_scripts_of_the_dump	
 002F3ECC	32	8		933	gui	high	file 933: reads its variable 007606EC			
 002F3EEC	176	8		719	graphics-engine	high	class 00791118: vtable			
 002F3F9C	76	4	create	719	graphics-engine	high	class 00791118: create			
@@ -14905,7 +14905,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0044A318	216	12			unknown	none	no evidence			
 0044A3F0	116	8			gui	likely	related code 1.00, strength 2.3: callers	src/game/menus/stage.cpp	menu_stage_at_whole_pixels_0044A3F0	
 0044A464	116	8			gui	likely	related code 1.00, strength 2.3: callers	src/game/menus/stage.cpp	menu_stage_at_whole_pixels_0044A464	
-0044A4D8	72	8			unknown	none	no evidence			
+0044A4D8	72	8			unknown	none	no evidence	src/game/script/widget_functions.cpp	menu_scripts menu_scripts_of_the_dump	
 0044A520	28				unknown	none	no evidence			
 0044A53C	80				gui	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/menus/focus.cpp	menu_focus_number_changed_0044A53C	
 0044A58C	624	4			gui	weak	related code 0.78, strength 3.3: callers, neighbors, shared data	src/game/menus/sprite_sheet.cpp SpriteSheets::add_item	script_calls	

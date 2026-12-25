@@ -16,6 +16,7 @@ enum Language : int { kStudioEnglish = 0, kEnglish = 1, kGerman = 2, kItalian = 
 
 int language_of_console(int console);      // in 0x11F844, from the 3DS's number: 0 Japanese, 1 English, 2 French ... 9 Portuguese
 const char* language_file(int language);   // 0x1406CC
+const char* language_name(int language);   // 0x2F3EAC, as scripts know it; empty for none
 
 std::u16string widen(std::string_view text);     // 0x19157C, at most 256 characters
 
