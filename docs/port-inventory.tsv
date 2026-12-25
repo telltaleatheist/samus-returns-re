@@ -1750,7 +1750,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0013805C	240	12		1138	sdk	high	makes a system call			
 0013814C	88	4			unknown	none	no evidence			
 001381A4	12	4	returns constant	355	enemies	high	file 355: reads its variable 00782F4C			
-001381B0	6640	76			engine	high	read: reads the input devices			
+001381B0	6640	76			engine	high	read: reads the input devices	src/game/menus/menu_input.cpp	menu_scripts	
 00139BA0	280	8			unknown	none	no evidence			
 00139CB8	1124				unknown	none	no evidence			
 0013A11C	1580				engine	weak	related code 0.79, strength 1.8: callers, neighbors	src/game/menus/menu_manager.cpp	menu_manager_redraw_0013A11C	
@@ -2014,8 +2014,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0014EB28	52				sdk	high	same code as A Link Between Worlds 003D5684			
 0014EB5C	44	8		1140	sdk	high	file 1140: reads its variable 0076CA50			
 0014EB88	200				engine	weak	related code 0.60, strength 1.5: callers	src/game/menus/focus.cpp	menu_scripts	
-0014EC50	288				unknown	none	no evidence			
-0014ED70	812	60			engine	weak	related code 0.75, strength 1.5: callers			
+0014EC50	288				unknown	none	no evidence	src/game/menus/menu_touch.cpp	menu_scripts	
+0014ED70	812	60			engine	weak	related code 0.75, strength 1.5: callers	src/game/menus/menu_touch.cpp	menu_scripts	
 0014F09C	612	24			engine	weak	related code 0.77, strength 1.5: callers	src/game/menus/focus.cpp	menu_scripts	
 0014F300	484				unknown	none	no evidence	src/game/menus/menu_manager.cpp	menu_manager_take_off_redraw_list_0014F300	
 0014F4E4	200				engine	weak	related code 0.66, strength 1.4: callers	src/game/menus/focus.cpp	menu_focus_next_0014F4E4	
@@ -2654,7 +2654,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00179E9C	160	12			world	weak	related code 0.71, strength 2.4: callers, neighbors			
 00179F3C	996	176			world	likely	related code 1.00, strength 2.0: callers, neighbors			
 0017A320	1080	36			graphics-engine	weak	related code 0.85, strength 1.8: callers			
-0017A758	100	4			unknown	none	no evidence			
+0017A758	100	4			unknown	none	no evidence	src/game/menus/menu_touch.cpp	menu_scripts	
 0017A7BC	12				world	weak	related code 1.00, strength 1.7: callers, neighbors			
 0017A7C8	968				unknown	none	no evidence			
 0017AB90	40				graphics-engine	weak	related code 0.68, strength 0.9: callers	src/game/engine/game_clock.cpp	clock_ms_since_start_0017AB90	
@@ -15502,7 +15502,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004A816C	40	4		943	gui	high	file 943: between 004A80CC and 004A8194			
 004A8194	124			943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.cpp	widget_widget_at_004A8194	
 004A8210	28			943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.cpp	widget_take_place_in_order_004A8210	
-004A822C	4			943	gui	high	class 0079C40C: vtable			
+004A822C	4			943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.h	menu_scripts	
 004A8230	4			943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.cpp		
 004A8234	20			943	gui	high	class 0079C40C: vtable			
 004A8248	104			943	gui	high	file 943: between 004A8234 and 004A83E4	src/game/menus/effects.cpp	effect_by_name_004A8248	

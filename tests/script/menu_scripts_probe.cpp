@@ -55,6 +55,11 @@ struct Tracer : EventHandler {
         for (const NamedValues::Entry& entry : (event.m_values ? *event.m_values : kNone).entries()) {
             bool yes = false;
             int32_t number = 0;
+            float real = 0;
+            if (event.m_values->get(entry.id, &real)) {
+                std::printf(" %08X %c %08X", entry.id, entry.kind, std::bit_cast<uint32_t>(real));
+                continue;
+            }
             if (event.m_values->get(entry.id, &yes)) number = yes;
             else event.m_values->get(entry.id, &number);
             std::printf(" %08X %c %d", entry.id, entry.kind, number);
@@ -226,6 +231,17 @@ int main() {
             widget.set_position({std::stof(part[3]), std::stof(part[4])}, Edge::kMiddle, Edge::kMiddle);
             widget.set_focusable(true);
             widget.set_focus_number(std::stoi(part[2]));
+        } else if (what == "touchable") {
+            CDisplayObject& widget = *g_menus->m_root->find(String(part[1].c_str()));
+            widget.set_position({std::stof(part[2]), std::stof(part[3])}, Edge::kOrigin, Edge::kOrigin);
+            widget.set_size({std::stof(part[4]), std::stof(part[4])});
+            widget.set_stage(kStageDown);
+            widget.m_can_be_dragged = part[5] == "1";
+        } else if (what == "touch") {
+            TouchDevice& touch = g_input_devices->m_touch;
+            touch.m_x = uint16_t(std::stoi(part[1]));
+            touch.m_y = uint16_t(std::stoi(part[2]));
+            touch.m_down = part[3] == "1";
         } else if (what == "focus") {
             g_menus->set_focus(part[1] == "none" ? nullptr : g_menus->m_root->find(String(part[1].c_str())), std::stoi(part[2]));
         } else if (what == "directional") {
@@ -246,6 +262,10 @@ int main() {
             const auto bits = [](float x) { return std::bit_cast<uint32_t>(x); };
             std::printf("focus %s %08X %08X %08X\n", focused ? focused->m_name.c_str() : "none", bits(g_menus->m_stick_sent_at),
                         bits(g_menus->m_second_stick_sent_at), bits(g_menus->m_l3_seconds));
+            std::printf("touch %s %s %d%d%d %08X %08X %08X %08X %08X\n", called(static_cast<CDisplayObject*>(g_menus->m_touched.get())),
+                        called(static_cast<CDisplayObject*>(g_menus->m_touch_began_on.get())), g_menus->m_is_touching, g_menus->m_lets_go_as_click,
+                        g_menus->m_is_dragging, bits(g_menus->m_drag_offset.x), bits(g_menus->m_drag_offset.y), bits(g_menus->m_drag_wait),
+                        bits(g_menus->m_touched_at.x), bits(g_menus->m_touched_at.y));
             g_menus->m_stick_before = g_menus->m_stick;
             g_menus->m_second_stick_before = g_menus->m_second_stick;
             heard.m_count = 0;

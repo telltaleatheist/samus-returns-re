@@ -58,6 +58,13 @@ class MenuManager {
     void set_focus_root(CDisplayObject* root);             // null: every widget can have the focus. @ 0x00449D70
     bool can_have_focus(CDisplayObject* widget) const;     // @ 0x00169C70
     void set_touched(CDisplayObject* widget, bool tell);   // @ 0x00169EDC
+    // The touch screen, in menu_touch.cpp. Points are parts of the stage "Down".
+    bool take_touch(float seconds);                        // the start of 0x001381B0: whether a widget was clicked
+    void start_drag(const Vector2& point, CDisplayObject& widget);   // @ 0x0014EC50
+    void drag_to(const Vector2& point);                    // @ 0x0014ED70
+    void end_drag();                                       // inline at 0x0014EC50, 0x0014F004, 0x001385B8
+    void touch_at(const Vector2& point, float seconds);    // of 0x001381B0, from 0x00138364
+    bool let_go();                                         // of 0x001381B0, from 0x00138568: whether a widget was clicked
 
     // A new widget of the class of that name, with those properties if any, or null when there is no such widget. @ 0x0044B290
     CDisplayObject* make_widget(const StringId& name, const String& class_name, NamedValues* properties);
@@ -85,11 +92,15 @@ class MenuManager {
     ObjectRef m_focus;                                     // +0x270, the widget that has it
     ObjectRef m_focus_root;                                // +0x274, only this one and those inside it can have the focus
     bool m_directional_focus = false;                      // +0x278, a direction leads to the nearest widget that way
-    // +0x279 not kept, 23 bytes: the touch screen's, of 0x001381B0
+    // +0x279 not kept, 1 byte: not looked into
+    bool m_is_dragging = false;                            // +0x27A
+    Vector2 m_drag_offset{0, 0};                           // +0x27C, from the touch to the dragged widget's place
+    float m_drag_wait = -1;                                // +0x284, seconds until a touch on a widget drags it
+    Vector2 m_touched_at{0, 0};                            // +0x288, the last touch taken, in parts of the stage
     bool m_is_touching = false;                            // +0x290
     ObjectRef m_touched;                                   // +0x294, the widget under the touch
-    // +0x298 not kept, 4 bytes: 0x001381B0's
-    bool m29C = false;                                     // +0x29C, a widget was found under the touch (0x001383A8)
+    ObjectRef m_touch_began_on;                            // +0x298, only this one can be touched until the touch ends
+    bool m_lets_go_as_click = false;                       // +0x29C, a widget that can have the focus is under the touch
     // +0x2A0 not kept, 40 bytes: the names of the input device and of "GUI"
     InputListener m_input;                                 // +0x2C8
     bool m_drops_input = false;                            // +0xE30

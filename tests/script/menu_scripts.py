@@ -61,6 +61,9 @@ CALLED[0x4A92A0] = begin
 uc.hook_add(sc.UC_HOOK_CODE, sc.at_call, begin=0x4A92A0, end=0x4A92A0)
 
 
+TOUCH = allocate(0x20)
+
+
 def set_up():
     for start in (NAMES, *WIDGETS):
         call(start)
@@ -70,7 +73,8 @@ def set_up():
     put(TEXTS, call(0x149334, allocate(0x1044)))
     pad = allocate(0x20)
     put(DEVICES, allocate(0x20))
-    put(word(DEVICES), pad, 0, 0, 0)
+    put(word(DEVICES), pad, 0, 0, TOUCH)
+    put(TOUCH, 0x6E6B58, *[0] * 7)
     put(pad, 0, 0xFE, 1, 0, 2, 0)   # any pad, A and B
     put(CLOCK, allocate(0x40))
     put(QUEUE, allocate(0x2010))
@@ -153,6 +157,21 @@ def focusable(path, number, x, y):
     call(0x4A6070, widget, number & 0xFFFFFFFF)
 
 
+def touchable(path, x, y, size, dragged):
+    """Puts a widget's corner there, on the lower screen, with that size both ways."""
+    widget, at = find_path(path), allocate(16)
+    put(at, *struct.unpack("<4I", struct.pack("<4f", x, y, size, size)))
+    call(0x1AF928, widget, at, 0, 0)
+    call(0x1AFBE4, widget, at + 8)
+    call(0x4A609C, widget, 1)
+    uc.mem_write(widget + 0xEA, bytes([dragged]))
+
+
+def touch(x, y, down):
+    """The touch screen from here on, in pixels."""
+    uc.mem_write(TOUCH + 8, struct.pack("<2HB", x, y, down))
+
+
 def focus(path, backwards):
     call(0x169A98, word(MENUS), 0 if path == "none" else find_path(path), backwards)
 
@@ -162,7 +181,7 @@ def directional(on):
 
 
 def pad(total, seconds, *messages):
-    """A step's input at that time of the game's clock: "input event value pad" each. No touch screen. Then what step() does with the sticks."""
+    """A step's input at that time of the game's clock: "input event value pad" each, and the touch screen's as touch() left it. Then what step() does with the sticks."""
     menus, bits = word(MENUS), lambda x: struct.unpack("<I", struct.pack("<f", x))[0]
     put(word(CLOCK) + 0x24, bits(total))
     put(menus + 0xE28, len(messages))
@@ -174,6 +193,9 @@ def pad(total, seconds, *messages):
     call(0x1381B0, menus, floats=(bits(seconds),))
     focused = word(menus + 0x270)
     out.append(f"focus {name_of(word(focused + 8) if focused else 0)} {word(menus + 0xE44):08X} {word(menus + 0xE58):08X} {word(menus + 0xE5C):08X}\n")
+    held, flags = [word(at + 8) if at else 0 for at in (word(menus + 0x294), word(menus + 0x298))], uc.mem_read(menus, 0x2A0)
+    out.append(f"touch {' '.join(map(name_of, held))} {flags[0x290]}{flags[0x29C]}{flags[0x27A]}"
+               + "".join(f" {word(menus + o):08X}" for o in (0x27C, 0x280, 0x284, 0x288, 0x28C)) + "\n")
     put(menus + 0xE34, word(menus + 0xE3C), word(menus + 0xE40))
     put(menus + 0xE48, word(menus + 0xE50), word(menus + 0xE54))
     put(menus + 0xE28, 0)
@@ -214,7 +236,7 @@ def values_of(event):
     for i in range(word(values + 4) if values else 0):
         at = word(values) + 12 * i
         number, kind = word(word(values + 0x30 + 0x14) + word(at + 4)), chr(uc.mem_read(at + 8, 1)[0])
-        text += f" {word(at):08X} {kind} {number & 1 if kind == 'b' else signed(number)}"
+        text += f" {word(at):08X} {kind} {f'{number:08X}' if kind == 'f' else number & 1 if kind == 'b' else signed(number)}"
     return text
 
 
@@ -286,7 +308,8 @@ def tree(at=None, depth=0):
 
 COMMANDS = {"new": sc.new, "file": sc.file, "run": sc.run, "start": start, "delete": delete, "language": language, "tree": tree, "sprite": sprite,
             "container": container, "find": find, "main": main_menu, "event": event, "traced": add_traced, "send": send,
-            "focusable": focusable, "focus": focus, "directional": directional, "pad": pad, "answers": answers}
+            "focusable": focusable, "focus": focus, "directional": directional, "pad": pad, "answers": answers,
+            "touchable": touchable, "touch": touch}
 
 MANAGER = b"""
 GUI.AddFont('small', 'a.bfont', 'x', 2, true) GUI.AddFont('odd', 'b.bfont', '', 3, false) GUI.AddFont('less', '', '', -1, false)
@@ -387,6 +410,7 @@ def made_up():
     for command in ("A", 0), ("D.E", 1), ("none", 0), ("A", 1):
         yield "focus", *command
     yield from pads()
+    yield from touches()
     yield ("tree",)
 
 
@@ -452,6 +476,51 @@ def pads():
     yield "focus", "D.E", 0
     yield "answers", "E 2 delete D.E"
     yield "pad", now + 1, 0.03125, *pressed(X, 0x100), *second(1, 0)
+
+
+def touches():
+    """The touch screen: press, over, click, off and back, another widget, a jump, and dragging."""
+    for name, parent, x, y, dragged in ("P", "", 0.125, 0.125, 0), ("Q", "", 0.625, 0.125, 0), ("Slide", "", 0.375, 0.625, 1), ("Knob", "Slide", 0.0625, 0.05, 1):
+        path = f"{parent}.{name}".strip(".")
+        yield "traced", name, parent
+        yield "focusable", path, 9, x, y
+        yield "touchable", path, x, y, 0.1 if parent else 0.25, dragged
+    P, Q, NOTHING, SLIDE = (80, 60), (240, 60), (160, 30), (125, 155)
+
+    def steps(*points, answer=(), seconds=0.03125, buttons=()):
+        for at in points:
+            yield "touch", *(at or (0, 0)), int(at is not None)
+            yield "answers", *answer
+            yield "pad", 50.0, seconds, *buttons
+
+    A, B = ["1 1 1.0 3"], ["2 1 1.0 3"]
+    yield from steps(P, P, (85, 65), None, None)                 # pressed, held and let go: a click
+    yield from steps(P, NOTHING, P, None)                        # off it and back
+    yield from steps(P, NOTHING, None)
+    yield from steps(P, Q, Q, None)                              # onto another, which isn't touched
+    yield from steps(NOTHING, P, Q, None)                        # begun on none
+    yield from steps((1, 1), (319, 239), (318, 238), (2, 2), None)   # jumps
+    yield from steps((50, 60), (209, 60), None, P, (240, 180), Q, None)   # just under half the stage and past it
+    yield "focus", "P", 0
+    for buttons in A, B, A + B:                                  # a click counts as A in that step
+        yield from steps(P)
+        yield from steps(None, buttons=buttons)
+    yield from steps(P)
+    yield from steps(None, answer=("P 2 delete Q",))
+    # Dragged: from the step after the press, over other places, then let go. Knob has a parent with a place of its own.
+    knob = (152, 174)
+    corner = "Slide.Knob", 0.0625, 0.05, 0.1
+    for start in SLIDE, knob:
+        yield from steps(start, start, (start[0] + 10, start[1] + 5), (start[0] + 40, start[1] - 20), P, None, None)
+    yield from steps(knob, knob)
+    yield from steps((170, 185), answer=("Knob 2 stop",))
+    yield "touchable", *corner, 0               # it can't be dragged any more
+    yield from steps((170, 190), (170, 190), None)
+    yield "touchable", *corner, 1
+    yield from steps(knob, knob)
+    yield from steps((175, 185), answer=("Knob 2 delete Slide.Knob",))   # gone while it is told of the drag
+    yield from steps((180, 185), None)
+    yield from steps(P, None)
 
 
 def of_the_dump():

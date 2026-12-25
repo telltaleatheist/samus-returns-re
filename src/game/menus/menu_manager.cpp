@@ -90,7 +90,8 @@ void MenuManager::start() {
     add_stage(StringId("LoadingDn"), kStageLoadingDown).set_on(true);
     add_stage(StringId("SystemErrorMessageScene"), kStageDown).set_on(true);
     m_focus = ObjectRef();
-    m_is_touching = m29C = false;
+    m_touched_at = {0, 0};
+    m_is_touching = m_lets_go_as_click = false;
     m_back = g_input_devices->m_pad.m_back;
     m_accept = g_input_devices->m_pad.m_accept;
     g_input_queue->listen(&m_input);

@@ -161,7 +161,7 @@ void MenuManager::set_focus_root(CDisplayObject* root) {
     // It is the widget with the focus that is asked about here too, not the one under the touch.
     if (m_touched.get() && !can_have_focus(widget_of(m_focus))) {
         set_touched(nullptr, true);
-        m29C = false;
+        m_lets_go_as_click = false;
     }
     if (m_focus.get() && !can_have_focus(widget_of(m_focus))) {
         set_focus(nullptr, false);

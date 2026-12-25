@@ -169,6 +169,7 @@ add_library(msr_game STATIC
   src/game/menus/main_menu_calls.cpp
   src/game/menus/menu_manager.cpp
   src/game/menus/menu_input.cpp
+  src/game/menus/menu_touch.cpp
   src/game/menus/menu_parts.cpp
   src/game/menus/send_event.cpp
   src/game/menus/placement.cpp

@@ -1,4 +1,5 @@
-// The pad's part of a step of the menus: its messages and sticks as events for the widget with the focus. docs/menus.md, "Input".
+// The input of a step of the menus: the touch screen's (menu_touch.cpp), then the pad's messages and sticks as events for the
+// widget with the focus. docs/menus.md, "Input".
 #include "game/engine/game_clock.h"
 #include "game/input/input_devices.h"
 #include "game/menus/display_container.h"
@@ -159,9 +160,11 @@ void PadStep::send_second_stick() {
 
 void take_menu_input(float seconds) {
     MenuManager& menus = *g_menus;
+    const bool clicked = menus.take_touch(seconds);
     if (auto* const focused = static_cast<CDisplayObject*>(menus.m_focus.get())) focused->on_input(menus.m_input);
 
     PadStep step;
+    step.m_accept_is_done = clicked;
     step.m_target = menus.m_focus.get() ? menus.m_focus : ObjectRef(menus.m_root);
     bool l3_is_held = false;
     const uint32_t count = menus.m_input.m_count;

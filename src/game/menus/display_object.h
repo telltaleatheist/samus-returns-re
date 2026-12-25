@@ -55,6 +55,7 @@ class CDisplayObject : public CTypedObject {
     virtual void fit_size();                                  // +0x64: a sprite or label takes the size of what it shows (0x00504E6C)
     virtual void take_place_in_order(int32_t& next);     // +0x68 @ 0x004A8210: that number, and the next is one less
     void dispatch(WidgetEvent& event);                   // +0x6C @ 0x004A84C8: the function below for it, then the handlers
+    virtual void drag_to(Vector2&) {}                    // +0x70 @ 0x004A822C: moved while dragged, and it can choose another place
     virtual void on_input(InputListener&) {}             // +0x74 @ 0x004A80C4: the step's input, for the one with the focus
     virtual void on_selected(const WidgetEvent& event);     // +0x78 @ 0x004A5608
     virtual void on_unselected(const WidgetEvent& event);   // +0x7C @ 0x004A6314

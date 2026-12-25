@@ -33,7 +33,7 @@ One object, at `*0x76F32C` (made at 0x111784, started at 0x111428). It keeps:
 | +0x190 | the tables of symbols (0x44A0FC) |
 | +0x230 | the widgets that can have the focus, by number |
 | +0x270, +0x274 | the widget with the focus; the one the focus stays inside, if any |
-| +0x294 | the widget under the touch |
+| +0x27A to +0x29C | the touch: the widget under it (+0x294), the one it began on (+0x298), the drag (section 5, "Touch") |
 
 **Its step** (0x126DE4, once per step of the game):
 
@@ -165,11 +165,33 @@ other would be stretched by 1.25 across. Label text is laid out in its stage's p
 
 0x1381B0 (6,640 bytes) turns the pad and the touch screen into **events**, a number from 0 to 0x29, and hands each to a widget and its parents (0x18E2B8, 0x18C52C).
 
-- **Touch:** the widget under the finger, by its touch shape, on the stage "Down". Press, drag, let go; a drag stays with the widget it started on.
+- **Touch** (up to 0x138698, `menu_touch.cpp`), first: the widget under it, by its touch shape, on the stage "Down". See "Touch".
 - **Pad** (from 0x13869C, `menu_input.cpp`): the widget with the focus, or the menus' root. See "The pad".
 - The main menu mostly does without this: its states have a function per button, and it keeps its own selected row.
 
-What touch alone can do in these menus wasn't listed. Ours has only the pad's part so far.
+What touch alone can do in these menus wasn't listed. On the PC nothing touches yet ([input.md](input.md)): what takes its place is an upgrade of its own.
+
+### Touch
+
+The place is in parts of the lower screen. Only a widget that can have the focus counts; the focus itself doesn't move to it.
+
+| what happens | event |
+|---|---|
+| a touch begins on a widget | 0x19 |
+| each step on it, the first too | 0x1B |
+| it goes off the widget, or ends | 0x1A |
+| it ends on the widget it began on | 0x1C after that: a click. It counts as A in that step, so a press of A is left out |
+| the step after it began, on a widget that can be dragged (+0xEA) | 0x1E: the drag begins |
+| each step of a drag | 0x20, with "v2ParentCenteredPositionX" and "...Y" |
+| a drag ends | 0x1A, 0x1F, and no click |
+
+- **A touch belongs to the widget it began on** (+0x298). Others don't answer until it ends; back on the first, it goes on there, without a new 0x19. One that began on
+  no widget does nothing.
+- **Jumps:** a touch half the screen or more from the last one taken is left out, however long it stays there (0x138310).
+- **A drag** (0x14EC50, 0x14ED70) goes on wherever the touch is. The place it gives is the widget's own from when it began, moved as far as the touch. The menus don't move the widget
+  themselves: its +0x70 is told the place first and can change it (one class does, 0x50FD4C, not ported). A widget without a parent gets 0, 0.
+- The wait before a drag (+0x284) is set to 0 when a touch begins, so it is always one step. A script can start one with `GUI.StartDragNDrop` (0x22B68C, not ported); no script on the
+  cartridge has its name.
 
 ### The pad
 

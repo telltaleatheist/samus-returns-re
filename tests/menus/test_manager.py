@@ -486,7 +486,7 @@ def focus(rng, i):
     listed_ = sorted(rng.sample(all_, rng.randrange(len(all_) + 1)), key=lambda w: w.rows[0]["m_focus_number"] % 100)
     focused = rng.choice([None, *listed_])
     made = manager(m_focus=held(focused), m_focus_root=held(rng.choice([None, None, box, box, rng.choice(all_)])), m_focus_list=focus_list(listed_),
-                   m_touched=held(rng.choice([None, *all_])), m_is_touching=rng.randrange(2), m29C=1)
+                   m_touched=held(rng.choice([None, *all_])), m_is_touching=rng.randrange(2), m_lets_go_as_click=1)
     return made, all_, box
 
 
