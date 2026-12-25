@@ -69,7 +69,8 @@ first four letters say what (0x171F58), not its name or kind:
 | 8 | MUCT | a font's glyph table | 0x550DC8, 0x550BA0 | nothing: 0x54D8FC has no case for it |
 | 9 | any other | nothing | | |
 
-**Ours makes textures, fonts and glyph tables** (fonts: [texts.md](texts.md)). A shader gets the resource with its bytes. The other five are refused, named on stderr and counted
+**Ours makes textures, fonts and glyph tables** (fonts: [texts.md](texts.md)), **models and their animations** ([models.md](models.md)). A shader gets
+the resource with its bytes. The other three are refused, named on stderr and counted
 (`graphics_refused()`), so that nothing takes them for loaded. Code that gets a null here has to do without, as when the file is missing.
 With no maker set, the resource manager itself refuses all but shaders.
 

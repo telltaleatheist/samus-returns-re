@@ -47,6 +47,10 @@ class ShaderList {
     // asking loads the file once more, so whoever asks gives back once for each.
     Shader* ask(const std::string& name);                   // @ 0x001D514C
     void give_back(Shader* shader);                         // @ 0x00584004, its start, with 0x00193E68
+    // A model's material: `user` loads the shader's file and holds it, and the shader is kept by its name alone. drop() is
+    // the other half, once the user has given the file back.
+    void hold_for(resource::Resource& user, const std::string& name);   // the start of 0x0057A5D4
+    void drop(const std::string& name);                     // @ 0x00193E68: one use less, if there is one
     void destroy_unused();                                  // @ 0x00153B98: those nobody uses any more
     Shader* find(const StringId& name) const;               // @ 0x001D95E4
 
@@ -58,6 +62,8 @@ class ShaderList {
     Shader* add(const StringId& name, resource::Resource* file);   // @ 0x00193B78, for what load() answered
     std::string path_of(const std::string& name) const;     // @ 0x0019E2B8
     resource::Resource* load(const std::string& path);
+    bool read(const std::string& path, resource::Resource* file);
+    void drop(Shader* shader);
     void give_back(resource::Resource* file);
 
     file::Registry* devices_;

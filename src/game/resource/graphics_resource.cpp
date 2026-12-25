@@ -5,6 +5,9 @@
 #include <cstring>
 #include <string>
 
+#include "game/resource/model.h"
+#include "game/resource/model_file.h"
+
 namespace msr::resource {
 
 namespace {
@@ -95,6 +98,8 @@ FontFile::FontFile(GraphicsResource* resource) {
 
 GraphicsResource::GraphicsResource(file::FilePtr file, const StringId& name) : Resource(std::move(file), name), type_(graphics_type_of(bytes())) {}
 
+GraphicsResource::~GraphicsResource() = default;
+
 bool GraphicsResource::prepare(const StringId& name) {
     Resource::prepare(name);
     if (uses() == 1) {
@@ -104,8 +109,12 @@ bool GraphicsResource::prepare(const StringId& name) {
             font_file_ = std::make_unique<FontFile>(this);
         else if (type_ == GraphicsType::GlyphTable)
             glyph_table_ = std::make_unique<GlyphTable>(bytes());
+        else if (type_ == GraphicsType::Model)
+            model_ = std::make_unique<Model>(this, name);
+        else if (type_ == GraphicsType::ModelAnimation)
+            animation_ = std::make_unique<AnimationFile>(bytes());
     }
-    return texture_file_ || font_file_ || glyph_table_;
+    return texture_file_ || font_file_ || glyph_table_ || model_ || animation_;
 }
 
 bool GraphicsResource::release() {
@@ -114,6 +123,8 @@ bool GraphicsResource::release() {
         texture_file_.reset();
         font_file_.reset();
         glyph_table_.reset();
+        model_.reset();
+        animation_.reset();
     }
     return true;
 }
@@ -125,6 +136,8 @@ Resource* make_graphics_resource(file::FilePtr file, const StringId& name, uint8
         case GraphicsType::Texture:
         case GraphicsType::Font:
         case GraphicsType::GlyphTable:
+        case GraphicsType::Model:
+        case GraphicsType::ModelAnimation:
         case GraphicsType::None:
             return made.release();
         default:

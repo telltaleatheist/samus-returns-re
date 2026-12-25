@@ -52,6 +52,22 @@ void ShaderList::give_back(Shader* shader) {
     if (!shader)
         return;
     give_back(shader->m_resource);
+    drop(shader);
+}
+
+void ShaderList::hold_for(resource::Resource& user, const std::string& name) {
+    const std::string path = path_of(name);
+    resource::Resource* const file = user.hold(StringId(path.c_str()), resource::Group::Graphics, resource::kModelShader);
+    if (file && read(path, file))
+        add(StringId(name.c_str()), file);
+}
+
+void ShaderList::drop(const std::string& name) {
+    if (Shader* const shader = find(StringId(name.c_str())))
+        drop(shader);
+}
+
+void ShaderList::drop(Shader* shader) {
     if (--shader->m_uses != 0)
         return;
     const auto it = std::find_if(shaders_.begin(), shaders_.end(), [shader](const auto& one) { return one.second.get() == shader; });
@@ -82,18 +98,23 @@ std::string ShaderList::path_of(const std::string& name) const {
 // The resource manager holds the file, `read_` what we read in it. A file that can't be read counts as none.
 resource::Resource* ShaderList::load(const std::string& path) {
     resource::Resource* const file = resources_->load(StringId(path.c_str()), resource::Group::Graphics, resource::kShader);
-    if (!file || read_.contains(file->name()))
+    if (!file || read(path, file))
         return file;
+    give_back(file);
+    return nullptr;
+}
+
+bool ShaderList::read(const std::string& path, resource::Resource* file) {
+    if (read_.contains(file->name()))
+        return true;
     const size_t name = path.find_last_of('/') + 1;
     const file::Bytes bytes = file->bytes();
     std::unique_ptr<ShaderFile> read = ShaderFile::read(path.substr(name, path.find('.', name) - name), {bytes.begin(), bytes.end()});
-    if (!read) {
-        give_back(file);
-        return nullptr;
-    }
+    if (!read)
+        return false;
     read_[file->name()] = read.get();
     files_.push_back(std::move(read));
-    return file;
+    return true;
 }
 
 void ShaderList::give_back(resource::Resource* file) {

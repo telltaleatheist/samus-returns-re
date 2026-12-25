@@ -23,6 +23,7 @@ enum Kind : uint8_t {
     kTexture = 0x14,      // .bctex
     kParticles = 0x1A,    // .bcptl
     kModel = 0x1E,        // .bcmdl
+    kModelShader = 0x38,  // a shader that a model's material names
     kLookupTexture = 0x43,   // _lookup.bctex
 };
 uint8_t kind_of(const StringId& name, uint8_t asked);        // the start of 0x16C508
@@ -49,6 +50,7 @@ class Resource {
     // Loads one that this one holds until nobody uses this one any more.
     Resource* hold(const StringId& name, Group group, uint8_t kind);           // 0x51C1CC
 
+    ResourceManager& manager() const { return *manager_; }
     uint32_t name() const { return name_; }   // only the hash is kept
     int uses() const { return uses_; }
     uint8_t kind() const { return kind_; }

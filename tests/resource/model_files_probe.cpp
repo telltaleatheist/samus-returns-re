@@ -1,5 +1,6 @@
 // Our model and animation files on what tests/resource/model_files.py sends: a length and as many bytes. The answer is the same,
-// with a text in it that says what was read, or "damaged".
+// with a text in it that says what was read, or "damaged". Each file that isn't damaged is loaded as the game does too, without the
+// textures and shaders it names, and given back.
 #include <bit>
 #include <cstdarg>
 #include <cstdio>
@@ -7,6 +8,8 @@
 #include <memory>
 #include <string>
 
+#include "game/file/pack_manager.h"
+#include "game/resource/model.h"
 #include "game/resource/model_file.h"
 
 using namespace msr;
@@ -106,9 +109,37 @@ void say_animation(const AnimationFile& animation) {
     }
 }
 
+struct OneFile : file::Storage {
+    std::vector<uint8_t> data;
+    file::Status read(const std::string& path, std::vector<uint8_t>* out) override {
+        if (path != "one")
+            return file::Status::NotFound;
+        *out = data;
+        return file::Status::Ok;
+    }
+    file::Status size(const std::string&, uint64_t*) override { return file::Status::NotFound; }
+    file::Status write(const std::string&, const uint8_t*, size_t) override { return file::Status::NoSize; }
+};
+
+// Whether a load makes all there is to make.
+bool made(resource::ResourceManager& resources) {
+    auto* const one = static_cast<GraphicsResource*>(resources.load(StringId("one"), Group::Graphics, kPlain));
+    if (!one)
+        return false;
+    const Model* const model = one->model();
+    const bool good = model ? model->file().whole() && model->vertices().size() == model->file().vertices().size() && model->indices().size() == model->file().indices().size() &&
+                                  model->textures().size() == model->file().materials().size() && model->transforms().size() == model->file().transforms().size()
+                            : one->animation() && one->animation()->whole();
+    return resources.give_back(one) == 0 && good && resources.count() == 0;
+}
+
 }  // namespace
 
 int main() {
+    OneFile rom, save;
+    const auto files = file::start_files(&rom, &save);
+    const auto resources = start_resources(&files->devices);
+    resources->set_maker(Group::Graphics, make_graphics_resource);
     uint32_t size;
     while (std::fread(&size, 4, 1, stdin) == 1) {
         const std::unique_ptr<uint8_t[]> file(new uint8_t[size]);   // as long as it says: a sanitizer sees a read past it
@@ -122,6 +153,10 @@ int main() {
         } else {
             const AnimationFile animation(bytes);
             animation.whole() ? say_animation(animation) : say("damaged\n");
+        }
+        if (said != "damaged\n") {
+            rom.data.assign(file.get(), file.get() + size);
+            say("made %d\n", made(*resources));
         }
         const auto length = static_cast<uint32_t>(said.size());
         std::fwrite(&length, 4, 1, stdout);

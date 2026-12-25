@@ -34,6 +34,22 @@ each: the hash of the joint's name and nine offsets, for place, angles and scale
 the number 2, then the keys of 16 bytes (a frame, a value and two more numbers, the slopes by their look), or with no keys one value at +0x08.
 A track that isn't there is the constant 0, or 1 for a scale (0x7C7E6C, 0x7C7E78, 0x7C7E84).
 
+## What is made of a model when it is loaded (0x54F248)
+
+`src/game/resource/model.h`. The original puts what it makes into the file, ours into lists beside it.
+
+1. **Vertices and indices** get the renderer's own objects, which read the numbers where they lie in the file.
+2. **A folder is pushed for its textures**: the model's name up to the last slash, and `/textures/`. It is there until the materials are done.
+3. **Each material** (0x57A5D4) loads the shader it names, from `system/shd/`, or `error` for one that isn't there, and puts it in the list of shaders
+   by its bare name. Then its textures: each that has a name and settings is loaded, and where that fails
+   `system/engine/textures/debug.bctex`.
+4. **Each transform** becomes a matrix: scaled, then turned about x, y and z, then moved (0x1E49E4). The turn's sines come from a table of
+   256 rows with straight lines between them (0x6CA3AC); ours works out the same rows, bit for bit.
+5. **The animation of the same name**: the model's name up to its last dot, and `bcskla`. A model without one has none.
+
+The model's resource holds the shaders, textures and animation, so they are given back when its own last use is. Then the vertices and indices are freed, and
+each material's shader has one use less in the list (0x54F6F8). An animation is only read, nothing else is made of it.
+
 ## In the files, not read at play yet
 
 - **A material's settings** (+0x08 to +0x93, +0xAC to +0xFF) and a texture's (14 words) are kept as words. What each does shows where a material is

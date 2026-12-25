@@ -120,7 +120,7 @@ def original(data):
     uc.mem_write(FILE, data + bytes(64))
     uc.mem_write(THING, struct.pack("<4I", 0, FILE, 0, 0))
     call(0x54EA68 if data[:4] == b"MMDL" else 0x55095C, THING, 0, FILE)
-    return "\n".join(model() if data[:4] == b"MMDL" else animation()) + "\n"
+    return "\n".join(model() if data[:4] == b"MMDL" else animation()) + "\nmade 1\n"
 
 
 # --- drawn files -----------------------------------------------------------------------------------------------------------------
@@ -153,7 +153,8 @@ class Builder:
         return struct.unpack(f"<{count}I", self.rng.randbytes(4 * count))
 
 
-def drawn_model(rng):
+def drawn_model(rng, shaders=None, textures=None):
+    """With names for shaders and textures, one whose vertices, places and angles are such as can be used."""
     b = Builder(rng, bytes(0x30))
 
     def some(most, make):
@@ -173,9 +174,9 @@ def drawn_model(rng):
 
     def material():
         def texture():
-            name = b.text()
+            name = b.put(rng.choice(textures).encode() + b"\0") if textures and rng.random() < 0.8 else b.text() if not textures else 0
             return name, b.words(0, *b.any(14)) if name and rng.random() < 0.9 else 0
-        return b.words(b.text(), b.text(), *b.any(35), *(v for _ in range(3) for v in texture()), *b.any(21), b.text(), *b.any(4))
+        return b.words(b.text(), b.put(rng.choice(shaders).encode() + b"\0") if shaders else b.text(), *b.any(35), *(v for _ in range(3) for v in texture()), *b.any(21), b.text(), *b.any(4))
 
     def curves(count):
         def curve():
@@ -183,8 +184,12 @@ def drawn_model(rng):
             return b.words(keys, 16, *b.any(3), b.put(rng.randbytes(16 * keys)) if keys else 0) if rng.random() < 0.8 else 0
         return b.words(*(curve() for _ in range(count))) if rng.random() < 0.8 else 0
 
+    def transform():
+        nine = struct.unpack("<9I", struct.pack("<9f", *(rng.uniform(-9, 9) for _ in range(9)))) if shaders else b.any(9)
+        return b.words(*nine, *(16 * [0]))
+
     lists = {0x08: some(3, vertices), 0x0C: some(4, indices), 0x14: some(3, material), 0x1C: some(3, lambda: b.words(b.text(), rng.randrange(2))),
-             0x20: some(5, lambda: b.words(*b.any(9), *(16 * [0])))}
+             0x20: some(5, transform)}
 
     def part():
         joints = b.any(rng.randrange(6))
@@ -251,21 +256,28 @@ def main():
 
     def compare(what, data):
         wanted, got = original(data), ask(data)
+        original_said[0] = wanted
         if got != wanted:
             pair = next(((w, g) for w, g in zip(wanted.split("\n"), got.split("\n")) if w != g), ("more lines", "fewer") if len(wanted) > len(got) else ("fewer", "more lines"))
             raise SystemExit(f"{what}:\n  the original: {pair[0]:.300}\n  ours:         {pair[1]:.300}")
 
     rng, counts = random.Random("model_files"), {b"MMDL": 0, b"MANM": 0}
-    real = sys.argv[1:] == ["real"]
+    real, shaders, original_said = sys.argv[1:] == ["real"], set(), [""]
     for data in of_the_dump() if real else [draw(rng) for draw in (drawn_model, drawn_animation) for _ in range(40)]:
         compare(f"{data[:4].decode()} number {counts[data[:4]]}", data)
+        shaders |= {line.split(",")[1] for line in original_said[0].split("\n") if line.startswith("material ")}
         counts[data[:4]] += 1
+    if real:
+        import packs
+        there = {name.strip("/") for name in packs.RomFs(os.environ["MSR_DUMP"]).files}
+        missing = [name for name in shaders if f"system/shd/{name}_ctr.bshdat" not in there]
+        print(f"{len(shaders)} shaders named, {len(missing)} of them missing")
     refused = 0
     for _ in range(0 if real else 300):
         refused += ask(damaged(rng, rng.choice((drawn_model, drawn_animation))(rng))) == "damaged\n"
     if not real and not 100 < refused < 300:
         raise SystemExit(f"{refused} of 300 damaged files refused")
-    print(f"{counts[b'MMDL']} models and {counts[b'MANM']} animations read as the original does" + (f"; {refused} of 300 spoiled ones refused, the rest read" if not real else ""))
+    print(f"{counts[b'MMDL']} models and {counts[b'MANM']} animations read as the original does, and made" + (f"; {refused} of 300 spoiled ones refused, the rest read" if not real else ""))
 
 
 if __name__ == "__main__":

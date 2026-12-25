@@ -1,4 +1,4 @@
-// What the renderer makes of a loaded file: a texture, a font or a glyph table so far. docs/resources.md, "Graphics resources".
+// What the renderer makes of a loaded file: a texture, a font, a glyph table, a model or its animation so far. docs/resources.md, "Graphics resources".
 #pragma once
 #include <memory>
 #include <unordered_map>
@@ -8,6 +8,9 @@
 #include "game/resource/resource_manager.h"
 
 namespace msr::resource {
+
+class AnimationFile;
+class Model;
 
 // By the file's first four letters, in the original's numbers.
 enum class GraphicsType : uint8_t {
@@ -103,6 +106,8 @@ class GraphicsResource : public Resource {
  public:
     GraphicsResource(file::FilePtr file, const StringId& name);   // 0x171F58
 
+    ~GraphicsResource() override;
+
     bool prepare(const StringId& name) override;                  // 0x54D9F8
     bool release() override;                                      // 0x54D8FC
 
@@ -110,11 +115,15 @@ class GraphicsResource : public Resource {
     const TextureFile* texture_file() const { return texture_file_.get(); }
     const FontFile* font_file() const { return font_file_.get(); }
     const GlyphTable* glyph_table() const { return glyph_table_.get(); }
+    const Model* model() const { return model_.get(); }
+    const AnimationFile* animation() const { return animation_.get(); }   // a model's
 
  private:
     std::unique_ptr<TextureFile> texture_file_;   // +0x30, the one for its type
     std::unique_ptr<FontFile> font_file_;
     std::unique_ptr<GlyphTable> glyph_table_;
+    std::unique_ptr<Model> model_;
+    std::unique_ptr<AnimationFile> animation_;
     GraphicsType type_;                           // +0x34
 };
 
