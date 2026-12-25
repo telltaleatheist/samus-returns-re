@@ -43,7 +43,7 @@ void turn_off_player_input() {}
 bool scenario_needs_no_restart(const String&) { return true; }
 void show_loading_screen() {}
 void load_scenario(const ScenarioRequest&) {}
-void add_and_delete_entities() {}
+void add_and_delete_entities() { g_game->m_entities.settle(); }
 void step_save_thread(float) {}
 void finish_save_or_load() {}
 float sound_volume(SoundGroup) { return 1.0f; }

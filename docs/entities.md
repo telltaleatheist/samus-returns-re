@@ -2,7 +2,7 @@
 
 Every creature, door, item and shot is an *entity* (class `CEntity`, 0x1C8 bytes, 0x1E9910). It does nothing by itself: what it does is in its *parts*,
 each an object of a class derived from `CComponent` (0x30 bytes, 0x24982C). Its actor file ([actor-files.md](actor-files.md)) names the parts and what each is told.
-Ours is `src/game/world/entity.h` and `component.h`. *Metroid: Samus Returns*, USA v0; addresses are in the decompressed `code.bin`.
+Ours is `src/game/world/entity.h`, `component.h` and, for the lists, `entity_lists.h`. *Metroid: Samus Returns*, USA v0; addresses are in the decompressed `code.bin`.
 
 ## Making one
 
@@ -21,7 +21,7 @@ Ours is `src/game/world/entity.h` and `component.h`. *Metroid: Samus Returns*, U
 
 | flag | |
 |---|---|
-| 0x02 | goes in the game object's list of entities at +0x214 (0x1A4C24) |
+| 0x02 | goes in the game object's lists, before it gets its parts (0x1A4C24) |
 | 0x04 | step 6 is done |
 | 0x08 | one that is ready in the store at `*0x76F270` is taken, if there is one |
 | 0x10 | kept at +0x118; what it is for: not checked |
@@ -31,6 +31,49 @@ Ours is `src/game/world/entity.h` and `component.h`. *Metroid: Samus Returns*, U
 
 **In play or not.** An entity that is turned on, but waits for its group, tells its parts nothing. A part is in effect when it is itself enabled (+0x18), its entity is turned on
 (+0x1C4), and that entity is in play (0x5E3C98). Turning the entity, or enabling a part of one that is on and in play, calls +0x58 or +0x5C of the part.
+
+## Where it stands
+
+`put_at` (0x1D73E0) and `face` (0x1D7200) change it at once, whatever the difference. A new entity is put at 0, 0, 0 and faces 0, 0, 0 as its last step, so its parts are told that too.
+`put_at` can be asked to let the movement part correct the place first (its table's +0x9C); what it chooses by: not checked. If only the matrix was known, `face` takes the scale from it
+before the matrix is dropped (0x1ECA0C).
+
+The original then writes into the parts at hand from outside, in this order. Ours tells each part (`placed`, `turned`), and what it does then belongs to that part when it is ported:
+
+| part | placed | turned |
+|---|---|---|
+| movement | its table's +0xB0 is called | the angles at +0x74; at +0x48 the way it faces: 1, 0, 0 when the angle around y is above 0, else -1, 0, 0 |
+| AI's navigation | | gets an event of kind 5 with the same 1 or -1 (0x1E2360) |
+| interpolation | the place at +0x30 | the angles at +0x3C |
+| the player's interpolation | | the angles at +0x3C |
+| model updater | its object at +0x30 is moved (0x1733B0) | and turned (0x173384) |
+| collision | 0x14B368, with 1 | |
+| animation | | 0 at +0xAC, then 0x163DE0 |
+
+When it is the player who is placed, the object at `*0x76F228` goes through entities that have an AI (0x15CF18). Not ported.
+
+## The lists
+
+The game object holds them; ours are `EntityLists`, its `m_entities`.
+
+| offset | what |
+|---|---|
+| +0x018 | those that take steps, each with the name it had when it was added |
+| +0x034 | who steps the enemies; the list of them is at +0x3C. They are in the one above too, but their +0xE9 keeps them out of its step |
+| +0x0D4 | those whose actor file says so (its +0xE4): never stepped, but for one step of 0 seconds for the model part when they come |
+| +0x194 | those to be deleted (0x18002C). Not ported |
+| +0x1D4 | those that leave, as handles |
+| +0x214 | those that come |
+
+**Once a step** (0x116338) those that leave are taken out (0x12F50C), and those that come are put in (0x1300D4), where each new one's parts are told `BeginPlay`. So an entity is in play from the next step on.
+In a table the last one takes the place of the one taken out, and with it its turn in the step.
+
+**A name of its own** (0x1E10B8). While something has the name, it is cut at its last `_` and gets the next number: a second `door` becomes `door_1`, and a second `door_left` becomes `door_1` too.
+
+**Found by name** (0x1C5E0C): among the first and the third list, unless one of that name leaves. Flag 0x04 looks among those that come too, 0x08 finds those that leave too, 0x02 looks in the scenario (0x1BB540).
+A table is searched by the name an entity came with, so one that a script renamed is found by its old name, and isn't taken out when it leaves. Whether a script of the game renames one: not checked.
+
+A handle is null once its entity is gone (+0x124, 0x1EEBD4).
 
 ## Calls by name
 
@@ -64,20 +107,19 @@ never one of those at hand, and code for a ported component can't take it for on
 
 ## `CComponent`'s table
 
-At 0x6CBB28. Ours has those that ported code calls: +0x14 to +0x30, +0x58, +0x5C and +0x6C. The others:
+At 0x6CBB28. Ours has those that ported code calls: +0x14 to +0x30, +0x54 to +0x5C and +0x6C. The others:
 
 | | |
 |---|---|
 | +0x34 | takes the order and the interval from the settings again (0x2498D0); +0x3C calls it |
-| +0x54 | keeps the time given at +0x20 and clears +0x25 (0x2499C8) |
 | +0x70 | given what the script's `SetVisible` was (0x5926A0); nothing in `CComponent` itself |
 | +0x38, +0x40 to +0x50, +0x60 to +0x68, +0x74 | nothing in `CComponent`; what they are for: not checked |
 
 ## Not ported yet
 
-- **Where it stands:** 0x1D73E0 and 0x1D7200, which tell the parts too. A new entity is at 0, 0, 0 without them; its parts aren't told.
-- **Its name made one of its own** by a number after it (0x1E10B8), the lists it is in, and finding it by name.
-- Flags 0x02, 0x08 and 0x40.
+- **The step** of the entities, the scenario's lists, and deleting one (0x18002C, 0x14428C).
+- Flags 0x08 and 0x40; flag 0x02 of finding.
+- An actor file with +0x116 set gives its entities to the object at `*0x76F320` as they come (0x183958).
 - **The sounds that the actor file lists**, which are loaded after the calls (0x1B1A7C).
 - **What scripts see:** `CEntity` isn't in the class table. Its fields and functions need where it stands, the cameras and the game object's lists.
 - Dropping an actor file that nobody uses anymore (0x184250).
@@ -86,7 +128,8 @@ At 0x6CBB28. Ours has those that ported code calls: +0x14 to +0x30, +0x58, +0x5C
 
 - `entities`: drawn actor files, through 0x18451C and 0x1A8290. Each component is a double on both sides: it has the class, the parent and the functions of the original's, says what it is
   asked, and does what `CComponent` does. Compared are what is asked of whom, in order and with the arguments; the parts, the pointers and the numbers; then the same as the entity
-  and its parts are turned on and off, asked, and dropped. The same files are then made without the doubles: each part is an empty one.
-- `entities_real`: the same with the cartridge's 400 files, 2,784 parts.
+  and its parts are turned on and off, asked, put somewhere, turned there, and dropped. The same files are then made without the doubles: each part is an empty one.
+- `entity_lists`: entities of drawn files and names, made, added, taken out, renamed, deleted and looked for, and the lists settled now and then. The original's lists are its own.
+- `entities_real`: the same as the first with the cartridge's 400 files, 2,784 parts.
 
 What the single components do, and their own fields, isn't in them.

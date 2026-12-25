@@ -1626,7 +1626,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0012D5AC	320	12			engine	weak	related code 1.00, strength 2.8: callers, shared data			
 0012D6EC	232	12			unknown	none	no evidence			
 0012D7D4	232	12			unknown	none	no evidence			
-0012D8BC	368	4			engine	weak	related code 1.00, strength 1.5: callers			
+0012D8BC	368	4			engine	weak	related code 1.00, strength 1.5: callers	src/game/world/entity_lists.h EntityTable	entity_lists	
 0012DA2C	372	4			engine	weak	related code 0.77, strength 0.9: callers	src/game/engine/game_object.cpp GameObject::add_blackboard_section	script_calls	
 0012DBA0	212	8			unknown	none	no evidence			
 0012DC74	48				unknown	none	no evidence			
@@ -1661,12 +1661,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0012F2F4	8				unknown	none	no evidence			0012F2FC
 0012F2FC	496	8			unknown	none	no evidence			
 0012F4EC	32				world	weak	related code 1.00, strength 1.8: callers, neighbors			
-0012F50C	700	4			unknown	none	no evidence			
+0012F50C	700	4			unknown	none	no evidence	src/game/world/entity_lists.cpp take_out	entity_lists	
 0012F7C8	44				unknown	none	no evidence	src/game/engine/game_object.cpp	game_ask_for_mode_0012F7C8 game_step_0010C688 game_change_mode_001302DC	
 0012F7F4	508	76			unknown	none	no evidence			
 0012F9F0	1752	208			world	high	read: starts a scenario			
 001300C8	12				unknown	none	no evidence	src/game/engine/game_object.cpp		
-001300D4	520	8			world	weak	related code 0.62, strength 0.8: neighbors			
+001300D4	520	8			world	weak	related code 0.62, strength 0.8: neighbors	src/game/world/entity_lists.cpp take_in	entity_lists	
 001302DC	360	44			unknown	none	no evidence	src/game/engine/game_object.cpp	game_change_mode_001302DC game_step_0010C688	
 00130444	548	68			world	weak	related code 0.69, strength 2.2: callers, neighbors			
 00130668	296	8			unknown	none	no evidence			
@@ -1991,9 +1991,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0014DD78	432	28		845	world	high	file 845: reads its variable 00757FAC			
 0014DF28	76	4			world	weak	related code 0.62, strength 1.0: neighbors			
 0014DF74	188	8			world	weak	related code 0.75, strength 2.0: callers, neighbors			
-0014E030	496				unknown	none	no evidence			
+0014E030	496				unknown	none	no evidence	src/game/world/entity_lists.cpp take_out	entity_lists	
 0014E220	120				unknown	none	no evidence			
-0014E298	136				unknown	none	no evidence			
+0014E298	136				unknown	none	no evidence	src/game/world/entity_lists.cpp take_in	entity_lists	
 0014E320	696				unknown	none	no evidence	src/game/script/delayed_calls.cpp	script_calls	
 0014E5D8	348	20		959	sdk	high	file 959: reads its variable 0079CD98			
 0014E734	352	8			sdk	high	same code as A Link Between Worlds 0010EC5C			
@@ -2188,7 +2188,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00156B00	100	4			graphics-engine	weak	related code 1.00, strength 1.8: callers, neighbors			
 00156B64	84				unknown	none	no evidence			
 00156BB8	68				world	weak	related code 0.88, strength 1.5: callers			
-00156BFC	80				gui	weak	related code 0.68, strength 0.9: callers			
+00156BFC	80				gui	weak	related code 0.68, strength 0.9: callers	src/game/world/entity.cpp begin_play	entity_lists	
 00156C4C	92	8			world	weak	related code 1.00, strength 1.5: callers			
 00156CA8	1076	36			unknown	none	no evidence			
 001570DC	28				unknown	none	no evidence			
@@ -2257,7 +2257,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0015AEA8	264	12			unknown	none	no evidence			
 0015AFB0	216	4			samus	weak	related code 0.77, strength 0.9: callers			
 0015B088	196				unknown	none	no evidence			
-0015B14C	468	4			unknown	none	no evidence			
+0015B14C	468	4			unknown	none	no evidence	src/game/world/entity_lists.cpp add	entity_lists	
 0015B320	4				world	weak	related code 0.86, strength 1.5: callers			
 0015B324	88				unknown	none	no evidence			
 0015B37C	240				unknown	none	no evidence	src/game/base/sort.h	widgets_sorted_0015B37C	
@@ -3252,14 +3252,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A4C00	12	4	returns constant	900	enemies	high	file 900: reads its variable 0079A674			
 001A4C0C	12	4	returns constant	117	graphics-engine	high	file 117: reads its variable 0077A0A8			
 001A4C18	12	4	returns constant	913	graphics-engine	high	file 913: reads its variable 0079AEA8			
-001A4C24	268				unknown	none	no evidence	src/game/world/entity.cpp make_entity	entities entities_real	
+001A4C24	268				unknown	none	no evidence	src/game/world/entity.cpp make_entity	entities entities_real entity_lists	
 001A4D30	24				unknown	none	no evidence			
-001A4D48	516				world	weak	related code 0.76, strength 1.7: callers, neighbors			
+001A4D48	516				world	weak	related code 0.76, strength 1.7: callers, neighbors	src/game/world/entity_lists.cpp remove	entity_lists	
 001A4F4C	908	136			unknown	none	no evidence			
 001A52D8	228	8			unknown	none	no evidence			
 001A53BC	228				world	likely	called only by 001668C8 and what it calls			
 001A54A0	136	8			unknown	none	no evidence			
-001A5528	224				unknown	none	no evidence			
+001A5528	224				unknown	none	no evidence	src/game/world/entity_lists.cpp stay	entity_lists	
 001A5608	76				unknown	none	no evidence	src/game/engine/game_object.cpp		
 001A5654	16				unknown	none	no evidence			
 001A5664	172	4			unknown	none	no evidence			
@@ -3299,7 +3299,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A7AE4	12	4	returns constant	128	samus	high	file 128: reads its variable 0077A658			
 001A7AF0	72				unknown	none	no evidence			
 001A7B38	1880	168			engine	high	read: finds the file of a character class	src/game/world/actor_classes.cpp ActorClasses::path_of	actor_files	
-001A8290	1612	44			engine	high	read: makes an entity from its actor file	src/game/world/entity.cpp make_entity	entities entities_real	
+001A8290	1612	44			engine	high	read: makes an entity from its actor file	src/game/world/entity.cpp make_entity	entities entities_real entity_lists	
 001A88DC	12	4	returns constant	907	engine	high	file 907: reads its variable 0079AA48			
 001A88E8	12	4	returns constant	899	world	high	file 899: reads its variable 0079A580			
 001A88F4	12	4	returns constant	905	enemies	high	file 905: reads its variable 0079A930			
@@ -3628,7 +3628,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001BD3E0	12				unknown	none	no evidence			
 001BD3EC	108				gui	weak	related code 0.64, strength 0.9: callers			
 001BD458	32				graphics-engine	weak	related code 0.75, strength 1.5: callers	src/game/graphics/world_drawer.cpp	world_drawer_draws_00590608	
-001BD478	92				unknown	none	no evidence			
+001BD478	92				unknown	none	no evidence	src/game/world/entity_lists.cpp free_name	entity_lists	
 001BD4D4	40				unknown	none	no evidence			
 001BD4FC	48	4			unknown	none	no evidence	src/game/engine/game_clock.cpp	clock_seconds_since_start_001BD4FC	
 001BD52C	88	8			bosses	weak	related code 0.60, strength 1.5: callers			
@@ -3718,7 +3718,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001C2FB0	340	4			game-sound	likely	called only by 001657E0 and what it calls			
 001C3104	4				unknown	none	no evidence			
 001C3108	4				unknown	none	no evidence			
-001C310C	88				unknown	none	no evidence			
+001C310C	88				unknown	none	no evidence	src/game/world/entity.h EntityHandle	entity_lists	
 001C3164	468	8			unknown	none	no evidence			
 001C3338	92				unknown	none	no evidence			
 001C3394	52				unknown	none	no evidence	src/game/math/matrix.cpp	settle_sprite_005DF478 settle_text_005DF5A0	
@@ -3757,9 +3757,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001C5B80	108				unknown	none	no evidence			
 001C5BEC	84				bosses	weak	related code 1.00, strength 1.8: callers			001C5C40
 001C5C40	168				unknown	none	no evidence			
-001C5CE8	188				world	weak	related code 0.88, strength 1.6: callers, neighbors			
+001C5CE8	188				world	weak	related code 0.88, strength 1.6: callers, neighbors	src/game/world/entity_lists.cpp add	entity_lists	
 001C5DA4	104	20			unknown	none	no evidence			
-001C5E0C	424	4			unknown	none	no evidence			
+001C5E0C	424	4			unknown	none	no evidence	src/game/world/entity_lists.cpp find	entity_lists	
 001C5FB4	108				engine	weak	related code 0.75, strength 1.5: callers	src/game/reflection/class_table.h	class_by_name_001C5FB4	
 001C6020	192				unknown	none	no evidence	src/game/world/component.cpp call_function	script_calls entities entities_real	
 001C60E0	1764	36		1108	world	high	file 1108: reads its variable 007C4DA0			
@@ -4012,9 +4012,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D6A00	2000	104			unknown	none	no evidence	src/game/world/entity.cpp find_ways	entities entities_real	
 001D71D0	28				unknown	none	no evidence			001D71EC
 001D71EC	20	4			unknown	none	no evidence			
-001D7200	468	16			unknown	none	no evidence			
+001D7200	468	16			unknown	none	no evidence	src/game/world/entity.cpp face	entities entities_real	
 001D73D4	12				unknown	none	no evidence			001D73E0
-001D73E0	304	12			unknown	none	no evidence			
+001D73E0	304	12			unknown	none	no evidence	src/game/world/entity.cpp put_at	entities entities_real	
 001D7510	112				unknown	none	no evidence			
 001D7580	436	12			unknown	none	no evidence			
 001D7734	152	16			unknown	none	no evidence			
@@ -4055,7 +4055,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D9198	60				unknown	none	no evidence	src/game/graphics/model_in_pass.cpp largest	model_is_scaled_0057E4C4	
 001D91D4	168				unknown	none	no evidence	src/game/graphics/object_place.cpp	picture_step_0057F51C	
 001D927C	124	4			unknown	none	no evidence			
-001D92F8	156				unknown	none	no evidence			
+001D92F8	156				unknown	none	no evidence	src/game/world/entity_lists.cpp free_name	entity_lists	
 001D9394	72	8			unknown	none	no evidence	src/game/resource/resource_manager.cpp	resource_requests	
 001D93DC	240				unknown	none	no evidence			
 001D94CC	280				unknown	none	no evidence	src/game/graphics/shader_file.cpp	shader_files	
@@ -4080,7 +4080,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D9CC0	60	4			unknown	none	no evidence	src/game/graphics/bounds.cpp	scene_models scene_models_real	
 001D9CFC	300				unknown	none	no evidence			
 001D9E28	84				collision	weak	related code 0.66, strength 0.9: callers			
-001D9E7C	16				unknown	none	no evidence			
+001D9E7C	16				unknown	none	no evidence	src/game/graphics/object_place.h place		
 001D9E8C	168	4			unknown	none	no evidence			
 001D9F34	20	4			unknown	none	no evidence			
 001D9F48	28				gui	weak	related code 0.68, strength 2.1: callers			
@@ -4148,7 +4148,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E0858	352				unknown	none	no evidence			
 001E09B8	1148	56			unknown	none	no evidence			
 001E0E34	644	28			game-sound	weak	related code 0.69, strength 1.0: shared data			
-001E10B8	500	16			unknown	none	no evidence			
+001E10B8	500	16			unknown	none	no evidence	src/game/world/entity_lists.cpp free_name	entity_lists	
 001E12AC	452	16			unknown	none	no evidence			
 001E1470	360	4			samus	weak	related code 0.62, strength 1.0: callees			
 001E15D8	128				unknown	none	no evidence	src/game/reflection/class_table.h	class_by_text_001E15D8	
@@ -4318,7 +4318,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E9814	100	4			unknown	none	no evidence			
 001E9878	84				unknown	none	no evidence	src/game/world/entity.cpp part	entities entities_real	
 001E98CC	68				engine	weak	related code 0.69, strength 1.0: neighbors			
-001E9910	584	36		839	engine	high	class 00798904: constructor	src/game/world/entity.h CEntity	entities entities_real	
+001E9910	584	36		839	engine	high	class 00798904: constructor	src/game/world/entity.h CEntity	entities entities_real entity_lists	
 001E9B58	20				engine	weak	related code 0.69, strength 1.0: neighbors			
 001E9B6C	196	4			unknown	none	no evidence			
 001E9C30	160	4			unknown	none	no evidence			
@@ -4415,7 +4415,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001EE89C	280				unknown	none	no evidence	src/game/graphics/animation.cpp begin	animations animations_real	
 001EE9B4	400				unknown	none	no evidence	src/game/base/name_table.h	script_calls	
 001EEB44	144				unknown	none	no evidence			
-001EEBD4	156	4			unknown	none	no evidence			
+001EEBD4	156	4			unknown	none	no evidence	src/game/world/entity.h EntityHandle	entity_lists	
 001EEC70	92				unknown	none	no evidence			
 001EECCC	740				unknown	none	no evidence			
 001EEFB0	4				unknown	none	no evidence			
@@ -6005,7 +6005,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002499A8	4			881	engine	high	class 00799BBC: vtable			
 002499AC	24			881	engine	high	class 00799BBC: vtable	src/game/world/component.cpp set_trigger_params	entities entities_real	
 002499C4	4			906	enemies	high	class 0079A9BC: vtable			002499C8
-002499C8	16			881	engine	high	class 00799BBC: vtable			
+002499C8	16			881	engine	high	class 00799BBC: vtable	src/game/world/component.h step	entity_lists	
 002499D8	4			881	engine	high	class 00799BBC: vtable	src/game/world/component.h begin_play	entities entities_real	
 002499DC	48			881	engine	high	class 00799BBC: vtable	src/game/world/component.cpp take_settings	entities entities_real	
 00249A0C	4			881	engine	high	class 00799BBC: vtable	src/game/world/component.h turned_on	entities entities_real	
@@ -18028,7 +18028,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005933B0	48	4		839	engine	high	file 839: reads its variable 0075760C			
 005933E0	96			839	engine	high	file 839: between 005933B0 and 00593440			
 00593440	16			839	engine	high	class 00798904: vtable	src/game/world/entity.cpp ~CEntity	entities entities_real	
-00593450	728	20		839	engine	high	class 00798904: vtable	src/game/world/entity.cpp ~CEntity	entities entities_real	
+00593450	728	20		839	engine	high	class 00798904: vtable	src/game/world/entity.cpp ~CEntity	entities entities_real entity_lists	
 00593728	960	4			unknown	none	no evidence			
 00593AE8	100	4			enemies	weak	related code 0.67, strength 1.0: neighbors			
 00593B4C	4			901	enemies	high	class 0079A700: vtable			00593B50

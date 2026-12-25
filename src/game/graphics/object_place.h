@@ -14,6 +14,9 @@ struct ObjectPlace {
     bool turn_to(const Vector3& angles);   // inline at 0x0057F2F4, in radians
     bool scale_to(const Vector3& scale);   // inline at 0x0057E4C4
     void take_scale(const Vector3& scale) { m_scale = scale, m_known = (m_known & ~kMatrix) | kScale; }
+    void put_at(const Vector3& place);     // inline at 0x001D7434
+    void take_angles(const Vector3& angles);   // inline at 0x001D7208
+    Vector3 place() const { return {m_matrix.rows[0][3], m_matrix.rows[1][3], m_matrix.rows[2][3]}; }   // 0x001D9E7C
     // Nothing ported gives it a matrix of its own, from which the original takes the angles (0x001D9014) and the scale (0x001ECA0C).
     const Matrix& matrix();                // @ 0x001D91D4
 

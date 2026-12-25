@@ -1,5 +1,6 @@
-// Our entities on the requests of tests/world/entities.py, which has the original's side. stdin: a command to a line; stdout: what
+// Our entities on the requests of tests/world/entities.py and entity_lists.py, which have the original's side. stdin: a command to a line; stdout: what
 // each does. The components are doubles, each a class of its own that says what it is asked and leaves the rest to CComponent.
+#include <algorithm>
 #include <array>
 #include <bit>
 #include <cstdio>
@@ -17,6 +18,7 @@
 #include "game/tunables/samus_tunables.h"
 #include "game/world/actor_class_parts.h"
 #include "game/world/entity.h"
+#include "game/world/entity_lists.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -53,6 +55,13 @@ template <int I> class Double final : public CComponent {
     void begin_play() override { say("begin"), CComponent::begin_play(); }
     void turned_on() override { say("on"), CComponent::turned_on(); }
     void turned_off() override { say("off"), CComponent::turned_off(); }
+    void step(float delta) override { say("step"), CComponent::step(delta); }
+    void correct_place(Vector3& place) override {
+        say_at("correct", place);
+        if (place.x > 0) place = {place.y, place.z, place.x};
+    }
+    void placed(const Vector3& at) override { say_at("placed", at); }
+    void turned(const Vector3& angles) override { say_at("turned", angles); }
     int32_t call(FunctionCall& given) override {
         std::printf("call %s %s %s %s %d ", name(), settings->name.c_str(), given.part.c_str(), given.function.c_str(), given.m30);
         show_stream(given.arguments);
@@ -65,6 +74,7 @@ template <int I> class Double final : public CComponent {
  private:
     const char* name() const { return records[I].name; }
     void say(const char* what) const { std::printf("%s %s %s\n", what, name(), settings ? settings->name.c_str() : "-"); }
+    void say_at(const char* what, const Vector3& v) const { std::printf("%s %s %08x %08x %08x\n", what, name(), bits(v.x), bits(v.y), bits(v.z)); }
 };
 
 template <int F> void call_named(CTypedObject& object, MemoryStream& given) {
@@ -112,6 +122,32 @@ void show(const CEntity& e) {
     std::printf("\n");
 }
 
+std::vector<CEntity*> every;   // null once deleted
+void show(const EntityLists& lists) {
+    const auto place_of = [](const CEntity* entity) { return entity ? static_cast<int>(std::find(every.begin(), every.end(), entity) - every.begin()) : -1; };
+    std::printf("lists stepped");
+    for (uint32_t i = 0; i < lists.m_stepped.m_names.size(); ++i)
+        std::printf(" %s=%d", lists.m_stepped.m_names.begin()[i].c_str(), place_of(lists.m_stepped.m_entities.begin()[i]));
+    std::printf(" idle");
+    for (uint32_t i = 0; i < lists.m_idle.m_names.size(); ++i)
+        std::printf(" %s=%d", lists.m_idle.m_names.begin()[i].c_str(), place_of(lists.m_idle.m_entities.begin()[i]));
+    std::printf(" enemies");
+    for (const CEntity* const entity : lists.m_enemies) std::printf(" %d", place_of(entity));
+    std::printf(" leaving");
+    for (const EntityHandle& handle : lists.m_leaving) std::printf(" %d", place_of(handle.get()));
+    std::printf(" waiting");
+    for (const CEntity* const entity : lists.m_waiting) std::printf(" %d", place_of(entity));
+    std::printf(" marks");
+    for (const CEntity* const entity : every) entity ? std::printf(" %s:%d%d", entity->name.c_str(), entity->is_new, entity->steps_with_enemies) : std::printf(" -");
+    std::printf("\n");
+}
+
+Vector3 read_vector(std::istringstream& words) {
+    uint32_t w[3]{};
+    for (uint32_t& word : w) words >> std::hex >> word >> std::dec;
+    return {std::bit_cast<float>(w[0]), std::bit_cast<float>(w[1]), std::bit_cast<float>(w[2])};
+}
+
 }  // namespace
 
 namespace msr {
@@ -127,6 +163,7 @@ int main() {
     }
     lua::g_state = luaL_newstate();
     std::map<std::string, std::unique_ptr<CCharClass>> actors;
+    auto kept_lists = std::make_unique<EntityLists>();
     std::unique_ptr<CEntity> entity;
     std::string line;
     int doubles = 0;
@@ -134,6 +171,7 @@ int main() {
         std::istringstream words(line);
         std::string what, name, more;
         words >> what >> name;
+        EntityLists& lists = *kept_lists;
         if (what == "actor") {
             words >> more;
             std::vector<uint8_t> data;
@@ -167,8 +205,41 @@ int main() {
         } else if (what == "make") {
             int flags = 0;
             words >> more >> flags;
-            entity = make_entity(StringId(more.c_str()), actors.at(name).get(), static_cast<uint8_t>(flags));
+            entity.reset(make_entity(lists, more.c_str(), actors.at(name).get(), static_cast<uint8_t>(flags)));
             show(*entity);
+        } else if (what == "put" || what == "face") {   // `name`: whether its movement may correct it
+            const Vector3 given = read_vector(words);
+            what == "put" ? entity->put_at(given, name == "1") : entity->face(given);
+            show(*entity);
+        } else if (what == "matrix") {     // as if it had been given one, with its place
+            for (auto& row : entity->place.m_matrix.rows)
+                for (float& number : row) number = std::bit_cast<float>(static_cast<uint32_t>(std::stoul(name, nullptr, 16))), words >> name;
+            entity->place.m_known = ObjectPlace::kMatrix;
+        } else if (what == "fresh") {      // another game object
+            kept_lists = std::make_unique<EntityLists>();
+            every.clear();
+        } else if (what == "new") {
+            int flags = 0;
+            words >> flags >> more;
+            every.push_back(make_entity(lists, more.c_str(), actors.at(name).get(), static_cast<uint8_t>(flags)));
+            show(lists);
+        } else if (what == "find") {
+            int flags = 0;
+            words >> flags;
+            const CEntity* const found = lists.find(StringId(name == "-" ? "" : name.c_str()), static_cast<uint8_t>(flags));
+            std::printf("found %d\n", found ? static_cast<int>(std::find(every.begin(), every.end(), found) - every.begin()) : -1);
+        } else if (what == "settle") {
+            lists.settle();
+            show(lists);
+        } else if (what == "add" || what == "remove" || what == "delete" || what == "rename" || what == "going") {
+            CEntity*& one = every[static_cast<size_t>(std::stoi(name))];
+            words >> more;
+            if (what == "add") lists.add(one);
+            if (what == "remove") lists.remove(one);
+            if (what == "delete") delete one, one = nullptr;
+            if (what == "rename") one->name = StringId(more.c_str());
+            if (what == "going") one->is_going = more != "0", one->mE4 = more == "2";
+            show(lists);
         } else if (what == "group") {
             entity->group = name == "1" ? &table : nullptr;
         } else if (what == "turn") {

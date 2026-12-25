@@ -4,6 +4,7 @@
 #include "game/lua/script_garbage.h"
 #include "game/reflection/class_table.h"
 #include "game/tunables/samus_tunables.h"
+#include "game/world/entity_lists.h"
 
 namespace msr::game {
 namespace {
@@ -96,6 +97,7 @@ std::unique_ptr<CComponent> make_component(const StringId& component) {
 }  // namespace
 
 CEntity::~CEntity() {
+    if (link) *link = nullptr;
     while (!parts.empty()) {
         CComponent* const first = parts[0];
         for (CComponent*& way : ways)                    // @ 0x0020A184
@@ -157,6 +159,27 @@ void CEntity::pre_begin_play() {
     if (script) script->pre_begin_play();
 }
 
+void CEntity::begin_play() {
+    for (uint32_t i = 0; i < parts.size(); ++i) parts[i]->begin_play();
+    is_new = false;
+}
+
+void CEntity::put_at(Vector3 to, bool corrected) {
+    if (CComponent* const movement = way(Way::kMovement); movement && corrected) movement->correct_place(to);
+    place.put_at(to);
+    was_placed = true;
+    for (const Way told : {Way::kMovement, Way::kInterpolation, Way::kModelUpdater, Way::kCollision})
+        if (CComponent* const part = way(told)) part->placed(to);
+    // Left out: the player's place goes to the object at *0x0076F228, which then goes through entities that have an AI (0x0015CF18).
+}
+
+void CEntity::face(const Vector3& angles) {
+    place.take_angles(angles);
+    was_turned = true;
+    for (const Way told : {Way::kMovement, Way::kAINavigation, Way::kInterpolation, Way::kPlayerInterpolation, Way::kModelUpdater, Way::kAnimation})
+        if (CComponent* const part = way(told)) part->turned(angles);
+}
+
 void CEntity::turn(bool to_on) {
     if (on == to_on) return;
     on = to_on;
@@ -180,10 +203,11 @@ void CEntity::call(FunctionCall& given) {
     if (named && !call_function(*named, given.function, given.arguments)) named->call(given);
 }
 
-std::unique_ptr<CEntity> make_entity(const StringId& name, CCharClass* of, uint8_t flags) {
+CEntity* make_entity(EntityLists& lists, const char* name, CCharClass* of, uint8_t flags) {
     if (!of) return nullptr;
-    auto entity = std::make_unique<CEntity>();
-    entity->name = name;
+    auto* const entity = new CEntity;
+    entity->name = StringId(lists.free_name(name).c_str());
+    if (flags & kListed) lists.m_waiting.push_back(entity);
     entity->waits_for_group = flags & kWaitsForGroup;
     entity->m118 = flags & kFlag118;
     entity->use_class(*of);
@@ -204,7 +228,8 @@ std::unique_ptr<CEntity> make_entity(const StringId& name, CCharClass* of, uint8
     // Left out: the class's sounds are loaded here (0x001B1A7C).
     if (flags & kBeginsPlay) entity->pre_begin_play();
     if (!(flags & kStaysOff)) entity->turn(true);
-    // Left out: it is put at 0, 0, 0 and turned to 0, 0, 0, where it is already, which its parts are told (0x001D73E0, 0x001D7200).
+    entity->put_at({0, 0, 0});
+    entity->face({0, 0, 0});
     collect_script_garbage();
     return entity;
 }

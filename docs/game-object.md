@@ -31,14 +31,14 @@ Everything not named otherwise starts at 0, empty or "no name".
 | offset | what | from |
 |---|---|---|
 | +0x000 | a list, of entities (?) | 0x232DE8, `PrintGameEntities` |
-| +0x018 | entities stepped each step: an array with room for 256, count at +0x20 | 0x26DBD4, `GetEntities` |
-| +0x034 | one 0xA0-byte object stepped after the entities (?) | 0x125940, 0x3D7A0C, 0x14E220 |
+| +0x018 | entities stepped each step: an array with room for 256, count at +0x20 ([entities.md](entities.md), "The lists") | 0x26DBD4, `GetEntities` |
+| +0x034 | one 0xA0-byte object, stepped after the entities: the enemies | 0x125940, 0x3D7A0C, 0x14E220 |
 | +0x0D4 | a second array of 256 entities, not in the step's loop | 0x13313C, 0x26E0E8 |
 | +0x0F0, +0x0F4 | handles: the first and second player | `GetDefaultPlayer`, `GetSecondaryPlayer` |
 | +0x0F8 | handle: a third entity, shown in the player's place in 0x24FD90 | 0x24FD90, 0x130668 |
 | +0x0FC | handle: the player now. `GetPlayer`, 275 callers | 0x1A5654 |
 | +0x100 | what is kept about the player between scenarios (0x94 bytes) (?) | 0x115B40, 0x1437CC |
-| +0x194, +0x1D4, +0x214 | three pooled lists: (?); handles to delete; entities to add | 0x18002C; 0x1A5528; 0x1C5CE8 |
+| +0x194, +0x1D4, +0x214 | three pooled lists: entities to delete; handles of those to take out; entities to add | 0x18002C; 0x1A5528; 0x1C5CE8 |
 | +0x410 | handle: the camera entity, found again by 0x144CE8 when empty | 0x144CE8 |
 | +0x7B9 | entities' AI is on | `EnableAI`, 0x26CDA8 |
 | +0x17EC to +0x17F8 | handle and names the AI's tools and the camera's enemy use | `GetSelectedAI`, 0x26DAE0 |

@@ -13,6 +13,7 @@
 #include "game/engine/fades.h"
 #include "game/engine/game_modes.h"
 #include "game/input/input_listener.h"
+#include "game/world/entity_lists.h"
 
 namespace msr::script {
 struct SlowMotionValues;
@@ -66,12 +67,11 @@ class GameObject {
     static std::vector<GameMode*> s_modes;
 
     // +0x000 not kept, 24 bytes: a list, of entities (?), 0x232DE8
-    // +0x018 not kept, 28 bytes: the entities stepped each step, 0x12D8BC
-    // +0x034 not kept, 160 bytes: one object, stepped after them (?), 0x125940
-    // +0x0D4 not kept, 28 bytes: a second array of entities, 0x12D8BC
+    EntityLists m_entities;                    // +0x018, +0x03C, +0x0D4, +0x1D4, +0x214
+    // +0x034 not kept, 160 bytes: who steps the enemies, 0x125940; its list of them is in m_entities
     // +0x0F0 not kept, 16 bytes: handles of the first, second, a third and the present player, 0x1C310C
     // +0x100 not kept, 148 bytes: what is kept of the player between scenarios (?), 0x115B40
-    // +0x194 not kept, 192 bytes: three pooled lists, 0x15AEA8
+    // +0x194 not kept, 64 bytes: the entities to delete, 0x18002C
     String m_previous_mode{""};                // +0x254
     // +0x268 not kept, 24 bytes: the list of modes: s_modes
     GameMode* m_mode = nullptr;                // +0x280

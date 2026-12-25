@@ -232,6 +232,7 @@ add_library(msr_game STATIC
   src/game/collision/polygon_tests.cpp
   src/game/collision/shape.cpp
   src/game/collision/shape_tests.cpp
+  src/game/graphics/object_place.cpp
   src/game/world/actor_actions.cpp
   src/game/world/actor_class.cpp
   src/game/world/actor_class_parts.cpp
@@ -239,6 +240,7 @@ add_library(msr_game STATIC
   src/game/world/camera_shapes.cpp
   src/game/world/component.cpp
   src/game/world/entity.cpp
+  src/game/world/entity_lists.cpp
   src/game/world/husks.cpp
   src/game/world/level_shapes.cpp
   src/game/world/sub_areas.cpp)
@@ -284,7 +286,6 @@ add_library(msr_data STATIC
   src/game/graphics/model_object.cpp
   src/game/graphics/object_mesh.cpp
   src/game/graphics/picture_object.cpp
-  src/game/graphics/object_place.cpp
   src/game/graphics/shader_list.cpp
   src/game/graphics/skeleton.cpp
   src/game/text/font.cpp

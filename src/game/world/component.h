@@ -2,6 +2,7 @@
 #pragma once
 #include <cstdint>
 
+#include "game/math/matrix.h"
 #include "game/reflection/class.h"
 #include "game/world/actor_class.h"
 
@@ -31,11 +32,18 @@ class CComponent : public CTypedObject {
     virtual void set_trigger_params(MemoryStream& given);            // vtable +0x28. @ 0x002499AC
     virtual void pre_begin_play() {}                                 // vtable +0x2C. @ 0x002498C0
     virtual void begin_play() {}                                     // vtable +0x30. @ 0x002499D8
+    virtual void step(float delta) { m20 = delta, m25 = false; }     // vtable +0x54. @ 0x002499C8
     virtual void turned_on() {}                                      // vtable +0x58. @ 0x00249A0C
     virtual void turned_off() {}                                     // vtable +0x5C. @ 0x00249824
     // vtable +0x6C: a call by name that is none of the class's functions. 0: a number to read isn't there, 1: done,
     // 2: no such call. @ 0x00249A14
     virtual int32_t call(FunctionCall& given);
+
+    // Ours. Its entity is put somewhere or turned: the original does to each of the parts at hand what that needs, and ours leaves it to
+    // the part. docs/entities.md, "Where it stands".
+    virtual void correct_place(Vector3&) {}                          // of a movement: its vtable +0x9C
+    virtual void placed(const Vector3&) {}
+    virtual void turned(const Vector3&) {}
 
     bool enabled() const;                                            // and its entity is in play. @ 0x005E3C98
     void enable(bool on);                                            // @ 0x005E3CE4

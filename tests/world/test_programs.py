@@ -13,4 +13,5 @@ program("actor_files_real", **ACTORS, arguments=["real"], needs=["MSR_CODE_BIN",
 ENTITIES = dict(target="entities_probe", script="tests/world/entities.py")
 ENTITY_FILES = [*ACTOR_FILES, "tests/world/actor_files.py"]
 program("entities", **ENTITIES, needs=["MSR_CODE_BIN"], files=ENTITY_FILES)
+program("entity_lists", target="entities_probe", script="tests/world/entity_lists.py", needs=["MSR_CODE_BIN"], files=[*ENTITY_FILES, "tests/world/entities.py"])
 program("entities_real", **ENTITIES, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=ENTITY_FILES)

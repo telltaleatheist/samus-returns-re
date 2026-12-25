@@ -19,12 +19,16 @@ bool is_off(const Vector3& kept, const Vector3& given) {
 }  // namespace
 
 bool ObjectPlace::move_to(const Vector3& place) {
+    if (!is_off(this->place(), place)) return false;
+    put_at(place);
+    return true;
+}
+
+void ObjectPlace::put_at(const Vector3& place) {
     float(&rows)[4][4] = m_matrix.rows;
-    if (!is_off({rows[0][3], rows[1][3], rows[2][3]}, place)) return false;
     rows[0][3] = place.x;
     rows[1][3] = place.y;
     rows[2][3] = place.z;
-    return true;
 }
 
 bool ObjectPlace::turn_to(const Vector3& angles) {
@@ -32,6 +36,15 @@ bool ObjectPlace::turn_to(const Vector3& angles) {
     m_angles = angles;
     m_known = (m_known & ~kMatrix) | kAngles;
     return true;
+}
+
+void ObjectPlace::take_angles(const Vector3& angles) {
+    if (!(m_known & kScale) && m_known & kMatrix) {      // or the scale would be lost with the matrix
+        m_scale = scale_of(m_matrix);
+        m_known |= kScale;
+    }
+    m_angles = angles;
+    m_known = (m_known & ~kMatrix) | kAngles;
 }
 
 bool ObjectPlace::scale_to(const Vector3& scale) {
