@@ -197,6 +197,33 @@ void handed_on() {
     CHECK(r.rules.blend.color_write_mask == 0 && !r.rules.depth_stencil.enable_depth_write && r.rules.cull == SDL_GPU_CULLMODE_FRONT);
 }
 
+// A material's program: other inputs, a depth of its own, and normals.
+void materials() {
+    CHECK(find_program("mp_texmtl00_ctr") == Program::kTextured && find_program("mp_texadditivemtl00_ctr") == Program::kTextured);
+    CHECK(find_program("mp_texmtl00") == Program::kNone);
+    DrawSettings s = menu_settings();
+    const Draw d = kQuad.draw(s);
+    for (const int input : {0, 1, 3, 4, 5, 6, 7}) s.inputs[input] = {4, 3, nullptr, 0, 0, {float(input), 0, 0, 1}};
+    s.inputs[2].count = 0;   // the program has no 2
+    s.stages[0].color_sources[0] = 1;
+    same("a material", find_missing(s, d, Program::kTextured), 0);
+    for (const int input : {0, 1, 3, 4, 5, 6, 7}) {
+        DrawSettings less = s;
+        less.inputs[input].count = 0;
+        same("a material that lacks an input", find_missing(less, d, Program::kTextured), 1u << unsigned(Missing::kVertices));
+    }
+    s.depth_range = {false, -0.5f, 0.75f};
+    s.numbers.switches = 0x118;
+    const ShaderDraw r = make_shader_draw(s, d, Program::kTextured, 400);
+    CHECK(r.vertex.depth[1] == -0.5f && r.vertex.depth[2] == 0.75f && r.vertex.switches[0] == 0x118);
+    CHECK(r.vertices[0].inputs[7][0] == 7 && r.vertices[5].inputs[3][0] == 3);
+    s.depth_range.by_w = true;
+    same("depth by distance", find_missing(s, d, Program::kTextured), 1u << unsigned(Missing::kDepthByDistance));
+    s.stages[0].color_sources[0] = 0;
+    s.inputs[2] = s.inputs[1];
+    same("depth by distance of something flat", find_missing(s, d, Program::kFlat), 0);
+}
+
 // The same rules whatever lies between their fields; other rules when any one field differs.
 void rules_compared() {
     PixelRules a = {}, b = {};
@@ -270,6 +297,7 @@ int main(int, char** arguments) {
     programs_and_corners();
     named(arguments[1]);
     handed_on();
+    materials();
     rules_compared();
     stood_up();
     fits();

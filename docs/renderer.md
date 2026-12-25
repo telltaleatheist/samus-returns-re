@@ -11,14 +11,14 @@ not tried. How the original draws is in docs/graphics.md. Code: `src/platform/gf
 | `graphics_card` | the graphics card: pictures, textures, one draw, copies, reading back, PNG files |
 | `settings_renderer` | puts them together: the `Renderer` the game's code calls |
 | `game_window` | the two screens in one picture, and that picture in a window |
-| `shaders/` | the vertex programs, the color mixing and the lights |
+| `shaders/` | the vertex programs (the materials' in `materials.hlsli`), the color mixing and the lights |
 
 ## What isn't drawn yet
 
 A draw that asks for something ours doesn't have is left out whole, counted and named (`Missing`, and the `not_drawn` rows of `shared/strings.csv`), never drawn wrongly:
 vertex programs without one of ours, texture kinds other than flat, formats other than the six, a texture's smaller sizes with a bias, or down to one that isn't a multiple of 8, the lights' colors in a program without normals, more than eight lights, spotlights,
 shadows, bumps, geometry factors, light tables used in a way the game's files don't, dot products, the fourth texture, a
-stencil, blending by the smaller or larger value or by the constant's alpha, and depth written without a test. A
+stencil, blending by the smaller or larger value or by the constant's alpha, depth written without a test, and a model's depth counted by distance (`by_w`). A
 vertex program that has none of ours is counted by its name too. So is a draw whose indices lead past the bytes of its corners: it is refused before anything is read.
 `msr_native` prints the counts when the game ends.
 
@@ -141,8 +141,18 @@ Not looked at: a setting that lights both sides of a surface (`C3D_LightTwoSideD
 
 ## The game's vertex programs
 
-Written by hand from the originals' instructions, with the constants kept beside them in the shader files. Of 29, two are here: `shader_hud_ctr` (pictures and text) and
-`pp_mixer_ctr` (the effects over the scene). Everything they draw is flat, at depth `DepthRange::offset`.
+Written by hand from the originals' instructions, with the constants kept beside them in the shader files. Of 29, three are here: `shader_hud_ctr` (pictures and text),
+`pp_mixer_ctr` (the effects over the scene), and the one that `mp_texmtl00_ctr` and `mp_texadditivemtl00_ctr` share, instruction for instruction (materials with one texture).
+Everything the first two draw is flat, at depth `DepthRange::offset`.
+
+**A material's program** (`shaders/materials.hlsli`; `seen` is meant for the others too, which weren't compared with it yet): the corner is moved by its joints, the object, the camera and the projection. Switches 1 to 3 say how the
+joints work: number 0 for all, one for each corner, or three weighed against each other. Switch 4 is for normals, 8 for moving the texture.
+
+- **The normal's length counts z twice**, so the light falls as if the surface were turned: by up to about 5 degrees where it faces the eye, by more
+  at corners that face away. All 50 programs have the same two instructions. Ours does the same.
+- **Depth:** z over w is 0 at the nearest and -1 at the farthest; times `DepthRange::scale`, plus `offset`, it is the depth, 0 to 1. Ours cuts away what lies outside 0 to 1, the console what
+  lies outside -1 to 0 before that. They differ only with an offset, and then by as much as the offset.
+- **By distance** (`by_w`, which 0x58D224 sets when there is fog): not there yet. The depth then has to be worked out for each pixel, not for each corner.
 
 **Seen, 2026-12-24:** the title's logo and a line of text in one of the game's fonts, both read from a dump and drawn on both screens by the game's own flat pass. They are the right way up and not
 mirrored, with corners and texture places as the game makes them for a sprite (0x554BA0: two triangles, 0 2 1 and 1 2 3, of corners that go left to right, then down). Triangles that turn the other
@@ -162,5 +172,8 @@ of three sizes. Why isn't known.
 ## Tests
 
 - `texture_decoder` and `draw_rules` need no graphics card.
+- `model_at_rest` draws a model of the player's by the game's own code, without a window (`MSR_GPU_TESTS=1` and `MSR_DUMP`). It runs the original's program, from the player's shader file,
+  on the same corners (`original_program.h`), works out from that what each pixel should be, and compares: depth, texture places, color, normal and view; for the model as it is, with its
+  joints moved, and with the program's other switches. `MSR_PICTURES`, a folder, keeps the picture.
 - `settings_renderer` draws made-up settings on the computer's own card, without a window, and compares with values worked out from the rules above. It runs only with
   `MSR_GPU_TESTS=1`; without it the ledger says it can't run, which isn't a pass.

@@ -65,6 +65,7 @@ not_drawn.light_tables,"For the log. {count} is a number of pieces of the pictur
 not_drawn.stencil,"For the log. {count} is a number of pieces of the picture; one that is told here isn't drawn at all.","Not drawn yet, pieces with a stencil: {count}"
 not_drawn.blending,"For the log. {count} is a number of pieces of the picture; one that is told here isn't drawn at all.","Not drawn yet, pieces with a way of blending I don't have yet: {count}"
 not_drawn.depth_writes,"For the log. {count} is a number of pieces of the picture; one that is told here isn't drawn at all.","Not drawn yet, pieces that write depth without testing it: {count}"
+not_drawn.depth_by_distance,"For the log. {count} is a number of pieces of the picture; one that is told here isn't drawn at all.","Not drawn yet, pieces whose depth counts evenly with the distance: {count}"
 script.not_ported,"In the log, for each function of the game's that its scripts asked for and this program doesn't have yet. {name} is the function's name, {address} its place in the original.","The game's scripts asked for {name} ({address}), which isn't there yet, so nothing happened."
 script.load_failed,"In the log. {file} is one of the game's script files, {detail} the script language's own words, which may be empty.","The game's script {file} couldn't be loaded. {detail}"
 script.call_failed,"In the log. {name} is a function in one of the game's scripts, {detail} the script language's own words.","The game's script function {name} stopped with an error: {detail}"

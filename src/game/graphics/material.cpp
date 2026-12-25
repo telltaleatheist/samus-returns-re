@@ -57,10 +57,17 @@ Material::Material(const resource::Model& model, const resource::ModelMaterial& 
     take_texture_places();
 }
 
-// FIX (A): the original leaves the last material's settings in use when it frees them.
+// FIX (A): the original leaves the last material's settings in use when it frees them. And as the last ones told: new ones that come to lie where
+// they were would count as told already.
 Material::~Material() {
-    if (m_kept_textures && g_texture_changes.m_kept == m_kept_textures.get()) drop_kept_textures();
-    if (m_kept_state && g_draw_request.m_kept == m_kept_state.get()) drop_kept_state();
+    if (m_kept_textures) {
+        if (g_texture_changes.m_kept == m_kept_textures.get()) drop_kept_textures();
+        if (g_texture_changes.m_kept_told == m_kept_textures.get()) g_texture_changes.m_kept_told = nullptr;
+    }
+    if (m_kept_state) {
+        if (g_draw_request.m_kept == m_kept_state.get()) drop_kept_state();
+        if (g_draw_request.m_kept_told == m_kept_state.get()) g_draw_request.m_kept_told = nullptr;
+    }
 }
 Material::Material(Material&&) = default;
 

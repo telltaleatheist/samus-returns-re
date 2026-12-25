@@ -33,7 +33,10 @@ bool known_color_part(uint8_t part) { return part <= 5 || part == 8 || part == 9
 bool known_way_in(uint8_t by) { return by == 0 || by == 2 || by == 3; }
 constexpr float kTableScales[8] = {1, 2, 4, 8, 0, 0, 0.25f, 0.5f};
 
-bool hands_on_normals(Program program) { return program == Program::kTrial; }
+bool hands_on_normals(Program program) { return program == Program::kTrial || program == Program::kTextured; }
+
+// The inputs a program reads: a bit each.
+uint32_t inputs_read(Program program) { return program == Program::kTextured ? 0b011111011 : 0b111; }
 
 uint32_t index_at(const Draw& draw, uint32_t i) {
     const uint8_t* const from = static_cast<const uint8_t*>(draw.indices);
@@ -41,13 +44,15 @@ uint32_t index_at(const Draw& draw, uint32_t i) {
 }
 
 // Whether every corner the indices name lies inside the bytes each input has. The last corner needs its own numbers, not a whole stride.
-bool corners_known(const DrawSettings& s, const Draw& draw) {
+bool corners_known(const DrawSettings& s, const Draw& draw, Program program) {
     if (!draw.indices || draw.count % 3 != 0)
         return false;
     uint32_t last = 0;
     for (uint32_t i = 0; i < draw.count; ++i)
         last = std::max(last, index_at(draw, i));
     for (int k = 0; k < kProgramInputs; ++k) {
+        if (!(inputs_read(program) >> k & 1))
+            continue;
         const VertexInput& in = s.inputs[k];
         if (in.count < 1 || in.count > 4 || in.type > 3)
             return false;
@@ -199,7 +204,7 @@ const char* message_key(Missing missing) {
         "not_drawn.program", "not_drawn.vertices", "not_drawn.texture_kind", "not_drawn.texture_format", "not_drawn.texture_off",
         "not_drawn.smaller_sizes", "not_drawn.light_colors", "not_drawn.mixing",
         "not_drawn.too_many_lights", "not_drawn.spot_lights", "not_drawn.light_shadows", "not_drawn.bumps", "not_drawn.geometry_factors", "not_drawn.light_tables",
-        "not_drawn.stencil", "not_drawn.blending", "not_drawn.depth_writes"};
+        "not_drawn.stencil", "not_drawn.blending", "not_drawn.depth_writes", "not_drawn.depth_by_distance"};
     static_assert(std::size(kKeys) == size_t(Missing::kCount));
     return kKeys[size_t(missing)];
 }
@@ -226,6 +231,8 @@ Program find_program(const char* name) {
         return Program::kFlat;
     if (name && !std::strcmp(name, "pp_mixer_ctr"))
         return Program::kMixing;
+    if (name && (!std::strcmp(name, "mp_texmtl00_ctr") || !std::strcmp(name, "mp_texadditivemtl00_ctr")))   // the same instructions
+        return Program::kTextured;
     return Program::kNone;
 }
 
@@ -233,7 +240,7 @@ uint32_t find_missing(const DrawSettings& s, const Draw& draw, Program program) 
     uint32_t found = 0;
     const auto miss = [&](Missing m, bool when) { found |= uint32_t(when) << unsigned(m); };
     miss(Missing::kProgram, program == Program::kNone);
-    miss(Missing::kVertices, !corners_known(s, draw));
+    miss(Missing::kVertices, !corners_known(s, draw, program));
     for (int i = 0; i < 3; ++i) {
         if (!(textures_read(s) >> i & 1))
             continue;
@@ -277,6 +284,7 @@ uint32_t find_missing(const DrawSettings& s, const Draw& draw, Program program) 
     miss(Missing::kStencil, s.stencil.on);
     const Blend& b = s.blend;
     miss(Missing::kBlending, b.color_equation > 2 || b.alpha_equation > 2 || std::max({b.color_source, b.alpha_source, b.color_target, b.alpha_target}) > 11);
+    miss(Missing::kDepthByDistance, program == Program::kTextured && s.depth_range.by_w);
     miss(Missing::kDepthWrites, !s.depth.test && s.depth.write && s.target_writes.depth);
     return found;
 }
@@ -297,6 +305,9 @@ ShaderDraw make_shader_draw(const DrawSettings& s, const Draw& draw, Program pro
     }
     std::memcpy(out.vertex.rows, s.numbers.rows, sizeof out.vertex.rows);
     out.vertex.depth[0] = std::clamp(s.depth_range.offset, 0.0f, 1.0f);   // everything flat is at z 0
+    out.vertex.depth[1] = s.depth_range.scale;
+    out.vertex.depth[2] = s.depth_range.offset;
+    out.vertex.switches[0] = s.numbers.switches;
     out.pixel = make_pixel_numbers(s);
     if (takes_light(s))
         set_lights(s.lighting, out.light_tables, out.lights);
@@ -304,6 +315,8 @@ ShaderDraw make_shader_draw(const DrawSettings& s, const Draw& draw, Program pro
     for (uint32_t i = 0; i < draw.count; ++i) {
         const uint32_t index = index_at(draw, i);
         for (int k = 0; k < kProgramInputs; ++k) {
+            if (!(inputs_read(program) >> k & 1))
+                continue;
             float* const to = out.vertices[i].inputs[k];
             const VertexInput& in = s.inputs[k];
             if (!in.data) {

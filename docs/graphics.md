@@ -183,7 +183,10 @@ light, the constant colors if one takes them, whether light falls on it, and how
 - **An object without a chosen node** draws all its nodes, the last one first (0x58D8A4).
 
 **What the player's models use** (counted over all of them): 41 shaders in 5,773 materials. 462 materials are drawn without light. 130 models have a single mesh and only the shader `mp_texmtl00` without light, the
-simplest there are. `mp_texmtl00` and `mp_texadditivemtl00` share one vertex program: 63 instructions after the shared start.
+simplest there are. `mp_texmtl00` and `mp_texadditivemtl00` share one vertex program: 63 instructions after the shared start. Ours is there ([renderer.md](renderer.md), "The game's vertex programs"), and the first
+picture of a model is drawn with it (MSR-81, 2026-12-24).
+
+**At rest a bent mesh lies about its own shift,** not where its first joint is: its joints' matrices say how far they have moved, and that is not at all. How an animation puts it in its place: not checked.
 
 ## Pictures and text
 
@@ -425,7 +428,7 @@ Sizes are own code that start-up reaches, with no overlap. "ALBW" is SDK code wi
 | 5 | Flat passes: pictures and text on both screens. **The first menu picture**, once the menus' own code runs | 16, and 2 ALBW | 3, 4 |
 | 6 | The renderer: one light with its tables, fog, smaller texture sizes, texture border | ours | 1 |
 | 7 | Models: visibility, lights, sorting, materials, meshes | 24 | 3, 6 |
-| 8 | The 27 other vertex programs, on the shared start | 1,987 instructions | 4 |
+| 8 | The other vertex programs, on the shared start (one of 27 done, MSR-81) | 1,987 instructions | 4 |
 | 9 | Post effects: smaller pictures, mixing, raw copies | 4 | 7 |
 | 10 | The rest of the engine's drawing that start-up doesn't reach: effects, animation, special materials | up to 303 | 7; cut later |
 

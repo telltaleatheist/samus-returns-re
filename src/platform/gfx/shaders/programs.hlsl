@@ -1,10 +1,12 @@
-// The game's two flat vertex programs, written by hand after the originals' instructions, one for the tests, and what a pixel goes through.
+// The game's two flat vertex programs, written by hand after the originals' instructions, those of the materials (materials.hlsli), one for the tests, and
+// what a pixel goes through.
 // Built ahead for every system by tools/build_shaders.py. The spaces are the ones SDL's GPU API asks for.
 #include "color_mix.hlsli"
 
 cbuffer Numbers : register(b0, space1) {
     float4 rows[96];   // as the game numbers them
-    float4 depth;      // the depth of everything flat, 0 to 1
+    float4 depth;      // of everything flat, 0 to 1; what the depth of the rest is multiplied by, and what is added
+    uint4 switches;    // a bit each, in the first
 };
 
 struct VertexIn {
@@ -35,6 +37,8 @@ Between flat_vertex(VertexIn v) {
     o.view = 0;
     return o;
 }
+
+#include "materials.hlsli"
 
 // Turned and scaled about `middle` by two rows.
 float2 about(float2 uv, float2 middle, float4 across, float4 down) {

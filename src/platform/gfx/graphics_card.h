@@ -111,7 +111,7 @@ private:
     SDL_Window* window_ = nullptr;
     SDL_GPUCommandBuffer* commands_ = nullptr;
     SDL_GPUTextureFormat depth_format_ = SDL_GPU_TEXTUREFORMAT_INVALID;
-    SDL_GPUShader *flat_ = nullptr, *mixing_ = nullptr, *trial_ = nullptr, *color_ = nullptr;
+    SDL_GPUShader *flat_ = nullptr, *mixing_ = nullptr, *textured_ = nullptr, *trial_ = nullptr, *color_ = nullptr;
     SDL_GPUBuffer* vertices_ = nullptr;
     SDL_GPUTransferBuffer* vertices_up_ = nullptr;
     uint32_t vertices_size_ = 0;

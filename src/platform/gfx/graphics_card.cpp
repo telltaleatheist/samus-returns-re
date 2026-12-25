@@ -87,7 +87,7 @@ bool GraphicsCard::start() {
     if (depth_format_ == SDL_GPU_TEXTUREFORMAT_INVALID)
         return fail("no depth format with a stencil");
     if (!(flat_ = make_shader("flat_vertex", true, 0)) || !(mixing_ = make_shader("mixing_vertex", true, 0)) ||
-        !(trial_ = make_shader("trial_vertex", true, 0)) || !(color_ = make_shader("mixed_color", false, 3)))
+        !(textured_ = make_shader("textured_vertex", true, 0)) || !(trial_ = make_shader("trial_vertex", true, 0)) || !(color_ = make_shader("mixed_color", false, 3)))
         return false;
     const uint8_t nothing[4] = {};
     unread_ = make_texture(1, 1, nothing);
@@ -104,7 +104,7 @@ GraphicsCard::~GraphicsCard() {
         SDL_ReleaseGPUGraphicsPipeline(device_, p.pipe);
     for (const LookKept& l : looks_)
         SDL_ReleaseGPUSampler(device_, l.sampler);
-    for (SDL_GPUShader* const s : {flat_, mixing_, trial_, color_})
+    for (SDL_GPUShader* const s : {flat_, mixing_, textured_, trial_, color_})
         SDL_ReleaseGPUShader(device_, s);
     for (const PictureParts& p : pictures_) {
         SDL_ReleaseGPUTexture(device_, p.color);
@@ -253,16 +253,16 @@ SDL_GPUGraphicsPipeline* GraphicsCard::pipeline(Program program, const PixelRule
         if (p.program == program && p.rules == rules)
             return p.pipe;
     const SDL_GPUVertexBufferDescription buffer = {0, sizeof(ShaderVertex), SDL_GPU_VERTEXINPUTRATE_VERTEX, 0};
-    SDL_GPUVertexAttribute inputs[3];
-    for (uint32_t i = 0; i < 3; ++i)
+    SDL_GPUVertexAttribute inputs[kProgramInputs];
+    for (uint32_t i = 0; i < kProgramInputs; ++i)
         inputs[i] = {i, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4, i * uint32_t(sizeof ShaderVertex::inputs[0])};
     SDL_GPUColorTargetDescription target = {};
     target.format = kColorFormat;
     target.blend_state = rules.blend;
     SDL_GPUGraphicsPipelineCreateInfo p = {};
-    p.vertex_shader = program == Program::kMixing ? mixing_ : program == Program::kTrial ? trial_ : flat_;
+    p.vertex_shader = program == Program::kMixing ? mixing_ : program == Program::kTextured ? textured_ : program == Program::kTrial ? trial_ : flat_;
     p.fragment_shader = color_;
-    p.vertex_input_state = {&buffer, 1, inputs, 3};
+    p.vertex_input_state = {&buffer, 1, inputs, kProgramInputs};
     p.primitive_type = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
     p.rasterizer_state.enable_depth_clip = true;
     p.rasterizer_state.cull_mode = rules.cull;
