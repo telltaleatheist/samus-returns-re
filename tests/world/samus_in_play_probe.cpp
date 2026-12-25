@@ -32,6 +32,7 @@
 #include "game/graphics/drawer.h"
 #include "game/graphics/frame_drawing.h"
 #include "game/graphics/held_model.h"
+#include "game/graphics/light_in_pass.h"
 #include "game/graphics/model_object.h"
 #include "game/reflection/class.h"
 #include "game/script/script_host.h"
@@ -274,6 +275,17 @@ void at_step(uint32_t frame) {
             std::printf("%u: at %.1f %.1f, the camera at %.1f, in %s, on: %x before, %x next\n", frame, double(at.x), double(at.y), double(seen_from.x), g_sub_areas->now()->m_area->m_name.c_str(), left->m_is_on, next->m_is_on);
         if (frame == kRuns) check(g_sub_areas->now() == left && !next->m_is_on, "she is in the first sub-area, and nothing of the next one is on");
         if (crosses && !began) began = frame, check(there && left->m_is_on == kAllSubAreaParts && at.x > -3500, "at its right end the next one is entered, and all of the first is still on");
+        static std::vector<LightInPass*> partly;             // lights on their way
+        uint32_t count = 0;
+        PassObject* const* const all = g_frame_drawing->m_scene->m_passes[kPassWorld]->m_layer->m_objects->all(&count);
+        if (crosses)
+            for (uint32_t i = 0; i < count; ++i)
+                if (auto* const light = dynamic_cast<LightInPass*>(all[i]); light && light->m_item->light()->m_strength > 0 && light->m_item->light()->m_strength < 1 && std::ranges::find(partly, light) == partly.end()) partly.push_back(light);
+        if (began && !ended && !crosses) {
+            const auto over = [](LightInPass* light) { const float s = light->m_item->light()->m_strength; return s == 0 || s == 1; };
+            std::printf("%zu lights passed over\n", partly.size());
+            check(!partly.empty() && std::ranges::all_of(partly, over), "the lights passed over slowly, and are all the way there");
+        }
         static bool stayed = true;
         if (crosses && left->m_is_on != kAllSubAreaParts) stayed = false;
         if (began && !ended && !crosses) ended = frame, check(there && stayed && next->m_is_on == kAllSubAreaParts && ended > began + 5, "out of the camera's sight it is let go, and the next one is all on");
@@ -406,5 +418,5 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    return right == 53 && !wrong ? 0 : 1;
+    return right == 54 && !wrong ? 0 : 1;
 }

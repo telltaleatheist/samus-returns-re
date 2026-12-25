@@ -84,6 +84,10 @@ all on. Then the next one is entered. Walls are only changed when others are use
 
 For part 6 the two groups are the wrong way round when a sub-area is entered again (+0x138 and +0x13C the same). Groups of actors are compared from their ends, by the hashes of the names: the original takes them to be in that order.
 
+**The lights** (0x162364). When a smooth crossing begins, two lists are made from the groups of parts 1 and 2: the lights that only the one before has, and those that only the new one has. In each step (0x145D28) the strength of the
+first goes from 1 to 0, and of the others from 0 to 1, each evenly over its time (`CTunableSubAreaManager`, +0x3C and +0x38). A light that both have stays as it is. When the crossing is over (0x2DF800) they are at 0 and 1. In a faded one
+the new lights are at 1 at once, while it is black.
+
 **Faded** (0x15E008). The state is 2. In ours it is in `src/game/world/faded_crossing.cpp`.
 
 1. The camera's part is switched off, and the picture fades to black in 0.3 seconds. Unless the two have one name, all of the player's controls are taken away (0x145164), and the stick is as if held to one side: to the right when she
@@ -134,7 +138,6 @@ At the end of a level (0x1619AC) all of it goes in nearly the same order.
 - The blackboard's section for a scenario (0x1ED424, 0x1BB780): `start` is told it.
 - A sub-area's cutscenes (0x163048, 0x184680). What a spawn point does besides naming an actor file.
 - A sub-area's sounds and music (0x16477C, 0x1646B0). The log names them. A group of lights is turned like one of scenery.
-- The lights that fade when crossing (0x162364, 0x17AC94, 0x156AE4): they change at once.
 - The groups of blocks (0x188D74, and in a crossing 0x166038), and the blocks that no sub-area has (0x161094).
 - Of a faded crossing: the sounds of the old one that end (0x186A04, 0x172CA4), a volume at `*0x76F340` that goes to 0 and back within 0.25 seconds, her life part's +0x50, which is set for as long, and what the
   lower screen's menu is told at its end (0x14FE50).

@@ -5,7 +5,7 @@
 
 namespace msr::game {
 
-void step_sub_areas(float) { if (g_sub_areas) g_sub_areas->step(); }
+void step_sub_areas(float seconds) { if (g_sub_areas) g_sub_areas->step(seconds); }
 void step_lighting(float delta) { if (g_surroundings) g_surroundings->step(delta); }
 void drop_unused_resources(bool) {}
 bool player_position(Vector3*) { return false; }

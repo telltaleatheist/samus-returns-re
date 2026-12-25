@@ -1,6 +1,7 @@
 // A level's sub-areas (.bmssa): which groups of things, lights and packs belong to each part of the map. docs/sub-areas.md.
 #pragma once
 #include <cstdint>
+#include <vector>
 
 #include "game/base/list.h"
 #include "game/base/string_id.h"
@@ -140,7 +141,7 @@ class SubAreas {
     // Into a sub-area. From nowhere all of it is turned on at once; from another one it is a crossing. again: also when it is there already.
     // docs/sub-areas.md, "Crossing". @ 0x00145920
     void enter(SubAreaState& state, bool again);
-    void step();                                                  // goes on with a crossing. @ 0x00146300, and in 0x00145D28
+    void step(float seconds);                                     // goes on with a crossing. @ 0x00146300, and in 0x00145D28
     void drop_crossing();                                         // the level ends: one that is under way is over
     void leave_before();                                          // the camera no longer sees the one before: it is turned off. @ 0x002DFB98
     // Where she goes in a faded crossing. All 0 when she isn't taken along.
@@ -210,6 +211,8 @@ class SubAreas {
     void arrive();                               // black: the one before goes, the files change, the new one comes. @ 0x0015F8F4
     void let_player_go();                        // she hears her controls again; inline in 0x002DFA04, 0x00145D28 and 0x0015F8F4
     void cross_smoothly();                       // @ 0x0015E4C0
+    std::vector<uint32_t> differing_lights(bool coming) const;   // that only what is entered has, or only the one before. @ 0x00162364
+    void fade_lights(float seconds);             // in 0x00145D28
     void end_smooth(const SubAreaState* next);   // before that one is entered, or null. @ 0x002DF800
     void start_turning(const Turning& what);     // what is being turned is done at once first
     void step_turning();                         // @ 0x00146318
@@ -226,7 +229,10 @@ class SubAreas {
     SubAreaState* m_before = nullptr;            // +0x13C
     List<SubAreaState> m_states;                 // +0x140
     List<SubArea> m_areas;                       // +0x158
-    // +0x170 not kept, 52 bytes: the lights that a crossing fades, 0x00162364
+    // The lights that a smooth crossing fades, by the hashes of their names.
+    std::vector<uint32_t> m_lights_coming;       // +0x170
+    std::vector<uint32_t> m_lights_going;        // +0x188
+    float m_lights_time = 0;                     // +0x1A0, in seconds
 };
 extern SubAreas* g_sub_areas;                    // @ 0x0076F240
 
@@ -278,6 +284,9 @@ float slow_camera();
 void use_level_walls(const StringId& name);                  // @ 0x00178FCC, which also keeps the name
 // `staying`: what that group has too isn't touched; null when there is none.
 bool turn_scenery_group(const StringId& name, bool on, const StringId* staying);   // 0x001D6224, 0x00175AF8: scenery or lights
+// The lights that one of the two groups has and the other hasn't, `of_second`: the second.
+void add_differing_lights(const StringId& first, const StringId& second, bool of_second, std::vector<uint32_t>& names);   // 0x0017AC94
+void set_light_strength(uint32_t name, float strength);      // 0x00156AE4
 bool turn_actor_group(const StringId& name, bool on, const StringId* staying);     // @ 0x001789EC, 0x00178C28, 0x001795A4, 0x001798B4
 bool turn_block_group(const StringId& name, bool on, const StringId* staying);     // 0x00188D74, 0x00166038
 // In the change of files, in its order.

@@ -6,7 +6,8 @@ crossing smoothly from one into another (0x15E4C0, 0x146300, 0x146318, 0x145D28,
 The files are made up, as in sub_areas.py. What the level does is said, not done; every third time a group isn't turned yet and is asked for again.
 Whether files change is drawn; then the crossing is faded (0x15E008, 0x15F8F4): also what the player's place, angles, controls and stick are is compared, as
 she walks on. The fade itself, the camera and her parts' steps are only said. When the camera is started again it looks for its sub-area, and may enter another.
-The lights that fade (0x162364) aren't ported. Where ours gives the controls back and the original doesn't (docs/fixes.md), the original is set the same
+Which lights fade (0x162364) and how strong each is are compared too; what lights a group has is made up.
+Where ours gives the controls back and the original doesn't (docs/fixes.md), the original is set the same
 after it, and our program checks it by itself. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import os
 from pathlib import Path
@@ -192,6 +193,19 @@ def as_fixed():
     uc.mem_write(MANAGER + 0x34, bytes(0x2C))
 
 
+def lights():
+    first, second, stack = arg(2), arg(3), uc.reg_read(arm.UC_ARM_REG_SP)
+    names = {word(at + 0x10): text.decode("latin-1") for text, at in guest.ids.items()}
+    say("lights", names[first], names[second], str(arg(1)))
+    to = word(stack)
+    put(word(to) + 4 * word(to + 4), second if arg(1) else first)
+    put(to + 4, word(to + 4) + 1)
+
+
+def light_times(in_time, out_time):
+    put(0x770B0C + 0x38, bits(in_time), bits(out_time))
+
+
 def walls():
     expect("whether the name is kept", arg(2), 1)
     say("walls", said(arg(1)))
@@ -205,9 +219,10 @@ def script():
 
 
 NAME = lambda: said(arg(1))  # noqa: E731
-CALLED = {0x1802CC: lambda: CAMERA, 0x185948: lambda: 1, 0x1EB828: lambda: filmed, 0x1615F8: plan, 0x15FEA4: packs, 0x162364: lambda: None,
+CALLED = {0x1802CC: lambda: CAMERA, 0x185948: lambda: 1, 0x1EB828: lambda: filmed, 0x1615F8: plan, 0x15FEA4: packs, 0x17AC94: lights,
+          0x156AE4: lambda: say("light", f"{arg(1):08x}", f"{uc.reg_read(arm.UC_ARM_REG_S0):08x}"),
           0x14369C: fades_out, 0x15C8F8: fades_in, 0x17F5A0: camera_turned, 0x1D73E0: is_put, 0x1D7200: faces, 0x1E1FF8: relaxes, 0x1451E8: lambda: 0,
-          0x1A5654: lambda: her["entity"] if her["plays"] else 0, 0x1A4D30: lambda: 0, 0x17D428: lambda: 0, STEPS: steps, AIMED: aimed, 0x1C5E0C: of_the_game, 0x134364: slowed, 0x178FCC: walls, 0x18406C: script,
+          0x1A5654: lambda: her["entity"] if her["plays"] else 0, 0x1A4D30: lambda: 0, 0x17D428: lambda: put(arg(0) + 4, 0), STEPS: steps, AIMED: aimed, 0x1C5E0C: of_the_game, 0x134364: slowed, 0x178FCC: walls, 0x18406C: script,
           0x164658: surroundings(), 0x16477C: surroundings(True), 0x1646B0: surroundings(None), 0x1D6224: answered("scenery", by_hash, lambda: arg(1), 2),
           0x1789EC: answered("actors", NAME, lambda: 1), 0x178C28: answered("actors", NAME, lambda: 0), 0x188D74: answered("blocks", NAME, lambda: arg(2)),
           0x175AF8: answered("scenery", lambda: by_hash(3), lambda: arg(1), 2, by_hash),
@@ -244,6 +259,9 @@ def original(commands):
     put(0x76F340, VOLUME)
     put(0x76F368, CLOCK)
     put(CLOCK + 0x28, 0x3D088889)
+    for at in (0x170, 0x188):
+        put(MANAGER + at, guest.allocate(0x40), 0)
+    light_times(0.3, 0.15)
     new_player()
     is_there(1, 100, 100, 0)
     for what, which, a, b, c in commands:
@@ -279,6 +297,7 @@ def original(commands):
             fade(a == 0, a < 2)
         if what == "step":
             change = a / 4
+            light_times(*((0.3, 0.15) if a else (0, 0)))
             uc.mem_write(CAMERA + 0xF0, struct.pack("<f", change))
             for _ in range(b):
                 uc.reg_write(arm.UC_ARM_REG_S0, 0x3D088889)

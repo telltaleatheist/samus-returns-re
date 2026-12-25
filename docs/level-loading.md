@@ -238,7 +238,7 @@ What it needs beyond sections 1 to 5:
 |---|---|---|---|
 | the scenery: `.bmssd`'s other lists | 0x195EA4 | in o above | MSR-13 |
 | the level's collision and the camera's regions | 0x1573BC, 0x157C80 | written; testing shapes against each other is left, in [collision.md](collision.md) | MSR-9 |
-| the blocks that no sub-area has (the actors are ported); the lights that fade | 0x161094; 0x162364 | 1.4, 2 | MSR-13 |
+| the blocks that no sub-area has (the actors are ported) | 0x161094 | 1.4 | MSR-13 |
 | the parts nearly every actor there has: script, collision, interpolation, faction, start point | their classes | 40.7 | MSR-13, MSR-9 |
 | leaving a level | 0x132594 | 60.9 | MSR-13 |
 | blocks that break; creatures' paths | 0x14B6DC, 0x157320 | 34.5, 7.6 | MSR-13, MSR-9 |

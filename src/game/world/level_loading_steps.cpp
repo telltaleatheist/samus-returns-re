@@ -404,6 +404,13 @@ bool turn_scenery_group(const StringId& name, bool on, const StringId* staying) 
     return !level->scenery || (staying ? level->scenery->turn(name, on, *staying) : level->scenery->turn(name, on)) != Scenery::Turned::kNotYet;
 }
 
+void add_differing_lights(const StringId& first, const StringId& second, bool of_second, std::vector<uint32_t>& names) {
+    if (level->scenery) level->scenery->add_differing(first, second, of_second, names);
+}
+void set_light_strength(uint32_t name, float strength) {
+    if (level->scenery) level->scenery->set_light_strength(name, strength);
+}
+
 bool turn_actor_group(const StringId& name, bool on, const StringId* staying) {
     if (!staying) return level->scenario->turn_group(name, on);
     return level->scenario->turn_group(name, on, *staying, g_sub_areas && g_sub_areas->crossing() == SubAreas::Crossing::kFaded);

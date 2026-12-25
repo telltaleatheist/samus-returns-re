@@ -2184,7 +2184,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00156930	96	4			graphics-engine	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/graphics/item_pools.cpp	large_pool_empties_00156930	
 00156990	140	16			graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors	src/game/graphics/item_pools.cpp	large_pool_is_made_00156990	
 00156A1C	200				unknown	none	no evidence			
-00156AE4	28				unknown	none	no evidence			
+00156AE4	28				unknown	none	no evidence	src/game/world/level_loading_steps.cpp set_light_strength	samus_in_play	
 00156B00	100	4			graphics-engine	weak	related code 1.00, strength 1.8: callers, neighbors			
 00156B64	84				unknown	none	no evidence			
 00156BB8	68				world	weak	related code 0.88, strength 1.5: callers	src/game/world/players.cpp tell_player_of_level	players players_real	
@@ -2323,7 +2323,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001615F8	948	4			world	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/world/sub_area_files.cpp SubAreas::plan_files	sub_area_files sub_area_files_real	
 001619AC	1116	56			world	likely	related code 0.87, strength 3.7: callers, neighbors, shared data			
 00161E08	1372	16			world	likely	related code 0.90, strength 2.4: neighbors, callers			
-00162364	512	12			world	likely	related code 1.00, strength 2.1: callers, neighbors			
+00162364	512	12			world	likely	related code 1.00, strength 2.1: callers, neighbors	src/game/world/sub_area_parts.cpp SubAreas::differing_lights	sub_area_parts samus_in_play	
 00162564	584	8			unknown	none	no evidence	src/game/camera/camera_component.cpp CCameraComponent::show	camera	
 001627AC	380				world	likely	related code 1.00, strength 2.0: callers, neighbors	src/game/camera/camera_component.cpp CCameraComponent::drop_finished	camera	
 00162928	244				unknown	none	no evidence			
@@ -2578,7 +2578,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00173F90	48				unknown	none	no evidence			
 00173FC0	48				unknown	none	no evidence			
 00173FF0	48				unknown	none	no evidence	src/game/graphics/scene.cpp	delete_held_0019B120	
-00174020	68				unknown	none	no evidence			
+00174020	68				unknown	none	no evidence	src/game/world/level_loading_steps.cpp set_light_strength	samus_in_play	
 00174064	96				world	weak	related code 0.69, strength 1.0: callees	src/game/world/scenery.cpp Scenery::~Scenery	scenery scenery_real	
 001740C4	184				unknown	none	no evidence	src/game/graphics/scene.cpp	pass_draws_00154D9C	
 0017417C	32				unknown	none	no evidence			
@@ -2662,7 +2662,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0017ABE0	44				unknown	none	no evidence			
 0017AC0C	92				gui	weak	related code 0.60, strength 0.9: callers	src/game/graphics/scene.cpp	scene_size_of_0017AC0C	
 0017AC68	44				unknown	none	no evidence	src/game/graphics/surroundings_drawing.cpp	set_world_fog_color_0013FDD4 set_world_fog_range_0012BB44 world_fog_color_001D9BAC	
-0017AC94	36				world	weak	related code 0.60, strength 1.5: callers			
+0017AC94	36				world	weak	related code 0.60, strength 1.5: callers	src/game/world/level_loading_steps.cpp add_differing_lights	samus_in_play	
 0017ACB8	328	16			sdk	high	same code as A Link Between Worlds 00103294			
 0017AE00	452	60			lua	high	Lua's libraries or interpreter, or called by them	src/crt/float_math.cpp	logf_0017AE00 lua_scripts lua_suite	
 0017AFC4	764	8			sdk	high	same code as A Link Between Worlds 001033DC			
@@ -3017,7 +3017,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001958E8	68	8			unknown	none	no evidence	src/game/graphics/camera_animation.cpp KeptCameraAnimation::load	camera_files camera_files_real	
 0019592C	1208	4			world	weak	related code 0.71, strength 1.0: callers, neighbors	src/game/graphics/scene.cpp	pass_set_layer_0019592C	
 00195DE4	160				unknown	none	no evidence			
-00195E84	32				world	weak	related code 0.69, strength 1.0: neighbors			
+00195E84	32				world	weak	related code 0.69, strength 1.0: neighbors	src/game/world/level_loading_steps.cpp set_light_strength	samus_in_play	
 00195EA4	9356	216		1044	world	high	read: reads a level's scenery and lights	src/game/world/scenery.cpp Scenery::Scenery	scenery scenery_real	
 00198330	68				unknown	none	no evidence	src/game/graphics/light_in_pass.cpp	light_shape_00198330	
 00198374	208	4			unknown	none	no evidence	src/game/graphics/light_in_pass.cpp	light_is_placed_00198374	
@@ -3143,7 +3143,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0019E478	360				world	weak	related code 0.75, strength 1.5: callers			
 0019E5E0	12				unknown	none	no evidence			
 0019E5EC	12				unknown	none	no evidence			
-0019E5F8	56				unknown	none	no evidence			
+0019E5F8	56				unknown	none	no evidence	src/game/world/level_loading_steps.cpp add_differing_lights	samus_in_play	
 0019E630	192				unknown	none	no evidence	src/game/graphics/model_in_pass.cpp DrawnModel::joint_place	tree_steps, tree_steps_real	
 0019E6F0	172	4			unknown	none	no evidence	src/game/graphics/camera.cpp	sphere_is_seen_0019E6F0	
 0019E79C	72	4			unknown	none	no evidence			
@@ -3554,7 +3554,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B7B1C	32				unknown	none	no evidence	src/game/graphics/scene_objects.cpp	pass_object_enters_0057E948	
 001B7B3C	32				unknown	none	no evidence	src/game/graphics/scene_objects.cpp	pass_object_enters_0057E948	
 001B7B5C	868	4			unknown	none	no evidence			
-001B7EC0	124				unknown	none	no evidence			
+001B7EC0	124				unknown	none	no evidence	src/game/world/scenery.cpp Scenery::set_light_strength	scenery	
 001B7F3C	484	4			world	weak	related code 1.00, strength 1.5: callers			
 001B8120	196				world	weak	related code 1.00, strength 1.5: callers			
 001B81E4	1344	20			world	weak	related code 0.90, strength 1.5: callers	src/game/graphics/scene_objects.cpp	fill_pass_00175B10	
@@ -3640,7 +3640,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001BE018	104	4			unknown	none	no evidence	src/game/graphics/material.cpp	model_object	
 001BE080	140				unknown	none	no evidence			
 001BE10C	80				unknown	none	no evidence	src/game/world/actor_actions.cpp Action::call	actions, actions_real	
-001BE15C	40				unknown	none	no evidence			
+001BE15C	40				unknown	none	no evidence	src/game/world/level_loading_steps.cpp add_differing_lights	samus_in_play	
 001BE184	12				unknown	none	no evidence	src/game/camera/boundary_camera.cpp	boundary_camera boundary_camera_looked_for boundary_camera_real	001BE190
 001BE190	8				unknown	none	no evidence	src/game/camera/boundary_camera.cpp	boundary_camera boundary_camera_looked_for boundary_camera_real	
 001BE198	52				graphics-engine	weak	related code 1.00, strength 1.5: callers			
@@ -4068,7 +4068,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D988C	160				unknown	none	no evidence	src/game/base/named_values.cpp	get_number_001D988C	
 001D992C	16				unknown	none	no evidence			
 001D993C	44	4			unknown	none	no evidence	src/game/graphics/surroundings_drawing.cpp	world_fog_reach_001D993C	
-001D9968	320				unknown	none	no evidence			
+001D9968	320				unknown	none	no evidence	src/game/world/scenery.cpp Scenery::add_differing	scenery	
 001D9AA8	116				unknown	none	no evidence			
 001D9B1C	144				unknown	none	no evidence	src/game/graphics/camera.cpp is_seen	pool_item_is_seen_001D9B1C scenery scenery_real	
 001D9BAC	36				enemies	weak	related code 0.69, strength 1.0: neighbors	src/game/graphics/surroundings_drawing.cpp	world_fog_color_001D9BAC	
@@ -4417,7 +4417,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001EEB44	144				unknown	none	no evidence			
 001EEBD4	156	4			unknown	none	no evidence	src/game/base/handle.h	entity_lists	
 001EEC70	92				unknown	none	no evidence	src/game/world/scenery.cpp Scenery::find	scenery scenery_real	
-001EECCC	740				unknown	none	no evidence			
+001EECCC	740				unknown	none	no evidence	src/game/world/scenery.cpp Scenery::each_not_in	scenery	
 001EEFB0	4				unknown	none	no evidence			
 001EEFB4	128				sdk	high	same code as A Link Between Worlds 00116428			
 001EF034	500	44			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldebug.c	lua_scripts lua_suite	

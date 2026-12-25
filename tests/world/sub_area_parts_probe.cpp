@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "game/script/script_host.h"
+#include "game/tunables/world_tunables.h"
 #include "game/world/sub_areas.h"
 
 using namespace msr;
@@ -88,7 +89,8 @@ void run(SubAreas& all, std::istream& lines) {
         if (what == "enter") plays_file = !fades && b & 1, files_change = fades || b & 2, all.enter(state, a);
         if (what == "step") {
             change = float(a) / 4;
-            for (int i = 0; i < b; ++i) all.step();
+            CTunableSubAreaManager::s_tunable.max_lights_fade_in_time = a ? 0.3f : 0, CTunableSubAreaManager::s_tunable.max_lights_fade_out_time = a ? 0.15f : 0;
+            for (int i = 0; i < b; ++i) all.step(std::bit_cast<float>(0x3D088889));
         }
         if (what == "unseen") all.leave_before();
         if (what == "turn") said += std::to_string(state.turn(static_cast<SubAreaPart>(a), b, c & 1, c & 2 ? other : nullptr)) + "\n";
@@ -191,6 +193,11 @@ void fade_crossing_out() { say({"fades out"}), fade = {true, true}; }
 void fade_crossing_in() { say({"fades in"}); }
 void use_level_walls(const StringId& name) { say({"walls", name.c_str()}); }
 bool turn_scenery_group(const StringId& name, bool on, const StringId* staying) { return group_turned("scenery", name, on, staying); }
+void add_differing_lights(const StringId& first, const StringId& second, bool of_second, std::vector<uint32_t>& names) {
+    say({"lights", first.c_str(), second.c_str(), of_second ? "1" : "0"});
+    names.push_back((of_second ? second : first).hash());
+}
+void set_light_strength(uint32_t name, float strength) { say({"light", hex(std::bit_cast<float>(name)).c_str(), hex(strength).c_str()}); }
 bool turn_actor_group(const StringId& name, bool on, const StringId* staying) { return group_turned("actors", name, on, staying); }
 bool turn_block_group(const StringId& name, bool on, const StringId* staying) { return group_turned("blocks", name, on, staying); }
 void settle_level_shapes() { say({"settled"}); }
@@ -214,6 +221,7 @@ int main() {
     while (part(file) && part(commands)) {
         said.clear();
         change = 1;
+        CTunableSubAreaManager::s_tunable.max_lights_fade_in_time = 0.3f, CTunableSubAreaManager::s_tunable.max_lights_fade_out_time = 0.15f;
         SubAreas all;
         g_sub_areas = all_of_them = &all;
         her = std::make_unique<Samus>();

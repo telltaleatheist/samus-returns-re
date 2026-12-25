@@ -195,6 +195,19 @@ int main() {
             const StringId group(name.c_str());
             const auto turned = staying.empty() ? world.scenery->turn(group, on) : world.scenery->turn(group, on, StringId(staying.c_str()));
             std::printf("turned %u\n", uint32_t(turned));
+        } else if (what == "differing") {
+            std::string first, second;
+            int of_second = 0;
+            words >> first >> second >> of_second;
+            std::vector<uint32_t> found;
+            world.scenery->add_differing(StringId(first.c_str()), StringId(second.c_str()), of_second, found);
+            std::printf("differing");
+            for (const uint32_t one : found) std::printf(" %08x", one);
+            std::puts("");
+        } else if (what == "strength") {
+            float strength = 0;
+            words >> name >> strength;
+            world.scenery->set_light_strength(StringId(name.c_str()).hash(), strength);
         } else if (what == "look") {
             double number[5];
             for (double& each : number) words >> each;

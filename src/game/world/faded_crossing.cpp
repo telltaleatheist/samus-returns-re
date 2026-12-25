@@ -79,6 +79,7 @@ void SubAreas::arrive() {
     m_before->turn_all(kAllSubAreaParts, false, true, m_now);
     change_sub_area_files(*this);
     m_now->turn_all(kAllSubAreaParts, true, false, m_before);
+    for (const uint32_t name : differing_lights(true)) set_light_strength(name, 1);
     enter_surroundings(*m_now, true);
     start_crossing_camera();
     fade_crossing_in();

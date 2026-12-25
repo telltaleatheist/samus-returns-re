@@ -136,19 +136,37 @@ const Scenery::Group* Scenery::find(const StringId& name) const {
 Scenery::Turned Scenery::turn(const StringId& group, bool on) { return turn(find(group), on, nullptr); }
 Scenery::Turned Scenery::turn(const StringId& group, bool on, const StringId& staying) { return turn(find(group), on, find(staying)); }
 
+// Both lists go by kind, then by id.
+template <class Each>
+void Scenery::each_not_in(const Group& group, const Group* other, Each&& each) {
+    const auto key = [](const Member& one) { return std::pair(one.file.kind, one.file.id); };
+    size_t at = 0;
+    for (const Member& one : group.members) {
+        if (other) {
+            while (at < other->members.size() && key(other->members[at]) < key(one)) ++at;
+            if (at < other->members.size() && key(other->members[at]) == key(one)) continue;
+        }
+        each(one);
+    }
+}
+
+void Scenery::add_differing(const StringId& first, const StringId& second, bool of_second, std::vector<uint32_t>& names) const {
+    const Group *const its = find(of_second ? second : first), *const other = find(of_second ? first : second);
+    if (its) each_not_in(*its, other, [&](const Member& one) { if (!one.place) names.push_back(one.file.id); });
+}
+
+void Scenery::set_light_strength(uint32_t name, float strength) {
+    for (const Named& one : m_names)
+        if (auto* const light = one.name == name ? dynamic_cast<LightInPass*>(one.thing) : nullptr) {
+            if (light->m_item->light()) light->m_item->light()->m_strength = strength;   // FIX (A): the original writes through null. docs/fixes.md
+            return;
+        }
+}
+
 Scenery::Turned Scenery::turn(const Group* group, bool on, const Group* staying) {   // @ 0x001E8648
     if (!group) return Turned::kNoGroup;
     if (m_ready) {
-        size_t at = 0;   // in what stays: both lists go by kind, then by id
-        for (const Member& one : group->members) {
-            if (staying) {
-                const std::vector<Member>& others = staying->members;
-                const auto before = [&one](const Member& other) { return std::pair(other.file.kind, other.file.id) < std::pair(one.file.kind, one.file.id); };
-                while (at < others.size() && before(others[at])) ++at;
-                if (at < others.size() && others[at].file.kind == one.file.kind && others[at].file.id == one.file.id) continue;
-            }
-            m_turning.push_back({&one, on});
-        }
+        each_not_in(*group, staying, [&](const Member& one) { m_turning.push_back({&one, on}); });
         m_ready = false;
     }
     if (!turn_some()) return Turned::kNotYet;

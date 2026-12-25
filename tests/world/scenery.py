@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """A level's scenery, ours (src/game/world/scenery.h) against the original's: a made-up .bmssd is read (0x195EA4) with made-up models, of which now and
-then one isn't there, and its groups are turned on and off a portion at a time (0x1D4D24, 0x1D4E18); then a camera looks at what stands in many places
+then one isn't there, and its groups are turned on and off a portion at a time (0x1D4D24, 0x1D4E18); what only one of two groups has is asked for (0x1D9968), and a light's strength set by its name (0x1B7EC0); then a camera looks at what stands in many places
 (0x1B9958). Its lights come from a made-up .bclgt (0x1B749C), with curves, and take steps (0x57E05C). After each command every model's switches, every place and which are on, in order, are compared. With "real": each of the player's own .bmssd
 is read by ours to its last byte, and two are gone through as above, with one small made-up model for all of their names. Run by the test ledger, which sets MSR_PROGRAM."""
 import os
 from pathlib import Path
+import random
 import struct
 import sys
 
@@ -101,6 +102,24 @@ def turn(group, on, staying="-"):
     the["answer"] = answer
 
 
+def differing(first, second, of_second):
+    """What only one of the two groups has. It is appended to a list, with room for all."""
+    room = 0x4000
+    to, at = allocate(0x18), files.SCRATCH + 0x700
+    put(to, allocate(4 * room), 0, room, 0, 0, files.ALLOCATOR)
+    uc.mem_write(files.STACK_TOP - 64, struct.pack("<I", to))
+    call(0x1D9968, the["layer"], of_second, name_hash(first), name_hash(second))
+    places = {word(word(POOL) + 4 + 4 * i) for i in range(word(word(POOL) + TAKEN))}   # ours leaves these out: the original looks for lights by their addresses
+    found = [word(word(to) + 4 * i) for i in range(word(to + 4))]
+    out.append(" ".join(["differing", *(f"{one:08x}" for one in found if one not in places)]))
+
+
+def strength(light, value):
+    put(files.SCRATCH + 0x700, name_hash(light))
+    uc.reg_write(arm.UC_ARM_REG_S0, bits(value))
+    call(0x1B7EC0, the["layer"], files.SCRATCH + 0x700)
+
+
 def look(*eye):
     """From there against z."""
     view = call(0x1B94C4, allocate(0x1F0))
@@ -180,7 +199,7 @@ def read():
     out.append(f"read {len(data)} of {len(data)}: {' '.join(str(len(each)) for each in names_in(data))}, lights{''.join(f' {kind}' for kind in kinds_in(lights))}")
 
 
-files.COMMANDS.update({"read": read, "new": new, "things": begin, "level": level, "turn": turn, "look": look, "step": step, "go": go})
+files.COMMANDS.update({"read": read, "new": new, "things": begin, "level": level, "turn": turn, "look": look, "differing": differing, "strength": strength, "step": step, "go": go})
 files.show = show
 
 
@@ -374,6 +393,10 @@ def a_run(rng):
             yield "TURN", rng.choice((*names, "sg_none")), rng.getrandbits(1), rng.choice((*names, "sg_none"))
         else:
             yield "TURN", rng.choice((*names, "sg_none")), int(rng.random() < 0.7)
+    its_own = random.Random(data)    # so the rest is drawn as without these
+    for of_second in (0, 1):
+        yield "differing", *its_own.choices((*names, "sg_none"), k=2), of_second
+        yield "strength", its_own.choice((*lamps, "dark", "rock0")), its_own.choice((0.0, 0.25, 1.0))
     yield ("go",)
 
 

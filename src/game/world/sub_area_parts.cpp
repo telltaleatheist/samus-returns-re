@@ -1,5 +1,9 @@
 // Entering a sub-area, and crossing from one into another: their parts are turned on and off one after the other. docs/sub-areas.md.
+#include <bit>
+
+#include "crt/arm_float.h"
 #include "game/script/script_host.h"
+#include "game/tunables/world_tunables.h"
 #include "game/world/sub_areas.h"
 
 namespace msr::game {
@@ -79,12 +83,15 @@ void SubAreas::enter(SubAreaState& state, bool again) {
     script::call("CurrentScenario.OnSubAreaChange", {"", "", state.m_area->m_name.c_str(), state.m_setup.c_str(), true});
 }
 
-// The one before stays on until the camera no longer sees it, or goes on into another one. Left out: the lights that fade (0x00162364, 0x00145D28).
+// The one before stays on until the camera no longer sees it, or goes on into another one.
 void SubAreas::cross_smoothly() {
     enter_surroundings(*m_now, false);
     m_crossing = Crossing::kSmooth;
     start_turning({0, m_now, m_before, true, false});
     step_turning();
+    m_lights_going = differing_lights(false), m_lights_coming = differing_lights(true);
+    m_lights_time = 0;
+    fade_lights(0);
     script::call("CurrentScenario.OnSubAreaChange",
                  {m_before->m_area->m_name.c_str(), m_before->m_setup.c_str(), m_now->m_area->m_name.c_str(), m_now->m_setup.c_str(), false});
 }
@@ -106,7 +113,27 @@ void SubAreas::step_turning() {
     }
 }
 
-void SubAreas::step() {
+std::vector<uint32_t> SubAreas::differing_lights(bool coming) const {
+    std::vector<uint32_t> names;
+    for (const SubAreaPart part : {kAreaLightsPart, kLightsPart})
+        add_differing_lights(m_before->group_of(part), group_of_part(*m_now->m_area, m_now->setup(), part), coming, names);
+    return names;
+}
+
+void SubAreas::fade_lights(float seconds) {
+    m_lights_time = crt::canonical(m_lights_time + seconds);
+    const auto share_after = [this](float whole) {
+        const float share = crt::canonical(m_lights_time / whole);
+        return std::bit_cast<int32_t>(share) >= std::bit_cast<int32_t>(1.0f) ? 1.0f : share < 0.0f ? 0.0f : share;   // without a time it is over at once
+    };
+    const CTunableSubAreaManager& times = CTunableSubAreaManager::s_tunable;
+    const float gone = share_after(times.max_lights_fade_out_time), come = share_after(times.max_lights_fade_in_time);
+    for (const uint32_t name : m_lights_going) set_light_strength(name, crt::canonical(1.0f - gone));
+    for (const uint32_t name : m_lights_coming) set_light_strength(name, come);
+}
+
+void SubAreas::step(float seconds) {
+    if (m_crossing == Crossing::kSmooth) fade_lights(seconds);
     if (m_crossing == Crossing::kFaded) step_faded();
     step_turning();
 }
@@ -114,6 +141,7 @@ void SubAreas::step() {
 void SubAreas::drop_crossing() {
     if (m_crossing == Crossing::kFaded) let_player_go();          // FIX (bug): the original leaves her deaf. docs/fixes.md
     m_crossing = Crossing::kNone;
+    m_lights_going.clear(), m_lights_coming.clear();
     m_turning = {}, m_camera_change = 0;                          // FIX (A): the original keeps these, with what it turns of a sub-area that is gone
 }
 
@@ -124,6 +152,10 @@ void SubAreas::leave_before() {
 // Back into the one before: it is all still on, so nothing is to be turned off.
 void SubAreas::end_smooth(const SubAreaState* next) {
     if (m_before && m_before != next) start_turning({0, m_before, m_now, false, false});
+    m_lights_time = 0;
+    for (const uint32_t name : m_lights_going) set_light_strength(name, 0);
+    for (const uint32_t name : m_lights_coming) set_light_strength(name, 1);
+    m_lights_going.clear(), m_lights_coming.clear();
     m_crossing = Crossing::kNone;
 }
 
