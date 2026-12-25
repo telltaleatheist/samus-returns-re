@@ -20,6 +20,7 @@
 #include "game/tunables/weapon_tunables.h"
 #include "game/tunables/world_tunables.h"
 #include "game/world/actor_class_parts.h"
+#include "game/world/component.h"
 
 namespace msr {
 
@@ -96,6 +97,7 @@ std::span<CClass* const> all_classes() {
         &game::CTunable::s_class,
         &CTypedObject::s_class,
         &game::CTunableCutscene::s_class,
+        &game::CComponent::s_class,
         &game::CTunablePlayerMovement::s_class,
         &game::CCameraFX::s_class,
         &game::CCameraFX_CrossShake::s_class,

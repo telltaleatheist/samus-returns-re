@@ -148,7 +148,7 @@ loads a default from a variable instead of a constant, as 0x0059B11C does.
 **Functions callable by name:** 54 classes register 144, through 0x00548D90 and 0x0059F270. The record is 0x10 bytes:
 a pointer to member function (+0x00, +0x04), the name's string id (+0x08) and a string of type letters (+0x0C). Bit 0
 of the pointer's second word marks a virtual function, and the first word is then a vtable offset. What the letters'
-order means was not checked.
+order means was not checked. An actor file's calls don't always have the arguments that the letters say ([entities.md](entities.md)).
 
 ## Tunables: the value in play
 

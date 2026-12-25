@@ -79,8 +79,8 @@ int main() {
         }
         if (c->code->create)
             if (CTypedObject* const made = c->code->create()) {
-                for (const Field& f : *c->fields)
-                    if (f.set && shown(f.get(*made)) != shown(f.initial))
+                for (const Field& f : *c->fields)   // what goes through a function of the class is in "after" alone
+                    if (f.set && f.offset && shown(f.get(*made)) != shown(f.initial))
                         std::printf("wrong\t%s\t%s\tisn't its default in a new object\n", c->name, f.name.c_str());
                 delete made;
             }

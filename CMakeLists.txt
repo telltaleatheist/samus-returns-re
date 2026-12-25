@@ -236,6 +236,8 @@ add_library(msr_game STATIC
   src/game/world/actor_class_parts.cpp
   src/game/collision/space.cpp
   src/game/world/camera_shapes.cpp
+  src/game/world/component.cpp
+  src/game/world/entity.cpp
   src/game/world/husks.cpp
   src/game/world/level_shapes.cpp
   src/game/world/sub_areas.cpp)
@@ -363,6 +365,8 @@ target_link_libraries(actor_files_probe PRIVATE msr_data)
 target_include_directories(actor_files_probe PRIVATE tests/file)
 add_executable(surroundings_files_probe EXCLUDE_FROM_ALL tests/graphics/surroundings_files_probe.cpp)
 target_link_libraries(surroundings_files_probe PRIVATE msr_data)
+add_executable(entities_probe EXCLUDE_FROM_ALL tests/world/entities_probe.cpp)
+target_link_libraries(entities_probe PRIVATE msr_data)
 add_executable(sub_areas_probe EXCLUDE_FROM_ALL tests/world/sub_areas_probe.cpp)
 target_link_libraries(sub_areas_probe PRIVATE msr_game)
 add_executable(colliders_probe EXCLUDE_FROM_ALL tests/collision/colliders_probe.cpp)

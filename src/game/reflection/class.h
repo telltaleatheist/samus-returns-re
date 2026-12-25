@@ -16,6 +16,7 @@ struct lua_State;
 namespace msr {
 struct CClass;
 class CTypedObject;
+class MemoryStream;
 struct Link;
 template <class C> class Declare;
 
@@ -39,6 +40,9 @@ struct Function {
     StringId name;
     const char* letters;                              // the type of each argument
     std::optional<Value> (*call)(CTypedObject& object, const Value* arguments);   // its result, if it has one. @ 0x001C6020
+    // The same, given what an actor file has for it, which isn't always what `letters` says (docs/entities.md). It reads that by
+    // itself. Null when no file calls it.
+    void (*told)(CTypedObject& object, MemoryStream& arguments) = nullptr;
 };
 
 // The two of a class's functions that its record has.

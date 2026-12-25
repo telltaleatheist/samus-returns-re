@@ -1,0 +1,70 @@
+// A part of an entity: what makes a creature move, a door open or an item be picked up. docs/entities.md.
+#pragma once
+#include <cstdint>
+
+#include "game/reflection/class.h"
+#include "game/world/actor_class.h"
+
+namespace msr::game {
+
+class CEntity;
+
+// vtable 0x006CBB28
+class CComponent : public CTypedObject {
+ public:
+    static constexpr uint32_t k3dsSize = 0x30;
+    static CClass s_class;   // @ 0x00799BBC
+    static void declare(Declare<CComponent>& d);
+    const CClass* get_class() const override { return &s_class; }
+
+    CComponent() = default;                                          // inline at 0x0024982C
+    CComponent(const CComponent&) = delete;
+    ~CComponent() override;                                          // @ 0x00249F8C
+
+    // The original's virtual functions that ported code calls; docs/entities.md has the others.
+    // vtable +0x14: what the actor file says of it. With `its_own` the settings go when it goes. @ 0x002499DC
+    virtual void take_settings(CCharClassComponent* settings, bool its_own);
+    virtual void start() {}                                          // vtable +0x18, once all are prepared. @ 0x0024981C
+    virtual void prepare() {}                                        // vtable +0x1C, once its entity has all its parts. @ 0x002498C4
+    virtual void set_params(MemoryStream& given);                    // vtable +0x20. @ 0x00249EC0
+    virtual void set_scenario_params(MemoryStream& given);           // vtable +0x24. @ 0x00249974
+    virtual void set_trigger_params(MemoryStream& given);            // vtable +0x28. @ 0x002499AC
+    virtual void pre_begin_play() {}                                 // vtable +0x2C. @ 0x002498C0
+    virtual void begin_play() {}                                     // vtable +0x30. @ 0x002499D8
+    virtual void turned_on() {}                                      // vtable +0x58. @ 0x00249A0C
+    virtual void turned_off() {}                                     // vtable +0x5C. @ 0x00249824
+    // vtable +0x6C: a call by name that is none of the class's functions. 0: a number to read isn't there, 1: done,
+    // 2: no such call. @ 0x00249A14
+    virtual int32_t call(FunctionCall& given);
+
+    bool enabled() const;                                            // and its entity is in play. @ 0x005E3C98
+    void enable(bool on);                                            // @ 0x005E3CE4
+
+    CEntity* entity = nullptr;                                       // +0x08
+    int32_t order = 0;                                               // +0x0C, the greatest is first in its entity
+    float interval = 0;                                              // +0x10
+    float m14 = 0;                                                   // +0x14, starts as the interval
+    bool is_enabled = true;                                          // +0x18, whatever its entity is
+    // +0x1C not kept, 4 bytes: the game's time (+0x1860 of the game object) when it was made
+    float m20 = 0;                                                   // +0x20
+    bool draws_debug = false;                                        // +0x24
+    bool m25 = false;                                                // +0x25
+    CCharClassComponent* settings = nullptr;                         // +0x28
+    bool settings_are_its_own = false;                               // +0x2C
+
+ private:
+    void set_value(MemoryStream& given);                             // inline at 0x00249A14
+};
+
+// Stands in for a component that isn't ported: it takes its settings and every call, and does nothing. It is no component of the
+// original's, so nothing that looks for a class finds it.
+class UnportedComponent final : public CComponent {
+ public:
+    explicit UnportedComponent(const StringId& component);   // names it in the log, the first time
+    int32_t call(FunctionCall&) override { return 1; }
+};
+
+// Calls the function of an object's class with that name. False when there is none. @ 0x001C6020
+bool call_function(CTypedObject& object, const StringId& name, MemoryStream& given);
+
+}  // namespace msr::game

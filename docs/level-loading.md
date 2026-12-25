@@ -160,7 +160,7 @@ The room's script calls four script functions of the game that ours only has the
 |---|---|---|
 | a | the actor file read: its parts and calls (0x1C471C) | 0: ported ([actor-files.md](actor-files.md)) |
 | b | the rest of the file: its groups with their calls, its actions (0x1F8800) and its list of sounds. All come after the parts, so the parts can be used without them | 0: ported, but for loading the animations (0x209DBC, 0.9) |
-| c | the entity and its parts made, placed and told (0x1A8290) | 17.6 |
+| c | the entity and its parts made and told (0x1A8290) | 0 but for placing it: ported ([entities.md](entities.md)) |
 | d | in the scenario's lists, groups turned on, found by name, stepped (0x1789EC, 0x19B850) | 10.8 |
 | e | the scenario object (0x158614) | 6.0 |
 | f | the actors' list (0x1668C8) | 17.9 |
