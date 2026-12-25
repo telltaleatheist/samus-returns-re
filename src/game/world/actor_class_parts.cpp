@@ -179,9 +179,19 @@ void CCharClassAnimationComponent::read_settings(data::FileReader& from) {
     CCharClassComponent::read_settings(from);
     const auto count = from.take<int32_t>();
     for (int32_t i = 0; i < count && from.good(); ++i) {
-        const StringId tree(from.text());
-        if (from.good()) trees.append(tree);
+        const StringId animation(from.text());
+        if (from.good()) brings.append(animation);
     }
+}
+
+void CCharClassAnimationComponent::after_reading() {
+    for (const StringId& file : brings)
+        if (g_shared_animations) g_shared_animations->load(file);
+}
+
+CCharClassAnimationComponent::~CCharClassAnimationComponent() {
+    for (const StringId& file : brings)
+        if (g_shared_animations) g_shared_animations->give_back(file);
 }
 
 constinit CClass CCharClassFXComponent::s_class = a_class<CCharClassFXComponent, CCharClassComponent>("CCharClassFXComponent");

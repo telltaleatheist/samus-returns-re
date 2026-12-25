@@ -24,9 +24,11 @@ class CCharClassAnimationComponent : public CCharClassComponent {
     static CClass s_class;   // @ 0x0078D8BC
     static void declare(Declare<CCharClassAnimationComponent>& d);
     const CClass* get_class() const override { return &s_class; }
+    ~CCharClassAnimationComponent() override;              // @ 0x0040F5E4
     void read_settings(data::FileReader& from) override;   // @ 0x0040F260
+    void after_reading() override;                         // @ 0x0040F564
 
-    List<StringId> trees;              // +0x30, files of how its animations follow each other (.bmsat)
+    List<StringId> brings;             // +0x30, animations of another actor, loaded as long as this one is
 };
 
 // vtable 0x006D5C68

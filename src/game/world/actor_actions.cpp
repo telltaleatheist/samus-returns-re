@@ -1,12 +1,12 @@
 #include "game/world/actor_actions.h"
 
 #include "game/data/file_reader.h"
+#include "game/graphics/animation.h"
 
 namespace msr::game {
 namespace {
 
 constexpr uint32_t kMostFrames = 0x10000;   // an action's length has two bytes in the file
-constexpr uint32_t kTrees = 0x40;
 
 std::unique_ptr<NamedValues> read_values(data::FileReader& from) {
     auto values = std::make_unique<NamedValues>();
@@ -88,7 +88,34 @@ std::unique_ptr<Action> Action::read(data::FileReader& from, ActionSet* set, con
 }
 
 void Action::add_animation(const StringId& when, const char* file) {
-    if (!animations.find(when)) animations.add(when, {StringId(file), (flags & kTrees) != 0});
+    if (animations.find(when)) return;
+    ActionAnimation added{nullptr, StringId(file)};
+    if (g_shared_animations) {
+        if (flags & kShared)
+            g_shared_animations->want(shared(when), added.file);
+        else
+            added.animation = KeptAnimation::load(g_shared_animations->resources(), added.file).release();
+    }
+    animations.add(when, added);
+}
+
+SharedAnimations::Key Action::shared(const StringId& when) const {
+    return {.action = name, .set = set ? set->name : StringId(), .actor = actor, .when = when};
+}
+
+KeptAnimation* Action::animation(const StringId& when) const {
+    const auto* const node = animations.find(when);
+    if (!node || node->value.animation) return node ? node->value.animation : nullptr;
+    return flags & kShared && g_shared_animations ? g_shared_animations->find(shared(when)) : nullptr;
+}
+
+Action::~Action() {
+    for (auto* node = animations.first(); node; node = node->next) {
+        if (!(flags & kShared))
+            delete node->value.animation;
+        else if (g_shared_animations)
+            g_shared_animations->forget(shared(node->key));
+    }
 }
 
 ActionSet::ActionSet(const StringId& name, int32_t count, ActionGroup* group) : actions(buckets_for(count)), name(name), group(group) {}

@@ -3,6 +3,7 @@
 #include "game/behavior/base_condition.h"
 #include "game/behavior/target_distance_condition.h"
 #include "game/camera/camera_fx.h"
+#include "game/graphics/animation_nodes.h"
 #include "game/menus/display_container.h"
 #include "game/menus/display_object.h"
 #include "game/menus/label.h"
@@ -30,6 +31,17 @@ std::span<CClass* const> all_classes() {
         &game::CTunableSubAreaManager::s_class,
         &game::Reverb::s_class,
         &game::SoundModifiers::s_class,
+        &game::CAnimatedNode::s_class,
+        &game::CAnimTreeControl::s_class,
+        &game::CAnimTreeElement::s_class,
+        &game::CAnimTreeNode::s_class,
+        &game::CBoneControl::s_class,
+        &game::CNodeFilterNode::s_class,
+        &game::CSamusBaseAnimationNode::s_class,
+        &game::CLookAtPosControl::s_class,
+        &game::CSimpleSkeletalAnimationNode::s_class,
+        &game::CSkeletalAnimationNode::s_class,
+        &game::CSkeletalMultiAnimation::s_class,
         &game::CTunableAbilityComponent::s_class,
         &game::CTunableAbilityEnergyShield::s_class,
         &game::CTunableAbilityEnergyWave::s_class,

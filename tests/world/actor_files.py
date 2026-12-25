@@ -69,7 +69,7 @@ def stream():
 
 
 def animation():
-    """Asked for, by an action: which, for which of its names, and whether as a tree."""
+    """Asked for, by an action: which, for which of its names, and whether another actor's file brings it."""
     of, name = uc.reg_read(files.R[0]), word(files.arg(3))
     animations.setdefault((of, name), f"{text_at(word(name))}={text_at(files.arg(4))},{files.arg(5)}")
 

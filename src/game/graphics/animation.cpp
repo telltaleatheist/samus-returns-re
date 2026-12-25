@@ -54,6 +54,20 @@ void LoadedAnimation::set(resource::Resource* resource) {
     m_seconds = canonical(static_cast<float>(m_frames) / m_speed);
 }
 
+std::unique_ptr<KeptAnimation> KeptAnimation::load(resource::ResourceManager& resources, const StringId& file) {
+    auto made = std::make_unique<KeptAnimation>();
+    if (file.empty()) return made;
+    made->m_resource = resources.load(file, resource::Group::Graphics, resource::kAnimation);
+    if (!made->m_resource) return nullptr;
+    made->m_animation.set(made->m_resource);
+    return made;
+}
+
+KeptAnimation::~KeptAnimation() {
+    m_animation.set(nullptr);
+    if (m_resource) m_resource->manager().give_back(m_resource);
+}
+
 float number_at(const resource::AnimationTrack& track, float frame) {
     if (track.keys.empty()) return track.value;
     // Past its last key a curve goes on as it was before it. Before its first, or with only one, it is no number; no file of the game's gets there.
@@ -164,10 +178,20 @@ void MixedAnimation::play(float seconds, AnimationObject* animation) {
     PlayedAnimation::play(seconds, animation);
 }
 
-AnimationPlayer::AnimationPlayer(ModelObject& model) : m_model(&model) {
-    auto main = std::make_unique<MixedAnimation>(*this);
-    m_main = main.get();
-    m_animations.push_back(std::move(main));
+bool AnimationGroup::add(AnimationPart* part) {
+    m_parts.push_back(part);
+    return true;
+}
+
+// FIX (A): halves that lack one pose what they have. The original reads through null.
+void AnimationHalves::pose(Pose& pose) {
+    for (size_t i = 0; i < std::min<size_t>(m_parts.size(), 2); ++i) m_parts[i]->pose(pose);
+}
+
+AnimationPlayer::AnimationPlayer(ModelObject& model) : AnimationPlayer() {
+    m_main = own(std::make_unique<MixedAnimation>(*this));
+    add(m_main);
+    m_model = &model;
 }
 
 void AnimationPlayer::step(float seconds) {
@@ -175,7 +199,7 @@ void AnimationPlayer::step(float seconds) {
 }
 
 void AnimationPlayer::pose(Pose& pose) {
-    if (!m_animations.empty()) m_animations[0]->pose(pose);
+    if (!m_parts.empty()) m_parts[0]->pose(pose);
     m_changed = false;
 }
 

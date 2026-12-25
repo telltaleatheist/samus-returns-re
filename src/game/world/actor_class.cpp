@@ -48,6 +48,7 @@ void CCharClassComponent::read(data::FileReader& from) {
     for (int32_t i = 0; i < count && from.good(); ++i)
         calls.emplace_back().read(from, name);
     read_settings(from);
+    after_reading();
 }
 
 void CCharClassComponent::read_settings(data::FileReader& from) {

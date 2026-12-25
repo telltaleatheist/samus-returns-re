@@ -8,6 +8,7 @@
 #include "game/base/named_values.h"
 #include "game/base/ordered_table.h"
 #include "game/base/string_id.h"
+#include "game/world/shared_animations.h"
 
 namespace msr::data { class FileReader; }
 
@@ -56,10 +57,10 @@ struct ActionNote {
     std::unique_ptr<NamedValues> arguments;        // +0x08
 };
 
-// The original keeps the loaded animation here, or nothing for a tree. Ours keeps what to load.
 struct ActionAnimation {
-    StringId file;
-    bool tree = false;   // asked of the trees at *0x0076F288 (0x0020F20C), not of the resources (0x001B17B8)
+    static constexpr uint32_t k3dsSize = 4;
+    KeptAnimation* animation = nullptr;            // +0x00, null when it couldn't be loaded, and when another actor's file brings it
+    StringId file;                                 // ours alone: its file
 };
 
 struct Action {
@@ -67,6 +68,7 @@ struct Action {
     static constexpr float kFrame = 1.0f / 30;     // at 0x001F8C4C
 
     explicit Action(uint32_t animations) : animations(animations) {}   // @ 0x001F905C
+    ~Action();                                     // @ 0x00592094
     Action(const Action&) = delete;
     // An action that stands behind its 8 bytes of numbers. actor: the name of the actor file. @ 0x001E84B4, with 0x001F8800
     static std::unique_ptr<Action> read(data::FileReader& from, ActionSet* set, const StringId& actor);
@@ -78,7 +80,7 @@ struct Action {
     float seconds = 0;                             // +0x10
     float m14 = 0.12f;                             // +0x14
     float m18 = -1.0f;                             // +0x18
-    uint32_t flags = 0;                            // +0x1C; 0x40: its animations are trees
+    uint32_t flags = 0;                            // +0x1C; 0x40: another actor's file brings its animations
     StringId name;                                 // +0x20
     StringId m24;                                  // +0x24, another action of the group, or empty
     StringId actor;                                // +0x28
@@ -88,8 +90,13 @@ struct Action {
     std::vector<std::vector<ActionEvent>> events;  // +0x98, by their frame; lists of pointers in the original
     std::vector<ActionNote> notes[3];              // +0xB0, +0xC8 and +0xE0, lists in the original
 
+    // The animation it has then, null for none. @ 0x002184F0
+    KeptAnimation* animation(const StringId& when) const;
+
  private:
-    // One that is there already stays. @ 0x00209DBC, but for the loading
+    static constexpr uint32_t kShared = 0x40;
+    SharedAnimations::Key shared(const StringId& when) const;
+    // One that is there already stays. @ 0x00209DBC
     void add_animation(const StringId& name, const char* file);
 };
 

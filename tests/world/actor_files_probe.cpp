@@ -41,7 +41,7 @@ void show_part(const CCharClassComponent& part) {
     if (const auto* const p = dynamic_cast<const CCharClassModelUpdaterComponent*>(&part))
         for (const Vector3& v : {p->place_offset, p->angle_offset}) std::printf(" %08x %08x %08x", bits(v.x), bits(v.y), bits(v.z));
     if (const auto* const p = dynamic_cast<const CCharClassAnimationComponent*>(&part))
-        for (const StringId& tree : p->trees) std::printf(" %s", tree.c_str());
+        for (const StringId& file : p->brings) std::printf(" %s", file.c_str());
     if (const auto* const p = dynamic_cast<const CCharClassFXComponent*>(&part))
         for (const auto& effect : p->effects) std::printf(" %s,%d,%d", effect.name.c_str(), effect.m04, effect.kind);
     if (const auto* const p = dynamic_cast<const CCharClassCollisionComponent*>(&part)) {
@@ -80,7 +80,7 @@ void show_calls(const std::deque<ActionCall>& calls) {
 void show_action(const StringId& name, const Action& action, const ActionSet& set) {
     std::printf("action %s %s %s %s %d %d %d %u %08x %08x %08x %08x", name.c_str(), action.name.c_str(), action.m24.c_str(), action.actor.c_str(), action.set == &set, action.m04,
                 action.m08, action.frames, bits(action.seconds), bits(action.m14), bits(action.m18), action.flags);
-    for (auto* node = action.animations.first(); node; node = node->next) std::printf(" %s=%s,%d", node->key.c_str(), node->value.file.c_str(), node->value.tree);
+    for (auto* node = action.animations.first(); node; node = node->next) std::printf(" %s=%s,%d", node->key.c_str(), node->value.file.c_str(), (action.flags & 0x40) != 0);
     std::printf("\n");
     show_calls(action.calls);
     for (size_t frame = 0; frame < action.events.size(); ++frame)

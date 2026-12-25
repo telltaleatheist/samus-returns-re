@@ -58,7 +58,8 @@ class CCharClassComponent : public CTypedObject {
     // vtable +0x14: its settings by name, and what else its class keeps in the file. One that the class doesn't have, or not of that
     // type, is passed over. @ 0x0035DBAC
     virtual void read_settings(data::FileReader& from);
-    // Left out: the function called after that, vtable +0x18, 0x0035DF88 here (docs/actor-files.md).
+    // vtable +0x18: once that is read. Only what is ported does something here (docs/actor-files.md). @ 0x0035DF88
+    virtual void after_reading() {}
 
     StringId name;                     // +0x08
     StringId component;                // +0x0C, the class of the part itself

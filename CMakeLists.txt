@@ -281,6 +281,9 @@ add_library(msr_data STATIC
   src/game/resource/model_file.cpp
   src/game/resource/resource_manager.cpp
   src/game/graphics/animation.cpp
+  src/game/graphics/animation_nodes.cpp
+  src/game/graphics/animation_tree.cpp
+  src/game/graphics/animation_tree_file.cpp
   src/game/graphics/drawing_start.cpp
   src/game/graphics/material.cpp
   src/game/graphics/mesh_drawing.cpp
@@ -307,7 +310,8 @@ add_library(msr_data STATIC
   src/game/text/label_layout.cpp
   src/game/text/texts.cpp
   src/game/tunables/balance_file.cpp
-  src/game/world/actor_classes.cpp)
+  src/game/world/actor_classes.cpp
+  src/game/world/shared_animations.cpp)
 target_include_directories(msr_data PUBLIC src)
 target_link_libraries(msr_data PUBLIC msr_game)
 msr_game_code(msr_data)
@@ -364,6 +368,12 @@ target_link_libraries(model_files_probe PRIVATE msr_data)
 add_executable(model_requests_probe EXCLUDE_FROM_ALL tests/resource/model_requests_probe.cpp)
 target_link_libraries(model_requests_probe PRIVATE msr_data)
 target_include_directories(model_requests_probe PRIVATE tests/file)
+add_executable(animation_trees_probe EXCLUDE_FROM_ALL tests/graphics/animation_trees_probe.cpp)
+target_link_libraries(animation_trees_probe PRIVATE msr_data)
+target_include_directories(animation_trees_probe PRIVATE tests/file)
+add_executable(shared_animations_probe EXCLUDE_FROM_ALL tests/world/shared_animations_probe.cpp)
+target_link_libraries(shared_animations_probe PRIVATE msr_data)
+target_include_directories(shared_animations_probe PRIVATE tests/file)
 add_executable(actor_files_probe EXCLUDE_FROM_ALL tests/world/actor_files_probe.cpp)
 target_link_libraries(actor_files_probe PRIVATE msr_data)
 target_include_directories(actor_files_probe PRIVATE tests/file)

@@ -34,3 +34,7 @@ SCENE_MODELS_FILES = ["tests/graphics/animations.py", *ANIMATIONS_FILES]
 program("scene_models", **SCENE_MODELS, needs=["MSR_CODE_BIN"], files=SCENE_MODELS_FILES)
 program("scene_models_real", **SCENE_MODELS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=SCENE_MODELS_FILES)
 program("animations_real", **ANIMATIONS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=ANIMATIONS_FILES)
+TREES = dict(target="animation_trees_probe", script="tests/graphics/animation_trees.py")
+TREES_FILES = ["tests/harness/original.py", "tests/file/device_requests.py", "tests/file/printing_cartridge.h", "tools/reflection.py", "tools/packs.py"]
+program("animation_trees", **TREES, needs=["MSR_CODE_BIN"], files=TREES_FILES)
+program("animation_trees_real", **TREES, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=TREES_FILES)

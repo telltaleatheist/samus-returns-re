@@ -45,7 +45,7 @@ from, and so on up; the last is `CCharClassComponent`, which has no settings.
 
 | class | in the file | where |
 |---|---|---|
-| `CCharClassAnimationComponent` | a list of texts: trees | 0x40F260 |
+| `CCharClassAnimationComponent` | a list of texts: the animations (`.bcskla`) that this file brings for another's actions, below | 0x40F260 |
 | `CCharClassFXComponent` | a list: text, int, int (the kind of effect) | 0x39396C |
 | `CCharClassCollisionComponent` | the shapes' file, two bytes | 0x411008 |
 | `CCharClassSwarmControllerComponent` and the two that derive from it | three lists of texts | 0x441B5C |
@@ -65,7 +65,7 @@ group, and they have 289 sets with 2,584 actions. A group or a set that is named
 | text | +0x20 | its name |
 | text | +0x44 | its animation (`.bcskla`), kept under the name "Default" |
 | text | +0x24 | empty, or another action of the same group; that it is the one that follows isn't checked |
-| int | +0x1C | flags. 1 and 2 also set +0x04. With 0x40 the animations are asked of the manager of the trees at `*0x76F288`; 34 actions have it |
+| int | +0x1C | flags. 1 and 2 also set +0x04. With 0x40 another actor's file brings the animations, below; 34 actions have it, all of Samus |
 | int | +0x08 | |
 | 2 floats | +0x14, +0x18 | |
 | calls | +0x2C | how many spans, the name of a function, and for each span its first and last frame and its arguments (0x1F7DB0). A call without a span, or with one as long as the action, is marked (+0x1C) |
@@ -76,6 +76,24 @@ group, and they have 289 sets with 2,584 actions. A group or a set that is named
 The length is kept in frames and in seconds, at 30 frames a second. Arguments are [named values](named-values.md) everywhere.
 
 **One file isn't read to its end:** `ridleystorm` has 24 bytes after its sounds, which the original doesn't look at either.
+
+## The animations of the actions
+
+Ours: `src/game/world/shared_animations.h`, and `Action` in `actor_actions.h`.
+
+Usually an action's animations are loaded while the action is read, and are its own (0x209DBC, 0x212B64). One that can't be loaded is null.
+
+**With flag 0x40 another file brings them.** How Samus moves in a Metroid's grip is only needed where that Metroid is, so Samus's file says what the animation is called, and the Metroid's file has it
+loaded. 13 actor files, nearly all of them Metroids, bring 38 animations this way. The table at `*0x76F288` puts the two together:
+
+- **An action asks** (0x20F20C): the table notes the actor, the set, the action, the animation's name in it, and its file. Nothing is loaded. The note goes when the action does (0x34EC50).
+- **The animation part of the other file**, once it is read (table +0x18, 0x40F564), has each file of its list loaded (0x21DB78). Every note there is of that file gets the animation. When the part goes
+  (0x40F5E4), it gives them back, and the last one out frees the animation (0x34EF24).
+- **The action finds it** when it is asked (0x2184F0, 0x21AEE4). If the note has no animation, its file is loaded then.
+- **A quirk:** a note that is made after its file was loaded never gets the animation, as only the first load hands it out, and each time it is asked for the file has one use more. Ours does the same.
+  Whether it ever happens in play: not checked.
+
+The original tells whether it was the last by the uses of the resource: two are the animation's own, so below three it goes.
 
 ## Parts whose class isn't ported
 
@@ -91,17 +109,18 @@ As few components are ported, the class for the others comes from a list in `act
 
 ## Not ported yet
 
-- **The animations are only named.** 0x209DBC has each loaded while the action is read, as a resource (0x1B17B8) or a tree (0x20F20C); ours keeps the name and which of the two.
 - Playing an action, and what the numbers of events and notes mean.
-- **What a part does once it is read** (table +0x18): the animation part has its trees loaded (0x40F564), the thinking part and others load their behavior trees (0x438520, 0x3922D0), the frozen part has
+- **What a part does once it is read** (table +0x18): ported is only the animation part's (above). The thinking part and others load their behavior trees (0x438520, 0x3922D0), the frozen part has
   its own (0x3D2DC8). For most it does nothing (0x35DF88).
 - **The effects are only named.** 0x39396C goes on to load each by its kind; so do the billboard's and the scene model's readers with their animations.
 - Making a thing from the object (0x1A8290).
 
 ## Tests
 
+- `shared_animations`: drawn actions, notes, files that come and go, and parts that bring them, through the addresses under "The animations of the actions". Every note, animation and the uses of
+  every resource are compared.
 - `actor_files`: drawn cartridges with files in drawn folders, through 0x18451C. The files opened, their order, and everything read are compared; damaged files are given to ours alone.
 - `actor_files_real`: each of the cartridge's 400 files. Of the 499 parts above, the bytes ours keeps are compared with those the original goes through; that is no proof that their settings are
   understood.
 
-Both go through the whole file, and leave out the loading named under "Not ported yet".
+The last two go through the whole file, and leave out the loading of animations and what is named under "Not ported yet".

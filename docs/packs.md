@@ -201,7 +201,7 @@ The place that names the kind, by its extension in the code. One row is not a fu
 | `bmsev` | 0x14B4CC, read by 0x1872EC ([graphics.md](graphics.md), "The surroundings' file") |
 | `bmsem`, `bmses` | 0x14B4CC, read by 0x164B60 and 0x1657E0 |
 | `bmsad` | 0x1A7B38, 0x1C471C ([actor-files.md](actor-files.md)) |
-| `bmsat` | 0x62E388, 0x635844, 0x6388C0 only name it; a tree is loaded by the name an actor file gives, 0x3542C4 through 0x1C69A4 |
+| `bmsat` | 0x62E388, 0x635844, 0x6388C0 only name it; a tree is loaded by the name an actor file gives, 0x3542C4 through 0x1C69A4, and read at 0x1F15C0 ([animation-trees.md](animation-trees.md)) |
 | `bmtun` | 0x133C60 |
 | `bccam`, `bclgt` | 0x1224AC |
 | `bmscu` | 0x23F308, 0x2DA0E4 |

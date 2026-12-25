@@ -8,6 +8,7 @@
 #include "game/math/matrix.h"
 
 namespace msr::resource {
+class ResourceManager;
 struct AnimatedJoint;
 struct AnimationTrack;
 class AnimationFile;
@@ -56,26 +57,89 @@ struct LoadedAnimation {                               // @ 0x001B9690
     int32_t m_frames = 0;                              // +0x58
 };
 
+// An animation as a thing that the scene keeps: one that isn't its model's own, but comes by a name in an actor file.
+struct KeptAnimation {                                 // @ 0x00212B64
+    static constexpr uint32_t k3dsSize = 0x6C;
+
+    // The animation in that file, null when it can't be loaded. Without a name it is one that holds nothing. Inline at 0x00209DBC and 0x0021DB78
+    static std::unique_ptr<KeptAnimation> load(resource::ResourceManager& resources, const StringId& file);
+    KeptAnimation() = default;
+    ~KeptAnimation();                                  // inline at 0x0013D1D8
+    KeptAnimation(const KeptAnimation&) = delete;
+    KeptAnimation& operator=(const KeptAnimation&) = delete;
+
+    resource::Resource* m_resource = nullptr;          // +0x00, with the use that loading it is
+    // +0x04 not kept, 12 bytes: what kind of a thing it is, a mark, and itself again
+    LoadedAnimation m_animation;                       // +0x10
+};
+
 class AnimationPlayer;
 
+// What has a part in the pose: an animation, or several of these put together.
+class AnimationPart {
+ public:
+    static constexpr uint32_t k3dsSize = 0x08;
+
+    explicit AnimationPart(AnimationPlayer* player) : m_player(player) {}
+    virtual ~AnimationPart() = default;
+    AnimationPart(const AnimationPart&) = delete;
+    AnimationPart& operator=(const AnimationPart&) = delete;
+
+    virtual void step(float /*seconds*/) {}            // +0x14 @ 0x006BCDA0
+    virtual void pose(Pose& pose) = 0;                 // +0x18
+    virtual bool add(AnimationPart* /*part*/) { return false; }   // +0x1C @ 0x006BCD98
+
+    AnimationPlayer* m_player;                         // +0x04, which owns it
+};
+
+// Several, in their order. Vtable 0x6E8AC0.
+class AnimationGroup : public AnimationPart {
+ public:
+    static constexpr uint32_t k3dsSize = 0x20;
+
+    using AnimationPart::AnimationPart;
+    bool add(AnimationPart* part) override;            // @ 0x006BD244
+
+    std::vector<AnimationPart*> m_parts;               // +0x08
+};
+
+// Two, each for its own joints: the legs and the rest. Vtable 0x6E8B20.
+class AnimationHalves : public AnimationGroup {        // inline at 0x002DC8E8
+ public:
+    static constexpr uint32_t k3dsSize = 0x20;
+
+    using AnimationGroup::AnimationGroup;
+    void pose(Pose& pose) override;                    // @ 0x0058E80C, one after the other
+};
+
+// What bends one joint after the animations. Vtable 0x6E89C0. Its step (0x0058DC14) isn't here.
+struct JointControl {                                  // @ 0x0058E088
+    static constexpr uint32_t k3dsSize = 0x58;
+
+    float m04 = 0.0f;                                  // +0x04; at 0 or less it is passed over (0x0058E478)
+    AnimationPlayer* m_player = nullptr;               // +0x08
+    Matrix m0C = scale_matrix(1, 1, 1);                // +0x0C
+    int32_t m4C = -1;                                  // +0x4C
+    uint8_t m50 = 0;                                   // +0x50, not set by the constructor
+    uint8_t m51 = 0;                                   // +0x51, the same
+    bool m52 = true;                                   // +0x52
+    bool m53 = false;                                  // +0x53
+};
+
 // One animation, being played. Vtable 0x6E8B88.
-class PlayedAnimation {                                // @ 0x001D5DC4
+class PlayedAnimation : public AnimationPart {         // @ 0x001D5DC4
  public:
     static constexpr uint32_t k3dsSize = 0x30;
 
-    explicit PlayedAnimation(AnimationPlayer& player) : m_player(&player) {}
-    virtual ~PlayedAnimation() = default;              // @ 0x0058F23C
-    PlayedAnimation(const PlayedAnimation&) = delete;
-    PlayedAnimation& operator=(const PlayedAnimation&) = delete;
+    explicit PlayedAnimation(AnimationPlayer& player) : AnimationPart(&player) {}   // its destructor: 0x0058F23C
 
-    virtual void step(float seconds);                  // +0x14 @ 0x0058F070
-    virtual void pose(Pose& pose);                     // +0x18 @ 0x0058F0D8, only the joints that it moves
+    void step(float seconds) override;                 // @ 0x0058F070
+    void pose(Pose& pose) override;                    // @ 0x0058F0D8, only the joints that it moves
     virtual void play(float seconds, AnimationObject* animation);   // +0x24 @ 0x0058ED60, from its first frame; `seconds` are for one that mixes
     void set_frame(float frame);                       // @ 0x0058F1DC
     void only(uint32_t joint);                         // @ 0x0058ED7C, with the others named so
     void only_from(uint32_t joint);                    // @ 0x0058EE84, and all that hang from it
 
-    AnimationPlayer* m_player;                         // +0x04
     AnimationObject* m_animation = nullptr;            // +0x08
     float m_frame = 0.0f;                              // +0x0C
     float m_speed = 30.0f;                             // +0x10, frames in a second
@@ -104,23 +168,29 @@ class MixedAnimation : public PlayedAnimation {        // @ 0x001B9790
 };
 
 // What moves the joints of one model. Vtable 0x6E8A90.
-class AnimationPlayer {                                // @ 0x001D5B68, 0x001B9328
+class AnimationPlayer : public AnimationGroup {
  public:
     static constexpr uint32_t k3dsSize = 0x90;
 
-    // One that mixes joins it, and is its first.
-    explicit AnimationPlayer(ModelObject& model);
-    void step(float seconds);                          // +0x14 @ 0x006BD520
-    void pose(Pose& pose);                             // +0x18 @ 0x0058E478
+    AnimationPlayer() : AnimationGroup(nullptr) {}     // @ 0x001D5B68, without any and for no model yet
+    explicit AnimationPlayer(ModelObject& model);      // inline at 0x001B9328: one that mixes joins it, and is its first
+    void step(float seconds) override;                 // @ 0x006BD520
+    void pose(Pose& pose) override;                    // @ 0x0058E478, less what the controls do
+    template <class T> T* own(std::unique_ptr<T> part) {   // inline at 0x001B9328, 0x003B085C and 0x002DC8E8
+        T* const kept = part.get();
+        kept->m_player = this;
+        m_animations.push_back(std::move(part));
+        return kept;
+    }
     // One step of the thing whose model it is, up to where its joints are settled. True: they must be. Inline in 0x001D5504
     bool move(Pose& pose, float seconds, bool held);
 
-    std::vector<std::unique_ptr<PlayedAnimation>> m_animations;   // +0x20, all of which step. +0x08 has them again; only its first poses
+    std::vector<std::unique_ptr<AnimationPart>> m_animations;   // +0x20, all of which step. Of those in m_parts only the first poses
     bool m_changed = true;                             // +0x38, the pose must be worked out again
-    ModelObject* m_model;                              // +0x3C
-    MixedAnimation* m_main;                            // +0x40
+    ModelObject* m_model = nullptr;                    // +0x3C
+    MixedAnimation* m_main = nullptr;                  // +0x40, null in a tree's
     // +0x44 not kept, 48 bytes: joints that don't pass over but jump. What fills it wasn't found
-    // +0x74 not kept, 24 bytes: what else changes the pose after the animation. Nothing ported does
+    std::vector<JointControl*> m_controls;             // +0x74
     bool m_starts_over = false;                        // +0x8C, from the joints at rest
 };
 

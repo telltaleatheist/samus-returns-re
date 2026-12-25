@@ -171,7 +171,7 @@ The room's script calls four script functions of the game that ours only has the
 | k | the camera entity "MainCamera" and its part (0x26C724, 0x2EAA24, 0x2EB3B0); it also gets a script part, not counted | 15.1 |
 | l | the camera moved by a file (0x185954, `PlayCameraAnimation`, and 0x4C5C04, by which the menu asks for its view), without what keeps it to a region | 16.0 |
 | | **the room, standing still, in the light of its surroundings** | **152.1** |
-| m | the animation trees (0x1EA0BC and the nodes) and the animation part (0x352508) | 38.6 |
+| m | the animation trees (0x1EA0BC and the nodes; read and put together, their step isn't ported: [animation-trees.md](animation-trees.md)) and the animation part (0x352508) | 38.6 |
 | n | the rest of the model part: blinking, tints, a second model (0x3A9DF8, 0x3A9714, 0x3A8B74) | 10.5 |
 | o | the room's lights (0x195EA4) | 17.7 |
 | p | the small parts and the other three script functions | 6.7 |

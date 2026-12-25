@@ -29,7 +29,10 @@ void LoadedObject::set_resource(resource::Resource*) {}
 void LoadedAnimation::set(resource::Resource*) {}
 void Pose::begin(const Skeleton&) {}
 void hang_in(ModelObject&, Pose&) {}
-AnimationPlayer::AnimationPlayer(ModelObject&) {}
+AnimationPlayer::AnimationPlayer(ModelObject&) : AnimationGroup(nullptr) {}
+bool AnimationGroup::add(AnimationPart*) { return false; }
+void AnimationPlayer::step(float) {}
+void AnimationPlayer::pose(Pose&) {}
 bool AnimationPlayer::move(Pose&, float, bool) { return false; }
 }  // namespace msr::game
 

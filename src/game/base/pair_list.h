@@ -47,12 +47,15 @@ class PairList {
         room_ = room;
     }
     // Puts the last one in its place.
-    void remove_at(uint32_t index) {                         // inline at 0x001A47F8
-        static_assert(std::is_trivially_copyable_v<K> && std::is_trivially_copyable_v<V>);
+    void remove_at(uint32_t index) {                         // inline at 0x001A47F8, 0x0034EF24
         if (index >= count_) return;
         --count_;
-        values_[index] = values_[count_];
-        keys_[index] = keys_[count_];
+        if (index != count_) {
+            values_[index] = values_[count_];
+            keys_[index] = keys_[count_];
+        }
+        std::destroy_at(values_ + count_);
+        std::destroy_at(keys_ + count_);
     }
     void clear() {                                           // keeps its room
         static_assert(std::is_trivially_copyable_v<K> && std::is_trivially_copyable_v<V>);
