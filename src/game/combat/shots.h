@@ -1,0 +1,93 @@
+// The shots of the beams that are in the air: how they fly, and where they end. docs/shots.md.
+#pragma once
+#include <cstdint>
+#include <vector>
+
+#include "game/base/handle.h"
+#include "game/collision/contact.h"
+#include "game/math/vector3.h"
+#include "game/world/entity.h"
+
+namespace msr::game {
+
+enum class Beam : uint8_t { kPower, kIce, kWave, kPlasma, kSpazer };
+
+// How a gun fires.
+struct FireKind {
+    static constexpr int32_t kThree = 2;             // three shots at once, and quicker ones
+    int32_t m_kind = 0;                              // +0x00
+    bool m_charged = false;                          // +0x04
+    bool m5 = false;                                 // +0x05, not known: the shot's bit 0x100
+};
+
+// It keeps what the last shot in its place left, but for what is set as it is fired.
+class Shot {                                         // @ 0x00128C28
+ public:
+    static constexpr uint32_t k3dsSize = 0x1BC;
+
+    // From its place and direction on. Its time begins; and it starts from where the shooter is, whose movements count.
+    void begin(const FireKind& how, CEntity* shooter, bool m_b9);   // @ 0x005485B8
+    void step(float delta);                          // @ 0x00548944
+    // Whether something is in the way from one place to the other, or as far again behind that. Then it is where it hit.
+    bool hits(const Vector3& from, const Vector3& to);   // @ 0x00547980
+
+    enum Bits : uint32_t { kThreeAtOnce = 0x80, kBit8 = 0x100, kCharged = 0x400 };
+
+    Beam m_beam = Beam::kPower;                      // +0x04
+    uint8_t m_look = 0;                              // +0x05, 1 charged, 2 one of three
+    float m8 = 3.0f;                                 // +0x08
+    float mC = 1.0f;                                 // +0x0C
+    float m10 = 0;                                   // +0x10
+    float m14 = 0;                                   // +0x14
+    float m18 = 0;                                   // +0x18
+    uint32_t m_bits = 0;                             // +0x1C, what it is, for who is hit
+    // +0x20 not kept, 8 bytes: what was hit, for the damage
+    uint32_t m_hit_edge = ShapeListener::kNoEdge;    // +0x28
+    Contact m_hit;                                   // +0x2C
+    // +0x58 not kept, 4 bytes: the gun, which hears of a hit
+    EntityHandle m_shooter;                          // +0x5C
+    float m_quickness = 2700.0f;                     // +0x60, in a second
+    Vector3 m_speed{0, 0, 0};                        // +0x64
+    Vector3 m_added_speed{0, 0, 0};                  // +0x70, the shooter's, from the second step on
+    Vector3 m_shooter_was_at{0, 0, 0};               // +0x7C
+    Vector3 m_direction{1, 0, 0};                    // +0x88
+    Vector3 m_at{0, 0, 0};                           // +0x94
+    // +0xA0 not kept, 24 bytes: whom it hit already
+    bool m_goes_through_blocks = false;              // +0xB8
+    bool mB9 = false;                                // +0xB9, until the first step
+    bool m_flies = false;                            // +0xBA
+    float m_seconds = 0;                             // +0xBC
+    float m_angle = 0;                               // +0xC0, of its direction, from 0 to a whole turn
+    // +0xC4 not kept, 248 bytes: how it is drawn
+
+ private:
+    bool is_far_away() const;                        // the first part of 0x00548944
+    void follow_shooter(float delta);                // @ 0x00548150
+    bool hit_wall(const Touch& touch);               // @ 0x0054800C
+    bool hit_blocks(const Touch& touch);             // from 0x00547DE0 on in 0x00547980
+    bool hit_entity(const Touch& touch, CEntity& whom);   // @ 0x005482AC
+    // What the parts of others would do about it, which aren't ported: each says in docs/shots.md what is left out.
+    int damage(CEntity& whom, const Touch& touch);   // the entity's life part, and 0x00548ABC. 0: that is all of the shot
+    void show_hit(const Vector3& at, const Vector3& toward);   // 0x00547920
+    void tell_gun_of_wall(const Touch& touch);       // the gun's vtable +0x74
+};
+
+// A shot leaves a gun: not from inside or behind a wall that she stands at. True when it ends there at once. @ 0x00594C6C
+bool leave_gun(Shot& shot, const CEntity* shooter, const Vector3& muzzle, const Vector3& direction, bool looks_behind);
+
+class Shots {                                        // @ 0x0010F86C
+ public:
+    static constexpr uint32_t k3dsSize = 0x26C44;
+    static constexpr uint32_t kMost = 50;
+
+    // One that doesn't fly, and flies from now on; null when all do.
+    Shot* take(Beam beam);                           // @ 0x00273E44
+    void step(float delta);                          // @ 0x00273E94, less its drawing
+    void end_all();                                  // @ 0x001A5664, which only a cutscene's start calls (0x00182740)
+
+    std::vector<Shot> m_shots{kMost};                // +0x00
+    // +0x18 not kept, 158764 bytes: the pictures of the hits, and what is drawn of all
+};
+extern Shots g_shots;                                // *0x0076F31C, made once at set-up
+
+}  // namespace msr::game

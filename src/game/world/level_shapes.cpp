@@ -30,6 +30,12 @@ LevelShapes::LevelShapes() : m_space(StringId("ScenarioCollisionScene"), false),
     m_space.add_group(StringId("BreakableTileBlocker"), kBreakableTileBlocker);
 }
 
+bool LevelShapes::read_walls(data::Bytes bytes) {
+    const bool good = read_colliders(bytes, false, m_walls);
+    for (ColliderRow& row : m_walls) row.m_collider->m_whose = Whose::kLevels;
+    return good;
+}
+
 void LevelShapes::use_walls(const StringId& name, Blackboard* board, uint32_t section) {
     Collider* const walls = find(m_walls, name);
     if (!walls || walls == m_walls_in_use) return;

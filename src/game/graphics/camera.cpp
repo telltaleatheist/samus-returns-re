@@ -6,6 +6,7 @@
 #include "crt/float_math.h"
 #include "game/graphics/drawer.h"
 #include "game/graphics/scene.h"
+#include "game/graphics/screen_point.h"
 
 namespace msr::game {
 
@@ -37,18 +38,6 @@ Matrix turn_about(const Vector3& axis, float angle) {
              {0, 0, 0, 1}}};
 }
 
-// @ 0x001F6B2C, its columns first
-Matrix projection(float field, float width_by_height, float nearest, float farthest) {
-    const float by = 1.0f / crt::f32_tan(field * 0.5f);
-    Matrix out{};
-    out.rows[0][0] = canonical(by);
-    out.rows[1][1] = canonical(by / width_by_height);
-    out.rows[2][2] = canonical(farthest / (farthest - nearest));
-    out.rows[2][3] = -1.0f;
-    out.rows[3][2] = canonical((farthest * nearest) / (farthest - nearest));
-    return out;
-}
-
 // @ 0x0053B7DC, through three points
 Plane plane(const Vector3& a, const Vector3& b, const Vector3& c) {
     const Vector3 normal = one_long(across(difference(b, a), difference(c, a)));
@@ -61,6 +50,22 @@ Vector3 angles_to(const Vector3& way) {
 }
 
 }  // namespace
+
+Matrix projection(float field, float width_by_height, float nearest, float farthest) {
+    const float by = 1.0f / crt::f32_tan(field * 0.5f);
+    Matrix out{};
+    out.rows[0][0] = canonical(by);
+    out.rows[1][1] = canonical(by / width_by_height);
+    out.rows[2][2] = canonical(farthest / (farthest - nearest));
+    out.rows[2][3] = -1.0f;
+    out.rows[3][2] = canonical((farthest * nearest) / (farthest - nearest));
+    return out;
+}
+
+float field_down(float degrees, float width_by_height) {
+    const float down = crt::f32_atan(crt::f32_tan(degrees * kPi * kHalfTurnInverse * 0.5f) / width_by_height);
+    return down * 2.0f * 180.0f * 0x1.45f306p-2f;
+}
 
 CameraView::CameraView() : DrawnItem{kCameraItem, 1, reinterpret_cast<ItemHolder*>(this)} {   // it is its own holder; nothing looks there
     m_height_at_1 = m_width_at_1 = 0.0f;
@@ -88,9 +93,7 @@ void CameraView::set_field(float degrees) {
     m_tangent = canonical(m_cosine_inverse * m_sine);
     const float half = degrees * 0.5f * kPi * kHalfTurnInverse;
     m_width_at_1 = canonical(crt::f32_sin(half) / crt::f32_cos(half));
-    // @ 0x001F814C
-    const float down = crt::f32_atan(crt::f32_tan(degrees * kPi * kHalfTurnInverse * 0.5f) / m_width_by_height);
-    m_field_down = canonical(down * 2.0f * 180.0f * 0x1.45f306p-2f * 0x1.1df46cp-6f);
+    m_field_down = canonical(field_down(degrees, m_width_by_height) * 0x1.1df46cp-6f);
     const float half_down = m_field_down * 0.5f;
     m_height_at_1 = canonical(crt::f32_sin(half_down) / crt::f32_cos(half_down));
 }

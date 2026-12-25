@@ -92,6 +92,11 @@ program("samus_falls", **MOVEMENTS, arguments=["samus"], needs=["MSR_CODE_BIN"],
 program("samus_starts", **MOVEMENTS, arguments=["starts"], needs=["MSR_CODE_BIN"], files=MOVEMENT_FILES)
 program("samus_falls_in_levels", **MOVEMENTS, arguments=["samus_real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*MOVEMENT_FILES, "tools/packs.py"])
 
+SHOTS = dict(target="shots_probe", script="tests/world/shots.py")
+SHOT_FILES = ["tests/harness/original.py", "tests/world/sub_areas.py", *(f"tests/collision/{each}.py" for each in ("space", "shapes", "lines", "colliders"))]
+program("shots", **SHOTS, arguments=["drawn"], needs=["MSR_CODE_BIN"], files=SHOT_FILES)
+program("shots_in_levels", **SHOTS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*SHOT_FILES, "tools/packs.py"])
+
 ACTIONS = dict(target="actions_probe", script="tests/world/actions.py")
 ACTIONS_FILES = ["tests/world/actor_files.py", "tests/harness/original.py", "tools/reflection.py", "tools/packs.py", "tests/file/device_requests.py",
                  *(f"tests/resource/{each}_requests.py" for each in ("resource", "graphics", "model")), "tests/resource/model_files.py",

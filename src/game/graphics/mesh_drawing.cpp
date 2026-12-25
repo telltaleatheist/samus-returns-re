@@ -12,6 +12,7 @@
 #include "game/graphics/model_object.h"
 #include "game/graphics/pixel_settings.h"
 #include "game/graphics/program_choice.h"
+#include "game/graphics/screen_point.h"
 #include "game/graphics/texture_units.h"
 
 namespace msr::game {
@@ -43,7 +44,8 @@ Matrix for_the_screen(const Matrix& p) {
     return out;
 }
 
-// @ 0x0020987C
+}  // namespace
+
 Matrix projection_of(const CameraMatrices& camera) {
     Matrix out = camera.m_projection;
     if (!camera.m_in_rows) {
@@ -53,6 +55,8 @@ Matrix projection_of(const CameraMatrices& camera) {
     }
     return for_the_screen(out);
 }
+
+namespace {
 
 void set_matrix_of(float (&to)[4][4], const Matrix& from) {
     for (int row = 0; row < 4; ++row)

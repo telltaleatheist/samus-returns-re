@@ -40,6 +40,7 @@ void CCollisionComponent::start() {
     if (std::strcmp(its.shapes.c_str(), "Unassigned") == 0) return;
     file::FilePtr file;
     if (s_files && s_files->open_file(its.shapes.c_str(), &file)) read_colliders(file->bytes(), its.m45, m_rows);
+    for (const ColliderRow& row : m_rows) row.m_collider->m_part = this, row.m_collider->m_whose = Whose::kEntitys;
 }
 
 void CCollisionComponent::renew() {
@@ -89,6 +90,7 @@ void CCollisionComponent::create_collider(MemoryStream& given) {
     row.m_layers = layers_of(layers);
     row.m_collider = std::make_unique<Collider>();
     Collider& collider = *row.m_collider;
+    collider.m_part = this, collider.m_whose = Whose::kEntitys;
     collider.m_name = row.m_name;
     collider.m_in_tree = settings && is_a(*settings, &CCharClassCollisionComponent::s_class) && static_cast<const CCharClassCollisionComponent&>(*settings).m45;
     collider.m8A = true;

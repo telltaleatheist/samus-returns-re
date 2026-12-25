@@ -612,7 +612,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0010D6B8	2224	356			engine	high	read: loads the engine's own scripts	src/game/engine/game_object.cpp	game_start_0010D6B8	
 0010DF68	3168	136		844	engine	high	class 00798B40: sets its vtable	src/game/engine/game_object.cpp	game_new_0010DF68	
 0010EBC8	3236	104		844	engine	high	class 00798B40: sets its vtable	src/game/engine/game_object.cpp		
-0010F86C	816	20			unknown	none	no evidence			
+0010F86C	816	20			unknown	none	no evidence	src/game/combat/shots.h	shots	
 0010FB9C	192				unknown	none	no evidence			
 0010FC5C	188	4			unknown	none	no evidence			
 0010FD18	148				unknown	none	no evidence			
@@ -1567,7 +1567,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00128C04	12	4	returns constant	838	engine	high	file 838: reads its variable 00798878			
 00128C10	12	4	returns constant	471	bosses	high	file 471: reads its variable 00787388			
 00128C1C	12	4	returns constant	676	world	high	file 676: reads its variable 0078EFBC			
-00128C28	364	28		50	graphics-engine	high	file 50: reads its variable 00771C54			
+00128C28	364	28		50	graphics-engine	high	file 50: reads its variable 00771C54	src/game/combat/shots.h	shots shots_in_levels	
 00128D94	672				graphics-engine	weak	related code 0.64, strength 1.0: neighbors			
 00129034	4280	76			lua	weak	related code 0.76, strength 3.0: shared data			
 0012A0EC	404				unknown	none	no evidence			
@@ -3262,7 +3262,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A5528	224				unknown	none	no evidence	src/game/world/entity_lists.cpp stay	entity_lists entity_steps entity_steps_real level_real	
 001A5608	76				unknown	none	no evidence	src/game/engine/game_object.cpp		
 001A5654	16				unknown	none	no evidence	src/game/camera/boundary_camera.cpp	boundary_camera boundary_camera_looked_for boundary_camera_real	
-001A5664	172	4			unknown	none	no evidence			
+001A5664	172	4			unknown	none	no evidence	src/game/combat/shots.cpp Shots::end_all	shots shots_in_levels	
 001A5710	272	8			unknown	none	no evidence			
 001A5820	500	8			unknown	none	no evidence	src/game/reflection/class_table.h	registration	
 001A5A14	12	4	returns constant	138	samus	high	file 138: reads its variable 0077B694			
@@ -3644,7 +3644,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001BE184	12				unknown	none	no evidence	src/game/camera/boundary_camera.cpp	boundary_camera boundary_camera_looked_for boundary_camera_real	001BE190
 001BE190	8				unknown	none	no evidence	src/game/camera/boundary_camera.cpp	boundary_camera boundary_camera_looked_for boundary_camera_real	
 001BE198	52				graphics-engine	weak	related code 1.00, strength 1.5: callers			
-001BE1CC	44				unknown	none	no evidence			
+001BE1CC	44				unknown	none	no evidence	src/game/graphics/screen_point.cpp	shots shots_in_levels	
 001BE1F8	20				unknown	none	no evidence			
 001BE20C	232	24			unknown	none	no evidence	src/game/graphics/camera.cpp	sphere_is_seen_0019E6F0	
 001BE2F4	548				graphics-engine	weak	related code 0.82, strength 1.5: callers			
@@ -4072,7 +4072,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D9AA8	116				unknown	none	no evidence			
 001D9B1C	144				unknown	none	no evidence	src/game/graphics/camera.cpp is_seen	pool_item_is_seen_001D9B1C scenery scenery_real	
 001D9BAC	36				enemies	weak	related code 0.69, strength 1.0: neighbors	src/game/graphics/surroundings_drawing.cpp	world_fog_color_001D9BAC	
-001D9BD0	152	8			enemies	likely	related code 0.91, strength 2.1: callers			
+001D9BD0	152	8			enemies	likely	related code 0.91, strength 2.1: callers	src/game/graphics/screen_point.cpp	shots shots_in_levels	
 001D9C68	16				unknown	none	no evidence			
 001D9C78	16				unknown	none	no evidence	src/game/graphics/surroundings.cpp	surroundings_apply_001D092C	
 001D9C88	16				unknown	none	no evidence	src/game/graphics/surroundings.cpp	surroundings_apply_001D092C	
@@ -4308,7 +4308,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E945C	28				graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors			
 001E9478	124				graphics-engine	weak	related code 0.82, strength 2.0: neighbors			
 001E94F4	200	24		89	graphics-engine	high	file 89: reads its variable 00777CA8			
-001E95BC	64	4			unknown	none	no evidence			
+001E95BC	64	4			unknown	none	no evidence	src/game/graphics/screen_point.cpp	shots shots_in_levels	
 001E95FC	28	4			unknown	none	no evidence	src/game/graphics/surroundings.cpp	surroundings_apply_001D092C	
 001E9618	76	4			world	weak	related code 0.60, strength 0.9: callers			
 001E9664	28	4			bosses	weak	related code 0.64, strength 0.9: callers	src/game/graphics/surroundings.cpp	surroundings_apply_001D092C	
@@ -4372,7 +4372,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001ED0F8	16				unknown	none	no evidence	src/game/graphics/surroundings_drawing.cpp	world_fog_reach_001D993C	
 001ED108	52				unknown	none	no evidence	src/game/graphics/camera.cpp	camera_steps_0057E82C	
 001ED13C	8				gui	weak	related code 0.64, strength 0.9: callers			001ED144
-001ED144	44				enemies	weak	related code 0.66, strength 0.9: callers			
+001ED144	44				enemies	weak	related code 0.66, strength 0.9: callers	src/game/graphics/screen_point.cpp	shots shots_in_levels	
 001ED170	28				unknown	none	no evidence	src/game/graphics/scene.cpp		
 001ED18C	28				unknown	none	no evidence			
 001ED1A8	44				unknown	none	no evidence			
@@ -4539,7 +4539,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001F827C	120				graphics-engine	weak	related code 0.77, strength 1.1: callers	src/game/graphics/model_in_pass.cpp DrawnModel::take_file_colors	callbacks	
 001F82F4	444	8			unknown	none	no evidence	src/game/graphics/animation.cpp set	animations animations_real	
 001F84B0	212	16			unknown	none	no evidence			
-001F8584	300	20			unknown	none	no evidence			
+001F8584	300	20			unknown	none	no evidence	src/game/graphics/screen_point.cpp	shots shots_in_levels	
 001F86B0	32	4			unknown	none	no evidence	src/game/graphics/surroundings.cpp	surroundings_apply_001D092C	
 001F86D0	36				unknown	none	no evidence			
 001F86F4	160				unknown	none	no evidence	src/game/graphics/large_items.cpp turn	scenery scenery_real	
@@ -4595,7 +4595,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001FDD74	412	8			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/polygon_tests.cpp	shapes_and_polygons shapes_in_levels	
 001FDF10	192	8			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/polygon_tests.cpp	shapes_and_polygons shapes_in_levels	
 001FDFD0	32				unknown	none	no evidence	src/game/collision/space.cpp	lines_in_space lines_in_levels	
-001FDFF0	52				unknown	none	no evidence			
+001FDFF0	52				unknown	none	no evidence	src/game/graphics/screen_point.cpp	shots shots_in_levels	
 001FE024	56				unknown	none	no evidence	src/game/graphics/surroundings.cpp	surroundings_apply_001D092C	
 001FE05C	228	4			unknown	none	no evidence			
 001FE140	40	4			unknown	none	no evidence			
@@ -4717,7 +4717,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0020AE5C	744	4			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/polygon_tests.cpp	capsules_in_space samus_in_levels	
 0020B144	756	4			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/polygon_tests.cpp	shapes_and_polygons shapes_in_levels	
 0020B438	952	24			unknown	none	no evidence	src/game/collision/space.cpp	lines_in_space lines_in_levels	
-0020B7F0	28				unknown	none	no evidence			
+0020B7F0	28				unknown	none	no evidence	src/game/graphics/screen_point.cpp	shots shots_in_levels	
 0020B80C	68	4			unknown	none	no evidence	src/game/graphics/world_drawer.cpp	world_drawer_draws_00590608	
 0020B850	1888	152			lua	high	Lua's libraries or interpreter, or called by them	src/crt/float_math.cpp	lua_scripts lua_suite powf_0020B850	
 0020BFB0	72	8			sdk	high	same code as A Link Between Worlds 00110CFC			
@@ -6563,8 +6563,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00273E2C	16			529	bosses	high	class 0078975C: vtable			
 00273E3C	4			531	bosses	high	class 00789874: vtable			00273E40
 00273E40	4			529	bosses	high	class 0078975C: vtable			
-00273E44	80				samus	weak	related code 0.68, strength 2.4: callers			
-00273E94	1248	72			unknown	none	no evidence			
+00273E44	80				samus	weak	related code 0.68, strength 2.4: callers	src/game/combat/shots.cpp Shots::take	shots shots_in_levels	
+00273E94	1248	72			unknown	none	no evidence	src/game/combat/shots.cpp Shots::step	shots shots_in_levels	
 00274374	180	4			samus	weak	related code 0.72, strength 1.5: callers			
 00274428	172	4			enemies	weak	related code 0.76, strength 1.8: callers, shared data			
 002744D4	172	4			enemies	weak	related code 0.71, strength 2.6: callers, shared data			
@@ -16976,14 +16976,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00547368	876	52		847	samus	high	file 847: reads its variable 00758358			
 005476D4	588	8		847	samus	high	file 847: between 00547368 and 0054800C			
 00547920	96	4		847	samus	high	file 847: between 00547368 and 0054800C			
-00547980	1676	36		847	samus	high	file 847: between 00547368 and 0054800C			
-0054800C	324	20		847	samus	high	file 847: reads its variable 00798DC0			
-00548150	348	8		847	samus	high	file 847: between 0054800C and 00548ABC			
-005482AC	356	8		847	samus	high	file 847: between 0054800C and 00548ABC			
+00547980	1676	36		847	samus	high	file 847: between 00547368 and 0054800C	src/game/combat/shots.cpp Shot::hits	shots shots_in_levels	
+0054800C	324	20		847	samus	high	file 847: reads its variable 00798DC0	src/game/combat/shots.cpp Shot::hit_wall	shots shots_in_levels	
+00548150	348	8		847	samus	high	file 847: between 0054800C and 00548ABC	src/game/combat/shots.cpp Shot::follow_shooter	shots shots_in_levels	
+005482AC	356	8		847	samus	high	file 847: between 0054800C and 00548ABC	src/game/combat/shots.cpp Shot::hit_entity	shots shots_in_levels	
 00548410	280	4		847	samus	high	file 847: between 0054800C and 00548ABC			
 00548528	144			847	samus	high	file 847: between 0054800C and 00548ABC			
-005485B8	908	16		847	samus	high	file 847: between 0054800C and 00548ABC			
-00548944	376	8		847	samus	high	file 847: between 0054800C and 00548ABC			
+005485B8	908	16		847	samus	high	file 847: between 0054800C and 00548ABC	src/game/combat/shots.cpp Shot::begin	shots shots_in_levels	
+00548944	376	8		847	samus	high	file 847: between 0054800C and 00548ABC	src/game/combat/shots.cpp Shot::step	shots shots_in_levels	
 00548ABC	456	16		847	samus	high	file 847: reads its variable 00798DC0			
 00548C84	268	8			samus	weak	related code 0.67, strength 1.0: neighbors			
 00548D90	792	12			unknown	none	no evidence	src/game/reflection/declare.h function	registration	
@@ -18091,7 +18091,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00594A98	252	12		127	samus	high	class 0077A5CC: vtable			
 00594B94	212	44			unknown	none	no evidence	src/game/engine/fades.cpp	menu_fades_out_00594B94	
 00594C68	4		fields	686	samus	high	class 0078F79C: fields			
-00594C6C	676	24		690	samus	high	file 690: reads its variable 0078FAC4			
+00594C6C	676	24		690	samus	high	file 690: reads its variable 0078FAC4	src/game/combat/shots.cpp leave_gun	shots shots_in_levels	
 00594F10	24	4		686	samus	high	class 0078F79C: constructor			
 00594F28	16			686	samus	high	class 0078F79C: vtable			
 00594F38	4			686	samus	high	class 0078F79C: vtable			
@@ -19910,7 +19910,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005CBFEC	12	4	returns constant	468	bosses	high	class 007871E4: vtable			
 005CBFF8	12	4	returns constant	390	bosses	high	class 00784508: vtable			
 005CC004	108	12			samus	weak	related code 0.66, strength 3.3: callers, neighbors			
-005CC070	208	12		690	samus	high	file 690: reads its variable 00749C44			
+005CC070	208	12		690	samus	high	file 690: reads its variable 00749C44	src/game/combat/shots.cpp room_behind	shots shots_in_levels	
 005CC140	12	4	returns constant	690	samus	high	class 0078FB14: vtable			
 005CC14C	56	8			samus	weak	related code 1.00, strength 1.5: neighbors			
 005CC184	12	4			samus	weak	related code 1.00, strength 1.5: neighbors			
@@ -20092,7 +20092,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005DEB20	352	4			bosses	weak	related code 0.71, strength 2.5: callers, neighbors			
 005DEC80	12	4	returns constant	676	world	high	class 0078EFBC: vtable			
 005DEC8C	48				world	weak	related code 0.69, strength 1.0: neighbors			
-005DECBC	172	8			samus	weak	related code 0.71, strength 1.5: callers			
+005DECBC	172	8			samus	weak	related code 0.71, strength 1.5: callers	src/game/combat/shots.cpp tail_is_on_screen	shots shots_in_levels	
 005DED68	112				engine	weak	related code 0.85, strength 1.8: callers			
 005DEDD8	28				unknown	none	no evidence	src/game/resource/graphics_resource.cpp	graphics_requests	
 005DEDF4	28				unknown	none	no evidence	src/game/resource/graphics_resource.cpp	graphics_requests	
@@ -22862,7 +22862,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006BA084	744	16			unknown	none	no evidence			
 006BA36C	744	16			unknown	none	no evidence			
 006BA654	188	8			unknown	none	no evidence			
-006BA710	816	4			unknown	none	no evidence			
+006BA710	816	4			unknown	none	no evidence	src/game/collision/find_contact.cpp NearestTouches::touched	shots shots_in_levels	
 006BAA40	1128	8			unknown	none	no evidence			
 006BAEA8	148	8			unknown	none	no evidence	src/game/collision/mover.cpp	moves_in_space moves_in_levels	
 006BAF3C	128	8			unknown	none	no evidence			
@@ -23009,7 +23009,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006C08E4	8				enemies	likely	related code 1.00, strength 2.3: vtable			
 006C08EC	324	8			enemies	likely	related code 1.00, strength 2.3: vtable			
 006C0A30	16				enemies	likely	related code 1.00, strength 2.3: vtable			
-006C0A40	156	4			unknown	none	no evidence			
+006C0A40	156	4			unknown	none	no evidence	src/game/collision/find_contact.cpp is_nearer	shots shots_in_levels	
 006C0ADC	156	4			unknown	none	no evidence			
 006C0B78	144				unknown	none	no evidence			
 006C0C08	140				graphics-engine	weak	related code 0.86, strength 1.5: callers			
@@ -23021,7 +23021,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006C19FC	800	4			unknown	none	no evidence			
 006C1D1C	664	4			collision	weak	related code 1.00, strength 1.5: callers	src/game/base/sort.h	moves_in_space moves_in_levels	
 006C1FB4	656	4			bosses	weak	related code 1.00, strength 1.5: callers			
-006C2244	532				unknown	none	no evidence			
+006C2244	532				unknown	none	no evidence	src/game/collision/find_contact.cpp NearestTouches::touched	shots shots_in_levels	
 006C2458	712				unknown	none	no evidence			
 006C2720	1824	8			collision	weak	related code 1.00, strength 1.5: callers			
 006C2E40	1816	8			bosses	weak	related code 0.90, strength 1.5: callers			

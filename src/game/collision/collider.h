@@ -12,6 +12,7 @@
 
 namespace msr::game {
 
+class CCollisionComponent;
 class Space;
 
 // The layers, one bit each. Their names are the original's, from 0x001B3F1C.
@@ -26,6 +27,9 @@ enum Layer : uint16_t {
 // From names with "|" between them; "ALL" is every layer, and a name that isn't one gives none.
 uint16_t layers_of(std::string_view names);          // @ 0x001B3F1C
 
+// By the class of the part whose it is: 0x00790778, 0x0079BF74 and 0x00798340.
+enum class Whose : uint8_t { kNobodys, kEntitys, kLevels, kBlocks };
+
 // vtable 0x006E776C
 class Collider {                                     // @ 0x001D279C
  public:
@@ -38,7 +42,8 @@ class Collider {                                     // @ 0x001D279C
     void find_bounds();                              // @ 0x001ECE90
 
     HandleLink<Collider> m_link;                     // +0x04
-    // +0x08 not kept, 32 bytes: whose it is, and who is told when it changes
+    CCollisionComponent* m_part = nullptr;           // +0x08, whose it is; for an entity's only
+    // +0x0C not kept, 28 bytes: who is told when it changes
     StringId m_name;                                 // +0x28, its hash at +0x24
     Space* m_space = nullptr;                        // +0x2C, that it is in
     uint32_t m_number = kNowhere;                    // +0x30, in the space's m_in_tree, 0 for one that isn't in a tree
@@ -51,6 +56,7 @@ class Collider {                                     // @ 0x001D279C
     bool m_in_tree = false;                          // +0x8C, a space keeps these in a tree by place, and the others in groups by layer
     bool m_bounds_grow = false;                      // +0x8D, new bounds are around the old ones too
     bool m_bounds_are_old = true;                    // +0x8E, set when it gets a shape
+    Whose m_whose = Whose::kNobodys;                 // ours alone: the class of that part
 };
 
 // What a file says of one collider.

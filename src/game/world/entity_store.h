@@ -1,4 +1,4 @@
-// Shots and other short-lived things, made ahead and used again. docs/entities.md, "The store".
+// Bombs and other short-lived things, made ahead and used again. docs/entities.md, "The store".
 #pragma once
 #include <cstdint>
 #include <vector>

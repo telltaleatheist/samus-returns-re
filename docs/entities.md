@@ -1,6 +1,6 @@
 # Entities and their parts
 
-Every creature, door, item and shot is an *entity* (class `CEntity`, 0x1C8 bytes, 0x1E9910). It does nothing by itself: what it does is in its *parts*,
+Every creature, door and item is an *entity* (class `CEntity`, 0x1C8 bytes, 0x1E9910). It does nothing by itself: what it does is in its *parts*,
 each an object of a class derived from `CComponent` (0x30 bytes, 0x24982C). Its actor file ([actor-files.md](actor-files.md)) names the parts and what each is told.
 Ours is `src/game/world/entity.h`, `component.h` `entity_lists.h` for the lists and the step, and `scenario_entities.h`. *Metroid: Samus Returns*, USA v0; addresses are in the decompressed `code.bin`.
 
@@ -243,7 +243,7 @@ never one of those at hand, and code for a ported component can't take it for on
 
 ## The store
 
-Shots, bombs, the things that bosses throw and many creatures are made ahead, as many as their actor file says, and used again. `src/game/world/entity_store.h`; the original's is at `*0x76F270`. 99 of the cartridge's 400 actor files are stored, 1 to 16 of each.
+Bombs, the things that bosses throw and many creatures are made ahead, as many as their actor file says, and used again. `src/game/world/entity_store.h`; the original's is at `*0x76F270`. 99 of the cartridge's 400 actor files are stored, 1 to 16 of each.
 
 - **What it has** (0x184CE4): for an actor file with +0x114 set, +0x10C entities. They are called `pool#<file>@<file><n>`, are off, wait for a group, and have been told all but the calls that the file marks as "not yet" (+0x09).
   A level makes those of each file that is there (0x14A814), after the players; a sub-area those of its own list, with those that they need (0x163998).
@@ -257,7 +257,7 @@ Shots, bombs, the things that bosses throw and many creatures are made ahead, as
 
 **Handles to a part** (its +0x04) are emptied too (0x19B77C to 0x19B7F0), before the entity's own. Ours has no such handles. Two of the original's are bare pointers in ours, and neither can keep hold of a stored entity's part: the animation part's to who hears
 of its actions (+0xB0), which is a part of the same entity and is looked for again each time one is taken; and a camera controller's to the camera part (+0x8C), which isn't stored. Whoever ports something that holds a part for longer, such as
-a sound, an effect or a shot of the gun, has to see to it that `CEntity::put_away` empties it.
+a sound or an effect, has to see to it that `CEntity::put_away` empties it.
 
 The scenario's lists hold bare pointers, which stay when one is put back, unlike handles. Ours has a second kind of handle for them, `EntityPointer`, which only a deletion empties.
 

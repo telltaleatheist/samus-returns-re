@@ -79,6 +79,18 @@ class TwoTouches : public TouchListener {
     std::array<Touch, 2> m_touches;                  // +0x08
 };
 
+// Keeps the 8 nearest to a place, the nearest first; of two as near, the one that came first. vtable 0x006E76D4
+class NearestTouches : public TouchListener {
+ public:
+    static constexpr uint32_t k3dsSize = 0x1D4;
+    explicit NearestTouches(const Vector3& from) : m_from(from) {}
+    uint32_t touched(const Touch& touch) override;   // @ 0x006BA710
+
+    uint32_t m_count = 0;                            // +0x04
+    std::array<Touch, 8> m_touches;                  // +0x08
+    Vector3 m_from;                                  // +0x1C8
+};
+
 // How the ground under a thing is looked for: a line goes from the middle of its box, or from less high, straight down. "Down" is any direction.
 struct GroundSearch {
     Vector3 down{0, -1, 0};

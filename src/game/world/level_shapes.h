@@ -16,7 +16,7 @@ class LevelShapes {
     LevelShapes();                                   // @ 0x00178E5C, 0x00158614: the two spaces
 
     // Reads a .bmscd, or a .bmscc: each once, before any is in use. False, and none of them, for a damaged file.
-    bool read_walls(data::Bytes bytes) { return read_colliders(bytes, false, m_walls); }      // @ 0x001573BC, less use_kept_walls
+    bool read_walls(data::Bytes bytes);              // @ 0x001573BC, less use_kept_walls
     bool read_cameras(data::Bytes bytes) { return read_colliders(bytes, true, m_cameras); }   // @ 0x00157C80
 
     // The walls of that name take the place of those in use. With a blackboard, its section keeps the name. Nothing for a name that isn't there.

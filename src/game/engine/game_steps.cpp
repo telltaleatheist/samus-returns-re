@@ -1,6 +1,7 @@
 #include "game/engine/game_steps.h"
 
 #include "game/camera/camera_component.h"
+#include "game/combat/shots.h"
 #include "game/engine/fades.h"
 #include "game/engine/game_modes.h"
 #include "game/engine/game_object.h"
@@ -53,6 +54,7 @@ void step_sound_player(float) {}
 void turn_off_player_input() {}
 bool scenario_needs_no_restart(const String&) { return true; }
 void show_loading_screen(bool) {}
+void step_shots(float delta) { g_shots.step(delta); }
 void step_entities(float delta) { game_entities().step(delta, true, g_game->m_mode->m_name == "MAINMENU", cutscene_is_playing); }
 void add_and_delete_entities() { game_entities().settle(); }
 void step_save_thread(float) {}

@@ -1,5 +1,7 @@
 #include "game/collision/find_contact.h"
 
+#include <utility>
+
 #include "game/collision/collider.h"
 #include "game/collision/plane.h"
 #include "game/collision/polygon_tests.h"
@@ -15,12 +17,21 @@ uint32_t FirstTouch::touched(const Touch& touch) {
     return kTouched | kEnough;
 }
 
-uint32_t NearestTouch::touched(const Touch& touch) {
-    const auto squared_to = [&](const Vector3& at) {   // the original leaves z out of the other place only
-        const float x = m_from.x - at.x, y = m_from.y - at.y, z = m_from.z;
+namespace {
+
+// Whether a touch is nearer to a place than another. The original leaves z out of the other places only. Inline in 0x006B93CC. @ 0x006C0A40
+bool is_nearer(const Vector3& from, const Touch& touch, const Touch& than) {
+    const auto squared_to = [&](const Vector3& at) {
+        const float x = from.x - at.x, y = from.y - at.y, z = from.z;
         return x * x + y * y + z * z;
     };
-    if (m_any && !(squared_to(m_touch.m_contact.m_at) - squared_to(touch.m_contact.m_at) > 0.0f)) return 0;
+    return squared_to(than.m_contact.m_at) - squared_to(touch.m_contact.m_at) > 0.0f;
+}
+
+}  // namespace
+
+uint32_t NearestTouch::touched(const Touch& touch) {
+    if (m_any && !is_nearer(m_from, touch, m_touch)) return 0;
     m_any = true;
     m_touch = touch;
     return kTouched;
@@ -47,6 +58,13 @@ uint32_t TouchList::touched(const Touch& touch) { return keep(touch, m_count, m_
 uint32_t ShortTouchList::touched(const Touch& touch) { return keep(touch, m_count, m_touches); }
 uint32_t FourTouches::touched(const Touch& touch) { return keep(touch, m_count, m_touches); }
 uint32_t TwoTouches::touched(const Touch& touch) { return keep(touch, m_count, m_touches); }
+
+uint32_t NearestTouches::touched(const Touch& touch) {
+    const uint32_t answer = keep(touch, m_count, m_touches);
+    if (!(answer & kTouched) && is_nearer(m_from, touch, m_touches[m_count - 1])) m_touches[m_count - 1] = touch;
+    for (uint32_t i = m_count - 1; i && is_nearer(m_from, m_touches[i], m_touches[i - 1]); --i) std::swap(m_touches[i], m_touches[i - 1]);
+    return answer;
+}
 
 bool find_ground(Space& space, uint32_t layers, const Collider& thing, const Vector3& place, const GroundSearch& how, Vector3* stands_at, Touch* touch) {
     if (!thing.m_shape) return false;                  // FIX (A): the original reads through null

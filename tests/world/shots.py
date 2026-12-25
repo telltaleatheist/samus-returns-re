@@ -1,0 +1,335 @@
+#!/usr/bin/env python3
+"""The shots of the beams, ours (src/game/combat/shots.h) against the original's: a place among the fifty (0x273E44), how one begins (0x5485B8), how it leaves the
+gun (0x594C6C, 0x5CC070), and the step of all (0x273E94, 0x548944, 0x548150) with what is in the way (0x547980, 0x54800C, 0x5482AC, the listener 0x6BA710) and the
+screen (0x5DECBC, 0x1D9BD0, 0x1F8584). After each shot and each step all that is kept of a shot is compared bit by bit.
+
+Stood in for: whose a collider is (0x1EB828), the action's tags (0x1ED38C), the gun's own functions, the pictures of shots and hits, and what a creature or a
+block does about a shot: a creature takes it, and no block is there. "drawn": shots among shapes, and the cases by themselves. "real": through the walls of
+the cartridge's levels. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+import collections
+import math
+import os
+from pathlib import Path
+import random
+import struct
+import subprocess
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "collision"))
+import lines  # noqa: E402
+import shapes  # noqa: E402
+import space  # noqa: E402
+from space import bits, byte, guest, uc, word, words  # noqa: E402
+
+STAND_IN = guest.RETURN + 0x900
+THE_GAME, SCREEN, NUMBERS = 0x76F314, 0x76F360, 0x78FAC4
+CLASSES = (0, 0x790778, 0x79BF74, 0x798340)                     # whose a collider is, as ours numbers them
+NOBODYS, ENTITYS, LEVELS, BLOCKS = range(4)
+TAGS = (0, 0x749C44, 0x749C3C, 0x749C40)
+SHOT, MOST = 0x1BC, 50
+THREE, CHARGED, OTHER, B9, BEHIND = 1, 2, 4, 8, 16
+THERE, MOVES, PLAYER = 1, 2, 4
+CONSOLE = 0x1FF81000                                            # its page that all programs read: the 3D slider is at 0
+tag_now = 0
+found = collections.Counter()
+
+uc.mem_map(CONSOLE, 0x1000)
+for at, its in {STAND_IN: lambda: 0, 0x1EB828: lambda: int(word(guest.arg(0) + 0x80) == guest.arg(1)), 0x1ED38C: lambda: int(guest.arg(1) == TAGS[tag_now]),
+                **{each: lambda: 0 for each in (0x5471A0, 0x1E9878, 0x5476D4, 0x548ABC, 0x547920, 0x5B4B04, 0x595DD0, 0x59613C, 0x117F34, 0x11B3CC)}, 0x1147C0: lambda: uc.mem_write(guest.arg(0), bytes(0x2C)) or 0}.items():
+    guest.CALLED[at] = its
+    guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
+
+
+def floats(*values):
+    return struct.pack(f"<{len(values)}f", *values)
+
+
+class Original(shapes.Original):
+    def __init__(self, walls, cameras):
+        super().__init__(walls, cameras)
+        self.game, self.shots, self.gun, self.samus, self.hers, self.screen = (self.room(size) for size in (0x1900, 0x26C44, 0x40, 0x1C8, 0x100, 0x240))
+        guest.put(THE_GAME, self.game)
+        guest.put(self.game + 0x318, self.at)
+        guest.call(0x10F86C, self.shots)
+        guest.put(self.gun, table := self.room(0x100))
+        guest.put(table, *[STAND_IN] * 0x40)
+        uc.mem_write(NUMBERS + 0x38, floats(90, 120, 140, 125))
+        creature = self.room(0x1C8)
+        self.parts = {}
+        for whose in (ENTITYS, LEVELS, BLOCKS):
+            for only_so_far in (0, 1):
+                part, settings = self.room(0x90), self.room(0x50)
+                guest.put(part + 8, creature)
+                guest.put(part + 0x28, settings)
+                guest.put(part + 0x80, CLASSES[whose])
+                uc.mem_write(settings + 0x45, bytes([only_so_far]))
+                self.parts[whose, only_so_far] = part
+        scene, passes, its_pass, self.camera, self.view, self.matrices = (self.room(size) for size in (0x4C, 4, 0x8C, 0xE0, 0x1F0, 0xA8))
+        guest.put(SCREEN, self.screen)
+        guest.put(self.screen + 0x214, scene)
+        guest.put(scene, passes, 1)
+        guest.put(passes, its_pass)
+        self.its_pass = its_pass
+        guest.put(its_pass + 0x34, 0, 0, 400, 240, 0, 0x3F800000)
+        guest.put(self.camera + 0xD8, self.view)
+        guest.put(self.view + 0x114, self.matrices)
+        self.given = self.room(0x40)
+        for at in (0x7CB6AC + 0xC, 0x7A09D4 + 0x48):              # the library's own numbers for the two eyes: any will do while 3D is off
+            uc.mem_write(at, floats(1))
+
+    @staticmethod
+    def room(size):
+        at = guest.allocate(size)
+        uc.mem_write(at, bytes(size))
+        return at
+
+    def flying(self):
+        return [i for i in range(MOST) if byte(word(self.shots) + SHOT * i + 0xBA)]
+
+    def shot(self, i):
+        at = word(self.shots) + SHOT * i
+        shooter = word(at + 0x5C)
+        return f"shot {i}" + bits(byte(at + 4), byte(at + 5), word(at + 0x1C), *words(at + 0x28, 12), word(at + 0x60), *words(at + 0x64, 15), byte(at + 0xB8), byte(at + 0xB9),
+                                  byte(at + 0xBA), *words(at + 0xBC, 2), int(shooter != 0 and word(shooter + 8) != 0))
+
+    def do(self, what, which, a, b, more):
+        global tag_now
+        if what == "W":
+            guest.put(self.colliders[which] + 8, self.parts[a, b] if a else 0)
+        elif what == "S":
+            if not a & THERE:
+                if handle := word(self.samus + 0x124):
+                    guest.put(handle + 8, 0)
+                    guest.put(self.samus + 0x124, 0)
+                self.shooter = 0
+                return None
+            self.shooter = self.samus
+            tag_now = b
+            for i in range(3):
+                uc.mem_write(self.samus + 0x70 + 0x10 * i, more[4 * i:4 * i + 4])
+            uc.mem_write(self.hers + 0x90, more[12:])
+            guest.put(self.samus + 0x148, self.hers if a & MOVES else 0, self.hers if a & PLAYER else 0)
+            guest.put(self.samus + 0x15C, self.hers)
+        elif what == "F":
+            guest.call(0x273E44, self.shots, a)
+            if not (at := uc.reg_read(guest.R[0])):
+                return ["none"]
+            uc.mem_write(at + 0x94, more[:12])
+            uc.mem_write(at + 0x88, more[12:24])
+            uc.mem_write(at + 0x70, more[24:])
+            guest.put(at + 0x1C, 0)
+            uc.mem_write(self.given, struct.pack("<I2B2x", 2 if b & THREE else 0, bool(b & CHARGED), bool(b & OTHER)) + more[:24])
+            guest.put(self.gun + 0xC, getattr(self, "shooter", 0))
+            guest.put(guest.STACK_TOP - 64, bool(b & B9))
+            guest.call(0x5485B8, at, self.given, self.gun, word(self.gun + 0xC))
+            guest.put(guest.STACK_TOP - 64, bool(b & BEHIND))
+            guest.call(0x594C6C, self.gun, self.given + 8, self.given + 20, at)
+            if uc.reg_read(guest.R[0]):
+                uc.mem_write(at + 0xBA, b"\0")
+            i = (at - word(self.shots)) // SHOT
+            found["begun", "flies" if byte(at + 0xBA) else "ends at once"] += 1
+            return [self.shot(i)]
+        elif what == "T":
+            flew = self.flying()
+            uc.reg_write(guest.arm.UC_ARM_REG_S0, struct.unpack("<I", more)[0])
+            guest.call(0x273E94, self.shots)
+            for i in flew:
+                found["step", "flies on" if i in self.flying() else "ends"] += 1
+            return [self.shot(i) for i in flew]
+        elif what == "E":
+            guest.call(0x1A5664, self.shots)
+        elif what == "V":
+            guest.put(self.game + 0x318, self.at if a else self.room(0x600))
+        elif what == "C":
+            uc.mem_write(self.view + 0x50, more[:4])
+            uc.mem_write(self.matrices + 0x14, more[4:])
+            uc.mem_write(self.screen + 0x23C, bytes([a]))
+            guest.put(self.its_pass + 4, self.camera if b else 0)
+        elif what == "w":
+            uc.mem_write(self.given, more)
+            guest.put(self.given + 0x10, 0, 0)
+            guest.put(guest.STACK_TOP - 64, 0)
+            guest.call(0x1D9BD0, self.screen, self.given, self.given + 0x10, self.given + 0x14)
+            return ["seen" + bits(1, *words(self.given + 0x10, 2))]
+        else:
+            return super().do(what, which, a, b, more)
+        return None
+
+
+space.Original = Original
+STEPS = 1 / 60, 1 / 30, 0.02, 0.002
+STRAIGHT = (1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0)
+
+
+def direction(rng):
+    if rng.random() < 0.6:
+        return rng.choice(STRAIGHT)
+    turn = rng.choice((math.pi / 4, 3 * math.pi / 4, -math.pi / 4, rng.uniform(-4, 4)))
+    return math.cos(turn), math.sin(turn), 0
+
+
+def camera(rng, both, x, y):
+    turn = rng.choice((0, 0, rng.uniform(-0.3, 0.3)))
+    c, s, away = math.cos(turn), math.sin(turn), rng.choice((1500, 2500))
+    view = c, 0, s, -c * x, 0, 1, 0, -y, -s, 0, c, s * x - away, 0, 0, 0, 1
+    both.do("C", a=1, b=1, more=floats(rng.choice((45, 34.5, 60)), *view))
+
+
+def shooter(both, at, speed=(0, 0, 0), how=THERE | MOVES | PLAYER, tag=0):
+    both.do("S", a=how, b=tag, more=floats(*at, *speed))
+
+
+def among_shapes(rng):
+    for turn in range(10):
+        kinds = [shapes.POLYGONS if i % 2 else shapes.PLAIN[i // 2 % 3] for i in range(12)]
+        made = [shapes.shape(rng, kind) for kind in kinds]
+        layers = [rng.choice((b"GENERIC", b"GENERIC", b"HITTABLE_ENEMY", b"HITTABLE_PROP", b"PLAYER_COLLISIONS")) for _ in kinds]
+        file = b"MSCD" + bytes(4) + struct.pack("<I", 1) + b"layer\0" + struct.pack("<I", len(kinds)) + b"".join(
+            b"thing_%d\0\0\0" % i + layer + b"\0\1" + kind + b"\0" + data for i, (kind, layer, (data, _)) in enumerate(zip(kinds, layers, made)))
+        both = space.Both(file, space.file_of([], []))
+        spots = []
+        for i, (_, points) in enumerate(made):
+            x, y, size = rng.randrange(-400, 400), rng.randrange(-250, 250), rng.choice((1, 4, 16))
+            both.do("c", i, more=floats(size))
+            both.do("p", i, more=shapes.at_place(x, y, rng.choice((0, 25))))
+            both.do("t", i, rng.random() < 0.6)
+            both.do("W", i, rng.choice((NOBODYS, ENTITYS, ENTITYS, LEVELS, LEVELS, LEVELS, BLOCKS)), rng.random() < 0.5)
+            both.do("a", i, 0)
+            spots += [(a * size + x, b * size + y) for a, b in points]
+        both.do("s")
+        camera(rng, both, 0, 0)
+        x, y, speed = 0, 0, (0, 0, 0)
+        shooter(both, (x, y, 0))
+        for _ in range(150):
+            if rng.random() < 0.3:
+                x, y = (v + rng.uniform(-60, 60) for v in rng.choice(spots))
+                speed = rng.choice(((0, 0, 0), (600, 0, 0), (-600, 0, 0), (0, 500, 0), (300, -900, 40)))
+            x, y = x + speed[0] / 60, y + speed[1] / 60
+            shooter(both, (x, y, 0), speed, rng.choice((7, 7, 7, 7, 3, 1)), rng.choice((0, 0, 1, 2, 3)))
+            if rng.random() < 0.7:
+                along = direction(rng)
+                added = tuple(v if v * d > 0 else 0 for v, d in zip(speed, along))
+                both.do("F", 0, rng.choice((0, 0, 0, 1, 2, 3, 4)), rng.randrange(32), floats(x + rng.uniform(-9, 9), y + rng.uniform(-9, 9), rng.choice((0, 5)), *along, *added))
+            both.do("T", more=floats(rng.choice(STEPS)))
+
+
+def walls(rng, *rectangles):
+    """A level of rectangles of rock."""
+    file = b"MSCD" + bytes(4) + struct.pack("<I", 1) + b"layer\0" + struct.pack("<I", len(rectangles)) + b"".join(
+        b"wall_%d\0\0\0GENERIC\0\1AABOX2D\0" % i + floats(x, y, 0, w, h) for i, (x, y, w, h) in enumerate(rectangles))
+    both = space.Both(file, space.file_of([], []))
+    for i in range(len(rectangles)):
+        both.do("W", i, LEVELS, 0)
+        both.do("a", i, 0)
+    both.do("s")
+    camera(rng, both, 0, 0)
+    return both
+
+
+def fire(both, at, along, how=BEHIND, added=(0, 0, 0)):
+    return both.do("F", 0, 0, how, floats(*at, 0, *along, *added))
+
+
+def cases(rng):
+    # From inside a wall, before it, beyond it and through its corner, in each of her actions.
+    both = walls(rng, (300, 0, 200, 400))
+    for tag in range(4):
+        for x in (60, 150, 199.5, 200, 200.5, 300, 399, 401, 450, 520, 550):
+            shooter(both, (x - 60, 0, 0), tag=tag)
+            for along in ((1, 0, 0), (-1, 0, 0), (math.sqrt(0.5), math.sqrt(0.5), 0)):
+                for how in (0, BEHIND):
+                    fire(both, (x, 10), along, how)
+            both.do("T", more=floats(1 / 30))
+            both.do("E")
+    # No place among the fifty, and one again once a shot has ended.
+    both = walls(rng, (1000, 0, 200, 400))
+    shooter(both, (0, 0, 0))
+    for i in range(MOST + 2):
+        if (fire(both, (0, 0) if i else (800, 0), (1, 0, 0)) == ["none"]) != (i >= MOST):
+            raise SystemExit("the fifty weren't full when they should be")
+    both.do("T", more=floats(1 / 30))
+    if fire(both, (0, 0), (0, 1, 0)) == ["none"]:
+        raise SystemExit("no place came free")
+    both.do("E")
+    both.do("T", more=floats(1 / 30))
+    # She runs with the shot, away from it, slower and faster than before, stops, and jumps beside it.
+    for along in (*STRAIGHT, (0.8, 0.6, 0)):
+        for vx, vy in ((700, 0), (-700, 0), (0, 700), (0, -700), (500, 500)):
+            shooter(both, (0, 0, 0), (vx, vy, 0))
+            fire(both, (0, 0), along, added=tuple(v if v * d > 0 else 0 for v, d in zip((vx, vy, 0), along)))
+            x = y = 0
+            for part in (1, 1, 1.5, 0.5, 0, -1):
+                x, y = x + vx * part / 60, y + vy * part / 60
+                shooter(both, (x, y, 0), (vx * part, vy * part, 0), rng.choice((7, 7, 7, 3)))
+                both.do("T", more=floats(rng.choice((1 / 60, 1 / 60, 0))))
+            both.do("E")
+    # The distance's border, with the shot on the screen, off it, and without a screen: 1400 from her, a step of the numbers more and less.
+    both = walls(rng, (9000, 0, 1, 1))
+    up = lambda v, by: struct.unpack("<f", struct.pack("<i", struct.unpack("<i", struct.pack("<f", v))[0] + by))[0]   # noqa: E731
+    for dx, dy in ((1400, 0), (-1400, 0), (0, 1400), (840, 1120)):
+        for by in (-2, -1, 0, 1, 2, 5000):
+            for eye in ((0, 0), (5000, 0)):
+                camera(rng, both, *eye)
+                shooter(both, (0, 0, 0))
+                fire(both, (0, 0), (1, 0, 0))
+                shooter(both, (up(dx, by) if dx else 0, up(dy, by) if dy else 0, 0))
+                both.do("T", more=floats(1 / 60))
+                both.do("E")
+    # Its tail at the screen's edges.
+    for x in range(-900, 900, 41):
+        for along in STRAIGHT:
+            camera(rng, both, 0, 0)
+            shooter(both, (9e4, 0, 0))
+            fire(both, (x, x * 0.6), along)
+            both.do("w", more=floats(x, x * 0.6, 0))
+            both.do("T", more=floats(1 / 60))
+            both.do("E")
+    # The level ends while shots fly: no walls, then nobody who shot.
+    both = walls(rng, (500, 0, 200, 400))
+    shooter(both, (0, 0, 0))
+    for along in STRAIGHT:
+        fire(both, (0, 0), along)
+    both.do("V", a=0)
+    both.do("T", more=floats(1 / 60))
+    both.do("S", more=bytes(24))
+    for _ in range(40):
+        both.do("T", more=floats(1 / 20))
+        if not both.original.flying():
+            break
+    else:
+        raise SystemExit("a shot of a level that ended never ends")
+
+
+def drawn(rng):
+    among_shapes(rng)
+    cases(rng)
+
+
+def real(rng):
+    import colliders
+    files = sorted(colliders.of_the_dump(), key=lambda data: (len(data), data))
+    for data in [data for data in files if b"collision\0" in data and shapes.POLYGONS in data][-5:]:
+        both = space.Both(data, space.file_of([], []))
+        level = next(i for i, each in enumerate(both.original.colliders) if space.said(each + 0x28) == "collision")
+        both.do("W", level, LEVELS, 0)
+        both.do("s")
+        at = both.original.colliders[level]
+        points = [struct.unpack("<2f", uc.mem_read(corner, 8)) for polygon in space.rows(word(at + 0x74) + 0x44, 0x30) for corner in space.rows(polygon, 0xC)]
+        dx, dy = (struct.unpack("<f", uc.mem_read(at + 0x40 + each, 4))[0] for each in (0, 0x10))
+        for _ in range(40):
+            x, y = (v + d + rng.uniform(-300, 300) for v, d in zip(rng.choice(points), (dx, dy)))
+            camera(rng, both, x, y)
+            shooter(both, (x, y, 0), (rng.choice((0, 500, -500)), 0, 0), tag=rng.choice((0, 2)))
+            for _ in range(3):
+                fire(both, (x, y + 90), direction(rng))
+            for _ in range(20):
+                if not both.original.flying():
+                    break
+                both.do("T", more=floats(1 / 30))
+            both.do("E")
+
+
+if __name__ == "__main__":
+    space.ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+    {"drawn": drawn, "real": real}[sys.argv[1]](random.Random(sys.argv[1]))
+    print("; ".join(f"{a} {b}: {n}" for (a, b), n in sorted(found.items())))
