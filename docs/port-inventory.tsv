@@ -2689,7 +2689,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0017D130	180				unknown	none	no evidence	src/game/base/list.h		
 0017D1E4	128				unknown	none	no evidence			
 0017D264	164				unknown	none	no evidence	src/game/base/list.h		
-0017D308	288				gui	likely	related code 0.99, strength 4.5: callers			
+0017D308	288				gui	likely	related code 0.99, strength 4.5: callers	src/game/base/list.h	menu_scripts_of_the_dump	
 0017D428	52				unknown	none	no evidence			
 0017D45C	392				world	weak	related code 0.79, strength 1.8: callers			
 0017D5E4	152				world	weak	related code 0.82, strength 1.5: callers	src/game/base/list.h		
@@ -2882,7 +2882,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0018CDE0	32				gui	likely	related code 0.92, strength 5.4: callers, neighbors	src/game/menus/display_object.cpp	widget_on_stage_0018CDE0	
 0018CE00	76				gui	likely	related code 0.91, strength 2.9: neighbors, callers	src/game/menus/display_object.cpp	widget_inside_0018CE00	
 0018CE4C	232				gui	likely	related code 0.86, strength 3.2: callers, neighbors	src/game/menus/widget_properties.cpp	widget_set_up_0018CE4C	
-0018CF34	204	8			gui	likely	related code 0.97, strength 3.6: callers, neighbors			
+0018CF34	204	8			gui	likely	related code 0.97, strength 3.6: callers, neighbors	src/game/menus/main_menu.h		
 0018D000	816	76		815	gui	high	file 815: reads its variable 00794C54			
 0018D330	48	4			gui	likely	related code 1.00, strength 2.5: callers, neighbors			
 0018D360	524				gui	likely	related code 0.91, strength 2.9: neighbors, callers			
@@ -3197,7 +3197,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A15E0	448				world	weak	related code 0.69, strength 1.8: callers			
 001A17A0	396	4			unknown	none	no evidence	src/game/base/list.h		
 001A192C	528	24			unknown	none	no evidence			
-001A1B3C	220				gui	likely	related code 0.90, strength 2.6: callers			
+001A1B3C	220				gui	likely	related code 0.90, strength 2.6: callers	src/game/base/list.h	menu_scripts_of_the_dump	
 001A1C18	248	8			gui	likely	related code 0.86, strength 2.1: callers, neighbors	src/game/base/list.h	script_calls	
 001A1D10	172				collision	weak	related code 0.66, strength 1.9: callers			
 001A1DBC	204				collision	weak	related code 0.77, strength 1.7: callers	src/game/base/list.h		
@@ -3413,9 +3413,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001AFD04	324	4			gui	likely	related code 1.00, strength 4.7: callers, neighbors	src/game/menus/display_object.cpp	widget_set_parent_001AFD04	
 001AFE48	300	12		943	gui	high	class 0079C40C: constructor	src/game/menus/display_object.cpp	widget_new_CDisplayObject_001AFE48	
 001AFF74	1640	40		1087	gui	high	file 1087: reads its variable 007C4278			
-001B05DC	1020				gui	likely	related code 0.89, strength 2.3: neighbors, callers			
-001B09D8	380	4			gui	likely	related code 1.00, strength 3.8: neighbors, callers			
-001B0B54	972				gui	likely	related code 0.95, strength 3.7: callers, neighbors			
+001B05DC	1020				gui	likely	related code 0.89, strength 2.3: neighbors, callers	src/game/menus/main_menu.h	menu_scripts_of_the_dump	
+001B09D8	380	4			gui	likely	related code 1.00, strength 3.8: neighbors, callers	src/game/menus/main_menu.h	menu_scripts_of_the_dump	
+001B0B54	972				gui	likely	related code 0.95, strength 3.7: callers, neighbors	src/game/menus/main_menu.h	menu_scripts_of_the_dump	
 001B0F20	384	12		822	gui	high	class 00797FE8: constructor			
 001B10A0	164	4			gui	likely	related code 1.00, strength 3.3: callers, neighbors			
 001B1144	168	4			gui	weak	related code 0.79, strength 1.7: neighbors, callees			

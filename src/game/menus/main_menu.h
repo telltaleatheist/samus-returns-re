@@ -2,6 +2,8 @@
 #pragma once
 #include <array>
 
+#include "game/base/list.h"
+#include "game/base/string.h"
 #include "game/menus/display_container.h"
 #include "game/menus/menu_parts.h"
 
@@ -45,6 +47,36 @@ struct BigMenuButton {
     const char* m_selected_picture = "Button_Selected";   // +0x60, @ 0x00795E14
     const char* m_normal_picture = "Button_Normal";       // +0x64, @ 0x00795E28
     bool m_badge_is_on = false;           // +0x68
+};
+
+// One of the three files' buttons. An empty one: 0x0018CF34 with 0x001B09D8; copied and destroyed: 0x001B05DC, 0x001B0B54
+struct FileSlot {
+    CDisplayObjectContainer* m_container = nullptr;       // +0x00, the menu's, as is the next
+    CSprite* m_background = nullptr;                      // +0x04
+    float m08 = -1;                                       // +0x08
+    Color m0C[4];                                         // +0x0C
+    const Color* m_colors = nullptr;                      // +0x4C, eleven; the original has a pointer for each
+    const char* m_selected_picture = nullptr;             // +0x78
+    const char* m_normal_picture = nullptr;               // +0x7C
+    // What +0x80 to +0xF4 and +0x154 mean isn't read yet: all of it starts empty.
+    String m80;                                           // +0x80
+    std::array<uint32_t, 10> m94{};                       // +0x94
+    std::array<String, 3> mBC;                            // +0xBC
+    PartRef<CLabel> m_number;                             // +0xF8
+    PartRef<CLabel> m_energy;                             // +0xFC
+    std::array<PartRef<CSprite>, 10> m_tanks;             // +0x100
+    PartRef<CSprite> m_reserve_energy;                    // +0x128
+    PartRef<CSprite> m_reserve_special;                   // +0x12C
+    PartRef<CSprite> m_reserve_missiles;                  // +0x130
+    PartRef<CSprite> m_icon;                              // +0x134
+    PartRef<CLabel> m_metroids;                           // +0x138
+    PartRef<CLabel> m_difficulty;                         // +0x13C
+    PartRef<CLabel> m_completion;                         // +0x140
+    PartRef<CLabel> m_time;                               // +0x144
+    PartRef<CLabel> m_new_game;                           // +0x148
+    PartRef<CSprite> m_federation;                        // +0x14C
+    PartRef<CSprite> m_weave;                             // +0x150
+    uint32_t m154 = 0;                                    // +0x154
 };
 
 // The widget everything else of it is in. vtable 0x006E5248. The step (0x004E3B60) and what answers buttons and touches aren't
@@ -131,6 +163,7 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     PartRef<CLabel> m_pop_up_message;                          // +0xEAC
     MenuButton m_pop_up_accept;                                // +0xEB0
     PartRef<CDisplayObject> m_amiibo_reader;                   // +0xF48
+    List<FileSlot> m_slots;                                    // +0xFE4
     std::array<resource::Resource*, 3> m_textures{};           // +0x1300, held while the menu is there
 
  private:
@@ -143,6 +176,7 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     void find_slot_on_top();
     void find_background();
     void find_gallery_arrows();
+    void find_slots();
 };
 
 // Makes the main menu under the menus' root and keeps it in `menu`, in place of the one that is there. `previous`: the mode

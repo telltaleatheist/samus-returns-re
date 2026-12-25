@@ -44,6 +44,13 @@ constexpr Color kBigButton[10] = {
     {1, 1, 1, 1},                // @ 0x00795BF4
 };
 
+// The same, with one more in the middle.
+constexpr Color kSlot[11] = {
+    kBigButton[0], kBigButton[1], kBigButton[2], kBigButton[3], kBigButton[4], kBigButton[5],
+    {0.22f, 0.31f, 0.36f, 1},    // @ 0x00795BD4
+    kBigButton[6], kBigButton[7], kBigButton[8], kBigButton[9],
+};
+
 // FIX (A), here and wherever a part is asked whether it is there: the original sets a part that the script didn't make through null.
 template <class T>
 T* part_of(const CDisplayObjectContainer* in, const std::string& name) {
@@ -135,6 +142,7 @@ void CLowerScreenMenu::on_start() {
     find_slot_on_top();
     find_background();
     find_gallery_arrows();
+    find_slots();
 }
 
 // From 0x004B2FB4.
@@ -306,6 +314,40 @@ void CLowerScreenMenu::find_gallery_arrows() {
     find_arrow(m_gallery_right, "ArrowRight");
     one_color(part_of<CSprite>(gallery, "ArrowLeftBase"));
     one_color(part_of<CSprite>(gallery, "ArrowRightBase"));
+}
+
+// From 0x004BB0BC.
+void CLowerScreenMenu::find_slots() {
+    for (int i = 0; i < 3; ++i) {
+        FileSlot slot;
+        slot.m_container = part_of<CDisplayObjectContainer>(m_middle.get(), "ButtonMenuHuge" + std::to_string(i + 1));
+        slot.m_background = part_of<CSprite>(slot.m_container, "Background");
+        for (Color& color : slot.m0C) color = {0, 0, 0, 0};
+        slot.m_colors = kSlot;
+        slot.m_selected_picture = "ButtonInfo_Selectednormal";   // @ 0x00795E3C
+        slot.m_normal_picture = "ButtonInfo_Normal";             // @ 0x00795E50
+        m_slots.append(slot);
+    }
+    for (FileSlot& slot : m_slots)
+        if (slot.m_background) slot.m_background->set_focusable(true);
+    for (FileSlot& slot : m_slots) {
+        const CDisplayObjectContainer* const in = slot.m_container;
+        keep_part(slot.m_number, in, "SlotID");
+        keep_part(slot.m_energy, in, "SlotEnergy");
+        const auto* const tanks = part_of<CDisplayObjectContainer>(in, "EnergyTanksContainerComposition");
+        for (int i = 0; i < 10; ++i) keep_part(slot.m_tanks[i], tanks, "Tank" + std::to_string(i + 1));
+        keep_part(slot.m_reserve_energy, in, "ReserveTankE");
+        keep_part(slot.m_reserve_special, in, "ReserveTankS");
+        keep_part(slot.m_reserve_missiles, in, "ReserveTankM");
+        keep_part(slot.m_icon, in, "SlotIcon");
+        keep_part(slot.m_metroids, in, "SlotMetroids");
+        keep_part(slot.m_difficulty, in, "SlotDifficulty");
+        keep_part(slot.m_completion, in, "SlotCompletion");
+        keep_part(slot.m_time, in, "SlotTime");
+        keep_part(slot.m_new_game, in, "SlotNewGame");
+        keep_part(slot.m_federation, in, "SlotFederation");
+        keep_part(slot.m_weave, in, "SlotTrama");
+    }
 }
 
 }  // namespace msr::game

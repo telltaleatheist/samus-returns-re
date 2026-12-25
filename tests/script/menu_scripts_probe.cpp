@@ -179,6 +179,19 @@ void show_parts(const CLowerScreenMenu& m) {
         for (int i = 0; i < 10; ++i) show(b.m_colors[i]);
         std::printf(" %s %s\n", b.m_selected_picture, b.m_normal_picture);
     }
+    for (const FileSlot& s : m.m_slots) {
+        std::printf("slot %s %s", called(s.m_container), called(s.m_background));
+        show(s.m08);
+        for (const Color& color : s.m0C) show(color);
+        for (int i = 0; i < 11; ++i) show(s.m_colors[i]);
+        std::printf(" %s %s", s.m_selected_picture, s.m_normal_picture);
+        for (const uint32_t x : s.m94) std::printf(" %08x", x);
+        std::printf(" %08x '%s'", s.m154, s.m80.c_str());
+        for (const String& text : s.mBC) std::printf(" '%s'", text.c_str());
+        std::printf("\n");
+        show_all(s.m_number, s.m_energy, s.m_tanks, s.m_reserve_energy, s.m_reserve_special, s.m_reserve_missiles, s.m_icon, s.m_metroids, s.m_difficulty,
+                 s.m_completion, s.m_time, s.m_new_game, s.m_federation, s.m_weave);
+    }
     std::printf("focus list");
     for (const FocusNode* node = g_menus->m_focus_list.m_first; node; node = node->m_next) std::printf(" %s", called(node->m_widget));
     std::printf("\n");

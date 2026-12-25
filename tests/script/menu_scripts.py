@@ -65,10 +65,10 @@ def as_before_the_arrows():
     uc.reg_write(arm.UC_ARM_REG_R6, uc.reg_read(sc.SP) + 0x224)
 
 
-# Of 0x4B2FA0, which makes the main menu's parts: the upper screen, the gallery's labels, the files and the lists at its end.
+# Of 0x4B2FA0, which makes the main menu's parts: the upper screen, the gallery's labels, and the handlers and lists at its end.
 leave_out(0x4B8934, 0x4BA770, as_before_the_gallery)
 leave_out(0x4BA7C8, 0x4BABB4, as_before_the_arrows)
-leave_out(0x4BB0BC, 0x4BF34C, lambda: None)
+leave_out(0x4BDA30, 0x4BF34C, lambda: None)
 
 
 TOUCH = allocate(0x20)
@@ -168,6 +168,13 @@ def parts():
         at = menu + o
         out.append(f"big {uc.mem_read(at + 0x68, 1)[0]} {button(at, (at + 0xC, 11), range(0x38, 0x60, 4))} "
                    f"{text_at(word(word(at + 0x60)))} {text_at(word(word(at + 0x64)))}\n")
+    slots, count = word(menu + 0xFE4), word(menu + 0xFE8)
+    for at in range(slots, slots + 0x158 * count, 0x158):
+        out.append(f"slot {name_of(word(at))} {name_of(word(at + 4))} {words(at + 8, 17)}" + "".join(f" {words(word(at + o), 4)}" for o in range(0x4C, 0x78, 4))
+                   + f" {text_at(word(word(at + 0x78)))} {text_at(word(word(at + 0x7C)))} {words(at + 0x94, 10)} {word(at + 0x154):08x}"
+                   + "".join(f" '{text_at(word(at + o))}'" for o in (0x80, 0xBC, 0xD0, 0xE4)) + "\n")
+        for o in range(0xF8, 0x154, 4):
+            out.append(f"part {name_of(word(word(at + o) + 8) if word(at + o) else 0)}\n")
     node, names = word(word(MENUS) + 0x230 + 8), []
     while node:
         names.append(name_of(word(node)))
