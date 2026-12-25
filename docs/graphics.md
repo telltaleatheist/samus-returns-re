@@ -262,6 +262,10 @@ addresses out in the wrong order (0x19366C). Both are kept as they are. Whether 
 table (its buckets are the only engine's list here, docs/lists.md). 0x153DF4 makes a second table, of every shader there is by its address, and a list with room for 512. Ours has neither:
 nothing ported here reads them. What does: not checked.
 
+**The screen is told by itself** (0x170D98), as soon as it is chosen, and the viewport only with the next draw that tells what changed. On the touch screen a picture with the look of
+the item before it doesn't tell that (0x58BFA0). An empty text sets the look and draws nothing, so a picture right after one goes to the right screen, but in the viewport of the top
+one, a quarter too wide. `pictures_on_stages` has the case: the menus' debug screen has such a text. Whether the game ever shows a picture there: not checked.
+
 **SDK code that falls away**, because it only prepares or drives the 3DS's chip:
 
 | address | what it does there |

@@ -54,7 +54,7 @@ void SettingsRenderer::draw(const DrawSettings& settings, const Draw& draw) {
     }
     GraphicsCard::Source sources[3];
     const uint32_t read = textures_read(settings);
-    const GraphicsCard::Picture target = settings.viewport.touch_screen ? touch_ : top_;
+    const GraphicsCard::Picture target = settings.touch_screen ? touch_ : top_;
     bool found = target >= 0;
     for (int i = 0; i < 3 && found; ++i)
         found = !(read >> i & 1) || find_source(settings.textures[i], &sources[i]);

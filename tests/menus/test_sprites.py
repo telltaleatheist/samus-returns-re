@@ -1,12 +1,14 @@
 """The sprite against the original's: made, its values and calls by name, and the small functions; and the step through its frames."""
+import math
 import struct
 
+from engine.calls import PAGE
 from harness.differential import Array, Block, Case, Object
 from harness.memory import name_place
 from menus import calling
 from menus.calling import pack
 from menus.names import GLUE as NAMES_GLUE, fill, hashed, names
-from menus.widgets import container, tested, text, widget
+from menus.widgets import container, placement, tested, text, widget
 
 NAMES = dict(UOffset=0x708F24, VOffset=0x708F6C, UScale=0x708F40, VScale=0x708F7C, UVAngleOffset=0x708F50, FlipX=0x7082F4, FlipY=0x7082F8,
              SpriteScaleTilesTexture=0x708DB8, SpriteSheetItem=0x708DBC, Image=0x7085E4, BlendMode=0x707EDC, USelMode=0x708F4C, VSelMode=0x708F80,
@@ -213,6 +215,87 @@ def sprite_functions_00505C50(rng):
     one = sprite(rng, picture(rng, frames=3))
     one.rows[0].update(m_effect_count=1, m_effects=[Object("FramesEffect", **going(one)), None, None])
     yield Case(one, hashed("PlayUVAnimation"), pack([0.1, 4.0, False]), 0x1234, None, list(FUNCTIONS).index("call"), uses=[names(), sprite_names()])
+
+
+# --- how it is drawn ---
+def floats(calls, at, count):
+    return " ".join(f"{canonical(calls.word(at + 4 * i)):08X}" for i in range(count))
+
+
+def canonical(bits):
+    return 0x7FC00000 if bits & 0x7FFFFFFF > 0x7F800000 else bits
+
+
+def scaled(across, down):
+    """What 0x44A3F0 and the others like it make of a place, here a round part of it."""
+    def answer(calls):
+        for register, at, by in (("s0", 0, across), ("s1", 4, down)):
+            value = struct.unpack("<f", struct.pack("<I", calls.word(calls.reg("r1") + at)))[0]
+            calls.set(register, struct.unpack("<I", struct.pack("<f", value * by))[0])
+    return answer
+
+
+def tells(what, count):
+    return lambda calls: calls.note(f"{what} {floats(calls, calls.reg('r1'), count)}")
+
+
+def makes(calls):
+    calls.note(f"make {calls.string(calls.word(calls.reg('r1')))} {calls.reg('r3')}")
+    calls.write(calls.reg("r2"), calls.there(calls.case.arguments[1]) if calls.case.arguments[1] else 0)
+
+
+def finds_drawn(calls):
+    calls.note(f"find {calls.string(calls.reg('r1'))}")
+    return calls.there(calls.case.arguments[2]) if calls.case.arguments[2] else 0
+
+
+def starts_drawing(calls, case):
+    begins(calls, Case(None))
+    calls.write(0x76FFF8, 1, 7)             # a static of the function's is made already
+    calls.write(STAGE + 0x2C, *struct.unpack("<2I", struct.pack("<2f", 1.5, 0.75)))
+
+
+STAGE = PAGE + 0x2000
+DRAWING = {**CALLS, 0x1C9F5C: finds_drawn, 0x449964: makes, 0x18C730: lambda calls: STAGE,
+           0x44A3F0: scaled(0.5, 0.5), 0x44A464: scaled(0.5, 0.5), 0x44B4A8: scaled(0.25, 0.25), 0x44BBEC: scaled(2, 4), 0x44B230: scaled(1, 0.75),
+           0x57F244: lambda calls: calls.note(f"shown {calls.reg('r1')}"), 0x57F458: tells("place", 3), 0x57F608: tells("size", 2), 0x57F2F4: tells("angles", 3),
+           0x554638: tells("color", 4), 0x586E40: lambda calls: None}
+
+
+@tested(0x00504FE4, "made = static_cast<PictureObject*>(const_cast<void*>(a)); found = static_cast<SpriteItem*>(const_cast<void*>(b)); w->redraw();",
+        takes=("pointer", "pointer", "pointer"), calls=DRAWING, before=starts_drawing, **OURS)
+def sprite_redraw_00504FE4(rng):
+    def case(changes=0, by=True, made=None, found=None, shows=True, on={}, **members):
+        """One that stands still and is drawn already, but for what is said."""
+        there = {**dict(m_across=0, m_down=0, m_position=[0.25, -0.375], m_angle=0.0, m_size=[0.7, 0.3], m_scale=[1.5, 1.25], m_depth=2.0,
+                        m_color=[0.5, 1.0, 2.0, 0.75], m_stage=2, m_enabled=1, m_visible=1, m_in_tree=1), **on}
+        one = sprite(rng, **{**dict(shows=picture(rng) if shows else None, by=drawn(rng) if by else None, m_out_of_date=0, m_worked_out=there, m_changes=changes,
+                                    m_autosize=0, m_texture=text("Faces.bctex").rows[0], m_frame=dict(u=0.125, v=0.25, width=0.5, height=0.3, angle=0.0),
+                                    m_own=placement(rng, m_scale=[2.0, 0.6])), **members})
+        return Case(one, drawn(rng) if made else None, found, uses=[container(rng, "Root", [one]), names(), sprite_names()])
+    for change in (0, 1, 2, 4, 8, 0x10, 0x20, 0x40, 0xFF):
+        yield case(change)
+        yield case(change, m_frame=dict(u=0.0, v=0.0, width=1.0, height=1.0, angle=0.5), on=dict(m_angle=rng.choice([0.0, 0.25])))
+    # not shown: off, not in the tree, hidden, clear; on no stage; without a texture
+    for on in (dict(m_enabled=0), dict(m_in_tree=0), dict(m_visible=0), dict(m_color=[1.0, 1.0, 1.0, 0.0]), dict(m_color=[1.0, 1.0, 1.0, math.nan]),
+               dict(m_stage=0x7FFFFFFF)):
+        for by in (False, True):
+            yield case(0xFF, by, True, on=on)
+    yield case(0xFF, False, True, m_texture=text("").rows[0])
+    # made for the first time or again, or nothing comes of it; its picture found now, or not
+    for made, changed in ((True, 1), (True, 0), (False, 1)):
+        for by in (False, True):
+            yield case(0, by, made, m_picture_changes=changed, m_blending=1, m_smooth=1, m_turning=0.5, m_per_eye=1, m_shown_to=2, m_second_color=by)
+    for found in (picture(rng, "Face", "FACES"), None):
+        yield case(0, False, True, found, shows=False, m_picture_name=text("Face").rows[0])
+    yield case(0x20, m_second_color=0)
+    # sized by its picture, by its texture, or not
+    for changed, frame_changed, shows in ((4, 0, True), (0, 2, True), (0, 2, False), (1, 0, True)):
+        yield case(changed, shows=shows, m_autosize=1, m_picture_changes=frame_changed, m_own=placement(rng, m_scale=[1.0, 1.0]))
+    for fit in range(4):
+        yield case(0, m_picture_changes=2, m_fit_across=fit, m_fit_down=3 - fit)
+        yield case(4, m_fit_across=fit, m_fit_down=(fit + 1) % 4, m_scale_repeats=1, m_flipped_across=fit == 1, m_flipped_down=fit == 2)
+    yield case(0x10, m_flipped_across=1, m_flipped_down=1)
 
 
 def going(one, **members):

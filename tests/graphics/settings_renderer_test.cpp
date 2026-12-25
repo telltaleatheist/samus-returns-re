@@ -526,7 +526,8 @@ void one_above_the_other() {
     // Lying down: right and low, so standing up it is at the top right.
     DrawSettings s = plain_settings(240, 400);
     game.draw(s, Quad({1, 0, 0, 1}, 0.5f, 0, 1, 0.5f).draw(s));
-    s.viewport = {0, 0, 240, 320, true};
+    s.viewport = {0, 0, 240, 320};
+    s.touch_screen = true;
     game.draw(s, Quad({1, 1, 1, 0}, 0.5f, 0, 1, 0.5f).draw(s));   // see-through, which a screen isn't
     CHECK(game.drawn() == 2 && game.refused() == 0 && game.failed() == 0);
     Image got;
@@ -595,7 +596,7 @@ void each_screen() {
     s.depth_range.offset = 0.5f;
     const Quad green({0, 1, 0, 1});
     for (const bool touch : {false, true}) {
-        s.viewport.touch_screen = touch;
+        s.touch_screen = touch;
         renderer.draw(s, green.draw(s));
     }
     expect("behind a depth cleared to 0", 0, read(pictures[0]), 4, 4, {255, 0, 0, 255}, 0);

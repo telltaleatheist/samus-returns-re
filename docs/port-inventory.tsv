@@ -16170,7 +16170,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0050058C	80	4			gui	likely	inside the block of GUI code	src/game/menus/event_handlers.cpp	event_called_0050058C	
 005005DC	48			946	gui	high	class 0079C6D8: vtable	src/game/menus/label.cpp	label_steps	
 0050060C	32			946	gui	high	file 946: between 005005DC and 00501B48	src/game/menus/label.cpp	label_steps	
-0050062C	864	8		946	gui	high	file 946: between 005005DC and 00501B48	src/game/menus/label.cpp	label_steps	
+0050062C	864	8		946	gui	high	file 946: between 005005DC and 00501B48	src/game/menus/label.cpp	label_steps pictures_on_stages	
 0050098C	4540	68		946	gui	high	file 946: between 005005DC and 00501B48	src/game/text/label_layout.cpp	label_requests label_requests_real	
 00501B48	528	48		946	gui	high	class 0079C6D8: vtable	src/game/menus/label_properties.cpp	label_steps	
 00501D58	552	16		946	gui	high	class 0079C6D8: vtable	src/game/menus/label.cpp	label_steps	
@@ -16245,9 +16245,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00504E6C	40			950	gui	high	class 0079C8BC: vtable	src/game/menus/sprite.cpp	sprite_functions_00505C50	
 00504E94	276	20		950	gui	high	class 0079C8BC: vtable	src/game/menus/sprite.cpp	sprite_functions_00505C50	
 00504FA8	60			950	gui	high	class 0079C8BC: vtable	src/game/menus/sprite.cpp	sprite_functions_00505C50	
-00504FE4	24			950	gui	high	class 0079C8BC: vtable			00504FFC
-00504FFC	2348	44		950	gui	high	file 950: between 00504FE4 and 00505C50			
-00505928	808	12		950	gui	high	file 950: between 00504FE4 and 00505C50			
+00504FE4	24			950	gui	high	class 0079C8BC: vtable	src/game/menus/sprite.cpp	sprite_redraw_00504FE4 pictures_on_stages	00504FFC
+00504FFC	2348	44		950	gui	high	file 950: between 00504FE4 and 00505C50	src/game/menus/sprite.cpp	sprite_redraw_00504FE4 pictures_on_stages	
+00505928	808	12		950	gui	high	file 950: between 00504FE4 and 00505C50	src/game/menus/sprite.cpp	sprite_redraw_00504FE4 pictures_on_stages	
 00505C50	160	12		950	gui	high	class 0079C8BC: vtable	src/game/menus/sprite.cpp	sprite_functions_00505C50	
 00505CF0	600	32		950	gui	high	class 0079C8BC: vtable	src/game/menus/sprite.cpp	sprite_functions_00505C50	
 00505F48	1268	116		950	gui	high	class 0079C8BC: vtable	src/game/menus/sprite.cpp	sprite_functions_00505C50	

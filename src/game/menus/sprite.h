@@ -54,6 +54,7 @@ class CSprite : public CDisplayObject {
 
     void start() override;                               // @ 0x00505C50
     void on_take_apart() override;                       // @ 0x00504E30
+    void redraw() override;                              // @ 0x00504FE4
     void order_is_known() override;                      // @ 0x00504C24
     void v3C(const void* picture) override;              // @ 0x0050665C
     virtual void let_go();                               // +0x40 @ 0x00506690: shows no picture any more
@@ -101,6 +102,10 @@ class CSprite : public CDisplayObject {
  private:
     void hold(SpriteItem* picture);
     void stop_drawing();
+    void show();                             // @ 0x00504FFC
+    void make_drawn();                       // @ 0x00505928, anew
+    void place_drawn(const Placement& now);
+    void show_frame(const Placement& now);
 };
 
 }  // namespace msr::game

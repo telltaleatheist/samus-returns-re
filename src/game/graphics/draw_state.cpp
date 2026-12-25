@@ -204,8 +204,7 @@ void tell_viewport(gfx::DrawSettings& told) {
     if (g_draw_request.m_viewport < 1 || g_draw_request.m_viewport > 50)   // FIX (A)
         return;
     const ViewportRequest& v = g_viewports[g_draw_request.m_viewport - 1];
-    told.viewport = {static_cast<uint32_t>(v.m_x), static_cast<uint32_t>(v.m_y), static_cast<uint32_t>(v.m_width), static_cast<uint32_t>(v.m_height),
-                     g_draw_request.m_screen == 2};
+    told.viewport = {static_cast<uint32_t>(v.m_x), static_cast<uint32_t>(v.m_y), static_cast<uint32_t>(v.m_width), static_cast<uint32_t>(v.m_height)};
     told.changed |= gfx::kViewport;
 }
 

@@ -504,7 +504,16 @@ that is shown (+0x118).
 A picture that is taken off its sheet while a sprite shows it: the sprites are told if the script says so, and let go of it. If not, the original goes on with a
 pointer to what was freed; ours keeps the picture until the last sprite lets go ([fixes.md](fixes.md)).
 
-**Not ported:** the drawing (0x504FFC, 0x505928); `label_items.h` and `menu_calls.h` have what a sprite asks of the thing that is drawn for it, which is never there yet. Left out:
+**How it is drawn** (0x504FFC). A sprite with a texture has one picture in the pass of its stage, made when it is first drawn or has another texture (0x505928). The texture is found
+by its name in small letters; the pictures in a label's text (0x50062C) take the sheet's name as it is, so a sheet written with capitals shows in sprites only. After that a sprite
+tells its picture only what changed: its place, on a whole pixel (on a half one when it is turned), its size, angle, color and part of the texture.
+
+- `SelMode` is about a picture that isn't as large as its widget: `Scale` stretches it, the others cut it (or go past its edge) at the start, in the middle or at the end.
+- `SpriteScaleTilesTexture` makes the part of the texture as many times larger as the widget is scaled, so that it repeats.
+- `FlipX` and `FlipY` come last and start from the whole frame, so what was cut or repeated that way is lost.
+
+**Checked:** the drawing against the original's own (`sprite_redraw_00504FE4`), and sprites and a label's picture made by a script, each on its screen in the game's own frame
+(`pictures_on_stages`). **Left out:** a sheet's file is first loaded into the heap that came with the item, if any (+0x30); and
 a second way of being drawn, as one of many in something shared (+0xFC, +0x100), with what it does when the sprite goes on or off (0x5066F0, 0x504BD0), and the
 functions of the shared thing that it calls (0x5528FC, 0x5528A4, 0x5528D0, 0x552874, 0x5529BC, 0x552E84).
 

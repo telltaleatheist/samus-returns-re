@@ -1,23 +1,32 @@
-// Pictures and labels put on the menus' stages, drawn through the game's own frame on the computer's graphics card, without a
+// Pictures, labels and a script's sprites put on the menus' stages, drawn through the game's own frame on the computer's graphics card, without a
 // window, and read back: each on its stage's screen and nowhere else. The textures, the shader, the font and the text are the
-// player's (MSR_DUMP). With MSR_PICTURES, a folder, the labels' frames are saved there.
+// player's (MSR_DUMP), and so is the menus' first script. With MSR_PICTURES, a folder, some of the frames are saved there.
 #include <algorithm>
 #include <cstdlib>
+#include <functional>
+#include <memory>
 #include <string>
 
 #include "check.h"
 #include "crt/arm_float.h"
 #include "game/engine/game_clock.h"
+#include "game/engine/game_object.h"
 #include "game/file/pack_manager.h"
 #include "game/graphics/draw.h"
 #include "game/graphics/frame_drawing.h"
 #include "game/graphics/picture_object.h"
 #include "game/graphics/screen_picture.h"
 #include "game/graphics/shader_list.h"
+#include "game/input/input_devices.h"
+#include "game/input/input_queue.h"
+#include "game/lua/lua_state.h"
+#include "game/lua/script_garbage.h"
 #include "game/menus/label.h"
 #include "game/menus/menu_manager.h"
 #include "game/menus/stage.h"
+#include "game/reflection/class_table.h"
 #include "game/resource/resource_manager.h"
+#include "game/script/script_host.h"
 #include "game/text/fonts.h"
 #include "game/text/texts.h"
 #include "platform/fs/storages.h"
@@ -157,6 +166,107 @@ void labels_on_stages() {
     g_menus = nullptr;
 }
 
+// Whether all that is lit of a screen is within a part of it.
+bool only_in(const gfx::Image& whole, const gfx::Rect& screen, float x, float y, float width, float height) {
+    const auto w = float(screen.width), h = float(screen.height);
+    const gfx::Rect part{screen.x + int(x * w) - 1, screen.y + int(y * h) - 1, int(width * w) + 2, int(height * h) + 2};
+    return lit(whole, part) == lit(whole, screen);
+}
+
+// What menu scripts do: a sheet, a picture on it, and a sprite that shows it. The menus' own steps draw it.
+void sprites_of_a_script(const std::function<void(const char*)>& run) {
+    MenuManager& menus = *g_menus;
+    const auto step = [&](const char* what, bool top, bool touch) {
+        menus.step(1.0f / 60);
+        return frame(what, top, touch);
+    };
+    step("the menus without a sprite of ours", false, false);
+    run("GUI.AddSpriteSheetItem('test_whole', 'system/engine/textures/SYSTEM_UI_DISABLED.bctex', {TextureWidth = 64, TextureHeight = 64})"
+        "GUI.AddSpriteSheetItem('test_named', 'system/engine/textures/system_ui_disabled.bctex', {TextureWidth = 64, TextureHeight = 64})"
+        "function sprite(name, stage, x, y)"
+        "    local w = GUI.CreateDisplayObjectEx(name, 'CSprite', {StageID = stage, X = x, Y = y, SizeX = '0.25', SizeY = '0.25', Autosize = false,"
+        "                                                        SpriteSheetItem = 'test_whole'})"
+        "    GUI.GetDisplayObject('[Root]'):AddChild(w)"
+        "    return w "
+        "end "
+        "high = sprite('TestHigh', 'Up', '0.5', '0.125')");
+    const gfx::ScreenLayout layout;
+    const gfx::Image one = step("a sprite above", true, false);
+    CHECK(only_in(one, layout.top, 0.5f, 0.125f, 0.25f, 0.25f));
+    save(one, "sprite_above.png");
+    run("low = sprite('TestLow', 'Down', '0.25', '0.5')");
+    // The debug screen's empty text is before it: nothing tells the viewport then, only the screen (docs/graphics.md).
+    step("sprites on both, one after an empty text", true, true);
+    run("GUI.SetProperties(GUI.GetDisplayObject('DebugMessage'), {Visible = false})");   // a text that is only disabled stays
+    const gfx::Image both = step("sprites on both", true, true);
+    CHECK(only_in(both, layout.top, 0.5f, 0.125f, 0.25f, 0.25f));
+    CHECK(only_in(both, layout.touch, 0.25f, 0.5f, 0.25f, 0.25f));
+    save(both, "sprites.png");
+    run("GUI.SetProperties(high, {X = '0.125', SizeX = '0.125'})");
+    CHECK(only_in(step("the one above moved", true, true), layout.top, 0.125f, 0.125f, 0.125f, 0.25f));
+    run("GUI.SetProperties(high, {Visible = false})");
+    step("the one above hidden", false, true);
+    run("GUI.SetProperties(low, {Enabled = false})");
+    step("the one below off", false, false);
+    // A picture named in a label's text, on each screen: 64 pixels wide and high.
+    run("function label(name, stage)"
+        "    local w = GUI.CreateDisplayObjectEx(name, 'CLabel', {StageID = stage, X = '0.5', Y = '0.5', SizeX = '0.5', SizeY = '0.5',"
+        "                                                        Font = 'digital_hefty', Text = '@[test_named]'})"
+        "    GUI.GetDisplayObject('[Root]'):AddChild(w)"
+        "    return w "
+        "end "
+        "above = label('TestLabelHigh', 'Up')");
+    const gfx::Image named = step("a label's picture above", true, false);
+    CHECK(only_in(named, layout.top, 0.5f, 0.35f, 64 / 400.0f, 0.35f));
+    run("below = label('TestLabelLow', 'Down') GUI.SetProperties(above, {Visible = false})");
+    const gfx::Image under = step("a label's picture below", false, true);
+    CHECK(only_in(under, layout.touch, 0.5f, 0.35f, 64 / 320.0f, 0.35f));
+    save(named, "label_picture_above.png");
+    save(under, "label_picture_below.png");
+}
+
+// The menus as the game starts them, with their own script.
+void menus_of_the_game(file::Registry& files) {
+    lua::g_state = lua::new_state();
+    lua::open_libraries(lua::g_state);
+    build_classes();
+    script::add_game_to_scripts(lua::g_state);
+    const auto read = [&files](const std::string& path, std::string* data) {
+        file::FilePtr file;
+        if (!files.open_file(path, &file)) return false;
+        const file::Bytes bytes = file->bytes();
+        data->assign(bytes.begin(), bytes.end());
+        return true;
+    };
+    script::ScriptHost scripts(read);
+    script::g_script_host = &scripts;
+    auto menus = std::make_unique<MenuManager>(read);
+    g_menus = menus.get();
+    InputDevices devices;
+    g_input_devices = &devices;
+    InputQueue queue;
+    g_input_queue = &queue;
+    auto game = std::make_unique<GameObject>();
+    g_game = game.get();
+    menus->start();
+    sprites_of_a_script([](const char* code) {
+        const bool ran = !luaL_loadstring(lua::g_state, code) && !lua_pcall(lua::g_state, 0, 0, 0);
+        if (!ran) std::printf("%s\n", lua_tostring(lua::g_state, -1));
+        CHECK(ran);
+    });
+    game.reset();
+    g_game = nullptr;
+    scripts.unload_all();
+    script::g_script_host = nullptr;
+    menus->m_sheets.remove_all();
+    menus.reset();
+    g_menus = nullptr;
+    g_input_queue = nullptr;
+    g_input_devices = nullptr;
+    lua_close(lua::g_state);
+    lua::g_state = nullptr;
+}
+
 }  // namespace
 
 int main() {
@@ -192,6 +302,7 @@ int main() {
     fonts->name("digital_hefty", {"system/fonts/mlsix14.bfont", "", 0, false});
     text::g_fonts = fonts.get();
     labels_on_stages();
+    menus_of_the_game(files->devices);
     fonts.reset();
     drawing.reset();
     g_frame_drawing = nullptr;

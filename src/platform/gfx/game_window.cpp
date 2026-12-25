@@ -20,7 +20,7 @@ DrawSettings stood_up(const void* texels, int across, int length, const Rect& to
     DrawSettings s = {};
     s.changed = ~0u;
     s.program = "shader_hud_ctr";
-    s.viewport = {uint32_t(to.x), uint32_t(height - to.y - to.height), uint32_t(to.width), uint32_t(to.height), false};
+    s.viewport = {uint32_t(to.x), uint32_t(height - to.y - to.height), uint32_t(to.width), uint32_t(to.height)};
     s.blend.color_source = s.blend.alpha_source = 1;
     s.alpha_test.compare = 1;
     s.depth = {false, false, 1, 15};

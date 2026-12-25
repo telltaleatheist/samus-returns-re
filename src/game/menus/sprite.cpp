@@ -5,9 +5,12 @@
 #include <optional>
 
 #include "crt/arm_float.h"
+#include "game/base/small_letters.h"
+#include "game/math/unit.h"
 #include "game/menus/label.h"
 #include "game/menus/label_items.h"
 #include "game/menus/menu_calls.h"
+#include "game/menus/stage.h"
 #include "game/reflection/declare.h"
 
 namespace msr::game {
@@ -50,6 +53,106 @@ void CSprite::on_take_apart() { stop_drawing(); }
 void CSprite::stop_drawing() {
     if (m_drawn) take_off(m_drawn, items::stage_of(*m_drawn));
     m_drawn = nullptr;
+}
+
+void CSprite::redraw() {
+    CDisplayObject::redraw();
+    show();
+}
+
+void CSprite::show() {
+    const Placement& now = on_stage();
+    if (now.m_enabled && now.m_in_tree) {
+        if (!m_drawn || m_picture_changes & kTextureChanged) make_drawn();
+        if (m_drawn) {
+            items::set_shown(*m_drawn, now.m_enabled && now.m_visible && now.m_color.a > 0.0f);
+            if (m_autosize && (m_changes & kSizeChanged || m_picture_changes & kFrameChanged)) {
+                fit_size();
+                bring_up_to_date();   // which is what `now` stands for
+            }
+            place_drawn(now);
+            if (m_changes & kColorChanged) {
+                const Color& c = now.m_color;
+                items::set_color(*m_drawn, m_second_color ? on_screen(c) : Color{unit(c.r), unit(c.g), unit(c.b), unit(c.a)});
+            }
+            if (m_changes & (kSizeChanged | kScaleChanged) || m_picture_changes & kFrameChanged) show_frame(now);
+        }
+        order_is_known();
+    } else {
+        stop_drawing();
+    }
+    redrawn();
+}
+
+void CSprite::make_drawn() {
+    stop_drawing();
+    if (!m_picture && *m_picture_name.c_str()) set_picture(sprite_sheets().item(m_picture_name));   // its sheet may have come since
+    const int32_t stage = on_stage().m_stage;
+    if (stage == Placement::kParentsStage || !*m_texture.c_str()) return;
+    m_drawn = put_picture_on(stage, in_small_letters(m_texture.c_str()).c_str());
+    if (!m_drawn) return;
+    items::set_blending(*m_drawn, static_cast<int32_t>(m_blending));
+    items::set_smooth(*m_drawn, m_smooth);
+    items::set_turning(*m_drawn, m_turning);
+    items::set_second_color(*m_drawn, m_second_color);
+    items::set_per_eye(*m_drawn, m_per_eye);
+    items::set_shown_to(*m_drawn, m_shown_to);
+    m_picture_changes |= kPictureChanged;
+    m_changes = kAllChanged;
+}
+
+void CSprite::place_drawn(const Placement& now) {
+    const float angle = canonical(m_frame.angle + now.m_angle);
+    if (m_changes & (kPlaceChanged | kSizeChanged | kDepthChanged | kScaleChanged)) {
+        const Vector2 size{canonical(now.m_size.x * now.m_scale.x), canonical(now.m_size.y * now.m_scale.y)};
+        const Vector2 half{canonical(size.x * 0.5f), canonical(size.y * 0.5f)};
+        Vector2 middle = now.origin_in({1, 1});
+        if (angle == 0.0f) {
+            middle = at_whole_pixels(now.m_stage, middle);
+            middle = {canonical(middle.x + half.x), canonical(middle.y + half.y)};
+        } else {
+            const Vector2 from_origin = down_in_heights(now.m_stage, turned(down_in_widths(now.m_stage, half), angle));
+            middle = {canonical(middle.x + from_origin.x), canonical(middle.y + from_origin.y)};
+        }
+        items::set_place(*m_drawn, in_camera(now.m_stage, at_half_pixels(now.m_stage, middle)), now.m_depth);
+        if (m_changes & (kSizeChanged | kScaleChanged)) items::set_size(*m_drawn, down_in_widths(now.m_stage, at_whole_pixels(now.m_stage, size)));
+    }
+    if (m_changes & kAngleChanged) items::set_angle(*m_drawn, -angle);
+}
+
+namespace {
+
+// Which part of the frame shows, one way, when the picture isn't stretched to its widget.
+void cut(CSprite::Fit fit, float whole, float ratio, float& from, float& size) {
+    if (fit == CSprite::Fit::kScale) return;
+    size = canonical(size * ratio);
+    if (fit == CSprite::Fit::kCenter) from = canonical(from + (whole - size) * 0.5f);
+    if (fit == CSprite::Fit::kEnd) from = canonical((whole - size) + from);
+}
+
+}  // namespace
+
+void CSprite::show_frame(const Placement& now) {
+    SpriteFrame part = m_frame;
+    if (m_fit_across != Fit::kScale || m_fit_down != Fit::kScale) {
+        const Vector2 picture = picture_size(now.m_stage);
+        cut(m_fit_across, m_frame.width, canonical(now.m_size.x * now.m_scale.x / picture.x), part.u, part.width);
+        cut(m_fit_down, m_frame.height, canonical(now.m_size.y * now.m_scale.y / picture.y), part.v, part.height);
+    }
+    if (m_scale_repeats) {
+        part.width = canonical(part.width * m_own.m_scale.x);
+        part.height = canonical(part.height * m_own.m_scale.y);
+    }
+    // A flipped picture is always the whole frame, whatever was cut or repeated.
+    if (m_flipped_across) {
+        part.u = canonical(m_frame.u + m_frame.width);
+        part.width = -m_frame.width;
+    }
+    if (m_flipped_down) {
+        part.v = canonical(m_frame.v + m_frame.height);
+        part.height = -m_frame.height;
+    }
+    items::set_frame(*m_drawn, part);
 }
 
 void CSprite::order_is_known() {

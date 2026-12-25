@@ -18,6 +18,7 @@ gfx::Renderer* g_renderer = nullptr;
 namespace {
 
 void draw_now(const gfx::Draw& draw) {
+    g_told.touch_screen = g_draw_request.m_screen == 2;   // the original tells it when the screen is chosen, not with the viewport
     if (g_renderer)
         g_renderer->draw(g_told, draw);
     g_told.changed = 0;

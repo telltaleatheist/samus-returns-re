@@ -29,7 +29,6 @@ enum Changed : uint32_t {
 
 struct Viewport {
     uint32_t x, y, width, height;
-    bool touch_screen;        // else the top one
 };
 
 // Off is add, one, zero.
@@ -125,6 +124,7 @@ struct VertexInput {
 };
 
 struct DrawSettings {
+    bool touch_screen;          // where it draws, else the top one; holds from draw to draw, with no bit in changed
     Viewport viewport;
     Blend blend;
     AlphaTest alpha_test;
