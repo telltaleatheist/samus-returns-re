@@ -20,6 +20,7 @@
 #include "game/graphics/shader_list.h"
 #include "game/resource/model.h"
 #include "game/world/actor_actions.h"
+#include "game/world/entity.h"
 
 #include "printing_cartridge.h"
 
@@ -98,11 +99,18 @@ void show(const DrawnModel& thing, resource::ResourceManager& resources) {
     show_joints(*thing.model());
 }
 
+struct ModelPart : CComponent {
+    DrawnModel* drawn_model() override { return thing; }
+    DrawnModel* thing = nullptr;
+};
+
 // A tree on the thing's model, for tree_steps.py.
 struct OnTree {
+    ~OnTree() { entity.ways = {}; }
+    ModelPart model;
+    CEntity entity;
     std::unique_ptr<AnimationTreeFiles> files;
     std::unique_ptr<AnimationTree> tree;
-    ObjectPlace place;                                       // of the entity
     std::map<std::string, std::unique_ptr<Action>> actions;   // each with one animation, by its file
 
     // The words after the command. True: it was one of the tree's.
@@ -123,6 +131,7 @@ struct OnTree {
         if (what == "tree") {
             std::string name;
             words >> name;
+            ObjectPlace& place = entity.place;
             const float angle = number(), scale = number();
             place.take_angles({0.3f, angle, 0.0f});
             place.take_scale({scale, scale, scale});
@@ -130,7 +139,9 @@ struct OnTree {
             thing.move(place);
             files = std::make_unique<AnimationTreeFiles>(devices);
             tree = files->make(StringId(name.c_str()));
-            tree->move(&thing, place);
+            model.thing = &thing;
+            entity.ways[static_cast<size_t>(Way::kModelUpdater)] = &model;
+            tree->belong_to(entity);
         } else if (!tree) {
             return false;
         } else if (what == "plays") {

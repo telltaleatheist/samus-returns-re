@@ -92,14 +92,52 @@ and the two axes it makes the joint's matrix (0x521EC0).
 **The pose** (0x58E478), in the model's own step: the root's part, for Samus the lower half and then the upper (0x58E80C); then each control whose share is above 0 bends its joint in the player's list
 (0x58DC14), by its share between how the animation has it and its own (0x521CB0).
 
+## An action's clock (`action_clock.cpp`)
+
+A node that plays animations plays an action of an actor file ([actor-files.md](actor-files.md)) and knows how far it is (+0x5C). Numbers in a file's action that this gives a meaning:
+
+| in the action | what it does | where |
+|---|---|---|
+| flag 1, 2 | it goes round; it stays at its end and nothing follows | 0x2D0620, 0x351244 |
+| flag 4, 8 | it may move the whole creature, or turn it | 0x2A3818 |
+| flag 0x10 | what is started after it doesn't pass over | 0x2A398C |
+| flag 0x20, 0x80 | its model's joints step at once; its model steps though hidden. Both are asked by the model part's step, of every node | 0x3532D8, 0x353C24 |
+| +0x08 | its priority: another with a smaller one doesn't take its place | 0x180C80 |
+| +0x14, +0x18 | the seconds to pass over to it in, and into the one that follows | 0x2A398C, 0x351244 |
+| +0x24 | the action that follows; empty: the part's default, "relax" at first | 0x351244 |
+| notes 0, 1, 2 | told when it starts, is cut short, ends | 0x2D0488, 0x1A6618, 0x1F2420 |
+
+- A step (0x2D0620) goes on by the seconds that the action's own call "Anim Speed" makes of them (0x5E1498): in pieces of at most `g_clock`'s step, each times the "Speed Multiplier" of the span that its first
+  frame is in. The group's calls don't count for that, nor whether a span is as long as the action.
+- Going round in one step, 0x5E1498 takes off only what it went before the first end, however often it goes round. So an action that is shorter than a step, with a speed of its own that isn't slower, never lets it come
+  back: [fixes.md](fixes.md).
+- Time can go back (the part's +0xB8, 0x2D0560). The speed is then still that of the frames ahead.
+- An action may begin as far along as the last one was (flag 4 of the call), as many seconds in (8), or as far from its end (0x10 with one of them). In seconds from the end of a shorter action that is below 0. No curve has a
+  number there, and the original's sine then never comes back. Whether the game ever does that: not checked.
+
+**Left out:** Samus's own time while the game is slowed (0x5B3584 multiplies by 0x2DD0C0; the movement leaves the same out), and what the entity's audio part is told (0x3514F4).
+
+## The animation part (`src/game/world/animation_component.h`, `CAnimationComponent`)
+
+It has the tree (+0x30) and starts actions by name.
+
+- **Starting one** (0x1E1FF8): in the nodes named "FullBody", or in the lower and upper half when there is none, each that may take it (0x180C80) looks for the action in its own set. With +0x128 it is first looked for with
+  "left", "right" or "water" before its name (0x1FAD18). A node takes it when it has none or doesn't run; else by priority, which the call "Tweak Animation Priority" of the action at play can change; or because it is
+  what follows. The same action again needs flag 2. `ActionFlag` has the flags.
+- **What follows** (0x351244): the tree keeps what ended in a step in its list at +0x54, and starts the next after its nodes and before its controls.
+- **Tags** (0x1ED38C, 0x1ED304, 0x5B33F8, 0x1D849C): a call of the action at play, or of its group, whose span has the frame. The first node that has it answers. `action_has` asks for it by the entity.
+- **How it moves the creature** (0x5B3938, 0x5B4078): the way of the joint "DC_RootMotion" from one time to another, as seen from the first, in hundredths of a frame, and on into the action that follows. "Tweak Displacement"
+  and "Tweak Compute Delta" change its place. The tree's +0x144 says which node's action does it (0x2A3818): one that the file marks with "RootMotion"; for the place, "DC_Root Controlled" of the call "Anim Control" can say no.
+  Without that joint, or with time going back, nothing moves.
+- **When the model changes**, nobody tells the tree, and no actor file does it: [entities.md](entities.md), "The model". Ours keeps no model in the tree, but asks the entity's part for it each time. The other way round, a tree
+  that goes before its model is forgotten by it ([fixes.md](fixes.md)).
+
 ## Not ported yet
 
-- **An action's clock** (0x2D0764, 0x2D0620, backward 0x2D0560), its events, and whether it moves the whole creature (0x5E12A4, 0x2A3818). A node of ours never has an action, for which the original does
-  just what ours does.
-- **Which of its animations Samus takes** by where Samus aims and whether the gun fires (0x3BA7A8). Ours takes "Default", as the original does for someone without a gun or for an action with one animation; and it
-  isn't chosen again while the action goes on (0x3BBDAC).
-- **The tree's list at +0x54**, which a step empties: each of its rows asks the animation part for the action that follows (0x351244). Nothing ported fills it.
-- **Asking for an action by its name** (0x2A398C, 0x1E1FF8), and the animation part of a creature (0x352508), which has the tree and tells it what to play, with its call "LoadAnimTree".
+- **Who hears of an action's events and notes.** The part's +0xB0 is the entity's callbacks part (0x357854), which hands many of them to 0x351C7C. Ours has a place for it (`ActionListener`), with nobody there; that
+  events are told as in the original isn't compared yet.
+- **Which of its animations Samus takes** by where Samus aims and whether the gun fires (0x3BA7A8). Ours takes "Default", as the original does for someone without a gun or for an action with one animation.
+- Those who ask to be told that an action ended (0x353330), the part's conditions (0x352508), bringing the model up to date at once (flag 0x400, 0x1D42CC), and a model's own player when its file names no tree (0x1B9328).
 
 ## Tests
 
@@ -110,3 +148,8 @@ and the two axes it makes the joint's matrix (0x521EC0).
   step every node, control and joint is compared bit by bit.
 - `tree_steps_real`: the same with each of the 6 trees and real animations, on the model with most of the joints that the tree names. The model isn't always that of a creature that uses the tree: which one does isn't
   looked up. Samus's tree has all 9 of its joints there, with different animations for the legs and the rest.
+- `actions`: drawn actor files on drawn trees and models. Actions are started by name with drawn flags, stepped, taken back, changed by place, share and default; after each command every node's clock, the part, the tree, the
+  tags and the way of the root are compared bit by bit. The files have no events. An action's animation is found by the test in both, since the reading of the files is `actor_files`' part.
+- `actions_real`: the same with the actions of 127 of the player's actor files, all those whose tree has a model that fits it in `tree_steps_real`; of 400 files 286 have actions. The lengths, calls and names are theirs, the
+  animations aren't.
+- Not compared, only read: the part's calls by name ("SetAction", "LoadAnimTree" and the others), its start in play (0x351470) and 0x3515D8.

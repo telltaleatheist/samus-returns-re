@@ -22,6 +22,7 @@
 #include "game/tunables/weapon_tunables.h"
 #include "game/tunables/world_tunables.h"
 #include "game/world/actor_class_parts.h"
+#include "game/world/animation_component.h"
 #include "game/world/collision_component.h"
 #include "game/world/component.h"
 #include "game/world/model_component.h"
@@ -136,6 +137,7 @@ std::span<CClass* const> all_classes() {
         &game::CTunableEnemyLifeComponent::s_class,
         &game::CTunablePlayerLifeComponent::s_class,
         &game::CModelUpdaterComponent::s_class,
+        &game::CAnimationComponent::s_class,
         &game::CTunableCredits::s_class,
         &game::CTunableTeamManager::s_class,
         &game::CCharClass::s_class,

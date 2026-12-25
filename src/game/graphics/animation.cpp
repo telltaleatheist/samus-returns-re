@@ -4,6 +4,7 @@
 #include <bit>
 
 #include "crt/arm_float.h"
+#include "game/graphics/model_motion.h"
 #include "game/math/interpolate.h"
 #include "game/resource/graphics_resource.h"
 #include "game/resource/model_file.h"
@@ -87,9 +88,27 @@ float number_at(const resource::AnimationTrack& track, float frame) {
     return curved(frame - before->frame, after->frame - before->frame, before->value, before->out, after->in, after->value);
 }
 
+namespace {
+// @ 0x005DF024, 0x005DF06C
+Vector3 three_at(const resource::AnimationTrack (&tracks)[3], float frame) { return {number_at(tracks[0], frame), number_at(tracks[1], frame), number_at(tracks[2], frame)}; }
+}  // namespace
+
 Matrix joint_at(const resource::AnimatedJoint& joint, float frame) {
-    const auto three = [&](const resource::AnimationTrack(&tracks)[3]) { return Vector3{number_at(tracks[0], frame), number_at(tracks[1], frame), number_at(tracks[2], frame)}; };
-    return place_turn_and_scale(three(joint.place), three(joint.angles), three(joint.scale));
+    return place_turn_and_scale(three_at(joint.place, frame), three_at(joint.angles, frame), three_at(joint.scale, frame));
+}
+
+Matrix joint_moves(const resource::AnimatedJoint& joint, float from, float to, bool place, bool turn) {
+    if (!place) {
+        const Matrix first = turn_by(three_at(joint.angles, from));
+        Matrix back;                                         // @ 0x00522228
+        for (int i = 0; i < 4; ++i)
+            for (int j = 0; j < 4; ++j) back.rows[i][j] = first.rows[j][i];
+        return product(back, turn_by(three_at(joint.angles, to)));
+    }
+    const Matrix back = inverse(joint_at(joint, from));
+    if (turn) return product(back, joint_at(joint, to));
+    const Vector3 moved = placed(back, three_at(joint.place, to));
+    return {{{1, 0, 0, moved.x}, {0, 1, 0, moved.y}, {0, 0, 1, moved.z}, {0, 0, 0, 1}}};
 }
 
 void mix(float share, Pose& out, Pose& from, Pose& to) {
@@ -204,6 +223,10 @@ void JointControl::bend(Pose& pose) const {
 // FIX (A): halves that lack one pose what they have. The original reads through null.
 void AnimationHalves::pose(Pose& pose) {
     for (size_t i = 0; i < std::min<size_t>(m_parts.size(), 2); ++i) m_parts[i]->pose(pose);
+}
+
+AnimationPlayer::~AnimationPlayer() {
+    if (m_motion) m_motion->m_player = nullptr;
 }
 
 AnimationPlayer::AnimationPlayer(ModelObject& model) : AnimationPlayer() {

@@ -29,7 +29,7 @@ the sweep. The ball needs 40 KB more.
 
 **Ported** are the first four, in `src/game/world/movement.h`, `character_movement.h`, `player_movement.h` and `samus_movement.h`. The first three can't be made alone, there or here. What they leave out, since what it needs isn't there:
 
-- what an action says. Its tags are asked for in one place, `action_has` (`action_tags.h`), which says no until actions play. The collider it may ask for ("Change Character Collider") and "fallend",
+- what an action says beyond its tags, which `action_has` (`action_tags.h`) asks for. The collider it may ask for ("Change Character Collider") and "fallend",
   which starts when a fall ends (0x32B57C), are left out;
 - Samus's own time while the game is slowed (0x2DD0C0);
 - taking over from another entity's movement (0x3445B8, 0x32A1B0, 0x2DCF78), events (0x344918, 0x2DD5A8), a place corrected by the model's height (0x343E20), and the calls "OriginPos", "OriginAng" and "ConfrontedTo".
@@ -182,8 +182,8 @@ There is no function for a capsule against a capsule or a line, polygons against
 | what | where | ours |
 |---|---|---|
 | buttons and the stick | the messages at +0x2B4 | `src/game/input` has the queue; the listener on her side isn't there |
-| the action: tags, their values, start one by name | 0x1ED38C (247 callers), 0x1ED304, 0x5B33F8, 0x1D988C, 0x1BECA4, 0x1E1FF8, 0x353AF8 | the actions are read from the file (`actor_actions.h`); what plays them (entity +0x15C) isn't ported. 0x1E1FF8 with all it calls: 7.7 KB |
-| the animation's motion of the whole body | 0x163DE0, 0x5B3938, 0x5B4078 | not ported |
+| the action: tags, their values, start one by name | 0x1ED38C (247 callers), 0x1ED304, 0x5B33F8, 0x1D988C, 0x1BECA4, 0x1E1FF8, 0x353AF8 | ported (`animation_component.h`, `action_tags.h`; [animation-trees.md](animation-trees.md)) |
+| the animation's motion of the whole body | 0x163DE0, 0x5B3938, 0x5B4078 | ported: `forget_motion`, `motion`, `motion_ahead` of the same |
 | her colliders by name | entity +0x1A0: 0x19DEA4, 0x203FCC | ported (`collision_component.h`), but for colliders that go with a bone |
 | the space | scenario +0x4D8 | ported, with the sweep for boxes, circles and capsules |
 | tunables | `CTunablePlayerMovement` (0x799E98): the slow motion's factors. Her speeds are fields of the component, not tunables | ported |
@@ -203,7 +203,7 @@ KB are of the functions named, from `docs/port-inventory.tsv`.
 | 2 | the mover: it stops at walls, stays on floors, slides along slopes; a contact's handle | the mover itself, without the library's sorting | 7.4 | written | |
 | 3 | a character has a speed, is on the ground or in the air, and has the collider its action asks for | the three base classes: 0x346940, 0x32BEC8, 0x2DEF1C, 0x345E24, 0x32BC60, 0x344458, 0x32A0AC, 0x32A6BC, 0x32A204, 0x32B4A0 and small ones; 0x203FCC, 0x19DEA4 | 18.1 | written | |
 | 4 | **Samus falls and stands on the floor** | 0x2CCC88, 0x2C6478 with the rest left out, 0x2C718C, 0x2C9384, 0x2CAD70, 0x2C4F0C, 0x5A9F44, 0x329E08, 0x2CA39C, 0x2C9DC0, 0x2DE6F4, 0x2CA810, 0x2C6E24, 0x5AA040 and small ones | 20.8 | written | |
-| 5 | an action is started by name, and its tags can be asked for | 0x1E1FF8 and what it calls, 0x1ED38C, 0x5B33F8, 0x1D988C | 7.9 | 8 | the animation trees |
+| 5 | an action is started by name, and its tags can be asked for | 0x1E1FF8 and what it calls, 0x1ED38C, 0x5B33F8, 0x1D988C | 7.9 | written, but for who hears of an action's events | |
 | 6 | **she walks and runs:** the stick, "relax" and "run", the animation carries her | 0x2C50B8 without the jump, 0x2C7A18, 0x2C89AC, 0x2C571C, 0x32A308, 0x344EFC, 0x345384, 0x345634, 0x345A24, 0x345B2C | 6.6 | 8 | 4, 5 |
 | 7 | a circle or a capsule moved along a way stops at what it meets | their pairs | 11.3 | written | |
 | 8 | **she jumps:** standing, spinning, and lands | 0x2CB7B0, 0x2C8418, 0x2C5A64, 0x2CA3FC | 5.1 | 8 | 6, 7 |

@@ -164,9 +164,9 @@ takes the pointer, or empties it.
   - the grab part has hold of something (+0x184, 0x5A991C). *Not ported.*
   - **a cutscene plays or is made ready:** the drawer's +0xCEB0, for the whole scene. 0x1B972C sets it, for: the start of a cutscene (0x162A1C, 0x1BA3F4), its loading (0x1761BC, off again at the end), and its end
     (0x13FFB4, 0x2ED96C: off). The script function `SetCinematicMode` (0x2301D4) does too, but none of the cartridge's 1,143 script files names it. Ours asks for it; cutscenes aren't ported, so nothing sets it yet.
-  - the **animation part** says so (+0x15C, 0x3532D8): one of its tree's animated nodes (the tree's +0xB4) plays an action with flag 0x20 (its +0x1C). *Not ported.*
+  - the **animation part** says so (+0x15C, 0x3532D8): one of its tree's animated nodes (the tree's +0xB4) plays an action with flag 0x20 (its +0x1C). `CAnimationComponent::steps_joints_at_once` says it; the model part doesn't ask yet.
 
-  A model that is hidden is passed over, unless the animation part's 0x353C24 says otherwise: an action with flag 0x80, found the same way. That is 0x1D42CC's second argument, for whichever of the five it was. *Not ported.*
+  A model that is hidden is passed over, unless the animation part's 0x353C24 says otherwise: an action with flag 0x80, found the same way. That is 0x1D42CC's second argument, for whichever of the five it was. `CAnimationComponent::steps_hidden` says it; the model part doesn't ask yet.
 - **In view** (+0x40): what the camera saw in the frame before. With it goes the time it was last seen (+0x3C). An actor whose file has +0xE4 set is never stepped, so its own stays as it was at first.
 - **Turned off** it leaves its pass, and comes back when it is turned on.
 - **Its other calls:** `SetSceneIdx` the pass, `SetVisible`, `SetCullingSphere` a sphere by which the camera looks for it, `ShowRandomNode` one of the parts name1, name2 and so on, `SetModelRootNodeName` a name (+0x50). `SetShadowsFlags`
@@ -175,7 +175,7 @@ takes the pointer, or empties it.
 **When the model changes, nobody tells the animation tree.** A tree is given the model once, as `LoadAnimTree` is called (0x3542C4 and 0x1A9420, the two callers of 0x1D784C, which goes to 0x1F8118): its player then has the model's address (+0x3C),
 and the new model's item knows nothing of the tree. None of the three that load a model (0x3AB674, 0x3A839C, 0x5133E0) does anything about it, so the original's player would keep the address of a model that is gone. No actor file does that: each
 of the 127 actors with both calls has one `LoadModel`, before its `LoadAnimTree`. Ours takes the address from the player as the model goes, and a player without a model moves nothing (docs/fixes.md). The new model stands still until the tree is
-given it (`AnimationTree::move`), as in the original.
+given it (`AnimationTree::belong_to`), as in the original.
 
 **Left out of the step:** what the animation part says ("Look At Target", "Material Property Transition" and "Invert Model Rotation" of an action, 0x3A9714, 0x3A9DF8), joints that scripts pull (0x3A9B9C), the place between two steps from the interpolation part
 (+0x168), and what is marked above. **Not ported:** a model that hangs on another's joint (`LinkTo`, 0x3AA630), tints and blinking (0x3A8B74), and the two classes that derive from this one, for several models

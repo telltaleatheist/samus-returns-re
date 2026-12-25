@@ -1,0 +1,103 @@
+// The part of an entity that plays its actions, by their names, and says what the one at play is like. docs/animation-trees.md, "The animation part".
+#pragma once
+#include <cstdint>
+
+#include "game/world/component.h"
+
+namespace msr { class NamedValues; }
+
+namespace msr::game {
+
+struct Action;
+struct ActionGroup;
+class AnimationTree;
+class CAnimatedNode;
+
+// Who hears of what happens in an entity's actions: in the original its CCallbacksComponent, vtable +0x80 (0x00357854), which isn't ported.
+class ActionListener {
+ public:
+    virtual ~ActionListener() = default;
+    virtual void happened(int16_t kind, NamedValues* arguments, CAnimatedNode& node) = 0;
+};
+
+// What of an action's motion is asked for.
+enum MotionParts : uint32_t { kMotionPlace = 2, kMotionTurn = 4 };
+
+// vtable 0x006D2C70
+class CAnimationComponent : public CComponent {
+ public:
+    static constexpr uint32_t k3dsSize = 0x140;
+    static CClass s_class;   // @ 0x0079B8E8
+    static void declare(Declare<CAnimationComponent>& d);
+    const CClass* get_class() const override { return &s_class; }
+
+    CAnimationComponent();                                           // @ 0x00354580
+    ~CAnimationComponent() override;                                 // @ 0x00354894
+
+    void start() override;                                           // finds its class's actions. @ 0x0035120C
+    void prepare() override;                                         // finds who hears of them. @ 0x003515D8
+    void pre_begin_play() override;                                  // @ 0x00351470
+    void step(float delta) override;                                 // @ 0x0035410C
+    int32_t call(FunctionCall& given) override;                      // @ 0x003542C4
+
+    void set_action(MemoryStream& given);                            // "SetAction". @ 0x00354504
+    void set_default_loop(MemoryStream& given);                      // "SetDefaultLoop". @ 0x0035156C
+    bool has_track(const char* name);                                // "HasTrack". @ 0x0035419C
+
+    // Starts the action of that name in the nodes that go by "FullBody", passing over to it in so many seconds; below 0: in the action's own
+    // time. False when none of them runs or may. ActionFlag has the flags. @ 0x001E1FF8
+    bool play(const StringId& name, float seconds = -1.0f, uint32_t flags = 0, int32_t frame = 0, const CAnimatedNode* from = nullptr);
+    // As what an action names is started. Without a name nothing is. @ 0x00353AF8
+    void play_named(const StringId& name, float seconds, bool keeps_seconds, int32_t frame, bool only_after);
+    bool may_play(const StringId& name, uint32_t flags) const;       // some node may. @ 0x003512D0
+    void set_default(const StringId& name);                          // @ 0x0035153C
+    void set_time(float seconds, bool tells_events);                 // of all that runs. @ 0x00351C10
+    bool steps_joints_at_once() const;                              // for the model's step. @ 0x003532D8
+    bool steps_hidden() const;                                      // the same: also while it isn't shown. @ 0x00353C24
+    void go_on(const Action& ended, const CAnimatedNode& node);      // the action that follows. @ 0x00351244
+
+    // The action of that name for that half, or null. With `by_place` one for where it is ("left", "right", "water") goes first.
+    // @ 0x001BBCD4, but for its memory of the last one
+    const Action* find_action(const StringId& half, const StringId& name, bool by_place) const;
+    // The arguments of the tag of the action at play, or null. @ 0x005B33F8
+    NamedValues* tag(const StringId& name) const;
+    bool tag_number(const StringId& tag, const StringId& argument, float* value) const;   // @ 0x001D849C
+
+    // How the action moves the whole creature: its joint "DC_RootMotion" from `at` on for so many seconds, into the action that follows if it
+    // comes to that. With `own_speed` these are the action's own seconds. `tweaked`: as its tags say. @ 0x005B3938
+    Matrix motion(float at, float seconds, const Action* action, bool own_speed, bool tweaked, uint32_t parts) const;
+    // The same from where the action that moves it is, for the node that does. @ 0x005B4078
+    Matrix motion_ahead(float seconds, bool own_speed, bool tweaked, uint32_t parts) const;
+    void keep_motion(const Action& stopped);                         // what is left of it when it is cut short. @ 0x00353B58
+    void forget_motion();                                            // @ 0x00163DE0
+
+    AnimationTree* m_tree = nullptr;                // +0x30, its own
+    StringId m_default{"relax"};                    // +0x34, the action after one that names none
+    StringId m_later{"relax"};                      // +0x38, that the default becomes after mB4
+    StringId m_first{""};                           // +0x3C, "SetInitialAction"
+    StringId m_first_default{""};                   // +0x40, "SetInitialDefaultLoop"
+    StringId m_spawn_action{"relax"};               // +0x44, "m_sDefaultSpawnAction"
+    Matrix m_motion = scale_matrix(1, 1, 1);        // +0x48, kept of an action that was cut short
+    Vector3 m88{0, 0, 0};                           // +0x88
+    Vector3 m94{0, 0, 0};                           // +0x94
+    uint32_t mA0 = 7;                               // +0xA0
+    uint32_t mA4 = 0;                               // +0xA4, MotionParts to keep then
+    uint32_t mA8 = 0;                               // +0xA8, MotionParts that were
+    float mAC = 0;                                  // +0xAC, from when in the action
+    ActionListener* m_listener = nullptr;           // +0xB0, a handle in the original
+    float mB4 = 0;                                  // +0xB4, seconds until m_later
+    bool m_back = false;                            // +0xB8, time goes back
+    // +0xBC not kept, 24 bytes: Samus's place and way, as an event of kind 0x32 finds them (0x00351C7C)
+    // +0xD4 not kept, 76 bytes: who is told that an action ended, and who joins and leaves meanwhile (0x00353330)
+    // +0x120 not kept, 4 bytes: they are being told
+    ActionGroup* m_actions = nullptr;               // +0x124, "Default"
+    uint32_t m_place = 0;                           // +0x128, where it is: 1 on the left, 2 on the right, 4 in water, or so their names say
+    // +0x12C not kept, 20 bytes: the last action that was found, and by what
+
+ private:
+    bool any_has(uint32_t flag) const;               // the action of a node, whether that runs or not
+};
+
+CAnimationComponent* animation_of(const CEntity& entity);            // or null
+
+}  // namespace msr::game

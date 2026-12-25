@@ -109,7 +109,7 @@ As few components are ported, the class for the others comes from a list in `act
 
 ## Not ported yet
 
-- Playing an action, and what the numbers of events and notes mean.
+- What the numbers of events and notes mean. How an action plays, and what its flags do: [animation-trees.md](animation-trees.md).
 - **What a part does once it is read** (table +0x18): ported is only the animation part's (above). The thinking part and others load their behavior trees (0x438520, 0x3922D0), the frozen part has
   its own (0x3D2DC8). For most it does nothing (0x35DF88).
 - **The effects are only named.** 0x39396C goes on to load each by its kind; so do the billboard's and the scene model's readers with their animations.

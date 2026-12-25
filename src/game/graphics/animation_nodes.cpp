@@ -13,6 +13,8 @@
 #include "game/math/vector2.h"
 #include "game/reflection/declare.h"
 #include "game/world/actor_actions.h"
+#include "game/world/animation_component.h"
+#include "game/world/entity.h"
 
 namespace msr::game {
 
@@ -187,16 +189,80 @@ void CAnimatedNode::clear() {
     m57 = m58 = false;
 }
 
-// Here the original goes by the action too (0x002A3818), and so it does in a step and when the node stops (0x002A3720).
-void CAnimatedNode::started() {
-    if (m56) m57 = m58 = false;
-}
+void CAnimatedNode::started() { m_playing.begun(true); }
+void CAnimatedNode::stopped() { m_playing.stop(false); }
 
 void CAnimatedNode::run(float seconds) {
     m54 = m50 <= m_share;
-    if (m56) m57 = m58 = false;
+    m_tree->m14A ? m_playing.back(seconds) : m_playing.forward(seconds);
+    find_mover();
     CAnimTreeNode::run(seconds);
 }
+
+void CAnimatedNode::find_mover() {
+    static const StringId kControl("Anim Control"), kRoot("DC_Root Controlled");
+    if (!m56) return;
+    m57 = m58 = false;
+    const Action* const action = m_playing.m28;
+    if (!action) return;
+    m57 = action->flags & Action::kMovesIt;
+    if (m57)
+        if (NamedValues* const says = action->arguments(kControl, m_playing.m14)) says->get(kRoot.hash(), &m57);
+    m58 = action->flags & Action::kTurnsIt;
+    if (m57 || m58) {
+        m_tree->m144 = this;
+        m_tree->m148 = m57;
+        m_tree->m149 = m58;
+    } else if (m_tree->m144 == this) {
+        m_tree->no_mover();
+    }
+}
+
+bool CAnimatedNode::may_play(ActionRequest& request) const {
+    static const StringId kPriority("Priority"), kTweak("Tweak Animation Priority");
+    if (!request.action) request.action = m_tree->animation()->find_action(m_part->name, request.name, true);
+    if (!request.action) return false;
+    const Action* const now = m_playing.m28;
+    if (!now || !m_runs || request.flags & kAgain) return true;
+    if (now == request.action || (request.flags & kOnlyRound && now->m04 != Action::kRepeats)) return false;
+    int32_t own = now->m08;
+    if (NamedValues* const says = now->arguments(kTweak, m_playing.m14)) says->get(kPriority.hash(), &own);
+    return own <= request.action->m08 || (request.flags & kOnlyAfter && (request.from.empty() || request.from == m94));
+}
+
+uint32_t CAnimatedNode::play(ActionRequest& request) {
+    request.action = m_tree->animation()->find_action(m_part->name, request.name, true);
+    const Action *const action = request.action, *const now = m_playing.m28;
+    if (!action) return 0;
+    if (now == action && !(request.flags & kAgain)) return 4;
+    float seconds = request.seconds;
+    if (seconds < 0.0f) seconds = now && now->flags & Action::kNextAtOnce ? 0.0f : action->m14;
+    play(seconds, *action, request.flags);
+    m94 = request.name;
+    m_playing.start(action, request.flags, request.frame);
+    return m_runs ? 3 : 2;
+}
+
+void CAnimatedNode::tell(ActionMoment when, int16_t kind, NamedValues* arguments) {
+    const CAnimationComponent* const its = m_tree->animation();
+    ActionListener* const to = its ? its->m_listener : nullptr;
+    if (to && m54 && m55 && m_tree->m100 & 1u << static_cast<uint32_t>(when)) to->happened(kind, arguments, *this);
+}
+
+void CAnimatedNode::set_frame(float frame) {
+    if (m_animation) m_animation->set_frame(frame);
+}
+
+void CAnimatedNode::action_stopped(const Action& action) {
+    if (m_tree->m144 == this) m_tree->no_mover();
+    CAnimationComponent* const its = m_tree->animation();
+    if (!its || (!m57 && !m58)) return;
+    its->keep_motion(action);
+    its->mA4 |= kMotionTurn;
+    its->mAC = 0.0f;
+}
+
+void CAnimatedNode::action_ended(const Action& action) { m_tree->m_ended.push_back({false, this, &action}); }
 
 // FIX (A): an action without that animation leaves the joints at rest. The original reads through null.
 void CAnimatedNode::play(float seconds, KeptAnimation* animation, uint32_t flags) {
@@ -216,6 +282,19 @@ void CSkeletalMultiAnimation::play(float seconds, const Action& action, uint32_t
 }
 
 void CSkeletalMultiAnimation::choose(const Action& action) { mA0 = action.animation(StringId("Default")); }
+
+void CSkeletalMultiAnimation::run(float seconds) {
+    if (const Action* const action = m_playing.m28) {
+        KeptAnimation* const before = mA0;
+        if (action->animations.size() > 1) choose(*action);
+        if (mA0 != before) {
+            play(mA8 ? action->m14 : mA4, mA0, 0);
+            set_frame(canonical(m_playing.m10 * 30.0f));
+        }
+        mA8 = true;
+    }
+    CAnimatedNode::run(seconds);
+}
 
 CAnimTreeControl::CAnimTreeControl() = default;
 CAnimTreeControl::~CAnimTreeControl() = default;
@@ -319,7 +398,7 @@ void CLookAtPosControl::set_text(const StringId& name, const char* to) {
 // FIX (A): one that looks on after its model went takes itself to be at 0, 0, 0.
 void CLookAtPosControl::bend(float seconds) {
     Matrix joint = scale_matrix(1, 1, 1);
-    if (m_tree->m_drawn && m_tree->m_player->m_model) m_tree->m_drawn->joint_place(m_joint, joint);
+    if (DrawnModel* const drawn = m_tree->model(); drawn && drawn->model()) drawn->joint_place(m_joint, joint);
     const Vector3 eye{joint.rows[0][3], joint.rows[1][3], joint.rows[2][3]};
 
     const float off[3] = {m40[0] - m40[3], m40[1] - m40[4], m40[2] - m40[5]};
@@ -335,7 +414,7 @@ void CLookAtPosControl::bend(float seconds) {
     const float up = m5C[4], down = m5C[5], turn = m5C[3];
     const bool is_held = up < down, is_turned = turn != 0.0f;
     if (is_held || is_turned) {
-        const float side = m_tree->m_place->m_angles.y > 0.0f ? 1.0f : -1.0f;
+        const float side = m_tree->m_entity->place.m_angles.y > 0.0f ? 1.0f : -1.0f;
         Vector3 way{target.x - eye.x, target.y - eye.y, target.z - eye.z};
         float length = canonical(std::sqrt(way.x * way.x + way.y * way.y + way.z * way.z));
         if (length != 0.0f) way = {way.x / length, way.y / length, way.z / length};

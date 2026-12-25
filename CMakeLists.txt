@@ -238,6 +238,7 @@ add_library(msr_game STATIC
   src/game/collision/shape_tests.cpp
   src/game/graphics/object_place.cpp
   src/game/world/action_tags.cpp
+  src/game/world/animation_component.cpp
   src/game/world/actor_actions.cpp
   src/game/world/actor_class.cpp
   src/game/world/actor_class_parts.cpp
@@ -296,6 +297,7 @@ add_library(msr_data STATIC
   src/game/resource/model.cpp
   src/game/resource/model_file.cpp
   src/game/resource/resource_manager.cpp
+  src/game/graphics/action_clock.cpp
   src/game/graphics/animation.cpp
   src/game/graphics/animation_nodes.cpp
   src/game/graphics/animation_tree.cpp
@@ -394,6 +396,8 @@ target_include_directories(shared_animations_probe PRIVATE tests/file)
 add_executable(actor_files_probe EXCLUDE_FROM_ALL tests/world/actor_files_probe.cpp)
 target_link_libraries(actor_files_probe PRIVATE msr_data)
 target_include_directories(actor_files_probe PRIVATE tests/file)
+add_executable(actions_probe EXCLUDE_FROM_ALL tests/world/actions_probe.cpp)
+target_link_libraries(actions_probe PRIVATE msr_data)
 add_executable(surroundings_files_probe EXCLUDE_FROM_ALL tests/graphics/surroundings_files_probe.cpp)
 target_link_libraries(surroundings_files_probe PRIVATE msr_data)
 add_executable(entities_probe EXCLUDE_FROM_ALL tests/world/entities_probe.cpp)

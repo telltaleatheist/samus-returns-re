@@ -94,7 +94,8 @@ void CMovementComponent::start_over_from_here() {
 
 bool CMovementComponent::goes_through_all() const { return entity->actor_class && (through_all || action_has(*entity, "Ignore Collision")); }
 bool CMovementComponent::keeps_its_angles() const { return action_has(*entity, "Ignore Rotation"); }
-bool CMovementComponent::is_flying() const { return action_has(*entity, "Flying"); }
+// FIX (A): one that no entity has isn't. The original's getter (0x005E58CC) reads through null.
+bool CMovementComponent::is_flying() const { return entity && action_has(*entity, "Flying"); }
 // Left out: the factor of the action's "Tweak Motion Speed".
 float CMovementComponent::motion_speed() const { return settings_of_it().motion_speed; }
 

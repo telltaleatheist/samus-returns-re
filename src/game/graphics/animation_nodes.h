@@ -3,8 +3,11 @@
 #include <memory>
 #include <vector>
 
+#include "game/base/string_id.h"
 #include "game/graphics/animation_tree_file.h"
 #include "game/reflection/class.h"
+
+namespace msr { class NamedValues; }
 
 namespace msr::game {
 
@@ -14,6 +17,35 @@ class AnimationHalves;
 struct Action;
 struct JointControl;
 struct KeptAnimation;
+
+// How an action is started; a caller may give any of them. Two bits more do nothing, or only what isn't ported.
+enum ActionFlag : uint32_t {
+    kOnlyAfter = 0x01,      // it may also end one with a greater number, if that is the one it was started from
+    kAgain = 0x02,          // whatever plays, the same action too
+    kKeepsPlace = 0x04,     // it begins as far into it as the last one was
+    kKeepsSeconds = 0x08,   // the same, in seconds
+    kMirrors = 0x10,        // with one of these two: as far from its end
+    kTurnsAlone = 0x20,     // its first joint doesn't turn with what it hangs from
+    kOnlyRound = 0x200,     // only in place of one that repeats
+    kGoesOn = 0x800,        // with the time that the last one had left over
+};
+
+// An action asked for by its name.
+struct ActionRequest {
+    static constexpr uint32_t k3dsSize = 0x18;
+    StringId name;                     // +0x00
+    const Action* action = nullptr;    // +0x04, once it is found
+    uint32_t flags = 0;                // +0x08
+    float seconds = 0.0f;              // +0x0C, to pass over in; below 0: the action's own
+    int32_t frame = 0;                 // +0x10
+    StringId from;                     // +0x14, what was played where it was asked for
+};
+
+// When a node tells of something: the number that the original gives with it.
+enum class ActionMoment : uint8_t { kEvent = 0, kSureEvent = 1, kStarted = 2, kCutShort = 3, kEnded = 4 };
+
+int32_t frame_at(float seconds);                                            // the one it is in; so near the next that is it. Inline in many
+float own_seconds(const Action& action, float start, float seconds);        // as its call "Anim Speed" makes them. @ 0x005E1498
 
 // vtable 0x006CEF34
 class CAnimTreeElement : public CTypedObject {
@@ -88,20 +120,39 @@ class CAnimatedNode : public CAnimTreeNode {
     // vtable +0x8C. @ 0x002A372C
     virtual void play(float seconds, const Action& action, uint32_t flags);
 
-    // How far its action is. What goes on with one (0x002D0620) isn't ported: m28 stays null. vtable 0x006CDF18
+    // Starts that action, if the node may take it. Of the answer, 1: it runs, 2: it took it, 4: that one is at play. vtable +0x70. @ 0x002A398C
+    uint32_t play(ActionRequest& request);
+    bool may_play(ActionRequest& request) const;                      // @ 0x00180C80
+    void tell(ActionMoment when, int16_t kind, NamedValues* arguments);   // the second vtable's first. @ 0x005E3BD8
+    void set_frame(float frame);                                      // vtable +0x90. @ 0x0058F1D4
+    void action_stopped(const Action& action);                        // vtable +0x98. @ 0x003513D4
+    void action_ended(const Action& action);                          // vtable +0x9C. @ 0x002A33D0
+    void find_mover();                                                // whether it moves the whole creature. @ 0x002A3818
+
+    // How far its action is. In action_clock.cpp. vtable 0x006CDF18
     struct Playing {                         // @ 0x002D0990
         static constexpr uint32_t k3dsSize = 0x38;
-        float m04 = 0.0f;                    // +0x04
+        void start(const Action* action, uint32_t flags, int32_t frame);   // @ 0x002D0764
+        void begun(bool tells);              // @ 0x002D0488, inline in 0x002D0764
+        void stop(bool keeps_time);          // the one after it goes on from there. @ 0x001A6618
+        void forward(float seconds);         // @ 0x002D0620
+        void back(float seconds);            // @ 0x002D0560
+        // It is there. The events are told from the last on, or of that frame alone, or with neither not at all. @ 0x001F2420
+        void set_time(float seconds, bool since_last, bool with_this, bool keeps_time);
+        // Those of a frame; only_sure: those that are told even when the action is cut short. True: one of them started another action.
+        bool tell_events(int32_t frame, bool only_sure);   // @ 0x001F2704
+
+        float m04 = 0.0f;                    // +0x04, seconds that it waits; below 0: until it is told otherwise
         float m08 = 0.0f;                    // +0x08
         bool m0C = false;                    // +0x0C
-        float m10 = 0.0f;                    // +0x10
-        int32_t m14 = -1;                    // +0x14
-        float m18 = 0.0f;                    // +0x18
-        float m1C = 0.0f;                    // +0x1C
-        int32_t m20 = -1;                    // +0x20
-        int32_t m24 = -1;                    // +0x24
-        void* m28 = nullptr;                 // +0x28, the action
-        void* m2C = nullptr;                 // +0x2C
+        float m10 = 0.0f;                    // +0x10, seconds into it
+        int32_t m14 = -1;                    // +0x14, the frame
+        float m18 = 0.0f;                    // +0x18, the seconds before the last step
+        float m1C = 0.0f;                    // +0x1C, what was left over at the end
+        int32_t m20 = -1;                    // +0x20, the last event that was told,
+        int32_t m24 = -1;                    // +0x24, of this frame
+        const Action* m28 = nullptr;         // +0x28
+        const Action* m2C = nullptr;         // +0x2C, the one before
         CAnimatedNode* m30 = nullptr;        // +0x30, the node itself
         ObjectRef m34;                       // +0x34, the same; in the original the node's second part, at +0x4C
     };
@@ -110,15 +161,16 @@ class CAnimatedNode : public CAnimTreeNode {
     bool m54 = true;                         // +0x54, it has that share
     bool m55 = true;                         // +0x55, its action's events count
     bool m56 = true;                         // +0x56, it may move the whole creature
-    bool m57 = false;                        // +0x57
-    bool m58 = false;                        // +0x58
+    bool m57 = false;                        // +0x57, it does, its place
+    bool m58 = false;                        // +0x58, and its turn
     Playing m_playing;                       // +0x5C
-    StringId m94;                            // +0x94
+    StringId m94;                            // +0x94, the name its action was asked for by
     // +0x98 not kept, 4 bytes: what m34 shares with that second part (0x002A38E8)
     PlayedAnimation* m_animation = nullptr;  // +0x9C, in the tree's player; null in this class itself
 
  protected:
     void started() override;                 // @ 0x002D0488
+    void stopped() override;                 // @ 0x002A3720
     void clear() override;                   // @ 0x002A340C
     void share_at_first() override {}        // @ 0x002A3718
     void run(float seconds) override;        // @ 0x002A3298
@@ -167,6 +219,7 @@ class CSkeletalMultiAnimation : public CSkeletalAnimationNode {
  protected:
     // Which of the action's animations. vtable +0xA4. @ 0x003BBECC
     virtual void choose(const Action& action);
+    void run(float seconds) override;        // chooses again. @ 0x003BBDAC
 };
 
 // It chooses by where Samus aims (0x003BA7A8), which isn't ported: then as one that has no aim. vtable 0x006D8920, and 0x006D89D0 at +0x4C

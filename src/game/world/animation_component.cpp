@@ -1,0 +1,265 @@
+#include "game/world/animation_component.h"
+
+#include <bit>
+#include <cmath>
+#include <cstdio>
+#include <cstring>
+#include <string>
+
+#include "crt/arm_float.h"
+#include "game/graphics/animation_tree.h"
+#include "game/graphics/animation_tree_file.h"
+#include "game/reflection/declare.h"
+#include "game/resource/model.h"
+#include "game/world/action_tags.h"
+#include "game/world/actor_actions.h"
+#include "game/world/actor_class.h"
+#include "game/world/entity.h"
+
+namespace msr::game {
+
+using crt::canonical;
+
+constinit CClass CAnimationComponent::s_class = a_class<CAnimationComponent, CComponent>("CAnimationComponent");
+
+// @ 0x0035184C
+void CAnimationComponent::declare(Declare<CAnimationComponent>& d) {
+    using C = CAnimationComponent;
+    d.field<&C::m_spawn_action>("m_sDefaultSpawnAction", "relax");
+    d.told<&C::set_action>("SetAction", "sb");
+    d.told<&C::set_default_loop>("SetDefaultLoop", "s");
+    d.function<&C::has_track>("HasTrack");
+}
+
+CAnimationComponent::CAnimationComponent() = default;
+CAnimationComponent::~CAnimationComponent() { delete m_tree; }
+
+CAnimationComponent* animation_of(const CEntity& entity) { return static_cast<CAnimationComponent*>(entity.way(Way::kAnimation)); }
+
+// --- as a part ---------------------------------------------------------------------------------------------------------------
+
+void CAnimationComponent::start() {
+    const auto* const group = entity->actor_class ? entity->actor_class->groups.find(StringId("Default")) : nullptr;
+    m_actions = group ? group->value : nullptr;
+}
+
+void CAnimationComponent::prepare() { m_listener = dynamic_cast<ActionListener*>(entity->way(Way::kCallbacks)); }
+
+void CAnimationComponent::pre_begin_play() {
+    if (!m_first.empty()) play(m_first, -1.0f, kOnlyAfter);
+    if (!m_first_default.empty()) set_default(m_first_default);
+}
+
+// FIX (A): one without a tree does nothing. The original reads through null.
+void CAnimationComponent::step(float delta) {
+    if (mB4 > 0.0f) {
+        mB4 = canonical(mB4 - delta);
+        if (mB4 < 0.0f) {
+            mB4 = 0.0f;
+            m_default = std::strstr(m_later.c_str(), "relax") ? m_later : StringId("relax");
+        }
+    }
+    if (m_tree) m_tree->step(delta, m_back);
+}
+
+int32_t CAnimationComponent::call(FunctionCall& given) {
+    static const StringId kFirst("SetInitialAction"), kFirstDefault("SetInitialDefaultLoop"), kTree("LoadAnimTree"), kDefault("GetDefaultLoop"),
+        kAnimation("Anim");
+    char text[MemoryStream::kText + 1] = {};
+    const auto name = [&] {
+        given.arguments.read_text(text);
+        return StringId(text);
+    };
+    if (given.function == kFirst) {
+        m_first = name();
+    } else if (given.function == kFirstDefault) {
+        m_first_default = name();
+    } else if (given.function == kTree) {
+        const StringId path = name();
+        if (!m_tree && g_animation_tree_files && (m_tree = g_animation_tree_files->make(path).release())) m_tree->belong_to(*entity);
+        // Left out: without a tree its model gets a player of its own (0x001B9328). docs/animation-trees.md
+    } else if (!given.m30 && given.function == kDefault) {
+        given.arguments.write(m_default.c_str(), static_cast<uint32_t>(std::strlen(m_default.c_str())) + 1);
+    } else if (!given.m30 && given.function == kAnimation) {
+        return 0;
+    } else {
+        return CComponent::call(given);
+    }
+    return 1;
+}
+
+void CAnimationComponent::set_action(MemoryStream& given) {
+    char name[MemoryStream::kText + 1] = {};
+    uint8_t only_after = 0;
+    given.read_text(name);
+    given.read(&only_after, 1);
+    play(StringId(name), -1.0f, only_after ? kOnlyAfter : 0);
+}
+
+void CAnimationComponent::set_default_loop(MemoryStream& given) {
+    char name[MemoryStream::kText + 1] = {};
+    given.read_text(name);
+    set_default(StringId(name));
+}
+
+bool CAnimationComponent::has_track(const char* name) { return action_has(*entity, name); }
+
+// --- what plays --------------------------------------------------------------------------------------------------------------
+
+bool CAnimationComponent::play(const StringId& name, float seconds, uint32_t flags, int32_t frame, const CAnimatedNode* from) {
+    const AnimationTree::Named* const whole = m_tree ? m_tree->named(StringId("FullBody")) : nullptr;
+    // Left out: with flag 0x400 its model is brought up to date at once (0x001D42CC).
+    return whole && m_tree->play(*whole, name, seconds, flags, frame, from);
+}
+
+void CAnimationComponent::play_named(const StringId& name, float seconds, bool keeps_seconds, int32_t frame, bool only_after) {
+    if (!name.empty()) play(name, seconds, (only_after ? kOnlyAfter : 0u) | (keeps_seconds ? kKeepsSeconds : 0u), frame);
+}
+
+bool CAnimationComponent::may_play(const StringId& name, uint32_t flags) const {
+    ActionRequest request{.name = name, .flags = flags};
+    if (m_tree)
+        for (const CAnimatedNode* const node : m_tree->m_animated)
+            if (node->m_runs && node->may_play(request)) return true;
+    return false;
+}
+
+void CAnimationComponent::set_default(const StringId& name) {
+    if (m_default == name) return;
+    m_default = name;
+    mB4 = 0.0f;
+}
+
+void CAnimationComponent::set_time(float seconds, bool tells_events) {
+    if (!m_tree) return;
+    for (CAnimatedNode* const node : m_tree->m_animated)
+        if (node->m_runs) node->m_playing.set_time(seconds, tells_events, true, false);
+}
+
+// Left out: those that asked to be told that an action ends are told first (0x00353330). Nothing ported asks.
+void CAnimationComponent::go_on(const Action& ended, const CAnimatedNode& node) {
+    if (node.m_playing.m28 != &ended || ended.m04 == Action::kStays) return;
+    const bool names_none = ended.m24.empty();
+    play(names_none ? m_default : ended.m24, ended.m18, names_none ? kOnlyAfter : kOnlyAfter | kGoesOn, 0, &node);
+}
+
+bool CAnimationComponent::steps_joints_at_once() const { return any_has(Action::kStepsJoints); }
+bool CAnimationComponent::steps_hidden() const { return any_has(Action::kStepsHidden); }
+
+bool CAnimationComponent::any_has(uint32_t flag) const {
+    if (m_tree)
+        for (const CAnimatedNode* const node : m_tree->m_animated)
+            if (node->m_playing.m28 && node->m_playing.m28->flags & flag) return true;
+    return false;
+}
+
+const Action* CAnimationComponent::find_action(const StringId& half, const StringId& name, bool by_place) const {
+    const auto* const set = m_actions ? m_actions->sets.find(half) : nullptr;
+    return set && set->value ? set->value->find(name, by_place ? m_place : 0) : nullptr;
+}
+
+NamedValues* CAnimationComponent::tag(const StringId& name) const {
+    const ActionCall::Span* const span = m_tree ? m_tree->tag(name) : nullptr;
+    return span ? span->arguments.get() : nullptr;
+}
+
+bool CAnimationComponent::tag_number(const StringId& of, const StringId& argument, float* value) const {
+    NamedValues* const arguments = tag(of);
+    return arguments && arguments->get_number(argument, value);
+}
+
+// --- how it moves the creature -----------------------------------------------------------------------------------------------
+
+namespace {
+
+constexpr int32_t kHardly = 0x34000000;   // the bits of 1.2e-7
+
+const resource::AnimatedJoint* mover_in(const KeptAnimation* animation) {
+    static const uint32_t kJoint = name_hash("DC_RootMotion");
+    return animation && animation->m_animation.m_object ? animation->m_animation.m_object->find(kJoint) : nullptr;
+}
+
+// The frame at that time, to a hundredth.
+float hundredths(const KeptAnimation& animation, float seconds) {
+    return canonical(std::floor(canonical(canonical(animation.m_animation.m_speed * seconds) * 100.0f)) * 0.01f);
+}
+
+}  // namespace
+
+// FIX (A): an action without that animation doesn't move it. The original reads through null.
+Matrix CAnimationComponent::motion(float at, float seconds, const Action* action, bool own_speed, bool tweaked, uint32_t parts) const {
+    static const StringId kDefault("Default"), kFactor("Factor"), kDisplacement("Tweak Displacement"), kDelta("Tweak Compute Delta"),
+        kAxes[3] = {StringId("Multiplier X"), StringId("Multiplier Y"), StringId("Multiplier Z")};
+    const Matrix none = scale_matrix(1, 1, 1);
+    if (!action || m_back || !parts) return none;
+    const KeptAnimation* const animation = action->animation(kDefault);
+    const resource::AnimatedJoint* const joint = mover_in(animation);
+    if (!joint) return none;
+    const float end = action->seconds;
+    const bool repeats = action->m04 == Action::kRepeats;
+    float to = canonical(at + (own_speed ? own_seconds(*action, at, seconds) : seconds));
+    if (!repeats && canonical(to - 0.001f) <= end && end <= canonical(to + 0.001f)) to = end;
+    const auto moved = [&](const resource::AnimatedJoint& by, float from, float until) {
+        return joint_moves(by, from, until, parts & kMotionPlace, parts & kMotionTurn);
+    };
+    const float first = hundredths(*animation, at), last = hundredths(*animation, to > end ? end : to);
+    Matrix out = canonical(first + 0x1p-23f) < last ? moved(*joint, first, last) : none;
+    if (to > end) {
+        const Action* next = repeats ? action : nullptr;
+        if (!repeats && !action->m24.empty() && m_actions)
+            for (const auto* set = m_actions->sets.first(); set && !next; set = set->next) {
+                const Action* const one = set->value->find(action->m24, 0);
+                if (one && (!(parts & kMotionPlace) || one->flags & Action::kMovesIt) && (!(parts & kMotionTurn) || one->flags & Action::kTurnsIt)) next = one;
+            }
+        const KeptAnimation* const after = next ? next->animation(kDefault) : nullptr;
+        if (const resource::AnimatedJoint* const its = mover_in(after)) {
+            const float over = canonical(to - end), whole = after->m_animation.m_seconds;
+            const float until = hundredths(*after, whole > over ? over : whole);
+            if (std::bit_cast<int32_t>(until) > kHardly) out = product(out, moved(*its, 0.0f, until));
+        }
+    }
+    if (!(parts & kMotionPlace)) {
+        out.rows[0][3] = out.rows[1][3] = out.rows[2][3] = 0.0f;
+        return out;
+    }
+    if (!tweaked) return out;
+    const int32_t frame = frame_at(at);
+    float factor = 1.0f, by[3] = {1.0f, 1.0f, 1.0f};
+    NamedValues* const all = action->arguments(kDisplacement, frame);
+    const bool has_factor = all && all->get_number(kFactor, &factor);
+    NamedValues* const each = action->arguments(kDelta, frame);
+    if (!has_factor && !each) return out;
+    for (int i = 0; i < 3; ++i) {
+        if (each) each->get_number(kAxes[i], &by[i]);
+        out.rows[i][3] = canonical(out.rows[i][3] * canonical(by[i] * factor));
+    }
+    return out;
+}
+
+Matrix CAnimationComponent::motion_ahead(float seconds, bool own_speed, bool tweaked, uint32_t parts) const {
+    const CAnimatedNode* const mover = m_tree ? m_tree->m144 : nullptr;
+    const Action* const action = mover ? mover->m_playing.m28 : nullptr;
+    if (!action) return scale_matrix(1, 1, 1);
+    const AnimationTree::Named* const half = m_tree->named(action->set->name);
+    return motion(half ? half->nodes[0]->m_playing.m10 : 0.0f, seconds, action, own_speed, tweaked, parts);
+}
+
+void CAnimationComponent::keep_motion(const Action& stopped) {
+    const float left = canonical(stopped.seconds - mAC);
+    if (stopped.m04 == Action::kRepeats || std::bit_cast<int32_t>(left) <= kHardly || !mA4) return;
+    uint32_t parts = 0;
+    if (mA4 & kMotionPlace && stopped.flags & Action::kMovesIt) parts |= kMotionPlace;
+    if (mA4 & kMotionTurn && stopped.flags & Action::kTurnsIt) parts |= kMotionTurn;
+    m_motion = motion(mAC, left, &stopped, false, true, parts);
+    mA0 |= 4;
+    mA8 = parts;
+}
+
+void CAnimationComponent::forget_motion() {
+    m_motion = scale_matrix(1, 1, 1);
+    m88 = m94 = {0, 0, 0};
+    mA0 = 7;
+    mA8 = 0;
+}
+
+}  // namespace msr::game

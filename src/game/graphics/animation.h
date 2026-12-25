@@ -169,12 +169,15 @@ class MixedAnimation : public PlayedAnimation {        // @ 0x001B9790
     bool m_begins = false;                             // +0x84
 };
 
+struct ModelMotion;
+
 // What moves the joints of one model. Vtable 0x6E8A90.
 class AnimationPlayer : public AnimationGroup {
  public:
     static constexpr uint32_t k3dsSize = 0x90;
 
     AnimationPlayer() : AnimationGroup(nullptr) {}     // @ 0x001D5B68, without any and for no model yet
+    ~AnimationPlayer() override;                       // FIX (A): what it moves forgets it
     explicit AnimationPlayer(ModelObject& model);      // inline at 0x001B9328: one that mixes joins it, and is its first
     void step(float seconds) override;                 // @ 0x006BD520
     void pose(Pose& pose) override;                    // @ 0x0058E478
@@ -194,6 +197,7 @@ class AnimationPlayer : public AnimationGroup {
     // +0x44 not kept, 48 bytes: joints that don't pass over but jump. What fills it wasn't found
     std::vector<JointControl*> m_controls;             // +0x74
     bool m_starts_over = false;                        // +0x8C, from the joints at rest
+    ModelMotion* m_motion = nullptr;                   // ours alone: what has it, when that isn't its owner
 };
 
 // Every joint of the model is from then on where the pose has it, or at rest. The pose must stay where it is. @ 0x001D3AA4
@@ -201,6 +205,8 @@ void hang_in(ModelObject& model, Pose& pose);
 
 float number_at(const resource::AnimationTrack& track, float frame);   // @ 0x0021EDF0
 Matrix joint_at(const resource::AnimatedJoint& joint, float frame);    // @ 0x0021BDAC
+// From the one frame to the other, as seen from the first: its place, its turn or both. Its turn alone when neither is asked for. @ 0x0057DBF8
+Matrix joint_moves(const resource::AnimatedJoint& joint, float from, float to, bool place, bool turn);
 // Each of `out` between where the two others have it. @ 0x0058E220
 void mix(float share, Pose& out, Pose& from, Pose& to);
 

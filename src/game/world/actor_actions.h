@@ -66,6 +66,9 @@ struct ActionAnimation {
 struct Action {
     static constexpr uint32_t k3dsSize = 0xF8;
     static constexpr float kFrame = 1.0f / 30;     // at 0x001F8C4C
+    enum Kind : uint8_t { kRepeats = 1, kStays = 2 };   // at its end it goes round, or nothing follows
+    // It may move the whole creature, or turn it; the one after it doesn't pass over; its model's joints step at once; its model steps though hidden.
+    enum Flag : uint32_t { kMovesIt = 0x04, kTurnsIt = 0x08, kNextAtOnce = 0x10, kStepsJoints = 0x20, kStepsHidden = 0x80 };
 
     explicit Action(uint32_t animations) : animations(animations) {}   // @ 0x001F905C
     ~Action();                                     // @ 0x00592094
@@ -74,24 +77,27 @@ struct Action {
     static std::unique_ptr<Action> read(data::FileReader& from, ActionSet* set, const StringId& actor);
 
     ActionSet* set = nullptr;                      // +0x00
-    uint8_t m04 = 0;                               // +0x04: 1 with flag 1, else 2 with flag 2
-    int32_t m08 = 0;                               // +0x08
+    uint8_t m04 = 0;                               // +0x04, a Kind or 0: 1 with flag 1, else 2 with flag 2
+    int32_t m08 = 0;                               // +0x08: one with a smaller number doesn't take its place
     uint32_t frames = 0;                           // +0x0C
     float seconds = 0;                             // +0x10
-    float m14 = 0.12f;                             // +0x14
-    float m18 = -1.0f;                             // +0x18
+    float m14 = 0.12f;                             // +0x14, seconds to pass over to it in
+    float m18 = -1.0f;                             // +0x18, the same to the one that follows
     uint32_t flags = 0;                            // +0x1C; 0x40: another actor's file brings its animations
     StringId name;                                 // +0x20
-    StringId m24;                                  // +0x24, another action of the group, or empty
+    StringId m24;                                  // +0x24, the action that follows, or empty
     StringId actor;                                // +0x28
     std::deque<ActionCall> calls;                  // +0x2C, a list in the original
     OrderedTable<StringId, ActionAnimation> animations;   // +0x44: "Default", and others for instance for aiming up
     // +0x74 not kept, 36 bytes: the store the table's nodes come from
     std::vector<std::vector<ActionEvent>> events;  // +0x98, by their frame; lists of pointers in the original
-    std::vector<ActionNote> notes[3];              // +0xB0, +0xC8 and +0xE0, lists in the original
+    std::vector<ActionNote> notes[3];              // +0xB0, +0xC8 and +0xE0, lists in the original: it starts, is cut short, ends
 
     // The animation it has then, null for none. @ 0x002184F0
     KeptAnimation* animation(const StringId& when) const;
+    // What it calls by that name in that frame, or its group does; null for nothing. @ 0x001BE5EC, with 0x001BE10C
+    const ActionCall::Span* call(const StringId& name, int32_t frame) const;
+    NamedValues* arguments(const StringId& name, int32_t frame) const;   // of that, or null. @ 0x001D9CFC
 
  private:
     static constexpr uint32_t kShared = 0x40;
@@ -106,6 +112,9 @@ struct ActionSet {
     ActionSet(const StringId& name, int32_t count, ActionGroup* group);   // @ 0x001F794C
     ~ActionSet();
     ActionSet(const ActionSet&) = delete;
+
+    // The action of that name. In a `place` that has a name, the one with that before its own goes first. @ 0x001FAD18, with 0x001D83B0
+    const Action* find(const StringId& name, uint32_t place) const;
 
     OrderedTable<StringId, Action*> actions;       // +0x00; in the original the action lies in the table's node
     // +0x30 not kept, 36 bytes: the store its nodes come from, as many as the file says

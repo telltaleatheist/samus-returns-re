@@ -32,6 +32,7 @@ void LoadedAnimation::set(resource::Resource*) {}
 void Pose::begin(const Skeleton&) {}
 void hang_in(ModelObject&, Pose&) {}
 AnimationPlayer::AnimationPlayer(ModelObject&) : AnimationGroup(nullptr) {}
+AnimationPlayer::~AnimationPlayer() {}
 bool AnimationGroup::add(AnimationPart*) { return false; }
 void AnimationPlayer::step(float) {}
 void AnimationPlayer::pose(Pose&) {}

@@ -2,11 +2,14 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <cstring>
 #include <set>
 #include <string>
 
 #include "game/graphics/model_in_pass.h"
 #include "game/reflection/class_table.h"
+#include "game/world/animation_component.h"
+#include "game/world/entity.h"
 
 namespace msr::game {
 namespace {
@@ -76,13 +79,64 @@ CAnimTreeNode* AnimationTree::node(const StringId& name) const {
     return at ? at->value : nullptr;
 }
 
-void AnimationTree::move(DrawnModel* drawn, const ObjectPlace& place) {
-    m_drawn = drawn;
-    m_place = &place;
-    if (drawn) drawn->move_by(*m_player);
+void AnimationTree::belong_to(CEntity& entity) {
+    m_entity = &entity;
+    if (!entity.way(Way::kModelUpdater)) return;
+    if (DrawnModel* const drawn = model()) drawn->move_by(*m_player);
     configure();
     share_out();
     for (const auto& control : m_controls) control->take_arguments();
+}
+
+CAnimationComponent* AnimationTree::animation() const { return m_entity ? animation_of(*m_entity) : nullptr; }
+
+DrawnModel* AnimationTree::model() const {
+    CComponent* const its = m_entity ? m_entity->way(Way::kModelUpdater) : nullptr;
+    return its ? its->drawn_model() : nullptr;
+}
+
+const AnimationTree::Named* AnimationTree::named(const StringId& name) const {
+    for (const auto& one : m_named)
+        if (one->name == name) return one.get();
+    return nullptr;
+}
+
+bool AnimationTree::play(const Named& nodes, const StringId& name, float seconds, uint32_t flags, int32_t frame, const CAnimatedNode* from) {
+    ActionRequest request{.name = name, .flags = flags, .seconds = seconds, .frame = frame};
+    if (from && flags & kOnlyAfter) request.from = from->m94;
+    uint32_t answer = 0;
+    for (CAnimatedNode* const node : nodes.nodes)
+        if (node->may_play(request)) answer |= node->play(request);
+    return answer & 1;
+}
+
+bool AnimationTree::play_again(float seconds, uint32_t flags) {
+    const Named* const whole = named(StringId("FullBody"));
+    bool any = false;
+    if (whole)
+        for (const CAnimatedNode* const node : m_animated)
+            if (node->m_runs) any |= play(*whole, node->m94, seconds, flags | 0x100, 0, nullptr);
+    return any;
+}
+
+const ActionCall::Span* AnimationTree::tag(const StringId& name, CAnimatedNode** in) const {
+    for (CAnimatedNode* const node : m_animated)
+        if (const Action* const action = node->m_runs ? node->m_playing.m28 : nullptr)
+            if (const ActionCall::Span* const span = action->call(name, node->m_playing.m14)) {
+                if (in) *in = node;
+                return span;
+            }
+    if (in) *in = nullptr;
+    return nullptr;
+}
+
+bool AnimationTree::plays(const char* part, bool unless_over) const {
+    for (const CAnimatedNode* const node : m_animated) {
+        const Action* const action = node->m_runs ? node->m_playing.m28 : nullptr;
+        if (!action || action->name.empty() || !std::strstr(action->name.c_str(), part)) continue;
+        if (!unless_over || action->m04 == Action::kRepeats || action->seconds != node->m_playing.m10) return true;
+    }
+    return false;
 }
 
 void AnimationTree::start_again() {
@@ -100,6 +154,11 @@ void AnimationTree::step(float seconds, bool back) {
     m148 = m149 = false;
     m14A = back;
     if (!m_nodes.empty()) m_nodes[0]->step(seconds);
+    for (size_t i = 0; i < m_ended.size(); ++i) {
+        const Ended one = m_ended[i];
+        if (CAnimationComponent* const its = animation()) its->go_on(*one.action, *one.node);
+    }
+    m_ended.clear();
     for (const auto& control : m_controls) control->step(seconds);
 }
 

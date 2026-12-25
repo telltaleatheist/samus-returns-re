@@ -110,7 +110,10 @@ void DrawnModel::step(float seconds, bool hidden_too) {
 
 void DrawnModel::move_by(AnimationPlayer& player) {
     if (!m_motion) m_motion = new ModelMotion;
+    if (m_motion->m_player) m_motion->m_player->m_motion = nullptr;
+    if (player.m_motion) player.m_motion->m_player = nullptr;
     m_motion->m_player = &player;
+    player.m_motion = m_motion;
     m_holds_still = true;
     player.m_model = model();
 }

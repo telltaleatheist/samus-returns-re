@@ -100,7 +100,7 @@ void show(const AnimationTree& tree) {
     show_hung(tree, tree);
     std::printf(" %u", tree.m100);
     show_matrix(tree.m104);
-    std::printf(" %08x%02x%02x%02x\n", tree.m144, tree.m148, tree.m149, tree.m14A);
+    std::printf(" %08x%02x%02x%02x\n", tree.m144 ? 1u : 0u, tree.m148, tree.m149, tree.m14A);
     for (const auto* node = tree.m_by_name.first(); node; node = node->next) show_node(*node->value, tree);
     for (const auto& control : tree.m_controls) show_control(*control, tree);
     std::printf("animated");

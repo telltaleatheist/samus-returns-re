@@ -1,5 +1,9 @@
 #include "game/world/actor_actions.h"
 
+#include <algorithm>
+#include <deque>
+#include <string>
+
 #include "game/data/file_reader.h"
 #include "game/graphics/animation.h"
 
@@ -121,6 +125,35 @@ Action::~Action() {
 ActionSet::ActionSet(const StringId& name, int32_t count, ActionGroup* group) : actions(buckets_for(count)), name(name), group(group) {}
 
 ActionSet::~ActionSet() { delete_values(actions); }
+
+const ActionCall::Span* Action::call(const StringId& name, int32_t frame) const {
+    const auto in = [&](const std::deque<ActionCall>& calls) -> const ActionCall* {
+        const auto found = std::find_if(calls.begin(), calls.end(), [&](const ActionCall& one) { return one.name == name; });
+        return found == calls.end() ? nullptr : &*found;
+    };
+    const ActionCall* found = in(calls);
+    if (!found) found = in(set->group->calls);
+    if (!found || found->spans.empty()) return nullptr;
+    if (found->whole) return &found->spans.front();
+    for (const ActionCall::Span& span : found->spans) {
+        if (frame < span.first) return nullptr;   // they stand in order
+        if (frame <= span.last) return &span;
+    }
+    return nullptr;
+}
+
+NamedValues* Action::arguments(const StringId& name, int32_t frame) const {
+    const ActionCall::Span* const span = call(name, frame);
+    return span ? span->arguments.get() : nullptr;
+}
+
+const Action* ActionSet::find(const StringId& name, uint32_t place) const {
+    const char* const before = place == 1 ? "left" : place == 2 ? "right" : place == 4 ? "water" : "";
+    if (*before)
+        if (const auto* const own = actions.find(StringId((std::string(before) + name.c_str()).c_str()))) return own->value;
+    const auto* const plain = actions.find(name);
+    return plain ? plain->value : nullptr;
+}
 
 ActionGroup::~ActionGroup() { delete_values(sets); }
 

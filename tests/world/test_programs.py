@@ -51,3 +51,10 @@ program("movements", **MOVEMENTS, arguments=["drawn"], needs=["MSR_CODE_BIN"], f
 program("movements_real", **MOVEMENTS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*MOVEMENT_FILES, "tools/packs.py"])
 program("samus_falls", **MOVEMENTS, arguments=["samus"], needs=["MSR_CODE_BIN"], files=MOVEMENT_FILES)
 program("samus_falls_in_levels", **MOVEMENTS, arguments=["samus_real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*MOVEMENT_FILES, "tools/packs.py"])
+
+ACTIONS = dict(target="actions_probe", script="tests/world/actions.py")
+ACTIONS_FILES = ["tests/world/actor_files.py", "tests/harness/original.py", "tools/reflection.py", "tools/packs.py", "tests/file/device_requests.py",
+                 *(f"tests/resource/{each}_requests.py" for each in ("resource", "graphics", "model")), "tests/resource/model_files.py",
+                 *(f"tests/graphics/{each}.py" for each in ("shader_files", "model_object", "animations", "scene_models", "animation_trees", "tree_steps"))]
+program("actions", **ACTIONS, needs=["MSR_CODE_BIN"], files=ACTIONS_FILES)
+program("actions_real", **ACTIONS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=ACTIONS_FILES)
