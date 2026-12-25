@@ -213,7 +213,7 @@ ModelFile::ModelFile(file::Bytes bytes) {
 
 AnimationFile::AnimationFile(file::Bytes bytes) {
     Reader file(bytes);
-    loops_ = file.word(8) != 0;
+    past_end_ = file.word(8);
     length_ = file.get<float>(0xC);
     const uint32_t count = file.word(0x10);
     file.data(0x14, uint64_t{count} * 0x28);

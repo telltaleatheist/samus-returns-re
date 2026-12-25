@@ -216,12 +216,12 @@ class AnimationFile {
  public:
     explicit AnimationFile(file::Bytes bytes);   // 0x550B58, 0x550B20, 0x55095C
     bool whole() const { return whole_; }        // FIX (A): as ModelFile's
-    bool loops() const { return loops_; }
+    uint32_t past_end() const { return past_end_; }   // what happens there: 0 it stays, 1 it goes round, 2 it turns back (0x001B5364)
     float length() const { return length_; }
     const std::vector<AnimatedJoint>& joints() const { return joints_; }
 
  private:
-    bool loops_ = false;                  // the file's +0x08, or so it looks
+    uint32_t past_end_ = 0;               // the file's +0x08, 0 or 1 in every file of the game's
     float length_ = 0;                    // the file's +0x0C, in frames
     std::vector<AnimatedJoint> joints_;   // the file's +0x14, their number at +0x10
     bool whole_ = false;

@@ -1,11 +1,13 @@
 #include "game/math/interpolate.h"
 
 #include <bit>
-#include <cstdint>
+#include <cmath>
 
 #include "crt/arm_float.h"
 
 namespace msr {
+
+using crt::canonical;
 
 // @ 0x00522904
 float interpolate(float a, float b, float t) {
@@ -13,7 +15,17 @@ float interpolate(float a, float b, float t) {
         return b;
     if (t < 0.0f)
         return a;
-    return crt::canonical((1.0f - t) * a + b * t);
+    return canonical((1.0f - t) * a + b * t);
+}
+
+float held_between(float x, float low, float high, uint32_t past_end) {
+    if (past_end == 0) return x <= low ? low : x >= high ? high : x;
+    if (past_end > 2 || (!(x < low) && crt::le_or_nan(x, high))) return x;
+    const float past = x - low, length = high - low;
+    float rest = canonical(std::fmod(past, length));
+    if (past_end == 1) return canonical(crt::lt_or_nan(rest, 0.0f) ? high + rest : low + rest);
+    if (rest < 0.0f) rest = -rest;
+    return canonical(crt::to_s32(past / length) & 1 ? high - rest : low + rest);
 }
 
 }  // namespace msr

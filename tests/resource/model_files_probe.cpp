@@ -96,7 +96,7 @@ void say_model(const ModelFile& model, const uint8_t* file) {
 }
 
 void say_animation(const AnimationFile& animation) {
-    say("animation %d %x\n", animation.loops(), std::bit_cast<uint32_t>(animation.length()));
+    say("animation %x %x\n", animation.past_end(), std::bit_cast<uint32_t>(animation.length()));
     for (const AnimatedJoint& joint : animation.joints()) {
         say("joint %x\n", joint.joint);
         for (const auto* tracks : {joint.place, joint.angles, joint.scale})

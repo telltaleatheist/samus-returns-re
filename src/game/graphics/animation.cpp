@@ -1,0 +1,200 @@
+#include "game/graphics/animation.h"
+
+#include <algorithm>
+#include <bit>
+
+#include "crt/arm_float.h"
+#include "game/math/interpolate.h"
+#include "game/resource/graphics_resource.h"
+#include "game/resource/model_file.h"
+
+namespace msr::game {
+
+using crt::canonical;
+
+Matrix* Pose::find(uint32_t name) {
+    const auto at = std::find(m_names.begin(), m_names.end(), name);
+    return at == m_names.end() ? nullptr : &m_places[size_t(at - m_names.begin())];
+}
+
+// FIX (A): a joint without a place, from which the original reads address 0, has one that changes nothing.
+void Pose::begin(const Skeleton& skeleton) {
+    m_places.clear();
+    m_names.clear();
+    for (const Joint& joint : skeleton.m_joints) {
+        m_names.push_back(joint.m_name.hash());
+        m_places.push_back(joint.m_place ? *joint.m_place : scale_matrix(1, 1, 1));
+    }
+}
+
+const resource::AnimatedJoint* AnimationObject::find(uint32_t name) const {
+    for (const resource::AnimatedJoint& joint : m_animation->joints())
+        if (joint.joint == name) return &joint;
+    return nullptr;
+}
+
+void AnimationObject::fill() { m_animation = m_graphics ? m_graphics->animation() : nullptr; }
+
+// FIX (A): a resource that isn't an animation lasts 0 seconds and moves nothing, where the original reads through null.
+void LoadedAnimation::set(resource::Resource* resource) {
+    m_object.reset();
+    if (!resource) return;
+    m_resource = resource;
+    m_object = std::make_unique<AnimationObject>();
+    m_object->set_resource(resource);
+    if (!m_object->m_animation) m_object.reset();
+    m_frames = m_object ? crt::to_s32(m_object->m_animation->length()) : 0;
+    m_seconds = canonical(static_cast<float>(m_frames) / m_speed);
+}
+
+float number_at(const resource::AnimationTrack& track, float frame) {
+    if (track.keys.empty()) return track.value;
+    // Past its last key a curve goes on as it was before it. Before its first, or with only one, it is no number; no file of the game's gets there.
+    size_t first = 0, last = track.keys.size() - 1;
+    const resource::AnimationTrack::Key *before = &track.keys[0], *after = &track.keys[last];
+    while (first != last) {
+        const size_t middle = (first + last) / 2;
+        const auto& key = track.keys[middle];
+        if (key.frame > frame) {
+            after = &key;
+            last = middle;
+        } else {
+            before = &key;
+            first = middle + 1;
+        }
+    }
+    const float past = frame - before->frame, share = past / (after->frame - before->frame), left = share - 1.0f;
+    const float turn = (before->value - after->value) * (share * 2.0f - 3.0f) * share * share;
+    return canonical(turn + past * left * (before->out * left + share * after->in) + before->value);
+}
+
+Matrix joint_at(const resource::AnimatedJoint& joint, float frame) {
+    const auto three = [&](const resource::AnimationTrack(&tracks)[3]) { return Vector3{number_at(tracks[0], frame), number_at(tracks[1], frame), number_at(tracks[2], frame)}; };
+    return place_turn_and_scale(three(joint.place), three(joint.angles), three(joint.scale));
+}
+
+void mix(float share, Pose& out, Pose& from, Pose& to) {
+    for (size_t i = 0; i < out.m_names.size(); ++i) {
+        const Matrix *const a = from.find(out.m_names[i]), *const b = to.find(out.m_names[i]);
+        if (a && b) out.m_places[i] = between(*a, *b, share);
+    }
+}
+
+void PlayedAnimation::step(float seconds) {
+    if (m_animation && m_runs) set_frame(m_frame + m_speed * seconds);
+}
+
+void PlayedAnimation::set_frame(float frame) {
+    if (!m_animation) return;
+    const float now = held_between(frame, 0.0f, m_animation->m_animation->length(), m_animation->m_animation->past_end());
+    if (m_frame == now) return;
+    m_frame = now;
+    m_player->m_changed = true;
+}
+
+void PlayedAnimation::pose(Pose& pose) {
+    if (!m_animation) return;
+    const auto move = [&](uint32_t name, const resource::AnimatedJoint* joint) {
+        if (Matrix* const place = joint ? pose.find(name) : nullptr) *place = joint_at(*joint, m_frame);
+    };
+    if (m_only.empty())
+        for (const resource::AnimatedJoint& joint : m_animation->m_animation->joints()) move(joint.joint, &joint);
+    else
+        for (const uint32_t name : m_only) move(name, m_animation->find(name));
+}
+
+void PlayedAnimation::play(float, AnimationObject* animation) {
+    m_animation = animation;
+    m_frame = 0.0f;
+    m_turns_with_parent = false;
+}
+
+void PlayedAnimation::only(uint32_t joint) { m_only.push_back(joint); }
+
+void PlayedAnimation::only_from(uint32_t joint) {
+    const Joint* const from = m_player->m_model->m_skeleton->find(joint);
+    if (!from) return;
+    m_only.push_back(joint);
+    for (const Joint* const child : from->m_children) only_from(child->m_name.hash());
+}
+
+void MixedAnimation::step(float seconds) {
+    if (m_mixed != m_mixes_for) {
+        m_mixed += seconds;
+        if (m_mixed > m_mixes_for) m_mixed = m_mixes_for;
+        m_share = canonical(m_mixed / m_mixes_for);
+        m_player->m_changed = true;
+    }
+    PlayedAnimation::step(seconds);
+}
+
+// FIX (A): an animation without joints, or whose first the model doesn't have, isn't turned. The original reads through null.
+void MixedAnimation::pose(Pose& pose) {
+    if (m_begins) {
+        m_begins = false;
+        m_from = m_last;
+    }
+    PlayedAnimation::pose(pose);
+    if (m_turns_with_parent && m_animation && !m_animation->m_animation->joints().empty()) {
+        const uint32_t name = m_animation->m_animation->joints()[0].joint;
+        const Joint* const joint = m_player->m_model->m_skeleton->find(name);
+        Matrix* const place = pose.find(name);
+        if (joint && joint->m_parent && place) {
+            Matrix back = joint->m_parent->m_in_model, turn = *place;
+            for (int row = 0; row < 3; ++row) back.rows[row][3] = turn.rows[row][3] = 0.0f;
+            turn = product(inverse(back), turn);
+            for (int row = 0; row < 3; ++row) turn.rows[row][3] = place->rows[row][3];
+            *place = turn;
+        }
+    }
+    if (std::bit_cast<int32_t>(m_share) < 0x3F800000) mix(m_share, pose, m_from, pose);
+    m_last = pose;
+}
+
+void MixedAnimation::play(float seconds, AnimationObject* animation) {
+    m_begins |= seconds > 0.0f;
+    m_mixed = 0.0f;
+    m_mixes_for = seconds > 0.0f ? seconds : 0.0f;
+    m_share = seconds > 0.0f ? 0.0f : 1.0f;
+    PlayedAnimation::play(seconds, animation);
+}
+
+AnimationPlayer::AnimationPlayer(ModelObject& model) : m_model(&model) {
+    auto main = std::make_unique<MixedAnimation>(*this);
+    m_main = main.get();
+    m_animations.push_back(std::move(main));
+}
+
+void AnimationPlayer::step(float seconds) {
+    for (const auto& animation : m_animations) animation->step(seconds);
+}
+
+void AnimationPlayer::pose(Pose& pose) {
+    if (!m_animations.empty()) m_animations[0]->pose(pose);
+    m_changed = false;
+}
+
+bool AnimationPlayer::move(Pose& pose, float seconds, bool held) {
+    if (m_starts_over) {
+        const std::vector<Joint>& joints = m_model->m_skeleton->m_joints;
+        for (size_t i = 0; i < std::min(joints.size(), pose.m_places.size()); ++i)
+            if (joints[i].m_at_rest) pose.m_places[i] = *joints[i].m_at_rest;
+        m_starts_over = false;
+        m_changed = true;
+    }
+    if (!held) step(seconds);
+    if (!m_changed) return false;
+    this->pose(pose);
+    m_model->m_skeleton->m_settled = false;
+    return true;
+}
+
+void hang_in(ModelObject& model, Pose& pose) {
+    for (Joint& joint : model.m_skeleton->m_joints) {
+        const Matrix* const place = pose.find(joint.m_name.hash());
+        joint.m_place = place ? place : joint.m_at_rest;
+        joint.m_stays = false;
+    }
+}
+
+}  // namespace msr::game

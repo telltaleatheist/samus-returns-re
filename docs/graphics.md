@@ -196,7 +196,8 @@ light, the constant colors if one takes them, whether light falls on it, and how
 simplest there are. `mp_texmtl00` and `mp_texadditivemtl00` share one vertex program: 63 instructions after the shared start. Ours is there ([renderer.md](renderer.md), "The game's vertex programs"), and the first
 picture of a model is drawn with it (MSR-81, 2026-12-24).
 
-**At rest a bent mesh lies about its own shift,** not where its first joint is: its joints' matrices say how far they have moved, and that is not at all. How an animation puts it in its place: not checked.
+**At rest a bent mesh lies about its own shift,** not where its first joint is: its joints' matrices say how far they have moved, and that is not at all. An animation moves the joints from there ([models.md](models.md), "Animations at play"). The
+Hornoad's walk keeps its feet by the ground, 70 below the point it stands at, and lifts them in a hop (MSR-91).
 
 ## Pictures and text
 

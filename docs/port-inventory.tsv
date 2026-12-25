@@ -3510,13 +3510,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B4FD8	72				unknown	none	no evidence			
 001B5020	288	12			unknown	none	no evidence			
 001B5140	160	4			unknown	none	no evidence			
-001B51E0	44	4			unknown	none	no evidence			
+001B51E0	44	4			unknown	none	no evidence	src/game/graphics/animation.h AnimationObject	animations animations_real	
 001B520C	24				unknown	none	no evidence			
 001B5224	52	4			unknown	none	no evidence			
 001B5258	164				unknown	none	no evidence	src/game/graphics/object_mesh.h	model_object	
 001B52FC	52				unknown	none	no evidence	src/game/graphics/model_object.cpp	model_object	
 001B5330	52	8			unknown	none	no evidence	src/game/graphics/model_object.h	model_object	
-001B5364	244	4			unknown	none	no evidence			
+001B5364	244	4			unknown	none	no evidence	src/game/math/interpolate.cpp held_between	held_between_001B5364 animations animations_real	
 001B5458	164				unknown	none	no evidence			
 001B54FC	212				unknown	none	no evidence			
 001B55D0	228	4			unknown	none	no evidence			
@@ -3571,17 +3571,17 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B8DE4	132	8			unknown	none	no evidence			
 001B8E68	1120	36			graphics-engine	weak	related code 0.67, strength 0.9: callers, neighbors			
 001B92C8	96	8			unknown	none	no evidence			
-001B9328	412				unknown	none	no evidence			
+001B9328	412				unknown	none	no evidence	src/game/graphics/animation.cpp AnimationPlayer	animations animations_real	
 001B94C4	420	36			unknown	none	no evidence	src/game/graphics/camera.cpp	make_camera_00150770	
 001B9668	12				gui	weak	related code 1.00, strength 1.5: callers			
 001B9674	28				unknown	none	no evidence			
-001B9690	92	8			unknown	none	no evidence			
+001B9690	92	8			unknown	none	no evidence	src/game/graphics/animation.h LoadedAnimation	animations animations_real	
 001B96EC	28	4			unknown	none	no evidence			
 001B9708	36				graphics-engine	weak	related code 0.69, strength 1.0: callees			
 001B972C	32	4			unknown	none	no evidence			
 001B974C	20	4			unknown	none	no evidence			
 001B9760	48				unknown	none	no evidence			
-001B9790	84	12			unknown	none	no evidence			
+001B9790	84	12			unknown	none	no evidence	src/game/graphics/animation.h MixedAnimation	animations animations_real	
 001B97E4	128				unknown	none	no evidence	src/game/graphics/item_pools.cpp	small_pool_ends_layer_001B97E4	
 001B9864	40	4			unknown	none	no evidence	src/game/graphics/item_pools.cpp	large_pool_ends_layer_001B9864	
 001B988C	204	8			unknown	none	no evidence			
@@ -3944,11 +3944,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D3080	64	12		1001	graphics-engine	high	file 1001: reads its variable 0079FB7C			
 001D30C0	48	4			graphics-engine	likely	related code 0.94, strength 3.4: callers, shared data, neighbors	src/game/graphics/program_choice.cpp	set_program_0019391C	
 001D30F0	2196	8			graphics-engine	weak	related code 0.64, strength 1.0: neighbors			
-001D3984	96				unknown	none	no evidence			
+001D3984	96				unknown	none	no evidence	src/game/graphics/animation.cpp begin	animations animations_real	
 001D39E4	84				unknown	none	no evidence			
 001D3A38	16				unknown	none	no evidence			
-001D3A48	92	4			unknown	none	no evidence			
-001D3AA4	212				unknown	none	no evidence			
+001D3A48	92	4			unknown	none	no evidence	src/game/graphics/animation.h Pose	animations animations_real	
+001D3AA4	212				unknown	none	no evidence	src/game/graphics/animation.cpp hang_in	animations animations_real	
 001D3B78	144	8			unknown	none	no evidence			
 001D3C08	1008	16			unknown	none	no evidence	src/game/graphics/model_object.h	model_object	
 001D3FF8	56	8			unknown	none	no evidence	src/game/graphics/scene_objects.h	make_camera_00150770	
@@ -3986,11 +3986,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D58C0	212	4			graphics-engine	weak	related code 0.64, strength 1.0: neighbors			
 001D5994	332	12			unknown	none	no evidence			
 001D5AE0	40				unknown	none	no evidence			
-001D5B08	36				unknown	none	no evidence			
+001D5B08	36				unknown	none	no evidence	src/game/graphics/animation.h LoadedAnimation	animations animations_real	
 001D5B2C	40				unknown	none	no evidence			
 001D5B54	20	4			unknown	none	no evidence			
-001D5B68	604	16			graphics-engine	weak	related code 0.84, strength 1.4: callers, shared data			
-001D5DC4	120	12			unknown	none	no evidence			
+001D5B68	604	16			graphics-engine	weak	related code 0.84, strength 1.4: callers, shared data	src/game/graphics/animation.cpp AnimationPlayer	animations animations_real	
+001D5DC4	120	12			unknown	none	no evidence	src/game/graphics/animation.h PlayedAnimation	animations animations_real	
 001D5E3C	28				unknown	none	no evidence			
 001D5E58	584	12			unknown	none	no evidence			
 001D60A0	324	4			unknown	none	no evidence			
@@ -4284,7 +4284,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E66DC	56				graphics-engine	weak	related code 0.69, strength 1.0: neighbors	src/game/graphics/screen_picture.cpp	set_picture_blending_001E66DC	
 001E6714	136				gui	weak	related code 0.81, strength 2.1: callers			
 001E679C	224	4			gui	weak	related code 0.75, strength 1.5: callers			
-001E687C	132				unknown	none	no evidence			
+001E687C	132				unknown	none	no evidence	src/game/graphics/model_object.cpp settle	animations animations_real	
 001E6900	2760	16			unknown	none	no evidence			001E73C8
 001E73C8	980	4			unknown	none	no evidence			
 001E779C	716	4			unknown	none	no evidence			
@@ -4358,7 +4358,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001EC75C	448				unknown	none	no evidence			
 001EC91C	128	4			graphics-engine	weak	related code 0.69, strength 1.0: neighbors			
 001EC99C	112				graphics-engine	likely	related code 0.95, strength 5.5: callers	src/game/math/matrix.cpp	model_object	
-001ECA0C	88				unknown	none	no evidence			
+001ECA0C	88				unknown	none	no evidence	src/game/math/matrix.cpp scale_of	between_00521CB0 animations animations_real	
 001ECA64	204	4			unknown	none	no evidence	src/game/math/matrix.cpp	model_object	
 001ECB30	56				unknown	none	no evidence			
 001ECB68	56	4			gui	weak	related code 0.60, strength 1.6: callers			
@@ -4368,7 +4368,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001ECE90	408				unknown	none	no evidence			
 001ED028	44	4		833	collision	high	file 833: reads its variable 00757338			
 001ED054	64				collision	likely	related code 0.92, strength 2.4: callers, neighbors			
-001ED094	100				unknown	none	no evidence			
+001ED094	100				unknown	none	no evidence	src/game/graphics/animation.cpp find	animations animations_real	
 001ED0F8	16				unknown	none	no evidence			
 001ED108	52				unknown	none	no evidence	src/game/graphics/camera.cpp	camera_steps_0057E82C	
 001ED13C	8				gui	weak	related code 0.64, strength 0.9: callers			001ED144
@@ -4412,7 +4412,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001EE4E8	208	16			gui	likely	called only by 001CBC24 and what it calls			
 001EE5B8	648				gui	weak	related code 0.64, strength 1.0: neighbors			
 001EE840	92				unknown	none	no evidence			
-001EE89C	280				unknown	none	no evidence			
+001EE89C	280				unknown	none	no evidence	src/game/graphics/animation.cpp begin	animations animations_real	
 001EE9B4	400				unknown	none	no evidence	src/game/base/name_table.h	script_calls	
 001EEB44	144				unknown	none	no evidence			
 001EEBD4	156	4			unknown	none	no evidence			
@@ -4537,7 +4537,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001F81B8	132	8			unknown	none	no evidence			
 001F823C	64	4			unknown	none	no evidence			
 001F827C	120				graphics-engine	weak	related code 0.77, strength 1.1: callers			
-001F82F4	444	8			unknown	none	no evidence			
+001F82F4	444	8			unknown	none	no evidence	src/game/graphics/animation.cpp set	animations animations_real	
 001F84B0	212	16			unknown	none	no evidence			
 001F8584	300	20			unknown	none	no evidence			
 001F86B0	32	4			unknown	none	no evidence			
@@ -4948,7 +4948,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0021B6F4	420	16			unknown	none	no evidence			
 0021B898	300	12			unknown	none	no evidence			
 0021B9C4	1000	12			unknown	none	no evidence			
-0021BDAC	264	4			unknown	none	no evidence			
+0021BDAC	264	4			unknown	none	no evidence	src/game/graphics/animation.cpp joint_at	animations animations_real	
 0021BEB4	104				unknown	none	no evidence			
 0021BF1C	680	8			graphics-engine	weak	related code 1.00, strength 1.5: callers			
 0021C1C4	232	8			unknown	none	no evidence			
@@ -4956,7 +4956,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0021C2BC	16				unknown	none	no evidence			
 0021C2CC	80				unknown	none	no evidence			
 0021C31C	688	8			unknown	none	no evidence			
-0021C5CC	60				graphics-engine	weak	related code 0.75, strength 1.4: callers			
+0021C5CC	60				graphics-engine	weak	related code 0.75, strength 1.4: callers	src/game/graphics/animation.cpp find	animations animations_real	
 0021C608	116				unknown	none	no evidence			
 0021C67C	320	8			unknown	none	no evidence	src/game/base/list.h		
 0021C7BC	4				unknown	none	no evidence			
@@ -4988,7 +4988,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0021EBA0	156				unknown	none	no evidence			
 0021EC3C	72	8			sdk	weak	related code 1.00, strength 1.8: callers, neighbors			
 0021EC84	364	4			unknown	none	no evidence	src/game/base/list.h		
-0021EDF0	208	12			sdk	weak	related code 0.62, strength 1.0: neighbors			
+0021EDF0	208	12			sdk	weak	related code 0.62, strength 1.0: neighbors	src/game/graphics/animation.cpp number_at	animations animations_real	
 0021EEC0	284	4			sdk	high	same code as A Link Between Worlds 00114F58			
 0021EFDC	48				sdk	high	same code as A Link Between Worlds 00300720			
 0021F00C	48				sdk	high	same code as A Link Between Worlds 00300750			
@@ -16716,13 +16716,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00521758	108				unknown	none	no evidence	src/game/data/pack_files.cpp	packs device_requests	
 005217C4	184	4			unknown	none	no evidence			
 0052187C	100	4			unknown	none	no evidence			
-005218E0	224	12			unknown	none	no evidence			
+005218E0	224	12			unknown	none	no evidence	src/game/math/matrix.cpp matrix_of	between_00521CB0 animations animations_real	
 005219C0	156	8			samus	weak	related code 0.60, strength 1.5: callers			
 00521A5C	156	8			graphics-engine	likely	called only by 005579C4 and what it calls			
 00521AF8	64	4			graphics-engine	weak	related code 0.74, strength 2.8: callers, neighbors			
 00521B38	108	4			collision	likely	called only by 0053C2AC and what it calls			
 00521BA4	268	8			graphics-engine	likely	called only by 005579C4 and what it calls			
-00521CB0	528	8			graphics-engine	weak	related code 0.75, strength 2.7: neighbors, callers			
+00521CB0	528	8			graphics-engine	weak	related code 0.75, strength 2.7: neighbors, callers	src/game/math/matrix.cpp between	between_00521CB0 animations animations_real	
 00521EC0	872	16			graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors			
 00522228	112				graphics-engine	weak	related code 0.69, strength 1.0: neighbors			
 00522298	136	8			unknown	none	no evidence			
@@ -16734,7 +16734,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0052281C	92	4			bosses	weak	related code 0.86, strength 1.5: callers			
 00522878	8				graphics-engine	weak	related code 0.82, strength 1.5: callers			
 00522880	40				unknown	none	no evidence			
-005228A8	92	4			unknown	none	no evidence			
+005228A8	92	4			unknown	none	no evidence	src/game/math/matrix.cpp between	between_00521CB0 animations animations_real	
 00522904	60	8			gui	likely	related code 0.92, strength 5.4: callers	src/game/math/interpolate.cpp		
 00522940	132	8			unknown	none	no evidence			
 005229C4	116	12			graphics-engine	weak	related code 0.67, strength 1.5: callers			
@@ -16747,7 +16747,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00522F34	68	8			collision	likely	related code 0.91, strength 2.3: callers, neighbors	src/game/menus/touch_shape.cpp	shape_holds_006BE234	
 00522F78	20				unknown	none	no evidence			
 00522F8C	80	8			graphics-engine	likely	related code 0.93, strength 5.7: callers			
-00522FDC	88	4			graphics-engine	weak	related code 0.82, strength 2.0: neighbors			
+00522FDC	88	4			graphics-engine	weak	related code 0.82, strength 2.0: neighbors	src/game/math/matrix.cpp between	between_00521CB0 animations animations_real	
 00523034	52				graphics-engine	likely	related code 1.00, strength 2.5: callers, neighbors			
 00523068	88	8			graphics-engine	weak	related code 0.82, strength 2.0: neighbors			
 005230C0	28				graphics-engine	likely	related code 0.96, strength 5.7: callers			
@@ -17168,15 +17168,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00551B28	16				unknown	none	no evidence			
 00551B38	196	4			graphics-engine	weak	related code 0.69, strength 1.0: neighbors			
 00551BFC	4				graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors			
-00551C00	100				graphics-engine	likely	related code 0.89, strength 2.5: callers, neighbors			
+00551C00	100				graphics-engine	likely	related code 0.89, strength 2.5: callers, neighbors	src/game/graphics/animation.cpp find	animations animations_real	
 00551C64	120	4		998	graphics-engine	high	file 998: reads its variable 00764500			
 00551CDC	8				graphics-engine	weak	related code 0.61, strength 1.0: neighbors			00551CE4
 00551CE4	196	4			unknown	none	no evidence			
 00551DA8	92	4			unknown	none	no evidence			
-00551E04	536				unknown	none	no evidence			
+00551E04	536				unknown	none	no evidence	src/game/graphics/animation.h Pose	animations animations_real	
 0055201C	188	12			unknown	none	no evidence			
 005520D8	32	4			sdk	high	same code as A Link Between Worlds 003306A0	src/game/graphics/material.h	model_object	
-005520F8	32				sdk	weak	related code 1.00, strength 1.0: neighbors			
+005520F8	32				sdk	weak	related code 1.00, strength 1.0: neighbors	src/game/graphics/animation.cpp fill	animations animations_real	
 00552118	16				unknown	none	no evidence			
 00552128	204	4			unknown	none	no evidence			
 005521F4	552	16			unknown	none	no evidence	src/game/graphics/material.cpp	model_object	
@@ -17912,10 +17912,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0058E088	148	12			graphics-engine	weak	related code 0.64, strength 1.0: neighbors			
 0058E11C	64				graphics-engine	weak	related code 1.00, strength 1.3: neighbors			0058E15C
 0058E15C	196	8		993	graphics-engine	high	file 993: reads its variable 00763F9C			
-0058E220	308	4		993	graphics-engine	high	file 993: reads its variable 00763F9C			
+0058E220	308	4		993	graphics-engine	high	file 993: reads its variable 00763F9C	src/game/graphics/animation.cpp mix	animations animations_real	
 0058E354	256	12			graphics-engine	weak	related code 1.00, strength 1.8: neighbors, callees			
 0058E454	36	4			unknown	none	no evidence			
-0058E478	144	4			unknown	none	no evidence			
+0058E478	144	4			unknown	none	no evidence	src/game/graphics/animation.cpp pose	animations animations_real	
 0058E508	16				unknown	none	no evidence			
 0058E518	308	8			graphics-engine	weak	related code 0.70, strength 1.0: shared data, vtable, neighbors			
 0058E64C	176				unknown	none	no evidence			
@@ -17923,19 +17923,19 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0058E7E8	36	4			unknown	none	no evidence			
 0058E80C	88				unknown	none	no evidence			
 0058E864	16				unknown	none	no evidence			
-0058E874	84	8			graphics-engine	weak	related code 1.00, strength 1.0: neighbors			
-0058E8C8	1132	12		990	graphics-engine	high	file 990: reads its variable 0079DBBC			
+0058E874	84	8			graphics-engine	weak	related code 1.00, strength 1.0: neighbors	src/game/graphics/animation.cpp play	animations animations_real	
+0058E8C8	1132	12		990	graphics-engine	high	file 990: reads its variable 0079DBBC	src/game/graphics/animation.cpp pose	animations animations_real	
 0058ED34	44	4			graphics-engine	weak	related code 1.00, strength 1.2: neighbors			
-0058ED60	28	4			graphics-engine	weak	related code 1.00, strength 0.7: neighbors			
-0058ED7C	264				unknown	none	no evidence			
-0058EE84	420				unknown	none	no evidence			
-0058F028	72				graphics-engine	weak	related code 1.00, strength 0.7: neighbors			0058F070
-0058F070	104	4			graphics-engine	weak	related code 1.00, strength 1.2: neighbors			
-0058F0D8	252	4		991	graphics-engine	high	file 991: reads its variable 00763F2C			
+0058ED60	28	4			graphics-engine	weak	related code 1.00, strength 0.7: neighbors	src/game/graphics/animation.cpp play	animations animations_real	
+0058ED7C	264				unknown	none	no evidence	src/game/graphics/animation.cpp only	animations animations_real	
+0058EE84	420				unknown	none	no evidence	src/game/graphics/animation.cpp only_from	animations animations_real	
+0058F028	72				graphics-engine	weak	related code 1.00, strength 0.7: neighbors	src/game/graphics/animation.cpp step	animations animations_real	0058F070
+0058F070	104	4			graphics-engine	weak	related code 1.00, strength 1.2: neighbors	src/game/graphics/animation.cpp step	animations animations_real	
+0058F0D8	252	4		991	graphics-engine	high	file 991: reads its variable 00763F2C	src/game/graphics/animation.cpp pose	animations animations_real	
 0058F1D4	8				graphics-engine	weak	related code 1.00, strength 1.0: neighbors			0058F1DC
-0058F1DC	80	4			unknown	none	no evidence			
+0058F1DC	80	4			unknown	none	no evidence	src/game/graphics/animation.cpp set_frame	animations animations_real	
 0058F22C	16				unknown	none	no evidence			
-0058F23C	120	4			unknown	none	no evidence			
+0058F23C	120	4			unknown	none	no evidence	src/game/graphics/animation.h PlayedAnimation	animations animations_real	
 0058F2B4	4				graphics-engine	likely	related code 1.00, strength 2.5: vtable, neighbors			
 0058F2B8	4				graphics-engine	likely	related code 1.00, strength 2.5: vtable, neighbors			
 0058F2BC	4				graphics-engine	likely	related code 1.00, strength 2.5: vtable, neighbors			
@@ -19963,10 +19963,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005CC898	8				unknown	none	no evidence			
 005CC8A0	232	4			unknown	none	no evidence			
 005CC988	36	4			world	weak	related code 0.77, strength 0.9: callers			
-005CC9AC	392	16			unknown	none	no evidence			
-005CCB34	72				unknown	none	no evidence			
+005CC9AC	392	16			unknown	none	no evidence	src/game/math/matrix.cpp turn_of	between_00521CB0 animations animations_real	
+005CCB34	72				unknown	none	no evidence	src/game/math/matrix.cpp between	between_00521CB0 animations animations_real	
 005CCB7C	156	4			unknown	none	no evidence			
-005CCC18	52				unknown	none	no evidence			
+005CCC18	52				unknown	none	no evidence	src/game/math/matrix.cpp between	between_00521CB0 animations animations_real	
 005CCC4C	52				unknown	none	no evidence			
 005CCC80	16				unknown	none	no evidence	src/game/input/touch_device.cpp	input_steps	
 005CCC90	76				unknown	none	no evidence	src/game/input/touch_device.cpp	input_steps	
@@ -20105,8 +20105,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005DF024	72				unknown	none	no evidence			
 005DF06C	72				graphics-engine	weak	related code 0.69, strength 1.0: neighbors			
 005DF0B4	120	4		998	graphics-engine	high	file 998: reads its variable 00764500			
-005DF12C	84				graphics-engine	likely	related code 1.00, strength 2.5: callers, neighbors			
-005DF180	20				graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors			
+005DF12C	84				graphics-engine	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/graphics/animation.cpp joints	animations animations_real	
+005DF180	20				graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors	src/game/graphics/animation.cpp joints	animations animations_real	
 005DF194	296				graphics-engine	weak	related code 0.72, strength 1.1: neighbors, callees			
 005DF2BC	164				unknown	none	no evidence			
 005DF360	60				graphics-engine	likely	related code 1.00, strength 2.9: callers, neighbors	src/game/graphics/mesh_drawing.cpp	draw_object_0058D8A4 draw_node_0058A35C	
@@ -22958,7 +22958,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006BD350	296				unknown	none	no evidence			
 006BD478	88	4			unknown	none	no evidence			
 006BD4D0	80	4			unknown	none	no evidence			
-006BD520	72				unknown	none	no evidence			
+006BD520	72				unknown	none	no evidence	src/game/graphics/animation.cpp step	animations animations_real	
 006BD568	52				unknown	none	no evidence			
 006BD59C	16				unknown	none	no evidence			
 006BD5AC	228	8			unknown	none	no evidence			

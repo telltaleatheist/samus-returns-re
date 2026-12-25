@@ -161,4 +161,66 @@ Matrix look_at(const Vector3& eye, const Vector3& target, const Vector3& up) {
     return product(turn, {{{1, 0, 0, -eye.x}, {0, 1, 0, -eye.y}, {0, 0, 1, -eye.z}, {0, 0, 0, 1}}});
 }
 
+namespace {
+
+struct Turn {
+    float x, y, z, w;
+};
+
+// @ 0x005CC9AC
+Turn turn_of(const Matrix& m) {
+    const auto& [r0, r1, r2, r3] = m.rows;
+    const float xx = r0[0], yy = r1[1], zz = r2[2], all = xx + yy + zz;
+    if (all > 0.0f) {
+        const float by = std::sqrt(all + 1.0f) * 2.0f;
+        return {(r2[1] - r1[2]) / by, (r0[2] - r2[0]) / by, (r1[0] - r0[1]) / by, by * 0.25f};
+    }
+    if (yy < xx && xx > zz) {
+        const float by = std::sqrt(xx + 1.0f - yy - zz) * 2.0f;
+        return {by * 0.25f, (r0[1] + r1[0]) / by, (r0[2] + r2[0]) / by, (r2[1] - r1[2]) / by};
+    }
+    if (yy > zz) {
+        const float by = std::sqrt(yy + 1.0f - xx - zz) * 2.0f;
+        return {(r0[1] + r1[0]) / by, by * 0.25f, (r1[2] + r2[1]) / by, (r0[2] - r2[0]) / by};
+    }
+    const float by = std::sqrt(zz + 1.0f - xx - yy) * 2.0f;
+    return {(r0[2] + r2[0]) / by, (r1[2] + r2[1]) / by, by * 0.25f, (r1[0] - r0[1]) / by};
+}
+
+// @ 0x005218E0
+Matrix matrix_of(const Turn& t) {
+    const auto& [x, y, z, w] = t;
+    return {{{1.0f - (y * y + z * z) * 2.0f, (x * y - z * w) * 2.0f, (x * z + y * w) * 2.0f, 0},
+             {(x * y + z * w) * 2.0f, 1.0f - (x * x + z * z) * 2.0f, (y * z - x * w) * 2.0f, 0},
+             {(x * z - y * w) * 2.0f, (y * z + x * w) * 2.0f, 1.0f - (x * x + y * y) * 2.0f, 0},
+             {0, 0, 0, 1}}};
+}
+
+// @ 0x001ECA0C
+Vector3 scale_of(const Matrix& m) {
+    const auto column = [&](int i) { return std::sqrt(m.rows[0][i] * m.rows[0][i] + m.rows[1][i] * m.rows[1][i] + m.rows[2][i] * m.rows[2][i]); };
+    return {column(0), column(1), column(2)};
+}
+
+// @ 0x005228A8
+Vector3 along(const Vector3& a, const Vector3& b, float share) {
+    if (std::bit_cast<int32_t>(share) >= 0x3F800000) return b;
+    const float rest = 1.0f - share;
+    return {a.x * rest + b.x * share, a.y * rest + b.y * share, a.z * rest + b.z * share};
+}
+
+}  // namespace
+
+Matrix between(const Matrix& a, const Matrix& b, float share) {
+    const auto place_of = [](const Matrix& m) { return Vector3{m.rows[0][3], m.rows[1][3], m.rows[2][3]}; };
+    const Vector3 place = along(place_of(a), place_of(b), share), scale = along(scale_of(a), scale_of(b), share);
+    const Turn from = turn_of(a), to = turn_of(b);
+    const float alike = to.x * from.x + to.y * from.y + to.z * from.z + to.w * from.w;
+    const float rest = 1.0f - share, toward = crt::lt_or_nan(alike, 0.0f) ? -share : share;
+    Turn turn{from.x * rest + to.x * toward, from.y * rest + to.y * toward, from.z * rest + to.z * toward, from.w * rest + to.w * toward};
+    if (const float length = std::sqrt(turn.x * turn.x + turn.y * turn.y + turn.z * turn.z + turn.w * turn.w); length != 0.0f)
+        turn = {turn.x / length, turn.y / length, turn.z / length, turn.w / length};
+    return product(product({{{1, 0, 0, place.x}, {0, 1, 0, place.y}, {0, 0, 1, place.z}, {0, 0, 0, 1}}}, matrix_of(turn)), scale_matrix(scale.x, scale.y, scale.z));
+}
+
 }  // namespace msr

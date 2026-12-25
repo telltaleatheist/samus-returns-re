@@ -247,6 +247,7 @@ add_library(msr_data STATIC
   src/game/resource/model.cpp
   src/game/resource/model_file.cpp
   src/game/resource/resource_manager.cpp
+  src/game/graphics/animation.cpp
   src/game/graphics/drawing_start.cpp
   src/game/graphics/material.cpp
   src/game/graphics/mesh_drawing.cpp
@@ -331,6 +332,9 @@ target_link_libraries(material_lives_test PRIVATE msr_data msr_platform)
 add_executable(model_object_probe EXCLUDE_FROM_ALL tests/graphics/model_object_probe.cpp)
 target_link_libraries(model_object_probe PRIVATE msr_data)
 target_include_directories(model_object_probe PRIVATE tests/file)
+add_executable(animations_probe EXCLUDE_FROM_ALL tests/graphics/animations_probe.cpp)
+target_link_libraries(animations_probe PRIVATE msr_data)
+target_include_directories(animations_probe PRIVATE tests/file)
 add_executable(texts_test EXCLUDE_FROM_ALL tests/text/texts_test.cpp)
 target_link_libraries(texts_test PRIVATE msr_data)
 add_executable(text_requests_probe EXCLUDE_FROM_ALL tests/text/text_requests_probe.cpp)

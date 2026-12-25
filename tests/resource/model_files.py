@@ -106,7 +106,7 @@ def model():
 
 def animation():
     head = words(FILE, 5)
-    out = [f"animation {int(head[2] != 0)} {head[3]:x}"]
+    out = [f"animation {head[2]:x} {head[3]:x}"]
     for i in range(head[4]):
         at = FILE + 0x14 + 0x28 * i
         out.append(f"joint {word(at):x}")
@@ -239,7 +239,7 @@ def drawn_animation(rng):
         keys = rng.choice((0, 0, 0, 1, 2, 5))
         return b.put(struct.pack("<2H", keys, 2) + rng.randbytes(16 * keys or 8)) if rng.random() < 0.7 else 0
     entries = b"".join(struct.pack("<10I", *b.any(1), *(track() for _ in range(9))) for _ in range(joints))
-    b.data[:0x14 + len(entries)] = struct.pack("<4s4I", b"MANM", 0x60001, rng.randrange(2), *b.any(1), joints) + entries
+    b.data[:0x14 + len(entries)] = struct.pack("<4s4I", b"MANM", 0x60001, rng.randrange(3), *b.any(1), joints) + entries
     return bytes(b.data)
 
 

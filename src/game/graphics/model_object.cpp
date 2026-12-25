@@ -18,6 +18,13 @@ ObjectMeshId* ModelObject::find_id(uint32_t name) {
     return nullptr;
 }
 
+void ModelObject::settle() {
+    if (!m_skeleton || m_skeleton->m_settled) return;
+    for (Joint& joint : m_skeleton->m_joints) joint.settle();
+    m_skeleton->m_settled = true;
+    for (ObjectMesh& mesh : m_meshes) mesh.take_joints();
+}
+
 // FIX (A): a resource that isn't a loaded model gives nothing; a material's animation without a material, or a node without its mesh or
 // material, is passed over. The original reads through null, or before or past the materials and meshes.
 void ModelObject::fill() {

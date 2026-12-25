@@ -29,10 +29,12 @@ offset of a thing and the offset of the next entry.
 
 ## An animation
 
-Version 0x60001 in every file. At +0x08 whether it goes round, +0x0C its length in frames, +0x10 how many joints, and from +0x14 on 0x28 bytes for
+Version 0x60001 in every file. At +0x08 what happens past its end (0: it stays there, 1: it starts again, 2: it goes back), +0x0C its length in frames, +0x10 how many joints, and from +0x14 on 0x28 bytes for
 each: the hash of the joint's name and nine offsets, for place, angles and scale along three axes. Each leads to a track: how many keys,
-the number 2, then the keys of 16 bytes (a frame, a value and two more numbers, the slopes by their look), or with no keys one value at +0x08.
+the number 2, then the keys of 16 bytes (a frame, a value, and the slopes before and after it), or with no keys one value at +0x08.
 A track that isn't there is the constant 0, or 1 for a scale (0x7C7E6C, 0x7C7E78, 0x7C7E84).
+
+Counted over all 1,930: 1,537 stay at their end, 393 start again, none goes back. Each lasts whole frames, and each of the 87,258 tracks with keys has at least two, from frame 0 to the last.
 
 ## What is made of a model when it is loaded (0x54F248)
 
@@ -84,6 +86,32 @@ each material's shader has one use less in the list (0x54F6F8). An animation is 
   doesn't follow the joints.
 - The first use that the vertices have is kept as a bit (+0x04). What reads it: not looked for.
 
+## Animations at play
+
+`src/game/graphics/animation.h`. A model's player (0x1D5B68, made by 0x1B9328) has one animation that can pass over into the next (0x1B9790), and may have more. All of them step, but only the first in its list poses
+the joints. They work in a pose (0x1D3A48): one matrix for each joint, in its parent, which the joints then take their places from (0x1D3AA4).
+
+**A step** (0x1D5504, of the thing whose model it is):
+
+1. The frame goes on by the speed, 30 frames a second at the start, times the step (0x58F1DC). Past an end it is brought back as the file says (0x1B5364).
+2. If anything changed, the pose is worked out: for each joint that the animation moves, nine numbers and from them its matrix (0x21BDAC). The others stay as they were. An animation can also be held to some of the
+   joints (0x58ED7C), or to one and all that hang from it (0x58EE84).
+3. The joints are settled, then the meshes (0x1E687C).
+
+**Between two keys** (0x21EDF0) a number follows a cubic curve through both values with their slopes. Past the last key the curve would go on. Before the first, or with one key only, the original has no two
+keys to go between and gives something that is no number. No file gets there.
+
+**Passing over** (0x58E874, 0x58F028, 0x58E8C8): the pose that was last given is kept, and for the time asked every joint goes from there to where the new animation has it. The places and sizes go in a straight line.
+The turns go as quaternions, along the shorter way, made one long again after (0x521CB0). The quaternion is taken from the matrix with its scale still in it, so a joint that is scaled turns a little off while it
+passes over; ours does the same.
+
+**A flag at +0x2E** takes what the animation's first joint hangs from out of its turn. What sets it: not looked for.
+
+**Not ported:** what else can change the pose after the animation (the player's +0x74: 0x58E354, 0x6BCDA4, 0x6BD058, 0x6BCFF0, 0x58E15C, 0x58E64C), and the table of joints that jump instead of passing over (+0x44).
+What fills it: not looked for.
+
+`tests/graphics/animations.py` steps drawn animations and some of the player's in the original and in ours, and compares the frame, the pose and the settled joints and meshes bit by bit.
+
 ## Materials and nodes at play
 
 `src/game/graphics/material.h` and `model_object.h`. The object (0x1D3C08, 0x53C bytes) is given a loaded resource (0x1B52FC) and fills itself from it (0x553F9C, 0x553400): its joints, meshes, materials,
@@ -127,7 +155,5 @@ overlap and are rough.
 | what | where | about |
 |---|---|---|
 | **A model in the scene** | 0x1B8E68 gives a scene's object its model: the size of the sphere around it, and the animation of the same name if there is one. Called from 0x1992F4, 0x57E26C, 0x57FA68 | 9.2 KB, with 1 KB of making the object, which is done |
-| **An animation as an object at play** | 0x1B51E0 makes it, 0x5520F8 fills it from a resource of type 2, 0x1F82F4 gives it to a player (+0x44, its speed at +0x4C, its length in seconds at +0x50) | 0.6 KB |
-| **The joints moved** | 0x58E8C8 (vtable 0x6E8B50) works out all joints for one frame; 0x58F0D8 goes through the animation's tracks and 0x21BDAC sets one joint's matrix from them; 0x58E220 mixes two animations | 5.8 KB |
 | **A material that moves** | 0x552128 and 0x552468 set colors and a texture's place from curves (0x1DCD5C, a value between two keys) | 0.8 KB |
 | **Drawing it** | graphics.md, "The world's pass". 0x588ABC, 0x588E98, 0x585720 and 0x1B8E68 are the four that put a loaded thing in a scene's object at +0x44; the first and the last use the model's object | 12 KB, and 9 KB for lights |

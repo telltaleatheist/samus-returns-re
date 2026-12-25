@@ -61,6 +61,7 @@ struct ModelObject : LoadedObject {
     ModelObject() = default;                                  // @ 0x001D3C08
     ~ModelObject() override = default;                        // @ 0x00556D48, 0x0055404C
 
+    void settle();                                            // @ 0x001E687C, its joints and what they move, when a joint has moved
     ObjectMeshId* find_id(uint32_t name);                     // inline in 0x00553400: the last with that hash, null for none
 
     uint32_t m_triangles = 0;                                 // +0x14

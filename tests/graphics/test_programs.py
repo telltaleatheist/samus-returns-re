@@ -20,3 +20,7 @@ MODEL_OBJECT_FILES = ["tests/harness/original.py", "tests/file/device_requests.p
                       "tests/resource/model_requests.py", "tests/resource/model_files.py", "tests/graphics/shader_files.py", "tools/packs.py"]
 program("model_object", **MODEL_OBJECT, x86_64=True, needs=["MSR_CODE_BIN"], files=MODEL_OBJECT_FILES)
 program("model_object_real", **MODEL_OBJECT, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=MODEL_OBJECT_FILES)
+ANIMATIONS = dict(target="animations_probe", script="tests/graphics/animations.py")
+ANIMATIONS_FILES = ["tests/graphics/model_object.py", *MODEL_OBJECT_FILES]
+program("animations", **ANIMATIONS, x86_64=True, needs=["MSR_CODE_BIN"], files=ANIMATIONS_FILES)
+program("animations_real", **ANIMATIONS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=ANIMATIONS_FILES)
