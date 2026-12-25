@@ -156,6 +156,27 @@ Then the shaders of the materials are read (0x1129E8). `end_drawer` gives back w
 
 `flat_pass_0058F2C4` (`tests/graphics/test_flat_pass.py`) runs the whole pass on both sides and compares every setting, the clear and the items in order; `draw_home_sign_0058C820` does the same for the sign at every millisecond of its fades.
 
+## The world's pass
+
+Read, not ported (MSR-81). A thing of the world gives an item (docs/scene.md); a model's is the holder of its object.
+
+1. **What is seen** (0x5827F4): each thing has a sphere, kept in whole numbers too. It is held against the six planes of the space the camera sees, beginning with the plane that hid it last time.
+   Things marked for it are always taken.
+2. **The camera** goes to the drawer when it changes (0x58A758): the view and the projection. What else that function does is for the two eyes.
+3. **The items are parted by kind** (0x58F8CC): models, lights, and models with a stencil number, which have a list of their own.
+4. **The clear, then the lights** (0x58F59C, 0x58D354): the first ones in the list with a strength above 0, at most 7, and at most as many as the drawer allows (+0x8BBC; who sets it: not checked). Those of the vertex kind have a list of their own, for 6.
+5. **One item for each node that shows** (0x5893F8), by its material: solid or see-through.
+6. **Order** (0x58C9F4, 0x58CBA8, 0x5DF898): a key of 32 bits. For solid ones it is the shader's number and the material's, so that few settings change; for see-through ones a number each material has, then the distance, the farthest first.
+   The sort (0x58C440) isn't stable, so the order of equal keys is part of the behavior.
+7. **Solid, then see-through** (0x58934C, 0x58A694). For each item (0x58D8A4): the fog on, the material's settings if it isn't the one before's (0x58B8DC), then the mesh (0x58A9F8): the object's matrix, and for
+   each part the joints' rows, the corners and the draw.
+
+**A material's settings** (0x58B8DC), in this order: the shader, its textures (0x5DFCA8), depth, blending and the like (0x5DFBC0), the light's strength, the light's five colors if a mixing stage takes the
+light, the constant colors if one takes them, whether light falls on it, and how its textures move. The original keeps the commands of the textures and of the state with the material.
+
+**What the player's models use** (counted over all of them): 41 shaders in 5,773 materials. 462 materials are drawn without light. 130 models have a single mesh and only the shader `mp_texmtl00` without light, the
+simplest there are. `mp_texmtl00` and `mp_texadditivemtl00` share one vertex program: 63 instructions after the shared start.
+
 ## Pictures and text
 
 `flat_items` has the three functions that a flat pass draws with: 0x58BFA0 for a picture over the screen, 0x58B3E0 for a sprite, 0x58B7D0 for a run of text. The last two take the same steps, and "text" below means both. Each takes the drawing object and one item. An item brings its texture, one color, two

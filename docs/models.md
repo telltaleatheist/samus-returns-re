@@ -130,4 +130,4 @@ overlap and are rough.
 | **An animation as an object at play** | 0x1B51E0 makes it, 0x5520F8 fills it from a resource of type 2, 0x1F82F4 gives it to a player (+0x44, its speed at +0x4C, its length in seconds at +0x50) | 0.6 KB |
 | **The joints moved** | 0x58E8C8 (vtable 0x6E8B50) works out all joints for one frame; 0x58F0D8 goes through the animation's tracks and 0x21BDAC sets one joint's matrix from them; 0x58E220 mixes two animations | 5.8 KB |
 | **A material that moves** | 0x552128 and 0x552468 set colors and a texture's place from curves (0x1DCD5C, a value between two keys) | 0.8 KB |
-| **Drawing it** | not traced. 0x588ABC, 0x588E98, 0x585720 and 0x1B8E68 are the four that put a loaded thing in a scene's object at +0x44; the first and the last use the model's object | |
+| **Drawing it** | graphics.md, "The world's pass". 0x588ABC, 0x588E98, 0x585720 and 0x1B8E68 are the four that put a loaded thing in a scene's object at +0x44; the first and the last use the model's object | 12 KB, and 9 KB for lights |
