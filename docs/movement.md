@@ -83,6 +83,7 @@ The step is 0x2C6478 (1,860). In its order:
 | 0x2C5E70 | looks for a wall to jump off | 1,544 |
 | 0x2C8230 | a spin jump ends when she takes aim | 252 |
 | 0x2C984C | crouching, and into the ball | 1,396 |
+| 0x2C6C1C | standing up from crouching, or running off, right after gravity | 520 |
 | 0x2C9DC0, 0x2DE6F4 | she has just walked off an edge, and the other side is 60 to 140 units away at the same height: she is pushed on and down, so that she falls in. Else her speed off an edge, by the action | 1,684 |
 | 0x2C4F0C, 0x5A9F44 | gravity, or what the action's "Tweak Gravity" says. While she rises with the button let go it is multiplied by +0x264, so a short press is a low jump. On the ground its part along the floor is taken off, so she stands still on a slope | 580 |
 | 0x344EFC, 0x345384, 0x345634 | how far the animation's own motion carries and turns her | 1,984 |
@@ -119,7 +120,7 @@ Ported: `CSamusMovement` in `src/game/world/samus_movement.h`, with a step of it
 - **An action can say otherwise** of gravity (0x5A9F44, "Tweak Gravity") and of how the air slows her when no way is asked for (0x5AA040, "Tweak Air Friction"). In a spin she keeps 600 units per second to the side.
 - **What stops her from below** takes the sideways speed it would add, down to what she had (0x2C9384).
 
-**Left out by name:** the contact that 0x2C9384 keeps for climbing into a gap (+0x350, read at 0x2C7BE8), 0x2C8230, crouching (0x2C984C), hanging (0x36EAE8, 0x2C8EF4), her states (+0x754: the usual one is taken for granted), and
+**Left out by name:** the contact that 0x2C9384 keeps for climbing into a gap (+0x350, read at 0x2C7BE8), 0x2C8230, the ball (below), her aim's state (the usual one, 1, is taken for granted; its constructor asks for it, 0x2A22B4), hanging (0x36EAE8, 0x2C8EF4), her states (+0x754: the usual one is taken for granted), and
 0x2DD6F0, 0x2DD7F4 and 0x2DDD08 (round ground), smart objects (0x2DD420), the factor on the fastest fall (at 0x2C69B4), the collider in a grapple's swing (in 0x2CA9B4), a life that can't be hurt for a time
 (0x5A9960), the sound and dust of landing (in 0x2CC62C), being put on the ground (0x2C5660, 0x2C4318, 0x2C4920), and creatures: which of them she can stand on (0x34CEB4, 0x5AB214, 0x5B3070) and touching one (0x2CA924,
 0x2CA028).
@@ -151,6 +152,33 @@ Ported: `CSamusMovement` in `src/game/world/samus_movement.h`, with a step of it
 **Left out by name:** "OnKickJump", which her audio part is told (0x20F0F0), that slow motion keeps her from finding a wall, the sounds of the Screw Attack (with it a spin jump and a Space Jump each draw from the shared random
 sequence for their sound, 0x2CBD10 and 0x2CC1C4), climbing into a gap (0x2C7B54), a jump off a creature that forbids it (0x5AB214), the Grapple Beam's jump and the end of its swing, her gun and aim (which may keep her from a spin, end one, 0x2C8230, and
 are told of a jump), slow motion's factors on her speeds, and the sounds.
+
+## Samus crouches
+
+- **The stick pushed down** on the ground (0x2C984C): below -0.924, the cosine of 22.5 degrees, and with no way asked for, "relax2crouch" starts, or "relax2crouchshot" while an action with "shot" in its name plays. It takes a fresh
+  push: one that she lands with, or that is still held from before, does nothing (+0x305) until the stick is no longer down.
+- **Pushed up** (0x2C6C1C): any way up will do, but again only a fresh push (+0x307). "crouch2relax" starts, or "crouch2relaxshot".
+- **A way asked for** while she crouches starts "runinit", or "run" where a turn ends ("Turn End") on the side she looks to. While she turns ("Turn") it waits.
+- **A jump** goes from crouching as from standing.
+- **Only what can be hit gets lower.** The collider that stops at walls stays the standing one, and neither function asks whether there is room above her. In the drawn runs under ceilings too low for her to stand, ours, which
+  has no such test, and the original did the same.
+- **Pushed down twice** within 0.4 seconds (the end of 0x2C50B8, from 0x2C5568; +0xBA4 to +0xBB8) asks for the ball. Asked for on the ground without the item, it costs a step: she crouches one step later. Down here is more than
+  45 degrees off level with the stick all the way out; the stick must come back to half its way in between, and a push up starts the count again.
+
+### What the ball needs
+
+Not ported. Where the original would turn into the ball, ours says so once in the log and she stays as she is. Sizes are bytes of the original's code.
+
+- **When** (0x2C984C): on the ground, down twice, or down once more while she crouches; in the air or hanging, by the same asking or the button (+0x2D4). She needs the item "ITEM_MORPH_BALL" (0x1C895C), no "Ignore Morphball" on
+  the action, nothing left of a short wait (+0xBBC), and a ball that isn't already the player (0x5A46E4). The actions are "crouch2mb", "fall2mb" and "spinfall2mb". Her action events (0x2C86B4) use "Crouch" and start the ball too:
+  not read in full.
+- **The change of players**, 1.5 KB: 0x2CA734 (220), 0x1F2074 (232), 0x1E12AC (452), 0x1E0E34 (644). Two more for its other kind: 0x1EB4AC (892), 0x1E09B8 (1,148).
+- **A place with room near one**, 0x5AF6BC (1,092, table +0xD4, three tries). Called in the change of players (0x1EB654 and 0x1EB780, in 0x1EB4AC) and where a character takes another collider (0x185860, in 0x185804, which the ball's own code
+  uses at 0x33D1DC). So it belongs to the ball, not to climbing. Three more calls through +0xD4 (0x3A056C, 0x519C78, 0x4A85F4) weren't looked into.
+- **Climbing into gaps**, 4.0 KB: 0x2C7B54 (1,756), 0x2C4338 (1,512; hanging calls it too, 0x36E6F0 and 0x36EAE8), 0x5AA1E0 (592; also 0x2C8EF4, 0x3BB4A8), 0x5AFB00 (284; also 0x398514, 0x399A7C). It ends as the ball,
+  by "climb1m2mb" and "climb2m2mb", so it comes after it.
+- **The ball's own movement**, roughly, from the inventory: 99 functions, 51 KB, nearly all between 0x337970 and 0x343A1C, with the Spider Ball in it; 1 KB of that is ported. Another 25 functions, 5 KB, from 0x33629C to
+  0x337450 may be a neighbor's: not checked.
 
 ## Samus walks and runs
 
@@ -257,7 +285,8 @@ KB are of the functions named, from `docs/port-inventory.tsv`.
 | 7 | a circle or a capsule moved along a way stops at what it meets | their pairs | 11.3 | written | |
 | 8 | **she jumps:** standing, spinning, and lands | 0x2CB7B0, 0x2C8418, 0x2C5A64 | 5.0 | written | |
 | 9 | she jumps off walls | 0x2C5E70, 0x5AA020, 0x6B9EF0, 0x6B9D5C | 1.7 | written | |
-| 10 | she crouches, and climbs into gaps | 0x2C984C, 0x2C7B54, 0x2C4338, 0x5AA1E0, 0x5AFB00, 0x5AF6BC | 6.5 | 8 | 8 |
+| 10 | she crouches and stands up | 0x2C984C, 0x2C6C1C | 1.9 | written | |
+| 11 | she turns into the ball, and climbs into gaps | see "What the ball needs" | 6.6, and the ball's own movement | not cut yet | 10 |
 
 **A capsule is two circles and a box** (0x53B1DC, 0x53AACC), so a capsule's sums needed every one of a circle's: story 7 came with Samus's own shape.
 
@@ -281,6 +310,9 @@ After these: hanging and the grapple, water, being hit, the ball
 - `samus_wall_jumps`: spins between two walls, upright, leaning a little or much, far apart or too near, of boxes and polygons, some with oil, the button pressed early, in time and late; and, with the Space Jump,
   again and again in one spin.
 - `samus_wall_jumps_in_first_level`: the same with her own files, beside that level's walls. None of those it draws is too near another.
+- `samus_crouches`: the stick down, up and to the sides, tapped twice, held from before, just inside and outside the angle, with jumps, shots and ways asked for while she crouches; half of the places have ceilings from lower than she
+  crouches to a little higher than she stands. With and without the Morph Ball's item.
+- `samus_crouches_in_first_level`: the same with her own files in that level, where no low ceiling is reached and no shot plays.
 - `samus_jumps_in_first_level`: jumps with her own files, as in the next one, with 146 of her own animations.
 - `samus_walks_in_first_level`: the same with her own files on the surface of SR388, with 69 of her own animations. The others are stood in for by one of those. One of her colliders
   hangs on her head.

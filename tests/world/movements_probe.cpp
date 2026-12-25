@@ -168,6 +168,7 @@ void say_movement(CEntity& entity, CCharacterMovement& m, const CCollisionCompon
         said += "jump", say(s->holds_jump, s->since_spin, s->spin_seconds, s->space_jump_seconds, s->grapple_seconds, s->falling_seconds, s->not_rising_seconds, s->kept_side);
         say(s->kept_side_seconds, s->relaxed_seconds, uint32_t(s->space_jumps), s->jumped_at_y, s->highest, s->jumped_at_x, s->farthest_aside), said += "\n";
         said += "wall", say(s->jumps_off_wall, s->turned_by_wall, s->at_wall, s->at_wall_seconds, s->at_wall_angles.x, s->at_wall_angles.y, s->at_wall_angles.z), said += "\n";
+        said += "crouch", say(s->pushed_to_crouch, s->down_is_used, s->stands_up, s->up_is_used, s->standing_up_seconds, s->pushes_down, s->stick_let_go, s->pushes_within, s->push_seconds, s->asks_for_ball), said += "\n";
     }
     say_touch("kept", m.kept_touch), say_touch("ground", m.ground), say_touch("smart", m.smart_object);
     said += "crushed";
@@ -187,7 +188,7 @@ void say_movement(CEntity& entity, CCharacterMovement& m, const CCollisionCompon
 struct Bag : PlayerItems {
     uint32_t has = 0;
     float amount(const StringId& item) const override {
-        return static_cast<float>((has & 1 && item == StringId("ITEM_HIGH_JUMP_BOOTS")) || (has & 2 && item == StringId("ITEM_SPACE_JUMP")));
+        return static_cast<float>((has & 1 && item == StringId("ITEM_HIGH_JUMP_BOOTS")) || (has & 2 && item == StringId("ITEM_SPACE_JUMP")) || (has & 4 && item == StringId("ITEM_MORPH_BALL")));
     }
 };
 
@@ -292,7 +293,7 @@ int main() {
                 for (uint32_t left = step.a; left; left /= 4)
                     dynamic_cast<CSamusMovement&>(*movement).m_hears.m_messages.push_back({.action = PlayerAction::kJump, .event = static_cast<InputEvent>(left % 4), .value = 1});
                 break;
-            case 'I': bag.has = step.a, entity->ways[static_cast<size_t>(Way::kInventory)] = &bag; break;   // a: 1, the High Jump Boots, 2, the Space Jump
+            case 'I': bag.has = step.a, entity->ways[static_cast<size_t>(Way::kInventory)] = &bag; break;   // a: 1, the High Jump Boots, 2, the Space Jump, 4, the Morph Ball
             case 'b': colliders->begin_play(), movement->begin_play(); break;
             case 'o':
                 step.a ? colliders->turned_on() : colliders->turned_off();

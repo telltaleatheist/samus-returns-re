@@ -1,7 +1,7 @@
 // The game itself, without a window, in the first level with the player: the loading puts Samus at the start point on the ship and into the sub-area there.
-// She stands with her model and its action "relax", jumps when the button's messages reach her input part and lands again, runs down from the ship to the right while the test pushes the stick, stands again and gets another suit.
+// She stands with her model and its action "relax", jumps when the button's messages reach her input part and lands again, runs down from the ship to the right while the test pushes the stick, stands again and gets another suit. Then the stick is pushed down and up: she crouches and stands up.
 // It prints what is so on the way.
-// With MSR_PICTURES, a folder, pictures of it are saved there (samus_210 to samus_240 are the jump), which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
+// With MSR_PICTURES, a folder, pictures of it are saved there (samus_210 to samus_240 are the jump, samus_353 on crouching and standing up), which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -43,7 +43,7 @@ using namespace msr::game;
 
 namespace {
 
-constexpr uint32_t kAsk = 60, kPut = 200, kJump = 210, kHeldFor = 8, kPush = 260, kLetGo = 290, kStands = 330, kEnd = 350, kFrames = 352;
+constexpr uint32_t kAsk = 60, kPut = 200, kJump = 210, kHeldFor = 8, kPush = 260, kLetGo = 290, kStands = 330, kEnd = 350, kDown = 352, kUp = 376, kStood = 400, kFrames = 402;
 constexpr int kAcross = gfx::SettingsRenderer::kAcross, kLength = gfx::SettingsRenderer::kTopLength;
 const char* const pictures = std::getenv("MSR_PICTURES");
 int right = 0, wrong = 0;
@@ -164,8 +164,16 @@ void at_step(uint32_t frame) {
         movement->free_stick();
     }
     if (frame == kStands) check(actions_of(*samus) == "relax relax" && !movement->in_air, "she stands again");
+    if (frame == kDown) movement->force_stick(0, -1);
+    if (frame == kUp) {
+        std::printf("the stick down: %s\n", actions_of(*samus).c_str());
+        check(actions_of(*samus) == "crouch crouch" && !movement->in_air, "she crouches");
+        movement->force_stick(0, 1);
+    }
+    if (frame == kUp + 10) movement->free_stick();
+    if (frame == kStood) check(actions_of(*samus) == "relax relax", "and stands up again");
     static std::vector<Matrix> before;
-    if (frame >= kEnd - 1) {
+    if (frame == kEnd - 1 || frame == kEnd) {
         std::vector<Matrix> now;
         for (const Joint& joint : model->drawn_model()->model()->m_skeleton->m_joints) now.push_back(joint.m_in_model);
         if (frame == kEnd) {
@@ -178,7 +186,8 @@ void at_step(uint32_t frame) {
         const auto& shown = model->drawn_model()->m_place.m_matrix.rows;
         if (std::abs(shown[0][3] - at.x) > 1e-3f || std::abs(shown[1][3] - at.y) > 1e-3f) check(false, "her model is where she is");
         const bool jumps = frame >= kJump && frame <= kPush - 20 && (frame - kJump) % 3 == 0;
-        if (jumps || (frame >= kPush - 1 && frame <= kLetGo + 10 && frame % 5 == 4) || frame == kEnd) save(frame);
+        const bool crouches = frame > kDown && frame < kStood && (frame - kDown) % 3 == 1;
+        if (jumps || crouches || (frame >= kPush - 1 && frame <= kLetGo + 10 && frame % 5 == 4) || frame == kEnd) save(frame);
     }
     if (frame == kStands) check(model->use_model("Gravity"), "she gets the Gravity Suit's model");   // its place comes with her next step
     look_at(*samus);
@@ -211,5 +220,5 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    return right == 13 && !wrong ? 0 : 1;
+    return right == 15 && !wrong ? 0 : 1;
 }

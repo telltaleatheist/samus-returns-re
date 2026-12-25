@@ -121,6 +121,10 @@ void CSamusMovement::take_step(float delta) {
     if (!g_level_shapes) return;
     farthest = canonical(entity->mC0 / g_clock->m_delta);
     if (!action_has(*entity, "Spin Jump")) space_jumps = 0;
+    if (push_seconds < pushes_within) {
+        push_seconds = canonical(push_seconds + delta);
+        if (push_seconds >= pushes_within) push_seconds = pushes_within, pushes_down = 0;
+    }
     ask_by_input();
     if (!is_enabled || !entity->on || !entity->in_play()) return;
     count_jump(delta);
@@ -130,6 +134,7 @@ void CSamusMovement::take_step(float delta) {
     turn_round();
     relax_or_run();
     look_for_wall(delta);
+    crouch_or_ball();
     const bool slipped = slip_off();
 
     StepFrame frame;
@@ -138,6 +143,7 @@ void CSamusMovement::take_step(float delta) {
     origin = frame.from.place();
     origin_angles = frame.from.angles();
     add_her_gravity(along_floor(in_air, kept_touch));
+    if (action_has(*entity, "Crouch")) stand_up();
     if (!slipped) {
         Vector3 to_look;
         go_by_action(delta, frame.to, frame.m60, frame.carried, frame.turn, to_look);
@@ -162,6 +168,12 @@ void CSamusMovement::stop(bool starts_action) {
     space_jumps = 0;
     jumps_off_wall = turned_by_wall = false;
     leave_wall();
+    pushed_to_crouch = stands_up = false;
+    down_is_used = up_is_used = true;
+    pushes_down = 0;
+    stick_let_go = true;
+    push_seconds = pushes_within;
+    asks_for_ball = false;
 }
 
 void CSamusMovement::input_ends() {
@@ -180,7 +192,7 @@ void CSamusMovement::input_begins() {
 }
 
 // Left out: climbing into a gap as a ball (0x002C7B54), a jump off a creature that forbids it (0x005AB214), the other button in a spin (+0x2C2), the other
-// stick, twice down for the ball, and that she stands still for a moment while she aims (her aim's +0x178).
+// stick, and that she stands still for a moment while she aims (her aim's +0x178).
 void CSamusMovement::ask_by_input() {
     constexpr float kLeast = 0x1.0624dep-10f;        // 0.001
     constexpr int32_t kToRun = 0x3EC3EF15;           // on the ground, the sine of 22.5 degrees: steeper than that she only looks there
@@ -203,6 +215,77 @@ void CSamusMovement::ask_by_input() {
     m_hears.m_messages.clear();
     ask_to_go(to, to_side ? &to : nullptr, much);
     if (pressed && !action_has(*entity, "Ignore Jump")) jump();
+    count_pushes_down(now);
+}
+
+// Left out: none while she aims with the Grapple Beam or the like (her aim's state 2 or 3).
+void CSamusMovement::count_pushes_down(const StickNow& now) {
+    if (!stick_let_go) {
+        stick_let_go = whole(now.length) <= whole(0.5f);
+        if (stick_let_go) return;
+    } else if (std::bit_cast<uint32_t>(now.y) > 0xBF3504F3 && near(now.length, 1.0f, 0x1.0624dep-10f)) {   // down past 45 degrees; 0.001
+        stick_let_go = false;
+        push_seconds = 0;
+        if (++pushes_down >= 2) asks_for_ball = true;
+        return;
+    }
+    if (pushes_down != 1 || whole(now.y) <= 0x3F3504F3 || !near(now.length, 1.0f, 0x1.0624dep-10f)) return;
+    stick_let_go = false;                            // a push up between them
+    pushes_down = 0;
+    push_seconds = pushes_within;
+}
+
+// Left out: the ball, for which she needs the item; and in the air, the button for it. Taken for granted: that there is a ball to change to (0x005A46E4),
+// and that her aim is in its usual state, 1, without which she doesn't crouch.
+void CSamusMovement::crouch_or_ball() {
+    static const StringId kCrouch("relax2crouch"), kShooting("relax2crouchshot"), kBall("ITEM_MORPH_BALL");
+    const bool asked = asks_for_ball;
+    asks_for_ball = false;
+    CAnimationComponent* const its = animation_of(*entity);
+    if (!its || !its->m_tree) return;                // FIX (A): the original reads through null
+    if (action_has(*entity, "Climbing") || action_has(*entity, "Grapple")) return;
+    if (action_has(*entity, "Ignore Crouch")) {
+        down_is_used = true;
+        return;
+    }
+    const auto to_ball = [this] {
+        const auto* const items = dynamic_cast<const PlayerItems*>(entity->way(Way::kInventory));
+        if (items && whole(items->amount(kBall)) >= whole(1.0f)) log_once("Samus would turn into the Morph Ball here, which isn't ported: she stays as she is");
+    };
+    const bool may_be_ball = !action_has(*entity, "Ignore Morphball");
+    if (in_air || action_has(*entity, "Hang")) {
+        if (asked && may_be_ball) to_ball();
+        return;
+    }
+    if (asked && may_be_ball) return to_ball();
+    if (std::bit_cast<uint32_t>(m_stick_y) <= 0xBF6C835E || crt::gt_or_nan(how_much, 0)) return;   // the cosine of 22.5 degrees
+    if (action_has(*entity, "Crouch") && may_be_ball) {
+        if (!pushed_to_crouch) to_ball();            // pushed down once more
+        return;
+    }
+    if (down_is_used) return;
+    if (its->m_tree->plays("shot", false)) its->play(kShooting, -1.0f, kOnlyAfter);
+    else its->play(kCrouch);
+    pushed_to_crouch = true;
+    m_turns_back = false;
+}
+
+// There is no test for room above her. Left out: she doesn't by the stick alone while her aim is in another state than 1.
+void CSamusMovement::stand_up() {
+    static const StringId kRun("run"), kStart("runinit"), kUp("crouch2relax"), kShooting("crouch2relaxshot");
+    CAnimationComponent& its = *animation_of(*entity);
+    if (how_much > 0) {
+        if (action_has(*entity, "Turn End")) {
+            const float turned = entity->place.angles().y;
+            if ((turned > 0 && look.x > 0) || (turned < 0 && look.x < 0)) its.play(kRun, -1.0f, kOnlyAfter);
+        } else if (!action_has(*entity, "Turn") && !action_has(*entity, "Ignore Crouch End")) {
+            its.play(kStart, -1.0f, kOnlyAfter);
+        }
+        return;
+    }
+    if (!(m_stick_y > 0) || up_is_used) return;
+    stands_up = true;
+    its.play(its.m_tree->plays("shot", false) ? kShooting : kUp, -1.0f, kOnlyAfter);
 }
 
 bool CSamusMovement::has(const StringId& item) const {
@@ -299,6 +382,7 @@ void CSamusMovement::look_for_wall(float delta) {
 void CSamusMovement::jump_began() {
     if (!in_air) in_air = true, air_changed();
     jumps_off_wall = turned_by_wall = false;
+    up_is_used = down_is_used = false;
     since_spin = falling_seconds = not_rising_seconds = 0;
     m220 = 0;
     rise = usual_rise;
@@ -309,7 +393,7 @@ void CSamusMovement::jump_began() {
     highest = farthest_aside = 0;
 }
 
-// Left out: the aim's times (+0x2D8, +0x2DC) and crouching (+0x304 to +0x308).
+// Left out: the aim's times (+0x2D8, +0x2DC).
 void CSamusMovement::count_jump(float delta) {
     const auto count = [delta](float& seconds, bool goes_on) { seconds = goes_on ? canonical(seconds + delta) : 0; };
     count(relaxed_seconds, !(how_much > 0));
@@ -331,6 +415,9 @@ void CSamusMovement::count_jump(float delta) {
     if (!in_air || no_longer_rises) jumps_off_wall = false;
     if (!in_air) turned_by_wall = false;
     if (turned_by_wall && (no_longer_rises || action_has(*entity, "Hang"))) turned_by_wall = false, entity->face(entity->place.angles());
+    if (m_stick_y >= 0) pushed_to_crouch = down_is_used = false;
+    if (m_stick_y <= 0) stands_up = up_is_used = false;
+    count(standing_up_seconds, stands_up);
     if (kept_side_seconds > 0) {
         kept_side_seconds = canonical(kept_side_seconds - delta);
         if (!(kept_side_seconds > 0)) kept_side = 0;
@@ -812,6 +899,8 @@ void CSamusMovement::fall_ended() {
 void CSamusMovement::landed() {
     seconds_in_air = seconds_on_ground = 0;
     jumps_off_wall = turned_by_wall = false;
+    if (m_stick_y < 0) down_is_used = true;
+    up_is_used = action_has(*entity, "Crouch");
     since_spin = spin_seconds = space_jump_seconds = falling_seconds = not_rising_seconds = 0;
     rise = usual_rise;
     other_rise_seconds = -1;

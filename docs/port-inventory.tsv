@@ -8208,7 +8208,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002C5E70	1544	52		739	samus	high	file 739: reads its variable 00791D1C	src/game/world/samus_movement.cpp	samus_wall_jumps samus_wall_jumps_in_first_level	
 002C6478	1860	68		739	samus	high	file 739: between 002C5E70 and 002C6BBC	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002C6BBC	96			739	samus	high	class 00791CE4: vtable	src/game/world/samus_movement.cpp	samus_jumps samus_jumps_in_first_level samus_in_play	
-002C6C1C	520	40		739	samus	high	file 739: reads its variable 0074EDA8			
+002C6C1C	520	40		739	samus	high	file 739: reads its variable 0074EDA8	src/game/world/samus_movement.cpp CSamusMovement::stand_up	samus_crouches samus_crouches_in_first_level	
 002C6E24	252	16		739	samus	high	file 739: between 002C6C1C and 002C7140	src/game/world/samus_movement.cpp CSamusMovement::slow_in_air	samus_falls samus_falls_in_levels samus_walks samus_walks_in_first_level	
 002C6F20	428			739	samus	high	file 739: between 002C6C1C and 002C7140			
 002C70CC	68			739	samus	high	file 739: between 002C6C1C and 002C7140			
@@ -8230,7 +8230,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002C8E48	172	8		739	samus	high	file 739: between 002C89AC and 002C9384	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002C8EF4	1168	32		739	samus	high	file 739: between 002C89AC and 002C9384			
 002C9384	1224	48		739	samus	high	file 739: reads its variable 00791D28	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
-002C984C	1396	144		739	samus	high	file 739: reads its variable 0074EDAC			
+002C984C	1396	144		739	samus	high	file 739: reads its variable 0074EDAC	src/game/world/samus_movement.cpp CSamusMovement::crouch_or_ball	samus_crouches samus_crouches_in_first_level	
 002C9DC0	616	36		739	samus	high	file 739: between 002C984C and 002CA028	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002CA028	868	40		739	samus	high	file 739: reads its variable 00791D04			
 002CA38C	16	4		739	samus	high	file 739: between 002CA028 and 002CA39C	src/game/world/samus_movement.h colliders_are_new		

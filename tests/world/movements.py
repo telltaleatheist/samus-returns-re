@@ -33,7 +33,7 @@ TOLD_ALONE, ASKED_ALONE = (b"fSpeed", b"InitialAng", b"SetSpecificNavigationPara
 SAMUS = 2                                                       # which of the three a character is: 0 any, 1 a player's
 # Left out of her step: climbing into a gap, her aim and gun being told of a jump, turning, running and relaxing (samus_walks.py has them), walls, crouching; the way to a ledge and its hanging; what is under her;
 # creatures that own a collider; her gun; the action she starts; at a start point, the camera that it names and the elevators' message.
-NOT_HERS = (0x2C7B54, 0x2AC8B8, 0x2A1370, 0x2AB1A0, 0x2AD274, 0x2C4AD4, 0x2C89AC, 0x20F0F0, 0x1A3BEC, 0x1A058C, 0x5A9C7C, 0x2C8230, 0x2C984C, 0x2C6C1C, 0x36EAE8, 0x2C8EF4, 0x2DD420, 0x2DDD08, 0x2DD7F4, 0x1E1FF8, 0x1BECA4, 0x1EB828,
+NOT_HERS = (0x2C7B54, 0x2AC8B8, 0x2A1370, 0x2AB1A0, 0x2AD274, 0x2C4AD4, 0x2C89AC, 0x20F0F0, 0x1A3BEC, 0x1A058C, 0x5A9C7C, 0x2C8230, 0x36EAE8, 0x2C8EF4, 0x2DD420, 0x2DDD08, 0x2DD7F4, 0x1E1FF8, 0x1BECA4, 0x1EB828,
             0x12091C, 0x1208D4, 0x2A8AFC, 0x1FA944, 0x1663E4)
 ZERO = (0.0, 0.0, 0.0)
 LEVEL = (1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
@@ -65,8 +65,21 @@ def amount_of():
     return sum(bit for bit, at in ((1, 0x7086D0), (2, 0x7086EC)) if current.items & bit and asked == word(at))
 
 
-guest.CALLED[0x186F58] = amount_of
-guest.HOOKS[0x186F58] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=0x186F58, end=0x186F58)
+def has_ball():
+    """0x1C895C, asked for the ball alone."""
+    with_float(1 if current.items & 4 else 0)
+    return 0
+
+
+def to_ball():
+    """0x2CA734, 0x1F2074: she turns into the ball. Ours stays as she is."""
+    found["times the ball was asked for"] += 1
+    return 0
+
+
+for at, its in ((0x186F58, amount_of), (0x1C895C, has_ball), (0x5A46E4, lambda: 1), (0x2CA734, to_ball), (0x1F2074, lambda: 0), (0x593378, lambda: 0)):
+    guest.CALLED[at] = its
+    guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
 
 
 def to_movement(_uc, _address, _size, _data):
@@ -124,7 +137,9 @@ class Original(moves.Original):
         global current
         current = self
         for at, text in ((0x7086D0, b"ITEM_HIGH_JUMP_BOOTS"), (0x7086E4, b"ITEM_SCREW_ATTACK"), (0x7086EC, b"ITEM_SPACE_JUMP"), (0x708DB4, b"spinjumpinit"), (0x708780, b"jumpinit"),
-                         (0x708D98, b"Spin Jump"), (0x7085BC, b"Ignore SpinJump"), (0x708580, b"Ignore Jump"), (0x708528, b"Ignore Air Movement"), (0x708010, b"Climbing"), (0x708DA8, b"spinfall"), (0x708418, b"Grapple"), (0x708A4C, b"OnTeleport"), (0x70891C, b"MOVEMENT")):
+                         (0x708D98, b"Spin Jump"), (0x7085BC, b"Ignore SpinJump"), (0x708580, b"Ignore Jump"), (0x708528, b"Ignore Air Movement"), (0x708010, b"Climbing"), (0x708DA8, b"spinfall"), (0x70854C, b"Ignore Crouch"), (0x74EDA0, b"spinfall2mb"), (0x74EDA4, b"Ignore Morphball"),
+                         (0x74EDA8, b"Ignore Crouch End"), (0x74EDAC, b"Instant Morphball Conversion"), (0x7086DC, b"ITEM_MORPH_BALL"), (0x7080E4, b"crouch2relax"), (0x7080E8, b"crouch2relaxshot"),
+                         (0x708B7C, b"relax2crouch"), (0x708B80, b"relax2crouchshot"), (0x708BF8, b"runinit"), (0x708BE8, b"run"), (0x708ED4, b"Turn End"), (0x708ECC, b"Turn"), (0x7080F0, b"Crouch"), (0x708418, b"Grapple"), (0x708A4C, b"OnTeleport"), (0x70891C, b"MOVEMENT")):
             guest.new_name(at, text)
         guest.put(word(0x32A9B0), 3)                              # what of a place isn't known any more, 0x634E24
         guest.put(word(0x344218) + 0x44, 0, 0xBF800000, 0)        # CMovementComponent's way down
@@ -174,6 +189,8 @@ class Original(moves.Original):
         if player == SAMUS:
             guest.put(self.entity + 0x13C, self.stick)
             guest.put(self.entity + 0x1A8, self.aim)
+            guest.put(self.aim + 0x38, usual := guest.allocate(0x40))   # the state it is in
+            guest.put(usual + 8, 1)
         put_floats(self.entity + 0x64, *LEVEL, 0, 0, 0, scale, scale, scale)
         guest.put(self.entity + 0xBC, 3)
         put_floats(self.entity + 0xC0, greatest)
@@ -265,7 +282,7 @@ class Original(moves.Original):
                 uc.mem_write(self.heard + 0x18 * count, struct.pack("<HBx5f", 0x20, a % 4, 0, 0, 0, 0, 1))
                 a, count = a // 4, count + 1
             guest.put(self.moving + 0x2B4, count, self.heard)
-        elif what == "I":                # what she has, a: 1, the High Jump Boots, 2, the Space Jump
+        elif what == "I":                # what she has, a: 1, the High Jump Boots, 2, the Space Jump, 4, the Morph Ball
             self.items = a
             guest.put(self.entity + 0x18C, self.stick)
         elif what == "r":
@@ -414,6 +431,7 @@ class Original(moves.Original):
             lines.append("samus" + bits(*words(at + 0x264, 5), word(at + 0x84), byte(at + 0x11C), *words(at + 0x1F4, 2), byte(at + 0x30C)))
             lines.append("jump" + bits(byte(at + 0x2C3), *words(at + 0x2C4, 4), *words(at + 0x2EC, 2), *words(at + 0x2F8, 3), word(at + 0x324), *words(at + 0xB94, 4)))
             lines.append("wall" + bits(byte(at + 0x2E8), byte(at + 0x2E9), byte(at + 0x30D), *words(at + 0x310, 4)))
+            lines.append("crouch" + bits(*(byte(at + each) for each in (0x304, 0x305, 0x306, 0x307)), *words(at + 0x308, 1), word(at + 0xBA4), byte(at + 0xBAC), *words(at + 0xBB0, 2), byte(at + 0xBB8)))
         lines += [self.touched("kept", at + 0xA0), self.touched("ground", at + 0xD8), self.touched("smart", at + 0x178)]
         crushed = [words(each, 2) for each in space.rows(at + 0x1DC, 8)]
         found["crushing"] += len(crushed)

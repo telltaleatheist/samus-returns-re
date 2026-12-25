@@ -83,7 +83,11 @@ class CSamusMovement : public CPlayerMovement {
     float kept_side = 0;                             // +0x2F8, where a steep wall is that she touched in the air: the stick doesn't push her there
     float kept_side_seconds = 0;                     // +0x2FC, that are left of it
     float relaxed_seconds = 0;                       // +0x300, no way was asked for
-    // +0x304 not kept, 8 bytes: crouching
+    bool pushed_to_crouch = false;                   // +0x304, she crouched by this push down
+    bool down_is_used = true;                        // +0x305, this push down doesn't make her crouch
+    bool stands_up = false;                          // +0x306, by this push up
+    bool up_is_used = true;                          // +0x307, this push up doesn't make her stand up
+    float standing_up_seconds = 0;                   // +0x308
     bool m_turns_back = false;                       // +0x30C, the action that turns her was for the other side than the stick is now
     bool at_wall = false;                            // +0x30D, a press jumps off it
     float at_wall_seconds = 0;                       // +0x310
@@ -99,11 +103,20 @@ class CSamusMovement : public CPlayerMovement {
     float highest = 0;                               // +0xB98, above that
     float jumped_at_x = 0;                           // +0xB9C
     float farthest_aside = 0;                        // +0xBA0
-    // +0xBA4 not kept, 64 bytes: the stick twice down
+    int32_t pushes_down = 0;                         // +0xBA4, one after the other
+    // +0xBA8 not kept, 4 bytes: written only
+    bool stick_let_go = true;                        // +0xBAC, since the last of them
+    float pushes_within = 0.4f;                      // +0xBB0, seconds for the second one
+    float push_seconds = 0.4f;                       // +0xBB4, since the first
+    bool asks_for_ball = false;                      // +0xBB8, by the second
+    // +0xBBC not kept, 40 bytes: since she was the ball, and what is below
 
  private:
     void ask_by_input();                                             // @ 0x002C50B8
     bool has(const StringId& item) const;                            // @ 0x00186F58
+    void count_pushes_down(const StickNow& now);                     // the end of 0x002C50B8, from 0x002C5568
+    void crouch_or_ball();                                           // @ 0x002C984C
+    void stand_up();                                                 // or run, from crouching. @ 0x002C6C1C
     void jump();                                                     // vtable +0x128. @ 0x002CB7B0
     void jump_began();                                               // @ 0x002CC388
     void count_jump(float delta);                                    // @ 0x002C5A64
