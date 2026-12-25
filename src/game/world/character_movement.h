@@ -13,6 +13,16 @@ namespace msr::game {
 class Collider;
 class CCollisionComponent;
 
+// An action to start and how, as another one's tag names it. Without a name none is.
+struct ActionAsked {
+    static constexpr uint32_t k3dsSize = 0x14;
+    StringId name;                                   // +0x00
+    float seconds = -1;                              // +0x04, to pass over in; below 0: its own
+    bool keeps_seconds = false;                      // +0x08
+    int32_t frame = 0;                               // +0x0C
+    bool only_after = false;                         // +0x10
+};
+
 // One step on its way: where the entity stands, how it is carried, and where it comes to.
 struct StepFrame {
     static constexpr uint32_t k3dsSize = 0x114;
@@ -50,7 +60,9 @@ class CCharacterMovement : public CMovementComponent,   // +0x00
 
     // Its collider, put where it is now. @ 0x001EB9FC
     Collider* collider();
-    virtual void fall_ended() {}                                     // vtable +0x114, as "fallend" starts. @ 0x0032A6B8
+    virtual ActionAsked fall_end() const;                            // vtable +0x10C, on the ground again. @ 0x0032B57C
+    ActionAsked to_run(bool only_after) const;                       // what its action's "To Run" says. @ 0x0032A308
+    virtual void fall_ended() {}                                     // vtable +0x114, as what fall_end() says starts. @ 0x0032A6B8
     void end_fall();                                                 // vtable +0x110, after a step. @ 0x0032A204
 
     // The mover's listener, vtable +0xF4 and +0xF8 of the classes that derive from it. For each contact here: what goes into it is lost, of the

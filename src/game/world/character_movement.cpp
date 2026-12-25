@@ -9,6 +9,7 @@
 #include "game/collision/plane.h"
 #include "game/reflection/declare.h"
 #include "game/world/action_tags.h"
+#include "game/world/animation_component.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
 
@@ -19,6 +20,8 @@ using plane::near;
 using plane::whole;
 
 namespace {
+
+const uint32_t kMaintain = name_hash("Maintain Frame"), kFrame = name_hash("Frame");
 
 float dot(const Vector3& a, const Vector3& b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
 
@@ -156,8 +159,37 @@ void CCharacterMovement::end_fall() {
 void CCharacterMovement::finish_fall() {
     if (is_flying()) return;
     fall_has_no_end = action_has(*entity, "Ignore Fall End");
-    // Left out: "fallend", or what the action's "Tweak Fall End Action" names (0x0032B57C), starts (0x00353AF8).
-    if (!fall_has_no_end) fall_ended();
+    if (fall_has_no_end) return;
+    const ActionAsked asked = fall_end();
+    if (asked.name.empty()) return;
+    if (CAnimationComponent* const its = animation_of(*entity)) its->play_named(asked.name, asked.seconds, asked.keeps_seconds, asked.frame, true);
+    fall_ended();
+}
+
+ActionAsked CCharacterMovement::fall_end() const {
+    static const StringId kTweak("Tweak Fall End Action"), kFallEnd("fallend");
+    const CAnimationComponent* const its = animation_of(*entity);
+    NamedValues* const says = its ? its->tag(kTweak) : nullptr;
+    ActionAsked asked;
+    if (!says) {
+        asked.name = kFallEnd;
+        return asked;
+    }
+    names_action(*says, &asked.name);
+    says->get(kMaintain, &asked.keeps_seconds);
+    return asked;
+}
+
+ActionAsked CCharacterMovement::to_run(bool only_after) const {
+    static const StringId kToRun("To Run");
+    const CAnimationComponent* const its = animation_of(*entity);
+    NamedValues* const says = its ? its->tag(kToRun) : nullptr;
+    ActionAsked asked;
+    asked.only_after = only_after;
+    if (!says || !names_action(*says, &asked.name)) return asked;
+    says->get(kMaintain, &asked.keeps_seconds);
+    if (!asked.keeps_seconds) says->get(kFrame, &asked.frame);
+    return asked;
 }
 
 void CCharacterMovement::stop_way_into(const Touch& touch, const MoveRound& round) const {

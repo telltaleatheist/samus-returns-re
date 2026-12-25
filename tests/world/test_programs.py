@@ -69,3 +69,7 @@ ACTIONS_FILES = ["tests/world/actor_files.py", "tests/harness/original.py", "too
                  *(f"tests/graphics/{each}.py" for each in ("shader_files", "model_object", "animations", "scene_models", "animation_trees", "tree_steps"))]
 program("actions", **ACTIONS, needs=["MSR_CODE_BIN"], files=ACTIONS_FILES)
 program("actions_real", **ACTIONS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=ACTIONS_FILES)
+
+WALKS = dict(target="movements_probe", script="tests/world/samus_walks.py", files=[*MOVEMENT_FILES, *ACTIONS_FILES, "tests/world/movements.py", "tests/world/actions.py"])
+program("samus_walks", **WALKS, arguments=["drawn"], needs=["MSR_CODE_BIN"])
+program("samus_walks_in_first_level", **WALKS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"])

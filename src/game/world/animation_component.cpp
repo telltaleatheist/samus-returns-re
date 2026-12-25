@@ -62,6 +62,11 @@ void CAnimationComponent::step(float delta) {
     if (m_tree) m_tree->step(delta, m_back);
 }
 
+void CAnimationComponent::turned(const Vector3&) {
+    mAC = 0;
+    forget_motion();
+}
+
 int32_t CAnimationComponent::call(FunctionCall& given) {
     static const StringId kFirst("SetInitialAction"), kFirstDefault("SetInitialDefaultLoop"), kTree("LoadAnimTree"), kDefault("GetDefaultLoop"),
         kAnimation("Anim");
@@ -242,6 +247,15 @@ Matrix CAnimationComponent::motion_ahead(float seconds, bool own_speed, bool twe
     if (!action) return scale_matrix(1, 1, 1);
     const AnimationTree::Named* const half = m_tree->named(action->set->name);
     return motion(half ? half->nodes[0]->m_playing.m10 : 0.0f, seconds, action, own_speed, tweaked, parts);
+}
+
+Matrix CAnimationComponent::motion_left(uint32_t parts) const {
+    const CAnimatedNode* const mover = m_tree ? m_tree->m144 : nullptr;
+    const Action* const action = mover ? mover->m_playing.m28 : nullptr;
+    if (!action) return scale_matrix(1, 1, 1);
+    const AnimationTree::Named* const half = m_tree->named(action->set->name);
+    const float at = half ? half->nodes[0]->m_playing.m10 : 0.0f;
+    return motion(at, canonical(action->seconds - at), action, false, true, parts);
 }
 
 void CAnimationComponent::keep_motion(const Action& stopped) {

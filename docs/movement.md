@@ -29,8 +29,7 @@ the sweep. The ball needs 40 KB more.
 
 **Ported** are the first four, in `src/game/world/movement.h`, `character_movement.h`, `player_movement.h` and `samus_movement.h`. The first three can't be made alone, there or here. What they leave out, since what it needs isn't there:
 
-- what an action says beyond its tags, which `action_has` (`action_tags.h`) asks for. The collider it may ask for ("Change Character Collider") and "fallend",
-  which starts when a fall ends (0x32B57C), are left out;
+- the collider that an action may ask for ("Change Character Collider");
 - Samus's own time while the game is slowed (0x2DD0C0);
 - taking over from another entity's movement (0x3445B8, 0x32A1B0, 0x2DCF78), events (0x344918, 0x2DD5A8), a place corrected by the model's height (0x343E20), and the calls "OriginPos", "OriginAng" and "ConfrontedTo".
 
@@ -117,13 +116,34 @@ Ported: `CSamusMovement` in `src/game/world/samus_movement.h`, with a step of it
   she stays in the air.
 - **Gravity** is 3,700 units per second, each second, 2.5 times as much while she rises without the jump held. She falls at 1,800 at most, before the step's gravity is added.
 - **Only a corner in her way** (0x2DEE30, 0x2DE15C): when what she meets is at the very end of her box, or an edge that turns away close by, she loses only what she has of speed beyond this step's gravity.
+- **An action can say otherwise** of gravity (0x5A9F44, "Tweak Gravity") and of how the air slows her when no way is asked for (0x5AA040, "Tweak Air Friction"). In a spin she keeps 600 units per second to the side.
 - **What stops her from below** takes the sideways speed it would add, down to what she had (0x2C9384).
 
-**Left out by name:** the buttons and the stick (0x2C50B8, 0x2C8418), turning (0x2C4AD4), "relax" and "run" (0x2C89AC) and the speed off an edge by them (in 0x2C9DC0), the wall jump
-(0x2C5E70, and what 0x2C9384 remembers of a wall for it), 0x2C8230, crouching (0x2C984C), hanging (0x36EAE8, 0x2C8EF4), her states (+0x754: the usual one is taken for granted), the animation's motion (0x344EFC) and
+**Left out by name:** the buttons (in 0x2C50B8) and the stick in the air (0x2C8418), the wall jump
+(0x2C5E70, and what 0x2C9384 remembers of a wall for it), 0x2C8230, crouching (0x2C984C), hanging (0x36EAE8, 0x2C8EF4), her states (+0x754: the usual one is taken for granted), and
 0x2DD6F0, 0x2DD7F4 and 0x2DDD08 (round ground), smart objects (0x2DD420), the factor on the fastest fall (at 0x2C69B4), the collider in a grapple's swing (in 0x2CA9B4), a life that can't be hurt for a time
 (0x5A9960), the sound and dust of landing (in 0x2CC62C), being put on the ground (0x2C5660, 0x2C4318, 0x2C4920), and creatures: which of them she can stand on (0x34CEB4, 0x5AB214, 0x5B3070) and touching one (0x2CA924,
-0x2CA028). Without the animation's motion nothing moves her along the ground yet.
+0x2CA028).
+
+## Samus walks and runs
+
+Nothing in her movement has a speed for the ground: **the animation carries her**, by its own motion of the whole body. In each step, in this order:
+
+1. **The stick** (0x2C50B8, `ask_by_stick`) is asked for by `PlayerStick` (`player_stick.h`). In the original it is in her input part, which isn't ported (+0xBA4, +0xBA8, and its length at +0xBAC). It becomes a way
+   to the left or right, a side to look to, and "how much", which is 1 or 0: 1 only when the length is 1 and, on the ground, the stick is less than 67.5 degrees off level. Else she only looks to that side.
+   An action may keep her looking where she does ("Ignore ViewDir Change", "Analog Aim", "Hang"; 0x2C7A18).
+2. **Turning** (0x2C4AD4, `turn_round`). When she stands turned away from the side she is to look to, "relaxturn" starts, or "crouchturn", or what the action's "Tweak Turn Action" names (0x2C571C). While
+   one that turns her plays ("Turn") and the stick goes to the other side than it ends on, it is turned back by "Tweak Turn Action", or that is remembered (+0x30C) and done when the action lets go.
+3. **"relax" or "run"** (0x2C89AC, `relax_or_run`), by "how much". The action at play may name another one ("To Run", 0x32A308; "To Relax"). It starts at once where "Force Default Action" says so, else when the
+   action at play is over.
+4. **Off an edge** without another side near (0x2C9DC0), she gets a speed of 550 (as the property is by default) if she was running, else 300.
+5. **The animation's motion** (0x344EFC, `go_by_action`): this step's, and what is left of an action that was cut short. The way goes along the floor where "Project Displacement On Floor" says so, for X and Y each
+   (0x345A24, 0x345B2C); the turn is the entity's (0x345634). The way isn't a speed: the mover gets it as what the thing is carried.
+6. **In the air** "fall" starts, or what "Tweak Fall Action" names, and "jump2fall" once she goes down after a jump (0x36E7F4, her usual state's). On the ground again it is "fallend" or "fallend2run",
+   "spinfallend" or "spinfallend2run" (0x2CA3FC).
+
+**Left out by name:** while she aims, which side she looks to and that she may go backwards (+0x2DC, +0x2E0, her aim's +0x178 and +0x17C, "relaxanalogwideturn"), that her gun is told of a turn (0x2AC8B8), Samus's own time in
+slow motion (0x2DD92C), an enemy's "motion speed" and a push for a time (+0x16C and +0x15C, in 0x345384), and the Grapple Beam's gravity.
 
 ## The mover (0x5432A8)
 
@@ -139,6 +159,8 @@ Ported: `move()` in `src/game/collision/mover.h`, tested by `moves_in_space` and
 
 After the rounds the thing goes **the rest of its way whatever is there**, for a 20th of a second at most with one round and a 30th with more. Only if it met two or more things, has no ground and none of them is on the
 layer GENERIC, that is held to 5 units.
+
+It stops early when it has no speed left, but there it doesn't look at the z of what carries the thing (0x543718).
 
 **So the mover alone doesn't stop anything.** It never takes speed away: its listeners do, and then nothing of the way is left. A thing whose listener leaves it its speed is pressed into the floor by what is left of
 the step, brought out in the next, and goes through once it is deeper than the margin reaches (seen in the original with made-up boxes). The more its way runs along a surface, the less of the
@@ -181,7 +203,7 @@ There is no function for a capsule against a capsule or a line, polygons against
 
 | what | where | ours |
 |---|---|---|
-| buttons and the stick | the messages at +0x2B4 | `src/game/input` has the queue; the listener on her side isn't there |
+| buttons and the stick | the messages at +0x2B4, and her input part | `src/game/input` has the queue; the listener on her side isn't there. The stick is asked for by `PlayerStick`, which nothing in the game gives yet |
 | the action: tags, their values, start one by name | 0x1ED38C (247 callers), 0x1ED304, 0x5B33F8, 0x1D988C, 0x1BECA4, 0x1E1FF8, 0x353AF8 | ported (`animation_component.h`, `action_tags.h`; [animation-trees.md](animation-trees.md)) |
 | the animation's motion of the whole body | 0x163DE0, 0x5B3938, 0x5B4078 | ported: `forget_motion`, `motion`, `motion_ahead` of the same |
 | her colliders by name | entity +0x1A0: 0x19DEA4, 0x203FCC | ported (`collision_component.h`), but for colliders that go with a bone |
@@ -204,9 +226,9 @@ KB are of the functions named, from `docs/port-inventory.tsv`.
 | 3 | a character has a speed, is on the ground or in the air, and has the collider its action asks for | the three base classes: 0x346940, 0x32BEC8, 0x2DEF1C, 0x345E24, 0x32BC60, 0x344458, 0x32A0AC, 0x32A6BC, 0x32A204, 0x32B4A0 and small ones; 0x203FCC, 0x19DEA4 | 18.1 | written | |
 | 4 | **Samus falls and stands on the floor** | 0x2CCC88, 0x2C6478 with the rest left out, 0x2C718C, 0x2C9384, 0x2CAD70, 0x2C4F0C, 0x5A9F44, 0x329E08, 0x2CA39C, 0x2C9DC0, 0x2DE6F4, 0x2CA810, 0x2C6E24, 0x5AA040 and small ones | 20.8 | written | |
 | 5 | an action is started by name, and its tags can be asked for | 0x1E1FF8 and what it calls, 0x1ED38C, 0x5B33F8, 0x1D988C | 7.9 | written, but for who hears of an action's events | |
-| 6 | **she walks and runs:** the stick, "relax" and "run", the animation carries her | 0x2C50B8 without the jump, 0x2C7A18, 0x2C89AC, 0x2C571C, 0x32A308, 0x344EFC, 0x345384, 0x345634, 0x345A24, 0x345B2C | 6.6 | 8 | 4, 5 |
+| 6 | **she walks and runs:** the stick, "relax" and "run", the animation carries her | 0x2C50B8 without the jump, 0x2C7A18, 0x2C89AC, 0x2C571C, 0x32A308, 0x344EFC, 0x345384, 0x345634, 0x345A24, 0x345B2C, 0x2C4AD4, 0x36E7F4, 0x2CA3FC | 8.4 | written | |
 | 7 | a circle or a capsule moved along a way stops at what it meets | their pairs | 11.3 | written | |
-| 8 | **she jumps:** standing, spinning, and lands | 0x2CB7B0, 0x2C8418, 0x2C5A64, 0x2CA3FC | 5.1 | 8 | 6, 7 |
+| 8 | **she jumps:** standing, spinning, and lands | 0x2CB7B0, 0x2C8418, 0x2C5A64 | 5.0 | 8 | 6, 7 |
 | 9 | she jumps off walls | 0x2C5E70 | 1.5 | 3 | 8 |
 | 10 | she crouches, and climbs into gaps | 0x2C984C, 0x2C7B54, 0x2C4338, 0x5AA1E0, 0x5AFB00, 0x5AF6BC | 6.5 | 8 | 8 |
 
@@ -223,3 +245,7 @@ After these: hanging and the grapple, water, being hit, the ball
 - `samus_falls`: Samus made up, dropped from heights, on slopes, at ledges, along walls and into corners, over gaps, and under ceilings that are too low to stand; with creatures under her.
   After each whole step (+0x54 of her table) all that her movement holds, her place and her colliders are compared. The original's functions that are left out are answered with "no".
 - `samus_falls_in_levels`: the same with her own file in 4 levels, 12 places in each, falling or thrown.
+- `samus_walks`: she has a drawn model, animation tree and actions, with the tags that say how she stands, walks and turns; on floors, slopes, stairs, at walls and over gaps, with a stick that is held to one side
+  for a while and then changes. Her movement and her actions run in two copies of the original that share their memory. After each step the action at play and how far it is are compared too.
+- `samus_walks_in_first_level`: the same with her own files on the surface of SR388, with 69 of her own animations. The others are stood in for by one of those. The collider that hangs on her head isn't compared:
+  ours leaves bones out.

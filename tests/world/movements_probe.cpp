@@ -2,9 +2,11 @@
 // Each step but the first gets a length and a text back, numbers as their bits.
 #include <array>
 #include <cstdio>
+#include <cstdlib>
 #include <map>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "../collision/say_shapes.h"
@@ -12,8 +14,16 @@
 #include "game/engine/game_clock.h"
 #include "game/file/pack_manager.h"
 #include "game/file/storage.h"
+#include "game/graphics/animation_tree.h"
+#include "game/graphics/animation_tree_file.h"
+#include "game/graphics/drawer.h"
+#include "game/graphics/model_in_pass.h"
+#include "game/graphics/shader_list.h"
+#include "game/resource/graphics_resource.h"
+#include "game/resource/resource_manager.h"
 #include "game/world/actor_class_parts.h"
 #include "game/world/actor_classes.h"
+#include "game/world/animation_component.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
@@ -21,6 +31,7 @@
 #include "game/world/player_movement.h"
 #include "game/world/samus_movement.h"
 #include "game/world/scenario_entities.h"
+#include "game/world/shared_animations.h"
 
 using namespace said_shapes;
 
@@ -65,6 +76,65 @@ struct Player : CPlayerMovement {
     void landed() override { ++times_landed; }
 };
 
+struct TestStick : CComponent, PlayerStick {
+    StickNow now;
+    StickNow stick() const override { return now; }
+};
+
+struct ModelPart : CComponent {
+    DrawnModel* drawn_model() override { return &thing; }
+    DrawnModel thing;
+};
+
+// What she needs to play the actions of a file: her model, her tree, her class and the part that plays them.
+struct Acting {
+    std::unique_ptr<resource::ResourceManager> resources;
+    std::unique_ptr<SharedAnimations> animations;
+    std::unique_ptr<AnimationTreeFiles> trees;
+    std::unique_ptr<ActorClasses> actors;
+    ModelPart model;
+    CAnimationComponent part;
+    CEntity* entity = nullptr;
+
+    Acting(file::Files& files, CEntity& of, float scale) : entity(&of) {
+        g_texture_pool.restart();
+        resources = resource::start_resources(&files.devices);
+        resources->set_maker(resource::Group::Graphics, resource::make_graphics_resource);
+        g_shader_list = new ShaderList(files.devices, *resources);
+        animations = std::make_unique<SharedAnimations>(*resources);
+        g_shared_animations = animations.get();
+        trees = std::make_unique<AnimationTreeFiles>(files.devices);
+        g_animation_tree_files = trees.get();
+        actors = std::make_unique<ActorClasses>(files.devices);
+        model.thing.show(resources->load(StringId("one.bcmdl"), resource::Group::Graphics, resource::kPlain));
+        of.actor_class = actors->use(StringId("creature"), "creature.bmsad");
+        of.actor_class->scale = scale;
+        of.ways[static_cast<size_t>(Way::kModelUpdater)] = &model;
+        of.ways[static_cast<size_t>(Way::kAnimation)] = &part;
+        part.entity = model.entity = &of;
+        part.start();
+        part.m_tree = trees->make(StringId("t.bmsat")).release();
+        part.m_tree->belong_to(of);
+    }
+    ~Acting() {
+        delete std::exchange(part.m_tree, nullptr);
+        entity->ways[static_cast<size_t>(Way::kModelUpdater)] = entity->ways[static_cast<size_t>(Way::kAnimation)] = nullptr;
+        entity->actor_class = nullptr;
+        actors.reset();   // its actions give their animations back
+        g_animation_tree_files = nullptr, g_shared_animations = nullptr;
+        delete std::exchange(g_shader_list, nullptr);
+    }
+};
+
+void say_actions(const CAnimationComponent& part) {
+    const AnimationTree& tree = *part.m_tree;
+    said += std::string("actions ") + part.m_default.c_str(), say(part.mA8, part.mAC), said += "\n";
+    for (const CAnimatedNode* const node : tree.m_animated) {
+        const auto& p = node->m_playing;
+        said += std::string("plays ") + (p.m28 ? p.m28->name.c_str() : "-") + (node == tree.m144 ? " and moves her" : ""), say(p.m04, p.m10, p.m14), said += "\n";
+    }
+}
+
 struct Made {
     uint32_t player, follows, in_tree;
     float friction, motion, interval, scale, greatest;
@@ -90,7 +160,7 @@ void say_movement(CEntity& entity, CCharacterMovement& m, const CCollisionCompon
     if (const auto* p = dynamic_cast<const CPlayerMovement*>(&m))
         said += std::string("player ") + name_of(p->m_hittable), say(p->m_stick_is_forced, p->m_stick.x, p->m_stick.y, p->m220, times_landed), said += "\n";
     if (const auto* s = dynamic_cast<const CSamusMovement*>(&m)) {
-        said += "samus", say(s->rise, s->other_rise, s->other_rise_seconds, s->to_other_rise, s->to_usual_rise, s->through_creatures_seconds, s->through_creatures), said += "\n";
+        said += "samus", say(s->rise, s->other_rise, s->other_rise_seconds, s->to_other_rise, s->to_usual_rise, s->through_creatures_seconds, s->through_creatures, s->m_stick_x, s->m_stick_y, s->m_turns_back), said += "\n";
     }
     say_touch("kept", m.kept_touch), say_touch("ground", m.ground), say_touch("smart", m.smart_object);
     said += "crushed";
@@ -121,6 +191,10 @@ int main() {
     GameClock clock;
     g_clock = &clock;
     std::unique_ptr<CEntity> entity;
+    std::unique_ptr<Acting> acting;
+    TestStick test_stick;
+    float scale_now = 1;
+    g_drawer = static_cast<Drawer*>(std::calloc(1, sizeof(Drawer)));
     CCharacterMovement* movement = nullptr;
     CCollisionComponent* colliders = nullptr;
     struct Step {
@@ -130,8 +204,14 @@ int main() {
         said.clear();
         std::string answer;
         switch (step.what) {
+            case 'N': rom.files.clear(); continue;
+            case 'F': {                                           // a file, a: its name's length
+                const auto name = bytes(step.a);
+                rom.files[std::string(name.begin(), name.end())] = bytes(step.b);
+                continue;
+            }
             case 'l': {                                           // a level's walls
-                entity.reset();
+                acting.reset(), entity.reset();
                 level = std::make_unique<LevelShapes>();
                 g_level_shapes = level.get();
                 if (!level->read_walls(bytes(step.a))) return 1;
@@ -142,7 +222,8 @@ int main() {
             }
             case 'c': {                                           // a character
                 const auto made = read_one<Made>();
-                entity.reset();
+                acting.reset(), entity.reset();
+                scale_now = made.scale;
                 times_landed = 0, g_step_count = 1;
                 rom.files["its.bmscd"] = bytes(step.a);
                 actors.reset();
@@ -168,9 +249,20 @@ int main() {
                 its->take_settings(its_colliders.get(), false), moves->take_settings(its_movement.get(), false);
                 entity->add(std::move(its)), entity->add(std::move(moves));
                 colliders->start(), movement->start();
+                test_stick.now = {};
+                if (made.player == 2) entity->ways[static_cast<size_t>(Way::kInput)] = &test_stick;
                 if (entity->way(Way::kMovement) != movement || entity->way(Way::kCollision) != colliders) return 1;
                 break;
             }
+            case 'A': acting = std::make_unique<Acting>(*files, *entity, scale_now); break;
+            case 'P': {                                           // an action by its name, a: flags
+                const auto name = bytes(step.b);
+                acting->part.play(StringId(reinterpret_cast<const char*>(name.data())), -1.0f, step.a);
+                break;
+            }
+            case 'D': acting->part.step(read_one<float>()); break;
+            case 'K': acting->part.mA4 = step.a; break;
+            case 'S': test_stick.now = {read_one<float>(), read_one<float>(), 0}, test_stick.now.length = read_one<float>(); break;
             case 'b': colliders->begin_play(), movement->begin_play(); break;
             case 'o':
                 step.a ? colliders->turned_on() : colliders->turned_off();
@@ -276,6 +368,7 @@ int main() {
             default: return 1;
         }
         say_movement(*entity, *movement, *colliders);
+        if (acting) say_actions(acting->part);
         said += answer;
         const uint32_t size = static_cast<uint32_t>(said.size());
         std::fwrite(&size, 4, 1, stdout);

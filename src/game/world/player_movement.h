@@ -4,6 +4,7 @@
 
 #include "game/math/vector2.h"
 #include "game/world/character_movement.h"
+#include "game/world/player_stick.h"
 
 namespace msr::game {
 
@@ -32,7 +33,11 @@ class CPlayerMovement : public CCharacterMovement {
     void force_stick(float x, float y) { m_stick_is_forced = true, m_stick = {x, y}; }   // @ 0x002DE100
     void free_stick() { m_stick_is_forced = false, m_stick = {0, 0}; }                   // @ 0x002DDD74
 
-    // +0x1F4 not kept, 32 bytes: not known; all but +0x204, which is -0.3, and +0x208 are set back by stop()
+    StickNow stick_now() const;                                      // its own, or the one that is forced on it; inline at 0x002C50D8
+
+    float m_stick_x = 0;                             // +0x1F4, in the last step
+    float m_stick_y = 0;                             // +0x1F8
+    // +0x1FC not kept, 24 bytes: the other stick's in the last step, and not known; all but +0x204, which is -0.3, and +0x208 are set back by stop()
     bool m_stick_is_forced = false;                  // +0x214
     Vector2 m_stick{0, 0};                           // +0x218, in place of the real one's
     float m220 = 0;                                  // +0x220, seconds that run out while there is a level; not known

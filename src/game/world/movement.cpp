@@ -1,11 +1,15 @@
 #include "game/world/movement.h"
 
 #include <cmath>
+#include <optional>
 
 #include "crt/arm_float.h"
+#include "crt/float_math.h"
 #include "game/collision/plane.h"
+#include "game/graphics/animation_tree.h"
 #include "game/reflection/declare.h"
 #include "game/world/action_tags.h"
+#include "game/world/animation_component.h"
 #include "game/world/entity.h"
 
 namespace msr::game {
@@ -123,6 +127,77 @@ Vector3 CMovementComponent::along_floor(bool in_air, const Touch& floor) {
     const Vector3& toward = floor.m_contact.m_toward;
     const Vector3 up = !in_air && floor.m_collider ? Vector3{-toward.x, -toward.y, -toward.z} : Vector3{0, 1, 0};
     return {canonical(up.y - up.z * 0.0f), canonical(up.z * 0.0f - up.x), canonical(up.x * 0.0f - up.y * 0.0f)};
+}
+
+Vector3 CMovementComponent::looking_angles() const {
+    const float across = canonical(std::sqrt(look.x * look.x + look.z * look.z));
+    return {crt::f32_atan2(-look.y, across), crt::f32_atan2(look.x, look.z), 0};
+}
+
+// Left out: in the slowed time of the game an action of Samus's goes by her own (0x002DD92C), as in step().
+void CMovementComponent::go_by_action(float delta, ObjectPlace& to, Vector3& raw, Vector3& carried, Matrix& turn, Vector3& new_look) const {
+    new_look = look;
+    CAnimationComponent* const its = animation_of(*entity);
+    if (!its || !its->m_tree) return;                // FIX (A): the original reads through null
+    std::optional<Matrix> kept, ahead;
+    if (its->mA8) kept = its->m_motion, its->forget_motion();
+    Matrix motion = kept.value_or(scale_matrix(1, 1, 1));
+    const AnimationTree& tree = *its->m_tree;
+    const bool waits = tree.m144 && tree.m144->m_playing.m04 != 0;   // @ 0x005B3870
+    // Left out: what a player's own movement (+0x14C) says of the place instead of the tree, vtable +0x12C. Samus's says nothing (0x002CAD10).
+    const uint32_t parts = waits ? 0 : (tree.m148 ? kMotionPlace : 0u) | (tree.m149 ? kMotionTurn : 0u);
+    if (parts) ahead = its->motion_ahead(delta, true, true, parts), motion = product(motion, *ahead);
+    if (tree.m144) its->mAC = canonical(tree.m144->m_playing.m10 + delta);   // @ 0x003540EC
+    if (kept || ahead) carry(to, motion, raw, carried);
+    turn_by_action(to, kept ? &*kept : nullptr, parts & kMotionTurn ? &*ahead : nullptr, turn, new_look);
+}
+
+// Left out: a creature whose AI says so goes by its "motion speed" too (its +0x16C, vtable +0x84), and a push for a time (+0x15C).
+void CMovementComponent::carry(ObjectPlace& to, const Matrix& motion, Vector3& raw, Vector3& carried) const {
+    const Vector3 moved = msr::turned(to.matrix(), {motion.rows[0][3], motion.rows[1][3], motion.rows[2][3]});
+    const Vector3 along = project(along_floor(in_air, kept_touch), moved);
+    raw = {canonical(raw.x + moved.x), canonical(raw.y + moved.y), canonical(raw.z + moved.z)};
+    carried = {canonical(carried.x + along.x), canonical(carried.y + along.y), canonical(carried.z + along.z)};
+}
+
+// On the ground, when the action says so, what goes to the side goes along the floor, and what goes up away from it.
+Vector3 CMovementComponent::project(const Vector3& along, const Vector3& moved) const {
+    static const StringId kProject("Project Displacement On Floor");
+    static const uint32_t kX = name_hash("X"), kY = name_hash("Y");
+    const CAnimationComponent& its = *animation_of(*entity);
+    if (in_air || !kept_touch.m_collider || !its.m_tree->m148) return moved;
+    NamedValues* const says = its.tag(kProject);
+    if (!says) return moved;
+    bool x = false, y = false;
+    says->get(kX, &x), says->get(kY, &y);
+    Vector3 out{moved.x, 0, moved.z};
+    if (x) out = {canonical(along.x * moved.x), canonical(along.y * moved.x), canonical(moved.z + canonical(along.z * moved.x))};
+    if (!y) return {out.x, canonical(out.y + moved.y), out.z};
+    const Vector3 up{canonical(0.0f * along.z - along.y), canonical(along.x - 0.0f * along.z), canonical(0.0f * along.y - 0.0f * along.x)};
+    return {canonical(out.x + canonical(up.x * moved.y)), canonical(out.y + canonical(up.y * moved.y)), canonical(out.z + canonical(up.z * moved.y))};
+}
+
+// An action that turns it has the say; without one it looks at once where it should.
+void CMovementComponent::turn_by_action(ObjectPlace& to, const Matrix* kept, const Matrix* ahead, Matrix& turn, Vector3& new_look) const {
+    const bool keeps = keeps_its_angles();
+    bool turns = false;
+    if (kept && (keeps || ahead)) turn = product(turn, *kept), turns = true;
+    if (!keeps && ahead) {
+        turn = product(turn, *ahead), turns = true;
+    } else if (!keeps) {
+        const Vector3 is = to.angles(), wanted = looking_angles();
+        constexpr float kSame = 0x1.0624dep-10f;     // 0.001, at 0x006C85A0
+        const auto off = [](float a, float b) { return canonical(a - kSame) > b || canonical(a + kSame) < b; };
+        if (off(wanted.x, is.x) || off(wanted.y, is.y) || off(wanted.z, is.z)) {
+            Matrix now = to.matrix();
+            now.rows[0][3] = now.rows[1][3] = now.rows[2][3] = 0;
+            turn = product(inverse(now), turn_by(wanted));   // 0x00204F44
+        } else {
+            turn = scale_matrix(1, 1, 1);
+        }
+    }
+    if (turns) new_look = {crt::lt_or_nan(product(to.matrix(), turn).rows[0][2], 0) ? -1.0f : 1.0f, 0, 0};
+    turn.rows[0][3] = turn.rows[1][3] = turn.rows[2][3] = 0;
 }
 
 void CMovementComponent::find_real_speed(float delta) {

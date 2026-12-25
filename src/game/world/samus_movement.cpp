@@ -2,6 +2,7 @@
 
 #include <bit>
 #include <cmath>
+#include <limits>
 #include <span>
 
 #include "crt/arm_float.h"
@@ -9,9 +10,11 @@
 #include "game/collision/edges.h"
 #include "game/collision/find_contact.h"
 #include "game/engine/game_clock.h"
+#include "game/graphics/animation_tree.h"
 #include "game/reflection/declare.h"
 #include "game/world/action_tags.h"
 #include "game/world/actor_class.h"
+#include "game/world/animation_component.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
 #include "game/world/level_shapes.h"
@@ -106,12 +109,15 @@ void CSamusMovement::take_step(float delta) {
     CPlayerMovement::take_step(delta);
     if (!g_level_shapes) return;
     farthest = canonical(entity->mC0 / g_clock->m_delta);
+    ask_by_stick();
     if (!is_enabled || !entity->on || !entity->in_play()) return;
     // The original counts it here (0x002C5A64), and in the function too, so it lasts half as long.
     if (float& left = through_creatures_seconds; left > 0) left = canonical(left - delta), left = left > 0 ? left : 0;
     find_rise(delta);
     count_through_creatures(delta);
-    slip_off();
+    turn_round();
+    relax_or_run();
+    const bool slipped = slip_off();
 
     StepFrame frame;
     frame.seconds = delta;
@@ -119,6 +125,11 @@ void CSamusMovement::take_step(float delta) {
     origin = frame.from.place();
     origin_angles = frame.from.angles();
     add_her_gravity(along_floor(in_air, kept_touch));
+    if (!slipped) {
+        Vector3 to_look;
+        go_by_action(delta, frame.to, frame.m60, frame.carried, frame.turn, to_look);
+        look = to_look;
+    }
     slow_in_air(delta);
     speed.y = !(fastest_down < speed.y) ? fastest_down : !(speed.y < fastest_up) ? fastest_up : speed.y;
     frame.go(entity->actor_class->scale, speed, added);
@@ -128,6 +139,123 @@ void CSamusMovement::take_step(float delta) {
     find_real_speed(delta);
     slip_off();
     end_fall();
+    fall_in_air();
+}
+
+void CSamusMovement::stop(bool starts_action) {
+    CPlayerMovement::stop(starts_action);
+    m_turns_back = false;
+}
+
+// Left out: the buttons (0x002C5160: a jump, a climb over a gap and what follows from 0x002C53B0 on), the other stick, twice down for the ball, and
+// that she stands still for a moment while she aims (her aim's +0x178).
+void CSamusMovement::ask_by_stick() {
+    constexpr float kLeast = 0x1.0624dep-10f;        // 0.001
+    constexpr int32_t kToRun = 0x3EC3EF15;           // on the ground, the sine of 22.5 degrees: steeper than that she only looks there
+    constexpr uint32_t kDownwards = 0xBF3504F3;      // minus the sine of 45 degrees
+    const StickNow now = stick_now();
+    const bool to_side = crt::lt_or_nan(0, canonical(now.x - kLeast)) || crt::lt_or_nan(canonical(now.x + kLeast), 0);
+    const Vector3 to{!to_side ? 0.0f : now.x > 0 ? 1.0f : -1.0f, 0, 0};
+    const float across = std::abs(now.x);
+    float much = to_side && now.length == 1.0f && (in_air ? across > 0 : whole(across) > kToRun) ? 1.0f : 0.0f;
+    if (std::bit_cast<uint32_t>(now.y) > kDownwards && action_has(*entity, "Crouch")) much = 0;
+    m_stick_x = now.x, m_stick_y = now.y;
+    ask_to_go(to, to_side ? &to : nullptr, much);
+}
+
+// Left out: while she holds her aim she looks there (+0x2DC, +0x2E0).
+void CSamusMovement::ask_to_go(const Vector3& to, const Vector3* to_look, float much) {
+    if (!is_enabled || !entity || !entity->on || !entity->in_play()) return;
+    way = to;
+    if (to_look && !action_has(*entity, "Hang") && !action_has(*entity, "Ignore ViewDir Change") && !action_has(*entity, "Analog Aim")) look = *to_look;
+    how_much = much;
+}
+
+// Left out: not while she holds her aim (+0x2DC).
+void CSamusMovement::turn_round() {
+    static const StringId kForced("Force Default Action"), kTweak("Tweak Turn Action");
+    static const uint32_t kRelax = name_hash("relax"), kRun = name_hash("run");
+    CAnimationComponent* const its = animation_of(*entity);
+    if (!its || !its->m_tree || action_has(*entity, "Hang") || action_has(*entity, "Ignore Turn")) return;   // FIX (A): the original reads through null
+    if (action_has(*entity, "Turn")) {
+        if (near(m_stick_x, 0, 0x1.4f8b58p-17f)) return;   // 1e-5
+        const Matrix after = product(entity->place.matrix(), its->motion_left(kMotionTurn));
+        m_turns_back = canonical(angles_of(after, entity->place.angles().z).y * m_stick_x) < 0;
+        NamedValues* const says = m_turns_back ? its->tag(kTweak) : nullptr;
+        StringId name;
+        if (says && names_action(*says, &name) && !name.empty() && its->play(name, -1.0f, 0x40 | kOnlyAfter)) m_turns_back = false;
+        return;
+    }
+    const float turned = entity->place.angles().y;
+    if (!(turned > 1.5f && look.x < 0) && !(turned < -1.5f && look.x > 0)) return;
+    bool forced = false;
+    if (NamedValues* const says = its->tag(kForced)) forced = says->get(kRelax, &forced) || says->get(kRun, &forced);
+    start_turn(forced);
+}
+
+// Left out: another one while she aims with the Grapple Beam or the like (her aim's +0x38 of kind 2 or 3), and that her gun is told (0x002AC8B8).
+bool CSamusMovement::start_turn(bool forced) {
+    static const StringId kTweak("Tweak Turn Action"), kCrouched("crouchturn"), kTurn("relaxturn");
+    CAnimationComponent& its = *animation_of(*entity);
+    if (NamedValues* const says = its.tag(kTweak)) {
+        StringId name;
+        if (!names_action(*says, &name) || name.empty() || !its.play(name, -1.0f, forced ? kOnlyAfter : 0)) return false;
+    } else if (const bool crouches = action_has(*entity, "Crouch"); crouches || !in_air) {
+        if (!its.play(crouches ? kCrouched : kTurn, -1.0f, forced ? kAgain : 0)) return false;
+    }
+    m_turns_back = false;
+    return true;
+}
+
+// Left out: her aim, which may keep "run" from being forced (its +0x17C), and which she may hold to one side while she goes to the other (+0x2DC).
+void CSamusMovement::relax_or_run() {
+    static const StringId kForced("Force Default Action"), kToRelax("To Relax"), kRunning("run");
+    static const uint32_t kRelax = name_hash("relax"), kRun = name_hash("run"), kMaintain = name_hash("Maintain Frame");
+    CAnimationComponent* const its = animation_of(*entity);
+    if (!its || !its->m_tree || in_air || action_has(*entity, "Analog Aim")) return;   // FIX (A): the original reads through null
+    const bool runs = how_much != 0;
+    bool forced = false;
+    CAnimatedNode* from = nullptr;
+    if (const ActionCall::Span* const span = its->m_tree->tag(kForced, &from); span && span->arguments) span->arguments->get(runs ? kRun : kRelax, &forced);
+    const auto turns_first = [this] {
+        if (!m_turns_back) return false;
+        const bool started = start_turn(true);
+        m_turns_back = false;
+        return started;
+    };
+    if (runs) {
+        if (forced && turns_first()) return;
+        if (action_has(*entity, "Ignore Turn")) {
+            const Matrix& now = entity->place.matrix();
+            if (crt::lt_or_nan(canonical(way.x * now.rows[0][2] + way.y * now.rows[1][2] + way.z * now.rows[2][2]), 0)) return;
+        }
+        const ActionAsked asked = to_run(forced);
+        its->play(asked.name.empty() ? kRunning : asked.name, asked.seconds, (forced ? kOnlyAfter : 0u) | (asked.keeps_seconds ? kKeepsSeconds : 0u), asked.frame, from);
+        return;
+    }
+    NamedValues* const says = its->tag(kToRelax);
+    if (!says) {
+        if (!forced || !turns_first()) its->play(its->m_default, -1.0f, forced ? kOnlyAfter : 0, 0, from);
+        return;
+    }
+    bool keeps = false;
+    StringId name;
+    says->get(kMaintain, &keeps);
+    if (!names_action(*says, &name) || turns_first()) return;
+    its->play(name, -1.0f, (forced ? kOnlyAfter : 0u) | (keeps ? kKeepsSeconds : 0u), 0, keeps ? nullptr : from);
+}
+
+void CSamusMovement::fall_in_air() {
+    static const StringId kFall("fall"), kAfterJump("jump2fall"), kTweak("Tweak Fall Action");
+    static const uint32_t kMaintain = name_hash("Maintain Frame");
+    CAnimationComponent* const its = animation_of(*entity);
+    if (!its || !its->m_tree) return;                // FIX (A): the original reads through null
+    if (in_air && !on_ground && !action_has(*entity, "Grapple")) {
+        ActionAsked asked{.name = kFall};
+        if (NamedValues* const says = its->tag(kTweak)) names_action(*says, &asked.name), says->get(kMaintain, &asked.keeps_seconds);
+        its->play_named(asked.name, asked.seconds, asked.keeps_seconds, 0, true);
+    }
+    if (canonical(speed.y + kSpeedUp) < 0 && action_has(*entity, "Jump")) its->play(kAfterJump);
 }
 
 void CSamusMovement::find_rise(float delta) {
@@ -146,26 +274,52 @@ void CSamusMovement::find_rise(float delta) {
     }
 }
 
-// Left out: what the action says of it with "Tweak Gravity", and that it doesn't count twice while the jump is held (+0x2C3).
+// Left out: the Grapple Beam's own share (0x007C3F00).
+float CSamusMovement::gravity_of_action() const {
+    static const StringId kTweak("Tweak Gravity"), kGravityIs("Gravity"), kSeconds("Min Time On Air To Apply");
+    const CAnimationComponent* const its = animation_of(*entity);
+    float pull = kHerGravity, after = 0;
+    if (NamedValues* const says = its && its->m_tree ? its->tag(kTweak) : nullptr) says->get_number(kGravityIs, &pull), says->get_number(kSeconds, &after);
+    return seconds_in_air < after ? kHerGravity : pull;
+}
+
+CSamusMovement::AirFriction CSamusMovement::air_friction() const {
+    static const StringId kTweak("Tweak Air Friction"), kFriction("Friction"), kKept("NonAffectedSpeed");
+    const CAnimationComponent* const its = animation_of(*entity);
+    AirFriction out;
+    if (!its || !its->m_tree) return out;
+    if (NamedValues* const says = its->tag(kTweak)) {
+        says->get_number(kFriction, &out.slows), says->get_number(kKept, &out.keeps);
+        return out;
+    }
+    if (action_has(*entity, "Spin Jump")) return {1, spin_x};
+    if (action_has(*entity, "Grapple")) return {0, std::numeric_limits<float>::max()};
+    if (its->m_tree->plays("impact", false)) return {1, air_run_x};
+    return out;
+}
+
+// Left out: that it doesn't count twice while the jump is held (+0x2C3).
 void CSamusMovement::add_her_gravity(const Vector3& along) {
     if (is_flying() || action_has(*entity, "Hang")) return;
     if (!falls()) {
         speed.y = 0;
         return;
     }
-    const float pull = speed.y > 0 ? canonical(rise * kHerGravity) : kHerGravity;
+    float pull = gravity_of_action();
+    if (speed.y > 0 && !action_has(*entity, "Grapple")) pull = canonical(rise * pull);
     Vector3 down = times(kDown, pull);
     if (on_ground) lose(down, along, canonical(dot(along, down)));   // so she doesn't slide down a slope
     added = plus(added, down);
 }
 
-// Without a way asked for. Left out: what the actions say of it, "Tweak Air Friction" among them.
+// Without a way asked for.
 void CSamusMovement::slow_in_air(float delta) {
     if (!in_air || !near(how_much, 0, 0x1.4f8b58p-17f)) return;   // 1e-5
-    const float fast = std::abs(speed.x);
-    if (whole(fast) <= kHardly) return;
-    const float lost = canonical(delta * 10.0f), share = lost >= 1.0f ? 1.0f : lost;
-    speed.x = canonical(sign(speed.x) * canonical(canonical(1.0f - share) * fast));
+    const AirFriction its = air_friction();
+    const float more = canonical(std::abs(speed.x) - its.keeps);
+    if (whole(more) <= kHardly) return;
+    const float lost = canonical(delta * its.slows), share = lost >= 1.0f ? 1.0f : lost;
+    speed.x = canonical(sign(speed.x) * canonical(its.keeps + canonical(canonical(1.0f - share) * more)));
 }
 
 void CSamusMovement::move_through_level(StepFrame& frame) {
@@ -206,10 +360,18 @@ void CSamusMovement::find_ground_height(StepFrame& frame) {
     frame.to.put_at(place);
 }
 
-// Left out: that she falls on as fast as she ran, by the names of the actions "run" and "relax".
-void CSamusMovement::slip_off() {
-    if (!(m1B4 > 0) && (!was_on_ground || on_ground)) return;
-    if (!is_over_gap() || action_has(*entity, "Hang")) return;
+// Past an edge without a gap she goes on falling a little to that side.
+bool CSamusMovement::slip_off() {
+    if (!(m1B4 > 0) && (!was_on_ground || on_ground)) return false;
+    if (!is_over_gap()) {
+        const CAnimationComponent* const its = animation_of(*entity);
+        const bool runs = its && its->m_tree && its->m_tree->plays("run", false);
+        if (!runs && !(its && its->m_tree && its->m_tree->plays("relax", false))) return false;
+        speed.x = canonical(sign(real_speed.x) * (whole(how_much) > whole(0.5f) && runs ? running_fall_x : air_walk_x));
+        m220 = 0.2f;
+        return false;
+    }
+    if (action_has(*entity, "Hang")) return false;
     constexpr float kSeconds = 0.6f, kFastest = -300.0f;
     if (!(m1B4 > 0)) m220 = m1B4 = kSeconds;
     speed.x = canonical(sign(way.x) * 50.0f);
@@ -217,6 +379,7 @@ void CSamusMovement::slip_off() {
     if (on_ground) on_ground = false, ground_changed();
     leave_ground();
     seconds_in_air = canonical(late_jump + 0x1p-23f);   // too late for a jump
+    return true;
 }
 
 // She has just left the ground, and as far off as she is wide there is more of it, at the same height, on which she could stand.
@@ -303,7 +466,7 @@ bool CSamusMovement::touched(const Touch& touch, const MoveRound& round) {
     if ((round.m_touches.size() == 1 && is_at_end(touch, middle, half)) || is_past_edge(touch, round, middle, half)) {
         // Only the corner of something: it doesn't take what she has of speed, but for what gravity didn't bring in this step.
         if (toward.y < 0 || toward.x * motion.m_speed.x > 0) {
-            const float more = canonical(into - canonical(kHerGravity * motion.m_seconds));
+            const float more = canonical(into - canonical(gravity_of_action() * motion.m_seconds));
             state.m_speed.y = canonical(state.m_speed.y - canonical(toward.y * (more < 0 ? 0 : more)));
         }
     } else {
@@ -435,12 +598,21 @@ void CSamusMovement::turned_on() {
     use_collider(usual);
 }
 
+ActionAsked CSamusMovement::fall_end() const {
+    static const StringId kTweak("Tweak Fall End Action"), kNames[2][2] = {{StringId("fallend"), StringId("fallend2run")}, {StringId("spinfallend"), StringId("spinfallend2run")}};
+    if (const CAnimationComponent* const its = animation_of(*entity); its && its->tag(kTweak)) return CPlayerMovement::fall_end();
+    ActionAsked asked;
+    asked.name = kNames[action_has(*entity, "Spin Jump")][how_much > 0];
+    return asked;
+}
+
 void CSamusMovement::fall_ended() {
     speed = {0, 0, 0};
     if (in_air) in_air = false, air_changed();
     m220 = 0;
     rise = usual_rise;
     other_rise_seconds = -1;
+    m_turns_back = false;
 }
 
 // Left out: the sound and the dust (from 0x002CC6F8).

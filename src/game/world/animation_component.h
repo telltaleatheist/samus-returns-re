@@ -38,6 +38,7 @@ class CAnimationComponent : public CComponent {
     void prepare() override;                                         // finds who hears of them. @ 0x003515D8
     void pre_begin_play() override;                                  // @ 0x00351470
     void step(float delta) override;                                 // @ 0x0035410C
+    void turned(const Vector3& angles) override;                     // what was left of a motion is gone. Inline at 0x001D73A0
     int32_t call(FunctionCall& given) override;                      // @ 0x003542C4
 
     void set_action(MemoryStream& given);                            // "SetAction". @ 0x00354504
@@ -68,6 +69,7 @@ class CAnimationComponent : public CComponent {
     Matrix motion(float at, float seconds, const Action* action, bool own_speed, bool tweaked, uint32_t parts) const;
     // The same from where the action that moves it is, for the node that does. @ 0x005B4078
     Matrix motion_ahead(float seconds, bool own_speed, bool tweaked, uint32_t parts) const;
+    Matrix motion_left(uint32_t parts) const;                        // of that action to its end, in the action's own seconds. @ 0x005B4248
     void keep_motion(const Action& stopped);                         // what is left of it when it is cut short. @ 0x00353B58
     void forget_motion();                                            // @ 0x00163DE0
 

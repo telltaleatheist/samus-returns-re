@@ -1,9 +1,13 @@
 #include "game/world/player_movement.h"
 
+#include <cmath>
+
 #include "crt/arm_float.h"
 #include "game/collision/collider.h"
 #include "game/reflection/declare.h"
+#include "game/world/animation_component.h"
 #include "game/world/collision_component.h"
+#include "game/world/entity.h"
 #include "game/world/level_shapes.h"
 
 namespace msr::game {
@@ -46,11 +50,19 @@ void CPlayerMovement::take_step(float delta) {
     if (g_level_shapes && m220 > 0) m220 = canonical(m220 - delta), m220 = 0 < m220 ? m220 : 0;
 }
 
-// Left out: its interpolation part is told (+0x50), and with `starts_action` "relax" starts (0x0035153C).
+// Left out: its interpolation part is told (+0x50).
 void CPlayerMovement::stop(bool starts_action) {
     CCharacterMovement::stop(starts_action);
     m220 = 0;
+    m_stick_x = m_stick_y = 0;
     free_stick();
+    if (CAnimationComponent* const its = animation_of(*entity); starts_action && its) its->set_default(StringId("relax"));
+}
+
+StickNow CPlayerMovement::stick_now() const {
+    if (m_stick_is_forced) return {m_stick.x, m_stick.y, canonical(std::sqrt(m_stick.x * m_stick.x + m_stick.y * m_stick.y))};
+    const auto* const its = dynamic_cast<const PlayerStick*>(entity->way(Way::kInput));
+    return its ? its->stick() : StickNow{};
 }
 
 void CPlayerMovement::use_collider(Collider* to) {

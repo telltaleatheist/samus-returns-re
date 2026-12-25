@@ -17,8 +17,10 @@ class CSamusMovement : public CPlayerMovement {
     CSamusMovement();                                                // @ 0x002CCC88
     void start() override;                                           // @ 0x002C4294
     void take_step(float delta) override;                            // @ 0x002C6478
+    void stop(bool starts_action) override;                          // @ 0x002C4E7C
     void air_changed() override;                                     // @ 0x002C7110
     void ground_changed() override;                                  // in the air she has a shorter collider. @ 0x002CA39C
+    ActionAsked fall_end() const override;                           // she runs on, or she spun. @ 0x002CA3FC
     void fall_ended() override;                                      // @ 0x002C8E48
     void let_run(bool on) override { may_run = on; }                 // @ 0x002C5704
     void choose_hittable() override;                                 // @ 0x002CA9B4
@@ -56,19 +58,36 @@ class CSamusMovement : public CPlayerMovement {
     float air_walk_x = 300;                          // +0x294
     // +0x298 not kept, 41 bytes: what hears the buttons
     bool may_run = true;                             // +0x2C1
-    // +0x2C2 not kept, 126 bytes: what the stick and jumps need
+    // +0x2C2 not kept, 74 bytes: what the aim and jumps need
+    bool m_turns_back = false;                       // +0x30C, the action that turns her was for the other side than the stick is now
+    // +0x30D not kept, 51 bytes: what the aim and jumps need
     StringId m_hit_at;                               // +0x340, the name of her collider that can be hit now
     // +0x344 not kept, 68 bytes: what the stick and jumps need
     StringId oil_effect{"actors/characters/morphball/fx/oilimpact.bcptl"};   // +0x388
     // +0x38C not kept, 2136 bytes: her states and contacts with creatures
 
  private:
+    void ask_by_stick();                                             // @ 0x002C50B8
+    // The way she is asked to go. An action may keep her looking where she does. vtable +0xC8. @ 0x002C7A18
+    void ask_to_go(const Vector3& way, const Vector3* look, float how_much);
+    void turn_round();                                               // @ 0x002C4AD4
+    bool start_turn(bool forced);                                    // false when no action starts for it. @ 0x002C571C
+    void relax_or_run();                                             // @ 0x002C89AC
+    // In the air she plays "fall", or what her action names for it, and after a jump "jump2fall" once she goes down. Her usual state's, at
+    // +0x754 in the original, whose table (0x006D4350) has it at +0x18. @ 0x0036E7F4
+    void fall_in_air();
     void find_rise(float delta);                                     // @ 0x002CA810
     void add_her_gravity(const Vector3& along);                      // @ 0x002C4F0C
-    void slow_in_air(float delta);                                   // @ 0x002C6E24, 0x005AA040
+    void slow_in_air(float delta);                                   // @ 0x002C6E24
+    float gravity_of_action() const;                                 // @ 0x005A9F44
+    // How fast she loses speed to the sides in the air, and the speed she keeps.
+    struct AirFriction {
+        float slows = 10, keeps = 0;
+    };
+    AirFriction air_friction() const;                                // @ 0x005AA040
     void move_through_level(StepFrame& frame);                       // vtable +0x108. @ 0x002C718C
     void find_ground_height(StepFrame& frame);                       // vtable +0x98. @ 0x00329E08
-    void slip_off();                                                 // @ 0x002C9DC0
+    bool slip_off();                                                 // into a gap. @ 0x002C9DC0
     bool is_over_gap();                                              // @ 0x002DE6F4
     bool is_past_edge(const Touch& touch, const MoveRound& round, const Vector2& middle, const Vector2& half) const;   // @ 0x002DE15C
     bool stand_up(const Touch& found, const MoveRound& round, Collider& usual, float taller);   // inline at 0x002CB08C

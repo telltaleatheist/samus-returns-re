@@ -4,9 +4,12 @@
 #include <cstdint>
 
 #include "game/collision/contact.h"
+#include "game/math/matrix.h"
 #include "game/world/component.h"
 
 namespace msr::game {
+
+struct ObjectPlace;
 
 // vtable 0x006DC3D8
 class CCharClassMovementComponent : public CCharClassComponent {
@@ -45,12 +48,14 @@ class CMovementComponent : public CComponent {
     virtual void take_step(float delta);                             // vtable +0xC4. @ 0x00344458
     virtual void stop(bool starts_action);                           // vtable +0xCC. @ 0x00344020
     virtual void ask_for(const Vector3* way, const Vector3* look, const float* how_much);   // vtable +0xD0. @ 0x00344EA8
+    // The angles with which it looks that way, vtable +0xE4. @ 0x001EF53C
+    virtual Vector3 looking_angles() const;
     virtual void keep_ground(const Touch& touch) { ground = touch; }   // vtable +0xE0. @ 0x00344684
 
     void keep_touch(const Touch& given);                             // vtable +0xDC. @ 0x003448D0
     void start_over_from_here();                                     // vtable +0xB0. @ 0x00343FD4
     bool goes_through_all() const;                                   // vtable +0x80. @ 0x0034440C
-    bool keeps_its_angles() const;                                   // vtable +0x94. @ 0x005B26D4
+    virtual bool keeps_its_angles() const;                                 // vtable +0x94. @ 0x005B26D4
     float motion_speed() const;                                      // vtable +0xAC. @ 0x005B25E4
     bool is_flying() const;                                          // @ 0x005B2808
     void set_speed(const Vector3& to);                               // @ 0x00203F04
@@ -60,6 +65,9 @@ class CMovementComponent : public CComponent {
     // Along the floor of that contact; to the right in the air or without one. @ 0x0034520C
     static Vector3 along_floor(bool in_air, const Touch& floor);
     void find_real_speed(float delta);                               // from where it was. @ 0x002CA688
+    // How the action at play carries it in this step, and what is left of one that was cut short: the way as it is, the way along the floor, the
+    // turn, and the side to which it looks after it. @ 0x00344EFC
+    void go_by_action(float delta, ObjectPlace& to, Vector3& raw, Vector3& carried, Matrix& turn, Vector3& new_look) const;
 
     // Left out, as what they need isn't ported: taking over from another entity's (+0x34, +0x3C), events (+0x74, 0x00344918), the ground's
     // height (+0x98), a place corrected by the model's height (+0x9C), and starting an action for a way (+0xC8, 0x003446C8).
@@ -97,6 +105,11 @@ class CMovementComponent : public CComponent {
     // +0x15C not kept, 28 bytes: not known, and set by stop()
 
     const CCharClassMovementComponent& settings_of_it() const;   // ours alone; the plain ones when its file's aren't ported
+
+ private:
+    void carry(ObjectPlace& to, const Matrix& motion, Vector3& raw, Vector3& carried) const;   // @ 0x00345384
+    Vector3 project(const Vector3& along, const Vector3& moved) const;                         // @ 0x00345A24, 0x00345B2C
+    void turn_by_action(ObjectPlace& to, const Matrix* kept, const Matrix* ahead, Matrix& turn, Vector3& new_look) const;   // @ 0x00345634
 };
 
 }  // namespace msr::game

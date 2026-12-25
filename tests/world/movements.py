@@ -31,9 +31,9 @@ CALLS = {b"fSpeed": 0x34643C, b"GravityEnabled": 0x346444, b"IsOnAir": 0x346448,
          b"SetSpecificNavigationParameters": 0x346828, b"DirX": 0x346838, b"ViewDirX": 0x34683C, b"PosX": 0x346840, b"AngY": 0x346844}     # where each name is
 TOLD_ALONE, ASKED_ALONE = (b"fSpeed", b"InitialAng", b"SetSpecificNavigationParameters"), (b"IsOnAir", b"CurrentPos", b"PosX", b"AngY")
 SAMUS = 2                                                       # which of the three a character is: 0 any, 1 a player's
-# Left out of her step: the buttons and the stick, turning, running and relaxing, walls, crouching; the way to a ledge and its hanging; what is under her;
+# Left out of her step: turning, running and relaxing (samus_walks.py has them), in the air to the side, walls, crouching; the way to a ledge and its hanging; what is under her;
 # creatures that own a collider; her gun; the action she starts.
-NOT_HERS = (0x2C50B8, 0x2C8418, 0x2C4AD4, 0x2C89AC, 0x2C5E70, 0x2C8230, 0x2C984C, 0x36EAE8, 0x2C8EF4, 0x2DD420, 0x2DDD08, 0x2DD7F4, 0x1E1FF8, 0x1BECA4, 0x1EB828,
+NOT_HERS = (0x2C8418, 0x2C4AD4, 0x2C89AC, 0x2C5E70, 0x2C8230, 0x2C984C, 0x2C6C1C, 0x36EAE8, 0x2C8EF4, 0x2DD420, 0x2DDD08, 0x2DD7F4, 0x1E1FF8, 0x1BECA4, 0x1EB828,
             0x12091C, 0x1208D4, 0x2A8AFC)
 ZERO = (0.0, 0.0, 0.0)
 LEVEL = (1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
@@ -56,7 +56,7 @@ def as_she_looks():
 for at, its in ((STAND_IN, lambda: 0), (LANDED, land), (0x344EFC, as_she_looks), (0x1BEDB4, lambda: guest.allocate(guest.arg(0))),
                  *((each, lambda: 0) for each in NOT_HERS), (0x1D1534, lambda: 1), (0x1ED054, lambda: 0), *((each, lambda: 0) for each in TAGS)):
     guest.CALLED[at] = its
-    uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
+    guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
 
 # The table's +0xF4 as a class without exceptions would have it. It is told (this, touch, all touches, options, motion, step, state); 0x32B3FC wants
 # (touch, ., options, motion, step, state, what crushed this).
@@ -114,6 +114,7 @@ class Original(moves.Original):
         uc.mem_write(game, bytes(0x1900))
         guest.put(finds.THE_GAME, game)
         guest.put(game + 0x318, self.at)
+        put_floats(game + 0x1860, 1)                              # the game has gone on for a while: her aim (+0x178) was long ago
         for collider in self.colliders if not in_use else ():
             guest.call(0x1B44D4, self.space(0), collider)
         if in_use:
@@ -138,14 +139,16 @@ class Original(moves.Original):
         landed = 0
         friction, motion, interval, scale, greatest = numbers
         guest.put(STEP_COUNT, 1)
-        sizes = dict(entity=0x1C8, action=0x40, kind=0x100, part=0x38, its_part=0x54, colliding=0x94, moving=0xBE4 if player == SAMUS else 0x244, frame=0x114, vector=0x40)
+        sizes = dict(entity=0x1C8, action=0x40, kind=0x100, part=0x38, its_part=0x54, colliding=0x94, moving=0xBE4 if player == SAMUS else 0x244, frame=0x114, vector=0x40, stick=0xC40, aim=0x200)
         for each, size in sizes.items():
-            setattr(self, each, guest.allocate(size))
-            uc.mem_write(getattr(self, each), bytes(size))
+            setattr(self, each, self.room(each, size))
         guest.put(self.entity + 0x5C, self.kind, self.at)
         guest.put(self.entity + 0x148, self.moving)
         guest.put(self.entity + 0x15C, self.action)
         guest.put(self.entity + 0x1A0, self.colliding)
+        if player == SAMUS:
+            guest.put(self.entity + 0x13C, self.stick)
+            guest.put(self.entity + 0x1A8, self.aim)
         put_floats(self.entity + 0x64, *LEVEL, 0, 0, 0, scale, scale, scale)
         guest.put(self.entity + 0xBC, 3)
         put_floats(self.entity + 0xC0, greatest)
@@ -157,6 +160,8 @@ class Original(moves.Original):
         guest.call(0x361D58, self.colliding)
         guest.call((0x32BEC8, 0x2DEF1C, 0x2CCC88)[player], self.moving)
         put_floats(self.kind + 0xF4, scale)
+        if player == SAMUS:
+            put_floats(self.moving + 0x28C, 600)     # its constructor doesn't set it; this is what the property is by default
         guest.put(self.moving, self.tables(player))
         for at, part in ((self.colliding, self.its_part), (self.moving, self.part)):
             guest.put(at + 8, self.entity)
@@ -168,6 +173,11 @@ class Original(moves.Original):
         guest.call(0x35E1A0, self.colliding)
         self.player = player
         self.its(0x18)
+
+    def room(self, _what, size):
+        at = guest.allocate(size)
+        uc.mem_write(at, bytes(size))
+        return at
 
     def its(self, slot, *arguments):
         guest.call(word(word(self.moving) + slot), self.moving, *arguments)
@@ -217,6 +227,8 @@ class Original(moves.Original):
             found["steps"] += 1
             found["on ground"] += byte(self.moving + 0x1B0)
             found["in the air"] += byte(self.moving + 0x81)
+        elif what == "S":
+            put_floats(self.stick + 0xBA4, *numbers)
         elif what == "r":
             put_floats(self.moving + 0x264, *numbers[:5])
             put_floats(self.moving + 0x84, numbers[5])
@@ -316,7 +328,7 @@ class Original(moves.Original):
         if self.player:
             lines.append(f"player {name_of(word(at + 0x240))}" + bits(byte(at + 0x214), *words(at + 0x218, 3), landed))
         if self.player == SAMUS:
-            lines.append("samus" + bits(*words(at + 0x264, 5), word(at + 0x84), byte(at + 0x11C)))
+            lines.append("samus" + bits(*words(at + 0x264, 5), word(at + 0x84), byte(at + 0x11C), *words(at + 0x1F4, 2), byte(at + 0x30C)))
         lines += [self.touched("kept", at + 0xA0), self.touched("ground", at + 0xD8), self.touched("smart", at + 0x178)]
         crushed = [words(each, 2) for each in space.rows(at + 0x1DC, 8)]
         found["crushing"] += len(crushed)
@@ -333,6 +345,8 @@ class Original(moves.Original):
 
 
 class Both:
+    without = ()                                                # what lines that aren't compared begin with
+
     def __init__(self, walls, in_use):
         self.original, self.count = Original(walls, in_use), 0
         ours.stdin.write(struct.pack("<3I", ord("l"), len(walls), in_use) + walls)
@@ -346,6 +360,7 @@ class Both:
         if len(length) != 4:
             raise SystemExit(f"our program stopped with {ours.wait()}")
         got = ours.stdout.read(struct.unpack("<I", length)[0]).decode("latin-1").split("\n")[:-1]
+        got, wanted = ([each for each in lines if not each.startswith(self.without)] for lines in (got, wanted))
         if got != wanted:
             pair = next(((w, g) for w, g in zip(wanted, got) if w != g), (len(wanted), len(got)))
             raise SystemExit(f"step {self.count} ({what}):\n  the original: {pair[0]!s:.600}\n  ours:         {pair[1]!s:.600}")
@@ -544,6 +559,10 @@ def dropped(walls, place, steps=40, speed=ZERO, data=None, in_use=False, scale=1
     return both
 
 
+def stick(x, length=1, y=0):
+    return floats(x, y, length)
+
+
 def jumps(rng):
     def change(both, step):
         if step % 9 == 2:
@@ -569,6 +588,7 @@ def samus_falls(rng):
         for speed in (90, -300, 600):
             def pushed(both, step):
                 if byte(both.original.moving + 0x1B0):
+                    both.do("S", more=stick(1, 0.5))
                     both.do("w", 1, 0, floats(1, 0, 0, 1, 0, 0, 0, 0, 0, 0, rng.choice((0.1, 0.5))))
                     both.do("v", more=floats(speed, 1, 0))
             dropped(gap, (-math.copysign(wide / 2 + 60, speed), 100, 0), 30, change=pushed)
@@ -614,6 +634,7 @@ def samus_falls(rng):
             both.do("r", more=floats(*(rng.uniform(0, 4) for _ in range(2)), rng.choice((-1, 0.1, 0.5)), rng.choice((-1, 0, 9)), rng.choice((-1, 0, 9)), rng.choice((0, 0.2))))
             both.do("v", more=floats(rng.uniform(-900, 900), rng.choice((0, 900, 1700)), 0))
         if step % 7 == 6:
+            both.do("S", more=stick(rng.choice((-1, 0.0005, 0, 0.7, 1)), rng.choice((1, 1, 0.99))))
             both.do("w", rng.random() < 0.8, 0, floats(rng.choice((-1, 1)), 0, 0, 1, 0, 0, rng.choice((0, 1)), 0, 0, 0, rng.choice((0, 0.3))))
     walls = [a_box(b"wall_%d" % i, b"GENERIC", rng.uniform(50, 200), rng.uniform(100, 900), rng.uniform(-1500, 1500), rng.uniform(-100, 500)) for i in range(8)]
     for scale in (1, 1.25, 1, 1):

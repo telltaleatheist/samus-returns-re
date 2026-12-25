@@ -189,7 +189,9 @@ Moved move(const MoveOptions& options, const Motion& motion, MoveState* kept, Mo
     state.m_seconds_left = motion.m_seconds;
 
     for (; state.m_round < options.m_rounds; ++state.m_round) {
-        if (hardly_any(state.m_carried_speed, 0.001f) && hardly_any(state.m_way_speed, 0.001f)) {
+        // 0x00543718: the carried speed's z isn't looked at.
+        const Vector3 carried{state.m_carried_speed.x, state.m_carried_speed.y, 0};
+        if (hardly_any(carried, 0.001f) && hardly_any(state.m_way_speed, 0.001f)) {
             state.m_carried_speed = state.m_way_speed = kNothing;
             ++state.m_round;
             break;
