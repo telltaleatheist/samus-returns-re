@@ -7,6 +7,7 @@
 
 #include "crt/arm_float.h"
 #include "game/base/string.h"
+#include "game/collision/shape_tests.h"
 #include "game/engine/blackboard.h"
 #include "game/world/level_shapes.h"
 #include "game/world/sub_areas.h"
@@ -43,19 +44,23 @@ void say_collider(const Collider& c) {
 }
 
 // Writes down what it is told, and answers as the test says: two bits for each, over and over.
-class Told : public TouchListener {
+class Told : public TouchListener, public ShapeListener {
  public:
     explicit Told(uint32_t answers) : answers_(answers) {}
     uint32_t touched(const Touch& touch) override {
-        const Contact& c = touch.m_contact;
         said += std::string("touched ") + touch.m_collider->m_name.c_str();
-        say(touch.m_edge);
+        return answer(touch.m_edge, touch.m_contact, touch.m_surface);
+    }
+    uint32_t touched(uint32_t edge, const Contact& contact) override { return said += "met", answer(edge, contact); }
+
+ private:
+    uint32_t answer(uint32_t edge, const Contact& c, auto... more) {
+        say(edge);
         for (const Vector3& v : {c.m_at, c.m_toward, c.m_normal}) say(v.x, v.y, v.z);
-        say(c.m_share, c.m_says, touch.m_surface), said += "\n";
+        say(c.m_share, c.m_says, more...), said += "\n";
         return answers_ >> 2 * (count_++ % 16) & 3;
     }
 
- private:
     uint32_t answers_, count_ = 0;
 };
 
@@ -127,6 +132,15 @@ int main() {
                 said.clear();
                 const bool touches = level->m_space.test_line(step.a, line, step.which ? &told : nullptr);
                 said += touches ? "yes\n" : "no\n";
+                break;
+            }
+            case 'h': if (auto* const polygons = dynamic_cast<PolygonsShape*>(c->m_shape.get())) polygons->m_solid = step.a != 0; continue;
+            case 'y': {                                           // two colliders' shapes at two places, the second is a's; b as with 'z'
+                const Matrix place = read_one<Matrix>(), other_place = read_one<Matrix>();
+                Told told(read_one<uint32_t>());
+                said.clear();
+                const uint32_t answer = test_shapes(c->m_shape.get(), place, all[step.a]->m_shape.get(), other_place, step.b & 4 ? &told : nullptr, step.b & 3);
+                said += std::to_string(answer) + "\n";
                 break;
             }
             case 'z': {                                           // a collider's shape at a place; b: whether anyone is told, the flags, their answers

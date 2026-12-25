@@ -25,8 +25,12 @@ class ForCollider : public ShapeListener {
     ForCollider(Collider& collider, TouchListener* listener) : collider_(collider), listener_(listener) {}
     uint32_t touched(uint32_t edge, const Contact& contact) override {   // @ 0x0054587C
         Touch touch{&collider_, edge, contact};
-        if (collider_.m_shape->kind() == ShapeKind::kPolygons && (contact.m_says & Contact::kEdge))   // 0x005CE14C
-            touch.m_surface = static_cast<uint8_t>(static_cast<const PolygonsShape&>(*collider_.m_shape).m_polygons.begin()[edge >> 16].m_corners.begin()[edge & 0xFFFF].m_surface);
+        if (collider_.m_shape->kind() == ShapeKind::kPolygons && (contact.m_says & Contact::kEdge)) {   // 0x005CE14C
+            // FIX (A): of two polygon shapes the edge may be the asker's, and the original looks for it here even so, outside the lists
+            const auto& polygons = static_cast<const PolygonsShape&>(*collider_.m_shape).m_polygons;
+            const uint32_t number = edge >> 16, corner = edge & 0xFFFF;
+            if (number < polygons.size() && corner < polygons.begin()[number].m_corners.size()) touch.m_surface = static_cast<uint8_t>(polygons.begin()[number].m_corners.begin()[corner].m_surface);
+        }
         touch.m_contact.m_says |= Contact::kColliders;
         return listener_->touched(touch);
     }

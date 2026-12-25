@@ -44,7 +44,7 @@ inline void say_shape(const Shape* shape) {
         say(s->m_middle.x, s->m_middle.y, s->m_across.x, s->m_across.y, s->m_up.x, s->m_up.y, s->m_size.x, s->m_size.y, s->m_angle, s->m68);
     said += "\n";
     if (const auto* s = dynamic_cast<const PolygonsShape*>(shape)) {
-        said += "polygons", say_bounds(s->m_bounds), say(s->m_bounds_are_old, s->m_has_nodes, s->m8C), said += "\n";
+        said += "polygons", say_bounds(s->m_bounds), say(s->m_bounds_are_old, s->m_has_nodes, s->m_solid), said += "\n";
         for (const Polygon& p : s->m_polygons) {
             said += "polygon", say(p.m18, p.m_closed, p.m_bounds_are_old), say_bounds(p.m_bounds);
             for (const Polygon::Corner& c : p.m_corners) say(c.at.x, c.at.y, c.m_surface);

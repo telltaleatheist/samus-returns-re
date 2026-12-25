@@ -68,7 +68,7 @@ A collider keeps the box around it (0x1ECE90) and whether it is old (+0x8E). Add
 
 ## How things are tested: the map
 
-The line is ported, and circles, boxes and lines against each other; the rest isn't. Sizes are in bytes, from `docs/port-inventory.tsv`.
+The line is ported, and circles, boxes, lines and polygons against each other; the rest isn't. Sizes are in bytes, from `docs/port-inventory.tsv`.
 
 **A shape against the space: 0x1BD84C (1088)**, called by 43 functions (creatures, bosses, what Samus does). It takes the space, layers, a shape, its place, someone to tell (or none) and flags.
 It puts a box around the shape, goes along the tree, and for each collider that is on (+0x8A), shares a layer and isn't the shape itself, tests the pair. Then it does the same with the plain
@@ -131,6 +131,14 @@ What to know about two shapes (`src/game/collision/shape_tests.cpp`):
   a circle, the box's side and away from the circle; with two circles, toward the first one's middle and away from the second's, but if they only just touch, from the first to the second
   and back; with two boxes, up or down and sideways, by which of them reaches further.
 - A line shorter than 0.001 both ways touches nothing.
+- **With polygons** (`src/game/collision/polygon_tests.cpp`) each edge is tested as a line, in the order of the tree or of the lists, and every contact says which edge it is with. Its first
+  direction is the edge's left and its second the other shape's, as above. For a line against polygons that holds only with a tree; without one they are the other way round.
+- An edge that is wholly inside a circle is told of as inside it. If no edge is touched and the polygons are solid (+0x8C, which no file sets), the other's middle is looked for inside them
+  (0x213240): a line goes from it up and to the right for 100,000 each way, and the nearest edge it crosses says by its side whether the point is inside. A corner within 0.001 counts too. The
+  contact then has no edge and no directions, though it claims to have them.
+- **Two polygon shapes** are tested edge by edge without the tree (0x208FB8). Then, solid or not, whether the first corner of one is inside the other, even if edges cross and enough is known.
+  The contacts come out in the wrong place unless both shapes stand in one: the sums are done where the second is, and the first's place is added.
+- With two polygon shapes in a space, the edge is the asker's, but what it is made of is looked up in the collider's list (0x5CE14C).
 - A pair that isn't ported is named in the log once and counts as not touching.
 
 **Ways for creatures to walk** are worked out from the walls while the game runs: 0x53C2AC and what only it calls, most of 0x53B994 to 0x541914 (25 KB) and of 0x5CDD88 to 0x5DE218 (55 KB). It has a
@@ -144,7 +152,7 @@ Sizes are of what no earlier story has.
 |---|---|---|---|
 | 1 | a line against the space and against every kind of shape: 0x20B438 | 10.4 | written |
 | 2 | a shape against the space, the choice by pair, and lines, circles and boxes among themselves: 0x1BD84C, 0x1ECC44, 0x1FBB34 | 14.3, of which 3.5 is the swapping | written |
-| 3 | polygons with lines, circles, boxes and polygons, and a point inside: what a wall needs, with lines against lines | 10.5 | 8 |
+| 3 | polygons with lines, circles, boxes and polygons, and a point inside: what a wall needs, with lines against lines | 10.5 | written |
 | 4 | capsules with everything, polygons included | 7.5 | 5 |
 | 5 | turned boxes with everything | 10.9 | 8 |
 | 6 | who is told: the nearest contact (0x1E527C, 0x208DF4, 0x541FE4), moving a thing until it meets something (0x1F2B28), two things' colliders (0x1F3480), a line between two points (0x158E4C) | 4.8 at most | 5 |
@@ -154,7 +162,7 @@ level files have 23.
 
 ## What isn't ported
 
-- The tests above with polygons, capsules and turned boxes, but for a line against them.
+- The tests above with capsules and turned boxes, but for a line against them.
 - Shapes made of others: always empty here, since no file can give one, so their box (0x5DBF4C) and scaling (0x542B4C) have nothing to do.
 - Not compared with the original: choosing walls with a blackboard to keep their name in (the third argument of 0x178FCC).
 
@@ -163,4 +171,5 @@ kind of shape at three places each, and the shapes scaled and copied. `collision
 spaces' lists, groups and trees are the original's after each step. `lines_in_space`: 7,200 lines in drawn spaces with every
 kind of shape, many of them exactly at corners, ends and sides, of no length or not a number; every contact told, in its order, is the original's. `lines_in_levels`: 1,500 through the walls of
 five of the cartridge's levels. `shapes_in_space`: 6,000 circles, boxes and lines among others of their kind, with corners, sides and middles put exactly or nearly onto each other, some of
-no size or not a number, with each flag.
+no size or not a number, with each flag. `shapes_and_polygons`: 6,000 more with polygons among them, of one corner to nine, open and closed, solid and not, with a tree and without; half of them two
+at a time without a space (0x1FBB34). `shapes_in_levels`: 1,000 of the cartridge's circles and boxes in the walls of five of its levels, made solid.

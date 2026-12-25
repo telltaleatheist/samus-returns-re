@@ -5,6 +5,7 @@
 #include <utility>
 
 #include "game/collision/plane.h"
+#include "game/collision/polygon_tests.h"
 
 namespace msr::game {
 using namespace plane;
@@ -56,8 +57,9 @@ struct Pair {
     uint32_t kinds;                                  // the two added up, which no other pair here comes to
     ShapeKind leads;                                 // the kind that has to come first
     enum { kFirst, kSecond } still;
-    Sums sums;                                       // null for one that isn't ported, and then its name
-    const char* name = nullptr;
+    Sums sums;
+    decltype(&polygons_meet_circle) with_polygons = nullptr;   // instead of sums, for polygons and another
+    const char* name = nullptr;                      // of one that isn't ported and has neither
 };
 constexpr Pair kPairs[] = {
     {both(ShapeKind::kSegment, ShapeKind::kCircle), ShapeKind::kSegment, Pair::kFirst, segment_circle},
@@ -65,19 +67,19 @@ constexpr Pair kPairs[] = {
     {both(ShapeKind::kBox, ShapeKind::kSegment), ShapeKind::kBox, Pair::kSecond, box_segment},
     {both(ShapeKind::kBox, ShapeKind::kCircle), ShapeKind::kBox, Pair::kFirst, box_circle},
     {both(ShapeKind::kBox, ShapeKind::kBox), ShapeKind::kBox, Pair::kSecond, box_box},
-    {both(ShapeKind::kCapsule, ShapeKind::kSegment), ShapeKind::kCapsule, {}, nullptr, "a capsule and a line"},              // 0x001FD7E8
-    {both(ShapeKind::kCircle, ShapeKind::kCapsule), ShapeKind::kCircle, {}, nullptr, "a circle and a capsule"},              // 0x001FD5B8
-    {both(ShapeKind::kBox, ShapeKind::kCapsule), ShapeKind::kBox, {}, nullptr, "a box and a capsule"},                       // 0x001FCE60
-    {both(ShapeKind::kPolygons, ShapeKind::kSegment), ShapeKind::kPolygons, {}, nullptr, "polygons and a line"},             // 0x001FDD74
-    {both(ShapeKind::kPolygons, ShapeKind::kCircle), ShapeKind::kPolygons, {}, nullptr, "polygons and a circle"},            // 0x001FDAA8
-    {both(ShapeKind::kPolygons, ShapeKind::kBox), ShapeKind::kPolygons, {}, nullptr, "polygons and a box"},                  // 0x001FD908
-    {both(ShapeKind::kPolygons, ShapeKind::kCapsule), ShapeKind::kPolygons, {}, nullptr, "polygons and a capsule"},          // 0x001FDC08
-    {both(ShapeKind::kPolygons, ShapeKind::kPolygons), ShapeKind::kPolygons, {}, nullptr, "polygons and polygons"},          // 0x001FDF10
-    {both(ShapeKind::kTurnedBox, ShapeKind::kSegment), ShapeKind::kTurnedBox, {}, nullptr, "a turned box and a line"},       // 0x001FD33C
-    {both(ShapeKind::kTurnedBox, ShapeKind::kCircle), ShapeKind::kTurnedBox, {}, nullptr, "a turned box and a circle"},      // 0x001FCCFC
-    {both(ShapeKind::kTurnedBox, ShapeKind::kBox), ShapeKind::kTurnedBox, {}, nullptr, "a turned box and a box"},            // 0x001FCA14
-    {both(ShapeKind::kTurnedBox, ShapeKind::kCapsule), ShapeKind::kTurnedBox, {}, nullptr, "a turned box and a capsule"},    // 0x001FD1D8
-    {both(ShapeKind::kTurnedBox, ShapeKind::kTurnedBox), ShapeKind::kTurnedBox, {}, nullptr, "two turned boxes"},            // 0x001FCB78
+    {both(ShapeKind::kCapsule, ShapeKind::kSegment), ShapeKind::kCapsule, {}, nullptr, nullptr, "a capsule and a line"},              // 0x001FD7E8
+    {both(ShapeKind::kCircle, ShapeKind::kCapsule), ShapeKind::kCircle, {}, nullptr, nullptr, "a circle and a capsule"},              // 0x001FD5B8
+    {both(ShapeKind::kBox, ShapeKind::kCapsule), ShapeKind::kBox, {}, nullptr, nullptr, "a box and a capsule"},                       // 0x001FCE60
+    {both(ShapeKind::kPolygons, ShapeKind::kSegment), ShapeKind::kPolygons, {}, nullptr, polygons_meet_segment},
+    {both(ShapeKind::kPolygons, ShapeKind::kCircle), ShapeKind::kPolygons, {}, nullptr, polygons_meet_circle},
+    {both(ShapeKind::kPolygons, ShapeKind::kBox), ShapeKind::kPolygons, {}, nullptr, polygons_meet_box},
+    {both(ShapeKind::kPolygons, ShapeKind::kCapsule), ShapeKind::kPolygons, {}, nullptr, nullptr, "polygons and a capsule"},          // 0x001FDC08
+    {both(ShapeKind::kPolygons, ShapeKind::kPolygons), ShapeKind::kPolygons, {}, nullptr, polygons_meet_polygons},
+    {both(ShapeKind::kTurnedBox, ShapeKind::kSegment), ShapeKind::kTurnedBox, {}, nullptr, nullptr, "a turned box and a line"},       // 0x001FD33C
+    {both(ShapeKind::kTurnedBox, ShapeKind::kCircle), ShapeKind::kTurnedBox, {}, nullptr, nullptr, "a turned box and a circle"},      // 0x001FCCFC
+    {both(ShapeKind::kTurnedBox, ShapeKind::kBox), ShapeKind::kTurnedBox, {}, nullptr, nullptr, "a turned box and a box"},            // 0x001FCA14
+    {both(ShapeKind::kTurnedBox, ShapeKind::kCapsule), ShapeKind::kTurnedBox, {}, nullptr, nullptr, "a turned box and a capsule"},    // 0x001FD1D8
+    {both(ShapeKind::kTurnedBox, ShapeKind::kTurnedBox), ShapeKind::kTurnedBox, {}, nullptr, nullptr, "two turned boxes"},            // 0x001FCB78
 };
 
 // Tells the log of each pair once.
@@ -202,9 +204,10 @@ uint32_t test_shapes(const Shape* a, const Matrix& a_place, const Shape* b, cons
     for (const Pair& each : kPairs)
         if (each.kinds == both(a->kind(), b->kind())) pair = &each;
     if (!pair) return 0;
-    if (!pair->sums) return say_not_ported(*pair), 0;
+    if (pair->name) return say_not_ported(*pair), 0;
     const Matrix *first = &a_place, *second = &b_place;
     if (a->kind() != pair->leads) std::swap(a, b), std::swap(first, second), flags |= kOtherSide;
+    if (pair->with_polygons) return pair->with_polygons(static_cast<const PolygonsShape&>(*a), *first, *b, *second, listener, flags);
     const Matrix *still = first, *moved = second;
     if (pair->still == Pair::kSecond) std::swap(still, moved);
     Contacts contacts;

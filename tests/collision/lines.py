@@ -58,23 +58,26 @@ def line(x0, y0, x1, y1, more=None):
     return struct.pack("<6f", x0, y0, x1, y1, *(more or (x1 - x0, y1 - y0)))
 
 
-def polygons(rng):
-    """Some of whole numbers' corners, and a true tree of their edges. The first number of each is its z."""
+def polygons(rng, counts=(2, 3, 4, 4, 8), rings=False):
+    """Some of whole numbers' corners, and a true tree of their edges. The first number of each is its z. With rings, some are a hole in a larger one."""
     count, data, edges = rng.choice((1, 2, 3)), b"", []
+    ring = rings and count == 2
     for i in range(count):
         x, y = rng.randrange(-6, 7), rng.randrange(-6, 7)
         turn = rng.choice((1, -1))            # its outside, or its inside
-        n = rng.choice((2, 3, 4, 4, 8))
-        corners = [(x + round(4 * math.cos(turn * k * math.tau / n)), y + round(4 * math.sin(turn * k * math.tau / n))) for k in range(n)]
+        n, size = rng.choice(counts), 4
+        if ring:
+            x, y, turn, n, size = 0, 0, 1 - 2 * i, 8, 8 - 4 * i
+        corners = [(x + round(size * math.cos(turn * k * math.tau / n)), y + round(size * math.sin(turn * k * math.tau / n))) for k in range(n)]
         if rng.random() < 0.3:
             corners.insert(1, corners[0])     # an edge of no length
-        if rng.random() < 0.3:                # one in the middle of a straight side
+        if rng.random() < 0.3 and n > 1:      # one in the middle of a straight side
             corners.insert(1, tuple((a + b) / 2 for a, b in zip(corners[0], corners[1])))
-        closed = rng.random() < 0.6
+        closed = rng.random() < 0.6 or ring
         data += struct.pack("<If?", len(corners), rng.choice((0, 0.5, -3)), closed)
         data += b"".join(struct.pack("<2fI", *c, rng.randrange(4)) for c in corners) + box_of(corners)
         edges.append([(i << 16 | k, (corners[k], corners[(k + 1) % len(corners)])) for k in range(len(corners) - (not closed))])
-    every = [c for its in edges for _, pair in its for c in pair]
+    every = [c for its in edges for _, pair in its for c in pair] or [corners[0]]
     data = struct.pack("<I", count) + data + box_of(every)
     if rng.random() < 0.4:
         return data + b"\0", every
@@ -87,7 +90,7 @@ def polygons(rng):
 
 
 def box_of(points):
-    return struct.pack("<4f", *(f(p[i] for p in points) for f in (min, max) for i in (0, 1)))
+    return struct.pack("<4f", *(f((p[i] for p in points), default=0) for f in (min, max) for i in (0, 1)))
 
 
 def shape(rng, kind):

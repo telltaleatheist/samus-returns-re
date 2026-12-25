@@ -4,26 +4,13 @@
 
 #include "crt/arm_float.h"
 #include "crt/float_math.h"
-#include "game/collision/plane.h"
+#include "game/collision/edges.h"
 
 namespace msr::game {
 using namespace plane;
 namespace {
 
 using crt::canonical, crt::ge_or_nan, crt::gt_or_nan, crt::le_or_nan, crt::lt_or_nan;
-
-struct Edge {
-    Vector2 from, to;
-};
-
-uint32_t edges_of(const Polygon& polygon) {
-    const uint32_t corners = polygon.m_corners.size();
-    return !polygon.m_closed && corners != 0 ? corners - 1 : corners;
-}
-Edge edge_of(const Polygon& polygon, uint32_t corner) {   // 0x0020FC58
-    const Polygon::Corner* const corners = polygon.m_corners.begin();
-    return {corners[corner].at, corners[polygon.m_corners.size() - 1 == corner ? 0 : corner + 1].at};
-}
 
 // The edge that a line in that direction comes to next, from this one. @ 0x0021F1E0
 Edge edge_beside(const Polygon& polygon, uint32_t corner, const Vector2& toward) {
@@ -53,49 +40,17 @@ bool goes_in(const Polygon& polygon, uint32_t corner, const Contact& contact) {
 }
 
 // @ 0x0021C31C, 0x0021E93C
-uint32_t test_polygons(const Line& line, const PolygonsShape& shape, ShapeListener& listener) {
+uint32_t test_polygons(const Line& line, const PolygonsShape& shape, const EdgeTeller& teller) {
     uint32_t answer = 0;
-    const auto test_edge = [&](uint32_t number, uint32_t corner) {
+    visit_edges(shape, around(line), [&](uint32_t number, uint32_t corner) {
         const Polygon& polygon = shape.m_polygons.begin()[number];
         const Edge edge = edge_of(polygon, corner);
         Contact contact;
-        if (line_meets_segment(line, edge.from, edge.to, contact) && goes_in(polygon, corner, contact)) answer |= listener.touched(number << 16 | corner, contact);
-    };
-    if (!shape.m_has_nodes) {
-        for (uint32_t i = 0; i < shape.m_polygons.size(); ++i)
-            for (uint32_t j = 0; j < edges_of(shape.m_polygons.begin()[i]); ++j) {
-                if (answer & kEnough) return answer;
-                test_edge(i, j);
-            }
-        return answer;
-    }
-    visit(shape.m_nodes, around(line), [&](uint32_t thing) {
-        const uint32_t number = thing >> 16, corner = thing & 0xFFFF;
-        // FIX (A): the original looks for an edge that isn't there outside the lists
-        if (number < shape.m_polygons.size() && corner < shape.m_polygons.begin()[number].m_corners.size() && edges_of(shape.m_polygons.begin()[number]) != 0) test_edge(number, corner);
+        if (line_meets_segment(line, edge.from, edge.to, contact) && goes_in(polygon, corner, contact)) answer |= teller.tell(polygon, number << 16 | corner, contact);
         return (answer & kEnough) == 0;
     });
     return answer;
 }
-
-// Puts a contact with one of the polygons where the shape is. vtable 0x006E7710
-class PlacedPolygons : public ShapeListener {
- public:
-    PlacedPolygons(const PolygonsShape& shape, const Matrix& place, ShapeListener* listener) : shape_(shape), place_(place), listener_(listener) {}
-    uint32_t touched(uint32_t edge, const Contact& contact) override {   // @ 0x00545740
-        if (!listener_) return kTouched;
-        Contact placed = contact;
-        placed.m_at = {canonical(contact.m_at.x + place_.rows[0][3] + 0.0f), canonical(contact.m_at.y + place_.rows[1][3] + 0.0f),
-                       canonical(contact.m_at.z + place_.rows[2][3] + shape_.m_polygons.begin()[edge >> 16].m18 * 0.5f)};
-        placed.m_says |= Contact::kAt | Contact::kEdge;
-        return listener_->touched(edge, placed);
-    }
-
- private:
-    const PolygonsShape& shape_;
-    const Matrix& place_;
-    ShapeListener* const listener_;
-};
 
 // Against a box that is turned: as an upright one about 0, 0, with the line put into its own axes. @ 0x0021B898, 0x0021E1B8, 0x0021EBA0
 bool meets_turned_box(const Line& line, const TurnedBoxShape& box, const Vector2& middle, float angle, Contact& contact) {
@@ -288,9 +243,8 @@ uint32_t test_line(const Line& line, const Shape& shape, const Matrix& place, Sh
         }
         case ShapeKind::kPolygons: {                                      // 0x00217E1C
             const auto& s = static_cast<const PolygonsShape&>(shape);
-            PlacedPolygons placed(s, place, listener);
             const Vector2 back{-by.x, -by.y};
-            return test_polygons({plus(line.from, back), plus(line.to, back), line.along}, s, placed);
+            return test_polygons({plus(line.from, back), plus(line.to, back), line.along}, s, {listener, {by.x, by.y, z}});
         }
         case ShapeKind::kCompound: break;
     }
