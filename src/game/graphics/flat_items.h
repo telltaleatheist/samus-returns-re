@@ -57,6 +57,10 @@ struct FlatSprite {
     uint8_t m_color[4];              // +0x100
 };
 
+// What is drawn lies half a point of the top screen, 400 by 240, to the left and up.
+constexpr float half_a_point_left(float x) { return x - 0.5f / (400.0f * 2.0f); }   // @ 0x001910B8
+constexpr float half_a_point_up(float y) { return 0.5f / (240.0f * 2.0f) + y; }     // @ 0x0019107C
+
 struct FlatText {
     Vector3 m_place;                 // +0x24
     Vector3 m_scale;                 // +0x30

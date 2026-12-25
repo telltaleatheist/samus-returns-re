@@ -76,7 +76,17 @@ std::vector<LabelPage> lay_out(std::u16string_view text, const LabelSettings& la
 void align(LabelPage& page, int32_t how, float width, float scale);                                                  // @ 0x00503524
 int32_t lines_shown(const LabelSettings& label, float height, const StageScale& stage, const LabelParts& parts);     // @ 0x0050343C
 
-// How many glyphs a text item makes of a text: a character of 1 to 9 belongs to the next one.
+// Calls `seen` for each glyph that a text item makes of a text, with what comes before the character: 0, or a 1 to 9 that belongs to it.
+template <class Seen>
+void for_each_glyph(std::u16string_view text, Seen seen) {
+    char16_t before = 0;
+    for (const char16_t c : text) {
+        const bool leads = before == 0 && c >= 1 && c <= 9;
+        if (!leads) seen(before, c);
+        before = leads ? c : 0;
+    }
+}
+// How many glyphs a text item makes of a text.
 int32_t glyphs_in(std::u16string_view text);                      // in 0x005855F4
 // In pixels. After a 9 the next character is itself a width.
 uint32_t width_in(std::u16string_view text, const Font& font);    // @ 0x005E0964

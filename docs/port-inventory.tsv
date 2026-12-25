@@ -17035,7 +17035,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0054A34C	96	8			graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors			
 0054A3AC	148	8			graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors			
 0054A440	4				graphics-engine	likely	related code 1.00, strength 3.0: neighbors, callers			
-0054A444	28				graphics-engine	likely	related code 0.87, strength 2.7: neighbors, callers			
+0054A444	28				graphics-engine	likely	related code 0.87, strength 2.7: neighbors, callers	src/game/graphics/text_item.cpp	text_item_steps	
 0054A460	24	4			graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors	src/game/graphics/vertex_format.cpp	restart_index_buffer_0054A460	
 0054A478	16	4			graphics-engine	likely	related code 0.95, strength 3.5: callers, neighbors, shared data	src/game/graphics/draw.cpp	tell_changes_005497F8 draw_0054B044	
 0054A488	148	8			graphics-engine	weak	related code 0.80, strength 2.8: neighbors, shared data	src/game/graphics/texture_pool.cpp	graphics_requests	
@@ -17227,23 +17227,23 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00555028	204	4			unknown	none	no evidence			
 005550F4	960	4			unknown	none	no evidence			
 005554B4	224	4			unknown	none	no evidence			
-00555594	136				unknown	none	no evidence			
-0055561C	1216	12			unknown	none	no evidence			
-00555ADC	232	4			unknown	none	no evidence			
+00555594	136				unknown	none	no evidence	src/game/graphics/text_item.cpp	text_item_steps	
+0055561C	1216	12			unknown	none	no evidence	src/game/graphics/text_item.cpp	text_item_steps	
+00555ADC	232	4			unknown	none	no evidence	src/game/graphics/text_item.cpp	text_item_steps	
 00555BC4	196				unknown	none	no evidence			
-00555C88	228	4			unknown	none	no evidence			
-00555D6C	232	4			unknown	none	no evidence			
-00555E54	108	4			gui	weak	related code 1.00, strength 1.8: callers			
-00555EC0	272				unknown	none	no evidence			
-00555FD0	52				unknown	none	no evidence			
-00556004	68				gui	weak	related code 1.00, strength 1.8: callers			
+00555C88	228	4			unknown	none	no evidence	src/game/graphics/text_item.cpp	text_item_steps	
+00555D6C	232	4			unknown	none	no evidence	src/game/graphics/text_item.cpp	text_item_steps	
+00555E54	108	4			gui	weak	related code 1.00, strength 1.8: callers	src/game/graphics/text_item.cpp	text_item_steps	
+00555EC0	272				unknown	none	no evidence	src/game/graphics/text_item.cpp	text_item_steps	
+00555FD0	52				unknown	none	no evidence	src/game/graphics/text_item.cpp	text_item_steps	
+00556004	68				gui	weak	related code 1.00, strength 1.8: callers	src/game/graphics/text_item.cpp	text_item_steps	
 00556048	40				unknown	none	no evidence			
-00556070	208	8			unknown	none	no evidence			
-00556140	172	4			unknown	none	no evidence			
-005561EC	1560	8			unknown	none	no evidence			
-00556804	520	20			unknown	none	no evidence			
+00556070	208	8			unknown	none	no evidence	src/game/graphics/text_item.cpp	text_item_steps	
+00556140	172	4			unknown	none	no evidence	src/game/graphics/text_item.cpp	text_item_steps	
+005561EC	1560	8			unknown	none	no evidence	src/game/graphics/text_item.cpp	text_item_steps	
+00556804	520	20			unknown	none	no evidence	src/game/graphics/text_item.cpp	text_item_steps	
 00556A0C	16				unknown	none	no evidence			
-00556A1C	328	4			unknown	none	no evidence			
+00556A1C	328	4			unknown	none	no evidence	src/game/graphics/text_item.cpp		
 00556B64	16				unknown	none	no evidence			
 00556B74	404	8			graphics-engine	weak	related code 0.77, strength 1.5: shared data, vtable			
 00556D08	4				unknown	none	no evidence			
@@ -17605,7 +17605,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0057ED8C	60				gui	likely	related code 1.00, strength 2.2: callers, neighbors			
 0057EDC8	8				unknown	none	no evidence			
 0057EDD0	4				gui	weak	related code 1.00, strength 1.0: neighbors			
-0057EDD4	204	4			gui	likely	related code 1.00, strength 2.0: callers, neighbors			
+0057EDD4	204	4			gui	likely	related code 1.00, strength 2.0: callers, neighbors	src/game/graphics/text_item.cpp	text_item_steps	
 0057EEA0	84				gui	likely	related code 1.00, strength 2.8: vtable, neighbors			
 0057EEF4	152	4			gui	likely	related code 1.00, strength 2.3: vtable, neighbors			
 0057EF8C	604	48			gui	weak	related code 0.65, strength 0.8: neighbors			
@@ -17795,12 +17795,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0058454C	76				graphics-engine	weak	related code 1.00, strength 1.5: callers			
 00584598	2636	4			unknown	none	no evidence	src/game/text/font.cpp	font_requests	
 00584FE4	260				unknown	none	no evidence			
-005850E8	80				gui	weak	related code 1.00, strength 1.8: callers			
-00585138	552	8			unknown	none	no evidence			
-00585360	236	4			unknown	none	no evidence			
-0058544C	424	8			unknown	none	no evidence			
-005855F4	124				gui	weak	related code 1.00, strength 2.0: callers, callees			
-00585670	168	8			unknown	none	no evidence			
+005850E8	80				gui	weak	related code 1.00, strength 1.8: callers	src/game/graphics/text_item.cpp	text_item_steps	
+00585138	552	8			unknown	none	no evidence	src/game/graphics/text_item.cpp	text_item_steps	
+00585360	236	4			unknown	none	no evidence	src/game/graphics/text_item.cpp	text_item_steps	
+0058544C	424	8			unknown	none	no evidence	src/game/graphics/text_item.cpp	text_item_steps	
+005855F4	124				gui	weak	related code 1.00, strength 2.0: callers, callees	src/game/graphics/text_item.cpp	text_item_steps	
+00585670	168	8			unknown	none	no evidence	src/game/graphics/text_item.cpp	text_item_steps	
 00585718	548	24			unknown	none	no evidence			
 0058593C	56	4			unknown	none	no evidence			
 00585974	496	12			unknown	none	no evidence			

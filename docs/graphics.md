@@ -171,6 +171,18 @@ sets of vertices with a number that says which is used, its indices, and its pla
 - **Pictures for one eye:** a picture can be for the left eye, the right one or both (+0x128), and says whether that counts (+0x13B). With 3D on and the slider above 0.1 the original draws the ones for one eye, and
   without it the ones for both. Ours has no 3D, so it draws the ones for both. On the touch screen it doesn't count.
 
+**A run of text** is made in `text_item` (0x585670, 0x556804), and gets its corners at the next step after something changed (0x58544C):
+
+- Four corners a glyph, cut from the font's texture, along one line. Lines are the label's: it has one of these for each.
+- A pixel is 2 / the screen's width, down as well as across (0x57EEF4); the label's scale makes up for the rest.
+- Everything lies half a point of the upper screen to the left and up. In a line's own start the two halves are the wrong way around (0x55561C).
+- **Room only grows** (0x5561EC). A shorter text keeps the longer one's indices, so without a number of glyphs to show, the old text's last glyphs are drawn too.
+  A label always gives that number.
+- A 9 before a character makes the character's number the pixels to the next one, with nothing drawn; 1 to 8 before one do nothing here.
+- `Outline` (+0xE8) is kept, and the drawing (0x58B7D0) doesn't look at it. What does: not checked.
+
+`text_item_steps` compares the corners, the indices and all that the drawing reads after each of 194 steps, with a made-up font.
+
 The tests (`tests/graphics/test_flat_items.py`) compare every call the three make, in order, with what it is given, 3D off in both.
 
 ## The shader files

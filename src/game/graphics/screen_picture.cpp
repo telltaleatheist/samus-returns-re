@@ -10,11 +10,8 @@ namespace {
 
 constexpr Matrix kNoChange = {{{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}}};
 
-// Half a point of the top screen, 400 by 240, to the left and up. @ 0x001910B8, 0x0019107C
-constexpr float across(float x) { return x - 0.5f / (400.0f * 2.0f); }
-constexpr float up(float y) { return 0.5f / (240.0f * 2.0f) + y; }
-
-constexpr float kCorners[4][2] = {{across(-1), up(-1)}, {across(-1), up(1)}, {across(1), up(1)}, {across(1), up(-1)}};   // @ 0x00764E58
+constexpr float kLeft = half_a_point_left(-1), kRight = half_a_point_left(1), kTop = half_a_point_up(1), kBottom = half_a_point_up(-1);
+constexpr float kCorners[4][2] = {{kLeft, kBottom}, {kLeft, kTop}, {kRight, kTop}, {kRight, kBottom}};   // @ 0x00764E58
 constexpr float kOnTexture[4][2] = {{0, 1}, {0, 0}, {1, 0}, {1, 1}};   // @ 0x00764F04
 constexpr uint16_t kIndices[6] = {0, 2, 1, 0, 3, 2};                    // @ 0x00764E78
 
