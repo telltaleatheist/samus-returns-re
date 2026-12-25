@@ -134,7 +134,7 @@ void CModelUpdaterComponent::step(float delta) {
     const auto moved = [](const Vector3& a, const Vector3& b) { return Vector3{canonical(a.x + b.x), canonical(a.y + b.y), canonical(a.z + b.z)}; };
     m_held->set_place(moved(at, m_place_offset));
     m_held->set_angles(moved(angles, m_angle_offset));
-    if (m_steps_at_once) m_held->m_object.step_at_once(delta, false);
+    if (m_steps_at_once || g_drawer->m_in_cutscene) m_held->m_object.step_at_once(delta, false);
     m_in_view = !m_held->m_object.m_unseen;
     if (m_in_view) m_seen_at = g_clock->seconds_since_start();
 }

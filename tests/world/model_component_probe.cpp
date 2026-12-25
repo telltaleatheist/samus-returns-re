@@ -129,7 +129,7 @@ int main() {
             g_shader_list = nullptr;
             files.reset();
             rom.files.clear(), save.files.clear();
-            g_game->m_fusion = false;
+            g_game->m_fusion = g_drawer->m_in_cutscene = false;
             continue;
         } else if (what == "name") {
             continue;
@@ -200,6 +200,8 @@ int main() {
             g_game->m_fusion = number() != 0;
         } else if (what == "around") {
             part->m_turned_around = number() != 0;
+        } else if (what == "cutscene") {
+            g_drawer->m_in_cutscene = number() != 0;
         } else if (what == "group") {
             there->entity.waits_for_group = number() != 0;
         } else if (what == "shake") {

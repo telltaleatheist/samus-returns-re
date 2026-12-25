@@ -125,6 +125,7 @@ struct Drawer {
     DrawerNumbers m_found[100] = {};             // +0x9028, each shader's, kept from when it was first chosen
     uint32_t m_found_count = 0;                  // +0xCEA8
     int32_t m_look = -1;                         // +0xCEAC, the last picture's or text's; -1: there was none yet
+    bool m_in_cutscene = false;                  // +0xCEB0, a cutscene plays or is made ready (0x001B972C); nothing ported sets it
     bool m_clears_color = true;                  // +0xCEB3
     bool m_clears_depth = true;                  // +0xCEB4
     // +0xCEB6 not kept, 1 byte: on, the world stands before a dark blue, whatever color it has

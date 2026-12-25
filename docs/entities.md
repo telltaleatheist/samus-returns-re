@@ -158,7 +158,15 @@ takes the pointer, or empties it.
   "DC_Floor", where the file has it at rest, gives +0x38, turned around: how far the floor is below.
 - **Where it stands:** as the entity is moved and turned, the model is at once (the table above). In the part's step (0x3AAE4C) it gets both again with what is added to them: the settings' `m_vInitPosWorldOffset` and `m_vInitAngWorldOffset`,
   which the functions `SetPosWorldOffset` and `SetAngWorldOffset` change; half a turn less around y while +0x6C is set; and a **shake** (0x3A8388), which each 0.1 s moves it for one step by a random number along x and y.
-- **It steps in the scene**, not here. Only one that `SetSynchronousUpdate` was called for (+0x2E0) steps its joints with the entity too (0x1D42CC), so that what asks for a joint gets this step's.
+- **It steps in the scene.** Its joints also step with the entity, before that (0x1D42CC), so that what asks for a joint gets this step's, when any of these is so (0x3AB160 to 0x3AB1D0):
+  - `SetSynchronousUpdate` was called for it (+0x2E0);
+  - another model hangs on it (the held model's +0xF8). *Not ported.*
+  - the grab part has hold of something (+0x184, 0x5A991C). *Not ported.*
+  - **a cutscene plays or is made ready:** the drawer's +0xCEB0, for the whole scene. 0x1B972C sets it, for: the start of a cutscene (0x162A1C, 0x1BA3F4), its loading (0x1761BC, off again at the end), and its end
+    (0x13FFB4, 0x2ED96C: off). The script function `SetCinematicMode` (0x2301D4) does too, but none of the cartridge's 1,143 script files names it. Ours asks for it; cutscenes aren't ported, so nothing sets it yet.
+  - the **animation part** says so (+0x15C, 0x3532D8): one of its tree's animated nodes (the tree's +0xB4) plays an action with flag 0x20 (its +0x1C). *Not ported.*
+
+  A model that is hidden is passed over, unless the animation part's 0x353C24 says otherwise: an action with flag 0x80, found the same way. That is 0x1D42CC's second argument, for whichever of the five it was. *Not ported.*
 - **In view** (+0x40): what the camera saw in the frame before. With it goes the time it was last seen (+0x3C). An actor whose file has +0xE4 set is never stepped, so its own stays as it was at first.
 - **Turned off** it leaves its pass, and comes back when it is turned on.
 - **Its other calls:** `SetSceneIdx` the pass, `SetVisible`, `SetCullingSphere` a sphere by which the camera looks for it, `ShowRandomNode` one of the parts name1, name2 and so on, `SetModelRootNodeName` a name (+0x50). `SetShadowsFlags`
@@ -170,7 +178,7 @@ of the 127 actors with both calls has one `LoadModel`, before its `LoadAnimTree`
 given it (`AnimationTree::move`), as in the original.
 
 **Left out of the step:** what the animation part says ("Look At Target", "Material Property Transition" and "Invert Model Rotation" of an action, 0x3A9714, 0x3A9DF8), joints that scripts pull (0x3A9B9C), the place between two steps from the interpolation part
-(+0x168), and the grab part's wish for joints at once (+0x184). **Not ported:** a model that hangs on another's joint (`LinkTo`, 0x3AA630), tints and blinking (0x3A8B74), and the two classes that derive from this one, for several models
+(+0x168), and what is marked above. **Not ported:** a model that hangs on another's joint (`LinkTo`, 0x3AA630), tints and blinking (0x3A8B74), and the two classes that derive from this one, for several models
 (`CMultiModelUpdaterComponent`, 0x791340) and for Samus (`CSamusModelUpdaterComponent`, 0x7913CC).
 
 ## Components that aren't ported
