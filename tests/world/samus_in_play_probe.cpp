@@ -1,5 +1,5 @@
 // The game itself, without a window, in the first level with the player: the loading puts Samus at the start point on the ship and into the sub-area there.
-// She stands with her model and its action "relax", jumps when the button's messages reach her input part and lands again, runs down from the ship to the right while the test pushes the stick, stands again and gets another suit by the scripts' functions. She starts with what the game's own script gives a new game. Then the stick is pushed down and up: she crouches and stands up.
+// She stands with her model and its action "relax", the camera follows her by itself. She jumps when the button's messages reach her input part and lands again, runs down from the ship to the right while the test pushes the stick, stands again and gets another suit by the scripts' functions. She starts with what the game's own script gives a new game. Then the stick is pushed down and up: she crouches and stands up.
 // It prints what is so on the way.
 // With MSR_PICTURES, a folder, pictures of it are saved there (samus_210 to samus_240 are the jump, samus_353 on crouching and standing up), which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <cmath>
@@ -98,21 +98,6 @@ std::string actions_of(const CEntity& samus) {
     return all;
 }
 
-void look_at(const CEntity& samus) {
-    CCameraComponent* const camera = game_camera(game_entities());
-    if (!camera) return;
-    const Vector3 at = samus.place.place();
-    CLogicCamera wanted;
-    wanted.controller = StringId("BOSS");
-    wanted.is_static = true;
-    wanted.position = {at.x, at.y + 80, at.z + 1500};
-    wanted.direction = {0, 0, -1};
-    wanted.fov_x = 45;
-    wanted.default_interpolation = 10;
-    camera->show(wanted, true, true, true);
-    camera->play(wanted.controller, true);
-}
-
 const CEntity* start_point() {
     const ScenarioEntities* const level = game_entities().m_scenario;
     return level ? level->find(StringId("StartPoint0")) : nullptr;
@@ -134,6 +119,9 @@ void at_step(uint32_t frame) {
     static constexpr const char *kSuit = "ITEM_GRAVITY_SUIT", *kBall = "ITEM_MORPH_BALL";
     static const uint32_t kBag = name_hash("PLAYER_INVENTORY");
     if (!model || !movement || !items) return frame == kPut ? check(false, "Samus has a model, a movement and an inventory") : void();
+    const CCameraComponent* const camera = game_camera(game_entities());
+    if (!camera || !camera->first()) return frame == kPut ? check(false, "a controller has the camera") : void();
+    const Vector3 seen_from = camera->position();
     static float from = 0;
     const Vector3 at = samus->place.place();
     static Vector3 start;
@@ -146,6 +134,7 @@ void at_step(uint32_t frame) {
         const bool given = game.m_board.get(kBag, StringId("ITEM_MAX_LIFE"), &life);
         check(given && life > 0 && items->amount(StringId("ITEM_MAX_LIFE")) == life && items->amounts().size() + 1 == game.m_board.section(kBag).values.entries().size(),
               "she has what the blackboard has for her");
+        check(camera->first()->m_name == StringId("METROID") && camera->m_region.get(), "the level's start lets the camera follow her, in a region of the level");
         check(!items->has(StringId(kSuit)) && !items->has(StringId(kBall)), "and neither the Gravity Suit nor the Morph Ball");
     }
     if (frame % 10 == 0 || frame == kEnd)
@@ -160,7 +149,11 @@ void at_step(uint32_t frame) {
     }
     if (frame > kJump && frame < kPush) top = at.y > top ? at.y : top;
     if (frame == kJump + 4) check(movement->in_air && at.y > stood + 50 && movement->speed.y > 0, "she jumps up from the ship");
+    static float low = 0;
+    if (frame == kJump) low = seen_from.y;
+    if (frame == kJump + 10) check(seen_from.y > low + 200, "the camera goes up with her");
     if (frame == kPush) {
+        check(std::abs(seen_from.x - (at.x - 150)) < 1 && std::abs(seen_from.y - low) < 5, "it is back, and looks to the left of her, where she faces");
         std::printf("the jump: %.1f high\n", double(top - stood));
         check(top > stood + 200 && std::abs(at.y - stood) < 0.01f, "and lands where she stood");
         from = at.x;
@@ -173,6 +166,7 @@ void at_step(uint32_t frame) {
     if (frame == kLetGo) {
         check(actions_of(*samus) == "run run", "she runs");
         check(at.x > from + 500 && at.y < start.y - 150, "to the right, and down from the ship");
+        check(seen_from.x > at.x + 200, "and the camera looks ahead of her");
         movement->free_stick();
     }
     if (frame == kStands) check(actions_of(*samus) == "relax relax" && !movement->in_air, "she stands again");
@@ -209,7 +203,6 @@ void at_step(uint32_t frame) {
         script::call("Game.ReinitPlayerFromBlackboard");
         check(std::string(model->alias()) == "Gravity", "she gets the suit's model as she is set back");   // its place comes with her next step
     }
-    look_at(*samus);
     keeper.told.clear();
 }
 
@@ -239,5 +232,5 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    return right == 20 && !wrong ? 0 : 1;
+    return right == 24 && !wrong ? 0 : 1;
 }

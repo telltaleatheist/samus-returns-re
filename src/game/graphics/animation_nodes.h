@@ -230,7 +230,7 @@ class CSamusBaseAnimationNode : public CSkeletalMultiAnimation {
     static void declare(Declare<CSamusBaseAnimationNode>& d);
     const CClass* get_class() const override { return &s_class; }
 
-    bool mA9 = false;                        // +0xA9
+    uint8_t m_aims = 0;                      // +0xA9, how far up or down she aims; game/camera/metroid_camera.cpp has the values
 };
 
 // Samus's legs, and the rest of Samus. vtable 0x006CE9E4

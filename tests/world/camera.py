@@ -5,7 +5,7 @@ entity, the part's numbers, who is at play, every controller's numbers and how t
 ledger (docs/testing.md), which sets MSR_PROGRAM.
 
 Once they are made, the original's controllers have the functions of the class that they share (0x6CBC30) in place of their own, which aren't ported, so
-nothing here shows what METROID, BOSS and the others do of their own; only the part's own calls are made, without the call by name (0x2EB9D8). Written here
+nothing here shows what BOSS and the others do of their own; only the part's own calls are made, without the call by name (0x2EB9D8). Written here
 in place of the original: the renderer's settings by name (0x1741D0), the room for the camera's matrices (0x155634, 0x194634) and what puts a thing in a pass and takes it out (0x19B1B4, 0x173FF0). A level's
 camera is given, not looked for (0x1801E8). Left empty: the player, and the presets that shake the camera."""
 from pathlib import Path
@@ -20,7 +20,7 @@ from entities import GAME, PARTS, actors, byte, call, files, hexed, name_at, put
 FRAME, SHARED, OUT = 0x76F360, 0x6CBC30, files.out
 CONTROLLERS = ["METROID", "PUREFOLLOW", "ADN", "FREECAMERA", "ANIMATED", "RIDLEYPRESETCHANGE", "SYNCRONIZEDBLOCK", "MELEE", "MANICMINERBOTSTUN", "QUEENGRAPPLE",
                "BOSS", "death"]
-SHARED_ONES = [name for name in CONTROLLERS if name != "ANIMATED"]   # it has its own functions here, so camera_files.py plays it
+SHARED_ONES = [name for name in CONTROLLERS if name not in ("METROID", "ANIMATED")]   # these have their own functions here: metroid_camera.py, camera_files.py
 NUMBERS = {"default_interp": 0xE4, "interp_change": 0xF0, "other_interp": 0xF4, "other_for": 0xF8, "on_for": 0xC74, "field": 0xCC, "roll": 0xD0, "depth": 0x34, "farthest": 0xD8,
            "wait": 0xC84}
 FLAGS = {"free": 0xFC, "ignores": 0xC70}

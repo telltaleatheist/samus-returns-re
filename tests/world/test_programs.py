@@ -39,6 +39,9 @@ BOUNDARY_FILES = ["tests/harness/original.py", "tests/world/sub_areas.py", "test
 program("boundary_camera", **BOUNDARY, arguments=["drawn"], needs=["MSR_CODE_BIN"], files=BOUNDARY_FILES)
 program("boundary_camera_looked_for", **BOUNDARY, arguments=["looked for"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*BOUNDARY_FILES, "tools/packs.py"])
 program("boundary_camera_real", **BOUNDARY, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*BOUNDARY_FILES, "tools/packs.py"])
+METROID = dict(target="metroid_camera_probe", script="tests/world/metroid_camera.py")
+program("metroid_camera", **METROID, arguments=["drawn"], needs=["MSR_CODE_BIN"], files=[*BOUNDARY_FILES, "tests/world/boundary_camera.py"])
+program("metroid_camera_real", **METROID, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*BOUNDARY_FILES, "tests/world/boundary_camera.py", "tools/packs.py"])
 STEPS = dict(target="entities_probe", script="tests/world/entity_steps.py")
 STEP_FILES = [*ENTITY_FILES, "tests/world/entities.py", "tests/world/entity_lists.py"]
 program("entity_steps", **STEPS, needs=["MSR_CODE_BIN"], files=STEP_FILES)

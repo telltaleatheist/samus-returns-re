@@ -51,6 +51,8 @@ class CEntity : public CTypedObject {
     // For the part it names, or for all when it names none. A function of the part's class goes first. @ 0x001E9714
     void call(FunctionCall& given);
 
+    // A script asks for something of it: the part of that name. @ 0x00592F00
+    bool push_script_field(lua_State* L, const StringId& wanted) override;
     CComponent* part(const StringId& name) const;        // the first of that name, or null. @ 0x001E9878
     CComponent* way(Way which) const { return ways[static_cast<size_t>(which)]; }
     bool in_play() const { return !waits_for_group || group; }

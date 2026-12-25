@@ -27,6 +27,7 @@ class HandleLink {
 template <class T>
 class Handle {
  public:
+    static constexpr uint32_t k3dsSize = 4;
     Handle() = default;
     Handle(T* to) {
         if (!to) return;
@@ -38,7 +39,7 @@ class Handle {
     explicit operator bool() const { return get() != nullptr; }
 
  private:
-    std::shared_ptr<T*> m_shared;
+    std::shared_ptr<T*> m_shared;   // +0x00
 };
 
 }  // namespace msr

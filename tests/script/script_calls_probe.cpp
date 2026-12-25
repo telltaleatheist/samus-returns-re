@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "crt/arm_float.h"
+#include "game/camera/camera_component.h"
 #include "game/camera/camera_fx.h"
 #include "game/camera/camera_presets.h"
 #include "game/engine/game_object.h"
@@ -29,6 +30,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/husks.h"
 #include "game/world/inventory_component.h"
+#include "game/world/scenario.h"
 #include "game/world/sub_areas.h"
 
 using namespace msr;
@@ -238,6 +240,11 @@ bool items_command(game::CInventoryComponent& has, const std::vector<std::string
             }
             std::printf("\n");
         }
+        for (const char* const camera : {"CAM_A", "CAM_B"})
+            if (const game::CLogicCamera* const its = game::find_level_camera(game::game_entities(), StringId(camera)))
+                std::printf("camera %s %s %d %08x %08x %08x %08x %08x %08x %08x %08x %08x %08x\n", its->name.c_str(), its->controller.c_str(), its->is_static, bits(its->position.x),
+                            bits(its->position.y), bits(its->position.z), bits(its->direction.x), bits(its->direction.y), bits(its->direction.z), bits(its->fov_x),
+                            bits(its->min_extra_z_distance), bits(its->max_extra_z_distance), bits(its->default_interpolation));
     } else {
         return false;
     }
@@ -265,6 +272,7 @@ int main() {
     std::unique_ptr<game::GameObject> object;   // for slow motion's end
     std::map<std::string, std::unique_ptr<CTypedObject>> objects;
     std::unique_ptr<game::CEntity> samus;       // of script_items.py, with what she has
+    game::CCharClassComponent has_settings;
     std::unique_ptr<game::CInventoryComponent> has;
     const auto stop = [&] {
         delayed.reset();
@@ -273,7 +281,8 @@ int main() {
         lua::g_state = nullptr;
     };
     const auto forget_samus = [&] {             // the lists would delete her
-        if (samus) game::game_entities().m_stepped.forget(*samus);
+        if (samus) game::game_entities().m_stepped.forget(*samus), samus->parts.clear();
+        for (const char* const camera : {"CAM_A", "CAM_B"}) game::delete_script_camera(StringId(camera));
         samus.reset(), has.reset();
     };
     std::unique_ptr<game::SubAreas> areas;
@@ -438,6 +447,9 @@ int main() {
             samus = std::make_unique<game::CEntity>();
             has = std::make_unique<game::CInventoryComponent>();
             samus->name = StringId("samus");
+            has_settings.name = StringId("INVENTORY");
+            has->settings = &has_settings;
+            samus->parts.append(has.get());
             samus->ways[static_cast<size_t>(game::Way::kInventory)] = has.get();
             game::EntityLists& lists = game::game_entities();
             lists.m_stepped.add(samus->name, samus.get());

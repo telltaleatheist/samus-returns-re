@@ -66,7 +66,7 @@ void show_node(const CAnimTreeNode& node, const AnimationTree& tree) {
             std::printf("part none");
     }
     if (const auto* const n = dynamic_cast<const CSkeletalMultiAnimation*>(&node)) std::printf(" %08x %08x %d", n->mA0 != nullptr, bits(n->mA4), n->mA8);
-    if (const auto* const n = dynamic_cast<const CSamusBaseAnimationNode*>(&node)) std::printf(" %d", n->mA9);
+    if (const auto* const n = dynamic_cast<const CSamusBaseAnimationNode*>(&node)) std::printf(" %d", n->m_aims);
     std::printf("\n");
 }
 

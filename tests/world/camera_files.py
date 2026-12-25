@@ -181,7 +181,7 @@ def a_run(rng):
     yield "make", "MainCamera"
     for i in range(3):
         yield "cut", f"cut{i}", a_file(rng)
-    few = ["METROID", *rng.sample([c for c in CONTROLLERS if c != "ANIMATED"], 2)]
+    few = ["PUREFOLLOW", *rng.sample([c for c in CONTROLLERS if c not in ("PUREFOLLOW", "METROID", "ANIMATED")], 2)]
     for name in few:
         yield "want", name, *numbers(3, -900, 900), *numbers(3, -1, 1)
     if rng.random() < 0.8:

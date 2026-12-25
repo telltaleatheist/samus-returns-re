@@ -7,6 +7,7 @@
 #include <string_view>
 
 #include "game/camera/camera_component.h"
+#include "game/camera/metroid_camera.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/file/pack_manager.h"
@@ -281,7 +282,9 @@ void start_player_at(const String& name) {
     CEntity* const player = lists.m_first_player.get();
     if (lists.m_player.get() != player) leave_out("the ball's change to Samus (0x001A52D8)");
     if (CEntity* const start = *name.c_str() && level ? level->scenario->find(StringId(name.c_str())) : nullptr) start_at(*player, *start);
-    leave_out("the players' being shown again (0x001D6480), and the camera that follows them set back (0x0014B090)");
+    leave_out("the players' being shown again (0x001D6480)");
+    const CCameraComponent* const camera = game_camera(game_entities());
+    if (auto* const follows = camera ? dynamic_cast<CMetroidCameraCtrl*>(camera->controller(StringId("METROID"))) : nullptr) follows->follow_at_once();
 }
 void start_baby() { leave_out("the baby's start (0x0014DF74)"); }
 void tell_minimap_of_start() { leave_out("the minimap's start (0x0014F5AC)"); }

@@ -36,6 +36,11 @@ int set_scenario_blackboard_section(lua_State* L);   // @ 0x00244840
 int add_blackboard_package(lua_State* L);            // @ 0x0022EB64
 int set_default_blackboard_package(lua_State* L);    // @ 0x0023D844
 
+int entity(lua_State* L);                            // @ 0x00224C84
+int create_logic_camera(lua_State* L);               // @ 0x00231E6C
+int delete_logic_camera(lua_State* L);               // @ 0x00231FA4
+int exists_logic_camera(lua_State* L);               // @ 0x0023209C
+
 int item_amount(lua_State* L);                       // @ 0x0022B9D0
 int set_item_amount(lua_State* L);                   // @ 0x0022BD5C
 int has_item(lua_State* L);                          // @ 0x00222908

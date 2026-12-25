@@ -73,7 +73,7 @@ int32_t CInventoryComponent::call(FunctionCall& given) {
         const uint8_t it_has = has(StringId(item));
         given.arguments.write(&it_has, sizeof it_has);
     } else {
-        const float its = amount(StringId(item));
+        const float its = crt::to_f32(crt::to_f64(amount(StringId(item))));   // as it goes through a double: a denormal is 0
         given.arguments.write(&its, sizeof its);
     }
     return 1;

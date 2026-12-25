@@ -1,10 +1,12 @@
 #include "game/camera/camera_component.h"
 
 #include <algorithm>
+#include <list>
 #include <string>
 
 #include "crt/arm_float.h"
 #include "game/camera/animated_camera.h"
+#include "game/camera/metroid_camera.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/scene_layers.h"
@@ -37,7 +39,7 @@ const Kind& kind(size_t i) {
     using enum CCameraCtrl::Pace;
     constexpr float kRound = 0x1.333334p-3f;
     static const Kind kKinds[] = {
-        {StringId("METROID"), 1},                                        // @ 0x0033737C
+        {StringId("METROID"), 1, false, kByTime, 0, -1.0f, [] () -> CCameraCtrl* { return new CMetroidCameraCtrl; }},   // @ 0x0033737C
         {StringId("PUREFOLLOW")},                                        // @ 0x0039C6BC
         {StringId("ADN"), 3, true, kInRounds, 0, 1000.0f},               // @ 0x002B3524
         {StringId("FREECAMERA"), 6, false, kByTime, kRound},             // @ 0x002D5B78
@@ -341,11 +343,29 @@ CCameraComponent* game_camera(EntityLists& lists) {
     return entity ? static_cast<CCameraComponent*>(entity->way(Way::kCamera)) : nullptr;
 }
 
+namespace {
+std::list<CLogicCamera> script_cameras;   // each stays where it is, as controllers point to it
+}
+
+CLogicCamera& make_script_camera(const StringId& name) {
+    delete_script_camera(name);
+    CLogicCamera& made = script_cameras.emplace_front();
+    made.name = name;
+    return made;
+}
+
+void delete_script_camera(const StringId& name) {
+    std::erase_if(script_cameras, [&](const CLogicCamera& its) { return its.name == name; });
+}
+
 CLogicCamera* find_level_camera(EntityLists& lists, const StringId& name) {
+    const auto in = [&](auto& cameras) -> CLogicCamera* {
+        const auto found = std::ranges::find(cameras, name, &CLogicCamera::name);
+        return found == cameras.end() ? nullptr : &*found;
+    };
     auto* const scenario = static_cast<Scenario*>(lists.m_scenario);   // the original has one class for both
-    if (!scenario) return nullptr;
-    const auto found = std::ranges::find(scenario->m_cameras, name, &CLogicCamera::name);
-    return found == scenario->m_cameras.end() ? nullptr : &*found;
+    CLogicCamera* const its = scenario ? in(scenario->m_cameras) : nullptr;
+    return its ? its : in(script_cameras);
 }
 
 }  // namespace msr::game

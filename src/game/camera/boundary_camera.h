@@ -38,15 +38,17 @@ class CCameraBoundaryCtrl : public CCameraCtrl {
     // vtable +0xB4. @ 0x0035BB8C
     virtual bool find_region(const Vector3& place, bool& outside);
 
-    // +0x84, +0xB0 of the vtable not ported: the place at once, 0x0035C23C, which begin() calls; and whether a push grows slowly, 0x0035C230: never
+    virtual void be_there() { m_followed = m_wants_to_follow, m_distance = m_wants_distance; }   // at once. vtable +0x84. @ 0x0035C23C
+
+    // +0xB0 of the vtable not ported: whether a push grows slowly, 0x0035C230: never
 
     // What it sees where the followed place is.
     enum Corner { kRightTop, kLeftTop, kRightBottom, kLeftBottom };
-    std::array<Vector3, 4> m_corners{};      // +0x9C
+    Vector3 m_corners[4]{};                  // +0x9C
     // +0xCC not kept, 48 bytes: twelve numbers, 0, that nothing was seen to read
     Vector3 m_followed{0, 0, 0};             // +0xFC
     Vector3 m_wants_to_follow{0, 0, 0};      // +0x108, where m_followed goes
-    // +0x114 not kept, 4 bytes: not known
+    float m_distance_before = 0;             // +0x114, from where m_distance goes
     float m_distance = 0;                    // +0x118
     float m_wants_distance = 0;              // +0x11C
     // +0x120 not kept, 8 bytes: 1, and a share of the last push, 0.01, that counts only with +0xB0

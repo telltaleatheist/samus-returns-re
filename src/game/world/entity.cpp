@@ -4,6 +4,7 @@
 #include "game/base/sort.h"
 #include "game/lua/script_garbage.h"
 #include "game/reflection/class_table.h"
+#include "game/script/arguments.h"
 #include "game/tunables/samus_tunables.h"
 #include "game/world/entity_lists.h"
 #include "game/world/scenario_entities.h"
@@ -275,6 +276,12 @@ CComponent* CEntity::part(const StringId& wanted) const {
     for (CComponent* const part : parts)
         if (part->settings && part->settings->name == wanted) return part;
     return nullptr;
+}
+
+bool CEntity::push_script_field(lua_State* L, const StringId& wanted) {
+    CComponent* const its = part(wanted);
+    if (its) script::push_object(L, *its);
+    return its != nullptr;
 }
 
 void CEntity::call(FunctionCall& given) {

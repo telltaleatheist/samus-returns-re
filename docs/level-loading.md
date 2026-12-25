@@ -108,7 +108,7 @@ camera of the level, whether that camera looks at once (+0x58), whether the play
 In the first level the point is above the ship, and +0x59 is off: Samus falls about 20 units onto the ship's lid, whose collider hangs on a bone of the ship's model. An earlier test that put Samus
 there by hand saw a push of 19 units to the left; with the loading's own start it doesn't happen, and it wasn't explained.
 
-**Not ported:** the script's function, as an actor's script isn't; the lower screen's menu (0x131D98); and what is done when the ball was at play (0x1A52D8, 0x1D6480, 0x14B090). The log names them.
+**Not ported:** the script's function, as an actor's script isn't; the lower screen's menu (0x131D98); and what is done when the ball was at play (0x1A52D8, 0x1D6480). The log names them.
 
 ## 2. From the actors' list to something in play
 
@@ -185,7 +185,7 @@ The four actors use 7 classes of parts:
 One tree is a single node (`CSkeletalAnimationNode`); Samus's has a filter node with two animations under it, for the upper and the lower body.
 
 The room's script calls four script functions of the game that ours only has the names of: `SetCurrentEnvironmentPreset` (0x2424AC), `PlayCameraAnimation` (0x235E30),
-`SetEntityAction` (0x22E49C) and `DisableEntity` (0x22B7E4). What `scripts/scenario` needs in its `InitScenario` and `ActivateDefaultCamera`: not checked.
+`SetEntityAction` (0x22E49C) and `DisableEntity` (0x22B7E4). `ActivateDefaultCamera` of `scripts/scenario` has what it needs ([scene.md](scene.md), "How it follows Samus"). What `InitScenario` needs: not checked.
 
 ### The shortest way to seeing it
 

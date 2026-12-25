@@ -265,19 +265,26 @@ def drawn(rng):
     return said(steps, seen)
 
 
-def real(rng, looks=False):
+def files_of_first_level():
     import packs
     rom = packs.RomFs(os.environ["MSR_DUMP"])
-    files = {pack[start:end] for path in rom.files if path.endswith(".pkg") and "s000" in path for pack in [rom.read(path)] for _, start, end in packs.read_pack(pack)
-             if pack[start:start + 4] == b"MSCD" and b"camera" in pack[start:end].lower()}
+    return sorted({pack[start:end] for path in rom.files if path.endswith(".pkg") and "s000" in path for pack in [rom.read(path)] for _, start, end in packs.read_pack(pack)
+             if pack[start:start + 4] == b"MSCD" and b"camera" in pack[start:end].lower()})
+
+
+def regions_in(data):
+    regions = []
+    for each in space.Original(space.file_of([], []), data).colliders:
+        dx, dy = (struct.unpack("<f", uc.mem_read(each + 0x40 + more, 4))[0] for more in (0, 0x10))
+        regions.append([(x + dx, y + dy) for polygon in space.rows(word(each + 0x74) + 0x44, 0x30) for corner in space.rows(polygon, 0xC)
+                        for x, y in [struct.unpack("<2f", uc.mem_read(corner, 8))]])
+    return regions
+
+
+def real(rng, looks=False):
     steps, seen, count = 0, {}, 0
-    for data in files:
-        shapes = space.Original(space.file_of([], []), data)
-        regions = []
-        for each in shapes.colliders:
-            dx, dy = (struct.unpack("<f", uc.mem_read(each + 0x40 + more, 4))[0] for more in (0, 0x10))
-            regions.append([(x + dx, y + dy) for polygon in space.rows(word(each + 0x74) + 0x44, 0x30) for corner in space.rows(polygon, 0xC)
-                            for x, y in [struct.unpack("<2f", uc.mem_read(corner, 8))]])
+    for data in files_of_first_level():
+        regions = regions_in(data)
         count += len(regions)
         for _ in range(12):
             steps += walk(rng, data, regions, 100, seen, looks)

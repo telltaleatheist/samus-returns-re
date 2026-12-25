@@ -180,7 +180,7 @@ void CCameraBoundaryCtrl::keep_inside(Vector3& target) {
     if (!m_part->m_region || !m_part->m_region->m_shape) return;
     if (outside && m_last_wanted.y < target.y) target.y = m_wanted.position.y = m_last_wanted.y;
     Vector3 eye = m_wanted.position;
-    m_corners = seen_from(eye, target.z);
+    std::ranges::copy(seen_from(eye, target.z), m_corners);
     m_push = push_in(kBoth);
     const auto move = [&](float x, float y) {
         eye.x = canonical(eye.x + x), eye.y = canonical(eye.y + y);

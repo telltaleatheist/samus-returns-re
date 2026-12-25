@@ -101,7 +101,10 @@ class CCameraComponent : public CComponent {
 void make_camera_entity(EntityLists& lists, const char* name);
 // The part of the entity with the camera, or null. @ 0x001802CC
 CCameraComponent* game_camera(EntityLists& lists);
-// The level's camera of that name, or null. @ 0x001801E8, less those that scripts make (+0x1810 of the game object)
+// Scripts make cameras too, which stay from level to level (+0x1810 of the game object). A new one takes the place of theirs with that name.
+CLogicCamera& make_script_camera(const StringId& name);              // @ 0x0026E4CC
+void delete_script_camera(const StringId& name);                     // @ 0x0026E684
+// The level's camera of that name, else the scripts', or null. @ 0x001801E8
 CLogicCamera* find_level_camera(EntityLists& lists, const StringId& name);
 
 }  // namespace msr::game

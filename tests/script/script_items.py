@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """What an entity has, ours (src/game/world/inventory_component.h, src/game/script/item_functions.cpp) against the original's: its own functions, the scripts'
-five for it, and the blackboard's section it follows. After each command its amounts in their order and all the section holds are compared. The names, amounts
-and scripts are made up. On the script host of script_calls.py. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+five for it, and the blackboard's section it follows. After each command its amounts in their order and all the section holds are compared; so are the cameras that
+scripts make, and what a script gets when it asks for an entity and its part (camera_functions.cpp). The names, amounts and scripts are made up. On the script host of script_calls.py. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import os
 from pathlib import Path
 import random
@@ -11,10 +11,11 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import script_calls as host  # noqa: E402
-from script_calls import BOARDS, GAME, SCRATCH, allocate, arm, bits, call, out, put, text_at, text_id, text_in, uc, word  # noqa: E402
+from script_calls import ALLOCATOR, BOARDS, GAME, SCRATCH, allocate, arm, bits, call, out, put, text_at, text_id, text_in, uc, word  # noqa: E402
 
 ITEMS = ["ITEM_A", "ITEM_B", "ITEM_C", "ITEM_GRAVITY_SUIT", "ID", "", *(f"ITEM_{i}" for i in range(12))]
 SECTIONS = ["BAG", "OTHER"]
+CAMERAS = ["CAM_A", "CAM_B"]
 AMOUNTS = [0.0, -0.0, 1.0, 1.0, 0.5, 0.49999997, -0.5, 2.5, 99.0, 1e-8, 1.0000001, 5e-8, -3.0, 3e9, -3e9, float("inf"), float("nan"), 1e-40]
 found = {}
 there = {}
@@ -40,10 +41,19 @@ def stream(at, data):
 
 def inventory(plays):
     """Samus, who has nothing yet, and plays or not."""
-    game, entity, handle, lists = word(GAME), allocate(0x1C8), allocate(0xC), allocate(8)
+    game, entity, handle, lists, settings, parts = word(GAME), allocate(0x1C8), allocate(0xC), allocate(8), allocate(0x30), allocate(4)
     uc.mem_write(entity, bytes(0x1C8))
+    for initializer in (0x5F1278, 0x641F24, 0x5FE18C):   # the classes CComponent and CInventoryComponent, and the names of a camera's values
+        call(initializer)
+    call(0x1B2D94, 0x7088C0, text_in(SCRATCH + 0x900, b"METROID"))
+    put(game + 0x1810, 0, allocate(4 * 7), 0, 7, 10, 1, ALLOCATOR, 0, 0, 0, 0)   # an empty map of 7 lists
+    call(0x1B2D94, settings + 8, text_in(SCRATCH + 0x900, b"INVENTORY"))
+    put(entity, 0x6E0750)
+    put(entity + 0x44, parts, 1)
     part = call(0x3690A8, allocate(0x64))
     put(part + 8, entity)
+    put(part + 0x28, settings)
+    put(parts, part)
     put(entity + 0x18C, part)
     call(0x1B2D94, entity + 0x3C, text_in(SCRATCH + 0x900, b"samus"))
     put(lists, entity, word(entity + 0x3C))
@@ -112,6 +122,11 @@ def items():
             out.append(f" {its:08x}{chr(kind)}{value}")
             hears("values in the section")
         out.append("\n")
+    for name in CAMERAS:
+        its = call(0x1801E8, word(GAME), text_in(SCRATCH + 0x900, name.encode()))
+        if its:
+            out.append(f"camera {text_at(word(its + 8))} {text_at(word(its + 0x1C))} {uc.mem_read(its + 0x30, 1)[0]}" + "".join(f" {word(its + i):08x}" for i in range(0x34, 0x5C, 4)) + "\n")
+            hears("cameras")
 
 
 COMMANDS = {"new": host.new, "file": host.file, "run": host.run, "inventory": inventory, "follow": follow, "setnamed": set_named, "ask": ask, "set": set_to, "add": add,
@@ -127,7 +142,20 @@ def on_our_line(command):
     return "\t".join([what, *(str(int(p)) if isinstance(p, bool) else p or "-" for p in parts)])
 
 
+def a_camera(rng):
+    """What a script does with cameras and entities."""
+    name = rng.choice(CAMERAS)
+    values = {"Controller": "'METROID'", "Static": "true", "FovX": "30.5", "MinExtraZDist": "'1665.807358'", "MaxExtraZDist": "2000.0", "DefaultInterp": "10", "ParamsInterp": "'1.5'"}
+    values |= {"Controller": rng.choice(("'BOSS'", "3.5")), "FovX": rng.choice(("'60.25'", "60", "true"))} if rng.random() < 0.5 else {}
+    given = ", ".join(f"{key} = {value}" for key, value in values.items() if rng.random() < 0.7)
+    return rng.choice((f"print(Game.CreateLogicCamera('{name}', {{{given}}}))", f"print(Game.CreateLogicCamera('{name}', {{{given}}}))", f"print(Game.DeleteLogicCamera('{name}'))",
+                       f"print(Game.ExistsLogicCamera('{name}'))", "print(Game.ExistsLogicCamera())", "print(Game.GetEntity('samus') ~= nil, Game.GetEntity('nobody') == nil)",
+                       "print(Game.GetEntity('samus').INVENTORY ~= nil, Game.GetEntity('samus') == Game.GetEntity('samus'))", "Game.GetEntity('samus').IgnoreSlomo = false"))
+
+
 def a_script(rng):
+    if rng.random() < 0.3:
+        return a_camera(rng)
     name, amount = rng.choice(ITEMS[:8]), rng.choice(("0", "1", "0.4", "2", "-1", "1e-8"))
     who = rng.choice(("samus", "samus", "samus", "nobody"))
     return rng.choice((

@@ -156,7 +156,7 @@ class GameObject {
     bool m_free_camera_stops_time = false;     // +0x1804
     float m1808 = 0.0f;                        // +0x1808
     uint32_t m180C = 0;                        // +0x180C
-    // +0x1810 not kept, 44 bytes: a map, the logic cameras, 0x26E4CC
+    // +0x1810 not kept, 44 bytes: a map, the cameras that scripts make (make_script_camera)
     float m_ear_distance = 0x1.47ae14p-1f;     // +0x183C, 0.64: how far the ear is from the camera toward the player
     bool m_menu_fades_sound = false;           // +0x1840
     bool m_sound_is_paused = false;            // +0x1841
