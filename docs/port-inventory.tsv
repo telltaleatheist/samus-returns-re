@@ -3132,7 +3132,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0019DEA4	100				unknown	none	no evidence	src/game/world/collision_component.cpp	movements movements_real	
 0019DF08	76				unknown	none	no evidence			
 0019DF54	104				unknown	none	no evidence			
-0019DFBC	36				unknown	none	no evidence			
+0019DFBC	36				unknown	none	no evidence	src/game/graphics/model_in_pass.cpp DrawnModel::joint_place	tree_steps, tree_steps_real	
 0019DFE0	260	28			sdk	high	same code as A Link Between Worlds 00561B30			
 0019E0E4	100				gui	weak	related code 0.64, strength 3.0: callers	src/game/menus/display_object.cpp	widget_has_effect_going_0019E0E4	
 0019E148	104	4			sdk	weak	related code 0.69, strength 1.0: neighbors			
@@ -3144,7 +3144,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0019E5E0	12				unknown	none	no evidence			
 0019E5EC	12				unknown	none	no evidence			
 0019E5F8	56				unknown	none	no evidence			
-0019E630	192				unknown	none	no evidence			
+0019E630	192				unknown	none	no evidence	src/game/graphics/model_in_pass.cpp DrawnModel::joint_place	tree_steps, tree_steps_real	
 0019E6F0	172	4			unknown	none	no evidence	src/game/graphics/camera.cpp	sphere_is_seen_0019E6F0	
 0019E79C	72	4			unknown	none	no evidence			
 0019E7E4	40	4			unknown	none	no evidence			
@@ -4019,7 +4019,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D7580	436	12			unknown	none	no evidence			
 001D7734	152	16			unknown	none	no evidence			
 001D77CC	128	4			unknown	none	no evidence			
-001D784C	116				graphics-engine	weak	related code 0.77, strength 0.9: callers			
+001D784C	116				graphics-engine	weak	related code 0.77, strength 0.9: callers	src/game/graphics/animation_tree.cpp AnimationTree::move	tree_steps, tree_steps_real	
 001D78C0	656	20			unknown	none	no evidence			
 001D7B50	288				world	weak	related code 0.92, strength 1.5: callers			
 001D7C70	624	12			world	weak	related code 1.00, strength 1.5: callers			
@@ -4152,12 +4152,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E12AC	452	16			unknown	none	no evidence			
 001E1470	360	4			samus	weak	related code 0.62, strength 1.0: callees			
 001E15D8	128				unknown	none	no evidence	src/game/reflection/class_table.h	class_by_text_001E15D8	
-001E1658	24				graphics-engine	weak	related code 1.00, strength 1.0: callees			001E1670
-001E1670	180	4			unknown	none	no evidence			
+001E1658	24				graphics-engine	weak	related code 1.00, strength 1.0: callees	src/game/graphics/animation_tree.cpp AnimationTree::start_again	tree_steps, tree_steps_real	001E1670
+001E1670	180	4			unknown	none	no evidence	src/game/graphics/animation_nodes.cpp CAnimTreeNode::share_out	tree_steps, tree_steps_real	
 001E1724	192	12			unknown	none	no evidence			
 001E17E4	84				unknown	none	no evidence			
 001E1838	96	4			unknown	none	no evidence			
-001E1898	680	12			graphics-engine	weak	related code 0.77, strength 0.9: callers			
+001E1898	680	12			graphics-engine	weak	related code 0.77, strength 0.9: callers	src/game/graphics/animation_nodes.cpp CAnimTreeElement::take_arguments	tree_steps, tree_steps_real	
 001E1B40	708	8			unknown	none	no evidence	src/game/graphics/animation_tree_file.cpp AnimationTreeFiles::use	animation_trees, animation_trees_real	
 001E1E04	204	8			samus	weak	related code 0.62, strength 0.9: callers			
 001E1ED0	104				unknown	none	no evidence			
@@ -4460,7 +4460,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001F1F4C	180				unknown	none	no evidence			
 001F2000	116	8			lua	weak	related code 0.75, strength 1.9: callers			
 001F2074	232	12			samus	weak	related code 0.63, strength 1.9: callers			
-001F215C	28	4			graphics-engine	likely	related code 0.92, strength 2.7: callers, neighbors			
+001F215C	28	4			graphics-engine	likely	related code 0.92, strength 2.7: callers, neighbors	src/game/graphics/animation_nodes.cpp CAnimTreeNode::clear	tree_steps, tree_steps_real	
 001F2178	532	4			graphics-engine	likely	related code 0.91, strength 2.9: neighbors, callers	src/game/graphics/animation_nodes.cpp CAnimTreeNode::hang	animation_trees, animation_trees_real	
 001F238C	12	4	returns constant	109	graphics-engine	high	file 109: reads its variable 00779CB0			
 001F2398	136	4			unknown	none	no evidence			
@@ -4532,7 +4532,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001F7DB0	664	4			engine	weak	related code 0.77, strength 0.9: callers	src/game/world/actor_actions.cpp ActionCall::read	actor_files, actor_files_real	
 001F8048	124	8			unknown	none	no evidence	src/game/world/actor_actions.h ActionCall	actor_files, actor_files_real	
 001F80C4	84				unknown	none	no evidence	src/game/world/actor_actions.h ActionCall	actor_files, actor_files_real	
-001F8118	52				unknown	none	no evidence			
+001F8118	52				unknown	none	no evidence	src/game/graphics/model_in_pass.cpp DrawnModel::move_by	tree_steps, tree_steps_real	
 001F814C	108	24			graphics-engine	weak	related code 0.75, strength 1.7: callers	src/game/graphics/camera.cpp	camera_looks_back_00199884 make_camera_00150770	
 001F81B8	132	8			unknown	none	no evidence			
 001F823C	64	4			unknown	none	no evidence			
@@ -4695,7 +4695,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00209988	180				unknown	none	no evidence			
 00209A3C	200				unknown	none	no evidence			
 00209B04	24				graphics-engine	weak	related code 0.83, strength 2.5: callers			
-00209B1C	20				unknown	none	no evidence			
+00209B1C	20				unknown	none	no evidence	src/game/graphics/model_in_pass.cpp DrawnModel::move_by	tree_steps, tree_steps_real	
 00209B30	128				unknown	none	no evidence			
 00209BB0	392	32			unknown	none	no evidence			
 00209D38	132	8			unknown	none	no evidence			
@@ -5912,7 +5912,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00246478	168	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldo.c	lua_scripts lua_suite	
 00246520	20				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
 00246534	80	4			unknown	none	no evidence			
-00246584	76	4			unknown	none	no evidence			
+00246584	76	4			unknown	none	no evidence	src/game/graphics/animation_nodes.cpp CLookAtPosControl::bend	tree_steps, tree_steps_real	
 002465D0	1484	36			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltablib.c	lua_scripts lua_suite	
 00246B9C	176				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltablib.c	lua_scripts	
 00246C4C	40				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
@@ -6325,13 +6325,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0025CDCC	16				unknown	none	no evidence			
 0025CDDC	540	4			unknown	none	no evidence			
 0025CFF8	316				unknown	none	no evidence	src/game/graphics/animation_nodes.cpp CBoneControl::make	animation_trees, animation_trees_real	
-0025D134	380	40			unknown	none	no evidence			
-0025D2B0	236	20			graphics-engine	weak	related code 0.86, strength 1.0: neighbors			
+0025D134	380	40			unknown	none	no evidence	src/game/graphics/animation_nodes.cpp CBoneControl::set_text	tree_steps, tree_steps_real	
+0025D2B0	236	20			graphics-engine	weak	related code 0.86, strength 1.0: neighbors	src/game/graphics/animation_nodes.cpp CBoneControl::set_flag	tree_steps, tree_steps_real	
 0025D39C	108	8	create	117	graphics-engine	high	class 0077A0A8: create	src/game/graphics/animation_nodes.h CBoneControl	animation_trees, animation_trees_real, registrations	
-0025D408	140	12		117	graphics-engine	high	file 117: between 0025D39C and 0025D494			
+0025D408	140	12		117	graphics-engine	high	file 117: between 0025D39C and 0025D494	src/game/graphics/animation_nodes.cpp CBoneControl::started	tree_steps, tree_steps_real	
 0025D494	4		fields	117	graphics-engine	high	class 0077A0A8: fields	src/game/graphics/animation_nodes.cpp CBoneControl::declare	registrations	
-0025D498	128	8		117	graphics-engine	high	file 117: between 0025D494 and 0025D5B4			
-0025D518	156	12		117	graphics-engine	high	file 117: between 0025D494 and 0025D5B4			
+0025D498	128	8		117	graphics-engine	high	file 117: between 0025D494 and 0025D5B4	src/game/graphics/animation_nodes.cpp CBoneControl::stopped	tree_steps, tree_steps_real	
+0025D518	156	12		117	graphics-engine	high	file 117: between 0025D494 and 0025D5B4	src/game/graphics/animation_nodes.cpp CBoneControl::step	tree_steps, tree_steps_real	
 0025D5B4	64	8		117	graphics-engine	high	class 0077A0A8: constructor			
 0025D5F4	36	4		117	graphics-engine	high	class 0077A0A8: vtable			
 0025D618	4			121	graphics-engine	high	class 0077A2C0: vtable			0025D61C
@@ -7711,30 +7711,30 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002A22B4	1144	84		138	samus	high	class 0077B694: constructor			
 002A272C	16			138	samus	high	class 0077B694: vtable			
 002A273C	504	24		138	samus	high	class 0077B694: vtable			
-002A2934	48				unknown	none	no evidence			
+002A2934	48				unknown	none	no evidence	src/game/graphics/animation_nodes.cpp CAnimTreeNode::run	tree_steps, tree_steps_real	
 002A2964	180	8	create	114	graphics-engine	high	class 00779F28: create	src/game/graphics/animation_nodes.h CAnimTreeNode	animation_trees, animation_trees_real, registrations	
 002A2A18	8			114	graphics-engine	high	file 114: between 002A2964 and 002A2A48	src/game/graphics/animation_nodes.h CAnimTreeNode	animation_trees, animation_trees_real	
 002A2A20	16			114	graphics-engine	high	file 114: between 002A2964 and 002A2A48	src/game/graphics/animation_nodes.h CAnimTreeNode	animation_trees, animation_trees_real	
-002A2A30	24	4		114	graphics-engine	high	file 114: between 002A2964 and 002A2A48			
+002A2A30	24	4		114	graphics-engine	high	file 114: between 002A2964 and 002A2A48	src/game/graphics/animation_nodes.cpp CAnimTreeNode::share_at_first	tree_steps, tree_steps_real	
 002A2A48	4		fields	114	graphics-engine	high	class 00779F28: fields	src/game/graphics/animation_nodes.cpp CAnimTreeNode::declare	registrations	
-002A2A4C	84			114	graphics-engine	high	file 114: between 002A2A48 and 002A2BEC			
-002A2AA0	96			114	graphics-engine	high	file 114: between 002A2A48 and 002A2BEC			
-002A2B00	236	4		114	graphics-engine	high	file 114: between 002A2A48 and 002A2BEC			
+002A2A4C	84			114	graphics-engine	high	file 114: between 002A2A48 and 002A2BEC	src/game/graphics/animation_nodes.cpp CAnimTreeNode::configure	tree_steps, tree_steps_real	
+002A2AA0	96			114	graphics-engine	high	file 114: between 002A2A48 and 002A2BEC	src/game/graphics/animation_nodes.cpp CAnimTreeNode::reset	tree_steps, tree_steps_real	
+002A2B00	236	4		114	graphics-engine	high	file 114: between 002A2A48 and 002A2BEC	src/game/graphics/animation_nodes.cpp CAnimTreeNode::step	tree_steps, tree_steps_real	
 002A2BEC	16			114	graphics-engine	high	class 00779F28: vtable			
 002A2BFC	1480	12		114	graphics-engine	high	file 114: between 002A2BEC and 002A31C4	src/game/graphics/animation_tree.cpp AnimationTree::~AnimationTree	animation_trees, animation_trees_real	002A31C4
 002A31C4	212	8		114	graphics-engine	high	class 00779F28: vtable			
 002A3298	312	8			graphics-engine	likely	related code 0.88, strength 3.2: shared data, neighbors			
 002A33D0	60				graphics-engine	weak	related code 1.00, strength 1.2: neighbors			
-002A340C	36				graphics-engine	weak	related code 1.00, strength 0.8: neighbors			
-002A3430	300	28			unknown	none	no evidence			
-002A355C	212	24			graphics-engine	weak	related code 1.00, strength 0.8: neighbors			
-002A3630	160	28			graphics-engine	weak	related code 1.00, strength 1.2: neighbors			
+002A340C	36				graphics-engine	weak	related code 1.00, strength 0.8: neighbors	src/game/graphics/animation_nodes.cpp CAnimatedNode::clear	tree_steps, tree_steps_real	
+002A3430	300	28			unknown	none	no evidence	src/game/graphics/animation_nodes.cpp CAnimatedNode::set_text	tree_steps, tree_steps_real	
+002A355C	212	24			graphics-engine	weak	related code 1.00, strength 0.8: neighbors	src/game/graphics/animation_nodes.cpp CAnimatedNode::set_flag	tree_steps, tree_steps_real	
+002A3630	160	28			graphics-engine	weak	related code 1.00, strength 1.2: neighbors	src/game/graphics/animation_nodes.cpp CAnimatedNode::set_number	tree_steps, tree_steps_real	
 002A36D0	64		create	109	graphics-engine	high	class 00779CB0: create	src/game/graphics/animation_nodes.h CAnimatedNode	animation_trees, animation_trees_real, registrations	
 002A3710	8			109	graphics-engine	high	file 109: between 002A36D0 and 002A371C	src/game/graphics/animation_nodes.h CAnimatedNode	animation_trees, animation_trees_real	
-002A3718	4			109	graphics-engine	high	file 109: between 002A36D0 and 002A371C			
+002A3718	4			109	graphics-engine	high	file 109: between 002A36D0 and 002A371C	src/game/graphics/animation_nodes.h CAnimatedNode	tree_steps, tree_steps_real	
 002A371C	4		fields	109	graphics-engine	high	class 00779CB0: fields	src/game/graphics/animation_nodes.cpp CAnimatedNode::declare	registrations	
 002A3720	12			109	graphics-engine	high	file 109: between 002A371C and 002A3AD4			
-002A372C	236	8		109	graphics-engine	high	file 109: between 002A371C and 002A3AD4			
+002A372C	236	8		109	graphics-engine	high	file 109: between 002A371C and 002A3AD4	src/game/graphics/animation_nodes.cpp CAnimatedNode::play	tree_steps, tree_steps_real	
 002A3818	208	8		109	graphics-engine	high	file 109: between 002A371C and 002A3AD4			
 002A38E8	164	4		109	graphics-engine	high	file 109: between 002A371C and 002A3AD4			
 002A398C	328	12		109	graphics-engine	high	file 109: between 002A371C and 002A3AD4			
@@ -8474,7 +8474,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002DC8E8	528	12			graphics-engine	weak	related code 0.75, strength 1.0: neighbors	src/game/graphics/animation_nodes.cpp CNodeFilterNode::make	animation_trees, animation_trees_real	
 002DCAF8	452	8	create	118	graphics-engine	high	class 0077A128: create	src/game/graphics/animation_nodes.h CNodeFilterNode	animation_trees, animation_trees_real, registrations	
 002DCCBC	8			118	graphics-engine	high	file 118: between 002DCAF8 and 002DCD10	src/game/graphics/animation_nodes.h CNodeFilterNode	animation_trees, animation_trees_real	
-002DCCC4	76	4		118	graphics-engine	high	file 118: between 002DCAF8 and 002DCD10			
+002DCCC4	76	4		118	graphics-engine	high	file 118: between 002DCAF8 and 002DCD10	src/game/graphics/animation_nodes.cpp CNodeFilterNode::share_at_first	tree_steps, tree_steps_real	
 002DCD10	4		fields	118	graphics-engine	high	class 0077A128: fields	src/game/graphics/animation_nodes.cpp CNodeFilterNode::declare	registrations	
 002DCD14	16			118	graphics-engine	high	class 0077A128: vtable			
 002DCD24	4			725	samus	high	class 00791458: vtable			002DCD28
@@ -8591,29 +8591,29 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002E3FD8	32	4			unknown	none	no evidence			
 002E3FF8	4				enemies	weak	related code 0.69, strength 1.5: callers			002E3FFC
 002E3FFC	4				unknown	none	no evidence			
-002E4000	52	4			graphics-engine	weak	related code 0.83, strength 1.0: neighbors			
+002E4000	52	4			graphics-engine	weak	related code 0.83, strength 1.0: neighbors	src/game/graphics/animation_nodes.cpp CAnimTreeControl::turn_off	tree_steps, tree_steps_real	
 002E4034	36	4			graphics-engine	likely	related code 0.94, strength 2.8: callers, neighbors			
 002E4058	100	8	create	112	graphics-engine	high	class 00779E28: create	src/game/graphics/animation_nodes.h CAnimTreeControl	animation_trees, animation_trees_real, registrations	
-002E40BC	4			112	graphics-engine	high	file 112: between 002E4058 and 002E40D4			
-002E40C0	20	4		112	graphics-engine	high	file 112: between 002E4058 and 002E40D4			
+002E40BC	4			112	graphics-engine	high	file 112: between 002E4058 and 002E40D4	src/game/graphics/animation_nodes.h CAnimTreeControl	tree_steps, tree_steps_real	
+002E40C0	20	4		112	graphics-engine	high	file 112: between 002E4058 and 002E40D4	src/game/graphics/animation_nodes.cpp CAnimTreeControl::started	tree_steps, tree_steps_real	
 002E40D4	4		fields	112	graphics-engine	high	class 00779E28: fields	src/game/graphics/animation_nodes.cpp CAnimTreeControl::declare	registrations	
-002E40D8	20	4		112	graphics-engine	high	file 112: between 002E40D4 and 002E41C8			
-002E40EC	168	4		112	graphics-engine	high	file 112: between 002E40D4 and 002E41C8			
-002E4194	52	4		112	graphics-engine	high	file 112: between 002E40D4 and 002E41C8			
+002E40D8	20	4		112	graphics-engine	high	file 112: between 002E40D4 and 002E41C8	src/game/graphics/animation_nodes.cpp CAnimTreeControl::stopped	tree_steps, tree_steps_real	
+002E40EC	168	4		112	graphics-engine	high	file 112: between 002E40D4 and 002E41C8	src/game/graphics/animation_nodes.cpp CAnimTreeControl::step	tree_steps, tree_steps_real	
+002E4194	52	4		112	graphics-engine	high	file 112: between 002E40D4 and 002E41C8	src/game/graphics/animation_nodes.cpp CAnimTreeControl::turn_on	tree_steps, tree_steps_real	
 002E41C8	60	8		112	graphics-engine	high	class 00779E28: constructor			
 002E4204	16			112	graphics-engine	high	class 00779E28: vtable			
 002E4214	4			112	graphics-engine	high	class 00779E28: vtable			
 002E4218	20				graphics-engine	weak	related code 0.72, strength 1.2: neighbors	src/game/graphics/animation_nodes.cpp CAnimTreeElement::begin	animation_trees, animation_trees_real	
 002E422C	4				graphics-engine	weak	related code 1.00, strength 0.7: neighbors	src/game/graphics/animation_nodes.h CAnimTreeElement	animation_trees, animation_trees_real	
-002E4230	4				unknown	none	no evidence			
-002E4234	4				unknown	none	no evidence			
-002E4238	4				graphics-engine	weak	related code 1.00, strength 0.7: neighbors			
-002E423C	4				graphics-engine	weak	related code 1.00, strength 1.2: neighbors			
+002E4230	4				unknown	none	no evidence	src/game/graphics/animation_nodes.h CAnimTreeElement	tree_steps, tree_steps_real	
+002E4234	4				unknown	none	no evidence	src/game/graphics/animation_nodes.h CAnimTreeElement	tree_steps, tree_steps_real	
+002E4238	4				graphics-engine	weak	related code 1.00, strength 0.7: neighbors	src/game/graphics/animation_nodes.h CAnimTreeElement	tree_steps, tree_steps_real	
+002E423C	4				graphics-engine	weak	related code 1.00, strength 1.2: neighbors	src/game/graphics/animation_nodes.h CAnimTreeElement	tree_steps, tree_steps_real	
 002E4240	80	4	create	113	graphics-engine	high	class 00779EA8: create	src/game/graphics/animation_nodes.h CAnimTreeElement	animation_trees, animation_trees_real, registrations	
-002E4290	4			113	graphics-engine	high	file 113: between 002E4240 and 002E42A0			
+002E4290	4			113	graphics-engine	high	file 113: between 002E4240 and 002E42A0	src/game/graphics/animation_nodes.h CAnimTreeElement	tree_steps, tree_steps_real	
 002E4294	12			113	graphics-engine	high	file 113: between 002E4240 and 002E42A0			
 002E42A0	4		fields	113	graphics-engine	high	class 00779EA8: fields	src/game/graphics/animation_nodes.cpp CAnimTreeElement::declare	registrations	
-002E42A4	4			113	graphics-engine	high	file 113: between 002E42A0 and 002E42A8			
+002E42A4	4			113	graphics-engine	high	file 113: between 002E42A0 and 002E42A8	src/game/graphics/animation_nodes.h CAnimTreeElement	tree_steps, tree_steps_real	
 002E42A8	16			113	graphics-engine	high	class 00779EA8: vtable			
 002E42B8	112				graphics-engine	likely	related code 0.91, strength 2.5: callers, neighbors			
 002E4328	648				graphics-engine	likely	related code 0.88, strength 2.5: callers, neighbors			
@@ -9573,10 +9573,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00315F5C	16			410	bosses	high	class 00784FF8: vtable			
 00315F6C	4			410	bosses	high	class 00784FF8: vtable			
 00315F70	336				bosses	weak	related code 0.67, strength 1.0: neighbors	src/game/graphics/animation_nodes.cpp CLookAtPosControl::make	animation_trees, animation_trees_real	
-003160C0	608	56			graphics-engine	weak	related code 0.83, strength 2.5: callers, neighbors			
+003160C0	608	56			graphics-engine	weak	related code 0.83, strength 2.5: callers, neighbors	src/game/graphics/animation_nodes.cpp CLookAtPosControl::set_text	tree_steps, tree_steps_real	
 00316320	160	12	create	121	graphics-engine	high	class 0077A2C0: create	src/game/graphics/animation_nodes.h CLookAtPosControl	animation_trees, animation_trees_real, registrations	
 003163C0	124	4		121	graphics-engine	high	file 121: between 00316320 and 00316800			
-0031643C	964	16		121	graphics-engine	high	file 121: between 00316320 and 00316800			
+0031643C	964	16		121	graphics-engine	high	file 121: between 00316320 and 00316800	src/game/graphics/animation_nodes.cpp CLookAtPosControl::bend	tree_steps, tree_steps_real	
 00316800	4		fields	121	graphics-engine	high	class 0077A2C0: fields	src/game/graphics/animation_nodes.cpp CLookAtPosControl::declare	registrations	
 00316804	196	4		121	graphics-engine	high	file 121: between 00316800 and 003168C8			
 003168C8	120	12		121	graphics-engine	high	class 0077A2C0: constructor			
@@ -12126,9 +12126,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003BBD34	120	8			samus	likely	related code 0.85, strength 2.8: callers, shared data, neighbors			
 003BBDAC	188	4			graphics-engine	weak	related code 0.67, strength 2.0: neighbors, callees			
 003BBE68	100	8	create	125	graphics-engine	high	class 0077A4CC: create	src/game/graphics/animation_nodes.h CSkeletalMultiAnimation	animation_trees, animation_trees_real, registrations	
-003BBECC	172	8		125	graphics-engine	high	file 125: between 003BBE68 and 003BBF78			
+003BBECC	172	8		125	graphics-engine	high	file 125: between 003BBE68 and 003BBF78	src/game/graphics/animation_nodes.cpp CSkeletalMultiAnimation::choose	tree_steps, tree_steps_real	
 003BBF78	4		fields	125	graphics-engine	high	class 0077A4CC: fields	src/game/graphics/animation_nodes.cpp CSkeletalMultiAnimation::declare	registrations	
-003BBF7C	100			125	graphics-engine	high	file 125: between 003BBF78 and 003BBFE0			
+003BBF7C	100			125	graphics-engine	high	file 125: between 003BBF78 and 003BBFE0	src/game/graphics/animation_nodes.cpp CSkeletalMultiAnimation::play	tree_steps, tree_steps_real	
 003BBFE0	56	8		125	graphics-engine	high	class 0077A4CC: constructor			
 003BC018	112	4		125	graphics-engine	high	class 0077A4CC: vtable			
 003BC088	76	4			samus	weak	related code 0.66, strength 2.4: callers, neighbors			
@@ -16723,7 +16723,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00521B38	108	4			collision	likely	called only by 0053C2AC and what it calls			
 00521BA4	268	8			graphics-engine	likely	called only by 005579C4 and what it calls			
 00521CB0	528	8			graphics-engine	weak	related code 0.75, strength 2.7: neighbors, callers	src/game/math/matrix.cpp between	between_00521CB0 animations animations_real	
-00521EC0	872	16			graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors			
+00521EC0	872	16			graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors	src/game/math/matrix.cpp look_matrix	tree_steps, tree_steps_real	
 00522228	112				graphics-engine	weak	related code 0.69, strength 1.0: neighbors			
 00522298	136	8			unknown	none	no evidence			
 00522320	104				unknown	none	no evidence			
@@ -17558,7 +17558,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0057D998	24				bosses	weak	related code 0.60, strength 1.8: callers			
 0057D9B0	24				unknown	none	no evidence			
 0057D9C8	68	8			unknown	none	no evidence			
-0057DA0C	28				graphics-engine	weak	related code 0.87, strength 1.4: callers			
+0057DA0C	28				graphics-engine	weak	related code 0.87, strength 1.4: callers	src/game/graphics/animation_nodes.cpp CAnimatedNode::play	tree_steps, tree_steps_real	
 0057DA28	124				graphics-engine	weak	related code 1.00, strength 1.5: callers			
 0057DAA4	308				unknown	none	no evidence			
 0057DBD8	32				unknown	none	no evidence			
@@ -17908,20 +17908,20 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0058D990	236	8			graphics-engine	likely	related code 1.00, strength 2.3: callers, neighbors, callees			
 0058DA7C	272	8			graphics-engine	likely	related code 1.00, strength 3.0: callers, neighbors, callees			
 0058DB8C	136	12		50	graphics-engine	high	file 50: reads its variable 00771C54			
-0058DC14	1140	8			graphics-engine	weak	related code 1.00, strength 1.5: neighbors, callees			
+0058DC14	1140	8			graphics-engine	weak	related code 1.00, strength 1.5: neighbors, callees	src/game/graphics/animation.cpp JointControl::bend	tree_steps, tree_steps_real	
 0058E088	148	12			graphics-engine	weak	related code 0.64, strength 1.0: neighbors	src/game/graphics/animation.h JointControl	animation_trees, animation_trees_real	
 0058E11C	64				graphics-engine	weak	related code 1.00, strength 1.3: neighbors			0058E15C
 0058E15C	196	8		993	graphics-engine	high	file 993: reads its variable 00763F9C			
 0058E220	308	4		993	graphics-engine	high	file 993: reads its variable 00763F9C	src/game/graphics/animation.cpp mix	animations animations_real	
 0058E354	256	12			graphics-engine	weak	related code 1.00, strength 1.8: neighbors, callees			
 0058E454	36	4			unknown	none	no evidence			
-0058E478	144	4			unknown	none	no evidence	src/game/graphics/animation.cpp pose	animations animations_real	
+0058E478	144	4			unknown	none	no evidence	src/game/graphics/animation.cpp pose	animations animations_real tree_steps tree_steps_real	
 0058E508	16				unknown	none	no evidence			
 0058E518	308	8			graphics-engine	weak	related code 0.70, strength 1.0: shared data, vtable, neighbors			
 0058E64C	176				unknown	none	no evidence			
 0058E6FC	236	8			unknown	none	no evidence			
 0058E7E8	36	4			unknown	none	no evidence			
-0058E80C	88				unknown	none	no evidence			
+0058E80C	88				unknown	none	no evidence	src/game/graphics/animation.cpp AnimationHalves::pose	tree_steps, tree_steps_real	
 0058E864	16				unknown	none	no evidence			
 0058E874	84	8			graphics-engine	weak	related code 1.00, strength 1.0: neighbors	src/game/graphics/animation.cpp play	animations animations_real	
 0058E8C8	1132	12		990	graphics-engine	high	file 990: reads its variable 0079DBBC	src/game/graphics/animation.cpp pose	animations animations_real	
@@ -18169,7 +18169,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0059BA84	124	8			game-sound	weak	related code 0.75, strength 2.5: callers, shared data, callees			
 0059BB00	96	4			game-sound	weak	related code 0.74, strength 2.0: callers, shared data			
 0059BB60	1052	12			enemies	weak	related code 0.76, strength 1.8: callers			
-0059BF7C	28	4			unknown	none	no evidence			
+0059BF7C	28	4			unknown	none	no evidence	src/game/graphics/animation_tree.cpp AnimationTree::clear	tree_steps, tree_steps_real	
 0059BF98	292				bosses	weak	related code 0.62, strength 1.0: neighbors			
 0059C0BC	132	4			bosses	likely	related code 0.87, strength 3.2: callers			
 0059C140	28				unknown	none	no evidence			

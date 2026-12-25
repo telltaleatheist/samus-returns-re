@@ -171,7 +171,7 @@ The room's script calls four script functions of the game that ours only has the
 | k | the camera entity "MainCamera" and its part (0x26C724, 0x2EAA24, 0x2EB3B0); it also gets a script part, not counted | 15.1 |
 | l | the camera moved by a file (0x185954, `PlayCameraAnimation`, and 0x4C5C04, by which the menu asks for its view), without what keeps it to a region | 16.0 |
 | | **the room, standing still, in the light of its surroundings** | **152.1** |
-| m | the animation trees (0x1EA0BC and the nodes; read and put together, their step isn't ported: [animation-trees.md](animation-trees.md)) and the animation part (0x352508) | 38.6 |
+| m | the animation trees (0x1EA0BC and the nodes; ported: [animation-trees.md](animation-trees.md)) and the animation part (0x352508, not ported) | 38.6 |
 | n | the rest of the model part: blinking, tints, a second model (0x3A9DF8, 0x3A9714, 0x3A8B74) | 10.5 |
 | o | the room's lights (0x195EA4) | 17.7 |
 | p | the small parts and the other three script functions | 6.7 |
@@ -239,7 +239,7 @@ crossings and the minimap can come after it.
 | 10 | The first sub-area comes on | j | 5.2 | 3 | 4, 6, 8, 9 | the four actors are in play |
 | 11 | The game's main camera | k | 15.1, in two | 8 and 5 | 4 | the room's scene has a camera |
 | 12 | A camera moves as its file says | l, and the file | 17.5, in two | 8 and 5 | 11 | **the room behind the title is seen for the first time**, with 7 and 10 |
-| 13 | Animation trees: which animation bends which bones | m, the trees | 25.6, in two | 8 and 8 | 2 | an actor file's tree is built like the original's |
+| 13 | Animation trees: which animation bends which bones | m, the trees | ported, 25.6, in two | 8 and 8 | 2 | an actor file's tree is built like the original's |
 | 14 | An actor plays its actions | m, the part | 13.0 | 8 | 7, 13 | the room moves |
 | 15 | The room's lights stand in their places | o, lights and groups | about 8 | 5 | 10, MSR-84 | the room is lit as it should be |
 | 16 | The title's menu and its room work together | p, n | 17.2, in two | 8 and 5 | 12, 14 | choosing in the menu moves the camera, Samus and the baby |

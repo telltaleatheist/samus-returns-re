@@ -9,6 +9,9 @@
 
 namespace msr::game {
 
+struct DrawnModel;
+struct ObjectPlace;
+
 // vtable 0x006E09EC
 class AnimationTree : public CAnimTreeNode {
  public:
@@ -28,7 +31,16 @@ class AnimationTree : public CAnimTreeNode {
 
     CAnimTreeNode* node(const StringId& name) const;   // inline at 0x001EA0BC, 0x001F9E40
 
-    // +0x4C not kept, 4 bytes: whose it is, not ported
+    // From here on it moves that model: its nodes and controls are told what the file says, and start. The original is given the
+    // entity whose model and place these are; `drawn` may be null, a tree without a model part is left alone. @ 0x001D784C
+    void move(DrawnModel* drawn, const ObjectPlace& place);
+    void start_again();                                // vtable +0x60. @ 0x001E1658
+    // All of it. The model poses by it in its own step after that. `back`: the actions' time goes back. @ 0x0059C15C
+    void step(float seconds, bool back);
+
+    // +0x4C not kept, 4 bytes: whose it is, an entity
+    DrawnModel* m_drawn = nullptr;                   // ours alone: the entity's model
+    const ObjectPlace* m_place = nullptr;            // ours alone: where it stands
     std::unique_ptr<AnimationPlayer> m_player;       // +0x50
     // +0x54 not kept, 24 bytes: a list with room for two, of 16 bytes each; empty here
     OrderedTable<StringId, CAnimTreeNode*> m_by_name;   // +0x6C
@@ -43,6 +55,9 @@ class AnimationTree : public CAnimTreeNode {
     bool m148 = false;                               // +0x148
     bool m149 = false;                               // +0x149
     bool m14A = false;                               // +0x14A
+
+ protected:
+    void clear() override;                           // @ 0x0059BF7C
 
  private:
     void hang_root();                                // @ 0x001F9E40

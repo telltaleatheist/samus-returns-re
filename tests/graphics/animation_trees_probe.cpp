@@ -81,7 +81,7 @@ void show_control(const CBoneControl& control, const AnimationTree& tree) {
     if (const auto* const c = dynamic_cast<const CLookAtPosControl*>(&control)) {
         for (const float number : c->m40) std::printf(" %08x", bits(number));
         for (const float number : c->m5C) std::printf(" %08x", bits(number));
-        std::printf(" %08x %08x %02x%02x", bits(c->m74), bits(c->m78), bends.m50, bends.m51);
+        std::printf(" %08x %08x %02x%02x", bits(c->m74), bits(c->m78), bends.m_space & 0xFF, bends.m_space >> 8);
     }
     std::printf("\n");
 }

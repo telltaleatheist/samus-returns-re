@@ -140,6 +140,10 @@ def make(path):
 
 def boot():
     files.boot()
+    begin()
+
+
+def begin():
     for initializer in (0x6A3988, *sorted(initializers)):
         call(initializer)
     # The names that code compares with, each with the text that the original's initializer (0x603B8C) gives it.

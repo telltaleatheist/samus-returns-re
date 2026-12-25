@@ -111,7 +111,7 @@ their direct callers was seen to have it as a constant, so whether anything does
 
 **Which joints an animation is held to** comes with it, as its properties "Bone" and "BoneHierarchy" (0x2A3430).
 
-**Not ported:** what else can change the pose after the animation (the player's +0x74, the controls of an animation tree, [animation-trees.md](animation-trees.md): 0x58E354, 0x6BCDA4, 0x6BD058, 0x6BCFF0, 0x58E15C, 0x58E64C), and the table of joints that jump instead of passing over (+0x44).
+**After the animation** the controls of an animation tree can bend joints (the player's +0x74, [animation-trees.md](animation-trees.md)). **Not ported:** what belongs to nodes that no tree uses (0x58E354, 0x6BCDA4, 0x6BD058, 0x6BCFF0, 0x58E15C, 0x58E64C), and the table of joints that jump instead of passing over (+0x44).
 **What fills that table: not found.** 0x58E220 reads it, and the player's constructor makes it empty. A search of the whole code for a use of it by way of the player (from the thing at +0xAC, from 0x2E4294, or from an
 animation's +0x04) found only the reading, so it may always be empty. A use that gets there another way would have been missed.
 

@@ -25,6 +25,8 @@ alignas(Drawer) static unsigned char drawer[sizeof(Drawer)];
 Material::~Material() {}
 void ModelObject::fill() {}
 void ModelObject::step(float) { tell("settled"); }
+void ModelObject::settle() {}
+Joint* Skeleton::find(uint32_t) { return nullptr; }
 void LoadedObject::set_resource(resource::Resource*) {}
 void LoadedAnimation::set(resource::Resource*) {}
 void Pose::begin(const Skeleton&) {}

@@ -13,11 +13,13 @@
 #include "crt/arm_float.h"
 #include "game/engine/game_clock.h"
 #include "game/file/pack_manager.h"
+#include "game/graphics/animation_tree.h"
 #include "game/graphics/drawer.h"
 #include "game/graphics/model_in_pass.h"
 #include "game/graphics/model_motion.h"
 #include "game/graphics/shader_list.h"
 #include "game/resource/model.h"
+#include "game/world/actor_actions.h"
 
 #include "printing_cartridge.h"
 
@@ -86,7 +88,7 @@ void show(const DrawnModel& thing, resource::ResourceManager& resources) {
             say(&animation->m_time, 4);
         }
     std::puts("");
-    if (const AnimationPlayer* const player = thing.m_motion->m_player.get()) {
+    if (const AnimationPlayer* const player = thing.m_motion->m_player) {
         std::printf("at ");
         say(&player->m_main->m_frame, 8);
         std::printf(" mixed ");
@@ -96,15 +98,114 @@ void show(const DrawnModel& thing, resource::ResourceManager& resources) {
     show_joints(*thing.model());
 }
 
+// A tree on the thing's model, for tree_steps.py.
+struct OnTree {
+    std::unique_ptr<AnimationTreeFiles> files;
+    std::unique_ptr<AnimationTree> tree;
+    ObjectPlace place;                                       // of the entity
+    std::map<std::string, std::unique_ptr<Action>> actions;   // each with one animation, by its file
+
+    // The words after the command. True: it was one of the tree's.
+    bool answer(const std::string& what, std::istringstream& words, const file::Registry& devices, DrawnModel& thing, resource::ResourceManager& resources) {
+        const auto number = [&] {
+            double value = 0;
+            words >> value;
+            return float(value);
+        };
+        if (what == "act") {
+            std::string name;
+            words >> name;
+            auto& action = actions[name] = std::make_unique<Action>(1);
+            action->animations.add(StringId("Default"), {KeptAnimation::load(resources, StringId(name.c_str())).release(), StringId()});
+            ::show(thing, resources);
+            return true;
+        }
+        if (what == "tree") {
+            std::string name;
+            words >> name;
+            const float angle = number(), scale = number();
+            place.take_angles({0.3f, angle, 0.0f});
+            place.take_scale({scale, scale, scale});
+            place.put_at({number(), number(), number()});
+            thing.move(place);
+            files = std::make_unique<AnimationTreeFiles>(devices);
+            tree = files->make(StringId(name.c_str()));
+            tree->move(&thing, place);
+        } else if (!tree) {
+            return false;
+        } else if (what == "plays") {
+            const auto node = size_t(number());
+            std::string name;
+            words >> name;
+            const float seconds = number();
+            tree->m_animated[node]->play(seconds, *actions[name], uint32_t(number()));
+        } else if (what == "share") {
+            CAnimTreeNode* const root = tree->m_nodes[0];
+            const auto of = uint32_t(number());
+            root->set_share(number(), of);
+        } else if (what == "again") {
+            tree->start_again();
+        } else if (what == "advance") {
+            const float seconds = number();
+            tree->step(seconds, number() != 0);
+            ++g_step_count;
+            thing.step(seconds);
+        } else {
+            auto* const control = tree->m_controls[size_t(number())].get();
+            auto* const look = dynamic_cast<CLookAtPosControl*>(control);
+            if (what == "on") control->turn_on();
+            if (what == "off") control->turn_off();
+            if (what == "fades") control->m28 = number(), control->m2C = number();
+            if (what == "until") control->m18 = true, control->m1C = number();
+            if (what == "puts") control->m_control->m0C = place_turn_and_scale({number(), number(), number()}, {number(), number(), number()}, {1, 1, 1});
+            if (what == "looks") look->m40[0] = number(), look->m40[1] = number(), look->m40[2] = number();
+            if (what == "holds") look->m78 = number(), look->m5C[3] = number(), look->m5C[4] = number(), look->m5C[5] = number();
+        }
+        show(thing);
+        return true;
+    }
+
+    void show(const DrawnModel& thing) const {
+        std::printf("tree %d %d\n", tree->m_player->m_starts_over, tree->m_player->m_changed);
+        for (const CAnimatedNode* const node : tree->m_animated) {
+            std::printf("node %d ", node->m_runs);
+            say(&node->m_share, 4);
+            std::printf(" %d%d%d%d%d ", node->m54, node->m55, node->m56, node->m57, node->m58);
+            say(&node->m_animation->m_frame, 8);
+            std::printf(" only %zu\n", node->m_animation->m_only.size());
+        }
+        for (const auto& control : tree->m_controls) {
+            std::printf("control %d %d ", control->m_runs, control->m18);
+            say(&control->m1C, 4);
+            std::printf(" %d %d ", control->m30, control->m3C);
+            say(&control->m34, 8);
+            std::printf(" ");
+            say(&control->m_control->m04, 4);
+            std::printf(" ");
+            say(&control->m_control->m0C, sizeof(Matrix));
+            std::printf(" %d %d%d", control->m_control->m_space, control->m_control->m52, control->m_control->m53);
+            if (const auto* const look = dynamic_cast<const CLookAtPosControl*>(control.get())) {
+                std::printf(" ");
+                say(look->m40, 24);
+                std::printf(" %d %d", look->m58, look->m5A);
+            }
+            std::puts("");
+        }
+        show_joints(*thing.model());
+    }
+};
+
 }  // namespace
 
 int main() {
+    build_classes();
     crt::set_game_float_mode();
     Cartridge rom("rom:/"), save("data:/");
     std::unique_ptr<file::Files> files;
     std::unique_ptr<resource::ResourceManager> resources;
     std::unique_ptr<Scene> scene;
     std::unique_ptr<DrawnModel> thing;
+    std::unique_ptr<OnTree> on_tree;
     g_drawer = static_cast<Drawer*>(std::calloc(1, sizeof(Drawer)));   // only its speed is looked at
     std::string line;
     while (std::getline(std::cin, line)) {
@@ -113,7 +214,8 @@ int main() {
         words >> what;
         if (what == "new") {
             scene.reset();
-            thing.reset();
+            thing.reset();   // before the tree, whose player moves it
+            on_tree.reset();
             delete std::exchange(g_shader_list, nullptr);
             resources.reset();
             files.reset();
@@ -134,6 +236,7 @@ int main() {
             if (what == "things") {
                 g_drawer->m_speed = 1;
                 thing = std::make_unique<DrawnModel>();
+                on_tree = std::make_unique<OnTree>();
                 std::printf("thing ");
                 say(&thing->m_bounds.m_radius, 48);
                 std::printf(" %d place ", thing->m_bounds.m_has_none);
@@ -159,6 +262,7 @@ int main() {
                 say(&animation.m_seconds, 4);
                 std::puts("");
             }
+        } else if (thing && on_tree && on_tree->answer(what, words, files->devices, *thing, *resources)) {
         } else if (thing) {
             double number = 0;
             if (what == "give") {

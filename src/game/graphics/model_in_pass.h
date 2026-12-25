@@ -2,6 +2,7 @@
 #pragma once
 #include <cstdint>
 
+#include "game/base/string_id.h"
 #include "game/graphics/scene_objects.h"
 
 namespace msr::resource {
@@ -10,6 +11,7 @@ class Resource;
 
 namespace msr::game {
 
+class AnimationPlayer;
 struct ModelMotion;
 struct ModelObject;
 
@@ -27,6 +29,10 @@ struct DrawnModel : DrawnItem {                        // @ 0x00175580
     void show(resource::Resource* file);
     void stop();                                       // @ 0x001992F4, no model and nothing that moves it
     void step(float seconds);                          // @ 0x001D5504, its animation, then its joints and meshes. Only while it is shown
+    // From here on a tree's player has its joints, and steps by itself. It must stay as long as this moves. @ 0x001F8118
+    void move_by(AnimationPlayer& player);
+    // Where a joint is in the pass. False, and nothing given, without that joint. @ 0x0019E630
+    bool joint_place(const StringId& name, Matrix& out);
     void move(ObjectPlace& to);                        // @ 0x001D53C8, the sphere grows with the largest of the three scales
     void set_scale(const Vector3& scale);              // @ 0x005864A4, the same
 
@@ -39,7 +45,7 @@ struct DrawnModel : DrawnItem {                        // @ 0x00175580
     // +0xAC not kept, 529 bytes: the rest of ModelMotion, a point in it, and colors that fade
     bool m_settled = false;                            // +0x2BD, nothing has moved since its joints were settled
     // +0x2BE not kept, 2 bytes: whether it was hidden by itself, and one that keeps it without a pose
-    bool m_holds_still = false;                        // +0x2C0, its animation stays at its frame
+    bool m_holds_still = false;                        // +0x2C0, its player isn't its own: someone else steps it
     // +0x2C1 not kept, 1 byte: whether it is among those that the animations' own step goes through
     bool m_with_scene = true;                          // +0x2C2, its time goes by the scene's speed
     // +0x2C3 not kept, 5 bytes: whether it was given a file, and has anything to move

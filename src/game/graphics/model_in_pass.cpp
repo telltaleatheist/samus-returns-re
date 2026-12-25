@@ -35,7 +35,7 @@ DrawnModel::~DrawnModel() {
 void DrawnModel::stop() {
     show(nullptr);
     if (!m_motion || !m_motion->m_animation) return;
-    m_motion->m_player->m_main->m_animation = nullptr;   // the original's player keeps the address
+    if (m_motion->m_own) m_motion->m_own->m_main->m_animation = nullptr;   // the original's player keeps the address
     m_motion->m_animation->set(nullptr);
 }
 
@@ -77,11 +77,17 @@ void DrawnModel::show(resource::Resource* file) {
     if (resource::GraphicsResource* const from = made->m_graphics->model()->animation()) {
         auto animation = std::make_unique<LoadedAnimation>();
         animation->set(from);
-        if (!motion.m_player) motion.m_player = std::make_unique<AnimationPlayer>(*made), m_holds_still = false;
-        PlayedAnimation& main = *motion.m_player->m_main;   // FIX (A): for a second model with an animation the original goes on with null
-        main.m_runs = true;
-        main.play(-1.0f, animation->m_object.get());
-        motion.m_player->m_starts_over = true;
+        if (!motion.m_player) {
+            motion.m_own = std::make_unique<AnimationPlayer>(*made);
+            motion.m_player = motion.m_own.get();
+            m_holds_still = false;
+        }
+        // FIX (A): for a second model with an animation, and under a tree, the original goes on with null.
+        if (PlayedAnimation* const main = motion.m_player->m_main) {
+            main->m_runs = true;
+            main->play(-1.0f, animation->m_object.get());
+            motion.m_player->m_starts_over = true;
+        }
         motion.m_animation = std::move(animation);
     }
     for (const auto& animation : made->m_material_animations)
@@ -98,6 +104,21 @@ void DrawnModel::step(float seconds) {
     if (m_settled) return;
     model()->step(seconds);
     m_settled = m_with_scene = true;
+}
+
+void DrawnModel::move_by(AnimationPlayer& player) {
+    if (!m_motion) m_motion = new ModelMotion;
+    m_motion->m_player = &player;
+    m_holds_still = true;
+    player.m_model = model();
+}
+
+bool DrawnModel::joint_place(const StringId& name, Matrix& out) {
+    if (!model()) return false;   // FIX (A): the original reads through null
+    model()->settle();
+    const Joint* const joint = model()->m_skeleton->find(name.hash());
+    if (joint) out = product(m_place.matrix(), joint->m_in_model);
+    return joint != nullptr;
 }
 
 void DrawnModel::move(ObjectPlace& to) {

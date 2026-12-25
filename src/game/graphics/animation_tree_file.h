@@ -89,5 +89,6 @@ class AnimationTreeFiles {
     const file::Registry* devices_;            // ours alone: where the files are
     OrderedTable<StringId, AnimationTreeFile*> files_{11};   // +0x00
 };
+extern AnimationTreeFiles* g_animation_tree_files;           // @ 0x0076F24C
 
 }  // namespace msr::game

@@ -161,6 +161,47 @@ Matrix look_at(const Vector3& eye, const Vector3& target, const Vector3& up) {
     return product(turn, {{{1, 0, 0, -eye.x}, {0, 1, 0, -eye.y}, {0, 0, 1, -eye.z}, {0, 0, 0, 1}}});
 }
 
+Matrix look_matrix(const Vector3& eye, const Vector3& target, uint32_t look, uint32_t up) {
+    Vector3 ahead{target.x - eye.x, target.y - eye.y, target.z - eye.z};
+    const float length = std::sqrt(ahead.x * ahead.x + ahead.y * ahead.y + ahead.z * ahead.z);
+    if (length < 0.01f) return scale_matrix(1, 1, 1);
+    const auto away = [](Vector3& v) { v = {-v.x, -v.y, -v.z}; };
+    ahead = {ahead.x / length, ahead.y / length, ahead.z / length};
+    Vector3 right = across(ahead, {0, 1, 0}), above = across(right, ahead);
+    if (look >= kAxisNegX && look <= kAxisNegZ) {
+        look -= 3;
+        away(ahead);
+        away(right);
+    }
+    if (up >= kAxisNegX && up <= kAxisNegZ) {
+        up -= 3;
+        away(above);
+        away(right);
+    }
+    Vector3 x{0, 0, 0}, y = x, z = x;
+    if (look == kAxisX) {
+        x = ahead;
+        y = up == kAxisY ? right : above;
+        z = up == kAxisY ? above : right;
+        away(z);
+    } else if (look == kAxisY) {
+        x = up == kAxisX ? above : right;
+        y = up == kAxisX ? right : above;
+        z = ahead;
+        away(z);
+    } else if (look == kAxisZ) {
+        x = up == kAxisX ? above : right;
+        y = ahead;
+        z = up == kAxisX ? right : above;
+        away(z);
+    }
+    for (Vector3* const v : {&x, &y, &z}) {
+        const float by = 1.0f / (std::sqrt(v->x * v->x + v->y * v->y + v->z * v->z) + 0.0001f);
+        *v = {v->x * by, v->y * by, v->z * by};
+    }
+    return {{{x.x, y.x, z.x, 0}, {x.y, y.y, z.y, 0}, {x.z, y.z, z.z, 0}, {0, 0, 0, 1}}};
+}
+
 namespace {
 
 struct Turn {

@@ -183,6 +183,22 @@ bool AnimationGroup::add(AnimationPart* part) {
     return true;
 }
 
+// FIX (A): a joint that hangs from none is counted from the model. The original reads near address 0.
+void JointControl::bend(Pose& pose) const {
+    Matrix* const place = pose.find(static_cast<uint32_t>(m4C));
+    if (!place) return;
+    Matrix to = m0C;
+    if (m_space == kWorld) {
+        const ModelObject& model = *m_player->m_model;
+        if (const Joint* const joint = model.m_skeleton->find(static_cast<uint32_t>(m4C)))
+            to = product(inverse(joint->m_parent ? product(model.m40, joint->m_parent->m_in_model) : model.m40), m0C);
+    }
+    if (!m52)
+        for (int row = 0; row < 3; ++row) to.rows[row][3] = place->rows[row][3];
+    if (m53) to = product(to, *place);
+    *place = std::bit_cast<uint32_t>(m04) == 0x3F800000 ? to : between(*place, to, m04);
+}
+
 // FIX (A): halves that lack one pose what they have. The original reads through null.
 void AnimationHalves::pose(Pose& pose) {
     for (size_t i = 0; i < std::min<size_t>(m_parts.size(), 2); ++i) m_parts[i]->pose(pose);
@@ -201,6 +217,8 @@ void AnimationPlayer::step(float seconds) {
 void AnimationPlayer::pose(Pose& pose) {
     if (!m_parts.empty()) m_parts[0]->pose(pose);
     m_changed = false;
+    for (const JointControl* const control : m_controls)
+        if (control->m04 > 0.0f) control->bend(pose);
 }
 
 bool AnimationPlayer::move(Pose& pose, float seconds, bool held) {

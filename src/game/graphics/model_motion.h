@@ -8,7 +8,8 @@ namespace msr::game {
 
 struct ModelMotion {
     std::unique_ptr<LoadedAnimation> m_animation;   // the thing's +0xA8, null: its file has none
-    std::unique_ptr<AnimationPlayer> m_player;      // its +0xAC, null while it never had an animation
+    AnimationPlayer* m_player = nullptr;            // its +0xAC, null while it never had an animation
+    std::unique_ptr<AnimationPlayer> m_own;         // ours alone: the same, unless it is a tree's (docs/animation-trees.md)
     Pose m_pose;                                    // its +0xB0
 };
 

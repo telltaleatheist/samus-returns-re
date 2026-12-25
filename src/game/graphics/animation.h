@@ -112,18 +112,20 @@ class AnimationHalves : public AnimationGroup {        // inline at 0x002DC8E8
     void pose(Pose& pose) override;                    // @ 0x0058E80C, one after the other
 };
 
-// What bends one joint after the animations. Vtable 0x6E89C0. Its step (0x0058DC14) isn't here.
+// What bends one joint after the animations. Vtable 0x6E89C0.
 struct JointControl {                                  // @ 0x0058E088
     static constexpr uint32_t k3dsSize = 0x58;
 
-    float m04 = 0.0f;                                  // +0x04; at 0 or less it is passed over (0x0058E478)
+    enum Space : uint16_t { kWorld = 1, kLocal = 2, kModel = 3 };   // only kWorld makes a difference
+    void bend(Pose& pose) const;                       // @ 0x0058DC14
+
+    float m04 = 0.0f;                                  // +0x04, its share; at 0 or less it is passed over
     AnimationPlayer* m_player = nullptr;               // +0x08
-    Matrix m0C = scale_matrix(1, 1, 1);                // +0x0C
-    int32_t m4C = -1;                                  // +0x4C
-    uint8_t m50 = 0;                                   // +0x50, not set by the constructor
-    uint8_t m51 = 0;                                   // +0x51, the same
-    bool m52 = true;                                   // +0x52
-    bool m53 = false;                                  // +0x53
+    Matrix m0C = scale_matrix(1, 1, 1);                // +0x0C, where it puts the joint
+    int32_t m4C = -1;                                  // +0x4C, the joint's name's hash
+    uint16_t m_space = 0;                              // +0x50, what m0C counts from; not set by the constructor
+    bool m52 = true;                                   // +0x52, off: the joint stays in its place and only turns
+    bool m53 = false;                                  // +0x53, on top of how the joint is
 };
 
 // One animation, being played. Vtable 0x6E8B88.
@@ -175,7 +177,7 @@ class AnimationPlayer : public AnimationGroup {
     AnimationPlayer() : AnimationGroup(nullptr) {}     // @ 0x001D5B68, without any and for no model yet
     explicit AnimationPlayer(ModelObject& model);      // inline at 0x001B9328: one that mixes joins it, and is its first
     void step(float seconds) override;                 // @ 0x006BD520
-    void pose(Pose& pose) override;                    // @ 0x0058E478, less what the controls do
+    void pose(Pose& pose) override;                    // @ 0x0058E478
     template <class T> T* own(std::unique_ptr<T> part) {   // inline at 0x001B9328, 0x003B085C and 0x002DC8E8
         T* const kept = part.get();
         kept->m_player = this;

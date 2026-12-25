@@ -8,6 +8,9 @@
 #include "game/reflection/class_table.h"
 
 namespace msr::game {
+
+AnimationTreeFiles* g_animation_tree_files = nullptr;
+
 namespace {
 
 template <class List, class Read>

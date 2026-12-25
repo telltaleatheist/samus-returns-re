@@ -5,6 +5,7 @@
 #include <set>
 #include <string>
 
+#include "game/graphics/model_in_pass.h"
 #include "game/reflection/class_table.h"
 
 namespace msr::game {
@@ -73,6 +74,33 @@ AnimationTree::~AnimationTree() {
 CAnimTreeNode* AnimationTree::node(const StringId& name) const {
     const auto* const at = m_by_name.find(name);
     return at ? at->value : nullptr;
+}
+
+void AnimationTree::move(DrawnModel* drawn, const ObjectPlace& place) {
+    m_drawn = drawn;
+    m_place = &place;
+    if (drawn) drawn->move_by(*m_player);
+    configure();
+    share_out();
+    for (const auto& control : m_controls) control->take_arguments();
+}
+
+void AnimationTree::start_again() {
+    reset();
+    share_out();
+}
+
+void AnimationTree::clear() {
+    m_runs = false;
+    m_share = 1.0f;
+}
+
+// FIX (A): a tree without a root has only its controls. The original reads through null.
+void AnimationTree::step(float seconds, bool back) {
+    m148 = m149 = false;
+    m14A = back;
+    if (!m_nodes.empty()) m_nodes[0]->step(seconds);
+    for (const auto& control : m_controls) control->step(seconds);
 }
 
 void AnimationTree::hang_root() {

@@ -12,6 +12,7 @@
 #include "game/engine/game_steps.h"
 #include "game/engine/main_loop.h"
 #include "game/engine/system_steps.h"
+#include "game/graphics/animation_tree_file.h"
 #include "game/graphics/draw.h"
 #include "game/graphics/frame_drawing.h"
 #include "game/graphics/shader_list.h"
@@ -28,6 +29,7 @@
 #include "game/script/script_host.h"
 #include "game/text/fonts.h"
 #include "game/text/texts.h"
+#include "game/world/shared_animations.h"
 #include "platform/clock/step_wait.h"
 #include "platform/system/close_request.h"
 
@@ -84,6 +86,10 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Registry& files, gfx::
     game::g_clock = &clock;
     clock.restart();
     const auto resources = resource::start_resources(&files);
+    auto shared_animations = std::make_unique<game::SharedAnimations>(*resources);   // the original makes these two at their first use
+    game::g_shared_animations = shared_animations.get();
+    game::AnimationTreeFiles animation_trees(files);
+    game::g_animation_tree_files = &animation_trees;
     game::g_renderer = window ? &window->renderer() : nullptr;
     auto drawing = std::make_unique<game::FrameDrawing>();
     game::g_frame_drawing = drawing.get();
@@ -123,6 +129,9 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Registry& files, gfx::
     object->end();
     object.reset();
     game::g_game = nullptr;
+    game::g_animation_tree_files = nullptr;
+    game::g_shared_animations = nullptr;
+    shared_animations.reset();
     text::g_fonts = nullptr;
     fonts.reset();   // while the resources are there
     text::g_texts = nullptr;
