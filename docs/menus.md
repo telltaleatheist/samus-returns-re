@@ -521,7 +521,7 @@ from the labels) finds the table and still answers 0. That one isn't ported; it 
 - **Three fonts set the line height**, in pixels: `digital_medium` 15, `digital_hefty` 16, `digital_big` 18. `digital_small` leaves the one that was set.
 - **A text that comes out the same changes nothing**, not even the text that was given (0x503A9C). So after a change of language the older one is looked up again.
 - **Letter by letter:** +0x194 is how many glyphs show, over the lines in order, -1 for all; the label then puts the number there itself. 0x5033E4 sets it.
-- **What it draws with:** a text item for each line and a sprite item for each picture, objects of the scene. Those aren't ported: `label_items.h` and
+- **What it draws with:** a line of text for each line (`line_items`; docs/scene.md, "What a layer holds") and a picture for each picture. The pictures aren't ported: `label_items.h` and
   `menu_calls.h` list what is asked of them, functions that do nothing yet.
 - **Colors are a quarter:** a widget's color goes to the items times 0.25 (the number at 0x6C841C), kept between 0 and 1. A picture in a label is also 0.925 as bright.
 - **A quirk:** when lines from a later one on are shown (+0x184), the lines move up and the pictures in them don't. Nothing seen sets that number to anything but 0.

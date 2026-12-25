@@ -2570,7 +2570,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00173AC4	592	48			unknown	none	no evidence	src/game/graphics/scene_objects.h	make_camera_00150770	
 00173D14	88	8			unknown	none	no evidence			
 00173D6C	108	8			unknown	none	no evidence			
-00173DD8	88	8			gui	weak	related code 0.77, strength 1.5: vtable			
+00173DD8	88	8			gui	weak	related code 0.77, strength 1.5: vtable	src/game/graphics/text_object.h	pictures_on_stages	
 00173E30	88	8			gui	weak	related code 0.77, strength 1.5: vtable	src/game/graphics/picture_object.cpp	pictures_on_stages	
 00173E88	88	8			unknown	none	no evidence			
 00173EE0	88	8			unknown	none	no evidence			
@@ -2587,7 +2587,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001741D0	40	4			graphics-engine	weak	related code 0.61, strength 1.1: callers			
 001741F8	56				unknown	none	no evidence			
 00174230	296	4			unknown	none	no evidence			
-00174358	8				gui	weak	related code 1.00, strength 1.5: vtable			00174360
+00174358	8				gui	weak	related code 1.00, strength 1.5: vtable	src/game/graphics/text_object.cpp		00174360
 00174360	40	4			unknown	none	no evidence			
 00174388	92	8			unknown	none	no evidence			
 001743E4	12				unknown	none	no evidence			
@@ -14884,11 +14884,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00449720	64	4	create	593	enemies	high	class 0078BBFC: create			
 00449760	4		fields	593	enemies	high	class 0078BBFC: fields			
 00449764	16			593	enemies	high	class 0078BBFC: vtable			
-00449774	156	4			gui	weak	related code 0.69, strength 2.2: callers, neighbors			
+00449774	156	4			gui	weak	related code 0.69, strength 2.2: callers, neighbors	src/game/menus/line_items.cpp	pictures_on_stages	
 00449810	340	12			gui	weak	related code 0.80, strength 2.0: callers, neighbors			
 00449964	348	12			gui	weak	related code 0.82, strength 2.4: callers, neighbors	src/game/graphics/picture_object.cpp	make_picture_object_00449964 pictures_on_stages	
 00449AC0	16	4			gui	likely	related code 0.89, strength 2.1: callers			
-00449AD0	16	4			gui	likely	related code 0.91, strength 2.1: callers			
+00449AD0	16	4			gui	likely	related code 0.91, strength 2.1: callers	src/game/menus/line_items.cpp	pictures_on_stages	
 00449AE0	20				unknown	none	no evidence	src/game/menus/menu_manager.cpp	menu_manager_drop_input_00449AE0	
 00449AF4	244	28			lua	weak	related code 0.60, strength 1.5: callers	src/game/script/gui_functions.cpp	script_calls	
 00449BE8	88	4			unknown	none	no evidence			
@@ -17491,7 +17491,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0057CEA8	528	8			graphics-engine	weak	related code 0.82, strength 1.5: callers			
 0057D0B8	84	8			unknown	none	no evidence			
 0057D10C	76	8			unknown	none	no evidence	src/game/text/font.cpp	font_requests	
-0057D158	104	12			unknown	none	no evidence			
+0057D158	104	12			unknown	none	no evidence	src/game/graphics/text_object.h	text_item_steps	
 0057D1C0	84	8			unknown	none	no evidence	src/game/graphics/picture_object.cpp	make_picture_object_00449964	
 0057D214	68	8			unknown	none	no evidence			
 0057D258	60	8			world	weak	related code 0.67, strength 1.0: shared data			
@@ -17601,15 +17601,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0057EAE4	372	12			unknown	none	no evidence	src/game/engine/fades.cpp	fade_rectangle_steps_0057EAE4	
 0057EC58	88				unknown	none	no evidence			
 0057ECB0	112	8			unknown	none	no evidence			
-0057ED20	108				gui	likely	related code 1.00, strength 2.1: callers, neighbors			
-0057ED8C	60				gui	likely	related code 1.00, strength 2.2: callers, neighbors			
-0057EDC8	8				unknown	none	no evidence			
-0057EDD0	4				gui	weak	related code 1.00, strength 1.0: neighbors			
+0057ED20	108				gui	likely	related code 1.00, strength 2.1: callers, neighbors	src/game/graphics/text_object.h	text_item_steps	
+0057ED8C	60				gui	likely	related code 1.00, strength 2.2: callers, neighbors	src/game/graphics/text_object.cpp	text_item_steps	
+0057EDC8	8				unknown	none	no evidence	src/game/graphics/text_object.h		
+0057EDD0	4				gui	weak	related code 1.00, strength 1.0: neighbors	src/game/graphics/text_object.h		
 0057EDD4	204	4			gui	likely	related code 1.00, strength 2.0: callers, neighbors	src/game/graphics/text_item.cpp	text_item_steps	
-0057EEA0	84				gui	likely	related code 1.00, strength 2.8: vtable, neighbors			
-0057EEF4	152	4			gui	likely	related code 1.00, strength 2.3: vtable, neighbors			
-0057EF8C	604	48			gui	weak	related code 0.65, strength 0.8: neighbors			
-0057F1E8	92	8			gui	likely	related code 1.00, strength 2.8: vtable, neighbors			
+0057EEA0	84				gui	likely	related code 1.00, strength 2.8: vtable, neighbors	src/game/graphics/text_object.cpp	text_item_steps	
+0057EEF4	152	4			gui	likely	related code 1.00, strength 2.3: vtable, neighbors	src/game/graphics/text_object.cpp	text_item_steps	
+0057EF8C	604	48			gui	weak	related code 0.65, strength 0.8: neighbors	src/game/graphics/text_object.h	text_item_steps	
+0057F1E8	92	8			gui	likely	related code 1.00, strength 2.8: vtable, neighbors	src/game/graphics/text_object.h	pictures_on_stages	
 0057F244	108				gui	likely	related code 1.00, strength 2.1: callers			
 0057F2B0	60				gui	likely	related code 1.00, strength 2.1: callers			
 0057F2EC	8				gui	likely	related code 1.00, strength 2.0: neighbors			
@@ -17895,7 +17895,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0058D544	16				graphics-engine	weak	related code 1.00, strength 1.7: neighbors, vtable			
 0058D554	392	12			graphics-engine	weak	related code 0.83, strength 2.2: shared data, neighbors, vtable			
 0058D6DC	20	4			unknown	none	no evidence			
-0058D6F0	40				graphics-engine	weak	related code 0.62, strength 0.8: neighbors			
+0058D6F0	40				graphics-engine	weak	related code 0.62, strength 0.8: neighbors	src/game/graphics/text_item.cpp	text_item_steps	
 0058D718	40				graphics-engine	weak	related code 0.73, strength 1.2: neighbors			
 0058D740	296	24		50	graphics-engine	high	file 50: reads its variable 00771C54			
 0058D868	20	4		82	graphics-engine	high	file 82: reads its variable 0077603C			
@@ -20164,7 +20164,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E064C	8				unknown	none	no evidence			
 005E0654	8				unknown	none	no evidence	src/game/graphics/scene_objects.cpp	pictures_on_stages	
 005E065C	8				unknown	none	no evidence			
-005E0664	8				unknown	none	no evidence			
+005E0664	8				unknown	none	no evidence	src/game/graphics/text_object.h	pictures_on_stages	
 005E066C	8				unknown	none	no evidence	src/game/graphics/picture_object.h	pictures_on_stages	
 005E0674	8				unknown	none	no evidence			
 005E067C	8				unknown	none	no evidence			

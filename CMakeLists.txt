@@ -247,8 +247,10 @@ add_library(msr_data STATIC
   src/game/menus/label.cpp
   src/game/menus/label_items.cpp
   src/game/menus/label_properties.cpp
+  src/game/menus/line_items.cpp
   src/game/menus/menu_text.cpp
   src/game/graphics/text_item.cpp
+  src/game/graphics/text_object.cpp
   src/game/text/label_layout.cpp
   src/game/text/texts.cpp
   src/game/tunables/balance_file.cpp)

@@ -1,7 +1,7 @@
 # The scene: two screens, five passes
 
 *Metroid: Samus Returns*, USA v0. Addresses are in the decompressed `code.bin`, loaded at 0x100000. Names are ours. The code is in `src/game/graphics`:
-`scene`, `scene_objects`, `scene_layers`, `flat_objects`, `picture_object`, `item_drawer`, `item_pools`, `frame_drawing`, `frame_settings` and `quad_buffers`. The flat items are in docs/graphics.md, "The flat pass"; what draws the world's isn't ported.
+`scene`, `scene_objects`, `scene_layers`, `flat_objects`, `picture_object`, `text_object`, `item_drawer`, `item_pools`, `frame_drawing`, `frame_settings` and `quad_buffers`. The flat items are in docs/graphics.md, "The flat pass"; what draws the world's isn't ported.
 
 ## The passes
 
@@ -32,6 +32,8 @@ The scene (0x12AF00) has five passes. Each has a kind, which turns its objects i
   whether it goes in a pass at all.
 - **Nothing deleted goes at once** in the original: it leaves its pass, and is freed when the next frame begins (0x172EEC, 0x13D1D8). Ours frees it at once (docs/fixes.md).
 - **A picture** (0x449964) is made from a texture's name, and that texture's file is held twice: by the object and by its item. It shows once its corners are filled (`fill_picture`).
+- **A line of text** (0x449774) is made empty, and gets its font and text from the label that asked for it. Its corners are filled when it steps (0x57EEA0), and it only steps while it is on. When it
+  enters a layer it learns how wide the pass is (0x57EEF4). It isn't filled anew then, so its size follows at the next change.
 - **"Down" and "SystemErrorMessageScene" share pass 1** (docs/menus.md), and each has a camera there. That makes two items, so the touch screen is cleared, and the sign that HOME isn't allowed drawn,
   even with no menu.
 

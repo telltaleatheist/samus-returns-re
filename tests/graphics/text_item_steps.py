@@ -14,9 +14,10 @@ import label_requests as layout  # noqa: E402
 from label_requests import allocate, bits, call, files, put, uc, word  # noqa: E402
 
 SCENE, DRAWN_THINGS = 0x76F360, 0x76F338
+ORDER_CHANGED = 0x57EDD0   # a function that does nothing, in the layer's table
 GLYPHS = 7
 SIZE, LINE, ACROSS, DOWN = 11, 13, 128, 64
-the, held = {}, {}
+the, held, told = {}, {}, []
 
 
 def glyph(i):
@@ -56,9 +57,9 @@ def set_indices():
     put(files.arg(0) + 0xC, files.arg(1))
 
 
-CALLED = {0x15B088: lambda: 0, 0x19B1B4: lambda: 0, 0x1B7B3C: lambda: 0, 0x1B7B1C: lambda: 0, 0x1B4AD0: make_buffer("vertices"), 0x1B488C: make_buffer("indices"),
+CALLED = {0x15B088: lambda: 0, 0x19B1B4: lambda: 0, 0x1B7B3C: lambda: told.append(f"shown {files.arg(2)}"), 0x1B7B1C: lambda: told.append(f"steps {files.arg(2)}"), 0x1B4AD0: make_buffer("vertices"), 0x1B488C: make_buffer("indices"),
           0x193768: set_attribute, 0x19366C: lambda: 0, 0x1B493C: set_indices, 0x193478: lambda: 0, 0x193518: lambda: 0,
-          0x5E08AC: lambda: files.arg(1) % (GLYPHS + 2)}
+          0x5E08AC: lambda: files.arg(1) % (GLYPHS + 2), ORDER_CHANGED: lambda: told.append("order changed")}
 
 
 def at_call(uc_, address, _size, _data):
@@ -98,6 +99,10 @@ def new():
 
 def enter(width):
     layer, scene_pass = allocate(0x20), allocate(0x80)
+    things, functions = allocate(4), allocate(0x44)
+    put(layer + 4, things)
+    put(things, functions)
+    put(functions + 0x40, ORDER_CHANGED)
     put(layer + 0xC, scene_pass)
     put(scene_pass + 0x3C, width, 240)
     call(0x57EEF4, the["item"] + 0x14, layer)
@@ -131,12 +136,15 @@ def numbers(address, inside):
 
 STEPS = {"new": new, "enter": enter, "text": text, "font": font, "scale": scale, "place": numbers(0x57EDD4, lambda: the["item"] + 0x14),
          "color": numbers(0x555E54, lambda: the["drawn"]), "glyphs": lambda n: call(0x556004, the["drawn"], n),
-         "blending": lambda n: call(0x5850E8, word(the["item"] + 0xF0), n), "fill": lambda: call(0x57EEA0, the["item"] + 0x14)}
+         "blending": lambda n: call(0x5850E8, word(the["item"] + 0xF0), n), "fill": lambda: call(0x57EEA0, the["item"] + 0x14),
+         "on": lambda n: call(0x57ED20, the["item"] + 0x14, n), "order": lambda n: call(0x57ED8C, the["item"] + 0x14, n)}
 
 
 def shown():
     d, item = the["drawn"], word(the["item"] + 0xF0)
-    lines = [f"drawn {halves(item):x} {halves(item + 2)} place {' '.join(f'{word(d + 0x24 + 4 * i):08x}' for i in range(6))} settled {uc.mem_read(d + 0x144, 1)[0]} "
+    lines = [*told, f"held {word(the['item'] + 4):x} on {uc.mem_read(the['item'] + 0xE5, 1)[0]} order {word(the['item'] + 0xBC)}"]
+    told.clear()
+    lines += [f"drawn {halves(item):x} {halves(item + 2)} place {' '.join(f'{word(d + 0x24 + 4 * i):08x}' for i in range(6))} settled {uc.mem_read(d + 0x144, 1)[0]} "
              f"blend {word(d + 0xDC)} {word(d + 0xE0)} {word(d + 0xE4)} look {word(d + 0x140)} color {bytes(uc.mem_read(d + 0x148, 4)).hex()} texture {int(word(d + 0xD8) != 0)}"]
     uc.mem_write(d + 0x144, b"\1")   # as if it had been drawn
     if word(d + 0xD4):
@@ -155,6 +163,7 @@ def runs():
     yield [fill, ("enter", 400), ("text", "a"), fill, ("font",), fill, ("text", "Hello\2x, \tQ!"), ("place", -0.25, 0.5, 0.75), ("scale", 1.0, 1.5), fill,
            ("place", -0.25, 0.5005, 0.75), fill, ("place", -0.25, 0.502, 0.75), fill, ("glyphs", 3), fill, ("glyphs", 0), ("glyphs", -1), ("glyphs", 12),
            ("text", "one that needs more room"), fill, ("text", "less"), fill, ("text", ""), fill, ("blending", 1), ("blending", 2), ("blending", 0), ("color", 0.25, 0.1, 2.0, -1.0), fill]
+    yield [("order", 3), ("on", 0), ("font",), ("enter", 320), ("text", "off"), fill, ("on", 0), ("on", 1), fill, ("order", 3), ("order", 4)]
     yield [("text", ""), ("font",), fill, ("text", "\3"), fill, ("enter", 320), ("text", "\t\1 b\t"), fill, ("scale", 1.0005, 1.0), fill]
     rng = random.Random("text_item")
     for _ in range(8):

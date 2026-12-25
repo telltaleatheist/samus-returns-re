@@ -179,9 +179,12 @@ sets of vertices with a number that says which is used, its indices, and its pla
 - **Room only grows** (0x5561EC). A shorter text keeps the longer one's indices, so without a number of glyphs to show, the old text's last glyphs are drawn too.
   A label always gives that number.
 - A 9 before a character makes the character's number the pixels to the next one, with nothing drawn; 1 to 8 before one do nothing here.
+- **A color of each corner's own is left out.** With the flag at +0x97, 0x58544C copies the color at +0x60 to all corners (0x555BC4); ours have the 0.25 that they start with. Every byte store
+  at an offset of 0x97 in the code was looked at: besides 0x58544C's own, only 0x590F28 makes one on a text. It draws the items of a pass of another kind, which isn't ported and which no flat pass
+  goes through. The others are on things larger than a text item (0x98 bytes). The constructor clears the flag. Not checked: a word stored over it, or a computed offset.
 - `Outline` (+0xE8) is kept, and the drawing (0x58B7D0) doesn't look at it. What does: not checked.
 
-`text_item_steps` compares the corners, the indices and all that the drawing reads after each of 194 steps, with a made-up font.
+`text_item_steps` compares the corners, the indices and all that the drawing reads after each of 206 steps, with a made-up font, and what the text tells its layer (`text_object`). `pictures_on_stages` draws labels with a text and a font of the player's copy on both screens.
 
 The tests (`tests/graphics/test_flat_items.py`) compare every call the three make, in order, with what it is given, 3D off in both.
 

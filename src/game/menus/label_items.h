@@ -1,5 +1,5 @@
-// What a label tells the texts and sprites that it draws with, objects of the scene. They aren't ported: each is a
-// function with the original's address that does nothing. docs/menus.md, "Labels".
+// What a label tells the texts and pictures that it draws with, things of the scene: the texts in line_items.cpp. The pictures'
+// aren't ported: each is a function with the original's address that does nothing. docs/menus.md, "Labels".
 #pragma once
 #include <cstdint>
 #include <string_view>
@@ -9,7 +9,7 @@
 
 namespace msr::game {
 
-struct LineItem;      // 0xF8 bytes, drawn as a FlatText
+struct LineItem;      // text_object.h
 struct PictureItem;   // 0x13C bytes, drawn as a FlatSprite
 struct SpriteFrame;
 

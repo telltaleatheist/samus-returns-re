@@ -41,7 +41,7 @@ void take_menu_input(float seconds);                               // 0x001381B0
 bool save_is_going_on();                                           // 0x001348F0
 
 // A text or a picture of a label's in the layer that a stage shows, and out of it again, with nothing left of it. Null when it
-// can't be made; taking off null does nothing. In label_items.cpp
+// can't be made; taking off null does nothing. In line_items.cpp and label_items.cpp
 LineItem* put_text_on(int32_t stage, const text::Font& font);         // 0x00449774
 void take_off(LineItem* item, int32_t stage);                         // 0x00449AD0
 PictureItem* put_picture_on(int32_t stage, const char* texture);      // 0x00449964
