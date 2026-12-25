@@ -7,8 +7,8 @@ from harness.memory import ALLOCATOR
 from harness.names import Names
 
 GRAPHICS = "src/game/graphics/"
-SOURCES = [*(GRAPHICS + f for f in ("scene.cpp", "scene_objects.cpp", "flat_objects.cpp", "scene_layers.cpp", "camera.cpp", "bounds.cpp", "object_place.cpp")), "src/game/math/matrix.cpp", "src/game/math/vector3.cpp", "src/crt/float_math.cpp", "src/game/graphics/color_mixing.cpp", "src/game/base/list.cpp",
-           "src/game/menus/stage_camera.cpp"]
+SOURCES = [*(GRAPHICS + f for f in ("scene.cpp", "scene_objects.cpp", "flat_objects.cpp", "scene_layers.cpp", "camera.cpp", "bounds.cpp", "object_place.cpp", "light_in_pass.cpp")), "src/game/math/matrix.cpp", "src/game/math/vector3.cpp", "src/crt/float_math.cpp", "src/game/graphics/color_mixing.cpp", "src/game/base/list.cpp",
+           "src/game/menus/stage_camera.cpp", "src/game/engine/game_clock.cpp", "src/platform/clock/system_tick.cpp", "src/crt/random.cpp"]
 OBJECT, HELD_MARKS = PAGE + 0x800, 0x09000001
 DELETE, STOP, STEP, V38 = (PAGE + 0x10 * i for i in range(4))
 SLOTS = {OBJECT + 0x04: DELETE, OBJECT + 0x0C: STOP, OBJECT + 0x10: STEP, OBJECT + 0x14: 0x57E948, OBJECT + 0x28: 0x154FF0, OBJECT + 0x38: V38}

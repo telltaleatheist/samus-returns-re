@@ -100,14 +100,17 @@ MEMBERS = {1: "m_projection", 0: "m_view", 6: "m_world", 0x57: "m_texture_places
            **{0x8D + i * 2: f"m_light_colors[{i}]" for i in range(6)}, **{0x8E + i * 2: f"m_light_places[{i}]" for i in range(6)}}
 
 
+TOGETHER = {0xD6: 0xD5, 0xD7: 0xD5, **{id: 0x8D for id in range(0x8E, 0x99)}}
+
+
 def found(rng, share):
-    """The numbers a program has, by id: rows from 0x00 on, switches below 16. The three switches for joints come together."""
+    """The numbers a program has, by id: rows from 0x00 on, switches below 16, a loop. The switches for joints come together, and so do the lights at the corners."""
     out, row = {}, 0
     for id in IDS:
-        if rng.random() < share or id in (0xD6, 0xD7) and 0xD5 in out:
+        if rng.random() < share if id not in TOGETHER else TOGETHER[id] in out:
             size = 4 if id in (0, 1, 5, 6) else 2 if id in (0x7A, 0x7B) else 1
-            out[id] = Object("ProgramNumber", m_place=id % 16 if 0xD5 <= id <= 0xDF else row)
-            row += 0 if 0xD5 <= id <= 0xDF else size
+            out[id] = Object("ProgramNumber", m_place=1 if id == 0xE6 else id % 16 if 0xD5 <= id <= 0xDF else row)
+            row += 0 if id >= 0xD5 else size
     if 0xD5 not in out:
         out.pop(0xD6, None), out.pop(0xD7, None)
     return out
@@ -123,11 +126,25 @@ def drawer(rng, of_program, **more):
     row = lambda n: [near() for _ in range(n)]
     return Object("Drawer", **{**dict(m_camera=Object("CameraView", m_scale=rng.uniform(0, 100)), m_depth_color=[0.0, 0.0, 0.0, rng.uniform(0, 4)], m_view=row(16), m_projection=row(16),
                   m_numbers=numbers(of_program), m_light_strength=near(), m_light_strength_row=row(4), m_texture_places=row(4), m_offsets=row(4), m_scales=row(4), m_angles=row(2),
-                  m_joint_use=rng.randrange(3)), **more})
+                  m_joint_use=rng.randrange(3), m_sky=point(rng), m_ground=point(rng), **corner_lights(rng)), **more})
 
 
-def defaults():
-    return Global("g_draw_defaults", m_depth_offset=1, m_light_scale=0.01014)
+def point(rng):
+    return dict(zip("xyz", (rng.uniform(-500, 500) for _ in range(3))))
+
+
+def corner_lights(rng):
+    """Those that the pass chose, some with the two distances the wrong way round."""
+    count = rng.randrange(7)
+    lights = [Object("SceneLight", m_place=point(rng), m_diffuse_color=[rng.uniform(0, 2) for _ in range(4)], m_nearest=rng.uniform(0, 900), m_farthest=rng.uniform(0, 900), m_corner_strength=rng.uniform(0, 5),
+                     m_strength_too=rng.uniform(0, 2)) for _ in range(count)]
+    return dict(m_found_corner_lights=count, m_corner_lights=9, m_most_corner_lights=rng.choice((6, 6, 6, 3)), m_shift=point(rng) if rng.random() < 0.3 else dict(x=0.0, y=0.0, z=0.0),
+                **{f"m_for_corners[{i}]": dict(m_light=light, m_strength=rng.uniform(0, 2)) for i, light in enumerate(lights)})
+
+
+def defaults(rng=None):
+    share = lambda: rng.uniform(0, 2) if rng else 1.0
+    return Global("g_draw_defaults", m_depth_offset=1, m_light_scale=0.01014, m_sky_share=share(), m_ground_share=share(), m_corner_lights=share())
 
 
 @differential(0x001750BC, takes=["pointer"] * 4, returns="bool", sources=SOURCES, additions=[Commands(0x001750BC), Chosen()], glue=STAND_IN + CLEAR + '''
@@ -151,7 +168,7 @@ def choose_shader_001750BC(rng):
         tells = (None if current is made else name) if shader else "none" if current else None
         more = {} if rng.random() < 0.9 or 0x8B in chosen else dict(m_camera=None)
         yield Case(drawer(rng, found(rng, 0.5), m_found_count=rng.randrange(4), m_program=None, m_shader=None, **more), shader, made, table,
-                   uses=[*around(rng, current), commands_end(), defaults(), Global("g_shaders", value=Object("ShadersStandIn"))], program=made, found=table, tells=tells)
+                   uses=[*around(rng, current), commands_end(), defaults(rng), Global("g_shaders", value=Object("ShadersStandIn"))], program=made, found=table, tells=tells)
 
 
 # --- the numbers by themselves ---

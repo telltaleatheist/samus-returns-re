@@ -89,7 +89,7 @@ one's for each layer that says it needs it. What the things are wasn't identifie
 ## Left out
 
 - The 3DS's own: the pictures in video memory (0x152CF4) with their half, quarter and eighth sizes, the first clear of both screens (0x153794), the right eye.
-- For later stories: the light a scene starts with (0x12AAB4), the look (0x12B8B4), the quads and pictures of the effects, the list of what is drawn in the scene (+0x210, 0x12A2F8).
+- For later stories: what steps and draws the two overlay passes while the game waits (0x13FBEC, 0x13FAE4, started with the scene in 0x12AAB4), the look (0x12B8B4), the quads and pictures of the effects, the list of what is drawn in the scene (+0x210, 0x12A2F8).
 - A level for the world's new layer (in 0x195EA4) too.
 - The tables that find a layer's things by name (0x1B7B5C, 0x1D44D0), and a switch of the large pool's that each thing has a copy of (0x1D4F3C, 0x1B974C).
 - Of a thing with a model: colors that fade (0x1E9328), which of its materials' animations with a name run (0x1D58C0: ours leaves them all still), a point in it (0x1E924C), and the pool whose

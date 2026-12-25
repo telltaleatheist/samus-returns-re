@@ -39,7 +39,7 @@ void set_flat(Drawer& d, bool on, bool always) { note("flat %d %d, flags %u", on
 void end_view(Drawer&) { note("end"); }
 void set_camera(Drawer&, const CameraView&) { note("camera"); }
 gfx::DrawSettings g_told;
-void choose_lights(Drawer&, DrawnItem* const*, uint32_t, gfx::DrawSettings&) { note("lights"); }
+void choose_lights(Drawer&, const List<DrawnLight*>&, gfx::DrawSettings&) { note("lights"); }
 void drop_kept_textures() { note("drop textures"); }
 void drop_kept_state() { note("drop state"); }
 }
@@ -194,8 +194,8 @@ void set_clear_color(Drawer& d, const float (&c)[3]) {
 }
 void choose_screen(uint32_t screen) { note("screen %u", screen); }
 void FlatItemDrawer::draw(const PassLook&, const CameraView*, DrawnItem* const*, uint32_t) {}
-void draw_world(Drawer& d, const CameraView& camera, const PassView& view, DrawnItem* const* items, uint32_t count) {
-    note("world %u %u, fog %d, clear %08X, items %u", view.m_width, view.m_height, d.m_fog, d.m_clear_color, count);
+void draw_world(Drawer& d, const CameraView& camera, const PassView& view, const List<DrawnLight*>& lights, DrawnItem* const* items, uint32_t count) {
+    note("world %u %u, fog %d, clear %08X, items %u, lights %u", view.m_width, view.m_height, d.m_fog, d.m_clear_color, count, lights.size());
     for (uint32_t i = 0; i < count; ++i) note("item %u %u", items[i]->m_kind, items[i]->m_part);
 }
 }
@@ -214,7 +214,7 @@ def a_picture(calls):
 def note_world(calls):
     this, view = calls.reg("r0"), calls.reg("r1")
     drawer, at, count = calls.word(this + 0x4C), calls.word(this + 0x1C), calls.word(this + 0x20)
-    calls.note(f"world {calls.word(view + 8)} {calls.word(view + 12)}, fog {calls.byte(drawer + 0xCEBE)}, clear {calls.word(drawer + 0xC):08X}, items {count}")
+    calls.note(f"world {calls.word(view + 8)} {calls.word(view + 12)}, fog {calls.byte(drawer + 0xCEBE)}, clear {calls.word(drawer + 0xC):08X}, items {count}, lights {calls.word(this + 8)}")
     for i in range(count):
         first = calls.word(calls.word(at + i * 4))
         calls.note(f"item {first & 0xFFFF} {first >> 16}")
@@ -237,9 +237,9 @@ def world_drawer_draws_00590608(rng):
     unit = lambda: rng.choice((0.0, 0.5, 1.0, rng.random()))
     for i in range(80):
         count = 0 if i % 20 == 0 else rng.randrange(1, 9)
-        things = [item(None, rng.choice((2, 2, 2, 8, 0x80, 0x100)), rng.choice((1, 0, 0x8000))) for _ in range(max(count, 1))]
+        things = [item(None, rng.choice((2, 2, 2, 8, 0x10, 0x10, 0x80, 0x100)), rng.choice((1, 0, 0x8000))) for _ in range(max(count, 1))]
         drawer = Object("Drawer", m_camera=None, m_picture_colors=[1.0, 0.0, 0.0, 0.0, rng.choice((1.0, 0.3)), 1.0, 0.0, 0.0, 0.0, 1.0], m_clear_stencil=5, m_fog=0)
-        this = Object("WorldItemDrawer", m_drawn=pointers([], 12), m_drawer=drawer, m_camera=None, m_picture_view=dict(m_x=0, m_y=0, m_width=400, m_height=240, m_nearest=0.0, m_farthest=1.0),
+        this = Object("WorldItemDrawer", m_drawn=pointers([], 12), m_lights=pointers([], 12), m_drawer=drawer, m_camera=None, m_picture_view=dict(m_x=0, m_y=0, m_width=400, m_height=240, m_nearest=0.0, m_farthest=1.0),
                       m_fog_color=[unit() for _ in range(4)], m_fog_start=rng.random(), m_fog_end=rng.random(), m_fog_reach=rng.choice((1.0, 0.0, 0.1, 0.05, 10.0, 11.0, -2.0, rng.uniform(0, 12))),
                       m_screen=rng.choice((0, 1, 2)), m_draws_always=rng.getrandbits(1), m_fog=rng.getrandbits(1))
         camera = Object("CameraView", m_matrices=Object("CameraMatrices"))

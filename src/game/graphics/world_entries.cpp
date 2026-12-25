@@ -151,12 +151,12 @@ void draw_see_through(Drawer& drawer, WorldEntries& entries) {
     draw_in_order(drawer, entries);
 }
 
-void draw_world(Drawer& drawer, const CameraView& camera, const PassView& view, DrawnItem* const* items, uint32_t count) {
+void draw_world(Drawer& drawer, const CameraView& camera, const PassView& view, const List<DrawnLight*>& lights, DrawnItem* const* items, uint32_t count) {
     begin_view(drawer, view);
     g_world_entries.clear();
     clear_screen(drawer);
     set_camera(drawer, camera);
-    choose_lights(drawer, items, count, g_told);
+    choose_lights(drawer, lights, g_told);
     for (uint32_t i = 0; i < count; ++i)   // 0x0058A1C4
         if (items[i]->m_part) g_world_entries.add(*items[i]);
     draw_solid(drawer, g_world_entries);

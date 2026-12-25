@@ -7,6 +7,7 @@
 
 namespace msr::game {
 
+void tell_corner_lights(Drawer& drawer, gfx::DrawSettings& told);   // @ 0x0019A2A4, the sky and the ground with them
 void find_numbers(const Shader& shader, DrawerNumbers* out);   // @ 0x001BDCCC
 
 struct Material;

@@ -7,7 +7,6 @@
 
 namespace msr::game {
 
-LightHooks g_light_hooks;
 
 namespace {
 

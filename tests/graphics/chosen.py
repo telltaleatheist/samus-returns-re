@@ -1,4 +1,4 @@
-"""The original's side of choosing a program (0x0019391C, 0x001750BC): what only the chip or the lights at the corners need is stood in for."""
+"""The original's side of choosing a program (0x0019391C, 0x001750BC): what only the chip needs is stood in for."""
 import ctypes
 import struct
 
@@ -7,7 +7,7 @@ from harness.additions import Addition
 
 BACK = 0x001C9010, 0x001939A4
 UPLOAD, KEEP = 0x001D8688, 0x001D2E98
-VERTEX_LIGHTS, PROGRAM_OF, NUMBER_OF = 0x0019A2A4, 0x001BDC8C, 0x001BDFE8
+PROGRAM_OF, NUMBER_OF = 0x001BDC8C, 0x001BDFE8
 CHOICE, MIXING, STAGES_SIZE = 0x00764694, 0x0079FA68, 0x94
 LIGHTS, MATERIAL_LIGHT = 0x0079EED4, 0x0079FB7C
 
@@ -30,11 +30,7 @@ static void harness_hex(const void* data, size_t size) {
         harness_calls += digits[b >> 4], harness_calls += digits[b & 15];
     }
 }
-static void harness_hook() {
-    harness_calls.clear();
-    msr::game::g_light_hooks = {
-        [](msr::game::Drawer&) { harness_calls += "vertex lights;"; }};
-}
+static void harness_hook() { harness_calls.clear(); }
 // What the call kept for the first time is said, and taken off again.
 static void harness_unkeep(msr::game::VertexProgram* program, const msr::game::KeptPixels* before) {
     if (!program || !program->m_pixels || program->m_pixels->m_kept == before) return;
@@ -103,7 +99,6 @@ extern "C" const char* harness_called() {
             answer(at)
         answer(UPLOAD, lambda: reg("R1"))
         answer(KEEP, keep)
-        answer(VERTEX_LIGHTS, lambda: self._say("vertex lights;"))
         answer(PROGRAM_OF, lambda: self.program)
         answer(NUMBER_OF, number_of)
 
@@ -119,13 +114,10 @@ extern "C" const char* harness_called() {
         for at in (0x0019391C, 0x001750BC):
             uc.hook_add(unicorn.UC_HOOK_CODE, start, begin=at, end=at)
 
-    def _say(self, what):
-        self.calls += what
-
     def before_original(self, original, case):
         there = lambda thing: case.memory.pointer(thing)[0]
-        self.calls, self.kept, self.program, self.found = "", "", there(case.given["program"]), there(case.given.get("found"))
+        self.kept, self.program, self.found = "", there(case.given["program"]), there(case.given.get("found"))
         self.pixels = there(case.given["program"].rows[0]["m_pixels"]) if case.given["program"] else 0
 
     def after_original(self, original, case):
-        return self.calls + self.kept + (f"program {case.given['tells']};" if case.given["tells"] else "")
+        return self.kept + (f"program {case.given['tells']};" if case.given["tells"] else "")

@@ -58,12 +58,6 @@ struct PixelSettings {
     // +0xE18 not kept, 4 bytes: how long the commands are that the original keeps there
 };
 
-// The lights at the corners, which aren't ported. Null: nothing happens.
-struct LightHooks {
-    void (*tell_vertex_lights)(Drawer& drawer) = nullptr;                // 0x0019A2A4
-};
-extern LightHooks g_light_hooks;
-
 // Reads the settings from a shader file. False when the data ends too early.
 bool read_pixel_settings(const uint8_t* data, size_t size, PixelSettings* out);   // @ 0x0054B494
 

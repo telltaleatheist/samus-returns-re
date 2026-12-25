@@ -2,10 +2,12 @@
 #pragma once
 #include <cstdint>
 
+#include "game/base/list.h"
 #include "game/graphics/scene_objects.h"
 
 namespace msr::game {
 
+struct DrawnLight;
 struct Drawer;
 struct Material;
 struct ModelObject;
@@ -55,6 +57,6 @@ extern WorldEntries g_world_entries;      // the drawer's from +0x44 on, in the 
 void draw_solid(Drawer& drawer, WorldEntries& entries);         // @ 0x0058934C
 void draw_see_through(Drawer& drawer, WorldEntries& entries);   // @ 0x0058A694
 // @ 0x0058F59C, a whole pass from the clear on. The models with a stencil number aren't ported.
-void draw_world(Drawer& drawer, const CameraView& camera, const PassView& view, DrawnItem* const* items, uint32_t count);
+void draw_world(Drawer& drawer, const CameraView& camera, const PassView& view, const List<DrawnLight*>& lights, DrawnItem* const* items, uint32_t count);
 
 }  // namespace msr::game

@@ -104,7 +104,6 @@ struct SteppedObjects : PassObjects {{
 }};
 ItemDrawer* make_item_drawer(uint32_t, bool, bool) {{ return nullptr; }}
 void find_seen_large_items(const CameraView*) {{}}
-void ItemGatherer::gather(PassObjects&, List<DrawnItem*>&, bool) {{}}
 void SmallItemPool::find_seen(const CameraView*) {{}}
 void SmallItemPool::end_layer() {{}}
 void LargeItemPool::end_layer() {{}}
@@ -114,6 +113,7 @@ void free_put_off() {{}}
 void show_pictures() {{}}
 }}
 """
+LIGHT = [f"src/{name}.cpp" for name in ("game/graphics/light_in_pass", "game/graphics/camera", "game/graphics/bounds", "game/graphics/object_place", "game/math/matrix", "game/math/vector3", "game/engine/game_clock", "platform/clock/system_tick", "crt/float_math", "crt/random")]   # the scene's own
 IN_SCENE = ("Scene::", "void Scene::", "ShownRange g_shown", "DrawnItem* g_pass_items")   # what scene.cpp has itself
 
 
@@ -122,7 +122,7 @@ def of_world(address, call, takes, parameters):
     others = "\n".join(line for line in UNUSED.splitlines() if not line.startswith(IN_SCENE))
     calls = Calls(WORLD_CALLS, at=address, before=lambda calls, _case: calls.write(OBJECTS + 0x14, STEP))
     return differential(address, takes=["pointer", *takes, "u32"], returns="void", additions=[calls],
-                        sources=[FRAME, "src/game/graphics/scene.cpp", "src/game/graphics/scene_objects.cpp", "src/game/graphics/flat_objects.cpp",
+                        sources=[FRAME, *LIGHT, "src/game/graphics/scene.cpp", "src/game/graphics/scene_objects.cpp", "src/game/graphics/flat_objects.cpp",
                                  "src/game/base/list.cpp", "src/game/graphics/color_mixing.cpp"],
                         glue=HEADERS + WORLD + others + f'''
 extern "C" void ours(msr::game::FrameDrawing* p{parameters}, uint32_t) {{

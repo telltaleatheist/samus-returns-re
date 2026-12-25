@@ -5,6 +5,7 @@
 
 namespace msr::game {
 
+struct DrawnLight;
 struct Drawer;
 
 // vtable 0x006E8C28
@@ -18,7 +19,7 @@ class WorldItemDrawer : public ItemDrawer {
     void set_fog(const float (&color)[4], float start, float end);   // @ 0x00590C80
     WorldItemDrawer* world_drawer() override { return this; }
 
-    // +0x04 not kept, 24 bytes: the lights among its items
+    List<DrawnLight*> m_lights{0, 10};        // +0x04, those among its items
     List<DrawnItem*> m_drawn{0, 10};          // +0x1C, those to draw
     // +0x34 not kept, 24 bytes: those with a stencil number, which are drawn before all others
     Drawer* m_drawer = nullptr;               // +0x4C, from start() on
@@ -38,7 +39,7 @@ class WorldItemDrawer : public ItemDrawer {
     // +0xAEA not kept, 2 bytes: only copied in what was read
 
  private:
-    void sort_items(DrawnItem* const* items, uint32_t count);   // @ 0x0058F8CC, for models
+    void sort_items(DrawnItem* const* items, uint32_t count);   // @ 0x0058F8CC, for models and lights
     void draw_pass(const PassLook& look);                       // @ 0x0058F700 and 0x00590898, without the effects
 };
 

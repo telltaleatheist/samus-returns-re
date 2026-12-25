@@ -187,7 +187,7 @@ joints work: number 0 for all, one for each corner, or three weighed against eac
 
 - **The normal's length counts z twice**, so the light falls as if the surface were turned: by up to about 5 degrees where it faces the eye, by more
   at corners that face away. All 50 programs have the same two instructions. Ours does the same.
-- **Light at the corners** (`corner_light`; switch 11 for all of it): the sky's color times the normal's y, the ground's times minus y (switch 6), then up to six points (switch 5, counted by the program's loop), each
+- **Light at the corners** (`corner_light`; [graphics.md](graphics.md), "The lights", for its rows; switch 11 for all of it): the sky's color times the normal's y, the ground's times minus y (switch 6), then up to six points (switch 5, counted by the program's loop), each
   weaker from one distance to another. The sum is held to 0 to 1 after each. The normal isn't made one long first, so a thing that is scaled up is lit more strongly. This is the vertex color: the stages mix it as source 0,
   apart from the lights of each pixel.
 - **The depth's color** (switch 7, `standard_vertex`): where the world's z is less than row 95's fourth number, the alpha says how much of it a pixel takes, less where the points shine.

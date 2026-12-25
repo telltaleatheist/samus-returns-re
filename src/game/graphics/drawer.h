@@ -76,7 +76,7 @@ struct Drawer {
     int32_t m_clear_stencil = 0;                 // +0x14
     // +0x44 not kept, 35228 bytes: the items of a pass, lists of them and how their keys are made; a model's are in WorldEntries (world_entries.h), a flat pass draws them as they come
     uint32_t m_drawn_flags = 0xF;                // +0x89E0, only materials with one of these are drawn: 1 solid, the others not
-    // +0x89E4 not kept, 1 byte: another way of drawing meshes
+    // +0x89E4 not kept, 1 byte: the way of drawing (0x00589BA8), of eight; with any but 0 no light is chosen (docs/graphics.md, "The lights")
     // +0x8B30 not kept, 4 bytes: only 0x0058D160 uses it here
     // The picture's two colors: a strength, then red, green, blue and alpha. docs/graphics.md, "The picture's colors".
     float m_picture_colors[2][5] = {{1, 0, 0, 0, 1}, {1, 0, 0, 0, 1}};   // +0x8B60
@@ -155,6 +155,9 @@ struct DrawDefaults {
     // +0x02 not kept, 1 byte: the loading screen's thread runs (0x0015660C)
     bool m_depth_offset = true;                  // +0x05
     float m_brightness = 1.0f;                   // +0x08, of the light on everything
+    float m_sky_share = 1.0f;                    // +0x0C, of light at the corners; how each is used is up to the program
+    float m_ground_share = 1.0f;                 // +0x10
+    float m_corner_lights = 1.0f;                // +0x18, times the color of each
     float m_light_scale = 0x1.4c447cp-7f;        // +0x1C
     uint32_t m_same_materials = 0;               // +0x38, how many meshes had the material of the one before
     int32_t m_short_run = 5;                     // +0x48, fewer things apart than this are sorted another way (WorldEntries::sort)

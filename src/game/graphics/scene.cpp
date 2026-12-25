@@ -5,6 +5,7 @@
 
 #include "crt/arm_float.h"
 #include "game/graphics/item_pools.h"
+#include "game/graphics/light_in_pass.h"
 #include "game/graphics/scene_steps.h"
 
 namespace msr::game {
@@ -189,10 +190,33 @@ Scene::Scene()
 Scene::~Scene() {
     for (ScenePass* pass : m_passes)
         delete pass;
+    delete m_own_light;
     for (PassKind* kind : {m_overlay_top, m_overlay_touch, m_flat_top, m_flat_touch, m_world})
         delete kind;
     g_shown.m_scene = nullptr;
 }
+
+void Scene::start() {
+    for (PassKind* const kind : {m_world, m_overlay_top, m_overlay_touch, m_flat_top, m_flat_touch}) kind->start();
+    m_own_light = new LightInPass;
+    m_own_light->set_shape(LightInPass::kDirection);
+    m_own_light->set_on(false);
+    SceneLight& light = *m_own_light->m_item->light();
+    light.m_strength = 1.0f;
+    light.set_diffuse({1, 1, 1, 1});
+    light.set_highlight(0, {1, 1, 1, 1});
+    light.set_highlight(1, {1, 1, 1, 1});
+    light.set_ambient({0, 0, 0, 0});
+    light.m_direction = {-0x1.608afep-1f, -0x1.608afep-1f, -0x1.d15b5p-3f};
+    light.m_at_corners = 0;
+    m_passes[kPassWorld]->m_first_object = m_own_light;   // 0x0013D68C
+}
+
+void Scene::set_own_light(bool on) {
+    if (m_own_light) m_own_light->set_on(on);
+}
+
+bool Scene::own_light_is_on() const { return m_own_light && m_own_light->m_on; }
 
 void Scene::begin() {
     const uint32_t count = m_passes.size();

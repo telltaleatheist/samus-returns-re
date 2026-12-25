@@ -9,6 +9,7 @@
 #include "crt/float_math.h"
 #include "game/graphics/color_mixing.h"
 #include "game/graphics/drawer.h"
+#include "game/graphics/light_in_pass.h"
 #include "game/math/matrix.h"
 
 namespace msr::game {
@@ -246,12 +247,10 @@ void set_light(const Drawer& drawer, int i, const SceneLight& light, gfx::DrawSe
     settle_light(i, told);
 }
 
-void choose_lights(Drawer& drawer, DrawnItem* const* items, uint32_t count, gfx::DrawSettings& told) {
+void choose_lights(Drawer& drawer, const List<DrawnLight*>& from, gfx::DrawSettings& told) {
     drawer.m_pixel_lights = drawer.m_corner_lights = drawer.m_found_pixel_lights = drawer.m_found_corner_lights = 0;
-    for (uint32_t i = 0; i < count; ++i) {
-        if (items[i]->m_kind != kLightItem)
-            continue;
-        const auto* const light = static_cast<const SceneLight*>(items[i]->m_holder->m_drawn);
+    for (const DrawnLight* const one : from) {
+        const SceneLight* const light = one->light();
         const float strength = canonical(light->m_strength * light->m_strength_too);
         if (light->m_kind == kLightOnEverything || !(strength > 0.0f))
             continue;

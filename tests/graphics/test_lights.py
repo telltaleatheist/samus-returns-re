@@ -12,7 +12,7 @@ from harness.differential import Block, Case, Global, Object, differential
 from harness.floats import SPECIAL, draw, of
 
 SOURCES = [f"src/game/graphics/{name}.cpp" for name in ("draw", "draw_state", "texture_units", "color_mixing", "fog", "lights", "vertex_numbers", "vertex_format", "pixel_settings", "drawer")] \
-    + ["src/game/math/matrix.cpp", "src/crt/float_math.cpp"]
+    + ["src/game/base/list.cpp", "src/game/math/matrix.cpp", "src/crt/float_math.cpp"]
 GLUE = '#include "game/graphics/lights.h"\n#include "game/graphics/drawer.h"\n#include "game/graphics/draw.h"\n#include "game/graphics/pixel_settings.h"\n#include "game/graphics/vertex_numbers.h"\nusing namespace msr::game;\n'
 
 
@@ -102,14 +102,14 @@ def set_spot_0054BEC4(rng):
 
 # --- which lights, and where they are ---
 PASS = """
-#include <vector>
+#include "game/graphics/light_in_pass.h"
 namespace msr {
 struct LightList {
-    game::ItemHolder* const* m_all;       // +0x00
+    game::DrawnLight* const* m_all;       // +0x00
     uint32_t m_count;                     // +0x04
 };
 struct HolderPointers {
-    game::ItemHolder* m_all[24];          // +0x00
+    game::DrawnLight* m_all[24];          // +0x00
 };
 struct LightCommands {
     // +0x00 not kept, 2044 bytes: where the lights are, for each eye
@@ -123,13 +123,9 @@ LightCommands g_light_commands;
 
 @differential(0x0058D354, takes=["pointer", "pointer"], returns="void", sources=SOURCES, additions=[LightCommands(0x0058D354)], glue=GLUE + PASS + """
 extern "C" void ours(Drawer* drawer, const msr::LightList* lights) {
-    std::vector<DrawnItem> items(lights->m_count * 2);
-    std::vector<DrawnItem*> all;
-    for (uint32_t i = 0; i < lights->m_count; ++i) {                      // a model among them isn't looked at
-        items[i * 2] = {kModelItem, 1, nullptr}, items[i * 2 + 1] = {kLightItem, uint16_t(i & 1), lights->m_all[i]};
-        all.push_back(&items[i * 2]), all.push_back(&items[i * 2 + 1]);
-    }
-    choose_lights(*drawer, all.data(), uint32_t(all.size()), g_told);
+    msr::List<DrawnLight*> all;
+    for (uint32_t i = 0; i < lights->m_count; ++i) all.append(lights->m_all[i]);
+    choose_lights(*drawer, all, g_told);
 }""")
 def choose_lights_0058D354(rng):
     vector = lambda: dict(zip("xyz", (number(rng) for _ in range(3))))
@@ -142,7 +138,7 @@ def choose_lights_0058D354(rng):
                       m_at_corners=corners)
     for i in range(260):
         one = (1, 2, 3)[i % 3]
-        those = [Object("ItemHolder", m_drawn=light(one if i < 60 else rng.choice((1, 2, 3, 3, 3, 3, 0, 4, 5)), rng.random() < 0.3 and rng.choice((1, 7)))) for _ in range(rng.choice((0, 1, 1, 2, 5, 12, 24)))]
+        those = [Object("DrawnLight", m_drawn=light(one if i < 60 else rng.choice((1, 2, 3, 3, 3, 3, 0, 4, 5)), rng.random() < 0.3 and rng.choice((1, 7)))) for _ in range(rng.choice((0, 1, 1, 2, 5, 12, 24)))]
         view = [number(rng) if i % 4 == 0 else rng.uniform(-1, 1) for _ in range(12)] + [0.0, 0.0, 0.0, 1.0]
         drawer = Object("Drawer", m_camera=Object("CameraView", m_matrices=Object("CameraMatrices")), m_view=view, m_most_pixel_lights=rng.choice((7, 7, 7, 3, 0)), m_most_corner_lights=6,
                         m_shift=vector() if rng.random() < 0.3 else dict(x=0.0, y=0.0, z=0.0))

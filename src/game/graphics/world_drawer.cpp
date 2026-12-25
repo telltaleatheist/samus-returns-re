@@ -31,9 +31,12 @@ void WorldItemDrawer::draw(const PassLook& look, const CameraView* view, DrawnIt
 }
 
 void WorldItemDrawer::sort_items(DrawnItem* const* items, uint32_t count) {
+    m_lights.clear();
     m_drawn.clear();
-    for (uint32_t i = 0; i < count; ++i)
+    for (uint32_t i = 0; i < count; ++i) {
         if (items[i]->m_kind == kModelItem) m_drawn.append(items[i]);
+        if (items[i]->m_kind == kLightItem) m_lights.append(reinterpret_cast<DrawnLight*>(items[i]->m_holder));
+    }
 }
 
 void WorldItemDrawer::draw_pass(const PassLook& look) {
@@ -54,7 +57,7 @@ void WorldItemDrawer::draw_pass(const PassLook& look) {
         set_clear_color(drawer, look.clear_color);
     }
 
-    draw_world(drawer, *m_camera, m_picture_view, m_drawn.begin(), m_drawn.size());
+    draw_world(drawer, *m_camera, m_picture_view, m_lights, m_drawn.begin(), m_drawn.size());
 
     drawer.m_fog = false;
     m_camera = nullptr;

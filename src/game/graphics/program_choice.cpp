@@ -36,6 +36,11 @@ void tell_texture_move(const Drawer& drawer, int which, gfx::DrawSettings& told)
     set_rows(*drawer.m_numbers.m_texture_moves[which], 2, rows, told);
 }
 
+void set_row_if(const ProgramNumber* number, const float (&row)[4], gfx::DrawSettings& told) {
+    if (number)   // FIX (A): the original reads through null for a program with only some of the lights
+        set_row(*number, row, told);
+}
+
 // For a program just chosen: the numbers that hold until something else sets them.
 void tell_first_numbers(Drawer& drawer, gfx::DrawSettings& told) {
     const DrawerNumbers& numbers = drawer.m_numbers;
@@ -45,8 +50,7 @@ void tell_first_numbers(Drawer& drawer, gfx::DrawSettings& told) {
     if (numbers.m_depth_color)
         set_row(*numbers.m_depth_color, {1, 1, 1, drawer.m_depth_color[3]}, told);
     if (drawer.m_camera) {
-        if (g_light_hooks.tell_vertex_lights)
-            g_light_hooks.tell_vertex_lights(drawer);
+        tell_corner_lights(drawer, told);
         tell_light_uses(told);
         if (numbers.m_projection)
             set_matrix(*numbers.m_projection, drawer.m_projection, told);
@@ -60,6 +64,37 @@ void tell_first_numbers(Drawer& drawer, gfx::DrawSettings& told) {
 }
 
 }  // namespace
+
+void tell_corner_lights(Drawer& drawer, gfx::DrawSettings& told) {
+    using crt::canonical;
+    const DrawerNumbers& numbers = drawer.m_numbers;
+    if (numbers.m_light_colors[0] && numbers.m_light_places[0]) {
+        uint32_t& count = drawer.m_corner_lights;
+        for (count = 0; count < drawer.m_found_corner_lights && count < drawer.m_most_corner_lights; ++count) {
+            const ChosenLight& chosen = drawer.m_for_corners[count];
+            const SceneLight& light = *chosen.m_light;
+            const bool in_order = light.m_nearest < light.m_farthest;
+            float color[4] = {0, 0, 0, in_order ? light.m_nearest : light.m_farthest};
+            for (int i = 0; i < 3; ++i)
+                color[i] = canonical(canonical(canonical(canonical(light.m_diffuse_color[i] * light.m_corner_strength) * g_draw_defaults.m_corner_lights) * light.m_strength_too) * chosen.m_strength);
+            const Vector3 &at = light.m_place, &shift = drawer.m_shift;
+            set_row_if(numbers.m_light_colors[count], color, told);
+            set_row_if(numbers.m_light_places[count], {canonical(at.x + shift.x), canonical(at.y + shift.y), canonical(at.z + shift.z), in_order ? light.m_farthest : light.m_nearest}, told);
+        }
+        for (uint32_t i = drawer.m_found_corner_lights; i < drawer.m_most_corner_lights; ++i) {
+            set_row_if(numbers.m_light_colors[i], {0, 0, 0, 0}, told);
+            set_row_if(numbers.m_light_places[i], {0, 0, 0, 0}, told);
+        }
+        if (numbers.m_light_count) {   // a loop runs once more than its count: without a light it takes the second, which is black
+            const uint8_t lights = std::min<uint8_t>(uint8_t(count), 6);
+            set_loop(*numbers.m_light_count, lights ? lights - 1 : 0, lights ? 0 : 1, 1, told);
+        }
+    }
+    if (numbers.m_sky)
+        set_row(*numbers.m_sky, {drawer.m_sky.x, drawer.m_sky.y, drawer.m_sky.z, g_draw_defaults.m_sky_share}, told);
+    if (numbers.m_ground)
+        set_row(*numbers.m_ground, {drawer.m_ground.x, drawer.m_ground.y, drawer.m_ground.z, g_draw_defaults.m_ground_share}, told);
+}
 
 void find_numbers(const Shader& shader, DrawerNumbers* out) {
     auto find = [&](uint32_t id) { return number_of(shader, id); };

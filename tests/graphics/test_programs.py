@@ -14,6 +14,7 @@ program("pictures_on_stages", target="pictures_on_stages_test", needs=["MSR_GPU_
 program("model_at_rest", target="model_at_rest_test", needs=["MSR_GPU_TESTS", "MSR_DUMP"])
 program("kinds_of_surface", target="kinds_of_surface_test", needs=["MSR_GPU_TESTS", "MSR_DUMP"])
 program("models_in_scene", target="models_in_scene_test", needs=["MSR_DUMP"])
+program("own_light", target="own_light_test", needs=["MSR_DUMP"])
 program("material_lives", target="material_lives_test")
 program("shader_uses", target="shader_uses_probe", script="tests/graphics/shader_uses.py",
         needs=["MSR_CODE_BIN"], files=["tests/file/device_requests.py", "tools/packs.py", "tests/harness/original.py"])

@@ -3,13 +3,14 @@
 #pragma once
 #include <cstdint>
 
+#include "game/base/list.h"
 #include "game/math/vector3.h"
 #include "platform/gfx/draw_settings.h"
 
 namespace msr::game {
 
 struct Drawer;
-struct DrawnItem;
+struct DrawnLight;
 
 enum LightKind : int32_t { kNoLight = 0, kDirectionLight = 1, kSpotLight = 2, kPointLight = 3, kLightOnEverything = 4 };
 
@@ -20,14 +21,29 @@ struct SceneLight {
     uint8_t m_kind = kNoLight;            // +0x14, a LightKind
     Vector3 m_place{0, 0, 0};             // +0x18
     Vector3 m_direction{0, 0, 0};         // +0x24
+    float m_diffuse_color[4] = {};        // +0x30, what m_diffuse was made from
+    float m_ambient_color[4] = {};        // +0x40
+    float m_highlight_colors[2][4] = {};  // +0x50
     uint8_t m_diffuse[3] = {};            // +0x70
+    uint8_t m_ambient[3] = {};            // +0x73, for everything alike, which 0x0058AE38 passes over
     uint8_t m_highlights[2][3] = {};      // +0x76
     float m_nearest = 0.0f;               // +0x7C, it falls off from here to m_farthest
     float m_farthest = 0.0f;              // +0x80
     float m_angles[2] = {};               // +0x84, a spot's, in degrees
     float m_strength = 1.0f;              // +0x8C
+    // +0x90 not kept, 44 bytes: what its file moves of it
+    float m_corner_strength = 4.0f;       // +0xBC, of light at the corners
+    float m_pixel_strength = 1.0f;        // +0xC0, only DrawnLight::step uses it
     float m_strength_too = 1.0f;          // +0xC4, times m_strength
     uint8_t m_at_corners = 0;             // +0xC8, not 0: it falls on corners, in the vertex program, and not on pixels
+    // +0xC9 not kept, 1 byte: 0 from the start
+
+    void set_diffuse(const float (&color)[4]) { set(color, m_diffuse_color, m_diffuse); }              // @ 0x001540D8
+    void set_ambient(const float (&color)[4]) { set(color, m_ambient_color, m_ambient); }              // @ 0x00154090
+    void set_highlight(int which, const float (&color)[4]) { set(color, m_highlight_colors[which], m_highlights[which]); }   // @ 0x00154120, 0x00154168
+
+ private:
+    static void set(const float (&color)[4], float (&kept)[4], uint8_t (&bytes)[3]);
 };
 
 // How a program looks something up in a table (gfx::LightTable).
@@ -146,8 +162,8 @@ void set_material_light(MaterialLightColor which, const uint8_t (&color)[3]);   
 // --- what the scene sets ---
 // @ 0x0054BEC4, for a spotlight its table: from 0 to 1 between pi - to / 2 and pi - from / 4, of pi. Nothing for less than 0.001 of change.
 void set_spot(float from, float to, int i);
-// @ 0x0058D354. The first lights among the items that have any strength: 7 for pixels, 6 for corners. Those for pixels are set and told.
-void choose_lights(Drawer& drawer, DrawnItem* const* items, uint32_t count, gfx::DrawSettings& told);
+// @ 0x0058D354. The first lights of those given that have any strength: 7 for pixels, 6 for corners. Those for pixels are set and told.
+void choose_lights(Drawer& drawer, const List<DrawnLight*>& from, gfx::DrawSettings& told);
 void set_light(const Drawer& drawer, int i, const SceneLight& light, gfx::DrawSettings& told);   // @ 0x0058AE38
 
 // --- what the renderer is told ---

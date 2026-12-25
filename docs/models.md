@@ -186,9 +186,9 @@ Effects push `system/fx/textures/` and `system/fx/textures/additional/` for them
 
 **A constant color of the frame** (the black Zeta): [graphics.md](graphics.md), "The picture's colors".
 
-**Light** (the Metroid's shell). The shell is a mesh of its own, and it is drawn, but nearly invisible: `mp_transcubemtl00` takes its alpha from the first light color's alpha, which is what Fresnel's table gives
-(looked up by the normal and the eye: 0 where the shell faces the eye, more towards its rim). With the table told and
-a light on it, the shell is there: green at the rim, clear in the middle. 25 materials have this shader, the shells of all the Metroids among them; 129 materials take the first light color's alpha.
+**Light and the picture's color** (the Metroid's shell). The shell is a mesh of its own. `mp_transcubemtl00` takes its alpha from the first light color's alpha, which is what Fresnel's table gives (looked up by the normal and the eye:
+0 where the shell faces the eye, more towards its rim), and at the end multiplies color and alpha by the red of the picture's color number 4. Before the game's first fade in that red is 0, and the shell can't be seen at all. After it the shell is there,
+green at the rim and clear in the middle, even with no light in the world: the first light is always told, black, and the table works with it. A light adds its highlight and lights up the body. 25 materials have this shader, the shells of all the Metroids among them; 129 materials take the first light color's alpha.
 
 **What a creature's code can change at play**, for the stories that port them:
 

@@ -52,5 +52,5 @@ void msr::draw_given(Drawer& drawer, const CameraView& camera, const PassView& v
             object.m_nodes.push_back({&*meshes[used], &m, nullptr, node.m0C, node.m10, node.m11});
         }
     }
-    draw_world(drawer, camera, view, ones, count);
+    draw_world(drawer, camera, view, List<DrawnLight*>(), ones, count);
 }

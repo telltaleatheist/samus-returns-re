@@ -8,7 +8,8 @@ from harness.floats import SPECIAL, bits
 from harness.heap import Heap
 
 SOURCES = ["src/game/graphics/scene.cpp", "src/game/graphics/scene_objects.cpp", "src/game/graphics/flat_objects.cpp", "src/game/graphics/camera.cpp",
-           "src/game/graphics/bounds.cpp", "src/game/graphics/object_place.cpp", "src/game/math/matrix.cpp", "src/game/math/vector3.cpp", "src/crt/float_math.cpp", "src/game/base/list.cpp"]
+           "src/game/graphics/bounds.cpp", "src/game/graphics/object_place.cpp", "src/game/math/matrix.cpp", "src/game/math/vector3.cpp", "src/crt/float_math.cpp", "src/game/base/list.cpp",
+           "src/game/graphics/light_in_pass.cpp", "src/game/engine/game_clock.cpp", "src/platform/clock/system_tick.cpp", "src/crt/random.cpp"]
 FUNCTION = [PAGE + 0x10 * i for i in range(16)]
 BEGIN, STEP, ALL, READY, ITEM, DRAW, SET_CAMERA, GATHER, START_DRAWER, STOP_DRAWER, START_GATHERER, STOP_GATHERER = FUNCTION[:12]
 OBJECTS, OBJECT, DRAWER, GATHERER = (PAGE + 0x800 + 0x100 * i for i in range(4))

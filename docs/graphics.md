@@ -160,7 +160,7 @@ Then the shaders of the materials are read (0x1129E8). `end_drawer` gives back w
 
 ## The world's pass
 
-`camera` has what is seen (1), `world_drawer` the frame around the pass, `world_entries` the items and their order (3 to 7), `mesh_drawing` the camera (2) and a model's item with its material and meshes (in 7). For models only: what isn't ported stands after the list. A thing of the world gives an item (docs/scene.md); a model's is the holder of its object.
+`camera` has what is seen (1), `world_drawer` the frame around the pass, `world_entries` the items and their order (3 to 7), `mesh_drawing` the camera (2) and a model's item with its material and meshes (in 7). For models and lights only: what isn't ported stands after the list. A thing of the world gives an item (docs/scene.md); a model's is the holder of its object.
 
 1. **What is seen** (0x5827F4; docs/scene.md, "The camera"): each thing has a sphere, kept in whole numbers too. It is held against the six planes of the space the camera sees, beginning with the plane that hid it last time.
    Things marked for it are always taken.
@@ -287,7 +287,24 @@ renderer is told them. How they fall on a pixel is in [renderer.md](renderer.md)
 
 **The numbers** the original sends are in the chip's own small formats. Ours cuts them off in the same places and hands them on as floats. A distance too large for them comes out wrong in the same way.
 
-**Not ported yet:** the light as a thing in the world and light at the corners (0x19A2A4); a room's lights from its files; and the light that follows the player (0x120964, 0x1355BC, 0x1357C4, 0x1A9B68, 0x1A9E1C), whose colors and range the place's
+**At the corners** (0x19A2A4) the vertex program gets two rows for each light: its color, times its own strength for corners (4 unless something sets it), its other strength and the one it was chosen with, with the nearer distance last; and its place,
+with the farther one last. Then the sky's and the ground's color. The program's loop runs once more than its count, so without any light it is sent to the second light, whose rows are black.
+
+**A light in the world** (`light_in_pass`) is a thing in a pass, like a model, whose item the drawer sorts out (0x58F8CC) before it chooses. Its sphere is as large as it reaches, for a spot or a point that reaches farther than 1.5, and
+10,000,000 for any other, so those are always seen. Its strength can go up and down between two ends, with a rest at one of them (0x585974). When it is switched on or off its layer takes it in or out whatever its "shown" says, unlike a model (0x173844).
+
+**The light the world begins with** (0x12AAB4) is white, from one direction, and falls on every model in the world's pass. It is made switched off. 0x1B7478 switches it, and is called from four places:
+
+- the script function `EnableDefaultLight` (0x233B94). No file on the cartridge has "DefaultLight" in it;
+- the start of a cutscene (0x1BA3F4), by a byte that its file gives, but the reader puts 0 there right after reading it (0x17646C): so it is switched off, and put back at the end (0x13FFB4);
+- the light that follows the player (0x1644F4), which switches it off.
+
+So as far as was found, the game never has it on. `own_light_test.cpp` draws two models with it off and on.
+
+**Other ways of drawing:** no light at all is chosen while the drawer's byte at +0x89E4 isn't 0 (0x58D39C). It is the way of drawing, one of eight, which 0x589BA8 sets. Only two places call that: the drawer's reset, with 0 (0x58CDB0), and the world's pass
+with 6 (0x58F59C), for models with a stencil number: those are drawn first into the depth alone, without colors, textures or blending. It is 0 again before the lights are chosen. What the others are for: nothing calls them. None of it is ported.
+
+**Not ported yet:** a room's lights from its files, and what such a file moves of a light (0x1E73C8, 0x57DF7C); and the light that follows the player (0x120964, 0x1355BC, 0x1357C4, 0x1A9B68, 0x1A9E1C), whose colors and range the place's
 surroundings set.
 
 ## Pictures and text

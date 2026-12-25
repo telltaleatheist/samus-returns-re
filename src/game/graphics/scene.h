@@ -8,6 +8,8 @@
 
 namespace msr::game {
 
+class LightInPass;
+
 // Finds the objects of a world that the camera sees. vtable 0x006E8778
 class ItemGatherer {
  public:
@@ -151,10 +153,10 @@ struct Scene {
     Scene(const Scene&) = delete;
     Scene& operator=(const Scene&) = delete;
 
-    // What draws the passes. 0x0012AAB4, less the light that the world begins with
-    void start() {
-        for (PassKind* const kind : {m_world, m_overlay_top, m_overlay_touch, m_flat_top, m_flat_touch}) kind->start();
-    }
+    // What draws the passes, and the world's own light, which is off. 0x0012AAB4, less what draws the overlays while the game loads (0x0013DE88)
+    void start();
+    void set_own_light(bool on);             // 0x001B7478
+    bool own_light_is_on() const;            // 0x001ED170
 
     void begin();                            // @ 0x0013DB6C, every pass
     void step(float delta);                  // @ 0x0013DCE8, those shown
@@ -167,7 +169,7 @@ struct Scene {
 
     List<ScenePass*> m_passes;               // +0x00
     List<ScenePass*> m_shown;                // +0x18, in the order they are drawn: world, top screen, touch screen
-    uint32_t m30 = 0;                        // +0x30
+    LightInPass* m_own_light = nullptr;      // +0x30, null before start()
     PassKind* m_overlay_top;                 // +0x34
     PassKind* m_overlay_touch;               // +0x38
     PassKind* m_flat_top;                    // +0x3C

@@ -38,6 +38,7 @@ void LargeItemPool::reset() { note("large items"); }
 void SmallItemPool::reset() { note("small items"); }
 Scene::Scene() {}
 Scene::~Scene() {}
+void Scene::start() {}
 ShownRange g_shown;
 DrawnItem* g_pass_items[0x400];
 QuadBuffers g_quads;

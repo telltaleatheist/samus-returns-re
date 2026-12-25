@@ -132,6 +132,7 @@ add_library(msr_game STATIC
   src/game/graphics/flat_objects.cpp
   src/game/graphics/flat_pass.cpp
   src/game/graphics/fog.cpp
+  src/game/graphics/light_in_pass.cpp
   src/game/graphics/lights.cpp
   src/game/graphics/frame_drawing.cpp
   src/game/graphics/frame_settings.cpp
@@ -385,6 +386,8 @@ add_executable(kinds_of_surface_test EXCLUDE_FROM_ALL tests/graphics/kinds_of_su
 target_link_libraries(kinds_of_surface_test PRIVATE msr_data msr_platform)
 add_executable(models_in_scene_test EXCLUDE_FROM_ALL tests/graphics/models_in_scene_test.cpp)
 target_link_libraries(models_in_scene_test PRIVATE msr_data msr_platform)
+add_executable(own_light_test EXCLUDE_FROM_ALL tests/graphics/own_light_test.cpp)
+target_link_libraries(own_light_test PRIVATE msr_data msr_platform)
 
 add_executable(float_math_probe EXCLUDE_FROM_ALL tests/crt/float_math_probe.cpp)
 target_link_libraries(float_math_probe PRIVATE msr_float_math)
