@@ -302,6 +302,77 @@ def record(number, flags, *numbers):
     put(at + 0x7C, numbers[5])
 
 
+# The file screen's own: the four lower buttons in use, and the parts that it moves or colors.
+SCREEN_BUTTONS = 0x2B4, 0x34C, 0x3EC, 0x484
+SCREEN_PARTS = 0x160, 0x2B0, 0x65C, 0x66C, 0xD5C, 0x16C, 0x170, 0x820, 0x824, 0x898
+
+
+def screen(state, before, next_state, changes, leaves, a145, wait, change_seconds, chosen, seconds, flag, alpha, width, fading, on, pressed, left):
+    """Has the main menu be on its way between states, or in one, with a file chosen, its lines as they last were, the others' share of
+    their old look, and the lower buttons on their way for so long. The old colors of it all are made up."""
+    menu, bits = main_menu_at(), lambda *numbers: struct.unpack(f"<{len(numbers)}I", struct.pack(f"<{len(numbers)}f", *numbers))
+    put(menu + 0x138, state, before, next_state)
+    uc.mem_write(menu + 0x144, bytes([changes, a145, leaves]))
+    put(menu + 0x148, *bits(change_seconds), wait, 0)
+    slots = word(menu + 0xFE4)
+    put(menu + 0xF50, slots + 0x158 * chosen if chosen >= 0 else 0, *bits(seconds))
+    uc.mem_write(menu + 0xF58, bytes([flag]))
+    put(menu + 0xF5C, *bits(alpha, width))
+    for i in range(3):
+        put(slots + 0x158 * i + 8, *bits(fading, *(0.0625 * (n + i) for n in range(16))))
+    for i, o in enumerate(SCREEN_BUTTONS):
+        uc.mem_write(menu + o + 0xC, bytes([on, pressed]))
+        put(menu + o + 0x10, *bits(left, *(0.03125 * (n + i) for n in range(24))))
+
+
+def plain():
+    """Every state after 13 is entered and left as by the common functions, so that what comes before or after the file screen is that alone."""
+    states = word(main_menu_at() + 0xFCC)
+    for at in range(states + 0x58 * 14, states + 0x58 * 50, 0x58):
+        put(at, 0x4AC264, 0, 0x4A8F64, 0)
+
+
+def corners(width):
+    """The upper screen's corners for a title that is so wide."""
+    def answers(*_):
+        uc.reg_write(arm.UC_ARM_REG_S0, struct.unpack("<I", struct.pack("<f", width))[0])
+        uc.reg_write(sc.PC, uc.reg_read(sc.LR))
+    hook = uc.hook_add(sc.UC_HOOK_CODE, answers, begin=0x5033BC, end=0x5033BC)
+    call(0x4E1D30, main_menu_at(), word(word(main_menu_at() + 0x168) + 8))
+    uc.hook_del(hook)
+
+
+def lines(state, big, slot, around_big, with_icon, seconds, flag):
+    """The two lines around a large button, or around a file that is given or chosen, in that state and so long before they are there."""
+    menu, bits = main_menu_at(), lambda *numbers: struct.unpack(f"<{len(numbers)}I", struct.pack(f"<{len(numbers)}f", *numbers))
+    put(menu + 0x138, state)
+    put(menu + 0xF64, menu + 0x670 + 0x6C * big if big >= 0 else 0)
+    put(menu + 0xF54, *bits(seconds))
+    uc.mem_write(menu + 0xF58, bytes([flag]))
+    call(0x4DA958, menu, around_big, with_icon, word(menu + 0xFE4) + 0x158 * slot if slot >= 0 else 0)
+
+
+def shown():
+    """What the file screen moves and colors."""
+    menu = main_menu_at()
+    slots = word(menu + 0xFE4)
+
+    def one(part):
+        out.append(f"{name_of(part)} {uc.mem_read(part + 0x84, 1)[0]} {word(part + 0x48)} {word(part + 0x4C)} "
+                   + " ".join(f"{word(part + o):08x}" for o in (0x50, 0x54, 0x5C, 0x60, 0x70, 0x74, 0x78, 0x7C)) + "\n")
+    for o in SCREEN_PARTS:
+        one(word(word(menu + o) + 8))
+    for at in SCREEN_BUTTONS:
+        out.append(f"button {word(menu + at + 0xC) & 0xFFFF:x} " + " ".join(f"{word(menu + at + 0x10 + 4 * i):08x}" for i in range(25)) + "\n")
+        for i in range(3):
+            if word(menu + at + 4 * i):
+                one(word(menu + at + 4 * i))
+    for at in range(slots, slots + 0x158 * 3, 0x158):
+        out.append(f"slot {word(at + 8):08x} '{text_at(word(word(at + 4) + 0x140))}'\n")
+        for part in (word(at), word(at + 4), *(word(word(at + o) + 8) for o in range(0xF8, 0x154, 4))):
+            one(part)
+
+
 RECORD_FLAGS = (0x54, 0x68, 0x6D, 0x6E, 0x6F, *range(0x73, 0x79))
 
 
@@ -552,7 +623,7 @@ def tree(at=None, depth=0):
 
 COMMANDS = {"new": sc.new, "file": sc.file, "run": sc.run, "start": start, "delete": delete, "language": language, "tree": tree, "sprite": sprite,
             "container": container, "find": find, "main": main_menu, "enter": enter_mode, "root_off": root_off, "root_on": root_on, "look": look, "begin": begin, "go": go,
-            "answer": answer, "ready": files_are_read, "record": record, "files": files, "number": number, "steps": menu_steps, "parts": parts, "quarter": quarter, "event": event, "traced": add_traced, "send": send,
+            "answer": answer, "ready": files_are_read, "record": record, "files": files, "screen": screen, "plain": plain, "lines": lines, "corners": corners, "shown": shown, "number": number, "steps": menu_steps, "parts": parts, "quarter": quarter, "event": event, "traced": add_traced, "send": send,
             "focusable": focusable, "focus": focus, "directional": directional, "pad": pad, "answers": answers,
             "touchable": touchable, "touch": touch}
 
@@ -804,6 +875,8 @@ def of_the_dump():
     yield from title_presses()
     yield from (("new",), *scripts, ("start",), ("root_off",), ("enter", "", 0))
     yield from the_files()
+    yield from (("new",), *scripts, ("start",), ("root_off",), ("enter", "", 0))
+    yield from the_file_screen()
 
 
 def main_menu_answers():
@@ -892,6 +965,68 @@ def the_files():
         yield "steps", goes, 0.0625, 0
         yield ("tree",)
         yield ("files",)
+
+
+def the_file_screen():
+    """The screen with the three files: from the title and back, then each way into it and out of it, and its step with every file
+    chosen, at each part of the lines', the files' and the buttons' ways from one look to the next."""
+    FILES, TITLE, STEP = 13, 12, 1 / 30
+    yield ("plain",)
+    yield ("begin",)
+    yield "steps", TITLE_STEPS, 0.0625, 0
+    yield "go", FILES, 1, 0
+    for count in 11, 1, 1, 6, 1, 30:   # the title goes, the screen comes, and the chosen file's look comes and goes
+        yield "steps", count, 0.0625, 0
+        yield ("shown",)
+    yield ("tree",)
+    yield "go", TITLE, 0, 0
+    for count in 4, 5, 1, 12:
+        yield "steps", count, 0.0625, 0
+        yield ("shown",)
+    yield ("tree",)
+    at_rest = 1.0, 1.05, 0.5, 0, 0, -1.0
+
+    def step(*how):
+        yield "screen", *how
+        yield "steps", 1, 0.0625, 0
+        yield ("shown",)
+    # Into it, from each state that it tells apart and from another, and out of it.
+    for before in 12, 37, 22, 38, 14, 18, 20:
+        for a145 in 0, 1:
+            for chosen in (0, 2) if before != 20 else (-1, 1):
+                yield from step(before, 11, FILES, 1, 1, a145, 1, 0.0, chosen, 0.25, 0, *at_rest)   # entered, and the change's first step
+                for done in 0.125, 0.24:
+                    yield from step(FILES, before, FILES, 1, 0, a145, 0, done, chosen, -0.3, 0, *at_rest)
+                    yield from step(FILES, 12, before, 1, 1, a145, 0, done, chosen, -0.3, 0, *at_rest)
+        yield ("tree",)
+    for next_state in TITLE, 14:   # left at once: Samus's picture, and the places of the files
+        yield "screen", FILES, 12, next_state, 0, 0, 0, 0, 0.0, 1, 0.0, 0, *at_rest
+        yield "go", next_state, 0, 1
+        yield ("shown",)
+    for width in 0.0, 0.3, 0.3125, 0.4, 0.625, 0.63, 1.0, float("nan"):
+        yield "corners", width
+        yield ("shown",)
+    for state in 13, 14, 18, 22, 23, 38, 40, 41, 42, 43, 44, 46, 48:   # around a large button
+        for seconds, flag in (0.25, 0), (0.06, 0), (-0.2, 0), (0.1, 1):
+            yield "lines", state, state % 4, -1, 1, 0, seconds, flag
+            yield ("shown",)
+    yield "screen", FILES, 12, FILES, 0, 0, 0, 0, 0.0, 1, 0.0, 0, *at_rest
+    for big, slot, around_big, with_icon in (-1, 0, 1, 1), (-1, 0, 0, 1), (2, 2, 0, 0), (1, 0, 1, 1), (-1, -1, 0, 0):
+        for seconds in 0.06, -0.3:
+            yield "lines", FILES, big, slot, around_big, with_icon, seconds, 0
+            yield ("shown",)
+    # Its step. The times are those after it.
+    for chosen in -1, 0, 1, 2:
+        for flag, after in ((0, (0.25, 0.126, 0.125, 0.06, 0.0, -0.1, -0.5, -0.6, -1.0, -1.3)), (1, (0.51, 0.5, 0.45, 0.4, 0.39, 0.1, 0.0, -0.2, -0.7))):
+            for seconds in after:
+                yield from step(FILES, 12, FILES, 0, 0, 0, 0, 0.0, chosen, seconds + STEP, flag, 0.75, 0.875, 0.5, 0, 0, -1.0)
+    for flag in 0, 1:
+        for fading in -1.0, 0.0, 0.1, 0.14, 1.0:
+            yield from step(FILES, 12, FILES, 0, 0, 0, 0, 0.0, 1, 0.25, flag, 0.75, 0.875, fading, 0, 0, -1.0)
+    for on in 0, 1:
+        for pressed in 0, 1:
+            for left in -1.0, 0.0, 0.02, 0.05, 0.12, 0.14, 0.17, 0.19, 0.25:
+                yield from step(FILES, 12, FILES, 0, 0, 0, 0, 0.0, 0, 0.0, 0, *at_rest[:3], on, pressed, left)
 
 
 def title_presses():

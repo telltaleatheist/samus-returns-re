@@ -68,9 +68,9 @@ void CLowerScreenMenu::enter_title() {
         paint(m_top_fade.get(), {color.r, color.g, color.b, 1});
     }
     m_state_seconds = kPulseSeconds;
-    m_pulse_rises = false;
+    m_state_flag = false;
     script::call("msemessage.SetTextVersionEnabled", {true});
-    choose_menu_music();
+    choose_menu_music(true);
     show_menu_from_outside();
     animate_model("LE_Baby", StringId("relaxout"));
     m_animation_seconds = FLT_MAX;
@@ -93,17 +93,17 @@ void CLowerScreenMenu::accept_title() {
 
 // The label comes and goes. @ 0x004C5538
 void CLowerScreenMenu::step_title(float seconds) {
-    if (m_pulse_rises) {
+    if (m_state_flag) {
         m_state_seconds += seconds;
         if (crt::gt_or_nan(m_state_seconds, kPulseSeconds)) {
-            m_pulse_rises = false;
+            m_state_flag = false;
             m_state_seconds = kPulseSeconds - (m_state_seconds - kPulseSeconds);
         }
     } else {
         m_state_seconds -= seconds;
         if (m_state_seconds < 0) {
             m_state_seconds = -m_state_seconds;
-            m_pulse_rises = true;
+            m_state_flag = true;
         }
     }
     set_alpha(m_label.get(), 0.1f + ease(m_state_seconds) * 0.9f);

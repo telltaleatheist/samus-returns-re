@@ -177,6 +177,7 @@ add_library(msr_game STATIC
   src/game/menus/main_menu_parts.cpp
   src/game/menus/main_menu_states.cpp
   src/game/menus/main_menu_step.cpp
+  src/game/menus/main_menu_file_screen.cpp
   src/game/menus/main_menu_files.cpp
   src/game/menus/main_menu_title.cpp
   src/game/menus/menu_manager.cpp

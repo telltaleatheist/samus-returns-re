@@ -15,7 +15,7 @@ void report_menu_call(uint32_t function, const std::string& with = {});
 
 void fill_gallery_numbers(CLowerScreenMenu& menu);   // 0x004DC018, 0x004DF0FC, 0x004E070C
 void play_menu_sound(const char* file);               // 0x0016C948
-void choose_menu_music();                            // 0x004C1570 with 1, 1, 1
+void choose_menu_music(bool at_title);               // 0x004C1570 with 1, at_title, 1
 void show_menu_from_outside();                       // 0x004C5C04 with the camera of 0x00755A8C
 void animate_model(const char* entity, const StringId& animation);   // 0x001C5E0C finds the entity, 0x001E1FF8
 

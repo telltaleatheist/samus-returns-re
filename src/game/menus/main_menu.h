@@ -21,7 +21,7 @@ class CLowerScreenMenu;
 class CSprite;
 
 struct ButtonColors {
-    const Color* m_first = nullptr;    // +0x00, each three colors; the original has a pointer for each color
+    const Color* m_first = nullptr;    // +0x00, each three colors (on, off, pressed); the original has a pointer for each color
     const Color* m_second = nullptr;   // +0x0C
     const Color* m_third = nullptr;    // +0x18
 };
@@ -32,11 +32,22 @@ struct MenuButton {
     CDisplayObject* m_base = nullptr;     // +0x00
     CDisplayObject* m_icon = nullptr;     // +0x04
     CDisplayObject* m_icon_b = nullptr;   // +0x08
-    bool m0C = false;                     // +0x0C
-    bool m0D = false;                     // +0x0D
-    float m10 = -1;                       // +0x10
-    Color m14[6];                         // +0x14
+    bool m_is_on = false;                 // +0x0C
+    bool m_is_pressed = false;            // +0x0D, flashes on the way
+    float m_seconds_left = -1;            // +0x10, until it has its new colors; below 0 none are on the way
+    Color m_from[6];                      // +0x14, the parts' colors as that began, then those that a pressed one flashes to
     ButtonColors m_colors;                // +0x74
+
+    // In main_menu_input.cpp. All leave out a part that isn't there: FIX (A), docs/fixes.md, `main_menu_parts.cpp`.
+    void press(bool on);                  // flashes, then has the colors of one that is on or off. @ 0x004D73C4
+    void turn_on(bool at_once);           // @ 0x004DA80C
+    void turn_off(bool at_once);          // @ 0x004CF964
+    void step(float seconds);             // @ 0x004D0E28
+
+ private:
+    void keep_colors();
+    void paint(int look);                 // 0 on, 1 off, 2 pressed
+    void mix(int look, const Color* with, float share);
 };
 
 // One of the four large ones, with a text and a mark for what is new. 0x004C8558, 0x004C84B0, 0x004C8600
@@ -57,8 +68,8 @@ struct BigMenuButton {
 struct FileSlot {
     CDisplayObjectContainer* m_container = nullptr;       // +0x00, the menu's, as is the next
     CSprite* m_background = nullptr;                      // +0x04
-    float m08 = -1;                                       // +0x08
-    Color m0C[4];                                         // +0x0C
+    float m_fading = -1;                                  // +0x08, from 1 to 0 once another was chosen
+    Color m_from[4];                                      // +0x0C, its base's, texts' and two marks' colors as its look began to change
     const Color* m_colors = nullptr;                      // +0x4C, eleven; the original has a pointer for each
     const char* m_selected_picture = nullptr;             // +0x78
     const char* m_normal_picture = nullptr;               // +0x7C
@@ -201,6 +212,11 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     // A state's function for a change calls it once it has done its part. @ 0x004C8994
     void end_change();
 
+    // By how wide the upper screen's title is. @ 0x004E1D30, which first asks the title
+    void place_top_corners(float width);
+    // The two lines around the large button that is chosen, or around a file: that one, or the chosen one. @ 0x004DA958
+    void step_lines(bool around_big_button, bool with_icon, const FileSlot* slot);
+
     // A state whose functions aren't all ported would leave the menu stuck: it stays where it is and tells the log. A test that
     // looks at the press alone turns this off.
     static inline bool s_stays_out_of_unported_states = true;
@@ -310,9 +326,9 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     PartRef<CDisplayObject> m_amiibo_reader;                   // +0xF48
     FileSlot* m_chosen_slot = nullptr;                         // +0xF50
     float m_state_seconds = 0;                                 // +0xF54, each state counts its own
-    bool m_pulse_rises = false;                                // +0xF58, the title's label is on its way from faint to full
-    float mF5C = 0;                                            // +0xF5C
-    float mF60 = 0;                                            // +0xF60
+    bool m_state_flag = false;                                 // +0xF58, on the title: its label goes from faint to full; at the files: the chosen one was accepted
+    float m_lines_alpha = 0;                                   // +0xF5C, the two lines around what is chosen, as that last changed
+    float m_lines_width = 0;                                   // +0xF60
     BigMenuButton* m_chosen_big_button = nullptr;              // +0xF64
     int32_t mF68 = 0;                                          // +0xF68
     int32_t mF6C = 0;                                          // +0xF6C
@@ -403,6 +419,16 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     void show_file(uint32_t number);
     void step_files_message(float seconds, bool files_are_read);
     void change_title_and_files(float seconds);
+    // In main_menu_file_screen.cpp.
+    void enter_file_screen();
+    void leave_file_screen();
+    void step_file_screen(float seconds);
+    void change_file_screen_and_title(float seconds);
+    void change_file_screen(float seconds);
+    void choose_slot(FileSlot& slot);                     // at once. @ 0x004B24CC
+    void step_slot(FileSlot& slot, float seconds);        // @ 0x004AA7FC
+    void place_lines(const CDisplayObject& around, const Vector2& from_top, float apart, bool with_icon);
+    void show_other_slots(float shown);
 };
 
 // Makes the main menu under the menus' root and keeps it in `menu`, in place of the one that is there. `previous`: the mode

@@ -1,8 +1,10 @@
 // What the main menu does with the buttons and with touches of its parts. docs/menus.md, "The main menu's buttons".
 #include <string>
 
+#include "crt/arm_float.h"
 #include "game/menus/main_menu.h"
 #include "game/menus/main_menu_calls.h"
+#include "game/menus/main_menu_looks.h"
 #include "game/menus/sprite.h"
 #include "game/menus/widget_event.h"
 
@@ -13,34 +15,6 @@ namespace {
 constexpr const char* kAcceptSound = "gui/hud_ok.wav";   // of 0x00755A34
 constexpr const char* kHelpSound = "gui/hud_rnl.wav";    // of 0x00755A3C
 
-// FIX (A), in both: a part that the script didn't make is left out (docs/fixes.md, `main_menu_parts.cpp`).
-void keep_colors(MenuButton& button) {
-    const CDisplayObject* const parts[] = {button.m_base, button.m_icon, button.m_icon_b};
-    for (int i = 0; i < 3; ++i)
-        if (parts[i]) button.m14[i] = parts[i]->m_own.m_color;
-}
-
-// The button goes from the colors it has to those of a chosen one, or of another. @ 0x004D73C4
-void press(MenuButton& button, bool on) {
-    button.m0C = on;
-    button.m0D = true;
-    button.m10 = on ? 0.25f : 0.2f;
-    keep_colors(button);
-    const int from = on ? 0 : 1;
-    button.m14[3] = button.m_colors.m_first[from];
-    button.m14[4] = button.m_colors.m_second[from];
-    if (button.m_icon_b) button.m14[5] = button.m_colors.m_third[from];
-}
-
-// The original's other half, for a button that takes its colors at once, comes with what calls it. @ 0x004DA80C
-void let_go(MenuButton& button) {
-    if (button.m0C) return;
-    button.m0C = true;
-    button.m0D = false;
-    button.m10 = 0.25f;
-    keep_colors(button);
-}
-
 // The states in which the large buttons are there, @ 0x004C7E80
 bool has_big_buttons(int32_t state) {
     switch (state) {
@@ -50,6 +24,65 @@ bool has_big_buttons(int32_t state) {
 }
 
 }  // namespace
+
+void MenuButton::keep_colors() {
+    const CDisplayObject* const parts[] = {m_base, m_icon, m_icon_b};
+    for (int i = 0; i < 3; ++i)
+        if (parts[i]) m_from[i] = parts[i]->m_own.m_color;
+}
+
+void MenuButton::paint(int look) {
+    msr::game::paint(m_base, m_colors.m_first[look]);
+    msr::game::paint(m_icon, m_colors.m_second[look]);
+    if (m_icon_b) msr::game::paint(m_icon_b, m_colors.m_third[look]);
+}
+
+// `share` of the three colors in `with`, the rest of that look's.
+void MenuButton::mix(int look, const Color* with, float share) {
+    msr::game::paint(m_base, msr::game::mix(m_colors.m_first[look], with[0], share));
+    msr::game::paint(m_icon, msr::game::mix(m_colors.m_second[look], with[1], share));
+    if (m_icon_b) msr::game::paint(m_icon_b, msr::game::mix(m_colors.m_third[look], with[2], share));
+}
+
+void MenuButton::press(bool on) {
+    m_is_on = on;
+    m_is_pressed = true;
+    m_seconds_left = on ? 0.25f : 0.2f;
+    keep_colors();
+    const int look = on ? 0 : 1;
+    m_from[3] = m_colors.m_first[look];
+    m_from[4] = m_colors.m_second[look];
+    if (m_icon_b) m_from[5] = m_colors.m_third[look];
+}
+
+void MenuButton::turn_on(bool at_once) {
+    if (!at_once && m_is_on) return;
+    m_is_on = true;
+    m_is_pressed = false;
+    m_seconds_left = at_once ? -1.0f : 0.25f;
+    at_once ? paint(0) : keep_colors();
+}
+
+void MenuButton::turn_off(bool at_once) {
+    if (!at_once && !m_is_on) return;
+    m_is_on = m_is_pressed = false;
+    m_seconds_left = at_once ? -1.0f : 0.25f;
+    at_once ? paint(1) : keep_colors();
+}
+
+// A pressed one goes to its third look within a tenth of a second, and from there to where it was sent.
+void MenuButton::step(float seconds) {
+    if (!(m_seconds_left > 0)) return;
+    m_seconds_left -= seconds;
+    if (!m_is_pressed) return mix(m_is_on ? 0 : 1, m_from, m_seconds_left * 4.0f);
+    const float second_part = m_is_on ? 0.15f : 0.1f;
+    if (crt::gt_or_nan(m_seconds_left, second_part)) return mix(2, m_from, (m_seconds_left - second_part) * 10.0f);
+    const float share = m_seconds_left * (m_is_on ? 6.666666f : 10.0f);
+    const Color* const to = m_from + 3;
+    msr::game::paint(m_base, msr::game::mix(to[0], m_colors.m_first[2], share));
+    msr::game::paint(m_icon, msr::game::mix(to[1], m_colors.m_second[2], share));
+    if (m_icon_b) msr::game::paint(m_icon_b, msr::game::mix(to[2], m_colors.m_third[2], share));
+}
 
 bool CLowerScreenMenu::keeps(int32_t input) {
     if (!m_is_changing) return false;
@@ -68,7 +101,7 @@ void CLowerScreenMenu::go_back() {
 // The amiibo's two texts of help.
 void CLowerScreenMenu::ask_for_help(bool right) {
     if (keeps(right ? kKeptHelpRight : kKeptHelpLeft) || m_state != 28) return;
-    press(right ? m_help_right : m_help_left, false);
+    (right ? m_help_right : m_help_left).press(false);
     play_menu_sound(kHelpSound);
     m_message = right ? 3 : 2;
     go_to_state(29, true, false);
@@ -115,16 +148,16 @@ void CLowerScreenMenu::touch_big_button(uint32_t number) {
 
 void CLowerScreenMenu::touch_copy() {
     if (keeps(kKeptCopy) || m_state != 18) return;
-    press(m_copy, true);
-    let_go(m_erase);
+    m_copy.press(true);
+    m_erase.turn_on(false);
     play_menu_sound(kAcceptSound);
     go_to_state(36, true, false);
 }
 
 void CLowerScreenMenu::touch_erase() {
     if (keeps(kKeptErase) || m_state != 18) return;
-    press(m_erase, true);
-    let_go(m_copy);
+    m_erase.press(true);
+    m_copy.turn_on(false);
     play_menu_sound(kAcceptSound);
     go_to_state(22, true, false);
 }

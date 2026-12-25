@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "crt/arm_float.h"
+#include "crt/random.h"
 #include "game/engine/fades.h"
 #include "game/engine/game_clock.h"
 #include "game/engine/game_modes.h"
@@ -183,9 +184,9 @@ void show_parts(const CLowerScreenMenu& m) {
              m.m_amiibo_reader);
     for (const MenuButton* const b : {&m.m_help_left, &m.m_help_right, &m.m_back, &m.m_accept, &m.m_copy, &m.m_erase, &m.m_up, &m.m_down, &m.m_gallery_left,
                                       &m.m_gallery_right, &m.m_pop_up_accept}) {
-        std::printf("button %x %s %s %s", b->m0C | b->m0D << 8, called(b->m_base), called(b->m_icon), called(b->m_icon_b));
-        show(b->m10);
-        for (const Color& color : b->m14) show(color);
+        std::printf("button %x %s %s %s", b->m_is_on | b->m_is_pressed << 8, called(b->m_base), called(b->m_icon), called(b->m_icon_b));
+        show(b->m_seconds_left);
+        for (const Color& color : b->m_from) show(color);
         for (const Color* const three : {b->m_colors.m_first, b->m_colors.m_second, b->m_colors.m_third})
             for (int i = 0; i < 3; ++i) show(three[i]);
         std::printf("\n");
@@ -212,8 +213,8 @@ void show_parts(const CLowerScreenMenu& m) {
     }
     for (const FileSlot& s : m.m_slots) {
         std::printf("slot %s %s", called(s.m_container), called(s.m_background));
-        show(s.m08);
-        for (const Color& color : s.m0C) show(color);
+        show(s.m_fading);
+        for (const Color& color : s.m_from) show(color);
         for (int i = 0; i < 11; ++i) show(s.m_colors[i]);
         std::printf(" %s %s", s.m_selected_picture, s.m_normal_picture);
         for (const uint32_t x : s.m94) std::printf(" %08x", x);
@@ -263,11 +264,11 @@ void show_kept(CLowerScreenMenu& m) {
         if (m.m_chosen_big_button == &m.m_big_buttons[size_t(i)]) big = i + 1;
     }
     for (const int32_t x : {m.m_came_from, m.m_state, m.m_state_before, m.m_next_state, f(m.m_change_seconds), m.m_change_wait, m.m_kept_input, slot,
-                            f(m.m_state_seconds), f(m.mF5C), f(m.mF60), big, m.mF68, m.mF6C, m.mF70, m.mF74, m.mF78, m.mF7C, m.mF84, m.mF88, f(m.mF8C),
+                            f(m.m_state_seconds), f(m.m_lines_alpha), f(m.m_lines_width), big, m.mF68, m.mF6C, m.mF70, m.mF74, m.mF78, m.mF7C, m.mF84, m.mF88, f(m.mF8C),
                             f(m.mF90), m.m_message, m.mFA4, m.mFA8, f(m.m_reader_seconds), m.mFC4, f(m.mFC8), f(m.m_animation_seconds)})
         std::printf(" %x", unsigned(x));
     std::printf(" ");
-    for (const bool x : {m.m_is_changing, m.m145, m.m_is_leaving, m.m155, m.m157, m.m158, m.m159, m.m_pulse_rises, m.mF80, m.mF9D, m.mFAC, m.mFAD, m.mFAE,
+    for (const bool x : {m.m_is_changing, m.m145, m.m_is_leaving, m.m155, m.m157, m.m158, m.m159, m.m_state_flag, m.mF80, m.mF9D, m.mFAC, m.mFAD, m.mFAE,
                          m.m_reader_starts, m.m_reader_ends, m.m_reader_stops, m.m_is_program_start, m.mFC1, m.mFC2})
         std::printf("%d", x);
     for (const CDisplayObject* const part : {static_cast<CDisplayObject*>(m.m_middle.get()), static_cast<CDisplayObject*>(m.m_label.get()),
@@ -300,6 +301,61 @@ void show_files(CLowerScreenMenu& m, const MainMenuMode& mode) {
     }
 }
 
+MenuButton CLowerScreenMenu::* const kScreenButtons[] = {&CLowerScreenMenu::m_back, &CLowerScreenMenu::m_accept, &CLowerScreenMenu::m_copy,
+                                                             &CLowerScreenMenu::m_erase};
+
+// See screen() in menu_scripts.py.
+void put_screen(CLowerScreenMenu& m, const std::vector<std::string>& part) {
+    const auto whole = [&](size_t i) { return std::stoi(part[i]); };
+    const auto number = [&](size_t i) { return std::stof(part[i]); };
+    const auto made_up = [](float step, size_t n) { return Color{step * float(n), step * float(n + 1), step * float(n + 2), step * float(n + 3)}; };
+    m.m_state = whole(1), m.m_state_before = whole(2), m.m_next_state = whole(3);
+    m.m_is_changing = whole(4) != 0, m.m_is_leaving = whole(5) != 0, m.m145 = whole(6) != 0;
+    m.m_change_wait = whole(7), m.m_change_seconds = number(8), m.m_kept_input = 0;
+    m.m_chosen_slot = whole(9) >= 0 ? &m.m_slots[uint32_t(whole(9))] : nullptr;
+    m.m_state_seconds = number(10), m.m_state_flag = whole(11) != 0, m.m_lines_alpha = number(12), m.m_lines_width = number(13);
+    for (uint32_t i = 0; i < 3; ++i) {
+        m.m_slots[i].m_fading = number(14);
+        for (size_t n = 0; n < 4; ++n) m.m_slots[i].m_from[n] = made_up(0.0625f, 4 * n + i);
+    }
+    for (size_t i = 0; i < 4; ++i) {
+        MenuButton& button = m.*kScreenButtons[i];
+        button.m_is_on = whole(15) != 0, button.m_is_pressed = whole(16) != 0, button.m_seconds_left = number(17);
+        for (size_t n = 0; n < 6; ++n) button.m_from[n] = made_up(0.03125f, 4 * n + i);
+    }
+}
+
+void show_screen(CLowerScreenMenu& m) {
+    const auto one = [](const CDisplayObject* w) {
+        const Placement& own = w->m_own;
+        std::printf("%s %d %d %d", called(w), own.m_enabled, int(own.m_across), int(own.m_down));
+        for (const float x : {own.m_position.x, own.m_position.y, own.m_size.x, own.m_size.y}) show(x);
+        show(own.m_color);
+        std::printf("\n");
+    };
+    const auto all = [&](const auto&... part) { (one(part.get()), ...); };
+    all(m.m_top, m.m_bottom, m.m_middle, m.m_buttons, m.m_top_fade, m.m_top_left, m.m_top_right, m.m_highlight_top, m.m_highlight_bottom, m.m_samus_icon);
+    for (const auto which : kScreenButtons) {
+        const MenuButton& b = m.*which;
+        std::printf("button %x", b.m_is_on | b.m_is_pressed << 8);
+        show(b.m_seconds_left);
+        for (const Color& color : b.m_from) show(color);
+        std::printf("\n");
+        for (const CDisplayObject* const part : {b.m_base, b.m_icon, b.m_icon_b})
+            if (part) one(part);
+    }
+    for (const FileSlot& s : m.m_slots) {
+        std::printf("slot");
+        show(s.m_fading);
+        std::printf(" '%s'\n", s.m_background->m_picture_name.c_str());
+        one(s.m_container), one(s.m_background);
+        all(s.m_number, s.m_energy);
+        for (const auto& tank : s.m_tanks) all(tank);
+        all(s.m_reserve_energy, s.m_reserve_special, s.m_reserve_missiles, s.m_icon, s.m_metroids, s.m_difficulty, s.m_completion, s.m_time, s.m_new_game,
+            s.m_federation, s.m_weave);
+    }
+}
+
 // By the function that the original has for it: see answer() in menu_scripts.py, whose arguments follow it in `given`.
 void show_answer(CLowerScreenMenu& m, const std::vector<int>& given) {
     const auto at = [&](size_t i, int otherwise) { return i < given.size() ? given[i] : otherwise; };
@@ -314,7 +370,7 @@ void show_answer(CLowerScreenMenu& m, const std::vector<int>& given) {
     for (size_t i = 0; i < 4; ++i) m.m_big_buttons[i].m_base->m_own.m_enabled = at(7, 15) >> i & 1;
     m.m154 = uint8_t(at(8, 0));
     m.m158 = at(9, 0) != 0;
-    m.m_copy.m0C = m.m_erase.m0C = at(10, 0) != 0;
+    m.m_copy.m_is_on = m.m_erase.m_is_on = at(10, 0) != 0;
     WidgetEvent event{ObjectRef(&m), EventKind(0), nullptr, false, EventPhase::kAtWidget};
     switch (given[0]) {
         case 0x4C8994: m.end_change(); break;
@@ -332,9 +388,9 @@ void show_answer(CLowerScreenMenu& m, const std::vector<int>& given) {
     show_kept(m);
     std::printf("\n");
     for (const MenuButton* const b : {&m.m_help_left, &m.m_help_right, &m.m_copy, &m.m_erase}) {
-        std::printf("button %x", b->m0C | b->m0D << 8);
-        show(b->m10);
-        for (const Color& color : b->m14) show(color);
+        std::printf("button %x", b->m_is_on | b->m_is_pressed << 8);
+        show(b->m_seconds_left);
+        for (const Color& color : b->m_from) show(color);
         std::printf("\n");
     }
 }
@@ -376,6 +432,7 @@ int main() {
         } else if (what == "new") {
             if (lua::g_state) lua_close(lua::g_state);
             cartridge.clear();
+            crt::seed_random(1);   // the original's memory goes back to what it was, its random numbers' too
             lua::g_state = lua::new_state();
             lua::open_libraries(lua::g_state);
             script::add_game_to_scripts(lua::g_state);
@@ -448,6 +505,22 @@ int main() {
             float* const numbers[] = {&f.m_energy, &f.m_most_energy, &f.m_metroids_left, &f.m_seconds, &f.m_percent};
             for (size_t i = 0; i < std::size(numbers); ++i) *numbers[i] = number(3 + i);
             f.m_difficulty = std::stoi(part[8]);
+        } else if (what == "corners") {
+            static_cast<CLowerScreenMenu*>(mode->m_menu.get())->place_top_corners(std::stof(part[1]));
+        } else if (what == "lines") {
+            auto& menu = *static_cast<CLowerScreenMenu*>(mode->m_menu.get());
+            const int big = std::stoi(part[2]), slot = std::stoi(part[3]);
+            menu.m_state = std::stoi(part[1]);
+            menu.m_chosen_big_button = big >= 0 ? &menu.m_big_buttons[size_t(big)] : nullptr;
+            menu.m_state_seconds = std::stof(part[6]), menu.m_state_flag = part[7] == "1";
+            menu.step_lines(part[4] == "1", part[5] == "1", slot >= 0 ? &menu.m_slots[uint32_t(slot)] : nullptr);
+        } else if (what == "plain") {
+            auto& states = static_cast<CLowerScreenMenu*>(mode->m_menu.get())->m_states;
+            for (uint32_t i = 14; i < 50; ++i) states[i].m_enter = 0x4AC264, states[i].m_leave = 0x4A8F64;
+        } else if (what == "screen") {
+            put_screen(*static_cast<CLowerScreenMenu*>(mode->m_menu.get()), part);
+        } else if (what == "shown") {
+            show_screen(*static_cast<CLowerScreenMenu*>(mode->m_menu.get()));
         } else if (what == "files") {
             show_files(*static_cast<CLowerScreenMenu*>(mode->m_menu.get()), *mode);
         } else if (what == "number") {

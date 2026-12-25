@@ -38,6 +38,11 @@ CLowerScreenMenu::Function CLowerScreenMenu::find_function(MenuFunction function
         case 0x4D5990: return [](Menu& m, float seconds) { m.change_title(seconds); };
         case 0x4D3518: return [](Menu& m, float seconds) { m.change_title_and_files(seconds); };
         case 0x4C82E0: return [](Menu& m, float) { m.accept_title(); };
+        case 0x4C29EC: return [](Menu& m, float) { m.enter_file_screen(); };
+        case 0x4C112C: return [](Menu& m, float) { m.leave_file_screen(); };
+        case 0x4C5B38: return [](Menu& m, float seconds) { m.step_file_screen(seconds); };
+        case 0x4D6730: return [](Menu& m, float seconds) { m.change_file_screen_and_title(seconds); };
+        case 0x4D3AEC: return [](Menu& m, float seconds) { m.change_file_screen(seconds); };
         default: return nullptr;
     }
 }
@@ -70,8 +75,8 @@ void CLowerScreenMenu::begin() {
     m_kept_input = 0;
     m_chosen_slot = nullptr;
     m_state_seconds = 0;
-    m_pulse_rises = false;
-    mF5C = mF60 = 1;
+    m_state_flag = false;
+    m_lines_alpha = m_lines_width = 1;
     m_chosen_big_button = nullptr;
     mF68 = mF6C = mF70 = 0;
     mF74 = 0;

@@ -169,11 +169,11 @@ class RealDump(Program):
         self.assertIn("Game.SetLoadingScreen", err)
 
     def test_a_made_up_button_reaches_the_main_menu(self):
-        for press in "40:a", "20:b,40:a,50:touch=160x120":
-            code, out, err = self.run_program("--dump", os.environ["MSR_DUMP"], "--frames", "60", "--press", press)
+        for press, does in ("40:a", "0x16C948"), ("20:b,40:a,75:touch=160x120", "0x4CBA04"):   # its sound; a file touched on the file screen
+            code, out, err = self.run_program("--dump", os.environ["MSR_DUMP"], "--frames", "90", "--press", press)
             self.assertEqual(code, 0, err)
-            self.assertIn("in state 12", out)
-            self.assertIn("(0x4C29EC)", err)   # the file screen isn't there yet, and the title stays
+            self.assertIn("in state 13", out)
+            self.assertIn(f"({does})", err)
         code, out, err = self.run_program("--dump", os.environ["MSR_DUMP"], "--frames", "60", "--press", "40:b,45:up,50:touch=160x120")
         self.assertEqual(code, 0, err)
         self.only_the_loading_screen(err)   # the title has nothing for these
