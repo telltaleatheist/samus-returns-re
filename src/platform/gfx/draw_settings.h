@@ -62,7 +62,7 @@ struct TargetWrites {
     bool color, depth, stencil;
 };
 
-// depth = z * scale + offset, z from -1 to 0; by_w: times w as well.
+// depth = z * scale + offset, z from -1 to 0; by_w: times w as well, so that it counts evenly with the distance.
 struct DepthRange {
     bool by_w;
     float scale, offset;

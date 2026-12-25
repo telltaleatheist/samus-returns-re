@@ -217,11 +217,15 @@ void materials() {
     const ShaderDraw r = make_shader_draw(s, d, Program::kTextured, 400);
     CHECK(r.vertex.depth[1] == -0.5f && r.vertex.depth[2] == 0.75f && r.vertex.switches[0] == 0x118);
     CHECK(r.vertices[0].inputs[7][0] == 7 && r.vertices[5].inputs[3][0] == 3);
+    CHECK(!r.by_distance && r.vertex.depth[3] == 0);
     s.depth_range.by_w = true;
-    same("depth by distance", find_missing(s, d, Program::kTextured), 1u << unsigned(Missing::kDepthByDistance));
+    same("depth by distance", find_missing(s, d, Program::kTextured), 0);
+    const ShaderDraw far = make_shader_draw(s, d, Program::kTextured, 400);
+    CHECK(far.by_distance && far.vertex.depth[3] == 1);
     s.stages[0].color_sources[0] = 0;
     s.inputs[2] = s.inputs[1];
     same("depth by distance of something flat", find_missing(s, d, Program::kFlat), 0);
+    CHECK(!make_shader_draw(s, d, Program::kFlat, 400).by_distance);
 }
 
 // The same rules whatever lies between their fields; other rules when any one field differs.

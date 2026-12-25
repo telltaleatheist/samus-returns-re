@@ -56,8 +56,10 @@ Between seen(MaterialIn v) {
     const float4 to_eye = float4(by_rows(4, float4(by_rows(8, float4(c.place, 1)), 1)), 1);
     const float4 at = float4(by_rows(0, to_eye), dot(rows[3], to_eye));
     Between o;
-    // Near to far is 0 to -1 on the console.
-    o.position = float4(at.xy, at.z * depth.y + at.w * depth.z, at.w);
+    // Near to far is 0 to -1 on the console. By distance, z decides only what is cut away.
+    const float to_depth = at.z * depth.y + at.w * depth.z;
+    o.position = float4(at.xy, depth.w != 0 ? -at.z : to_depth, at.w);
+    o.distance = depth.w != 0 ? to_depth : 0;
     o.turn = is_on(kWithNormals) ? turn_to(by_rows(4, float4(by_rows(8, float4(c.normal, 0)), 0))) : float4(1, 0, 0, 0);
     o.view = -to_eye.xyz;
     o.color = 0;

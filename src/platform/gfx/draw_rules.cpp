@@ -204,7 +204,7 @@ const char* message_key(Missing missing) {
         "not_drawn.program", "not_drawn.vertices", "not_drawn.texture_kind", "not_drawn.texture_format", "not_drawn.texture_off",
         "not_drawn.smaller_sizes", "not_drawn.light_colors", "not_drawn.mixing",
         "not_drawn.too_many_lights", "not_drawn.spot_lights", "not_drawn.light_shadows", "not_drawn.bumps", "not_drawn.geometry_factors", "not_drawn.light_tables",
-        "not_drawn.stencil", "not_drawn.blending", "not_drawn.depth_writes", "not_drawn.depth_by_distance"};
+        "not_drawn.stencil", "not_drawn.blending", "not_drawn.depth_writes"};
     static_assert(std::size(kKeys) == size_t(Missing::kCount));
     return kKeys[size_t(missing)];
 }
@@ -284,7 +284,6 @@ uint32_t find_missing(const DrawSettings& s, const Draw& draw, Program program) 
     miss(Missing::kStencil, s.stencil.on);
     const Blend& b = s.blend;
     miss(Missing::kBlending, b.color_equation > 2 || b.alpha_equation > 2 || std::max({b.color_source, b.alpha_source, b.color_target, b.alpha_target}) > 11);
-    miss(Missing::kDepthByDistance, program == Program::kTextured && s.depth_range.by_w);
     miss(Missing::kDepthWrites, !s.depth.test && s.depth.write && s.target_writes.depth);
     return found;
 }
@@ -307,6 +306,8 @@ ShaderDraw make_shader_draw(const DrawSettings& s, const Draw& draw, Program pro
     out.vertex.depth[0] = std::clamp(s.depth_range.offset, 0.0f, 1.0f);   // everything flat is at z 0
     out.vertex.depth[1] = s.depth_range.scale;
     out.vertex.depth[2] = s.depth_range.offset;
+    out.by_distance = program == Program::kTextured && s.depth_range.by_w;   // what is flat has the same depth either way: its w is 1
+    out.vertex.depth[3] = out.by_distance;
     out.vertex.switches[0] = s.numbers.switches;
     out.pixel = make_pixel_numbers(s);
     if (takes_light(s))

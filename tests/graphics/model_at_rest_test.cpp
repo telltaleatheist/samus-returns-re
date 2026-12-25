@@ -88,7 +88,7 @@ Seen seen_by_the_original(OriginalProgram& program, const Told& told) {
     Seen seen(size_t(kAcross * kLength));
     for (uint32_t i = 0; i + 2 < told.draw.count; i += 3) {
         const std::array<Number4, 16>* out[3];
-        double x[3], y[3], z[3], w[3];
+        double x[3], y[3], z[3], w[3], at_corner[3];
         for (size_t k = 0; k < 3; ++k) {
             const uint32_t index = indices[i + k];
             const auto [at, fresh] = corners.try_emplace(index);
@@ -108,6 +108,8 @@ Seen seen_by_the_original(OriginalProgram& program, const Told& told) {
             x[k] = s.viewport.x + (place[0] / w[k] + 1) / 2 * s.viewport.width;
             y[k] = s.viewport.y + (place[1] / w[k] + 1) / 2 * s.viewport.height;   // up from the lowest row
             z[k] = place[2] / w[k] * s.depth_range.scale + s.depth_range.offset;
+            if (s.depth_range.by_w) at_corner[k] = z[k] * w[k];
+            else at_corner[k] = z[k];
         }
         const double area = (x[1] - x[0]) * (y[2] - y[0]) - (x[2] - x[0]) * (y[1] - y[0]);   // more than 0: counterclockwise
         if (area == 0 || (s.cull == 1 && area > 0) || (s.cull == 2 && area < 0)) continue;
@@ -126,7 +128,9 @@ Seen seen_by_the_original(OriginalProgram& program, const Told& told) {
                 Pixel& p = seen[size_t((kLength - 1 - row) * kAcross + column)];
                 if (std::abs(inside) < 0.01) p.unsure = true;   // the graphics card counts in 1/256 pixels
                 if (inside < 0) continue;
-                const double depth = share[0] * z[0] + share[1] * z[1] + share[2] * z[2];
+                const double by_w = share[0] / w[0] + share[1] / w[1] + share[2] / w[2];
+                double depth = share[0] * z[0] + share[1] * z[1] + share[2] * z[2];
+                if (s.depth_range.by_w) depth /= by_w;   // times w
                 if (p.drawn && depth >= p.depth) {
                     p.second = std::min(p.second, depth);
                     continue;
@@ -134,9 +138,9 @@ Seen seen_by_the_original(OriginalProgram& program, const Told& told) {
                 if (p.drawn) p.second = p.depth;
                 p.drawn = true;
                 p.depth = depth;
-                p.off = (std::abs((z[1] - z[0]) * (y[2] - y[0]) - (z[2] - z[0]) * (y[1] - y[0])) + std::abs((z[2] - z[0]) * (x[1] - x[0]) - (z[1] - z[0]) * (x[2] - x[0]))) /
+                p.off = (std::abs((at_corner[1] - at_corner[0]) * (y[2] - y[0]) - (at_corner[2] - at_corner[0]) * (y[1] - y[0])) +
+                         std::abs((at_corner[2] - at_corner[0]) * (x[1] - x[0]) - (at_corner[1] - at_corner[0]) * (x[2] - x[0]))) /
                         std::abs(area) / 128;
-                const double by_w = share[0] / w[0] + share[1] / w[1] + share[2] / w[2];
                 for (size_t n = 0; n < kOutputs; ++n)
                     for (size_t part = 0; part < 4; ++part) {
                         p.values[n][part] = 0;
@@ -152,12 +156,13 @@ std::unique_ptr<gfx::GraphicsCard> card;
 gfx::GraphicsCard::Picture picture;
 
 // Black where nothing is.
-gfx::Image drawn_by_ours(Told told) {
+gfx::Image drawn_by_ours(Told told, const Told* after = nullptr) {
     gfx::SettingsRenderer renderer(card.get());
     renderer.draw_in(picture);
     renderer.clear({false, true, true, {0, 0, 0, 1}, 1});
     told.settings.changed = ~0u;
     renderer.draw(told.settings, told.draw);
+    if (after) renderer.draw(after->settings, after->draw);
     same("draws of ours left out", (long long)renderer.refused(), 0);
     for (size_t i = 0; i < renderer.left_out().size(); ++i)
         if (renderer.left_out()[i]) std::printf("%s\n", gfx::message_key(gfx::Missing(i)));
@@ -202,6 +207,7 @@ void only(gfx::DrawSettings& s, uint8_t source) {
     s.stages[0].color_sources[0] = s.stages[0].alpha_sources[0] = source;
     std::fill(std::begin(s.stages[0].color), std::end(s.stages[0].color), uint8_t(255));
     s.stage_buffer = {};
+    s.fog = {};
     s.alpha_test.on = false;
     s.blend = {0, 0, 1, 1, 0, 0, {}};
 }
@@ -213,7 +219,6 @@ void compare_values(const std::string& what, OriginalProgram& program, const Tol
     // Depth: a fog whose table begins again with each of its 128 steps, so one step of color is 1/32640.
     Told one = told;
     only(one.settings, 14);
-    one.settings.fog = {};
     one.settings.fog.on = true;
     for (gfx::FogStep& step : one.settings.fog.table) step = {0, 2048};
     compare(what + ", depth", seen, drawn_by_ours(one), 1.5, [](const Pixel& p, double (&want)[4]) {
@@ -309,7 +314,7 @@ void compare_values(const std::string& what, OriginalProgram& program, const Tol
 }
 
 // The model's own colors: its texture, its largest size and one texel to a pixel, through the six stages as docs/renderer.md has them.
-void compare_colors(OriginalProgram& program, const Told& told) {
+void compare_colors(const std::string& what, OriginalProgram& program, const Told& told) {
     Told one = told;
     gfx::DrawSettings& s = one.settings;
     gfx::TextureUnit& t = s.textures[0];
@@ -317,7 +322,7 @@ void compare_colors(OriginalProgram& program, const Told& told) {
     t.minify = t.first_size = t.last_size = 0;
     const std::vector<uint8_t> texels = gfx::decode_texture(t.format, t.width, t.height, static_cast<const uint8_t*>(t.texels));
     CHECK(t.wrap_s == 2 && t.wrap_t == 2 && s.lighting.count == 0);
-    compare("the model's colors", seen_by_the_original(program, one), drawn_by_ours(one), 1.5, [&](const Pixel& p, double (&want)[4]) {
+    compare(what + ", the model's colors", seen_by_the_original(program, one), drawn_by_ours(one), 1.5, [&](const Pixel& p, double (&want)[4]) {
         const double at[2] = {p.values[kUv0][0] * t.width, (1 - p.values[kUv0][1]) * t.height};
         for (const double a : at)
             if (a - std::floor(a) < 0.02 || a - std::floor(a) > 0.98) return false;
@@ -342,8 +347,44 @@ void compare_colors(OriginalProgram& program, const Told& told) {
             std::copy(now, now + 4, before);
         }
         std::copy(now, now + 4, want);
+        if (s.fog.on) {
+            CHECK(!s.fog.flipped);
+            const double step = std::clamp(p.depth, 0.0, 1.0) * 128;
+            const gfx::FogStep& from = s.fog.table[std::min(int(step), 127)];
+            const double keeps = std::clamp((from.value + from.step * (step - std::floor(step))) / 2048, 0.0, 1.0);
+            for (int c = 0; c < 3; ++c) want[c] = want[c] * keeps + s.fog.color[c] / 255.0 * (1 - keeps);
+        }
         return true;
     });
+}
+
+// What depth the model leaves behind: something flat and red that lies between its nearest and its farthest shows wherever nothing is nearer.
+void compare_kept_depth(const std::string& what, OriginalProgram& program, const Told& told) {
+    const Seen seen = seen_by_the_original(program, told);
+    double least = 1, most = 0;
+    for (const Pixel& p : seen)
+        if (p.drawn) least = std::min(least, p.depth), most = std::max(most, p.depth);
+    const double middle = least + (most - least) * 0.4;
+    std::printf("%s: depths from %.6f to %.6f\n", what.c_str(), least, most);
+    Told one = told;
+    only(one.settings, 14);
+    const Quad quad({1, 0, 0, 1});
+    Told flat{plain_settings(kAcross, kLength), {}};
+    flat.draw = quad.draw(flat.settings);
+    flat.settings.changed = ~0u;
+    flat.settings.depth = {true, false, 4, 15};
+    flat.settings.depth_range = {told.settings.depth_range.by_w, 0, float(middle)};
+    long long before = 0, behind = 0, wrong = 0;
+    const gfx::Image got = drawn_by_ours(one, &flat);
+    for (size_t i = 0; i < seen.size(); ++i) {
+        const Pixel& p = seen[i];
+        if (p.unsure || (p.drawn && std::abs(p.depth - middle) < 1e-5 + p.off)) continue;
+        const bool nearer = p.drawn && p.depth < middle;
+        if (p.drawn) ++(nearer ? before : behind);
+        wrong += got.rgba[i * 4 + 1] != (nearer ? 255 : 0);
+    }
+    std::printf("%s, the depth it leaves: %lld pixels before the flat thing, %lld behind it, %lld wrong\n", what.c_str(), before, behind, wrong);
+    CHECK(before > 1000 && behind > 1000 && wrong == 0);
 }
 
 // The settings with one switch on of the three for joints, and with the others as they are.
@@ -436,8 +477,32 @@ int main() {
     if (const char* const folder = std::getenv("MSR_PICTURES")) CHECK(ours.upright().save_png(std::string(folder) + "/model_at_rest.png"));
 
     OriginalProgram program(bytes_of(files->devices, "system/shd/mp_texmtl00_ctr.bshdat"));
-    compare_colors(program, told);
+    compare_colors("as told", program, told);
     compare_values("as told", program, told);
+    compare_kept_depth("as told", program, told);
+
+    // Once more in fog, which makes the depth count by distance (0x0058D224), then the same without the fog itself.
+    CHECK(!s.depth_range.by_w);
+    drawer.m_fog = true;
+    drawer.m8C54 = farthest;
+    drawer.m_fog_start = 0.4f, drawer.m_fog_end = 1.1f;
+    drawer.m_fog_color[0] = 0.5f, drawer.m_fog_color[1] = 0.6f, drawer.m_fog_color[2] = 0.8f;
+    drawer.tell_frame();
+    begin_view(drawer, {0, 0, 400, 240, 0, 1});
+    keeper.told.clear();
+    set_camera(drawer, camera);
+    draw_object(drawer, *object, nullptr);
+    end_view(drawer);
+    CHECK(keeper.told.size() == 1 && keeper.told[0].settings.depth_range.by_w && keeper.told[0].settings.fog.on);
+    Told foggy = keeper.told[0];
+    if (const char* const folder = std::getenv("MSR_PICTURES")) CHECK(drawn_by_ours(foggy).upright().save_png(std::string(folder) + "/model_in_fog.png"));
+    compare_colors("in fog", program, foggy);
+    foggy.settings.fog.on = false;
+    compare_colors("by distance", program, foggy);
+    compare_values("by distance", program, foggy);
+    compare_kept_depth("by distance", program, foggy);
+    foggy.settings.depth_range.offset = 0.01f / farthest;
+    compare_values("by distance, moved", program, foggy);
 
     // What no draw of this model asks for: the joints turned and moved, then the program's other ways.
     Told bent = told;

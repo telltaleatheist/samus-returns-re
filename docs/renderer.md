@@ -18,7 +18,7 @@ not tried. How the original draws is in docs/graphics.md. Code: `src/platform/gf
 A draw that asks for something ours doesn't have is left out whole, counted and named (`Missing`, and the `not_drawn` rows of `shared/strings.csv`), never drawn wrongly:
 vertex programs without one of ours, texture kinds other than flat, formats other than the six, a texture's smaller sizes with a bias, or down to one that isn't a multiple of 8, the lights' colors in a program without normals, more than eight lights, spotlights,
 shadows, bumps, geometry factors, light tables used in a way the game's files don't, dot products, the fourth texture, a
-stencil, blending by the smaller or larger value or by the constant's alpha, depth written without a test, and a model's depth counted by distance (`by_w`). A
+stencil, blending by the smaller or larger value or by the constant's alpha, and depth written without a test. A
 vertex program that has none of ours is counted by its name too. So is a draw whose indices lead past the bytes of its corners: it is refused before anything is read.
 `msr_native` prints the counts when the game ends.
 
@@ -76,7 +76,7 @@ From citro3d's `source/fog.c` and `include/c3d/fog.h`: the two numbers of a step
 **Not certain on a console:**
 
 - **The other way round** (`Fog::flipped`): ours reads the table at 1 less the depth. The name says no more.
-- **A depth told with `by_w`:** ours would read the table by that depth too. Nothing draws one yet.
+- **A depth told with `by_w`:** ours reads the table by that depth too. The game makes its table for it: its fog begins at start / end of the way (0x58D224 gives 1 / end as the scale).
 - **Fog before or after the alpha test** makes no difference, as it leaves the alpha alone.
 - **Rounding**, and what happens when a value and its step lead past 0 or 1: ours stops there.
 
@@ -152,7 +152,11 @@ joints work: number 0 for all, one for each corner, or three weighed against eac
   at corners that face away. All 50 programs have the same two instructions. Ours does the same.
 - **Depth:** z over w is 0 at the nearest and -1 at the farthest; times `DepthRange::scale`, plus `offset`, it is the depth, 0 to 1. Ours cuts away what lies outside 0 to 1, the console what
   lies outside -1 to 0 before that. They differ only with an offset, and then by as much as the offset.
-- **By distance** (`by_w`, which 0x58D224 sets when there is fog): not there yet. The depth then has to be worked out for each pixel, not for each corner.
+- **By distance** (`by_w`, which 0x58D224 sets when there is fog): the same, times w, so the depth grows evenly with the distance and reaches 1 where the fog ends. A corner's depth can't say
+  that, as the graphics card divides it by w. So the vertex program hands the depth on and each pixel says its own, in a pixel program apart (`mixed_color_by_distance`). A pixel that says its
+  own depth can't be tested before its color is worked out; everything else keeps that early test. What is flat has the same depth either way, as its w is 1, and stays with the common
+  program. What the late test costs: not measured.
+- **Not certain on a console:** past the fog's end the depth is more than 1. Ours stops at 1, and "less" than a screen cleared to 1 then fails: a model isn't drawn there.
 
 **Seen, 2026-12-24:** the title's logo and a line of text in one of the game's fonts, both read from a dump and drawn on both screens by the game's own flat pass. They are the right way up and not
 mirrored, with corners and texture places as the game makes them for a sprite (0x554BA0: two triangles, 0 2 1 and 1 2 3, of corners that go left to right, then down). Triangles that turn the other
@@ -174,6 +178,6 @@ of three sizes. Why isn't known.
 - `texture_decoder` and `draw_rules` need no graphics card.
 - `model_at_rest` draws a model of the player's by the game's own code, without a window (`MSR_GPU_TESTS=1` and `MSR_DUMP`). It runs the original's program, from the player's shader file,
   on the same corners (`original_program.h`), works out from that what each pixel should be, and compares: depth, texture places, color, normal and view; for the model as it is, with its
-  joints moved, and with the program's other switches. `MSR_PICTURES`, a folder, keeps the picture.
+  joints moved, with the program's other switches, and with depth by distance, alone and in fog. Something flat drawn after it shows which depth it left. `MSR_PICTURES`, a folder, keeps the pictures.
 - `settings_renderer` draws made-up settings on the computer's own card, without a window, and compares with values worked out from the rules above. It runs only with
   `MSR_GPU_TESTS=1`; without it the ledger says it can't run, which isn't a pass.

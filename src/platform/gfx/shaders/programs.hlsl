@@ -5,7 +5,7 @@
 
 cbuffer Numbers : register(b0, space1) {
     float4 rows[96];   // as the game numbers them
-    float4 depth;      // of everything flat, 0 to 1; what the depth of the rest is multiplied by, and what is added
+    float4 depth;      // of everything flat, 0 to 1; what the depth of the rest is multiplied by, and what is added; 1 when it is by distance
     uint4 switches;    // a bit each, in the first
 };
 
@@ -35,6 +35,7 @@ Between flat_vertex(VertexIn v) {
     o.uv0 = o.uv1 = o.uv2 = upward(v.uv.xy);
     o.turn = 0;
     o.view = 0;
+    o.distance = 0;
     return o;
 }
 
@@ -57,6 +58,7 @@ Between mixing_vertex(VertexIn v) {
     o.uv2 = upward(v.uv.xy);
     o.turn = 0;
     o.view = 0;
+    o.distance = 0;
     return o;
 }
 
@@ -69,14 +71,30 @@ Between trial_vertex(VertexIn v) {
     o.uv0 = o.uv1 = o.uv2 = 0;
     o.turn = v.color;
     o.view = v.uv.xyz;
+    o.distance = 0;
     return o;
 }
 
-float4 mixed_color(Between b) : SV_Target0 {
+float4 color_at(Between b, float depth) {
     float4 color = mix_color(b);
     if (alpha_test.x && !passes(int(round(color.a * 255)), alpha_test.y, alpha_test.z))
         discard;
     if (fog_color.w != 0)
-        color.rgb = lerp(fog_color.rgb, color.rgb, fog_keeps(b.position.z));
+        color.rgb = lerp(fog_color.rgb, color.rgb, fog_keeps(depth));
     return color;
+}
+
+float4 mixed_color(Between b) : SV_Target0 { return color_at(b, b.position.z); }
+
+struct ColorAndDepth {
+    float4 color : SV_Target0;
+    float depth : SV_Depth;
+};
+
+// For depth by distance. Apart from the other, as a pixel that says its own depth can't be tested before its color is worked out.
+ColorAndDepth mixed_color_by_distance(Between b) {
+    ColorAndDepth o;
+    o.depth = saturate(b.distance);
+    o.color = color_at(b, o.depth);
+    return o;
 }

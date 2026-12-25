@@ -65,6 +65,7 @@ struct Look {
 
 struct ShaderDraw {
     Program program;
+    bool by_distance = false;   // each pixel says its own depth
     PixelRules rules;
     SDL_GPUViewport viewport;
     float blend_color[4];

@@ -10,7 +10,7 @@ namespace msr::gfx {
 enum class Missing : uint8_t {
     kProgram, kVertices, kTextureKind, kTextureFormat, kTextureOff, kSmallerSizes, kLightColors, kMixing,
     kTooManyLights, kSpotLights, kLightShadows, kBumps, kGeometryFactors, kLightTables,
-    kStencil, kBlending, kDepthWrites, kDepthByDistance, kCount
+    kStencil, kBlending, kDepthWrites, kCount
 };
 
 // The row of shared/strings.csv that says it.

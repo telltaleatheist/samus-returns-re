@@ -89,6 +89,7 @@ private:
     };
     struct PipelineKept {
         Program program;
+        bool by_distance;
         PixelRules rules;
         SDL_GPUGraphicsPipeline* pipe;
     };
@@ -103,7 +104,7 @@ private:
     SDL_GPUCommandBuffer* commands();
     SDL_GPUShader* make_shader(const char* name, bool vertex, uint32_t samplers);
     SDL_GPUTexture* make(SDL_GPUTextureFormat format, SDL_GPUTextureUsageFlags usage, int width, int height, int sizes = 1);
-    SDL_GPUGraphicsPipeline* pipeline(Program program, const PixelRules& rules);
+    SDL_GPUGraphicsPipeline* pipeline(Program program, bool by_distance, const PixelRules& rules);
     SDL_GPUSampler* sampler(const Look& look);
     bool upload(const std::vector<ShaderVertex>& vertices);
 
@@ -111,7 +112,7 @@ private:
     SDL_Window* window_ = nullptr;
     SDL_GPUCommandBuffer* commands_ = nullptr;
     SDL_GPUTextureFormat depth_format_ = SDL_GPU_TEXTUREFORMAT_INVALID;
-    SDL_GPUShader *flat_ = nullptr, *mixing_ = nullptr, *textured_ = nullptr, *trial_ = nullptr, *color_ = nullptr;
+    SDL_GPUShader *flat_ = nullptr, *mixing_ = nullptr, *textured_ = nullptr, *trial_ = nullptr, *color_ = nullptr, *color_by_distance_ = nullptr;
     SDL_GPUBuffer* vertices_ = nullptr;
     SDL_GPUTransferBuffer* vertices_up_ = nullptr;
     uint32_t vertices_size_ = 0;
