@@ -15,6 +15,7 @@
 #include "game/engine/game_object.h"
 #include "game/lua/lua_state.h"
 #include "game/lua/script_garbage.h"
+#include "game/menus/sprite_sheet.h"
 #include "game/reflection/class.h"
 #include "game/reflection/class_table.h"
 #include "game/script/delayed_calls.h"
@@ -278,6 +279,21 @@ int main() {
                 std::printf("section %s %s\n", scenario.c_str(), section.c_str());
             for (const game::Husk& husk : game::g_husks)
                 std::printf("husk %s %s %s %d\n", husk.map.c_str(), husk.place.c_str(), husk.name.c_str(), husk.m3C);
+        } else if (what == "sheets") {
+            const auto& sheets = game::sprite_sheets();
+            for (const auto* one = sheets.m_sheets.first(); one; one = one->next) {
+                std::printf("sheet %s %u %u\n", one->name.c_str(), one->value->m_width, one->value->m_height);
+                for (const auto* item = one->value->m_items.first(); item; item = item->next) {
+                    std::printf("item %s on %s", item->name.c_str(), item->value->m_sheet->m_name.c_str());
+                    for (const game::SpriteFrame& f : item->value->m_frames)
+                        std::printf(" %08x %08x %08x %08x %08x", bits(f.u), bits(f.v), bits(f.width), bits(f.height), bits(f.angle));
+                    std::printf("\n");
+                }
+            }
+            std::printf("items");
+            for (const auto* one = sheets.m_items.first(); one; one = one->next)
+                std::printf(" %s", one->name.c_str());
+            std::printf("\n");
         } else if (what == "object") {
             objects[part[1]].reset(class_table().find(StringId(part[2].c_str()))->code->create());
             push_object(L, *objects[part[1]]);

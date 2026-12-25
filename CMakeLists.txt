@@ -161,6 +161,7 @@ add_library(msr_game STATIC
   src/game/menus/menu_manager.cpp
   src/game/menus/placement.cpp
   src/game/menus/stage.cpp
+  src/game/menus/sprite_sheet.cpp
   src/game/reflection/class.cpp
   src/game/reflection/class_table.cpp
   src/game/reflection/classes.cpp
@@ -168,6 +169,7 @@ add_library(msr_game STATIC
   src/game/script/delayed_calls.cpp
   src/game/script/fade_calls.cpp
   src/game/script/game_functions.cpp
+  src/game/script/gui_functions.cpp
   src/game/script/natives.cpp
   src/game/script/natives_blackboards.cpp
   src/game/script/natives_game.cpp

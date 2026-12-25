@@ -315,6 +315,38 @@ Declared in `menu_calls.h`. They do nothing yet, except that a deleted widget go
 | `holds_point` | the touch shapes | 0x6BE234 |
 | `lower_screen` | the size of the stage "Down" in pixels | numbers in 0x516BB4 |
 
+## 10. Picture sheets
+
+`src/game/menus/sprite_sheet.h`. A menu shows a picture by its name. The name leads to an item: a rectangle, or several (frames), on a sheet. A sheet is a
+texture's name and its size in pixels. The manager holds two tables of them, `SpriteSheets`:
+
+| in the manager | table |
+|---|---|
+| +0x1A8 | the sheets by name (0x44A244, 0x449F74), each with a table of its own items |
+| +0x1D4 | the items of all sheets by name (0x1C9F5C), where a sprite looks for its picture (0x1AE520). Of two with one name, the first |
+
+The table itself (`src/game/base/name_table.h`) has 11 buckets, chosen by the ELF hash of the text, and keeps the order things were added in.
+
+**From scripts:**
+
+| `GUI` function | what it does |
+|---|---|
+| `AddSpriteSheet(name, width, height)`, 0x22B52C | adds a sheet, its size rounded; nothing if there is one of that name |
+| `AddSpriteSheetItem(name, sheet, values)`, 0x230D3C | adds an item with one frame. A sheet that isn't there is made, `TextureWidth` by `TextureHeight`. `""` is the sheet `[ALIAS]` |
+| `SetSpriteSheetItemFrameProperties(name, frame, values)`, 0x244CF8 | sets one more frame. The list of frames then ends with it, so frames are set in order |
+
+**A frame's values** (0x4EE14C), each later line over the one before; what isn't given stays (at first the whole sheet, no angle):
+
+1. `InitFromSpriteSheetItemFrame0`: the first frame of the item of that name, and its sheet too.
+2. `UOffset`, `VOffset`, `UScale`, `VScale`: the corner and the size, in parts of the sheet; `AngleOffset`.
+3. `UPixelOffset`, `VPixelOffset`, `UPixelScale`, `VPixelScale`: the same in pixels, whole numbers only. One written with a point is passed over.
+
+**Checked:** made-up calls against the original's own functions, every number the same (`script_calls`). The ten scripts of sheets on the cartridge give both the
+same 30 sheets and 431 items, up to ten frames each, with no error. They ask for 432: one item is named twice on one sheet, and the second is refused.
+
+**Not ported:** taking an item or a sheet away (0x44B8E8, 0x44A904), `SetSpriteSheetItemAlias`, and the sprite that shows an item. **Not checked:** what the heap
+is for that some screens give with an item (+0x30).
+
 ## Not checked
 
 - What the slots of `CButton`, `CList`, `CSpriteGrid` add; how `CScene3D` draws.

@@ -25,7 +25,7 @@ R = [getattr(arm, f"UC_ARM_REG_R{i}") for i in range(4)]
 S0, SP, LR, PC = arm.UC_ARM_REG_S0, arm.UC_ARM_REG_SP, arm.UC_ARM_REG_LR, arm.UC_ARM_REG_PC
 ALLOCATOR, VTABLE, SCRATCH, HEAP = MEMORY, MEMORY + 0x100, MEMORY + 0x1000, MEMORY + 0x4000
 TAKE, GIVE_BACK, SIZE_OF = RETURN + 0x100, RETURN + 0x104, RETURN + 0x108
-STATE, HOST, DELAYED, GAME, HUSKS = 0x706390, 0x76F280, 0x76F2B4, 0x76F314, 0x76F278
+STATE, HOST, DELAYED, GAME, HUSKS, MENUS = 0x706390, 0x76F280, 0x76F2B4, 0x76F314, 0x76F278, 0x76F32C
 GLOBALS = -10002
 CLASS_REGISTRY = 0x76F230
 # The static initializers that register the classes in use, base first: CTypedObject, those of the object the scripts get, the
@@ -33,6 +33,10 @@ CLASS_REGISTRY = 0x76F230
 CLASSES = (0x600C34, 0x5EE508, 0x6168D4, 0x668C3C, 0x5EE774, 0x61B33C, 0x646884, 0x64CE60, 0x63E44C, 0x65C090)
 CREATE = {"CTargetDistanceCondition": 0x29176C, "CCameraFX_CrossShake": 0x37F428}
 PATH, SAVED_BOARD, SECTIONS, PRESETS = 0x32C, 0x5A8, 0x728, 0x1344   # in the game object
+SHEETS, ITEMS = 0x1A8, 0x1D4                                          # in the menus' manager
+SHEET_NAMES = {0x708630: b"InitFromSpriteSheetItemFrame0", 0x708F24: b"UOffset", 0x708F6C: b"VOffset", 0x707E0C: b"AngleOffset",
+               0x708F40: b"UScale", 0x708F7C: b"VScale", 0x708F34: b"UPixelOffset", 0x708F74: b"VPixelOffset",
+               0x708F38: b"UPixelScale", 0x708F78: b"VPixelScale", 0x708E84: b"TextureWidth", 0x708E80: b"TextureHeight"}
 
 out, cartridge, blocks, objects = [], {}, {}, {}
 reading = ["", 0, False]
@@ -274,6 +278,12 @@ def set_up():
     put(game + PRESETS + 4, ALLOCATOR, 0, 0, allocate(4 * 7), 7, 7)   # an empty map of 7 lists
     uc.mem_write(word(game + PRESETS + 0x10), bytes(4 * 7))
     put(GAME, game)
+    for at, name in SHEET_NAMES.items():
+        call(0x1B2D94, at, text_in(SCRATCH, name))
+    menus = allocate(0x200)   # the menus' manager, of which only the sheets are used
+    for table in (SHEETS, ITEMS):
+        put(menus + table, 0, allocate(4 * 11), 0, 11, 10, 1, ALLOCATOR, 0, 0, 0, 0)
+    put(MENUS, menus)
     state = word(STATE)
     call(0x12E3C8, state, THUNK, 0)
     call(0x14234C, state, GLOBALS, text_in(SCRATCH, b"TestRead"))
@@ -412,6 +422,24 @@ def packages():
         out.append(f"package of {name}: {text_at(word(word(package + 4))) + f' {word(package + 0x14)}' if package else 'none'}\n")
 
 
+def nodes(table):
+    """The names and values of a table by text, the first one added first."""
+    one = word(table + 0x20)
+    while one:
+        yield text_at(word(one)), word(one + 0x14)
+        one = word(one + 0x18)
+
+
+def sheets():
+    """The menus' sheets with their items, and the items by name."""
+    for name, sheet in nodes(word(MENUS) + SHEETS):
+        out.append(f"sheet {name} {word(sheet + 0x14)} {word(sheet + 0x18)}\n")
+        for name, item in nodes(sheet + 0x1C):
+            frames = "".join(f" {word(word(item + 0x14) + 4 * i):08x}" for i in range(5 * word(item + 0x18)))
+            out.append(f"item {name} on {text_at(word(word(item + 0x2C)))}{frames}\n")
+    out.append("items " + " ".join(name for name, _ in nodes(word(MENUS) + ITEMS)) + "\n")
+
+
 def text_id(name):
     """The hash of a text (0x001D0248), in memory, as 0x001C5428 takes it."""
     put(SCRATCH + 0x90, call(0x1D0248, text_in(SCRATCH + 0x400, name.encode()), len(name), -1))
@@ -431,7 +459,7 @@ def show():
 
 
 COMMANDS = {"new": new, "file": file, "read": read, "load": load, "loadfile": loadfile, "run": run, "unload": unload,
-            "unloadall": unloadall, "call": a_call, "answer": answer, "update": update, "clear": clear, "slowend": slowend, "presets": presets, "kept": kept, "packages": packages, "object": an_object,
+            "unloadall": unloadall, "call": a_call, "answer": answer, "update": update, "clear": clear, "slowend": slowend, "presets": presets, "kept": kept, "packages": packages, "sheets": sheets, "object": an_object,
             "destroy": destroy}
 
 
@@ -646,6 +674,30 @@ def a_statement(rng):
         "print(#'x', type(__TypedObjectType), type(__DisplayObjectType))"))
 
 
+SHEET_SCRIPTS = (
+    b"print(GUI.AddSpriteSheet('one', 512, 255.5)) GUI.AddSpriteSheet('one', 8, 8) GUI.AddSpriteSheet('', 4, 4) GUI.AddSpriteSheet('odd', -3.7, 1e10)",
+    b"GUI.AddSpriteSheet('many', 1, 1, 1)",
+    # In parts and in pixels, the later one of the two; a point where whole numbers are wanted, and none where a float is.
+    b"GUI.AddSpriteSheetItem('parts', 'one', {UOffset = 0.25, VOffset = 0.5, UScale = 0.125, VScale = 1, AngleOffset = 1.5})",
+    b"GUI.AddSpriteSheetItem('pixels', 'one', {UPixelOffset = 3, VPixelOffset = -7, UPixelScale = 100, VPixelScale = 33, UOffset = 0.25, AngleOffset = 2})",
+    b"GUI.AddSpriteSheetItem('points', 'one', {UPixelOffset = 3.5, UScale = 'x', AngleOffset = 'y'}) GUI.AddSpriteSheetItem('none', 'one', {})",
+    # A sheet made on the way, with a size and without; one named twice; the same name on two sheets; no names.
+    b"GUI.AddSpriteSheetItem('made', 'two', {TextureWidth = 64, TextureHeight = 16, UPixelScale = 8, VPixelScale = 8}, 'more')",
+    b"GUI.AddSpriteSheetItem('flat', 'three', {TextureWidth = 6.5, UPixelScale = 8, UPixelOffset = 0})",
+    b"GUI.AddSpriteSheetItem('parts', 'one', {UOffset = 0.75}) GUI.AddSpriteSheetItem('parts', 'two', {UOffset = 0.75})",
+    b"GUI.AddSpriteSheetItem('', 'two', {UOffset = 0.5})",
+    # From another item, on no sheet of its own; from one that isn't there; with something changed.
+    b"GUI.AddSpriteSheetItem('again', '', {InitFromSpriteSheetItemFrame0 = 'pixels'}) GUI.AddSpriteSheetItem('lost', '', {InitFromSpriteSheetItemFrame0 = 'nobody'})",
+    b"GUI.AddSpriteSheetItem('wider', 'two', {InitFromSpriteSheetItemFrame0 = 'pixels', UPixelScale = 200})",
+    # Further frames: past the end, then before it, which ends the list there; none.
+    b"GUI.SetSpriteSheetItemFrameProperties('made', 3, {UOffset = 0.5}) GUI.SetSpriteSheetItemFrameProperties('none', 2, {UOffset = 0.5})",
+    b"GUI.SetSpriteSheetItemFrameProperties('none', 1, {VPixelOffset = 51}) GUI.SetSpriteSheetItemFrameProperties('none', -1, {UOffset = 1})",
+    b"GUI.SetSpriteSheetItemFrameProperties('nobody', 0, {}) GUI.SetSpriteSheetItemFrameProperties('flat', 0, {UOffset = 1}, 1)",
+    # More than the table has places for, some in one place.
+    b"for i = 1, 14 do GUI.AddSpriteSheetItem('item\\200' .. i, 'one', {UPixelOffset = i}) end",
+)
+
+
 def the_first_run():
     """Calls each native function that only returns, or gives one answer: those natives_*.cpp says do."""
     yield ("new",)
@@ -671,6 +723,13 @@ def the_first_run():
         yield "file", "t.lc", given
         yield "run", "t.lua"
         yield ("packages",)
+
+    # The menus' sheets, and pictures on them.
+    yield ("new",)
+    for given in SHEET_SCRIPTS:
+        yield "file", "t.lc", given
+        yield "run", "t.lua"
+    yield ("sheets",)
 
 
 def a_run(rng):

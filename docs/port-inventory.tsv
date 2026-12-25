@@ -3198,7 +3198,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A17A0	396	4			unknown	none	no evidence	src/game/base/list.h		
 001A192C	528	24			unknown	none	no evidence			
 001A1B3C	220				gui	likely	related code 0.90, strength 2.6: callers			
-001A1C18	248	8			gui	likely	related code 0.86, strength 2.1: callers, neighbors	src/game/base/list.h		
+001A1C18	248	8			gui	likely	related code 0.86, strength 2.1: callers, neighbors	src/game/base/list.h	script_calls	
 001A1D10	172				collision	weak	related code 0.66, strength 1.9: callers			
 001A1DBC	204				collision	weak	related code 0.77, strength 1.7: callers	src/game/base/list.h		
 001A1E88	288				unknown	none	no evidence	src/game/base/list.h		
@@ -3831,7 +3831,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001C9DA8	40				sdk	high	same code as A Link Between Worlds 0010AED0			
 001C9DD0	12	4	returns constant	1140	sdk	high	file 1140: reads its variable 0076CA50			
 001C9DDC	384				gui	weak	related code 0.73, strength 2.8: callers, neighbors			
-001C9F5C	32				gui	weak	related code 0.75, strength 3.6: callers, neighbors			
+001C9F5C	32				gui	weak	related code 0.75, strength 3.6: callers, neighbors	src/game/menus/sprite_sheet.cpp SpriteSheets::item	script_calls	
 001C9F7C	12				gui	likely	related code 0.88, strength 2.5: callers, neighbors			
 001C9F88	136				gui	likely	related code 0.89, strength 4.2: callers, neighbors			
 001CA010	424	84			gui	likely	related code 0.96, strength 5.7: shared data, neighbors, callers			
@@ -4413,7 +4413,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001EE5B8	648				gui	weak	related code 0.64, strength 1.0: neighbors			
 001EE840	92				unknown	none	no evidence			
 001EE89C	280				unknown	none	no evidence			
-001EE9B4	400				unknown	none	no evidence			
+001EE9B4	400				unknown	none	no evidence	src/game/base/name_table.h	script_calls	
 001EEB44	144				unknown	none	no evidence			
 001EEBD4	156	4			unknown	none	no evidence			
 001EEC70	92				unknown	none	no evidence			
@@ -5314,7 +5314,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0022A888	36	4			lua	weak	related code 0.75, strength 2.0: neighbors			
 0022A8AC	1080	40			lua	high	in the script function table 006C6B3C			
 0022ACE4	2120	16			lua	high	in the script function table 006C6B3C			
-0022B52C	176	20			lua	high	in the script function table 006C7E18			
+0022B52C	176	20			lua	high	in the script function table 006C7E18	src/game/script/gui_functions.cpp add_sprite_sheet	script_calls	
 0022B5DC	116	12			lua	high	in the script function table 006C7E18			
 0022B650	32	4			lua	high	in the script function table 006C7E18			
 0022B670	28	4			lua	high	in the script function table 006C7E18			
@@ -5456,7 +5456,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00230A78	8				lua	high	in the script function table 006C80A8	src/game/script/natives_blackboards.cpp	script_calls	
 00230A80	148	12			lua	high	in the script function table 006C6B3C			
 00230B14	552	16			lua	high	in the script function table 006C7E18			
-00230D3C	652	28			lua	high	in the script function table 006C7E18			
+00230D3C	652	28			lua	high	in the script function table 006C7E18	src/game/script/gui_functions.cpp add_sprite_sheet_item	script_calls	
 00230FC8	124	12			lua	high	in the script function table 006C7E18			
 00231044	216	28			lua	high	in the script function table 006C7E18			
 0023111C	172	16			lua	high	in the script function table 006C7E18			
@@ -5862,7 +5862,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00244B40	296	20			lua	high	in the script function table 006C6BE8			
 00244C68	108	8			lua	high	in the script function table 006C6BE8			
 00244CD4	36	4		677	lua	high	in the script function table 006C6BE8			
-00244CF8	188	12			lua	high	in the script function table 006C7E18			
+00244CF8	188	12			lua	high	in the script function table 006C7E18	src/game/script/gui_functions.cpp set_sprite_sheet_item_frame	script_calls	
 00244DB4	124	8			lua	high	in the script function table 006C6BE8			
 00244E30	84	12			lua	high	in the script function table 006C6BE8			
 00244E84	152	12			lua	high	in the script function table 006C6BE8			
@@ -14896,11 +14896,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00449CF8	120				gui	likely	related code 1.00, strength 2.7: callers			
 00449D70	240				lua	weak	related code 0.61, strength 1.8: callers			
 00449E60	276	4			gui	weak	related code 0.87, strength 1.9: callers, neighbors, callees			
-00449F74	392	4			unknown	none	no evidence			
+00449F74	392	4			unknown	none	no evidence	src/game/menus/sprite_sheet.cpp SpriteSheets::add_sheet	script_calls	
 0044A0FC	176				lua	weak	related code 0.67, strength 1.5: callers			
 0044A1AC	136				gui	weak	related code 0.73, strength 1.2: neighbors			
 0044A234	16	4			gui	likely	related code 1.00, strength 2.8: callers, shared data			
-0044A244	184				gui	weak	related code 0.70, strength 2.4: neighbors, callers			
+0044A244	184				gui	weak	related code 0.70, strength 2.4: neighbors, callers	src/game/menus/sprite_sheet.cpp SpriteSheets::sheet	script_calls	
 0044A2FC	28				gui	weak	related code 0.69, strength 1.0: neighbors			
 0044A318	216	12			unknown	none	no evidence			
 0044A3F0	116	8			gui	likely	related code 1.00, strength 2.3: callers	src/game/menus/stage.cpp	menu_stage_at_whole_pixels_0044A3F0	
@@ -14908,7 +14908,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0044A4D8	72	8			unknown	none	no evidence			
 0044A520	28				unknown	none	no evidence			
 0044A53C	80				gui	likely	related code 1.00, strength 2.5: callers, neighbors			
-0044A58C	624	4			gui	weak	related code 0.78, strength 3.3: callers, neighbors, shared data			
+0044A58C	624	4			gui	weak	related code 0.78, strength 3.3: callers, neighbors, shared data	src/game/menus/sprite_sheet.cpp SpriteSheets::add_item	script_calls	
 0044A7FC	264	12			gui	weak	related code 0.61, strength 2.2: neighbors, callers			
 0044A904	2348	4			gui	likely	related code 0.86, strength 2.6: callers			
 0044B230	48	4			gui	likely	related code 1.00, strength 2.6: callers	src/game/menus/stage.cpp	menu_stage_down_in_widths_0044B230	
@@ -15403,9 +15403,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004A2E78	100	12		821	gui	high	class 00797F5C: sets its vtable			
 004A2EDC	36	4		821	gui	high	class 00797F5C: vtable			
 004A2F00	352	4			gui	likely	inside the block of GUI code			
-004A3060	400	4			gui	likely	inside the block of GUI code			
-004A31F0	184				gui	likely	inside the block of GUI code			
-004A32A8	248	4			gui	likely	inside the block of GUI code			
+004A3060	400	4			gui	likely	inside the block of GUI code	src/game/menus/sprite_sheet.cpp SpriteSheet::add_item	script_calls	
+004A31F0	184				gui	likely	inside the block of GUI code	src/game/menus/sprite_sheet.cpp SpriteSheet::add_item	script_calls	
+004A32A8	248	4			gui	likely	inside the block of GUI code	src/game/menus/sprite_sheet.h SpriteSheet	script_calls	
 004A33A0	140	4			gui	likely	inside the block of GUI code			
 004A342C	244	28			gui	likely	inside the block of GUI code			
 004A3520	60	4			gui	likely	related code 0.92, strength 2.4: callers, neighbors			
@@ -15948,8 +15948,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004EDF04	100			822	gui	high	class 00797FE8: vtable			
 004EDF68	16			822	gui	high	class 00797FE8: vtable			
 004EDF78	468	4		822	gui	high	class 00797FE8: vtable			
-004EE14C	1148	60			gui	likely	related code 0.90, strength 10.3: shared data, neighbors			
-004EE5C8	272				gui	likely	inside the block of GUI code			
+004EE14C	1148	60			gui	likely	related code 0.90, strength 10.3: shared data, neighbors	src/game/menus/sprite_sheet.cpp SpriteItem::set_frame	script_calls	
+004EE5C8	272				gui	likely	inside the block of GUI code	src/game/menus/sprite_sheet.cpp SpriteItem::SpriteItem	script_calls	
 004EE6D8	396				gui	likely	related code 1.00, strength 3.2: callers, neighbors			
 004EE864	124	4	create	954	gui	high	class 0079CAEC: create			
 004EE8E0	184			954	gui	high	class 0079CAEC: vtable			
@@ -22645,7 +22645,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006B08A8	304				gui	likely	related code 1.00, strength 3.0: neighbors, callers	src/game/base/list.h		
 006B09D8	320	4			gui	likely	related code 1.00, strength 3.3: callers, neighbors	src/game/base/list.h		
 006B0B18	280				gui	likely	related code 0.92, strength 3.1: callers	src/game/base/list.h		
-006B0C30	272				gui	likely	related code 0.88, strength 2.5: callers, neighbors	src/game/base/list.h		
+006B0C30	272				gui	likely	related code 0.88, strength 2.5: callers, neighbors	src/game/base/list.h	script_calls	
 006B0D40	292	4			gui	weak	related code 0.83, strength 3.1: callers, neighbors			
 006B0E64	248	16			gui	weak	related code 0.78, strength 3.6: callers, shared data, neighbors			
 006B0F5C	120				collision	likely	called only by 005D8F74 and what it calls	src/game/base/list.h		
@@ -22754,8 +22754,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006B5F74	236	4			graphics-engine	likely	related code 1.00, strength 2.5: callers, shared data			
 006B6060	724				enemies	weak	related code 0.60, strength 1.5: callers			
 006B6334	784	4			lua	weak	related code 0.73, strength 1.8: callers			
-006B6644	632				unknown	none	no evidence			
-006B68BC	632				unknown	none	no evidence			
+006B6644	632				unknown	none	no evidence	src/game/base/name_table.h	script_calls	
+006B68BC	632				unknown	none	no evidence	src/game/base/name_table.h	script_calls	
 006B6B34	724				gui	weak	related code 0.74, strength 1.5: callers			
 006B6E08	724				unknown	none	no evidence			
 006B70DC	116				samus	weak	related code 0.60, strength 1.5: callers			

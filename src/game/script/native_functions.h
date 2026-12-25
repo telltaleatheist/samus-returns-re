@@ -42,4 +42,8 @@ int transition_fade_in(lua_State* L);          // @ 0x0023055C
 int step_first_fade(lua_State* L);             // @ 0x00234078
 int is_in_fade_out(lua_State* L);              // @ 0x0022810C
 
+int add_sprite_sheet(lua_State* L);             // @ 0x0022B52C
+int add_sprite_sheet_item(lua_State* L);        // @ 0x00230D3C
+int set_sprite_sheet_item_frame(lua_State* L);  // @ 0x00244CF8
+
 }  // namespace msr::script

@@ -1,0 +1,72 @@
+// The native functions that hand what a script gives to the menus.
+#include "crt/arm_float.h"
+#include "game/base/named_values.h"
+#include "game/menus/sprite_sheet.h"
+#include "game/script/arguments.h"
+#include "game/script/native_functions.h"
+
+namespace msr::script {
+
+namespace {
+
+// Where the items go whose script names no sheet.
+constexpr const char* kNoSheet = "[ALIAS]";
+
+void fill(NamedValues& to, const Properties& from) {
+    for (const auto& [name, held] : from.values) {
+        if (const auto* number = std::get_if<float>(&held))
+            to.set(name, *number);
+        else if (const auto* whole = std::get_if<int32_t>(&held))
+            to.set(name, *whole);
+        else if (const auto* on = std::get_if<bool>(&held))
+            to.set(name, *on);
+        else if (const auto* text = std::get_if<std::string>(&held))
+            to.set(name, text->c_str());
+    }
+}
+
+}  // namespace
+
+int add_sprite_sheet(lua_State* L) {
+    const char* name = "";
+    float width = 0, height = 0;
+    if (read_arguments(L, "sff", &name, &width, &height))
+        game::sprite_sheets().add_sheet(String(name), uint32_t(crt::to_s32(width + 0.5f)), uint32_t(crt::to_s32(height + 0.5f)));
+    return 0;
+}
+
+int add_sprite_sheet_item(lua_State* L) {
+    const char* name = "";
+    const char* sheet_name = "";
+    Properties properties;
+    if (!read_arguments_from(L, 0, true, "sst", &name, &sheet_name, &properties))
+        return 0;
+    NamedValues values;
+    fill(values, properties);
+    const String sheet(*sheet_name ? sheet_name : kNoSheet);
+    auto& sheets = game::sprite_sheets();
+    if (!sheets.sheet(sheet)) {
+        int32_t width = 0, height = 0;
+        values.get(name_hash("TextureWidth"), &width);
+        values.get(name_hash("TextureHeight"), &height);
+        sheets.add_sheet(sheet, uint32_t(width), uint32_t(height));
+    }
+    sheets.add_item(sheet, String(name), values);
+    return 0;
+}
+
+int set_sprite_sheet_item_frame(lua_State* L) {
+    const char* name = "";
+    int32_t number = 0;
+    Properties properties;
+    if (!read_arguments(L, "sit", &name, &number, &properties) || number < 0)
+        return 0;
+    if (game::SpriteItem* const item = game::sprite_sheets().item(String(name))) {
+        NamedValues values;
+        fill(values, properties);
+        item->set_frame(uint32_t(number), values);
+    }
+    return 0;
+}
+
+}  // namespace msr::script

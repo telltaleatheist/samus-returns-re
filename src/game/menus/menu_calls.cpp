@@ -2,6 +2,7 @@
 
 #include "game/graphics/frame_drawing.h"
 #include "game/menus/display_container.h"
+#include "game/menus/sprite_sheet.h"
 
 namespace msr::game {
 
@@ -26,6 +27,12 @@ void delete_widget(CDisplayObject& widget) {
     if (widget.m_parent) widget.m_parent->remove(widget);
     widget.take_apart();
     delete &widget;
+}
+
+// Never destroyed: the sheets are the program's until its end, as the original's are.
+SpriteSheets& sprite_sheets() {
+    static SpriteSheets& sheets = *new SpriteSheets;
+    return sheets;
 }
 
 }  // namespace msr::game
