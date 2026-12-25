@@ -117,10 +117,20 @@ void tell_stage_colors(gfx::DrawSettings& told) {
     told.changed |= gfx::kStageColors;
 }
 
-void tell_kept_mixing(const MixStages& kept, gfx::DrawSettings& told) {
+void tell_kept_mixing(const KeptPixels& kept, gfx::DrawSettings& told) {
+    gfx::LightTable* const tables[] = {&told.lighting.highlights[0], &told.lighting.highlights[1], &told.lighting.fresnel};
+    for (int i = 0; i < 3; ++i) {
+        const KeptLightTable& from = kept.m_tables[i];
+        tables[i]->looked_up_by = from.m_looked_up_by;
+        tables[i]->from_minus_one = from.m_from_zero == 0;
+        tables[i]->scale = from.m_scale;
+        for (int step = 0; from.m_on && step < 256; ++step)
+            tables[i]->steps[step] = {from.m_values[step], from.m_steps[step]};
+    }
+    told.changed |= gfx::kLights;
     for (int i = 0; i < 6; ++i)
-        tell_stage(i, kept.m_stages[i], told);
-    tell_buffer(kept, told);
+        tell_stage(i, kept.m_stages.m_stages[i], told);
+    tell_buffer(kept.m_stages, told);
 }
 
 void restart_mixing() {

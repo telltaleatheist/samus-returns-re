@@ -68,7 +68,7 @@ void draw_on_touch_screen(Drawer& drawer, ScreenPicture& picture) {
     }
     tell_first_texture(g_told);
     if (first) {
-        tell_mixing(g_told);
+        tell_pixels();
         tell_fog(g_told);
         tell_switches(g_told);
     } else {

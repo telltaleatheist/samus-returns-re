@@ -4,6 +4,7 @@
 #include "game/graphics/flat_pass.h"
 #include "game/graphics/frame_drawing.h"
 #include "game/graphics/item_pools.h"
+#include "game/graphics/lights.h"
 #include "game/graphics/quad_buffers.h"
 #include "game/graphics/screen_picture.h"
 #include "game/graphics/shader_list.h"
@@ -69,6 +70,7 @@ void make_home_sign(Drawer& drawer, resource::ResourceManager& resources) {
 
 void FrameDrawing::start(file::Registry& devices, resource::ResourceManager& resources) {
     g_drawer = m_drawer = new Drawer;
+    start_lights();
     start_drawer(*m_drawer, devices, resources);
     m_scene = new Scene;
     m_scene->start();

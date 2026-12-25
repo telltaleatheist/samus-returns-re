@@ -8,6 +8,7 @@ import ctypes
 import json
 import struct
 
+from graphics import light_registers
 from harness.additions import Addition
 from harness.memory import Global
 
@@ -50,8 +51,8 @@ def size_bias(bits):
 
 
 def read(words):
-    """{register: (bits written, value)}, {("row", place): its four words} of the vertex program, and the fog's table."""
-    registers, rows, fog = {}, {}, []
+    """{register: (bits written, value)}, {("row", place): its four words} of the vertex program, the fog's table and the lights'."""
+    registers, rows, fog, tables = {}, {}, [], {}
     at, place, pushed = 0, None, []
     while at < len(words):
         header, values = words[at + 1], [words[at]]
@@ -74,11 +75,16 @@ def read(words):
                 assert value == 0
             elif 0xE8 <= register <= 0xEF:
                 fog.append(value)
+            elif register == 0x1C5:
+                assert value & 0xFF == 0
+                table = tables[value >> 8] = []
+            elif 0x1C8 <= register <= 0x1CF:
+                table.append(value)
             elif mask:
                 was, old = registers.get(register, (0, 0))
                 registers[register] = was | mask, old & ~mask | value & mask
     assert not pushed
-    return registers, rows, fog
+    return registers, rows, fog, tables
 
 
 def told_as_registers(told):
@@ -147,15 +153,17 @@ def told_as_registers(told):
     out |= {("row", int(i)): v for i, v in told["rows"].items()}
     if fog_table:
         out["fog table"] = [step & 0x1FFF | value << 13 for value, step in told["fog_table"]]
-    return out
+    lights = light_registers.from_told(told["lighting"])
+    assert not lights or changed >> 25 & 1
+    return out | lights
 
 
 def commands_as_registers(words, units_told):
-    registers, rows, fog = read(words)
+    registers, rows, fog, tables = read(words)
     assert registers.get(0x100, (0, 0x100))[1] == 0x100, "not blending but something else"
-    out = {}
+    out = light_registers.from_registers({r: value for r, (_, value) in registers.items() if light_registers.is_light(r)}, tables)
     for register, (mask, value) in registers.items():
-        if register in UNTOLD:
+        if register in UNTOLD or light_registers.is_light(register):
             continue
         if register == 0x80:      # which units are on: ours says it with each unit it tells
             assert value & 0x2700 == 0 and value & 0x1000
@@ -188,6 +196,7 @@ class Commands(Addition):
     glue = r"""
 #include <bit>
 #include <string>
+#include <utility>
 #include "game/graphics/draw.h"
 namespace msr {
 extern uint32_t g_commands_end;   // @ 0x0076CA5C
@@ -260,6 +269,33 @@ extern "C" const char* harness_told() {
         harness_text += "[" + std::to_string(f.value) + "," + std::to_string(f.step) + "],";
     }
     harness_end(']');
+    const auto harness_steps = [](const char* name, const msr::gfx::LightStep (&steps)[256]) {
+        harness_text += "\"" + std::string(name) + "\":[";
+        for (const auto& s : steps) harness_text += "[" + std::to_string(s.value) + "," + std::to_string(s.step) + "],";
+        harness_end(']');
+    };
+    const msr::gfx::Lighting& l = t.lighting;
+    harness_text += "\"lighting\":{";
+    harness_one("count", u{l.count}), harness_one("order", l.order), harness_one("overall", l.overall), harness_one("fresnel_alpha", l.fresnel_alpha), harness_one("bumps", u{l.bumps});
+    harness_steps("falloff", l.falloff), harness_steps("spot", l.spot);
+    for (const auto& [name, table] : {std::pair{"first", &l.highlights[0]}, {"second", &l.highlights[1]}, {"fresnel", &l.fresnel}}) {
+        harness_text += "\"" + std::string(name) + "\":{";
+        harness_row("use", u{table->on}, u{table->from_minus_one}, u{table->looked_up_by}, u{table->scale});
+        harness_steps("steps", table->steps);
+        harness_end('}');
+    }
+    harness_text += "\"lights\":[";
+    for (const auto& x : l.lights) {
+        harness_text += "{";
+        harness_one("diffuse", x.diffuse), harness_one("first", x.highlights[0]), harness_one("second", x.highlights[1]);
+        harness_row("place", x.place[0], x.place[1], x.place[2]);
+        harness_row("spot_direction", x.spot_direction[0], x.spot_direction[1], x.spot_direction[2]);
+        harness_row("falloff", x.falloff_offset, x.falloff_scale);
+        harness_row("flags", u{x.is_point}, u{x.falls_off}, u{x.is_spot}, u{x.casts_shadow}, u{x.weakens_highlights[0]}, u{x.weakens_highlights[1]});
+        harness_end('}');
+    }
+    harness_end(']');
+    harness_end('}');
     harness_one("switches", u{t.numbers.switches});
     harness_text += "\"loops\":{ ";
     for (int i = 0; i < 4; ++i)

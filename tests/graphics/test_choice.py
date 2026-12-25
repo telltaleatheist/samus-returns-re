@@ -5,12 +5,14 @@ from harness.differential import Block, Case, Global, Object, differential
 from harness.floats import draw, of
 from graphics.chosen import Chosen
 from graphics.commands import Commands, commands_end
+from graphics.lights_given import lights, material_light
 from graphics.settings import mixing
 
-SOURCES = [f"src/game/graphics/{name}.cpp" for name in ("draw", "draw_state", "texture_units", "color_mixing", "fog", "vertex_numbers", "vertex_format",
-                                                       "pixel_settings", "program_choice", "drawer")] + ["src/crt/float_math.cpp", "tests/graphics/material_stand_in.cpp"]
+SOURCES = [f"src/game/graphics/{name}.cpp" for name in ("draw", "draw_state", "texture_units", "color_mixing", "fog", "lights", "vertex_numbers", "vertex_format",
+                                                       "pixel_settings", "program_choice", "drawer")] + ["src/crt/float_math.cpp", "src/game/math/matrix.cpp", "tests/graphics/material_stand_in.cpp"]
 CLEAR = '\nextern "C" void harness_clear() { harness_hook(); msr::game::g_told = {}; }\n'
 STAND_IN = """
+#include "game/graphics/lights.h"
 #include "../tests/graphics/mesh_given.h"
 #include "game/graphics/program_choice.h"
 namespace msr::game {
@@ -44,7 +46,7 @@ def pixel_words(rng, stages):
     return Block(struct.pack(f"<{len(words)}I", *words)), len(words) * 4
 
 
-@differential(0x0054B494, takes=["pointer", "pointer", "u32"], returns="bool", sources=["src/game/graphics/pixel_settings.cpp", "src/game/graphics/color_mixing.cpp"],
+@differential(0x0054B494, takes=["pointer", "pointer", "u32"], returns="bool", sources=[s for s in SOURCES if "program_choice" not in s and "stand_in" not in s],
               glue='#include "game/graphics/pixel_settings.h"\nextern "C" bool ours(msr::game::PixelSettings* p, const uint8_t* data, uint32_t size) { return msr::game::read_pixel_settings(data, size, p); }')
 def read_pixel_settings_0054B494(rng):
     for i in range(300):
@@ -57,7 +59,10 @@ def pixels(rng):
     stage = lambda: dict(m_color_combine=rng.randrange(10), m_color_sources=[rng.randrange(16) for _ in range(3)], m_color_operands=[rng.randrange(14) for _ in range(3)],
                          m_color_kept=rng.getrandbits(1), m_color_scale=rng.randrange(3), m_alpha_combine=rng.randrange(10), m_alpha_sources=[rng.randrange(16) for _ in range(3)],
                          m_alpha_operands=[rng.randrange(8) for _ in range(3)], m_alpha_kept=rng.getrandbits(1), m_alpha_scale=rng.randrange(3), m_color=rng.randrange(6))
-    return Object("PixelSettings", m_light_setup=rng.randrange(8), m_kept=rng.choice((None, Object("MixStages"))), **{f"m_stages[{i}]": stage() for i in range(6)})
+    flag = lambda: rng.getrandbits(1)
+    tables = {f"m_{name}_{what}": value for name in ("first", "second", "third") for what, value in
+              (("on", flag()), ("flag", flag()), ("input", rng.randrange(8)), ("scale", rng.randrange(8)), ("table", [of(rng.uniform(-0.1, 1.1)) for _ in range(256)]))}
+    return Object("PixelSettings", m_light_setup=rng.randrange(8), m_first_for_lights=flag(), m_second_for_lights=flag(), m_third_colors=flag(), m_third_alphas=flag(), **tables, m_kept=rng.choice((None, Object("KeptPixels"))), **{f"m_stages[{i}]": stage() for i in range(6)})
 
 
 def program(rng):
@@ -68,14 +73,14 @@ def program(rng):
 
 def around(rng, current):
     """What the choice reaches besides."""
-    kept = rng.choice((None, Object("MixStages")))
+    kept = rng.choice((None, Object("KeptPixels")))
     return [Global("g_program_choice", m_changed=rng.getrandbits(1), m_current=current), mixing(rng), Global("g_kept_mixing", m_current=kept, m_told=kept),
-            Global("g_vertex_format", m_current=rng.choice((None, Object("VertexFormat")))), Global("g_index_buffer", m_current=rng.choice((None, Object("IndexBuffer"))))]
+            lights(rng), material_light(rng), Global("g_vertex_format", m_current=rng.choice((None, Object("VertexFormat")))), Global("g_index_buffer", m_current=rng.choice((None, Object("IndexBuffer"))))]
 
 
 @differential(0x0019391C, takes=["pointer"], returns="void", sources=SOURCES, additions=[Commands(0x0019391C), Chosen()], glue=STAND_IN + CLEAR + '''
 extern "C" void ours(VertexProgram* program) {
-    const MixStages* const before = program ? program->m_pixels->m_kept : nullptr;
+    const KeptPixels* const before = program ? program->m_pixels->m_kept : nullptr;
     set_program(program, g_told);
     harness_unkeep(program, before);
 }''')
@@ -129,7 +134,7 @@ def defaults():
 extern "C" bool ours(Drawer* drawer, Shader* shader, VertexProgram* program, const FoundNumbers* found) {
     s_program = program;
     s_found = found;
-    const MixStages* const before = program ? program->m_pixels->m_kept : nullptr;
+    const KeptPixels* const before = program ? program->m_pixels->m_kept : nullptr;
     const bool changed = choose_shader(*drawer, g_shaders->m_current, shader, g_told);
     harness_unkeep(program, before);
     return changed;

@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cstring>
 
+#include "game/graphics/lights.h"
+
 namespace msr::game {
 
 LightHooks g_light_hooks;
@@ -59,10 +61,45 @@ template <class Is> bool takes(const PixelStage& s, Is is) {
 
 uint8_t byte(uint32_t v) { return static_cast<uint8_t>(v); }
 
+// What is set again each time a program is chosen; its tables and their uses only the first time. In 0x0019391C and 0x001D2C54.
+void set_lights_of(const PixelSettings& pixels) {
+    set_light_setup(byte(pixels.m_light_setup));
+    set_light_table_on(kFirstHighlight, pixels.m_first_on);
+    set_light_table_on(kSecondHighlight, pixels.m_second_on);
+    for (int light = 0; light < kLightCount; ++light) {
+        if (pixels.m_first_on)
+            set_weakened_highlight(0, light, pixels.m_first_for_lights);
+        if (pixels.m_second_on)
+            set_weakened_highlight(1, light, pixels.m_second_for_lights);
+    }
+    set_light_table_on(kFresnel, pixels.m_third_on);
+    if (pixels.m_third_on) {
+        set_fresnel_for_first(pixels.m_third_colors);
+        set_fresnel_for_second(pixels.m_third_alphas);
+    }
+}
+
 // @ 0x001D2C54
 void set_everything(const PixelSettings& pixels) {
-    if (g_light_hooks.settle)
-        g_light_hooks.settle(pixels, true);
+    const struct {
+        LightTableName name;
+        bool on;
+        uint32_t looked_up_by;
+        bool from_zero;
+        uint32_t scale;
+        const uint32_t (&values)[256];
+    } tables[] = {{kFirstHighlight, pixels.m_first_on, pixels.m_first_input, pixels.m_first_flag, pixels.m_first_scale, pixels.m_first_table},
+                  {kSecondHighlight, pixels.m_second_on, pixels.m_second_input, pixels.m_second_flag, pixels.m_second_scale, pixels.m_second_table},
+                  {kFresnel, pixels.m_third_on, pixels.m_third_input, pixels.m_third_flag, pixels.m_third_scale, pixels.m_third_table}};
+    set_lights_of(pixels);
+    for (const auto& table : tables) {
+        if (!table.on)
+            continue;
+        set_light_table_use(table.name, {byte(table.looked_up_by), table.from_zero, byte(table.scale)});
+        float values[256];
+        std::memcpy(values, table.values, sizeof values);
+        set_light_table(table.name, values);
+    }
     for (int i = 0; i < 6; ++i) {
         const PixelStage& s = pixels.m_stages[i];
         set_stage_color_combine(i, byte(s.m_color_combine));
@@ -133,14 +170,30 @@ bool read_pixel_settings(const uint8_t* data, size_t size, PixelSettings* out) {
     return words.good();
 }
 
+KeptPixels* keep_pixels() {
+    KeptPixels* const kept = new KeptPixels{g_color_mixing.m_all, {}};
+    for (int i = 0; i < 3; ++i) {
+        const LightTableUse& use = g_lights.m_uses[i == kFresnel ? 3 : i];
+        KeptLightTable& table = kept->m_tables[i];
+        table.m_looked_up_by = use.m_looked_up_by;
+        table.m_from_zero = use.m_from_zero;
+        table.m_scale = use.m_scale;
+        table.m_on = g_material_light.m_tables[i].m_on;
+        for (int step = 0; table.m_on && step < 256; ++step) {
+            table.m_values[step] = g_light_steps[i][step].value;
+            table.m_steps[step] = g_light_steps[i][step].step;
+        }
+    }
+    return kept;
+}
+
 void settle_pixels(PixelSettings& pixels) {
     if (!pixels.m_kept) {
         set_everything(pixels);
-        pixels.m_kept = new MixStages(g_color_mixing.m_all);   // 0x001D2E98
+        pixels.m_kept = keep_pixels();
     }
     g_kept_mixing.m_current = pixels.m_kept;                   // 0x001D2F14
-    if (g_light_hooks.settle)
-        g_light_hooks.settle(pixels, false);
+    set_lights_of(pixels);
     for (int i = 0; i < 6; ++i)
         choose_stage_color(i, static_cast<int>(pixels.m_stages[i].m_color), true);
 }

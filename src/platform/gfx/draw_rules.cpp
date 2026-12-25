@@ -255,7 +255,7 @@ void set_lights(const Lighting& l, LightTables& tables, LightNumbers& n) {
     n.uses[1] = l.fresnel_alpha[0];
     n.uses[2] = l.fresnel_alpha[1];
     for (int i = 0; i < l.count; ++i) {
-        const Light& light = l.lights[i];
+        const Light& light = l.lights[l.order[i] & 7];
         std::copy(light.place, light.place + 3, n.places[i]);
         n.places[i][3] = light.is_point;
         to_parts(light.diffuse, n.diffuse[i], light.falls_off);
@@ -345,7 +345,7 @@ uint32_t find_missing(const DrawSettings& s, const Draw& draw, Program program) 
         for (const LightTable* table : {&l.highlights[0], &l.highlights[1], &l.fresnel})
             miss(Missing::kLightTables, table->on && (table->from_minus_one || !known_way_in(table->looked_up_by) || kTableScales[table->scale & 7] == 0 || table->scale > 7));
         for (size_t i = 0; i < std::min<size_t>(l.count, std::size(l.lights)); ++i) {
-            const Light& light = l.lights[i];
+            const Light& light = l.lights[l.order[i] & 7];
             miss(Missing::kSpotLights, light.is_spot);
             miss(Missing::kLightShadows, light.casts_shadow);
             miss(Missing::kGeometryFactors, light.weakens_highlights[0] || light.weakens_highlights[1]);

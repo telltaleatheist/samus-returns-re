@@ -128,6 +128,7 @@ struct Light {
     bool falls_off;           // Lighting::falloff looked up by distance * falloff_scale + falloff_offset
     float falloff_scale, falloff_offset;
     bool is_spot, casts_shadow, weakens_highlights[2];   // the last: by its "geometry factor"
+    float spot_direction[3];  // from where it points to the light; Lighting::spot looked up by the cosine between it and the way to the light
 };
 
 // What a pixel gets from the lights: a first color, of what lies on everything and the diffuse light, and a second, of the highlights.
@@ -138,7 +139,9 @@ struct Lighting {
     bool fresnel_alpha[2];    // of the first color, of the second
     bool bumps;               // normals from a texture
     LightStep falloff[256];   // one for all lights, as the game has it
-    uint8_t count;            // the first of `lights`; more than there is room for: counted, not drawn
+    LightStep spot[256];      // the same
+    uint8_t count;            // more than there is room for: counted, not drawn
+    uint8_t order[8] = {0, 1, 2, 3, 4, 5, 6, 7};   // which of `lights` those are
     Light lights[8];
 };
 

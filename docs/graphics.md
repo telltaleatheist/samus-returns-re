@@ -123,9 +123,6 @@ same registers from what ours told; a register that only one side has fails the 
 
 **Not ported yet:**
 
-- **lights** (1.8 KB of 0x1750BC and what it calls, and more below it): their setters (0x54BC34 to 0x54C2C4, 0x1D2F80 to 0x1D3080, 0x1E5810), their tables (0x1AD478, 0x54BEC4), a
-  program's numbers for them (0x19A2A4, 0x193ADC) and what is told of them (0x54CF6C, 0x54C2F0, 0x1BD064). `LightHooks` in `pixel_settings.h` has the four places where they belong.
-  The menus use none.
 - a setter that takes a whole material: 0x170840.
 
 ## The flat pass
@@ -184,7 +181,7 @@ Then the shaders of the materials are read (0x1129E8). `end_drawer` gives back w
 **What isn't ported of it:**
 
 - **The picture between.** The original draws the world into a picture of its own, puts its effects on that (0x58FEF8, 0x590140) and then puts it on the screen (0x590898). Ours draws straight to the screen, without the effects.
-- **Lights** (MSR-84) and **models with a stencil number**, which are drawn before all others.
+- **Models with a stencil number**, which are drawn before all others.
 - **Other kinds of item:** 0x20 and 0x800 are dropped by ours where the original takes them (0x58F8CC, 0x5893F8), and so are the things that are drawn many times over (0x58AC30, 0x589F44, 0x58B4EC, 0x58A4BC).
 - **A dark blue background** in place of any other when the drawer's +0xCEB6 is set. Who sets it: not checked.
 
@@ -193,7 +190,7 @@ light, the constant colors if one takes them, whether light falls on it, and how
 
 - **They are kept from the first draw on.** A picture or a blend that a material gets later isn't seen. Ours keeps the settings in place of the commands. Depth is the exception: it is set each time.
 - **Depth "less or equal" becomes "less"** for a material that isn't blended (0x170B4C).
-- **The light's five colors are told only when the program changes**, so a second material with the same program is lit in the colors of the one before it. Ours does the same; the lights take them through `LightHooks`.
+- **The light's five colors are told only when the program changes**, so a second material with the same program is lit in the colors of the one before it. Ours does the same.
 - **Lights at the corners** are off for the meshes of a material whose +0xBE is 0, when the program counts such lights (0x58A35C).
 - **An object without a chosen node** draws all its nodes, the last one first (0x58D8A4).
 
@@ -247,6 +244,33 @@ has, in a straight line and at its own speed (0x1D092C sets off, 0x120C4C goes o
 - who picks a preset, and the level's loading of them (0x1644F4). Until then nothing is applied, and the picture has the values the object is made with;
 - the light that follows the player: its step (0x120964), its colors (0x1355BC, 0x1A9B68) and its range (0x1357C4, 0x1A9E1C). `step_player_light`, `color_player_light` and `set_player_light_range` have its place and do nothing;
 - **bloom**: its color is kept (`m_bloom`) and not used. The effect that takes `PP_BLOOM_COLOR_FACTOR` is one of those the world's drawer has at +0xCC (told through 0x590788); ours has none of them.
+
+## The lights
+
+`lights.h` holds three things apart, as the original does: what the scene gives (`GivenLight`, 0x79EED4 +0x9D0), what the material and its program give (`g_material_light`, 0x79FB7C), and the two mixed, as the
+renderer is told them. How they fall on a pixel is in [renderer.md](renderer.md), "Lights".
+
+1. **Which ones** (0x58D354): "The world's pass", step 4. Light at the corners is chosen into a list of its own, for the vertex program.
+2. **Each one** (0x58AE38): its kind (from one direction, a spot, a point), its place with the pass's shift, the two distances and a spot's two angles in order, whichever way round they were given. The part that would lie on everything is always black.
+3. **Where they are** (0x54C2F0) is worked out for the eye as soon as they are chosen, together with whether a highlight is weakened.
+4. **A program** (0x19391C) sets which tables are on, what each is looked up by, and the tables' 256 values. **A material** (0x58B8DC) sets five colors: for what lies on everything, for the light itself, two for the highlights, and one of its own.
+5. **Colors** (0x54CF6C) are light × material / 255, cut to whole numbers, and only worked out when either changed.
+
+**Kept as they are:**
+
+- A material's own color is added to what lies on everything in 8 bits: a sum above 255 starts again from 0.
+- Whether a highlight is weakened is told with the lights' places (0x54C2F0), so in the whole pass it is as the last program before the pass left it.
+- With no light found, the number of lights stays what it was (0x58D354).
+- The falloff's table is only told when a spot or a point is among the lights at the moment it changed (0x54CAE4).
+- A spot's table is made from the cosines of its half angles as if they were angles (0x58AE38, 0x54BEC4). No light file has a spot.
+
+**Which tables the chip has at hand** is a program's setup number (0x1E5810). libctru lists them (`gpu/enums.h`): setups 0, 2 and 4 are without Fresnel's table, 0, 1 and 5 without the second highlight's, 1 without the first's.
+27 of the programs in the player's shader files ask for Fresnel's in the alpha with setup 0, so nothing is looked up. Ours tells the renderer such a table is off; the alpha is then 1. That a console gives 1 there: not checked.
+
+**The numbers** the original sends are in the chip's own small formats. Ours cuts them off in the same places and hands them on as floats. A distance too large for them comes out wrong in the same way.
+
+**Not ported yet:** the light as a thing in the world and light at the corners (0x19A2A4); a room's lights from its files; and the light that follows the player (0x120964, 0x1355BC, 0x1357C4, 0x1A9B68, 0x1A9E1C), whose colors and range the place's
+surroundings set.
 
 ## Pictures and text
 

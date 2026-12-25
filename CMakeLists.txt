@@ -132,6 +132,7 @@ add_library(msr_game STATIC
   src/game/graphics/flat_objects.cpp
   src/game/graphics/flat_pass.cpp
   src/game/graphics/fog.cpp
+  src/game/graphics/lights.cpp
   src/game/graphics/frame_drawing.cpp
   src/game/graphics/frame_settings.cpp
   src/game/graphics/item_drawer.cpp

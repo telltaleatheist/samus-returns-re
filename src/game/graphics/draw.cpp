@@ -6,6 +6,8 @@
 #include "game/graphics/color_mixing.h"
 #include "game/graphics/draw_state.h"
 #include "game/graphics/fog.h"
+#include "game/graphics/lights.h"
+#include "game/graphics/pixel_settings.h"
 #include "game/graphics/texture_units.h"
 #include "game/graphics/vertex_numbers.h"
 
@@ -50,6 +52,7 @@ void restart_settings() {
     restart_textures();
     restart_program();
     restart_mixing();
+    restart_lights();
     restart_fog();
     restart_state();
 }
@@ -81,10 +84,19 @@ bool tell_changes() {
         tell_state_and_viewport();
     }
     tell_textures(g_told);
-    tell_mixing(g_told);
+    tell_pixels();
     tell_fog(g_told);
     tell_switches(g_told);
     return true;
+}
+
+void tell_pixels() {
+    if (!g_kept_mixing.m_current)
+        tell_light_tables(g_told);
+    tell_mixing(g_told);
+    const VertexProgram* const program = g_program_choice.m_current;
+    if (program && program->m_pixels->m_lit)   // FIX (A): without a program the original reads through null
+        tell_light_colors(g_told);
 }
 
 void tell_state_and_viewport() {

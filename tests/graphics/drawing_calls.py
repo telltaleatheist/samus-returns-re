@@ -43,7 +43,7 @@ void set_index_buffer(IndexBuffer* i) { note("indices %d", i ? int(i->m_count) :
 void tell_state_and_viewport() { note("tell_state"); }
 void tell_textures(gfx::DrawSettings&) { note("tell_textures"); }
 void tell_first_texture(gfx::DrawSettings&) { note("tell_first_texture"); }
-void tell_mixing(gfx::DrawSettings&) { note("tell_mixing"); }
+void tell_pixels() { note("tell_mixing"); }
 void tell_stage_colors(gfx::DrawSettings&) { note("tell_stage_colors"); }
 void tell_fog(gfx::DrawSettings&) { note("tell_fog"); }
 void tell_switches(gfx::DrawSettings&) { note("tell_switches"); }

@@ -3,11 +3,12 @@ from harness.differential import Block, Case, Global, Object, differential
 from harness.floats import SPECIAL, draw
 from graphics.commands import DRAW_STATE, TEXTURES, Blocks, Commands, commands_end
 from graphics.draws import Draws
-from graphics.kept_mixing import KEPT_STAGES, MixingCommands
+from graphics.kept_mixing import KEPT_STAGES
+from graphics.lights_given import lights, material_light
 from graphics.settings import mixing, stages
 
-HEADERS = ("draw", "draw_state", "texture_units", "color_mixing", "fog", "vertex_numbers", "vertex_format", "pixel_settings")
-SOURCES = [f"src/game/graphics/{name}.cpp" for name in HEADERS]
+HEADERS = ("draw", "draw_state", "texture_units", "color_mixing", "fog", "lights", "vertex_numbers", "vertex_format", "pixel_settings")
+SOURCES = [f"src/game/graphics/{name}.cpp" for name in HEADERS] + ["src/game/math/matrix.cpp", "src/crt/float_math.cpp"]
 
 
 def glue(call, takes="", header="draw_state"):
@@ -99,10 +100,10 @@ def tell_stage_colors_0054D6B8(rng):
         yield Case(0x20000000, uses=[mixing(rng), commands_end()])
 
 
-@differential(0x001E5EC8, takes=["u32"], returns="u32", glue=glue("tell_kept_mixing(g_color_mixing.m_all, g_told)", "uint32_t", "color_mixing"), sources=SOURCES, additions=[MixingCommands(0x001E5EC8)])
+@differential(0x001E5EC8, takes=["u32"], returns="u32", glue=glue("KeptPixels* const kept = keep_pixels(); tell_kept_mixing(*kept, g_told); delete kept", "uint32_t", "pixel_settings") + '\n#include "game/graphics/lights.h"', sources=SOURCES, additions=[Commands(0x001E5EC8)])
 def tell_kept_mixing_001E5EC8(rng):
-    for _ in range(300):
-        yield Case(0x20000000, uses=[mixing(rng), commands_end()])
+    for _ in range(300):                      # its tables off: a kept program's are tried in tell_changes
+        yield Case(0x20000000, uses=[mixing(rng), lights(rng), Global("g_material_light"), commands_end()])
 
 
 def fog(rng):
@@ -117,11 +118,11 @@ def tell_fog_0054CECC(rng):
 
 # --- everything, as before a draw ---
 def program(rng):
-    return Object("VertexProgram", m_shader=Object("VertexShader", m_switches=rng.getrandbits(16)), m_pixels=Object("PixelSettings", m_lit=False))
+    return Object("VertexProgram", m_shader=Object("VertexShader", m_switches=rng.getrandbits(16)), m_pixels=Object("PixelSettings", m_lit=rng.getrandbits(1)))
 
 
 @differential(0x005497F8, takes=[], returns="u32", glue="".join(f'#include "game/graphics/{name}.h"\n' for name in HEADERS) + 'extern "C" uint32_t ours() { return msr::game::tell_changes(); }',
-              sources=SOURCES, additions=[MixingCommands(0x005497F8, kept=[(0x0054A220, DRAW_STATE, 0x0070B110, None), (0x0054AD28, TEXTURES, 0x007646F4, kept_textures), KEPT_STAGES])])
+              sources=SOURCES, additions=[Commands(0x005497F8, kept=[(0x0054A220, DRAW_STATE, 0x0070B110, None), (0x0054AD28, TEXTURES, 0x007646F4, kept_textures), KEPT_STAGES])])
 def tell_changes_005497F8(rng):
     texels = Block(bytes(64))
     for i in range(2500):
@@ -132,12 +133,15 @@ def tell_changes_005497F8(rng):
                                m_third=texture(rng, texels, m_kind=rng.getrandbits(1))) if rng.random() < 0.5 else None
         last_textures = rng.choice((kept_textures, None))
         choice = program(rng)
-        kept_stages = Object("MixStages", **stages(rng)) if rng.random() < 0.5 else None
-        last_stages = rng.choice((kept_stages, None, Object("MixStages")))
+        flag = lambda: rng.getrandbits(1)
+        kept_tables = {f"m_tables[{n}]": dict(m_looked_up_by=rng.randrange(8), m_from_zero=flag(), m_scale=rng.randrange(8), m_on=flag(), m_values=[rng.randrange(4096) for _ in range(256)],
+                                              m_steps=[rng.randrange(-2047, 2048) for _ in range(256)]) for n in range(3)}
+        kept_stages = Object("KeptPixels", m_stages=stages(rng), **kept_tables) if rng.random() < 0.5 else None
+        last_stages = rng.choice((kept_stages, None, Object("KeptPixels")))
         yield Case(uses=[Global("g_index_buffer", m_current=Object("IndexBuffer", m_indices=texels, m_bytes=some(), m_count=some()) if some() else None),
                          Global("g_vertex_format", m_current=Object("VertexFormat", m_bytes=some()) if some() else None), Global("g_program_choice", m_current=choice),
                          Global("g_draw_state", **state(rng)), request(rng, m_kept=kept, m_kept_told=last), viewports(rng), *textures(rng, texels, m_kept=kept_textures, m_kept_told=last_textures),
-                         mixing(rng), Global("g_kept_mixing", m_current=kept_stages, m_told=last_stages), fog(rng), commands_end()], kept=Blocks([kept, kept_textures, kept_stages]))
+                         mixing(rng), Global("g_kept_mixing", m_current=kept_stages, m_told=last_stages, m_light_count=rng.randrange(9)), lights(rng), material_light(rng), fog(rng), commands_end()], kept=Blocks([kept, kept_textures, kept_stages]))
 
 
 @differential(0x0054B044, takes=["u32"], returns="void", glue='#include "game/graphics/draw.h"\nextern "C" void ours(bool again) { msr::game::draw(again); }',

@@ -8,7 +8,6 @@
 namespace msr::game {
 
 struct Drawer;
-struct Material;
 
 struct PixelStage {
     static constexpr uint32_t k3dsSize = 0x4C;
@@ -30,7 +29,7 @@ struct PixelSettings {
     static constexpr uint32_t k3dsSize = 0xE1C;
 
     uint32_t m_light_setup;         // +0x00
-    // Three tables for the lights. What sets them apart belongs to the lights, which aren't ported.
+    // Three tables for the lights (lights.h): the two highlights' and Fresnel's.
     bool m_first_on;                // +0x04
     bool m_first_flag;              // +0x05
     uint32_t m_first_input;         // +0x08
@@ -55,16 +54,13 @@ struct PixelSettings {
     uint32_t m_stage_count;         // +0xE08
     bool m_lit;                     // +0xE10, a stage takes one of the light's two colors
     bool m_takes_color;             // +0xE11, a stage takes its constant color
-    MixStages* m_kept;              // +0xE14, all the stages as this left them; made when first chosen
+    KeptPixels* m_kept;             // +0xE14, all of this as it was set; made when first chosen
     // +0xE18 not kept, 4 bytes: how long the commands are that the original keeps there
 };
 
-// The lights, which aren't ported. Null: nothing happens.
+// The lights at the corners, which aren't ported. Null: nothing happens.
 struct LightHooks {
-    void (*settle)(const PixelSettings& pixels, bool first) = nullptr;   // 0x001E5810 to 0x001E5E74, as called by 0x0019391C
     void (*tell_vertex_lights)(Drawer& drawer) = nullptr;                // 0x0019A2A4
-    void (*tell_lights)() = nullptr;                                     // 0x00193ADC
-    void (*take_colors)(const Material& material) = nullptr;             // 0x0054C130, 0x0054C1C0, 0x0054C178, 0x0054C208, 0x0054C250
 };
 extern LightHooks g_light_hooks;
 
@@ -73,5 +69,6 @@ bool read_pixel_settings(const uint8_t* data, size_t size, PixelSettings* out); 
 
 // Makes them the ones in use.
 void settle_pixels(PixelSettings& pixels);        // the second half of 0x0019391C
+KeptPixels* keep_pixels();                        // @ 0x001D2E98, what is set now
 
 }  // namespace msr::game

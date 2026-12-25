@@ -2523,7 +2523,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00171880	168	16			graphics-engine	likely	related code 1.00, strength 2.2: callers, neighbors			
 00171928	868	60			graphics-engine	likely	related code 1.00, strength 7.2: callees, callers, shared data			
 00171C8C	100	4		1001	graphics-engine	high	file 1001: reads its variable 0079FA68	src/game/graphics/color_mixing.cpp	set_mix_color_00171C8C	
-00171CF0	264	32		1001	graphics-engine	high	file 1001: reads its variable 007A09D4			
+00171CF0	264	32		1001	graphics-engine	high	file 1001: reads its variable 007A09D4	src/game/graphics/lights.cpp	start_lights_00171CF0	
 00171DF8	328	24		84	graphics-engine	high	file 84: reads its variable 007775C4			
 00171F40	24	4			graphics-engine	likely	related code 1.00, strength 3.0: callers, neighbors			
 00171F58	292	28			graphics-engine	likely	related code 1.00, strength 2.2: callers, neighbors	src/game/resource/graphics_resource.cpp	graphics_requests	
@@ -2992,7 +2992,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00193A44	80	4			graphics-engine	likely	related code 1.00, strength 2.5: callers, neighbors			
 00193A94	36	4		1001	graphics-engine	high	file 1001: reads its variable 007A07B8	src/game/graphics/fog.cpp	set_fog_flipped_00193A94	
 00193AB8	36	4		1001	graphics-engine	high	file 1001: reads its variable 007A07B8	src/game/graphics/fog.cpp	set_fog_00193AB8	
-00193ADC	40	8		1001	graphics-engine	high	file 1001: reads its variable 0079EED4			
+00193ADC	40	8		1001	graphics-engine	high	file 1001: reads its variable 0079EED4	src/game/graphics/lights.cpp	tell_light_uses_00193ADC set_program_0019391C choose_shader_001750BC	
 00193B04	44	8		1001	graphics-engine	high	file 1001: reads its variable 007A07B8	src/game/graphics/fog.cpp	set_fog_table_00193B04	
 00193B30	36	4		84	graphics-engine	high	file 84: reads its variable 007774B0			
 00193B54	36	4		84	graphics-engine	high	file 84: reads its variable 007774B0			
@@ -3356,7 +3356,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001AD1FC	12	4	returns constant	741	graphics-engine	high	file 741: reads its variable 00791DFC			
 001AD208	56	4			sdk	high	same code as A Link Between Worlds 00110740			
 001AD240	568	28			sdk	weak	related code 0.77, strength 1.5: neighbors			
-001AD478	936	28			graphics-engine	weak	related code 0.62, strength 2.4: callers			
+001AD478	936	28			graphics-engine	weak	related code 0.62, strength 2.4: callers	src/game/graphics/lights.cpp	make_light_table_001AD478	
 001AD820	680	36			sdk	high	same code as A Link Between Worlds 003CC288	src/game/graphics/fog.cpp	make_fog_table_001AD820	
 001ADAC8	252	24			sdk	likely	related code 1.00, strength 2.8: callers, neighbors			
 001ADBC4	76	4			sdk	likely	related code 1.00, strength 3.7: callers, neighbors, shared data			
@@ -3622,7 +3622,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001BCF10	136	20			gui	weak	related code 0.62, strength 1.5: callers			
 001BCF98	104				unknown	none	no evidence			
 001BD000	100				unknown	none	no evidence			
-001BD064	624	24			sdk	high	same code as A Link Between Worlds 005626C0			
+001BD064	624	24			sdk	high	same code as A Link Between Worlds 005626C0	src/game/graphics/lights.cpp	tell_light_uses_00193ADC set_program_0019391C choose_shader_001750BC	
 001BD2D4	252	12			gui	weak	related code 0.81, strength 4.7: callers	src/game/menus/placement.cpp	placement_place_of_edge_001BD2D4	
 001BD3D0	16				gui	weak	related code 0.83, strength 2.4: callers			
 001BD3E0	12				unknown	none	no evidence			
@@ -3937,11 +3937,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D2F14	8				graphics-engine	likely	related code 1.00, strength 2.2: callers, neighbors	src/game/graphics/pixel_settings.cpp	set_program_0019391C	
 001D2F1C	20				graphics-engine	likely	related code 1.00, strength 2.2: callers, neighbors	src/game/graphics/pixel_settings.cpp	set_program_0019391C	
 001D2F30	80	4			graphics-engine	weak	related code 0.84, strength 2.3: neighbors, shared data			
-001D2F80	48	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4			
-001D2FB0	48	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4			
-001D2FE0	80	16		1001	graphics-engine	high	file 1001: reads its variable 0079FB7C			
-001D3030	80	16		1001	graphics-engine	high	file 1001: reads its variable 0079FB7C			
-001D3080	64	12		1001	graphics-engine	high	file 1001: reads its variable 0079FB7C			
+001D2F80	48	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4	src/game/graphics/lights.cpp	set_program_0019391C choose_shader_001750BC	
+001D2FB0	48	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4	src/game/graphics/lights.cpp	set_program_0019391C choose_shader_001750BC	
+001D2FE0	80	16		1001	graphics-engine	high	file 1001: reads its variable 0079FB7C	src/game/graphics/lights.cpp	set_program_0019391C choose_shader_001750BC	
+001D3030	80	16		1001	graphics-engine	high	file 1001: reads its variable 0079FB7C	src/game/graphics/lights.cpp	set_program_0019391C choose_shader_001750BC	
+001D3080	64	12		1001	graphics-engine	high	file 1001: reads its variable 0079FB7C	src/game/graphics/lights.cpp	set_program_0019391C choose_shader_001750BC	
 001D30C0	48	4			graphics-engine	likely	related code 0.94, strength 3.4: callers, shared data, neighbors	src/game/graphics/program_choice.cpp	set_program_0019391C	
 001D30F0	2196	8			graphics-engine	weak	related code 0.64, strength 1.0: neighbors			
 001D3984	96				unknown	none	no evidence	src/game/graphics/animation.cpp begin	animations animations_real	
@@ -4246,34 +4246,34 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E5478	180	4		833	collision	high	file 833: reads its variable 00757338			
 001E552C	224	8		1008	graphics-engine	high	file 1008: reads its variable 007C1EE8	src/game/graphics/vertex_format.cpp	set_vertex_format_001B49C4	
 001E560C	516				graphics-engine	likely	related code 0.91, strength 2.9: neighbors, callers	src/game/graphics/shader_file.cpp	shader_files	
-001E5810	40	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4			
+001E5810	40	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4	src/game/graphics/lights.cpp	set_program_0019391C choose_shader_001750BC	
 001E5838	68	4		1001	graphics-engine	high	file 1001: reads its variable 0079FA68	src/game/graphics/color_mixing.cpp	set_stage_color_kept_001E5838	
 001E587C	64	4		1001	graphics-engine	high	file 1001: reads its variable 0079FA68	src/game/graphics/color_mixing.cpp	set_stage_color_combine_001E587C	
 001E58BC	64	4		1001	graphics-engine	high	file 1001: reads its variable 0079FA68	src/game/graphics/color_mixing.cpp	set_stage_color_scale_001E58BC	
 001E58FC	84	4		1001	graphics-engine	high	file 1001: reads its variable 0079FA68	src/game/graphics/color_mixing.cpp	set_stage_color_input_001E58FC	
 001E5950	84	4		1001	graphics-engine	high	file 1001: reads its variable 0079FA68	src/game/graphics/color_mixing.cpp	set_stage_color_input_001E5950	
 001E59A4	84	4		1001	graphics-engine	high	file 1001: reads its variable 0079FA68	src/game/graphics/color_mixing.cpp	set_stage_color_input_001E59A4	
-001E59F8	48	8		1001	graphics-engine	high	file 1001: reads its variable 0079FB90			
-001E5A28	48	8		1001	graphics-engine	high	file 1001: reads its variable 0079FF9C			
+001E59F8	48	8		1001	graphics-engine	high	file 1001: reads its variable 0079FB90	src/game/graphics/lights.cpp	set_program_0019391C choose_shader_001750BC	
+001E5A28	48	8		1001	graphics-engine	high	file 1001: reads its variable 0079FF9C	src/game/graphics/lights.cpp	set_program_0019391C choose_shader_001750BC	
 001E5A58	68	4		1001	graphics-engine	high	file 1001: reads its variable 0079FA68	src/game/graphics/color_mixing.cpp	set_stage_alpha_kept_001E5A58	
 001E5A9C	64	4		1001	graphics-engine	high	file 1001: reads its variable 0079FA68	src/game/graphics/color_mixing.cpp	set_stage_alpha_combine_001E5A9C	
 001E5ADC	64	4		1001	graphics-engine	high	file 1001: reads its variable 0079FA68	src/game/graphics/color_mixing.cpp	set_stage_alpha_scale_001E5ADC	
 001E5B1C	84	4		1001	graphics-engine	high	file 1001: reads its variable 0079FA68	src/game/graphics/color_mixing.cpp	set_stage_alpha_input_001E5B1C	
 001E5B70	84	4		1001	graphics-engine	high	file 1001: reads its variable 0079FA68	src/game/graphics/color_mixing.cpp	set_stage_alpha_input_001E5B70	
 001E5BC4	84	4		1001	graphics-engine	high	file 1001: reads its variable 0079FA68	src/game/graphics/color_mixing.cpp	set_stage_alpha_input_001E5BC4	
-001E5C18	48	8		1001	graphics-engine	high	file 1001: reads its variable 007A03A8			
+001E5C18	48	8		1001	graphics-engine	high	file 1001: reads its variable 007A03A8	src/game/graphics/lights.cpp	set_program_0019391C choose_shader_001750BC	
 001E5C48	92	4		1001	graphics-engine	high	file 1001: reads its variable 0079FA68	src/game/graphics/color_mixing.cpp	choose_stage_color_001E5C48	
-001E5CA4	40	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4			
-001E5CCC	44	8		1001	graphics-engine	high	file 1001: reads its variable 0079EFD4			
-001E5CF8	40	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4			
-001E5D20	40	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4			
-001E5D48	44	8		1001	graphics-engine	high	file 1001: reads its variable 0079EFD4			
-001E5D74	40	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4			
-001E5D9C	40	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4			
-001E5DC4	44	8		1001	graphics-engine	high	file 1001: reads its variable 0079EFD4			
-001E5DF0	40	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4			
-001E5E18	92	8		1001	graphics-engine	high	file 1001: reads its variable 0079F7D4			
-001E5E74	84	4		1001	graphics-engine	high	file 1001: reads its variable 0079F7D4			
+001E5CA4	40	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4	src/game/graphics/lights.cpp	set_program_0019391C choose_shader_001750BC	
+001E5CCC	44	8		1001	graphics-engine	high	file 1001: reads its variable 0079EFD4	src/game/graphics/lights.cpp	set_program_0019391C choose_shader_001750BC	
+001E5CF8	40	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4	src/game/graphics/lights.cpp	set_program_0019391C choose_shader_001750BC	
+001E5D20	40	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4	src/game/graphics/lights.cpp	set_program_0019391C choose_shader_001750BC	
+001E5D48	44	8		1001	graphics-engine	high	file 1001: reads its variable 0079EFD4	src/game/graphics/lights.cpp	set_program_0019391C choose_shader_001750BC	
+001E5D74	40	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4	src/game/graphics/lights.cpp	set_program_0019391C choose_shader_001750BC	
+001E5D9C	40	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4	src/game/graphics/lights.cpp	set_program_0019391C choose_shader_001750BC	
+001E5DC4	44	8		1001	graphics-engine	high	file 1001: reads its variable 0079EFD4	src/game/graphics/lights.cpp	set_program_0019391C choose_shader_001750BC	
+001E5DF0	40	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4	src/game/graphics/lights.cpp	set_program_0019391C choose_shader_001750BC	
+001E5E18	92	8		1001	graphics-engine	high	file 1001: reads its variable 0079F7D4	src/game/graphics/lights.cpp	set_program_0019391C choose_shader_001750BC	
+001E5E74	84	4		1001	graphics-engine	high	file 1001: reads its variable 0079F7D4	src/game/graphics/lights.cpp	set_program_0019391C choose_shader_001750BC	
 001E5EC8	268	24		1001	graphics-engine	high	file 1001: reads its variable 007A03A8	src/game/graphics/color_mixing.cpp	tell_kept_mixing_001E5EC8	
 001E5FD4	72				graphics-engine	weak	related code 0.73, strength 1.2: neighbors			
 001E601C	952	8			unknown	none	no evidence	src/game/graphics/skeleton.cpp	model_object	
@@ -4568,7 +4568,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001FAB60	440	12			unknown	none	no evidence			
 001FAD18	256	20			unknown	none	no evidence			
 001FAE18	360				sdk	high	same code as A Link Between Worlds 005616A0	src/game/graphics/shader_file.cpp	shader_files	
-001FAF80	320	12			unknown	none	no evidence			
+001FAF80	320	12			unknown	none	no evidence	src/game/graphics/color_mixing.cpp	tell_changes_005497F8 tell_kept_mixing_001E5EC8	
 001FB0C0	1324	80		1186	sdk	high	file 1186: reads its variable 0076F0A4	src/game/graphics/vertex_format.cpp	set_vertex_format_001B49C4	
 001FB5EC	132	8			unknown	none	no evidence	src/game/graphics/color_mixing.cpp	tell_changes_005497F8	
 001FB670	172				unknown	none	no evidence	src/game/graphics/color_mixing.cpp	tell_changes_005497F8	
@@ -17080,35 +17080,35 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0054BB9C	124	4			graphics-engine	likely	related code 1.00, strength 2.8: callers, callees, neighbors	src/game/graphics/draw_state.cpp		
 0054BC18	8				graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors	src/game/graphics/draw_state.cpp		
 0054BC20	20				graphics-engine	likely	related code 1.00, strength 2.5: callers, neighbors			
-0054BC34	264	12		1001	graphics-engine	high	file 1001: reads its variable 0079EED4			
-0054BD3C	56	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4			
-0054BD74	56	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4			
-0054BDAC	44	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4			
+0054BC34	264	12		1001	graphics-engine	high	file 1001: reads its variable 0079EED4	src/game/graphics/lights.cpp	choose_lights_0058D354	
+0054BD3C	56	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4	src/game/graphics/lights.cpp	choose_lights_0058D354	
+0054BD74	56	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4	src/game/graphics/lights.cpp	choose_lights_0058D354	
+0054BDAC	44	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4	src/game/graphics/lights.cpp	choose_lights_0058D354	
 0054BDD8	12	4	returns constant	1001	graphics-engine	high	file 1001: reads its variable 007A0AB8			
 0054BDE4	12	4	returns constant	1001	graphics-engine	high	file 1001: reads its variable 007A0AF8			
-0054BDF0	212	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4			
-0054BEC4	36	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4			
-0054BEE8	40	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4			
-0054BF10	44	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4			
-0054BF3C	44	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4			
-0054BF68	40	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4			
-0054BF90	328	44		1001	graphics-engine	high	file 1001: reads its variable 0079F494			
-0054C0D8	44	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4			
-0054C104	44	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4			
-0054C130	72	4		1001	graphics-engine	high	file 1001: reads its variable 0079FB7C			
-0054C178	72	4		1001	graphics-engine	high	file 1001: reads its variable 0079FB7C			
-0054C1C0	72	4		1001	graphics-engine	high	file 1001: reads its variable 0079FB7C			
-0054C208	72	4		1001	graphics-engine	high	file 1001: reads its variable 0079FB7C			
-0054C250	72	4		1001	graphics-engine	high	file 1001: reads its variable 0079FB7C			
-0054C298	44	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4			
-0054C2C4	44	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4			
-0054C2F0	2036	40		1001	graphics-engine	high	file 1001: reads its variable 007A0AF8			
-0054CAE4	244	20		1001	graphics-engine	high	file 1001: reads its variable 0079EED4			
-0054CBD8	72	12		1001	graphics-engine	high	file 1001: reads its variable 00764590			
+0054BDF0	212	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4	src/game/graphics/lights.cpp	choose_lights_0058D354	
+0054BEC4	36	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4	src/game/graphics/lights.cpp	choose_lights_0058D354 set_spot_0054BEC4	
+0054BEE8	40	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4	src/game/graphics/lights.cpp	choose_lights_0058D354	
+0054BF10	44	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4	src/game/graphics/lights.cpp	choose_lights_0058D354	
+0054BF3C	44	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4	src/game/graphics/lights.cpp	choose_lights_0058D354	
+0054BF68	40	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4	src/game/graphics/lights.cpp	choose_lights_0058D354	
+0054BF90	328	44		1001	graphics-engine	high	file 1001: reads its variable 0079F494	src/game/graphics/lights.cpp	choose_lights_0058D354	
+0054C0D8	44	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4	src/game/graphics/lights.cpp	choose_lights_0058D354	
+0054C104	44	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4	src/game/graphics/lights.cpp	choose_lights_0058D354	
+0054C130	72	4		1001	graphics-engine	high	file 1001: reads its variable 0079FB7C	src/game/graphics/lights.cpp	set_material_light_0054C130	
+0054C178	72	4		1001	graphics-engine	high	file 1001: reads its variable 0079FB7C	src/game/graphics/lights.cpp	set_material_light_0054C178	
+0054C1C0	72	4		1001	graphics-engine	high	file 1001: reads its variable 0079FB7C	src/game/graphics/lights.cpp	set_material_light_0054C1C0	
+0054C208	72	4		1001	graphics-engine	high	file 1001: reads its variable 0079FB7C	src/game/graphics/lights.cpp	set_material_light_0054C208	
+0054C250	72	4		1001	graphics-engine	high	file 1001: reads its variable 0079FB7C	src/game/graphics/lights.cpp	set_material_light_0054C250	
+0054C298	44	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4	src/game/graphics/lights.cpp	choose_lights_0058D354	
+0054C2C4	44	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4	src/game/graphics/lights.cpp	choose_lights_0058D354	
+0054C2F0	2036	40		1001	graphics-engine	high	file 1001: reads its variable 007A0AF8	src/game/graphics/lights.cpp	choose_lights_0058D354	
+0054CAE4	244	20		1001	graphics-engine	high	file 1001: reads its variable 0079EED4	src/game/graphics/lights.cpp	choose_lights_0058D354	
+0054CBD8	72	12		1001	graphics-engine	high	file 1001: reads its variable 00764590	src/game/graphics/lights.cpp	choose_lights_0058D354	
 0054CC20	208	16		1001	graphics-engine	high	file 1001: reads its variable 007A07B8			
-0054CCF0	476	32		1001	graphics-engine	high	file 1001: reads its variable 007A03A8			
+0054CCF0	476	32		1001	graphics-engine	high	file 1001: reads its variable 007A03A8	src/game/graphics/draw.cpp	tell_pixels_0054CCF0 tell_changes_005497F8	
 0054CECC	160	16		1001	graphics-engine	high	file 1001: reads its variable 007A07C0	src/game/graphics/fog.cpp	tell_fog_0054CECC tell_changes_005497F8	
-0054CF6C	1868	24		1001	graphics-engine	high	file 1001: reads its variable 007A077C			
+0054CF6C	1868	24		1001	graphics-engine	high	file 1001: reads its variable 007A077C	src/game/graphics/lights.cpp	tell_light_colors_0054CF6C tell_pixels_0054CCF0	
 0054D6B8	180	4		1001	graphics-engine	high	file 1001: reads its variable 0079FA68	src/game/graphics/color_mixing.cpp	tell_stage_colors_0054D6B8 tell_changes_005497F8	
 0054D76C	132	4			graphics-engine	likely	related code 1.00, strength 2.8: callers, neighbors			
 0054D7F0	20				graphics-engine	likely	related code 1.00, strength 2.5: callers, neighbors			
@@ -17866,7 +17866,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0058A9F8	500	4		83	graphics-engine	high	file 83: reads its variable 0070AEFC	src/game/graphics/mesh_drawing.cpp	draw_object_0058D8A4 draw_node_0058A35C	
 0058ABEC	68				graphics-engine	likely	related code 1.00, strength 3.5: neighbors, callers			
 0058AC30	520	20			graphics-engine	likely	related code 1.00, strength 3.0: callers, callees, neighbors			
-0058AE38	636	8			graphics-engine	likely	related code 0.96, strength 12.3: callees, neighbors			
+0058AE38	636	8			graphics-engine	likely	related code 0.96, strength 12.3: callees, neighbors	src/game/graphics/lights.cpp	choose_lights_0058D354	
 0058B0B4	812	32			graphics-engine	likely	related code 1.00, strength 5.0: callers, neighbors, callees			
 0058B3E0	268	8			graphics-engine	likely	related code 0.87, strength 3.0: neighbors, shared data, callees	src/game/graphics/flat_items.cpp	draw_sprite_0058B3E0	
 0058B4EC	740	4			graphics-engine	likely	related code 0.94, strength 3.2: callers, callees, neighbors			
@@ -17891,7 +17891,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0058D1B8	108				graphics-engine	likely	related code 1.00, strength 4.5: callees, neighbors, callers			
 0058D224	288	16			graphics-engine	likely	related code 0.93, strength 2.7: callers, callees	src/game/graphics/flat_pass.cpp	begin_view_0058D224 flat_pass_0058F2C4	
 0058D344	16				graphics-engine	likely	related code 1.00, strength 3.5: neighbors, callers	src/game/graphics/world_drawer.cpp	world_drawer_draws_00590608	
-0058D354	496	12			graphics-engine	likely	related code 1.00, strength 5.7: callees, callers, neighbors			
+0058D354	496	12			graphics-engine	likely	related code 1.00, strength 5.7: callees, callers, neighbors	src/game/graphics/lights.cpp	choose_lights_0058D354	
 0058D544	16				graphics-engine	weak	related code 1.00, strength 1.7: neighbors, vtable			
 0058D554	392	12			graphics-engine	weak	related code 0.83, strength 2.2: shared data, neighbors, vtable			
 0058D6DC	20	4			unknown	none	no evidence			
@@ -19659,8 +19659,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C6E54	88	4			sdk	high	same code as A Link Between Worlds 00562430	src/game/graphics/draw_state.cpp	tell_state_and_viewport_0054A180 tell_changes_005497F8	
 005C6EAC	168	4			sdk	high	same code as A Link Between Worlds 00562488	src/game/graphics/draw_state.cpp	tell_state_and_viewport_0054A180 tell_changes_005497F8	
 005C6F54	400	32			sdk	high	same code as A Link Between Worlds 00562530			
-005C70E4	156				sdk	high	same code as A Link Between Worlds 00562A88			
-005C7180	160				unknown	none	no evidence			
+005C70E4	156				sdk	high	same code as A Link Between Worlds 00562A88	src/game/graphics/lights.cpp	set_program_0019391C choose_shader_001750BC	
+005C7180	160				unknown	none	no evidence	src/game/graphics/lights.cpp	set_program_0019391C choose_shader_001750BC	
 005C7220	160	16		1186	sdk	high	same code as A Link Between Worlds 001132E8	src/game/graphics/draw.cpp	draw_0054B044	
 005C72C0	244	8			sdk	weak	related code 0.72, strength 3.3: neighbors, callers	src/game/graphics/texture_units.cpp	tell_textures_0054ABDC tell_first_texture_0054AE98 tell_changes_005497F8	
 005C73B4	664	64			sdk	high	same code as A Link Between Worlds 005632B0	src/game/graphics/texture_units.cpp	tell_textures_0054ABDC tell_first_texture_0054AE98 tell_changes_005497F8	

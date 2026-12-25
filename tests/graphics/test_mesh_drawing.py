@@ -8,6 +8,7 @@ from harness.differential import Array, Block, Case, Global, Object, differentia
 
 GIVEN = """
 #include "../tests/graphics/mesh_given.h"
+#include "game/graphics/lights.h"
 #include "game/graphics/shader_list.h"
 void tell(const char* form, int a, int b, int c) { note(form, a, b, c); }
 namespace msr {
@@ -19,7 +20,10 @@ ShaderListStandIn* g_shaders;
 }
 namespace msr::game {
 ShaderList* g_shader_list;
-LightHooks g_light_hooks;
+Lights g_lights;
+MaterialLight g_material_light;
+float g_falloff_values[2][256];
+void set_material_light(MaterialLightColor which, const uint8_t (&c)[3]) { note("light color %d %d %d %d", which, c[0], c[1], c[2]); }
 bool choose_shader(Drawer&, Shader*&, Shader* shader, gfx::DrawSettings&) { note("shader %d", shader ? shader->m_number : -1); return given("shader") != 0; }
 void set_light_strength(Drawer&, float strength, bool always, gfx::DrawSettings&) { note("strength %08X %d", shown(strength), always); }
 void set_joint_use(Drawer& d, uint8_t use, bool, gfx::DrawSettings&) { if (d.m_joint_use != use) note("joint use %d", d.m_joint_use = use); }
@@ -78,8 +82,8 @@ def switch(calls):
     calls.note(f"switch {calls.byte(calls.reg('r1') + 2)} {int(calls.reg('r2') != 0)}")
 
 
-def light_color(calls):
-    calls.note("light color %d %d %d" % tuple(calls.reg(f"r{i}") & 0xFF for i in range(3)))
+def light_color(which):
+    return lambda calls: calls.note("light color %d %d %d %d" % (which, *(calls.reg(f"r{i}") & 0xFF for i in range(3))))
 
 
 def each_unit(what, *addresses):
@@ -91,7 +95,7 @@ NODES = {
     0x193AB8: lambda calls: calls.note(f"fog {int(calls.reg('r0') != 0)}"), 0x19A560: said("strength %08X %d", "s0", "r1"),
     0x19AC0C: said("places %d", "r1+12"), 0x19A7A8: said("moves %d", "r1+12"), 0x171C8C: mix_color, 0x19395C: matrix,
     0x1B4CF0: switch, 0x1B4DB8: set_rows, 0x1B4D24: joint_use, 0x1B49C4: said("vertices %d", "r0+4"), 0x1B4830: said("indices %d", "r0+12"), 0x5899DC: said("draw_item %d", "r1"),
-    **{at: light_color for at in (0x54C130, 0x54C1C0, 0x54C178, 0x54C208, 0x54C250)},
+    **{at: light_color(which) for which, at in enumerate((0x54C130, 0x54C178, 0x54C208, 0x54C250, 0x54C1C0))},
     **each_unit("on", 0x171370, 0x1713A4, 0x1713D8), **each_unit("minify", 0x171534, 0x54AA6C, 0x54AB18), **each_unit("magnify", 0x1714DC, 0x54AA14, 0x54AAC0),
     **each_unit("wrap_t", 0x17140C, 0x54A874, 0x54A944), **each_unit("wrap_s", 0x171474, 0x54A8DC, 0x54A9AC),
     **{at: said(f"texture {unit} %d", "r0+16:2") for unit, at in enumerate((0x54A51C, 0x54A5DC, 0x54A69C))},

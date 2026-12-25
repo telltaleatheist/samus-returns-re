@@ -237,8 +237,8 @@ struct NotingRenderer : msr::gfx::Renderer {
 
 
 @differential(0x0013F084, takes=["pointer"], returns="void", additions=[TOLD],
-              sources=[f"src/game/graphics/{name}.cpp" for name in ("frame_settings", "drawer", "fog", "color_mixing")],
-              glue='#include "game/graphics/fog.h"\n#include "game/graphics/frame_settings.h"\n#include "game/graphics/scene_steps.h"\n' + TOLD.definitions + CLEARED
+              sources=[f"src/game/graphics/{name}.cpp" for name in ("frame_settings", "drawer", "fog", "color_mixing", "lights")] + ["src/game/math/matrix.cpp", "src/crt/float_math.cpp"],
+              glue='#include "game/graphics/fog.h"\n#include "game/graphics/frame_settings.h"\n#include "game/graphics/lights.h"\n#include "game/graphics/scene_steps.h"\n' + TOLD.definitions + CLEARED
                    + 'void calls_during(const char*) {}\nextern "C" void ours(const msr::game::Drawer* p) { NotingRenderer noting; msr::game::g_renderer = &noting; p->tell_frame(); msr::game::g_renderer = nullptr; }')
 def frame_settings_0013F084(rng):
     some = lambda: rng.choice((*SPECIAL, 0.25, 0.999, 1.5)) if rng.random() < 0.5 else rng.random()
@@ -246,14 +246,14 @@ def frame_settings_0013F084(rng):
     for i in range(300):
         yield Case(Object("Drawer", m_picture_colors=[some() for _ in range(10)], m_fog_color=[some() for _ in range(3)], m_fog_start=some(), m_fog_end=some(), m_light=[some() for _ in range(4)],
                           m_third_color=color(), m_fourth_color=color(), m_fifth_color=color()),
-                   uses=[Global("g_draw_defaults", m_clears_pictures=i % 2, m_brightness=1.0 if i % 3 else some()), Global("g_all_light"), Global("g_76488C"), Global("g_color_mixing"),
+                   uses=[Global("g_draw_defaults", m_clears_pictures=i % 2, m_brightness=1.0 if i % 3 else some()), Global("g_lights"), Global("g_76488C"), Global("g_color_mixing"),
                          Global("g_fog"), Global("g_fog_range"), Global("g_fog_values")])
 
 
 
 # --- the picture's two colors ---
 def picture_colors(address, call, takes=(), parameters="", returns="void"):
-    return differential(address, takes=["pointer", *takes], returns=returns, sources=[f"src/game/graphics/{name}.cpp" for name in ("frame_settings", "drawer", "fog", "color_mixing")],
+    return differential(address, takes=["pointer", *takes], returns=returns, sources=[f"src/game/graphics/{name}.cpp" for name in ("frame_settings", "drawer", "fog", "color_mixing", "lights")] + ["src/game/math/matrix.cpp", "src/crt/float_math.cpp"],
                         additions=[TOLD], glue='#include "game/graphics/drawer.h"\n#include "game/graphics/scene_steps.h"\n' + TOLD.definitions + CLEARED + "void calls_during(const char*) {}\n"
                         + f'extern "C" {returns} ours(msr::game::Drawer* p{parameters}) {{ return p->{call}; }}')
 

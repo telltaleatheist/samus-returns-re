@@ -175,7 +175,7 @@ void end_view(Drawer& drawer) {
 void reset_drawing(Drawer& drawer) {
     drawer.m_drawn_flags = 0xF;
     drawer.m_object_place = nullptr;
-    drawer.m_corner_lights = 0;
+    drawer.m_pixel_lights = drawer.m_corner_lights = drawer.m_found_pixel_lights = drawer.m_found_corner_lights = 0;
     drawer.m_camera = nullptr;
     drawer.m_material = nullptr;
     restart_settings();

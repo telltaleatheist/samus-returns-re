@@ -6,11 +6,11 @@
 #include "game/graphics/draw.h"
 #include "game/graphics/draw_state.h"
 #include "game/graphics/fog.h"
+#include "game/graphics/lights.h"
 #include "game/graphics/scene_steps.h"
 
 namespace msr::game {
 
-AllLight g_all_light;
 float g_76488C;
 
 namespace {
@@ -45,7 +45,7 @@ void Drawer::tell_frame() const {
     set_mix_color(4, m_fourth_color.r, m_fourth_color.g, m_fourth_color.b, m_fourth_color.a);
     set_mix_color(5, m_fifth_color.r, m_fifth_color.g, m_fifth_color.b, m_fifth_color.a);
     for (int i = 0; i < 3; ++i)
-        g_all_light.m_color[i] = to_byte(m_light[i] * g_draw_defaults.m_brightness * 255.0f);
+        g_lights.m_on_everything[i] = to_byte(m_light[i] * g_draw_defaults.m_brightness * 255.0f);
     set_fog_color(to_byte(m_fog_color[0] * 255.0f), to_byte(m_fog_color[1] * 255.0f), to_byte(m_fog_color[2] * 255.0f));
     set_fog_range(m_fog_start, m_fog_end);
     g_76488C = m_picture_colors[0][4];

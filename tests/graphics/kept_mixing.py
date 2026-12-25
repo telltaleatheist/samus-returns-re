@@ -1,17 +1,21 @@
-"""Commands for a program's own stages: the original keeps them as commands, ours as the settings themselves."""
-from graphics.commands import MIXING, Commands
+"""A program's own stages and light tables: the original keeps them as commands, ours as the settings themselves."""
+import struct
 
-LIGHT_SETUP = 0x001FAF80           # which of the chip's light setups: not told yet
-KEPT_STAGES = 0x001E5EC8, MIXING, 0x00764580, None
+from graphics.commands import MIXING
+from graphics.light_registers import words_of
+
+LIGHTS, MATERIAL_LIGHT, STAGES = 0x0079EED4, 0x0079FB7C, 0x94
 
 
-class MixingCommands(Commands):
-    def attach(self, original):
-        import unicorn
-        from unicorn import arm_const as arm
-        super().attach(original)
+def _of(image):
+    """What 0x001E5EC8 makes the commands from, out of a KeptPixels."""
+    out = {MIXING: image[:STAGES]}
+    for table, use in enumerate((0, 1, 3)):
+        at = STAGES + table * 0x408
+        values = struct.unpack_from("<256H", image, at + 4)
+        out[LIGHTS + 0x194 + use * 4] = image[at:at + 3]
+        out[MATERIAL_LIGHT + 0x14 + table * 0x40C] = words_of(list(zip(values, struct.unpack_from("<256h", image, at + 0x204)))) + image[at + 3:at + 4]
+    return out
 
-        def back(uc, *_):
-            uc.reg_write(arm.UC_ARM_REG_R0, uc.reg_read(arm.UC_ARM_REG_R1))
-            uc.reg_write(arm.UC_ARM_REG_PC, uc.reg_read(arm.UC_ARM_REG_LR))
-        original.uc.hook_add(unicorn.UC_HOOK_CODE, back, begin=LIGHT_SETUP, end=LIGHT_SETUP)
+
+KEPT_STAGES = 0x001E5EC8, MIXING, 0x00764580, _of

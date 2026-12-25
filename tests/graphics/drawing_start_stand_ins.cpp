@@ -34,6 +34,7 @@ int ResourceManager::give_back(Resource*) { return 0; }
 }  // namespace msr::resource
 
 namespace msr::game {
+void start_lights() {}
 ShaderFile::~ShaderFile() {}
 ShaderList* g_shader_list;
 Shader* ShaderList::read_material(const std::string& name) {

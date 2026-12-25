@@ -8,6 +8,7 @@
 #include "game/graphics/drawer.h"
 #include "game/graphics/flat_items.h"
 #include "game/graphics/fog.h"
+#include "game/graphics/lights.h"
 #include "game/graphics/model_object.h"
 #include "game/graphics/pixel_settings.h"
 #include "game/graphics/program_choice.h"
@@ -139,7 +140,11 @@ void set_mix_colors(Material& material) {
 void set_light_colors(Material& material) {
     for (uint32_t i = 0; i < 2; ++i)
         if (material.m_light38[i] != material.m_from->colors.light38[i]) material.take_light_color(i);
-    if (g_light_hooks.take_colors) g_light_hooks.take_colors(material);
+    set_material_light(kOverallColor, material.m_light1C_bytes);
+    set_material_light(kOwnColor, material.m_light10_bytes);
+    set_material_light(kDiffuseColor, material.m_light28_bytes);
+    set_material_light(kFirstHighlightColor, material.m_light38_bytes[0]);
+    set_material_light(kSecondHighlightColor, material.m_light38_bytes[1]);
 }
 
 }  // namespace

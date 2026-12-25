@@ -1,14 +1,15 @@
-"""The original's side of choosing a program (0x0019391C, 0x001750BC): what only the chip or the lights need is stood in for."""
+"""The original's side of choosing a program (0x0019391C, 0x001750BC): what only the chip or the lights at the corners need is stood in for."""
 import ctypes
 import struct
 
+from graphics import light_registers
 from harness.additions import Addition
 
-BACK = (0x001C9010, 0x001E5CF8, 0x001E5CA4, 0x001E5CCC, 0x001E59F8, 0x001D2FE0, 0x001D2F80, 0x001D3030, 0x001E5D74, 0x001E5D20, 0x001E5D48,
-        0x001E5A28, 0x001D2FB0, 0x001D3080, 0x001E5DF0, 0x001E5D9C, 0x001E5DC4, 0x001E5C18, 0x001E5E18, 0x001E5E74, 0x001939A4)
-UPLOAD, LIGHTS, KEEP = 0x001D8688, 0x001E5810, 0x001D2E98
-VERTEX_LIGHTS, PIXEL_LIGHTS, PROGRAM_OF, NUMBER_OF = 0x0019A2A4, 0x00193ADC, 0x001BDC8C, 0x001BDFE8
+BACK = 0x001C9010, 0x001939A4
+UPLOAD, KEEP = 0x001D8688, 0x001D2E98
+VERTEX_LIGHTS, PROGRAM_OF, NUMBER_OF = 0x0019A2A4, 0x001BDC8C, 0x001BDFE8
 CHOICE, MIXING, STAGES_SIZE = 0x00764694, 0x0079FA68, 0x94
+LIGHTS, MATERIAL_LIGHT = 0x0079EED4, 0x0079FB7C
 
 
 class Chosen(Addition):
@@ -32,17 +33,19 @@ static void harness_hex(const void* data, size_t size) {
 static void harness_hook() {
     harness_calls.clear();
     msr::game::g_light_hooks = {
-        [](const msr::game::PixelSettings& p, bool) { harness_calls += "settle " + std::to_string(p.m_light_setup) + ";"; },
-        [](msr::game::Drawer&) { harness_calls += "vertex lights;"; },
-        [] { harness_calls += "lights;"; }};
+        [](msr::game::Drawer&) { harness_calls += "vertex lights;"; }};
 }
 // What the call kept for the first time is said, and taken off again.
-static void harness_unkeep(msr::game::VertexProgram* program, const msr::game::MixStages* before) {
+static void harness_unkeep(msr::game::VertexProgram* program, const msr::game::KeptPixels* before) {
     if (!program || !program->m_pixels || program->m_pixels->m_kept == before) return;
-    msr::game::MixStages*& kept = program->m_pixels->m_kept;
+    msr::game::KeptPixels*& kept = program->m_pixels->m_kept;
     harness_calls += "keep ";
-    for (const auto& s : kept->m_stages) harness_hex(&s, 0x16);
-    harness_hex(&kept->m_buffer_start, 4);
+    for (const auto& s : kept->m_stages.m_stages) harness_hex(&s, 0x16);
+    harness_hex(&kept->m_stages.m_buffer_start, 4);
+    for (const auto& table : kept->m_tables) {
+        harness_hex(&table, 4);
+        for (int i = 0; table.m_on && i < 256; ++i) harness_hex(&table.m_values[i], 2), harness_hex(&table.m_steps[i], 2);
+    }
     harness_calls += ";";
     if (msr::game::g_kept_mixing.m_current == kept) msr::game::g_kept_mixing.m_current = nullptr;
     delete kept;
@@ -85,15 +88,22 @@ extern "C" const char* harness_called() {
 
         def keep():
             image = bytes(uc.mem_read(MIXING, STAGES_SIZE))
-            self.kept += "keep " + "".join(image[i * 24:i * 24 + 22].hex() for i in range(6)) + image[-4:].hex() + ";"
+            self.kept += "keep " + "".join(image[i * 24:i * 24 + 22].hex() for i in range(6)) + image[-4:].hex()
+            for table, use in enumerate((0, 1, 3)):
+                at = MATERIAL_LIGHT + 0x14 + table * 0x40C
+                on = bytes(uc.mem_read(at + 0x408, 1))
+                self.kept += (bytes(uc.mem_read(LIGHTS + 0x194 + use * 4, 3)) + on).hex()
+                if any(on):
+                    words = struct.unpack("<258I", uc.mem_read(at, 0x408))
+                    assert words[1] == 0x0FFF01C8 and words[-1] == 0
+                    self.kept += b"".join(struct.pack("<Hh", *step) for step in light_registers.steps([words[0], *words[2:-1]])).hex()
+            self.kept += ";"
 
         for at in BACK:
             answer(at)
         answer(UPLOAD, lambda: reg("R1"))
-        answer(LIGHTS, lambda: self._say(f"settle {word(word(word(CHOICE + 0x18) + 4))};"))
         answer(KEEP, keep)
         answer(VERTEX_LIGHTS, lambda: self._say("vertex lights;"))
-        answer(PIXEL_LIGHTS, lambda: self._say("lights;"))
         answer(PROGRAM_OF, lambda: self.program)
         answer(NUMBER_OF, number_of)
 

@@ -14,6 +14,7 @@ namespace msr::game {
 
 struct Material;
 struct ProgramNumber;
+struct SceneLight;
 struct Texture;
 struct ScreenPicture;
 struct Shader;
@@ -51,6 +52,14 @@ struct DrawerNumbers {
     const ProgramNumber* m_light_count;          // +0x9C, a loop
 };
 
+// A light of the scene that has some strength.
+struct ChosenLight {
+    static constexpr uint32_t k3dsSize = 8;
+
+    const SceneLight* m_light;                   // +0x00
+    float m_strength;                            // +0x04
+};
+
 // @ 0x0013F254, whose values these are.
 struct Drawer {
     void tell_frame() const;                     // @ 0x0013F084, the settings every frame starts with
@@ -82,10 +91,14 @@ struct Drawer {
     Vector3 m_sky{0, 0, 0};                      // +0x8B98, for light at the corners
     Vector3 m_ground{0, 0, 0};                   // +0x8BA4
     const Matrix* m_object_place = nullptr;      // +0x8BB0, for the next meshes
-    // +0x8BB4 not kept, 4 bytes: how many lights fall on pixels
+    uint32_t m_pixel_lights = 0;                 // +0x8BB4, how many lights fall on pixels
     uint32_t m_corner_lights = 0;                // +0x8BB8, how many fall on corners, in the vertex program
-    // +0x8BFC not kept, 4 bytes: for meshes
-    // +0x8C30 not kept, 4 bytes: for meshes
+    uint32_t m_most_pixel_lights = 7;            // +0x8BBC
+    uint32_t m_most_corner_lights = 6;           // +0x8BC0
+    ChosenLight m_for_pixels[7] = {};            // +0x8BC4, the first ones of the pass's with any strength
+    uint32_t m_found_pixel_lights = 0;           // +0x8BFC
+    ChosenLight m_for_corners[6] = {};           // +0x8C00
+    uint32_t m_found_corner_lights = 0;          // +0x8C30
     float m_fog_color[3] = {};                   // +0x8C34
     // +0x8C40 not kept, 4 bytes: the fog color's fourth
     float m_fog_start = 0.0f;                    // +0x8C44, both as fractions

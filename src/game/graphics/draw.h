@@ -18,6 +18,8 @@ bool tell_changes();
 // The parts of the sprites' own path (0x0058BFA0): on the touch screen it tells only what a sprite changes.
 void tell_state_and_viewport();               // @ 0x0054A180
 
+void tell_pixels();                           // @ 0x0054CCF0, the stages and the lights
+
 void restart_settings();                      // @ 0x0054A10C, everything is to be told again
 
 // @ 0x0054B044. `again`: the last draw once more, for the other eye. Indices that changed in place while the format and

@@ -16,6 +16,7 @@ STEPS = """
 #include "game/graphics/flat_pass.h"
 #include "game/graphics/mesh_drawing.h"
 #include "game/graphics/texture_units.h"
+#include "platform/gfx/draw_settings.h"
 #include "../tests/graphics/world_given.h"
 void calls_during(const char*) {}
 void tell(const char* form, int a, int b) { note(form, a, b); }
@@ -37,6 +38,8 @@ void clear_screen(Drawer& d) { note("clear %08X", d.m_clear_color); }
 void set_flat(Drawer& d, bool on, bool always) { note("flat %d %d, flags %u", on, always, d.m_drawn_flags); }
 void end_view(Drawer&) { note("end"); }
 void set_camera(Drawer&, const CameraView&) { note("camera"); }
+gfx::DrawSettings g_told;
+void choose_lights(Drawer&, DrawnItem* const*, uint32_t, gfx::DrawSettings&) { note("lights"); }
 void drop_kept_textures() { note("drop textures"); }
 void drop_kept_state() { note("drop state"); }
 }
@@ -70,7 +73,7 @@ def says(text):
 
 
 def no_other_items(calls, _case):
-    """No lights and none with a stencil number."""
+    """None with a stencil number, and the lights, which test_lights.py chooses."""
     this = calls.reg("r0")
     for at in (0x08, 0x38):
         calls.write(this + at, 0)
@@ -78,7 +81,7 @@ def no_other_items(calls, _case):
 
 NOTHING = (None, "")
 WORLD = {0x58D224: begin_view, 0x1536BC: note_clear, 0x155A08: note_flat, 0x58CFD0: says("end"), 0x58A758: says("camera"), 0x1934F8: says("drop textures"), 0x192D74: says("drop state"),
-         0x58D8A4: note_draw, 0x58D354: NOTHING, 0x58AC30: NOTHING, 0x589F44: NOTHING}   # the lights, and things of other kinds
+         0x58D8A4: note_draw, 0x58D354: says("lights"), 0x58AC30: NOTHING, 0x589F44: NOTHING}   # things of other kinds
 
 
 

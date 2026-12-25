@@ -7,7 +7,7 @@ from harness.differential import Array, Case, Global, Object, differential
 from harness.floats import SPECIAL, bits
 from harness.names import Names
 
-SOURCES = ["src/game/graphics/" + name for name in ("surroundings.cpp", "frame_settings.cpp", "drawer.cpp", "fog.cpp", "color_mixing.cpp")] + ["src/game/math/interpolate.cpp"]
+SOURCES = ["src/game/graphics/" + name for name in ("surroundings.cpp", "frame_settings.cpp", "drawer.cpp", "fog.cpp", "color_mixing.cpp", "lights.cpp")] + ["src/game/math/interpolate.cpp", "src/game/math/matrix.cpp", "src/crt/float_math.cpp"]
 COUNT = 11
 SURROUNDINGS, BLOOM_NAME_IS_MADE = 0x0076F28C, 0x00759030
 

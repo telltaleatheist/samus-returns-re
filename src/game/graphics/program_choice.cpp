@@ -6,6 +6,7 @@
 #include "crt/arm_float.h"
 #include "crt/float_math.h"
 #include "game/graphics/draw.h"
+#include "game/graphics/lights.h"
 #include "game/graphics/material.h"
 
 namespace msr::game {
@@ -46,8 +47,7 @@ void tell_first_numbers(Drawer& drawer, gfx::DrawSettings& told) {
     if (drawer.m_camera) {
         if (g_light_hooks.tell_vertex_lights)
             g_light_hooks.tell_vertex_lights(drawer);
-        if (g_light_hooks.tell_lights)
-            g_light_hooks.tell_lights();
+        tell_light_uses(told);
         if (numbers.m_projection)
             set_matrix(*numbers.m_projection, drawer.m_projection, told);
         if (numbers.m_view)

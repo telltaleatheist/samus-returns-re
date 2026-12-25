@@ -5,9 +5,11 @@
 #include <utility>
 
 #include "crt/arm_float.h"
+#include "game/graphics/draw.h"
 #include "game/graphics/draw_state.h"
 #include "game/graphics/drawer.h"
 #include "game/graphics/flat_pass.h"
+#include "game/graphics/lights.h"
 #include "game/graphics/mesh_drawing.h"
 #include "game/graphics/model_in_pass.h"
 #include "game/graphics/model_object.h"
@@ -154,6 +156,7 @@ void draw_world(Drawer& drawer, const CameraView& camera, const PassView& view, 
     g_world_entries.clear();
     clear_screen(drawer);
     set_camera(drawer, camera);
+    choose_lights(drawer, items, count, g_told);
     for (uint32_t i = 0; i < count; ++i)   // 0x0058A1C4
         if (items[i]->m_part) g_world_entries.add(*items[i]);
     draw_solid(drawer, g_world_entries);

@@ -102,10 +102,6 @@ struct World {
     void begin(Drawer& drawer) {
         alignas(ShaderList) static unsigned char list[sizeof(ShaderList)];
         g_shader_list = reinterpret_cast<ShaderList*>(list);
-        g_light_hooks.take_colors = [](const Material& m) {
-            for (const uint8_t* c :
-                 {m.m_light1C_bytes, m.m_light10_bytes, m.m_light28_bytes, m.m_light38_bytes[0], m.m_light38_bytes[1]}) tell("light color %d %d %d", c[0], c[1], c[2]);
-        };
         drawer.m_material = material(reinterpret_cast<const MaterialGiven*>(drawer.m_material));
     }
     void end(Drawer& drawer) {                        // what changed goes back into what the test gave

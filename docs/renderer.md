@@ -96,6 +96,8 @@ the normal, and the view is the corner's place made negative, so it leads to the
 - strength is the falloff's table at distance × scale + offset, or 1 for a light that doesn't fall off;
 - a table has 256 steps from 0 to 1, each a value and the way to the next, looked up by N·H, N·V or L·N without its sign. What it gives is multiplied by its scale.
 
+`Lighting::order` says which of the eight places count, in turn. A spotlight's direction and table are told but not drawn: such a draw is refused.
+
 **From public files** (citro3d's `light.c`, `lightenv.c`, `lightlut.c`, and libctru's `gpu/enums.h`, both zlib): the numbers of a table's step (12 bits in 1/4096, 11 and a sign in 1/2048), that step `i`
 stands for `i / 256`, how a distance is looked up, what a table can be looked up by, the scales, a point or a direction, and that material and light are multiplied beforehand.
 
