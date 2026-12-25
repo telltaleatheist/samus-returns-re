@@ -1,5 +1,7 @@
 #include "game/engine/game_steps.h"
 
+#include "game/menus/menu_manager.h"
+
 namespace msr::game {
 
 void read_language_texts() {}
@@ -22,7 +24,7 @@ bool free_camera_has_controls() { return false; }
 void step_free_camera(float) {}
 bool menus_hide_pause_text() { return false; }
 void draw_pause_text() {}
-void step_menus(float) {}
+void step_menus(float delta) { if (g_menus) g_menus->step(delta); }
 void step_1218EC(float) {}
 void step_1255F8(float) {}
 void step_1211E8(float) {}
@@ -54,7 +56,7 @@ void tell_player_of_transition(float) {}
 bool transition_camera_is_there() { return false; }
 void tell_player_mode_changed(const String&, const String&) {}
 void choose_mode_sounds(int32_t) {}
-bool menus_pause_game() { return false; }
+bool menus_pause_game() { return g_menus && g_menus->pauses_game(); }
 void skip_cutscene() {}
 void call_59CD00() {}
 void set_menu_blur(float) {}

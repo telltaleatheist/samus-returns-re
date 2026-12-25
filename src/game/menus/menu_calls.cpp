@@ -7,8 +7,6 @@
 
 namespace msr::game {
 
-void redraw_later(CDisplayObject&) {}
-void sort_widgets() {}
 void add_to_focus_list(CDisplayObject&) {}
 void take_from_focus_list(CDisplayObject&) {}
 void focus_number_changed(CDisplayObject&) {}
@@ -35,6 +33,8 @@ void set_smooth(PictureItem&, bool) {}
 void set_shown_to(PictureItem&, int32_t) {}
 void set_per_eye(PictureItem&, bool) {}
 void set_second_color(PictureItem&, bool) {}
+void take_menu_input(float) {}
+bool save_is_going_on() { return false; }
 bool holds_point(const TouchShape&, const Vector2&) { return false; }
 
 void pass_size(int32_t pass, int32_t& width, int32_t& height) { g_frame_drawing->m_scene->size_of(uint32_t(pass), width, height); }
@@ -44,12 +44,6 @@ void make_camera(MenuStage&) {}
 void show_through(const SceneCamera*, int32_t) {}
 bool sees_through(const SceneCamera*, int32_t) { return false; }
 void delete_camera(const SceneCamera*, int32_t) {}
-
-void delete_widget(CDisplayObject& widget) {
-    if (widget.m_parent) widget.m_parent->remove(widget);
-    widget.take_apart();
-    delete &widget;
-}
 
 // Never destroyed: the sheets are the program's until its end, as the original's are.
 SpriteSheets& sprite_sheets() {

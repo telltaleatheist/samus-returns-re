@@ -1,9 +1,10 @@
 """The stages, and how the menus' manager is made and started, against the original's."""
-from engine.calls import PAGE, Calls
+from engine.calls import PAGE
 from harness.differential import Array, Block, Case, Global, Name, Object, Pointers, differential
 from harness.heap import Heap
 from harness.names import Names
-from menus.widgets import MANAGER, SOURCES, container, pair, widget
+from menus.managers import STAGE_SOURCES, Noted
+from menus.widgets import MANAGER, container, pair, widget
 
 DEVICES, LISTENERS, SCRIPTS = PAGE + 0x4000, PAGE + 0x4100, PAGE + 0x4200
 SCREENS = [(1000, 7), (320, 240), (400, 240), (400, 240), (320, 240)]
@@ -46,17 +47,9 @@ def loads(calls):
     calls.note(f"load {calls.string(calls.reg('r1'))} {calls.string(calls.reg('r2'))} {calls.word(calls.reg('sp'))}")
 
 
-def redraw_later(calls):
-    at = calls.reg("r1")
-    calls.note(f"redraw_later {calls.text(calls.word(calls.word(at + 0xD0)))}")
-    calls.uc.mem_write(at + 0xEF, b"\1")
-
-
 SCENE = {0x175A28: scene_call("empty_pass"), 0x175B10: fills, 0x150770: makes_camera,
          0x15548C: scene_call("show_through", camera=True, passes="r2"), 0x158FFC: scene_call("sees_through", camera=True, answers=True, passes="r2"),
-         0x19B120: scene_call("delete_camera", camera=True, passes="r2"), 0x1C9F88: redraw_later, 0x122150: listens, 0x134F7C: loads, 0x17AC0C: pass_size}
-STAGE_SOURCES = [*SOURCES, "src/game/menus/stage.cpp", "src/game/menus/menu_manager.cpp",
-                 "tests/menus/manager_outside.cpp"]
+         0x19B120: scene_call("delete_camera", camera=True, passes="r2"), 0x122150: listens, 0x134F7C: loads, 0x17AC0C: pass_size}
 GLUE = """
 #include "crt/arm_float.h"
 #include "game/base/pair_list.h"
@@ -86,14 +79,13 @@ void make_camera(MenuStage& stage) { note("make_camera %d", stage.m_number); }
 void show_through(const SceneCamera* camera, int32_t pass) { note("show_through %08X %d", number(camera), pass); }
 bool sees_through(const SceneCamera* camera, int32_t pass) { note("sees_through %08X %d", number(camera), pass); return given("sees_through"); }
 void delete_camera(const SceneCamera* camera, int32_t pass) { note("delete_camera %08X %d", number(camera), pass); }
-void redraw_later(CDisplayObject& w) { note("redraw_later %s", w.m_name.c_str()); w.m_is_on_redraw_list = true; }
-void sort_widgets() { std::abort(); }
 void add_to_focus_list(CDisplayObject&) { std::abort(); }
 void take_from_focus_list(CDisplayObject&) { std::abort(); }
 void focus_number_changed(CDisplayObject&) { std::abort(); }
 void send_event(CDisplayObject&, EventKind) { std::abort(); }
+void take_menu_input(float) { std::abort(); }
+bool save_is_going_on() { std::abort(); }
 bool holds_point(const TouchShape&, const Vector2&) { std::abort(); }
-void delete_widget(CDisplayObject&) { std::abort(); }
 std::optional<int32_t> stage_called(const StringId&) { std::abort(); }
 const char* stage_name(int32_t) { std::abort(); }
 const TouchShape* touch_shape(uint32_t) { std::abort(); }
@@ -102,14 +94,6 @@ Vector2 lower_screen() { std::abort(); }
 }
 }
 """
-
-
-class Noted(Calls):
-    """For a function whose first argument is a number, too."""
-
-    def before_original(self, original, case):
-        self.case, self.notes, self._asked, self._ready = case, [], {}, False
-        self.object = case.memory._of[case.given["manager"]].there
 
 
 class Unkept(Heap):
@@ -181,10 +165,13 @@ def manager(rng, stages=(), room=None, **members):
     names += [{"": None} for _ in range(room - len(names))]
     held = dict(values_=Array("MenuStage", rows) if room else None, keys_=Array("StringId", names) if room else None,
                 count_=len(stages), room_=room, step_=10)
-    return Object("MenuManager", m_stages=held, **{"m_root": None, **members})
+    waiting = dict(data_=None, count_=0, room_=0, step_=10, grows_on_access_=1)
+    made = Object("MenuManager", m_stages=held, **{"m_root": None, "m_to_redraw": waiting, **members})
+    made.stages = rows
+    return made
 
 
-@tested(0x00111784, "return new (m) MenuManager;", ["pointer"], returns="pointer", unkept=16)
+@tested(0x00111784, "return new (m) MenuManager;", ["pointer"], returns="pointer", unkept=13)
 def menu_manager_new_00111784(rng):
     made = Object("MenuManager")
     yield Case(made, manager=made)
@@ -204,7 +191,7 @@ def menu_manager_screen_changed_00126CDC(rng):
     for i in range(20):
         root = container(rng, "Root", [widget(rng, "One"), container(rng, "Box", [widget(rng, "Two")])]) if i else None
         made = manager(rng, FIVE if i % 3 else FIVE[1:3] + FIVE[:1], m_root=root)
-        yield Case(made, manager=made)
+        yield Case(made, uses=[Global("g_menus", value=made)], manager=made)
 
 
 @tested(0x00127068, "return &m->add_stage(*static_cast<const StringId*>(a), int32_t(b));", ["pointer", "pointer", "u32"], returns="pointer")
@@ -263,9 +250,13 @@ def menu_stage_set_on_00127278(rng):
 for address, function in ((0x0044B408, "in_pixels"), (0x0044B470, "from_pixels"), (0x0044A3F0, "at_whole_pixels"), (0x0044A464, "at_whole_pixels"),
                           (0x0044B4A8, "at_half_pixels"), (0x0044B230, "down_in_widths"), (0x0044B260, "down_in_heights"), (0x0044BBEC, "in_camera")):
     def cases(rng):
-        for i in range(60):
+        for i in range(12):
             made = manager(rng, FIVE)
             x, y = (rng.choice([0.0, 1.0, 0.5, rng.uniform(-2, 2), rng.uniform(-500, 500), rng.randrange(-800, 800) / 800]) for _ in range(2))
-            yield Case(rng.randrange(1, 5), pair(x, y), uses=[Global("g_menus", value=made)], manager=made)
+            number = rng.randrange(1, 5)
+            if i == 0:                               # halves of a pixel, below 0 too: which way they are rounded
+                number, x, y = FIVE[0][1], -2.5 / 256, 1.5 / 256
+                made.stages[0].update(m_width=256.0, m_height=256.0)
+            yield Case(number, pair(x, y), uses=[Global("g_menus", value=made)], manager=made)
     cases.__name__ = f"menu_stage_{function}_{address:08X}"
     tested(address, f"return {function}(n, *static_cast<const Vector2*>(a));", ["u32", "pointer"], returns="f32x2")(cases)

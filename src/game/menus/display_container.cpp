@@ -4,6 +4,7 @@
 #include <string_view>
 
 #include "game/menus/menu_calls.h"
+#include "game/menus/widget_requests.h"
 #include "game/reflection/declare.h"
 
 namespace msr::game {

@@ -129,6 +129,7 @@ class CDisplayObject : public CTypedObject {
     void shake(const String& curve, float strength, float seconds);   // @ 0x004A82B0
 
     void set_parent(CDisplayObjectContainer* parent);    // @ 0x001AFD04
+    bool has_effect_going();                             // @ 0x0019E0E4
     void take_apart();                                   // before it is deleted. @ 0x0014FFCC
 
     // Notes that it has to be drawn anew.

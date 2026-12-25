@@ -35,6 +35,13 @@ Most lists are made with a step of 10 and may grow on access (0x1287E4). Some ar
   I followed the three of 0x1F905C, which are filled through `resize` alone (0x1F8800). For 98 more places that
   look like a list being made, the search couldn't read the step.
 
+## Sorting
+
+`src/game/base/sort.h`. The original sorts with its C++ library's sort: parts are divided around the middle one of three (0x15B46C), a part that has been
+divided too often is sorted as a heap, and runs of 16 or fewer are put in place one by one at the end (0x15B37C). Things that count as equal don't keep the
+order they came in, and don't always end up the same way either, so ours takes the same steps. Two widgets with one order number show it: which is drawn on top
+follows from this sort alone. The compiled code is one copy per type; ported from the one for widgets, the only one looked at.
+
 ## Where it is in the original
 
 The compiler made each function anew for each type of element, and in many more places put the code inline.

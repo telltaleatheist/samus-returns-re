@@ -23,19 +23,10 @@ struct SceneCamera;
 class SpriteItem;
 struct TouchShape;
 
-// Puts it on the list of widgets to draw anew, and notes that in the widget (+0xEF). 0x001C9F88
-void redraw_later(CDisplayObject& widget);
-// The order of the widgets has to be worked out again. 0x001C9F7C
-void sort_widgets();
-
 // The list of the widgets that can have the focus, in the order of their focus numbers.
 void add_to_focus_list(CDisplayObject& widget);        // 0x001C9DDC
 void take_from_focus_list(CDisplayObject& widget);     // 0x00169CF0, which takes the focus from it too
 void focus_number_changed(CDisplayObject& widget);     // 0x0044A53C
-
-// Takes it out of its parent and deletes it, or puts that off when it is on the redraw list and the manager is at work on
-// it. 0x0018C774; ours always does it at once
-void delete_widget(CDisplayObject& widget);
 
 // Tells the widget and its parents. 0x0018E2B8, 0x0018C52C, 0x0018E3D4
 void send_event(CDisplayObject& widget, EventKind kind);
@@ -54,6 +45,11 @@ Vector2 lower_screen();
 
 // The size of a pass's part of the screen in pixels, from the scene; left alone past the last pass.
 void pass_size(int32_t pass, int32_t& width, int32_t& height);
+
+// The input of a step of the menus: the pad's and the touch screen's, as events for the widgets. It sets the manager's sticks.
+void take_menu_input(float seconds);                               // 0x001381B0
+// Whether the game is being saved. The state of the save data object (*0x0076F258) is 1 then.
+bool save_is_going_on();                                           // 0x001348F0
 
 // What a stage asks of the scene that isn't ported: what its pass shows, and the camera it is seen by.
 void empty_pass(int32_t pass);                                     // 0x00175A28

@@ -6,6 +6,7 @@
 #include "crt/arm_float.h"
 #include "game/menus/display_container.h"
 #include "game/menus/menu_calls.h"
+#include "game/menus/widget_requests.h"
 #include "game/reflection/declare.h"
 
 namespace msr::game {
@@ -259,6 +260,12 @@ void CDisplayObject::set_parent(CDisplayObjectContainer* parent) {
     bring_up_to_date();
     if (is_on_and_in_tree()) send_event(*this, EventKind::kEntered);
     v24();
+}
+
+bool CDisplayObject::has_effect_going() {
+    for (uint32_t i = 0; i < m_effect_count; ++i)
+        if (!effect_at(i)->is_over()) return true;
+    return false;
 }
 
 void CDisplayObject::take_apart() {

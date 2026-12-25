@@ -8,6 +8,7 @@
 #include "game/math/interpolate.h"
 #include "game/menus/display_object.h"
 #include "game/menus/menu_calls.h"
+#include "game/menus/widget_requests.h"
 
 namespace msr::game {
 

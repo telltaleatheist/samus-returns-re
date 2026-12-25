@@ -90,6 +90,7 @@ class CTypedObject {
 
 // What an object and the pointers to it share, until the last of them lets go.
 struct Link {
+    static constexpr uint32_t k3dsSize = 0xC;
     // +0x00 not kept, 4 bytes: its vtable, 0x006E6DC4
     int32_t users;          // +0x04
     CTypedObject* object;   // +0x08, null once it is gone
@@ -98,9 +99,11 @@ struct Link {
 // A pointer to an object that may go away in the meantime: then it is null.
 class ObjectRef {
  public:
-    explicit ObjectRef(CTypedObject* object);
-    ObjectRef(const ObjectRef&) = delete;
-    ObjectRef& operator=(const ObjectRef&) = delete;
+    static constexpr uint32_t k3dsSize = 4;
+    ObjectRef() = default;
+    explicit ObjectRef(CTypedObject* object);           // 0x0017CD88 makes the link, 0x0015B324
+    ObjectRef(const ObjectRef& other);                  // inline at 0x00141300
+    ObjectRef& operator=(const ObjectRef& other);       // @ 0x0017DD58
     ~ObjectRef() { clear(); }
     void clear();
     CTypedObject* get() const { return link_ ? link_->object : nullptr; }

@@ -27,7 +27,7 @@ One object, at `*0x76F32C` (made at 0x111784, started at 0x111428). It keeps:
 | +0x00, +0x04, +0x08 | the five stages (section 4), 0x3C bytes each; their names; how many (0x44C880) |
 | +0x1C | the root container, "Root" |
 | +0x24, +0x3C | the list of widgets being drawn anew, and the one being filled |
-| +0x78 | the timed work that widgets ask for (0x13AD90) |
+| +0x70 | the bindings, which hand a value to a widget every so often (0x13AD90) |
 | +0x88 | the loaded fonts, one table per stage number (0x44C79C) |
 | +0x164 | the fonts' names (0x44C3A8) |
 | +0x190 | the tables of symbols (0x44A0FC) |
@@ -39,7 +39,8 @@ One object, at `*0x76F32C` (made at 0x111784, started at 0x111428). It keeps:
 2. tells the scripts when the input device changed
 3. the input (0x1381B0, section 5), unless a cutscene or a change of screen holds it
 4. the timed work
-5. takes the list of widgets to draw anew, sorts it by depth (+0xDC, +0xD8) and calls each one's redraw (+0x2C)
+5. numbers the tree anew, if something asked for it (+0x6C)
+6. takes the list of widgets to draw anew, sorts it by depth (+0xDC, +0xD8) and calls each one's step (+0x28); section 9, "The manager"
 
 A widget enters that list through 0x1C9F88, once, however many of its properties changed. The widgets' own step (+0x28) runs down the tree from the root.
 
@@ -261,6 +262,24 @@ made-up widgets.
 - A path such as `Box.One` is followed name by name (0x4F0458). An empty one gives the widget itself.
 - A widget doesn't notice when it is deleted without being taken apart (0x14FFCC): its effects are left over.
 
+### The manager
+
+`menu_manager` and `binding`. Compared in `tests/menus/test_manager.py`.
+
+- **Its step** (0x126DE4) hears no input while the game is being saved, another mode has been asked for, or +0xE60 is set, unless the menus themselves pause the
+  game (+0xEE0, +0xEE1). The scripts are never told of another input device: the pad's name is always the empty one (0x5CCCE4), as the manager's own is.
+- **Drawing anew** (0x13A11C) goes from the highest order number to the lowest, that is from the back to the front. A widget asked for in the meantime is taken in the next round of the
+  same step, sorted among those that are new. One stays on the list for the next step if it still needs it (+0xEC), is of the kind that always does (+0xF0), or has an
+  effect that isn't over.
+- **Two widgets can have the same order number**: a script can give it, and one that is made during the step has 0 until the tree is numbered again. Then the order is what the
+  library's sort leaves (docs/lists.md, "Sorting").
+- **Deleting** (0x18C774) is put off for a widget that is on the list while the manager works through it: it stays in its parent until the end of the step, and is only noted by a
+  pointer that knows when it is gone. So the walk of 0x4F0EDC goes on over such a child, and stops at the first one that does go at once.
+  The other way to empty a container (0x4F0814) waits for its children to go: for a container that isn't on the list itself but has a child there, it never ends. Whether the game ever does that: not checked.
+- **Bindings** (0x2470E4, `GUI.Bind`) hand a value from a component's messages or a blackboard to a widget's property or a script's function, every so many seconds. **No
+  script uses them**: none in the RomFS holds the words `Bind`, `Unbind` or `ForceRefreshBinding`. The list and its step are ported; the two sources, the two targets and what makes a
+  binding from a script's table are not (0x4EFE04, 0x4F3A90, 0x4F5D3C, 0x4F4178, 0x4A4F9C, 0x4A5408, 0x5067A4).
+
 ### The stages
 
 `stage`, and `menu_manager` for the list of them. Compared in `tests/menus/test_stages.py`.
@@ -275,6 +294,7 @@ made-up widgets.
 ### States
 
 A widget can have a state machine from a file at +0xCC. **It is left out**: 28 functions, 6.7 KB (0x4A4F90 to 0x4A54B4, 0x4EF444 to 0x4EFEB4, 0x4F34C4 to 0x4F42C0).
+Five of the functions in those ranges are the bindings' (0x4A4F9C, 0x4A5408, 0x4EFE04, 0x4F3A90, 0x4F4178; "The manager").
 None of them ran on the way to a file's own menu, and none of the 53 GUI scripts holds the word `SetState`. +0xCC is always null in ours, and then setting a
 state does nothing (0x4A892C). It leaves 0 in r0; the property `State` answers yes all the same (0x4A6F8C), and the other callers read don't look at it.
 
@@ -348,7 +368,7 @@ it on the script's stack itself and answers how many it put there.
 
 ### What the widgets ask the manager
 
-Declared in `menu_calls.h`. They do nothing yet, except that a deleted widget goes at once.
+The first three are the manager's, in `widget_requests.h`. The others are declared in `menu_calls.h` and do nothing yet.
 
 | call | behind it | the original |
 |---|---|---|

@@ -35,6 +35,18 @@ ObjectRef::ObjectRef(CTypedObject* object) {
     ++link_->users;
 }
 
+ObjectRef::ObjectRef(const ObjectRef& other) : link_(other.link_) {
+    if (link_) ++link_->users;
+}
+
+ObjectRef& ObjectRef::operator=(const ObjectRef& other) {
+    if (link_ == other.link_) return *this;
+    if (other.link_) ++other.link_->users;
+    let_go(link_);
+    link_ = other.link_;
+    return *this;
+}
+
 void ObjectRef::clear() { let_go(link_); }
 
 const CClass* CTypedObject::get_class() const { return &s_class; }

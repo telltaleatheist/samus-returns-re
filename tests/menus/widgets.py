@@ -23,7 +23,7 @@ class Fresh(Addition):
                 library.widget_has_no_handlers(ctypes.c_void_p(item.here))
 
 
-WIDGETS = ["msr::game::CDisplayObject", "msr::game::CDisplayObjectContainer", "msr::game::Listening", "msr::game::CSprite"]
+WIDGETS = [f"msr::game::{name}" for name in ("CDisplayObject", "CDisplayObjectContainer", "Listening", "CSprite", "TestWidget")]
 CONTAINER_VTABLE, CONTAINER_RECORD, MANAGER = 0x6E5548, 0x79C498, 0x76F32C
 
 
@@ -83,6 +83,7 @@ OURS = """
 #include "crt/arm_float.h"
 #include "game/menus/display_container.h"
 #include "game/menus/menu_calls.h"
+#include "game/menus/widget_requests.h"
 #include "game/reflection/declare.h"
 namespace msr::game {
 // vtable 0x07600800

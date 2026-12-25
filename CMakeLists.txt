@@ -159,6 +159,7 @@ add_library(msr_game STATIC
   src/game/menus/effects.cpp
   src/game/menus/event_handlers.cpp
   src/game/menus/menu_calls.cpp
+  src/game/menus/binding.cpp
   src/game/menus/menu_manager.cpp
   src/game/menus/placement.cpp
   src/game/menus/stage.cpp
@@ -262,9 +263,9 @@ target_link_libraries(script_log_test PRIVATE msr_platform)
 add_executable(list_test EXCLUDE_FROM_ALL tests/base/list_test.cpp)
 target_link_libraries(list_test PRIVATE msr_game)
 add_executable(effects_test EXCLUDE_FROM_ALL tests/menus/effects_test.cpp)
-target_link_libraries(effects_test PRIVATE msr_game)
+target_link_libraries(effects_test PRIVATE msr_data)
 add_executable(event_handlers_test EXCLUDE_FROM_ALL tests/menus/event_handlers_test.cpp)
-target_link_libraries(event_handlers_test PRIVATE msr_game)
+target_link_libraries(event_handlers_test PRIVATE msr_data)
 add_executable(step_pacer_test EXCLUDE_FROM_ALL tests/engine/step_pacer_test.cpp)
 target_link_libraries(step_pacer_test PRIVATE msr_clock)
 add_executable(loop_order_probe EXCLUDE_FROM_ALL tests/engine/loop_order_probe.cpp)

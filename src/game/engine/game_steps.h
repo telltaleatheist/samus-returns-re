@@ -34,7 +34,7 @@ bool free_camera_has_controls();               // 0x00144CE8 (0x001802CC for ING
 void step_free_camera(float delta);            // 0x0019B850
 bool menus_hide_pause_text();                  // 0x00126AEC
 void draw_pause_text();                        // 0x0012B860, "PAUSED"
-void step_menus(float delta);                  // 0x00126DE4
+void step_menus(float delta);                  // 0x00126DE4, once there is a manager (menus/menu_manager.h)
 void step_1218EC(float delta);                 // on +0x13D0
 void step_1255F8(float delta);
 void step_1211E8(float delta);
@@ -73,7 +73,7 @@ bool transition_camera_is_there();             // 0x00144CE8, 0x001826E8: the ca
 // The change of mode, and the modes.
 void tell_player_mode_changed(const String& previous, const String& next);   // 0x00156B64, on the player at +0xFC
 void choose_mode_sounds(int32_t number);       // the sound manager's +0x34, then 0x00159934
-bool menus_pause_game();                       // 0x0044A2FC
+bool menus_pause_game();                       // 0x0044A2FC, the same
 void skip_cutscene();                          // 0x002ED658
 void call_59CD00();                            // 0x0059CD00, on the cutscene that plays, with 0x118
 void set_menu_blur(float strength);            // 0x0013D93C, "BLUR_LEVEL"

@@ -2,10 +2,13 @@
 #pragma once
 #include <cstdint>
 
+#include "game/base/list.h"
 #include "game/base/pair_list.h"
 #include "game/input/input_listener.h"
 #include "game/math/vector2.h"
+#include "game/menus/binding.h"
 #include "game/menus/stage.h"
+#include "game/reflection/class.h"
 
 namespace msr::game {
 
@@ -25,6 +28,16 @@ class MenuManager {
     // Makes the root and the stages, listens for input, and runs the script that makes what every menu needs.
     void start();                                          // @ 0x00111428
 
+    // Once a step of the game: the input, the bindings, the order, and the widgets that asked to be drawn anew.
+    void step(float seconds);                              // @ 0x00126DE4
+    // Steps the widgets on the list, those behind first, until none asks for it any more. One that needs it again, or that has
+    // an effect going, stays for the next step.
+    void redraw(float seconds);                            // @ 0x0013A11C
+    void take_off_redraw_list(CDisplayObject& widget);     // @ 0x0014F300, from the list being filled if it is there
+    // The next step leaves out the input that has come.
+    void drop_input();                                     // @ 0x00449AE0
+    bool pauses_game() const { return m_pauses_game || m_pauses_game_too; }   // @ 0x0044A2FC
+
     MenuStage& add_stage(const StringId& name, int32_t number);   // @ 0x00127068
     MenuStage* stage(const StringId& name);                // @ 0x0044C880, null when there is none
     MenuStage* stage(int32_t number);                      // @ 0x0018C730, the first with that number
@@ -33,18 +46,31 @@ class MenuManager {
 
     PairList<StringId, MenuStage> m_stages{10};            // +0x00
     CDisplayObjectContainer* m_root = nullptr;             // +0x1C
-    // +0x20 not kept, 80 bytes: the widgets being drawn anew
-    // +0x70 not kept, 24 bytes: the timed work
+    bool m_is_redrawing = false;                           // +0x20
+    List<CDisplayObject*> m_redrawing{0x200};              // +0x24, being drawn anew
+    List<CDisplayObject*> m_to_redraw{0x200};              // +0x3C, added to the ones above before the next is
+    List<ObjectRef> m_to_delete{0x20};                     // +0x54
+    bool m_order_is_old = true;                            // +0x6C
+    BindingList m_bindings;                                // +0x70
     // +0x88 not kept, 376 bytes: fonts, their names and the symbols (game/text/fonts.h)
-    // +0x200 not kept, 48 bytes: the pictures by name
+    // +0x200 not kept, 48 bytes: a table; what of: not checked
     // +0x230 not kept, 152 bytes: the focus, and what is under a touch
     InputListener m_input;                                 // +0x2C8
-    // +0xE30 not kept, 56 bytes: the input of this step
+    bool m_drops_input = false;                            // +0xE30
+    Vector2 m_stick_before{0, 0};                          // +0xE34, of the step before
+    Vector2 m_stick{0, 0};                                 // +0xE3C, set by take_menu_input
+    // +0xE44 not kept, 4 bytes: 0x001381B0's
+    Vector2 m_second_stick_before{0, 0};                   // +0xE48
+    Vector2 m_second_stick{0, 0};                          // +0xE50
+    // +0xE58 not kept, 8 bytes: 0x001381B0's
+    bool m_hears_nothing = false;                          // +0xE60, unless the menus pause the game
     uint64_t m_back = kInputB;                             // +0xE68, the pad's from start() on
     uint64_t m_accept = kInputA;                           // +0xE70
     // +0xE78 not kept, 24 bytes: a list of texts
     Vector2 m_screen_scale{1, 1};                          // +0xE90, the upper screen's size by the 3DS's
-    // +0xE98 not kept, 80 bytes: the widget shown to the developers, and flags
+    // +0xE98 not kept, 72 bytes: the widget shown to the developers, and a list
+    bool m_pauses_game = false;                            // +0xEE0
+    bool m_pauses_game_too = false;                        // +0xEE1
 };
 
 extern MenuManager* g_menus;   // @ 0x0076F32C

@@ -1,10 +1,13 @@
 #include "game/menus/menu_manager.h"
 
 #include "crt/arm_float.h"
+#include "game/base/sort.h"
+#include "game/engine/game_object.h"
 #include "game/input/input_devices.h"
 #include "game/input/input_queue.h"
 #include "game/menus/display_container.h"
 #include "game/menus/menu_calls.h"
+#include "game/menus/widget_requests.h"
 #include "game/script/script_host.h"
 
 namespace msr::game {
@@ -12,6 +15,24 @@ namespace msr::game {
 using crt::canonical;
 
 MenuManager* g_menus;
+
+void redraw_later(CDisplayObject& widget) {
+    g_menus->m_to_redraw.append(&widget);
+    widget.m_is_on_redraw_list = true;
+}
+
+void sort_widgets() { g_menus->m_order_is_old = true; }
+
+void delete_widget(CDisplayObject& widget) {
+    if (g_menus->m_is_redrawing && widget.m_is_on_redraw_list) {
+        g_menus->m_to_delete.append(ObjectRef(&widget));
+        return;
+    }
+    if (widget.m_parent) widget.m_parent->remove(widget);
+    widget.take_apart();
+    if (widget.m_is_on_redraw_list) g_menus->take_off_redraw_list(widget);
+    delete &widget;
+}
 
 MenuManager::MenuManager() {
     m_input.m_inputs = 0x3F73FFB;
@@ -34,6 +55,62 @@ void MenuManager::start() {
     g_input_queue->listen(&m_input);
     screen_changed();
     script::g_script_host->load("gui/scripts/guimanager.lua", "GUIManager", true);
+}
+
+// The original also tells the scripts when another kind of pad is used, which can't happen: this one has an empty name.
+void MenuManager::step(float seconds) {
+    if (g_game->m_speed > 0) seconds = canonical(seconds / g_game->m_speed);
+    m_stick = m_second_stick = {0, 0};
+    if (!m_drops_input &&
+        (pauses_game() || (!m_hears_nothing && !save_is_going_on() && !*g_game->m_mode_asked_for.c_str())))
+        take_menu_input(seconds);
+    m_stick_before = m_stick;
+    m_second_stick_before = m_second_stick;
+    m_drops_input = false;
+    m_input.m_count = 0;
+    m_bindings.step(seconds);
+    if (m_order_is_old) {
+        int32_t next = 0;
+        m_root->take_place_in_order(next);
+        m_order_is_old = false;
+    }
+    redraw(seconds);
+}
+
+void MenuManager::redraw(float seconds) {
+    const auto place = [](const CDisplayObject* w) { return w->m_order == INT32_MAX ? w->m_order_in_tree : w->m_order; };
+    List<CDisplayObject*> done(0x400);   // docs/fixes.md
+    m_is_redrawing = true;
+    uint32_t next = 0;
+    do {
+        for (CDisplayObject* const widget : m_to_redraw) m_redrawing.append(widget);
+        m_to_redraw.clear();
+        sort(m_redrawing.begin() + next, m_redrawing.end(), [&](const CDisplayObject* a, const CDisplayObject* b) { return place(a) > place(b); });
+        for (const uint32_t count = m_redrawing.size(); next < count; ++next) {
+            CDisplayObject* const widget = m_redrawing[next];
+            widget->step(seconds);
+            if (widget->mF0 || widget->m_needs_redraw) continue;
+            if (widget->on_stage().m_enabled && widget->has_effect_going()) continue;
+            if (widget->m_is_on_redraw_list && m_to_redraw.find(widget) == m_to_redraw.end()) done.append(widget);
+        }
+        next = m_redrawing.size();
+    } while (!m_to_redraw.empty());
+    m_is_redrawing = false;
+    for (CDisplayObject* const widget : done) take_off_redraw_list(*widget);
+    for (uint32_t i = 0; i < m_to_delete.size(); ++i)
+        if (CTypedObject* const widget = m_to_delete[i].get()) delete_widget(static_cast<CDisplayObject&>(*widget));
+    m_to_delete.clear();
+}
+
+void MenuManager::take_off_redraw_list(CDisplayObject& widget) {
+    List<CDisplayObject*>& list = m_to_redraw.find(&widget) == m_to_redraw.end() ? m_redrawing : m_to_redraw;
+    list.remove(&widget);
+    widget.m_is_on_redraw_list = false;
+}
+
+void MenuManager::drop_input() {
+    m_input.m_count = 0;
+    m_drops_input = true;
 }
 
 MenuStage& MenuManager::add_stage(const StringId& name, int32_t number) {
