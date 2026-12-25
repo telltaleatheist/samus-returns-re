@@ -4,6 +4,11 @@
 
 namespace msr::gfx {
 
+SettingsRenderer::~SettingsRenderer() {
+    for (const auto& [key, texture] : textures_)
+        card_->forget_texture(texture);
+}
+
 void SettingsRenderer::read_as_picture(const void* texels, GraphicsCard::Picture picture) {
     if (picture < 0)
         pictures_.erase(texels);

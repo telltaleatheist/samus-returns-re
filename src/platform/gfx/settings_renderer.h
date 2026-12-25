@@ -19,6 +19,9 @@ public:
     static constexpr int kAcross = 240, kTopLength = 400, kBottomLength = 320;
 
     explicit SettingsRenderer(GraphicsCard* card) : card_(card) {}
+    ~SettingsRenderer() override;   // before the card goes: it lets go of the textures that it made there
+    SettingsRenderer(const SettingsRenderer&) = delete;
+    SettingsRenderer& operator=(const SettingsRenderer&) = delete;
 
     // Every draw goes there, or each screen's to its own.
     void draw_in(GraphicsCard::Picture picture) { top_ = touch_ = picture; }

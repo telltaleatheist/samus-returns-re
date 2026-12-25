@@ -106,9 +106,7 @@ bool GraphicsCard::start() {
 GraphicsCard::~GraphicsCard() {
     if (!device_)
         return;
-    if (commands_)
-        SDL_SubmitGPUCommandBuffer(commands_);
-    SDL_WaitForGPUIdle(device_);
+    finish();
     for (const PipelineKept& p : pipelines_)
         SDL_ReleaseGPUGraphicsPipeline(device_, p.pipe);
     for (const LookKept& l : looks_)
@@ -137,13 +135,40 @@ bool GraphicsCard::fail(const char* what) {
 
 const char* GraphicsCard::api() const { return SDL_GetGPUDeviceDriver(device_); }
 
+// SDL sees that work is done only as more is submitted, and by its fence. So a fence is let go after that, not at once: SDL would give it to
+// the new work, take the old for unfinished from then on, and never get its buffers back (3.4.12, Metal).
+bool GraphicsCard::submit() {
+    if (!commands_)
+        return true;
+    size_t done = 0;
+    for (; at_work_.size() - done >= kMostAtWork; ++done)
+        if (!SDL_WaitForGPUFences(device_, true, &at_work_[done], 1))
+            fail("the graphics card did not finish its work");
+    SDL_GPUFence* const fence = SDL_SubmitGPUCommandBufferAndAcquireFence(std::exchange(commands_, nullptr));
+    for (; done; --done) {
+        SDL_ReleaseGPUFence(device_, at_work_.front());
+        at_work_.pop_front();
+    }
+    if (!fence)
+        return fail("the graphics card did not take its work");
+    at_work_.push_back(fence);
+    return true;
+}
+
+bool GraphicsCard::finish() {
+    const bool taken = submit(), idle = SDL_WaitForGPUIdle(device_);
+    for (; !at_work_.empty(); at_work_.pop_front())
+        SDL_ReleaseGPUFence(device_, at_work_.front());
+    return taken && (idle || fail("the graphics card did not finish its work"));
+}
+
 // Asked for once at the start of each piece of work, so what waits is whole here and can go.
 SDL_GPUCommandBuffer* GraphicsCard::commands() {
-    if (commands_ && waiting_ >= kMostWaiting && !SDL_SubmitGPUCommandBuffer(std::exchange(commands_, nullptr)))
-        fail("the graphics card did not take its work");
+    if (waiting_ >= kMostWaiting || vertex_bytes_ >= kMostVertexBytes)
+        submit();
     if (!commands_) {
         commands_ = SDL_AcquireGPUCommandBuffer(device_);
-        waiting_ = 0;
+        waiting_ = vertex_bytes_ = 0;
         if (!commands_)
             fail("no command buffer");
     }
@@ -318,30 +343,38 @@ SDL_GPUSampler* GraphicsCard::sampler(const Look& look) {
     return made;
 }
 
-// The vertices sent ahead of the draw that uses them. Both buffers are written as SDL's next one each time, so an earlier draw keeps its own.
-bool GraphicsCard::upload(const std::vector<ShaderVertex>& vertices) {
+// The vertices sent ahead of the draw that uses them, behind those of the draws before. Only when the buffers are full does SDL give its next
+// ones, whole new ones while the card is still to read the others: asked for each draw, they were 20 times what the vertices need.
+bool GraphicsCard::upload(const std::vector<ShaderVertex>& vertices, uint32_t* start) {
     const uint32_t bytes = uint32_t(vertices.size() * sizeof(ShaderVertex));
     if (bytes > vertices_size_) {
         SDL_ReleaseGPUBuffer(device_, vertices_);
         SDL_ReleaseGPUTransferBuffer(device_, vertices_up_);
-        vertices_size_ = std::max<uint32_t>(bytes, 0x10000);
+        vertices_size_ = std::max<uint32_t>(bytes, 4u << 20);
+        vertices_used_ = 0;
         const SDL_GPUBufferCreateInfo b = {SDL_GPU_BUFFERUSAGE_VERTEX, vertices_size_, 0};
         const SDL_GPUTransferBufferCreateInfo u = {SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD, vertices_size_, 0};
         vertices_ = SDL_CreateGPUBuffer(device_, &b);
         vertices_up_ = SDL_CreateGPUTransferBuffer(device_, &u);
     }
-    void* const at = vertices_ && vertices_up_ ? SDL_MapGPUTransferBuffer(device_, vertices_up_, true) : nullptr;
+    if (bytes > vertices_size_ - vertices_used_)
+        vertices_used_ = 0;
+    const bool next = vertices_used_ == 0;
+    void* const at = vertices_ && vertices_up_ ? SDL_MapGPUTransferBuffer(device_, vertices_up_, next) : nullptr;
     if (!at) {
         vertices_size_ = 0;
         return fail("no room for the vertices");
     }
-    std::memcpy(at, vertices.data(), bytes);
+    std::memcpy(static_cast<uint8_t*>(at) + vertices_used_, vertices.data(), bytes);
     SDL_UnmapGPUTransferBuffer(device_, vertices_up_);
     SDL_GPUCopyPass* const pass = SDL_BeginGPUCopyPass(commands_);
-    const SDL_GPUTransferBufferLocation from = {vertices_up_, 0};
-    const SDL_GPUBufferRegion to = {vertices_, 0, bytes};
-    SDL_UploadToGPUBuffer(pass, &from, &to, true);
+    const SDL_GPUTransferBufferLocation from = {vertices_up_, vertices_used_};
+    const SDL_GPUBufferRegion to = {vertices_, vertices_used_, bytes};
+    SDL_UploadToGPUBuffer(pass, &from, &to, next);
     SDL_EndGPUCopyPass(pass);
+    *start = vertices_used_;
+    vertices_used_ += bytes;
+    vertex_bytes_ += bytes;
     return true;
 }
 
@@ -362,7 +395,8 @@ bool GraphicsCard::draw(Picture in, const ShaderDraw& what, const Source (&sourc
         }
     }
     SDL_GPUGraphicsPipeline* const pipe = pipeline(what.program, what.by_distance, what.rules);
-    if (!pipe || !commands() || !upload(what.vertices))
+    uint32_t start = 0;
+    if (!pipe || !commands() || !upload(what.vertices, &start))
         return false;
     SDL_GPUColorTargetInfo color = {};
     color.texture = p.color;
@@ -375,7 +409,7 @@ bool GraphicsCard::draw(Picture in, const ShaderDraw& what, const Source (&sourc
     SDL_GPURenderPass* const pass = SDL_BeginGPURenderPass(commands_, &color, 1, &depth);
     if (!pass)
         return fail("nothing could be drawn");
-    const SDL_GPUBufferBinding buffer = {vertices_, 0};
+    const SDL_GPUBufferBinding buffer = {vertices_, start};
     const SDL_Rect whole = {0, 0, p.width, p.height};
     SDL_BindGPUGraphicsPipeline(pass, pipe);
     SDL_BindGPUVertexBuffers(pass, 0, &buffer, 1);
@@ -423,8 +457,7 @@ bool GraphicsCard::read(Picture picture, Image* out) {
     const SDL_GPUTextureTransferInfo to = {down, 0, uint32_t(p.width), uint32_t(p.height)};
     SDL_DownloadFromGPUTexture(pass, &from, &to);
     SDL_EndGPUCopyPass(pass);
-    SDL_GPUFence* fence = SDL_SubmitGPUCommandBufferAndAcquireFence(std::exchange(commands_, nullptr));
-    const void* const at = fence && SDL_WaitForGPUFences(device_, true, &fence, 1) ? SDL_MapGPUTransferBuffer(device_, down, false) : nullptr;
+    const void* const at = finish() ? SDL_MapGPUTransferBuffer(device_, down, false) : nullptr;
     if (at) {
         out->width = p.width;
         out->height = p.height;
@@ -433,8 +466,6 @@ bool GraphicsCard::read(Picture picture, Image* out) {
     } else {
         fail("a picture could not be read");
     }
-    if (fence)
-        SDL_ReleaseGPUFence(device_, fence);
     SDL_ReleaseGPUTransferBuffer(device_, down);
     return at != nullptr;
 }
@@ -470,9 +501,7 @@ bool GraphicsCard::show(Picture picture) {
         blit.filter = SDL_GPU_FILTER_LINEAR;
         SDL_BlitGPUTexture(commands_, &blit);
     }
-    if (!SDL_SubmitGPUCommandBuffer(std::exchange(commands_, nullptr)))
-        return fail("the graphics card did not take its work");
-    return shown != nullptr;
+    return submit() && shown != nullptr;
 }
 
 }  // namespace msr::gfx

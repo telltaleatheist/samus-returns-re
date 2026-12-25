@@ -9,6 +9,10 @@
 #include <functional>
 #include <random>
 
+#ifdef __APPLE__
+#include <mach/mach.h>
+#endif
+
 #include "check.h"
 #include "platform/gfx/draw_rules.h"
 #include "platform/gfx/texture_decoder.h"
@@ -566,6 +570,46 @@ void never_shown() {
     same("never shown: waiting after a picture was read", (long long)card->waiting(), 0);
 }
 
+// What the system counts as this program's memory, that on the graphics card too, in MB. 0 where it can't be asked.
+long long footprint() {
+#ifdef __APPLE__
+    task_vm_info_data_t info;
+    mach_msg_type_number_t size = TASK_VM_INFO_COUNT;
+    if (task_info(mach_task_self(), TASK_VM_INFO, reinterpret_cast<task_info_t>(&info), &size) == KERN_SUCCESS) return (long long)(info.phys_footprint >> 20);
+#endif
+    return 0;
+}
+
+// Draws of many vertices, more together than the buffer they share holds: each column of the picture keeps its own color, and picture after picture is
+// drawn and read in no more memory than the first few took. Each is one piece of work for the card, as a level's picture is.
+void many_vertices() {
+    constexpr int kColumns = 64, kPictures = 30, kSettled = 6;
+    const GraphicsCard::Picture picture = card->make_picture(kColumns, 8);
+    long long settled = 0;
+    for (int n = 0; n < kPictures; ++n) {
+        SettingsRenderer renderer(card);
+        renderer.draw_in(picture);
+        const auto shade = [n](int column) { return uint8_t(3 * column + n); };
+        for (int column = 0; column < kColumns; ++column) {
+            DrawSettings s = plain_settings(kColumns, 8);
+            s.viewport = {uint32_t(column), 0, 1, 8};
+            const float gray = float(shade(column)) / 255;
+            Quad quad({gray, gray, gray, 1});
+            const Draw once = quad.draw(s);
+            std::vector<uint8_t> again;
+            for (int i = 0; i < 400; ++i) again.insert(again.end(), static_cast<const uint8_t*>(once.indices), static_cast<const uint8_t*>(once.indices) + once.count);
+            renderer.draw(s, {again.data(), uint32_t(again.size()), false});
+        }
+        same("many vertices: failed", (long long)renderer.failed(), 0);
+        const Image got = read(picture);
+        for (int column = 0; column < kColumns; ++column) expect("many vertices", n, got, column, 4, {shade(column), shade(column), shade(column), 255}, 0);
+        if (n + 1 == kSettled) settled = footprint();
+    }
+    const long long more = footprint() - settled;
+    std::printf("many vertices: %lld MB after %d pictures, %lld more after %d\n", settled, kSettled, more, kPictures);
+    CHECK(more < 100);
+}
+
 // Each pixel's depth looks up the share of its own color that it keeps; the rest is the fog's. The alpha stays.
 void fogged() {
     SettingsRenderer renderer(card);
@@ -752,6 +796,7 @@ int main(int count, char** arguments) {
         return 1;
     }
     card = opened.get();
+    many_vertices();   // first: what the others leave would hide its own
     colors_mixed();
     textures_looked_up();
     smaller_sizes();

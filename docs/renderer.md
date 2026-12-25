@@ -41,9 +41,23 @@ On a computer too slow for that, every third step's picture is shown (docs/main-
 
 `open(false, ...)` makes no window; `read` gives the same picture either way. `msr_native --frames 60 --picture last.png` saves it. **Not checked:** the window itself. No test opens one.
 
-The card is given its work when a picture is shown or read, and at the latest when 1,024 pieces of it wait (`GraphicsCard::kMostWaiting`). Without a window nothing is shown, and a game that is
+The card is given its work when a picture is shown or read, and at the latest when 256 pieces of it wait (`GraphicsCard::kMostWaiting`). Without a window nothing is shown, and a game that is
 behind shows only some of its steps. Before that limit all frames of `--picture` waited for the end as one: from the title's 535th frame (26,772 draws, Metal) the card did none of them, both screens
 were black, and SDL reported no error.
+
+## Memory
+
+What waits for the card takes memory until the card is done with it, so three things keep it small. Measured on a Mac (Metal, SDL 3.4.12):
+
+- **The vertices of many draws share a buffer**, 4 MB or as large as the largest draw, one behind the other. Before, SDL was asked for its next buffer at every draw, and it has none free until the
+  whole work is done: 900 draws of the title with 144 MB of vertices took 2,934 MB.
+- **At most two pieces of submitted work are out** (`kMostAtWork`), and one goes off when 256 draws, clears and the like or 32 MB of vertices wait. Without a window nothing else slows the program down.
+  Metal itself keeps about half a megabyte for each of those pieces, whatever is drawn.
+- **SDL's fences are let go only after the next submission.** SDL looks for finished work when more is submitted, by its fence. A fence that is let go right after waiting for it goes to that new work and
+  counts as not done again, so the old work is never found finished and its buffers are never used again: every picture read back cost all that it was drawn with.
+
+So `samus_in_play_probe` with its 261 pictures needs 261 MB at most, and `msr_native` without a window 422 MB, the same from the first second to the last. Before, both passed 5 GB within seconds.
+A `SettingsRenderer` lets go of its textures when it goes. Not measured: Vulkan and Direct3D.
 
 ## Textures
 

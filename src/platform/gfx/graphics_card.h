@@ -6,6 +6,7 @@
 #include <SDL3/SDL.h>
 
 #include <cstdint>
+#include <deque>
 #include <memory>
 #include <string>
 #include <vector>
@@ -82,7 +83,11 @@ public:
     const std::string& problem() const { return problem_; }
     // Pieces of work that the card hasn't been given yet. It gets them when a picture is shown or read, and at the latest when so many
     // wait: too much at once is lost without an error (docs/renderer.md, "The window").
-    static constexpr uint32_t kMostWaiting = 1024;
+    static constexpr uint32_t kMostWaiting = 256;
+    // The same for the vertices that wait with them, and how many times the card may still be at such work while more is made ready: so what
+    // is drawn faster than the card draws it takes no more and more memory (docs/renderer.md, "Memory").
+    static constexpr uint32_t kMostVertexBytes = 32u << 20;
+    static constexpr size_t kMostAtWork = 2;
     uint32_t waiting() const { return commands_ ? waiting_ : 0; }
     size_t pipelines() const { return pipelines_.size(); }   // one for each program and set of rules drawn with
 
@@ -106,22 +111,26 @@ private:
     bool start();
     bool fail(const char* what);   // problem() from SDL's error; false
     SDL_GPUCommandBuffer* commands();
+    bool submit();                 // what waits, once the card is at no more than kMostAtWork
+    bool finish();                 // submit(), and wait until all is done
     SDL_GPUShader* make_shader(const char* name, bool vertex, uint32_t samplers);
     SDL_GPUTexture* make(SDL_GPUTextureFormat format, SDL_GPUTextureUsageFlags usage, int width, int height, int sizes = 1);
     SDL_GPUGraphicsPipeline* pipeline(Program program, bool by_distance, const PixelRules& rules);
     SDL_GPUSampler* sampler(const Look& look);
-    bool upload(const std::vector<ShaderVertex>& vertices);
+    bool upload(const std::vector<ShaderVertex>& vertices, uint32_t* start);   // where they lie in `vertices_`
 
     SDL_GPUDevice* device_ = nullptr;
     SDL_Window* window_ = nullptr;
     SDL_GPUCommandBuffer* commands_ = nullptr;
     uint32_t waiting_ = 0;
+    uint32_t vertex_bytes_ = 0;               // of what waits
+    std::deque<SDL_GPUFence*> at_work_;       // of what the card was given, the oldest first
     SDL_GPUTextureFormat depth_format_ = SDL_GPU_TEXTUREFORMAT_INVALID;
     SDL_GPUShader* programs_[size_t(Program::kCount)] = {};
     SDL_GPUShader *color_ = nullptr, *color_by_distance_ = nullptr;
     SDL_GPUBuffer* vertices_ = nullptr;
     SDL_GPUTransferBuffer* vertices_up_ = nullptr;
-    uint32_t vertices_size_ = 0;
+    uint32_t vertices_size_ = 0, vertices_used_ = 0;   // in bytes. The draws lie one after another in both buffers
     std::vector<PictureParts> pictures_;
     std::vector<SDL_GPUTexture*> textures_;   // null: let go
     std::vector<PipelineKept> pipelines_;

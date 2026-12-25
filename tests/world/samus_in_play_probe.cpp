@@ -118,7 +118,7 @@ void save(uint32_t frame, bool with_top = false) {
     static gfx::GraphicsCard::Failure failure;
     static const auto card = gfx::GraphicsCard::open(&failure, true);
     if (!card) return check(false, "the graphics card opens");
-    gfx::GraphicsCard::Picture picture = card->make_picture(kAcross, kLength);
+    static const gfx::GraphicsCard::Picture picture = card->make_picture(kAcross, kLength);
     {
         gfx::SettingsRenderer renderer(card.get());
         renderer.draw_in(picture);
