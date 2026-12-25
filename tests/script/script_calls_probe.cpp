@@ -232,6 +232,11 @@ int main() {
             };
             host = std::make_unique<ScriptHost>(read_file);
             menus = std::make_unique<game::MenuManager>(read_file);
+            game::MenuStage& stage = menus->m_stages.append(StringId("here"), game::MenuStage());
+            stage.m_number = 3;
+            stage.m_pixel_width = 0.0025f;
+            stage.m_pixel_height = 0.004f;
+            menus->m_screen_scale = {1.0f, 1.5f};
             game::g_menus = menus.get();
             g_script_host = host.get();
             delayed = std::make_unique<DelayedCalls>();
@@ -302,7 +307,7 @@ int main() {
             for (const auto* one = sheets.m_sheets.first(); one; one = one->next) {
                 std::printf("sheet %s %u %u\n", one->name.c_str(), one->value->m_width, one->value->m_height);
                 for (const auto* item = one->value->m_items.first(); item; item = item->next) {
-                    std::printf("item %s on %s", item->name.c_str(), item->value->m_sheet->m_name.c_str());
+                    std::printf("item %s on %s", item->name.c_str(), item->value->m_sheet->m_is_gone ? "a gone one" : item->value->m_sheet->m_name.c_str());
                     for (const game::SpriteFrame& f : item->value->m_frames)
                         std::printf(" %08x %08x %08x %08x %08x", bits(f.u), bits(f.v), bits(f.width), bits(f.height), bits(f.angle));
                     std::printf("\n");

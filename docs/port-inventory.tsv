@@ -2022,7 +2022,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0014F5AC	2212	448			gui	weak	related code 0.61, strength 1.4: callers, neighbors			
 0014FE50	56	4			unknown	none	no evidence			
 0014FE88	12	4	returns constant	951	gui	high	file 951: reads its variable 0079C948			
-0014FE94	312	8			gui	likely	related code 0.90, strength 2.4: neighbors, callers			
+0014FE94	312	8			gui	likely	related code 0.90, strength 2.4: neighbors, callers	src/game/menus/sprite_sheet.cpp	script_calls	
 0014FFCC	232	4			gui	likely	related code 0.87, strength 2.7: neighbors, callers	src/game/menus/display_object.cpp	widget_take_apart_0014FFCC	
 001500B4	296	4			gui	likely	related code 1.00, strength 2.8: callers, neighbors	src/game/menus/event_handlers.cpp	event_handlers_during_an_event	
 001501DC	12	4	returns constant	818	gui	high	file 818: reads its variable 00795B34			
@@ -5457,7 +5457,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00230A80	148	12			lua	high	in the script function table 006C6B3C	src/game/script/blackboard_functions.cpp exists_props	script_calls	
 00230B14	552	16			lua	high	in the script function table 006C7E18			
 00230D3C	652	28			lua	high	in the script function table 006C7E18	src/game/script/gui_functions.cpp add_sprite_sheet_item	script_calls	
-00230FC8	124	12			lua	high	in the script function table 006C7E18			
+00230FC8	124	12			lua	high	in the script function table 006C7E18	src/game/script/gui_functions.cpp	script_calls	
 00231044	216	28			lua	high	in the script function table 006C7E18			
 0023111C	172	16			lua	high	in the script function table 006C7E18			
 002311C8	8				lua	high	in the script function table 006C7E18	src/game/script/natives_gui.cpp	script_calls	
@@ -5654,7 +5654,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023B0E8	128	8			lua	high	in the script function table 006C6BE8			
 0023B168	1292	40			lua	high	in the script function table 006C80F0	src/game/script/blackboard_functions.cpp get_prop	script_calls	
 0023B674	2072	16			lua	high	in the script function table 006C80F0	src/game/script/blackboard_functions.cpp set_prop	script_calls	
-0023BE8C	676	24			lua	high	in the script function table 006C7E18			
+0023BE8C	676	24			lua	high	in the script function table 006C7E18	src/game/script/gui_functions.cpp	script_calls	
 0023C130	88	8			lua	high	in the script function table 006C7E18			
 0023C188	88	16			lua	high	in the script function table 006C7E18			
 0023C1E0	740	52			lua	high	in the script function table 006C7E18	src/game/script/gui_functions.cpp set_sprite_sheet_item_alias	script_calls	
@@ -14910,7 +14910,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0044A53C	80				gui	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/menus/focus.cpp	menu_focus_number_changed_0044A53C	
 0044A58C	624	4			gui	weak	related code 0.78, strength 3.3: callers, neighbors, shared data	src/game/menus/sprite_sheet.cpp SpriteSheets::add_item	script_calls	
 0044A7FC	264	12			gui	weak	related code 0.61, strength 2.2: neighbors, callers	src/game/menus/compositions.cpp	script_calls	
-0044A904	2348	4			gui	likely	related code 0.86, strength 2.6: callers			
+0044A904	2348	4			gui	likely	related code 0.86, strength 2.6: callers	src/game/menus/sprite_sheet.cpp	script_calls	
 0044B230	48	4			gui	likely	related code 1.00, strength 2.6: callers	src/game/menus/stage.cpp	menu_stage_down_in_widths_0044B230	
 0044B260	48	4			gui	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/menus/stage.cpp	menu_stage_down_in_heights_0044B260	
 0044B290	312	4			gui	weak	related code 0.65, strength 2.1: callers, neighbors	src/game/menus/menu_manager.cpp	menu_make_widget_0044B290	

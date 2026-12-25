@@ -434,7 +434,11 @@ first through its slot +0x3C, so that a sprite can let go of it. An item of the 
 **Checked:** made-up calls against the original's own functions, every number the same (`script_calls`). The ten scripts of sheets on the cartridge give both the
 same 30 sheets and 431 items, up to ten frames each, with no error. They ask for 432: one item is named twice on one sheet, and the second is refused.
 
-**Not ported:** taking a whole sheet away (`DestroySpriteSheet`, 0x44A904). **Not checked:** what the heap is for that some screens give with an item (+0x30).
+`DestroySpriteSheet` (0x230FC8, 0x44A904) takes a whole sheet away with its pictures. A picture goes out of the table of all only when the one of that name there
+points to this sheet, so one that was made from another sheet's (`InitFromSpriteSheetItemFrame0`) keeps its name there, and an alias of a picture of this sheet
+loses its name and stays on `[ALIAS]`. The original then has pointers to what it freed; ours keeps those pictures and sheets while something points to them
+([fixes.md](fixes.md)). `GetSpriteSheetItemProps` (0x23BE8C) takes a picture's and a stage's name and answers `ScaleX` and `ScaleY`, the size of the picture's first
+frame in parts of the stage. All sheets go in 0x139BA0 (`remove_all`), which ours doesn't call yet. **Not checked:** what the heap is for that some screens give with an item (+0x30).
 
 ### Sprites
 
@@ -460,7 +464,14 @@ A picture that is taken off its sheet while a sprite shows it: the sprites are t
 pointer to what was freed; ours keeps the picture until the last sprite lets go ([fixes.md](fixes.md)).
 
 **Not ported:** the drawing (0x504FFC, 0x505928); `label_items.h` and `menu_calls.h` have what a sprite asks of the thing that is drawn for it, which is never there yet. Left out:
-a second way of being drawn, as one of many in something shared (+0xFC, +0x100), with what it does when the sprite goes on or off (0x5066F0, 0x504BD0).
+a second way of being drawn, as one of many in something shared (+0xFC, +0x100), with what it does when the sprite goes on or off (0x5066F0, 0x504BD0), and the
+functions of the shared thing that it calls (0x5528FC, 0x5528A4, 0x5528D0, 0x552874, 0x5529BC, 0x552E84).
+
+**Nothing was found that sets +0xFC.** The constructor (0x1B152C) makes it null and +0x100 -1; 0x505A20 sets +0x100, and only when +0xFC isn't null. Searched in the
+code: every single store with an immediate offset of 0xFC between 0x44A000 and 0x50A000 (two, both in other classes), every `add` of 0xFC to a register between
+0x456000 and 0x509000 (only 0x505648, in the sprite's own drawing, is on a sprite), and, over the whole code, the functions that store a word, two words, a float or
+a run of registers there; none of those was seen to be about a sprite, by their class or file. The six functions above are called from the sprite alone. **Not checked:** a
+store through a computed offset.
 
 ### Symbols
 

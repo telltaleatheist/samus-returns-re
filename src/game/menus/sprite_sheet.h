@@ -28,6 +28,7 @@ class SpriteItem {
     static constexpr uint32_t k3dsSize = 0x34;
 
     SpriteItem(const String& name, SpriteSheet& sheet, NamedValues& values);   // @ 0x004EE5C8
+    ~SpriteItem();                                         // @ 0x0016B478
     SpriteItem(const SpriteItem&) = delete;
     SpriteItem& operator=(const SpriteItem&) = delete;
 
@@ -40,10 +41,16 @@ class SpriteItem {
 
     String m_name;                    // +0x00
     List<SpriteFrame> m_frames{1};    // +0x14
-    SpriteSheet* m_sheet;             // +0x2C, another item's when its first frame came from there
+    SpriteSheet* m_sheet = nullptr;   // +0x2C, another item's when its first frame came from there
     // +0x30 not kept, 4 bytes: a heap (0x00151004) from the screens that add an item themselves, null from scripts
-    uint32_t m_sprites = 0;           // ours alone: how many show it
+    uint32_t m_holders = 0;           // ours alone: the sprites that show it, and the table of all once its sheet is gone
     bool m_is_off_sheet = false;      // ours alone: the last of them deletes it. FIX (A)
+
+    void hold() { ++m_holders; }
+    void let_go();                                         // deletes it when nobody else has it and no sheet does
+
+ private:
+    void look_at(SpriteSheet* sheet);
 };
 
 class SpriteSheet {
@@ -57,6 +64,9 @@ class SpriteSheet {
     // Null when there is one of that name.
     SpriteItem* add_item(const String& name, NamedValues& values);   // @ 0x004A3060
 
+    // With its items. FIX (A): what somebody still has stays: an item that a sprite shows, a sheet that an item points to.
+    void destroy();                                                  // @ 0x0014FE94
+
     // Deletes it. False when there is none.
     bool remove_item(const String& name);                            // @ 0x004A2F00
 
@@ -64,7 +74,25 @@ class SpriteSheet {
     uint32_t m_width;                 // +0x14, in pixels
     uint32_t m_height;                // +0x18
     NameTable<SpriteItem*> m_items;   // +0x1C
+    uint32_t m_users = 0;             // ours alone: the items that point to it, on any sheet
+    bool m_is_gone = false;           // ours alone: the last of them deletes it
+
+ private:
+    ~SpriteSheet() = default;
+    friend class SpriteItem;
 };
+
+inline SpriteItem::~SpriteItem() { look_at(nullptr); }
+
+inline void SpriteItem::look_at(SpriteSheet* sheet) {
+    if (sheet) ++sheet->m_users;
+    if (m_sheet && --m_sheet->m_users == 0 && m_sheet->m_is_gone) delete m_sheet;
+    m_sheet = sheet;
+}
+
+inline void SpriteItem::let_go() {
+    if (--m_holders == 0 && m_is_off_sheet) delete this;
+}
 
 inline Vector2 SpriteItem::size() const {
     if (!m_sheet->m_width || !m_sheet->m_height) return {0, 0};
@@ -72,8 +100,7 @@ inline Vector2 SpriteItem::size() const {
     return {crt::canonical(first.width * static_cast<float>(m_sheet->m_width)), crt::canonical(first.height * static_cast<float>(m_sheet->m_height))};
 }
 
-// The part of the menus' manager that holds them. The sheets and items stay until the end of the program, unless a script
-// takes one away.
+// The part of the menus' manager that holds them.
 class SpriteSheets {
  public:
     static constexpr uint32_t k3dsSize = 0x58;
@@ -89,8 +116,16 @@ class SpriteSheets {
     // they needn't be the same. False when there was none to delete. tell: whether the widgets that show it hear of it.
     bool remove_item(const String& sheet, const String& name, bool tell);                     // @ 0x0044B8E8
 
+    // Deletes a sheet with its items. An item goes out of the table of all when the one of that name there points to this
+    // sheet: another sheet's may, and one of its own that was made from another sheet's stays there. tell: as above.
+    void remove_sheet(const String& name, bool tell);                                        // @ 0x0044A904
+    void remove_all();                                                                       // in 0x00139BA0
+
     NameTable<SpriteSheet*> m_sheets;   // +0x00
     NameTable<SpriteItem*> m_items;     // +0x2C, of all sheets; the first of a name
+
+ private:
+    void forget(const String& name);
 };
 
 // The menus' manager's, at +0x1A8.

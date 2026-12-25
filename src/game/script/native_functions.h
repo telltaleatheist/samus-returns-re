@@ -47,6 +47,8 @@ int add_sprite_sheet_item(lua_State* L);        // @ 0x00230D3C
 int set_sprite_sheet_item_frame(lua_State* L);  // @ 0x00244CF8
 int set_sprite_sheet_item_alias(lua_State* L);      // @ 0x0023C1E0
 int destroy_sprite_sheet_item_alias(lua_State* L);  // @ 0x0023FA2C
+int destroy_sprite_sheet(lua_State* L);          // @ 0x00230FC8
+int sprite_sheet_item_props(lua_State* L);       // @ 0x0023BE8C
 int add_symbol_table(lua_State* L);                 // @ 0x0022B5DC
 int add_symbol_glyph_table(lua_State* L);           // @ 0x00233660
 

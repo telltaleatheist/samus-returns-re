@@ -37,7 +37,8 @@ BOARDS = {"profile": 0x428, "now": 0x4A8, "checkpoint": 0x528, "saved": SAVED_BO
 TOP, SYMBOLS, SHEETS, ITEMS = 0x1C, 0x190, 0x1A8, 0x1D4                # in the menus' manager
 SHEET_NAMES = {0x708630: b"InitFromSpriteSheetItemFrame0", 0x708F24: b"UOffset", 0x708F6C: b"VOffset", 0x707E0C: b"AngleOffset",
                0x708F40: b"UScale", 0x708F7C: b"VScale", 0x708F34: b"UPixelOffset", 0x708F74: b"VPixelOffset",
-               0x708F38: b"UPixelScale", 0x708F78: b"VPixelScale", 0x708E84: b"TextureWidth", 0x708E80: b"TextureHeight"}
+               0x708F38: b"UPixelScale", 0x708F78: b"VPixelScale", 0x708E84: b"TextureWidth", 0x708E80: b"TextureHeight",
+               0x708C58: b"ScaleX", 0x708C5C: b"ScaleY"}
 
 out, cartridge, blocks, objects = [], {}, {}, {}
 reading = ["", 0, False]
@@ -284,11 +285,17 @@ def set_up():
     put(GAME, game)
     for at, name in SHEET_NAMES.items():
         call(0x1B2D94, at, text_in(SCRATCH, name))
-    menus = allocate(0x200)   # the menus' manager, of which only the sheets and the symbols are used
+    menus = allocate(0xE98)   # the menus' manager, of which only the sheets, the symbols and one stage are used
     put(menus + TOP, menus + 0x20)   # a root whose slot +0x3C does nothing
     put(menus + 0x20, menus + 0x24)
     put(menus + 0x24 + 0x3C, GOES)
     put(menus + SYMBOLS, *list_of_named(6))
+    stage, names = allocate(0x3C), allocate(4)
+    call(0x1B2D94, names, text_in(SCRATCH, b"here"))
+    put(stage + 4, 3)
+    uc.mem_write(stage + 0x20, struct.pack("<3f", 0.0025, 0, 0.004))
+    put(menus, stage, names, 1)
+    uc.mem_write(menus + 0xE90, struct.pack("<2f", 1, 1.5))
     for table in (SHEETS, ITEMS):
         put(menus + table, 0, allocate(4 * 11), 0, 11, 10, 1, ALLOCATOR, 0, 0, 0, 0)
     put(MENUS, menus)
@@ -462,12 +469,14 @@ def nodes(table):
 
 
 def sheets():
-    """The menus' sheets with their items, and the items by name."""
+    """The menus' sheets with their items, and the items by name. An item can point to a sheet that was freed."""
+    there = [sheet for _, sheet in nodes(word(MENUS) + SHEETS)]
     for name, sheet in nodes(word(MENUS) + SHEETS):
         out.append(f"sheet {name} {word(sheet + 0x14)} {word(sheet + 0x18)}\n")
         for name, item in nodes(sheet + 0x1C):
             frames = "".join(f" {word(word(item + 0x14) + 4 * i):08x}" for i in range(5 * word(item + 0x18)))
-            out.append(f"item {name} on {text_at(word(word(item + 0x2C)))}{frames}\n")
+            on = word(item + 0x2C)
+            out.append(f"item {name} on {text_at(word(on)) if on in there else 'a gone one'}{frames}\n")
     out.append("items " + " ".join(name for name, _ in nodes(word(MENUS) + ITEMS)) + "\n")
 
 
@@ -742,6 +751,15 @@ SHEET_SCRIPTS = (
     b"GUI.SetSpriteSheetItemAlias('points', 'made', false) GUI.SetSpriteSheetItemAlias('points', 'pixels', false)",
     b"GUI.DestroySpriteSheetItemAlias('again') GUI.DestroySpriteSheetItemAlias('lost', false) GUI.DestroySpriteSheetItemAlias('nobody') GUI.DestroySpriteSheetItemAlias('parts')",
     b"for i = 1, 14, 3 do GUI.SetSpriteSheetItemAlias('last' .. i, 'pixels', false) end for i = 1, 14, 6 do GUI.DestroySpriteSheetItemAlias('last' .. i) end",
+    # A picture's size on a stage: from a sheet with a size and without; no such picture or stage; too few arguments and too many.
+    b"for _, n in ipairs({'parts', 'made', 'none', 'nack', 'flat'}) do local p = GUI.GetSpriteSheetItemProps(n, 'here') print(n, p and p.ScaleX, p and p.ScaleY) end",
+    b"print(select('#', GUI.GetSpriteSheetItemProps('nobody', 'here')), select('#', GUI.GetSpriteSheetItemProps('parts', 'there')))",
+    b"print(GUI.GetSpriteSheetItemProps('parts'))",
+    # Sheets taken away: one with a picture made from another sheet's, whose name stays; one that isn't there; the first, which
+    # an alias points to; then a new one of that name.
+    b"print(GUI.DestroySpriteSheet('two', false)) GUI.DestroySpriteSheet('nobody') GUI.DestroySpriteSheet('')",
+    b"GUI.AddSpriteSheet('four', 32, 32) GUI.AddSpriteSheetItem('item\2003', 'four', {UOffset = 0.5}) GUI.DestroySpriteSheet('one')",
+    b"GUI.DestroySpriteSheet('three', true, 1) GUI.AddSpriteSheet('two', 16, 16) GUI.AddSpriteSheetItem('made', 'two', {UOffset = 0.5})",
     b"print(GUI.AddSymbolTable(1, 'some')) GUI.AddSymbolTable(1, 'none') GUI.AddSymbolTable(3, 'some') GUI.AddSymbolGlyphTable(12, 'a', 'b', 'c')",
 )
 

@@ -49,11 +49,32 @@ int main() {
     SpriteItem* const picture = sheets.add_item(String("sheet"), String("picture"), whole);
     picture->set_frame(1, whole);
     widget.set_property("SpriteSheetItem"_name, String("picture"));
-    check(widget.m_picture == picture && picture->m_sprites == 1, "the sprite has the picture");
+    check(widget.m_picture == picture && picture->m_holders == 1, "the sprite has the picture");
     sheets.remove_item(String("sheet"), String("picture"), false);
     check(!sheets.item(String("picture")) && widget.m_picture == picture && picture->m_frames.size() == 2, "off its sheet, it stays for the sprite");
     widget.let_go();
     check(!widget.m_picture && !*widget.m_texture.c_str(), "the sprite lets go");
+
+    // A whole sheet, and all of them: what a sprite shows stays, with the sheet that it points to.
+    sheets.add_sheet(String("back"), 64, 32);
+    sheets.add_sheet(String("other"), 8, 8);
+    sheets.add_item(String("back"), String("shown"), whole);
+    NamedValues from;
+    from.set(StringId("InitFromSpriteSheetItemFrame0"), "shown");
+    SpriteItem* const borrowed = sheets.add_item(String("other"), String("borrowed"), from);
+    widget.set_property("SpriteSheetItem"_name, String("shown"));
+    sheets.remove_sheet(String("back"), false);
+    check(!sheets.sheet(String("back")) && !sheets.item(String("shown")), "a sheet goes with its items");
+    check(widget.m_picture && widget.m_picture->size().x == 64, "the sprite still has its picture and the picture its sheet");
+    check(borrowed->size().y == 32, "so has a picture of another sheet that was made from it");
+    widget.let_go();
+    check(borrowed->size().x == 64, "the sheet stays for that one");
+    sheets.remove_sheet(String("other"), true);
+    check(sheets.item(String("borrowed")) == borrowed && borrowed->size().x == 64, "whose name stays, and can be used");
+    widget.set_property("SpriteSheetItem"_name, String("borrowed"));
+    sheets.remove_all();
+    check(!sheets.item(String("borrowed")) && widget.m_picture == borrowed && borrowed->size().x == 64, "nor does the end take it from the sprite");
+    widget.let_go();
 
     parent.remove(widget);
     widget.take_apart();

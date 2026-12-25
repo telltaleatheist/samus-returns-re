@@ -1,6 +1,7 @@
 // The native functions that hand what a script gives to the menus.
 #include "crt/arm_float.h"
 #include "game/base/named_values.h"
+#include "game/menus/label.h"
 #include "game/menus/menu_manager.h"
 #include "game/script/arguments.h"
 #include "game/script/native_functions.h"
@@ -93,6 +94,31 @@ int destroy_sprite_sheet_item_alias(lua_State* L) {
     if (read_arguments_from(L, 0, true, "sb", &name, &tell))
         game::sprite_sheets().remove_item(String(kNoSheet), String(name), tell);
     return 0;
+}
+
+int destroy_sprite_sheet(lua_State* L) {
+    const char* name = "";
+    bool tell = true;
+    if (read_arguments_from(L, 0, true, "sb", &name, &tell))
+        game::sprite_sheets().remove_sheet(String(name), tell);
+    return 0;
+}
+
+// Its size in parts of a stage. Nothing without such a picture or stage.
+int sprite_sheet_item_props(lua_State* L) {
+    const char* name = "";
+    const char* stage_name = "";
+    if (!read_arguments(L, "ss", &name, &stage_name))
+        return 0;
+    const game::MenuStage* const stage = game::g_menus ? game::g_menus->stage(StringId(stage_name)) : nullptr;
+    const game::SpriteItem* const item = stage ? game::sprite_sheets().item(String(name)) : nullptr;
+    if (!item)
+        return 0;
+    const Vector2 size = game::scale_of(stage->m_number).parts(item->size());
+    Properties given;
+    given.set(StringId("ScaleX"), size.x);
+    given.set(StringId("ScaleY"), size.y);
+    return push_values(L, {&given});
 }
 
 int add_symbol_table(lua_State* L) {

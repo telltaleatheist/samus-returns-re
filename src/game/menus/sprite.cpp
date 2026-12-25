@@ -77,8 +77,8 @@ void CSprite::fit_size() { set_size(picture_size(on_stage().m_stage)); }
 
 // FIX (A): a picture that was taken off its sheet stays until no sprite has it. The original keeps the pointer to it.
 void CSprite::hold(SpriteItem* picture) {
-    if (picture) ++picture->m_sprites;
-    if (m_picture && --m_picture->m_sprites == 0 && m_picture->m_is_off_sheet) delete m_picture;
+    if (picture) picture->hold();
+    if (m_picture) m_picture->let_go();
     m_picture = picture;
 }
 
