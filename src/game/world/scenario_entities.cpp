@@ -7,14 +7,14 @@
 namespace msr::game {
 namespace {
 
-using Handles = ScenarioEntities::Handles;
+using Pointers = ScenarioEntities::Pointers;
 
-Handles::iterator place_of(Handles& list, const CEntity* entity) {
-    return std::find_if(list.begin(), list.end(), [&](const EntityHandle& handle) { return handle.get() == entity; });
+Pointers::iterator place_of(Pointers& list, const CEntity* entity) {
+    return std::find_if(list.begin(), list.end(), [&](const EntityPointer& handle) { return handle.get() == entity; });
 }
 
 // @ 0x001DCC04
-void drop(Handles& list, const CEntity* entity) {
+void drop(Pointers& list, const CEntity* entity) {
     if (const auto at = place_of(list, entity); at != list.end()) list.erase(at);
 }
 
@@ -30,8 +30,13 @@ void ScenarioEntities::add(CEntity* entity) {
 
 void ScenarioEntities::remove(CEntity* entity) {
     if (!entity) return;
-    for (Handles* const list : {&m_inside, &m_unlisted, &m_leaving, &m_arriving}) drop(*list, entity);
+    for (Pointers* const list : {&m_inside, &m_unlisted, &m_leaving, &m_arriving}) drop(*list, entity);
     entity->enter(nullptr);
+}
+
+void ScenarioEntities::add_later(CEntity& entity) {
+    drop(m_leaving, &entity);
+    if (place_of(m_arriving, &entity) == m_arriving.end() && m_arriving.size() < kRoom) m_arriving.emplace_back(&entity);
 }
 
 void ScenarioEntities::remove_later(CEntity& entity) {

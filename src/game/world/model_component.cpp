@@ -11,6 +11,8 @@
 #include "game/engine/game_object.h"
 #include "game/graphics/frame_drawing.h"
 #include "game/graphics/held_model.h"
+#include "game/graphics/model_in_pass.h"
+#include "game/graphics/model_object.h"
 #include "game/graphics/shader_list.h"
 #include "game/reflection/declare.h"
 #include "game/resource/resource_manager.h"
@@ -135,6 +137,13 @@ void CModelUpdaterComponent::turned_off() {
     if (!m_held) return;
     take_from_pass(m_held->m_marks, m_held->m_object);
     m_held->set_on(false);
+}
+
+void CModelUpdaterComponent::put_away() {
+    if (!m_held) return;
+    DrawnModel& model = *m_held->m_object.m_item;
+    model.model()->m_skeleton->m_settled = false;
+    model.take_file_colors();
 }
 
 void CModelUpdaterComponent::set_visible(bool visible) {

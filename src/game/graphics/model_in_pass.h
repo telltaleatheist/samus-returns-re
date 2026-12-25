@@ -53,6 +53,7 @@ struct DrawnModel : DrawnItem {                        // @ 0x00175580
     bool set_mix_color(const StringId& material, uint32_t which, const float (&color)[4]);   // @ 0x00586048, 0x005860A4
     // False too when nine others change. @ 0x00586214, 0x00586308
     bool change_mix_color(const StringId& material, uint32_t which, const float (&color)[4], float seconds);
+    void take_file_colors();                           // @ 0x001F827C, of all its materials; none changes any more, nor by the file's animations
     void move(ObjectPlace& to);                        // @ 0x001D53C8, the sphere grows with the largest of the three scales
     void set_scale(const Vector3& scale);              // @ 0x005864A4, the same
     void step_changes(float seconds);                  // @ 0x001E9328

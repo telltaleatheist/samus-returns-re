@@ -95,6 +95,7 @@ struct World {
     ModelPart model;
     CEntity entity;
     CAnimationComponent part;
+    CCharClassComponent settings;
 
     ~World() {
         delete std::exchange(part.m_tree, nullptr);
@@ -197,6 +198,7 @@ int main() {
             entity.ways[static_cast<size_t>(Way::kAnimation)] = &world->part;
             world->part.entity = world->model.entity = &entity;
             world->part.start();
+            world->part.settings = &world->settings;
             world->listener.part = &world->part;
             world->part.m_listener = &world->listener;
             world->part.m_tree = world->trees->make(StringId(more.c_str())).release();
@@ -232,6 +234,14 @@ int main() {
         } else if (what == "default") {
             words >> name;
             part.set_default(StringId(name.c_str()));
+        } else if (what == "renew") {
+            words >> name >> more;
+            part.m_first = StringId(name == "-" ? "" : name.c_str());
+            part.m_first_default = StringId(more == "-" ? "" : more.c_str());
+            part.renew();
+            std::printf("renewed %u", part.m_place);
+            say(&part.mB4, 4);
+            std::puts("");
         } else if (what == "again") {
             const float seconds = number();
             std::printf("again %d\n", tree.play_again(seconds, static_cast<uint32_t>(whole())));

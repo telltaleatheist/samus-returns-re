@@ -23,7 +23,7 @@ Ours is `src/game/world/entity.h`, `component.h` `entity_lists.h` for the lists 
 |---|---|
 | 0x02 | goes in the game object's lists, before it gets its parts (0x1A4C24) |
 | 0x04 | step 6 is done |
-| 0x08 | one that is ready in the store at `*0x76F270` is taken, if there is one |
+| 0x08 | of an actor file that is [stored](#the-store) one is taken from there. When all are in use, none is made |
 | 0x10 | kept at +0x118; what it is for: not checked |
 | 0x20 | kept at +0x120: it isn't in play until a group of the scenario turns it on, which is then at +0x60 |
 | 0x40 | goes in the scenario (0x1D7F6C) |
@@ -92,7 +92,7 @@ Three entities are the player: Samus, the ball, and one that the game calls `sam
 | second | `morphball` | `morphball` | 9 parts. Turned to the right, and off |
 | third | `samuszerolow` | `samuszero` | 5 parts. Off. When it is used: not checked. The one place found shows it in the player's place while the screen fades (0x24FD90), which looks like her death ([game-object.md](game-object.md)) |
 
-Each comes from its own file with the flags 0x2E: listed, told `BeginPlay`, waiting for a group, and out of the store of entities if there is one. 0x62D000 sets that number as the program starts (0x706AF4); in the file it is 0.
+Each comes from its own file with the flags 0x2E: listed, told `BeginPlay`, waiting for a group, and out of the [store](#the-store), where none of the three is. 0x62D000 sets that number as the program starts (0x706AF4); in the file it is 0.
 So none is in play before the level has them (0x1D7F6C). Samus and the ball step with the enemies (+0xE9), which keeps them out of the list's step.
 
 **In order:**
@@ -142,7 +142,7 @@ in play only then. Going in or out (0x1B9D10) each part is told: +0x48 when it l
 | +0x070 | the queue of changes, with the next at +0x88 |
 | +0x08C | the queue is empty: another group can be asked for |
 | +0x0E8 | those of the scenario, 256 at most ([scenario.md](scenario.md)) |
-| +0x128 | those that come at the next settling (0x140630); who puts them there: not checked |
+| +0x128 | those that come at the next settling (0x140630): what is taken out of the store (0x1EB3F0) |
 | +0x168 | those that go then (0x19D528, 0x1581D0) |
 | +0x384 | the groups: a name, and handles |
 | +0x514 | handles of the actors in the level's list |
@@ -241,34 +241,49 @@ Of the actors that play only Samus's has this part, and it moves to the ball wit
 They are empty parts (`UnportedComponent`): they take their settings and every call, and do nothing. The log names each kind once, and each function that a file calls on one. None is of any class but `CComponent`, so an empty part is
 never one of those at hand, and code for a ported component can't take it for one. The entity's number and order of parts are the original's all the same.
 
+## The store
+
+Shots, bombs, the things that bosses throw and many creatures are made ahead, as many as their actor file says, and used again. `src/game/world/entity_store.h`; the original's is at `*0x76F270`. 99 of the cartridge's 400 actor files are stored, 1 to 16 of each.
+
+- **What it has** (0x184CE4): for an actor file with +0x114 set, +0x10C entities. They are called `pool#<file>@<file><n>`, are off, wait for a group, and have been told all but the calls that the file marks as "not yet" (+0x09).
+  A level makes those of each file that is there (0x14A814), after the players; a sub-area those of its own list, with those that they need (0x163998).
+- **Taken** (0x1C86C4) by the maker, with flag 0x08: the first one that is at rest. Its parts are prepared, it is told its calls, turned on, each part enabled and shown, and it goes in the game object's list and, at the next settling, in the scenario.
+  Of the flags only 0x10, 0x20, 0x40 and 0x80 matter then, and it keeps its own name.
+- **Its calls** (0x19B3C4): the first time, those marked "not yet". Any later time its counts, its marks and its class's numbers are set back, each part is told that it is used again (+0x34), and it is told all its calls but those marked as lasting (+0x08).
+- **Put back** (0x163814) in place of being deleted, by 0x14428C, and as a level is left also those that wait to come in (0x1447DC): it is turned off, each part is told (+0x38), and its handles have nothing from then on, as if it were deleted. Its place, its parts' switches and
+  what it last did stay until it is taken again; the place even then, until who takes it puts it somewhere.
+- **It goes** with its actor file: a sub-area that goes first deletes those in use of its files (0x185390), then forgets them (0x184980), which deletes those at rest at once and the others later. As a level goes, each file that only the stored ones still use is forgotten, until none is left (0x185488).
+  Each entity is a use of its file, so the file goes with the last of them (0x184500).
+
+The scenario's lists hold bare pointers, which stay when one is put back, unlike handles. Ours has a second kind of handle for them, `EntityPointer`, which only a deletion empties.
+
 ## `CComponent`'s table
 
-At 0x6CBB28. Ours has those that ported code calls: +0x14 to +0x34, +0x3C to +0x5C and +0x6C. Some of them, and the others:
+At 0x6CBB28. Ours has those that ported code calls: +0x14 to +0x5C, +0x6C and +0x70. Some of them, and the others:
 
 | | |
 |---|---|
-| +0x34 | takes the order and the interval from the settings again (0x2498D0). `CComponent`'s +0x3C calls it. The animation part's own (0x35173C) also starts its first action again. Only the store of entities asks for that, so ours doesn't have it |
+| +0x34 | its entity is used again: takes the order and the interval from the settings (0x2498D0). `CComponent`'s +0x3C calls it. The animation part's own (0x35173C) also starts its first action again, and its +0x3C does nothing (0x35181C). The inventory's own (0x368CEC) reads its section again; nothing that is stored has one, so ours doesn't have it |
+| +0x38 | its entity goes back in the store; nothing in `CComponent` (0x249914). The model's (0x3A8358) gives its materials the file's colors, and ends those that are changing. The collision's (0x35F2C8) does what it does when it is turned off |
 | +0x3C, +0x40 | its entity begins to be the player (0x2498F0), or no longer is (0x249990) |
 | +0x4C, +0x50 | the player is set back (0x2499A0), or another level is read (0x2499A4) |
-| +0x70 | given what the script's `SetVisible` was (0x5926A0); nothing in `CComponent` itself |
+| +0x70 | given what the script's `SetVisible` was (0x5926A0), and 1 as it is taken out of the store (0x1D6480); nothing in `CComponent` itself |
 | +0x60, +0x64 | her input part hears nothing more, or hears again (0x2D7FC8, 0x2D8144); nothing in `CComponent`. 0x1B9C24 calls +0x60 of each part |
-| +0x38, +0x68, +0x74 | nothing in `CComponent`; what they are for: not checked |
+| +0x68, +0x74 | nothing in `CComponent`; what they are for: not checked |
 
 ## Not ported yet
 
-- **Of the players:** the store of entities; what a Gravity Suit in the inventory changes in the thing the game has at +0x100 (0x15CB78); a factor that slows the player's time (0x203D18); what the minimap's screen
+- **Of the players:** what a Gravity Suit in the inventory changes in the thing the game has at +0x100 (0x15CB78); a factor that slows the player's time (0x203D18); what the minimap's screen
   shows of the weapons (0x1F452C); and what the parts that aren't ported do as they begin to play, stop, or are set back. The log names those parts.
-- **The store of entities** (`*0x76F270`, filled by 0x14A814, 0x184CE4): entities of each actor file with +0x114 set, made ahead. None of the player's three files has it. One that comes out of it a second time is set back first (the second half of 0x19B3C4).
+- **Of the store:** one with an AI that is taken is noted by the object at `*0x76F228` (0x1A8290), and the time at which one is taken, which nothing found reads.
 - **Left out of the step:** the kept player's timers (0x254300), the player exchanged for another (0x1E12AC), where the ears are (0x1B2090), entities without an actor file dropped when
   the byte +0x139C asks for it (0x26E0E8), and whether a sleeping entity without a model is in view (0x1BE718, 1,256 bytes): it wakes at once.
-- **Left out of deleting one:** the objects at `*0x76F228` and `*0x76F320` forget it (0x180B24, 0x162928), its sounds stop (0x19B834), and the store at `*0x76F270` keeps some for later instead
-  (0x163814). Ours deletes all. Flag 0x08, which takes one out of that store, goes with it.
+- **Left out of deleting one:** the objects at `*0x76F228` and `*0x76F320` forget it (0x180B24, 0x162928), and its sounds stop (0x19B834).
 - **From one group to another** when the player crosses over (0x1795A4, 0x1798B4): what is in both stays. It needs the sub-areas' manager.
 - The triggers that an entity is in, when it leaves the scenario (the chain at +0x08, 0x1C85CC).
 - An actor file with +0x116 set gives its entities to the object at `*0x76F320` as they come (0x183958).
 - **The sounds that the actor file lists**, which are loaded after the calls (0x1B1A7C).
 - **What scripts see:** `CEntity` isn't in the class table. Its fields and functions need where it stands, the cameras and the game object's lists.
-- Dropping an actor file that nobody uses anymore (0x184250).
 
 ## Tests
 
@@ -284,6 +299,9 @@ At 0x6CBB28. Ours has those that ported code calls: +0x14 to +0x34, +0x3C to +0x
 - `entity_lists`: entities of drawn files and names, made, added, taken out, renamed, deleted and looked for, and the lists settled now and then. The original's lists are its own.
 - `entity_steps`: a player, a camera, enemies, a scenario with groups, and many steps in all states. In their steps parts have entities added, taken out, deleted, put in and out of the scenario, turned
   on and off, and other parts enabled. Compared are who steps after whom, by how much, and all lists and counts. `entity_steps_real`: the same with the cartridge's actor files.
+- `entity_store`: drawn actor files that need each other, some stored: made ahead one by one, by list and all, taken, put back, deleted, forgotten, and the files let go. Between two uses an entity is made dirty: put and turned somewhere, parts turned off, its counts and marks
+  changed, with calls and groups under way. Compared are what each part is told, the entity as the next one gets it, the lists, the store in its order, and who uses each file; also what a spawn point does to the uses as it comes and goes (0x38AE3C, 0x38AF34). `entity_store_real`: the cartridge's 99 files that are stored.
+- What the parts do of their own as an entity is put back or used again: `model_component`, `callbacks` (the colors) and `actions` (`renew`).
 - `players`: the three made, with drawn files; let go, made again with other settings; who plays changed, set back, told of a level. Compared are the entities, their parts and marks, what each part is told and in which order, who uses the files, and
   the packs. `players_real`: the same with the player's own three, and their real colliders. `player_in_play`: the first level loaded with a player: the three are there, in the level, and only Samus steps; unloaded, they are gone.
 - `entities_real`: the same as the first with the cartridge's 400 files, 2,784 parts.

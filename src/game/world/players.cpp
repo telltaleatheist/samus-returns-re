@@ -28,8 +28,8 @@ StringId lasting_pack() { return own_pack(".pkg"); }
 StringId making_pack() { return own_pack("_discardables.pkg"); }
 
 CEntity* make(EntityLists& lists, ActorClasses& classes, const char* actor, const char* name) {
-    // The original's flags are 0x2E (0x00706AF4, set by 0x0062D000): 0x08 too, which takes one out of the store of entities.
-    CEntity* const made = make_entity(lists, name, classes.use(StringId(actor)), kListed | kBeginsPlay | kWaitsForGroup);
+    // The flags: 0x00706AF4, set by 0x0062D000.
+    CEntity* const made = make_entity(lists, name, classes.use(StringId(actor)), kListed | kBeginsPlay | kFromStore | kWaitsForGroup);
     // FIX (A): the original goes on with null.
     if (!made) std::fprintf(stderr, "A player isn't made, as its file can't be read: %s\n", actor);
     if (made) made->make_kept_calls();
@@ -165,7 +165,7 @@ void let_play(EntityLists& lists, CEntity* next) {
             if (CComponent* const part = before->part(name)) next->add(before->take_out(*part));
         next->sort_parts();
         before->sort_parts();
-        for (uint32_t i = 0; i < next->parts.size(); ++i) next->parts[i]->prepare();
+        next->prepare_parts();
     }
     // Left out: which factor slows the player's time (0x00203D18), and which of its weapons the minimap's screen shows (0x001F452C).
     for (CComponent* const part : next->parts) part->begins_to_play(before);

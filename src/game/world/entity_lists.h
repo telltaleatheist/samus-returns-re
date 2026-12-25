@@ -46,7 +46,8 @@ class EntityLists {
     void remove(CEntity* entity);                        // the same; it isn't deleted. @ 0x001A4D48
     void delete_later(CEntity& entity);                  // by the next settle(). @ 0x0018002C
     void settle();                                       // once a step. @ 0x00116338
-    void delete_those_going();                           // the part of it that deletes. @ 0x0014428C
+    void delete_those_going();                           // the part of it that deletes, or puts back in the store. @ 0x0014428C
+    void delete_those_waiting();                         // the same, as a level is left, but for the camera. @ 0x001447DC
 
     // Everyone's step: the player's, the camera's, the others', the enemies'. Without a player only the main menu has the last two.
     // @ 0x0026DBD4

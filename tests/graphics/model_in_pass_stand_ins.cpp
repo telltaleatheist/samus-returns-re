@@ -24,6 +24,7 @@ int ResourceManager::give_back(Resource*) { return 0; }
 namespace msr::game {
 alignas(Drawer) static unsigned char drawer[sizeof(Drawer)];
 Material::~Material() {}
+void Material::take_file_colors() {}
 void LargeItemPool::give_back_all(const DrawnModel&) {}
 void ModelObject::fill() {}
 void ModelObject::step(float) { tell("settled"); }

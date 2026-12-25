@@ -15,12 +15,14 @@ class EntityLists;
 class ScenarioEntities {
  public:
     using Handles = std::vector<EntityHandle>;
+    using Pointers = std::vector<EntityPointer>;
 
     explicit ScenarioEntities(EntityLists& of_game) : m_lists(&of_game) {}
     ScenarioEntities(const ScenarioEntities&) = delete;
 
     void add(CEntity* entity);                           // at once: it is in play. @ 0x001D7F6C
     void remove(CEntity* entity);                        // the same, no longer. @ 0x00157370
+    void add_later(CEntity& entity);                     // by the next settle(). @ 0x001EB3F0
     void remove_later(CEntity& entity);                  // by the next settle(). @ 0x0019D528
     void settle();                                       // @ 0x001581D0, 0x00140630
     // All of a group in, or out, of here and the game's lists. To be called once a step until it says it is done: it queues them, and
@@ -32,10 +34,10 @@ class ScenarioEntities {
 
     static constexpr size_t kRoom = 256;                 // of the next three lists each (0x00158908)
     std::vector<std::pair<StringId, Handles>> m_groups;  // +0x384, a hash table
-    Handles m_inside;                                    // +0x0E8
-    Handles m_arriving;                                  // +0x128, by the next settle(); nothing ported fills it
-    Handles m_leaving;                                   // +0x168
-    Handles m_unlisted;                                  // ours alone: those in it for which m_inside had no room
+    Pointers m_inside;                                   // +0x0E8
+    Pointers m_arriving;                                 // +0x128, by the next settle()
+    Pointers m_leaving;                                  // +0x168
+    Pointers m_unlisted;                                 // ours alone: those in it for which m_inside had no room
     Handles m_actors;                                    // +0x514, of the level's list
 
  protected:
@@ -43,7 +45,7 @@ class ScenarioEntities {
 
  private:
     struct Change {
-        EntityHandle entity;
+        EntityPointer entity;
         bool adds;
         bool of_game;                                    // the game's lists, else these
     };

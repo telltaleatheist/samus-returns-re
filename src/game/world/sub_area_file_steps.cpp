@@ -4,8 +4,10 @@
 
 #include "game/camera/animated_camera.h"
 #include "game/camera/camera_component.h"
+#include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/world/entity_lists.h"
+#include "game/world/entity_store.h"
 #include "game/world/level_loading_steps.h"
 #include "game/world/scenario_entities.h"
 #include "game/world/sub_areas.h"
@@ -28,10 +30,10 @@ void delete_entities_going() { game_entities().delete_those_going(); }
 void let_effects_go() { leave_out("the particles let go of (0x0014322C)"); }
 void drop_cutscene(const StringId&) { leave_out("a sub-area's cutscenes dropped (0x00184680)"); }
 void load_cutscene(const StringId&) { leave_out("a sub-area's cutscenes loaded (0x00163048)"); }
-void let_stored_entities_go(const StringId&) { leave_out("the end of entities made ahead (0x00185390)"); }
-void forget_stored_entities(const StringId&) { leave_out("the forgetting of entities made ahead (0x00184980)"); }
-void store_entities(const List<CCharClass*>&) { leave_out("entities made ahead of a sub-area's actor files (0x00163998)"); }
-void let_all_stored_entities_go() { leave_out("the end of all entities made ahead (0x00185488)"); }
+void let_stored_entities_go(const StringId& name) { g_entity_store->delete_used(name); }
+void forget_stored_entities(const StringId& name) { g_entity_store->forget(name); }
+void store_entities(const List<CCharClass*>& of) { if (!g_game->m1378) g_entity_store->make_all(of); }
+void let_all_stored_entities_go() { g_entity_store->forget_unused(); }
 
 void end_filmed_camera() {
     CCameraComponent* const camera = game_camera(game_entities());

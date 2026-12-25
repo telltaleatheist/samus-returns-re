@@ -57,7 +57,7 @@ void show_part(const CCharClassComponent& part) {
     }
     std::printf("\n");
     for (const PartCall& call : part.calls) {
-        std::printf("call %s %d %d", call.name.c_str(), call.m08, call.skipped);
+        std::printf("call %s %d %d", call.name.c_str(), call.lasts, call.skipped);
         for (const NamedValues::Entry& entry : call.arguments->entries()) std::printf(" %08x%c%u", entry.id, entry.kind, entry.place);
         std::printf(" ");
         show_stream(call.arguments->values());
@@ -117,7 +117,7 @@ void show(const std::string& name, const CCharClass& one) {
     std::printf("actor %s %s %s %d", name.c_str(), one.name.c_str(), one.model.c_str(), one.users);
     std::printf(" %d %08x %08x %08x %08x %08x %08x %08x %08x %08x", one.mE4, bits(one.mE8), bits(one.mEC), bits(one.mF0), bits(one.scale), bits(one.mF8),
                 bits(one.mFC.x), bits(one.mFC.y), bits(one.mFC.z), bits(one.m108));
-    std::printf(" %d %d %d %d %d %d %d needs", one.m10C, one.m110, one.m114, one.m115, one.m116, one.not_enemy, one.m11C);
+    std::printf(" %d %d %d %d %d %d %d needs", one.stored, one.m110, one.is_stored, one.m115, one.m116, one.not_enemy, one.m11C);
     for (const StringId& needed : one.needs) std::printf(" %s", needed.c_str());
     std::printf(" and");
     for (const StringId& needed : one.m9C) std::printf(" %s", needed.c_str());

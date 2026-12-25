@@ -86,7 +86,7 @@ Not followed: the name ending in `.bgph` that 0x130790 also builds. The title's 
 
 **In ours** the actors' file is read into the scenario's list, the shapes and the sub-areas are read, the surroundings' look is kept, and the scripts are loaded and called. The actors
 that no sub-area has get their group, and the only sub-area is entered (section 3). Left
-out and named in the log: the sounds, the names of `.bmsel`, the blocks and their groups, the creatures' paths, the store of entities and the minimap.
+out and named in the log: the sounds, the names of `.bmsel`, the blocks and their groups, the creatures' paths and the minimap.
 Also left out, without a line in the log: a list at the game object's +0x1384 that 0x130790 empties (0x1313E4); what is in it: not checked.
 
 ### 0x12F9F0, 1,752 bytes: starting it
@@ -145,7 +145,7 @@ Entering one (0x145920, 588 bytes):
 |---|---|---|---|
 | 1 | which packs and actor files must come and go | 0x1615F8 | ported |
 | 2 | its surroundings: how it looks, sounds and which music | 0x15E3BC | 27.4, nearly all of it sound (0x16477C, 0x1646B0) |
-| 3 | loads its packs, `subareas/subarearp<n>`, drops the ones not needed | 0x15FEA4 | ported, but for the store of entities and cutscenes |
+| 3 | loads its packs, `subareas/subarearp<n>`, drops the ones not needed | 0x15FEA4 | ported, but for cutscenes |
 | 4 | **turns its eight parts on**, by number: 0 the shapes from `.bmscd` to use (0x178FCC), 1, 2 and 5 groups of lights and scenery, 3, 4 and 6 groups of actors, 7 a group of blocks that break (+0x13D0, which 0x14B6DC fills) | 0x18260C, 0x147FAC | 5.2 |
 | 5 | tells the script: `CurrentScenario.OnSubAreaChange` | 0x18406C | ported |
 

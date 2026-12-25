@@ -32,14 +32,17 @@ class CEntity : public CTypedObject {
     CEntity(const CEntity&) = delete;
     ~CEntity() override;                                 // @ 0x00593450
 
-    void use_class(CCharClass& of);                      // one user more, and its numbers. @ 0x001D64CC, 0x001D662C
+    void use_class(CCharClass& of);                      // one user more, and its numbers. @ 0x001D64CC
     void add(std::unique_ptr<CComponent> part);          // @ 0x001D6510
     void sort_parts();                                   // the greatest `order` first. @ 0x001D6808
     std::unique_ptr<CComponent> take_out(CComponent& part);   // the last takes its place. @ 0x001F94F4
     void start_parts();                                  // @ 0x001B9C68
-    // What its class's file has it told only once it is taken into use (PartCall::skipped). @ 0x0019B3C4, less the part for one that was in
-    // use before, which only the store of entities has (docs/entities.md, "Not ported yet").
+    void prepare_parts();                                // @ 0x001E9814
+    // It is taken into use. The first time it is told what the maker skipped (PartCall::skipped). Later, out of the store, it begins anew, and is
+    // told all but what stays from the first time (PartCall::lasts). @ 0x0019B3C4
     void make_kept_calls();
+    void put_away();                                     // into the store: whoever had a handle has none. @ 0x0019B728
+    void show(bool visible);                             // or hide it. @ 0x001D6480
     void pre_begin_play();                               // the script last. @ 0x001B9AC0
     void begin_play();                                   // once, by the lists. @ 0x00156BFC
     void turn(bool to_on);                               // on or off. @ 0x001B9B64
@@ -90,6 +93,7 @@ class CEntity : public CTypedObject {
     float drift_factor = 1.0f;           // +0x11C, how much Phase Drift slows it
     bool waits_for_group = true;         // +0x120, not in play until a group turns it on
     HandleLink<CEntity> m_link;          // +0x124
+    HandleLink<CEntity> m_life;          // ours alone, for EntityPointer
     std::array<CComponent*, static_cast<size_t>(Way::kCount)> ways{};   // +0x128
     uint32_t steps_taken = 0;            // +0x1BC
     uint32_t steps_out_of_view = 0;      // +0x1C0, since it was last in view
@@ -99,24 +103,32 @@ class CEntity : public CTypedObject {
     bool steps_always = false;           // +0x1C7, of an enemy: every step, in view or not; nothing ported sets it
 
  private:
+    void take_numbers();                                 // its class's. @ 0x001D662C
     void find_ways(CComponent& added);                   // @ 0x001D6A00
     void close_ways(const CComponent& of);               // @ 0x0020A184
 };
 
 using EntityHandle = Handle<CEntity>;                    // @ 0x001EEBD4, 0x001C310C
 
+// Where the original has a mere pointer. It has the entity in the store too, and only once that is deleted nothing.
+class EntityPointer : public EntityHandle {
+ public:
+    EntityPointer(CEntity* to) : EntityHandle(to, to ? &to->m_life : nullptr) {}
+};
+
 // How fast time goes for all but the player: below 1 while Phase Drift slows it. Nothing ported sets it. @ 0x0070EBF8
 extern float g_time_speed;
 
 // Of 0x1A8290's flags; docs/entities.md has the others.
-enum EntityFlag : uint8_t { kListed = 0x02, kBeginsPlay = 0x04, kFlag118 = 0x10, kWaitsForGroup = 0x20, kInScenario = 0x40, kStaysOff = 0x80 };
+enum EntityFlag : uint8_t { kListed = 0x02, kBeginsPlay = 0x04, kFromStore = 0x08, kFlag118 = 0x10, kWaitsForGroup = 0x20, kInScenario = 0x40, kStaysOff = 0x80 };
 
 // A part of that class, not told anything yet. Null when the original has no such component; one that isn't ported is an empty part. Inline at
 // 0x001A8290 and 0x0026C724
 std::unique_ptr<CComponent> make_component(const StringId& component);
 
 // A new entity of that class, with its parts, told what the file says, at 0, 0, 0. Null without a class. Its name is that one or, if
-// something in the lists has it, one like it. With kListed the lists own it, else the caller does. @ 0x001A8290, with 0x001A4C24
+// something in the lists has it, one like it. With kListed the lists own it, else the caller does. With kFromStore, and a class that the store has:
+// one of those, with its own name, which the lists have, or null when all are in use. @ 0x001A8290, with 0x001A4C24
 CEntity* make_entity(EntityLists& lists, const char* name, CCharClass* of, uint8_t flags);
 
 }  // namespace msr::game

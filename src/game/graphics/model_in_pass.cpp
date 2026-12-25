@@ -158,6 +158,11 @@ bool DrawnModel::change_mix_color(const StringId& material, uint32_t which, cons
     return true;
 }
 
+void DrawnModel::take_file_colors() {
+    m_change_count = 0;
+    for (Material& material : model()->m_materials) material.take_file_colors();
+}
+
 // One that is to take no time ends with the color it began with: 0 / 0 counts as 1.
 void DrawnModel::step_changes(float seconds) {
     if (!(seconds > 0.0f)) return;

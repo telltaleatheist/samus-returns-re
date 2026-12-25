@@ -40,7 +40,7 @@ struct PartCall {
 
     StringId name;                             // +0x00
     std::unique_ptr<NamedValues> arguments;    // +0x04
-    bool m08 = false;                          // +0x08
+    bool lasts = false;                        // +0x08: one out of the store of entities isn't told it again
     bool skipped = false;                      // +0x09, by the maker of entities (0x1A8290)
     uint32_t start = 0;                        // +0x0C, of `call`'s arguments
     FunctionCall call;                         // +0x10
@@ -99,9 +99,9 @@ class CCharClass : public CTypedObject {
     float mF8 = 0;                     // +0xF8, +0xC8
     Vector3 mFC{0, 0, 0};              // +0xFC, +0xCC
     float m108 = 0;                    // +0x108, +0xD8 and +0xDC
-    int32_t m10C = 1;                  // +0x10C
+    int32_t stored = 1;                // +0x10C, so many of them
     int32_t m110 = 0;                  // +0x110
-    bool m114 = false;                 // +0x114
+    bool is_stored = false;            // +0x114, its entities are made ahead (entity_store.h)
     bool m115 = false;                 // +0x115
     bool m116 = false;                 // +0x116
     bool not_enemy = true;             // +0x118, 4 bytes: the file's word isn't "Enemies"

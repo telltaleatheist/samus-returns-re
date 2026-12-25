@@ -204,6 +204,9 @@ def drawn(rng):
         kind = rng.choice((0, 0, 45, 45, 77, 78, 162, 163, 163, 163, 224, rng.choice((-1, 26, 0xF9, 0x7FFF))))
         yield "happens", kind, values(of_model(rng, kind, parts, materials) if kind in OF_MODEL else sound(rng, kind))
         yield ("colors",)
+        if rng.random() < 0.1:
+            yield ("away",)
+            yield ("colors",)
         if rng.random() < 0.5:
             yield "scene", rng.choice((1 / 30, 1 / 30, 0.2, 0.0))
             yield ("colors",)

@@ -14,6 +14,7 @@ class ActorClasses {
     explicit ActorClasses(const file::Registry& devices);              // @ 0x00184768
     ~ActorClasses();
 
+    const OrderedTable<StringId, CCharClass*>::Node* first() const { return classes_.first(); }
     CCharClass* find(const StringId& name) const;                     // inline at 0x0018451C, 0x001C8540
     // The class of that name with one user more, read first if it isn't there yet. Null when it can't be read. @ 0x0018451C
     CCharClass* use(const StringId& name, const char* path = "");

@@ -88,8 +88,7 @@ The change, in its order (0x15FEA4), all at once when a sub-area is entered from
 5. The twins go (0x15E694), except those still in use, and what nobody uses is swept away.
 6. The cutscenes' packs come with their twins and are locked, the cutscenes whose name has the pack's in it are loaded, and the twin goes at once. Then step 5 again.
 
-**In ours** the store of entities isn't ported, so **an actor file that comes is read and dropped again** unless something else uses it, as each file's use is handed to the entities made ahead.
-That is not the original's way: it keeps those entities, and with them the file, until the sub-area's files go. The cutscenes, the effects and the sounds are named in the log at their places.
+The entities made ahead keep the file until the sub-area's files go ([entities.md](entities.md#the-store)). In ours the cutscenes, the effects and the sounds are named in the log at their places.
 
 At the end of a level (0x1619AC) all of it goes in nearly the same order.
 
@@ -100,7 +99,7 @@ At the end of a level (0x1619AC) all of it goes in nearly the same order.
 
 - Reading `.bmsem` (0x164B60): the reader takes the names it needs as an argument.
 - The blackboard's section for a scenario (0x1ED424, 0x1BB780): `start` is told it.
-- The store of entities ([entities.md](entities.md)), into which a sub-area's actor files go, and its cutscenes (0x163048, 0x184680). What a spawn point does besides naming an actor file.
+- A sub-area's cutscenes (0x163048, 0x184680). What a spawn point does besides naming an actor file.
 - A sub-area's sounds and music (0x16477C, 0x1646B0), and the groups of blocks. The log names each. A group of lights is turned like one of scenery.
 - Crossing from one to another (0x15E008, 0x15E4C0), where what is in both stays (0x147FAC's last argument).
 - What leaving a level turns off (the start of 0x1619AC; its packs and actor files are ported, and emptying the lists is in `read`). The manager's members for these are left out.

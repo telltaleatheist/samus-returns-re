@@ -22,6 +22,7 @@
 #include "game/script/script_host.h"
 #include "game/world/actor_classes.h"
 #include "game/world/entity_lists.h"
+#include "game/world/entity_store.h"
 #include "game/world/level_shapes.h"
 #include "game/world/players.h"
 #include "game/world/scenario.h"
@@ -42,6 +43,7 @@ struct Level {
 
 file::Files* files;
 std::unique_ptr<ActorClasses> classes;
+std::unique_ptr<EntityStore> store;
 std::unique_ptr<SubAreas> sub_areas;
 std::unique_ptr<Level> level;
 
@@ -82,6 +84,7 @@ void drop_level() {
 void begin_level_loading(file::Files& of_program) {
     files = &of_program;
     classes = std::make_unique<ActorClasses>(files->devices);
+    store = std::make_unique<EntityStore>(game_entities(), *classes);
     sub_areas = std::make_unique<SubAreas>();
     g_sub_areas = sub_areas.get();
 }
@@ -90,6 +93,8 @@ void end_level_loading() {
     drop_level();
     g_sub_areas = nullptr;
     sub_areas.reset();
+    store.reset();
+    game_entities().delete_those_going();
     classes.reset();
     files = nullptr;
 }
@@ -107,6 +112,8 @@ void reset_12F4EC() { leave_out("0x0012F4EC"); }
 
 void leave_scenario() {
     leave_out("leaving the level before, but for its own things (0x00132594)");
+    game_entities().delete_those_going();
+    game_entities().delete_those_waiting();
     drop_level();
 }
 
@@ -232,7 +239,7 @@ void gather_loose_things() {
 }
 void turn_loose_actors_on() { level->scenario->turn_group(loose_actors(), true); }   // once: what then waits goes on with the next group that is turned
 void remember_level_was_loaded(const StringId&) { leave_out("the list of levels that were loaded (0x001445DC)"); }
-void fill_entity_store() { leave_out("the store of entities made ahead, for shots and the like (0x0014A814)"); }
+void fill_entity_store() { if (store && !g_game->m1378) store->make_of_each_class(); }
 
 bool start_point_is_there(const String& name) { return level->scenario->find(StringId(name.c_str())) != nullptr; }
 bool game_has_player() { return game_entities().m_player.get() != nullptr; }

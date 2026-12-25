@@ -71,17 +71,7 @@ def script(name, *_):
 
 for left_out in (0x14A814, 0x186FB8, 0x15CB78, 0x15103C, 0x151084, 0x1C86B0):
     at(left_out)(lambda *_: 0)
-
-
-def file_ends(*_):
-    """An actor file's own end (0x24932C), once those it needs are let go: some of its settings aren't there to be freed. Leaves the function."""
-    sp = uc.reg_read(files.SP) + 8
-    for i, register in enumerate((arm.UC_ARM_REG_R4, arm.UC_ARM_REG_R5, arm.UC_ARM_REG_R6, arm.UC_ARM_REG_R7, arm.UC_ARM_REG_R8, PC)):
-        uc.reg_write(register, word(sp + 4 * i))
-    uc.reg_write(files.SP, sp + 24)
-
-
-uc.hook_add(entities.UC_HOOK_CODE, file_ends, begin=0x249394, end=0x249394)
+uc.hook_add(entities.UC_HOOK_CODE, entities.file_ends, begin=0x249394, end=0x249394)
 
 
 def told(what):

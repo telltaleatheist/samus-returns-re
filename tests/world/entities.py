@@ -196,6 +196,15 @@ for address, action in HOOKS.items():
     uc.hook_add(UC_HOOK_CODE, action, begin=address, end=address)
 
 
+def file_ends(*_):
+    """An actor file's own end (0x24932C), once those it needs are let go: some of its settings aren't there to be freed. Leaves the function."""
+    uc.reg_write(R[0], uc.reg_read(arm.UC_ARM_REG_R4))
+    sp = uc.reg_read(files.SP) + 8
+    for i, register in enumerate((arm.UC_ARM_REG_R4, arm.UC_ARM_REG_R5, arm.UC_ARM_REG_R6, arm.UC_ARM_REG_R7, arm.UC_ARM_REG_R8, PC)):
+        uc.reg_write(register, word(sp + 4 * i))
+    uc.reg_write(files.SP, sp + 24)
+
+
 def show():
     e = state["entity"]
     of = word(e + 0x5C)

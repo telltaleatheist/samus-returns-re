@@ -260,6 +260,7 @@ add_library(msr_game STATIC
   src/game/world/component.cpp
   src/game/world/entity.cpp
   src/game/world/entity_lists.cpp
+  src/game/world/entity_store.cpp
   src/game/world/husks.cpp
   src/game/world/input_component.cpp
   src/game/world/level_loading.cpp

@@ -15,7 +15,7 @@ import entities  # noqa: E402
 import entity_lists as lists  # noqa: E402
 from entities import GAME, PARTS, R, arm, byte, call, files, hexed, name_at, out, put, uc, word  # noqa: E402
 
-SPEED, CUTSCENES, MODEL, BILLBOARD, CAMERA = 0x70EBF8, 0x76F320, 0x160, 0x164, 0x174
+SPEED, STORE, CUTSCENES, MODEL, BILLBOARD, CAMERA = 0x70EBF8, 0x76F270, 0x76F320, 0x160, 0x164, 0x174
 made, plans, scene = lists.entities_made, {}, {}
 show_lists = lists.show
 
@@ -24,9 +24,11 @@ def ready():
     lists.ready()
     plans.clear()
     scene.clear()
-    for pointer in (0x76F228, 0x76F270, 0x76F2E0, CUTSCENES):
+    for pointer in (0x76F228, 0x76F2E0, CUTSCENES):
         put(pointer, files.allocate(0x1000))
         uc.mem_write(word(pointer), bytes(0x1000))
+    put(STORE, files.allocate(0x30))               # of entities made ahead: none
+    call(0x163ACC, word(STORE))
     put(SPEED, 0x3F800000)
 
 
@@ -47,7 +49,7 @@ def on_delete(*_):
 
 
 # The player's kept timers, the player exchanged, the ears, who forgets an entity, its sounds, and whether one without a model is in view.
-for at, answer in {0x254300: 0, 0x1E12AC: 0, 0x2EA6D8: 1, 0x1B2090: 0, 0x162928: 0, 0x180B24: 0, 0x163814: 0, 0x19B834: 0, 0x1BE718: 1}.items():
+for at, answer in {0x254300: 0, 0x1E12AC: 0, 0x2EA6D8: 1, 0x1B2090: 0, 0x162928: 0, 0x180B24: 0, 0x19B834: 0, 0x1BE718: 1}.items():
     uc.hook_add(entities.UC_HOOK_CODE, left_out(answer), begin=at, end=at)
 uc.hook_add(entities.UC_HOOK_CODE, billboard_hidden, begin=0x1BBDF0, end=0x1BBDF0)
 uc.hook_add(entities.UC_HOOK_CODE, on_delete, begin=0x14456C, end=0x14456C)

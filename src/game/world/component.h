@@ -37,6 +37,7 @@ class CComponent : public CTypedObject {
     virtual void pre_begin_play() {}                                 // vtable +0x2C. @ 0x002498C0
     virtual void begin_play() {}                                     // vtable +0x30. @ 0x002499D8
     virtual void renew();                                            // vtable +0x34, its order and interval are the settings' again. @ 0x002498D0
+    virtual void put_away() {}                                       // vtable +0x38, its entity goes back in the store. @ 0x00249914
     // Its entity is the player from now on, in place of `before`, if there was one; or it no longer is, and `next` is.
     virtual void begins_to_play(CEntity* /*before*/) { renew(); }    // vtable +0x3C. @ 0x002498F0
     virtual void stops_playing(CEntity* /*next*/) {}                 // vtable +0x40. @ 0x00249990
@@ -50,6 +51,7 @@ class CComponent : public CTypedObject {
     // vtable +0x6C: a call by name that is none of the class's functions. 0: a number to read isn't there, 1: done,
     // 2: no such call. @ 0x00249A14
     virtual int32_t call(FunctionCall& given);
+    virtual void set_visible(bool) {}                                // vtable +0x70. @ 0x00249828
 
     // Ours. Its entity is put somewhere or turned: the original does to each of the parts at hand what that needs, and ours leaves it to
     // the part. docs/entities.md, "Where it stands".

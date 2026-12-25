@@ -6,7 +6,9 @@
 #include "game/reflection/class_table.h"
 #include "game/script/arguments.h"
 #include "game/tunables/samus_tunables.h"
+#include "game/world/actor_classes.h"
 #include "game/world/entity_lists.h"
+#include "game/world/entity_store.h"
 #include "game/world/scenario_entities.h"
 
 namespace msr::game {
@@ -110,18 +112,28 @@ void CEntity::close_ways(const CComponent& of) {
 
 CEntity::~CEntity() {
     m_link.let_go();
+    m_life.let_go();
     while (!parts.empty()) {
         CComponent* const first = parts[0];
         close_ways(*first);
         parts.remove_at(0);
         delete first;
     }
-    if (actor_class) --actor_class->users;               // @ 0x00184500
+    if (!actor_class) return;
+    if (g_actor_classes)
+        g_actor_classes->let_go(*actor_class);
+    else
+        --actor_class->users;                            // a test's own
 }
 
 void CEntity::use_class(CCharClass& of) {
     actor_class = &of;
     ++of.users;                                          // @ 0x001E1F38
+    take_numbers();
+}
+
+void CEntity::take_numbers() {
+    const CCharClass& of = *actor_class;
     mC0 = of.mEC;
     mC4 = of.mF0;
     mC8 = of.mF8;
@@ -161,10 +173,13 @@ void CEntity::sort_parts() {
     sort(parts.begin(), parts.end(), [](const CComponent* a, const CComponent* b) { return a->order > b->order; });
 }
 
-// The parts may add to the list, so each loop looks at its length again.
-void CEntity::start_parts() {
-    // Left out: the byte at 0x0075AB38, which is set during this first loop. docs/entities.md
+// The parts may add to the list, so each loop looks at its length again. Left out: the byte at 0x0075AB38, which is set meanwhile. docs/entities.md
+void CEntity::prepare_parts() {
     for (uint32_t i = 0; i < parts.size(); ++i) parts[i]->prepare();
+}
+
+void CEntity::start_parts() {
+    prepare_parts();
     for (uint32_t i = 0; i < parts.size(); ++i) parts[i]->start();
 }
 
@@ -294,15 +309,38 @@ void CEntity::call(FunctionCall& given) {
 }
 
 void CEntity::make_kept_calls() {
-    if (mE4 == 0 && actor_class)
+    const bool used_before = mE4 != 0;
+    if (used_before) {
+        seconds_left = -1.0f;
+        m118 = false;
+        is_new = true;
+        steps_taken = steps_out_of_view = 0;
+        owed = 0;
+        steps_always = sleeps = false;
+        for (uint32_t i = 0; i < parts.size(); ++i) parts[i]->renew();
+        if (actor_class) take_numbers();
+    }
+    if (actor_class)
         for (const auto& settings : actor_class->parts)
             for (PartCall& told : settings->calls)
-                if (told.skipped) told.call.arguments.move_to(told.start), call(told.call);
+                if (used_before ? !told.lasts : told.skipped) told.call.arguments.move_to(told.start), call(told.call);
     ++mE4;
 }
 
-CEntity* make_entity(EntityLists& lists, const char* name, CCharClass* of, uint8_t flags) {
-    if (!of) return nullptr;
+void CEntity::put_away() {
+    is_going = false;
+    for (uint32_t i = 0; i < parts.size(); ++i) parts[i]->put_away();
+    m_link.renew();
+}
+
+void CEntity::show(bool visible) {
+    for (uint32_t i = 0; i < parts.size(); ++i) parts[i]->set_visible(visible);
+}
+
+namespace {
+
+// As one of that name, with the calls that its file has for all. 0x001A8290, where none is taken out of the store
+CEntity* make_new(EntityLists& lists, const char* name, CCharClass* of, uint8_t flags) {
     auto* const entity = new CEntity;
     entity->name = StringId(lists.free_name(name).c_str());
     if (flags & kListed) lists.m_waiting.push_back(entity);
@@ -326,6 +364,26 @@ CEntity* make_entity(EntityLists& lists, const char* name, CCharClass* of, uint8
         }
     // Left out: the class's sounds are loaded here (0x001B1A7C).
     if (flags & kBeginsPlay) entity->pre_begin_play();
+    return entity;
+}
+
+}  // namespace
+
+// Left out: one with an AI that is taken out of the store is noted by the object at *0x0076F228, at its +0x90.
+CEntity* make_entity(EntityLists& lists, const char* name, CCharClass* of, uint8_t flags) {
+    if (!of) return nullptr;
+    CEntity* entity;
+    if (flags & kFromStore && g_entity_store && g_entity_store->has(of->name)) {
+        entity = g_entity_store->take(of->name);
+        if (!entity) {
+            collect_script_garbage();
+            return nullptr;
+        }
+        entity->m118 = flags & kFlag118;
+        entity->waits_for_group = flags & kWaitsForGroup;
+    } else {
+        entity = make_new(lists, name, of, flags);
+    }
     if (!(flags & kStaysOff)) entity->turn(true);
     entity->put_at({0, 0, 0});
     entity->face({0, 0, 0});

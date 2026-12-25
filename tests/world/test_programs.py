@@ -50,6 +50,10 @@ STEPS = dict(target="entities_probe", script="tests/world/entity_steps.py")
 STEP_FILES = [*ENTITY_FILES, "tests/world/entities.py", "tests/world/entity_lists.py"]
 program("entity_steps", **STEPS, needs=["MSR_CODE_BIN"], files=STEP_FILES)
 program("entity_steps_real", **STEPS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=STEP_FILES)
+STORE = dict(target="entities_probe", script="tests/world/entity_store.py")
+STORE_FILES = [*STEP_FILES, "tests/world/entity_steps.py"]
+program("entity_store", **STORE, needs=["MSR_CODE_BIN"], files=STORE_FILES)
+program("entity_store_real", **STORE, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*STORE_FILES, "tools/packs.py"])
 LIST = dict(target="entities_probe", script="tests/world/scenario_list.py")
 LIST_FILES = [*STEP_FILES, "tests/world/entity_steps.py"]
 program("scenario_list", **LIST, needs=["MSR_CODE_BIN"], files=LIST_FILES)

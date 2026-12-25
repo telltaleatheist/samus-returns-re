@@ -333,6 +333,8 @@ int main() {
         } else if (what == "shake") {
             const float seconds = float(number());
             part->shake(seconds, float(number()));
+        } else if (what == "away") {
+            part->put_away();
         } else if (what == "sounds") {   // "none", or whether one that is asked for plays
             words >> name;
             there->sounds.plays = name == "1" ? 7 : 0;

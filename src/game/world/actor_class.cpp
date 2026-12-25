@@ -24,7 +24,7 @@ void read_names(data::FileReader& from, List<StringId>* names) {
 
 void PartCall::read(data::FileReader& from, const StringId& part) {
     name = StringId(from.text());
-    m08 = from.flag();
+    lasts = from.flag();
     skipped = from.flag();
     arguments = std::make_unique<NamedValues>();
     if (!arguments->read(from, false)) from.spoil();   // FIX (A): the original goes on, out of step
@@ -83,9 +83,9 @@ bool CCharClass::read(data::Bytes file) {
     mFC = from.take<Vector3>();
     m108 = from.take<float>();
     from.flag();
-    m10C = from.take<int32_t>();
+    stored = from.take<int32_t>();
     m110 = from.take<int32_t>();
-    m114 = from.flag();
+    is_stored = from.flag();
     m115 = from.flag();
     m116 = from.flag();
     not_enemy = std::strcmp(from.text(), "Enemies") != 0;

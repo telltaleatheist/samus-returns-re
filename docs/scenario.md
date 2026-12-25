@@ -90,7 +90,6 @@ A component that isn't ported does nothing with its calls. The log names each su
 ## Not ported yet
 
 - The texts at +0x7BC of the game object (0x1A53BC): those of an actor file's second list of names, unless `.bmsel` names the file.
-- An entity isn't taken out of the store at `*0x76F270` (flag 0x08).
 - The reading doesn't stop, as the original does before the shapes, after a camera and before an actor, when +0x1378 of the game object is set ([level-loading.md](level-loading.md), section 1).
 - Nothing makes a scenario yet: loading one step by step is [level-loading.md](level-loading.md)'s.
 

@@ -25,9 +25,11 @@
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/entity_store.h"
 #include "game/world/level_shapes.h"
 #include "game/world/players.h"
 #include "game/world/scenario.h"
+#include "game/world/spawn_point.h"
 #include "game/world/sub_areas.h"
 #include "../collision/say_shapes.h"
 
@@ -60,6 +62,7 @@ std::unique_ptr<Scenario> scenario;           // of entity_steps.py and scenario
 const ScenarioEntities* the_scenario = nullptr;   // the same, also as it ends
 std::vector<CEntity*> every;                  // null once deleted
 std::vector<EntityHandle> handles;            // of the same
+std::unique_ptr<EntityStore> store;           // of entity_store.py
 std::unique_ptr<LevelShapes> level_shapes;    // with real colliders only
 bool real_collision = false, quiet = false;
 std::map<const CComponent*, std::vector<std::string>> plans;   // what a part does in its next steps
@@ -112,6 +115,8 @@ template <int I> class Double final : public CComponent, public CanHide {
     void turned_on() override { say("on"), CComponent::turned_on(); }
     void turned_off() override { say("off"), CComponent::turned_off(); }
     void renew() override { say("renew"), CComponent::renew(); }
+    void put_away() override { say("away"); }
+    void set_visible(bool visible) override { say(visible ? "shown" : "hidden"); }
     void begins_to_play(CEntity* before) override {
         std::printf("plays after %d\n", before ? 1 : 0);
         say("plays"), CComponent::begins_to_play(before);
@@ -298,6 +303,18 @@ void show_players(EntityLists& lists, const ActorClasses& classes, const file::P
     std::printf("\n");
 }
 
+// Of entity_store.py: what the store has, and how many use each actor file.
+void show_store(const ActorClasses& classes) {
+    std::printf("store");
+    for (const auto* node = store ? store->kept().first() : nullptr; node; node = node->next) {
+        std::printf(" %s:%d", node->key.c_str(), node->value->at_rest);
+        for (const EntityStore::Row& row : node->value->rows) std::printf(" %s=%d", row.entity->name.c_str(), row.at_rest);
+    }
+    std::printf("\nclasses");
+    for (const auto* node = classes.first(); node; node = node->next) std::printf(" %s:%d", node->key.c_str(), node->value->users);
+    std::printf("\n");
+}
+
 // What a part does in its step, or the test between two.
 void act(const std::string& what) {
     std::istringstream words(what);
@@ -406,6 +423,7 @@ int main() {
             entity->place.m_known = ObjectPlace::kMatrix;
         } else if (what == "fresh") {      // another game object
             quiet = true;
+            store.reset();
             scenario.reset();
             kept_lists = std::make_unique<EntityLists>(game_time);
             quiet = false;
@@ -538,6 +556,66 @@ int main() {
                 std::printf("fusion %d hard %d\n", game.m_fusion, game.m_hard);
             }
             show_players(lists, *classes, *files->manager);
+        } else if (what == "store") {      // entity_store.py from here on; `more`: which actor file, mostly
+            words >> more;
+            CCharClass* const of = name == "new" || name == "spawn" ? nullptr : classes->find(StringId(more.c_str()));
+            int number = 0;
+            if (name == "new") {           // its actor files: name, users, how many are stored or - for what the file says
+                std::vector<std::array<std::string, 3>> rows;
+                for (std::array<std::string, 3> row{more}; !row[0].empty(); row = {}, words >> row[0]) words >> row[1] >> row[2], rows.push_back(row);
+                classes.reset();
+                classes = std::make_unique<ActorClasses>(files->devices);
+                reading_files = true;
+                for (const auto& row : rows) classes->use(StringId(row[0].c_str()), ("actors/" + row[0] + ".bmsad").c_str());
+                reading_files = false;
+                for (const auto& row : rows) {
+                    CCharClass& its = *classes->find(StringId(row[0].c_str()));
+                    its.users = std::stoi(row[1]);
+                    if (row[2] != "-") its.is_stored = row[2] != "0", its.stored = std::stoi(row[2]);
+                }
+                store = std::make_unique<EntityStore>(lists, *classes);
+            } else if (name == "make") {
+                store->make(*of, words >> number && number);
+            } else if (name == "list") {
+                List<CCharClass*> list;
+                for (list.append(of); words >> more;) list.append(classes->find(StringId(more.c_str())));
+                store->make_all(list);
+            } else if (name == "each") {
+                store->make_of_each_class();
+            } else if (name == "take") {
+                words >> number;
+                every.push_back(make_entity(lists, "asked", of, static_cast<uint8_t>(number)));
+                handles.emplace_back(every.back());
+                if (every.back()) show(*every.back()), std::printf("used %u %d\n", every.back()->mE4, every.back()->is_new);
+            } else if (name == "back") {
+                CEntity* const one = every[static_cast<size_t>(std::stoi(more))];
+                const bool done = store->put_back(*one);
+                std::printf("back %d\n", done);
+            } else if (name == "used") {
+                std::printf("some %d\n", store->delete_used(StringId(more.c_str())));
+            } else if (name == "forget") {
+                store->forget(StringId(more.c_str()));
+            } else if (name == "unused") {
+                store->forget_unused();
+            } else if (name == "waiting") {
+                lists.delete_those_waiting();
+            } else if (name == "let") {
+                classes->let_go(StringId(more.c_str()));
+            } else if (name == "place") {
+                CEntity& one = *every[static_cast<size_t>(std::stoi(more))];
+                one.put_at(read_vector(words), false);
+                one.face(read_vector(words));
+            } else if (name == "spawn") {  // a spawn point enters or leaves; the actor file; which
+                CSpawnPointComponent point;
+                point.makes = StringId(more == "-" ? "" : more.c_str());
+                words >> more;
+                more == "enters" ? point.entered(*scenario) : point.left(*scenario);
+            } else {                       // its end, and of what was in use
+                store.reset();
+                lists.delete_those_going();
+            }
+            show(lists);
+            show_store(*classes);
         } else if (what == "first") {      // the game's first player, or the second
             words >> more;
             (more == "0xf0" ? lists.m_first_player : lists.m_second_player) = every[static_cast<size_t>(std::stoi(name))];

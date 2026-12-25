@@ -83,7 +83,7 @@ Scenario::~Scenario() {
     const auto delete_foreign = [this](CEntity& entity) {
         if (!entity.is_going && entity.listed_by != this && !m_lists->is_a_player(entity)) m_lists->delete_later(entity);
     };
-    const Handles inside = m_inside, unlisted = m_unlisted, arriving = m_arriving;
+    const Pointers inside = m_inside, unlisted = m_unlisted, arriving = m_arriving;
     for (const EntityHandle& handle : inside)
         if (CEntity* const entity = handle.get()) entity->enter(nullptr), delete_foreign(*entity);
     // FIX (A): the original forgets these, which then say that they are in a scenario that is gone.
@@ -161,8 +161,7 @@ CEntity* Scenario::read_actor(data::FileReader& from, ActorClasses& classes) {
     const char* const file = from.text();
     const Vector3 at = vector(from), degrees = vector(from);
     if (!from.good()) return nullptr;
-    // The original's flag 0x08 too, which takes one out of the store.
-    CEntity* const actor = make_entity(*m_lists, name, use(StringId(file), classes), kWaitsForGroup);
+    CEntity* const actor = make_entity(*m_lists, name, use(StringId(file), classes), kFromStore | kWaitsForGroup);
     // FIX (A): the original goes on with null.
     if (!actor) std::fprintf(stderr, "An actor of the level isn't made, as its file can't be read: %s of %s\n", name, file);
     if (actor) {

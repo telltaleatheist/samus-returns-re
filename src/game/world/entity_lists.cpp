@@ -3,6 +3,7 @@
 #include <algorithm>
 
 #include "crt/arm_float.h"
+#include "game/world/entity_store.h"
 #include "game/world/scenario_entities.h"
 
 namespace msr::game {
@@ -18,6 +19,10 @@ constexpr float kLongestStep = 0x1.111112p-5f * 4;
 template <class T> void remove_at(List<T>& list, uint32_t index) {
     list[index] = T(list[list.size() - 1]);
     list.resize(list.size() - 1);
+}
+
+void delete_or_put_back(CEntity& entity) {
+    if (!g_entity_store || !g_entity_store->put_back(entity)) delete &entity;
 }
 
 bool is_enemy(const CEntity& entity) { return entity.actor_class && !entity.actor_class->not_enemy; }
@@ -145,14 +150,30 @@ void EntityLists::delete_those_going() {
         if (is_enemy(entity)) drop_enemy(entity);
         m_stepped.remove(entity.name);
         if (entity.group) entity.group->remove(&entity);
-        // Left out: the objects at *0x0076F320 and *0x0076F228 forget it (0x00162928, 0x00180B24), and the store at *0x0076F270 keeps
-        // some instead of having them deleted (0x00163814).
+        // Left out: the objects at *0x0076F320 and *0x0076F228 forget it (0x00162928, 0x00180B24).
         // FIX (A): where the original forgets one, as after a change of name, and goes on with it when it is freed.
         for (EntityTable* const table : {&m_stepped, &m_idle}) table->forget(entity);
         while (drop_enemy(entity)) {}
-        delete &entity;
+        delete_or_put_back(entity);
     }
     m_going.clear();
+}
+
+// One that goes back in the store leaves the list by itself. The original, which then looks for its place, goes no further.
+void EntityLists::delete_those_waiting() {
+    static const StringId kCamera("MainCamera");
+    for (size_t i = 0; i < m_waiting.size();) {
+        CEntity* const entity = m_waiting[i];
+        if (entity->name == kCamera) {
+            ++i;
+            continue;
+        }
+        if (m_scenario) m_scenario->remove(entity);
+        delete_or_put_back(*entity);
+        const auto at = std::find(m_waiting.begin(), m_waiting.end(), entity);
+        if (at == m_waiting.end()) return;
+        m_waiting.erase(at);
+    }
 }
 
 void EntityLists::take_out(CEntity& entity) {

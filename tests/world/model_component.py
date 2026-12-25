@@ -260,7 +260,7 @@ files.COMMANDS.update({
     "suits": suits, "swap": swap, "bag": bag, "start": lambda: out.append(f"starts {call(0x404068, at['part'])}"), "reset": lambda: call(0x404E98, at["part"], 0),
     "alias": lambda text: (uc.mem_write(files.SCRATCH + 0x700, text.encode() + b"\0"), call(0x5E7A88, at["part"], files.SCRATCH + 0x700)),
     "action": action, "cutscene": lambda on: uc.mem_write(word(scene_models.DRAWER) + 0xCEB0, bytes([on])),
-    "shake": lambda seconds, most: (uc.reg_write(animations.arm.UC_ARM_REG_S1, bits(most)), with_float(seconds, 0x3A8388, at["part"]))})
+    "away": lambda: call(0x3A8358, at["part"]), "shake": lambda seconds, most: (uc.reg_write(animations.arm.UC_ARM_REG_S1, bits(most)), with_float(seconds, 0x3A8388, at["part"]))})
 files.show = show
 
 
@@ -341,7 +341,7 @@ def run_of(rng, one, two, animation, parts, suit_models=None):
         *[lambda: ("ask", "SetMeshVisible", 1, texts(rng.choice((*parts, "none"))) + rng.choice(("00", "01")))] * 2,
         lambda: ("ask", "ShowRandomNode", 1, texts("part") + struct.pack("<2i", 1, rng.choice((1, 3, 4))).hex()),
         lambda: ("ask", "SetPosWorldOffset", 1, floats(*(rng.uniform(-9, 9) for _ in range(3)))), lambda: ("ask", "SetAngWorldOffset", 1, floats(*(rng.uniform(-3, 3) for _ in range(3)))),
-        lambda: ("going", rng.randrange(2)), lambda: ("fusion", rng.randrange(2)),
+        lambda: ("away",), lambda: ("going", rng.randrange(2)), lambda: ("fusion", rng.randrange(2)),
         lambda: ("ask", "LoadModel", 1, texts(rng.choice((ONE, TWO)))), lambda: ("ask", "SetEnabled", 1, "01")]
     aliases = ("Default", "Varia", "Gravity", "Other", "None")
     hers = [

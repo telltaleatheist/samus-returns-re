@@ -27,6 +27,7 @@ struct Material {
     // After its color is another: the bytes that are drawn with.
     void take_light_color(uint32_t which);        // @ 0x005DFEBC
     void take_mix_color(uint32_t which);          // @ 0x001BE018
+    void take_file_colors();                      // all that something may have moved. @ 0x001F78C8, 0x001F7830
     void take_texture_places();                   // @ 0x0057A83C
 
     const resource::ModelMaterial* m_from;        // +0x00

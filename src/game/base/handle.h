@@ -17,6 +17,11 @@ class HandleLink {
     void let_go() {
         if (m_shared) *m_shared = nullptr;
     }
+    // The same, but handles that are made after it aren't: the thing is used anew.
+    void renew() {
+        let_go();
+        m_shared.reset();
+    }
 
  private:
     template <class> friend class Handle;
@@ -29,14 +34,17 @@ class Handle {
  public:
     static constexpr uint32_t k3dsSize = 4;
     Handle() = default;
-    Handle(T* to) {
-        if (!to) return;
-        if (!to->m_link.m_shared) to->m_link.m_shared = std::make_shared<T*>(to);
-        m_shared = to->m_link.m_shared;
-    }
+    Handle(T* to) : Handle(to, to ? &to->m_link : nullptr) {}
     T* get() const { return m_shared ? *m_shared : nullptr; }
     T* operator->() const { return get(); }
     explicit operator bool() const { return get() != nullptr; }
+
+ protected:
+    Handle(T* to, HandleLink<T>* link) {
+        if (!to) return;
+        if (!link->m_shared) link->m_shared = std::make_shared<T*>(to);
+        m_shared = link->m_shared;
+    }
 
  private:
     std::shared_ptr<T*> m_shared;   // +0x00

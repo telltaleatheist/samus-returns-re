@@ -37,6 +37,8 @@ class CAnimationComponent : public CComponent {
     void prepare() override;                                         // finds who hears of them. @ 0x003515D8
     void pre_begin_play() override;                                  // @ 0x00351470
     void step(float delta) override;                                 // @ 0x0035410C
+    void renew() override;                                           // begins again with its first action. @ 0x0035173C
+    void begins_to_play(CEntity*) override {}                        // @ 0x0035181C
     void turned(const Vector3& angles) override;                     // what was left of a motion is gone. Inline at 0x001D73A0
     int32_t call(FunctionCall& given) override;                      // @ 0x003542C4
 

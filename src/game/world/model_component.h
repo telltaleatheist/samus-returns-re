@@ -27,7 +27,8 @@ class CModelUpdaterComponent : public CComponent {
     void turned_on() override;                                       // into the scene. @ 0x003AB620
     void turned_off() override;                                      // and out of it. @ 0x003A81A0
     int32_t call(FunctionCall& given) override;                      // @ 0x003AB674
-    virtual void set_visible(bool visible);                          // vtable +0x70. @ 0x003A81E0
+    void put_away() override;                                        // its materials' colors are its file's again. @ 0x003A8358
+    void set_visible(bool visible) override;                         // @ 0x003A81E0
     // What an action sets off: parts that are shown or not, colors of materials, whether it can be out of view. vtable +0x74. @ 0x003A8B74
     void happened(int16_t kind, NamedValues& with);
     void placed(const Vector3& at) override;

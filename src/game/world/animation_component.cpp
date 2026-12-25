@@ -50,6 +50,18 @@ void CAnimationComponent::pre_begin_play() {
     if (!m_first_default.empty()) set_default(m_first_default);
 }
 
+// FIX (A): one without a tree only starts nothing. The original reads through null.
+void CAnimationComponent::renew() {
+    CComponent::renew();
+    m_back = false;
+    m_place = 0;
+    forget_motion();
+    mAC = 0;
+    if (m_tree) m_tree->start_again();
+    if (!m_first_default.empty() && !(m_default == m_first_default)) m_default = m_first_default, mB4 = 0;
+    play(m_first.empty() ? m_default : m_first, -1.0f, kOnlyAfter);
+}
+
 // FIX (A): one without a tree does nothing. The original reads through null.
 void CAnimationComponent::step(float delta) {
     if (mB4 > 0.0f) {

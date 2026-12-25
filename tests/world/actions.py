@@ -95,12 +95,15 @@ def creature(model, tree, actor):
     part, entity = allocate(0x140), steps.ENTITY[0]
     uc.mem_write(part, bytes(0x140))
     call(0x354580, part)
+    settings = allocate(0x30)
+    uc.mem_write(settings, bytes(0x30))
     put(part + 8, entity)
     put(part + 0x30, the["tree"])
     put(entity + 0x5C, actors.actors()["creature"])
     put(entity + 0x15C, part)
     put(entity + 0x148, part)   # Samus's nodes ask her movement for its class (0x3BA7A8) and then her gun, which is none: "Default"
     call(0x35120C, part)
+    put(part + 0x28, settings)
     hears = allocate(0xA0)
     put(hears, hears + 0x10)
     put(hears + 0x90, LISTENER)
@@ -182,6 +185,14 @@ def set_default(text):
     call(0x35153C, the["part"], name(text))
 
 
+def renew(first, first_default):
+    """As its entity is taken out of the store again."""
+    for text, offset in ((first, 0x3C), (first_default, 0x40)):
+        files.name_of("" if text == "-" else text, the["part"] + offset)
+    call(0x35173C, the["part"])
+    out.append(f"renewed {word(the['part'] + 0x128)}{hexed_all(the['part'] + 0xB4, 1)}")
+
+
 def plan(first, text, second, seconds):
     the["plan"] = (first, files.name_of(text, NAME + 0x20), second, seconds)   # now, as making a name runs the original's code
 
@@ -200,7 +211,7 @@ files.COMMANDS.update({
     "new": new, "creature": creature, "start": start, "again": again, "moves": moves, "tags": tags, "keeps": keeps, "default": set_default,
     "advance": lambda seconds: with_float(seconds, 0x35410C, the["part"]), "backward": lambda back: uc.mem_write(the["part"] + 0xB8, bytes([back])),
     "time": lambda seconds, tells: with_float(seconds, 0x351C10, the["part"], tells), "where": lambda place: put(the["part"] + 0x128, place),
-    "plan": plan, "goes_on": goes_on, "told": lambda moments: put(the["tree"] + 0x100, moments), "share": steps.share, "forget": lambda: call(0x163DE0, the["part"])})
+    "plan": plan, "goes_on": goes_on, "renew": renew, "told": lambda moments: put(the["tree"] + 0x100, moments), "share": steps.share, "forget": lambda: call(0x163DE0, the["part"])})
 files.show = show
 
 
@@ -321,6 +332,8 @@ def run_of(rng, model, tree, actor_file, animations, count, brings=()):
             yield "backward", rng.randrange(2)
         if rng.random() < 0.06:
             yield "default", rng.choice(names)
+        if rng.random() < 0.1:
+            yield "renew", rng.choice(("-", *names)), rng.choice(("-", *names))
         if rng.random() < 0.05:
             yield "again", rng.choice((-1.0, 0.1)), rng.choice((2, 4, 0))
         if rng.random() < 0.05:

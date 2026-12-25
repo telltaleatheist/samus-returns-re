@@ -43,14 +43,9 @@ Material::Material(const resource::Model& model, const resource::ModelMaterial& 
     to_bytes(m_light10, m_light10_bytes);
     to_bytes(m_light1C, m_light1C_bytes);
     to_bytes(m_light28, m_light28_bytes);
-    for (uint32_t i = 0; i < 2; ++i) {
-        m_light38[i] = from.colors.light38[i];
-        take_light_color(i);
-    }
+    take_file_colors();
     const auto& pictures = model.textures()[size_t(&from - model.file().materials().data())];
     for (uint32_t i = 0; i < 3; ++i) {
-        m_mix[i] = from.colors.mix[i];
-        take_mix_color(i);
         m_textures[i] = from.textures[i].there ? &from.textures[i].settings : nullptr;
         m_pictures[i] = pictures[i];
     }
@@ -76,6 +71,11 @@ Material::Material(Material&&) = default;
 void Material::take_light_color(uint32_t which) { to_bytes(m_light38[which], m_light38_bytes[which]); }
 
 void Material::take_mix_color(uint32_t which) { to_bytes(m_mix[which], m_mix_bytes[which]); }
+
+void Material::take_file_colors() {
+    for (uint32_t i = 0; i < 2; ++i) m_light38[i] = m_from->colors.light38[i], take_light_color(i);
+    for (uint32_t i = 0; i < 3; ++i) m_mix[i] = m_from->colors.mix[i], take_mix_color(i);
+}
 
 void Material::take_texture_places() {
     for (uint32_t i = 0; i < 3; ++i) m_texture_places[i] = m_textures[i] ? float(std::clamp(m_textures[i]->place, 0, 2)) : 0.0f;
