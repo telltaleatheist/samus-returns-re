@@ -37,7 +37,7 @@ Everything not named otherwise starts at 0, empty or "no name".
 | +0x0F0, +0x0F4 | handles: the first and second player | `GetDefaultPlayer`, `GetSecondaryPlayer` |
 | +0x0F8 | handle: a third entity, shown in the player's place in 0x24FD90 | 0x24FD90, 0x130668 |
 | +0x0FC | handle: the player now. `GetPlayer`, 275 callers | 0x1A5654 |
-| +0x100 | what is kept about the player between scenarios (0x94 bytes) (?) | 0x115B40, 0x1437CC |
+| +0x100 | the button layouts, at +0x20 the one in use ([input.md](input.md)), and what is kept about the player between scenarios (0x94 bytes) (?) | 0x115674, 0x115B40, 0x1437CC |
 | +0x194, +0x1D4, +0x214 | three pooled lists: entities to delete; handles of those to take out; entities to add | 0x18002C; 0x1A5528; 0x1C5CE8 |
 | +0x410 | handle: the camera entity, found again by 0x144CE8 when empty | 0x144CE8 |
 | +0x7B9 | entities' AI is on | `EnableAI`, 0x26CDA8 |

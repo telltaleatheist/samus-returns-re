@@ -129,8 +129,8 @@ Ported: `CSamusMovement` in `src/game/world/samus_movement.h`, with a step of it
 
 Nothing in her movement has a speed for the ground: **the animation carries her**, by its own motion of the whole body. In each step, in this order:
 
-1. **The stick** (0x2C50B8, `ask_by_stick`) is asked for by `PlayerStick` (`player_stick.h`). In the original it is in her input part, which isn't ported (+0xBA4, +0xBA8, and its length at +0xBAC). It becomes a way
-   to the left or right, a side to look to, and "how much", which is 1 or 0: 1 only when the length is 1 and, on the ground, the stick is less than 67.5 degrees off level. Else she only looks to that side.
+1. **The stick** (0x2C50B8, `ask_by_stick`) is asked for by `PlayerStick` (`player_stick.h`). Her input part gives it ([input.md](input.md), "What a button does"): past about 71 percent of the way its length is
+   exactly 1, and that is a run; below that she only turns. It becomes a way to the left or right, a side to look to, and "how much", which is 1 or 0: 1 only when the length is 1 and, on the ground, the stick is less than 67.5 degrees off level. Else she only looks to that side.
    An action may keep her looking where she does ("Ignore ViewDir Change", "Analog Aim", "Hang"; 0x2C7A18).
 2. **Turning** (0x2C4AD4, `turn_round`). When she stands turned away from the side she is to look to, "relaxturn" starts, or "crouchturn", or what the action's "Tweak Turn Action" names (0x2C571C). While
    one that turns her plays ("Turn") and the stick goes to the other side than it ends on, it is turned back by "Tweak Turn Action", or that is remembered (+0x30C) and done when the action lets go.
@@ -203,7 +203,7 @@ There is no function for a capsule against a capsule or a line, polygons against
 
 | what | where | ours |
 |---|---|---|
-| buttons and the stick | the messages at +0x2B4, and her input part | `src/game/input` has the queue; the listener on her side isn't there. The stick is asked for by `PlayerStick`, which nothing in the game gives yet |
+| buttons and the stick | the messages at +0x2B4, and her input part | her input part is ported (`input_component.h`) and gives the stick as `PlayerStick`; what hears the buttons on the movement's side isn't there |
 | the action: tags, their values, start one by name | 0x1ED38C (247 callers), 0x1ED304, 0x5B33F8, 0x1D988C, 0x1BECA4, 0x1E1FF8, 0x353AF8 | ported (`animation_component.h`, `action_tags.h`; [animation-trees.md](animation-trees.md)) |
 | the animation's motion of the whole body | 0x163DE0, 0x5B3938, 0x5B4078 | ported: `forget_motion`, `motion`, `motion_ahead` of the same |
 | her colliders by name | entity +0x1A0: 0x19DEA4, 0x203FCC | ported (`collision_component.h`), but for colliders that go with a bone |

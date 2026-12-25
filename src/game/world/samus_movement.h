@@ -26,6 +26,9 @@ class CSamusMovement : public CPlayerMovement {
     void choose_hittable() override;                                 // @ 0x002CA9B4
     void turned_on() override;                                       // @ 0x002CCC40
     void landed() override;                                          // @ 0x002CC62C
+    // Left out: what of the aim and the jumps they set back (+0x2D8 to +0x2FC).
+    void input_ends() override;                                      // @ 0x002C5E10
+    void input_begins() override;                                    // @ 0x002C5A1C
     // The mover's, once for each contact and once for each round.
     bool touched(const Touch& touch, const MoveRound& round) override;   // @ 0x002C42C4, 0x002C9384
     void round_done(const MoveRound& round) override;                    // @ 0x002CAD18, 0x002CAD70

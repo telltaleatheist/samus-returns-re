@@ -56,6 +56,9 @@ program("model_component", **MODELS, needs=["MSR_CODE_BIN"], files=MODEL_FILES)
 program("model_component_real", **MODELS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=MODEL_FILES)
 program("actors_in_scene", target="actors_in_scene_test", needs=["MSR_DUMP"])
 
+program("input_part", target="input_part_probe", script="tests/world/input_part.py", needs=["MSR_CODE_BIN"],
+        files=["tests/harness/original.py", "tests/world/sub_areas.py"])
+
 MOVEMENTS = dict(target="movements_probe", script="tests/world/movements.py")
 MOVEMENT_FILES = ["tests/harness/original.py", "tests/world/sub_areas.py", *(f"tests/collision/{each}.py" for each in ("space", "shapes", "lines", "finds", "ways", "moves", "colliders"))]
 program("movements", **MOVEMENTS, arguments=["drawn"], needs=["MSR_CODE_BIN"], files=MOVEMENT_FILES)

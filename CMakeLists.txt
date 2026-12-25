@@ -155,6 +155,7 @@ add_library(msr_game STATIC
   src/game/graphics/vertex_format.cpp
   src/game/graphics/vertex_numbers.cpp
   src/game/input/input_devices.cpp
+  src/game/input/button_layout.cpp
   src/game/input/input_queue.cpp
   src/game/input/pad_device.cpp
   src/game/input/pad_reader.cpp
@@ -252,6 +253,7 @@ add_library(msr_game STATIC
   src/game/world/entity.cpp
   src/game/world/entity_lists.cpp
   src/game/world/husks.cpp
+  src/game/world/input_component.cpp
   src/game/world/level_loading.cpp
   src/game/world/level_loading_steps.cpp
   src/game/world/level_shapes.cpp
@@ -417,6 +419,8 @@ target_link_libraries(model_component_probe PRIVATE msr_data)
 target_include_directories(model_component_probe PRIVATE tests/file)
 add_executable(movements_probe EXCLUDE_FROM_ALL tests/world/movements_probe.cpp)
 target_link_libraries(movements_probe PRIVATE msr_data)
+add_executable(input_part_probe EXCLUDE_FROM_ALL tests/world/input_part_probe.cpp)
+target_link_libraries(input_part_probe PRIVATE msr_data)
 add_executable(sub_areas_probe EXCLUDE_FROM_ALL tests/world/sub_areas_probe.cpp)
 target_link_libraries(sub_areas_probe PRIVATE msr_game)
 add_executable(sub_area_parts_probe EXCLUDE_FROM_ALL tests/world/sub_area_parts_probe.cpp)

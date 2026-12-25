@@ -26,6 +26,8 @@ class CPlayerMovement : public CCharacterMovement {
     virtual void let_run(bool on) = 0;                               // vtable +0x120
     virtual void choose_hittable();                                  // vtable +0x154. @ 0x002DECC8
     virtual void landed() = 0;                                       // vtable +0x144
+    virtual void input_ends() {}                                     // vtable +0x134, her input part hears nothing from now on
+    virtual void input_begins() {}                                   // vtable +0x138, or hears again
 
     bool stick_is_forced() const { return m_stick_is_forced; }       // @ 0x005E56F4
     // By name: "SetRunEnabled", "StartForcedAnalogInput", "StopForcedAnalogInput".

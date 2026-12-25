@@ -76,7 +76,7 @@ struct Player : CPlayerMovement {
     void landed() override { ++times_landed; }
 };
 
-struct TestStick : CComponent, PlayerStick {
+struct TestStick : PlayerStick {
     StickNow now;
     StickNow stick() const override { return now; }
 };

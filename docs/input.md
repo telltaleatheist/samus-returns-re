@@ -69,6 +69,36 @@ Two menus also ask which console it is (0x004507F8, 0x00453754, 0x004AC898, 0x00
 
 **Ours always says New 3DS,** so a gamepad's right stick moves the map.
 
+## What a button does
+
+Samus's input part (`CInputComponent`, `src/game/world/input_component.h`) listens for all inputs. In its step (0x2D911C) it makes *actions* of them by a layout
+(`button_layout.h`), and tells whoever hears her actions: her movement, her gun and more have one listener each. The game makes two layouts, "DIGITAL" and "ANALOG", and
+takes the second (0x115674). An input can be for more than one action.
+
+| action | bit | "ANALOG" | "DIGITAL" |
+|---|---|---|---|
+| `Move`, `Look` | 0x1, 0x2 | the Circle Pad | the D-pad |
+| `Fire` | 0x4 | Y | the same |
+| `SwitchGunMode` | 0x10 | R | the same |
+| `Jump` | 0x20 | B | the same |
+| `Aim` | 0x40 | L | the same |
+| `Melee` | 0x80 | X | the same |
+| `ActivateAbility` | 0x100 | A | the same |
+| `SelectAbilityLeftRight`, `SelectAbilityUpDown` | 0x200, 0x400 | the D-pad | the Circle Pad |
+| `SwitchGun` | 0x800 | a button that isn't there (0x1000) | the same |
+| `AimX`, `AimY` | 0x1000, 0x2000 | the Circle Pad without the dead zone | the D-pad |
+| `LoosingInputs` | 0x4000 | the game was paused (0x80000) | the same |
+| `Convert` | 0x8000 | SELECT, which is never held | the same |
+
+**The stick** is kept from the messages of `Move` and `Look`. Its length is their root (0x2D97E8 to 0x2D9830): when it is over 0.7071068, both are divided by it and the length is exactly 1.
+Otherwise all three stay as they are. So past about 71 percent of the way, counted between the clamp's 40 and 145, it is a run ([movement.md](movement.md), "Samus walks and runs"). An action that
+is blocked reaches no listener, but the stick keeps its numbers.
+
+**When she doesn't hear** (0x1451E8): for some seconds, while everything is ignored, or while the action at play has the tag "Ignore Input". Her movement is told when that begins and ends (its
+table's +0x134 and +0x138). Single actions, and the stick to one side, can be ignored too, for some seconds or until told otherwise. Actor files and scripts ask for both by "IgnoreInput" and "IgnoreInputFor".
+
+Left out: the scripts' functions that are called as an action begins or ends (0x2D8208), and five flags that `guicallbacks.OnInputIgnoredChanged` is told (+0xCB5 to +0xCB9, set by 0x181CDC); who asks for those is not checked.
+
 ## On the PC
 
 `PcInput` follows SDL's events one at a time and makes one sample at each step (`take_events` in `run_game.cpp`).
@@ -100,6 +130,8 @@ that rebuild carry no license line, so nothing was taken from them.
 
 - `input_steps`: the original's devices, queue and listeners against ours, over drawn runs with both kinds of console, every position along the
   sticks' axes, all three clamps, pauses, listeners that come and go, and the prompt's answer (0x00113760).
+- `input_part`: her input part in the original and ours, with the stick at the border of a run (0.7071 along each axis and the diagonals, one step to each side, and no number), then drawn
+  messages, listeners and orders to ignore them. What her movement does when it is told is compared too.
 - `pc_input`: made-up key events and SDL's made-up gamepad through `PcInput` and the game's own step, with no window, and the settings file.
 
 ## Not checked

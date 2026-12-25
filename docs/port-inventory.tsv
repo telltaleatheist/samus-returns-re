@@ -731,7 +731,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001153DC	612	44			engine	weak	related code 0.64, strength 1.5: callers	src/game/engine/fades.cpp	fade_is_made_001153DC	
 00115640	40	4			unknown	none	no evidence			
 00115668	12	4	returns constant	694	samus	high	file 694: reads its variable 0078FDC4			
-00115674	1216	28			samus	weak	related code 0.61, strength 2.3: neighbors, shared data			
+00115674	1216	28			samus	weak	related code 0.61, strength 2.3: neighbors, shared data	src/game/input/button_layout.cpp kAnalogLayout	input_part	
 00115B34	12	4	returns constant	851	samus	high	file 851: reads its variable 00798F84			
 00115B40	220	12		851	samus	high	class 00798F84: constructor			
 00115C1C	164	4		851	samus	high	class 00798F84: vtable			
@@ -1931,7 +1931,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00145108	12	4	returns constant	688	graphics-engine	high	file 688: reads its variable 0078F92C			
 00145114	80	4			unknown	none	no evidence			
 00145164	132	8			unknown	none	no evidence			
-001451E8	1788	8			samus	weak	related code 0.74, strength 3.0: callers, shared data, callees			
+001451E8	1788	8			samus	weak	related code 0.74, strength 3.0: callers, shared data, callees	src/game/world/input_component.cpp find_deafness	input_part	
 001458E4	60	4			unknown	none	no evidence			
 00145920	588	56			world	high	read: goes into a sub-area	src/game/world/sub_area_parts.cpp enter	sub_area_parts	
 00145B6C	36				world	likely	related code 1.00, strength 3.0: neighbors, callers			
@@ -2306,8 +2306,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0015D768	68				world	likely	related code 1.00, strength 2.8: callers, neighbors			
 0015D7AC	528	12		1093	world	high	file 1093: reads its variable 0076AA20			
 0015D9BC	112	84			world	weak	related code 0.83, strength 2.2: neighbors, callers			
-0015DA2C	224				world	weak	related code 0.62, strength 0.8: neighbors			
-0015DB0C	448				unknown	none	no evidence			
+0015DA2C	224				world	weak	related code 0.62, strength 0.8: neighbors	src/game/world/input_component.cpp find_deafness	input_part	
+0015DB0C	448				unknown	none	no evidence	src/game/world/input_component.cpp find_deafness	input_part	
 0015DCCC	264	16			world	weak	related code 0.62, strength 0.8: neighbors			
 0015DDD4	12				world	weak	related code 0.73, strength 1.2: neighbors			
 0015DDE0	552	48		28	world	high	file 28: reads its variable 00705AA4	src/game/world/sub_areas.cpp	sub_areas sub_areas_real	
@@ -3217,7 +3217,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A2840	724				graphics-engine	weak	related code 0.62, strength 1.2: callers			
 001A2B14	724				world	weak	related code 0.60, strength 0.9: callers			
 001A2DE8	632				unknown	none	no evidence			
-001A3060	92				unknown	none	no evidence			
+001A3060	92				unknown	none	no evidence	src/game/world/input_component.cpp find_deafness	input_part	
 001A30BC	16				lua	high	Lua's libraries or interpreter, or called by them	src/crt/float_math.cpp	lua_scripts lua_suite powf_0020B850	
 001A30CC	60				sdk	high	same code as A Link Between Worlds 001150CC			
 001A3108	76				sdk	high	same code as A Link Between Worlds 00115108	src/game/graphics/vertex_numbers.cpp	set_matrix_0019395C	
@@ -3280,7 +3280,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A6618	480	16			unknown	none	no evidence	src/game/graphics/action_clock.cpp stop	actions, actions_real	
 001A67F8	12	4	returns constant	643	game-sound	high	file 643: reads its variable 0078D9C8			
 001A6804	4			706	samus	high	class 00790890: vtable			001A6808
-001A6808	784	16		706	samus	high	file 706: between 001A6804 and 001A6B18			
+001A6808	784	16		706	samus	high	file 706: between 001A6804 and 001A6B18	src/game/world/input_component.cpp forget_all	input_part	
 001A6B18	12	4	returns constant	706	samus	high	file 706: reads its variable 00790890			
 001A6B24	44				samus	weak	related code 0.82, strength 2.0: neighbors			
 001A6B50	12	4	returns constant	887	samus	high	file 887: reads its variable 00799E78			
@@ -5452,7 +5452,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023051C	64	4			lua	high	in the script function table 006C6BE8			
 0023055C	92	20			lua	high	in the script function table 006C6BE8	src/game/script/fade_calls.cpp	script_transition_fade_in_0023055C	
 002305B8	88	12			lua	high	in the script function table 006C6BE8			
-00230610	1128	4			unknown	none	no evidence			
+00230610	1128	4			unknown	none	no evidence	src/game/input/button_layout.cpp actions_of	input_part	
 00230A78	8				lua	high	in the script function table 006C80A8	src/game/script/natives_blackboards.cpp	script_calls	
 00230A80	148	12			lua	high	in the script function table 006C6B3C	src/game/script/blackboard_functions.cpp exists_props	script_calls	
 00230B14	552	16			lua	high	in the script function table 006C7E18			
@@ -8201,10 +8201,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002C5704	24	4		739	samus	high	file 739: between 002C5074 and 002C571C	src/game/world/samus_movement.h		
 002C571C	648	32		739	samus	high	file 739: reads its variable 0074EDB4	src/game/world/samus_movement.cpp CSamusMovement::start_turn	samus_walks samus_walks_in_first_level	
 002C59A4	120	16		739	samus	high	file 739: between 002C571C and 002C5E70			
-002C5A1C	72	4		739	samus	high	file 739: between 002C571C and 002C5E70			
+002C5A1C	72	4		739	samus	high	file 739: between 002C571C and 002C5E70	src/game/world/samus_movement.cpp input_begins	input_part	
 002C5A64	864	24		739	samus	high	file 739: between 002C571C and 002C5E70			
 002C5DC4	76	4		739	samus	high	file 739: between 002C571C and 002C5E70	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
-002C5E10	96	4		739	samus	high	file 739: between 002C571C and 002C5E70			
+002C5E10	96	4		739	samus	high	file 739: between 002C571C and 002C5E70	src/game/world/samus_movement.cpp input_ends	input_part	
 002C5E70	1544	52		739	samus	high	file 739: reads its variable 00791D1C			
 002C6478	1860	68		739	samus	high	file 739: between 002C5E70 and 002C6BBC	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002C6BBC	96			739	samus	high	class 00791CE4: vtable			
@@ -8418,28 +8418,28 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002D75FC	8				unknown	none	no evidence	src/game/engine/game_modes.cpp		
 002D7604	36	4			samus	weak	related code 1.00, strength 1.0: neighbors			
 002D7628	8			706	samus	high	class 00790890: vtable			
-002D7630	156	48		706	samus	high	class 00790890: vtable			
-002D76CC	188	12		706	samus	high	class 00790890: accessor			
-002D7788	356	8		706	samus	high	file 706: between 002D76CC and 002D78EC			
-002D78EC	64		create	706	samus	high	class 00790890: create			
-002D792C	1108	104		706	samus	high	class 00790890: accessor			
-002D7D80	484	8		706	samus	high	file 706: between 002D792C and 002D7FC8			
-002D7F64	100	4		706	samus	high	file 706: between 002D792C and 002D7FC8			
-002D7FC8	72	8		706	samus	high	class 00790890: vtable			
-002D8010	308	100	fields	706	samus	high	class 00790890: fields			
-002D8144	196	16		706	samus	high	class 00790890: vtable			
+002D7630	156	48		706	samus	high	class 00790890: vtable	src/game/world/input_component.cpp turned_off	input_part	
+002D76CC	188	12		706	samus	high	class 00790890: accessor	src/game/world/input_component.cpp ignore_input	input_part	
+002D7788	356	8		706	samus	high	file 706: between 002D76CC and 002D78EC	src/game/world/input_component.cpp ignore	input_part	
+002D78EC	64		create	706	samus	high	class 00790890: create	src/game/world/input_component.cpp s_class	input_part	
+002D792C	1108	104		706	samus	high	class 00790890: accessor	src/game/world/input_component.cpp ignore_input_for	input_part	
+002D7D80	484	8		706	samus	high	file 706: between 002D792C and 002D7FC8	src/game/world/input_component.cpp ignore_for	input_part	
+002D7F64	100	4		706	samus	high	file 706: between 002D792C and 002D7FC8	src/game/world/input_component.cpp ignore_nothing	input_part	
+002D7FC8	72	8		706	samus	high	class 00790890: vtable	src/game/world/input_component.cpp hear_nothing	input_part	
+002D8010	308	100	fields	706	samus	high	class 00790890: fields	src/game/world/input_component.cpp declare	input_part	
+002D8144	196	16		706	samus	high	class 00790890: vtable	src/game/world/input_component.cpp hear_again	input_part	
 002D8208	684	12		706	samus	high	file 706: between 002D8144 and 002D8DA0			
 002D84B4	1860	8		706	samus	high	file 706: between 002D8144 and 002D8DA0			
 002D8BF8	424	176		706	samus	high	file 706: between 002D8144 and 002D8DA0			
 002D8DA0	4			706	samus	high	class 00790890: vtable			
-002D8DA4	540	172		706	samus	high	file 706: between 002D8DA0 and 002D911C			
-002D8FC0	172			706	samus	high	file 706: between 002D8DA0 and 002D911C			
-002D906C	176			706	samus	high	file 706: between 002D8DA0 and 002D911C			
-002D911C	1920	20		706	samus	high	class 00790890: vtable			
-002D989C	252	56		706	samus	high	class 00790890: vtable			
-002D9998	736	72		706	samus	high	class 00790890: constructor			
+002D8DA4	540	172		706	samus	high	file 706: between 002D8DA0 and 002D911C	src/game/world/input_component.cpp action_named	input_part	
+002D8FC0	172			706	samus	high	file 706: between 002D8DA0 and 002D911C	src/game/world/input_component.cpp add	input_part	
+002D906C	176			706	samus	high	file 706: between 002D8DA0 and 002D911C	src/game/world/input_component.cpp remove	input_part	
+002D911C	1920	20		706	samus	high	class 00790890: vtable	src/game/world/input_component.cpp step	input_part	
+002D989C	252	56		706	samus	high	class 00790890: vtable	src/game/world/input_component.cpp turned_on	input_part	
+002D9998	736	72		706	samus	high	class 00790890: constructor	src/game/world/input_component.cpp CInputComponent	input_part	
 002D9C78	16			706	samus	high	class 00790890: vtable			
-002D9C88	564	32		706	samus	high	class 00790890: vtable			
+002D9C88	564	32		706	samus	high	class 00790890: vtable	src/game/world/input_component.cpp ~CInputComponent	input_part	
 002D9EBC	496	52			samus	weak	related code 0.64, strength 1.0: neighbors			
 002DA0AC	56	8			unknown	none	no evidence			
 002DA0E4	1004	196			unknown	none	no evidence			
@@ -18257,7 +18257,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0059FF14	16	4		694	samus	high	class 0078FDC4: vtable			
 0059FF24	16	4		694	samus	high	class 0078FDC4: vtable			
 0059FF34	12	4	returns constant	694	samus	high	class 0078FDC4: vtable			
-0059FF40	76				unknown	none	no evidence			
+0059FF40	76				unknown	none	no evidence	src/game/input/button_layout.cpp actions_of	input_part	
 0059FF8C	60	4			unknown	none	no evidence			
 0059FFC8	12	4	returns constant	851	samus	high	class 00798F84: vtable			
 0059FFD4	12				samus	weak	related code 1.00, strength 1.5: neighbors			
@@ -20391,7 +20391,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E569C	8			739	samus	high	class 00791CE4: accessor	src/game/world/samus_movement.h	registrations	
 005E56A4	20	4		701	samus	high	class 007904BC: accessor	src/game/tunables/weapon_tunables.h	registrations shipped_values	
 005E56B8	48			701	samus	high	class 007904BC: accessor	src/game/tunables/weapon_tunables.h	add_source_SpazerBeam_005E56B8	
-005E56E8	12			706	samus	high	class 00790890: accessor			
+005E56E8	12			706	samus	high	class 00790890: accessor	src/game/world/input_component.h is_input_ignored	input_part	
 005E56F4	12			887	samus	high	class 00799E78: accessor	src/game/world/player_movement.cpp	movements movements_real	
 005E5700	32	4		35	graphics-engine	high	class 007716BC: accessor	src/game/camera/camera_component.cpp CCameraComponent::direction	registrations	
 005E5720	32	4		35	graphics-engine	high	class 007716BC: accessor	src/game/camera/camera_component.cpp CCameraComponent::position	registrations	

@@ -194,7 +194,8 @@ At 0x6CBB28. Ours has those that ported code calls: +0x14 to +0x30, +0x44, +0x48
 |---|---|
 | +0x34 | takes the order and the interval from the settings again (0x2498D0); +0x3C calls it |
 | +0x70 | given what the script's `SetVisible` was (0x5926A0); nothing in `CComponent` itself |
-| +0x38, +0x40, +0x4C, +0x50, +0x60 to +0x68, +0x74 | nothing in `CComponent`; what they are for: not checked |
+| +0x60, +0x64 | her input part hears nothing more, or hears again (0x2D7FC8, 0x2D8144); nothing in `CComponent`. 0x1B9C24 calls +0x60 of each part |
+| +0x38, +0x40, +0x4C, +0x50, +0x68, +0x74 | nothing in `CComponent`; what they are for: not checked |
 
 ## Not ported yet
 

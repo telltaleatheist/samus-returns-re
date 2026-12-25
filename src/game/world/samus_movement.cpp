@@ -149,6 +149,19 @@ void CSamusMovement::stop(bool starts_action) {
 
 // Left out: the buttons (0x002C5160: a jump, a climb over a gap and what follows from 0x002C53B0 on), the other stick, twice down for the ball, and
 // that she stands still for a moment while she aims (her aim's +0x178).
+void CSamusMovement::input_ends() {
+    way = {0, 0, 0};
+    input_begins();
+}
+
+void CSamusMovement::input_begins() {
+    how_much = 0;
+    real_speed = {0, 0, 0};
+    m220 = 0;
+    m_stick_x = m_stick_y = 0;
+    may_run = true;
+}
+
 void CSamusMovement::ask_by_stick() {
     constexpr float kLeast = 0x1.0624dep-10f;        // 0.001
     constexpr int32_t kToRun = 0x3EC3EF15;           // on the ground, the sine of 22.5 degrees: steeper than that she only looks there
