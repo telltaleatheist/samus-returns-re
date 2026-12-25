@@ -9,6 +9,8 @@
 #include "crt/arm_float.h"
 #include "game/graphics/animation_tree.h"
 #include "game/graphics/animation_tree_file.h"
+#include "game/graphics/model_in_pass.h"
+#include "game/graphics/skeleton.h"
 #include "game/reflection/declare.h"
 #include "game/resource/model.h"
 #include "game/world/action_tags.h"
@@ -202,6 +204,26 @@ float hundredths(const KeptAnimation& animation, float seconds) {
 }
 
 }  // namespace
+
+bool CAnimationComponent::joint_in(float seconds, const Action* action, const StringId& joint, Matrix* out) const {
+    static const StringId kDefault("Default");
+    if (!action) return false;
+    if (seconds < 0) seconds = canonical(static_cast<float>(static_cast<int32_t>(action->frames)) * 30.0f);
+    CComponent* const model = entity->way(Way::kModelUpdater);
+    DrawnModel* const drawn = model ? model->drawn_model() : nullptr;
+    const KeptAnimation* const animation = action->animation(kDefault);
+    if (!drawn || !drawn->model() || !animation || !animation->m_animation.m_object) return false;   // FIX (A): the original reads through null
+    const Joint* its = drawn->model()->m_skeleton->find(joint.hash());
+    if (!its) return false;
+    const float frame = hundredths(*animation, seconds);
+    *out = scale_matrix(1, 1, 1);
+    for (; its; its = its->m_parent) {
+        const resource::AnimatedJoint* const moves = animation->m_animation.m_object->find(its->m_name.hash());
+        *out = product(moves ? joint_at(*moves, frame) : *its->m_place, *out);
+    }
+    *out = product(drawn->model()->m40, *out);
+    return true;
+}
 
 // FIX (A): an action without that animation doesn't move it. The original reads through null.
 Matrix CAnimationComponent::motion(float at, float seconds, const Action* action, bool own_speed, bool tweaked, uint32_t parts) const {

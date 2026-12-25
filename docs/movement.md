@@ -179,7 +179,7 @@ Ported: `CAimComponent` in `src/game/world/aim_component.h` (entity +0x1A8, "AIM
 - **An action can say it** ("Force Aim Direction", with a number), and an action's events can: kind 3 holds ahead for a time, kind 179 lets go of it (0x2A1138).
 - **Four states** (+0x38): 1 usual; 2 aiming freely, while L is held; 3 locked on a creature that she has struck back, set by the melee counter (0x302DFC, 0x307B88); 4 off. The first two are ported, and off, which only waits.
 
-**Her gun doesn't fire yet** (`gun_component.h`, "GUN", entity +0x1A4; docs/shots.md, "Her guns"): it holds the power beam, but the fields that the aim and the animations read stay as they are at rest, so no recoil plays.
+**Her gun** (`gun_component.h`, "GUN", entity +0x1A4) fires the power beam, and tells the aim before and after a shot, whose recoil then plays: [shots.md](shots.md), "From the button to the shot".
 
 **Left out by name**, with the sizes of the original's code:
 
@@ -187,13 +187,12 @@ Ported: `CAimComponent` in `src/game/world/aim_component.h` (entity +0x1A8, "AIM
 |---|---|---|
 | the laser | 0x29F608 | 3,664 |
 | aiming by itself at what is near | 0x5A68C8, 0x5A65C0, 0x5A82F8, 0x5A7C48 | 3,932 |
-| the lock after a counter | 0x2A1370, 0x2A1858, 0x2A0D50, 0x2A0AB0, 0x2A082C, 0x2A0940, 0x2A1330, 0x2A181C, and the script's 0x22DB04 | 3,848 |
-| where shots leave from | 0x5A63F4, 0x2A0A20 | 604 |
+| the lock after a counter | 0x2A1370, 0x2A1858 for its part, 0x2A0D50, 0x2A0AB0, 0x2A082C, 0x2A0940, 0x2A1330, 0x2A181C, and the script's 0x22DB04 | 3,848 |
 | what else her movement hears of an action's events: looking one way while she goes the other (kind 76), the ball (4), effects and states (19, 42, 161, 169) | 0x2C86B4, without kind 182 | 640 |
 | turning round into the free aim | 0x2CA734, 0x2A1A94 | 676 |
 
-**Ported, but not happening in play yet: the end of a spin jump by her gun** (0x2C8230). With the gun's +0xC8 set and its state (+0xB0) at 2 a spin becomes "fall" after 0.1 seconds, and she stops. What that state is isn't known. With a gun at rest neither
-comes, so a spin goes on until she lands or does something else.
+**Ported, but not happening in play yet: the end of a spin jump by her gun** (0x2C8230). With the gun's +0xC8 set and its state (+0xB0) at 2 a spin becomes "fall" after 0.1 seconds, and she stops. What that state is isn't known. The power beam alone brings neither
+about, so a spin goes on until she lands or does something else.
 
 **Where her movement and the camera ask the aim and the gun.** Each asks the real ones now, except where it says otherwise:
 
@@ -206,13 +205,13 @@ comes, so a spin goes on until she lands or does something else.
 | turning round (0x2C571C) | "relaxanalogwideturn" in the free aim or locked on | done; the gun isn't told (0x2AC8B8) |
 | "relax" or "run" (0x2C89AC) | L held keeps "run" from being forced, unless the action says "WhileAimPressed" | done |
 | a jump (0x2CB7B0) | in the free aim straight up, with "fallanalog"; the gun's +0xB0 at 2 with +0xDA keeps her from a spin | done |
-| a jump begins (0x2CC388) | in the free aim a sound; the lock ends (0x2A1370), the gun is told (0x2AB1A0) | sounds, lock and guns aren't ported |
-| landing (0x2CC62C) | in the free aim sounds and dust; the gun is told (0x2AD274) | the same |
+| a jump begins (0x2CC388) | in the free aim a sound; the lock ends (0x2A1370), the gun takes back a shot that waits (0x2AB1A0) | the gun is told; sounds and lock aren't ported |
+| landing (0x2CC62C) | in the free aim sounds and dust; the gun is told (0x2AD274) | none of these is ported |
 | her step (0x2C6478) | with the gun's +0xC8 set, "Set Action If Charging" names an action | done |
 | what she touches (0x2C9384, 0x2CAD70) | whether the gun's state lets her go through a creature | creatures aren't ported |
 | the camera (0x3366C0 to 0x336750) | in the free aim or locked on it looks 150 to the side and as high as the region allows, by the angle | done |
 
-Also left out: that the aim hears the gun (0x2AA634), what 0x5A7724 does at its end for the Grapple Beam as the gun in use, and a number of the game's (+0x124) that isn't known; while it is above 0 she aims ahead with the stick to the side.
+Also left out: what 0x5A7724 does at its end for the Grapple Beam as the gun in use, and a number of the game's (+0x124) that isn't known; while it is above 0 she aims ahead with the stick to the side.
 
 ### She aims freely
 
@@ -332,7 +331,7 @@ There is no function for a capsule against a capsule or a line, polygons against
 | the space | scenario +0x4D8 | ported, with the sweep for boxes, circles and capsules |
 | tunables | `CTunablePlayerMovement` (0x799E98): the slow motion's factors. Her speeds are fields of the component, not tunables | ported |
 | what she has: Morph Ball, High Jump Boots, Space Jump, Screw Attack | entity +0x18C: 0x186F58, 0x1C895C | ported ([entities.md](entities.md), "What Samus has"): High Jump Boots and Space Jump count. The ball and the Screw Attack aren't ported |
-| her weapon and aim | entity +0x1A4, +0x1A8 | the aim's usual state is ported, the gun doesn't fire ("Where she aims"). Her movement doesn't ask either yet |
+| her weapon and aim | entity +0x1A4, +0x1A8 | ported for the usual state, the free aim and the power beam ("Where she aims", [shots.md](shots.md)) |
 | her place | 0x1D9E7C, 0x1D7200, entity +0x64 | see [entities.md](entities.md) |
 
 **A contact outlives the frame here:** she keeps what she stands on, by a handle to its collider (`Touch`, `src/game/base/handle.h`).

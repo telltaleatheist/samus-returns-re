@@ -1,8 +1,9 @@
-// The guns that Samus's gun part holds. The power beam's alone is ported. docs/shots.md, "Her guns".
+// The guns that Samus's gun part holds, and how they fire. The power beam's alone is ported. docs/shots.md, "Her guns".
 #pragma once
 #include <cstdint>
 
 #include "game/base/string_id.h"
+#include "game/combat/shots.h"
 #include "game/reflection/class.h"
 
 namespace msr::game {
@@ -20,8 +21,15 @@ class CGun : public CTypedObject {
     virtual void taken() { m_in_use = true; }        // vtable +0x58, less its sound. @ 0x0051B778
     virtual void put_away() { m_in_use = false; }    // vtable +0x5C. @ 0x0051AE08
 
+    // What the fire button does to it. The gun part fires it when the answer is 1.
+    virtual int pressed() { return 1; }              // vtable +0x24, as the power beam's. @ 0x0051B1E0
+    virtual int let_go() { return 0; }               // vtable +0x28, the same. @ 0x0051B010
+    virtual bool can_fire() const;                   // vtable +0x14, as the beams'. @ 0x005CC408
+    virtual bool fire(const FireKind& how) = 0;      // vtable +0x18. Whether a shot left it, also one that ended at once
+    virtual void fired();                            // vtable +0x1C. Left out: the muzzle's effects. @ 0x0051B698
+
     // +0x08 not kept, 4 bytes: its third text in the actor file
-    const CEntity* m_entity = nullptr;               // +0x0C
+    CEntity* m_entity = nullptr;                     // +0x0C
     StringId m_name;                                 // +0x10
     StringId m_item;                                 // +0x14
     float m_between = 0;                             // +0x18, the seconds from one shot to the next
@@ -67,7 +75,12 @@ class CPowerBeamGun : public CBeamGun {
     static void declare(Declare<CPowerBeamGun>&) {}                  // @ 0x002B07CC
     const CClass* get_class() const override { return &s_class; }
 
-    // +0x15B4 not kept, 60 bytes: its effects' numbers
+    bool fire(const FireKind& how) override;         // @ 0x002B07D0
+
+    // +0x15B4 not kept, 60 bytes: how it fires three shots at once
+
+ private:
+    bool fire_one(const FireKind& how, const Vector3& muzzle, const Vector3& direction, uint8_t aims);   // @ 0x002B0A94
 };
 
 }  // namespace msr::game

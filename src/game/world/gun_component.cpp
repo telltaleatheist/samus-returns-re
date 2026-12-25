@@ -3,10 +3,19 @@
 #include <algorithm>
 #include <string>
 
+#include "crt/arm_float.h"
 #include "game/base/memory_stream.h"
+#include "game/base/named_values.h"
+#include "game/engine/game_object.h"
+#include "game/graphics/animation_nodes.h"
+#include "game/graphics/animation_tree.h"
 #include "game/reflection/class_table.h"
 #include "game/reflection/declare.h"
+#include "game/world/action_tags.h"
+#include "game/world/aim_component.h"
+#include "game/world/animation_component.h"
 #include "game/world/entity.h"
+#include "game/world/fire_component.h"
 
 namespace msr::game {
 namespace {
@@ -29,6 +38,95 @@ void CGunComponent::declare(Declare<CGunComponent>& d) {
     d.told<&C::set_charge>("SetGunChargeParams", "sss");
     d.told<&C::set_boost>("SetWeaponBoostParams", "sbf");
     d.told<&C::set_billboards>("SetBillBoardGroupParams", "ssiii");
+}
+
+CGunComponent::~CGunComponent() {
+    if (auto* const heard = entity ? dynamic_cast<CInputComponent*>(entity->way(Way::kInput)) : nullptr) heard->remove(m_hears);
+}
+
+void CGunComponent::prepare() {
+    if (!m_fire) m_fire = dynamic_cast<CFireComponent*>(entity->part(StringId("FIRE")));
+    auto* const heard = dynamic_cast<CInputComponent*>(entity->way(Way::kInput));
+    if (heard && m_hears.m_part) heard->remove(m_hears);
+    if (heard) heard->add(m_hears);
+    m_hears.m_part = this;
+}
+
+// Left out: a change of beam that goes back (vtable +0x88, 0x0034CE40), what the guns do in each step (their +0x50 and +0x54: the charge's effects), the
+// charge's sound, what displays and scripts hear (+0xDC to +0xDF), and the attacks in a spin (0x0034D41C).
+void CGunComponent::step(float delta) {
+    CComponent::step(delta);
+    hear_input();
+    if (mA8 > 0) {
+        const float left = crt::canonical(mA8 - delta);
+        mA8 = left <= 0 ? 0 : left;
+    }
+    if (mAC) mAC = false, shoot(m_uses_first);
+}
+
+// Left out: the button for another beam (0x002AABEC) and the one for the secondary guns (0x002A8C14), and that nothing is heard while the map is open on the
+// touch screen (+0x24C2 of an object of the game's).
+void CGunComponent::hear_input() {
+    const auto* const stick = dynamic_cast<const PlayerStick*>(entity->way(Way::kInput));
+    const auto* const input = dynamic_cast<const CInputComponent*>(stick);
+    if (!stick || (input && input->is_input_ignored())) {
+        end_charge();
+        return m_hears.m_messages.clear();
+    }
+    const bool held = mDA;
+    bool may_charge = false;
+    mDA = false;
+    for (const PlayerActionMessage& each : m_hears.m_messages)
+        if (each.event == InputEvent::kHeld && each.action == PlayerAction::kFire) mDA = true, may_charge = !action_has(*entity, "Cant Charge");
+    m_hears.m_messages.clear();
+    CGun* const gun = m_uses_first ? m_gun : nullptr;   // the secondary ones aren't ported
+    const int answer = !gun || held == mDA ? 0 : mDA ? gun->pressed() : gun->let_go();
+    if (answer == 1) shoot(m_uses_first);
+    hold_charge(may_charge && answer == 0);
+}
+
+// Left out: a missile's sound when it can't be fired, the Grapple Beam's part (0x002BFEBC), the second player's gun while one that she controls can't fire
+// ("Gun Unpossess Check Cant Fire"), and that a creature she is locked on may forbid the kept shot ("Buffer Input Action Forbidden").
+void CGunComponent::shoot(bool first) {
+    static const StringId kCantFire("Cant Fire"), kBuffer("Buffer Input"), kBufferAction("Buffer Input Action"), kFire("Fire Action"), kShot("Fire Action Shot");
+    CGun* const gun = first ? m_gun : nullptr;
+    CAnimationComponent* const its = animation_of(*entity);
+    if (!gun || !its || !its->m_tree) return;        // FIX (A): the original reads through null without an animation
+    if (const ActionCall::Span* const cant = its->m_tree->tag(kCantFire)) {
+        if (its->m_tree->plays("Gun Unpossess Check Cant Fire", false)) return;
+        bool keeps = false;
+        String then;
+        if (cant->arguments) cant->arguments->get(kBuffer.hash(), &keeps);
+        mAC = keeps;
+        if (keeps && cant->arguments->get(kBufferAction.hash(), &then) && *then.c_str()) its->play(StringId(then.c_str()), 0.0f, kKeepsSeconds);
+        return;
+    }
+    if (!gun->can_fire()) return;
+    const ActionCall::Span* says = entity->way(Way::kSamusMovement) ? its->m_tree->tag(kShot) : nullptr;
+    if (!says) says = its->m_tree->tag(kFire);
+    if (!says) mA8 = 0x1.eb851ep-4f;                 // 0.12 seconds
+    else if (says->arguments) recoil(*says->arguments);
+    auto* const aim = dynamic_cast<CAimComponent*>(entity->way(Way::kAim));
+    if (mB0 != FireKind::kThree && aim) aim->about_to_fire();
+    if (m_fire) m_fire->ask(gun, !first, {.m_kind = mB0});
+    end_charge();
+    if (aim) aim->gun_fired();
+}
+
+void CGunComponent::recoil(NamedValues& says) {
+    static const StringId kSeconds("BlendTime"), kKeeps("Maintain Frame");
+    StringId name;
+    if (!names_action(says, &name)) return;
+    float seconds = 0;
+    bool keeps = true;
+    says.get_number(kSeconds, &seconds);
+    says.get(kKeeps.hash(), &keeps);
+    animation_of(*entity)->play(name, seconds, keeps ? kAgain | kKeepsSeconds : kAgain);
+}
+
+void CGunComponent::fire_nothing() {
+    if (m_fire && m_fire->waits()) m_fire->ask(nullptr, false, {.m_kind = 1});
+    end_charge();
 }
 
 // Not kept: its effects, its sounds and their loudness, and whom it tells of a shot.

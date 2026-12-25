@@ -252,6 +252,7 @@ add_library(msr_game STATIC
   src/game/world/inventory_component.cpp
   src/game/world/aim_component.cpp
   src/game/world/gun_component.cpp
+  src/game/world/fire_component.cpp
   src/game/world/actor_actions.cpp
   src/game/world/actor_class.cpp
   src/game/world/actor_class_parts.cpp

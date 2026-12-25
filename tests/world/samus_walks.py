@@ -20,6 +20,12 @@ The events come without their "Time", and in "aims_real" there are none and the 
 
 In "frees" and "frees_real" she also aims freely, with L held for long: 0x5A72A8, 0x2A045C, 0x29EC28, 0x2A1C5C, 0x5A7CE8, 0x5A7B7C, 0x34598C and 0x29F244.
 
+In "shoots" and "shoots_real" she fires: a gun part and a part "FIRE" from the original's constructors, heard and told as their 0x2A92B0 and the aim's
+0x2A0678 make it, with the power beam's gun alone. A step is the original's: aim, movement, gun (0x2AC8D4 with 0x2A7FE0 and 0x2AC270), action, model, "FIRE"
+(0x2BD17C with 0x2B07D0), and after them the shots (0x273E94). What the gun and the part hold and every shot are compared too. Stood in for there: whether the gun
+can charge (0x5CC460: no), what the aim looks for by itself (0x5A65C0, 0x5A68C8, 0x5A82F8, 0x5A7C48), effects (0x51AE18, 0x547920), sounds (0x2AFA18), scripts (0x20F0F0), the map on the touch screen, how the shots are drawn, and that the
+place behind a shot is off the screen (0x5DECBC). She has the input part's attention all the time.
+
 "drawn": drawn actions, their tags and animations, on drawn floors with a drawn stick. "real": her own model, tree, actor file and animations on the
 floors of the player's own first level. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM.
 
@@ -33,6 +39,7 @@ import random
 import struct
 import subprocess
 import sys
+import zlib
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / each) for each in ("tests", "tools", "tests/graphics", "tests/world")]
@@ -91,6 +98,8 @@ for each in (0x103580, 0x593378):                              # the sounds of a
     guest.HOOKS[each] = guest.uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=each, end=each)
 files.CALLED[0x2A127C] = lambda: 0                              # her aim, brought up to date
 NO_AIM = files.uc.hook_add(files.UC_HOOK_CODE, files.at_call, begin=0x2A127C, end=0x2A127C)
+POWER_BEAM, GUN_NUMBERS, SHOT = 0x79001C, 0x78FAC4, 0x1BC       # two tunables, and a shot's size
+FIRE, SCENARIO, COLLIDING, SAMUS_NODE = 0x78F92C, 0x79BF74, 0x790778, word(0x123188)   # four classes
 AIMS = [b"", b"up", b"frontup", b"front", b"frontdown", b"down"]
 
 
@@ -105,10 +114,17 @@ def name(text):
 guest.name = name
 
 
+def made(by):
+    guest.call(by, files.ALLOCATOR)
+    return guest.uc.reg_read(guest.R[0])
+
+
 class Original(movements.Original):
     def __init__(self, walls, in_use):
         super().__init__(walls, in_use)
-        for at, text in ((0x74EDB0, b"WhileAimPressed"), (0x74EDB4, b"relaxanalogwideturn"), (0x74ED94, b"Set Action If Charging")):   # 0x6199F8, 0x619A10
+        for at, text in ((0x74EDB0, b"WhileAimPressed"), (0x74EDB4, b"relaxanalogwideturn"), (0x74ED94, b"Set Action If Charging"),   # 0x6199F8, 0x619A10
+                         (0x749E14, b"Gun Unpossess Check Cant Fire"), (0x749E18, b"Buffer Input Action"), (0x749E1C, b"Buffer Input Action Forbidden"),
+                         (0x749C44, b"Gun Check Back Hang Distance"), (0x749C3C, b"Gun Check Back Analog Distance"), (0x749C40, b"Gun Check Back Analog Fall Distance")):
             guest.new_name(at, text)
 
     def room(self, what, size):
@@ -138,9 +154,94 @@ class Original(movements.Original):
     def aims_with(self, real_ones):
         guest.put(self.entity + 0x1A4, *((self.real_gun, self.real_aim) if real_ones else (self.no_gun, self.aim)))
 
+    fires = level_part = None
+
+    def with_gun(self, numbers):
+        """A gun part, the part "FIRE" and the power beam's gun as their constructors leave them, each asked to hear the others; and no shot yet."""
+        self.real_gun, self.fires, gun = self.room("gun", 0x178), made(0x2BD0BC), made(0x2AF698)
+        guest.call(0x2AD938, self.real_gun)
+        its = self.room("its", 0x30)
+        for each in (self.real_gun, self.fires):
+            guest.put(each + 8, self.entity)
+            guest.put(each + 0x28, its)
+        guest.put(gun + 0xC, self.entity)
+        guest.uc.mem_write(gun + 0x18, numbers[20:24])
+        self.beam = gun
+        guest.put(self.real_gun + 0x9C, gun)
+        guest.uc.mem_write(POWER_BEAM + 0x38, numbers[:8])
+        for at, first in ((0x48, 8), (0x4C, 12), (0x64, 16)):
+            guest.uc.mem_write(POWER_BEAM + at, numbers[first:first + 4])
+        guest.uc.mem_write(GUN_NUMBERS + 0x38, numbers[24:40])
+        self.shots, self.level_part, creature = self.room("shots", 0x26C44), self.room("level", 0x90), self.room("nobody", 0x1C8)
+        guest.call(0x10F86C, self.shots)
+        guest.put(0x76F31C, self.shots)
+        guest.put(self.level_part + 8, creature)
+        guest.put(self.level_part + 0x28, self.room("settings", 0x50))
+        guest.put(handle := self.room("handle", 0xC), 0, 1, self.entity)
+        guest.put(self.game + 0xF0, handle)                         # who plays
+        guest.put(self.entity + 0x14C, self.moving)
+        guest.put(word(word(self.entity + 0x160) + 0x30) + 0xE8, actions.the["thing"])   # the model once more
+        self.aims_with(True)
+        guest.CALLED[0x1E9878] = lambda: self.fires
+        guest.call(0x2A92B0, self.real_gun)
+        guest.call(0x2A0678, self.real_aim)
+        guest.uc.mem_write(self.real_aim + 0x1A8, b"\1")          # its property's own value
+
+    def shots_now(self):
+        """All that fly and one more, which may have ended at once."""
+        first = word(self.shots)
+        flying = [i for i in range(50) if movements.byte(first + SHOT * i + 0xBA)]
+        for i in range(min(50, max(flying, default=-1) + 2)):
+            at = first + SHOT * i
+            shooter, byte, words = word(at + 0x5C), movements.byte, guest.words
+            if not shooter or not word(shooter + 8):                # it was never fired
+                continue
+            yield f"shot {i}" + movements.bits(byte(at + 4), byte(at + 5), *words(at + 8, 6), *words(at + 0x28, 12), word(at + 0x60), *words(at + 0x64, 15), byte(at + 0xB8), byte(at + 0xB9),
+                                               byte(at + 0xBA), *words(at + 0xBC, 2))
+
+    def fired(self):
+        gun, fires, byte = self.real_gun, self.fires, movements.byte
+        yield "gun" + movements.bits(byte(gun + 0xA6), word(gun + 0xA8), byte(gun + 0xAC), word(gun + 0xB0), byte(gun + 0xC8), byte(gun + 0xDA), word(self.beam + 0x20))
+        yield "fires" + movements.bits(int(word(fires + 0x30) != 0), byte(fires + 0x34), word(fires + 0x38), byte(fires + 0x3C), byte(fires + 0x3D))
+        yield from self.shots_now()
+
     def do(self, what, a, b, more):
         part = actions.the["part"]
-        if what == "Y":
+        if what == "G":
+            self.with_gun(more)
+        elif what == "g":                # what her gun hears, digits of base 4 for each event: a of the fire button, b of the jump's
+            rows = [(bit, digit) for bit, digits in ((4, a), (0x20, b)) for digit in digits_of(digits)]
+            guest.uc.mem_write(self.heard + 0x180, b"".join(struct.pack("<HBx5f", bit, digit, 0, 0, 0, 0, 1) for bit, digit in rows))
+            guest.put(self.real_gun + 0x60, len(rows), self.heard + 0x180)
+        elif what == "Z":
+            before = word(self.fires + 0x30), movements.byte(self.real_gun + 0xAC), now_played()
+            movements.with_float(struct.unpack("<f", more)[0])
+            guest.call(0x2AC8D4, self.real_gun)
+            asked = word(self.fires + 0x30) != 0 and not before[0]
+            found["shots asked for"] += asked
+            found["of them kept from the step before"] += asked and before[1]
+            found["of them with an action of their own"] += asked and now_played() != before[2]
+            found["shots kept for the next step"] += movements.byte(self.real_gun + 0xAC)
+        elif what == "q":
+            asked, flew = word(self.fires + 0x30) != 0, sum("shot" in each for each in self.shots_now())
+            aims = movements.byte(actions.nodes()[0] + 0xA9)
+            for each in self.colliders:
+                guest.put(each + 8, self.level_part)
+            movements.with_float(struct.unpack("<f", more)[0])
+            guest.call(0x2BD17C, self.fires)
+            fired = word(self.beam + 0x20) == word(self.game + 0x1860)
+            if asked:
+                found["shots fired" if fired else "shots that the gun held back"] += 1
+            if asked and fired:
+                found["fired aiming " + (AIMS[aims].decode() or "nowhere" if aims < 6 else "where no name is")] += 1
+                found["fired running, falling or jumping"] += word(self.moving + 0x90) & 0x7FFFFFFF != 0 or word(self.moving + 0x94) & 0x7FFFFFFF != 0
+            movements.with_float(struct.unpack("<f", more)[0])
+            guest.call(0x273E94, self.shots)
+            for each in self.colliders:
+                guest.put(each + 8, 0)
+            if asked and fired:
+                found["ended as they were fired"] += sum("shot" in each for each in self.shots_now()) == flew
+        elif what == "Y":
             self.with_aim(more)
         elif what == "H":
             rows = [(bit, value) for i, (bit, value) in enumerate(zip((0x1000, 0x2000, 0x40), (*struct.unpack("<2f", more), 1))) if a & 1 << i]
@@ -178,7 +279,7 @@ class Original(movements.Original):
                 files.call(0x1D53C8, thing, self.entity + 0x64)
             files.uc.mem_write(thing + 0x2C2, b"\1")
             actions.with_float(struct.unpack("<f", more)[0], 0x1D5504, thing, a >> 1)
-        return self.lines() if what in "APDKMYHVW" else super().do(what, a, b, more)
+        return self.lines() if what in "APDKMYHVWGgZq" else super().do(what, a, b, more)
 
     def lines(self):
         part = actions.the["part"]
@@ -190,7 +291,7 @@ class Original(movements.Original):
             found["steps of " + its] += self.stepped
             said.append(f"plays {its}{' and moves her' if node == mover else ''}" + movements.bits(word(p + 4), *guest.words(p + 0x10, 2)))
         self.stepped = 0
-        return [*super().lines(), *said, *(self.aimed() if self.real_aim else ())]
+        return [*super().lines(), *said, *(self.aimed() if self.real_aim else ()), *(self.fired() if self.fires else ())]
 
     def aimed(self):
         at = self.real_aim
@@ -275,6 +376,34 @@ def aims(rng, both, low=False, fires=True, freely=False):
     return change
 
 
+def digits_of(number):
+    digits = []
+    while number:
+        number, digit = divmod(number, 4)
+        digits.append(digit)
+    return digits
+
+
+def shoots(rng, both, low=False, freely=False):
+    """She aims as in `aims`, and the fire button is used as someone does: tapped, again and again, held, held from before, and let go and pressed within a step."""
+    aiming = aims(rng, both, low, fires=False, freely=freely)
+    both.do("G", more=floats(*(rng.uniform(0, 9) for _ in range(3))) + struct.pack("<I", rng.getrandbits(12)) + floats(rng.random(), rng.choice((0, 0, -1, 0.1, 0.3)), 90, 120, 140, 125))
+    left = 0
+
+    def change(both, step):
+        nonlocal left
+        aiming(both, step)
+        says = 0
+        if left:
+            left -= 1
+            says = 2 if left else 3
+        elif rng.random() < 0.35:
+            left = rng.choice((1, 1, 2, 2, 3, 12))
+            says = rng.choice((1, 1, 1, 2, 1 | 3 << 2 | 1 << 4, 1 | 2 << 2))
+        both.do("g", says, rng.choice((0, 0, 0, 1, 2)))
+    return change
+
+
 def walked(both, place, steps, change, look=1, odd_order=False):
     start(both, None, place, look)
     both.do("P", 0, 6, b"relax\0")
@@ -286,12 +415,18 @@ def walked(both, place, steps, change, look=1, odd_order=False):
         shown = (step % 11 < 8) | (step % 11 == 9) << 1 if odd_order else 1
         if when == 3:
             both.do("M", shown, 1, floats(1 / 30))
+        if both.original.fires:
+            both.do("V", more=floats(1 / 30))
         both.step()
-        if both.original.real_aim:
+        if both.original.fires:
+            both.do("Z", more=floats(1 / 30))
+        elif both.original.real_aim:
             both.do("V", more=floats(1 / 30))
         both.do("D", more=floats(1 / 30))
         if when not in (3, 5):
             both.do("M", shown, when != 1, floats(1 / 30))
+        if both.original.fires:
+            both.do("q", more=floats(1 / 30))
     found["walks"] += 1
 
 
@@ -482,7 +617,42 @@ def low_tags(rng, text, frames):
 FREELY = ["fallanalog", "hanganalog", "crouchanalogwide", "relaxanalogwide", "relaxanalogwideturn", "fallanaloginvert", "hangaimend", "crouchshot", "relaxshot"]
 
 
-def an_aimed_action(rng, text, low, freely=False):
+def that_fires(rng):
+    """The tags of an action that have to do with shots."""
+    plays = lambda *names: [("Action", "s", rng.choice(names)), ("BlendTime", *rng.choice((("f", 0.1), ("f", 0.0), ("i", 0), ("s", "0.1")))), ("Maintain Frame", "b", rng.random() < 0.5)]   # noqa: E731
+    return [("Cant Fire", 0.15, [("Buffer Input", "b", rng.random() < 0.8), ("Buffer Input Action", "s", rng.choice(("relax", "crouchshot", "nosuch", "")))][:rng.randrange(3)]),
+            ("Fire Action", 0.3, plays("relaxshot", "crouchshot", "fall")[:rng.choice((0, 1, 2, 3))]), ("Fire Action Shot", 0.3, plays("relaxshot", "fall", "run")[:rng.choice((1, 2, 3))]),
+            ("Cant Charge", 0.1, []), ("Use DC_Shot Orientation", 0.3, []), ("Invert Aim", 0.1, []), ("Gun Check Back Hang Distance", 0.06, []), ("Gun Check Back Analog Distance", 0.1, []),
+            ("Gun Check Back Analog Fall Distance", 0.06, [])]
+
+
+def with_muzzle(rng, model, count):
+    """One joint of the model gets the name of the arm cannon's end; which one."""
+    at = lambda place: struct.unpack_from("<I", model, place)[0]   # noqa: E731
+    which, model = rng.randrange(count), bytearray(model)
+    entry, new = at(at(0x24)), len(model)
+    model += b"DC_Shot\0"
+    while entry:
+        for name in (4, 8):
+            if at(its := at(entry) + name) and bytes(model[at(its):]).startswith(b"joint%d\0" % which):
+                struct.pack_into("<I", model, its, new)
+        entry = at(entry + 4)
+    return bytes(model), which
+
+
+def renamed(animation, which):
+    """The same joint's name in an animation."""
+    if which is None:
+        return animation
+    old, new = (struct.pack("<I", zlib.crc32(each) ^ 0xFFFFFFFF) for each in (b"joint%d" % which, b"DC_Shot"))
+    for i in range(struct.unpack_from("<I", animation, 0x10)[0]):
+        at = 0x14 + 0x28 * i
+        if animation[at:at + 4] == old:
+            return animation[:at] + new + animation[at + 4:]
+    return animation
+
+
+def an_aimed_action(rng, text, low, freely=False, fires=False):
     """One with an animation for most directions and recoils, each another file, and the tags that her aim asks for. Those of the free aim are nearly always marked as such."""
     data = an_action(rng, text, low=low)
     frames = data[0] | data[1] << 8
@@ -494,6 +664,7 @@ def an_aimed_action(rng, text, low, freely=False):
             ("Force Default Action", 0.12, [("run", "b", True), ("WhileAimPressed", "b", True)][:rng.choice((1, 1, 2))])]
     if freely:
         tags += [("Analog Aim", 0.95 if "analog" in text else 0, []), ("Ignore Aim", 0.08, []), ("Crouch", 0.9 if "crouch" in text else 0.1, [])]
+    tags += that_fires(rng) if fires else []
     calls = [struct.pack("<I", 1) + trees.text(key) + struct.pack("<2i", *((0, frames) if rng.random() < 0.7 else sorted(rng.sample(range(frames + 1), 2)))) + values(*its)
              for key, chance, its in tags if rng.random() < chance]
     files_of_it = rng.sample(actions.PLAYED, len(names) + 1)
@@ -521,9 +692,9 @@ def an_action(rng, text, only_spins=False, low=False):
         struct.pack("<Ii2f", flags, 0 if repeats else rng.randrange(3), rng.choice((0.0, 0.12)), -1.0) + b"".join(own)
 
 
-def an_actor(rng, halves, only_spins=False, low=False, aimed=False, freely=False):
+def an_actor(rng, halves, only_spins=False, low=False, aimed=False, freely=False, fires=False):
     texts = [*ACTIONS, "spinfall"] if only_spins else [*ACTIONS, *CROUCHING] if low else [*ACTIONS, *FREELY] if freely else ACTIONS
-    sets = [trees.text(half) + trees.listed([an_aimed_action(rng, text, low, freely) if aimed else an_action(rng, text, only_spins, low) for text in texts]) for half in halves]
+    sets = [trees.text(half) + trees.listed([an_aimed_action(rng, text, low, freely, fires) if aimed else an_action(rng, text, only_spins, low) for text in texts]) for half in halves]
     return actions.head(rng) + trees.listed([trees.text("Default") + trees.listed([]) + trees.listed(sets)])
 
 
@@ -560,9 +731,12 @@ def ceilings(rng):
     return a_file(a_box(b"floor", b"GENERIC", wide, 200), *rows), 102, places
 
 
-def drawn(rng, jumps=False, walls_too=False, low=False, aimed=False, freely=False):
-    for turn in range(40):
+def drawn(rng, jumps=False, walls_too=False, low=False, aimed=False, freely=False, fires=False):
+    for turn in range(20 if fires else 40):
         model = actions.drawn_model(rng, actions.SHADERS[:1], ["stone"], jointed=True)
+        muzzle = None
+        if fires and turn % 8:                                                  # now and then without one
+            model, muzzle = with_muzzle(rng, model, actions.joints_of(model))
         count, two = actions.joints_of(model), rng.random() < 0.5 or freely     # the free aim asks for the upper half by its name
         halves = ["Top", "Bottom"] if two else ["FullBody"]
 
@@ -580,11 +754,11 @@ def drawn(rng, jumps=False, walls_too=False, low=False, aimed=False, freely=Fals
         else:
             walls, high = shaft(rng) if walls_too else floors(rng)
         under = sum(rng.choice(places)[:2]) / 2 if places else 0
-        both = one_of_her(walls, model, tree, an_actor(rng, halves, walls_too, low, aimed, freely), {each: actions.with_mover(rng, count) for each in actions.PLAYED}, made_up_samus(
+        both = one_of_her(walls, model, tree, an_actor(rng, halves, walls_too, low, aimed, freely, fires), {each: renamed(actions.with_mover(rng, count), muzzle) for each in actions.PLAYED}, made_up_samus(
             *(a_box(b"on_" + bone, b"DAMAGE", 20, 20, 5, 9, bone=bone) for bone in (b"joint0", b"joint%d" % (count - 1), b"nowhere")), *([a_box(b"Spin Jump Collider", b"GENERIC", 60, 90, 0, 80)] if walls_too else []), *([a_box(b"Crouch Collider", b"HITTABLE_PLAYER", 60, 90, 0, 45)] if low else [])), rng.choice((1, 1, 1.25)))
         change, presses = at_walls(rng, both, (0, 0, 1, 2, 3)[turn % 5]) if walls_too else crouches(rng, both, turn % 5 == 0, places) if low else sticks(rng), buttons(rng, both) if jumps else None
         if aimed:
-            change = aims(rng, both, low, freely=freely)
+            change = shoots(rng, both, low, freely) if fires else aims(rng, both, low, freely=freely)
 
         def all_of_it(both, step):
             change(both, step)
@@ -603,7 +777,7 @@ def drawn(rng, jumps=False, walls_too=False, low=False, aimed=False, freely=Fals
 
 # --- the player's own -----------------------------------------------------------------------------------------------------------------
 
-def in_first_level(rng, jumps=False, walls_too=False, low=False, aimed=False, freely=False):
+def in_first_level(rng, jumps=False, walls_too=False, low=False, aimed=False, freely=False, fires=False):
     import packs
     import re
     rom, its = packs.RomFs(os.environ["MSR_DUMP"]), {}
@@ -620,7 +794,7 @@ def in_first_level(rng, jumps=False, walls_too=False, low=False, aimed=False, fr
     group = actions.GROUP.search(actor)
     animations = {each: file(each) for each in sorted({each.decode() for each in re.findall(rb"[\w/.\-]+\.bcskla", actor)})
                   if re.match(r"(relax|run|fallend|crouch|walk|jump|spin|fall|turn|hang)" if aimed else r"(relax|run|fallend|crouch|walk|jump|spin|fall)" if jumps or walls_too or low else
-                              r"(relax|run|fallend|crouch|walk)", each.split("/")[-1]) and not re.search("recoil" if aimed else "analog|recoil|shot", each)}
+                              r"(relax|run|fallend|crouch|walk)", each.split("/")[-1]) and not re.search("no such" if fires else "recoil" if aimed else "analog|recoil|shot", each)}
     actions.PLAYED[:] = animations
     found["of her animations"] = len(animations)
     for each in {each.decode() for each in re.findall(rb"[\w/.\-]+\.bcskla", actor)} - set(animations):   # stood in for by one of those
@@ -638,7 +812,7 @@ def in_first_level(rng, jumps=False, walls_too=False, low=False, aimed=False, fr
         x, y = rng.choice(points)
         walks, presses = at_walls(rng, both, (0, 1, 2)[turn % 3]) if walls_too else crouches(rng, both, turn % 6 == 5) if low else sticks(rng), buttons(rng, both) if jumps else None
         if aimed:
-            walks = aims(rng, both, fires=False, freely=freely)
+            walks = shoots(rng, both, freely=freely) if fires else aims(rng, both, fires=False, freely=freely)
 
         def change(both, step):
             walks(both, step)
@@ -699,6 +873,44 @@ def frees_in_first_level(rng):
     return in_first_level(rng, jumps=True, aimed=True, freely=True)
 
 
+def is_a():
+    """0x1EB828, for what the gun, "FIRE" and the shots ask: nothing else here has its class."""
+    of, its, now = guest.arg(0), guest.arg(1), movements.current
+    return int((of, its) in ((now.fires, FIRE), (now.level_part, SCENARIO), (now.colliding, COLLIDING)) or (its == SAMUS_NODE and of in actions.nodes()))
+
+
+def with_her_gun():
+    with_her_aim()
+    guest.CALLED[0x1EB828] = is_a
+    guest.uc.hook_del(guest.HOOKS.pop(0x2AB1A0))
+    nothing = guest.allocate(0x2500)
+    guest.uc.mem_write(nothing, bytes(0x2500))
+    for each in (0x212C5C, 0x1BD000):                              # where a joint of her model is: in an action, and now
+        guest.CALLED[each] = run_there(each)
+    answers = {0x1A4D30: nothing, 0x1E9878: 0, **dict.fromkeys((0x5CC460, 0x5471A0, 0x5476D4, 0x548ABC, 0x5B4B04, 0x51AE18, 0x1B7394, 0x547920, 0x2AFA18, 0x29EB80, 0x5A68C8, 0x5A82F8, 0x5A7C48, 0x2D8FC0, 0x5DECBC, 0x595DD0, 0x59613C, 0x117F34, 0x11B3CC, 0x2A7CE4), 0)}
+    for each, answer in answers.items():
+        guest.CALLED[each] = lambda its=answer: its
+    guest.CALLED[0x5A65C0] = lambda: guest.put(guest.arg(1), 0) or 0   # no creature to aim at by itself
+    guest.CALLED[0x1147C0] = lambda: guest.uc.mem_write(guest.arg(0), bytes(0x2C)) or 0
+    for each in (0x212C5C, 0x1BD000, 0x5A65C0, 0x1147C0, *answers):
+        if each not in guest.HOOKS:
+            guest.HOOKS[each] = guest.uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=each, end=each)
+
+
+def shoots_drawn(rng):
+    with_her_gun()
+    actions.PLAYED[:] = [f"{each}.bcskla" for each in "abcdefghijklmn"]
+    drawn(rng, jumps=True, aimed=True, fires=True)
+    drawn(rng, low=True, aimed=True, fires=True)
+    return drawn(rng, jumps=True, aimed=True, freely=True, fires=True)
+
+
+def shoots_in_first_level(rng):
+    with_her_gun()
+    in_first_level(rng, jumps=True, aimed=True, fires=True)
+    return in_first_level(rng, jumps=True, aimed=True, freely=True, fires=True)
+
+
 if __name__ == "__main__":
     actions.classes_wanted()
     movements.ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
@@ -706,4 +918,5 @@ if __name__ == "__main__":
            "walls": lambda rng: drawn(rng, False, True), "walls_real": lambda rng: in_first_level(rng, False, True),
            "crouches": lambda rng: drawn(rng, low=True), "crouches_real": lambda rng: in_first_level(rng, low=True),
            "aims": aims_drawn, "aims_real": aims_in_first_level,
-           "frees": frees_drawn, "frees_real": frees_in_first_level}[sys.argv[1]](random.Random(sys.argv[1])))
+           "frees": frees_drawn, "frees_real": frees_in_first_level,
+           "shoots": shoots_drawn, "shoots_real": shoots_in_first_level}[sys.argv[1]](random.Random(sys.argv[1])))

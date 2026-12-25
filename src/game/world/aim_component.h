@@ -67,6 +67,11 @@ class CAimComponent : public CComponent {
     void happened(int16_t kind, NamedValues* arguments);             // in an action: 3, 111 or 179. vtable +0x74. @ 0x002A1138
 
     void forget();                                                   // vtable +0x60. @ 0x002A0B80, 0x002A2128
+    // Her gun fires. While she aims freely she points where the stick does at once, not only bit by bit. @ 0x002A1858
+    void about_to_fire();
+    void gun_fired();                                                // @ 0x0029ECE8, through 0x002AA634
+    void direct_shot(uint8_t aims, Vector3* direction) const;        // where a shot goes when her upper half aims there. @ 0x005A63F4
+
     void find_direction();                                           // in each step, and for an animation that is chosen. @ 0x002A127C
 
     AimState m_state = AimState::kUsual;             // +0x38, there a pointer to one of the four states, each with its number
@@ -125,7 +130,7 @@ class CAimComponent : public CComponent {
     void step_free(float delta);                                     // @ 0x0029EC28
     void end_free(AimState next);                                    // @ 0x0029EC08, 0x0029F244
     float side_of_motion() const;                                    // 1 or -1, by an action's motion that was cut short. @ 0x0034598C
-    float asked_angle();                                             // @ 0x005A7CE8
+    float asked_angle(bool at_once = false);                         // `at_once`: by the stick as it is, not by m_smooth_x. @ 0x005A7CE8
     float out_of_closed(float angle) const;                          // @ 0x005A7B7C
     void turn_to(float angle, float delta);                          // @ 0x002A1C5C
     void look_by_stick(bool else_ahead) const;                       // inline in 0x002A1C5C and 0x0029F244

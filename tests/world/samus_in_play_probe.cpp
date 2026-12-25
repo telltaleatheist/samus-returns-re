@@ -4,6 +4,7 @@
 // Then she runs on to the right, jumping where she can't go on, into the next sub-area.
 // There a wall stops her, so she is put on the closed door of the room behind it, below. She runs to the left into a sub-area that needs other files: the picture fades to black
 // and back, and she can't be steered until it is black.
+// There she shoots: right at a wall, running, standing, up, in a jump, down in one, aimed freely and crouching; where each shot leaves the gun and where it ends is printed.
 // It prints what is so on the way.
 // With MSR_PICTURES, a folder, pictures of it are saved there (samus_210 to samus_240 are the jump, samus_353 on crouching and standing up, samus_405 on aiming, samus_986 to samus_1041 the way into the next sub-area, samus_1081 to samus_1116 the run into the one after, with the fade), which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <algorithm>
@@ -21,6 +22,9 @@
 #include "game/camera/camera_component.h"
 #include "game/camera/metroid_camera.h"
 #include "game/collision/collider.h"
+#include "game/collision/find_contact.h"
+#include "game/collision/space.h"
+#include "game/combat/shots.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/file/pack_manager.h"
@@ -40,8 +44,10 @@
 #include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
 #include "game/world/entity_lists.h"
+#include "game/world/gun_component.h"
 #include "game/world/input_component.h"
 #include "game/world/inventory_component.h"
+#include "game/world/level_shapes.h"
 #include "game/world/player_movement.h"
 #include "game/world/samus_model.h"
 #include "game/world/scenario_entities.h"
@@ -59,7 +65,7 @@ constexpr uint32_t kAsk = 60, kPut = 200, kJump = 210, kHeldFor = 8, kPush = 260
                    kAimsUp = 404, kAimsSlantUp = 430, kAimsSlantDown = 450, kAimsNowhere = 470, kAimsDown = 500, kAimed = 540,
                    kFreely = 545, kFreeSlant = 565, kFreeEnds = 585, kFreed = 605, kLowered = 660,
                    kCrouches = 662, kCrouchAims = 690, kCrouchFreely = 710, kStandsUp = 735, kUpAgain = 830,
-                   kRuns = 836, kArrived = 1041, kPast = 1076, kFalls = 1078, kFallen = 1176, kFrames = 1178;
+                   kRuns = 836, kArrived = 1041, kPast = 1076, kFalls = 1078, kFallen = 1176, kShoots = 1180, kFrames = 1630;
 constexpr int kAcross = gfx::SettingsRenderer::kAcross, kLength = gfx::SettingsRenderer::kTopLength;
 const char* const pictures = std::getenv("MSR_PICTURES");
 int right = 0, wrong = 0;
@@ -132,6 +138,73 @@ int aims_of(const CEntity& samus) {
 const CEntity* start_point() {
     const ScenarioEntities* const level = game_entities().m_scenario;
     return level ? level->find(StringId("StartPoint0")) : nullptr;
+}
+
+// She does something for so many steps, with the stick there; at step `fires` she presses the button, unless that is 0.
+struct Shooting {
+    const char* what;
+    uint32_t steps, fires;
+    float x, y;
+    uint64_t holds;
+    Vector3 way;                                          // the shot's
+    enum End { kAtOnce, kAtWall, kFarAway } ends;
+};
+const Shooting kShootings[] = {
+    {"standing right at a wall", 40, 20, 0, 0, 0, {-1, 0, 0}, Shooting::kAtOnce},
+    {"", 8, 0, 1, 0, 0, {}, {}},
+    {"running", 12, 1, 1, 0, 0, {1, 0, 0}, Shooting::kAtWall},
+    {"", 60, 0, -1, 0, 0, {}, {}},
+    {"", 8, 0, 1, 0, 0, {}, {}},
+    {"", 30, 0, 0, 0, 0, {}, {}},
+    {"standing", 40, 1, 0, 0, 0, {1, 0, 0}, Shooting::kAtWall},
+    {"standing, aimed up", 40, 20, 0, 1, 0, {0, 1, 0}, Shooting::kAtWall},
+    {"in a jump", 40, 8, 0, 0, kInputB, {1, 0, 0}, Shooting::kFarAway},
+    {"in a jump, aimed down", 40, 14, 0, -1, kInputB, {0, -1, 0}, Shooting::kAtWall},
+    {"aimed freely", 40, 25, 0.5f, 0x1.bb67aep-1f, kInputL, {0.5f, 0x1.bb67aep-1f, 0}, Shooting::kAtWall},
+    {"", 30, 0, 0, 0, 0, {}, {}},
+    {"crouching", 50, 25, 0, -1, 0, {1, 0, 0}, Shooting::kAtWall}};
+
+// The first record is the one that every shot takes here, as each ends before the next.
+void shoots(uint32_t frame, CEntity& samus) {
+    static size_t turn = 0;
+    static uint32_t began = kShoots;
+    static float fired_at = 0;
+    static Vector3 first, she;
+    static bool flew = false;
+    static uint32_t seen = 0;
+    if (turn == std::size(kShootings)) return;
+    const Shooting& now = kShootings[turn];
+    const uint32_t step = frame - began;
+    auto* const input = dynamic_cast<CInputComponent*>(samus.way(Way::kInput));
+    const auto* const gun = dynamic_cast<const CGunComponent*>(samus.way(Way::kGun));
+    if (!input || !gun || !gun->in_use()) return check(false, "Samus has a gun");
+    const Vector3 at = samus.place.place();
+    const Shot& shot = g_shots.m_shots[0];
+    if (frame == kShoots) fired_at = gun->in_use()->m_fired_at;
+    if (gun->in_use()->m_fired_at != fired_at) {
+        fired_at = gun->in_use()->m_fired_at, first = shot.m_at, she = at, ++seen, flew = shot.m_flies;
+        std::printf("%u: %s, %s: she is at %.1f %.1f, the shot %s at %.1f %.1f on its way %.3f %.3f\n", frame, now.what, actions_of(samus).c_str(), double(at.x), double(at.y), flew ? "flies" : "ended at once",
+                    double(first.x), double(first.y), double(shot.m_direction.x), double(shot.m_direction.y));
+    }
+    if (std::any_of(g_shots.m_shots.begin() + 1, g_shots.m_shots.end(), [](const Shot& each) { return each.m_flies; })) check(false, "one shot at a time");
+    if (step + 1 == now.steps && now.fires) {
+        const Vector3 &way = shot.m_direction, end = shot.m_at;
+        std::printf("%u: it ended at %.1f %.1f\n", frame, double(end.x), double(end.y));
+        const std::string says = std::string("a shot fired ") + now.what;
+        const float ahead = (first.x - she.x) * way.x + (first.y - she.y) * way.y;
+        check(seen == 1 && !shot.m_flies && std::abs(way.x - now.way.x) < 0.02f && std::abs(way.y - now.way.y) < 0.02f, (says + " leaves the gun that way, and has ended").c_str());
+        NearestTouch wall({end.x, end.y, 0});
+        const Vector2 before{end.x - way.x * 5, end.y - way.y * 5}, past{end.x + way.x * 5, end.y + way.y * 5};
+        const bool at_wall = g_level_shapes->m_space.test_line(kGeneric, {before, past, {past.x - before.x, past.y - before.y}}, &wall);
+        const float flown = (end.x - first.x) * way.x + (end.y - first.y) * way.y, aside = (end.x - first.x) * way.y - (end.y - first.y) * way.x;
+        if (now.ends == Shooting::kAtOnce) check(at_wall && !flew && ahead < 100, "it ends at the wall at once");
+        else check(at_wall == (now.ends == Shooting::kAtWall) && flew && ahead > 0 && flown > 100 && std::abs(aside) < 0.5f && (at_wall || flown > 1100), now.ends == Shooting::kAtWall ? "it flies straight on and ends at a wall" : "it flies straight on until it is far away");
+    }
+    if (now.x != 0) for (const uint64_t key : {kInputStickX, kInputStickXFull}) input->m_listener.take({key, InputEvent::kHeld, 0.0f, now.x});
+    if (now.y != 0) for (const uint64_t key : {kInputStickY, kInputStickYFull}) input->m_listener.take({key, InputEvent::kHeld, 0.0f, now.y});
+    if (now.holds) input->m_listener.take({now.holds, step ? InputEvent::kHeld : InputEvent::kPressed, 0.0f, 1.0f});
+    if (now.fires && step >= now.fires && step < now.fires + 3) input->m_listener.take({kInputY, static_cast<InputEvent>(step - now.fires + 1), 0.0f, 1.0f});
+    if (step + 1 == now.steps) ++turn, began = frame + 1, seen = 0;
 }
 
 void at_step(uint32_t frame) {
@@ -326,7 +399,7 @@ void at_step(uint32_t frame) {
     }
     if (frame == kUpAgain) check(actions_of(*samus) == "relax relax" && std::abs(at.x + 7498.0f) < 1, "a push up makes her stand up again, where she was");
     if (frame == kPast) samus->put_at({3060, 1545, at.z});
-    if (frame >= kFalls) {
+    if (frame >= kFalls && frame < kShoots) {
         auto* const input = dynamic_cast<CInputComponent*>(samus->way(Way::kInput));
         SubAreaState *left = nullptr, *next = nullptr;
         for (SubAreaState& one : *g_sub_areas) {
@@ -364,6 +437,7 @@ void at_step(uint32_t frame) {
         }
         if (frame >= 1081 && frame <= 1116) save(frame, true);
     }
+    if (frame >= kShoots) shoots(frame, *samus);
     static std::vector<Matrix> before;
     if (frame == kEnd - 1 || frame == kEnd) {
         std::vector<Matrix> now;
@@ -418,5 +492,5 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    return right == 54 && !wrong ? 0 : 1;
+    return right == 70 && !wrong ? 0 : 1;
 }

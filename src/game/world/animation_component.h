@@ -74,6 +74,10 @@ class CAnimationComponent : public CComponent {
     void keep_motion(const Action& stopped);                         // what is left of it when it is cut short. @ 0x00353B58
     void forget_motion();                                            // @ 0x00163DE0
 
+    // Where a joint of its model is so many seconds into that action, whatever plays; below 0: at its end. False without the action or the joint.
+    // @ 0x00212C5C, with 0x00217A68
+    bool joint_in(float seconds, const Action* action, const StringId& joint, Matrix* out) const;
+
     AnimationTree* m_tree = nullptr;                // +0x30, its own
     StringId m_default{"relax"};                    // +0x34, the action after one that names none
     StringId m_later{"relax"};                      // +0x38, that the default becomes after mB4

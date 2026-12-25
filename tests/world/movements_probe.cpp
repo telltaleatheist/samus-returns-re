@@ -11,6 +11,7 @@
 
 #include "../collision/say_shapes.h"
 #include "crt/arm_float.h"
+#include "game/combat/shots.h"
 #include "game/engine/game_clock.h"
 #include "game/engine/blackboard.h"
 #include "game/file/pack_manager.h"
@@ -24,6 +25,7 @@
 #include "game/graphics/shader_list.h"
 #include "game/resource/graphics_resource.h"
 #include "game/resource/resource_manager.h"
+#include "game/tunables/weapon_tunables.h"
 #include "game/world/actor_class_parts.h"
 #include "game/world/actor_classes.h"
 #include "game/world/aim_component.h"
@@ -31,6 +33,7 @@
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/fire_component.h"
 #include "game/world/gun_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/model_component.h"
@@ -159,6 +162,28 @@ void say_aim(const CAimComponent& aim, const CAnimationComponent& part) {
     }
 }
 
+// All shots that fly and one more, which may have ended at once.
+void say_shots() {
+    uint32_t count = 1;
+    for (uint32_t i = 0; i < Shots::kMost; ++i)
+        if (g_shots.m_shots[i].m_flies) count = i + 2;
+    for (uint32_t i = 0; i < std::min(count, Shots::kMost); ++i) {
+        const Shot& shot = g_shots.m_shots[i];
+        if (!shot.m_shooter) continue;                    // it was never fired
+        const auto say_all = [](std::initializer_list<Vector3> all) { for (const Vector3& v : all) say(v.x, v.y, v.z); };
+        said += "shot " + std::to_string(i);
+        say(uint32_t(shot.m_beam), uint32_t(shot.m_look), shot.m8, shot.mC, shot.m10, shot.m14, shot.m18, shot.m_bits, shot.m_hit_edge);
+        say_all({shot.m_hit.m_at, shot.m_hit.m_toward, shot.m_hit.m_normal}), say(shot.m_hit.m_share, shot.m_hit.m_says, shot.m_quickness);
+        say_all({shot.m_speed, shot.m_added_speed, shot.m_shooter_was_at, shot.m_direction, shot.m_at});
+        say(uint32_t(shot.m_goes_through_blocks), uint32_t(shot.mB9), uint32_t(shot.m_flies), shot.m_seconds, shot.m_angle), said += "\n";
+    }
+}
+
+void say_gun(const CGunComponent& gun, const CFireComponent& fires) {
+    said += "gun", say(gun.mA6, gun.mA8, gun.mAC, uint32_t(gun.mB0), gun.mC8, gun.mDA, gun.in_use()->m_fired_at), said += "\n";
+    said += "fires", say(fires.waits(), fires.m_second, uint32_t(fires.m_how.m_kind), fires.m_how.m_charged, fires.m_how.m5), said += "\n";
+}
+
 struct Made {
     uint32_t player, follows, in_tree;
     float friction, motion, interval, scale, greatest;
@@ -232,6 +257,8 @@ int main() {
     CCharClassComponent its_gun;
     CAimComponent* aim = nullptr;
     CSamusGunComponent* gun = nullptr;
+    CFireComponent* fires = nullptr;
+    CCharClassComponent its_fire;
     std::unique_ptr<GameObject> game;
     float scale_now = 1;
     g_drawer = static_cast<Drawer*>(std::calloc(1, sizeof(Drawer)));
@@ -262,7 +289,7 @@ int main() {
             }
             case 'c': {                                           // a character
                 const auto made = read_one<Made>();
-                acting.reset(), entity.reset(), aim = nullptr;
+                acting.reset(), entity.reset(), aim = nullptr, fires = nullptr;
                 scale_now = made.scale;
                 times_landed = 0, g_step_count = 1;
                 rom.files["its.bmscd"] = bytes(step.a);
@@ -330,6 +357,36 @@ int main() {
                 aims->take_settings(its_aim.get(), false), holds->take_settings(&its_gun, false);
                 entity->add(std::move(aims)), entity->add(std::move(holds));
                 aim->renew();
+                break;
+            }
+            case 'G': {                                           // her gun part has a gun, the power beam's, and there is the part that fires
+                CTunablePowerBeam& numbers = CTunablePowerBeam::s_tunable;
+                numbers.damage = read_one<float>(), numbers.charge_damage_factor = read_one<float>(), numbers.boost_metroid_damage_factor = read_one<float>();
+                numbers.source.kinds = read_one<uint32_t>(), numbers.heat = read_one<float>();
+                auto beam = std::make_unique<CPowerBeamGun>();
+                beam->m_entity = entity.get(), beam->m_between = read_one<float>();
+                CTunableGun& back = CTunableGun::s_tunable;
+                back.check_back_default_distance = read_one<float>(), back.check_back_analog_distance = read_one<float>();
+                back.check_back_analog_fall_distance = read_one<float>(), back.check_back_hang_distance = read_one<float>();
+                its_fire.name = StringId("FIRE");
+                auto part = std::make_unique<CFireComponent>();
+                fires = part.get();
+                part->take_settings(&its_fire, false), entity->add(std::move(part));
+                gun->m_gun = beam.get();
+                gun->m_groups.resize(1), gun->m_groups[0].push_back(std::move(beam));
+                g_shots = Shots();
+                gun->prepare();
+                break;
+            }
+            case 'g':                                             // what her gun hears, digits of base 4 for each event: a of the fire button, b of the jump's
+                gun->m_hears.m_messages.clear();
+                for (uint32_t left = step.a; left; left /= 4) gun->m_hears.m_messages.push_back({.action = PlayerAction::kFire, .event = static_cast<InputEvent>(left % 4), .value = 1});
+                for (uint32_t left = step.b; left; left /= 4) gun->m_hears.m_messages.push_back({.action = PlayerAction::kJump, .event = static_cast<InputEvent>(left % 4), .value = 1});
+                break;
+            case 'Z': gun->step(read_one<float>()); break;
+            case 'q': {                                           // what waits is fired, and all shots fly
+                const auto delta = read_one<float>();
+                fires->step(delta), g_shots.step(delta);
                 break;
             }
             case 'H': {                                           // what her aim hears, a: 1, 2, the free aim's stick, 4, its button; b: the event
@@ -504,6 +561,7 @@ int main() {
         say_movement(*entity, *movement, *colliders);
         if (acting) say_actions(acting->part);
         if (acting && aim) say_aim(*aim, acting->part);
+        if (fires) say_gun(*gun, *fires), say_shots();
         said += answer;
         const uint32_t size = static_cast<uint32_t>(said.size());
         std::fwrite(&size, 4, 1, stdout);

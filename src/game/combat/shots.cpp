@@ -88,9 +88,11 @@ void Shot::follow_shooter(float delta) {
     m_shooter_was_at = at;
     // Only where it goes with the shot, only for one that flies straight along an axis, and the most of all steps.
     const auto with = [](float speed, float along) { return (along > 0 && speed > 0) || (along < 0 && speed < 0) ? speed : 0.0f; };
+    constexpr int32_t kOne = 0x3F800000;
+    constexpr uint32_t kMinusOne = 0xBF800000;
     const auto keep = [](float& most, float speed, float along) {
-        if (along >= 1.0f) most = most > speed ? most : speed;
-        else if (along <= -1.0f) most = most > speed ? speed : most;
+        if (bits(along) >= kOne) most = most > speed ? most : speed;
+        else if (static_cast<uint32_t>(bits(along)) >= kMinusOne) most = most > speed ? speed : most;
         else return false;
         return true;
     };

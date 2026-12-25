@@ -124,7 +124,6 @@ void CAimComponent::take_settings(CCharClassComponent* settings, bool its_own) {
     m_free_speed = settings_of_it().analog_interp;
 }
 
-// Left out: it hears her gun too (0x002AA634).
 void CAimComponent::prepare() {
     auto* const heard = dynamic_cast<CInputComponent*>(entity->way(Way::kInput));
     if (heard && m_hears.m_part) heard->remove(m_hears);
@@ -368,12 +367,13 @@ float CAimComponent::side_of_motion() const {
 }
 
 // Where the stick points, from the side she faces; ahead while it is less than a third of the way out. Left out: what it aims at by itself (0x005A65C0).
-float CAimComponent::asked_angle() {
-    const float squared = canonical(canonical(m_smooth_x * m_smooth_x) + canonical(m_smooth_y * m_smooth_y));
+float CAimComponent::asked_angle(bool at_once) {
+    const float across = at_once ? m_free_x : m_smooth_x, up = at_once ? m_free_y : m_smooth_y;
+    const float squared = canonical(canonical(across * across) + canonical(up * up));
     float angle = 0;
     if (plane::whole(squared) >= 0x3DDF06F8) {
         const float by = canonical(1.0f / canonical(std::sqrt(squared) + 0x1.a36e2ep-14f));
-        const float x = canonical(m_smooth_x * by), y = canonical(m_smooth_y * by);
+        const float x = canonical(across * by), y = canonical(up * by);
         angle = crt::f32_acos(m_side >= 0 ? x : -x);
         if (y < 0) angle = canonical(kTurn - angle);
     }
@@ -419,6 +419,38 @@ void CAimComponent::turn_to(float angle, float delta) {
     if (const Action* const top = its ? action_of(*its, "Top") : nullptr)   // FIX (A): the original reads through null
         its->set_time(canonical(canonical(top->seconds * 0x1.45f306p-3f) * m_free_angle), false);
     look_by_stick(true);
+}
+
+// Left out: the locked state, whose creature is told of the shot.
+void CAimComponent::about_to_fire() {
+    if (!m_auto_aim || m_state != AimState::kFree) return;
+    turn_to(asked_angle(true), -1.0f);
+}
+
+// Left out: the laser goes (0x0029EB80), and the locked state counts the shots.
+void CAimComponent::gun_fired() {
+    m_since_shot = 0;
+    if (m_direction == kAimNone) m_direction = kAimFront;
+}
+
+void CAimComponent::direct_shot(uint8_t aims, Vector3* direction) const {
+    static const StringId kTop("Top"), kMuzzle("DC_Shot");
+    constexpr float kSlant = 0x1.6a09e6p-1f;
+    static constexpr Vector3 kWays[] = {{1, 0, 0}, {0, 1, 0}, {kSlant, kSlant, 0}, {1, 0, 0}, {kSlant, -kSlant, 0}, {0, -1, 0}};
+    const CAnimationComponent* const its = animation_of(*entity);
+    if (its && action_has(*entity, "Use DC_Shot Orientation")) {
+        const AnimationTree::Named* const top = its->m_tree ? its->m_tree->named(kTop) : nullptr;
+        const bool there = top && !top->nodes.empty();
+        Matrix joint;
+        if (its->joint_in(there ? top->nodes[0]->m_playing.m10 : -1.0f, there ? top->nodes[0]->m_playing.m28 : nullptr, kMuzzle, &joint))
+            *direction = {joint.rows[0][0], joint.rows[1][0], joint.rows[2][0]};
+    } else {
+        const bool ahead = entity->way(Way::kSamusMovement) && action_has(*entity, "Hang") && !action_has(*entity, "Climbing");
+        *direction = kWays[ahead || aims > kAimDown ? 0 : aims];
+        if (entity->place.angles().y < 0) direction->x = -direction->x;
+        if (!its) return;
+    }
+    if (action_has(*entity, "Invert Aim")) direction->x = -direction->x;
 }
 
 // With the stick to neither side she looks ahead, or on as she does.

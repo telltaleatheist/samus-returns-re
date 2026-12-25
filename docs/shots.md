@@ -33,9 +33,30 @@ The step of all (0x273E94) comes in play (0x2513FC) **after the entities'** (0x2
 - While her action has one of the tags "Gun Check Back Hang Distance", "... Analog Distance" or "... Analog Fall Distance" it is 120 to 140. Then a wall between the muzzle and that place is looked for first, from the muzzle backward (0x20B438 on GENERIC and
   HITTABLE_PROP), and if there is one the line begins just before it: she may hang on that wall herself.
 
+## From the button to the shot
+
+A step of Samus goes through her parts in the order of their priorities in her actor file, the greatest first. Those that a shot meets: her input 4500, aim 4200, movement 4000, gun 3150, animation 3000, model 2500, "FIRE" 2000, colliders 1000. The shots' own step
+follows once all entities have had theirs. So the button is heard, she aims and moves, the gun asks for a shot, her body takes the pose for it, and only then does the shot leave the muzzle, which is where that pose has it.
+
+1. **The gun hears the button** (0x2A7FE0, in its step 0x2AC8D4). It listens to her input part and keeps up to 20 messages. The fire button counts as down while a message says "held": when that changes, the gun in use is told (its +0x24 and +0x28) and answers
+   whether to fire. The power beam fires when it is pressed (0x51B1E0), not when it is let go (0x51B010). Pressed and let go within one step fires nothing.
+2. **May she?** (0x2AC270) An action with the tag "Cant Fire" says no. With its "Buffer Input" the shot is **kept** (+0xAC) and tried again in the next step, until an action lets her; "Buffer Input Action" names an action that then begins. And the time since the
+   gun's last shot must be over (0x5CC408, the actor file's number for the gun).
+3. **How her body takes it:** the tag "Fire Action Shot", or else "Fire Action", names an action with the time to pass over to it ("BlendTime"), and whether it goes on where the one before was ("Maintain Frame", 0x2A9F5C). Without either, the recoil of the action
+   she is in plays for 0.12 seconds (+0xA8).
+4. **The aim is told,** before (0x2A1858: in the free aim she points at once where the stick does) and after (0x29ECE8: the time since the shot begins anew, and who aimed nowhere aims ahead).
+5. **"FIRE" waits with it** (`CFireComponent`, 0x2BD11C) until its own step (0x2BD17C). A jump that begins in between takes it back (0x2AB1A0). Asked again for the same gun, it keeps the first; the original then puts one flag of the shot in another's place, and so
+   does ours.
+6. **The shot** (0x2B07D0, 0x2B0A94) leaves from the joint "DC_Shot" of her model, or from her place without one. Its direction (0x5A63F4) is one of the five that she aims in; with the tag "Use DC_Shot Orientation", as in the free aim, it is the joint's own. While she
+   hangs and doesn't climb it is ahead; "Invert Aim" turns it round. Of her speed it takes what goes its way: nothing sideways when she aims up or down, nothing up or down when she aims ahead or on a slant.
+
 ## What isn't ported
 
-Each of these is one function of `Shot` that does nothing yet:
+**Of firing:** the charge (its places are `hold_charge` and `end_charge` in `gun_component.cpp`, and in `fire_one` its share of the numbers), the three shots at once (`CPowerBeamGun::fire`), the secondary guns (the button for them, 0x2A8C14, and 0x2A9E9C, which
+without one only goes back to the first gun; **both must be filled in when the missiles come**), the button for another beam (0x2AABEC), the attacks in a spin (0x34D41C), the effects at the muzzle and the sounds (0x51B698), the laser (0x29EB80), the
+speed she doesn't have while the Grapple Beam holds her (0x5A991C), and what scripts are told.
+
+**Of a shot,** each of these is one function of `Shot` that does nothing yet:
 
 | function | what the original does there | where |
 |---|---|---|
@@ -63,6 +84,12 @@ after a shot (+0xB8, +0xBC), the effects and sounds, and what the displays and s
 ## How it is checked
 
 `guns`: made, chosen, reset and renewed, over drawn guns of the power beam's class in drawn groups and ranks, with items that she or the other player has or not. Not in the test: the change from Samus to the ball.
+
+`samus_shoots`: Samus with drawn models, animation trees, actions and their tags, walking, jumping, crouching and aiming freely, while the fire button is tapped, held, held from before, and let go and pressed within a step. The whole step is compared, in the order above:
+her buttons' messages, aim, movement, gun, animation, model, "FIRE" and the shots, on both sides from the same place. Compared after each: what her movement, animations, aim, gun and "FIRE" keep, and every shot. `samus_shoots_in_first_level`: the same with her own files, her recoils
+too, among the walls of the first level. Stood in for in both: whether she can charge (no), what the aim looks for by itself, and all that "What isn't ported" names. Not in them: her input ignored or missing.
+
+`samus_in_play` fires in the real first level, by the buttons alone: standing, running, aiming up, in a jump, down in a jump, freely at 60 degrees, crouching, and at a wall. Each shot goes the way she aims, straight, and ends at a wall.
 
 `shots`: ours and the original's functions over shots among drawn shapes, in every direction, of all five beams, with a shooter that walks, falls, or is no one; and by themselves: from inside a wall and through its corner, the fifty all in use, Samus running
 with the shot and away from it, the distance's border to the last bit, the tail at the screen's edges, a level that ends while shots fly. All that a record keeps is compared after each step. `shots_in_levels`: through the walls of five of the cartridge's levels.

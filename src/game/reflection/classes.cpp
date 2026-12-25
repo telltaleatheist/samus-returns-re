@@ -29,6 +29,7 @@
 #include "game/world/callbacks_component.h"
 #include "game/world/collision_component.h"
 #include "game/world/component.h"
+#include "game/world/fire_component.h"
 #include "game/world/gun_component.h"
 #include "game/world/input_component.h"
 #include "game/world/inventory_component.h"
@@ -103,6 +104,7 @@ std::span<CClass* const> all_classes() {
         &game::CTunableGrappleBeamComponent::s_class,
         &game::CBeamGun::s_class,
         &game::CTunableBomb::s_class,
+        &game::CFireComponent::s_class,
         &game::CTunableGrappleBeamGun::s_class,
         &game::CTunableGun::s_class,
         &game::CGun::s_class,
