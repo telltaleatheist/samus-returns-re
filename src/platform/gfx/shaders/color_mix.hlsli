@@ -1,11 +1,14 @@
 // How a pixel's color is mixed: six stages, each with three inputs for color and three for alpha. It is OpenGL's texture combiner
 // (ARB_texture_env_combine) with two operations and a kept color more. docs/renderer.md, "Mixing colors", says what is certain.
+#include "lights.hlsli"
 
 struct Between {
     float4 color : TEXCOORD0;
     float2 uv0 : TEXCOORD1;
     float2 uv1 : TEXCOORD2;
     float2 uv2 : TEXCOORD3;
+    float4 turn : TEXCOORD4;   // a quaternion: from 0, 0, 1 to the normal, as the eye sees it
+    float3 view : TEXCOORD5;   // from here to the eye
     float4 position : SV_Position;
 };
 
@@ -84,12 +87,14 @@ float3 combine(int how, float3 a, float3 b, float3 c, int scale) {
 // What a stage can mix. Named one by one and not an array read by number: on a Mac's own GPU the alpha test then came out wrong in parts of a
 // picture (docs/renderer.md, "The shaders").
 struct Sources {
-    float4 vertex, texture0, texture1, texture2, kept, constant, previous;
+    float4 vertex, first_light, second_light, texture0, texture1, texture2, kept, constant, previous;
 };
 
 float4 pick(Sources s, int source) {
     switch (source) {
         case 0: return s.vertex;
+        case 1: return s.first_light;
+        case 2: return s.second_light;
         case 3: return s.texture0;
         case 4: return s.texture1;
         case 5: return s.texture2;
@@ -104,6 +109,12 @@ float4 mix_color(Between b) {
     const float2 uv0 = float2(b.uv0.x, 1 - b.uv0.y), uv1 = float2(b.uv1.x, 1 - b.uv1.y), uv2 = float2(b.uv2.x, 1 - b.uv2.y);
     Sources s;
     s.vertex = s.previous = saturate(b.color);
+    s.first_light = s.second_light = 0;
+    if (light_uses.x != 0) {
+        const LightOnPixel light = light_on(b.turn, b.view);
+        s.first_light = light.first;
+        s.second_light = light.second;
+    }
     s.texture0 = with_border(texture0.Sample(sampler0, uv0), uv0, 0);
     s.texture1 = with_border(texture1.Sample(sampler1, uv1), uv1, 1);
     s.texture2 = with_border(texture2.Sample(sampler2, uv2), uv2, 2);

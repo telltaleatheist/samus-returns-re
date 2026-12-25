@@ -25,6 +25,7 @@ enum Changed : uint32_t {
     kProgramSwitches = 1 << 22,
     kProgram = 1 << 23,
     kVertices = 1 << 24,
+    kLights = 1 << 25,         // anything of Lighting
 };
 
 struct Viewport {
@@ -104,6 +105,43 @@ struct Fog {
     FogStep table[128];
 };
 
+struct LightStep {
+    uint16_t value;   // 1/4096
+    int16_t step;     // to the next value, 1/2048
+};
+
+// 256 steps from 0 to 1.
+struct LightTable {
+    bool on;
+    bool from_minus_one;      // it runs from -1 to 1 instead
+    uint8_t looked_up_by;     // the cosine between: 0 the normal and halfway from light to eye, 2 the normal and the eye, 3 the light and the normal
+    uint8_t scale;            // of what it gives: 0 to 3 once, 2, 4, 8 times; 6 a quarter, 7 a half
+    LightStep steps[256];
+};
+
+// Colors have the material's own in them already. Places are as the eye sees them: the eye at 0, looking along -z.
+struct Light {
+    bool is_point;            // else from one direction, the same everywhere
+    float place[3];           // or the direction towards it
+    uint8_t diffuse[3];
+    uint8_t highlights[2][3];
+    bool falls_off;           // Lighting::falloff looked up by distance * falloff_scale + falloff_offset
+    float falloff_scale, falloff_offset;
+    bool is_spot, casts_shadow, weakens_highlights[2];   // the last: by its "geometry factor"
+};
+
+// What a pixel gets from the lights: a first color, of what lies on everything and the diffuse light, and a second, of the highlights.
+struct Lighting {
+    uint8_t overall[3];
+    LightTable highlights[2];
+    LightTable fresnel;       // gives alphas
+    bool fresnel_alpha[2];    // of the first color, of the second
+    bool bumps;               // normals from a texture
+    LightStep falloff[256];   // one for all lights, as the game has it
+    uint8_t count;            // the first of `lights`; more than there is room for: counted, not drawn
+    Light lights[8];
+};
+
 // The numbers a vertex program reads, by their place in it.
 struct ProgramNumbers {
     float rows[96][4];
@@ -137,6 +175,7 @@ struct DrawSettings {
     Stage stages[6];
     StageBuffer stage_buffer;
     Fog fog;
+    Lighting lighting;
     ProgramNumbers numbers;
     uint32_t changed;           // of Changed
     const char* program;        // its file's name, without folder and ending; null: none. It lasts as long as the game's list

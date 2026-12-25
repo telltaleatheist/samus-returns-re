@@ -9,6 +9,7 @@ namespace msr::gfx {
 // What a draw may ask for that ours can't do. A draw that asks is left out, counted and named: never drawn wrongly.
 enum class Missing : uint8_t {
     kProgram, kVertices, kTextureKind, kTextureFormat, kTextureOff, kSmallerSizes, kLightColors, kMixing,
+    kTooManyLights, kSpotLights, kLightShadows, kBumps, kGeometryFactors, kLightTables,
     kStencil, kBlending, kDepthWrites, kCount
 };
 
@@ -20,6 +21,9 @@ Program find_program(const char* name);
 
 // A bit for each Missing. `program` is find_program's.
 uint32_t find_missing(const DrawSettings& settings, const Draw& draw, Program program);
+
+// Whether a stage mixes one of the lights' two colors.
+bool takes_light(const DrawSettings& settings);
 
 // Which of the three textures the mixing reads: a bit each.
 uint32_t textures_read(const DrawSettings& settings);

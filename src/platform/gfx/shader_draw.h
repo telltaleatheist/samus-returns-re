@@ -10,9 +10,10 @@
 namespace msr::gfx {
 
 // Our vertex programs, in shaders/programs.hlsl.
-enum class Program : uint8_t { kNone, kFlat, kMixing };
+// kTrial is none of the game's: it hands on normals, for the tests of the lights.
+enum class Program : uint8_t { kNone, kFlat, kMixing, kTrial };
 
-constexpr int kProgramInputs = 3;   // both programs': place, color, texture coordinates
+constexpr int kProgramInputs = 3;   // both of the game's: place, color, texture coordinates
 struct ShaderVertex {
     float inputs[kProgramInputs][4];
 };
@@ -31,6 +32,15 @@ struct PixelNumbers {
     float borders[3][4], looks[3][4];
     int32_t linear_looks[4];
     float fog_color[4], fog_table[64][4];
+};
+// SDL gives a shader 4 KB of numbers at a time, so the lights have two places of their own.
+struct LightTables {
+    LightStep steps[4][256];
+};
+static_assert(sizeof(LightTables) == 4096);
+struct LightNumbers {
+    float overall[4], table_uses[3][4], uses[4];
+    float places[8][4], diffuse[8][4], first[8][4], second[8][4];
 };
 
 // What becomes of a pixel once its color is known.
@@ -58,6 +68,8 @@ struct ShaderDraw {
     Look looks[3];
     VertexNumbers vertex;
     PixelNumbers pixel;
+    LightTables light_tables;   // zeros when no stage takes the light
+    LightNumbers lights;
     std::vector<ShaderVertex> vertices;   // three for each triangle
 };
 

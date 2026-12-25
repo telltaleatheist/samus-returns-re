@@ -582,6 +582,115 @@ void fogged() {
         expect("fog", i, got, i % 16 * 4 + 1, i / 16 * 4 + 1, wanted[size_t(i)], 1);
 }
 
+using Way = std::array<double, 3>;
+double dot(const Way& a, const Way& b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+Way plus(const Way& a, const Way& b, double times = 1) { return {a[0] + b[0] * times, a[1] + b[1] * times, a[2] + b[2] * times}; }
+Way unit(const Way& a) { return plus({0, 0, 0}, a, 1 / std::sqrt(dot(a, a))); }
+double part(double low, double high) { return low + (high - low) * any(10001) / 10000; }
+
+double looked_up(const LightStep (&steps)[256], double by) {
+    const double at = std::clamp(by, 0.0, 1.0) * 256;
+    const int step = std::min(int(at), 255);
+    return steps[step].value / 4096.0 + steps[step].step / 2048.0 * (at - step);
+}
+
+// The two colors by the rules in docs/renderer.md, "Lights".
+std::array<Float4, 2> light_on(const Lighting& l, const Way& normal, const Way& view) {
+    static constexpr double kScales[8] = {1, 2, 4, 8, 0, 0, 0.25, 0.5};
+    std::array<Float4, 2> sum = {Float4{l.overall[0] / 255.0, l.overall[1] / 255.0, l.overall[2] / 255.0, 1}, Float4{0, 0, 0, 1}};
+    for (int i = 0; i < l.count; ++i) {
+        const Light& light = l.lights[i];
+        const Way place = {light.place[0], light.place[1], light.place[2]}, way = light.is_point ? plus(place, view) : place;
+        const Way to_light = unit(way), to_eye = unit(view), half = unit(plus(to_light, to_eye));
+        const auto gives = [&](const LightTable& t) {
+            const double by = t.looked_up_by == 0 ? dot(normal, half) : t.looked_up_by == 2 ? dot(normal, to_eye) : dot(to_light, normal);
+            return t.on ? looked_up(t.steps, std::fabs(by)) * kScales[t.scale] : 1.0;
+        };
+        const double strength = light.falls_off ? looked_up(l.falloff, std::sqrt(dot(way, way)) * light.falloff_scale + light.falloff_offset) : 1;
+        for (size_t c = 0; c < 3; ++c) {
+            sum[0][c] += strength * light.diffuse[c] / 255.0 * std::max(dot(to_light, normal), 0.0);
+            sum[1][c] += strength * (light.highlights[0][c] / 255.0 * gives(l.highlights[0]) + light.highlights[1][c] / 255.0 * gives(l.highlights[1]));
+        }
+        for (size_t which = 0; which < 2; ++which)
+            if (l.fresnel_alpha[which])
+                sum[which][3] = gives(l.fresnel);
+    }
+    for (Float4& color : sum)
+        for (double& v : color)
+            v = std::clamp(v, 0.0, 1.0);
+    return sum;
+}
+
+void fill(LightStep (&steps)[256]) {
+    int values[257];
+    for (int& v : values)
+        v = any(2048) * 2;
+    for (int i = 0; i < 256; ++i)
+        steps[i] = {uint16_t(values[i]), int16_t((values[i + 1] - values[i]) / 2)};
+}
+
+// Made-up lights on flat pieces, each with one normal; the eye is somewhere else for each pixel.
+void lit() {
+    constexpr int kPieces = 192, kSize = 8;
+    const GraphicsCard::Picture picture = card->make_picture(16 * kSize, 16 * kSize);
+    std::vector<std::function<Color(int, int)>> wanted;
+    for (int i = 0; i < kPieces; ++i) {
+        DrawSettings s = plain_settings(kSize, kSize);
+        s.viewport = {uint32_t(i % 16 * kSize), uint32_t((15 - i / 16) * kSize), kSize, kSize};
+        const size_t for_color = size_t(any(2)), for_alpha = size_t(any(2));
+        s.stages[0].color_sources[0] = uint8_t(1 + for_color), s.stages[0].alpha_sources[0] = uint8_t(1 + for_alpha);
+        Lighting& l = s.lighting;
+        l.count = uint8_t(i < 100 ? 1 : i < 120 ? 0 : 2 + any(7));
+        const int most = 200 / std::max<int>(l.count, 1);   // so that few sums reach 1
+        for (uint8_t& c : l.overall)
+            c = uint8_t(any(60));
+        for (LightTable* t : {&l.highlights[0], &l.highlights[1], &l.fresnel}) {
+            static constexpr uint8_t kWays[3] = {0, 2, 3}, kScales[4] = {0, 1, 6, 7};
+            *t = {any(3) != 0, false, kWays[any(3)], kScales[any(4)], {}};
+            fill(t->steps);
+        }
+        fill(l.falloff);
+        l.fresnel_alpha[0] = any(2), l.fresnel_alpha[1] = any(2);
+        for (int k = 0; k < l.count; ++k) {
+            Light& light = l.lights[k];
+            light.is_point = any(3), light.falls_off = any(2);
+            for (int c = 0; c < 3; ++c) {
+                light.place[c] = float(part(-5, 5));
+                light.diffuse[c] = uint8_t(any(most)), light.highlights[0][c] = uint8_t(any(most)), light.highlights[1][c] = uint8_t(any(most));
+            }
+            light.falloff_scale = float(part(0.02, 0.15)), light.falloff_offset = float(part(-0.3, 0.3));
+        }
+        // A turn of any length by `angle` about `about` takes 0, 0, 1 to the normal (Rodrigues' formula).
+        const Way about = unit({part(-1, 1), part(-1, 1), part(0.1, 1)});
+        const double angle = part(0, 6.28), length = part(0.5, 2);
+        const Way normal = {about[1] * std::sin(angle) + about[0] * about[2] * (1 - std::cos(angle)),
+                            -about[0] * std::sin(angle) + about[1] * about[2] * (1 - std::cos(angle)), std::cos(angle) + about[2] * about[2] * (1 - std::cos(angle))};
+        const Way low = {part(-2, 2), part(-2, 2), part(3, 6)}, across = {part(-1, 1), part(-1, 1), part(-1, 1)}, up = {part(-1, 1), part(-1, 1), part(-1, 1)};
+        struct { float place[2], turn[4], view[4]; } corners[4];
+        for (int k = 0; k < 4; ++k) {
+            const Way view = plus(plus(low, across, k & 1), up, k >> 1);
+            const double turn = std::sin(angle / 2) * length;
+            corners[k] = {{float(k & 1), float(k >> 1)}, {float(about[0] * turn), float(about[1] * turn), float(about[2] * turn), float(std::cos(angle / 2) * length)},
+                          {float(view[0]), float(view[1]), float(view[2]), 0}};
+        }
+        const Quad quad({});
+        const Draw d = quad.draw(s);
+        s.inputs[0] = {2, 3, corners[0].place, sizeof corners[0], sizeof corners, {}};
+        s.inputs[1] = {4, 3, corners[0].turn, sizeof corners[0], sizeof corners - sizeof corners[0].place, {}};
+        s.inputs[2] = {4, 3, corners[0].view, sizeof corners[0], sizeof corners[0] * 3 + sizeof corners[0].view, {}};
+        same("lights: left out", find_missing(s, d, Program::kTrial), 0);
+        CHECK(card->draw(picture, make_shader_draw(s, d, Program::kTrial, 16 * kSize), {}));
+        wanted.push_back([=, lighting = s.lighting](int x, int y) {
+            const auto both = light_on(lighting, normal, plus(plus(low, across, (x + 0.5) / kSize), up, 1 - (y + 0.5) / kSize));
+            return to_bytes({both[for_color][0], both[for_color][1], both[for_color][2], both[for_alpha][3]});
+        });
+    }
+    const Image got = read(picture);
+    for (int i = 0; i < kPieces; ++i)
+        for (int at = 0; at < kSize * kSize; ++at)
+            expect("lights", i, got, i % 16 * kSize + at % kSize, i / 16 * kSize + at / kSize, wanted[size_t(i)](at % kSize, at / kSize), 1);
+}
+
 // The game says which screen a draw and a clear are for.
 void each_screen() {
     const GraphicsCard::Picture pictures[2] = {card->make_picture(8, 8), card->make_picture(8, 8)};
@@ -623,6 +732,7 @@ int main(int count, char** arguments) {
     smaller_sizes();
     blended();
     fogged();
+    lit();
     shown_or_not();
     effects_laid_over();
     kept_and_counted();

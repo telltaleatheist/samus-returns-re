@@ -96,6 +96,41 @@ void left_out() {
     same("the textures read", textures_read(s), 1);
 }
 
+// What the lights may ask for that ours can't do, and only when a stage takes their colors.
+void lights_left_out() {
+    const struct {
+        Missing what;
+        std::function<void(Lighting&)> change;
+    } cases[] = {
+        {Missing::kTooManyLights, [](Lighting& l) { l.count = 9; }},
+        {Missing::kSpotLights, [](Lighting& l) { l.lights[1].is_spot = true; }},
+        {Missing::kLightShadows, [](Lighting& l) { l.lights[1].casts_shadow = true; }},
+        {Missing::kGeometryFactors, [](Lighting& l) { l.lights[0].weakens_highlights[1] = true; }},
+        {Missing::kBumps, [](Lighting& l) { l.bumps = true; }},
+        {Missing::kLightTables, [](Lighting& l) { l.highlights[1].on = l.highlights[1].from_minus_one = true; }},
+        {Missing::kLightTables, [](Lighting& l) { l.highlights[0].on = true, l.highlights[0].looked_up_by = 1; }},
+        {Missing::kLightTables, [](Lighting& l) { l.fresnel.on = true, l.fresnel.scale = 4; }},
+    };
+    for (const auto& c : cases) {
+        DrawSettings s = menu_settings();
+        s.lighting.count = 2;
+        c.change(s.lighting);
+        const Draw d = kQuad.draw(s);
+        same("lights that nothing takes", find_missing(s, d, Program::kTrial), 0);
+        s.stages[3].alpha_sources[0] = 2;
+        same("what the lights ask for", find_missing(s, d, Program::kTrial), 1u << unsigned(c.what));
+    }
+    DrawSettings s = menu_settings();
+    s.stages[3].color_sources[0] = 1;
+    s.lighting.count = 8;
+    s.lighting.lights[7].is_point = true;
+    s.lighting.fresnel.from_minus_one = true;   // a table that is off may say anything
+    const Draw d = kQuad.draw(s);
+    same("eight lights", find_missing(s, d, Program::kTrial), 0);
+    const ShaderDraw r = make_shader_draw(s, d, Program::kTrial, 400);
+    CHECK(r.lights.uses[0] == 1 && r.lights.overall[3] == 8 && r.lights.places[7][3] == 1 && r.lights.places[6][3] == 0);
+}
+
 void programs_and_corners() {
     CHECK(find_program("shader_hud_ctr") == Program::kFlat && find_program("pp_mixer_ctr") == Program::kMixing);
     CHECK(find_program("hud_ctr") == Program::kNone && find_program("") == Program::kNone && find_program(nullptr) == Program::kNone);
@@ -231,6 +266,7 @@ void fits() {
 
 int main(int, char** arguments) {
     left_out();
+    lights_left_out();
     programs_and_corners();
     named(arguments[1]);
     handed_on();

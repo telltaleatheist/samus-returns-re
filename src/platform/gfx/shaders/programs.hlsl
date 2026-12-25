@@ -1,4 +1,4 @@
-// The game's two flat vertex programs, written by hand after the originals' instructions, and what a pixel goes through.
+// The game's two flat vertex programs, written by hand after the originals' instructions, one for the tests, and what a pixel goes through.
 // Built ahead for every system by tools/build_shaders.py. The spaces are the ones SDL's GPU API asks for.
 #include "color_mix.hlsli"
 
@@ -31,6 +31,8 @@ Between flat_vertex(VertexIn v) {
     o.position = flat_place(at.y - rows[27].w * rows[29].x, -at.x);
     o.color = v.color;
     o.uv0 = o.uv1 = o.uv2 = upward(v.uv.xy);
+    o.turn = 0;
+    o.view = 0;
     return o;
 }
 
@@ -49,6 +51,20 @@ Between mixing_vertex(VertexIn v) {
     o.uv0 = upward(about(v.uv.xy, rows[17].xy, rows[13], rows[14]));
     o.uv1 = upward(about(v.uv.xy, rows[18].xy, rows[15], rows[16]));
     o.uv2 = upward(v.uv.xy);
+    o.turn = 0;
+    o.view = 0;
+    return o;
+}
+
+// None of the game's: for the tests of the lights. It hands on a turn in place of the color, and a view in place of the texture coordinates.
+Between trial_vertex(VertexIn v) {
+    const float2 at = on_screen(v);
+    Between o;
+    o.position = flat_place(at.y, -at.x);
+    o.color = 1;
+    o.uv0 = o.uv1 = o.uv2 = 0;
+    o.turn = v.color;
+    o.view = v.uv.xyz;
     return o;
 }
 

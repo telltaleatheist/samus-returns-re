@@ -11,12 +11,13 @@ not tried. How the original draws is in docs/graphics.md. Code: `src/platform/gf
 | `graphics_card` | the graphics card: pictures, textures, one draw, copies, reading back, PNG files |
 | `settings_renderer` | puts them together: the `Renderer` the game's code calls |
 | `game_window` | the two screens in one picture, and that picture in a window |
-| `shaders/` | the two vertex programs and the color mixing |
+| `shaders/` | the vertex programs, the color mixing and the lights |
 
 ## What isn't drawn yet
 
 A draw that asks for something ours doesn't have is left out whole, counted and named (`Missing`, and the `not_drawn` rows of `shared/strings.csv`), never drawn wrongly:
-vertex programs without one of ours, texture kinds other than flat, formats other than the six, a texture's smaller sizes with a bias, or down to one that isn't a multiple of 8, the lights' colors, dot products, the fourth texture, a
+vertex programs without one of ours, texture kinds other than flat, formats other than the six, a texture's smaller sizes with a bias, or down to one that isn't a multiple of 8, the lights' colors in a program without normals, more than eight lights, spotlights,
+shadows, bumps, geometry factors, light tables used in a way the game's files don't, dot products, the fourth texture, a
 stencil, blending by the smaller or larger value or by the constant's alpha, and depth written without a test. A
 vertex program that has none of ours is counted by its name too. So is a draw whose indices lead past the bytes of its corners: it is refused before anything is read.
 `msr_native` prints the counts when the game ends.
@@ -79,6 +80,65 @@ From citro3d's `source/fog.c` and `include/c3d/fog.h`: the two numbers of a step
 - **Fog before or after the alpha test** makes no difference, as it leaves the alpha alone.
 - **Rounding**, and what happens when a value and its step lead past 0 or 1: ours stops there.
 
+## Lights
+
+A pixel gets two colors from the lights, which a stage can mix as sources 1 and 2. The settings are `Lighting` in `draw_settings.h`; every rule is in `shaders/lights.hlsli`.
+
+**What a vertex program hands on.** All 50 of the game's for materials, lit or not, name the same seven outputs: place, a quaternion, the view, three texture coordinates and a color. The
+numbers of the outputs are libctru's (`gpu/shbin.h`). `Between::turn` and `Between::view` are the two for light. As citro3d's example `fragment_light` makes them, the quaternion turns 0, 0, 1 into
+the normal, and the view is the corner's place made negative, so it leads to the eye. The normal here is the quaternion made one long, then `2(xz + wy), 2(yz - wx), 1 - 2(x² + y²)`.
+
+**For each light,** with N the normal, L the way to the light, V the way to the eye and H halfway between L and V, all one long:
+
+- first color = what lies on everything + strength × diffuse × (L·N, or 0 when that is below 0);
+- second color = strength × (highlight 1 × its table + highlight 2 × its table);
+- the alpha of either is what Fresnel's table gives, if asked for, else 1;
+- strength is the falloff's table at distance × scale + offset, or 1 for a light that doesn't fall off;
+- a table has 256 steps from 0 to 1, each a value and the way to the next, looked up by N·H, N·V or L·N without its sign. What it gives is multiplied by its scale.
+
+**From public files** (citro3d's `light.c`, `lightenv.c`, `lightlut.c`, and libctru's `gpu/enums.h`, both zlib): the numbers of a table's step (12 bits in 1/4096, 11 and a sign in 1/2048), that step `i`
+stands for `i / 256`, how a distance is looked up, what a table can be looked up by, the scales, a point or a direction, and that material and light are multiplied beforehand.
+
+**What the game's files use** (counted over the player's copy, 2026-12-24):
+
+| | |
+|---|---:|
+| materials | 5,773 |
+| that mix one of the two colors | 4,502 |
+| the second as a color | 4,166 |
+| the first's alpha, the second's | 129, 23 |
+| with the first highlight's table, the second's, Fresnel's | 4,151, 4,005, 496 |
+| point lights that fall off, in the light files | 868 |
+| lights of kind 4 there, one in each of 19 files: what lies on everything, as it seems | 19 |
+
+The highlights' tables are looked up by L·N, but for one material by N·H. Fresnel's is looked up by N·V, and in 9 materials by N·H. Scales are 1, 2 and a quarter. No light file has a spotlight or a light from one direction,
+but the code can make both (0x58AE38). The code takes at most 7 lights (0x58D354). I found nothing that turns on bumps, shadows or cutting off highlights (bits of what 0x1BD064 writes), and no shader file asks for a geometry factor.
+
+**Not certain on a console.** No public file I read says how the colors are added up. Each of these is a line in `lights.hlsli`, and would show like this if it is wrong:
+
+| ours | what would look different |
+|---|---|
+| **A table that is off counts as 1** | The highlights of the materials below: gone, or of another strength. **The best test** |
+| **The sum itself,** above all that highlights aren't multiplied by L·N | Every room: the edge between lit and dark sides |
+| **L·N without its sign** in a table (libctru calls the setting "abs") | Sides turned away from the light: ours can have highlights there, else they'd have the table's first value |
+| **The second color fades with distance** as the first does | Shine on things far from their light |
+| **H is made one long** | The one material whose highlights use N·H, and the 9 whose Fresnel does |
+| **With several lights, the last one decides** Fresnel by N·H | Those 9, under two lights |
+| **Alpha is 1** without Fresnel | Materials that mix a light's alpha without it. The files have none |
+| **Without a light** the first color is what lies on everything, the second black | Rooms with no light near |
+| **The quaternion is mixed as it is** across a triangle and then made one long. Two corners can have opposite signs for nearly the same normal | A dark or bright seam within a triangle, most likely where the surface faces away from the eye |
+| **Sums are cut to 0 to 1 once,** after the last light, and nothing is rounded before | Very bright places under several lights; else one step of color |
+
+**Materials with a table off and that highlight's color not black,** by their shader:
+
+| table off | shaders (materials) |
+|---|---|
+| the second | `mp_manicmtl00` (46), `mp_omegamtl00` (29), `mp_transcubemtl00` (25), `mp_ridleymtl00` (2) |
+| the first | `mp_energyshieldmtl00` (7), `mp_metroidcoreveinsmtl00` (2) |
+| both, with both colors | `mp_flowadditivealphaclipmtl00` (4), `mp_fxadditivefresnelmtl01` (2) |
+
+Not looked at: a setting that lights both sides of a surface (`C3D_LightTwoSideDiffuse`). I saw nothing of the game's set it.
+
 ## The game's vertex programs
 
 Written by hand from the originals' instructions, with the constants kept beside them in the shader files. Of 29, two are here: `shader_hud_ctr` (pictures and text) and
@@ -91,7 +151,9 @@ way aren't drawn, as asked. Not compared with a picture of the original yet.
 ## The shaders
 
 Built ahead for all three systems and kept in the repository as `built_shaders.cpp`, so a build needs no shader tools. **To change one:** edit the source, then
-`MSR_SHADER_TOOLS=<folder> python3 tools/build_shaders.py`. The folder holds `bin/dxc`, `bin/spirv-val` and `bin/spirv-cross`. `--check` says whether the file is as old as its sources.
+`MSR_SHADER_TOOLS=<folder> python3 tools/build_shaders.py`. `trial_vertex` is none of the game's: the lights' test uses it to hand on normals. The folder holds `bin/dxc`, `bin/spirv-val` and `bin/spirv-cross`. `--check` says whether the file is as old as its sources.
+
+**At most 4 KB of numbers in one place.** SDL's Vulkan side shows a shader no more of each (`MAX_UBO_SECTION_SIZE`, SDL 3.4.12), so the lights' tables have a place of their own, filled exactly.
 
 **No array read by a number in the shader.** The mixing first kept its sources in one. On an M1 Ultra (Metal) the alpha test then compared something other than the color it wrote,
 in whole blocks of a picture and not each time: up to a third of a 240 by 240 picture showed that should not have. With each source under its own name, none did in 400 draws at each

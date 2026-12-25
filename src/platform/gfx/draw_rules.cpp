@@ -9,7 +9,7 @@ namespace msr::gfx {
 namespace {
 
 // A stage's sources (libctru, GPU_TEVSRC).
-enum Source : uint8_t { kVertexColor = 0, kTextureSource = 3, kKept = 13, kConstant = 14, kPrevious = 15 };
+enum Source : uint8_t { kVertexColor = 0, kFirstLight = 1, kSecondLight = 2, kTextureSource = 3, kKept = 13, kConstant = 14, kPrevious = 15 };
 
 int inputs_of(uint8_t operation) { return operation == 0 ? 1 : operation == 4 || operation >= 8 ? 3 : 2; }
 
@@ -28,6 +28,12 @@ bool uses_sizes(const TextureUnit& t) { return t.last_size != 0 && t.minify != 0
 
 bool known_operation(uint8_t how) { return how <= 5 || how == 8 || how == 9; }
 bool known_color_part(uint8_t part) { return part <= 5 || part == 8 || part == 9 || part == 12 || part == 13; }
+
+// What a light's table can be looked up by, and its scales (libctru, GPU_LIGHTLUTINPUT and GPU_LIGHTLUTSCALER); 0: there is none.
+bool known_way_in(uint8_t by) { return by == 0 || by == 2 || by == 3; }
+constexpr float kTableScales[8] = {1, 2, 4, 8, 0, 0, 0.25f, 0.5f};
+
+bool hands_on_normals(Program program) { return program == Program::kTrial; }
 
 uint32_t index_at(const Draw& draw, uint32_t i) {
     const uint8_t* const from = static_cast<const uint8_t*>(draw.indices);
@@ -158,15 +164,51 @@ PixelNumbers make_pixel_numbers(const DrawSettings& s) {
     return p;
 }
 
+void set_lights(const Lighting& l, LightTables& tables, LightNumbers& n) {
+    const auto to_parts = [](const uint8_t (&from)[3], float (&to)[4], float last) {
+        for (int i = 0; i < 3; ++i)
+            to[i] = float(from[i]) / 255;
+        to[3] = last;
+    };
+    const LightTable* const from[3] = {&l.highlights[0], &l.highlights[1], &l.fresnel};
+    for (int i = 0; i < 3; ++i) {
+        std::copy(std::begin(from[i]->steps), std::end(from[i]->steps), tables.steps[i]);
+        n.table_uses[i][0] = from[i]->on;
+        n.table_uses[i][1] = from[i]->looked_up_by;
+        n.table_uses[i][2] = kTableScales[from[i]->scale & 7];
+    }
+    std::copy(std::begin(l.falloff), std::end(l.falloff), tables.steps[3]);
+    to_parts(l.overall, n.overall, l.count);
+    n.uses[0] = 1;
+    n.uses[1] = l.fresnel_alpha[0];
+    n.uses[2] = l.fresnel_alpha[1];
+    for (int i = 0; i < l.count; ++i) {
+        const Light& light = l.lights[i];
+        std::copy(light.place, light.place + 3, n.places[i]);
+        n.places[i][3] = light.is_point;
+        to_parts(light.diffuse, n.diffuse[i], light.falls_off);
+        to_parts(light.highlights[0], n.first[i], light.falloff_offset);
+        to_parts(light.highlights[1], n.second[i], light.falloff_scale);
+    }
+}
+
 }  // namespace
 
 const char* message_key(Missing missing) {
     static constexpr const char* kKeys[] = {
         "not_drawn.program", "not_drawn.vertices", "not_drawn.texture_kind", "not_drawn.texture_format", "not_drawn.texture_off",
         "not_drawn.smaller_sizes", "not_drawn.light_colors", "not_drawn.mixing",
+        "not_drawn.too_many_lights", "not_drawn.spot_lights", "not_drawn.light_shadows", "not_drawn.bumps", "not_drawn.geometry_factors", "not_drawn.light_tables",
         "not_drawn.stencil", "not_drawn.blending", "not_drawn.depth_writes"};
     static_assert(std::size(kKeys) == size_t(Missing::kCount));
     return kKeys[size_t(missing)];
+}
+
+bool takes_light(const DrawSettings& settings) {
+    bool takes = false;
+    for (const Stage& stage : settings.stages)
+        each_input(stage, [&](uint8_t source, bool) { takes |= source == kFirstLight || source == kSecondLight; });
+    return takes;
 }
 
 uint32_t textures_read(const DrawSettings& settings) {
@@ -215,9 +257,22 @@ uint32_t find_missing(const DrawSettings& s, const Draw& draw, Program program) 
         for (int k = 0; k < inputs_of(stage.combine[1]); ++k)
             miss(Missing::kMixing, stage.alpha_operands[k] > 7);
         each_input(stage, [&](uint8_t source, bool) {
-            miss(Missing::kLightColors, source == 1 || source == 2);
             miss(Missing::kMixing, source > 5 && source < kKept);
         });
+    }
+    if (takes_light(s)) {
+        const Lighting& l = s.lighting;
+        miss(Missing::kLightColors, program != Program::kNone && !hands_on_normals(program));
+        miss(Missing::kTooManyLights, l.count > std::size(l.lights));
+        miss(Missing::kBumps, l.bumps);
+        for (const LightTable* table : {&l.highlights[0], &l.highlights[1], &l.fresnel})
+            miss(Missing::kLightTables, table->on && (table->from_minus_one || !known_way_in(table->looked_up_by) || kTableScales[table->scale & 7] == 0 || table->scale > 7));
+        for (size_t i = 0; i < std::min<size_t>(l.count, std::size(l.lights)); ++i) {
+            const Light& light = l.lights[i];
+            miss(Missing::kSpotLights, light.is_spot);
+            miss(Missing::kLightShadows, light.casts_shadow);
+            miss(Missing::kGeometryFactors, light.weakens_highlights[0] || light.weakens_highlights[1]);
+        }
     }
     miss(Missing::kStencil, s.stencil.on);
     const Blend& b = s.blend;
@@ -243,6 +298,8 @@ ShaderDraw make_shader_draw(const DrawSettings& s, const Draw& draw, Program pro
     std::memcpy(out.vertex.rows, s.numbers.rows, sizeof out.vertex.rows);
     out.vertex.depth[0] = std::clamp(s.depth_range.offset, 0.0f, 1.0f);   // everything flat is at z 0
     out.pixel = make_pixel_numbers(s);
+    if (takes_light(s))
+        set_lights(s.lighting, out.light_tables, out.lights);
     out.vertices.resize(draw.count);
     for (uint32_t i = 0; i < draw.count; ++i) {
         const uint32_t index = index_at(draw, i);

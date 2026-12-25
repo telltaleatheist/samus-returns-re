@@ -13,7 +13,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES = ROOT / "src/platform/gfx/shaders"
 OUT = ROOT / "src/platform/gfx/built_shaders.cpp"
-SHADERS = {"flat_vertex": "vs_6_0", "mixing_vertex": "vs_6_0", "mixed_color": "ps_6_0"}
+SHADERS = {"flat_vertex": "vs_6_0", "mixing_vertex": "vs_6_0", "trial_vertex": "vs_6_0", "mixed_color": "ps_6_0"}
 
 
 def fingerprint():
@@ -30,7 +30,8 @@ def build(tools, name, profile, folder):
     run("dxc", *common, "-Fo", dxil)
     run("dxc", *common, "-spirv", "-fspv-target-env=vulkan1.0", "-Fo", spirv)
     run("spirv-val", "--target-env", "vulkan1.0", spirv)
-    run("spirv-cross", spirv, "--msl", "--msl-version", "20100", "--output", metal)
+    # Without the option it numbers the buffers in the order it meets them.
+    run("spirv-cross", spirv, "--msl", "--msl-version", "20100", "--msl-decoration-binding", "--output", metal)
     return {"spirv": spirv.read_bytes(), "dxil": dxil.read_bytes(), "msl": metal.read_bytes() + b"\0"}
 
 

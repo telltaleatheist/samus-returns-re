@@ -69,7 +69,7 @@ SDL_GPUShader* GraphicsCard::make_shader(const char* name, bool vertex, uint32_t
         s.code_size = form.size;
         s.entrypoint = name;
         s.stage = vertex ? SDL_GPU_SHADERSTAGE_VERTEX : SDL_GPU_SHADERSTAGE_FRAGMENT;
-        s.num_uniform_buffers = 1;
+        s.num_uniform_buffers = vertex ? 1 : 3;
         s.num_samplers = samplers;
         made = SDL_CreateGPUShader(device_, &s);
     }
@@ -87,7 +87,7 @@ bool GraphicsCard::start() {
     if (depth_format_ == SDL_GPU_TEXTUREFORMAT_INVALID)
         return fail("no depth format with a stencil");
     if (!(flat_ = make_shader("flat_vertex", true, 0)) || !(mixing_ = make_shader("mixing_vertex", true, 0)) ||
-        !(color_ = make_shader("mixed_color", false, 3)))
+        !(trial_ = make_shader("trial_vertex", true, 0)) || !(color_ = make_shader("mixed_color", false, 3)))
         return false;
     const uint8_t nothing[4] = {};
     unread_ = make_texture(1, 1, nothing);
@@ -104,7 +104,7 @@ GraphicsCard::~GraphicsCard() {
         SDL_ReleaseGPUGraphicsPipeline(device_, p.pipe);
     for (const LookKept& l : looks_)
         SDL_ReleaseGPUSampler(device_, l.sampler);
-    for (SDL_GPUShader* const s : {flat_, mixing_, color_})
+    for (SDL_GPUShader* const s : {flat_, mixing_, trial_, color_})
         SDL_ReleaseGPUShader(device_, s);
     for (const PictureParts& p : pictures_) {
         SDL_ReleaseGPUTexture(device_, p.color);
@@ -260,7 +260,7 @@ SDL_GPUGraphicsPipeline* GraphicsCard::pipeline(Program program, const PixelRule
     target.format = kColorFormat;
     target.blend_state = rules.blend;
     SDL_GPUGraphicsPipelineCreateInfo p = {};
-    p.vertex_shader = program == Program::kMixing ? mixing_ : flat_;
+    p.vertex_shader = program == Program::kMixing ? mixing_ : program == Program::kTrial ? trial_ : flat_;
     p.fragment_shader = color_;
     p.vertex_input_state = {&buffer, 1, inputs, 3};
     p.primitive_type = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
@@ -369,6 +369,8 @@ bool GraphicsCard::draw(Picture in, const ShaderDraw& what, const Source (&sourc
     SDL_SetGPUBlendConstants(pass, {what.blend_color[0], what.blend_color[1], what.blend_color[2], what.blend_color[3]});
     SDL_PushGPUVertexUniformData(commands_, 0, &what.vertex, sizeof what.vertex);
     SDL_PushGPUFragmentUniformData(commands_, 0, &what.pixel, sizeof what.pixel);
+    SDL_PushGPUFragmentUniformData(commands_, 1, &what.light_tables, sizeof what.light_tables);
+    SDL_PushGPUFragmentUniformData(commands_, 2, &what.lights, sizeof what.lights);
     SDL_DrawGPUPrimitives(pass, uint32_t(what.vertices.size()), 1, 0, 0);
     SDL_EndGPURenderPass(pass);
     return true;
