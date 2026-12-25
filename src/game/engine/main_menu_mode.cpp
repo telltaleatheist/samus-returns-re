@@ -22,7 +22,7 @@ void MainMenuMode::enter(const String& previous) {
     if (makes_menu) {
         call_51D388();
         // The room that the title is seen in front of. @ 0x007602EC, 0x007602F0
-        g_game->ask_for_scenario(String("c50_gui"), String("s010_cockpit"), String(""), StringId(), false, String(""), String(""));
+        g_game->ask_for_scenario(String("c50_gui"), String("s010_cockpit"), String(""), StringId(), 0, String(""), String(""));
         script::call("loadingscreen.HideMainMenuLoadingScreen");
     }
     GameMode::enter(previous);

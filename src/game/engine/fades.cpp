@@ -141,13 +141,19 @@ void ScreenFade::step(float delta) {
         m_rectangle->m_stands_still = g_game->is_paused();
 }
 
-void MenuFade::fade_out(float seconds) {
-    hold_player_input(seconds);
-    m_is_out = true;
+void MenuFade::start(bool out, float seconds) {
+    m_is_out = out;
     m_time = 0.0f;
     m_seconds = crt::le_or_nan(seconds, 0.0f) ? 0.0f : seconds;
     if (m_seconds - kNearly > 0.0f || m_seconds + kNearly < 0.0f)
         m_runs = true;
+}
+
+void MenuFade::fade_in(float seconds) { start(false, seconds); }
+
+void MenuFade::fade_out(float seconds) {
+    hold_player_input(seconds);
+    start(true, seconds);
     script::call("guicallbacks.OnFadeOutStart", {seconds});
 }
 

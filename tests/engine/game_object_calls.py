@@ -89,7 +89,7 @@ STEP = {
     SOUND_MANAGER: ("void step_sound_manager(float)", "s0"), 0x1755F0: ("bool loading_screen_is_active()", ""),
     SOUND_PLAYER: ("void step_sound_player(float)", "s0"), 0x17F5A0: ("void turn_off_player_input()", "r1=0"),
     0x12BD58: ("bool scenario_needs_no_restart(const String&)", "r0:string"),
-    0x1362DC: ("void show_loading_screen()", "r1=1"),
+    0x1362DC: ("void show_loading_screen(bool)", "r1"),
     0x18406C: script, 0x116450: request,
     0x116338: ("void add_and_delete_entities()", ""), 0x11FC88: ("void step_save_thread(float)", "s0"),
     0x116CB0: ("void finish_save_or_load()", ""), PAD_IS_THERE: lambda calls: 1, PAD_IS_HELD: (None, ""),
@@ -227,7 +227,7 @@ def game(mode=None, **members):
     """The object, at rest."""
     return Object("GameObject", **{**dict(
         m_mode=mode, m_previous_mode=text("BEFORE"), m_mode_is_asked_for=0, m_mode_asked_for=text(""), m_unload=5, m_unload_packs=1,
-        m_request=dict(m_asked=0, m_level=text("s_level"), m_scenario=text("s_scenario"), m_start_point="Start", m59=0,
+        m_request=dict(m_asked=0, m_level=text("s_level"), m_scenario=text("s_scenario"), m_player_name="Samus", m59=0,
                        m70=0),
         m_free_camera_step=0.125, m_speed=0.5, m_slow_seconds_left=0.0, m_ease_back_seconds=0.25,
         m_slow_end_function=text(""), m_slow_end_kinds=text(""), m_slow_end_values=None,
@@ -302,5 +302,5 @@ extern "C" {types.get(returns, returns)} ours(GameObject* g{parameters}, GameMod
 
 
 def wanted(**members):
-    return dict(m_asked=1, m_level=text("s_level"), m_scenario=text("s_scenario"), m_start_point="Start",
+    return dict(m_asked=1, m_level=text("s_level"), m_scenario=text("s_scenario"), m_player_name="Samus",
                 **{**dict(m59=0, m70=0), **members})

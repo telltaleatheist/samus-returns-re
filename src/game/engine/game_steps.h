@@ -8,8 +8,10 @@
 
 namespace msr::game {
 
-struct ScenarioRequest;
 struct Texture;
+class EntityLists;
+
+EntityLists& game_entities();                  // the game object's lists, made when first needed
 
 // The start and the end.
 void read_language_texts();                    // 0x0011F844
@@ -43,8 +45,7 @@ void step_sound_manager(float delta);          // vtable +0x08 of the object at 
 void step_sound_player(float delta);           // vtable +0x10 of the object at 0x0076F340
 void turn_off_player_input();                  // 0x0017F5A0, on the +0x13C of the player at +0xFC
 bool scenario_needs_no_restart(const String& scenario);   // 0x0012BD58, which always says yes
-void show_loading_screen();                    // 0x001362DC
-void load_scenario(const ScenarioRequest& request);   // 0x00116450
+void show_loading_screen(bool shown);          // 0x001362DC
 void step_entities(float delta);               // 0x0026DBD4, with 1
 void add_and_delete_entities();                // 0x00116338
 void step_save_thread(float delta);            // 0x0011FC88
@@ -91,9 +92,7 @@ void call_51D388();                            // 0x0051D388 with 5 and 1, on th
 void read_profile();                           // 0x0026E958
 void read_save_summaries();                    // 0x0026FAA8
 void make_main_camera();                       // 0x0026C724 with "MainCamera"
-// 0x001AE62C and 0x0018F934: the lower screen's menu (+0x17FC) is given m_board; what for isn't checked. Then m_board is locked
-// (its +0x7C) until 0x0013081C, in the loading of the scenario, opens it again.
-void keep_before_scenario();
+void show_minimap_board();                     // 0x001AE62C and 0x0018F934: the lower screen's menu (+0x17FC) is given m_board; what for isn't checked
 
 // In graphics/frame_drawing.cpp, with the drawing's one object: the scene's first pass, which has the world.
 void let_world_move(bool moves);               // @ 0x0019B2E4 with pass 0: whether its objects step. They are drawn either way

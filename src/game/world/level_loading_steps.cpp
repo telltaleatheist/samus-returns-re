@@ -1,0 +1,228 @@
+#include "game/world/level_loading_steps.h"
+
+#include <cstdio>
+#include <memory>
+#include <set>
+#include <string>
+#include <string_view>
+
+#include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
+#include "game/file/pack_manager.h"
+#include "game/graphics/frame_drawing.h"
+#include "game/graphics/scene_layers.h"
+#include "game/graphics/surroundings.h"
+#include "game/graphics/surroundings_file.h"
+#include "game/input/input_devices.h"
+#include "game/script/delayed_calls.h"
+#include "game/script/script_host.h"
+#include "game/world/actor_classes.h"
+#include "game/world/entity_lists.h"
+#include "game/world/level_shapes.h"
+#include "game/world/scenario.h"
+#include "game/world/sub_areas.h"
+
+namespace msr::game {
+namespace {
+
+// All that is a level's, in the order it is made. The original has the first two in one object.
+struct Level {
+    LevelShapes shapes;
+    std::unique_ptr<Scenario> scenario;
+    List<SurroundingsPreset> looks;
+};
+
+file::Files* files;
+std::unique_ptr<ActorClasses> classes;
+std::unique_ptr<SubAreas> sub_areas;
+std::unique_ptr<Level> level;
+
+void leave_out(const char* what) {
+    static std::set<std::string_view> said;
+    if (said.insert(what).second) std::fprintf(stderr, "Left out of the loading of a level, as it isn't ported: %s\n", what);
+}
+
+// Whole, or null when it isn't there: not every level has every file.
+file::FilePtr open(const char* path) {
+    file::FilePtr file;
+    if (!files->devices.open_file(path, &file)) return nullptr;
+    return file;
+}
+
+template <class Read> void read_file(const char* path, Read read) {
+    if (const file::FilePtr file = open(path); file && !read(file->bytes())) std::fprintf(stderr, "A level's file is damaged: %s\n", path);
+}
+
+// Under which name the blackboards have what belongs to the level. 0x001ED424, 0x001BB780
+uint32_t section_of_level() {
+    for (const auto& [name, section] : GameObject::s_blackboard_sections)
+        if (name == level->scenario->m_name) return section.hash();
+    return level->scenario->m_name.hash();
+}
+
+void drop_level() {
+    if (!level) return;
+    level->scenario.reset();
+    game_entities().settle();   // its actors go, while the shapes that theirs stand among are there
+    g_level_shapes = nullptr;
+    level.reset();
+}
+
+}  // namespace
+
+void begin_level_loading(file::Files& of_program) {
+    files = &of_program;
+    classes = std::make_unique<ActorClasses>(files->devices);
+    sub_areas = std::make_unique<SubAreas>();
+    g_sub_areas = sub_areas.get();
+}
+
+void end_level_loading() {
+    drop_level();
+    g_sub_areas = nullptr;
+    sub_areas.reset();
+    classes.reset();
+    files = nullptr;
+}
+
+// --- around the loading ---
+
+void take_player_out_of_scenario() {
+    EntityLists& lists = game_entities();
+    if (CEntity* const player = lists.m_first_player.get(); player && lists.m_scenario && player->group == lists.m_scenario) lists.m_scenario->remove(player);
+}
+
+void stop_level_sounds() { leave_out("the end of the sounds (0x001511E0)"); }
+bool cutscenes_let_music_end() { return true; }   // nothing of ours says otherwise
+void end_music(float) { leave_out("the end of the music (0x00172CA4)"); }
+void reset_12F4EC() { leave_out("0x0012F4EC"); }
+
+void leave_scenario() {
+    leave_out("leaving the level before, but for its own things (0x00132594)");
+    drop_level();
+}
+
+void make_player() { leave_out("the player (0x00130444)"); }
+bool level_is_there() { return level != nullptr; }
+void mount_level_packs(const StringId& set) { files->manager->mount_set(set); }
+void drop_loading_packs(const StringId& set) { files->manager->unmount_twins(set); }
+void sweep_packs() { files->manager->sweep(); }
+void let_camera_go() {
+    if (camera_is_there()) leave_out("the camera's forgetting what it followed (0x0013455C, 0x001344BC)");
+}
+void drop_delayed_calls() { script::g_delayed_calls->clear(); }
+void tell_sounds_of_loading(bool) { leave_out("the sounds' knowing of the loading"); }
+void begin_drawing_anew() { g_frame_drawing->begin(); }
+void settle_15CF18() { leave_out("0x0015CF18"); }
+
+// --- the files ---
+
+void make_shared_effects() { leave_out("the particles all levels share (0x00142D10)"); }
+
+void make_scenario(const String& level_name, const String& scenario) {
+    level = std::make_unique<Level>();
+    level->scenario = std::make_unique<Scenario>(game_entities(), StringId(level_name.c_str()), StringId(scenario.c_str()));
+    g_level_shapes = &level->shapes;
+    game_entities().m_scenario = level->scenario.get();
+}
+
+void take_husks_from_board() { leave_out("which husks were found (0x0014A93C)"); }
+void show_minimap_level(const String&, const String&) { leave_out("the minimap's level (0x00150980)"); }
+void set_magnetic(bool) { leave_out("\"Magnetic\" of the renderer (0x001741D0)"); }
+
+void read_scenery(const String&, const String&) {
+    fill_pass(0);
+    leave_out("the scenery and the lights, .bmssd (0x00175B10)");
+}
+
+void forget_kept_player() { leave_out("what is kept of the player (0x001438B8)"); }
+void tell_player_of_level() { leave_out("the player's parts' being told of a new level (0x00156BB8)"); }
+void drop_sub_areas() { leave_out("the end of the sub-area before (0x00145B6C)"); }
+
+bool load_level_script(const String& path, const String& name) {
+    return script::g_script_host->load(path.c_str(), name.c_str(), false) != script::ScriptHost::Load::kFailed;
+}
+
+void read_level_names(const String& path) {
+    if (open(path.c_str())) leave_out("two lists of names, .bmsel (0x00166510)");
+}
+
+void drop_level_shapes() {}   // ours go with their level
+
+void read_level_walls(const String& path) {
+    read_file(path.c_str(), [](data::Bytes bytes) { return level->shapes.read_walls(bytes); });
+    level->shapes.use_kept_walls(g_game->m_board, section_of_level());   // the end of 0x001573BC
+}
+
+void read_camera_shapes(const String& path) {
+    read_file(path.c_str(), [](data::Bytes bytes) { return level->shapes.read_cameras(bytes); });
+}
+
+void read_level_surroundings(const String& path) {
+    if (g_surroundings) g_surroundings->m_name = StringId();
+    read_file((std::string(path.c_str()) + ".bmsev").c_str(), [](data::Bytes bytes) { return read_surroundings(bytes.data(), bytes.size(), &level->looks); });
+    leave_out("the surroundings' sounds and music, .bmses and .bmsem (0x001657E0, 0x00164B60)");
+}
+
+void read_sub_areas(const String& level_name, const StringId& scenario) {
+    const std::string name = scenario.c_str();
+    const std::string path = std::string(g_game->m_data_path.c_str()) + "maps/levels/" + level_name.c_str() + "/" + name + "/" + name + ".bmssa";
+    read_file(path.c_str(), [&scenario](data::Bytes bytes) { return sub_areas->read(bytes, scenario, nullptr); });
+}
+
+void start_sub_areas() { sub_areas->start(g_game->m_board, section_of_level()); }
+void read_placed_sounds(const String&) { leave_out("the sounds that stand in places, .bmsnd (0x00168444)"); }
+
+void read_level_actors(const String& path) {
+    read_file(path.c_str(), [](data::Bytes bytes) { return level->scenario->read_list(bytes, *classes); });
+}
+
+void read_level_blocks(const String&) { leave_out("the blocks that break, .bmsbk (0x0014B6DC)"); }
+void remove_husk_in_use() { leave_out("the husk in use (0x00179E9C)"); }
+
+void read_level_ways(const String& path) {
+    if (open(path.c_str())) leave_out("where creatures can go, .bmsnav (0x0016EE2C)");
+}
+
+void gather_loose_things() { leave_out("the actors and sounds that no sub-area has (0x0015E808, 0x00161094)"); }
+void turn_loose_actors_on() {}   // with the group that isn't made
+void remember_level_was_loaded(const StringId&) { leave_out("the list of levels that were loaded (0x001445DC)"); }
+void drop_unused_actor_classes() { leave_out("the end of actor files that nothing uses (0x0014A814)"); }
+
+bool start_point_is_there(const String& name) { return level->scenario->find(StringId(name.c_str())) != nullptr; }
+bool game_has_player() { return game_entities().m_player.get() != nullptr; }
+bool a_player_is_there() { return game_has_player() || first_player_is_there(); }
+void put_player_at(const String&) { leave_out("the player's place at a start point, and the sub-area there (0x00131C94)"); }
+bool has_one_sub_area() { return sub_areas->end() - sub_areas->begin() == 1; }
+void enter_only_sub_area() { leave_out("the first sub-area (0x00145920)"); }
+void reset_player() { leave_out("the player's new start (0x00144938)"); }
+void turn_scenery_on() { leave_out("the sub-areas' scenery (0x00145B90)"); }
+void let_sound_groups_go_on() { leave_out("the sounds' going on (0x001510D8)"); }
+void delete_entities_going() { game_entities().delete_those_going(); }
+void show_level_camera(const String&) { leave_out("the camera asked for (0x00162564)"); }
+bool camera_is_there() { return game_entities().camera() != nullptr; }
+
+void start_player_music() {
+    if (a_player_is_there()) leave_out("the music for the player (0x001544DC)");
+}
+
+void hold_level_sounds() { leave_out("the holding of the sounds (0x0016CBF4)"); }
+
+// --- the start ---
+
+void tell_shader_of_fade_in() { leave_out("the shader's \"ACTIVATE_FADE_IN\""); }
+
+void put_players_in_scenario() {
+    const EntityLists& lists = game_entities();
+    level->scenario->add(lists.m_first_player.get());
+    level->scenario->add(lists.m_second_player.get());   // and the third, which nothing here has
+}
+
+bool first_player_is_there() { return game_entities().m_first_player.get() != nullptr; }
+void start_player_at(const String&) { leave_out("the player's start (0x0012FB34)"); }
+void start_baby() { leave_out("the baby's start (0x0014DF74)"); }
+void tell_minimap_of_start() { leave_out("the minimap's start (0x0014F5AC)"); }
+void restore_level_things() { leave_out("what the level's things were before (0x0015D704)"); }
+void set_input_on() { g_input_devices->set_enabled(true); }
+
+}  // namespace msr::game

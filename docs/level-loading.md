@@ -1,7 +1,8 @@
 # How the game loads a level
 
 *Metroid: Samus Returns*, USA v0. Addresses are in the decompressed `code.bin`, loaded at 0x100000; sizes are in bytes, KB are 1,024. Names
-are ours unless quoted. This is a map made before porting (MSR-98): nothing in it is ported unless it says so.
+are ours unless quoted. This is a map made before porting (MSR-98): nothing in it is ported unless it says so. The three functions of section 1 are
+ported since (`src/game/world/level_loading.cpp`), with the order of their steps compared; what a step calls may not be, and then says so once in the log.
 
 ## In short
 
@@ -28,15 +29,22 @@ the classes named. Branches that the title never takes are in the sizes unless a
 
 | | what | where | ours |
 |---|---|---|---|
-| 1 | copies the request, sets "loading" (+0x1340) | 0x116450 | ported up to here (`take_scenario_request`, `scenario_request.cpp`) |
-| 2 | the loading screen: its text is looked up by the scenario's name | 0x183F70, 0x122E90, 0x1362DC | the text's lookup |
-| 3 | the player leaves the old scenario; sounds and music for loading | 0x157370, 0x1511E0, 0x15454C, 0x172CA4 | |
-| 4 | **drops the old scenario**, if there is one (section 4) | 0x132594 | |
-| 5 | **mounts the packs** of the set, each with its `_discardables` twin, and waits | 0x132EF8; 0x151670 waits | the manager's requests, mounting and sweeping (docs/packs.md); not 0x132EF8 itself |
+| 1 | copies the request, sets "loading" (+0x1340) | 0x116450 | ported |
+| 2 | the loading screen: its text is looked up by the scenario's name | 0x183F70, 0x122E90, 0x1362DC | left out: the text goes into a local that nothing reads |
+| 3 | the player leaves the old scenario; sounds and music for loading | 0x157370, 0x1511E0, 0x172CA4 | the first |
+| 4 | **drops the old scenario**, if there is one (section 4) | 0x132594 | only its own things: the shapes and the actors |
+| 5 | **mounts the packs** of the set, each with its `_discardables` twin, and waits | 0x132EF8; 0x151670 waits | ported ([packs.md](packs.md)) |
 | 6 | the camera entity forgets what it followed | 0x144CE8, 0x17F5A0, 0x13455C, 0x1344BC | |
-| 7 | **reads the level's files** | 0x130790 | |
-| 8 | keeps the names of the level and the scenario (+0x320, +0x324), takes "loading" away | 0x116450 | |
-| 9 | **starts it** | 0x12F9F0 | |
+| | calls put off by scripts are dropped | 0x14E320 | ported |
+| 7 | **reads the level's files** | 0x130790 | ported |
+| 8 | keeps the names of the level and the scenario (+0x320, +0x324), takes "loading" away | 0x116450 | ported |
+| 9 | **starts it** | 0x12F9F0 | ported |
+
+Three things that the reading showed:
+
+- **The scripts' `CurrentScenario.OnLoaded` gets the names of the level before**: +0x320 and +0x324 are set in row 8, after 0x130790 has called it.
+- **The data path is put before the name of the packs' set twice** (0x116544, 0x1169FC). With the path empty, as it starts, that shows nothing.
+- **+0x1378 stops the loading**: 0x130790 looks at it after nearly every step, and returns. What sets it: not checked. 0x116450 goes on and starts the level all the same.
 
 ### 0x130790, 7,684 bytes: the files
 
@@ -67,16 +75,20 @@ Then, still in 0x130790:
   (+0x144 of the manager is 1), that one is entered (0x145920). That is the title's case.
 - The scripts are called: `ScenarioMenu.InitScenarioMenuGameBlackboard`, **`Scenario.InitScenario`** with the level, the scenario, the start point and whether it is a reload,
   then `CurrentScenario.OnLoaded` or `OnReloaded`.
-- The fade in; the request is cleared; entities that wait to go are dropped (0x14428C); the packs are swept.
+- The fade in: 1 in the request's +0x58 brings the screen back from black, 2 the picture behind the menus (0x156C4C). The request is cleared; entities that wait to go are dropped (0x14428C); the packs are swept.
 
 INGAME also makes two more objects (`*0x76F218`, 0x142D10; `*0x76F278`, 0x14A93C) and tells the minimap (0x150980, in every mode). What the two are for: not checked.
 
 Not followed: the name ending in `.bgph` that 0x130790 also builds. The title's room has no such file.
 
+**In ours** the actors' file is read into the scenario's list, the shapes and the sub-areas are read, the surroundings' look is kept, and the scripts are loaded and called. Left
+out and named in the log: the scenery and lights, the sounds, the names of `.bmsel`, the blocks, the creatures' paths, the loose things' groups, the first sub-area, the player and the minimap.
+Also left out, without a line in the log: a list at the game object's +0x1384 that 0x130790 empties (0x1313E4); what is in it: not checked.
+
 ### 0x12F9F0, 1,752 bytes: starting it
 
 Calls `Scenario.HideLoadingScreen`, puts each player there is into the scenario (0x1D7F6C) and at the start point, tells the minimap (0x14DF74, 0x14F5AC, 0x157970) and
-calls `Scenario.ActivateDefaultCamera`. Most of it runs only with a player, so little of it at the title.
+calls `Scenario.ActivateDefaultCamera`. Before all that it waits for a second (0x15237C with 1,000); ours doesn't (docs/fixes.md). Most of it runs only with a player, so little of it at the title.
 
 ## 2. From the actors' list to something in play
 

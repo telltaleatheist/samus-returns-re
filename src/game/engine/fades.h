@@ -83,13 +83,17 @@ struct MenuFade {
     static constexpr uint32_t k3dsSize = 0x18;
 
     void fade_out(float seconds);            // @ 0x00594B94
+    void fade_in(float seconds);             // @ 0x00156C4C
     void step(float delta);                  // @ 0x0012BBCC
 
     // +0x00 not kept, 8 bytes: two numbers, 0, that nothing was seen to read
-    bool m_is_out = false;                   // +0x08, else in, which nothing was seen to ask for
+    bool m_is_out = false;                   // +0x08, else in
     float m_time = 0.0f;                     // +0x0C
     float m_seconds = 0.0f;                  // +0x10
     bool m_runs = false;                     // +0x14
+
+ private:
+    void start(bool out, float seconds);     // the same inline in both
 };
 
 // Between two places. The black itself is the first screen fade's.

@@ -747,7 +747,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00115EF8	776	12			unknown	none	no evidence	src/game/engine/game_object.cpp	game_step_0010C688	
 00116200	312	24			unknown	none	no evidence			
 00116338	280	8			unknown	none	no evidence	src/game/world/entity_lists.cpp settle	entity_steps entity_steps_real level_real	
-00116450	2144	200			world	high	read: loads a scenario			
+00116450	2144	200			world	high	read: loads a scenario	src/game/world/level_loading.cpp load_scenario	level_loading_00116450	
 00116CB0	4460	260		59	engine	high	file 59: reads its variable 00709518			
 00117E1C	12	4	returns constant	399	bosses	high	file 399: reads its variable 007849F4			
 00117E28	12	4	returns constant	786	enemies	high	file 786: reads its variable 007937C4			
@@ -1664,18 +1664,18 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0012F50C	700	4			unknown	none	no evidence	src/game/world/entity_lists.cpp take_out	entity_lists entity_steps entity_steps_real level_real	
 0012F7C8	44				unknown	none	no evidence	src/game/engine/game_object.cpp	game_ask_for_mode_0012F7C8 game_step_0010C688 game_change_mode_001302DC	
 0012F7F4	508	76			unknown	none	no evidence			
-0012F9F0	1752	208			world	high	read: starts a scenario			
+0012F9F0	1752	208			world	high	read: starts a scenario	src/game/world/level_loading.cpp start_scenario	level_loading_00116450	
 001300C8	12				unknown	none	no evidence	src/game/engine/game_object.cpp		
 001300D4	520	8			world	weak	related code 0.62, strength 0.8: neighbors	src/game/world/entity_lists.cpp take_in	entity_lists entity_steps entity_steps_real level_real	
 001302DC	360	44			unknown	none	no evidence	src/game/engine/game_object.cpp	game_change_mode_001302DC game_step_0010C688	
 00130444	548	68			world	weak	related code 0.69, strength 2.2: callers, neighbors			
 00130668	296	8			unknown	none	no evidence			
-00130790	7684	644			world	high	read: loads a scenario's files			
+00130790	7684	644			world	high	read: loads a scenario's files	src/game/world/level_loading.cpp read_scenario_files	level_loading_00116450	
 00132594	1128	72			world	weak	related code 0.82, strength 2.4: neighbors, callers			
 001329FC	1276	68			unknown	none	no evidence			
-00132EF8	580	48			world	likely	related code 0.86, strength 2.0: callers, shared data			
+00132EF8	580	48			world	likely	related code 0.86, strength 2.0: callers, shared data	src/game/file/pack_manager.cpp mount_set	device_requests	
 0013313C	1156	8			unknown	none	no evidence			
-001335C0	548	48			world	weak	related code 0.61, strength 2.2: shared data, callers, neighbors			
+001335C0	548	48			world	weak	related code 0.61, strength 2.2: shared data, callers, neighbors	src/game/file/pack_manager.cpp unmount_twins	device_requests	
 001337E4	4			135	graphics-engine	high	class 0077B3F0: vtable			001337E8
 001337E8	92			863	engine	high	class 007994B0: vtable	src/game/reflection/class.cpp CTypedObject::set_defaults	registrations	
 00133844	4			161	enemies	high	class 0077C414: vtable			00133848
@@ -2046,7 +2046,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0015157C	8				lua	weak	related code 0.92, strength 1.8: callers			
 00151584	4				unknown	none	no evidence	src/game/engine/main_loop.cpp	loop_order	00151588
 00151588	232	24			engine	weak	related code 0.66, strength 2.5: shared data, callers	src/game/engine/main_loop.cpp	loop_order	
-00151670	4				unknown	none	no evidence			00151674
+00151670	4				unknown	none	no evidence	src/game/file/pack_manager.cpp serve	device_requests	00151674
 00151674	364	4			unknown	none	no evidence	src/game/file/pack_manager.cpp	file_devices device_requests	
 001517E0	40	4			unknown	none	no evidence			
 00151808	24				unknown	none	no evidence			
@@ -2189,7 +2189,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00156B64	84				unknown	none	no evidence			
 00156BB8	68				world	weak	related code 0.88, strength 1.5: callers			
 00156BFC	80				gui	weak	related code 0.68, strength 0.9: callers	src/game/world/entity.cpp begin_play	entity_lists	
-00156C4C	92	8			world	weak	related code 1.00, strength 1.5: callers			
+00156C4C	92	8			world	weak	related code 1.00, strength 1.5: callers	src/game/engine/fades.cpp MenuFade::fade_in	menu_fades_in_00156C4C	
 00156CA8	1076	36			unknown	none	no evidence			
 001570DC	28				unknown	none	no evidence			
 001570F8	96				world	weak	related code 0.77, strength 0.9: callers			
@@ -2200,7 +2200,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00157320	80	8			world	weak	related code 0.75, strength 1.5: callers			
 00157370	76				unknown	none	no evidence	src/game/world/scenario_entities.cpp remove	entity_steps entity_steps_real level_real	
 001573BC	1364	16			collision	high	read: reads a level's collision	src/game/world/level_shapes.cpp	collision_spaces	
-00157910	48				world	high	read: reads a level's actors			
+00157910	48				world	high	read: reads a level's actors	src/game/world/level_loading_steps.cpp read_level_actors		
 00157940	48				world	likely	related code 0.91, strength 3.5: callers, neighbors, callees			
 00157970	68	8			world	weak	related code 0.83, strength 2.5: callers, neighbors			
 001579B4	716	12			world	weak	related code 0.70, strength 2.3: callers, neighbors			
@@ -2656,7 +2656,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0017A320	1080	36			graphics-engine	weak	related code 0.65, strength 1.8: callers			
 0017A758	100	4			unknown	none	no evidence	src/game/menus/menu_touch.cpp	menu_scripts	
 0017A7BC	12				world	weak	related code 1.00, strength 1.8: callers, neighbors			
-0017A7C8	968				unknown	none	no evidence			
+0017A7C8	968				unknown	none	no evidence	src/game/file/pack_manager.cpp twin_of	device_requests	
 0017AB90	40				unknown	none	no evidence	src/game/engine/game_clock.cpp	clock_ms_since_start_0017AB90	
 0017ABB8	40	4			graphics-engine	weak	related code 0.80, strength 1.5: callers			
 0017ABE0	44				unknown	none	no evidence			

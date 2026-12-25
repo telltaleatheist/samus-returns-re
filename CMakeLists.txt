@@ -248,6 +248,8 @@ add_library(msr_game STATIC
   src/game/world/entity.cpp
   src/game/world/entity_lists.cpp
   src/game/world/husks.cpp
+  src/game/world/level_loading.cpp
+  src/game/world/level_loading_steps.cpp
   src/game/world/level_shapes.cpp
   src/game/world/movement.cpp
   src/game/world/player_movement.cpp

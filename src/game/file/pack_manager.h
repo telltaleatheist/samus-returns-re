@@ -21,6 +21,10 @@ class PackManager {
     void sweep() { packs_->sweep(); }                                     // 0x16D428
     bool lock(const StringId& pack, bool locked);                         // 0x1902C0
     bool is_mounted(const StringId& pack) const;                          // 0x19024C
+    // For the loading of a level: sweeps, then mounts the packs of the set, each with its twin for the time of the loading. Nothing for a set
+    // that isn't there.
+    void mount_set(const StringId& set);                                  // 0x132EF8
+    void unmount_twins(const StringId& set);                              // 0x1335C0, without a sweep
 
  private:
     struct Request {

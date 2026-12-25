@@ -53,11 +53,11 @@ Everything not named otherwise starts at 0, empty or "no name".
 | +0x254 | text: the mode before | `GetPreviousGameMode` |
 | +0x268 | the list of modes; first at +0x270 | 0x12DD68, 0x1A5608 |
 | +0x280 | the mode now | `GetCurrentGameModeID` |
-| +0x284 | the scenario asked for, 0x72 bytes: a flag, level (+0x288), scenario (+0x29C), a text (+0x2B0), start point (+0x2C4), texts (+0x2C8, +0x2E0), flags +0x2DC to +0x2DE, +0x2F4, +0x2F5 | 0x143918, `LoadScenario` |
+| +0x284 | the scenario asked for, 0x72 bytes: a flag, level (+0x288), scenario (+0x29C), start point (+0x2B0), the player's name (+0x2C4), a camera or a script function (+0x2C8), how the screen comes back (+0x2DC, 0 to 2), a text (+0x2E0), flags +0x2DD, +0x2DE, +0x2F4, +0x2F5 | 0x143918, `LoadScenario` |
 | +0x2F8, +0x2FC | a mode is asked for, and its name | `IsGameModeChangePending` |
 | +0x310, +0x314 | what to unload when leaving, as bits (section 3), and which packs: 0, 1 or 2 | 0x10D144, `SetCutsceneModeForceUnloadPacks` |
 | +0x318 | the scenario (over 200 readers) | 0x130790 |
-| +0x31C, +0x320, +0x324 | names: packs loaded for the scenario (?), the level, the scenario | 0x1335C0, 0x116450 |
+| +0x31C, +0x320, +0x324 | names: the set of packs mounted for the scenario, the level, the scenario | 0x132EF8, 0x1335C0, 0x116450 |
 | +0x32C | text: where data is read from | `SetDefaultPath` |
 | +0x1340 | a scenario is loading | `IsLoadingScenario`, 0x1300C8 |
 | +0x139D, +0x139E | "RECOVERY" is off; skip it once | 0x12BD58, 0x251748 |

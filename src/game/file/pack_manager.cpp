@@ -43,6 +43,32 @@ bool PackManager::lock(const StringId& pack, bool locked) {
 
 bool PackManager::is_mounted(const StringId& pack) const { return packs_->find_pack(pack) != nullptr; }
 
+namespace {
+
+// 0x17A7C8, with ".pkg" and "_discardables.pkg": every one of them.
+StringId twin_of(std::string pack) {
+    constexpr std::string_view kEnding = ".pkg", kTwin = "_discardables.pkg";
+    for (size_t at = 0; (at = pack.find(kEnding, at)) != std::string::npos; at += kTwin.size()) pack.replace(at, kEnding.size(), kTwin);
+    return StringId(pack.c_str());
+}
+
+}  // namespace
+
+void PackManager::mount_set(const StringId& set) {
+    sweep();
+    if (const auto* const packs = sets_.find(set.c_str()))
+        for (const std::string& pack : *packs) {
+            request(StringId(pack.c_str()));
+            request(twin_of(pack));
+        }
+    serve();
+}
+
+void PackManager::unmount_twins(const StringId& set) {
+    if (const auto* const packs = sets_.find(set.c_str()))
+        for (const std::string& pack : *packs) unmount(twin_of(pack), false);
+}
+
 std::unique_ptr<Files> start_files(Storage* rom_files, Storage* save_files) {
     auto files = std::make_unique<Files>();
     Registry& devices = files->devices;

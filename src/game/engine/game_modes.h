@@ -17,15 +17,15 @@ struct ScenarioRequest {
     bool m_asked = false;     // +0x00
     String m_level;           // +0x04
     String m_scenario;        // +0x18
-    String m2C;               // +0x2C
-    StringId m_start_point;   // +0x40
-    String m44{""};           // +0x44
-    bool m58 = false;         // +0x58
-    bool m59 = false;         // +0x59
+    String m_start_point;     // +0x2C, where the player begins: an actor of the level's
+    StringId m_player_name;   // +0x40, with one, and no player there yet, the player is made
+    String m_camera{""};      // +0x44, one of the level's cameras, or, with a dot in it, a script's function
+    uint8_t m_fade_in = 0;    // +0x58, 1: the screen comes back from black; 2: the picture behind the menus does
+    bool m59 = false;         // +0x59, the scripts are told it is a reload
     bool m5A = false;         // +0x5A
     String m5C;               // +0x5C
     bool m70 = false;         // +0x70
-    bool m71 = false;         // +0x71
+    bool m71 = false;         // +0x71, the scenario menu's blackboard is set up
 };
 
 // The base's own functions, for the modes that don't have theirs. vtable 0x006CCC3C

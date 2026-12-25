@@ -29,6 +29,7 @@
 #include "game/script/script_host.h"
 #include "game/text/fonts.h"
 #include "game/text/texts.h"
+#include "game/world/level_loading_steps.h"
 #include "game/world/shared_animations.h"
 #include "platform/clock/step_wait.h"
 #include "platform/system/close_request.h"
@@ -49,8 +50,9 @@ void take_events(PcInput& input) {
 
 }  // namespace
 
-RunResult run_game(uint32_t frames, PcInput& input, file::Registry& files, gfx::GameWindow* window, MadeUpInput* made_up) {
+RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, gfx::GameWindow* window, MadeUpInput* made_up) {
     crt::set_game_float_mode();
+    file::Registry& files = packed_files.devices;
 
     // From the original's start-up (0x001096C0): the scripts' Lua, which goes first here as the only part that can fail;
     // then, in the original's order, the input, the prompt, the clock, the game object with the first scripts, and the loop's callbacks.
@@ -101,6 +103,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Registry& files, gfx::
     text::g_fonts = fonts.get();
     auto object = std::make_unique<game::GameObject>();
     game::g_game = object.get();
+    game::begin_level_loading(packed_files);
     object->start();
     game::load_player_pack();
     object->ask_for_mode(String("MAINMENU"));
@@ -126,6 +129,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Registry& files, gfx::
     const int menu_state = menu ? menu->m_state : 0;
     object->m_unload = 9;   // the end of the program (0x001091EC)
     game::unload_all(object->m_unload);
+    game::end_level_loading();
     object->end();
     object.reset();
     game::g_game = nullptr;

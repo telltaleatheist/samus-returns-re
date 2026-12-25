@@ -246,8 +246,8 @@ void show_parts(const CLowerScreenMenu& m) {
 
 void show_entered(const MainMenuMode& mode) {
     const ScenarioRequest& r = g_game->m_request;
-    std::printf("request [%d, %d, %d, %d, %d, %d] ['%s', '%s', '%s', '%s', '%s', '%s']\n", r.m_asked, r.m58, r.m59, r.m5A, r.m70, r.m71, r.m_level.c_str(),
-                r.m_scenario.c_str(), r.m2C.c_str(), r.m_start_point.c_str(), r.m44.c_str(), r.m5C.c_str());
+    std::printf("request [%d, %d, %d, %d, %d, %d] ['%s', '%s', '%s', '%s', '%s', '%s']\n", r.m_asked, r.m_fade_in, r.m59, r.m5A, r.m70, r.m71, r.m_level.c_str(),
+                r.m_scenario.c_str(), r.m_start_point.c_str(), r.m_player_name.c_str(), r.m_camera.c_str(), r.m5C.c_str());
     const ScreenFade& fade = g_game->m_first_fade;
     std::printf("fade %d", fade.m_fade_in_waits);
     for (const float x : {fade.m_color[0], fade.m_color[1], fade.m_color[2], fade.m_alpha, fade.m_seconds, fade.m_delay, fade.m_waited})

@@ -220,7 +220,7 @@ int main(int argc, char** argv) {
         }
         msr::ScriptLog script_log(strings, [](const std::string& line) { std::fprintf(stderr, "%s\n", line.c_str()); });
         msr::script::on_report = [&script_log](const msr::script::Report& report) { script_log.add(report); };
-        const msr::RunResult ran = msr::run_game(arguments.frame_count, input, files->devices, window.get(), made_up.get());
+        const msr::RunResult ran = msr::run_game(arguments.frame_count, input, *files, window.get(), made_up.get());
         char seconds[32];
         std::snprintf(seconds, sizeof seconds, "%.3f", static_cast<double>(ran.game_seconds));
         say(stdout, {"app.frames_done", {{"frames", std::to_string(ran.frames)}, {"seconds", seconds}}});

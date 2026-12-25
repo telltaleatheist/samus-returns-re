@@ -9,14 +9,11 @@
 #include "game/world/entity_lists.h"
 
 namespace msr::game {
-namespace {
 
-EntityLists& entities() {
+EntityLists& game_entities() {
     if (!g_game->m_entities) g_game->m_entities = new EntityLists(g_game->m_game_time);
     return *g_game->m_entities;
 }
-
-}  // namespace
 
 void read_language_texts() {
     if (text::g_texts) text::g_texts->start(text::g_console_language);
@@ -53,10 +50,9 @@ void step_sound_manager(float) {}
 void step_sound_player(float) {}
 void turn_off_player_input() {}
 bool scenario_needs_no_restart(const String&) { return true; }
-void show_loading_screen() {}
-void load_scenario(const ScenarioRequest&) {}
-void step_entities(float delta) { entities().step(delta, true, g_game->m_mode->m_name == "MAINMENU", cutscene_is_playing); }
-void add_and_delete_entities() { entities().settle(); }
+void show_loading_screen(bool) {}
+void step_entities(float delta) { game_entities().step(delta, true, g_game->m_mode->m_name == "MAINMENU", cutscene_is_playing); }
+void add_and_delete_entities() { game_entities().settle(); }
 void step_save_thread(float) {}
 void finish_save_or_load() {}
 float sound_volume(SoundGroup) { return 1.0f; }
@@ -98,6 +94,6 @@ void read_save_summaries() {
     if (auto* const mode = static_cast<MainMenuMode*>(g_game->find_mode(String("MAINMENU")))) mode->m_files_are_read = true;   // @ 0x00133BCC
 }
 void make_main_camera() {}
-void keep_before_scenario() {}
+void show_minimap_board() {}
 
 }  // namespace msr::game

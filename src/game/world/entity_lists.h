@@ -46,6 +46,7 @@ class EntityLists {
     void remove(CEntity* entity);                        // the same; it isn't deleted. @ 0x001A4D48
     void delete_later(CEntity& entity);                  // by the next settle(). @ 0x0018002C
     void settle();                                       // once a step. @ 0x00116338
+    void delete_those_going();                           // the part of it that deletes. @ 0x0014428C
 
     // Everyone's step: the player's, the camera's, the others', the enemies'. Without a player only the main menu has the last two.
     // @ 0x0026DBD4
@@ -77,7 +78,6 @@ class EntityLists {
     void take_out(CEntity& entity);                      // @ 0x0012F50C
     void take_in();                                      // @ 0x001300D4
     bool drop_enemy(CEntity& entity);                    // from the first list that has it, if one does. @ 0x0014E030
-    void delete_those_going();                           // @ 0x0014428C
     void step_enemies(float delta);                      // @ 0x003D7A0C
     void step_enemy(CEntity& enemy, float delta);        // inline there, twice
 

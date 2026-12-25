@@ -28,6 +28,7 @@ ALLOCATOR, VTABLE, SCRATCH, HEAP = MEMORY, MEMORY + 0x100, MEMORY + 0x1000, MEMO
 TAKE, GIVE_BACK, FORCED, DONE = RETURN + 0x100, RETURN + 0x104, RETURN + 0x108, RETURN + 0x200
 FAILED, GONE = 0x80001800, 0xC8804586   # results of the file service: any error; "not found" (module 0x11, description 390)
 REGISTRY, MANAGER = 0x76F2E8, 0x76F2E0
+LEVEL_PACKS = SCRATCH + 0x800
 
 out, cartridge, handles, blocks, held, devices, names = [], {}, {}, {}, {}, {}, []
 top = HEAP
@@ -287,6 +288,13 @@ def manager(function, name, *rest):
     return call(function, word(MANAGER), name_of(name), *rest) & 0xFF
 
 
+def level_packs(key):
+    """Before a level is read: its packs, and their twins for the time of the loading. The game object has the set's name."""
+    if not word(LEVEL_PACKS):
+        name_of("-", LEVEL_PACKS)
+    call(0x132EF8, LEVEL_PACKS - 0x31C, name_of(key))
+
+
 COMMANDS = {
     "new": new, "boot": boot, "open": open_path, "info": info, "ask": ask, "stat": stat, "count": count, "uncount": uncount, "drop": drop, "read": read, "shut": shut, "start": start,
     "file": lambda where, name, kind, data: cartridge.update({("rom:/" if where == "rom" else "data:/") + name: (kind, bytes.fromhex(shown(data)))}),
@@ -294,6 +302,7 @@ COMMANDS = {
     "close": lambda n: slot(held.pop(n), 4),
     "mount": lambda pack: out.append(f"good {manager(0x1B2660, pack)}"),
     "unmount": lambda pack, force: out.append(f"gone {manager(0x16D2AC, pack, force)}"),
+    "level_packs": level_packs, "level_is_read": lambda: call(0x1335C0, LEVEL_PACKS - 0x31C),
     "sweep": lambda: call(0x16D428, word(MANAGER)),
     "lock": lambda pack, locked: out.append(f"there {manager(0x1902C0, pack, locked)}"),
     "mounted": lambda pack: out.append(f"there {manager(0x19024C, pack)}"),
@@ -329,6 +338,7 @@ def show():
 
 FILES = [f"dir{i % 3}/f{i}.bin" for i in range(14)]
 PACKS = [f"packs/p{i}.pkg" for i in range(7)]
+TWINS = [f"packs/p{i}_discardables.pkg" for i in range(4)]
 SYSTEM = ["packs/system/system.pkg", "packs/system/system_discardables.pkg"]
 TABLE, SETS = "system/files.toc", "system/pkg/pack_sets.bpsi"
 DEVICES = ["rom", "savedata", "packs", "binaries_queue", "binaries"]
@@ -359,12 +369,12 @@ def drawn_sets(rng, keys):
 
 def a_run(rng):
     yield ("new",)
-    every = FILES + PACKS + SYSTEM + [TABLE, SETS, "nowhere.bin"]
+    every = FILES + PACKS + TWINS + SYSTEM + [TABLE, SETS, "nowhere.bin"]
     for name in every:
         yield "name", name
     broken = rng.random() < 0.3
     keys = [f"set{i}" for i in range(rng.randrange(0, 5))]
-    contents = {name: drawn_pack(rng) for name in PACKS + SYSTEM if rng.random() < 0.9}
+    contents = {name: drawn_pack(rng) for name in PACKS + TWINS + SYSTEM if rng.random() < 0.9}
     contents.update({name: rng.randbytes(rng.choice((0, 1, 7, 32))) for name in FILES if rng.random() < 0.5})
     contents[SETS] = drawn_sets(rng, keys)
     if rng.random() < 0.85:   # the gate; without it every name may be asked for
@@ -428,7 +438,11 @@ def a_run(rng):
             waiting += many
             if rng.random() < 0.8:
                 yield ("serve",)
-        elif what < 98:
+        elif what < 98 and keys:
+            yield "level_packs", rng.choice((*keys, "set9"))
+            if rng.random() < 0.8:
+                yield ("level_is_read",)
+        elif what < 99:
             which = rng.choice(("packs", "rom", "savedata"))
             yield "shut", which
             if rng.random() < 0.8:

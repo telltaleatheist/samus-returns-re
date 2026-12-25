@@ -12,6 +12,7 @@
 #include "game/input/input_devices.h"
 #include "game/input/input_queue.h"
 #include "game/script/script_host.h"
+#include "game/world/level_loading.h"
 #include "game/script/slow_motion_end.h"
 
 namespace msr::game {
@@ -310,9 +311,9 @@ bool GameObject::take_scenario_request() {
         return true;
     turn_off_player_input();
     if (!m_skip_recovery_once && !m_request.m59 && !m_request.m70 && !scenario_needs_no_restart(m_request.m_scenario)) {
-        show_loading_screen();
+        show_loading_screen(true);
         script::call("guicallbacks.OnLoadScenarioRequest",
-                     {m_request.m_level.c_str(), m_request.m_scenario.c_str(), m_request.m_start_point.c_str(), false});
+                     {m_request.m_level.c_str(), m_request.m_scenario.c_str(), m_request.m_player_name.c_str(), false});
         ask_for_mode(String("RECOVERY"));
         return false;
     }

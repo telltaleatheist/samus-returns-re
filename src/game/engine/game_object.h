@@ -42,8 +42,8 @@ class GameObject {
     void change_mode();                                              // @ 0x001302DC
     GameMode* find_mode(const String& name) const;                   // @ 0x001A5608
     // The next step begins to load it (take_scenario_request). In scenario_request.cpp. @ 0x00143918
-    void ask_for_scenario(const String& level, const String& scenario, const String& a2C, const StringId& start_point, bool a58,
-                          const String& a5C, const String& a44);
+    void ask_for_scenario(const String& level, const String& scenario, const String& start_point, const StringId& player_name,
+                          uint8_t fade_in, const String& a5C, const String& camera);
     bool is_paused() const { return m_mode && m_mode->is_paused(); }   // 0x001406A0
     void set_free_camera_stops_time(bool stops);                     // @ 0x0026E894: pauses or goes on with it
 

@@ -83,6 +83,7 @@ class Blackboard {
     enum class Take { kAll, kChangedAndMissing, kChanged };
     void take_from(const Blackboard* other, Take what);                   // @ 0x001A494C
     void set_changed();                             // @ 0x0024B544
+    void lock(bool locked) { locked_ = locked; }    // inline at 0x00143A1C, 0x0013081C
 
     // A package is made anew each time, also when there is one of that name.
     SectionPackage& add_package(const StringId& name, std::span<const uint32_t> ids);   // @ 0x0024B2C4

@@ -144,6 +144,7 @@ int main() {
     std::map<int, FilePtr> held;
     std::string line;
     std::vector<std::string> names;
+    StringId level_packs;
     while (std::getline(std::cin, line)) {
         std::istringstream words(line);
         std::string what;
@@ -229,6 +230,11 @@ int main() {
         } else if (what == "unmount") {
             const StringId pack(text().c_str());
             std::printf("gone %d\n", files->manager->unmount(pack, number()));
+        } else if (what == "level_packs") {
+            level_packs = StringId(text().c_str());
+            files->manager->mount_set(level_packs);
+        } else if (what == "level_is_read") {
+            files->manager->unmount_twins(level_packs);
         } else if (what == "sweep") {
             files->manager->sweep();
         } else if (what == "lock") {

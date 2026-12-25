@@ -185,6 +185,12 @@ def menu_fades_out_00594B94(rng):
         yield Case(menu(m_runs=runs, m_time=1.0), seconds)
 
 
+@fade_test(0x00156C4C, "static_cast<MenuFade*>(p)->fade_in(s);", ["f32"], ", float s")
+def menu_fades_in_00156C4C(rng):
+    for seconds, runs in itertools.product(SECONDS, (0, 1)):
+        yield Case(menu(m_runs=runs, m_is_out=1, m_time=1.0), seconds)
+
+
 @fade_test(0x0012BBCC, "static_cast<MenuFade*>(p)->step(d);", ["f32"], ", float d")
 def menu_fade_steps_0012BBCC(rng):
     for runs, out, seconds, time in itertools.product((0, 1), (0, 1), (0.0, 0.001, -0.001, 0.0011, -0.0011, 0.5, NAN), (0.0, 0.2, 0.49, 0.6)):
