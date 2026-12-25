@@ -1,5 +1,6 @@
 // The game's nine modes: each says what a step does. docs/game-object.md, "The nine modes".
-// What a mode's step, enter and leave do isn't ported, but for the calls scripts put off: mode_steps.cpp.
+// What a mode's step, enter and leave do is ported for the two menus (menu_modes.cpp); of the others only the calls that
+// scripts put off are (mode_steps.cpp).
 #pragma once
 #include <cstdint>
 
@@ -107,10 +108,11 @@ class IngameMenuMode : public GameMode {
     bool steps_while_paused() const override;           // @ 0x002D70EC
     bool is_paused() const override;                    // @ 0x002D75FC, always
     bool toggle_pause() override;                       // @ 0x002D7064, yes
+    void give_back_game();                              // @ 0x002D7070, never called there: leave has its own
 
-    float m20 = 0.0f;                                   // +0x20
+    float m_blur = 0.0f;                                // +0x20, of the picture behind the menu, 0 to 1
     String m_leave_function{""};                        // +0x24, the script function to call on leaving
-    bool m38 = false;                                   // +0x38
+    bool m_closes_menus = false;                        // +0x38, on leaving, by menu_root.PopAllItems
 };
 
 // vtable 0x006CC664
@@ -125,10 +127,11 @@ class MapMenuMode : public GameMode {
     bool steps_while_paused() const override;           // @ 0x00273850
     bool is_paused() const override;                    // @ 0x00273D38, always
     bool toggle_pause() override;                       // @ 0x00273790, yes
+    void give_back_game();                              // @ 0x002737E0, never called there: leave has its own
 
-    float m20 = 0.0f;                                   // +0x20
+    float m_blur = 0.0f;                                // +0x20, of the picture behind the menu, 0 to 1
     String m_leave_function{""};                        // +0x24
-    bool m38 = false;                                   // +0x38
+    bool m_closes_menus = false;                        // +0x38, on leaving, by menu_root.PopAllItems
 };
 
 // vtable 0x006CCBD8

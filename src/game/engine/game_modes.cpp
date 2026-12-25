@@ -36,7 +36,7 @@ bool IngameMode::is_paused() const { return m_paused || menus_pause_game(); }
 
 bool IngameMode::toggle_pause() {
     m_paused = !m_paused;
-    show_main_layer(!is_paused() || free_camera_has_controls());
+    let_world_move(!is_paused() || free_camera_has_controls());
     return m_paused;
 }
 

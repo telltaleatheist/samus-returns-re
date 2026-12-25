@@ -93,7 +93,7 @@ Everything not named otherwise starts at 0, empty or "no name".
 | offset | what | from |
 |---|---|---|
 | +0x744 | a fade behind the menus | `FadeOutBG`, 0x12BBCC |
-| +0x75C, +0x78C | two screen fades, drawn at depth -25000 and -20000; only the second runs in a pause | `FadeIn`, `FadeOut`, 0x1152EC |
+| +0x75C, +0x78C | two screen fades, drawn at depth -25000 and -20000 (section 4, "The fades") | `FadeIn`, `FadeOut`, 0x1152EC |
 | +0x788 | -1, or the fade-in's length asked for by a script | `OverrideScenarioRequestPostponeFadeInTime` |
 | +0x7B4, +0x7B8 | the transition's fade, and whether to use it | `TransitionFadeOut` |
 | +0x7BC | a list of texts, emptied by 0x10D144 | 0x1445DC, 0x1A53BC |
@@ -193,6 +193,20 @@ Two things a port must not smooth over:
 - The mode's step uses the old `delta` in the step where the speed changes. The new speed counts from the next frame, through the clock.
 - After a change of mode in 10, the new mode's own step first runs a step later.
 
+### The fades
+
+None of them counts frames: each adds up the `delta` it is given, in seconds. Ours are in `src/game/engine/fades.*`, the script functions in `src/game/script/fade_calls.cpp`.
+
+- **The two screen fades** (0x28 bytes, made at 0x1153DC) each have one rectangle over the whole top screen. Fade out: 0x14369C. Fade in: 0x15C8F8, which can wait first;
+  it begins at 0x1435D8. While a cutscene is being skipped neither can be started. A fade out can hold the player's input for its length, and tells
+  `guicallbacks.OnFadeOutStart`. The script functions all use the first fade.
+- **The rectangle** (0x118 bytes, 0x13D634) is a draw item with one picture in it ("gui/textures/white.bctex"), 1.5 by 1.5 around the middle, in one color. It is on the top
+  screen's layer, and the scene steps it there (0x57EAE4). The second fade's stands still in a pause, by its byte +0x114; the first one's never does.
+  A fade is one logic step (1/30 s) longer than asked for. Scripts fade to an alpha of 0.25, and every alpha above 0.249 is made 0.26. Why that is full black is not checked.
+- **The fade behind the menus** (+0x744, step 0x12BBCC) draws nothing itself: it takes the last number of the renderer's color +0x8B64 from 1 to 0. Who reads that color was not found.
+  Its step can also go the other way, but nothing was found that asks for it: the first fade's fade in sets the color back at once.
+- **The transition's fade** (+0x7B4, step 0x120558) is two times running down. Its start (0x335F48) tells the player, with 0.8 s. The black itself is the first screen fade's.
+
 ### Easing
 
 An easing goes from one number to another in a time (0x151908 starts it, 0x128654 steps it). Its curve is a text, and each letter changes the value `x` that
@@ -256,7 +270,7 @@ Where each mode's functions are, with sizes:
 
 So the map and the pause menu are the game paused, in a mode that steps all the same. That is what the draw's +0x24 question is for.
 
-**INGAME.** Step: whether the main layer shows (hidden in a pause, unless the free camera is on); the scripts' timers (0x3E0F28), told whether it is
+**INGAME.** Step: whether the world's objects step (0x19B2E4; not in a pause, unless the free camera is on; they are drawn either way); the scripts' timers (0x3E0F28), told whether it is
 paused; the time played, by raw time of at most 1 s, not in a cutscene; paused, it ends here. Then item drops (0x27498C), the cutscene if there is
 one, else the entities (0x26DBD4), then 0x273E94 and 0x3A8108 (graphics, ?). When byte +0x68 is above 0, 0x24FD90 runs too, a sequence of six parts with white
 fades that puts the third entity in the player's place. It looks like Samus's death, but who starts it is not checked.
@@ -267,8 +281,36 @@ LOADING it unloads the scenario only (0x132594); to anything else it unloads all
 **MAINMENU.** Step: timers, cutscene, entities. Enter: music, asks for the scenario behind the menu, reads the profile the first time (0x26E958) and the slots' summary
 (0x26FAA8), builds the screen (0x2AE68C, 1,968). It holds three blackboards for the slots.
 
-**INGAME_MENU, MAP_MENU.** Step: the blur behind the menu ("BLUR_LEVEL"); INGAME_MENU also runs the timers. Enter from INGAME: sound fades (0x270AB0) and
-the main layer hides. Leave to INGAME undoes that and calls the script function kept at +0x24. Leave to MAINMENU enters INGAME by hand and leaves it, so that INGAME unloads.
+**INGAME_MENU, MAP_MENU.** Step: the blur behind the menu ("BLUR_LEVEL"); INGAME_MENU also runs the timers. Enter from INGAME: the sound fades within 0.14 s
+(0x270AB0), the music goes to the volume that `CTunableMusicVolume` has for menus, and the world's objects stop stepping, but are still drawn. INGAME_MENU also takes the look of
+slowed time off (0x271724). Leave, to any mode, calls the script function kept at +0x24. To INGAME it also undoes what enter did. To MAINMENU it does that, then enters INGAME by
+hand and leaves it, so that INGAME unloads.
+
+#### What asks for the two menus
+
+**MAP_MENU is the pause menu that play uses:** the lower screen's big menu (`CIngameMenu`, the object at +0x17FC, docs/menus.md). One function asks for the mode, 0x24F168.
+It has the mode close the menus on leaving, names `menu_root.OnIngameMenuClosed` as the function to call then, and asks. It has five callers (every branch in the code was searched).
+Each then puts the menu in one of its 30 states:
+
+| caller | on what | first state, and its enter |
+|---|---|---|
+| 0x4851F0 | **a touch** (menu event 0x19) on the button at the bottom left of the lower screen, "ButtonBotLeftShape"; only in state 2, play, and when 0x24FB80 allows it (no pause, no fade, no free camera) | 7, 0x49EF60 |
+| 0x488C34 | the same touch, when it came during a change of state and was put off (0x471904) | 7 |
+| 0x47BC98 | the script function `Game.GoToStateItemStatus` (0x235964) | 0xC, 0x47281C |
+| 0x49AE04 | the script function `Game.GoToStateItemSpecialAbilities` (0x243C64) | 0xB, 0x4967E4 |
+| 0x499C24 | 0x3FAFA4, a virtual function of `CTeleporterUsableComponent`: a Teleport Station | by a value of a blackboard: 0xD, 0x493598, which goes through the areas and whether each was discovered; or 0x16, 0x46B718 |
+
+The two script functions are called in `gui/scripts/guicallbacks`, for the messages after an item is picked up. The states have numbers only, and what 7, 0xB, 0xC and 0x16 show was
+not read.
+
+**INGAME_MENU: nothing in the shipped game was found that asks for it.** Two script functions do, `OpenIngameMenuMode` (0x231044) and `SetIngameMenuModeEnabled` (0x23D8E4), and neither
+name is in any file on the cartridge (searched as plain text). The mode has no menu of its own to show first: that would be up to the script. `Game.OpenIngameMenu` (0x22CD28) has
+a misleading name: it asks for INGAME.
+
+**Buttons.** No press of a button was found that opens MAP_MENU. SELECT counts as START (0x42B3B0), and START becomes menu event 0x21 (0x1381B0), sent to the widget with the focus and
+its parents. Who answers event 0x21 was not found: the lower menu's constructor (0x46C3B0) sets up answers to 0x19, 0x1E, 0x1F and 0x20 only.
+
+**Back to the game:** 0x27379C asks for INGAME, from six places (0x451178, 0x4563F4, 0x46F688, 0x46FEAC, 0x479448, 0x498F50).
 
 **CUTSCENE.** Step: timers, cutscene (0x2EDC8C), time played, the player's clock on screen (0x2A7350); at the end it goes to INTROLOGOS or MAINMENU, unless something else
 is asked for. Enter: reads the sound script again, starts the cutscene (0x2A65EC) and its screen (0x2A6F44).
@@ -326,22 +368,22 @@ always arrives as a float (0x1FFAC8), so it stays 0.
 these are lower limits. The call table misses calls through a pointer.
 
 **Ported (`src/game/engine/game_object.*`, `game_modes.*`, `easing.*`):** the object, start, step, input and change (12.7 KB); slow motion (0x151908, 0x128654, 0x143A60, 0x1809DC, 0x26C6BC, 0x26DB9C,
-0x26E910, 0x26BEE0, 0x26CD94: 1.7 KB); the modes' base and their short functions (yes, no, their flag). Each mode's step, enter and leave is a hook until its story, but for the scripts' delayed calls.
+0x26E910, 0x26BEE0, 0x26CD94: 1.7 KB); the modes' base and their short functions (yes, no, their flag). The fades, INGAME_MENU and MAP_MENU, and the sound that fades for them (`fades.*`, `menu_modes.cpp`, `fade_calls.cpp`: 7.2 KB). The other modes' steps, enters and leaves are hooks until their stories, but for the scripts' delayed calls.
 What they call that isn't ported is a named function in `game_steps.h` that does nothing or answers as the game does at rest. The modes' own work is in
-`mode_steps.cpp`: six steps make the calls that scripts have put off (docs/lua.md, "Work across frames"), and the rest is empty.
+`mode_steps.cpp`: five steps make the calls that scripts have put off (docs/lua.md, "Work across frames"), and the rest is empty.
 Calls of script functions go to the script host (`src/game/script`).
 
 - The original keeps the modes in a linked list (+0x268); ours is a `std::vector` beside the object, in the same order.
 - The classes (0x11E3E0) and the balance file (0x133C60), which the start reads after the texts, are read before it: the program stops when they can't be.
-- Compared with the original (`tests/engine/test_game_object.py`, `test_game_modes.py`, `test_mode_steps.py`, `test_easing.py`): the making, the start, the step with its calls in
-  order, the change, asking, slow motion, the delayed calls, and the modes' making and short functions. **Not compared:** the end (0x10D594) and the destructor (0x10EBC8).
+- Compared with the original (`tests/engine/test_game_object.py`, `test_game_modes.py`, `test_mode_steps.py`, `test_easing.py`, `test_fades.py`, `test_menu_modes.py`): the making, the start, the step with its calls in
+  order, the change, asking, slow motion, the delayed calls, the modes' making and short functions, the fades with their script functions, and all of the two menus. **Not compared:** the end (0x10D594) and the destructor (0x10EBC8).
 - The step reads members that ours doesn't keep, so what it does to them isn't compared: the player's handle (+0xFC), the list of cutscenes to load (+0x18AC,
-  which it also empties), the fades (+0x744, +0x75C, +0x78C, +0x7B4), +0x13D0, and the camera (+0x410) through 0x144CE8.
+  which it also empties), +0x13D0, and the camera (+0x410) through 0x144CE8.
 
 | next story | own KB | waits for |
 |---|---|---|
-| A. The fades (0x1152EC, 0x1153DC, 0x12BBCC, 0x120558 and what starts them) | 3.2 | this; a hook draws the rectangle until the renderer takes it |
-| B. INGAME_MENU and MAP_MENU, with 0x270AB0 and 0x271724 | 3.4 | this |
+| A. The fades | 3.2 | done; the rectangle goes to the scene through a hook, `show_on_top_screen` |
+| B. INGAME_MENU and MAP_MENU, with 0x270AB0 and 0x271724 | 3.4 | done |
 | C. RECOVERY: never reached, for preservation | 1.2 | this |
 | D. The entities' lists: add, remove, find, step, the camera entity (0x26DBD4, 0x13313C, 0x14428C, 0x116338, 0x144CE8, 0x26C724 and 14 more) | 21.1, 11.0 of it on the object | MSR-44; `CEntity`'s step (0x19B850) as a hook |
 | F. Saving and loading: 0x116CB0, 0x26EA30, 0x26C11C and 13 more | 14.3 | the save thread (the blackboards are in: [blackboards.md](blackboards.md)) |
@@ -354,7 +396,7 @@ Calls of script functions go to the script host (`src/game/script`).
 | M. CREDITS | 29.7 | the menus' toolkit |
 | N. What the player does, told to others (+0x15B4) | 4.6 | D |
 
-**Side by side, once this is merged:** A, B, C, and F's blackboards. They touch different files and none needs another.
+**Side by side, once this is merged:** C, and F's blackboards. They touch different files and none needs another.
 **When MSR-44 is in:** D. G and H can start with D's interfaces settled.
 **Last:** I, J, L and M. The menus' toolkit (0x126DE4 and the widgets) is what most of them share, so it is worth starting early. C and K can wait for the end.
 
@@ -365,6 +407,7 @@ The smaller of 0x1218EC (0.6 KB), 0x1255F8 (3.4), 0x1211E8 (0.3), 0x11483C (0.4)
 - Members marked (?), and every byte the rest row only names.
 - What 0x1218EC, 0x1255F8, 0x1211E8 and 0x11483C step. They were read, but only their callees would say.
 - What sets INGAME's +0x68.
+- What starts the first of the transition's two times (+0x00).
 - What sets CUTSCENE's +0x20, which sends it back to INTROLOGOS, other than INTROLOGOS itself (0x2DA0E4).
 - Which button the "one more" in 0x115EF8 is. It is read from the button object at run time.
 - The order of the modes as seen in a running game. This is all from the code.

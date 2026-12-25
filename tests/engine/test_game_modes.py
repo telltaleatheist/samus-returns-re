@@ -48,9 +48,9 @@ short(0x00251BF0, "IngameMode", "is_paused()", returns="bool", calls=MENUS, m_pa
       answers=[{"menus_pause_game": [n]} for n in BOTH])
 
 
-def main_layer(calls):
+def world_moves(calls):
     calls.expect("last argument", calls.reg("r2"), 0)
-    calls.note(f"show_main_layer {calls.reg('r1')}")
+    calls.note(f"let_world_move {calls.reg('r1')}")
 
 
 short(0x0024F0B0, "IngameMode", "toggle_pause()", returns="bool", m_paused=BOTH,
@@ -58,6 +58,6 @@ short(0x0024F0B0, "IngameMode", "toggle_pause()", returns="bool", m_paused=BOTH,
              0x001826E8: lambda calls: CAMERA,
              CONTROLLER_CLASS: lambda calls: FREE_CAMERA, 0x0011F074: lambda calls: FREE_CAMERA if calls.given("other_camera") == 0 else 1,
              0x005E1160: lambda calls: 2,          # neither shown nor hidden: ours is told every time
-             0x0019B2E4: main_layer},
+             0x0019B2E4: world_moves},
       answers=[{"menus_pause_game": [a], "free_camera_has_controls": [b], "other_camera": [c]} for a, b,
                c in itertools.product(BOTH, repeat=3)])

@@ -108,6 +108,7 @@ add_library(msr_game STATIC
   src/game/combat/damage_source.cpp
   src/game/engine/blackboard.cpp
   src/game/engine/easing.cpp
+  src/game/engine/fades.cpp
   src/game/engine/frame.cpp
   src/game/engine/frame_counts.cpp
   src/game/engine/frame_steps.cpp
@@ -116,6 +117,7 @@ add_library(msr_game STATIC
   src/game/engine/game_object.cpp
   src/game/engine/game_steps.cpp
   src/game/engine/main_loop.cpp
+  src/game/engine/menu_modes.cpp
   src/game/engine/mode_steps.cpp
   src/game/engine/system_steps.cpp
   src/game/graphics/color_mixing.cpp
@@ -164,6 +166,7 @@ add_library(msr_game STATIC
   src/game/reflection/classes.cpp
   src/game/script/arguments.cpp
   src/game/script/delayed_calls.cpp
+  src/game/script/fade_calls.cpp
   src/game/script/game_functions.cpp
   src/game/script/natives.cpp
   src/game/script/natives_blackboards.cpp

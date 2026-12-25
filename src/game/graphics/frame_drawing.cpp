@@ -1,6 +1,7 @@
 #include "game/graphics/frame_drawing.h"
 
 #include "game/engine/frame_steps.h"
+#include "game/engine/game_steps.h"
 #include "game/engine/system_steps.h"
 #include "game/graphics/flat_pass.h"
 #include "game/graphics/scene_steps.h"
@@ -41,5 +42,7 @@ void prepare_drawing(float delta) { g_frame_drawing->prepare(delta); }
 void draw_scene() { g_frame_drawing->draw(); }
 void present() { g_frame_drawing->present(); }
 void show_home_refused() { show_home_sign(*g_frame_drawing->m_drawer); }
+void let_world_move(bool moves) { g_frame_drawing->m_scene->m_passes[kPassWorld]->m_steps = moves; }
+void step_world(float delta) { g_frame_drawing->m_scene->m_passes[kPassWorld]->step(delta); }
 
 }  // namespace msr::game

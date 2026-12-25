@@ -33,4 +33,13 @@ int set_scenario_blackboard_section(lua_State* L);   // @ 0x00244840
 int add_blackboard_package(lua_State* L);            // @ 0x0022EB64
 int set_default_blackboard_package(lua_State* L);    // @ 0x0023D844
 
+int fade_out(lua_State* L);                    // @ 0x002227D0
+int fade_out_behind_menus(lua_State* L);       // @ 0x00224BD0
+int fade_in(lua_State* L);                     // @ 0x0022179C
+int set_scenario_fade_in_time(lua_State* L);   // @ 0x002458E8
+int transition_fade_out(lua_State* L);         // @ 0x00233560
+int transition_fade_in(lua_State* L);          // @ 0x0023055C
+int step_first_fade(lua_State* L);             // @ 0x00234078
+int is_in_fade_out(lua_State* L);              // @ 0x0022810C
+
 }  // namespace msr::script

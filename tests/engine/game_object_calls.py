@@ -43,7 +43,7 @@ def script(calls):
 
 def fade(calls):
     which = {0x75C: "first", 0x78C: "second"}[calls.reg("r0") - calls.object]
-    return calls.row(f"void step_{which}_fade(float)", "s0")
+    calls.note(f"step_{which}_fade {calls.reg('s0'):08X}")
 
 
 def pause_told(calls):
@@ -73,16 +73,16 @@ def request(calls):
 
 
 STEP = {
-    0x1274E8: ("void pause_sounds_for_menu()", "r1=1"), 0x13B028: (None, "r1=5"),
-    0x13AF84: (None, "s0=0x3F800000 s1=0 r1=0"),
+    0x1274E8: ("void pause_sounds(bool)", "r1"), 0x13B028: ("void pause_sound_group_(unsigned)", "r1"),
+    0x13AF84: ("void set_sound_volume_(unsigned, float, float)", "r1 s0 s1"),
     0x120140: ("void step_cutscenes(float)", "s0"), 0x1496D4: ("void load_cutscenes_asked_for()", ""), FREE: (None, ""),
     0x115EF8: pause_told, 0x13D93C: motion_blur,
     0x144CE8: lambda calls: CAMERA if calls.given("free_camera_has_controls") else 0, 0x1826E8: lambda calls: CAMERA,
     CONTROLLER_CLASS: lambda calls: FREE_CAMERA, 0x11F074: lambda calls: FREE_CAMERA if calls.given("other_camera") == 0 else 1,
     0x19B850: ("void step_free_camera(float)", "s0 r1=0"), 0x126AEC: ("bool menus_hide_pause_text()", ""),
     0x1D00AC: lambda calls: 240, 0x1D00A0: lambda calls: 400, 0x12B860: pause_text,
-    0x126DE4: ("void step_menus(float)", "s0"), 0x1152EC: fade, 0x12BBCC: ("void step_menu_fade(float)", "s0"),
-    0x120558: ("void step_transition_fade(float)", "s0"),
+    0x126DE4: ("void step_menus(float)", "s0"), 0x1152EC: fade, 0x12BBCC: ("void MenuFade::step(float)", "s0"),
+    0x120558: ("void TransitionFade::step(float)", "s0"),
     0x1218EC: ("void step_1218EC(float)", "s0"),
     0x1255F8: ("void step_1255F8(float)", "s0"), 0x1211E8: ("void step_1211E8(float)", "s0"),
     0x12C7F8: raw_time, 0x11483C: ("void step_11483C(float)", "s0"),
@@ -101,8 +101,13 @@ STEP = {
 # Declared for ours only: what fills the notes of the functions above, and of the start.
 OURS = """
 namespace msr::game {
-void step_first_fade(float d) { note("step_first_fade %08X", shown(d)); }
-void step_second_fade(float d) { note("step_second_fade %08X", shown(d)); }
+ScreenFade::ScreenFade(int32_t order, bool waits) : m_rectangle(nullptr) { note("make_fade %d %d", order, waits); }
+ScreenFade::~ScreenFade() {}
+void ScreenFade::step(float d) { note("step_%s_fade %08X", this == &tested->m_first_fade ? "first" : "second", shown(d)); }
+void ScreenFade::fade_out(float seconds, float alpha, const float color[3], bool holds) {
+    note("fade_out_%s %08X %08X %08X %08X %08X %d", this == &tested->m_first_fade ? "first" : "second", shown(seconds), shown(alpha), shown(color[0]),
+         shown(color[1]), shown(color[2]), holds);
+}
 void tell_renderer_of_pause(bool paused) { note("tell_renderer_of_pause %08X", shown(paused)); }
 void set_motion_blur(float strength) { note("set_motion_blur %08X", shown(strength)); }
 void draw_pause_text() { note("draw_pause_text"); }
@@ -110,18 +115,20 @@ void load_scenario(const ScenarioRequest& r) { note("load_scenario %s", r.m_scen
 bool cutscene_is_loading() { return given("cutscene_is_loading") != 0; }
 bool cutscene_is_playing() { return given("cutscene_is_playing") != 0; }
 bool free_camera_has_controls() { return given("free_camera_has_controls") != 0 && given("other_camera") == 0; }
-float menu_sound_volume() { return std::bit_cast<float>(given("menu_sound_volume")); }
+float sound_volume(SoundGroup group) { return group == kSoundGroup0 ? std::bit_cast<float>(given("menu_sound_volume")) : -2.0f; }
+void pause_sound_group(SoundGroup group) { pause_sound_group_(group); }
+void set_sound_volume(SoundGroup group, float volume, float seconds) { set_sound_volume_(group, volume, seconds); }
 float GameClock::elapsed_seconds() const { return std::bit_cast<float>(given("raw")); }
 GameClock::GameClock() {}
 """
-QUIET = ["read_language_texts", "read_item_drops", "load_item_drop_models", "black_out", "make_transition_fade",
+QUIET = ["read_language_texts", "read_item_drops", "load_item_drop_models",
          "give_renderer_its_callbacks", "end_cutscenes", "end_item_drops", "close_menus", "drop_entities", "drop_camera_presets",
          "tell_renderer_speed_is_kept"]
 MODES = ["IngameMode", "MainMenuMode", "IngameMenuMode", "MapMenuMode", "CutsceneMode", "CreditsMode", "IntroLogosMode",
          "RecoveryMode", "LoadingMode"]
 OURS += """
 void choose_mode_sounds(int32_t n) { note("choose_mode_sounds %d", n); }
-void show_main_layer(bool now) { note("show_main_layer %d", now); }
+void let_world_move(bool now) { note("let_world_move %d", now); }
 bool menus_pause_game() { return given("menus_pause_game") != 0; }
 """
 for mode in MODES:
@@ -226,7 +233,7 @@ def game(mode=None, **members):
         m_slow_end_function=text(""), m_slow_end_kinds=text(""), m_slow_end_values=None,
         m_speed_easing=dict(m_from=1.0, m_to=1.0, m_length=0.0, m_difference=0.0, m_time=0.0, m_curve=text(""), m_last=1.0),
         m_scenario_is_loading=0, m_skip_recovery_once=0, m_motion_blur=1.0, m_free_camera_stops_time=0, m_game_time=10.0,
-        m_menu_fades_sound=0, m_sound_is_paused=0, m_input=dict(m_count=0)), **members})
+        m_transition_fade=Object("TransitionFade"), m_menu_fades_sound=0, m_sound_is_paused=0, m_input=dict(m_count=0)), **members})
 
 
 def arrange(calls, case):
@@ -261,7 +268,6 @@ def arrange(calls, case):
     if case.arguments[0].type != "GameObject":                     # a mode by itself
         return
     calls.write(calls.object + 0xFC, HANDLE)
-    calls.write(calls.object + 0x7B4, OTHER)
     calls.write(calls.object + 0x18AC, 0, 1, NODES + 0x800, NODES + 0x800, NODES + 0xA00)     # one cutscene asked for
     calls.write(NODES + 0x800, *[0] * 6)
     calls.write(NODES + 0xA00, NODES + 0xB00)

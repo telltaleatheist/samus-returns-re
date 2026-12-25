@@ -80,6 +80,68 @@ def frame_begins_0013EFC8(rng):
     yield Case(Object("FrameDrawing", m_scene=Object("Scene")), 1)
 
 
+# --- what a menu asks of the world, the scene's first pass ---
+OBJECTS, STEP = PAGE + 0x800, PAGE
+WORLD_CALLS = {STEP: lambda calls: calls.note(f"step {calls.word(calls.reg('r0') + 4)} {calls.reg('s0'):08X}")}
+WORLD = f"""
+#include "game/engine/game_steps.h"
+#include "game/graphics/scene_objects.h"
+namespace msr::game {{
+// vtable 0x{OBJECTS:08X}
+struct SteppedObjects : PassObjects {{
+    void begin_frame() override {{}}
+    void step(float delta) override {{ note("step %u %08X", id, shown(delta)); }}
+    PassObject* const* all(uint32_t*) override {{ return nullptr; }}
+    uint32_t id;                                            // +0x04
+}};
+ItemDrawer* make_item_drawer(uint32_t, bool, bool) {{ return nullptr; }}
+void find_seen_large_items(const CameraView*) {{}}
+void SmallItemPool::find_seen(const CameraView*) {{}}
+void SmallItemPool::end_layer() {{}}
+void LargeItemPool::end_layer() {{}}
+void Drawer::tell_frame() const {{}}
+void free_let_go() {{}}
+void free_put_off() {{}}
+void show_pictures() {{}}
+}}
+"""
+IN_SCENE = ("Scene::", "void Scene::", "ShownRange g_shown", "DrawnItem* g_pass_items")   # what scene.cpp has itself
+
+
+def of_world(address, call, takes, parameters):
+    """The original is given the pass's number too, 0."""
+    others = "\n".join(line for line in UNUSED.splitlines() if not line.startswith(IN_SCENE))
+    calls = Calls(WORLD_CALLS, at=address, before=lambda calls, _case: calls.write(OBJECTS + 0x14, STEP))
+    return differential(address, takes=["pointer", *takes, "u32"], returns="void", additions=[calls],
+                        sources=[FRAME, "src/game/graphics/scene.cpp", "src/game/base/list.cpp", "src/game/graphics/color_mixing.cpp"],
+                        glue=HEADERS + WORLD + others + f'''
+extern "C" void ours(msr::game::FrameDrawing* p{parameters}, uint32_t) {{
+    msr::game::g_frame_drawing = p;
+    msr::game::{call};
+    msr::game::g_frame_drawing = nullptr;
+}}''')
+
+
+def world(steps, camera=True, layer=True):
+    camera = Object("SceneCamera") if camera else None
+    layer = Object("SceneLayer", m_objects=Object("SteppedObjects", id=5), m_camera=camera) if layer else None
+    passes = [Object("ScenePass", m_steps=steps, m_layer=layer), *(Object("ScenePass", m_steps=1) for _ in range(4))]
+    return Object("FrameDrawing", m_scene=Object("Scene", m_passes=dict(data_=Pointers(passes), count_=5, room_=5, step_=10, grows_on_access_=1)))
+
+
+@of_world(0x0019B2E4, "let_world_move(moves)", ["u32"], ", bool moves")
+def let_world_move_0019B2E4(rng):
+    for moves, was in itertools.product((0, 1), (0, 1)):
+        yield Case(world(was), moves, 0)
+
+
+@of_world(0x00591684, "step_world(delta)", ["f32"], ", float delta")
+def step_world_00591684(rng):
+    for steps, camera, delta in itertools.product((0, 1), (0, 1), (0.0, 1 / 30, bits(0x7FC00000))):
+        yield Case(world(steps, camera), delta, 0)
+    yield Case(world(1, layer=False), 1 / 30, 0)
+
+
 # --- the settings it starts with ---
 MIXING = {"sources": ["src/game/graphics/fog.cpp"], "returns": "void"}
 FOG_GLUE = '#include "game/graphics/fog.h"\n'

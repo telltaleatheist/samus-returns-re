@@ -727,8 +727,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001151F8	108				unknown	none	no evidence			
 00115264	12	4	returns constant	692	samus	high	file 692: reads its variable 0078FC2C			
 00115270	124	20			unknown	none	no evidence	src/game/engine/game_modes.cpp	mode_new_IngameMode_00115270	
-001152EC	240	8			unknown	none	no evidence			
-001153DC	612	44			engine	weak	related code 0.64, strength 1.5: callers			
+001152EC	240	8			unknown	none	no evidence	src/game/engine/fades.cpp	fade_steps_001152EC	
+001153DC	612	44			engine	weak	related code 0.64, strength 1.5: callers	src/game/engine/fades.cpp	fade_is_made_001153DC	
 00115640	40	4			unknown	none	no evidence			
 00115668	12	4	returns constant	694	samus	high	file 694: reads its variable 0078FDC4			
 00115674	1216	28			samus	weak	related code 0.61, strength 2.3: neighbors, shared data			
@@ -1023,8 +1023,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001204E0	12	4	returns constant	461	enemies	high	file 461: reads its variable 00786DAC			
 001204EC	12	4	returns constant	715	world	high	file 715: reads its variable 00790ED0			
 001204F8	96				world	weak	related code 0.69, strength 1.0: neighbors			
-00120558	156	12			engine	weak	related code 0.69, strength 1.5: callers			
-001205F4	20	4			engine	weak	related code 0.74, strength 1.5: callers			
+00120558	156	12			engine	weak	related code 0.69, strength 1.5: callers	src/game/engine/fades.cpp	transition_steps_00120558	
+001205F4	20	4			engine	weak	related code 0.74, strength 1.5: callers	src/game/engine/fades.cpp	transition_is_made_001205F4	
 00120608	236	12			unknown	none	no evidence	src/game/script/script_host.cpp	script_calls	
 001206F4	4				unknown	none	no evidence			
 001206F8	4				engine	weak	related code 0.69, strength 1.5: callers			
@@ -1596,8 +1596,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0012BB44	112	4			unknown	none	no evidence			
 0012BBB4	12	4	returns constant	140	enemies	high	file 140: reads its variable 0077B898			
 0012BBC0	12	4	returns constant	127	samus	high	file 127: reads its variable 0077A5CC			
-0012BBCC	208	16			unknown	none	no evidence			
-0012BC9C	36	4			unknown	none	no evidence			
+0012BBCC	208	16			unknown	none	no evidence	src/game/engine/fades.cpp	menu_fade_steps_0012BBCC	
+0012BC9C	36	4			unknown	none	no evidence	src/game/engine/fades.h	game_new_0010DF68	
 0012BCC0	12	4	returns constant	686	samus	high	file 686: reads its variable 0078F79C			
 0012BCCC	12	4	returns constant	687	samus	high	file 687: reads its variable 0078F828			
 0012BCD8	80	8			unknown	none	no evidence			
@@ -1803,7 +1803,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0013D194	36	8			unknown	none	no evidence			
 0013D1B8	32	4			unknown	none	no evidence			
 0013D1D8	1116	76			unknown	none	no evidence			
-0013D634	68	8			unknown	none	no evidence			
+0013D634	68	8			unknown	none	no evidence	src/game/engine/fades.cpp	fade_is_made_001153DC	
 0013D678	20				unknown	none	no evidence	src/game/graphics/scene.cpp	set_only_seen_0013D678	
 0013D68C	12				unknown	none	no evidence			
 0013D698	52				unknown	none	no evidence			
@@ -1907,8 +1907,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00143368	100				lua	weak	related code 0.62, strength 1.5: callers, neighbors	src/game/engine/blackboard.cpp	has_section_00143368	
 001433CC	252				unknown	none	no evidence	src/game/engine/blackboard.cpp	clear_blackboard_001433CC	
 001434C8	272	8			lua	weak	related code 0.68, strength 2.0: callers			
-001435D8	196	16			unknown	none	no evidence			
-0014369C	304	52			unknown	none	no evidence			
+001435D8	196	16			unknown	none	no evidence	src/game/engine/fades.cpp	fade_in_begins_001435D8	
+0014369C	304	52			unknown	none	no evidence	src/game/engine/fades.cpp	fade_out_0014369C	
 001437CC	236	12		851	samus	high	file 851: reads its variable 00758AA4			
 001438B8	96	4			unknown	none	no evidence			
 00143918	328	56			unknown	none	no evidence			
@@ -2141,7 +2141,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00154F18	132				unknown	none	no evidence			
 00154F9C	84				unknown	none	no evidence			
 00154FF0	108				unknown	none	no evidence			
-0015505C	240	20			unknown	none	no evidence			
+0015505C	240	20			unknown	none	no evidence	src/game/engine/fades.cpp	fade_rectangle_starts_0015505C	
 0015514C	668	48			unknown	none	no evidence			
 001553E8	108				unknown	none	no evidence			
 00155454	56				unknown	none	no evidence			
@@ -2290,7 +2290,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0015C400	16				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
 0015C410	504	20		24	world	high	file 24: reads its variable 0077095C			
 0015C608	752	12			unknown	none	no evidence			
-0015C8F8	132	8			unknown	none	no evidence			
+0015C8F8	132	8			unknown	none	no evidence	src/game/engine/fades.cpp	fade_in_0015C8F8	
 0015C97C	508	52		851	samus	high	file 851: reads its variable 00798FA4			
 0015CB78	80	12			samus	weak	related code 0.69, strength 1.0: neighbors			
 0015CBC8	196				unknown	none	no evidence			
@@ -3038,7 +3038,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00199138	32				unknown	none	no evidence			
 00199158	160	8			unknown	none	no evidence			
 001991F8	36				world	weak	related code 0.79, strength 1.4: callers			0019921C
-0019921C	148	8			unknown	none	no evidence			
+0019921C	148	8			unknown	none	no evidence	src/game/engine/fades.cpp	fade_rectangle_starts_0015505C	
 001992B0	36				unknown	none	no evidence			
 001992D4	24				world	weak	related code 0.63, strength 1.1: callers			
 001992EC	8				unknown	none	no evidence			001992F4
@@ -3081,7 +3081,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0019B1B4	140				unknown	none	no evidence			
 0019B240	60				gui	weak	related code 0.66, strength 1.6: callers			
 0019B27C	104				unknown	none	no evidence			
-0019B2E4	60				unknown	none	no evidence			
+0019B2E4	60				unknown	none	no evidence	src/game/graphics/frame_drawing.cpp	let_world_move_0019B2E4	
 0019B320	16				unknown	none	no evidence			
 0019B330	16				unknown	none	no evidence			
 0019B340	16	4			unknown	none	no evidence			
@@ -3559,7 +3559,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B8120	196				world	weak	related code 1.00, strength 1.5: callers			
 001B81E4	1344	20			world	weak	related code 0.90, strength 1.5: callers			
 001B8724	164	8			unknown	none	no evidence			
-001B87C8	168	8			unknown	none	no evidence			
+001B87C8	168	8			unknown	none	no evidence	src/game/engine/fades.cpp	fade_rectangle_starts_0015505C	
 001B8870	240	16			unknown	none	no evidence			
 001B8960	340	64			graphics-engine	weak	related code 0.62, strength 0.8: neighbors, callees			
 001B8AB4	40	4			graphics-engine	weak	related code 0.69, strength 1.0: neighbors			
@@ -5114,7 +5114,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00221678	44	4			lua	high	in the script function table 006C6BE8	src/game/script/delayed_calls.cpp	script_calls	
 002216A4	108	8			lua	high	in the script function table 006C6BE8	src/game/script/script_host.cpp	script_calls	
 00221710	140	16			lua	high	in the script function table 006C6BE8			
-0022179C	112	20			lua	high	in the script function table 006C6BE8			
+0022179C	112	20			lua	high	in the script function table 006C6BE8	src/game/script/fade_calls.cpp	script_fade_in_0022179C	
 0022180C	56	48			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c		
 00221844	112	24			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts	
 002218B4	132	8			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
@@ -5138,7 +5138,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0022239C	140				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
 00222428	808				lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/ldump.c	lua_scripts lua_shipped lua_suite	
 00222750	128	12			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp add_husk	script_calls	
-002227D0	108	16			lua	high	in the script function table 006C6BE8			
+002227D0	108	16			lua	high	in the script function table 006C6BE8	src/game/script/fade_calls.cpp	script_fade_out_002227D0	
 0022283C	92	4			lua	high	in the script function table 006C6BE8			
 00222898	112	12			lua	high	in the script function table 006C6BE8			
 00222908	200	16			lua	high	in the script function table 006C6BE8			
@@ -5198,7 +5198,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00224B30	88	8			lua	high	in the script function table 006C6BE8	src/game/script/delayed_calls.cpp	script_calls	
 00224B88	32	4			lua	high	in the script function table 006C6BE8			
 00224BA8	40	4			lua	high	in the script function table 006C6BE8			
-00224BD0	64	8			lua	high	in the script function table 006C6BE8			
+00224BD0	64	8			lua	high	in the script function table 006C6BE8	src/game/script/fade_calls.cpp	script_fade_out_behind_menus_00224BD0	
 00224C10	116	20			lua	high	in the script function table 006C6BE8			
 00224C84	144	12			lua	high	in the script function table 006C6BE8			
 00224D14	48	4			lua	high	in the script function table 006C6BE8			
@@ -5257,7 +5257,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00227958	88	8			lua	high	in the script function table 006C6BE8			
 002279B0	1220	20			lua	high	in the script function table 006C6BE8			
 00227E74	664	44			lua	high	in the script function table 006C6BE8			
-0022810C	56	8			lua	high	in the script function table 006C6BE8			
+0022810C	56	8			lua	high	in the script function table 006C6BE8	src/game/script/fade_calls.cpp	script_is_in_fade_out_0022810C	
 00228144	120	12			lua	high	in the script function table 006C6BE8			
 002281BC	128	12			lua	high	in the script function table 006C6BE8			
 0022823C	92	8			lua	high	in the script function table 006C6BE8			
@@ -5450,7 +5450,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023036C	108	12			lua	high	in the script function table 006C6BE8			
 002303D8	324	32			lua	high	in the script function table 006C6BE8			
 0023051C	64	4			lua	high	in the script function table 006C6BE8			
-0023055C	92	20			lua	high	in the script function table 006C6BE8			
+0023055C	92	20			lua	high	in the script function table 006C6BE8	src/game/script/fade_calls.cpp	script_transition_fade_in_0023055C	
 002305B8	88	12			lua	high	in the script function table 006C6BE8			
 00230610	1128	4			unknown	none	no evidence			
 00230A78	8				lua	high	in the script function table 006C80A8	src/game/script/natives_blackboards.cpp	script_calls	
@@ -5506,7 +5506,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002331FC	340	32			lua	high	in the script function table 006C6BE8			
 00233350	480	52			lua	high	in the script function table 006C6BE8			
 00233530	48	8			lua	high	in the script function table 006C6BE8			
-00233560	100	16			lua	high	in the script function table 006C6BE8			
+00233560	100	16			lua	high	in the script function table 006C6BE8	src/game/script/fade_calls.cpp	script_transition_fade_out_00233560	
 002335C4	52	4			lua	high	in the script function table 006C80A8			
 002335F8	8				lua	high	in the script function table 006C80F0	src/game/script/natives_blackboards.cpp	script_calls	
 00233600	96	20			lua	likely	related code 1.00, strength 2.0: neighbors			
@@ -5527,7 +5527,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00233FC4	116	12			lua	high	in the script function table 006C6BE8			
 00234038	48	4			lua	high	in the script function table 006C6BE8			
 00234068	16	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
-00234078	64	8			lua	high	in the script function table 006C6BE8			
+00234078	64	8			lua	high	in the script function table 006C6BE8	src/game/script/fade_calls.cpp	script_step_first_fade_00234078	
 002340B8	116	12			lua	high	in the script function table 006C6BE8			
 0023412C	336	36			lua	high	in the script function table 006C6BE8			
 0023427C	132	12			lua	high	in the script function table 006C6BE8			
@@ -5897,7 +5897,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002457EC	84	8			lua	high	in the script function table 006C6BE8			
 00245840	52	4			lua	high	in the script function table 006C6B3C			
 00245874	116	12			lua	high	in the script function table 006C6BE8			
-002458E8	56	8			lua	high	in the script function table 006C6BE8			
+002458E8	56	8			lua	high	in the script function table 006C6BE8	src/game/script/fade_calls.cpp	script_set_scenario_fade_in_time_002458E8	
 00245920	48	8			lua	high	in the script function table 006C6BE8			
 00245950	52				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltablib.c	lua_scripts lua_suite	
 00245984	152	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltablib.c	lua_scripts	
@@ -6129,7 +6129,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00251C20	100	24			lua	weak	related code 0.88, strength 1.5: callers			
 00251C84	608	104			gui	weak	related code 0.80, strength 2.5: callees, neighbors			
 00251EE4	180	8			unknown	none	no evidence			
-00251F98	44	4			unknown	none	no evidence			
+00251F98	44	4			unknown	none	no evidence	src/game/engine/fades.cpp	fade_in_is_dropped_00251F98	
 00251FC4	76	4			unknown	none	no evidence	src/game/script/delayed_calls.cpp	script_calls	
 00252010	24	4			lua	weak	related code 0.75, strength 1.5: callers			
 00252028	60	8			samus	weak	related code 1.00, strength 1.0: neighbors	src/game/script/delayed_calls.cpp	script_calls	
@@ -6477,7 +6477,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0027085C	148				bosses	weak	related code 0.60, strength 1.5: callers			
 002708F0	56				lua	weak	related code 1.00, strength 1.5: callers			00270928
 00270928	392	16			unknown	none	no evidence			
-00270AB0	396	28			unknown	none	no evidence			
+00270AB0	396	28			unknown	none	no evidence	src/game/engine/menu_modes.cpp	game_fade_sound_for_menu_00270AB0	
 00270C3C	36				unknown	none	no evidence			
 00270C60	88	4			unknown	none	no evidence			
 00270CB8	92	36			unknown	none	no evidence			
@@ -6494,7 +6494,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00271608	96				lua	weak	related code 1.00, strength 1.5: callers			
 00271668	92				lua	weak	related code 1.00, strength 1.5: callers			
 002716C4	96	4			unknown	none	no evidence			
-00271724	120	8			samus	weak	related code 0.72, strength 1.6: shared data, callees			
+00271724	120	8			samus	weak	related code 0.72, strength 1.6: shared data, callees	src/game/engine/menu_modes.cpp	game_show_phase_displacement_00271724	
 0027179C	352	36			unknown	none	no evidence			
 002718FC	152				unknown	none	no evidence			
 00271994	100				lua	weak	related code 0.86, strength 1.5: callers			
@@ -6540,12 +6540,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00273790	8				unknown	none	no evidence	src/game/engine/game_modes.cpp		
 00273798	4				gui	weak	related code 0.75, strength 1.0: neighbors			
 0027379C	68	12			gui	likely	related code 0.91, strength 2.6: callers			
-002737E0	104	36			gui	weak	related code 1.00, strength 1.0: neighbors			
+002737E0	104	36			gui	weak	related code 1.00, strength 1.0: neighbors	src/game/engine/menu_modes.cpp	menu_give_back_game_MapMenuMode_002737E0	
 00273848	8				unknown	none	no evidence			
 00273850	8				unknown	none	no evidence	src/game/engine/game_modes.cpp		
-00273858	308	56			unknown	none	no evidence			
-0027398C	228	40			unknown	none	no evidence			
-00273A70	712	88			unknown	none	no evidence			
+00273858	308	56			unknown	none	no evidence	src/game/engine/menu_modes.cpp	menu_step_MapMenuMode_00273858	
+0027398C	228	40			unknown	none	no evidence	src/game/engine/menu_modes.cpp	menu_enter_MapMenuMode_0027398C	
+00273A70	712	88			unknown	none	no evidence	src/game/engine/menu_modes.cpp	menu_leave_MapMenuMode_00273A70	
 00273D38	8				unknown	none	no evidence	src/game/engine/game_modes.cpp		
 00273D40	36	4			bosses	weak	related code 1.00, strength 1.0: neighbors			
 00273D64	76	4	create	529	bosses	high	class 0078975C: create			
@@ -8409,12 +8409,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002D7060	4				samus	weak	related code 1.00, strength 1.0: neighbors			
 002D7064	8				unknown	none	no evidence	src/game/engine/game_modes.cpp		
 002D706C	4				unknown	none	no evidence			
-002D7070	116	36			unknown	none	no evidence			
+002D7070	116	36			unknown	none	no evidence	src/game/engine/menu_modes.cpp	menu_give_back_game_IngameMenuMode_002D7070	
 002D70E4	8				lua	weak	related code 0.88, strength 1.5: callers			
 002D70EC	8				unknown	none	no evidence	src/game/engine/game_modes.cpp		
-002D70F4	404	60			unknown	none	no evidence			
-002D7288	232	36			unknown	none	no evidence			
-002D7370	652	84			unknown	none	no evidence			
+002D70F4	404	60			unknown	none	no evidence	src/game/engine/menu_modes.cpp	menu_step_IngameMenuMode_002D70F4	
+002D7288	232	36			unknown	none	no evidence	src/game/engine/menu_modes.cpp	menu_enter_IngameMenuMode_002D7288	
+002D7370	652	84			unknown	none	no evidence	src/game/engine/menu_modes.cpp	menu_leave_IngameMenuMode_002D7370	
 002D75FC	8				unknown	none	no evidence	src/game/engine/game_modes.cpp		
 002D7604	36	4			samus	weak	related code 1.00, strength 1.0: neighbors			
 002D7628	8			706	samus	high	class 00790890: vtable			
@@ -10051,7 +10051,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00335BF4	380			846	world	high	file 846: between 00335B3C and 00335D80			
 00335D70	16			846	world	high	file 846: between 00335B3C and 00335D80			
 00335D80	456	12		846	world	high	file 846: reads its variable 00758188	src/game/world/husks.cpp add_husk	script_calls	
-00335F48	68	8			unknown	none	no evidence			
+00335F48	68	8			unknown	none	no evidence	src/game/engine/fades.cpp	transition_starts_00335F48	
 00335F8C	236	12			lua	weak	related code 0.68, strength 1.5: callers	src/game/script/script_host.cpp	script_calls	
 00336078	216	4			unknown	none	no evidence	src/game/script/script_host.cpp	script_calls	
 00336150	136	4			unknown	none	no evidence			
@@ -17596,9 +17596,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0057E9A0	92	8			unknown	none	no evidence			
 0057E9FC	108				unknown	none	no evidence			
 0057EA68	8				unknown	none	no evidence			
-0057EA70	108	8			unknown	none	no evidence			
+0057EA70	108	8			unknown	none	no evidence	src/game/engine/fades.cpp	fade_is_made_001153DC	
 0057EADC	8				unknown	none	no evidence			
-0057EAE4	372	12			unknown	none	no evidence			
+0057EAE4	372	12			unknown	none	no evidence	src/game/engine/fades.cpp	fade_rectangle_steps_0057EAE4	
 0057EC58	88				unknown	none	no evidence			
 0057ECB0	112	8			unknown	none	no evidence			
 0057ED20	108				gui	likely	related code 1.00, strength 2.1: callers, neighbors			
@@ -17972,7 +17972,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005915E8	20				unknown	none	no evidence			
 005915FC	112	12			graphics-engine	weak	related code 1.00, strength 1.2: shared data, neighbors	src/game/graphics/item_pools.cpp		
 0059166C	24				lua	weak	related code 0.88, strength 1.5: callers			
-00591684	68				unknown	none	no evidence			
+00591684	68				unknown	none	no evidence	src/game/graphics/frame_drawing.cpp	step_world_00591684	
 005916C8	100				gui	weak	related code 1.00, strength 1.8: callers			
 0059172C	16				gui	weak	related code 1.00, strength 1.8: callers			
 0059173C	40				unknown	none	no evidence			
@@ -18089,7 +18089,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00594918	368	16		127	samus	high	class 0077A5CC: constructor			
 00594A88	16			127	samus	high	class 0077A5CC: vtable			
 00594A98	252	12		127	samus	high	class 0077A5CC: vtable			
-00594B94	212	44			unknown	none	no evidence			
+00594B94	212	44			unknown	none	no evidence	src/game/engine/fades.cpp	menu_fades_out_00594B94	
 00594C68	4		fields	686	samus	high	class 0078F79C: fields			
 00594C6C	676	24		690	samus	high	file 690: reads its variable 0078FAC4			
 00594F10	24	4		686	samus	high	class 0078F79C: constructor			

@@ -68,6 +68,7 @@ def library(name, sources, glue, table=""):
     for i, source in enumerate(parts):
         made, found = folder / f"{i}.o", folder / f"{i}.d"
         seeing = ["-fno-access-control", "-Wno-invalid-offsetof"] if table and i == 0 else []
+        seeing += ["-I", "extern/lua-5.1.4/src"] if source.startswith("src/game/script/") else []
         done = subprocess.run([*command, *seeing, "-c", source, "-o", made, "-MMD", "-MF", found], cwd=ROOT, capture_output=True, text=True)
         if done.returncode:
             raise RuntimeError(f"{source} doesn't compile:\n{done.stderr[-3000:]}")

@@ -46,6 +46,7 @@ GameObject::~GameObject() {
     s_modes.clear();
     s_blackboard_sections.clear();
     delete m_slow_end_values;
+    delete m_transition_fade;
 }
 
 // A scenario given twice is there twice.
@@ -62,8 +63,9 @@ void GameObject::start() {
     read_item_drops();
     load_item_drop_models();
     m_speed_easing.start(m_speed, m_speed, 0.0f, StringId());
-    black_out();
-    make_transition_fade();
+    const float black[3] = {};
+    m_first_fade.fade_out(0.0f, 0.25f, black, true);
+    m_transition_fade = new TransitionFade;
 
     const auto add = [this](GameMode* mode) {
         add_mode(mode);
@@ -226,10 +228,12 @@ void GameObject::step(float delta) {
     if (m_free_camera_stops_time)
         delta = m_free_camera_step;
     if (m_menu_fades_sound && !m_sound_is_paused) {
-        const float volume = menu_sound_volume();
+        const float volume = sound_volume(kSoundGroup0);
         if (volume - kNearly <= 0.0f && volume + kNearly >= 0.0f) {
             m_sound_is_paused = true;
-            pause_sounds_for_menu();
+            pause_sounds(true);
+            pause_sound_group(kSoundGroup5);
+            set_sound_volume(kSoundGroup0, 1.0f, 0.0f);
         }
     }
     if (cutscene_is_loading()) {
@@ -261,7 +265,7 @@ void GameObject::step(float delta) {
         else if (!menus_hide_pause_text())
             draw_pause_text();
         step_menus(delta);
-        step_second_fade(delta);
+        m_second_fade.step(delta);
     } else {
         m_game_time = canonical(m_game_time + delta);
         step_1218EC(delta);
@@ -280,10 +284,11 @@ void GameObject::step(float delta) {
         if (m_mode)
             m_mode->step(delta);
         step_menus(delta);
-        step_first_fade(delta);
-        step_second_fade(delta);
-        step_menu_fade(delta);
-        step_transition_fade(delta);
+        m_first_fade.step(delta);
+        m_second_fade.step(delta);
+        m_menu_fade.step(delta);
+        if (m_transition_fade)
+            m_transition_fade->step(delta);
     }
 
     step_11483C(delta);

@@ -82,6 +82,7 @@ def game_step_0010C688(rng):
                                                  (0.0, 0.001, 0.0011, -0.001, -0.0011, 1.0, bits(0x7FC00000))):
         yield Case(game(m_menu_fades_sound=asked, m_sound_is_paused=done), delta, None, None, None, None,
                    answers={"menu_sound_volume": [of(volume)]})
+    yield Case(game(m_transition_fade=None), delta, None, None, None, None)
     # a scenario asked for
     for name, once, m59, m70, fits in itertools.product(
             ("INGAME", "MAINMENU", "CREDITS", "CUTSCENE", "INGAME_MENU", "ingame"), *[(0, 1)] * 4):
@@ -233,21 +234,30 @@ def message_array(calls):
 
 NOT_KEPT = {a: keeps for a in (0x12D8BC, 0x1C310C, 0x115B40, 0x1337E8, 0x15AEA8, 0x16E9C8, 0x16E950, 0x12CF3C, 0x134A50,
                                0x13C7BC, 0x16EA10,
-                               0x12DA2C, 0x12BC9C, 0x1153DC, 0x12195C, 0x1215BC, 0x180C6C, 0x125844, 0x115674)}
+                               0x12DA2C, 0x12195C, 0x1215BC, 0x180C6C, 0x125844, 0x115674)}
 
 
-@tested(0x0010DF68, {**NOT_KEPT, 0x2FDF80: message_array}, "new (g) GameObject;", takes=("pointer",), heap=LooseHeap,
+def make_fade(calls):
+    """What 0x001153DC leaves, but for the rectangle, which its own test compares."""
+    calls.note(f"make_fade {calls.reg('r1') - (1 << 32 if calls.reg('r1') >> 31 else 0)} {calls.reg('r2')}")
+    at = calls.reg("r0")
+    for offset, value in ((0, bytes(6)), (8, bytes(0x1C)), (0x24, b"\1")):
+        calls.uc.mem_write(at + offset, value)
+    return at
+
+
+@tested(0x0010DF68, {**NOT_KEPT, 0x1153DC: make_fade, 0x2FDF80: message_array}, "new (g) GameObject;", takes=("pointer",), heap=LooseHeap,
         before=None)
 def game_new_0010DF68(rng):
     # What the original doesn't set, ours starts at 0 (docs/fixes.md).
     yield Case(Object("GameObject", m_unload=0, m_unload_packs=0, m_speed_easing=dict(m_last=0.0), m_sound_is_paused=0,
-                      m_volume_before=0.0), *NONE, last=True)
+                      m_volume_before=0.0, m_menu_fade=dict(m_is_out=0)), *NONE, last=True)
 
 
-def black_out(calls):
-    calls.expect("fade", (calls.reg("r0"), calls.reg("s0"), calls.reg("s1")), (calls.object + 0x75C, 0, 0x3E800000))
-    calls.expect("color", [calls.word(calls.reg("r1") + 4 * i) for i in range(3)], [0, 0, 0])
-    calls.note("black_out")
+def fade_out(calls):
+    which = {0x75C: "first", 0x78C: "second"}[calls.reg("r0") - calls.object]
+    color = " ".join(f"{calls.word(calls.reg('r1') + 4 * i):08X}" for i in range(3))
+    calls.note(f"fade_out_{which} {calls.reg('s0'):08X} {calls.reg('s1'):08X} {color} {calls.reg('r2')}")
 
 
 SCRIPTS = "init scenario camerafxpresets cutscenes husks enemies sound".split()
@@ -275,7 +285,7 @@ def modes_added(calls, _case):
 START = {
     0x11F844: ("void read_language_texts()", ""), 0x11E3E0: (None, ""), 0x133C60: (None, ""),
     0x11E314: ("void read_item_drops()", ""),
-    0x12355C: ("void load_item_drop_models()", ""), 0x14369C: black_out, 0x1205F4: ("void make_transition_fade()", ""),
+    0x12355C: ("void load_item_drop_models()", ""), 0x14369C: fade_out,
     0x134F7C: start_script, 0x122150: listener,
     0x12BA70: ("void give_renderer_its_callbacks()", "r1=0x1143F4"), 0x13FDA8: (None, "r1=0x114434"),
     0x13389C: keeps, 0x140934: (None, ""),

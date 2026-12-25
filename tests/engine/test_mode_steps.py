@@ -48,11 +48,17 @@ GameObject* g_game;
 bool scenario_is_loading() { return tested->m_scenario_is_loading; }
 bool menus_pause_game() { return given("menus_pause_game") != 0; }
 void choose_mode_sounds(int32_t) {}
-void show_main_layer(bool) {}
+void let_world_move(bool) {}
 bool free_camera_has_controls() { return false; }
 void skip_cutscene() {}
 bool cutscene_is_playing() { return false; }
 void call_59CD00() {}
+void IngameMenuMode::step(float) {}                              // in a file of their own, test_menu_modes.py
+void IngameMenuMode::enter(const String&) {}
+void IngameMenuMode::leave(const String&) {}
+void MapMenuMode::step(float) {}
+void MapMenuMode::enter(const String&) {}
+void MapMenuMode::leave(const String&) {}
 }
 extern "C" void ours(game::GameMode* mode, float delta, const game::GameObject* object) {
     tested = object;
@@ -74,7 +80,6 @@ def steps(address, kind, **members):
 
 steps(0x002513FC, "IngameMode", m_paused=(0, 1))
 steps(0x002AEFBC, "MainMenuMode")
-steps(0x002D70F4, "IngameMenuMode")
 steps(0x002A68DC, "CutsceneMode", m_paused=(0, 1))
 steps(0x00262E98, "CreditsMode")
 steps(0x002729B4, "LoadingMode", m_paused=(0, 1))

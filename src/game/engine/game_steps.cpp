@@ -5,8 +5,6 @@ namespace msr::game {
 void read_language_texts() {}
 void read_item_drops() {}
 void load_item_drop_models() {}
-void black_out() {}
-void make_transition_fade() {}
 void give_renderer_its_callbacks() {}
 void load_player_pack() {}
 void unload_all(unsigned) {}
@@ -14,8 +12,6 @@ void end_cutscenes() {}
 void end_item_drops() {}
 void close_menus() {}
 void drop_entities() {}
-float menu_sound_volume() { return 1.0f; }
-void pause_sounds_for_menu() {}
 bool cutscene_is_loading() { return false; }
 void step_cutscenes(float) {}
 void load_cutscenes_asked_for() {}
@@ -27,10 +23,6 @@ void step_free_camera(float) {}
 bool menus_hide_pause_text() { return false; }
 void draw_pause_text() {}
 void step_menus(float) {}
-void step_first_fade(float) {}
-void step_second_fade(float) {}
-void step_menu_fade(float) {}
-void step_transition_fade(float) {}
 void step_1218EC(float) {}
 void step_1255F8(float) {}
 void step_1211E8(float) {}
@@ -44,12 +36,33 @@ void load_scenario(const ScenarioRequest&) {}
 void add_and_delete_entities() {}
 void step_save_thread(float) {}
 void finish_save_or_load() {}
+float sound_volume(SoundGroup) { return 1.0f; }
+void set_sound_volume(SoundGroup, float, float) {}
+void pause_sound_group(SoundGroup) {}
+void resume_sound_group(SoundGroup) {}
+void pause_sounds(bool) {}
+void set_music_volume(float) {}
+void let_music_volume_change() {}
+const Texture* fade_texture() { return nullptr; }
+void show_on_top_screen(FadeRectangle&) {}
+void stop_showing(FadeRectangle&) {}
+bool cutscene_holds_fades() { return false; }
+void hold_player_input(float) {}
+void set_picture_color(const FadeColor&) {}
+void reset_picture_colors() {}
+void tell_player_of_transition(float) {}
+bool transition_camera_is_there() { return false; }
 void tell_player_mode_changed(const String&, const String&) {}
 void choose_mode_sounds(int32_t) {}
-void show_main_layer(bool) {}
 bool menus_pause_game() { return false; }
 void skip_cutscene() {}
 void call_59CD00() {}
+void set_menu_blur(float) {}
+void tell_renderer_of_menu(bool) {}
+void call_449AE0() {}
+bool time_is_displaced() { return false; }
+void show_displaced_time(bool) {}
+void close_debug_menu() {}
 void tell_renderer_speed_is_kept() {}
 
 }  // namespace msr::game

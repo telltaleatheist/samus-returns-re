@@ -4,17 +4,17 @@
 #pragma once
 
 #include "game/base/string.h"
+#include "game/engine/fades.h"
 
 namespace msr::game {
 
 struct ScenarioRequest;
+struct Texture;
 
 // The start and the end.
 void read_language_texts();                    // 0x0011F844
 void read_item_drops();                        // 0x0011E314
 void load_item_drop_models();                  // 0x0012355C
-void black_out();                              // 0x0014369C: the first fade to black, with a length of 0
-void make_transition_fade();                   // 0x001205F4, kept at +0x7B4
 void give_renderer_its_callbacks();            // 0x0012BA70 with 0x001143F4, and 0x0013FDA8 with 0x00114434
 void load_player_pack();                       // 0x0012F7F4
 void unload_all(unsigned what);                // 0x0010D144, with +0x310
@@ -24,8 +24,6 @@ void close_menus();                            // 0x0011F234
 void drop_entities();                          // 0x0014428C, 0x0013313C, 0x00130668
 
 // The step.
-float menu_sound_volume();                     // the sound player's +0x1D70
-void pause_sounds_for_menu();                  // 0x001274E8, 0x0013B028, 0x0013AF84
 bool cutscene_is_loading();                    // the byte +0x44 of the object at 0x00113CE8
 void step_cutscenes(float delta);              // 0x00120140
 void load_cutscenes_asked_for();               // 0x001496D4 for each text in +0x18AC, then the list is emptied
@@ -37,10 +35,6 @@ void step_free_camera(float delta);            // 0x0019B850
 bool menus_hide_pause_text();                  // 0x00126AEC
 void draw_pause_text();                        // 0x0012B860, "PAUSED"
 void step_menus(float delta);                  // 0x00126DE4
-void step_first_fade(float delta);             // 0x001152EC on +0x75C
-void step_second_fade(float delta);            // 0x001152EC on +0x78C
-void step_menu_fade(float delta);              // 0x0012BBCC on +0x744
-void step_transition_fade(float delta);        // 0x00120558 on +0x7B4, once it is made
 void step_1218EC(float delta);                 // on +0x13D0
 void step_1255F8(float delta);
 void step_1211E8(float delta);
@@ -55,13 +49,43 @@ void add_and_delete_entities();                // 0x00116338
 void step_save_thread(float delta);            // 0x0011FC88
 void finish_save_or_load();                    // 0x00116CB0
 
+// The sound player's groups: the volume of each, which can go to its new value over time, and holding them.
+enum SoundGroup : unsigned { kSoundGroup0 = 0, kSoundGroup5 = 5 };
+float sound_volume(SoundGroup group);          // the sound player's +0x1D70, a float for each: the volume now
+void set_sound_volume(SoundGroup group, float volume, float seconds);   // 0x0013AF84
+void pause_sound_group(SoundGroup group);      // 0x0013B028
+void resume_sound_group(SoundGroup group);     // 0x0051D434
+void pause_sounds(bool paused);                // 0x001274E8, with 1: the player's flag for all of one kind (?)
+void set_music_volume(float volume);           // 0x0013CF08, of the object at 0x0076F2C8, unless its +0x4ED is set
+void let_music_volume_change();                // clears that +0x4ED
+
+// The fades.
+const Texture* fade_texture();                                       // "gui/textures/white.bctex"
+void show_on_top_screen(FadeRectangle& rectangle);                   // 0x0019B1B4, layer 2
+void stop_showing(FadeRectangle& rectangle);
+bool cutscene_holds_fades();                   // the +0xC44 of the object at 0x0076F320, set while a cutscene is skipped (0x002ECAD4)
+void hold_player_input(float seconds);         // 0x00133BD8 with 0, on the +0x13C of the player at +0xFC
+void set_picture_color(const FadeColor& color);   // 0x00198D28 with 0, the first of the renderer's two: at rest 1, 0, 0, 1
+void reset_picture_colors();                   // 0x00175484: both to 0, 0, 0, 1
+void tell_player_of_transition(float seconds);   // 0x00592FB4 with 0, on the player at +0xFC
+bool transition_camera_is_there();             // 0x00144CE8, 0x001826E8: the camera's controller is of the class of 0x00185948
+
 // The change of mode, and the modes.
 void tell_player_mode_changed(const String& previous, const String& next);   // 0x00156B64, on the player at +0xFC
 void choose_mode_sounds(int32_t number);       // the sound manager's +0x34, then 0x00159934
-void show_main_layer(bool shown);              // 0x005E1160, 0x0019B2E4: only when it isn't so already
 bool menus_pause_game();                       // 0x0044A2FC
 void skip_cutscene();                          // 0x002ED658
 void call_59CD00();                            // 0x0059CD00, on the cutscene that plays, with 0x118
+void set_menu_blur(float strength);            // 0x0013D93C, "BLUR_LEVEL"
+void tell_renderer_of_menu(bool open);         // 0x0013CEE4: the renderer's +0x238
+void call_449AE0();                            // on the menu system: its +0xE28 to 0, +0xE30 to 1
+bool time_is_displaced();                      // 0x0070EBF8 isn't 1, and the player has a CPhaseDisplacementComponent
+void show_displaced_time(bool shown);          // 0x00403E9C on that component, with 1
+void close_debug_menu();                       // 0x001A4D30, then 0x004563F4 with 1
 void tell_renderer_speed_is_kept();            // the renderer's +0x20C, set to 1 at 0x0026BEE0
+
+// In graphics/frame_drawing.cpp, with the drawing's one object: the scene's first pass, which has the world.
+void let_world_move(bool moves);               // @ 0x0019B2E4 with pass 0: whether its objects step. They are drawn either way
+void step_world(float delta);                  // @ 0x00591684 with pass 0
 
 }  // namespace msr::game

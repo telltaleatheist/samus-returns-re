@@ -10,6 +10,7 @@
 #include "game/base/string_id.h"
 #include "game/engine/blackboard.h"
 #include "game/engine/easing.h"
+#include "game/engine/fades.h"
 #include "game/engine/game_modes.h"
 #include "game/input/input_listener.h"
 
@@ -19,7 +20,7 @@ struct SlowMotionValues;
 
 namespace msr::game {
 
-// FIX (A): what the original's constructor leaves unset (+0x310, +0x314, +0x36C, +0x1841, +0x1844) starts at 0.
+// FIX (A): what the original's constructor leaves unset (+0x310, +0x314, +0x36C, +0x74C, +0x1841, +0x1844) starts at 0.
 class GameObject {
  public:
     static constexpr uint32_t k3dsSize = 0x18C8;
@@ -50,6 +51,9 @@ class GameObject {
     void end_slow_motion();                                          // @ 0x00143A60
     void keep_speed();                                               // @ 0x0026BEE0: and goes on at full speed
     void give_back_speed();                                          // @ 0x0026CD94
+    // While a menu is open. Asking for what is so already does nothing. In menu_modes.cpp.
+    void fade_sound_for_menu(bool fades);                            // @ 0x00270AB0
+    void show_phase_displacement(bool shown);                        // @ 0x00271724, the look of slowed time, when it is slowed
 
     void add_blackboard_section(const StringId& scenario, const StringId& section);   // @ 0x0027155C
     // Each scenario's section in the blackboards. The original has two arrays at +0x728.
@@ -100,12 +104,12 @@ class GameObject {
     Blackboard m628;                           // +0x628
     Blackboard m6A8;                           // +0x6A8, emptied with the scenario
     // +0x728 not kept, 28 bytes: each scenario's blackboard section: s_blackboard_sections
-    // +0x744 not kept, 24 bytes: the fade behind the menus, 0x12BC9C
-    // +0x75C not kept, 40 bytes: the first screen fade, 0x1153DC
+    MenuFade m_menu_fade;                      // +0x744
+    ScreenFade m_first_fade{-25000, false};    // +0x75C
     float m784 = 0.0f;                         // +0x784
     float m_fade_in_seconds = -1.0f;           // +0x788, asked for by a script; -1: not
-    // +0x78C not kept, 40 bytes: the second screen fade, 0x1153DC
-    // +0x7B4 not kept, 4 bytes: the transition's fade, 0x1205F4
+    ScreenFade m_second_fade{-20000, true};    // +0x78C, the one that steps in a pause too
+    TransitionFade* m_transition_fade = nullptr;   // +0x7B4, made at the start
     bool m_transition_fades = true;            // +0x7B8
     bool m_ai_is_on = true;                    // +0x7B9
     // +0x7BC not kept, 24 bytes: a list of texts, 0x1445DC
