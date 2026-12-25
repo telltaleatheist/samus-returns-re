@@ -20,13 +20,17 @@ from entities import GAME, PARTS, actors, byte, call, files, hexed, name_at, put
 FRAME, SHARED, OUT = 0x76F360, 0x6CBC30, files.out
 CONTROLLERS = ["METROID", "PUREFOLLOW", "ADN", "FREECAMERA", "ANIMATED", "RIDLEYPRESETCHANGE", "SYNCRONIZEDBLOCK", "MELEE", "MANICMINERBOTSTUN", "QUEENGRAPPLE",
                "BOSS", "death"]
+SHARED_ONES = [name for name in CONTROLLERS if name != "ANIMATED"]   # it has its own functions here, so camera_files.py plays it
 NUMBERS = {"default_interp": 0xE4, "interp_change": 0xF0, "other_interp": 0xF4, "other_for": 0xF8, "on_for": 0xC74, "field": 0xCC, "roll": 0xD0, "depth": 0x34, "farthest": 0xD8,
            "wait": 0xC84}
 FLAGS = {"free": 0xFC, "ignores": 0xC70}
+KEPT = set()   # controllers that keep their own functions
 at = {}
 
 def into_pass():
     """0x19B1B4, which actor_files.py leaves out for the effects: of what it does only the mark."""
+    if not files.arg(1):
+        return 0
     marks = files.arg(1) + 4
     put(marks, word(marks) & 0xFFFF0FFF | (files.arg(2) & 0xF) << 12)
     return 1
@@ -106,7 +110,9 @@ def make(name):
         if name_at(word(part + 0x28) + 8) == "CAMERA":
             at["part"] = part
     at["controllers"] = dict(by_name())
-    for controller in at["controllers"].values():
+    for name, controller in at["controllers"].items():
+        if name in KEPT:
+            continue
         table = files.allocate(0x74)
         uc.mem_write(table, bytes(uc.mem_read(SHARED, 0x74)))
         put(table + 8, word(word(controller) + 8))
@@ -199,10 +205,10 @@ def a_run(rng):
     yield ("fresh",)
     yield "make", "MainCamera"
     yield "make", "MainCamera"
-    few = rng.sample(CONTROLLERS, 4)
+    few = rng.sample(SHARED_ONES, 4)
     draws = {
         "step": lambda: (rng.choice((f"{bits(1 / 30):08x}", f"{bits(1 / 60):08x}", number(0, 0.4), number(0, 3), "00000000")),),
-        "play": lambda: (rng.choice((*few, *few, rng.choice(CONTROLLERS), "NOBODY")), rng.choice("01")),
+        "play": lambda: (rng.choice((*few, *few, rng.choice(SHARED_ONES), "NOBODY")), rng.choice("01")),
         "want": lambda: (rng.choice(few), *place(), *way()),
         "put": place, "turn": way, "first": tuple,
         "show": lambda: (rng.choice(few), rng.choice("01"), ",".join(place()), ",".join(way()), number(20, 90), rng.choice((number(0.5, 20), "bf800000")), *rng.choices("01", k=3)),

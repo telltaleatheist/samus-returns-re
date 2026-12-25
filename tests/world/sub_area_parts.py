@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Entering a level's sub-areas and turning their parts on and off, ours (src/game/world/sub_area_parts.cpp) against the original's (0x145920 with 0x15E3BC,
-0x18260C and 0x147FAC): what the level is asked to do, in which order, and what each sub-area then says is on.
+0x18260C, 0x147FAC and 0x1A6D74): what the level is asked to do, in which order, and what each sub-area then says is on.
 
 The files are made up, as in sub_areas.py. What the level does is said, not done; every third time a group isn't turned yet and is asked for again.
 Of a crossing from one sub-area to another only that it begins is compared. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
@@ -109,6 +109,10 @@ def original(commands):
             put(guest.ARGUMENTS + 0x40, a)
             put(guest.STACK_TOP - 64, 0)
             guest.call(0x18260C, state, guest.ARGUMENTS + 0x40, b, c)
+        first = next(s for s in range(word(STATES), state + 1, 0x2C) if word(word(word(s)) + 0x10) == word(word(word(state)) + 0x10))
+        if what == "hold" and (b or first == word(MANAGER + 0x138)):   # of two with one name it finds the first
+            put(guest.ARGUMENTS + 0x40, a)
+            guest.call(0x1A6D74, MANAGER, word(state), guest.ARGUMENTS + 0x40, b)
         if what == "keep":
             put(state + 0x24, a)
         setups = rows(word(state) + 4, SETUPS)
@@ -125,12 +129,15 @@ def original(commands):
 
 
 def wanted(rng, count):
-    yield "enter", rng.randrange(count), 0, 0, 0
+    """Only the sub-area that was entered is let go of: of another, what both have would stay on, which isn't ported."""
+    now = rng.randrange(count)
+    yield "enter", now, 0, 0, 0
     for _ in range(60):
         which, on = rng.randrange(count), rng.randrange(2)
-        what = rng.choices(("turn", "all", "keep", "enter", "blank", "lost"), (60, 8, 12, 8, 2, 1))[0]
+        what = rng.choices(("turn", "all", "keep", "enter", "blank", "lost", "hold"), (60, 8, 12, 8, 2, 1, 14))[0]
+        now = which if what == "enter" else now
         yield {"turn": (what, which, rng.randrange(8), on, int(rng.random() < 0.3)), "all": (what, which, rng.randrange(256), on, int(rng.random() < 0.3)),
-               "keep": (what, which, rng.choice((0, 0, 0x55, 0xFF)), 0, 0), "enter": (what, which, int(rng.random() < 0.3), 0, 0)}.get(what, (what, which, 0, 0, 0))
+               "hold": (what, which if on else now, rng.choice((0xFF, 0xFF, rng.randrange(256))), on, 0), "keep": (what, which, rng.choice((0, 0, 0x55, 0xFF)), 0, 0), "enter": (what, which, int(rng.random() < 0.3), 0, 0)}.get(what, (what, which, 0, 0, 0))
 
 
 def main():

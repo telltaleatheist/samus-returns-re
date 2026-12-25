@@ -80,7 +80,7 @@ struct SubAreaState {
     StringId m_lights;                           // +0x18
     StringId m_area_actors;                      // +0x1C
     StringId m_setup_actors;                     // +0x20
-    uint32_t m_kept = 0;                         // +0x24, a bit for each part that stays as it is; nothing ported sets one
+    uint32_t m_kept = 0;                         // +0x24, a bit for each part that stays as it is
     uint32_t m_is_on = 0;                        // +0x28, a bit for each part
 };
 
@@ -114,6 +114,11 @@ class SubAreas {
     // Into a sub-area from nowhere: its look and all its parts are turned on, and the scripts are told. From another one it is a crossing, which isn't
     // ported. again: also when it is there already. @ 0x00145920
     void enter(SubAreaState& state, bool again);
+
+    // Those parts of that sub-area stay as they are from now on, or no longer: then those of the one that is entered are turned on again, and
+    // any other's off. Nothing when there is none of that name. @ 0x001A6D74, without a crossing, and without
+    // what of another stays on because the one that is entered has it too
+    void keep(const StringId& area, uint32_t parts, bool kept);
 
     const SubAreaState* now() const { return m_now; }             // null until one is entered
     SubAreaState* begin() { return m_states.begin(); }

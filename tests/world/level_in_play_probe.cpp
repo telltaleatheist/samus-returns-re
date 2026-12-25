@@ -10,9 +10,12 @@
 #include <string>
 
 #include "app/run_game.h"
+#include "game/camera/animated_camera.h"
+#include "game/camera/camera_component.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/file/pack_manager.h"
+#include "game/graphics/camera_animation.h"
 #include "game/reflection/class.h"
 #include "game/script/report.h"
 #include "game/tunables/balance_file.h"
@@ -70,7 +73,12 @@ void at_step(uint32_t frame) {
         const Counts is = count();
         std::printf("%u of %u actors in play, %u of them in the list of those that step, %u of their %u parts stepped in the last %u frames, %u colliders in the space\n",
                     is.in_play, is.made, is.stepped, is.parts_on_time, is.parts, kFrames - 1 - kLook, g_level_shapes ? unsigned(g_level_shapes->m_space.m_colliders.size()) : 0u);
-        passed = stopped ? !game_entities().m_scenario : level.empty() ? is.made == 4 && is.in_play == 4 && is.stepped == 4 && is.parts_on_time : is.in_play > 0;
+        const CCameraComponent* const camera = game_camera(game_entities());
+        const auto* const mover = camera ? dynamic_cast<const CAnimatedCameraCtrl*>(camera->first()) : nullptr;
+        const bool moved = mover && mover->m_animation && mover->m_state == CAnimatedCameraCtrl::kPlaying;
+        std::printf("the camera is %s\n", moved ? "moved by a file" : "not moved by a file");
+        if (moved) std::printf("  %.2f of %.2f seconds\n", double(mover->m_file_time), double(mover->m_animation->m_seconds));
+        passed = stopped ? !game_entities().m_scenario : level.empty() ? is.made == 4 && is.in_play == 4 && is.stepped == 4 && is.parts_on_time && moved : is.in_play > 0;
     }
 }
 

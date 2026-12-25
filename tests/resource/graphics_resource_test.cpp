@@ -82,16 +82,16 @@ int main() {
     const auto load = [&](const char* name) { return static_cast<GraphicsResource*>(resources->load(StringId(name), Group::Graphics, kPlain)); };
 
     int refused = 0;
-    for (const char* letters : {"MCAN", "MPSY", "MLTG"}) {
+    for (const char* letters : {"MPSY", "MLTG"}) {
         const std::string name = std::string(letters) + ".bin";
         rom.files[name] = Data(letters, letters + 4);
         check(!load(name.c_str()) && graphics_refused() == ++refused && resources->count() == 0, name + " is refused and counted");
     }
-    for (const char* letters : {"MMDL", "MANM"}) {
+    for (const char* letters : {"MMDL", "MANM", "MCAN"}) {
         const std::string name = std::string(letters) + ".bin";
         rom.files[name] = Data(letters, letters + 4);
         GraphicsResource* const cut = load(name.c_str());
-        check(cut && graphics_refused() == refused && (cut->model() ? !cut->model()->file().whole() && !cut->model()->animation() : !cut->animation()->whole()) &&
+        check(cut && graphics_refused() == refused && (cut->model() ? !cut->model()->file().whole() && !cut->model()->animation() : cut->animation() ? !cut->animation()->whole() : !cut->camera_animation()->whole()) &&
                   cut->held().empty() && resources->folders().size() == 1,
               name + ", cut after its letters, has nothing in it");
         check(resources->give_back(cut) == 0, name + " goes");

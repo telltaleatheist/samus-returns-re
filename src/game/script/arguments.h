@@ -26,6 +26,18 @@ struct Properties {
     using Held = std::variant<float, int32_t, bool, std::string, Vector3>;
     std::vector<std::pair<StringId, Held>> values;
     void set(const StringId& name, Held value);
+    // The value of that name if it has that type, else the other one.
+    template <class T> T get(const StringId& name, T without) const {
+        for (const auto& [known, held] : values)
+            if (const T* const kept = known == name ? std::get_if<T>(&held) : nullptr) return *kept;
+        return without;
+    }
+    // The same for a number, whole or not.
+    float number(const StringId& name, float without) const {
+        for (const auto& [known, held] : values)
+            if (known == name && std::holds_alternative<int32_t>(held)) return static_cast<float>(std::get<int32_t>(held));
+        return get(name, without);
+    }
 };
 
 // The game's own check for a boolean: any true value will do, and false. @ 0x0020D8E4

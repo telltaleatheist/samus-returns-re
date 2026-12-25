@@ -54,4 +54,14 @@ void SubAreas::enter(SubAreaState& state, bool again) {
     script::call("CurrentScenario.OnSubAreaChange", {"", "", state.m_area->m_name.c_str(), state.m_setup.c_str(), true});
 }
 
+void SubAreas::keep(const StringId& area, uint32_t parts, bool kept) {
+    for (SubAreaState& state : m_states) {
+        if (state.m_area->m_name != area) continue;
+        parts &= kAllSubAreaParts;
+        state.m_kept = kept ? state.m_kept | parts : state.m_kept & ~parts;
+        if (!kept) state.turn_all(parts, &state == m_now, false);
+        return;
+    }
+}
+
 }  // namespace msr::game

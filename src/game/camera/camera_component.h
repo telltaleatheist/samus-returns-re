@@ -7,6 +7,8 @@
 #include "game/camera/camera_controller.h"
 #include "game/world/component.h"
 
+namespace msr::script { struct Properties; }
+
 namespace msr::game {
 
 class EntityLists;
@@ -36,6 +38,9 @@ class CCameraComponent : public CComponent {
     void play(CCameraCtrl& controller, bool at_once);                // @ 0x001C6C0C
     // The level's camera: its controller is told where to be, and played if it is wanted and isn't already the first. @ 0x00162564
     void show(CLogicCamera& camera, bool at_once, bool takes_interp, bool plays);
+    // ANIMATED gets that file, with what a script says of it, and is played. Nothing when it has the camera and may not be interrupted.
+    void play_file(const script::Properties& options, const StringId& file);   // @ 0x002EA308, without somebody it is played around
+    void stop_file() const;                                          // @ 0x001344BC
     void look_as_at_first() const;                                   // back along z, with the field it was made with. @ 0x0013455C
     // The first at play is there from now on, and wants to be. Nothing without one.
     void put_at(const Vector3& position);                            // @ 0x002EBDAC
@@ -47,6 +52,8 @@ class CCameraComponent : public CComponent {
     void wait_on(CCameraCtrl& controller, float interp, float change, float delta);
 
     CCameraCtrl* controller(const StringId& name) const;             // null without one, or a name. Inline in 0x001C6B84
+    CCameraCtrl* next() const;                                       // the first behind that one that isn't over, or null. @ 0x002E9F68
+    void ease_all() const;                                           // every controller eases when it gets the camera. @ 0x00148C64
     CCameraCtrl* first() const { return m_at_play.empty() ? nullptr : *m_at_play.begin(); }
 
     // By name, from scripts.

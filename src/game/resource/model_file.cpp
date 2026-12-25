@@ -232,4 +232,30 @@ AnimationFile::AnimationFile(file::Bytes bytes) {
         joints_.clear();
 }
 
+CameraAnimationFile::CameraAnimationFile(file::Bytes bytes) {
+    Reader file(bytes);
+    const auto curves = [&](ModelCurve(&into)[3], uint32_t at) {
+        for (uint32_t axis = 0; axis < 3; ++axis) into[axis] = read_curve(file, at ? file.word(at + 4 * axis) : 0);
+    };
+    file.each(file.word(8), [&](uint32_t at) {
+        file.data(at, 0x64);
+        MovedCamera camera{file.text(file.word(at)), file.word(at + 4), file.get<float>(at + 8), file.get<Vector3>(at + 0xC), file.get<Vector3>(at + 0x18),
+                           file.get<Vector3>(at + 0x24), file.get<Vector3>(file.word(at + 0x30)), file.get<float>(at + 0x34), file.get<float>(at + 0x38),
+                           file.get<float>(at + 0x3C), file.get<float>(at + 0x40), file.get<float>(at + 0x44), {}, {}, {}, {}, {}, {}, {}, {}, {}};
+        if (file.word(at + 0x30) == 0) file.spoil();
+        if (const uint32_t groups = file.word(at + 0x48)) {
+            curves(camera.moves_place, file.word(groups));
+            curves(camera.moves_angles, file.word(groups + 4));
+            curves(camera.moves_scale, file.word(groups + 8));
+        }
+        curves(camera.moves_target, file.word(at + 0x4C));
+        ModelCurve* const single[] = {&camera.moves_roll, &camera.moves_field, &camera.moves_m3C, &camera.moves_nearest, &camera.moves_farthest};
+        for (uint32_t i = 0; i < 5; ++i) *single[i] = read_curve(file, file.word(at + 0x50 + 4 * i));
+        cameras_.push_back(camera);
+    });
+    whole_ = file.good();
+    if (!whole_)
+        cameras_.clear();
+}
+
 }  // namespace msr::resource

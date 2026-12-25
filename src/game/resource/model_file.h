@@ -227,4 +227,41 @@ class AnimationFile {
     bool whole_ = false;
 };
 
+// A camera that a file moves. What a curve isn't there for stays as the camera has it.
+struct MovedCamera {                     // 0x64 bytes
+    const char* name;                    // +0x00
+    uint32_t past_end;                   // +0x04, 0 in every file of the game's; nothing was seen to read it
+    float length;                        // +0x08, in frames
+    Vector3 place;                       // +0x0C
+    Vector3 angles;                      // +0x18, or so it looks. Nothing was seen to read what comes of it
+    Vector3 scale;                       // +0x24
+    Vector3 target;                      // +0x30, where it looks: a place in the file
+    float roll;                          // +0x34, in radians
+    float field;                         // +0x38, how high it sees, in radians
+    float m3C;                           // +0x3C, its width by its height, or so it looks; the game's camera doesn't take it
+    float nearest;                       // +0x40, the same
+    float farthest;                      // +0x44, the same
+    ModelCurve moves_place[3];           // +0x48, three places in the file of three curves each: place, angles and scale
+    ModelCurve moves_angles[3];
+    ModelCurve moves_scale[3];
+    ModelCurve moves_target[3];          // +0x4C, a place in the file of three curves
+    ModelCurve moves_roll;               // +0x50
+    ModelCurve moves_field;              // +0x54
+    ModelCurve moves_m3C;                // +0x58
+    ModelCurve moves_nearest;            // +0x5C
+    ModelCurve moves_farthest;           // +0x60
+};
+
+// What moves a camera (MCAN). A file has one camera or two, one for each side of whom it is played around.
+class CameraAnimationFile {
+ public:
+    explicit CameraAnimationFile(file::Bytes bytes);   // 0x551AA0, 0x551A44, 0x551980, 0x5514C8, 0x55175C, 0x551870
+    bool whole() const { return whole_; }              // FIX (A): as ModelFile's
+    const std::vector<MovedCamera>& cameras() const { return cameras_; }
+
+ private:
+    std::vector<MovedCamera> cameras_;    // the file's +0x08, their number at the original's +0x04
+    bool whole_ = false;
+};
+
 }  // namespace msr::resource

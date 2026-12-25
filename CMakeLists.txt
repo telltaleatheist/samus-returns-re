@@ -103,6 +103,7 @@ add_library(msr_game STATIC
   src/game/base/string_id.cpp
   src/game/behavior/base_condition.cpp
   src/game/behavior/target_distance_condition.cpp
+  src/game/camera/animated_camera.cpp
   src/game/camera/camera_component.cpp
   src/game/camera/camera_controller.cpp
   src/game/camera/camera_fx.cpp
@@ -299,6 +300,7 @@ add_library(msr_data STATIC
   src/game/resource/resource_manager.cpp
   src/game/graphics/action_clock.cpp
   src/game/graphics/animation.cpp
+  src/game/graphics/camera_animation.cpp
   src/game/graphics/animation_nodes.cpp
   src/game/graphics/animation_tree.cpp
   src/game/graphics/animation_tree_file.cpp

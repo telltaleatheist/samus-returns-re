@@ -1,23 +1,33 @@
-// Our side of tests/world/camera.py. stdin: a command to a line; stdout: the entity of the game's own camera, its part, its controllers and the camera.
+// Our side of tests/world/camera.py and, after "fresh files", of camera_files.py. stdin: a command to a line; stdout: the entity of the game's own camera, its part, its controllers and the camera.
 #include <bit>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <deque>
 #include <iostream>
+#include <map>
 #include <memory>
 #include <sstream>
 #include <string>
+#include <vector>
 
 #include "crt/arm_float.h"
+#include "game/camera/animated_camera.h"
 #include "game/camera/camera_component.h"
 #include "game/engine/game_object.h"
+#include "game/file/pack_manager.h"
+#include "game/graphics/camera_animation.h"
 #include "game/graphics/drawer.h"
 #include "game/graphics/frame_drawing.h"
 #include "game/graphics/scene_layers.h"
+#include "game/lua/lua_state.h"
+#include "game/lua/script_garbage.h"
 #include "game/reflection/class_table.h"
+#include "game/resource/graphics_resource.h"
+#include "game/script/arguments.h"
 #include "game/world/entity_lists.h"
 #include "game/world/scenario.h"
+#include "game/world/shared_animations.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -65,6 +75,70 @@ void show(CEntity& e, const CCameraComponent* p) {
     std::puts("");
 }
 
+void show_file(const CAnimatedCameraCtrl& c) {
+    std::printf("file");
+    say(&c.m_file_time, 2), say(&c.m_exit_time, 1), say(&c.m_enter_time, 1);
+    std::printf(" %d %d %d", c.m_enter_curve, c.m_exit_curve, c.m_goes_there);
+    say(&c.m_enter_factor, 2), say(&c.m_offset, 3);
+    std::printf(" %d", c.m_state);
+    say(&c.m_from, 9);
+    std::printf(" %d", c.m_has_exit);
+    if (c.m_has_exit) say(&c.m_exit_from, 9);
+    std::printf(" %d", c.m_has_next);
+    if (c.m_has_next) say(&c.m_next, 9);
+    std::printf(" %d%d%d", c.m_next_moves, c.m_loops, c.m_time_of_other);
+    c.m_animation ? say(&c.m_animation->m_seconds, 1) : void(std::printf(" -"));
+    std::puts("");
+}
+
+struct Kept : file::Storage {
+    std::map<std::string, std::vector<uint8_t>> files;
+    file::Status read(const std::string& path, std::vector<uint8_t>* out) override {
+        const auto found = files.find(path);
+        if (found == files.end()) return file::Status::NotFound;
+        *out = found->second;
+        return file::Status::Ok;
+    }
+    file::Status size(const std::string& path, uint64_t* out) override {
+        const auto found = files.find(path);
+        if (found == files.end()) return file::Status::NotFound;
+        *out = found->second.size();
+        return file::Status::Ok;
+    }
+    file::Status write(const std::string&, const uint8_t*, size_t) override { return file::Status::NoSize; }
+};
+
+// A script's table with functions that say that they are called.
+void add_calls(lua_State* L, const char* table, std::initializer_list<const char*> functions) {
+    lua_newtable(L);
+    for (const char* const function : functions) {
+        lua_pushfstring(L, "%s.%s", table, function);
+        lua_pushcclosure(L, [](lua_State* state) {
+            std::printf("call %s", lua_tostring(state, lua_upvalueindex(1)));
+            lua_gettop(state) ? std::printf(" %s\n", lua_tostring(state, 1)) : std::printf("\n");
+            return 0;
+        }, 1);
+        lua_setfield(L, -2, function);
+    }
+    lua_setglobal(L, table);
+}
+
+script::Properties options_of(std::istringstream& words) {
+    script::Properties options;
+    for (std::string word; words >> word;) {
+        const size_t kind = word.find(':');
+        const StringId name(word.substr(0, kind).c_str());
+        const std::string value = word.substr(kind + 3);
+        switch (word[kind + 1]) {
+            case 'f': options.set(name, std::bit_cast<float>(uint32_t(std::stoul(value, nullptr, 16)))); break;
+            case 'i': options.set(name, int32_t(std::stoi(value))); break;
+            case 'b': options.set(name, value == "1"); break;
+            default: options.set(name, value);
+        }
+    }
+    return options;
+}
+
 }  // namespace
 
 int main() {
@@ -75,6 +149,15 @@ int main() {
     g_frame_drawing = drawing;
     g_drawer = static_cast<Drawer*>(std::calloc(1, sizeof(Drawer)));
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));   // only its speed
+    bool with_files = false;
+    Kept rom, save;
+    const auto files = file::start_files(&rom, &save);
+    const auto resources = resource::start_resources(&files->devices);
+    resources->set_maker(resource::Group::Graphics, resource::make_graphics_resource);
+    SharedAnimations shared(*resources);
+    lua::g_state = lua::new_state();
+    add_calls(lua::g_state, "cutscene", {"OnAnimatedCameraStarted", "OnAnimatedCameraFinished"});
+    add_calls(lua::g_state, "Cut", {"Begins", "Ends"});
     const float game_time = 0;
     std::unique_ptr<EntityLists> lists;
     std::deque<CLogicCamera> cameras;
@@ -97,6 +180,8 @@ int main() {
             lists = std::make_unique<EntityLists>(game_time);
             entity = nullptr, part = nullptr;
             cameras.clear();
+            rom.files.clear();
+            with_files = bool(words >> what);
             g_game->m_speed = 1.0f;
             continue;
         } else if (what == "make") {
@@ -152,7 +237,22 @@ int main() {
             CCameraCtrl* const one = part->controller(text());
             one->m_pace = uint8_t(flag());
             one->m_round = number();
+        } else if (what == "cut") {
+            words >> what >> name;
+            std::vector<uint8_t>& bytes = rom.files[what];
+            bytes.clear();
+            for (size_t i = 0; i < name.size(); i += 2) bytes.push_back(uint8_t(std::stoul(name.substr(i, 2), nullptr, 16)));
+        } else if (what == "animate") {
+            words >> name;
+            part->play_file(options_of(words), StringId(name == "-" ? "" : name.c_str()));
+        } else if (what == "stop") {
+            part->stop_file();
+        } else if (what == "which") {
+            static_cast<CAnimatedCameraCtrl*>(part->controller(StringId("ANIMATED")))->m_which = uint32_t(flag());
+        } else if (what == "carrier") {
+            part->m_camera->m_object.m_view->m_carrier = vector(), part->m_camera->m_object.m_view->m_carrier_angles = vector();
         }
         show(*entity, part);
+        if (with_files && part) show_file(*static_cast<const CAnimatedCameraCtrl*>(part->controller(StringId("ANIMATED"))));
     }
 }

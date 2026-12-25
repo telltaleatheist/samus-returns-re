@@ -2,6 +2,7 @@
 // fails when one is missing or out of order.
 #include "game/behavior/base_condition.h"
 #include "game/behavior/target_distance_condition.h"
+#include "game/camera/animated_camera.h"
 #include "game/camera/camera_component.h"
 #include "game/camera/camera_fx.h"
 #include "game/graphics/animation_nodes.h"
@@ -80,6 +81,7 @@ std::span<CClass* const> all_classes() {
         &game::CTunableZetaAIComponent::s_class,
         &game::CCharClassAnimationComponent::s_class,
         &game::CTunableSwarmDamage::s_class,
+        &game::CCameraBoundaryCtrl::s_class,
         &game::CTunableCharClassAttackComponent::s_class,
         &game::CCharClassFXComponent::s_class,
         &game::CCharClassModelUpdaterComponent::s_class,
@@ -126,6 +128,7 @@ std::span<CClass* const> all_classes() {
         &game::CMovementComponent::s_class,
         &game::CTunablePlayerMovement::s_class,
         &game::CPlayerMovement::s_class,
+        &game::CAnimatedCameraCtrl::s_class,
         &game::CCameraCtrl::s_class,
         &game::CCameraFX::s_class,
         &game::CCameraFX_CrossShake::s_class,

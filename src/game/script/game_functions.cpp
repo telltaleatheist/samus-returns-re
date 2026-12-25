@@ -1,6 +1,8 @@
 // The native functions that hand what a script gives to another part of the game.
+#include "game/camera/camera_component.h"
 #include "game/camera/camera_presets.h"
 #include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
 #include "game/script/arguments.h"
 #include "game/script/native_functions.h"
 #include "game/text/texts.h"
@@ -14,6 +16,15 @@ int add_camera_fx_preset(lua_State* L) {
     Properties fields;
     if (read_arguments(L, "sst", &name, &class_name, &fields))
         game::add_camera_preset(name, class_name, fields);
+    return 0;
+}
+
+int play_camera_animation(lua_State* L) {
+    static const StringId kFile("AnimationPath");
+    game::CCameraComponent* const camera = game::game_camera(game::game_entities());
+    Properties options;
+    if (camera && read_arguments(L, "t", &options))
+        camera->play_file(options, StringId(options.get(kFile, std::string()).c_str()));
     return 0;
 }
 

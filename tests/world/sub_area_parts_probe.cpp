@@ -1,5 +1,6 @@
 // Entering our sub-areas and turning their parts on and off, as tests/world/sub_area_parts.py asks: a file, then a text with a command to a line, each
 // with its length. What the level is asked to do is only said here. The answer is a length and a text.
+#include <algorithm>
 #include <cstdio>
 #include <sstream>
 #include <string>
@@ -41,6 +42,8 @@ void run(SubAreas& all, std::istream& lines) {
         if (what == "enter") all.enter(state, a);
         if (what == "turn") said += std::to_string(state.turn(static_cast<SubAreaPart>(a), b, c)) + "\n";
         if (what == "all") state.turn_all(a, b, c);
+        const SubAreaState* const first = std::ranges::find(all, state.m_area->m_name, [](const SubAreaState& s) { return s.m_area->m_name; });
+        if (what == "hold" && (b || first == all.now())) all.keep(state.m_area->m_name, a, b);
         if (what == "keep") state.m_kept = a;
         if (what == "blank")
             for (SubAreaSetup& setup : state.m_area->m_setups) setup.m_area_lights = setup.m_lights = setup.m_area_actors = setup.m_setup_actors = StringId();

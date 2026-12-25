@@ -292,7 +292,7 @@ const std::vector<Native> kGameNatives = {
     {"SetCameraCtrlValues", 0x236104},
     {"SetCameraCtrlValue", 0x2344A0},
     {"GetCameraCtrlValue", 0x233BD4},
-    {"PlayCameraAnimation", 0x235E30},
+    {"PlayCameraAnimation", 0x235E30, play_camera_animation},
     {"StopCameraAnimation", 0x2369E0},
     {"PlayRelativeCameraAnimation", 0x240E04},
     {"LockAttacks", 0x22823C},

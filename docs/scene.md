@@ -110,9 +110,27 @@ on all the same), and has the pass seen through it. It is asked for its field, p
 - **A level's camera** (`CLogicCamera`, [scenario.md](scenario.md)) is shown by 0x162564: its controller is told the place, if it is a static one, the part the field and the speed, and the controller is played.
 - **The loading** (0x116450) turns the part on again and has the camera look back with its first field.
 
-**Not ported:** what each controller does of its own (following Samus and the regions that keep the camera among it), so all twelve move as the class they share does (0x6CBC30), and the log says so when one is
-played; the presets that shake it; the calls by name (0x2EB9D8: `Init`, `ChangeCameraMode`, `StopCameraAnimation` and others); `PlayCameraAnimation`; the level's cameras that scripts make (+0x1810 of the game object);
+**Not ported:** what each controller does of its own (following Samus and the regions that keep the camera among it), so all but ANIMATED move as the class they share does (0x6CBC30), and the log says so when one is
+played; the presets that shake it; the calls by name (0x2EB9D8: `Init`, `ChangeCameraMode`, `StopCameraAnimation` and others); the level's cameras that scripts make (+0x1810 of the game object);
 "CompositeLights", which FREECAMERA sets in the renderer.
+
+## A file that moves the camera
+
+A script plays one with `PlayCameraAnimation` (0x235E30) and a table: the file's name, "AnimationPath", and options. ANIMATED gets it (0x2EA308, 0x185954) and is played (`animated_camera.cpp`).
+
+- **The file** (`MCAN`, 0x551A44) has a list of cameras. Each has a length in frames of a 30th of a second, its numbers, and curves for those that change: place, target, roll and field. The length of the first
+  counts, whichever is played.
+- **In each step** the camera wants to be where the file has it at that time (0x350054). The place is turned and moved by what carries the camera. The file says how high it sees; ANIMATED makes it how wide, for
+  a screen of 5 by 3 (0x5838A0).
+- **It goes there** by easing until it is within 20 and has nearly the same direction, field and roll, or is there at once ("RawChange", or a time for "InitInterpTime" above 0) (0x350A9C).
+- **Into and out of the file:** for "InitInterpTime" seconds it is between where it was and the file's place, and for the last "ExitInterpTime" seconds between that and where the next controller wants to be.
+  Both shares go by one of six curves (0x350924).
+- **It is over** at the end of the file, or after "Duration" seconds if that is less; not when it loops ("LoopAnim"). `cutscene.OnAnimatedCameraStarted` and `OnAnimatedCameraFinished` are called with the file's
+  name, and the functions named by "StartCallback" and "EndCallback". The loading of a level stops it (0x1344BC).
+- **Meanwhile the parts of the sub-area** that is entered stay as they are (0x1A6D74).
+
+**Not ported:** a file played around somebody ("Entity", with the side that is chosen by "InvertSide" and "AnimID"); the log says so when a script asks for it. What the game's own code gives beside the table:
+a thing and functions to call (0x13FFB4, 0x1BA3F4). What keeps the camera in a region.
 
 ## The pools
 
@@ -137,6 +155,7 @@ make, in order, with what is handed over: colors, depth, view, place, items.
 `test_camera.py` holds the camera's functions against the original's bit by bit, with free, carried, rolled and straight-down cameras, and spheres inside, across and outside each plane.
 
 `tests/world/camera.py` has the game's own camera on both sides: made, its controllers played, told and stepped, a level's camera shown. Its head says what stands in for the original's parts.
+`tests/world/camera_files.py` does the same for ANIMATED, with drawn files and options, or with every file of the player's.
 
 `scene_models.py` gives a thing two models and an animation in the original and in ours, and compares the sphere, the place, the frame, the joints and the uses of the files after each step, with drawn models and
 some of the player's. `test_model_in_pass.py` has its places, its switches and the rest. `models_in_scene_test.cpp` puts models of the player's, solid and see-through, in the world's pass and compares what the

@@ -4,10 +4,12 @@
 #include <string>
 
 #include "crt/arm_float.h"
+#include "game/camera/animated_camera.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/scene_layers.h"
 #include "game/reflection/declare.h"
+#include "game/script/arguments.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/scenario.h"
@@ -20,7 +22,8 @@ using crt::canonical;
 constexpr int32_t kWorld = 0;       // the scene's pass
 constexpr int32_t kFirst = 5000;    // its parts step before those of other orders
 
-// What each controller's constructor sets of what all have. What else its class has and does isn't ported: it steps as any controller does.
+// What each controller's constructor sets of what all have. What else its class has and does isn't ported, but
+// for one with a class of its own here: it steps as any controller does.
 struct Kind {
     StringId name;
     int32_t rank = 0;
@@ -28,6 +31,7 @@ struct Kind {
     CCameraCtrl::Pace pace = CCameraCtrl::kByTime;
     float round = 0;
     float interp = -1.0f;
+    CCameraCtrl* (*make)() = [] { return new CCameraCtrl; };
 };
 const Kind& kind(size_t i) {
     using enum CCameraCtrl::Pace;
@@ -37,7 +41,7 @@ const Kind& kind(size_t i) {
         {StringId("PUREFOLLOW")},                                        // @ 0x0039C6BC
         {StringId("ADN"), 3, true, kInRounds, 0, 1000.0f},               // @ 0x002B3524
         {StringId("FREECAMERA"), 6, false, kByTime, kRound},             // @ 0x002D5B78
-        {StringId("ANIMATED"), 5, false, kByTime, kRound},               // @ 0x00350F58
+        {StringId("ANIMATED"), 5, false, kByTime, kRound, -1.0f, [] () -> CCameraCtrl* { return new CAnimatedCameraCtrl; }},   // @ 0x00350F58
         {StringId("RIDLEYPRESETCHANGE"), 3, true, kInRounds, 0, 1.0f},   // @ 0x00421EDC
         {StringId("SYNCRONIZEDBLOCK"), 3, true, kInRounds, 0, 1000.0f},  // @ 0x0041BC20
         {StringId("MELEE"), 3, true, kInRounds, 0, 1000.0f},             // @ 0x002F4010
@@ -95,7 +99,7 @@ void CCameraComponent::start_camera(float field, float nearest, float farthest, 
     // Left out: the free camera's constructor sets "CompositeLights" of the renderer (0x001741D0).
     for (size_t i = 0; i < 12; ++i) {
         const Kind& of = kind(i);
-        auto* const made = new CCameraCtrl;
+        CCameraCtrl* const made = of.make();
         made->m_rank = of.rank;
         made->m_yields = of.yields;
         made->m_pace = of.pace;
@@ -112,14 +116,24 @@ CCameraCtrl* CCameraComponent::controller(const StringId& name) const {
     return found == m_controllers.end() ? nullptr : *found;
 }
 
+CCameraCtrl* CCameraComponent::next() const {
+    for (uint32_t i = 1; i < m_at_play.size(); ++i)
+        if (CCameraCtrl* const one = *(m_at_play.begin() + i); !one->is_over()) return one;
+    return nullptr;
+}
+
+void CCameraComponent::ease_all() const {
+    for (CCameraCtrl* const each : m_controllers) each->m_eases = true;
+}
+
 void CCameraComponent::play(const StringId& name, bool at_once) {
     if (CCameraCtrl* const wanted = controller(name)) play(*wanted, at_once);
 }
 
 void CCameraComponent::play(CCameraCtrl& wanted, bool at_once) {
     if (!wanted.m_enabled) return;
-    log_once(std::string("Not ported yet: how the camera's controller moves it: ") + wanted.m_name.c_str());
-    for (CCameraCtrl* const each : m_controllers) each->m_eases = true;
+    if (wanted.get_class() == &CCameraCtrl::s_class) log_once(std::string("Not ported yet: how the camera's controller moves it: ") + wanted.m_name.c_str());
+    ease_all();
     if (first() == &wanted) {
         if (!at_once) {
             if (wanted.m_camera) wanted.stand_as_camera();
@@ -169,6 +183,23 @@ void CCameraComponent::show(CLogicCamera& camera, bool at_once, bool takes_inter
     static const StringId kAnimated("ANIMATED");
     const CCameraCtrl* const playing = first();
     if (plays && (!playing || playing->m_name != camera.controller || playing->m_name == kAnimated || !playing->m_enabled)) play(camera.controller, at_once);
+}
+
+void CCameraComponent::play_file(const script::Properties& options, const StringId& file) {
+    static const StringId kAnimated("ANIMATED"), kReplaces("ReplaceCurrentCameraAnimation"), kRaw("RawChange"), kNextMoves("UpdateGoalParamsOnExitInterpolation"),
+        kLoops("LoopAnim"), kTimeOfOther("UseRelativeAnimTime");
+    auto* const animated = dynamic_cast<CAnimatedCameraCtrl*>(controller(kAnimated));
+    if (!animated || (animated->m_has_camera && !options.get(kReplaces, true))) return;
+    animated->take_file(options, file);
+    animated->m_next_moves = options.get(kNextMoves, false);
+    animated->m_loops = options.get(kLoops, false);
+    animated->m_time_of_other = options.get(kTimeOfOther, false);
+    play(*animated, options.get(kRaw, false));
+}
+
+void CCameraComponent::stop_file() const {
+    static const StringId kAnimated("ANIMATED");
+    if (auto* const animated = dynamic_cast<CAnimatedCameraCtrl*>(controller(kAnimated))) animated->stop();
 }
 
 void CCameraComponent::look_as_at_first() const {

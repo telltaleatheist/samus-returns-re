@@ -113,7 +113,7 @@ void let_camera_go() {
     if (!camera) return;
     camera->enable(true);
     camera->look_as_at_first();
-    // Left out: the end of the file that moves it (0x001344BC). None does yet.
+    camera->stop_file();
 }
 void drop_delayed_calls() { script::g_delayed_calls->clear(); }
 void tell_sounds_of_loading(bool) { leave_out("the sounds' knowing of the loading"); }
