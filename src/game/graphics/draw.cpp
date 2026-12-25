@@ -43,6 +43,16 @@ void draw_current(const VertexFormat* format, const IndexBuffer* indices) {
 
 }  // namespace
 
+void restart_settings() {
+    set_vertex_format(nullptr);   // @ 0x001B49BC
+    restart_index_buffer();
+    restart_textures();
+    restart_program();
+    restart_mixing();
+    restart_fog();
+    restart_state();
+}
+
 bool tell_changes() {
     DrawRequest& request = g_draw_request;
     const VertexFormat* format = g_vertex_format.m_current;

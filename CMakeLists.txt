@@ -121,7 +121,9 @@ add_library(msr_game STATIC
   src/game/graphics/color_mixing.cpp
   src/game/graphics/draw.cpp
   src/game/graphics/draw_state.cpp
+  src/game/graphics/drawer.cpp
   src/game/graphics/flat_items.cpp
+  src/game/graphics/flat_pass.cpp
   src/game/graphics/fog.cpp
   src/game/graphics/frame_drawing.cpp
   src/game/graphics/frame_settings.cpp

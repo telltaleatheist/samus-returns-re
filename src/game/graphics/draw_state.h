@@ -59,6 +59,9 @@ struct DrawTarget {
     static constexpr uint32_t k3dsSize = 0x48;
 
     uint32_t m_place;                   // +0x00, in the 3DS's video memory; ours leaves it 0
+    float m_clear_color[4];             // +0x10
+    float m_clear_depth;                // +0x34
+    uint8_t m_clear_stencil;            // +0x38
     uint32_t m_height;                  // +0x40, of the upright picture
     uint32_t m_width;                   // +0x44
 };
@@ -118,6 +121,11 @@ extern uint8_t g_stencil_operations[8];    // @ 0x0070B120
 // @ 0x00549DA8, with 0x00170D98. 0 the top screen, 2 the touch screen; both through the same target, one after the other. 1 the
 // right eye's.
 void choose_screen(uint32_t screen);
+void settle_target();                             // @ 0x00170D98
+// The part of the screen drawn in from here on, until it is taken away; the first two stay.
+void add_viewport(const ViewportRequest& viewport);   // @ 0x00152B78
+void take_viewport();                             // @ 0x00152B50
+void restart_state();                             // the end of 0x0054A10C, without the pictures the game draws into (0x0054A078)
 
 // The game's numbers for compares are the chip's with 0 and 1 the other way around: 0 always, 1 never.
 void set_blend(bool on);                          // @ 0x00170884

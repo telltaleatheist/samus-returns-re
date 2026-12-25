@@ -6,6 +6,8 @@
 #include "game/resource/resource_manager.h"
 
 namespace msr::game {
+
+ShaderList* g_shader_list = nullptr;
 namespace {
 
 const std::string kFolder = "system/shd/", kEnding = "_ctr.bshdat";

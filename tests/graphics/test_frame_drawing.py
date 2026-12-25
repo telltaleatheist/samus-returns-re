@@ -4,6 +4,7 @@ import struct
 
 from engine.calls import PAGE, Calls
 from graphics.commands import commands_end
+from graphics.no_object import NoObject
 from harness.differential import Block, Case, Global, Object, Pointers, differential
 from harness.floats import SPECIAL, bits, draw
 from harness.heap import Heap
@@ -28,9 +29,8 @@ Scene::~Scene() {}
 void Scene::set_clear_color(uint32_t, float, float, float) {}
 ShownRange g_shown;
 DrawnItem* g_pass_items[0x400];
-FrameStart g_frame_start;
-AllLight g_all_light;
-float g_76488C;
+Drawer* g_drawer;
+DrawDefaults g_draw_defaults;
 QuadBuffers g_quads;
 void QuadBuffers::start() {}
 void QuadBuffers::end() {}
@@ -48,7 +48,7 @@ void SmallItemPool::reset() {}
 
 # --- a frame ---
 STEPS = {0x13DCE8: ("void Scene::step(float)", "s0"), 0x13D97C: ("void Scene::draw()", ""), 0x13DB6C: ("void Scene::begin()", ""),
-         0x13F084: ("void FrameSettings::tell() const", ""), 0x13FE40: ("void free_let_go()", ""), 0x13EFFC: ("void show_pictures()", ""),
+         0x13F084: ("void Drawer::tell_frame() const", ""), 0x13FE40: ("void free_let_go()", ""), 0x13EFFC: ("void show_pictures()", ""),
          0x13D1D8: ("void free_put_off()", ""), 0x13FDC4: NONE}
 SPEED_GOES_TO, SETTINGS = 0x0076F348, 0x230
 
@@ -61,7 +61,7 @@ def frame(address, call, takes=(), parameters=""):
 
 def frames():
     for on, paused, speed in itertools.product((0, 1), (0, 1), (1.0, 0.5, bits(0x7FC00001))):
-        yield Object("FrameDrawing", m_on=on, m_paused=paused, m_speed=speed, m_scene=Object("Scene"), m_settings=Object("FrameSettings", m_speed=9.0))
+        yield Object("FrameDrawing", m_on=on, m_paused=paused, m_speed=speed, m_scene=Object("Scene"), m_drawer=Object("Drawer", m_speed=9.0))
 
 
 @frame(0x0012BAB0, "prepare(a)", ["f32"], ", float a")
@@ -122,26 +122,20 @@ TOLD = Calls({0x171F40: NONE, 0x153794: ("void clear_pictures()", "")})   # the 
 
 
 @differential(0x0013F084, takes=["pointer"], returns="void", additions=[TOLD],
-              sources=[f"src/game/graphics/{name}.cpp" for name in ("frame_settings", "fog", "color_mixing")],
+              sources=[f"src/game/graphics/{name}.cpp" for name in ("frame_settings", "drawer", "fog", "color_mixing")],
               glue='#include "game/graphics/fog.h"\n#include "game/graphics/frame_settings.h"\n#include "game/graphics/scene_steps.h"\n' + TOLD.definitions
-                   + 'void calls_during(const char*) {}\nextern "C" void ours(const msr::game::FrameSettings* p) { p->tell(); }')
+                   + 'void calls_during(const char*) {}\nextern "C" void ours(const msr::game::Drawer* p) { p->tell_frame(); }')
 def frame_settings_0013F084(rng):
     some = lambda: rng.choice((*SPECIAL, 0.25, 0.999, 1.5)) if rng.random() < 0.5 else rng.random()
     color = lambda: dict(zip("rgba", (rng.randrange(256) for _ in range(4))))
     for i in range(300):
-        yield Case(Object("FrameSettings", m8B70=some(), m_fog_color=[some() for _ in range(3)], m_fog_start=some(), m_fog_end=some(), m_light=[some() for _ in range(3)],
+        yield Case(Object("Drawer", m8B70=some(), m_fog_color=[some() for _ in range(3)], m_fog_start=some(), m_fog_end=some(), m_light=[some() for _ in range(3)],
                           m_third_color=color(), m_fourth_color=color(), m_fifth_color=color()),
-                   uses=[Global("g_frame_start", m_clears_pictures=i % 2, m_brightness=1.0 if i % 3 else some()), Global("g_all_light"), Global("g_76488C"), Global("g_color_mixing"),
+                   uses=[Global("g_draw_defaults", m_clears_pictures=i % 2, m_brightness=1.0 if i % 3 else some()), Global("g_all_light"), Global("g_76488C"), Global("g_color_mixing"),
                          Global("g_fog"), Global("g_fog_range"), Global("g_fog_values")])
 
 
 # --- the screens ---
-class NoObject(Calls):
-    """For a function whose first argument is a number."""
-    def before_original(self, original, case):
-        self.case, self.notes, self._asked, self._ready = case, [], {}, False
-
-
 @differential(0x00549DA8, takes=["u32"], returns="void", sources=["src/game/graphics/draw_state.cpp"],
               additions=[NoObject({0x18B778: lambda calls: calls.reg("r0"), 0x19DFE0: lambda calls: calls.reg("r1")})],
               glue='''#include "game/graphics/draw_state.h"

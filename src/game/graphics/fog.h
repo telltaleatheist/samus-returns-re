@@ -18,6 +18,7 @@ struct FogSettings {
 extern FogSettings g_fog;             // @ 0x007A07B8
 extern gfx::FogStep g_fog_table[128];
 
+void restart_fog();                    // 0x0054CC20
 void set_fog(bool on);                 // @ 0x00193AB8
 void set_fog_flipped(bool flipped);    // @ 0x00193A94
 void set_fog_table(const float (&values)[128]);   // @ 0x00193B04

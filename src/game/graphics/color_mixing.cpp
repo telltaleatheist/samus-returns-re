@@ -123,6 +123,13 @@ void tell_kept_mixing(const MixStages& kept, gfx::DrawSettings& told) {
     tell_buffer(kept, told);
 }
 
+void restart_mixing() {
+    for (StageColorChoice& choice : g_color_mixing.m_choices)
+        choice.m_stage_changed = true;
+    g_color_mixing.m_colors_changed = g_color_mixing.m_stages_changed = g_color_mixing.m_buffer_changed = true;
+    g_kept_mixing.m_told = nullptr;
+}
+
 void tell_mixing(gfx::DrawSettings& told) {
     ColorMixing& mixing = g_color_mixing;
     if (g_kept_mixing.m_current) {

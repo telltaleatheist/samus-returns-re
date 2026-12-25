@@ -44,10 +44,17 @@ void SettingsRenderer::draw(const DrawSettings& settings, const Draw& draw) {
         return;
     GraphicsCard::Source sources[3];
     const uint32_t read = textures_read(settings);
-    bool found = target_ >= 0;
+    const GraphicsCard::Picture target = settings.viewport.touch_screen ? touch_ : top_;
+    bool found = target >= 0;
     for (int i = 0; i < 3 && found; ++i)
         found = !(read >> i & 1) || find_source(settings.textures[i], &sources[i]);
-    if (!found || !card_->draw(target_, make_shader_draw(settings, draw, program_, uint32_t(card_->height(target_))), sources))
+    if (!found || !card_->draw(target, make_shader_draw(settings, draw, program_, uint32_t(card_->height(target))), sources))
+        ++failed_;
+}
+
+void SettingsRenderer::clear(const ScreenClear& what) {
+    const GraphicsCard::Picture target = what.touch_screen ? touch_ : top_;
+    if (target < 0 || !card_->clear(target, {what.color, what.depth, {what.rgba[0], what.rgba[1], what.rgba[2], what.rgba[3]}, what.to_depth}))
         ++failed_;
 }
 

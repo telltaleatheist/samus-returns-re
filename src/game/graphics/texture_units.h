@@ -80,6 +80,7 @@ void set_texture_wrap_s(int unit, int wrap);   // 0x00171474, 0x0054A8DC, 0x0054
 void set_texture_magnify(int unit, int filter);   // 0x001714DC, 0x0054AA14, 0x0054AAC0: 0 and 1 nearest, 2 and 3 linear
 void set_texture_minify(int unit, int filter);    // 0x00171534, 0x0054AA6C, 0x0054AB18: 0 and 1 nearest, 2 linear
 void set_texture_border(int unit, int color);  // 0x0054A75C, 0x0054A7B8, 0x0054A814
+void drop_kept_textures();                     // @ 0x001934F8, no material's own from here on
 void restart_textures();                       // @ 0x0054AB6C, at the start of a frame
 
 // The texture with these texels is gone: no unit reads them any more. The next one set is set, even if

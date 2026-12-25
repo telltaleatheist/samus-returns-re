@@ -17,13 +17,13 @@ class ItemDrawer {
     virtual void draw(const PassLook& look, const CameraView* view, DrawnItem* const* items, uint32_t count) = 0;   // +0x10
 };
 
-// What it draws isn't ported. vtable 0x006E8BF0
+// Pictures and texts, in order. Nothing at all for fewer than two items, not even the clear. vtable 0x006E8BF0
 class FlatItemDrawer : public ItemDrawer {
  public:
     static constexpr uint32_t k3dsSize = 0x0C;
 
     explicit FlatItemDrawer(uint32_t screen) : m_screen(screen) {}
-    void draw(const PassLook& look, const CameraView* view, DrawnItem* const* items, uint32_t count) override;   // 0x0058F2C4
+    void draw(const PassLook& look, const CameraView* view, DrawnItem* const* items, uint32_t count) override;   // @ 0x0058F2C4
 
     uint32_t m_screen;                // +0x04
     bool m8 = false;                  // +0x08

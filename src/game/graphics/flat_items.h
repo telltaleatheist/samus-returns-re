@@ -1,7 +1,8 @@
-// The two things a flat pass draws: a picture, and a run of text. docs/graphics.md, "Pictures and text".
+// The three things a flat pass draws: a picture over a whole screen, a sprite, and a run of text. docs/graphics.md, "Pictures and text".
 #pragma once
 #include <cstdint>
 
+#include "game/graphics/drawer.h"
 #include "game/graphics/texture_pool.h"
 #include "game/graphics/vertex_format.h"
 #include "game/graphics/vertex_numbers.h"
@@ -11,7 +12,8 @@ namespace msr::game {
 
 enum class ShownTo : int32_t { kLeftEye = 0, kRightEye = 1, kBothEyes = 2 };
 
-struct FlatSprite {
+// What the fades cover a screen with.
+struct ScreenPicture {
     Matrix m_place;                  // +0x14
     const Texture* m_texture;        // +0x54
     VertexFormat* m_vertices[2];     // +0x58
@@ -31,6 +33,24 @@ struct FlatSprite {
     bool m_per_eye;                  // +0x13B, in 3D there is one for each eye; without it, the one for both
 };
 
+// One picture of the menus, cut from a sheet.
+struct FlatSprite {
+    Vector3 m_place;                 // +0x24
+    Vector3 m_scale;                 // +0x30
+    VertexFormat* m_vertices[2];     // +0x7C
+    uint32_t m_vertices_now;         // +0x84
+    IndexBuffer* m_indices;          // +0x88
+    const Texture* m_texture;        // +0x8C
+    int32_t m_blend_equation;        // +0x98
+    int32_t m_blend_source;          // +0x9C
+    int32_t m_blend_target;          // +0xA0
+    Matrix m_on_screen;              // +0xB8
+    int32_t m_look;                  // +0xF8
+    bool m_settled;                  // +0xFC
+    bool m_smooth;                   // +0xFE
+    uint8_t m_color[4];              // +0x100
+};
+
 struct FlatText {
     Vector3 m_place;                 // +0x24
     Vector3 m_scale;                 // +0x30
@@ -48,23 +68,15 @@ struct FlatText {
     uint8_t m_color[4];              // +0x148
 };
 
-// The part of the drawing object (the pointer at 0x0076F348) that flat items use.
-struct Painter {
-    float m_width;                   // +0x8AE4, of the view
-    float m_height;                  // +0x8AE8
-    int32_t m_eye;                   // +0x8EF8, -1: not one of the two
-    uint32_t m_draws;                // +0x8EFC, in this pass
-    const ProgramNumber* m_place;    // +0x8F20, the program's place for an item's matrix
-    int32_t m_look;                  // +0xCEAC, the last item's; -1: no item was drawn yet
-};
+void draw_screen_picture(Drawer& drawer, ScreenPicture& picture);   // @ 0x0058BFA0
+void draw_sprite(Drawer& drawer, FlatSprite& sprite);   // @ 0x0058B3E0
+void draw_text(Drawer& drawer, FlatText& text);         // @ 0x0058B7D0
 
-void draw_sprite(Painter& painter, FlatSprite& sprite);   // @ 0x0058BFA0
-void draw_text(Painter& painter, FlatText& text);         // @ 0x0058B7D0
-
-const Matrix& settle(FlatSprite& sprite, const Painter& painter);   // @ 0x005DF478
-const Matrix& settle(FlatText& text, const Painter& painter);       // @ 0x005DF5A0
+const Matrix& settle(ScreenPicture& picture, const Drawer& drawer);   // @ 0x005DF478
+const Matrix& settle(FlatSprite& sprite, const Drawer& drawer);   // @ 0x005DF4D8
+const Matrix& settle(FlatText& text, const Drawer& drawer);       // @ 0x005DF5A0
 
 // Tells what changed, unless that is done, and draws.
-void draw_item(Painter& painter, bool told);              // @ 0x005899DC
+void draw_item(Drawer& drawer, bool told);              // @ 0x005899DC
 
 }  // namespace msr::game

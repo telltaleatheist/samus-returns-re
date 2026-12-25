@@ -4,6 +4,11 @@ namespace msr::game {
 
 ProgramChoice g_program_choice;
 
+void restart_program() {
+    g_program_choice.m_changed = true;
+    g_program_choice.m_current = nullptr;
+}
+
 namespace {
 
 void tell_row(int place, const float (&row)[4], gfx::ProgramNumbers& numbers) {

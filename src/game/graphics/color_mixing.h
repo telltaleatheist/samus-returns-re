@@ -52,6 +52,7 @@ struct ColorMixing {
     MixStages m_all;               // +0x00
     Rgba m_colors[6];              // +0x94, the constant colors
     StageColorChoice m_choices[6];   // +0xAC
+    // +0xDC not kept, 4 bytes: set to 6 by 0x0054CC20, and nothing that names this object reads it
     ToldColor m_told_colors[6];    // +0xE0
     bool m_colors_changed;         // +0x110
     bool m_stages_changed;         // +0x111
@@ -79,6 +80,8 @@ void set_stage_color_input(int stage, int slot, uint8_t source, uint8_t operand)
 void set_stage_alpha_input(int stage, int slot, uint8_t source, uint8_t operand);   // 0x001E5B1C, 0x001E5B70, 0x001E5BC4
 void choose_stage_color(int stage, int color, bool always);   // @ 0x001E5C48
 bool set_mix_color(int color, uint8_t r, uint8_t g, uint8_t b, uint8_t a);   // @ 0x00171C8C, true when it changes
+
+void restart_mixing();                            // @ 0x0054CC20, without the lights and the fog
 
 void tell_mixing(gfx::DrawSettings& told);        // @ 0x0054CCF0, without the lights
 void tell_kept_mixing(const MixStages& kept, gfx::DrawSettings& told);   // @ 0x001E5EC8, without the lights

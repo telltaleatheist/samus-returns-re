@@ -38,6 +38,7 @@ struct ProgramChoice {
 };
 
 extern ProgramChoice g_program_choice;   // @ 0x00764694
+void restart_program();                  // @ 0x0054B478, no program is in use
 
 // `rows`: from the top one down, x to w.
 void set_matrix(const ProgramNumber& number, const float (&rows)[4][4], gfx::DrawSettings& told);   // @ 0x0019395C

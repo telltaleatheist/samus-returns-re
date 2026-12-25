@@ -473,6 +473,31 @@ void two_screens(const char* folder) {
     }
 }
 
+// The game says which screen a draw and a clear are for.
+void each_screen() {
+    const GraphicsCard::Picture pictures[2] = {card->make_picture(8, 8), card->make_picture(8, 8)};
+    SettingsRenderer renderer(card);
+    renderer.draw_in(pictures[0], pictures[1]);
+    renderer.clear({false, true, true, {1, 0, 0, 1}, 0});
+    renderer.clear({true, true, true, {0, 0, 1, 1}, 1});
+    expect("the top screen cleared", 0, read(pictures[0]), 4, 4, {255, 0, 0, 255}, 0);
+    expect("the touch screen cleared", 0, read(pictures[1]), 4, 4, {0, 0, 255, 255}, 0);
+    DrawSettings s = plain_settings(8, 8);
+    s.depth = {true, false, 4, 15};
+    s.depth_range.offset = 0.5f;
+    const Quad green({0, 1, 0, 1});
+    for (const bool touch : {false, true}) {
+        s.viewport.touch_screen = touch;
+        renderer.draw(s, green.draw(s));
+    }
+    expect("behind a depth cleared to 0", 0, read(pictures[0]), 4, 4, {255, 0, 0, 255}, 0);
+    expect("before a depth cleared to 1", 0, read(pictures[1]), 4, 4, {0, 255, 0, 255}, 0);
+    renderer.clear({true, false, true, {1, 1, 1, 1}, 0});
+    renderer.draw(s, Quad({1, 0, 0, 1}).draw(s));
+    expect("the depth cleared alone", 0, read(pictures[1]), 4, 4, {0, 255, 0, 255}, 0);
+    same("each screen: failed", (long long)renderer.failed(), 0);
+}
+
 }  // namespace
 
 int main(int count, char** arguments) {
@@ -504,6 +529,7 @@ int main(int count, char** arguments) {
     effects_laid_over();
     kept_and_counted();
     pipelines_kept();
+    each_screen();
     two_screens(count > 1 ? arguments[1] : nullptr);
     return finish(card->api());
 }

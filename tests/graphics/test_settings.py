@@ -1,6 +1,8 @@
 """The setters of a draw's settings (src/game/graphics/), against the original's: what each leaves in the game's own data."""
 from harness.differential import Block, Case, Global, Object, differential
 from harness.floats import SPECIAL, bits, draw
+from graphics.commands import commands_end
+from graphics.no_object import NoObject
 from graphics.physical import AsTheyAre
 
 STATE = {"sources": ["src/game/graphics/draw_state.cpp"]}
@@ -296,3 +298,88 @@ def set_index_buffer_001B4830(rng):
 @differential(0x0054A460, takes=[], returns="void", glue=glue("draw", "restart_index_buffer()", ""), **INDICES)
 def restart_index_buffer_0054A460(rng):
     yield Case(uses=[Global("g_index_buffer", m_current=Object("IndexBuffer"), m_bytes_used=5, m_most_bytes_used=9)])
+
+
+# --- the target, the part of it drawn in, and a start over ---
+SDK = {0x18B778: lambda calls: calls.reg("r0"), 0x19DFE0: lambda calls: calls.reg("r1")}
+
+
+def drawn_in(address, call, takes=(), parameters="", additions=()):
+    return differential(address, takes=list(takes), returns="void", additions=list(additions),
+                        glue=glue("draw_state", call, parameters) + COMMANDS_GLUE, **STATE)
+
+
+COMMANDS_GLUE = """
+void calls_during(const char*) {}
+namespace msr {
+extern uint32_t g_commands_end;   // @ 0x0076CA5C
+uint32_t g_commands_end;
+}"""
+
+
+@drawn_in(0x00170D98, "settle_target()", additions=[NoObject(SDK)])
+def settle_target_00170D98(rng):
+    for changed in (0, 1):
+        for which in (0, 1):
+            yield Case(uses=[Global("g_draw_request", m_target=which, m_target_changed=changed, m_viewport_changed=0, m_target_now=Object("DrawTarget")), Global("g_targets"), commands_end()])
+
+
+@drawn_in(0x00152B78, "add_viewport({a, b, c, d})", ["u32"] * 4, "int a, int b, int c, int d", [NoObject({})])
+def add_viewport_00152B78(rng):
+    for count in (0, 1, 2, 49):
+        yield Case(1, 2, 400, 240, uses=[Global("g_draw_request", m_viewport=count, m_viewport_changed=0), Global("g_viewports")])
+
+
+@drawn_in(0x00152B50, "take_viewport()", additions=[NoObject({})])
+def take_viewport_00152B50(rng):
+    for count in (0, 1, 2, 3, 4, 50, -1):
+        yield Case(uses=[Global("g_draw_request", m_viewport=count, m_viewport_changed=0)])
+
+
+@differential(0x001934F8, takes=[], returns="void", glue=glue("texture_units", "drop_kept_textures()", ""), **TEXTURE)
+def drop_kept_textures_001934F8(rng):
+    for kept in (None, Object("TextureStates")):
+        yield Case(uses=[Global("g_texture_changes", m_kept=kept, m_kept_told=Object("TextureStates"))])
+
+
+# What it does besides is not ported: the lights to be told again, and the screen again in place of a picture the game draws into.
+EVERYTHING = [f"src/game/graphics/{name}.cpp" for name in ("draw", "draw_state", "texture_units", "color_mixing", "fog", "vertex_numbers", "vertex_format", "pixel_settings")]
+ANYTHING = {0x1694B4: lambda calls: calls.reg("r0"), 0x51DEBC: lambda calls: 0, 0x51DEAC: lambda calls: 0, 0x42AF80: lambda calls: 0}
+
+
+@differential(0x0054A10C, takes=[], returns="void", sources=EVERYTHING, additions=[NoObject({**SDK, **ANYTHING})], glue="".join(
+    f'#include "game/graphics/{name}.h"\n' for name in ("draw", "draw_state", "texture_units", "color_mixing", "fog", "vertex_numbers", "vertex_format", "pixel_settings"))
+    + "#include <initializer_list>\n" + COMMANDS_GLUE + """
+namespace msr::game {
+struct Lights { uint8_t m_bytes[0xB94]; };        // +0x00
+extern Lights g_lights;                           // @ 0x0079EED4
+Lights g_lights;
+struct LightTables { uint8_t m_changed[0xC3C]; };   // +0x00
+extern LightTables g_light_tables;                // @ 0x0079FB7C
+LightTables g_light_tables;
+extern uint32_t g_kept_lights_told;               // @ 0x00764588
+uint32_t g_kept_lights_told;
+struct OtherTarget { bool m_changed;              // +0x00
+    void* m_now;                                  // +0x08
+};
+extern OtherTarget g_other_target;                // @ 0x00764650
+OtherTarget g_other_target;
+}
+extern "C" void ours() {
+    using namespace msr::game;
+    restart_settings();
+    g_other_target.m_changed = true;
+    g_kept_lights_told = 0;
+    for (int i = 0; i < 8; ++i) g_lights.m_bytes[0xA04 + 0x38 * i] = 0, g_lights.m_bytes[0xA05 + 0x38 * i] = 1;
+    for (int at : {0x5BD, 0x9C9, 0xB90}) g_lights.m_bytes[at] = 1;
+    for (int at : {0x9CC, 0x9CD}) g_lights.m_bytes[at] = 0;
+    for (int at : {0x41D, 0x829, 0xC35, 0xC38}) g_light_tables.m_changed[at] = 1;
+}""")
+def restart_settings_0054A10C(rng):
+    for vertices in (None, Object("VertexFormat")):
+        yield Case(uses=[Global("g_draw_request", m_target=1, m_target_changed=0, m_viewport_changed=0, m_kept_told=Object("DrawState"), m_target_now=Object("DrawTarget")),
+                         Global("g_targets"), commands_end(), Global("g_index_buffer", m_current=Object("IndexBuffer"), m_bytes_used=5),
+                         Global("g_vertex_format", m_current=vertices, m_changed=0), Global("g_texture_changes", m_unit=[0, 0, 0], m_any=0, m_kept_told=Object("TextureStates")),
+                         Global("g_current_textures"), Global("g_texture_requests"), Global("g_program_choice", m_changed=0, m_current=Object("VertexProgram")),
+                         Global("g_color_mixing"), Global("g_kept_mixing", m_told=Object("MixStages"), m_current=Object("MixStages")),
+                         Global("g_fog", m_changed=0, m_table_changed=0), Global("g_lights"), Global("g_light_tables"), Global("g_kept_lights_told", value=5), Global("g_other_target", m_now=None)])

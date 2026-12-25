@@ -20,8 +20,11 @@ public:
 
     explicit SettingsRenderer(GraphicsCard* card) : card_(card) {}
 
-    void draw_in(GraphicsCard::Picture picture) { target_ = picture; }
+    // Every draw goes there, or each screen's to its own.
+    void draw_in(GraphicsCard::Picture picture) { top_ = touch_ = picture; }
+    void draw_in(GraphicsCard::Picture top, GraphicsCard::Picture touch) { top_ = top, touch_ = touch; }
     void draw(const DrawSettings& settings, const Draw& draw) override;
+    void clear(const ScreenClear& what) override;
 
     // A texture whose texels are at this address is that picture, for the effects that read what was drawn. -1: no longer.
     void read_as_picture(const void* texels, GraphicsCard::Picture picture);
@@ -41,7 +44,7 @@ private:
     bool find_source(const TextureUnit& unit, GraphicsCard::Source* out);
 
     GraphicsCard* card_;
-    GraphicsCard::Picture target_ = -1;
+    GraphicsCard::Picture top_ = -1, touch_ = -1;
     std::map<Key, GraphicsCard::Texture> textures_;
     std::map<const void*, GraphicsCard::Picture> pictures_;
     std::array<uint64_t, size_t(Missing::kCount)> left_out_ = {};

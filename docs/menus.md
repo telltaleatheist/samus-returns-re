@@ -184,7 +184,7 @@ What touch alone can do in these menus wasn't listed.
 in marks between `@`: `[name]` places a small picture in the line, such as a button's, `[0]` to `[9]` one the caller gives. 0x5021FC then lines the
 lines up and gives each to a text item of the renderer. Outline, blinking, spacing and a least width per character are properties.
 
-**Drawing.** A sprite and a text item are drawn by 0x58BFA0 and 0x58B7D0 in the flat pass (0x582A6C, 0x58F2C4). Both belong with the graphics story for flat passes.
+**Drawing.** A sprite and a text item are drawn by 0x58B3E0 and 0x58B7D0 in the flat pass (0x582A6C, 0x58F2C4), both ported: docs/graphics.md, "The flat pass".
 
 ## 7. What ALBW can't help with
 

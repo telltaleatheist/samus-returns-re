@@ -42,15 +42,43 @@ void switch_state(bool& request, bool& state, bool on) {
 
 }  // namespace
 
-void choose_screen(uint32_t screen) {
+void settle_target() {
     DrawRequest& request = g_draw_request;
-    if (replace(request.m_target, uint32_t{screen == 1}))
-        request.m_target_changed = true;
     if (request.m_target_changed) {
         request.m_target_changed = false;
         request.m_target_now = &g_targets[request.m_target];
     }
     request.m_viewport_changed = true;
+}
+
+void add_viewport(const ViewportRequest& viewport) {
+    DrawRequest& request = g_draw_request;
+    if (request.m_viewport >= 0 && request.m_viewport < 50)   // FIX (A): the original writes past the 50th
+        g_viewports[request.m_viewport] = viewport;
+    ++request.m_viewport;
+    request.m_viewport_changed = true;
+}
+
+void take_viewport() {
+    DrawRequest& request = g_draw_request;
+    if (static_cast<uint32_t>(request.m_viewport) > 2) {
+        --request.m_viewport;
+        request.m_viewport_changed = true;
+    }
+}
+
+void restart_state() {
+    g_draw_request.m_target = 0;
+    g_draw_request.m_target_changed = true;
+    settle_target();
+    g_draw_request.m_kept_told = nullptr;
+}
+
+void choose_screen(uint32_t screen) {
+    DrawRequest& request = g_draw_request;
+    if (replace(request.m_target, uint32_t{screen == 1}))
+        request.m_target_changed = true;
+    settle_target();
     request.m_screen = static_cast<uint8_t>(screen);
     request.m_target_now->m_height = 240;
     request.m_target_now->m_width = screen == 2 ? 320 : 400;
@@ -176,7 +204,8 @@ void tell_viewport(gfx::DrawSettings& told) {
     if (g_draw_request.m_viewport < 1 || g_draw_request.m_viewport > 50)   // FIX (A)
         return;
     const ViewportRequest& v = g_viewports[g_draw_request.m_viewport - 1];
-    told.viewport = {static_cast<uint32_t>(v.m_x), static_cast<uint32_t>(v.m_y), static_cast<uint32_t>(v.m_width), static_cast<uint32_t>(v.m_height)};
+    told.viewport = {static_cast<uint32_t>(v.m_x), static_cast<uint32_t>(v.m_y), static_cast<uint32_t>(v.m_width), static_cast<uint32_t>(v.m_height),
+                     g_draw_request.m_screen == 2};
     told.changed |= gfx::kViewport;
 }
 

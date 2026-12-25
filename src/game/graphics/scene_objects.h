@@ -6,7 +6,21 @@ namespace msr::game {
 
 struct ScenePass;
 struct CameraView;   // what a camera keeps for drawing: its matrices, and the space it sees
-struct DrawnItem;    // what an object gives the drawer; each kind of object has its own
+
+// What an item is, a bit each. docs/graphics.md, "How a frame is drawn".
+enum ItemKind : uint16_t { kScreenPictureItem = 0x80, kSpriteItem = 0x100, kTextItem = 0x200 };
+
+// What an object is drawn by: a ScreenPicture, a FlatSprite, a FlatText or another, by the item's kind.
+struct ItemHolder {
+    void* m_drawn;       // +0x44
+};
+
+// What an object gives the drawer.
+struct DrawnItem {
+    uint16_t m_kind;         // +0x00
+    uint16_t m_part;         // +0x02, bits too; an item with none isn't drawn
+    ItemHolder* m_holder;    // +0x04
+};
 
 struct SceneCamera {
     const CameraView* m_view;   // +0xD8

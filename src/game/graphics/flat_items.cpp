@@ -15,8 +15,8 @@ namespace {
 constexpr uint8_t kTouchScreen = 2;
 
 // @ 0x00549F9C
-void fit_to_view(Matrix& matrix, const Painter& painter) {
-    float shape = crt::canonical(painter.m_width / painter.m_height);
+void fit_to_view(Matrix& matrix, const Drawer& drawer) {
+    float shape = crt::canonical(drawer.m_view_width / drawer.m_view_height);
     if (crt::le_or_nan(shape, 0.0f))
         shape = 1.6666666f;   // @ 0x001B2650
     matrix = product(scale_matrix(1.0f, shape, 1.0f), matrix);
@@ -25,15 +25,15 @@ void fit_to_view(Matrix& matrix, const Painter& painter) {
 
 // The settings that items with the same look share. True when they are other ones than the last item's.
 template <typename Item>
-bool set_look(Painter& painter, const Item& item) {
-    if (painter.m_look == item.m_look)
+bool set_look(Drawer& drawer, const Item& item) {
+    if (drawer.m_look == item.m_look)
         return false;
     set_blend_equation(item.m_blend_equation);
     set_blend_factors(item.m_blend_source, item.m_blend_target);
     const int filter = item.m_smooth ? 2 : 1;
     set_texture_magnify(0, filter);
     set_texture_minify(0, filter);
-    painter.m_look = item.m_look;
+    drawer.m_look = item.m_look;
     return true;
 }
 
@@ -45,23 +45,23 @@ void set_shape(const Item& item) {
 
 void set_color(const uint8_t (&color)[4]) { set_mix_color(0, color[0], color[1], color[2], color[3]); }
 
-void set_place(const Painter& painter, FlatSprite& sprite) {
-    const Matrix& matrix = settle(sprite, painter);
-    if (painter.m_place)   // FIX (A): the original reads through null
-        set_matrix(*painter.m_place, matrix.rows, g_told);
+void set_place(const Drawer& drawer, ScreenPicture& picture) {
+    const Matrix& matrix = settle(picture, drawer);
+    if (drawer.m_numbers.m_flat_place)   // FIX (A): the original reads through null
+        set_matrix(*drawer.m_numbers.m_flat_place, matrix.rows, g_told);
 }
 
-// On the touch screen a sprite tells only what sprites change.
-void draw_on_touch_screen(Painter& painter, FlatSprite& sprite) {
-    const bool first = painter.m_look == -1;
+// On the touch screen a picture tells only what pictures change.
+void draw_on_touch_screen(Drawer& drawer, ScreenPicture& picture) {
+    const bool first = drawer.m_look == -1;
     if (first)
         drop_kept_state();
-    const bool changed = set_look(painter, sprite) || first;
-    set_texture(0, sprite.m_texture);
-    set_color(sprite.m_color);
-    set_mix_color(1, sprite.m130 == 1 ? 0 : 255, 0, 0, 0);
-    set_place(painter, sprite);
-    set_shape(sprite);
+    const bool changed = set_look(drawer, picture) || first;
+    set_texture(0, picture.m_texture);
+    set_color(picture.m_color);
+    set_mix_color(1, picture.m130 == 1 ? 0 : 255, 0, 0, 0);
+    set_place(drawer, picture);
+    set_shape(picture);
     if (changed) {
         tell_state_and_viewport();
         tell_textures(g_told);
@@ -75,72 +75,81 @@ void draw_on_touch_screen(Painter& painter, FlatSprite& sprite) {
         tell_stage_colors(g_told);
     }
     draw_as_set();
-    if (sprite.m130 == 1) {
+    if (picture.m130 == 1) {
         set_mix_color(1, 255, 0, 0, 0);
         tell_stage_colors(g_told);
     }
-    painter.m_eye = -1;
-    ++painter.m_draws;
+    drawer.m_eye = -1;
+    ++drawer.m_draws;
+}
+
+// What a sprite and a text do alike.
+template <typename Item>
+const Matrix& settle_placed(Item& item, const Drawer& drawer) {
+    if (!item.m_settled) {
+        item.m_settled = true;
+        item.m_on_screen = place_and_scale(item.m_place, item.m_scale);
+        fit_to_view(item.m_on_screen, drawer);
+    }
+    return item.m_on_screen;
+}
+
+template <typename Item>
+void draw_placed(Drawer& drawer, Item& item) {
+    set_look(drawer, item);
+    set_texture(0, item.m_texture);
+    if (drawer.m_numbers.m_flat_place)
+        set_matrix(*drawer.m_numbers.m_flat_place, settle(item, drawer).rows, g_told);
+    const VertexProgram* program = g_program_choice.m_current;
+    if (program && program->m_pixels->m_takes_color)   // FIX (A): without a program the original reads through null
+        set_color(item.m_color);
+    set_shape(item);
+    draw_item(drawer, false);
 }
 
 }  // namespace
 
-const Matrix& settle(FlatSprite& sprite, const Painter& painter) {
-    if (!sprite.m_settled) {
-        sprite.m_settled = true;
-        sprite.m_on_screen = sprite.m_place;
-        fit_to_view(sprite.m_on_screen, painter);
+const Matrix& settle(ScreenPicture& picture, const Drawer& drawer) {
+    if (!picture.m_settled) {
+        picture.m_settled = true;
+        picture.m_on_screen = picture.m_place;
+        fit_to_view(picture.m_on_screen, drawer);
     }
-    return sprite.m_on_screen;
+    return picture.m_on_screen;
 }
 
-const Matrix& settle(FlatText& text, const Painter& painter) {
-    if (!text.m_settled) {
-        text.m_settled = true;
-        text.m_on_screen = place_and_scale(text.m_place, text.m_scale);
-        fit_to_view(text.m_on_screen, painter);
-    }
-    return text.m_on_screen;
-}
+const Matrix& settle(FlatSprite& sprite, const Drawer& drawer) { return settle_placed(sprite, drawer); }
+const Matrix& settle(FlatText& text, const Drawer& drawer) { return settle_placed(text, drawer); }
 
-void draw_item(Painter& painter, bool told) {
+void draw_item(Drawer& drawer, bool told) {
     if (!told && !tell_changes())
         return;
-    ++painter.m_draws;
+    ++drawer.m_draws;
     draw(false);
-    painter.m_eye = -1;
+    drawer.m_eye = -1;
 }
 
-void draw_sprite(Painter& painter, FlatSprite& sprite) {
-    if (sprite.m_hidden)
+void draw_screen_picture(Drawer& drawer, ScreenPicture& picture) {
+    if (picture.m_hidden)
         return;
     if (g_draw_request.m_screen == kTouchScreen) {
-        draw_on_touch_screen(painter, sprite);
+        draw_on_touch_screen(drawer, picture);
         return;
     }
-    set_look(painter, sprite);
-    set_texture(0, sprite.m_texture);
-    set_place(painter, sprite);
-    set_color(sprite.m_color);
-    if (sprite.m130 == 1)
+    set_look(drawer, picture);
+    set_texture(0, picture.m_texture);
+    set_place(drawer, picture);
+    set_color(picture.m_color);
+    if (picture.m130 == 1)
         set_mix_color(1, 0, 0, 0, 0);
-    set_shape(sprite);
-    if (!sprite.m_per_eye || sprite.m_shown_to == ShownTo::kBothEyes)
-        draw_item(painter, false);
-    if (sprite.m130 == 1)
+    set_shape(picture);
+    if (!picture.m_per_eye || picture.m_shown_to == ShownTo::kBothEyes)
+        draw_item(drawer, false);
+    if (picture.m130 == 1)
         set_mix_color(1, 255, 0, 0, 0);
 }
 
-void draw_text(Painter& painter, FlatText& text) {
-    set_look(painter, text);
-    set_texture(0, text.m_texture);
-    if (painter.m_place)
-        set_matrix(*painter.m_place, settle(text, painter).rows, g_told);
-    const VertexProgram* program = g_program_choice.m_current;
-    if (program && program->m_pixels->m_takes_color)   // FIX (A): without a program the original reads through null
-        set_color(text.m_color);
-    set_shape(text);
-    draw_item(painter, false);
-}
+void draw_sprite(Drawer& drawer, FlatSprite& sprite) { draw_placed(drawer, sprite); }
+void draw_text(Drawer& drawer, FlatText& text) { draw_placed(drawer, text); }
 
 }  // namespace msr::game

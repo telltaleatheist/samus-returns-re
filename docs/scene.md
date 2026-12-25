@@ -1,7 +1,7 @@
 # The scene: two screens, five passes
 
 *Metroid: Samus Returns*, USA v0. Addresses are in the decompressed `code.bin`, loaded at 0x100000. Names are ours. The code is in `src/game/graphics`:
-`scene`, `scene_objects.h`, `item_drawer`, `item_pools`, `frame_drawing`, `frame_settings` and `quad_buffers`. What draws the items, and what an item is, isn't ported.
+`scene`, `scene_objects.h`, `item_drawer`, `item_pools`, `frame_drawing`, `frame_settings` and `quad_buffers`. The flat items are in docs/graphics.md, "The flat pass"; what draws the world's isn't ported.
 
 ## The passes
 
@@ -18,7 +18,7 @@ The scene (0x12AF00) has five passes. Each has a kind, which turns its objects i
 - **Drawn in this order:** the world, the flat things on the top screen, then the touch screen. Passes 3 and 4 aren't in that list. The loading screen (0x13DE88) draws them by itself.
 - **The list's end is settled once.** The first draw of the program keeps the number of the last pass (0x70BFE8), and a list that changes later is still drawn that far.
 - **A flat pass** asks every object for its item, in order. **The world** asks for those that the camera sees (0x5827F4, not ported: ours finds none), or for every one when the pass isn't limited to them.
-- **The flat drawer draws nothing for fewer than two items**, not even its clear (0x58F2C4, read, not ported).
+- **The flat drawer draws nothing for fewer than two items**, not even its clear (0x58F2C4).
 - **A step of less than 0.000001 s** steps nothing. It is compared as whole numbers, so a NaN without its sign counts as time.
 
 ## A frame

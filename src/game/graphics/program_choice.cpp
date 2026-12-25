@@ -9,8 +9,6 @@
 
 namespace msr::game {
 
-DrawDefaults g_draw_defaults = {true, 0x1.4c447cp-7f};
-
 namespace {
 
 constexpr float kNear = 0.001f;

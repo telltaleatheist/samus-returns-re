@@ -67,4 +67,6 @@ class ShaderList {
     std::vector<std::unique_ptr<ShaderFile>> files_;                  // all there ever were: the program chosen last may be from one given back
 };
 
+extern ShaderList* g_shader_list;   // the original's is at *0x0076F334
+
 }  // namespace msr::game

@@ -1,4 +1,4 @@
-"""The two functions that draw a picture and a text, against the original's: every call they make in order with what it is
+"""The three functions that draw a picture over the screen, a sprite and a text, against the original's: every call they make in order with what it is
 given, and what they leave in memory. The matrices they give are compared bit by bit."""
 import itertools
 
@@ -20,8 +20,6 @@ ProgramChoice g_program_choice;
 // What the headers name and neither reaches:
 DrawState g_draw_state;
 DrawTarget g_targets[2];
-FogRange g_fog_range;
-float g_fog_values[128];
 ViewportRequest g_viewports[50];
 uint8_t g_stencil_operations[8];
 TextureStates g_textures;
@@ -33,6 +31,10 @@ KeptMixing g_kept_mixing;
 IndexBufferChoice g_index_buffer;
 VertexFormatChoice g_vertex_format;
 FogSettings g_fog;
+FogRange g_fog_range;
+float g_fog_values[128];
+Drawer* g_drawer;
+DrawDefaults g_draw_defaults;
 bool tell_changes() { note("tell_changes"); return given("tell_changes") != 0; }
 void draw(bool again) { note("draw %d", again); }
 void draw_as_set() { note("draw_as_set"); }
@@ -59,6 +61,9 @@ void set_matrix(const ProgramNumber& number, const float (&rows)[4][4], gfx::Dra
 }
 // What the drawer hands them, and the part of the painter that settling is given.
 namespace msr {
+struct PictureItem {
+    game::ScreenPicture* m_picture;   // +0x04
+};
 struct SpriteItem {
     game::FlatSprite* m_sprite;   // +0x04
 };
@@ -136,8 +141,8 @@ def shared(rng, screen, takes_color=1, has_place=True):
     """The painter, and what lies outside of it."""
     program = Object("VertexProgram", m_pixels=Object("PixelSettings", m_takes_color=takes_color))
     place = Object("ProgramNumber", m_place=rng.randrange(96)) if has_place else None
-    painter = Object("Painter", m_width=rng.choice((400.0, 320.0)), m_height=240.0, m_eye=rng.choice((-1, 0, 1)), m_draws=rng.randrange(9),
-                     m_place=place, m_look=rng.choice((-1, 0, 1, 1, 2)))
+    painter = Object("Drawer", m_view_width=rng.choice((400.0, 320.0)), m_view_height=240.0, m_eye=rng.choice((-1, 0, 1)), m_draws=rng.randrange(9),
+                     m_numbers=dict(m_flat_place=place), m_look=rng.choice((-1, 0, 1, 1, 2)))
     return painter, [Global("g_draw_request", m_screen=screen), Global("g_commands_end"), Global("g_program_choice", m_current=program)]
 
 
@@ -149,28 +154,38 @@ def look(rng):
                 m_color=[rng.randrange(256) for _ in range(4)])
 
 
-@items(0x0058BFA0, 'extern "C" void ours(msr::game::Painter* p, const msr::SpriteItem* i) { msr::game::draw_sprite(*p, *i->m_sprite); }', "pointer")
-def draw_sprite_0058BFA0(rng):
+@items(0x0058BFA0, 'extern "C" void ours(msr::game::Drawer* p, const msr::PictureItem* i) { msr::game::draw_screen_picture(*p, *i->m_picture); }', "pointer")
+def draw_screen_picture_0058BFA0(rng):
     for screen, per_eye, to, mode, hidden in itertools.product((0, 1, 2), (0, 1), (0, 1, 2), (0, 1, 2), (0, 0, 0, 1)):
         for _ in range(4):
             painter, uses = shared(rng, screen)
-            sprite = Object("FlatSprite", m_place=rows(rng), m_on_screen=rows(rng), m_shown_to=to,
+            picture = Object("ScreenPicture", m_place=rows(rng), m_on_screen=rows(rng), m_shown_to=to,
                             m130=mode, m_hidden=hidden, m_per_eye=per_eye, **look(rng))
-            yield Case(painter, Object("SpriteItem", m_sprite=sprite), uses=uses, answers={"tell_changes": [rng.random() < 0.8]}, allows_3d=rng.getrandbits(1))
+            yield Case(painter, Object("PictureItem", m_picture=picture), uses=uses, answers={"tell_changes": [rng.random() < 0.8]}, allows_3d=rng.getrandbits(1))
 
 
-@items(0x0058B7D0, 'extern "C" void ours(msr::game::Painter* p, const msr::TextItem* i) { msr::game::draw_text(*p, *i->m_text); }', "pointer")
-def draw_text_0058B7D0(rng):
+def placed(rng, type, item, member):
+    """A sprite and a text take the same steps, with what they keep in other places."""
     for i in range(400):
         painter, uses = shared(rng, rng.randrange(3), takes_color=i % 3 != 0, has_place=i % 7 != 0)
-        text = Object("FlatText", m_place=vector(rng), m_scale=vector(rng), m_on_screen=rows(rng), **look(rng))
-        yield Case(painter, Object("TextItem", m_text=text), uses=uses, answers={"tell_changes": [rng.random() < 0.8]}, allows_3d=0)
+        thing = Object(type, m_place=vector(rng), m_scale=vector(rng), m_on_screen=rows(rng), **look(rng))
+        yield Case(painter, Object(item, **{member: thing}), uses=uses, answers={"tell_changes": [rng.random() < 0.8]}, allows_3d=0)
 
 
-@items(0x005899DC, 'extern "C" void ours(msr::game::Painter* p, uint32_t told) { msr::game::draw_item(*p, told != 0); }', "u32")
+@items(0x0058B3E0, 'extern "C" void ours(msr::game::Drawer* p, const msr::SpriteItem* i) { msr::game::draw_sprite(*p, *i->m_sprite); }', "pointer")
+def draw_sprite_0058B3E0(rng):
+    yield from placed(rng, "FlatSprite", "SpriteItem", "m_sprite")
+
+
+@items(0x0058B7D0, 'extern "C" void ours(msr::game::Drawer* p, const msr::TextItem* i) { msr::game::draw_text(*p, *i->m_text); }', "pointer")
+def draw_text_0058B7D0(rng):
+    yield from placed(rng, "FlatText", "TextItem", "m_text")
+
+
+@items(0x005899DC, 'extern "C" void ours(msr::game::Drawer* p, uint32_t told) { msr::game::draw_item(*p, told != 0); }', "u32")
 def draw_item_005899DC(rng):
     for told, changes, eye in itertools.product((0, 1), (0, 1), (-1, 0, 1)):
-        yield Case(Object("Painter", m_eye=eye, m_draws=5), told, answers={"tell_changes": [changes]}, allows_3d=0)
+        yield Case(Object("Drawer", m_eye=eye, m_draws=5), told, answers={"tell_changes": [changes]}, allows_3d=0)
 
 
 # --- the matrices ---
@@ -183,23 +198,32 @@ def shapes(rng):
 def settling(address, item):
     return differential(address, takes=["pointer", "pointer"], returns="void", sources=SOURCES, additions=[Calls(ORIGINAL)], glue=HEADERS + STEPS + f"""
 extern "C" void ours(msr::game::{item}* item, const msr::View* view) {{
-    msr::game::Painter painter{{}};
-    painter.m_width = view->m_width;
-    painter.m_height = view->m_height;
+    msr::game::Drawer painter;
+    painter.m_view_width = view->m_width;
+    painter.m_view_height = view->m_height;
     msr::game::settle(*item, painter);
 }}""")
 
 
-@settling(0x005DF478, "FlatSprite")
-def settle_sprite_005DF478(rng):
+@settling(0x005DF478, "ScreenPicture")
+def settle_screen_picture_005DF478(rng):
     for i, (width, height) in enumerate(shapes(rng)):
-        yield Case(Object("FlatSprite", m_place=rows(rng, i % 2 == 0), m_settled=i % 9 == 8), Object("View", m_width=width, m_height=height))
+        yield Case(Object("ScreenPicture", m_place=rows(rng, i % 2 == 0), m_settled=i % 9 == 8), Object("View", m_width=width, m_height=height))
+
+
+def settled(rng, type):
+    for i, (width, height) in enumerate(shapes(rng)):
+        yield Case(Object(type, m_place=vector(rng, i % 2 == 0), m_scale=vector(rng, i % 2 == 0), m_settled=i % 9 == 8), Object("View", m_width=width, m_height=height))
+
+
+@settling(0x005DF4D8, "FlatSprite")
+def settle_sprite_005DF4D8(rng):
+    yield from settled(rng, "FlatSprite")
 
 
 @settling(0x005DF5A0, "FlatText")
 def settle_text_005DF5A0(rng):
-    for i, (width, height) in enumerate(shapes(rng)):
-        yield Case(Object("FlatText", m_place=vector(rng, i % 2 == 0), m_scale=vector(rng, i % 2 == 0), m_settled=i % 9 == 8), Object("View", m_width=width, m_height=height))
+    yield from settled(rng, "FlatText")
 
 
 # 54 callers, every one a bl.

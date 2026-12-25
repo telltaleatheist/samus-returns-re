@@ -10,7 +10,7 @@ namespace msr::game {
 FrameDrawing* g_frame_drawing = nullptr;
 
 void FrameDrawing::start() {
-    m_settings = new FrameSettings;
+    g_drawer = m_drawer = new Drawer;
     g_quads.start();
     g_large_items = new LargeItemPool;
     g_large_items->reset();
@@ -27,7 +27,8 @@ FrameDrawing::~FrameDrawing() {
     g_small_items = nullptr;
     g_large_items = nullptr;
     g_quads.end();
-    delete m_settings;
+    delete m_drawer;
+    g_drawer = nullptr;
 }
 
 void FrameDrawing::begin() {
@@ -39,7 +40,7 @@ void FrameDrawing::begin() {
 void FrameDrawing::prepare(float delta) {
     if (!m_on)
         return;
-    m_settings->m_speed = m_paused ? 0.0f : m_speed;
+    m_drawer->m_speed = m_paused ? 0.0f : m_speed;
     free_let_go();
     m_scene->step(delta);
 }
@@ -47,7 +48,7 @@ void FrameDrawing::prepare(float delta) {
 void FrameDrawing::draw() {
     if (!m_on)
         return;
-    m_settings->tell();
+    m_drawer->tell_frame();
     m_scene->draw();
 }
 

@@ -29,6 +29,7 @@ enum Changed : uint32_t {
 
 struct Viewport {
     uint32_t x, y, width, height;
+    bool touch_screen;        // else the top one
 };
 
 // Off is add, one, zero.
@@ -148,10 +149,18 @@ struct Draw {
     bool wide;                  // 16-bit indices, else 8-bit
 };
 
+// One whole screen filled.
+struct ScreenClear {
+    bool touch_screen, color, depth;
+    float rgba[4];
+    float to_depth;
+};
+
 class Renderer {
 public:
     virtual ~Renderer() = default;
     virtual void draw(const DrawSettings& settings, const Draw& draw) = 0;   // done with every byte it was told of when it returns
+    virtual void clear(const ScreenClear& /*what*/) {}
     virtual void texture_changed(const void* /*texels*/) {}                  // these texels changed, or are about to go
 };
 

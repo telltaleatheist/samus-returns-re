@@ -12,6 +12,8 @@ gfx::FogStep g_fog_table[128];
 FogRange g_fog_range;
 float g_fog_values[128];
 
+void restart_fog() { g_fog.m_changed = g_fog.m_table_changed = true; }
+
 void set_fog(bool on) {
     if (g_fog.m_on == on)
         return;

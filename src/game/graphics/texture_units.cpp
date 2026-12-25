@@ -125,6 +125,8 @@ void set_texture_border(int unit, int color) {
     changed(unit);
 }
 
+void drop_kept_textures() { g_texture_changes.m_kept = nullptr; }
+
 void restart_textures() {
     g_texture_changes.m_kept_told = nullptr;
     for (int unit = 0; unit < 3; ++unit) {
