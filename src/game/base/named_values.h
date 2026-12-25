@@ -7,6 +7,8 @@
 #include "game/base/string.h"
 #include "game/base/string_id.h"
 
+namespace msr::data { class FileReader; }
+
 namespace msr {
 
 class NamedValues {
@@ -15,7 +17,7 @@ class NamedValues {
     struct Entry {
         uint32_t id;       // +0x00, the name's hash
         uint32_t place;    // +0x04, of the value among the values
-        char kind;         // +0x08, 'b', 'c', 'f', 'i', 's' or 'u' (docs/named-values.md)
+        char kind;         // +0x08, 'b', 'c', 'f', 'i', 's', 'u' or 'v' (docs/named-values.md)
     };
 
     // @ 0x0057CA80, 0x00194DDC: made empty, and destroyed.
@@ -45,9 +47,14 @@ class NamedValues {
     // Copies the other's values into this one, which has none, but not its names.
     void copy_values(const NamedValues& other);               // inline at 0x001C5A30
 
+    // Adds what a file holds. A name that is there already keeps its value, unless `replace`. False, with those before it added,
+    // at a kind there isn't; so at the file's end, which spoils the reader.
+    bool read(data::FileReader& from, bool replace);          // @ 0x00211D4C
+
     const List<Entry>& entries() const { return entries_; }
     const List<StringId>& names() const { return names_; }    // of those set by a StringId
     const Entry* find(uint32_t id) const;                     // @ 0x001D984C, but null when it isn't there
+    const MemoryStream& values() const { return values_; }
 
     // Hands one entry's value to `to.set_property(id, value)`, which has a version for bool, int32_t, float and const String&.
     // Its answer, or false for a kind that has none.

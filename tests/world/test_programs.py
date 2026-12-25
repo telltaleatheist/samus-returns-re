@@ -4,3 +4,8 @@ from harness.program import program
 SUB_AREAS = dict(target="sub_areas_probe", script="tests/world/sub_areas.py")
 program("sub_areas", **SUB_AREAS, needs=["MSR_CODE_BIN"], files=["tests/harness/original.py"])
 program("sub_areas_real", **SUB_AREAS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=["tests/harness/original.py", "tools/packs.py"])
+
+ACTORS = dict(target="actor_files_probe", script="tests/world/actor_files.py")
+ACTOR_FILES = ["tests/harness/original.py", "tests/file/device_requests.py", "tests/file/printing_cartridge.h", "tools/reflection.py", "tools/packs.py"]
+program("actor_files", **ACTORS, needs=["MSR_CODE_BIN"], files=ACTOR_FILES)
+program("actor_files_real", **ACTORS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=ACTOR_FILES)

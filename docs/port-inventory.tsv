@@ -2781,13 +2781,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00183E80	240				world	weak	related code 0.64, strength 1.0: neighbors			
 00183F70	252	16			world	weak	related code 0.63, strength 1.4: callers, neighbors	src/game/text/texts.cpp	text_requests	
 0018406C	120	4			unknown	none	no evidence	src/game/script/script_host.cpp	script_calls	
-001840E4	364	4			engine	weak	related code 0.74, strength 2.0: callees			
+001840E4	364	4			engine	weak	related code 0.74, strength 2.0: callees	src/game/world/actor_classes.cpp ActorClasses::load	actor_files, actor_files_real	
 00184250	688				unknown	none	no evidence			
 00184500	28				unknown	none	no evidence			
-0018451C	152				unknown	none	no evidence			
+0018451C	152				unknown	none	no evidence	src/game/world/actor_classes.cpp ActorClasses::use	actor_files, actor_files_real	
 001845B4	204				unknown	none	no evidence			
 00184680	232				world	weak	related code 1.00, strength 1.8: callers			
-00184768	536	12			unknown	none	no evidence			
+00184768	536	12			unknown	none	no evidence	src/game/world/actor_classes.h ActorClasses	actor_files, actor_files_real	
 00184980	868	4			world	weak	related code 0.90, strength 1.8: callers			
 00184CE4	1708	20			unknown	none	no evidence			
 00185390	248	8			world	weak	related code 0.85, strength 1.8: callers			
@@ -3239,7 +3239,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A3954	64	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
 001A3994	24				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lzio.c	lua_scripts lua_suite	
 001A39AC	140	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
-001A3A38	424	16		938	engine	high	file 938: reads its variable 0079C198			
+001A3A38	424	16		938	engine	high	file 938: reads its variable 0079C198	src/game/world/actor_classes.cpp ActorClasses::load	actor_files, actor_files_real	
 001A3BE0	12	4	returns constant	881	engine	high	file 881: reads its variable 00799BBC			
 001A3BEC	2376	328		937	graphics-engine	high	file 937: reads its variable 00760C80			
 001A4534	464				unknown	none	no evidence	src/game/engine/blackboard.cpp	add_section_001A4534 find_section_001C5428	
@@ -3298,7 +3298,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A7AD8	12	4	returns constant	924	engine	high	file 924: reads its variable 0079BA00			
 001A7AE4	12	4	returns constant	128	samus	high	file 128: reads its variable 0077A658			
 001A7AF0	72				unknown	none	no evidence			
-001A7B38	1880	168			engine	high	read: finds the file of a character class			
+001A7B38	1880	168			engine	high	read: finds the file of a character class	src/game/world/actor_classes.cpp ActorClasses::path_of	actor_files	
 001A8290	1612	44			engine	high	read: makes an entity from its actor file			
 001A88DC	12	4	returns constant	907	engine	high	file 907: reads its variable 0079AA48			
 001A88E8	12	4	returns constant	899	world	high	file 899: reads its variable 0079A580			
@@ -3786,7 +3786,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001C86C4	320	12			engine	weak	related code 0.90, strength 1.8: callers, neighbors			
 001C8804	60				unknown	none	no evidence			
 001C8840	40				engine	weak	related code 0.64, strength 1.0: neighbors			
-001C8868	152	12		939	engine	high	class 0079C224: constructor			
+001C8868	152	12		939	engine	high	class 0079C224: constructor	src/game/world/actor_class.h CCharClassComponent	actor_files, actor_files_real	
 001C8900	92	12			unknown	none	no evidence	src/game/graphics/surroundings.cpp	surroundings_apply_001D092C	
 001C895C	40	4			unknown	none	no evidence			
 001C8984	256				samus	weak	related code 0.72, strength 1.5: callers			
@@ -4164,7 +4164,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E1F38	16				unknown	none	no evidence			
 001E1F48	176	8			unknown	none	no evidence			
 001E1FF8	168	8			unknown	none	no evidence			
-001E20A0	416	16			engine	weak	related code 0.86, strength 1.5: callers			
+001E20A0	416	16			engine	weak	related code 0.86, strength 1.5: callers	src/game/world/actor_class.cpp CCharClassComponent::read	actor_files, actor_files_real	
 001E2240	256	16			world	weak	related code 0.74, strength 2.3: callers, callees			
 001E2340	32				unknown	none	no evidence			
 001E2360	240				unknown	none	no evidence			
@@ -4481,7 +4481,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001F3480	328	8			world	likely	related code 0.85, strength 2.4: callers, neighbors			
 001F35C8	496	20			world	weak	related code 0.78, strength 1.9: neighbors, callers			
 001F37B8	716				world	weak	related code 0.70, strength 1.4: callers, neighbors			
-001F3A84	384	4			unknown	none	no evidence			
+001F3A84	384	4			unknown	none	no evidence	src/game/world/actor_class.cpp PartCall::read	actor_files, actor_files_real	
 001F3C04	264				unknown	none	no evidence			
 001F3D0C	268				sdk	high	same code as A Link Between Worlds 001138EC			
 001F3E18	16	4			sdk	weak	related code 0.75, strength 1.3: neighbors			
@@ -4806,7 +4806,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00211A78	12	4	returns constant	1001	graphics-engine	high	file 1001: reads its variable 007A0B38			
 00211A84	12	4	returns constant	1001	graphics-engine	high	file 1001: reads its variable 007A0B78			
 00211A90	700	32		1001	graphics-engine	high	file 1001: reads its variable 007A0B38			
-00211D4C	3608	12			unknown	none	no evidence			
+00211D4C	3608	12			unknown	none	no evidence	src/game/base/named_values.cpp NamedValues::read	read_00211D4C, actor_files, actor_files_real	
 00212B64	72	8			graphics-engine	weak	related code 0.75, strength 1.6: neighbors, callers			
 00212BAC	8				graphics-engine	weak	related code 1.00, strength 1.3: neighbors			00212BB4
 00212BB4	144	4			graphics-engine	likely	related code 0.95, strength 2.4: callers, neighbors			
@@ -5973,11 +5973,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00248DE8	184	8	create	115	graphics-engine	high	class 00779FA8: create			
 00248EA0	8			115	graphics-engine	high	file 115: between 00248DE8 and 00248EA8			
 00248EA8	4		fields	115	graphics-engine	high	class 00779FA8: fields			
-00248EAC	64		create	938	engine	high	class 0079C198: create			
+00248EAC	64		create	938	engine	high	class 0079C198: create	src/game/world/actor_class.h CCharClass	actor_files, actor_files_real	
 00248EEC	104			938	engine	high	file 938: between 00248EAC and 00248FCC			
 00248F54	120			938	engine	high	file 938: between 00248EAC and 00248FCC			
-00248FCC	4		fields	938	engine	high	class 0079C198: fields			
-00248FD0	844	28		938	engine	high	class 0079C198: constructor			
+00248FCC	4		fields	938	engine	high	class 0079C198: fields	src/game/world/actor_class.cpp CCharClass::declare	registrations	
+00248FD0	844	28		938	engine	high	class 0079C198: constructor	src/game/world/actor_class.h CCharClass	actor_files, actor_files_real	
 0024931C	16			938	engine	high	class 0079C198: vtable			
 0024932C	1264	20		938	engine	high	class 0079C198: vtable			
 0024981C	8			881	engine	high	class 00799BBC: vtable			
@@ -10543,10 +10543,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0035D96C	468	20		896	graphics-engine	high	class 0079A3DC: vtable			
 0035DB40	72	12		896	graphics-engine	high	class 0079A3DC: sets its vtable			
 0035DB88	36	4		896	graphics-engine	high	class 0079A3DC: vtable			
-0035DBAC	796	64		939	engine	high	class 0079C224: vtable			
-0035DEC8	192	12	create	939	engine	high	class 0079C224: create			
+0035DBAC	796	64		939	engine	high	class 0079C224: vtable	src/game/world/actor_class.cpp CCharClassComponent::read_settings	actor_files, actor_files_real	
+0035DEC8	192	12	create	939	engine	high	class 0079C224: create	src/game/world/actor_class.h CCharClassComponent	actor_files, actor_files_real	
 0035DF88	4			939	engine	high	class 0079C224: vtable			
-0035DF8C	4		fields	939	engine	high	class 0079C224: fields			
+0035DF8C	4		fields	939	engine	high	class 0079C224: fields	src/game/world/actor_class.cpp CCharClassComponent::declare	registrations	
 0035DF90	16			939	engine	high	class 0079C224: vtable			
 0035DFA0	4			710	world	high	class 00790AA8: vtable			0035DFA4
 0035DFA4	232	4		939	engine	high	class 0079C224: vtable			
@@ -11348,8 +11348,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0039382C	16			364	enemies	high	class 00783484: vtable			
 0039383C	304	4		364	enemies	high	class 00783484: vtable			
 0039396C	6768	88		664	graphics-engine	high	class 0078E8C0: vtable			
-003953DC	120	4	create	664	graphics-engine	high	class 0078E8C0: create			
-00395454	4		fields	664	graphics-engine	high	class 0078E8C0: fields			
+003953DC	120	4	create	664	graphics-engine	high	class 0078E8C0: create	src/game/world/actor_class_parts.h CCharClassFXComponent	actor_files, actor_files_real	
+00395454	4		fields	664	graphics-engine	high	class 0078E8C0: fields	src/game/world/actor_class_parts.cpp CCharClassFXComponent::declare	registrations	
 00395458	16			664	graphics-engine	high	class 0078E8C0: vtable			
 00395468	488	16		664	graphics-engine	high	class 0078E8C0: vtable			
 00395650	96	4	create	386	bosses	high	class 007842D8: create			
@@ -13359,10 +13359,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0040ECEC	4		fields	645	graphics-engine	high	class 0078DAE0: fields			
 0040ECF0	1272	12		645	graphics-engine	high	class 0078DAE0: vtable			
 0040F1E8	120	4		645	graphics-engine	high	class 0078DAE0: vtable			
-0040F260	652	12		641	graphics-engine	high	class 0078D8BC: vtable			
-0040F4EC	120	4	create	641	graphics-engine	high	class 0078D8BC: create			
+0040F260	652	12		641	graphics-engine	high	class 0078D8BC: vtable	src/game/world/actor_class_parts.cpp CCharClassAnimationComponent::read_settings	actor_files, actor_files_real	
+0040F4EC	120	4	create	641	graphics-engine	high	class 0078D8BC: create	src/game/world/actor_class_parts.h CCharClassAnimationComponent	actor_files, actor_files_real	
 0040F564	108	4		641	graphics-engine	high	class 0078D8BC: vtable			
-0040F5D0	4		fields	641	graphics-engine	high	class 0078D8BC: fields			
+0040F5D0	4		fields	641	graphics-engine	high	class 0078D8BC: fields	src/game/world/actor_class_parts.cpp CCharClassAnimationComponent::declare	registrations	
 0040F5D4	16			641	graphics-engine	high	class 0078D8BC: vtable			
 0040F5E4	256	8		641	graphics-engine	high	class 0078D8BC: vtable			
 0040F6E4	120	20	create	774	bosses	high	class 00793124: create			
@@ -13385,9 +13385,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00410D94	328	48		649	graphics-engine	high	class 0078DD10: constructor			
 00410EDC	16			649	graphics-engine	high	class 0078DD10: vtable			
 00410EEC	284	12		649	graphics-engine	high	class 0078DD10: vtable			
-00411008	96	8		831	collision	high	class 007984E0: vtable			
-00411068	108	8	create	831	collision	high	class 007984E0: create			
-004110D4	92	56	fields	831	collision	high	class 007984E0: fields			
+00411008	96	8		831	collision	high	class 007984E0: vtable	src/game/world/actor_class_parts.cpp CCharClassCollisionComponent::read_settings	actor_files, actor_files_real	
+00411068	108	8	create	831	collision	high	class 007984E0: create	src/game/world/actor_class_parts.h CCharClassCollisionComponent	actor_files, actor_files_real	
+004110D4	92	56	fields	831	collision	high	class 007984E0: fields	src/game/world/actor_class_parts.cpp CCharClassCollisionComponent::declare	registrations	
 00411130	36	4		831	collision	high	class 007984E0: vtable			
 00411154	172	16	create	709	enemies	high	class 00790A28: create			
 00411200	1192	580	fields	709	enemies	high	class 00790A28: fields			
@@ -14265,8 +14265,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0042FC0C	288	168	fields	683	samus	high	class 0078F594: fields			
 0042FD2C	52	8		683	samus	high	class 0078F594: sets its vtable			
 0042FD60	36	4		683	samus	high	class 0078F594: vtable			
-0042FD84	92	8	create	665	graphics-engine	high	class 0078E94C: create			
-0042FDE0	168	92	fields	665	graphics-engine	high	class 0078E94C: fields			
+0042FD84	92	8	create	665	graphics-engine	high	class 0078E94C: create	src/game/world/actor_class_parts.h CCharClassModelUpdaterComponent	actor_files, actor_files_real	
+0042FDE0	168	92	fields	665	graphics-engine	high	class 0078E94C: fields	src/game/world/actor_class_parts.cpp CCharClassModelUpdaterComponent::declare	registrations	
 0042FE88	16			665	graphics-engine	high	class 0078E94C: vtable			
 0042FE98	92	12	create	501	bosses	high	class 007885EC: create			
 0042FEF4	4		fields	501	bosses	high	class 007885EC: fields			
@@ -14874,8 +14874,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00448FC0	24	4		398	bosses	high	class 00784968: sets its vtable			
 00448FD8	16			398	bosses	high	class 00784968: vtable			
 00448FE8	4			398	bosses	high	class 00784968: vtable			
-00448FEC	64	4	create	720	graphics-engine	high	class 007911A4: create			
-0044902C	4		fields	720	graphics-engine	high	class 007911A4: fields			
+00448FEC	64	4	create	720	graphics-engine	high	class 007911A4: create	src/game/world/actor_class_parts.h CCharClassMenuAnimationChangeComponent	actor_files, actor_files_real	
+0044902C	4		fields	720	graphics-engine	high	class 007911A4: fields	src/game/world/actor_class_parts.cpp CCharClassMenuAnimationChangeComponent::declare	registrations	
 00449030	16			720	graphics-engine	high	class 007911A4: vtable			
 00449040	1436	24		740	graphics-engine	high	class 00791D70: vtable			
 004495DC	128	4	create	740	graphics-engine	high	class 00791D70: create			

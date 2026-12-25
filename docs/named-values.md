@@ -24,8 +24,14 @@ tables. Ours is `NamedValues` in `src/game/base/named_values.h`. The names of th
 | `s` | text | always 256, the rest filled with 0 |
 | `u` | a number without a sign, as a name's hash (0x1C5428) | 4 |
 | `c` | bytes, after their count (0x1BF7F0) | 4 and up |
+| `v` | three floats | 12 |
 
-I saw the last two only where blackboards and saves use them (0x211D4C reads all six from a file). Nothing hands them to a widget.
+I saw `u` and `c` only where blackboards and saves use them, and `v` only in the reader below. Nothing hands them to a widget.
+
+## Read from a file (0x211D4C)
+
+A count, then for each value the name's hash, the letter and the value; a text ends with a 0. The caller says what happens to a name that is there already: its value is replaced, as
+a blackboard wants it, or stays and the file's is passed over, as an actor file wants it. In the second way a text takes only its own length, not 256.
 
 ## Quirks, kept
 
@@ -48,4 +54,4 @@ Reading a text of 256 characters goes on into what lies behind it in the origina
 ## Tests
 
 `tests/base/test_named_values.py` runs the stream's and the table's functions beside the original's, on tables of 0 to 11 values, with names that are
-there under each kind and names that aren't.
+there under each kind and names that aren't. `read_00211D4C` reads drawn files into such tables, both ways.

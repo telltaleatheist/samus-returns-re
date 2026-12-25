@@ -1,0 +1,220 @@
+#include "game/world/actor_class_parts.h"
+
+#include <cstdio>
+#include <cstring>
+#include <set>
+#include <string>
+
+#include "game/data/file_reader.h"
+#include "game/reflection/class_table.h"
+#include "game/reflection/declare.h"
+
+namespace msr::game {
+namespace {
+
+// Components that aren't ported, so that the class table can't tell what they derive from, but whose part's class is. The table
+// answers first, so a row does nothing once its component is ported.
+struct Known {
+    const char* component;
+    const CClass* part;
+};
+constexpr const CClass* kPlain = &CCharClassComponent::s_class;
+constexpr Known kKnown[] = {
+    {"CADNScannerUserComponent", kPlain},
+    {"CAudioComponent", kPlain},
+    {"CBabyHatchlingCreationComponent", kPlain},
+    {"CBillboardCollisionComponent", &CCharClassCollisionComponent::s_class},
+    {"CBillboardLifeComponent", kPlain},
+    {"CCallbacksComponent", kPlain},
+    {"CColliderTriggerComponent", kPlain},
+    {"CDamageComponent", kPlain},
+    {"CEnemyShieldComponent", kPlain},
+    {"CFactionComponent", kPlain},
+    {"CFireComponent", kPlain},
+    {"CFleechSwarmEffectsComponent", kPlain},
+    {"CFleechSwarmSpawnPointComponent", kPlain},
+    {"CFloorShockWaveComponent", kPlain},
+    {"CGammaElectricPulse", kPlain},
+    {"CGlowflyAnimationComponent", &CCharClassAnimationComponent::s_class},
+    {"CGunComponent", kPlain},
+    {"CHazarousPoolComponent", kPlain},
+    {"CInputComponent", kPlain},
+    {"CInterpolationComponent", kPlain},
+    {"CInventoryComponent", kPlain},
+    {"CMultiModelUpdaterComponent", &CCharClassModelUpdaterComponent::s_class},
+    {"CPhaseDisplacementComponent", kPlain},
+    {"CPickableItemComponent", kPlain},
+    {"CPickableSpringBallComponent", kPlain},
+    {"CPickableSuitComponent", kPlain},
+    {"CPlayerLifeComponent", kPlain},
+    {"CQueenPlasmaArcCollision", &CCharClassCollisionComponent::s_class},
+    {"CQueenPlasmaArcComponent", kPlain},
+    {"CReturnAreaSmartObjectComponent", kPlain},
+    {"CRidleyStormComponent", kPlain},
+    {"CSamusGunComponent", kPlain},
+    {"CSamusModelUpdaterComponent", &CCharClassModelUpdaterComponent::s_class},
+    {"CScriptComponent", kPlain},
+    {"CShockWaveComponent", kPlain},
+    {"CSpawnGroupComponent", kPlain},
+    {"CSpawnPointComponent", kPlain},
+    {"CSpecialEnergyComponent", kPlain},
+    {"CStartPointComponent", kPlain},
+    {"CTsumuriAcidDroolCollision", &CCharClassCollisionComponent::s_class},
+    {"CTutorialAimingComponent", kPlain},
+    {"CTutorialMissileAimingComponent", kPlain},
+    {"CTutorialMissileComponent", kPlain},
+    {"CWeightActivatedPlatformSmartObjectComponent", kPlain},
+};
+
+// What follows the settings of a part whose class isn't ported: letters as in 0x1D1054, and in brackets what comes as often as the
+// number before it says. The parts that aren't here have settings alone.
+struct Layout {
+    const char* component;
+    const char* layout;
+};
+constexpr Layout kLayouts[] = {
+    {"CBeeSwarmControllerComponent", "[s][s][s]"},               // 0x00441B5C, as the next two
+    {"CFlockingSwarmControllerComponent", "[s][s][s]"},
+    {"CSwarmControllerComponent", "[s][s][s]"},
+    {"CBillboardComponent", "s[siiibiif]s[sb[iii]]"},            // 0x004100B4
+    {"CGrabComponent", "[sssfbbbbffffffffbbffffffffbb]"},        // 0x003B5FD4
+    {"CSceneModelAnimationComponent", "[s[ss]]"},                // 0x00449040
+};
+
+const char* closing_bracket(const char* at) {
+    for (int depth = 0;; ++at) {
+        if (*at == '[') ++depth;
+        if (*at == ']' && --depth == 0) return at;
+    }
+}
+
+void pass(data::FileReader& from, const char* layout, const char* end) {
+    for (; layout < end && from.good(); ++layout) {
+        switch (*layout) {
+            case 's': from.text(); break;
+            case 'b': from.skip(1); break;
+            case 'i': case 'f': from.skip(4); break;
+            case '[': {
+                const char* const last = closing_bracket(layout);
+                const auto count = from.take<int32_t>();
+                for (int32_t i = 0; i < count && from.good(); ++i) pass(from, layout + 1, last);
+                layout = last;
+            }
+        }
+    }
+}
+
+const CClass* part_named_after(const char* component) {
+    return class_table().find(String((std::string("CCharClass") + (component[0] ? component + 1 : "")).c_str()));
+}
+
+// Null when it isn't ported.
+const CClass* part_of(const char* component) {
+    if (const CClass* record = class_table().find(String(component))) {
+        for (; record; record = record->parent)
+            if (const CClass* const part = part_named_after(record->name)) return part;
+        return kPlain;
+    }
+    for (const Known& known : kKnown)
+        if (std::strcmp(component, known.component) == 0) return known.part;
+    return part_named_after(component);
+}
+
+}  // namespace
+
+char setting_letter(const char* type) {
+    static constexpr struct { const char* word; char letter; } kTypes[] = {
+        {"float", 'f'}, {"int", 'i'}, {"bool", 'b'}, {"vec3", 'v'}, {"string", 's'},
+    };
+    for (const auto& known : kTypes)
+        if (std::strcmp(type, known.word) == 0) return known.letter;
+    return 0;
+}
+
+std::unique_ptr<CCharClassComponent> make_part(const char* component) {
+    const CClass* const part = part_of(component);
+    if (part && part->code->create && part->derives_from(&CCharClassComponent::s_class))
+        return std::unique_ptr<CCharClassComponent>(static_cast<CCharClassComponent*>(part->code->create()));
+    static std::set<std::string> named;
+    if (named.insert(component).second)
+        std::fprintf(stderr, "Settings kept as the file has them, as their class isn't ported: %s\n", component);
+    const char* layout = "";
+    for (const Layout& known : kLayouts)
+        if (std::strcmp(component, known.component) == 0) layout = known.layout;
+    return std::make_unique<UnportedPart>(layout);
+}
+
+void UnportedPart::read_settings(data::FileReader& from) {
+    data::FileReader ahead = from;
+    const auto count = ahead.take<int32_t>();
+    for (int32_t i = 0; i < count && ahead.good(); ++i) {
+        ahead.text();
+        switch (setting_letter(ahead.text())) {
+            case 'f': case 'i': ahead.skip(4); break;
+            case 'b': ahead.skip(1); break;
+            case 'v': ahead.skip(12); break;
+            case 's': ahead.text(); break;
+        }
+    }
+    pass(ahead, layout_, layout_ + std::strlen(layout_));
+    if (!ahead.good()) return from.spoil();
+    const data::Bytes all = from.bytes(ahead.at() - from.at());
+    kept.assign(all.begin(), all.end());
+}
+
+constinit CClass CCharClassModelUpdaterComponent::s_class =
+    a_class<CCharClassModelUpdaterComponent, CCharClassComponent>("CCharClassModelUpdaterComponent");
+
+// @ 0x0042FDE0
+void CCharClassModelUpdaterComponent::declare(Declare<CCharClassModelUpdaterComponent>& d) {
+    using C = CCharClassModelUpdaterComponent;
+    d.field<&C::place_offset>("m_vInitPosWorldOffset", {0.0f, 0.0f, 0.0f});
+    d.field<&C::angle_offset>("m_vInitAngWorldOffset", {0.0f, 0.0f, 0.0f});
+}
+
+constinit CClass CCharClassAnimationComponent::s_class = a_class<CCharClassAnimationComponent, CCharClassComponent>("CCharClassAnimationComponent");
+void CCharClassAnimationComponent::declare(Declare<CCharClassAnimationComponent>&) {}   // @ 0x0040F5D0
+
+void CCharClassAnimationComponent::read_settings(data::FileReader& from) {
+    CCharClassComponent::read_settings(from);
+    const auto count = from.take<int32_t>();
+    for (int32_t i = 0; i < count && from.good(); ++i) {
+        const StringId tree(from.text());
+        if (from.good()) trees.append(tree);
+    }
+}
+
+constinit CClass CCharClassFXComponent::s_class = a_class<CCharClassFXComponent, CCharClassComponent>("CCharClassFXComponent");
+void CCharClassFXComponent::declare(Declare<CCharClassFXComponent>&) {}   // @ 0x00395454
+
+void CCharClassFXComponent::read_settings(data::FileReader& from) {
+    CCharClassComponent::read_settings(from);
+    const auto count = from.take<int32_t>();
+    for (int32_t i = 0; i < count && from.good(); ++i) {
+        Effect effect;
+        effect.name = StringId(from.text());
+        effect.m04 = from.take<int32_t>();
+        effect.kind = from.take<int32_t>();
+        if (from.good()) effects.append(effect);
+    }
+}
+
+constinit CClass CCharClassCollisionComponent::s_class = a_class<CCharClassCollisionComponent, CCharClassComponent>("CCharClassCollisionComponent");
+
+// @ 0x004110D4
+void CCharClassCollisionComponent::declare(Declare<CCharClassCollisionComponent>& d) {
+    d.field<&CCharClassCollisionComponent::size_added_at_spawn_point>("m_v3SpawnPointCollisionSizeInc", {0.0f, 0.0f, 0.0f});
+}
+
+void CCharClassCollisionComponent::read_settings(data::FileReader& from) {
+    CCharClassComponent::read_settings(from);
+    shapes.set(from.text());
+    m44 = from.flag();
+    m45 = from.flag();
+}
+
+constinit CClass CCharClassMenuAnimationChangeComponent::s_class =
+    a_class<CCharClassMenuAnimationChangeComponent, CCharClassComponent>("CCharClassMenuAnimationChangeComponent");
+void CCharClassMenuAnimationChangeComponent::declare(Declare<CCharClassMenuAnimationChangeComponent>&) {}   // @ 0x0044902C
+
+}  // namespace msr::game

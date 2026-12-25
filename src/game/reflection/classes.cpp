@@ -19,6 +19,7 @@
 #include "game/tunables/tunable.h"
 #include "game/tunables/weapon_tunables.h"
 #include "game/tunables/world_tunables.h"
+#include "game/world/actor_class_parts.h"
 
 namespace msr {
 
@@ -56,8 +57,11 @@ std::span<CClass* const> all_classes() {
         &game::CTunableCharClassZetaAIComponent::s_class,
         &game::CTunableCharClassZetaEvolvedAIComponent::s_class,
         &game::CTunableZetaAIComponent::s_class,
+        &game::CCharClassAnimationComponent::s_class,
         &game::CTunableSwarmDamage::s_class,
         &game::CTunableCharClassAttackComponent::s_class,
+        &game::CCharClassFXComponent::s_class,
+        &game::CCharClassModelUpdaterComponent::s_class,
         &game::CTunableDroppable::s_class,
         &game::CTunableDropComponent::s_class,
         &game::CTunableFrozenComponent::s_class,
@@ -76,6 +80,7 @@ std::span<CClass* const> all_classes() {
         &game::CTunableWaveBeam::s_class,
         &game::CTunableDoorLifeComponent::s_class,
         &game::CTunableEnemyShield::s_class,
+        &game::CCharClassMenuAnimationChangeComponent::s_class,
         &game::CTunableMorphBallMovement::s_class,
         &game::CTunableCharacterMovement::s_class,
         &game::CTunableUnlockAreaSmartObjectComponent::s_class,
@@ -83,6 +88,7 @@ std::span<CClass* const> all_classes() {
         &game::CTunableMetroidRadar::s_class,
         &game::CTunableMinimapScenario::s_class,
         &game::CText::s_class,
+        &game::CCharClassCollisionComponent::s_class,
         &game::CShapeEditorTunables::s_class,
         &game::CTunableDroppableBillboard::s_class,
         &game::CTunableHusks::s_class,
@@ -102,6 +108,8 @@ std::span<CClass* const> all_classes() {
         &game::CTunablePlayerLifeComponent::s_class,
         &game::CTunableCredits::s_class,
         &game::CTunableTeamManager::s_class,
+        &game::CCharClass::s_class,
+        &game::CCharClassComponent::s_class,
         &game::CDisplayObject::s_class,
         &game::CDisplayObjectContainer::s_class,
         &game::CLabel::s_class,

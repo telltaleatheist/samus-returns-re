@@ -157,6 +157,34 @@ def get_number_001D988C(rng):
             yield Case(table, Name(word), Block(rng.randbytes(4)))
 
 
+def in_a_file(rng):
+    """Values as a file has them: some names twice, some that the table has."""
+    count, data = rng.choice((0, 1, 2, 5, 12)), b""
+    for _ in range(count):
+        kind = rng.choice("bfiuvsc")
+        size = {"b": 1, "v": 12}.get(kind, 4)
+        text = bytes(rng.randrange(1, 256) for _ in range(rng.choice((0, 3, 30, 0xFE)))) + b"\0"
+        counted = rng.randbytes(rng.choice((0, 1, 9)))
+        data += struct.pack("<Ic", hashed(rng.choice(WORDS)), kind.encode()) + {"s": text, "c": struct.pack("<I", len(counted)) + counted}.get(kind, rng.randbytes(size))
+    return struct.pack("<I", count) + data
+
+
+@differential(0x00211D4C, takes=["pointer", "pointer", "u32"], returns="void", **TABLES, glue="""
+#define private public
+""" + VALUES + """
+#include "game/data/file_reader.h"
+extern "C" void ours(NamedValues* it, MemoryStream* file, uint32_t replace) {
+    data::FileReader from({file->data_, file->size_}, file->place_);
+    if (it->read(from, replace != 0)) file->place_ = static_cast<uint32_t>(from.at());
+}""")
+def read_00211D4C(rng):
+    for replace in (0, 1):
+        for count in (0, 1, 5, 11):
+            for _ in range(20):
+                before = rng.randbytes(rng.choice((0, 3)))
+                yield Case(Object("NamedValues", **values(rng, count)), Object("MemoryStream", **stream(before + in_a_file(rng) + b"after", len(before))), replace)
+
+
 @differential(0x0057CA80, takes=["pointer", "u32"], returns="pointer", **TABLES, glue=VALUES + """
 extern "C" void* ours(void* room, uint32_t) { return new (room) NamedValues; }""")
 def make_values_0057CA80(_rng):

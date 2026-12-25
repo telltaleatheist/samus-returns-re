@@ -16,6 +16,7 @@ class FileReader {
     bool good() const { return good_; }
     void spoil() { good_ = false; }
     size_t at() const { return at_; }
+    size_t left() const { return bytes_.size() - at_; }
 
     template <class T> T take() {
         T value{};

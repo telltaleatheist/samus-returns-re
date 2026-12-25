@@ -167,11 +167,11 @@ enum KeptInput : int32_t {
 class MenuEventHandler : public EventHandler {
  public:
     static constexpr uint32_t k3dsSize = 0x10;
-    MenuEventHandler(CLowerScreenMenu& menu, MenuFunction function) : m_function(function), m_menu(menu) {}
+    MenuEventHandler(CLowerScreenMenu& menu, MenuFunction function) : m_function(function), m_menu(&menu) {}
     void handle(WidgetEvent& event) override;   // @ 0x006AD01C
 
     const MenuFunction m_function;   // +0x04
-    CLowerScreenMenu& m_menu;        // +0x0C
+    CLowerScreenMenu* const m_menu;  // +0x0C
 };
 
 // The widget everything else of it is in. vtable 0x006E5248

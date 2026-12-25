@@ -85,8 +85,11 @@ calls `Scenario.ActivateDefaultCamera`. Most of it runs only with a player, so l
    a name, an actor file's name, a place and turn (six floats), and what this one actor's parts are told.
    Last come the groups: a name, a count and that many actors' names (0x19CEB0 makes one).
 2. **The actor file, `.bmsad`** (class `CCharClass`), is looked for by name in eight folders in turn: weapons, characters, props, logic, items, spawnpoints, events, swarms (0x1A7B38).
-   It is read once and kept in a table at `*0x76F260` (0x1840E4, 0x1A3A38, 0x1C471C, 3,120 bytes). It holds the model's place and size numbers, the list of parts by class name,
-   for each part a list of calls with their arguments, and for the animation part its actions, each with timed events (0x1E84B4, 0x1F8800).
+   It is read once and kept in a table at `*0x76F260` (0x1840E4, 0x1A3A38, 0x1C471C, 3,120 bytes). In this order it holds the model's place and size numbers; the list of parts by
+   class name, each with its calls, their arguments and its settings; **after all the parts**, the groups of actions, each with calls of its own and timed events (0x1E84B4, 0x1F8800); and
+   last a list of sounds. All up to the groups is ported ([actor-files.md](actor-files.md)).
+   The settings go to a class of their own for each kind of part: 104 classes with 653 settings, about 80 KB, of which five classes are ported. The registration that the tunables use
+   covers all their kinds ([reflection.md](reflection.md)).
 3. **The entity** (class `CEntity`, 0x1C8 bytes, 0x1E9910) is made by 0x1A8290: one part per name in the file, found through the class registry, given its data (table +0x14)
    and hung on the entity (0x1D6510), which also keeps short ways to the usual ones (0x1D6A00). The parts are sorted (0x1D6808) and started (0x1B9C68: table +0x1C for all, then +0x18).
 4. **The calls**: each one from the file, then each one from `.bmsld`, goes to its part by name (0x1E9714, table +0x6C; what a part doesn't know goes to `CComponent`'s, 0x249A14).
@@ -155,8 +158,8 @@ The room's script calls four script functions of the game that ours only has the
 
 | | what | left, KB |
 |---|---|---|
-| a | the actor file read: its parts and calls (0x1C471C) | 15.6 |
-| b | its actions (0x1F8800). They lie inside each part's entry, so they must be read, but not yet used | 9.8 |
+| a | the actor file read: its parts and calls (0x1C471C) | 0 up to its groups: ported ([actor-files.md](actor-files.md)) |
+| b | the rest of the file: its groups with their calls, its actions (0x1F8800) and its list of sounds. All come after the parts, so the parts can be used without them | about 14 |
 | c | the entity and its parts made, placed and told (0x1A8290) | 17.6 |
 | d | in the scenario's lists, groups turned on, found by name, stepped (0x1789EC, 0x19B850) | 10.8 |
 | e | the scenario object (0x158614) | 6.0 |
@@ -224,8 +227,8 @@ crossings and the minimap can come after it.
 
 | | story | rows | KB | points | waits on | what can be seen when it is done |
 |---|---|---|---|---|---|---|
-| 1 | An actor's file is read: which parts it has and what each is told | a | 12.7 | 8 | | a tool lists the parts and calls of every actor file on the player's cartridge |
-| 2 | An actor's actions are read: which animation, how long, what happens when | rest of a, b | 12.7 | 8 | 1 | the same for the actions; every file read to its last byte |
+| 1 | An actor's file is read: which parts it has and what each is told | a | ported, 13 | 8 | | [actor-files.md](actor-files.md) |
+| 2 | The rest of an actor's file is read: its groups, its actions (which animation, how long, what happens when) and its sounds | b | 14 | 8 | 1 | every file read to its last byte |
 | 3 | A thing in the game is made of parts, as its file says | c, the making | 10 | 8 | 1 | a drawn actor file becomes an entity like the original's |
 | 4 | Things have a place, are found by name, and take a step | rest of c, d | 18.4, in two | 8 and 5 | 3 | groups turned on wake their things; parts step in the original's order |
 | 5 | The room object, and the list of actors that stand in it | e, half of f | 12 | 8 | 3 | the title's four actors are made, each in its place |

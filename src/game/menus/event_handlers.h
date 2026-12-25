@@ -9,6 +9,7 @@ namespace msr::game {
 
 class EventHandler {
  public:
+    static constexpr uint32_t k3dsSize = 4;           // its vtable alone
     virtual ~EventHandler() = default;                // +0x00, +0x04
     virtual void handle(WidgetEvent& event) = 0;      // +0x08
 };

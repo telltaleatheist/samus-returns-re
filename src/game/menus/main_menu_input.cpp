@@ -252,6 +252,6 @@ void CLowerScreenMenu::touched(MenuFunction function, WidgetEvent& event) {
     event.m_stopped = true;
 }
 
-void MenuEventHandler::handle(WidgetEvent& event) { m_menu.touched(m_function, event); }
+void MenuEventHandler::handle(WidgetEvent& event) { m_menu->touched(m_function, event); }
 
 }  // namespace msr::game

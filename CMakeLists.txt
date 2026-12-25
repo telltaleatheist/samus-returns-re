@@ -226,6 +226,8 @@ add_library(msr_game STATIC
   src/game/tunables/world_tunables.cpp
   src/game/collision/collider.cpp
   src/game/collision/shape.cpp
+  src/game/world/actor_class.cpp
+  src/game/world/actor_class_parts.cpp
   src/game/world/camera_shapes.cpp
   src/game/world/husks.cpp
   src/game/world/sub_areas.cpp)
@@ -290,7 +292,8 @@ add_library(msr_data STATIC
   src/game/graphics/world_entries.cpp
   src/game/text/label_layout.cpp
   src/game/text/texts.cpp
-  src/game/tunables/balance_file.cpp)
+  src/game/tunables/balance_file.cpp
+  src/game/world/actor_classes.cpp)
 target_include_directories(msr_data PUBLIC src)
 target_link_libraries(msr_data PUBLIC msr_game)
 msr_game_code(msr_data)
@@ -347,6 +350,9 @@ target_link_libraries(model_files_probe PRIVATE msr_data)
 add_executable(model_requests_probe EXCLUDE_FROM_ALL tests/resource/model_requests_probe.cpp)
 target_link_libraries(model_requests_probe PRIVATE msr_data)
 target_include_directories(model_requests_probe PRIVATE tests/file)
+add_executable(actor_files_probe EXCLUDE_FROM_ALL tests/world/actor_files_probe.cpp)
+target_link_libraries(actor_files_probe PRIVATE msr_data)
+target_include_directories(actor_files_probe PRIVATE tests/file)
 add_executable(surroundings_files_probe EXCLUDE_FROM_ALL tests/graphics/surroundings_files_probe.cpp)
 target_link_libraries(surroundings_files_probe PRIVATE msr_data)
 add_executable(sub_areas_probe EXCLUDE_FROM_ALL tests/world/sub_areas_probe.cpp)

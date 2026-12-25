@@ -160,7 +160,7 @@ void show_handlers(const CDisplayObject* widget, const CLowerScreenMenu& menu) {
             if (int(of) != kind) return;
             std::printf(" %d %u %d", kind, phases, condition != nullptr);
             const auto* const own = dynamic_cast<const MenuEventHandler*>(&handler);
-            own && &own->m_menu == &menu ? std::printf(" %x", own->m_function) : std::printf(" other");
+            own && own->m_menu == &menu ? std::printf(" %x", own->m_function) : std::printf(" other");
         });
     std::printf("\n");
 }

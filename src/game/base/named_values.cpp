@@ -2,6 +2,8 @@
 
 #include <cstring>
 
+#include "game/data/file_reader.h"
+
 namespace msr {
 
 const NamedValues::Entry* NamedValues::find(uint32_t id) const {
@@ -128,6 +130,40 @@ bool NamedValues::get_number(const StringId& name, float* value) {
     if (!get(name.hash(), &number))
         return false;
     *value = static_cast<float>(number);
+    return true;
+}
+
+bool NamedValues::read(data::FileReader& from, bool replace) {
+    const auto count = from.take<int32_t>();
+    if (count > 0 && static_cast<size_t>(count) <= from.left()) entries_.reserve(static_cast<uint32_t>(count));
+    for (int32_t i = 0; i < count; ++i) {
+        const auto id = from.take<uint32_t>();
+        const auto kind = from.take<char>();
+        data::Bytes value;
+        switch (kind) {
+            case 'b': value = from.bytes(1); break;
+            case 'f': case 'i': case 'u': value = from.bytes(4); break;
+            case 'v': value = from.bytes(12); break;
+            case 's': {
+                const char* const text = from.text();
+                value = data::Bytes(reinterpret_cast<const uint8_t*>(text), std::strlen(text) + 1);
+                break;
+            }
+            case 'c': value = from.bytes(from.take<uint32_t>()); break;
+            default: return false;
+        }
+        if (!from.good()) return false;
+        const auto size = static_cast<uint32_t>(value.size());
+        if (replace)
+            go_to(id, kind);
+        else if (find(id))
+            continue;
+        else
+            entries_.append({id, values_.size(), kind});
+        if (kind == 'c') values_.write(&size, 4);
+        values_.write(value.data(), size);
+        if (kind == 's' && replace && size < MemoryStream::kText) values_.fill(0, MemoryStream::kText - size);   // else as long as it is
+    }
     return true;
 }
 
