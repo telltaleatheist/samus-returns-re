@@ -2,6 +2,7 @@
 #pragma once
 #include <cstdint>
 #include <memory>
+#include <string_view>
 
 #include "game/base/list.h"
 #include "game/collision/boxes.h"
@@ -154,6 +155,7 @@ class PolygonsShape : public Shape {                 // @ 0x001D1E60
     void find_bounds();                              // @ 0x005CDFBC
 };
 
+std::unique_ptr<Shape> new_shape(std::string_view name);     // null for a name that isn't one. Part of 0x001B3CAC, and of 0x0035E4B4
 // The kind's name in a file, and the shape after it. Null for a name that isn't one, of which nothing more is read.
 std::unique_ptr<Shape> read_shape(data::FileReader& file);   // @ 0x001B3CAC, less giving it to the collider
 

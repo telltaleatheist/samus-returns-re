@@ -1,7 +1,7 @@
 # How Samus moves: the map
 
 *Metroid: Samus Returns*, USA v0. Addresses are in the decompressed `code.bin`, loaded at 0x100000; sizes are in bytes, KB are 1,024. Names are ours unless quoted. Of this only
-stories 1 and 2 below are ported. It was read as decompiled C, once; what wasn't read says so.
+stories 1 to 3 below are ported. It was read as decompiled C, once; what wasn't read says so.
 
 ## In short
 
@@ -26,6 +26,23 @@ stories 1 and 2 below are ported. It was read as decompiled C, once; what wasn't
 
 The functions in Samus's table that aren't ported are 115, with 22 KB. Her step with everything it calls directly is 162 KB, but only 28 KB of that is movement; the rest is animation, sound, effects and
 the sweep. The ball needs 40 KB more.
+
+**Ported** are the first three, in `src/game/world/movement.h`, `character_movement.h` and `player_movement.h`. None of them can be made alone, there or here: a real thing gets one with story 4 and the
+enemies' classes. What they leave out, since what it needs isn't there:
+
+- what an action says. Its tags are asked for in one place, `action_has` (`action_tags.h`), which says no until actions play. The collider it may ask for ("Change Character Collider") and "fallend",
+  which starts when a fall ends (0x32B57C), are left out;
+- Samus's own time while the game is slowed (0x2DD0C0);
+- taking over from another entity's movement (0x3445B8, 0x32A1B0, 0x2DCF78), events (0x344918, 0x2DD5A8), a place corrected by the model's height (0x343E20), the ground's height (0x329E08, story 4),
+  and the calls "OriginPos", "OriginAng" and "ConfrontedTo".
+
+**A step** goes through them in this order: what she met and was asked for in the last one is put away and the times count (0x345E24); gravity is added (0x344184); where she would be (`StepFrame`, 0x32A6BC);
+the mover, with 0x32B3FC and 0x32B740 as its listener; the entity is put there; the speed she really had (0x2CA688); on the ground or in the air; the end of a fall (0x32A204). The parts are the base
+classes', the order is each class's own.
+
+**Between two things** (0x32B924): when a contact of a move with an enemy, or in the air one with something frozen, has another contact against it, the enemy is remembered for 0.05 seconds. In the
+last round of a move a character between two contacts that face each other loses all speed (option +0x0C is 2, 0x32AEBC); a contact with one that is remembered doesn't count for that. Whoever steps the
+character asks for it, and doesn't on the ground.
 
 ### What an object holds
 
@@ -145,7 +162,7 @@ There is no function for a capsule against a capsule or a line, polygons against
 | buttons and the stick | the messages at +0x2B4 | `src/game/input` has the queue; the listener on her side isn't there |
 | the action: tags, their values, start one by name | 0x1ED38C (247 callers), 0x1ED304, 0x5B33F8, 0x1D988C, 0x1BECA4, 0x1E1FF8, 0x353AF8 | the actions are read from the file (`actor_actions.h`); what plays them (entity +0x15C) isn't ported. 0x1E1FF8 with all it calls: 7.7 KB |
 | the animation's motion of the whole body | 0x163DE0, 0x5B3938, 0x5B4078 | not ported |
-| her colliders by name | entity +0x1A0: 0x19DEA4, 0x203FCC | colliders and their files are ported; this component isn't |
+| her colliders by name | entity +0x1A0: 0x19DEA4, 0x203FCC | ported (`collision_component.h`), but for colliders that go with a bone |
 | the space | scenario +0x4D8 | ported, with the sweep for boxes |
 | tunables | `CTunablePlayerMovement` (0x799E98): the slow motion's factors. Her speeds are fields of the component, not tunables | ported |
 | what she has: Morph Ball, High Jump Boots, Space Jump, Screw Attack | entity +0x18C: 0x186F58, 0x1C895C | not ported |
@@ -162,7 +179,7 @@ KB are of the functions named, from `docs/port-inventory.tsv`.
 |---|---|---|---|---|---|
 | 1 | a box moved along a way stops at what it meets | 0x5DE638, 0x5DE3EC, 0x5DCFEC, a box's pairs | 9.0 | written | |
 | 2 | the mover: it stops at walls, stays on floors, slides along slopes; a contact's handle | the mover itself, without the library's sorting | 7.4 | written | |
-| 3 | a character has a speed, is on the ground or in the air, and has the collider its action asks for | the three base classes: 0x346940, 0x32BEC8, 0x2DEF1C, 0x345E24, 0x32BC60, 0x344458, 0x32A0AC, 0x32A6BC, 0x32A204, 0x32B4A0 and small ones; 0x203FCC, 0x19DEA4 | about 6 | 8 | 2 |
+| 3 | a character has a speed, is on the ground or in the air, and has the collider its action asks for | the three base classes: 0x346940, 0x32BEC8, 0x2DEF1C, 0x345E24, 0x32BC60, 0x344458, 0x32A0AC, 0x32A6BC, 0x32A204, 0x32B4A0 and small ones; 0x203FCC, 0x19DEA4 | 18.1 | written | |
 | 4 | **Samus falls and stands on the floor** | 0x2CCC88, 0x2C6478 with the rest left out, 0x2C718C, 0x2C4F0C, 0x5A9F44, 0x329E08, 0x2CA39C | 4.9 | 8 | 3 |
 | 5 | an action is started by name, and its tags can be asked for | 0x1E1FF8 and what it calls, 0x1ED38C, 0x5B33F8, 0x1D988C | 7.9 | 8 | the animation trees |
 | 6 | **she walks and runs:** the stick, "relax" and "run", the animation carries her | 0x2C50B8 without the jump, 0x2C7A18, 0x2C89AC, 0x2C571C, 0x32A308, 0x344EFC, 0x345384, 0x345634, 0x345A24, 0x345B2C | 6.6 | 8 | 4, 5 |
@@ -178,3 +195,9 @@ later as it would have been with 1.
 
 5 can be worked on beside 1 to 4, and 7 beside 2. Standing alone (4) can do without actions: with none, the tests for a tag say no. After these: hanging and the grapple, water, being hit, the ball
 (40 KB, a map of its own), and the enemies' use of the base classes.
+
+## Tests
+
+- `movements`: characters among drawn boxes, 60 steps each, with ways asked for, stops, turns, an animation's motion and their colliders taken out and in; one between an enemy and a ceiling; turns
+  and scales that a step sets right or leaves; the calls by name; colliders that a file's call makes. All that a movement holds, its place and its colliders are compared after each step.
+- `movements_real`: the cartridge's characters whose collider "Character" is a box (4 files), among the walls of 5 levels. The others have circles, one a capsule: they need story 7 and more.

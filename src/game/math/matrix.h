@@ -22,6 +22,9 @@ Matrix place_turn_and_scale(const Vector3& place, const Vector3& angles, const V
 Vector3 scale_of(const Matrix& m);   // the length of each column
 // The turns about x, y and z, in radians, that `turn_by` would make it from. Any scale is taken out first. @ 0x0020A5B4
 Vector3 angles_of(const Matrix& m);
+// The same when it is known what the turn about z was: a matrix has two such sets of turns, and this is the one that keeps it. From -pi to pi.
+// @ 0x001D9014, 0x001D8E40
+Vector3 angles_of(const Matrix& m, float z_before);
 // Place and scale in a straight line, the turn by the shorter way round. Share 0: `a`, 1: `b`. The scale isn't taken out before
 // the turn is found, so what is stretched turns a little otherwise, at both ends too. @ 0x00521CB0
 Matrix between(const Matrix& a, const Matrix& b, float share);

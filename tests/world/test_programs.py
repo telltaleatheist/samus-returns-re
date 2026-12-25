@@ -23,3 +23,8 @@ program("entities_real", **ENTITIES, arguments=["real"], needs=["MSR_CODE_BIN", 
 program("shared_animations", target="shared_animations_probe", script="tests/world/shared_animations.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/file/device_requests.py", "tests/file/printing_cartridge.h", "tests/resource/resource_requests.py",
                "tests/resource/graphics_requests.py", "tests/resource/model_requests.py", "tests/resource/model_files.py", "tests/graphics/shader_files.py", "tools/packs.py"])
+
+MOVEMENTS = dict(target="movements_probe", script="tests/world/movements.py")
+MOVEMENT_FILES = ["tests/harness/original.py", "tests/world/sub_areas.py", *(f"tests/collision/{each}.py" for each in ("space", "shapes", "lines", "finds", "ways", "moves", "colliders"))]
+program("movements", **MOVEMENTS, arguments=["drawn"], needs=["MSR_CODE_BIN"], files=MOVEMENT_FILES)
+program("movements_real", **MOVEMENTS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*MOVEMENT_FILES, "tools/packs.py"])

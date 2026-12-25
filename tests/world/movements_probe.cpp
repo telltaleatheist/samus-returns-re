@@ -1,0 +1,267 @@
+// Our characters on the move, told what to do by tests/world/movements.py: a letter and three numbers for each step, then what the step needs.
+// Each step but the first gets a length and a text back, numbers as their bits.
+#include <array>
+#include <cstdio>
+#include <map>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "../collision/say_shapes.h"
+#include "crt/arm_float.h"
+#include "game/engine/game_clock.h"
+#include "game/file/pack_manager.h"
+#include "game/file/storage.h"
+#include "game/world/actor_class_parts.h"
+#include "game/world/actor_classes.h"
+#include "game/world/collision_component.h"
+#include "game/world/entity.h"
+#include "game/world/entity_lists.h"
+#include "game/world/level_shapes.h"
+#include "game/world/player_movement.h"
+#include "game/world/scenario_entities.h"
+
+using namespace said_shapes;
+
+namespace {
+
+struct Cartridge : file::Storage {
+    std::map<std::string, std::vector<uint8_t>> files;
+    file::Status read(const std::string& path, std::vector<uint8_t>* out) override {
+        const auto it = files.find(path);
+        if (it == files.end()) return file::Status::NotFound;
+        *out = it->second;
+        return file::Status::Ok;
+    }
+    file::Status size(const std::string& path, uint64_t* out) override {
+        const auto it = files.find(path);
+        if (it == files.end()) return file::Status::NotFound;
+        *out = it->second.size();
+        return file::Status::Ok;
+    }
+    file::Status write(const std::string&, const uint8_t*, size_t) override { return file::Status::NoSize; }
+};
+
+template <class T> T read_one() {
+    T value{};
+    if (std::fread(&value, sizeof value, 1, stdin) != 1) std::exit(1);
+    return value;
+}
+std::vector<uint8_t> bytes(uint32_t size) {
+    std::vector<uint8_t> all(size);
+    if (std::fread(all.data(), 1, size, stdin) != size) std::exit(1);
+    return all;
+}
+
+// The original's classes that derive from the two have a step of their own; the test takes that apart, so these add only what must be there.
+uint32_t times_landed = 0;
+struct Character : CCharacterMovement {
+    void round_done(const MoveRound& round) override { keep_smart_object(round); }
+};
+struct Player : CPlayerMovement {
+    void round_done(const MoveRound& round) override { keep_smart_object(round); }
+    void let_run(bool) override {}
+    void landed() override { ++times_landed; }
+};
+
+struct Made {
+    uint32_t player, follows, in_tree;
+    float friction, motion, interval, scale, greatest;
+};
+
+void say_all(std::initializer_list<Vector3> all) {
+    for (const Vector3& v : all) say(v.x, v.y, v.z);
+}
+const char* name_of(const Collider* c) { return c ? c->m_name.c_str() : "none"; }
+
+void say_touch(const char* what, const Touch& touch) {
+    said += std::string(what) + " " + name_of(touch.m_collider.get()), say(touch.m_contact.m_says);
+    if (touch.m_collider) say_all({touch.m_contact.m_at, touch.m_contact.m_toward, touch.m_contact.m_normal}), say(touch.m_contact.m_share);
+    said += "\n";
+}
+
+void say_movement(CEntity& entity, CCharacterMovement& m, const CCollisionComponent& c) {
+    said += "asked", say_all({m.way, m.last_way, m.look, m.last_look}), say(m.how_much, m.last_how_much), said += "\n";
+    said += "was", say_all({m.origin, m.origin_angles, m.real_speed}), say(m.real_speed_length, m.farthest, m.gravity), said += "\n";
+    said += "speed", say_all({m.speed, m.more_speed, m.added}), say(m.seconds_in_air, m.seconds_on_ground), said += "\n";
+    said += "is", say(m.m80, m.in_air, m.was_in_air, m.has_gravity, m.on_ground, m.was_on_ground, m.fall_has_no_end, m.m1B4, m.stopping, m.stopping_too, m.m1C8), said += "\n";
+    said += std::string("uses ") + name_of(m.m_usual) + " " + name_of(m.m_by_action), said += "\n";
+    if (const auto* p = dynamic_cast<const CPlayerMovement*>(&m))
+        said += std::string("player ") + name_of(p->m_hittable), say(p->m_stick_is_forced, p->m_stick.x, p->m_stick.y, p->m220, times_landed), said += "\n";
+    say_touch("kept", m.kept_touch), say_touch("ground", m.ground), say_touch("smart", m.smart_object);
+    said += "crushed";
+    for (const auto& each : m.crushed_by) said += std::string(" ") + name_of(each.by.get()), say(each.seconds);
+    said += "\nplace", say(entity.place.m_known);
+    if (entity.place.m_known & ObjectPlace::kMatrix) say_place(entity.place.m_matrix); else say_all({entity.place.place()});
+    if (entity.place.m_known & ObjectPlace::kAngles) say_all({entity.place.m_angles});
+    said += "\n";
+    said += "colliders", say(c.m_in_space, c.m_follows), said += "\n";
+    for (const ColliderRow& row : c.m_rows) {
+        said += std::string("collider ") + name_of(row.m_collider.get()), say_place(row.m_collider->m_place);
+        say(row.m_placed_at, row.m_collider->m_layers, row.m_collider->m_space != nullptr, row.m_collider->m_bounds_are_old), said += "\n";
+    }
+}
+
+}  // namespace
+
+int main() {
+    crt::set_game_float_mode();
+    build_classes();
+    Cartridge rom, save;
+    std::unique_ptr<file::Files> files;
+    std::unique_ptr<ActorClasses> actors;
+    std::unique_ptr<LevelShapes> level;
+    std::unique_ptr<CCharClassMovementComponent> its_movement;
+    std::unique_ptr<CCharClassCollisionComponent> its_colliders;
+    std::unique_ptr<CEntity> entity;
+    CCharacterMovement* movement = nullptr;
+    CCollisionComponent* colliders = nullptr;
+    struct Step {
+        uint32_t what, a, b;
+    } step;
+    while (std::fread(&step, sizeof step, 1, stdin) == 1) {
+        said.clear();
+        std::string answer;
+        switch (step.what) {
+            case 'l': {                                           // a level's walls
+                entity.reset();
+                level = std::make_unique<LevelShapes>();
+                g_level_shapes = level.get();
+                if (!level->read_walls(bytes(step.a))) return 1;
+                if (step.b) level->use_walls(StringId("collision"));
+                else for (ColliderRow& row : level->m_walls) level->m_space.add(*row.m_collider);
+                level->m_space.sort();
+                continue;
+            }
+            case 'c': {                                           // a character
+                const auto made = read_one<Made>();
+                entity.reset();
+                times_landed = 0, g_step_count = 1;
+                rom.files["its.bmscd"] = bytes(step.a);
+                actors.reset();
+                files = file::start_files(&rom, &save);
+                actors = std::make_unique<ActorClasses>(files->devices);
+                its_movement = std::make_unique<CCharClassMovementComponent>();
+                its_movement->name = StringId("MOVEMENT");
+                its_movement->interval = made.interval;
+                its_movement->friction = made.friction, its_movement->motion_speed = made.motion;
+                its_colliders = std::make_unique<CCharClassCollisionComponent>();
+                its_colliders->name = StringId("COLLISION");
+                its_colliders->shapes.set("its.bmscd");
+                its_colliders->m44 = made.follows != 0, its_colliders->m45 = made.in_tree != 0;
+                entity = std::make_unique<CEntity>();
+                entity->on = true, entity->waits_for_group = false;
+                entity->mC0 = made.greatest;
+                entity->place.take_scale({made.scale, made.scale, made.scale});
+                auto its = std::make_unique<CCollisionComponent>();
+                std::unique_ptr<CCharacterMovement> moves;
+                if (made.player) moves = std::make_unique<Player>(); else moves = std::make_unique<Character>();
+                colliders = its.get(), movement = moves.get();
+                its->take_settings(its_colliders.get(), false), moves->take_settings(its_movement.get(), false);
+                entity->add(std::move(its)), entity->add(std::move(moves));
+                colliders->start(), movement->start();
+                if (entity->way(Way::kMovement) != movement || entity->way(Way::kCollision) != colliders) return 1;
+                break;
+            }
+            case 'b': colliders->begin_play(), movement->begin_play(); break;
+            case 'o': step.a ? colliders->turned_on() : colliders->turned_off(); break;
+            case 'p': entity->put_at(read_one<Vector3>()); break;
+            case 'f': entity->face(read_one<Vector3>()); break;
+            case 's': movement->stop(true); break;
+            case 'x': {                                           // out of its scenario
+                const float now = 0;
+                EntityLists lists(now);
+                ScenarioEntities scenario(lists);
+                movement->left(scenario);
+                break;
+            }
+            case 'v': movement->set_speed(read_one<Vector3>()); break;
+            case 'w': {                                           // the way asked for, and what only the test sets
+                const auto to = read_one<Vector3>(), look = read_one<Vector3>();
+                const auto much = read_one<float>();
+                movement->ask_for(&to, &look, &much);
+                movement->more_speed = read_one<Vector3>();
+                movement->m1B4 = read_one<float>();
+                if (auto* p = dynamic_cast<CPlayerMovement*>(movement)) p->m220 = movement->m1B4;
+                movement->has_gravity = step.a != 0;
+                break;
+            }
+            case 'n': {                                           // a call by name, a: it is told something
+                FunctionCall call;
+                const auto name = bytes(step.b);
+                const auto values = read_one<std::array<uint32_t, 4>>();
+                call.function = StringId(reinterpret_cast<const char*>(name.data()));
+                call.m30 = step.a != 0;
+                if (call.m30) call.arguments.write(&values, sizeof values);
+                const int32_t answered = movement->call(call);
+                std::array<uint32_t, 4> left{};
+                const uint32_t size = call.arguments.size();
+                call.arguments.move_to(0), call.arguments.read(&left, sizeof left);
+                say(answered, size, left[0], left[1], left[2], left[3]);
+                answer = "answered" + said + "\n", said.clear();
+                break;
+            }
+            case 'a': {                                           // a collider more, from a call's bytes
+                FunctionCall call;
+                const auto given = bytes(step.a);
+                call.arguments.write(given.data(), step.a);
+                call.arguments.move_to(0);
+                if (!call_function(*colliders, StringId("CreateCollider"), call.arguments)) return 1;
+                const ColliderRow& row = colliders->m_rows.back();
+                std::vector<uint8_t> after(step.a);
+                const uint32_t rest = call.arguments.read(after.data(), step.a);
+                say(rest, row.m_layers, row.m_collider->m8A, row.m_collider->m_in_tree), said += "\n";
+                say_shape(row.m_collider->m_shape.get());
+                answer = "created " + std::string(row.m_name.c_str()) + "|" + row.m_kind.c_str() + "|" + row.m_bone.c_str() + said, said.clear();
+                break;
+            }
+            case 't': ++g_step_count, colliders->step(read_one<float>()); break;
+            case 'e': level->m_space.sort(); break;
+            case 'm': {                                           // a step, a: option m0C, b: rounds
+                const auto delta = read_one<float>();
+                const auto scale = read_one<float>();
+                const auto carried = read_one<Vector3>();
+                const auto turn = read_one<Matrix>();
+                movement->step(delta);
+                movement->start_over_from_here();
+                movement->add_gravity();
+                StepFrame frame;
+                frame.seconds = delta, frame.carried = carried, frame.turn = turn;
+                frame.from = frame.to = entity->place;
+                frame.go(scale, movement->speed, movement->added);
+                Collider* const its = movement->collider();
+                MoveState state;
+                if (its) {
+                    MoveOptions options;
+                    options.m_rounds = step.b, options.m_leaves_ground = true, options.m0C = step.a, options.m_thing = its;
+                    options.m_layers = options.m_pushing = movement->stopping_too, options.m_pushing_last = movement->stopping;
+                    Motion motion;
+                    motion.m_seconds = delta, motion.m_place = frame.from.place(), motion.m_more_speed = movement->more_speed;
+                    motion.m_speed = movement->speed, motion.m_added = movement->added, motion.m_carried = frame.carried;
+                    const Moved moved = move(options, motion, &state, movement);
+                    frame.to.put_at(moved.m_place);
+                    movement->speed = moved.m_speed, movement->added = moved.m_added;
+                    if (!movement->on_ground) movement->find_crushing(state);
+                }
+                frame.put(*entity);
+                movement->find_real_speed(delta);
+                if (state.m_ground.m_collider && movement->speed.y <= 0.001f) {
+                    movement->on_ground = true;
+                    movement->ground_changed();
+                    movement->keep_touch(state.m_ground);
+                } else {
+                    movement->leave_ground();
+                }
+                movement->end_fall();
+                break;
+            }
+            default: return 1;
+        }
+        say_movement(*entity, *movement, *colliders);
+        said += answer;
+        const uint32_t size = static_cast<uint32_t>(said.size());
+        std::fwrite(&size, 4, 1, stdout);
+        std::fwrite(said.data(), 1, size, stdout);
+        std::fflush(stdout);
+    }
+}

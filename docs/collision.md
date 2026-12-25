@@ -196,6 +196,19 @@ Sizes are of what no earlier story has.
 2 needs nothing else. 3 needs 2; 4 and 5 need 2, and 4's polygons need 3; 6 needs 1 and 2. For a Samus who stands on the floor: 1, 2, 3 and 6. Turned boxes can wait the longest: the
 level files have 23.
 
+## An entity's own
+
+`CCollisionComponent` (table 0x6D3360, `src/game/world/collision_component.h`) has a character's colliders. It reads them from its file when it starts, puts them where the entity is, and adds them to the
+level's space when it is turned on. After that they go along each step, or, if its settings say so, only when the entity is put somewhere. A collider is put somewhere once a step at most. Of two named
+"Left" and "Right" the one for the side that the entity doesn't face when it begins to play is on no layer any more (0x35F99C).
+
+An actor file can make more, by the call `CreateCollider` (0x35EA28, 0x35E4B4): five texts (name, kind, bone, layers, shape), then the shape's numbers as in a collider file. The cartridge's 400 files do so
+55 times, with circles and boxes. **A quirk:** after them it looks for one more byte, whether the space keeps it in its tree. But each read of a call's values begins at the first again, so it gets the name's
+first letter, and any name says yes. The two calls that have the byte say yes too.
+
+**Not ported:** a collider with a bone, which 31 of those calls ask for, goes where the entity's model has that bone (0x19DFBC); here it stays where its file puts it. Also what an action does to the colliders
+(0x35F810), and what freezes them (0x35EE08).
+
 ## What isn't ported
 
 - The tests above with capsules and turned boxes, but for a line against them.

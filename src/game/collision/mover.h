@@ -89,6 +89,7 @@ struct MoveRound {
 // Who is told of a move, and may change its state: what takes a thing's speed away when it meets something is here.
 class MoveListener {
  public:
+    static constexpr uint32_t k3dsSize = 0x10;       // there whom to tell, and for each a function
     virtual ~MoveListener() = default;
     virtual bool touched(const Touch&, const MoveRound&) { return true; }   // options +0x14. False: it isn't pushed out of that
     virtual void round_done(const MoveRound&) {}     // options +0x1C, also if there was nothing to do

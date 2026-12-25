@@ -8,6 +8,7 @@
 #include "game/data/file_reader.h"
 #include "game/reflection/class_table.h"
 #include "game/reflection/declare.h"
+#include "game/world/movement.h"
 
 namespace msr::game {
 namespace {
@@ -20,6 +21,7 @@ struct Known {
 };
 constexpr const CClass* kPlain = &CCharClassComponent::s_class;
 constexpr Known kKnown[] = {
+    {"CADNMovementComponent", &CCharClassMovementComponent::s_class},
     {"CADNScannerUserComponent", kPlain},
     {"CAudioComponent", kPlain},
     {"CBabyHatchlingCreationComponent", kPlain},
@@ -30,6 +32,7 @@ constexpr Known kKnown[] = {
     {"CDamageComponent", kPlain},
     {"CEnemyShieldComponent", kPlain},
     {"CFactionComponent", kPlain},
+    {"CFakePhysicsMovement", &CCharClassMovementComponent::s_class},
     {"CFireComponent", kPlain},
     {"CFleechSwarmEffectsComponent", kPlain},
     {"CFleechSwarmSpawnPointComponent", kPlain},
@@ -41,6 +44,7 @@ constexpr Known kKnown[] = {
     {"CInputComponent", kPlain},
     {"CInterpolationComponent", kPlain},
     {"CInventoryComponent", kPlain},
+    {"CMorphBallMovement", &CCharClassMovementComponent::s_class},
     {"CMultiModelUpdaterComponent", &CCharClassModelUpdaterComponent::s_class},
     {"CPhaseDisplacementComponent", kPlain},
     {"CPickableItemComponent", kPlain},
@@ -53,6 +57,7 @@ constexpr Known kKnown[] = {
     {"CRidleyStormComponent", kPlain},
     {"CSamusGunComponent", kPlain},
     {"CSamusModelUpdaterComponent", &CCharClassModelUpdaterComponent::s_class},
+    {"CSamusMovement", &CCharClassMovementComponent::s_class},
     {"CScriptComponent", kPlain},
     {"CShockWaveComponent", kPlain},
     {"CSpawnGroupComponent", kPlain},

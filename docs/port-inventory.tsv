@@ -1970,8 +1970,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0014B090	80	12			world	weak	related code 0.82, strength 1.5: callers			
 0014B0E0	328				unknown	none	no evidence			
 0014B228	284	20			unknown	none	no evidence			
-0014B344	36			704	collision	high	class 00790778: vtable			0014B368
-0014B368	356				unknown	none	no evidence			
+0014B344	36			704	collision	high	class 00790778: vtable	src/game/world/collision_component.cpp	movements movements_real	0014B368
+0014B368	356				unknown	none	no evidence	src/game/world/collision_component.cpp	movements movements_real	
 0014B4CC	460	40			unknown	none	no evidence			
 0014B698	68	8			unknown	none	no evidence	src/game/graphics/surroundings.cpp	surroundings_step_00120C4C	
 0014B6DC	2532	36		829	world	high	file 829: reads its variable 00756F18			
@@ -2928,7 +2928,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00190B90	160	8			graphics-engine	weak	related code 0.69, strength 1.0: neighbors			
 00190C30	96	4			graphics-engine	likely	related code 0.94, strength 2.1: callers			
 00190C90	440	4			graphics-engine	weak	related code 0.80, strength 1.7: neighbors, callers	src/game/math/matrix.cpp	look_at_00190C90 camera_works_out_00586974	
-00190E48	180	4			unknown	none	no evidence			
+00190E48	180	4			unknown	none	no evidence	src/game/world/character_movement.cpp	movements movements_real	
 00190EFC	288	4			unknown	none	no evidence	src/game/graphics/camera.cpp	camera_works_out_00586974	
 0019101C	96	4			unknown	none	no evidence			
 0019107C	60	8			unknown	none	no evidence	src/game/graphics/screen_picture.cpp	make_picture_00172544	
@@ -2965,7 +2965,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001929D8	572	84			world	likely	called only by 001668C8 and what it calls			
 00192C14	44				world	weak	related code 0.83, strength 2.5: callers, neighbors	src/game/collision/space.cpp	collision_spaces	
 00192C40	156				unknown	none	no evidence	src/game/collision/space.cpp	collision_spaces	
-00192CDC	92	4		833	collision	high	file 833: reads its variable 00757338			
+00192CDC	92	4		833	collision	high	file 833: reads its variable 00757338	src/game/world/collision_component.cpp	movements movements_real	
 00192D38	12	4	returns constant	833	collision	high	file 833: reads its variable 007985EC			
 00192D44	16	4			graphics-engine	weak	related code 0.75, strength 2.9: callers, shared data, neighbors			
 00192D54	32				graphics-engine	weak	related code 0.80, strength 2.0: callers, neighbors			
@@ -3129,7 +3129,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0019DC34	448	36			world	likely	called only by 001761BC and what it calls			
 0019DDF4	128				world	weak	related code 0.76, strength 2.9: neighbors, callers			
 0019DE74	48	4			world	likely	related code 0.91, strength 2.0: callers, neighbors			
-0019DEA4	100				unknown	none	no evidence			
+0019DEA4	100				unknown	none	no evidence	src/game/world/collision_component.cpp	movements movements_real	
 0019DF08	76				unknown	none	no evidence			
 0019DF54	104				unknown	none	no evidence			
 0019DFBC	36				unknown	none	no evidence			
@@ -3739,7 +3739,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001C3F40	92				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
 001C3F9C	60				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	001C3FD8
 001C3FD8	800	20			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lobject.c	lua_scripts lua_suite	
-001C42F8	136	12			unknown	none	no evidence			
+001C42F8	136	12			unknown	none	no evidence	src/game/math/angles.cpp	movements	
 001C4380	108	4			lua	weak	related code 0.77, strength 1.5: neighbors	extern/lua-5.1.4/src/lauxlib.c		
 001C43EC	236	8			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldo.c	lua_scripts lua_suite	
 001C44D8	32	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
@@ -4048,8 +4048,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D8C18	404				unknown	none	no evidence			
 001D8DAC	32				unknown	none	no evidence			
 001D8DCC	116				unknown	none	no evidence			
-001D8E40	468	28			unknown	none	no evidence			
-001D9014	308	8			unknown	none	no evidence			
+001D8E40	468	28			unknown	none	no evidence	src/game/math/angles.cpp	movements	
+001D9014	308	8			unknown	none	no evidence	src/game/math/angles.cpp	movements	
 001D9148	64				enemies	likely	related code 0.95, strength 2.3: callers			
 001D9188	16				enemies	likely	related code 0.95, strength 2.7: callers	src/game/graphics/object_place.cpp matrix	picture_step_0057F51C	
 001D9198	60				unknown	none	no evidence	src/game/graphics/model_in_pass.cpp largest	model_is_scaled_0057E4C4	
@@ -4340,13 +4340,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001EB978	92				unknown	none	no evidence			
 001EB9D4	36	4			unknown	none	no evidence			
 001EB9F8	4				unknown	none	no evidence			001EB9FC
-001EB9FC	64				unknown	none	no evidence			
+001EB9FC	64				unknown	none	no evidence	src/game/world/character_movement.cpp	movements movements_real	
 001EBA3C	60				world	weak	related code 0.67, strength 1.4: callers			
 001EBA78	828				unknown	none	no evidence			
 001EBDB4	76	4			unknown	none	no evidence			
 001EBE00	72	4			unknown	none	no evidence			
 001EBE48	188				unknown	none	no evidence			
-001EBF04	412	12			unknown	none	no evidence			
+001EBF04	412	12			unknown	none	no evidence	src/game/world/collision_component.cpp	movements movements_real	
 001EC0A0	56				enemies	weak	related code 0.73, strength 3.2: callers			
 001EC0D8	160	8			sdk	high	same code as A Link Between Worlds 00561600			
 001EC178	136	12			sdk	weak	related code 0.69, strength 1.0: neighbors	src/game/menus/placement.cpp	placement_outside_001EC178	
@@ -4661,10 +4661,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00203D4C	12				graphics-engine	weak	related code 0.71, strength 2.4: callers			
 00203D58	44				world	weak	related code 0.75, strength 1.5: callers			
 00203D84	384	12			unknown	none	no evidence			
-00203F04	8				samus	weak	related code 1.00, strength 1.8: callers, neighbors			00203F0C
+00203F04	8				samus	weak	related code 1.00, strength 1.8: callers, neighbors	src/game/world/movement.cpp	movements movements_real	00203F0C
 00203F0C	88	4			unknown	none	no evidence			
 00203F64	104				unknown	none	no evidence			
-00203FCC	340				samus	weak	related code 0.62, strength 1.5: callers			
+00203FCC	340				samus	weak	related code 0.62, strength 1.5: callers	src/game/world/collision_component.cpp	movements movements_real	
 00204120	128	12			unknown	none	no evidence			
 002041A0	884	4			unknown	none	no evidence			
 00204514	1300	48			unknown	none	no evidence			
@@ -8236,7 +8236,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002CA38C	16	4		739	samus	high	file 739: between 002CA028 and 002CA39C			
 002CA39C	96	4		739	samus	high	file 739: reads its variable 0074ED88			
 002CA3FC	652	48		739	samus	high	file 739: between 002CA39C and 002CA734			
-002CA688	172	8		739	samus	high	file 739: between 002CA39C and 002CA734			
+002CA688	172	8		739	samus	high	file 739: between 002CA39C and 002CA734	src/game/world/movement.cpp	movements movements_real	
 002CA734	220	4		739	samus	high	file 739: reads its variable 0074ED8C			
 002CA810	276	12		739	samus	high	file 739: between 002CA734 and 002CA9B4			
 002CA924	144			739	samus	high	file 739: between 002CA734 and 002CA9B4			
@@ -8478,11 +8478,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002DCD10	4		fields	118	graphics-engine	high	class 0077A128: fields	src/game/graphics/animation_nodes.cpp CNodeFilterNode::declare	registrations	
 002DCD14	16			118	graphics-engine	high	class 0077A128: vtable			
 002DCD24	4			725	samus	high	class 00791458: vtable			002DCD28
-002DCD28	44			887	samus	high	class 00799E78: vtable			
-002DCD54	144	12		887	samus	high	file 887: reads its variable 0075B458			
-002DCDE4	68	4		887	samus	high	class 00799E78: accessor			
+002DCD28	44			887	samus	high	class 00799E78: vtable	src/game/world/player_movement.cpp	movements movements_real	
+002DCD54	144	12		887	samus	high	file 887: reads its variable 0075B458	src/game/world/player_movement.cpp	movements movements_real	
+002DCDE4	68	4		887	samus	high	class 00799E78: accessor	src/game/world/player_movement.cpp	movements movements_real	
 002DCE28	236	4		887	samus	high	file 887: between 002DCDE4 and 002DCF78			
-002DCF14	100	8		887	samus	high	file 887: between 002DCDE4 and 002DCF78			
+002DCF14	100	8		887	samus	high	file 887: between 002DCDE4 and 002DCF78	src/game/world/player_movement.cpp	movements movements_real	
 002DCF78	328	8		887	samus	high	class 00799E78: vtable			
 002DD0C0	16	4		887	samus	high	file 887: between 002DCF78 and 002DD0D0			
 002DD0D0	848	420	fields	887	samus	high	class 00799E78: fields			
@@ -8495,26 +8495,26 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002DD940	16			887	samus	high	class 00799E78: vtable			
 002DD950	4			739	samus	high	class 00791CE4: vtable			002DD954
 002DD954	40			887	samus	high	class 00799E78: vtable			
-002DD97C	80			887	samus	high	file 887: between 002DD954 and 002DDD74			
+002DD97C	80			887	samus	high	file 887: between 002DD954 and 002DDD74	src/game/world/player_movement.cpp	movements movements_real	
 002DD9CC	828	4		887	samus	high	file 887: between 002DD954 and 002DDD74			
 002DDD08	108			887	samus	high	file 887: between 002DD954 and 002DDD74			
-002DDD74	32	4		887	samus	high	class 00799E78: accessor			
+002DDD74	32	4		887	samus	high	class 00799E78: accessor	src/game/world/player_movement.cpp	movements movements_real	
 002DDD94	8		create	887	samus	high	class 00799EDC: create			
 002DDD9C	848	188	fields	887	samus	high	class 00799EDC: fields	src/game/tunables/samus_tunables.cpp CTunablePlayerMovement::declare	registrations	
 002DE0EC	16			887	samus	high	class 00799EDC: vtable			
 002DE0FC	4			887	samus	high	class 00799EDC: vtable			
-002DE100	92	8		887	samus	high	class 00799E78: accessor			
+002DE100	92	8		887	samus	high	class 00799E78: accessor	src/game/world/player_movement.cpp	movements movements_real	
 002DE15C	1432	16		887	samus	high	file 887: between 002DE100 and 002DEB50			
 002DE6F4	1068	52		887	samus	high	file 887: between 002DE100 and 002DEB50			
-002DEB20	48			887	samus	high	file 887: between 002DE100 and 002DEB50			
+002DEB20	48			887	samus	high	file 887: between 002DE100 and 002DEB50	src/game/world/player_movement.cpp	movements movements_real	
 002DEB50	376	20		887	samus	high	file 887: reads its variable 00799F68			
-002DECC8	44			887	samus	high	file 887: between 002DEB50 and 002DEEF8			
+002DECC8	44			887	samus	high	file 887: between 002DEB50 and 002DEEF8	src/game/world/player_movement.cpp	movements movements_real	
 002DECF4	316	12		887	samus	high	file 887: between 002DEB50 and 002DEEF8			
 002DEE30	196	4		887	samus	high	file 887: between 002DEB50 and 002DEEF8			
 002DEEF4	4			887	samus	high	file 887: between 002DEB50 and 002DEEF8			
-002DEEF8	32			887	samus	high	class 00799E78: vtable			
+002DEEF8	32			887	samus	high	class 00799E78: vtable	src/game/world/player_movement.cpp	movements movements_real	
 002DEF18	4			887	samus	high	file 887: between 002DEEF8 and 002DEF1C			
-002DEF1C	216	32		887	samus	high	class 00799E78: sets its vtable			
+002DEF1C	216	32		887	samus	high	class 00799E78: sets its vtable	src/game/world/player_movement.cpp	movements movements_real	
 002DEFF4	80	4		887	samus	high	class 00799E78: vtable			
 002DF044	72	4		887	samus	high	class 00799E78: vtable			
 002DF08C	124				samus	weak	related code 0.60, strength 1.9: neighbors, callers			
@@ -9854,36 +9854,36 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00329DB0	16			707	bosses	high	class 0079091C: vtable			
 00329DC0	72				unknown	none	no evidence			
 00329E08	288	16			unknown	none	no evidence			
-00329F28	40				unknown	none	no evidence			
+00329F28	40				unknown	none	no evidence	src/game/world/character_movement.cpp	movements movements_real	
 00329F50	348	12			unknown	none	no evidence			
-0032A0AC	100	4			samus	weak	related code 0.70, strength 1.4: callers, neighbors			
+0032A0AC	100	4			samus	weak	related code 0.70, strength 1.4: callers, neighbors	src/game/world/character_movement.cpp	movements movements_real	
 0032A110	4				samus	weak	related code 0.86, strength 1.0: neighbors			0032A114
-0032A114	108				samus	likely	related code 1.00, strength 2.0: callers, neighbors			
-0032A180	48				samus	likely	related code 1.00, strength 2.0: neighbors			
+0032A114	108				samus	likely	related code 1.00, strength 2.0: callers, neighbors	src/game/world/character_movement.cpp	movements movements_real	
+0032A180	48				samus	likely	related code 1.00, strength 2.0: neighbors	src/game/world/character_movement.cpp	movements movements_real	
 0032A1B0	84	4		727	samus	high	class 007915EC: vtable			
-0032A204	256	16		727	samus	high	file 727: between 0032A1B0 and 0032A304			
+0032A204	256	16		727	samus	high	file 727: between 0032A1B0 and 0032A304	src/game/world/character_movement.cpp	movements movements_real	
 0032A304	4		fields	727	samus	high	class 007915EC: fields			
 0032A308	540	28		727	samus	high	file 727: between 0032A304 and 0032A6BC			
 0032A524	396	4		727	samus	high	file 727: between 0032A304 and 0032A6BC			
-0032A6B0	8			727	samus	high	file 727: between 0032A304 and 0032A6BC			
+0032A6B0	8			727	samus	high	file 727: between 0032A304 and 0032A6BC	src/game/world/character_movement.cpp	movements movements_real	
 0032A6B8	4			727	samus	high	file 727: between 0032A304 and 0032A6BC			
-0032A6BC	760	20		727	samus	high	file 727: reads its variable 0074D914			
-0032A9B4	104				unknown	none	no evidence			
+0032A6BC	760	20		727	samus	high	file 727: reads its variable 0074D914	src/game/world/character_movement.cpp	movements movements_real	
+0032A9B4	104				unknown	none	no evidence	src/game/world/character_movement.cpp	movements movements_real	
 0032AA1C	244	8		884	enemies	high	file 884: reads its variable 00799CF4			
 0032AB10	192	4			samus	weak	related code 0.67, strength 2.0: callers, neighbors			
-0032ABD0	748	8			samus	weak	related code 0.83, strength 2.5: callers, neighbors			
-0032AEBC	616	8		727	samus	high	file 727: reads its variable 00791668			
+0032ABD0	748	8			samus	weak	related code 0.83, strength 2.5: callers, neighbors	src/game/world/character_movement.cpp	movements movements_real	
+0032AEBC	616	8		727	samus	high	file 727: reads its variable 00791668	src/game/world/character_movement.cpp	movements movements_real	
 0032B124	8		create	727	samus	high	class 00791648: create			
 0032B12C	700	92	fields	727	samus	high	class 00791648: fields	src/game/tunables/samus_tunables.cpp CTunableCharacterMovement::declare	registrations	
 0032B3E8	16			727	samus	high	class 00791648: vtable			
 0032B3F8	4			727	samus	high	class 00791648: vtable			
-0032B3FC	164	4		727	samus	high	file 727: between 0032B3F8 and 0032BC60			
-0032B4A0	220	8		727	samus	high	file 727: between 0032B3F8 and 0032BC60			
+0032B3FC	164	4		727	samus	high	file 727: between 0032B3F8 and 0032BC60	src/game/world/character_movement.cpp	movements movements_real	
+0032B4A0	220	8		727	samus	high	file 727: between 0032B3F8 and 0032BC60	src/game/world/character_movement.cpp	movements movements_real	
 0032B57C	452	28		727	samus	high	file 727: between 0032B3F8 and 0032BC60			
-0032B740	484	8		727	samus	high	file 727: between 0032B3F8 and 0032BC60			
-0032B924	828	20		727	samus	high	file 727: between 0032B3F8 and 0032BC60			
-0032BC60	604	32		727	samus	high	class 007915EC: vtable			
-0032BEBC	12			727	samus	high	class 007915EC: vtable			
+0032B740	484	8		727	samus	high	file 727: between 0032B3F8 and 0032BC60	src/game/world/character_movement.cpp	movements movements_real	
+0032B924	828	20		727	samus	high	file 727: between 0032B3F8 and 0032BC60	src/game/world/character_movement.cpp	movements movements_real	
+0032BC60	604	32		727	samus	high	class 007915EC: vtable	src/game/world/character_movement.cpp	movements movements_real	
+0032BEBC	12			727	samus	high	class 007915EC: vtable	src/game/world/character_movement.cpp	movements movements_real	
 0032BEC8	192	16		727	samus	high	class 007915EC: sets its vtable			
 0032BF88	148	4		727	samus	high	class 007915EC: vtable			
 0032C01C	136	4		727	samus	high	class 007915EC: vtable			
@@ -10182,33 +10182,33 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00343A0C	16			725	samus	high	class 00791458: vtable			
 00343A1C	476	16		725	samus	high	class 00791458: vtable			
 00343BF8	16			810	samus	high	class 007944DC: vtable			00343C08
-00343C08	80	8		886	engine	high	class 00799DEC: vtable			
+00343C08	80	8		886	engine	high	class 00799DEC: vtable	src/game/world/movement.cpp	movements movements_real	
 00343C58	296	12		886	engine	high	file 886: between 00343C08 and 00344020			
 00343D80	160			886	engine	high	file 886: between 00343C08 and 00344020			
 00343E20	436	12		886	engine	high	file 886: between 00343C08 and 00344020			
-00343FD4	76	4		886	engine	high	file 886: between 00343C08 and 00344020			
-00344020	268	20		886	engine	high	file 886: reads its variable 00799E18			
+00343FD4	76	4		886	engine	high	file 886: between 00343C08 and 00344020	src/game/world/movement.cpp	movements movements_real	
+00344020	268	20		886	engine	high	file 886: reads its variable 00799E18	src/game/world/movement.cpp	movements movements_real	
 0034412C	4			886	engine	high	file 886: between 00344020 and 00344184			00344130
-00344130	84	4		886	engine	high	file 886: between 00344020 and 00344184			
-00344184	152	8		886	engine	high	file 886: reads its variable 00799DEC			
+00344130	84	4		886	engine	high	file 886: between 00344020 and 00344184	src/game/world/movement.cpp	movements movements_real	
+00344184	152	8		886	engine	high	file 886: reads its variable 00799DEC	src/game/world/movement.cpp	movements movements_real	
 0034421C	72			886	engine	high	file 886: between 00344184 and 003445B8			
 00344264	304	16		886	engine	high	file 886: between 00344184 and 003445B8			
 00344394	120	8		886	engine	high	file 886: between 00344184 and 003445B8			
-0034440C	76	4		886	engine	high	file 886: between 00344184 and 003445B8			
-00344458	352	12		886	engine	high	file 886: between 00344184 and 003445B8			
+0034440C	76	4		886	engine	high	file 886: between 00344184 and 003445B8	src/game/world/movement.cpp	movements movements_real	
+00344458	352	12		886	engine	high	file 886: between 00344184 and 003445B8	src/game/world/movement.cpp	movements movements_real	
 003445B8	204	20		886	engine	high	class 00799DEC: vtable			
-00344684	16			886	engine	high	file 886: between 003445B8 and 00344698			
-00344694	4			886	engine	high	file 886: between 003445B8 and 00344698			
-00344698	48	20	fields	886	engine	high	class 00799DEC: fields			
+00344684	16			886	engine	high	file 886: between 003445B8 and 00344698	src/game/world/movement.cpp	movements movements_real	
+00344694	4			886	engine	high	file 886: between 003445B8 and 00344698	src/game/world/movement.cpp	movements movements_real	
+00344698	48	20	fields	886	engine	high	class 00799DEC: fields	src/game/world/movement.cpp	movements movements_real	
 003446C8	520	24			unknown	none	no evidence			
-003448D0	68				unknown	none	no evidence			
+003448D0	68				unknown	none	no evidence	src/game/world/movement.cpp	movements movements_real	
 00344914	4			136	world	high	class 0077B47C: vtable			00344918
 00344918	1424	68		886	engine	high	class 00799DEC: vtable			
-00344EA8	80			886	engine	high	file 886: between 00344918 and 00344EF8			
+00344EA8	80			886	engine	high	file 886: between 00344918 and 00344EF8	src/game/world/movement.cpp	movements movements_real	
 00344EF8	4			886	engine	high	class 00799DEC: vtable			
 00344EFC	508	8			unknown	none	no evidence			
 003450F8	112			739	samus	high	class 00791CE4: vtable			00345168
-00345168	164	16		886	engine	high	class 00799DEC: vtable			
+00345168	164	16		886	engine	high	class 00799DEC: vtable	src/game/world/movement.cpp	movements movements_real	
 0034520C	116	8		886	engine	high	file 886: between 00345168 and 00345634			
 00345280	260	12		886	engine	high	file 886: between 00345168 and 00345634			
 00345384	620	8		886	engine	high	file 886: between 00345168 and 00345634			
@@ -10221,11 +10221,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00345CA0	164	16		886	engine	high	file 886: reads its variable 00799E18			
 00345D44	112	8		886	engine	high	file 886: reads its variable 00799E0C			
 00345DB4	112			886	engine	high	file 886: between 00345D44 and 00345E24			
-00345E24	216	8		886	engine	high	class 00799DEC: vtable			
+00345E24	216	8		886	engine	high	class 00799DEC: vtable	src/game/world/movement.cpp	movements movements_real	
 00345EFC	24			886	engine	high	class 00799DEC: vtable			
 00345F14	432	24			unknown	none	no evidence			
 003460C4	4			884	enemies	high	class 00799CD4: vtable			003460C8
-003460C8	2168	116		886	engine	high	class 00799DEC: vtable			
+003460C8	2168	116		886	engine	high	class 00799DEC: vtable	src/game/world/movement.cpp	movements movements_real	
 00346940	752	40		886	engine	high	class 00799DEC: constructor			
 00346C30	120	4		886	engine	high	class 00799DEC: vtable			
 00346CA8	112	4		886	engine	high	class 00799DEC: vtable			
@@ -10557,22 +10557,22 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0035E178	4			544	enemies	high	class 0078A064: vtable			0035E17C
 0035E17C	32	4		150	enemies	high	class 0077BE10: vtable			
 0035E19C	4			806	enemies	high	class 007942B8: vtable			0035E1A0
-0035E1A0	720	20		704	collision	high	class 00790778: vtable			
+0035E1A0	720	20		704	collision	high	class 00790778: vtable	src/game/world/collision_component.cpp	movements movements_real	
 0035E470	64		create	704	collision	high	class 00790778: create			
 0035E4B0	4			704	collision	high	class 00790778: vtable			
-0035E4B4	1396	48		704	collision	high	file 704: between 0035E4B0 and 0035EA28			
-0035EA28	324	12		704	collision	high	class 00790778: accessor			
+0035E4B4	1396	48		704	collision	high	file 704: between 0035E4B0 and 0035EA28	src/game/world/collision_component.cpp	movements movements_real	
+0035EA28	324	12		704	collision	high	class 00790778: accessor	src/game/world/collision_component.cpp	movements movements_real	
 0035EB6C	308	16		704	collision	high	file 704: between 0035EA28 and 0035EE08			
-0035ECA0	360	4		704	collision	high	file 704: between 0035EA28 and 0035EE08			
+0035ECA0	360	4		704	collision	high	file 704: between 0035EA28 and 0035EE08	src/game/world/collision_component.cpp	movements movements_real	
 0035EE08	356	8		704	collision	high	class 00790778: vtable			
-0035EF6C	4			704	collision	high	class 00790778: vtable			0035EF70
+0035EF6C	4			704	collision	high	class 00790778: vtable	src/game/world/collision_component.cpp	movements movements_real	0035EF70
 0035EF70	856			704	collision	high	file 704: between 0035EF6C and 0035F2C8			
 0035F2C8	4			704	collision	high	class 00790778: vtable			
 0035F2CC	156	48	fields	704	collision	high	class 00790778: fields			
 0035F368	844			704	collision	high	file 704: between 0035F2CC and 0035FFD0			
 0035F6B4	348	16		704	collision	high	file 704: between 0035F2CC and 0035FFD0			
 0035F810	396	12		704	collision	high	file 704: between 0035F2CC and 0035FFD0			
-0035F99C	1588	20		704	collision	high	file 704: between 0035F2CC and 0035FFD0			
+0035F99C	1588	20		704	collision	high	file 704: between 0035F2CC and 0035FFD0	src/game/world/collision_component.cpp	movements movements_real	
 0035FFD0	32			704	collision	high	class 00790778: vtable			0035FFF0
 0035FFF0	596			704	collision	high	file 704: between 0035FFD0 and 00361D10			
 00360244	2292	52		704	collision	high	file 704: between 0035FFD0 and 00361D10			
@@ -10581,11 +10581,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00361444	1116			704	collision	high	file 704: between 0035FFD0 and 00361D10			
 003618A0	1108			704	collision	high	file 704: between 0035FFD0 and 00361D10			
 00361CF4	28			704	collision	high	file 704: between 0035FFD0 and 00361D10			
-00361D10	36			704	collision	high	class 00790778: vtable			
-00361D34	36			704	collision	high	class 00790778: vtable			
-00361D58	280	16		704	collision	high	class 00790778: constructor			
+00361D10	36			704	collision	high	class 00790778: vtable	src/game/world/collision_component.cpp	movements movements_real	
+00361D34	36			704	collision	high	class 00790778: vtable	src/game/world/collision_component.cpp	movements movements_real	
+00361D58	280	16		704	collision	high	class 00790778: constructor	src/game/world/collision_component.cpp	movements movements_real	
 00361E70	16			704	collision	high	class 00790778: vtable			
-00361E80	692	16		704	collision	high	class 00790778: vtable			
+00361E80	692	16		704	collision	high	class 00790778: vtable	src/game/world/collision_component.cpp	movements movements_real	
 00362134	60	4			world	weak	related code 0.78, strength 3.5: callers, shared data, neighbors			
 00362170	464	16		669	world	high	class 0078EB88: vtable			
 00362340	112	4		669	world	high	class 0078EB88: vtable			
@@ -13187,7 +13187,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003FF4BC	200	52		489	enemies	high	file 489: between 003FF3D4 and 003FF584			
 003FF584	44	4		489	enemies	high	class 00787F5C: vtable			
 003FF5B0	80	8	create	728	engine	high	class 007916D4: create			
-003FF600	260	156	fields	728	engine	high	class 007916D4: fields			
+003FF600	260	156	fields	728	engine	high	class 007916D4: fields	src/game/world/movement.cpp	movements movements_real	
 003FF704	36	8		728	engine	high	class 007916D4: constructor			
 003FF728	16			728	engine	high	class 007916D4: vtable			
 003FF738	4			663	engine	high	class 0078E840: vtable			003FF73C
@@ -18688,7 +18688,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AB1C0	84	8			samus	weak	related code 0.71, strength 1.9: neighbors, callers			
 005AB214	248	4			samus	likely	related code 0.93, strength 4.4: callers, neighbors			
 005AB30C	12	4	returns constant	887	samus	high	class 00799EDC: vtable			
-005AB318	28			887	samus	high	file 887: between 005AB30C and 005AB334			
+005AB318	28			887	samus	high	file 887: between 005AB30C and 005AB334	src/game/world/player_movement.cpp	movements movements_real	
 005AB334	12	4	returns constant	887	samus	high	class 00799E78: vtable			
 005AB340	12	4	returns constant	28	world	high	class 00770B4C: vtable			
 005AB34C	12				unknown	none	no evidence			
@@ -18880,7 +18880,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AFCEC	128			727	samus	high	file 727: between 005AF6BC and 005AFD6C			
 005AFD6C	12	4	returns constant	727	samus	high	class 00791648: vtable			
 005AFD78	100	8		727	samus	high	file 727: between 005AFD6C and 005AFE48			
-005AFDDC	32	4		727	samus	high	file 727: between 005AFD6C and 005AFE48			
+005AFDDC	32	4		727	samus	high	file 727: between 005AFD6C and 005AFE48	src/game/world/character_movement.cpp	movements movements_real	
 005AFDFC	76	4		727	samus	high	file 727: between 005AFD6C and 005AFE48			
 005AFE48	12	4	returns constant	727	samus	high	class 007915EC: vtable			
 005AFE54	652	36			samus	weak	related code 0.76, strength 2.7: shared data, neighbors			
@@ -18929,13 +18929,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B23C0	224	12		725	samus	high	file 725: reads its variable 0074D55C			
 005B24A0	12	4	returns constant	725	samus	high	class 00791458: vtable			
 005B24AC	312	16			samus	weak	related code 0.62, strength 1.0: neighbors			
-005B25E4	4				unknown	none	no evidence			005B25E8
+005B25E4	4				unknown	none	no evidence	src/game/world/movement.cpp	movements movements_real	005B25E8
 005B25E8	224	12			unknown	none	no evidence			
 005B26C8	12				unknown	none	no evidence			
-005B26D4	56	4			unknown	none	no evidence			
+005B26D4	56	4			unknown	none	no evidence	src/game/world/movement.cpp	movements movements_real	
 005B270C	236	4			unknown	none	no evidence			
 005B27F8	16	4		886	engine	high	file 886: reads its variable 00799E30			
-005B2808	56	4		886	engine	high	file 886: between 005B27F8 and 005B2840			
+005B2808	56	4		886	engine	high	file 886: between 005B27F8 and 005B2840	src/game/world/movement.cpp	movements movements_real	
 005B2840	12	4	returns constant	886	engine	high	class 00799DEC: vtable			
 005B284C	12	4	returns constant	732	world	high	class 007918F8: vtable			
 005B2858	36				unknown	none	no evidence			
@@ -19016,7 +19016,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B4F3C	100				unknown	none	no evidence			
 005B4FA0	64				unknown	none	no evidence			
 005B4FE0	536				bosses	weak	related code 0.83, strength 2.3: callers			
-005B51F8	112				unknown	none	no evidence			
+005B51F8	112				unknown	none	no evidence	src/game/world/collision_component.cpp	movements movements_real	
 005B5268	512				collision	weak	related code 0.61, strength 1.4: callers, neighbors			
 005B5468	260	8			samus	weak	related code 0.60, strength 1.5: callers			
 005B556C	12	4	returns constant	704	collision	high	class 00790778: vtable			
@@ -20392,7 +20392,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E56A4	20	4		701	samus	high	class 007904BC: accessor	src/game/tunables/weapon_tunables.h	registrations shipped_values	
 005E56B8	48			701	samus	high	class 007904BC: accessor	src/game/tunables/weapon_tunables.h	add_source_SpazerBeam_005E56B8	
 005E56E8	12			706	samus	high	class 00790890: accessor			
-005E56F4	12			887	samus	high	class 00799E78: accessor			
+005E56F4	12			887	samus	high	class 00799E78: accessor	src/game/world/player_movement.cpp	movements movements_real	
 005E5700	32	4		35	graphics-engine	high	class 007716BC: accessor			
 005E5720	32	4		35	graphics-engine	high	class 007716BC: accessor			
 005E5740	8			35	graphics-engine	high	class 007716BC: accessor			

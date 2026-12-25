@@ -24,7 +24,7 @@ ColliderRow read_row(data::FileReader& file, bool in_tree) {
     ColliderRow row;
     row.m_name = StringId(file.text());
     row.m_kind = StringId(file.text());
-    row.m08 = StringId(file.text());
+    row.m_bone = StringId(file.text());
     row.m_layers = layers_of(file.text());
     row.m_collider = std::make_unique<Collider>();
     Collider& collider = *row.m_collider;

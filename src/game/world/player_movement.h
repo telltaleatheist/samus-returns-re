@@ -1,0 +1,51 @@
+// What Samus and the ball share of how they move. docs/movement.md, "The classes".
+#pragma once
+#include <cstdint>
+
+#include "game/math/vector2.h"
+#include "game/world/character_movement.h"
+
+namespace msr::game {
+
+// vtable 0x006CEA6C. The original gives it no create function.
+class CPlayerMovement : public CCharacterMovement {
+ public:
+    static CClass s_class;   // @ 0x00799E78
+    static void declare(Declare<CPlayerMovement>& d);
+    const CClass* get_class() const override { return &s_class; }
+
+    CPlayerMovement() = default;                                     // @ 0x002DEF1C
+    void start() override;                                           // @ 0x002DCD28
+    void step(float delta) override;                                 // @ 0x002DEEF8
+    void take_step(float delta) override;                            // @ 0x002DCF14
+    void stop(bool starts_action) override;                          // @ 0x002DCD54
+    void use_collider(Collider* to) override;                        // takes the layers of a player's from the one before. @ 0x002DD97C
+    void ground_changed() override;                                  // @ 0x002DEB20
+
+    virtual void let_run(bool on) = 0;                               // vtable +0x120
+    virtual void landed() = 0;                                       // vtable +0x144
+
+    bool stick_is_forced() const { return m_stick_is_forced; }       // @ 0x005E56F4
+    // By name: "SetRunEnabled", "StartForcedAnalogInput", "StopForcedAnalogInput".
+    void set_run_enabled(bool on) { let_run(on); }                   // @ 0x002DCDE4
+    void force_stick(float x, float y) { m_stick_is_forced = true, m_stick = {x, y}; }   // @ 0x002DE100
+    void free_stick() { m_stick_is_forced = false, m_stick = {0, 0}; }                   // @ 0x002DDD74
+
+    // +0x1F4 not kept, 32 bytes: not known; all but +0x204, which is -0.3, and +0x208 are set back by stop()
+    bool m_stick_is_forced = false;                  // +0x214
+    Vector2 m_stick{0, 0};                           // +0x218, in place of the real one's
+    float m220 = 0;                                  // +0x220, seconds that run out while there is a level; not known
+    float m_impact_x = 500;                          // +0x224, the speed that a hit gives her
+    float m_impact_y = 1500;                         // +0x228
+    float m_impact_air_y = 1000;                     // +0x22C, in the air
+    float m_hard_impact_x = 500;                     // +0x230
+    float m_hard_impact_y = 1500;                    // +0x234
+    float m_hard_impact_air_y = 1000;                // +0x238
+    // +0x23C not kept, 4 bytes: a handle to an entity; not known
+    Collider* m_hittable = nullptr;                  // +0x240, the first of its colliders that is marked and can be hit as a player's
+
+ private:
+    Collider* hittable_collider();                                   // vtable +0x158. @ 0x005AB318
+};
+
+}  // namespace msr::game

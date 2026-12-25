@@ -133,7 +133,7 @@ def original_defaults(reader, names):
         at = c["instance"]                     # a tunable's one object, as its constructor left it
         if not at:
             at = m.allocate(0x400)
-            through = any(f["offset"] is None and f["setter"] for f in fields)   # a property that asks other objects: none is there
+            through = any(f["offset"] is None and f["getter"] for f in fields)   # a value that asks other objects: none is there
             m.uc.mem_write(at, (b"\0" if through else b"\xA5") * 0x400)
             m.put(at, c["vtable"])
         for f in fields:                       # setting a text or an id lets go of the old one, so that has to be valid
@@ -149,7 +149,7 @@ def original_defaults(reader, names):
             fault(f"{c['name']}: the original's set_defaults didn't finish: {m.fault}")
             continue
         for f in fields:
-            if f["kind"] == reflection.PROPERTY and (f["type"] == "i" or f["offset"] is None):        # some getters convert
+            if f["offset"] is None or f["kind"] == reflection.PROPERTY and f["type"] == "i":        # some getters convert
                 m.run(f["getter"], (at,))
                 left[c["name"], plain(f["name"])] = f"{m.reg(0):0{8 if f['type'] == 'i' else 2}X}"
             else:

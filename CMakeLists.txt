@@ -235,17 +235,22 @@ add_library(msr_game STATIC
   src/game/collision/shape.cpp
   src/game/collision/shape_tests.cpp
   src/game/graphics/object_place.cpp
+  src/game/world/action_tags.cpp
   src/game/world/actor_actions.cpp
   src/game/world/actor_class.cpp
   src/game/world/actor_class_parts.cpp
   src/game/collision/space.cpp
   src/game/collision/way_tests.cpp
   src/game/world/camera_shapes.cpp
+  src/game/world/character_movement.cpp
+  src/game/world/collision_component.cpp
   src/game/world/component.cpp
   src/game/world/entity.cpp
   src/game/world/entity_lists.cpp
   src/game/world/husks.cpp
   src/game/world/level_shapes.cpp
+  src/game/world/movement.cpp
+  src/game/world/player_movement.cpp
   src/game/world/scenario_entities.cpp
   src/game/world/sub_areas.cpp)
 target_include_directories(msr_game PUBLIC src)
@@ -383,6 +388,8 @@ add_executable(surroundings_files_probe EXCLUDE_FROM_ALL tests/graphics/surround
 target_link_libraries(surroundings_files_probe PRIVATE msr_data)
 add_executable(entities_probe EXCLUDE_FROM_ALL tests/world/entities_probe.cpp)
 target_link_libraries(entities_probe PRIVATE msr_data)
+add_executable(movements_probe EXCLUDE_FROM_ALL tests/world/movements_probe.cpp)
+target_link_libraries(movements_probe PRIVATE msr_data)
 add_executable(sub_areas_probe EXCLUDE_FROM_ALL tests/world/sub_areas_probe.cpp)
 target_link_libraries(sub_areas_probe PRIVATE msr_game)
 add_executable(colliders_probe EXCLUDE_FROM_ALL tests/collision/colliders_probe.cpp)

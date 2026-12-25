@@ -20,7 +20,7 @@ int main() {
         if (read_colliders(file, head[0] != 0, rows)) {
             for (const ColliderRow& row : rows) {
                 const Collider& c = *row.m_collider;
-                said += std::string("row ") + row.m_name.c_str() + "|" + row.m_kind.c_str() + "|" + row.m08.c_str() + "|" + c.m_name.c_str();
+                said += std::string("row ") + row.m_name.c_str() + "|" + row.m_kind.c_str() + "|" + row.m_bone.c_str() + "|" + c.m_name.c_str();
                 say(row.m_layers), say_place(c.m_place), say_bounds(c.m_bounds), say(c.m_layers, c.m8A, c.m_in_tree, c.m_bounds_grow, c.m_bounds_are_old);
                 said += "\n";
                 say_shape(c.m_shape.get());

@@ -138,6 +138,14 @@ template <class C> class Declare {
         }});
     }
 
+    // One that reads what an actor file has for it by itself (Function::told). Its letters don't fit that, so a call with values does nothing.
+    template <auto F> void told(const char* name, const char* letters) {
+        const StringId id(name);
+        if (table_.function(id)) return;
+        table_.functions->push_back({id, letters, [](CTypedObject&, const Value*) { return std::optional<Value>(); },
+                                     [](CTypedObject& object, MemoryStream& given) { (static_cast<C&>(object).*F)(given); }});
+    }
+
  private:
     // @ 0x005490A8
     static StringId id_of(const char* name) { return StringId(name[0] == 'm' && name[1] == '_' ? name + 2 : name); }

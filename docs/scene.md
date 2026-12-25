@@ -36,7 +36,7 @@ The scene (0x12AF00) has five passes. Each has a kind, which turns its objects i
   enters a layer it learns how wide the pass is (0x57EEF4). It isn't filled anew then, so its size follows at the next change.
 - **Where a thing stands** (`ObjectPlace`, +0x0C): one matrix, whose last column is the place, with the angles and the scale it was made from. A new place or angle that is within 0.001 of the
   old one in all three numbers is passed over (0x57F458, 0x57F2F4). The rest is noted, and goes to what is drawn in the thing's next step (0x57F51C): a picture's matrix is that one by a second
-  one with its size, and its corners are filled again when its place or its part of the texture changed. **Not ported:** taking the angles (0x1D9014) and the scale (0x1ECA0C) from a matrix that was given whole.
+  one with its size, and its corners are filled again when its place or its part of the texture changed. Angles and scale can also be taken from a matrix that was given whole (0x1D9014, 0x1ECA0C).
 - **A model** (`ModelInPass`, `DrawnModel`, 0x198718): a file gives it a model's object (0x57E26C, 0x1B8E68). A box around all its meshes' boxes makes its sphere: the middle, and half the way from corner to
   corner. It stands at that middle until it is placed. An animation of the file's own begins at once ([models.md](models.md), "Animations at play"). A new place goes to the model at once, angles with the next
   step, and a scale makes the sphere larger or smaller by its largest number. In each step (0x57E3D8, 0x1D5504) the animation goes on by the scene's speed, and only while the thing is shown: one that the camera

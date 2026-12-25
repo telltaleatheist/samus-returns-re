@@ -42,12 +42,12 @@ The original then writes into the parts at hand from outside, in this order. Our
 
 | part | placed | turned |
 |---|---|---|
-| movement | its table's +0xB0 is called | the angles at +0x74; at +0x48 the way it faces: 1, 0, 0 when the angle around y is above 0, else -1, 0, 0 |
+| movement (ported) | its table's +0xB0 is called | the angles at +0x74; at +0x48 the way it faces: 1, 0, 0 when the angle around y is above 0, else -1, 0, 0 |
 | AI's navigation | | gets an event of kind 5 with the same 1 or -1 (0x1E2360) |
 | interpolation | the place at +0x30 | the angles at +0x3C |
 | the player's interpolation | | the angles at +0x3C |
 | model updater | its object at +0x30 is moved (0x1733B0) | and turned (0x173384) |
-| collision | 0x14B368, with 1 | |
+| collision (ported) | 0x14B368, with 1 | |
 | animation | | 0 at +0xAC, then 0x163DE0 |
 
 When it is the player who is placed, the object at `*0x76F228` goes through entities that have an AI (0x15CF18). Not ported.

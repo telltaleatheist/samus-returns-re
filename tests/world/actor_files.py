@@ -24,7 +24,7 @@ from unicorn import UC_HOOK_CODE  # noqa: E402
 ACTORS, CLASSES, SCRATCH = 0x76F260, 0x76F230, files.SCRATCH + 0x400
 SYSTEM = [reflection.INIT_TABLE + 4 * 961]   # the initializer that asks the 3DS's system
 PORTED = ["CCharClassComponent", "CCharClassModelUpdaterComponent", "CCharClassAnimationComponent", "CCharClassFXComponent", "CCharClassCollisionComponent",
-          "CCharClassMenuAnimationChangeComponent"]
+          "CCharClassMenuAnimationChangeComponent", "CCharClassMovementComponent"]
 PLAIN = ["CAudioComponent", "CInputComponent", "CGammaElectricPulse"]
 BY_ANCESTOR = ["CGlowflyAnimationComponent", "CTsumuriAcidDroolCollision"]
 animations, places, records, components, without_fields, initializers = {}, {}, {}, [], [], []
@@ -142,6 +142,8 @@ def show_part(part):
         says += "".join(f" {name_at(row)},{signed(word(row + 4))},{signed(word(row + 8))}" for row in rows)
     elif kind == PORTED[4]:
         says += f" {text_at(word(part + 0x30))} {byte(part + 0x44)} {byte(part + 0x45)}{hexed(part + 0x48, 3)}"
+    elif kind == PORTED[6]:
+        says += hexed(part + 0x30, 2)
     out.append(says)
     for i in range(word(part + 0x1C)):
         one = word(part + 0x18) + 0x44 * i

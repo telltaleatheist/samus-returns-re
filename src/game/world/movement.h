@@ -1,0 +1,97 @@
+// How an entity moves: its speed, whether it is in the air, and the way it is asked to go. What takes the step is in the classes that
+// derive from this one. docs/movement.md, "The classes".
+#pragma once
+#include <cstdint>
+
+#include "game/collision/contact.h"
+#include "game/world/component.h"
+
+namespace msr::game {
+
+// vtable 0x006DC3D8
+class CCharClassMovementComponent : public CCharClassComponent {
+ public:
+    static constexpr uint32_t k3dsSize = 0x38;
+    static CClass s_class;   // @ 0x007916D4
+    static void declare(Declare<CCharClassMovementComponent>& d);
+    const CClass* get_class() const override { return &s_class; }
+
+    float motion_speed = 0;            // +0x30, how much of its animation's own motion counts
+    float friction = 0;                // +0x34, the share of its speed that is lost in a second
+};
+
+// vtable 0x006D238C. The original gives it no create function.
+class CMovementComponent : public CComponent {
+ public:
+    static constexpr float kGravity = 2200.0f;       // from 0x00344124
+    static constexpr float kSpeedUp = 0x1.0624dep-10f;   // 0.001: upward faster than that it is in the air. From 0x00344120
+    static constexpr Vector3 kDown{0, -1, 0};        // in the class's record, +0x44
+    static CClass s_class;   // @ 0x00799DEC
+    static void declare(Declare<CMovementComponent>& d);
+    const CClass* get_class() const override { return &s_class; }
+
+    void start() override;                                           // @ 0x00343C08
+    void left(ScenarioEntities& from) override;                      // @ 0x00345168
+    // The frame around the step: its own time, then what is added to its speed. @ 0x00345E24
+    void step(float delta) override;
+    int32_t call(FunctionCall& given) override;                      // @ 0x003460C8
+
+    void placed(const Vector3& place) override;
+    void turned(const Vector3& angles) override;
+
+    virtual void air_changed() {}                                    // vtable +0x88, it left the ground or came to it. @ 0x00344694
+    virtual bool falls() const;                                      // vtable +0x8C, gravity counts. @ 0x00344130
+    virtual void add_gravity();                                      // vtable +0x90. @ 0x00344184
+    virtual void take_step(float delta);                             // vtable +0xC4. @ 0x00344458
+    virtual void stop(bool starts_action);                           // vtable +0xCC. @ 0x00344020
+    virtual void ask_for(const Vector3* way, const Vector3* look, const float* how_much);   // vtable +0xD0. @ 0x00344EA8
+    virtual void keep_ground(const Touch& touch) { ground = touch; }   // vtable +0xE0. @ 0x00344684
+
+    void keep_touch(const Touch& given);                             // vtable +0xDC. @ 0x003448D0
+    void start_over_from_here();                                     // vtable +0xB0. @ 0x00343FD4
+    bool goes_through_all() const;                                   // vtable +0x80. @ 0x0034440C
+    bool keeps_its_angles() const;                                   // vtable +0x94. @ 0x005B26D4
+    float motion_speed() const;                                      // vtable +0xAC. @ 0x005B25E4
+    bool is_flying() const;                                          // @ 0x005B2808
+    void set_speed(const Vector3& to);                               // @ 0x00203F04
+    void leave_ground();                                             // inline at 0x0034454C
+    void find_real_speed(float delta);                               // from where it was. @ 0x002CA688
+
+    // Left out, as what they need isn't ported: taking over from another entity's (+0x34, +0x3C), events (+0x74, 0x00344918), the ground's
+    // height (+0x98), a place corrected by the model's height (+0x9C), and starting an action for a way (+0xC8, 0x003446C8).
+
+    // +0x2D not kept, 1 byte: set by 0x003446C8, which isn't ported
+    Vector3 way{1, 0, 0};                            // +0x30, the way asked for
+    Vector3 last_way{1, 0, 0};                       // +0x3C, in the step before
+    Vector3 look{1, 0, 0};                           // +0x48, the way it looks
+    Vector3 last_look{1, 0, 0};                      // +0x54
+    float how_much = 0;                              // +0x60, of the way
+    float last_how_much = 0;                         // +0x64
+    Vector3 origin{0, 0, 0};                         // +0x68, where it was before the step
+    Vector3 origin_angles{0, 0, 0};                  // +0x74
+    bool m80 = true;                                 // +0x80, not known
+    bool in_air = false;                             // +0x81
+    bool was_in_air = false;                         // +0x82
+    float m84 = 0;                                   // +0x84, not known
+    float last_ground_height = 0;                    // +0x88, "LastValidZDepth"
+    bool has_gravity = true;                         // +0x8C
+    Vector3 real_speed{0, 0, 0};                     // +0x90, that it had in the last step
+    float real_speed_length = 0;                     // +0x9C
+    Touch kept_touch;                                // +0xA0
+    Touch ground;                                    // +0xD8
+    // +0x110 not kept, 16 bytes: not known
+    float farthest = 0;                              // +0x120, its class's +0xC0 for each interval of its own
+    float gravity = kGravity;                        // +0x124
+    Vector3 speed{0, 0, 0};                          // +0x128
+    Vector3 more_speed{0, 0, 0};                     // +0x134, for one step
+    bool through_all = false;                        // +0x140
+    // +0x144 not kept, 4 bytes: its settings again (0x00345EFC); here settings_of_it
+    float seconds_in_air = 0;                        // +0x148
+    float seconds_on_ground = 0;                     // +0x14C
+    Vector3 added{0, 0, 0};                          // +0x150, to its speed in each second, for one step
+    // +0x15C not kept, 28 bytes: not known, and set by stop()
+
+    const CCharClassMovementComponent& settings_of_it() const;   // ours alone; the plain ones when its file's aren't ported
+};
+
+}  // namespace msr::game

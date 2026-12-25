@@ -187,16 +187,19 @@ void PolygonsShape::find_bounds() {
     m_bounds_are_old = false;
 }
 
+std::unique_ptr<Shape> new_shape(std::string_view name) {
+    if (name == "AABOX2D") return std::make_unique<BoxShape>();
+    if (name == "SEGMENT2D") return std::make_unique<SegmentShape>();
+    if (name == "CIRCLE") return std::make_unique<CircleShape>();
+    if (name == "CAPSULE2D") return std::make_unique<CapsuleShape>();
+    if (name == "COMPOUND2D") return std::make_unique<CompoundShape>();
+    if (name == "OBOX2D") return std::make_unique<TurnedBoxShape>();
+    if (name == "POLYCOLLECTION2D") return std::make_unique<PolygonsShape>();
+    return nullptr;
+}
+
 std::unique_ptr<Shape> read_shape(data::FileReader& file) {
-    const std::string_view name = file.text();
-    std::unique_ptr<Shape> shape;
-    if (name == "AABOX2D") shape = std::make_unique<BoxShape>();
-    if (name == "SEGMENT2D") shape = std::make_unique<SegmentShape>();
-    if (name == "CIRCLE") shape = std::make_unique<CircleShape>();
-    if (name == "CAPSULE2D") shape = std::make_unique<CapsuleShape>();
-    if (name == "COMPOUND2D") shape = std::make_unique<CompoundShape>();
-    if (name == "OBOX2D") shape = std::make_unique<TurnedBoxShape>();
-    if (name == "POLYCOLLECTION2D") shape = std::make_unique<PolygonsShape>();
+    std::unique_ptr<Shape> shape = new_shape(file.text());
     if (shape) shape->read(file);
     return shape;
 }

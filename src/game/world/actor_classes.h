@@ -11,7 +11,7 @@ namespace msr::game {
 // The one at *0x0076F260, made at its first use. 0x70 bytes in the original.
 class ActorClasses {
  public:
-    explicit ActorClasses(const file::Registry& devices) : devices_(devices) {}   // @ 0x00184768
+    explicit ActorClasses(const file::Registry& devices);              // @ 0x00184768
     ~ActorClasses();
 
     CCharClass* find(const StringId& name) const;                     // inline at 0x0018451C, 0x001C8540

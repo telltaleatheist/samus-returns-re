@@ -21,7 +21,9 @@
 #include "game/tunables/weapon_tunables.h"
 #include "game/tunables/world_tunables.h"
 #include "game/world/actor_class_parts.h"
+#include "game/world/collision_component.h"
 #include "game/world/component.h"
+#include "game/world/player_movement.h"
 
 namespace msr {
 
@@ -91,11 +93,14 @@ std::span<CClass* const> all_classes() {
         &game::CTunableSpazerBeam::s_class,
         &game::CTunableSuperMissile::s_class,
         &game::CTunableWaveBeam::s_class,
+        &game::CCollisionComponent::s_class,
         &game::CTunableDoorLifeComponent::s_class,
         &game::CTunableEnemyShield::s_class,
         &game::CCharClassMenuAnimationChangeComponent::s_class,
         &game::CTunableMorphBallMovement::s_class,
         &game::CTunableCharacterMovement::s_class,
+        &game::CCharacterMovement::s_class,
+        &game::CCharClassMovementComponent::s_class,
         &game::CTunableUnlockAreaSmartObjectComponent::s_class,
         &game::CLowerScreenMenu::s_class,
         &game::CTunableMetroidRadar::s_class,
@@ -110,7 +115,9 @@ std::span<CClass* const> all_classes() {
         &CTypedObject::s_class,
         &game::CTunableCutscene::s_class,
         &game::CComponent::s_class,
+        &game::CMovementComponent::s_class,
         &game::CTunablePlayerMovement::s_class,
+        &game::CPlayerMovement::s_class,
         &game::CCameraFX::s_class,
         &game::CCameraFX_CrossShake::s_class,
         &game::CCameraFX_MotionShake::s_class,

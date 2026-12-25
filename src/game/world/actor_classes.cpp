@@ -3,10 +3,14 @@
 #include <memory>
 
 #include "game/lua/script_garbage.h"
+#include "game/world/collision_component.h"
 
 namespace msr::game {
 
+ActorClasses::ActorClasses(const file::Registry& devices) : devices_(devices) { CCollisionComponent::s_files = &devices; }
+
 ActorClasses::~ActorClasses() {
+    CCollisionComponent::s_files = nullptr;
     for (auto* node = classes_.first(); node; node = node->next) delete node->value;
 }
 

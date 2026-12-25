@@ -1,0 +1,159 @@
+#include "game/world/collision_component.h"
+
+#include <algorithm>
+#include <cstring>
+
+#include "game/base/memory_stream.h"
+#include "game/data/file_reader.h"
+#include "game/engine/game_clock.h"
+#include "game/file/devices.h"
+#include "game/math/vector2.h"
+#include "game/reflection/declare.h"
+#include "game/world/actor_class_parts.h"
+#include "game/world/entity.h"
+#include "game/world/level_shapes.h"
+
+namespace msr::game {
+
+constinit CClass CCollisionComponent::s_class = a_class<CCollisionComponent, CComponent>("CCollisionComponent");
+void CCollisionComponent::declare(Declare<CCollisionComponent>& d) { d.told<&CCollisionComponent::create_collider>("CreateCollider", "ssffff"); }
+const file::Registry* CCollisionComponent::s_files = nullptr;
+
+namespace {
+
+void take_out(Collider& collider) {
+    if (collider.m_space) collider.m_space->remove(collider);
+}
+
+}  // namespace
+
+CCollisionComponent::~CCollisionComponent() {
+    for (const ColliderRow& row : m_rows) take_out(*row.m_collider);
+}
+
+void CCollisionComponent::start() {
+    if (!settings || !is_a(*settings, &CCharClassCollisionComponent::s_class)) return;
+    const auto& its = static_cast<const CCharClassCollisionComponent&>(*settings);
+    m_follows = its.m44;
+    if (std::strcmp(its.shapes.c_str(), "Unassigned") == 0) return;
+    file::FilePtr file;
+    if (s_files && s_files->open_file(its.shapes.c_str(), &file)) read_colliders(file->bytes(), its.m45, m_rows);
+}
+
+void CCollisionComponent::begin_play() {
+    drop_other_side();
+    place_all(true);
+}
+
+// Left out, here and where it begins to play or is turned on: what its action does to its colliders (0x0035F810).
+void CCollisionComponent::step(float delta) {
+    CComponent::step(delta);
+    place_all(false);
+}
+
+// FIX (A): nothing without a level, where the original reads through null.
+void CCollisionComponent::turned_on() {
+    if (!m_in_space && g_level_shapes) {
+        for (ColliderRow& row : m_rows) {
+            place(row, true);
+            g_level_shapes->m_space.add(*row.m_collider);
+        }
+        m_in_space = true;
+    }
+    place_all(false);
+}
+
+void CCollisionComponent::turned_off() {
+    if (!m_in_space) return;
+    for (const ColliderRow& row : m_rows) take_out(*row.m_collider);
+    m_in_space = false;
+}
+
+// FIX (A): the original goes on through null after a shape that it doesn't know. And it adds the collider to the space before it reads the last
+// byte: if that changes where the space keeps it, it isn't found there when it goes.
+void CCollisionComponent::create_collider(MemoryStream& given) {
+    char texts[5][MemoryStream::kText + 1];
+    given.move_to(0);
+    for (char(&each)[MemoryStream::kText + 1] : texts) given.read_text(each);
+    const auto& [name, kind, bone, layers, shape] = texts;
+    ColliderRow row;
+    row.m_name = StringId(name), row.m_kind = StringId(kind), row.m_bone = StringId(bone);
+    row.m_layers = layers_of(layers);
+    row.m_collider = std::make_unique<Collider>();
+    Collider& collider = *row.m_collider;
+    collider.m_name = row.m_name;
+    collider.m_in_tree = settings && is_a(*settings, &CCharClassCollisionComponent::s_class) && static_cast<const CCharClassCollisionComponent&>(*settings).m45;
+    collider.m8A = true;
+    collider.set_layers(row.m_layers);
+    collider.m_shape = new_shape(shape);
+    m_rows.push_back(std::move(row));
+    std::vector<uint8_t> rest(given.size());
+    rest.resize(given.read(rest.data(), given.size()));
+    data::FileReader numbers(rest);
+    if (collider.m_shape) collider.m_shape->read(numbers);
+    if (numbers.good() && numbers.left()) {                  // a byte more. But 0x001D0E40 reads from the start again: it gets the name's first letter
+        collider.m_in_tree = name[0] != 0;
+        given.move_to(1);
+    }
+    if (enabled() && m_in_space && g_level_shapes) g_level_shapes->m_space.add(collider);
+}
+
+Collider* CCollisionComponent::find(const StringId& name) {
+    const auto found = std::ranges::find(m_rows, name, &ColliderRow::m_name);
+    if (found == m_rows.end()) return nullptr;
+    place(*found, false);
+    return found->m_collider.get();
+}
+
+Collider* CCollisionComponent::find_marked(uint32_t layers) {
+    const auto found = std::ranges::find_if(m_rows, [layers](const ColliderRow& row) { return row.m_collider->m8A && row.m_collider->m_layers & layers; });
+    if (found == m_rows.end()) return nullptr;
+    place(*found, false);
+    return found->m_collider.get();
+}
+
+void CCollisionComponent::place(const Collider& which, bool always) {
+    if (!always && !m_in_space) return;
+    const auto found = std::ranges::find_if(m_rows, [&which](const ColliderRow& row) { return row.m_collider.get() == &which; });
+    if (found != m_rows.end()) place(*found, always);
+}
+
+void CCollisionComponent::place_all(bool always) {
+    if (!m_in_space || !(m_follows || always)) return;
+    for (ColliderRow& row : m_rows)
+        if (row.m_collider->m_layers) place(row, always);
+}
+
+void CCollisionComponent::place(ColliderRow& row, bool always) {
+    if (!always && row.m_placed_at >= g_step_count) return;
+    static const StringId kNone("");
+    if (row.m_bone == kNone) {
+        const Matrix& to = entity->place.matrix();
+        if (std::memcmp(&to, &row.m_collider->m_place, sizeof to) != 0) {   // @ 0x00192CDC
+            row.m_collider->m_place = to;
+            row.m_collider->m_bounds_are_old = true;
+        }
+    }   // Left out: one with a bone goes where the entity's model has that bone (0x0019DFBC). It stays where its file puts it.
+    row.m_placed_at = g_step_count;
+}
+
+// A collider named for the side that the entity doesn't face is on no layer any more, and out of the space.
+void CCollisionComponent::drop_other_side() {
+    static const StringId kLeft("Left"), kRight("Right");
+    const Vector3& angles = entity->place.angles();
+    constexpr float kTurns = 40.743664f;                 // 256 / (2 pi)
+    float sine_y, cosine_y, sine_x, cosine_x;
+    table_sin_cos(angles.y * kTurns, sine_y, cosine_y);
+    table_sin_cos(angles.x * kTurns, sine_x, cosine_x);
+    const float faces = sine_y * cosine_x;               // 0, 0, 1 turned by the angles: its x. 0x00247FC8
+    if (!(faces > 0.5f || faces < -0.5f)) return;
+    const StringId& other = faces > 0 ? kLeft : kRight;
+    for (ColliderRow& row : m_rows) {
+        if (row.m_name != other) continue;
+        row.m_layers = 0;
+        row.m_collider->set_layers(0);
+        take_out(*row.m_collider);
+    }
+}
+
+}  // namespace msr::game

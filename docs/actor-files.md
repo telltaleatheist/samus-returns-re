@@ -97,13 +97,13 @@ The original tells whether it was the last by the uses of the resource: two are 
 
 ## Parts whose class isn't ported
 
-104 classes derive from `CCharClassComponent`, with 653 settings of their own, about 80 KB. Ported are five of them and the plain one. For a part of another class, ours gets past the settings as the
+104 classes derive from `CCharClassComponent`, with 653 settings of their own, about 80 KB. Ported are six of them and the plain one. For a part of another class, ours gets past the settings as the
 original does, keeps their bytes as they are in the file (`UnportedPart`), and names the component in the log, once. Nothing is made up for them.
 
 Of the 2,784 parts in the 400 files:
 
-- **2,285 are read into their class:** 1,270 plain ones and 1,015 of the five classes.
-- **499 are kept as bytes.** Their name, component, calls and numbers are read like any other's; their settings aren't understood yet.
+- **2,289 are read into their class:** 1,270 plain ones and 1,019 of the six classes.
+- **495 are kept as bytes.** Their name, component, calls and numbers are read like any other's; their settings aren't understood yet.
 
 As few components are ported, the class for the others comes from a list in `actor_class_parts.cpp`. A ported component is looked up as the original does it.
 
@@ -120,7 +120,7 @@ As few components are ported, the class for the others comes from a list in `act
 - `shared_animations`: drawn actions, notes, files that come and go, and parts that bring them, through the addresses under "The animations of the actions". Every note, animation and the uses of
   every resource are compared.
 - `actor_files`: drawn cartridges with files in drawn folders, through 0x18451C. The files opened, their order, and everything read are compared; damaged files are given to ours alone.
-- `actor_files_real`: each of the cartridge's 400 files. Of the 499 parts above, the bytes ours keeps are compared with those the original goes through; that is no proof that their settings are
+- `actor_files_real`: each of the cartridge's 400 files. Of the 495 parts above, the bytes ours keeps are compared with those the original goes through; that is no proof that their settings are
   understood.
 
 The last two go through the whole file, and leave out the loading of animations and what is named under "Not ported yet".
