@@ -217,6 +217,7 @@ void read_camera_shapes(const String& path) {
 void read_level_surroundings(const String& path) {
     if (g_surroundings) g_surroundings->m_name = StringId();
     read_file((std::string(path.c_str()) + ".bmsev").c_str(), [](data::Bytes bytes) { return read_surroundings(bytes.data(), bytes.size(), &level->looks); });
+    turn_world_fog(level && level->looks.size());        // from 0x001644F4
     leave_out("the surroundings' sounds and music, .bmses and .bmsem (0x001657E0, 0x00164B60)");
 }
 

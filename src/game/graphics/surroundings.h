@@ -143,6 +143,7 @@ void set_world_fog_color(const float (&color)[4]);      // @ 0x0013FDD4 with 0, 
 void world_fog_color(float (&color)[4]);                // @ 0x001D9BAC
 void set_world_fog_reach(float reach);                  // @ 0x00155454
 float world_fog_reach();                                // @ 0x001D993C
+void turn_world_fog(bool on);                           // @ 0x001B73A8 with 0, 0x0058FD88
 void set_world_fog_range(float start, float end);       // @ 0x0012BB44
 
 // The light that follows the player, which isn't ported: these do nothing.

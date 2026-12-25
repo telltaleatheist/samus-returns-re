@@ -244,7 +244,7 @@ has, in a straight line and at its own speed (0x1D092C sets off, 0x120C4C goes o
 - **The fog's reach is uneven:** it grows at 8 times its speed, and shrinks or stays at a third of it.
 - **The first preset** (the name in use is the empty one) is there at once, and so is any when the caller says so.
 - A preset can have other speeds for whoever comes from a certain preset. No file of the game's has any.
-- **At the start** (0x11066C) the fog goes from 600 to 5,000, and the depth color is 1, 1, 1 with -150. Whether there is fog at all, the level's loading says (0x1644F4): only when it has presets.
+- **At the start** (0x11066C) the fog goes from 600 to 5,000, and the depth color is 1, 1, 1 with -150. Whether there is fog at all, the level's loading says (0x1644F4, `turn_world_fog`): only when it has presets.
 
 **The surroundings' file** (`surroundings_file.h`, from 0x1872EC) has 8 bytes that nothing looks at (`MSEV` and a version), how many presets there are, and the presets one after the other. Numbers have 4 bytes, and a text ends with a 0. A preset is
 its name and then seven blocks in this order, each with the numbers below, a count, and that many rows: the name of the preset one comes from, and one speed or two.

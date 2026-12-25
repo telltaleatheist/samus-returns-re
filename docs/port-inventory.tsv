@@ -3543,7 +3543,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B6EA4	660	52			graphics-engine	weak	related code 0.75, strength 1.3: neighbors			
 001B7138	604	8		98	graphics-engine	high	file 98: reads its variable 0070C540			
 001B7394	20				unknown	none	no evidence			
-001B73A8	56				graphics-engine	weak	related code 0.61, strength 1.4: callers, neighbors			
+001B73A8	56				graphics-engine	weak	related code 0.61, strength 1.4: callers, neighbors	src/game/graphics/surroundings_drawing.cpp	turn_world_fog_001B73A8	
 001B73E0	56				unknown	none	no evidence			
 001B7418	48				unknown	none	no evidence			
 001B7448	48				unknown	none	no evidence			
@@ -17948,7 +17948,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0058F700	460	16		1042	graphics-engine	high	file 1042: between 0058F59C and 00590140	src/game/graphics/world_drawer.cpp	world_drawer_draws_00590608	
 0058F8CC	1204			1042	graphics-engine	high	file 1042: between 0058F59C and 00590140			
 0058FD80	8			1042	graphics-engine	high	file 1042: between 0058F59C and 00590140	src/game/graphics/surroundings_drawing.cpp	set_world_fog_reach_00155454	
-0058FD88	8			1042	graphics-engine	high	file 1042: between 0058F59C and 00590140			
+0058FD88	8			1042	graphics-engine	high	file 1042: between 0058F59C and 00590140	src/game/graphics/surroundings_drawing.cpp	turn_world_fog_001B73A8	
 0058FD90	360			1042	graphics-engine	high	file 1042: between 0058F59C and 00590140			
 0058FEF8	584	32		1042	graphics-engine	high	file 1042: between 0058F59C and 00590140			
 00590140	1212	120		1042	graphics-engine	high	file 1042: reads its variable 00766030			

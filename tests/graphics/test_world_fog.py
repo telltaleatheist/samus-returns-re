@@ -62,7 +62,7 @@ def drawings(rng):
     """With a world's pass, with a flat one in its place, and without any."""
     value = lambda: rng.choice(SPECIAL) if rng.random() < 0.3 else rng.uniform(-2, 5000)
     for i in range(16):
-        drawer = Object("WorldItemDrawer", m_drawer=None, m_camera=None, m_fog_color=[value() for _ in range(4)], m_fog_start=value(), m_fog_end=value(), m_fog_reach=value())
+        drawer = Object("WorldItemDrawer", m_drawer=None, m_camera=None, m_fog_color=[value() for _ in range(4)], m_fog_start=value(), m_fog_end=value(), m_fog_reach=value(), m_fog=rng.getrandbits(1))
         kind = Object("FlatKind", m_camera=None, m_drawer=Object("FlatItemDrawer")) if i == 14 else Object("WorldKind", m_camera=None, m_gatherer=None, m_drawer=drawer)
         one = Object("ScenePass", m_kind=kind, m_layer=None, m_camera=None)
         yield Object("FrameDrawing", m_scene=Object("Scene", m_passes=dict(data_=Pointers([one]), count_=int(i != 15), room_=1, step_=10, grows_on_access_=0))), value
@@ -94,6 +94,12 @@ def set_world_fog_reach_00155454(rng):
 def world_fog_reach_001D993C(rng):
     for drawing, _ in drawings(rng):
         yield Case(drawing, 0)
+
+
+@of_world(0x001B73A8, "turn_world_fog(on != 0)", ["u32"], parameters=", uint32_t on")
+def turn_world_fog_001B73A8(rng):
+    for i, (drawing, _) in enumerate(drawings(rng)):
+        yield Case(drawing, i // 2 % 2, 0)
 
 
 @of_world(0x0012BB44, "set_world_fog_range(start, end)", ["f32", "f32"], parameters=", float start, float end")

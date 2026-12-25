@@ -30,6 +30,9 @@ float world_fog_reach() {
     const WorldItemDrawer* const drawer = world();
     return drawer ? drawer->m_fog_reach : 1.0f;
 }
+void turn_world_fog(bool on) {
+    if (WorldItemDrawer* const drawer = world()) drawer->m_fog = on;
+}
 void set_world_fog_range(float start, float end) {
     if (WorldItemDrawer* const drawer = world()) drawer->set_fog(drawer->m_fog_color, start, end);
 }
