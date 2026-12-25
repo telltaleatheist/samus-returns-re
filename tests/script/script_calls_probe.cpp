@@ -13,6 +13,7 @@
 #include "game/camera/camera_fx.h"
 #include "game/camera/camera_presets.h"
 #include "game/engine/game_object.h"
+#include "game/graphics/frame_drawing.h"
 #include "game/lua/lua_state.h"
 #include "game/lua/script_garbage.h"
 #include "game/menus/menu_manager.h"
@@ -174,6 +175,8 @@ bool call_with(const char* name, const std::vector<ScriptValue>& v) {
 }  // namespace
 
 int main() {
+    game::g_frame_drawing = new game::FrameDrawing;   // where stages look for their passes: there are none
+    game::g_frame_drawing->m_scene = new game::Scene;
     crt::set_game_float_mode();
     build_classes();
     lua::hooks.print = [](const char* text) { std::printf("%s", text); };

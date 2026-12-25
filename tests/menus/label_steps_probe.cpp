@@ -7,6 +7,7 @@
 #include <sstream>
 
 #include "crt/arm_float.h"
+#include "game/graphics/frame_drawing.h"
 #include "game/menus/label.h"
 #include "game/menus/menu_manager.h"
 #include "game/menus/menu_text.h"
@@ -140,6 +141,8 @@ void hold(const CLabel& w) {
 
 int main() {
     crt::set_game_float_mode();
+    g_frame_drawing = new FrameDrawing;   // where stages look for their passes: there are none
+    g_frame_drawing->m_scene = new Scene;
     text::g_fonts = new text::Fonts(nullptr);
     text::g_fonts->name("digital_medium", {"", "", 1, false});
     text::g_fonts->name("digital_hefty", {"", "_end", 2, false});
