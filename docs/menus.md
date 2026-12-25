@@ -634,8 +634,7 @@ the messages, the handlers and the states).
   comes and as it goes (0x4CC24C), and the state after it (0x4C21B8). Five have no text in the code. The byte at +0x1C goes on to +0x145 with the change of state.
 - **The handlers:** 18, all for a touch (event 25, at the widget itself): the four lower buttons, the four large ones, the three files' backgrounds, the intro's text and the large text, the
   message's button, up and down, and the gallery's arrows. Each calls a member function of the menu (vtable 0x6E5518, 0x6AD01C). Those aren't ported, so in ours a touch only says so in the log.
-- **Not there yet:** the members that no ported code uses, and the menu's own answers to the buttons and to touches
-  (vtable 0x006E5248, +0x78 to +0xB8). In the original those stop the direction buttons at the root, so in ours the focus moves where the original's doesn't.
+- **Not there yet:** the members that no ported code uses.
 
 0x4B2FA0 is 50,128 bytes and makes 2,096 calls to 80 functions (counted by script from the disassembly). It
 is run from 0x2AE68C, which makes the menu's root widget (0x1314 bytes, constructor 0x4E437C) and then calls 0x4A92A0. That 0x4B2FA0 is
@@ -701,11 +700,35 @@ needs: enter, step and leave of state 11, enter, step and one change of state 12
   in place of its third: the fifth when +0x145 and +0x146 are the same. Once the old state's has done its part it calls 0x4C8994, which sets +0x14C to 2. The next step does nothing, the one
   after leaves the old state (its second function), enters the new one (its first) and calls the new one's fourth or fifth, until that calls 0x4C8994, too, which ends the change.
   Asked to, 0x4E40A0 leaves and enters at once instead.
-- **What was pressed or touched during a change** is kept (+0x150, 1 to 19) and done at its end (0x4C8994, 1,356 bytes). Nothing in ours sets it yet, and that part isn't ported.
+- **What was pressed or touched during a change** is kept (+0x150, 1 to 19) and done at its end (0x4C8994, 1,356 bytes). Only the first one is kept, and only once the
+  old state is left: what comes before that is lost.
 - **State 11** waits a tenth of a second. Everything is black at the program's start; after a game the logo's background shows at once.
-- **State 12, the title,** comes within half a second (0x4D5990), then its label goes from full to a tenth and back in 1.5 seconds (0x4C5538, with the curve 0x1E4B7C). Buttons and touches do nothing yet.
+- **State 12, the title,** comes within half a second (0x4D5990), then its label goes from full to a tenth and back in 1.5 seconds (0x4C5538, with the curve 0x1E4B7C). A leads on to the files (0x4C82E0).
+  Nothing else does anything there, a touch of the lower screen and START included.
 - **Now and then the two models behind the menu move** (+0x1310, 16 to 20 seconds, one of four animations, never the last one again). In states 11 and 12 that time is set so high that it never comes.
 - After a run with `--frames` the program says which state the menu was in: 12 is the title.
+
+### The main menu's buttons
+
+**Ported** (`main_menu_input.cpp`). The menu itself has the focus's events come up to it from its script's widget, and stops each one there, whether or not it does anything. So the focus never
+moves, and which file or button is chosen is the menu's own business (+0xF50, +0xF64).
+
+| what | address | kept as | what it does |
+|---|---|---:|---|
+| A | 0x4AC7A0, touched 0x4C543C | 1 | the state's own function for it (+0x30 of the state) |
+| B | 0x4E4028, touched 0x4C54B8 | 2 | the state's own (+0x28) |
+| L, R | 0x4E41D4, 0x4E42A8 | 3, 4 | in state 28 one of the amiibo's two texts of help, state 29 |
+| right, left | 0x4D17F0, 0x4CBF0C, also touched | 5, 6 | in states 30 to 33 the gallery's next or last picture (not ported) |
+| up, down | 0x4C7E44, 0x4CB688 | 7, 8 | in the 12 states with the large buttons the next one that is there; in state 13 the next file; in state 37 the next file that isn't the one copied. All go around the end |
+| a large button | 0x4CB2F4, 0x4CB39C, 0x4CB448, 0x4CB4F4 | 9 to 12 | chosen by the first touch; the state's own function for that row by the second |
+| a file | 0x4CBA04 | 13 to 15 | not ported |
+| copy, erase | 0x4CB5A0, 0x4D1708 | 16, 17 | in state 18, on to state 36 or 22 |
+| the text's arrows | 0x4AF668, 0x4C1004 | 18, 19 | in state 28 (0x4C20A0, 0x4C81B0, not ported) |
+
+- **A state that isn't ported isn't gone to.** `CLowerScreenMenu::can_go_to` looks whether the functions that the change needs are there. If one isn't, the log names it and the menu stays
+  where it is, as it would hang in a change that never ends. Nothing has to be taken out later: the check passes by itself once a state's functions are in `find_function`. A test that
+  compares the press alone turns it off (`s_stays_out_of_unported_states`).
+- The sounds are only named in the log (0x16C948).
 
 ### What the title still misses
 
@@ -713,6 +736,7 @@ The calls below are in ours as functions that do nothing (`main_menu_calls.h`, `
 
 | in the original | bytes | what a player misses |
 |---|---:|---|
+| 0x16C948 | 604 | the sounds of the buttons (told to the log) |
 | 0x4C1570 | 464 | the title's music |
 | 0x51D388 | 172 | a setting of the sound player, with 5 and 1; what is heard of it: not checked |
 | 0x26C724 | 1,584 | the camera "MainCamera", through which the scene behind the title is seen |
@@ -732,7 +756,7 @@ Of 0x163BF4 (328 bytes, on the list of husks at 0x76F278) ours has what matters 
 ## Not checked
 
 - What the slots of `CButton`, `CList`, `CSpriteGrid` add; how `CScene3D` draws.
-- The full list of the event numbers, and which of a state's two buttons is accept and which is back.
+- The full list of the event numbers.
 - The names of the 50 states; which state each file screen is.
 - Which font file goes with Japanese for each name.
 - The property reader also knows a `ScreenIdx`; none of the 53 GUI scripts holds that word.

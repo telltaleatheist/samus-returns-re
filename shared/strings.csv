@@ -1,5 +1,5 @@
 ﻿key,context,en
-app.usage,"Printed by --help and after a wrong argument. The words after -- are typed as they are: don't translate them.","Usage: msr_native [--dump <file>] [--write-dir <folder>] [--window] [--frames <count>] [--picture <file>]
+app.usage,"Printed by --help and after a wrong argument. The words after -- are typed as they are: don't translate them.","Usage: msr_native [--dump <file>] [--write-dir <folder>] [--window] [--frames <count>] [--picture <file>] [--press <list>]
 
   --dump <file>          Your own decrypted dump of Metroid: Samus Returns (.3ds, .cci, .cxi or .cia). It is remembered.
   --write-dir <folder>   Keep settings in this folder instead of your user folder.
@@ -7,6 +7,7 @@ app.usage,"Printed by --help and after a wrong argument. The words after -- are 
   --window               Run the game in a window, until you close it. Most of the game isn't there yet.
   --frames <count>       For developers: run the game's loop this many times, then stop. Without --window it opens none.
   --picture <file>       For developers, with --frames: draw as well, and save the last picture as a PNG file.
+  --press <list>         For developers, with --frames and no window: buttons and touches at those frames, like 60:a,90:b,120:touch=160x200.
   --help                 Show this."
 app.bad_argument,{argument} is what was typed.,"I don't know what to do with ""{argument}""."
 app.missing_value,{argument} is an option typed with nothing after it.,"{argument} needs a value after it."
@@ -18,6 +19,9 @@ app.drawn,"For the log. {drawn} and {refused} are numbers of pieces of the pictu
 app.draws_failed,"For the log. {count} is a number of pieces of the picture; {detail} is the system's own words.","The graphics card refused {count} pieces of the picture. ({detail})"
 app.no_picture,{detail} is the system's own words.,"I can't draw on this computer's graphics card. ({detail})"
 app.picture_of_what,"--picture and --frames are typed as they are.","--picture needs --frames <count> too: the picture after that many frames is saved."
+app.press_when,"--press, --frames and --window are typed as they are.","--press needs --frames <count> too, and no --window."
+app.bad_press,"{value} is the part of the list that is wrong. 60:a and 120:touch=160x200 are examples, typed as they are.","I don't understand ""{value}"" after --press. It takes a frame and a button, like 60:a, or a touch, like 120:touch=160x200."
+app.no_presses,{detail} is the system's own words.,"The buttons for --press can't be made up. ({detail})"
 app.picture_saved,{file} is a path.,"The last picture is saved: {file}"
 app.picture_not_saved,{file} is a path; {detail} is the system's own words.,"The picture couldn't be saved as {file}. ({detail})"
 folder.not_made,{folder} is a path; {detail} is the system's own words.,"The folder for your settings can't be made: {folder} ({detail})"

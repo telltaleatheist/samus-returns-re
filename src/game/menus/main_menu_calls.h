@@ -1,13 +1,20 @@
 // What the main menu calls that isn't ported yet: each does nothing, or as little as the menu can't do without, and moves to
 // its own file when it is. What a player misses by each: docs/menus.md, "What the title still misses".
 #pragma once
+#include <cstdint>
+#include <string>
+
 #include "game/base/string_id.h"
 
 namespace msr::game {
 
 class CLowerScreenMenu;
 
+// Tells the log of one that isn't ported, by its address in the original; `with` is for the tests: what it was given.
+void report_menu_call(uint32_t function, const std::string& with = {});
+
 void fill_gallery_numbers(CLowerScreenMenu& menu);   // 0x004DC018, 0x004DF0FC, 0x004E070C
+void play_menu_sound(const char* file);               // 0x0016C948
 void choose_menu_music();                            // 0x004C1570 with 1, 1, 1
 void show_menu_from_outside();                       // 0x004C5C04 with the camera of 0x00755A8C
 void animate_model(const char* entity, const StringId& animation);   // 0x001C5E0C finds the entity, 0x001E1FF8

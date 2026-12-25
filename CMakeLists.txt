@@ -172,6 +172,7 @@ add_library(msr_game STATIC
   src/game/menus/main_menu.cpp
   src/game/menus/main_menu_calls.cpp
   src/game/menus/gallery_quarter.cpp
+  src/game/menus/main_menu_input.cpp
   src/game/menus/main_menu_parts.cpp
   src/game/menus/main_menu_states.cpp
   src/game/menus/main_menu_step.cpp
@@ -281,7 +282,7 @@ target_include_directories(msr_data PUBLIC src)
 target_link_libraries(msr_data PUBLIC msr_game)
 msr_game_code(msr_data)
 
-add_executable(msr_native src/app/main.cpp src/app/run_game.cpp src/app/script_log.cpp)
+add_executable(msr_native src/app/main.cpp src/app/made_up_input.cpp src/app/run_game.cpp src/app/script_log.cpp)
 target_link_libraries(msr_native PRIVATE msr_data msr_platform)
 
 # Test programs, built by the ledger when it needs them (docs/testing.md). When all are known, each gets quiet_crash.cpp.

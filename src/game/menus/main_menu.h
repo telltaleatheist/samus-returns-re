@@ -117,9 +117,9 @@ struct MenuState {
     MenuFunction m_step = 0x4AD018;           // +0x10, unless the state is about to change
     MenuFunction m_change_a = 0x4C76E0;       // +0x18, in its place while it does: +0x145 and +0x146 say which of the two
     MenuFunction m_change_b = 0x4C8990;       // +0x20
-    MenuFunction m_button_a = 0x4AE43C;       // +0x28, one for each of two buttons
-    MenuFunction m_button_b = 0x4AE438;       // +0x30
-    MenuFunction m_row[4] = {0x4D2F60, 0x4D2F64, 0x4D2F68, 0x4D2F6C};   // +0x38, one for each row of the menu
+    MenuFunction m_back = 0x4AE43C;           // +0x28, the button B, or a touch of the one on the screen
+    MenuFunction m_accept = 0x4AE438;         // +0x30, A
+    MenuFunction m_row[4] = {0x4D2F60, 0x4D2F64, 0x4D2F68, 0x4D2F6C};   // +0x38, a touch of the large button that is chosen
 };
 
 // One of the texts that the message in the middle can have (state 29), and what comes after it.
@@ -132,18 +132,37 @@ struct MenuMessage {
     bool m1C = false;                         // +0x1C, goes on to +0x145 with that change
 };
 
-// Calls a member function of the menu. vtable 0x006E5518
+// What came while the menu went from one state to the next, done at the end of that.
+enum KeptInput : int32_t {
+    kKeptNone = 0,
+    kKeptAccept = 1,
+    kKeptBack = 2,
+    kKeptHelpLeft = 3,
+    kKeptHelpRight = 4,
+    kKeptRight = 5,
+    kKeptLeft = 6,
+    kKeptUp = 7,
+    kKeptDown = 8,
+    kKeptBigButton = 9,     // to 12, one for each
+    kKeptFile = 13,         // to 15
+    kKeptCopy = 16,
+    kKeptErase = 17,
+    kKeptTextUp = 18,
+    kKeptTextDown = 19,
+};
+
+// Tells the menu of a touch of one of its parts. vtable 0x006E5518
 class MenuEventHandler : public EventHandler {
  public:
     static constexpr uint32_t k3dsSize = 0x10;
     MenuEventHandler(CLowerScreenMenu& menu, MenuFunction function) : m_function(function), m_menu(menu) {}
-    void handle(WidgetEvent& event) override;   // @ 0x006AD01C; none of those functions is ported, so it goes to the log
+    void handle(WidgetEvent& event) override;   // @ 0x006AD01C
 
     const MenuFunction m_function;   // +0x04
     CLowerScreenMenu& m_menu;        // +0x0C
 };
 
-// The widget everything else of it is in. vtable 0x006E5248. What answers buttons and touches isn't ported.
+// The widget everything else of it is in. vtable 0x006E5248
 // The constructor (0x004E437C) sets the members to nothing; those that no ported code uses aren't here yet. A member that is
 // named after its place is one that nothing ported reads.
 class CLowerScreenMenu : public CDisplayObjectContainer {
@@ -160,10 +179,30 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     void on_left(const WidgetEvent& event) override;      // @ 0x004A947C, and off
     void step(float seconds) override;                    // @ 0x004E3B60
 
+    // The buttons, in main_menu_input.cpp. Each has the event stop here, whether or not anything is done.
+    void on_selected(const WidgetEvent&) override {}      // @ 0x004A94BC
+    void on_unselected(const WidgetEvent&) override {}    // @ 0x004AD728
+    void on_activated(WidgetEvent& event) override;       // @ 0x004AC7A0
+    void on_cancel(WidgetEvent& event) override;          // @ 0x004E4028
+    void on_r_button(WidgetEvent& event) override;        // @ 0x004E42A8
+    void on_l_button(WidgetEvent& event) override;        // @ 0x004E41D4
+    void on_go_left(WidgetEvent& event) override;         // @ 0x004CBF08
+    void on_go_right(WidgetEvent& event) override;        // @ 0x004D17EC
+    void on_go_up(WidgetEvent& event) override;           // @ 0x004C7E40
+    void on_go_down(WidgetEvent& event) override;         // @ 0x004CB684
+    // A touch of a part, by the function that the original has for it.
+    void touched(MenuFunction function, WidgetEvent& event);
+
     // Puts every member at its value for the start and enters the first state. @ 0x004A92A0
     void begin();
     // Goes to a state, at once or by way of what both states do while it changes. @ 0x004E40A0
     void go_to_state(int32_t state, bool a145, bool at_once);
+    // A state's function for a change calls it once it has done its part. @ 0x004C8994
+    void end_change();
+
+    // A state whose functions aren't all ported would leave the menu stuck: it stays where it is and tells the log. A test that
+    // looks at the press alone turns this off.
+    static inline bool s_stays_out_of_unported_states = true;
 
     static constexpr int32_t kFromAMode = -1, kFromNone = -2;
     int32_t m_came_from = 0;      // +0x134, one of the two above; not set by the constructor
@@ -175,7 +214,8 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     bool m_is_leaving = false;    // +0x146, the old state isn't left yet
     float m_change_seconds = 0;   // +0x148
     int32_t m_change_wait = 0;    // +0x14C, 2: the old state is done, 1: the next step enters the new one
-    int32_t m_kept_input = 0;     // +0x150, a button or touch that came during a change (0x004C8994), 0 for none
+    int32_t m_kept_input = kKeptNone;   // +0x150
+    uint8_t m154 = 0;             // +0x154, a file's number
     bool m155 = false;            // +0x155
     bool m157 = false;            // +0x157
     bool m158 = false;            // +0x158
@@ -267,12 +307,12 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     PartRef<CLabel> m_pop_up_message;                          // +0xEAC
     MenuButton m_pop_up_accept;                                // +0xEB0
     PartRef<CDisplayObject> m_amiibo_reader;                   // +0xF48
-    int32_t mF50 = 0;                                          // +0xF50
+    FileSlot* m_chosen_slot = nullptr;                         // +0xF50
     float m_state_seconds = 0;                                 // +0xF54, each state counts its own
     bool m_pulse_rises = false;                                // +0xF58, the title's label is on its way from faint to full
     float mF5C = 0;                                            // +0xF5C
     float mF60 = 0;                                            // +0xF60
-    int32_t mF64 = 0;                                          // +0xF64
+    BigMenuButton* m_chosen_big_button = nullptr;              // +0xF64
     int32_t mF68 = 0;                                          // +0xF68
     int32_t mF6C = 0;                                          // +0xF6C
     int32_t mF70 = 0;                                          // +0xF70
@@ -328,19 +368,36 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     void make_messages();
     void add_touch_handlers();
     void list_states();
-    // In main_menu_step.cpp: calls a function of a state, or tells the log that it isn't ported.
+    // In main_menu_step.cpp.
+    using Function = void (*)(CLowerScreenMenu&, float);
+    static Function find_function(MenuFunction function);   // null for one that isn't ported
+    // Calls a function of a state, or tells the log that it isn't ported.
     void call_function(MenuFunction function, float seconds);
+    bool can_go_to(int32_t state, bool a145, bool at_once);
     void enter_next_state();
-    void end_change();                                    // @ 0x004C8994
     void step_state(float seconds);
     void step_amiibo_reader(float seconds);
     void step_models(float seconds);
+    // In main_menu_input.cpp.
+    bool keeps(int32_t input);                            // whether the menu changes, and so nothing is done now
+    void accept();
+    void go_back();
+    void ask_for_help(bool right);
+    void go_across(bool right);                           // @ 0x004CBF0C, 0x004D17F0
+    void go_along(bool down);                             // @ 0x004C7E44, 0x004CB688
+    void touch_big_button(uint32_t number);               // @ 0x004CB2F4, 0x004CB39C, 0x004CB448, 0x004CB4F4
+    void touch_copy();                                    // @ 0x004CB5A0
+    void touch_erase();                                   // @ 0x004D1708
+    void scroll_text(bool down);                          // @ 0x004AF668, 0x004C1004
+    void do_kept_input();
     // The states' own, in main_menu_title.cpp.
     void enter_start();
     void step_start(float seconds);
     void enter_title();
     void step_title(float seconds);
     void change_title(float seconds);
+    void leave_title();
+    void accept_title();
 };
 
 // Makes the main menu under the menus' root and keeps it in `menu`, in place of the one that is there. `previous`: the mode

@@ -81,7 +81,9 @@ class MadeUpDumps(Program):
 
     def test_arguments(self):
         for args, word in ((["--dunp", "x"], '"--dunp"'), (["--dump"], "--dump needs"), (["--frames", "0"], '"0"'), (["--frames", "9x"], '"9x"'),
-                           (["--picture", "a.png"], "--picture needs --frames")):
+                           (["--picture", "a.png"], "--picture needs --frames"), (["--press", "8:a"], "--press needs --frames"),
+                           (["--press", "8:a", "--frames", "9", "--window"], "no --window"), (["--frames", "9", "--press", "8:a,0:b"], '"0:b"'),
+                           (["--frames", "9", "--press", "8:q"], '"8:q"'), (["--frames", "9", "--press", "8:touch=320x9"], '"8:touch=320x9"')):
             code, _, err = self.run_program(*args)
             self.assertEqual(code, 2)
             self.assertIn(word, err)
@@ -160,7 +162,21 @@ class RealDump(Program):
         code, out, err = self.run_program("--dump", os.environ["MSR_DUMP"], "--frames", "45")
         self.assertEqual(code, 0, err)
         self.assertIn("ran 45 times: 1.500 seconds of game time", out)
-        self.assertEqual(err, "")   # the start-up scripts load, run and find every function they call
+        self.only_the_loading_screen(err)   # the start-up scripts load, run and find every other function they call
+
+    def only_the_loading_screen(self, err):
+        self.assertEqual(len(err.splitlines()), 1, err)
+        self.assertIn("Game.SetLoadingScreen", err)
+
+    def test_a_made_up_button_reaches_the_main_menu(self):
+        for press in "40:a", "20:b,40:a,50:touch=160x120":
+            code, out, err = self.run_program("--dump", os.environ["MSR_DUMP"], "--frames", "60", "--press", press)
+            self.assertEqual(code, 0, err)
+            self.assertIn("in state 12", out)
+            self.assertIn("(0x4C29EC)", err)   # the file screen isn't there yet, and the title stays
+        code, out, err = self.run_program("--dump", os.environ["MSR_DUMP"], "--frames", "60", "--press", "40:b,45:up,50:touch=160x120")
+        self.assertEqual(code, 0, err)
+        self.only_the_loading_screen(err)   # the title has nothing for these
 
 
 class RealDrawing(Program):

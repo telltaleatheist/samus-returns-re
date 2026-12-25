@@ -83,7 +83,10 @@ Two menus also ask which console it is (0x004507F8, 0x00453754, 0x004AC898, 0x00
   game's own clamp and dead zone. 154 is past the clamp's 145, so all the way is all the way.
 - Four keys make a stick pushed all the way. A diagonal goes no farther than one direction does.
 
-Not there yet: nothing on the PC calls `PcInput::touch`. That comes with the view that shows the lower screen. Keys arrive only once there is a
+For a run without a window, `--press 60:a,90:b,120:touch=160x200` makes up a gamepad (SDL's virtual one, `made_up_input.cpp`) and presses its buttons at those
+frames, each for one frame. The names are those of the settings.
+
+Not there yet: nothing but `--press` calls `PcInput::touch`. That comes with the view that shows the lower screen. Keys arrive only once there is a
 window.
 
 ## Where the code comes from

@@ -1,7 +1,7 @@
 // The main menu's step, and how it goes from one of its states to the next. docs/menus.md, "The main menu's step".
 #include <cfloat>
-#include <cstdio>
 #include <iterator>
+#include <vector>
 
 #include "crt/random.h"
 #include "game/menus/main_menu.h"
@@ -9,7 +9,6 @@
 #include "game/menus/menu_manager.h"
 #include "game/menus/menu_parts.h"
 #include "game/menus/widget_requests.h"
-#include "game/script/report.h"
 
 namespace msr::game {
 
@@ -22,28 +21,42 @@ constexpr const char* kAnimations[] = {"menuinteract1", "menuinteract2", "menuin
 
 const char* any_animation() { return kAnimations[uint32_t(crt::random()) % std::size(kAnimations)]; }
 
-void report_not_ported(MenuFunction function) {
-    char address[16];
-    std::snprintf(address, sizeof address, "0x%06X", unsigned(function));
-    script::report(script::Report::kMenuNotPorted, address, {}, function);
-}
-
 }  // namespace
 
-void MenuEventHandler::handle(WidgetEvent&) { report_not_ported(m_function); }
+CLowerScreenMenu::Function CLowerScreenMenu::find_function(MenuFunction function) {
+    using Menu = CLowerScreenMenu;
+    switch (function) {
+        case 0x4AC264: case 0x4AD018: case 0x4AE43C: case 0x4AE438: case 0x4C8358:
+        case 0x4D2F60: case 0x4D2F64: case 0x4D2F68: case 0x4D2F6C: return [](Menu&, float) {};   // they do nothing in the original
+        case 0x4A8F64: case 0x4E4170: return [](Menu& m, float) { g_menus->set_focus(m.m_composition.get(), false); };
+        case 0x4C76E0: case 0x4C8990: return [](Menu& m, float) { m.end_change(); };
+        case 0x4A8F88: return [](Menu& m, float) { m.enter_start(); };
+        case 0x4AC268: return [](Menu& m, float seconds) { m.step_start(seconds); };
+        case 0x4C228C: return [](Menu& m, float) { m.enter_title(); };
+        case 0x4C105C: return [](Menu& m, float) { m.leave_title(); };
+        case 0x4C5538: return [](Menu& m, float seconds) { m.step_title(seconds); };
+        case 0x4D5990: return [](Menu& m, float seconds) { m.change_title(seconds); };
+        case 0x4C82E0: return [](Menu& m, float) { m.accept_title(); };
+        default: return nullptr;
+    }
+}
 
 void CLowerScreenMenu::call_function(MenuFunction function, float seconds) {
-    switch (function) {
-        case 0x4AC264: case 0x4AD018: return;   // they do nothing in the original
-        case 0x4A8F64: case 0x4E4170: return g_menus->set_focus(m_composition.get(), false);
-        case 0x4C76E0: case 0x4C8990: return end_change();
-        case 0x4A8F88: return enter_start();
-        case 0x4AC268: return step_start(seconds);
-        case 0x4C228C: return enter_title();
-        case 0x4C5538: return step_title(seconds);
-        case 0x4D5990: return change_title(seconds);
-        default: return report_not_ported(function);
+    if (const Function ported = find_function(function)) return ported(*this, seconds);
+    report_menu_call(function);
+}
+
+bool CLowerScreenMenu::can_go_to(int32_t state, bool a145, bool at_once) {
+    if (!s_stays_out_of_unported_states) return true;
+    const MenuState &from = m_states[uint32_t(m_state)], &to = m_states[uint32_t(state)];
+    std::vector<MenuFunction> needed{from.m_leave, to.m_enter, to.m_step};
+    if (!at_once) needed.insert(needed.end(), {a145 ? from.m_change_b : from.m_change_a, a145 ? to.m_change_a : to.m_change_b});
+    for (const MenuFunction function : needed) {
+        if (find_function(function)) continue;
+        report_menu_call(function);
+        return false;
     }
+    return true;
 }
 
 void CLowerScreenMenu::begin() {
@@ -54,11 +67,12 @@ void CLowerScreenMenu::begin() {
     m_change_seconds = 0;
     m_change_wait = 0;
     m_kept_input = 0;
-    mF50 = 0;
+    m_chosen_slot = nullptr;
     m_state_seconds = 0;
     m_pulse_rises = false;
     mF5C = mF60 = 1;
-    mF64 = mF68 = mF6C = mF70 = 0;
+    m_chosen_big_button = nullptr;
+    mF68 = mF6C = mF70 = 0;
     mF74 = 0;
     mF78 = -1;
     mF7C = 0;
@@ -86,6 +100,7 @@ void CLowerScreenMenu::begin() {
 }
 
 void CLowerScreenMenu::go_to_state(int32_t state, bool a145, bool at_once) {
+    if (!can_go_to(state, a145, at_once)) return;
     m_next_state = state;
     if (at_once) return enter_next_state();
     m145 = a145;
@@ -112,8 +127,8 @@ void CLowerScreenMenu::end_change() {
         return;
     }
     m_is_changing = false;
-    if (m_kept_input) report_not_ported(0x4C8994);
-    m_kept_input = 0;
+    do_kept_input();
+    m_kept_input = kKeptNone;
 }
 
 // The part of 0x004E3B60 from 0x004E3BDC.

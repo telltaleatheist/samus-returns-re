@@ -50,6 +50,31 @@ for address, does in OUTSIDE.items():
     uc.hook_add(sc.UC_HOOK_CODE, sc.at_call, begin=address, end=address)
 
 
+def main_menu_at():
+    return word(word(MODE + 0x5C) + 8)
+
+
+# What the main menu's answers call that isn't ported, and what is told of what each is given: main_menu_input.cpp says the same.
+TOLD = {0x16C948: lambda menu: text_at(word(word(arg(3)))),
+        0x4C41B8: lambda menu: f"{(arg(1) - menu - 0x670) // 0x6C} {arg(2)} {arg(3)} {arg(4)}",
+        0x4AA400: lambda menu: f"{(arg(1) - word(menu + 0xFE4)) // 0x158} {arg(2)} {arg(3)}",
+        0x4CE860: lambda menu: f"{arg(1)} {arg(2)} {arg(3)}",
+        **dict.fromkeys((0x4C20A0, 0x4C81B0, 0x4CBA04, 0x4CC098,   # the help's text up and down, a file, the text
+                         0x4C86B0, 0x4CB9E0, 0x4DD4F4, 0x4E30A8, 0x4D4108, 0x4D3E94, 0x4E0EA8, 0x4E0F90, 0x4E1058,
+                         0x4B2A9C, 0x4BF400), lambda menu: "")}   # of states 13, 14, 18 and 28
+
+
+def told(address):
+    def tell():
+        out.append(f"not ported {address:x} {TOLD[address](main_menu_at())}\n")
+        return 0
+    return tell
+
+
+for address in TOLD:
+    CALLED[address] = told(address)
+    uc.hook_add(sc.UC_HOOK_CODE, sc.at_call, begin=address, end=address)
+
 # A large button's record begins without its byte for the mark, which is then what the stack held: never 0 here, as for ours (docs/fixes.md).
 uc.hook_add(sc.UC_HOOK_CODE, lambda *_: uc.mem_write(arg(0) + 0x68, b"\1"), begin=0x4C84B0, end=0x4C84B0)
 
@@ -162,6 +187,10 @@ def enter_mode(previous, after_credits):
                f" husks {[uc.mem_read(husks + 4 + 0x40 * i + 0x3C, 1)[0] for i in range(2)]}\n")
 
 
+def root_on():
+    call(0x1AF714, root(), 1)
+
+
 def root_off():
     """Nothing is put into the scene from here on: neither side has textures. A widget's own values are as they would be."""
     call(0x1AF714, root(), 0)
@@ -174,17 +203,64 @@ def menu_steps(count, seconds, animates):
         if animates:
             put(menu + 0x1310, 0)
         call(word(word(menu) + 0x28), menu, floats=struct.unpack("<I", struct.pack("<f", seconds)))
-        said = " ".join(f"{word(menu + o):x}" for o in STEP_WORDS) + " " + "".join(str(uc.mem_read(menu + o, 1)[0]) for o in STEP_BYTES)
-        for o in CHANGED_PARTS:
-            part = word(word(menu + o) + 8)
-            said += f" {word(part + 0x58):08x}/{word(part + 0x7C):08x}/{uc.mem_read(part + 0x84, 1)[0]}"
-        name = word(menu + 0xFFC)
-        out.append(f"step {said} '{text_at(word(name)) if animates else ''}'\n")
+        out.append(f"step {kept(menu)} '{text_at(word(word(menu + 0xFFC))) if animates else ''}'\n")
+
+
+def kept(menu):
+    def value(at):   # the two that are chosen by their number from 1, 0 for none
+        first, size = {0xF50: (word(menu + 0xFE4), 0x158), 0xF64: (menu + 0x670, 0x6C)}.get(at, (0, 1))
+        return (word(menu + at) - first) // size + 1 if first and word(menu + at) else word(menu + at)
+    said = " ".join(f"{value(o):x}" for o in STEP_WORDS) + " " + "".join(str(uc.mem_read(menu + o, 1)[0]) for o in STEP_BYTES)
+    for o in CHANGED_PARTS:
+        part = word(word(menu + o) + 8)
+        said += f" {word(part + 0x58):08x}/{word(part + 0x7C):08x}/{uc.mem_read(part + 0x84, 1)[0]}"
+    return said
+
+
+def look():
+    out.append(f"menu {kept(main_menu_at())}\n")
+
+
+def begin():
+    call(0x4A92A0, main_menu_at())
+
+
+def go(state, a145, at_once):
+    call(0x4E40A0, main_menu_at(), state, a145, at_once)
+
+
+ANSWERED = allocate(0x18)   # the event for each
+
+
+def answer(function, state, changes, leaves, kept_input, big=-1, slot=-1, there=15, copied=0, m158=0, is_on=0):
+    """The main menu answers a button or a touch by that function of its, or ends a change (0x4C8994), in a state it is put in: with the
+    large button and the file that are chosen, the large buttons that are `there`, one bit each, the number of the file that is
+    copied, and whether the buttons to copy and to erase are on."""
+    menu = main_menu_at()
+    put(menu + 0x138, state)
+    uc.mem_write(menu + 0x144, bytes([changes]))
+    uc.mem_write(menu + 0x146, bytes([leaves]))
+    put(menu + 0x14C, 0, kept_input)
+    uc.mem_write(menu + 0x154, bytes([copied]))
+    uc.mem_write(menu + 0x158, bytes([m158]))
+    put(menu + 0xF64, menu + 0x670 + 0x6C * big if big >= 0 else 0)
+    put(menu + 0xF50, word(menu + 0xFE4) + 0x158 * slot if slot >= 0 else 0)
+    for i in range(4):
+        uc.mem_write(word(menu + 0x670 + 0x6C * i) + 0x84, bytes([there >> i & 1]))
+    for o in 0x3EC, 0x484:
+        uc.mem_write(menu + o + 0xC, bytes([is_on]))
+    event = ANSWERED
+    put(event, 0, 0, 0, 0, 2, 0)
+    call(function, menu, event)
+    out.append(f"answered {uc.mem_read(event + 0xE, 1)[0]} {kept(menu)}\n")
+    for o in 0x174, 0x20C, 0x3EC, 0x484:
+        out.append(f"button {word(menu + o + 0xC) & 0xFFFF:x} " + " ".join(f"{word(menu + o + 0x10 + 4 * i):08x}" for i in range(25)) + "\n")
 
 
 # Where the main menu keeps its parts, in the order of our class; its buttons, of which 0xD78 on are the gallery's and the message's.
 PARTS = (*range(0x15C, 0x174, 4), 0x2A4, 0x2A8, 0x2AC, 0x2B0, 0x3E4, 0x3E8, *range(0x51C, 0x52C, 4), *range(0x65C, 0x670, 4), *range(0x820, 0x8B4, 4),
          *range(0x8B4, 0x968, 4), *range(0xD58, 0xD78, 4), 0xEA8, 0xEAC, 0xF48)
+TITLE_STEPS = 20   # from the start until the title has come
 BUTTONS, BIG_BUTTONS = (0x174, 0x20C, 0x2B4, 0x34C, 0x3EC, 0x484, 0x52C, 0x5C4, 0xD78, 0xE10, 0xEB0), range(0x670, 0x820, 0x6C)
 
 
@@ -426,7 +502,8 @@ def tree(at=None, depth=0):
 
 
 COMMANDS = {"new": sc.new, "file": sc.file, "run": sc.run, "start": start, "delete": delete, "language": language, "tree": tree, "sprite": sprite,
-            "container": container, "find": find, "main": main_menu, "enter": enter_mode, "root_off": root_off, "steps": menu_steps, "parts": parts, "quarter": quarter, "event": event, "traced": add_traced, "send": send,
+            "container": container, "find": find, "main": main_menu, "enter": enter_mode, "root_off": root_off, "root_on": root_on, "look": look, "begin": begin, "go": go,
+            "answer": answer, "steps": menu_steps, "parts": parts, "quarter": quarter, "event": event, "traced": add_traced, "send": send,
             "focusable": focusable, "focus": focus, "directional": directional, "pad": pad, "answers": answers,
             "touchable": touchable, "touch": touch}
 
@@ -673,6 +750,80 @@ def of_the_dump():
             yield "steps", count, 0.0625, 0
             yield ("tree",)
     yield "steps", 12, 0.03125, 1
+    yield from (("new",), *scripts, ("start",), ("root_off",), ("enter", "", 0))   # and again with all of it
+    yield from main_menu_answers()
+    yield from title_presses()
+
+
+def main_menu_answers():
+    """Each of the main menu's answers, in states with and without what it is for, while the menu changes, and from what was kept."""
+    ACCEPT, BACK, RIGHT_HELP, LEFT_HELP, LEFT, RIGHT, UP, DOWN = 0x4AC7A0, 0x4E4028, 0x4E42A8, 0x4E41D4, 0x4CBF08, 0x4D17EC, 0x4C7E40, 0x4CB684
+    BIG, COPY, ERASE, TEXT_UP, TEXT_DOWN = (0x4CB2F4, 0x4CB39C, 0x4CB448, 0x4CB4F4), 0x4CB5A0, 0x4D1708, 0x4AF668, 0x4C1004
+    END, FILE_SCREEN, FILE_CHOSEN, HELP, COPY_TO = 0x4C8994, 13, 18, 28, 37
+    everything = (ACCEPT, BACK, RIGHT_HELP, LEFT_HELP, LEFT, RIGHT, UP, DOWN, *BIG, COPY, ERASE, TEXT_UP, TEXT_DOWN, 0x4C543C, 0x4C54B8, 0x4CBF0C, 0x4D17F0)
+    for function in everything:
+        for changes in (1, 1, 0), (1, 0, 0), (1, 0, 2):
+            yield "answer", function, FILE_CHOSEN, *changes
+        for state in 11, FILE_SCREEN, FILE_CHOSEN, HELP:
+            yield "answer", function, state, 0, 0, 0
+    for state in 12, 14:
+        for function in ACCEPT, BACK:
+            yield "answer", function, state, 0, 0, 0
+    for function in LEFT, RIGHT:
+        yield "answer", function, 30, 0, 0, 0, -1, -1, 15, 0, 1
+    for function in UP, DOWN:
+        for slot in range(3):
+            yield "answer", function, FILE_SCREEN, 0, 0, 0, -1, slot
+            for copied in range(3):
+                yield "answer", function, COPY_TO, 0, 0, 0, -1, slot, 15, copied
+        for big in range(4):
+            for there in range(16):
+                yield "answer", function, 23, 0, 0, 0, big, -1, there
+        for state in range(50):
+            if state != COPY_TO:
+                yield "answer", function, state, 0, 0, 0, 1
+    for number, function in enumerate(BIG):   # the one that is chosen, and another
+        for big in number, (number + 1) % 4:
+            yield "answer", function, FILE_CHOSEN, 0, 0, 0, big
+    for function in COPY, ERASE:
+        yield "answer", function, FILE_CHOSEN, 0, 0, 0, -1, -1, 15, 0, 0, 1
+    for kept_input in range(21):
+        for state in (12, FILE_SCREEN, FILE_CHOSEN, HELP) if not 13 <= kept_input <= 15 else (FILE_SCREEN,):
+            yield "answer", END, state, 1, 0, kept_input, 1, 1
+        yield "answer", END, FILE_SCREEN, 1, 1, kept_input
+
+
+def title_presses():
+    """The title, from the pad on: a press while it comes, one at rest, the buttons it has nothing for, a touch, and the title left at once."""
+    A, B, LEFT, RIGHT, UP, DOWN, R, L, START = (f"{1 << bit} 1 1.0 3" for bit in (0, 1, 5, 4, 6, 7, 8, 9, 3))
+
+    def title(steps):
+        yield ("begin",)
+        yield "steps", steps, 0.0625, 0
+        yield ("look",)
+    now = 100.0
+    for presses in ((B, A), (A, B), (DOWN, L)):   # the first of them is kept, and done once the title is there
+        yield from title(10)
+        for press in presses:
+            yield "pad", now, 0.03125, press
+            yield ("look",)
+        for _ in range(TITLE_STEPS - 10):
+            yield "steps", 1, 0.0625, 0
+    for press in A, B, LEFT, RIGHT, UP, DOWN, L, R, START:
+        yield from title(TITLE_STEPS)
+        yield "pad", now, 0.03125, press
+        yield ("look",)
+    yield from title(TITLE_STEPS)
+    yield ("root_on",)
+    for x, y, down in (160, 120, 1), (160, 120, 0), (40, 220, 1), (40, 220, 0), (280, 220, 1), (280, 220, 0):
+        yield "touch", x, y, down
+        yield "pad", now, 0.03125
+        yield ("look",)
+    yield ("root_off",)
+    yield from title(TITLE_STEPS)
+    yield "go", 11, 0, 1
+    yield ("look",)
+    yield ("tree",)
 
 
 def main():

@@ -221,7 +221,7 @@ void show_parts(const CLowerScreenMenu& m) {
     for (const MenuMessage& x : m.m_messages)
         std::printf("message %d %d %d %d '%s'\n", x.m_keeps_circle_coming, x.m_keeps_circle_going, x.m_next_state, x.m1C, x.m_text.c_str());
     for (const MenuState& s : m.m_states) {
-        std::printf("state %x %x %x %x %x %x %x", s.m_enter, s.m_leave, s.m_step, s.m_change_a, s.m_change_b, s.m_button_a, s.m_button_b);
+        std::printf("state %x %x %x %x %x %x %x", s.m_enter, s.m_leave, s.m_step, s.m_change_a, s.m_change_b, s.m_back, s.m_accept);
         for (const MenuFunction row : s.m_row) std::printf(" %x", row);
         std::printf("\n");
     }
@@ -250,11 +250,15 @@ void show_entered(const MainMenuMode& mode) {
 }
 
 // What the menu keeps for its steps, in the order of STEP_WORDS, STEP_BYTES and CHANGED_PARTS.
-void show_step(const CLowerScreenMenu& m, bool with_animation) {
+void show_kept(CLowerScreenMenu& m) {
     const auto f = [](float x) { return std::bit_cast<int32_t>(x); };
-    std::printf("step");
-    for (const int32_t x : {m.m_came_from, m.m_state, m.m_state_before, m.m_next_state, f(m.m_change_seconds), m.m_change_wait, m.m_kept_input, m.mF50,
-                            f(m.m_state_seconds), f(m.mF5C), f(m.mF60), m.mF64, m.mF68, m.mF6C, m.mF70, m.mF74, m.mF78, m.mF7C, m.mF84, m.mF88, f(m.mF8C),
+    int32_t slot = 0, big = 0;
+    for (int32_t i = 0; i < 4; ++i) {
+        if (i < 3 && m.m_chosen_slot == &m.m_slots[uint32_t(i)]) slot = i + 1;
+        if (m.m_chosen_big_button == &m.m_big_buttons[size_t(i)]) big = i + 1;
+    }
+    for (const int32_t x : {m.m_came_from, m.m_state, m.m_state_before, m.m_next_state, f(m.m_change_seconds), m.m_change_wait, m.m_kept_input, slot,
+                            f(m.m_state_seconds), f(m.mF5C), f(m.mF60), big, m.mF68, m.mF6C, m.mF70, m.mF74, m.mF78, m.mF7C, m.mF84, m.mF88, f(m.mF8C),
                             f(m.mF90), m.m_message, m.mFA4, m.mFA8, f(m.m_reader_seconds), m.mFC4, f(m.mFC8), f(m.m_animation_seconds)})
         std::printf(" %x", unsigned(x));
     std::printf(" ");
@@ -265,18 +269,59 @@ void show_step(const CLowerScreenMenu& m, bool with_animation) {
                                              static_cast<CDisplayObject*>(m.m_fade.get()), m.m_circle.get(), m.m_background_logo.get(),
                                              static_cast<CDisplayObject*>(m.m_top_fade.get())})
         std::printf(" %08x/%08x/%d", unsigned(f(part->m_own.m_angle)), unsigned(f(part->m_own.m_color.a)), part->m_own.m_enabled);
-    std::printf(" '%s'\n", with_animation ? m.m_animation.c_str() : "");
+}
+
+// By the function that the original has for it: see answer() in menu_scripts.py, whose arguments follow it in `given`.
+void show_answer(CLowerScreenMenu& m, const std::vector<int>& given) {
+    const auto at = [&](size_t i, int otherwise) { return i < given.size() ? given[i] : otherwise; };
+    m.m_state = given[1];
+    m.m_is_changing = given[2] != 0;
+    m.m_is_leaving = given[3] != 0;
+    m.m_change_wait = 0;
+    m.m_kept_input = given[4];
+    const int big = at(5, -1), slot = at(6, -1);
+    m.m_chosen_big_button = big >= 0 ? &m.m_big_buttons[size_t(big)] : nullptr;
+    m.m_chosen_slot = slot >= 0 ? &m.m_slots[uint32_t(slot)] : nullptr;
+    for (size_t i = 0; i < 4; ++i) m.m_big_buttons[i].m_base->m_own.m_enabled = at(7, 15) >> i & 1;
+    m.m154 = uint8_t(at(8, 0));
+    m.m158 = at(9, 0) != 0;
+    m.m_copy.m0C = m.m_erase.m0C = at(10, 0) != 0;
+    WidgetEvent event{ObjectRef(&m), EventKind(0), nullptr, false, EventPhase::kAtWidget};
+    switch (given[0]) {
+        case 0x4C8994: m.end_change(); break;
+        case 0x4AC7A0: m.on_activated(event); break;
+        case 0x4E4028: m.on_cancel(event); break;
+        case 0x4E42A8: m.on_r_button(event); break;
+        case 0x4E41D4: m.on_l_button(event); break;
+        case 0x4CBF08: m.on_go_left(event); break;
+        case 0x4D17EC: m.on_go_right(event); break;
+        case 0x4C7E40: m.on_go_up(event); break;
+        case 0x4CB684: m.on_go_down(event); break;
+        default: MenuEventHandler(m, MenuFunction(given[0])).handle(event);
+    }
+    std::printf("answered %d", event.m_stopped);
+    show_kept(m);
+    std::printf("\n");
+    for (const MenuButton* const b : {&m.m_help_left, &m.m_help_right, &m.m_copy, &m.m_erase}) {
+        std::printf("button %x", b->m0C | b->m0D << 8);
+        show(b->m10);
+        for (const Color& color : b->m14) show(color);
+        std::printf("\n");
+    }
 }
 
 }  // namespace
 
 int main() {
+    CLowerScreenMenu::s_stays_out_of_unported_states = false;   // the press alone is compared
     crt::set_game_float_mode();
     build_classes();
     lua::hooks.print = [](const char* text) { std::printf("%s", text); };
     script::on_report = [](const script::Report& report) {
         if (report.kind == script::Report::kLoadFailed && !report.detail.empty())
             std::printf("load error: %s\n", report.detail.c_str());
+        else if (report.kind == script::Report::kMenuNotPorted)
+            std::printf("not ported %x %s\n", report.address, report.detail.c_str());
         else if (report.kind == script::Report::kCallFailed && !report.name.ends_with(".main"))
             std::printf("call error: %s\n", report.detail.c_str());
     };
@@ -348,15 +393,29 @@ int main() {
             for (Husk& husk : g_husks) husk.m3C = true;
             mode->enter(String(part[1].c_str()));
             show_entered(*mode);
-        } else if (what == "root_off") {
-            g_menus->m_root->set_enabled(false);
+        } else if (what == "root_off" || what == "root_on") {
+            g_menus->m_root->set_enabled(what == "root_on");
+        } else if (what == "look") {
+            std::printf("menu");
+            show_kept(*static_cast<CLowerScreenMenu*>(mode->m_menu.get()));
+            std::printf("\n");
+        } else if (what == "begin") {
+            static_cast<CLowerScreenMenu*>(mode->m_menu.get())->begin();
+        } else if (what == "go") {
+            static_cast<CLowerScreenMenu*>(mode->m_menu.get())->go_to_state(std::stoi(part[1]), part[2] == "1", part[3] == "1");
+        } else if (what == "answer") {
+            std::vector<int> given;
+            for (size_t i = 1; i < part.size() && !part[i].empty(); ++i) given.push_back(std::stoi(part[i]));
+            show_answer(*static_cast<CLowerScreenMenu*>(mode->m_menu.get()), given);
         } else if (what == "steps") {
             auto& menu = *static_cast<CLowerScreenMenu*>(mode->m_menu.get());
             const bool animates = part[3] == "1";
             for (int i = std::stoi(part[1]); i > 0; --i) {
                 if (animates) menu.m_animation_seconds = 0;
                 menu.step(std::stof(part[2]));
-                show_step(menu, animates);
+                std::printf("step");
+                show_kept(menu);
+                std::printf(" '%s'\n", animates ? menu.m_animation.c_str() : "");
             }
         } else if (what == "traced") {
             static_cast<CDisplayObjectContainer*>(g_menus->m_root->find(String(part[2].c_str())))->add(*traced(StringId(part[1].c_str())));

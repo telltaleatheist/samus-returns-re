@@ -46,7 +46,7 @@ void take_events(PcInput& input) {
 
 }  // namespace
 
-RunResult run_game(uint32_t frames, PcInput& input, file::Registry& files, gfx::GameWindow* window) {
+RunResult run_game(uint32_t frames, PcInput& input, file::Registry& files, gfx::GameWindow* window, MadeUpInput* made_up) {
     crt::set_game_float_mode();
 
     // From the original's start-up (0x001096C0): the scripts' Lua, which goes first here as the only part that can fail;
@@ -105,6 +105,8 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Registry& files, gfx::
     const StepHost host = {.now_ns = SDL_GetTicksNS, .rest = SDL_DelayNS, .show_again = [window] { return window && window->show(); }};
     game::run_main_loop(game::run_frame, [&] {
         wait_for_step(pacer, host);
+        if (made_up)
+            made_up->step(static_cast<uint32_t>(pacer.steps_taken()), input);
         take_events(input);
         if (pacer.steps_taken() == frames)
             request_close();

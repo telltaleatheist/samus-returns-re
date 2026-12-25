@@ -37,6 +37,8 @@ struct Arguments {
     std::string file;
     std::string frames;
     std::string picture;
+    std::string press;
+    std::vector<msr::MadeUpPress> presses;
     bool window = false;
     uint32_t frame_count = 0;   // 0: the loop isn't run
     bool help = false;
@@ -54,7 +56,7 @@ bool read_arguments(int argc, char** argv, Arguments* out, msr::Message* why) {
             continue;
         }
         std::string* value = name == "--dump" ? &out->dump : name == "--write-dir" ? &out->write_dir : name == "--file" ? &out->file
-                             : name == "--frames" ? &out->frames : name == "--picture" ? &out->picture : nullptr;
+                             : name == "--frames" ? &out->frames : name == "--picture" ? &out->picture : name == "--press" ? &out->press : nullptr;
         if (!value) {
             *why = {"app.bad_argument", {{"argument", name}}};
             return false;
@@ -75,6 +77,14 @@ bool read_arguments(int argc, char** argv, Arguments* out, msr::Message* why) {
     }
     if (!out->picture.empty() && out->frames.empty()) {
         *why = {"app.picture_of_what", {}};
+        return false;
+    }
+    if (!out->press.empty() && (out->frames.empty() || out->window)) {
+        *why = {"app.press_when", {}};
+        return false;
+    }
+    if (std::string wrong; !out->press.empty() && !msr::read_presses(out->press, &out->presses, &wrong)) {
+        *why = {"app.bad_press", {{"value", wrong}}};
         return false;
     }
     return true;
@@ -196,11 +206,21 @@ int main(int argc, char** argv) {
         }
         msr::text::g_console_language = settings.language;
         msr::PcInput input(settings.controls);
+        if (!arguments.presses.empty())
+            msr::MadeUpInput::only_made_up_gamepads();
         if (!input.start())
             say(stderr, {"input.no_gamepads", {{"detail", SDL_GetError()}}});
+        std::unique_ptr<msr::MadeUpInput> made_up;
+        if (!arguments.presses.empty()) {
+            made_up = std::make_unique<msr::MadeUpInput>(arguments.presses);
+            if (!made_up->start(settings.controls)) {
+                say(stderr, {"app.no_presses", {{"detail", SDL_GetError()}}});
+                return 1;
+            }
+        }
         msr::ScriptLog script_log(strings, [](const std::string& line) { std::fprintf(stderr, "%s\n", line.c_str()); });
         msr::script::on_report = [&script_log](const msr::script::Report& report) { script_log.add(report); };
-        const msr::RunResult ran = msr::run_game(arguments.frame_count, input, files->devices, window.get());
+        const msr::RunResult ran = msr::run_game(arguments.frame_count, input, files->devices, window.get(), made_up.get());
         char seconds[32];
         std::snprintf(seconds, sizeof seconds, "%.3f", static_cast<double>(ran.game_seconds));
         say(stdout, {"app.frames_done", {{"frames", std::to_string(ran.frames)}, {"seconds", seconds}}});

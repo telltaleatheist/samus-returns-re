@@ -6,6 +6,7 @@
 #include "game/menus/label.h"
 #include "game/menus/main_menu.h"
 #include "game/menus/main_menu_calls.h"
+#include "game/menus/menu_manager.h"
 #include "game/menus/sprite.h"
 #include "game/script/script_host.h"
 #include "game/world/husks.h"
@@ -95,6 +96,18 @@ void CLowerScreenMenu::enter_title() {
     mFC2 = false;
     mFC4 = 0;
     mFC8 = 0;
+}
+
+// @ 0x004C105C
+void CLowerScreenMenu::leave_title() {
+    script::call("msemessage.SetTextVersionEnabled", {false});
+    g_menus->set_focus(m_composition.get(), false);
+}
+
+// To the three files. @ 0x004C82E0
+void CLowerScreenMenu::accept_title() {
+    play_menu_sound("gui/hud_ok.wav");
+    go_to_state(13, true, false);
 }
 
 // The label comes and goes. @ 0x004C5538
