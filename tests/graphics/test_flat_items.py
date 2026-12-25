@@ -19,6 +19,9 @@ DrawRequest g_draw_request;
 ProgramChoice g_program_choice;
 // What the headers name and neither reaches:
 DrawState g_draw_state;
+DrawTarget g_targets[2];
+FogRange g_fog_range;
+float g_fog_values[128];
 ViewportRequest g_viewports[50];
 uint8_t g_stencil_operations[8];
 TextureStates g_textures;
