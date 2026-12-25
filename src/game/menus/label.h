@@ -1,0 +1,87 @@
+// A text in the menus, with lines, pages and small pictures. docs/menus.md, "Labels"; docs/texts.md, "Labels".
+#pragma once
+#include <string>
+#include <vector>
+
+#include "game/menus/display_object.h"
+#include "game/menus/label_items.h"
+#include "game/text/label_layout.h"
+
+namespace msr::game {
+
+// 0x19C bytes. Its properties and what scripts call aren't ported: 0x00501F80, 0x00501B48, 0x0050215C, 0x00502E44, 0x005031B4.
+// vtable 0x006E5DAC
+class CLabel : public CDisplayObject {
+ public:
+    static CClass s_class;   // @ 0x0079C6D8
+    static void declare(Declare<CLabel>& d);             // @ 0x005033B8, nothing
+    const CClass* get_class() const override { return &s_class; }
+
+    CLabel() = default;                                  // @ 0x00503D30, 0x00502000
+    ~CLabel() override;                                  // @ 0x00503DD0
+
+    void start() override;                               // @ 0x00502D50
+    void on_take_apart() override;                       // @ 0x0050303C
+    void redraw() override;                              // @ 0x00503874
+    void order_is_known() override;                      // @ 0x00501D58
+    void v3C(const void*) override;                      // @ 0x005037C0
+    virtual void look_up_again();                        // +0x40 @ 0x005037E0: its keys, after another language was chosen
+    void stage_changed() override;                       // @ 0x0050219C, and whenever the text has to be laid out again
+    void fit_size() override;                            // @ 0x005020C8
+    void on_entered(const WidgetEvent& event) override;  // @ 0x00503D10
+    void on_left(const WidgetEvent& event) override;     // @ 0x005005DC
+
+    void set_text(const String& text);                   // @ 0x00503A44
+    void set_text(const std::u16string& text);           // @ 0x00503A9C, its keys replaced if marks are on
+    // Three of the fonts bring their own line height.
+    void set_font(const String& name);                   // @ 0x00503920
+    void set_page(int32_t page);                         // @ 0x00502DF4
+    void set_glyphs_shown(int32_t count);                // @ 0x005033E4, of the page
+    void set_has_look(bool has);                         // @ 0x0050060C
+    void set_align(int32_t align);                       // @ 0x00503398
+    void set_centered(bool centered);                    // @ 0x005034E4
+    void set_marks(bool marks);                          // @ 0x00503514
+
+    const text::Font* font();                            // @ 0x005038C8, null without a stage or name
+    // Now, not at the next step. `only_if_on`: not while it is off or out of the tree.
+    void show_now(bool only_if_on);                      // @ 0x005021C8
+    Vector2 first_page_size() const;                     // @ 0x005033BC
+    uint32_t first_page_lines() const;                   // @ 0x00503420
+
+    std::u16string m_text;                 // +0xF4, its keys replaced
+    std::u16string m_given;                // +0x108
+    bool m_needs_layout = true;            // +0x11C
+    String m_font_name;                    // +0x120
+    const text::Font* m_font = nullptr;    // +0x148
+    bool m_keeps_width = false;            // +0x14C, when it takes the size of its text
+    text::LabelSettings m_layout;          // +0x134, +0x150 to +0x15C, +0x181, +0x188, +0x18C
+    int32_t m_blending = 0;                // +0x160
+    int32_t m_page = -1;                   // +0x17C
+    bool m_has_look = false;               // +0x180, its font's (text::Fonts::Named::value)
+    uint32_t m_first_line = 0;             // +0x184
+    int32_t m_glyphs = 0;                  // +0x190, in the lines that show
+    int32_t m_glyphs_shown = -1;           // +0x194, below 0: all
+    bool m_centered = false;               // +0x198, down its own height
+
+ private:
+    // What a line draws with, beside its page's.
+    struct Line {
+        LineItem* m_item;                      // +0x44
+        int32_t m_glyphs;                      // the item's
+        float m_down = 0;                      // +0x28
+        std::vector<PictureItem*> m_pictures;  // +0x30 of each mark; null for one that couldn't be made
+    };
+
+    void lay_out(bool only_if_on);         // @ 0x0050098C
+    void make_items();                     // @ 0x0050062C
+    void place_items();                    // @ 0x005021FC
+    void place_picture(const text::LabelMark& mark, PictureItem& item, const Line& line, float line_height);   // in 0x005021FC
+    void free_pages();                     // @ 0x00503040
+    float line_height();                   // in the label's own measure
+
+    std::vector<text::LabelPage> m_pages;      // +0x164
+    std::vector<std::vector<Line>> m_lines;    // each page's
+    int32_t m_items_stage = 0;                 // +0x00 of each line
+};
+
+}  // namespace msr::game

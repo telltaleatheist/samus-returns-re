@@ -6,6 +6,8 @@
 
 namespace msr::text {
 
+Texts* g_texts = nullptr;
+
 namespace {
 
 // 0x1D1054 for "s" and "w": characters up to a zero. FIX (A): nothing when the file ends first.

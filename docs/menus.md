@@ -408,6 +408,24 @@ three texts and only makes the list longer.
 **Nothing uses them:** no script names `AddSymbolTable`, the cartridge's own file list has no `gui/symbols` and no `.uct`, and the one function that looks a symbol up (0x449E60,
 from the labels) finds the table and still answers 0. That one isn't ported; it belongs to the labels.
 
+## 11. Labels
+
+`CLabel` (src/game/menus/label.h) is a text with lines, pages and pictures. How its text is broken up is in docs/texts.md, "Labels".
+
+- **Laying out is put off.** A new text, font or stage only marks the label (+0x11C); its next `redraw` lays it out, if it is on and in the tree. 0x5021C8 does it
+  at once. Coming into the tree or leaving it marks it too, and leaving frees its lines.
+- **The first values** (0x502D50): in the middle, at most 0.95 of the screen wide, `digital_hefty`, marks on, and as large as its text (`Autosize`).
+- **Three fonts set the line height**, in pixels: `digital_medium` 15, `digital_hefty` 16, `digital_big` 18. `digital_small` leaves the one that was set.
+- **A text that comes out the same changes nothing**, not even the text that was given (0x503A9C). So after a change of language the older one is looked up again.
+- **Letter by letter:** +0x194 is how many glyphs show, over the lines in order, -1 for all; the label then puts the number there itself. 0x5033E4 sets it.
+- **What it draws with:** a text item for each line and a sprite item for each picture, objects of the scene. Those aren't ported: `label_items.h` lists what the
+  label tells them, functions that do nothing yet.
+- **Colors are a quarter:** a widget's color goes to the items times 0.25 (the number at 0x6C841C), kept between 0 and 1. A picture in a label is also 0.925 as bright.
+- **A quirk:** when lines from a later one on are shown (+0x184), the lines move up and the pictures in them don't. Nothing seen sets that number to anything but 0.
+
+**Checked:** 526 steps (`label_steps`: texts, fonts, pages, places, orders) tell the items the same and leave the label the same, bit for bit, on both processors.
+Fonts, pictures and keys were made up. **Not ported:** its properties by name and what scripts call (0x501F80, 0x501B48, 0x50215C, 0x502E44, 0x5031B4).
+
 ## Not checked
 
 - What the slots of `CButton`, `CList`, `CSpriteGrid` add; how `CScene3D` draws.

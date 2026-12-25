@@ -225,6 +225,8 @@ add_library(msr_data STATIC
   src/game/graphics/shader_list.cpp
   src/game/text/font.cpp
   src/game/text/fonts.cpp
+  src/game/menus/label.cpp
+  src/game/menus/label_items.cpp
   src/game/text/label_layout.cpp
   src/game/text/texts.cpp
   src/game/tunables/balance_file.cpp)
@@ -283,6 +285,8 @@ add_executable(text_requests_probe EXCLUDE_FROM_ALL tests/text/text_requests_pro
 target_link_libraries(text_requests_probe PRIVATE msr_data)
 add_executable(label_requests_probe EXCLUDE_FROM_ALL tests/text/label_requests_probe.cpp)
 target_link_libraries(label_requests_probe PRIVATE msr_data)
+add_executable(label_steps_probe EXCLUDE_FROM_ALL tests/menus/label_steps_probe.cpp)
+target_link_libraries(label_steps_probe PRIVATE msr_data)
 add_executable(file_devices_test EXCLUDE_FROM_ALL tests/file/file_devices_test.cpp)
 target_link_libraries(file_devices_test PRIVATE msr_data msr_platform)
 add_executable(balance_file_test EXCLUDE_FROM_ALL tests/tunables/balance_file_test.cpp)

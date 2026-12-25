@@ -1,0 +1,227 @@
+// Our side of tests/menus/label_steps.py. stdin: a step to a line; stdout: what the label tells the scene's items, and what it holds then.
+#include <bit>
+#include <cstdio>
+#include <iostream>
+#include <map>
+#include <memory>
+#include <sstream>
+
+#include "crt/arm_float.h"
+#include "game/menus/label.h"
+#include "game/menus/menu_manager.h"
+#include "game/menus/sprite_sheet.h"
+#include "game/text/fonts.h"
+#include "game/text/texts.h"
+
+using namespace msr;
+using namespace msr::game;
+
+namespace {
+unsigned bits(float x) { return std::bit_cast<unsigned>(x); }
+int items_made;
+}  // namespace
+
+// --- the font's measures and the fonts' names, made up ---
+namespace msr::text {
+Font::Font(const resource::FontFile* file) : file_(file) {}
+uint32_t Font::width_of(char16_t c) const { return 3 + c % 9; }
+uint32_t Font::bottom_of(char16_t c) const { return 11 + c % 3; }
+Fonts* g_fonts;
+Fonts::~Fonts() = default;
+void Fonts::name(const std::string& name, const Named& font) { names_[name] = font; }
+const Fonts::Named* Fonts::named(const std::string& name) const {
+    const auto found = names_.find(name);
+    return found == names_.end() ? nullptr : &found->second;
+}
+const Font* Fonts::get(int, const std::string& name) {
+    static const Font font(nullptr);
+    return named(name) ? &font : nullptr;
+}
+}  // namespace msr::text
+
+// --- the scene's items ---
+namespace msr::game {
+struct LineItem { int m_number; };
+struct PictureItem { int m_number; };
+namespace items {
+LineItem* make_line(int32_t stage, const text::Font&) {
+    std::printf("make_line %d on %d\n", items_made, stage);
+    return new LineItem{items_made++};
+}
+void delete_line(LineItem* i, int32_t stage) { std::printf("delete %d on %d\n", i->m_number, stage); delete i; }
+void set_text(LineItem& i, std::u16string_view text) {
+    std::printf("text %d ", i.m_number);
+    for (const char16_t c : text) std::printf("%04x", static_cast<unsigned>(c));
+    std::puts("");
+}
+void set_shown(LineItem& i, bool shown) { std::printf("shown %d %d\n", i.m_number, shown); }
+void set_order(LineItem& i, int32_t order) { std::printf("order %d %u\n", i.m_number, static_cast<unsigned>(order)); }
+void set_glyphs_shown(LineItem& i, int32_t count) { std::printf("glyphs %d %d\n", i.m_number, count); }
+void set_look(LineItem& i, uint8_t look) { std::printf("look %d %d\n", i.m_number, look); }
+void set_blending(LineItem& i, int32_t blending) { std::printf("blending %d %d\n", i.m_number, blending); }
+void set_place(LineItem& i, const Vector2& at, float depth, const Vector2& scale) {
+    std::printf("place %d %08x %08x %08x %08x %08x\n", i.m_number, bits(at.x), bits(at.y), bits(depth), bits(scale.x), bits(scale.y));
+}
+void set_color(LineItem& i, const Color& c) { std::printf("color %d %08x %08x %08x %08x\n", i.m_number, bits(c.r), bits(c.g), bits(c.b), bits(c.a)); }
+
+PictureItem* make_picture(int32_t stage, const char* texture) {
+    std::printf("make_picture %d on %d from %s\n", items_made, stage, texture);
+    return new PictureItem{items_made++};
+}
+void delete_picture(PictureItem* i, int32_t stage) { std::printf("delete %d on %d\n", i->m_number, stage); delete i; }
+void set_frame(PictureItem& i, const SpriteFrame& f) {
+    std::printf("frame %d %08x %08x %08x %08x\n", i.m_number, bits(f.u), bits(f.v), bits(f.width), bits(f.height));
+}
+void set_shown(PictureItem& i, bool shown) { std::printf("shown %d %d\n", i.m_number, shown); }
+void set_order(PictureItem& i, int32_t order) { std::printf("order %d %u\n", i.m_number, static_cast<unsigned>(order)); }
+void set_blending(PictureItem& i, int32_t blending) { std::printf("blending %d %d\n", i.m_number, blending); }
+void set_place(PictureItem& i, const Vector2& at, float depth) { std::printf("place %d %08x %08x %08x\n", i.m_number, bits(at.x), bits(at.y), bits(depth)); }
+void set_angle(PictureItem& i, float angle) { std::printf("angle %d %08x\n", i.m_number, bits(angle)); }
+void set_size(PictureItem& i, const Vector2& size) { std::printf("size %d %08x %08x\n", i.m_number, bits(size.x), bits(size.y)); }
+void set_color(PictureItem& i, const Color& c) { std::printf("color %d %08x %08x %08x %08x\n", i.m_number, bits(c.r), bits(c.g), bits(c.b), bits(c.a)); }
+}  // namespace items
+}  // namespace msr::game
+
+namespace {
+
+void add_stage(int32_t number, float across, float down) {
+    MenuStage& s = g_menus->m_stages.append(StringId(), MenuStage());
+    const float shape = across / down;
+    s.m_number = number;
+    s.m_width = across;
+    s.m_pixel_width = 1.0f / across;
+    s.m_height = down;
+    s.m_pixel_height = 1.0f / down;
+    s.m_width_by_height = shape;
+    s.m_height_by_width = static_cast<float>(1.0 / (double(across) / double(down)));
+    s.m_twice_height_by_width = static_cast<float>(2.0 / (double(across) / double(down)));
+    s.m_rest_of_height = static_cast<float>((2.0 - 2.0 / (double(across) / double(down))) / 2.0);
+    std::printf("stage");
+    for (const float x : {s.m_width, s.m_pixel_width, s.m_height, s.m_pixel_height, s.m_width_by_height, s.m_height_by_width, s.m_twice_height_by_width, s.m_rest_of_height})
+        std::printf(" %08x", bits(x));
+    std::puts("");
+}
+
+void add_picture(const char* name, const SpriteFrame& frame, uint32_t across, uint32_t down) {
+    SpriteSheets& all = sprite_sheets();
+    const String sheet((std::string("sheet_") + name).c_str());
+    NamedValues none;
+    all.add_sheet(sheet, across, down);
+    all.add_item(sheet, String(name), none)->m_frames[0] = frame;
+}
+
+void show(const std::u16string& text) {
+    for (const char16_t c : text) std::printf("%02x%02x", c & 0xFF, c >> 8);
+    std::printf(" ");
+}
+
+void hold(const CLabel& w) {
+    std::printf("holds ");
+    show(w.m_text);
+    show(w.m_given);
+    const Vector2 first = w.first_page_size();
+    std::printf("layout %d page %u glyphs %u %u size %08x %08x redraw %d changes %x order_new %d font %d height %u first %08x %08x %u\n", w.m_needs_layout,
+                static_cast<unsigned>(w.m_page), static_cast<unsigned>(w.m_glyphs), static_cast<unsigned>(w.m_glyphs_shown), bits(w.m_own.m_size.x), bits(w.m_own.m_size.y),
+                w.m_needs_redraw, w.m_changes, w.m_order_is_new, w.m_font != nullptr, static_cast<unsigned>(w.m_layout.m_line_height), bits(first.x), bits(first.y),
+                w.first_page_lines());
+}
+
+}  // namespace
+
+int main() {
+    crt::set_game_float_mode();
+    text::g_fonts = new text::Fonts(nullptr);
+    text::g_fonts->name("digital_medium", {"", "", 1, false});
+    text::g_fonts->name("digital_hefty", {"", "_end", 2, false});
+    text::g_fonts->name("digital_big", {"", "", 7, false});
+    text::g_fonts->name("other", {"", "", 0, false});
+    text::g_texts = new text::Texts(nullptr);
+    add_picture("A", {0.0f, 0.25f, 0.125f, 0.0625f, 0.0f}, 128, 256);
+    add_picture("A_end", {0.5f, 0.0f, 0.25f, 0.125f, 0.5f}, 128, 64);
+    add_picture("none", {0.0f, 0.0f, 1.0f, 1.0f, 0.0f}, 0, 64);
+    CLabel* label = nullptr;
+    std::string line;
+    while (std::getline(std::cin, line)) {
+        std::istringstream words(line);
+        std::string what;
+        words >> what;
+        const auto number = [&words] { int64_t n = 0; words >> n; return static_cast<int32_t>(n); };
+        const auto real = [&words] { uint32_t n = 0; words >> n; return std::bit_cast<float>(n); };
+        const auto word = [&words] { std::string s; words >> s; return s == "-" ? std::string() : s; };
+        const WidgetEvent event{EventKind::kEntered, EventPhase::kAtWidget};
+        if (what == "new") {   // the last one is left, as is its manager
+            items_made = 0;
+            g_menus = new MenuManager;
+            add_stage(2, 400, 240);
+            add_stage(1, 320, 240);
+            g_menus->m_screen_scale = {1.0f, 1.5f};
+            label = new CLabel;
+            label->start();
+        } else if (what == "own") {
+            Placement& own = label->m_own;
+            own.m_position = {real(), real()};
+            own.m_angle = real();
+            own.m_size = {real(), real()};
+            own.m_scale = {real(), real()};
+            own.m_depth = real();
+            own.m_color = {real(), real(), real(), real()};
+            own.m_stage = number();
+            own.m_enabled = number() != 0;
+            own.m_visible = number() != 0;
+            own.m_in_tree = number() != 0;
+            label->m_autosize = number() != 0;
+            label->changed(kAllChanged);
+        } else if (what == "settings") {
+            text::LabelSettings& to = label->m_layout;
+            to.m_width = real();
+            to.m_lines_per_page = static_cast<uint32_t>(number());
+            to.m_line_height = number();
+            to.m_lines_shown = number();
+            to.m_least_width = number();
+            label->m_keeps_width = number() != 0;
+            label->m_blending = number();
+            label->set_centered(number() != 0);
+            to.m_pictures_end = word();
+            label->stage_changed();
+        } else if (what == "text") {
+            const std::string hex = word();
+            std::u16string text;
+            for (size_t i = 0; i + 3 < hex.size(); i += 4)
+                text += static_cast<char16_t>(std::stoi(hex.substr(i + 2, 2) + hex.substr(i, 2), nullptr, 16));
+            label->set_text(text);
+        } else if (what == "narrow") {
+            label->set_text(String(word().c_str()));
+        } else if (what == "font") {
+            label->set_font(String(word().c_str()));
+        } else if (what == "page") {
+            label->set_page(number());
+        } else if (what == "glyphs") {
+            label->set_glyphs_shown(number());
+        } else if (what == "look") {
+            label->set_has_look(number() != 0);
+        } else if (what == "align") {
+            label->set_align(number());
+        } else if (what == "centered") {
+            label->set_centered(number() != 0);
+        } else if (what == "marks") {
+            label->set_marks(number() != 0);
+        } else if (what == "show_now") {
+            label->show_now(number() != 0);
+        } else if (what == "redraw") {
+            label->redraw();
+        } else if (what == "again") {
+            label->v3C(nullptr);
+        } else if (what == "order") {
+            label->set_order(number(), false);
+            label->order_is_known();
+        } else if (what == "entered") {
+            label->on_entered(event);
+        } else if (what == "left") {
+            label->on_left(event);
+        } else if (what == "apart") {
+            label->on_take_apart();
+        }
+        hold(*label);
+    }
+    return 0;
+}

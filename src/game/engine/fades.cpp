@@ -7,6 +7,7 @@
 #include "game/engine/game_steps.h"
 #include "game/graphics/screen_picture.h"
 #include "game/math/interpolate.h"
+#include "game/math/unit.h"
 #include "game/script/script_host.h"
 
 namespace msr::game {
@@ -21,9 +22,7 @@ constexpr float kTransitionSeconds = 0.8f;       // at 0x001205F0, 0x00335F88
 
 int32_t bits(float x) { return std::bit_cast<int32_t>(x); }
 
-// @ 0x0019921C, 0x001B87C8. A NaN with its sign clear is 1, by its bits; one with its sign set stays.
-float unit(float x) { return x <= 0.0f ? 0.0f : bits(x) >= 0x3F800000 ? 1.0f : x; }
-FadeColor unit(const FadeColor& c) { return {unit(c.r), unit(c.g), unit(c.b), unit(c.a)}; }
+FadeColor unit(const FadeColor& c) { return {msr::unit(c.r), msr::unit(c.g), msr::unit(c.b), msr::unit(c.a)}; }
 
 FadeColor with_alpha(const float color[3], float alpha) { return {color[0], color[1], color[2], alpha}; }
 

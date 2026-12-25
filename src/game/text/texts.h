@@ -58,4 +58,6 @@ class Texts {
     int language_ = 0x7FFFFFFF;                            // +0x1040, none yet
 };
 
+extern Texts* g_texts;   // @ 0x0076F250
+
 }  // namespace msr::text

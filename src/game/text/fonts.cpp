@@ -4,6 +4,8 @@
 
 namespace msr::text {
 
+Fonts* g_fonts = nullptr;
+
 Fonts::~Fonts() {
     for (auto& stage : loaded_)
         for (auto& [file, loaded] : stage) {

@@ -3849,7 +3849,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001CCF2C	492	12			gui	weak	related code 0.76, strength 4.6: shared data, neighbors, callees			
 001CD118	768	24			gui	weak	related code 0.78, strength 4.1: shared data, neighbors, callers			
 001CD418	1080	72			unknown	none	no evidence			
-001CD850	112	8			gui	likely	related code 0.89, strength 2.7: callers, neighbors			
+001CD850	112	8			gui	likely	related code 0.89, strength 2.7: callers, neighbors	src/game/menus/label.cpp	label_steps	
 001CD8C0	112				gui	likely	related code 1.00, strength 3.0: neighbors, callers			
 001CD930	68	4			gui	likely	related code 1.00, strength 3.0: neighbors, callers			
 001CD974	2300	120			gui	likely	related code 0.87, strength 7.4: shared data, neighbors			
@@ -16168,45 +16168,45 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00500570	24				gui	likely	related code 1.00, strength 2.2: callers, neighbors			00500588
 00500588	4				gui	likely	related code 0.89, strength 3.1: callers, neighbors			
 0050058C	80	4			gui	likely	inside the block of GUI code	src/game/menus/event_handlers.cpp	event_called_0050058C	
-005005DC	48			946	gui	high	class 0079C6D8: vtable			
-0050060C	32			946	gui	high	file 946: between 005005DC and 00501B48			
-0050062C	864	8		946	gui	high	file 946: between 005005DC and 00501B48			
+005005DC	48			946	gui	high	class 0079C6D8: vtable	src/game/menus/label.cpp	label_steps	
+0050060C	32			946	gui	high	file 946: between 005005DC and 00501B48	src/game/menus/label.cpp	label_steps	
+0050062C	864	8		946	gui	high	file 946: between 005005DC and 00501B48	src/game/menus/label.cpp	label_steps	
 0050098C	4540	68		946	gui	high	file 946: between 005005DC and 00501B48	src/game/text/label_layout.cpp	label_requests label_requests_real	
 00501B48	528	48		946	gui	high	class 0079C6D8: vtable			
-00501D58	552	16		946	gui	high	class 0079C6D8: vtable			
+00501D58	552	16		946	gui	high	class 0079C6D8: vtable	src/game/menus/label.cpp	label_steps	
 00501F80	128	8		946	gui	high	class 0079C6D8: vtable			
-00502000	200	12	create	946	gui	high	class 0079C6D8: create			
-005020C8	148			946	gui	high	class 0079C6D8: vtable			
+00502000	200	12	create	946	gui	high	class 0079C6D8: create	src/game/menus/label.cpp	label_steps	
+005020C8	148			946	gui	high	class 0079C6D8: vtable	src/game/menus/label.cpp	label_steps	
 0050215C	64	4		946	gui	high	class 0079C6D8: vtable			
-0050219C	44			946	gui	high	class 0079C6D8: vtable			
-005021C8	52			946	gui	high	file 946: between 0050219C and 00502D50			
-005021FC	2900	36		946	gui	high	file 946: between 0050219C and 00502D50			
-00502D50	164	12		946	gui	high	class 0079C6D8: vtable			
-00502DF4	80			946	gui	high	file 946: between 00502D50 and 00502E44			
+0050219C	44			946	gui	high	class 0079C6D8: vtable	src/game/menus/label.cpp	label_steps	
+005021C8	52			946	gui	high	file 946: between 0050219C and 00502D50	src/game/menus/label.cpp	label_steps	
+005021FC	2900	36		946	gui	high	file 946: between 0050219C and 00502D50	src/game/menus/label.cpp	label_steps	
+00502D50	164	12		946	gui	high	class 0079C6D8: vtable	src/game/menus/label.cpp	label_steps	
+00502DF4	80			946	gui	high	file 946: between 00502D50 and 00502E44	src/game/menus/label.cpp	label_steps	
 00502E44	504	28		946	gui	high	class 0079C6D8: vtable			
-0050303C	4			946	gui	high	class 0079C6D8: vtable			00503040
-00503040	372	8		946	gui	high	file 946: between 0050303C and 005031B4			
+0050303C	4			946	gui	high	class 0079C6D8: vtable	src/game/menus/label.cpp	label_steps	00503040
+00503040	372	8		946	gui	high	file 946: between 0050303C and 005031B4	src/game/menus/label.cpp	label_steps	
 005031B4	484	68		946	gui	high	class 0079C6D8: vtable			
-00503398	32			946	gui	high	file 946: between 005031B4 and 005033B8			
-005033B8	4		fields	946	gui	high	class 0079C6D8: fields			
-005033BC	40	4		946	gui	high	file 946: between 005033B8 and 005037C0			
-005033E4	60			946	gui	high	file 946: between 005033B8 and 005037C0			
-00503420	28			946	gui	high	file 946: between 005033B8 and 005037C0			
+00503398	32			946	gui	high	file 946: between 005031B4 and 005033B8	src/game/menus/label.cpp	label_steps	
+005033B8	4		fields	946	gui	high	class 0079C6D8: fields	src/game/menus/label.cpp		
+005033BC	40	4		946	gui	high	file 946: between 005033B8 and 005037C0	src/game/menus/label.cpp	label_steps	
+005033E4	60			946	gui	high	file 946: between 005033B8 and 005037C0	src/game/menus/label.cpp	label_steps	
+00503420	28			946	gui	high	file 946: between 005033B8 and 005037C0	src/game/menus/label.cpp	label_steps	
 0050343C	168	4		946	gui	high	file 946: between 005033B8 and 005037C0	src/game/text/label_layout.cpp	label_requests label_requests_real	
-005034E4	48			946	gui	high	file 946: between 005033B8 and 005037C0			
-00503514	16			946	gui	high	file 946: between 005033B8 and 005037C0			
+005034E4	48			946	gui	high	file 946: between 005033B8 and 005037C0	src/game/menus/label.cpp	label_steps	
+00503514	16			946	gui	high	file 946: between 005033B8 and 005037C0	src/game/menus/label.cpp	label_steps	
 00503524	668	20		946	gui	high	file 946: between 005033B8 and 005037C0	src/game/text/label_layout.cpp	label_requests label_requests_real	
-005037C0	32			946	gui	high	class 0079C6D8: vtable			
-005037E0	148	4		946	gui	high	class 0079C6D8: vtable			
-00503874	84			946	gui	high	class 0079C6D8: vtable			
-005038C8	88	4		946	gui	high	file 946: between 00503874 and 00503D10			
-00503920	260	32		946	gui	high	file 946: between 00503874 and 00503D10			
+005037C0	32			946	gui	high	class 0079C6D8: vtable	src/game/menus/label.cpp	label_steps	
+005037E0	148	4		946	gui	high	class 0079C6D8: vtable	src/game/menus/label.cpp	label_steps	
+00503874	84			946	gui	high	class 0079C6D8: vtable	src/game/menus/label.cpp	label_steps	
+005038C8	88	4		946	gui	high	file 946: between 00503874 and 00503D10	src/game/menus/label.cpp	label_steps	
+00503920	260	32		946	gui	high	file 946: between 00503874 and 00503D10	src/game/menus/label.cpp	label_steps	
 00503A24	32			946	gui	high	file 946: between 00503874 and 00503D10			00503A44
-00503A44	88			946	gui	high	file 946: between 00503874 and 00503D10			
-00503A9C	628	16		946	gui	high	file 946: between 00503874 and 00503D10			
-00503D10	32			946	gui	high	class 0079C6D8: vtable			
-00503D30	160	12		946	gui	high	class 0079C6D8: sets its vtable			
-00503DD0	164	8		946	gui	high	class 0079C6D8: vtable			
+00503A44	88			946	gui	high	file 946: between 00503874 and 00503D10	src/game/menus/label.cpp	label_steps	
+00503A9C	628	16		946	gui	high	file 946: between 00503874 and 00503D10	src/game/menus/label.cpp	label_steps	
+00503D10	32			946	gui	high	class 0079C6D8: vtable	src/game/menus/label.cpp	label_steps	
+00503D30	160	12		946	gui	high	class 0079C6D8: sets its vtable	src/game/menus/label.cpp	label_steps	
+00503DD0	164	8		946	gui	high	class 0079C6D8: vtable	src/game/menus/label.cpp	label_steps	
 00503E74	192	16			gui	likely	related code 1.00, strength 3.5: neighbors, callers			
 00503F34	212	16		941	gui	high	class 0079C310: vtable			
 00504008	140	16		941	gui	high	class 0079C310: vtable			

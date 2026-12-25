@@ -45,4 +45,6 @@ class Fonts {
     std::array<std::unordered_map<std::string, Loaded>, kStages> loaded_;    // +0x88, by file
 };
 
+extern Fonts* g_fonts;   // the menus' manager's
+
 }  // namespace msr::text

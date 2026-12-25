@@ -44,7 +44,7 @@ that form a byte 1 and the byte after it are one kana (0x19157C).
 
 **In a label's text** a key goes from `#` to the next `#`, or to the end (0x503A9C). Both marks go. Keys in the files
 are written without the mark. Replaced text isn't looked through again. A label has a switch for this (+0x181).
-`Texts::with_keys` is the replacing. The widget, `CLabel`, isn't ported; how it lays its text out is, under "Labels".
+`Texts::with_keys` is the replacing. The widget, `CLabel`, is in docs/menus.md, "Labels"; how it lays its text out is under "Labels" here.
 
 ## Fonts
 
