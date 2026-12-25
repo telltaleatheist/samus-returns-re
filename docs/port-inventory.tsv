@@ -2349,7 +2349,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00164094	220	12			world	weak	related code 0.71, strength 1.8: callers			
 00164170	900	28			world	weak	related code 0.61, strength 1.8: callers			
 001644F4	356	32			graphics-engine	high	read: reads a level's environment visuals			
-00164658	88				unknown	none	no evidence	src/game/world/level_loading_steps.cpp enter_surroundings	title_in_play	
+00164658	88				unknown	none	no evidence	src/game/world/level_loading_steps.cpp choose_look	title_in_play	
 001646B0	204	4			world	weak	related code 0.67, strength 1.5: callers			
 0016477C	84				world	weak	related code 0.69, strength 1.5: callers			
 001647D0	660				unknown	none	no evidence			
@@ -3127,7 +3127,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0019DBC0	44				unknown	none	no evidence	src/game/camera/boundary_camera.cpp	boundary_camera boundary_camera_looked_for boundary_camera_real	
 0019DBEC	72	4			world	weak	related code 0.76, strength 2.2: neighbors, callers	src/game/world/sub_areas.cpp	sub_areas sub_areas_real	
 0019DC34	448	36			world	likely	called only by 001761BC and what it calls			
-0019DDF4	128				world	weak	related code 0.76, strength 2.9: neighbors, callers			
+0019DDF4	128				world	weak	related code 0.76, strength 2.9: neighbors, callers	src/game/script/camera_functions.cpp set_entity_action	title_in_play	
 0019DE74	48	4			world	likely	related code 0.91, strength 2.0: callers, neighbors			
 0019DEA4	100				unknown	none	no evidence	src/game/world/collision_component.cpp	movements movements_real level_real	
 0019DF08	76				unknown	none	no evidence			
@@ -3318,7 +3318,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A96F4	12	4	returns constant	908	engine	high	file 908: reads its variable 0079ABD4			
 001A9700	12	4	returns constant	704	collision	high	file 704: reads its variable 00790778			
 001A970C	12	4	returns constant	915	enemies	high	file 915: reads its variable 0079AFC0			
-001A9718	256	4			unknown	none	no evidence	src/game/world/level_loading_steps.cpp enter_surroundings	title_in_play	
+001A9718	256	4			unknown	none	no evidence	src/game/world/level_loading_steps.cpp choose_look	title_in_play	
 001A9818	544	12			unknown	none	no evidence			
 001A9A38	136	8			graphics-engine	weak	related code 0.82, strength 1.5: callers	src/game/graphics/surroundings.cpp	surroundings_apply_001D092C	
 001A9AC0	112	4			graphics-engine	weak	related code 0.86, strength 1.5: callers	src/game/graphics/surroundings.cpp	surroundings_apply_001D092C	
@@ -4163,7 +4163,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E1ED0	104				unknown	none	no evidence			
 001E1F38	16				unknown	none	no evidence	src/game/world/entity.cpp use_class	entities entities_real	
 001E1F48	176	8			unknown	none	no evidence	src/game/world/aim_component.cpp hold	samus_aims_freely samus_aims_freely_in_first_level	
-001E1FF8	168	8			unknown	none	no evidence			
+001E1FF8	168	8			unknown	none	no evidence	src/game/world/animation_component.cpp CAnimationComponent::play	actions	
 001E20A0	416	16			engine	weak	related code 0.86, strength 1.5: callers	src/game/world/actor_class.cpp CCharClassComponent::read	actor_files, actor_files_real	
 001E2240	256	16			world	weak	related code 0.74, strength 2.3: callers, callees			
 001E2340	32				unknown	none	no evidence			
@@ -5321,7 +5321,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0022B68C	132	4			lua	high	in the script function table 006C7E18			
 0022B710	124	12			lua	high	in the script function table 006C6BE8			
 0022B78C	88	8			lua	high	in the script function table 006C6BE8			
-0022B7E4	136	12			lua	high	in the script function table 006C6BE8			
+0022B7E4	136	12			lua	high	in the script function table 006C6BE8	src/game/script/camera_functions.cpp	title_in_play	
 0022B86C	24	4			lua	high	in the script function table 006C6BE8			
 0022B884	68	8			lua	high	in the script function table 006C6BE8			
 0022B8C8	192	16			lua	high	in the script function table 006C6BE8			
@@ -5411,7 +5411,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0022E2EC	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0022E2F4	128	8			lua	high	in the script function table 006C6BE8			
 0022E374	296	20			lua	high	in the script function table 006C6BE8			
-0022E49C	480	28			lua	high	in the script function table 006C6BE8			
+0022E49C	480	28			lua	high	in the script function table 006C6BE8	src/game/script/camera_functions.cpp	title_in_play	
 0022E67C	120	16			lua	high	in the script function table 006C6BE8			
 0022E6F4	132	8			lua	high	in the script function table 006C6BE8			
 0022E778	180	16			lua	high	in the script function table 006C6BE8			
@@ -5788,7 +5788,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00240DC4	64	4		677	lua	high	in the script function table 006C6BE8			
 00240E04	348	16		677	lua	high	in the script function table 006C6BE8			
 00240F60	5452	1112		677	lua	high	in the script function table 006C6BE8			
-002424AC	152	8		677	lua	high	in the script function table 006C6BE8			
+002424AC	152	8		677	lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp	title_in_play	
 00242544	68	12		677	lua	high	in the script function table 006C6BE8			
 00242588	132	8		677	lua	high	in the script function table 006C6BE8			
 0024260C	452	16		677	lua	high	in the script function table 006C6B3C	src/game/script/blackboard_functions.cpp reset_with_exception_list	script_calls	
@@ -15634,7 +15634,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004C5624	4		fields	818	gui	high	class 00795B34: fields			
 004C5628	1296	88		818	gui	high	file 818: between 004C5624 and 004C5EE8			
 004C5B38	204			818	gui	high	file 818: between 004C5624 and 004C5EE8	src/game/menus/main_menu_file_screen.cpp	menu_scripts_of_the_dump	
-004C5C04	740	88		818	gui	high	file 818: between 004C5624 and 004C5EE8			
+004C5C04	740	88		818	gui	high	file 818: between 004C5624 and 004C5EE8	src/game/menus/main_menu_calls.cpp play_menu_camera	title_in_play menu_scripts_of_the_dump	
 004C5EE8	5220	120		818	gui	high	file 818: reads its variable 00795EF0	src/game/menus/main_menu_files.cpp	menu_scripts_of_the_dump	
 004C734C	584	24		818	gui	high	file 818: between 004C5EE8 and 004C7594			
 004C7594	172	20		818	gui	high	file 818: reads its variable 00755A38			

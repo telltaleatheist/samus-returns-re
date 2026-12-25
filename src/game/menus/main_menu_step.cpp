@@ -188,8 +188,8 @@ void CLowerScreenMenu::step_models(float seconds) {
     StringId next(any_animation());
     while (next == m_animation) next = StringId(any_animation());
     m_animation = next;
-    animate_model("LE_Samus", next);
-    animate_model("LE_Ship", next);
+    animate_model("LE_Samus", next, false);
+    animate_model("LE_Ship", next, false);
 }
 
 void CLowerScreenMenu::step(float seconds) {

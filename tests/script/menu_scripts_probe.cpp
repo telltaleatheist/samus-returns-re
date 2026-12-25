@@ -16,6 +16,7 @@
 #include "game/engine/game_clock.h"
 #include "game/engine/game_modes.h"
 #include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
 #include "game/graphics/drawer.h"
 #include "game/graphics/frame_drawing.h"
 #include "game/input/input_devices.h"
@@ -38,6 +39,8 @@
 #include "game/script/script_host.h"
 #include "game/text/fonts.h"
 #include "game/text/texts.h"
+#include "game/world/entity.h"
+#include "game/world/entity_lists.h"
 #include "game/world/husks.h"
 
 using namespace msr;
@@ -449,7 +452,11 @@ int main() {
     crt::set_game_float_mode();
     build_classes();
     lua::hooks.print = [](const char* text) { std::printf("%s", text); };
-    on_menu_call = [](uint32_t function, const std::string& with) { std::printf("call %x %s\n", function, with.c_str()); };
+    on_menu_call = [](uint32_t function, const std::string& with) {
+        std::printf("call %x %s\n", function, with.c_str());
+        CEntity* const seen_through = function == 0x4C5C04 ? game_entities().camera() : nullptr;
+        if (seen_through) seen_through->ways[static_cast<size_t>(Way::kCamera)] = nullptr;   // the original's side has no camera, and nothing here reads its files
+    };
     script::on_report = [](const script::Report& report) {
         if (report.kind == script::Report::kLoadFailed && !report.detail.empty())
             std::printf("load error: %s\n", report.detail.c_str());

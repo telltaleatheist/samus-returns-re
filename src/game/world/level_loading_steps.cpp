@@ -309,15 +309,17 @@ void set_input_on() { g_input_devices->set_enabled(true); }
 
 // --- entering a sub-area (sub_areas.h) ---
 
-// The look: 0x00164658 and 0x001A9718, which gives the first one for a name that isn't there.
+// With 0x001A9718, which gives the first one for a name that isn't there.
+void choose_look(const StringId& look, bool again, bool at_once) {
+    if (!g_surroundings || (g_surroundings->m_name == look && !again) || !level || !level->looks.size()) return;
+    const SurroundingsPreset* its = level->looks.begin();
+    while (its != level->looks.end() && !(its->m_name == look)) ++its;
+    g_surroundings->apply(its != level->looks.end() ? its : level->looks.begin(), at_once);
+}
+
 void enter_surroundings(const SubAreaState& state, bool at_once) {
     const SubAreaSetup* const setup = state.setup();
-    const StringId look = setup ? setup->m_look : StringId();
-    if (g_surroundings && !(g_surroundings->m_name == look) && level->looks.size()) {
-        const SurroundingsPreset* its = level->looks.begin();
-        while (its != level->looks.end() && !(its->m_name == look)) ++its;
-        g_surroundings->apply(its != level->looks.end() ? its : level->looks.begin(), at_once);
-    }
+    choose_look(setup ? setup->m_look : StringId(), false, at_once);
     leave_out("a sub-area's sounds and music (0x0016477C, 0x001646B0)");
 }
 

@@ -20,10 +20,15 @@
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/file/pack_manager.h"
+#include "game/graphics/animation_tree.h"
+#include "game/graphics/animation_nodes.h"
 #include "game/graphics/camera_animation.h"
+#include "game/menus/main_menu_calls.h"
 #include "game/reflection/class.h"
 #include "game/script/report.h"
 #include "game/tunables/balance_file.h"
+#include "game/world/actor_actions.h"
+#include "game/world/animation_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/level_loading_steps.h"
 #include "game/world/level_shapes.h"
@@ -96,6 +101,26 @@ bool say_players() {
     return right == 3;
 }
 
+// The title: seen as its file says, Samus, her ship and the planet in the action that a script gives them, the baby not there.
+bool title_is_right(const CAnimatedCameraCtrl* mover) {
+    const std::string file = mover ? mover->m_file.c_str() : "";
+    const float factor = mover ? mover->m_enter_factor : 0;             // the menu gives 10; the room's own script plays the same file with 4
+    std::printf("  seen through %s, factor %g\n", file.c_str(), double(factor));
+    bool right = file == kOutsideCamera.file && factor == kOutsideCamera.into_factor;
+    for (const char* const name : {"LE_Samus", "LE_Ship", "LE_Planet"}) {
+        const CEntity* const one = game_entities().find(StringId(name));
+        const CAnimationComponent* const part = one ? animation_of(*one) : nullptr;
+        const Action* action = nullptr;
+        for (const CAnimatedNode* const node : part && part->m_tree ? part->m_tree->m_animated : std::vector<CAnimatedNode*>{})
+            if (node->m_runs && node->m_playing.m28) action = node->m_playing.m28;
+        std::printf("  %s: %s\n", name, action ? action->name.c_str() : "no action");
+        right = right && action && one->on;
+    }
+    const CEntity* const baby = game_entities().find(StringId("LE_Baby"));
+    std::printf("  LE_Baby is %s\n", baby && baby->on ? "there" : "not there");
+    return right && baby && !baby->on;
+}
+
 void at_step(uint32_t frame) {
     GameObject& game = *g_game;
     if (!level.empty() && frame == kAsk) {
@@ -130,6 +155,7 @@ void at_step(uint32_t frame) {
         if (moved) std::printf("  %.2f of %.2f seconds\n", double(mover->m_file_time), double(mover->m_animation->m_seconds));
         passed = stopped ? !game_entities().m_scenario : level.empty() ? is.made == 4 && is.in_play == 4 && is.stepped == 4 && is.parts_on_time && moved : is.in_play > 0;
         passed = passed && there;
+        if (level.empty()) passed = title_is_right(mover) && passed;
         if (with_player) {
             passed = say_players() && there;
             unload_players();                   // as the end of the run does

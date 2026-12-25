@@ -29,6 +29,13 @@ int play_camera_animation(lua_State* L) {
     return 0;
 }
 
+int set_current_environment_preset(lua_State* L) {
+    const char* look = nullptr;
+    bool again = false;
+    if (read_arguments(L, "s|b", &look, &again)) game::choose_look(StringId(look), again, false);
+    return 0;
+}
+
 // FIX (A): the original makes the sub-areas when a script asks before there are any, here and in the next. docs/fixes.md
 int set_collision_camera_locked(lua_State* L) {
     const char* shape = nullptr;

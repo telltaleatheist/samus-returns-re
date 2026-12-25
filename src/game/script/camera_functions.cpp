@@ -3,6 +3,8 @@
 #include "game/engine/game_steps.h"
 #include "game/script/arguments.h"
 #include "game/script/native_functions.h"
+#include "game/world/actor_actions.h"
+#include "game/world/animation_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/scenario.h"
@@ -16,6 +18,33 @@ int entity(lua_State* L) {
     if (!its) return 0;
     push_object(L, *its);
     return 1;
+}
+
+// From that share of the action's length on, 0 to 1, by the first half of its body that has it. That it has one at all: 0x0019DDF4.
+int set_entity_action(lua_State* L) {
+    const char *name = nullptr, *action = nullptr;
+    float share = 0;
+    if (!read_arguments(L, "ssf", &name, &action, &share)) return 0;
+    const game::CEntity* const its = game::game_entities().find(StringId(name), game::EntityLists::kAsScripts);
+    game::CAnimationComponent* const part = its ? game::animation_of(*its) : nullptr;
+    if (!part || !part->m_actions) return 0;
+    const game::Action* first = nullptr;
+    for (const auto* half = part->m_actions->sets.first(); half && !first; half = half->next)
+        if (half->value) first = half->value->find(StringId(action), 0);
+    if (!first) return 0;
+    part->play(StringId(action), 0, 1);
+    if (share > 0) part->set_time(static_cast<float>(int32_t(first->frames)) * (share < 1.0f ? share : 1.0f) * 0x1.111112p-5f, true);   // a 30th
+    return 0;
+}
+
+// The original gives back 1 for one that isn't there, without a value of its own on the stack: the script gets the name.
+int disable_entity(lua_State* L) {
+    const char* name = nullptr;
+    if (!read_arguments(L, "s", &name)) return 0;
+    game::CEntity* const its = game::game_entities().find(StringId(name), game::EntityLists::kAsScripts);
+    if (!its) return 1;
+    its->turn(false);
+    return 0;
 }
 
 int create_logic_camera(lua_State* L) {

@@ -268,9 +268,10 @@ cartridge's 19 (`surroundings_files.py`).
 
 **Not ported:**
 
-- who picks a preset, and the level's loading of them (0x1644F4, which would call our reader). Until then nothing is applied, and the picture has the values the object is made with;
+- what picks a preset for the boss of file 738;
 - the light that follows the player: its step (0x120964), its colors (0x1355BC, 0x1A9B68) and its range (0x1357C4, 0x1A9E1C). `step_player_light`, `color_player_light` and `set_player_light_range` have its place and do nothing;
-- **bloom**: its color is kept (`m_bloom`) and not used. The effect that takes `PP_BLOOM_COLOR_FACTOR` is one of those the world's drawer has at +0xCC (told through 0x590788); ours has none of them.
+- **bloom**: its color is kept (`m_bloom`) and not used. The effect that takes `PP_BLOOM_COLOR_FACTOR` is one of those the world's drawer has at +0xCC (told through 0x590788); ours has none of them. It isn't faint: at the title
+  the original draws the finished picture once more with a picture of 32 by 64 added to it, twice as strong, in a color. That makes the planet bright green. Seen in the emulator, in the commands of one frame.
 
 ## The lights
 

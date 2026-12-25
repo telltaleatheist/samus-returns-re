@@ -72,7 +72,7 @@ void CLowerScreenMenu::enter_title() {
     script::call("msemessage.SetTextVersionEnabled", {true});
     choose_menu_music(true, true);
     play_menu_camera(kOutsideCamera);
-    animate_model("LE_Baby", StringId("relaxout"));
+    animate_model("LE_Baby", StringId("relaxout"), true, true);
     m_animation_seconds = FLT_MAX;
     mFC2 = false;
     mFC4 = 0;

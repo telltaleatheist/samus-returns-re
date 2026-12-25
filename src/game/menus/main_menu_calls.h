@@ -1,5 +1,5 @@
-// What the main menu calls that isn't ported yet: each does nothing, or as little as the menu can't do without, and moves to
-// its own file when it is. What a player misses by each: docs/menus.md, "What the title still misses".
+// What the main menu asks of the rest of the game: the scene behind it, and what isn't ported yet, which does nothing, or as little as the
+// menu can't do without. What a player misses by that: docs/menus.md, "What the title still misses".
 #pragma once
 #include <cstdint>
 #include <string>
@@ -31,11 +31,12 @@ struct MenuCamera {
 constexpr MenuCamera kOutsideCamera{"actors/props/menu_samus/cameras/exterior.bccam", "", 10, 0, true, true};   // of 0x00755A8C
 constexpr MenuCamera kEnterCamera{"actors/props/menu_samus/cameras/enter.bccam", "s010_cockpit.PlayInteriorCameraAnimation", 10, 0, false, true};   // of 0x00755A90
 constexpr MenuCamera kZoomCamera{"actors/props/menu_samus/cameras/zoom.bccam", "", 1, 1, false, false};         // of 0x00755A94
-void play_menu_camera(const MenuCamera& camera);     // 0x004C5C04
-void animate_model(const char* entity, const StringId& animation);   // 0x001C5E0C finds the entity, 0x001E1FF8
-void switch_model(const char* entity, bool on);       // 0x001B9B64, on what 0x001C5E0C finds
+void play_menu_camera(const MenuCamera& camera);     // @ 0x004C5C04
+// An action of one of the models behind the menu, over in its own time. `again`: also when it is the one at play. Inline where it is asked for.
+void animate_model(const char* entity, const StringId& animation, bool again = true, bool only_in_play = false);
+void switch_model(const char* entity, bool on);       // there or not. Inline in 0x004CBA04
 
-// Told of each of the calls above that has nothing to do yet but is known in full: a test compares them.
+// Told of each of the calls above that is known in full, whether or not it does something yet: a test compares them.
 inline void (*on_menu_call)(uint32_t function, const std::string& with) = nullptr;
 
 // An object at 0x006B37C4 that only the amiibo reader's part of the menu was seen to use. What it is isn't checked.

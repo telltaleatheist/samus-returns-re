@@ -28,6 +28,7 @@ int call_at_slow_motion_end_with(lua_State* L);   // @ 0x0024296C
 
 int add_camera_fx_preset(lua_State* L);              // @ 0x002311F4
 int play_camera_animation(lua_State* L);             // @ 0x00235E30
+int set_current_environment_preset(lua_State* L);             // @ 0x002424AC
 int set_collision_camera_locked(lua_State* L);                // @ 0x0023EC88
 int set_collision_camera_transition_override(lua_State* L);   // @ 0x002454BC
 int add_husk(lua_State* L);                          // @ 0x00222750
@@ -37,6 +38,8 @@ int add_blackboard_package(lua_State* L);            // @ 0x0022EB64
 int set_default_blackboard_package(lua_State* L);    // @ 0x0023D844
 
 int entity(lua_State* L);                            // @ 0x00224C84
+int set_entity_action(lua_State* L);                 // @ 0x0022E49C
+int disable_entity(lua_State* L);                    // @ 0x0022B7E4
 int create_logic_camera(lua_State* L);               // @ 0x00231E6C
 int delete_logic_camera(lua_State* L);               // @ 0x00231FA4
 int exists_logic_camera(lua_State* L);               // @ 0x0023209C

@@ -767,6 +767,16 @@ another file is chosen (0x4AA400), one is accepted (0x4CB9E0, 0x4CBA04), and B l
 - **The lower buttons** (0x4D0E28) take a quarter of a second to their colors. A pressed one flashes first. As the screen comes, the ones to copy and to erase have the "on" colors.
 - **The corners of the upper bar** (0x4E1D30) move apart for a wide title: from 0.3125 to 0.625 of the screen's width.
 
+### The scene behind the menu
+
+The room `s010_cockpit` is loaded like any level ([level-loading.md](level-loading.md)). Its own script starts "relax" for Samus, her ship and the planet (`SetEntityAction`), and takes the baby away (`DisableEntity`). Without
+"relax" the planet stands in its model's own place, far off and small. The menu asks for the rest (`main_menu_calls.cpp`):
+
+- **The view** (0x4C5C04) is a camera's file with 18 options, the same each time but for five: how fast it goes there, whether it is there at once, whether it goes round, and the script's function at its end. `exterior.bccam` at the title,
+  `enter.bccam` as a file is accepted, whose end calls the script for the view inside, and `zoom.bccam`. The room's script plays `exterior.bccam` too, a little before.
+- **Actions** (0x1E1FF8) of the baby at the title, as the file screen is left and as a file is accepted; and every 16 to 20 seconds one of four for Samus and her ship, never the same twice in a row.
+- **The baby is there** (0x1B9B64) from the moment a file is accepted, if that game was completed.
+
 ### What the title still misses
 
 The calls below are in ours as functions that do nothing (`main_menu_calls.h`, `game_steps.h`). What a player misses by each:
@@ -778,9 +788,6 @@ The calls below are in ours as functions that do nothing (`main_menu_calls.h`, `
 | 0x4C1570 | 464 | the title's music, and that of the file screen when it isn't come to from the title |
 | 0x51D388 | 172 | a setting of the sound player, with 5 and 1; what is heard of it: not checked |
 | 0x26C724 | 1,584 | the camera "MainCamera", through which the scene behind the title is seen |
-| 0x4C5C04 | 740 | the place that camera has at the title (`exterior.bccam`) |
-| 0x1C5E0C, 0x1E1FF8 | 424, 168 | the animations of the models behind the menu: at the title, as the file screen is left and as a file is accepted, the baby's |
-| 0x1B9B64 | 192 | as a file is accepted: something of the baby's model is switched by whether that game is completed; what: not checked |
 | the scenario asked for (0x143918, then 0x116450) | 2,144 and what it calls | the room and the models behind the title (`s010_cockpit` of `c50_gui`). It is asked for, but nothing loads it |
 | 0x1AE62C, 0x18F934 | 16, 48 | nothing seen at the title. The lower screen's menu is given the game's blackboard (what for: not checked), which is then locked until the scenario has loaded. Ours doesn't lock it, as nothing would open it again |
 | 0x26E958 | 216 | the saved profile (its files are "game" and "pkprfl"); what is in it: not checked |
@@ -816,7 +823,7 @@ is new. Most screens after the files use them.
   textures: the left eye's, the right eye's, and one for both. The page before's are freed as the next one's are asked for, the last ones as the state is left (0x4C76E4).
 - **The small sign that A leads on** stands below the text, halfway to the label's end, while a page rests, and comes and goes three times in two seconds (0x4CA3A8).
 - **From the last page to the game** (0x4DBE48) it takes three quarters of a second: text, picture and circle go in the first half second or so, then the logo's background comes.
-- **The calls for the music, the camera and the baby's model** (0x4C1570, 0x4C5C04, 0x1E1FF8, 0x1B9B64, 0x1B5CB0) do nothing in ours, but the test compares that they are made, in order, and with what (`on_menu_call`).
+- **The calls for the music** (0x4C1570, 0x1B5CB0) do nothing in ours, and those for the scene behind the menu (0x4C5C04, 0x1E1FF8, 0x1B9B64) do nothing in this test, which has none. It compares that they are made, in order, and with what (`on_menu_call`).
 
 The sizes are in bytes; each state's functions are enter, leave, step, the two changes, B, A and the rows.
 

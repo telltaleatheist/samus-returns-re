@@ -309,7 +309,7 @@ void CLowerScreenMenu::leave_file_screen() {
     for (uint32_t i = 0; i < 3; ++i) place_slot(m_slots[i], i, kSlotAcross);
     if (m_next_state != 12) paint(m_samus_icon.get(), {1, 1, 1, 1});
     g_menus->set_focus(m_composition.get(), false);
-    animate_model("LE_Baby", StringId("enter"));   // of 0x00755A98, 0x00755AA8
+    animate_model("LE_Baby", StringId("enter"), true, true);   // of 0x00755A98, 0x00755AA8
     m_animation_seconds = (16.0f + float(uint32_t(crt::random()) & 0x7FFF) * 0x1.0002p-15f * 4.0f) * 0.5f;
 }
 

@@ -252,6 +252,8 @@ List<StringId> actor_files_of(const SubAreaState& state, const ScenarioEntities*
 List<StringId> packs_of(const SubAreaState& state, const data::PackSets& sets);               // @ 0x00181F38
 
 // What entering one does to the level; level_loading_steps.cpp. The ones that give back a bool are to be called until it is true.
+// The level's look of that name, or its first; one that is there already only `again`. @ 0x00164658, without the hold that a script can put on it
+void choose_look(const StringId& look, bool again, bool at_once);
 void enter_surroundings(const SubAreaState& state, bool at_once);   // 0x0015E3BC: the look, the sounds and the music
 bool camera_plays_file();                                    // in 0x00145920: then no files come or go for a sub-area
 bool plan_sub_area_files(SubAreas& all, const SubAreaState& to);    // true: something comes or goes
