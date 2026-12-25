@@ -5,7 +5,7 @@ the game's code. Sizes are in KB of the original code; the total is the whole te
 
 | Subsystem | Functions | KB | high | likely | weak | inline data | ported | Share |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| gui | 2,083 | 1009 | 847 | 107 | 54 | 73 | 104 | 17.1% |
+| gui | 2,083 | 1009 | 847 | 107 | 54 | 73 | 153 | 17.1% |
 | enemies | 4,369 | 834 | 756 | 44 | 34 | 111 | 28 | 14.1% |
 | bosses | 3,822 | 731 | 692 | 13 | 25 | 103 | 25 | 12.4% |
 | samus | 1,999 | 601 | 533 | 26 | 42 | 78 | 80 | 10.2% |
@@ -18,7 +18,7 @@ the game's code. Sizes are in KB of the original code; the total is the whole te
 | game-sound | 181 | 48 | 36 | 5 | 7 | 3 | 3 | 0.8% |
 | crt | 29 | 7 | 7 | 0 | 0 | 1 | 0 | 0.1% |
 | unknown | 3,515 | 729 | 0 | 0 | 0 | 28 | 138 | 12.3% |
-| **total** | 23,036 | 5906 | 4232 | 528 | 418 | 564 | 655 | 100% |
+| **total** | 23,036 | 5906 | 4232 | 528 | 418 | 564 | 705 | 100% |
 
 Unknown means that no evidence below reached the function. 44 KB of it is the initializers of 127 source files that
 nothing names. Treat a weak label as a hint: about a third of them are wrong.

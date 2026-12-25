@@ -47,18 +47,6 @@ for address, does in OUTSIDE.items():
     uc.hook_add(sc.UC_HOOK_CODE, sc.at_call, begin=address, end=address)
 
 
-def leave_out(start, end, does):
-    """Goes on at `end` once it comes to `start`: what is between isn't ported."""
-    def skip(*_):
-        does()
-        uc.reg_write(sc.PC, end)
-    uc.hook_add(sc.UC_HOOK_CODE, skip, begin=start, end=start)
-
-
-# Of 0x4B2FA0, which makes the main menu's parts: the handlers and lists at its end.
-leave_out(0x4BDA30, 0x4BF34C, lambda: None)
-
-
 TOUCH = allocate(0x20)
 
 
@@ -136,6 +124,21 @@ PARTS = (*range(0x15C, 0x174, 4), 0x2A4, 0x2A8, 0x2AC, 0x2B0, 0x3E4, 0x3E8, *ran
 BUTTONS, BIG_BUTTONS = (0x174, 0x20C, 0x2B4, 0x34C, 0x3EC, 0x484, 0x52C, 0x5C4, 0xD78, 0xE10, 0xEB0), range(0x670, 0x820, 0x6C)
 
 
+def handlers(widget, menu):
+    """A widget's handlers of each kind, the newest first: its kind, its phases, whether it has a condition, and what it calls."""
+    text, kind_at = "", allocate(4)
+    for kind in range(41):
+        put(kind_at, kind)
+        of_kind = call(0x1E3B1C, widget + 0x88, kind_at, 0)
+        node = word(of_kind + 8) if of_kind else 0
+        while node:
+            handler, phases, condition = (word(word(node) + o) for o in (0, 4, 8))
+            of_menu = word(handler) == 0x6E5518 and word(handler + 0xC) == menu
+            text += f" {kind} {phases} {int(condition != 0)} {f'{word(handler + 4):x}' if of_menu else 'other'}"
+            node = word(node + 4)
+    return text
+
+
 def parts():
     menu = word(word(MODE + 0x5C) + 8)
 
@@ -160,13 +163,23 @@ def parts():
         for o in range(0x94, 0xF4, 4):
             out.append(f"part {name_of(word(word(at + o) + 8) if word(at + o) else 0)}\n")
         out.append(f"quarter {word(at + 0xF4):08x}\n")
-    slots, count = word(menu + 0xFE4), word(menu + 0xFE8)
-    for at in range(slots, slots + 0x158 * count, 0x158):
+    slots, slot_count = word(menu + 0xFE4), word(menu + 0xFE8)
+    for at in range(slots, slots + 0x158 * slot_count, 0x158):
         out.append(f"slot {name_of(word(at))} {name_of(word(at + 4))} {words(at + 8, 17)}" + "".join(f" {words(word(at + o), 4)}" for o in range(0x4C, 0x78, 4))
                    + f" {text_at(word(word(at + 0x78)))} {text_at(word(word(at + 0x7C)))} {words(at + 0x94, 10)} {word(at + 0x154):08x}"
                    + "".join(f" '{text_at(word(at + o))}'" for o in (0x80, 0xBC, 0xD0, 0xE4)) + "\n")
         for o in range(0xF8, 0x154, 4):
             out.append(f"part {name_of(word(word(at + o) + 8) if word(at + o) else 0)}\n")
+    for at in range(menu + 0x1000, menu + 0x1300, 0x20):
+        flags = uc.mem_read(at + 0x14, 0x1D - 0x14)
+        out.append(f"message {flags[0]} {flags[1]} {word(at + 0x18)} {flags[8]} '{text_at(word(at))}'\n")
+    states, count = word(menu + 0xFCC), word(menu + 0xFD0)
+    for at in range(states, states + 0x58 * count, 0x58):   # each a member function: its address, and what is added to the menu
+        out.append(f"state {' '.join(f'{word(at + o):x}' + '+' * word(at + o + 4) for o in range(0, 0x58, 8))}\n")
+    touched = [word(menu + o) for o in (*BUTTONS, *BIG_BUTTONS)] + [word(at + 4) for at in range(slots, slots + 0x158 * slot_count, 0x158)] + \
+              [word(word(menu + o) + 8) if word(menu + o) else 0 for o in (0x8A8, 0x3E8)]
+    for widget in touched:
+        out.append(f"handlers {name_of(widget)}{handlers(widget, menu) if widget else ''}\n")
     node, names = word(word(MENUS) + 0x230 + 8), []
     while node:
         names.append(name_of(word(node)))

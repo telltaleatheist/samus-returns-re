@@ -15584,13 +15584,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004B277C	800	24		818	gui	high	file 818: reads its variable 00795C64			
 004B2A9C	164	20		818	gui	high	file 818: reads its variable 00755A38			
 004B2B40	1120	16		818	gui	high	file 818: between 004B2A9C and 004B2FA0			
-004B2FA0	50128	4524		818	gui	high	class 00795B34: vtable			
+004B2FA0	50128	4524		818	gui	high	class 00795B34: vtable	src/game/menus/main_menu_parts.cpp	menu_scripts_of_the_dump	
 004BF370	144				gui	likely	related code 1.00, strength 3.0: vtable, neighbors			
 004BF400	16				gui	likely	related code 1.00, strength 3.5: vtable, neighbors			004BF410
 004BF410	464	24		818	gui	high	file 818: reads its variable 00755A58			
 004BF5E0	756	56		818	gui	high	file 818: reads its variable 007960A8			
 004BF8D4	1176	52		818	gui	high	file 818: between 004BF5E0 and 004BFD98			
-004BFD6C	44			818	gui	high	file 818: between 004BF5E0 and 004BFD98			
+004BFD6C	44			818	gui	high	file 818: between 004BF5E0 and 004BFD98	src/game/menus/main_menu.h	menu_scripts_of_the_dump	
 004BFD98	340	40		818	gui	high	file 818: reads its variable 00796990			
 004BFEEC	196	12		818	gui	high	file 818: reads its variable 007972A0			
 004BFFB0	8			818	gui	high	file 818: between 004BFEEC and 004BFFB8			
@@ -22590,7 +22590,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006ACFF0	44				gui	weak	related code 1.00, strength 1.5: neighbors			
 006AD01C	44				gui	weak	related code 1.00, strength 1.5: neighbors			
 006AD048	132	8			gui	likely	related code 1.00, strength 2.5: callers, shared data			
-006AD0CC	132	8			gui	likely	related code 1.00, strength 2.5: callers, neighbors			
+006AD0CC	132	8			gui	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/menus/main_menu_states.cpp	menu_scripts_of_the_dump	
 006AD150	8				gui	weak	related code 1.00, strength 1.0: neighbors			
 006AD158	48				unknown	none	no evidence			
 006AD188	88				unknown	none	no evidence			
@@ -22642,7 +22642,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006B05E4	280				gui	likely	related code 1.00, strength 3.2: callers	src/game/base/list.h		
 006B06FC	188				gui	likely	related code 0.96, strength 2.4: callers	src/game/base/list.h		
 006B07B8	240				gui	likely	related code 1.00, strength 2.6: callers, callees			
-006B08A8	304				gui	likely	related code 1.00, strength 3.0: neighbors, callers	src/game/base/list.h		
+006B08A8	304				gui	likely	related code 1.00, strength 3.0: neighbors, callers	src/game/base/list.h	menu_scripts_of_the_dump	
 006B09D8	320	4			gui	likely	related code 1.00, strength 3.3: callers, neighbors	src/game/base/list.h		
 006B0B18	280				gui	likely	related code 0.92, strength 3.1: callers	src/game/base/list.h		
 006B0C30	272				gui	likely	related code 0.88, strength 2.5: callers, neighbors	src/game/base/list.h	script_calls	

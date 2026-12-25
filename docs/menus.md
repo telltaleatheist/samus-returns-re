@@ -609,8 +609,8 @@ both processors. Fonts, pictures and keys were made up. **Not checked:** a first
 ## 12. How the main menu is made
 
 **Ported:** the root of it (`main_menu.cpp`: 0x2AE68C, 0x2AEE3C, and of the class its constructor, its destructor and what it does when it is
-entered and left), how code finds and makes a part (`menu_parts.cpp`), and of 0x4B2FA0 (`on_start`, `main_menu_parts.cpp`) both
-screens: 0x4B2FA0 to 0x4B373C and 0x4B44A8 to 0x4BDA30. The rest, the text records, the handlers and the constant records, is read and not ported.
+entered and left), how code finds and makes a part (`menu_parts.cpp`), and all of 0x4B2FA0 (`on_start`: `main_menu_parts.cpp`, and `main_menu_states.cpp` for
+the messages, the handlers and the states).
 
 - **The root** goes under the menus' root as the first child, on stage 1, and is then switched on. The widget that its script makes (+0x15C) is its child (added at
   0x4B3208). The root switches it on and off when it is entered and left, deletes it when it goes, and it gets the focus.
@@ -626,6 +626,16 @@ screens: 0x4B2FA0 to 0x4B373C and 0x4B44A8 to 0x4BDA30. The rest, the text recor
   (`gallery_quarter.cpp`, 0xF8 bytes each at +0x978), each with an image, a frame of eight pictures, and a padlock with two circles and two sets of lines. A quarter has three
   states (0x4B2008): nothing is seen, locked, and its image. What the first 0x94 bytes of a quarter hold isn't read yet.
 - **The large buttons' marks** start switched off. The original asks a byte of the record first that it never set (docs/fixes.md).
+- **The states** (+0xFCC) are a list of 50 records of 0x58 bytes, copied from constants at 0x6C6164: 11 member functions each, 241 different ones in all, 111,744 bytes. In
+  18 states all 11 are the common ones, which other states have too for what they don't need. None of the 241 is ported; ours holds their addresses in the original.
+  The menu's step (0x4E3B60) calls the third at rest, and the fourth or fifth while the state is about to change (+0x144; +0x145 and +0x146 say which). At the change it
+  calls the old state's second, then the new one's first; 0x4E40A0 can do the same at once.
+- **State 11 is where it starts** (0x4A92A0), and it goes on to **state 12, the title** (0x4AC268). That one switches on the logo, its flare and the copyright line, and its label
+  is "#GUI_MSG_PRESS_START" (0x4C228C). State 29 shows a message.
+- **The messages** (24 records of 0x20 bytes at +0x1000) are the texts state 29 can show, chosen by the number at +0xFA0: a text's key, whether the background's circle keeps its color as the message
+  comes and as it goes (0x4CC24C), and the state after it (0x4C21B8). Five have no text in the code. The byte at +0x1C goes on to +0x145 with the change of state.
+- **The handlers:** 18, all for a touch (event 25, at the widget itself): the four lower buttons, the four large ones, the three files' backgrounds, the intro's text and the large text, the
+  message's button, up and down, and the gallery's arrows. Each calls a member function of the menu (vtable 0x6E5518, 0x6AD01C). Those aren't ported, so in ours a touch does nothing.
 - **Not there yet:** the members that no ported code uses, 0x4A92A0, which sets most of them for the start, and the menu's own answers to the buttons and to touches
   (vtable 0x006E5248, +0x78 to +0xB8). In the original those stop the direction buttons at the root, so in ours the focus moves where the original's doesn't.
 
@@ -636,7 +646,7 @@ reached through the vtable of class 00795B34 comes from the inventory. There is 
 | from | bytes | calls | what it does |
 |---|---:|---:|---|
 | 0x4B2FA0 | 1,948 | 80 | five properties, the composition from its script (0x44A7FC), three sprites made in code |
-| 0x4B373C | 3,436 | 110 | 24 string records in the menu itself (+0x1000 on): a text key, two bytes, a number, a byte |
+| 0x4B373C | 3,436 | 110 | the 24 messages in the menu itself (+0x1000 on) |
 | 0x4B44A8 | 17,544 | 785 | 106 parts found by name (0x4F1108), checked for their class and kept; 13 button records among them |
 | 0x4B8930 | 5,868 | 222 | the upper screen: 14 parts made in code and put into their containers |
 | 0x4BA01C | 588 | 14 | a picture sheet's item with seven numbers (0x6BCCCC), and the gallery's bars (0x4DED74) |
@@ -645,7 +655,7 @@ reached through the vtable of class 00795B34 comes from the inventory. There is 
 | 0x4BB1F0 | 1,776 | 33 | three file slots, 0x158 bytes each, put into a growing list |
 | 0x4BB8E0 | 8,528 | 573 | the slots' parts: 72 found, each kept in its slot (0x17D308 gives slot n) |
 | 0x4BDA30 | 756 | 21 | 18 event handlers (0x6AD0CC) |
-| 0x4BDD24 | 5,708 | 103 | 50 records of 0x58 bytes copied from constants into a list (0x4BFD6C, 0x6B08A8) |
+| 0x4BDD24 | 5,708 | 103 | the 50 states, copied from constants into a list (0x4BFD6C, 0x6B08A8) |
 
 The borders are to the nearest call; the sum is the whole function.
 
@@ -666,7 +676,6 @@ addresses (Owen, 2026-12-24). What is in the game's files (pictures, texts, soun
 
 **Called and not ported** (bytes; the ones under 70 left out)
 
-- Called straight from it: 0x6AD0CC 132.
 - Handles: four getters of 156 and three assignments of 96 with the same body, one template each in ours.
 - Around it: 0x4A92A0 352 (calls 0x4DC018 1,092, 0x4A8F88 792, 0x4DF0FC 416, 0x4E070C 172).
 
@@ -676,13 +685,12 @@ addresses (Owen, 2026-12-24). What is in the game's files (pictures, texts, soun
 2. The lower screen's finds and button records, 0x4B44A8 and 0x4BABB8, with the start at 0x4B2FA0. 21 KB. Ported.
 3. The slots and their parts, 0x4BB1F0 and 0x4BB8E0, with the slot's own functions. 13 KB. Ported.
 4. The upper screen, 0x4B8930 to 0x4BABB8, with 0x4DED74, 0x4B0B34 and 0x4B2008. 17 KB. Ported.
-5. The string records, the handlers and the 50 constant records. 10 KB.
+5. The messages, the handlers and the 50 states. 10 KB. Ported.
 
 1 comes first; 2 to 5 don't call each other, but 3 to 5 fill members that later states read. A test can run the original once over a made-up tree and
 compare every widget and member at the end.
 
-**Not checked:** what the button records' and the 0x58-byte records' fields mean, what 0x4A92A0 and what it calls do, which event each handler answers,
-and whether every part the function looks for is in the script.
+**Not checked:** what the button records' fields mean, what the functions that 0x4A92A0 calls do, and whether every part the function looks for is in the script.
 
 ## Not checked
 

@@ -15,6 +15,7 @@ class Resource;
 namespace msr::game {
 
 class CLabel;
+class CLowerScreenMenu;
 class CSprite;
 
 struct ButtonColors {
@@ -101,6 +102,44 @@ struct GalleryQuarter {
     PartRef<CSprite> m_image;                             // +0xEC
     PartRef<CDisplayObjectContainer> m_frame;             // +0xF0
     float mF4 = 0;                                        // +0xF4
+};
+
+// A member function of the menu that isn't ported, by its address in the original. Nothing happens where it would be called.
+using MenuFunction = uint32_t;
+
+// What is done while the menu is in a state. These are the common ones: 18 of the 50 states have no others.
+// When each is called is read from the menu's step (0x004E3B60) and from what changes the state (0x004E40A0).
+struct MenuState {
+    static constexpr uint32_t k3dsSize = 0x58;
+    MenuFunction m_enter = 0x4AC264;          // +0x00
+    MenuFunction m_leave = 0x4A8F64;          // +0x08
+    MenuFunction m_step = 0x4AD018;           // +0x10, unless the state is about to change
+    MenuFunction m_change_a = 0x4C76E0;       // +0x18, in its place while it does: +0x145 and +0x146 say which of the two
+    MenuFunction m_change_b = 0x4C8990;       // +0x20
+    MenuFunction m_button_a = 0x4AE43C;       // +0x28, one for each of two buttons
+    MenuFunction m_button_b = 0x4AE438;       // +0x30
+    MenuFunction m_row[4] = {0x4D2F60, 0x4D2F64, 0x4D2F68, 0x4D2F6C};   // +0x38, one for each row of the menu
+};
+
+// One of the texts that the message in the middle can have (state 29), and what comes after it.
+struct MenuMessage {
+    static constexpr uint32_t k3dsSize = 0x20;
+    String m_text;                            // +0x00, its key among the game's texts
+    bool m_keeps_circle_coming = false;       // +0x14, the background's circle doesn't fade as the message comes (0x004CC324)
+    bool m_keeps_circle_going = false;        // +0x15, nor as it goes (0x004CC314)
+    int32_t m_next_state = 0;                 // +0x18, once it is accepted (0x004C2218)
+    bool m1C = false;                         // +0x1C, goes on to +0x145 with that change
+};
+
+// Calls a member function of the menu. vtable 0x006E5518
+class MenuEventHandler : public EventHandler {
+ public:
+    static constexpr uint32_t k3dsSize = 0x10;
+    MenuEventHandler(CLowerScreenMenu& menu, MenuFunction function) : m_function(function), m_menu(menu) {}
+    void handle(WidgetEvent& event) override;   // @ 0x006AD01C, in main_menu_calls.cpp
+
+    const MenuFunction m_function;   // +0x04
+    CLowerScreenMenu& m_menu;        // +0x0C
 };
 
 // The widget everything else of it is in. vtable 0x006E5248. The step (0x004E3B60) and what answers buttons and touches aren't
@@ -207,7 +246,9 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     PartRef<CLabel> m_pop_up_message;                          // +0xEAC
     MenuButton m_pop_up_accept;                                // +0xEB0
     PartRef<CDisplayObject> m_amiibo_reader;                   // +0xF48
+    List<MenuState> m_states;                                  // +0xFCC
     List<FileSlot> m_slots;                                    // +0xFE4
+    std::array<MenuMessage, 24> m_messages;                    // +0x1000
     std::array<resource::Resource*, 3> m_textures{};           // +0x1300, held while the menu is there
 
  private:
@@ -226,6 +267,10 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     void make_gallery_texts();
     void find_gallery_arrows();
     void find_slots();
+    // In main_menu_states.cpp.
+    void make_messages();
+    void add_touch_handlers();
+    void list_states();
 };
 
 // Makes the main menu under the menus' root and keeps it in `menu`, in place of the one that is there. `previous`: the mode

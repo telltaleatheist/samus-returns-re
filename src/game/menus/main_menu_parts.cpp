@@ -137,6 +137,7 @@ CSprite* make_badge(const std::string& name) {
 void CLowerScreenMenu::on_start() {
     CDisplayObjectContainer::on_start();
     make_screen();
+    make_messages();
     find_pop_up();
     find_top();
     find_bottom();
@@ -149,6 +150,8 @@ void CLowerScreenMenu::on_start() {
     make_gallery_texts();
     find_gallery_arrows();
     find_slots();
+    add_touch_handlers();
+    list_states();
 }
 
 // From 0x004B2FB4.

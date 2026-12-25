@@ -147,6 +147,19 @@ void show_part(const std::array<PartRef<T>, n>& parts) {
     for (const auto& part : parts) show_part(part);
 }
 
+// By kind, and the newest first in each.
+void show_handlers(const CDisplayObject* widget, const CLowerScreenMenu& menu) {
+    std::printf("handlers %s", called(widget));
+    for (int kind = 0; widget && kind < int(EventKind::kNone); ++kind)
+        widget->m_handlers.look([&](EventKind of, uint32_t phases, const EventHandler& handler, const EventCondition* condition) {
+            if (int(of) != kind) return;
+            std::printf(" %d %u %d", kind, phases, condition != nullptr);
+            const auto* const own = dynamic_cast<const MenuEventHandler*>(&handler);
+            own && &own->m_menu == &menu ? std::printf(" %x", own->m_function) : std::printf(" other");
+        });
+    std::printf("\n");
+}
+
 void show_parts(const CLowerScreenMenu& m) {
     const auto show_all = [](const auto&... part) { (show_part(part), ...); };
     show_all(m.m_composition, m.m_top, m.m_top_info, m.m_top_title, m.m_top_left, m.m_top_right, m.m_top_ornament_left, m.m_top_ornament_right,
@@ -202,6 +215,20 @@ void show_parts(const CLowerScreenMenu& m) {
         show_all(s.m_number, s.m_energy, s.m_tanks, s.m_reserve_energy, s.m_reserve_special, s.m_reserve_missiles, s.m_icon, s.m_metroids, s.m_difficulty,
                  s.m_completion, s.m_time, s.m_new_game, s.m_federation, s.m_weave);
     }
+    for (const MenuMessage& x : m.m_messages)
+        std::printf("message %d %d %d %d '%s'\n", x.m_keeps_circle_coming, x.m_keeps_circle_going, x.m_next_state, x.m1C, x.m_text.c_str());
+    for (const MenuState& s : m.m_states) {
+        std::printf("state %x %x %x %x %x %x %x", s.m_enter, s.m_leave, s.m_step, s.m_change_a, s.m_change_b, s.m_button_a, s.m_button_b);
+        for (const MenuFunction row : s.m_row) std::printf(" %x", row);
+        std::printf("\n");
+    }
+    for (const MenuButton* const b : {&m.m_help_left, &m.m_help_right, &m.m_back, &m.m_accept, &m.m_copy, &m.m_erase, &m.m_up, &m.m_down, &m.m_gallery_left,
+                                      &m.m_gallery_right, &m.m_pop_up_accept})
+        show_handlers(b->m_base, m);
+    for (const BigMenuButton& b : m.m_big_buttons) show_handlers(b.m_base, m);
+    for (const FileSlot& s : m.m_slots) show_handlers(s.m_background, m);
+    show_handlers(m.m_intro_text.get(), m);
+    show_handlers(m.m_info_big.get(), m);
     std::printf("focus list");
     for (const FocusNode* node = g_menus->m_focus_list.m_first; node; node = node->m_next) std::printf(" %s", called(node->m_widget));
     std::printf("\n");

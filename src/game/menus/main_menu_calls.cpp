@@ -4,5 +4,6 @@
 namespace msr::game {
 
 void begin_main_menu(CLowerScreenMenu&) {}
+void MenuEventHandler::handle(WidgetEvent&) {}
 
 }  // namespace msr::game

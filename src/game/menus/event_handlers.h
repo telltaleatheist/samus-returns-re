@@ -34,6 +34,13 @@ class EventHandlers {
     // @ 0x004A8D04
     void run(WidgetEvent& event);
 
+    // Shows each with its kind and phases, the newest first.
+    template <class Look>
+    void look(Look&& at) const {
+        for (const Entry* entry = first_; entry; entry = entry->next)
+            if (!entry->gone) at(entry->kind, entry->phases, *entry->handler, entry->condition.get());
+    }
+
  private:
     // The original's has the first three, 0xC bytes; its kind is the list's.
     struct Entry {
