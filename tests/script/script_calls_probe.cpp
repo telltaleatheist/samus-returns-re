@@ -281,7 +281,7 @@ int main() {
         } else if (what == "board") {
             game::Blackboard& board = object.get()->*std::map<std::string, game::Blackboard game::GameObject::*>{
                 {"profile", &game::GameObject::m_profile_board}, {"now", &game::GameObject::m_board}, {"checkpoint", &game::GameObject::m_checkpoint_board},
-                {"saved", &game::GameObject::m_saved_board}, {"volatile", &game::GameObject::m6A8}}.at(part[1]);
+                {"saved", &game::GameObject::m_saved_board}, {"volatile", &game::GameObject::m_volatile_board}}.at(part[1]);
             for (size_t i = 2; i < part.size(); ++i) {
                 if (!board.has_section(name_hash(part[i])))
                     continue;

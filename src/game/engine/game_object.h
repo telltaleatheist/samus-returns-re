@@ -102,7 +102,7 @@ class GameObject {
     Blackboard m_checkpoint_board;             // +0x528
     Blackboard m_saved_board;                  // +0x5A8, the last save
     Blackboard m628;                           // +0x628
-    Blackboard m6A8;                           // +0x6A8, emptied with the scenario
+    Blackboard m_volatile_board;               // +0x6A8, emptied with the scenario
     // +0x728 not kept, 28 bytes: each scenario's blackboard section: s_blackboard_sections
     MenuFade m_menu_fade;                      // +0x744
     ScreenFade m_first_fade{-25000, false};    // +0x75C

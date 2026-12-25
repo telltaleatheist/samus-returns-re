@@ -84,7 +84,7 @@ Everything not named otherwise starts at 0, empty or "no name".
 |---|---|---|
 | +0x3B4 to +0x40F | the save or load being done: done, being handled, who to call, files, result (+0x3D8), kind (+0x3DC: 2 load, 3 save, 4 delete, 5 the slots' summary), a lock (+0x404) | 0x116CB0, `IsSaveDataBusy` |
 | +0x414 | text: the profile's name | 0x26C11C |
-| +0x428, +0x4A8, +0x528, +0x5A8, +0x628, +0x6A8 | six blackboards of 0x80 bytes: profile, the game now, checkpoint, last save, (?), one emptied with the scenario | 0x114D0C, 0x26EA30, 0x1329FC; [blackboards.md](blackboards.md) |
+| +0x428, +0x4A8, +0x528, +0x5A8, +0x628, +0x6A8 | six blackboards of 0x80 bytes: profile, the game now, checkpoint, last save, (?), the volatile one, emptied with the scenario | 0x114D0C, 0x26EA30, 0x1329FC; [blackboards.md](blackboards.md) |
 | +0x728 | two arrays: each scenario's name and its section in the blackboards; ours is a list beside the object | `SetScenarioBlackboardSectionID` |
 | +0x1859 to +0x185C | fusion mode, forced fusion, hard mode, forced hard mode | scripts |
 

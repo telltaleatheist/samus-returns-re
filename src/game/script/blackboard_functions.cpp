@@ -7,20 +7,20 @@
 namespace msr::script {
 namespace blackboards {
 
-// @ 0x00230A80
+// @ 0x00230A80, 0x0023F14C, 0x0023F8AC
 int exists_props(lua_State* L, game::Blackboard& board) {
     const char* section = nullptr;
     return push_values(L, {read_arguments(L, "s", &section) && board.has_section(name_hash(section))});
 }
 
-// Makes the section when it isn't there. @ 0x0022EC4C
+// Makes the section when it isn't there. @ 0x0022EC4C, 0x0023DE3C, 0x0023F1E0
 int exists_prop(lua_State* L, game::Blackboard& board) {
     const char* section = nullptr;
     const char* name = nullptr;
     return push_values(L, {read_arguments(L, "ss", &section, &name) && board.has_value(name_hash(section), StringId(name))});
 }
 
-// Gives nothing back, not nil, when there is no such value. Makes the section when it isn't there. @ 0x0022A8AC
+// Gives nothing back, not nil, when there is no such value. Makes the section when it isn't there. @ 0x0022A8AC, 0x002381AC, 0x0023B168
 int get_prop(lua_State* L, game::Blackboard& board) {
     const char* section_name = nullptr;
     const char* value_name = nullptr;
@@ -44,7 +44,7 @@ int get_prop(lua_State* L, game::Blackboard& board) {
     }
 }
 
-// Section, name, a letter for the kind, value. Does nothing when a value of another kind is there. @ 0x0022ACE4
+// Section, name, a letter for the kind, value. Does nothing when a value of another kind is there. @ 0x0022ACE4, 0x002385E4, 0x0023B674
 int set_prop(lua_State* L, game::Blackboard& board) {
     const char* const section_name = luaL_checkstring(L, 1);
     const char* const value_name = luaL_checkstring(L, 2);
@@ -66,13 +66,13 @@ int set_prop(lua_State* L, game::Blackboard& board) {
     return 0;
 }
 
-// @ 0x0022786C
+// @ 0x0022786C, 0x00234B58, 0x00236B38
 int reset(lua_State*, game::Blackboard& board) {
     board.clear();
     return 0;
 }
 
-// FIX (A): what is no text in the list, the original measures at null. @ 0x0024260C
+// FIX (A): what is no text in the list, the original measures at null. @ 0x0024260C, 0x00245218
 int reset_with_exception_list(lua_State* L, game::Blackboard& board) {
     std::vector<std::string> sections;
     if (read_arguments(L, "S", &sections)) {

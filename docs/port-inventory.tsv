@@ -5542,7 +5542,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00234944	116	16			lua	high	in the script function table 006C6BE8			
 002349B8	80	8			lua	high	in the script function table 006C6BE8			
 00234A08	336	48			lua	high	in the script function table 006C6BE8			
-00234B58	36	4			lua	high	in the script function table 006C80A8			
+00234B58	36	4			lua	high	in the script function table 006C80A8	src/game/script/blackboard_functions.cpp reset	script_calls	
 00234B7C	868	68			lua	high	in the script function table 006C6B0C	src/game/script/object_type.cpp	script_calls	
 00234EE0	204	36			lua	high	in the script function table 006C6B0C	src/game/script/object_type.cpp	script_calls	
 00234FAC	36	4			lua	weak	related code 0.75, strength 2.0: neighbors			
@@ -5580,7 +5580,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00236A24	44	8			lua	high	in the script function table 006C6BE8			
 00236A50	48	8			lua	high	in the script function table 006C6BE8			
 00236A80	184	52			lua	likely	related code 1.00, strength 2.0: neighbors			
-00236B38	36	4			lua	high	in the script function table 006C80F0			
+00236B38	36	4			lua	high	in the script function table 006C80F0	src/game/script/blackboard_functions.cpp reset	script_calls	
 00236B5C	228	12			lua	high	in the script function table 006C7E18			
 00236C40	60	8			lua	high	in the script function table 006C7E18			
 00236C7C	176	20			lua	high	in the script function table 006C7E18			
@@ -5611,8 +5611,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00237A04	1884	64			lua	high	in the script function table 006C6BE8			
 00238160	60	4			lua	high	in the script function table 006C6BE8			
 0023819C	16	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
-002381AC	1080	40			lua	high	in the script function table 006C80A8			
-002385E4	2060	16			lua	high	in the script function table 006C80A8			
+002381AC	1080	40			lua	high	in the script function table 006C80A8	src/game/script/blackboard_functions.cpp get_prop	script_calls	
+002385E4	2060	16			lua	high	in the script function table 006C80A8	src/game/script/blackboard_functions.cpp set_prop	script_calls	
 00238DF0	204	24			lua	likely	related code 0.96, strength 5.4: callers, neighbors			
 00238EBC	1672	72			lua	high	in the script function table 006C6BA4			
 00239544	1828	112			lua	high	in the script function table 006C6BA4			
@@ -5652,8 +5652,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023B080	60	8			lua	high	in the script function table 006C6BE8			
 0023B0BC	44	8			lua	high	in the script function table 006C6BE8			
 0023B0E8	128	8			lua	high	in the script function table 006C6BE8			
-0023B168	1292	40			lua	high	in the script function table 006C80F0			
-0023B674	2072	16			lua	high	in the script function table 006C80F0			
+0023B168	1292	40			lua	high	in the script function table 006C80F0	src/game/script/blackboard_functions.cpp get_prop	script_calls	
+0023B674	2072	16			lua	high	in the script function table 006C80F0	src/game/script/blackboard_functions.cpp set_prop	script_calls	
 0023BE8C	676	24			lua	high	in the script function table 006C7E18			
 0023C130	88	8			lua	high	in the script function table 006C7E18			
 0023C188	88	16			lua	high	in the script function table 006C7E18			
@@ -5708,7 +5708,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023DD90	44	4		62	lua	high	in the script function table 006C6BE8			
 0023DDBC	64	12		62	lua	high	in the script function table 006C6BE8			
 0023DDFC	64	8			lua	high	in the script function table 006C6BE8			
-0023DE3C	180	12			lua	high	in the script function table 006C80A8			
+0023DE3C	180	12			lua	high	in the script function table 006C80A8	src/game/script/blackboard_functions.cpp exists_prop	script_calls	
 0023DEF0	56	4			lua	likely	related code 1.00, strength 3.5: neighbors, callers			
 0023DF28	136	12			lua	high	in the script function table 006C7E18			
 0023DFB0	48	4			lua	high	in the script function table 006C6BE8			
@@ -5734,8 +5734,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023EE44	100	8			lua	high	in the script function table 006C6BE8			
 0023EEA8	140	16			lua	high	in the script function table 006C6BE8			
 0023EF34	536	36			lua	high	in the script function table 006C6BE8			
-0023F14C	148	12			lua	high	in the script function table 006C80A8			
-0023F1E0	180	12			lua	high	in the script function table 006C80F0			
+0023F14C	148	12			lua	high	in the script function table 006C80A8	src/game/script/blackboard_functions.cpp exists_props	script_calls	
+0023F1E0	180	12			lua	high	in the script function table 006C80F0	src/game/script/blackboard_functions.cpp exists_prop	script_calls	
 0023F294	64	8			lua	high	in the script function table 006C7E18			
 0023F2D4	52	4			lua	high	in the script function table 006C7E18			
 0023F308	148	16			lua	high	in the script function table 006C6BE8			
@@ -5751,7 +5751,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023F698	80	8			lua	high	in the script function table 006C6BE8			
 0023F6E8	272	48			lua	high	in the script function table 006C6BE8			
 0023F7F8	180	16			lua	high	in the script function table 006C6BE8			
-0023F8AC	148	12			lua	high	in the script function table 006C80F0			
+0023F8AC	148	12			lua	high	in the script function table 006C80F0	src/game/script/blackboard_functions.cpp exists_props	script_calls	
 0023F940	236	4			lua	weak	related code 0.82, strength 2.0: neighbors	src/game/script/script_host.cpp	script_calls	
 0023FA2C	160	20			lua	high	in the script function table 006C7E18	src/game/script/gui_functions.cpp destroy_sprite_sheet_item_alias	script_calls	
 0023FACC	92	8			lua	high	in the script function table 006C6BE8			
@@ -5879,7 +5879,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0024513C	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 00245144	104	8			lua	high	in the script function table 006C6BE8			
 002451AC	108	8			lua	high	in the script function table 006C6BE8			
-00245218	444	16			lua	high	in the script function table 006C80A8			
+00245218	444	16			lua	high	in the script function table 006C80A8	src/game/script/blackboard_functions.cpp reset_with_exception_list	script_calls	
 002453D4	28	4			lua	high	in the script function table 006C6BE8			
 002453F0	92	12			lua	high	in the script function table 006C6BE8			
 0024544C	112	12			lua	high	in the script function table 006C6BE8			

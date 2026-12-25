@@ -6,6 +6,7 @@
 
 namespace msr::script {
 
+// Their addresses are in the order Blackboard, ProfileBlackboard, VolatileBlackboard.
 namespace blackboards {
 int exists_props(lua_State* L, game::Blackboard& board);
 int exists_prop(lua_State* L, game::Blackboard& board);

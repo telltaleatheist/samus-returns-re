@@ -27,22 +27,22 @@ const std::vector<Native> kBlackboardNatives = {
 // 0x6C80A8
 const std::vector<Native> kProfileBlackboardNatives = {
     {"Load", 0x2335C4},
-    {"ExistsProps", 0x23F14C},
-    {"ExistsProp", 0x23DE3C},
-    {"GetProp", 0x2381AC},
-    {"SetProp", 0x2385E4},
-    {"Reset", 0x234B58},
-    {"ResetWithExceptionList", 0x245218},
+    {"ExistsProps", 0x23F14C, with_board<exists_props, &GameObject::m_profile_board>},
+    {"ExistsProp", 0x23DE3C, with_board<exists_prop, &GameObject::m_profile_board>},
+    {"GetProp", 0x2381AC, with_board<get_prop, &GameObject::m_profile_board>},
+    {"SetProp", 0x2385E4, with_board<set_prop, &GameObject::m_profile_board>},
+    {"Reset", 0x234B58, with_board<reset, &GameObject::m_profile_board>},
+    {"ResetWithExceptionList", 0x245218, with_board<reset_with_exception_list, &GameObject::m_profile_board>},
     {"Log", 0x230A78, does_nothing},
 };
 
 // 0x6C80F0
 const std::vector<Native> kVolatileBlackboardNatives = {
-    {"ExistsProps", 0x23F8AC},
-    {"ExistsProp", 0x23F1E0},
-    {"GetProp", 0x23B168},
-    {"SetProp", 0x23B674},
-    {"Reset", 0x236B38},
+    {"ExistsProps", 0x23F8AC, with_board<exists_props, &GameObject::m_volatile_board>},
+    {"ExistsProp", 0x23F1E0, with_board<exists_prop, &GameObject::m_volatile_board>},
+    {"GetProp", 0x23B168, with_board<get_prop, &GameObject::m_volatile_board>},
+    {"SetProp", 0x23B674, with_board<set_prop, &GameObject::m_volatile_board>},
+    {"Reset", 0x236B38, with_board<reset, &GameObject::m_volatile_board>},
     {"Log", 0x2335F8, does_nothing},
 };
 

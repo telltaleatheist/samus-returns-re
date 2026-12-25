@@ -46,7 +46,8 @@ to the front of its bucket, so of two with one key the later is found.
 
 ## The scripts' functions
 
-`Blackboard` is the game now (+0x4A8); `AddPackage` and `SetDefaultPackage` act on the last save (`src/game/script/game_functions.cpp`), the rest is in
+Scripts know three of the six: `Blackboard` is the game now (+0x4A8), `ProfileBlackboard` the profile (+0x428), and `VolatileBlackboard` the one that is
+emptied with the scenario (+0x6A8). `AddPackage` and `SetDefaultPackage` act on the last save (`src/game/script/game_functions.cpp`), the rest is in
 `src/game/script/blackboard_functions.cpp`. Sections and values go by name.
 
 | function | what it does |
@@ -61,6 +62,11 @@ to the front of its bucket, so of two with one key the later is found.
 
 Given more arguments than these, the questions answer no and the rest do nothing; `SetProp`, `Reset` and `CopyCurrentToCheckPointAndSaveData` don't mind.
 Too few, or one of a wrong type, is an error of the script. `SetProp` makes the section before it looks at the value, so a wrong value leaves an empty section.
+
+**The three compared.** The original has each function once for each of the three, at addresses of their own (`natives_blackboards.cpp`). Read side by side,
+they differ in the board they take and in nothing that shows: `SetProp` measures the letter before it takes the names' ids or after (0x2385E4, 0x23B674),
+and the volatile `GetProp` takes the ids twice (0x23B168). The lists differ: only `Blackboard` has `AddPackage`, `SetDefaultPackage`, `DeleteSection` and
+`CopyCurrentToCheckPointAndSaveData`, and `VolatileBlackboard` has neither `Load` nor `ResetWithExceptionList`.
 
 ## Not ported
 

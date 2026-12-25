@@ -842,7 +842,8 @@ def the_first_run():
         yield "run", "t.lua"
         yield ("packages",)
 
-    yield from board_commands(b"Blackboard", "now")
+    for table, which in (b"Blackboard", "now"), (b"ProfileBlackboard", "profile"), (b"VolatileBlackboard", "volatile"):
+        yield from board_commands(table, which)
     yield from board_copies()
 
     # The menus' sheets, and pictures on them.
