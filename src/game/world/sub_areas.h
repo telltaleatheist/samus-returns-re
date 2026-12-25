@@ -5,6 +5,7 @@
 #include "game/base/list.h"
 #include "game/base/string_id.h"
 #include "game/data/pack_files.h"
+#include "game/math/vector3.h"
 
 namespace msr::file { class PackManager; }
 
@@ -139,8 +140,18 @@ class SubAreas {
     // Into a sub-area. From nowhere all of it is turned on at once; from another one it is a crossing. again: also when it is there already.
     // docs/sub-areas.md, "Crossing". @ 0x00145920
     void enter(SubAreaState& state, bool again);
-    void step();                                                  // goes on with a crossing. @ 0x00146300
+    void step();                                                  // goes on with a crossing. @ 0x00146300, and in 0x00145D28
+    void drop_crossing();                                         // the level ends: one that is under way is over
     void leave_before();                                          // the camera no longer sees the one before: it is turned off. @ 0x002DFB98
+    // Where she goes in a faded crossing. All 0 when she isn't taken along.
+    struct Walk {
+        Vector3 from{0, 0, 0};                   // +0x34
+        // +0x40 not kept, 12 bytes: her place less the camera's, of which only the side counts
+        Vector3 farthest{0, 0, 0};               // +0x4C, where she got
+        uint32_t steps_left = 0;                 // +0x58, that it stays black before the files change
+        float angle = 0;                         // +0x5C, the way she looked
+    };
+    const Walk& walk() const { return m_walk; }
     Crossing crossing() const { return m_crossing; }
     bool is_entered_again() const { return m_before == m_now; }
     void turn_scenery_on();                                       // in 0x00145B90, of all of them, to stay; only with m_all_scenery
@@ -194,6 +205,10 @@ class SubAreas {
         bool on = false;                         // +0x18
         bool even_if_kept = false;               // +0x19
     };
+    void cross_faded();                          // @ 0x0015E008
+    void step_faded();                           // in 0x00145D28
+    void arrive();                               // black: the one before goes, the files change, the new one comes. @ 0x0015F8F4
+    void let_player_go();                        // she hears her controls again; inline in 0x002DFA04, 0x00145D28 and 0x0015F8F4
     void cross_smoothly();                       // @ 0x0015E4C0
     void end_smooth(const SubAreaState* next);   // before that one is entered, or null. @ 0x002DF800
     void start_turning(const Turning& what);     // what is being turned is done at once first
@@ -203,7 +218,8 @@ class SubAreas {
     Crossing m_crossing = Crossing::kNone;       // +0x08
     Turning m_turning;
     float m_camera_change = 0;                   // +0x1C, how fast the camera's speed changed before it was slowed for this one; 0: it wasn't
-    // +0x20 not kept, 64 bytes: Samus in a faded crossing, 0x0015E008
+    // +0x20 not kept, 20 bytes: nothing was seen to use them
+    Walk m_walk;
     SubAreaFiles m_go, m_come;                   // +0x060: actor files that go, that come; cutscenes that come, that go; packs that go, that come
     SubAreaFiles m_loaded;                       // +0x0F0
     SubAreaState* m_now = nullptr;               // +0x138
@@ -234,7 +250,29 @@ void enter_surroundings(const SubAreaState& state, bool at_once);   // 0x0015E3B
 bool camera_plays_file();                                    // in 0x00145920: then no files come or go for a sub-area
 bool plan_sub_area_files(SubAreas& all, const SubAreaState& to);    // true: something comes or goes
 void change_sub_area_files(SubAreas& all);
-void fade_into_sub_area(const SubAreaState& from, const SubAreaState& to);   // 0x0015E008
+// Of a faded crossing.
+struct CrossingPlayer {                                      // who plays (0x001A5654)
+    bool is_there = false, is_samus = false;                 // Samus, not the ball
+    bool is_led = false;                                     // the entity has a movement and an input part
+    Vector3 place{0, 0, 0}, angles{0, 0, 0};
+    float stick_x = 0;                                       // as the player holds it
+};
+CrossingPlayer crossing_player();
+void put_crossing_player(const Vector3& to);
+void face_crossing_player(const Vector3& angles);
+void deafen_crossing_player(bool deaf);                      // to all controls
+void lead_crossing_player(float stick_x);                    // as if the stick were held so
+void free_crossing_player();                                 // the stick is the player's again
+void relax_crossing_player();                                // in 0x0015F8F4: a step of the movement, and "relax" begins; not while going up or down
+Vector3 stop_crossing_camera();                              // off, and where it is. In 0x0015E008
+void start_crossing_camera();                                // on again, and at once where it should be. In 0x0015F8F4
+struct CrossingFade {
+    bool runs = false;                                       // 0x0019DBC0, also while it only waits
+    bool is_out = false;                                     // 0x0019DBB0, from the start of the way to black
+};
+CrossingFade crossing_fade();
+void fade_crossing_out();                                    // in 0x0015E008
+void fade_crossing_in();                                     // in 0x0015F8F4
 // Slows the camera for a moment and gives how fast its speed changed before that; 0 without a camera. In 0x00146318
 float slow_camera();
 void use_level_walls(const StringId& name);                  // @ 0x00178FCC, which also keeps the name

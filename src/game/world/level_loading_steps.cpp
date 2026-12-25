@@ -1,6 +1,7 @@
 #include "game/world/level_loading_steps.h"
 
 #include <cstdio>
+#include <limits>
 #include <memory>
 #include <set>
 #include <string>
@@ -10,6 +11,7 @@
 #include "game/camera/animated_camera.h"
 #include "game/camera/camera_component.h"
 #include "game/camera/metroid_camera.h"
+#include "game/engine/game_clock.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/file/pack_manager.h"
@@ -22,9 +24,12 @@
 #include "game/script/delayed_calls.h"
 #include "game/script/script_host.h"
 #include "game/world/actor_classes.h"
+#include "game/world/animation_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
+#include "game/world/input_component.h"
 #include "game/world/level_shapes.h"
+#include "game/world/player_movement.h"
 #include "game/world/players.h"
 #include "game/world/scenario.h"
 #include "game/world/scenery.h"
@@ -185,6 +190,7 @@ void forget_kept_player() { leave_out("what is kept of the player (0x001438B8)")
 void tell_player_of_level() { game::tell_player_of_level(game_entities()); }
 void drop_sub_areas() {
     if (sub_areas->now()) leave_out("the sub-area before turned off (in 0x001619AC)");
+    sub_areas->drop_crossing();
     sub_areas->drop_files(*files->manager);
     sub_areas->let_camera_go();
 }
@@ -323,7 +329,66 @@ bool plan_sub_area_files(SubAreas& all, const SubAreaState& to) {
     return all.coming().anything() || all.going().anything();
 }
 void change_sub_area_files(SubAreas& all) { all.change_files(*files->manager, *classes); }
-void fade_into_sub_area(const SubAreaState&, const SubAreaState&) { leave_out("crossing into a sub-area with other files (0x0015E008)"); }
+
+CrossingPlayer crossing_player() {
+    CEntity* const player = game_entities().m_player.get();
+    if (!player) return {};
+    const auto* const input = static_cast<const CInputComponent*>(player->way(Way::kInput));
+    return {true, player->way(Way::kSamusMovement) != nullptr, input && player->way(Way::kPlayerMovement), player->place.place(), player->place.angles(), input ? input->m_x : 0};
+}
+
+void put_crossing_player(const Vector3& to) { game_entities().m_player.get()->put_at(to); }
+void face_crossing_player(const Vector3& angles) { game_entities().m_player.get()->face(angles); }
+
+void deafen_crossing_player(bool deaf) {
+    const CEntity* const player = game_entities().m_player.get();
+    if (auto* const input = player ? static_cast<CInputComponent*>(player->way(Way::kInput)) : nullptr) input->ignore_all(deaf, false);
+}
+
+void lead_crossing_player(float stick_x) { static_cast<CPlayerMovement*>(game_entities().m_player.get()->way(Way::kPlayerMovement))->force_stick(stick_x, 0); }
+
+void free_crossing_player() {
+    const CEntity* const player = game_entities().m_player.get();
+    if (auto* const movement = player ? static_cast<CPlayerMovement*>(player->way(Way::kPlayerMovement)) : nullptr) movement->free_stick();
+}
+
+void relax_crossing_player() {
+    const CEntity& player = *game_entities().m_player.get();
+    auto* const movement = static_cast<CPlayerMovement*>(player.way(Way::kPlayerMovement));
+    CAnimationComponent* const animation = animation_of(player);
+    if (movement->real_speed.y != 0.0f || !animation) return;
+    movement->step(g_clock->m_delta);
+    animation->play(StringId("relax"), 0.0f, 0x402);
+}
+
+// FIX (A), here and in the next: without a camera nothing is done. The original writes to null here.
+Vector3 stop_crossing_camera() {
+    CCameraComponent* const camera = game_camera(game_entities());
+    if (!camera) return {0, 0, 0};
+    camera->m_other_interp = camera->m_current_interp = 0;
+    camera->m_other_interp_for = std::numeric_limits<float>::max();
+    camera->enable(false);
+    return camera->position();
+}
+
+void start_crossing_camera() {
+    CCameraComponent* const camera = game_camera(game_entities());
+    if (!camera) return;
+    camera->m_other_interp = camera->m_default_interp;
+    camera->m_other_interp_for = -1.0f;
+    camera->enable(true);
+    if (CCameraCtrl* const first = camera->first()) first->aim(0, true);
+}
+
+CrossingFade crossing_fade() {
+    const ScreenFade& fade = g_game->m_first_fade;
+    return {fade.m_fade_in_waits || fade.m_rectangle->m_is_fading, fade.m_is_out};
+}
+
+namespace { constexpr float kBlack[3] = {0, 0, 0}; }
+void fade_crossing_out() { g_game->m_first_fade.fade_out(0.3f, 0.25f, kBlack, true); }
+void fade_crossing_in() { g_game->m_first_fade.fade_in(0.1f, 0.3f, 0.25f, kBlack); }
+
 
 float slow_camera() {
     CCameraComponent* const camera = game_camera(game_entities());

@@ -1690,7 +1690,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00133B14	80				engine	weak	related code 0.93, strength 1.8: callers, neighbors			
 00133B64	104				engine	weak	related code 0.94, strength 1.8: callers, neighbors			
 00133BCC	12				engine	weak	related code 1.00, strength 2.0: callers, neighbors	src/game/engine/game_steps.cpp read_save_summaries	menu_scripts_of_the_dump	
-00133BD8	136	4			unknown	none	no evidence			
+00133BD8	136	4			unknown	none	no evidence	src/game/world/input_component.cpp CInputComponent::ignore_all_for	input_part samus_in_play	
 00133C60	1780	52			engine	high	read: loads the tunables file	src/game/tunables/balance_file.cpp load_tunables	balance_file shipped_values	
 00134354	16				engine	weak	related code 0.62, strength 1.0: neighbors			
 00134364	344	8			unknown	none	no evidence	src/game/camera/camera_component.cpp CCameraComponent::wait_for	camera	
@@ -1930,13 +1930,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00144F88	384	28			unknown	none	no evidence			
 00145108	12	4	returns constant	688	graphics-engine	high	file 688: reads its variable 0078F92C			
 00145114	80	4			unknown	none	no evidence			
-00145164	132	8			unknown	none	no evidence			
+00145164	132	8			unknown	none	no evidence	src/game/world/input_component.cpp CInputComponent::ignore_all	input_part samus_in_play	
 001451E8	1788	8			samus	weak	related code 0.74, strength 3.0: callers, shared data, callees	src/game/world/input_component.cpp find_deafness	input_part	
 001458E4	60	4			unknown	none	no evidence			
 00145920	588	56			world	high	read: goes into a sub-area	src/game/world/sub_area_parts.cpp enter	sub_area_parts	
 00145B6C	36				world	likely	related code 1.00, strength 3.0: neighbors, callers			
 00145B90	408	24			world	likely	related code 1.00, strength 3.2: neighbors, callers, callees	src/game/world/level_loading_steps.cpp turn_scenery_on		
-00145D28	816	24		28	world	high	file 28: reads its variable 00770B0C			
+00145D28	816	24		28	world	high	file 28: reads its variable 00770B0C	src/game/world/faded_crossing.cpp SubAreas::step_faded	sub_area_parts samus_in_play	
 00146058	636	16		28	world	high	file 28: between 00145D28 and 001462D4	src/game/world/sub_areas.cpp	sub_areas sub_areas_real	
 001462D4	44	8		28	world	high	file 28: reads its variable 00705AA0	src/game/world/level_loading_steps.cpp turn_loose_actors_on	title_in_play level_in_play	
 00146300	24				world	weak	related code 0.85, strength 2.5: neighbors, callees	src/game/world/sub_area_parts.cpp SubAreas::step	sub_area_parts samus_in_play	00146318
@@ -2311,13 +2311,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0015DCCC	264	16			world	weak	related code 0.62, strength 0.8: neighbors			
 0015DDD4	12				world	weak	related code 0.73, strength 1.2: neighbors			
 0015DDE0	552	48		28	world	high	file 28: reads its variable 00705AA4	src/game/world/sub_areas.cpp	sub_areas sub_areas_real	
-0015E008	948	44		28	world	high	file 28: between 0015DDE0 and 0015E3BC			
+0015E008	948	44		28	world	high	file 28: between 0015DDE0 and 0015E3BC	src/game/world/faded_crossing.cpp SubAreas::cross_faded	sub_area_parts samus_in_play	
 0015E3BC	260	16		28	world	high	file 28: reads its variable 00705A90			
 0015E4C0	468	52		28	world	high	file 28: between 0015E3BC and 0015E808	src/game/world/sub_area_parts.cpp SubAreas::cross_smoothly	sub_area_parts samus_in_play	
 0015E694	372	28		28	world	high	file 28: between 0015E3BC and 0015E808	src/game/world/sub_area_files.cpp SubAreas::drop_twins	sub_area_files sub_area_files_real	
 0015E808	2124	20		28	world	high	file 28: reads its variable 00705AA0	src/game/world/loose_actors.cpp gather_loose_actors	scenario_list scenario_list_real	
 0015F054	2208	16		28	world	high	file 28: between 0015E808 and 00161094	src/game/world/sub_areas.cpp	sub_areas sub_areas_real	
-0015F8F4	1456	100		28	world	high	file 28: between 0015E808 and 00161094			
+0015F8F4	1456	100		28	world	high	file 28: between 0015E808 and 00161094	src/game/world/faded_crossing.cpp SubAreas::arrive	sub_area_parts samus_in_play	
 0015FEA4	4592	100		28	world	high	read: loads and drops the sub-areas' packs	src/game/world/sub_area_files.cpp SubAreas::change_files	sub_area_files sub_area_files_real	
 00161094	1380	12		28	world	high	file 28: reads its variable 00705A98			
 001615F8	948	4			world	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/world/sub_area_files.cpp SubAreas::plan_files	sub_area_files sub_area_files_real	
@@ -3123,7 +3123,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0019D5E4	100	4			world	likely	related code 0.90, strength 2.4: neighbors, callers			
 0019D648	560	8			world	likely	related code 1.00, strength 2.8: callers, neighbors	src/game/world/scenario_entities.cpp change	entity_steps entity_steps_real level_real	
 0019D878	824	8			world	likely	related code 1.00, strength 2.8: callers, neighbors	src/game/world/scenario_entities.cpp step_queue	entity_steps entity_steps_real level_real	
-0019DBB0	16				unknown	none	no evidence			
+0019DBB0	16				unknown	none	no evidence	src/game/world/level_loading_steps.cpp crossing_fade	samus_in_play	
 0019DBC0	44				unknown	none	no evidence	src/game/camera/boundary_camera.cpp	boundary_camera boundary_camera_looked_for boundary_camera_real	
 0019DBEC	72	4			world	weak	related code 0.76, strength 2.2: neighbors, callers	src/game/world/sub_areas.cpp	sub_areas sub_areas_real	
 0019DC34	448	36			world	likely	called only by 001761BC and what it calls			

@@ -168,8 +168,12 @@ void CInputComponent::ignore_input(MemoryStream& given) {
     given.move_to(0);
     given.read(&ignored, 1);
     given.read(&stops, 1);
+    ignore_all(ignored, stops);
+}
+
+void CInputComponent::ignore_all(bool on, bool stops) {
     if (stops) stop_her();
-    m_ignores_all = ignored;
+    m_ignores_all = on;
     m_deaf_seconds = 0;
     find_deafness();
 }
@@ -194,6 +198,10 @@ void CInputComponent::ignore_input_for(MemoryStream& given) {
         return;
     }
     ignore_nothing();
+    ignore_all_for(seconds, stops);
+}
+
+void CInputComponent::ignore_all_for(float seconds, bool stops) {
     if (stops) stop_her();
     m_deaf_seconds = seconds;
     find_deafness();

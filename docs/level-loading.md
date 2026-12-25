@@ -149,7 +149,7 @@ Entering one (0x145920, 588 bytes):
 | 4 | **turns its eight parts on**, by number: 0 the shapes from `.bmscd` to use (0x178FCC), 1, 2 and 5 groups of lights and scenery, 3, 4 and 6 groups of actors, 7 a group of blocks that break (+0x13D0, which 0x14B6DC fills) | 0x18260C, 0x147FAC | 5.2 |
 | 5 | tells the script: `CurrentScenario.OnSubAreaChange` | 0x18406C | ported |
 
-With an earlier sub-area it is a crossing instead, spread over many steps: smooth (ported), or, when files change, faded, with the player walked across (0x15E008, 0x15F8F4; 3 KB): [sub-areas.md](sub-areas.md), "Crossing".
+With an earlier sub-area it is a crossing instead, spread over many steps: smooth (ported), or, when files change, faded, with the player walked across (ported as well): [sub-areas.md](sub-areas.md), "Crossing".
 
 ## 4. Leaving
 
@@ -238,7 +238,7 @@ What it needs beyond sections 1 to 5:
 |---|---|---|---|
 | the scenery: `.bmssd`'s other lists | 0x195EA4 | in o above | MSR-13 |
 | the level's collision and the camera's regions | 0x1573BC, 0x157C80 | written; testing shapes against each other is left, in [collision.md](collision.md) | MSR-9 |
-| the blocks that no sub-area has (the actors are ported); the faded crossing; the lights that fade | 0x161094; 0x15E008; 0x162364 | 1.4, 3, 2 | MSR-13 |
+| the blocks that no sub-area has (the actors are ported); the lights that fade | 0x161094; 0x162364 | 1.4, 2 | MSR-13 |
 | the parts nearly every actor there has: script, collision, interpolation, faction, start point | their classes | 40.7 | MSR-13, MSR-9 |
 | leaving a level | 0x132594 | 60.9 | MSR-13 |
 | blocks that break; creatures' paths | 0x14B6DC, 0x157320 | 34.5, 7.6 | MSR-13, MSR-9 |

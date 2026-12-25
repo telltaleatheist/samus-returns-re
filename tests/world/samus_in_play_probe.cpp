@@ -2,8 +2,10 @@
 // She stands with her model and its action "relax", the camera follows her by itself. She jumps when the button's messages reach her input part and lands again, runs down from the ship to the right while the test pushes the stick, stands again and gets another suit by the scripts' functions. She starts with what the game's own script gives a new game. Then the stick is pushed down and up: she crouches and stands up.
 // Last the stick goes through her input part: she aims up, on a slant up and down as she runs, and down in a jump, and the camera looks there. With L held she aims freely, standing and crouching, and lowers the gun after it.
 // Then she runs on to the right, jumping where she can't go on, into the next sub-area.
+// There a wall stops her, so she is put on the closed door of the room behind it, below. She runs to the left into a sub-area that needs other files: the picture fades to black
+// and back, and she can't be steered until it is black.
 // It prints what is so on the way.
-// With MSR_PICTURES, a folder, pictures of it are saved there (samus_210 to samus_240 are the jump, samus_353 on crouching and standing up, samus_405 on aiming, samus_986 to samus_1041 the way into the next sub-area), which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
+// With MSR_PICTURES, a folder, pictures of it are saved there (samus_210 to samus_240 are the jump, samus_353 on crouching and standing up, samus_405 on aiming, samus_986 to samus_1041 the way into the next sub-area, samus_1081 to samus_1116 the run into the one after, with the fade), which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -56,7 +58,7 @@ constexpr uint32_t kAsk = 60, kPut = 200, kJump = 210, kHeldFor = 8, kPush = 260
                    kAimsUp = 404, kAimsSlantUp = 430, kAimsSlantDown = 450, kAimsNowhere = 470, kAimsDown = 500, kAimed = 540,
                    kFreely = 545, kFreeSlant = 565, kFreeEnds = 585, kFreed = 605, kLowered = 660,
                    kCrouches = 662, kCrouchAims = 690, kCrouchFreely = 710, kStandsUp = 735, kUpAgain = 830,
-                   kRuns = 836, kArrived = 1041, kFrames = 1043;
+                   kRuns = 836, kArrived = 1041, kPast = 1076, kFalls = 1078, kFallen = 1176, kFrames = 1178;
 constexpr int kAcross = gfx::SettingsRenderer::kAcross, kLength = gfx::SettingsRenderer::kTopLength;
 const char* const pictures = std::getenv("MSR_PICTURES");
 int right = 0, wrong = 0;
@@ -76,12 +78,22 @@ struct Keeper : gfx::Renderer {
 } keeper;
 
 // The level alone, less the title's menu, which is still there.
-void save(uint32_t frame) {
+void save(uint32_t frame, bool with_top = false) {
     if (!pictures) return;
     keeper.told.clear();
     reset_drawing(*g_frame_drawing->m_drawer);
     g_frame_drawing->m_drawer->tell_frame();
     g_frame_drawing->m_scene->m_passes[kPassWorld]->draw();
+    if (with_top) {                                       // only the fade
+        ScenePass& top = *g_frame_drawing->m_scene->m_passes[kPassTop];
+        uint32_t count = 0;
+        PassObject* const* const all = top.m_layer->m_objects->all(&count);
+        std::vector<uint16_t> parts;
+        for (uint32_t i = 0; i < count; ++i)
+            if (parts.push_back(all[i]->item()->m_part); all[i]->m_order != g_game->m_first_fade.m_rectangle->m_order) all[i]->item()->m_part = 0;
+        top.draw();
+        for (uint32_t i = 0; i < count; ++i) all[i]->item()->m_part = parts[i];
+    }
     static gfx::GraphicsCard::Failure failure;
     static const auto card = gfx::GraphicsCard::open(&failure, true);
     if (!card) return check(false, "the graphics card opens");
@@ -239,7 +251,7 @@ void at_step(uint32_t frame) {
         if (frame == kFreeEnds - 1) check(near(45) && at.x == stood, "and on a slant, and stands still");
         if (frame == kFreed) check(aim->m_state == AimState::kUsual && actions_of(*samus) == "relaxshot relaxshot", "and holds the gun up when she lets go of L");
     }
-    if (frame >= kRuns) {
+    if (frame >= kRuns && frame <= kArrived) {
         auto* const input = dynamic_cast<CInputComponent*>(samus->way(Way::kInput));
         if (!input) return check(false, "Samus has an input part");
         input->m_listener.take({kInputStickX, InputEvent::kHeld, 0.0f, 1.0f});
@@ -301,6 +313,45 @@ void at_step(uint32_t frame) {
         if (frame == kStandsUp + 1) check(aim->m_state == AimState::kUsual && actions_of(*samus).starts_with("crouchshot"), "and stays down as she lets go");
     }
     if (frame == kUpAgain) check(actions_of(*samus) == "relax relax" && std::abs(at.x + 7498.0f) < 1, "a push up makes her stand up again, where she was");
+    if (frame == kPast) samus->put_at({3060, 1545, at.z});
+    if (frame >= kFalls) {
+        auto* const input = dynamic_cast<CInputComponent*>(samus->way(Way::kInput));
+        SubAreaState *left = nullptr, *next = nullptr;
+        for (SubAreaState& one : *g_sub_areas) {
+            if (one.m_area->m_name == StringId("collision_camera_016")) left = &one;
+            if (one.m_area->m_name == StringId("collision_camera_002")) next = &one;
+        }
+        if (!left || !next || !input) return check(false, "the next two sub-areas are there");
+        static uint32_t began = 0, ended = 0;
+        static float ended_at = 0, began_at = 0, farthest = 0;
+        static StringId film;
+        const bool crosses = g_sub_areas->crossing() == SubAreas::Crossing::kFaded;
+        input->m_listener.take({kInputStickX, InputEvent::kHeld, 0.0f, -1.0f});
+        const ScreenFade& fade = game.m_first_fade;
+        const auto film_now = [] { return g_sub_areas->loaded().m_cutscenes.size() ? *g_sub_areas->loaded().m_cutscenes.begin() : StringId(); };
+        if (!began && !crosses) film = film_now();
+        if (frame % 10 == 0 || crosses)
+            std::printf("%u: goes left at %.1f %.1f, the camera at %.1f %.1f, in %s, on: %x before, %x next, the fade %s for %.3f\n", frame, double(at.x), double(at.y), double(seen_from.x),
+                        double(seen_from.y), g_sub_areas->now()->m_area->m_name.c_str(), left->m_is_on, next->m_is_on, fade.m_is_out ? "out" : "in", double(fade.m_rectangle->m_time));
+        if (crosses && !began) {
+            began = frame, began_at = farthest = at.x;
+            check(g_sub_areas->now() == next && left->m_is_on == kAllSubAreaParts && fade.m_is_out && fade.m_rectangle->m_is_fading, "at the left end of that room the next one needs other files: the picture fades out, and all is still on");
+            check(input->is_input_ignored() && movement->stick_is_forced() && !camera->is_enabled, "she can't be steered, and the camera stands still");
+        }
+        if (crosses && (at.x > farthest || at.x < began_at - 112)) check(false, "she walks on, a bit, and never back");
+        if (crosses) farthest = at.x;
+        if (began && !ended && !crosses) {
+            ended = frame, ended_at = at.x;
+            check(frame > began + 12 && next->m_is_on == kAllSubAreaParts && !left->m_is_on && film_now() != film, "when it is black, the one before is off, the next one on, and its files are there");
+            check(!input->m_ignores_all && !movement->stick_is_forced() && camera->is_enabled, "she can be steered again, and the camera follows her");
+        }
+        if (frame == kFallen) {
+            check(ended && !fade.m_is_out && !fade.m_rectangle->m_is_fading && !fade.m_fade_in_waits, "the picture is back");
+            check(!input->is_input_ignored() && at.x < ended_at - 50 && !movement->in_air, "and with the stick to the left she goes there, on the ground");
+            check(camera->m_region.get() && camera->m_region.get()->m_name == StringId("collision_camera_002") && std::abs(seen_from.x - at.x) < 400, "the camera is with her");
+        }
+        if (frame >= 1081 && frame <= 1116) save(frame, true);
+    }
     static std::vector<Matrix> before;
     if (frame == kEnd - 1 || frame == kEnd) {
         std::vector<Matrix> now;
@@ -311,7 +362,7 @@ void at_step(uint32_t frame) {
         }
         before = std::move(now);
     }
-    if (frame > kPut) {
+    if (frame > kPut && frame != kPast) {
         const auto& shown = model->drawn_model()->m_place.m_matrix.rows;
         if (std::abs(shown[0][3] - at.x) > 1e-3f || std::abs(shown[1][3] - at.y) > 1e-3f) check(false, "her model is where she is");
         const bool jumps = frame >= kJump && frame <= kPush - 20 && (frame - kJump) % 3 == 0;
@@ -355,5 +406,5 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    return right == 46 && !wrong ? 0 : 1;
+    return right == 53 && !wrong ? 0 : 1;
 }

@@ -39,6 +39,8 @@ class CInputComponent : public PlayerStick {
     void hear_again();                                               // vtable +0x64. @ 0x002D8144
     StickNow stick() const override { return {m_x, m_y, m_length}; }
 
+    void ignore_all(bool on, bool stops);                            // `stops`: she stops and relaxes. @ 0x00145164
+    void ignore_all_for(float seconds, bool stops);                  // @ 0x00133BD8
     void ignore_input(MemoryStream& given);                          // "IgnoreInput". @ 0x002D76CC
     void ignore_input_for(MemoryStream& given);                      // "IgnoreInputFor". @ 0x002D792C
     bool is_input_ignored() const { return m_is_deaf; }              // @ 0x005E56E8

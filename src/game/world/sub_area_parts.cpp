@@ -65,8 +65,12 @@ void SubAreas::enter(SubAreaState& state, bool again) {
     if (again || !camera_plays_file()) files_change = plan_sub_area_files(*this, state);
     else forget_plan();
     if (m_before) {
-        if (files_change) fade_into_sub_area(*m_before, state);
-        else if (m_before != &state) cross_smoothly();
+        if (files_change) return cross_faded();
+        if (m_before == &state) return;
+        const bool was_faded = m_crossing == Crossing::kFaded;
+        cross_smoothly();
+        // FIX (bug): she would stay deaf and the picture black. docs/fixes.md
+        if (was_faded) let_player_go(), start_crossing_camera(), fade_crossing_in();
         return;
     }
     enter_surroundings(state, true);
@@ -102,7 +106,16 @@ void SubAreas::step_turning() {
     }
 }
 
-void SubAreas::step() { step_turning(); }
+void SubAreas::step() {
+    if (m_crossing == Crossing::kFaded) step_faded();
+    step_turning();
+}
+
+void SubAreas::drop_crossing() {
+    if (m_crossing == Crossing::kFaded) let_player_go();          // FIX (bug): the original leaves her deaf. docs/fixes.md
+    m_crossing = Crossing::kNone;
+    m_turning = {}, m_camera_change = 0;                          // FIX (A): the original keeps these, with what it turns of a sub-area that is gone
+}
 
 void SubAreas::leave_before() {
     if (m_crossing == Crossing::kSmooth) end_smooth(m_now);
@@ -117,6 +130,7 @@ void SubAreas::end_smooth(const SubAreaState* next) {
 bool SubAreas::follow_camera(const StringId& shape) {
     SubAreaState* const its = with_camera(shape);
     if (m_crossing == Crossing::kSmooth) end_smooth(its);
+    if (m_crossing == Crossing::kFaded) let_player_go(), m_crossing = Crossing::kNone;
     if (its) enter(*its, false);
     return m_crossing == Crossing::kSmooth;
 }

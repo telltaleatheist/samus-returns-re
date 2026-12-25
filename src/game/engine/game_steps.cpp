@@ -8,6 +8,7 @@
 #include "game/menus/menu_manager.h"
 #include "game/text/texts.h"
 #include "game/world/entity_lists.h"
+#include "game/world/input_component.h"
 #include "game/world/level_loading_steps.h"
 
 namespace msr::game {
@@ -63,11 +64,11 @@ void resume_sound_group(SoundGroup) {}
 void pause_sounds(bool) {}
 void set_music_volume(float) {}
 void let_music_volume_change() {}
-const Texture* fade_texture() { return nullptr; }
-void show_on_top_screen(FadeRectangle&) {}
-void stop_showing(FadeRectangle&) {}
 bool cutscene_holds_fades() { return false; }
-void hold_player_input(float) {}
+void hold_player_input(float seconds) {
+    const CEntity* const player = game_entities().m_player.get();
+    if (auto* const input = player ? static_cast<CInputComponent*>(player->way(Way::kInput)) : nullptr) input->ignore_all_for(seconds, false);
+}
 void set_picture_color(const FadeColor& c) {
     if (g_drawer) g_drawer->set_picture_color(0, {c.r, c.g, c.b, c.a});
 }

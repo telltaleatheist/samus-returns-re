@@ -278,6 +278,7 @@ add_library(msr_game STATIC
   src/game/world/scenario_entities.cpp
   src/game/world/scenery_file.cpp
   src/game/world/spawn_point.cpp
+  src/game/world/faded_crossing.cpp
   src/game/world/sub_area_file_steps.cpp
   src/game/world/sub_area_files.cpp
   src/game/world/sub_area_parts.cpp
@@ -331,6 +332,7 @@ add_library(msr_data STATIC
   src/game/graphics/model_in_pass.cpp
   src/game/graphics/model_object.cpp
   src/game/graphics/object_mesh.cpp
+  src/game/graphics/fade_picture.cpp
   src/game/graphics/picture_object.cpp
   src/game/graphics/shader_list.cpp
   src/game/graphics/skeleton.cpp

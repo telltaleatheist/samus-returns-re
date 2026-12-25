@@ -1,7 +1,9 @@
 // Entering our sub-areas and turning their parts on and off, as tests/world/sub_area_parts.py asks: a file, then a text with a command to a line, each
 // with its length. What the level is asked to do is only said here. The answer is a length and a text.
 #include <algorithm>
+#include <bit>
 #include <cstdio>
+#include <memory>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -25,8 +27,37 @@ void say(std::initializer_list<const char*> words) {
     said += "\n";
 }
 
+std::string hex(float x) {
+    char text[9];
+    std::snprintf(text, sizeof text, "%08x", std::bit_cast<uint32_t>(x));
+    return text;
+}
+
+// Who plays, and what a faded crossing did.
+struct Samus {
+    CrossingPlayer is;
+    int mode = 1;
+    float forced = 0;
+    bool deaf = false, led = false;
+
+    // 0: nobody plays; 1: Samus, 2: the ball, 3: without controls, 4: moving in the air.
+    void is_there(int to, int x, int y, int how) {
+        mode = to;
+        is = {mode != 0, mode != 2, mode != 3, {float(x), float(y), 0}, {0, float(how % 3 - 1) * 1.5f, 0}, float(how / 3 % 3 - 1) * 0.75f};
+    }
+    void show() const {
+        say({"her", hex(is.place.x).c_str(), hex(is.place.y).c_str(), hex(is.place.z).c_str(), hex(is.angles.y).c_str(), hex(0).c_str(), hex(forced).c_str(), hex(0).c_str(),
+             deaf ? "1" : "0", led ? "1" : "0"});
+    }
+};
+std::unique_ptr<Samus> her;
+CrossingFade fade;
+SubAreas* all_of_them = nullptr;
+const StringId* aims_at = nullptr;                    // the shape that the camera finds when it starts again
+StringId kept_shape;
+
 // Every third time it isn't done yet.
-bool turned(const char* what, const StringId& name, bool on, const StringId* staying) {
+bool group_turned(const char* what, const StringId& name, bool on, const StringId* staying) {
     say({what, name.c_str(), on ? "1" : "0", staying ? "but" : "all", staying ? staying->c_str() : ""});
     return ++asked % 3 != 1;
 }
@@ -38,12 +69,27 @@ void show(const SubAreaState& s) {
 
 void run(SubAreas& all, std::istream& lines) {
     std::string what;
-    uint32_t which, a, b, c;
+    uint32_t which;
+    int a, b, c;
     while (lines >> what >> which >> a >> b >> c) {
-        SubAreaState& state = all.begin()[which];
+        if (what == "player") her->is_there(int(which), a, b, c), which = 0;
+        SubAreaState& state = all.begin()[which % (all.end() - all.begin())];
+        std::vector<StringId> shapes;
+        for (const SubAreaSetup& setup : state.m_area->m_setups) shapes.insert(shapes.end(), setup.m_cameras.begin(), setup.m_cameras.end());
+        const bool has_shape = size_t(a) < shapes.size();
+        if (what == "walks") {
+            her->is.place.x += float(a);
+            her->is.place.y += float(b);
+        }
+        if (what == "fade" && all.crossing() == SubAreas::Crossing::kFaded) fade = {a == 0, a < 2};
+        if (what == "aims") aims_at = has_shape ? &(kept_shape = shapes[size_t(a)]) : nullptr;
         const SubAreaState* const other = &all.begin()[(which + 1) % (all.end() - all.begin())];
-        if (what == "enter") plays_file = b & 1, files_change = b & 2, all.enter(state, a);
-        if (what == "step") change = float(a) / 4, all.step();
+        const bool fades = all.crossing() == SubAreas::Crossing::kFaded;   // sub_area_parts.py says why
+        if (what == "enter") plays_file = !fades && b & 1, files_change = fades || b & 2, all.enter(state, a);
+        if (what == "step") {
+            change = float(a) / 4;
+            for (int i = 0; i < b; ++i) all.step();
+        }
         if (what == "unseen") all.leave_before();
         if (what == "turn") said += std::to_string(state.turn(static_cast<SubAreaPart>(a), b, c & 1, c & 2 ? other : nullptr)) + "\n";
         if (what == "all") state.turn_all(a, b, c & 1, c & 2 ? other : nullptr);
@@ -51,10 +97,8 @@ void run(SubAreas& all, std::istream& lines) {
         if (what == "hold" && (b || first == all.now())) all.keep(state.m_area->m_name, a, b);
         if (what == "keep") state.m_kept = a;
         if (what == "follow" || what == "camera") {
-            std::vector<StringId> shapes;
-            for (const SubAreaSetup& setup : state.m_area->m_setups) shapes.insert(shapes.end(), setup.m_cameras.begin(), setup.m_cameras.end());
-            const StringId shape = a < shapes.size() ? shapes[a] : StringId("no such shape");
-            plays_file = false, files_change = b & 2;
+            const StringId shape = has_shape ? shapes[size_t(a)] : StringId("no such shape");
+            plays_file = false, files_change = b & 2 || (fades && what == "camera");
             if (what == "follow") say({"goes on", all.follow_camera(shape) ? "1" : "0"});
             else if (b & 1) all.hold_camera(shape);
             else all.let_camera_go();
@@ -68,7 +112,37 @@ void run(SubAreas& all, std::istream& lines) {
         }
         for (const SubAreaState& each : all) show(each);
         say({"crossing", std::to_string(static_cast<uint32_t>(all.crossing())).c_str()});
+        her->show();
+        if (all.crossing() == SubAreas::Crossing::kFaded) {
+            const SubAreas::Walk& walk = all.walk();
+            say({"walk", hex(walk.from.x).c_str(), hex(walk.from.y).c_str(), hex(walk.from.z).c_str(), hex(walk.farthest.x).c_str(), hex(walk.farthest.y).c_str(),
+                 hex(walk.farthest.z).c_str(), hex(std::bit_cast<float>(walk.steps_left)).c_str()});
+        }
     }
+}
+
+// Ours alone: a smooth crossing back begun in the middle of a faded one, and the level's end there. She has her controls again, and the picture comes back.
+bool cut_short(SubAreas& all) {
+    const std::string kept = said;
+    const int asked_before = asked;
+    const auto free = [] { return !her->deaf && !her->led; };
+    her->is_there(1, 50, 50, 0);
+    aims_at = nullptr, plays_file = false, fade = {};
+    SubAreaState &one = all.begin()[0], *other = nullptr;
+    for (SubAreaState& each : all) if (each.m_area->m_name != one.m_area->m_name) other = &each;
+    if (!other) return true;
+    all.drop_crossing();
+    files_change = false, all.enter(one, true), all.drop_crossing();
+    files_change = true, all.enter(*other, false);
+    if (all.crossing() != SubAreas::Crossing::kFaded || free()) return false;
+    said.clear();
+    files_change = false, all.enter(one, false);
+    if (all.crossing() != SubAreas::Crossing::kSmooth || !free() || said.find("camera part|1") == std::string::npos || said.find("fades in") == std::string::npos) return false;
+    fade = {}, files_change = true, all.enter(*other, false);
+    if (free()) return false;
+    all.drop_crossing();
+    said = kept, asked = asked_before;
+    return free() && all.crossing() == SubAreas::Crossing::kNone;
 }
 
 bool part(std::vector<uint8_t>& bytes) {
@@ -97,11 +171,28 @@ float slow_camera() {
     say({"slowed"});
     return change;
 }
-void fade_into_sub_area(const SubAreaState& from, const SubAreaState& to) { say({"fades", from.m_area->m_name.c_str(), to.m_area->m_name.c_str()}); }
+CrossingPlayer crossing_player() { return her->mode ? her->is : CrossingPlayer{}; }
+void put_crossing_player(const Vector3& to) { her->is.place = to; }
+void face_crossing_player(const Vector3& angles) { her->is.angles = angles; }
+void deafen_crossing_player(bool deaf) { if (her->mode && her->mode != 3) her->deaf = deaf; }
+void lead_crossing_player(float stick_x) { her->led = true, her->forced = stick_x; }
+void free_crossing_player() { if (her->mode) her->led = false, her->forced = 0; }
+void relax_crossing_player() { if (her->mode != 4) say({"steps", "3d088889"}); }
+Vector3 stop_crossing_camera() {
+    say({"camera part", "0", hex(0).c_str(), hex(0).c_str(), "7f7fffff"});
+    return {0, 0, 0};
+}
+void start_crossing_camera() {
+    say({"camera part", "1", hex(0).c_str(), hex(1).c_str(), hex(-1).c_str()});
+    if (aims_at) all_of_them->follow_camera(*aims_at);
+}
+CrossingFade crossing_fade() { return fade; }
+void fade_crossing_out() { say({"fades out"}), fade = {true, true}; }
+void fade_crossing_in() { say({"fades in"}); }
 void use_level_walls(const StringId& name) { say({"walls", name.c_str()}); }
-bool turn_scenery_group(const StringId& name, bool on, const StringId* staying) { return turned("scenery", name, on, staying); }
-bool turn_actor_group(const StringId& name, bool on, const StringId* staying) { return turned("actors", name, on, staying); }
-bool turn_block_group(const StringId& name, bool on, const StringId* staying) { return turned("blocks", name, on, staying); }
+bool turn_scenery_group(const StringId& name, bool on, const StringId* staying) { return group_turned("scenery", name, on, staying); }
+bool turn_actor_group(const StringId& name, bool on, const StringId* staying) { return group_turned("actors", name, on, staying); }
+bool turn_block_group(const StringId& name, bool on, const StringId* staying) { return group_turned("blocks", name, on, staying); }
 void settle_level_shapes() { say({"settled"}); }
 }  // namespace msr::game
 
@@ -124,10 +215,14 @@ int main() {
         said.clear();
         change = 1;
         SubAreas all;
-        g_sub_areas = &all;
+        g_sub_areas = all_of_them = &all;
+        her = std::make_unique<Samus>();
+        her->is_there(1, 100, 100, 0);
+        fade = {}, aims_at = nullptr;
         if (!all.read(file, StringId("s0_Test"), nullptr)) return 1;
         std::istringstream lines(std::string(commands.begin(), commands.end()));
         run(all, lines);
+        if (!cut_short(all)) return 2;
         const uint32_t size = static_cast<uint32_t>(said.size());
         std::fwrite(&size, 4, 1, stdout);
         std::fwrite(said.data(), 1, size, stdout);

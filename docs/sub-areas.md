@@ -84,6 +84,20 @@ all on. Then the next one is entered. Walls are only changed when others are use
 
 For part 6 the two groups are the wrong way round when a sub-area is entered again (+0x138 and +0x13C the same). Groups of actors are compared from their ends, by the hashes of the names: the original takes them to be in that order.
 
+**Faded** (0x15E008). The state is 2. In ours it is in `src/game/world/faded_crossing.cpp`.
+
+1. The camera's part is switched off, and the picture fades to black in 0.3 seconds. Unless the two have one name, all of the player's controls are taken away (0x145164), and the stick is as if held to one side: to the right when she
+   is right of the camera, else to the left. So she walks on out of the picture. Her place and the way she looks are kept.
+2. In each step (0x145D28) she is put back to the farthest place she got to when she would go back from it, and also when she is more than 80 units from where she began.
+3. When the picture is black, five more steps pass. Then all happens in one step (0x15F8F4): Samus, though not the ball, gets the stick back, faces the way that the player now holds it, or without that the way she looked, is put to the
+   farthest place if that is the way she went and she got farther than 80 units, and relaxes unless she goes up or down. The old one's parts are turned off, the files change, the new one's parts are turned on, and the camera's part goes on
+   and is at once where it should be. The picture comes back after 0.1 seconds, in 0.3. The scripts get the same function with true at the end, and she can be steered again.
+
+Where the camera then finds itself in another sub-area's region, that one is entered within the last step. If the picture is black already, or on its way there, everything is done at once.
+
+A faded crossing can be cut short: the camera (0x2DFA04) gives her the controls back first. A script or a start point doesn't: when it then goes on smoothly, the original leaves the picture black and her without controls. In ours both
+come back ([fixes.md](fixes.md)). Of three in a row, what the first had on stays on, as in the original.
+
 By the shapes that lie side by side, about six in ten of the crossings on the cartridge are smooth, and in the first level half: from the ship to the right, for example.
 
 ## Packs and actor files (0x1615F8, 0x15FEA4)
@@ -120,14 +134,14 @@ At the end of a level (0x1619AC) all of it goes in nearly the same order.
 - The blackboard's section for a scenario (0x1ED424, 0x1BB780): `start` is told it.
 - A sub-area's cutscenes (0x163048, 0x184680). What a spawn point does besides naming an actor file.
 - A sub-area's sounds and music (0x16477C, 0x1646B0). The log names them. A group of lights is turned like one of scenery.
-- The faded crossing (0x15E008, 0x15F8F4, and in 0x145D28 what the state 2 does): the log names it.
 - The lights that fade when crossing (0x162364, 0x17AC94, 0x156AE4): they change at once.
 - The groups of blocks (0x188D74, and in a crossing 0x166038), and the blocks that no sub-area has (0x161094).
-- What the lower screen's menu is told at the end of a faded crossing (0x14FE50).
+- Of a faded crossing: the sounds of the old one that end (0x186A04, 0x172CA4), a volume at `*0x76F340` that goes to 0 and back within 0.25 seconds, her life part's +0x50, which is set for as long, and what the
+  lower screen's menu is told at its end (0x14FE50).
 - A sub-area's setup that is changed while she is in it (0x23D268, 0x2DF470, 0x2DFBB8).
 - What leaving a level turns off (the start of 0x1619AC; its packs and actor files are ported, and emptying the lists is in `read`). The manager's members for these are left out.
 
 **Tests:** `sub_areas` (made-up files and music, through 0x1A71A8, 0x1465BC and 0x146058, and the sub-area of each camera's shape, 0x14648C; damaged files are refused) and `sub_areas_real` (each of the cartridge's 19 files, with its music as
-0x164B60 reads it), `sub_area_parts` (entering, crossing smoothly, also back and into a third on the way, and parts turned on and off, through 0x145920, 0x15E4C0, 0x146300, 0x18260C, 0x147FAC, 0x2DFA04, 0x2DFB98 and 0x2DF108), `entity_steps` (0x1795A4 and 0x1798B4), `samus_in_play` (from the ship into the next one), `sub_area_files` and
+0x164B60 reads it), `sub_area_parts` (entering, crossing smoothly and faded, also back and into a third on the way, and parts turned on and off, through 0x145920, 0x15E4C0, 0x15E008, 0x15F8F4, 0x146300, 0x18260C, 0x147FAC, 0x2DFA04, 0x2DFB98 and 0x2DF108), `entity_steps` (0x1795A4 and 0x1798B4), `samus_in_play` (from the ship into the next one, and on into one with other files), `sub_area_files` and
 `sub_area_files_real` (what comes and goes and its loading, with the original's own devices and packs: drawn, with files held open from outside and packs that aren't there, and every sub-area of the cartridge), `scenario_list` and `scenario_list_real` (0x15E808 on drawn
 sub-areas), `title_in_play` and `level_in_play` (the game itself, without a window).

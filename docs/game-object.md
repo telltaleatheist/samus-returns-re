@@ -384,7 +384,7 @@ Calls of script functions go to the script host (`src/game/script`).
 
 | next story | own KB | waits for |
 |---|---|---|
-| A. The fades | 3.2 | done; the rectangle goes to the scene through a hook, `show_on_top_screen` |
+| A. The fades | 3.2 | done; the rectangle is in the top screen's pass (`src/game/graphics/fade_picture.cpp`) |
 | B. INGAME_MENU and MAP_MENU, with 0x270AB0 and 0x271724 | 3.4 | done |
 | C. RECOVERY: never reached, for preservation | 1.2 | this |
 | D. The entities' lists: add, remove, find, step, the camera entity (0x26DBD4, 0x13313C, 0x14428C, 0x116338, 0x144CE8, 0x26C724 and 14 more) | 21.1, 11.0 of it on the object | the lists and the step are ported ([entities.md](entities.md)) |
