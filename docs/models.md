@@ -18,7 +18,7 @@ offset of a thing and the offset of the next entry.
 |---|---|---|
 | +0x08 | vertices | flags, bytes, count, the data, and for each attribute its use, offset and numbers. In every file the attributes lie one behind the other, not mixed |
 | +0x0C | indices | 16 bits each, for triangles |
-| +0x10 | meshes | a matrix, a point, its vertices, and a list of parts. A part has indices and the numbers of the joints that move it |
+| +0x10 | meshes | the matrix that puts its middle and its box in place, the box's size, its vertices, a list of parts, and a shift that every joint's place gets, turned as the joint is (0x554280, 0x1943A4). A part has indices and the numbers of the joints that move it |
 | +0x14 | materials | a name, the name of its shader, settings, up to three textures with settings, the name of a lookup table |
 | +0x18 | nodes | what is drawn: a mesh in a material, and which id it goes by |
 | +0x1C | mesh ids | a name, and 0 or 1 |

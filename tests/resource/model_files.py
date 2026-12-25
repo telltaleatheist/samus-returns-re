@@ -77,7 +77,7 @@ def model():
         w = words(i, 5)
         out.append(f"indices {hexed(w[1:4])} at {w[4] - FILE:x}")
     for m in lists[0x10]:
-        out.append(f"mesh {hexed(words(m, 19))} vertices {which(0x08, word(m + 0x4C))}")
+        out.append(f"mesh {hexed(words(m, 19))} vertices {which(0x08, word(m + 0x4C))} shift {hexed(words(m + 0x58, 3))}")
         for part in things(word(m + 0x54)):
             w = words(part, 4)
             out.append(f"part {which(0x0C, w[0])} {w[1]:x} joints {hexed(words(w[3], w[2]))}")
@@ -199,7 +199,7 @@ def drawn_model(rng, shaders=None, textures=None):
         kind = rng.choice((0, 0, 1, 2))
         places = [curves(2), curves(1), curves(2)] if kind == 0 else [curves(4), 0, 0] if kind == 1 else [0, 0, 0]
         return b.words(rng.choice(lists[0x14]), b.text(), kind, *b.any(3), *places)
-    lists[0x10] = some(3, lambda: b.words(*b.any(19), rng.choice(lists[0x08]), 0, b.list(some(3, part)), 0))
+    lists[0x10] = some(3, lambda: b.words(*b.any(19), rng.choice(lists[0x08]), 0, b.list(some(3, part)), *b.any(3)))
     lists[0x18] = some(4, lambda: b.words(rng.choice(lists[0x10]), rng.choice(lists[0x14]), rng.choice((0, *lists[0x1C])), *b.any(2)))
     lists[0x2C] = some(3, moves) if rng.random() < 0.8 else []
     joints = [b.words(rng.choice(lists[0x20]), b.text(), b.text(), rng.randrange(2), 0) for _ in range(rng.randrange(5))]

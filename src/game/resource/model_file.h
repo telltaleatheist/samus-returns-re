@@ -39,12 +39,13 @@ struct ModelPart {                       // 0x10 bytes
     std::vector<uint32_t> joints;        // +0x0C, by number; how many at +0x08
 };
 
-struct ModelMesh {                       // 0x58 bytes
+struct ModelMesh {                       // 0x64 bytes
     Matrix place;                        // +0x00
-    Vector3 middle;                      // +0x40, or so it looks
+    Vector3 size;                        // +0x40, of the box around it; the box's middle is where `place` puts it
     const ModelVertices* vertices;       // +0x4C
     // +0x50 not kept, 4 bytes: how many parts, which the original counts
     std::vector<ModelPart> parts;        // +0x54
+    Vector3 shift;                       // +0x58, turned as each joint is and added to its place
 };
 
 // A material's place for a texture. The file has the numbers the picture is set with behind the first word.

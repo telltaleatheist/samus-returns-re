@@ -51,8 +51,10 @@ void say_model(const ModelFile& model, const uint8_t* file) {
     for (const ModelMesh& mesh : model.meshes()) {
         say("mesh");
         say_words(&mesh.place, 16);
-        say_words(&mesh.middle, 3);
-        say(" vertices %d\n", which(model.vertices(), mesh.vertices));
+        say_words(&mesh.size, 3);
+        say(" vertices %d shift", which(model.vertices(), mesh.vertices));
+        say_words(&mesh.shift, 3);
+        say("\n");
         for (const ModelPart& part : mesh.parts) {
             say("part %d %x joints", which(model.indices(), part.indices), part.joints_each);
             say_words(part.joints.data(), part.joints.size());

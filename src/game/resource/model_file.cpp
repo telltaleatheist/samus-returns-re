@@ -158,7 +158,7 @@ ModelFile::ModelFile(file::Bytes bytes) {
     vertices.read(file.word(0x08), [&](uint32_t at) { return read_vertices(file, at); });
     indices.read(file.word(0x0C), [&](uint32_t at) { return read_indices(file, at); });
     meshes.read(file.word(0x10), [&](uint32_t at) {
-        ModelMesh mesh{file.get<Matrix>(at), file.get<Vector3>(at + 0x40), vertices.at(file.word(at + 0x4C)), {}};
+        ModelMesh mesh{file.get<Matrix>(at), file.get<Vector3>(at + 0x40), vertices.at(file.word(at + 0x4C)), {}, file.get<Vector3>(at + 0x58)};
         file.each(file.word(at + 0x54), [&](uint32_t part) {
             const uint32_t count = file.word(part + 8);
             const uint8_t* const joints = file.data(file.word(part + 0xC), uint64_t{count} * 4);
