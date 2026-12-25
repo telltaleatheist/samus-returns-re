@@ -4580,18 +4580,18 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001FCA14	356	8			collision	likely	called only by 001FBB34 and what it calls			
 001FCB78	388	8			collision	likely	called only by 001FBB34 and what it calls			
 001FCCFC	356	8			collision	likely	called only by 001FBB34 and what it calls			
-001FCE60	304	4			collision	likely	called only by 001FBB34 and what it calls			
+001FCE60	304	4			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp	capsules_in_space	
 001FCF90	304	4			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp	shapes_in_space	
 001FD0C0	280	4			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp	shapes_in_space	
 001FD1D8	356	8			collision	likely	called only by 001FBB34 and what it calls			
 001FD33C	356	8			collision	likely	called only by 001FBB34 and what it calls			
 001FD4A0	280	4			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp	shapes_in_space	
-001FD5B8	280	4			collision	likely	called only by 001FBB34 and what it calls			
+001FD5B8	280	4			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp	capsules_in_space	
 001FD6D0	280	4			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp	shapes_in_space	
-001FD7E8	288	4			collision	likely	called only by 001FBB34 and what it calls			
+001FD7E8	288	4			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp	capsules_in_space	
 001FD908	416	8			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/polygon_tests.cpp	shapes_and_polygons shapes_in_levels	
 001FDAA8	352	8			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/polygon_tests.cpp	shapes_and_polygons shapes_in_levels	
-001FDC08	364	8			collision	likely	called only by 001FBB34 and what it calls			
+001FDC08	364	8			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/polygon_tests.cpp	capsules_in_space samus_in_levels	
 001FDD74	412	8			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/polygon_tests.cpp	shapes_and_polygons shapes_in_levels	
 001FDF10	192	8			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/polygon_tests.cpp	shapes_and_polygons shapes_in_levels	
 001FDFD0	32				unknown	none	no evidence	src/game/collision/space.cpp	lines_in_space lines_in_levels	
@@ -4683,10 +4683,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00205EC4	2068	4			collision	likely	called only by 001FBB34 and what it calls			
 002066D8	2116	4			collision	likely	related code 0.94, strength 3.4: neighbors, callers	src/game/collision/shape_tests.cpp	shapes_in_space	
 00206F1C	2048	4			collision	likely	called only by 001FBB34 and what it calls			
-0020771C	1576	8			collision	likely	called only by 001FBB34 and what it calls			
+0020771C	1576	8			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp	capsules_in_space	
 00207D44	2048	4			collision	likely	called only by 001FBB34 and what it calls			
 00208544	964	20			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp	shapes_in_space	
-00208908	1160	8			collision	likely	called only by 001FBB34 and what it calls			
+00208908	1160	8			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp	capsules_in_space	
 00208D90	100				collision	likely	related code 0.89, strength 3.1: callers, neighbors	src/game/collision/shape.cpp	shape_boxes	
 00208DF4	264				unknown	none	no evidence	src/game/collision/contact.h	contacts_found contacts_found_in_levels	
 00208EFC	188				collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp	shapes_in_space	
@@ -4714,7 +4714,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0020A79C	240	8		1096	collision	likely	called only by 001FBB34 and what it calls	src/game/collision/polygon_tests.cpp	shapes_and_polygons shapes_in_levels	
 0020A88C	716	8			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/polygon_tests.cpp	shapes_and_polygons shapes_in_levels	
 0020AB58	772	16			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/polygon_tests.cpp	shapes_and_polygons shapes_in_levels	
-0020AE5C	744	4			collision	likely	called only by 001FBB34 and what it calls			
+0020AE5C	744	4			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/polygon_tests.cpp	capsules_in_space samus_in_levels	
 0020B144	756	4			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/polygon_tests.cpp	shapes_and_polygons shapes_in_levels	
 0020B438	952	24			unknown	none	no evidence	src/game/collision/space.cpp	lines_in_space lines_in_levels	
 0020B7F0	28				unknown	none	no evidence			
@@ -4791,16 +4791,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0020FCF4	52	4			collision	likely	related code 0.86, strength 2.1: callers, neighbors	src/game/collision/shape_tests.cpp	shapes_in_space	
 0020FD28	92				collision	likely	related code 0.87, strength 2.6: callers, neighbors	src/game/collision/shape_tests.cpp	shapes_in_space	
 0020FD84	80	8			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/polygon_tests.cpp	shapes_and_polygons shapes_in_levels	
-0020FDD4	148	4			collision	likely	called only by 001FBB34 and what it calls			
+0020FDD4	148	4			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp	capsules_in_space	
 0020FE68	964	16			collision	weak	related code 0.81, strength 4.5: neighbors, callers, callees	src/game/collision/shape_tests.cpp	shapes_in_space	
 0021022C	1032	16			collision	likely	called only by 001FBB34 and what it calls			
 00210634	216				collision	likely	called only by 001FBB34 and what it calls	src/game/collision/polygon_tests.cpp	shapes_and_polygons shapes_in_levels	
-0021070C	1596	12			collision	likely	called only by 001FBB34 and what it calls			
+0021070C	1596	12			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp	capsules_in_space samus_in_levels	
 00210D48	1052	24			collision	weak	related code 0.79, strength 4.4: callers, neighbors, callees	src/game/collision/shape_tests.cpp	shapes_in_space	
 00211164	428	4			collision	weak	related code 0.81, strength 3.3: callers, neighbors	src/game/collision/polygon_tests.cpp	shapes_and_polygons shapes_in_levels	
 00211310	460				collision	likely	called only by 001FBB34 and what it calls	src/game/collision/polygon_tests.cpp	shapes_and_polygons shapes_in_levels	
 002114DC	504				collision	likely	called only by 001FBB34 and what it calls	src/game/collision/polygon_tests.cpp	shapes_and_polygons shapes_in_levels	
-002116D4	480				collision	likely	called only by 001FBB34 and what it calls			
+002116D4	480				collision	likely	called only by 001FBB34 and what it calls	src/game/collision/polygon_tests.cpp	capsules_in_space	
 002118B4	436	4			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/polygon_tests.cpp	shapes_and_polygons shapes_in_levels	
 00211A68	16	4			graphics-engine	weak	related code 0.72, strength 2.9: callers, neighbors			
 00211A78	12	4	returns constant	1001	graphics-engine	high	file 1001: reads its variable 007A0B38			
@@ -4814,11 +4814,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00212C5C	172	12			unknown	none	no evidence			
 00212D08	248				graphics-engine	weak	related code 0.75, strength 1.6: callers, neighbors, callees			
 00212E00	156	12			gui	weak	related code 0.73, strength 1.8: callers	src/game/menus/placement.cpp	placement_place_of_00212E00	
-00212E9C	48	4			collision	weak	related code 0.67, strength 1.5: callers, neighbors			
-00212ECC	48	4			collision	weak	related code 0.74, strength 2.0: callers, neighbors			
-00212EFC	84	4			collision	likely	called only by 001FBB34 and what it calls			
-00212F50	84	4			collision	likely	called only by 001FBB34 and what it calls			
-00212FA4	244	4			collision	likely	called only by 001FBB34 and what it calls			
+00212E9C	48	4			collision	weak	related code 0.67, strength 1.5: callers, neighbors	src/game/collision/capsule.h	round_shapes_on_their_way samus_on_her_way_in_levels samus_moves_in_levels	
+00212ECC	48	4			collision	weak	related code 0.74, strength 2.0: callers, neighbors	src/game/collision/capsule.h	round_shapes_on_their_way samus_on_her_way_in_levels samus_moves_in_levels	
+00212EFC	84	4			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp	capsules_in_space samus_in_levels	
+00212F50	84	4			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp	capsules_in_space samus_in_levels	
+00212FA4	244	4			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp	capsules_in_space samus_in_levels	
 00213098	424	8			unknown	none	no evidence	src/game/collision/polygon_tests.cpp	shapes_and_polygons shapes_in_levels	
 00213240	1764	40			collision	likely	related code 1.00, strength 3.1: callers, neighbors	src/game/collision/polygon_tests.cpp	shapes_and_polygons shapes_in_levels	
 00213924	36				unknown	none	no evidence	src/game/collision/edges.h	lines_in_space lines_in_levels shapes_and_polygons shapes_in_levels	
@@ -4886,7 +4886,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0021720C	696	12			graphics-engine	weak	related code 0.82, strength 1.5: callers			
 002174C4	44				collision	weak	related code 0.68, strength 1.9: callers, neighbors	src/game/collision/contact.h	lines_in_space lines_in_levels	
 002174F0	60	4			collision	weak	related code 0.78, strength 2.8: callers, neighbors	src/game/collision/contact.h	lines_in_space lines_in_levels	
-0021752C	216				collision	likely	called only by 001FBB34 and what it calls			
+0021752C	216				collision	likely	called only by 001FBB34 and what it calls	src/game/collision/polygon_tests.cpp	capsules_in_space	
 00217604	216				collision	likely	called only by 001FBB34 and what it calls	src/game/collision/polygon_tests.cpp	shapes_and_polygons shapes_in_levels	
 002176DC	52				collision	weak	related code 0.69, strength 1.0: neighbors	src/game/collision/shape_tests.cpp	shapes_in_space	
 00217710	128	20			unknown	none	no evidence	src/game/collision/shape_tests.cpp	shapes_in_space	
@@ -16819,7 +16819,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005388C0	372	8			unknown	none	no evidence			
 00538A34	12				enemies	weak	related code 1.00, strength 1.5: callers			
 00538A40	88				collision	weak	related code 1.00, strength 1.8: callers			
-00538A98	84				unknown	none	no evidence			
+00538A98	84				unknown	none	no evidence	src/game/collision/way_tests.cpp	round_shapes_on_their_way	
 00538AEC	260	4			unknown	none	no evidence			
 00538BF0	228	8			unknown	none	no evidence			
 00538CD4	192				world	weak	related code 1.00, strength 1.5: callers			
@@ -16827,20 +16827,20 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00538E6C	364	8			unknown	none	no evidence	src/game/collision/way_tests.cpp	boxes_on_their_way boxes_on_their_way_in_levels	
 00538FD8	504	8			unknown	none	no evidence	src/game/collision/way_tests.cpp	boxes_on_their_way	
 005391D0	316	12			unknown	none	no evidence			
-0053930C	1852	24			unknown	none	no evidence			
-00539A48	1412	20			unknown	none	no evidence			
+0053930C	1852	24			unknown	none	no evidence	src/game/collision/way_tests.cpp	round_shapes_on_their_way	
+00539A48	1412	20			unknown	none	no evidence	src/game/collision/way_tests.cpp	round_shapes_on_their_way	
 00539FCC	324	12			unknown	none	no evidence			
 0053A110	324	12			unknown	none	no evidence			
 0053A254	1396	28			unknown	none	no evidence	src/game/collision/way_tests.cpp	boxes_on_their_way boxes_on_their_way_in_levels	
-0053A7C8	244	4			unknown	none	no evidence			
+0053A7C8	244	4			unknown	none	no evidence	src/game/collision/way_tests.cpp	round_shapes_on_their_way	
 0053A8BC	184	4			unknown	none	no evidence	src/game/collision/way_tests.cpp	boxes_on_their_way	
-0053A974	344	12			unknown	none	no evidence			
-0053AACC	340	12			unknown	none	no evidence			
-0053AC20	816	12			unknown	none	no evidence			
-0053AF50	196	4			unknown	none	no evidence			
-0053B014	244	4			unknown	none	no evidence			
-0053B108	212	4			unknown	none	no evidence			
-0053B1DC	312	12			unknown	none	no evidence			
+0053A974	344	12			unknown	none	no evidence	src/game/collision/way_tests.cpp	round_shapes_on_their_way	
+0053AACC	340	12			unknown	none	no evidence	src/game/collision/way_tests.cpp	round_shapes_on_their_way	
+0053AC20	816	12			unknown	none	no evidence	src/game/collision/way_tests.cpp	round_shapes_on_their_way samus_on_her_way_in_levels samus_moves_in_levels	
+0053AF50	196	4			unknown	none	no evidence	src/game/collision/way_tests.cpp	round_shapes_on_their_way	
+0053B014	244	4			unknown	none	no evidence	src/game/collision/way_tests.cpp	round_shapes_on_their_way	
+0053B108	212	4			unknown	none	no evidence	src/game/collision/way_tests.cpp	round_shapes_on_their_way	
+0053B1DC	312	12			unknown	none	no evidence	src/game/collision/way_tests.cpp	round_shapes_on_their_way samus_on_her_way_in_levels samus_moves_in_levels	
 0053B314	568	20			unknown	none	no evidence	src/game/collision/way_tests.cpp	boxes_on_their_way boxes_on_their_way_in_levels	
 0053B54C	148				bosses	weak	related code 1.00, strength 1.5: callers			
 0053B5E0	48				unknown	none	no evidence			
@@ -16893,7 +16893,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0054201C	240	16			unknown	none	no evidence	src/game/collision/shape.cpp	colliders colliders_real	
 0054210C	28				unknown	none	no evidence	src/game/collision/shape.cpp	shape_boxes	
 00542128	16				unknown	none	no evidence			
-00542138	580	4			unknown	none	no evidence			
+00542138	580	4			unknown	none	no evidence	src/game/collision/way_tests.cpp	round_shapes_on_their_way	
 0054237C	140	16			unknown	none	no evidence	src/game/collision/shape.cpp	colliders colliders_real	
 00542408	148	4			unknown	none	no evidence	src/game/collision/shape.cpp	shape_boxes	
 0054249C	16				unknown	none	no evidence			
@@ -16914,7 +16914,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00542B4C	136				unknown	none	no evidence			
 00542BD4	16				unknown	none	no evidence			
 00542BE4	224	4			unknown	none	no evidence			
-00542CC4	636	12			collision	weak	related code 0.69, strength 1.0: neighbors			
+00542CC4	636	12			collision	weak	related code 0.69, strength 1.0: neighbors	src/game/collision/way_tests.cpp	round_shapes_on_their_way	
 00542F40	224				collision	likely	called only by 0053C2AC and what it calls			
 00543020	64	4	create	835	collision	high	class 007986D8: create			
 00543060	4		fields	835	collision	high	class 007986D8: fields			
@@ -19965,7 +19965,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005CC988	36	4			world	weak	related code 0.77, strength 0.9: callers			
 005CC9AC	392	16			unknown	none	no evidence	src/game/math/matrix.cpp turn_of	between_00521CB0 animations animations_real	
 005CCB34	72				unknown	none	no evidence	src/game/math/matrix.cpp between	between_00521CB0 animations animations_real	
-005CCB7C	156	4			unknown	none	no evidence			
+005CCB7C	156	4			unknown	none	no evidence	src/game/collision/way_tests.cpp	round_shapes_on_their_way	
 005CCC18	52				unknown	none	no evidence	src/game/math/matrix.cpp between	between_00521CB0 animations animations_real	
 005CCC4C	52				unknown	none	no evidence			
 005CCC80	16				unknown	none	no evidence	src/game/input/touch_device.cpp	input_steps	
@@ -19990,7 +19990,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005CDA38	40				gui	weak	related code 0.75, strength 1.5: callers			
 005CDA60	144	4			gui	weak	related code 0.60, strength 1.5: callers	src/game/text/label_layout.cpp	label_requests label_requests_real	
 005CDAF0	204	12			sdk	high	makes a system call			
-005CDBBC	44				unknown	none	no evidence			
+005CDBBC	44				unknown	none	no evidence	src/game/collision/capsule.h	round_shapes_on_their_way samus_on_her_way_in_levels samus_moves_in_levels	
 005CDBE8	20				enemies	weak	related code 0.66, strength 2.4: callers			
 005CDBFC	40				unknown	none	no evidence			
 005CDC24	232	4			unknown	none	no evidence			
@@ -20062,21 +20062,21 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005DC118	12	4	returns constant	835	collision	high	class 007986D8: vtable			
 005DC124	300	4			collision	weak	related code 0.69, strength 1.0: neighbors	src/game/collision/way_tests.cpp	boxes_on_their_way	
 005DC250	360	8			unknown	none	no evidence			
-005DC3B8	324	4			unknown	none	no evidence			
+005DC3B8	324	4			unknown	none	no evidence	src/game/collision/way_tests.cpp	round_shapes_on_their_way	
 005DC4FC	396	8			unknown	none	no evidence			
 005DC688	348	4			unknown	none	no evidence	src/game/collision/way_tests.cpp	boxes_on_their_way	
-005DC7E4	280	4			unknown	none	no evidence			
-005DC8FC	324	4			unknown	none	no evidence			
-005DCA40	328	4			unknown	none	no evidence			
-005DCB88	328	4			unknown	none	no evidence			
-005DCCD0	256	12			unknown	none	no evidence			
+005DC7E4	280	4			unknown	none	no evidence	src/game/collision/way_tests.cpp	round_shapes_on_their_way	
+005DC8FC	324	4			unknown	none	no evidence	src/game/collision/way_tests.cpp	round_shapes_on_their_way	
+005DCA40	328	4			unknown	none	no evidence	src/game/collision/way_tests.cpp	round_shapes_on_their_way	
+005DCB88	328	4			unknown	none	no evidence	src/game/collision/way_tests.cpp	round_shapes_on_their_way	
+005DCCD0	256	12			unknown	none	no evidence	src/game/collision/way_tests.cpp	round_shapes_on_their_way	
 005DCDD0	280	12			unknown	none	no evidence	src/game/collision/way_tests.cpp	boxes_on_their_way boxes_on_their_way_in_levels	
-005DCEE8	260	12			unknown	none	no evidence			
+005DCEE8	260	12			unknown	none	no evidence	src/game/collision/way_tests.cpp	round_shapes_on_their_way samus_on_her_way_in_levels samus_moves_in_levels	
 005DCFEC	2136	32			unknown	none	no evidence	src/game/collision/way_tests.cpp	boxes_on_their_way boxes_on_their_way_in_levels	
-005DD844	796	8			unknown	none	no evidence			
+005DD844	796	8			unknown	none	no evidence	src/game/collision/way_tests.cpp	round_shapes_on_their_way	
 005DDB60	8				unknown	none	no evidence	src/game/collision/shape.h		
 005DDB68	724	8			unknown	none	no evidence	src/game/collision/way_tests.cpp	boxes_on_their_way boxes_on_their_way_in_levels	
-005DDE3C	808	16			unknown	none	no evidence			
+005DDE3C	808	16			unknown	none	no evidence	src/game/collision/way_tests.cpp	round_shapes_on_their_way samus_on_her_way_in_levels samus_moves_in_levels	
 005DE164	120	4			unknown	none	no evidence	src/game/collision/shape.cpp	shape_boxes	
 005DE1DC	8				collision	weak	related code 1.00, strength 1.0: neighbors	src/game/collision/shape.cpp	shape_boxes	
 005DE1E4	52				collision	likely	related code 0.93, strength 2.1: callers			

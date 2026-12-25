@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Boxes moved with a speed, step after step, as ours moves them (move() in src/game/collision/mover.h) and as the original does (0x5432A8). What the
+"""Things moved with a speed, step after step, as ours moves them (move() in src/game/collision/mover.h) and as the original does (0x5432A8). What the
 listener is told, in its order, the state that is kept, the place and the speed are compared after each step.
 
 "drawn": among boxes, lines and polygons; many things met at once; boxes that rest on others. "real": the cartridge's boxes that fall and slide in
-the walls of five of its levels. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+the walls of five of its levels. "samus": the same with the capsules, Samus's. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import ctypes
 import math
@@ -221,19 +221,17 @@ def rest(rng):
         found["went through"] += thing.place[1] < 15
 
 
-def real(rng):
-    import colliders
-    files = sorted(colliders.of_the_dump(), key=lambda data: (len(data), data))
-    walls = [data for data in files if b"collision\0" in data and shapes.POLYGONS in data][-5:]
-    things = [data for data in files if shapes.POLYGONS not in data and b"AABOX2D" in data]
-    for data, its in zip(walls, rng.sample(things, len(walls))):
+def real(rng, kind=ways.BOX, name=b"AABOX2D"):
+    walls, things = ways.of_the_cartridge()
+    things = [data for data in things if name in data]
+    for data, its in zip(walls, rng.sample(things, len(walls)) if len(things) >= len(walls) else things * 3):
         both = space.Both(data, its)
         level = next(i for i, each in enumerate(both.original.colliders) if space.said(each + 0x28) == "collision")
         both.do("s")
         at = both.original.colliders[level]
         points = [struct.unpack("<2f", uc.mem_read(corner, 8)) for polygon in space.rows(word(at + 0x74) + 0x44, 0x30) for corner in space.rows(polygon, 0xC)]
         dx, dy = (struct.unpack("<f", uc.mem_read(at + 0x40 + each, 4))[0] for each in (0, 0x10))
-        ones = [i for i, each in enumerate(both.original.colliders) if word(each + 0x74) and word(word(each + 0x74)) == 0x6E74B8]
+        ones = ways.ones_of(both, kind)
         for _ in range(8):
             x, y = rng.choice(points)
             thing = Thing(both, rng.choice(ones), (x + dx + rng.uniform(-200, 200), y + dy + rng.uniform(50, 400), 0), (rng.uniform(-600, 600), 0, 0), rounds=2, layers=0xB,
@@ -245,4 +243,4 @@ def real(rng):
 
 if __name__ == "__main__":
     space.ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-    print({"drawn": drawn, "real": real}[sys.argv[1]](random.Random(sys.argv[1])))
+    print({"drawn": drawn, "real": real, "samus": lambda rng: real(rng, ways.CAPSULE, b"CAPSULE2D")}[sys.argv[1]](random.Random(sys.argv[1])))

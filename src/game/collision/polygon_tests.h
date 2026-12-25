@@ -9,6 +9,7 @@ namespace msr::game {
 uint32_t polygons_meet_segment(const PolygonsShape& polygons, const Matrix& place, const Shape& segment, const Matrix& its_place, ShapeListener* listener, uint32_t flags);   // @ 0x001FDD74
 uint32_t polygons_meet_circle(const PolygonsShape& polygons, const Matrix& place, const Shape& circle, const Matrix& its_place, ShapeListener* listener, uint32_t flags);     // @ 0x001FDAA8
 uint32_t polygons_meet_box(const PolygonsShape& polygons, const Matrix& place, const Shape& box, const Matrix& its_place, ShapeListener* listener, uint32_t flags);           // @ 0x001FD908
+uint32_t polygons_meet_capsule(const PolygonsShape& polygons, const Matrix& place, const Shape& capsule, const Matrix& its_place, ShapeListener* listener, uint32_t flags);   // @ 0x001FDC08
 uint32_t polygons_meet_polygons(const PolygonsShape& a, const Matrix& a_place, const Shape& b, const Matrix& b_place, ShapeListener* listener, uint32_t flags);                // @ 0x001FDF10
 
 // Whether two lines cross. Where they do, and the left of each, go into the contact. Two in the same direction never do.

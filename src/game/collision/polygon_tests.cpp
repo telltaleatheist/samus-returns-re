@@ -164,6 +164,17 @@ uint32_t polygons_meet_box(const PolygonsShape& polygons, const Matrix& place, c
     });
 }
 
+uint32_t polygons_meet_capsule(const PolygonsShape& polygons, const Matrix& place, const Shape& other, const Matrix& its_place, ShapeListener* listener, uint32_t flags) {
+    const auto& shape = static_cast<const CapsuleShape&>(other);
+    const Capsule capsule{minus(shape.m_middle, apart(place, its_place)), shape.m_half_length, shape.m_radius};
+    return meet(polygons, place, its_place, box_around(capsule), capsule.middle, listener, flags, [&](const Edge& edge, Contacts& contacts) {   // 0x0020AE5C, 0x002116D4
+        // With a tree the original never tells of an edge that is wholly inside, and without one it has the edge second.
+        segment_meets_capsule(edge.from, edge.to, capsule, !polygons.m_has_nodes && !(flags & kOutlinesOnly), contacts);
+        if (polygons.m_has_nodes) return;
+        for (uint32_t i = 0; i < contacts.m_count; ++i) std::swap(contacts.m_all[i].m_toward, contacts.m_all[i].m_normal);                  // 0x0021752C
+    });
+}
+
 // Edge by edge, without a tree. The original puts the contacts where a is, though the sums are done where b is: they are only right with both in one place.
 uint32_t polygons_meet_polygons(const PolygonsShape& a, const Matrix& a_place, const Shape& other, const Matrix& b_place, ShapeListener* listener, uint32_t flags) {
     const auto& b = static_cast<const PolygonsShape&>(other);

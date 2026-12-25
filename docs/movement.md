@@ -150,8 +150,9 @@ fit ([fixes.md](fixes.md)). 0x32B924 (828) looks for two contacts against each o
 | its sorting and copying, a library's | 0x6C0D2C to 0x6C4224, 0x541F44, 0x6B7B08 | 4.4 |
 | the sweep through a space, and the choice by pair | 0x5DE638, 0x5DE3EC, 0x5DCFEC | 3.8 |
 | a box against polygons, a box, a line | 0x5DCDD0, 0x5DC124, 0x5DC688 and what they call | 5.2 |
-| a circle against the same and a circle | 0x5DCCD0, 0x5DC3B8, 0x5DC7E4, 0x5DC8FC and what is left | 7.1 |
-| capsules and turned boxes | 0x5DCA40, 0x5DCB88, 0x5DCEE8, 0x5DC4FC, 0x5DC250 and what is left | 6.2 |
+| a circle against the same and a circle | 0x5DCCD0, 0x5DC3B8, 0x5DC7E4, 0x5DC8FC and what is left | 7.2 |
+| a capsule against a box, a circle, polygons: Samus | 0x5DCA40, 0x5DCB88, 0x5DCEE8 and what is left | 4.1 |
+| a turned box against a line and a circle; not ported | 0x5DC4FC, 0x5DC250 and what is left | 1.7 |
 
 There is no function for a capsule against a capsule or a line, polygons against polygons or two lines, nor for a turned box against a box, capsule, turned box or polygons.
 
@@ -163,7 +164,7 @@ There is no function for a capsule against a capsule or a line, polygons against
 | the action: tags, their values, start one by name | 0x1ED38C (247 callers), 0x1ED304, 0x5B33F8, 0x1D988C, 0x1BECA4, 0x1E1FF8, 0x353AF8 | the actions are read from the file (`actor_actions.h`); what plays them (entity +0x15C) isn't ported. 0x1E1FF8 with all it calls: 7.7 KB |
 | the animation's motion of the whole body | 0x163DE0, 0x5B3938, 0x5B4078 | not ported |
 | her colliders by name | entity +0x1A0: 0x19DEA4, 0x203FCC | ported (`collision_component.h`), but for colliders that go with a bone |
-| the space | scenario +0x4D8 | ported, with the sweep for boxes |
+| the space | scenario +0x4D8 | ported, with the sweep for boxes, circles and capsules |
 | tunables | `CTunablePlayerMovement` (0x799E98): the slow motion's factors. Her speeds are fields of the component, not tunables | ported |
 | what she has: Morph Ball, High Jump Boots, Space Jump, Screw Attack | entity +0x18C: 0x186F58, 0x1C895C | not ported |
 | her weapon and aim | entity +0x1A4, +0x1A8 | not ported |
@@ -183,21 +184,22 @@ KB are of the functions named, from `docs/port-inventory.tsv`.
 | 4 | **Samus falls and stands on the floor** | 0x2CCC88, 0x2C6478 with the rest left out, 0x2C718C, 0x2C4F0C, 0x5A9F44, 0x329E08, 0x2CA39C | 4.9 | 8 | 3 |
 | 5 | an action is started by name, and its tags can be asked for | 0x1E1FF8 and what it calls, 0x1ED38C, 0x5B33F8, 0x1D988C | 7.9 | 8 | the animation trees |
 | 6 | **she walks and runs:** the stick, "relax" and "run", the animation carries her | 0x2C50B8 without the jump, 0x2C7A18, 0x2C89AC, 0x2C571C, 0x32A308, 0x344EFC, 0x345384, 0x345634, 0x345A24, 0x345B2C | 6.6 | 8 | 4, 5 |
-| 7 | a circle moved along a way stops at what it meets | a circle's pairs | 7.1 | 5 | 1 |
+| 7 | a circle or a capsule moved along a way stops at what it meets | their pairs | 11.3 | written | |
 | 8 | **she jumps:** standing, spinning, and lands | 0x2CB7B0, 0x2C8418, 0x2C6E24, 0x5AA040, 0x2C5A64, 0x2CA810, 0x2CA3FC, 0x2CC62C without sound and dust | 7.2 | 8 | 6, 7 |
 | 9 | she jumps off walls and slips off what doesn't hold | 0x2C5E70, 0x2C9DC0, 0x2DE6F4 | 3.2 | 5 | 8 |
 | 10 | she crouches, and climbs into gaps | 0x2C984C, 0x2C7B54, 0x2C4338, 0x5AA1E0, 0x5AFB00, 0x5AF6BC | 6.5 | 8 | 8 |
 
-**Boxes and circles share less than it looks.** The sweep, the choice and the way through polygons' edges (0x5DD844 and 0x542138 are 0x5DDB68 and 0x5424AC with another sum) are there for story 7 to use: 1.3 of
-its 7.1 KB. The sums aren't shared: a circle against a box goes against each side and then each corner
-(0x53930C), and by what the others call they too use the lines' tests that are ported and nothing of a box's (0x539A48, 0x53AC20, 0x53A7C8, not read closely). So 7 is as cheap
-later as it would have been with 1.
+**A capsule is two circles and a box** (0x53B1DC, 0x53AACC), so a capsule's sums needed every one of a circle's: story 7 came with Samus's own shape.
 
-5 can be worked on beside 1 to 4, and 7 beside 2. Standing alone (4) can do without actions: with none, the tests for a tag say no. After these: hanging and the grapple, water, being hit, the ball
+**In the air she has another capsule** (0x2CA39C: the name at 0x74ED88), and when she comes down 0x2CAD70 looks whether her standing one fits there: that one at 0.99 of its size, standing still, against the space
+(0x1BD84C, outlines only, nobody told). So landing needs the tests for a capsule that stands still too ([collision.md](collision.md), its story 4); the mover itself has none. That the name is "CharacterNotSupported",
+her file's second capsule, is a guess: it isn't read from the code. 0x2CAD70 isn't ported, and story 4 needs it (2.5 KB more than its row says).
+
+5 can be worked on beside 4. Standing alone (4) can do without actions: with none, the tests for a tag say no. After these: hanging and the grapple, water, being hit, the ball
 (40 KB, a map of its own), and the enemies' use of the base classes.
 
 ## Tests
 
 - `movements`: characters among drawn boxes, 60 steps each, with ways asked for, stops, turns, an animation's motion and their colliders taken out and in; one between an enemy and a ceiling; turns
   and scales that a step sets right or leaves; the calls by name; colliders that a file's call makes. All that a movement holds, its place and its colliders are compared after each step.
-- `movements_real`: the cartridge's characters whose collider "Character" is a box (4 files), among the walls of 5 levels. The others have circles, one a capsule: they need story 7 and more.
+- `movements_real`: the cartridge's characters among the walls of 5 levels, 60 steps each: in each level Samus's two files, with a capsule, and six others, with circles and boxes.

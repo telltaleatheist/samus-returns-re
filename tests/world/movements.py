@@ -448,15 +448,15 @@ def in_levels(rng):
     import colliders
     files = sorted(colliders.of_the_dump(), key=lambda data: (len(data), data))
     walls = [data for data in files if b"collision\0" in data and shapes.POLYGONS in data][-5:]
-    # Those whose collider "Character" is a box. Most have a circle, and Samus a capsule: the mover can't take those along yet.
-    ones = [data for data in files if (at := data.find(b"Character\0")) > 0 and data[at:].split(b"\0", 4)[4][1:8] == b"AABOX2D"]
+    ones = [data for data in files if data.find(b"Character\0") > 0 and shapes.POLYGONS not in data]
+    samus = [data for data in ones if b"CAPSULE2D" in data]
     for data in walls:
         both = Both(data, True)
         found["levels"] += 1
         level = next(each for each in both.original.colliders if space.said(each + 0x28) == "collision")
         points = [struct.unpack("<2f", uc.mem_read(corner, 8)) for polygon in space.rows(word(level + 0x74) + 0x44, 0x30) for corner in space.rows(polygon, 0xC)]
         dx, dy = real(level + 0x40), real(level + 0x50)
-        for turn, its in enumerate(ones + rng.sample(ones, 2)):
+        for turn, its in enumerate(samus + rng.sample(ones, 6)):
             both = Both(data, True)
             both.make(its, player=turn % 2, follows=turn % 3 > 0, friction=rng.choice((0, 0, 2)), scale=rng.choice((1, 1, 1.1)))
             x, y = rng.choice(points)

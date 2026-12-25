@@ -18,6 +18,9 @@ SHAPES = LINES | dict(script="tests/collision/shapes.py", files=[*LINES["files"]
 program("shapes_in_space", **SHAPES, arguments=["plain"])
 program("shapes_and_polygons", **SHAPES, arguments=["polygons"])
 program("shapes_in_levels", **SHAPES | dict(needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*SHAPES["files"], "tools/packs.py"]), arguments=["real"])
+REAL = dict(needs=["MSR_CODE_BIN", "MSR_DUMP"])
+program("capsules_in_space", **SHAPES, arguments=["capsules"])
+program("samus_in_levels", **SHAPES | REAL | dict(files=[*SHAPES["files"], "tools/packs.py"]), arguments=["samus"])
 
 FINDS = SHAPES | dict(script="tests/collision/finds.py", files=[*SHAPES["files"], "tests/collision/shapes.py"])
 program("contacts_found", **FINDS, arguments=["drawn"])
@@ -30,3 +33,6 @@ program("boxes_on_their_way_in_levels", **WAYS | dict(needs=["MSR_CODE_BIN", "MS
 MOVES = WAYS | dict(script="tests/collision/moves.py", files=[*WAYS["files"], "tests/collision/finds.py", "tests/collision/ways.py"])
 program("moves_in_space", **MOVES, arguments=["drawn"])
 program("moves_in_levels", **MOVES | dict(needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*MOVES["files"], "tools/packs.py"]), arguments=["real"])
+program("round_shapes_on_their_way", **WAYS, arguments=["round"])
+program("samus_on_her_way_in_levels", **WAYS | REAL | dict(files=[*WAYS["files"], "tools/packs.py"]), arguments=["samus"])
+program("samus_moves_in_levels", **MOVES | REAL | dict(files=[*MOVES["files"], "tools/packs.py"]), arguments=["samus"])

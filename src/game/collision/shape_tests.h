@@ -2,6 +2,7 @@
 #pragma once
 #include <array>
 
+#include "game/collision/capsule.h"
 #include "game/collision/contact.h"
 #include "game/collision/shape.h"
 
@@ -30,5 +31,9 @@ void box_meets_segment(const Bounds2& box, const Vector2& from, const Vector2& t
 void circle_meets_circle(const Vector2& a, float a_radius, const Vector2& b, float b_radius, bool inside, Contacts& contacts);            // @ 0x00208544
 void box_meets_circle(const Bounds2& box, const Vector2& middle, float radius, bool inside, Contacts& contacts);                          // @ 0x002066D8
 void box_meets_box(const Bounds2& a, const Bounds2& b, bool inside, Contacts& contacts);                                                  // @ 0x0020524C
+// A capsule's, which has no more than four contacts, and with a line two: none as high as an earlier one.
+void segment_meets_capsule(const Vector2& from, const Vector2& to, const Capsule& capsule, bool inside, Contacts& contacts);              // @ 0x0021070C
+void circle_meets_capsule(const Circle& circle, const Capsule& capsule, bool inside, Contacts& contacts);                                 // @ 0x00208908
+void box_meets_capsule(const Bounds2& box, const Capsule& capsule, bool inside, Contacts& contacts);                                      // @ 0x0020771C
 
 }  // namespace msr::game

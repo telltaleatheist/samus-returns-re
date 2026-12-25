@@ -68,7 +68,7 @@ A collider keeps the box around it (0x1ECE90) and whether it is old (+0x8E). Add
 
 ## How things are tested: the map
 
-The line is ported, and circles, boxes, lines and polygons against each other; the rest isn't. Sizes are in bytes, from `docs/port-inventory.tsv`.
+The line is ported, and circles, boxes, capsules, lines and polygons against each other; turned boxes aren't. Sizes are in bytes, from `docs/port-inventory.tsv`.
 
 **A shape against the space: 0x1BD84C (1088)**, called by 43 functions (creatures, bosses, what Samus does). It takes the space, layers, a shape, its place, someone to tell (or none) and flags.
 It puts a box around the shape, goes along the tree, and for each collider that is on (+0x8A), shares a layer and isn't the shape itself, tests the pair. Then it does the same with the plain
@@ -139,6 +139,9 @@ What to know about two shapes (`src/game/collision/shape_tests.cpp`):
 - **Two polygon shapes** are tested edge by edge without the tree (0x208FB8). Then, solid or not, whether the first corner of one is inside the other, even if edges cross and enough is known.
   The contacts come out in the wrong place unless both shapes stand in one: the sums are done where the second is, and the first's place is added.
 - With two polygon shapes in a space, the edge is the asker's, but what it is made of is looked up in the collider's list (0x5CE14C).
+- **A capsule** is tested as its top circle, its bottom circle and its two straight sides (0x208908, 0x20771C, 0x21070C), of each circle only the outer half. It never has more than four contacts, two with a line,
+  and one that is within 0.001 of the height of an earlier one is left out, even if it is on the other side: against the walls of a shaft as wide as she is, one of two at the same height is told.
+- A line, or an edge of polygons without a tree, that is wholly inside a capsule is told of as inside it. With a tree, as in the levels, it never is (0x1FDC08 always asks for outlines only).
 - A pair that isn't ported is named in the log once and counts as not touching.
 
 ### Who is told
@@ -160,7 +163,7 @@ the next, as Samus's movement does.
 ### A shape moved along a way
 
 How far a shape gets before it meets something (0x5DE638, `Space::test_way`) is a third kind of test beside the line and the shape at rest. Whatever walks is held by it; [movement.md](movement.md) has
-the map. `src/game/collision/way_tests.cpp` has a box's pairs: against polygons, a box and a line.
+the map. `src/game/collision/way_tests.cpp` has the pairs of boxes, circles and capsules: against each other, polygons and, but for a capsule, a line.
 
 - It looks at the colliders whose box meets the box around the shape at the start and at the end of the way. 0x5DCFEC chooses the function by the sum of the two kinds, as 0x1FBB34 does. Each contact's
   share is how much of the way is gone by then, and no order is kept: whoever asks looks for the least.
@@ -174,7 +177,13 @@ the map. `src/game/collision/way_tests.cpp` has a box's pairs: against polygons,
   mover's size to the right or up, and then brought back onto the box that stands still: on that box, but not always where the two touch.
 - A contact's normal points away from what stands still and the other direction into it; if a line is moved against a box, the two are the other way round. If polygons are moved against a box, the original
   moves the box along that way instead (0x5DCDD0).
-- The pairs with circles, capsules and turned boxes aren't ported: each is named in the log once and counts as not touching. The original has none for a capsule against a capsule or a line, two lines, polygons
+- **A circle** goes as its middle against the other made larger by its radius: a box with round corners (0x539A48), an edge moved out to its left, or else its round ends (0x53AC20). Against polygons the
+  normal is always the edge's, even at an end; at a box's corner it is made level or upright, whichever it leans to, never slanted. The other direction, into what was met, does slant there.
+- A circle that is past an edge's line with its middle doesn't meet that edge. A box moved against a circle (0x53930C) is worked out as the circle moved the other way.
+- **A capsule** is a circle at its top, one at its bottom and a box as wide between them. Against an edge (0x53B1DC) the box is asked first and counts only if what stops it is its straight side; then the top,
+  if what it meets isn't below it, then the bottom, if that isn't above it. Against a box (0x53AACC) and a circle (0x53B014) the two ends are asked first. The first that counts is told, not the nearest.
+- Of the box between its ends only the straight sides count, never a corner or the flat top: against a circle the direction into it has to be level (0x53B014), against a box level to within 0.001.
+- The pairs with turned boxes, against a circle and a line, aren't ported: each is named in the log once and counts as not touching. The original has none for a capsule against a capsule or a line, two lines, polygons
   against polygons or a line, nor for a turned box against anything but a circle and a line.
 
 **Ways for creatures to walk** are worked out from the walls while the game runs: 0x53C2AC and what only it calls, most of 0x53B994 to 0x541914 (25 KB) and of 0x5CDD88 to 0x5DE218 (55 KB). It has a
@@ -189,11 +198,11 @@ Sizes are of what no earlier story has.
 | 1 | a line against the space and against every kind of shape: 0x20B438 | 10.4 | written |
 | 2 | a shape against the space, the choice by pair, and lines, circles and boxes among themselves: 0x1BD84C, 0x1ECC44, 0x1FBB34 | 14.3, of which 3.5 is the swapping | written |
 | 3 | polygons with lines, circles, boxes and polygons, and a point inside: what a wall needs, with lines against lines | 10.5 | written |
-| 4 | capsules with everything, polygons included | 7.5 | 5 |
+| 4 | capsules with everything, polygons included | 7.5 | written |
 | 5 | turned boxes with everything | 10.9 | 8 |
 | 6 | who is told: the nearest contact (0x6B93CC, 0x6B91C0, 0x6B9DB4), the ground under a thing (0x1F2B28), two things' colliders (0x1F3480), a wall between two points (0x158E4C) | 2.8 | written |
 
-2 needs nothing else. 3 needs 2; 4 and 5 need 2, and 4's polygons need 3; 6 needs 1 and 2. For a Samus who stands on the floor: 1, 2, 3 and 6. Turned boxes can wait the longest: the
+2 needs nothing else. 3 needs 2; 5 needs 2; 6 needs 1 and 2. For a Samus who stands on the floor: all but 5. Turned boxes can wait the longest: the
 level files have 23.
 
 ## An entity's own
@@ -211,8 +220,8 @@ first letter, and any name says yes. The two calls that have the byte say yes to
 
 ## What isn't ported
 
-- The tests above with capsules and turned boxes, but for a line against them.
-- A circle, a capsule or a turned box moved along a way, or in the way of a box.
+- The tests above with turned boxes, but for a line against them.
+- A turned box moved along a way, or in the way of a circle.
 - Shapes made of others: always empty here, since no file can give one, so their box (0x5DBF4C) and scaling (0x542B4C) have nothing to do.
 - Not compared with the original: choosing walls with a blackboard to keep their name in (the third argument of 0x178FCC).
 
@@ -222,9 +231,11 @@ spaces' lists, groups and trees are the original's after each step. `lines_in_sp
 kind of shape, many of them exactly at corners, ends and sides, of no length or not a number; every contact told, in its order, is the original's. `lines_in_levels`: 1,500 through the walls of
 five of the cartridge's levels. `shapes_in_space`: 6,000 circles, boxes and lines among others of their kind, with corners, sides and middles put exactly or nearly onto each other, some of
 no size or not a number, with each flag. `shapes_and_polygons`: 6,000 more with polygons among them, of one corner to nine, open and closed, solid and not, with a tree and without; half of them two
-at a time without a space (0x1FBB34). `shapes_in_levels`: 1,000 of the cartridge's circles and boxes in the walls of five of its levels, made solid. `contacts_found`: what the three listeners keep, the ground under things, pairs
+at a time without a space (0x1FBB34). `shapes_in_levels`: 1,000 of the cartridge's circles and boxes in the walls of five of its levels, made solid. `capsules_in_space`: 6,000 capsules, circles,
+boxes and lines among each other and 6,000 capsules and polygons, as the two before. `samus_in_levels`: 1,000 of the cartridge's three capsules in the walls of five of its levels. `contacts_found`: what the three listeners keep, the ground under things, pairs
 of colliders and walls between points, 720 of each in drawn spaces, and lines through 31 to 40 things. `contacts_found_in_levels`: 500 each of the last three in the walls of five of its levels. `boxes_on_their_way`: 4,200 ways
 in drawn spaces, two in three of them of boxes and the rest of lines and polygons, 600 each from afar, touching at the start, corner exactly to corner, along an edge, inside at the start, of no length and not a number.
-`boxes_on_their_way_in_levels`: 1,050 of the first five kinds for the cartridge's boxes in the walls of five of its levels. `moves_in_space`: 5,000 steps of the mover
+`boxes_on_their_way_in_levels`: 1,050 of the first five kinds for the cartridge's boxes in the walls of five of its levels. `round_shapes_on_their_way`: 4,200 of all seven kinds
+for circles and capsules among everything. `samus_on_her_way_in_levels` and `samus_moves_in_levels`: as the two for boxes, with the cartridge's three capsules, two of them Samus's. `moves_in_space`: 5,000 steps of the mover
 ([movement.md](movement.md)), up to 8 in a row, with every option, a state that goes on, numbers that aren't, up to 40 things at the same distance, and boxes that rest on another for 40 steps. `moves_in_levels`: 40 of the cartridge's boxes
 that fall and slide in the walls of five of its levels for 60 steps each.

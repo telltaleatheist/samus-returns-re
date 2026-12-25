@@ -50,6 +50,20 @@ void box_box(const Shape& first, const Shape& second, const Vector2& by, bool in
     const auto& still = static_cast<const BoxShape&>(second);
     box_meets_box(moved_by(static_cast<const BoxShape&>(first), by), {still.m_least, still.m_most}, inside, contacts);
 }
+void capsule_segment(const Shape& first, const Shape& second, const Vector2& by, bool inside, Contacts& contacts) {  // @ 0x001FD7E8
+    const auto& capsule = static_cast<const CapsuleShape&>(first);
+    const auto& segment = static_cast<const SegmentShape&>(second);
+    segment_meets_capsule(segment.m_from, segment.m_to, {plus(capsule.m_middle, by), capsule.m_half_length, capsule.m_radius}, inside, contacts);
+}
+void circle_capsule(const Shape& first, const Shape& second, const Vector2& by, bool inside, Contacts& contacts) {   // @ 0x001FD5B8
+    const auto& circle = static_cast<const CircleShape&>(first);
+    const auto& capsule = static_cast<const CapsuleShape&>(second);
+    circle_meets_capsule({plus(circle.m_middle, by), circle.m_radius}, {capsule.m_middle, capsule.m_half_length, capsule.m_radius}, inside, contacts);
+}
+void box_capsule(const Shape& first, const Shape& second, const Vector2& by, bool inside, Contacts& contacts) {      // @ 0x001FCE60
+    const auto& capsule = static_cast<const CapsuleShape&>(second);
+    box_meets_capsule(moved_by(static_cast<const BoxShape&>(first), by), {capsule.m_middle, capsule.m_half_length, capsule.m_radius}, inside, contacts);
+}
 
 constexpr uint32_t both(ShapeKind a, ShapeKind b) { return static_cast<uint32_t>(a) + static_cast<uint32_t>(b); }
 
@@ -67,13 +81,13 @@ constexpr Pair kPairs[] = {
     {both(ShapeKind::kBox, ShapeKind::kSegment), ShapeKind::kBox, Pair::kSecond, box_segment},
     {both(ShapeKind::kBox, ShapeKind::kCircle), ShapeKind::kBox, Pair::kFirst, box_circle},
     {both(ShapeKind::kBox, ShapeKind::kBox), ShapeKind::kBox, Pair::kSecond, box_box},
-    {both(ShapeKind::kCapsule, ShapeKind::kSegment), ShapeKind::kCapsule, {}, nullptr, nullptr, "a capsule and a line"},              // 0x001FD7E8
-    {both(ShapeKind::kCircle, ShapeKind::kCapsule), ShapeKind::kCircle, {}, nullptr, nullptr, "a circle and a capsule"},              // 0x001FD5B8
-    {both(ShapeKind::kBox, ShapeKind::kCapsule), ShapeKind::kBox, {}, nullptr, nullptr, "a box and a capsule"},                       // 0x001FCE60
+    {both(ShapeKind::kCapsule, ShapeKind::kSegment), ShapeKind::kCapsule, Pair::kSecond, capsule_segment},
+    {both(ShapeKind::kCircle, ShapeKind::kCapsule), ShapeKind::kCircle, Pair::kSecond, circle_capsule},
+    {both(ShapeKind::kBox, ShapeKind::kCapsule), ShapeKind::kBox, Pair::kSecond, box_capsule},
     {both(ShapeKind::kPolygons, ShapeKind::kSegment), ShapeKind::kPolygons, {}, nullptr, polygons_meet_segment},
     {both(ShapeKind::kPolygons, ShapeKind::kCircle), ShapeKind::kPolygons, {}, nullptr, polygons_meet_circle},
     {both(ShapeKind::kPolygons, ShapeKind::kBox), ShapeKind::kPolygons, {}, nullptr, polygons_meet_box},
-    {both(ShapeKind::kPolygons, ShapeKind::kCapsule), ShapeKind::kPolygons, {}, nullptr, nullptr, "polygons and a capsule"},          // 0x001FDC08
+    {both(ShapeKind::kPolygons, ShapeKind::kCapsule), ShapeKind::kPolygons, {}, nullptr, polygons_meet_capsule},
     {both(ShapeKind::kPolygons, ShapeKind::kPolygons), ShapeKind::kPolygons, {}, nullptr, polygons_meet_polygons},
     {both(ShapeKind::kTurnedBox, ShapeKind::kSegment), ShapeKind::kTurnedBox, {}, nullptr, nullptr, "a turned box and a line"},       // 0x001FD33C
     {both(ShapeKind::kTurnedBox, ShapeKind::kCircle), ShapeKind::kTurnedBox, {}, nullptr, nullptr, "a turned box and a circle"},      // 0x001FCCFC
@@ -86,6 +100,36 @@ constexpr Pair kPairs[] = {
 void say_not_ported(const Pair& pair) {
     static bool said[std::size(kPairs)];
     if (!std::exchange(said[&pair - kPairs], true)) std::fprintf(stderr, "Taken for not touching, as the test isn't ported: %s\n", pair.name);
+}
+
+struct Side { Vector2 from, to; };
+Side left_side(const Capsule& c) {                   // 0x00212EFC
+    const Bounds2 box = middle_of(c);
+    return {box.least, {box.least.x, box.most.y}};
+}
+Side right_side(const Capsule& c) {                  // 0x00212F50
+    const Bounds2 box = middle_of(c);
+    return {box.most, {box.most.x, box.least.y}};
+}
+bool capsule_holds(const Capsule& c, const Vector2& at) {   // @ 0x00212FA4
+    return holds(middle_of(c), at) || circle_holds(bottom_of(c).middle, c.radius, at) || circle_holds(top_of(c).middle, c.radius, at);
+}
+
+constexpr int32_t kNearWhole = 0x3A83126F;           // 0.001
+int32_t higher(const Contact& a, const Contact& b) { return whole(std::abs(canonical(a.m_at.y - b.m_at.y))); }
+
+// Of a capsule's ends only the outer halves count. The top's: not below -0; the bottom's: not above it.
+constexpr uint32_t kTopEnds = 0x80800000;
+constexpr int32_t kBottomEnds = 0x00800000;
+bool is_upper(const Contact& contact) { return static_cast<uint32_t>(whole(contact.m_normal.y)) < kTopEnds; }
+bool is_lower(const Contact& contact) { return whole(contact.m_normal.y) < kBottomEnds; }
+
+constexpr uint32_t kMostOfCapsule = 4;
+void add_apart(const Contact& contact, Contacts& contacts) {   // @ 0x0020FDD4
+    if (contacts.m_count == kMostOfCapsule) return;
+    for (uint32_t i = 0; i < contacts.m_count; ++i)
+        if (higher(contacts.m_all[i], contact) < kNearWhole) return;
+    contacts.m_all[contacts.m_count++] = contact;
 }
 
 }  // namespace
@@ -196,6 +240,63 @@ void box_meets_box(const Bounds2& a, const Bounds2& b, bool inside, Contacts& co
     if (contacts.m_count != 0 || !inside) return;
     if (const Vector2 middle = middle_of(b.least, b.most); holds(a, middle)) contacts.add_inside(middle);
     else if (holds(b, a.least)) contacts.add_inside(middle_of(a.least, a.most));
+}
+
+void segment_meets_capsule(const Vector2& from, const Vector2& to, const Capsule& capsule, bool inside, Contacts& contacts) {
+    const auto add = [&](const Contact& contact) {
+        if (contacts.m_count == 0 || (contacts.m_count < 2 && higher(contacts.m_all[0], contact) > kNearWhole)) contacts.m_all[contacts.m_count++] = contact;
+    };
+    const auto with_end = [&](const Circle& end, auto&& counts) {
+        Contacts found;
+        segment_meets_circle(from, to, end.middle, end.radius, false, found);
+        for (uint32_t i = 0; i < found.m_count; ++i)
+            if (counts(found.m_all[i].m_normal.y)) add(found.m_all[i]);
+    };
+    with_end(bottom_of(capsule), [](float y) { return whole(y) <= 0x34000000; });                          // 0.00000012
+    with_end(top_of(capsule), [](float y) { return static_cast<uint32_t>(whole(y)) <= 0xB4000000; });
+    for (const Side& side : {left_side(capsule), right_side(capsule)}) {
+        Contact contact;
+        if (contacts.m_count < 2 && segments_cross(from, to, side.from, side.to, contact)) add(contact);
+    }
+    if (contacts.m_count == 0 && inside && capsule_holds(capsule, from)) contacts.add_inside(middle_of(from, to));
+}
+
+void circle_meets_capsule(const Circle& circle, const Capsule& capsule, bool inside, Contacts& contacts) {
+    const auto with_end = [&](const Circle& end, auto&& counts) {
+        Contacts found;
+        circle_meets_circle(circle.middle, circle.radius, end.middle, end.radius, false, found);
+        for (uint32_t i = 0; i < found.m_count; ++i)
+            if (counts(found.m_all[i])) add_apart(found.m_all[i], contacts);
+    };
+    with_end(top_of(capsule), is_upper);
+    with_end(bottom_of(capsule), is_lower);
+    for (const Side& side : {left_side(capsule), right_side(capsule)}) {
+        Contacts found;
+        segment_meets_circle(side.from, side.to, circle.middle, circle.radius, false, found);
+        for (uint32_t i = 0; i < found.m_count; ++i) add_apart(found.m_all[i], contacts);
+    }
+    if (contacts.m_count != 0 || !inside) return;
+    if (circle_holds(circle.middle, circle.radius, capsule.middle)) contacts.add_inside(capsule.middle);
+    else if (capsule_holds(capsule, circle.middle)) contacts.add_inside(circle.middle);
+}
+
+void box_meets_capsule(const Bounds2& box, const Capsule& capsule, bool inside, Contacts& contacts) {
+    const auto with_end = [&](const Circle& end, auto&& counts) {
+        Contacts found;
+        box_meets_circle(box, end.middle, end.radius, false, found);
+        for (uint32_t i = 0; i < found.m_count; ++i)
+            if (counts(found.m_all[i])) add_apart(found.m_all[i], contacts);
+    };
+    with_end(top_of(capsule), is_upper);
+    with_end(bottom_of(capsule), is_lower);
+    for (const Side& side : {left_side(capsule), right_side(capsule)}) {
+        Contacts found;
+        box_meets_segment(box, side.from, side.to, false, found);
+        for (uint32_t i = 0; i < found.m_count; ++i) add_apart(found.m_all[i], contacts);
+    }
+    if (contacts.m_count != 0 || !inside) return;
+    if (holds(box, capsule.middle)) contacts.add_inside(capsule.middle);
+    else if (const Vector2 middle = middle_of(box.least, box.most); capsule_holds(capsule, middle)) contacts.add_inside(middle);
 }
 
 uint32_t test_shapes(const Shape* a, const Matrix& a_place, const Shape* b, const Matrix& b_place, ShapeListener* listener, uint32_t flags) {

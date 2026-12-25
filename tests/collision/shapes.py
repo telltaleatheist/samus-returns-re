@@ -4,7 +4,8 @@ is told, in its order, and the answer are compared.
 
 "plain": circles, boxes and lines, put so that their corners, sides and middles meet exactly or nearly, one inside the other, some of no size or not a
 number. "polygons": the same with polygons, open and closed, with a tree of edges and without, and half of the shapes tested two at a time by
-test_shapes (0x1FBB34). "real": the cartridge's circles and boxes in the walls of five of its levels. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+test_shapes (0x1FBB34). "capsules": capsules, circles, boxes and lines, then capsules and polygons. "samus": the cartridge's capsules in the walls of five of its levels.
+"real": the cartridge's circles and boxes in the walls of five of its levels. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import os
 import random
 import struct
@@ -75,7 +76,8 @@ class Original(lines.Original):
 
 space.Original = Original
 PLAIN, POLYGONS = (b"SEGMENT2D", b"CIRCLE", b"AABOX2D"), b"POLYCOLLECTION2D"
-MIDDLES = (2, 0, 4)                             # which point is the middle, by kind
+CAPSULES = b"CAPSULE2D", b"CIRCLE", b"AABOX2D", b"SEGMENT2D"
+MIDDLES = {b"SEGMENT2D": 2, b"CIRCLE": 0, b"AABOX2D": 4, b"CAPSULE2D": -1}     # which point is the middle
 
 
 def shape(rng, kind):
@@ -88,6 +90,10 @@ def shape(rng, kind):
     if kind == b"CIRCLE":
         r = size()
         data, points = struct.pack("<f", r), [(0, 0), (0, 0), (r, 0), (-r, 0), (0, r), (0, -r), (r * 0.6, r * 0.8)]
+    elif kind == b"CAPSULE2D":                  # upright; its length is without its round ends
+        r, half = size(), rng.choice((0, 1, 3, 3, 8))
+        data, points = struct.pack("<2f", r, 2 * half), [(x * r, y * half) for x in (-1, 0, 1) for y in (-1, 1)] + [
+            (0, half + r), (0, -half - r), (r * 0.6, half + r * 0.8), (-r * 0.6, -half - r * 0.8), (0, 0)]
     elif kind == POLYGONS:
         data, points = lines.polygons(rng, (1, 2, 3, 4, 4, 8), True)
         points = points + [tuple((v + w) / 2 for v, w in zip(rng.choice(points), rng.choice(points))) for _ in points]
@@ -106,10 +112,10 @@ def answers(rng):
     return struct.pack("<I", rng.choice((0x55555555, 0x55555555, 0, 0xFFFFFFFF, rng.getrandbits(32))))
 
 
-def drawn(rng, polygons):
+def drawn(rng, polygons, plain=PLAIN):
     asked = contacts = 0
     for turn in range(12):
-        kinds = [POLYGONS if polygons and i % 2 else PLAIN[i % 3] for i in range(12)]
+        kinds = [POLYGONS if polygons and i % 2 else plain[i % len(plain)] for i in range(12)]
         shapes = [shape(rng, kind) for kind in kinds]
         layers = [lines.LAYERS[0] if turn < 6 else rng.choice(lines.LAYERS) for _ in kinds]
         file = b"MSCD" + bytes(4) + struct.pack("<I", 1) + b"layer\0" + struct.pack("<I", len(kinds)) + b"".join(
@@ -129,10 +135,10 @@ def drawn(rng, polygons):
             which, other = rng.randrange(len(kinds)), rng.randrange(len(kinds))
             (x, y), (a, b) = rng.choice(spots[other]), rng.choice(shapes[which][1])     # one of its points onto one of another's
             if not polygons and rng.random() < 0.15:                                    # or middle onto middle of one of its own kind
-                other = which % 3 + 3 * rng.randrange(4)
-                (x, y), (a, b) = (each[MIDDLES[which % 3]] for each in (spots[other], shapes[which][1]))
+                other = which % len(plain) + len(plain) * rng.randrange(12 // len(plain))
+                (x, y), (a, b) = (each[MIDDLES[kinds[which]]] for each in (spots[other], shapes[which][1]))
             elif polygons and which % 2 == 0 and rng.random() < 0.3:                    # or its middle down the slope from a corner
-                (a, b), far = shapes[which][1][MIDDLES[which % 3]], rng.randrange(1, 9)
+                (a, b), far = shapes[which][1][MIDDLES[kinds[which]]], rng.randrange(1, 9)
                 x, y = x - far, y - far
             at = [v + rng.choice((0, 0, 0, 0, 0, 0, 0, 1, -1, 1e-6, -1e-6, rng.uniform(-3, 3))) for v in (x - a, y - b)]
             if rng.random() < 0.02:
@@ -150,13 +156,13 @@ def drawn(rng, polygons):
     return f"{asked} shapes find what the original's do, in {contacts} contacts"
 
 
-def real(rng):
+def real(rng, those=(0x6E74E0, 0x6E74B8), names=(b"CIRCLE", b"AABOX2D")):
     import colliders
     asked = contacts = 0
     files = sorted(colliders.of_the_dump(), key=lambda data: (len(data), data))
     walls = [data for data in files if b"collision\0" in data and POLYGONS in data][-5:]
-    things = [data for data in files if POLYGONS not in data and (b"CIRCLE" in data or b"AABOX2D" in data)]
-    for data, its in zip(walls, rng.sample(things, len(walls))):
+    things = [data for data in files if POLYGONS not in data and any(name in data for name in names)]
+    for data, its in zip(walls, rng.sample(things, len(walls)) if len(things) >= len(walls) else things * 3):
         both = space.Both(data, its)
         level = next(i for i, each in enumerate(both.original.colliders) if space.said(each + 0x28) == "collision")
         both.do("h", level, 1)
@@ -164,7 +170,7 @@ def real(rng):
         at = both.original.colliders[level]
         points = [struct.unpack("<2f", uc.mem_read(corner, 8)) for polygon in space.rows(word(at + 0x74) + 0x44, 0x30) for corner in space.rows(polygon, 0xC)]
         dx, dy = (struct.unpack("<f", uc.mem_read(at + 0x40 + each, 4))[0] for each in (0, 0x10))
-        ones = [i for i, each in enumerate(both.original.colliders) if word(each + 0x74) and word(word(each + 0x74)) in (0x6E74E0, 0x6E74B8)]
+        ones = [i for i, each in enumerate(both.original.colliders) if word(each + 0x74) and word(word(each + 0x74)) in those]
         for _ in range(200):
             (x, y), (x1, y1), share = rng.choice(points), rng.choice(points), rng.choice((0, 0, 0.5, rng.random()))     # near a corner, or between two
             x, y = (v + (w - v) * share + d + rng.choice((0, rng.uniform(-150, 150))) for v, w, d in ((x, x1, dx), (y, y1, dy)))
@@ -181,4 +187,6 @@ def real(rng):
 if __name__ == "__main__":
     space.ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
     run = random.Random("shapes" if sys.argv[1] == "plain" else sys.argv[1])
-    print(real(run) if sys.argv[1] == "real" else drawn(run, sys.argv[1] == "polygons"))
+    modes = {"plain": lambda: drawn(run, False), "polygons": lambda: drawn(run, True), "real": lambda: real(run),
+             "capsules": lambda: drawn(run, False, CAPSULES) + "; " + drawn(run, True, CAPSULES[:1]), "samus": lambda: real(run, (0x6E7508,), (CAPSULES[0],))}
+    print(modes[sys.argv[1]]())
