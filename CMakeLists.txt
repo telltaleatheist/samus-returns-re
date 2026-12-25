@@ -265,6 +265,8 @@ add_library(msr_data STATIC
   src/game/menus/menu_text.cpp
   src/game/graphics/text_item.cpp
   src/game/graphics/text_object.cpp
+  src/game/graphics/world_drawer.cpp
+  src/game/graphics/world_entries.cpp
   src/game/text/label_layout.cpp
   src/game/text/texts.cpp
   src/game/tunables/balance_file.cpp)

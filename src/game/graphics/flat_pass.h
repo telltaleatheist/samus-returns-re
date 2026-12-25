@@ -6,6 +6,7 @@
 namespace msr::game {
 
 void begin_view(Drawer& drawer, const PassView& view);             // @ 0x0058D224
+void set_clear_color(Drawer& drawer, const float (&color)[3]);     // @ 0x00589AF4, with an alpha of 1
 void clear_screen(Drawer& drawer);                                 // @ 0x001536BC, what the pass said it clears
 // The shader for pictures and text and the settings all of them have, or those that everything starts with.
 void set_flat(Drawer& drawer, bool on, bool always);               // @ 0x00155A08

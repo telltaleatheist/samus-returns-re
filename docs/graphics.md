@@ -158,7 +158,7 @@ Then the shaders of the materials are read (0x1129E8). `end_drawer` gives back w
 
 ## The world's pass
 
-`mesh_drawing` has the end of it: the camera (2) and a model's item with its material and meshes (in 7); `camera` has what is seen (1). The rest is read, not ported. A thing of the world gives an item (docs/scene.md); a model's is the holder of its object.
+`camera` has what is seen (1), `world_drawer` the frame around the pass, `world_entries` the items and their order (3 to 7), `mesh_drawing` the camera (2) and a model's item with its material and meshes (in 7). For models only: what isn't ported stands after the list. A thing of the world gives an item (docs/scene.md); a model's is the holder of its object.
 
 1. **What is seen** (0x5827F4; docs/scene.md, "The camera"): each thing has a sphere, kept in whole numbers too. It is held against the six planes of the space the camera sees, beginning with the plane that hid it last time.
    Things marked for it are always taken.
@@ -169,9 +169,19 @@ Then the shaders of the materials are read (0x1129E8). `end_drawer` gives back w
 4. **The clear, then the lights** (0x58F59C, 0x58D354): the first ones in the list with a strength above 0, at most 7, and at most as many as the drawer allows (+0x8BBC; who sets it: not checked). Those of the vertex kind have a list of their own, for 6.
 5. **One item for each node that shows** (0x5893F8), by its material: solid or see-through.
 6. **Order** (0x58C9F4, 0x58CBA8, 0x5DF898): a key of 32 bits. For solid ones it is the shader's number and the material's, so that few settings change; for see-through ones a number each material has, then the distance, the farthest first.
-   The sort (0x58C440) isn't stable, so the order of equal keys is part of the behavior.
+   The distance is coarse: 1,000 and a hundredth of the real one, in tens: things less than about 1,000 apart often have the same key.
+   The sort (0x58C440) isn't stable, so the order of equal keys is part of the behavior: runs of up to 5 are sorted by swapping neighbors (the 5 is at 0x70AE50+0x48), longer ones are parted around the key in their middle.
 7. **Solid, then see-through** (0x58934C, 0x58A694). For each item (0x58D8A4): the fog on, the material's settings if it isn't the one before's (0x58B8DC), then the mesh (0x58A9F8): the object's matrix, and for
    each part the joints' rows, the corners and the draw.
+
+**Around it** (0x590608, 0x58F700): nothing at all without an item. The fog's color, start and end go to the drawer. With fog the screen is cleared to black first and then to the fog's color; without it, to the pass's. The pass's own view isn't used: the world always has 400 by 240.
+
+**What isn't ported of it:**
+
+- **The picture between.** The original draws the world into a picture of its own, puts its effects on that (0x58FEF8, 0x590140) and then puts it on the screen (0x590898). Ours draws straight to the screen, without the effects.
+- **Lights** (MSR-84) and **models with a stencil number**, which are drawn before all others.
+- **Other kinds of item:** 0x20 and 0x800 are dropped by ours where the original takes them (0x58F8CC, 0x5893F8), and so are the things that are drawn many times over (0x58AC30, 0x589F44, 0x58B4EC, 0x58A4BC).
+- **A dark blue background** in place of any other when the drawer's +0xCEB6 is set. Who sets it: not checked.
 
 **A material's settings** (0x58B8DC), in this order: the shader, its textures (0x5DFCA8), depth, blending and the like (0x5DFBC0), the light's strength, the light's five colors if a mixing stage takes the
 light, the constant colors if one takes them, whether light falls on it, and how its textures move. The original keeps the commands of the textures and of the state with the material.

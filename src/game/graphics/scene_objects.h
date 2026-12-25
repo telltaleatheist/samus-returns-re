@@ -13,7 +13,7 @@ struct ScenePass;
 struct SceneLayer;
 
 // What an item is, a bit each. docs/graphics.md, "How a frame is drawn".
-enum ItemKind : uint16_t { kCameraItem = 8, kScreenPictureItem = 0x80, kSpriteItem = 0x100, kTextItem = 0x200 };
+enum ItemKind : uint16_t { kModelItem = 2, kCameraItem = 8, kScreenPictureItem = 0x80, kSpriteItem = 0x100, kTextItem = 0x200 };
 
 // What an object gives the drawer.
 struct DrawnItem {

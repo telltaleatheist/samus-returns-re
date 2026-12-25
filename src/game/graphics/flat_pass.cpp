@@ -31,6 +31,12 @@ void begin_view(Drawer& drawer, const PassView& view) {
     set_depth_range(by_w, 0.0f, 1.0f);
 }
 
+void set_clear_color(Drawer& drawer, const float (&color)[3]) {
+    // Not cut to a byte: a color past 1 goes over into the one beside it, as in the original.
+    const auto byte_of = [](float x) { return crt::to_u32(x * 255.0f); };
+    drawer.m_clear_color = byte_of(color[0]) << 24 | byte_of(color[1]) << 16 | byte_of(color[2]) << 8 | 0xFF;
+}
+
 void clear_screen(Drawer& drawer) {
     const bool color = drawer.m_clears_color, depth = drawer.m_clears_depth;
     if (!color && !depth && drawer.m_clear_stencil == 0)
@@ -106,6 +112,7 @@ void draw_items(Drawer& drawer, DrawnItem* const* items, uint32_t count) {
             continue;
         if (!begun) {
             begun = true;
+            drawer.m_drawn_flags = 2;
             drop_kept_textures();
             drop_kept_state();
             set_flat(drawer, true, false);

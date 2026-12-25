@@ -30,7 +30,7 @@ class FlatItemDrawer : public ItemDrawer {
     bool m_resets_after = true;       // +0x09, what was set for drawing goes back to its start (0x0058CDB0)
 };
 
-// @ 0x00156578. The world's and the overlay's (vtables 0x006E8C28, 0x006E8C60) aren't ported: ours draw nothing.
+// @ 0x00156578, in world_drawer.cpp. The overlay's (vtable 0x006E8C60) isn't ported: ours draws nothing.
 ItemDrawer* make_item_drawer(uint32_t screen, bool world, bool overlay);
 
 }  // namespace msr::game

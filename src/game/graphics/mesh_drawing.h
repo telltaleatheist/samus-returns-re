@@ -13,6 +13,8 @@ struct ObjectNode;
 // The view and the projection of the camera, for the programs chosen from here on. Nothing for the one it has already.
 void set_camera(Drawer& drawer, const CameraView& camera);                       // @ 0x0058A758
 
+bool shows(const ObjectNode& node);                                              // @ 0x005DF360
+
 // Null: all the object's nodes, the last first.
 void draw_object(Drawer& drawer, const ModelObject& object, const ObjectNode* node);   // @ 0x0058D8A4
 // `only_mesh`: with the settings as they are.

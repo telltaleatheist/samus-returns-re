@@ -60,7 +60,7 @@ struct Drawer {
     uint32_t m_clear_color = 0;                  // +0x0C, a byte each from the top down: red, green, blue, alpha
     float m_clear_depth = 1.0f;                  // +0x10
     int32_t m_clear_stencil = 0;                 // +0x14
-    // +0x44 not kept, 35216 bytes: the items of a pass and lists of them; ours draws them as they come
+    // +0x44 not kept, 35228 bytes: the items of a pass, lists of them and how their keys are made; a model's are in WorldEntries (world_entries.h), a flat pass draws them as they come
     uint32_t m_drawn_flags = 0xF;                // +0x89E0, only materials with one of these are drawn: 1 solid, the others not
     // +0x89E4 not kept, 1 byte: another way of drawing meshes
     // +0x8B30 not kept, 4 bytes: only 0x0058D160 uses it here
@@ -79,10 +79,12 @@ struct Drawer {
     // +0x8BFC not kept, 4 bytes: for meshes
     // +0x8C30 not kept, 4 bytes: for meshes
     float m_fog_color[3] = {};                   // +0x8C34
+    // +0x8C40 not kept, 4 bytes: the fog color's fourth
     float m_fog_start = 0.0f;                    // +0x8C44, both as fractions
     float m_fog_end = 0.0f;                      // +0x8C48
     float m8C54 = 1.0f;                          // +0x8C54
     float m_light[3] = {};                       // +0x8C58, what falls on everything alike
+    // +0x8C68 not kept, 4 bytes: the node of the last thing that is drawn many times over (0x0058A4BC, not ported)
     const Material* m_material = nullptr;        // +0x8C6C, the last mesh's
     // +0x8C70 not kept, 128 bytes: the same two before they are made for each eye
     float m_view[4][4] = {{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}};         // +0x8CF8
@@ -104,6 +106,7 @@ struct Drawer {
     int32_t m_look = -1;                         // +0xCEAC, the last picture's or text's; -1: there was none yet
     bool m_clears_color = true;                  // +0xCEB3
     bool m_clears_depth = true;                  // +0xCEB4
+    // +0xCEB6 not kept, 1 byte: on, the world stands before a dark blue, whatever color it has
     bool m_flat = false;                         // +0xCEB7, set up for pictures and text
     // +0xCEB8 not kept, 1 byte: only 0x0058D160 uses it here
     bool m_draws_nodes = true;                   // +0xCEBA, off: none of a model
@@ -133,6 +136,7 @@ struct DrawDefaults {
     float m_brightness = 1.0f;                   // +0x08, of the light on everything
     float m_light_scale = 0x1.4c447cp-7f;        // +0x1C
     uint32_t m_same_materials = 0;               // +0x38, how many meshes had the material of the one before
+    int32_t m_short_run = 5;                     // +0x48, fewer things apart than this are sorted another way (WorldEntries::sort)
 };
 extern DrawDefaults g_draw_defaults;             // @ 0x0070AE50
 

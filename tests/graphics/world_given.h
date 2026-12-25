@@ -1,0 +1,40 @@
+// A model with its materials and meshes as the 3DS has them, for test_world_pass.py. Ours hold lists and more, which the harness can't lay out:
+// world_stand_ins.cpp makes them from these.
+#pragma once
+#include <cstdint>
+
+#include "game/graphics/drawer.h"
+#include "game/graphics/world_entries.h"
+
+namespace msr {
+struct ShaderNumber { int32_t m_number; };   // +0x28
+struct MaterialGiven {
+    const ShaderNumber* m_shader;    // +0x04
+    uint32_t m_group;                // +0x64
+    uint32_t m_flags;                // +0x74
+    uint32_t m_number;               // +0xA4
+};
+struct MeshGiven {
+    Vector3 m_middle;                // +0x38
+    float m_radius;                  // +0x50
+};
+struct NodeGiven {
+    static constexpr uint32_t k3dsSize = 0x14;
+    const MeshGiven* m_mesh;         // +0x00
+    const MaterialGiven* m_material; // +0x04
+    void* m_id;                      // +0x08
+    uint32_t m0C;                    // +0x0C
+    uint8_t m10;                     // +0x10
+    uint8_t m11;                     // +0x11
+};
+struct ModelGiven {
+    uint32_t m_number;               // +0x14
+    uint32_t m_count;                // +0x28
+    const NodeGiven* m_nodes;        // +0x2C
+    Matrix m_place;                  // +0x40
+};
+
+// The items' m_drawn are ModelGiven.
+void draw_given(game::Drawer& drawer, const game::CameraView& camera, const game::PassView& view, game::DrawnItem* const* items, uint32_t count);
+
+}  // namespace msr

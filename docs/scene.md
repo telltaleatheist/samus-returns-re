@@ -1,7 +1,7 @@
 # The scene: two screens, five passes
 
 *Metroid: Samus Returns*, USA v0. Addresses are in the decompressed `code.bin`, loaded at 0x100000. Names are ours. The code is in `src/game/graphics`:
-`scene`, `scene_objects`, `scene_layers`, `flat_objects`, `picture_object`, `text_object`, `item_drawer`, `item_pools`, `frame_drawing`, `frame_settings` and `quad_buffers`. The flat items are in docs/graphics.md, "The flat pass"; what draws the world's isn't ported.
+`scene`, `scene_objects`, `scene_layers`, `flat_objects`, `picture_object`, `text_object`, `item_drawer`, `item_pools`, `frame_drawing`, `frame_settings` and `quad_buffers`. What draws a pass's items is in docs/graphics.md, "The flat pass" and "The world's pass".
 
 ## The passes
 

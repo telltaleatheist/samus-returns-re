@@ -1,0 +1,69 @@
+#include "game/graphics/world_drawer.h"
+
+#include "crt/arm_float.h"
+#include "game/graphics/draw_state.h"
+#include "game/graphics/drawer.h"
+#include "game/graphics/flat_pass.h"
+#include "game/graphics/mesh_drawing.h"
+#include "game/graphics/world_entries.h"
+
+namespace msr::game {
+
+using crt::canonical;
+
+void WorldItemDrawer::start() { m_drawer = g_drawer; }
+
+void WorldItemDrawer::draw(const PassLook& look, const CameraView* view, DrawnItem* const* items, uint32_t count) {
+    if ((!m_draws_always && g_draw_defaults.m_off) || count == 0) return;
+    choose_screen(m_screen == 1 ? 2 : 0);
+    m_camera = view;
+    set_camera(*m_drawer, *view);
+    sort_items(items, count);
+    draw_pass(look);
+}
+
+void WorldItemDrawer::sort_items(DrawnItem* const* items, uint32_t count) {
+    m_drawn.clear();
+    for (uint32_t i = 0; i < count; ++i)
+        if (items[i]->m_kind == kModelItem) m_drawn.append(items[i]);
+}
+
+void WorldItemDrawer::draw_pass(const PassLook& look) {
+    Drawer& drawer = *m_drawer;
+    for (int i = 0; i < 3; ++i) drawer.m_fog_color[i] = canonical(m_fog_color[i] * drawer.m8B70);
+    drawer.m_fog_start = m_fog_start;
+    drawer.m_fog_end = m_fog_end;
+    drawer.m_fog = m_fog;
+    drawer.m8C54 = mC4 <= 0.1f ? 0.1f : mC4 >= 10.0f ? 10.0f : mC4;   // 0x00589314
+    drawer.m_clears_color = look.clears_color;
+    drawer.m_clears_depth = look.clears_depth;
+    drawer.m_clear_depth = look.clear_depth;
+    if (m_fog) {   // black first, then all is as far away as the fog goes
+        set_clear_color(drawer, {0.0f, 0.0f, 0.0f});
+        clear_screen(drawer);
+        set_clear_color(drawer, drawer.m_fog_color);
+    } else {
+        set_clear_color(drawer, look.clear_color);
+    }
+
+    draw_world(drawer, *m_camera, m_picture_view, m_drawn.begin(), m_drawn.size());
+
+    drawer.m_fog = false;
+    m_camera = nullptr;
+}
+
+namespace {
+
+class QuietItemDrawer : public ItemDrawer {
+    void draw(const PassLook&, const CameraView*, DrawnItem* const*, uint32_t) override {}
+};
+
+}  // namespace
+
+ItemDrawer* make_item_drawer(uint32_t screen, bool world, bool overlay) {
+    if (world) return new WorldItemDrawer(screen);
+    if (overlay) return new QuietItemDrawer;
+    return new FlatItemDrawer(screen);
+}
+
+}  // namespace msr::game

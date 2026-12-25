@@ -142,10 +142,9 @@ void set_light_colors(Material& material) {
     if (g_light_hooks.take_colors) g_light_hooks.take_colors(material);
 }
 
-// @ 0x005DF360
-bool shows(const ObjectNode& node) { return node.m11 && node.m10 && (!node.m_id || node.m_id->m_shown); }
-
 }  // namespace
+
+bool shows(const ObjectNode& node) { return node.m11 && node.m10 && (!node.m_id || node.m_id->m_shown); }
 
 void set_camera(Drawer& drawer, const CameraView& camera) {
     if (drawer.m_camera == &camera) return;
