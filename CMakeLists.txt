@@ -111,6 +111,7 @@ add_library(msr_game STATIC
   src/game/camera/camera_presets.cpp
   src/game/camera/metroid_camera.cpp
   src/game/combat/damage_source.cpp
+  src/game/combat/guns.cpp
   src/game/combat/shots.cpp
   src/game/engine/blackboard.cpp
   src/game/engine/easing.cpp
@@ -459,6 +460,8 @@ target_link_libraries(samus_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(samus_in_play_probe PRIVATE tests/graphics)
 add_executable(colliders_probe EXCLUDE_FROM_ALL tests/collision/colliders_probe.cpp)
 target_link_libraries(colliders_probe PRIVATE msr_game)
+add_executable(guns_probe EXCLUDE_FROM_ALL tests/world/guns_probe.cpp)
+target_link_libraries(guns_probe PRIVATE msr_game)
 add_executable(shots_probe EXCLUDE_FROM_ALL tests/world/shots_probe.cpp)
 target_link_libraries(shots_probe PRIVATE msr_game)
 target_include_directories(shots_probe PRIVATE tests/collision)

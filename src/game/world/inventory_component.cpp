@@ -1,8 +1,13 @@
 #include "game/world/inventory_component.h"
 
+#include <initializer_list>
+
 #include "crt/arm_float.h"
 #include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
 #include "game/reflection/declare.h"
+#include "game/world/entity.h"
+#include "game/world/entity_lists.h"
 
 namespace msr::game {
 
@@ -77,6 +82,13 @@ int32_t CInventoryComponent::call(FunctionCall& given) {
         given.arguments.write(&its, sizeof its);
     }
     return 1;
+}
+
+const CInventoryComponent* items_for(const CEntity& entity) {
+    const EntityLists& lists = game_entities();
+    for (const CEntity* const one : std::initializer_list<const CEntity*>{&entity, lists.m_player.get(), lists.m_first_player.get(), lists.m_second_player.get()})
+        if (const auto* const its = one ? dynamic_cast<const CInventoryComponent*>(one->way(Way::kInventory)) : nullptr) return its;
+    return nullptr;
 }
 
 }  // namespace msr::game

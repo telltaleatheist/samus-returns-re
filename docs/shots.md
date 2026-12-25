@@ -1,6 +1,6 @@
 # Shots
 
-What Samus's beams fire. `src/game/combat/shots.h`. The power beam's shots only so far; the other beams use the same records.
+What Samus's beams fire, and the guns that do. `src/game/combat/shots.h`, `guns.h`, `src/game/world/gun_component.h`. The power beam only so far; the other beams use the same records.
 
 ## A shot is no entity
 
@@ -46,7 +46,23 @@ Each of these is one function of `Shot` that does nothing yet:
 
 And the pictures of the shots themselves: the rest of 0x273E94, with 0x595DD0 and 0x59613C.
 
+## Her guns
+
+Her part "GUN" (`CSamusGunComponent`, entity +0x1A4) has the guns, each an object of a class of its own that her actor file names in a call (0x2A874C).
+
+- **Primary guns come in groups** (+0x6C), one for each beam that can be chosen: 0 power, wave, spazer and plasma, of ranks 0 to 3; 1 ice; 2 the Grapple Beam. The ball's bomb is a primary gun of its own part. **The first gun of a group is the one that
+  counts.** After each reset of the player (0x2A7CAC) the gun of group 0 with the greatest rank among those she has comes to the front (0x2AC024). So a better beam takes the place of the one before. A gun is hers when
+  the item it names is in the inventory, or when it names none, as the power beam does (0x5CC004).
+- **Secondary guns** (+0x84) are the missiles, the Super Missile and the Power Bomb.
+- **In use** is one primary (+0x9C) and one secondary (+0xA0); +0xA4 says which of both fires. `SelectGun` names one (0x2AD648).
+- **How it fires** (+0xB0): 1, or 2 while the ability is on that fires in bursts (0x2A8E1C).
+
+Ported: the primary guns' groups, the choice, and the class of the power beam. The log names each other gun of the actor files once, and there is none in its place. **Not ported:** those guns, the charge (`end_charge` is its place), a change of beam that goes back
+after a shot (+0xB8, +0xBC), the effects and sounds, and what the displays and scripts are told of a change.
+
 ## How it is checked
+
+`guns`: made, chosen, reset and renewed, over drawn guns of the power beam's class in drawn groups and ranks, with items that she or the other player has or not. Not in the test: the change from Samus to the ball.
 
 `shots`: ours and the original's functions over shots among drawn shapes, in every direction, of all five beams, with a shooter that walks, falls, or is no one; and by themselves: from inside a wall and through its corner, the fifty all in use, Samus running
 with the shot and away from it, the distance's border to the last bit, the tail at the screen's edges, a level that ends while shots fly. All that a record keeps is compared after each step. `shots_in_levels`: through the walls of five of the cartridge's levels.

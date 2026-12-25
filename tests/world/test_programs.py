@@ -96,6 +96,7 @@ SHOTS = dict(target="shots_probe", script="tests/world/shots.py")
 SHOT_FILES = ["tests/harness/original.py", "tests/world/sub_areas.py", *(f"tests/collision/{each}.py" for each in ("space", "shapes", "lines", "colliders"))]
 program("shots", **SHOTS, arguments=["drawn"], needs=["MSR_CODE_BIN"], files=SHOT_FILES)
 program("shots_in_levels", **SHOTS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*SHOT_FILES, "tools/packs.py"])
+program("guns", target="guns_probe", script="tests/world/guns.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
 
 ACTIONS = dict(target="actions_probe", script="tests/world/actions.py")
 ACTIONS_FILES = ["tests/world/actor_files.py", "tests/harness/original.py", "tools/reflection.py", "tools/packs.py", "tests/file/device_requests.py",

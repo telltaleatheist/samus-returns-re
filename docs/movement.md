@@ -179,8 +179,7 @@ Ported: `CAimComponent` in `src/game/world/aim_component.h` (entity +0x1A8, "AIM
 - **An action can say it** ("Force Aim Direction", with a number), and an action's events can: kind 3 holds ahead for a time, kind 179 lets go of it (0x2A1138).
 - **Four states** (+0x38): 1 usual; 2 aiming freely, while L is held; 3 locked on a creature that she has struck back, set by the melee counter (0x302DFC, 0x307B88); 4 off. The first two are ported, and off, which only waits.
 
-**Her gun is a part at rest** (`gun_component.h`, "GUN", entity +0x1A4): it has the four fields that the aim and the animations read, as the constructor leaves them, and no guns. So she never fires and no recoil plays; the log says once that it is
-left out. Its six calls by name are named there too.
+**Her gun doesn't fire yet** (`gun_component.h`, "GUN", entity +0x1A4; docs/shots.md, "Her guns"): it holds the power beam, but the fields that the aim and the animations read stay as they are at rest, so no recoil plays.
 
 **Left out by name**, with the sizes of the original's code:
 
@@ -333,7 +332,7 @@ There is no function for a capsule against a capsule or a line, polygons against
 | the space | scenario +0x4D8 | ported, with the sweep for boxes, circles and capsules |
 | tunables | `CTunablePlayerMovement` (0x799E98): the slow motion's factors. Her speeds are fields of the component, not tunables | ported |
 | what she has: Morph Ball, High Jump Boots, Space Jump, Screw Attack | entity +0x18C: 0x186F58, 0x1C895C | ported ([entities.md](entities.md), "What Samus has"): High Jump Boots and Space Jump count. The ball and the Screw Attack aren't ported |
-| her weapon and aim | entity +0x1A4, +0x1A8 | the aim's usual state is ported, the gun is a part at rest ("Where she aims"). Her movement doesn't ask either yet |
+| her weapon and aim | entity +0x1A4, +0x1A8 | the aim's usual state is ported, the gun doesn't fire ("Where she aims"). Her movement doesn't ask either yet |
 | her place | 0x1D9E7C, 0x1D7200, entity +0x64 | see [entities.md](entities.md) |
 
 **A contact outlives the frame here:** she keeps what she stands on, by a handle to its collider (`Touch`, `src/game/base/handle.h`).

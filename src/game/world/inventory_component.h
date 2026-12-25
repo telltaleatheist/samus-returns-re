@@ -43,4 +43,7 @@ class CInventoryComponent : public CComponent {
     uint32_t section_ = 0xFFFFFFFF;                                  // +0x60, its name's hash; this: none
 };
 
+// The entity's own, or else that of the one who plays, of Samus or of the ball. Null without any. @ 0x0027109C
+const CInventoryComponent* items_for(const CEntity& entity);
+
 }  // namespace msr::game
