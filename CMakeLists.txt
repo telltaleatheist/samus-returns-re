@@ -240,8 +240,10 @@ add_library(msr_data STATIC
   src/game/resource/model_file.cpp
   src/game/resource/resource_manager.cpp
   src/game/graphics/drawing_start.cpp
+  src/game/graphics/object_mesh.cpp
   src/game/graphics/picture_object.cpp
   src/game/graphics/shader_list.cpp
+  src/game/graphics/skeleton.cpp
   src/game/text/font.cpp
   src/game/text/fonts.cpp
   src/game/menus/label.cpp
@@ -308,6 +310,9 @@ target_link_libraries(model_files_probe PRIVATE msr_data)
 add_executable(model_requests_probe EXCLUDE_FROM_ALL tests/resource/model_requests_probe.cpp)
 target_link_libraries(model_requests_probe PRIVATE msr_data)
 target_include_directories(model_requests_probe PRIVATE tests/file)
+add_executable(model_object_probe EXCLUDE_FROM_ALL tests/graphics/model_object_probe.cpp)
+target_link_libraries(model_object_probe PRIVATE msr_data)
+target_include_directories(model_object_probe PRIVATE tests/file)
 add_executable(texts_test EXCLUDE_FROM_ALL tests/text/texts_test.cpp)
 target_link_libraries(texts_test PRIVATE msr_data)
 add_executable(text_requests_probe EXCLUDE_FROM_ALL tests/text/text_requests_probe.cpp)

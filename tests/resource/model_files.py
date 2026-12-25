@@ -153,8 +153,8 @@ class Builder:
         return struct.unpack(f"<{count}I", self.rng.randbytes(4 * count))
 
 
-def drawn_model(rng, shaders=None, textures=None):
-    """With names for shaders and textures, one whose vertices, places and angles are such as can be used."""
+def drawn_model(rng, shaders=None, textures=None, jointed=False):
+    """With names for shaders and textures, one whose vertices, places and angles are such as can be used; `jointed`: whose joints and meshes are, too."""
     b = Builder(rng, bytes(0x30))
 
     def some(most, make):
@@ -186,23 +186,44 @@ def drawn_model(rng, shaders=None, textures=None):
 
     def transform():
         nine = struct.unpack("<9I", struct.pack("<9f", *(rng.uniform(-9, 9) for _ in range(9)))) if shaders else b.any(9)
+        if jointed and rng.random() < 0.2:   # flat: no way back from there
+            nine = (*nine[:7], 0, nine[8])
         return b.words(*nine, *(16 * [0]))
 
     lists = {0x08: some(3, vertices), 0x0C: some(4, indices), 0x14: some(3, material), 0x1C: some(3, lambda: b.words(b.text(), rng.randrange(2))),
              0x20: some(5, transform)}
 
+    bends = [rng.random() < 0.6 for _ in range(rng.randrange(1, 7))] if jointed else []
+
     def part():
-        joints = b.any(rng.randrange(6))
+        joints, each = b.any(rng.randrange(6)), rng.randrange(3)
+        if jointed:
+            for_it = [i for i, bent in enumerate(bends) if bent or each != 2]
+            each = each if for_it else 0
+            joints = [rng.choice(for_it or [0]) for _ in range(rng.randrange(1, 6) if each else 1)]
+            return b.words(rng.choice(lists[0x0C]), each, len(joints), b.words(*joints))
         return b.words(rng.choice(lists[0x0C]), rng.randrange(3), len(joints), b.words(*joints) if joints else 0)
 
     def moves():
         kind = rng.choice((0, 0, 1, 2))
         places = [curves(2), curves(1), curves(2)] if kind == 0 else [curves(4), 0, 0] if kind == 1 else [0, 0, 0]
         return b.words(rng.choice(lists[0x14]), b.text(), kind, *b.any(3), *places)
-    lists[0x10] = some(3, lambda: b.words(*b.any(19), rng.choice(lists[0x08]), 0, b.list(some(3, part)), *b.any(3)))
+
+    def mesh():
+        parts = some(3, part)
+        before, after = b.any(19), b.any(3)
+        if jointed:
+            before = [*(rng.uniform(-3, 3) for _ in range(12)), 0.0, 0.0, 0.0, 1.0, *(rng.uniform(0, 500) for _ in range(3))]
+            before = struct.unpack("<19I", struct.pack("<19f", *before))
+            after = struct.unpack("<3I", struct.pack("<3f", *(rng.choice((0.0, 0.0009, -0.0011, rng.uniform(-90, 90))) for _ in range(3))))
+        return b.words(*before, rng.choice(lists[0x08]), len(parts), b.list(parts), *after)
+    lists[0x10] = some(3, mesh)
     lists[0x18] = some(4, lambda: b.words(rng.choice(lists[0x10]), rng.choice(lists[0x14]), rng.choice((0, *lists[0x1C])), *b.any(2)))
     lists[0x2C] = some(3, moves) if rng.random() < 0.8 else []
     joints = [b.words(rng.choice(lists[0x20]), b.text(), b.text(), rng.randrange(2), 0) for _ in range(rng.randrange(5))]
+    if jointed:   # under an earlier one, or none, or now and then one that comes later or isn't there
+        joints = [b.words(rng.choice(lists[0x20]), b.put(b"joint%d\0" % i), b.put(b"joint%d\0" % rng.choice((*range(i), *range(i), i + 1))) if rng.random() < 0.8 else 0, bent, 0)
+                  for i, bent in enumerate(bends)]
     skeleton = b.words(b.list(joints), 0) if joints else 0
     b.data[:0x30] = struct.pack("<4s11I", b"MMDL", 0x270001, *(b.list(lists[at]) for at in (0x08, 0x0C, 0x10, 0x14, 0x18, 0x1C, 0x20)), skeleton, 0,
                                 b.list(lists[0x2C]))

@@ -9,6 +9,9 @@ struct Matrix {
 };
 
 Matrix product(const Matrix& a, const Matrix& b);              // @ 0x001DD414
+Matrix inverse(const Matrix& of);                               // inline in 0x001E601C; the same again when there is none
+Vector3 placed(const Matrix& by, const Vector3& point);        // @ 0x001ECA64, divided by the fourth number
+Vector3 turned(const Matrix& by, const Vector3& direction);    // @ 0x001EC99C, not moved
 Matrix scale_matrix(float x, float y, float z);                // @ 0x0016DA54
 Matrix turn_matrix(const Vector3& turns);                      // @ 0x001C9614, about x, then y, then z; 256 is once round
 Matrix place_and_scale(const Vector3& place, const Vector3& scale);   // 0x001E49E4 without a turn

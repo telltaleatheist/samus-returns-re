@@ -74,6 +74,41 @@ Matrix product(const Matrix& a, const Matrix& b) {
     return out;
 }
 
+Matrix inverse(const Matrix& of) {
+    const auto& [r0, r1, r2, r3] = of.rows;
+    const float a = r0[0], b = r0[1], c = r0[2], d = r0[3], e = r1[0], f = r1[1], g = r1[2], h = r1[3];
+    const float i = r2[0], j = r2[1], k = r2[2], l = r2[3], m = r3[0], n = r3[1], o = r3[2], p = r3[3];
+    const float size = a * (f * k * p + g * l * n + h * j * o) + b * (e * l * o + g * i * p + h * k * m) + c * (e * j * p + f * l * m + h * i * n) +
+                       d * (e * k * n + f * i * o + g * j * m) - a * (f * l * o + g * j * p + h * k * n) - b * (e * k * p + g * l * m + h * i * o) -
+                       c * (e * l * n + f * i * p + h * j * m) - d * (e * j * o + f * k * m + g * i * n);
+    if (size == 0.0f) return of;
+    const float by = 1.0f / size;
+    const float kp = k * p - l * o, jp = j * p - l * n, ip = i * p - l * m, jo = k * n - j * o, io = k * m - i * o, in = j * m - i * n;
+    const float gj = g * j - f * k, hi = h * i - e * l, hk = h * k - g * l, fi = f * i - e * j, fl = f * l - h * j, ek = e * k - g * i;
+    const float hn = h * n - f * p, gp = g * p - h * o, ep = e * p - h * m, en = e * n - f * m, fo = f * o - g * n, gm = g * m - e * o;
+    Matrix out{{{f * kp - g * jp - h * jo, c * jp + d * jo - b * kp, b * gp + c * hn + d * fo, b * hk + c * fl + d * gj},
+                {g * ip + h * io - e * kp, a * kp - c * ip - d * io, c * ep + d * gm - a * gp, c * hi + d * ek - a * hk},
+                {e * jp - f * ip - h * in, b * ip + d * in - a * jp, d * en - a * hn - b * ep, d * fi - a * fl - b * hi},
+                {e * jo - f * io + g * in, b * io - c * in - a * jo, -(c * en) - a * fo - b * gm, -(c * fi) - a * gj - b * ek}}};
+    for (auto& row : out.rows)
+        for (float& number : row) number = canonical(number * by);
+    return out;
+}
+
+Vector3 placed(const Matrix& by, const Vector3& v) {
+    const auto row = [&](int i) {
+        const float* const r = by.rows[i];
+        return (v.y * r[1] + v.z * r[2]) + (r[3] + v.x * r[0]);
+    };
+    const float part = 1.0f / row(3);
+    return {canonical(row(0) * part), canonical(row(1) * part), canonical(row(2) * part)};
+}
+
+Vector3 turned(const Matrix& by, const Vector3& v) {
+    const auto row = [&](int i) { return canonical(v.x * by.rows[i][0] + v.y * by.rows[i][1] + v.z * by.rows[i][2]); };
+    return {row(0), row(1), row(2)};
+}
+
 Matrix scale_matrix(float x, float y, float z) { return {{{x, 0, 0, 0}, {0, y, 0, 0}, {0, 0, z, 0}, {0, 0, 0, 1}}}; }
 
 Matrix place_and_scale(const Vector3& place, const Vector3& scale) {

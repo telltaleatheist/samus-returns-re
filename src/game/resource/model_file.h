@@ -35,7 +35,7 @@ struct ModelIndices {                    // 0x14 bytes
 // Triangles that are moved by the same few joints.
 struct ModelPart {                       // 0x10 bytes
     const ModelIndices* indices;         // +0x00
-    uint32_t joints_each;                // +0x04, 0 to 2: how many joints move a vertex, or so it looks
+    uint32_t joints_each;                // +0x04, 0 to 2: how it takes its joints (ObjectPart)
     std::vector<uint32_t> joints;        // +0x0C, by number; how many at +0x08
 };
 
@@ -90,7 +90,7 @@ struct ModelJoint {                      // 0x14 bytes
     const ModelTransform* transform;     // +0x00
     const char* name;                    // +0x04
     const char* parent;                  // +0x08, its name; "" for none
-    uint32_t m0C;                        // +0x0C, 0 or 1
+    uint32_t m0C;                        // +0x0C, 0 or 1: whether vertices are bent with it (0x55310C)
     // +0x10 not kept, 4 bytes: a list, empty in every file of the game's
 };
 

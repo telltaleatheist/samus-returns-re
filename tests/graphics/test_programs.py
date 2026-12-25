@@ -13,3 +13,8 @@ program("shader_uses", target="shader_uses_probe", script="tests/graphics/shader
 program("text_item_steps", target="text_item_probe", script="tests/graphics/text_item_steps.py", x86_64=True, needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/file/device_requests.py", "tests/resource/resource_requests.py", "tests/resource/graphics_requests.py",
                "tests/text/font_requests.py", "tests/text/label_requests.py", "tools/packs.py"])
+MODEL_OBJECT = dict(target="model_object_probe", script="tests/graphics/model_object.py")
+MODEL_OBJECT_FILES = ["tests/harness/original.py", "tests/file/device_requests.py", "tests/resource/resource_requests.py", "tests/resource/graphics_requests.py",
+                      "tests/resource/model_requests.py", "tests/resource/model_files.py", "tests/graphics/shader_files.py", "tools/packs.py"]
+program("model_object", **MODEL_OBJECT, x86_64=True, needs=["MSR_CODE_BIN"], files=MODEL_OBJECT_FILES)
+program("model_object_real", **MODEL_OBJECT, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=MODEL_OBJECT_FILES)
