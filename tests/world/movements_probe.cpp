@@ -283,7 +283,7 @@ int main() {
                 entity->place.take_scale({made.scale, made.scale, made.scale});
                 auto its = std::make_unique<CCollisionComponent>();
                 std::unique_ptr<CCharacterMovement> moves;
-                if (made.player == 2) moves = std::make_unique<CSamusMovement>(), entity->actor_class = &actor_class, actor_class.scale = made.scale;
+                if (made.player == 2) moves = std::make_unique<CSamusMovement>(), entity->actor_class = &actor_class, actor_class.users = 2, actor_class.scale = made.scale;   // one is the test's, which keeps it
                 else if (made.player) moves = std::make_unique<Player>(); else moves = std::make_unique<Character>();
                 colliders = its.get(), movement = moves.get();
                 its->take_settings(its_colliders.get(), false), moves->take_settings(its_movement.get(), false);
