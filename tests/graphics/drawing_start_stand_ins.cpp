@@ -2,6 +2,7 @@
 #include "game/graphics/drawing_start.h"
 #include "game/graphics/shader_list.h"
 #include "game/resource/graphics_resource.h"
+#include "game/resource/model.h"
 
 using namespace msr;
 
@@ -18,8 +19,10 @@ TextureFile::TextureFile(file::Bytes) : texture_(given_texture) {}
 TextureFile::~TextureFile() {}
 GraphicsResource::GraphicsResource(file::FilePtr file, const StringId& name)
     : Resource(std::move(file), name), texture_file_(given_texture ? new TextureFile({}) : nullptr), type_(given_texture ? GraphicsType::Texture : GraphicsType::Font) {}
+GraphicsResource::~GraphicsResource() = default;
 bool GraphicsResource::prepare(const StringId&) { return true; }
 bool GraphicsResource::release() { return true; }
+Model::~Model() = default;
 bool Resource::prepare(const StringId&) { return true; }
 bool Resource::release() { return true; }
 Resource* make_graphics_resource(file::FilePtr, const StringId&, uint8_t) { return nullptr; }
