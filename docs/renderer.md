@@ -223,5 +223,7 @@ of three sizes. Why isn't known.
 - `model_at_rest` draws a model of the player's by the game's own code, without a window (`MSR_GPU_TESTS=1` and `MSR_DUMP`). It runs the original's program, from the player's shader file,
   on the same corners (`original_program.h`), works out from that what each pixel should be, and compares: depth, texture places, color, normal and view; for the model as it is, with its
   joints moved, with the program's other switches, and with depth by distance, alone and in fog. Something flat drawn after it shows which depth it left. `MSR_PICTURES`, a folder, keeps the pictures.
+- **A saved picture has no alpha** (`Image::save_png`). The draws leave one in the picture, which no screen looks at: a solid material writes whatever its last mixing stage gives, often a texture's alpha that means something else, like how much a place shines.
+  Saved as it was, the file was see-through there. That is why Arachnus' back and veins looked white in a viewer with a white ground (MSR-101); the drawing was right. Other pictures saved before that can be wrong in the same way.
 - `settings_renderer` draws made-up settings on the computer's own card, without a window, and compares with values worked out from the rules above. It runs only with
   `MSR_GPU_TESTS=1`; without it the ledger says it can't run, which isn't a pass.

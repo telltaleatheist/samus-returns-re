@@ -29,8 +29,12 @@ bool Image::save_png(const std::string& path) const {
     if (!s)
         return false;
     const size_t row = size_t(width) * 4;
-    for (int y = 0; y < height; ++y)
-        std::memcpy(static_cast<uint8_t*>(s->pixels) + ptrdiff_t(y) * s->pitch, &rgba[size_t(y) * row], row);
+    for (int y = 0; y < height; ++y) {
+        uint8_t* const to = static_cast<uint8_t*>(s->pixels) + ptrdiff_t(y) * s->pitch;
+        std::memcpy(to, &rgba[size_t(y) * row], row);
+        for (size_t x = 3; x < row; x += 4)
+            to[x] = 255;
+    }
     const bool saved = SDL_SavePNG(s, path.c_str());
     SDL_DestroySurface(s);
     return saved;

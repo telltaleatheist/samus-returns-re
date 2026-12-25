@@ -1,7 +1,12 @@
-// The texture decoder on made-up textures, against values worked out by hand from the formats' descriptions.
+// The texture decoder on made-up textures, against values worked out by hand from the formats' descriptions; and a picture saved to a file.
 #include "platform/gfx/texture_decoder.h"
 
+#include <SDL3/SDL.h>
+
+#include <filesystem>
+
 #include "check.h"
+#include "platform/gfx/graphics_card.h"
 
 using namespace msr::gfx;
 
@@ -98,6 +103,24 @@ void refused() {
     CHECK(decode_texture(2, 8, 8, nothing).empty() && texture_bytes(2, 8, 8) == 0);
 }
 
+// The colors stay, and the alpha that the draws left goes: a screen doesn't look at it.
+void saved_picture() {
+    const std::string path = (std::filesystem::temp_directory_path() / ("msr_picture_" + std::to_string(SDL_GetTicksNS()) + ".png")).string();
+    const Image picture{2, 1, {10, 20, 30, 0, 200, 100, 50, 128}};
+    CHECK(picture.save_png(path));
+    SDL_Surface* const file = SDL_LoadPNG(path.c_str());
+    CHECK(file);
+    std::filesystem::remove(path);
+    if (!file) return;
+    const uint8_t wanted[2][4] = {{10, 20, 30, 255}, {200, 100, 50, 255}};
+    for (int x = 0; x < 2; ++x) {
+        uint8_t got[4] = {};
+        CHECK(SDL_ReadSurfacePixel(file, x, 0, &got[0], &got[1], &got[2], &got[3]));
+        for (int c = 0; c < 4; ++c) same("a saved picture", got[c], wanted[x][c]);
+    }
+    SDL_DestroySurface(file);
+}
+
 }  // namespace
 
 int main() {
@@ -105,5 +128,6 @@ int main() {
     etc1();
     etc1_with_alpha();
     refused();
+    saved_picture();
     return finish("six formats");
 }

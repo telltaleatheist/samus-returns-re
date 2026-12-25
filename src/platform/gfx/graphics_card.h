@@ -20,7 +20,7 @@ struct Image {
     int width = 0, height = 0;
     std::vector<uint8_t> rgba;
 
-    bool save_png(const std::string& path) const;   // the path is UTF-8; SDL_GetError() says why not
+    bool save_png(const std::string& path) const;   // as a screen shows it, so without its alpha. The path is UTF-8; SDL_GetError() says why not
     // The console keeps its pictures lying on their left side: each row runs up the screen. This stands one up.
     Image upright() const;
 };
