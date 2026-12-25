@@ -34,4 +34,6 @@ class ActorClasses {
     // +0x48 not kept, 40 bytes: the store its nodes come from, 256 of them
 };
 
+extern ActorClasses* g_actor_classes;                                 // @ 0x0076F260; ours is there from the first level on
+
 }  // namespace msr::game

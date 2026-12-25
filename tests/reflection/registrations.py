@@ -154,6 +154,7 @@ def original_defaults(reader, names):
             if f["offset"] is None or f["kind"] == reflection.PROPERTY and f["type"] == "i":        # some getters convert
                 m.run(f["getter"], (at,))
                 left[c["name"], plain(f["name"])] = (value_left(m, m.reg(0), f) if f["type"] == "v" else
+                                                     f'"{m.text(m.reg(0)) or ""}"' if f["type"] == "s" else
                                                      f"{m.reg(0):0{8 if f['type'] == 'i' else 2}X}")
             else:
                 left[c["name"], plain(f["name"])] = value_left(m, at + f["offset"], f)

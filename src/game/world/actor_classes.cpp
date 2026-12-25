@@ -7,10 +7,16 @@
 
 namespace msr::game {
 
-ActorClasses::ActorClasses(const file::Registry& devices) : devices_(devices) { CCollisionComponent::s_files = &devices; }
+ActorClasses* g_actor_classes = nullptr;
+
+ActorClasses::ActorClasses(const file::Registry& devices) : devices_(devices) {
+    CCollisionComponent::s_files = &devices;
+    g_actor_classes = this;
+}
 
 ActorClasses::~ActorClasses() {
     CCollisionComponent::s_files = nullptr;
+    g_actor_classes = nullptr;
     for (auto* node = classes_.first(); node; node = node->next) delete node->value;
 }
 

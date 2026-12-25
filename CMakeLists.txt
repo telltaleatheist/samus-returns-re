@@ -274,6 +274,8 @@ add_library(msr_game STATIC
   src/game/world/scenario.cpp
   src/game/world/scenario_entities.cpp
   src/game/world/scenery_file.cpp
+  src/game/world/spawn_point.cpp
+  src/game/world/sub_area_files.cpp
   src/game/world/sub_area_parts.cpp
   src/game/world/sub_areas.cpp)
 target_include_directories(msr_game PUBLIC src)

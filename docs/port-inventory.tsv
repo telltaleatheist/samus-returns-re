@@ -2320,7 +2320,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0015F8F4	1456	100		28	world	high	file 28: between 0015E808 and 00161094			
 0015FEA4	4592	100		28	world	high	read: loads and drops the sub-areas' packs			
 00161094	1380	12		28	world	high	file 28: reads its variable 00705A98			
-001615F8	948	4			world	likely	related code 1.00, strength 2.5: callers, neighbors			
+001615F8	948	4			world	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/world/sub_area_files.cpp SubAreas::plan_files	sub_area_files sub_area_files_real	
 001619AC	1116	56			world	likely	related code 0.87, strength 3.7: callers, neighbors, shared data			
 00161E08	1372	16			world	likely	related code 0.90, strength 2.4: neighbors, callers			
 00162364	512	12			world	likely	related code 1.00, strength 2.1: callers, neighbors			
@@ -2764,9 +2764,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00181D80	148	8			enemies	weak	related code 0.64, strength 2.1: callers			
 00181E14	160	16			unknown	none	no evidence			
 00181EB4	132				world	weak	related code 0.77, strength 1.1: callers	src/game/world/sub_areas.cpp	sub_areas sub_areas_real	
-00181F38	468	20			world	weak	related code 1.00, strength 1.7: callers, neighbors			
-0018210C	836	8			world	weak	related code 0.70, strength 1.9: callers, shared data, neighbors			
-00182450	444				world	weak	related code 1.00, strength 1.8: callers, neighbors			
+00181F38	468	20			world	weak	related code 1.00, strength 1.7: callers, neighbors	src/game/world/sub_area_files.cpp packs_of	sub_area_files sub_area_files_real	
+0018210C	836	8			world	weak	related code 0.70, strength 1.9: callers, shared data, neighbors	src/game/world/sub_area_files.cpp SubAreas::plan_files	sub_area_files sub_area_files_real	
+00182450	444				world	weak	related code 1.00, strength 1.8: callers, neighbors	src/game/world/sub_area_files.cpp SubAreas::plan_files	sub_area_files sub_area_files_real	
 0018260C	112				world	likely	related code 0.86, strength 2.1: callers, neighbors, callees	src/game/world/sub_area_parts.cpp turn_all	sub_area_parts	
 0018267C	108				unknown	none	no evidence			
 001826E8	16				unknown	none	no evidence	src/game/camera/camera_component.h first	camera	
@@ -3286,7 +3286,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A6B50	12	4	returns constant	887	samus	high	file 887: reads its variable 00799E78			
 001A6B5C	536	4			unknown	none	no evidence	src/game/world/sub_areas.h SubAreaSetup	sub_areas sub_areas_real	
 001A6D74	268				unknown	none	no evidence	src/game/world/sub_area_parts.cpp SubAreas::keep	sub_area_parts	
-001A6E80	808	16			unknown	none	no evidence			
+001A6E80	808	16			unknown	none	no evidence	src/game/world/sub_area_files.cpp actor_files_of	sub_area_files sub_area_files_real	
 001A71A8	712	4			unknown	none	no evidence			
 001A7470	12				unknown	none	no evidence			
 001A747C	12	4	returns constant	906	enemies	high	file 906: reads its variable 0079A9BC			
@@ -11197,7 +11197,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0038A31C	64		create	904	world	high	class 0079A8A4: create			
 0038A35C	296	12		904	world	high	file 904: between 0038A31C and 0038A50C			
 0038A484	136	12		904	world	high	file 904: between 0038A31C and 0038A50C			
-0038A50C	252	44	fields	904	world	high	class 0079A8A4: fields			
+0038A50C	252	44	fields	904	world	high	class 0079A8A4: fields	src/game/world/spawn_point.cpp CSpawnPointComponent::declare	registrations	
 0038A608	1600	68		904	world	high	class 0079A8A4: vtable			
 0038AC48	500	4		904	world	high	file 904: between 0038A608 and 0038AE3C			
 0038AE3C	248	12		904	world	high	class 0079A8A4: vtable			
@@ -20428,7 +20428,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E59FC	8			795	enemies	high	class 00793C8C: accessor			
 005E5A04	8			795	enemies	high	class 00793C8C: accessor			
 005E5A0C	24	4		903	world	high	class 0079A818: accessor			
-005E5A24	52	8		904	world	high	class 0079A8A4: accessor			
+005E5A24	52	8		904	world	high	class 0079A8A4: accessor	src/game/world/spawn_point.h group	registrations	
 005E5A58	8			364	enemies	high	class 00783484: accessor			
 005E5A60	8			364	enemies	high	class 00783484: accessor			
 005E5A68	8			364	enemies	high	class 00783484: accessor			

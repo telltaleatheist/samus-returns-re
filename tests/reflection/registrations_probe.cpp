@@ -26,7 +26,10 @@ std::string shown(const Value& value) {
             std::snprintf(text, sizeof text, "%08" PRIX32 " %08" PRIX32 " %08" PRIX32, bits(v.x), bits(v.y), bits(v.z));
             return text;
         }
-        default: return std::string("\"") + std::get<const char*>(value) + "\"";
+        default: {
+            const char* const its = std::get<const char*>(value);   // null: a text that is only read has no default
+            return std::string("\"") + (its ? its : "") + "\"";
+        }
     }
 }
 

@@ -35,6 +35,7 @@
 #include "game/world/samus_model.h"
 #include "game/world/samus_movement.h"
 #include "game/world/scenario.h"
+#include "game/world/spawn_point.h"
 #include "game/world/start_point.h"
 
 namespace msr {
@@ -93,6 +94,7 @@ std::span<CClass* const> all_classes() {
         &game::CCharClassModelUpdaterComponent::s_class,
         &game::CTunableDroppable::s_class,
         &game::CTunableDropComponent::s_class,
+        &game::CFleechSwarmSpawnPointComponent::s_class,
         &game::CTunableFrozenComponent::s_class,
         &game::CTunableGrappleBeamComponent::s_class,
         &game::CTunableBomb::s_class,
@@ -147,6 +149,7 @@ std::span<CClass* const> all_classes() {
         &game::CCameraFX_RotationShake::s_class,
         &game::CCameraFX_Shake::s_class,
         &game::CTunableTriggerComponent::s_class,
+        &game::CSpawnPointComponent::s_class,
         &game::CCallbacksComponent::s_class,
         &game::CInventoryComponent::s_class,
         &game::CTunableEnemyLifeComponent::s_class,

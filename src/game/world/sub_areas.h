@@ -110,6 +110,15 @@ struct CameraChange {
     float m_interp = 0;                          // +0x0C, how fast it goes then
 };
 
+// What of the cartridge is there for a sub-area, by name.
+struct SubAreaFiles {
+    void clear() { m_actor_files.clear(), m_cutscenes.clear(), m_packs.clear(); }
+
+    List<StringId> m_actor_files;
+    List<StringId> m_cutscenes;
+    List<StringId> m_packs;
+};
+
 class SubAreas {
  public:
     static constexpr uint32_t k3dsSize = 0x1C8;
@@ -124,6 +133,13 @@ class SubAreas {
     // ported. again: also when it is there already. @ 0x00145920
     void enter(SubAreaState& state, bool again);
     void turn_scenery_on();                                       // in 0x00145B90, of all of them, to stay; only with m_all_scenery
+
+    // Works out what must come and may go for that sub-area, by what is there. If one actor file differs, all of them, the cutscenes and the packs go and
+    // come again; a sub-area without packs leaves the packs as they are. @ 0x001615F8, with 0x00182450 and 0x0018210C
+    void plan_files(const SubAreaState& to, const ScenarioEntities* scenario, const data::PackSets& sets);
+    const SubAreaFiles& coming() const { return m_come; }
+    const SubAreaFiles& going() const { return m_go; }
+    const SubAreaFiles& loaded() const { return m_loaded; }
 
     // The first whose setup, as it is now, has that shape among its cameras, unless they wait. Null when none has.
     SubAreaState* with_camera(const StringId& shape);             // @ 0x0014648C
@@ -154,7 +170,9 @@ class SubAreas {
     // A setup that only the music knows becomes a copy of the default one, with its name.
     void add_setups_of(const List<MusicOfKind>& music);           // @ 0x0015F054
 
-    // +0x000 not kept, 312 bytes: how far a crossing is, and the packs and actor files that come and go, 0x0015E008, 0x0015FEA4
+    // +0x000 not kept, 96 bytes: how far a crossing is, 0x0015E008
+    SubAreaFiles m_go, m_come;                   // +0x060: actor files that go, that come; cutscenes that come, that go; packs that go, that come
+    SubAreaFiles m_loaded;                       // +0x0F0
     SubAreaState* m_now = nullptr;               // +0x138
     SubAreaState* m_before = nullptr;            // +0x13C
     List<SubAreaState> m_states;                 // +0x140
@@ -173,6 +191,10 @@ const StringId& loose_actors();                  // @ 0x00705AA0, that group's n
 // In the level's shapes (level_shapes.h). Nothing without a level.
 void use_camera_shape(const StringId& name);     // 0x00179BBC, unless it is in use already
 void settle_camera_shapes();                     // 0x001D2248
+
+// Of a sub-area as it is now, in the order they are loaded.
+List<StringId> actor_files_of(const SubAreaState& state, const ScenarioEntities* scenario);   // @ 0x001A6E80
+List<StringId> packs_of(const SubAreaState& state, const data::PackSets& sets);               // @ 0x00181F38
 
 // What entering one does to the level; level_loading_steps.cpp. The ones that give back a bool are to be called until it is true.
 void enter_surroundings(const SubAreaState& state);          // 0x0015E3BC: the look, the sounds and the music, all at once
