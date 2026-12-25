@@ -27,6 +27,9 @@ void delete_widget(CDisplayObject& widget);
 // Tells the widget and its parents. 0x0018E2B8, 0x0018C52C, 0x0018E3D4
 void send_event(CDisplayObject& widget, EventKind kind);
 
+// The stage "Down" in pixels. The original has the numbers written in where it needs them (0x00516BB4).
+Vector2 lower_screen();
+
 bool holds_point(const TouchShape& shape, const Vector2& point);   // 0x006BE234, with 0 as its third argument
 
 }  // namespace msr::game

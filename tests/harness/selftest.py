@@ -308,6 +308,8 @@ CLASSES = [
     ("struct A { int x; };   // +0x00\n// +0x04 not kept, 4 bytes: outside", "types.h:4: this belongs to no class that says where its members are"),
     ("struct A { int x; };   // +0x00\nstruct B {\n int y;\n // +0x04 not kept, 4 bytes: in a class without places\n};",
      "types.h:6: this belongs to no class that says where its members are"),
+    ("struct C { int x;   // +0x00\n char** mine;   // ours alone: the original has no room for it\n int y; };   // +0x04", [["x", 0, 0, "i", 4, 4], ["y", 4, 16, "i", 4, 4]]),
+    ("struct A { int x;   // +0x00\n int mine; };   // ours alone", "types.h:4: msr::A::mine has no 3DS offset beside it"),
     ("template <class T> struct Unused {\n T x;   // +0x00\n // +0x04 not kept, 4 bytes: nothing here makes one\n};\nstruct C { int x; };   // +0x00", [["x", 0, 0, "i", 4, 4]]),
 ]
 

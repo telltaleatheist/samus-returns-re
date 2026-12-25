@@ -12,6 +12,7 @@ class Effect {
     virtual ~Effect() = default;                 // +0x00, +0x04
     virtual const StringId& name() const = 0;    // +0x08
     virtual void step(float seconds) = 0;        // +0x0C
+    virtual bool is_over() const = 0;            // +0x10; it stays with its widget, to be started again
 };
 
 }  // namespace msr::game

@@ -182,6 +182,8 @@ class CThing : public CBase {
 - **What ours leaves out on purpose** has a line of its own in the class: `// +0x08 not kept, 4 bytes: the allocator`. It
   starts as 0 on the original's side, and what the original does to it isn't compared. Such a line that belongs to no class
   the test reads is an error, unless it is in a template the test doesn't use.
+- **What only ours has** says so in the same place: `// ours alone: why`. It is left out of the comparison, and holds 0xA5 bytes in
+  an object that a test makes.
 
 ### Allocations
 

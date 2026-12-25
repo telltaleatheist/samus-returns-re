@@ -1,10 +1,9 @@
 """The widget and the container against the original's: values, the tree, the order of what they ask the manager."""
 import binascii
-import zlib
 
 from engine.calls import PAGE
 from harness.differential import Block, Case, Name, Object
-from menus.widgets import DELETE_AT_ONCE, container, named, pair, tested, tree, widget
+from menus.widgets import DELETE_AT_ONCE, container, named, pair, tested, text, tree, widget
 
 CONTAINER = "CDisplayObjectContainer"
 RELEASE = 0x30490C
@@ -284,11 +283,6 @@ def container_child_by_hash_004F10C8(rng):
     for _ in range(60):
         all_ = tree(rng)
         yield Case(all_[rng.choice(("Root", "Box", "Empty"))], binascii.crc32(rng.choice(NAMES).encode()) ^ 0xFFFFFFFF, uses=[all_["Root"]])
-
-
-def text(value):
-    data = value.encode()
-    return Object("String", text_=Block(data + b"\0"), length_=len(data), hash_=zlib.crc32(data) ^ 0xFFFFFFFF)
 
 
 @tested(0x004F0458, "return c->find(*static_cast<const String*>(a));", takes=("pointer", "pointer"), returns="pointer")

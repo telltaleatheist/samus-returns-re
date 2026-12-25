@@ -5821,7 +5821,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00243714	88	4			lua	high	in the script function table 006C6BE8			
 0024376C	164	8			lua	high	in the script function table 006C6BE8			
 00243810	276	4			unknown	none	no evidence			
-00243924	92	4			unknown	none	no evidence			
+00243924	92	4			unknown	none	no evidence	src/game/menus/effects.cpp	effect_step_MoveEffect_004EF0E4	
 00243980	48	8			lua	high	in the script function table 006C7E18			
 002439B0	32	4			lua	high	in the script function table 006C7E18			
 002439D0	92	8			lua	high	in the script function table 006C6BE8			
@@ -15438,7 +15438,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004A5408	148	8			gui	likely	inside the block of GUI code			
 004A549C	24	4			gui	likely	inside the block of GUI code			
 004A54B4	4				gui	likely	inside the block of GUI code			
-004A54B8	156	4			gui	likely	related code 1.00, strength 3.1: callers, neighbors			
+004A54B8	156	4			gui	likely	related code 1.00, strength 3.1: callers, neighbors	src/game/menus/effects.cpp	effect_blink_004A54B8	
 004A5554	44			826	gui	high	class 00798248: vtable			004A5580
 004A5580	128	4		943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.cpp	widget_on_left_004A5580	
 004A5600	4			943	gui	high	class 0079C40C: vtable			
@@ -15476,7 +15476,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004A6DE0	136	8		943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.cpp	widget_start_004A6DE0	
 004A6E68	4			943	gui	high	class 0079C40C: vtable			
 004A6E6C	4			943	gui	high	class 0079C40C: vtable			
-004A6E70	112	8		943	gui	high	file 943: between 004A6E6C and 004A6EE0			
+004A6E70	112	8		943	gui	high	file 943: between 004A6E6C and 004A6EE0	src/game/menus/effects.cpp	effect_set_blink_period_004A6E70	
 004A6EE0	304	20		943	gui	high	class 0079C40C: vtable			
 004A7010	4016	384		943	gui	high	class 0079C40C: vtable			
 004A7FC0	4			943	gui	high	class 0079C40C: vtable			
@@ -15490,7 +15490,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004A7FE0	4		fields	943	gui	high	class 0079C40C: fields	src/game/menus/display_object.cpp		
 004A7FE4	60			943	gui	high	file 943: between 004A7FE0 and 004A8020	src/game/menus/display_object.cpp	widget_size_inside_004A7FE4	
 004A8020	4			943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.cpp		
-004A8024	28			943	gui	high	file 943: between 004A8020 and 004A8040			
+004A8024	28			943	gui	high	file 943: between 004A8020 and 004A8040	src/game/menus/effects.cpp	effect_fade_to_004A8024	
 004A8040	36	4		943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.cpp	widget_set_order_004A8040	
 004A8064	16			943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.cpp	widget_redrawn_004A8064	
 004A8074	76			943	gui	high	file 943: between 004A8064 and 004A80C0	src/game/menus/display_object.cpp	widget_size_inside_parent_004A8074	
@@ -15498,26 +15498,26 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004A80C4	4			943	gui	high	class 0079C40C: vtable			
 004A80C8	4			953	gui	high	class 0079CA60: vtable			004A80CC
 004A80CC	4			943	gui	high	class 0079C40C: vtable			
-004A80D0	156	4		943	gui	high	file 943: between 004A80CC and 004A8194			
+004A80D0	156	4		943	gui	high	file 943: between 004A80CC and 004A8194	src/game/menus/effects.cpp	effect_move_004A80D0	
 004A816C	40	4		943	gui	high	file 943: between 004A80CC and 004A8194			
 004A8194	124			943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.cpp	widget_widget_at_004A8194	
 004A8210	28			943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.cpp	widget_take_place_in_order_004A8210	
 004A822C	4			943	gui	high	class 0079C40C: vtable			
 004A8230	4			943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.cpp		
 004A8234	20			943	gui	high	class 0079C40C: vtable			
-004A8248	104			943	gui	high	file 943: between 004A8234 and 004A83E4			
-004A82B0	308	12		943	gui	high	file 943: between 004A8234 and 004A83E4			
+004A8248	104			943	gui	high	file 943: between 004A8234 and 004A83E4	src/game/menus/effects.cpp	effect_by_name_004A8248	
+004A82B0	308	12		943	gui	high	file 943: between 004A8234 and 004A83E4	src/game/menus/effects.cpp	effect_shake_004A82B0	
 004A83E4	36			943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.cpp	widget_redraw_004A83E4	
 004A8408	192			943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.cpp	widget_step_004A8408	
 004A84C8	780	168		943	gui	high	class 0079C40C: vtable			
 004A87D4	4			943	gui	high	class 0079C40C: vtable			
-004A87D8	80	4			gui	likely	related code 1.00, strength 4.0: callers, neighbors, callees			
-004A8828	48				gui	likely	related code 1.00, strength 3.5: callers, neighbors, callees			
+004A87D8	80	4			gui	likely	related code 1.00, strength 4.0: callers, neighbors, callees	src/game/menus/effects.cpp	effect_start_fading_004A87D8	
+004A8828	48				gui	likely	related code 1.00, strength 3.5: callers, neighbors, callees	src/game/menus/effects.cpp	effect_is_fading_004A8828	
 004A8858	4			822	gui	high	class 00797FE8: vtable			004A885C
 004A885C	4			943	gui	high	class 0079C40C: vtable			
-004A8860	204	8		943	gui	high	file 943: between 004A885C and 004A892C			
+004A8860	204	8		943	gui	high	file 943: between 004A885C and 004A892C	src/game/menus/effects.cpp	effect_start_blinking_004A8860	
 004A892C	24			943	gui	high	class 0079C40C: vtable			
-004A8944	156	4		943	gui	high	file 943: between 004A892C and 004A89E0			
+004A8944	156	4		943	gui	high	file 943: between 004A892C and 004A89E0	src/game/menus/effects.cpp	effect_fade_004A8944	
 004A89E0	128	4		943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.cpp	widget_on_entered_004A89E0	
 004A8A60	4			943	gui	high	class 0079C40C: vtable			
 004A8A64	4			943	gui	high	class 0079C40C: vtable			
@@ -15963,11 +15963,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004EEEA0	108	4		954	gui	high	class 0079CAEC: vtable			
 004EEF0C	80				gui	likely	inside the block of GUI code			
 004EEF5C	72	4			gui	likely	inside the block of GUI code			
-004EEFA4	260	4			gui	likely	inside the block of GUI code			
-004EF0A8	60				gui	likely	inside the block of GUI code			
-004EF0E4	600	12			gui	likely	inside the block of GUI code			
-004EF33C	224	12			gui	likely	inside the block of GUI code			
-004EF41C	40	4			gui	likely	inside the block of GUI code			
+004EEFA4	260	4			gui	likely	inside the block of GUI code	src/game/menus/effects.cpp	effect_start_move_004EEFA4	
+004EF0A8	60				gui	likely	inside the block of GUI code	src/game/menus/effects.cpp	effect_start_move_from_its_widget_004EF0A8	
+004EF0E4	600	12			gui	likely	inside the block of GUI code	src/game/menus/effects.cpp	effect_step_MoveEffect_004EF0E4	
+004EF33C	224	12			gui	likely	inside the block of GUI code	src/game/menus/effects.cpp	effect_new_MoveEffect_004EF33C	
+004EF41C	40	4			gui	likely	inside the block of GUI code	src/game/menus/effects.cpp	widget_fourth_effect	
 004EF444	4				gui	likely	inside the block of GUI code			
 004EF448	4				gui	likely	inside the block of GUI code			
 004EF44C	24				gui	likely	inside the block of GUI code			
@@ -16163,7 +16163,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00500320	32			826	gui	high	class 00798248: vtable			
 00500340	116	12		826	gui	high	class 00798248: sets its vtable			
 005003B4	52	4		826	gui	high	class 00798248: vtable			
-005003E8	384	8			gui	likely	inside the block of GUI code			
+005003E8	384	8			gui	likely	inside the block of GUI code	src/game/menus/placement.cpp	color_between_005003E8	
 00500568	8				gui	likely	related code 1.00, strength 2.2: callers, neighbors			
 00500570	24				gui	likely	related code 1.00, strength 2.2: callers, neighbors			00500588
 00500588	4				gui	likely	related code 0.89, strength 3.1: callers, neighbors			
@@ -16233,9 +16233,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005048E8	52			941	gui	high	class 0079C310: vtable			
 0050491C	120	12		941	gui	high	class 0079C310: sets its vtable			
 00504994	52	4		941	gui	high	class 0079C310: vtable			
-005049C8	364	20			gui	likely	related code 1.00, strength 2.0: neighbors			
-00504B34	116	12			gui	likely	related code 1.00, strength 2.5: callers, neighbors			
-00504BA8	40	4			gui	likely	related code 1.00, strength 3.0: neighbors, shared data			
+005049C8	364	20			gui	likely	related code 1.00, strength 2.0: neighbors	src/game/menus/effects.cpp	effect_step_FadeEffect_005049C8	
+00504B34	116	12			gui	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/menus/effects.cpp	effect_new_FadeEffect_00504B34	
+00504BA8	40	4			gui	likely	related code 1.00, strength 3.0: neighbors, shared data	src/game/menus/effects.cpp	widget_fourth_effect	
 00504BD0	84			950	gui	high	class 0079C8BC: vtable			
 00504C24	88			950	gui	high	class 0079C8BC: vtable			
 00504C7C	224	12		950	gui	high	class 0079C8BC: vtable			
@@ -16267,9 +16267,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00506794	16	4			gui	likely	inside the block of GUI code			
 005067A4	604	24			gui	likely	inside the block of GUI code			
 00506A00	64				gui	likely	inside the block of GUI code			
-00506A40	600	24			gui	likely	inside the block of GUI code			
-00506C98	120	12			gui	likely	related code 1.00, strength 2.2: callers, neighbors			
-00506D10	40	4			gui	likely	inside the block of GUI code			
+00506A40	600	24			gui	likely	inside the block of GUI code	src/game/menus/effects.cpp	effect_step_BlinkEffect_00506A40	
+00506C98	120	12			gui	likely	related code 1.00, strength 2.2: callers, neighbors	src/game/menus/effects.cpp	effect_new_BlinkEffect_00506C98	
+00506D10	40	4			gui	likely	inside the block of GUI code	src/game/menus/effects.cpp	widget_fourth_effect	
 00506D38	52			820	gui	high	class 00797E50: vtable			
 00506D6C	52			820	gui	high	class 00797E50: vtable			
 00506DA0	104			820	gui	high	file 820: between 00506D6C and 00506E08			
@@ -16370,9 +16370,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00516688	780	60		823	gui	high	class 007980D0: constructor			
 00516994	16			823	gui	high	class 007980D0: vtable			
 005169A4	528	16		823	gui	high	class 007980D0: vtable			
-00516BB4	320	32			gui	likely	related code 1.00, strength 2.0: neighbors			
-00516CF4	80	16			gui	likely	related code 1.00, strength 2.5: callers, neighbors			
-00516D44	32	4			gui	likely	related code 1.00, strength 3.0: neighbors, shared data			
+00516BB4	320	32			gui	likely	related code 1.00, strength 2.0: neighbors	src/game/menus/effects.cpp	effect_step_ShakeEffect_00516BB4	
+00516CF4	80	16			gui	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/menus/effects.cpp	effect_new_ShakeEffect_00516CF4	
+00516D44	32	4			gui	likely	related code 1.00, strength 3.0: neighbors, shared data	src/game/menus/effects.cpp	widget_fourth_effect	
 00516D64	4		fields	813	gui	high	class 00794674: fields			
 00516D68	100	4			gui	likely	related code 0.91, strength 2.5: callers, neighbors			
 00516DCC	328				gui	weak	related code 0.75, strength 1.0: neighbors			
@@ -19859,8 +19859,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005CB8F0	12	4	returns constant	822	gui	high	class 00797FE8: vtable			
 005CB8FC	8			954	gui	high	class 0079CAEC: vtable			
 005CB904	12	4	returns constant	954	gui	high	class 0079CAEC: vtable			
-005CB910	20				gui	likely	related code 1.00, strength 2.0: neighbors			
-005CB924	16	4			gui	likely	related code 1.00, strength 2.5: neighbors, shared data			
+005CB910	20				gui	likely	related code 1.00, strength 2.0: neighbors	src/game/menus/effects.cpp	effect_is_over_MoveEffect_005CB910	
+005CB924	16	4			gui	likely	related code 1.00, strength 2.5: neighbors, shared data	src/game/menus/effects.cpp	effect_move_004A80D0	
 005CB934	64				gui	likely	related code 1.00, strength 2.3: callers, neighbors			
 005CB974	360	8			unknown	none	no evidence			
 005CBADC	12	4	returns constant	944	gui	high	class 0079C498: vtable			
@@ -19874,17 +19874,17 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005CBB38	12	4	returns constant	826	gui	high	class 00798248: vtable			
 005CBB44	12	4	returns constant	946	gui	high	class 0079C6D8: vtable			
 005CBB50	12	4	returns constant	941	gui	high	class 0079C310: vtable			
-005CBB5C	32	4			gui	likely	related code 1.00, strength 2.0: neighbors			
-005CBB7C	16	4			gui	likely	related code 1.00, strength 2.5: neighbors, shared data			
+005CBB5C	32	4			gui	likely	related code 1.00, strength 2.0: neighbors	src/game/menus/effects.cpp	effect_is_over_FadeEffect_005CBB5C	
+005CBB7C	16	4			gui	likely	related code 1.00, strength 2.5: neighbors, shared data	src/game/menus/effects.cpp	effect_fade_004A8944	
 005CBB8C	12	4	returns constant	950	gui	high	class 0079C8BC: vtable			
-005CBB98	32	4			gui	likely	related code 1.00, strength 2.0: neighbors			
-005CBBB8	16	4			gui	likely	related code 1.00, strength 2.5: neighbors, shared data			
+005CBB98	32	4			gui	likely	related code 1.00, strength 2.0: neighbors	src/game/menus/effects.cpp	effect_is_over_BlinkEffect_005CBB98	
+005CBBB8	16	4			gui	likely	related code 1.00, strength 2.5: neighbors, shared data	src/game/menus/effects.cpp	effect_blink_004A54B8	
 005CBBC8	12	4	returns constant	820	gui	high	class 00797E50: vtable			
 005CBBD4	28				unknown	none	no evidence			
 005CBBF0	12	4	returns constant	947	gui	high	class 0079C764: vtable			
 005CBBFC	12	4	returns constant	823	gui	high	class 007980D0: vtable			
-005CBC08	28				gui	weak	related code 0.80, strength 1.0: neighbors			
-005CBC24	16	4			gui	weak	related code 0.82, strength 1.5: shared data, neighbors			
+005CBC08	28				gui	weak	related code 0.80, strength 1.0: neighbors	src/game/menus/effects.cpp	effect_is_over_ShakeEffect_005CBC08	
+005CBC24	16	4			gui	weak	related code 0.82, strength 1.5: shared data, neighbors	src/game/menus/effects.cpp	effect_shake_004A82B0	
 005CBC34	20				unknown	none	no evidence			
 005CBC48	16	4			unknown	none	no evidence			
 005CBC58	12	4	returns constant	771	bosses	high	class 00792F8C: vtable			

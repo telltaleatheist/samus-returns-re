@@ -1,12 +1,14 @@
 """What the tests of the widgets share: trees of made-up widgets, and what stands for the functions that aren't ported
 (src/game/menus/menu_calls.h), which note what they were asked on both sides."""
+import zlib
+
 from engine.calls import Calls
-from harness.differential import Object, differential
+from harness.differential import Block, Object, differential
 from harness.heap import Heap
 from harness.names import Names
 
 SOURCES = ["src/game/menus/placement.cpp", "src/game/menus/display_object.cpp", "src/game/menus/display_container.cpp",
-           "src/game/math/vector2.cpp", "src/game/reflection/class.cpp", "src/game/base/string.cpp", "src/crt/c_string.cpp"]
+           "src/game/math/vector2.cpp", "src/game/math/interpolate.cpp", "src/game/reflection/class.cpp", "src/game/base/string.cpp", "src/crt/c_string.cpp"]
 CONTAINER_VTABLE, CONTAINER_RECORD, MANAGER = 0x6E5548, 0x79C498, 0x76F32C
 
 
@@ -73,6 +75,7 @@ struct TestEffect : Effect {
     ~TestEffect() override;
     const StringId& name() const override;
     void step(float seconds) override;
+    bool is_over() const override;
     uint32_t m_number;   // +0x04
 };
 struct TouchShape {
@@ -94,6 +97,7 @@ static const char* named(const CDisplayObject& w) { return *w.m_name.c_str() ? w
 TestEffect::~TestEffect() { note("effect ends %u", m_number); }
 const StringId& TestEffect::name() const { std::abort(); }
 void TestEffect::step(float seconds) { note("effect steps %u %08X", m_number, shown(seconds)); }
+bool TestEffect::is_over() const { std::abort(); }
 void redraw_later(CDisplayObject& w) { note("redraw_later %s", named(w)); w.m_is_on_redraw_list = true; }
 void sort_widgets() { note("sort_widgets"); }
 void add_to_focus_list(CDisplayObject& w) { note("add_to_focus_list %s", named(w)); }
@@ -112,10 +116,10 @@ DELETE_AT_ONCE = """void delete_widget(CDisplayObject& w) {
 }"""
 
 
-def tested(address, call, *, takes=("pointer",), returns="void", calls=None, delete=DELETE_IS_NOTED, before=None):
-    """A test of a widget's function: `call` is C++ with the widget as `w`, a container as `c`, and its further arguments as a, b, d, e, f."""
+def tested(address, call, *, takes=("pointer",), returns="void", calls=None, delete=DELETE_IS_NOTED, before=None, more_sources=(),
+           more_glue="", names="abdef"):
+    """A test of a widget's function: `call` is C++ with the widget as `w`, a container as `c`, and its further arguments by `names`."""
     types = {"f32": "float", "u32": "uint32_t", "pointer": "const void*"}
-    names = "abdef"[:len(takes) - 1]
     parameters = "".join(f", {types[t]} {n}" for t, n in zip(takes[1:], names))
     gives = {"pointer": "const void*", "bool": "bool", "u32": "uint32_t", "f32x2": "Vector2"}.get(returns, returns)
 
@@ -124,8 +128,8 @@ def tested(address, call, *, takes=("pointer",), returns="void", calls=None, del
         if before:
             before(calls, case)
     noted = Calls({**NOT_PORTED, **(calls or {})}, at=address, before=begin)
-    return differential(address, takes=list(takes), returns=returns, sources=SOURCES, additions=[noted, Names(), Heap()],
-                        glue=OURS + SUPPORT.replace("DELETE_WIDGET", delete) + f"""
+    return differential(address, takes=list(takes), returns=returns, sources=[*SOURCES, *more_sources], additions=[noted, Names(), Heap()],
+                        glue=OURS + SUPPORT.replace("DELETE_WIDGET", delete) + more_glue + f"""
 extern "C" {gives} ours(CDisplayObject* w{parameters}) {{
     [[maybe_unused]] auto* const c = static_cast<CDisplayObjectContainer*>(w);
     {call}
@@ -134,9 +138,6 @@ extern "C" {gives} ours(CDisplayObject* w{parameters}) {{
 
 
 # --- widgets ---
-
-
-
 def placement(rng, **members):
     """Values as menus have them, with whole and round numbers often."""
     def number(spread=1.0):
@@ -185,6 +186,11 @@ def tree(rng, **members):
     all_["Box"] = container(rng, "Box", [all_["One"], all_["Two"]])
     all_["Root"] = container(rng, "Root", [all_["Leaf"], all_["Box"], all_["Empty"]], **members)
     return all_
+
+
+def text(value):
+    data = value.encode()
+    return Object("String", text_=Block(data + b"\0"), length_=len(data), hash_=zlib.crc32(data) ^ 0xFFFFFFFF)
 
 
 def pair(x, y):

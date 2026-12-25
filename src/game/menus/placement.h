@@ -16,9 +16,12 @@ struct Color {
 // Which part of a widget its X or Y places, and from which edge of the parent it counts.
 enum class Edge : int32_t { kOrigin, kMiddle, kNear, kFar };
 
-struct Placement {
-    static constexpr uint32_t k3dsSize = 0x40;
-    static constexpr int32_t kParentsStage = 0x7FFFFFFF;
+// A color between two, for t from 0 to 1. A part below 0 in one of them leaves the other's. @ 0x005003E8
+Color between(const Color& a, const Color& b, float t);
+
+// What there is to a widget before its stage: what an effect takes it from and to.
+struct Look {
+    static constexpr uint32_t k3dsSize = 0x38;
 
     Edge m_across = Edge::kOrigin;    // +0x00
     Edge m_down = Edge::kOrigin;      // +0x04
@@ -28,10 +31,6 @@ struct Placement {
     Vector2 m_scale{1, 1};            // +0x1C
     float m_depth = 0;                // +0x24
     Color m_color;                    // +0x28
-    int32_t m_stage = kParentsStage;  // +0x38, a stage's number
-    bool m_enabled = true;            // +0x3C
-    bool m_visible = true;            // +0x3D
-    bool m_in_tree = false;           // +0x3E
 
     // An offset inside the widget as one outside it: scaled and turned. @ 0x001EC178
     Vector2 outside(const Vector2& offset) const;
@@ -46,11 +45,22 @@ struct Placement {
     Vector2 place_of_edge(Edge across, Edge down) const;
 };
 
+struct Placement : Look {
+    static constexpr uint32_t k3dsSize = 0x40;
+    static constexpr int32_t kParentsStage = 0x7FFFFFFF;
+
+    int32_t m_stage = kParentsStage;  // +0x38, a stage's number
+    bool m_enabled = true;            // +0x3C
+    bool m_visible = true;            // +0x3D
+    bool m_in_tree = false;           // +0x3E
+};
+
 // What changed since a widget was last drawn: its own and what it had from its parent.
 enum Change : uint32_t {
     kPlaceChanged = 0x01,
     kAngleChanged = 0x02,
     kSizeChanged = 0x04,
+    kDepthChanged = 0x08,
     kScaleChanged = 0x10,
     kColorChanged = 0x20,
     kEnabledChanged = 0x40,

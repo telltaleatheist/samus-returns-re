@@ -236,7 +236,7 @@ messages; the credits and ending.
 
 ## 9. The widget and the container, as ported
 
-`src/game/menus/`: `placement`, `display_object`, `display_container`. Compared with the original function by function in `tests/menus/`, on trees of
+`src/game/menus/`: `placement`, `display_object`, `display_container`, `effects`. Compared with the original function by function in `tests/menus/`, on trees of
 made-up widgets.
 
 ### Place
@@ -267,6 +267,28 @@ A widget can have a state machine from a file at +0xCC. **It is left out**: 28 f
 None of them ran on the way to a file's own menu, and none of the 53 GUI scripts holds the word `SetState`. +0xCC is always null in ours, and then setting a
 state does nothing (0x4A892C).
 
+### Effects
+
+`effects.h`. A widget's step (0x4A8408) steps its effects while it is on. There is at most one of each kind: it is found by its name, made the first time
+anything asks for it, stays when it is over, and is used again when that kind is started anew.
+
+**There is room for three (+0xBC), but there are four kinds.** The fourth goes over the pointer to the parent. The original does read it back as an effect:
+the step, the search by name and the deletion (0x14FFCC) all go by the count. It also reads it as the parent. Ours has a place for a fourth
+([fixes.md](fixes.md)).
+
+| effect | made, stepped | what it does |
+|---|---|---|
+| `BlinkFX` | 0x4A54B8, 0x506A40 | the color goes to another and back, evenly, over and over; at the end the widget gets its own back |
+| `FadeFX` | 0x4A8944, 0x5049C8 | the color goes to another and stays |
+| `TransformInterpFX` | 0x4A80D0, 0x4EF0E4 | place, angle, depth and scale, any of them, go to others; evenly or slowing down. An angle takes the shorter way round |
+| `ShakeFX` | 0x4A82B0, 0x516BB4 | the place goes up and left and back along a curve (docs/game-object.md, "Easing") |
+
+- **A color part below 0** leaves that part of the widget's color alone (0x5003E8).
+- **A shake moves by whole pixels of the lower screen**, 320 by 240, on the upper screen too. The original has the numbers written in; ours asks
+  `lower_screen` for them.
+- **A widget shaken again while it shakes** goes back to where it was before the first shake (0x4A8310).
+- Asking whether a widget fades (0x4A8828) makes the effect.
+
 ### What the widgets ask the manager
 
 Declared in `menu_calls.h`. They do nothing yet, except that a deleted widget goes at once.
@@ -280,6 +302,7 @@ Declared in `menu_calls.h`. They do nothing yet, except that a deleted widget go
 | `delete_widget` | deletion, put off when the widget is being drawn anew just then | 0x18C774 |
 | `send_event` | an event made and handed up and down the tree (section 5) | 0x18E2B8, 0x18C52C |
 | `holds_point` | the touch shapes | 0x6BE234 |
+| `lower_screen` | the size of the stage "Down" in pixels | numbers in 0x516BB4 |
 
 ## Not checked
 

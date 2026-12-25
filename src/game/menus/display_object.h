@@ -1,5 +1,6 @@
 // The base of every widget: a place, a color and a stage of its own and from its parents. docs/menus.md.
 #pragma once
+#include "game/base/string.h"
 #include "game/base/string_id.h"
 #include "game/menus/effect.h"
 #include "game/menus/placement.h"
@@ -8,7 +9,10 @@
 
 namespace msr::game {
 
+class BlinkEffect;
 class CDisplayObjectContainer;
+class FadeEffect;
+class MoveEffect;
 struct TouchShape;
 
 // 0xF4 bytes when made alone (0x004A62CC); a class derived from it starts at +0xF1. The virtual functions without a name
@@ -61,6 +65,19 @@ class CDisplayObject : public CTypedObject {
     Vector2 size_inside(const Vector2& size);            // @ 0x004A7FE4
     Vector2 size_inside_parent(const Vector2& size);     // @ 0x004A8074
 
+    // Its effects, in effects.cpp. Each of the four is made when first asked for, and kept.
+    Effect* effect(const StringId& name);                // null if it wasn't made. @ 0x004A8248
+    BlinkEffect& blink();                                // @ 0x004A54B8
+    FadeEffect& fade();                                  // @ 0x004A8944
+    MoveEffect& move();                                  // @ 0x004A80D0
+    // To that color and back in `period` seconds, for `seconds`, or without an end when below 0. @ 0x004A8860
+    void start_blinking(const Color& color, float seconds, float period, bool at_once);
+    void set_blink_period(float period);                 // @ 0x004A6E70
+    void fade_to(const Color& color);                    // where the next fade goes. @ 0x004A8024
+    void start_fading(float seconds);                    // @ 0x004A87D8
+    bool is_fading();                                    // @ 0x004A8828
+    void shake(const String& curve, float strength, float seconds);   // @ 0x004A82B0
+
     void set_parent(CDisplayObjectContainer* parent);    // @ 0x001AFD04
     void take_apart();                                   // before it is deleted. @ 0x0014FFCC
 
@@ -72,7 +89,8 @@ class CDisplayObject : public CTypedObject {
     Placement m_own;                              // +0x48
     // +0x88 not kept, 48 bytes: what scripts want called for each event, 0x1500B4
     uint32_t m_effect_count = 0;                  // +0xB8
-    Effect* m_effects[3];                         // +0xBC, its own; the first m_effect_count are set
+    Effect* m_effects[3];                         // +0xBC, its own; the first m_effect_count are set, the fourth apart
+    Effect* m_fourth_effect;                      // ours alone: the original writes it over m_parent. FIX (A)
     CDisplayObjectContainer* m_parent = nullptr;  // +0xC8
     const void* m_states = nullptr;               // +0xCC, a state machine from a file: always null, docs/menus.md, "States"
     StringId m_name;                              // +0xD0
@@ -96,6 +114,9 @@ class CDisplayObject : public CTypedObject {
 
  private:
     friend class CDisplayObjectContainer;
+    template <class T> T& effect();
+    Effect*& effect_at(uint32_t i) { return i < 3 ? m_effects[i] : m_fourth_effect; }
+    void list_for_redraw();
     bool is_on_and_in_tree();
 };
 

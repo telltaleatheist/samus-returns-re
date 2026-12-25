@@ -4,6 +4,7 @@
 #include <initializer_list>
 
 #include "crt/arm_float.h"
+#include "game/math/interpolate.h"
 
 namespace msr::game {
 
@@ -34,7 +35,7 @@ float place_of_edge(Edge edge, float at, float size) {
 
 }  // namespace
 
-Vector2 Placement::outside(const Vector2& offset) const {
+Vector2 Look::outside(const Vector2& offset) const {
     Vector2 v{canonical(offset.x * m_scale.x), canonical(offset.y * m_scale.y)};
     if (m_angle != 0.0f) {
         v.y = canonical(v.y * kHeightOverWidth);
@@ -44,12 +45,12 @@ Vector2 Placement::outside(const Vector2& offset) const {
     return v;
 }
 
-Vector2 Placement::place_of(const Vector2& offset) const {
+Vector2 Look::place_of(const Vector2& offset) const {
     const Vector2 v = outside(offset);
     return {canonical(v.x + m_position.x), canonical(v.y + m_position.y)};
 }
 
-void Placement::box(Vector2& smallest, Vector2& largest) const {
+void Look::box(Vector2& smallest, Vector2& largest) const {
     if (m_angle == 0.0f) {
         smallest = place_of({0, 0});
         largest = {canonical(smallest.x + m_size.x * m_scale.x), canonical(smallest.y + m_size.y * m_scale.y)};
@@ -67,7 +68,7 @@ void Placement::box(Vector2& smallest, Vector2& largest) const {
     }
 }
 
-Vector2 Placement::origin_in(const Vector2& parent_size) const {
+Vector2 Look::origin_in(const Vector2& parent_size) const {
     if (m_across == Edge::kOrigin && m_down == Edge::kOrigin) return m_position;
     Vector2 smallest, largest;
     box(smallest, largest);
@@ -75,10 +76,15 @@ Vector2 Placement::origin_in(const Vector2& parent_size) const {
             game::origin_in(m_down, m_position.y, parent_size.y, smallest.y, largest.y)};
 }
 
-Vector2 Placement::place_of_edge(Edge across, Edge down) const {
+Vector2 Look::place_of_edge(Edge across, Edge down) const {
     const Vector2 origin = origin_in({1, 1});
     return {game::place_of_edge(across, origin.x, canonical(m_size.x * m_scale.x)),
             game::place_of_edge(down, origin.y, canonical(m_size.y * m_scale.y))};
+}
+
+Color between(const Color& a, const Color& b, float t) {
+    const auto part = [t](float x, float y) { return x < 0.0f ? y : y < 0.0f ? x : interpolate(x, y, t); };
+    return {part(a.r, b.r), part(a.g, b.g), part(a.b, b.b), part(a.a, b.a)};
 }
 
 void combine(const Placement& parent, Placement& result, const Placement& own, uint32_t parent_changes, uint32_t changes) {

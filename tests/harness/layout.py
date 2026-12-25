@@ -166,6 +166,7 @@ class _Tree:
         vtable = re.search(r"\bvtable 0x([0-9A-Fa-f]{8})\b((?:, \+0x[0-9A-Fa-f]+ 0x[0-9A-Fa-f]{8}\b)*)", " ".join(reversed(above)))
         row["further"] = {int(at, 16): int(address, 16) for at, address in re.findall(r"\+0x(\w+) 0x(\w+)", vtable[2])} if vtable else {}
         row["vtable"] = int(vtable[1], 16) if vtable else None
+        row["fields"] = [f for f in row["fields"] if not re.match(r" ours alone: \S", self._comment(f[1]))]
         offsets = [re.search(r"\+0x([0-9A-Fa-f]+)\b", self._comment(place)) for _, place, _ in row["fields"]]
         row["placed"] = bool(vtable or row["size"] is not None or any(offsets) or any(self._placed(base) for base, _ in row["bases"]))
         row["members"], row["unkept"] = [], []

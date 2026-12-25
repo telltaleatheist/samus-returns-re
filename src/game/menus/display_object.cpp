@@ -41,7 +41,7 @@ void CDisplayObject::fit_size() {}             // @ 0x004A6378
 
 void CDisplayObject::step(float seconds) {
     if (on_stage().m_enabled)
-        for (uint32_t i = 0; i < m_effect_count; ++i) m_effects[i]->step(seconds);
+        for (uint32_t i = 0; i < m_effect_count; ++i) effect_at(i)->step(seconds);
     if (m_needs_redraw) redraw();
     if (m_order_is_new) order_is_known();
 }
@@ -211,7 +211,7 @@ void CDisplayObject::set_parent(CDisplayObjectContainer* parent) {
 void CDisplayObject::take_apart() {
     on_take_apart();
     if (m_focusable) take_from_focus_list(*this);
-    for (uint32_t i = 0; i < m_effect_count; ++i) delete m_effects[i];
+    for (uint32_t i = 0; i < m_effect_count; ++i) delete effect_at(i);
     m_effect_count = 0;
     mE8 = false;
     v20();

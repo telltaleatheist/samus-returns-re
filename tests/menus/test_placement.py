@@ -5,7 +5,7 @@ from harness import floats
 from harness.differential import Block, Case, Object, differential
 from menus.widgets import pair, placement
 
-SOURCES = ["src/game/menus/placement.cpp", "src/game/math/vector2.cpp"]
+SOURCES = ["src/game/menus/placement.cpp", "src/game/math/vector2.cpp", "src/game/math/interpolate.cpp"]
 INCLUDE = '#include "crt/arm_float.h"\n#include "game/menus/placement.h"\nusing namespace msr;\nusing namespace msr::game;\n'
 # An endless angle isn't tried: the C library's remainder then sets errno, which ours doesn't keep.
 ODD = [0.0, 1.0, -1.0, math.pi, 1e-40, 1e30, floats.bits(0x7FC00000)]
