@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // The PC's gamepads and keyboard as the console's buttons and sticks (docs/input.md, "On the PC"). The gamepad connected
 // first plays, and the keyboard always does.
-// The gamepads' handling and the sticks' scaling are adapted from the A Link Between Worlds rebuild's pad_input (MIT).
+// The gamepads' handling and the sticks' scaling are adapted from the A Link Between Worlds rebuild's pad_input (MIT). The scaling
+// goes back to albw-native's, MIT, Copyright (c) 2026 albw-native contributors (licenses/albw-native-MIT.txt).
 #pragma once
 #include <SDL3/SDL.h>
 

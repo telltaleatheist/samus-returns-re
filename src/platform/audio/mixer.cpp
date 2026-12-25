@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // From the A Link Between Worlds rebuild, by the same author (THIRD-PARTY.md).
+// Parts are adapted from albw-native's mixer, MIT, Copyright (c) 2026 albw-native contributors (licenses/albw-native-MIT.txt).
 #include "platform/audio/mixer.h"
 
 #include <algorithm>

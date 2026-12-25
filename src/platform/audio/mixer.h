@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: MIT
 // From the A Link Between Worlds rebuild, by the same author (THIRD-PARTY.md).
+// Its interface, the order of a frame's steps and some of its rules are adapted from albw-native's mixer, MIT, Copyright (c) 2026
+// albw-native contributors (licenses/albw-native-MIT.txt).
 // The 3DS DSP's voices, done on the CPU (docs/audio.md): 24 voices, each playing a queue of wave buffers
 // (PCM8, PCM16 or DSP-ADPCM) at its own step, through an interpolator, a one-pole filter and a biquad, into the main mix
 // and two aux buses. mix_frame makes one DSP frame of 160 stereo samples. It opens no sound device and knows none.
-// The DSP's own program isn't in the game, so some rules are this mixer's choice; docs/audio.md says which.
+// The DSP's own program isn't in the game, so some rules are a choice, most of them albw-native's; docs/audio.md says which.
 #pragma once
 #include <cstdint>
 #include <deque>

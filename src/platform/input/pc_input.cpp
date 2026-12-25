@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+// The sticks' scaling goes back to albw-native's, MIT (licenses/albw-native-MIT.txt).
 #include "platform/input/pc_input.h"
 
 #include <algorithm>

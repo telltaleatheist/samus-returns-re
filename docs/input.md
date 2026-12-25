@@ -89,7 +89,9 @@ window.
 ## Where the code comes from
 
 The gamepads' handling and the sticks' scaling are adapted from the A Link Between Worlds rebuild's `pad_input` (MIT), written anew there
-from public documentation. Its configuration files carry no license line, so nothing was taken from them.
+from public documentation. The scaling, a dead zone and an outer limit on the stick's length with its direction kept, goes back to
+[albw-native](https://github.com/spacestate1/albw-native)'s `native/platform/input.c`, which was MIT then (THIRD-PARTY.md). The configuration files of
+that rebuild carry no license line, so nothing was taken from them.
 
 ## Tests
 
