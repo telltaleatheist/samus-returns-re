@@ -6,6 +6,7 @@
 #include <string>
 #include <string_view>
 
+#include "game/camera/animated_camera.h"
 #include "game/camera/camera_component.h"
 #include "game/camera/metroid_camera.h"
 #include "game/engine/game_object.h"
@@ -100,7 +101,6 @@ void take_player_out_of_scenario() {
     if (CEntity* const player = lists.m_first_player.get(); player && lists.m_scenario && player->group == lists.m_scenario) lists.m_scenario->remove(player);
 }
 
-void stop_level_sounds() { leave_out("the end of the sounds (0x001511E0)"); }
 bool cutscenes_let_music_end() { return true; }   // nothing of ours says otherwise
 void end_music(float) { leave_out("the end of the music (0x00172CA4)"); }
 void reset_12F4EC() { leave_out("0x0012F4EC"); }
@@ -176,7 +176,9 @@ void read_scenery(const String& level_name, const String& scenario) {
 void forget_kept_player() { leave_out("what is kept of the player (0x001438B8)"); }
 void tell_player_of_level() { game::tell_player_of_level(game_entities()); }
 void drop_sub_areas() {
-    if (sub_areas->now()) leave_out("the end of the sub-area before (0x00145B6C)");
+    if (sub_areas->now()) leave_out("the sub-area before turned off (in 0x001619AC)");
+    sub_areas->drop_files(*files->manager);
+    sub_areas->let_camera_go();
 }
 
 bool load_level_script(const String& path, const String& name) {
@@ -251,7 +253,6 @@ void turn_scenery_on() {
     g_game->m_first_fade.fade_in(0.033f, 1.0f, 0.25f, black);
 }
 void let_sound_groups_go_on() { leave_out("the sounds' going on (0x001510D8)"); }
-void delete_entities_going() { game_entities().delete_those_going(); }
 void show_level_camera(const String& name) {
     CCameraComponent* const camera = game_camera(game_entities());
     if (CLogicCamera* const wanted = find_level_camera(game_entities(), StringId(name.c_str())); camera && wanted) camera->show(*wanted, true, true, true);
@@ -305,7 +306,12 @@ void enter_surroundings(const SubAreaState& state) {
     leave_out("a sub-area's sounds and music (0x0016477C, 0x001646B0)");
 }
 
-void load_sub_area_packs(const SubAreaState&) { leave_out("a sub-area's own packs and actor files (0x001615F8, 0x0015FEA4)"); }
+bool camera_plays_file() {
+    const CCameraComponent* const camera = game_camera(game_entities());
+    return camera && dynamic_cast<const CAnimatedCameraCtrl*>(camera->first());
+}
+void plan_sub_area_files(SubAreas& all, const SubAreaState& to) { all.plan_files(to, level->scenario.get(), files->manager->sets()); }
+void change_sub_area_files(SubAreas& all) { all.change_files(*files->manager, *classes); }
 void cross_sub_areas(const SubAreaState&, const SubAreaState&) { leave_out("crossing from one sub-area to another (0x0015E008, 0x0015E4C0)"); }
 void use_level_walls(const StringId& name) { level->shapes.use_walls(name, &g_game->m_board, section_of_level()); }
 

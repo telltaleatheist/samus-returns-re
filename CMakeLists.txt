@@ -275,6 +275,7 @@ add_library(msr_game STATIC
   src/game/world/scenario_entities.cpp
   src/game/world/scenery_file.cpp
   src/game/world/spawn_point.cpp
+  src/game/world/sub_area_file_steps.cpp
   src/game/world/sub_area_files.cpp
   src/game/world/sub_area_parts.cpp
   src/game/world/sub_areas.cpp)
@@ -439,6 +440,9 @@ add_executable(input_part_probe EXCLUDE_FROM_ALL tests/world/input_part_probe.cp
 target_link_libraries(input_part_probe PRIVATE msr_data)
 add_executable(sub_areas_probe EXCLUDE_FROM_ALL tests/world/sub_areas_probe.cpp)
 target_link_libraries(sub_areas_probe PRIVATE msr_game)
+add_executable(sub_area_files_probe EXCLUDE_FROM_ALL tests/world/sub_area_files_probe.cpp)
+target_link_libraries(sub_area_files_probe PRIVATE msr_game)
+target_include_directories(sub_area_files_probe PRIVATE tests/file)
 add_executable(sub_area_parts_probe EXCLUDE_FROM_ALL tests/world/sub_area_parts_probe.cpp)
 target_link_libraries(sub_area_parts_probe PRIVATE msr_game)
 add_executable(level_in_play_probe EXCLUDE_FROM_ALL tests/world/level_in_play_probe.cpp src/app/run_game.cpp)

@@ -115,14 +115,23 @@ void at_step(uint32_t frame) {
         std::printf("%u of %u actors in play, %u of them in the list of those that step, %u of their %u parts stepped in the last %u frames, %u colliders in the space\n",
                     is.in_play, is.made, is.stepped, is.parts_on_time, is.parts, kFrames - 1 - kLook, g_level_shapes ? unsigned(g_level_shapes->m_space.m_colliders.size()) : 0u);
         say_unported();
+        bool there = true;                      // the sub-area's packs, but for the twins, which have done their work
+        if (g_sub_areas->now()) {
+            uint32_t packs = 0;
+            for (const StringId& pack : g_sub_areas->loaded().m_packs)
+                if (std::string(pack.c_str()).find("_discardables") == std::string::npos) ++packs;
+            there = packs && g_sub_areas->going().m_packs.empty() && g_sub_areas->coming().m_packs.empty();
+            std::printf("the sub-area's packs: %u, and %u twins that are still used\n", packs, g_sub_areas->loaded().m_packs.size() - packs);
+        }
         const CCameraComponent* const camera = game_camera(game_entities());
         const auto* const mover = camera ? dynamic_cast<const CAnimatedCameraCtrl*>(camera->first()) : nullptr;
         const bool moved = mover && mover->m_animation && mover->m_state == CAnimatedCameraCtrl::kPlaying;
         std::printf("the camera is %s\n", moved ? "moved by a file" : "not moved by a file");
         if (moved) std::printf("  %.2f of %.2f seconds\n", double(mover->m_file_time), double(mover->m_animation->m_seconds));
         passed = stopped ? !game_entities().m_scenario : level.empty() ? is.made == 4 && is.in_play == 4 && is.stepped == 4 && is.parts_on_time && moved : is.in_play > 0;
+        passed = passed && there;
         if (with_player) {
-            passed = say_players();
+            passed = say_players() && there;
             unload_players();                   // as the end of the run does
             const EntityLists& lists = game_entities();
             const bool gone = !lists.m_first_player.get() && !lists.m_second_player.get() && !lists.m_third_player.get() && !lists.m_player.get();

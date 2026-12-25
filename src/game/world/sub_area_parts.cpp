@@ -53,12 +53,14 @@ void SubAreas::enter(SubAreaState& state, bool again) {
     if (m_now == &state && !again) return;
     m_before = m_now;
     m_now = &state;
+    if (again || !camera_plays_file()) plan_sub_area_files(*this, state);
+    else forget_plan();
     if (m_before) {
         if (m_before != &state) cross_sub_areas(*m_before, state);
         return;
     }
     enter_surroundings(state);
-    load_sub_area_packs(state);
+    change_sub_area_files(*this);
     state.turn_all(kAllSubAreaParts, true, false);
     script::call("CurrentScenario.OnSubAreaChange", {"", "", state.m_area->m_name.c_str(), state.m_setup.c_str(), true});
 }

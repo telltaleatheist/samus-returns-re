@@ -39,6 +39,9 @@ class PackManager {
     uint32_t waiting_ = 0, first_ = 0, next_ = 0;
 };
 
+StringId twin_of(std::string_view pack);                                  // "x.pkg": "x_discardables.pkg". 0x17A7C8
+inline StringId twin_of(const StringId& pack) { return twin_of(std::string_view(pack.c_str())); }
+
 // What boot leaves behind (0x11262C).
 struct Files {
     Registry devices;

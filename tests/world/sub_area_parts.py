@@ -16,7 +16,7 @@ import sub_areas as guest  # noqa: E402
 from sub_areas import MANAGER, R, UC_HOOK_CODE, arg, arm, name, new_name, put, rows, said, text_at, texts, uc, word  # noqa: E402
 
 STATES, SETUPS, AREAS = MANAGER + 0x140, 0x80, 0x40
-lines, asked = [], 0
+lines, asked, filmed = [], 0, 0
 
 
 def say(*what):
@@ -62,6 +62,17 @@ def packs():
     say("packs", said(word(word(MANAGER + 0x138))))
 
 
+def plan():
+    expect("the plan's list", arg(3), MANAGER + 0x60)
+    say("plan", said(word(arg(2))))
+    return 0
+
+
+def camera():
+    """One is there every other time that a sub-area is entered, and plays a file."""
+    return filmed
+
+
 def cross():
     say("cross", *(said(word(word(MANAGER + at))) for at in (0x13C, 0x138)))
 
@@ -79,7 +90,7 @@ def script():
 
 
 NAME = lambda: said(arg(1))  # noqa: E731
-CALLED = {0x1802CC: lambda: 0, 0x1615F8: lambda: 0, 0x15FEA4: packs, 0x15E008: cross, 0x15E4C0: cross, 0x178FCC: walls, 0x18406C: script,
+CALLED = {0x1802CC: camera, 0x1826E8: lambda: 1, 0x185948: lambda: 1, 0x1EB828: lambda: 1, 0x1615F8: plan, 0x15FEA4: packs, 0x15E008: cross, 0x15E4C0: cross, 0x178FCC: walls, 0x18406C: script,
           0x164658: surroundings(), 0x16477C: surroundings(True), 0x1646B0: surroundings(None), 0x1D6224: answered("scenery", by_hash, lambda: arg(1), 2),
           0x1789EC: answered("actors", NAME, lambda: 1), 0x178C28: answered("actors", NAME, lambda: 0), 0x188D74: answered("blocks", NAME, lambda: arg(2)),
           0x179C3C: lambda: say("settled"), 0x179E70: lambda: say("settled")}
@@ -95,11 +106,13 @@ for hooked in CALLED:
 
 
 def original(commands):
-    global asked
+    global asked, filmed
     lines.clear()
+    filmed = 0
     for what, which, a, b, c in commands:
         state = word(STATES) + 0x2C * which
         if what == "enter":
+            filmed = b
             guest.call(0x145920, MANAGER, state, a)
         if what == "turn":
             put(guest.STACK_TOP - 64, 0)                 # no other sub-area whose things may stay
@@ -153,7 +166,7 @@ def wanted(rng, count):
             yield what, which, rng.randrange(6), rng.randrange(3), 0
             continue
         yield {"turn": (what, which, rng.randrange(8), on, int(rng.random() < 0.3)), "all": (what, which, rng.randrange(256), on, int(rng.random() < 0.3)),
-               "hold": (what, which if on else now, rng.choice((0xFF, 0xFF, rng.randrange(256))), on, 0), "keep": (what, which, rng.choice((0, 0, 0x55, 0xFF)), 0, 0), "enter": (what, which, int(rng.random() < 0.3), 0, 0)}.get(what, (what, which, 0, 0, 0))
+               "hold": (what, which if on else now, rng.choice((0xFF, 0xFF, rng.randrange(256))), on, 0), "keep": (what, which, rng.choice((0, 0, 0x55, 0xFF)), 0, 0), "enter": (what, which, int(rng.random() < 0.3), int(rng.random() < 0.5), 0)}.get(what, (what, which, 0, 0, 0))
 
 
 def main():

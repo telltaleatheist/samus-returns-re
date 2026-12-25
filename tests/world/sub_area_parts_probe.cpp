@@ -16,6 +16,7 @@ namespace {
 
 std::string said;
 int asked = 0;
+bool plays_file = false;
 
 void say(std::initializer_list<const char*> words) {
     const char* between = "";
@@ -39,7 +40,7 @@ void run(SubAreas& all, std::istream& lines) {
     uint32_t which, a, b, c;
     while (lines >> what >> which >> a >> b >> c) {
         SubAreaState& state = all.begin()[which];
-        if (what == "enter") all.enter(state, a);
+        if (what == "enter") plays_file = b, all.enter(state, a);
         if (what == "turn") said += std::to_string(state.turn(static_cast<SubAreaPart>(a), b, c)) + "\n";
         if (what == "all") state.turn_all(a, b, c);
         const SubAreaState* const first = std::ranges::find(all, state.m_area->m_name, [](const SubAreaState& s) { return s.m_area->m_name; });
@@ -80,7 +81,9 @@ void enter_surroundings(const SubAreaState& state) {
     const SubAreaSetup* const setup = state.setup();
     say({"surroundings", setup ? setup->m_look.c_str() : "", setup ? setup->m_sound.c_str() : "", state.m_area->m_name.c_str(), state.m_setup.c_str()});
 }
-void load_sub_area_packs(const SubAreaState& state) { say({"packs", state.m_area->m_name.c_str()}); }
+bool camera_plays_file() { return plays_file; }
+void plan_sub_area_files(SubAreas&, const SubAreaState& to) { say({"plan", to.m_area->m_name.c_str()}); }
+void change_sub_area_files(SubAreas& all) { say({"packs", all.now()->m_area->m_name.c_str()}); }
 void cross_sub_areas(const SubAreaState& from, const SubAreaState& to) { say({"cross", from.m_area->m_name.c_str(), to.m_area->m_name.c_str()}); }
 void use_level_walls(const StringId& name) { say({"walls", name.c_str()}); }
 bool turn_scenery_group(const StringId& name, bool on) { return turned("scenery", name, on); }

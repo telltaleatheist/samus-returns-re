@@ -136,16 +136,16 @@ there by hand saw a push of 19 units to the left; with the loading's own start i
 ## 3. Sub-areas
 
 A **sub-area** has one or more **setups**. A setup names two groups of lights and scenery, groups of actors, a group of blocks, the look and sound of the
-surroundings, and the actor files and packs it needs (0x1465BC). They are read, and one can be entered from nowhere ([sub-areas.md](sub-areas.md)): of the table below row 4
+surroundings, and the actor files and packs it needs (0x1465BC). They are read, and one can be entered from nowhere ([sub-areas.md](sub-areas.md)): of the table below rows 1, 3, 4
 and 5, the scenery, and the look of row 2, are ported; what turns blocks on is named in the log.
 
 Entering one (0x145920, 588 bytes):
 
 | | what | where | left, KB |
 |---|---|---|---|
-| 1 | which packs and actor files must come and go | 0x1615F8 | 14.1 with row 3 |
+| 1 | which packs and actor files must come and go | 0x1615F8 | ported |
 | 2 | its surroundings: how it looks, sounds and which music | 0x15E3BC | 27.4, nearly all of it sound (0x16477C, 0x1646B0) |
-| 3 | loads its packs, `subareas/subarearp<n>`, drops the ones not needed | 0x15FEA4 | |
+| 3 | loads its packs, `subareas/subarearp<n>`, drops the ones not needed | 0x15FEA4 | ported, but for the store of entities and cutscenes |
 | 4 | **turns its eight parts on**, by number: 0 the shapes from `.bmscd` to use (0x178FCC), 1, 2 and 5 groups of lights and scenery, 3, 4 and 6 groups of actors, 7 a group of blocks that break (+0x13D0, which 0x14B6DC fills) | 0x18260C, 0x147FAC | 5.2 |
 | 5 | tells the script: `CurrentScenario.OnSubAreaChange` | 0x18406C | ported |
 
@@ -238,7 +238,6 @@ What it needs beyond sections 1 to 5:
 |---|---|---|---|
 | the scenery: `.bmssd`'s other lists | 0x195EA4 | in o above | MSR-13 |
 | the level's collision and the camera's regions | 0x1573BC, 0x157C80 | written; testing shapes against each other is left, in [collision.md](collision.md) | MSR-9 |
-| the sub-areas' packs | 0x15FEA4 | 14.1 | MSR-13 |
 | the blocks that no sub-area has (the actors are ported); crossing from one sub-area to the next | 0x161094; 0x145D28 | 29.1 | MSR-13 |
 | the parts nearly every actor there has: script, collision, interpolation, faction, start point | their classes | 40.7 | MSR-13, MSR-9 |
 | leaving a level | 0x132594 | 60.9 | MSR-13 |
@@ -287,7 +286,7 @@ The order that shows the room soonest is 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12. 
 | 17 | Things end, and are dropped from the lists | 17.2, in two | 8 and 5 | 4 | |
 | 18 | A level is left: the scenario ends, with all it holds | 43.7, in four | 8 each | 9, 17 | from the title into a game, and back |
 | 19 | A level's scenery stands in its place: done, [scenery.md](scenery.md) | about 10 | 8 | 9 | the surface seen, with a camera of ours |
-| 20 | A sub-area brings its own packs | 14.1 | 8 | 10 | actors of the first sub-area |
+| 20 | A sub-area brings its own packs: done, [sub-areas.md](sub-areas.md) | 14.1 | 8 | 10 | actors of the first sub-area |
 | 21 | A level's collision files are read | 7.9 | 5 | 9 | the shapes drawn over the surface, in a test |
 | 22 | The parts most actors have | 40.7, in four | 8 each | 4, MSR-9 | |
 | 23 | Actors that no sub-area has, and crossing into the next sub-area | 29.1, in three | 8 each | 20, Samus | |

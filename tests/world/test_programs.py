@@ -25,6 +25,10 @@ ACTOR_FILES = ["tests/harness/original.py", "tests/file/device_requests.py", "te
 program("actor_files", **ACTORS, needs=["MSR_CODE_BIN"], files=ACTOR_FILES)
 program("actor_files_real", **ACTORS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=ACTOR_FILES)
 
+AREA_FILES = dict(target="sub_area_files_probe", script="tests/world/sub_area_files.py")
+program("sub_area_files", **AREA_FILES, arguments=["drawn"], needs=["MSR_CODE_BIN"], files=[*ACTOR_FILES, "tests/world/actor_files.py"])
+program("sub_area_files_real", **AREA_FILES, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*ACTOR_FILES, "tests/world/actor_files.py"])
+
 ENTITIES = dict(target="entities_probe", script="tests/world/entities.py")
 ENTITY_FILES = [*ACTOR_FILES, "tests/world/actor_files.py"]
 program("entities", **ENTITIES, needs=["MSR_CODE_BIN"], files=ENTITY_FILES)

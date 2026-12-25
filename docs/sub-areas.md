@@ -67,6 +67,32 @@ that is on (+0x28), and a bit for each that stays as it is (+0x24), unless it is
 **The actors that no sub-area has** (0x15E808): those of the level's list that are in none of the groups of parts 3, 4 and 6 of any setup get the group `eg_SubArea__NO_SUBAREA_RUNTIME`,
 in the list's order. 0x1462D4 turns it on once, before any sub-area is entered.
 
+## Packs and actor files (0x1615F8, 0x15FEA4)
+
+Before anything else 0x145920 works out what must come and what may go, by name, against what the sub-area before left loaded (+0xF0 actor files, +0x108 cutscenes, +0x120 packs). It
+doesn't when the camera plays a file (its first controller is the animated one), unless the sub-area is entered again: then nothing comes and nothing goes.
+
+- **Actor files that are wanted** (0x1A6E80): the setup's, then what each spawn point makes (its part "SPAWNPOINT", +0x30) that is in the setup's group of actors, part 6. A spawn point
+  is told that by the level's list; without a name it makes `skeleton_light` (0x38A608).
+- **If one actor file differs, everything is changed** (0x182450): all actor files, cutscenes and packs that are loaded go, and all of the new sub-area's come, also those that both have. If
+  they are the same, only the cutscenes and packs that differ.
+- **Packs** (0x181F38) are those of the setup's set, or the sub-area's own if the setup has no name for one. A sub-area whose set isn't there or is empty leaves the packs as they are.
+- A cutscene named `[empty]` is passed over, though not when everything is changed.
+
+The change, in its order (0x15FEA4), all at once when a sub-area is entered from nowhere:
+
+1. The effects let go, the cutscenes and the actor files that go are dropped, with the entities made of them ahead, the level's sounds stop, a filmed camera is ended, and the scenario settles.
+2. The packs that go are unmounted, the last first. One that a file is still open in stays mounted, and stays in the list, so it is asked again the next time.
+3. Packs that nobody uses are swept away. Each new pack comes with its twin, but those with "cutscene" in their name wait. After each pair the search starts at the list's beginning.
+4. The actor files come, in their order, and entities are made of them ahead. A file that isn't there counts as loaded all the same.
+5. The twins go (0x15E694), except those still in use, and what nobody uses is swept away.
+6. The cutscenes' packs come with their twins and are locked, the cutscenes whose name has the pack's in it are loaded, and the twin goes at once. Then step 5 again.
+
+**In ours** the store of entities isn't ported, so **an actor file that comes is read and dropped again** unless something else uses it, as each file's use is handed to the entities made ahead.
+That is not the original's way: it keeps those entities, and with them the file, until the sub-area's files go. The cutscenes, the effects and the sounds are named in the log at their places.
+
+At the end of a level (0x1619AC) all of it goes in nearly the same order.
+
 **From the camera:** when it goes into another of the level's shapes, the sub-area whose setup names that shape is entered (0x2DFA04), and at once when a script holds the camera in it
 (0x2DF108; [scene.md](scene.md)). The one that is entered already is left alone.
 
@@ -74,10 +100,12 @@ in the list's order. 0x1462D4 turns it on once, before any sub-area is entered.
 
 - Reading `.bmsem` (0x164B60): the reader takes the names it needs as an argument.
 - The blackboard's section for a scenario (0x1ED424, 0x1BB780): `start` is told it.
-- A sub-area's packs and actor files (0x1615F8, 0x15FEA4), its sounds and music (0x16477C, 0x1646B0), and the groups of blocks. The log names each. A group of lights is turned like one of scenery.
+- The store of entities ([entities.md](entities.md)), into which a sub-area's actor files go, and its cutscenes (0x163048, 0x184680). What a spawn point does besides naming an actor file.
+- A sub-area's sounds and music (0x16477C, 0x1646B0), and the groups of blocks. The log names each. A group of lights is turned like one of scenery.
 - Crossing from one to another (0x15E008, 0x15E4C0), where what is in both stays (0x147FAC's last argument).
-- What leaving a level turns off (0x1619AC, whose last part, emptying the lists, is in `read`). The manager's members for these are left out.
+- What leaving a level turns off (the start of 0x1619AC; its packs and actor files are ported, and emptying the lists is in `read`). The manager's members for these are left out.
 
 **Tests:** `sub_areas` (made-up files and music, through 0x1A71A8, 0x1465BC and 0x146058, and the sub-area of each camera's shape, 0x14648C; damaged files are refused) and `sub_areas_real` (each of the cartridge's 19 files, with its music as
-0x164B60 reads it), `sub_area_parts` (entering, and parts turned on and off, through 0x145920, 0x18260C, 0x147FAC, 0x2DFA04 and 0x2DF108), `scenario_list` and `scenario_list_real` (0x15E808 on drawn
+0x164B60 reads it), `sub_area_parts` (entering, and parts turned on and off, through 0x145920, 0x18260C, 0x147FAC, 0x2DFA04 and 0x2DF108), `sub_area_files` and
+`sub_area_files_real` (what comes and goes and its loading, with the original's own devices and packs: drawn, with files held open from outside and packs that aren't there, and every sub-area of the cartridge), `scenario_list` and `scenario_list_real` (0x15E808 on drawn
 sub-areas), `title_in_play` and `level_in_play` (the game itself, without a window).

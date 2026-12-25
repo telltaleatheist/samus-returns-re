@@ -142,7 +142,8 @@ A set's key is a scenario's `.bmssd` path, or `subarea_<scenario>_<camera region
 - **Another part of the area** (0x145920, 0x1615F8): the new part's packs are compared with those loaded. 0x15FEA4
   then unmounts the ones no longer needed, last first, sweeps, mounts the new ones with their twins, creates what is
   in them and drops the twins. Packs with "cutscene" in the name are loaded last and locked. Packs in both lists are
-  not touched.
+  only left alone when both parts want the same actor files: if one differs, all go and all come again
+  ([sub-areas.md](sub-areas.md)).
 - A setup without its own set name uses the default setup's (0x181F38, 0x19DBEC).
 - **Not from sets:** Samus's suit packs (0x143EB8), single cutscenes by file name (0x19C5C8), the HUD's pack (freed at
   0x250B04), and packs asked for by scripts (0x17F934, not followed to the end).

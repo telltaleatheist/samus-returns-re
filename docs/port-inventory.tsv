@@ -2314,11 +2314,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0015E008	948	44		28	world	high	file 28: between 0015DDE0 and 0015E3BC			
 0015E3BC	260	16		28	world	high	file 28: reads its variable 00705A90			
 0015E4C0	468	52		28	world	high	file 28: between 0015E3BC and 0015E808			
-0015E694	372	28		28	world	high	file 28: between 0015E3BC and 0015E808			
+0015E694	372	28		28	world	high	file 28: between 0015E3BC and 0015E808	src/game/world/sub_area_files.cpp SubAreas::drop_twins	sub_area_files sub_area_files_real	
 0015E808	2124	20		28	world	high	file 28: reads its variable 00705AA0	src/game/world/loose_actors.cpp gather_loose_actors	scenario_list scenario_list_real	
 0015F054	2208	16		28	world	high	file 28: between 0015E808 and 00161094	src/game/world/sub_areas.cpp	sub_areas sub_areas_real	
 0015F8F4	1456	100		28	world	high	file 28: between 0015E808 and 00161094			
-0015FEA4	4592	100		28	world	high	read: loads and drops the sub-areas' packs			
+0015FEA4	4592	100		28	world	high	read: loads and drops the sub-areas' packs	src/game/world/sub_area_files.cpp SubAreas::change_files	sub_area_files sub_area_files_real	
 00161094	1380	12		28	world	high	file 28: reads its variable 00705A98			
 001615F8	948	4			world	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/world/sub_area_files.cpp SubAreas::plan_files	sub_area_files sub_area_files_real	
 001619AC	1116	56			world	likely	related code 0.87, strength 3.7: callers, neighbors, shared data			

@@ -6,9 +6,13 @@
 #include "game/base/string_id.h"
 #include "game/data/pack_files.h"
 
+namespace msr::file { class PackManager; }
+
 namespace msr::game {
 
+class ActorClasses;
 class Blackboard;
+class CCharClass;
 class ScenarioEntities;
 
 // What of a sub-area is turned on and off by itself, by number. 0x00147FAC
@@ -137,6 +141,9 @@ class SubAreas {
     // Works out what must come and may go for that sub-area, by what is there. If one actor file differs, all of them, the cutscenes and the packs go and
     // come again; a sub-area without packs leaves the packs as they are. @ 0x001615F8, with 0x00182450 and 0x0018210C
     void plan_files(const SubAreaState& to, const ScenarioEntities* scenario, const data::PackSets& sets);
+    void forget_plan() { m_come.clear(), m_go.clear(); }          // in 0x00145920
+    void change_files(file::PackManager& packs, ActorClasses& classes);   // does it. @ 0x0015FEA4
+    void drop_files(file::PackManager& packs);                    // all of them, as the level ends. In 0x001619AC
     const SubAreaFiles& coming() const { return m_come; }
     const SubAreaFiles& going() const { return m_go; }
     const SubAreaFiles& loaded() const { return m_loaded; }
@@ -170,6 +177,8 @@ class SubAreas {
     // A setup that only the music knows becomes a copy of the default one, with its name.
     void add_setups_of(const List<MusicOfKind>& music);           // @ 0x0015F054
 
+    void drop_twins(file::PackManager& packs);                    // "_discardables" of what is loaded, and what nobody uses. @ 0x0015E694
+
     // +0x000 not kept, 96 bytes: how far a crossing is, 0x0015E008
     SubAreaFiles m_go, m_come;                   // +0x060: actor files that go, that come; cutscenes that come, that go; packs that go, that come
     SubAreaFiles m_loaded;                       // +0x0F0
@@ -198,12 +207,26 @@ List<StringId> packs_of(const SubAreaState& state, const data::PackSets& sets); 
 
 // What entering one does to the level; level_loading_steps.cpp. The ones that give back a bool are to be called until it is true.
 void enter_surroundings(const SubAreaState& state);          // 0x0015E3BC: the look, the sounds and the music, all at once
-void load_sub_area_packs(const SubAreaState& state);         // 0x001615F8, 0x0015FEA4
+bool camera_plays_file();                                    // in 0x00145920: then no files come or go for a sub-area
+void plan_sub_area_files(SubAreas& all, const SubAreaState& to);
+void change_sub_area_files(SubAreas& all);
 void cross_sub_areas(const SubAreaState& from, const SubAreaState& to);   // 0x0015E008, 0x0015E4C0
 void use_level_walls(const StringId& name);                  // @ 0x00178FCC, which also keeps the name
 bool turn_scenery_group(const StringId& name, bool on);      // 0x001D6224: scenery or lights
 bool turn_actor_group(const StringId& name, bool on);        // @ 0x001789EC, 0x00178C28
 bool turn_block_group(const StringId& name, bool on);        // 0x00188D74
+// In the change of files, in its order.
+void let_effects_go();                                       // 0x0014322C
+void drop_cutscene(const StringId& name);                    // 0x00184680
+void let_stored_entities_go(const StringId& actor_file);     // 0x00185390, with those of the files it needs
+void forget_stored_entities(const StringId& actor_file);     // 0x00184980
+void let_all_stored_entities_go();                           // 0x00185488
+void end_filmed_camera();                                    // the same, first or not, in 0x001619AC
+void stop_filmed_camera();                                   // 0x0018267C to 0x001627AC
+void settle_scenario();                                      // 0x001581D0
+void free_put_off_drawing();                                 // 0x00156A1C, 0x0013EFC8
+void store_entities(const List<CCharClass*>& of);            // 0x00163998
+void load_cutscene(const StringId& name);                    // 0x00163048
 void settle_level_shapes();                                  // @ 0x00179C3C, 0x00179E70
 
 }  // namespace msr::game

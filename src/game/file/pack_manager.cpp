@@ -43,16 +43,13 @@ bool PackManager::lock(const StringId& pack, bool locked) {
 
 bool PackManager::is_mounted(const StringId& pack) const { return packs_->find_pack(pack) != nullptr; }
 
-namespace {
-
-// 0x17A7C8, with ".pkg" and "_discardables.pkg": every one of them.
-StringId twin_of(std::string pack) {
+// Every ".pkg" in it.
+StringId twin_of(std::string_view of) {
+    std::string pack(of);
     constexpr std::string_view kEnding = ".pkg", kTwin = "_discardables.pkg";
     for (size_t at = 0; (at = pack.find(kEnding, at)) != std::string::npos; at += kTwin.size()) pack.replace(at, kEnding.size(), kTwin);
     return StringId(pack.c_str());
 }
-
-}  // namespace
 
 void PackManager::mount_set(const StringId& set) {
     sweep();
