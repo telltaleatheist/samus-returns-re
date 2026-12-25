@@ -28,7 +28,7 @@ class NamedValues {
     void set(uint32_t id, const char* text);                  // @ 0x0057C8E8
     // These keep the name itself too.
     void set(const StringId& name, bool value);               // @ 0x00218A3C
-    void set(const StringId& name, int32_t value);            // inline at 0x001DB444
+    void set(const StringId& name, int32_t value);            // @ 0x006BCCCC, inline at 0x001DB444
     void set(const StringId& name, float value);              // @ 0x001DCE6C
     void set(const StringId& name, const char* text);         // @ 0x001F7B8C
 

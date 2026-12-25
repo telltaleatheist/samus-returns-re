@@ -8,6 +8,7 @@
 #include "game/menus/menu_manager.h"
 #include "game/menus/menu_parts.h"
 #include "game/menus/sprite.h"
+#include "game/menus/sprite_sheet.h"
 #include "game/menus/widget_call.h"
 #include "game/script/arguments.h"
 
@@ -16,6 +17,7 @@ namespace msr::game {
 namespace {
 
 constexpr Color kWhite{1, 1, 1, 1};
+constexpr float kTall = 1 / 240.0f;   // a pixel of the upper screen
 
 // Three sets of three for each button. That they go with its three widgets in their order isn't checked.
 constexpr Color kBase[3] = {{1, 1, 1, 0}, {1, 1.1f, 1.15f, 1.2f}, {1, 1.25f, 1.5f, 3}};   // @ 0x00795C94
@@ -141,6 +143,10 @@ void CLowerScreenMenu::on_start() {
     find_middle();
     find_slot_on_top();
     find_background();
+    make_top_gallery();
+    make_unlock();
+    make_top_text_and_fade();
+    make_gallery_texts();
     find_gallery_arrows();
     find_slots();
 }
@@ -303,9 +309,174 @@ void CLowerScreenMenu::find_background() {
     }
 }
 
-// From 0x004BA770, and from 0x004BABB4.
+namespace {
+
+CDisplayObjectContainer* make_box(PartRef<CDisplayObjectContainer>& kept, CDisplayObjectContainer* in, const char* name, const PartPlace& place) {
+    CDisplayObjectContainer* const made = make_container(StringId(name), nullptr);
+    kept = made;
+    place_on_top(made, place);
+    if (in) in->add(*made);
+    return made;
+}
+
+CSprite* make_white_square(PartRef<CSprite>& kept, CDisplayObjectContainer* in, const char* name, bool enabled) {
+    CSprite* const made = make_sprite(StringId(name), String("WhiteSquare"));
+    kept = made;
+    if (!made) return nullptr;
+    place_on_top(made, {.m_position = {0, 0}, .m_size = {1, 1}, .m_enabled = enabled});
+    made->set_color(kWhite);
+    made->set_second_color(false);
+    if (in) in->add(*made);
+    return made;
+}
+
+}  // namespace
+
+// From 0x004B8930.
+void CLowerScreenMenu::make_top_gallery() {
+    constexpr PartPlace kWhole{.m_position = {0, 0}, .m_size = {1, 1}};
+    constexpr Vector2 kPicture{0.9575f, 221 / 240.0f};
+    CDisplayObjectContainer* const gallery =
+        make_box(m_top_gallery, m_composition.get(), "TopGalleryComposition", {.m_position = {0, 0}, .m_size = {1, 1}, .m_enabled = false});
+    for (int i = 0; i < 4; ++i) {   // one picture, mirrored to the other three quarters
+        const bool right = i % 2, low = i / 2;
+        CSprite* const quarter = make_sprite(StringId(("TopGalleryBackground" + std::to_string(i)).c_str()), String("Mainmenubackground"));
+        if (!quarter) continue;
+        place_on_top(quarter, {.m_position = {right ? 0.5f : 0.0f, low ? 0.5f : 0.0f}, .m_size = {0.5f, 0.5f}});
+        quarter->set_color(kWhite);
+        flip(quarter, right, low);
+        quarter->set_second_color(false);
+        gallery->add(*quarter);
+    }
+    CDisplayObjectContainer* const images = make_box(m_images, gallery, "TopGalleryImagesComposition", kWhole);
+    CDisplayObjectContainer* const incomplete =
+        make_box(m_incomplete_images, images, "TopGalleryIncompleteImagesComposition", {.m_position = {0.0225f, 10 / 240.0f}, .m_size = kPicture});
+    for (int i = 0; i < 4; ++i) {
+        m_quarters[i].make("TopGalleryIncompleteImagesQuarterComposition" + std::to_string(i), incomplete,
+                           {i % 2 ? 0.4775f : 0.0f, i / 2 ? 110 / 240.0f : 0.0f}, {0.48f, 0.4625f});
+        m_quarters[i].set_state(0);
+    }
+    CDisplayObjectContainer* const complete =
+        make_box(m_complete_images, images, "TopGalleryCompleteImagesComposition", {.m_position = {0, 0}, .m_size = kPicture});
+    make_white_square(m_picture_right, complete, "TopScreenPictureRight", true);
+    make_white_square(m_picture_left, complete, "TopScreenPictureLeft", true);
+    make_white_square(m_picture_center, complete, "TopScreenPictureCenter", true);
+    make_white_square(m_transition_right, complete, "TopScreenTransitionRight", false);
+    make_white_square(m_transition_left, complete, "TopScreenTransitionLeft", false);
+    make_white_square(m_transition_center, complete, "TopScreenTransitionCenter", false);
+}
+
+// What is seen when a picture is won. From 0x004B9BDC.
+void CLowerScreenMenu::make_unlock() {
+    constexpr PartPlace kHidden{.m_position = {0, 0}, .m_size = {0.9575f, 221 / 240.0f}, .m_enabled = false};
+    CDisplayObjectContainer* const unlock = make_box(m_unlock, m_complete_images.get(), "TopGalleryCompleteImagesUnlockComposition", kHidden);
+    CSprite* const flare = make_sprite(StringId("TopGalleryCompleteImagesUnlockComposition_FlareSprite"), String("Flare"));
+    m_unlock_flare = flare;
+    if (flare) {
+        place_on_top(flare, {.m_position = {0, 0}, .m_size = {1, 1}, .m_across = Edge::kMiddle, .m_down = Edge::kMiddle, .m_enabled = false});
+        flare->set_color(kWhite);
+        unlock->add(*flare);
+    }
+    CDisplayObjectContainer* const bars = make_box(m_unlock_bars, unlock, "TopGalleryCompleteImagesUnlockComposition_BarsComposition", kHidden);
+
+    // A picture made of one line of the texture.
+    NamedValues line;
+    line.set(StringId("TextureWidth"), 256);
+    line.set(StringId("TextureHeight"), 256);
+    line.set(StringId("AngleOffset"), 0);
+    line.set(StringId("UPixelScale"), 95);
+    line.set(StringId("VPixelScale"), 1);
+    line.set(StringId("UPixelOffset"), 0);
+    line.set(StringId("VPixelOffset"), 1);
+    const String picture("UnlockHorizontalLine");
+    sprite_sheets().add_item(String("gui/textures/texturehudmainmenu.bctex"), picture, line);
+
+    static constexpr float kHeights[16] = {2, 2, 2, 8, 2, 4, 4, 2, 2, 8, 4, 2, 4, 2, 2, 4};                               // @ 0x006C6984
+    static constexpr float kFromTop[16] = {10, 18, 28, 34, 56, 72, 84, 96, 130, 168, 180, 192, 206, 212, 220, 230};      // @ 0x006C6944
+    for (int i = 0; i < 16; ++i) make_bar(i, picture, bars, kHeights[i]);
+    for (int i = 0; i < 16; ++i) {
+        const float down = kFromTop[i] / 240;
+        if (CSprite* const left = m_bars_left[i].get()) left->set_position({0.5f, down}, Edge::kOrigin, Edge::kOrigin);
+        if (CSprite* const right = m_bars_right[i].get()) right->set_position({0.2625f, down}, Edge::kOrigin, Edge::kOrigin);
+    }
+}
+
+void CLowerScreenMenu::make_bar(int number, const String& picture, CDisplayObjectContainer* in, float height) {
+    const auto make = [&](PartRef<CSprite>& kept, const char* name) {
+        CSprite* const made = make_sprite(StringId((name + std::to_string(number)).c_str()), picture);
+        kept = made;
+        if (!made) return made;
+        made->set_stage(kStageUp);
+        made->set_autosize(false);
+        made->set_size({0.2375f, height * kTall});
+        made->set_color({1, 1, 1, 0.7f});
+        made->set_enabled(true);
+        made->set_focusable(false);
+        made->set_focus_number(-1);
+        return made;
+    };
+    if (CSprite* const left = make(m_bars_left[number], "TopGalleryCompleteImagesUnlockComposition_BarsSpriteLeft_")) {
+        flip(left, true, left->m_flipped_down);
+        if (in) in->add(*left);
+    }
+    if (CSprite* const right = make(m_bars_right[number], "TopGalleryCompleteImagesUnlockComposition_BarsSpriteRight_")) {
+        if (in) in->add(*right);
+    }
+}
+
+// From 0x004BA268.
+void CLowerScreenMenu::make_top_text_and_fade() {
+    CDisplayObjectContainer* const screen = m_composition.get();
+    auto* const text = new CLabel;
+    start_widget(*text, StringId("TopScreenLabel"), nullptr);
+    m_top_text = text;
+    place_on_top(text, {.m_position = {0.03125f, 0.4375f}, .m_size = {0.9375f, 0.125f}, .m_enabled = false});
+    text->set_color(kWhite);
+    text->set_font(String("digital_hefty"));
+    text->set_text(String("MessageFontHefty"));
+    text->set_align(1);
+    text->set_centered(true);
+    if (screen) screen->add(*text);
+
+    CSprite* const fade = make_sprite(StringId("TopScreenFade"), String("WhiteSquare"));
+    m_top_fade = fade;
+    if (!fade) return;
+    place_on_top(fade, {.m_position = {0, 0}, .m_size = {1, 1}, .m_enabled = false});
+    fade->set_color({0, 0, 0, 1});
+    fade->set_second_color(false);
+    fade->set_order(-24000, false);
+    if (screen) screen->add(*fade);
+}
+
+// From 0x004BA7C8.
+void CLowerScreenMenu::make_gallery_texts() {
+    CDisplayObjectContainer* const gallery = keep_part(m_gallery, m_composition.get(), "GalleryComposition");
+    if (gallery) gallery->set_size({1, 0.75f});
+    keep_part(m_gallery_text, gallery, "GalleryLabel");
+    auto* const text = new CLabel;
+    start_widget(*text, StringId("GalleryChozoExtraLabel"), nullptr);
+    m_gallery_extra_text = text;
+    text->set_stage(kStageDown);
+    text->set_position({0.3195f, 0.3135f}, Edge::kOrigin, Edge::kOrigin);
+    text->set_autosize(false);
+    text->set_size({0.31249f, 0.12501f});
+    text->set_scale({1, 1});
+    text->set_color({1, 0, 0, 1});
+    text->set_enabled(false);
+    text->set_focusable(false);
+    text->set_focus_number(-1);
+    text->set_font(String("digital_big"));
+    text->set_align(1);
+    text->set_text(String("2d   "));
+    text->set_autosize(false);
+    text->set_outlined(false);
+    text->set_centered(true);
+    if (gallery) gallery->add(*text);
+}
+
+// From 0x004BABB4.
 void CLowerScreenMenu::find_gallery_arrows() {
-    const CDisplayObjectContainer* const gallery = keep_part(m_gallery, m_composition.get(), "GalleryComposition");
+    const CDisplayObjectContainer* const gallery = m_gallery.get();
     const auto find_arrow = [gallery](MenuButton& arrow, const std::string& name) {
         find_button<CDisplayObject>(arrow, gallery, name + "Base", name, name + "Highlight", kGalleryArrow);
         leave_out_of_order(arrow);
@@ -322,7 +493,6 @@ void CLowerScreenMenu::find_slots() {
         FileSlot slot;
         slot.m_container = part_of<CDisplayObjectContainer>(m_middle.get(), "ButtonMenuHuge" + std::to_string(i + 1));
         slot.m_background = part_of<CSprite>(slot.m_container, "Background");
-        for (Color& color : slot.m0C) color = {0, 0, 0, 0};
         slot.m_colors = kSlot;
         slot.m_selected_picture = "ButtonInfo_Selectednormal";   // @ 0x00795E3C
         slot.m_normal_picture = "ButtonInfo_Normal";             // @ 0x00795E50

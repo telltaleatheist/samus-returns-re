@@ -1,6 +1,7 @@
 // The main menu: the title, the files, the options and the gallery. docs/menus.md, "How the main menu is made".
 #pragma once
 #include <array>
+#include <string>
 
 #include "game/base/list.h"
 #include "game/base/string.h"
@@ -79,6 +80,29 @@ struct FileSlot {
     uint32_t m154 = 0;                                    // +0x154
 };
 
+// A quarter of the gallery's picture on the upper screen: the image, its frame, and the padlock over it while it isn't won.
+struct GalleryQuarter {
+    // `place` is of the stage, from its corner. @ 0x004B0B34
+    void make(const std::string& name, CDisplayObjectContainer* in, const Vector2& place, const Vector2& size);
+    void set_state(int32_t state);                        // 0: nothing of it is seen, 1: locked, 2: its image. @ 0x004B2008
+    void reset_lines();                                   // @ 0x004B04E8
+
+    // +0x00 not read yet, 0x94 bytes
+    PartRef<CDisplayObjectContainer> m_lock;              // +0x94
+    PartRef<CSprite> m_padlock;                           // +0x98
+    PartRef<CSprite> m_inner_circle;                      // +0x9C
+    PartRef<CSprite> m_outer_circle;                      // +0xA0
+    PartRef<CSprite> m_flash;                             // +0xA4
+    PartRef<CDisplayObjectContainer> m_lines_a;           // +0xA8
+    std::array<PartRef<CSprite>, 9> m_line_a;             // +0xAC
+    PartRef<CDisplayObjectContainer> m_lines_b;           // +0xD0
+    std::array<PartRef<CSprite>, 5> m_line_b;             // +0xD4
+    PartRef<CSprite> m_flare;                             // +0xE8
+    PartRef<CSprite> m_image;                             // +0xEC
+    PartRef<CDisplayObjectContainer> m_frame;             // +0xF0
+    float mF4 = 0;                                        // +0xF4
+};
+
 // The widget everything else of it is in. vtable 0x006E5248. The step (0x004E3B60) and what answers buttons and touches aren't
 // ported. The constructor (0x004E437C) sets the members to nothing; those that no ported code uses aren't here yet.
 class CLowerScreenMenu : public CDisplayObjectContainer {
@@ -153,10 +177,30 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     PartRef<CLabel> m_intro_text;                              // +0x8A8
     PartRef<CDisplayObject> m_text_indicator;                  // +0x8AC
     PartRef<CDisplayObject> m_intro_indicator;                 // +0x8B0
+    PartRef<CSprite> m_picture_left;                           // +0x8B4, the gallery's on the upper screen, as are those to +0xC60
+    PartRef<CSprite> m_picture_right;                          // +0x8B8
+    PartRef<CSprite> m_picture_center;                         // +0x8BC
+    PartRef<CSprite> m_transition_left;                        // +0x8C0
+    PartRef<CSprite> m_transition_right;                       // +0x8C4
+    PartRef<CSprite> m_transition_center;                      // +0x8C8
+    PartRef<CDisplayObjectContainer> m_top_gallery;            // +0x8CC
+    PartRef<CDisplayObjectContainer> m_images;                 // +0x8D0
+    PartRef<CDisplayObjectContainer> m_incomplete_images;      // +0x8D4
+    PartRef<CDisplayObjectContainer> m_complete_images;        // +0x8D8
+    PartRef<CDisplayObjectContainer> m_unlock;                 // +0x8DC
+    PartRef<CDisplayObjectContainer> m_unlock_bars;            // +0x8E0
+    PartRef<CSprite> m_unlock_flare;                           // +0x8E4
+    std::array<PartRef<CSprite>, 16> m_bars_right;             // +0x8E8
+    std::array<PartRef<CSprite>, 16> m_bars_left;              // +0x928
+    std::array<GalleryQuarter, 4> m_quarters;                  // +0x978
+    PartRef<CLabel> m_top_text;                                // +0xD58
+    PartRef<CSprite> m_top_fade;                               // +0xD5C
     PartRef<CSprite> m_logo;                                   // +0xD60, the start's three pictures on the upper screen
     PartRef<CSprite> m_logo_flare;                             // +0xD64
     PartRef<CSprite> m_logo_copyright;                         // +0xD68
     PartRef<CDisplayObjectContainer> m_gallery;                // +0xD6C
+    PartRef<CLabel> m_gallery_text;                            // +0xD70
+    PartRef<CLabel> m_gallery_extra_text;                      // +0xD74
     MenuButton m_gallery_left;                                 // +0xD78
     MenuButton m_gallery_right;                                // +0xE10
     PartRef<CDisplayObjectContainer> m_pop_up;                 // +0xEA8
@@ -175,6 +219,11 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     void find_middle();
     void find_slot_on_top();
     void find_background();
+    void make_top_gallery();
+    void make_unlock();
+    void make_bar(int number, const String& picture, CDisplayObjectContainer* in, float height);   // @ 0x004DED74
+    void make_top_text_and_fade();
+    void make_gallery_texts();
     void find_gallery_arrows();
     void find_slots();
 };

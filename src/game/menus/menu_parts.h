@@ -28,6 +28,18 @@ class PartRef {
     ObjectRef m_ref;   // +0x00
 };
 
+// How the main menu starts a part that it makes on the upper screen: its size its own, and no focus.
+struct PartPlace {
+    Vector2 m_position;
+    Vector2 m_size;
+    Edge m_across = Edge::kOrigin, m_down = Edge::kOrigin;
+    bool m_enabled = true;
+};
+void place_on_top(CDisplayObject* part, const PartPlace& place);
+
+// The picture the other way around. Inline wherever the game does it.
+void flip(CSprite* sprite, bool across, bool down);
+
 // Sets up a widget that was just made, and has it drawn if it needs it. Inline in every function that makes one.
 void start_widget(CDisplayObject& widget, const StringId& name, NamedValues* values);
 

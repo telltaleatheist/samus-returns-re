@@ -155,7 +155,10 @@ void show_parts(const CLowerScreenMenu& m) {
              m.m_slot_number, m.m_slot_energy, m.m_slot_tanks, m.m_slot_reserve_energy, m.m_slot_reserve_special, m.m_slot_reserve_missiles, m.m_slot_icon,
              m.m_slot_metroids, m.m_slot_difficulty, m.m_slot_completion, m.m_slot_time, m.m_slot_new_game, m.m_slot_federation, m.m_slot_weave,
              m.m_huge_middle, m.m_huge_bottom, m.m_controls, m.m_fade, m.m_samus_icon, m.m_circle, m.m_background_logo, m.m_intro, m.m_intro_text,
-             m.m_text_indicator, m.m_intro_indicator, m.m_logo, m.m_logo_flare, m.m_logo_copyright, m.m_gallery, m.m_pop_up, m.m_pop_up_message,
+             m.m_text_indicator, m.m_intro_indicator, m.m_picture_left, m.m_picture_right, m.m_picture_center, m.m_transition_left, m.m_transition_right,
+             m.m_transition_center, m.m_top_gallery, m.m_images, m.m_incomplete_images, m.m_complete_images, m.m_unlock, m.m_unlock_bars, m.m_unlock_flare,
+             m.m_bars_right, m.m_bars_left, m.m_top_text, m.m_top_fade, m.m_logo, m.m_logo_flare, m.m_logo_copyright, m.m_gallery, m.m_gallery_text,
+             m.m_gallery_extra_text, m.m_pop_up, m.m_pop_up_message,
              m.m_amiibo_reader);
     for (const MenuButton* const b : {&m.m_help_left, &m.m_help_right, &m.m_back, &m.m_accept, &m.m_copy, &m.m_erase, &m.m_up, &m.m_down, &m.m_gallery_left,
                                       &m.m_gallery_right, &m.m_pop_up_accept}) {
@@ -178,6 +181,13 @@ void show_parts(const CLowerScreenMenu& m) {
         for (const Color& color : b.m18) show(color);
         for (int i = 0; i < 10; ++i) show(b.m_colors[i]);
         std::printf(" %s %s\n", b.m_selected_picture, b.m_normal_picture);
+    }
+    for (const GalleryQuarter& q : m.m_quarters) {
+        show_all(q.m_lock, q.m_padlock, q.m_inner_circle, q.m_outer_circle, q.m_flash, q.m_lines_a, q.m_line_a, q.m_lines_b, q.m_line_b, q.m_flare, q.m_image,
+                 q.m_frame);
+        std::printf("quarter");
+        show(q.mF4);
+        std::printf("\n");
     }
     for (const FileSlot& s : m.m_slots) {
         std::printf("slot %s %s", called(s.m_container), called(s.m_background));
@@ -324,6 +334,8 @@ int main() {
                     game::acts[{name, phase}] = {act, does >> other ? g_menus->m_root->find(String(other.c_str())) : nullptr};
             }
             if (what == "send") send_event(*g_menus->m_root->find(String(part[1].c_str())), EventKind(std::stoi(part[2])));
+        } else if (what == "quarter") {
+            static_cast<CLowerScreenMenu*>(main_menu.get())->m_quarters[std::stoul(part[1])].set_state(std::stoi(part[2]));
         } else if (what == "parts") {
             show_parts(*static_cast<const CLowerScreenMenu*>(main_menu.get()));
         } else if (what == "event") {

@@ -55,19 +55,7 @@ def leave_out(start, end, does):
     uc.hook_add(sc.UC_HOOK_CODE, skip, begin=start, end=start)
 
 
-def as_before_the_gallery():
-    uc.reg_write(arm.UC_ARM_REG_R10, word(word(uc.reg_read(arm.UC_ARM_REG_R4) + 0x15C) + 8))   # the menu's screen
-    uc.reg_write(arm.UC_ARM_REG_R6, uc.reg_read(sc.SP) + 0x23C)
-
-
-def as_before_the_arrows():
-    uc.reg_write(arm.UC_ARM_REG_R8, 0)
-    uc.reg_write(arm.UC_ARM_REG_R6, uc.reg_read(sc.SP) + 0x224)
-
-
-# Of 0x4B2FA0, which makes the main menu's parts: the upper screen, the gallery's labels, and the handlers and lists at its end.
-leave_out(0x4B8934, 0x4BA770, as_before_the_gallery)
-leave_out(0x4BA7C8, 0x4BABB4, as_before_the_arrows)
+# Of 0x4B2FA0, which makes the main menu's parts: the handlers and lists at its end.
 leave_out(0x4BDA30, 0x4BF34C, lambda: None)
 
 
@@ -144,7 +132,7 @@ def main_menu(previous):
 
 # Where the main menu keeps its parts, in the order of our class; its buttons, of which 0xD78 on are the gallery's and the message's.
 PARTS = (*range(0x15C, 0x174, 4), 0x2A4, 0x2A8, 0x2AC, 0x2B0, 0x3E4, 0x3E8, *range(0x51C, 0x52C, 4), *range(0x65C, 0x670, 4), *range(0x820, 0x8B4, 4),
-         *range(0xD60, 0xD70, 4), 0xEA8, 0xEAC, 0xF48)
+         *range(0x8B4, 0x968, 4), *range(0xD58, 0xD78, 4), 0xEA8, 0xEAC, 0xF48)
 BUTTONS, BIG_BUTTONS = (0x174, 0x20C, 0x2B4, 0x34C, 0x3EC, 0x484, 0x52C, 0x5C4, 0xD78, 0xE10, 0xEB0), range(0x670, 0x820, 0x6C)
 
 
@@ -168,6 +156,10 @@ def parts():
         at = menu + o
         out.append(f"big {uc.mem_read(at + 0x68, 1)[0]} {button(at, (at + 0xC, 11), range(0x38, 0x60, 4))} "
                    f"{text_at(word(word(at + 0x60)))} {text_at(word(word(at + 0x64)))}\n")
+    for at in range(menu + 0x978, menu + 0xD58, 0xF8):
+        for o in range(0x94, 0xF4, 4):
+            out.append(f"part {name_of(word(word(at + o) + 8) if word(at + o) else 0)}\n")
+        out.append(f"quarter {word(at + 0xF4):08x}\n")
     slots, count = word(menu + 0xFE4), word(menu + 0xFE8)
     for at in range(slots, slots + 0x158 * count, 0x158):
         out.append(f"slot {name_of(word(at))} {name_of(word(at + 4))} {words(at + 8, 17)}" + "".join(f" {words(word(at + o), 4)}" for o in range(0x4C, 0x78, 4))
@@ -180,6 +172,10 @@ def parts():
         names.append(name_of(word(node)))
         node = word(node + 4)
     out.append(f"focus list {' '.join(names)}\n")
+
+
+def quarter(number, state):
+    call(0x4B2008, word(word(MODE + 0x5C) + 8) + 0x978 + 0xF8 * number, state)
 
 
 def event(what, phase):
@@ -353,7 +349,7 @@ def tree(at=None, depth=0):
 
 
 COMMANDS = {"new": sc.new, "file": sc.file, "run": sc.run, "start": start, "delete": delete, "language": language, "tree": tree, "sprite": sprite,
-            "container": container, "find": find, "main": main_menu, "parts": parts, "event": event, "traced": add_traced, "send": send,
+            "container": container, "find": find, "main": main_menu, "parts": parts, "quarter": quarter, "event": event, "traced": add_traced, "send": send,
             "focusable": focusable, "focus": focus, "directional": directional, "pad": pad, "answers": answers,
             "touchable": touchable, "touch": touch}
 
@@ -590,7 +586,10 @@ def of_the_dump():
         for what, phase in ("entered", 1), ("left", 1), ("left", 2), ("entered", 2):
             yield "event", what, phase
             yield ("tree",)
+        for number, state in (0, 2), (0, 1), (1, 2), (2, 1), (2, 0):   # one is left in each state
+            yield "quarter", number, state
         yield ("parts",)
+        yield ("tree",)
 
 
 def main():

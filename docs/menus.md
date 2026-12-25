@@ -609,8 +609,8 @@ both processors. Fonts, pictures and keys were made up. **Not checked:** a first
 ## 12. How the main menu is made
 
 **Ported:** the root of it (`main_menu.cpp`: 0x2AE68C, 0x2AEE3C, and of the class its constructor, its destructor and what it does when it is
-entered and left), how code finds and makes a part (`menu_parts.cpp`), and of 0x4B2FA0 (`on_start`, `main_menu_parts.cpp`) the start and the
-lower screen: 0x4B2FA0 to 0x4B373C, 0x4B44A8 to 0x4B8930, the gallery's container at 0x4BA770, and 0x4BABB4 to 0x4BDA30 (the gallery's arrows and the three files). The rest is read and not ported.
+entered and left), how code finds and makes a part (`menu_parts.cpp`), and of 0x4B2FA0 (`on_start`, `main_menu_parts.cpp`) both
+screens: 0x4B2FA0 to 0x4B373C and 0x4B44A8 to 0x4BDA30. The rest, the text records, the handlers and the constant records, is read and not ported.
 
 - **The root** goes under the menus' root as the first child, on stage 1, and is then switched on. The widget that its script makes (+0x15C) is its child (added at
   0x4B3208). The root switches it on and off when it is entered and left, deletes it when it goes, and it gets the focus.
@@ -621,7 +621,10 @@ lower screen: 0x4B2FA0 to 0x4B373C, 0x4B44A8 to 0x4B8930, the gallery's containe
 - **A button's record** (0x98 bytes, 0x4C1364) has the widget that is chosen or touched, one or two pictures on it, and three sets of three colors. What picks a color from a
   set isn't read yet. **A large button's** (0x6C bytes, 0x4C84B0) has its base, its mark for something new, its label, ten colors and the names of two pictures.
 - **A file's record** (0x158 bytes, in a list at +0xFE4) has its container and background, eleven colors, the names of two pictures and 23 parts of the script's. Four texts and
-  eleven numbers in it start empty; what they hold isn't read yet. The menu starts its first four colors at 0, where an empty record (0x18CF34) has them white.
+  eleven numbers in it start empty; what they hold isn't read yet.
+- **The gallery on the upper screen** is made in code: a background of one picture mirrored to four quarters, and four quarters of the gallery's picture
+  (`gallery_quarter.cpp`, 0xF8 bytes each at +0x978), each with an image, a frame of eight pictures, and a padlock with two circles and two sets of lines. A quarter has three
+  states (0x4B2008): nothing is seen, locked, and its image. What the first 0x94 bytes of a quarter hold isn't read yet.
 - **The large buttons' marks** start switched off. The original asks a byte of the record first that it never set (docs/fixes.md).
 - **Not there yet:** the members that no ported code uses, 0x4A92A0, which sets most of them for the start, and the menu's own answers to the buttons and to touches
   (vtable 0x006E5248, +0x78 to +0xB8). In the original those stop the direction buttons at the root, so in ours the focus moves where the original's doesn't.
@@ -663,8 +666,7 @@ addresses (Owen, 2026-12-24). What is in the game's files (pictures, texts, soun
 
 **Called and not ported** (bytes; the ones under 70 left out)
 
-- Called straight from it: 0x4B0B34 5,332 (a padlock group; it calls 0x4AFC08 340, 0x4B0A00 308, 0x4B08CC 308, 0x4B04E8 148), 0x4DED74 904,
-  0x4B2008 548, 0x6BCCCC 164, 0x6AD0CC 132.
+- Called straight from it: 0x6AD0CC 132.
 - Handles: four getters of 156 and three assignments of 96 with the same body, one template each in ours.
 - Around it: 0x4A92A0 352 (calls 0x4DC018 1,092, 0x4A8F88 792, 0x4DF0FC 416, 0x4E070C 172).
 
@@ -673,7 +675,7 @@ addresses (Owen, 2026-12-24). What is in the game's files (pictures, texts, soun
 1. The helpers: handles, find, make, setters in one go, and 0x2AE68C with the root's constructor. About 6 KB. Ported.
 2. The lower screen's finds and button records, 0x4B44A8 and 0x4BABB8, with the start at 0x4B2FA0. 21 KB. Ported.
 3. The slots and their parts, 0x4BB1F0 and 0x4BB8E0, with the slot's own functions. 13 KB. Ported.
-4. The upper screen, 0x4B8930 to 0x4BABB8, with 0x4DED74, 0x4B0B34 and 0x4B2008. 17 KB.
+4. The upper screen, 0x4B8930 to 0x4BABB8, with 0x4DED74, 0x4B0B34 and 0x4B2008. 17 KB. Ported.
 5. The string records, the handlers and the 50 constant records. 10 KB.
 
 1 comes first; 2 to 5 don't call each other, but 3 to 5 fill members that later states read. A test can run the original once over a made-up tree and
