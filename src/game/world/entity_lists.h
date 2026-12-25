@@ -31,7 +31,12 @@ class EntityTable {
 
 class EntityLists {
  public:
-    enum Find : uint8_t { kScenarioToo = 0x02, kWaitingToo = 0x04, kLeavingToo = 0x08 };
+    enum Find : uint8_t {
+        kScenarioToo = 0x02,
+        kWaitingToo = 0x04,
+        kLeavingToo = 0x08,
+        kAsScripts = kScenarioToo | kWaitingToo   // *0x00705100, which the scripts' functions and the menus read
+    };
 
     explicit EntityLists(const float& game_time) : m_game_time(&game_time) {}
     EntityLists(const EntityLists&) = delete;

@@ -308,7 +308,7 @@ void CCameraComponent::step(float delta) {
 }
 
 void make_camera_entity(EntityLists& lists, const char* name) {
-    if (lists.find(StringId(name), EntityLists::kScenarioToo | EntityLists::kWaitingToo)) return;
+    if (lists.find(StringId(name), EntityLists::kAsScripts)) return;
     auto* const entity = new CEntity;                    // @ 0x001A4C24
     entity->name = StringId(lists.free_name(name).c_str());
     lists.m_waiting.push_back(entity);

@@ -75,6 +75,8 @@ In a table the last one takes the place of the one taken out, and with it its tu
 **A name of its own** (0x1E10B8). While something has the name, it is cut at its last `_` and gets the next number: a second `door` becomes `door_1`, and a second `door_left` becomes `door_1` too.
 
 **Found by name** (0x1C5E0C): among the first and the third list, unless one of that name leaves. Flag 0x04 looks among those that come too, 0x08 finds those that leave too, 0x02 looks among the scenario's actors when nothing else is found (0x1BB540).
+The scripts' functions and the menus look with 0x06, which they all read from one place (0x705100, `kAsScripts`). So a script that runs while the level loads finds actors that aren't in play yet. The file has 0 there: the game writes the 6 as it
+starts (seen in the emulator; what writes it: not found).
 A table is searched by the name an entity came with, so one that a script renamed is found by its old name, and isn't taken out when it leaves. Whether a script of the game renames one: not checked. When such a one is deleted, the original keeps pointing
 at it; ours takes it out (fixes.md).
 

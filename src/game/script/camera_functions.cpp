@@ -12,7 +12,7 @@ namespace msr::script {
 int entity(lua_State* L) {
     const char* name = nullptr;
     if (!read_arguments(L, "s", &name)) return 0;
-    game::CEntity* const its = game::game_entities().find(StringId(name));
+    game::CEntity* const its = game::game_entities().find(StringId(name), game::EntityLists::kAsScripts);
     if (!its) return 0;
     push_object(L, *its);
     return 1;

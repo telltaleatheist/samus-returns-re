@@ -40,7 +40,7 @@ def stream(at, data):
 
 
 def inventory(plays):
-    """Samus, who has nothing yet, and plays or not."""
+    """Samus, who has nothing yet, and plays or not; and someone who has no parts and isn't in play yet."""
     game, entity, handle, lists, settings, parts = word(GAME), allocate(0x1C8), allocate(0xC), allocate(8), allocate(0x30), allocate(4)
     uc.mem_write(entity, bytes(0x1C8))
     for initializer in (0x5F1278, 0x641F24, 0x5FE18C):   # the classes CComponent and CInventoryComponent, and the names of a camera's values
@@ -60,6 +60,13 @@ def inventory(plays):
     put(game + 0x18, lists, lists + 4, 1)
     put(handle, 0, 0, entity)
     put(game + 0xF0, handle, 0, 0, handle if plays else 0)
+    waits, link = allocate(0x1C8), allocate(8)
+    uc.mem_write(waits, bytes(0x1C8))
+    put(waits, 0x6E0750)
+    call(0x1B2D94, waits + 0x3C, text_in(SCRATCH + 0x900, b"waits"))
+    put(link, waits, 0)
+    put(game + 0x218, 1, link, link)
+    put(0x705100, 6)   # what the scripts' functions look among, as it is while the game runs. The file has 0
     there["part"] = part
 
 
@@ -149,7 +156,7 @@ def a_camera(rng):
     values |= {"Controller": rng.choice(("'BOSS'", "3.5")), "FovX": rng.choice(("'60.25'", "60", "true"))} if rng.random() < 0.5 else {}
     given = ", ".join(f"{key} = {value}" for key, value in values.items() if rng.random() < 0.7)
     return rng.choice((f"print(Game.CreateLogicCamera('{name}', {{{given}}}))", f"print(Game.CreateLogicCamera('{name}', {{{given}}}))", f"print(Game.DeleteLogicCamera('{name}'))",
-                       f"print(Game.ExistsLogicCamera('{name}'))", "print(Game.ExistsLogicCamera())", "print(Game.GetEntity('samus') ~= nil, Game.GetEntity('nobody') == nil)",
+                       f"print(Game.ExistsLogicCamera('{name}'))", "print(Game.ExistsLogicCamera())", "print(Game.GetEntity('samus') ~= nil, Game.GetEntity('nobody') == nil, Game.GetEntity('waits') ~= nil)",
                        "print(Game.GetEntity('samus').INVENTORY ~= nil, Game.GetEntity('samus') == Game.GetEntity('samus'))", "Game.GetEntity('samus').IgnoreSlomo = false"))
 
 
@@ -157,7 +164,7 @@ def a_script(rng):
     if rng.random() < 0.3:
         return a_camera(rng)
     name, amount = rng.choice(ITEMS[:8]), rng.choice(("0", "1", "0.4", "2", "-1", "1e-8"))
-    who = rng.choice(("samus", "samus", "samus", "nobody"))
+    who = rng.choice(("samus", "samus", "samus", "nobody", "waits"))
     return rng.choice((
         f"print(Game.GetItemAmount('{who}', '{name}'))", f"print(Game.HasItem('{who}', '{name}'))", f"print(Game.SetItemAmount('{who}', '{name}', {amount}))",
         f"print(Game.SetItem('{who}', '{name}'))", "print(Game.ReinitPlayerFromBlackboard())", "print(Game.GetItemAmount('samus'))", "print(Game.GetPlayerBlackboardSectionName())", "print(Game.HasItem('samus', 'ITEM_A', 1))",

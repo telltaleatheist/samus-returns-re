@@ -13,7 +13,7 @@ namespace msr::script {
 namespace {
 
 game::CInventoryComponent* inventory_of(const char* entity) {
-    const game::CEntity* const its = game::game_entities().find(StringId(entity));
+    const game::CEntity* const its = game::game_entities().find(StringId(entity), game::EntityLists::kAsScripts);
     return its ? dynamic_cast<game::CInventoryComponent*>(its->way(game::Way::kInventory)) : nullptr;
 }
 

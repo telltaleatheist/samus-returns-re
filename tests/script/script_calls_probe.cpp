@@ -271,7 +271,7 @@ int main() {
     std::unique_ptr<game::MenuManager> menus;
     std::unique_ptr<game::GameObject> object;   // for slow motion's end
     std::map<std::string, std::unique_ptr<CTypedObject>> objects;
-    std::unique_ptr<game::CEntity> samus;       // of script_items.py, with what she has
+    std::unique_ptr<game::CEntity> samus, waits;   // of script_items.py: she with what she has, and one who isn't in play yet
     game::CCharClassComponent has_settings;
     std::unique_ptr<game::CInventoryComponent> has;
     const auto stop = [&] {
@@ -283,7 +283,8 @@ int main() {
     const auto forget_samus = [&] {             // the lists would delete her
         if (samus) game::game_entities().m_stepped.forget(*samus), samus->parts.clear();
         for (const char* const camera : {"CAM_A", "CAM_B"}) game::delete_script_camera(StringId(camera));
-        samus.reset(), has.reset();
+        if (waits) game::game_entities().m_waiting.clear();
+        samus.reset(), has.reset(), waits.reset();
     };
     std::unique_ptr<game::SubAreas> areas;
     std::string line;
@@ -453,6 +454,9 @@ int main() {
             samus->ways[static_cast<size_t>(game::Way::kInventory)] = has.get();
             game::EntityLists& lists = game::game_entities();
             lists.m_stepped.add(samus->name, samus.get());
+            waits = std::make_unique<game::CEntity>();
+            waits->name = StringId("waits");
+            lists.m_waiting.push_back(waits.get());
             lists.m_first_player = game::EntityHandle(samus.get());
             if (part[1] == "1") lists.m_player = game::EntityHandle(samus.get());
         } else if (has && items_command(*has, part)) {
