@@ -37,11 +37,12 @@ A texture that the game made by drawing is told with `read_as_picture`. When a t
 Where the screens lie is `ScreenLayout`, all of it values in one place. How players see them in the end is still to be decided.
 
 The game draws 30 times a second. The picture is shown again at each of the screen's refreshes with `video.vsync`, else once for each step.
+On a computer too slow for that, every third step's picture is shown (docs/main-loop.md, "Pacing").
 
 `open(false, ...)` makes no window; `read` gives the same picture either way. `msr_native --frames 60 --picture last.png` saves it. **Not checked:** the window itself. No test opens one.
 
 The card is given its work when a picture is shown or read, and at the latest when 1,024 pieces of it wait (`GraphicsCard::kMostWaiting`). Without a window nothing is shown, and a game that is
-behind doesn't show either. Before that limit all frames of `--picture` waited for the end as one: from the title's 535th frame (26,772 draws, Metal) the card did none of them, both screens
+behind shows only some of its steps. Before that limit all frames of `--picture` waited for the end as one: from the title's 535th frame (26,772 draws, Metal) the card did none of them, both screens
 were black, and SDL reported no error.
 
 ## Textures

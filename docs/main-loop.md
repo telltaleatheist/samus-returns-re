@@ -76,7 +76,7 @@ to the clock's 1 ms.
 - **A step is due every 1/30 s**, counted in thirtieths of a nanosecond, so it never drifts.
 - **At most 3 steps are owed** (100 ms). What a stall costs beyond that is dropped.
 - **A step made up isn't shown**: of the steps that are due together only the last one's picture is for the screen (`step_is_shown`). On a machine too
-  slow for the game, every third is shown all the same.
+  slow for the game, every third is shown all the same: the wait shows it before it takes the next step, though that one is due already.
 - **A screen faster than 30 Hz shows the last picture again** until a step is due: twice each at 60 Hz, four times at 120, four or five times at
   144. Showing again never runs the game or its draw.
 - **The first step comes 4 ms early.** Otherwise steps would be due at the very moment of a refresh, and at 60 Hz pictures would stay for one refresh or

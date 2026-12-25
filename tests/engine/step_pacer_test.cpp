@@ -3,6 +3,7 @@
 //   ninja -C build step_pacer_test && build/step_pacer_test
 #include <cinttypes>
 #include <cstdio>
+#include <utility>
 #include <vector>
 
 #include "platform/clock/step_wait.h"
@@ -25,13 +26,14 @@ constexpr uint64_t kMs = 1'000'000, kSecond = 1000 * kMs;
 
 // A machine whose time moves only when something is done on it.
 struct Machine {
-    double refresh_hz;             // 0: no screen to wait for
+    double refresh_hz;             // 0: showing doesn't wait
     uint64_t start = 5 * kSecond + 12345;
     uint64_t now = start;
     msr::StepPacer pacer;
     std::vector<uint64_t> starts;         // when each step began
     std::vector<uint64_t> times_shown;    // refreshes each shown picture stayed for
     uint64_t rested = 0;
+    bool is_new = false;                  // the picture drawn last wasn't shown yet
 
     void to_next_refresh() {
         const double refresh = 1e9 / refresh_hz;
@@ -43,16 +45,19 @@ struct Machine {
         msr::StepHost host;
         host.now_ns = [this] { return now; };
         host.rest = [this](uint64_t ns) { now += ns; rested += ns; };
-        if (refresh_hz > 0)
-            host.show_again = [this] { to_next_refresh(); if (!times_shown.empty()) ++times_shown.back(); return true; };
+        host.show_again = [this] {
+            if (refresh_hz > 0)
+                to_next_refresh();
+            if (std::exchange(is_new, false))
+                times_shown.push_back(1);
+            else if (!times_shown.empty())
+                ++times_shown.back();
+            return refresh_hz > 0;
+        };
         msr::wait_for_step(pacer, host);
         starts.push_back(now);
         now += work;
-        if (pacer.step_is_shown()) {
-            times_shown.push_back(1);
-            if (refresh_hz > 0)
-                to_next_refresh();
-        }
+        is_new = true;
     }
 };
 
@@ -68,7 +73,7 @@ void screens() {
         while (machine.now < machine.start + 20 * kSecond)
             machine.turn(5 * kMs);
         check(c.name, "steps in 20 s", machine.pacer.steps_taken(), 599, 601);
-        check(c.name, "pictures shown", machine.times_shown.size(), machine.pacer.steps_taken());
+        check(c.name, "pictures shown", machine.times_shown.size(), machine.pacer.steps_taken() - 1);   // the last is shown in the next turn
         check(c.name, "time slept", machine.rested, 0);
         for (size_t i = 1; i + 1 < machine.times_shown.size(); ++i)   // the first comes early, the last isn't over
             check(c.name, "refreshes of a picture", machine.times_shown[i], c.least, c.most);
@@ -135,13 +140,19 @@ void slow_machine() {
     for (int i = 0; i < 300; ++i)
         slow.turn(50 * kMs);
     check("slow machine", "time for 300 steps", slow.now - slow.start, 15000 * kMs, 15040 * kMs);
-    check("slow machine", "pictures shown", slow.times_shown.size(), 100, 110);
+    check("slow machine", "pictures shown", slow.times_shown.size(), 99, 110);
+
+    Machine slow_screen{.refresh_hz = 60};
+    for (int i = 0; i < 300; ++i)
+        slow_screen.turn(50 * kMs);
+    check("slow machine with a screen", "pictures shown", slow_screen.times_shown.size(), 99, 110);
+    check("slow machine with a screen", "time for 300 steps", slow_screen.now - slow_screen.start, 15000 * kMs, 17000 * kMs);
 
     Machine busy{.refresh_hz = 60};   // 20 ms of work: every step on time
     for (int i = 0; i < 300; ++i)
         busy.turn(20 * kMs);
     check("busy machine", "time for 300 steps", busy.now - busy.start, 9950 * kMs, 10050 * kMs);
-    check("busy machine", "pictures shown", busy.times_shown.size(), 300);
+    check("busy machine", "pictures shown", busy.times_shown.size(), 299);
 }
 
 void odd_times() {
