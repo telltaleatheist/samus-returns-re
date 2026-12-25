@@ -1825,7 +1825,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0013E1FC	48				unknown	none	no evidence			
 0013E22C	88				graphics-engine	weak	related code 0.77, strength 1.5: neighbors, callees			
 0013E284	932	24		1030	graphics-engine	high	file 1030: reads its variable 00765104	src/game/graphics/shader_list.cpp	shader_files shader_uses	
-0013E628	56	4			graphics-engine	weak	related code 0.82, strength 2.0: neighbors			
+0013E628	56	4			graphics-engine	weak	related code 0.82, strength 2.0: neighbors	src/game/graphics/flat_pass.cpp	show_home_sign_0013E628	
 0013E660	620	40		83	graphics-engine	high	file 83: reads its variable 00777164			
 0013E8CC	1788	92		83	graphics-engine	high	file 83: reads its variable 00777164			
 0013EFC8	52			83	graphics-engine	high	file 83: between 0013E8CC and 0013EFFC	src/game/graphics/frame_drawing.cpp	frame_begins_0013EFC8	0013EFFC
@@ -17881,7 +17881,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0058C608	16				graphics-engine	likely	related code 1.00, strength 3.5: neighbors, callers			
 0058C618	412	24			graphics-engine	likely	related code 1.00, strength 2.1: callers, neighbors, callees			
 0058C7B4	108				graphics-engine	likely	related code 1.00, strength 2.5: callers, callees, neighbors			
-0058C820	468	36			graphics-engine	likely	related code 1.00, strength 3.7: callers, neighbors, callees			
+0058C820	468	36			graphics-engine	likely	related code 1.00, strength 3.7: callers, neighbors, callees	src/game/graphics/flat_pass.cpp	draw_home_sign_0058C820 flat_pass_0058F2C4	
 0058C9F4	436	8			graphics-engine	weak	related code 0.77, strength 1.5: neighbors			
 0058CBA8	520	8			graphics-engine	likely	related code 1.00, strength 2.5: callers, neighbors			
 0058CDB0	124				graphics-engine	likely	related code 0.91, strength 2.9: callees, callers	src/game/graphics/flat_pass.cpp	reset_drawing_0058CDB0 flat_pass_0058F2C4	

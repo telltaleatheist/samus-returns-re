@@ -30,6 +30,8 @@ void FlatItemDrawer::draw(const PassLook& look, const CameraView* view, DrawnIte
     begin_view(drawer, *look.view);
     clear_screen(drawer);
     draw_items(drawer, items, count);
+    if (m_screen == 1)
+        draw_home_sign(drawer);
     end_view(drawer);
     if (m_resets_after)
         reset_drawing(drawer);

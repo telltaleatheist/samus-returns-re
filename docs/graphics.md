@@ -132,12 +132,14 @@ same registers from what ours told; a register that only one side has fails the 
 4. **The clear** (0x1536BC). The 3DS fills its memory (0x17A320). It makes a whole number of the depth first, so whatever is below 1 becomes 0; so does ours. A stencil to clear isn't told: the drawing object starts with 0 (0x13F254); who else sets it: not checked.
 5. **The items** (0x58A2D0, 0x5893F8, 0x58CE2C), in the order they came: the program `shader_hud` and its settings once, before the first (0x155A08, on), then each by its kind. Ours takes
    the three kinds above; an item of another kind is left out.
-6. **The end** (0x58CFD0), and when the drawer says so everything is told again from the next draw on (0x58CDB0, 0x54A10C).
+6. **The sign that HOME isn't allowed** (0x58C820), on the touch screen: faded in for 84 ms, held for 1,000, faded out for 333, by the clock and not by steps. At its strongest it has a quarter
+   of its alpha. The main loop asks for it (0x113BC4, 0x13E628), and 0x155D84 makes the picture from `system_ui_disabled`.
+7. **The end** (0x58CFD0), and when the drawer says so everything is told again from the next draw on (0x58CDB0, 0x54A10C).
 
-**Not ported:** the picture that the drawing object itself fades on the touch screen (0x58C820), 3D, the 3DS's copies between its pictures, and a number at +0x8AF4 that is changed around a pass on the
+**Not ported:** what makes the sign's picture (0x155D84), so `show_home_refused` doesn't ask for it yet, 3D, the 3DS's copies between its pictures, and a number at +0x8AF4 that is changed around a pass on the
 top screen (0x58C608); what it is for: not checked.
 
-`flat_pass_0058F2C4` (`tests/graphics/test_flat_pass.py`) runs the whole pass on both sides and compares every setting, the clear and the items in order.
+`flat_pass_0058F2C4` (`tests/graphics/test_flat_pass.py`) runs the whole pass on both sides and compares every setting, the clear and the items in order; `draw_home_sign_0058C820` does the same for the sign at every millisecond of its fades.
 
 ## Pictures and text
 

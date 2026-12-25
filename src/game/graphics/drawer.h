@@ -7,6 +7,7 @@
 namespace msr::game {
 
 struct ProgramNumber;
+struct ScreenPicture;
 struct Shader;
 struct VertexProgram;
 
@@ -61,6 +62,7 @@ struct Drawer {
     // +0x89E4 not kept, 1 byte: another way of drawing meshes
     // +0x8B30 not kept, 4 bytes: only 0x0058D160 uses it here
     float m8B70 = 1.0f;                          // +0x8B70
+    ScreenPicture* m_home_sign = nullptr;        // +0x8B00, that HOME isn't allowed; nothing makes it yet
     float m_view_x = 0.0f;                       // +0x8ADC, the part of the screen that is drawn in
     float m_view_y = 0.0f;                       // +0x8AE0
     float m_view_width = 1.0f;                   // +0x8AE4
@@ -84,6 +86,7 @@ struct Drawer {
     DrawerNumbers m_numbers = {};                // +0x8F08, the current program's
     VertexProgram* m_program = nullptr;          // +0x9014
     Shader* m_shader = nullptr;                  // +0x9018
+    uint32_t m_home_sign_since = 0;              // +0x9024, in the clock's milliseconds; 0: not begun
     DrawerNumbers m_found[100] = {};             // +0x9028, each shader's, kept from when it was first chosen
     uint32_t m_found_count = 0;                  // +0xCEA8
     int32_t m_look = -1;                         // +0xCEAC, the last picture's or text's; -1: there was none yet
@@ -92,6 +95,7 @@ struct Drawer {
     bool m_flat = false;                         // +0xCEB7, set up for pictures and text
     // +0xCEB8 not kept, 1 byte: only 0x0058D160 uses it here
     bool m_fog = false;                          // +0xCEBE
+    bool m_shows_home_sign = false;              // +0xCEC2
     float m_light_strength = 0.0f;               // +0xCEC4
     float m_light_strength_row[4] = {1, 1, 1, 0};   // +0xCEC8
     float m_texture_places[4] = {};              // +0xCED8

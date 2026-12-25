@@ -10,6 +10,9 @@ void clear_screen(Drawer& drawer);                                 // @ 0x001536
 // The shader for pictures and text and the settings all of them have, or those that everything starts with.
 void set_flat(Drawer& drawer, bool on, bool always);               // @ 0x00155A08
 void draw_items(Drawer& drawer, DrawnItem* const* items, uint32_t count);   // 0x0058A2D0, 0x005893F8, 0x0058CE2C, for a flat pass
+// The sign that HOME isn't allowed, over everything on the touch screen: faded in, held, faded out.
+void show_home_sign(Drawer& drawer);               // @ 0x0013E628, which takes the object that has the drawer
+void draw_home_sign(Drawer& drawer);               // @ 0x0058C820
 void end_view(Drawer& drawer);                                     // @ 0x0058CFD0
 void reset_drawing(Drawer& drawer);                                // @ 0x0058CDB0
 

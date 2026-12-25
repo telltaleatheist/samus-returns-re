@@ -1,6 +1,7 @@
 #include "game/graphics/flat_pass.h"
 
 #include "crt/arm_float.h"
+#include "game/engine/game_clock.h"
 #include "game/graphics/color_mixing.h"
 #include "game/graphics/draw.h"
 #include "game/graphics/draw_state.h"
@@ -114,6 +115,47 @@ void draw_items(Drawer& drawer, DrawnItem* const* items, uint32_t count) {
         else
             draw_text(drawer, *static_cast<FlatText*>(item.m_holder->m_drawn));
     }
+}
+
+void show_home_sign(Drawer& drawer) {
+    if (drawer.m_shows_home_sign)
+        return;
+    drawer.m_shows_home_sign = true;
+    drawer.m_home_sign_since = 0;
+}
+
+void draw_home_sign(Drawer& drawer) {
+    if (!drawer.m_shows_home_sign)
+        return;
+    set_flat(drawer, true, true);
+    ScreenPicture& picture = *drawer.m_home_sign;
+    set_texture(0, picture.m_texture);
+    set_blend_equation(0);
+    set_blend_factors(6, 7);
+    set_blend(true);
+    const Matrix& matrix = settle(picture, drawer);
+    if (drawer.m_numbers.m_flat_place)   // FIX (A): the original reads through null
+        set_matrix(*drawer.m_numbers.m_flat_place, matrix.rows, g_told);
+    if (drawer.m_home_sign_since == 0)
+        drawer.m_home_sign_since = g_clock->ms_since_start();
+    const uint32_t ms = g_clock->ms_since_start() - drawer.m_home_sign_since;
+    uint32_t alpha;
+    if (ms < 84) {
+        alpha = crt::to_u32(static_cast<float>(ms) * 255.0f * 0x1.861862p-7f) & 0xFF;
+    } else if (ms < 1084) {
+        alpha = 255;
+    } else if (ms <= 1417) {
+        alpha = crt::to_u32((1.0f - (static_cast<float>(ms) - 1084.0f) * 0x1.899c1p-9f) * 255.0f) & 0xFF;
+    } else {
+        alpha = 0;
+        drawer.m_shows_home_sign = false;
+        drawer.m_home_sign_since = 0;
+    }
+    set_mix_color(0, 64, 64, 64, static_cast<uint8_t>(alpha >> 2));
+    set_vertex_format(picture.m_vertices[picture.m_vertices_now]);
+    set_index_buffer(picture.m_indices);
+    draw_item(drawer, false);
+    set_flat(drawer, false, true);
 }
 
 void end_view(Drawer& drawer) {
