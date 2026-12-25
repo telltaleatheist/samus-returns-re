@@ -2,6 +2,7 @@
 
 #include "game/graphics/frame_drawing.h"
 #include "game/menus/display_container.h"
+#include "game/menus/menu_manager.h"
 #include "game/menus/sprite_sheet.h"
 
 namespace msr::game {
@@ -24,7 +25,16 @@ std::unique_ptr<EventHandler> script_handler(const char*) {
 }
 
 Vector2 lower_screen() { return {320, 240}; }
-void picture_goes(const SpriteItem&) {}
+void picture_goes(const SpriteItem& item) {
+    if (g_menus && g_menus->m_root) g_menus->m_root->v3C(&item);
+}
+int32_t layer_of(const PictureItem&) { return 0; }
+Vector2 texture_size(const PictureItem&) { return {0, 0}; }
+void set_turning(PictureItem&, float) {}
+void set_smooth(PictureItem&, bool) {}
+void set_shown_to(PictureItem&, int32_t) {}
+void set_per_eye(PictureItem&, bool) {}
+void set_second_color(PictureItem&, bool) {}
 bool holds_point(const TouchShape&, const Vector2&) { return false; }
 
 void pass_size(int32_t pass, int32_t& width, int32_t& height) { g_frame_drawing->m_scene->size_of(uint32_t(pass), width, height); }

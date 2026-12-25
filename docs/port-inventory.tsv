@@ -3425,7 +3425,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B1388	352	16			gui	likely	related code 0.86, strength 5.2: neighbors, callers, shared data	src/game/menus/menu_text.cpp	label_steps	
 001B14E8	28	4			gui	likely	related code 1.00, strength 6.4: callers, neighbors			
 001B1504	40				gui	likely	related code 1.00, strength 3.4: callers, neighbors			
-001B152C	156	12		950	gui	high	class 0079C8BC: constructor			
+001B152C	156	12		950	gui	high	class 0079C8BC: constructor	src/game/menus/sprite.h	sprite_new_001B152C	
 001B15C8	12	4	returns constant	820	gui	high	file 820: reads its variable 00797E50			
 001B15D4	192	8			gui	likely	related code 0.93, strength 2.7: callers, neighbors, callees			
 001B1694	292	8			world	weak	related code 0.60, strength 1.5: callers			
@@ -3849,7 +3849,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001CCF2C	492	12			gui	weak	related code 0.76, strength 4.6: shared data, neighbors, callees			
 001CD118	768	24			gui	weak	related code 0.78, strength 4.1: shared data, neighbors, callers			
 001CD418	1080	72			unknown	none	no evidence			
-001CD850	112	8			gui	likely	related code 0.89, strength 2.7: callers, neighbors	src/game/menus/label.cpp	label_steps	
+001CD850	112	8			gui	likely	related code 0.89, strength 2.7: callers, neighbors	src/game/menus/sprite_sheet.h	label_steps sprite_functions_00505C50	
 001CD8C0	112				gui	likely	related code 1.00, strength 3.0: neighbors, callers			
 001CD930	68	4			gui	likely	related code 1.00, strength 3.0: neighbors, callers			
 001CD974	2300	120			gui	likely	related code 0.87, strength 7.4: shared data, neighbors			
@@ -4212,7 +4212,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E3D54	632	36			gui	likely	related code 0.91, strength 2.2: callers, neighbors			
 001E3FCC	1192	12			gui	weak	related code 0.77, strength 2.9: shared data, callers, neighbors			
 001E4474	292	20			gui	weak	related code 0.74, strength 1.2: neighbors			
-001E4598	292	8			gui	likely	related code 1.00, strength 3.8: callers, neighbors, callees			
+001E4598	292	8			gui	likely	related code 1.00, strength 3.8: callers, neighbors, callees	src/game/menus/sprite.cpp	sprite_functions_00505C50	
 001E46BC	112	4			gui	likely	related code 0.98, strength 5.3: callers			
 001E472C	412	4			gui	weak	related code 0.69, strength 3.2: neighbors, callers, shared data			
 001E48C8	68				gui	weak	related code 0.85, strength 1.6: callers, neighbors	src/game/menus/placement.cpp	placement_combine_001D8ACC	
@@ -4501,7 +4501,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001F5AEC	3172	84		1087	gui	high	file 1087: reads its variable 007C4278			
 001F6750	340				gui	weak	related code 0.61, strength 2.0: neighbors, callers			
 001F68A4	68				unknown	none	no evidence			
-001F68E8	92				gui	likely	related code 0.92, strength 2.0: callers, neighbors			
+001F68E8	92				gui	likely	related code 0.92, strength 2.0: callers, neighbors	src/game/menus/sprite.cpp	sprite_functions_00505C50	
 001F6944	332	16			unknown	none	no evidence			
 001F6A90	156	8			unknown	none	no evidence			
 001F6B2C	204	16			unknown	none	no evidence			
@@ -16237,33 +16237,33 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00504B34	116	12			gui	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/menus/effects.cpp	effect_new_FadeEffect_00504B34	
 00504BA8	40	4			gui	likely	related code 1.00, strength 3.0: neighbors, shared data	src/game/menus/effects.cpp	widget_fourth_effect	
 00504BD0	84			950	gui	high	class 0079C8BC: vtable			
-00504C24	88			950	gui	high	class 0079C8BC: vtable			
-00504C7C	224	12		950	gui	high	class 0079C8BC: vtable			
+00504C24	88			950	gui	high	class 0079C8BC: vtable	src/game/menus/sprite.cpp	sprite_functions_00505C50	
+00504C7C	224	12		950	gui	high	class 0079C8BC: vtable	src/game/menus/sprite.cpp	sprite_functions_00505C50	
 00504D5C	200	12	create	950	gui	high	class 0079C8BC: create			
 00504E24	12			821	gui	high	class 00797F5C: vtable			00504E30
-00504E30	60	4		950	gui	high	class 0079C8BC: vtable			
-00504E6C	40			950	gui	high	class 0079C8BC: vtable			
-00504E94	276	20		950	gui	high	class 0079C8BC: vtable			
-00504FA8	60			950	gui	high	class 0079C8BC: vtable			
+00504E30	60	4		950	gui	high	class 0079C8BC: vtable	src/game/menus/sprite.cpp	sprite_functions_00505C50	
+00504E6C	40			950	gui	high	class 0079C8BC: vtable	src/game/menus/sprite.cpp	sprite_functions_00505C50	
+00504E94	276	20		950	gui	high	class 0079C8BC: vtable	src/game/menus/sprite.cpp	sprite_functions_00505C50	
+00504FA8	60			950	gui	high	class 0079C8BC: vtable	src/game/menus/sprite.cpp	sprite_functions_00505C50	
 00504FE4	24			950	gui	high	class 0079C8BC: vtable			00504FFC
 00504FFC	2348	44		950	gui	high	file 950: between 00504FE4 and 00505C50			
 00505928	808	12		950	gui	high	file 950: between 00504FE4 and 00505C50			
-00505C50	160	12		950	gui	high	class 0079C8BC: vtable			
-00505CF0	600	32		950	gui	high	class 0079C8BC: vtable			
-00505F48	1268	116		950	gui	high	class 0079C8BC: vtable			
-0050643C	44			950	gui	high	file 950: between 00505F48 and 005064A0			
-00506468	56	4		950	gui	high	file 950: between 00505F48 and 005064A0			
-005064A0	4		fields	950	gui	high	class 0079C8BC: fields			
-005064A4	156	8		950	gui	high	file 950: between 005064A0 and 0050656C			
-00506540	44			950	gui	high	file 950: between 005064A0 and 0050656C			
-0050656C	112	16		950	gui	high	class 0079C8BC: vtable			
-005065DC	48			950	gui	high	file 950: between 0050656C and 0050665C			
-0050660C	80	4		950	gui	high	file 950: between 0050656C and 0050665C			
-0050665C	52			950	gui	high	class 0079C8BC: vtable			
-00506690	96	8		950	gui	high	class 0079C8BC: vtable			
+00505C50	160	12		950	gui	high	class 0079C8BC: vtable	src/game/menus/sprite.cpp	sprite_functions_00505C50	
+00505CF0	600	32		950	gui	high	class 0079C8BC: vtable	src/game/menus/sprite.cpp	sprite_functions_00505C50	
+00505F48	1268	116		950	gui	high	class 0079C8BC: vtable	src/game/menus/sprite.cpp	sprite_functions_00505C50	
+0050643C	44			950	gui	high	file 950: between 00505F48 and 005064A0	src/game/menus/sprite.cpp	sprite_functions_00505C50	
+00506468	56	4		950	gui	high	file 950: between 00505F48 and 005064A0	src/game/menus/sprite.cpp	sprite_functions_00505C50	
+005064A0	4		fields	950	gui	high	class 0079C8BC: fields	src/game/menus/sprite.cpp	registrations	
+005064A4	156	8		950	gui	high	file 950: between 005064A0 and 0050656C	src/game/menus/sprite.cpp	sprite_functions_00505C50	
+00506540	44			950	gui	high	file 950: between 005064A0 and 0050656C	src/game/menus/sprite.cpp	sprite_functions_00505C50	
+0050656C	112	16		950	gui	high	class 0079C8BC: vtable	src/game/menus/sprite.cpp	sprite_functions_00505C50	
+005065DC	48			950	gui	high	file 950: between 0050656C and 0050665C	src/game/menus/sprite.cpp	sprite_functions_00505C50	
+0050660C	80	4		950	gui	high	file 950: between 0050656C and 0050665C	src/game/menus/sprite.cpp	sprite_functions_00505C50	
+0050665C	52			950	gui	high	class 0079C8BC: vtable	src/game/menus/sprite.cpp	sprite_functions_00505C50	
+00506690	96	8		950	gui	high	class 0079C8BC: vtable	src/game/menus/sprite.cpp	sprite_functions_00505C50	
 005066F0	80			950	gui	high	class 0079C8BC: vtable			
 00506740	44	4		950	gui	high	class 0079C8BC: vtable			
-0050676C	40	4		950	gui	high	class 0079C8BC: vtable			
+0050676C	40	4		950	gui	high	class 0079C8BC: vtable	src/game/menus/sprite.cpp	widget_fourth_effect	
 00506794	16	4			gui	likely	inside the block of GUI code			
 005067A4	604	24			gui	likely	inside the block of GUI code			
 00506A00	64				gui	likely	inside the block of GUI code			
@@ -16374,10 +16374,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00516CF4	80	16			gui	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/menus/effects.cpp	effect_new_ShakeEffect_00516CF4	
 00516D44	32	4			gui	likely	related code 1.00, strength 3.0: neighbors, shared data	src/game/menus/effects.cpp	widget_fourth_effect	
 00516D64	4		fields	813	gui	high	class 00794674: fields			
-00516D68	100	4			gui	likely	related code 0.91, strength 2.5: callers, neighbors			
-00516DCC	328				gui	weak	related code 0.75, strength 1.0: neighbors			
-00516F14	112	16			gui	weak	related code 0.80, strength 2.0: callers, neighbors			
-00516F84	4				bosses	weak	related code 0.75, strength 1.0: neighbors			
+00516D68	100	4			gui	likely	related code 0.91, strength 2.5: callers, neighbors	src/game/menus/sprite.cpp	sprite_functions_00505C50	
+00516DCC	328				gui	weak	related code 0.75, strength 1.0: neighbors	src/game/menus/sprite.cpp	sprite_frames_step_00516DCC	
+00516F14	112	16			gui	weak	related code 0.80, strength 2.0: callers, neighbors	src/game/menus/sprite.h	sprite_functions_00505C50	
+00516F84	4				bosses	weak	related code 0.75, strength 1.0: neighbors	src/game/menus/sprite.cpp	widget_fourth_effect	
 00516F88	80	8	create	771	bosses	high	class 00792F8C: create			
 00516FD8	80	36	fields	771	bosses	high	class 00792F8C: fields			
 00517028	16			771	bosses	high	class 00792F8C: vtable			
@@ -19885,8 +19885,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005CBBFC	12	4	returns constant	823	gui	high	class 007980D0: vtable			
 005CBC08	28				gui	weak	related code 0.80, strength 1.0: neighbors	src/game/menus/effects.cpp	effect_is_over_ShakeEffect_005CBC08	
 005CBC24	16	4			gui	weak	related code 0.82, strength 1.5: shared data, neighbors	src/game/menus/effects.cpp	effect_shake_004A82B0	
-005CBC34	20				unknown	none	no evidence			
-005CBC48	16	4			unknown	none	no evidence			
+005CBC34	20				unknown	none	no evidence	src/game/menus/sprite.cpp	widget_fourth_effect	
+005CBC48	16	4			unknown	none	no evidence	src/game/menus/sprite.cpp	widget_fourth_effect	
 005CBC58	12	4	returns constant	771	bosses	high	class 00792F8C: vtable			
 005CBC64	12	4	returns constant	313	bosses	high	class 0078167C: vtable			
 005CBC70	12	4	returns constant	314	bosses	high	class 00781708: vtable			
@@ -22743,7 +22743,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006B5A80	4				samus	likely	related code 1.00, strength 2.1: callers			
 006B5A84	4				unknown	none	no evidence			
 006B5A88	4				samus	weak	related code 0.70, strength 2.3: callers, neighbors			
-006B5A8C	196	24			gui	likely	related code 1.00, strength 4.1: callers, shared data			
+006B5A8C	196	24			gui	likely	related code 1.00, strength 4.1: callers, shared data	src/game/menus/sprite.cpp	sprite_functions_00505C50	
 006B5B50	4				gui	likely	related code 1.00, strength 2.8: callers, neighbors			
 006B5B54	4				unknown	none	no evidence			
 006B5B58	200	28			gui	weak	related code 0.77, strength 3.1: callers, neighbors			

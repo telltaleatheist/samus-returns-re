@@ -40,6 +40,7 @@ struct WhatIsOnTop {};      // one value is promised and none given, so the scri
 struct Box {                // a table with x0, y0, x1, y1
     Vector2 m_smallest, m_largest;
 };
-using CallAnswer = std::variant<NoAnswer, WhatIsOnTop, bool, int32_t, Box, CDisplayObject*>;   // a widget is never null
+// A Vector2 is a table with x and y.
+using CallAnswer = std::variant<NoAnswer, WhatIsOnTop, bool, int32_t, Vector2, Box, CDisplayObject*>;   // a widget is never null
 
 }  // namespace msr::game

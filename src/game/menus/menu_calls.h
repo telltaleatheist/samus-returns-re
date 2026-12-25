@@ -71,6 +71,15 @@ void take_off(PictureItem* item, int32_t stage);                      // 0x001F4
 // Tells every widget that this picture is about to go: the root's slot +0x3C, which CDisplayObject::v3C is.
 void picture_goes(const SpriteItem& item);
 
+// What a sprite asks of the picture that is drawn for it, besides what a label does (label_items.h).
+int32_t layer_of(const PictureItem& item);                         // the pass it was put on: +0x04, bits 12 to 15
+Vector2 texture_size(const PictureItem& item);                     // in pixels: +0x48 and +0x4C of what is at +0x138
+void set_turning(PictureItem& item, float turning);                // +0x50 of what is at +0x138
+void set_smooth(PictureItem& item, bool smooth);                   // ScreenPicture::m_smooth, and 0x005546A4
+void set_shown_to(PictureItem& item, int32_t shown_to);            // ScreenPicture::m_shown_to
+void set_per_eye(PictureItem& item, bool per_eye);                 // ScreenPicture::m_per_eye
+void set_second_color(PictureItem& item, bool used);               // 0x00153A88, with 0 when it is used
+
 bool holds_point(const TouchShape& shape, const Vector2& point);   // 0x006BE234, with 0 as its third argument
 
 }  // namespace msr::game

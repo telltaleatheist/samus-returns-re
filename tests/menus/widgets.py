@@ -23,7 +23,7 @@ class Fresh(Addition):
                 library.widget_has_no_handlers(ctypes.c_void_p(item.here))
 
 
-WIDGETS = ["msr::game::CDisplayObject", "msr::game::CDisplayObjectContainer", "msr::game::Listening"]
+WIDGETS = ["msr::game::CDisplayObject", "msr::game::CDisplayObjectContainer", "msr::game::Listening", "msr::game::CSprite"]
 CONTAINER_VTABLE, CONTAINER_RECORD, MANAGER = 0x6E5548, 0x79C498, 0x76F32C
 
 

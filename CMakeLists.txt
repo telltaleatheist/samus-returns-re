@@ -162,6 +162,7 @@ add_library(msr_game STATIC
   src/game/menus/menu_manager.cpp
   src/game/menus/placement.cpp
   src/game/menus/stage.cpp
+  src/game/menus/sprite.cpp
   src/game/menus/sprite_sheet.cpp
   src/game/menus/symbol_tables.cpp
   src/game/menus/widget_calls.cpp

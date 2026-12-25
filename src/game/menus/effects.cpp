@@ -176,7 +176,7 @@ Effect* CDisplayObject::effect(const StringId& name) {
 template <class T> T& CDisplayObject::effect() {
     if (Effect* const there = effect(T::kName)) return static_cast<T&>(*there);
     T* const made = new T(*this);
-    effect_at(m_effect_count++) = made;
+    keep(*made);
     return *made;
 }
 

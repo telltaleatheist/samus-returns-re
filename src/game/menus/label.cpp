@@ -38,14 +38,6 @@ namespace {
 constexpr float kPictureShade = 0.925f;     // at 0x005026F0
 constexpr float kPictureDown = 0.008333f;   // at 0x005026EC: a pixel, half of the screen being 1
 
-// Its size in the sheet's pixels, by its first frame. in 0x001CD850: nothing for a sheet without a size
-Vector2 size_of(SpriteItem& item) {
-    const SpriteSheet& sheet = *item.m_sheet;
-    if (!sheet.m_width || !sheet.m_height) return {0, 0};
-    const SpriteFrame& frame = item.m_frames[0];
-    return {canonical(frame.width * float(sheet.m_width)), canonical(frame.height * float(sheet.m_height))};
-}
-
 SpriteItem* item_of(const std::string& name) { return sprite_sheets().item(String(name.c_str())); }
 
 struct FontAndSheets : text::LabelParts {
@@ -55,7 +47,7 @@ struct FontAndSheets : text::LabelParts {
     uint32_t bottom_of(char16_t c) const override { return m_font.bottom_of(c); }
     std::optional<Vector2> picture(const std::string& name) const override {
         SpriteItem* const item = item_of(name);
-        return item ? std::optional(size_of(*item)) : std::nullopt;
+        return item ? std::optional(item->size()) : std::nullopt;
     }
 };
 
@@ -276,7 +268,7 @@ void CLabel::make_items() {
                 if (!picture) continue;
                 items::set_frame(*picture, item->m_frames[0]);
                 items::set_angle(*picture, -item->m_frames[0].angle);
-                items::set_size(*picture, down_in_widths(stage, at_whole_pixels(stage, scale_of(stage).parts(size_of(*item)))));
+                items::set_size(*picture, down_in_widths(stage, at_whole_pixels(stage, scale_of(stage).parts(item->size()))));
                 items::set_blending(*picture, 1);
                 items::set_shown(*picture, false);
                 items::set_order(*picture, order - 1);
@@ -348,7 +340,7 @@ void CLabel::place_picture(const text::LabelMark& mark, PictureItem& picture, co
     SpriteItem* const item = item_of(mark.m_name);
     if (!item) return;   // FIX (A): it was there when the text was laid out. The original goes on with what the picture had
     Placement place;
-    const Vector2 whole = scale_of(now.m_stage).parts(size_of(*item));
+    const Vector2 whole = scale_of(now.m_stage).parts(item->size());
     if (mark.m_scale >= 0.0f) place.m_scale = {canonical(place.m_scale.x * mark.m_scale), canonical(place.m_scale.y * mark.m_scale)};
     place.m_angle = item->m_frames[0].angle;
     const Vector2 size{canonical(whole.x * place.m_scale.x), canonical(whole.y * place.m_scale.y)};

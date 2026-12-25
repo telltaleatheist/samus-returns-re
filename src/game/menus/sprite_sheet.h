@@ -2,10 +2,12 @@
 #pragma once
 #include <cstdint>
 
+#include "crt/arm_float.h"
 #include "game/base/list.h"
 #include "game/base/name_table.h"
 #include "game/base/named_values.h"
 #include "game/base/string.h"
+#include "game/math/vector2.h"
 
 namespace msr::game {
 
@@ -14,8 +16,10 @@ class SpriteSheet;
 // A rectangle on the sheet, in parts of the sheet's size.
 struct SpriteFrame {
     static constexpr uint32_t k3dsSize = 0x14;
-    float u = 0, v = 0;               // +0x00, +0x04
-    float width = 1, height = 1;      // +0x08, +0x0C
+    float u = 0;                      // +0x00
+    float v = 0;                      // +0x04
+    float width = 1;                  // +0x08
+    float height = 1;                 // +0x0C
     float angle = 0;                  // +0x10, added to the widget's
 };
 
@@ -31,10 +35,15 @@ class SpriteItem {
     // this frame then, so those after it are gone.
     void set_frame(uint32_t number, NamedValues& values);  // @ 0x004EE14C
 
+    // In pixels, by its first frame; nothing for a sheet without a size. in 0x001CD850
+    Vector2 size() const;
+
     String m_name;                    // +0x00
     List<SpriteFrame> m_frames{1};    // +0x14
     SpriteSheet* m_sheet;             // +0x2C, another item's when its first frame came from there
     // +0x30 not kept, 4 bytes: a heap (0x00151004) from the screens that add an item themselves, null from scripts
+    uint32_t m_sprites = 0;           // ours alone: how many show it
+    bool m_is_off_sheet = false;      // ours alone: the last of them deletes it. FIX (A)
 };
 
 class SpriteSheet {
@@ -52,9 +61,16 @@ class SpriteSheet {
     bool remove_item(const String& name);                            // @ 0x004A2F00
 
     String m_name;                    // +0x00, the texture's
-    uint32_t m_width, m_height;       // +0x14, +0x18, in pixels
+    uint32_t m_width;                 // +0x14, in pixels
+    uint32_t m_height;                // +0x18
     NameTable<SpriteItem*> m_items;   // +0x1C
 };
+
+inline Vector2 SpriteItem::size() const {
+    if (!m_sheet->m_width || !m_sheet->m_height) return {0, 0};
+    const SpriteFrame& first = *m_frames.begin();
+    return {crt::canonical(first.width * static_cast<float>(m_sheet->m_width)), crt::canonical(first.height * static_cast<float>(m_sheet->m_height))};
+}
 
 // The part of the menus' manager that holds them. The sheets and items stay until the end of the program, unless a script
 // takes one away.

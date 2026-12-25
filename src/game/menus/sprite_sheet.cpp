@@ -45,7 +45,10 @@ SpriteItem* SpriteSheet::add_item(const String& name, NamedValues& values) {
 bool SpriteSheet::remove_item(const String& name) {
     const auto* const node = m_items.find(name);
     if (!node) return false;
-    delete node->value;   // 0x0016B478
+    if (node->value->m_sprites)
+        node->value->m_is_off_sheet = true;
+    else
+        delete node->value;   // 0x0016B478
     m_items.remove(name);
     return true;
 }

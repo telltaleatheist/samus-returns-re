@@ -40,7 +40,7 @@ class CDisplayObject : public CTypedObject {
     // Puts one of its values, or one worked out, into `out` under its name; nothing for a name it doesn't know.
     virtual void get_property(uint32_t name, NamedValues& out);   // +0x34 @ 0x004A567C
     virtual void set_order(int32_t order, bool children_too);   // +0x38 @ 0x004A8040
-    virtual void v3C(const void*);                          // +0x3C: a sprite with that picture (0x0050665C) starts anew
+    virtual void v3C(const void*);                          // +0x3C: a sprite with that picture (0x0050665C) lets go of it
     // Each answers whether it knows the name. A name has one type, and isn't known with another.
     virtual bool set_property(uint32_t name, bool value);            // +0x44 @ 0x004A60C8
     virtual bool set_property(uint32_t name, int32_t value);         // +0x48 @ 0x004A6008
@@ -140,8 +140,8 @@ class CDisplayObject : public CTypedObject {
     // +0x88 not kept, 48 bytes: the table of its handlers, 0x1500B4
     EventHandlers m_handlers;                     // ours alone: a list in place of that table
     uint32_t m_effect_count = 0;                  // +0xB8
-    Effect* m_effects[3];                         // +0xBC, its own; the first m_effect_count are set, the fourth apart
-    Effect* m_fourth_effect;                      // ours alone: the original writes it over m_parent. FIX (A)
+    Effect* m_effects[3];                         // +0xBC, its own; the first m_effect_count are set, those past three apart
+    Effect* m_more_effects[2];                    // ours alone: the original writes them over m_parent and m_states. FIX (A)
     CDisplayObjectContainer* m_parent = nullptr;  // +0xC8
     const void* m_states = nullptr;               // +0xCC, a state machine from a file: always null, docs/menus.md, "States"
     StringId m_name;                              // +0xD0
@@ -161,12 +161,13 @@ class CDisplayObject : public CTypedObject {
     bool mF0 = false;                             // +0xF0, goes on the redraw list when made, however little changed (0x0044B378)
 
  protected:
+    void keep(Effect& made) { effect_at(m_effect_count++) = &made; }   // of a kind that it doesn't have yet
     void bring_up_to_date();                      // @ 0x001AFABC, called only when m_out_of_date, save by a container's redraw()
 
  private:
     friend class CDisplayObjectContainer;
     template <class T> T& effect();
-    Effect*& effect_at(uint32_t i) { return i < 3 ? m_effects[i] : m_fourth_effect; }
+    Effect*& effect_at(uint32_t i) { return i < 3 ? m_effects[i] : m_more_effects[i - 3]; }
     void list_for_redraw();
     bool is_on_and_in_tree();
     CallAnswer move_to(const Look& to, float seconds, uint16_t curve, uint32_t what, Edge across);

@@ -236,7 +236,7 @@ messages; the credits and ending.
 
 ## 9. The widget and the container, as ported
 
-`src/game/menus/`: `placement`, `display_object`, `display_container`, `effects`, `widget_properties`, `widget_calls`, `event_handlers`, `stage`, `menu_manager`. Compared with the original function by function in `tests/menus/`, on trees of
+`src/game/menus/`: `placement`, `display_object`, `display_container`, `effects`, `widget_properties`, `widget_calls`, `event_handlers`, `sprite`, `stage`, `menu_manager`. Compared with the original function by function in `tests/menus/`, on trees of
 made-up widgets.
 
 ### Place
@@ -283,8 +283,9 @@ state does nothing (0x4A892C). It leaves 0 in r0; the property `State` answers y
 `effects.h`. A widget's step (0x4A8408) steps its effects while it is on. There is at most one of each kind: it is found by its name, made the first time
 anything asks for it, stays when it is over, and is used again when that kind is started anew.
 
-**There is room for three (+0xBC), but there are four kinds.** The fourth goes over the pointer to the parent. The original does read it back as an effect:
-the step, the search by name and the deletion (0x14FFCC) all go by the count. It also reads it as the parent. Ours has a place for a fourth
+**There is room for three (+0xBC), but there are four kinds, and a sprite has a fifth.** The fourth goes over the pointer to the parent, the fifth over the
+pointer to the states. The original does read them back as effects:
+the step, the search by name and the deletion (0x14FFCC) all go by the count. It also reads it as the parent. Ours has a place for both
 ([fixes.md](fixes.md)).
 
 | effect | made, stepped | what it does |
@@ -293,6 +294,7 @@ the step, the search by name and the deletion (0x14FFCC) all go by the count. It
 | `FadeFX` | 0x4A8944, 0x5049C8 | the color goes to another and stays |
 | `TransformInterpFX` | 0x4A80D0, 0x4EF0E4 | place, angle, depth and scale, any of them, go to others; evenly or slowing down. An angle takes the shorter way round |
 | `ShakeFX` | 0x4A82B0, 0x516BB4 | the place goes up and left and back along a curve (docs/game-object.md, "Easing") |
+| `UVAnimFX`, sprites only | 0x506364, 0x516DCC | the sprite goes through the frames of its picture, once or over and over |
 
 - **A color part below 0** leaves that part of the widget's color alone (0x5003E8).
 - **A shake moves by whole pixels of the lower screen**, 320 by 240, on the upper screen too. The original has the numbers written in; ours asks
@@ -397,8 +399,33 @@ first through its slot +0x3C, so that a sprite can let go of it. An item of the 
 **Checked:** made-up calls against the original's own functions, every number the same (`script_calls`). The ten scripts of sheets on the cartridge give both the
 same 30 sheets and 431 items, up to ten frames each, with no error. They ask for 432: one item is named twice on one sheet, and the second is refused.
 
-**Not ported:** taking a whole sheet away (`DestroySpriteSheet`, 0x44A904), and the sprite that shows an item. The widgets aren't told yet that an item goes
-(`picture_goes` in `menu_calls.h`), and no test sees that. **Not checked:** what the heap is for that some screens give with an item (+0x30).
+**Not ported:** taking a whole sheet away (`DestroySpriteSheet`, 0x44A904). **Not checked:** what the heap is for that some screens give with an item (+0x30).
+
+### Sprites
+
+`src/game/menus/sprite.h`, `CSprite`. It has all that a widget has, and a picture (+0x154, by its name at +0x140), the texture it is on (+0x104) and the frame
+that is shown (+0x118).
+
+- **`SpriteSheetItem`** finds the picture by name and takes its sheet's texture and its first frame. The name of the picture it has does nothing, an empty name
+  does nothing, and a name that isn't there takes the picture away.
+- **`Image`** sets a texture without a picture.
+- **`UOffset`, `VOffset`, `UScale`, `VScale`, `UVAngleOffset`, `USelMode` and `VSelMode` don't say that the frame changed** (0x504E94, 0x505CF0): the widget is drawn
+  anew, but the new value shows only once something else changes the frame, the size or the scale. `FlipX`, `FlipY` and `SpriteScaleTilesTexture` do say so.
+- `BlendMode` is `AlphaBlend` or `Additive`. The two `SelMode`s are `Scale`, `Ini`, `Center` or `End`. Another word leaves what there is.
+- **Its size**, when it fits itself to its picture (every sprite does from the start): the first frame's part of the sheet in pixels, whichever frame is shown.
+
+| call | takes | answers |
+|---|---|---|
+| `GetSpriteImageLocalScale` | nothing | a table: `x`, `y`, the size above |
+| `ReleaseSprite2D` | nothing | nothing: the texture goes, the picture stays known |
+| `PlayUVAnimation` | from which second, frames a second, over and over or not | nothing |
+| `SetAutoRotateVelocity` | a number | nothing |
+
+A picture that is taken off its sheet while a sprite shows it: the sprites are told if the script says so, and let go of it. If not, the original goes on with a
+pointer to what was freed; ours keeps the picture until the last sprite lets go ([fixes.md](fixes.md)).
+
+**Not ported:** the drawing (0x504FFC, 0x505928); `label_items.h` and `menu_calls.h` have what a sprite asks of the thing that is drawn for it, which is never there yet. Left out:
+a second way of being drawn, as one of many in something shared (+0xFC, +0x100), with what it does when the sprite goes on or off (0x5066F0, 0x504BD0).
 
 ### Symbols
 
