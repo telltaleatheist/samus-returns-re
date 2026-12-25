@@ -1,7 +1,7 @@
 // The game itself, without a window, in the first level with the player: the loading puts Samus at the start point on the ship and into the sub-area there.
 // She stands with her model and its action "relax", jumps when the button's messages reach her input part and lands again, runs down from the ship to the right while the test pushes the stick, stands again and gets another suit.
 // It prints what is so on the way.
-// With MSR_PICTURES, a folder, pictures of it are saved there, which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
+// With MSR_PICTURES, a folder, pictures of it are saved there (samus_210 to samus_240 are the jump), which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -177,7 +177,8 @@ void at_step(uint32_t frame) {
     if (frame > kPut) {
         const auto& shown = model->drawn_model()->m_place.m_matrix.rows;
         if (std::abs(shown[0][3] - at.x) > 1e-3f || std::abs(shown[1][3] - at.y) > 1e-3f) check(false, "her model is where she is");
-        if ((frame >= kPush - 1 && frame <= kLetGo + 10 && frame % 5 == 4) || frame == kEnd) save(frame);
+        const bool jumps = frame >= kJump && frame <= kPush - 20 && (frame - kJump) % 3 == 0;
+        if (jumps || (frame >= kPush - 1 && frame <= kLetGo + 10 && frame % 5 == 4) || frame == kEnd) save(frame);
     }
     if (frame == kStands) check(model->use_model("Gravity"), "she gets the Gravity Suit's model");   // its place comes with her next step
     look_at(*samus);
