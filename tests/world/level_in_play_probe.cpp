@@ -8,6 +8,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <map>
+#include <random>
 #include <set>
 #include <string>
 #include <utility>
@@ -144,7 +145,7 @@ int main(int argc, char** argv) {
     std::string why;
     const auto rom = dump ? open_dump_files(dump, &why) : nullptr;
     if (!rom) return std::fprintf(stderr, "MSR_DUMP can't be read: %s\n", why.c_str()), 1;
-    const std::filesystem::path folder = std::filesystem::temp_directory_path() / ("msr-level-in-play-" + std::to_string(std::hash<std::string>()(level + scenario)));
+    const std::filesystem::path folder = std::filesystem::temp_directory_path() / ("msr-level-in-play-" + std::to_string(std::random_device()()));
     std::filesystem::remove_all(folder);
     std::filesystem::create_directories(folder);
     {

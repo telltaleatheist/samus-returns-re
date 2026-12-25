@@ -7,6 +7,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
+#include <random>
 #include <string>
 #include <vector>
 
@@ -224,7 +225,7 @@ int main() {
     std::string why;
     const auto rom = dump ? open_dump_files(dump, &why) : nullptr;
     if (!rom) return std::fprintf(stderr, "MSR_DUMP can't be read: %s\n", why.c_str()), 1;
-    const std::filesystem::path folder = std::filesystem::temp_directory_path() / "msr-samus-in-play";
+    const std::filesystem::path folder = std::filesystem::temp_directory_path() / ("msr-samus-in-play-" + std::to_string(std::random_device()()));
     std::filesystem::remove_all(folder);
     std::filesystem::create_directories(folder);
     {
