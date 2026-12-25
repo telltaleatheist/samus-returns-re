@@ -614,7 +614,7 @@ the messages, the handlers and the states).
 
 - **The root** goes under the menus' root as the first child, on stage 1, and is then switched on. The widget that its script makes (+0x15C) is its child (added at
   0x4B3208). The root switches it on and off when it is entered and left, deletes it when it goes, and it gets the focus.
-- **The root's name and values** stand in the code (0x2AE68C), and in ours too (see "The data"). Nothing calls `make_main_menu` yet: the mode MAINMENU isn't ported that far.
+- **The root's name and values** stand in the code (0x2AE68C), and in ours too (see "The data"). `MainMenuMode::enter` (0x2AF0B4) makes the menu.
 - **A sprite made in code** (0x1AE520) isn't made at all when no sheet has its picture. A container (0x6ACBD4) always is. Neither puts what it makes into a container, and
   neither goes through the classes' names as a script's does.
 - **Three textures** are loaded by the constructor (0x4AC2A0) and held until the menu goes. The tests have no resource manager, so there nothing is loaded: not tested.
@@ -627,16 +627,14 @@ the messages, the handlers and the states).
   states (0x4B2008): nothing is seen, locked, and its image. What the first 0x94 bytes of a quarter hold isn't read yet.
 - **The large buttons' marks** start switched off. The original asks a byte of the record first that it never set (docs/fixes.md).
 - **The states** (+0xFCC) are a list of 50 records of 0x58 bytes, copied from constants at 0x6C6164: 11 member functions each, 241 different ones in all, 111,744 bytes. In
-  18 states all 11 are the common ones, which other states have too for what they don't need. None of the 241 is ported; ours holds their addresses in the original.
-  The menu's step (0x4E3B60) calls the third at rest, and the fourth or fifth while the state is about to change (+0x144; +0x145 and +0x146 say which). At the change it
-  calls the old state's second, then the new one's first; 0x4E40A0 can do the same at once.
+  18 states all 11 are the common ones, which other states have too for what they don't need. Ours holds their addresses in the original; which are ported: see "The main menu's step".
 - **State 11 is where it starts** (0x4A92A0), and it goes on to **state 12, the title** (0x4AC268). That one switches on the logo, its flare and the copyright line, and its label
   is "#GUI_MSG_PRESS_START" (0x4C228C). State 29 shows a message.
 - **The messages** (24 records of 0x20 bytes at +0x1000) are the texts state 29 can show, chosen by the number at +0xFA0: a text's key, whether the background's circle keeps its color as the message
   comes and as it goes (0x4CC24C), and the state after it (0x4C21B8). Five have no text in the code. The byte at +0x1C goes on to +0x145 with the change of state.
 - **The handlers:** 18, all for a touch (event 25, at the widget itself): the four lower buttons, the four large ones, the three files' backgrounds, the intro's text and the large text, the
-  message's button, up and down, and the gallery's arrows. Each calls a member function of the menu (vtable 0x6E5518, 0x6AD01C). Those aren't ported, so in ours a touch does nothing.
-- **Not there yet:** the members that no ported code uses, 0x4A92A0, which sets most of them for the start, and the menu's own answers to the buttons and to touches
+  message's button, up and down, and the gallery's arrows. Each calls a member function of the menu (vtable 0x6E5518, 0x6AD01C). Those aren't ported, so in ours a touch only says so in the log.
+- **Not there yet:** the members that no ported code uses, and the menu's own answers to the buttons and to touches
   (vtable 0x006E5248, +0x78 to +0xB8). In the original those stop the direction buttons at the root, so in ours the focus moves where the original's doesn't.
 
 0x4B2FA0 is 50,128 bytes and makes 2,096 calls to 80 functions (counted by script from the disassembly). It
@@ -677,7 +675,7 @@ addresses (Owen, 2026-12-24). What is in the game's files (pictures, texts, soun
 **Called and not ported** (bytes; the ones under 70 left out)
 
 - Handles: four getters of 156 and three assignments of 96 with the same body, one template each in ours.
-- Around it: 0x4A92A0 352 (calls 0x4DC018 1,092, 0x4A8F88 792, 0x4DF0FC 416, 0x4E070C 172).
+- Around it: 0x4DC018 1,092, 0x4DF0FC 416 and 0x4E070C 172, which 0x4A92A0 calls.
 
 **A cut into pieces**
 
@@ -691,6 +689,45 @@ addresses (Owen, 2026-12-24). What is in the game's files (pictures, texts, soun
 compare every widget and member at the end.
 
 **Not checked:** what the button records' fields mean, what the functions that 0x4A92A0 calls do, and whether every part the function looks for is in the script.
+
+### The main menu's step
+
+**Ported** (`main_menu_step.cpp`, `main_menu_title.cpp`): the start (0x4A92A0), the step (0x4E3B60), the change of state (0x4E40A0), and of the states' 241 functions those that the title
+needs: enter, step and leave of state 11, enter, step and one change of state 12, and the common ones that do nothing or only give the script's widget the focus.
+`CLowerScreenMenu::call_function` calls them by their address. For one that isn't ported it writes "The main menu needs a part of the game that isn't there yet" with the address in the log.
+
+- **It steps by a 30th of a second**, whatever time has passed. Only on the way from another state than 35 to state 34 or 35 does it take the time it is given.
+- **A change** begins with 0x4E40A0, which sets +0x144 (a change), +0x146 (the old state isn't left yet) and +0x145 (as asked). From then on a step calls the state's fourth or fifth function
+  in place of its third: the fifth when +0x145 and +0x146 are the same. Once the old state's has done its part it calls 0x4C8994, which sets +0x14C to 2. The next step does nothing, the one
+  after leaves the old state (its second function), enters the new one (its first) and calls the new one's fourth or fifth, until that calls 0x4C8994, too, which ends the change.
+  Asked to, 0x4E40A0 leaves and enters at once instead.
+- **What was pressed or touched during a change** is kept (+0x150, 1 to 19) and done at its end (0x4C8994, 1,356 bytes). Nothing in ours sets it yet, and that part isn't ported.
+- **State 11** waits a tenth of a second. Everything is black at the program's start; after a game the logo's background shows at once.
+- **State 12, the title,** comes within half a second (0x4D5990), then its label goes from full to a tenth and back in 1.5 seconds (0x4C5538, with the curve 0x1E4B7C). Buttons and touches do nothing yet.
+- **Now and then the two models behind the menu move** (+0x1310, 16 to 20 seconds, one of four animations, never the last one again). In states 11 and 12 that time is set so high that it never comes.
+- After a run with `--frames` the program says which state the menu was in: 12 is the title.
+
+### What the title still misses
+
+The calls below are in ours as functions that do nothing (`main_menu_calls.h`, `game_steps.h`). What a player misses by each:
+
+| in the original | bytes | what a player misses |
+|---|---:|---|
+| 0x4C1570 | 464 | the title's music |
+| 0x51D388 | 172 | a setting of the sound player, with 5 and 1; what is heard of it: not checked |
+| 0x26C724 | 1,584 | the camera "MainCamera", through which the scene behind the title is seen |
+| 0x4C5C04 | 740 | the place that camera has at the title (`exterior.bccam`) |
+| 0x1C5E0C, 0x1E1FF8 | 424, 168 | the animations of the models behind the menu: at the title, the baby's |
+| the scenario asked for (0x143918, then 0x116450) | 2,144 and what it calls | the room and the models behind the title (`s010_cockpit` of `c50_gui`). It is asked for, but nothing loads it |
+| 0x1AE62C, 0x18F934 | 16, 48 | nothing seen at the title. The lower screen's menu is given the game's blackboard (what for: not checked), which is then locked until the scenario has loaded. Ours doesn't lock it, as nothing would open it again |
+| 0x26E958 | 216 | the saved profile (its files are "game" and "pkprfl"); what is in it: not checked |
+| 0x26FAA8 | 132 | the three files' summaries, on the file screens |
+| 0x4DC018, 0x4DF0FC, 0x4E070C | 1,092, 416, 172 | tables of numbers, it seems the gallery's; which: not checked |
+| 0x6B37C4, 0x15197C, 0x523790 | 72, 8, 156 | nothing at the title: an object that it seems reads amiibo, not checked |
+| 0x39AEC4, with 0x122E90 | 124, 56 | a number of a shader, set to 0; what is seen of it: not checked |
+| 0x13CEE4 | 16 | a byte of the renderer (+0x238) that says a menu is open; what is seen of it: not checked |
+
+Of 0x163BF4 (328 bytes, on the list of husks at 0x76F278) ours has what matters here: each husk's flag is taken back. The rest is for an entity that nothing in ours makes.
 
 ## Not checked
 

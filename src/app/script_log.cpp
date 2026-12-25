@@ -11,6 +11,7 @@ Message message_of(const script::Report& report) {
     std::snprintf(address, sizeof address, "0x%06X", static_cast<unsigned>(report.address));
     switch (report.kind) {
         case Report::kNotPorted: return {"script.not_ported", {{"name", report.name}, {"address", address}}};
+        case Report::kMenuNotPorted: return {"menu.not_ported", {{"address", address}}};
         case Report::kLoadFailed: return {"script.load_failed", {{"file", report.name}, {"detail", report.detail}}};
         case Report::kCallFailed: return {"script.call_failed", {{"name", report.name}, {"detail", report.detail}}};
         case Report::kBadArguments: break;

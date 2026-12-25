@@ -48,13 +48,17 @@ void MenuStage::set_up(const StringId& name, int32_t number) {
     m_twice_height_by_width = canonical(m_height_by_width * 2.0f);
     m_rest_of_height = canonical((2.0f - m_twice_height_by_width) * 0.5f);
     make_camera(*this);
-    if (m_camera) show_through(m_camera, m_number);
+    show();
 }
 
 void MenuStage::set_on(bool on) {
     if (m_on == on) return;
     m_on = on;
-    if (on && m_camera) show_through(m_camera, m_number);
+    if (on) show();
+}
+
+void MenuStage::show() {
+    if (m_camera) show_through(m_camera, m_number);
 }
 
 Vector2 in_pixels(int32_t stage, const Vector2& parts) {

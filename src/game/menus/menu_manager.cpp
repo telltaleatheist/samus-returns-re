@@ -176,8 +176,12 @@ MenuStage* MenuManager::stage(int32_t number) {
 void MenuManager::screen_changed() {
     const MenuStage& up = *stage(kStageUp);
     m_screen_scale = {canonical(up.m_width / 400.0f), canonical(up.m_height / 240.0f)};
+    bring_up_to_date(true);
+}
+
+void MenuManager::bring_up_to_date(bool anew) {
     if (!m_root) return;
-    m_root->stage_changed();
+    if (anew) m_root->stage_changed();
     m_root->step(0);
     m_root->redraw();
 }

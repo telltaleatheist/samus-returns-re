@@ -7,7 +7,7 @@ from engine.game_object_calls import BOARDS, INCLUDE, MODE_CALLS, MODE_VTABLE, S
 
 PLAYER, HANDLE, CUTSCENES, OTHER, CAMERA, CONTROLLER, SOUND, MUSIC, POOL = (PAGE + 0x1000 * i for i in range(1, 10))
 CONTROLLER_CLASS = PAGE + 0x300
-SOURCES = ["src/game/engine/fades.cpp", "src/game/engine/game_modes.cpp", "src/game/base/string.cpp", "src/game/math/interpolate.cpp", "src/game/math/matrix.cpp", *BOARDS]
+SOURCES = ["src/game/engine/fades.cpp", "src/game/engine/game_modes.cpp", "src/game/base/string.cpp", "src/game/reflection/class.cpp", "src/game/math/interpolate.cpp", "src/game/math/matrix.cpp", *BOARDS]
 
 
 def shown(calls, at, count=4):

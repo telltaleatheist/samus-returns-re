@@ -105,7 +105,7 @@ def volume_may_change(calls, case):
         calls.note("let_music_volume_change")
 
 
-TUNABLES = ["src/game/tunables/world_tunables.cpp", "src/game/tunables/tunable.cpp", "src/game/reflection/class.cpp", "tests/engine/music_volume.cpp"]
+TUNABLES = ["src/game/tunables/world_tunables.cpp", "src/game/tunables/tunable.cpp", "tests/engine/music_volume.cpp"]
 
 
 def menu_test(address, name, call, takes=(), parameters=""):

@@ -11,7 +11,9 @@
 #include <vector>
 
 #include "crt/arm_float.h"
+#include "game/engine/fades.h"
 #include "game/engine/game_clock.h"
+#include "game/engine/game_modes.h"
 #include "game/engine/game_object.h"
 #include "game/graphics/drawer.h"
 #include "game/graphics/frame_drawing.h"
@@ -34,6 +36,7 @@
 #include "game/script/script_host.h"
 #include "game/text/fonts.h"
 #include "game/text/texts.h"
+#include "game/world/husks.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -234,6 +237,37 @@ void show_parts(const CLowerScreenMenu& m) {
     std::printf("\n");
 }
 
+void show_entered(const MainMenuMode& mode) {
+    const ScenarioRequest& r = g_game->m_request;
+    std::printf("request [%d, %d, %d, %d, %d, %d] ['%s', '%s', '%s', '%s', '%s', '%s']\n", r.m_asked, r.m58, r.m59, r.m5A, r.m70, r.m71, r.m_level.c_str(),
+                r.m_scenario.c_str(), r.m2C.c_str(), r.m_start_point.c_str(), r.m44.c_str(), r.m5C.c_str());
+    const ScreenFade& fade = g_game->m_first_fade;
+    std::printf("fade %d", fade.m_fade_in_waits);
+    for (const float x : {fade.m_color[0], fade.m_color[1], fade.m_color[2], fade.m_alpha, fade.m_seconds, fade.m_delay, fade.m_waited})
+        std::printf(" %08x", std::bit_cast<uint32_t>(x));
+    std::printf("\nmode %x %x %x %d husks [%d, %d]\n", unsigned(mode.m24C[0]), unsigned(mode.m24C[1]), unsigned(mode.m24C[2]), mode.m258, g_husks[0].m3C,
+                g_husks[1].m3C);
+}
+
+// What the menu keeps for its steps, in the order of STEP_WORDS, STEP_BYTES and CHANGED_PARTS.
+void show_step(const CLowerScreenMenu& m, bool with_animation) {
+    const auto f = [](float x) { return std::bit_cast<int32_t>(x); };
+    std::printf("step");
+    for (const int32_t x : {m.m_came_from, m.m_state, m.m_state_before, m.m_next_state, f(m.m_change_seconds), m.m_change_wait, m.m_kept_input, m.mF50,
+                            f(m.m_state_seconds), f(m.mF5C), f(m.mF60), m.mF64, m.mF68, m.mF6C, m.mF70, m.mF74, m.mF78, m.mF7C, m.mF84, m.mF88, f(m.mF8C),
+                            f(m.mF90), m.m_message, m.mFA4, m.mFA8, f(m.m_reader_seconds), m.mFC4, f(m.mFC8), f(m.m_animation_seconds)})
+        std::printf(" %x", unsigned(x));
+    std::printf(" ");
+    for (const bool x : {m.m_is_changing, m.m145, m.m_is_leaving, m.m155, m.m157, m.m158, m.m159, m.m_pulse_rises, m.mF80, m.mF9D, m.mFAC, m.mFAD, m.mFAE,
+                         m.m_reader_starts, m.m_reader_ends, m.m_reader_stops, m.m_is_program_start, m.mFC1, m.mFC2})
+        std::printf("%d", x);
+    for (const CDisplayObject* const part : {static_cast<CDisplayObject*>(m.m_middle.get()), static_cast<CDisplayObject*>(m.m_label.get()),
+                                             static_cast<CDisplayObject*>(m.m_fade.get()), m.m_circle.get(), m.m_background_logo.get(),
+                                             static_cast<CDisplayObject*>(m.m_top_fade.get())})
+        std::printf(" %08x/%08x/%d", unsigned(f(part->m_own.m_angle)), unsigned(f(part->m_own.m_color.a)), part->m_own.m_enabled);
+    std::printf(" '%s'\n", with_animation ? m.m_animation.c_str() : "");
+}
+
 }  // namespace
 
 int main() {
@@ -256,7 +290,7 @@ int main() {
     text::g_fonts = new text::Fonts(nullptr);
     text::g_texts = new text::Texts(nullptr);
     std::unique_ptr<script::ScriptHost> host;
-    ObjectRef main_menu;
+    MainMenuMode* mode = nullptr;
     for (std::string line; std::getline(std::cin, line);) {
         std::vector<std::string> part;
         std::istringstream words(line);
@@ -283,6 +317,9 @@ int main() {
             if (!g_drawer) g_drawer = new Drawer;   // the menus' cameras ask it how far they see
             g_menus = new MenuManager(read_file);   // left behind with its widgets, as the program does
             g_game = new GameObject;
+            mode = new MainMenuMode;
+            GameObject::s_modes.assign(1, new CreditsMode);
+            g_husks.resize(2);
         } else if (what == "start") {
             g_menus->start();
         } else if (what == "run") {
@@ -303,9 +340,24 @@ int main() {
             std::printf("find %s %s %s\n", called(find_part<CDisplayObject>(root, name)), called(find_part<CSprite>(root, name)),
                         called(find_part<CDisplayObjectContainer>(root, name)));
         } else if (what == "main") {
-            make_main_menu(main_menu, String(part[1].c_str()));
-            const auto* const menu = static_cast<CLowerScreenMenu*>(main_menu.get());
+            make_main_menu(mode->m_menu, String(part[1].c_str()));
+            const auto* const menu = static_cast<CLowerScreenMenu*>(mode->m_menu.get());
             std::printf("main %d %d\n", menu->m_came_from, g_menus->m_focus.get() != nullptr);
+        } else if (what == "enter") {
+            static_cast<CreditsMode*>(GameObject::s_modes[0])->mDD = part[2] == "1";
+            for (Husk& husk : g_husks) husk.m3C = true;
+            mode->enter(String(part[1].c_str()));
+            show_entered(*mode);
+        } else if (what == "root_off") {
+            g_menus->m_root->set_enabled(false);
+        } else if (what == "steps") {
+            auto& menu = *static_cast<CLowerScreenMenu*>(mode->m_menu.get());
+            const bool animates = part[3] == "1";
+            for (int i = std::stoi(part[1]); i > 0; --i) {
+                if (animates) menu.m_animation_seconds = 0;
+                menu.step(std::stof(part[2]));
+                show_step(menu, animates);
+            }
         } else if (what == "traced") {
             static_cast<CDisplayObjectContainer*>(g_menus->m_root->find(String(part[2].c_str())))->add(*traced(StringId(part[1].c_str())));
         } else if (what == "focusable") {
@@ -362,13 +414,13 @@ int main() {
             }
             if (what == "send") send_event(*g_menus->m_root->find(String(part[1].c_str())), EventKind(std::stoi(part[2])));
         } else if (what == "quarter") {
-            static_cast<CLowerScreenMenu*>(main_menu.get())->m_quarters[std::stoul(part[1])].set_state(std::stoi(part[2]));
+            static_cast<CLowerScreenMenu*>(mode->m_menu.get())->m_quarters[std::stoul(part[1])].set_state(std::stoi(part[2]));
         } else if (what == "parts") {
-            show_parts(*static_cast<const CLowerScreenMenu*>(main_menu.get()));
+            show_parts(*static_cast<const CLowerScreenMenu*>(mode->m_menu.get()));
         } else if (what == "event") {
             const bool left = part[1] == "left";
             WidgetEvent event{ObjectRef(), left ? EventKind::kLeft : EventKind::kEntered, nullptr, false, EventPhase(std::stoi(part[2]))};
-            auto* const menu = static_cast<CLowerScreenMenu*>(main_menu.get());
+            auto* const menu = static_cast<CLowerScreenMenu*>(mode->m_menu.get());
             left ? menu->on_left(event) : menu->on_entered(event);
         } else if (what == "language") {
             std::printf("language %s\n", text::language_name(std::stoi(part[1])));

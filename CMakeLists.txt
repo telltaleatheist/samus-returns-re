@@ -117,8 +117,10 @@ add_library(msr_game STATIC
   src/game/engine/game_object.cpp
   src/game/engine/game_steps.cpp
   src/game/engine/main_loop.cpp
+  src/game/engine/main_menu_mode.cpp
   src/game/engine/menu_modes.cpp
   src/game/engine/mode_steps.cpp
+  src/game/engine/scenario_request.cpp
   src/game/engine/system_steps.cpp
   src/game/graphics/bounds.cpp
   src/game/graphics/camera.cpp
@@ -172,6 +174,8 @@ add_library(msr_game STATIC
   src/game/menus/gallery_quarter.cpp
   src/game/menus/main_menu_parts.cpp
   src/game/menus/main_menu_states.cpp
+  src/game/menus/main_menu_step.cpp
+  src/game/menus/main_menu_title.cpp
   src/game/menus/menu_manager.cpp
   src/game/menus/menu_input.cpp
   src/game/menus/menu_touch.cpp

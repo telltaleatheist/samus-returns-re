@@ -1,6 +1,6 @@
 // What the modes do in a step, on entering and on leaving, and three functions more of theirs; those of the two menus are in
-// menu_modes.cpp. Of all that only the calls that scripts have put off are ported, which five of these make; the rest does
-// nothing. Their addresses are in game_modes.h.
+// menu_modes.cpp, and the enter of MAINMENU in main_menu_mode.cpp. Of all that only the calls that scripts have put off are
+// ported, which five of these make; the rest does nothing. Their addresses are in game_modes.h.
 #include "game/engine/game_modes.h"
 #include "game/engine/game_object.h"
 #include "game/script/script_host.h"
@@ -12,7 +12,6 @@ void IngameMode::enter(const String&) {}
 void IngameMode::leave(const String&) {}
 
 void MainMenuMode::step(float delta) { script::make_delayed_calls(delta, is_paused()); }
-void MainMenuMode::enter(const String&) {}
 void MainMenuMode::leave(const String&) {}
 void MainMenuMode::v44() {}
 

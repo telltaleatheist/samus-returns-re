@@ -22,7 +22,8 @@ MAIN_MENU = 0x623184
 # The static initializers of the widgets' classes, base first: the common base, container, sprite, label, text. And of the menus' names.
 WIDGETS, NAMES = (0x61755C, 0x65D270, 0x5EB1E0, 0x6A2E9C, 0x6A2888, MAIN_MENU), 0x603B8C
 MENUS, TEXTS, DEVICES, QUEUE, CLOCK = 0x76F32C, 0x76F250, 0x76F300, 0x76F298, 0x76F368
-MODE = SCRATCH + 0x800
+GAME, HUSKS, CUTSCENES, SOUNDS = sc.GAME, sc.HUSKS, 0x76F320, 0x76F2C8
+MODE = allocate(0x25C)
 SIZES = [(400, 240), (320, 240), (400, 240), (400, 240), (320, 240)]   # of the scene's passes
 
 
@@ -41,10 +42,16 @@ def names_font():
 
 OUTSIDE = {**dict.fromkeys((0x175A28, 0x175B10, 0x150770, 0x15548C, 0x158FFC, 0x19B120), lambda: 0),   # layers and cameras
            0x122150: lambda: 0, 0x17AC0C: pass_size, 0x44C3A8: names_font, 0x44C79C: lambda: 0,
-           0x4AC2A0: lambda: 0, 0x4A92A0: lambda: 0}   # the main menu's textures, and what it does once it is made: not ported
+           # What the main menu and the entering of its mode call that isn't ported: docs/menus.md, "What the title still misses".
+           **dict.fromkeys((0x4AC2A0, 0x4DC018, 0x4DF0FC, 0x4E070C, 0x4C1570, 0x4C5C04, 0x1C5E0C, 0x13CEE4, 0x39AEC4, 0x122E90, 0x51D388, 0x159934,
+                            0x26E958, 0x26FAA8, 0x26C724), lambda: 0)}
 for address, does in OUTSIDE.items():
     CALLED[address] = does
     uc.hook_add(sc.UC_HOOK_CODE, sc.at_call, begin=address, end=address)
+
+
+# A large button's record begins without its byte for the mark, which is then what the stack held: never 0 here, as for ours (docs/fixes.md).
+uc.hook_add(sc.UC_HOOK_CODE, lambda *_: uc.mem_write(arg(0) + 0x68, b"\1"), begin=0x4C84B0, end=0x4C84B0)
 
 
 TOUCH = allocate(0x20)
@@ -64,7 +71,22 @@ def set_up():
     put(pad, 0, 0xFE, 1, 0, 2, 0)   # any pad, A and B
     put(CLOCK, allocate(0x40))
     put(QUEUE, allocate(0x2010))
-    put(MODE, *[0] * 0x20)
+    put(MODE, *[0] * (0x25C // 4))
+    put(HUSKS, allocate(0x98C))
+    uc.mem_write(word(HUSKS), bytes(0x98C))
+    put(word(HUSKS), 2)
+    for at in CUTSCENES, SOUNDS:
+        put(at, allocate(0xC48))
+        uc.mem_write(word(at), bytes(0xC48))
+    for text in 0x288, 0x29C, 0x2B0, 0x2C8, 0x2E0:   # of the scenario that is asked for
+        string_of("", word(GAME) + text)
+    call(0x1B2D94, word(GAME) + 0x2C4, text_in(SCRATCH, b""))
+    call(0x101000 | 1, 1)   # srand, as the C library does at the start
+    credits = allocate(0x16C)   # the one mode that is looked for
+    string_of("CREDITS", credits + 4)
+    node = allocate(8)
+    put(node, credits, 0)
+    put(word(GAME) + 0x26C, 1, node, node)
     sc.START = sc.keep()
 
 
@@ -116,6 +138,48 @@ def main_menu(previous):
     call(0x2AE68C, MODE, string_of(previous))
     menu = word(word(MODE + 0x5C) + 8)
     out.append(f"main {signed(word(menu + 0x134))} {int(bool(word(word(MENUS) + 0x270)))}\n")
+
+
+# What the main menu keeps for its steps, in the order of our class: words, then bytes. And the parts that the title changes.
+STEP_WORDS = (0x134, 0x138, 0x13C, 0x140, 0x148, 0x14C, 0x150, 0xF50, 0xF54, *range(0xF5C, 0xF80, 4), *range(0xF84, 0xF94, 4), 0xFA0, 0xFA4, 0xFA8, 0xFBC,
+              0xFC4, 0xFC8, 0x1310)
+STEP_BYTES = (0x144, 0x145, 0x146, 0x155, 0x157, 0x158, 0x159, 0xF58, 0xF80, 0xF9D, 0xFAC, 0xFAD, 0xFAE, 0xFB8, 0xFB9, 0xFBA, 0xFC0, 0xFC1, 0xFC2)
+CHANGED_PARTS = (0x65C, 0x664, 0x894, 0x89C, 0x8A0, 0xD5C)
+
+
+def enter_mode(previous, after_credits):
+    """The mode MAINMENU is entered (0x002AF0B4), coming from the mode of that name."""
+    game, husks = word(GAME), word(HUSKS)
+    uc.mem_write(word(word(game + 0x270)) + 0xDD, bytes([after_credits]))
+    for husk in range(2):
+        uc.mem_write(husks + 4 + 0x40 * husk + 0x3C, b"\1")
+    call(0x2AF0B4, MODE, string_of(previous, SCRATCH + 0x40))
+    texts = [text_at(word(game + o)) for o in (0x288, 0x29C, 0x2B0)] + [text_at(word(word(game + 0x2C4)))] + [text_at(word(game + o)) for o in (0x2C8, 0x2E0)]
+    flags = [uc.mem_read(game + o, 1)[0] for o in (0x284, 0x2DC, 0x2DD, 0x2DE, 0x2F4, 0x2F5)]
+    out.append(f"request {flags} {texts}\n")
+    out.append(f"fade {uc.mem_read(game + 0x761, 1)[0]}" + "".join(f" {word(game + 0x75C + o):08x}" for o in range(8, 0x24, 4)) + "\n")
+    out.append(f"mode {' '.join(f'{word(MODE + o):x}' for o in (0x24C, 0x250, 0x254))} {uc.mem_read(MODE + 0x258, 1)[0]}"
+               f" husks {[uc.mem_read(husks + 4 + 0x40 * i + 0x3C, 1)[0] for i in range(2)]}\n")
+
+
+def root_off():
+    """Nothing is put into the scene from here on: neither side has textures. A widget's own values are as they would be."""
+    call(0x1AF714, root(), 0)
+
+
+def menu_steps(count, seconds, animates):
+    """Steps of the main menu alone, not of its parts, each with all it keeps. animates: the models behind it are to move at once."""
+    menu = word(word(MODE + 0x5C) + 8)
+    for _ in range(count):
+        if animates:
+            put(menu + 0x1310, 0)
+        call(word(word(menu) + 0x28), menu, floats=struct.unpack("<I", struct.pack("<f", seconds)))
+        said = " ".join(f"{word(menu + o):x}" for o in STEP_WORDS) + " " + "".join(str(uc.mem_read(menu + o, 1)[0]) for o in STEP_BYTES)
+        for o in CHANGED_PARTS:
+            part = word(word(menu + o) + 8)
+            said += f" {word(part + 0x58):08x}/{word(part + 0x7C):08x}/{uc.mem_read(part + 0x84, 1)[0]}"
+        name = word(menu + 0xFFC)
+        out.append(f"step {said} '{text_at(word(name)) if animates else ''}'\n")
 
 
 # Where the main menu keeps its parts, in the order of our class; its buttons, of which 0xD78 on are the gallery's and the message's.
@@ -362,7 +426,7 @@ def tree(at=None, depth=0):
 
 
 COMMANDS = {"new": sc.new, "file": sc.file, "run": sc.run, "start": start, "delete": delete, "language": language, "tree": tree, "sprite": sprite,
-            "container": container, "find": find, "main": main_menu, "parts": parts, "quarter": quarter, "event": event, "traced": add_traced, "send": send,
+            "container": container, "find": find, "main": main_menu, "enter": enter_mode, "root_off": root_off, "steps": menu_steps, "parts": parts, "quarter": quarter, "event": event, "traced": add_traced, "send": send,
             "focusable": focusable, "focus": focus, "directional": directional, "pad": pad, "answers": answers,
             "touchable": touchable, "touch": touch}
 
@@ -573,18 +637,14 @@ def of_the_dump():
     sys.path.insert(0, str(ROOT / "tools"))
     import packs
     rom, wanted = packs.RomFs(os.environ["MSR_DUMP"]), {}
-    yield ("new",)
     for path in rom.files:
         if path.endswith(".pkg"):
             data = rom.read(path)
             wanted.update({h: data[start:end] for h, start, end in packs.read_pack(data)})
-    for path in rom.files:
-        if path.startswith("gui/scripts/") and path.endswith(".lc"):
-            yield "file", path, rom.read(path)
-    for path in ("system/scripts/utils.lc", "system/scripts/logiccallbacks.lc"):
-        yield "file", path, rom.read(path) if path in rom.files else wanted[packs.name_hash(path)]
-    yield ("start",)
-    yield ("tree",)
+    scripts = [("file", path, rom.read(path)) for path in rom.files if path.startswith("gui/scripts/") and path.endswith(".lc")]
+    scripts += [("file", path, rom.read(path) if path in rom.files else wanted[packs.name_hash(path)])
+                for path in ("system/scripts/utils.lc", "system/scripts/logiccallbacks.lc")]
+    yield from (("new",), *scripts, ("start",), ("tree",))
     yield "file", "t.lc", b"GUI.GetDisplayObject('[Root]'):AddChild(GUI.CreateCompInstanceEx('MainMenu', 'MainMenuComposition', {}))"
     yield "run", "t.lua"
     yield ("tree",)
@@ -603,6 +663,16 @@ def of_the_dump():
             yield "quarter", number, state
         yield ("parts",)
         yield ("tree",)
+    yield from (("new",), *scripts, ("start",), ("root_off",))   # with all of the test's heap
+    # The mode as it is entered, and the menu's steps: 11, then 12, whose label pulses once in 47 steps. The menu's own step
+    # doesn't go by the time it is given.
+    for previous, after_credits, steps in ("", 0, 200), ("INGAME", 0, 80), ("CREDITS", 0, 5), ("CREDITS", 1, 5):
+        yield "enter", previous, after_credits
+        yield ("tree",)
+        for count in (4, 1, 1, 14, steps - 20) if steps > 20 else (steps,):   # looked at whole as the state changes
+            yield "steps", count, 0.0625, 0
+            yield ("tree",)
+    yield "steps", 12, 0.03125, 1
 
 
 def main():

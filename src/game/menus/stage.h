@@ -25,6 +25,7 @@ struct MenuStage {
 
     void set_up(const StringId& name, int32_t number);   // @ 0x0013AB78
     void set_on(bool on);                          // @ 0x00127278
+    void show();                                   // its camera shows its pass. @ 0x0016B5DC
 
     StringId m_name;                               // +0x00
     int32_t m_number = 0;                          // +0x04

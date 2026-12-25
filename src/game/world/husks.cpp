@@ -29,4 +29,9 @@ void add_husk(const script::Properties& fields) {
     take(fields, "sHusk", &husk.name);
 }
 
+
+void clear_husk_flags() {
+    for (Husk& husk : g_husks) husk.m3C = false;
+}
+
 }  // namespace msr::game

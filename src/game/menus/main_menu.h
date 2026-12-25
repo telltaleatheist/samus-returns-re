@@ -5,6 +5,7 @@
 
 #include "game/base/list.h"
 #include "game/base/string.h"
+#include "game/base/string_id.h"
 #include "game/menus/display_container.h"
 #include "game/menus/menu_parts.h"
 
@@ -104,7 +105,7 @@ struct GalleryQuarter {
     float mF4 = 0;                                        // +0xF4
 };
 
-// A member function of the menu that isn't ported, by its address in the original. Nothing happens where it would be called.
+// A member function of the menu, by its address in the original. CLowerScreenMenu::call_function has those that are ported.
 using MenuFunction = uint32_t;
 
 // What is done while the menu is in a state. These are the common ones: 18 of the 50 states have no others.
@@ -136,14 +137,15 @@ class MenuEventHandler : public EventHandler {
  public:
     static constexpr uint32_t k3dsSize = 0x10;
     MenuEventHandler(CLowerScreenMenu& menu, MenuFunction function) : m_function(function), m_menu(menu) {}
-    void handle(WidgetEvent& event) override;   // @ 0x006AD01C, in main_menu_calls.cpp
+    void handle(WidgetEvent& event) override;   // @ 0x006AD01C; none of those functions is ported, so it goes to the log
 
     const MenuFunction m_function;   // +0x04
     CLowerScreenMenu& m_menu;        // +0x0C
 };
 
-// The widget everything else of it is in. vtable 0x006E5248. The step (0x004E3B60) and what answers buttons and touches aren't
-// ported. The constructor (0x004E437C) sets the members to nothing; those that no ported code uses aren't here yet.
+// The widget everything else of it is in. vtable 0x006E5248. What answers buttons and touches isn't ported.
+// The constructor (0x004E437C) sets the members to nothing; those that no ported code uses aren't here yet. A member that is
+// named after its place is one that nothing ported reads.
 class CLowerScreenMenu : public CDisplayObjectContainer {
  public:
     static constexpr uint32_t k3dsSize = 0x1314;
@@ -156,9 +158,28 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     void on_start() override;                             // @ 0x004B2FA0, in main_menu_parts.cpp
     void on_entered(const WidgetEvent& event) override;   // @ 0x004E4194, switches its script's widget on
     void on_left(const WidgetEvent& event) override;      // @ 0x004A947C, and off
+    void step(float seconds) override;                    // @ 0x004E3B60
+
+    // Puts every member at its value for the start and enters the first state. @ 0x004A92A0
+    void begin();
+    // Goes to a state, at once or by way of what both states do while it changes. @ 0x004E40A0
+    void go_to_state(int32_t state, bool a145, bool at_once);
 
     static constexpr int32_t kFromAMode = -1, kFromNone = -2;
     int32_t m_came_from = 0;      // +0x134, one of the two above; not set by the constructor
+    int32_t m_state = 0;          // +0x138, a number in m_states
+    int32_t m_state_before = 0;   // +0x13C
+    int32_t m_next_state = 0;     // +0x140
+    bool m_is_changing = false;   // +0x144, from one state to the next
+    bool m145 = false;            // +0x145, which of a state's two functions for a change is called
+    bool m_is_leaving = false;    // +0x146, the old state isn't left yet
+    float m_change_seconds = 0;   // +0x148
+    int32_t m_change_wait = 0;    // +0x14C, 2: the old state is done, 1: the next step enters the new one
+    int32_t m_kept_input = 0;     // +0x150, a button or touch that came during a change (0x004C8994), 0 for none
+    bool m155 = false;            // +0x155
+    bool m157 = false;            // +0x157
+    bool m158 = false;            // +0x158
+    bool m159 = false;            // +0x159
     PartRef<CDisplayObjectContainer> m_composition;            // +0x15C, the widget its script makes, with all the parts
     PartRef<CDisplayObjectContainer> m_top;                    // +0x160
     PartRef<CDisplayObjectContainer> m_top_info;               // +0x164
@@ -246,10 +267,46 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     PartRef<CLabel> m_pop_up_message;                          // +0xEAC
     MenuButton m_pop_up_accept;                                // +0xEB0
     PartRef<CDisplayObject> m_amiibo_reader;                   // +0xF48
+    int32_t mF50 = 0;                                          // +0xF50
+    float m_state_seconds = 0;                                 // +0xF54, each state counts its own
+    bool m_pulse_rises = false;                                // +0xF58, the title's label is on its way from faint to full
+    float mF5C = 0;                                            // +0xF5C
+    float mF60 = 0;                                            // +0xF60
+    int32_t mF64 = 0;                                          // +0xF64
+    int32_t mF68 = 0;                                          // +0xF68
+    int32_t mF6C = 0;                                          // +0xF6C
+    int32_t mF70 = 0;                                          // +0xF70
+    int32_t mF74 = 0;                                          // +0xF74
+    int32_t mF78 = 0;                                          // +0xF78
+    int32_t mF7C = 0;                                          // +0xF7C
+    bool mF80 = false;                                         // +0xF80
+    int32_t mF84 = 0;                                          // +0xF84
+    int32_t mF88 = 0;                                          // +0xF88
+    float mF8C = 0;                                            // +0xF8C
+    float mF90 = 0;                                            // +0xF90
+    bool mF9D = false;                                         // +0xF9D
+    int32_t m_message = 0;                                     // +0xFA0, the one of m_messages that state 29 shows
+    int32_t mFA4 = 0;                                          // +0xFA4
+    int32_t mFA8 = 0;                                          // +0xFA8
+    bool mFAC = false;                                         // +0xFAC
+    bool mFAD = false;                                         // +0xFAD
+    bool mFAE = false;                                         // +0xFAE
+    // Of what is taken for the amiibo reader (main_menu_calls.h); not checked.
+    bool m_reader_starts = false;                              // +0xFB8, once m_reader_seconds are over
+    bool m_reader_ends = false;                                // +0xFB9
+    bool m_reader_stops = false;                               // +0xFBA
+    float m_reader_seconds = 0;                                // +0xFBC
+    bool m_is_program_start = false;                           // +0xFC0, the title comes out of the black for the first time
+    bool mFC1 = false;                                         // +0xFC1
+    bool mFC2 = false;                                         // +0xFC2
+    int32_t mFC4 = 0;                                          // +0xFC4
+    float mFC8 = 0;                                            // +0xFC8
     List<MenuState> m_states;                                  // +0xFCC
     List<FileSlot> m_slots;                                    // +0xFE4
+    StringId m_animation;                                      // +0xFFC, what the models behind the menu did last
     std::array<MenuMessage, 24> m_messages;                    // +0x1000
     std::array<resource::Resource*, 3> m_textures{};           // +0x1300, held while the menu is there
+    float m_animation_seconds = 0;                             // +0x1310, until they move again
 
  private:
     // The parts of on_start, by the places on the screen.
@@ -271,6 +328,19 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     void make_messages();
     void add_touch_handlers();
     void list_states();
+    // In main_menu_step.cpp: calls a function of a state, or tells the log that it isn't ported.
+    void call_function(MenuFunction function, float seconds);
+    void enter_next_state();
+    void end_change();                                    // @ 0x004C8994
+    void step_state(float seconds);
+    void step_amiibo_reader(float seconds);
+    void step_models(float seconds);
+    // The states' own, in main_menu_title.cpp.
+    void enter_start();
+    void step_start(float seconds);
+    void enter_title();
+    void step_title(float seconds);
+    void change_title(float seconds);
 };
 
 // Makes the main menu under the menus' root and keeps it in `menu`, in place of the one that is there. `previous`: the mode
@@ -278,8 +348,5 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
 void make_main_menu(ObjectRef& menu, const String& previous);
 // Deletes it and forgets its scripts. @ 0x002AEE3C
 void take_away_main_menu(ObjectRef& menu);
-
-// Not ported, in main_menu_calls.cpp: puts every member at its value for the start and goes to the first state. 0x004A92A0
-void begin_main_menu(CLowerScreenMenu& menu);
 
 }  // namespace msr::game

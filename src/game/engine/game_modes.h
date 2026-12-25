@@ -6,6 +6,7 @@
 
 #include "game/base/string.h"
 #include "game/base/string_id.h"
+#include "game/reflection/class.h"
 
 namespace msr::game {
 
@@ -93,7 +94,10 @@ class MainMenuMode : public GameMode {
     String m20{"gui/scripts/msemenu_start.lua"};        // +0x20
     String m34{""};                                     // +0x34
     String m48;                                         // +0x48
-    // +0x5C not kept, 512 bytes: a counted pointer, three slots' blackboards (0x13389C), and a byte at +0x258, 0x11EE84
+    ObjectRef m_menu;                                   // +0x5C, a CLowerScreenMenu
+    // +0x60 not kept, 492 bytes: three slots' blackboards (0x13389C), 0x11EE84
+    int32_t m24C[3] = {-1, -1, -1};                     // +0x24C
+    bool m258 = false;                                  // +0x258
 };
 
 // vtable 0x006CE7F8
@@ -180,7 +184,9 @@ class CreditsMode : public GameMode {
     bool toggle_pause() override;                       // @ 0x0025DDC4, no
     void on_start() override;                           // @ 0x0025E790
     void v44() override;                                // @ 0x00261AE0
-    // +0x20 not kept, 332 bytes: the names that scroll by and the pictures, 0x115D14
+    // +0x20 not kept, 189 bytes: the names that scroll by and the pictures, 0x115D14
+    bool mDD = false;                                   // +0xDD, coming from the credits the main menu is only made anew if it is on
+    // +0xDE not kept, 142 bytes: more of the same
 };
 
 // vtable 0x006CE8D0

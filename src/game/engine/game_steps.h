@@ -84,6 +84,16 @@ void show_displaced_time(bool shown);          // 0x00403E9C on that component, 
 void close_debug_menu();                       // 0x001A4D30, then 0x004563F4 with 1
 void tell_renderer_speed_is_kept();            // the renderer's +0x20C, set to 1 at 0x0026BEE0
 
+// Entering the main menu, and asking for a scenario. docs/menus.md, "What the title still misses".
+void call_39AEC4();                            // 0x0039AEC4 with 0: a shader's number, on the object at 0x0076F2A0 (made by 0x00122E90)
+void call_51D388();                            // 0x0051D388 with 5 and 1, on the sound player
+void read_profile();                           // 0x0026E958
+void read_save_summaries();                    // 0x0026FAA8
+void make_main_camera();                       // 0x0026C724 with "MainCamera"
+// 0x001AE62C and 0x0018F934: the lower screen's menu (+0x17FC) is given m_board; what for isn't checked. Then m_board is locked
+// (its +0x7C) until 0x0013081C, in the loading of the scenario, opens it again.
+void keep_before_scenario();
+
 // In graphics/frame_drawing.cpp, with the drawing's one object: the scene's first pass, which has the world.
 void let_world_move(bool moves);               // @ 0x0019B2E4 with pass 0: whether its objects step. They are drawn either way
 void step_world(float delta);                  // @ 0x00591684 with pass 0

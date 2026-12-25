@@ -9,7 +9,7 @@ from harness.names import Names
 
 BOARDS = ["src/game/engine/blackboard.cpp", "src/game/base/named_values.cpp", "src/game/base/memory_stream.cpp", "src/game/base/list.cpp"]
 SOURCES = ["src/game/engine/easing.cpp", "src/game/engine/game_modes.cpp", "src/game/engine/game_object.cpp",
-           "src/game/base/string.cpp", *BOARDS,
+           "src/game/base/string.cpp", "src/game/reflection/class.cpp", *BOARDS,
            "tests/engine/game_object_input.cpp"]
 
 # --- the original's side: the objects that ours has no part of, one to 0x1000 bytes ---

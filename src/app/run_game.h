@@ -11,6 +11,7 @@ namespace msr {
 struct RunResult {
     uint32_t frames;
     float game_seconds;   // the game clock's total
+    int menu_state = 0;   // the main menu's, 0 without one
 };
 
 // Runs the main loop for `frames` frames (0: until the player closes it), at the speed the game runs, on the calling thread, which

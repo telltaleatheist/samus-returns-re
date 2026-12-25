@@ -21,5 +21,7 @@ struct Husk {
 
 extern std::vector<Husk> g_husks;
 void add_husk(const script::Properties& fields);   // @ 0x00335D80
+// Takes the flag of each one back. @ 0x00163BF4, without what it does to the entity at the list's +0x984, which nothing sets here
+void clear_husk_flags();
 
 }  // namespace msr::game

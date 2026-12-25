@@ -9,6 +9,7 @@ namespace msr::script {
 struct Report {
     enum Kind {
         kNotPorted,        // a script called a native function we don't have; told once for each
+        kMenuNotPorted,    // the main menu came to a function of its own that we don't have; the name is its address
         kLoadFailed,       // a script can't be read, or its own code stopped with an error
         kCallFailed,       // a function of a script stopped with an error
         kBadArguments,     // a delayed call or an object's function was given values it can't take, and isn't made

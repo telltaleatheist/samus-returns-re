@@ -1,9 +1,13 @@
-// What the main menu calls that isn't ported yet. Each does nothing, and moves to its own file when it is.
-#include "game/menus/main_menu.h"
+#include "game/menus/main_menu_calls.h"
 
 namespace msr::game {
 
-void begin_main_menu(CLowerScreenMenu&) {}
-void MenuEventHandler::handle(WidgetEvent&) {}
+void fill_gallery_numbers(CLowerScreenMenu&) {}
+void choose_menu_music() {}
+void show_menu_from_outside() {}
+void animate_model(const char*, const StringId&) {}
+bool reader_rests() { return true; }
+void step_reader(float) {}
+void stop_reader() {}
 
 }  // namespace msr::game

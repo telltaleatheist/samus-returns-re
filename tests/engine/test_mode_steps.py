@@ -10,7 +10,8 @@ from harness.names import Names
 
 UPDATE, MADE = 0x3E0F28, 0x07610800
 SAVED = ["sp", *(f"r{i}" for i in range(4, 12)), *(f"d{i}" for i in range(8, 16))]
-SOURCES = ["src/game/engine/mode_steps.cpp", "src/game/engine/game_modes.cpp", "src/game/base/string.cpp", *BOARDS]
+SOURCES = ["src/game/engine/mode_steps.cpp", "src/game/engine/game_modes.cpp", "src/game/base/string.cpp",
+           "src/game/reflection/class.cpp", *BOARDS]
 
 
 def begin(calls, case):
@@ -53,6 +54,7 @@ bool free_camera_has_controls() { return false; }
 void skip_cutscene() {}
 bool cutscene_is_playing() { return false; }
 void call_59CD00() {}
+void MainMenuMode::enter(const String&) {}                       // in a file of its own, tests/script/menu_scripts.py
 void IngameMenuMode::step(float) {}                              // in a file of their own, test_menu_modes.py
 void IngameMenuMode::enter(const String&) {}
 void IngameMenuMode::leave(const String&) {}

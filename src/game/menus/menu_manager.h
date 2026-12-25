@@ -44,6 +44,8 @@ class MenuManager {
     // Steps the widgets on the list, those behind first, until none asks for it any more. One that needs it again, or that has
     // an effect going, stays for the next step.
     void redraw(float seconds);                            // @ 0x0013A11C
+    // Brings the root up to date at once, or with `anew` every widget.
+    void bring_up_to_date(bool anew);                      // @ 0x00449BE8
     void take_off_redraw_list(CDisplayObject& widget);     // @ 0x0014F300, from the list being filled if it is there
     // The next step leaves out the input that has come.
     void drop_input();                                     // @ 0x00449AE0

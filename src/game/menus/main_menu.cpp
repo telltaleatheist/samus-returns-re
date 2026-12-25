@@ -61,7 +61,7 @@ void make_main_menu(ObjectRef& menu, const String& previous) {
     start_widget(*made, StringId("MainMenuRoot"), &values);
     menu = ObjectRef(made);
     made->m_came_from = *previous.c_str() ? CLowerScreenMenu::kFromAMode : CLowerScreenMenu::kFromNone;
-    begin_main_menu(*made);
+    made->begin();
     made->set_stage(1);
     made->set_enabled(true);
     g_menus->m_root->add_first(*made);

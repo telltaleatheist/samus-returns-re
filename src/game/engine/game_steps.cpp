@@ -70,5 +70,11 @@ bool time_is_displaced() { return false; }
 void show_displaced_time(bool) {}
 void close_debug_menu() {}
 void tell_renderer_speed_is_kept() {}
+void call_39AEC4() {}
+void call_51D388() {}
+void read_profile() {}
+void read_save_summaries() {}
+void make_main_camera() {}
+void keep_before_scenario() {}
 
 }  // namespace msr::game

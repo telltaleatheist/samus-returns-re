@@ -204,6 +204,8 @@ int main(int argc, char** argv) {
         char seconds[32];
         std::snprintf(seconds, sizeof seconds, "%.3f", static_cast<double>(ran.game_seconds));
         say(stdout, {"app.frames_done", {{"frames", std::to_string(ran.frames)}, {"seconds", seconds}}});
+        if (ran.menu_state)
+            say(stdout, {"app.main_menu", {{"state", std::to_string(ran.menu_state)}}});
         if (window) {
             const msr::gfx::SettingsRenderer& drawn = window->renderer();
             say(stdout, {"app.drawn", {{"drawn", std::to_string(drawn.drawn())}, {"refused", std::to_string(drawn.refused())}}});

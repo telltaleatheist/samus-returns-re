@@ -20,6 +20,7 @@
 #include "game/input/prompt.h"
 #include "game/lua/script_garbage.h"
 #include "game/lua/lua_state.h"
+#include "game/menus/main_menu.h"
 #include "game/menus/menu_manager.h"
 #include "game/resource/resource_manager.h"
 #include "game/script/delayed_calls.h"
@@ -108,6 +109,9 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Registry& files, gfx::
         if (pacer.steps_taken() == frames)
             request_close();
     });
+    const auto* const main_menu = static_cast<const game::MainMenuMode*>(object->find_mode(String("MAINMENU")));
+    const auto* const menu = main_menu ? static_cast<const game::CLowerScreenMenu*>(main_menu->m_menu.get()) : nullptr;
+    const int menu_state = menu ? menu->m_state : 0;
     object->m_unload = 9;   // the end of the program (0x001091EC)
     game::unload_all(object->m_unload);
     object->end();
@@ -133,7 +137,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Registry& files, gfx::
     game::g_renderer = nullptr;
     lua_close(lua::g_state);
     lua::g_state = nullptr;
-    return {static_cast<uint32_t>(pacer.steps_taken()), clock.m_total};
+    return {static_cast<uint32_t>(pacer.steps_taken()), clock.m_total, menu_state};
 }
 
 }  // namespace msr
