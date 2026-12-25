@@ -229,6 +229,7 @@ add_library(msr_game STATIC
   src/game/collision/boxes.cpp
   src/game/collision/collider.cpp
   src/game/collision/shape.cpp
+  src/game/world/actor_actions.cpp
   src/game/world/actor_class.cpp
   src/game/world/actor_class_parts.cpp
   src/game/collision/space.cpp

@@ -2,7 +2,7 @@
 """The actor files, as ours finds and reads them (src/game/world/actor_classes.h) and as the original does (0x18451C), from a made-up
 cartridge: every number, every part with what it is told and its settings, and how many use the file.
 
-The original reads up to the file's groups; what a part loads once it is read, and the groups, are left out. Of a part whose class
+What a part or an action loads is left out: of an animation the name and who is asked for it are compared. Of a part whose class
 isn't ported, the bytes that ours keeps are compared with those the original goes through there.
 
 Without an argument: drawn files, and damaged ones, which only ours is given. With "real": every actor file of the player's dump. Run by
@@ -27,7 +27,7 @@ PORTED = ["CCharClassComponent", "CCharClassModelUpdaterComponent", "CCharClassA
           "CCharClassMenuAnimationChangeComponent"]
 PLAIN = ["CAudioComponent", "CInputComponent", "CGammaElectricPulse"]
 BY_ANCESTOR = ["CGlowflyAnimationComponent", "CTsumuriAcidDroolCollision"]
-places, records, components, without_fields, initializers = {}, {}, [], [], []
+animations, places, records, components, without_fields, initializers = {}, {}, {}, [], [], []
 
 
 # --- the original's side -----------------------------------------------------------------------------------------------------
@@ -68,6 +68,13 @@ def stream():
     return uc.reg_read(files.arm.UC_ARM_REG_R11)
 
 
+def animation():
+    """Asked for, by an action: which, for which of its names, and whether as a tree."""
+    of, name = uc.reg_read(files.R[0]), word(files.arg(3))
+    animations.setdefault((of, name), f"{text_at(word(name))}={text_at(files.arg(4))},{files.arg(5)}")
+
+
+uc.hook_add(UC_HOOK_CODE, lambda *_: animation(), begin=0x209DBC, end=0x209DBC)
 files.CALLED[0x107824] = lambda: files.arg(0)   # the C++ library, made ready
 
 
@@ -86,11 +93,11 @@ def go_on(at):
     return lambda *_: uc.reg_write(files.PC, at)
 
 
-for address, action in ((0x1E2214, before_settings), (0x1E2218, after_settings), (0x1C4D48, go_on(0x1C5338)),   # the groups;
+for address, action in ((0x1E2214, before_settings), (0x1E2218, after_settings), 
                         (0x4492DC, go_on(0x449474)), (0x393B08, go_on(0x3953AC))):   # a model's animation, an effect
     uc.hook_add(UC_HOOK_CODE, action, begin=address, end=address)
-# A lock; the scripts' memory; what a billboard's animations are made into.
-for address in (0x107824, 0x18BAAC, 0x15C2D4, 0x189320, 0x14D830, 0x13662C):
+# A lock; the scripts' memory; what animations are made into, or asked of.
+for address in (0x107824, 0x18BAAC, 0x15C2D4, 0x189320, 0x14D830, 0x13662C, 0x20F20C, 0x216B6C, 0x212B64, 0x19B1B4):
     files.CALLED.setdefault(address, lambda: 0)
     uc.hook_add(UC_HOOK_CODE, files.at_call, begin=address, end=address)
 
@@ -145,6 +152,60 @@ def show_part(part):
                    f"{bytes_at(one + 0x18)}")
 
 
+def values_at(values):
+    return "".join(f" {word(e):08x}{chr(byte(e + 8))}{word(e + 4)}" for e in range(word(values), word(values) + 0xC * word(values + 4), 0xC)) + f" {bytes_at(values + 0x30)}"
+
+
+def table_at(table):
+    """Each key and where its value is, in the order they were added."""
+    node = word(table + 0x2C)
+    while node:
+        yield name_at(node), node + 4
+        node = word(node + 8)
+
+
+def items(at, size):
+    return range(word(at), word(at) + size * word(at + 4), size)
+
+
+def half(at):
+    return struct.unpack("<h", uc.mem_read(at, 2))[0]
+
+
+def show_calls(at):
+    for one in items(at, 0x20):
+        out.append(f"does {name_at(one)} {byte(one + 0x1C)}" + "".join(f" {signed(word(s))}-{signed(word(s + 4))}{values_at(word(s + 8))}" for s in items(one + 4, 0xC)))
+
+
+def show_action(name, one, inside):
+    numbers = f"{int(word(one) == inside)} {byte(one + 4)} {signed(word(one + 8))} {word(one + 0xC)}{hexed(one + 0x10, 3)} {word(one + 0x1C):08x}"
+    node, shown = word(one + 0x70), ""
+    while node:
+        shown += " " + animations[one, word(node)]
+        node = word(node + 8)
+    out.append(f"action {name} {name_at(one + 0x20)} {name_at(one + 0x24)} {name_at(one + 0x28)} {numbers}{shown}")
+    show_calls(one + 0x2C)
+    frames = [word(at) for at in items(one + 0x98, 4)]
+    for frame, events in enumerate(frames):
+        for event in map(word, items(events, 4) if events else ()):
+            out.append(f"event {frame} of {len(frames)} {word(event + 0xC)} {half(event + 4)} {byte(event + 0x10)}{values_at(word(event + 8))}")
+    for which, at in enumerate((0xB0, 0xC8, 0xE0)):
+        for note in items(one + at, 0xC):
+            out.append(f"note {which} {half(note + 4)}{values_at(word(note + 8))}")
+
+
+def show_group(name, group):
+    out.append(f"group {name} {name_at(group + 0x30)}")
+    show_calls(group + 0x34)
+    for key, at in table_at(group):
+        one = word(at)
+        out.append(f"set {key} {name_at(one + 0x54)} {int(word(one + 0x58) == group)}")
+        node = word(one + 0x2C)
+        while node:   # with the action in it
+            show_action(name_at(node), node + 4, one)
+            node = word(node + 0xFC)
+
+
 def show(name, one):
     out.append(f"actor {name} {name_at(one + 0x38)} {text_at(word(one + 0x3C))} {word(one + 0x50)} {byte(one + 0xE4)}{hexed(one + 0xE8, 9)} "
                f"{signed(word(one + 0x10C))} {signed(word(one + 0x110))} {byte(one + 0x114)} {byte(one + 0x115)} {byte(one + 0x116)} {word(one + 0x118)} "
@@ -153,6 +214,12 @@ def show(name, one):
     while link:
         show_part(word(link))
         link = word(link + 4)
+    for key, at in table_at(one + 0x54):
+        show_group(key, word(at))
+    link, sounds = word(one + 0x28), "sounds"
+    while link:
+        sounds, link = f"{sounds} {name_at(link)}", word(link + 4)
+    out.append(sounds)
 
 
 def actors():
@@ -246,7 +313,37 @@ class Draw:
         def names(of):
             return struct.pack("<i", len(of)) + b"".join(n.encode() + b"\0" for n in of)
         return b"MSAD\1\0\x2c\0" + self.rows("ss" + "bfffffffffbiibbb") + self.rng.choice((b"\0", b"Enemies\0", b"enemies\0")) + self.number("b") + names(needs) + \
-            names([self.text(5)[:-1].decode() for _ in range(self.rng.randrange(3))]) + self.counted(self.part, 5)
+            names([self.text(5)[:-1].decode() for _ in range(self.rng.randrange(3))]) + self.counted(self.part, 5) + self.groups() + \
+            self.rng.choice((b"", self.counted(lambda: self.rows("sb"), 4)))
+
+    def does(self, frames):
+        count, start = self.rng.choice((0, 1, 1, 2)), self.rng.randrange(9)
+        spans = [struct.pack("<2i", start, start + self.rng.choice((frames, 5))) + self.values() for _ in range(count)]
+        return struct.pack("<I", count) + self.text() + b"".join(spans)
+
+    def action(self):
+        rng, frames = self.rng, self.rng.choice((0, 7, 30, 500))
+        does, animations, events, *notes = (rng.randrange(4) for _ in range(6))
+        head = struct.pack("<H6B", frames, does, animations, events, *notes)
+        name = rng.choice((b"walk\0", b"run\0", self.text()))
+        numbers = struct.pack("<Ii2f", rng.getrandbits(8), rng.randrange(-5, 5000), rng.random(), -1.0)
+        body = b"".join(self.does(frames) for _ in range(does))
+        body += b"".join(struct.pack("<2i", rng.choice((0, rng.randrange(frames + 12))), rng.randrange(-9, 70000)) + self.number("b") + self.values() for _ in range(events))
+        body += b"".join(struct.pack("<i", rng.randrange(-9, 70000)) + self.values() for _ in range(sum(notes)))
+        body += b"".join(rng.choice((b"Default\0", b"up\0", self.text())) + self.text() for _ in range(animations))
+        return head + name + self.text() + rng.choice((b"\0", b"relax\0")) + numbers + body
+
+    def groups(self):
+        """One name twice adds to the group, but then only without calls and with no more actions for a set that is
+        there: the original frees the first calls' arguments, and has room for the first actions alone."""
+        twice, names = self.rng.random() < 0.3, self.rng.sample((b"FullBody\0", b"Top\0", b"Bottom\0"), 3)
+        groups = [b"one\0" + bytes(4) + self.sets(names[:1]), b"one\0" + bytes(4) + self.sets(names[1:], names[:1])] if twice else [
+            name + self.counted(lambda: self.does(0)) + self.sets(names[:self.rng.randrange(4)]) for name in (b"one\0", b"two\0")[:self.rng.randrange(3)]]
+        return struct.pack("<I", len(groups)) + b"".join(groups)
+
+    def sets(self, names, empty=()):
+        return struct.pack("<I", len(names) + len(empty)) + b"".join(name + self.counted(self.action, self.rng.choice((3, 9))) for name in names) + b"".join(
+            name + bytes(4) for name in empty)
 
 
 FOLDERS = ["weapons", "characters", "props", "logic", "items", "spawnpoints", "events", "swarms"]
@@ -262,8 +359,8 @@ def a_run(rng, draw):
     for i, name in enumerate(every):
         for folder in rng.sample(FOLDERS, rng.choice((0, 1, 1, 1, 2))):
             needs = rng.sample(every[i + 1:], min(rng.choice((0, 0, 1, 2)), len(every) - i - 1))
-            paths[path_of(folder, name)] = draw.actor(needs) + bytes(4)   # and no groups
-    paths["elsewhere/one.bmsad"] = draw.actor([]) + bytes(4)
+            paths[path_of(folder, name)] = draw.actor(needs)
+    paths["elsewhere/one.bmsad"] = draw.actor([])
     yield from (("file", name, data.hex()) for name, data in paths.items())
     yield from (("name", name) for name in (*every, "one"))
     yield ("boot",)
@@ -280,9 +377,9 @@ def of_the_dump():
             pack = rom.read(path)
             seen.update({name: pack[start:end] for name, start, end in packs.read_pack(pack) if pack[start:start + 4] == b"MSAD"})
     every = list(seen.values())
-    for first in range(0, len(every), 200):   # the original has room for 256
-        yield [("file", f"actors/{i}.bmsad", data.hex()) for i, data in enumerate(every[first:first + 200])] + [("boot",)] + [
-            ("use", f"actor{i}", f"actors/{i}.bmsad") for i in range(len(every[first:first + 200]))]
+    for first in range(0, len(every), 50):   # the original has room for 256, the test's memory for fewer
+        yield [("file", f"actors/{i}.bmsad", data.hex()) for i, data in enumerate(every[first:first + 50])] + [("boot",)] + [
+            ("use", f"actor{i}", f"actors/{i}.bmsad") for i in range(len(every[first:first + 50]))]
 
 
 def damaged(rng, data):
@@ -301,12 +398,15 @@ def main():
     lines, wanted_lines, spoiled = [], [], 0 if real else 300
     for run in of_the_dump() if real else (a_run(rng, draw) for _ in range(6)):
         files.new()
+        animations.clear()
         for command in run:
             out.clear()
             if command[0] == "file":
                 files.cartridge["rom:/" + command[1]] = "whole", bytes.fromhex(command[2])
             elif command[0] == "boot":
                 files.boot()
+                put(0x76F360, files.allocate(0x400))   # the scene, asked for the store of animations
+                uc.mem_write(word(0x76F360), bytes(0x400))
                 register()
             else:
                 {"name": files.names.append, "use": use}[command[0]](*command[1:])
@@ -330,7 +430,7 @@ def main():
         raise SystemExit(f"{refused} of {spoiled} damaged files refused")
     parts = [line.split(" ") for line in ours if line.startswith("part ")]
     unported = sum(part[5] not in PORTED for part in parts)
-    print(f"{sum(line.startswith('actor ') for line in ours)} actors shown with {len(parts)} parts as the original has them; of {unported} parts the settings are kept as "
+    print(f"{sum(line.startswith('actor ') for line in ours)} actors shown with {len(parts)} parts and {sum(line.startswith('action ') for line in ours)} actions as the original has them; of {unported} parts the settings are kept as "
           f"the file has them" + ("" if real else f"; {refused} of {spoiled} damaged files refused"))
 
 

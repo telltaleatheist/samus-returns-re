@@ -13,6 +13,7 @@
 #include "game/base/string_id.h"
 #include "game/data/pack_files.h"
 #include "game/reflection/class.h"
+#include "game/world/actor_actions.h"
 
 namespace msr::data { class FileReader; }
 
@@ -75,15 +76,16 @@ class CCharClass : public CTypedObject {
     const CClass* get_class() const override { return &s_class; }
 
     CCharClass() = default;                                // @ 0x00248FD0
-    // Reads the file up to its groups (docs/actor-files.md). FIX (A): false for a damaged file. @ 0x001C471C
+    ~CCharClass() override;
+    // Reads the whole file (docs/actor-files.md). FIX (A): false for a damaged file. @ 0x001C471C
     bool read(data::Bytes file);
 
     std::vector<std::unique_ptr<CCharClassComponent>> parts;   // +0x08, a chain in the original
-    // +0x20 not kept, 24 bytes: a chain of the names at the file's end; docs/actor-files.md
+    std::vector<StringId> sounds;                              // +0x20, a chain in the original; their files (.wav)
     StringId name;                     // +0x38
     String model;                      // +0x3C
     int32_t users = 0;                 // +0x50
-    // +0x54 not kept, 48 bytes: the groups; docs/actor-files.md
+    OrderedTable<StringId, ActionGroup*> groups{11};           // +0x54
     List<StringId> needs;              // +0x84, the actor files read along with it
     List<StringId> m9C;                // +0x9C
     // +0xB4 not kept, 48 bytes: a table by name that the file doesn't fill

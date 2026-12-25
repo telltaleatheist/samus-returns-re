@@ -87,7 +87,7 @@ calls `Scenario.ActivateDefaultCamera`. Most of it runs only with a player, so l
 2. **The actor file, `.bmsad`** (class `CCharClass`), is looked for by name in eight folders in turn: weapons, characters, props, logic, items, spawnpoints, events, swarms (0x1A7B38).
    It is read once and kept in a table at `*0x76F260` (0x1840E4, 0x1A3A38, 0x1C471C, 3,120 bytes). In this order it holds the model's place and size numbers; the list of parts by
    class name, each with its calls, their arguments and its settings; **after all the parts**, the groups of actions, each with calls of its own and timed events (0x1E84B4, 0x1F8800); and
-   last a list of sounds. All up to the groups is ported ([actor-files.md](actor-files.md)).
+   last a list of sounds. All of it is read ([actor-files.md](actor-files.md)).
    The settings go to a class of their own for each kind of part: 104 classes with 653 settings, about 80 KB, of which five classes are ported. The registration that the tunables use
    covers all their kinds ([reflection.md](reflection.md)).
 3. **The entity** (class `CEntity`, 0x1C8 bytes, 0x1E9910) is made by 0x1A8290: one part per name in the file, found through the class registry, given its data (table +0x14)
@@ -158,8 +158,8 @@ The room's script calls four script functions of the game that ours only has the
 
 | | what | left, KB |
 |---|---|---|
-| a | the actor file read: its parts and calls (0x1C471C) | 0 up to its groups: ported ([actor-files.md](actor-files.md)) |
-| b | the rest of the file: its groups with their calls, its actions (0x1F8800) and its list of sounds. All come after the parts, so the parts can be used without them | about 14 |
+| a | the actor file read: its parts and calls (0x1C471C) | 0: ported ([actor-files.md](actor-files.md)) |
+| b | the rest of the file: its groups with their calls, its actions (0x1F8800) and its list of sounds. All come after the parts, so the parts can be used without them | 0: ported, but for loading the animations (0x209DBC, 0.9) |
 | c | the entity and its parts made, placed and told (0x1A8290) | 17.6 |
 | d | in the scenario's lists, groups turned on, found by name, stepped (0x1789EC, 0x19B850) | 10.8 |
 | e | the scenario object (0x158614) | 6.0 |
@@ -228,7 +228,7 @@ crossings and the minimap can come after it.
 | | story | rows | KB | points | waits on | what can be seen when it is done |
 |---|---|---|---|---|---|---|
 | 1 | An actor's file is read: which parts it has and what each is told | a | ported, 13 | 8 | | [actor-files.md](actor-files.md) |
-| 2 | The rest of an actor's file is read: its groups, its actions (which animation, how long, what happens when) and its sounds | b | 14 | 8 | 1 | every file read to its last byte |
+| 2 | The rest of an actor's file is read: its groups, its actions (which animation, how long, what happens when) and its sounds | b | ported, 9.6 | 8 | 1 | [actor-files.md](actor-files.md) |
 | 3 | A thing in the game is made of parts, as its file says | c, the making | 10 | 8 | 1 | a drawn actor file becomes an entity like the original's |
 | 4 | Things have a place, are found by name, and take a step | rest of c, d | 18.4, in two | 8 and 5 | 3 | groups turned on wake their things; parts step in the original's order |
 | 5 | The room object, and the list of actors that stand in it | e, half of f | 12 | 8 | 3 | the title's four actors are made, each in its place |

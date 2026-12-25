@@ -64,6 +64,10 @@ void CCharClassComponent::read_settings(data::FileReader& from) {
 constinit CClass CCharClass::s_class = a_class<CCharClass, CTypedObject>("CCharClass");
 void CCharClass::declare(Declare<CCharClass>&) {}   // @ 0x00248FCC
 
+CCharClass::~CCharClass() {
+    for (auto* node = groups.first(); node; node = node->next) delete node->value;
+}
+
 bool CCharClass::read(data::Bytes file) {
     data::FileReader from(file);
     from.skip(8);   // "MSAD" and the version, which the original doesn't look at
@@ -96,6 +100,20 @@ bool CCharClass::read(data::Bytes file) {
         made->component = component;
         made->read(from);
         parts.push_back(std::move(made));
+    }
+    const auto group_count = from.take<int32_t>();
+    for (int32_t i = 0; i < group_count && from.good(); ++i) {
+        const StringId group(from.text());
+        if (!from.good()) break;
+        if (!groups.find(group)) groups.add(group, new ActionGroup(group));
+        groups.find(group)->value->read(from, name);
+    }
+    if (from.good() && from.left()) {   // only when the caller asks for them, and the only one, 0x001840E4, does
+        const auto sound_count = from.take<int32_t>();
+        for (int32_t i = 0; i < sound_count && from.good(); ++i) {
+            sounds.emplace_back(from.text());
+            from.flag();
+        }
     }
     return from.good();
 }

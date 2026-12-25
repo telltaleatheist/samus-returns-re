@@ -60,6 +60,52 @@ void show_part(const CCharClassComponent& part) {
     }
 }
 
+void show_values(const NamedValues& values) {
+    for (const NamedValues::Entry& entry : values.entries()) std::printf(" %08x%c%u", entry.id, entry.kind, entry.place);
+    std::printf(" ");
+    show_stream(values.values());
+}
+
+void show_calls(const std::deque<ActionCall>& calls) {
+    for (const ActionCall& call : calls) {
+        std::printf("does %s %d", call.name.c_str(), call.whole);
+        for (const auto& span : call.spans) {
+            std::printf(" %d-%d", span.first, span.last);
+            show_values(*span.arguments);
+        }
+        std::printf("\n");
+    }
+}
+
+void show_action(const StringId& name, const Action& action, const ActionSet& set) {
+    std::printf("action %s %s %s %s %d %d %d %u %08x %08x %08x %08x", name.c_str(), action.name.c_str(), action.m24.c_str(), action.actor.c_str(), action.set == &set, action.m04,
+                action.m08, action.frames, bits(action.seconds), bits(action.m14), bits(action.m18), action.flags);
+    for (auto* node = action.animations.first(); node; node = node->next) std::printf(" %s=%s,%d", node->key.c_str(), node->value.file.c_str(), node->value.tree);
+    std::printf("\n");
+    show_calls(action.calls);
+    for (size_t frame = 0; frame < action.events.size(); ++frame)
+        for (const ActionEvent& event : action.events[frame]) {
+            std::printf("event %zu of %zu %u %d %d", frame, action.events.size(), event.frame, event.kind, event.m10);
+            show_values(*event.arguments);
+            std::printf("\n");
+        }
+    for (int which = 0; which < 3; ++which)
+        for (const ActionNote& note : action.notes[which]) {
+            std::printf("note %d %d", which, note.kind);
+            show_values(*note.arguments);
+            std::printf("\n");
+        }
+}
+
+void show_group(const StringId& name, const ActionGroup& group) {
+    std::printf("group %s %s\n", name.c_str(), group.name.c_str());
+    show_calls(group.calls);
+    for (auto* set = group.sets.first(); set; set = set->next) {
+        std::printf("set %s %s %d\n", set->key.c_str(), set->value->name.c_str(), set->value->group == &group);
+        for (auto* node = set->value->actions.first(); node; node = node->next) show_action(node->key, *node->value, *set->value);
+    }
+}
+
 void show(const std::string& name, const CCharClass& one) {
     std::printf("actor %s %s %s %d", name.c_str(), one.name.c_str(), one.model.c_str(), one.users);
     std::printf(" %d %08x %08x %08x %08x %08x %08x %08x %08x %08x", one.mE4, bits(one.mE8), bits(one.mEC), bits(one.mF0), bits(one.scale), bits(one.mF8),
@@ -70,6 +116,10 @@ void show(const std::string& name, const CCharClass& one) {
     for (const StringId& needed : one.m9C) std::printf(" %s", needed.c_str());
     std::printf("\n");
     for (const auto& part : one.parts) show_part(*part);
+    for (auto* node = one.groups.first(); node; node = node->next) show_group(node->key, *node->value);
+    std::printf("sounds");
+    for (const StringId& sound : one.sounds) std::printf(" %s", sound.c_str());
+    std::printf("\n");
 }
 
 }  // namespace
