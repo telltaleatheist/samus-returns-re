@@ -2097,7 +2097,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00153918	52				graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors			
 0015394C	316	8			graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors	src/game/graphics/shader_list.cpp	shader_files	
 00153A88	28				graphics-engine	weak	related code 0.61, strength 2.2: neighbors, callers			
-00153AA4	120	4			graphics-engine	weak	related code 0.71, strength 1.5: neighbors			
+00153AA4	120	4			graphics-engine	weak	related code 0.71, strength 1.5: neighbors	src/game/graphics/screen_picture.cpp	color_picture_00153AA4	
 00153B1C	124	4			graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors			
 00153B98	604	4			graphics-engine	likely	related code 1.00, strength 3.8: neighbors, callers	src/game/graphics/shader_list.cpp	shader_uses	
 00153DF4	620	8			graphics-engine	likely	related code 1.00, strength 2.5: callers, neighbors			
@@ -2529,9 +2529,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00171F58	292	28			graphics-engine	likely	related code 1.00, strength 2.2: callers, neighbors			
 0017207C	44				graphics-engine	weak	related code 0.80, strength 2.3: neighbors, callers			
 001720A8	768	8			graphics-engine	weak	related code 0.71, strength 1.5: neighbors			
-001723A8	288	8			graphics-engine	likely	related code 0.93, strength 2.6: callers, neighbors			
+001723A8	288	8			graphics-engine	likely	related code 0.93, strength 2.6: callers, neighbors	src/game/graphics/screen_picture.cpp	fill_picture_001723A8	
 001724C8	124				graphics-engine	likely	related code 0.91, strength 2.1: callers, neighbors			
-00172544	704	28			graphics-engine	weak	related code 0.84, strength 3.0: neighbors, shared data			
+00172544	704	28			graphics-engine	weak	related code 0.84, strength 3.0: neighbors, shared data	src/game/graphics/screen_picture.cpp	make_picture_00172544	
 00172804	32	8		1033	graphics-engine	high	file 1033: reads its variable 007C2B74			
 00172824	32	8		1033	graphics-engine	high	file 1033: reads its variable 007C2B74			
 00172844	12	4		1033	graphics-engine	high	file 1033: reads its variable 007C2B68			
@@ -2931,8 +2931,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00190E48	180	4			unknown	none	no evidence			
 00190EFC	288	4			unknown	none	no evidence			
 0019101C	96	4			unknown	none	no evidence			
-0019107C	60	8			unknown	none	no evidence			
-001910B8	60	8			unknown	none	no evidence			
+0019107C	60	8			unknown	none	no evidence	src/game/graphics/screen_picture.cpp	make_picture_00172544	
+001910B8	60	8			unknown	none	no evidence	src/game/graphics/screen_picture.cpp	make_picture_00172544	
 001910F4	32				samus	weak	related code 0.69, strength 2.0: callers			
 00191114	28				sdk	weak	related code 0.66, strength 0.9: callers			
 00191130	32				sdk	weak	related code 0.64, strength 0.9: callers			
@@ -4119,7 +4119,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001DCD5C	272	12			unknown	none	no evidence			
 001DCE6C	476				unknown	none	no evidence	src/game/base/named_values.cpp	set_float_001DCE6C	
 001DD048	936				unknown	none	no evidence			
-001DD3F0	16				graphics-engine	weak	related code 0.60, strength 1.5: callers			001DD400
+001DD3F0	16				graphics-engine	weak	related code 0.60, strength 1.5: callers	src/game/graphics/screen_picture.cpp	place_picture_001DD3F0	001DD400
 001DD400	20				unknown	none	no evidence	src/game/math/matrix.cpp	settle_screen_picture_005DF478 settle_text_005DF5A0	
 001DD414	348				unknown	none	no evidence	src/game/math/matrix.cpp	product_001DD414 settle_screen_picture_005DF478 settle_text_005DF5A0	
 001DD570	1748	20			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lgc.c	lua_scripts lua_suite	
@@ -17818,7 +17818,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005865F0	900	28			unknown	none	no evidence			
 00586974	752	8			unknown	none	no evidence			
 00586C64	12				unknown	none	no evidence			00586C70
-00586C70	344	4			unknown	none	no evidence			
+00586C70	344	4			unknown	none	no evidence	src/game/graphics/screen_picture.cpp	make_picture_00172544	
 00586DC8	120				graphics-engine	weak	related code 1.00, strength 1.7: callers, neighbors			
 00586E40	172	4			gui	weak	related code 0.65, strength 1.4: callers			
 00586EEC	12				gui	weak	related code 0.68, strength 1.5: vtable			

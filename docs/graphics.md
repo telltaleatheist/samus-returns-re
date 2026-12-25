@@ -95,6 +95,7 @@ whole, so the renderer has no halves to put together. The tests that compare wit
 | `vertex_format` | vertices and indices in memory, and what each input of a program reads | 0x764730, 0x7645C8 |
 | `flat_pass` | the steps of a flat pass ("The flat pass" below) | |
 | `flat_items` | a picture over the screen, a sprite and a run of text, drawn ("Pictures and text" below) | |
+| `screen_picture` | a picture over the screen: made from a texture, placed, colored, and its vertices filled | |
 | `draw` | what changed goes to the renderer (0x5497F8), then the draw (0x54B044) | 0x7645C8, 0x764730 |
 
 **What the renderer is told** is `src/platform/gfx/draw_settings.h`: one struct of plain values that holds everything told so far, with a bit for each part that changed since the

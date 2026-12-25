@@ -134,6 +134,7 @@ add_library(msr_game STATIC
   src/game/graphics/quad_buffers.cpp
   src/game/graphics/scene.cpp
   src/game/graphics/scene_steps.cpp
+  src/game/graphics/screen_picture.cpp
   src/game/graphics/shader_file.cpp
   src/game/graphics/texture_pool.cpp
   src/game/graphics/texture_units.cpp

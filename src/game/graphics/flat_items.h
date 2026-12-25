@@ -14,20 +14,26 @@ enum class ShownTo : int32_t { kLeftEye = 0, kRightEye = 1, kBothEyes = 2 };
 
 // What the fades cover a screen with.
 struct ScreenPicture {
+    static constexpr uint32_t k3dsSize = 0x13C;
+    // +0x00 not kept, 20 bytes: its class and its place in a pool
     Matrix m_place;                  // +0x14
     const Texture* m_texture;        // +0x54
     VertexFormat* m_vertices[2];     // +0x58
     uint32_t m_vertices_now;         // +0x60, which of the two
     IndexBuffer* m_indices;          // +0x64
+    // +0x68 not kept, 64 bytes: a matrix that nothing ported reads
+    float m_on_texture[4][2];        // +0xA8, where each corner lies on the texture
     int32_t m_blend_equation;        // +0xC8
     int32_t m_blend_source;          // +0xCC
     int32_t m_blend_target;          // +0xD0
+    // +0xD4 not kept, 4 bytes: a yes or no that nothing ported reads
+    float m_color_given[4];          // +0xD8, m_color before it was rounded
     Matrix m_on_screen;              // +0xE8, m_place for the screen's shape, once m_settled
     ShownTo m_shown_to;              // +0x128, with m_per_eye
     int32_t m_look;                  // +0x12C, one number for the blending and the filter: the same one, the same settings
     int32_t m130;                    // +0x130, 1: the second constant color is 0 while it is drawn
     uint8_t m_color[4];              // +0x134
-    bool m_hidden;                   // +0x138
+    bool m_hidden;                   // +0x138, until its vertices are filled
     bool m_smooth;                   // +0x139
     bool m_settled;                  // +0x13A
     bool m_per_eye;                  // +0x13B, in 3D there is one for each eye; without it, the one for both
