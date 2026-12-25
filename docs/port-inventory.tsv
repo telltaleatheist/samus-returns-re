@@ -2215,7 +2215,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00158D6C	32	4		35	graphics-engine	high	file 35: reads its variable 007716DC			
 00158D8C	172	8			graphics-engine	weak	related code 0.68, strength 1.9: neighbors, callers	src/game/graphics/surroundings.cpp	surroundings_step_00120C4C	
 00158E38	20				unknown	none	no evidence			
-00158E4C	400	12			unknown	none	no evidence			
+00158E4C	400	12			unknown	none	no evidence	src/game/collision/find_contact.cpp	contacts_found contacts_found_in_levels	
 00158FDC	16				unknown	none	no evidence	src/game/graphics/surroundings_drawing.cpp	set_world_fog_color_0013FDD4 set_world_fog_range_0012BB44 world_fog_color_001D9BAC	
 00158FEC	16	4			graphics-engine	weak	related code 0.92, strength 1.9: callers, neighbors	src/game/graphics/item_drawer.cpp	flat_pass_0058F2C4	
 00158FFC	52				unknown	none	no evidence	src/game/graphics/scene_layers.cpp	sees_through_00158FFC pictures_on_stages	
@@ -4473,12 +4473,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001F28F8	32				unknown	none	no evidence			
 001F2918	328	4			unknown	none	no evidence			
 001F2A60	200	4			unknown	none	no evidence			
-001F2B28	924	20			samus	weak	related code 0.67, strength 2.5: callers, neighbors			
+001F2B28	924	20			samus	weak	related code 0.67, strength 2.5: callers, neighbors	src/game/collision/find_contact.cpp	contacts_found contacts_found_in_levels	
 001F2EC4	1080	40		725	samus	high	file 725: reads its variable 0074D578			
 001F32FC	116	8			unknown	none	no evidence			
 001F3370	12	4	returns constant	903	world	high	file 903: reads its variable 0079A818			
 001F337C	260	12			world	likely	related code 0.86, strength 2.4: callers, neighbors			
-001F3480	328	8			world	likely	related code 0.85, strength 2.4: callers, neighbors			
+001F3480	328	8			world	likely	related code 0.85, strength 2.4: callers, neighbors	src/game/collision/find_contact.cpp	contacts_found contacts_found_in_levels	
 001F35C8	496	20			world	weak	related code 0.78, strength 1.9: neighbors, callers			
 001F37B8	716				world	weak	related code 0.70, strength 1.4: callers, neighbors			
 001F3A84	384	4			unknown	none	no evidence	src/game/world/actor_class.cpp PartCall::read	actor_files, actor_files_real	
@@ -4688,7 +4688,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00208544	964	20			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp	shapes_in_space	
 00208908	1160	8			collision	likely	called only by 001FBB34 and what it calls			
 00208D90	100				collision	likely	related code 0.89, strength 3.1: callers, neighbors	src/game/collision/shape.cpp	shape_boxes	
-00208DF4	264				unknown	none	no evidence			
+00208DF4	264				unknown	none	no evidence	src/game/collision/contact.h	contacts_found contacts_found_in_levels	
 00208EFC	188				collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp	shapes_in_space	
 00208FB8	2244	16			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/polygon_tests.cpp	shapes_and_polygons shapes_in_levels	
 0020987C	268	12			graphics-engine	weak	related code 0.65, strength 2.4: callees, callers	src/game/graphics/mesh_drawing.cpp	set_camera_0058A758	
@@ -22841,9 +22841,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006B9088	128				enemies	likely	related code 0.96, strength 5.1: vtable, callers, neighbors			
 006B9108	140	4			enemies	likely	related code 0.90, strength 2.4: callers, shared data, vtable			
 006B9194	44				enemies	weak	related code 0.69, strength 1.0: neighbors			
-006B91C0	416	4			unknown	none	no evidence			
+006B91C0	416	4			unknown	none	no evidence	src/game/collision/find_contact.cpp	contacts_found	
 006B9360	108				unknown	none	no evidence			
-006B93CC	284	12			unknown	none	no evidence			
+006B93CC	284	12			unknown	none	no evidence	src/game/collision/find_contact.cpp	contacts_found contacts_found_in_levels	
 006B94E8	116	8			unknown	none	no evidence			
 006B955C	284	12			unknown	none	no evidence			
 006B9678	204	12			unknown	none	no evidence			
@@ -22854,7 +22854,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006B9B94	228				unknown	none	no evidence			
 006B9C78	228				unknown	none	no evidence			
 006B9D5C	88				unknown	none	no evidence			
-006B9DB4	228				unknown	none	no evidence			
+006B9DB4	228				unknown	none	no evidence	src/game/collision/find_contact.cpp	contacts_found contacts_found_in_levels	
 006B9E98	88				unknown	none	no evidence			
 006B9EF0	88				unknown	none	no evidence			
 006B9F48	228				unknown	none	no evidence			

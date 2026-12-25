@@ -155,7 +155,7 @@ class Both:
         self.send(what, which, a, b, more)
         wanted = self.original.do(what, which, a, b, more)
         if wanted is None:
-            return
+            return None
         ours.stdin.flush()
         length = ours.stdout.read(4)
         if len(length) != 4:
@@ -164,6 +164,7 @@ class Both:
         if got != wanted:
             pair = next(((w, g) for w, g in zip(wanted, got) if w != g), (len(wanted), len(got)))
             raise SystemExit(f"step {self.count} ({what} {which}):\n  the original: {pair[0]!s:.600}\n  ours:         {pair[1]!s:.600}")
+        return wanted
 
 
 def text(name):

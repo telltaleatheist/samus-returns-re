@@ -25,9 +25,9 @@ A level says what things walk on and bump into in `.bmscd`, and where its camera
 Polygons: a count; for each its count of corners, a number (+0x18, close to 0), whether it is closed, the corners (x, y and what the edge that begins there is made of), and the box
 around it. Then the box around all, and a byte that says whether the boxes of the edges follow (0x1919E4): a tree of them, below.
 
-What an edge is made of: 1 almost always, 2 for 607 of 23,318 corners in 17 files, 3 for three and 0 for eight. Samus's movement keeps the number of the edge she is on and of the next one
+What an edge is made of: 1 almost always, 2 for 607 of 23,318 corners in 17 files, 3 for three and 0 for eight. The ball's movement keeps the number of the edge it is on and of the next one
 (0x338B0C, in +0x39C and +0x3A0; 1 on any other shape, 0x33F73C). On 2 and 3 the Spider Ball lets go (0x33D224), and on 2 one of two sounds plays whose names begin with "spiderball_oil_out"
-(0x33D5F4). So 2 is most likely the oil it can't hold on to. Whoever is told of a contact with an edge gets the number too (0x5CE14C). What sets 3 and 0 apart: not checked.
+(0x33D5F4). So 2 is most likely the oil it can't hold on to. Samus can't jump off a wall of it either (0x2C5E70). Whoever is told of a contact with an edge gets the number too (0x5CE14C). What sets 3 and 0 apart: not checked.
 
 ## The layers (0x1B3F1C)
 
@@ -75,7 +75,7 @@ It puts a box around the shape, goes along the tree, and for each collider that 
 list of the first group that is for all the layers asked for (0x1ECC44, 588). The answer is a number: bit 0, something is touched; bit 1, stop looking. Whoever is told
 of a contact answers with the same bits; with nobody to tell, the first contact ends it.
 
-**A line against the space: 0x20B438 (952)**, called by 33 functions, among them Samus's movement (0x3395C4) and the step that moves a thing until it meets something (0x1F2B28, 924, called by 13). It is
+**A line against the space: 0x20B438 (952)**, called by 33 functions, among them the ball's movement (0x3395C4) and the one that finds the ground under a thing (0x1F2B28, 924, called by 13). It is
 built in the same way, with 0x213C50 (536) for the group and 0x2182F0 (512) for one shape.
 
 **Two shapes against each other: 0x1FBB34 (3504)**. It adds the bits of the two kinds and picks a function by the sum. Most of its size is putting the two in order; flag 2 says that they
@@ -141,6 +141,25 @@ What to know about two shapes (`src/game/collision/shape_tests.cpp`):
 - With two polygon shapes in a space, the edge is the asker's, but what it is made of is looked up in the collider's list (0x5CE14C).
 - A pair that isn't ported is named in the log once and counts as not touching.
 
+### Who is told
+
+What the callers want of all the contacts (`src/game/collision/find_contact.h`):
+
+- **The nearest** (table 0x6E75C4, 0x6B93CC): the one closest to a place, and of two as close the first. Two more listeners keep the last one and end the search (table 0x6E759C,
+  0x6B91C0), or keep up to 32 (table 0x6E7674, 0x6B9DB4).
+- **The ground under a thing** (0x1F2B28): nothing is moved step by step. A line goes down from the middle of the thing's box, or from less high if the caller says so, to some way under its lower
+  side, and the nearest contact is the ground if it isn't too steep. "Down" is a direction the caller gives. It hands back the contact and where the thing's place would be for its lower side to be
+  on the ground. So only what is under the middle counts: the sides may reach into a wall or over a ledge, and it is the caller's to look after that.
+- **Two colliders** (0x1F3480): their boxes, then their shapes, with nobody told. The original's function takes Samus's collider as the second (0x1A5654, 0x1EB9FC; not ported).
+- **A wall between two points** (0x158E4C): a line shape against the layer GENERIC, and the answer is whether the count of contacts is **odd**, of 32 at most. With closed walls that says that one of the
+  points is in the rock and the other isn't. Its one caller (0x136B58, something that flies to Samus) switches its mark for being in the rock (+0x7C) by it.
+
+A contact keeps its collider by a handle, which is empty once the collider is gone (0x213F08, 0x208DF4, 0x541FE4). Ours has a plain pointer: whoever keeps a contact from one frame to the next, as
+Samus's movement does, needs a handle first.
+
+**A shape moved along a way** until it meets something (0x5DE638) is a third kind of test beside the line and the shape at rest, with sums of its own for each pair, 22 KB. Whatever walks is held by
+it; [movement.md](movement.md) has the map.
+
 **Ways for creatures to walk** are worked out from the walls while the game runs: 0x53C2AC and what only it calls, most of 0x53B994 to 0x541914 (25 KB) and of 0x5CDD88 to 0x5DE218 (55 KB). It has a
 space of its own. That is a matter of its own, not of testing shapes. Not read closely.
 
@@ -155,7 +174,7 @@ Sizes are of what no earlier story has.
 | 3 | polygons with lines, circles, boxes and polygons, and a point inside: what a wall needs, with lines against lines | 10.5 | written |
 | 4 | capsules with everything, polygons included | 7.5 | 5 |
 | 5 | turned boxes with everything | 10.9 | 8 |
-| 6 | who is told: the nearest contact (0x1E527C, 0x208DF4, 0x541FE4), moving a thing until it meets something (0x1F2B28), two things' colliders (0x1F3480), a line between two points (0x158E4C) | 4.8 at most | 5 |
+| 6 | who is told: the nearest contact (0x6B93CC, 0x6B91C0, 0x6B9DB4), the ground under a thing (0x1F2B28), two things' colliders (0x1F3480), a wall between two points (0x158E4C) | 2.8 | written |
 
 2 needs nothing else. 3 needs 2; 4 and 5 need 2, and 4's polygons need 3; 6 needs 1 and 2. For a Samus who stands on the floor: 1, 2, 3 and 6. Turned boxes can wait the longest: the
 level files have 23.
@@ -172,4 +191,5 @@ spaces' lists, groups and trees are the original's after each step. `lines_in_sp
 kind of shape, many of them exactly at corners, ends and sides, of no length or not a number; every contact told, in its order, is the original's. `lines_in_levels`: 1,500 through the walls of
 five of the cartridge's levels. `shapes_in_space`: 6,000 circles, boxes and lines among others of their kind, with corners, sides and middles put exactly or nearly onto each other, some of
 no size or not a number, with each flag. `shapes_and_polygons`: 6,000 more with polygons among them, of one corner to nine, open and closed, solid and not, with a tree and without; half of them two
-at a time without a space (0x1FBB34). `shapes_in_levels`: 1,000 of the cartridge's circles and boxes in the walls of five of its levels, made solid.
+at a time without a space (0x1FBB34). `shapes_in_levels`: 1,000 of the cartridge's circles and boxes in the walls of five of its levels, made solid. `contacts_found`: what the three listeners keep, the ground under things, pairs
+of colliders and walls between points, 720 of each in drawn spaces, and lines through 31 to 40 things. `contacts_found_in_levels`: 500 each of the last three in the walls of five of its levels.

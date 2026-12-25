@@ -1,5 +1,6 @@
 // Our boxes and spaces, told what to do by tests/collision/space.py: a letter and four numbers for each step, then what the step needs. A step that
 // asks gets a length and a text back, numbers as their bits.
+#include <array>
 #include <cstdio>
 #include <memory>
 #include <string>
@@ -7,6 +8,7 @@
 
 #include "crt/arm_float.h"
 #include "game/base/string.h"
+#include "game/collision/find_contact.h"
 #include "game/collision/shape_tests.h"
 #include "game/engine/blackboard.h"
 #include "game/world/level_shapes.h"
@@ -43,23 +45,29 @@ void say_collider(const Collider& c) {
     say_bounds(c.m_bounds), say(c.m_layers, c.m_number, c.m_space != nullptr, c.m_bounds_are_old), said += "\n";
 }
 
+void say_touch(const Touch& touch) {
+    said += std::string("touched ") + (touch.m_collider ? touch.m_collider->m_name.c_str() : "none");
+    say(touch.m_edge);
+    for (const Vector3& v : {touch.m_contact.m_at, touch.m_contact.m_toward, touch.m_contact.m_normal}) say(v.x, v.y, v.z);
+    say(touch.m_contact.m_share, touch.m_contact.m_says, touch.m_surface), said += "\n";
+}
+
 // Writes down what it is told, and answers as the test says: two bits for each, over and over.
 class Told : public TouchListener, public ShapeListener {
  public:
     explicit Told(uint32_t answers) : answers_(answers) {}
     uint32_t touched(const Touch& touch) override {
-        said += std::string("touched ") + touch.m_collider->m_name.c_str();
-        return answer(touch.m_edge, touch.m_contact, touch.m_surface);
+        return say_touch(touch), answer();
     }
-    uint32_t touched(uint32_t edge, const Contact& contact) override { return said += "met", answer(edge, contact); }
+    uint32_t touched(uint32_t edge, const Contact& c) override {
+        said += "met", say(edge);
+        for (const Vector3& v : {c.m_at, c.m_toward, c.m_normal}) say(v.x, v.y, v.z);
+        say(c.m_share, c.m_says), said += "\n";
+        return answer();
+    }
 
  private:
-    uint32_t answer(uint32_t edge, const Contact& c, auto... more) {
-        say(edge);
-        for (const Vector3& v : {c.m_at, c.m_toward, c.m_normal}) say(v.x, v.y, v.z);
-        say(c.m_share, c.m_says, more...), said += "\n";
-        return answers_ >> 2 * (count_++ % 16) & 3;
-    }
+    uint32_t answer() { return answers_ >> 2 * (count_++ % 16) & 3; }
 
     uint32_t answers_, count_ = 0;
 };
@@ -149,6 +157,34 @@ int main() {
                 said.clear();
                 const bool touches = level->m_space.test_shape(step.a, *c->m_shape, place, step.b & 4 ? &told : nullptr, step.b & 3);
                 said += touches ? "yes\n" : "no\n";
+                break;
+            }
+            case 'x': {                                           // a line on these layers, and what is kept of it: the last, the nearest or 32
+                const Line line = read_one<Line>();
+                FirstTouch first;
+                NearestTouch nearest({line.from.x, line.from.y, read_one<float>()});
+                TouchList list;
+                said.clear();
+                const bool touches = level->m_space.test_line(step.a, line, std::array<TouchListener*, 3>{&first, &nearest, &list}[step.b]);
+                if (step.b < 2) say_touch(step.b ? nearest.m_touch : first.m_touch);
+                for (uint32_t i = 0; i < list.m_count; ++i) say_touch(list.m_touches[i]);
+                said += touches ? "yes\n" : "no\n";
+                break;
+            }
+            case 'e': {                                           // the ground under a collider; b: what is wanted
+                const Vector3 place = read_one<Vector3>();
+                const GroundSearch how = read_one<GroundSearch>();
+                Vector3 stands_at{0, 0, 0};
+                Touch touch;
+                said.clear();
+                const bool stands = find_ground(level->m_space, step.a, *c, place, how, step.b & 1 ? &stands_at : nullptr, step.b & 2 ? &touch : nullptr);
+                say_touch(touch), said += "at", say(stands_at.x, stands_at.y, stands_at.z), said += stands ? "\nyes\n" : "\nno\n";
+                break;
+            }
+            case 'i': said = colliders_touch(*c, *all[step.a]) ? "yes\n" : "no\n"; break;
+            case 'v': {
+                const Vector2 from = read_one<Vector2>(), to = read_one<Vector2>();
+                said = wall_between(level->m_space, from, to) ? "yes\n" : "no\n";
                 break;
             }
             case '?':

@@ -18,3 +18,7 @@ SHAPES = LINES | dict(script="tests/collision/shapes.py", files=[*LINES["files"]
 program("shapes_in_space", **SHAPES, arguments=["plain"])
 program("shapes_and_polygons", **SHAPES, arguments=["polygons"])
 program("shapes_in_levels", **SHAPES | dict(needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*SHAPES["files"], "tools/packs.py"]), arguments=["real"])
+
+FINDS = SHAPES | dict(script="tests/collision/finds.py", files=[*SHAPES["files"], "tests/collision/shapes.py"])
+program("contacts_found", **FINDS, arguments=["drawn"])
+program("contacts_found_in_levels", **FINDS | dict(needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*FINDS["files"], "tools/packs.py"]), arguments=["real"])

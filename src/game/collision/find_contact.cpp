@@ -1,0 +1,80 @@
+#include "game/collision/find_contact.h"
+
+#include "game/collision/collider.h"
+#include "game/collision/plane.h"
+#include "game/collision/shape_tests.h"
+#include "game/collision/space.h"
+
+namespace msr::game {
+
+using crt::canonical;
+
+uint32_t FirstTouch::touched(const Touch& touch) {
+    m_touch = touch;
+    return kTouched | kEnough;
+}
+
+uint32_t NearestTouch::touched(const Touch& touch) {
+    const auto squared_to = [&](const Vector3& at) {   // the original leaves z out of the other place only
+        const float x = m_from.x - at.x, y = m_from.y - at.y, z = m_from.z;
+        return x * x + y * y + z * z;
+    };
+    if (m_any && !(squared_to(m_touch.m_contact.m_at) - squared_to(touch.m_contact.m_at) > 0.0f)) return 0;
+    m_any = true;
+    m_touch = touch;
+    return kTouched;
+}
+
+uint32_t TouchList::touched(const Touch& touch) {
+    if (m_count >= m_touches.size()) return kEnough;
+    m_touches[m_count++] = touch;
+    return m_count == m_touches.size() ? kTouched | kEnough : kTouched;
+}
+
+bool find_ground(Space& space, uint32_t layers, const Collider& thing, const Vector3& place, const GroundSearch& how, Vector3* stands_at, Touch* touch) {
+    if (!thing.m_shape) return false;                  // FIX (A): the original reads through null
+    const Bounds3 box = thing.m_shape->box(thing.m_shape->m_place);
+    const Vector3& down = how.down;
+    const float middle = (box.least.y + box.most.y) * 0.5f, highest = box.least.y + how.above;
+    const float y = crt::ge_or_nan(middle, highest) ? highest : middle;
+    const Vector3 back{down.x * how.back, down.y * how.back, down.z * how.back};
+    const Vector3 from{canonical((box.least.x + box.most.x) * 0.5f + place.x + back.x), canonical(y + place.y + back.y),
+                       canonical((box.least.z + box.most.z) * 0.5f + place.z + back.z)};
+    const float length = (y - box.least.y) + how.below;
+    Line line{plane::xy(from), {canonical(from.x + (down.x * length - back.x)), canonical(from.y + (down.y * length - back.y))}, {}};
+    line.along = plane::minus(line.to, line.from);
+
+    NearestTouch nearest(from);
+    if (!space.test_line(layers, line, &nearest)) return false;
+    Touch ground = nearest.m_touch;
+    Contact& contact = ground.m_contact;
+    const Vector3& normal = contact.m_normal;
+    contact.m_toward = {-canonical(normal.x), -canonical(normal.y), -canonical(normal.z)};
+    if (!(contact.m_says & Contact::kEdge)) ground.m_edge = ShapeListener::kNoEdge;
+    contact.m_says |= Contact::kToward | Contact::kEdge;
+    const Vector3& into = contact.m_toward;
+    if (crt::gt_or_nan(-down.x * into.x + -down.y * into.y + -down.z * into.z, how.flattest)) return false;
+    if (touch) *touch = ground;
+    if (stands_at) *stands_at = {canonical(contact.m_at.x + 0.0f), canonical(contact.m_at.y + -box.least.y), canonical(contact.m_at.z + 0.0f)};
+    return true;
+}
+
+bool colliders_touch(Collider& a, Collider& b) {
+    for (Collider* each : {&a, &b})
+        if (each->m_bounds_are_old) each->find_bounds();
+    if (!overlap(a.m_bounds, b.m_bounds)) return false;
+    const auto place = [](const Collider& each) { return each.m_shape ? product(each.m_place, each.m_shape->m_place) : each.m_place; };   // 0x001FDFD0
+    return test_shapes(a.m_shape.get(), place(a), b.m_shape.get(), place(b), nullptr, 0) & kTouched;
+}
+
+bool wall_between(Space& space, const Vector2& a, const Vector2& b) {
+    if (a.x == b.x && a.y == b.y) return false;
+    SegmentShape between;
+    between.m_from = a;
+    between.m_to = b;
+    TouchList touches;
+    space.test_shape(kGeneric, between, Matrix{{{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}}}, &touches);
+    return touches.m_count & 1;
+}
+
+}  // namespace msr::game

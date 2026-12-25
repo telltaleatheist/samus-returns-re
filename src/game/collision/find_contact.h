@@ -1,0 +1,60 @@
+// Who wants to know what of all that is touched, and the questions that need no more than one answer. docs/collision.md, "Who is told".
+#pragma once
+#include <array>
+
+#include "game/collision/contact.h"
+
+namespace msr::game {
+
+class Collider;
+class Space;
+
+// Keeps the last contact it is told of, and wants no more. vtable 0x006E759C
+class FirstTouch : public TouchListener {
+ public:
+    static constexpr uint32_t k3dsSize = 0x3C;
+    uint32_t touched(const Touch& touch) override;   // @ 0x006B91C0
+
+    Touch m_touch;                                   // +0x04
+};
+
+// Keeps the contact that is nearest to a place; of two as near, the first. vtable 0x006E75C4
+class NearestTouch : public FirstTouch {
+ public:
+    static constexpr uint32_t k3dsSize = 0x4C;
+    explicit NearestTouch(const Vector3& from) : m_from(from) {}
+    uint32_t touched(const Touch& touch) override;   // @ 0x006B93CC
+
+    bool m_any = false;                              // +0x3C
+    Vector3 m_from;                                  // +0x40
+};
+
+// Keeps up to 32, in the order they are told. vtable 0x006E7674
+class TouchList : public TouchListener {
+ public:
+    static constexpr uint32_t k3dsSize = 0x708;
+    uint32_t touched(const Touch& touch) override;   // @ 0x006B9DB4
+
+    uint32_t m_count = 0;                            // +0x04
+    std::array<Touch, 32> m_touches;                 // +0x08
+};
+
+// How the ground under a thing is looked for: a line goes from the middle of its box, or from less high, straight down. "Down" is any direction.
+struct GroundSearch {
+    Vector3 down{0, -1, 0};
+    float below = 0;                                 // how far under the box's lower side the line goes
+    float above = 0;                                 // how high over that side it starts at most
+    float back = 0;                                  // it starts that much further along `down`, and still ends in the same place
+    float flattest = 0;                              // the ground's direction times `down` is this at most: -1 for level ground, 0 for a wall
+};
+// The ground under a collider with its place there. The contact's two directions are against each other, and `stands_at` is where the thing's place would
+// be for the box's lower side to be on it. Null for what isn't wanted; nothing is written if there is no ground.
+bool find_ground(Space& space, uint32_t layers, const Collider& thing, const Vector3& place, const GroundSearch& how, Vector3* stands_at, Touch* touch);   // @ 0x001F2B28
+
+// Whether two colliders touch where they are, in a space or not.
+bool colliders_touch(Collider& a, Collider& b);      // @ 0x001F3480, less finding Samus's
+
+// Whether a line between two points touches the walls an odd number of times: so one of the points is in the rock, and the other isn't.
+bool wall_between(Space& space, const Vector2& a, const Vector2& b);   // @ 0x00158E4C
+
+}  // namespace msr::game
