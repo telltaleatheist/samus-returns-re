@@ -197,7 +197,7 @@ The place that names the kind, by its extension in the code. One row is not a fu
 |---|---|
 | `bctex`, `bcmdl`, `bcskla`, `bcptl`, `bcwav` (and `ogg`, never shipped) | 0x16C508, the resource manager's load ([resources.md](resources.md)): the kind comes from the extension |
 | `bmssd`, `bmsld`, `bmscd`, `bmscc`, `bmsnd`, `bmsnav`, `bmsbk` | 0x130790, scenario load; each one's reader is in [level-loading.md](level-loading.md) |
-| `bmssa` | 0x1465BC |
+| `bmssa` | 0x1465BC ([sub-areas.md](sub-areas.md)) |
 | `bmsev` | 0x14B4CC, read by 0x1872EC ([graphics.md](graphics.md), "The surroundings' file") |
 | `bmsem`, `bmses` | 0x14B4CC, read by 0x164B60 and 0x1657E0 |
 | `bmsad` | 0x1A7B38 |

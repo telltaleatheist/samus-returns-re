@@ -222,7 +222,9 @@ add_library(msr_game STATIC
   src/game/tunables/tunable.cpp
   src/game/tunables/weapon_tunables.cpp
   src/game/tunables/world_tunables.cpp
-  src/game/world/husks.cpp)
+  src/game/world/camera_shapes.cpp
+  src/game/world/husks.cpp
+  src/game/world/sub_areas.cpp)
 target_include_directories(msr_game PUBLIC src)
 target_link_libraries(msr_game PUBLIC msr_lua msr_clock msr_float_math msr_data)   # each needs the other
 msr_game_code(msr_game)
@@ -343,6 +345,8 @@ target_link_libraries(model_requests_probe PRIVATE msr_data)
 target_include_directories(model_requests_probe PRIVATE tests/file)
 add_executable(surroundings_files_probe EXCLUDE_FROM_ALL tests/graphics/surroundings_files_probe.cpp)
 target_link_libraries(surroundings_files_probe PRIVATE msr_data)
+add_executable(sub_areas_probe EXCLUDE_FROM_ALL tests/world/sub_areas_probe.cpp)
+target_link_libraries(sub_areas_probe PRIVATE msr_game)
 add_executable(material_lives_test EXCLUDE_FROM_ALL tests/graphics/material_lives_test.cpp)
 target_link_libraries(material_lives_test PRIVATE msr_data msr_platform)
 add_executable(model_object_probe EXCLUDE_FROM_ALL tests/graphics/model_object_probe.cpp)

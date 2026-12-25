@@ -1937,12 +1937,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00145B6C	36				world	likely	related code 1.00, strength 3.0: neighbors, callers			
 00145B90	408	24			world	likely	related code 1.00, strength 3.2: neighbors, callers, callees			
 00145D28	816	24		28	world	high	file 28: reads its variable 00770B0C			
-00146058	636	16		28	world	high	file 28: between 00145D28 and 001462D4			
+00146058	636	16		28	world	high	file 28: between 00145D28 and 001462D4	src/game/world/sub_areas.cpp	sub_areas sub_areas_real	
 001462D4	44	8		28	world	high	file 28: reads its variable 00705AA0			
 00146300	24				world	weak	related code 0.85, strength 2.5: neighbors, callees			00146318
 00146318	372	32			world	likely	related code 1.00, strength 2.8: callers, neighbors, callees			
 0014648C	304	4			world	weak	related code 0.83, strength 2.6: neighbors, callers			
-001465BC	6640	128			world	high	read: loads the sub-areas			
+001465BC	6640	128			world	high	read: loads the sub-areas	src/game/world/sub_areas.cpp	sub_areas sub_areas_real	
 00147FAC	2536	56			world	high	read: turns one part of a sub-area on or off			
 00148994	496	8			engine	weak	related code 0.65, strength 1.8: callers	src/game/tunables/balance_file.cpp find_tunable	balance_file shipped_values	
 00148B84	224				samus	weak	related code 0.75, strength 1.5: callers			
@@ -2310,13 +2310,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0015DB0C	448				unknown	none	no evidence			
 0015DCCC	264	16			world	weak	related code 0.62, strength 0.8: neighbors			
 0015DDD4	12				world	weak	related code 0.73, strength 1.2: neighbors			
-0015DDE0	552	48		28	world	high	file 28: reads its variable 00705AA4			
+0015DDE0	552	48		28	world	high	file 28: reads its variable 00705AA4	src/game/world/sub_areas.cpp	sub_areas sub_areas_real	
 0015E008	948	44		28	world	high	file 28: between 0015DDE0 and 0015E3BC			
 0015E3BC	260	16		28	world	high	file 28: reads its variable 00705A90			
 0015E4C0	468	52		28	world	high	file 28: between 0015E3BC and 0015E808			
 0015E694	372	28		28	world	high	file 28: between 0015E3BC and 0015E808			
 0015E808	2124	20		28	world	high	file 28: reads its variable 00705AA0			
-0015F054	2208	16		28	world	high	file 28: between 0015E808 and 00161094			
+0015F054	2208	16		28	world	high	file 28: between 0015E808 and 00161094	src/game/world/sub_areas.cpp	sub_areas sub_areas_real	
 0015F8F4	1456	100		28	world	high	file 28: between 0015E808 and 00161094			
 0015FEA4	4592	100		28	world	high	read: loads and drops the sub-areas' packs			
 00161094	1380	12		28	world	high	file 28: reads its variable 00705A98			
@@ -2763,7 +2763,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00181CDC	164	44			unknown	none	no evidence			
 00181D80	148	8			enemies	weak	related code 0.64, strength 2.1: callers			
 00181E14	160	16			unknown	none	no evidence			
-00181EB4	132				world	weak	related code 0.77, strength 1.1: callers			
+00181EB4	132				world	weak	related code 0.77, strength 1.1: callers	src/game/world/sub_areas.cpp	sub_areas sub_areas_real	
 00181F38	468	20			world	weak	related code 1.00, strength 1.7: callers, neighbors			
 0018210C	836	8			world	weak	related code 0.70, strength 1.9: callers, shared data, neighbors			
 00182450	444				world	weak	related code 1.00, strength 1.8: callers, neighbors			
@@ -3125,7 +3125,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0019D878	824	8			world	likely	related code 1.00, strength 2.8: callers, neighbors			
 0019DBB0	16				unknown	none	no evidence			
 0019DBC0	44				unknown	none	no evidence			
-0019DBEC	72	4			world	weak	related code 0.76, strength 2.2: neighbors, callers			
+0019DBEC	72	4			world	weak	related code 0.76, strength 2.2: neighbors, callers	src/game/world/sub_areas.cpp	sub_areas sub_areas_real	
 0019DC34	448	36			world	likely	called only by 001761BC and what it calls			
 0019DDF4	128				world	weak	related code 0.76, strength 2.9: neighbors, callers			
 0019DE74	48	4			world	likely	related code 0.91, strength 2.0: callers, neighbors			
@@ -3193,10 +3193,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A0CA4	436				unknown	none	no evidence			
 001A0E58	648	4			game-sound	likely	called only by 001657E0 and what it calls			
 001A10E0	324				game-sound	likely	called only by 00164B60 and what it calls			
-001A1224	956	4			unknown	none	no evidence			
-001A15E0	448				world	weak	related code 0.69, strength 1.8: callers			
+001A1224	956	4			unknown	none	no evidence	src/game/base/list.h	sub_areas sub_areas_real	
+001A15E0	448				world	weak	related code 0.69, strength 1.8: callers	src/game/base/list.h	sub_areas sub_areas_real	
 001A17A0	396	4			unknown	none	no evidence	src/game/base/list.h		
-001A192C	528	24			unknown	none	no evidence			
+001A192C	528	24			unknown	none	no evidence	src/game/base/list.h	sub_areas sub_areas_real	
 001A1B3C	220				gui	likely	related code 0.90, strength 2.6: callers	src/game/base/list.h	menu_scripts_of_the_dump	
 001A1C18	248	8			gui	likely	related code 0.86, strength 2.1: callers, neighbors	src/game/base/list.h	script_calls	
 001A1D10	172				collision	weak	related code 0.66, strength 1.9: callers			
@@ -3284,7 +3284,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A6B18	12	4	returns constant	706	samus	high	file 706: reads its variable 00790890			
 001A6B24	44				samus	weak	related code 0.82, strength 2.0: neighbors			
 001A6B50	12	4	returns constant	887	samus	high	file 887: reads its variable 00799E78			
-001A6B5C	536	4			unknown	none	no evidence			
+001A6B5C	536	4			unknown	none	no evidence	src/game/world/sub_areas.h SubAreaSetup	sub_areas sub_areas_real	
 001A6D74	268				unknown	none	no evidence			
 001A6E80	808	16			unknown	none	no evidence			
 001A71A8	712	4			unknown	none	no evidence			
@@ -3689,8 +3689,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001C0FA8	364				game-sound	likely	related code 0.89, strength 2.5: callers, neighbors			
 001C1114	252				game-sound	likely	called only by 00164B60 and what it calls			
 001C1210	1396	4			game-sound	likely	called only by 00164B60 and what it calls			
-001C1784	468				unknown	none	no evidence			
-001C1958	712				unknown	none	no evidence			
+001C1784	468				unknown	none	no evidence	src/game/base/list.h	sub_areas sub_areas_real	
+001C1958	712				unknown	none	no evidence	src/game/base/list.h	sub_areas sub_areas_real	
 001C1C20	204				unknown	none	no evidence	src/game/base/list.h		
 001C1CEC	224	4			graphics-engine	weak	related code 0.86, strength 1.5: callers	src/game/base/list.h	surroundings_files surroundings_files_real	
 001C1DCC	212	4			graphics-engine	weak	related code 0.88, strength 1.5: callers	src/game/base/list.h	surroundings_files surroundings_files_real	

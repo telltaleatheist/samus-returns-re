@@ -52,7 +52,7 @@ the classes named. Branches that the title never takes are in the sizes unless a
 | 6 | `.bmscd` | the walls, floors and other shapes (+0x4E0). INGAME and MAINMENU only | 0x1573BC | 7.9 with row 7 | yes |
 | 7 | `.bmscc` | the shapes that the camera keeps to, the same format (+0x4FC). INGAME and MAINMENU only | 0x157C80 | | yes |
 | 8 | `.bmsev`, `.bmses`, `.bmsem` | the surroundings: how each place looks, its sounds, its music | 0x14B4CC: 0x1644F4, 0x1657E0, 0x164B60 | 9.4 | the first two. `.bmsev` is ported (docs/graphics.md) |
-| 9 | `.bmssa` | the sub-areas: their setups, each with the names of its groups and packs | 0x1465BC, 0x15F054, 0x146058 | 13.0 | yes |
+| 9 | `.bmssa` | the sub-areas: their setups, each with the names of its groups and packs | 0x1465BC, 0x15F054, 0x146058 | 0: ported ([sub-areas.md](sub-areas.md)) | yes |
 | 10 | `.bmsnd` | sounds that stand in places, as entities with a sound part | 0x157940, 0x168444 | about 9 | yes |
 | 11 | `.bmsld` | **the actors**, and the groups they are in | 0x157910, 0x1668C8, 0x18A560 | 17.9 | yes |
 | 12 | `.bmsbk` | blocks that can be broken. INGAME only | 0x14B6DC | 34.5 | no |
@@ -101,7 +101,7 @@ calls `Scenario.ActivateDefaultCamera`. Most of it runs only with a player, so l
 ## 3. Sub-areas
 
 A **sub-area** has one or more **setups**. A setup names two groups of lights and scenery, groups of actors, a group of sounds, the look and sound of the
-surroundings, and the actor files and packs it needs (0x1465BC).
+surroundings, and the actor files and packs it needs (0x1465BC). They are read ([sub-areas.md](sub-areas.md)); entering one isn't ported.
 
 Entering one (0x145920, 588 bytes):
 
@@ -110,7 +110,7 @@ Entering one (0x145920, 588 bytes):
 | 1 | which packs and actor files must come and go | 0x1615F8 | 14.1 with row 3 |
 | 2 | its surroundings: how it looks, sounds and which music | 0x15E3BC | 27.4, nearly all of it sound (0x16477C, 0x1646B0) |
 | 3 | loads its packs, `subareas/subarearp<n>`, drops the ones not needed | 0x15FEA4 | |
-| 4 | **turns its eight parts on**, by number: 0 the shapes from `.bmscd` to use (0x178FCC), 1, 2 and 5 groups of lights and scenery, 3, 4 and 6 groups of actors, 7 a group in the object at +0x13D0 (sounds, inferred) | 0x18260C, 0x147FAC | 5.2 |
+| 4 | **turns its eight parts on**, by number: 0 the shapes from `.bmscd` to use (0x178FCC), 1, 2 and 5 groups of lights and scenery, 3, 4 and 6 groups of actors, 7 a group of blocks that break (+0x13D0, which 0x14B6DC fills) | 0x18260C, 0x147FAC | 5.2 |
 | 5 | tells the script: `CurrentScenario.OnSubAreaChange` | 0x18406C | ported |
 
 With an earlier sub-area it is a crossing instead, spread over many steps, with the player walked across and the lights faded (0x145D28, 0x146318, 0x15F8F4, 0x162364; about 25 KB more).
