@@ -264,4 +264,41 @@ class CameraAnimationFile {
     bool whole_ = false;
 };
 
+// A light, and how it moves.
+struct FileLight {                       // 0x9C bytes
+    const char* name;                    // +0x00
+    uint8_t kind;                        // +0x04, a LightKind: 1 from one direction, 2 a spot, 3 a point
+    float nearest;                       // +0x08
+    float farthest;                      // +0x0C
+    float angles[2];                     // +0x10
+    float strength;                      // +0x18
+    Vector3 place;                       // +0x1C
+    float ambient[4];                    // +0x28
+    float diffuse[4];                    // +0x38
+    float highlights[2][4];              // +0x48
+    Vector3 direction;                   // +0x68
+    uint32_t past_end;                   // +0x74: 0 it stays there, 1 it goes round
+    float length;                        // +0x78, in steps of the game
+    ModelCurve moves_nearest;            // +0x7C
+    ModelCurve moves_farthest;           // +0x80
+    bool moves_one[6];                   // +0x84 to +0x98, whether the file has that place of curves:
+    ModelCurve moves_place[3];
+    ModelCurve moves_ambient[4];
+    ModelCurve moves_diffuse[4];
+    ModelCurve moves_highlights[2][4];
+    ModelCurve moves_direction[3];
+};
+
+// A level's lights (MLTG).
+class LightFile {
+ public:
+    explicit LightFile(file::Bytes bytes);   // @ 0x0054E568, 0x0054E0D4, 0x0054E010, 0x0054E294
+    bool whole() const { return whole_; }    // FIX (A): as ModelFile's
+    const std::vector<FileLight>& lights() const { return lights_; }
+
+ private:
+    std::vector<FileLight> lights_;       // the file's +0x08, their number at the original's +0x08
+    bool whole_ = false;
+};
+
 }  // namespace msr::resource

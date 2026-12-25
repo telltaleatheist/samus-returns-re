@@ -313,7 +313,9 @@ So as far as was found, the game never has it on. `own_light_test.cpp` draws two
 **Other ways of drawing:** no light at all is chosen while the drawer's byte at +0x89E4 isn't 0 (0x58D39C). It is the way of drawing, one of eight, which 0x589BA8 sets. Only two places call that: the drawer's reset, with 0 (0x58CDB0), and the world's pass
 with 6 (0x58F59C), for models with a stencil number: those are drawn first into the depth alone, without colors, textures or blending. It is 0 again before the lights are chosen. What the others are for: nothing calls them. None of it is ported.
 
-**Not ported yet:** a room's lights from its files, and what such a file moves of a light (0x1E73C8, 0x57DF7C); and the light that follows the player (0x120964, 0x1355BC, 0x1357C4, 0x1A9B68, 0x1A9E1C), whose colors and range the place's
+**A room's lights** come from its files: [scenery.md](scenery.md), "The lights".
+
+**Not ported yet:** the light that follows the player (0x120964, 0x1355BC, 0x1357C4, 0x1A9B68, 0x1A9E1C), whose colors and range the place's
 surroundings set.
 
 ## Pictures and text

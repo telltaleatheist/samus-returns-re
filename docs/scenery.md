@@ -1,7 +1,7 @@
 # A level's scenery
 
 The ground, the rocks and the background of a level, read from its `.bmssd` into the world's pass (docs/scene.md) when the level is loaded, and turned on and off in groups as sub-areas are entered. In ours: `scenery_file` (the reader), `scenery`
-(the models and the groups), `large_items` (what stands in many places), and `read_scenery` and `turn_scenery_group` in `level_loading_steps`.
+(the models, the lights and the groups), `large_items` (what stands in many places), `light_file` (the lights), and `read_scenery` and `turn_scenery_group` in `level_loading_steps`.
 
 ## The file
 
@@ -35,11 +35,24 @@ Eight bytes of head, which nothing looks at, then six lists (0x195EA4). A list i
 
 **Every sub-area's scenery at once** (0x145B90) is turned on at the end of the loading when the sub-areas' +0x1C4 is set. Nothing was found that sets it.
 
+## The lights
+
+They are in the level's `.bclgt` (MLTG, 0x1B749C, 0x54E0D4), a list of lights. Each has a name, a kind (1 from one direction, 2 a spot, 3 a point; others are passed over), the two distances between which it falls off, two angles, a strength, its place,
+four colors, a direction, and curves by which it moves: one for each distance, and groups of them for the place, the colors and the direction (`FileLight` in `model_file.h`).
+
+- **`.bmssd` says which of them are in the level**, and with what strengths and pulse. Each is taken once, starts switched off, and is turned with its groups. Those it doesn't name are dropped.
+- **When it names none, all of the file's lights are there**, without a name, so no group finds them, and on from the start (0x195EA4).
+- **At the corners or for each pixel:** the entry's second byte says that a point falls on corners (+0xC8). It is 1 for all 868, so none of them is among a pixel's lights.
+- **A light that moves** (0x1E73C8) goes one step of its file in each step of the game, however long that took. At its end it stays, or goes round. It moves only if something other than the distances does (0x5DF61C).
+- When a file has the nearer distance farther than the other one, the two change places, and so do the two angles (0x1E6900). In the player's files 864 of the 868 have their distances that way round.
+- Models and lights share one table of names, so a light with a model's name is never found.
+
+The cartridge's 20 files have 868 points, none that moves, and one light of kind 4 in each of 19, which is passed over. 41 have a pulse.
+
 ## Left out
 
-- **The lights** (`.bclgt`, 0x1B749C). What `.bmssd` says of them is read, and their groups are turned, but nothing in them is found. The log names it.
 - 0x145B90 also clears seven numbers of the surroundings (+0x1E4 to +0x1F0), which ours doesn't have.
 - The size of the console's lists: the original stops for ever at a list that it can't make larger. Ours grows them.
 
-**Tests:** `scenery` (made-up files and models through 0x195EA4, 0x1D4D24, 0x1D4E18, 0x1B9958 and 0x173608), `scenery_real` (the player's 20 files read to their last byte, and two of them gone through as the made-up ones),
+**Tests:** `scenery` (made-up files, models and lights through 0x195EA4, 0x1B749C, 0x57E05C, 0x1D4D24, 0x1D4E18, 0x1B9958 and 0x173608), `scenery_real` (the player's 20 files read to their last byte, with the 20 files of lights, and two of them gone through as the made-up ones),
 `draw_repeated_0058F59C` (the drawing), `world_objects_...` (the layer), and `actors_in_scene`, which draws the surface.

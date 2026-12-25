@@ -1,4 +1,4 @@
-// What the renderer makes of a loaded file: a texture, a font, a glyph table, a model, its animation or a camera's so far. docs/resources.md, "Graphics resources".
+// What the renderer makes of a loaded file: a texture, a font, a glyph table, a model, its animation, a camera's or lights so far. docs/resources.md, "Graphics resources".
 #pragma once
 #include <memory>
 #include <unordered_map>
@@ -11,6 +11,7 @@ namespace msr::resource {
 
 class AnimationFile;
 class CameraAnimationFile;
+class LightFile;
 class Model;
 
 // By the file's first four letters, in the original's numbers.
@@ -119,6 +120,7 @@ class GraphicsResource : public Resource {
     const Model* model() const { return model_.get(); }
     const AnimationFile* animation() const { return animation_.get(); }   // a model's
     const CameraAnimationFile* camera_animation() const { return camera_animation_.get(); }
+    const LightFile* lights() const { return lights_.get(); }
 
  private:
     std::unique_ptr<TextureFile> texture_file_;   // +0x30, the one for its type
@@ -127,6 +129,7 @@ class GraphicsResource : public Resource {
     std::unique_ptr<Model> model_;
     std::unique_ptr<AnimationFile> animation_;
     std::unique_ptr<CameraAnimationFile> camera_animation_;
+    std::unique_ptr<LightFile> lights_;
     GraphicsType type_;                           // +0x34
 };
 

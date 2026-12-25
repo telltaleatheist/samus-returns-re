@@ -14,9 +14,22 @@ struct DrawnLight;
 
 enum LightKind : int32_t { kNoLight = 0, kDirectionLight = 1, kSpotLight = 2, kPointLight = 3, kLightOnEverything = 4 };
 
+struct SceneLight;
+
+// What a file moves of a light. light_file.h
+struct LightMotion {
+    virtual ~LightMotion() = default;
+    virtual void go_to(SceneLight& light, float step) const = 0;
+};
+
 // A light of the scene, as the drawer looks into it. @ 0x00194A08, whose values these are.
 struct SceneLight {
     static constexpr uint32_t k3dsSize = 0xCC;
+
+    SceneLight() = default;
+    ~SceneLight() { delete m_motion; }    // @ 0x005572F8
+    SceneLight(const SceneLight&) = delete;
+    SceneLight& operator=(const SceneLight&) = delete;
 
     uint8_t m_kind = kNoLight;            // +0x14, a LightKind
     Vector3 m_place{0, 0, 0};             // +0x18
@@ -31,7 +44,11 @@ struct SceneLight {
     float m_farthest = 0.0f;              // +0x80
     float m_angles[2] = {};               // +0x84, a spot's, in degrees
     float m_strength = 1.0f;              // +0x8C
-    // +0x90 not kept, 44 bytes: what its file moves of it
+    uint32_t m_past_end = 0;              // +0x90, 0: it stays at the end, 1: it goes round
+    float m_length = 0.0f;                // +0x94
+    LightMotion* m_motion = nullptr;      // +0x98, the first of eight parts in the original
+    // +0x9C not kept, 28 bytes: the other parts
+    float m_time = 0.0f;                  // +0xB8, in steps, whatever a step takes
     float m_corner_strength = 4.0f;       // +0xBC, of light at the corners
     float m_pixel_strength = 1.0f;        // +0xC0, only DrawnLight::step uses it
     float m_strength_too = 1.0f;          // +0xC4, times m_strength
@@ -41,6 +58,8 @@ struct SceneLight {
     void set_diffuse(const float (&color)[4]) { set(color, m_diffuse_color, m_diffuse); }              // @ 0x001540D8
     void set_ambient(const float (&color)[4]) { set(color, m_ambient_color, m_ambient); }              // @ 0x00154090
     void set_highlight(int which, const float (&color)[4]) { set(color, m_highlight_colors[which], m_highlights[which]); }   // @ 0x00154120, 0x00154168
+
+    void go_to(float step);               // @ 0x001E73C8, moves it to there
 
  private:
     static void set(const float (&color)[4], float (&kept)[4], uint8_t (&bytes)[3]);

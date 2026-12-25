@@ -24,9 +24,9 @@ struct SceneryFile {
     };
     struct Light {                  // what it adds to the light of that name in the level's .bclgt
         StringId name;
-        uint8_t flags[2];           // only the second is used, for a light with a direction
+        uint8_t flags[2];           // only the second is used, and for a point: 1, it falls on corners
         int32_t number;             // not used
-        float strengths[2];         // of what is lit by corner, and by point
+        float strengths[2];         // DrawnLight::m_corner_strength_first and the next
         int32_t pulse;              // a LightPulse
         float pulse_numbers[4];     // from DrawnLight::m_pulse_speed on
     };

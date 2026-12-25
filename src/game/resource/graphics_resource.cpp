@@ -115,8 +115,10 @@ bool GraphicsResource::prepare(const StringId& name) {
             animation_ = std::make_unique<AnimationFile>(bytes());
         else if (type_ == GraphicsType::CameraAnimation)
             camera_animation_ = std::make_unique<CameraAnimationFile>(bytes());
+        else if (type_ == GraphicsType::Lights)
+            lights_ = std::make_unique<LightFile>(bytes());
     }
-    return texture_file_ || font_file_ || glyph_table_ || model_ || animation_ || camera_animation_;
+    return texture_file_ || font_file_ || glyph_table_ || model_ || animation_ || camera_animation_ || lights_;
 }
 
 bool GraphicsResource::release() {
@@ -128,6 +130,7 @@ bool GraphicsResource::release() {
         model_.reset();
         animation_.reset();
         camera_animation_.reset();
+        lights_.reset();
     }
     return true;
 }
@@ -142,6 +145,7 @@ Resource* make_graphics_resource(file::FilePtr file, const StringId& name, uint8
         case GraphicsType::Model:
         case GraphicsType::ModelAnimation:
         case GraphicsType::CameraAnimation:
+        case GraphicsType::Lights:
         case GraphicsType::None:
             return made.release();
         default:

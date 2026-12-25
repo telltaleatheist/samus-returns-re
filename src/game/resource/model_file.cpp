@@ -258,4 +258,33 @@ CameraAnimationFile::CameraAnimationFile(file::Bytes bytes) {
         cameras_.clear();
 }
 
+LightFile::LightFile(file::Bytes bytes) {
+    Reader file(bytes);
+    file.each(file.word(8), [&](uint32_t at) {
+        file.data(at, 0x9C);
+        FileLight light{file.text(file.word(at)), file.get<uint8_t>(at + 4), file.get<float>(at + 8), file.get<float>(at + 0xC),
+                        {file.get<float>(at + 0x10), file.get<float>(at + 0x14)}, file.get<float>(at + 0x18), file.get<Vector3>(at + 0x1C), {}, {}, {},
+                        file.get<Vector3>(at + 0x68), file.word(at + 0x74), file.get<float>(at + 0x78), read_curve(file, file.word(at + 0x7C)),
+                        read_curve(file, file.word(at + 0x80)), {}, {}, {}, {}, {}, {}};
+        for (uint32_t i = 0; i < 4; ++i) {
+            light.ambient[i] = file.get<float>(at + 0x28 + 4 * i);
+            light.diffuse[i] = file.get<float>(at + 0x38 + 4 * i);
+            for (uint32_t which = 0; which < 2; ++which) light.highlights[which][i] = file.get<float>(at + 0x48 + 0x10 * which + 4 * i);
+        }
+        const struct {
+            ModelCurve* into;
+            uint32_t count;
+        } places[] = {{light.moves_place, 3}, {light.moves_ambient, 4}, {light.moves_diffuse, 4}, {light.moves_highlights[0], 4}, {light.moves_highlights[1], 4}, {light.moves_direction, 3}};
+        for (uint32_t i = 0; i < 6; ++i) {
+            const uint32_t curves = file.word(at + 0x84 + 4 * i);
+            light.moves_one[i] = curves != 0;
+            for (uint32_t k = 0; curves && k < places[i].count; ++k) places[i].into[k] = read_curve(file, file.word(curves + 4 * k));
+        }
+        lights_.push_back(light);
+    });
+    whole_ = file.good();
+    if (!whole_)
+        lights_.clear();
+}
+
 }  // namespace msr::resource

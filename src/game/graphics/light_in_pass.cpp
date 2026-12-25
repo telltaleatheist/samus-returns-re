@@ -39,8 +39,30 @@ void DrawnLight::move(const Vector3& to) {
     settle_bounds();
 }
 
+void DrawnLight::show(SceneLight* light, bool moves) {
+    stop();
+    m_drawn = light;
+    settle_bounds();
+    if (moves) m_speed = 1.0f;
+}
+
+void SceneLight::go_to(float step) {
+    m_time = step;
+    if (m_length < m_time) {
+        if (m_past_end == 0) m_time = m_length;
+        if (m_past_end == 1 && m_length > 0)   // FIX (A): without a length the original never comes back
+            while (m_length < m_time) m_time = canonical(m_time - m_length);
+    }
+    if (m_motion) m_motion->go_to(*this, m_time);
+}
+
 void DrawnLight::step() {
     if (!light()) return;   // FIX (A): with m_strength_too the original writes through null
+    if (m_speed > 0) {
+        light()->go_to(canonical(m_time + m_speed));
+        m_time = light()->m_time;
+        settle_bounds();
+    }
     float& strength = light()->m_at_corners ? light()->m_corner_strength : light()->m_pixel_strength;
     if (m_pulse != kNoPulse && crt::gt_or_nan(m_pulse_rest_left, 0.0f)) {
         m_pulse_rest_left = canonical(m_pulse_rest_left - g_clock->m_delta);
@@ -93,6 +115,13 @@ void LightInPass::set_place(const Vector3& place) {
     m_moved = true;
     m_bounds.set_center(place);
     m_item->move(place);
+}
+
+void LightInPass::show(SceneLight* light, bool moves) {
+    m_item->show(light, moves);
+    m_bounds = m_item->m_bounds;
+    const Vector3 center = m_bounds.m_center;
+    set_place(center);
 }
 
 void LightInPass::set_steps(bool steps) {

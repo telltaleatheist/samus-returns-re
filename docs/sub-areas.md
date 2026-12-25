@@ -71,7 +71,7 @@ in the list's order. 0x1462D4 turns it on once, before any sub-area is entered.
 
 - Reading `.bmsem` (0x164B60): the reader takes the names it needs as an argument.
 - The blackboard's section for a scenario (0x1ED424, 0x1BB780): `start` is told it.
-- A sub-area's packs and actor files (0x1615F8, 0x15FEA4), its sounds and music (0x16477C, 0x1646B0), and the groups of blocks. The log names each. A group of lights is turned like one of scenery, but its lights aren't there yet.
+- A sub-area's packs and actor files (0x1615F8, 0x15FEA4), its sounds and music (0x16477C, 0x1646B0), and the groups of blocks. The log names each. A group of lights is turned like one of scenery.
 - Crossing from one to another (0x15E008, 0x15E4C0), where what is in both stays (0x147FAC's last argument).
 - What leaving a level turns off (0x1619AC, whose last part, emptying the lists, is in `read`). The manager's members for these are left out.
 

@@ -14,11 +14,13 @@
 #include "game/graphics/drawer.h"
 #include "game/graphics/flat_objects.h"
 #include "game/graphics/item_pools.h"
+#include "game/graphics/light_in_pass.h"
 #include "game/graphics/model_motion.h"
 #include "game/graphics/model_object.h"
 #include "game/graphics/shader_list.h"
 #include "game/reflection/class_table.h"
 #include "game/resource/model.h"
+#include "game/resource/model_file.h"
 #include "game/world/scenery.h"
 
 #include "printing_cartridge.h"
@@ -36,6 +38,23 @@ void say(const void* from, size_t bytes) {
     }
 }
 
+void show(const LightInPass& thing) {
+    const DrawnLight& item = *thing.m_item;
+    const SceneLight& light = *item.light();
+    std::printf("light on %d shown %d %u steps %d %u at ", thing.m_on, thing.m_shown, uint32_t(thing.m_shown_index), thing.m_steps, uint32_t(thing.m_step_index));
+    for (int axis = 0; axis < 3; ++axis) say(&thing.m_place.m_matrix.rows[axis][3], 4), std::printf(" ");
+    say(&thing.m_bounds.m_radius, 48);
+    std::printf(" item %d ", item.m_part);
+    say(&item.m_bounds.m_radius, 48);
+    std::printf(" ");
+    say(&item.m_time, 56);
+    std::printf(" is %d ", light.m_kind);
+    say(&light.m_place, 128);
+    std::printf(" ");
+    say(&light.m_time, 16);
+    std::printf(" %d\n", light.m_at_corners);
+}
+
 struct World {
     std::unique_ptr<SceneLayer> layer;
     Scenery* scenery = nullptr;
@@ -45,6 +64,11 @@ struct World {
         const auto& objects = static_cast<const WorldObjects&>(*layer->m_objects);
         std::map<const void*, uint32_t> things;
         for (uint32_t i = 0; i < objects.m_count; ++i) {
+            if (const auto* const light = dynamic_cast<const LightInPass*>(objects.m_all[i])) {
+                ::show(*light);
+                things[light->m_item] = i;
+                continue;
+            }
             const auto& thing = static_cast<const ModelInPass&>(*objects.m_all[i]);
             const DrawnModel& item = *thing.m_item;
             things[&item] = i;
@@ -136,7 +160,11 @@ int main() {
             data::FileReader reader(data);
             SceneryFile file;
             if (!read_scenery_file(reader, file)) return 1;
-            std::printf("read %zu of %zu: %zu %zu %zu %zu\n", reader.at(), data.size(), file.models.size(), file.repeated.size(), file.groups.size(), file.lights.size());
+            std::printf("read %zu of %zu: %zu %zu %zu %zu, lights", reader.at(), data.size(), file.models.size(), file.repeated.size(), file.groups.size(), file.lights.size());
+            const resource::LightFile lights(rom.files["maps/levels/lev/room/room.bclgt"].data);
+            if (!lights.whole()) return 1;
+            for (const auto& light : lights.lights()) std::printf(" %d", light.kind);
+            std::puts("");
         } else if (what == "boot") {
             files = file::start_files(&rom, &save);
             std::printf("table %d\n", files->table_read);
@@ -180,6 +208,10 @@ int main() {
             std::printf("sides ");
             say(&view.m_sides, 192);
             std::puts("");
+        } else if (what == "step") {
+            const auto& objects = static_cast<const WorldObjects&>(*world.layer->m_objects);
+            for (uint32_t i = 0; i < objects.m_step_count; ++i)
+                if (auto* const light = dynamic_cast<LightInPass*>(objects.m_steps[i])) light->step(1.0f / 30);
         } else if (what == "go") {
             world = World();
             std::printf("left %u %u\n", g_large_items->m_taken, g_large_items->m_used_count);

@@ -7,8 +7,13 @@
 
 #include "game/graphics/held_model.h"
 #include "game/graphics/item_pools.h"
+#include "game/graphics/light_in_pass.h"
 #include "game/graphics/scene_objects.h"
 #include "game/world/scenery_file.h"
+
+namespace msr::resource {
+class Resource;
+}
 
 namespace msr::game {
 
@@ -18,7 +23,7 @@ class Scenery : public LayerGroups {
     enum class Turned : uint32_t { kNoGroup, kDone, kNotYet };
 
     // Everything of the file, off, with the models from the folders below `data`. A model that isn't there is left out; without one of those that stand in
-    // many places no groups are made, as in the original. In 0x00195EA4
+    // many places no groups are made, as in the original. The lights come from the .bclgt beside the .bmssd. In 0x00195EA4
     Scenery(SceneLayer& layer, const SceneryFile& file, const std::string& data, const std::string& level, const std::string& scenario);
     ~Scenery() override;             // before its layer goes
 
@@ -30,7 +35,7 @@ class Scenery : public LayerGroups {
  private:
     struct Named {
         uint32_t name;
-        std::unique_ptr<HeldModel> model;
+        PassObject* thing;
     };
     struct Member {
         SceneryFile::Member file;
@@ -46,6 +51,8 @@ class Scenery : public LayerGroups {
     };
 
     ModelInPass* add(const StringId& name, const std::string& file, const std::string& textures);   // null when there is no such model
+    void add_lights(const std::vector<SceneryFile::Light>& wanted, const StringId& path);   // with 0x001B749C
+    void add(const StringId& name, PassObject& thing);
     void add_groups(const SceneryFile& file, const std::vector<PoolItem*>& places);
     const Group* find(const StringId& name) const;   // @ 0x001EEC70, the last of that name
     Turned turn(const Group* group, bool on, const Group* staying);
@@ -53,7 +60,10 @@ class Scenery : public LayerGroups {
     void turn(const Turning& one);   // @ 0x001E8AE0
 
     SceneLayer& m_layer;
-    std::vector<Named> m_models;     // by name the first counts, 0x001E8F58
+    std::vector<Named> m_names;      // +0x3C, the first of a name counts, 0x001E8F58
+    std::vector<std::unique_ptr<HeldModel>> m_models;
+    std::vector<std::unique_ptr<LightInPass>> m_lights;
+    resource::Resource* m_light_file = nullptr;   // each light has its use of it in the original
     std::vector<PoolItem*> m_places; // +0xF0
     std::vector<Group> m_groups;     // +0xC0, the last added is found first
     std::vector<Turning> m_turning;  // +0x10

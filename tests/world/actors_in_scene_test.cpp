@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include <cstring>
 #include <memory>
 #include <string>
 #include <vector>
@@ -25,6 +26,8 @@
 #include "game/graphics/item_pools.h"
 #include "game/graphics/mesh_drawing.h"
 #include "game/graphics/model_object.h"
+#include "game/graphics/surroundings.h"
+#include "game/graphics/surroundings_file.h"
 #include "game/lua/script_garbage.h"
 #include "game/reflection/class_table.h"
 #include "game/resource/graphics_resource.h"
@@ -87,6 +90,8 @@ constexpr View kViews[] = {{"statue", "spenergybestowalstatue", {500, -4600, 230
                            {"ship", "samusship", {-8300, 2700, 3300}, {-9350, 2050, 0}, 30},
                            {"ship_from_the_front", "samusship", {-9350, 2050, 2000}, {-9350, 2050, 0}, 45}};   // as the game looks at a level
 constexpr View kSurface = {"scenery", "", {-9000, 2600, 4200}, {-9000, 2300, 0}, 45};
+constexpr View kByItsLight = {"scenery_by_its_light", "", {-7300, 2600, 3000}, {-7300, 2300, 0}, 45};
+constexpr const char* kShipsLights = "lg_collision_camera_000";   // a level has the lights of one sub-area on at a time
 constexpr const char* kShip = "actors/props/samusship/models/samusship.bcmdl";
 
 void save(const View& view, const std::vector<Told>& told) {
@@ -171,7 +176,7 @@ int main() {
             drawing->draw();
         };
         turn_all(true);
-        drawing->m_scene->set_own_light(true);          // the levels' own lights come from files that aren't read yet
+        drawing->m_scene->set_own_light(true);          // the level's own come with its scenery
 
         make_camera_entity(lists, "MainCamera");
         lists.settle();
@@ -243,6 +248,7 @@ int main() {
         same("drawn with the scenery off", (long long)keeper.told.size(), 0);
         const auto turn_scenery = [&](bool on) {
             for (const auto& group : file.groups)
+                if (!on || std::strncmp(group.name.c_str(), "lg_", 3) != 0 || group.name == StringId(kShipsLights))
                 while (scenery->turn(group.name, on) == Scenery::Turned::kNotYet) {}
         };
         turn_scenery(true);
@@ -251,11 +257,34 @@ int main() {
         uint32_t shown = 0;
         world.m_layer->m_objects->all(&shown);
         CHECK(shown > file.models.size());                                   // the actors too
+        drawing->m_scene->set_own_light(false);
+        file::FilePtr look;
+        List<SurroundingsPreset> looks;
+        CHECK(files->devices.open_file("maps/levels/c10_samus/s000_surface/s000_surface.bmsev", &look));
+        if (!look) return 1;
+        read_surroundings(look->bytes().data(), look->bytes().size(), &looks);
+        Surroundings surroundings;                      // with the light of the sky and the ground
+        g_surroundings = &surroundings;
+        surroundings.start();
+        for (const SurroundingsPreset& one : looks)
+            if (one.m_name == StringId("exterior")) surroundings.apply(&one, true);
+        surroundings.step(1.0f / 30);
         look_through(kSurface);
         step();
         step();
         const size_t all_draws = keeper.told.size();
         save(kSurface, keeper.told);
+        look_through(kByItsLight);
+        step();
+        step();
+        CHECK(drawing->m_drawer->m_corner_lights > 0);                      // all the lights of the player's files fall on corners
+        save(kByItsLight, keeper.told);
+        while (scenery->turn(StringId(kShipsLights), false) == Scenery::Turned::kNotYet) {}
+        step();
+        same("lights with their group off", drawing->m_drawer->m_corner_lights, 0);
+        look_through(kSurface);
+        step();
+        step();
         g_large_items->m_on = false;
         step();
         CHECK(keeper.told.size() > 0 && all_draws > keeper.told.size() + 100);   // what stands in many places, each drawn twice
@@ -265,6 +294,7 @@ int main() {
         step();
         step();
         same("drawn with everything off again", (long long)keeper.told.size(), 0);
+        g_surroundings = nullptr;
         world.delete_layer();
         same("places kept", g_large_items->m_taken, 0);
         g_level_shapes = nullptr;

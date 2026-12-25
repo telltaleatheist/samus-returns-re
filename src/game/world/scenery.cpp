@@ -1,10 +1,17 @@
 #include "game/world/scenery.h"
 
 #include <algorithm>
+#include <cstring>
+#include <iterator>
 #include <utility>
 
+#include "game/graphics/light_file.h"
 #include "game/graphics/model_in_pass.h"
+#include "game/graphics/shader_list.h"
 #include "game/math/matrix.h"
+#include "game/resource/graphics_resource.h"
+#include "game/resource/model_file.h"
+#include "game/resource/resource_manager.h"
 
 namespace msr::game {
 
@@ -38,6 +45,8 @@ Scenery::Scenery(SceneLayer& layer, const SceneryFile& file, const std::string& 
     m_places = places;
     m_layer.m_first_items = uint32_t(m_places.size());
 
+    add_lights(file.lights, StringId((data + "maps/levels/" + level + "/" + scenario + "/" + scenario + ".bclgt").c_str()));
+
     if (all_there) add_groups(file, places);
     turn(StringId("sg_ALWAYS_ENABLED"), true);   // @ 0x007663D0. Only as much as one call does
     g_large_items->m_on = true;                  // 0x001D4F3C, which also clears m_left_out in every thing
@@ -45,16 +54,66 @@ Scenery::Scenery(SceneLayer& layer, const SceneryFile& file, const std::string& 
 
 Scenery::~Scenery() {
     for (PoolItem* const place : m_places) g_large_items->give_back(*place);
-    for (Named& one : m_models) m_layer.remove(&one.model->m_object);
+    for (const Named& one : m_names) m_layer.remove(one.thing);
     m_layer.m_first_items = 0;
+    m_lights.clear();
+    if (m_light_file) m_light_file->manager().give_back(m_light_file);
 }
 
 ModelInPass* Scenery::add(const StringId& name, const std::string& file, const std::string& textures) {
     std::unique_ptr<HeldModel> held(make_held_model(StringId(file.c_str()), StringId(textures.c_str())));
     if (!held) return nullptr;
-    m_layer.add(&held->m_object);
-    m_models.push_back({name.hash(), std::move(held)});
-    return &m_models.back().model->m_object;
+    add(name, held->m_object);
+    m_models.push_back(std::move(held));
+    return &m_models.back()->m_object;
+}
+
+void Scenery::add(const StringId& name, PassObject& thing) {
+    m_layer.add(&thing);
+    m_names.push_back({name.hash(), &thing});
+}
+
+void Scenery::add_lights(const std::vector<SceneryFile::Light>& wanted, const StringId& path) {
+    resource::Resource* const from = g_shader_list->resources().load(path, resource::Group::Graphics, resource::kLights);
+    if (!from) return;
+    const auto* const graphics = dynamic_cast<const resource::GraphicsResource*>(from);
+    std::vector<const resource::FileLight*> lights;   // of one name the first
+    if (graphics && graphics->lights())
+        for (const resource::FileLight& one : graphics->lights()->lights())
+            if (one.kind >= kDirectionLight && one.kind <= kPointLight &&
+                std::none_of(lights.begin(), lights.end(), [&](const resource::FileLight* other) { return std::strcmp(other->name, one.name) == 0; }))
+                lights.push_back(&one);
+
+    const auto make = [&](const resource::FileLight& one, const StringId& name) -> LightInPass& {
+        LightInPass& light = *m_lights.emplace_back(std::make_unique<LightInPass>());
+        light.set_shape(one.kind == kDirectionLight ? LightInPass::kDirection : one.kind == kSpotLight ? LightInPass::kSpot : LightInPass::kPoint);
+        show_light(light, one);
+        add(name, light);
+        light.set_steps(true);
+        return light;
+    };
+    if (wanted.empty())   // all of them, on from the start and for good: without a name no group finds them
+        for (const resource::FileLight* const one : lights) make(*one, StringId()).step(0);
+    for (const SceneryFile::Light& one : wanted) {
+        const auto found = std::find_if(lights.begin(), lights.end(), [&](const resource::FileLight* light) { return light && one.name == StringId(light->name); });
+        if (found == lights.end()) continue;
+        LightInPass& light = make(**found, one.name);
+        *found = nullptr;   // a second one of the name isn't found
+        DrawnLight& item = *light.m_item;
+        item.m_corner_strength_first = item.light()->m_corner_strength = one.strengths[0];
+        item.m_pixel_strength_first = item.light()->m_pixel_strength = one.strengths[1];
+        light.set_on(true);
+        light.step(0);
+        light.set_on(false);
+        item.m_pulse = one.pulse;
+        std::copy(std::begin(one.pulse_numbers), std::end(one.pulse_numbers), item.m5C);
+        item.m_pulse_speed = one.pulse_numbers[0], item.m_pulse_from = one.pulse_numbers[1], item.m_pulse_to = one.pulse_numbers[2], item.m_pulse_rest = one.pulse_numbers[3];
+        item.light()->m_at_corners = item.light()->m_kind == kPointLight ? one.flags[1] : 0;
+    }
+    if (m_lights.empty())
+        from->manager().give_back(from);
+    else
+        m_light_file = from;
 }
 
 void Scenery::add_groups(const SceneryFile& file, const std::vector<PoolItem*>& places) {
@@ -108,8 +167,8 @@ bool Scenery::turn_some() {
 
 void Scenery::turn(const Turning& one) {
     if (one.member->place) return g_large_items->turn(*one.member->place, one.on);
-    const auto model = std::find_if(m_models.begin(), m_models.end(), [&](const Named& named) { return named.name == one.member->file.id; });
-    if (model != m_models.end()) model->model->m_object.set_on(one.on);
+    const auto named = std::find_if(m_names.begin(), m_names.end(), [&](const Named& other) { return other.name == one.member->file.id; });
+    if (named != m_names.end()) named->thing->set_on(one.on);
 }
 
 }  // namespace msr::game

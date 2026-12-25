@@ -169,7 +169,6 @@ void read_scenery(const String& level_name, const String& scenario) {
         layer.m_groups = level->scenery;
         return true;
     });
-    leave_out("the lights, .bclgt (0x001B749C)");
 }
 
 void forget_kept_player() { leave_out("what is kept of the player (0x001438B8)"); }

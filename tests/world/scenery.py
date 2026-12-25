@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A level's scenery, ours (src/game/world/scenery.h) against the original's: a made-up .bmssd is read (0x195EA4) with made-up models, of which now and
 then one isn't there, and its groups are turned on and off a portion at a time (0x1D4D24, 0x1D4E18); then a camera looks at what stands in many places
-(0x1B9958). After each command every model's switches, every place and which are on, in order, are compared. With "real": each of the player's own .bmssd
+(0x1B9958). Its lights come from a made-up .bclgt (0x1B749C), with curves, and take steps (0x57E05C). After each command every model's switches, every place and which are on, in order, are compared. With "real": each of the player's own .bmssd
 is read by ours to its last byte, and two are gone through as above, with one small made-up model for all of their names. Run by the test ledger, which sets MSR_PROGRAM."""
 import os
 from pathlib import Path
@@ -36,8 +36,8 @@ def at_end(_uc, _address, _size, _data):
 MORE = 0x6000000
 uc.mem_map(files.MEMORY + files.MEMORY_SIZE, MORE)
 files.MEMORY_SIZE += MORE
-files.CALLED[0x1B749C] = lambda: 0   # the lights' own file
-uc.hook_add(files.UC_HOOK_CODE, files.at_call, begin=0x1B749C, end=0x1B749C)
+files.CALLED[0x103580] = lambda: 0   # a light's random number, which isn't used
+uc.hook_add(files.UC_HOOK_CODE, files.at_call, begin=0x103580, end=0x103580)
 uc.hook_add(files.UC_HOOK_CODE, at_end, begin=0x1982FC, end=0x1982FC)
 
 
@@ -128,6 +128,12 @@ def show():
         thing = word(objects + 4 + 4 * i)
         item = word(thing + 0xD8)
         things[item] = i
+        if word(item) & 0xFFFF == 0x10:
+            light = word(item + 0x44)
+            out.append(f"light on {byte(thing + 0xD1)} shown {byte(thing + 0xD0)} {word(thing + 0xB0)} steps {byte(thing + 0xCE)} {word(thing + 0xB4)}"
+                       f" at {hexed(thing + 0x18, 1)} {hexed(thing + 0x28, 1)} {hexed(thing + 0x38, 1)} {hexed(thing + 0x74, 12)} item {word(item) >> 16} {hexed(item + 0xC, 12)} {hexed(item + 0x4C, 14)}"
+                       f" is {byte(light + 0x14)} {hexed(light + 0x18, 32)} {hexed(light + 0xB8, 4)} {byte(light + 0xC8)}")
+            continue
         table = word(word(item + 0x44) + 0x38)
         moved = [f"{word(a + 0xC):08x}" for k in range(word(word(item + 0x44) + 0x24)) if (a := word(table + 4 * k))]
         out.append(f"thing {word(word(item + 0xA4) + 8):08x} on {byte(thing + 0xD1)} shown {byte(thing + 0xD0)} {word(thing + 0xB0)} steps {byte(thing + 0xCE)} {word(thing + 0xB4)}"
@@ -145,6 +151,16 @@ def show():
     out.extend(f"uses {name} {word(one + 4)}" for name in files.names if name.endswith(("tex", "mdl")) and (one := resource(name)))
 
 
+def step():
+    """Every light of the layer, as its things step."""
+    objects = word(the["layer"] + 4)
+    for i in range(word(objects + 0x800C)):
+        thing = word(objects + 0x4004 + 4 * i)
+        if word(word(thing + 0xD8)) & 0xFFFF == 0x10:
+            uc.reg_write(arm.UC_ARM_REG_S0, bits(1 / 30))
+            call(0x57E05C, thing)
+
+
 def go():
     put(files.SCRATCH + 0x700, the["layer"])
     call(0x173608, the["pass"], files.SCRATCH + 0x700)
@@ -160,10 +176,11 @@ def new():
 def read():
     """Ours alone: the whole file, with as many of each as this script finds in it."""
     data = files.cartridge["rom:/" + AT + SCENARIO + ".bmssd"][1]
-    out.append(f"read {len(data)} of {len(data)}: {' '.join(str(len(each)) for each in names_in(data))}")
+    lights = files.cartridge["rom:/" + AT + SCENARIO + ".bclgt"][1]
+    out.append(f"read {len(data)} of {len(data)}: {' '.join(str(len(each)) for each in names_in(data))}, lights{''.join(f' {kind}' for kind in kinds_in(lights))}")
 
 
-files.COMMANDS.update({"read": read, "new": new, "things": begin, "level": level, "turn": turn, "look": look, "go": go})
+files.COMMANDS.update({"read": read, "new": new, "things": begin, "level": level, "turn": turn, "look": look, "step": step, "go": go})
 files.show = show
 
 
@@ -177,13 +194,52 @@ def written(models, repeated, lights, groups):
     data += struct.pack("<i", len(models)) + b"".join(name(n) + struct.pack("<3Bi7f", shown, 1, 0, 5, *(7 * [0.5])) for n, shown in models)
     data += struct.pack("<i", len(repeated)) + b"".join(name(n) + struct.pack("<i", len(at)) + b"".join(struct.pack("<9f", *one) for one in at) for n, at in repeated)
     data += struct.pack("<i", 1) + name("nothing")
-    data += struct.pack("<i", len(lights)) + b"".join(name(n) + struct.pack("<2Bi2fi4f", 1, 0, 3, 1.0, 0.5, 1, *(4 * [0.25])) for n in lights)
+    data += struct.pack("<i", len(lights)) + b"".join(name(n) + struct.pack("<2Bi2fi4f", *more) for n, *more in lights)
     data += struct.pack("<i", 0)
     data += struct.pack("<i", len(groups))
     for n, kinds in groups:
         data += name(n) + struct.pack("<2i", sum(len(ids) for _, ids in kinds), len(kinds))
         data += b"".join(struct.pack("<2i", kind, len(ids)) + struct.pack(f"<{len(ids)}I", *ids) for kind, ids in kinds)
     return bytes(data)
+
+
+def light_file(lights):
+    """Each: its name, kind, 27 numbers, what happens at the end, how long it is, and by place its curves, None or (keys, value)."""
+    data = bytearray(b"MLTG" + struct.pack("<2I", 0x10002, 0))
+
+    def put_in(what):
+        data.extend(b"\0" * (-len(data) % 4))
+        data.extend(what)
+        return len(data) - len(what)
+
+    def curve(one):
+        if one is None:
+            return 0
+        keys, value = one
+        at = put_in(b"".join(struct.pack("<4f", *key) for key in keys))
+        return put_in(struct.pack("<4IfI", len(keys), 16, 4, 0, value, at if keys else 0))
+    before = 8
+    for n, kind, numbers, past_end, length, distances, places in lights:
+        parts = [put_in(name(n)), *map(curve, distances)]
+        parts += [0 if place is None else put_in(struct.pack(f"<{len(place)}I", *map(curve, place))) for place in places]
+        light = put_in(struct.pack("<2I27fIf8I", parts[0], kind, *numbers, past_end, length, *parts[1:]))
+        entry = put_in(struct.pack("<2I", light, 0))
+        struct.pack_into("<I", data, before, entry)
+        before = entry + 4
+    return bytes(data)
+
+
+def a_light(rng, n):
+    def curve():
+        frames = sorted(rng.uniform(0, 12) for _ in range(rng.randrange(5)))
+        return ([(frame, rng.uniform(-2, 2), rng.uniform(-2, 2), rng.uniform(0, 1)) for frame in frames], rng.uniform(0, 1)) if rng.random() < 0.8 else None
+    moves = rng.random() < 0.6
+    distances = [curve() if moves and rng.random() < 0.4 else None for _ in range(2)]
+    places = [[curve() for _ in range(count)] if moves and rng.random() < 0.4 else None for count in (3, 4, 4, 4, 4, 3)]
+    # The distances, a spot's angles, the strength, the place, four colors, the direction.
+    numbers = [rng.uniform(0, 300), rng.choice((0.0, 1.5, rng.uniform(0, 900))), *(rng.uniform(0, 90) for _ in range(2)), rng.uniform(0, 2),
+               *(rng.uniform(-900, 900) for _ in range(3)), *(rng.uniform(0, 1) for _ in range(16)), *(rng.choice((0.0, rng.uniform(-1, 1))) for _ in range(3))]
+    return n, rng.choice((0, 1, 1, 2, 2, 3, 3, 3, 4)), numbers, rng.randrange(3), rng.uniform(1, 9), distances, places
 
 
 def names_in(data):
@@ -222,6 +278,14 @@ def names_in(data):
             _, count = one("ii")
             at += 4 * count
     return models, repeated, groups, lights
+
+
+def kinds_in(lights):
+    """Of the player's file: each light's."""
+    entry = struct.unpack_from("<I", lights, 8)[0]
+    while entry:
+        light, entry = struct.unpack_from("<2I", lights, entry)
+        yield lights[light + 4]
 
 
 def paths(models, repeated):
@@ -263,7 +327,15 @@ def a_run(rng):
     many = rng.random() < 0.1
     places = [(n, [[rng.uniform(-900, 900) for _ in range(3)] + [rng.uniform(-3, 3) for _ in range(3)] + [rng.uniform(0.2, 3) for _ in range(3)] for _ in range(rng.randrange(400 if many else 12))]) for n in repeated]
     count = sum(len(at) for _, at in places)
-    lights = ["lamp"]
+    lamps = [f"lamp{i}" for i in range(rng.randrange(5))]
+    if lamps and models and rng.random() < 0.2:
+        lamps.append(models[0])      # one name for two: the model is meant
+    if len(lamps) > 1 and rng.random() < 0.3:
+        lamps.append(lamps[0])       # the first is meant
+    wanted = [n for n in dict.fromkeys(lamps) if rng.random() < 0.8] if rng.random() < 0.8 else []
+    if wanted and rng.random() < 0.3:
+        wanted += [rng.choice(("dark", wanted[0]))]
+    lights = [(n, rng.randrange(2), rng.randrange(2), 3, rng.uniform(0, 4), rng.uniform(0, 2), rng.randrange(3), rng.uniform(-3, 3), rng.uniform(0, 2), rng.uniform(0, 2), rng.uniform(0, 0.2)) for n in wanted]
     hashes = [name_hash(n) for n in (*models, *repeated, "nobody")]
 
     def group():
@@ -274,7 +346,7 @@ def a_run(rng):
         if rng.random() < 0.3:   # what isn't there
             ids.append(rng.choice((count, count + 7, 0xFFFFFFFF)))
             some.append(0xFFFFFFFF)
-        kinds = [(0, some), (1, ids), (2, [name_hash("lamp")])]
+        kinds = [(0, some), (1, ids), (2, [name_hash(n) for n in sorted(set(lamps), key=name_hash) if rng.random() < 0.7])]
         return kinds if rng.random() < 0.7 else rng.sample(kinds, rng.randrange(4))
     names = ["sg_a", "sg_b", "sg_c", *(["sg_a"] if rng.random() < 0.3 else []), *([ALWAYS] if rng.random() < 0.4 else [])]
     data = written([(n, int(rng.random() < 0.8)) for n in models], places, lights, [(n, group()) for n in names])
@@ -285,14 +357,20 @@ def a_run(rng):
     whole = int(not any(path.startswith("maps/objects") for path in gone))
     textures = [f"{AT}models/textures/stone.bctex", *(f"maps/objects/{n}/textures/stone.bctex" for n in repeated)]
     given.update({path: files_texture(rng, i) for i, path in enumerate(textures) if rng.random() < 0.6})
+    if rng.random() < 0.9:
+        given[AT + SCENARIO + ".bclgt"] = light_file([a_light(rng, n) for n in lamps])
+    else:
+        gone.append(AT + SCENARIO + ".bclgt")
     yield from begun(data, given, [*gone, *(path for path in textures if path not in given)], whole)
     for _ in range(rng.randrange(6, 14)):
         what = rng.random()
         if what < 0.2:
             yield "look", *(rng.uniform(-900, 900) for _ in range(2)), rng.uniform(0, 2500), rng.uniform(20, 70), rng.uniform(900, 5000)
-        elif what < 0.3:     # not until it is done, and then another
+        elif what < 0.35:
+            yield ("step",)
+        elif what < 0.45:    # not until it is done, and then another
             yield "turn", rng.choice(names), rng.getrandbits(1)
-        elif what < 0.5:
+        elif what < 0.6:
             yield "TURN", rng.choice((*names, "sg_none")), rng.getrandbits(1), rng.choice((*names, "sg_none"))
         else:
             yield "TURN", rng.choice((*names, "sg_none")), int(rng.random() < 0.7)
@@ -304,26 +382,30 @@ def files_texture(rng, i):
 
 
 def own():
-    """Every .bmssd of the player's game, once."""
+    """Every .bmssd of the player's game, once, with the .bclgt of its level."""
     rom, found = RomFs(os.environ["MSR_DUMP"]), {}
     for path in rom.files:
         if path.endswith(".pkg"):
             pack = rom.read(path)
-            found.update({n: pack[start:end] for n, start, end in read_pack(pack) if pack[start:start + 4] == b"MSSD"})
-    return list(found.values())
+            for _, start, end in read_pack(pack):
+                if pack[start:start + 4] in (b"MSSD", b"MLTG"):
+                    found.setdefault(path.rsplit("/", 1)[0], {})[bytes(pack[start:start + 4])] = pack[start:end]
+    return [(one[b"MSSD"], one[b"MLTG"]) for one in found.values()]
 
 
-def a_real_run(rng, data, through):
+def a_real_run(rng, data, lights, through):
     models, repeated, groups, _ = names_in(data)
     yield ("new",)
     yield "file", "rom", AT + SCENARIO + ".bmssd", "whole", data.hex()
+    yield "file", "rom", AT + SCENARIO + ".bclgt", "whole", lights.hex()
     yield ("read",)
     if not through:
         return
     small = min((drawn_model(rng, SHADERS[:1], ["stone"], jointed=True) for _ in range(20)), key=len)
-    yield from begun(data, {path: small for path in paths(models, repeated)}, room=2000)
+    yield from begun(data, {**{path: small for path in paths(models, repeated)}, AT + SCENARIO + ".bclgt": lights}, room=2000)
     for group in sorted(set(groups), key=len)[-3:]:
         yield "TURN", group, 1
+    yield ("step",)
     yield "look", 0.0, 0.0, 9000.0, 45.0, 30000.0
     yield ("go",)
 
@@ -331,12 +413,12 @@ def a_real_run(rng, data, through):
 if __name__ == "__main__":
     if sys.argv[1:] == ["real"]:
         uc.hook_add(files.UC_HOOK_CODE, forget_the_rest, begin=0x197D8C, end=0x197D8C)
-        every = sorted(own(), key=len)
+        every = sorted(own(), key=lambda one: len(one[0]))
         given = iter(enumerate(every))
 
         def draw(rng):
-            at, data = next(given)
-            return a_real_run(rng, data, at in (len(every) // 6, len(every) // 2))
+            at, (data, lights) = next(given)
+            return a_real_run(rng, data, lights, at in (len(every) // 6, len(every) // 2))
         files.main("scenery", draw, len(every), on_the_way)
     else:
         files.main("scenery", a_run, 40, on_the_way)

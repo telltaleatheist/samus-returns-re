@@ -20,6 +20,7 @@ struct DrawnLight : DrawnItem {                        // @ 0x001743F0, 0x001564
     SceneLight* light() const { return static_cast<SceneLight*>(m_drawn); }   // null: none any more
     void stop();                                       // 0x0058593C
     void step();                                       // @ 0x00585974, by the clock's own time
+    void show(SceneLight* light, bool moves);          // in 0x00585718, in place of the one it has
     void move(const Vector3& to);                      // @ 0x001B8DE4
     void settle_bounds();                              // @ 0x00174388, 0x001D964C: as far as it reaches
 
@@ -27,7 +28,7 @@ struct DrawnLight : DrawnItem {                        // @ 0x001743F0, 0x001564
     // +0x40 not kept, 4 bytes: a switch that nothing seen reads
     void* m_drawn;                                     // +0x44, a SceneLight
     // +0x48 not kept, 4 bytes: its name
-    float m_time = 0.0f;                               // +0x4C, in what its file moves of it, which isn't ported
+    float m_time = 0.0f;                               // +0x4C, in what its file moves of it
     float m_speed = 0.0f;                              // +0x50, of that; 0: nothing moves
     float m_corner_strength_first;                     // +0x54, as they were when it was made
     float m_pixel_strength_first;                      // +0x58
@@ -56,6 +57,7 @@ class LightInPass : public PassObject {
     void set_farthest(float distance);                 // @ 0x00154E74
     void set_place(const Vector3& place);              // +0x18 @ 0x00198374
     void set_steps(bool steps);                        // +0x38 @ 0x0057E01C
+    void show(SceneLight* light, bool moves);          // +0x48 @ 0x0057DF7C
     void stop() override { m_item->stop(); }           // @ 0x0058593C
     void step(float) override;                         // @ 0x0057E05C
     void set_on(bool on) override;                     // @ 0x00173844

@@ -24,6 +24,7 @@ enum Kind : uint8_t {
     kParticles = 0x1A,    // .bcptl
     kModel = 0x1E,        // .bcmdl
     kModelShader = 0x38,  // a shader that a model's material names
+    kLights = 0x3B,       // .bclgt, as 0x001B749C asks for it
     kLookupTexture = 0x43,   // _lookup.bctex
 };
 uint8_t kind_of(const StringId& name, uint8_t asked);        // the start of 0x16C508

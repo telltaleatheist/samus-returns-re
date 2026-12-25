@@ -305,6 +305,7 @@ add_library(msr_data STATIC
   src/game/graphics/action_clock.cpp
   src/game/graphics/animation.cpp
   src/game/graphics/camera_animation.cpp
+  src/game/graphics/light_file.cpp
   src/game/graphics/animation_nodes.cpp
   src/game/graphics/animation_tree.cpp
   src/game/graphics/animation_tree_file.cpp

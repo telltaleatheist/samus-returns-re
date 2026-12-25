@@ -86,7 +86,7 @@ Not followed: the name ending in `.bgph` that 0x130790 also builds. The title's 
 
 **In ours** the actors' file is read into the scenario's list, the shapes and the sub-areas are read, the surroundings' look is kept, and the scripts are loaded and called. The actors
 that no sub-area has get their group, and the only sub-area is entered (section 3). Left
-out and named in the log: the lights' file, the sounds, the names of `.bmsel`, the blocks and their groups, the creatures' paths, the store of entities, the player's start, the sub-area at a start point and the minimap.
+out and named in the log: the sounds, the names of `.bmsel`, the blocks and their groups, the creatures' paths, the store of entities, the player's start, the sub-area at a start point and the minimap.
 Also left out, without a line in the log: a list at the game object's +0x1384 that 0x130790 empties (0x1313E4); what is in it: not checked.
 
 ### 0x12F9F0, 1,752 bytes: starting it
@@ -184,13 +184,13 @@ The room's script calls four script functions of the game that ours only has the
 | g | 0x116450, 0x130790 and 0x12F9F0 themselves, with the packs' two (0x132EF8, 0x1335C0); all else behind hooks that report | 12.4 |
 | h | the model part: its loading and its step (0x3AB2AC, 0x3AB674, 0x3AAE4C) | 0: ported ([entities.md](entities.md), "The model"), but for a model that hangs on another (0x3AAC48, 0x3AA630), 1.9 |
 | i | the sub-areas' file (0x1465BC) | 13.0 |
-| j | the first sub-area's groups turned on (0x145920, 0x147FAC) | 0: ported, but for the groups of lights |
+| j | the first sub-area's groups turned on (0x145920, 0x147FAC) | 0: ported |
 | k | the camera entity "MainCamera" and its part (0x26C724, 0x2EAA24, 0x2EB3B0); it also gets a script part, not counted. Ported, without what the controllers do of their own ([scene.md](scene.md)) | 15.1 |
 | l | the camera moved by a file (0x185954, `PlayCameraAnimation`, and 0x4C5C04, by which the menu asks for its view), without what keeps it to a region. Ported but for 0x4C5C04 ([scene.md](scene.md)) | 16.0 |
 | | **the room, standing still, in the light of its surroundings** | **152.1** |
 | m | the animation trees (0x1EA0BC and the nodes; ported: [animation-trees.md](animation-trees.md)) and the animation part (0x352508, not ported) | 38.6 |
 | n | the rest of the model part: blinking, tints, a second model (0x3A9DF8, 0x3A9714, 0x3A8B74) | 10.5 |
-| o | the room's lights (0x195EA4) | 17.7 |
+| o | the room's lights (0x195EA4) | 0: ported ([scenery.md](scenery.md)) |
 | p | the small parts and the other three script functions | 6.7 |
 | | **the room as it is meant to be, without sound and particles** | **225.6** |
 
@@ -258,7 +258,7 @@ crossings and the minimap can come after it.
 | 12 | A camera moves as its file says | l, and the file | 17.5, in two | 8 and 5 | 11 | **the room behind the title is seen for the first time**, with 7 and 10 |
 | 13 | Animation trees: which animation bends which bones | m, the trees | ported, 25.6, in two | 8 and 8 | 2 | an actor file's tree is built like the original's |
 | 14 | An actor plays its actions | m, the part | 13.0 | 8 | 7, 13 | the room moves |
-| 15 | The room's lights stand in their places | o, lights and groups | about 8 | 5 | 10, MSR-84 | the room is lit as it should be |
+| 15 | The room's lights stand in their places | o, lights and groups | ported, about 8 | 5 | 10, MSR-84 | the room is lit as it should be |
 | 16 | The title's menu and its room work together | p, n | 17.2, in two | 8 and 5 | 12, 14 | choosing in the menu moves the camera, Samus and the baby |
 
 The points add up to 148, 106 of them for the first twelve.
@@ -278,7 +278,7 @@ The order that shows the room soonest is 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12. 
 
 Sounds, particles, blocks and paths are better cut when the stories before them are done.
 
-MSR-95 (a room's light files) goes with 15: `.bmssd` names the lights and their groups, the light file moves them.
+MSR-95 (a room's light files) was 15: `.bmssd` names the lights and their groups, the light file has the lights and could move them.
 
 ## Not checked
 

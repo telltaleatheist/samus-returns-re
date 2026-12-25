@@ -56,7 +56,7 @@ The renderer's start sets a maker for group 1 (0x13E978): 0x153918, ours `make_g
 one thing more, made of the file at its first use (0x54D9F8) and destroyed with its last (0x54D8FC), before the file goes. The file's
 first four letters say what (0x171F58), not its name or kind:
 
-| type | letters | what (from the files' names, but for the lights, which I guess from the letters) | made by | destroyed by |
+| type | letters | what (from the files' names) | made by | destroyed by |
 |---|---|---|---|---|
 | 0 | MMDL | model | 0x54F7A4, 0x54F248 | 0x54F7B8 |
 | 1 | MSHD | shader programs | 0x5503E8, 0x54FBB4 | 0x550558 |
@@ -69,7 +69,7 @@ first four letters say what (0x171F58), not its name or kind:
 | 8 | MUCT | a font's glyph table | 0x550DC8, 0x550BA0 | nothing: 0x54D8FC has no case for it |
 | 9 | any other | nothing | | |
 
-**Ours makes textures, fonts and glyph tables** (fonts: [texts.md](texts.md)), **models and their animations** ([models.md](models.md)). A shader gets
+**Ours makes textures, fonts and glyph tables** (fonts: [texts.md](texts.md)), **models and their animations** ([models.md](models.md)), a camera's animation and lights ([scenery.md](scenery.md)). A shader gets
 the resource with its bytes. The other three are refused, named on stderr and counted
 (`graphics_refused()`), so that nothing takes them for loaded. Code that gets a null here has to do without, as when the file is missing.
 With no maker set, the resource manager itself refuses all but shaders.
