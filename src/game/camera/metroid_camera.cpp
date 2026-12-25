@@ -14,6 +14,7 @@
 #include "game/math/interpolate.h"
 #include "game/reflection/declare.h"
 #include "game/world/action_tags.h"
+#include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
@@ -30,13 +31,12 @@ constexpr float kFaces = 150.0f;             // how far it looks ahead
 constexpr float kNearly = 0.001f;
 constexpr float kNoLift = 1e-05f;
 
-// Where the upper half of Samus aims: her node "Top" says so. What the third is isn't known; it only counts while she hangs.
-enum Aims : uint8_t { kAhead = 0, kUp = 1, kSlantUp = 2, kThird = 3, kSlantDown = 4, kDown = 5 };
+// Where the upper half of Samus aims, an Aim: her node "Top" says so.
 uint8_t aims(const CEntity& samus) {
     static const StringId kTop("Top");
     const CAnimationComponent* const its = animation_of(samus);
     const auto* const node = its && its->m_tree ? dynamic_cast<const CSamusBaseAnimationNode*>(its->m_tree->node(kTop)) : nullptr;
-    return node ? node->m_aims : uint8_t(kAhead);
+    return node ? node->m_aims : uint8_t(kAimNone);
 }
 
 float side(float angle) { return angle > 0 ? kFaces : angle < 0 ? -kFaces : 0.0f; }
@@ -107,9 +107,9 @@ float CMetroidCameraCtrl::ahead_of(CEntity& samus, float faces, bool hangs) cons
     const CAnimationComponent* const its = animation_of(samus);
     const uint8_t aim = aims(samus);
     if (hangs && its && !(its->m_tree && its->m_tree->plays("hangclimb", false)))
-        return aim == kThird || aim == kSlantUp || action_has(samus, "Hang Shot") ? side(faces) : 0.0f;
-    if (aim == kSlantUp || aim == kSlantDown) return side(faces);
-    if (aim == kUp || aim == kDown) return 0;
+        return aim == kAimFront || aim == kAimFrontUp || action_has(samus, "Hang Shot") ? side(faces) : 0.0f;
+    if (aim == kAimFrontUp || aim == kAimFrontDown) return side(faces);
+    if (aim == kAimUp || aim == kAimDown) return 0;
     // While she turns round it is neither side.
     constexpr float kQuarter = 0x1.921fb6p+0f, kTurned = 0.1f;
     const float turned = std::fabs(faces);
@@ -141,9 +141,9 @@ void CMetroidCameraCtrl::look_for() {
                 const float ahead = ahead_of(*player, player->place.angles().y, hangs);
                 m_wants_ahead.x = ahead > 0 ? (goes > 0 && goes > ahead ? goes : ahead) : goes < 0 && goes < ahead ? goes : ahead;
 
-                const uint8_t aim = !samus || hangs || spins ? uint8_t(kAhead) : aims(*player);
-                m_wants_ahead.lift = aim == kUp ? m_lift_room : aim == kSlantUp ? m_lift_room * 0.6f : aim == kDown ? -m_lift_room : aim == kSlantDown ? -m_lift_room * 0.6f : kNoLift;
-                if (aim != kAhead && aim != kThird && in_air) m_wants_ahead.lift = m_wants_ahead.lift * 0.8f;
+                const uint8_t aim = !samus || hangs || spins ? uint8_t(kAimNone) : aims(*player);
+                m_wants_ahead.lift = aim == kAimUp ? m_lift_room : aim == kAimFrontUp ? m_lift_room * 0.6f : aim == kAimDown ? -m_lift_room : aim == kAimFrontDown ? -m_lift_room * 0.6f : kNoLift;
+                if (aim != kAimNone && aim != kAimFront && in_air) m_wants_ahead.lift = m_wants_ahead.lift * 0.8f;
                 m_wants_ahead.lift = canonical(m_wants_ahead.lift);
             }
             // Down it looks 180 ahead at most, and up as far, or farther while she jumps again and again in a spin.

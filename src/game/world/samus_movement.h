@@ -38,6 +38,7 @@ class CSamusMovement : public CPlayerMovement {
     bool touched(const Touch& touch, const MoveRound& round) override;   // @ 0x002C42C4, 0x002C9384
     void round_done(const MoveRound& round) override;                    // @ 0x002CAD18, 0x002CAD70
 
+    bool stands_up_by_stick() const;                                 // since a moment ago: up is for that, not for aiming. @ 0x005A9E4C
     bool is_samus() const { return true; }                           // @ 0x005E5694
     bool is_ball() const { return false; }                           // @ 0x005E569C
     // "ForceDetachGrapple". Left out: her gun's part of it (0x0034C9F8), so nothing is left.

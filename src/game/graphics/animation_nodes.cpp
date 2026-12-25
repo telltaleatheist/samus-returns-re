@@ -13,8 +13,10 @@
 #include "game/math/vector2.h"
 #include "game/reflection/declare.h"
 #include "game/world/actor_actions.h"
+#include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
 #include "game/world/entity.h"
+#include "game/world/gun_component.h"
 
 namespace msr::game {
 
@@ -282,6 +284,26 @@ void CSkeletalMultiAnimation::play(float seconds, const Action& action, uint32_t
 }
 
 void CSkeletalMultiAnimation::choose(const Action& action) { mA0 = action.animation(StringId("Default")); }
+
+// An action that lacks the one for where she aims plays "Default", and then the node says that she aims nowhere.
+void CSamusBaseAnimationNode::choose(const Action& action) {
+    static const StringId kAims[] = {StringId("Default"), StringId("up"), StringId("frontup"), StringId("front"), StringId("frontdown"), StringId("down")};
+    static const StringId kRecoils[] = {StringId("recoil"), StringId("recoilup"), StringId("recoilfrontup"), StringId("recoilfront"), StringId("recoilfrontdown"), StringId("recoildown")};
+    mA0 = nullptr;
+    uint8_t to = kAimNone;
+    const CEntity* const samus = action.animations.size() > 1 && m_tree->animation() ? m_tree->animation()->entity : nullptr;
+    if (auto* const aim = samus ? dynamic_cast<CAimComponent*>(samus->way(Way::kAim)) : nullptr) {
+        const auto* const gun = dynamic_cast<const CGunComponent*>(samus->way(Way::kGun));
+        const bool fires = gun && gun->fires();
+        aim->find_direction();
+        to = aim->m_direction;
+        const bool has_name = to > kAimNone && to <= kAimDown;
+        if (fires) mA0 = action.animation(kRecoils[has_name && aim->m_state == AimState::kUsual ? to : 0]);
+        if (!mA0 && has_name && !(fires && aim->m_state != AimState::kUsual)) mA0 = action.animation(kAims[to]);
+    }
+    m_aims = mA0 ? to : uint8_t(kAimNone);
+    if (!mA0) mA0 = action.animation(kAims[0]);
+}
 
 void CSkeletalMultiAnimation::run(float seconds) {
     if (const Action* const action = m_playing.m28) {

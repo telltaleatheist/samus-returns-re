@@ -24,10 +24,12 @@
 #include "game/tunables/weapon_tunables.h"
 #include "game/tunables/world_tunables.h"
 #include "game/world/actor_class_parts.h"
+#include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
 #include "game/world/callbacks_component.h"
 #include "game/world/collision_component.h"
 #include "game/world/component.h"
+#include "game/world/gun_component.h"
 #include "game/world/input_component.h"
 #include "game/world/inventory_component.h"
 #include "game/world/model_component.h"
@@ -65,7 +67,9 @@ std::span<CClass* const> all_classes() {
         &game::CTunableAbilityScanningPulse::s_class,
         &game::CTunableADNComponent::s_class,
         &game::CTunableADNScannerUserComponent::s_class,
+        &game::CAimComponent::s_class,
         &game::CTunableAim::s_class,
+        &game::CCharClassAimComponent::s_class,
         &game::CBaseCondition::s_class,
         &game::CBehavior::s_class,
         &game::CTargetDistanceCondition::s_class,
@@ -100,11 +104,13 @@ std::span<CClass* const> all_classes() {
         &game::CTunableBomb::s_class,
         &game::CTunableGrappleBeamGun::s_class,
         &game::CTunableGun::s_class,
+        &game::CGunComponent::s_class,
         &game::CTunableIceBeam::s_class,
         &game::CTunableMissile::s_class,
         &game::CTunablePlasmaBeam::s_class,
         &game::CTunablePowerBeam::s_class,
         &game::CTunablePowerBomb::s_class,
+        &game::CSamusGunComponent::s_class,
         &game::CTunableSamusGunComponent::s_class,
         &game::CTunableSpazerBeam::s_class,
         &game::CTunableSuperMissile::s_class,

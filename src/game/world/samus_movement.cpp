@@ -218,7 +218,7 @@ void CSamusMovement::ask_by_input() {
     count_pushes_down(now);
 }
 
-// Left out: none while she aims with the Grapple Beam or the like (her aim's state 2 or 3).
+// Left out: none while she aims freely or is locked on a creature (her aim's state 2 or 3).
 void CSamusMovement::count_pushes_down(const StickNow& now) {
     if (!stick_let_go) {
         stick_let_go = whole(now.length) <= whole(0.5f);
@@ -268,6 +268,10 @@ void CSamusMovement::crouch_or_ball() {
     else its->play(kCrouch);
     pushed_to_crouch = true;
     m_turns_back = false;
+}
+
+bool CSamusMovement::stands_up_by_stick() const {
+    return !in_air && !action_has(*entity, "Hang") && stands_up && standing_up_seconds < aim_up_delay;
 }
 
 // There is no test for room above her. Left out: she doesn't by the stick alone while her aim is in another state than 1.
@@ -470,7 +474,7 @@ void CSamusMovement::turn_round() {
     start_turn(forced);
 }
 
-// Left out: another one while she aims with the Grapple Beam or the like (her aim's +0x38 of kind 2 or 3), and that her gun is told (0x002AC8B8).
+// Left out: another one while she aims freely or is locked on a creature (her aim's state 2 or 3), and that her gun is told (0x002AC8B8).
 bool CSamusMovement::start_turn(bool forced) {
     static const StringId kTweak("Tweak Turn Action"), kCrouched("crouchturn"), kTurn("relaxturn");
     CAnimationComponent& its = *animation_of(*entity);

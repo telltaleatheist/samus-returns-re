@@ -138,15 +138,15 @@ In play METROID has the camera (`metroid_camera.cpp`, class 0x7912B4). The game'
 
 - **The followed place** is hers, 28 lower. It goes to where she is by the distance times the time, so it is there at once when she is more than 30 away, and lingers only at the end (0x336DF4).
 - **Ahead of her** (0x336430): it looks 150 to the side that she faces, not while she turns round or aims straight up or down. When she runs, it is 450 at a real speed of 964, if that is more, and goes there the
-  faster the farther it is off. While she hangs, it is 0, unless she shoots or aims up on a slant or in a third way that isn't known.
+  faster the farther it is off. While she hangs, it is 0, unless she shoots or aims ahead or up on a slant.
 - **Up and down:** while she falls or jumps it looks up to 180 ahead of her that way, less far down than up at the same speed, and farther and more slowly the more often she jumps again in a spin. When she aims up or down it goes up to
   280 that way, 0.6 of it on a slant, 0.8 of that in the air; the region takes that away again as far as she stays in sight.
 - **Its distance** is the camera's "MinExtraZDist". To another one it goes slowly at first and at last.
 - **At once** (0x33715C): in its first step, when the region changes in its first two, and in the three steps after a level's start (0x14B090).
 - **An action can say** that all this stays out ("Ignore Metroid Camera Offsets"), or that she counts as standing at depth 0 ("Force Camera Detph Entity Position Zero", 0x2E9D80).
 
-**Not ported:** following the ball (0x336A3C to 0x336B04, 0x336C08, 0x3362B4), with the region that changes fast behind it (0x3370B4); looking where the free aim points (0x3366C0 to 0x336750). **How far up or down she aims** is asked of her upper half's
-node, whose choice isn't ported (0x3BA7A8): until then it is 0, so in play the camera doesn't look up or down with her aim yet.
+**Not ported:** following the ball (0x336A3C to 0x336B04, 0x336C08, 0x3362B4), with the region that changes fast behind it (0x3370B4); looking where the free aim points (0x3366C0 to 0x336750).
+**How far up or down she aims** is asked of her upper half's node, whose choice of an animation says it ([movement.md](movement.md), "Where she aims").
 
 **Not ported:** what the other controllers do of their own, so all but METROID and ANIMATED move as the class they share does (0x6CBC30), and the log says so when one is
 played; the presets that shake it; the calls by name (0x2EB9D8: `Init`, `ChangeCameraMode`, `StopCameraAnimation` and others);

@@ -15,6 +15,8 @@
 #include "game/engine/blackboard.h"
 #include "game/file/pack_manager.h"
 #include "game/file/storage.h"
+#include "game/engine/game_object.h"
+#include "game/graphics/animation_nodes.h"
 #include "game/graphics/animation_tree.h"
 #include "game/graphics/animation_tree_file.h"
 #include "game/graphics/drawer.h"
@@ -24,10 +26,12 @@
 #include "game/resource/resource_manager.h"
 #include "game/world/actor_class_parts.h"
 #include "game/world/actor_classes.h"
+#include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/gun_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/model_component.h"
 #include "game/world/inventory_component.h"
@@ -139,6 +143,20 @@ void say_actions(const CAnimationComponent& part) {
     }
 }
 
+// Where she aims, and the animation that each half of her has for it.
+void say_aim(const CAimComponent& aim, const CAnimationComponent& part) {
+    said += "aim", say(aim.m_x, aim.m_y, aim.m_length, aim.m_angle, aim.m_free_x, aim.m_free_y, aim.m_smooth_x, aim.m_smooth_y, aim.m_last_x, aim.m_last_y);
+    say(aim.m_direction, aim.m_let_go_at, aim.m_holds, aim.m_since_shot, aim.m_front_seconds, aim.m_lets_front_go, aim.m_laser_waits), said += "\n";
+    for (const CAnimatedNode* const node : part.m_tree->m_animated) {
+        const auto& its = dynamic_cast<const CSamusBaseAnimationNode&>(*node);
+        std::string file = "none";
+        if (const Action* const now = node->m_playing.m28)
+            for (const auto* each = now->animations.first(); each; each = each->next)
+                if (its.mA0 && each->value.animation == its.mA0) file = each->value.file.c_str();
+        said += "shows " + file, say(its.m_aims), said += "\n";
+    }
+}
+
 struct Made {
     uint32_t player, follows, in_tree;
     float friction, motion, interval, scale, greatest;
@@ -208,6 +226,11 @@ int main() {
     std::unique_ptr<Acting> acting;
     TestStick test_stick;
     CInventoryComponent bag;
+    std::unique_ptr<CCharClassAimComponent> its_aim;
+    CCharClassComponent its_gun;
+    CAimComponent* aim = nullptr;
+    CSamusGunComponent* gun = nullptr;
+    std::unique_ptr<GameObject> game;
     float scale_now = 1;
     g_drawer = static_cast<Drawer*>(std::calloc(1, sizeof(Drawer)));
     CCharacterMovement* movement = nullptr;
@@ -237,7 +260,7 @@ int main() {
             }
             case 'c': {                                           // a character
                 const auto made = read_one<Made>();
-                acting.reset(), entity.reset();
+                acting.reset(), entity.reset(), aim = nullptr;
                 scale_now = made.scale;
                 times_landed = 0, g_step_count = 1;
                 rom.files["its.bmscd"] = bytes(step.a);
@@ -292,6 +315,40 @@ int main() {
                     dynamic_cast<CSamusMovement&>(*movement).m_hears.m_messages.push_back({.action = PlayerAction::kJump, .event = static_cast<InputEvent>(left % 4), .value = 1});
                 break;
             case 'I': fill(bag, step.a), entity->ways[static_cast<size_t>(Way::kInventory)] = &bag; break;   // a: 1, the High Jump Boots, 2, the Space Jump, 4, the Morph Ball
+            case 'Y': {                                           // she has an aim and a gun, with four of the aim's settings
+                its_aim = std::make_unique<CCharClassAimComponent>();
+                its_aim->name = StringId("AIM"), its_gun.name = StringId("GUN");
+                its_aim->laser_goes_after = read_one<float>(), its_aim->front_after_shot = read_one<float>();
+                its_aim->front_after_slant = read_one<float>(), its_aim->front_after_second_gun = read_one<float>();
+                if (!game) game = std::make_unique<GameObject>(), g_game = game.get();
+                game->m_game_time = 1;
+                auto aims = std::make_unique<CAimComponent>();
+                auto holds = std::make_unique<CSamusGunComponent>();
+                aim = aims.get(), gun = holds.get();
+                aims->take_settings(its_aim.get(), false), holds->take_settings(&its_gun, false);
+                entity->add(std::move(aims)), entity->add(std::move(holds));
+                aim->renew();
+                break;
+            }
+            case 'H': {                                           // what her aim hears, a: 1, 2, the free aim's stick, 4, its button; b: the event
+                const auto x = read_one<float>(), y = read_one<float>();
+                const auto hears = [&](PlayerAction action, float value) { aim->m_hears.m_messages.push_back({.action = action, .event = static_cast<InputEvent>(step.b), .value = value}); };
+                if (step.a & 1) hears(PlayerAction::kAimX, x);
+                if (step.a & 2) hears(PlayerAction::kAimY, y);
+                if (step.a & 4) hears(PlayerAction::kAim, 1);
+                break;
+            }
+            case 'V': aim->step(read_one<float>()); break;
+            case 'W': {                                           // her gun, b: 1, the first, 2, 4, two of its fields; an event of an action, a: its kind
+                const auto since = read_one<float>(), front = read_one<float>();
+                gun->mA8 = read_one<float>();
+                gun->m_uses_first = step.b & 1, gun->mA6 = (step.b & 2) != 0, gun->mC8 = (step.b & 4) != 0;
+                if (step.b & 8) aim->m_since_shot = since;
+                if (step.b & 16) aim->m_front_seconds = front;
+                NamedValues none;
+                if (step.a) aim->happened(static_cast<int16_t>(step.a), &none);
+                break;
+            }
             case 'b': colliders->begin_play(), movement->begin_play(); break;
             case 'o':
                 step.a ? colliders->turned_on() : colliders->turned_off();
@@ -438,6 +495,7 @@ int main() {
         }
         say_movement(*entity, *movement, *colliders);
         if (acting) say_actions(acting->part);
+        if (acting && aim) say_aim(*aim, acting->part);
         said += answer;
         const uint32_t size = static_cast<uint32_t>(said.size());
         std::fwrite(&size, 4, 1, stdout);

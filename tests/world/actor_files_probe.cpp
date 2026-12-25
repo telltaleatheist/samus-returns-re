@@ -11,6 +11,7 @@
 #include "game/file/pack_manager.h"
 #include "game/world/actor_class_parts.h"
 #include "game/world/actor_classes.h"
+#include "game/world/aim_component.h"
 #include "game/world/movement.h"
 
 #include "printing_cartridge.h"
@@ -46,6 +47,10 @@ void show_part(const CCharClassComponent& part) {
     if (const auto* const p = dynamic_cast<const CCharClassFXComponent*>(&part))
         for (const auto& effect : p->effects) std::printf(" %s,%d,%d", effect.name.c_str(), effect.m04, effect.kind);
     if (const auto* const p = dynamic_cast<const CCharClassMovementComponent*>(&part)) std::printf(" %08x %08x", bits(p->motion_speed), bits(p->friction));
+    if (const auto* const p = dynamic_cast<const CCharClassAimComponent*>(&part))
+        for (const float x : {p->auto_aim_width, p->auto_aim_length, p->auto_aim_cone_length, p->auto_aim_interp, p->lock_on_interp, p->lock_on_prediction, p->lock_after_dead,
+                              p->keeps_front, p->laser_goes_after, p->analog_interp, p->front_after_shot, p->front_after_slant, p->front_after_second_gun})
+            std::printf(" %08x", bits(x));
     if (const auto* const p = dynamic_cast<const CCharClassCollisionComponent*>(&part)) {
         const Vector3& v = p->size_added_at_spawn_point;
         std::printf(" %s %d %d %08x %08x %08x", p->shapes.c_str(), p->m44, p->m45, bits(v.x), bits(v.y), bits(v.z));

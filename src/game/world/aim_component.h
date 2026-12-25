@@ -1,0 +1,106 @@
+// Where Samus aims: up, down, ahead or on a slant, by the stick, her action and her gun. docs/movement.md, "Where she aims".
+#pragma once
+#include <cstdint>
+
+#include "game/base/string_id.h"
+#include "game/world/actor_class.h"
+#include "game/world/component.h"
+#include "game/world/input_component.h"
+
+namespace msr { class NamedValues; }
+
+namespace msr::game {
+
+class CSamusMovement;
+
+// A direction of her aim. The animations of an action have these names; "Default" is for none.
+enum Aim : uint8_t { kAimNone = 0, kAimUp = 1, kAimFrontUp = 2, kAimFront = 3, kAimFrontDown = 4, kAimDown = 5 };
+
+// What her aim is doing. Locked: on a creature that she has just struck back.
+enum class AimState : uint8_t { kUsual = 1, kFree = 2, kLocked = 3, kOff = 4, kNone = 5 };
+
+// vtable 0x006D6E54
+class CCharClassAimComponent : public CCharClassComponent {
+ public:
+    static constexpr uint32_t k3dsSize = 0x64;
+    static CClass s_class;   // @ 0x0077B818
+    static void declare(Declare<CCharClassAimComponent>& d);
+    const CClass* get_class() const override { return &s_class; }
+
+    // As the constructor leaves them, 0x003A431C; the defaults by name are others.
+    float auto_aim_width = 30;                       // +0x30
+    float auto_aim_length = 1500;                    // +0x34
+    float auto_aim_cone_length = 210;                // +0x38
+    float auto_aim_interp = 0x1.333334p-1f;          // +0x3C, 0.6
+    float lock_on_interp = 3;                        // +0x40
+    float lock_on_prediction = 0.5f;                 // +0x44, seconds
+    float lock_after_dead = 0x1.51eb86p-1f;          // +0x48, seconds; 0.66
+    float keeps_front = 1;                           // +0x4C, seconds
+    float laser_goes_after = 0x1.99999ap-2f;         // +0x50, seconds after a shot; 0.4
+    float analog_interp = 0x1.f6a7a4p+3f;            // +0x54, 5 pi
+    float front_after_shot = 0x1.ccccccp-2f;         // +0x58, seconds; 0.45, as the next two
+    float front_after_slant = 0x1.ccccccp-2f;        // +0x5C
+    float front_after_second_gun = 0x1.ccccccp-2f;   // +0x60
+};
+
+// vtable 0x006CC87C. Only its usual state is ported; docs/movement.md, "Where she aims", names the rest.
+class CAimComponent : public CComponent {
+ public:
+    static constexpr uint32_t k3dsSize = 0x270;
+    static CClass s_class;   // @ 0x0077B694
+    static void declare(Declare<CAimComponent>& d);
+    const CClass* get_class() const override { return &s_class; }
+
+    CAimComponent();                                                 // @ 0x002A22B4
+    ~CAimComponent() override;                                       // @ 0x002A273C
+
+    void take_settings(CCharClassComponent* settings, bool its_own) override;   // @ 0x002A2284
+    void prepare() override;                                         // hears her input part. @ 0x002A0678
+    void renew() override;                                           // @ 0x002A2110
+    void step(float delta) override;                                 // @ 0x002A21B4
+    void happened(int16_t kind, NamedValues* arguments);             // in an action: 3, 111 or 179. vtable +0x74. @ 0x002A1138
+
+    void forget();                                                   // vtable +0x60. @ 0x002A0B80, 0x002A2128
+    void find_direction();                                           // in each step, and for an animation that is chosen. @ 0x002A127C
+
+    AimState m_state = AimState::kUsual;             // +0x38, there a pointer to one of the four states, each with its number
+    // +0x3C not kept, 192 bytes: the four states, and which is wanted (+0x64)
+    // +0xFC not kept, 4 bytes: the settings again
+    // +0x100 not kept, 32 bytes: the free aim's angle, side and speeds
+    float m_laser_waits = 0;                         // +0x120, seconds
+    PlayerActionListener m_hears;                    // +0x124, "AIM_INPUT"
+    float m_x = 0;                                   // +0x14C, the stick: above 0 is ahead of her
+    float m_y = 0;                                   // +0x150
+    float m_length = 0;                              // +0x154
+    float m_angle = 0;                               // +0x158, of it: 0 is ahead, above 0 is up
+    float m_free_x = 0;                              // +0x15C, the free aim's, from -1 to 1
+    float m_free_y = 0;                              // +0x160
+    float m_smooth_x = 0;                            // +0x164, the same, following slowly
+    float m_smooth_y = 0;                            // +0x168
+    float m_last_x = 0;                              // +0x16C, those of the last step
+    float m_last_y = 0;                              // +0x170
+    uint8_t m_direction = kAimNone;                  // +0x174, an Aim
+    float m_let_go_at = 0;                           // +0x178, the game's time when the free aim's button was let go
+    bool m_holds = false;                            // +0x17C, that button is held
+    float m_since_shot = -1;                         // +0x180, seconds; below 0: none counts
+    float m_front_seconds = 0;                       // +0x184, that she still aims ahead
+    bool m_lets_front_go = false;                    // +0x188, an action asks for it in this step
+    StringId m_laser_effect;                         // +0x18C
+    StringId m_auto_aim_effect;                      // +0x190
+    // +0x194 not kept, 20 bytes: the laser, and what hears the gun
+    bool m_auto_aim = true;                          // +0x1A8
+    float m_auto_aim_width = 0;                      // +0x1AC, now
+    float m_auto_aim_cone_length = 0;                // +0x1B0
+    // +0x1B4 not kept, 172 bytes: what it aims at by itself or is locked to
+    bool m_lock_on_sound = true;                     // +0x260
+    // +0x264 not kept, 12 bytes: the lock's
+
+ private:
+    const CCharClassAimComponent& settings_of_it() const;
+    void hear_input(float delta);                                    // @ 0x0029ED48
+    uint8_t direction() const;                                       // @ 0x005A7724
+    uint8_t direction_by_stick(const CSamusMovement& movement) const;
+    bool counts_as_front(const CSamusMovement& movement) const;
+};
+
+}  // namespace msr::game

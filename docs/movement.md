@@ -81,7 +81,7 @@ The step is 0x2C6478 (1,860). In its order:
 | 0x2C4AD4 | not read. It is also called from the test for a gap to climb into (0x2C7B54) | 936 |
 | 0x2C89AC | on the ground: "relax" or "run" when an action lets her choose (tag "Force Default Action") | 1,180 |
 | 0x2C5E70 | looks for a wall to jump off | 1,544 |
-| 0x2C8230 | a spin jump ends when she takes aim | 252 |
+| 0x2C8230 | a spin jump ends when her gun has been in one of its states (2, at +0xB0) for longer than a set time. It asks the gun, not the aim | 252 |
 | 0x2C984C | crouching, and into the ball | 1,396 |
 | 0x2C6C1C | standing up from crouching, or running off, right after gravity | 520 |
 | 0x2C9DC0, 0x2DE6F4 | she has just walked off an edge, and the other side is 60 to 140 units away at the same height: she is pushed on and down, so that she falls in. Else her speed off an edge, by the action | 1,684 |
@@ -150,8 +150,8 @@ Ported: `CSamusMovement` in `src/game/world/samus_movement.h`, with a step of it
 - **Oil** (0x2CBEF0 to 0x2CBFF8, left out): a press shows an effect and is heard, and she doesn't jump.
 
 **Left out by name:** "OnKickJump", which her audio part is told (0x20F0F0), that slow motion keeps her from finding a wall, the sounds of the Screw Attack (with it a spin jump and a Space Jump each draw from the shared random
-sequence for their sound, 0x2CBD10 and 0x2CC1C4), climbing into a gap (0x2C7B54), a jump off a creature that forbids it (0x5AB214), the Grapple Beam's jump and the end of its swing, her gun and aim (which may keep her from a spin, end one, 0x2C8230, and
-are told of a jump), slow motion's factors on her speeds, and the sounds.
+sequence for their sound, 0x2CBD10 and 0x2CC1C4), climbing into a gap (0x2C7B54), a jump off a creature that forbids it (0x5AB214), the Grapple Beam's jump and the end of its swing, her gun and aim (which may keep her from a spin and are told of a jump; the gun may end a spin, 0x2C8230:
+"Where she aims"), slow motion's factors on her speeds, and the sounds.
 
 ## Samus crouches
 
@@ -164,6 +164,45 @@ are told of a jump), slow motion's factors on her speeds, and the sounds.
   has no such test, and the original did the same.
 - **Pushed down twice** within 0.4 seconds (the end of 0x2C50B8, from 0x2C5568; +0xBA4 to +0xBB8) asks for the ball. Asked for on the ground without the item, it costs a step: she crouches one step later. Down here is more than
   45 degrees off level with the stick all the way out; the stick must come back to half its way in between, and a push up starts the count again.
+
+## Where she aims
+
+Ported: `CAimComponent` in `src/game/world/aim_component.h` (entity +0x1A8, "AIM") in its usual state, and which animation her body takes for it (`CSamusBaseAnimationNode::choose`, 0x3BA7A8).
+
+- **Five directions and none** (+0x174): 1 up, 2 up on a slant, 3 ahead, 4 down on a slant, 5 down; 0 is none. An action has an animation for most of them, by the names "up", "frontup", "front", "frontdown" and "down", and "Default" for
+  none. When it lacks the one for where she aims, it plays "Default" and her body says 0.
+- **When it is asked:** at the end of each step of the aim (0x2A21B4, by its usual state, 0x29F228), after the stick, the buttons and the times, and again each time a half of her body chooses its animation.
+- **By the stick's angle** (0x5A7724): up from 67.5 to 112.5 degrees, on a slant from 22.5 to 67.5, up or down. Straight down counts in the air and while she hangs. In the air up and down stay until another direction is asked for. While
+  a push up has just made her stand up, it is ahead (0x5A9E4C).
+- **Ahead** she aims with the stick all the way out to the side, but on the ground only with a gun of the second kind in use, or in an action that says "Ignore Aim Blend To Default" and when she aimed somewhere before. After a slant that
+  holds for 0.45 seconds more, unless the actor file says another time.
+- **An action can say it** ("Force Aim Direction", with a number), and an action's events can: kind 3 holds ahead for a time, kind 179 lets go of it (0x2A1138).
+- **Four states** (+0x38): 1 usual; 2 aiming freely, while L is held; 3 locked on a creature that she has struck back, set by the melee counter (0x302DFC, 0x307B88); 4 off. Only the first is ported.
+
+**Her gun is a part at rest** (`gun_component.h`, "GUN", entity +0x1A4): it has the four fields that the aim and the animations read, as the constructor leaves them, and no guns. So she never fires and no recoil plays; the log says once that it is
+left out. Its six calls by name are named there too.
+
+**Left out by name**, with the sizes of the original's code:
+
+| what | functions | bytes |
+|---|---|---|
+| aiming freely with L | 0x2A2010, 0x6A6294, 0x6A6388, 0x2A045C, 0x29EC28, 0x29F244, 0x2A1C5C, 0x5A72A8, 0x5A7CE8 and small ones | 6,900 |
+| the laser | 0x29F608 | 3,664 |
+| aiming by itself at what is near | 0x5A68C8, 0x5A65C0, 0x5A82F8, 0x5A7C48 | 3,932 |
+| the lock after a counter | 0x2A1370, 0x2A1858, 0x2A0D50, 0x2A0AB0, 0x2A082C, 0x2A0940, 0x2A1330, 0x2A181C, and the script's 0x22DB04 | 3,848 |
+| where shots leave from | 0x5A63F4, 0x2A0A20 | 604 |
+| looking one way while she goes the other | 0x2C86B4 | 760 |
+| turning round into the free aim | 0x2CA734, 0x2A1A94 | 676 |
+
+**Not happening in play yet: the end of a spin jump by her gun** (0x2C8230, not ported). It needs the gun's +0xC8 set and its state (+0xB0) at 2; what that state is isn't known. With a gun at rest neither comes, so a spin goes on until she lands or does something else.
+
+**What takes the aim or the gun for granted in code that is ported.** Her movement still goes on as with the aim's state 1 and no gun in use:
+
+- the aim: the buttons and the stick (0x2C50B8: she stands still for a moment after L), counting pushes down (states 2 and 3), crouching and the ball (0x2C984C), standing up (state 2), turning round (0x2C571C), "relax" or "run" (0x2C89AC, the aim's +0x17C),
+  a jump (0x2CB7B0) and its start (0x2CC388), landing (0x2CC62C);
+- the gun: 0x2C6478, 0x2C9384, 0x2CAD70, 0x2CB7B0, 0x2CC388, 0x2CC62C.
+
+Also left out: that the aim hears the gun (0x2AA634), what 0x5A7724 does at its end for the Grapple Beam as the gun in use, and a number of the game's (+0x124) that isn't known; while it is above 0 she aims ahead with the stick to the side.
 
 ### What the ball needs
 
@@ -265,7 +304,7 @@ There is no function for a capsule against a capsule or a line, polygons against
 | the space | scenario +0x4D8 | ported, with the sweep for boxes, circles and capsules |
 | tunables | `CTunablePlayerMovement` (0x799E98): the slow motion's factors. Her speeds are fields of the component, not tunables | ported |
 | what she has: Morph Ball, High Jump Boots, Space Jump, Screw Attack | entity +0x18C: 0x186F58, 0x1C895C | ported ([entities.md](entities.md), "What Samus has"): High Jump Boots and Space Jump count. The ball and the Screw Attack aren't ported |
-| her weapon and aim | entity +0x1A4, +0x1A8 | not ported |
+| her weapon and aim | entity +0x1A4, +0x1A8 | the aim's usual state is ported, the gun is a part at rest ("Where she aims"). Her movement doesn't ask either yet |
 | her place | 0x1D9E7C, 0x1D7200, entity +0x64 | see [entities.md](entities.md) |
 
 **A contact outlives the frame here:** she keeps what she stands on, by a handle to its collider (`Touch`, `src/game/base/handle.h`).
@@ -313,6 +352,9 @@ After these: hanging and the grapple, water, being hit, the ball
 - `samus_crouches`: the stick down, up and to the sides, tapped twice, held from before, just inside and outside the angle, with jumps, shots and ways asked for while she crouches; half of the places have ceilings from lower than she
   crouches to a little higher than she stands. With and without the Morph Ball's item.
 - `samus_crouches_in_first_level`: the same with her own files in that level, where no low ceiling is reached and no shot plays.
+- `samus_aims`: she has an aim and a gun. The stick at the borders between the directions, just beside them, all the way out or not; the free aim's stick and button; actions with an animation for most directions, each another file, and the tags
+  that the aim asks for; a gun that fires, or is of the second kind; the events of kind 3 (without its "Time") and 179. After each step all that the aim holds and the animation that each half of her took are compared. Jumping, then crouching. On the original's side 0x2A2010, which asks for another state, is replaced, so it stays in the usual one; her movement has a stand-in for the aim.
+- `samus_aims_in_first_level`: the same with her own files, without the gun's fields. There "front" and "Default" often name one file; the original keeps an object for each, and passes over from one to the other.
 - `samus_jumps_in_first_level`: jumps with her own files, as in the next one, with 146 of her own animations.
 - `samus_walks_in_first_level`: the same with her own files on the surface of SR388, with 69 of her own animations. The others are stood in for by one of those. One of her colliders
   hangs on her head.

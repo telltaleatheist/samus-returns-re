@@ -103,4 +103,6 @@ program("samus_wall_jumps", **WALKS, arguments=["walls"], needs=["MSR_CODE_BIN"]
 program("samus_wall_jumps_in_first_level", **WALKS, arguments=["walls_real"], needs=["MSR_CODE_BIN", "MSR_DUMP"])
 program("samus_crouches", **WALKS, arguments=["crouches"], needs=["MSR_CODE_BIN"])
 program("samus_crouches_in_first_level", **WALKS, arguments=["crouches_real"], needs=["MSR_CODE_BIN", "MSR_DUMP"])
+program("samus_aims", **WALKS, arguments=["aims"], needs=["MSR_CODE_BIN"])
+program("samus_aims_in_first_level", **WALKS, arguments=["aims_real"], needs=["MSR_CODE_BIN", "MSR_DUMP"])
 program("samus_walks_in_first_level", **WALKS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"])

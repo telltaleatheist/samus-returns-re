@@ -222,7 +222,7 @@ class CSkeletalMultiAnimation : public CSkeletalAnimationNode {
     void run(float seconds) override;        // chooses again. @ 0x003BBDAC
 };
 
-// It chooses by where Samus aims (0x003BA7A8), which isn't ported: then as one that has no aim. vtable 0x006D8920, and 0x006D89D0 at +0x4C
+// It chooses by where Samus aims, and whether her gun fires. vtable 0x006D8920, and 0x006D89D0 at +0x4C
 class CSamusBaseAnimationNode : public CSkeletalMultiAnimation {
  public:
     static constexpr uint32_t k3dsSize = 0xAC;
@@ -230,7 +230,10 @@ class CSamusBaseAnimationNode : public CSkeletalMultiAnimation {
     static void declare(Declare<CSamusBaseAnimationNode>& d);
     const CClass* get_class() const override { return &s_class; }
 
-    uint8_t m_aims = 0;                      // +0xA9, how far up or down she aims; game/camera/metroid_camera.cpp has the values
+    uint8_t m_aims = 0;                      // +0xA9, the Aim that its animation is for (game/world/aim_component.h)
+
+ protected:
+    void choose(const Action& action) override;   // @ 0x003BA7A8, with 0x003BAA74
 };
 
 // Samus's legs, and the rest of Samus. vtable 0x006CE9E4

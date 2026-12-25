@@ -168,9 +168,10 @@ and that doesn't look at it. No file says it.
 model's file moves is kept but not seen (0x1F73BC). A change of 0 seconds ends with the color it began with; no file has one. Below 0 a number of kind 163's color counts as 1. Nothing here touches the lights: the three colors are the
 combiner's ([models.md](models.md)). Kinds 59, 85 and 218 go to the model part too and aren't ported; the files have 85 alone, 17 times.
 
+**Which of its animations Samus takes** (0x3BA7A8): the one for where she aims, or for the recoil when her gun fires ([movement.md](movement.md), "Where she aims"); an action with a single animation asks nothing.
+
 ## Not ported yet
 
-- **Which of its animations Samus takes** by where Samus aims and whether the gun fires (0x3BA7A8). Ours takes "Default", as the original does for someone without a gun or for an action with one animation.
 - Those who ask to be told that an action ended (0x353330), the part's conditions (0x352508), bringing the model up to date at once (flag 0x400, 0x1D42CC), and a model's own player when its file names no tree (0x1B9328).
 
 ## Tests

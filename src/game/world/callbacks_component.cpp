@@ -8,6 +8,7 @@
 #include "game/base/named_values.h"
 #include "game/engine/game_steps.h"
 #include "game/reflection/declare.h"
+#include "game/world/aim_component.h"
 #include "game/world/entity.h"
 #include "game/world/model_component.h"
 
@@ -119,6 +120,9 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
             return;
         case 77: case 78: case 162: case 163: case 224:   // 0x003587F0
             if (CComponent* const model = entity->way(Way::kModelUpdater)) static_cast<CModelUpdaterComponent*>(model)->happened(kind, *arguments);
+            return;
+        case 3: case 111: case 179:   // 0x00359EBC
+            if (auto* const aim = dynamic_cast<CAimComponent*>(entity->way(Way::kAim))) aim->happened(kind, arguments);
             return;
         // Nothing in the original either.
         case 26: case 36: case 39: case 41: case 46: case 52: case 53: case 63: case 65: case 75: case 97: case 102: case 103: case 104: case 105:
