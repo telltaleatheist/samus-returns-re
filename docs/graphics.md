@@ -204,6 +204,21 @@ The first picture of a model was drawn with the one of `mp_texmtl00` (MSR-81, 20
 **At rest a bent mesh lies about its own shift,** not where its first joint is: its joints' matrices say how far they have moved, and that is not at all. An animation moves the joints from there ([models.md](models.md), "Animations at play"). The
 Hornoad's walk keeps its feet by the ground, 70 below the point it stands at, and lifts them in a hop (MSR-91).
 
+### The picture's colors
+
+A mixing stage can take one of six constant colors by number (word 4 of a stage). 0 to 2 are the material's own three. 3 to 5 are the drawer's, told at the start of each frame (0x13F084):
+
+| number | kept at | who sets it |
+|---|---|---|
+| 3 | +0x8B88, as bytes at +0xCF19 | 0x13FAC8, from the surroundings (0x120C4C) |
+| 4 | +0x8B60, as bytes at +0xCF11 | 0x198D28 with 0: a fade in to 1, 0, 0, 1 (0x1435D8), the fade behind the menus only its alpha (0x12BBCC), and 0x24FD90 |
+| 5 | +0x8B74, as bytes at +0xCF15 | 0x198D28 with 1, from the surroundings (0x120C4C), and its strength through 0x155508 |
+
+- 4 and 5 are a strength and a color, each number held to 0 to 1; the bytes are color × strength × 255 (0x1D5994, 0x19A628). 0x175484 sets both to strength 1 and 0, 0, 0, 1, and so does the drawer's constructor (0x13F254).
+- **Number 4 has to have its red at 1**, or some surfaces are black: `mp_omegamtl00` (29 materials, the bodies of the Zeta, Gamma and Omega among them) multiplies by that red. The first fade in sets it. Until MSR-96 ours dropped the call.
+- Of number 4 the shaders take only the red and the alpha. 5,022 of the 5,773 materials, in 3,379 of the 4,085 models, take it. 3,932 take number 3, in 2,755 models. None takes number 5.
+- **Not ported:** the surroundings (0x120C4C). So number 3 stays 0, 0, 0, 0.
+
 ## Pictures and text
 
 `flat_items` has the three functions that a flat pass draws with: 0x58BFA0 for a picture over the screen, 0x58B3E0 for a sprite, 0x58B7D0 for a run of text. The last two take the same steps, and "text" below means both. Each takes the drawing object and one item. An item brings its texture, one color, two

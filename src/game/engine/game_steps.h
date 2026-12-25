@@ -65,8 +65,8 @@ void show_on_top_screen(FadeRectangle& rectangle);                   // 0x0019B1
 void stop_showing(FadeRectangle& rectangle);
 bool cutscene_holds_fades();                   // the +0xC44 of the object at 0x0076F320, set while a cutscene is skipped (0x002ECAD4)
 void hold_player_input(float seconds);         // 0x00133BD8 with 0, on the +0x13C of the player at +0xFC
-void set_picture_color(const FadeColor& color);   // 0x00198D28 with 0, the first of the renderer's two: at rest 1, 0, 0, 1
-void reset_picture_colors();                   // 0x00175484: both to 0, 0, 0, 1
+void set_picture_color(const FadeColor& color);   // @ 0x00198D28 and 0x001B96EC, with 0: the first of the drawer's two
+void reset_picture_colors();                   // both to 0, 0, 0, 1
 void tell_player_of_transition(float seconds);   // 0x00592FB4 with 0, on the player at +0xFC
 bool transition_camera_is_there();             // 0x00144CE8, 0x001826E8: the camera's controller is of the class of 0x00185948
 

@@ -30,7 +30,7 @@ void WorldItemDrawer::sort_items(DrawnItem* const* items, uint32_t count) {
 
 void WorldItemDrawer::draw_pass(const PassLook& look) {
     Drawer& drawer = *m_drawer;
-    for (int i = 0; i < 3; ++i) drawer.m_fog_color[i] = canonical(m_fog_color[i] * drawer.m8B70);
+    for (int i = 0; i < 3; ++i) drawer.m_fog_color[i] = canonical(m_fog_color[i] * drawer.m_picture_colors[0][4]);
     drawer.m_fog_start = m_fog_start;
     drawer.m_fog_end = m_fog_end;
     drawer.m_fog = m_fog;

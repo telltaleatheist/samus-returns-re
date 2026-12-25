@@ -235,7 +235,7 @@ def world_drawer_draws_00590608(rng):
     for i in range(80):
         count = 0 if i % 20 == 0 else rng.randrange(1, 9)
         things = [item(None, rng.choice((2, 2, 2, 8, 0x80, 0x100)), rng.choice((1, 0, 0x8000))) for _ in range(max(count, 1))]
-        drawer = Object("Drawer", m_camera=None, m8B70=rng.choice((1.0, 0.3)), m_clear_stencil=5, m_fog=0)
+        drawer = Object("Drawer", m_camera=None, m_picture_colors=[1.0, 0.0, 0.0, 0.0, rng.choice((1.0, 0.3)), 1.0, 0.0, 0.0, 0.0, 1.0], m_clear_stencil=5, m_fog=0)
         this = Object("WorldItemDrawer", m_drawn=pointers([], 12), m_drawer=drawer, m_camera=None, m_picture_view=dict(m_x=0, m_y=0, m_width=400, m_height=240, m_nearest=0.0, m_farthest=1.0),
                       m_fog_color=[unit() for _ in range(4)], m_fog_start=rng.random(), m_fog_end=rng.random(), mC4=rng.choice((1.0, 0.0, 0.1, 0.05, 10.0, 11.0, -2.0, rng.uniform(0, 12))),
                       m_screen=rng.choice((0, 1, 2)), m_draws_always=rng.getrandbits(1), m_fog=rng.getrandbits(1))

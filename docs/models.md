@@ -166,6 +166,36 @@ The object has room for 22 materials' three combiner colors (+0x11C), which 0x1F
 `tests/graphics/model_object.py` compares all of this section and the one before with the original's, on drawn models and on some of the player's: when the object is made, once its joints have moved, and that
 nothing of the original's is left when it goes.
 
+## What a creature needs beside its model
+
+Three creatures looked wrong in the first pictures (MSR-96). None of it was the model's file or how it is read.
+
+**Textures from other folders** (the Gamma's checker). Its electricity asks for `clipray` and `glow3`, which are not in its own `textures/` but in `system/fx/textures/`. The original finds them because the component that loads a creature's model
+(`CModelUpdaterComponent`, 0x3AB2AC and 0x3A95E0) first pushes four folders (0x3A9434), and takes them away afterwards (0x3A9330):
+
+1. `textures/` beside its first name;
+2. `textures/` beside its second name;
+3. `system/fx/textures/`;
+4. `system/engine/models/textures/`.
+
+The last one pushed is tried first, and the model's own folder is pushed after all of them (0x54F248). Whoever ports that component must push them with `ResourceManager::push_folder`; without them the texture is `debug.bctex`, the checker.
+
+Counted by name: of the 268 models whose own name is known, 49 (76 materials) have a texture that is in `system/fx/textures/` and not beside the model. 8 have one that is in none of these places: the four weapon tanks, the Arachnus ball,
+a spawn point and two heads in cutscenes. They may get it from the second name's folder: not checked. Of the 3,817 others, 40 ask for one that is in the effects' folders and not in `maps/textures/`.
+Effects push `system/fx/textures/` and `system/fx/textures/additional/` for themselves (0x17C6B0 and nine more like it).
+
+**A constant color of the frame** (the black Zeta): [graphics.md](graphics.md), "The picture's colors".
+
+**Light** (the Metroid's shell). The shell is a mesh of its own, and it is drawn, but nearly invisible: `mp_transcubemtl00` takes its alpha from the first light color's alpha, which is what Fresnel's table gives
+(looked up by the normal and the eye: 0 where the shell faces the eye, more towards its rim). The game's side of the lights doesn't tell the table yet (`LightHooks::settle`, 0x1E5810). With the table from the shader's file told by hand, and
+a made-up light, the shell is there: green at the rim, clear in the middle. 25 materials have this shader, the shells of all the Metroids among them; 129 materials take the first light color's alpha.
+
+**What a creature's code can change at play**, for the stories that port them:
+
+- one of a material's own three colors: 0x1F73BC (object, material, which, color), through 0x5860A4 (by number), 0x586048 (by the material's name) and 0x585F64 (all of them). `CModelUpdaterComponent` (0x3A8B74), `CGammaAIComponent` (0x30FA4C,
+  0x312074, 0x314EC8), `CBossAIComponent` (0x2E7284) and two script functions (0x236444, 0x24402C) use them. When, and with which values: not checked;
+- which parts show: 0x3A82A4. At rest the file already hides some, like the Gamma's closed head and the Zeta's mouth target.
+
 ## What comes after
 
 Traced only far enough to size it. The sizes are of original code that isn't ported, with what it calls four calls deep, so they

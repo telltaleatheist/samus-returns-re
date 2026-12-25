@@ -244,10 +244,43 @@ def frame_settings_0013F084(rng):
     some = lambda: rng.choice((*SPECIAL, 0.25, 0.999, 1.5)) if rng.random() < 0.5 else rng.random()
     color = lambda: dict(zip("rgba", (rng.randrange(256) for _ in range(4))))
     for i in range(300):
-        yield Case(Object("Drawer", m8B70=some(), m_fog_color=[some() for _ in range(3)], m_fog_start=some(), m_fog_end=some(), m_light=[some() for _ in range(3)],
+        yield Case(Object("Drawer", m_picture_colors=[some() for _ in range(10)], m_fog_color=[some() for _ in range(3)], m_fog_start=some(), m_fog_end=some(), m_light=[some() for _ in range(3)],
                           m_third_color=color(), m_fourth_color=color(), m_fifth_color=color()),
                    uses=[Global("g_draw_defaults", m_clears_pictures=i % 2, m_brightness=1.0 if i % 3 else some()), Global("g_all_light"), Global("g_76488C"), Global("g_color_mixing"),
                          Global("g_fog"), Global("g_fog_range"), Global("g_fog_values")])
+
+
+
+# --- the picture's two colors ---
+def picture_colors(address, call, takes=(), parameters="", returns="void"):
+    return differential(address, takes=["pointer", *takes], returns=returns, sources=[f"src/game/graphics/{name}.cpp" for name in ("frame_settings", "drawer", "fog", "color_mixing")],
+                        additions=[TOLD], glue='#include "game/graphics/drawer.h"\n#include "game/graphics/scene_steps.h"\n' + TOLD.definitions + CLEARED + "void calls_during(const char*) {}\n"
+                        + f'extern "C" {returns} ours(msr::game::Drawer* p{parameters}) {{ return p->{call}; }}')
+
+
+def drawers(rng):
+    some = lambda: rng.choice((*SPECIAL, -0.5, 1.0, 1.5)) if rng.random() < 0.4 else rng.random()
+    drawer = lambda: Object("Drawer", m_picture_colors=[rng.random() for _ in range(10)])
+    return some, drawer
+
+
+@picture_colors(0x00175484, "reset_picture_colors()")
+def reset_picture_colors_00175484(rng):
+    yield Case(drawers(rng)[1]())
+
+
+@picture_colors(0x001D5994, "set_picture_color(which, *color)", ["u32", "pointer"], ", uint32_t which, const float (*color)[4]", "bool")
+def set_picture_color_001D5994(rng):
+    some, drawer = drawers(rng)
+    for i in range(60):
+        yield Case(drawer(), i % 3, Block(struct.pack("<4f", *(some() for _ in range(4)))))
+
+
+@picture_colors(0x0019A628, "set_picture_strength(which, strength)", ["u32", "f32"], ", uint32_t which, float strength", "bool")
+def set_picture_strength_0019A628(rng):
+    some, drawer = drawers(rng)
+    for i in range(60):
+        yield Case(drawer(), i % 3, some())
 
 
 # --- the screens ---

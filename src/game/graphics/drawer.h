@@ -54,6 +54,9 @@ struct DrawerNumbers {
 // @ 0x0013F254, whose values these are.
 struct Drawer {
     void tell_frame() const;                     // @ 0x0013F084, the settings every frame starts with
+    void reset_picture_colors();                 // @ 0x00175484
+    bool set_picture_color(uint32_t which, const float (&color)[4]);   // @ 0x001D5994, false: there are only two
+    bool set_picture_strength(uint32_t which, float strength);         // @ 0x0019A628
 
     const CameraView* m_camera = nullptr;        // +0x04
     float m_speed = 1.0f;                        // +0x08, the scene's: 0 while it is paused
@@ -64,7 +67,8 @@ struct Drawer {
     uint32_t m_drawn_flags = 0xF;                // +0x89E0, only materials with one of these are drawn: 1 solid, the others not
     // +0x89E4 not kept, 1 byte: another way of drawing meshes
     // +0x8B30 not kept, 4 bytes: only 0x0058D160 uses it here
-    float m8B70 = 1.0f;                          // +0x8B70
+    // The picture's two colors: a strength, then red, green, blue and alpha. docs/graphics.md, "The picture's colors".
+    float m_picture_colors[2][5] = {{1, 0, 0, 0, 1}, {1, 0, 0, 0, 1}};   // +0x8B60
     ScreenPicture* m_home_sign = nullptr;        // +0x8B00, that HOME isn't allowed
     float m_view_x = 0.0f;                       // +0x8ADC, the part of the screen that is drawn in
     float m_view_y = 0.0f;                       // +0x8AE0

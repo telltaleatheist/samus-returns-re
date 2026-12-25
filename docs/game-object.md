@@ -203,7 +203,8 @@ None of them counts frames: each adds up the `delta` it is given, in seconds. Ou
 - **The rectangle** (0x118 bytes, 0x13D634) is a draw item with one picture in it ("gui/textures/white.bctex"), 1.5 by 1.5 around the middle, in one color. It is on the top
   screen's layer, and the scene steps it there (0x57EAE4). The second fade's stands still in a pause, by its byte +0x114; the first one's never does.
   A fade is one logic step (1/30 s) longer than asked for. Scripts fade to an alpha of 0.25, and every alpha above 0.249 is made 0.26. Why that is full black is not checked.
-- **The fade behind the menus** (+0x744, step 0x12BBCC) draws nothing itself: it takes the last number of the renderer's color +0x8B64 from 1 to 0. Who reads that color was not found.
+- **The fade behind the menus** (+0x744, step 0x12BBCC) draws nothing itself: it takes the last number of the renderer's color +0x8B64 from 1 to 0. It is the fourth
+  constant color of every material, and most take its alpha as their own ([graphics.md](graphics.md), "The picture's colors").
   Its step can also go the other way, but nothing was found that asks for it: the first fade's fade in sets the color back at once.
 - **The transition's fade** (+0x7B4, step 0x120558) is two times running down. Its start (0x335F48) tells the player, with 0.8 s. The black itself is the first screen fade's.
 

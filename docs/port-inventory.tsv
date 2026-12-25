@@ -2610,7 +2610,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001750A8	20				graphics-engine	weak	related code 0.74, strength 1.2: neighbors			
 001750BC	920	20			graphics-engine	likely	related code 0.91, strength 3.7: callees, callers, neighbors	src/game/graphics/program_choice.cpp	choose_shader_001750BC	
 00175454	48				graphics-engine	likely	related code 1.00, strength 2.2: callers, neighbors			
-00175484	136	8			graphics-engine	weak	related code 0.82, strength 2.0: neighbors			
+00175484	136	8			graphics-engine	weak	related code 0.82, strength 2.0: neighbors	src/game/graphics/frame_settings.cpp	reset_picture_colors_00175484	
 0017550C	116	16		83	graphics-engine	high	file 83: reads its variable 00777164			
 00175580	36				graphics-engine	weak	related code 0.64, strength 1.0: neighbors	src/game/graphics/model_in_pass.cpp DrawnModel	scene_models scene_models_real	
 001755A4	40				unknown	none	no evidence	src/game/graphics/picture_object.cpp	make_picture_object_00449964	
@@ -3027,7 +3027,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00198A5C	592	48			unknown	none	no evidence			
 00198CAC	8				unknown	none	no evidence			00198CB4
 00198CB4	116	4			world	weak	related code 0.77, strength 0.9: callers			
-00198D28	20				unknown	none	no evidence			
+00198D28	20				unknown	none	no evidence	src/game/engine/game_steps.cpp		
 00198D3C	76				unknown	none	no evidence			
 00198D88	76				unknown	none	no evidence			
 00198DD4	64				unknown	none	no evidence			
@@ -3066,7 +3066,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0019A2A4	700	4			graphics-engine	likely	related code 1.00, strength 2.5: callers, neighbors			
 0019A560	196	8			graphics-engine	likely	related code 1.00, strength 2.2: callers, neighbors	src/game/graphics/program_choice.cpp	set_light_strength_0019A560	
 0019A624	4				graphics-engine	weak	related code 0.77, strength 1.5: neighbors			
-0019A628	212	12			graphics-engine	weak	related code 0.77, strength 1.5: neighbors			
+0019A628	212	12			graphics-engine	weak	related code 0.77, strength 1.5: neighbors	src/game/graphics/frame_settings.cpp	set_picture_strength_0019A628	
 0019A6FC	172	4		83	graphics-engine	high	file 83: reads its variable 0070AEFC	src/game/graphics/program_choice.cpp	set_joint_use_0019A6FC	
 0019A7A8	1124	16			graphics-engine	likely	related code 0.87, strength 4.3: neighbors, callers, callees	src/game/graphics/program_choice.cpp	set_texture_moves_0019A7A8	
 0019AC0C	312	8			graphics-engine	likely	related code 1.00, strength 2.3: callers, neighbors	src/game/graphics/program_choice.cpp	set_texture_places_0019AC0C	
@@ -3576,7 +3576,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B9668	12				gui	weak	related code 1.00, strength 1.5: callers			
 001B9674	28				unknown	none	no evidence			
 001B9690	92	8			unknown	none	no evidence	src/game/graphics/animation.h LoadedAnimation	animations animations_real	
-001B96EC	28	4			unknown	none	no evidence			
+001B96EC	28	4			unknown	none	no evidence	src/game/engine/game_steps.cpp		
 001B9708	36				graphics-engine	weak	related code 0.69, strength 1.0: callees			
 001B972C	32	4			unknown	none	no evidence			
 001B974C	20	4			unknown	none	no evidence			
@@ -3984,7 +3984,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D56A8	64				gui	weak	related code 0.65, strength 2.3: callers	src/game/graphics/picture_object.cpp	picture_blending_001D56A8	
 001D56E8	472	32			graphics-engine	likely	related code 0.85, strength 2.6: callees, shared data, neighbors			
 001D58C0	212	4			graphics-engine	weak	related code 0.64, strength 1.0: neighbors			
-001D5994	332	12			unknown	none	no evidence			
+001D5994	332	12			unknown	none	no evidence	src/game/graphics/frame_settings.cpp	set_picture_color_001D5994	
 001D5AE0	40				unknown	none	no evidence			
 001D5B08	36				unknown	none	no evidence	src/game/graphics/animation.h LoadedAnimation	animations animations_real	
 001D5B2C	40				unknown	none	no evidence			

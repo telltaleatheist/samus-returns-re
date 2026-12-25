@@ -15,6 +15,14 @@ namespace {
 
 uint8_t to_byte(float x) { return static_cast<uint8_t>(crt::to_u32(x)); }
 
+// A NaN stays.
+float held(float x) { return x <= 0.0f ? 0.0f : x >= 1.0f ? 1.0f : x; }
+
+Rgba weighed(const float (&color)[5]) {
+    const auto part = [&](int i) { return to_byte(color[i] * color[0] * 255.0f); };
+    return {part(1), part(2), part(3), part(4)};
+}
+
 // From 0x0013F0A0: the top screen's picture for each eye, of which ours has one. The color (+0x8F00) stays 0
 // unless the byte at 0x0070B0A1 is set (0x001536FC). docs/graphics.md.
 void clear_top_picture() {
@@ -38,7 +46,29 @@ void Drawer::tell_frame() const {
         g_all_light.m_color[i] = to_byte(m_light[i] * g_draw_defaults.m_brightness * 255.0f);
     set_fog_color(to_byte(m_fog_color[0] * 255.0f), to_byte(m_fog_color[1] * 255.0f), to_byte(m_fog_color[2] * 255.0f));
     set_fog_range(m_fog_start, m_fog_end);
-    g_76488C = m8B70;
+    g_76488C = m_picture_colors[0][4];
+}
+
+void Drawer::reset_picture_colors() {
+    for (auto& color : m_picture_colors) {
+        color[0] = color[4] = 1.0f;
+        color[1] = color[2] = color[3] = 0.0f;
+    }
+    m_fourth_color = m_fifth_color = {0, 0, 0, 255};
+}
+
+bool Drawer::set_picture_color(uint32_t which, const float (&color)[4]) {
+    if (which >= 2) return false;
+    for (int i = 0; i < 4; ++i) m_picture_colors[which][1 + i] = held(color[i]);
+    (which == 0 ? m_fourth_color : m_fifth_color) = weighed(m_picture_colors[which]);
+    return true;
+}
+
+bool Drawer::set_picture_strength(uint32_t which, float strength) {
+    if (which >= 2) return false;
+    m_picture_colors[which][0] = held(strength);
+    (which == 0 ? m_fourth_color : m_fifth_color) = weighed(m_picture_colors[which]);
+    return true;
 }
 
 }  // namespace msr::game

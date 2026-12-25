@@ -1,5 +1,7 @@
 #include "game/engine/game_steps.h"
 
+#include "game/engine/fades.h"
+#include "game/graphics/drawer.h"
 #include "game/menus/menu_manager.h"
 #include "game/text/texts.h"
 
@@ -54,8 +56,12 @@ void show_on_top_screen(FadeRectangle&) {}
 void stop_showing(FadeRectangle&) {}
 bool cutscene_holds_fades() { return false; }
 void hold_player_input(float) {}
-void set_picture_color(const FadeColor&) {}
-void reset_picture_colors() {}
+void set_picture_color(const FadeColor& c) {
+    if (g_drawer) g_drawer->set_picture_color(0, {c.r, c.g, c.b, c.a});
+}
+void reset_picture_colors() {
+    if (g_drawer) g_drawer->reset_picture_colors();
+}
 void tell_player_of_transition(float) {}
 bool transition_camera_is_there() { return false; }
 void tell_player_mode_changed(const String&, const String&) {}
