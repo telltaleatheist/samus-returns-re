@@ -302,6 +302,15 @@ int main() {
                 std::printf("section %s %s\n", scenario.c_str(), section.c_str());
             for (const game::Husk& husk : game::g_husks)
                 std::printf("husk %s %s %s %d\n", husk.map.c_str(), husk.place.c_str(), husk.name.c_str(), husk.m3C);
+        } else if (what == "shapes") {
+            const auto& shapes = game::touch_shapes();
+            for (const auto& [name, shape] : shapes.all()) {
+                std::printf("shape %s %d %d %08x %08x %08x %08x", name.c_str(), shape->m_is_closed, shapes.find(name.hash()) == shape.get(),
+                            bits(shape->m_least_x), bits(shape->m_least_y), bits(shape->m_most_x), bits(shape->m_most_y));
+                for (const Vector3& p : shape->m_points)
+                    std::printf(" %08x %08x %08x", bits(p.x), bits(p.y), bits(p.z));
+                std::printf("\n");
+            }
         } else if (what == "sheets") {
             const auto& sheets = game::sprite_sheets();
             for (const auto* one = sheets.m_sheets.first(); one; one = one->next) {

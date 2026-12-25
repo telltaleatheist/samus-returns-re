@@ -5,7 +5,6 @@
 namespace msr::game {
 
 void send_event(CDisplayObject&, EventKind) {}
-const TouchShape* touch_shape(uint32_t) { return nullptr; }
 
 std::unique_ptr<EventHandler> script_handler(const char*) {
     struct Nothing : EventHandler {
@@ -25,7 +24,6 @@ void set_per_eye(PictureItem&, bool) {}
 void set_second_color(PictureItem&, bool) {}
 void take_menu_input(float) {}
 bool save_is_going_on() { return false; }
-bool holds_point(const TouchShape&, const Vector2&) { return false; }
 
 void pass_size(int32_t pass, int32_t& width, int32_t& height) { g_frame_drawing->m_scene->size_of(uint32_t(pass), width, height); }
 void empty_pass(int32_t) {}

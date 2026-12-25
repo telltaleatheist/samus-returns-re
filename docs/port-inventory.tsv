@@ -4783,7 +4783,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0020FAA0	172				unknown	none	no evidence			
 0020FB4C	64	8			unknown	none	no evidence			
 0020FB8C	100				unknown	none	no evidence			
-0020FBF0	88	8			unknown	none	no evidence			
+0020FBF0	88	8			unknown	none	no evidence	src/game/menus/touch_shape.cpp	shape_holds_006BE234	
 0020FC48	16				unknown	none	no evidence			
 0020FC58	96				unknown	none	no evidence			0020FCB8
 0020FCB8	24				unknown	none	no evidence			
@@ -5192,7 +5192,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00224960	284	44			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
 00224A7C	8				lua	high	in the script function table 006C6B3C	src/game/script/natives_blackboards.cpp	script_calls	
 00224A84	28	4			lua	high	in the script function table 006C7E18			
-00224AA0	88	8			lua	high	in the script function table 006C7E18			
+00224AA0	88	8			lua	high	in the script function table 006C7E18	src/game/script/gui_functions.cpp	script_calls	
 00224AF8	48	4			lua	high	in the script function table 006C7E18			
 00224B28	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 00224B30	88	8			lua	high	in the script function table 006C6BE8	src/game/script/delayed_calls.cpp	script_calls	
@@ -5222,7 +5222,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00225D60	48				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
 00225D90	208	40			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
 00225E60	52	4			lua	high	in the script function table 006C6B3C			
-00225E94	2840	44			lua	high	in the script function table 006C7E18			
+00225E94	2840	44			lua	high	in the script function table 006C7E18	src/game/script/gui_functions.cpp	script_calls	
 002269AC	32	4			lua	high	in the script function table 006C7E18			
 002269CC	64	8			lua	high	in the script function table 006C7E18			
 00226A0C	128	4			lua	high	in the script function table 006C7E18			
@@ -14890,7 +14890,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00449AC0	16	4			gui	likely	related code 0.89, strength 2.1: callers			
 00449AD0	16	4			gui	likely	related code 0.91, strength 2.1: callers			
 00449AE0	20				unknown	none	no evidence	src/game/menus/menu_manager.cpp	menu_manager_drop_input_00449AE0	
-00449AF4	244	28			lua	weak	related code 0.60, strength 1.5: callers			
+00449AF4	244	28			lua	weak	related code 0.60, strength 1.5: callers	src/game/script/gui_functions.cpp	script_calls	
 00449BE8	88	4			unknown	none	no evidence			
 00449C40	184				gui	likely	related code 0.87, strength 2.4: neighbors, callers	src/game/text/fonts.cpp	font_requests	
 00449CF8	120				gui	likely	related code 1.00, strength 2.7: callers			
@@ -14919,10 +14919,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0044B470	56	4			gui	weak	related code 1.00, strength 1.9: callers, neighbors	src/game/menus/stage.cpp	menu_stage_from_pixels_0044B470	
 0044B4A8	140	12			gui	weak	related code 1.00, strength 1.9: callers, neighbors	src/game/menus/stage.cpp	menu_stage_at_half_pixels_0044B4A8	
 0044B534	416	8			gui	weak	related code 1.00, strength 1.9: callers, neighbors			
-0044B6D4	424	12			lua	weak	related code 0.82, strength 1.5: callers			
+0044B6D4	424	12			lua	weak	related code 0.82, strength 1.5: callers	src/game/menus/touch_shape.cpp	script_calls	
 0044B87C	108	24			unknown	none	no evidence			
 0044B8E8	664	4			lua	weak	related code 0.61, strength 1.8: callers	src/game/menus/sprite_sheet.cpp SpriteSheets::remove_item	script_calls	
-0044BB80	108				gui	likely	related code 1.00, strength 2.8: callers, neighbors			
+0044BB80	108				gui	likely	related code 1.00, strength 2.8: callers, neighbors	src/game/menus/touch_shape.cpp	script_calls	
 0044BBEC	80	12			gui	likely	related code 1.00, strength 2.3: callers	src/game/menus/stage.cpp	menu_stage_in_camera_0044BBEC	
 0044BC3C	184				unknown	none	no evidence			
 0044BCF4	160	4			gui	likely	related code 1.00, strength 2.3: callers, neighbors	src/game/text/label_layout.cpp	label_requests label_requests_real	
@@ -16743,8 +16743,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00522B90	596	8			unknown	none	no evidence			
 00522DE4	96				collision	likely	called only by 0053C2AC and what it calls			
 00522E44	140	4			collision	weak	related code 0.82, strength 2.0: neighbors			
-00522ED0	100	4			collision	likely	related code 0.88, strength 3.6: callers, neighbors			
-00522F34	68	8			collision	likely	related code 0.91, strength 2.3: callers, neighbors			
+00522ED0	100	4			collision	likely	related code 0.88, strength 3.6: callers, neighbors	src/game/menus/touch_shape.cpp	shape_holds_006BE234	
+00522F34	68	8			collision	likely	related code 0.91, strength 2.3: callers, neighbors	src/game/menus/touch_shape.cpp	shape_holds_006BE234	
 00522F78	20				unknown	none	no evidence			
 00522F8C	80	8			graphics-engine	likely	related code 0.93, strength 5.7: callers			
 00522FDC	88	4			graphics-engine	weak	related code 0.82, strength 2.0: neighbors			
@@ -22994,12 +22994,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006BE1E4	28				unknown	none	no evidence			
 006BE200	8				unknown	none	no evidence			
 006BE208	44				unknown	none	no evidence			
-006BE234	1464	28			unknown	none	no evidence			
+006BE234	1464	28			unknown	none	no evidence	src/game/menus/touch_shape.cpp	shape_holds_006BE234	
 006BE7EC	164				samus	weak	related code 0.88, strength 1.5: callers			
 006BE890	520	12			enemies	weak	related code 0.86, strength 2.0: callers, neighbors			
 006BEA98	360	4			enemies	likely	related code 1.00, strength 2.2: callers, neighbors			
 006BEC00	708	8			unknown	none	no evidence			
-006BEEC4	212	8			unknown	none	no evidence			
+006BEEC4	212	8			unknown	none	no evidence	src/game/menus/touch_shape.cpp	shape_holds_006BE234	
 006BEF98	8				enemies	likely	related code 1.00, strength 2.3: vtable			
 006BEFA0	8				enemies	likely	related code 1.00, strength 2.3: vtable			
 006BEFA8	8				enemies	likely	related code 1.00, strength 2.3: vtable			

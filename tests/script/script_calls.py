@@ -34,7 +34,7 @@ CLASSES = (0x600C34, 0x5EE508, 0x6168D4, 0x668C3C, 0x5EE774, 0x61B33C, 0x646884,
 CREATE = {"CTargetDistanceCondition": 0x29176C, "CCameraFX_CrossShake": 0x37F428}
 PATH, SAVED_BOARD, SECTIONS, PRESETS = 0x32C, 0x5A8, 0x728, 0x1344   # in the game object
 BOARDS = {"profile": 0x428, "now": 0x4A8, "checkpoint": 0x528, "saved": SAVED_BOARD, "volatile": 0x6A8}
-TOP, SYMBOLS, SHEETS, ITEMS = 0x1C, 0x190, 0x1A8, 0x1D4                # in the menus' manager
+TOP, SYMBOLS, SHEETS, ITEMS, SHAPES = 0x1C, 0x190, 0x1A8, 0x1D4, 0x200                # in the menus' manager
 SHEET_NAMES = {0x708630: b"InitFromSpriteSheetItemFrame0", 0x708F24: b"UOffset", 0x708F6C: b"VOffset", 0x707E0C: b"AngleOffset",
                0x708F40: b"UScale", 0x708F7C: b"VScale", 0x708F34: b"UPixelOffset", 0x708F74: b"VPixelOffset",
                0x708F38: b"UPixelScale", 0x708F78: b"VPixelScale", 0x708E84: b"TextureWidth", 0x708E80: b"TextureHeight",
@@ -298,6 +298,7 @@ def set_up():
     uc.mem_write(menus + 0xE90, struct.pack("<2f", 1, 1.5))
     for table in (SHEETS, ITEMS):
         put(menus + table, 0, allocate(4 * 11), 0, 11, 10, 1, ALLOCATOR, 0, 0, 0, 0)
+    put(menus + SHAPES, 0, ALLOCATOR, 0, 0, allocate(4 * 10), 10, 10, 10, 1, ALLOCATOR, 0, 0)
     put(MENUS, menus)
     state = word(STATE)
     call(0x12E3C8, state, THUNK, 0)
@@ -480,6 +481,17 @@ def sheets():
     out.append("items " + " ".join(name for name, _ in nodes(word(MENUS) + ITEMS)) + "\n")
 
 
+def shapes():
+    """The shapes by name, the first one made first, with their boxes and points."""
+    one = word(word(MENUS) + SHAPES + 0x2C)
+    while one:
+        shape = word(one + 4)
+        numbers = [word(shape + 0x20 + 4 * i) for i in range(4)] + [word(word(shape) + 4 * i) for i in range(3 * word(shape + 4))]
+        found = call(0x44BB80, word(MENUS), word(word(one) + 0x10))
+        out.append(f"shape {text_at(word(word(one)))} {uc.mem_read(shape + 0x1C, 1)[0]} {int(found == shape)}" + "".join(f" {n:08x}" for n in numbers) + "\n")
+        one = word(one + 8)
+
+
 def symbols():
     """The tables of symbols: each one's name, its first character and how many."""
     table = word(MENUS) + SYMBOLS
@@ -508,7 +520,7 @@ def show():
 
 
 COMMANDS = {"new": new, "file": file, "read": read, "load": load, "loadfile": loadfile, "run": run, "unload": unload,
-            "unloadall": unloadall, "call": a_call, "answer": answer, "update": update, "clear": clear, "slowend": slowend, "presets": presets, "kept": kept, "packages": packages, "board": board, "sheets": sheets, "symbols": symbols, "object": an_object,
+            "unloadall": unloadall, "call": a_call, "answer": answer, "update": update, "clear": clear, "slowend": slowend, "presets": presets, "kept": kept, "packages": packages, "board": board, "sheets": sheets, "shapes": shapes, "symbols": symbols, "object": an_object,
             "widget": a_widget, "compose": compose,
             "destroy": destroy}
 
@@ -817,6 +829,17 @@ def board_copies():
         yield from shown
 
 
+SHAPE_SCRIPTS = (
+    # Whole numbers and others; two in one call, and the point 11 of the first with the name of the first of an eleventh.
+    b"print(GUI.CreateShape({ID1 = 'box', X11 = 0, Y11 = 0, X12 = 1, Y12 = 0.25, X13 = 0.5, Y13 = -2, ID2 = 'line', X21 = 3, Y21 = 4, X22 = 5.5, Y22 = 6}))",
+    b"local t = {ID1 = 'long'} for i = 1, 12 do t['X1' .. i] = i t['Y1' .. i] = -i end GUI.CreateShape(t)",
+    # An X without its Y, no point, an ID that is a number, none, a point left out, a name again; a text for a number.
+    b"GUI.CreateShape({ID1 = 'half', X11 = 1, Y11 = 1, X12 = 2}) GUI.CreateShape({ID1 = 'none', ID2 = 'after', X21 = 1, Y21 = 1}) GUI.CreateShape({ID1 = 7, X11 = 1, Y11 = 1})",
+    b"GUI.CreateShape({ID2 = 'second', X21 = 1, Y21 = 1}) GUI.CreateShape({ID1 = 'gap', X11 = 1, Y11 = 1, X13 = 3, Y13 = 3}) GUI.CreateShape({ID1 = 'box', X11 = 9, Y11 = 9})",
+    b"GUI.CreateShape({ID1 = 'first', X11 = 1, Y11 = 1, ID2 = 'bad', X21 = '1', Y21 = 1, ID3 = 'third', X31 = 1, Y31 = 1})",
+)
+
+
 def the_first_run():
     """Calls each native function that only returns, or gives one answer: those natives_*.cpp says do."""
     yield ("new",)
@@ -871,6 +894,13 @@ def the_first_run():
         yield "file", "t.lc", given
         yield "run", "t.lua"
     yield ("sheets",)
+    for given in SHAPE_SCRIPTS:
+        yield "file", "t.lc", given
+        yield "run", "t.lua"
+    yield "file", "gui/scripts/some.lc", b"GUI.CreateShape({ID1 = 'loaded', X11 = 1, Y11 = 2})"
+    yield "file", "t.lc", b"print(GUI.LoadShapes('some')) GUI.LoadShapes('nobody') print(some)"
+    yield "run", "t.lua"
+    yield ("shapes",)
     yield ("symbols",)
 
 

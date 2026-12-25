@@ -26,7 +26,7 @@ void send_event(CDisplayObject& widget, EventKind kind);
 // The same for kSelected, with its value "SelectedBackwards". 0x0016B53C, 0x001DB920, 0x001D1240, 0x001D1378, 0x001D412C
 void send_focused(CDisplayObject& widget, bool backwards);
 
-const TouchShape* touch_shape(uint32_t name);                // by its name's hash, or null. 0x0044BB80
+const TouchShape* touch_shape(uint32_t name);                // TouchShapes::find
 
 // A handler that calls a script's function of that name. 0x00316968, 0x004F3C74; ours does nothing when it is called
 std::unique_ptr<EventHandler> script_handler(const char* function);
@@ -65,6 +65,6 @@ void set_shown_to(PictureItem& item, int32_t shown_to);            // ScreenPict
 void set_per_eye(PictureItem& item, bool per_eye);                 // ScreenPicture::m_per_eye
 void set_second_color(PictureItem& item, bool used);               // 0x00153A88, with 0 when it is used
 
-bool holds_point(const TouchShape& shape, const Vector2& point);   // 0x006BE234, with 0 as its third argument
+bool holds_point(const TouchShape& shape, const Vector2& point);   // TouchShape::holds
 
 }  // namespace msr::game

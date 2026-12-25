@@ -12,6 +12,7 @@
 #include "game/menus/sprite_sheet.h"
 #include "game/menus/stage.h"
 #include "game/menus/symbol_tables.h"
+#include "game/menus/touch_shape.h"
 #include "game/reflection/class.h"
 
 namespace msr::script {
@@ -74,7 +75,8 @@ class MenuManager {
     // +0x88 not kept, 264 bytes: fonts and their names (game/text/fonts.h)
     SymbolTables m_symbols;                                // +0x190
     SpriteSheets m_sheets;                                 // +0x1A8
-    // +0x200 not kept, 48 bytes: a table; what of: not checked
+    // +0x200 not kept, 48 bytes: the shapes in a table by name
+    TouchShapes m_shapes;                                  // ours alone: kept in a list
     FocusList m_focus_list;                                // +0x230
     ObjectRef m_focus;                                     // +0x270, the widget that has it
     ObjectRef m_focus_root;                                // +0x274, only this one and those inside it can have the focus

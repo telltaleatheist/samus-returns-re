@@ -382,9 +382,9 @@ Those of the redraw list, deletion, the focus and the stages are the manager's, 
 | `delete_widget` | deletion, put off when the widget is being drawn anew just then | 0x18C774 |
 | `send_focused` | the same for event 2, with one value: whether the focus went backwards | in 0x169A98 |
 | `send_event` | an event made and handed up and down the tree (section 5) | 0x18E2B8, 0x18C52C |
-| `holds_point` | the touch shapes | 0x6BE234 |
+| `holds_point` | whether a point is in a touch shape ("Shapes") | 0x6BE234 |
 | `stage_called`, `stage_name` | the stages by name and number | 0x44C880, 0x18C730 |
-| `touch_shape` | the touch shapes by name; ours knows none | 0x44BB80 |
+| `touch_shape` | the touch shapes by name ("Shapes") | 0x44BB80 |
 | `script_handler` | a handler that calls a script's function; ours does nothing when called | 0x316968, 0x4F3C74 |
 | `put_text_on`, `put_picture_on`, `take_off` | what a label draws with, in the layer that its stage shows; ours makes none | 0x449774, 0x449964, 0x449AD0, 0x1F451C |
 | `lower_screen` | the size of the stage "Down" in pixels | numbers in 0x516BB4 |
@@ -472,6 +472,22 @@ code: every single store with an immediate offset of 0xFC between 0x44A000 and 0
 0x456000 and 0x509000 (only 0x505648, in the sprite's own drawing, is on a sprite), and, over the whole code, the functions that store a word, two words, a float or
 a run of registers there; none of those was seen to be about a sprite, by their class or file. The six functions above are called from the sprite alone. **Not checked:** a
 store through a computed offset.
+
+### Shapes
+
+`src/game/menus/touch_shape.h`. A shape is a closed line of points on a stage, with a name; a widget takes one by `ClickableAreaShapeID` in place of its own box.
+
+- `LoadShapes(name)` (0x224AA0, 0x449AF4) loads `gui/scripts/<name>.lua`, has its `main` run, and unloads it. That calls `CreateShape`.
+- `CreateShape(table)` (0x225E94) takes `ID1`, `X11`, `Y11`, `X12`, `Y12` and so on, then `ID2`, `X21`: the numbers of the shape and of the point with nothing between
+  them, so `X111` is both point 11 of shape 1 and point 1 of shape 11. It ends at the first number without an ID that is a text. A shape without a first point,
+  or with an X that has no Y, isn't made, and nor is any after it.
+- A name used again hides the first shape (0x44B6D4, 0x44BB80), which stays for the widgets that have it.
+- **Whether a point is in one** (0x6BE234): not when it is more than 0.1 outside the shape's box; always when it is within 0.001 of a corner. Otherwise the original looks
+  along a line that goes 100,000 across and 100,000 down, finds the nearest side that it meets, and answers by which way that side faces. So the order of the
+  points counts: a shape given the other way round is inside out. A second way, by counting the sides beside the point, is there for callers that ask for it; the
+  menus don't.
+
+The shapes in the player's own copy: one script, 14 shapes of 4 to 8 points, all of them made.
 
 ### Symbols
 

@@ -1,10 +1,16 @@
 // The native functions that hand what a script gives to the menus.
+#include <memory>
+#include <optional>
+#include <string>
+
 #include "crt/arm_float.h"
 #include "game/base/named_values.h"
 #include "game/menus/label.h"
 #include "game/menus/menu_manager.h"
+#include "game/menus/touch_shape.h"
 #include "game/script/arguments.h"
 #include "game/script/native_functions.h"
+#include "game/script/script_host.h"
 
 namespace msr::script {
 
@@ -26,7 +32,54 @@ void fill(NamedValues& to, const Properties& from) {
     }
 }
 
+const Properties::Held* held(const Properties& from, const std::string& name) {
+    const uint32_t hash = name_hash(name.c_str());
+    for (const auto& [id, value] : from.values)
+        if (id.hash() == hash) return &value;
+    return nullptr;
+}
+
+std::optional<float> a_number(const Properties& from, const std::string& name) {
+    const Properties::Held* const value = held(from, name);
+    if (const auto* number = value ? std::get_if<float>(value) : nullptr) return *number;
+    if (const auto* whole = value ? std::get_if<int32_t>(value) : nullptr) return static_cast<float>(*whole);
+    return std::nullopt;
+}
+
 }  // namespace
+
+// ID1 and X11, Y11, X12, Y12 and so on, then ID2 and X21: the number of the shape and the number of the point with nothing
+// between them. It ends at the first shape without an ID or a first point, and at an X without its Y; that shape isn't kept.
+int create_shape(lua_State* L) {
+    Properties given;
+    if (!read_arguments(L, "t", &given)) return 0;
+    for (int i = 1;; ++i) {
+        const std::string number = std::to_string(i);
+        const Properties::Held* const id = held(given, "ID" + number);
+        const auto* const name = id ? std::get_if<std::string>(id) : nullptr;
+        if (!name) return 0;
+        auto shape = std::make_unique<game::TouchShape>();
+        std::optional<float> x = a_number(given, "X" + number + "1");
+        for (int j = 1; j == 1 || x; ++j) {
+            const std::optional<float> y = x ? a_number(given, "Y" + number + std::to_string(j)) : std::nullopt;
+            if (!y) return 0;
+            shape->m_points.append({*x, *y, 0});
+            x = a_number(given, "X" + number + std::to_string(j + 1));
+        }
+        shape->m_is_closed = true;
+        game::touch_shapes().add(StringId(name->c_str()), std::move(shape));
+    }
+}
+
+// A script of the menus' that calls CreateShape, only run for that.
+int load_shapes(lua_State* L) {                                     // with 0x00449AF4
+    const char* name = "";
+    if (read_arguments(L, "s", &name)) {
+        g_script_host->load("gui/scripts/" + std::string(name) + ".lua", name);
+        g_script_host->unload(name);
+    }
+    return 0;
+}
 
 int add_sprite_sheet(lua_State* L) {
     const char* name = "";
