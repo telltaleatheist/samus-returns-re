@@ -16,7 +16,7 @@ not tried. How the original draws is in docs/graphics.md. Code: `src/platform/gf
 ## What isn't drawn yet
 
 A draw that asks for something ours doesn't have is left out whole, counted and named (`Missing`, and the `not_drawn` rows of `shared/strings.csv`), never drawn wrongly:
-vertex programs without one of ours, texture kinds other than flat, formats other than the six, a texture's smaller sizes with a bias, or down to one that isn't a multiple of 8, the lights' colors, dot products, the fourth texture, fog, a
+vertex programs without one of ours, texture kinds other than flat, formats other than the six, a texture's smaller sizes with a bias, or down to one that isn't a multiple of 8, the lights' colors, dot products, the fourth texture, a
 stencil, blending by the smaller or larger value or by the constant's alpha, and depth written without a test. A
 vertex program that has none of ours is counted by its name too. So is a draw whose indices lead past the bytes of its corners: it is refused before anything is read.
 `msr_native` prints the counts when the game ends.
@@ -64,6 +64,20 @@ Certain from those sources: the inputs, the parts of a color, and operations 0 t
 - **Operation 9** (add, then multiply): ours cuts the sum at 1 before it multiplies.
 - **What "the stage before" is in the first stage**: the vertex's color, as in OpenGL.
 - **Rounding.** Ours mixes in floats and rounds once, at the end.
+
+## Fog
+
+After the last stage, a pixel's depth in the depth buffer, 0 to 1, times 128 picks one of the table's 128 steps, and the rest of it says how far on the way to the next. That gives the share of its own color a pixel keeps; the
+fog's color is the rest. The alpha stays as it is.
+
+From citro3d's `source/fog.c` and `include/c3d/fog.h`: the two numbers of a step (11 bits, and 13 with a sign, both in 1/2048), that step `i` stands for depth `i / 128`, and that a large value is little fog.
+
+**Not certain on a console:**
+
+- **The other way round** (`Fog::flipped`): ours reads the table at 1 less the depth. The name says no more.
+- **A depth told with `by_w`:** ours would read the table by that depth too. Nothing draws one yet.
+- **Fog before or after the alpha test** makes no difference, as it leaves the alpha alone.
+- **Rounding**, and what happens when a value and its step lead past 0 or 1: ours stops there.
 
 ## The game's vertex programs
 

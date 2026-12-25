@@ -22,6 +22,8 @@ cbuffer Pixel : register(b0, space3) {
     float4 borders[3];
     float4 looks[3];         // width, height, 1 where the border shows left and right, and above and below
     int4 linear_looks;       // each texture: 1 smoothed when enlarged, 2 when made smaller
+    float4 fog_color;        // and 1 when there is fog, 2 when its table runs the other way
+    float4 fog_table[64];    // two steps each: the value and the way to the next, 1 is 1
 };
 
 [[vk::combinedImageSampler]] Texture2D<float4> texture0 : register(t0, space2);
@@ -122,6 +124,15 @@ float4 mix_color(Between b) {
         }
     }
     return s.previous;
+}
+
+// The share of its own color that a pixel keeps at that depth.
+float fog_keeps(float depth) {
+    const float at = saturate(fog_color.w == 2 ? 1 - depth : depth) * 128;
+    const int step = min(int(at), 127);
+    const float4 two = fog_table[step >> 1];
+    const float2 one = step & 1 ? two.zw : two.xy;
+    return saturate(one.x + one.y * (at - step));
 }
 
 bool passes(int value, int compare, int reference) {

@@ -146,6 +146,15 @@ PixelNumbers make_pixel_numbers(const DrawSettings& s) {
         p.looks[i][3] = t.wrap_t == 1 ? 1.0f : 0.0f;
         p.linear_looks[i] = int(t.magnify_linear) | int(t.minify >= 3) << 1;
     }
+    if (s.fog.on) {
+        for (int i = 0; i < 3; ++i)
+            p.fog_color[i] = float(s.fog.color[i]) / 255;
+        p.fog_color[3] = s.fog.flipped ? 2.0f : 1.0f;
+        for (int i = 0; i < 128; ++i) {
+            p.fog_table[i / 2][i % 2 * 2] = float(s.fog.table[i].value) / 2048;
+            p.fog_table[i / 2][i % 2 * 2 + 1] = float(s.fog.table[i].step) / 2048;
+        }
+    }
     return p;
 }
 
@@ -154,7 +163,7 @@ PixelNumbers make_pixel_numbers(const DrawSettings& s) {
 const char* message_key(Missing missing) {
     static constexpr const char* kKeys[] = {
         "not_drawn.program", "not_drawn.vertices", "not_drawn.texture_kind", "not_drawn.texture_format", "not_drawn.texture_off",
-        "not_drawn.smaller_sizes", "not_drawn.light_colors", "not_drawn.mixing", "not_drawn.fog",
+        "not_drawn.smaller_sizes", "not_drawn.light_colors", "not_drawn.mixing",
         "not_drawn.stencil", "not_drawn.blending", "not_drawn.depth_writes"};
     static_assert(std::size(kKeys) == size_t(Missing::kCount));
     return kKeys[size_t(missing)];
@@ -210,7 +219,6 @@ uint32_t find_missing(const DrawSettings& s, const Draw& draw, Program program) 
             miss(Missing::kMixing, source > 5 && source < kKept);
         });
     }
-    miss(Missing::kFog, s.fog.on);
     miss(Missing::kStencil, s.stencil.on);
     const Blend& b = s.blend;
     miss(Missing::kBlending, b.color_equation > 2 || b.alpha_equation > 2 || std::max({b.color_source, b.alpha_source, b.color_target, b.alpha_target}) > 11);

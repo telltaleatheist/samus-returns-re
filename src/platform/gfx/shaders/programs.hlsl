@@ -56,5 +56,7 @@ float4 mixed_color(Between b) : SV_Target0 {
     float4 color = mix_color(b);
     if (alpha_test.x && !passes(int(round(color.a * 255)), alpha_test.y, alpha_test.z))
         discard;
+    if (fog_color.w != 0)
+        color.rgb = lerp(fog_color.rgb, color.rgb, fog_keeps(b.position.z));
     return color;
 }

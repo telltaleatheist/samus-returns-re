@@ -31,7 +31,7 @@ struct FogRange {
 extern FogRange g_fog_range;           // @ 0x00764698
 extern float g_fog_values[128];        // @ 0x007ACDB8, the table's values as last made
 
-// @ 0x001535D4. A table that is full fog up to start / end and falls evenly from there. Nothing for less than 0.001 of change.
+// @ 0x001535D4. A table that is no fog up to start / end and thickens evenly from there. Nothing for less than 0.001 of change.
 void set_fog_range(float start, float end);
 
 // @ 0x001AD820. `last_step`: from the last value on.

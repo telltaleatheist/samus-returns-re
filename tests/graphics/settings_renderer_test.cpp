@@ -445,15 +445,15 @@ void kept_and_counted() {
     renderer.texture_changed(texels.data());
     renderer.draw(s, quad.draw(s));
     expect("a texture told as changed", 0, read(picture), 4, 4, {90, 80, 70, 255}, 0);
-    s.fog.on = true;
+    s.stencil.on = true;
     Clear clear;
     clear.color = true;
     card->clear(picture, clear);
     renderer.draw(s, quad.draw(s));
     renderer.draw(s, quad.draw(s));
     expect("a draw left out", 0, read(picture), 4, 4, {0, 0, 0, 0}, 0);
-    same("draws left out for fog", (long long)renderer.left_out()[size_t(Missing::kFog)], 2);
-    s.fog.on = false;
+    same("draws left out for a stencil", (long long)renderer.left_out()[size_t(Missing::kStencil)], 2);
+    s.stencil.on = false;
     const Draw other_program = quad.draw(s, "ground_ctr");
     renderer.draw(s, other_program);
     s.changed = 0;   // the name isn't looked at again until it is told
@@ -465,7 +465,7 @@ void kept_and_counted() {
     s.changed = kProgram;
     renderer.draw(s, other_program);
     expect("a draw whose program is told again", 0, read(picture), 4, 4, {90, 80, 70, 255}, 0);
-    same("draws left out for a stencil", (long long)renderer.left_out()[size_t(Missing::kStencil)], 0);
+    same("draws left out for blending", (long long)renderer.left_out()[size_t(Missing::kBlending)], 0);
 }
 
 // One pipeline for the same rules, whatever lies between their fields; another for other rules.
@@ -540,6 +540,47 @@ void one_above_the_other() {
         expect("the screens together", number++, got, p.x, p.y, p.wanted, 0);
 }
 
+// Each pixel's depth looks up the share of its own color that it keeps; the rest is the fog's. The alpha stays.
+void fogged() {
+    SettingsRenderer renderer(card);
+    const GraphicsCard::Picture picture = card->make_picture(64, 64);
+    renderer.draw_in(picture);
+    DrawSettings s = plain_settings(64, 64);
+    s.fog.on = true;
+    const uint8_t fog[3] = {200, 100, 0};
+    std::copy(fog, fog + 3, s.fog.color);
+    // Up and down between any two values, so that a wrong entry or a step left out shows.
+    double values[129];
+    for (double& v : values)
+        v = any(2048);
+    for (int i = 0; i < 128; ++i)
+        s.fog.table[i] = {uint16_t(values[i]), int16_t(values[i + 1] - values[i])};
+    s.fog.table[5] = {2000, 1000}, s.fog.table[6] = {40, -1000};   // past both ends
+    const Float4 own = {0.2, 0.6, 1, 0.4};
+    const Quad quad({0.2f, 0.6f, 1, 0.4f});
+    std::vector<Color> wanted;
+    for (int i = 0; i < 256; ++i) {
+        s.viewport = {uint32_t(i % 16 * 4), uint32_t(60 - i / 16 * 4), 4, 4};
+        s.fog.flipped = i >= 160;
+        // Exactly on an entry, between two, and both ends.
+        const double depth = i == 0 || i == 160 ? 0 : i == 1 || i == 161 ? 1 : i == 2 ? 5.75 / 128 : i == 3 ? 6.75 / 128 : any(512) / 512.0;
+        s.depth_range.offset = float(depth);
+        renderer.draw(s, quad.draw(s));
+        const double at = (s.fog.flipped ? 1 - depth : depth) * 128;
+        const int entry = std::min(int(at), 127);
+        const double keeps = std::clamp((s.fog.table[entry].value + s.fog.table[entry].step * (at - entry)) / 2048, 0.0, 1.0);
+        Float4 color = own;
+        for (size_t c = 0; c < 3; ++c)
+            color[c] = own[c] * keeps + fog[c] / 255.0 * (1 - keeps);
+        wanted.push_back(to_bytes(color));
+    }
+    same("fog: failed", (long long)renderer.failed(), 0);
+    same("fog: drawn", (long long)renderer.drawn(), 256);
+    const Image got = read(picture);
+    for (int i = 0; i < 256; ++i)
+        expect("fog", i, got, i % 16 * 4 + 1, i / 16 * 4 + 1, wanted[size_t(i)], 1);
+}
+
 // The game says which screen a draw and a clear are for.
 void each_screen() {
     const GraphicsCard::Picture pictures[2] = {card->make_picture(8, 8), card->make_picture(8, 8)};
@@ -580,6 +621,7 @@ int main(int count, char** arguments) {
     textures_looked_up();
     smaller_sizes();
     blended();
+    fogged();
     shown_or_not();
     effects_laid_over();
     kept_and_counted();

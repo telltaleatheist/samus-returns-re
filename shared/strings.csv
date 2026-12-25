@@ -56,7 +56,6 @@ not_drawn.texture_off,"For the log. {count} is a number of pieces of the picture
 not_drawn.smaller_sizes,"For the log. {count} is a number of pieces of the picture; one that is told here isn't drawn at all.","Not drawn yet, pieces with a texture's smaller sizes: {count}"
 not_drawn.light_colors,"For the log. {count} is a number of pieces of the picture; one that is told here isn't drawn at all.","Not drawn yet, pieces that use the lights' colors: {count}"
 not_drawn.mixing,"For the log. {count} is a number of pieces of the picture; one that is told here isn't drawn at all.","Not drawn yet, pieces with a way of mixing colors I don't have yet: {count}"
-not_drawn.fog,"For the log. {count} is a number of pieces of the picture; one that is told here isn't drawn at all.","Not drawn yet, pieces with fog: {count}"
 not_drawn.stencil,"For the log. {count} is a number of pieces of the picture; one that is told here isn't drawn at all.","Not drawn yet, pieces with a stencil: {count}"
 not_drawn.blending,"For the log. {count} is a number of pieces of the picture; one that is told here isn't drawn at all.","Not drawn yet, pieces with a way of blending I don't have yet: {count}"
 not_drawn.depth_writes,"For the log. {count} is a number of pieces of the picture; one that is told here isn't drawn at all.","Not drawn yet, pieces that write depth without testing it: {count}"

@@ -65,7 +65,6 @@ void left_out() {
         {Missing::kMixing, [](DrawSettings& s, Draw&) { s.stages[3].color_sources[0] = 6; }},
         {Missing::kMixing, [](DrawSettings& s, Draw&) { s.stages[3].color_operands[0] = 6; }},
         {Missing::kMixing, [](DrawSettings& s, Draw&) { s.stages[3].alpha_operands[0] = 8; }},
-        {Missing::kFog, [](DrawSettings& s, Draw&) { s.fog.on = true; }},
         {Missing::kStencil, [](DrawSettings& s, Draw&) { s.stencil.on = true; }},
         {Missing::kBlending, [](DrawSettings& s, Draw&) { s.blend.alpha_equation = 3; }},
         {Missing::kBlending, [](DrawSettings& s, Draw&) { s.blend.color_target = 12; }},

@@ -9,7 +9,7 @@ namespace msr::gfx {
 // What a draw may ask for that ours can't do. A draw that asks is left out, counted and named: never drawn wrongly.
 enum class Missing : uint8_t {
     kProgram, kVertices, kTextureKind, kTextureFormat, kTextureOff, kSmallerSizes, kLightColors, kMixing,
-    kFog, kStencil, kBlending, kDepthWrites, kCount
+    kStencil, kBlending, kDepthWrites, kCount
 };
 
 // The row of shared/strings.csv that says it.
