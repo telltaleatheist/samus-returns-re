@@ -7,6 +7,7 @@
 
 #include "crt/arm_float.h"
 #include "game/graphics/scene.h"
+#include "game/graphics/scene_steps.h"
 #include "game/graphics/text_object.h"
 #include "game/menus/label_items.h"
 
@@ -18,6 +19,8 @@ constexpr int kGlyphs = 7;
 unsigned bits(float x) { return std::bit_cast<unsigned>(x); }
 const Texture* const kSomeTexture = reinterpret_cast<const Texture*>(0x5550);   // never looked at
 }  // namespace
+
+void msr::game::find_seen_large_items(const CameraView*) {}   // the texts' stage has no scenery; the real one brings in the font's file
 
 // --- a made-up font's file ---
 namespace msr::resource {
