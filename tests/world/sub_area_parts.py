@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Entering a level's sub-areas and turning their parts on and off, ours (src/game/world/sub_area_parts.cpp) against the original's (0x145920 with 0x15E3BC,
-0x18260C, 0x147FAC and 0x1A6D74): what the level is asked to do, in which order, and what each sub-area then says is on.
+0x18260C, 0x147FAC and 0x1A6D74), and entering the one that has a camera's shape (0x2DFA04, 0x2DF108, 0x2DF160): what the level is asked to do, in which order, and what each sub-area then says is on.
 
 The files are made up, as in sub_areas.py. What the level does is said, not done; every third time a group isn't turned yet and is asked for again.
 Of a crossing from one sub-area to another only that it begins is compared. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
@@ -13,7 +13,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sub_areas as guest  # noqa: E402
-from sub_areas import MANAGER, R, UC_HOOK_CODE, arg, arm, name, new_name, put, rows, said, text_at, uc, word  # noqa: E402
+from sub_areas import MANAGER, R, UC_HOOK_CODE, arg, arm, name, new_name, put, rows, said, text_at, texts, uc, word  # noqa: E402
 
 STATES, SETUPS, AREAS = MANAGER + 0x140, 0x80, 0x40
 lines, asked = [], 0
@@ -115,6 +115,19 @@ def original(commands):
             guest.call(0x1A6D74, MANAGER, word(state), guest.ARGUMENTS + 0x40, b)
         if what == "keep":
             put(state + 0x24, a)
+        if what in ("follow", "camera"):                 # into the one that has a shape of this one's setup, if it has as many
+            shapes = [each for setup in rows(word(state) + 4, SETUPS) for each in rows(setup + 0x4C, 4)]
+            shape = guest.ARGUMENTS + 0x40
+            new_name(shape, texts[word(shapes[a])] if a < len(shapes) else b"no such shape")
+            if what == "follow":
+                new_name(shape + 4, b"")
+                put(MANAGER + 8, 0)                      # no crossing is under way
+                guest.call(0x2DFA04, MANAGER, shape + 4, shape)
+            elif b:
+                guest.call(0x2DF108, MANAGER, shape)
+            else:
+                guest.call(0x2DF160, MANAGER)
+            say("camera", str(uc.mem_read(MANAGER + 0x1BC, 1)[0]), said(MANAGER + 0x1C0), said(word(word(MANAGER + 0x138))))
         setups = rows(word(state) + 4, SETUPS)
         if what == "blank":
             for setup in setups:
@@ -134,8 +147,11 @@ def wanted(rng, count):
     yield "enter", now, 0, 0, 0
     for _ in range(60):
         which, on = rng.randrange(count), rng.randrange(2)
-        what = rng.choices(("turn", "all", "keep", "enter", "blank", "lost", "hold"), (60, 8, 12, 8, 2, 1, 14))[0]
+        what = rng.choices(("turn", "all", "keep", "enter", "blank", "lost", "hold", "follow", "camera"), (60, 8, 12, 8, 2, 1, 14, 12, 8))[0]
         now = which if what == "enter" else now
+        if what in ("follow", "camera"):
+            yield what, which, rng.randrange(6), rng.randrange(3), 0
+            continue
         yield {"turn": (what, which, rng.randrange(8), on, int(rng.random() < 0.3)), "all": (what, which, rng.randrange(256), on, int(rng.random() < 0.3)),
                "hold": (what, which if on else now, rng.choice((0xFF, 0xFF, rng.randrange(256))), on, 0), "keep": (what, which, rng.choice((0, 0, 0x55, 0xFF)), 0, 0), "enter": (what, which, int(rng.random() < 0.3), 0, 0)}.get(what, (what, which, 0, 0, 0))
 

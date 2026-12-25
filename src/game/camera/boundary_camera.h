@@ -21,7 +21,7 @@ class CCameraBoundaryCtrl : public CCameraCtrl {
     CCameraBoundaryCtrl() = default;                                 // @ 0x0035D5BC
 
     void aim(float delta, bool jumps) override;                      // @ 0x0035D504
-    // Left out of its step (0x0035D4E8): whether what it sees touches the region at all.
+    void step(float delta) override;                                 // @ 0x0035D4E8
     virtual void look_for() {}                                       // the place it follows. vtable +0x78. @ 0x0035B0CC
     virtual void come_nearer(float delta, bool jumps);               // to that. vtable +0x7C. @ 0x0035BB34
     virtual void look_at_followed(bool jumps);                       // vtable +0x80. @ 0x0035D220
@@ -33,9 +33,10 @@ class CCameraBoundaryCtrl : public CCameraCtrl {
     virtual void take_lift(float to, float now) { (void)to, (void)now; }   // vtable +0xA4
     virtual float most_lift() const { return 0; }                    // vtable +0xA8
     virtual bool changes_region_fast() const { return false; }       // vtable +0xAC
-    // Which region that place is in becomes its part's m_region: true for another than before. outside: it is in none, and the last one stays.
-    // Nothing looks for one yet. vtable +0xB4. @ 0x0035BB8C
-    virtual bool find_region(const Vector3& place, bool& outside) { return (void)place, outside = false; }
+    // Which region the followed place is in becomes its part's m_region, and the sub-area that has it is entered; the one it has stays while it holds
+    // `place`. outside: it is in none, and the last one stays. True when a crossing into the sub-area began: never, as that isn't ported.
+    // vtable +0xB4. @ 0x0035BB8C
+    virtual bool find_region(const Vector3& place, bool& outside);
 
     // +0x84, +0xB0 of the vtable not ported: the place at once, 0x0035C23C, which begin() calls; and whether a push grows slowly, 0x0035C230: never
 
@@ -62,11 +63,15 @@ class CCameraBoundaryCtrl : public CCameraCtrl {
     // +0x14D not kept, 3 bytes: nothing
     const Collider* m_last_region = nullptr;   // +0x150, only compared
 
+ protected:
+    void forget_region_before();                                     // once all it sees is in the new one. @ 0x0035BF38, 0x0035BE1C
+
  private:
     enum Way : uint32_t { kUpAndDown = 1, kAcross = 2, kBoth = 3 };
 
     void keep_inside(Vector3& target);                               // @ 0x0035C85C
-    void find_corners(const Vector3& eye, float level);              // @ 0x0035C260
+    using Corners = std::array<Vector3, 4>;
+    Corners seen_from(const Vector3& eye, float level);              // @ 0x0035C260
     Vector2 push_in(Way way) const;                                  // @ 0x0035B0F8
     void move_corners(float x, float y);                             // inline in keep_inside
 };

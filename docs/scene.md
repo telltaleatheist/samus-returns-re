@@ -122,9 +122,14 @@ on all the same), and has the pass seen through it. It is asked for its field, p
   the view is pushed once more, up and down only.
 - **Against shaking** (0x35D220): when the push changes by more than 2 and the camera would hardly move, 2 across and 4 up or down, it stays where it was.
 - **Into another region** it goes slowly at first (0x35C85C): it stands still for a step, and for 0.3 seconds more, then goes at the speed 8, or is there at once for a controller that says so. Behind a fade
-  it doesn't stand still first. The speed and the time can be set for each pair of regions (0x5AB358); what sets them wasn't found, so ours has the two numbers always.
+  it doesn't stand still first. A script can set the speed and the time for a pair of regions (`SetCollisionCameraTransitionOverride`, 0x2454BC, 0x2DFAE0, 0x5AB358); one in the cartridge does.
+- **Which region it is** (0x35BB8C) is looked for in each step: the one it has stays while it holds the place that the camera wants to look at, before the controller's offset; else it is the last one in the
+  camera's space that holds the followed place. In none, the last one stays, and the view doesn't go lower than it was. The sub-area that has the new region's shape is entered (0x2DFA04,
+  [sub-areas.md](sub-areas.md)).
+- **A script holds it in one region**, wherever Samus goes, until it lets go (`SetCollisionCameraLocked`, 0x23EC88, 0x2DF108, 0x2DF160). That one's sub-area is entered at once.
+- **The region before** is remembered until the view, a hundredth smaller than it is, doesn't cross the new one's outline (0x35BF38, 0x35BE1C). In the original a crossing into the new sub-area goes on then (0x2DFB98).
 
-**Not ported:** which region it is (0x35BB8C), and giving up one that isn't in sight (0x35BF38); so far nothing gives the camera a region.
+**Not ported:** a crossing from one sub-area to another, so the camera never says that one began. No controller that is ported gives a followed place yet, so in play no region is looked for.
 
 **Not ported:** what each controller does of its own (following Samus among it), so all but ANIMATED move as the class they share does (0x6CBC30), and the log says so when one is
 played; the presets that shake it; the calls by name (0x2EB9D8: `Init`, `ChangeCameraMode`, `StopCameraAnimation` and others); the level's cameras that scripts make (+0x1810 of the game object);

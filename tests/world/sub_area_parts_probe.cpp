@@ -45,6 +45,15 @@ void run(SubAreas& all, std::istream& lines) {
         const SubAreaState* const first = std::ranges::find(all, state.m_area->m_name, [](const SubAreaState& s) { return s.m_area->m_name; });
         if (what == "hold" && (b || first == all.now())) all.keep(state.m_area->m_name, a, b);
         if (what == "keep") state.m_kept = a;
+        if (what == "follow" || what == "camera") {
+            std::vector<StringId> shapes;
+            for (const SubAreaSetup& setup : state.m_area->m_setups) shapes.insert(shapes.end(), setup.m_cameras.begin(), setup.m_cameras.end());
+            const StringId shape = a < shapes.size() ? shapes[a] : StringId("no such shape");
+            if (what == "follow") all.follow_camera(shape);
+            else if (b) all.hold_camera(shape);
+            else all.let_camera_go();
+            say({"camera", all.m_camera_is_held ? "1" : "0", all.m_camera_held_in.c_str(), all.now()->m_area->m_name.c_str()});
+        }
         if (what == "blank")
             for (SubAreaSetup& setup : state.m_area->m_setups) setup.m_area_lights = setup.m_lights = setup.m_area_actors = setup.m_setup_actors = StringId();
         if (what == "lost") {

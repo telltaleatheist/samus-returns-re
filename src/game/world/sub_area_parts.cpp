@@ -63,6 +63,36 @@ void SubAreas::enter(SubAreaState& state, bool again) {
     script::call("CurrentScenario.OnSubAreaChange", {"", "", state.m_area->m_name.c_str(), state.m_setup.c_str(), true});
 }
 
+void SubAreas::follow_camera(const StringId& shape) {
+    if (SubAreaState* const its = with_camera(shape)) enter(*its, false);
+}
+
+void SubAreas::hold_camera(const StringId& shape) {
+    m_camera_held_in = shape;
+    if (SubAreaState* const its = with_camera(shape); its && its != m_now) enter(*its, true);
+    m_camera_is_held = true;
+}
+
+void SubAreas::let_camera_go() {
+    m_camera_is_held = false;
+    m_camera_held_in = StringId();
+}
+
+void SubAreas::set_camera_change(const CameraChange& change) {
+    for (CameraChange& each : m_camera_changes)
+        if (each.m_from == change.m_from && each.m_to == change.m_to) {
+            each = change;
+            return;
+        }
+    m_camera_changes.append(change);
+}
+
+CameraChange SubAreas::camera_change(const StringId& from, const StringId& to) const {
+    for (const CameraChange& each : m_camera_changes)
+        if (each.m_from == from && each.m_to == to) return each;
+    return {};
+}
+
 void SubAreas::keep(const StringId& area, uint32_t parts, bool kept) {
     for (SubAreaState& state : m_states) {
         if (state.m_area->m_name != area) continue;

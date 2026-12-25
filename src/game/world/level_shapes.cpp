@@ -46,9 +46,11 @@ void LevelShapes::use_kept_walls(Blackboard& board, uint32_t section) {
     use_walls(name.empty() ? StringId("collision") : name);
 }
 
+Collider* LevelShapes::camera(const StringId& name) { return find(m_cameras, name); }
+
 void LevelShapes::use_camera(const StringId& name) {
-    Collider* const camera = find(m_cameras, name);
-    if (camera && !m_camera_space.has(*camera)) m_camera_space.add(*camera);
+    Collider* const its = camera(name);
+    if (its && !m_camera_space.has(*its)) m_camera_space.add(*its);
 }
 
 }  // namespace msr::game

@@ -3124,7 +3124,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0019D648	560	8			world	likely	related code 1.00, strength 2.8: callers, neighbors	src/game/world/scenario_entities.cpp change	entity_steps entity_steps_real level_real	
 0019D878	824	8			world	likely	related code 1.00, strength 2.8: callers, neighbors	src/game/world/scenario_entities.cpp step_queue	entity_steps entity_steps_real level_real	
 0019DBB0	16				unknown	none	no evidence			
-0019DBC0	44				unknown	none	no evidence	src/game/camera/boundary_camera.cpp	boundary_camera boundary_camera_real	
+0019DBC0	44				unknown	none	no evidence	src/game/camera/boundary_camera.cpp	boundary_camera boundary_camera_looked_for boundary_camera_real	
 0019DBEC	72	4			world	weak	related code 0.76, strength 2.2: neighbors, callers	src/game/world/sub_areas.cpp	sub_areas sub_areas_real	
 0019DC34	448	36			world	likely	called only by 001761BC and what it calls			
 0019DDF4	128				world	weak	related code 0.76, strength 2.9: neighbors, callers			
@@ -3261,7 +3261,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A54A0	136	8			unknown	none	no evidence			
 001A5528	224				unknown	none	no evidence	src/game/world/entity_lists.cpp stay	entity_lists entity_steps entity_steps_real level_real	
 001A5608	76				unknown	none	no evidence	src/game/engine/game_object.cpp		
-001A5654	16				unknown	none	no evidence	src/game/camera/boundary_camera.cpp	boundary_camera boundary_camera_real	
+001A5654	16				unknown	none	no evidence	src/game/camera/boundary_camera.cpp	boundary_camera boundary_camera_looked_for boundary_camera_real	
 001A5664	172	4			unknown	none	no evidence			
 001A5710	272	8			unknown	none	no evidence			
 001A5820	500	8			unknown	none	no evidence	src/game/reflection/class_table.h	registration	
@@ -3641,8 +3641,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001BE080	140				unknown	none	no evidence			
 001BE10C	80				unknown	none	no evidence	src/game/world/actor_actions.cpp Action::call	actions, actions_real	
 001BE15C	40				unknown	none	no evidence			
-001BE184	12				unknown	none	no evidence	src/game/camera/boundary_camera.cpp	boundary_camera boundary_camera_real	001BE190
-001BE190	8				unknown	none	no evidence	src/game/camera/boundary_camera.cpp	boundary_camera boundary_camera_real	
+001BE184	12				unknown	none	no evidence	src/game/camera/boundary_camera.cpp	boundary_camera boundary_camera_looked_for boundary_camera_real	001BE190
+001BE190	8				unknown	none	no evidence	src/game/camera/boundary_camera.cpp	boundary_camera boundary_camera_looked_for boundary_camera_real	
 001BE198	52				graphics-engine	weak	related code 1.00, strength 1.5: callers			
 001BE1CC	44				unknown	none	no evidence			
 001BE1F8	20				unknown	none	no evidence			
@@ -4234,7 +4234,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E51BC	56				unknown	none	no evidence			
 001E51F4	136				unknown	none	no evidence			
 001E527C	84	4			samus	weak	related code 0.67, strength 2.8: callers	src/game/collision/contact.h	lines_in_space lines_in_levels	
-001E52D0	100	12			unknown	none	no evidence			
+001E52D0	100	12			unknown	none	no evidence	src/game/collision/shape.h	boundary_camera_looked_for	
 001E5334	4				samus	weak	related code 0.61, strength 1.7: callers			
 001E5338	32				enemies	weak	related code 0.66, strength 1.4: callers			
 001E5358	144				unknown	none	no evidence			
@@ -5729,7 +5729,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023EBF8	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0023EC00	40	4			lua	high	in the script function table 006C6BE8			
 0023EC28	96	8			lua	high	in the script function table 006C6BE8			
-0023EC88	188	8			lua	high	in the script function table 006C6BE8			
+0023EC88	188	8			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp set_collision_camera_locked	script_calls	
 0023ED44	256	20			lua	high	in the script function table 006C6BE8			
 0023EE44	100	8			lua	high	in the script function table 006C6BE8			
 0023EEA8	140	16			lua	high	in the script function table 006C6BE8			
@@ -5883,7 +5883,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002453D4	28	4			lua	high	in the script function table 006C6BE8			
 002453F0	92	12			lua	high	in the script function table 006C6BE8			
 0024544C	112	12			lua	high	in the script function table 006C6BE8			
-002454BC	192	16			lua	high	in the script function table 006C6BE8			
+002454BC	192	16			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp set_collision_camera_transition_override	script_calls	
 0024557C	108	12			lua	high	in the script function table 006C6BE8			
 002455E8	116	12			lua	high	in the script function table 006C6BE8			
 0024565C	28	4			lua	high	in the script function table 006C6BE8			
@@ -8518,8 +8518,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002DEFF4	80	4		887	samus	high	class 00799E78: vtable			
 002DF044	72	4		887	samus	high	class 00799E78: vtable			
 002DF08C	124				samus	weak	related code 0.60, strength 1.9: neighbors, callers			
-002DF108	88				unknown	none	no evidence			
-002DF160	24	4			unknown	none	no evidence			
+002DF108	88				unknown	none	no evidence	src/game/world/sub_area_parts.cpp SubAreas::hold_camera	sub_area_parts script_calls	
+002DF160	24	4			unknown	none	no evidence	src/game/world/sub_area_parts.cpp SubAreas::let_camera_go	sub_area_parts script_calls	
 002DF178	8		create	28	world	high	class 00770B4C: create			
 002DF180	732	96	fields	28	world	high	class 00770B4C: fields	src/game/tunables/world_tunables.cpp CTunableSubAreaManager::declare	registrations	
 002DF45C	16			28	world	high	class 00770B4C: vtable			
@@ -8527,8 +8527,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002DF470	912	12			world	weak	related code 0.69, strength 4.5: callees, shared data, neighbors			
 002DF800	304	12			unknown	none	no evidence			
 002DF930	212				graphics-engine	weak	related code 0.73, strength 2.1: callers			
-002DFA04	220	8			graphics-engine	weak	related code 0.67, strength 1.5: callers			
-002DFAE0	184				lua	weak	related code 0.74, strength 1.5: callers			
+002DFA04	220	8			graphics-engine	weak	related code 0.67, strength 1.5: callers	src/game/world/sub_area_parts.cpp SubAreas::follow_camera	sub_area_parts	
+002DFAE0	184				lua	weak	related code 0.74, strength 1.5: callers	src/game/world/sub_area_parts.cpp SubAreas::set_camera_change	script_calls boundary_camera_looked_for	
 002DFB98	32				graphics-engine	weak	related code 0.69, strength 1.5: callers			
 002DFBB8	1700	1624			engine	weak	related code 0.69, strength 1.0: neighbors			
 002E025C	124	16	create	925	engine	high	class 0079BA8C: create			
@@ -8702,7 +8702,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002E9D2C	20	4		35	graphics-engine	high	class 007716BC: vtable	src/game/camera/camera_component.h turned_off	camera	
 002E9D40	64		create	35	graphics-engine	high	class 007716BC: create			
 002E9D80	176	16		35	graphics-engine	high	file 35: reads its variable 00706768			
-002E9E30	252	4		35	graphics-engine	high	file 35: between 002E9D80 and 002E9FE4			
+002E9E30	252	4		35	graphics-engine	high	file 35: between 002E9D80 and 002E9FE4	src/game/camera/boundary_camera.cpp CCameraBoundaryCtrl::find_region	boundary_camera_looked_for	
 002E9F2C	60	4		35	graphics-engine	high	file 35: between 002E9D80 and 002E9FE4			
 002E9F68	124			35	graphics-engine	high	file 35: between 002E9D80 and 002E9FE4	src/game/camera/camera_component.cpp CCameraComponent::next	camera_files camera_files_real	
 002E9FE4	804	428	fields	35	graphics-engine	high	class 007716BC: fields	src/game/camera/camera_component.cpp CCameraComponent::declare	registrations	
@@ -8713,7 +8713,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002EA658	128	8		35	graphics-engine	high	file 35: between 002EA5F0 and 002EA8A8	src/game/camera/camera_component.cpp CCameraComponent::wait_on	camera	
 002EA6D8	464	8		35	graphics-engine	high	file 35: between 002EA5F0 and 002EA8A8			
 002EA8A8	124	12		35	graphics-engine	high	class 007716BC: accessor	src/game/camera/camera_component.cpp CCameraComponent::controller_of		
-002EA924	256	4		35	graphics-engine	high	file 35: between 002EA8A8 and 002EB3B0			
+002EA924	256	4		35	graphics-engine	high	file 35: between 002EA8A8 and 002EB3B0	src/game/camera/boundary_camera.cpp CCameraBoundaryCtrl::find_region	boundary_camera_looked_for	
 002EAA24	2240	56		35	graphics-engine	high	file 35: between 002EA8A8 and 002EB3B0	src/game/camera/camera_component.cpp CCameraComponent::start_camera	camera	
 002EB2E4	204			35	graphics-engine	high	file 35: between 002EA8A8 and 002EB3B0			
 002EB3B0	1280	16		35	graphics-engine	high	class 007716BC: vtable	src/game/camera/camera_component.cpp CCameraComponent::step	camera	
@@ -10508,33 +10508,33 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0035B078	4			908	engine	high	class 0079ABD4: vtable			
 0035B07C	16			908	engine	high	class 0079ABD4: vtable			
 0035B08C	64		create	661	graphics-engine	high	class 0078E400: create			
-0035B0CC	4			661	graphics-engine	high	file 661: between 0035B08C and 0035B0F4	src/game/camera/boundary_camera.h look_for	boundary_camera boundary_camera_real	
+0035B0CC	4			661	graphics-engine	high	file 661: between 0035B08C and 0035B0F4	src/game/camera/boundary_camera.h look_for	boundary_camera boundary_camera_looked_for boundary_camera_real	
 0035B0D0	12	4		661	graphics-engine	high	file 661: between 0035B08C and 0035B0F4			
 0035B0DC	12	4		661	graphics-engine	high	file 661: between 0035B08C and 0035B0F4			
-0035B0E8	12	4		661	graphics-engine	high	file 661: between 0035B08C and 0035B0F4	src/game/camera/boundary_camera.h target_offset	boundary_camera boundary_camera_real	
+0035B0E8	12	4		661	graphics-engine	high	file 661: between 0035B08C and 0035B0F4	src/game/camera/boundary_camera.h target_offset	boundary_camera boundary_camera_looked_for boundary_camera_real	
 0035B0F4	4		fields	661	graphics-engine	high	class 0078E400: fields	src/game/camera/animated_camera.h declare	camera_files camera_files_real	
-0035B0F8	2588	32		661	graphics-engine	high	file 661: between 0035B0F4 and 0035C260	src/game/camera/boundary_camera.cpp CCameraBoundaryCtrl::push_in	boundary_camera boundary_camera_real	
+0035B0F8	2588	32		661	graphics-engine	high	file 661: between 0035B0F4 and 0035C260	src/game/camera/boundary_camera.cpp CCameraBoundaryCtrl::push_in	boundary_camera boundary_camera_looked_for boundary_camera_real	
 0035BB14	12	4		661	graphics-engine	high	file 661: between 0035B0F4 and 0035C260			
 0035BB20	12	4		661	graphics-engine	high	file 661: between 0035B0F4 and 0035C260			
-0035BB2C	8			661	graphics-engine	high	file 661: between 0035B0F4 and 0035C260	src/game/camera/boundary_camera.h eye_offset	boundary_camera boundary_camera_real	
-0035BB34	88	8		661	graphics-engine	high	file 661: between 0035B0F4 and 0035C260	src/game/camera/boundary_camera.cpp CCameraBoundaryCtrl::come_nearer	boundary_camera boundary_camera_real	
-0035BB8C	656	16		661	graphics-engine	high	file 661: between 0035B0F4 and 0035C260			
-0035BE1C	260	12		661	graphics-engine	high	file 661: between 0035B0F4 and 0035C260			
+0035BB2C	8			661	graphics-engine	high	file 661: between 0035B0F4 and 0035C260	src/game/camera/boundary_camera.h eye_offset	boundary_camera boundary_camera_looked_for boundary_camera_real	
+0035BB34	88	8		661	graphics-engine	high	file 661: between 0035B0F4 and 0035C260	src/game/camera/boundary_camera.cpp CCameraBoundaryCtrl::come_nearer	boundary_camera boundary_camera_looked_for boundary_camera_real	
+0035BB8C	656	16		661	graphics-engine	high	file 661: between 0035B0F4 and 0035C260	src/game/camera/boundary_camera.cpp CCameraBoundaryCtrl::find_region	boundary_camera_looked_for	
+0035BE1C	260	12		661	graphics-engine	high	file 661: between 0035B0F4 and 0035C260	src/game/camera/boundary_camera.cpp CCameraBoundaryCtrl::forget_region_before	boundary_camera_looked_for	
 0035BF20	12	4		661	graphics-engine	high	file 661: between 0035B0F4 and 0035C260			
 0035BF2C	4			661	graphics-engine	high	file 661: between 0035B0F4 and 0035C260			
 0035BF30	8			661	graphics-engine	high	file 661: between 0035B0F4 and 0035C260			
-0035BF38	748	20		661	graphics-engine	high	file 661: between 0035B0F4 and 0035C260			
+0035BF38	748	20		661	graphics-engine	high	file 661: between 0035B0F4 and 0035C260	src/game/camera/boundary_camera.cpp CCameraBoundaryCtrl::forget_region_before	boundary_camera_looked_for	
 0035C224	12	4		661	graphics-engine	high	file 661: between 0035B0F4 and 0035C260			
 0035C230	8			661	graphics-engine	high	file 661: between 0035B0F4 and 0035C260			
 0035C238	4			661	graphics-engine	high	file 661: between 0035B0F4 and 0035C260			0035C23C
 0035C23C	36			661	graphics-engine	high	file 661: between 0035B0F4 and 0035C260			
-0035C260	1532	44		661	graphics-engine	high	file 661: reads its variable 0078E468	src/game/camera/boundary_camera.cpp CCameraBoundaryCtrl::find_corners	boundary_camera boundary_camera_real	
-0035C85C	2500	68			graphics-engine	weak	related code 0.68, strength 3.0: callees, neighbors, callers	src/game/camera/boundary_camera.cpp CCameraBoundaryCtrl::keep_inside	boundary_camera boundary_camera_real	
-0035D220	708	12			bosses	weak	related code 0.83, strength 2.5: callers, neighbors	src/game/camera/boundary_camera.cpp CCameraBoundaryCtrl::look_at_followed	boundary_camera boundary_camera_real	
+0035C260	1532	44		661	graphics-engine	high	file 661: reads its variable 0078E468	src/game/camera/boundary_camera.cpp CCameraBoundaryCtrl::seen_from	boundary_camera boundary_camera_real boundary_camera_looked_for	
+0035C85C	2500	68			graphics-engine	weak	related code 0.68, strength 3.0: callees, neighbors, callers	src/game/camera/boundary_camera.cpp CCameraBoundaryCtrl::keep_inside	boundary_camera boundary_camera_looked_for boundary_camera_real	
+0035D220	708	12			bosses	weak	related code 0.83, strength 2.5: callers, neighbors	src/game/camera/boundary_camera.cpp CCameraBoundaryCtrl::look_at_followed	boundary_camera boundary_camera_looked_for boundary_camera_real	
 0035D4E4	4			660	bosses	high	class 0078E368: vtable			0035D4E8
-0035D4E8	28			661	graphics-engine	high	class 0078E400: vtable			
-0035D504	184	8		661	graphics-engine	high	file 661: between 0035D4E8 and 0035D5BC	src/game/camera/boundary_camera.cpp CCameraBoundaryCtrl::aim	boundary_camera boundary_camera_real camera_files camera_files_real	
-0035D5BC	268	16		661	graphics-engine	high	class 0078E400: constructor	src/game/camera/boundary_camera.h CCameraBoundaryCtrl	boundary_camera boundary_camera_real	
+0035D4E8	28			661	graphics-engine	high	class 0078E400: vtable	src/game/camera/boundary_camera.cpp CCameraBoundaryCtrl::step	camera_files camera_files_real	
+0035D504	184	8		661	graphics-engine	high	file 661: between 0035D4E8 and 0035D5BC	src/game/camera/boundary_camera.cpp CCameraBoundaryCtrl::aim	boundary_camera boundary_camera_looked_for boundary_camera_real camera_files camera_files_real	
+0035D5BC	268	16		661	graphics-engine	high	class 0078E400: constructor	src/game/camera/boundary_camera.h CCameraBoundaryCtrl	boundary_camera boundary_camera_looked_for boundary_camera_real	
 0035D6C8	16			661	graphics-engine	high	class 0078E400: vtable			
 0035D6D8	8			896	graphics-engine	high	class 0079A3DC: vtable			
 0035D6E0	120	12	create	896	graphics-engine	high	class 0079A3DC: create			
@@ -18691,8 +18691,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AB318	28			887	samus	high	file 887: between 005AB30C and 005AB334	src/game/world/player_movement.cpp	movements movements_real	
 005AB334	12	4	returns constant	887	samus	high	class 00799E78: vtable			
 005AB340	12	4	returns constant	28	world	high	class 00770B4C: vtable			
-005AB34C	12				unknown	none	no evidence	src/game/world/sub_areas.h	boundary_camera boundary_camera_real	
-005AB358	136	4			unknown	none	no evidence			
+005AB34C	12				unknown	none	no evidence	src/game/world/sub_areas.h	boundary_camera boundary_camera_looked_for boundary_camera_real	
+005AB358	136	4			unknown	none	no evidence	src/game/world/sub_area_parts.cpp SubAreas::camera_change	boundary_camera_looked_for	
 005AB3E0	68	8			unknown	none	no evidence			
 005AB424	28	4			unknown	none	no evidence			
 005AB440	68	8			unknown	none	no evidence			
@@ -20275,7 +20275,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E3788	12	4	returns constant	870	world	high	class 00799788: vtable			
 005E3794	12	4	returns constant	850	world	high	class 00798EF8: vtable			
 005E37A0	12	4	returns constant	123	graphics-engine	high	class 0077A3CC: vtable			
-005E37AC	76				graphics-engine	weak	related code 0.71, strength 2.5: callers, neighbors			
+005E37AC	76				graphics-engine	weak	related code 0.71, strength 2.5: callers, neighbors	src/game/world/level_shapes.cpp LevelShapes::camera	boundary_camera_looked_for	
 005E37F8	12	4	returns constant	934	world	high	class 0079BF74: vtable			
 005E3804	8				world	weak	related code 0.86, strength 1.2: neighbors, vtable			
 005E380C	16				unknown	none	no evidence			005E381C
@@ -22842,7 +22842,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006B9108	140	4			enemies	likely	related code 0.90, strength 2.4: callers, shared data, vtable			
 006B9194	44				enemies	weak	related code 0.69, strength 1.0: neighbors			
 006B91C0	416	4			unknown	none	no evidence	src/game/collision/find_contact.cpp	contacts_found	
-006B9360	108				unknown	none	no evidence	src/game/camera/boundary_camera.cpp	boundary_camera boundary_camera_real	
+006B9360	108				unknown	none	no evidence	src/game/camera/boundary_camera.cpp	boundary_camera boundary_camera_looked_for boundary_camera_real	
 006B93CC	284	12			unknown	none	no evidence	src/game/collision/find_contact.cpp	contacts_found contacts_found_in_levels	
 006B94E8	116	8			unknown	none	no evidence			
 006B955C	284	12			unknown	none	no evidence			

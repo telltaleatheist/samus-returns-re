@@ -28,6 +28,8 @@ int call_at_slow_motion_end_with(lua_State* L);   // @ 0x0024296C
 
 int add_camera_fx_preset(lua_State* L);              // @ 0x002311F4
 int play_camera_animation(lua_State* L);             // @ 0x00235E30
+int set_collision_camera_locked(lua_State* L);                // @ 0x0023EC88
+int set_collision_camera_transition_override(lua_State* L);   // @ 0x002454BC
 int add_husk(lua_State* L);                          // @ 0x00222750
 int set_default_path(lua_State* L);                  // @ 0x0022CFEC
 int set_scenario_blackboard_section(lua_State* L);   // @ 0x00244840

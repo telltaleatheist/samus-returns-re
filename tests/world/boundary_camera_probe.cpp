@@ -18,6 +18,7 @@
 #include "game/graphics/scene_layers.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/level_shapes.h"
 #include "game/world/sub_areas.h"
 
 using namespace msr;
@@ -36,6 +37,7 @@ void say(const Vector3& v) { say(v.x, v.y, v.z); }
 // Says of itself what the test gives.
 class Given : public CCameraBoundaryCtrl {
  public:
+    using CCameraBoundaryCtrl::forget_region_before;
     Vector3 target_offset() const override { return target; }
     Vector3 eye_offset() const override { return eye; }
     float lift() const override { return lift_now; }
@@ -44,7 +46,8 @@ class Given : public CCameraBoundaryCtrl {
     }
     float most_lift() const override { return most; }
     bool changes_region_fast() const override { return fast; }
-    bool find_region(const Vector3&, bool& is_outside) override {
+    bool find_region(const Vector3& place, bool& is_outside) override {
+        if (looks) return CCameraBoundaryCtrl::find_region(place, is_outside);
         m_part->m_region = region;
         is_outside = outside;
         return changed;
@@ -52,7 +55,7 @@ class Given : public CCameraBoundaryCtrl {
 
     Vector3 target{}, eye{};
     float lift_now = 0, most = 0;
-    bool fast = false, outside = false, changed = false;
+    bool fast = false, outside = false, changed = false, looks = false;
     Collider* region = nullptr;
     std::string lifts;
 };
@@ -64,12 +67,12 @@ int main() {
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));   // its fade and its lists
     auto* const rectangle = static_cast<FadeRectangle*>(std::calloc(1, sizeof(FadeRectangle)));
     g_game->m_first_fade.m_rectangle = rectangle;
-    g_sub_areas = new SubAreas;
     CEntity player;
     game_entities().m_player = &player;
     CameraObject camera;
     if (!camera.m_object.m_view) camera.m_object.m_view = new CameraView;
-    std::vector<ColliderRow> rows;
+    std::unique_ptr<LevelShapes> shapes;
+    std::unique_ptr<SubAreas> areas;
     std::unique_ptr<CCameraComponent> part;
     std::unique_ptr<Given> one;
     for (std::string line; std::getline(std::cin, line);) {
@@ -88,11 +91,24 @@ int main() {
             for (size_t i = 0; i < text.size(); i += 2) file.push_back(uint8_t(std::stoul(text.substr(i, 2), nullptr, 16)));
             one = std::make_unique<Given>();
             part = std::make_unique<CCameraComponent>();
-            rows.clear();
-            if (!read_colliders(file, true, rows)) return 1;
+            shapes = std::make_unique<LevelShapes>();
+            areas = std::make_unique<SubAreas>();
+            g_level_shapes = shapes.get(), g_sub_areas = areas.get();
+            if (!read_colliders(file, true, shapes->m_cameras)) return 1;
             part->m_current_interp = part->m_interp_change = 0;
             one->m_part = part.get();
             one->m_now.position = vector(), one->m_now.direction = vector();
+            one->looks = whole();
+            for (const ColliderRow& row : shapes->m_cameras) shapes->use_camera(row.m_collider->m_name);
+            continue;
+        }
+        const std::vector<ColliderRow>& rows = shapes->m_cameras;
+        const auto name = [&](int region) { return region < 0 ? StringId("nowhere") : rows[size_t(region)].m_collider->m_name; };
+        if (what == "change") {
+            CameraChange change;
+            change.m_from = name(whole()), change.m_to = name(whole());
+            change.m_seconds = number(), change.m_interp = number();
+            areas->set_camera_change(change);
             continue;
         }
         one->m_followed = vector();
@@ -112,19 +128,24 @@ int main() {
         g_sub_areas->m_camera_is_held = whole();
         rectangle->m_is_fading = whole(), g_game->m_first_fade.m_fade_in_waits = whole();
         one->m_camera = whole() ? &camera : nullptr;
+        whole();                                     // that there is a player
+        areas->m_camera_held_in = name(whole());
         one->lifts.clear();
         one->aim(delta, jumps);
 
+        one->forget_region_before();
         said.clear();
         say(one->m_seen_field), say(one->m_now.position), say(one->m_now.direction), say(one->m_wanted.position), say(one->m_wanted.direction), say(one->m_interp);
         for (const Vector3& corner : one->m_corners) say(corner);
         say(one->m_last_wanted), say(one->m_last_push.x, one->m_last_push.y, one->m_push.x, one->m_push.y);
         say(part->m_current_interp, part->m_interp_change, part->m_wait);
-        int last = -1;
-        for (size_t i = 0; i < rows.size(); ++i)
-            if (rows[i].m_collider.get() == one->m_last_region) last = int(i);
-        std::printf("%s%d %d %d %d %d %d %d%s\n", said.c_str(), one->m_was_held, one->m_region_changed, one->m_change_waits, one->m_holds_x, one->m_holds_y,
-                    part->m_waits_for == one.get(), last, one->lifts.c_str());
+        const auto index = [&](const Collider* its) {
+            for (size_t i = 0; i < rows.size(); ++i)
+                if (rows[i].m_collider.get() == its) return int(i);
+            return -1;
+        };
+        std::printf("%s%d %d %d %d %d %d %d %d %d%s\n", said.c_str(), one->m_was_held, one->m_region_changed, one->m_change_waits, one->m_holds_x, one->m_holds_y,
+                    part->m_waits_for == one.get(), index(one->m_last_region), index(part->m_region_before.get()), index(part->m_region.get()), one->lifts.c_str());
         std::fflush(stdout);
     }
 }

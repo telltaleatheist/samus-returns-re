@@ -25,7 +25,7 @@ R = [getattr(arm, f"UC_ARM_REG_R{i}") for i in range(4)]
 S0, SP, LR, PC = arm.UC_ARM_REG_S0, arm.UC_ARM_REG_SP, arm.UC_ARM_REG_LR, arm.UC_ARM_REG_PC
 ALLOCATOR, VTABLE, SCRATCH, HEAP = MEMORY, MEMORY + 0x100, MEMORY + 0x1000, MEMORY + 0x4000
 TAKE, GIVE_BACK, SIZE_OF, GOES = RETURN + 0x100, RETURN + 0x104, RETURN + 0x108, RETURN + 0x10C
-STATE, HOST, DELAYED, GAME, HUSKS, MENUS = 0x706390, 0x76F280, 0x76F2B4, 0x76F314, 0x76F278, 0x76F32C
+STATE, HOST, DELAYED, GAME, HUSKS, MENUS, SUB_AREAS = 0x706390, 0x76F280, 0x76F2B4, 0x76F314, 0x76F278, 0x76F32C, 0x76F240
 GLOBALS = -10002
 CLASS_REGISTRY = 0x76F230
 # The static initializers that register the classes in use, base first: CTypedObject, those of the object the scripts get, the
@@ -269,6 +269,7 @@ def set_up():
     call(0x11E3E0, word(CLASS_REGISTRY))   # which builds their tables
     call(0x637DF4)   # makes the names of a husk's three texts
     call(0x1B2D94, 0x708508, text_in(SCRATCH, b"ID"))   # the name of a section's id
+    call(0x1B2D94, 0x708230, text_in(SCRATCH, b""))   # the empty name
     call(0x306158 | 1, 0x1F, text_in(SCRATCH, b"C"))   # setlocale, for the C library's tables
     call(0x10C450)
     no_properties()
@@ -432,7 +433,7 @@ def presets():
 
 
 def kept():
-    """What scripts gave the game to keep: the path, the scenarios' sections and the husks."""
+    """What scripts gave the game to keep: the path, the scenarios' sections, the husks and how the camera goes."""
     game = word(GAME)
     out.append(f"path {text_at(word(game + PATH))}\n")
     for i in range(word(game + SECTIONS + 8)):
@@ -441,6 +442,12 @@ def kept():
     husks = word(HUSKS)
     for at in range(husks + 4, husks + 4 + 0x40 * word(husks), 0x40) if husks else ():
         out.append(f"husk {text_at(word(at))} {text_at(word(at + 0x14))} {text_at(word(at + 0x28))} {uc.mem_read(at + 0x3C, 1)[0]}\n")
+    if not (areas := word(SUB_AREAS)):
+        out.append("camera 0 \n")
+    else:
+        out.append(f"camera {uc.mem_read(areas + 0x1BC, 1)[0]} {text_at(word(word(areas + 0x1C0)))}\n")
+        for at in range(word(areas + 0x1A4), word(areas + 0x1A4) + 0x10 * word(areas + 0x1A8), 0x10):
+            out.append(f"change {text_at(word(word(at)))} {text_at(word(word(at + 4)))} {word(at + 8):08x} {word(at + 12):08x}\n")
 
 
 def packages():
@@ -682,6 +689,12 @@ def a_statement(rng):
             f"print(Game.SetDefaultPath({rng.choice(TEXTS)}))", f"Game.SetDefaultPath({a_value(rng)})", "Game.SetDefaultPath('a', 'b')",
             f"print(Game.SetScenarioBlackboardSectionID({rng.choice(TEXTS)}, {rng.choice(TEXTS)}))",
             f"Game.SetScenarioBlackboardSectionID({a_value(rng)}, {a_value(rng)})", "Game.SetScenarioBlackboardSectionID('a', 'b', 'c')"))
+    if kind < 56 and rng.random() < 0.4:
+        there = lambda: rng.choice(("'one'", "'two'", "''"))  # noqa: E731
+        return None, rng.choice((
+            f"print(Game.SetCollisionCameraLocked({there()}, {rng.choice(('true', 'true', 'false'))}))", f"Game.SetCollisionCameraLocked({there()}, {a_value(rng)})",
+            *[f"print(Game.SetCollisionCameraTransitionOverride({there()}, {there()}, {a_number(rng)}, {a_number(rng)}))"] * 2,
+            f"Game.SetCollisionCameraTransitionOverride({there()}, {a_value(rng)}, 1, 2)", "Game.SetCollisionCameraTransitionOverride('one', 'two', 1)"))
     if kind < 56 and rng.random() < 0.5:   # only texts and numbers in the list: the original measures anything else at null (docs/fixes.md)
         sections = ", ".join(rng.choice(("'PLAYER'", "'GAME'", "'x'", "'12'", "12", "''")) for _ in range(rng.randrange(4)))
         return None, rng.choice((

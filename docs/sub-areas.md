@@ -67,6 +67,9 @@ that is on (+0x28), and a bit for each that stays as it is (+0x24), unless it is
 **The actors that no sub-area has** (0x15E808): those of the level's list that are in none of the groups of parts 3, 4 and 6 of any setup get the group `eg_SubArea__NO_SUBAREA_RUNTIME`,
 in the list's order. 0x1462D4 turns it on once, before any sub-area is entered.
 
+**From the camera:** when it goes into another of the level's shapes, the sub-area whose setup names that shape is entered (0x2DFA04), and at once when a script holds the camera in it
+(0x2DF108; [scene.md](scene.md)). The one that is entered already is left alone.
+
 ## Not ported yet
 
 - Reading `.bmsem` (0x164B60): the reader takes the names it needs as an argument.
@@ -76,5 +79,5 @@ in the list's order. 0x1462D4 turns it on once, before any sub-area is entered.
 - What leaving a level turns off (0x1619AC, whose last part, emptying the lists, is in `read`). The manager's members for these are left out.
 
 **Tests:** `sub_areas` (made-up files and music, through 0x1A71A8, 0x1465BC and 0x146058, and the sub-area of each camera's shape, 0x14648C; damaged files are refused) and `sub_areas_real` (each of the cartridge's 19 files, with its music as
-0x164B60 reads it), `sub_area_parts` (entering, and parts turned on and off, through 0x145920, 0x18260C and 0x147FAC), `scenario_list` and `scenario_list_real` (0x15E808 on drawn
+0x164B60 reads it), `sub_area_parts` (entering, and parts turned on and off, through 0x145920, 0x18260C, 0x147FAC, 0x2DFA04 and 0x2DF108), `scenario_list` and `scenario_list_real` (0x15E808 on drawn
 sub-areas), `title_in_play` and `level_in_play` (the game itself, without a window).

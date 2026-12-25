@@ -8,13 +8,17 @@
 #include "game/base/string_id.h"
 #include "game/camera/camera_component.h"
 #include "game/collision/collider.h"
+#include "game/collision/find_contact.h"
 #include "game/collision/line_tests.h"
+#include "game/collision/polygon_tests.h"
+#include "game/collision/shape_tests.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/scene_layers.h"
 #include "game/reflection/declare.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/level_shapes.h"
 #include "game/world/sub_areas.h"
 
 namespace msr::game {
@@ -65,6 +69,49 @@ void CCameraBoundaryCtrl::aim(float delta, bool jumps) {
     m_part->m_interp_change = 4.0f;
 }
 
+void CCameraBoundaryCtrl::step(float delta) {
+    CCameraCtrl::step(delta);
+    forget_region_before();
+}
+
+// Left out: a crossing between sub-areas goes on then too (0x002DFB98), as it isn't ported.
+void CCameraBoundaryCtrl::forget_region_before() {
+    const Collider* const region = m_part->m_region.get();
+    if (!m_part->m_region_before || !region || !region->m_shape || !g_level_shapes) return;
+    const Vector3 eye = m_now.position;
+    const Corners seen = seen_from(eye, canonical(m_followed.z + target_offset().z));
+    const float wide = (seen[kRightTop].x - seen[kLeftTop].x) * 0.495f, high = (seen[kRightTop].y - seen[kRightBottom].y) * 0.495f;
+    BoxShape view;
+    view.m_least = {canonical(eye.x - wide), canonical(eye.y - high)};
+    view.m_most = {canonical(eye.x + wide), canonical(eye.y + high)};
+    const Matrix place = product(region->m_place, region->m_shape->m_place);
+    if (!(test_shapes(&view, scale_matrix(1, 1, 1), region->m_shape.get(), place, nullptr, kOutlinesOnly) & kTouched)) m_part->m_region_before = nullptr;
+}
+
+// FIX (A): the original reads through null for a region whose shape isn't of polygons. docs/fixes.md
+bool CCameraBoundaryCtrl::find_region(const Vector3& place, bool& outside) {
+    outside = false;
+    if (!g_level_shapes) return false;
+    Collider* const now = m_part->m_region.get();
+    const bool held = g_sub_areas && g_sub_areas->m_camera_is_held;
+    if (held) {
+        if (g_sub_areas->m_camera_held_in == (now ? now->m_name : StringId())) return false;
+    } else if (now && now->m_space && now->m_layers == kCameraRed && now->m_shape && now->m_shape->kind() == ShapeKind::kPolygons &&
+               one_polygon_holds(static_cast<const PolygonsShape&>(*now->m_shape), {place.x, place.y})) {
+        return false;
+    }
+    Collider* const next = held ? g_level_shapes->camera(g_sub_areas->m_camera_held_in)
+                                : polygons_at(g_level_shapes->m_camera_space, kCameraRed, {m_followed.x, m_followed.y}, now);
+    if (!next) {
+        outside = now != nullptr;
+        return false;
+    }
+    m_part->m_region_before = now;
+    m_part->m_region = next;
+    if (g_sub_areas) g_sub_areas->follow_camera(next->m_name);
+    return false;
+}
+
 void CCameraBoundaryCtrl::come_nearer(float delta, bool) {
     if (m_part->m_wait > 0) m_part->wait_on(*this, m_own_interp, 4.0f, delta);
 }
@@ -101,6 +148,7 @@ void CCameraBoundaryCtrl::look_at_followed(bool jumps) {
 
 void CCameraBoundaryCtrl::keep_inside(Vector3& target) {
     const Vector3 offset = target_offset();
+    const StringId before = m_part->m_region ? m_part->m_region->m_name : StringId();
     bool outside = false;
     m_region_changed = find_region(kept({target.x - offset.x, target.y - offset.y, target.z - offset.z}), outside);
     const bool held = g_sub_areas && g_sub_areas->m_camera_is_held;
@@ -122,8 +170,9 @@ void CCameraBoundaryCtrl::keep_inside(Vector3& target) {
         if (changes_region_fast()) {
             m_part->wait_for(*this, 10.0f, -1.0f, 0.01f);
         } else {
+            const CameraChange its = g_sub_areas ? g_sub_areas->camera_change(before, m_part->m_region ? m_part->m_region->m_name : StringId()) : CameraChange{};
             m_part->wait_for(*this, 0, -1.0f, 0.01f);
-            m_part->wait_for(*this, 8.0f, 4.0f, 0.3f);
+            m_part->wait_for(*this, its.m_interp > 0 ? its.m_interp : 8.0f, 4.0f, its.m_seconds > 0 ? its.m_seconds : 0.3f);
         }
     }
 
@@ -131,7 +180,7 @@ void CCameraBoundaryCtrl::keep_inside(Vector3& target) {
     if (!m_part->m_region || !m_part->m_region->m_shape) return;
     if (outside && m_last_wanted.y < target.y) target.y = m_wanted.position.y = m_last_wanted.y;
     Vector3 eye = m_wanted.position;
-    find_corners(eye, target.z);
+    m_corners = seen_from(eye, target.z);
     m_push = push_in(kBoth);
     const auto move = [&](float x, float y) {
         eye.x = canonical(eye.x + x), eye.y = canonical(eye.y + y);
@@ -176,13 +225,13 @@ void CCameraBoundaryCtrl::move_corners(float x, float y) {
     for (Vector3& corner : m_corners) corner.x = canonical(corner.x + x), corner.y = canonical(corner.y + y);
 }
 
-void CCameraBoundaryCtrl::find_corners(const Vector3& eye, float level) {
+CCameraBoundaryCtrl::Corners CCameraBoundaryCtrl::seen_from(const Vector3& eye, float level) {
     if (m_camera) m_seen_field = m_camera->m_object.m_view->m_field;
     const float half = m_seen_field * kPi * kHalfTurnInverse * 0.5f, away = eye.z - level;
     const float wide = canonical(crt::f32_tan(half) * away);
     const float high = canonical(crt::f32_tan(field_down(half * 180.0f * kPiInverse) * kPi * kHalfTurnInverse) * away);
     const float right = canonical(eye.x + wide), left = canonical(eye.x - wide), top = canonical(eye.y + high), bottom = canonical(eye.y - high);
-    m_corners = {{{right, top, level}, {left, top, level}, {right, bottom, level}, {left, bottom, level}}};
+    return {{{right, top, level}, {left, top, level}, {right, bottom, level}, {left, bottom, level}}};
 }
 
 Vector2 CCameraBoundaryCtrl::push_in(Way way) const {

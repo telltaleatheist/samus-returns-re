@@ -254,7 +254,7 @@ void CAnimatedCameraCtrl::step(float delta) {
     } else if (m_state == kPlaying && !m_by_hand && (!m_animation || m_file_time >= all)) {
         finish();
     }
-    CCameraCtrl::step(delta);
+    CCameraBoundaryCtrl::step(delta);
 }
 
 }  // namespace msr::game

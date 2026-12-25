@@ -101,6 +101,15 @@ struct MusicOfKind {
     List<MusicOfSetup> m_setups;                 // +0x04
 };
 
+// How the camera goes from one of its shapes into another, when a script says so.
+struct CameraChange {
+    static constexpr uint32_t k3dsSize = 0x10;
+    StringId m_from;                             // +0x00
+    StringId m_to;                               // +0x04
+    float m_seconds = 0;                         // +0x08, that it waits. Of both numbers, 0 or less: the usual one
+    float m_interp = 0;                          // +0x0C, how fast it goes then
+};
+
 class SubAreas {
  public:
     static constexpr uint32_t k3dsSize = 0x1C8;
@@ -119,6 +128,13 @@ class SubAreas {
     // The first whose setup, as it is now, has that shape among its cameras, unless they wait. Null when none has.
     SubAreaState* with_camera(const StringId& shape);             // @ 0x0014648C
 
+    void follow_camera(const StringId& shape);                    // into the sub-area that has it. @ 0x002DFA04, less a crossing that is under way
+    // The camera is held in that shape from now on, and its sub-area entered at once; or no longer.
+    void hold_camera(const StringId& shape);                      // @ 0x002DF108
+    void let_camera_go();                                         // @ 0x002DF160
+    void set_camera_change(const CameraChange& change);           // in place of the one from and to the same. @ 0x002DFAE0
+    CameraChange camera_change(const StringId& from, const StringId& to) const;   // all 0 when none was set. @ 0x005AB358
+
     // Those parts of that sub-area stay as they are from now on, or no longer: then those of the one that is entered are turned on again, and
     // any other's off. Nothing when there is none of that name. @ 0x001A6D74, without a crossing, and without
     // what of another stays on because the one that is entered has it too
@@ -129,8 +145,9 @@ class SubAreas {
     SubAreaState* end() { return m_states.end(); }
     List<SubArea>& areas() { return m_areas; }
 
-    // +0x1A4 not kept, 24 bytes: from which camera's shape to which other the camera goes how fast (0x005AB358); what fills it wasn't found
-    bool m_camera_is_held = false;               // +0x1BC, a script holds the camera in one shape, whose name is at +0x1C0 (0x002DF108); nothing ported sets it
+    List<CameraChange> m_camera_changes;         // +0x1A4
+    bool m_camera_is_held = false;               // +0x1BC
+    StringId m_camera_held_in;                   // +0x1C0, the shape that it is held in, wherever the player goes
     bool m_all_scenery = false;                  // +0x1C4, nothing was seen to set it
 
  private:

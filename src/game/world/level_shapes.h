@@ -23,6 +23,7 @@ class LevelShapes {
     void use_walls(const StringId& name, Blackboard* board = nullptr, uint32_t section = 0);   // @ 0x00178FCC
     void use_kept_walls(Blackboard& board, uint32_t section);   // @ 0x00179D28: those whose name was kept, or "collision"
     void use_camera(const StringId& name);           // @ 0x00179BBC, unless it is in use already
+    Collider* camera(const StringId& name);          // in use or not; null when there is none. @ 0x005E37AC
 
     Space m_space;                                   // +0x4D8, all that can be bumped into
     Space m_camera_space;                            // +0x4DC

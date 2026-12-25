@@ -29,6 +29,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/husks.h"
 #include "game/world/inventory_component.h"
+#include "game/world/sub_areas.h"
 
 using namespace msr;
 using namespace msr::script;
@@ -275,6 +276,7 @@ int main() {
         if (samus) game::game_entities().m_stepped.forget(*samus);
         samus.reset(), has.reset();
     };
+    std::unique_ptr<game::SubAreas> areas;
     std::string line;
     while (std::getline(std::cin, line)) {
         std::vector<std::string> part;
@@ -300,6 +302,8 @@ int main() {
             cartridge.clear();
             properties.values.clear();
             game::g_husks.clear();
+            areas = std::make_unique<game::SubAreas>();
+            game::g_sub_areas = areas.get();
             L = lua::g_state = lua::new_state();
             lua::open_libraries(L);
             add_game_to_scripts(L);
@@ -383,6 +387,9 @@ int main() {
                 std::printf("section %s %s\n", scenario.c_str(), section.c_str());
             for (const game::Husk& husk : game::g_husks)
                 std::printf("husk %s %s %s %d\n", husk.map.c_str(), husk.place.c_str(), husk.name.c_str(), husk.m3C);
+            std::printf("camera %d %s\n", areas->m_camera_is_held, areas->m_camera_held_in.c_str());
+            for (const game::CameraChange& change : areas->m_camera_changes)
+                std::printf("change %s %s %08x %08x\n", change.m_from.c_str(), change.m_to.c_str(), bits(change.m_seconds), bits(change.m_interp));
         } else if (what == "shapes") {
             const auto& shapes = game::touch_shapes();
             for (const auto& [name, shape] : shapes.all()) {

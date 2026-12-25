@@ -37,6 +37,7 @@ program("camera_files_real", **CAMERA_FILES, arguments=["real"], needs=["MSR_COD
 BOUNDARY = dict(target="boundary_camera_probe", script="tests/world/boundary_camera.py")
 BOUNDARY_FILES = ["tests/harness/original.py", "tests/world/sub_areas.py", "tests/collision/colliders.py", "tests/collision/space.py"]
 program("boundary_camera", **BOUNDARY, arguments=["drawn"], needs=["MSR_CODE_BIN"], files=BOUNDARY_FILES)
+program("boundary_camera_looked_for", **BOUNDARY, arguments=["looked for"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*BOUNDARY_FILES, "tools/packs.py"])
 program("boundary_camera_real", **BOUNDARY, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*BOUNDARY_FILES, "tools/packs.py"])
 STEPS = dict(target="entities_probe", script="tests/world/entity_steps.py")
 STEP_FILES = [*ENTITY_FILES, "tests/world/entities.py", "tests/world/entity_lists.py"]

@@ -90,8 +90,9 @@ class CCameraComponent : public CComponent {
     // +0x100 not kept, 2928 bytes: a distance, and its input
     bool m_ignores_slow_motion = false;              // +0xC70, "IgnoreSlomo"; nothing ported sets it
     float m_on_for = -1.0f;                          // +0xC74, seconds until it is turned off, 0 or less: it stays; nothing ported sets it
-    // +0xC78 not kept, 8 bytes: whether the ears are at the camera (0x002EA6D8), and whom it follows, at +0xC7C
-    Handle<Collider> m_region;                       // +0xC80, a shape of the level's that it keeps to; nothing ported sets it yet
+    // +0xC78 not kept, 4 bytes: whether the ears are at the camera (0x002EA6D8)
+    Handle<Collider> m_region_before;                // +0xC7C, until all that the camera sees is in the next one
+    Handle<Collider> m_region;                       // +0xC80, the shape of the level's that it keeps to
     float m_wait = 0;                                // +0xC84, seconds
     CCameraCtrl* m_waits_for = nullptr;              // +0xC88, whom that is for; a handle in the original
 };

@@ -7,6 +7,7 @@
 #include "game/script/native_functions.h"
 #include "game/text/texts.h"
 #include "game/world/husks.h"
+#include "game/world/sub_areas.h"
 
 namespace msr::script {
 
@@ -25,6 +26,23 @@ int play_camera_animation(lua_State* L) {
     Properties options;
     if (camera && read_arguments(L, "t", &options))
         camera->play_file(options, StringId(options.get(kFile, std::string()).c_str()));
+    return 0;
+}
+
+// FIX (A): the original makes the sub-areas when a script asks before there are any, here and in the next. docs/fixes.md
+int set_collision_camera_locked(lua_State* L) {
+    const char* shape = nullptr;
+    bool held = false;
+    if (!read_arguments(L, "sb", &shape, &held) || !game::g_sub_areas) return 0;
+    held ? game::g_sub_areas->hold_camera(StringId(shape)) : game::g_sub_areas->let_camera_go();
+    return 0;
+}
+
+int set_collision_camera_transition_override(lua_State* L) {
+    const char *from = nullptr, *to = nullptr;
+    float interp = 0, seconds = 0;
+    if (read_arguments(L, "ssff", &from, &to, &interp, &seconds) && game::g_sub_areas)
+        game::g_sub_areas->set_camera_change({StringId(from), StringId(to), seconds, interp});
     return 0;
 }
 
