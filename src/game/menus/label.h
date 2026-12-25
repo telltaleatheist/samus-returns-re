@@ -9,7 +9,11 @@
 
 namespace msr::game {
 
-// 0x19C bytes. Its properties and what scripts call aren't ported: 0x00501F80, 0x00501B48, 0x0050215C, 0x00502E44, 0x005031B4.
+// How the texts of the menus turn pixels into parts of a stage, and a widget's color into one of a text's or picture's.
+text::StageScale scale_of(int32_t stage);
+Color on_screen(const Color& color, float shade = 1.0f);
+
+// 0x19C bytes.
 // vtable 0x006E5DAC
 class CLabel : public CDisplayObject {
  public:
@@ -27,6 +31,12 @@ class CLabel : public CDisplayObject {
     void v3C(const void*) override;                      // @ 0x005037C0
     virtual void look_up_again();                        // +0x40 @ 0x005037E0: its keys, after another language was chosen
     void stage_changed() override;                       // @ 0x0050219C, and whenever the text has to be laid out again
+    // Its properties and calls by name, in label_properties.cpp.
+    bool set_property(uint32_t name, bool value) override;            // @ 0x00501F80
+    bool set_property(uint32_t name, int32_t value) override;         // @ 0x00501B48
+    bool set_property(uint32_t name, float value) override;           // @ 0x0050215C
+    bool set_property(uint32_t name, const String& value) override;   // @ 0x00502E44
+    CallAnswer call(uint32_t name, const CallArguments* arguments) override;   // @ 0x005031B4
     void fit_size() override;                            // @ 0x005020C8
     void on_entered(const WidgetEvent& event) override;  // @ 0x00503D10
     void on_left(const WidgetEvent& event) override;     // @ 0x005005DC
@@ -37,7 +47,7 @@ class CLabel : public CDisplayObject {
     void set_font(const String& name);                   // @ 0x00503920
     void set_page(int32_t page);                         // @ 0x00502DF4
     void set_glyphs_shown(int32_t count);                // @ 0x005033E4, of the page
-    void set_has_look(bool has);                         // @ 0x0050060C
+    void set_outlined(bool outlined);                         // @ 0x0050060C
     void set_align(int32_t align);                       // @ 0x00503398
     void set_centered(bool centered);                    // @ 0x005034E4
     void set_marks(bool marks);                          // @ 0x00503514
@@ -57,7 +67,7 @@ class CLabel : public CDisplayObject {
     text::LabelSettings m_layout;          // +0x134, +0x150 to +0x15C, +0x181, +0x188, +0x18C
     int32_t m_blending = 0;                // +0x160
     int32_t m_page = -1;                   // +0x17C
-    bool m_has_look = false;               // +0x180, its font's (text::Fonts::Named::value)
+    bool m_outlined = false;               // +0x180, its font's (text::Fonts::Named::value)
     uint32_t m_first_line = 0;             // +0x184
     int32_t m_glyphs = 0;                  // +0x190, in the lines that show
     int32_t m_glyphs_shown = -1;           // +0x194, below 0: all

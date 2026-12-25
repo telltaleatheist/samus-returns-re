@@ -9,10 +9,16 @@
 #include "game/math/vector2.h"
 #include "game/menus/event_handlers.h"
 
+namespace msr::text {
+class Font;
+}
+
 namespace msr::game {
 
 class CDisplayObject;
+struct LineItem;
 struct MenuStage;
+struct PictureItem;
 struct SceneCamera;
 class SpriteItem;
 struct TouchShape;
@@ -56,6 +62,12 @@ void make_camera(MenuStage& stage);                                // 0x00150770
 void show_through(const SceneCamera* camera, int32_t pass);        // 0x0015548C
 bool sees_through(const SceneCamera* camera, int32_t pass);        // 0x00158FFC
 void delete_camera(const SceneCamera* camera, int32_t pass);       // 0x0019B120
+// A text or a picture of a label's in the layer that a stage shows, and out of it again, with nothing left of it. Null when it
+// can't be made; taking off null does nothing. In label_items.cpp
+LineItem* put_text_on(int32_t stage, const text::Font& font);         // 0x00449774
+void take_off(LineItem* item, int32_t stage);                         // 0x00449AD0
+PictureItem* put_picture_on(int32_t stage, const char* texture);      // 0x00449964
+void take_off(PictureItem* item, int32_t stage);                      // 0x001F451C
 // Tells every widget that this picture is about to go: the root's slot +0x3C, which CDisplayObject::v3C is.
 void picture_goes(const SpriteItem& item);
 

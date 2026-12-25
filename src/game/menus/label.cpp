@@ -2,6 +2,7 @@
 
 #include "crt/arm_float.h"
 #include "game/math/unit.h"
+#include "game/menus/menu_calls.h"
 #include "game/menus/menu_manager.h"
 #include "game/menus/sprite_sheet.h"
 #include "game/reflection/declare.h"
@@ -16,18 +17,26 @@ constinit CClass CLabel::s_class = a_class<CLabel, CDisplayObject>("CLabel");
 
 void CLabel::declare(Declare<CLabel>&) {}
 
-namespace {
-
-constexpr float kFullColor = 0.25f;         // at 0x006C841C: the screens show a quarter as full
-constexpr float kPictureShade = 0.925f;     // at 0x005026F0
-constexpr float kPictureDown = 0.008333f;   // at 0x005026EC: a pixel, half of the screen being 1
-
 // FIX (A): one without a size for a number that no stage has, where the original reads through null.
 text::StageScale scale_of(int32_t number) {
     const MenuStage* const stage = g_menus->stage(number);
     if (!stage) return {0, 0, 0, 0, g_menus->m_screen_scale};
     return {stage->m_width, stage->m_pixel_width, stage->m_height, stage->m_pixel_height, g_menus->m_screen_scale};
 }
+
+namespace {
+constexpr float kFullColor = 0.25f;         // at 0x006C841C: the screens show a quarter as full
+}  // namespace
+
+Color on_screen(const Color& c, float shade) {
+    return {unit(canonical(c.r * shade * kFullColor)), unit(canonical(c.g * shade * kFullColor)), unit(canonical(c.b * shade * kFullColor)),
+            unit(canonical(c.a * kFullColor))};
+}
+
+namespace {
+
+constexpr float kPictureShade = 0.925f;     // at 0x005026F0
+constexpr float kPictureDown = 0.008333f;   // at 0x005026EC: a pixel, half of the screen being 1
 
 // Its size in the sheet's pixels, by its first frame. in 0x001CD850: nothing for a sheet without a size
 Vector2 size_of(SpriteItem& item) {
@@ -50,23 +59,6 @@ struct FontAndSheets : text::LabelParts {
     }
 };
 
-// in 0x005855F4. A character of 1 to 9 belongs to the next one.
-int32_t glyphs_in(std::u16string_view text) {
-    int32_t count = 0;
-    char16_t before = 0;
-    for (const char16_t c : text) {
-        const bool counts = before != 0 || c == 0 || c > 9;
-        count += counts;
-        before = counts ? 0 : c;
-    }
-    return count;
-}
-
-Color on_screen(const Color& c, float shade = 1.0f) {
-    return {unit(canonical(c.r * shade * kFullColor)), unit(canonical(c.g * shade * kFullColor)), unit(canonical(c.b * shade * kFullColor)),
-            unit(canonical(c.a * kFullColor))};
-}
-
 }  // namespace
 
 CLabel::~CLabel() = default;   // its items go with take_apart()
@@ -82,7 +74,7 @@ void CLabel::start() {
     m_keeps_width = false;
     m_layout.m_lines_per_page = 1000;
     m_page = -1;
-    m_has_look = false;
+    m_outlined = false;
     m_layout.m_marks = true;
     m_layout.m_pictures_end.clear();
     m_font_name.set("digital_hefty");
@@ -194,8 +186,8 @@ void CLabel::set_glyphs_shown(int32_t count) {
     needs_redraw();
 }
 
-void CLabel::set_has_look(bool has) {
-    m_has_look = has;
+void CLabel::set_outlined(bool outlined) {
+    m_outlined = outlined;
     needs_redraw();
 }
 
@@ -230,9 +222,9 @@ uint32_t CLabel::first_page_lines() const { return m_pages.empty() ? 0 : uint32_
 void CLabel::free_pages() {
     for (const auto& page : m_lines)
         for (const Line& line : page) {
-            items::delete_line(line.m_item, m_items_stage);
+            take_off(line.m_item, m_items_stage);
             for (PictureItem* const picture : line.m_pictures)
-                if (picture) items::delete_picture(picture, m_items_stage);
+                if (picture) take_off(picture, m_items_stage);
         }
     m_lines.clear();
     m_pages.clear();
@@ -267,19 +259,19 @@ void CLabel::make_items() {
     const int32_t order = m_order == INT32_MAX ? m_order_in_tree : m_order;
     for (const text::LabelPage& page : m_pages)
         for (auto& lines = m_lines.emplace_back(); [[maybe_unused]] const text::LabelLine& line : page.m_lines)
-            lines.push_back({.m_item = items::make_line(stage, *m_font), .m_glyphs = 0});
+            lines.push_back({.m_item = put_text_on(stage, *m_font), .m_glyphs = 0});
     for (size_t i = 0; i < m_pages.size(); ++i)
         for (size_t j = 0; j < m_lines[i].size(); ++j) {
             const text::LabelLine& from = m_pages[i].m_lines[j];
             Line& line = m_lines[i][j];
             if (!from.m_text.empty()) {
-                line.m_glyphs = glyphs_in(from.m_text);
+                line.m_glyphs = text::glyphs_in(from.m_text);
                 if (line.m_item) items::set_text(*line.m_item, from.m_text);
             }
             for (const text::LabelMark& mark : from.m_marks) {
                 // One by number never gets an item: 0x0044B534 asks 0x00449E60, which has none.
                 SpriteItem* const item = mark.m_kind == text::LabelMark::kNamed ? item_of(mark.m_name) : nullptr;
-                PictureItem* const picture = item ? items::make_picture(stage, item->m_sheet->m_name.c_str()) : nullptr;
+                PictureItem* const picture = item ? put_picture_on(stage, item->m_sheet->m_name.c_str()) : nullptr;
                 line.m_pictures.push_back(picture);
                 if (!picture) continue;
                 items::set_frame(*picture, item->m_frames[0]);
@@ -332,8 +324,8 @@ void CLabel::place_items() {
                     LineItem& item = *line.m_item;
                     items::set_glyphs_shown(item, count);
                     // FIX (A): 0 for a font without a name, where the original reads through null.
-                    const uint32_t look = m_has_look && named ? named->value : 0;
-                    items::set_look(item, look == 1 || look == 2 ? uint8_t(look) : 0);
+                    const uint32_t outline = m_outlined && named ? named->value : 0;
+                    items::set_outline(item, outline == 1 || outline == 2 ? uint8_t(outline) : 0);
                     items::set_blending(item, m_blending);
                     const Vector2 at = at_whole_pixels(now.m_stage, {canonical(now.m_position.x + from.m_position.x + from.m_shift),
                                                                      canonical(now.m_position.y + from.m_position.y + up)});

@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "game/math/vector2.h"
+#include "game/text/font.h"
 
 namespace msr::text {
 
@@ -74,5 +75,10 @@ std::vector<LabelPage> lay_out(std::u16string_view text, const LabelSettings& la
 // `width`: the label's own, scaled by `scale`.
 void align(LabelPage& page, int32_t how, float width, float scale);                                                  // @ 0x00503524
 int32_t lines_shown(const LabelSettings& label, float height, const StageScale& stage, const LabelParts& parts);     // @ 0x0050343C
+
+// How many glyphs a text item makes of a text: a character of 1 to 9 belongs to the next one.
+int32_t glyphs_in(std::u16string_view text);                      // in 0x005855F4
+// In pixels. After a 9 the next character is itself a width.
+uint32_t width_in(std::u16string_view text, const Font& font);    // @ 0x005E0964
 
 }  // namespace msr::text

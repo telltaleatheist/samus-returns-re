@@ -360,6 +360,7 @@ Declared in `menu_calls.h`. They do nothing yet, except that a deleted widget go
 | `stage_called`, `stage_name` | the stages by name and number; ours knows none | 0x44C880, 0x18C730 |
 | `touch_shape` | the touch shapes by name; ours knows none | 0x44BB80 |
 | `script_handler` | a handler that calls a script's function; ours does nothing when called | 0x316968, 0x4F3C74 |
+| `put_text_on`, `put_picture_on`, `take_off` | what a label draws with, in the layer that its stage shows; ours makes none | 0x449774, 0x449964, 0x449AD0, 0x1F451C |
 | `lower_screen` | the size of the stage "Down" in pixels | numbers in 0x516BB4 |
 
 ## 10. Picture sheets
@@ -418,13 +419,31 @@ from the labels) finds the table and still answers 0. That one isn't ported; it 
 - **Three fonts set the line height**, in pixels: `digital_medium` 15, `digital_hefty` 16, `digital_big` 18. `digital_small` leaves the one that was set.
 - **A text that comes out the same changes nothing**, not even the text that was given (0x503A9C). So after a change of language the older one is looked up again.
 - **Letter by letter:** +0x194 is how many glyphs show, over the lines in order, -1 for all; the label then puts the number there itself. 0x5033E4 sets it.
-- **What it draws with:** a text item for each line and a sprite item for each picture, objects of the scene. Those aren't ported: `label_items.h` lists what the
-  label tells them, functions that do nothing yet.
+- **What it draws with:** a text item for each line and a sprite item for each picture, objects of the scene. Those aren't ported: `label_items.h` and
+  `menu_calls.h` list what is asked of them, functions that do nothing yet.
 - **Colors are a quarter:** a widget's color goes to the items times 0.25 (the number at 0x6C841C), kept between 0 and 1. A picture in a label is also 0.925 as bright.
 - **A quirk:** when lines from a later one on are shown (+0x184), the lines move up and the pictures in them don't. Nothing seen sets that number to anything but 0.
 
-**Checked:** 526 steps (`label_steps`: texts, fonts, pages, places, orders) tell the items the same and leave the label the same, bit for bit, on both processors.
-Fonts, pictures and keys were made up. **Not ported:** its properties by name and what scripts call (0x501F80, 0x501B48, 0x50215C, 0x502E44, 0x5031B4).
+**`CText`** (src/game/menus/menu_text.h) is the simple one: one line as it stands, without keys, marks or pages. A 9 before a character makes that character's number
+the pixels to the next one. It takes a text of at most 127 characters: more run over the room it copies them through (0x1B1388).
+
+**By name** (`label_properties.cpp`), beside every widget's own:
+
+| name | type | of | does |
+|---|---|---|---|
+| `Text` | text, whole number | both | the text |
+| `Font` | text | both | `digital_hefty` and the like |
+| `TextAlignment` | text | both | `Left`, `Centered`, `Right`; anything else changes nothing |
+| `EmbeddedSpritesSuffix` | text | label | what its pictures' names may end in; counts from the next time it is laid out |
+| `Outline`, `IgnoreTextWidthAutosize` | yes or no | label | the font's outline; `Autosize` leaves the width alone |
+| `CurrentPage` | whole number | label | one that isn't there changes nothing |
+| `MaxLinesPerPage`, `MaxVisibleLines`, `MinCharWidth`, `LineHeightOverride` | whole number | label | lays it out anew |
+| `MaxTextWidth` | number | label | in parts of the screen |
+
+Scripts call `GetCurrentPage` and `GetNumPages` (a whole number) and `SetParseSpecialCharacters` (yes or no: whether `@` and keys mean something) of a label.
+
+**Checked:** 610 steps (`label_steps`: texts, fonts, pages, places, orders, names, calls) tell the items the same and leave the two widgets the same, bit for bit, on
+both processors. Fonts, pictures and keys were made up. **Not checked:** a first line other than 0 (+0x184).
 
 ## Not checked
 

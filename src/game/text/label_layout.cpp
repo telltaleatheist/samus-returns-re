@@ -254,4 +254,31 @@ int32_t lines_shown(const LabelSettings& label, float height, const StageScale& 
     return count ? static_cast<int32_t>(count) : 1;
 }
 
+namespace {
+
+// What comes before a character: 0, or a 1 to 9 that belongs to it.
+template <class Seen>
+void for_each_glyph(std::u16string_view text, Seen seen) {
+    char16_t before = 0;
+    for (const char16_t c : text) {
+        const bool leads = before == 0 && c >= 1 && c <= 9;
+        if (!leads) seen(before, c);
+        before = leads ? c : 0;
+    }
+}
+
+}  // namespace
+
+int32_t glyphs_in(std::u16string_view text) {
+    int32_t count = 0;
+    for_each_glyph(text, [&](char16_t, char16_t) { ++count; });
+    return count;
+}
+
+uint32_t width_in(std::u16string_view text, const Font& font) {
+    uint32_t width = 0;
+    for_each_glyph(text, [&](char16_t before, char16_t c) { width += before == 9 ? c : font.width_of(c); });
+    return width;
+}
+
 }  // namespace msr::text

@@ -3407,7 +3407,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001AF9FC	168	4			gui	likely	related code 0.99, strength 5.7: callers, neighbors	src/game/menus/display_object.cpp	widget_set_focusable_001AF9FC	
 001AFAA4	24				gui	likely	related code 0.90, strength 4.4: neighbors, callers, callees	src/game/menus/display_object.cpp	event_handlers_during_an_event	
 001AFABC	288				gui	likely	related code 0.92, strength 3.7: callers, neighbors	src/game/menus/display_object.cpp	widget_on_stage_0018CDE0	
-001AFBDC	8			826	gui	high	class 00798248: vtable			001AFBE4
+001AFBDC	8			826	gui	high	class 00798248: vtable	src/game/menus/menu_text.cpp	label_steps	001AFBE4
 001AFBE4	144	8			gui	likely	related code 0.99, strength 6.0: callers, neighbors	src/game/menus/display_object.cpp	widget_set_size_001AFBE4	
 001AFC74	144	8			gui	likely	related code 0.98, strength 4.2: callers, neighbors	src/game/menus/display_object.cpp	widget_set_scale_001AFC74	
 001AFD04	324	4			gui	likely	related code 1.00, strength 4.7: callers, neighbors	src/game/menus/display_object.cpp	widget_set_parent_001AFD04	
@@ -3422,7 +3422,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B11EC	8				gui	likely	related code 1.00, strength 2.0: callers, neighbors			001B11F4
 001B11F4	244	4			gui	likely	related code 0.94, strength 3.9: callers, neighbors	src/game/menus/display_container.cpp	container_add_001B11F4	
 001B12E8	160	8			gui	likely	related code 0.89, strength 3.5: callers, neighbors			
-001B1388	352	16			gui	likely	related code 0.86, strength 5.2: neighbors, callers, shared data			
+001B1388	352	16			gui	likely	related code 0.86, strength 5.2: neighbors, callers, shared data	src/game/menus/menu_text.cpp	label_steps	
 001B14E8	28	4			gui	likely	related code 1.00, strength 6.4: callers, neighbors			
 001B1504	40				gui	likely	related code 1.00, strength 3.4: callers, neighbors			
 001B152C	156	12		950	gui	high	class 0079C8BC: constructor			
@@ -15439,7 +15439,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004A549C	24	4			gui	likely	inside the block of GUI code			
 004A54B4	4				gui	likely	inside the block of GUI code			
 004A54B8	156	4			gui	likely	related code 1.00, strength 3.1: callers, neighbors	src/game/menus/effects.cpp	effect_blink_004A54B8	
-004A5554	44			826	gui	high	class 00798248: vtable			004A5580
+004A5554	44			826	gui	high	class 00798248: vtable	src/game/menus/menu_text.cpp	label_steps	004A5580
 004A5580	128	4		943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.cpp	widget_on_left_004A5580	
 004A5600	4			943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.h	widget_dispatch_004A84C8	
 004A5604	4			943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.h	widget_dispatch_004A84C8	
@@ -15979,7 +15979,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004EFE04	160	20			gui	likely	inside the block of GUI code			
 004EFEA4	16				gui	likely	inside the block of GUI code			
 004EFEB4	248	8			gui	likely	inside the block of GUI code			
-004EFFAC	80	4			gui	likely	related code 1.00, strength 2.8: callers, neighbors			
+004EFFAC	80	4			gui	likely	related code 1.00, strength 2.8: callers, neighbors	src/game/menus/label_properties.cpp	label_steps	
 004EFFFC	156			822	gui	high	class 00797FE8: vtable			004F0098
 004F0098	104			944	gui	high	class 0079C498: vtable	src/game/menus/display_container.cpp	widget_on_left_container_004F0098	
 004F0100	56			944	gui	high	class 0079C498: vtable	src/game/menus/display_container.cpp	widget_order_is_known_container_004F0100	
@@ -16149,20 +16149,20 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004FF8BC	524	52		953	gui	high	file 953: between 004FED94 and 004FFAC8			
 004FFAC8	136	8		953	gui	high	class 0079CA60: sets its vtable			
 004FFB50	104	4		953	gui	high	class 0079CA60: vtable			
-004FFBB8	124	12		826	gui	high	class 00798248: vtable			
-004FFC34	52			826	gui	high	class 00798248: vtable			
-004FFC68	160	12	create	826	gui	high	class 00798248: create			
-004FFD08	252	4		826	gui	high	file 826: between 004FFC68 and 004FFE04			
-004FFE04	60	4		826	gui	high	class 00798248: vtable			
-004FFE40	44			826	gui	high	class 00798248: vtable			
-004FFE6C	620	16		826	gui	high	file 826: between 004FFE40 and 005000D8			
-005000D8	148	12		826	gui	high	class 00798248: vtable			
-0050016C	276	12		826	gui	high	class 00798248: vtable			
-00500280	4		fields	826	gui	high	class 00798248: fields			
-00500284	156	4		826	gui	high	class 00798248: vtable			
-00500320	32			826	gui	high	class 00798248: vtable			
-00500340	116	12		826	gui	high	class 00798248: sets its vtable			
-005003B4	52	4		826	gui	high	class 00798248: vtable			
+004FFBB8	124	12		826	gui	high	class 00798248: vtable	src/game/menus/label_properties.cpp	label_steps	
+004FFC34	52			826	gui	high	class 00798248: vtable	src/game/menus/menu_text.cpp	label_steps	
+004FFC68	160	12	create	826	gui	high	class 00798248: create	src/game/menus/menu_text.cpp	label_steps	
+004FFD08	252	4		826	gui	high	file 826: between 004FFC68 and 004FFE04	src/game/menus/menu_text.cpp	label_steps	
+004FFE04	60	4		826	gui	high	class 00798248: vtable	src/game/menus/menu_text.cpp	label_steps	
+004FFE40	44			826	gui	high	class 00798248: vtable	src/game/menus/menu_text.cpp	label_steps	
+004FFE6C	620	16		826	gui	high	file 826: between 004FFE40 and 005000D8	src/game/menus/menu_text.cpp	label_steps	
+005000D8	148	12		826	gui	high	class 00798248: vtable	src/game/menus/menu_text.cpp	label_steps	
+0050016C	276	12		826	gui	high	class 00798248: vtable	src/game/menus/label_properties.cpp	label_steps	
+00500280	4		fields	826	gui	high	class 00798248: fields	src/game/menus/menu_text.cpp		
+00500284	156	4		826	gui	high	class 00798248: vtable	src/game/menus/menu_text.cpp	label_steps	
+00500320	32			826	gui	high	class 00798248: vtable	src/game/menus/menu_text.cpp	label_steps	
+00500340	116	12		826	gui	high	class 00798248: sets its vtable	src/game/menus/menu_text.cpp	label_steps	
+005003B4	52	4		826	gui	high	class 00798248: vtable	src/game/menus/menu_text.cpp	label_steps	
 005003E8	384	8			gui	likely	inside the block of GUI code	src/game/menus/placement.cpp	color_between_005003E8	
 00500568	8				gui	likely	related code 1.00, strength 2.2: callers, neighbors			
 00500570	24				gui	likely	related code 1.00, strength 2.2: callers, neighbors			00500588
@@ -16172,21 +16172,21 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0050060C	32			946	gui	high	file 946: between 005005DC and 00501B48	src/game/menus/label.cpp	label_steps	
 0050062C	864	8		946	gui	high	file 946: between 005005DC and 00501B48	src/game/menus/label.cpp	label_steps	
 0050098C	4540	68		946	gui	high	file 946: between 005005DC and 00501B48	src/game/text/label_layout.cpp	label_requests label_requests_real	
-00501B48	528	48		946	gui	high	class 0079C6D8: vtable			
+00501B48	528	48		946	gui	high	class 0079C6D8: vtable	src/game/menus/label_properties.cpp	label_steps	
 00501D58	552	16		946	gui	high	class 0079C6D8: vtable	src/game/menus/label.cpp	label_steps	
-00501F80	128	8		946	gui	high	class 0079C6D8: vtable			
+00501F80	128	8		946	gui	high	class 0079C6D8: vtable	src/game/menus/label_properties.cpp	label_steps	
 00502000	200	12	create	946	gui	high	class 0079C6D8: create	src/game/menus/label.cpp	label_steps	
 005020C8	148			946	gui	high	class 0079C6D8: vtable	src/game/menus/label.cpp	label_steps	
-0050215C	64	4		946	gui	high	class 0079C6D8: vtable			
+0050215C	64	4		946	gui	high	class 0079C6D8: vtable	src/game/menus/label_properties.cpp	label_steps	
 0050219C	44			946	gui	high	class 0079C6D8: vtable	src/game/menus/label.cpp	label_steps	
 005021C8	52			946	gui	high	file 946: between 0050219C and 00502D50	src/game/menus/label.cpp	label_steps	
 005021FC	2900	36		946	gui	high	file 946: between 0050219C and 00502D50	src/game/menus/label.cpp	label_steps	
 00502D50	164	12		946	gui	high	class 0079C6D8: vtable	src/game/menus/label.cpp	label_steps	
 00502DF4	80			946	gui	high	file 946: between 00502D50 and 00502E44	src/game/menus/label.cpp	label_steps	
-00502E44	504	28		946	gui	high	class 0079C6D8: vtable			
+00502E44	504	28		946	gui	high	class 0079C6D8: vtable	src/game/menus/label_properties.cpp	label_steps	
 0050303C	4			946	gui	high	class 0079C6D8: vtable	src/game/menus/label.cpp	label_steps	00503040
 00503040	372	8		946	gui	high	file 946: between 0050303C and 005031B4	src/game/menus/label.cpp	label_steps	
-005031B4	484	68		946	gui	high	class 0079C6D8: vtable			
+005031B4	484	68		946	gui	high	class 0079C6D8: vtable	src/game/menus/label_properties.cpp	label_steps	
 00503398	32			946	gui	high	file 946: between 005031B4 and 005033B8	src/game/menus/label.cpp	label_steps	
 005033B8	4		fields	946	gui	high	class 0079C6D8: fields	src/game/menus/label.cpp		
 005033BC	40	4		946	gui	high	file 946: between 005033B8 and 005037C0	src/game/menus/label.cpp	label_steps	
@@ -20193,7 +20193,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E08F4	16				gui	weak	related code 0.77, strength 0.9: callers	src/game/text/font.h	font_requests	
 005E0904	80				unknown	none	no evidence			
 005E0954	16				gui	weak	related code 0.77, strength 0.9: callers	src/game/text/font.h	font_requests	
-005E0964	196	8			gui	weak	related code 1.00, strength 1.9: callers, shared data			
+005E0964	196	8			gui	weak	related code 1.00, strength 1.9: callers, shared data	src/game/text/label_layout.cpp	label_steps	
 005E0A28	40	4			unknown	none	no evidence			
 005E0A50	36				graphics-engine	weak	related code 0.69, strength 1.0: callers			
 005E0A74	332	4			unknown	none	no evidence			
