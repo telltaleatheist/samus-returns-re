@@ -2222,15 +2222,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00159030	128				unknown	none	no evidence			
 001590B0	564				engine	weak	related code 0.77, strength 0.9: callers			
 001592E4	16				engine	weak	related code 1.00, strength 1.5: callers			001592F4
-001592F4	136				engine	weak	related code 1.00, strength 2.8: callers			
+001592F4	136				engine	weak	related code 1.00, strength 2.8: callers	src/game/reflection/class.cpp set_by_name	script_calls	
 0015937C	16				engine	weak	related code 1.00, strength 1.5: callers			0015938C
 0015938C	152				engine	weak	related code 1.00, strength 2.7: callers			
 00159424	16				engine	weak	related code 0.90, strength 1.5: callers			00159434
-00159434	128				engine	weak	related code 0.93, strength 2.8: callers			
+00159434	128				engine	weak	related code 0.93, strength 2.8: callers	src/game/reflection/class.cpp set_by_name	script_calls	
 001594B4	16				engine	weak	related code 0.86, strength 1.5: callers			001594C4
-001594C4	128				engine	weak	related code 0.89, strength 2.8: callers			
+001594C4	128				engine	weak	related code 0.89, strength 2.8: callers	src/game/reflection/class.cpp set_by_name	script_calls	
 00159544	16				engine	weak	related code 0.75, strength 1.5: callers			00159554
-00159554	128				engine	weak	related code 0.74, strength 2.8: callers			
+00159554	128				engine	weak	related code 0.74, strength 2.8: callers	src/game/reflection/class.cpp set_by_name	script_calls	
 001595D4	356	12			sdk	high	same code as A Link Between Worlds 00101BE8			
 00159738	88	4			sdk	high	same code as A Link Between Worlds 00601600			
 00159790	156	4			sdk	high	same code as A Link Between Worlds 006017F0			
@@ -5462,7 +5462,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023111C	172	16			lua	high	in the script function table 006C7E18			
 002311C8	8				lua	high	in the script function table 006C7E18	src/game/script/natives_gui.cpp	script_calls	
 002311D0	36	4			lua	high	in the script function table 006C7E18			
-002311F4	112	8			lua	high	in the script function table 006C6BE8			
+002311F4	112	8			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp add_camera_fx_preset	script_calls	
 00231264	3016	104			lua	high	in the script function table 006C6BE8			
 00231E2C	64	4			lua	high	in the script function table 006C6BE8			
 00231E6C	108	8			lua	high	in the script function table 006C6BE8			
@@ -6446,7 +6446,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0026DFEC	148				unknown	none	no evidence			
 0026E080	104	12			unknown	none	no evidence			
 0026E0E8	492	4			unknown	none	no evidence			
-0026E2D4	504	8			lua	weak	related code 0.69, strength 1.5: callers			
+0026E2D4	504	8			lua	weak	related code 0.69, strength 1.5: callers	src/game/camera/camera_presets.cpp add_camera_preset	script_calls	
 0026E4CC	440	8			unknown	none	no evidence			
 0026E684	528	8			unknown	none	no evidence			
 0026E894	124				graphics-engine	weak	related code 1.00, strength 1.8: callers	src/game/engine/game_object.cpp	game_set_free_camera_stops_time_0026E894	
@@ -6606,7 +6606,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00275974	700	12		863	engine	high	file 863: reads its variable 007994B0			
 00275C30	1092	16		863	engine	high	file 863: between 00275974 and 00276074			
 00276074	68	4	create	863	engine	high	class 007994B0: create			
-002760B8	1448	16		863	engine	high	file 863: between 00276074 and 002766FC			
+002760B8	1448	16		863	engine	high	file 863: between 00276074 and 002766FC	src/game/script/arguments.cpp set_fields	script_calls	
 00276660	156			863	engine	high	file 863: between 00276074 and 002766FC	src/game/reflection/class.cpp CClass::function	registration	
 002766FC	44			863	engine	high	class 007994B0: accessor	src/game/reflection/class.cpp CTypedObject::print_type_lists		
 00276728	148	40	fields	863	engine	high	class 007994B0: fields	src/game/reflection/class.cpp CTypedObject::declare	registrations	
@@ -8350,7 +8350,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002D48A0	8			898	graphics-engine	high	class 0079A4F4: vtable			
 002D48A8	92	8	create	898	graphics-engine	high	class 0079A4F4: create			
 002D4904	24	4		898	graphics-engine	high	class 0079A4F4: vtable			
-002D491C	52	20	fields	898	graphics-engine	high	class 0079A4F4: fields			
+002D491C	52	20	fields	898	graphics-engine	high	class 0079A4F4: fields	src/game/camera/camera_fx.cpp CCameraFX_Shake::declare	registrations	
 002D4950	24	4		898	graphics-engine	high	class 0079A4F4: vtable			
 002D4968	72	8		898	graphics-engine	high	class 0079A4F4: vtable			
 002D49B0	48	8		898	graphics-engine	high	class 0079A4F4: constructor			
@@ -10539,7 +10539,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0035D6D8	8			896	graphics-engine	high	class 0079A3DC: vtable			
 0035D6E0	120	12	create	896	graphics-engine	high	class 0079A3DC: create			
 0035D758	320	20		896	graphics-engine	high	class 0079A3DC: vtable			
-0035D898	212	96	fields	896	graphics-engine	high	class 0079A3DC: fields			
+0035D898	212	96	fields	896	graphics-engine	high	class 0079A3DC: fields	src/game/camera/camera_fx.cpp CCameraFX_RandShake::declare	registrations	
 0035D96C	468	20		896	graphics-engine	high	class 0079A3DC: vtable			
 0035DB40	72	12		896	graphics-engine	high	class 0079A3DC: sets its vtable			
 0035DB88	36	4		896	graphics-engine	high	class 0079A3DC: vtable			
@@ -11010,7 +11010,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0037F41C	4			335	bosses	high	class 00782434: vtable			
 0037F420	8			894	graphics-engine	high	class 0079A2C4: vtable			
 0037F428	84	8	create	894	graphics-engine	high	class 0079A2C4: create			
-0037F47C	148	80	fields	894	graphics-engine	high	class 0079A2C4: fields			
+0037F47C	148	80	fields	894	graphics-engine	high	class 0079A2C4: fields	src/game/camera/camera_fx.cpp CCameraFX_CrossShake::declare	registrations	
 0037F510	200	36		894	graphics-engine	high	file 894: between 0037F47C and 0037F5D8			
 0037F5D8	400	8		894	graphics-engine	high	class 0079A2C4: vtable			
 0037F768	16			894	graphics-engine	high	class 0079A2C4: vtable			
@@ -11334,7 +11334,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00391EBC	112				unknown	none	no evidence			
 00391F2C	8			895	graphics-engine	high	class 0079A350: vtable			
 00391F34	100	12	create	895	graphics-engine	high	class 0079A350: create			
-00391F98	152	84	fields	895	graphics-engine	high	class 0079A350: fields			
+00391F98	152	84	fields	895	graphics-engine	high	class 0079A350: fields	src/game/camera/camera_fx.cpp CCameraFX_MotionShake::declare	registrations	
 00392030	572	16		895	graphics-engine	high	class 0079A350: vtable			
 0039226C	64	20		895	graphics-engine	high	class 0079A350: sets its vtable			
 003922AC	36	4		895	graphics-engine	high	class 0079A350: vtable			
@@ -11969,7 +11969,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003B35A8	4			358	enemies	high	class 007830E4: vtable			
 003B35AC	8			897	graphics-engine	high	class 0079A468: vtable			
 003B35B4	108	12	create	897	graphics-engine	high	class 0079A468: create			
-003B3620	228	132	fields	897	graphics-engine	high	class 0079A468: fields			
+003B3620	228	132	fields	897	graphics-engine	high	class 0079A468: fields	src/game/camera/camera_fx.cpp CCameraFX_RotationShake::declare	registrations	
 003B3704	712	28		897	graphics-engine	high	class 0079A468: vtable			
 003B39CC	72	20		897	graphics-engine	high	class 0079A468: sets its vtable			
 003B3A14	36	4		897	graphics-engine	high	class 0079A468: vtable			
@@ -18178,7 +18178,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0059C27C	8			893	graphics-engine	high	class 0079A238: vtable			
 0059C284	108	12	create	893	graphics-engine	high	class 0079A238: create			
 0059C2F0	4			893	graphics-engine	high	class 0079A238: vtable			
-0059C2F4	80	40	fields	893	graphics-engine	high	class 0079A238: fields			
+0059C2F4	80	40	fields	893	graphics-engine	high	class 0079A238: fields	src/game/camera/camera_fx.cpp CCameraFX::declare	registrations	
 0059C344	4			893	graphics-engine	high	class 0079A238: vtable			
 0059C348	4			893	graphics-engine	high	class 0079A238: vtable			
 0059C34C	60	12		893	graphics-engine	high	class 0079A238: constructor			
