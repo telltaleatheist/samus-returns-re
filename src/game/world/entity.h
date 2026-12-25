@@ -93,7 +93,7 @@ class CEntity : public CTypedObject {
     float drift_factor = 1.0f;           // +0x11C, how much Phase Drift slows it
     bool waits_for_group = true;         // +0x120, not in play until a group turns it on
     HandleLink<CEntity> m_link;          // +0x124
-    HandleLink<CEntity> m_life;          // ours alone, for EntityPointer
+    HandleLink<CEntity> m_life;          // ours alone: for EntityPointer
     std::array<CComponent*, static_cast<size_t>(Way::kCount)> ways{};   // +0x128
     uint32_t steps_taken = 0;            // +0x1BC
     uint32_t steps_out_of_view = 0;      // +0x1C0, since it was last in view
