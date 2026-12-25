@@ -5,31 +5,13 @@
 
 #include "game/base/string.h"
 #include "game/base/string_id.h"
-#include "game/camera/camera_controller.h"
+#include "game/camera/boundary_camera.h"
 
 namespace msr::script { struct Properties; }
 
 namespace msr::game {
 
 struct KeptCameraAnimation;
-
-// A controller that keeps the camera in the level's regions. vtable 0x006D3228
-class CCameraBoundaryCtrl : public CCameraCtrl {
- public:
-    static constexpr uint32_t k3dsSize = 0x154;
-    static CClass s_class;   // @ 0x0078E400
-    static void declare(Declare<CCameraBoundaryCtrl>&) {}            // @ 0x0035B0F4
-    const CClass* get_class() const override { return &s_class; }
-
-    CCameraBoundaryCtrl() = default;                                 // @ 0x0035D5BC
-
-    void aim(float delta, bool jumps) override;                      // @ 0x0035D504
-    // Left out of its step (0x0035D4E8): what keeps it in a region, for which somebody must be followed.
-    virtual void look_for() {}                                       // where it wants to be. vtable +0x78. @ 0x0035B0CC
-    // vtable +0x80 not ported: what looks at whom it follows, 0x0035D220 and ANIMATED's 0x003509C0, which does nothing without somebody
-
-    // +0x9C not kept, 184 bytes: the regions and whom it follows
-};
 
 // vtable 0x006D2BB0
 class CAnimatedCameraCtrl : public CCameraBoundaryCtrl {
@@ -50,6 +32,7 @@ class CAnimatedCameraCtrl : public CCameraBoundaryCtrl {
     void begin(CameraObject& camera) override;                       // @ 0x00350D60
     void end() override;                                             // @ 0x00350EF4
     void look_for() override;                                        // @ 0x00350054
+    void look_at_followed(bool) override {}                          // @ 0x003509C0, which does nothing without somebody
     void step(float delta) override;                                 // @ 0x00350A9C
     bool is_over() const override { return m_state == kOver; }       // @ 0x0034FFF8
 

@@ -172,7 +172,7 @@ def show():
     OUT.append(" ".join(["play", *at_play()]))
     for name in CONTROLLERS:
         c = controller(name)
-        OUT.append(f"{name} {byte(c + 8)} {int(word(c + 0xC) != 0)} {word(c + 0x24)}{hexed(c + 0x28, 1)} {byte(c + 0x30)} {byte(c + 0x31)}{hexed(c + 0x34, 18)} {byte(c + 0x7C)} {byte(c + 0x7D)}"
+        OUT.append(f"{name} {byte(c + 8)} {int(word(c + 0xC) != 0)} {word(c + 0x24)}{hexed(c + 0x28, 2)} {byte(c + 0x30)} {byte(c + 0x31)}{hexed(c + 0x34, 18)} {byte(c + 0x7C)} {byte(c + 0x7D)}"
                    f"{hexed(c + 0x80, 2)}{hexed(c + 0x88, 1) if word(c + 0x28) else ' -'} {int(word(c + 0x90) != 0)}{hexed(c + 0x94, 2)}")
     camera = word(p + 0x30)
     view = word(camera + 0xEC)

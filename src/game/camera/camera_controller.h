@@ -63,7 +63,7 @@ class CCameraCtrl : public CTypedObject {
     StringId m_name;                         // +0x10, a String in the original
     int32_t m_rank = 0;                      // +0x24, the highest at play has the camera
     float m_time = 0;                        // +0x28, seconds since it got the camera
-    // +0x2C not kept, 4 bytes: its field once more
+    float m_seen_field = 0;                  // +0x2C, the camera's field when CCameraBoundaryCtrl last asked
     bool m_has_camera = false;               // +0x30
     bool m_yields = false;                   // +0x31, one that takes the camera from it ends it
     CameraStand m_now;                       // +0x34

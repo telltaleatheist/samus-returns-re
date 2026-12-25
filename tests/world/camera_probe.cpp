@@ -60,7 +60,7 @@ void show(CEntity& e, const CCameraComponent* p) {
     std::puts("");
     for (const CCameraCtrl* const c : p->m_controllers) {
         std::printf("%s %d %d %d", c->m_name.c_str(), c->m_enabled, c->m_camera != nullptr, c->m_rank);
-        say(&c->m_time, 1);
+        say(&c->m_time, 2);
         std::printf(" %d %d", c->m_has_camera, c->m_yields);
         say(&c->m_now, 9), say(&c->m_wanted, 9);
         std::printf(" %d %d", c->m_eases, c->m_pace);

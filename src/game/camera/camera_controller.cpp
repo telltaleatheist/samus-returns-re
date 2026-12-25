@@ -34,6 +34,7 @@ void CCameraCtrl::set_up(CCameraComponent& of, const StringId& its_name, const V
     m_part = &of;
     m_name = its_name;
     m_now = m_wanted = {position, direction, of.m_field, of.m_roll, of.m_depth};
+    m_seen_field = of.m_field;
 }
 
 void CCameraCtrl::stand_as_camera() {

@@ -129,6 +129,8 @@ class SubAreas {
     SubAreaState* end() { return m_states.end(); }
     List<SubArea>& areas() { return m_areas; }
 
+    // +0x1A4 not kept, 24 bytes: from which camera's shape to which other the camera goes how fast (0x005AB358); what fills it wasn't found
+    bool m_camera_is_held = false;               // +0x1BC, a script holds the camera in one shape, whose name is at +0x1C0 (0x002DF108); nothing ported sets it
     bool m_all_scenery = false;                  // +0x1C4, nothing was seen to set it
 
  private:
@@ -140,7 +142,7 @@ class SubAreas {
     SubAreaState* m_before = nullptr;            // +0x13C
     List<SubAreaState> m_states;                 // +0x140
     List<SubArea> m_areas;                       // +0x158
-    // +0x170 not kept, 84 bytes: more of the first
+    // +0x170 not kept, 52 bytes: more of the first
 };
 extern SubAreas* g_sub_areas;                    // @ 0x0076F240
 

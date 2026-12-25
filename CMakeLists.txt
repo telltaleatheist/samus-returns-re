@@ -104,6 +104,7 @@ add_library(msr_game STATIC
   src/game/behavior/base_condition.cpp
   src/game/behavior/target_distance_condition.cpp
   src/game/camera/animated_camera.cpp
+  src/game/camera/boundary_camera.cpp
   src/game/camera/camera_component.cpp
   src/game/camera/camera_controller.cpp
   src/game/camera/camera_fx.cpp
@@ -419,6 +420,8 @@ add_executable(entities_probe EXCLUDE_FROM_ALL tests/world/entities_probe.cpp)
 target_link_libraries(entities_probe PRIVATE msr_data)
 add_executable(camera_probe EXCLUDE_FROM_ALL tests/world/camera_probe.cpp)
 target_link_libraries(camera_probe PRIVATE msr_data)
+add_executable(boundary_camera_probe EXCLUDE_FROM_ALL tests/world/boundary_camera_probe.cpp)
+target_link_libraries(boundary_camera_probe PRIVATE msr_data)
 add_executable(model_component_probe EXCLUDE_FROM_ALL tests/world/model_component_probe.cpp)
 target_link_libraries(model_component_probe PRIVATE msr_data)
 target_include_directories(model_component_probe PRIVATE tests/file)

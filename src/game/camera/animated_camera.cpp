@@ -82,17 +82,7 @@ Vector3 by_sine(float share, const Vector3& from, const Vector3& to) {   // @ 0x
 
 }  // namespace
 
-constinit CClass CCameraBoundaryCtrl::s_class = a_class<CCameraBoundaryCtrl, CCameraCtrl>("CCameraBoundaryCtrl");
 constinit CClass CAnimatedCameraCtrl::s_class = a_class<CAnimatedCameraCtrl, CCameraBoundaryCtrl>("CAnimatedCameraCtrl");
-
-void CCameraBoundaryCtrl::aim(float delta, bool jumps) {
-    look_for();
-    if (m_part->m_wait > 0) m_part->wait_on(*this, m_own_interp, 4.0f, delta);   // @ 0x0035BB34
-    if (!jumps || !(m_part->m_wait > 0) || m_part->m_waits_for != this) return;
-    m_part->m_wait = -1.0f;
-    m_interp = m_part->m_current_interp = m_own_interp;
-    m_part->m_interp_change = 4.0f;
-}
 
 CAnimatedCameraCtrl::CAnimatedCameraCtrl() { m_rank = 5; }
 CAnimatedCameraCtrl::~CAnimatedCameraCtrl() { let_go(); }

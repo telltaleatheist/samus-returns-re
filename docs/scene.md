@@ -110,7 +110,23 @@ on all the same), and has the pass seen through it. It is asked for its field, p
 - **A level's camera** (`CLogicCamera`, [scenario.md](scenario.md)) is shown by 0x162564: its controller is told the place, if it is a static one, the part the field and the speed, and the controller is played.
 - **The loading** (0x116450) turns the part on again and has the camera look back with its first field.
 
-**Not ported:** what each controller does of its own (following Samus and the regions that keep the camera among it), so all but ANIMATED move as the class they share does (0x6CBC30), and the log says so when one is
+### What keeps the camera in a region
+
+`boundary_camera.cpp`, the class that METROID and others are of (0x6D3228). A **region** is one of the level's shapes for the camera (`.bmscc`, [collision.md](collision.md)).
+
+- **What it wants** (0x35D220): to stand off the place it follows and look at it, each with an offset of the controller's own; then the view is put into the region.
+- **The view** (0x35C260) is the rectangle that the camera sees at the depth of what it looks at.
+- **The push** (0x35B0F8): along each side of the rectangle a line goes one way and the other, and where it leaves the region says how far that end is outside. Of two ends that are out very differently, by more
+  than 0.65 of the height or half the width, the lesser counts; across, the other is looked for again at half height. When only one corner is out, it is pushed one way, not both.
+- **Higher than that** (0x35C85C): a controller may lift the view past the region's floor or ceiling, but not so far that the player leaves it: 35 under the feet and 20 over the head stay in sight. Then
+  the view is pushed once more, up and down only.
+- **Against shaking** (0x35D220): when the push changes by more than 2 and the camera would hardly move, 2 across and 4 up or down, it stays where it was.
+- **Into another region** it goes slowly at first (0x35C85C): it stands still for a step, and for 0.3 seconds more, then goes at the speed 8, or is there at once for a controller that says so. Behind a fade
+  it doesn't stand still first. The speed and the time can be set for each pair of regions (0x5AB358); what sets them wasn't found, so ours has the two numbers always.
+
+**Not ported:** which region it is (0x35BB8C), and giving up one that isn't in sight (0x35BF38); so far nothing gives the camera a region.
+
+**Not ported:** what each controller does of its own (following Samus among it), so all but ANIMATED move as the class they share does (0x6CBC30), and the log says so when one is
 played; the presets that shake it; the calls by name (0x2EB9D8: `Init`, `ChangeCameraMode`, `StopCameraAnimation` and others); the level's cameras that scripts make (+0x1810 of the game object);
 "CompositeLights", which FREECAMERA sets in the renderer.
 
@@ -130,7 +146,7 @@ A script plays one with `PlayCameraAnimation` (0x235E30) and a table: the file's
 - **Meanwhile the parts of the sub-area** that is entered stay as they are (0x1A6D74).
 
 **Not ported:** a file played around somebody ("Entity", with the side that is chosen by "InvertSide" and "AnimID"); the log says so when a script asks for it. What the game's own code gives beside the table:
-a thing and functions to call (0x13FFB4, 0x1BA3F4). What keeps the camera in a region.
+a thing and functions to call (0x13FFB4, 0x1BA3F4).
 
 ## The pools
 
