@@ -16,9 +16,11 @@ import script_calls as sc
 from script_calls import CALLED, SCRATCH, STATE, allocate, arg, call, out, put, signed, slot, string_of, text_at, text_in, uc, word
 
 ROOT = Path(__file__).resolve().parents[2]
+MAIN_MENU = 0x623184
 # The static initializers of the widgets' classes, base first: the common base, container, sprite, label, text. And of the menus' names.
-WIDGETS, NAMES = (0x61755C, 0x65D270, 0x5EB1E0, 0x6A2E9C, 0x6A2888), 0x603B8C
+WIDGETS, NAMES = (0x61755C, 0x65D270, 0x5EB1E0, 0x6A2E9C, 0x6A2888, MAIN_MENU), 0x603B8C
 MENUS, TEXTS, DEVICES, QUEUE = 0x76F32C, 0x76F250, 0x76F300, 0x76F298
+MODE = SCRATCH + 0x800
 SIZES = [(400, 240), (320, 240), (400, 240), (400, 240), (320, 240)]   # of the scene's passes
 
 
@@ -36,10 +38,28 @@ def names_font():
 
 
 OUTSIDE = {**dict.fromkeys((0x175A28, 0x175B10, 0x150770, 0x15548C, 0x158FFC, 0x19B120), lambda: 0),   # layers and cameras
-           0x122150: lambda: 0, 0x17AC0C: pass_size, 0x44C3A8: names_font, 0x44C79C: lambda: 0}
+           0x122150: lambda: 0, 0x17AC0C: pass_size, 0x44C3A8: names_font, 0x44C79C: lambda: 0,
+           0x18C52C: lambda: 0,   # sends events, not ported
+           0x4AC2A0: lambda: 0, 0x4B2FA0: lambda: 0}   # the main menu's pictures and parts, not ported
 for address, does in OUTSIDE.items():
     CALLED[address] = does
     uc.hook_add(sc.UC_HOOK_CODE, sc.at_call, begin=address, end=address)
+
+
+def begin():
+    """In place of what the main menu does at its start: gives it a widget as if its script had made it."""
+    if not word(first + 4):
+        link = allocate(12)
+        put(link, 0x6E6DC4, 1, first)   # the widget itself counts as one
+        put(first + 4, link)
+    link = word(first + 4)
+    put(link + 4, word(link + 4) + 1)
+    put(arg(0) + 0x15C, link)
+    return 0
+
+
+CALLED[0x4A92A0] = begin
+uc.hook_add(sc.UC_HOOK_CODE, sc.at_call, begin=0x4A92A0, end=0x4A92A0)
 
 
 def set_up():
@@ -53,6 +73,7 @@ def set_up():
     put(DEVICES, allocate(0x20))
     put(word(DEVICES), pad)
     put(QUEUE, allocate(0x2010))
+    put(MODE, *[0] * 0x20)
     sc.START = sc.keep()
 
 
@@ -67,6 +88,69 @@ def delete(path):
 
 def language(number):
     out.append(f"language {text_at(call(0x2F3EAC, number))}\n")
+
+
+def name_of(widget):
+    return text_at(word(word(widget + 0xD0))) if widget else "none"
+
+
+def name_id(name):
+    return call(0x1B2D94, allocate(4), text_in(SCRATCH, name.encode()))
+
+
+def root():
+    return word(word(MENUS) + 0x1C)
+
+
+def sprite(name, picture):
+    made = call(0x1AE520, word(MENUS), name_id(name), string_of(picture))
+    out.append(f"sprite {name_of(made)}\n")
+    if made:
+        call(0x1B11F4, root(), made)
+
+
+def container(name):
+    made = call(0x6ACBD4, word(MENUS), name_id(name), 0)
+    out.append(f"container {name_of(made)}\n")
+    call(0x1B11F4, root(), made)
+
+
+def find(name):
+    found = call(0x4F1108, root(), name_id(name))
+    of = [found if found and call(0x1EB828, found, kind) & 0xFF else 0 for kind in (0x79C40C, call(0x18E528), 0x79C498)]
+    out.append(f"find {' '.join(map(name_of, of))}\n")
+
+
+def main_menu(previous, composition):
+    """Gives the menu's name and values, which are the game's own content and so not written here, for ours to use."""
+    global first
+    first = call(0x4F1108, root(), name_id(composition))
+    call(0x2AE68C, MODE, string_of(previous))
+    menu = word(word(MODE + 0x5C) + 8)
+    out.append(f"main {signed(word(menu + 0x134))} {int(bool(word(word(MENUS) + 0x270)))}\n")
+    return content
+
+
+def event(what, phase):
+    """Tells the main menu that it was entered or left, on the event's way down (1) or at the menu (2)."""
+    at = allocate(0x18)
+    put(at, 0, int(what == "left"), 0, 0, phase, 0)
+    call({"entered": 0x4E4194, "left": 0x4A947C}[what], word(word(MODE + 0x5C) + 8), at)
+
+
+def at_set_up(*_):
+    global content
+    if uc.reg_read(sc.LR) == 0x2AEC40:
+        entries, count, data = word(arg(2)), word(arg(2) + 4), word(arg(2) + 0x44)
+        values = []
+        for i in range(count):
+            hashed, place, kind = word(entries + 12 * i), word(entries + 12 * i + 4), chr(uc.mem_read(entries + 12 * i + 8, 1)[0])
+            held = uc.mem_read(data + place, 1)[0] if kind == "b" else word(data + place)
+            values.append(f"{hashed:x} {kind} {held:x}")
+        content = [text_at(word(word(arg(1)))), " ".join(values)]
+
+
+uc.hook_add(sc.UC_HOOK_CODE, at_set_up, begin=0x18CE4C, end=0x18CE4C)
 
 
 def wide(at):
@@ -102,7 +186,8 @@ def tree(at=None, depth=0):
             node = word(node + 4)
 
 
-COMMANDS = {"new": sc.new, "file": sc.file, "run": sc.run, "start": start, "delete": delete, "language": language, "tree": tree}
+COMMANDS = {"new": sc.new, "file": sc.file, "run": sc.run, "start": start, "delete": delete, "language": language, "tree": tree, "sprite": sprite,
+            "container": container, "find": find, "main": main_menu, "event": event}
 
 MANAGER = b"""
 GUI.AddFont('small', 'a.bfont', 'x', 2, true) GUI.AddFont('odd', 'b.bfont', '', 3, false) GUI.AddFont('less', '', '', -1, false)
@@ -176,6 +261,23 @@ def made_up():
         yield ("tree",)
 
 
+    # By the game's own code.
+    yield "sprite", "Made", "face"
+    yield "sprite", "Unmade", "nobody"
+    yield "container", "Holder"
+    for name in ("Holder", "Nobody", "Made"):
+        yield "find", name
+    yield ("tree",)
+    for previous, composition in ("", "Made"), ("INGAME", "Again"):   # the second menu in place of the first, whose widgets go
+        yield "sprite", composition, "face"
+        yield "file", "t.lc", f"GUI.SetProperties('{composition}', {{Enabled = false, Focusable = true, FocusIdx = 5}})".encode()
+        yield "run", "t.lua"
+        yield "main", previous, composition
+        for what, phase in ("entered", 1), ("entered", 2), ("left", 1), ("left", 2):
+            yield "event", what, phase
+            yield ("tree",)
+
+
 def of_the_dump():
     sys.path.insert(0, str(ROOT / "tools"))
     import packs
@@ -202,7 +304,7 @@ def main():
     lines, theirs, commands = [], [], list({"made-up": made_up, "dump": of_the_dump}[sys.argv[1]]())
     for command in commands:
         out.clear()
-        COMMANDS[command[0]](*command[1:])
+        command = (*command, *(COMMANDS[command[0]](*command[1:]) or ()))
         if command[0] != "file":
             out.append(f"stack {call(0x17E468, word(STATE))}\n")
         lines.append("\t".join(p.hex() if isinstance(p, bytes) else str(p) for p in command))

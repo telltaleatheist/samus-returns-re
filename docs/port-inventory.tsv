@@ -3384,7 +3384,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001AE4B8	72	4			sdk	high	makes a system call			
 001AE500	16	4			sdk	likely	related code 1.00, strength 3.8: callers, neighbors, shared data			
 001AE510	16	4			sdk	likely	related code 0.94, strength 3.0: callers, neighbors, shared data			
-001AE520	244				gui	likely	related code 0.90, strength 3.0: callers			
+001AE520	244				gui	likely	related code 0.90, strength 3.0: callers	src/game/menus/menu_parts.cpp	menu_scripts	
 001AE614	24				unknown	none	no evidence			001AE62C
 001AE62C	16				unknown	none	no evidence			
 001AE63C	32	8			gui	likely	related code 1.00, strength 2.1: callers, neighbors			
@@ -7884,8 +7884,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002ADF00	16	4			gui	weak	related code 1.00, strength 1.0: neighbors			
 002ADF10	1036	44			gui	weak	related code 0.78, strength 1.6: callees, neighbors			
 002AE31C	880	72			lua	weak	related code 0.82, strength 1.5: callers			
-002AE68C	1968	72			gui	weak	related code 0.76, strength 2.0: callees, neighbors			
-002AEE3C	384	52			unknown	none	no evidence			
+002AE68C	1968	72			gui	weak	related code 0.76, strength 2.0: callees, neighbors	src/game/menus/main_menu.cpp	menu_scripts	
+002AEE3C	384	52			unknown	none	no evidence	src/game/menus/main_menu.cpp	menu_scripts	
 002AEFBC	248	12			unknown	none	no evidence			
 002AF0B4	904	132			unknown	none	no evidence			
 002AF43C	280	32			unknown	none	no evidence			
@@ -15532,7 +15532,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004A8F88	792	20		818	gui	high	file 818: reads its variable 00795DF4			
 004A92A0	352	16		818	gui	high	file 818: between 004A8F88 and 004A947C			
 004A9400	124	8		818	gui	high	file 818: between 004A8F88 and 004A947C			
-004A947C	64			818	gui	high	class 00795B34: vtable			
+004A947C	64			818	gui	high	class 00795B34: vtable	src/game/menus/main_menu.cpp	menu_scripts	
 004A94BC	4			818	gui	high	class 00795B34: vtable			
 004A94C0	3856	116		818	gui	high	file 818: between 004A94BC and 004AA400			
 004AA3D0	44	4		818	gui	high	file 818: between 004A94BC and 004AA400			
@@ -15903,12 +15903,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004E4028	120			818	gui	high	class 00795B34: vtable			
 004E40A0	208	4		818	gui	high	file 818: between 004E4028 and 004E4194			
 004E4170	36	4		818	gui	high	file 818: between 004E4028 and 004E4194			
-004E4194	64			818	gui	high	class 00795B34: vtable			
+004E4194	64			818	gui	high	class 00795B34: vtable	src/game/menus/main_menu.cpp	menu_scripts	
 004E41D4	212	20		818	gui	high	class 00795B34: vtable			
 004E42A8	212	20		818	gui	high	class 00795B34: vtable			
-004E437C	1648	128		818	gui	high	class 00795B34: constructor			
+004E437C	1648	128		818	gui	high	class 00795B34: constructor	src/game/menus/main_menu.h	menu_scripts	
 004E49EC	16			818	gui	high	class 00795B34: vtable			
-004E49FC	4352	28		818	gui	high	class 00795B34: vtable			
+004E49FC	4352	28		818	gui	high	class 00795B34: vtable	src/game/menus/main_menu.cpp	menu_scripts	
 004E5AFC	64		create	822	gui	high	class 00797FE8: create			
 004E5B3C	100	8		822	gui	high	class 00797FE8: vtable			
 004E5BA0	184	8		822	gui	high	file 822: between 004E5B3C and 004E5C58			
@@ -22581,7 +22581,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006ACBC4	8				unknown	none	no evidence			
 006ACBCC	4				sdk	weak	related code 0.79, strength 1.8: callers			
 006ACBD0	4				sdk	weak	related code 0.65, strength 1.8: callers			
-006ACBD4	192				gui	likely	related code 1.00, strength 2.3: callers			
+006ACBD4	192				gui	likely	related code 1.00, strength 2.3: callers	src/game/menus/menu_parts.cpp	menu_scripts	
 006ACC94	192				gui	likely	related code 1.00, strength 2.3: callers, callees			
 006ACD54	192				gui	likely	related code 1.00, strength 3.5: neighbors, callers			
 006ACE14	244	4			gui	likely	related code 1.00, strength 2.3: callers			

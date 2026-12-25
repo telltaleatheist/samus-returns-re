@@ -6,6 +6,7 @@
 #include "game/menus/display_container.h"
 #include "game/menus/display_object.h"
 #include "game/menus/label.h"
+#include "game/menus/main_menu.h"
 #include "game/menus/menu_text.h"
 #include "game/menus/sprite.h"
 #include "game/reflection/class.h"
@@ -78,6 +79,7 @@ std::span<CClass* const> all_classes() {
         &game::CTunableMorphBallMovement::s_class,
         &game::CTunableCharacterMovement::s_class,
         &game::CTunableUnlockAreaSmartObjectComponent::s_class,
+        &game::CLowerScreenMenu::s_class,
         &game::CTunableMetroidRadar::s_class,
         &game::CTunableMinimapScenario::s_class,
         &game::CText::s_class,

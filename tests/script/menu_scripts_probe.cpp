@@ -18,7 +18,9 @@
 #include "game/lua/script_garbage.h"
 #include "game/menus/display_container.h"
 #include "game/menus/label.h"
+#include "game/menus/main_menu.h"
 #include "game/menus/menu_manager.h"
+#include "game/menus/menu_parts.h"
 #include "game/menus/menu_text.h"
 #include "game/menus/sprite.h"
 #include "game/menus/widget_requests.h"
@@ -30,6 +32,12 @@
 
 using namespace msr;
 using namespace msr::game;
+
+// The one thing it does here, as on the other side: it gives the menu a widget in place of the one its script makes.
+namespace msr::game {
+CDisplayObject* composition;
+void begin_main_menu(CLowerScreenMenu& menu) { menu.m_composition = ObjectRef(composition); }
+}  // namespace msr::game
 
 // No font is there, as on the other side.
 namespace msr::text {
@@ -84,6 +92,20 @@ void show_tree(const CDisplayObject& w, int depth) {
         for (const WidgetNode* n = box->m_children.m_first; n; n = n->m_next) show_tree(*n->m_widget, depth + 1);
 }
 
+const char* called(const CDisplayObject* widget) { return widget ? widget->m_name.c_str() : "none"; }
+
+// Values as id, kind and bits, all in one text.
+void read_values(const std::string& text, NamedValues& values) {
+    std::istringstream words(text);
+    unsigned id, bits;
+    char kind;
+    while (words >> std::hex >> id >> kind >> bits) {
+        if (kind == 'f') values.set(id, std::bit_cast<float>(bits));
+        if (kind == 'i') values.set(id, static_cast<int32_t>(bits));
+        if (kind == 'b') values.set(id, bits != 0);
+    }
+}
+
 }  // namespace
 
 int main() {
@@ -104,10 +126,12 @@ int main() {
     text::g_fonts = new text::Fonts(nullptr);
     text::g_texts = new text::Texts(nullptr);
     std::unique_ptr<script::ScriptHost> host;
+    ObjectRef main_menu;
     for (std::string line; std::getline(std::cin, line);) {
         std::vector<std::string> part;
         std::istringstream words(line);
         for (std::string word; std::getline(words, word, '\t');) part.push_back(word);
+        part.resize(5);
         const std::string& what = part[0];
         if (what == "file") {
             cartridge[part[1]] = from_hex(part[2]);
@@ -134,6 +158,31 @@ int main() {
             std::printf("ran %d\n", host->run_file(part[1], nullptr, true));
         } else if (what == "delete") {
             delete_widget(*g_menus->m_root->find(String(part[1].c_str())));
+        } else if (what == "sprite") {
+            CSprite* const sprite = make_sprite(StringId(part[1].c_str()), String(part[2].c_str()));
+            std::printf("sprite %s\n", called(sprite));
+            if (sprite) g_menus->m_root->add(*sprite);
+        } else if (what == "container") {
+            CDisplayObjectContainer* const box = make_container(StringId(part[1].c_str()), nullptr);
+            std::printf("container %s\n", called(box));
+            g_menus->m_root->add(*box);
+        } else if (what == "find") {
+            const StringId name(part[1].c_str());
+            const auto& root = *g_menus->m_root;
+            std::printf("find %s %s %s\n", called(find_part<CDisplayObject>(root, name)), called(find_part<CSprite>(root, name)),
+                        called(find_part<CDisplayObjectContainer>(root, name)));
+        } else if (what == "main") {
+            NamedValues values;
+            read_values(part[4], values);
+            game::composition = g_menus->m_root->child(StringId(part[2].c_str()));
+            make_main_menu(main_menu, String(part[1].c_str()), StringId(part[3].c_str()), values);
+            const auto* const menu = static_cast<CLowerScreenMenu*>(main_menu.get());
+            std::printf("main %d %d\n", menu->m_came_from, g_menus->m_focus.get() != nullptr);
+        } else if (what == "event") {
+            const bool left = part[1] == "left";
+            WidgetEvent event{ObjectRef(), left ? EventKind::kLeft : EventKind::kEntered, false, EventPhase(std::stoi(part[2]))};
+            auto* const menu = static_cast<CLowerScreenMenu*>(main_menu.get());
+            left ? menu->on_left(event) : menu->on_entered(event);
         } else if (what == "language") {
             std::printf("language %s\n", text::language_name(std::stoi(part[1])));
         } else if (what == "tree") {

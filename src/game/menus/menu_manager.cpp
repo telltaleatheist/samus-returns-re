@@ -7,6 +7,7 @@
 #include "game/input/input_queue.h"
 #include "game/menus/display_container.h"
 #include "game/menus/menu_calls.h"
+#include "game/menus/menu_parts.h"
 #include "game/menus/widget_requests.h"
 #include "game/reflection/class_table.h"
 #include "game/script/script_host.h"
@@ -61,10 +62,7 @@ CDisplayObject* MenuManager::make_widget(const StringId& name, const String& cla
         return nullptr;
     }
     CDisplayObject& widget = *static_cast<CDisplayObject*>(made);
-    widget.set_up(name, properties);
-    if (!widget.m_is_on_redraw_list &&
-        (widget.mF0 || widget.m_needs_redraw || (widget.on_stage().m_enabled && widget.has_effect_going())))
-        redraw_later(widget);
+    start_widget(widget, name, properties);
     return &widget;
 }
 

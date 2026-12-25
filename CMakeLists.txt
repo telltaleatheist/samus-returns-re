@@ -165,7 +165,10 @@ add_library(msr_game STATIC
   src/game/menus/focus.cpp
   src/game/menus/menu_calls.cpp
   src/game/menus/binding.cpp
+  src/game/menus/main_menu.cpp
+  src/game/menus/main_menu_calls.cpp
   src/game/menus/menu_manager.cpp
+  src/game/menus/menu_parts.cpp
   src/game/menus/placement.cpp
   src/game/menus/stage.cpp
   src/game/menus/sprite.cpp

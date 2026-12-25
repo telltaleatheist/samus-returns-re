@@ -538,7 +538,18 @@ Scripts call `GetCurrentPage` and `GetNumPages` (a whole number) and `SetParseSp
 **Checked:** 610 steps (`label_steps`: texts, fonts, pages, places, orders, names, calls) tell the items the same and leave the two widgets the same, bit for bit, on
 both processors. Fonts, pictures and keys were made up. **Not checked:** a first line other than 0 (+0x184).
 
-## 12. How the main menu is made (0x4B2FA0), read and not ported
+## 12. How the main menu is made
+
+**Ported:** the root of it (`main_menu.cpp`: 0x2AE68C, 0x2AEE3C, and of the class its constructor, its destructor and what it does when it is
+entered and left), and how code finds and makes a part (`menu_parts.cpp`). The rest of this section is 0x4B2FA0, read and not ported.
+
+- **The root** goes under the menus' root as the first child, on stage 1, and is then switched on. The widget that its script makes (+0x15C) isn't its child: the root
+  switches it on and off when it is entered and left, deletes it when it goes, and it gets the focus.
+- **The root's name and values** are given by the caller, as they are the game's content (see "The data"). Nothing calls `make_main_menu` yet: the mode MAINMENU isn't ported that far.
+- **A sprite made in code** (0x1AE520) isn't made at all when no sheet has its picture. A container (0x6ACBD4) always is. Neither puts what it makes into a container, and
+  neither goes through the classes' names as a script's does.
+- **Not there yet:** the three pictures that the constructor loads (0x4AC2A0), the members that no ported code uses, and 0x4A92A0, which sets most of them for the start.
+- **Events aren't sent yet** (0x18C52C, `send_event`), so in our program nothing enters or leaves a widget by itself.
 
 0x4B2FA0 is 50,128 bytes and makes 2,096 calls to 80 functions (counted by script from the disassembly). It
 is run from 0x2AE68C, which makes the menu's root widget (0x1314 bytes, constructor 0x4E437C) and then calls 0x4A92A0. That 0x4B2FA0 is
@@ -576,11 +587,11 @@ slots' list, the gallery's bars, and the calls to 0x4B0B34, 0x4B2008 and 0x4DED7
 
 **Called and not ported** (bytes; the ones under 70 left out)
 
-- Called straight from it: 0x4B0B34 5,332 (a padlock group; it calls 0x4AFC08 340, 0x4B0A00 308, 0x4B08CC 308, 0x4B04E8 148), 0x4DED74 904,
+- Called straight from it, 0x1AE520 and 0x6ACBD4 ported since: 0x4B0B34 5,332 (a padlock group; it calls 0x4AFC08 340, 0x4B0A00 308, 0x4B08CC 308, 0x4B04E8 148), 0x4DED74 904,
   0x4B2008 548, 0x4C1364 220, 0x4C8600 176, 0x4C84B0 168, 0x4C513C 264, 0x1AE520 244, 0x6ACBD4 192, 0x6BCCCC 164, 0x6AD0CC 132.
 - The slots: 0x1B05DC 1,020, 0x1B0B54 972, 0x1B09D8 380, 0x17D308 288, 0x1A1B3C 220, 0x18CF34 204.
 - Handles: four getters of 156 and three assignments of 96 with the same body, one template each in ours.
-- Around it: 0x2AE68C 1,968, 0x4E437C 1,648, 0x4A92A0 352 (calls 0x4DC018 1,092, 0x4A8F88 792, 0x4DF0FC 416, 0x4E070C 172), 0x2AEE3C 384.
+- Around it: 0x4A92A0 352 (calls 0x4DC018 1,092, 0x4A8F88 792, 0x4DF0FC 416, 0x4E070C 172).
 
 **A cut into pieces**
 
