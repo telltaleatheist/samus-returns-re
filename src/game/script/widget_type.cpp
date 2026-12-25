@@ -102,6 +102,24 @@ int call_function(lua_State* L) {
     return push_answer(L, widget->call(name_hash(name), fit ? &arguments : nullptr));
 }
 
+// Sets a property. A vector is taken, but no property is one. @ 0x00239544
+int set_field(lua_State* L) {
+    if (lua_type(L, 1) != LUA_TUSERDATA) return 0;
+    CDisplayObject* const widget = check_widget(L, 1);
+    if (!widget) return luaL_error(L, "DisplayObject has been deleted!");
+    const StringId name(luaL_checkstring(L, 2));
+    NamedValues values;
+    switch (lua_type(L, 3)) {
+        case LUA_TBOOLEAN: values.set(name, check_boolean(L, 3)); break;
+        case LUA_TNUMBER: values.set(name, luaL_checknumber(L, -1)); break;
+        case LUA_TSTRING: values.set(name, luaL_checkstring(L, 3)); break;
+        case LUA_TUSERDATA: return userdata_of(L, 3, kVectorType) ? 0 : luaL_error(L, "Invalid user type assignment");
+        default: return luaL_error(L, "Unknown type");
+    }
+    widget->set_properties(values);
+    return 0;
+}
+
 // A property's value, or a function to call. Nothing for a widget that is gone. @ 0x00238EBC
 int get_field(lua_State* L) {
     if (lua_type(L, 1) != LUA_TUSERDATA) return 0;
@@ -145,7 +163,7 @@ int get_field(lua_State* L) {
 
 // 0x006C6BA4
 const std::vector<Native> kDisplayObjectMethods = {
-    {"__gc", 0x22D3F4, release}, {"__eq", 0x22D2E0, is_same}, {"__newindex", 0x239544}, {"__index", 0x238EBC, get_field}};
+    {"__gc", 0x22D3F4, release}, {"__eq", 0x22D2E0, is_same}, {"__newindex", 0x239544, set_field}, {"__index", 0x238EBC, get_field}};
 
 void add_display_object_type(lua_State* L) {
     luaL_newmetatable(L, kDisplayObjectType);

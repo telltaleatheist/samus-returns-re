@@ -5615,7 +5615,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002385E4	2060	16			lua	high	in the script function table 006C80A8	src/game/script/blackboard_functions.cpp set_prop	script_calls	
 00238DF0	204	24			lua	likely	related code 0.96, strength 5.4: callers, neighbors	src/game/script/widget_functions.cpp	menu_scripts menu_scripts_of_the_dump	
 00238EBC	1672	72			lua	high	in the script function table 006C6BA4	src/game/script/widget_type.cpp	menu_scripts menu_scripts_of_the_dump	
-00239544	1828	112			lua	high	in the script function table 006C6BA4			
+00239544	1828	112			lua	high	in the script function table 006C6BA4	src/game/script/widget_type.cpp	menu_scripts	
 00239C68	268	8			lua	likely	related code 1.00, strength 3.5: neighbors, callers	src/game/script/widget_type.cpp	menu_scripts menu_scripts_of_the_dump	
 00239D74	104	4			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp	menu_scripts menu_scripts_of_the_dump	
 00239DDC	8				lua	high	in the script function table 006C7E18	src/game/script/natives_gui.cpp	script_calls	

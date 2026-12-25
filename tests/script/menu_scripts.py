@@ -131,6 +131,9 @@ SCRIPTS = (
     b"GUI.SpriteSetFilterEnabled(text)", b"GUI.SpriteSetFilterEnabled(one, false, 1)",
     b"GUI.SetLabelText(text, 'new \\200 #A#') GUI.SetLabelText('Box.Text', 'newer') GUI.SetLabelText(one, 'x') GUI.SetLabelText(one) GUI.SetLabelText(line, 'x') GUI.SetLabelText(text, 12)",
     b"GUI.SetLabelText(text)",
+    # Set as fields: each kind of value, a name that isn't there, and what can't be one.
+    b"one.X = 0.375 one.Enabled = true one.SpriteSheetItem = 'none' one.X = V3D(1, 2, 3) one.Nothing = 5 one[1] = 2 text.Text = 'by a field' one.FocusIdx = 4 one.Angle = '2'",
+    b"one.X = one", b"one.X = nil", b"one.X = {}", b"one[true] = 1", b"__DisplayObjectType.__newindex(3, 'X', 1) __DisplayObjectType.__newindex(V3D(1, 2, 3), 'X', 1)",
     # Read: each kind of value, those worked out from the parents, and the paths. Not ScreenIdx (docs/fixes.md).
     b"show(one.ID, one.X, one.Enabled, one.StageID, one.Parent, one.Path, one.GlobalStageID, one.GlobalX, one.GlobalEnabled, one.InDisplayList, one.GlobalSizeX, box.Parent, root.Parent)",
     b"print(one.Nothing)", b"print(one[1])", b"print(one[true])", b"print(one.x)",
@@ -148,7 +151,7 @@ SCRIPTS = (
     # Screens.
     b"show(GUI.CreateCompInstanceEx('Top', 'Screen', {X = 0.5, StageID = 'LoadingDn'})) print(GUI.CreateCompInstanceEx('Top', 'Missing', {}), select('#', GUI.CreateCompInstanceEx('Top', 'Screen', {}, 1)))",
 )
-AFTER = (b"print(other == other) print(other == one)", b"print(other.X, other.Nothing, GUI.SetProperties(other, {X = 1}), GUI.CreateDisplayObject(other, 'x', 'CSprite', {}))",
+AFTER = (b"print(other == other) print(other == one)", b"other.X = 1", b"print(other.X, other.Nothing, GUI.SetProperties(other, {X = 1}), GUI.CreateDisplayObject(other, 'x', 'CSprite', {}))",
          b"local f = one.GetAABB print(select('#', f(other)), box:FindChild('Other'), box:AddChild(other))", b"one, other, box, text, line, root = nil collectgarbage()")
 
 

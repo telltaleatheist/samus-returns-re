@@ -235,7 +235,9 @@ error's text goes to a local buffer that 0x18406C ignores, so **script errors ar
   Reading a field (0x238EBC) asks the widget for a property of that name and then for a function, and a name that is neither is an
   error. The function (0x239C68) is called with what the script gives: yes or no, numbers, texts, widgets, and a vector as three
   numbers. With 16 values or more it isn't called at all, and the script gets nothing. A widget that is gone reads as nothing and
-  its functions do nothing, but `==` with it is an error. Setting a field is 0x239544, not ported.
+  its functions do nothing, but `==` with it is an error, and so is
+  setting a field. Setting one (0x239544) takes a yes or no, a number or a text; a vector is taken, but no property is one, and
+  anything else is an error. No script on the cartridge sets one this way when the menus start.
 
 Lua itself has no built-in vector type.
 
