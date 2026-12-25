@@ -26,7 +26,7 @@ class Model {
     const std::vector<game::IndexBuffer*>& indices() const { return indices_; }
     const std::vector<Textures>& textures() const { return textures_; }       // by material
     const std::vector<Matrix>& transforms() const { return transforms_; }
-    const GraphicsResource* animation() const { return animation_; }          // of the same name; null: none
+    GraphicsResource* animation() const       { return animation_; }          // of the same name; null: none
 
  private:
     // +0x00 not kept, 1 byte: whether it is made
@@ -36,7 +36,7 @@ class Model {
     std::vector<game::IndexBuffer*> indices_;
     std::vector<Textures> textures_;
     std::vector<Matrix> transforms_;
-    const GraphicsResource* animation_ = nullptr;  // +0x0C
+    GraphicsResource* animation_ = nullptr;        // +0x0C
 };
 
 }  // namespace msr::resource

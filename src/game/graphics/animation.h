@@ -45,7 +45,9 @@ struct AnimationObject : LoadedObject {
 struct LoadedAnimation {                               // @ 0x001B9690
     static constexpr uint32_t k3dsSize = 0x5C;
 
-    void set(resource::Resource* resource);            // @ 0x001F82F4. The object it had goes at once, so nothing may play it any more
+    LoadedAnimation() = default;
+    ~LoadedAnimation() { set(nullptr); }               // @ 0x0019A08C
+    void set(resource::Resource* resource);            // @ 0x001F82F4, with a use of it. The object it had goes at once, so nothing may play it any more
 
     std::unique_ptr<AnimationObject> m_object;         // +0x44
     float m_speed = 30.0f;                             // +0x4C, frames in a second

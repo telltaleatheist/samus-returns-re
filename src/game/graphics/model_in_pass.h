@@ -1,0 +1,75 @@
+// A model that a pass shows: the thing that stands in the pass, and the item that the drawer takes. docs/scene.md, "What a layer holds".
+#pragma once
+#include <cstdint>
+
+#include "game/graphics/scene_objects.h"
+
+namespace msr::resource {
+class Resource;
+}
+
+namespace msr::game {
+
+struct ModelMotion;
+struct ModelObject;
+
+struct DrawnModel : DrawnItem {                        // @ 0x00175580
+    static constexpr uint32_t k3dsSize = 0x2C8;
+
+    DrawnModel();
+    ~DrawnModel();                                     // @ 0x00199668
+    DrawnModel(const DrawnModel&) = delete;
+    DrawnModel& operator=(const DrawnModel&) = delete;
+
+    ModelObject* model() const { return static_cast<ModelObject*>(m_drawn); }   // null: none
+    // A new object of the file's model, which it stands at the middle of, with the sphere around it. The animation that the file has
+    // begins. Null: none any more. @ 0x001B8E68
+    void show(resource::Resource* file);
+    void stop();                                       // @ 0x001992F4, no model and nothing that moves it
+    void step(float seconds);                          // @ 0x001D5504, its animation, then its joints and meshes. Only while it is shown
+    void move(ObjectPlace& to);                        // @ 0x001D53C8, the sphere grows with the largest of the three scales
+    void set_scale(const Vector3& scale);              // @ 0x005864A4, the same
+
+    Bounds m_bounds;                                   // +0x08
+    bool m_shown = false;                              // +0x40, off: its animations rest
+    void* m_drawn = nullptr;                           // +0x44, a ModelObject
+    ObjectPlace m_place;                               // +0x48, what the model's object has
+    resource::Resource* m_file = nullptr;              // +0xA4, the last one it was given
+    ModelMotion* m_motion = nullptr;                   // +0xA8, null while it never had a model
+    // +0xAC not kept, 529 bytes: the rest of ModelMotion, a point in it, and colors that fade
+    bool m_settled = false;                            // +0x2BD, nothing has moved since its joints were settled
+    // +0x2BE not kept, 2 bytes: whether it was hidden by itself, and one that keeps it without a pose
+    bool m_holds_still = false;                        // +0x2C0, its animation stays at its frame
+    // +0x2C1 not kept, 1 byte: whether it is among those that the animations' own step goes through
+    bool m_with_scene = true;                          // +0x2C2, its time goes by the scene's speed
+    // +0x2C3 not kept, 5 bytes: whether it was given a file, and has anything to move
+};
+
+// vtable 0x006E8348
+class ModelInPass : public PassObject {
+ public:
+    static constexpr uint32_t k3dsSize = 0xE0;
+
+    ModelInPass();                                     // @ 0x00198718
+    ~ModelInPass() override { delete m_item; }         // @ 0x00173A18, 0x0057E694
+    ModelInPass(const ModelInPass&) = delete;
+    ModelInPass& operator=(const ModelInPass&) = delete;
+    void stop() override { m_item->stop(); }           // @ 0x001992EC
+    void step(float seconds) override;                 // @ 0x0057E3D8
+    void set_place(const Vector3& place);              // +0x18 @ 0x001B67C0
+    void set_angles(const Vector3& angles);            // +0x1C @ 0x001B6690, in radians
+    void set_scale(const Vector3& scale);              // +0x20 @ 0x0057E4C4
+    void set_on(bool on) override;                     // @ 0x00154F18
+    void set_shown(bool shown);                        // +0x2C @ 0x00154F9C
+    void make_ready(bool now) override;                // @ 0x0057E228
+    void set_can_be_unseen(bool can);                  // +0x34 @ 0x001B6664
+    void set_steps(bool steps);                        // +0x38 @ 0x0057E388
+    void set_sphere(const Bounds& given);              // +0x40 @ 0x001D6284
+    DrawnItem* item() override { return m_item; }      // @ 0x005E064C
+    void show_file(resource::Resource* file);          // +0x48 @ 0x0057E26C
+
+    DrawnModel* m_item;                                // +0xD8
+    bool m_unseen = false;                             // +0xDC
+};
+
+}  // namespace msr::game

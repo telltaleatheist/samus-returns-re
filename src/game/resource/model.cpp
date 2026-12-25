@@ -13,8 +13,8 @@ uint32_t bytes_of(uint32_t numbers) {   // @ 0x0054AF10
     return kind == 1 ? count * 2 : kind == 2 || kind == 3 ? count * 4 : 0;
 }
 
-const GraphicsResource* hold(GraphicsResource* resource, const std::string& name, uint8_t kind) {
-    return dynamic_cast<const GraphicsResource*>(resource->hold(StringId(name.c_str()), Group::Graphics, kind));
+GraphicsResource* hold(GraphicsResource* resource, const std::string& name, uint8_t kind) {
+    return dynamic_cast<GraphicsResource*>(resource->hold(StringId(name.c_str()), Group::Graphics, kind));
 }
 
 // @ 0x0057A5D4, but for the shader

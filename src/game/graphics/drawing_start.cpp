@@ -71,6 +71,7 @@ void FrameDrawing::start(file::Registry& devices, resource::ResourceManager& res
     g_drawer = m_drawer = new Drawer;
     start_drawer(*m_drawer, devices, resources);
     m_scene = new Scene;
+    m_scene->start();
     m_on = true;
 }
 

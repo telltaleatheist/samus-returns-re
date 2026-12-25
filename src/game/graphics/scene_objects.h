@@ -22,7 +22,7 @@ struct DrawnItem {
     ItemHolder* m_holder;    // +0x04, itself
 };
 
-// One that is drawn by a ScreenPicture, a FlatSprite, a FlatText or another, by its kind.
+// One that is drawn by a ScreenPicture, a FlatSprite, a FlatText or another, by its kind. A model's is a DrawnModel instead.
 struct ItemHolder : DrawnItem {
     // +0x08 not kept, 60 bytes: a sphere around it
     void* m_drawn;           // +0x44

@@ -9,6 +9,7 @@
 #include "game/graphics/drawer.h"
 #include "game/graphics/flat_pass.h"
 #include "game/graphics/mesh_drawing.h"
+#include "game/graphics/model_in_pass.h"
 #include "game/graphics/model_object.h"
 #include "game/graphics/shader_list.h"
 #include "game/graphics/texture_units.h"
@@ -57,7 +58,7 @@ void WorldEntries::clear() { m_count = m_solid_count = m_see_through_count = m_o
 
 void WorldEntries::add(const DrawnItem& item) {
     if (item.m_kind != kModelItem) return;
-    const ModelObject& object = *static_cast<const ModelObject*>(item.m_holder->m_drawn);
+    const ModelObject& object = *reinterpret_cast<const DrawnModel*>(item.m_holder)->model();
     for (const ObjectNode& node : object.m_nodes) {
         if (!shows(node) || !node.m_material) continue;   // FIX (A): the original reads a material's flags through null
         if (m_count == kRoom) return;   // FIX (A): the original writes on past its room

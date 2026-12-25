@@ -23,6 +23,28 @@ struct Bounds {                       // @ 0x001D6310
     int8_t m_hid_by = 0;              // +0x35, the side of what the camera sees that hid it last
 };
 
+// From where to where some points go. A number that isn't one is passed over, unless it is the first.
+struct Span {
+    static constexpr uint32_t k3dsSize = 0x08;
+
+    void take(float x);
+    float size() const { return most - least; }
+
+    float least = 1.0f;               // +0x00, so while there is none
+    float most = -1.0f;               // +0x04
+};
+struct PointBox {                     // @ 0x001D642C
+    static constexpr uint32_t k3dsSize = 0x1C;
+
+    void take(const Vector3& point);  // @ 0x001D6368
+    Vector3 middle() const;           // @ 0x001D9CC0; 0x001D9C98 is its size
+
+    // +0x00 not kept, 4 bytes: its class
+    Span x;                           // +0x04
+    Span y;                           // +0x0C
+    Span z;                           // +0x14
+};
+
 struct CameraView;
 bool sphere_is_seen(const Vector3& center, float radius, const CameraView* view);   // @ 0x0019E6F0, what is smaller than 0.0001 always is
 

@@ -173,5 +173,4 @@ overlap and are rough.
 
 | what | where | about |
 |---|---|---|
-| **A model in the scene** | 0x1B8E68 gives a scene's object its model: the size of the sphere around it, and the animation of the same name if there is one. Called from 0x1992F4, 0x57E26C, 0x57FA68 | 9.2 KB, with 1 KB of making the object, which is done |
 | **Drawing it** | graphics.md, "The world's pass". 0x588ABC, 0x588E98, 0x585720 and 0x1B8E68 are the four that put a loaded thing in a scene's object at +0x44; the first and the last use the model's object | 12 KB, and 9 KB for lights |

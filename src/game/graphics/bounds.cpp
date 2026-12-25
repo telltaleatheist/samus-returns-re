@@ -20,4 +20,21 @@ void Bounds::set_radius(float radius) {
     m_has_none = m_whole_radius == 0;
 }
 
+void Span::take(float x) {
+    if (!(least <= most)) least = most = x;
+    else if (least > x) least = x;
+    else if (most < x) most = x;
+}
+
+void PointBox::take(const Vector3& point) {
+    x.take(point.x);
+    y.take(point.y);
+    z.take(point.z);
+}
+
+Vector3 PointBox::middle() const {
+    const auto of = [](const Span& span) { return crt::canonical((span.least + span.most) * 0.5f); };
+    return {of(x), of(y), of(z)};
+}
+
 }  // namespace msr::game

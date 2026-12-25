@@ -7,6 +7,7 @@
 #include "game/math/interpolate.h"
 #include "game/resource/graphics_resource.h"
 #include "game/resource/model_file.h"
+#include "game/resource/resource_manager.h"
 
 namespace msr::game {
 
@@ -37,12 +38,18 @@ void AnimationObject::fill() { m_animation = m_graphics ? m_graphics->animation(
 
 // FIX (A): a resource that isn't an animation lasts 0 seconds and moves nothing, where the original reads through null.
 void LoadedAnimation::set(resource::Resource* resource) {
-    m_object.reset();
+    if (m_object) {
+        m_object.reset();
+        m_resource->manager().give_back(m_resource);
+    }
     if (!resource) return;
     m_resource = resource;
     m_object = std::make_unique<AnimationObject>();
     m_object->set_resource(resource);
-    if (!m_object->m_animation) m_object.reset();
+    if (m_object->m_animation)
+        resource->add_use();
+    else
+        m_object.reset();
     m_frames = m_object ? crt::to_s32(m_object->m_animation->length()) : 0;
     m_seconds = canonical(static_cast<float>(m_frames) / m_speed);
 }

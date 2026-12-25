@@ -256,6 +256,7 @@ add_library(msr_data STATIC
   src/game/graphics/drawing_start.cpp
   src/game/graphics/material.cpp
   src/game/graphics/mesh_drawing.cpp
+  src/game/graphics/model_in_pass.cpp
   src/game/graphics/model_object.cpp
   src/game/graphics/object_mesh.cpp
   src/game/graphics/picture_object.cpp
@@ -373,6 +374,8 @@ add_executable(model_at_rest_test EXCLUDE_FROM_ALL tests/graphics/model_at_rest_
 target_link_libraries(model_at_rest_test PRIVATE msr_data msr_platform)
 add_executable(kinds_of_surface_test EXCLUDE_FROM_ALL tests/graphics/kinds_of_surface_test.cpp)
 target_link_libraries(kinds_of_surface_test PRIVATE msr_data msr_platform)
+add_executable(models_in_scene_test EXCLUDE_FROM_ALL tests/graphics/models_in_scene_test.cpp)
+target_link_libraries(models_in_scene_test PRIVATE msr_data msr_platform)
 
 add_executable(float_math_probe EXCLUDE_FROM_ALL tests/crt/float_math_probe.cpp)
 target_link_libraries(float_math_probe PRIVATE msr_float_math)

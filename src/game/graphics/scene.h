@@ -149,6 +149,11 @@ struct Scene {
     Scene(const Scene&) = delete;
     Scene& operator=(const Scene&) = delete;
 
+    // What draws the passes. 0x0012AAB4, less the light that the world begins with
+    void start() {
+        for (PassKind* const kind : {m_world, m_overlay_top, m_overlay_touch, m_flat_top, m_flat_touch}) kind->start();
+    }
+
     void begin();                            // @ 0x0013DB6C, every pass
     void step(float delta);                  // @ 0x0013DCE8, those shown
     void draw();                             // @ 0x0013D97C

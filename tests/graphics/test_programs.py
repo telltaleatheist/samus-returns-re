@@ -10,6 +10,7 @@ program("settings_renderer", target="settings_renderer_test", needs=["MSR_GPU_TE
 program("pictures_on_stages", target="pictures_on_stages_test", needs=["MSR_GPU_TESTS", "MSR_DUMP"])
 program("model_at_rest", target="model_at_rest_test", needs=["MSR_GPU_TESTS", "MSR_DUMP"])
 program("kinds_of_surface", target="kinds_of_surface_test", needs=["MSR_GPU_TESTS", "MSR_DUMP"])
+program("models_in_scene", target="models_in_scene_test", needs=["MSR_DUMP"])
 program("material_lives", target="material_lives_test")
 program("shader_uses", target="shader_uses_probe", script="tests/graphics/shader_uses.py",
         needs=["MSR_CODE_BIN"], files=["tests/file/device_requests.py", "tools/packs.py", "tests/harness/original.py"])
@@ -24,4 +25,8 @@ program("model_object_real", **MODEL_OBJECT, arguments=["real"], needs=["MSR_COD
 ANIMATIONS = dict(target="animations_probe", script="tests/graphics/animations.py")
 ANIMATIONS_FILES = ["tests/graphics/model_object.py", *MODEL_OBJECT_FILES]
 program("animations", **ANIMATIONS, x86_64=True, needs=["MSR_CODE_BIN"], files=ANIMATIONS_FILES)
+SCENE_MODELS = dict(target="animations_probe", script="tests/graphics/scene_models.py")
+SCENE_MODELS_FILES = ["tests/graphics/animations.py", *ANIMATIONS_FILES]
+program("scene_models", **SCENE_MODELS, needs=["MSR_CODE_BIN"], files=SCENE_MODELS_FILES)
+program("scene_models_real", **SCENE_MODELS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=SCENE_MODELS_FILES)
 program("animations_real", **ANIMATIONS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=ANIMATIONS_FILES)

@@ -2138,8 +2138,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00154E54	16				unknown	none	no evidence			
 00154E64	16				unknown	none	no evidence			
 00154E74	164				samus	weak	related code 0.77, strength 0.9: callers			
-00154F18	132				unknown	none	no evidence			
-00154F9C	84				unknown	none	no evidence			
+00154F18	132				unknown	none	no evidence	src/game/graphics/model_in_pass.cpp	model_is_on_00154F18	
+00154F9C	84				unknown	none	no evidence	src/game/graphics/model_in_pass.cpp	model_is_shown_00154F9C	
 00154FF0	108				unknown	none	no evidence	src/game/graphics/scene_objects.cpp	pass_object_set_on_00154FF0 pictures_on_stages	
 0015505C	240	20			unknown	none	no evidence	src/game/engine/fades.cpp	fade_rectangle_starts_0015505C	
 0015514C	668	48			unknown	none	no evidence			
@@ -2565,7 +2565,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001737A8	156				unknown	none	no evidence			
 00173844	228				world	weak	related code 0.62, strength 0.9: callers			
 00173928	240				graphics-engine	weak	related code 0.69, strength 1.0: callees			
-00173A18	88	8			unknown	none	no evidence			
+00173A18	88	8			unknown	none	no evidence	src/game/graphics/model_in_pass.h	models_in_scene	
 00173A70	84				graphics-engine	weak	related code 0.74, strength 2.1: callers, callees	src/game/graphics/camera.cpp	make_camera_00150770	
 00173AC4	592	48			unknown	none	no evidence	src/game/graphics/scene_objects.h	make_camera_00150770	
 00173D14	88	8			unknown	none	no evidence			
@@ -2612,7 +2612,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00175454	48				graphics-engine	likely	related code 1.00, strength 2.2: callers, neighbors			
 00175484	136	8			graphics-engine	weak	related code 0.82, strength 2.0: neighbors			
 0017550C	116	16		83	graphics-engine	high	file 83: reads its variable 00777164			
-00175580	36				graphics-engine	weak	related code 0.64, strength 1.0: neighbors			
+00175580	36				graphics-engine	weak	related code 0.64, strength 1.0: neighbors	src/game/graphics/model_in_pass.cpp DrawnModel	scene_models scene_models_real	
 001755A4	40				unknown	none	no evidence	src/game/graphics/picture_object.cpp	make_picture_object_00449964	
 001755CC	16	4			unknown	none	no evidence			
 001755DC	20	4			unknown	none	no evidence			
@@ -3022,7 +3022,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00198330	68				unknown	none	no evidence			
 00198374	208	4			unknown	none	no evidence			
 00198444	724	48			unknown	none	no evidence			
-00198718	620	48			world	weak	related code 0.77, strength 0.9: callers			
+00198718	620	48			world	weak	related code 0.77, strength 0.9: callers	src/game/graphics/model_in_pass.h ModelInPass	models_in_scene	
 00198984	216	4			unknown	none	no evidence	src/game/graphics/camera.cpp	camera_steps_0057E82C	
 00198A5C	592	48			unknown	none	no evidence			
 00198CAC	8				unknown	none	no evidence			00198CB4
@@ -3041,11 +3041,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0019921C	148	8			unknown	none	no evidence	src/game/engine/fades.cpp	fade_rectangle_starts_0015505C	
 001992B0	36				unknown	none	no evidence			
 001992D4	24				world	weak	related code 0.63, strength 1.1: callers			
-001992EC	8				unknown	none	no evidence			001992F4
-001992F4	84	4			graphics-engine	weak	related code 0.64, strength 1.0: neighbors			
+001992EC	8				unknown	none	no evidence	src/game/graphics/model_in_pass.h	models_in_scene	001992F4
+001992F4	84	4			graphics-engine	weak	related code 0.64, strength 1.0: neighbors	src/game/graphics/model_in_pass.cpp stop	models_in_scene	
 00199348	256	4		92	graphics-engine	high	file 92: reads its variable 0070BA90			
 00199448	544	36			graphics-engine	weak	related code 0.75, strength 1.3: neighbors			
-00199668	132	4			unknown	none	no evidence			
+00199668	132	4			unknown	none	no evidence	src/game/graphics/model_in_pass.cpp	models_in_scene	
 001996EC	408	20			graphics-engine	weak	related code 0.84, strength 2.3: neighbors, callers	src/game/graphics/camera.cpp	camera_works_out_00586974 camera_eye_0017463C camera_target_0017478C	
 00199884	248	20		90	graphics-engine	high	file 90: reads its variable 00779568	src/game/graphics/camera.cpp	camera_looks_back_00199884 make_camera_00150770	
 0019997C	240	28			graphics-engine	likely	related code 1.00, strength 3.1: callers, neighbors	src/game/graphics/camera.cpp	camera_looks_back_00199884 make_camera_00150770	
@@ -3060,8 +3060,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00199C4C	20				unknown	none	no evidence			
 00199C60	52				unknown	none	no evidence			
 00199C94	968	20			unknown	none	no evidence			
-0019A05C	48	4			unknown	none	no evidence			
-0019A08C	20				unknown	none	no evidence			
+0019A05C	48	4			unknown	none	no evidence	src/game/graphics/animation.cpp set	models_in_scene	
+0019A08C	20				unknown	none	no evidence	src/game/graphics/animation.h	models_in_scene	
 0019A0A0	516	8			unknown	none	no evidence			
 0019A2A4	700	4			graphics-engine	likely	related code 1.00, strength 2.5: callers, neighbors			
 0019A560	196	8			graphics-engine	likely	related code 1.00, strength 2.2: callers, neighbors	src/game/graphics/program_choice.cpp	set_light_strength_0019A560	
@@ -3533,9 +3533,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B6508	44				unknown	none	no evidence			
 001B6534	180				world	weak	related code 0.90, strength 1.5: callers			
 001B65E8	124	8			world	weak	related code 0.88, strength 1.5: callers			
-001B6664	44				unknown	none	no evidence			
-001B6690	304	4			unknown	none	no evidence			
-001B67C0	208	4			unknown	none	no evidence			
+001B6664	44				unknown	none	no evidence	src/game/graphics/model_in_pass.cpp	model_can_be_unseen_001B6664	
+001B6690	304	4			unknown	none	no evidence	src/game/graphics/model_in_pass.cpp	model_is_turned_001B6690	
+001B67C0	208	4			unknown	none	no evidence	src/game/graphics/model_in_pass.cpp	model_is_placed_001B67C0	
 001B6890	192	8			graphics-engine	weak	related code 0.68, strength 2.2: callers, neighbors	src/game/graphics/camera.cpp	make_camera_00150770	
 001B6950	600	8		1047	graphics-engine	high	file 1047: reads its variable 00766920			
 001B6BA8	108				unknown	none	no evidence			
@@ -3569,7 +3569,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B8BF0	456	92			unknown	none	no evidence			
 001B8DB8	44	4			unknown	none	no evidence			
 001B8DE4	132	8			unknown	none	no evidence			
-001B8E68	1120	36			graphics-engine	weak	related code 0.67, strength 0.9: callers, neighbors			
+001B8E68	1120	36			graphics-engine	weak	related code 0.67, strength 0.9: callers, neighbors	src/game/graphics/model_in_pass.cpp show	scene_models scene_models_real	
 001B92C8	96	8			unknown	none	no evidence			
 001B9328	412				unknown	none	no evidence	src/game/graphics/animation.cpp AnimationPlayer	animations animations_real	
 001B94C4	420	36			unknown	none	no evidence	src/game/graphics/camera.cpp	make_camera_00150770	
@@ -3945,8 +3945,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D30C0	48	4			graphics-engine	likely	related code 0.94, strength 3.4: callers, shared data, neighbors	src/game/graphics/program_choice.cpp	set_program_0019391C	
 001D30F0	2196	8			graphics-engine	weak	related code 0.64, strength 1.0: neighbors			
 001D3984	96				unknown	none	no evidence	src/game/graphics/animation.cpp begin	animations animations_real	
-001D39E4	84				unknown	none	no evidence			
-001D3A38	16				unknown	none	no evidence			
+001D39E4	84				unknown	none	no evidence	src/game/graphics/animation.cpp begin	scene_models scene_models_real	
+001D3A38	16				unknown	none	no evidence	src/game/graphics/animation.cpp begin	scene_models scene_models_real	
 001D3A48	92	4			unknown	none	no evidence	src/game/graphics/animation.h Pose	animations animations_real	
 001D3AA4	212				unknown	none	no evidence	src/game/graphics/animation.cpp hang_in	animations animations_real	
 001D3B78	144	8			unknown	none	no evidence	src/game/graphics/model_object.cpp step	model_object model_object_real	
@@ -3978,9 +3978,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D5224	324	12			graphics-engine	weak	related code 0.85, strength 2.4: neighbors, callers, callees			
 001D5368	48	4		1149	graphics-engine	high	file 1149: reads its variable 007C7BEC			
 001D5398	48	4			graphics-engine	weak	related code 0.78, strength 1.8: neighbors, callers			
-001D53C8	300				unknown	none	no evidence			
+001D53C8	300				unknown	none	no evidence	src/game/graphics/model_in_pass.cpp move	model_steps_0057E3D8 model_is_placed_001B67C0	
 001D54F4	16				unknown	none	no evidence			001D5504
-001D5504	420	8			graphics-engine	weak	related code 0.62, strength 0.8: neighbors			
+001D5504	420	8			graphics-engine	weak	related code 0.62, strength 0.8: neighbors	src/game/graphics/model_in_pass.cpp step	scene_models scene_models_real model_steps_0057E3D8	
 001D56A8	64				gui	weak	related code 0.65, strength 2.3: callers	src/game/graphics/picture_object.cpp	picture_blending_001D56A8	
 001D56E8	472	32			graphics-engine	likely	related code 0.85, strength 2.6: callees, shared data, neighbors			
 001D58C0	212	4			graphics-engine	weak	related code 0.64, strength 1.0: neighbors			
@@ -3997,11 +3997,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D61E4	64				unknown	none	no evidence			
 001D6224	24				world	weak	related code 0.75, strength 2.1: callers			
 001D623C	72	4			unknown	none	no evidence	src/game/graphics/bounds.cpp	camera_steps_0057E82C	
-001D6284	40				graphics-engine	weak	related code 1.00, strength 1.5: callers			001D62AC
+001D6284	40				graphics-engine	weak	related code 1.00, strength 1.5: callers	src/game/graphics/model_in_pass.cpp	model_takes_a_sphere_001D6284	001D62AC
 001D62AC	100	8			unknown	none	no evidence	src/game/graphics/bounds.cpp	bounds_radius_001D62AC	
 001D6310	88	8			unknown	none	no evidence	src/game/graphics/bounds.h	large_pool_is_made_00156990 make_camera_00150770	
-001D6368	196				unknown	none	no evidence			
-001D642C	56	12			unknown	none	no evidence			
+001D6368	196				unknown	none	no evidence	src/game/graphics/bounds.cpp	scene_models scene_models_real box_takes_001D6368	
+001D642C	56	12			unknown	none	no evidence	src/game/graphics/bounds.cpp	scene_models scene_models_real	
 001D6464	16	4			unknown	none	no evidence			
 001D6474	12				unknown	none	no evidence			001D6480
 001D6480	76				unknown	none	no evidence			
@@ -4052,7 +4052,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D9014	308	8			unknown	none	no evidence			
 001D9148	64				enemies	likely	related code 0.95, strength 2.3: callers			
 001D9188	16				enemies	likely	related code 0.95, strength 2.7: callers	src/game/graphics/object_place.cpp matrix	picture_step_0057F51C	
-001D9198	60				unknown	none	no evidence			
+001D9198	60				unknown	none	no evidence	src/game/graphics/model_in_pass.cpp largest	model_is_scaled_0057E4C4	
 001D91D4	168				unknown	none	no evidence	src/game/graphics/object_place.cpp	picture_step_0057F51C	
 001D927C	124	4			unknown	none	no evidence			
 001D92F8	156				unknown	none	no evidence			
@@ -4076,8 +4076,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D9C68	16				unknown	none	no evidence			
 001D9C78	16				unknown	none	no evidence			
 001D9C88	16				unknown	none	no evidence			
-001D9C98	40				unknown	none	no evidence			
-001D9CC0	60	4			unknown	none	no evidence			
+001D9C98	40				unknown	none	no evidence	src/game/graphics/bounds.cpp	scene_models scene_models_real	
+001D9CC0	60	4			unknown	none	no evidence	src/game/graphics/bounds.cpp	scene_models scene_models_real	
 001D9CFC	300				unknown	none	no evidence			
 001D9E28	84				collision	weak	related code 0.66, strength 0.9: callers			
 001D9E7C	16				unknown	none	no evidence			
@@ -17579,15 +17579,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0057E05C	220	4			unknown	none	no evidence			
 0057E138	92	8			unknown	none	no evidence			
 0057E194	88	8			unknown	none	no evidence			
-0057E1EC	60				gui	weak	related code 1.00, strength 1.8: callers			
-0057E228	68				unknown	none	no evidence			
-0057E26C	284	20			unknown	none	no evidence			
-0057E388	64				unknown	none	no evidence			
-0057E3C8	16				unknown	none	no evidence			
-0057E3D8	236				unknown	none	no evidence			
-0057E4C4	376	4			unknown	none	no evidence			
-0057E63C	88				unknown	none	no evidence			
-0057E694	92	8			unknown	none	no evidence			
+0057E1EC	60				gui	weak	related code 1.00, strength 1.8: callers	src/game/graphics/scene_objects.cpp set_order		
+0057E228	68				unknown	none	no evidence	src/game/graphics/model_in_pass.cpp	model_is_seen_0057E228	
+0057E26C	284	20			unknown	none	no evidence	src/game/graphics/model_in_pass.cpp show_file	models_in_scene	
+0057E388	64				unknown	none	no evidence	src/game/graphics/model_in_pass.cpp	model_may_step_0057E388	
+0057E3C8	16				unknown	none	no evidence	src/game/graphics/model_in_pass.cpp	model_steps_0057E3D8	
+0057E3D8	236				unknown	none	no evidence	src/game/graphics/model_in_pass.cpp	model_steps_0057E3D8	
+0057E4C4	376	4			unknown	none	no evidence	src/game/graphics/model_in_pass.cpp	model_is_scaled_0057E4C4	
+0057E63C	88				unknown	none	no evidence	src/game/graphics/scene_objects.cpp enter	models_in_scene	
+0057E694	92	8			unknown	none	no evidence	src/game/graphics/model_in_pass.h	models_in_scene	
 0057E6F0	8				unknown	none	no evidence	src/game/graphics/scene_objects.h	pictures_on_stages	
 0057E6F8	4				unknown	none	no evidence			
 0057E6FC	304	4			unknown	none	no evidence	src/game/graphics/camera.cpp	camera_steps_0057E82C	
@@ -17814,7 +17814,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00586214	244	8			world	weak	related code 0.62, strength 2.2: callers			
 00586308	200				unknown	none	no evidence			
 005863D0	212	8			world	weak	related code 0.77, strength 0.9: callers			
-005864A4	332	4			unknown	none	no evidence			
+005864A4	332	4			unknown	none	no evidence	src/game/graphics/model_in_pass.cpp set_scale	model_is_scaled_0057E4C4	
 005865F0	900	28			unknown	none	no evidence	src/game/graphics/camera.cpp	camera_works_out_00586974 camera_steps_0057E82C	
 00586974	752	8			unknown	none	no evidence	src/game/graphics/camera.cpp	camera_works_out_00586974 camera_steps_0057E82C	
 00586C64	12				unknown	none	no evidence			00586C70
@@ -20161,7 +20161,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E0570	28				unknown	none	no evidence			
 005E058C	184	4			unknown	none	no evidence			
 005E0644	8				unknown	none	no evidence			
-005E064C	8				unknown	none	no evidence			
+005E064C	8				unknown	none	no evidence	src/game/graphics/model_in_pass.h	models_in_scene	
 005E0654	8				unknown	none	no evidence	src/game/graphics/scene_objects.cpp	pictures_on_stages	
 005E065C	8				unknown	none	no evidence			
 005E0664	8				unknown	none	no evidence	src/game/graphics/text_object.h	pictures_on_stages	

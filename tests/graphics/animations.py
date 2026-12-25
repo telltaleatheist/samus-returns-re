@@ -87,6 +87,10 @@ def show():
         return
     s, main = the["scene"], the["main"]
     out.append(f"at {hexed(main + 0xC, 2)} mixed {hexed(main + 0x78, 3)} only {word(main + 0x18)} changed {uc.mem_read(word(s + PLAYER) + 0x38, 1)[0]}")
+    show_joints()
+
+
+def show_joints():
     for i, joint in enumerate(the["joints"]):
         moved = word(joint + 0x50)
         out.append(f"joint {i} {hexed(word(joint + 8), 16)} {hexed(joint + 0xC, 16)} {hexed(moved, 16) if moved else '-'}")

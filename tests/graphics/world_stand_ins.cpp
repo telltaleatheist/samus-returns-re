@@ -3,6 +3,7 @@
 
 #include "../tests/graphics/world_given.h"
 #include "game/graphics/mesh_drawing.h"
+#include "game/graphics/model_in_pass.h"
 #include "game/graphics/model_object.h"
 #include "game/graphics/shader_list.h"
 
@@ -30,13 +31,14 @@ void msr::draw_given(Drawer& drawer, const CameraView& camera, const PassView& v
     static Made<ModelObject> objects[16];
     std::memset(materials, 0, sizeof materials);
     uint32_t used = 0;
-    ItemHolder holders[16];
+    Made<DrawnModel> holders[16];
     DrawnItem* ones[16];
     for (uint32_t i = 0; i < count; ++i) {
-        ones[i] = &holders[i];
-        static_cast<DrawnItem&>(holders[i]) = *items[i];
+        DrawnModel& holder = *holders[i];
+        ones[i] = &holder;
+        *ones[i] = *items[i];
         const auto* given = static_cast<const ModelGiven*>(items[i]->m_holder->m_drawn);
-        holders[i].m_holder = &holders[i], holders[i].m_drawn = &*objects[i];
+        holder.m_holder = reinterpret_cast<ItemHolder*>(&holder), holder.m_drawn = &*objects[i];
         ModelObject& object = *objects[i];
         object.m_nodes.clear();
         if (!given) continue;

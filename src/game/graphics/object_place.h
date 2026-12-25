@@ -12,6 +12,8 @@ struct ObjectPlace {
     // Each leaves it alone, and says false, when nothing is off by more than 0.001. A NaN isn't off.
     bool move_to(const Vector3& place);    // inline at 0x0057F458, 0x0057EDD4
     bool turn_to(const Vector3& angles);   // inline at 0x0057F2F4, in radians
+    bool scale_to(const Vector3& scale);   // inline at 0x0057E4C4
+    void take_scale(const Vector3& scale) { m_scale = scale, m_known = (m_known & ~kMatrix) | kScale; }
     // Nothing ported gives it a matrix of its own, from which the original takes the angles (0x001D9014) and the scale (0x001ECA0C).
     const Matrix& matrix();                // @ 0x001D91D4
 

@@ -1,5 +1,6 @@
-// Our side of tests/graphics/animations.py. stdin: a command to a line; stdout: where a model's joints are then.
+// Our side of tests/graphics/animations.py and scene_models.py. stdin: a command to a line; stdout: where a model's joints are then.
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <iostream>
 #include <map>
@@ -10,8 +11,11 @@
 #include <vector>
 
 #include "crt/arm_float.h"
+#include "game/engine/game_clock.h"
 #include "game/file/pack_manager.h"
-#include "game/graphics/animation.h"
+#include "game/graphics/drawer.h"
+#include "game/graphics/model_in_pass.h"
+#include "game/graphics/model_motion.h"
 #include "game/graphics/shader_list.h"
 #include "game/resource/model.h"
 
@@ -39,6 +43,8 @@ struct Scene {
     std::unique_ptr<AnimationPlayer> player;
 };
 
+void show_joints(const ModelObject& model);
+
 void show(const Scene& s) {
     const MixedAnimation& main = *s.player->m_main;
     std::printf("at ");
@@ -46,8 +52,12 @@ void show(const Scene& s) {
     std::printf(" mixed ");
     say(&main.m_mixed, 12);
     std::printf(" only %zu changed %d\n", main.m_only.size(), s.player->m_changed);
-    for (const Joint& joint : s.model.m_skeleton->m_joints) {
-        std::printf("joint %td ", &joint - s.model.m_skeleton->m_joints.data());
+    show_joints(s.model);
+}
+
+void show_joints(const ModelObject& model) {
+    for (const Joint& joint : model.m_skeleton->m_joints) {
+        std::printf("joint %td ", &joint - model.m_skeleton->m_joints.data());
         say(joint.m_place, sizeof(Matrix));
         std::printf(" ");
         say(&joint.m_in_model, sizeof(Matrix));
@@ -55,8 +65,35 @@ void show(const Scene& s) {
         joint.m_moved ? say(joint.m_moved.get(), sizeof(Matrix)) : void(std::printf("-"));
         std::puts("");
     }
-    for (const ObjectMesh& mesh : s.model.m_meshes)
+    for (const ObjectMesh& mesh : model.m_meshes)
         for (const ObjectPart& part : mesh.m_parts) std::printf("part %08x\n", checksum(part.m_rows.data(), part.m_rows.size() * sizeof(JointRows)));
+}
+
+void show(const DrawnModel& thing, resource::ResourceManager& resources) {
+    std::printf("thing ");
+    say(&thing.m_bounds.m_radius, 48);
+    std::printf(" %d place ", thing.m_bounds.m_has_none);
+    say(&thing.m_place.m_matrix, sizeof(Matrix));
+    std::printf(" shown %d holds %d with scene %d\nuses", thing.m_shown, thing.m_holds_still, thing.m_with_scene);
+    for (const char* const name : {"one.bcmdl", "two.bcmdl", "one.bcskla"}) {
+        const resource::Resource* const one = resources.find(StringId(name).hash());
+        one ? std::printf(" %d", one->uses()) : std::printf(" -");
+    }
+    std::printf("\nmoves");
+    for (const auto& animation : thing.model()->m_material_animations)
+        if (animation) {
+            std::printf(" %d:", animation->m_runs);
+            say(&animation->m_time, 4);
+        }
+    std::puts("");
+    if (const AnimationPlayer* const player = thing.m_motion->m_player.get()) {
+        std::printf("at ");
+        say(&player->m_main->m_frame, 8);
+        std::printf(" mixed ");
+        say(&player->m_main->m_mixed, 12);
+        std::printf(" runs %d over %d\n", player->m_main->m_runs, player->m_starts_over);
+    }
+    show_joints(*thing.model());
 }
 
 }  // namespace
@@ -67,6 +104,8 @@ int main() {
     std::unique_ptr<file::Files> files;
     std::unique_ptr<resource::ResourceManager> resources;
     std::unique_ptr<Scene> scene;
+    std::unique_ptr<DrawnModel> thing;
+    g_drawer = static_cast<Drawer*>(std::calloc(1, sizeof(Drawer)));   // only its speed is looked at
     std::string line;
     while (std::getline(std::cin, line)) {
         std::istringstream words(line);
@@ -74,6 +113,7 @@ int main() {
         words >> what;
         if (what == "new") {
             scene.reset();
+            thing.reset();
             delete std::exchange(g_shader_list, nullptr);
             resources.reset();
             files.reset();
@@ -86,11 +126,20 @@ int main() {
         } else if (what == "boot") {
             files = file::start_files(&rom, &save);
             std::printf("table %d\n", files->table_read);
-        } else if (what == "models") {
+        } else if (what == "models" || what == "things") {
             g_texture_pool.restart();
             resources = resource::start_resources(&files->devices);
             resources->set_maker(resource::Group::Graphics, resource::make_graphics_resource);
             g_shader_list = new ShaderList(files->devices, *resources);
+            if (what == "things") {
+                g_drawer->m_speed = 1;
+                thing = std::make_unique<DrawnModel>();
+                std::printf("thing ");
+                say(&thing->m_bounds.m_radius, 48);
+                std::printf(" %d place ", thing->m_bounds.m_has_none);
+                say(&thing->m_place.m_matrix, sizeof(Matrix));
+                std::printf(" shown %d holds %d with scene %d\n", thing->m_shown, thing->m_holds_still, thing->m_with_scene);
+            }
         } else if (what == "scene" || what == "fetch") {
             if (what == "scene") name = "one.bcmdl"; else words >> name;
             auto* const one = dynamic_cast<resource::GraphicsResource*>(resources->load(StringId(name.c_str()), resource::Group::Graphics, resource::kPlain));
@@ -110,6 +159,25 @@ int main() {
                 say(&animation.m_seconds, 4);
                 std::puts("");
             }
+        } else if (thing) {
+            double number = 0;
+            if (what == "give") {
+                words >> name;
+                resource::Resource* const one = resources->load(StringId(name.c_str()), resource::Group::Graphics, resource::kPlain);
+                std::printf("loaded %08x\n", one ? one->name() : 0);
+                thing->show(one);
+            }
+            words >> number;
+            if (what == "shown") thing->m_shown = number != 0;
+            if (what == "hold") thing->m_holds_still = number != 0;
+            if (what == "scene_speed") g_drawer->m_speed = float(number);
+            if (what == "move") {
+                ++g_step_count;
+                thing->step(float(number));
+                std::printf("settled %d\n", thing->m_settled);
+                thing->m_settled = false;
+            }
+            show(*thing, *resources);
         } else if (scene) {
             MixedAnimation& main = *scene->player->m_main;
             if (what == "play") words >> name;

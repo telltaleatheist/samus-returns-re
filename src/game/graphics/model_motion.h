@@ -1,0 +1,15 @@
+// What a thing of the scene moves its model with. docs/models.md, "Animations at play".
+#pragma once
+#include <memory>
+
+#include "game/graphics/animation.h"
+
+namespace msr::game {
+
+struct ModelMotion {
+    std::unique_ptr<LoadedAnimation> m_animation;   // the thing's +0xA8, null: its file has none
+    std::unique_ptr<AnimationPlayer> m_player;      // its +0xAC, null while it never had an animation
+    Pose m_pose;                                    // its +0xB0
+};
+
+}  // namespace msr::game

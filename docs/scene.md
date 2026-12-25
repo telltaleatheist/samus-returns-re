@@ -37,6 +37,11 @@ The scene (0x12AF00) has five passes. Each has a kind, which turns its objects i
 - **Where a thing stands** (`ObjectPlace`, +0x0C): one matrix, whose last column is the place, with the angles and the scale it was made from. A new place or angle that is within 0.001 of the
   old one in all three numbers is passed over (0x57F458, 0x57F2F4). The rest is noted, and goes to what is drawn in the thing's next step (0x57F51C): a picture's matrix is that one by a second
   one with its size, and its corners are filled again when its place or its part of the texture changed. **Not ported:** taking the angles (0x1D9014) and the scale (0x1ECA0C) from a matrix that was given whole.
+- **A model** (`ModelInPass`, `DrawnModel`, 0x198718): a file gives it a model's object (0x57E26C, 0x1B8E68). A box around all its meshes' boxes makes its sphere: the middle, and half the way from corner to
+  corner. It stands at that middle until it is placed. An animation of the file's own begins at once ([models.md](models.md), "Animations at play"). A new place goes to the model at once, angles with the next
+  step, and a scale makes the sphere larger or smaller by its largest number. In each step (0x57E3D8, 0x1D5504) the animation goes on by the scene's speed, and only while the thing is shown: one that the camera
+  doesn't see rests, unless it can't be unseen.
+- **Two more kinds of things show a model** and aren't ported: 0x57FA68 (vtable 0x6E8508), with colors by names in the file, and 0x588ABC, called from 0x580E84, without a sphere or an animation of its own.
 - **"Down" and "SystemErrorMessageScene" share pass 1** (docs/menus.md), and each has a camera there. That makes two items, so the touch screen is cleared, and the sign that HOME isn't allowed drawn,
   even with no menu.
 
@@ -87,6 +92,8 @@ one's for each layer that says it needs it. What the things are wasn't identifie
 - For later stories: the light a scene starts with (0x12AAB4), the look (0x12B8B4), the quads and pictures of the effects, the list of what is drawn in the scene (+0x210, 0x12A2F8).
 - A level for the world's new layer (in 0x195EA4) too.
 - The tables that find a layer's things by name (0x1B7B5C, 0x1D44D0), and a switch of the large pool's that each thing has a copy of (0x1D4F3C, 0x1B974C).
+- Of a thing with a model: colors that fade (0x1E9328), which of its materials' animations with a name run (0x1D58C0: ours leaves them all still), a point in it (0x1E924C), and the pool whose
+  things' animations go on unseen (the item's +0x2C1).
 - What a frame calls that isn't ported is in `scene_steps.h`.
 
 ## Tests
@@ -95,6 +102,10 @@ one's for each layer that says it needs it. What the things are wasn't identifie
 make, in order, with what is handed over: colors, depth, view, place, items.
 
 `test_camera.py` holds the camera's functions against the original's bit by bit, with free, carried, rolled and straight-down cameras, and spheres inside, across and outside each plane.
+
+`scene_models.py` gives a thing two models and an animation in the original and in ours, and compares the sphere, the place, the frame, the joints and the uses of the files after each step, with drawn models and
+some of the player's. `test_model_in_pass.py` has its places, its switches and the rest. `models_in_scene_test.cpp` puts models of the player's, solid and see-through, in the world's pass and compares what the
+renderer is told with each model drawn by itself (needs `MSR_DUMP`; with `MSR_PICTURES` it saves a picture).
 
 `test_scene_layers.py` and `test_picture_object.py` do the same for what a layer holds and for pictures. `pictures_on_stages_test.cpp` puts a texture of the game's on the menus' stages, draws whole frames
 on the graphics card without a window, and looks which of the two screens is lit (needs `MSR_GPU_TESTS` and `MSR_DUMP`).

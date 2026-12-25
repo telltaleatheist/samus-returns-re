@@ -34,6 +34,12 @@ bool ObjectPlace::turn_to(const Vector3& angles) {
     return true;
 }
 
+bool ObjectPlace::scale_to(const Vector3& scale) {
+    if (!is_off(m_scale, scale)) return false;
+    take_scale(scale);
+    return true;
+}
+
 const Matrix& ObjectPlace::matrix() {
     if (!(m_known & kMatrix)) {
         const float(&rows)[4][4] = m_matrix.rows;
