@@ -47,6 +47,11 @@ A shot has no model. It is a few **small flat pictures out of one texture**, tur
 - **Two groups of lists** for all beams: the ice beam has its own, the other four share one, each by its kind.
 - **The corners** (0x587194, 0x5872D8) are made when the pass takes its step, into two buffers in turn. A picture whose size is 0 has none; one with a size below 0 is mirrored.
 
+- **What draws them** (0x141F70, 0x174B44): each list is one thing of the world's pass, made once at the set-up from its texture and the shader `mp_billboardmtl00`. They are tested against the depth but don't write it, the fog falls on them, and they are always
+  drawn, wherever the camera looks. The glow adds its light. The shot itself is drawn twice ([graphics.md](graphics.md), "The world's pass"): first over what is behind it, in white with an alpha of 0.7, then it adds its light. So it is seen before something bright too.
+- **They outlive the level.** The pass keeps them through its layers, and only the step of all shots gives them new lists. Leaving the level for the title ends no shot: the last pictures stay where they were, in the world behind the title, where the title's camera doesn't see them.
+  Of the nine functions that take the shots (`*0x76F31C`), none belongs to the end of a level.
+
 Other beams' pictures also grow or fade with the time (0x5AB7C8, 0x5AB830, 0x5AB920, 0x5ABAB0), which the power beam's don't: that isn't ported, nor their looks (all but 2 KB of 0x117F34), nor the other way in which 0x5872D8 fills.
 
 ## From the button to the shot
@@ -99,7 +104,7 @@ after a shot (+0xB8, +0xBC), the effects and sounds, and what the displays and s
 
 ## How it is checked
 
-`shot_pictures`: the set-up's numbers, and Samus's shots, plain, charged and three at once, among drawn walls: after each step what every shot keeps, the lists and the corners made of them. `shot_picture_corners`: drawn pictures, mirrored, turned or not, without a size, more than there is
+`shot_pictures`: the set-up's numbers, and Samus's shots, plain, charged and three at once, among drawn walls: after each step what every shot keeps, the lists and the corners made of them. `shot_picture_corners`: drawn pictures, mirrored, turned or not, without a size, more than there is With both, the material's settings and what is told to it. `draw_billboards_0058D740`, `draw_billboards_twice_0058BDC0`: every setting and draw. `draw_world_0058F59C`: their place in the order among models. `kinds_of_surface`: the vertex program. `samus_in_play` counts the draws of each shot, and leaves the level while one flies.
 room for.
 
 `guns`: made, chosen, reset and renewed, over drawn guns of the power beam's class in drawn groups and ranks, with items that she or the other player has or not. Not in the test: the change from Samus to the ball.

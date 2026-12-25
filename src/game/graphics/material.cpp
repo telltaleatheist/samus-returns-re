@@ -35,16 +35,32 @@ template <uint32_t N> std::unique_ptr<MovingNumbers<N>> moving(const resource::M
     return out;
 }
 
+// What a material has that is of no file. The original's is at 0x00777A28.
+const resource::ModelMaterial kNoFile = [] {
+    resource::ModelMaterial from{};
+    from.name = from.shader = from.lookup = "";
+    for (resource::ModelTexture& texture : from.textures) texture.name = "";
+    from.colors.cull = 2;
+    from.state.alpha_compare = from.state.depth_compare = 1;
+    from.state.stencil_compare[2] = 0xFF;
+    return from;
+}();
+constexpr const Texture* kNoPictures[3] = {};
+
 }  // namespace
 
+Material::Material() : Material(kNoFile, kNoPictures) {}
+
 Material::Material(const resource::Model& model, const resource::ModelMaterial& from)
+    : Material(from, model.textures()[size_t(&from - model.file().materials().data())].data()) {}
+
+Material::Material(const resource::ModelMaterial& from, const Texture* const* pictures)
     : m_from(&from), m_shader(g_shader_list ? g_shader_list->find(StringId(from.shader)) : nullptr), m08(from.colors.m08), m_cull(from.colors.cull),
       m_light10(from.colors.light10), m_light1C(from.colors.light1C), m_light28(from.colors.light28), m_state(from.state), mA0(from.m104), m_number(g_next_material++) {
     to_bytes(m_light10, m_light10_bytes);
     to_bytes(m_light1C, m_light1C_bytes);
     to_bytes(m_light28, m_light28_bytes);
     take_file_colors();
-    const auto& pictures = model.textures()[size_t(&from - model.file().materials().data())];
     for (uint32_t i = 0; i < 3; ++i) {
         m_textures[i] = from.textures[i].there ? &from.textures[i].settings : nullptr;
         m_pictures[i] = pictures[i];

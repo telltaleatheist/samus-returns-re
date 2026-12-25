@@ -7,6 +7,8 @@
 #include "crt/arm_float.h"
 #include "crt/random.h"
 #include "game/combat/shots.h"
+#include "game/graphics/held_billboards.h"
+#include "game/graphics/scene.h"
 #include "game/math/unit.h"
 
 namespace msr::game {
@@ -27,6 +29,10 @@ uint8_t turn_of(const Shot& shot) {
 }
 
 }  // namespace
+
+ShotPictures::ShotPictures() = default;
+ShotPictures::~ShotPictures() = default;
+ShotPictures& ShotPictures::operator=(ShotPictures&&) = default;
 
 // The first time it is where the look has it; then it keeps its place by the shot, its size and its color, and only its picture goes on. The picture it begins
 // with is the one that whoever had this place in the list last had.
@@ -83,10 +89,11 @@ void ShotPictures::show() {
 }
 
 void ShotPictures::start() {
-    const auto make = [](const float (&part)[2], float times) {
-        auto made = std::make_unique<HeldBillboards>();
+    const auto make = [](const char* texture, const float (&part)[2], float times) {
+        std::unique_ptr<HeldBillboards> made(hold_billboards(StringId(texture), kPassWorld));
+        if (!made) return made;   // FIX (A): the original goes on without it
         BillboardItem& item = *made->m_object.m_item;
-        item.m_part[0] = part[0], item.m_part[1] = part[1];
+        item.m_piece[0] = part[0], item.m_piece[1] = part[1];
         item.set_room(kRoom);
         item.set_adds(true);
         item.m_turned = true;
@@ -95,24 +102,25 @@ void ShotPictures::start() {
         return made;
     };
     // The shot is drawn twice; behind the glow is nothing of a second color.
-    const auto shot = [&](float times) {
-        auto made = make({0.5f, 0.125f}, times);
+    const auto shot = [&](const char* texture, float times) {
+        auto made = make(texture, {0.5f, 0.125f}, times);
+        if (!made) return made;
         made->m_object.m_item->m_twice = true;
         made->m_object.m_item->set_mix_color(2, {1, 1, 1, 0.7f});
         return made;
     };
-    const auto glow = [&](float times) {
-        auto made = make({1, 1}, times);
-        made->m_object.m_item->set_mix_color(1, {0, 0, 0, 1});
+    const auto glow = [&](const char* texture, float times) {
+        auto made = make(texture, {1, 1}, times);
+        if (made) made->m_object.m_item->set_mix_color(1, {0, 0, 0, 1});
         return made;
     };
     const auto look = [](float back, uint32_t across, uint32_t up, uint32_t tail_across, uint32_t tail_up, uint32_t glow_across, uint32_t glow_up) {
         return ShotLook{{{{0, 0, 0}, {1, 1, 1, 1}, 0, 2, 2, across, up}, {{back, 0, 0}, {1, 1, 1, 1}, 2, 2, 4, tail_across, tail_up}},
                         {1, 0.35f, 0, 0.5f}, glow_across, glow_up};
     };
-    m_shown[0][0] = shot(1.2f), m_shown_glows[0][0] = glow(1.2f);
+    m_shown[0][0] = shot("actors/weapons/powerbeam/models/textures/powerbeam_rgb.bctex", 1.2f), m_shown_glows[0][0] = glow("system/fx/textures/glow.bctex", 1.2f);
     m_looks[0][0] = look(-30, 60, 15, 100, 25, 100, 40);
-    m_shown[0][1] = shot(2), m_shown_glows[0][1] = glow(2);   // charged
+    m_shown[0][1] = shot("actors/weapons/powerbeam/models/textures/chargepowerbeam_rgba.bctex", 2), m_shown_glows[0][1] = glow("system/fx/textures/beamglow_l.bctex", 2);   // charged
     m_looks[0][1] = look(-100, 50, 20, 50, 12, 60, 30);
     const auto any = [] { return static_cast<uint8_t>((crt::random() & 0x7FFF) % 7); };
     for (uint32_t i = 0; i < kRoom; ++i)

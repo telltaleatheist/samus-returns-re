@@ -10,6 +10,7 @@
 #include "crt/random.h"
 #include "game/combat/shots.h"
 #include "game/graphics/frame_drawing.h"
+#include "game/graphics/held_billboards.h"
 #include "game/graphics/screen_point.h"
 #include "game/tunables/weapon_tunables.h"
 #include "game/world/action_tags.h"
@@ -59,10 +60,23 @@ HeldBillboards& held(uint32_t which) { return *(which & 1 ? g_shots.m_pictures.m
 void say_start() {
     for (uint32_t i = 0; i < 4; ++i) {
         const BillboardItem& item = *held(i).m_object.m_item;
-        said += "item", say(uint32_t(held(i).m_object.m_can_be_unseen), uint32_t(held(i).m_object.m_on), item.m_room, item.m_part[0], item.m_part[1], item.m_times);
+        said += "item", say(uint32_t(held(i).m_object.m_can_be_unseen), uint32_t(held(i).m_object.m_on), item.m_room, item.m_piece[0], item.m_piece[1], item.m_times);
         say_all(item.m_blend), say_all(item.m_color);
         for (const auto& color : item.m_mix) say_all(color);
         say(uint32_t(item.m_twice), uint32_t(item.m_turned)), said += "\n";
+        const Material& material = item.m_material;
+        const resource::MaterialState& state = material.m_state;
+        said += "material", say(material.m_cull, state.mAC, state.depth_compare, state.light_strength, state.flags, state.blend), say_all(state.blending);
+        for (const uint8_t on : {state.lit, state.alpha_test, state.depth_test, state.depth_write, state.stencil}) say(uint32_t(on));
+        say(uint32_t(material.m_corner_lights));
+        for (int part = 0; part < 4; ++part)
+            for (const auto& color : material.m_mix_bytes) say(uint32_t(color[part]));
+        const resource::TextureSettings& texture = item.m_texture;
+        say(uint32_t(material.m_textures[0] == &texture), uint32_t(texture.place)), say_all(texture.scale), say(texture.angle), say_all(texture.offset), say(texture.wrap_t, texture.wrap_s, texture.m24[0]), said += "\n";
+        const ObjectNode& node = item.m_node;
+        said += "node", say(uint32_t(node.m_mesh == &item.m_mesh), uint32_t(node.m_material == &material), uint32_t(node.m_id != nullptr), node.m0C, uint32_t(node.m11));
+        for (const auto& row : item.m_mesh.m_parts[0].m_rows[0].rows) say_all(row);
+        said += "\n";
     }
     for (uint32_t i = 0; i < 2; ++i) {
         const ShotLook& look = g_shots.m_pictures.m_looks[0][i];
@@ -83,7 +97,11 @@ void say_filled(HeldBillboards& of) {
     const bool fresh = item.m_given;
     of.m_object.step(0);
     if (!fresh) return;
-    for (const BillboardCorner& c : item.m_corners[item.m_in_use]) {
+    const IndexBuffer* const indices = item.m_mesh.m_parts[0].m_indices;
+    said += "seen", say(indices ? indices->m_count : 0, uint32_t(item.m_mesh.m_vertices != nullptr), uint32_t(indices != nullptr), uint32_t(item.m_node.m10)), said += "\n";
+    const FilledBillboards& filled = item.m_filled[item.m_in_use];
+    for (uint32_t i = 0; i < filled.m_count; ++i) {
+        const BillboardCorner& c = filled.m_corners[i];
         said += "corner", say_vector(c.m_at), say_vector(c.m_toward), say_all(c.m_on_texture), say_all(c.m_color), said += "\n";
     }
 }
@@ -99,6 +117,13 @@ struct Shooter {
 bool msr::game::action_has(const CEntity&, const char* tag) {
     static constexpr const char* kTags[] = {"", "Gun Check Back Hang Distance", "Gun Check Back Analog Distance", "Gun Check Back Analog Fall Distance"};
     return tag_now && std::strcmp(tag, kTags[tag_now]) == 0;
+}
+// One without a texture, in no pass.
+HeldBillboards::~HeldBillboards() = default;
+HeldBillboards* msr::game::hold_billboards(const StringId&, int32_t) {
+    auto* const held = new HeldBillboards;
+    held->m_object.m_item->make_material();
+    return held;
 }
 bool msr::game::names_action(NamedValues&, StringId*) { return false; }
 
@@ -187,7 +212,7 @@ int main() {
             case 'G': {                                           // pictures to be filled; a: how many, b: whether they are turned
                 HeldBillboards& of = held(step.which);
                 BillboardItem& item = *of.m_object.m_item;
-                item.m_part[0] = read_one<float>(), item.m_part[1] = read_one<float>(), item.m_times = read_one<float>();
+                item.m_piece[0] = read_one<float>(), item.m_piece[1] = read_one<float>(), item.m_times = read_one<float>();
                 for (float& part : item.m_color) part = read_one<float>();
                 item.m_turned = step.b != 0;
                 pictures.resize(step.a);

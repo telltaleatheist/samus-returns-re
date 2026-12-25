@@ -34,6 +34,12 @@ struct ModelGiven {
     Matrix m_place;                  // +0x40
 };
 
+struct PicturesNumbers {             // an item of small pictures, which is its own holder
+    NodeGiven m_node;                // +0x200
+    uint32_t m_count;                // +0x218
+    uint8_t m_twice;                 // +0x2F4
+};
+
 struct OwnerGiven { const ModelGiven* m_drawn; };   // +0x44
 struct SeenGiven {                   // one of the large pool's
     const OwnerGiven* m_owner;       // +0x00

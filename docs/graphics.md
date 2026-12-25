@@ -40,7 +40,8 @@ list of objects and a kind that draws it:
 | 0x80 | a picture over a whole screen: the fades (0x13D634 makes it) | 0x58BFA0 |
 | 0x100 | a sprite of the menus (0x586EF8 makes it) | 0x58B3E0 |
 | 0x200 | a text (0x585670 makes it) | 0x58B7D0 |
-| 0x800, 0x1000 | not identified | 0x58D740 or 0x58D940, 0x58D990 |
+| 0x800 | many small pictures out of one texture: the shots ([shots.md](shots.md), "The picture of a shot") | 0x58D740, 0x58D940 |
+| 0x1000 | not identified | 0x58D990 |
 
 Solid meshes are sorted by a key (0x58C9F4, 0x58C440) so the same material and mesh come together: 0x58B4EC sets a material or a mesh only when it changes.
 Which object belongs to which file is still to be read.
@@ -158,7 +159,8 @@ Then the shaders of the materials are read (0x1129E8). `end_drawer` gives back w
 
 - the 3DS's own screens and memory (0x155934, 0x153154), and the thread that draws the loading screen (0x15660C);
 - the pictures the effects draw in (0x152CF4), with the two at +0x8AF8 and +0x8AFC that show one of them and whose corners 0x1562FC sets. They come with the effects;
-- a list of indices for +0x8FF4 corners, and the texture `debug` at +0x900C: who reads them: not checked.
+- a list of indices at +0x8FF8, two triangles for each four corners (0 1 2, 0 2 3): the small pictures' (0x1B9708), and `billboards.cpp` has it;
+- the texture `debug` at +0x900C: who reads it: not checked.
 
 `start_drawer_0013E8CC` and `make_home_sign_00155D84` (`tests/graphics/test_drawing_start.py`) compare the calls, their order and what they are given.
 
@@ -175,12 +177,14 @@ Then the shaders of the materials are read (0x1129E8). `end_drawer` gives back w
    With +0xCEBD on, the camera stands at x and y 0 and every mesh is shifted the other way; who sets that: not checked.
 3. **The items are parted by kind** (0x58F8CC): models, lights, and models with a stencil number, which have a list of their own.
 4. **The clear, then the lights** (0x58F59C, 0x58D354): the first ones in the list with a strength above 0, at most 7, and at most as many as the drawer allows (+0x8BBC; who sets it: not checked). Those of the vertex kind have a list of their own, for 6.
-5. **One item for each node that shows** (0x5893F8), by its material: solid or see-through.
+5. **One item for each node that shows** (0x5893F8), by its material: solid or see-through. All the small pictures of one kind (0x800) are one item together, when at least one was given.
 6. **Order** (0x58C9F4, 0x58CBA8, 0x5DF898): a key of 32 bits. For solid ones it is the shader's number and the material's, so that few settings change; for see-through ones a number each material has, then the distance, the farthest first.
    The distance is coarse: 1,000 and a hundredth of the real one, in tens: things less than about 1,000 apart often have the same key.
    The sort (0x58C440) isn't stable, so the order of equal keys is part of the behavior: runs of up to 5 are sorted by swapping neighbors (the 5 is at 0x70AE50+0x48), longer ones are parted around the key in their middle.
 7. **Solid, then see-through** (0x58934C, 0x58A694). For each item (0x58D8A4): the fog on, the material's settings if it isn't the one before's (0x58B8DC), then the mesh (0x58A9F8): the object's matrix, and for
    each part the joints' rows, the corners and the draw.
+   Small pictures (0x58D740) are drawn the same way at no place of their own, as their corners are in the world already. An item can ask for **two draws** (0x58D940, 0x58BDC0): first over what is behind, in the last of the
+   material's three colors, then as its material says. For the order they all count as being at the world's middle, so among themselves only the sort decides.
 8. **What stands in many places** (docs/scene.md, "The pools") comes before the others of its kind, solid (0x58934C) or see-through (0x58A694), and only when there is at least one other. The first 300 seen are looked at, those of a model
    together (0x58AC30): for each of its nodes, whether that shows or not, one entry for each place, 299 of a kind at most. The settings and the mesh are told once (0x58B4EC); for each further place only the
    matrix is, and the last part of the mesh is drawn again. It is drawn twice, once for each eye, also without 3D, so what is see-through covers more from its second place on. Ours does the same.
@@ -191,7 +195,7 @@ Then the shaders of the materials are read (0x1129E8). `end_drawer` gives back w
 
 - **The picture between.** The original draws the world into a picture of its own, puts its effects on that (0x58FEF8, 0x590140) and then puts it on the screen (0x590898). Ours draws straight to the screen, without the effects.
 - **Models with a stencil number**, which are drawn before all others.
-- **Other kinds of item:** 0x20 and 0x800 are dropped by ours where the original takes them (0x58F8CC, 0x5893F8), and so are the things of the small pool (0x589F44, 0x58A4BC).
+- **Other kinds of item:** 0x20 and 0x1000 are dropped by ours where the original takes them (0x58F8CC, 0x5893F8), and so are the things of the small pool (0x589F44, 0x58A4BC).
 - **A dark blue background** in place of any other when the drawer's +0xCEB6 is set. Who sets it: not checked.
 
 **A material's settings** (0x58B8DC), in this order: the shader, its textures (0x5DFCA8), depth, blending and the like (0x5DFBC0), the light's strength, the light's five colors if a mixing stage takes the

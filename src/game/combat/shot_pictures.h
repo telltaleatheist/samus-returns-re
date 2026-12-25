@@ -4,11 +4,12 @@
 #include <memory>
 #include <vector>
 
-#include "game/graphics/billboards.h"
+#include "game/graphics/billboard.h"
 
 namespace msr::game {
 
 class Shot;
+struct HeldBillboards;
 
 // One of the pictures that make up a shot.
 struct ShotPart {
@@ -41,8 +42,11 @@ class ShotPictures {
  public:
     static constexpr uint32_t kBeams = 5, kLooks = 3, kGroups = 3, kRoom = 125;
 
+    ShotPictures();
+    ~ShotPictures();
+    ShotPictures& operator=(ShotPictures&&);
     void start();                               // @ 0x00117F34, the power beam's
-    void end();                                 // ours alone: before the scene goes
+    void end();                                 // ours alone: before the scene and the resources go
     void add(Shot& shot);                       // for one that flies, in 0x00273E94
     void show();                                // all that were added, and none is there for the next step. In 0x00273E94
 

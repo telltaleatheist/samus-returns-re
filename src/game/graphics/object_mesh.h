@@ -34,26 +34,28 @@ struct ObjectPart {
 struct ObjectMesh {
     static constexpr uint32_t k3dsSize = 0xF8;
 
+    ObjectMesh();                           // @ 0x001E651C, one part with one joint, which doesn't move it
     ObjectMesh(const resource::Model& model, const resource::ModelMesh& from);   // @ 0x00554280
     // Its parts' joints and its box: the first half of 0x00553400 after the skeleton.
     void join(const resource::ModelMesh& from, Skeleton& skeleton);
     void set_joint(uint32_t part, uint32_t number, const Matrix* joint);         // @ 0x001943A4
     void take_joints();                     // @ 0x001E6404, the rows again after its joints have moved
+    void find_first_use();                  // @ 0x0019446C, after it gets other vertices
     void place_box();                       // @ 0x0055405C, by the first joint of the first part
 
     VertexFormat* m_vertices = nullptr;     // +0x00
     uint32_t m_first_use = 0;               // +0x04, the bit of the first use that the vertices have (VertexUse)
     std::vector<ObjectPart> m_parts;        // +0x08, +0x0C
-    Vector3 m_shift;                        // +0x10
-    float m_shift_length;                   // +0x1C
-    Vector3 m_middle;                       // +0x20
-    Vector3 m_size;                         // +0x2C
+    Vector3 m_shift{0, 0, 0};               // +0x10
+    float m_shift_length = 0;               // +0x1C
+    Vector3 m_middle{0, 0, 0};              // +0x20
+    Vector3 m_size{0, 0, 0};                // +0x2C
     Vector3 m_middle_in_model{0, 0, 0};     // +0x38
-    Vector3 m_half_size;                    // +0x44
+    Vector3 m_half_size{0, 0, 0};           // +0x44
     float m_radius = 0;                     // +0x50
-    Matrix m_place;                         // +0x54
+    Matrix m_place = {{{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}}};               // +0x54
     Vector3 m_corners[8]{};                 // +0x94
-    bool m_has_shift;                       // +0xF4, one that is more than nothing
+    bool m_has_shift = false;               // +0xF4, one that is more than nothing
 
  private:
     JointRows rows_of(const Matrix& joint) const;

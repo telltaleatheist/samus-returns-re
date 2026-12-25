@@ -8,6 +8,7 @@ from harness.differential import Array, Block, Case, Global, Object, differentia
 
 GIVEN = """
 #include "../tests/graphics/mesh_given.h"
+#include "../tests/graphics/pictures_given.h"
 #include "game/graphics/lights.h"
 #include "game/graphics/shader_list.h"
 void tell(const char* form, int a, int b, int c) { note(form, a, b, c); }
@@ -176,6 +177,30 @@ def draw_node_0058A35C(rng):
         drawer = painter(rng, materials)
         drawer.rows[0]["m_object_place"] = Object("Matrix", **rows(rng))
         yield Case(drawer, Object("NodeGiven", **node(rng, [mesh(rng)], materials)), int(i % 4 == 0), i % 2, uses=around(rng, drawer), drawer=drawer, answers={"shader": [rng.getrandbits(1)]})
+
+
+# --- small pictures ---
+def pictures(rng, count, twice):
+    for _ in range(count):
+        materials = [material(rng, n) for n in range(2)]
+        for one in materials:
+            one.rows[0]["m_switches"][5] = 1                      # the fog falls on it
+        drawer = painter(rng, materials)
+        its = node(rng, [mesh(rng)], materials)
+        its["m_mesh"] = its["m_mesh"] or mesh(rng)
+        entry = Object("PicturesGiven", m_node=Object("NodeGiven", **its))
+        uses = [*around(rng, drawer), Global("g_no_place", rows=[float(i % 5 == 0) for i in range(16)])]
+        yield Case(*([drawer] if twice else []), entry, uses=uses, drawer=drawer, answers={"shader": [rng.getrandbits(1)]})
+
+
+@nodes_test(0x0058D740, 'extern "C" void ours(const PicturesGiven* p) { draw_given_billboards(*g_drawer, p, false); }', ["pointer"])
+def draw_billboards_0058D740(rng):
+    yield from pictures(rng, 120, False)
+
+
+@nodes_test(0x0058BDC0, 'extern "C" void ours(Drawer* d, const PicturesGiven* p) { draw_given_billboards(*d, p, true); }', ["pointer", "pointer"])
+def draw_billboards_twice_0058BDC0(rng):
+    yield from pictures(rng, 120, True)
 
 
 # --- the camera ---

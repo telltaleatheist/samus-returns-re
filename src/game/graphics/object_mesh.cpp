@@ -24,16 +24,18 @@ float length(const Vector3& v) { return canonical(std::sqrt(v.x * v.x + v.y * v.
 
 }  // namespace
 
+ObjectMesh::ObjectMesh() : m_parts(1) {
+    static constexpr Matrix kNoTurn{{{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}}};   // at 0x00777C68
+    m_parts[0].m_joints.resize(1), m_parts[0].m_rows.resize(1);
+    set_joint(0, 0, &kNoTurn);
+}
+
 ObjectMesh::ObjectMesh(const resource::Model& model, const resource::ModelMesh& from)
     : m_parts(from.parts.size()), m_shift(from.shift), m_shift_length(length(from.shift)), m_middle{from.place.rows[0][3], from.place.rows[1][3], from.place.rows[2][3]},
       m_size(from.size), m_half_size{canonical(from.size.x * 0.5f), canonical(from.size.y * 0.5f), canonical(from.size.z * 0.5f)}, m_place(from.place),
       m_has_shift(!(is_nothing(from.shift.x) && is_nothing(from.shift.y) && is_nothing(from.shift.z))) {
     if (from.vertices) m_vertices = model.vertices()[size_t(from.vertices - model.file().vertices().data())];
-    for (uint32_t use = 0; m_vertices && use < kVertexUses; ++use)
-        if (m_vertices->m_uses & 1u << use) {   // 0x001B4BBC
-            m_first_use = 1u << use;
-            break;
-        }
+    find_first_use();
     for (size_t i = 0; i < m_parts.size(); ++i) {
         const resource::ModelPart& part = from.parts[i];
         if (part.indices) m_parts[i].m_indices = model.indices()[size_t(part.indices - model.file().indices().data())];
@@ -41,6 +43,10 @@ ObjectMesh::ObjectMesh(const resource::Model& model, const resource::ModelMesh& 
         m_parts[i].m_joints.resize(part.joints.size());
         m_parts[i].m_rows.resize(part.joints.size());
     }
+}
+
+void ObjectMesh::find_first_use() {
+    m_first_use = m_vertices ? m_vertices->m_uses & (0u - m_vertices->m_uses) : 0;
 }
 
 // FIX (A): a number past the last joint, or a bending joint that isn't made for it, gives none. The original reads past the joints, or

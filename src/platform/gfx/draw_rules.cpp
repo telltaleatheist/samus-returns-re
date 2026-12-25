@@ -66,6 +66,7 @@ constexpr ProgramFacts kPrograms[] = {
     {"orb_vertex", kNoColor, true, true},
     {"effect_three_vertex", kWithColor, true, true},
     {"bubble_vertex", kNoColor, true, true},
+    {"billboard_vertex", kWithColor, true, true},
     {"trial_vertex", 0b111, true, false},
 };
 static_assert(std::size(kPrograms) == size_t(Program::kCount));
@@ -101,6 +102,7 @@ constexpr struct {
     {Program::kOrb, {"mp_orbmtl00"}},
     {Program::kEffectThree, {"mp_fxmtl00"}},
     {Program::kBubble, {"mp_hazbubblemtl00"}},
+    {Program::kBillboard, {"mp_billboardmtl00"}},
 };
 
 bool hands_on_normals(Program program) { return facts_of(program).hands_on_normals; }

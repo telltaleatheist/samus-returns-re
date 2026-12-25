@@ -14,7 +14,7 @@ namespace msr::gfx {
 enum class Program : uint8_t {
     kNone, kFlat, kMixing, kTextured, kStandard, kProp, kReflecting, kPlain, kFlowing, kEffect,
     kColored, kSkylit, kShell, kCore, kEffectPair, kStill, kCharacter,
-    kMirror, kShield, kScreened, kStreaming, kOrb, kEffectThree, kBubble, kTrial, kCount
+    kMirror, kShield, kScreened, kStreaming, kOrb, kEffectThree, kBubble, kBillboard, kTrial, kCount
 };
 
 // By the game's numbers. The flat ones: place, color, texture coordinates. The materials': place, normal, none, joints, weights, three texture

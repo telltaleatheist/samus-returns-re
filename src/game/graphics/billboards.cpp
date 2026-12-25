@@ -5,6 +5,7 @@
 #include <cmath>
 
 #include "crt/arm_float.h"
+#include "game/graphics/shader_list.h"
 #include "game/math/unit.h"
 
 namespace msr::game {
@@ -29,13 +30,57 @@ const std::array<Axes, 256>& axes() {
     return all;
 }
 
+// Two triangles of each picture's four corners. In 0x0013E8CC, where they are the drawer's (+0x8FF8).
+const std::vector<uint16_t>& indices() {
+    static const std::vector<uint16_t> all = [] {
+        std::vector<uint16_t> made;
+        for (uint32_t i = 0; i < BillboardItem::kMost; ++i)
+            for (const uint32_t corner : {0, 1, 2, 0, 2, 3}) made.push_back(static_cast<uint16_t>(i * 4 + corner));
+        return made;
+    }();
+    return all;
+}
+
+const char* const kShader = "mp_billboardmtl00";
+
 }  // namespace
 
-BillboardItem::BillboardItem() : DrawnItem{kBillboardItem, 1, nullptr} {}
+FilledBillboards::~FilledBillboards() {
+    free_vertices(m_vertices);
+    free_indices(m_indices);
+}
 
-void BillboardItem::set_adds(bool adds) { m_blend[0] = 0, m_blend[1] = 6, m_blend[2] = adds ? 1 : 7; }
+BillboardItem::BillboardItem() : DrawnItem{kBillboardItem, 1, reinterpret_cast<ItemHolder*>(this)}, m_node{&m_mesh, &m_material, nullptr} {}
 
-void BillboardItem::set_mix_color(uint32_t which, const float (&color)[4]) { std::copy_n(color, 4, m_mix[which]); }
+BillboardItem::~BillboardItem() {
+    if (m_shader) g_shader_list->give_back(m_shader);
+}
+
+void BillboardItem::make_material() {
+    m_shader = g_shader_list ? g_shader_list->read_material(kShader) : nullptr;
+    m_material.m_shader = m_shader;
+    resource::MaterialState& state = m_material.m_state;
+    state.depth_compare = 5;
+    state.depth_write = 0;
+    state.depth_test = 1;   // the item's +0x2F5, which nothing ported clears
+    state.blend = 1;
+    m_material.m_cull = 2;
+    set_adds(false);
+    m_material.m_textures[0] = &m_texture;
+    for (uint32_t i = 0; i < 3; ++i) m_material.m_mix[i] = m_mix[i], m_material.take_mix_color(i);
+    m_node.m0C = 1;
+}
+
+void BillboardItem::set_adds(bool adds) {
+    m_blend[0] = 0, m_blend[1] = 6, m_blend[2] = adds ? 1 : 7;
+    m_material.m_state.flags = adds ? 8 : 2;
+    std::copy_n(m_blend, 3, m_material.m_state.blending);
+}
+
+void BillboardItem::set_mix_color(uint32_t which, const float (&color)[4]) {
+    std::copy_n(color, 4, m_mix[which]);
+    m_material.take_mix_color(which);
+}
 
 void BillboardItem::give(const Billboard* all, uint32_t count) {
     if ((m_count == 0 && count == 0) || m_room == 0) return;
@@ -48,10 +93,13 @@ void BillboardItem::give(const Billboard* all, uint32_t count) {
 void BillboardItem::fill() {
     if (m_room != 0 && !m_given) return;
     m_in_use ^= 1;
-    std::vector<BillboardCorner>& corners = m_corners[m_in_use];
-    corners.clear();
+    FilledBillboards& filled = m_filled[m_in_use];
+    filled.m_count = 0;
+    m_mesh.m_vertices = nullptr, m_mesh.m_parts[0].m_indices = nullptr;
+    m_mesh.find_first_use();
     if (m_room == 0) return;
     m_given = false;
+    filled.m_corners.resize(size_t{m_room} * 4);   // 0x005870A8
     float whole[4];
     std::transform(m_color, m_color + 4, whole, unit);
     for (const Billboard* each = m_all; each != m_all + m_count; ++each) {
@@ -60,8 +108,8 @@ void BillboardItem::fill() {
         for (int i = 0; i < 4; ++i) corner.m_color[i] = unit(canonical(each->m_color[i] * whole[i]));
         const float across = std::fabs(float(each->m_across)) * m_times, up = std::fabs(float(each->m_up)) * m_times;
         const Axes& way = axes()[each->m_turn];
-        float left = m_part[0] * float(each->m_column), right = m_part[0] * float(each->m_column + 1);
-        float top = m_part[1] * float(each->m_row), bottom = m_part[1] * float(each->m_row + 1);
+        float left = m_piece[0] * float(each->m_column), right = m_piece[0] * float(each->m_column + 1);
+        float top = m_piece[1] * float(each->m_row), bottom = m_piece[1] * float(each->m_row + 1);
         if (each->m_across < 0) std::swap(left, right);
         if (each->m_up < 0) std::swap(top, bottom);
         const auto add = [&](float x, float y, float u, float v) {
@@ -70,10 +118,24 @@ void BillboardItem::fill() {
                                              canonical(at.z + way.right.z * x + way.up.z * y)}
                                    : Vector3{canonical(at.x + x), canonical(at.y + y), canonical(at.z + 0.0f)};
             corner.m_on_texture[0] = u, corner.m_on_texture[1] = v;
-            corners.push_back(corner);
+            filled.m_corners[filled.m_count++] = corner;
         };
         add(-across, -up, left, bottom), add(-across, up, left, top), add(across, up, right, top), add(across, -up, right, bottom);
     }
+    if (filled.m_count == 0) return;
+    const uint32_t bytes = m_room * 4 * sizeof(BillboardCorner);
+    if (!filled.m_vertices) filled.m_vertices = make_vertices(bytes, filled.m_corners.data(), kInterleaved);
+    if (!filled.m_indices) filled.m_indices = make_indices(uint32_t(indices().size() * 2), indices().data(), 0);
+    m_mesh.m_vertices = filled.m_vertices, m_mesh.m_parts[0].m_indices = filled.m_indices;
+    m_mesh.find_first_use();
+    m_node.m10 = 1;
+    constexpr uint32_t kFloats = 3;
+    const auto set = [&](VertexUse use, uint32_t offset, uint32_t count) {
+        set_attribute(filled.m_vertices, use, offset, count << 16 | kFloats, filled.m_corners.data(), bytes);
+    };
+    set(kPlace, 0, 3), set(kNormal, 0xC, 3), set(kTexture0, 0x18, 2), set(kColor, 0x20, 4);
+    settle_vertices(filled.m_vertices);
+    set_indices(filled.m_indices, filled.m_count / 4 * 6, 1 << 16 | 2, indices().data());
 }
 
 void BillboardsInPass::step(float) {

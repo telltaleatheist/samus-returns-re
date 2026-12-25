@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "../tests/graphics/world_given.h"
+#include "game/graphics/billboards.h"
 #include "game/graphics/fog.h"
 #include "game/graphics/item_pools.h"
 #include "game/graphics/mesh_drawing.h"
@@ -20,6 +21,7 @@ void tell(const char* form, int a, int b);   // a note, by the test's glue
 namespace msr::game {
 bool shows(const ObjectNode& node) { return node.m11 && node.m10; }
 void draw_object(Drawer&, const ModelObject& object, const ObjectNode* node) { tell("draw %d %d", int(object.m_triangles), int(node - object.m_nodes.data())); }
+void draw_billboards(Drawer&, const ObjectNode& node, bool twice) { tell("pictures %d, twice %d", int(node.m_material->m_number), twice); }
 
 void set_fog(bool on) { tell("fog %d", on, 0); }
 void set_material(Drawer&, Material& material, bool) { tell("material %d", int(material.m_number), 0); }
@@ -48,7 +50,15 @@ void msr::draw_given(Drawer& drawer, const CameraView& camera, const PassView& v
     std::memset(materials, 0, sizeof materials);
     uint32_t used = 0;
     static Made<DrawnModel> holders[32];
+    static Made<BillboardItem> pictures[16];
     DrawnItem* ones[16];
+    const auto node_of = [&](const NodeGiven& node) {
+        Material& m = *materials[used];
+        (*shaders[used]).m_number = node.m_material->m_shader->m_number;
+        m.m_shader = &*shaders[used], m.m_state.mAC = node.m_material->m_group, m.m_state.flags = node.m_material->m_flags, m.m_number = node.m_material->m_number;
+        (*meshes[used]).m_middle_in_model = node.m_mesh->m_middle;
+        return ObjectNode{&*meshes[used++], &m, nullptr, node.m0C, node.m10, node.m11};
+    };
     const auto make = [&](uint32_t i, const ModelGiven* given) {
         DrawnModel& holder = *holders[i];
         holder.m_holder = reinterpret_cast<ItemHolder*>(&holder), holder.m_drawn = &*objects[i];
@@ -56,16 +66,17 @@ void msr::draw_given(Drawer& drawer, const CameraView& camera, const PassView& v
         object.m_nodes.clear();
         if (!given) return;
         object.m_triangles = given->m_number, object.m40 = given->m_place;
-        for (uint32_t n = 0; n < given->m_count; ++n, ++used) {
-            const NodeGiven& node = given->m_nodes[n];
-            Material& m = *materials[used];
-            (*shaders[used]).m_number = node.m_material->m_shader->m_number;
-            m.m_shader = &*shaders[used], m.m_state.mAC = node.m_material->m_group, m.m_state.flags = node.m_material->m_flags, m.m_number = node.m_material->m_number;
-            (*meshes[used]).m_middle_in_model = node.m_mesh->m_middle;
-            object.m_nodes.push_back({&*meshes[used], &m, nullptr, node.m0C, node.m10, node.m11});
-        }
+        for (uint32_t n = 0; n < given->m_count; ++n) object.m_nodes.push_back(node_of(given->m_nodes[n]));
     };
     for (uint32_t i = 0; i < count; ++i) {
+        if (items[i]->m_kind == kBillboardItem) {
+            const auto& given = *reinterpret_cast<const PicturesNumbers*>(items[i]->m_holder);
+            BillboardItem& ours = *pictures[i];
+            ours.m_kind = kBillboardItem, ours.m_part = items[i]->m_part, ours.m_holder = reinterpret_cast<ItemHolder*>(&ours);
+            ours.m_node = node_of(given.m_node), ours.m_count = given.m_count, ours.m_twice = given.m_twice != 0;
+            ones[i] = &ours;
+            continue;
+        }
         ones[i] = &*holders[i];
         *ones[i] = *items[i];
         make(i, static_cast<const ModelGiven*>(items[i]->m_holder->m_drawn));

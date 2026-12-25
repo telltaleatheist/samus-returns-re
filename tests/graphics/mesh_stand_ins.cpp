@@ -5,6 +5,7 @@
 #include <new>
 
 #include "../tests/graphics/mesh_given.h"
+#include "../tests/graphics/pictures_given.h"
 #include "game/graphics/draw_state.h"
 #include "game/graphics/mesh_drawing.h"
 #include "game/graphics/model_object.h"
@@ -136,5 +137,15 @@ void msr::draw_given_node(Drawer& drawer, const NodeGiven& given, bool only_mesh
     World world;
     world.begin(drawer);
     draw_node(drawer, world.node(given), only_mesh, without_fog);
+    world.end(drawer);
+}
+
+Matrix msr::g_no_place;
+void msr::draw_given_billboards(Drawer& drawer, const PicturesGiven* given, bool twice) {
+    World world;
+    world.begin(drawer);
+    const Matrix* const was = drawer.m_object_place;
+    draw_billboards(drawer, world.node(*given->m_node), twice);
+    if (drawer.m_object_place != was) drawer.m_object_place = &g_no_place;
     world.end(drawer);
 }

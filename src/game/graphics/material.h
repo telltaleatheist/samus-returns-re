@@ -20,6 +20,7 @@ struct TextureStates;
 struct Material {
     static constexpr uint32_t k3dsSize = 0xC0;
 
+    Material();                                   // @ 0x001E7E50, of no file: what makes it sets the rest
     Material(const resource::Model& model, const resource::ModelMaterial& from);   // @ 0x0057A890, 0x001E7A68
     ~Material();                                  // nothing draws with its settings any more
     Material(Material&&);
@@ -55,7 +56,11 @@ struct Material {
     // Made at its first draw. The original has finished commands for the graphics chip, 8 bytes for each of these.
     std::unique_ptr<DrawState> m_kept_state;      // +0xA8, without depth
     std::unique_ptr<TextureStates> m_kept_textures;   // +0xB0
+    // +0xBD not kept, 1 byte: whether the fog falls on it. It does on all that are ported
     bool m_corner_lights = true;                  // +0xBE, not in the file: the points that light corners fall on it
+
+ private:
+    Material(const resource::ModelMaterial& from, const Texture* const* pictures);
 };
 
 // One number that keys lead through, or one that stays.

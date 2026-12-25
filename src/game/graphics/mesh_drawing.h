@@ -20,6 +20,9 @@ bool shows(const ObjectNode& node);                                             
 void draw_object(Drawer& drawer, const ModelObject& object, const ObjectNode* node);   // @ 0x0058D8A4
 // `only_mesh`: with the settings as they are.
 void draw_node(Drawer& drawer, const ObjectNode& node, bool only_mesh, bool without_fog);   // @ 0x0058A35C
+// Small pictures, which stand at no place of their own. With `twice` each is drawn first over what is behind it, in the last of the material's three
+// colors, and then as the material has it.
+void draw_billboards(Drawer& drawer, const ObjectNode& node, bool twice);        // @ 0x0058D740, 0x0058BDC0
 void set_material(Drawer& drawer, Material& material, bool without_fog);         // @ 0x0058B8DC
 // `with_shape`: its vertices and indices are set, too. Without `with_draw` it only sets.
 void draw_mesh(Drawer& drawer, const ObjectMesh& mesh, bool with_shape, bool with_draw);   // @ 0x0058A9F8

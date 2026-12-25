@@ -6,6 +6,7 @@
 #include <utility>
 
 #include "crt/arm_float.h"
+#include "game/graphics/billboards.h"
 #include "game/graphics/draw.h"
 #include "game/graphics/draw_state.h"
 #include "game/graphics/drawer.h"
@@ -62,16 +63,26 @@ uint32_t key_of(const WorldEntry& entry, KeyWay way, uint32_t drawn_flags, const
 void WorldEntries::clear() { m_count = m_solid_count = m_see_through_count = m_order_count = m_solid_repeated.m_count = m_see_through_repeated.m_count = 0; }
 
 void WorldEntries::add(const DrawnItem& item) {
+    if (item.m_kind == kBillboardItem) {
+        const auto& pictures = *reinterpret_cast<const BillboardItem*>(item.m_holder);
+        const ObjectNode& node = pictures.m_node;
+        if (pictures.m_count != 0 && shows(node))
+            add({8, nullptr, node.m_material->m_state.flags, &node, node.m_material, 0xFFFFFFFF, nullptr, pictures.m_twice ? EntryWay::kBillboardsTwice : EntryWay::kBillboards, false});
+        return;
+    }
     if (item.m_kind != kModelItem) return;
     const ModelObject& object = *reinterpret_cast<const DrawnModel*>(item.m_holder)->model();
     for (const ObjectNode& node : object.m_nodes) {
         if (!shows(node) || !node.m_material) continue;   // FIX (A): the original reads a material's flags through null
-        if (m_count == kRoom) return;   // FIX (A): the original writes on past its room
-        WorldEntry& entry = m_all[m_count++];
-        entry = {0, &object, node.m_material->m_state.flags, &node, node.m_material, 0xFFFFFFFF, &object.m40, true};
-        if (entry.m_flags & 1) m_solid[m_solid_count++] = &entry;
-        if (entry.m_flags & 0xE) m_see_through[m_see_through_count++] = &entry;
+        add({0, &object, node.m_material->m_state.flags, &node, node.m_material, 0xFFFFFFFF, &object.m40, EntryWay::kModel, true});
     }
+}
+
+void WorldEntries::add(const WorldEntry& entry) {
+    if (m_count == kRoom) return;   // FIX (A): the original writes on past its room
+    WorldEntry& its = m_all[m_count++] = entry;
+    if (its.m_flags & 1) m_solid[m_solid_count++] = &its;
+    if (its.m_flags & 0xE) m_see_through[m_see_through_count++] = &its;
 }
 
 void WorldEntries::add_repeated(PoolItem* const* seen, uint32_t count) {
@@ -145,7 +156,13 @@ void begin_drawing(Drawer& drawer, uint32_t flags) {
 }
 
 void draw_in_order(Drawer& drawer, const WorldEntries& entries) {
-    for (uint32_t i = 0; i < entries.m_order_count; ++i) draw_object(drawer, *entries.m_order[i]->m_object, entries.m_order[i]->m_node);
+    for (uint32_t i = 0; i < entries.m_order_count; ++i) {
+        const WorldEntry& entry = *entries.m_order[i];
+        if (entry.m_way == EntryWay::kModel)
+            draw_object(drawer, *entry.m_object, entry.m_node);
+        else
+            draw_billboards(drawer, *entry.m_node, entry.m_way == EntryWay::kBillboardsTwice);
+    }
     drop_kept_textures();
     drop_kept_state();
 }

@@ -17,7 +17,7 @@ SHADERS = {"flat_vertex": "vs_6_0", "mixing_vertex": "vs_6_0", "textured_vertex"
            "plain_vertex": "vs_6_0", "flowing_vertex": "vs_6_0", "effect_vertex": "vs_6_0",
            "colored_vertex": "vs_6_0", "skylit_vertex": "vs_6_0", "shell_vertex": "vs_6_0", "core_vertex": "vs_6_0", "effect_pair_vertex": "vs_6_0",
            "still_vertex": "vs_6_0", "character_vertex": "vs_6_0", "mirror_vertex": "vs_6_0", "shield_vertex": "vs_6_0", "screened_vertex": "vs_6_0",
-           "streaming_vertex": "vs_6_0", "orb_vertex": "vs_6_0", "effect_three_vertex": "vs_6_0", "bubble_vertex": "vs_6_0", "trial_vertex": "vs_6_0", "mixed_color": "ps_6_0", "mixed_color_by_distance": "ps_6_0"}
+           "streaming_vertex": "vs_6_0", "orb_vertex": "vs_6_0", "effect_three_vertex": "vs_6_0", "bubble_vertex": "vs_6_0", "billboard_vertex": "vs_6_0", "trial_vertex": "vs_6_0", "mixed_color": "ps_6_0", "mixed_color_by_distance": "ps_6_0"}
 
 
 def fingerprint():

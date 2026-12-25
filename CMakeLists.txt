@@ -333,6 +333,7 @@ add_library(msr_data STATIC
   src/game/graphics/animation_tree.cpp
   src/game/graphics/animation_tree_file.cpp
   src/game/graphics/drawing_start.cpp
+  src/game/graphics/held_billboards.cpp
   src/game/graphics/held_model.cpp
   src/game/graphics/large_items.cpp
   src/game/graphics/material.cpp

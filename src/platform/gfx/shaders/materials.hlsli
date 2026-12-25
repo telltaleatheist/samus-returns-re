@@ -314,6 +314,16 @@ Between effect_three_vertex(MaterialIn v) {
     return o;
 }
 
+// mp_billboardmtl00: one texture that stays, and the mesh's color. The small pictures of shots and sparks.
+Between billboard_vertex(MaterialIn v) {
+    Between o = seen(v).shown;
+    o.uv0 = upward(uv_for(v, rows[95].x));
+    o.uv1 = v.uv1.xy;
+    o.uv2 = v.uv2.xy;
+    o.color = v.color;
+    return o;
+}
+
 // mp_hazbubblemtl00: the first texture lies as the surface faces, the second as the mesh says. Both can move.
 Between bubble_vertex(MaterialIn v) {
     Between o = shield_vertex(v);

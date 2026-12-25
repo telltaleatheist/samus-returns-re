@@ -4,22 +4,13 @@
 #include <cstdint>
 #include <vector>
 
+#include "game/graphics/billboard.h"
+#include "game/graphics/material.h"
+#include "game/graphics/model_object.h"
 #include "game/graphics/scene_objects.h"
+#include "game/graphics/vertex_format.h"
 
 namespace msr::game {
-
-// One of the pictures.
-struct Billboard {
-    static constexpr uint32_t k3dsSize = 0x24;
-
-    Vector3 m_at{0, 0, 0};              // +0x00
-    float m_color[4] = {1, 1, 1, 1};    // +0x0C
-    uint8_t m_column = 0;               // +0x1C, which part of the texture
-    uint8_t m_row = 0;                  // +0x1D
-    int8_t m_across = 0;                // +0x1E, half as wide as it is; below 0: mirrored. Nothing is seen of one with a 0
-    int8_t m_up = 0;                    // +0x1F
-    uint8_t m_turn = 0;                 // +0x20, 256 is once round
-};
 
 struct BillboardCorner {
     static constexpr uint32_t k3dsSize = 0x30;
@@ -30,12 +21,31 @@ struct BillboardCorner {
     float m_color[4];                   // +0x20
 };
 
+// The corners of those that were given last. The original has them for the graphics chip in two buffers more.
+struct FilledBillboards {
+    static constexpr uint32_t k3dsSize = 0x14;
+
+    FilledBillboards() = default;
+    ~FilledBillboards();
+    FilledBillboards(const FilledBillboards&) = delete;
+    FilledBillboards& operator=(const FilledBillboards&) = delete;
+
+    VertexFormat* m_vertices = nullptr;                // +0x00
+    IndexBuffer* m_indices = nullptr;                  // +0x04
+    std::vector<BillboardCorner> m_corners;            // +0x08, as many as there is room for
+    uint32_t m_count = 0;                              // +0x0C, corners
+    // +0x10 not kept, 1 byte: whether they are made
+};
+
 // What the drawer takes.
 struct BillboardItem : DrawnItem {      // @ 0x001B9708
     static constexpr uint32_t k3dsSize = 0x2F8;
     static constexpr uint32_t kMost = 0x400;   // *0x0070B530, as many as the sprites' indices are for
 
     BillboardItem();
+    ~BillboardItem();
+    void make_material();                              // @ 0x00174B44
+    void set_picture(const Texture* picture) { m_material.m_pictures[0] = picture; }   // in 0x00587078
     BillboardItem(const BillboardItem&) = delete;
     BillboardItem& operator=(const BillboardItem&) = delete;
 
@@ -45,16 +55,20 @@ struct BillboardItem : DrawnItem {      // @ 0x001B9708
     // They stay the caller's until the next step. @ 0x0013E1FC
     void give(const Billboard* all, uint32_t count);
     void fill();                                       // @ 0x00587194, the corners of those that were given
-    uint32_t count_filled() const { return uint32_t(m_corners[m_in_use].size() / 4); }
 
+    ObjectMesh m_mesh;                                 // +0x48
+    Material m_material;                               // +0x140
+    ObjectNode m_node;                                 // +0x200
     const Billboard* m_all = nullptr;                  // +0x214
     uint32_t m_count = 0;                              // +0x218
     uint32_t m_room = 0;                               // +0x21C
-    std::vector<BillboardCorner> m_corners[2];         // +0x228, +0x23C: one can be filled while the other is drawn
+    FilledBillboards m_filled[2];                      // +0x220: one can be filled while the other is drawn
     uint32_t m_in_use = 0;                             // +0x248
-    float m_part[2] = {1, 1};                          // +0x24C, how much of the texture is one picture
+    float m_piece[2] = {1, 1};                        // +0x24C, how much of the texture is one picture
     float m_times = 1;                                 // +0x254, how much larger they are than they say
     int32_t m_blend[3] = {0, 6, 7};                    // +0x258, the way, and the shares of the picture and of what is behind
+    resource::TextureSettings m_texture{0, {1, 1}, 0, {0, 0}, 0, 0, {1}};   // +0x264
+    Shader* m_shader = nullptr;                        // +0x2A0
     float m_color[4] = {1, 1, 1, 1};                   // +0x2B4, of all
     float m_mix[3][4] = {{1, 1, 1, 1}, {0, 0, 0, 0}, {0.5f, 0.5f, 0.5f, 0.8f}};   // +0x2D4, +0x2E4, +0x2C4
     bool m_twice = false;                              // +0x2F4, drawn once more before, with the last of those colors
@@ -75,18 +89,6 @@ class BillboardsInPass : public PassObject {
 
     BillboardItem* m_item;                             // +0xD8
     // +0xDC not kept, 4 bytes: the same once more
-};
-
-// What the game holds them by.
-struct HeldBillboards {                                // @ 0x001733DC
-    static constexpr uint32_t k3dsSize = 0xF0;
-
-    // +0x00 not kept, 4 bytes: the texture's file
-    uint32_t m_marks = 0x1109F001;                     // +0x04
-    // +0x08 not kept, 8 bytes: what kind it is once more, and itself
-    BillboardsInPass m_object;                         // +0x10
-
-    void give(const Billboard* all, uint32_t count) { m_object.m_item->give(all, count), m_object.m_refilled = true; }
 };
 
 }  // namespace msr::game

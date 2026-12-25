@@ -157,13 +157,13 @@ Not looked at: a setting that lights both sides of a surface (`C3D_LightTwoSideD
 
 ## The game's vertex programs
 
-Written by hand from the originals' instructions, with the constants kept beside them in the shader files. Of 29, 23 are here: `shader_hud_ctr` (pictures and text),
-`pp_mixer_ctr` (the effects over the scene), and 21 for materials. Everything the first two draw is flat, at depth `DepthRange::offset`.
+Written by hand from the originals' instructions, with the constants kept beside them in the shader files. Of 29, 24 are here: `shader_hud_ctr` (pictures and text),
+`pp_mixer_ctr` (the effects over the scene), and 22 for materials. Everything the first two draw is flat, at depth `DepthRange::offset`.
 
 **Which materials have one.** The player's 4,085 models have 5,773 materials with 41 shaders, and these have 21 programs, as some have the same one, instruction for instruction (counted 2026-12-25).
 Instructions are those after the start that all share. Nine more material shaders are on no model. Six of them have one of these programs too: `mp_standardtelemtl00` that of `mp_standardmtl00`, `mp_causticsmtl00`,
 `mp_fxgradientmtl00` and `mp_watersplashmtl00` that of `mp_fluidsmtl00`, `mp_addblendmtl00` and `mp_fxdamagemtl01` that of `mp_dissolvemtl00`. The last three have programs of their own: `mp_billboardmtl00`,
-`mp_metroidtargetmtl00`, `mp_scanningpulsemtl00`.
+which the game itself takes for the shots' small pictures (0x174B44) and ours has, `mp_metroidtargetmtl00` and `mp_scanningpulsemtl00`.
 
 | shaders (materials) | instructions | ours |
 |---|---:|---|
@@ -188,8 +188,9 @@ Instructions are those after the start that all share. Nine more material shader
 | `mp_orbmtl00` (4) | 80 | `orb_vertex` |
 | `mp_fxmtl00` (2) | 80 | `effect_three_vertex` |
 | `mp_hazbubblemtl00` (1) | 76 | `bubble_vertex` |
+| `mp_billboardmtl00` (none) | 56 | `billboard_vertex` |
 
-**Compared** (`kinds_of_surface`, and `model_at_rest` for `textured_vertex`): each of the 21 beside the original's own program, on one of the player's models that uses it, pixel by pixel: place, depth, the normal,
+**Compared** (`kinds_of_surface`, and `model_at_rest` for `textured_vertex`): each of the 22 beside the original's own program, on one of the player's models that uses it (`billboard_vertex` on made-up pictures), pixel by pixel: place, depth, the normal,
 the view, the three texture places and the color. Each as the game draws it, then with all its switches on, with other joints, lights and texture places, without light or normals, and with depth by distance.
 Not compared: what the original does when a switch leaves a register as the corner before left it. A texture that lies where the normal points, in a draw without normals, is such a case; ours takes 0. The game turns normals on whenever it chooses a program for a material (0x58B8DC).
 

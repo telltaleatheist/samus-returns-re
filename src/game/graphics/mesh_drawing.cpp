@@ -131,13 +131,15 @@ void set_kept(Material& material) {
     use_kept_state(*material.m_kept_state);
 }
 
-// @ 0x005DFA80. The bytes of a color that moves are made again each time.
+// The bytes of a color that moves are made again each time. @ 0x005DFA80
+void set_mix_color_from(uint32_t which, Material& material, uint32_t from) {
+    if (material.m_mix[from] != material.m_from->colors.mix[from]) material.take_mix_color(from);
+    const uint8_t (&bytes)[4] = material.m_mix_bytes[from];
+    set_mix_color(int(which), bytes[0], bytes[1], bytes[2], bytes[3]);
+}
+
 void set_mix_colors(Material& material) {
-    for (uint32_t i = 0; i < 3; ++i) {
-        if (material.m_mix[i] != material.m_from->colors.mix[i]) material.take_mix_color(i);
-        const uint8_t (&bytes)[4] = material.m_mix_bytes[i];
-        set_mix_color(int(i), bytes[0], bytes[1], bytes[2], bytes[3]);
-    }
+    for (uint32_t i = 0; i < 3; ++i) set_mix_color_from(i, material, i);
 }
 
 // The five colors that a material has for the lights. The moving ones as above (0x005DFB30).
@@ -200,6 +202,33 @@ void draw_node(Drawer& drawer, const ObjectNode& node, bool only_mesh, bool with
     if (unlit) set_switch_if(numbers.m_with_lights, false);
     draw_mesh(drawer, *node.m_mesh, true, true);
     if (unlit) set_switch_if(numbers.m_with_lights, material->m_state.lit && drawer.m_corner_lights != 0);
+}
+
+// Left out: a material that the fog doesn't fall on, which no such pictures have.
+void draw_billboards(Drawer& drawer, const ObjectNode& node, bool twice) {
+    static constexpr Matrix kNoPlace{{{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}}};   // at 0x00771C54
+    Material* const material = node.m_material;
+    if (!shows(node) || !material || !(material->m_state.flags & drawer.m_drawn_flags)) return;
+    drawer.m_object_place = &kNoPlace;
+    if (twice) drawer.m_material = nullptr;
+    if (drawer.m_material == material)
+        ++g_draw_defaults.m_same_materials;
+    else if (drawer.m_sets_materials)
+        set_material(drawer, *material, false);
+    draw_mesh(drawer, *node.m_mesh, true, !twice);
+    if (!twice) return;
+    const auto blend = [](uint32_t equation, uint32_t source, uint32_t target) {
+        set_blend(true);
+        set_blend_equation(int(equation));
+        set_blend_factors(int(source), int(target));
+    };
+    blend(0, 6, 7);
+    set_mix_color_from(0, *material, 2);
+    draw_item(drawer, false);
+    set_mix_color_from(0, *material, 0);
+    const uint32_t (&own)[3] = material->m_state.blending;
+    blend(own[0], own[1], own[2]);
+    draw_item(drawer, false);
 }
 
 void set_material(Drawer& drawer, Material& material, bool without_fog) {

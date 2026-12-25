@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "drawn_beside.h"
+#include "game/graphics/billboards.h"
 #include "game/graphics/vertex_format.h"
 
 namespace {
@@ -38,6 +39,7 @@ constexpr Kind kKinds[] = {
     {"mp_orbmtl00", "packs/maps/s000_surface/s000_surface.pkg", "actors/items/powerup_scanningpulse/models/powerup_scanningpulse.bcmdl", kFront},
     {"mp_fxmtl00", "packs/maps/s010_cockpit/s010_cockpit.pkg", "actors/props/samusshipinterior/models/samusshipinterior.bcmdl", {0.05f, 0.99f, 0.13f}},
     {"mp_hazbubblemtl00", "packs/maps/s070_area7/subareas/subarearp6.pkg", "actors/weapons/manicminerbotrock/models/hazbubble.bcmdl", kFront},
+    {"mp_billboardmtl00", nullptr, nullptr, kFront},   // no model has it: some pictures of our own
 };
 
 // The switches by what they do. The first three say how the joints work: one of them is on.
@@ -102,16 +104,40 @@ void find_bounds(const std::vector<uint8_t>& file, Told told, Vector3* middle, f
 
 uint32_t bytes_drawn(const ObjectNode& node) { return node.m_mesh->m_parts.at(0).m_indices->m_bytes; }
 
+// Around a middle, each nearer, turned further and in another color than the one before.
+std::vector<Billboard> made_up_pictures() {
+    std::vector<Billboard> all;
+    for (int i = 0; i < 9; ++i) {
+        const float at = float(i) * 0.7f;
+        all.push_back({{float(i % 3 - 1) * 170, float(i / 3 - 1) * 170, 12 * at}, {0.3f + 0.08f * float(i), 1 - 0.1f * at, 0.2f + 0.1f * at, 0.5f + 0.05f * float(i)}, uint8_t(i % 2), uint8_t(i % 8),
+                       int8_t(i % 2 ? 60 : -50), int8_t(i % 3 ? 45 : -55), uint8_t(i * 23)});
+    }
+    return all;
+}
+
 void compare_kind(DrawnModels& models, const Kind& kind) {
-    const StringId pack(kind.pack);
-    CHECK(models.files->manager->is_mounted(pack) || models.files->manager->mount(pack));
-    auto* const loaded = models.load(kind.model);
-    if (!loaded) return void(++failures);
-    auto object = std::make_unique<ModelObject>();
-    object->set_resource(loaded);
     const std::string shader = kind.shader;
-    ObjectNode* node = nullptr;
     const gfx::Program ours = gfx::find_program((shader + "_ctr").c_str());
+    ObjectNode* node = nullptr;
+    auto object = std::make_unique<ModelObject>();
+    std::unique_ptr<BillboardItem> pictures;
+    const std::vector<Billboard> given = made_up_pictures();
+    resource::Resource* loaded = nullptr;
+    if (kind.model) {
+        const StringId pack(kind.pack);
+        CHECK(models.files->manager->is_mounted(pack) || models.files->manager->mount(pack));
+        loaded = models.load(kind.model);
+        if (!loaded) return void(++failures);
+        object->set_resource(loaded);
+    } else {
+        pictures = std::make_unique<BillboardItem>();
+        pictures->make_material();
+        pictures->m_piece[0] = 0.5f, pictures->m_piece[1] = 0.125f, pictures->m_turned = true;
+        pictures->set_room(uint32_t(given.size()));
+        pictures->give(given.data(), uint32_t(given.size()));
+        pictures->fill();
+        node = &pictures->m_node;
+    }
     for (ObjectNode& one : object->m_nodes) {
         if (gfx::find_program((std::string(one.m_material->m_from->shader) + "_ctr").c_str()) == ours &&
             (!node || bytes_drawn(one) > bytes_drawn(*node))) node = &one;
@@ -136,7 +162,8 @@ void compare_kind(DrawnModels& models, const Kind& kind) {
         begin_view(drawer, {0, 0, 400, 240, 0, 1});
         models.keeper.told.clear();
         set_camera(drawer, camera);
-        draw_object(drawer, *object, node);
+        if (pictures) draw_billboards(drawer, *node, false);
+        else draw_object(drawer, *object, node);
         end_view(drawer);
         CHECK(!models.keeper.told.empty());
         if (models.keeper.told.empty()) return;
@@ -194,7 +221,8 @@ void compare_kind(DrawnModels& models, const Kind& kind) {
     far.settings.depth_range = {true, -1 / (5.5f * radius), 0};
     beside("everything on, by distance", far);
     object.reset();
-    models.resources->give_back(loaded);
+    pictures.reset();
+    if (loaded) models.resources->give_back(loaded);
 }
 
 }  // namespace

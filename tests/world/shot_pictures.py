@@ -4,7 +4,8 @@ with (0x117F34), the lists that the step of all shots fills (0x273E94, 0x595DD0,
 made of them (0x587194, 0x5872D8, the turns 0x1E94F4). All bit by bit.
 
 "shots": Samus's shots, charged ones and the three at once too, among drawn shapes, as in shots.py, which has the rest of it. "corners": drawn pictures, mirrored,
-of no size, turned and not. Stood in for: the pass's object made from a texture (0x141F70: one without a texture and without a pass) and the buffers for the chip.
+of no size, turned and not. With both, the material that they are drawn in (0x174B44, 0x1729D4) and what is told to it. Stood in for: the pass's object made from a
+texture (0x141F70: one without a texture and without a pass), the shader's file and the buffers for the chip.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import os
 import random
@@ -44,7 +45,8 @@ SET_UP = 0x117F34
 for at in (0x595DD0, 0x59613C, SET_UP):
     uc.hook_del(guest.HOOKS.pop(at))
 for at, its in {0x141F70: hand_out, 0x5870A8: room_for_corners, 0x1B493C: count_corners, 0x1BEDB4: lambda: guest.allocate(guest.arg(0)),
-                **{each: lambda: 0 for each in (0x19446C, 0x193768, 0x19366C, 0x54A440, 0x1D95E4, 0x1B4818, 0x2FE4A0, 0x193518, 0x193478)}}.items():
+                **{each: lambda: 0 for each in (0x19446C, 0x193768, 0x19366C, 0x54A440, 0x1D95E4, 0x1B4818, 0x2FE4A0, 0x193518, 0x193478,
+                                             0x19E2B8, 0x1B2EBC, 0x1D0DD4, 0x1B3180, 0x1B28E8, 0x193B78, 0x1B17B8)}}.items():
     guest.CALLED[at] = its
     guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
 
@@ -55,6 +57,9 @@ class Original(shots.Original):
         super().__init__(walls, cameras)
         uc.hook_del(later)
         guest.put(0x70B530, 0x400, 1)                          # as many as the sprites' indices are for (0x1D5850)
+        guest.put(0x76F2D8, 1), guest.put(0x76F334, 1)         # the resources and the shaders
+        for i in range(4):
+            guest.put(0x777C68 + 20 * i, 0x3F800000)           # the joint, by a static constructor
         guest.put(0x7090A0, 0x3F800000, 0x3F800000)            # by a static constructor (0x5F0BE0)
         self.on = False
 
@@ -62,6 +67,10 @@ class Original(shots.Original):
         item = word(held + 0xEC)
         yield "item" + bits(byte(held + 0x10 + 0xCF), byte(held + 0x10 + 0xD1), word(item + 0x21C), *words(item + 0x24C, 3), *words(item + 0x258, 3), *words(item + 0x2B4, 4),
                             *words(item + 0x2D4, 8), *words(item + 0x2C4, 4), byte(item + 0x2F4), byte(item + 0x2F6))
+        material = item + 0x140
+        yield "material" + bits(word(material + 0xC), word(material + 0x64), *words(material + 0x6C, 4), *words(word(material + 0x7C), 3), *uc.mem_read(material + 0xB8, 5), byte(material + 0xBE),
+                                *uc.mem_read(material + 0x3F, 12), word(material + 0x4C) == item + 0x264, *words(item + 0x268, 9))
+        yield "node" + bits(word(item + 0x200) == item + 0x48, word(item + 0x204) == material, *words(item + 0x208, 2), byte(item + 0x211), *words(word(word(item + 0x54)), 12))
 
     def picture(self, at):
         return bits(*words(at, 7), *uc.mem_read(at + 0x1C, 5))
@@ -72,10 +81,12 @@ class Original(shots.Original):
         count = word(item + 0x218)
         yield "given" + bits(count)
         yield from ("picture" + self.picture(word(item + 0x214) + 0x24 * i) for i in range(count))
-        corners_drawn = 0
+        corners_drawn, fresh = 0, byte(item + 0x2F7)
         guest.call(0x580BCC, held + 0x10)
         its = word(item + 0x228 + 0x14 * word(item + 0x248))
         shots.found["corners", "some" if corners_drawn else "none"] += 1
+        if fresh:
+            yield "seen" + bits(corners_drawn // 4 * 6, word(item + 0x48) != 0, word(word(item + 0x54) + 4) != 0, byte(item + 0x210))
         for i in range(corners_drawn):
             yield "corner" + bits(*words(its + 0x30 * i, 12))
 
@@ -88,6 +99,7 @@ class Original(shots.Original):
             for _ in range(2 * BEAMS * LOOKS):
                 held = self.room(0xF0)
                 guest.call(0x1733DC, held, 0)
+                guest.call(0x174B44, word(held + 0xE8))
                 ready.append(held)
             guest.call(SET_UP, self.shots)
             self.on = True

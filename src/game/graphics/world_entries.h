@@ -14,18 +14,25 @@ struct ModelObject;
 struct ObjectNode;
 struct PoolItem;
 
-// One node of one model.
+// What draws an entry. The original has the function.
+enum class EntryWay : uint32_t {
+    kModel,                          // 0x0058D8A4
+    kBillboards,                     // 0x0058D740
+    kBillboardsTwice                 // 0x0058D940
+};
+
+// One node of one model, or all the small pictures of one item.
 struct WorldEntry {
     static constexpr uint32_t k3dsSize = 0x24;
 
-    uint32_t m_kind;                 // +0x00, 0: a model's
-    const ModelObject* m_object;     // +0x04
+    uint32_t m_kind;                 // +0x00, 0: a model's, 8: small pictures
+    const ModelObject* m_object;     // +0x04, null for pictures, where the original has their node once more
     uint32_t m_flags;                // +0x08, its material's: 1 solid, 0xE see-through, or both
     const ObjectNode* m_node;        // +0x0C
     const Material* m_material;      // +0x10
     uint32_t m_key;                  // +0x14, the lowest is drawn first; 0: it gets none
-    const Matrix* m_place;           // +0x18, the object's
-    // +0x1C not kept, 4 bytes: what draws it, 0x0058D8A4 for a model's
+    const Matrix* m_place;           // +0x18, the object's; null: none
+    EntryWay m_way;                  // +0x1C
     bool m20;                        // +0x20
 };
 
@@ -54,11 +61,13 @@ struct WorldEntries {
     static constexpr uint32_t kRoom = 512;
 
     void clear();                                                      // in 0x0058D224
-    void add(const DrawnItem& item);                                   // @ 0x005893F8, a model's nodes that show
+    void add(const DrawnItem& item);                                   // @ 0x005893F8, what shows of a model or of small pictures
     void add_repeated(PoolItem* const* seen, uint32_t count);          // @ 0x0058AC30, the first 300, those of a model together
     void order_solid(uint32_t drawn_flags);                            // @ 0x0058C9F4, by the shader and the material
     void order_see_through(uint32_t drawn_flags, const Vector3& eye);  // @ 0x0058CBA8, the farthest first
     void sort(int32_t first, int32_t last);                            // @ 0x0058C440. Equal keys come out in the original's order, which isn't the one they had
+
+    void add(const WorldEntry& entry);                                 // in 0x005893F8
 
     WorldEntry m_all[kRoom];              // +0x0000
     uint32_t m_count = 0;                 // +0x4800

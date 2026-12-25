@@ -7,7 +7,7 @@
 // and back, and she can't be steered until it is black.
 // There she shoots: right at a wall, running, standing, up, in a jump, down in one, aimed freely and crouching; where each shot leaves the gun and where it ends is printed.
 // It prints what is so on the way.
-// With MSR_PICTURES, a folder, pictures of it are saved there (samus_210 to samus_240 are the jump, samus_353 on crouching and standing up, samus_405 on aiming, samus_986 to samus_1041 the way into the next sub-area, samus_1115 is at the blocks, samus_1125 to samus_1160 the run into the one after, with the fade), which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
+// With MSR_PICTURES, a folder, pictures of it are saved there (samus_210 to samus_240 are the jump, samus_353 on crouching and standing up, samus_405 on aiming, samus_1276 to samus_1643 her shots, samus_1744 the title after them, samus_986 to samus_1041 the way into the next sub-area, samus_1115 is at the blocks, samus_1125 to samus_1160 the run into the one after, with the fade), which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -36,6 +36,7 @@
 #include "game/graphics/flat_pass.h"
 #include "game/graphics/drawer.h"
 #include "game/graphics/frame_drawing.h"
+#include "game/graphics/held_billboards.h"
 #include "game/graphics/held_model.h"
 #include "game/graphics/light_in_pass.h"
 #include "game/graphics/model_object.h"
@@ -66,7 +67,8 @@ constexpr uint32_t kAsk = 60, kPut = 200, kJump = 210, kHeldFor = 8, kPush = 260
                    kAimsUp = 404, kAimsSlantUp = 430, kAimsSlantDown = 450, kAimsNowhere = 470, kAimsDown = 500, kAimed = 540,
                    kFreely = 545, kFreeSlant = 565, kFreeEnds = 585, kFreed = 605, kLowered = 660,
                    kCrouches = 662, kCrouchAims = 690, kCrouchFreely = 710, kStandsUp = 735, kUpAgain = 830,
-                   kRuns = 836, kArrived = 1041, kPast = 1120, kFalls = kPast + 2, kFallen = kPast + 100, kShoots = kPast + 104, kFrames = kShoots + 450;
+                   kRuns = 836, kArrived = 1041, kPast = 1120, kFalls = kPast + 2, kFallen = kPast + 100, kShoots = kPast + 104,
+                   kLastShot = kShoots + 451, kLeaves = kLastShot + 4, kFrames = kShoots + 520;
 constexpr int kAcross = gfx::SettingsRenderer::kAcross, kLength = gfx::SettingsRenderer::kTopLength;
 const char* const pictures = std::getenv("MSR_PICTURES");
 int right = 0, wrong = 0;
@@ -86,12 +88,16 @@ struct Keeper : gfx::Renderer {
 } keeper;
 
 // The level alone, less the title's menu, which is still there.
-void save(uint32_t frame, bool with_top = false) {
-    if (!pictures) return;
+void draw_level() {
     keeper.told.clear();
     reset_drawing(*g_frame_drawing->m_drawer);
     g_frame_drawing->m_drawer->tell_frame();
     g_frame_drawing->m_scene->m_passes[kPassWorld]->draw();
+}
+
+void save(uint32_t frame, bool with_top = false) {
+    if (!pictures) return;
+    draw_level();
     if (with_top) {                                       // only the fade
         ScenePass& top = *g_frame_drawing->m_scene->m_passes[kPassTop];
         uint32_t count = 0;
@@ -172,7 +178,7 @@ void shoots(uint32_t frame, CEntity& samus) {
     static float fired_at = 0;
     static Vector3 first, she;
     static bool flew = false;
-    static uint32_t seen = 0;
+    static uint32_t seen = 0, fired = 0;
     if (turn == std::size(kShootings)) return;
     const Shooting& now = kShootings[turn];
     const uint32_t step = frame - began;
@@ -183,9 +189,19 @@ void shoots(uint32_t frame, CEntity& samus) {
     const Shot& shot = g_shots.m_shots[0];
     if (frame == kShoots) fired_at = gun->in_use()->m_fired_at;
     if (gun->in_use()->m_fired_at != fired_at) {
-        fired_at = gun->in_use()->m_fired_at, first = shot.m_at, she = at, ++seen, flew = shot.m_flies;
+        fired_at = gun->in_use()->m_fired_at, first = shot.m_at, she = at, ++seen, flew = shot.m_flies, fired = frame;
         std::printf("%u: %s, %s: she is at %.1f %.1f, the shot %s at %.1f %.1f on its way %.3f %.3f\n", frame, now.what, actions_of(samus).c_str(), double(at.x), double(at.y), flew ? "flies" : "ended at once",
                     double(first.x), double(first.y), double(shot.m_direction.x), double(shot.m_direction.y));
+    }
+    if (seen && shot.m_flies && (frame == fired + 1 || frame == fired + 4 || frame == fired + 9)) {
+        draw_level();
+        std::vector<uint32_t> drawn;   // how many corners, and how they are mixed with what is behind
+        for (const Told& one : keeper.told)
+            if (one.settings.program && std::string(one.settings.program) == "mp_billboardmtl00_ctr") drawn.push_back(one.draw.count * 10 + one.settings.blend.color_target);
+        std::string all;
+        for (const uint32_t each : drawn) all += " " + std::to_string(each);
+        if (frame == fired + 1) check(all == " 127 121 61", "it is seen: its two pictures over what is behind them, then their light, then the glow's");
+        save(frame);
     }
     if (std::any_of(g_shots.m_shots.begin() + 1, g_shots.m_shots.end(), [](const Shot& each) { return each.m_flies; })) check(false, "one shot at a time");
     if (step + 1 == now.steps && now.fires) {
@@ -212,6 +228,18 @@ void shoots(uint32_t frame, CEntity& samus) {
     if (step + 1 == now.steps) ++turn, began = frame + 1, seen = 0;
 }
 
+// One more shot, which still flies as she leaves the level for the title: nothing moves it from then on, and nothing ends it, as in the original.
+void leaves(uint32_t frame) {
+    static const Vector3 was_at = g_shots.m_shots[0].m_at;
+    if (frame != kFrames) return;
+    draw_level();
+    const auto of_shots = std::count_if(keeper.told.begin(), keeper.told.end(), [](const Told& one) { return one.settings.program && std::string(one.settings.program) == "mp_billboardmtl00_ctr"; });
+    const Shot& shot = g_shots.m_shots[0];
+    std::printf("%u: %s, %zu draws, %d of a shot at %.1f %.1f\n", frame, g_game->m_mode->m_name.c_str(), keeper.told.size(), int(of_shots), double(shot.m_at.x), double(shot.m_at.y));
+    check(shot.m_flies && std::memcmp(&shot.m_at, &was_at, sizeof was_at) == 0 && of_shots == 3, "a shot that flew as she left the level for the title stands still");
+    save(frame);
+}
+
 void at_step(uint32_t frame) {
     GameObject& game = *g_game;
     if (frame == kAsk) {
@@ -220,6 +248,7 @@ void at_step(uint32_t frame) {
         game.ask_for_scenario(String("c10_samus"), String("s000_surface"), String("StartPoint0"), StringId("samus"), 0, String(""), String(""));
         game.m_skip_recovery_once = true;       // the game would restart first
     }
+    if (frame > kLeaves) return leaves(frame);
     CEntity* const samus = frame >= kPut ? game_entities().m_player.get() : nullptr;
     if (!samus) return;
     auto* const model = dynamic_cast<CSamusModelUpdaterComponent*>(samus->way(Way::kModelUpdater));
@@ -455,6 +484,9 @@ void at_step(uint32_t frame) {
         if (frame >= kPast + 5 && frame <= kPast + 40) save(frame, true);
     }
     if (frame >= kShoots) shoots(frame, *samus);
+    if (frame >= kLastShot && frame < kLastShot + 3)
+        dynamic_cast<CInputComponent*>(samus->way(Way::kInput))->m_listener.take({kInputY, static_cast<InputEvent>(frame - kLastShot + 1), 0.0f, 1.0f});
+    if (frame == kLeaves) game.ask_for_mode(String("MAINMENU"));
     static std::vector<Matrix> before;
     if (frame == kEnd - 1 || frame == kEnd) {
         std::vector<Matrix> now;
@@ -507,7 +539,8 @@ int main() {
         MadeUpInput looks{{}};
         run_game(kFrames, input, *files, nullptr, &looks);
     }
+    check(!g_shots.m_pictures.m_shown[0][0] && !g_shots.m_pictures.m_shown_glows[0][1], "the shots' pictures go with the game");
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    return right == 73 && !wrong ? 0 : 1;
+    return right == 82 && !wrong ? 0 : 1;
 }
