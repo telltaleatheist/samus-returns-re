@@ -17,7 +17,6 @@ bool gpu_commands_are_running() { return false; }
 void finish_gpu_commands() {}
 void wait_for_both_screens() {}
 
-void show_home_refused() {}
 void wait_for_save() {}
 
 void stop_player() {}

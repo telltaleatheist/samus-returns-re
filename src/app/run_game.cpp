@@ -12,12 +12,15 @@
 #include "game/engine/game_steps.h"
 #include "game/engine/main_loop.h"
 #include "game/engine/system_steps.h"
+#include "game/graphics/draw.h"
 #include "game/graphics/frame_drawing.h"
+#include "game/graphics/shader_list.h"
 #include "game/input/input_devices.h"
 #include "game/input/input_queue.h"
 #include "game/input/prompt.h"
 #include "game/lua/script_garbage.h"
 #include "game/lua/lua_state.h"
+#include "game/resource/resource_manager.h"
 #include "game/script/delayed_calls.h"
 #include "game/script/script_host.h"
 #include "platform/clock/step_wait.h"
@@ -39,7 +42,7 @@ void take_events(PcInput& input) {
 
 }  // namespace
 
-RunResult run_game(uint32_t frames, PcInput& input, const file::Registry& files) {
+RunResult run_game(uint32_t frames, PcInput& input, file::Registry& files, gfx::GameWindow* window) {
     crt::set_game_float_mode();
 
     // From the original's start-up (0x001096C0): the scripts' Lua, which goes first here as the only part that can fail;
@@ -72,9 +75,12 @@ RunResult run_game(uint32_t frames, PcInput& input, const file::Registry& files)
     game::GameClock clock;
     game::g_clock = &clock;
     clock.restart();
+    const auto resources = resource::start_resources(&files);
+    game::g_renderer = window ? &window->renderer() : nullptr;
     auto drawing = std::make_unique<game::FrameDrawing>();
     game::g_frame_drawing = drawing.get();
-    drawing->start();
+    drawing->start(files, *resources);
+    game::g_shader_list->read_materials();
     auto object = std::make_unique<game::GameObject>();
     game::g_game = object.get();
     object->start();
@@ -84,7 +90,7 @@ RunResult run_game(uint32_t frames, PcInput& input, const file::Registry& files)
     game::set_before_sleep(game::wait_for_save);
 
     StepPacer pacer;
-    const StepHost host = {.now_ns = SDL_GetTicksNS, .rest = SDL_DelayNS, .show_again = nullptr};
+    const StepHost host = {.now_ns = SDL_GetTicksNS, .rest = SDL_DelayNS, .show_again = [window] { return window && window->show(); }};
     game::run_main_loop(game::run_frame, [&] {
         wait_for_step(pacer, host);
         take_events(input);
@@ -98,6 +104,7 @@ RunResult run_game(uint32_t frames, PcInput& input, const file::Registry& files)
     game::g_game = nullptr;
     drawing.reset();
     game::g_frame_drawing = nullptr;
+    game::g_renderer = nullptr;
     game::g_clock = nullptr;
     game::g_input_queue = nullptr;
     game::g_prompt = nullptr;

@@ -56,6 +56,7 @@ void left_out() {
         {Missing::kTextureOff, [](DrawSettings& s, Draw&) { s.textures[0].kind = 5; }},
         {Missing::kTextureOff, [](DrawSettings& s, Draw&) { s.stages[5].color_sources[0] = 4; }},
         {Missing::kSmallerSizes, [](DrawSettings& s, Draw&) { s.textures[0].minify = 4, s.textures[0].last_size = 1; }},
+        {Missing::kSmallerSizes, [](DrawSettings& s, Draw&) { s.textures[0].width = s.textures[0].height = 32, s.textures[0].minify = 4, s.textures[0].last_size = 2, s.textures[0].size_bias = 1; }},
         {Missing::kLightColors, [](DrawSettings& s, Draw&) { s.stages[0].alpha_sources[0] = 1; }},
         {Missing::kLightColors, [](DrawSettings& s, Draw&) { s.stages[4].color_sources[2] = 2; }},
         {Missing::kMixing, [](DrawSettings& s, Draw&) { s.stages[3].combine[0] = 6; }},
@@ -91,6 +92,8 @@ void left_out() {
         s.textures[0].minify = minify;
         same("smaller sizes of a texture that has none", missing_of(s), 0);
     }
+    s.textures[0].width = s.textures[0].height = 32, s.textures[0].last_size = 2;
+    same("smaller sizes", missing_of(s), 0);
     same("the textures read", textures_read(s), 1);
 }
 
@@ -214,6 +217,19 @@ void stood_up() {
 
 }  // namespace
 
+// A picture keeps its proportions in any window.
+void fits() {
+    const struct { int width, height; Rect wanted; } cases[] = {
+        {400, 480, {0, 0, 400, 480}}, {1200, 960, {200, 0, 800, 960}}, {800, 2000, {0, 520, 800, 960}}, {401, 480, {0, 0, 400, 480}}, {10, 0, {5, 0, 0, 0}}, {100000, 48000, {30000, 0, 40000, 48000}}};
+    for (const auto& c : cases) {
+        const Rect got = fitted(400, 480, c.width, c.height);
+        same("the left of a fitted picture", got.x, c.wanted.x);
+        same("its top", got.y, c.wanted.y);
+        same("its width", got.width, c.wanted.width);
+        same("its height", got.height, c.wanted.height);
+    }
+}
+
 int main(int, char** arguments) {
     left_out();
     programs_and_corners();
@@ -221,5 +237,6 @@ int main(int, char** arguments) {
     handed_on();
     rules_compared();
     stood_up();
+    fits();
     return finish("what is left out, and what is handed on");
 }

@@ -1,10 +1,11 @@
 """How a picture on a screen is made, placed, colored and gets its vertices, against the original's: all it holds after the call,
 its two sets of vertices and its indices too."""
 import itertools
+import struct
 
 from engine.calls import PAGE, Calls
-from harness.differential import Case, Global, Object, differential
-from harness.floats import SPECIAL, draw
+from harness.differential import Block, Case, Global, Object, differential
+from harness.floats import SPECIAL, draw, of
 
 SOURCES = ["src/game/graphics/screen_picture.cpp", "src/game/math/matrix.cpp"]
 OURS = """
@@ -120,6 +121,12 @@ def color_picture_00153AA4(rng):
         yield Case(picture(rng), *rng.sample((value, 0.5, value, 1.0), 4))
     for _ in range(300):
         yield Case(picture(rng), *(rng.uniform(-0.1, 1.2) for _ in range(4)))
+
+
+@picture_test(0x001724C8, "set_picture_corner(picture, int(which), *reinterpret_cast<const float(*)[2]>(on_texture));", ["u32", "pointer"], ", uint32_t which, const float* on_texture")
+def set_picture_corner_001724C8(rng):
+    for which, waits in itertools.product((0xFFFFFFFF, 0, 1, 2, 3, 4), (0, 1)):
+        yield Case(picture(rng, m_hidden=waits), which, Block(struct.pack("<2I", of(draw(rng)), of(draw(rng)))))
 
 
 @picture_test(0x001723A8, "fill_picture(picture);", before=corners)

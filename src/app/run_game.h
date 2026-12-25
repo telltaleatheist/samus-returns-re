@@ -3,6 +3,7 @@
 #include <cstdint>
 
 #include "game/file/devices.h"
+#include "platform/gfx/game_window.h"
 #include "platform/input/pc_input.h"
 
 namespace msr {
@@ -12,8 +13,9 @@ struct RunResult {
     float game_seconds;   // the game clock's total
 };
 
-// Runs the main loop for `frames` frames, at the speed the game runs, on the calling thread, which
-// must be the program's first (SDL's events come there). The game's scripts come out of `files`.
-RunResult run_game(uint32_t frames, PcInput& input, const file::Registry& files);
+// Runs the main loop for `frames` frames (0: until the player closes it), at the speed the game runs, on the calling thread, which
+// must be the program's first (SDL's events come there). The game's scripts and pictures come out of `files`. Without a
+// `window` nothing is drawn.
+RunResult run_game(uint32_t frames, PcInput& input, file::Registry& files, gfx::GameWindow* window);
 
 }  // namespace msr

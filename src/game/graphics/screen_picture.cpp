@@ -63,6 +63,15 @@ void color_picture(ScreenPicture* picture, const float (&color)[4]) {
     }
 }
 
+void set_picture_corner(ScreenPicture* picture, int which, const float (&on_texture)[2]) {
+    constexpr int kKept[4] = {1, 2, 0, 3};
+    if (which >= 0 && which < 4) {
+        picture->m_on_texture[kKept[which]][0] = on_texture[0];
+        picture->m_on_texture[kKept[which]][1] = on_texture[1];
+    }
+    picture->m_hidden = true;
+}
+
 void fill_picture(ScreenPicture* picture) {
     if (!picture || !picture->m_hidden)
         return;

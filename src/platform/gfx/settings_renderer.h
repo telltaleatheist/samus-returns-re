@@ -35,11 +35,14 @@ public:
     const std::array<uint64_t, size_t(Missing::kCount)>& left_out() const { return left_out_; }
     // The vertex programs asked for that have none of ours, by name, and how many draws were left out for each.
     const std::map<std::string, uint64_t>& unknown_programs() const { return unknown_programs_; }
+    // Draws that reached the picture, and draws left out for any reason.
+    uint64_t drawn() const { return drawn_; }
+    uint64_t refused() const { return refused_; }
     // Draws that the graphics card refused; its problem() has the last one's reason.
     uint64_t failed() const { return failed_; }
 
 private:
-    using Key = std::tuple<const void*, uint8_t, uint16_t, uint16_t>;   // texels, format, width, height
+    using Key = std::tuple<const void*, uint8_t, uint16_t, uint16_t, uint8_t>;   // texels, format, width, height, last size
 
     bool find_source(const TextureUnit& unit, GraphicsCard::Source* out);
 
@@ -50,7 +53,7 @@ private:
     std::array<uint64_t, size_t(Missing::kCount)> left_out_ = {};
     std::map<std::string, uint64_t> unknown_programs_;
     Program program_ = Program::kNone;
-    uint64_t failed_ = 0;
+    uint64_t failed_ = 0, drawn_ = 0, refused_ = 0;
 };
 
 }  // namespace msr::gfx

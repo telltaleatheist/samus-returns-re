@@ -24,6 +24,8 @@ void each_input(const Stage& stage, F f) {
 
 bool on(const DrawSettings& s, int unit) { return unit == 0 ? s.textures[0].kind != 5 : s.textures[unit].kind != 0; }
 
+bool uses_sizes(const TextureUnit& t) { return t.last_size != 0 && t.minify != 0 && t.minify != 3; }
+
 bool known_operation(uint8_t how) { return how <= 5 || how == 8 || how == 9; }
 bool known_color_part(uint8_t part) { return part <= 5 || part == 8 || part == 9 || part == 12 || part == 13; }
 
@@ -190,7 +192,11 @@ uint32_t find_missing(const DrawSettings& s, const Draw& draw, Program program) 
             continue;
         miss(Missing::kTextureKind, i == 0 && t.kind != 0);
         miss(Missing::kTextureFormat, !can_decode(t.format, t.width, t.height));
-        miss(Missing::kSmallerSizes, t.last_size != 0 && t.minify != 0 && t.minify != 3);
+        if (uses_sizes(t)) {
+            miss(Missing::kSmallerSizes, t.size_bias != 0 || t.first_size > t.last_size);
+            for (int size = 1; size <= t.last_size; ++size)
+                miss(Missing::kSmallerSizes, !can_decode(t.format, uint32_t(t.width) >> size, uint32_t(t.height) >> size));
+        }
     }
     for (int i = 0; i < 6; ++i) {
         const Stage& stage = s.stages[i];
@@ -223,6 +229,8 @@ ShaderDraw make_shader_draw(const DrawSettings& s, const Draw& draw, Program pro
         const TextureUnit& t = s.textures[i];
         out.looks[i] = {t.magnify_linear ? SDL_GPU_FILTER_LINEAR : SDL_GPU_FILTER_NEAREST, t.minify >= 3 ? SDL_GPU_FILTER_LINEAR : SDL_GPU_FILTER_NEAREST,
                         kWraps[t.wrap_s & 3], kWraps[t.wrap_t & 3]};
+        if (uses_sizes(t))
+            out.looks[i].between_sizes = t.minify == 2 || t.minify == 5, out.looks[i].first_size = t.first_size, out.looks[i].last_size = t.last_size;
     }
     std::memcpy(out.vertex.rows, s.numbers.rows, sizeof out.vertex.rows);
     out.vertex.depth[0] = std::clamp(s.depth_range.offset, 0.0f, 1.0f);   // everything flat is at z 0

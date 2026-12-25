@@ -137,10 +137,22 @@ same registers from what ours told; a register that only one side has fails the 
    of its alpha. The main loop asks for it (0x113BC4, 0x13E628), and 0x155D84 makes the picture from `system_ui_disabled`.
 7. **The end** (0x58CFD0), and when the drawer says so everything is told again from the next draw on (0x58CDB0, 0x54A10C).
 
-**Not ported:** what makes the sign's picture (0x155D84), so `show_home_refused` doesn't ask for it yet, 3D, the 3DS's copies between its pictures, and a number at +0x8AF4 that is changed around a pass on the
+**Not ported:** 3D, the 3DS's copies between its pictures, and a number at +0x8AF4 that is changed around a pass on the
 top screen (0x58C608); what it is for: not checked.
 
-Nothing in ours makes the list of shaders yet, or loads `shader_hud` into it: the start of the drawing object (0x13E8CC) does both, and isn't ported.
+### The start
+
+`drawing_start` makes what drawing needs when the game starts (0x13E8CC, from 0x113A48), in the original's order: the sprites' buffers, the list of shaders with `shader_hud` in it,
+the renderer's maker for the resources, the first part of the screen to draw in, the two pools of items, the settings everything starts with, and the sign's picture (0x155D84).
+Then the shaders of the materials are read (0x1129E8). `end_drawer` gives back what ours made (0x13E660, 0x156000).
+
+**Left out of 0x13E8CC:**
+
+- the 3DS's own screens and memory (0x155934, 0x153154), and the thread that draws the loading screen (0x15660C);
+- the pictures the effects draw in (0x152CF4), with the two at +0x8AF8 and +0x8AFC that show one of them and whose corners 0x1562FC sets. They come with the effects;
+- a list of indices for +0x8FF4 corners, and the texture `debug` at +0x900C: who reads them: not checked.
+
+`start_drawer_0013E8CC` and `make_home_sign_00155D84` (`tests/graphics/test_drawing_start.py`) compare the calls, their order and what they are given.
 
 `flat_pass_0058F2C4` (`tests/graphics/test_flat_pass.py`) runs the whole pass on both sides and compares every setting, the clear and the items in order; `draw_home_sign_0058C820` does the same for the sign at every millisecond of its fades.
 
@@ -273,7 +285,7 @@ As of 2026-12-23, read only.
 | texture formats | reads all of them |
 | **pixel lighting** | a reference in C++, not in the renderer: counted as "not drawn" |
 | **fog** | told, not drawn |
-| **smaller texture sizes** | told, not used |
+| **smaller texture sizes** | used, without a bias |
 | **texture border** | drawn as the edge; here only the 2 mixing draws |
 | **copies of raw bytes** | left out; 6 per frame here, for the effects |
 | **models with joints, their vertex programs** | none drawn yet; two programs have a stand-in, and both are ALBW's own game's |

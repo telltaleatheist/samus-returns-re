@@ -114,6 +114,8 @@ GraphicsCard::~GraphicsCard() {
         SDL_ReleaseGPUTexture(device_, t);
     SDL_ReleaseGPUBuffer(device_, vertices_);
     SDL_ReleaseGPUTransferBuffer(device_, vertices_up_);
+    if (window_)
+        SDL_ReleaseWindowFromGPUDevice(device_, window_);
     SDL_DestroyGPUDevice(device_);
 }
 
@@ -133,14 +135,15 @@ SDL_GPUCommandBuffer* GraphicsCard::commands() {
     return commands_;
 }
 
-SDL_GPUTexture* GraphicsCard::make(SDL_GPUTextureFormat format, SDL_GPUTextureUsageFlags usage, int width, int height) {
+SDL_GPUTexture* GraphicsCard::make(SDL_GPUTextureFormat format, SDL_GPUTextureUsageFlags usage, int width, int height, int sizes) {
     SDL_GPUTextureCreateInfo t = {};
     t.type = SDL_GPU_TEXTURETYPE_2D;
     t.format = format;
     t.usage = usage;
     t.width = uint32_t(std::max(width, 0));
     t.height = uint32_t(std::max(height, 0));
-    t.layer_count_or_depth = t.num_levels = 1;
+    t.layer_count_or_depth = 1;
+    t.num_levels = uint32_t(sizes);
     return SDL_CreateGPUTexture(device_, &t);
 }
 
@@ -160,13 +163,15 @@ GraphicsCard::Picture GraphicsCard::make_picture(int width, int height) {
     return clear(made, all) ? made : -1;
 }
 
-GraphicsCard::Texture GraphicsCard::make_texture(int width, int height, const uint8_t* rgba) {
+GraphicsCard::Texture GraphicsCard::make_texture(int width, int height, const uint8_t* rgba, int sizes) {
     SDL_GPUCommandBuffer* const c = commands();
     if (!c)
         return -1;
-    const uint32_t bytes = uint32_t(width) * uint32_t(height) * 4;
+    uint32_t bytes = 0;
+    for (int i = 0; i < sizes; ++i)
+        bytes += uint32_t(width >> i) * uint32_t(height >> i) * 4;
     const SDL_GPUTransferBufferCreateInfo b = {SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD, bytes, 0};
-    SDL_GPUTexture* const texture = make(kColorFormat, SDL_GPU_TEXTUREUSAGE_SAMPLER, width, height);
+    SDL_GPUTexture* const texture = make(kColorFormat, SDL_GPU_TEXTUREUSAGE_SAMPLER, width, height, sizes);
     SDL_GPUTransferBuffer* const up = texture ? SDL_CreateGPUTransferBuffer(device_, &b) : nullptr;
     void* const at = up ? SDL_MapGPUTransferBuffer(device_, up, false) : nullptr;
     if (!at) {
@@ -178,9 +183,13 @@ GraphicsCard::Texture GraphicsCard::make_texture(int width, int height, const ui
     std::memcpy(at, rgba, bytes);
     SDL_UnmapGPUTransferBuffer(device_, up);
     SDL_GPUCopyPass* const pass = SDL_BeginGPUCopyPass(c);
-    const SDL_GPUTextureTransferInfo from = {up, 0, uint32_t(width), uint32_t(height)};
-    const SDL_GPUTextureRegion to = {texture, 0, 0, 0, 0, 0, uint32_t(width), uint32_t(height), 1};
-    SDL_UploadToGPUTexture(pass, &from, &to, false);
+    for (uint32_t i = 0, start = 0; i < uint32_t(sizes); ++i) {
+        const uint32_t w = uint32_t(width) >> i, h = uint32_t(height) >> i;
+        const SDL_GPUTextureTransferInfo from = {up, start, w, h};
+        const SDL_GPUTextureRegion to = {texture, i, 0, 0, 0, 0, w, h, 1};
+        SDL_UploadToGPUTexture(pass, &from, &to, false);
+        start += w * h * 4;
+    }
     SDL_EndGPUCopyPass(pass);
     SDL_ReleaseGPUTransferBuffer(device_, up);   // kept by SDL until the copy is done
     const auto free = std::find(textures_.begin(), textures_.end(), nullptr);
@@ -194,6 +203,13 @@ GraphicsCard::Texture GraphicsCard::make_texture(int width, int height, const ui
 
 void GraphicsCard::forget_texture(Texture texture) {
     SDL_ReleaseGPUTexture(device_, std::exchange(textures_.at(size_t(texture)), nullptr));
+}
+
+Rect fitted(int width, int height, int into_width, int into_height) {
+    const bool wide = int64_t(into_width) * height > int64_t(into_height) * width;   // room left at the sides
+    const int w = wide ? int(int64_t(into_height) * width / height) : into_width;
+    const int h = wide ? into_height : int(int64_t(into_width) * height / width);
+    return {(into_width - w) / 2, (into_height - h) / 2, w, h};
 }
 
 bool GraphicsCard::clear(Picture picture, const Clear& what) {
@@ -275,6 +291,9 @@ SDL_GPUSampler* GraphicsCard::sampler(const Look& look) {
     s.address_mode_u = look.across;
     s.address_mode_v = look.along;
     s.address_mode_w = SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE;
+    s.mipmap_mode = look.between_sizes ? SDL_GPU_SAMPLERMIPMAPMODE_LINEAR : SDL_GPU_SAMPLERMIPMAPMODE_NEAREST;
+    s.min_lod = look.first_size;
+    s.max_lod = look.last_size;
     SDL_GPUSampler* const made = SDL_CreateGPUSampler(device_, &s);
     if (made)
         looks_.push_back({look, made});
@@ -400,6 +419,42 @@ bool GraphicsCard::read(Picture picture, Image* out) {
         SDL_ReleaseGPUFence(device_, fence);
     SDL_ReleaseGPUTransferBuffer(device_, down);
     return at != nullptr;
+}
+
+bool GraphicsCard::show_in(SDL_Window* window, bool vsync) {
+    if (!SDL_ClaimWindowForGPUDevice(device_, window))
+        return fail("the window can't show the graphics card's pictures");
+    window_ = window;
+    if (vsync)
+        return true;   // SDL starts with it
+    const SDL_GPUPresentMode at_once = SDL_WindowSupportsGPUPresentMode(device_, window, SDL_GPU_PRESENTMODE_MAILBOX)     ? SDL_GPU_PRESENTMODE_MAILBOX
+                                       : SDL_WindowSupportsGPUPresentMode(device_, window, SDL_GPU_PRESENTMODE_IMMEDIATE) ? SDL_GPU_PRESENTMODE_IMMEDIATE
+                                                                                                                          : SDL_GPU_PRESENTMODE_VSYNC;
+    return SDL_SetGPUSwapchainParameters(device_, window, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, at_once) || fail("the window's refresh could not be set");
+}
+
+bool GraphicsCard::show(Picture picture) {
+    if (!window_ || !commands())
+        return false;
+    SDL_GPUTexture* shown = nullptr;
+    uint32_t width = 0, height = 0;
+    const bool there = SDL_WaitAndAcquireGPUSwapchainTexture(commands_, window_, &shown, &width, &height);
+    if (!there)
+        fail("the window has no picture");
+    if (shown) {
+        const PictureParts& p = pictures_.at(size_t(picture));
+        const Rect to = fitted(p.width, p.height, int(width), int(height));
+        SDL_GPUBlitInfo blit = {};
+        blit.source = {p.color, 0, 0, 0, 0, uint32_t(p.width), uint32_t(p.height)};
+        blit.destination = {shown, 0, 0, uint32_t(to.x), uint32_t(to.y), uint32_t(to.width), uint32_t(to.height)};
+        blit.load_op = SDL_GPU_LOADOP_CLEAR;
+        blit.clear_color = {0, 0, 0, 1};
+        blit.filter = SDL_GPU_FILTER_LINEAR;
+        SDL_BlitGPUTexture(commands_, &blit);
+    }
+    if (!SDL_SubmitGPUCommandBuffer(std::exchange(commands_, nullptr)))
+        return fail("the graphics card did not take its work");
+    return shown != nullptr;
 }
 
 }  // namespace msr::gfx

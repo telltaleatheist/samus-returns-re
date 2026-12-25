@@ -50,6 +50,8 @@ class ShaderList {
     void destroy_unused();                                  // @ 0x00153B98: those nobody uses any more
     Shader* find(const StringId& name) const;               // @ 0x001D95E4
 
+    resource::ResourceManager& resources() const { return *resources_; }
+
     Shader* m_current = nullptr;                            // the original's at 0x04 of *0x0076F334
 
  private:

@@ -32,16 +32,9 @@ DrawnItem* g_pass_items[0x400];
 Drawer* g_drawer;
 DrawDefaults g_draw_defaults;
 QuadBuffers g_quads;
-void QuadBuffers::start() {}
-void QuadBuffers::end() {}
 LargeItemPool* g_large_items;
 SmallItemPool* g_small_items;
-ItemBounds::~ItemBounds() {}
-SmallItemPool::~SmallItemPool() {}
-LargeItemPool::LargeItemPool() {}
-LargeItemPool::~LargeItemPool() {}
-void LargeItemPool::reset() {}
-void SmallItemPool::reset() {}
+void show_home_sign(Drawer&) {}
 }
 """
 

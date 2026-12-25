@@ -675,7 +675,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00113A30	24	4			engine	weak	related code 1.00, strength 1.5: callers			
 00113A48	224	4			engine	weak	related code 0.88, strength 1.5: callers			
 00113B28	156	16			engine	weak	related code 1.00, strength 1.5: callers			
-00113BC4	16	4			engine	weak	related code 1.00, strength 1.5: callers			
+00113BC4	16	4			engine	weak	related code 1.00, strength 1.5: callers	src/game/graphics/frame_drawing.cpp		
 00113BD4	52	4			unknown	none	no evidence			
 00113C08	64	8			unknown	none	no evidence			
 00113C48	56	8			engine	weak	related code 0.77, strength 0.9: callers			
@@ -2165,7 +2165,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00155C68	164			83	graphics-engine	high	file 83: between 00155A08 and 00155D84			
 00155D0C	20			83	graphics-engine	high	file 83: between 00155A08 and 00155D84			00155D20
 00155D20	100	4		83	graphics-engine	high	file 83: between 00155A08 and 00155D84			
-00155D84	476	28		83	graphics-engine	high	file 83: reads its variable 0070AEA8			
+00155D84	476	28		83	graphics-engine	high	file 83: reads its variable 0070AEA8	src/game/graphics/drawing_start.cpp	make_home_sign_00155D84 start_drawer_0013E8CC	
 00155F60	72	8		83	graphics-engine	high	file 83: reads its variable 00777164			
 00155FA8	16			83	graphics-engine	high	file 83: between 00155F60 and 00155FB8			
 00155FB8	72	8		83	graphics-engine	high	file 83: reads its variable 00777164			
@@ -2527,10 +2527,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00171DF8	328	24		84	graphics-engine	high	file 84: reads its variable 007775C4			
 00171F40	24	4			graphics-engine	likely	related code 1.00, strength 3.0: callers, neighbors			
 00171F58	292	28			graphics-engine	likely	related code 1.00, strength 2.2: callers, neighbors	src/game/resource/graphics_resource.cpp	graphics_requests	
-0017207C	44				graphics-engine	weak	related code 0.80, strength 2.3: neighbors, callers			
+0017207C	44				graphics-engine	weak	related code 0.80, strength 2.3: neighbors, callers	src/game/graphics/drawing_start.cpp	make_home_sign_00155D84	
 001720A8	768	8			graphics-engine	weak	related code 0.71, strength 1.5: neighbors			
 001723A8	288	8			graphics-engine	likely	related code 0.93, strength 2.6: callers, neighbors	src/game/graphics/screen_picture.cpp	fill_picture_001723A8	
-001724C8	124				graphics-engine	likely	related code 0.91, strength 2.1: callers, neighbors			
+001724C8	124				graphics-engine	likely	related code 0.91, strength 2.1: callers, neighbors	src/game/graphics/screen_picture.cpp	set_picture_corner_001724C8	
 00172544	704	28			graphics-engine	weak	related code 0.84, strength 3.0: neighbors, shared data	src/game/graphics/screen_picture.cpp	make_picture_00172544	
 00172804	32	8		1033	graphics-engine	high	file 1033: reads its variable 007C2B74			
 00172824	32	8		1033	graphics-engine	high	file 1033: reads its variable 007C2B74			

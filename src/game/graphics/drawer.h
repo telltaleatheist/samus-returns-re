@@ -4,9 +4,14 @@
 
 #include "game/graphics/color_mixing.h"
 
+namespace msr::resource {
+class Resource;
+}
+
 namespace msr::game {
 
 struct ProgramNumber;
+struct Texture;
 struct ScreenPicture;
 struct Shader;
 struct VertexProgram;
@@ -62,7 +67,7 @@ struct Drawer {
     // +0x89E4 not kept, 1 byte: another way of drawing meshes
     // +0x8B30 not kept, 4 bytes: only 0x0058D160 uses it here
     float m8B70 = 1.0f;                          // +0x8B70
-    ScreenPicture* m_home_sign = nullptr;        // +0x8B00, that HOME isn't allowed; nothing makes it yet
+    ScreenPicture* m_home_sign = nullptr;        // +0x8B00, that HOME isn't allowed
     float m_view_x = 0.0f;                       // +0x8ADC, the part of the screen that is drawn in
     float m_view_y = 0.0f;                       // +0x8AE0
     float m_view_width = 1.0f;                   // +0x8AE4
@@ -86,6 +91,8 @@ struct Drawer {
     DrawerNumbers m_numbers = {};                // +0x8F08, the current program's
     VertexProgram* m_program = nullptr;          // +0x9014
     Shader* m_shader = nullptr;                  // +0x9018
+    resource::Resource* m_home_sign_file = nullptr;      // +0x901C
+    const Texture* m_home_sign_texture = nullptr;        // +0x9020
     uint32_t m_home_sign_since = 0;              // +0x9024, in the clock's milliseconds; 0: not begun
     DrawerNumbers m_found[100] = {};             // +0x9028, each shader's, kept from when it was first chosen
     uint32_t m_found_count = 0;                  // +0xCEA8
@@ -112,6 +119,7 @@ extern Drawer* g_drawer;                         // @ 0x0076F348
 struct DrawDefaults {
     bool m_clears_pictures = true;               // +0x00, once, at the first frame
     bool m_off = false;                          // +0x01, no pass draws anything
+    // +0x02 not kept, 1 byte: the loading screen's thread runs (0x0015660C)
     bool m_depth_offset = true;                  // +0x05
     float m_brightness = 1.0f;                   // +0x08, of the light on everything
     float m_light_scale = 0x1.4c447cp-7f;        // +0x1C

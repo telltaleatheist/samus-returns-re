@@ -29,6 +29,9 @@ struct Rect {
     int x = 0, y = 0, width = 0, height = 0;   // from the top left corner
 };
 
+// The largest piece of `into_width` by `into_height` with the proportions of `width` by `height`, in the middle.
+Rect fitted(int width, int height, int into_width, int into_height);
+
 struct Clear {
     bool color = false, depth = false;
     float rgba[4] = {0, 0, 0, 0};
@@ -55,7 +58,8 @@ public:
 
     // -1 or false when the graphics API refuses, and problem() says why.
     Picture make_picture(int width, int height);   // black, with depths of its own
-    Texture make_texture(int width, int height, const uint8_t* rgba);
+    // With more `sizes` than one, each is half the one before, and `rgba` has them one after the other.
+    Texture make_texture(int width, int height, const uint8_t* rgba, int sizes = 1);
     void forget_texture(Texture texture);   // let go once what was asked for with it is done
     int height(Picture picture) const { return pictures_.at(size_t(picture)).height; }
     bool clear(Picture picture, const Clear& what);
@@ -69,6 +73,11 @@ public:
     bool copy(Picture from, const Rect& source, Picture to, const Rect& target);
     // The picture's colors, once everything asked for before is done.
     bool read(Picture picture, Image* out);
+
+    // Pictures are shown in that window from here on; it has to outlive this. `vsync`: each waits for the screen's refresh.
+    bool show_in(SDL_Window* window, bool vsync);
+    // The picture in the window, as large as fits, with black around it. False when nothing was shown: the window may be hidden.
+    bool show(Picture picture);
 
     const std::string& problem() const { return problem_; }
     size_t pipelines() const { return pipelines_.size(); }   // one for each program and set of rules drawn with
@@ -93,12 +102,13 @@ private:
     bool fail(const char* what);   // problem() from SDL's error; false
     SDL_GPUCommandBuffer* commands();
     SDL_GPUShader* make_shader(const char* name, bool vertex, uint32_t samplers);
-    SDL_GPUTexture* make(SDL_GPUTextureFormat format, SDL_GPUTextureUsageFlags usage, int width, int height);
+    SDL_GPUTexture* make(SDL_GPUTextureFormat format, SDL_GPUTextureUsageFlags usage, int width, int height, int sizes = 1);
     SDL_GPUGraphicsPipeline* pipeline(Program program, const PixelRules& rules);
     SDL_GPUSampler* sampler(const Look& look);
     bool upload(const std::vector<ShaderVertex>& vertices);
 
     SDL_GPUDevice* device_ = nullptr;
+    SDL_Window* window_ = nullptr;
     SDL_GPUCommandBuffer* commands_ = nullptr;
     SDL_GPUTextureFormat depth_format_ = SDL_GPU_TEXTUREFORMAT_INVALID;
     SDL_GPUShader *flat_ = nullptr, *mixing_ = nullptr, *color_ = nullptr;

@@ -1,35 +1,13 @@
 #include "game/graphics/frame_drawing.h"
 
 #include "game/engine/frame_steps.h"
-#include "game/graphics/item_pools.h"
-#include "game/graphics/quad_buffers.h"
+#include "game/engine/system_steps.h"
+#include "game/graphics/flat_pass.h"
 #include "game/graphics/scene_steps.h"
 
 namespace msr::game {
 
 FrameDrawing* g_frame_drawing = nullptr;
-
-void FrameDrawing::start() {
-    g_drawer = m_drawer = new Drawer;
-    g_quads.start();
-    g_large_items = new LargeItemPool;
-    g_large_items->reset();
-    g_small_items = new SmallItemPool;
-    g_small_items->reset();
-    m_scene = new Scene;
-    m_on = true;
-}
-
-FrameDrawing::~FrameDrawing() {
-    delete m_scene;
-    delete g_small_items;
-    delete g_large_items;
-    g_small_items = nullptr;
-    g_large_items = nullptr;
-    g_quads.end();
-    delete m_drawer;
-    g_drawer = nullptr;
-}
 
 void FrameDrawing::begin() {
     m_scene->begin();
@@ -62,5 +40,6 @@ void begin_scene(bool) { g_frame_drawing->begin(); }
 void prepare_drawing(float delta) { g_frame_drawing->prepare(delta); }
 void draw_scene() { g_frame_drawing->draw(); }
 void present() { g_frame_drawing->present(); }
+void show_home_refused() { show_home_sign(*g_frame_drawing->m_drawer); }
 
 }  // namespace msr::game

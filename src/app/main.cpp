@@ -1,7 +1,7 @@
 // The program: finds the player's own dump of the game (--dump, or the one settings.toml remembers), checks that its
 // code is the release this program was made from, starts the game's file devices on it, and says so. With --file it opens
-// one of the game's files by name and says how long it is; with --frames it runs the game's loop that many times. It opens
-// no window. docs/build.md says how to run it.
+// one of the game's files by name and says how long it is; with --frames it runs the game's loop that many times. With
+// --window the game runs in a window; --picture draws without one and saves the last picture. docs/build.md says how to run it.
 // Exit codes: 0 the dump is right, 1 it isn't or something failed, 2 the arguments make no sense.
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>   // on Windows, main's arguments as UTF-8
@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <filesystem>
+#include <memory>
 #include <string>
 #include <system_error>
 #include <vector>
@@ -23,6 +24,7 @@
 #include "platform/fs/folders.h"
 #include "platform/fs/game_code.h"
 #include "platform/fs/storages.h"
+#include "platform/gfx/game_window.h"
 #include "platform/settings/settings.h"
 #include "platform/text/strings.h"
 
@@ -33,6 +35,8 @@ struct Arguments {
     std::string write_dir;
     std::string file;
     std::string frames;
+    std::string picture;
+    bool window = false;
     uint32_t frame_count = 0;   // 0: the loop isn't run
     bool help = false;
 };
@@ -44,8 +48,12 @@ bool read_arguments(int argc, char** argv, Arguments* out, msr::Message* why) {
             out->help = true;
             continue;
         }
+        if (name == "--window") {
+            out->window = true;
+            continue;
+        }
         std::string* value = name == "--dump" ? &out->dump : name == "--write-dir" ? &out->write_dir : name == "--file" ? &out->file
-                             : name == "--frames" ? &out->frames : nullptr;
+                             : name == "--frames" ? &out->frames : name == "--picture" ? &out->picture : nullptr;
         if (!value) {
             *why = {"app.bad_argument", {{"argument", name}}};
             return false;
@@ -64,7 +72,27 @@ bool read_arguments(int argc, char** argv, Arguments* out, msr::Message* why) {
             return false;
         }
     }
+    if (!out->picture.empty() && out->frames.empty()) {
+        *why = {"app.picture_of_what", {}};
+        return false;
+    }
     return true;
+}
+
+// Drawing without a window: SDL's graphics card needs a real screen's driver, which a test run may have turned off.
+bool start_video(bool shown) {
+    if (!shown) {
+        SDL_ResetHint(SDL_HINT_VIDEO_DRIVER);
+#if defined(__APPLE__)
+        SDL_SetHintWithPriority(SDL_HINT_VIDEO_DRIVER, "cocoa", SDL_HINT_OVERRIDE);
+#elif defined(_WIN32)
+        SDL_SetHintWithPriority(SDL_HINT_VIDEO_DRIVER, "windows", SDL_HINT_OVERRIDE);
+#else
+        SDL_SetHintWithPriority(SDL_HINT_VIDEO_DRIVER, "offscreen", SDL_HINT_OVERRIDE);
+#endif
+        SDL_SetHint(SDL_HINT_MAC_BACKGROUND_APP, "1");
+    }
+    return SDL_InitSubSystem(SDL_INIT_VIDEO);
 }
 
 // The same file from any folder the program is started in later.
@@ -153,16 +181,43 @@ int main(int argc, char** argv) {
         }
         say(stdout, {"files.opened", {{"name", arguments.file}, {"size", std::to_string(file->bytes().size())}}});
     }
-    if (arguments.frame_count) {
+    if (arguments.frame_count || arguments.window) {
+        std::unique_ptr<msr::gfx::GameWindow> window;
+        if (arguments.window || !arguments.picture.empty()) {
+            if (start_video(arguments.window))
+                window = msr::gfx::GameWindow::open(arguments.window, settings.vsync, strings.text({"app.window_title", {}}).c_str(), &detail);
+            else
+                detail = SDL_GetError();
+            if (!window) {
+                say(stderr, {"app.no_picture", {{"detail", detail}}});
+                return 1;
+            }
+        }
         msr::PcInput input(settings.controls);
         if (!input.start())
             say(stderr, {"input.no_gamepads", {{"detail", SDL_GetError()}}});
         msr::ScriptLog script_log(strings, [](const std::string& line) { std::fprintf(stderr, "%s\n", line.c_str()); });
         msr::script::on_report = [&script_log](const msr::script::Report& report) { script_log.add(report); };
-        const msr::RunResult ran = msr::run_game(arguments.frame_count, input, files->devices);
+        const msr::RunResult ran = msr::run_game(arguments.frame_count, input, files->devices, window.get());
         char seconds[32];
         std::snprintf(seconds, sizeof seconds, "%.3f", static_cast<double>(ran.game_seconds));
         say(stdout, {"app.frames_done", {{"frames", std::to_string(ran.frames)}, {"seconds", seconds}}});
+        if (window) {
+            const msr::gfx::SettingsRenderer& drawn = window->renderer();
+            say(stdout, {"app.drawn", {{"drawn", std::to_string(drawn.drawn())}, {"refused", std::to_string(drawn.refused())}}});
+            for (size_t i = 0; i < drawn.left_out().size(); ++i)
+                if (drawn.left_out()[i])
+                    say(stderr, {msr::gfx::message_key(msr::gfx::Missing(i)), {{"count", std::to_string(drawn.left_out()[i])}}});
+            if (drawn.failed())
+                say(stderr, {"app.draws_failed", {{"count", std::to_string(drawn.failed())}, {"detail", window->problem()}}});
+        }
+        if (msr::gfx::Image picture; window && !arguments.picture.empty()) {
+            if (!window->read(&picture) || !picture.save_png(arguments.picture)) {
+                say(stderr, {"app.picture_not_saved", {{"file", arguments.picture}, {"detail", window->problem()}}});
+                return 1;
+            }
+            say(stdout, {"app.picture_saved", {{"file", arguments.picture}}});
+        }
     }
     return 0;
 }

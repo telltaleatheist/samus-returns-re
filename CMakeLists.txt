@@ -194,6 +194,7 @@ add_library(msr_platform STATIC
   src/platform/fs/whole_file.cpp
   src/platform/gfx/built_shaders.cpp
   src/platform/gfx/draw_rules.cpp
+  src/platform/gfx/game_window.cpp
   src/platform/gfx/graphics_card.cpp
   src/platform/gfx/settings_renderer.cpp
   src/platform/gfx/texture_decoder.cpp
@@ -211,6 +212,7 @@ add_library(msr_data STATIC
   src/game/file/pack_manager.cpp
   src/game/resource/graphics_resource.cpp
   src/game/resource/resource_manager.cpp
+  src/game/graphics/drawing_start.cpp
   src/game/graphics/shader_list.cpp
   src/game/text/font.cpp
   src/game/text/fonts.cpp

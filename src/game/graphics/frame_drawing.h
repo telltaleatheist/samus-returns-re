@@ -5,12 +5,19 @@
 #include "game/graphics/drawer.h"
 #include "game/graphics/scene.h"
 
+namespace msr::file {
+class Registry;
+}
+namespace msr::resource {
+class ResourceManager;
+}
+
 namespace msr::game {
 
 struct FrameDrawing {
     ~FrameDrawing();
 
-    void start();                            // 0x00113A48, less the lights and what is made for effects
+    void start(file::Registry& devices, resource::ResourceManager& resources);   // 0x00113A48, less the lights and what is made for effects
     void begin();                            // @ 0x0013EFC8
     void prepare(float delta);               // @ 0x0012BAB0
     void draw();                             // @ 0x0012BA84

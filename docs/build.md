@@ -1,7 +1,7 @@
 # Building
 
 The first program, `msr_native`, opens the player's own dump of the game, checks that its code is the release this
-project is made from, and says so (docs/game-code.md). With `--frames` it then runs the game's main loop. It opens no window yet.
+project is made from, and says so (docs/game-code.md). With `--window` or `--frames` it then runs the game's main loop.
 
 You need CMake 3.21 or later, Ninja, a C++20 compiler and SDL3. The setup kit is a submodule:
 
@@ -39,7 +39,10 @@ build/msr_native --dump "/path/to/your dump.3ds"
 
 `--file <name>` also opens one of the game's files by its name and says how long it is.
 
-`--frames <count>` runs the main loop that many times, at the game's speed, and ends (docs/main-loop.md). Most of what a frame calls isn't ported.
+`--window` runs the game in a window until you close it. Most of what a frame calls isn't ported, so the window stays black for now.
+
+`--frames <count>` runs the main loop that many times, at the game's speed, and ends (docs/main-loop.md). Without `--window` it opens none and draws nothing, unless `--picture <file>` asks for the last
+picture as a PNG file. After drawing, the program says how many pieces it drew and which it left out, and why.
 
 The dump is remembered, so the next start needs no `--dump`. `--write-dir <folder>` keeps the settings somewhere else than
 the user folder; development and test runs always give one (docs/config.md). The exit code is 0 when the dump is right, 1

@@ -1,5 +1,6 @@
 // The renderer on the computer's own graphics card, without a window: made-up settings drawn, read back, and compared with values worked out here
 // from the rules in docs/renderer.md.
+#include "platform/gfx/game_window.h"
 #include "platform/gfx/settings_renderer.h"
 
 #include <algorithm>
@@ -191,6 +192,41 @@ int wrapped(int at, int wrap) {   // -1: the border
 }
 
 // An 8 by 8 texture over 32 by 32 pixels, uv from -1 to 3: each way of going on past its sides, sharp and smooth.
+// A texture whose three sizes are red, green and blue, drawn smaller and smaller.
+void smaller_sizes() {
+    std::vector<uint8_t> texels;
+    for (int size = 0; size < 3; ++size)
+        for (int i = 0; i < (32 >> size) * (32 >> size); ++i)
+            for (int part = 0; part < 4; ++part)
+                texels.push_back(part == 0 || part == 3 - size ? 255 : 0);   // alpha, blue, green, red
+    const GraphicsCard::Picture picture = card->make_picture(32, 32);
+    const Color red = {255, 0, 0, 255}, green = {0, 255, 0, 255}, blue = {0, 0, 255, 255};
+    const double share = std::log2(32.0 / 20);
+    const Color between = {uint8_t((1 - share) * 255), uint8_t(share * 255), 0, 255};
+    const struct {
+        uint32_t across;
+        uint8_t minify, first, last;
+        Color wanted;
+    } cases[] = {{32, 4, 0, 2, red}, {16, 4, 0, 2, green}, {8, 4, 0, 2, blue}, {8, 1, 0, 2, blue}, {4, 4, 0, 2, blue}, {8, 4, 0, 1, green}, {32, 4, 1, 2, green},
+                 {8, 3, 0, 0, red}, {8, 0, 0, 0, red}, {20, 4, 0, 2, green}, {20, 5, 0, 2, between}, {20, 2, 0, 2, between}};
+    int number = 0;
+    for (const auto& c : cases) {
+        SettingsRenderer renderer(card);
+        renderer.draw_in(picture);
+        DrawSettings s = plain_settings(c.across, c.across);
+        TextureUnit& t = s.textures[0] = flat_texture(texels, kRgba8, 0);
+        t.width = t.height = 32;
+        t.minify = c.minify, t.first_size = c.first, t.last_size = c.last;
+        s.stages[0].color_sources[0] = s.stages[0].alpha_sources[0] = 3;
+        const Quad quad({1, 1, 1, 1});
+        renderer.draw(s, quad.draw(s));
+        const Image got = read(picture);
+        for (int i = 0; i < int(c.across); ++i)
+            expect("a texture's smaller sizes", number, got, i, 31 - i, c.wanted, 4);
+        ++number;
+    }
+}
+
 void textures_looked_up() {
     const std::vector<uint8_t> texels = grays();
     const std::vector<uint8_t> plain = decode_texture(kGray8, 8, 8, texels.data());
@@ -473,6 +509,37 @@ void two_screens(const char* folder) {
     }
 }
 
+// The two screens as the window shows them, on a card of their own.
+void one_above_the_other() {
+    std::string why;
+    ScreenLayout layout;
+    layout.width = 500, layout.height = 600;
+    layout.top = {10, 20, 400, 240}, layout.touch = {60, 300, 160, 120};
+    const auto window = GameWindow::open(false, false, "", &why, layout);
+    CHECK(window != nullptr);
+    if (!window)
+        return;
+    CHECK(!window->show());   // there is no window to show it in
+    SettingsRenderer& game = window->renderer();
+    game.clear({false, true, true, {0, 0, 1, 1}, 1});
+    game.clear({true, true, true, {0, 1, 0, 1}, 1});
+    // Lying down: right and low, so standing up it is at the top right.
+    DrawSettings s = plain_settings(240, 400);
+    game.draw(s, Quad({1, 0, 0, 1}, 0.5f, 0, 1, 0.5f).draw(s));
+    s.viewport = {0, 0, 240, 320, true};
+    game.draw(s, Quad({1, 1, 1, 0}, 0.5f, 0, 1, 0.5f).draw(s));   // see-through, which a screen isn't
+    CHECK(game.drawn() == 2 && game.refused() == 0 && game.failed() == 0);
+    Image got;
+    CHECK(window->read(&got) && got.width == 500 && got.height == 600);
+    const Color black = {0, 0, 0, 255}, blue = {0, 0, 255, 255}, green = {0, 255, 0, 255}, red = {255, 0, 0, 255}, white = {255, 255, 255, 255};
+    const struct { int x, y; Color wanted; } points[] = {
+        {9, 100, black}, {10, 100, blue}, {100, 19, black}, {100, 20, blue}, {209, 30, blue}, {210, 30, red}, {409, 139, red}, {409, 140, blue}, {410, 30, black}, {100, 259, blue}, {100, 260, black},
+        {59, 350, black}, {60, 350, green}, {139, 300, green}, {140, 300, white}, {219, 359, white}, {219, 360, green}, {220, 310, black}, {100, 299, black}, {100, 419, green}, {100, 420, black}};
+    int number = 0;
+    for (const auto& p : points)
+        expect("the screens together", number++, got, p.x, p.y, p.wanted, 0);
+}
+
 // The game says which screen a draw and a clear are for.
 void each_screen() {
     const GraphicsCard::Picture pictures[2] = {card->make_picture(8, 8), card->make_picture(8, 8)};
@@ -524,12 +591,14 @@ int main(int count, char** arguments) {
     card = opened.get();
     colors_mixed();
     textures_looked_up();
+    smaller_sizes();
     blended();
     shown_or_not();
     effects_laid_over();
     kept_and_counted();
     pipelines_kept();
     each_screen();
+    one_above_the_other();
     two_screens(count > 1 ? arguments[1] : nullptr);
     return finish(card->api());
 }

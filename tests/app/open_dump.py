@@ -80,7 +80,8 @@ class MadeUpDumps(Program):
         self.assertIn("I need your own copy", err)
 
     def test_arguments(self):
-        for args, word in ((["--dunp", "x"], '"--dunp"'), (["--dump"], "--dump needs"), (["--frames", "0"], '"0"'), (["--frames", "9x"], '"9x"')):
+        for args, word in ((["--dunp", "x"], '"--dunp"'), (["--dump"], "--dump needs"), (["--frames", "0"], '"0"'), (["--frames", "9x"], '"9x"'),
+                           (["--picture", "a.png"], "--picture needs --frames")):
             code, _, err = self.run_program(*args)
             self.assertEqual(code, 2)
             self.assertIn(word, err)
@@ -160,6 +161,17 @@ class RealDump(Program):
         self.assertEqual(code, 0, err)
         self.assertIn("ran 45 times: 1.500 seconds of game time", out)
         self.assertEqual(err, "")   # the start-up scripts load, run and find every function they call
+
+
+class RealDrawing(Program):
+    def test_a_picture_is_saved_and_nothing_is_left_out(self):
+        picture = self.scratch / "picture.png"
+        code, out, err = self.run_program("--dump", os.environ["MSR_DUMP"], "--frames", "5", "--picture", picture)
+        self.assertEqual(code, 0, err)
+        self.assertRegex(out, r"Pieces of the picture drawn: \d+\. Left out: 0\.")
+        self.assertNotIn("Not drawn yet", err)
+        head = picture.read_bytes()[:24]
+        self.assertEqual((head[:4], int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")), (b"\x89PNG", 400, 480))
 
 
 if __name__ == "__main__":

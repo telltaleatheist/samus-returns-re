@@ -44,6 +44,8 @@ struct PixelRules {
 struct Look {
     SDL_GPUFilter up, down;
     SDL_GPUSamplerAddressMode across, along;
+    bool between_sizes = false;               // mixes the two nearest of a texture's sizes, else takes the nearest
+    uint8_t first_size = 0, last_size = 0;    // of the texture's sizes, which are read; 0 the largest
     bool operator==(const Look&) const = default;
 };
 

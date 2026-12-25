@@ -10,24 +10,34 @@ not tried. How the original draws is in docs/graphics.md. Code: `src/platform/gf
 | `texture_decoder` | the console's textures as pictures |
 | `graphics_card` | the graphics card: pictures, textures, one draw, copies, reading back, PNG files |
 | `settings_renderer` | puts them together: the `Renderer` the game's code calls |
+| `game_window` | the two screens in one picture, and that picture in a window |
 | `shaders/` | the two vertex programs and the color mixing |
 
 ## What isn't drawn yet
 
 A draw that asks for something ours doesn't have is left out whole, counted and named (`Missing`, and the `not_drawn` rows of `shared/strings.csv`), never drawn wrongly:
-vertex programs without one of ours, texture kinds other than flat, formats other than the six, a texture's smaller sizes when it has some (the flat pass asks for them always, but the two textures looked at have one size), the lights' colors, dot products, the fourth texture, fog, a
+vertex programs without one of ours, texture kinds other than flat, formats other than the six, a texture's smaller sizes with a bias, or down to one that isn't a multiple of 8, the lights' colors, dot products, the fourth texture, fog, a
 stencil, blending by the smaller or larger value or by the constant's alpha, and depth written without a test. A
 vertex program that has none of ours is counted by its name too. So is a draw whose indices lead past the bytes of its corners: it is refused before anything is read.
-Nothing prints the counts yet: that comes with the drawing set-up.
+`msr_native` prints the counts when the game ends.
 
 ## Pictures
 
 The console keeps its pictures lying on their sides: the top screen is 240 by 400, the bottom one 240 by 320, each row running up the screen. Ours do the same, so the game's
-places and sizes hold. `Image::upright` stands one up. The two screens are two pictures (`draw_in`): the game says with each draw and each `clear` which one it is for. How they share a window isn't decided.
+places and sizes hold. `Image::upright` stands one up. The two screens are two pictures (`draw_in`): the game says with each draw and each `clear` which one it is for.
 
 Rows count up from the lowest on the console and down from the top on the PC. A texture's first row in memory is the PC's first row, and the shaders turn the coordinate over.
 
 A texture that the game made by drawing is told with `read_as_picture`. When a texture's bytes change, `texture_changed` has to say so; until then the first picture made of them is used.
+
+## The window
+
+`GameWindow` puts the two screens upright into one picture, the touch screen under the middle of the top one, and shows it as large as the window allows, with its proportions kept and black around it.
+Where the screens lie is `ScreenLayout`, all of it values in one place. How players see them in the end is still to be decided.
+
+The game draws 30 times a second. The picture is shown again at each of the screen's refreshes with `video.vsync`, else once for each step.
+
+`open(false, ...)` makes no window; `read` gives the same picture either way. `msr_native --frames 60 --picture last.png` saves it. **Not checked:** the window itself. No test opens one.
 
 ## Textures
 
@@ -36,6 +46,9 @@ In memory a picture is tiles of 8 by 8 pixels, row by row, and in each tile the 
 Sources: 3dbrew's pages on the GPU for the order and the bytes, and Khronos' `OES_compressed_ETC1_RGB8_texture`, whose blocks of 64 bits are kept lowest byte first. The
 extension leaves open what a second color outside 5 bits is; ours wraps it. The order of RGB8's bytes, and of the alpha that comes before each block of ETC1, is from GBATEK's page on
 the 3DS's texture formats. That page gives RGB8's colors as bits of a number and not as bytes, so I looked at textures of the game too: lowest byte first, blue, gives the right colors.
+
+The smaller sizes lie in memory one after the other, the largest first. Each is decoded and handed to the graphics card, never made there. Ours reads the sizes from the first to the last the game
+names, the nearest one or two mixed, as `minify` says. How the 3DS works out which size is nearest: not checked against a console.
 
 A texture's border isn't in SDL, so the shader works out how much of a sample is border.
 
