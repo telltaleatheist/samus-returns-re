@@ -156,7 +156,9 @@ add_library(msr_game STATIC
   src/game/menus/display_object.cpp
   src/game/menus/effects.cpp
   src/game/menus/menu_calls.cpp
+  src/game/menus/menu_manager.cpp
   src/game/menus/placement.cpp
+  src/game/menus/stage.cpp
   src/game/reflection/class.cpp
   src/game/reflection/class_table.cpp
   src/game/reflection/classes.cpp

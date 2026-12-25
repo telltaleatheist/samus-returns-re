@@ -643,7 +643,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001112DC	20	4			sdk	likely	related code 1.00, strength 3.0: callers, shared data, neighbors			
 001112F0	20	4			sdk	likely	related code 1.00, strength 2.2: callers, shared data, neighbors			
 00111304	292	36			sdk	weak	related code 0.69, strength 1.0: neighbors			
-00111428	860	104			engine	weak	related code 0.83, strength 2.5: callers, callees			
+00111428	860	104			engine	weak	related code 0.83, strength 2.5: callers, callees	src/game/menus/menu_manager.cpp	menu_manager_start_00111428	
 00111784	1812	60			engine	weak	related code 0.82, strength 1.5: callers			
 00111E98	1720	20			unknown	none	no evidence			
 00112550	220	44			unknown	none	no evidence			
@@ -1484,9 +1484,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00126AE0	12	4	returns constant	593	enemies	high	file 593: reads its variable 0078BBFC			
 00126AEC	16				engine	weak	related code 0.67, strength 2.0: callers, neighbors			
 00126AFC	480	12			unknown	none	no evidence			
-00126CDC	264	24		44	engine	high	file 44: reads its variable 007075F4			
+00126CDC	264	24		44	engine	high	file 44: reads its variable 007075F4	src/game/menus/menu_manager.cpp	menu_manager_screen_changed_00126CDC	
 00126DE4	644	68			engine	high	read: the input devices, once per frame			
-00127068	360	4			unknown	none	no evidence			
+00127068	360	4			unknown	none	no evidence	src/game/menus/menu_manager.cpp	menu_manager_add_stage_00127068	
 001271D0	12	4	returns constant	815	gui	high	file 815: reads its variable 00794714			
 001271DC	12	4	returns constant	821	gui	high	file 821: reads its variable 00797F5C			
 001271E8	12	4	returns constant	952	gui	high	file 952: reads its variable 0079C9D4			
@@ -1501,7 +1501,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00127254	12	4	returns constant	953	gui	high	file 953: reads its variable 0079CA60			
 00127260	12	4	returns constant	826	gui	high	file 826: reads its variable 00798248			
 0012726C	12	4	returns constant	946	gui	high	file 946: reads its variable 0079C6D8			
-00127278	56	4			gui	weak	related code 0.71, strength 2.4: neighbors, callers			
+00127278	56	4			gui	weak	related code 0.71, strength 2.4: neighbors, callers	src/game/menus/stage.cpp	menu_stage_set_on_00127278	
 001272B0	12	4	returns constant	941	gui	high	file 941: reads its variable 0079C310			
 001272BC	12	4	returns constant	947	gui	high	file 947: reads its variable 0079C764			
 001272C8	12	4	returns constant	823	gui	high	file 823: reads its variable 007980D0			
@@ -1757,9 +1757,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0013A748	288	4			gui	weak	related code 0.69, strength 1.0: neighbors			
 0013A868	772	4			gui	likely	related code 1.00, strength 2.8: callers, neighbors	src/game/base/named_values.h	hand_over_0013A868	
 0013AB6C	12	4	returns constant	944	gui	high	file 944: reads its variable 0079C498			
-0013AB78	244	16			gui	weak	related code 0.61, strength 1.0: neighbors			
-0013AC6C	96	12			unknown	none	no evidence			
-0013ACCC	124	4			unknown	none	no evidence			
+0013AB78	244	16			gui	weak	related code 0.61, strength 1.0: neighbors	src/game/menus/stage.cpp	menu_stage_set_up_0013AB78	
+0013AC6C	96	12			unknown	none	no evidence	src/game/menus/stage.h	menu_stage_new_0013AC6C	
+0013ACCC	124	4			unknown	none	no evidence	src/game/menus/stage.cpp	menu_stage_end_0013ACCC	
 0013AD48	72				unknown	none	no evidence			
 0013AD90	144	4			engine	weak	related code 0.93, strength 2.5: callers, neighbors			
 0013AE20	196	28		8	engine	high	file 8: reads its variable 007705E8			
@@ -1877,7 +1877,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00141754	232	12			graphics-engine	weak	related code 0.74, strength 2.0: shared data			
 0014183C	452	4			unknown	none	no evidence			
 00141A00	320	12			unknown	none	no evidence			
-00141B40	484	4			world	weak	related code 0.64, strength 1.0: neighbors			
+00141B40	484	4			world	weak	related code 0.64, strength 1.0: neighbors	src/game/base/pair_list.h	menu_manager_add_stage_00127068	
 00141D24	228	20		845	world	high	file 845: reads its variable 00757F94			
 00141E08	40	4		845	world	high	file 845: reads its variable 00798BD4			
 00141E30	40	4		845	world	high	file 845: reads its variable 00798BD4			
@@ -2660,7 +2660,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0017AB90	40				graphics-engine	weak	related code 0.68, strength 0.9: callers	src/game/engine/game_clock.cpp	clock_ms_since_start_0017AB90	
 0017ABB8	40	4			graphics-engine	weak	related code 0.88, strength 1.5: callers			
 0017ABE0	44				unknown	none	no evidence			
-0017AC0C	92				gui	weak	related code 0.60, strength 0.9: callers			
+0017AC0C	92				gui	weak	related code 0.60, strength 0.9: callers	src/game/graphics/scene.cpp	scene_size_of_0017AC0C	
 0017AC68	44				unknown	none	no evidence			
 0017AC94	36				world	weak	related code 0.60, strength 1.5: callers			
 0017ACB8	328	16			sdk	high	same code as A Link Between Worlds 00103294			
@@ -2863,7 +2863,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0018C49C	40				sdk	high	same code as A Link Between Worlds 0010AEA8			
 0018C4C4	104	12		1140	sdk	high	makes a system call			
 0018C52C	516				unknown	none	no evidence			
-0018C730	68				gui	weak	related code 0.78, strength 2.9: callers, neighbors			
+0018C730	68				gui	weak	related code 0.78, strength 2.9: callers, neighbors	src/game/menus/menu_manager.cpp	menu_manager_stage_by_number_0018C730	
 0018C774	372				gui	weak	related code 0.75, strength 3.0: callers, neighbors			
 0018C8E8	88	8			gui	weak	related code 0.80, strength 1.0: neighbors			
 0018C940	84	20		815	gui	high	file 815: reads its variable 007555A0			
@@ -14903,27 +14903,27 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0044A244	184				gui	weak	related code 0.70, strength 2.4: neighbors, callers			
 0044A2FC	28				gui	weak	related code 0.69, strength 1.0: neighbors			
 0044A318	216	12			unknown	none	no evidence			
-0044A3F0	116	8			gui	likely	related code 1.00, strength 2.3: callers			
-0044A464	116	8			gui	likely	related code 1.00, strength 2.3: callers			
+0044A3F0	116	8			gui	likely	related code 1.00, strength 2.3: callers	src/game/menus/stage.cpp	menu_stage_at_whole_pixels_0044A3F0	
+0044A464	116	8			gui	likely	related code 1.00, strength 2.3: callers	src/game/menus/stage.cpp	menu_stage_at_whole_pixels_0044A464	
 0044A4D8	72	8			unknown	none	no evidence			
 0044A520	28				unknown	none	no evidence			
 0044A53C	80				gui	likely	related code 1.00, strength 2.5: callers, neighbors			
 0044A58C	624	4			gui	weak	related code 0.78, strength 3.3: callers, neighbors, shared data			
 0044A7FC	264	12			gui	weak	related code 0.61, strength 2.2: neighbors, callers			
 0044A904	2348	4			gui	likely	related code 0.86, strength 2.6: callers			
-0044B230	48	4			gui	likely	related code 1.00, strength 2.6: callers			
-0044B260	48	4			gui	likely	related code 1.00, strength 2.5: callers, neighbors			
+0044B230	48	4			gui	likely	related code 1.00, strength 2.6: callers	src/game/menus/stage.cpp	menu_stage_down_in_widths_0044B230	
+0044B260	48	4			gui	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/menus/stage.cpp	menu_stage_down_in_heights_0044B260	
 0044B290	312	4			gui	weak	related code 0.65, strength 2.1: callers, neighbors			
 0044B3C8	64				lua	weak	related code 0.75, strength 1.5: callers			
-0044B408	104	8			gui	weak	related code 1.00, strength 1.8: callers, neighbors			
-0044B470	56	4			gui	weak	related code 1.00, strength 1.9: callers, neighbors			
-0044B4A8	140	12			gui	weak	related code 1.00, strength 1.9: callers, neighbors			
+0044B408	104	8			gui	weak	related code 1.00, strength 1.8: callers, neighbors	src/game/menus/stage.cpp	menu_stage_in_pixels_0044B408	
+0044B470	56	4			gui	weak	related code 1.00, strength 1.9: callers, neighbors	src/game/menus/stage.cpp	menu_stage_from_pixels_0044B470	
+0044B4A8	140	12			gui	weak	related code 1.00, strength 1.9: callers, neighbors	src/game/menus/stage.cpp	menu_stage_at_half_pixels_0044B4A8	
 0044B534	416	8			gui	weak	related code 1.00, strength 1.9: callers, neighbors			
 0044B6D4	424	12			lua	weak	related code 0.82, strength 1.5: callers			
 0044B87C	108	24			unknown	none	no evidence			
 0044B8E8	664	4			lua	weak	related code 0.61, strength 1.8: callers			
 0044BB80	108				gui	likely	related code 1.00, strength 2.8: callers, neighbors			
-0044BBEC	80	12			gui	likely	related code 1.00, strength 2.3: callers			
+0044BBEC	80	12			gui	likely	related code 1.00, strength 2.3: callers	src/game/menus/stage.cpp	menu_stage_in_camera_0044BBEC	
 0044BC3C	184				unknown	none	no evidence			
 0044BCF4	160	4			gui	likely	related code 1.00, strength 2.3: callers, neighbors			
 0044BD94	248	4			gui	likely	related code 0.86, strength 2.1: callers, neighbors			
@@ -14935,7 +14935,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0044C2C0	232				lua	weak	related code 0.75, strength 1.5: callers			
 0044C3A8	1012	8			unknown	none	no evidence	src/game/text/fonts.cpp	font_requests	
 0044C79C	228	4			gui	likely	related code 1.00, strength 2.1: callers	src/game/text/fonts.cpp	font_requests	
-0044C880	112				gui	weak	related code 0.66, strength 2.2: neighbors, callers			
+0044C880	112				gui	weak	related code 0.66, strength 2.2: neighbors, callers	src/game/menus/menu_manager.cpp	menu_manager_stage_by_name_0044C880	
 0044C8F0	696	16			gui	weak	related code 0.82, strength 2.3: neighbors, callers, shared data	src/game/text/fonts.cpp	font_requests	
 0044CBA8	136	36			gui	likely	related code 1.00, strength 2.5: vtable			
 0044CC30	24	4			gui	likely	related code 1.00, strength 2.7: vtable, neighbors			

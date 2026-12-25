@@ -279,3 +279,15 @@ extern "C" void ours(msr::test::Renderer* p, uint32_t pass, float r, float g, fl
 def set_clear_color_0012A7C4(rng):
     for number in range(8):
         yield Case(Object("msr::test::Renderer", scene=scene([])), number, 0.5, -1.0, bits(0x7FC00000))
+
+
+@differential(0x0017AC0C, takes=["pointer", "pointer", "pointer", "u32"], returns="u32", sources=SOURCES, additions=[Calls(CALLED), Heap()],
+              glue=f"""{GLUE}
+namespace msr::test {{ struct Renderer {{ msr::game::Scene* scene; }}; }}   // +0x214
+extern "C" uint32_t ours(msr::test::Renderer* p, int32_t* width, int32_t* height, uint32_t pass) {{ return p->scene->size_of(pass, *width, *height); }}""")
+def scene_size_of_0017AC0C(rng):
+    for number in (0, 1, 2, 3, 0xFFFFFFFF):
+        for _ in range(4):
+            passes = [scene_pass(m_view=dict(m_x=1, m_y=2, m_width=rng.randrange(4000), m_height=rng.randrange(1 << 32), m_nearest=0.25, m_farthest=0.75))
+                      for _ in range(3)]
+            yield Case(Object("msr::test::Renderer", scene=scene(passes)), Block(b"\x11" * 4), Block(b"\x22" * 4), number)

@@ -3,6 +3,7 @@
 #include <bit>
 #include <iterator>
 
+#include "crt/arm_float.h"
 #include "game/graphics/item_pools.h"
 #include "game/graphics/scene_steps.h"
 
@@ -177,6 +178,14 @@ void Scene::set_clear_color(uint32_t pass, float r, float g, float b) {
         return;
     float (&color)[3] = m_passes[pass]->m_clear_color;
     color[0] = r, color[1] = g, color[2] = b;
+}
+
+bool Scene::size_of(uint32_t pass, int32_t& width, int32_t& height) const {
+    if (pass >= m_passes.size()) return false;
+    const PassView& view = m_passes.begin()[pass]->m_view;
+    width = crt::to_s32(float(view.m_width));
+    height = crt::to_s32(float(view.m_height));
+    return true;
 }
 
 }  // namespace msr::game

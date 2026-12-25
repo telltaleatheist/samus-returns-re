@@ -1,5 +1,6 @@
 #include "game/menus/menu_calls.h"
 
+#include "game/graphics/frame_drawing.h"
 #include "game/menus/display_container.h"
 
 namespace msr::game {
@@ -12,6 +13,14 @@ void focus_number_changed(CDisplayObject&) {}
 void send_event(CDisplayObject&, EventKind) {}
 Vector2 lower_screen() { return {320, 240}; }
 bool holds_point(const TouchShape&, const Vector2&) { return false; }
+
+void pass_size(int32_t pass, int32_t& width, int32_t& height) { g_frame_drawing->m_scene->size_of(uint32_t(pass), width, height); }
+void empty_pass(int32_t) {}
+void fill_pass(int32_t) {}
+void make_camera(MenuStage&) {}
+void show_through(const SceneCamera*, int32_t) {}
+bool sees_through(const SceneCamera*, int32_t) { return false; }
+void delete_camera(const SceneCamera*, int32_t) {}
 
 void delete_widget(CDisplayObject& widget) {
     if (widget.m_parent) widget.m_parent->remove(widget);

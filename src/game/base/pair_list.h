@@ -1,19 +1,22 @@
 // The engine's list of pairs: keys and values in two arrays, looked through from the first. docs/blackboards.md.
 #pragma once
 #include <cstdint>
+#include <memory>
+#include <new>
 #include <type_traits>
 
 namespace msr {
 
 template <class K, class V>
 class PairList {
-    static_assert(std::is_trivially_copyable_v<K> && std::is_trivially_copyable_v<V>);
-
  public:
     static constexpr uint32_t k3dsSize = 0x1C;
 
     PairList() = default;
-    ~PairList() {
+    explicit PairList(uint32_t room) { reserve(room); }      // inline at 0x00111784
+    ~PairList() {                                            // inline at 0x001124B8
+        for (uint32_t i = 0; i < count_; ++i) std::destroy_at(keys_ + i);
+        for (uint32_t i = 0; i < count_; ++i) std::destroy_at(values_ + i);
         ::operator delete(keys_);
         ::operator delete(values_);
     }
@@ -32,30 +35,38 @@ class PairList {
         return i;
     }
     // Adds one at the end, also when the key is there already.
-    void append(const K& key, const V& value) {              // @ 0x001DC594
-        if (count_ == room_) {
-            const uint32_t room = room_ + step_;
-            values_ = moved(values_, room);
-            keys_ = moved(keys_, room);
-            room_ = room;
-        }
-        keys_[count_] = key;
-        values_[count_++] = value;
+    V& append(const K& key, const V& value) {                // @ 0x001DC594, 0x00127068
+        if (count_ == room_) reserve(room_ + step_);
+        new (keys_ + count_) K(key);
+        return *new (values_ + count_++) V(value);
+    }
+    void reserve(uint32_t room) {                            // @ 0x00141B40
+        if (room_ >= room) return;
+        values_ = moved(values_, room);
+        keys_ = moved(keys_, room);
+        room_ = room;
     }
     // Puts the last one in its place.
     void remove_at(uint32_t index) {                         // inline at 0x001A47F8
+        static_assert(std::is_trivially_copyable_v<K> && std::is_trivially_copyable_v<V>);
         if (index >= count_) return;
         --count_;
         values_[index] = values_[count_];
         keys_[index] = keys_[count_];
     }
-    void clear() { count_ = 0; }                             // keeps its room
+    void clear() {                                           // keeps its room
+        static_assert(std::is_trivially_copyable_v<K> && std::is_trivially_copyable_v<V>);
+        count_ = 0;
+    }
 
  private:
     template <class T>
     T* moved(T* from, uint32_t room) {
         T* const to = static_cast<T*>(::operator new(size_t(room) * sizeof(T)));
-        for (uint32_t i = 0; i < count_; ++i) to[i] = from[i];
+        for (uint32_t i = 0; i < count_; ++i) {
+            new (to + i) T(from[i]);
+            std::destroy_at(from + i);
+        }
         ::operator delete(from);
         return to;
     }

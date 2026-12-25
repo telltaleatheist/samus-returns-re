@@ -145,6 +145,9 @@ struct Scene {
     // By number, nothing past the last. Ours tells no caller which it was.
     void set_clear_color(uint32_t pass, float r, float g, float b);   // 0x0012A7C4
 
+    // The size of a pass's part of the screen; false past the last. 0x0017AC0C
+    bool size_of(uint32_t pass, int32_t& width, int32_t& height) const;
+
     List<ScenePass*> m_passes;               // +0x00
     List<ScenePass*> m_shown;                // +0x18, in the order they are drawn: world, top screen, touch screen
     uint32_t m30 = 0;                        // +0x30

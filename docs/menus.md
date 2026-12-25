@@ -236,7 +236,7 @@ messages; the credits and ending.
 
 ## 9. The widget and the container, as ported
 
-`src/game/menus/`: `placement`, `display_object`, `display_container`, `effects`. Compared with the original function by function in `tests/menus/`, on trees of
+`src/game/menus/`: `placement`, `display_object`, `display_container`, `effects`, `stage`, `menu_manager`. Compared with the original function by function in `tests/menus/`, on trees of
 made-up widgets.
 
 ### Place
@@ -260,6 +260,17 @@ made-up widgets.
   when its place has left the list.
 - A path such as `Box.One` is followed name by name (0x4F0458). An empty one gives the widget itself.
 - A widget doesn't notice when it is deleted without being taken apart (0x14FFCC): its effects are left over.
+
+### The stages
+
+`stage`, and `menu_manager` for the list of them. Compared in `tests/menus/test_stages.py`.
+
+- A stage's size in pixels is the one of its pass (0x17AC0C), and everything else about its shape follows from that when it is set up (0x13AB78).
+  Eight small functions turn places from parts of a stage to pixels and back, or round them to whole or half ones (`stage.h`).
+- **A new stage clears the world's layer for a moment.** The list copies it from a stage that is then thrown away, and a stage thrown away
+  empties the pass it has the number of (0x13ACCC): 0, the world's. At the start nothing is shown there.
+- "SystemErrorMessageScene" is set up last and shares pass 1 with "Down", so it is its layer and camera that stay (0x175A28, 0x175B10, 0x150770).
+- The layers and the cameras are the renderer's and not ported: `menu_calls.h` has the six calls.
 
 ### States
 

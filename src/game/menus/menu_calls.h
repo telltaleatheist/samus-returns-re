@@ -8,6 +8,8 @@
 namespace msr::game {
 
 class CDisplayObject;
+struct MenuStage;
+struct SceneCamera;
 struct TouchShape;
 
 // Puts it on the list of widgets to draw anew, and notes that in the widget (+0xEF). 0x001C9F88
@@ -29,6 +31,17 @@ void send_event(CDisplayObject& widget, EventKind kind);
 
 // The stage "Down" in pixels. The original has the numbers written in where it needs them (0x00516BB4).
 Vector2 lower_screen();
+
+// The size of a pass's part of the screen in pixels, from the scene; left alone past the last pass.
+void pass_size(int32_t pass, int32_t& width, int32_t& height);
+
+// What a stage asks of the scene that isn't ported: what its pass shows, and the camera it is seen by.
+void empty_pass(int32_t pass);                                     // 0x00175A28
+void fill_pass(int32_t pass);                                      // 0x00175B10: a new layer without objects
+void make_camera(MenuStage& stage);                                // 0x00150770: one of the stage's own, in place of the last
+void show_through(const SceneCamera* camera, int32_t pass);        // 0x0015548C
+bool sees_through(const SceneCamera* camera, int32_t pass);        // 0x00158FFC
+void delete_camera(const SceneCamera* camera, int32_t pass);       // 0x0019B120
 
 bool holds_point(const TouchShape& shape, const Vector2& point);   // 0x006BE234, with 0 as its third argument
 
