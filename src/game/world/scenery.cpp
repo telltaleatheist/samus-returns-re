@@ -176,6 +176,15 @@ Scenery::Turned Scenery::turn(const Group* group, bool on, const Group* staying)
     return Turned::kDone;
 }
 
+// It leaves m_ready alone: the group that was being turned isn't listed again by its next call, which is done at once.
+void Scenery::turn_at_once(const StringId& name, bool on) {
+    const Group* const group = find(name);
+    if (!group) return;
+    while (!m_turning.empty()) turn_some();
+    for (const Member& one : group->members) m_turning.push_back({&one, on});
+    while (!m_turning.empty()) turn_some();
+}
+
 bool Scenery::turn_some() {
     const size_t share = std::max<size_t>(m_turning.size() / 3, 0x100) - 1;
     for (const size_t end = std::min(m_turning.size(), m_turned + share); m_turned < end; ++m_turned) turn(m_turning[m_turned]);

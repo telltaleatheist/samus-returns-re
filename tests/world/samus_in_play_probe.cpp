@@ -2,12 +2,12 @@
 // She stands with her model and its action "relax", the camera follows her by itself. She jumps when the button's messages reach her input part and lands again, runs down from the ship to the right while the test pushes the stick, stands again and gets another suit by the scripts' functions. She starts with what the game's own script gives a new game. Then the stick is pushed down and up: she crouches and stands up.
 // Last the stick goes through her input part: she aims up, on a slant up and down as she runs, and down in a jump, and the camera looks there. With L held she aims freely, standing and crouching, and lowers the gun after it.
 // Then she runs on to the right, jumping where she can't go on, into the next sub-area.
-// She runs on through it, past the place of the rock pile that the level's script takes away, to a ledge that is higher than she jumps: hanging on edges isn't ported.
-// So she is put on the closed door of a room beyond it, below. She runs to the left into a sub-area that needs other files: the picture fades to black
+// She runs on through it, past the place of the rock pile that the level's script takes away, to two blocks that close the passage. That a shot breaks them
+// isn't ported, so she is put on the closed door of a room beyond it, below. She runs to the left into a sub-area that needs other files: the picture fades to black
 // and back, and she can't be steered until it is black.
 // There she shoots: right at a wall, running, standing, up, in a jump, down in one, aimed freely and crouching; where each shot leaves the gun and where it ends is printed.
 // It prints what is so on the way.
-// With MSR_PICTURES, a folder, pictures of it are saved there (samus_210 to samus_240 are the jump, samus_353 on crouching and standing up, samus_405 on aiming, samus_986 to samus_1041 the way into the next sub-area, samus_1269 to samus_1304 the run into the one after, with the fade), which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
+// With MSR_PICTURES, a folder, pictures of it are saved there (samus_210 to samus_240 are the jump, samus_353 on crouching and standing up, samus_405 on aiming, samus_986 to samus_1041 the way into the next sub-area, samus_1115 is at the blocks, samus_1125 to samus_1160 the run into the one after, with the fade), which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -66,7 +66,7 @@ constexpr uint32_t kAsk = 60, kPut = 200, kJump = 210, kHeldFor = 8, kPush = 260
                    kAimsUp = 404, kAimsSlantUp = 430, kAimsSlantDown = 450, kAimsNowhere = 470, kAimsDown = 500, kAimed = 540,
                    kFreely = 545, kFreeSlant = 565, kFreeEnds = 585, kFreed = 605, kLowered = 660,
                    kCrouches = 662, kCrouchAims = 690, kCrouchFreely = 710, kStandsUp = 735, kUpAgain = 830,
-                   kRuns = 836, kArrived = 1041, kPast = 1264, kFalls = kPast + 2, kFallen = kPast + 100, kShoots = kPast + 104, kFrames = kShoots + 450;
+                   kRuns = 836, kArrived = 1041, kPast = 1120, kFalls = kPast + 2, kFallen = kPast + 100, kShoots = kPast + 104, kFrames = kShoots + 450;
 constexpr int kAcross = gfx::SettingsRenderer::kAcross, kLength = gfx::SettingsRenderer::kTopLength;
 const char* const pictures = std::getenv("MSR_PICTURES");
 int right = 0, wrong = 0;
@@ -148,22 +148,22 @@ struct Shooting {
     float x, y;
     uint64_t holds;
     Vector3 way;                                          // the shot's
-    enum End { kAtOnce, kAtWall, kFarAway } ends;
+    enum End { kAtOnce, kAtWall, kAtBlock, kFarAway } ends;   // at a block that breaks
 };
 const Shooting kShootings[] = {
     {"standing right at a wall", 40, 20, 0, 0, 0, {-1, 0, 0}, Shooting::kAtOnce},
     {"", 8, 0, 1, 0, 0, {}, {}},
-    {"running", 12, 1, 1, 0, 0, {1, 0, 0}, Shooting::kAtWall},
+    {"running", 12, 1, 1, 0, 0, {1, 0, 0}, Shooting::kAtBlock},
     {"", 60, 0, -1, 0, 0, {}, {}},
     {"", 8, 0, 1, 0, 0, {}, {}},
     {"", 30, 0, 0, 0, 0, {}, {}},
-    {"standing", 40, 1, 0, 0, 0, {1, 0, 0}, Shooting::kAtWall},
+    {"standing", 40, 1, 0, 0, 0, {1, 0, 0}, Shooting::kAtBlock},
     {"standing, aimed up", 40, 20, 0, 1, 0, {0, 1, 0}, Shooting::kAtWall},
     {"in a jump", 40, 8, 0, 0, kInputB, {1, 0, 0}, Shooting::kFarAway},
     {"in a jump, aimed down", 40, 14, 0, -1, kInputB, {0, -1, 0}, Shooting::kAtWall},
     {"aimed freely", 40, 25, 0.5f, 0x1.bb67aep-1f, kInputL, {0.5f, 0x1.bb67aep-1f, 0}, Shooting::kAtWall},
     {"", 30, 0, 0, 0, 0, {}, {}},
-    {"crouching", 50, 25, 0, -1, 0, {1, 0, 0}, Shooting::kAtWall}};
+    {"crouching", 50, 25, 0, -1, 0, {1, 0, 0}, Shooting::kAtBlock}};
 
 // The first record is the one that every shot takes here, as each ends before the next.
 void shoots(uint32_t frame, CEntity& samus) {
@@ -196,10 +196,14 @@ void shoots(uint32_t frame, CEntity& samus) {
         check(seen == 1 && !shot.m_flies && std::abs(way.x - now.way.x) < 0.02f && std::abs(way.y - now.way.y) < 0.02f, (says + " leaves the gun that way, and has ended").c_str());
         NearestTouch wall({end.x, end.y, 0});
         const Vector2 before{end.x - way.x * 5, end.y - way.y * 5}, past{end.x + way.x * 5, end.y + way.y * 5};
-        const bool at_wall = g_level_shapes->m_space.test_line(kGeneric, {before, past, {past.x - before.x, past.y - before.y}}, &wall);
+        const bool at_wall = g_level_shapes->m_space.test_line(kGeneric | kHittableProp, {before, past, {past.x - before.x, past.y - before.y}}, &wall);
         const float flown = (end.x - first.x) * way.x + (end.y - first.y) * way.y, aside = (end.x - first.x) * way.y - (end.y - first.y) * way.x;
         if (now.ends == Shooting::kAtOnce) check(at_wall && !flew && ahead < 100, "it ends at the wall at once");
-        else check(at_wall == (now.ends == Shooting::kAtWall) && flew && ahead > 0 && flown > 100 && std::abs(aside) < 0.5f && (at_wall || flown > 1100), now.ends == Shooting::kAtWall ? "it flies straight on and ends at a wall" : "it flies straight on until it is far away");
+        else {
+            const bool at_block = at_wall && wall.m_touch.m_collider.get()->m_whose == Whose::kBlocks;
+            check(at_wall == (now.ends != Shooting::kFarAway) && at_block == (now.ends == Shooting::kAtBlock) && flew && ahead > 0 && flown > 100 && std::abs(aside) < 0.5f && (at_wall || flown > 1100),
+                  at_block ? "it flies straight on and ends at a block" : at_wall ? "it flies straight on and ends at a wall" : "it flies straight on until it is far away");
+        }
     }
     if (now.x != 0) for (const uint64_t key : {kInputStickX, kInputStickXFull}) input->m_listener.take({key, InputEvent::kHeld, 0.0f, now.x});
     if (now.y != 0) for (const uint64_t key : {kInputStickY, kInputStickYFull}) input->m_listener.take({key, InputEvent::kHeld, 0.0f, now.y});
@@ -363,10 +367,14 @@ void at_step(uint32_t frame) {
             check(!partly.empty() && std::ranges::all_of(partly, over), "the lights passed over slowly, and are all the way there");
         }
         static float highest = 0;
-        if (frame > kPast - 32) highest = std::max(highest, at.y);
+        if (frame > kPast - 60) highest = std::max(highest, at.y);
         if (frame == kPast - 1) {
             std::printf("she is stopped at %.1f, and jumps to %.1f there\n", double(at.x), double(highest));
-            check(std::abs(at.x - 2158) < 1 && highest > 2650, "she runs on by herself until a ledge stops her that she can't jump onto");
+            const auto closes = [&](const Collider* one) {
+                return one->m_whose == Whose::kBlocks && one->m_bounds.least.x == -1800 && one->m_bounds.most.x == -1600 && one->m_bounds.least.y < at.y + 1;
+            };
+            check(std::abs(at.x + 1842) < 1 && highest < 2100, "she runs on by herself until the passage is closed, and there is no room to jump over it");
+            check(std::ranges::any_of(g_level_shapes->m_space.m_colliders, closes), "two blocks that break close it");
         }
         static bool stayed = true;
         if (crosses && left->m_is_on != kAllSubAreaParts) stayed = false;
@@ -462,7 +470,7 @@ void at_step(uint32_t frame) {
         if (std::abs(shown[0][3] - at.x) > 1e-3f || std::abs(shown[1][3] - at.y) > 1e-3f) check(false, "her model is where she is");
         const bool jumps = frame >= kJump && frame <= kPush - 20 && (frame - kJump) % 3 == 0;
         const bool crouches = frame > kDown && frame < kStood && (frame - kDown) % 3 == 1;
-        if (jumps || crouches || (frame >= kPush - 1 && frame <= kLetGo + 10 && frame % 5 == 4) || frame == kEnd || (frame > kAimsUp && frame < kUpAgain && frame % 8 == 5) || (frame >= 986 && frame <= kArrived && frame % 5 == 0)) save(frame);
+        if (jumps || crouches || (frame >= kPush - 1 && frame <= kLetGo + 10 && frame % 5 == 4) || frame == kEnd || (frame > kAimsUp && frame < kUpAgain && frame % 8 == 5) || (frame >= 986 && frame <= kArrived && frame % 5 == 0) || frame == kPast - 5) save(frame);
     }
     if (frame == kStands) {
         for (const char* const item : {kSuit, kBall}) script::call("Game.SetItemAmount", {"Samus", item, 1.0f});
@@ -501,5 +509,5 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    return right == 72 && !wrong ? 0 : 1;
+    return right == 73 && !wrong ? 0 : 1;
 }

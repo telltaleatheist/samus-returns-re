@@ -1,5 +1,6 @@
 #include "game/world/level_loading_steps.h"
 
+#include <array>
 #include <cstdio>
 #include <limits>
 #include <memory>
@@ -16,6 +17,8 @@
 #include "game/engine/game_steps.h"
 #include "game/file/pack_manager.h"
 #include "game/graphics/frame_drawing.h"
+#include "game/graphics/held_model.h"
+#include "game/graphics/item_pools.h"
 #include "game/graphics/scene.h"
 #include "game/graphics/scene_layers.h"
 #include "game/graphics/surroundings.h"
@@ -25,6 +28,7 @@
 #include "game/script/script_host.h"
 #include "game/world/actor_classes.h"
 #include "game/world/animation_component.h"
+#include "game/world/blocks.h"
 #include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
 #include "game/world/input_component.h"
@@ -45,6 +49,8 @@ struct Level {
     std::unique_ptr<Scenario> scenario;
     List<SurroundingsPreset> looks;
     Scenery* scenery = nullptr;   // the world's layer has it
+    std::array<HeldModel*, kBlockKinds> block_models{};   // the game's own in the original, at its +0x145C; null: not there
+    std::unique_ptr<Blocks> blocks;
 };
 
 file::Files* files;
@@ -52,6 +58,9 @@ std::unique_ptr<ActorClasses> classes;
 std::unique_ptr<EntityStore> store;
 std::unique_ptr<SubAreas> sub_areas;
 std::unique_ptr<Level> level;
+
+// By BlockKind. @ 0x00798498
+constexpr const char* kBlockModels[kBlockKinds] = {"undefined", "powerbeam", "bomb", "missile", "supermissile", "powerbomb", "screwattack", "weight", "baby"};
 
 void leave_out(const char* what) {
     static std::set<std::string_view> said;
@@ -80,6 +89,8 @@ void drop_level() {
     if (!level) return;
     level->scenario.reset();
     game_entities().settle();   // its actors go, while the shapes that theirs stand among are there
+    level->blocks.reset();
+    for (HeldModel* const model : level->block_models) delete_held(model, kPassWorld);
     empty_pass(kPassWorld);
     g_level_shapes = nullptr;
     level.reset();
@@ -234,7 +245,26 @@ void read_level_actors(const String& path) {
     read_file(path.c_str(), [](data::Bytes bytes) { return level->scenario->read_list(bytes, *classes); });
 }
 
-void read_level_blocks(const String&) { leave_out("the blocks that break, .bmsbk (0x0014B6DC)"); }
+// @ 0x001215BC, which the original does once at its start
+void make_block_models() {
+    for (uint32_t kind = 0; kind < kBlockKinds; ++kind) {
+        const std::string name = std::string("breakable_block_") + kBlockModels[kind], folder = std::string(g_game->m_data_path.c_str()) + "maps/blocks/" + name + "/";
+        HeldModel* const model = make_held_model(StringId((folder + name + ".bcmdl").c_str()), StringId((folder + "textures/").c_str()));
+        if (!model) continue;
+        put_in_pass(model->m_marks, model->m_object, kPassWorld);
+        model->m_object.m_item->set_in_pool(true);
+        model->set_shown(false);
+        level->block_models[kind] = model;
+    }
+}
+
+void read_level_blocks(const String& path) {
+    make_block_models();
+    level->blocks = std::make_unique<Blocks>(level->shapes.m_space);
+    read_file(path.c_str(), [](data::Bytes bytes) { return level->blocks->read(bytes); });
+    level->blocks->put_covers_on();
+    leave_out("which blocks a save has as broken (0x0014C6A8), and the lower screen's map of them");
+}
 void remove_husk_in_use() { leave_out("the husk in use (0x00179E9C)"); }
 
 void read_level_ways(const String& path) {
@@ -243,7 +273,7 @@ void read_level_ways(const String& path) {
 
 void gather_loose_things() {
     gather_loose_actors(*sub_areas, *level->scenario);
-    leave_out("the blocks that no sub-area has (0x00161094)");
+    if (level->blocks) level->blocks->gather_loose(*sub_areas);
 }
 void turn_loose_actors_on() { level->scenario->turn_group(loose_actors(), true); }   // once: what then waits goes on with the next group that is turned
 void remember_level_was_loaded(const StringId&) { leave_out("the list of levels that were loaded (0x001445DC)"); }
@@ -419,10 +449,36 @@ bool turn_actor_group(const StringId& name, bool on, const StringId* staying) {
     return level->scenario->turn_group(name, on, *staying, g_sub_areas && g_sub_areas->crossing() == SubAreas::Crossing::kFaded);
 }
 
-bool turn_block_group(const StringId&, bool, const StringId*) {
-    leave_out("a sub-area's group of blocks (0x00188D74, 0x00166038)");
+bool turn_block_group(const StringId& name, bool on, const StringId* staying) {
+    return !level->blocks || (staying ? level->blocks->turn_group(name, on, *staying) : level->blocks->turn_group(name, on));
+}
+
+// --- what blocks need (blocks.h) ---
+
+void turn_scenery_at_once(const StringId& name, bool on) {
+    if (level->scenery) level->scenery->turn_at_once(name, on);
+}
+
+PoolItem* show_block(BlockKind kind, const Matrix& place) {
+    HeldModel* const model = level->block_models[uint32_t(kind)];
+    PoolItem* const item = model ? g_large_items->take(*model->m_object.m_item, place, true) : nullptr;
+    if (item) ++g_frame_drawing->m_scene->m_passes[kPassWorld]->m_layer->m_second_items;
+    return item;
+}
+
+void hide_block(PoolItem& item) {
+    g_large_items->give_back(item);
+    --g_frame_drawing->m_scene->m_passes[kPassWorld]->m_layer->m_second_items;
+}
+
+void block_has_changed(const Block& block, BlockState, bool) {
+    if (block.m_state != BlockState::kCovered) leave_out("the effects and sounds of a block that changes (0x00180FC4)");
+}
+bool block_may_come_back(const Block&) {
+    leave_out("whether something is in the way of a block that comes back (0x001D8160)");
     return true;
 }
+float seconds_of_blocks() { return g_clock->seconds_since_start(); }
 
 // The original waits with it while groups of blocks, or of actors, are still being turned.
 void settle_level_shapes() { level->shapes.m_space.sort(); }

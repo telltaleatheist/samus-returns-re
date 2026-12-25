@@ -41,6 +41,14 @@ void put_together(int32_t first, int32_t last, PoolItem** items) {
     }
 }
 
+float largest_scale(const Matrix& place) {
+    const Vector3 scale = scale_of(place);
+    float largest = scale.x;
+    if (largest < scale.y) largest = scale.y;
+    if (largest < scale.z) largest = scale.z;
+    return largest;
+}
+
 }  // namespace
 
 PoolItem* LargeItemPool::take(DrawnModel& owner, const Matrix& place, bool on) {
@@ -56,16 +64,20 @@ PoolItem* LargeItemPool::take(DrawnModel& owner, const Matrix& place, bool on) {
         for (const Vector3& corner : node.m_mesh->m_corners) box.take(corner);
     }
     const float wide = box.x.size(), high = box.y.size(), deep = box.z.size();
-    const Vector3 scale = scale_of(place);
-    float largest = scale.x;
-    if (largest < scale.y) largest = scale.y;
-    if (largest < scale.z) largest = scale.z;
+    const float largest = largest_scale(place);
     Bounds& bounds = item->m_bounds;
     bounds.set_radius(canonical(std::sqrt(wide * wide + high * high + deep * deep) * 0.5f));
     bounds.set_center(placed(place, box.middle()));
     bounds.set_radius(canonical(bounds.m_radius * largest));
     turn(*item, on);
     return item;
+}
+
+// The middle is then the place itself, and the size goes by what it had before.
+void LargeItemPool::move(PoolItem& item, const Matrix& place) {
+    item.m_place = place;
+    item.m_bounds.set_center({place.rows[0][3], place.rows[1][3], place.rows[2][3]});
+    item.m_bounds.scale(largest_scale(place));
 }
 
 void LargeItemPool::turn(PoolItem& item, bool on) {

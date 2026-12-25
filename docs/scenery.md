@@ -35,6 +35,8 @@ Eight bytes of head, which nothing looks at, then six lists (0x195EA4). A list i
 
 **Every sub-area's scenery at once** (0x145B90) is turned on at the end of the loading when the sub-areas' +0x1C4 is set. Nothing was found that sets it.
 
+**At once** (0x1D4D24 with its last argument 1): what waits is finished first, then the whole group is turned in the same call. The covers of blocks that break ask for it ([blocks.md](blocks.md)).
+
 ## The lights
 
 They are in the level's `.bclgt` (MLTG, 0x1B749C, 0x54E0D4), a list of lights. Each has a name, a kind (1 from one direction, 2 a spot, 3 a point; others are passed over), the two distances between which it falls off, two angles, a strength, its place,

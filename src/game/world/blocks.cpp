@@ -1,0 +1,309 @@
+#include "game/world/blocks.h"
+
+#include <algorithm>
+#include <cmath>
+#include <iterator>
+#include <utility>
+
+#include "crt/arm_float.h"
+#include "game/collision/space.h"
+#include "game/graphics/item_pools.h"
+#include "game/world/sub_areas.h"
+
+namespace msr::game {
+namespace {
+
+constexpr float kSize = 100.0f, kPart = 0.01f;       // of a block, and one by it
+constexpr size_t kHead = 8;                          // what the file is, and its version: nothing looks at them
+constexpr uint64_t kMostCells = 1 << 12;           // the largest group of the cartridge has 32
+
+// To the next line between blocks, less half a block. In 0x00163F50
+float snapped(float x) { return std::ceil((x - 50.0f) * kPart) * kSize - 50.0f; }
+float on_grid(float x) { return float(crt::to_s32(x * kPart + 0.5f)) * kSize; }   // in 0x00164170
+
+float between_0_and_1(float x) { return !(x > 0.0f) ? 0.0f : x >= 1.0f ? 1.0f : x; }
+
+// Where its model stands, which grows out of the middle as it comes back. 0x001EBA3C, 0x001D8508, 0x001EB854
+Matrix place_of_model(const Block& block) {
+    const float left = between_0_and_1(block.m_grows_in / block.m_grows_for);
+    const float wide = between_0_and_1((1.0f - left) - 0.1f) * 0x1.1c71c8p0f, deep = between_0_and_1((1.0f - left) - 0.75f) * 4.0f;
+    const float scale = (wide * wide) * (wide * wide), aside = kSize * 0.5f * (1.0f - scale);
+    const Vector3 at{block.m_at.x + aside, block.m_at.y + aside, block.m_group->m_origin.z};
+    return place_turn_and_scale(at, {0, 0, 0}, {scale, scale, (deep * deep) * (deep * deep)});
+}
+
+void turn_scenery(const StringId& name, bool on) {
+    while (!turn_scenery_group(name, on, nullptr)) {}
+}
+
+void hide(Block& block) {
+    if (block.m_item) hide_block(*std::exchange(block.m_item, nullptr));
+}
+
+// Placed twice: first as it is when it is whole. 0x001C67D0, 0x001A6330
+void show(Block& block) {
+    hide(block);
+    block.m_item = show_block(block.m_kind, place_turn_and_scale({block.m_at.x, block.m_at.y, block.m_group->m_origin.z}, {0, 0, 0}, {1, 1, 1}));
+    if (block.m_item) LargeItemPool::move(*block.m_item, place_of_model(block));
+}
+
+}  // namespace
+
+BlockKind block_kind_of(std::string_view name) {
+    constexpr std::string_view kNames[kBlockKinds] = {"undefined", "power_beam", "bomb", "missile", "super_missile", "power_bomb", "screw_attack", "weight", "baby"};
+    const auto at = std::find(std::begin(kNames), std::end(kNames), name);
+    return at == std::end(kNames) ? BlockKind::kUndefined : BlockKind(at - std::begin(kNames));
+}
+
+const StringId& loose_blocks() {
+    static const StringId name("bg_SubArea__NO_SUBAREA_RUNTIME");
+    return name;
+}
+
+// --- a group ---
+
+BlockGroup::BlockGroup(uint32_t id, uint32_t room) : m_id(id), m_room(room) {
+    m_collider.m_whose = Whose::kBlocks;
+    m_collider.m_in_tree = m_collider.m8A = m_collider.m_bounds_grow = true;
+    m_collider.set_layers(kAi | kPlayerCollisions | kHittableProp);
+    m_collider.m_shape = std::make_unique<PolygonsShape>();
+}
+
+BlockGroup::~BlockGroup() {
+    for (Block& block : m_blocks) hide(block);
+    if (m_collider.m_space) m_collider.m_space->remove(m_collider);
+}
+
+Block* BlockGroup::add(BlockKind kind, const Vector3& at) {
+    if (m_blocks.size() >= m_room) return nullptr;
+    const Vector2 place{snapped(at.x), snapped(at.y)};
+    if (m_blocks.empty()) {
+        m_origin.z = at.z;
+        m_least = m_most = place;
+    } else {                                         // it is the file's place that decides
+        if (at.x < m_least.x) m_least.x = place.x;
+        if (at.y < m_least.y) m_least.y = place.y;
+        if (m_most.x < at.x) m_most.x = place.x;
+        if (m_most.y < at.y) m_most.y = place.y;
+    }
+    m_places.push_back(place);
+    Block& block = m_blocks.emplace_back();
+    block.m_kind = kind;
+    return &block;
+}
+
+bool BlockGroup::finish() {
+    m_most = {on_grid(m_most.x), on_grid(m_most.y)};
+    m_least = {on_grid(m_least.x), on_grid(m_least.y)};
+    m_origin = {m_least.x, m_least.y, m_origin.z};
+    m_columns = crt::to_u32((m_most.x - m_least.x) * kPart) + 1;
+    m_rows = crt::to_u32((m_most.y - m_least.y) * kPart) + 1;
+    if (!m_columns || !m_rows || uint64_t(m_columns) * m_rows > kMostCells) return false;
+    m_grid.assign(size_t(m_columns) * m_rows, kNone);
+    for (uint32_t i = 0; i < m_blocks.size(); ++i) {
+        Block& block = m_blocks[i];
+        block.m_group = this;
+        block.m_column = uint32_t(crt::to_s32((m_places[i].x - m_origin.x) * kPart + 0.5f));
+        block.m_row = uint32_t(crt::to_s32((m_places[i].y - m_origin.y) * kPart + 0.5f));
+        block.m_at = {m_origin.x + float(block.m_column) * kSize, m_origin.y + float(block.m_row) * kSize};
+        // FIX (A): the original writes outside for one that isn't within the group's edges
+        if (block.m_column < m_columns && block.m_row < m_rows) m_grid[block.m_row * m_columns + block.m_column] = i;
+    }
+    m_places = {};
+    find_walls();
+    return true;
+}
+
+// --- all of them ---
+
+Blocks::~Blocks() = default;
+
+BlockGroup& Blocks::make_group(uint32_t room) { return *m_groups.emplace_back(std::make_unique<BlockGroup>(uint32_t(m_groups.size() + 1), room)); }
+Blocks::Groups& Blocks::name_group(const StringId& name) { return m_named.emplace_back(name, Groups()).second; }
+
+const Blocks::Groups* Blocks::find(const StringId& name) const {
+    const auto at = std::find_if(m_named.rbegin(), m_named.rend(), [&](const auto& one) { return one.first == name; });
+    return at == m_named.rend() ? nullptr : &at->second;
+}
+
+// FIX (A): a damaged file ends it, where the original reads on; a block that its group has no room for is left out, where it writes to null.
+bool Blocks::read(data::Bytes bytes) {
+    data::FileReader file(bytes);
+    file.skip(kHead);
+    const auto count = file.take<int32_t>();
+    for (int32_t i = 0; i < count && file.good(); ++i) {
+        const auto room = file.take<uint32_t>();
+        const auto sets = file.take<int32_t>();
+        const bool together = file.flag();           // else each block is a group
+        BlockGroup* group = &make_group(room);
+        for (int32_t set = 0; set < sets && file.good(); ++set) {
+            const BlockKind kind = block_kind_of(file.text());
+            const auto blocks = file.take<int32_t>();
+            for (int32_t j = 0; j < blocks && file.good(); ++j) {
+                const auto at = file.take<Vector3>();
+                const auto flag = file.take<int32_t>();
+                file.skip(sizeof(int32_t));
+                const auto back_after = file.take<float>();
+                const StringId cover(file.text()), shared(file.text());
+                if (!file.good()) break;
+                Block* const block = group->add(kind, at);
+                if (!block) continue;
+                block->m_group = group;
+                block->m_back_after = back_after;
+                block->m39 = flag == 1;
+                block->m_shared_cover = shared;
+                if (!shared.empty() && std::none_of(m_covers.begin(), m_covers.end(), [&](const Cover& one) { return one.name == shared; }))
+                    m_covers.push_back({shared, false});   // 0x00165F80
+                block->m_cover = cover;
+                set_state(*block, cover.empty() ? BlockState::kStanding : BlockState::kCovered, false);
+                if (together || (set == sets - 1 && j == blocks - 1)) continue;
+                if (!group->finish()) return false;
+                group = &make_group(room);
+            }
+        }
+        if (!file.good() || !group->finish()) return false;
+    }
+    const auto names = file.take<int32_t>();
+    for (int32_t i = 0; i < names && file.good(); ++i) {
+        const StringId name(file.text());
+        Groups& named = name_group(name);
+        for (auto left = file.take<int32_t>(); left > 0 && file.good(); --left)
+            if (const auto index = file.take<uint32_t>(); index < m_groups.size()) named.push_back(m_groups[index].get());
+    }
+    return file.good();
+}
+
+void Blocks::put_covers_on() {
+    for (const Cover& cover : m_covers) turn_shared_cover(cover.name);
+}
+
+void Blocks::gather_loose(SubAreas& sub_areas) {
+    Groups loose;
+    for (const auto& group : m_groups) loose.push_back(group.get());
+    for (const SubAreaState& state : sub_areas)
+        for (const SubAreaSetup& setup : state.m_area->m_setups)
+            if (const Groups* const its = find(group_of_part(*state.m_area, &setup, kBlocksPart)))
+                for (BlockGroup* const group : *its)
+                    if (const auto at = std::find(loose.begin(), loose.end(), group); at != loose.end()) loose.erase(at);
+    if (!loose.empty()) name_group(loose_blocks()) = std::move(loose);
+}
+
+// --- turning ---
+
+bool Blocks::turn_group(const StringId& name, bool on) {
+    if (!m_turning.empty()) return go_on();
+    m_left = -1;
+    const Groups* const groups = find(name);
+    if (!groups) return true;
+    for (size_t i = groups->size(); i-- > 0;) m_turning.push_back({(*groups)[i], on});
+    return m_turning.empty();
+}
+
+bool Blocks::turn_group(const StringId& name, bool on, const StringId& staying) {
+    if (!m_turning.empty()) return go_on();
+    m_left = -1;
+    const Groups* const others = find(staying);
+    if (!others) return turn_group(name, on);
+    const Groups* const groups = find(name);
+    if (!groups) return true;
+    auto other = others->begin();                    // both lists go by number
+    for (BlockGroup* const group : *groups) {
+        while (other != others->end() && (*other)->m_id < group->m_id) ++other;
+        if (other == others->end() || *other != group) m_turning.push_back({group, on});
+    }
+    return m_turning.empty();
+}
+
+// From the last.
+bool Blocks::go_on() {
+    if (m_left < 1) m_left = int32_t(m_turning.size());
+    for (int left = 31; left > 0 && m_left > 0; --left) {
+        const Turning one = m_turning[--m_left];
+        turn(*one.group, one.on);
+    }
+    if (m_left > 0) return false;
+    m_turning.clear();
+    return true;
+}
+
+void Blocks::turn(BlockGroup& group, bool on) {
+    if (group.m_on == on) return;
+    group.m_on = on;
+    if (on) {
+        m_space.add(group.m_collider);
+        for (Block& block : group.m_blocks) turn_on(block);
+    } else {
+        for (Block& block : group.m_blocks) turn_off(block);
+        m_space.remove(group.m_collider);
+    }
+}
+
+void Blocks::turn_off(Block& block) {
+    if (!block.m_cover.empty()) turn_scenery(block.m_cover, false);
+    block.m_off_since = seconds_of_blocks();
+    hide(block);
+}
+
+void Blocks::turn_on(Block& block) {
+    const bool for_good = block.m_kind == BlockKind::kSuperMissile || block.m_kind == BlockKind::kPowerBomb || block.m_kind == BlockKind::kBaby;
+    if (block.m_state == BlockState::kBroken && block.m_off_since != 0.0f && block_may_come_back(block) && !for_good && block.m_back_after > 0.0f) {
+        const float away = seconds_of_blocks() - block.m_off_since;
+        if (away < block.m_back_in) {
+            block.m_back_in -= away;
+        } else {
+            block.m_back_in = block.m_grows_in = 0;
+            block.m_state = BlockState::kStanding;
+            show(block);
+            block.m_group->find_walls();
+        }
+    }
+    block.m_off_since = 0;
+    if (!block.m_cover.empty()) turn_scenery(block.m_cover, block.m_state == BlockState::kCovered);
+    if (!block.m_shared_cover.empty()) turn_shared_cover(block.m_shared_cover);
+    if (block.m_state == BlockState::kStanding) {
+        block.m_grows_in = 0;
+        show(block);
+    }
+    if (block.m_state != BlockState::kCovered && !block.m_cover.empty()) turn_scenery(block.m_cover, false);
+}
+
+void Blocks::turn_shared_cover(const StringId& name) {
+    for (const Cover& cover : m_covers)
+        if (cover.name == name) return turn_scenery(name, !cover.is_gone);
+}
+
+void Blocks::drop_shared_cover(const StringId& name) {
+    for (uint32_t i = 0; i < m_covers.size(); ++i) {
+        if (!(m_covers[i].name == name)) continue;
+        turn_scenery_at_once(name, false);
+        if (i < kRemembered) m_covers[i].is_gone = true;
+        return;
+    }
+}
+
+void Blocks::set_state(Block& block, BlockState state, bool quiet) {
+    const BlockState from = block.m_state;
+    if (from == state) return;                       // for one that stands the original tells the lower screen's map again (0x001BCE0C)
+    const bool on = block.m_group->m_on;
+    if (from != BlockState::kBroken && on) {
+        if (from == BlockState::kCovered && !block.m_cover.empty()) turn_scenery_at_once(block.m_cover, false);
+        if (!block.m_shared_cover.empty()) drop_shared_cover(block.m_shared_cover);
+    }
+    block.m_state = state;
+    switch (state) {
+        case BlockState::kCovered:
+            hide(block);
+            if (on && !block.m_cover.empty()) turn_scenery(block.m_cover, true);
+            break;
+        case BlockState::kStanding: show(block); break;
+        case BlockState::kBroken:
+            hide(block);
+            block.m_back_in = block.m_back_after;
+            block.m_grows_in = block.m_grows_for;
+            break;
+    }
+    block_has_changed(block, from, quiet);
+    if (state == BlockState::kBroken) block.m_group->find_walls();   // 0x0019DE74
+}
+
+}  // namespace msr::game

@@ -1097,7 +1097,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00121554	12	4	returns constant	162	enemies	high	file 162: reads its variable 0077C4A0			
 00121560	12	4	returns constant	320	bosses	high	file 320: reads its variable 00781A60			
 0012156C	80	4			unknown	none	no evidence			
-001215BC	816	16		830	world	high	file 830: reads its variable 00798498			
+001215BC	816	16		830	world	high	file 830: reads its variable 00798498	src/game/world/level_loading_steps.cpp make_block_models	samus_in_play	
 001218EC	112	4			unknown	none	no evidence			
 0012195C	904	16			unknown	none	no evidence			
 00121CE4	576	16			unknown	none	no evidence			
@@ -1716,7 +1716,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001358AC	504	8		852	samus	high	file 852: between 001353F4 and 00135AA4	src/game/graphics/surroundings.cpp		
 00135AA4	132	20		852	samus	high	class 00799010: sets its vtable			
 00135B28	204	4		852	samus	high	file 852: between 00135AA4 and 00136AD4			
-00135BF4	272	4		852	samus	high	file 852: between 00135AA4 and 00136AD4			
+00135BF4	272	4		852	samus	high	file 852: between 00135AA4 and 00136AD4	src/game/world/blocks.cpp Blocks::~Blocks		
 00135D04	504	4		852	samus	high	file 852: between 00135AA4 and 00136AD4	src/game/input/input_queue.cpp	input_steps	
 00135EFC	992	20		852	samus	high	file 852: between 00135AA4 and 00136AD4	src/game/input/input_queue.cpp	input_steps	
 001362DC	140	8		852	samus	high	file 852: between 00135AA4 and 00136AD4			
@@ -1969,12 +1969,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0014AD28	872	8			unknown	none	no evidence	src/game/script/script_host.cpp	script_calls	
 0014B090	80	12			world	weak	related code 0.82, strength 1.5: callers	src/game/camera/metroid_camera.cpp CMetroidCameraCtrl::follow_at_once	metroid_camera metroid_camera_real samus_in_play	
 0014B0E0	328				unknown	none	no evidence			
-0014B228	284	20			unknown	none	no evidence			
+0014B228	284	20			unknown	none	no evidence	src/game/world/blocks.cpp BlockGroup::~BlockGroup		
 0014B344	36			704	collision	high	class 00790778: vtable	src/game/world/collision_component.cpp	movements movements_real level_real	0014B368
 0014B368	356				unknown	none	no evidence	src/game/world/collision_component.cpp	movements movements_real level_real	
 0014B4CC	460	40			unknown	none	no evidence			
 0014B698	68	8			unknown	none	no evidence	src/game/graphics/surroundings.cpp	surroundings_step_00120C4C	
-0014B6DC	2532	36		829	world	high	file 829: reads its variable 00756F18			
+0014B6DC	2532	36		829	world	high	file 829: reads its variable 00756F18	src/game/world/blocks.cpp Blocks::read	blocks blocks_real	
 0014C0C0	444	20			world	weak	related code 0.79, strength 3.0: neighbors, callers	src/game/world/start_point.cpp	samus_starts samus_in_play	
 0014C27C	1068	4			unknown	none	no evidence			
 0014C6A8	1156	36		830	world	high	file 830: reads its variable 00756F74			
@@ -2304,7 +2304,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0015D4F0	532	32			unknown	none	no evidence			
 0015D704	100	4			world	weak	related code 0.69, strength 1.0: neighbors			
 0015D768	68				world	likely	related code 1.00, strength 2.8: callers, neighbors			
-0015D7AC	528	12		1093	world	high	file 1093: reads its variable 0076AA20			
+0015D7AC	528	12		1093	world	high	file 1093: reads its variable 0076AA20	src/game/world/blocks.cpp Blocks::set_state	blocks blocks_real	
 0015D9BC	112	84			world	weak	related code 0.83, strength 2.2: neighbors, callers			
 0015DA2C	224				world	weak	related code 0.62, strength 0.8: neighbors	src/game/world/input_component.cpp find_deafness	input_part	
 0015DB0C	448				unknown	none	no evidence	src/game/world/input_component.cpp find_deafness	input_part	
@@ -2319,7 +2319,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0015F054	2208	16		28	world	high	file 28: between 0015E808 and 00161094	src/game/world/sub_areas.cpp	sub_areas sub_areas_real	
 0015F8F4	1456	100		28	world	high	file 28: between 0015E808 and 00161094	src/game/world/faded_crossing.cpp SubAreas::arrive	sub_area_parts samus_in_play	
 0015FEA4	4592	100		28	world	high	read: loads and drops the sub-areas' packs	src/game/world/sub_area_files.cpp SubAreas::change_files	sub_area_files sub_area_files_real	
-00161094	1380	12		28	world	high	file 28: reads its variable 00705A98			
+00161094	1380	12		28	world	high	file 28: reads its variable 00705A98	src/game/world/blocks.cpp Blocks::gather_loose	blocks blocks_real	
 001615F8	948	4			world	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/world/sub_area_files.cpp SubAreas::plan_files	sub_area_files sub_area_files_real	
 001619AC	1116	56			world	likely	related code 0.87, strength 3.7: callers, neighbors, shared data			
 00161E08	1372	16			world	likely	related code 0.90, strength 2.4: neighbors, callers			
@@ -2345,9 +2345,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00163D64	84	8			samus	likely	related code 0.94, strength 2.5: callers, shared data			
 00163DB8	40				unknown	none	no evidence	src/game/camera/animated_camera.cpp CAnimatedCameraCtrl::stop	camera_files camera_files_real	
 00163DE0	368	44			unknown	none	no evidence	src/game/world/animation_component.cpp CAnimationComponent::forget_motion	actions, actions_real	
-00163F50	324	12			world	weak	related code 0.73, strength 1.8: callers			
-00164094	220	12			world	weak	related code 0.71, strength 1.8: callers			
-00164170	900	28			world	weak	related code 0.61, strength 1.8: callers			
+00163F50	324	12			world	weak	related code 0.73, strength 1.8: callers	src/game/world/blocks.cpp BlockGroup::add	blocks blocks_real	
+00164094	220	12			world	weak	related code 0.71, strength 1.8: callers	src/game/world/blocks.cpp BlockGroup::BlockGroup	blocks blocks_real	
+00164170	900	28			world	weak	related code 0.61, strength 1.8: callers	src/game/world/blocks.cpp BlockGroup::finish	blocks blocks_real	
 001644F4	356	32			graphics-engine	high	read: reads a level's environment visuals			
 00164658	88				unknown	none	no evidence	src/game/world/level_loading_steps.cpp choose_look	title_in_play	
 001646B0	204	4			world	weak	related code 0.67, strength 1.5: callers			
@@ -2358,9 +2358,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001657E0	1868	20			game-sound	high	read: reads a level's environment sounds			
 00165F2C	72	4			unknown	none	no evidence			
 00165F74	12	4	returns constant	918	world	high	file 918: reads its variable 0079B2B8			
-00165F80	184				world	likely	related code 1.00, strength 2.8: callers, neighbors			
-00166038	676				world	likely	related code 1.00, strength 2.5: callers, neighbors			
-001662DC	240				world	likely	related code 1.00, strength 3.7: callers, neighbors, callees			
+00165F80	184				world	likely	related code 1.00, strength 2.8: callers, neighbors	src/game/world/blocks.cpp Blocks::read	blocks blocks_real	
+00166038	676				world	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/world/blocks.cpp Blocks::turn_group	blocks	
+001662DC	240				world	likely	related code 1.00, strength 3.7: callers, neighbors, callees	src/game/world/blocks.cpp Blocks::make_group	blocks blocks_real	
 001663CC	12	4	returns constant	743	world	high	file 743: reads its variable 00791F08			
 001663D8	12	4	returns constant	356	enemies	high	file 356: reads its variable 00782FD8			
 001663E4	300	24			unknown	none	no evidence			
@@ -2652,7 +2652,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00179D28	328	16		934	world	high	file 934: reads its variable 007608B4	src/game/world/level_shapes.cpp	collision_spaces	
 00179E70	44				world	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/world/level_loading_steps.cpp settle_level_shapes	title_in_play level_in_play	
 00179E9C	160	12			world	weak	related code 0.78, strength 3.4: neighbors, callers			
-00179F3C	996	176			world	likely	related code 1.00, strength 2.0: callers, neighbors			
+00179F3C	996	176			world	likely	related code 1.00, strength 2.0: callers, neighbors	src/game/world/blocks.cpp block_kind_of	blocks blocks_real	
 0017A320	1080	36			graphics-engine	weak	related code 0.65, strength 1.8: callers			
 0017A758	100	4			unknown	none	no evidence	src/game/menus/menu_touch.cpp	menu_scripts	
 0017A7BC	12				world	weak	related code 1.00, strength 1.8: callers, neighbors			
@@ -2757,7 +2757,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00180FAC	24				unknown	none	no evidence			
 00180FC4	2788	312		1093	world	high	file 1093: reads its variable 007C4748			
 00181AA8	20				world	weak	related code 0.69, strength 1.0: neighbors			
-00181ABC	132	16			unknown	none	no evidence			
+00181ABC	132	16			unknown	none	no evidence	src/game/world/blocks.h Block	blocks blocks_real	
 00181B40	56	4			unknown	none	no evidence			
 00181B78	356	16			game-sound	weak	related code 0.78, strength 2.7: callers, shared data			
 00181CDC	164	44			unknown	none	no evidence			
@@ -2796,8 +2796,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00185948	12	4	returns constant	889	graphics-engine	high	file 889: reads its variable 00799FFC			
 00185954	3776	196		889	graphics-engine	high	file 889: reads its variable 0075B65C	src/game/camera/animated_camera.cpp CAnimatedCameraCtrl::take_file	camera_files camera_files_real	
 00186814	48				unknown	none	no evidence			
-00186844	276	4			world	weak	related code 0.75, strength 4.9: callees, callers, neighbors			
-00186958	160	12		828	world	high	class 00798340: constructor			
+00186844	276	4			world	weak	related code 0.75, strength 4.9: callees, callers, neighbors	src/game/world/blocks.cpp Blocks::turn	blocks blocks_real	
+00186958	160	12		828	world	high	class 00798340: constructor	src/game/world/blocks.cpp BlockGroup::BlockGroup	blocks blocks_real	
 001869F8	12	4	returns constant	939	engine	high	file 939: reads its variable 0079C224			
 00186A04	132	8			world	weak	related code 0.60, strength 1.5: callers			
 00186A88	476	36			unknown	none	no evidence			
@@ -2811,10 +2811,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00187008	740	16		911	samus	high	file 911: reads its variable 0075DE4C	src/game/world/inventory_component.cpp CInventoryComponent	script_items	
 001872EC	5964	36			graphics-engine	high	read: reads a level's environment visuals	src/game/graphics/surroundings_file.cpp	surroundings_files surroundings_files_real	
 00188A38	12	4	returns constant	904	world	high	file 904: reads its variable 0079A8A4			
-00188A44	816	4			world	likely	related code 1.00, strength 2.8: callers, neighbors			
-00188D74	496				world	likely	related code 1.00, strength 2.8: callers, neighbors			
-00188F64	292	4			world	likely	related code 1.00, strength 2.0: callers, neighbors			
-00189088	600				world	likely	related code 1.00, strength 3.0: callers, neighbors			
+00188A44	816	4			world	likely	related code 1.00, strength 2.8: callers, neighbors	src/game/world/blocks.cpp Blocks::name_group	blocks blocks_real	
+00188D74	496				world	likely	related code 1.00, strength 2.8: callers, neighbors	src/game/world/blocks.cpp Blocks::turn_group	blocks blocks_real	
+00188F64	292	4			world	likely	related code 1.00, strength 2.0: callers, neighbors	src/game/world/blocks.cpp Blocks::drop_shared_cover	blocks	
+00189088	600				world	likely	related code 1.00, strength 3.0: callers, neighbors	src/game/world/blocks.cpp Blocks::go_on	blocks blocks_real	
 001892E0	32				world	weak	related code 0.61, strength 0.7: neighbors			
 00189300	32				unknown	none	no evidence			
 00189320	820	4			unknown	none	no evidence			
@@ -3128,10 +3128,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0019DBEC	72	4			world	weak	related code 0.76, strength 2.2: neighbors, callers	src/game/world/sub_areas.cpp	sub_areas sub_areas_real	
 0019DC34	448	36			world	likely	called only by 001761BC and what it calls			
 0019DDF4	128				world	weak	related code 0.76, strength 2.9: neighbors, callers	src/game/script/camera_functions.cpp set_entity_action	title_in_play	
-0019DE74	48	4			world	likely	related code 0.91, strength 2.0: callers, neighbors			
+0019DE74	48	4			world	likely	related code 0.91, strength 2.0: callers, neighbors	src/game/world/blocks.cpp Blocks::set_state	blocks blocks_real	
 0019DEA4	100				unknown	none	no evidence	src/game/world/collision_component.cpp	movements movements_real level_real	
 0019DF08	76				unknown	none	no evidence			
-0019DF54	104				unknown	none	no evidence			
+0019DF54	104				unknown	none	no evidence	src/game/world/blocks.cpp Blocks::find	blocks blocks_real	
 0019DFBC	36				unknown	none	no evidence	src/game/world/collision_component.cpp	tree_steps, tree_steps_real samus_walks samus_walks_in_first_level	
 0019DFE0	260	28			sdk	high	same code as A Link Between Worlds 00561B30			
 0019E0E4	100				gui	weak	related code 0.64, strength 3.0: callers	src/game/menus/display_object.cpp	widget_has_effect_going_0019E0E4	
@@ -3270,9 +3270,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A5A2C	128	4			unknown	none	no evidence			
 001A5AAC	1740	20		1108	world	high	file 1108: reads its variable 007C4CD8			
 001A6178	304	8			world	weak	related code 0.78, strength 2.0: neighbors	src/game/graphics/animation_tree.cpp AnimationTree::play	actions, actions_real	
-001A62A8	136	12		1093	world	high	file 1093: reads its variable 0076AA20			
-001A6330	156	16		1093	world	high	file 1093: reads its variable 007C4634			
-001A63CC	540	20		1093	world	high	file 1093: reads its variable 0076AA20			
+001A62A8	136	12		1093	world	high	file 1093: reads its variable 0076AA20	src/game/world/blocks.cpp Blocks::turn_off	blocks blocks_real	
+001A6330	156	16		1093	world	high	file 1093: reads its variable 007C4634	src/game/world/blocks.cpp show	blocks blocks_real	
+001A63CC	540	20		1093	world	high	file 1093: reads its variable 0076AA20	src/game/world/blocks.cpp Blocks::turn_on	blocks blocks_real	
 001A65E8	12	4	returns constant	884	enemies	high	file 884: reads its variable 00799CD4			
 001A65F4	12	4	returns constant	910	enemies	high	file 910: reads its variable 0079ACEC			
 001A6600	12	4	returns constant	916	enemies	high	file 916: reads its variable 0079B0C8			
@@ -3314,7 +3314,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A94BC	12	4	returns constant	642	game-sound	high	file 642: reads its variable 0078D93C			
 001A94C8	12	4	returns constant	923	game-sound	high	file 923: reads its variable 0079B974			
 001A94D4	12	4	returns constant	646	graphics-engine	high	file 646: reads its variable 0078DB6C			
-001A94E0	532	24			unknown	none	no evidence			
+001A94E0	532	24			unknown	none	no evidence	src/game/world/blocks.cpp BlockGroup::BlockGroup	blocks blocks_real	
 001A96F4	12	4	returns constant	908	engine	high	file 908: reads its variable 0079ABD4			
 001A9700	12	4	returns constant	704	collision	high	file 704: reads its variable 00790778			
 001A970C	12	4	returns constant	915	enemies	high	file 915: reads its variable 0079AFC0			
@@ -3615,7 +3615,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001BBCD4	240	4			unknown	none	no evidence	src/game/world/animation_component.cpp CAnimationComponent::find_action	actions, actions_real	
 001BBDC4	44				enemies	weak	related code 0.61, strength 1.1: callers	src/game/world/entity.cpp is_out_of_view	entity_steps entity_steps_real	001BBDF0
 001BBDF0	108	4			unknown	none	no evidence			
-001BBE5C	4016	20			world	weak	related code 0.64, strength 1.5: callers			
+001BBE5C	4016	20			world	weak	related code 0.64, strength 1.5: callers	src/game/world/block_walls.cpp BlockGroup::find_walls	blocks blocks_real	
 001BCE0C	44	4			world	weak	related code 0.92, strength 1.8: callers			
 001BCE38	184	20			unknown	none	no evidence			
 001BCEF0	32				unknown	none	no evidence			001BCF10
@@ -3764,7 +3764,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001C6020	192				unknown	none	no evidence	src/game/world/component.cpp call_function	script_calls entities entities_real	
 001C60E0	1764	36		1108	world	high	file 1108: reads its variable 007C4DA0			
 001C67C4	12	4	returns constant	691	samus	high	file 691: reads its variable 0078FBA0			
-001C67D0	220	20		1093	world	high	file 1093: reads its variable 007C4634			
+001C67D0	220	20		1093	world	high	file 1093: reads its variable 007C4634	src/game/world/blocks.cpp show	blocks blocks_real	
 001C68AC	12	4	returns constant	739	samus	high	file 739: reads its variable 00791CE4			
 001C68B8	12	4	returns constant	660	bosses	high	file 660: reads its variable 0078E368			
 001C68C4	64	4			unknown	none	no evidence			
@@ -3791,7 +3791,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001C895C	40	4			unknown	none	no evidence	src/game/world/inventory_component.cpp CInventoryComponent	script_items	
 001C8984	256				samus	weak	related code 0.72, strength 1.5: callers			
 001C8A84	28				unknown	none	no evidence			
-001C8AA0	284	4			world	weak	related code 0.68, strength 1.5: callers			
+001C8AA0	284	4			world	weak	related code 0.68, strength 1.5: callers	src/game/world/blocks.cpp Blocks::turn_shared_cover	blocks blocks_real	
 001C8BBC	784	4			unknown	none	no evidence			
 001C8ECC	12	4	returns constant	634	collision	high	file 634: reads its variable 0078D500			
 001C8ED8	104				unknown	none	no evidence			
@@ -3994,8 +3994,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D5E3C	28				unknown	none	no evidence			
 001D5E58	584	12			unknown	none	no evidence	src/game/graphics/large_items.cpp take	scenery scenery_real	
 001D60A0	324	4			unknown	none	no evidence	src/game/graphics/large_items.cpp put_together	scenery scenery_real	
-001D61E4	64				unknown	none	no evidence			
-001D6224	24				world	weak	related code 0.75, strength 2.1: callers	src/game/world/level_loading_steps.cpp turn_scenery_group	level_in_play	
+001D61E4	64				unknown	none	no evidence	src/game/world/level_loading_steps.cpp hide_block		
+001D6224	24				world	weak	related code 0.75, strength 2.1: callers	src/game/world/level_loading_steps.cpp turn_scenery_group	level_in_play samus_in_play	
 001D623C	72	4			unknown	none	no evidence	src/game/graphics/bounds.cpp	camera_steps_0057E82C	
 001D6284	40				graphics-engine	weak	related code 1.00, strength 1.5: callers	src/game/graphics/model_in_pass.cpp	model_takes_a_sphere_001D6284	001D62AC
 001D62AC	100	8			unknown	none	no evidence	src/game/graphics/bounds.cpp	bounds_radius_001D62AC	
@@ -4037,7 +4037,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D8444	40				unknown	none	no evidence			
 001D846C	48				world	weak	related code 0.71, strength 1.7: callers			
 001D849C	108				unknown	none	no evidence	src/game/world/animation_component.cpp CAnimationComponent::tag_number	actions, actions_real	
-001D8508	56				world	weak	related code 0.75, strength 1.5: callers			
+001D8508	56				world	weak	related code 0.75, strength 1.5: callers	src/game/world/blocks.cpp place_of_model	blocks blocks_real	
 001D8540	36				unknown	none	no evidence			
 001D8564	136	8		132	samus	high	file 132: reads its variable 0077B1B8			
 001D85EC	156				unknown	none	no evidence			
@@ -4237,7 +4237,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E52D0	100	12			unknown	none	no evidence	src/game/collision/shape.h	boundary_camera_looked_for	
 001E5334	4				samus	weak	related code 0.61, strength 1.7: callers			
 001E5338	32				enemies	weak	related code 0.66, strength 1.4: callers			
-001E5358	144				unknown	none	no evidence			
+001E5358	144				unknown	none	no evidence	src/game/world/block_walls.cpp Line::give	blocks blocks_real	
 001E53E8	4				collision	likely	related code 1.00, strength 2.5: callers, neighbors			
 001E53EC	112	8			unknown	none	no evidence	src/game/collision/shape.h	colliders colliders_real	
 001E545C	4				unknown	none	no evidence			001E5460
@@ -4312,8 +4312,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E95FC	28	4			unknown	none	no evidence	src/game/graphics/surroundings.cpp	surroundings_apply_001D092C	
 001E9618	76	4			world	weak	related code 0.60, strength 0.9: callers			
 001E9664	28	4			bosses	weak	related code 0.64, strength 0.9: callers	src/game/graphics/surroundings.cpp	surroundings_apply_001D092C	
-001E9680	40	4			unknown	none	no evidence			
-001E96A8	108				unknown	none	no evidence			
+001E9680	40	4			unknown	none	no evidence	src/game/graphics/large_items.cpp LargeItemPool::move	blocks blocks_real	
+001E96A8	108				unknown	none	no evidence	src/game/world/level_loading_steps.cpp show_block	samus_in_play	
 001E9714	256	4			unknown	none	no evidence	src/game/world/entity.cpp CEntity::call	entities entities_real	
 001E9814	100	4			unknown	none	no evidence	src/game/world/entity.cpp CEntity::prepare_parts	players players_real entity_store entity_store_real	
 001E9878	84				unknown	none	no evidence	src/game/world/entity.cpp part	entities entities_real	
@@ -4336,16 +4336,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001EB3F0	188				unknown	none	no evidence	src/game/world/scenario_entities.cpp ScenarioEntities::add_later	entity_store entity_store_real	
 001EB4AC	892	28			samus	weak	related code 0.66, strength 0.9: callers			
 001EB828	44				unknown	none	no evidence	src/game/reflection/class.cpp		
-001EB854	292	32			unknown	none	no evidence			
+001EB854	292	32			unknown	none	no evidence	src/game/world/blocks.cpp place_of_model	blocks blocks_real	
 001EB978	92				unknown	none	no evidence			
 001EB9D4	36	4			unknown	none	no evidence			
 001EB9F8	4				unknown	none	no evidence			001EB9FC
 001EB9FC	64				unknown	none	no evidence	src/game/world/character_movement.cpp	movements movements_real	
-001EBA3C	60				world	weak	related code 0.67, strength 1.4: callers			
-001EBA78	828				unknown	none	no evidence			
-001EBDB4	76	4			unknown	none	no evidence			
-001EBE00	72	4			unknown	none	no evidence			
-001EBE48	188				unknown	none	no evidence			
+001EBA3C	60				world	weak	related code 0.67, strength 1.4: callers	src/game/world/blocks.cpp between_0_and_1	blocks blocks_real	
+001EBA78	828				unknown	none	no evidence	src/game/world/block_walls.cpp BlockGroup::fill	blocks blocks_real	
+001EBDB4	76	4			unknown	none	no evidence	src/game/world/block_walls.cpp corner_of_hole	blocks blocks_real	
+001EBE00	72	4			unknown	none	no evidence	src/game/world/block_walls.cpp corner	blocks blocks_real	
+001EBE48	188				unknown	none	no evidence	src/game/world/block_walls.cpp beside	blocks blocks_real	
 001EBF04	412	12			unknown	none	no evidence	src/game/world/collision_component.cpp	movements movements_real level_real samus_walks samus_walks_in_first_level	
 001EC0A0	56				enemies	weak	related code 0.73, strength 3.2: callers			
 001EC0D8	160	8			sdk	high	same code as A Link Between Worlds 00561600			
@@ -4366,7 +4366,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001ECBF4	80	4			unknown	none	no evidence			
 001ECC44	588	24			unknown	none	no evidence	src/game/collision/space.cpp	shapes_in_space	
 001ECE90	408				unknown	none	no evidence	src/game/collision/collider.cpp	collision_spaces	
-001ED028	44	4		833	collision	high	file 833: reads its variable 00757338			
+001ED028	44	4		833	collision	high	file 833: reads its variable 00757338	src/game/world/block_walls.cpp BlockGroup::find_walls	blocks blocks_real	
 001ED054	64				collision	likely	related code 0.92, strength 2.4: callers, neighbors			
 001ED094	100				unknown	none	no evidence	src/game/graphics/animation.cpp find	animations animations_real	
 001ED0F8	16				unknown	none	no evidence	src/game/graphics/surroundings_drawing.cpp	world_fog_reach_001D993C	
@@ -4698,7 +4698,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00209B1C	20				unknown	none	no evidence	src/game/graphics/model_in_pass.cpp DrawnModel::move_by	tree_steps, tree_steps_real	
 00209B30	128				unknown	none	no evidence			
 00209BB0	392	32			unknown	none	no evidence			
-00209D38	132	8			unknown	none	no evidence			
+00209D38	132	8			unknown	none	no evidence	src/game/graphics/bounds.cpp Bounds::scale	blocks blocks_real	
 00209DBC	920	20			unknown	none	no evidence	src/game/world/actor_actions.cpp Action::add_animation	shared_animations	
 0020A154	48				unknown	none	no evidence			
 0020A184	452				engine	weak	related code 0.60, strength 0.9: callers	src/game/world/entity.cpp close_ways	entities entities_real players players_real	

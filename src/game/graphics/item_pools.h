@@ -33,6 +33,7 @@ struct LargeItemPool {
     // One more place for the model; null when all are taken. @ 0x001D5E58
     PoolItem* take(DrawnModel& owner, const Matrix& place, bool on);
     void turn(PoolItem& item, bool on);   // @ 0x001F86F4
+    static void move(PoolItem& item, const Matrix& place);   // @ 0x001E9680
     void give_back(PoolItem& item);       // @ 0x001D5B54
     void give_back_all(const DrawnModel& owner);   // @ 0x0019B024
     void find_seen(const CameraView& view);        // @ 0x001B9958, and moves on the models that are seen

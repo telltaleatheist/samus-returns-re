@@ -265,6 +265,8 @@ add_library(msr_game STATIC
   src/game/world/collision_component.cpp
   src/game/world/component.cpp
   src/game/world/entity.cpp
+  src/game/world/block_walls.cpp
+  src/game/world/blocks.cpp
   src/game/world/entity_lists.cpp
   src/game/world/entity_store.cpp
   src/game/world/husks.cpp
@@ -454,6 +456,8 @@ target_link_libraries(sub_areas_probe PRIVATE msr_game)
 add_executable(sub_area_files_probe EXCLUDE_FROM_ALL tests/world/sub_area_files_probe.cpp)
 target_link_libraries(sub_area_files_probe PRIVATE msr_game)
 target_include_directories(sub_area_files_probe PRIVATE tests/file)
+add_executable(blocks_probe EXCLUDE_FROM_ALL tests/world/blocks_probe.cpp)
+target_link_libraries(blocks_probe PRIVATE msr_game)
 add_executable(sub_area_parts_probe EXCLUDE_FROM_ALL tests/world/sub_area_parts_probe.cpp)
 target_link_libraries(sub_area_parts_probe PRIVATE msr_game)
 add_executable(level_in_play_probe EXCLUDE_FROM_ALL tests/world/level_in_play_probe.cpp src/app/run_game.cpp)

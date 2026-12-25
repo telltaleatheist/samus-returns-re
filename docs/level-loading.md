@@ -66,7 +66,7 @@ Three things that the reading showed:
 | 9 | `.bmssa` | the sub-areas: their setups, each with the names of its groups and packs | 0x1465BC, 0x15F054, 0x146058 | 0: ported ([sub-areas.md](sub-areas.md)) | yes |
 | 10 | `.bmsnd` | sounds that stand in places, as entities with a sound part | 0x157940, 0x168444 | about 9 | yes |
 | 11 | `.bmsld` | **the actors**, and the groups they are in | 0x157910, 0x1668C8, 0x18A560 | ported ([scenario.md](scenario.md)) | yes |
-| 12 | `.bmsbk` | blocks that can be broken. INGAME only | 0x14B6DC | 34.5 | no |
+| 12 | `.bmsbk` | blocks that can be broken. INGAME only | 0x14B6DC | ported ([blocks.md](blocks.md)) | no |
 | 13 | `.bmsnav` | where creatures can walk and fly; an object of 0x1304 bytes at `*0x76F238` | 0x157320, 0x16EE2C | 7.6 | no |
 
 Then, still in 0x130790:
@@ -85,8 +85,8 @@ INGAME also makes two more objects (`*0x76F218`, 0x142D10; `*0x76F278`, 0x14A93C
 Not followed: the name ending in `.bgph` that 0x130790 also builds. The title's room has no such file.
 
 **In ours** the actors' file is read into the scenario's list, the shapes and the sub-areas are read, the surroundings' look is kept, and the scripts are loaded and called. The actors
-that no sub-area has get their group, and the only sub-area is entered (section 3). Left
-out and named in the log: the sounds, the names of `.bmsel`, the blocks and their groups, the creatures' paths and the minimap.
+and the blocks that no sub-area has get their group, and the only sub-area is entered (section 3). Left
+out and named in the log: the sounds, the names of `.bmsel`, which blocks a save has as broken, the creatures' paths and the minimap.
 Also left out, without a line in the log: a list at the game object's +0x1384 that 0x130790 empties (0x1313E4); what is in it: not checked.
 
 ### 0x12F9F0, 1,752 bytes: starting it
@@ -137,7 +137,7 @@ there by hand saw a push of 19 units to the left; with the loading's own start i
 
 A **sub-area** has one or more **setups**. A setup names two groups of lights and scenery, groups of actors, a group of blocks, the look and sound of the
 surroundings, and the actor files and packs it needs (0x1465BC). They are read, and one can be entered from nowhere ([sub-areas.md](sub-areas.md)): of the table below rows 1, 3, 4
-and 5, the scenery, and the look of row 2, are ported; what turns blocks on is named in the log.
+and 5, the scenery, the actors, the blocks ([blocks.md](blocks.md)) and the look of row 2 are ported.
 
 Entering one (0x145920, 588 bytes):
 
@@ -238,10 +238,9 @@ What it needs beyond sections 1 to 5:
 |---|---|---|---|
 | the scenery: `.bmssd`'s other lists | 0x195EA4 | in o above | MSR-13 |
 | the level's collision and the camera's regions | 0x1573BC, 0x157C80 | written; testing shapes against each other is left, in [collision.md](collision.md) | MSR-9 |
-| the blocks that no sub-area has (the actors are ported) | 0x161094 | 1.4 | MSR-13 |
 | the parts nearly every actor there has: script, collision, interpolation, faction, start point | their classes | 40.7 | MSR-13, MSR-9 |
 | leaving a level | 0x132594 | 60.9 | MSR-13 |
-| blocks that break; creatures' paths | 0x14B6DC, 0x157320 | 34.5, 7.6 | MSR-13, MSR-9 |
+| what breaks a block and brings it back ([blocks.md](blocks.md)); creatures' paths | 0x144F88, 0x157320 | not measured, 7.6 | MSR-150, MSR-9 |
 | sounds in places, the sound part; the surroundings' sound and music | 0x168444, 0x14B4CC, 0x15E3BC | 26.7, 27.4 | MSR-15 |
 | particles | 0x267B7C | 47.2 | MSR-8 |
 | the minimap told of the level | 0x150980 | 126, most of it the minimap itself | MSR-14 |

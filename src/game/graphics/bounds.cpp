@@ -20,6 +20,18 @@ void Bounds::set_radius(float radius) {
     m_has_none = m_whole_radius == 0;
 }
 
+void Bounds::scale(float by) {
+    m14[1] = m14[3];
+    const float middle = (m14[0] + m14[3]) * 0.5f;
+    if (m14[0] <= m14[3]) {
+        m14[1] = middle + (m14[3] - middle) * by;
+        m14[0] = middle + (m14[0] - middle) * by;
+    }
+    m_radius = m14[1];
+    m_whole_radius = crt::to_s32(std::ceil(m_radius * 10000.0f));
+    m_has_none = m_whole_radius == 0;
+}
+
 void Span::take(float x) {
     if (!(least <= most)) least = most = x;
     else if (least > x) least = x;

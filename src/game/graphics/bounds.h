@@ -12,11 +12,12 @@ struct Bounds {                       // @ 0x001D6310
 
     void set_center(const Vector3& center);   // @ 0x001D623C
     void set_radius(float radius);            // @ 0x001D62AC, a negative one changes nothing
+    void scale(float by);                     // @ 0x00209D38, of the size it was made with
 
     // +0x00 not kept, 4 bytes: its class (0x006E8CD8)
     float m_radius = 0.0f;            // +0x04
     Vector3 m_center{0, 0, 0};        // +0x08
-    float m14[4] = {};                // +0x14, the second and the fourth are the radius too
+    float m14[4] = {};                // +0x14, from where to where it goes: scaled, and as it was made. The second and the fourth are the radius too
     int32_t m_whole_radius = 0;       // +0x24
     int32_t m_whole_center[3] = {};   // +0x28
     bool m_has_none = true;           // +0x34, what has no size is always seen

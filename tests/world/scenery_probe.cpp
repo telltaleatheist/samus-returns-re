@@ -195,6 +195,10 @@ int main() {
             const StringId group(name.c_str());
             const auto turned = staying.empty() ? world.scenery->turn(group, on) : world.scenery->turn(group, on, StringId(staying.c_str()));
             std::printf("turned %u\n", uint32_t(turned));
+        } else if (what == "once") {
+            int on = 0;
+            words >> name >> on;
+            world.scenery->turn_at_once(StringId(name.c_str()), on);
         } else if (what == "differing") {
             std::string first, second;
             int of_second = 0;

@@ -7,6 +7,11 @@ program("sub_areas_real", **SUB_AREAS, arguments=["real"], needs=["MSR_CODE_BIN"
 program("sub_area_parts", target="sub_area_parts_probe", script="tests/world/sub_area_parts.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py"])
 
+BLOCKS = dict(target="blocks_probe", script="tests/world/blocks.py")
+BLOCKS_FILES = ["tests/harness/original.py", "tests/world/sub_areas.py"]
+program("blocks", **BLOCKS, needs=["MSR_CODE_BIN"], files=BLOCKS_FILES)
+program("blocks_real", **BLOCKS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*BLOCKS_FILES, "tools/packs.py"])
+
 SCENERY = dict(target="scenery_probe", script="tests/world/scenery.py")
 SCENERY_FILES = ["tests/harness/original.py", "tests/file/device_requests.py", "tests/file/printing_cartridge.h", "tests/resource/resource_requests.py",
                  "tests/resource/graphics_requests.py", "tests/resource/model_requests.py", "tests/resource/model_files.py", "tests/graphics/shader_files.py",

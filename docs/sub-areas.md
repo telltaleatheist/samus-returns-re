@@ -62,7 +62,7 @@ that is on (+0x28), and a bit for each that stays as it is (+0x24), unless it is
 | 4 | actors | +0x20 | +0x34, never set |
 | 5 | scenery (0x1D6224, as the lights; [scenery.md](scenery.md)) | +0x10 | +0x24 |
 | 6 | actors; then the shapes are sorted (0x179C3C) | +0x24 | +0x1C |
-| 7 | blocks (0x188D74); then the shapes are sorted (0x179E70) | +0x28 | +0x20 |
+| 7 | blocks (0x188D74; [blocks.md](blocks.md)); then the shapes are sorted (0x179E70) | +0x28 | +0x20 |
 
 **The actors that no sub-area has** (0x15E808): those of the level's list that are in none of the groups of parts 3, 4 and 6 of any setup get the group `eg_SubArea__NO_SUBAREA_RUNTIME`,
 in the list's order. 0x1462D4 turns it on once, before any sub-area is entered.
@@ -138,7 +138,6 @@ At the end of a level (0x1619AC) all of it goes in nearly the same order.
 - The blackboard's section for a scenario (0x1ED424, 0x1BB780): `start` is told it.
 - A sub-area's cutscenes (0x163048, 0x184680). What a spawn point does besides naming an actor file.
 - A sub-area's sounds and music (0x16477C, 0x1646B0). The log names them. A group of lights is turned like one of scenery.
-- The groups of blocks (0x188D74, and in a crossing 0x166038), and the blocks that no sub-area has (0x161094).
 - Of a faded crossing: the sounds of the old one that end (0x186A04, 0x172CA4), a volume at `*0x76F340` that goes to 0 and back within 0.25 seconds, her life part's +0x50, which is set for as long, and what the
   lower screen's menu is told at its end (0x14FE50).
 - A sub-area's setup that is changed while she is in it (0x23D268, 0x2DF470, 0x2DFBB8).

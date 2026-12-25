@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """A level's scenery, ours (src/game/world/scenery.h) against the original's: a made-up .bmssd is read (0x195EA4) with made-up models, of which now and
-then one isn't there, and its groups are turned on and off a portion at a time (0x1D4D24, 0x1D4E18); what only one of two groups has is asked for (0x1D9968), and a light's strength set by its name (0x1B7EC0); then a camera looks at what stands in many places
+then one isn't there, and its groups are turned on and off a portion at a time (0x1D4D24, 0x1D4E18), or at once; what only one of two groups has is asked for (0x1D9968), and a light's strength set by its name (0x1B7EC0); then a camera looks at what stands in many places
 (0x1B9958). Its lights come from a made-up .bclgt (0x1B749C), with curves, and take steps (0x57E05C). After each command every model's switches, every place and which are on, in order, are compared. With "real": each of the player's own .bmssd
 is read by ours to its last byte, and two are gone through as above, with one small made-up model for all of their names. Run by the test ledger, which sets MSR_PROGRAM."""
 import os
@@ -102,6 +102,12 @@ def turn(group, on, staying="-"):
     the["answer"] = answer
 
 
+def once(group, on):
+    """All at once, after what still waits."""
+    put(files.SCRATCH + 0x700, name_hash(group))
+    call(0x1D4D24, the["layer"], on, files.SCRATCH + 0x700, 1)
+
+
 def differing(first, second, of_second):
     """What only one of the two groups has. It is appended to a list, with room for all."""
     room = 0x4000
@@ -199,7 +205,7 @@ def read():
     out.append(f"read {len(data)} of {len(data)}: {' '.join(str(len(each)) for each in names_in(data))}, lights{''.join(f' {kind}' for kind in kinds_in(lights))}")
 
 
-files.COMMANDS.update({"read": read, "new": new, "things": begin, "level": level, "turn": turn, "look": look, "differing": differing, "strength": strength, "step": step, "go": go})
+files.COMMANDS.update({"read": read, "new": new, "things": begin, "level": level, "turn": turn, "once": once, "look": look, "differing": differing, "strength": strength, "step": step, "go": go})
 files.show = show
 
 
@@ -401,6 +407,10 @@ def a_run(rng):
             yield "TURN", rng.choice((*names, "sg_none")), int(rng.random() < 0.7)
     its_own = random.Random(data)    # so the rest is drawn as without these
     for of_second in (0, 1):
+        if its_own.random() < 0.6:   # now and then in the middle of another
+            yield "turn", its_own.choice(names), its_own.getrandbits(1)
+        yield "once", its_own.choice((*names, "sg_none")), its_own.getrandbits(1)
+        yield "turn", its_own.choice(names), its_own.getrandbits(1)
         yield "differing", *its_own.choices((*names, "sg_none"), k=2), of_second
         yield "strength", its_own.choice((*lamps, "dark", "rock0")), its_own.choice((0.0, 0.25, 1.0))
     yield ("go",)
