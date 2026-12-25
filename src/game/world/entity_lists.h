@@ -50,6 +50,9 @@ class EntityLists {
     // Everyone's step: the player's, the camera's, the others', the enemies'. Without a player only the main menu has the last two.
     // @ 0x0026DBD4
     void step(float delta, bool with_camera, bool in_main_menu, bool (*cutscene_is_playing)());
+    bool is_a_player(const CEntity& entity) const {      // the first or the second. @ 0x001D8124
+        return &entity == m_first_player.get() || &entity == m_second_player.get();
+    }
     CEntity* camera();                                   // the entity with a camera, or null. @ 0x00144CE8
     float game_time() const { return *m_game_time; }
 
@@ -58,7 +61,9 @@ class EntityLists {
     std::array<List<CEntity*>, 4> m_enemy_groups;   // +0x058, the enemies out of view, of which one group steps at a time
     uint32_t m_enemy_turn = 0;           // +0x0D0, the group that does next
     EntityTable m_idle;                  // +0x0D4, never stepped
-    EntityHandle m_player;               // +0x0FC; nothing ported sets it
+    EntityHandle m_first_player;         // +0x0F0; nothing ported sets these three
+    EntityHandle m_second_player;        // +0x0F4
+    EntityHandle m_player;               // +0x0FC, the one that plays now
     std::vector<CEntity*> m_going;       // +0x194
     std::vector<EntityHandle> m_leaving; // +0x1D4
     std::vector<CEntity*> m_waiting;     // +0x214

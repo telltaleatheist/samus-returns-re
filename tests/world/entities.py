@@ -27,6 +27,7 @@ WAYS, PARTS = range(0x128, 0x1BC, 4), 0x44
 TABLE, ROOM = 0xB4, 0x200                             # a double's vtable, as long as a movement's; room for what is written into one part
 CORRECT, PLACED = files.RETURN + 0x300, files.RETURN + 0x304
 classes, creates, doubles, state = {}, {}, {}, {}
+real_ones = set()                                     # components that are no doubles: each side's own code
 
 
 # --- the original's side -----------------------------------------------------------------------------------------------------
@@ -68,11 +69,15 @@ def on_create(*_):
     """A CComponent in place of the component."""
     at = uc.reg_read(R[1])
     state["creates"] = creates[at]
-    uc.reg_write(R[1], 0x24982C)
+    if creates[at] not in real_ones:
+        uc.reg_write(R[1], 0x24982C)
 
 
 def on_created(*_):
     name = state["creates"]
+    if name in real_ones:
+        doubles[name] = classes[name]["vtable"]
+        return
     if name not in doubles:
         table = files.allocate(TABLE)
         uc.mem_write(table, bytes(uc.mem_read(BASE, 0x78)))
@@ -92,6 +97,10 @@ def class_of(part):
     return next(name for name, own in doubles.items() if own == table)
 
 
+def is_real(part):
+    return any(word(part) == classes[name]["vtable"] for name in real_ones)
+
+
 def part_name(part):
     settings = word(part + 0x28)
     return name_at(settings + 8) if settings else "-"
@@ -100,30 +109,37 @@ def part_name(part):
 def says(what):
     def note(*_):
         part = uc.reg_read(R[0])
-        if word(part) != BASE:     # still being made
+        if word(part) != BASE and not is_real(part):     # the first is still being made
             out.append(f"{what} {class_of(part)} {part_name(part)}")
     return note
 
 
 def on_call(*_):
     part, given = uc.reg_read(R[0]), uc.reg_read(R[1])
-    out.append(f"call {class_of(part)} {part_name(part)} {name_at(given)} {name_at(given + 4)} {byte(given + 0x30)} {bytes_at(given + 8)}")
+    state["silent"] = is_real(part)
+    if not state["silent"]:
+        out.append(f"call {class_of(part)} {part_name(part)} {name_at(given)} {name_at(given + 4)} {byte(given + 0x30)} {bytes_at(given + 8)}")
 
 
 def on_step(*_):
     part, delta = uc.reg_read(R[0]), uc.reg_read(arm.UC_ARM_REG_S0)
+    if is_real(part):
+        return
     out.append(f"step {class_of(part)} {part_name(part)} {delta:08x} {byte(word(GAME) + 0x1858)}")
     if "in_step" in state:             # what this part does in its step, entity_steps.py
         state["in_step"](part, delta)
 
 
 def answers(*_):
-    out.append(f"answer {uc.reg_read(R[0])}")
+    if not state["silent"]:
+        out.append(f"answer {uc.reg_read(R[0])}")
 
 
 def on_function(*_):
     """A function of the component's own, by its record."""
     record, given = uc.reg_read(arm.UC_ARM_REG_IP), uc.reg_read(R[1])
+    if is_real(uc.reg_read(R[0])):
+        return
     out.append(f"function {class_of(uc.reg_read(R[0]))} {name_at(record + 8)} {bytes_at(given)}")
     uc.reg_write(PC, 0x1C60D0)
 
@@ -137,6 +153,11 @@ def on_field(*_):
 
 def return_now(*_):
     uc.reg_write(PC, uc.reg_read(arm.UC_ARM_REG_LR))
+
+
+def place_colliders(*_):
+    if not is_real(uc.reg_read(R[0])):
+        return_now()
 
 
 def correct(*_):
@@ -155,7 +176,7 @@ def at_part(what, way, entity, vector):
     """Where the original does something to a part at hand. Some of these places are passed without the part too."""
     def note(*_):
         part = word(uc.reg_read(entity) + way)
-        if part:
+        if part and not is_real(part):
             out.append(f"{what} {class_of(part)}{hexed(uc.reg_read(vector), 3)}")
     return note
 
@@ -167,7 +188,7 @@ FACED = {0x1D7294: 0x148, 0x1D72E0: 0x19C, 0x1D7344: 0x168, 0x1D7368: 0x170, 0x1
 HOOKS = {0x1A8608: on_create, 0x1A860C: on_created, 0x2499DC: says("take"), 0x24981C: says("start"), 0x2498C4: says("prepare"), 0x249EC0: says("params"),
          0x249974: says("scenario"), 0x2499AC: says("trigger"), 0x2498C0: says("pre"), 0x2499D8: says("begin"), 0x249A0C: says("on"), 0x249824: says("off"),
          0x249A14: on_call, 0x249A58: answers, 0x249AF8: answers, 0x1C60CC: on_function, 0x2499C8: on_step, 0x24999C: says("entered"), 0x2499A8: says("left"), 0x249F40: says("end"), 0x5A4AD8: on_field,
-         CORRECT: correct, PLACED: return_now, 0x1733B0: return_now, 0x14B368: return_now, 0x173384: return_now, 0x163DE0: return_now, 0x1E2360: return_now,
+         CORRECT: correct, PLACED: return_now, 0x1733B0: return_now, 0x14B368: place_colliders, 0x173384: return_now, 0x163DE0: return_now, 0x1E2360: return_now,
          0x1B1A7C: return_now, 0x51C578: return_now, 0x181B78: return_now}   # its sounds loaded, let go, and stopped by its audio part
 HOOKS |= {at: at_part("placed", way, arm.UC_ARM_REG_R4, files.SP) for at, way in PUT.items()}
 HOOKS |= {at: at_part("turned", way, arm.UC_ARM_REG_R6, arm.UC_ARM_REG_R5) for at, way in FACED.items()}
@@ -368,12 +389,17 @@ def kinds_of(lines):
 
 
 def compare(rng, batches, requests, commands, ready):
-    """The same requests on both sides. Gives what ours says, the actor files as ours reads them, and what was asked."""
+    """The same requests on both sides. Gives what ours says, the actor files as ours reads them, and what was asked. A thing whose name is a path is another file."""
     learn()
     read, asked, wanted = [], [], []
     for things in batches:
         files.new()
         actors.animations.clear()
+        others = [(path, data) for path, data in things if "/" in path]
+        things = [thing for thing in things if thing not in others]
+        for path, data in others:
+            files.cartridge[f"rom:/{path}"] = "whole", data
+            read.append(f"file {path} {data.hex()}")
         for name, data in things:
             files.cartridge[f"rom:/actors/{name}.bmsad"] = "whole", data
             read.append(f"actor {name} {data.hex()}")
@@ -391,7 +417,7 @@ def compare(rng, batches, requests, commands, ready):
             wanted += out
     known = [line for name, c in classes.items() for line in (*(f"function {f['name']}" for f in c["functions"]),
                                                              f"class {name} {c['parent']} {int(bool(c['create']))}")]
-    ours, _ = run_ours([*read, *known, "classes", factors(), *asked])
+    ours, _ = run_ours([*read, *(f"real {name}" for name in real_ones), *known, "classes", factors(), *asked])
     for i, (theirs, line) in enumerate(zip(wanted, ours)):
         if theirs != line:
             raise SystemExit(f"line {i}, after {wanted[max(i - 3, 0):i]}:\n  the original: {theirs[:600]}\n  ours:         {line[:600]}")

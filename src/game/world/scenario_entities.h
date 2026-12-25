@@ -27,10 +27,12 @@ class ScenarioEntities {
     CEntity* find(const StringId& name) const;           // among the actors. @ 0x001BB540
 
     using Handles = std::vector<EntityHandle>;
-    std::vector<std::pair<StringId, Handles>> m_groups;  // +0x384, a hash table; nothing ported fills it
+    static constexpr size_t kRoom = 256;                 // of the next three lists each (0x00158908)
+    std::vector<std::pair<StringId, Handles>> m_groups;  // +0x384, a hash table
     Handles m_inside;                                    // +0x0E8
     Handles m_arriving;                                  // +0x128, by the next settle(); nothing ported fills it
     Handles m_leaving;                                   // +0x168
+    Handles m_unlisted;                                  // ours alone: those in it for which m_inside had no room
     Handles m_actors;                                    // +0x514, of the level's list
 
  protected:

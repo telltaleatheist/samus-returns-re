@@ -24,19 +24,19 @@ void ScenarioEntities::add(CEntity* entity) {
     if (!entity) return;
     drop(m_leaving, entity);
     if (entity->group || place_of(m_inside, entity) != m_inside.end()) return;
-    m_inside.emplace_back(entity);
+    (m_inside.size() < kRoom ? m_inside : m_unlisted).emplace_back(entity);   // one more is in play all the same
     entity->enter(this);
 }
 
 void ScenarioEntities::remove(CEntity* entity) {
     if (!entity) return;
-    for (Handles* const list : {&m_inside, &m_leaving, &m_arriving}) drop(*list, entity);
+    for (Handles* const list : {&m_inside, &m_unlisted, &m_leaving, &m_arriving}) drop(*list, entity);
     entity->enter(nullptr);
 }
 
 void ScenarioEntities::remove_later(CEntity& entity) {
     drop(m_arriving, &entity);
-    if (place_of(m_leaving, &entity) == m_leaving.end()) m_leaving.emplace_back(&entity);
+    if (place_of(m_leaving, &entity) == m_leaving.end() && m_leaving.size() < kRoom) m_leaving.emplace_back(&entity);
 }
 
 // What the parts are told may change the lists.

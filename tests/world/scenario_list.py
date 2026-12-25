@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""The scenario object (0x158614) and the actors that a level's list (.bmsld, 0x157910) makes in it, ours (src/game/world/scenario.h) against the
-original's: which actors, of which file, where they stand and which way they face, what each part is told and in which order, and which files the
-scenario keeps. Then some of them are turned on, and the scenario ends.
+"""The scenario object (0x158614) and what a level's list (.bmsld, 0x157910) puts in it, ours (src/game/world/scenario.h) against the original's: the
+points, paths, shapes and cameras; which actors, of which file, where they stand and which way they face, what each part is told and in which order;
+which files the scenario keeps, and its groups. Then some actors and some that aren't of the list are turned on, two groups too, and the scenario ends.
 
 Without an argument: drawn lists of drawn actor files, and damaged ones, which only ours is given. With "real": every level's list in the player's
 dump, with the actor files it names. The original's scenario is its own, with its lists and its walls. The parts are as in entities.py. Run by
@@ -16,10 +16,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import entities  # noqa: E402
 import entity_lists as lists  # noqa: E402
 import entity_steps as steps  # noqa: E402
-from entities import GAME, R, arm, byte, call, files, hexed, name_at, out, put, uc, word  # noqa: E402
+from entities import GAME, R, arm, byte, call, files, hexed, name_at, out, put, text_at, uc, word  # noqa: E402
 from unicorn import UcError  # noqa: E402
 
 LISTS = 19
+ACTORS, GROUPS = (b"door", b"door_1", b"x", b"y", b"z", b"nobody"), (b"one", b"two", b"three")     # few, so that names come twice
 state = entities.state
 for at, way in {0x1ACA48: "placed", 0x1ACA54: "turned"}.items():     # the model's part is told where it stands
     uc.hook_add(entities.UC_HOOK_CODE, entities.at_part(way, 0x160, arm.UC_ARM_REG_R6, R[1]), begin=at, end=at)
@@ -52,6 +53,57 @@ def without_end(function, *arguments):
         raise SystemExit(f"the original stopped at 0x{uc.reg_read(files.PC):08X}: {error}") from None
 
 
+# A shape's vtable: its kind, and how many words it has after its place.
+KINDS = {0x6E7530: (1, 4), 0x6E74E0: (2, 3), 0x6E74B8: (4, 4), 0x6E7508: (8, 4), 0x6E7610: (0x10, 0), 0x6E7558: (0x20, 0), 0x6E7490: (0x40, 10)}
+
+
+def rows(at, size):
+    return range(word(at), word(at) + size * word(at + 4), size)
+
+
+def bits(*values):
+    return "".join(f" {value:x}" for value in values)
+
+
+def words(at, count):
+    return [word(at + 4 * i) for i in range(count)]
+
+
+def shape(at):
+    kind, more = KINDS[word(at)]
+    yield "shape" + bits(kind, *words(at + 4, 16 + more))
+    if kind == 0x10:
+        yield "polygons" + bits(*words(at + 0x5C, 4), byte(at + 0x6C), byte(at + 0x70), byte(at + 0x8C))
+        for polygon in rows(at + 0x44, 0x30):
+            yield "polygon" + bits(word(polygon + 0x18), byte(polygon + 0x1C), byte(polygon + 0x1D), *words(polygon + 0x20, 4),
+                                   *(each for corner in rows(polygon, 0xC) for each in words(corner, 3)))
+        yield "nodes" + bits(*(each for node in rows(at + 0x74, 0x14) for each in words(node, 5)))
+
+
+def chain(at, link):
+    """From the last that came to the first."""
+    node = word(at)
+    while node:
+        yield node
+        node = word(node + link)
+
+
+def kept_by_name(at):
+    """What the scenario keeps of the list besides the actors."""
+    def said(text):
+        return text_at(word(text)) or "-"
+    for node in chain(at + 0xBC + 0x1C, 0x1C):
+        out.append(f"point {said(node)}{hexed(word(node + 0x14) + 0x14, 6)}")
+    for node in chain(at + 0x28 + 0x1C, 0x1C):
+        out.append(f"path {said(node)}" + "".join(" |" + "".join(hexed(place + 4, 3) for place in rows(line + 4, 0x10)) for line in rows(word(node + 0x14) + 0x18, 0x38)))
+    for node in chain(at + 0x2E8 + 0x28, 0xC):
+        out.append(f"named {name_at(node)}")
+        out.extend(shape(word(node + 4)))
+    for node in chain(at + 0x90 + 0x1C, 0x1C):
+        its = word(node + 0x14)
+        out.append(f"camera {said(its + 8)} {said(its + 0x1C)} {byte(its + 0x30)}{hexed(its + 0x34, 10)}")
+
+
 def read(data, *_):
     files.cartridge["rom:/list.bmsld"] = "whole", bytes.fromhex(data)
     at = steps.scene["at"]
@@ -66,6 +118,9 @@ def read(data, *_):
         state["entity"] = actor
         entities.show()
         out.append(f"actor {byte(actor + 0xE9)} {byte(actor + 0xF8)} {byte(actor + 0x108)}")
+    kept_by_name(at)
+    for node in reversed(list(chain(at + 0x374 + 0x28, 0x20))):
+        out.append(f"group {name_at(node)}" + "".join(f" {lists.index(word(word(handle) + 8))}" for handle in rows(node + 4, 4)))
 
 
 def end():
@@ -78,7 +133,12 @@ def end():
     lists.show()
 
 
-COMMANDS = steps.COMMANDS | {"scenario": scenario, "list": read, "end": end}
+def player(which, slot):
+    """The first player of the game, or the second."""
+    put(word(GAME) + int(slot, 16), steps.handle(lists.entities_made[int(which)]))
+
+
+COMMANDS = steps.COMMANDS | {"scenario": scenario, "list": read, "end": end, "first": player}
 
 
 # --- drawn lists -----------------------------------------------------------------------------------------------------------------
@@ -127,17 +187,15 @@ class Draw(entities.Draw):
     def one(self, names):
         name, turns = self.rng.choice(names), self.rng.choice((90, 360, 4000))
         angles = struct.pack("<f", self.rng.choice((180.0, -180.0, 90.0, float("inf"), float("nan")))) + self.floats(2, turns) if self.rng.random() < 0.2 else self.floats(3, turns)
-        return self.rng.choice((b"door", b"door_1", b"x")) + b"\0" + name.encode() + b"\0" + self.floats(3, 9000) + angles + self.counted(lambda: self.told(name), 4)
-
-    def groups(self):                    # of actions, of which the scenario knows nothing
-        return bytes(4)
+        return self.rng.choice(ACTORS[:-1]) + b"\0" + name.encode() + b"\0" + self.floats(3, 9000) + angles + self.counted(lambda: self.told(name), 4)
 
     def list(self, names):
-        shapes = [self.counted(self.shape, 4) for _ in range(2)]
+        rng, shapes = self.rng, [self.counted(self.shape, 4) for _ in range(2)]
         return b"MSLD\1\0\x14\0" + self.floats(4, 9000) + self.counted(lambda: self.text() + self.floats(6, 400)) + self.counted(
             lambda: self.text() + self.counted(lambda: self.counted(lambda: self.floats(3, 900)))) + b"".join(shapes) + self.counted(
             lambda: self.text() + self.floats(7, 90) + self.number("b") + self.floats(3, 90) + self.text()) + b"".join(
-            self.counted(lambda: self.one(names), self.rng.choice((0, 1, 3))) for _ in range(LISTS)) + bytes(4)
+            self.counted(lambda: self.one(names), rng.choice((0, 1, 3))) for _ in range(LISTS)) + self.counted(
+            lambda: rng.choice(GROUPS) + b"\0" + self.counted(lambda: rng.choice(ACTORS) + b"\0", 9), 6)
 
 
 given = {}      # by the first actor file of a batch, which list goes with it
@@ -160,7 +218,7 @@ def of_the_dump():
             for path_hash, start, end in packs.read_pack(pack):
                 if pack[start:start + 4] == b"MSAD":
                     by_path.setdefault(path_hash, pack[start:end])
-                elif pack[start:start + 4] == b"MSLD":
+                elif pack[start:start + 4] == b"MSLD" and pack[start:end] not in levels:     # two levels have the same, an empty one
                     levels.append(pack[start:end])
     for data in levels:
         words = sorted({word.decode() for word in data.split(b"\0") if word.isalnum() or b"_" in word and word.isascii()})
@@ -175,9 +233,19 @@ def requests(rng, things):
     yield ("scenario",)
     names = [name for name, _ in things]
     yield "list", given[names[0] if names else ""].hex(), *names
+    groups = [line.split(" ")[1] for line in out if line.startswith("group ")]
     actors = [str(i) for i in range(len(lists.entities_made))]
     for which in rng.sample(actors, min(len(actors), 5)):
         yield "act", "scenario_add", which, "0"
+    for i, (name, _) in enumerate(things[:4]):     # not of the list; one is a player
+        yield "new", name, "2", f"stranger{i}"
+        yield "act", "scenario_add", str(len(actors) + i), "0"
+        if i in (1, 2):
+            yield "first", str(len(actors) + i), ("0xf0", "0xf4")[i - 1]
+    if rng.random() < 0.5 and len(things) > 4:
+        yield "act", "delete_later", str(len(actors)), "0"
+    for name in groups[:2]:
+        yield "turn_group", name, "1"
     yield ("end",)
 
 

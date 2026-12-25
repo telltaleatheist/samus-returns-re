@@ -61,10 +61,11 @@ The game object holds them; ours are `EntityLists`, its `m_entities`, which it o
 | +0x018 | those that take steps, each with the name it had when it was added |
 | +0x034 | who steps the enemies: a list of them at +0x3C, four more at +0x58. They are in the one above too, but their +0xE9 keeps them out of its step |
 | +0x0D4 | those whose actor file says so (its +0xE4): never stepped, but for one step of 0 seconds for the model part when they come |
-| +0x0FC | the player, as a handle |
+| +0x0F0, +0x0F4 | the first and the second player, as handles |
+| +0x0FC | the one that plays now, as a handle |
 | +0x194 | those to be deleted (0x18002C) |
 | +0x1D4 | those that leave, as handles |
-| +0x214 | those that come |
+| +0x214 | those that come. This and the one at +0x194 have room for 512 (0x10E024, 0x10E114), which ours don't count: a level has 453 at most |
 | +0x318 | the scenario, which has lists of its own (below) |
 | +0x410 | the entity with a camera, as a handle. When it is null, 0x144CE8 looks in the first list, then among those that come, and takes the last that has a camera part |
 
@@ -113,7 +114,7 @@ in play only then. Going in or out (0x1B9D10) each part is told: +0x48 when it l
 |---|---|
 | +0x070 | the queue of changes, with the next at +0x88 |
 | +0x08C | the queue is empty: another group can be asked for |
-| +0x0E8 | those of the scenario |
+| +0x0E8 | those of the scenario, 256 at most ([scenario.md](scenario.md)) |
 | +0x128 | those that come at the next settling (0x140630); who puts them there: not checked |
 | +0x168 | those that go then (0x19D528, 0x1581D0) |
 | +0x384 | the groups: a name, and handles |
@@ -165,7 +166,7 @@ At 0x6CBB28. Ours has those that ported code calls: +0x14 to +0x30, +0x44, +0x48
 
 ## Not ported yet
 
-- **Who fills them:** nothing ported makes the scenario's groups, or says who the player is. Its actors are made ([scenario.md](scenario.md)).
+- **Who fills them:** nothing ported says who the player is. The scenario's actors and groups are made of its list ([scenario.md](scenario.md)); nothing turns a group on yet.
 - **Left out of the step:** the kept player's timers (0x254300), the player exchanged for another (0x1E12AC), where the ears are (0x1B2090), entities without an actor file dropped when
   the byte +0x139C asks for it (0x26E0E8), and whether a sleeping entity without a model is in view (0x1BE718, 1,256 bytes): it wakes at once.
 - **Left out of deleting one:** the objects at `*0x76F228` and `*0x76F320` forget it (0x180B24, 0x162928), its sounds stop (0x19B834), and the store at `*0x76F270` keeps some for later instead

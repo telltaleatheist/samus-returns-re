@@ -133,7 +133,7 @@ What to know about two shapes (`src/game/collision/shape_tests.cpp`):
 - A line shorter than 0.001 both ways touches nothing.
 - **With polygons** (`src/game/collision/polygon_tests.cpp`) each edge is tested as a line, in the order of the tree or of the lists, and every contact says which edge it is with. Its first
   direction is the edge's left and its second the other shape's, as above. For a line against polygons that holds only with a tree; without one they are the other way round.
-- An edge that is wholly inside a circle is told of as inside it. If no edge is touched and the polygons are solid (+0x8C, which no file sets), the other's middle is looked for inside them
+- An edge that is wholly inside a circle is told of as inside it. If no edge is touched and the polygons are solid (+0x8C, set for the shapes of a level's list only, 0x167658), the other's middle is looked for inside them
   (0x213240): a line goes from it up and to the right for 100,000 each way, and the nearest edge it crosses says by its side whether the point is inside. A corner within 0.001 counts too. The
   contact then has no edge and no directions, though it claims to have them.
 - **Two polygon shapes** are tested edge by edge without the tree (0x208FB8). Then, solid or not, whether the first corner of one is inside the other, even if edges cross and enough is known.

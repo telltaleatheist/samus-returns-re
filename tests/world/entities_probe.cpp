@@ -12,6 +12,7 @@
 #include <utility>
 #include <vector>
 
+#include "game/engine/game_clock.h"
 #include "game/file/pack_manager.h"
 #include "game/lua/script_garbage.h"
 #include "game/reflection/class_table.h"
@@ -19,9 +20,12 @@
 #include "game/tunables/samus_tunables.h"
 #include "game/world/actor_class_parts.h"
 #include "game/world/actor_classes.h"
+#include "game/world/collision_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/level_shapes.h"
 #include "game/world/scenario.h"
+#include "../collision/say_shapes.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -51,7 +55,8 @@ std::unique_ptr<Scenario> scenario;           // of entity_steps.py and scenario
 const ScenarioEntities* the_scenario = nullptr;   // the same, also as it ends
 std::vector<CEntity*> every;                  // null once deleted
 std::vector<EntityHandle> handles;            // of the same
-bool quiet = false;
+std::unique_ptr<LevelShapes> level_shapes;    // with real colliders only
+bool real_collision = false, quiet = false;
 std::map<const CComponent*, std::vector<std::string>> plans;   // what a part does in its next steps
 void act(const std::string& what);
 
@@ -224,6 +229,31 @@ void show(const EntityLists& lists) {
     if (scenario) show_scenario(lists);
 }
 
+void show_kept_by_name() {
+    const auto say = [](const Vector3& v) { std::printf(" %08x %08x %08x", bits(v.x), bits(v.y), bits(v.z)); };
+    const auto name = [](const StringId& of) { return of.c_str()[0] ? of.c_str() : "-"; };
+    for (const LevelPoint& point : scenario->m_points) std::printf("point %s", name(point.name)), say(point.at), say(point.angles), std::printf("\n");
+    for (const LevelPath& path : scenario->m_paths) {
+        std::printf("path %s", name(path.name));
+        for (const auto& path_line : path.lines) {
+            std::printf(" |");
+            for (const Vector3& at : path_line) say(at);
+        }
+        std::printf("\n");
+    }
+    for (const LevelShape& one : scenario->m_shapes) {
+        said_shapes::said.clear();
+        said_shapes::say_shape(one.shape.get());
+        std::printf("named %s\n%s", one.name.c_str(), said_shapes::said.c_str());
+    }
+    for (const LogicCamera& camera : scenario->m_cameras) {
+        std::printf("camera %s %s %d", name(camera.name), name(camera.controller), camera.is_static);
+        say(camera.position), say(camera.direction);
+        for (const float number : {camera.fov_x, camera.min_extra_z_distance, camera.max_extra_z_distance, camera.default_interpolation}) std::printf(" %08x", bits(number));
+        std::printf("\n");
+    }
+}
+
 // What a part does in its step, or the test between two.
 void act(const std::string& what) {
     std::istringstream words(what);
@@ -284,6 +314,12 @@ int main() {
             if (!actor->read(data)) return 3;
             actor->name = StringId(name.c_str());   // as ActorClasses::use leaves it
             actor->users = 1;
+        } else if (what == "file") {
+            words >> more;
+            rom.files[name] = from_hex(more);
+        } else if (what == "real") {       // level.py: no double for it
+            if (name != CCollisionComponent::s_class.name) return 4;
+            real_collision = true;
         } else if (what == "function") {   // of the class that comes next
             known[static_cast<size_t>(doubles)].functions.push_back(static_cast<int>(functions.size()));
             functions.push_back(name);
@@ -301,9 +337,10 @@ int main() {
             files = file::start_files(&rom, &save);
             classes = std::make_unique<ActorClasses>(files->devices);   // read as long as the doubles aren't known, which have no settings' classes
             for (const auto& [name_of, actor] : actors) classes->load(StringId(name_of.c_str()), ("actors/" + name_of + ".bmsad").c_str());
+            if (real_collision) CCollisionComponent::s_class.build(), table.add(&CCollisionComponent::s_class);
             for (int i = 0; i < doubles; ++i) {
-                records[static_cast<size_t>(i)].build();
-                table.add(&records[static_cast<size_t>(i)]);
+                records[static_cast<size_t>(i)].build();        // of the real one's too, for the doubles that derive from it
+                if (!real_collision || known[static_cast<size_t>(i)].name != CCollisionComponent::s_class.name) table.add(&records[static_cast<size_t>(i)]);
             }
         } else if (what == "factors") {
             auto& t = CTunableAbilityPhaseDisplacement::s_tunable;
@@ -358,6 +395,7 @@ int main() {
             static ScenarioEntities some(lists);
             entity->group = name == "1" ? &some : nullptr;
         } else if (what == "scenario") {   // entity_steps.py from here on
+            if (real_collision) level_shapes = std::make_unique<LevelShapes>(), g_level_shapes = level_shapes.get(), g_step_count = 0;
             scenario = std::make_unique<Scenario>(lists, StringId("level"), StringId("scenario"));
             the_scenario = lists.m_scenario = scenario.get();
             game_time = 0;
@@ -366,7 +404,7 @@ int main() {
             const std::unique_ptr<uint8_t[]> exact(new uint8_t[data.size()]);   // a sanitizer sees a read past it
             std::copy(data.begin(), data.end(), exact.get());
             while (words >> more) classes->find(StringId(more.c_str()))->users = 1;
-            std::printf("read %d\n", scenario->read_actors({exact.get(), data.size()}, *classes));
+            std::printf("read %d\n", scenario->read_list({exact.get(), data.size()}, *classes));
             for (const float number : scenario->m318) std::printf(" %08x", bits(number));
             for (const CCharClass* const one : scenario->m_classes) std::printf(" %s:%d", one->name.c_str(), one->users);
             std::printf("\n");
@@ -376,12 +414,21 @@ int main() {
                 show(*handle.get());
                 std::printf("actor %d %d %d\n", handle.get()->steps_with_enemies, handle.get()->was_placed, handle.get()->was_turned);
             }
+            show_kept_by_name();
+            for (const auto& [group, members] : scenario->m_groups) {
+                std::printf("group %s", group.c_str());
+                for (const EntityHandle& handle : members) std::printf(" %d", place_of(handle.get()));
+                std::printf("\n");
+            }
+        } else if (what == "first") {      // the game's first player, or the second
+            words >> more;
+            (more == "0xf0" ? lists.m_first_player : lists.m_second_player) = every[static_cast<size_t>(std::stoi(name))];
         } else if (what == "damaged") {
             quiet = true;
             const std::vector<uint8_t> data = from_hex(name);
             const std::unique_ptr<uint8_t[]> exact(new uint8_t[data.size()]);
             std::copy(data.begin(), data.end(), exact.get());
-            const bool read = Scenario(lists, StringId("level"), StringId("scenario")).read_actors({exact.get(), data.size()}, *classes);
+            const bool read = Scenario(lists, StringId("level"), StringId("scenario")).read_list({exact.get(), data.size()}, *classes);
             lists.settle();
             quiet = false;
             std::printf("damaged %d\n", read);
@@ -433,8 +480,20 @@ int main() {
             const Vector3 numbers = read_vector(words);
             cutscene = name[2] == '1';
             game_time = numbers.y;
+            ++g_step_count;
             lists.step(numbers.x, name[0] == '1', name[1] == '1', [] { return cutscene; });
             show(lists);
+        } else if (what == "space") {      // level.py: what stands in the level's space
+            const Space& space = level_shapes->m_space;
+            std::printf("space %zu %u", space.m_colliders.size(), space.m_in_tree.size());
+            for (const ColliderGroup& group : space.m_groups) std::printf(" %u", group.m_colliders.size());
+            std::printf("\n");
+            for (const Collider* const one : space.m_colliders) {
+                std::printf("collider %s %x %d %d", one->m_name.c_str(), one->m_layers, one->m_in_tree, one->m_bounds_are_old);
+                for (const auto& row : one->m_place.rows)
+                    for (const float number : row) std::printf(" %08x", bits(number));
+                std::printf("\n");
+            }
         } else if (what == "turn") {
             entity->turn(name == "1");
             show(*entity);

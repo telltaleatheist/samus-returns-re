@@ -2,10 +2,12 @@
 
 #include <cstdio>
 #include <cstring>
+#include <utility>
 
 #include "crt/arm_float.h"
 #include "game/collision/shape.h"
 #include "game/data/file_reader.h"
+#include "game/lua/script_garbage.h"
 #include "game/math/angles.h"
 #include "game/world/actor_classes.h"
 #include "game/world/entity_lists.h"
@@ -26,18 +28,12 @@ template <class Pass> void counted(data::FileReader& from, Pass pass) {
     for (int32_t i = 0; i < count && from.good(); ++i) pass();
 }
 
-// The points, the paths, two lists of shapes and one more, which come before the actors. Read and not kept.
-void pass_over_the_rest(data::FileReader& from) {
-    counted(from, [&] { from.text(), from.skip(6 * sizeof(float)); });
-    counted(from, [&] {
-        from.text();
-        counted(from, [&] { counted(from, [&] { from.skip(3 * sizeof(float)); }); });
-    });
-    for (int i = 0; i < 2; ++i) counted(from, [&] {
-            from.text();
-            if (!read_shape(from)) from.spoil();
-        });
-    counted(from, [&] { from.text(), from.skip(7 * sizeof(float) + 1 + 3 * sizeof(float)), from.text(); });
+float radians(float degrees) { return crt::canonical(degrees * 0x1.1df46cp-6f); }
+Vector3 radians(const Vector3& degrees) { return {radians(degrees.x), radians(degrees.y), radians(degrees.z)}; }
+
+// One of a name that is there already is dropped.
+template <class T> void keep(ByName<T>& all, T one) {
+    if (!find(all, one.name)) all.push_front(std::move(one));
 }
 
 // Each value has its letter before it, as a number. Of another letter nothing is read.
@@ -69,8 +65,7 @@ void read_argument(data::FileReader& from, MemoryStream& to) {
 
 // Unlike put_at and face it tells only the model's part, and that one the angles as they are in the file.
 void stand(CEntity& actor, const Vector3& at, const Vector3& degrees) {
-    const auto radians = [](float angle) { return crt::canonical(angle * 0x1.1df46cp-6f); };
-    const Vector3 angles{radians(degrees.x), radians(degrees.y), radians(degrees.z)};
+    const Vector3 angles = radians(degrees);
     actor.place.put_at(at);
     actor.was_placed = true;
     actor.place.take_angles(within_half_turn(angles));
@@ -80,28 +75,84 @@ void stand(CEntity& actor, const Vector3& at, const Vector3& degrees) {
 
 }  // namespace
 
-// Left out: what is in it without being of its list is deleted too, but for the player (0x00158234).
+// What came into it from elsewhere is deleted too, but for the players.
 Scenario::~Scenario() {
-    const Handles inside = m_inside;
+    const auto delete_foreign = [this](CEntity& entity) {
+        if (!entity.is_going && entity.listed_by != this && !m_lists->is_a_player(entity)) m_lists->delete_later(entity);
+    };
+    const Handles inside = m_inside, unlisted = m_unlisted, arriving = m_arriving;
     for (const EntityHandle& handle : inside)
+        if (CEntity* const entity = handle.get()) entity->enter(nullptr), delete_foreign(*entity);
+    // FIX (A): the original forgets these, which then say that they are in a scenario that is gone.
+    for (const EntityHandle& handle : unlisted)
         if (CEntity* const entity = handle.get()) entity->enter(nullptr);
+    for (const EntityHandle& handle : arriving)
+        if (CEntity* const entity = handle.get()) delete_foreign(*entity);
     for (const EntityHandle& handle : m_actors)
         if (CEntity* const actor = handle.get()) m_lists->delete_later(*actor);
     if (m_lists->m_scenario == this) m_lists->m_scenario = nullptr;
 }
 
-// Left out: it stops between two actors when the game is being quit (+0x1378 of the game object).
-bool Scenario::read_actors(data::Bytes file, ActorClasses& classes) {
+// Left out: it stops before the shapes, after a camera and between two actors when the game is being quit (+0x1378 of the game object).
+bool Scenario::read_list(data::Bytes file, ActorClasses& classes) {
     data::FileReader from(file);
     from.skip(8);
     for (float& number : m318) number = from.take<float>();
-    pass_over_the_rest(from);
+    read_named(from);
     for (int list = 0; list < kActorLists; ++list)
         counted(from, [&] {
             CEntity* const actor = read_actor(from, classes);
             if (actor && (list == 5 || list == 6 || list == 8)) actor->steps_with_enemies = true;
         });
+    read_groups(from);
+    collect_script_garbage();
     return from.good();
+}
+
+void Scenario::read_named(data::FileReader& from) {
+    counted(from, [&] {
+        const StringId name(from.text());
+        const Vector3 at = vector(from), degrees = vector(from);
+        if (from.good()) keep(m_points, LevelPoint{name, at, within_half_turn(radians(degrees))});
+    });
+    counted(from, [&] {
+        LevelPath path{StringId(from.text()), {}};
+        counted(from, [&] {
+            auto& line = path.lines.emplace_back();
+            counted(from, [&] { line.push_back(vector(from)); });
+        });
+        if (from.good()) keep(m_paths, std::move(path));
+    });
+    for (int i = 0; i < 2; ++i) counted(from, [&] {
+            LevelShape one{StringId(from.text()), read_shape(from)};
+            if (!one.shape) from.spoil();                // FIX (A): the original reads through null
+            if (!from.good()) return;
+            if (one.shape->kind() == ShapeKind::kPolygons) static_cast<PolygonsShape&>(*one.shape).m_solid = true;
+            m_shapes.push_front(std::move(one));         // unlike the others also when the name is there
+        });
+    counted(from, [&] {
+        LogicCamera camera;
+        camera.name = StringId(from.text());
+        camera.position = vector(from), camera.direction = vector(from);
+        camera.fov_x = from.take<float>();
+        camera.is_static = from.flag();
+        camera.min_extra_z_distance = from.take<float>(), camera.max_extra_z_distance = from.take<float>();
+        camera.default_interpolation = from.take<float>();
+        camera.controller = StringId(from.text());
+        if (from.good()) keep(m_cameras, std::move(camera));
+    });
+}
+
+// A name that none of its actors has is passed over. A group takes the place of one with its name.
+void Scenario::read_groups(data::FileReader& from) {
+    counted(from, [&] {
+        const StringId name(from.text());
+        std::erase_if(m_groups, [&](const auto& each) { return each.first == name; });
+        Handles& group = m_groups.emplace_back(name, Handles()).second;
+        counted(from, [&] {
+            if (CEntity* const actor = find(StringId(from.text()))) group.emplace_back(actor);
+        });
+    });
 }
 
 CEntity* Scenario::read_actor(data::FileReader& from, ActorClasses& classes) {
@@ -115,7 +166,8 @@ CEntity* Scenario::read_actor(data::FileReader& from, ActorClasses& classes) {
     if (!actor) std::fprintf(stderr, "An actor of the level isn't made, as its file can't be read: %s of %s\n", name, file);
     if (actor) {
         stand(*actor, at, degrees);
-        m_actors.emplace_back(actor);                    // 0x001BB3A8, which also notes at the actor's +0xF0 whose it is
+        m_actors.emplace_back(actor);                    // 0x001BB3A8
+        actor->listed_by = this;
     }
     counted(from, [&] {
         FunctionCall call;

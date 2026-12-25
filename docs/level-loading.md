@@ -54,7 +54,7 @@ the classes named. Branches that the title never takes are in the sizes unless a
 | 8 | `.bmsev`, `.bmses`, `.bmsem` | the surroundings: how each place looks, its sounds, its music | 0x14B4CC: 0x1644F4, 0x1657E0, 0x164B60 | 9.4 | the first two. `.bmsev` is ported (docs/graphics.md) |
 | 9 | `.bmssa` | the sub-areas: their setups, each with the names of its groups and packs | 0x1465BC, 0x15F054, 0x146058 | 0: ported ([sub-areas.md](sub-areas.md)) | yes |
 | 10 | `.bmsnd` | sounds that stand in places, as entities with a sound part | 0x157940, 0x168444 | about 9 | yes |
-| 11 | `.bmsld` | **the actors**, and the groups they are in | 0x157910, 0x1668C8, 0x18A560 | the actors are ported ([scenario.md](scenario.md)); the groups and the rest are left | yes |
+| 11 | `.bmsld` | **the actors**, and the groups they are in | 0x157910, 0x1668C8, 0x18A560 | ported ([scenario.md](scenario.md)) | yes |
 | 12 | `.bmsbk` | blocks that can be broken. INGAME only | 0x14B6DC | 34.5 | no |
 | 13 | `.bmsnav` | where creatures can walk and fly; an object of 0x1304 bytes at `*0x76F238` | 0x157320, 0x16EE2C | 7.6 | no |
 
@@ -80,7 +80,7 @@ calls `Scenario.ActivateDefaultCamera`. Most of it runs only with a player, so l
 
 ## 2. From the actors' list to something in play
 
-1. **`.bmsld`** (0x1668C8, 7,036 bytes) starts with an 8-byte head and five counted lists of paths, points and shapes, which the title's room has empty ([scenario.md](scenario.md)). Then come
+1. **`.bmsld`** (0x1668C8, 7,036 bytes) starts with an 8-byte head and five counted lists of points, paths, shapes (two) and cameras, which the title's room has empty ([scenario.md](scenario.md)). Then come
    19 counted lists of actors, all of one format, each actor read by 0x18A560; the title uses one of them. An actor has
    a name, an actor file's name, a place and turn (six floats), and what this one actor's parts are told.
    Last come the groups: a name, a count and that many actors' names (0x19CEB0 makes one).
@@ -163,7 +163,7 @@ The room's script calls four script functions of the game that ours only has the
 | c | the entity and its parts made and told (0x1A8290) | 0: ported ([entities.md](entities.md)) |
 | d | placed, named, in the lists, found, groups turned on, stepped (0x1789EC, 0x26DBD4) | 0: ported ([entities.md](entities.md)); from one group to another (0x1795A4, 0x1798B4) is left, 1.5 |
 | e | the scenario object (0x158614) | what ported code needs: ported ([scenario.md](scenario.md)) |
-| f | the actors' list (0x1668C8) | the actors are ported ([scenario.md](scenario.md)); the groups and the rest are left |
+| f | the actors' list (0x1668C8) | ported ([scenario.md](scenario.md)) |
 | g | 0x116450, 0x130790 and 0x12F9F0 themselves, with the packs' two (0x132EF8, 0x1335C0); all else behind hooks that report | 12.4 |
 | h | the model part: its loading and its step (0x3AB2AC, 0x3AB674, 0x3AAE4C) | 12.7 |
 | i | the sub-areas' file (0x1465BC) | 13.0 |

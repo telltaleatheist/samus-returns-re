@@ -147,7 +147,7 @@ class PolygonsShape : public Shape {                 // @ 0x001D1E60
     bool m_has_nodes = false;                        // +0x70
     // The tree of all edges. A thing is an edge: its polygon's number times 0x10000, and that of the corner it begins at.
     List<BoxNode> m_nodes;                           // +0x74
-    bool m_solid = false;                            // +0x8C, whether what is inside touches them too. No file says so
+    bool m_solid = false;                            // +0x8C, whether what is inside touches them too: those of a level's list (0x00167658)
 
  private:
     void read_polygons(data::FileReader& file);      // @ 0x00545020

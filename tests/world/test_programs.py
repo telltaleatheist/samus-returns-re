@@ -22,6 +22,7 @@ LIST = dict(target="entities_probe", script="tests/world/scenario_list.py")
 LIST_FILES = [*STEP_FILES, "tests/world/entity_steps.py"]
 program("scenario_list", **LIST, needs=["MSR_CODE_BIN"], files=LIST_FILES)
 program("scenario_list_real", **LIST, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=LIST_FILES)
+program("level_real", target="entities_probe", script="tests/world/level.py", needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*LIST_FILES, "tests/world/scenario_list.py"])
 program("entities_real", **ENTITIES, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=ENTITY_FILES)
 
 program("shared_animations", target="shared_animations_probe", script="tests/world/shared_animations.py", needs=["MSR_CODE_BIN"],

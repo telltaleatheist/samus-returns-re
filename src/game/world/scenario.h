@@ -1,10 +1,16 @@
-// The level that is loaded: which, the actors that its list puts in it, and what of them is turned on. docs/scenario.md.
+// The level that is loaded: which, what its list puts in it, and what of that is turned on. docs/scenario.md.
 #pragma once
+#include <algorithm>
 #include <cstdint>
+#include <deque>
+#include <memory>
+#include <vector>
 
 #include "game/base/list.h"
 #include "game/base/string_id.h"
+#include "game/collision/shape.h"
 #include "game/data/pack_files.h"
+#include "game/math/vector3.h"
 #include "game/world/scenario_entities.h"
 
 namespace msr::data {
@@ -15,6 +21,39 @@ namespace msr::game {
 
 class ActorClasses;
 
+// What a level's list names besides its actors, for scripts and components to ask for.
+struct LevelPoint {
+    StringId name;                       // +0x00, a text of its own in the original, as in the next two
+    Vector3 at{0, 0, 0};                 // +0x14
+    Vector3 angles{0, 0, 0};             // +0x20, in radians, each within half a turn
+};
+struct LevelPath {                       // vtable 0x006CBC00, @ 0x0017F8D0
+    StringId name;                       // +0x04
+    std::vector<std::vector<Vector3>> lines;   // +0x18
+};
+struct LevelShape {
+    StringId name;                       // +0x00
+    std::unique_ptr<Shape> shape;        // +0x04
+};
+// CLogicCamera, 0x5C bytes, vtable 0x006CC648, record 0x00799590; the names are its fields' (0x002733DC). It isn't in the class table yet.
+struct LogicCamera {                     // @ 0x00180AA8, 0x00180A34
+    StringId name;                       // +0x08
+    StringId controller;                 // +0x1C
+    bool is_static = false;              // +0x30
+    Vector3 position{0, 0, 0};           // +0x34
+    Vector3 direction{0, 0, 0};          // +0x40
+    float fov_x = 45.0f;                 // +0x4C
+    float min_extra_z_distance = 0;      // +0x50
+    float max_extra_z_distance = 0;      // +0x54
+    float default_interpolation = -1.0f; // +0x58
+};
+// The last one that came is the first.
+template <class T> using ByName = std::deque<T>;
+template <class T> const T* find(const ByName<T>& all, const StringId& name) {
+    const auto found = std::ranges::find(all, name, &T::name);
+    return found == all.end() ? nullptr : &*found;
+}
+
 // Only what ported code needs of the original's CScenario, 0x54C bytes. Its walls and its camera's shapes: level_shapes.h.
 class Scenario : public ScenarioEntities {
  public:
@@ -22,16 +61,22 @@ class Scenario : public ScenarioEntities {
     // Everything is taken out of it, and its actors are deleted when the lists are settled, which outlive it. @ 0x0059E5BC, 0x00158234, 0x00158518
     ~Scenario();
 
-    // Makes the actors of the level's list (.bmsld). FIX (A): false for a damaged file, of which the actors before the damage stay.
+    // Reads the level's list (.bmsld) and makes its actors. FIX (A): false for a damaged file, of which what comes before the damage stays.
     // @ 0x001668C8, but for what docs/scenario.md says
-    bool read_actors(data::Bytes file, ActorClasses& classes);
+    bool read_list(data::Bytes file, ActorClasses& classes);
 
     StringId m_level;                    // +0x008
     StringId m_name;                     // +0x00C
+    ByName<LevelPath> m_paths;           // +0x028
+    ByName<LogicCamera> m_cameras;       // +0x090
+    ByName<LevelPoint> m_points;         // +0x0BC
+    ByName<LevelShape> m_shapes;         // +0x2E8
     float m318[4]{};                     // +0x318, of the list; what for: not known
     List<CCharClass*> m_classes;         // +0x52C, the actor files that its actors use
 
  private:
+    void read_named(data::FileReader& from);                              // what comes before the actors
+    void read_groups(data::FileReader& from);                             // @ 0x00168078, 0x0019CEB0
     CEntity* read_actor(data::FileReader& from, ActorClasses& classes);   // null for a file that isn't there. @ 0x0018A560, with 0x001AC918
     CCharClass* use(const StringId& name, ActorClasses& classes);         // counted as used once by the scenario. @ 0x001BB5E0
 };
