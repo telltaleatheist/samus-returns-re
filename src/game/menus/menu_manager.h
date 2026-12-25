@@ -52,6 +52,9 @@ class MenuManager {
     // The focus. `backwards` is told to the widget. One that can't have the focus takes it from the last all the same.
     void set_focus(CDisplayObject* widget, bool backwards);   // @ 0x00169A98
     void focus_next();                                     // the next on the list that can have it, round the end. @ 0x0014F4E4
+    void focus_previous();                                 // @ 0x0014EB88
+    // The nearest that way, or with none there, the one farthest back the other way. @ 0x0014F09C, with 0x00169EB0
+    void focus_towards(const Vector2& direction);
     void set_focus_root(CDisplayObject* root);             // null: every widget can have the focus. @ 0x00449D70
     bool can_have_focus(CDisplayObject* widget) const;     // @ 0x00169C70
     void set_touched(CDisplayObject* widget, bool tell);   // @ 0x00169EDC
@@ -81,7 +84,8 @@ class MenuManager {
     FocusList m_focus_list;                                // +0x230
     ObjectRef m_focus;                                     // +0x270, the widget that has it
     ObjectRef m_focus_root;                                // +0x274, only this one and those inside it can have the focus
-    // +0x278 not kept, 24 bytes: 0x001381B0's
+    bool m_directional_focus = false;                      // +0x278, a direction leads to the nearest widget that way
+    // +0x279 not kept, 23 bytes: the touch screen's, of 0x001381B0
     bool m_is_touching = false;                            // +0x290
     ObjectRef m_touched;                                   // +0x294, the widget under the touch
     // +0x298 not kept, 4 bytes: 0x001381B0's
@@ -91,10 +95,11 @@ class MenuManager {
     bool m_drops_input = false;                            // +0xE30
     Vector2 m_stick_before{0, 0};                          // +0xE34, of the step before
     Vector2 m_stick{0, 0};                                 // +0xE3C, set by take_menu_input
-    // +0xE44 not kept, 4 bytes: 0x001381B0's
+    float m_stick_sent_at = -1;                            // +0xE44, when it last asked for a direction
     Vector2 m_second_stick_before{0, 0};                   // +0xE48
     Vector2 m_second_stick{0, 0};                          // +0xE50
-    // +0xE58 not kept, 8 bytes: 0x001381B0's
+    float m_second_stick_sent_at = -1;                     // +0xE58
+    float m_l3_seconds = 0;                                // +0xE5C, how long L3 has been held
     bool m_hears_nothing = false;                          // +0xE60, unless the menus pause the game
     uint64_t m_accept = kInputB;                           // +0xE68, the pad's from start() on, so A
     uint64_t m_back = kInputA;                             // +0xE70, and B

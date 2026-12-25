@@ -166,11 +166,36 @@ other would be stretched by 1.25 across. Label text is laid out in its stage's p
 0x1381B0 (6,640 bytes) turns the pad and the touch screen into **events**, a number from 0 to 0x29, and hands each to a widget and its parents (0x18E2B8, 0x18C52C).
 
 - **Touch:** the widget under the finger, by its touch shape, on the stage "Down". Press, drag, let go; a drag stays with the widget it started on.
-- **Pad:** the widget with the focus. A direction repeats: the first event at a stick past 0.3, more after 0.2 seconds.
-- **With no answer to a direction**, the manager looks for the nearest widget that way that can take the focus (0x14F09C) and moves it there (0x169A98).
+- **Pad** (from 0x13869C, `menu_input.cpp`): the widget with the focus, or the menus' root. See "The pad".
 - The main menu mostly does without this: its states have a function per button, and it keeps its own selected row.
 
-What touch alone can do in these menus wasn't listed.
+What touch alone can do in these menus wasn't listed. Ours has only the pad's part so far.
+
+### The pad
+
+The widget with the focus first gets the step's messages as they are (+0x74; one class does something there, 0x5086DC). Then each message is an event for it, in the
+order they came.
+
+| input | event | left out |
+|---|---|---|
+| A, by the pad's own choice (+0xE68) | 0x11 "Activated", with "uUserIndex" | after A or B, or START |
+| B (+0xE70) | 0x12 "Cancel" | after A or B |
+| START | 0x21, with "uUserIndex" | after A, B or START |
+| A let go | 0x29 | after A, B or START |
+| D-pad | 5 to 8 | once one along the same axis was answered (stopped) |
+| R, L, ZR, ZL | 0x13, 0x14, 0x15, 0x16 | never |
+| X, Y | 0x17, 0x18 | after A, B or START |
+| L3, R3, and three the console has no button for | 0x22, 0x23, 0x26, 0x27, 0x28 | after A, B or START |
+
+"After" is within the same step.
+
+- **L3 held** for 0.4 seconds gives event 0x24, once, while the first stick is pushed less than 0.75. This console never holds it ([input.md](input.md)).
+- **A stick** asks for a direction when it is past 0.3 and was near its rest the step before (0.15, for the second stick 0.21), and every 0.2 seconds of the game's clock after that.
+  Up and down come before left and right. The first stick gives two events, the D-pad's and its own (0xD to 0x10); only an answer to the first counts. It is left out when the
+  D-pad was answered. The second stick gives 9 to 0xC.
+- **With no answer to a direction,** the focus moves (0x139A78). As the menus start, down and up go to the next and the one before on the list, and left and right do nothing.
+- **By place:** with +0x278 set, any direction goes to the best widget that way (0x14F09C). It weighs how straight and how near each is, by the middles; with none that way, it goes to the
+  one farthest back the other way. `GUI.SetDirectionalFocusEnabled` (0x23F294) sets it. It isn't ported, and no script on the cartridge has its name.
 
 ## 6. Text
 

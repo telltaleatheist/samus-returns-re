@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 MAIN_MENU = 0x623184
 # The static initializers of the widgets' classes, base first: the common base, container, sprite, label, text. And of the menus' names.
 WIDGETS, NAMES = (0x61755C, 0x65D270, 0x5EB1E0, 0x6A2E9C, 0x6A2888, MAIN_MENU), 0x603B8C
-MENUS, TEXTS, DEVICES, QUEUE = 0x76F32C, 0x76F250, 0x76F300, 0x76F298
+MENUS, TEXTS, DEVICES, QUEUE, CLOCK = 0x76F32C, 0x76F250, 0x76F300, 0x76F298, 0x76F368
 MODE = SCRATCH + 0x800
 SIZES = [(400, 240), (320, 240), (400, 240), (400, 240), (320, 240)]   # of the scene's passes
 
@@ -70,7 +70,9 @@ def set_up():
     put(TEXTS, call(0x149334, allocate(0x1044)))
     pad = allocate(0x20)
     put(DEVICES, allocate(0x20))
-    put(word(DEVICES), pad)
+    put(word(DEVICES), pad, 0, 0, 0)
+    put(pad, 0, 0xFE, 1, 0, 2, 0)   # any pad, A and B
+    put(CLOCK, allocate(0x40))
     put(QUEUE, allocate(0x2010))
     put(MODE, *[0] * 0x20)
     sc.START = sc.keep()
@@ -144,7 +146,7 @@ def add_traced(name, parent):
 
 def focusable(path, number, x, y):
     """Lets a widget have the focus, with that focus number, and puts its middle there."""
-    widget, at = call(0x4F0458, root(), string_of(path)), allocate(8)
+    widget, at = find_path(path), allocate(8)
     put(at, *struct.unpack("<2I", struct.pack("<2f", x, y)))
     call(0x1AF928, widget, at, 1, 1)
     call(0x1AF9FC, widget, 1)
@@ -152,7 +154,29 @@ def focusable(path, number, x, y):
 
 
 def focus(path, backwards):
-    call(0x169A98, word(MENUS), 0 if path == "none" else call(0x4F0458, root(), string_of(path)), backwards)
+    call(0x169A98, word(MENUS), 0 if path == "none" else find_path(path), backwards)
+
+
+def directional(on):
+    uc.mem_write(word(MENUS) + 0x278, bytes([on]))
+
+
+def pad(total, seconds, *messages):
+    """A step's input at that time of the game's clock: "input event value pad" each. No touch screen. Then what step() does with the sticks."""
+    menus, bits = word(MENUS), lambda x: struct.unpack("<I", struct.pack("<f", x))[0]
+    put(word(CLOCK) + 0x24, bits(total))
+    put(menus + 0xE28, len(messages))
+    for i, message in enumerate(messages):
+        number, event, value, which = message.split()
+        put(menus + 0x2E8 + 24 * i, int(number), 0, int(event), 0, bits(float(value)), int(which))
+    put(menus + 0xE3C, 0, 0)
+    put(menus + 0xE50, 0, 0)
+    call(0x1381B0, menus, floats=(bits(seconds),))
+    focused = word(menus + 0x270)
+    out.append(f"focus {name_of(word(focused + 8) if focused else 0)} {word(menus + 0xE44):08X} {word(menus + 0xE58):08X} {word(menus + 0xE5C):08X}\n")
+    put(menus + 0xE34, word(menus + 0xE3C), word(menus + 0xE40))
+    put(menus + 0xE48, word(menus + 0xE50), word(menus + 0xE54))
+    put(menus + 0xE28, 0)
 
 
 def make_event(widget, kind):
@@ -162,16 +186,23 @@ def make_event(widget, kind):
     return at
 
 
-def send(path, kind, *does):
-    """Sends an event. `does`: "widget phase what other", done once, when that widget gets an event in that phase: it stops the event,
-    has the other widget deleted, or sends the other one the event `kGoRight`."""
-    find = lambda path: call(0x4F0458, root(), string_of(path))
+def find_path(path):
+    return call(0x4F0458, root(), string_of(path))
+
+
+def answers(*does):
+    """What widgets do with the next events: "widget phase what other", done once, when that widget gets an event in that phase. It stops
+    the event, has the other widget deleted, or sends the other one the event `kGoRight`."""
     acts.clear()
     for one in does:
         name, phase, what, *other = one.split()
-        widget = find(other[0]) if other else 0
+        widget = find_path(other[0]) if other else 0
         acts[name, int(phase)] = what, make_event(widget, 6) if what == "send" else widget
-    call(0x18C52C, word(MENUS), make_event(find(path), kind))
+
+
+def send(path, kind, *does):
+    answers(*does)
+    call(0x18C52C, word(MENUS), make_event(find_path(path), kind))
 
 
 acts, traced = {}, set()
@@ -255,7 +286,7 @@ def tree(at=None, depth=0):
 
 COMMANDS = {"new": sc.new, "file": sc.file, "run": sc.run, "start": start, "delete": delete, "language": language, "tree": tree, "sprite": sprite,
             "container": container, "find": find, "main": main_menu, "event": event, "traced": add_traced, "send": send,
-            "focusable": focusable, "focus": focus}
+            "focusable": focusable, "focus": focus, "directional": directional, "pad": pad, "answers": answers}
 
 MANAGER = b"""
 GUI.AddFont('small', 'a.bfont', 'x', 2, true) GUI.AddFont('odd', 'b.bfont', '', 3, false) GUI.AddFont('less', '', '', -1, false)
@@ -355,7 +386,72 @@ def made_up():
     yield "focusable", "D.E", 2, 0.75, 0.5
     for command in ("A", 0), ("D.E", 1), ("none", 0), ("A", 1):
         yield "focus", *command
+    yield from pads()
     yield ("tree",)
+
+
+def pads():
+    """The pad: what each input sends, what is left out once a button was answered, when a stick repeats, and where the focus goes."""
+    A, B, START, RIGHT, LEFT, UP, DOWN, X = 1, 2, 8, 0x10, 0x20, 0x40, 0x80, 0x400
+    STICK_X, STICK_Y, SECOND_X, SECOND_Y, L3 = 1 << 22, 1 << 23, 1 << 24, 1 << 25, 1 << 13
+    pressed, held, released = (lambda *inputs, event=event, value=1.0: [f"{i} {event} {value} 3" for i in inputs] for event in (1, 2, 3))
+    stick = lambda x, y: [f"{STICK_X} 2 {x} 3", f"{STICK_Y} 2 {y} 3"]
+    second = lambda x, y: [f"{SECOND_X} 2 {x} 3", f"{SECOND_Y} 2 {y} 3"]
+    for name, parent, number, x, y in ("F", "", 0, 0.3, 0.9), ("G", "", -1, 0.25, 0.1), ("H", "D", 3, 0.5, 0.45):
+        yield "traced", name, parent
+        yield "focusable", f"{parent}.{name}".strip("."), number, x, y
+    # Buttons, one at a time. The time moves on enough for each stick to count anew.
+    now = 1.0
+    for bit in range(32):
+        yield "answers", *(("A 2 stop",) if bit in (4, 5, 6, 7) else ())   # so the focus stays
+        yield "pad", now, 0.03125, *pressed(1 << bit)
+    for messages in (pressed(A, B, START, X), pressed(START, B, A), pressed(B, A, X), pressed(X, START, A, 0x100, 1 << 20), released(A), released(B),
+                     pressed(A) + released(A), pressed(START) + released(A), released(A) + pressed(B)):
+        yield "answers",
+        yield "pad", now, 0.03125, *messages
+    # The focus: by its order, and by place, with a widget that way, with none, and with an answer.
+    for by_place in (0, 1):
+        yield "directional", by_place
+        for at in "A", "D.E", "F", "D.H", "none":
+            for direction in (RIGHT, LEFT, UP, DOWN):
+                yield "focus", at, 0
+                yield "pad", now, 0.03125, *pressed(direction)
+            yield "focus", at, 0
+            yield "pad", now, 0.03125, *pressed(RIGHT, DOWN)
+        for answer in "A 2 stop", "A 1 stop":
+            yield "focus", "A", 0
+            yield "answers", answer
+            yield "pad", now, 0.03125, *pressed(RIGHT, LEFT, UP)
+    yield "focus", "A", 0
+    yield "answers", "A 2 delete F"
+    yield "pad", now, 0.03125, *pressed(DOWN)
+    # The sticks: pushed too little, pushed, held up to 0.2 seconds and past it, pushed anew at once, and both axes.
+    yield "directional", 1
+    yield "focus", "A", 0
+    for make, answer in (stick, "A 2 stop"), (stick, "A 4 stop"), (second, "A 2 stop"):
+        now += 1.0
+        for after, x, y in ((0, 0.25, 0), (0.0625, 0.5, 0.0), (0.25, 0.5, 0), (0.2656, 0.5, 0), (0.28, 0, 0), (0.29, -0.5, 0), (0.3, 0.14, 0), (0.31, 0, 0.5),
+                            (0.32, 0, 0), (0.33, 0.6, -0.4), (0.34, 0.16, 0), (0.35, 0.5, 0), (0.36, 0.21, 0), (0.37, 0.5, 0), (0.38, 0.22, 0), (0.39, 0.5, 0)):
+            yield "answers", answer
+            yield "pad", now + after, 0.03125, *make(x, y)
+        yield "pad", now + 2, 0.03125
+    yield "answers", "A 2 stop"
+    yield "pad", now + 3, 0.03125, *pressed(RIGHT), *stick(0, 1), *second(1, 0)   # a button that was answered keeps the first stick out
+    # L3: held up to 0.4 seconds and past it, let go, and with the stick pushed.
+    now += 4
+    for step in range(15):
+        yield "pad", now, 0.03125, *held(L3)
+    yield "pad", now, 0.03125
+    yield "pad", now, 0.3984375, *held(L3)
+    yield "pad", now, 0.001, *held(L3)
+    yield "pad", now, 0.001, *held(L3)
+    for x in 0.74, 0.75, 0.76:
+        yield "answers", "A 2 stop"
+        yield "pad", now, 0.5, *held(L3), *stick(x, 0)
+    # An answer that has the widget itself deleted: the rest of the step's input goes nowhere.
+    yield "focus", "D.E", 0
+    yield "answers", "E 2 delete D.E"
+    yield "pad", now + 1, 0.03125, *pressed(X, 0x100), *second(1, 0)
 
 
 def of_the_dump():
@@ -376,6 +472,9 @@ def of_the_dump():
     yield ("tree",)
     yield "file", "t.lc", b"GUI.GetDisplayObject('[Root]'):AddChild(GUI.CreateCompInstanceEx('MainMenu', 'MainMenuComposition', {}))"
     yield "run", "t.lua"
+    yield ("tree",)
+    for button in 0x80, 0x40, 2, 1:
+        yield "pad", 1.0, 0.03125, f"{button} 1 1.0 3"
     yield ("tree",)
 
 

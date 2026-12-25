@@ -19,6 +19,11 @@ enum Input : uint64_t {
     kInputL = 1u << 9,
     kInputX = 1u << 10,
     kInputY = 1u << 11,
+    kInputR3 = 1u << 12,
+    kInputL3 = 1u << 13,
+    kInputZoomIn = 1u << 16,     // these three by the menus' names for them (0x001381B0)
+    kInputZoomOut = 1u << 17,
+    kInputSetDefault = 1u << 18,
     kInputPaused = 1u << 19,     // no button: tells a listener, once, that the game was paused (input_queue.h)
     kInputZR = 1u << 20,
     kInputZL = 1u << 21,

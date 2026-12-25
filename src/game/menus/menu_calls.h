@@ -36,8 +36,9 @@ Vector2 lower_screen();
 // The size of a pass's part of the screen in pixels, from the scene; left alone past the last pass.
 void pass_size(int32_t pass, int32_t& width, int32_t& height);
 
-// The input of a step of the menus: the pad's and the touch screen's, as events for the widgets. It sets the manager's sticks.
-void take_menu_input(float seconds);                               // 0x001381B0
+// The input of a step of the menus: the pad's, as events for the widgets. It sets the manager's sticks. The touch screen's
+// (the start, up to 0x00138698) isn't there yet. In menu_input.cpp. @ 0x001381B0
+void take_menu_input(float seconds);
 // Whether the game is being saved. The state of the save data object (*0x0076F258) is 1 then.
 bool save_is_going_on();                                           // 0x001348F0
 

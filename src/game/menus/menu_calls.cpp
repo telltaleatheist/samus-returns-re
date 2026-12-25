@@ -12,7 +12,6 @@ std::unique_ptr<EventHandler> script_handler(const char*) {
 }
 
 Vector2 lower_screen() { return {320, 240}; }
-void take_menu_input(float) {}
 bool save_is_going_on() { return false; }
 
 void pass_size(int32_t pass, int32_t& width, int32_t& height) { g_frame_drawing->m_scene->size_of(uint32_t(pass), width, height); }

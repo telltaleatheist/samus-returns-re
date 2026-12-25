@@ -2013,10 +2013,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0014EAB0	120	4		1138	sdk	high	same code as A Link Between Worlds 00104710			
 0014EB28	52				sdk	high	same code as A Link Between Worlds 003D5684			
 0014EB5C	44	8		1140	sdk	high	file 1140: reads its variable 0076CA50			
-0014EB88	200				engine	weak	related code 0.60, strength 1.5: callers			
+0014EB88	200				engine	weak	related code 0.60, strength 1.5: callers	src/game/menus/focus.cpp	menu_scripts	
 0014EC50	288				unknown	none	no evidence			
 0014ED70	812	60			engine	weak	related code 0.75, strength 1.5: callers			
-0014F09C	612	24			engine	weak	related code 0.77, strength 1.5: callers			
+0014F09C	612	24			engine	weak	related code 0.77, strength 1.5: callers	src/game/menus/focus.cpp	menu_scripts	
 0014F300	484				unknown	none	no evidence	src/game/menus/menu_manager.cpp	menu_manager_take_off_redraw_list_0014F300	
 0014F4E4	200				engine	weak	related code 0.66, strength 1.4: callers	src/game/menus/focus.cpp	menu_focus_next_0014F4E4	
 0014F5AC	2212	448			gui	weak	related code 0.61, strength 1.4: callers, neighbors			
@@ -2395,10 +2395,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00169A40	56	4			sdk	high	same code as A Link Between Worlds 00108AA4			
 00169A78	16	4		1140	sdk	high	file 1140: reads its variable 007C59E4			
 00169A88	16	4		1140	sdk	high	file 1140: reads its variable 007C59E4			
-00169A98	472	20			gui	weak	related code 0.83, strength 5.7: callers, neighbors	src/game/menus/focus.cpp	menu_set_focus_00169A98	
+00169A98	472	20			gui	weak	related code 0.83, strength 5.7: callers, neighbors	src/game/menus/focus.cpp	menu_set_focus_00169A98 menu_scripts	
 00169C70	128				unknown	none	no evidence	src/game/menus/focus.cpp	menu_can_have_focus_00169C70	
 00169CF0	448				gui	weak	related code 0.82, strength 2.2: callers, neighbors	src/game/menus/focus.cpp	menu_take_from_focus_list_00169CF0	
-00169EB0	44				engine	weak	related code 0.72, strength 1.5: callers			
+00169EB0	44				engine	weak	related code 0.72, strength 1.5: callers	src/game/menus/focus.cpp	menu_scripts	
 00169EDC	228				gui	weak	related code 0.69, strength 1.9: callers, neighbors	src/game/menus/focus.cpp	menu_set_touched_00169EDC	
 00169FC0	232	20			unknown	none	no evidence			
 0016A0A8	652	40		815	gui	high	file 815: reads its variable 007555B0			
@@ -15495,7 +15495,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004A8064	16			943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.cpp	widget_redrawn_004A8064	
 004A8074	76			943	gui	high	file 943: between 004A8064 and 004A80C0	src/game/menus/display_object.cpp	widget_size_inside_parent_004A8074	
 004A80C0	4			943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.h	widget_dispatch_004A84C8	
-004A80C4	4			943	gui	high	class 0079C40C: vtable			
+004A80C4	4			943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.h	menu_scripts	
 004A80C8	4			953	gui	high	class 0079CA60: vtable			004A80CC
 004A80CC	4			943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.h	widget_set_up_0018CE4C	
 004A80D0	156	4		943	gui	high	file 943: between 004A80CC and 004A8194	src/game/menus/effects.cpp	effect_move_004A80D0	

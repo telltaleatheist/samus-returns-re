@@ -1,5 +1,6 @@
 // Our side of tests/script/menu_scripts.py: the menus' manager started with scripts, and scripts that make and set widgets.
 // stdin: a command to a line, its parts separated by tabs, files in hex; stdout: what each says.
+#include <algorithm>
 #include <bit>
 #include <cstdio>
 #include <iostream>
@@ -10,6 +11,7 @@
 #include <vector>
 
 #include "crt/arm_float.h"
+#include "game/engine/game_clock.h"
 #include "game/engine/game_object.h"
 #include "game/graphics/frame_drawing.h"
 #include "game/input/input_devices.h"
@@ -157,6 +159,8 @@ int main() {
     };
     InputDevices devices;
     g_input_devices = &devices;
+    static GameClock clock;
+    g_clock = &clock;
     g_input_queue = new InputQueue;
     g_frame_drawing = new FrameDrawing;
     g_frame_drawing->m_scene = new Scene;
@@ -168,7 +172,7 @@ int main() {
         std::vector<std::string> part;
         std::istringstream words(line);
         for (std::string word; std::getline(words, word, '\t');) part.push_back(word);
-        part.resize(5);
+        part.resize(std::max<size_t>(5, part.size()));
         const std::string& what = part[0];
         if (what == "file") {
             cartridge[part[1]] = from_hex(part[2]);
@@ -224,16 +228,37 @@ int main() {
             widget.set_focus_number(std::stoi(part[2]));
         } else if (what == "focus") {
             g_menus->set_focus(part[1] == "none" ? nullptr : g_menus->m_root->find(String(part[1].c_str())), std::stoi(part[2]));
-        } else if (what == "send") {
+        } else if (what == "directional") {
+            g_menus->m_directional_focus = part[1] == "1";
+        } else if (what == "pad") {
+            g_clock->m_total = std::stof(part[1]);
+            InputListener& heard = g_menus->m_input;
+            for (size_t i = 3; i < part.size() && !part[i].empty(); ++i) {
+                std::istringstream one(part[i]);
+                int event;
+                InputMessage& message = heard.m_messages[heard.m_count++];
+                one >> message.m_input >> event >> message.m_value >> message.m_pad;
+                message.m_event = InputEvent(event);
+            }
+            g_menus->m_stick = g_menus->m_second_stick = {0, 0};
+            take_menu_input(std::stof(part[2]));
+            const auto* const focused = static_cast<CDisplayObject*>(g_menus->m_focus.get());
+            const auto bits = [](float x) { return std::bit_cast<uint32_t>(x); };
+            std::printf("focus %s %08X %08X %08X\n", focused ? focused->m_name.c_str() : "none", bits(g_menus->m_stick_sent_at),
+                        bits(g_menus->m_second_stick_sent_at), bits(g_menus->m_l3_seconds));
+            g_menus->m_stick_before = g_menus->m_stick;
+            g_menus->m_second_stick_before = g_menus->m_second_stick;
+            heard.m_count = 0;
+        } else if (what == "answers" || what == "send") {
             game::acts.clear();
-            for (size_t i = 3; i < part.size(); ++i) {
+            for (size_t i = what == "send" ? 3 : 1; i < part.size(); ++i) {
                 std::istringstream does(part[i]);
                 std::string name, act, other;
                 int phase;
                 if (does >> name >> phase >> act)
                     game::acts[{name, phase}] = {act, does >> other ? g_menus->m_root->find(String(other.c_str())) : nullptr};
             }
-            send_event(*g_menus->m_root->find(String(part[1].c_str())), EventKind(std::stoi(part[2])));
+            if (what == "send") send_event(*g_menus->m_root->find(String(part[1].c_str())), EventKind(std::stoi(part[2])));
         } else if (what == "event") {
             const bool left = part[1] == "left";
             WidgetEvent event{ObjectRef(), left ? EventKind::kLeft : EventKind::kEntered, nullptr, false, EventPhase(std::stoi(part[2]))};
