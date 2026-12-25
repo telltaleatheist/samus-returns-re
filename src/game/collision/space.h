@@ -5,7 +5,7 @@
 
 #include "game/base/list.h"
 #include "game/base/string_id.h"
-#include "game/collision/boxes.h"
+#include "game/collision/contact.h"
 
 namespace msr::game {
 
@@ -33,6 +33,10 @@ class Space {
     void change_layers(Collider& collider, uint32_t from, uint32_t to);   // @ 0x001D258C, its groups only
     // Makes the tree of those that are in one, if anything changed. A collider that moved is only found where it was until then.
     void sort();                                     // @ 0x001D2248
+
+    // Whether the line touches a collider on one of the layers. The listener is told of each contact until it has enough, in no order of distance: first
+    // those in the tree, then those of the first group that is for all the layers. A collider in a tree is looked for where it was at the last sort.
+    bool test_line(uint32_t layers, const Line& line, TouchListener* listener);   // @ 0x0020B438, 0x00213C50
 
     StringId m_name;                                 // +0x00
     std::deque<Collider*> m_colliders;               // +0x04, all, in the order they came: a list in the original

@@ -94,6 +94,7 @@ class TurnedBoxShape : public Shape {                // @ 0x001D19E8
     void read(data::FileReader& file) override;      // @ 0x0054201C
     Bounds3 box(const Matrix& place) override;       // @ 0x005DBA48
     void scale(float by) override;                   // @ 0x0054210C
+    float angle_at(const Matrix& place) const;       // @ 0x00208D90, with the place's turn about z
     std::unique_ptr<Shape> copy() const override { return std::make_unique<TurnedBoxShape>(*this); }   // @ 0x005DBB10
 
     Vector2 m_middle{0, 0};                          // +0x44
@@ -121,7 +122,7 @@ struct Polygon {
     struct Corner {
         static constexpr uint32_t k3dsSize = 0xC;
         Vector2 at{0, 0};                            // +0x00
-        uint32_t m08 = 0;                            // +0x08, 0 to 3 on the cartridge, nearly always 1
+        uint32_t m_surface = 0;                      // +0x08, what the edge that begins here is made of: nearly always 1, 2 for oil
     };
     List<Corner> m_corners{4, 4};                    // +0x00
     float m18 = 0;                                   // +0x18, close to 0 on the cartridge

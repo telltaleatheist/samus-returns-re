@@ -3,6 +3,7 @@
 #include <algorithm>
 
 #include "game/collision/collider.h"
+#include "game/collision/line_tests.h"
 
 namespace msr::game {
 namespace {
@@ -15,6 +16,23 @@ void take_out(List<Collider*>& colliders, const Collider& collider) {
         return;
     }
 }
+
+// Tells whose shape was touched. vtable 0x006E771C
+class ForCollider : public ShapeListener {
+ public:
+    ForCollider(Collider& collider, TouchListener* listener) : collider_(collider), listener_(listener) {}
+    uint32_t touched(uint32_t edge, const Contact& contact) override {   // @ 0x0054587C
+        Touch touch{&collider_, edge, contact};
+        if (collider_.m_shape->kind() == ShapeKind::kPolygons && (contact.m_says & Contact::kEdge))   // 0x005CE14C
+            touch.m_surface = static_cast<uint8_t>(static_cast<const PolygonsShape&>(*collider_.m_shape).m_polygons.begin()[edge >> 16].m_corners.begin()[edge & 0xFFFF].m_surface);
+        touch.m_contact.m_says |= Contact::kColliders;
+        return listener_->touched(touch);
+    }
+
+ private:
+    Collider& collider_;
+    TouchListener* const listener_;
+};
 
 }  // namespace
 
@@ -84,6 +102,35 @@ void Space::sort() {
     }
     build_tree(boxes, m_tree);
     m_tree_is_old = false;
+}
+
+bool Space::test_line(uint32_t layers, const Line& line, TouchListener* listener) {
+    const Bounds2 box = around(line);
+    uint32_t answer = 0;
+    const auto test = [&](Collider& collider) {
+        if (!collider.m_shape) return;                             // FIX (A): the original reads through null
+        ForCollider told(collider, listener);
+        answer |= game::test_line(line, *collider.m_shape, product(collider.m_place, collider.m_shape->m_place), listener ? &told : nullptr);
+    };
+    const auto asked = [&](const Collider& collider) { return collider.m8A && (collider.m_layers & static_cast<uint16_t>(layers)); };
+    if (m_tree_layers & layers) {
+        visit(m_tree, box, [&](uint32_t number) {
+            Collider* const collider = m_in_tree[number];
+            if (collider && asked(*collider)) test(*collider);
+            return (answer & kEnough) == 0;
+        });
+    }
+    for (const ColliderGroup& group : m_groups) {
+        if (!(group.m_layers & layers) || (~group.m_layers & layers)) continue;
+        for (Collider* const collider : group.m_colliders) {
+            if (answer & kEnough) break;
+            if (!asked(*collider)) continue;
+            if (collider->m_bounds_are_old) collider->find_bounds();
+            if (overlap(collider->m_bounds, box)) test(*collider);
+        }
+        break;
+    }
+    return answer & kTouched;
 }
 
 }  // namespace msr::game

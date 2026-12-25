@@ -228,6 +228,7 @@ add_library(msr_game STATIC
   src/game/tunables/world_tunables.cpp
   src/game/collision/boxes.cpp
   src/game/collision/collider.cpp
+  src/game/collision/line_tests.cpp
   src/game/collision/shape.cpp
   src/game/world/actor_actions.cpp
   src/game/world/actor_class.cpp

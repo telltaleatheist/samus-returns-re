@@ -42,6 +42,23 @@ void say_collider(const Collider& c) {
     say_bounds(c.m_bounds), say(c.m_layers, c.m_number, c.m_space != nullptr, c.m_bounds_are_old), said += "\n";
 }
 
+// Writes down what it is told, and answers as the test says: two bits for each, over and over.
+class Told : public TouchListener {
+ public:
+    explicit Told(uint32_t answers) : answers_(answers) {}
+    uint32_t touched(const Touch& touch) override {
+        const Contact& c = touch.m_contact;
+        said += std::string("touched ") + touch.m_collider->m_name.c_str();
+        say(touch.m_edge);
+        for (const Vector3& v : {c.m_at, c.m_toward, c.m_normal}) say(v.x, v.y, v.z);
+        say(c.m_share, c.m_says, touch.m_surface), said += "\n";
+        return answers_ >> 2 * (count_++ % 16) & 3;
+    }
+
+ private:
+    uint32_t answers_, count_ = 0;
+};
+
 template <class T> T read_one() {
     T value{};
     if (std::fread(&value, sizeof value, 1, stdin) != 1) std::exit(1);
@@ -102,6 +119,14 @@ int main() {
             case 'd': {                                           // a copy
                 said.clear();
                 say_shape(c->m_shape ? c->m_shape->copy().get() : nullptr);
+                break;
+            }
+            case 'q': {                                           // a line on these layers; which: whether anyone is told
+                Told told(step.b);
+                const Line line = read_one<Line>();
+                said.clear();
+                const bool touches = level->m_space.test_line(step.a, line, step.which ? &told : nullptr);
+                said += touches ? "yes\n" : "no\n";
                 break;
             }
             case '?':

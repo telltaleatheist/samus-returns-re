@@ -9,3 +9,7 @@ program("colliders_real", **COLLIDERS, arguments=["real"], needs=["MSR_CODE_BIN"
 SPACE = dict(target="space_probe", script="tests/collision/space.py", needs=["MSR_CODE_BIN"], files=[*FILES, "tests/collision/colliders.py"])
 program("shape_boxes", **SPACE, arguments=["boxes"])
 program("collision_spaces", **SPACE, arguments=["steps"])
+
+LINES = SPACE | dict(script="tests/collision/lines.py", files=[*SPACE["files"], "tests/collision/space.py"])
+program("lines_in_space", **LINES, arguments=["drawn"])
+program("lines_in_levels", **LINES | dict(needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*LINES["files"], "tools/packs.py"]), arguments=["real"])

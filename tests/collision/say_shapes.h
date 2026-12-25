@@ -47,7 +47,7 @@ inline void say_shape(const Shape* shape) {
         said += "polygons", say_bounds(s->m_bounds), say(s->m_bounds_are_old, s->m_has_nodes, s->m8C), said += "\n";
         for (const Polygon& p : s->m_polygons) {
             said += "polygon", say(p.m18, p.m_closed, p.m_bounds_are_old), say_bounds(p.m_bounds);
-            for (const Polygon::Corner& c : p.m_corners) say(c.at.x, c.at.y, c.m08);
+            for (const Polygon::Corner& c : p.m_corners) say(c.at.x, c.at.y, c.m_surface);
             said += "\n";
         }
         said += "nodes";

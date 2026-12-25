@@ -37,6 +37,21 @@ struct BoxNode {
     uint32_t m_next = 0;                                 // +0x10
 };
 
+inline bool overlap(const Bounds2& a, const Bounds2& b) {   // not if any is a NaN
+    return a.most.x >= b.least.x && a.least.x <= b.most.x && a.most.y >= b.least.y && a.least.y <= b.most.y;
+}
+
+// Each thing in a tree whose box that one overlaps, in the tree's order, until `see(its number)` is false.
+template <class See> void visit(const List<BoxNode>& tree, const Bounds2& box, See&& see) {
+    for (uint32_t i = 0; i < tree.size();) {
+        const BoxNode& node = tree.begin()[i];
+        const bool thing = node.m_next & BoxNode::kThing, meets = overlap(box, node.m_bounds);
+        if (meets && thing && !see(node.m_next & 0x07FFFFFF)) return;
+        if (!meets && !thing && node.m_next <= i) return;                  // FIX (A): the original goes round and round
+        i = meets || thing ? i + 1 : node.m_next;
+    }
+}
+
 // The tree of these boxes, a thing each. Among those in the same place the order is the original's.
 void build_tree(const List<const Bounds2*>& boxes, List<BoxNode>& tree);   // @ 0x001D1760
 

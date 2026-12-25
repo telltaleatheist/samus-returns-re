@@ -153,9 +153,10 @@ void CapsuleShape::scale(float by) {
     m_half_length = times(m_half_length, by);
 }
 
+float TurnedBoxShape::angle_at(const Matrix& place) const { return plus(within_a_turn(plus(0.0f, angles_of(place).z)), m_angle); }
 Bounds3 TurnedBoxShape::box(const Matrix& place) {
     const Vector2 middle = moved(m_middle, place);
-    const float angle = plus(within_a_turn(plus(0.0f, angles_of(place).z)), m_angle);   // 0x00208D90
+    const float angle = angle_at(place);
     const float cosine = crt::f32_cos(angle), sine = crt::f32_sin(angle);
     const Vector2 across{times(times(cosine, 0.5f), m_size.x), times(times(sine, 0.5f), m_size.x)};
     const Vector2 up{times(times(-sine, 0.5f), m_size.y), times(times(cosine, 0.5f), m_size.y)};

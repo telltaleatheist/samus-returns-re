@@ -27,7 +27,7 @@ around it. Then the box around all, and a byte that says whether the boxes of th
 
 What an edge is made of: 1 almost always, 2 for 607 of 23,318 corners in 17 files, 3 for three and 0 for eight. Samus's movement keeps the number of the edge she is on and of the next one
 (0x338B0C, in +0x39C and +0x3A0; 1 on any other shape, 0x33F73C). On 2 and 3 the Spider Ball lets go (0x33D224), and on 2 one of two sounds plays whose names begin with "spiderball_oil_out"
-(0x33D5F4). So 2 is most likely the oil it can't hold on to. What sets 3 and 0 apart: not checked.
+(0x33D5F4). So 2 is most likely the oil it can't hold on to. Whoever is told of a contact with an edge gets the number too (0x5CE14C). What sets 3 and 0 apart: not checked.
 
 ## The layers (0x1B3F1C)
 
@@ -68,7 +68,7 @@ A collider keeps the box around it (0x1ECE90) and whether it is old (+0x8E). Add
 
 ## How things are tested: the map
 
-None of this is ported. Sizes are in bytes, from `docs/port-inventory.tsv`.
+The line is ported, the rest isn't. Sizes are in bytes, from `docs/port-inventory.tsv`.
 
 **A shape against the space: 0x1BD84C (1088)**, called by 43 functions (creatures, bosses, what Samus does). It takes the space, layers, a shape, its place, someone to tell (or none) and flags.
 It puts a box around the shape, goes along the tree, and for each collider that is on (+0x8A), shares a layer and isn't the shape itself, tests the pair. Then it does the same with the plain
@@ -107,6 +107,15 @@ A pair without a function never touches; nor does a shape made of others. Each f
 **A line against one shape** (from 0x2182F0): line 0x2181F0 and 0x21E644 (256, 408), circle 0x217FF4 and 0x21B6F4 (232, 420), box 0x217EF4 and 0x21E2C0 (256, 900), capsule 0x2180DC and
 0x21B9C4 (276, 1000), turned box 0x217CE8 and 0x21B898 (308, 300), polygons 0x217E1C and 0x21C31C (216, 688).
 
+What to know about it (`src/game/collision/line_tests.cpp`):
+
+- An edge or a line shape is touched from one side only: with the edge going from a to b, by lines that come from its left. So lines go out of a wall freely.
+- A line that starts inside a circle, a box or a capsule doesn't touch it, and one that starts exactly on a box's side doesn't either. One of no length touches nothing.
+- Where a line meets an edge within a hundred-thousandth of its ends, the edge beside it is looked at too, and the contact counts only if the line goes in there and doesn't just brush the
+  corner (0x21F31C). At a corner two edges may both be told.
+- Contacts are told in the order of the tree and the lists, not of distance; whoever wants the nearest keeps it (0x6B93CC).
+- With nobody to tell, polygons answer "touched" and not "enough" (0x545740), other shapes both. The answer in the end is the same.
+
 A contact is 0x2C bytes (copied at 0x2174C4, handed on at 0x208EFC and 0x2177F8). From polygons it comes with the number of the edge, by which 0x213924 finds the polygon.
 
 **Ways for creatures to walk** are worked out from the walls while the game runs: 0x53C2AC and what only it calls, most of 0x53B994 to 0x541914 (25 KB) and of 0x5CDD88 to 0x5DE218 (55 KB). It has a
@@ -118,22 +127,24 @@ Sizes are of what no earlier story has.
 
 | | what | KB | points |
 |---|---|---|---|
-| 1 | a line against the space and against every kind of shape: 0x20B438 | 10.4 | 8 |
+| 1 | a line against the space and against every kind of shape: 0x20B438 | 10.4 | written |
 | 2 | a shape against the space, the choice by pair, and lines, circles and boxes among themselves: 0x1BD84C, 0x1ECC44, 0x1FBB34 | 14.3, of which 3.5 is the swapping | 8 |
 | 3 | polygons with lines, circles, boxes and polygons, and a point inside: what a wall needs, with lines against lines | 10.5 | 8 |
 | 4 | capsules with everything, polygons included | 7.5 | 5 |
 | 5 | turned boxes with everything | 10.9 | 8 |
 | 6 | who is told: the nearest contact (0x1E527C, 0x208DF4, 0x541FE4), moving a thing until it meets something (0x1F2B28), two things' colliders (0x1F3480), a line between two points (0x158E4C) | 4.8 at most | 5 |
 
-1 and 2 need nothing else. 3 needs 2; 4 and 5 need 2, and 4's polygons need 3; 6 needs 1 and 2. For a Samus who stands on the floor: 1, 2, 3 and 6. Turned boxes can wait the longest: the
+2 needs nothing else. 3 needs 2; 4 and 5 need 2, and 4's polygons need 3; 6 needs 1 and 2. For a Samus who stands on the floor: 1, 2, 3 and 6. Turned boxes can wait the longest: the
 level files have 23.
 
 ## What isn't ported
 
-- The tests above.
+- The tests above, but for the line.
 - Shapes made of others: always empty here, since no file can give one, so their box (0x5DBF4C) and scaling (0x542B4C) have nothing to do.
 - Not compared with the original: choosing walls with a blackboard to keep their name in (the third argument of 0x178FCC).
 
 **Tests:** `colliders` (made-up files with every kind of shape, through 0x17DDB8; damaged files are refused) and `colliders_real` (each of the cartridge's 96 files). `shape_boxes`: the box around every
 kind of shape at three places each, and the shapes scaled and copied. `collision_spaces`: a random row of adding, moving, changing layers, taking out and choosing walls and camera shapes; both
-spaces' lists, groups and trees are the original's after each step.
+spaces' lists, groups and trees are the original's after each step. `lines_in_space`: 7,200 lines in drawn spaces with every
+kind of shape, many of them exactly at corners, ends and sides, of no length or not a number; every contact told, in its order, is the original's. `lines_in_levels`: 1,500 through the walls of
+five of the cartridge's levels.
