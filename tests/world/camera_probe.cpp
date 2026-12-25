@@ -1,0 +1,158 @@
+// Our side of tests/world/camera.py. stdin: a command to a line; stdout: the entity of the game's own camera, its part, its controllers and the camera.
+#include <bit>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <deque>
+#include <iostream>
+#include <memory>
+#include <sstream>
+#include <string>
+
+#include "crt/arm_float.h"
+#include "game/camera/camera_component.h"
+#include "game/engine/game_object.h"
+#include "game/graphics/drawer.h"
+#include "game/graphics/frame_drawing.h"
+#include "game/graphics/scene_layers.h"
+#include "game/reflection/class_table.h"
+#include "game/world/entity_lists.h"
+#include "game/world/scenario.h"
+
+using namespace msr;
+using namespace msr::game;
+
+namespace {
+
+void say(const void* from, size_t numbers) {
+    for (size_t i = 0; i < numbers; ++i) {
+        uint32_t word;
+        std::memcpy(&word, static_cast<const uint8_t*>(from) + 4 * i, 4);
+        std::printf(" %08x", word);
+    }
+}
+
+void show(CEntity& e, const CCameraComponent* p) {
+    std::printf("entity %s %d %d %d", e.name.c_str(), e.steps_with_enemies, e.waits_for_group, e.on);
+    if (p)
+        for (const CComponent* const part : e.parts) {
+            std::printf(" %s/%s:%d:%08x:%d", part->settings->name.c_str(), part->settings->component.c_str(), part->settings->m14, std::bit_cast<uint32_t>(part->interval),
+                        part->is_enabled);
+        }
+    std::printf(" seen_through %d\n", (*g_frame_drawing->m_scene->m_passes.begin())->m_camera != nullptr);
+    if (!p) return;
+    std::printf("part");
+    say(&p->m_depth, 1), say(&p->m_first_field, 7), say(&p->m_default_interp, 6);
+    std::printf(" %d %d", p->m_is_free, p->m_ignores_slow_motion);
+    say(&p->m_on_for, 1), say(&p->m_wait, 1);
+    std::printf(" %s\nplay", p->m_waits_for ? p->m_waits_for->m_name.c_str() : "-");
+    for (const CCameraCtrl* const each : p->m_at_play) std::printf(" %s", each->m_name.c_str());
+    std::puts("");
+    for (const CCameraCtrl* const c : p->m_controllers) {
+        std::printf("%s %d %d %d", c->m_name.c_str(), c->m_enabled, c->m_camera != nullptr, c->m_rank);
+        say(&c->m_time, 1);
+        std::printf(" %d %d", c->m_has_camera, c->m_yields);
+        say(&c->m_now, 9), say(&c->m_wanted, 9);
+        std::printf(" %d %d", c->m_eases, c->m_pace);
+        say(&c->m_since_round, 2);
+        c->m_time != 0 ? say(&c->m_share, 1) : void(std::printf(" -"));
+        std::printf(" %d", c->m_level_camera.get() != nullptr);
+        say(&c->m_own_interp, 2);
+        std::puts("");
+    }
+    std::printf("camera %d ", pass_of(p->m_camera->m_marks));
+    say(&p->m_camera->m_object.m_view->m44, 25);
+    std::puts("");
+}
+
+}  // namespace
+
+int main() {
+    crt::set_game_float_mode();
+    build_classes();
+    auto* const drawing = static_cast<FrameDrawing*>(std::calloc(1, sizeof(FrameDrawing)));
+    drawing->m_scene = new Scene;
+    g_frame_drawing = drawing;
+    g_drawer = static_cast<Drawer*>(std::calloc(1, sizeof(Drawer)));
+    g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));   // only its speed
+    const float game_time = 0;
+    std::unique_ptr<EntityLists> lists;
+    std::deque<CLogicCamera> cameras;
+    CEntity* entity = nullptr;
+    CCameraComponent* part = nullptr;
+    for (std::string line; std::getline(std::cin, line);) {
+        for (char& each : line)
+            if (each == ',') each = ' ';
+        std::istringstream words(line);
+        std::string what, name;
+        words >> what;
+        const auto text = [&] { return words >> name, StringId(name.c_str()); };
+        const auto flag = [&] { int on = 0; return words >> on, on; };
+        const auto number = [&] { return words >> name, std::bit_cast<float>(uint32_t(std::stoul(name, nullptr, 16))); };
+        const auto vector = [&] {
+            const float x = number(), y = number(), z = number();
+            return Vector3{x, y, z};
+        };
+        if (what == "fresh") {
+            lists = std::make_unique<EntityLists>(game_time);
+            entity = nullptr, part = nullptr;
+            cameras.clear();
+            g_game->m_speed = 1.0f;
+            continue;
+        } else if (what == "make") {
+            words >> name;
+            make_camera_entity(*lists, name.c_str());
+            entity = lists->m_waiting.back();
+            part = static_cast<CCameraComponent*>(entity->way(Way::kCamera));
+            std::printf("waiting %zu\n", lists->m_waiting.size());
+        } else if (what == "play") {
+            const StringId one = text();
+            part->play(one, flag());
+        } else if (what == "show") {
+            CLogicCamera& camera = cameras.emplace_back();
+            camera.controller = text();
+            camera.is_static = flag();
+            camera.position = vector(), camera.direction = vector();
+            camera.fov_x = number(), camera.default_interpolation = number();
+            const bool at_once = flag(), takes_interp = flag(), plays = flag();
+            part->show(camera, at_once, takes_interp, plays);
+        } else if (what == "drop") {
+            for (CComponent*& way : entity->ways) way = nullptr;
+            entity->parts.remove(part);
+            delete part;
+            part = nullptr;
+        } else if (what == "put") {
+            part->put_at(vector());
+        } else if (what == "turn") {
+            part->turn_to(vector());
+        } else if (what == "want") {
+            CCameraCtrl* const one = part->controller(text());
+            one->want_position(vector()), one->want_direction(vector());
+        } else if (what == "step") {
+            part->step(number());
+        } else if (what == "first") {
+            part->look_as_at_first();
+        } else if (what == "enable") {
+            part->enable(flag());
+        } else if (what == "number") {
+            words >> what;
+            float& one = what == "default_interp" ? part->m_default_interp : what == "interp_change" ? part->m_interp_change : what == "other_interp" ? part->m_other_interp
+                       : what == "other_for" ? part->m_other_interp_for : what == "on_for" ? part->m_on_for : what == "field" ? part->m_field : what == "roll" ? part->m_roll
+                       : what == "depth" ? part->m_depth : what == "farthest" ? part->m_farthest : part->m_wait;
+            one = number();
+        } else if (what == "flag") {
+            words >> what;
+            (what == "free" ? part->m_is_free : part->m_ignores_slow_motion) = flag();
+        } else if (what == "speed") {
+            g_game->m_speed = number();
+        } else if (what == "allow") {
+            CCameraCtrl* const one = part->controller(text());
+            one->m_enabled = flag();
+        } else if (what == "pace") {
+            CCameraCtrl* const one = part->controller(text());
+            one->m_pace = uint8_t(flag());
+            one->m_round = number();
+        }
+        show(*entity, part);
+    }
+}

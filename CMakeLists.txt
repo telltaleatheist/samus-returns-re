@@ -103,6 +103,8 @@ add_library(msr_game STATIC
   src/game/base/string_id.cpp
   src/game/behavior/base_condition.cpp
   src/game/behavior/target_distance_condition.cpp
+  src/game/camera/camera_component.cpp
+  src/game/camera/camera_controller.cpp
   src/game/camera/camera_fx.cpp
   src/game/camera/camera_presets.cpp
   src/game/combat/damage_source.cpp
@@ -396,6 +398,8 @@ add_executable(surroundings_files_probe EXCLUDE_FROM_ALL tests/graphics/surround
 target_link_libraries(surroundings_files_probe PRIVATE msr_data)
 add_executable(entities_probe EXCLUDE_FROM_ALL tests/world/entities_probe.cpp)
 target_link_libraries(entities_probe PRIVATE msr_data)
+add_executable(camera_probe EXCLUDE_FROM_ALL tests/world/camera_probe.cpp)
+target_link_libraries(camera_probe PRIVATE msr_data)
 add_executable(model_component_probe EXCLUDE_FROM_ALL tests/world/model_component_probe.cpp)
 target_link_libraries(model_component_probe PRIVATE msr_data)
 target_include_directories(model_component_probe PRIVATE tests/file)

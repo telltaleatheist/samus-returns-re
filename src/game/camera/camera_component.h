@@ -1,0 +1,96 @@
+// The game's own camera: an entity named "MainCamera", whose part puts a camera in the scene, sees the world through it and has it moved by its
+// controllers. docs/scene.md, "The game's own camera".
+#pragma once
+#include <cstdint>
+
+#include "game/base/list.h"
+#include "game/camera/camera_controller.h"
+#include "game/world/component.h"
+
+namespace msr::game {
+
+class EntityLists;
+struct CameraObject;
+struct CLogicCamera;
+
+// vtable 0x006CF208
+class CCameraComponent : public CComponent {
+ public:
+    static constexpr uint32_t k3dsSize = 0xC90;
+    static CClass s_class;   // @ 0x007716BC
+    static void declare(Declare<CCameraComponent>& d);
+    const CClass* get_class() const override { return &s_class; }
+
+    CCameraComponent() = default;                                    // @ 0x002EBE34
+    ~CCameraComponent() override;                                    // @ 0x002EC0BC
+
+    // Makes its camera, sees the world through it, and makes the twelve controllers, none of which is at play. @ 0x002EAA24
+    void start_camera(float field, float nearest, float farthest, const Vector3& position, const Vector3& direction);
+    void step(float delta) override;                                 // @ 0x002EB3B0
+    void turned_on() override { m_on_for = -1.0f; }                  // @ 0x002EB9C4
+    void turned_off() override { m_on_for = -1.0f; }                 // @ 0x002E9D2C
+
+    // That controller comes to be at play, before the first that ranks no higher. As the first it has the camera, eased to where it wants to be or
+    // at once. @ 0x001C6B84
+    void play(const StringId& controller, bool at_once);
+    void play(CCameraCtrl& controller, bool at_once);                // @ 0x001C6C0C
+    // The level's camera: its controller is told where to be, and played if it is wanted and isn't already the first. @ 0x00162564
+    void show(CLogicCamera& camera, bool at_once, bool takes_interp, bool plays);
+    void look_as_at_first() const;                                   // back along z, with the field it was made with. @ 0x0013455C
+    // The first at play is there from now on, and wants to be. Nothing without one.
+    void put_at(const Vector3& position);                            // @ 0x002EBDAC
+    void turn_to(const Vector3& direction);                          // @ 0x002EBD70
+
+    // For a while the controller goes at that speed, if `change` is below 0 at once. @ 0x00134364
+    void wait_for(CCameraCtrl& controller, float interp, float change, float seconds);
+    // When the time is over the controller that it was for goes at that speed. @ 0x002EA658
+    void wait_on(CCameraCtrl& controller, float interp, float change, float delta);
+
+    CCameraCtrl* controller(const StringId& name) const;             // null without one, or a name. Inline in 0x001C6B84
+    CCameraCtrl* first() const { return m_at_play.empty() ? nullptr : *m_at_play.begin(); }
+
+    // By name, from scripts.
+    void show_by_name(const char* camera, bool at_once);             // @ 0x002EA5F0
+    const char* controller_of(const char* camera);                   // null when there is no such camera. @ 0x002EA8A8
+    const float& current_interp() const { return m_current_interp; }   // @ 0x005E5760
+    Vector3 position() const;                                        // of the first at play, or 0, 0, 0. @ 0x005E5720
+    Vector3 direction() const;                                       // @ 0x005E5700
+
+    CameraObject* m_camera = nullptr;                // +0x30, in the scene's world; null until it is started
+    float m_depth = -1.0f;                           // +0x34, "Depth"
+    // +0x38 not kept, 4 bytes: a distance for the controllers, -1: as the player stands (0x002E9D80)
+    List<CCameraCtrl*> m_at_play;                    // +0x3C, a chain in the original
+    List<CCameraCtrl*> m_controllers;                // +0x54, its own; a table by name in the original
+    // +0x6C not kept, 20 bytes: the rest of that table
+    // +0x80 not kept, 64 bytes: the presets that shake it now (game/camera/camera_fx.h), not ported; a name
+    float m_first_field = 45.0f;                     // +0xC0
+    float m_first_nearest = 100.0f;                  // +0xC4
+    float m_first_farthest = 60000.0f;               // +0xC8
+    float m_field = 45.0f;                           // +0xCC
+    float m_roll = 0;                                // +0xD0
+    float m_nearest = 100.0f;                        // +0xD4, m_fDefaultNear. A camera sees from 10 on all the same
+    float m_farthest = 60000.0f;                     // +0xD8, m_fDefaultFar
+    // +0xDC not kept, 8 bytes: the nearest and farthest of a cutscene (0x002EBDE8, 0x002EB978)
+    float m_default_interp = 1.0f;                   // +0xE4, m_fDefaultInterp
+    float m_current_interp = 1.0f;                   // +0xE8, how fast the first at play goes
+    float m_since_round = 1.0f;                      // +0xEC, seconds since the first last looked for where it wants to be
+    float m_interp_change = -1.0f;                   // +0xF0, m_fCurrentInterpChangeSpeed: how fast that changes, below 0 at once
+    float m_other_interp = 0;                        // +0xF4, in place of m_default_interp for
+    float m_other_interp_for = 0;                    // +0xF8, seconds; nothing ported sets these two
+    bool m_is_free = false;                          // +0xFC, the free camera is played in every step; nothing ported sets it
+    // +0x100 not kept, 2928 bytes: a distance, and its input
+    bool m_ignores_slow_motion = false;              // +0xC70, "IgnoreSlomo"; nothing ported sets it
+    float m_on_for = -1.0f;                          // +0xC74, seconds until it is turned off, 0 or less: it stays; nothing ported sets it
+    // +0xC78 not kept, 12 bytes: whether the ears are at the camera (0x002EA6D8), whom it follows, at +0xC7C, and where it is kept, at +0xC80
+    float m_wait = 0;                                // +0xC84, seconds
+    CCameraCtrl* m_waits_for = nullptr;              // +0xC88, whom that is for; a handle in the original
+};
+
+// The entity with that name and its camera, 15,000 before the level and looking back; nothing if there is one. @ 0x0026C724
+void make_camera_entity(EntityLists& lists, const char* name);
+// The part of the entity with the camera, or null. @ 0x001802CC
+CCameraComponent* game_camera(EntityLists& lists);
+// The level's camera of that name, or null. @ 0x001801E8, less those that scripts make (+0x1810 of the game object)
+CLogicCamera* find_level_camera(EntityLists& lists, const StringId& name);
+
+}  // namespace msr::game

@@ -214,7 +214,7 @@ At 0x6CBB28. Ours has those that ported code calls: +0x14 to +0x30, +0x44, +0x48
 
 - `model_component`: the model part on both sides, whole, with drawn models: loaded, told all its calls, moved, turned, shaken, stepped, on and off, in and out of view, with the scene's own steps in between. Compared are its fields, the thing in the pass,
   the joints, the files opened and their uses. `model_component_real` does it with six of the player's own.
-- `actors_in_scene`: the first level's actors, made from its list. Each whose file names a model has it where it stands, the camera finds those before it, and none is left when their groups are off. With `MSR_PICTURES`: two pictures.
+- `actors_in_scene`: the first level's actors, made from its list. Each whose file names a model has it where it stands, the camera finds those before it, and none is left when their groups are off. The camera is the game's own, told by the test where to go. With `MSR_PICTURES`: three pictures.
 - `entities`: drawn actor files, through 0x18451C and 0x1A8290. Each component is a double on both sides: it has the class, the parent and the functions of the original's, says what it is
   asked, and does what `CComponent` does. Compared are what is asked of whom, in order and with the arguments; the parts, the pointers and the numbers; then the same as the entity
   and its parts are turned on and off, asked, put somewhere, turned there, and dropped. The same files are then made without the doubles: each part is an empty one.

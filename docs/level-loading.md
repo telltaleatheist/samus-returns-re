@@ -34,7 +34,7 @@ the classes named. Branches that the title never takes are in the sizes unless a
 | 3 | the player leaves the old scenario; sounds and music for loading | 0x157370, 0x1511E0, 0x172CA4 | the first |
 | 4 | **drops the old scenario**, if there is one (section 4) | 0x132594 | only its own things: the shapes and the actors |
 | 5 | **mounts the packs** of the set, each with its `_discardables` twin, and waits | 0x132EF8; 0x151670 waits | ported ([packs.md](packs.md)) |
-| 6 | the camera entity forgets what it followed | 0x144CE8, 0x17F5A0, 0x13455C, 0x1344BC | |
+| 6 | the camera entity looks back as at first, and its file ends | 0x144CE8, 0x17F5A0, 0x13455C, 0x1344BC | without the file ([scene.md](scene.md)) |
 | | calls put off by scripts are dropped | 0x14E320 | ported |
 | 7 | **reads the level's files** | 0x130790 | ported |
 | 8 | keeps the names of the level and the scenario (+0x320, +0x324), takes "loading" away | 0x116450 | ported |
@@ -185,7 +185,7 @@ The room's script calls four script functions of the game that ours only has the
 | h | the model part: its loading and its step (0x3AB2AC, 0x3AB674, 0x3AAE4C) | 0: ported ([entities.md](entities.md), "The model"), but for a model that hangs on another (0x3AAC48, 0x3AA630), 1.9 |
 | i | the sub-areas' file (0x1465BC) | 13.0 |
 | j | the first sub-area's groups turned on (0x145920, 0x147FAC) | 0: ported, but for the groups of lights |
-| k | the camera entity "MainCamera" and its part (0x26C724, 0x2EAA24, 0x2EB3B0); it also gets a script part, not counted | 15.1 |
+| k | the camera entity "MainCamera" and its part (0x26C724, 0x2EAA24, 0x2EB3B0); it also gets a script part, not counted. Ported, without what the controllers do of their own ([scene.md](scene.md)) | 15.1 |
 | l | the camera moved by a file (0x185954, `PlayCameraAnimation`, and 0x4C5C04, by which the menu asks for its view), without what keeps it to a region | 16.0 |
 | | **the room, standing still, in the light of its surroundings** | **152.1** |
 | m | the animation trees (0x1EA0BC and the nodes; ported: [animation-trees.md](animation-trees.md)) and the animation part (0x352508, not ported) | 38.6 |

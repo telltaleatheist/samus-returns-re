@@ -237,13 +237,6 @@ Matrix matrix_of(const Turn& t) {
              {0, 0, 0, 1}}};
 }
 
-// @ 0x005228A8
-Vector3 along(const Vector3& a, const Vector3& b, float share) {
-    if (std::bit_cast<int32_t>(share) >= 0x3F800000) return b;
-    const float rest = 1.0f - share;
-    return {a.x * rest + b.x * share, a.y * rest + b.y * share, a.z * rest + b.z * share};
-}
-
 }  // namespace
 
 // @ 0x001ECA0C

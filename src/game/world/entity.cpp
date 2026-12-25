@@ -91,7 +91,8 @@ const Drift* drift_of(const StringId& actor) {
     return nullptr;
 }
 
-// Null when the original has no such component. One that isn't ported is an empty part.
+}  // namespace
+
 std::unique_ptr<CComponent> make_component(const StringId& component) {
     const CClass* const type = class_table().find(component);
     if (!type) return std::make_unique<UnportedComponent>(component);
@@ -100,8 +101,6 @@ std::unique_ptr<CComponent> make_component(const StringId& component) {
     if (!made || !is_a(*made, &CComponent::s_class)) return nullptr;
     return std::unique_ptr<CComponent>(static_cast<CComponent*>(made.release()));
 }
-
-}  // namespace
 
 CEntity::~CEntity() {
     m_link.let_go();

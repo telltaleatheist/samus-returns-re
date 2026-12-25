@@ -247,7 +247,7 @@ void show_kept_by_name() {
         said_shapes::say_shape(one.shape.get());
         std::printf("named %s\n%s", one.name.c_str(), said_shapes::said.c_str());
     }
-    for (const LogicCamera& camera : scenario->m_cameras) {
+    for (const CLogicCamera& camera : scenario->m_cameras) {
         std::printf("camera %s %s %d", name(camera.name), name(camera.controller), camera.is_static);
         say(camera.position), say(camera.direction);
         for (const float number : {camera.fov_x, camera.min_extra_z_distance, camera.max_extra_z_distance, camera.default_interpolation}) std::printf(" %08x", bits(number));

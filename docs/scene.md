@@ -83,6 +83,37 @@ A camera is a thing with a place (`SceneCamera`), and a view (`CameraView`) with
   seen before its item is asked for.
 - **The pools' things** are tried by a cone around the field, a degree wider, and only those across its edge by the planes (0x19E6F0).
 
+## The game's own camera
+
+A level is seen through the entity "MainCamera" (0x26C724), which INGAME and the main menu make when they are entered, unless there is one. It has no actor file: it gets a camera part (`CCameraComponent`)
+and a script part, both told so by the code. The part makes a camera in the world's pass, 15,000 before the level and looking back, with a field of 45 degrees, from 100 to 15,000 (0x2EAA24; it sees from 10
+on all the same), and has the pass seen through it. It is asked for its field, place and the rest again in every step, so what else is told to the camera doesn't last.
+
+**Controllers move it.** All twelve are there from the start, each with where it stands now and where it wants to be: a place, a way to look, a field, a roll and a depth.
+
+| controller | rank | looks for its place | ends when another takes over | speed of its own | |
+|---|---|---|---|---|---|
+| METROID | 1 | in every step | | | 0x33737C |
+| PUREFOLLOW | 0 | in every step | | | 0x39C6BC |
+| BOSS | 2 | in every step | | | 0x2D473C |
+| ADN, SYNCRONIZEDBLOCK, MELEE | 3 | in every step | yes | 1,000 | 0x2B3524, 0x41BC20, 0x2F4010 |
+| RIDLEYPRESETCHANGE | 3 | in every step | yes | 1; the game's speed doesn't touch it | 0x421EDC |
+| MANICMINERBOTSTUN, QUEENGRAPPLE | 3 | in every step | yes | 20, 5 | 0x41A810, 0x3B9F70 |
+| ANIMATED | 5 | each 0.15 seconds | | | 0x350F58 |
+| FREECAMERA | 6 | each 0.15 seconds | | | 0x2D5B78 |
+| death | 100 | each 0.15 seconds | | | 0x2EECB4 |
+
+- **At play** are those that something played (0x1C6C0C), the highest rank first; of two with one rank the later. The first has the camera. One that isn't the first waits for its turn.
+- **Who gets the camera** eases to where it wants to be, for 0.1 seconds at the speed 1 (0x134364), or is there at once.
+- **A step** (0x2EB3B0) ends those that are over, takes the first, and moves it by the speed times the time, as a share of the way (0x24CD5C). The speed is the controller's own, else one set for some seconds,
+  else the part's, and goes over to a new one at once or at a rate of its own (`m_fCurrentInterpChangeSpeed`). When all are over, the last still steps once.
+- **A level's camera** (`CLogicCamera`, [scenario.md](scenario.md)) is shown by 0x162564: its controller is told the place, if it is a static one, the part the field and the speed, and the controller is played.
+- **The loading** (0x116450) turns the part on again and has the camera look back with its first field.
+
+**Not ported:** what each controller does of its own (following Samus and the regions that keep the camera among it), so all twelve move as the class they share does (0x6CBC30), and the log says so when one is
+played; the presets that shake it; the calls by name (0x2EB9D8: `Init`, `ChangeCameraMode`, `StopCameraAnimation` and others); `PlayCameraAnimation`; the level's cameras that scripts make (+0x1810 of the game object);
+"CompositeLights", which FREECAMERA sets in the renderer.
+
 ## The pools
 
 Two pools are made at the start, one of 10,000 and one of 256 things with a place, a sphere around it and an owner. The camera's view test goes through them: the small one's for each frame, the large
@@ -104,6 +135,8 @@ one's for each layer that says it needs it. What the things are wasn't identifie
 make, in order, with what is handed over: colors, depth, view, place, items.
 
 `test_camera.py` holds the camera's functions against the original's bit by bit, with free, carried, rolled and straight-down cameras, and spheres inside, across and outside each plane.
+
+`tests/world/camera.py` has the game's own camera on both sides: made, its controllers played, told and stepped, a level's camera shown. Its head says what stands in for the original's parts.
 
 `scene_models.py` gives a thing two models and an animation in the original and in ours, and compares the sphere, the place, the frame, the joints and the uses of the files after each step, with drawn models and
 some of the player's. `test_model_in_pass.py` has its places, its switches and the rest. `models_in_scene_test.cpp` puts models of the player's, solid and see-through, in the world's pass and compares what the

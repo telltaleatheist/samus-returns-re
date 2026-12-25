@@ -11,6 +11,7 @@
 #include "game/collision/shape.h"
 #include "game/data/pack_files.h"
 #include "game/math/vector3.h"
+#include "game/reflection/class.h"
 #include "game/world/scenario_entities.h"
 
 namespace msr::data {
@@ -35,8 +36,13 @@ struct LevelShape {
     StringId name;                       // +0x00
     std::unique_ptr<Shape> shape;        // +0x04
 };
-// CLogicCamera, 0x5C bytes, vtable 0x006CC648, record 0x00799590; the names are its fields' (0x002733DC). It isn't in the class table yet.
-struct LogicCamera {                     // @ 0x00180AA8, 0x00180A34
+// A way to look at a level, by one of the camera's controllers. vtable 0x006CC648
+struct CLogicCamera : CTypedObject {      // @ 0x00180AA8, 0x00180A34
+    static constexpr uint32_t k3dsSize = 0x5C;
+    static CClass s_class;               // @ 0x00799590
+    static void declare(Declare<CLogicCamera>&) {}   // @ 0x002733D8
+    const CClass* get_class() const override { return &s_class; }
+
     StringId name;                       // +0x08
     StringId controller;                 // +0x1C
     bool is_static = false;              // +0x30
@@ -68,7 +74,7 @@ class Scenario : public ScenarioEntities {
     StringId m_level;                    // +0x008
     StringId m_name;                     // +0x00C
     ByName<LevelPath> m_paths;           // +0x028
-    ByName<LogicCamera> m_cameras;       // +0x090
+    ByName<CLogicCamera> m_cameras;       // +0x090
     ByName<LevelPoint> m_points;         // +0x0BC
     ByName<LevelShape> m_shapes;         // +0x2E8
     float m318[4]{};                     // +0x318, of the list; what for: not known

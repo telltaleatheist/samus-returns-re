@@ -6,6 +6,7 @@
 #include <string>
 #include <string_view>
 
+#include "game/camera/camera_component.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/file/pack_manager.h"
@@ -108,7 +109,11 @@ void mount_level_packs(const StringId& set) { files->manager->mount_set(set); }
 void drop_loading_packs(const StringId& set) { files->manager->unmount_twins(set); }
 void sweep_packs() { files->manager->sweep(); }
 void let_camera_go() {
-    if (camera_is_there()) leave_out("the camera's forgetting what it followed (0x0013455C, 0x001344BC)");
+    CCameraComponent* const camera = game_camera(game_entities());
+    if (!camera) return;
+    camera->enable(true);
+    camera->look_as_at_first();
+    // Left out: the end of the file that moves it (0x001344BC). None does yet.
 }
 void drop_delayed_calls() { script::g_delayed_calls->clear(); }
 void tell_sounds_of_loading(bool) { leave_out("the sounds' knowing of the loading"); }
@@ -204,8 +209,11 @@ void reset_player() { leave_out("the player's new start (0x00144938)"); }
 void turn_scenery_on() { leave_out("the sub-areas' scenery (0x00145B90)"); }
 void let_sound_groups_go_on() { leave_out("the sounds' going on (0x001510D8)"); }
 void delete_entities_going() { game_entities().delete_those_going(); }
-void show_level_camera(const String&) { leave_out("the camera asked for (0x00162564)"); }
-bool camera_is_there() { return game_entities().camera() != nullptr; }
+void show_level_camera(const String& name) {
+    CCameraComponent* const camera = game_camera(game_entities());
+    if (CLogicCamera* const wanted = find_level_camera(game_entities(), StringId(name.c_str())); camera && wanted) camera->show(*wanted, true, true, true);
+}
+bool camera_is_there() { return game_camera(game_entities()) != nullptr; }
 
 void start_player_music() {
     if (a_player_is_there()) leave_out("the music for the player (0x001544DC)");

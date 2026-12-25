@@ -9,10 +9,13 @@
 #include "game/data/file_reader.h"
 #include "game/lua/script_garbage.h"
 #include "game/math/angles.h"
+#include "game/reflection/declare.h"
 #include "game/world/actor_classes.h"
 #include "game/world/entity_lists.h"
 
 namespace msr::game {
+
+constinit CClass CLogicCamera::s_class = a_class<CLogicCamera, CTypedObject>("CLogicCamera");
 namespace {
 
 constexpr int kActorLists = 19;
@@ -131,7 +134,7 @@ void Scenario::read_named(data::FileReader& from) {
             m_shapes.push_front(std::move(one));         // unlike the others also when the name is there
         });
     counted(from, [&] {
-        LogicCamera camera;
+        CLogicCamera camera;
         camera.name = StringId(from.text());
         camera.position = vector(from), camera.direction = vector(from);
         camera.fov_x = from.take<float>();

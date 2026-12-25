@@ -1,5 +1,6 @@
 #include "game/engine/game_steps.h"
 
+#include "game/camera/camera_component.h"
 #include "game/engine/fades.h"
 #include "game/engine/game_modes.h"
 #include "game/engine/game_object.h"
@@ -74,7 +75,11 @@ void reset_picture_colors() {
     if (g_drawer) g_drawer->reset_picture_colors();
 }
 void tell_player_of_transition(float) {}
-bool transition_camera_is_there() { return false; }
+bool transition_camera_is_there() {
+    static const StringId kAnimated("ANIMATED");
+    const CCameraComponent* const camera = game_camera(game_entities());
+    return camera && camera->first() && camera->first()->m_name == kAnimated;
+}
 void tell_player_mode_changed(const String&, const String&) {}
 void choose_mode_sounds(int32_t) {}
 bool menus_pause_game() { return g_menus && g_menus->pauses_game(); }
@@ -93,7 +98,7 @@ void read_profile() {}
 void read_save_summaries() {
     if (auto* const mode = static_cast<MainMenuMode*>(g_game->find_mode(String("MAINMENU")))) mode->m_files_are_read = true;   // @ 0x00133BCC
 }
-void make_main_camera() {}
+void make_main_camera() { make_camera_entity(game_entities(), "MainCamera"); }
 void show_minimap_board() {}
 
 }  // namespace msr::game

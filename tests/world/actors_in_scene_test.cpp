@@ -1,8 +1,9 @@
 // The actors of the player's first level, made from its own list and files (src/game/world/scenario.h), show their models by the model part
 // (src/game/world/model_component.h): each whose file names a model has it in the world's pass, where it stands, and those that a camera sees are drawn;
-// a group that is turned off takes its own out again, and nothing is left at the end. With MSR_PICTURES, a folder, two pictures are saved there, which asks
-// the graphics card.
+// a group that is turned off takes its own out again, and nothing is left at the end. The camera is the game's own (src/game/camera/camera_component.h), but the
+// test says where it goes: nothing follows Samus yet. With MSR_PICTURES, a folder, the pictures are saved there, which asks the graphics card.
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 #include <memory>
 #include <string>
@@ -10,6 +11,7 @@
 
 #include "check.h"
 #include "crt/arm_float.h"
+#include "game/camera/camera_component.h"
 #include "game/engine/game_clock.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
@@ -73,10 +75,14 @@ bool names_a_model(const CEntity& entity) {
 }
 
 struct View {
+    const char* name;
     const char* actor;   // of which one is in it
     Vector3 from, to;
+    float field;
 };
-constexpr View kViews[] = {{"spenergybestowalstatue", {500, -4600, 2300}, {50, -4850, 0}}, {"samusship", {-8300, 2700, 3300}, {-9350, 2050, 0}}};
+constexpr View kViews[] = {{"statue", "spenergybestowalstatue", {500, -4600, 2300}, {50, -4850, 0}, 30},
+                           {"ship", "samusship", {-8300, 2700, 3300}, {-9350, 2050, 0}, 30},
+                           {"ship_from_the_front", "samusship", {-9350, 2050, 2000}, {-9350, 2050, 0}, 45}};   // as the game looks at a level
 constexpr const char* kShip = "actors/props/samusship/models/samusship.bcmdl";
 
 void save(const View& view, const std::vector<Told>& told) {
@@ -99,7 +105,7 @@ void save(const View& view, const std::vector<Told>& told) {
     }
     gfx::Image out;
     CHECK(card->read(picture, &out));
-    CHECK(out.upright().save_png(std::string(folder) + "/actors_" + view.actor + ".png"));
+    CHECK(out.upright().save_png(std::string(folder) + "/actors_" + view.name + ".png"));
 }
 
 CModelUpdaterComponent* model_of(const CEntity& entity) { return dynamic_cast<CModelUpdaterComponent*>(entity.way(Way::kModelUpdater)); }
@@ -135,10 +141,6 @@ int main() {
     {
         // The world's own kind of layer isn't ported: this is the flat passes'.
         drawing->m_scene->m_passes[kPassWorld]->set_layer(new SceneLayer);
-        auto camera = std::make_unique<CameraObject>();
-        camera->m_object.m_view->make_matrices();
-        show_through(camera.get(), kPassWorld);
-
         LevelShapes shapes;
         g_level_shapes = &shapes;
         ActorClasses classes(files->devices);
@@ -157,7 +159,7 @@ int main() {
             ++g_step_count;
             lists.settle();
             level.settle();
-            lists.step(1.0f / 30, false, true, [] { return false; });
+            lists.step(1.0f / 30, true, true, [] { return false; });
             reset_drawing(*drawing->m_drawer);         // as the menus and the HUD leave it, which are drawn last in every frame of the game
             drawing->begin();
             drawing->prepare(1.0f / 30);
@@ -167,9 +169,25 @@ int main() {
         turn_all(true);
         drawing->m_scene->set_own_light(true);          // the levels' own lights come from files that aren't read yet
 
+        make_camera_entity(lists, "MainCamera");
+        lists.settle();
+        CCameraComponent* const camera = game_camera(lists);
+        CHECK(camera && sees_through(camera->m_camera, kPassWorld));
+        if (failures) return finish("actors in the scene");
+        lists.m_scenario = &level;
+        for (const CLogicCamera& one : level.m_cameras) CHECK(find_level_camera(lists, one.name) == &one && camera->controller(one.controller));
+
         for (const View& view : kViews) {
-            camera->m_object.look_back(view.from, 30, 30000);
-            camera->m_object.look_at(view.to);
+            CLogicCamera wanted;
+            wanted.controller = StringId("BOSS");
+            wanted.is_static = true;
+            wanted.position = view.from;
+            const float x = view.to.x - view.from.x, y = view.to.y - view.from.y, z = view.to.z - view.from.z, away = std::sqrt(x * x + y * y + z * z);
+            wanted.direction = {x / away, y / away, z / away};
+            wanted.fov_x = view.field;
+            wanted.default_interpolation = 10;
+            camera->show(wanted, true, true, true);
+            camera->play(wanted.controller, true);     // it is there at once also when it was at play already
             step();
             step();                                    // the part asks what the step before saw
             int shown = 0, in_view = 0;
@@ -192,7 +210,7 @@ int main() {
                 if (one.actor_class->name == StringId(view.actor)) CHECK(part->m_in_view);
             }
             CHECK(shown > 40 && in_view > 0 && in_view < shown / 4);
-            CHECK(keeper.told.size() >= size_t(in_view));
+            CHECK(keeper.told.size() > size_t(in_view));
             save(view, keeper.told);
         }
 
@@ -202,7 +220,6 @@ int main() {
         for (const EntityHandle& actor : level.m_actors)
             if (names_a_model(*actor.get())) CHECK(pass_of(model_of(*actor.get())->m_held->m_marks) == pass_of(kNoPass));
         same("drawn with everything off", (long long)keeper.told.size(), 0);
-        show_through(nullptr, kPassWorld);
         g_level_shapes = nullptr;
     }
     CHECK(!resources->find(StringId(kShip).hash()));   // nobody has it any longer

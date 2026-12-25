@@ -48,7 +48,7 @@ An actor (0x18A560): its name, its actor file's name, a place `fff`, angles `fff
 a letter (as a whole number) and a value: `i`, `f`, `b`, or a text for `s`. With any other letter nothing is read.
 
 **Kept by name.** Of two points, paths or cameras with one name the first stays; of two shapes the later is found. A point's angles are kept in radians, each within half a turn. A camera is a
-`CLogicCamera`, 0x5C bytes, whose field names are those above (0x2733DC). **The polygon shapes are made solid** (their +0x8C, 0x167658): what is wholly inside touches them too, which no other
+`CLogicCamera`, 0x5C bytes, whose names in the file are those above (0x2733DC); the class itself registers none (0x2733D8). **The polygon shapes are made solid** (their +0x8C, 0x167658): what is wholly inside touches them too, which no other
 file's shapes do. Nothing ported asks for any of the four yet.
 
 **The groups** (0x168078, 0x19CEB0). Each name is looked for among the actors (0x1BB540). One that none of them has is passed over, without a word. A group's name that is there already takes the
@@ -89,7 +89,6 @@ A component that isn't ported does nothing with its calls. The log names each su
 
 ## Not ported yet
 
-- `CLogicCamera` isn't in the class table, so its fields can't be asked for by name.
 - The texts at +0x7BC of the game object (0x1A53BC): those of an actor file's second list of names, unless `.bmsel` names the file.
 - An entity isn't taken out of the store at `*0x76F270` (flag 0x08).
 - The reading doesn't stop, as the original does before the shapes, after a camera and before an actor, when +0x1378 of the game object is set ([level-loading.md](level-loading.md), section 1).

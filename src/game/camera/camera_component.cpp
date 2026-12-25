@@ -1,0 +1,320 @@
+#include "game/camera/camera_component.h"
+
+#include <algorithm>
+#include <string>
+
+#include "crt/arm_float.h"
+#include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
+#include "game/graphics/scene_layers.h"
+#include "game/reflection/declare.h"
+#include "game/world/entity.h"
+#include "game/world/entity_lists.h"
+#include "game/world/scenario.h"
+
+namespace msr::game {
+namespace {
+
+using crt::canonical;
+
+constexpr int32_t kWorld = 0;       // the scene's pass
+constexpr int32_t kFirst = 5000;    // its parts step before those of other orders
+
+// What each controller's constructor sets of what all have. What else its class has and does isn't ported: it steps as any controller does.
+struct Kind {
+    StringId name;
+    int32_t rank = 0;
+    bool yields = false;
+    CCameraCtrl::Pace pace = CCameraCtrl::kByTime;
+    float round = 0;
+    float interp = -1.0f;
+};
+const Kind& kind(size_t i) {
+    using enum CCameraCtrl::Pace;
+    constexpr float kRound = 0x1.333334p-3f;
+    static const Kind kKinds[] = {
+        {StringId("METROID"), 1},                                        // @ 0x0033737C
+        {StringId("PUREFOLLOW")},                                        // @ 0x0039C6BC
+        {StringId("ADN"), 3, true, kInRounds, 0, 1000.0f},               // @ 0x002B3524
+        {StringId("FREECAMERA"), 6, false, kByTime, kRound},             // @ 0x002D5B78
+        {StringId("ANIMATED"), 5, false, kByTime, kRound},               // @ 0x00350F58
+        {StringId("RIDLEYPRESETCHANGE"), 3, true, kInRounds, 0, 1.0f},   // @ 0x00421EDC
+        {StringId("SYNCRONIZEDBLOCK"), 3, true, kInRounds, 0, 1000.0f},  // @ 0x0041BC20
+        {StringId("MELEE"), 3, true, kInRounds, 0, 1000.0f},             // @ 0x002F4010
+        {StringId("MANICMINERBOTSTUN"), 3, true, kByTime, 0, 20.0f},     // @ 0x0041A810
+        {StringId("QUEENGRAPPLE"), 3, true, kByTime, 0, 5.0f},           // @ 0x003B9F70
+        {StringId("BOSS"), 2},                                           // @ 0x002D473C
+        {StringId("death"), 100, false, kByTime, kRound},                // @ 0x002EECB4
+    };
+    static_assert(std::size(kKinds) == 12);
+    return kKinds[i];
+}
+
+void insert(List<CCameraCtrl*>& list, uint32_t index, CCameraCtrl* added) {
+    list.append(added);
+    std::rotate(list.begin() + index, list.end() - 1, list.end());
+}
+
+}  // namespace
+
+constinit CClass CCameraComponent::s_class = a_class<CCameraComponent, CComponent>("CCameraComponent");
+
+// @ 0x002E9FE4
+void CCameraComponent::declare(Declare<CCameraComponent>& d) {
+    using C = CCameraComponent;
+    d.property<&C::m_default_interp>("m_fDefaultInterp", 10.0f);
+    d.read_only<&C::current_interp>("m_fCurrentInterp");
+    d.property<&C::m_interp_change>("m_fCurrentInterpChangeSpeed", -1.0f);
+    d.property<&C::m_nearest>("m_fDefaultNear", 100.0f);
+    d.property<&C::m_farthest>("m_fDefaultFar", 60000.0f);
+    d.function<&C::show_by_name>("SetLogicCameraParams");
+    d.function<&C::controller_of>("GetLogicCameraController");
+    d.read_only<&C::position>("vCurrentPos");
+    d.read_only<&C::direction>("vCurrentDir");
+}
+
+CCameraComponent::~CCameraComponent() {
+    if (CCameraCtrl* const playing = first()) playing->end();
+    for (CCameraCtrl* const each : m_controllers) delete each;
+    if (!m_camera) return;
+    if (sees_through(m_camera, kWorld)) show_through(nullptr, kWorld);
+    delete_object(m_camera, kWorld);
+}
+
+void CCameraComponent::start_camera(float field, float nearest, float farthest, const Vector3& position, const Vector3& direction) {
+    m_camera = new CameraObject;
+    m_camera->m_object.m_view->make_matrices();
+    put_in_pass(m_camera->m_marks, m_camera->m_object, kWorld);
+    m_camera->m_object.look_back(position, field, farthest);
+    m_camera->m_object.look_along(direction);
+    m_field = m_first_field = field;
+    m_roll = 0;
+    m_nearest = m_first_nearest = nearest;
+    m_farthest = m_first_farthest = farthest;
+    show_through(m_camera, kWorld);
+    // Left out: the free camera's constructor sets "CompositeLights" of the renderer (0x001741D0).
+    for (size_t i = 0; i < 12; ++i) {
+        const Kind& of = kind(i);
+        auto* const made = new CCameraCtrl;
+        made->m_rank = of.rank;
+        made->m_yields = of.yields;
+        made->m_pace = of.pace;
+        made->m_round = of.round;
+        made->m_own_interp = made->m_interp = of.interp;
+        made->set_up(*this, of.name, position, direction);
+        m_controllers.append(made);
+    }
+}
+
+CCameraCtrl* CCameraComponent::controller(const StringId& name) const {
+    if (name.empty()) return nullptr;
+    const auto found = std::ranges::find(m_controllers, name, &CCameraCtrl::m_name);
+    return found == m_controllers.end() ? nullptr : *found;
+}
+
+void CCameraComponent::play(const StringId& name, bool at_once) {
+    if (CCameraCtrl* const wanted = controller(name)) play(*wanted, at_once);
+}
+
+void CCameraComponent::play(CCameraCtrl& wanted, bool at_once) {
+    if (!wanted.m_enabled) return;
+    log_once(std::string("Not ported yet: how the camera's controller moves it: ") + wanted.m_name.c_str());
+    for (CCameraCtrl* const each : m_controllers) each->m_eases = true;
+    if (first() == &wanted) {
+        if (!at_once) {
+            if (wanted.m_camera) wanted.stand_as_camera();
+        } else {
+            wanted.jump();
+            wanted.place_camera(false);
+        }
+        return;
+    }
+    wanted.m_eases = !at_once;
+    if (std::ranges::find(m_at_play, &wanted) != m_at_play.end()) {
+        wanted.went();
+        m_at_play.remove(&wanted);
+    }
+    const auto before = std::ranges::find_if(m_at_play, [&](const CCameraCtrl* each) { return each->m_rank <= wanted.m_rank; });
+    if (!m_at_play.empty() && before != m_at_play.begin()) {
+        wanted.came();
+        insert(m_at_play, uint32_t(before - m_at_play.begin()), &wanted);
+        return;
+    }
+    CCameraCtrl* const other = first();
+    if (!other) {
+        insert(m_at_play, 0, &wanted);
+        wanted.begin(*m_camera);
+        wanted.came();
+        return;
+    }
+    other->end();
+    wanted.came();
+    insert(m_at_play, 0, &wanted);
+    wanted.begin(*m_camera);
+    if (other->m_yields) {
+        other->went();
+        m_at_play.remove(other);
+    }
+}
+
+void CCameraComponent::show(CLogicCamera& camera, bool at_once, bool takes_interp, bool plays) {
+    CCameraCtrl* const wanted = controller(camera.controller);
+    if (camera.is_static && wanted) {
+        wanted->want_position(camera.position);
+        wanted->want_direction(camera.direction);
+    }
+    m_field = camera.fov_x;
+    if (takes_interp) m_default_interp = camera.default_interpolation;
+    if (wanted) wanted->m_level_camera = ObjectRef(&camera);
+    static const StringId kAnimated("ANIMATED");
+    const CCameraCtrl* const playing = first();
+    if (plays && (!playing || playing->m_name != camera.controller || playing->m_name == kAnimated || !playing->m_enabled)) play(camera.controller, at_once);
+}
+
+void CCameraComponent::look_as_at_first() const {
+    if (!m_camera) return;
+    m_camera->m_object.m_view->look_back(m_first_field, m_first_nearest, m_first_farthest);
+    m_camera->m_object.m_refilled = true;
+}
+
+void CCameraComponent::put_at(const Vector3& position) {
+    if (CCameraCtrl* const playing = first()) playing->m_now.position = position, playing->want_position(position);
+}
+
+void CCameraComponent::turn_to(const Vector3& direction) {
+    if (CCameraCtrl* const playing = first()) playing->m_now.direction = direction, playing->want_direction(direction);
+}
+
+void CCameraComponent::wait_for(CCameraCtrl& wanted, float interp, float change, float seconds) {
+    if (m_waits_for && m_waits_for != &wanted) m_waits_for->m_interp = m_waits_for->m_own_interp;
+    m_waits_for = &wanted;
+    m_wait = seconds;
+    wanted.m_interp = interp;
+    if (change < 0) m_current_interp = interp;
+    m_interp_change = change;
+}
+
+void CCameraComponent::wait_on(CCameraCtrl& wanted, float interp, float change, float delta) {
+    const float left = canonical(m_wait - delta);
+    m_wait = left < -1.0f ? -1.0f : left;
+    if (m_wait > 0 || m_waits_for != &wanted) return;
+    m_wait = -1.0f;
+    wanted.m_interp = interp;
+    m_interp_change = change;
+}
+
+Vector3 CCameraComponent::position() const { return first() ? first()->m_now.position : Vector3{0, 0, 0}; }
+Vector3 CCameraComponent::direction() const { return first() ? first()->m_now.direction : Vector3{0, 0, 0}; }
+
+void CCameraComponent::show_by_name(const char* name, bool at_once) {
+    if (CLogicCamera* const camera = find_level_camera(game_entities(), StringId(name))) show(*camera, at_once, true, true);
+}
+
+const char* CCameraComponent::controller_of(const char* name) {
+    const CLogicCamera* const camera = find_level_camera(game_entities(), StringId(name));
+    return camera ? camera->controller.c_str() : nullptr;
+}
+
+void CCameraComponent::step(float delta) {
+    static const StringId kRidley("RIDLEYPRESETCHANGE"), kFree("FREECAMERA");
+    if (!enabled()) return;
+    if (first() && first()->m_name == kRidley) delta = canonical(delta / game_speed());
+    if (m_on_for > 0) {
+        m_on_for = canonical(m_on_for - delta);
+        if (m_on_for <= 0) return enable(false);
+    }
+    if (m_ignores_slow_motion) delta = canonical(delta / game_speed());
+    if (!m_camera) return;
+    if (m_is_free) play(kFree, false);
+
+    CCameraCtrl* playing = nullptr;
+    bool one_ended = false;
+    while (!m_at_play.empty()) {
+        playing = m_at_play[0];
+        if (!playing->is_over()) {
+            if (one_ended) playing->begin(*m_camera);
+            break;
+        }
+        if (!one_ended) playing->end();
+        one_ended = true;
+        playing->went();
+        m_at_play.remove_at(0);
+    }
+    if (!playing) return;                                // the last one that ended still steps once
+
+    m_other_interp_for = canonical(m_other_interp_for - delta);
+    float wanted = playing->m_interp;
+    if (!(wanted > 0)) {
+        if (m_other_interp_for > 0)
+            wanted = m_other_interp;
+        else
+            m_other_interp_for = 0, wanted = m_default_interp;
+    }
+    if (!(m_interp_change >= 0)) {
+        m_current_interp = wanted;
+    } else {
+        float share = canonical(m_interp_change * delta);
+        share = share <= 0 ? 0 : share >= 1.0f ? 1.0f : share;
+        m_current_interp = canonical(m_current_interp + canonical(wanted - m_current_interp) * share);
+    }
+    playing->step(delta);
+    const CameraStand stand = playing->m_now;
+    // Left out: the presets that shake it, which come in between here.
+    CameraView& view = *m_camera->m_object.m_view;
+    if (view.m_is_carried) return;
+    m_camera->m_object.look_back(stand.position, stand.field, m_farthest);
+    m_camera->m_object.look_along(stand.direction);
+    view.m_roll = stand.roll;
+    view.set_m44(stand.depth > 1.0f ? stand.depth : 1.0f);
+    m_camera->m_object.m_refilled = true;
+}
+
+void make_camera_entity(EntityLists& lists, const char* name) {
+    if (lists.find(StringId(name), EntityLists::kScenarioToo | EntityLists::kWaitingToo)) return;
+    auto* const entity = new CEntity;                    // @ 0x001A4C24
+    entity->name = StringId(lists.free_name(name).c_str());
+    lists.m_waiting.push_back(entity);
+    entity->steps_with_enemies = true;
+    struct Row {
+        const char* name;
+        const char* component;
+        float interval;
+    };
+    for (const Row& row : {Row{"CAMERA", "CCameraComponent", 0.0f}, Row{"SCRIPT", "CScriptComponent", -1.0f}}) {
+        std::unique_ptr<CComponent> part = make_component(StringId(row.component));
+        if (!part) continue;
+        auto* const settings = new CCharClassComponent;
+        settings->name = StringId(row.name);
+        settings->component = StringId(row.component);
+        settings->interval = row.interval;
+        settings->m14 = kFirst;
+        part->take_settings(settings, true);
+        entity->add(std::move(part));
+    }
+    entity->sort_parts();
+    entity->start_parts();
+    entity->waits_for_group = false;
+    entity->turn(true);
+    auto* const camera = static_cast<CCameraComponent*>(entity->way(Way::kCamera));
+    if (!camera) return;
+    camera->start_camera(45.0f, 100.0f, 15000.0f, {0, 0, 15000.0f}, {0, 0, -1.0f});
+    if (CEntity* const player = lists.m_player.get()) {   // nothing comes of it, as no controller is at play yet
+        const Matrix& at = player->place.m_matrix;
+        camera->put_at({canonical(at.rows[0][3] + 0.0f), canonical(at.rows[1][3] + 0.0f), canonical(at.rows[2][3] + 2000.0f)});
+        camera->turn_to({0, 0, -1.0f});
+    }
+}
+
+CCameraComponent* game_camera(EntityLists& lists) {
+    CEntity* const entity = lists.camera();
+    return entity ? static_cast<CCameraComponent*>(entity->way(Way::kCamera)) : nullptr;
+}
+
+CLogicCamera* find_level_camera(EntityLists& lists, const StringId& name) {
+    auto* const scenario = static_cast<Scenario*>(lists.m_scenario);   // the original has one class for both
+    if (!scenario) return nullptr;
+    const auto found = std::ranges::find(scenario->m_cameras, name, &CLogicCamera::name);
+    return found == scenario->m_cameras.end() ? nullptr : &*found;
+}
+
+}  // namespace msr::game

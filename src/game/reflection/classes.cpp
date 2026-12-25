@@ -2,6 +2,7 @@
 // fails when one is missing or out of order.
 #include "game/behavior/base_condition.h"
 #include "game/behavior/target_distance_condition.h"
+#include "game/camera/camera_component.h"
 #include "game/camera/camera_fx.h"
 #include "game/graphics/animation_nodes.h"
 #include "game/menus/display_container.h"
@@ -26,6 +27,7 @@
 #include "game/world/model_component.h"
 #include "game/world/player_movement.h"
 #include "game/world/samus_movement.h"
+#include "game/world/scenario.h"
 
 namespace msr {
 
@@ -33,6 +35,7 @@ std::span<CClass* const> all_classes() {
     static constexpr CClass* kClasses[] = {
         &game::CTunableMusicVolume::s_class,
         &game::CTunableSubAreaManager::s_class,
+        &game::CCameraComponent::s_class,
         &game::Reverb::s_class,
         &game::SoundModifiers::s_class,
         &game::CAnimatedNode::s_class,
@@ -116,11 +119,13 @@ std::span<CClass* const> all_classes() {
         &game::CTunableReserveTanks::s_class,
         &game::CTunable::s_class,
         &CTypedObject::s_class,
+        &game::CLogicCamera::s_class,
         &game::CTunableCutscene::s_class,
         &game::CComponent::s_class,
         &game::CMovementComponent::s_class,
         &game::CTunablePlayerMovement::s_class,
         &game::CPlayerMovement::s_class,
+        &game::CCameraCtrl::s_class,
         &game::CCameraFX::s_class,
         &game::CCameraFX_CrossShake::s_class,
         &game::CCameraFX_MotionShake::s_class,

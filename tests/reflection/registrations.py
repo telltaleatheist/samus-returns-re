@@ -149,9 +149,12 @@ def original_defaults(reader, names):
             fault(f"{c['name']}: the original's set_defaults didn't finish: {m.fault}")
             continue
         for f in fields:
+            if f["kind"] == reflection.READ_ONLY and f["offset"] is not None:
+                continue
             if f["offset"] is None or f["kind"] == reflection.PROPERTY and f["type"] == "i":        # some getters convert
                 m.run(f["getter"], (at,))
-                left[c["name"], plain(f["name"])] = f"{m.reg(0):0{8 if f['type'] == 'i' else 2}X}"
+                left[c["name"], plain(f["name"])] = (value_left(m, m.reg(0), f) if f["type"] == "v" else
+                                                     f"{m.reg(0):0{8 if f['type'] == 'i' else 2}X}")
             else:
                 left[c["name"], plain(f["name"])] = value_left(m, at + f["offset"], f)
     return left
@@ -249,8 +252,11 @@ def main():
         if functions_of.get(name, []) != wanted:
             fault(f"{name}: its functions are {functions_of.get(name, [])}, the original's {wanted}")
     left = original_defaults(reader, listed)
+    # what nothing but the constructor writes: set_defaults leaves these as they are
+    untold = {(a, plain(f["name"])) for a in listed for b in reader.ancestors(theirs[a]) for f in fields.get(b["name"], [])
+              if f["kind"] == reflection.READ_ONLY and f["offset"] is not None}
     for name, field, ours in program.rows["after"]:
-        if ours != left.get((name, field)):
+        if ours != left.get((name, field), ours if (name, field) in untold else None):
             fault(f"{name}.{field}: set_defaults leaves {ours}, the original's {left.get((name, field))}")
     for row in program.rows["wrong"]:
         fault(" ".join(row))

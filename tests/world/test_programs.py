@@ -21,6 +21,7 @@ ENTITIES = dict(target="entities_probe", script="tests/world/entities.py")
 ENTITY_FILES = [*ACTOR_FILES, "tests/world/actor_files.py"]
 program("entities", **ENTITIES, needs=["MSR_CODE_BIN"], files=ENTITY_FILES)
 program("entity_lists", target="entities_probe", script="tests/world/entity_lists.py", needs=["MSR_CODE_BIN"], files=[*ENTITY_FILES, "tests/world/entities.py"])
+program("camera", target="camera_probe", script="tests/world/camera.py", needs=["MSR_CODE_BIN"], files=[*ENTITY_FILES, "tests/world/entities.py", "tests/world/entity_lists.py"])
 STEPS = dict(target="entities_probe", script="tests/world/entity_steps.py")
 STEP_FILES = [*ENTITY_FILES, "tests/world/entities.py", "tests/world/entity_lists.py"]
 program("entity_steps", **STEPS, needs=["MSR_CODE_BIN"], files=STEP_FILES)

@@ -1693,9 +1693,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00133BD8	136	4			unknown	none	no evidence			
 00133C60	1780	52			engine	high	read: loads the tunables file	src/game/tunables/balance_file.cpp load_tunables	balance_file shipped_values	
 00134354	16				engine	weak	related code 0.62, strength 1.0: neighbors			
-00134364	344	8			unknown	none	no evidence			
+00134364	344	8			unknown	none	no evidence	src/game/camera/camera_component.cpp CCameraComponent::wait_for	camera	
 001344BC	160	4			unknown	none	no evidence			
-0013455C	44				unknown	none	no evidence			
+0013455C	44				unknown	none	no evidence	src/game/camera/camera_component.cpp CCameraComponent::look_as_at_first	camera	
 00134588	84	4			unknown	none	no evidence			
 001345DC	748	20			unknown	none	no evidence	src/game/text/texts.cpp	text_requests	
 001348C8	40	4		852	samus	high	class 00799010: vtable			
@@ -2324,7 +2324,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001619AC	1116	56			world	likely	related code 0.87, strength 3.7: callers, neighbors, shared data			
 00161E08	1372	16			world	likely	related code 0.90, strength 2.4: neighbors, callers			
 00162364	512	12			world	likely	related code 1.00, strength 2.1: callers, neighbors			
-00162564	584	8			unknown	none	no evidence			
+00162564	584	8			unknown	none	no evidence	src/game/camera/camera_component.cpp CCameraComponent::show	camera	
 001627AC	380				world	likely	related code 1.00, strength 2.0: callers, neighbors			
 00162928	244				unknown	none	no evidence			
 00162A1C	400	28			unknown	none	no evidence			
@@ -2744,12 +2744,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0017FF20	44	8			unknown	none	no evidence			
 0017FF4C	224				unknown	none	no evidence			
 0018002C	444	4			unknown	none	no evidence	src/game/world/entity_lists.cpp delete_later	entity_steps entity_steps_real level_real	
-001801E8	228	4			unknown	none	no evidence			
-001802CC	20				unknown	none	no evidence			
+001801E8	228	4			unknown	none	no evidence	src/game/camera/camera_component.cpp find_level_camera	actors_in_scene	
+001802CC	20				unknown	none	no evidence	src/game/camera/camera_component.cpp game_camera	actors_in_scene	
 001802E0	1788	80			unknown	none	no evidence			
 001809DC	88	8			unknown	none	no evidence	src/game/engine/game_object.cpp	game_ease_speed_001809DC	
 00180A34	116				world	likely	called only by 001668C8 and what it calls	src/game/world/scenario.cpp read_named	scenario_list scenario_list_real level_real	
-00180AA8	124	20		866	graphics-engine	high	class 00799590: sets its vtable	src/game/world/scenario.h LogicCamera	scenario_list scenario_list_real level_real	
+00180AA8	124	20		866	graphics-engine	high	class 00799590: sets its vtable	src/game/world/scenario.h CLogicCamera	scenario_list scenario_list_real level_real	
 00180B24	328				unknown	none	no evidence			
 00180C6C	20	4		863	engine	high	class 007994B0: constructor			
 00180C80	268	12			unknown	none	no evidence			
@@ -2769,7 +2769,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00182450	444				world	weak	related code 1.00, strength 1.8: callers, neighbors			
 0018260C	112				world	likely	related code 0.86, strength 2.1: callers, neighbors, callees	src/game/world/sub_area_parts.cpp turn_all	sub_area_parts	
 0018267C	108				unknown	none	no evidence			
-001826E8	16				unknown	none	no evidence			
+001826E8	16				unknown	none	no evidence	src/game/camera/camera_component.h first	camera	
 001826F8	72	16			world	likely	called only by 001761BC and what it calls			
 00182740	700	88			world	weak	related code 0.62, strength 2.3: neighbors, callees			
 001829FC	3028	64		39	world	high	file 39: reads its variable 00706EAC			
@@ -3774,8 +3774,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001C69DC	296	4			unknown	none	no evidence	src/game/graphics/animation_tree_file.h AnimationTreeFiles	animation_trees, animation_trees_real	
 001C6B04	12	4	returns constant	302	bosses	high	file 302: reads its variable 0078101C			
 001C6B10	116				unknown	none	no evidence			
-001C6B84	136				unknown	none	no evidence			001C6C0C
-001C6C0C	1360				graphics-engine	weak	related code 0.85, strength 1.8: callers, neighbors			
+001C6B84	136				unknown	none	no evidence	src/game/camera/camera_component.cpp CCameraComponent::play	camera	001C6C0C
+001C6C0C	1360				graphics-engine	weak	related code 0.85, strength 1.8: callers, neighbors	src/game/camera/camera_component.cpp CCameraComponent::play	camera	
 001C715C	120	4			world	weak	related code 0.67, strength 1.5: callers			
 001C71D4	4828	4			graphics-engine	weak	related code 0.61, strength 1.0: neighbors	src/game/graphics/surroundings.h SurroundingsPreset	surroundings_files surroundings_files_real	
 001C84B0	12	4	returns constant	719	graphics-engine	high	file 719: reads its variable 00791118			
@@ -6054,34 +6054,34 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0024BA84	1636	16			unknown	none	no evidence			
 0024C0E8	12				engine	weak	related code 0.80, strength 1.9: neighbors, callers			0024C0F4
 0024C0F4	780	16		865	engine	high	file 865: reads its variable 00759804			
-0024C400	420	4			graphics-engine	weak	related code 0.71, strength 2.5: callers, neighbors			
-0024C5A4	20			890	graphics-engine	high	class 0079A088: vtable			
+0024C400	420	4			graphics-engine	weak	related code 0.71, strength 2.5: callers, neighbors	src/game/camera/camera_controller.cpp CCameraCtrl::set_up	camera	
+0024C5A4	20			890	graphics-engine	high	class 0079A088: vtable	src/game/camera/camera_controller.h is_over	camera	
 0024C5B8	4			890	graphics-engine	high	file 890: between 0024C5A4 and 0024C5BC			
-0024C5BC	4			890	graphics-engine	high	class 0079A088: vtable			
+0024C5BC	4			890	graphics-engine	high	class 0079A088: vtable	src/game/camera/camera_controller.h start_over	camera	
 0024C5C0	64		create	890	graphics-engine	high	class 0079A088: create			
-0024C600	28			890	graphics-engine	high	class 0079A088: vtable			
-0024C61C	28			890	graphics-engine	high	class 0079A088: vtable			
-0024C638	4			890	graphics-engine	high	class 0079A088: vtable			
+0024C600	28			890	graphics-engine	high	class 0079A088: vtable	src/game/camera/camera_controller.h want_direction	camera	
+0024C61C	28			890	graphics-engine	high	class 0079A088: vtable	src/game/camera/camera_controller.h want_position	camera	
+0024C638	4			890	graphics-engine	high	class 0079A088: vtable	src/game/camera/camera_controller.h came	camera	
 0024C63C	4			890	graphics-engine	high	class 0079A088: vtable			
-0024C640	44			890	graphics-engine	high	class 0079A088: vtable			
-0024C66C	4			890	graphics-engine	high	class 0079A088: vtable			
-0024C670	60	20	fields	890	graphics-engine	high	class 0079A088: fields			
+0024C640	44			890	graphics-engine	high	class 0079A088: vtable	src/game/camera/camera_controller.cpp CCameraCtrl::take_field	camera	
+0024C66C	4			890	graphics-engine	high	class 0079A088: vtable	src/game/camera/camera_controller.h went	camera	
+0024C670	60	20	fields	890	graphics-engine	high	class 0079A088: fields	src/game/camera/camera_controller.cpp CCameraCtrl::declare	registrations	
 0024C6AC	1068	28		890	graphics-engine	high	class 0079A088: vtable			
 0024CAD8	4			890	graphics-engine	high	class 0079A088: vtable			
 0024CADC	136	16		890	graphics-engine	high	file 890: between 0024CAD8 and 0024CB64			
-0024CB64	308	12		890	graphics-engine	high	class 0079A088: vtable			
+0024CB64	308	12		890	graphics-engine	high	class 0079A088: vtable	src/game/camera/camera_controller.cpp CCameraCtrl::ease	camera	
 0024CC98	4				unknown	none	no evidence			
 0024CC9C	4			660	bosses	high	class 0078E368: vtable			0024CCA0
-0024CCA0	148	4		890	graphics-engine	high	class 0079A088: vtable			
+0024CCA0	148	4		890	graphics-engine	high	class 0079A088: vtable	src/game/camera/camera_controller.cpp CCameraCtrl::jump	camera	
 0024CD34	40			891	graphics-engine	high	class 0079A114: vtable			0024CD5C
-0024CD5C	444	8		890	graphics-engine	high	class 0079A088: vtable			
-0024CF18	108	8		890	graphics-engine	high	class 0079A088: vtable			
+0024CD5C	444	8		890	graphics-engine	high	class 0079A088: vtable	src/game/camera/camera_controller.cpp CCameraCtrl::step	camera	
+0024CF18	108	8		890	graphics-engine	high	class 0079A088: vtable	src/game/camera/camera_controller.cpp CCameraCtrl::aim	camera	
 0024CF84	4			135	graphics-engine	high	class 0077B3F0: vtable			0024CF88
-0024CF88	444	16		890	graphics-engine	high	class 0079A088: vtable			
+0024CF88	444	16		890	graphics-engine	high	class 0079A088: vtable	src/game/camera/camera_controller.cpp CCameraCtrl::begin	camera	
 0024D144	4			890	graphics-engine	high	class 0079A088: vtable			
 0024D148	4			892	graphics-engine	high	class 0079A1AC: vtable			0024D14C
-0024D14C	36	4		890	graphics-engine	high	class 0079A088: vtable			
-0024D170	216	24		890	graphics-engine	high	class 0079A088: constructor			
+0024D14C	36	4		890	graphics-engine	high	class 0079A088: vtable	src/game/camera/camera_controller.cpp CCameraCtrl::end	camera	
+0024D170	216	24		890	graphics-engine	high	class 0079A088: constructor	src/game/camera/camera_controller.h CCameraCtrl	camera	
 0024D248	132	4		890	graphics-engine	high	class 0079A088: vtable			
 0024D2CC	4			661	graphics-engine	high	class 0078E400: vtable			0024D2D0
 0024D2D0	120	4		890	graphics-engine	high	class 0079A088: vtable			
@@ -6425,7 +6425,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0026C11C	532	20			unknown	none	no evidence			
 0026C330	908	52			gui	weak	related code 0.65, strength 2.3: callers			
 0026C6BC	104	8			lua	weak	related code 0.88, strength 1.5: callers	src/game/engine/game_object.cpp	game_set_speed_for_0026C6BC	
-0026C724	1584	96			graphics-engine	weak	related code 0.67, strength 3.0: callees, neighbors			
+0026C724	1584	96			graphics-engine	weak	related code 0.67, strength 3.0: callees, neighbors	src/game/camera/camera_component.cpp make_camera_entity	camera	
 0026CD54	64	12			gui	weak	related code 0.64, strength 2.4: callers, shared data			
 0026CD94	20	4			unknown	none	no evidence	src/game/engine/game_object.cpp	game_give_back_speed_0026CD94	
 0026CDA8	220	4			unknown	none	no evidence			
@@ -6533,7 +6533,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0027321C	200	12			world	weak	related code 0.81, strength 2.1: callers			
 002732E4	76				world	weak	related code 0.68, strength 2.1: callers			
 00273330	168	20	create	866	graphics-engine	high	class 00799590: create			
-002733D8	4		fields	866	graphics-engine	high	class 00799590: fields			
+002733D8	4		fields	866	graphics-engine	high	class 00799590: fields	src/game/world/scenario.h declare	registrations	
 002733DC	900	56		866	graphics-engine	high	file 866: reads its variable 00799590			
 00273760	44	4		866	graphics-engine	high	class 00799590: vtable			
 0027378C	4				graphics-engine	weak	related code 0.75, strength 1.0: neighbors			
@@ -8699,34 +8699,34 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002E9B4C	272	16		302	bosses	high	class 0078101C: constructor			
 002E9C5C	16			302	bosses	high	class 0078101C: vtable			
 002E9C6C	192	4		302	bosses	high	class 0078101C: vtable			
-002E9D2C	20	4		35	graphics-engine	high	class 007716BC: vtable			
+002E9D2C	20	4		35	graphics-engine	high	class 007716BC: vtable	src/game/camera/camera_component.h turned_off	camera	
 002E9D40	64		create	35	graphics-engine	high	class 007716BC: create			
 002E9D80	176	16		35	graphics-engine	high	file 35: reads its variable 00706768			
 002E9E30	252	4		35	graphics-engine	high	file 35: between 002E9D80 and 002E9FE4			
 002E9F2C	60	4		35	graphics-engine	high	file 35: between 002E9D80 and 002E9FE4			
 002E9F68	124			35	graphics-engine	high	file 35: between 002E9D80 and 002E9FE4			
-002E9FE4	804	428	fields	35	graphics-engine	high	class 007716BC: fields			
+002E9FE4	804	428	fields	35	graphics-engine	high	class 007716BC: fields	src/game/camera/camera_component.cpp CCameraComponent::declare	registrations	
 002EA308	468	24		35	graphics-engine	high	file 35: between 002E9FE4 and 002EA5F0			
 002EA4DC	72	4		35	graphics-engine	high	file 35: between 002E9FE4 and 002EA5F0			
 002EA524	204			35	graphics-engine	high	file 35: between 002E9FE4 and 002EA5F0			
-002EA5F0	104	8		35	graphics-engine	high	class 007716BC: accessor			
-002EA658	128	8		35	graphics-engine	high	file 35: between 002EA5F0 and 002EA8A8			
+002EA5F0	104	8		35	graphics-engine	high	class 007716BC: accessor	src/game/camera/camera_component.cpp CCameraComponent::show_by_name		
+002EA658	128	8		35	graphics-engine	high	file 35: between 002EA5F0 and 002EA8A8	src/game/camera/camera_component.cpp CCameraComponent::wait_on	camera	
 002EA6D8	464	8		35	graphics-engine	high	file 35: between 002EA5F0 and 002EA8A8			
-002EA8A8	124	12		35	graphics-engine	high	class 007716BC: accessor			
+002EA8A8	124	12		35	graphics-engine	high	class 007716BC: accessor	src/game/camera/camera_component.cpp CCameraComponent::controller_of		
 002EA924	256	4		35	graphics-engine	high	file 35: between 002EA8A8 and 002EB3B0			
-002EAA24	2240	56		35	graphics-engine	high	file 35: between 002EA8A8 and 002EB3B0			
+002EAA24	2240	56		35	graphics-engine	high	file 35: between 002EA8A8 and 002EB3B0	src/game/camera/camera_component.cpp CCameraComponent::start_camera	camera	
 002EB2E4	204			35	graphics-engine	high	file 35: between 002EA8A8 and 002EB3B0			
-002EB3B0	1280	16		35	graphics-engine	high	class 007716BC: vtable			
+002EB3B0	1280	16		35	graphics-engine	high	class 007716BC: vtable	src/game/camera/camera_component.cpp CCameraComponent::step	camera	
 002EB8B0	200			35	graphics-engine	high	file 35: between 002EB3B0 and 002EB9C4			
 002EB978	76	4		35	graphics-engine	high	file 35: between 002EB3B0 and 002EB9C4			
-002EB9C4	20	4		35	graphics-engine	high	class 007716BC: vtable			
+002EB9C4	20	4		35	graphics-engine	high	class 007716BC: vtable	src/game/camera/camera_component.h turned_on	camera	
 002EB9D8	920	48		35	graphics-engine	high	class 007716BC: vtable			
-002EBD70	60			35	graphics-engine	high	file 35: between 002EB9D8 and 002EBE34			
-002EBDAC	60			35	graphics-engine	high	file 35: between 002EB9D8 and 002EBE34			
+002EBD70	60			35	graphics-engine	high	file 35: between 002EB9D8 and 002EBE34	src/game/camera/camera_component.cpp CCameraComponent::turn_to	camera	
+002EBDAC	60			35	graphics-engine	high	file 35: between 002EB9D8 and 002EBE34	src/game/camera/camera_component.cpp CCameraComponent::put_at	camera	
 002EBDE8	76	4		35	graphics-engine	high	file 35: between 002EB9D8 and 002EBE34			
-002EBE34	632	72		35	graphics-engine	high	class 007716BC: constructor			
+002EBE34	632	72		35	graphics-engine	high	class 007716BC: constructor	src/game/camera/camera_component.h CCameraComponent	camera	
 002EC0AC	16			35	graphics-engine	high	class 007716BC: vtable			
-002EC0BC	764	28		35	graphics-engine	high	class 007716BC: vtable			
+002EC0BC	764	28		35	graphics-engine	high	class 007716BC: vtable	src/game/camera/camera_component.cpp CCameraComponent::~CCameraComponent	camera	
 002EC3B8	64		create	144	enemies	high	class 0077BAC8: create			
 002EC3F8	4		fields	144	enemies	high	class 0077BAC8: fields			
 002EC3FC	260	20		144	enemies	high	class 0077BAC8: constructor			
@@ -16734,7 +16734,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0052281C	92	4			bosses	weak	related code 0.86, strength 1.5: callers			
 00522878	8				graphics-engine	weak	related code 0.82, strength 1.5: callers			
 00522880	40				unknown	none	no evidence			
-005228A8	92	4			unknown	none	no evidence	src/game/math/matrix.cpp between	between_00521CB0 animations animations_real	
+005228A8	92	4			unknown	none	no evidence	src/game/math/vector3.h along	between_00521CB0 animations animations_real camera	
 00522904	60	8			gui	likely	related code 0.92, strength 5.4: callers	src/game/math/interpolate.cpp		
 00522940	132	8			unknown	none	no evidence			
 005229C4	116	12			graphics-engine	weak	related code 0.67, strength 1.5: callers			
@@ -20393,13 +20393,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E56B8	48			701	samus	high	class 007904BC: accessor	src/game/tunables/weapon_tunables.h	add_source_SpazerBeam_005E56B8	
 005E56E8	12			706	samus	high	class 00790890: accessor			
 005E56F4	12			887	samus	high	class 00799E78: accessor	src/game/world/player_movement.cpp	movements movements_real	
-005E5700	32	4		35	graphics-engine	high	class 007716BC: accessor			
-005E5720	32	4		35	graphics-engine	high	class 007716BC: accessor			
+005E5700	32	4		35	graphics-engine	high	class 007716BC: accessor	src/game/camera/camera_component.cpp CCameraComponent::direction	registrations	
+005E5720	32	4		35	graphics-engine	high	class 007716BC: accessor	src/game/camera/camera_component.cpp CCameraComponent::position	registrations	
 005E5740	8			35	graphics-engine	high	class 007716BC: accessor			
 005E5748	8			35	graphics-engine	high	class 007716BC: accessor			
 005E5750	8			35	graphics-engine	high	class 007716BC: accessor			
 005E5758	8			35	graphics-engine	high	class 007716BC: accessor			
-005E5760	8			35	graphics-engine	high	class 007716BC: accessor			
+005E5760	8			35	graphics-engine	high	class 007716BC: accessor	src/game/camera/camera_component.h current_interp	registrations	
 005E5768	8			35	graphics-engine	high	class 007716BC: accessor			
 005E5770	8			35	graphics-engine	high	class 007716BC: accessor			
 005E5778	8			35	graphics-engine	high	class 007716BC: accessor			

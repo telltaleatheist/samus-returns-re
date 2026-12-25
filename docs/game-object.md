@@ -275,7 +275,7 @@ So the map and the pause menu are the game paused, in a mode that steps all the 
 paused; the time played, by raw time of at most 1 s, not in a cutscene; paused, it ends here. Then item drops (0x27498C), the cutscene if there is
 one, else the entities (0x26DBD4), then 0x273E94 and 0x3A8108 (graphics, ?). When byte +0x68 is above 0, 0x24FD90 runs too, a sequence of six parts with white
 fades that puts the third entity in the player's place. It looks like Samus's death, but who starts it is not checked.
-Enter: gives back the speed; from the menus and the credits it goes on where it was; from the main menu and the like it makes the camera "MainCamera" (0x26C724) and
+Enter: gives back the speed; from the menus and the credits it goes on where it was; from the main menu and the like it makes the camera "MainCamera" (0x26C724, ported: [scene.md](scene.md)) and
 the HUD (0x251C84); from a cutscene it sets +0x139E. Leave: keeps the speed; to INGAME_MENU and MAP_MENU it unloads nothing; to CREDITS it drops the HUD; to
 LOADING it unloads the scenario only (0x132594); to anything else it unloads all.
 

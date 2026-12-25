@@ -104,6 +104,10 @@ extern float g_time_speed;
 // Of 0x1A8290's flags; docs/entities.md has the others.
 enum EntityFlag : uint8_t { kListed = 0x02, kBeginsPlay = 0x04, kFlag118 = 0x10, kWaitsForGroup = 0x20, kInScenario = 0x40, kStaysOff = 0x80 };
 
+// A part of that class, not told anything yet. Null when the original has no such component; one that isn't ported is an empty part. Inline at
+// 0x001A8290 and 0x0026C724
+std::unique_ptr<CComponent> make_component(const StringId& component);
+
 // A new entity of that class, with its parts, told what the file says, at 0, 0, 0. Null without a class. Its name is that one or, if
 // something in the lists has it, one like it. With kListed the lists own it, else the caller does. @ 0x001A8290, with 0x001A4C24
 CEntity* make_entity(EntityLists& lists, const char* name, CCharClass* of, uint8_t flags);
