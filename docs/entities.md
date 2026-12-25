@@ -149,6 +149,30 @@ From +0x128 on an entity keeps 37 pointers to its parts, so that nobody has to l
 class or derived from it: the part `MOVEMENT` can be three of them at once, as a `CMovementComponent`, a `CPlayerMovement` and a `CSamusMovement`. The list is in `entity.cpp`. A later part of the same name
 takes the pointer, or empties it.
 
+## The model
+
+`CModelUpdaterComponent` (`model_component.h`; vtable 0x6D7314, 0x2E4 bytes) owns what is seen of an entity: a held model (`HeldModel`, 0x1B4 bytes) at +0x30, a thing of the scene's world ([scene.md](scene.md)).
+
+- **Loaded** by the call `LoadModel` (0x3AB674, 0x3AB2AC), with one file name or two. The second only says where else textures may lie ([models.md](models.md)). One that is there already goes first, but while the
+  entity's +0xE4 is set, it stays and nothing is loaded. The new one gets the scale of the entity along x for all three, goes in its pass (+0x34, 0 for less than that) if the part is on, and is hidden if +0x41 says so. A joint
+  "DC_Floor", where the file has it at rest, gives +0x38, turned around: how far the floor is below.
+- **Where it stands:** as the entity is moved and turned, the model is at once (the table above). In the part's step (0x3AAE4C) it gets both again with what is added to them: the settings' `m_vInitPosWorldOffset` and `m_vInitAngWorldOffset`,
+  which the functions `SetPosWorldOffset` and `SetAngWorldOffset` change; half a turn less around y while +0x6C is set; and a **shake** (0x3A8388), which each 0.1 s moves it for one step by a random number along x and y.
+- **It steps in the scene**, not here. Only one that `SetSynchronousUpdate` was called for (+0x2E0) steps its joints with the entity too (0x1D42CC), so that what asks for a joint gets this step's.
+- **In view** (+0x40): what the camera saw in the frame before. With it goes the time it was last seen (+0x3C). An actor whose file has +0xE4 set is never stepped, so its own stays as it was at first.
+- **Turned off** it leaves its pass, and comes back when it is turned on.
+- **Its other calls:** `SetSceneIdx` the pass, `SetVisible`, `SetCullingSphere` a sphere by which the camera looks for it, `ShowRandomNode` one of the parts name1, name2 and so on, `SetModelRootNodeName` a name (+0x50). `SetShadowsFlags`
+  reads two flags and does nothing, and so does `SetScenarioParams`, which 658 models of the levels are told a number by (0x3A8878). `LoadModelByFusion` loads the second of two files in fusion mode.
+
+**When the model changes, nobody tells the animation tree.** A tree is given the model once, as `LoadAnimTree` is called (0x3542C4 and 0x1A9420, the two callers of 0x1D784C, which goes to 0x1F8118): its player then has the model's address (+0x3C),
+and the new model's item knows nothing of the tree. None of the three that load a model (0x3AB674, 0x3A839C, 0x5133E0) does anything about it, so the original's player would keep the address of a model that is gone. No actor file does that: each
+of the 127 actors with both calls has one `LoadModel`, before its `LoadAnimTree`. Ours takes the address from the player as the model goes, and a player without a model moves nothing (docs/fixes.md). The new model stands still until the tree is
+given it (`AnimationTree::move`), as in the original.
+
+**Left out of the step:** what the animation part says ("Look At Target", "Material Property Transition" and "Invert Model Rotation" of an action, 0x3A9714, 0x3A9DF8), joints that scripts pull (0x3A9B9C), the place between two steps from the interpolation part
+(+0x168), and the grab part's wish for joints at once (+0x184). **Not ported:** a model that hangs on another's joint (`LinkTo`, 0x3AA630), tints and blinking (0x3A8B74), and the two classes that derive from this one, for several models
+(`CMultiModelUpdaterComponent`, 0x791340) and for Samus (`CSamusModelUpdaterComponent`, 0x7913CC).
+
 ## Components that aren't ported
 
 They are empty parts (`UnportedComponent`): they take their settings and every call, and do nothing. The log names each kind once, and each function that a file calls on one. None is of any class but `CComponent`, so an empty part is
@@ -180,6 +204,9 @@ At 0x6CBB28. Ours has those that ported code calls: +0x14 to +0x30, +0x44, +0x48
 
 ## Tests
 
+- `model_component`: the model part on both sides, whole, with drawn models: loaded, told all its calls, moved, turned, shaken, stepped, on and off, in and out of view, with the scene's own steps in between. Compared are its fields, the thing in the pass,
+  the joints, the files opened and their uses. `model_component_real` does it with six of the player's own.
+- `actors_in_scene`: the first level's actors, made from its list. Each whose file names a model has it where it stands, the camera finds those before it, and none is left when their groups are off. With `MSR_PICTURES`: two pictures.
 - `entities`: drawn actor files, through 0x18451C and 0x1A8290. Each component is a double on both sides: it has the class, the parent and the functions of the original's, says what it is
   asked, and does what `CComponent` does. Compared are what is asked of whom, in order and with the arguments; the parts, the pointers and the numbers; then the same as the entity
   and its parts are turned on and off, asked, put somewhere, turned there, and dropped. The same files are then made without the doubles: each part is an empty one.

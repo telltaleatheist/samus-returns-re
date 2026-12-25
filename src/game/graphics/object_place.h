@@ -25,6 +25,11 @@ struct ObjectPlace {
         return m_angles;
     }
 
+    const Vector3& scale() {               // @ 0x001D9198
+        if (!(m_known & kScale)) m_scale = scale_of(m_matrix), m_known |= kScale;
+        return m_scale;
+    }
+
     Matrix m_matrix = scale_matrix(1, 1, 1);   // +0x00, the place in it always counts, the rest once kMatrix is set
     Vector3 m_angles{0, 0, 0};                 // +0x40
     Vector3 m_scale{1, 1, 1};                  // +0x4C

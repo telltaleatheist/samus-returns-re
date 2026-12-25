@@ -23,6 +23,7 @@
 #include "game/world/actor_class_parts.h"
 #include "game/world/collision_component.h"
 #include "game/world/component.h"
+#include "game/world/model_component.h"
 #include "game/world/player_movement.h"
 #include "game/world/samus_movement.h"
 
@@ -129,6 +130,7 @@ std::span<CClass* const> all_classes() {
         &game::CTunableTriggerComponent::s_class,
         &game::CTunableEnemyLifeComponent::s_class,
         &game::CTunablePlayerLifeComponent::s_class,
+        &game::CModelUpdaterComponent::s_class,
         &game::CTunableCredits::s_class,
         &game::CTunableTeamManager::s_class,
         &game::CCharClass::s_class,

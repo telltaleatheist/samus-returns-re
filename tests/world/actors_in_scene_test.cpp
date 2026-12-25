@@ -1,0 +1,213 @@
+// The actors of the player's first level, made from its own list and files (src/game/world/scenario.h), show their models by the model part
+// (src/game/world/model_component.h): each whose file names a model has it in the world's pass, where it stands, and those that a camera sees are drawn;
+// a group that is turned off takes its own out again, and nothing is left at the end. With MSR_PICTURES, a folder, two pictures are saved there, which asks
+// the graphics card.
+#include <algorithm>
+#include <cstdlib>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "check.h"
+#include "crt/arm_float.h"
+#include "game/engine/game_clock.h"
+#include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
+#include "game/file/pack_manager.h"
+#include "game/graphics/draw.h"
+#include "game/graphics/draw_state.h"
+#include "game/graphics/flat_pass.h"
+#include "game/graphics/frame_drawing.h"
+#include "game/graphics/held_model.h"
+#include "game/graphics/mesh_drawing.h"
+#include "game/graphics/model_object.h"
+#include "game/lua/script_garbage.h"
+#include "game/reflection/class_table.h"
+#include "game/resource/graphics_resource.h"
+#include "game/resource/resource_manager.h"
+#include "game/world/actor_classes.h"
+#include "game/world/entity_lists.h"
+#include "game/world/level_shapes.h"
+#include "game/world/model_component.h"
+#include "game/world/scenario.h"
+#include "platform/fs/storages.h"
+#include "platform/gfx/settings_renderer.h"
+
+
+extern "C" {
+#include "lauxlib.h"
+}
+
+using namespace msr;
+using namespace msr::game;
+
+namespace {
+
+constexpr const char* kPacks[] = {"packs/maps/s000_surface/s000_surface.pkg", "packs/maps/s000_surface/s000_surface_discardables.pkg",
+                                  "packs/maps/s000_surface/subareas/subarearp0.pkg", "packs/maps/s000_surface/subareas/subarearp0_discardables.pkg",
+                                  "packs/maps/s000_surface/subareas/subarearp1.pkg", "packs/maps/s000_surface/subareas/subarearp1_discardables.pkg"};
+constexpr const char* kList = "maps/levels/c10_samus/s000_surface/s000_surface.bmsld";
+constexpr int kAcross = gfx::SettingsRenderer::kAcross, kLength = gfx::SettingsRenderer::kTopLength;
+
+struct NoSaves : file::Storage {
+    file::Status read(const std::string&, std::vector<uint8_t>*) override { return file::Status::NotFound; }
+    file::Status size(const std::string&, uint64_t*) override { return file::Status::NotFound; }
+    file::Status write(const std::string&, const uint8_t*, size_t) override { return file::Status::NoSize; }
+};
+
+struct Told {
+    gfx::DrawSettings settings;
+    gfx::Draw draw;
+};
+struct Keeper : gfx::Renderer {
+    std::vector<Told> told;
+    void draw(const gfx::DrawSettings& settings, const gfx::Draw& draw) override { told.push_back({settings, draw}); }
+};
+
+bool names_a_model(const CEntity& entity) {
+    for (const auto& part : entity.actor_class->parts)
+        if (part->component == StringId("CModelUpdaterComponent"))
+            for (const PartCall& call : part->calls)
+                if (call.name == StringId("LoadModel")) return true;
+    return false;
+}
+
+struct View {
+    const char* actor;   // of which one is in it
+    Vector3 from, to;
+};
+constexpr View kViews[] = {{"spenergybestowalstatue", {500, -4600, 2300}, {50, -4850, 0}}, {"samusship", {-8300, 2700, 3300}, {-9350, 2050, 0}}};
+constexpr const char* kShip = "actors/props/samusship/models/samusship.bcmdl";
+
+void save(const View& view, const std::vector<Told>& told) {
+    const char* const folder = std::getenv("MSR_PICTURES");
+    if (!folder) return;
+    gfx::GraphicsCard::Failure failure;
+    const auto card = gfx::GraphicsCard::open(&failure, true);
+    CHECK(card);
+    if (!card) return;
+    gfx::GraphicsCard::Picture picture = card->make_picture(kAcross, kLength);
+    {
+        gfx::SettingsRenderer renderer(card.get());
+        renderer.draw_in(picture);
+        renderer.clear({false, true, true, {0.2f, 0.25f, 0.35f, 1}, 1});
+        for (Told one : told) {
+            one.settings.changed = ~0u;
+            renderer.draw(one.settings, one.draw);
+        }
+        same("draws left out of the picture", (long long)renderer.refused(), 0);
+    }
+    gfx::Image out;
+    CHECK(card->read(picture, &out));
+    CHECK(out.upright().save_png(std::string(folder) + "/actors_" + view.actor + ".png"));
+}
+
+CModelUpdaterComponent* model_of(const CEntity& entity) { return dynamic_cast<CModelUpdaterComponent*>(entity.way(Way::kModelUpdater)); }
+
+}  // namespace
+
+int main() {
+    if (!start_unseen()) return 1;
+    crt::set_game_float_mode();
+    std::string why;
+    const char* const dump = std::getenv("MSR_DUMP");
+    const auto rom = open_dump_files(dump ? dump : "", &why);
+    if (!rom) {
+        std::printf("%s\n", why.c_str());
+        return 1;
+    }
+    NoSaves saves;
+    const auto files = file::start_files(rom.get(), &saves);
+    for (const char* const pack : kPacks) CHECK(files->manager->mount(StringId(pack)));
+    build_classes();
+    lua::g_state = luaL_newstate();   // which a new actor clears a little of
+    GameClock clock;
+    g_clock = &clock;
+    clock.restart();
+    const auto resources = resource::start_resources(&files->devices);
+    Keeper keeper;
+    g_renderer = &keeper;
+    auto drawing = std::make_unique<FrameDrawing>();
+    g_frame_drawing = drawing.get();
+    drawing->start(files->devices, *resources);
+    drawing->m_on = true;
+    const float game_time = 0;
+    {
+        // The world's own kind of layer isn't ported: this is the flat passes'.
+        drawing->m_scene->m_passes[kPassWorld]->set_layer(new SceneLayer);
+        auto camera = std::make_unique<CameraObject>();
+        camera->m_object.m_view->make_matrices();
+        show_through(camera.get(), kPassWorld);
+
+        LevelShapes shapes;
+        g_level_shapes = &shapes;
+        ActorClasses classes(files->devices);
+        EntityLists lists(game_time);
+        Scenario level(lists, StringId("c10_samus"), StringId("s000_surface"));
+        file::FilePtr list;
+        CHECK(files->devices.open_file(kList, &list));
+        if (!list) return 1;
+        CHECK(level.read_list(list->bytes(), classes));
+        set_picture_color({1, 0, 0, 1});               // as the game's first fade in leaves it (0x001435D8)
+        const auto turn_all = [&](bool on) {
+            for (const auto& group : level.m_groups)
+                while (!level.turn_group(group.first, on)) level.settle();
+        };
+        const auto step = [&] {
+            ++g_step_count;
+            lists.settle();
+            level.settle();
+            lists.step(1.0f / 30, false, true, [] { return false; });
+            reset_drawing(*drawing->m_drawer);         // as the menus and the HUD leave it, which are drawn last in every frame of the game
+            drawing->begin();
+            drawing->prepare(1.0f / 30);
+            keeper.told.clear();
+            drawing->draw();
+        };
+        turn_all(true);
+        drawing->m_scene->set_own_light(true);          // the levels' own lights come from files that aren't read yet
+
+        for (const View& view : kViews) {
+            camera->m_object.look_back(view.from, 30, 30000);
+            camera->m_object.look_at(view.to);
+            step();
+            step();                                    // the part asks what the step before saw
+            int shown = 0, in_view = 0;
+            for (const EntityHandle& actor : level.m_actors) {
+                const CEntity& one = *actor.get();
+                CModelUpdaterComponent* const part = model_of(one);
+                if (!names_a_model(one)) {
+                    CHECK(!part || !part->m_held);
+                    continue;
+                }
+                CHECK(part && part->m_held && part->drawn_model()->model());
+                if (failures) return finish("actors in the scene");
+                ++shown;
+                in_view += !part->is_out_of_view();
+                const auto& entity = one.place.m_matrix.rows;
+                const auto& model = part->drawn_model()->m_place.m_matrix.rows;
+                const Vector3& more = part->m_place_offset;
+                CHECK(pass_of(part->m_held->m_marks) == kPassWorld);
+                CHECK(entity[0][3] + more.x == model[0][3] && entity[1][3] + more.y == model[1][3] && entity[2][3] + more.z == model[2][3]);
+                if (one.actor_class->name == StringId(view.actor)) CHECK(part->m_in_view);
+            }
+            CHECK(shown > 40 && in_view > 0 && in_view < shown / 4);
+            CHECK(keeper.told.size() >= size_t(in_view));
+            save(view, keeper.told);
+        }
+
+        turn_all(false);
+        step();
+        step();
+        for (const EntityHandle& actor : level.m_actors)
+            if (names_a_model(*actor.get())) CHECK(pass_of(model_of(*actor.get())->m_held->m_marks) == pass_of(kNoPass));
+        same("drawn with everything off", (long long)keeper.told.size(), 0);
+        show_through(nullptr, kPassWorld);
+        g_level_shapes = nullptr;
+    }
+    CHECK(!resources->find(StringId(kShip).hash()));   // nobody has it any longer
+    drawing.reset();
+    g_frame_drawing = nullptr;
+    g_renderer = nullptr;
+    return finish("actors in the scene");
+}

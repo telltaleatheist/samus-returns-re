@@ -130,7 +130,9 @@ void PlayedAnimation::play(float, AnimationObject* animation) {
 
 void PlayedAnimation::only(uint32_t joint) { m_only.push_back(joint); }
 
+// FIX (A): nothing for a player whose model is gone, here and below. docs/entities.md, "The model".
 void PlayedAnimation::only_from(uint32_t joint) {
+    if (!m_player->m_model) return;
     const Joint* const from = m_player->m_model->m_skeleton->find(joint);
     if (!from) return;
     m_only.push_back(joint);
@@ -154,7 +156,7 @@ void MixedAnimation::pose(Pose& pose) {
         m_from = m_last;
     }
     PlayedAnimation::pose(pose);
-    if (m_turns_with_parent && m_animation && !m_animation->m_animation->joints().empty()) {
+    if (m_turns_with_parent && m_player->m_model && m_animation && !m_animation->m_animation->joints().empty()) {
         const uint32_t name = m_animation->m_animation->joints()[0].joint;
         const Joint* const joint = m_player->m_model->m_skeleton->find(name);
         Matrix* const place = pose.find(name);
@@ -188,7 +190,7 @@ void JointControl::bend(Pose& pose) const {
     Matrix* const place = pose.find(static_cast<uint32_t>(m4C));
     if (!place) return;
     Matrix to = m0C;
-    if (m_space == kWorld) {
+    if (m_space == kWorld && m_player->m_model) {
         const ModelObject& model = *m_player->m_model;
         if (const Joint* const joint = model.m_skeleton->find(static_cast<uint32_t>(m4C)))
             to = product(inverse(joint->m_parent ? product(model.m40, joint->m_parent->m_in_model) : model.m40), m0C);
@@ -222,6 +224,7 @@ void AnimationPlayer::pose(Pose& pose) {
 }
 
 bool AnimationPlayer::move(Pose& pose, float seconds, bool held) {
+    if (!m_model) return false;
     if (m_starts_over) {
         const std::vector<Joint>& joints = m_model->m_skeleton->m_joints;
         for (size_t i = 0; i < std::min(joints.size(), pose.m_places.size()); ++i)

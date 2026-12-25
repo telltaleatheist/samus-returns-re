@@ -29,6 +29,14 @@ program("shared_animations", target="shared_animations_probe", script="tests/wor
         files=["tests/harness/original.py", "tests/file/device_requests.py", "tests/file/printing_cartridge.h", "tests/resource/resource_requests.py",
                "tests/resource/graphics_requests.py", "tests/resource/model_requests.py", "tests/resource/model_files.py", "tests/graphics/shader_files.py", "tools/packs.py"])
 
+MODELS = dict(target="model_component_probe", script="tests/world/model_component.py")
+MODEL_FILES = ["tests/harness/original.py", "tests/file/device_requests.py", "tests/file/printing_cartridge.h", "tests/resource/resource_requests.py",
+               "tests/resource/graphics_requests.py", "tests/resource/model_requests.py", "tests/resource/model_files.py", "tests/graphics/shader_files.py",
+               "tests/graphics/model_object.py", "tests/graphics/animations.py", "tests/graphics/scene_models.py", "tools/packs.py"]
+program("model_component", **MODELS, needs=["MSR_CODE_BIN"], files=MODEL_FILES)
+program("model_component_real", **MODELS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=MODEL_FILES)
+program("actors_in_scene", target="actors_in_scene_test", needs=["MSR_DUMP"])
+
 MOVEMENTS = dict(target="movements_probe", script="tests/world/movements.py")
 MOVEMENT_FILES = ["tests/harness/original.py", "tests/world/sub_areas.py", *(f"tests/collision/{each}.py" for each in ("space", "shapes", "lines", "finds", "ways", "moves", "colliders"))]
 program("movements", **MOVEMENTS, arguments=["drawn"], needs=["MSR_CODE_BIN"], files=MOVEMENT_FILES)

@@ -41,6 +41,8 @@ The scene (0x12AF00) has five passes. Each has a kind, which turns its objects i
   corner. It stands at that middle until it is placed. An animation of the file's own begins at once ([models.md](models.md), "Animations at play"). A new place goes to the model at once, angles with the next
   step, and a scale makes the sphere larger or smaller by its largest number. In each step (0x57E3D8, 0x1D5504) the animation goes on by the scene's speed, and only while the thing is shown: one that the camera
   doesn't see rests, unless it can't be unseen.
+- **A held model** (`HeldModel`, 0x57CEA8) is such a thing with its file and marks, as entities own them ([entities.md](entities.md), "The model"). It can be stepped before its pass is (0x173928): by the game's time and not the scene's,
+  and it still counts as moved, so its pass moves it once more.
 - **Two more kinds of things show a model** and aren't ported: 0x57FA68 (vtable 0x6E8508), with colors by names in the file, and 0x588ABC, called from 0x580E84, without a sphere or an animation of its own.
 - **"Down" and "SystemErrorMessageScene" share pass 1** (docs/menus.md), and each has a camera there. That makes two items, so the touch screen is cleared, and the sign that HOME isn't allowed drawn,
   even with no menu.

@@ -1,6 +1,7 @@
 // A part of an entity: what makes a creature move, a door open or an item be picked up. docs/entities.md.
 #pragma once
 #include <cstdint>
+#include <string>
 
 #include "game/math/matrix.h"
 #include "game/reflection/class.h"
@@ -9,6 +10,7 @@
 namespace msr::game {
 
 class CEntity;
+struct DrawnModel;
 class ScenarioEntities;
 
 // vtable 0x006CBB28
@@ -49,6 +51,8 @@ class CComponent : public CTypedObject {
     virtual void turned(const Vector3&) {}
     // Ours too, of a model or a billboard: it isn't in the camera's view. 0x001BBDC4 and 0x001BBDF0 look into them for it.
     virtual bool is_out_of_view() const { return false; }
+    // Ours alone, of a model: what is drawn, which an animation moves.
+    virtual DrawnModel* drawn_model() { return nullptr; }
 
     bool enabled() const;                                            // and its entity is in play. @ 0x005E3C98
     void enable(bool on);                                            // @ 0x005E3CE4
@@ -76,6 +80,9 @@ class UnportedComponent final : public CComponent {
     explicit UnportedComponent(const StringId& component);   // names it in the log, the first time
     int32_t call(FunctionCall& given) override;              // names it too, the first time
 };
+
+// In the log, once for each text.
+void log_once(const std::string& text);
 
 // Calls the function of an object's class with that name. False when there is none. @ 0x001C6020
 bool call_function(CTypedObject& object, const StringId& name, MemoryStream& given);

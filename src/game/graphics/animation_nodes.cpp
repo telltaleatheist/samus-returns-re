@@ -316,9 +316,10 @@ void CLookAtPosControl::set_text(const StringId& name, const char* to) {
         CBoneControl::set_text(name, to);
 }
 
+// FIX (A): one that looks on after its model went takes itself to be at 0, 0, 0.
 void CLookAtPosControl::bend(float seconds) {
     Matrix joint = scale_matrix(1, 1, 1);
-    if (m_tree->m_drawn) m_tree->m_drawn->joint_place(m_joint, joint);
+    if (m_tree->m_drawn && m_tree->m_player->m_model) m_tree->m_drawn->joint_place(m_joint, joint);
     const Vector3 eye{joint.rows[0][3], joint.rows[1][3], joint.rows[2][3]};
 
     const float off[3] = {m40[0] - m40[3], m40[1] - m40[4], m40[2] - m40[5]};

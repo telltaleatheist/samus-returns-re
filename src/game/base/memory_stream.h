@@ -16,6 +16,7 @@ class MemoryStream {
     MemoryStream& operator=(const MemoryStream&) = delete;
 
     uint32_t size() const { return size_; }                  // @ 0x00538710
+    bool has_more() const { return int32_t(place_) < int32_t(size_); }   // inline at 0x003AB674
     // Moves to a place from the start. Past the end it goes to the end and answers false; so it does at the end itself.
     bool move_to(uint32_t place);                            // @ 0x001D1240
     // Both answer how many bytes. Reading past the end gives what there is.

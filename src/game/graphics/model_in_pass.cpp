@@ -44,6 +44,8 @@ void DrawnModel::show(resource::Resource* file) {
     if (ModelObject* const old = model()) {
         resource::Resource* const from = old->m_resource;
         m_drawn = nullptr;
+        // FIX (A): a tree that moved it, and whose player stays, knows that it is gone. The original's keeps the address.
+        if (m_motion && m_motion->m_player && m_motion->m_player->m_model == old) m_motion->m_player->m_model = nullptr;
         delete old;
         if (from) from->manager().give_back(from);
     }
@@ -97,8 +99,8 @@ void DrawnModel::show(resource::Resource* file) {
 }
 
 // The original also goes on here for what isn't shown when a flag of the drawer's (+0xCEB9) is on. What sets it: not looked for.
-void DrawnModel::step(float seconds) {
-    if (!m_shown || !model()) return;   // FIX (A): the original reads through null
+void DrawnModel::step(float seconds, bool hidden_too) {
+    if (!(m_shown || hidden_too) || !model()) return;   // FIX (A): the original reads through null
     if (m_with_scene) seconds = canonical(g_drawer->m_speed * seconds);
     if (m_motion && m_motion->m_player && m_motion->m_player->move(m_motion->m_pose, seconds, m_holds_still)) m_settled = false;
     if (m_settled) return;
@@ -119,6 +121,16 @@ bool DrawnModel::joint_place(const StringId& name, Matrix& out) {
     const Joint* const joint = model()->m_skeleton->find(name.hash());
     if (joint) out = product(m_place.matrix(), joint->m_in_model);
     return joint != nullptr;
+}
+
+bool DrawnModel::joint_at_rest(const StringId& name, Matrix& out) {
+    const Joint* joint = model() ? model()->m_skeleton->find(name.hash()) : nullptr;   // FIX (A): the original reads through null without a model
+    if (!joint) return false;
+    out = scale_matrix(1, 1, 1);
+    for (; joint; joint = joint->m_parent) out = product(*joint->m_at_rest, out);
+    const Vector3& scale = m_place.scale();
+    out = product(scale_matrix(scale.x, scale.y, scale.z), out);
+    return true;
 }
 
 void DrawnModel::move(ObjectPlace& to) {
@@ -155,6 +167,13 @@ void ModelInPass::step(float seconds) {
         m_bounds.set_radius(radius);
     }
     m_item->m_settled = false;   // 0x0057E3C8
+}
+
+void ModelInPass::step_at_once(float seconds, bool hidden_too) {
+    if (m_moved) m_item->move(m_place);                // m_moved stays: its pass moves it once more
+    m_item->m_settled = m_item->m_with_scene = false;
+    m_item->step(seconds, hidden_too);
+    m_bounds.set_center(m_item->m_bounds.m_center);
 }
 
 void ModelInPass::set_place(const Vector3& place) {

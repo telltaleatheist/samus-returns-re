@@ -5,6 +5,8 @@
 #include <cstring>
 #include <set>
 #include <string>
+#include <string_view>
+#include <vector>
 
 #include "game/reflection/declare.h"
 #include "game/world/entity.h"
@@ -29,13 +31,12 @@ Value read_value(MemoryStream& from, char letter, Text& text) {
     }
 }
 
-// Once for each text.
+}  // namespace
+
 void log_once(const std::string& text) {
     static std::set<std::string> said;
     if (said.insert(text).second) std::fprintf(stderr, "%s\n", text.c_str());
 }
-
-}  // namespace
 
 constinit CClass CComponent::s_class = a_class<CComponent, CTypedObject>("CComponent");
 
@@ -130,10 +131,16 @@ bool call_function(CTypedObject& object, const StringId& name, MemoryStream& giv
     const CClass* const own = object.get_class();
     const Function* const function = own ? own->function(name) : nullptr;
     if (!function) return false;
-    if (function->told)
+    if (function->told) {
         function->told(object, given);
-    else
-        log_once(std::string("A function that no actor file was thought to call: ") + own->name + "." + name.c_str());
+        return true;
+    }
+    const std::string_view letters = function->letters;
+    std::vector<Text> texts(letters.size());
+    std::vector<Value> values;
+    given.move_to(0);
+    for (size_t i = 0; i < letters.size(); ++i) values.push_back(read_value(given, letters[i], texts[i]));
+    function->call(object, values.data());
     return true;
 }
 

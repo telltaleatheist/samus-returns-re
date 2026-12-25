@@ -1,0 +1,260 @@
+#include "game/world/model_component.h"
+
+#include <bit>
+#include <cstring>
+#include <string>
+
+#include "crt/arm_float.h"
+#include "crt/random.h"
+#include "game/engine/game_clock.h"
+#include "game/engine/game_object.h"
+#include "game/graphics/frame_drawing.h"
+#include "game/graphics/held_model.h"
+#include "game/graphics/shader_list.h"
+#include "game/reflection/declare.h"
+#include "game/resource/resource_manager.h"
+#include "game/world/actor_class_parts.h"
+#include "game/world/entity.h"
+
+namespace msr::game {
+
+using crt::canonical;
+
+constinit CClass CModelUpdaterComponent::s_class = a_class<CModelUpdaterComponent, CComponent>("CModelUpdaterComponent");
+
+// @ 0x003A84B4
+void CModelUpdaterComponent::declare(Declare<CModelUpdaterComponent>& d) {
+    using C = CModelUpdaterComponent;
+    d.function<&C::set_mesh_visible>("SetMeshVisible");
+    d.told<&C::link_to>("LinkTo", "ssbfffbfff");
+    d.told<&C::unlink>("Unlink", "");
+    d.function<&C::set_place_offset>("SetPosWorldOffset");
+    d.function<&C::set_angle_offset>("SetAngWorldOffset");
+    d.function<&C::load_by_fusion>("LoadModelByFusion");
+}
+
+namespace {
+
+constexpr float kShakesEach = 0.1f;   // seconds, at 0x003AB23C
+
+using Text = char[MemoryStream::kText + 1];
+
+// Where a model's textures are looked for beside its own folder, the last first. @ 0x003A9434, 0x003A9330
+class TextureFolders {
+ public:
+    TextureFolders(resource::ResourceManager& resources, const char* file, const char* second) : resources_(resources), before_(resources.folders().size()) {
+        beside(file);
+        beside(second);
+        resources_.push_folder(StringId("system/fx/textures/"));
+        resources_.push_folder(StringId("system/engine/models/textures/"));
+    }
+    ~TextureFolders() {
+        while (resources_.folders().size() > before_) resources_.pop_folder();
+    }
+    TextureFolders(const TextureFolders&) = delete;
+    TextureFolders& operator=(const TextureFolders&) = delete;
+
+ private:
+    void beside(const char* file) {
+        if (const char* const slash = std::strrchr(file, '/')) resources_.push_folder(StringId((std::string(file, slash + 1) + "textures/").c_str()));
+    }
+    resource::ResourceManager& resources_;
+    size_t before_;
+};
+
+// A number from -most to most.
+float to_a_side(float most) {
+    const float part = canonical(float(crt::random() & 0x7FFF) * 0x1.0002p-15f);
+    return canonical(-most + canonical(part * canonical(most + most)));
+}
+
+}  // namespace
+
+void CModelUpdaterComponent::let_go() {
+    if (g_frame_drawing)
+        delete_held(m_held, pass());
+    else
+        delete m_held;   // FIX (A): the scene went first, which the original's never does
+    m_held = nullptr;
+}
+
+// FIX (A): nothing without a scene, where the original reads through null.
+bool CModelUpdaterComponent::load(const char* file, const char* second) {
+    if (!g_frame_drawing || !g_shader_list) return false;
+    if (entity->mE4 != 0 && m_held) return false;
+    HeldModel* made;
+    {
+        const TextureFolders folders(g_shader_list->resources(), file, second);
+        made = make_held_model(StringId(file), StringId(second));
+    }
+    let_go();   // after it, so that a file that both have isn't read again: the original's goes at the next frame
+    m_held = made;
+    if (!m_held) return false;
+    put_in_pass(m_held->m_marks, m_held->m_object, enabled() ? pass() : -1);
+    const float scale = entity->place.scale().x;
+    m_held->set_scale({scale, scale, scale});
+    m_held->set_on(enabled());
+    m_held->set_shown(m_visible);
+    find_floor();
+    return true;
+}
+
+void CModelUpdaterComponent::find_floor() {
+    static const StringId kFloor("DC_Floor");
+    Matrix at;
+    if (m_held->m_object.m_item->joint_at_rest(kFloor, at)) m_floor = -at.rows[1][3];
+}
+
+void CModelUpdaterComponent::load_by_fusion(const char* file, const char* fusion_file) { load(g_game && g_game->m_fusion ? fusion_file : file, ""); }
+
+void CModelUpdaterComponent::pre_begin_play() {
+    if (!settings || !is_a(*settings, &CCharClassModelUpdaterComponent::s_class)) return;   // FIX (A): the original takes any for its own
+    const auto& its = static_cast<const CCharClassModelUpdaterComponent&>(*settings);
+    m_place_offset = its.place_offset;
+    m_angle_offset = its.angle_offset;
+}
+
+// Left out: what its entity's action, grapple and interpolation parts have to say, and a model that hangs on another. docs/entities.md, "The model".
+void CModelUpdaterComponent::step(float delta) {
+    CComponent::step(delta);
+    if (!m_held) return;
+    Vector3 at = entity->place.place(), angles = entity->place.angles();
+    if (m_turned_around) angles.y = canonical(angles.y - 0x1.921fb6p1f);
+    if (m_shakes_for > 0) {
+        m_since_shake = canonical(m_since_shake + delta);
+        if (std::bit_cast<int32_t>(m_since_shake) > std::bit_cast<int32_t>(kShakesEach)) {
+            m_shakes_for = canonical(m_shakes_for - kShakesEach);
+            m_since_shake = 0;
+            if (m_shakes_for <= 0) m_shakes_for = -1.0f;
+            at.x = canonical(at.x + to_a_side(m_shakes_by));
+            at.y = canonical(at.y + to_a_side(m_shakes_by));
+            at.z = canonical(at.z + 0.0f);
+        }
+    }
+    const auto moved = [](const Vector3& a, const Vector3& b) { return Vector3{canonical(a.x + b.x), canonical(a.y + b.y), canonical(a.z + b.z)}; };
+    m_held->set_place(moved(at, m_place_offset));
+    m_held->set_angles(moved(angles, m_angle_offset));
+    if (m_steps_at_once) m_held->m_object.step_at_once(delta, false);
+    m_in_view = !m_held->m_object.m_unseen;
+    if (m_in_view) m_seen_at = g_clock->seconds_since_start();
+}
+
+void CModelUpdaterComponent::turned_on() {
+    if (!m_held) return;
+    put_in_pass(m_held->m_marks, m_held->m_object, pass());
+    m_held->set_on(true);
+    m_held->m_object.step_at_once(0.0f, false);
+}
+
+void CModelUpdaterComponent::turned_off() {
+    if (!m_held) return;
+    take_from_pass(m_held->m_marks, m_held->m_object);
+    m_held->set_on(false);
+}
+
+void CModelUpdaterComponent::set_visible(bool visible) {
+    if (m_visible == visible) return;
+    m_visible = visible;
+    if (m_held) m_held->set_shown(visible);
+}
+
+void CModelUpdaterComponent::placed(const Vector3& at) {
+    if (m_held) m_held->set_place(at);
+}
+
+void CModelUpdaterComponent::turned(const Vector3& angles) {
+    if (m_held) m_held->set_angles(angles);
+}
+
+bool CModelUpdaterComponent::is_out_of_view() const { return m_held && m_held->m_object.m_unseen; }
+
+void CModelUpdaterComponent::link_to(MemoryStream&) { log_once("A model that is hung on another stays where it is, as that isn't ported"); }
+void CModelUpdaterComponent::unlink(MemoryStream&) {}
+
+DrawnModel* CModelUpdaterComponent::drawn_model() { return m_held ? m_held->m_object.m_item : nullptr; }
+
+void CModelUpdaterComponent::show_part(const StringId& name, bool shown) {
+    if (m_held) m_held->show_part(name, shown);
+}
+
+void CModelUpdaterComponent::set_mesh_visible(const char* mesh, bool visible) { show_part(StringId(mesh), visible); }
+
+void CModelUpdaterComponent::set_place_offset(float x, float y, float z) {
+    m_place_offset = {x, y, z};
+    step(0);
+}
+
+void CModelUpdaterComponent::set_angle_offset(float x, float y, float z) {
+    m_angle_offset = {x, y, z};
+    step(0);
+}
+
+// The levels tell 658 models a number (SetScenarioParams): the original reads it and forgets it (0x003A8878), so ours doesn't read it.
+int32_t CModelUpdaterComponent::call(FunctionCall& given) {
+    static const StringId kSetPass("SetSceneIdx"), kSetRoot("SetModelRootNodeName"), kLoad("LoadModel"), kShowRandom("ShowRandomNode"), kSetVisible("SetVisible"),
+        kSetShadows("SetShadowsFlags"), kSetSphere("SetCullingSphere"), kSetAtOnce("SetSynchronousUpdate");
+    const StringId& name = given.function;
+    MemoryStream& values = given.arguments;
+    if (name == kSetPass) {
+        m_pass = -1;
+        values.read(&m_pass, sizeof m_pass);
+    } else if (name == kSetRoot) {
+        Text root;
+        values.read_text(root);
+        m_root = StringId(root);
+    } else if (name == kLoad) {
+        return load(given);
+    } else if (name == kShowRandom) {
+        show_random_part(values);
+    } else if (name == kSetVisible) {
+        uint8_t visible = 0;
+        values.move_to(0);
+        values.read(&visible, 1);
+        set_visible(visible != 0);
+    } else if (name == kSetShadows) {
+        return m_held != nullptr;                    // it reads two numbers and does nothing with them
+    } else if (name == kSetSphere && given.m30) {
+        float radius = -1.0f;
+        Vector3 center{0, 0, 0};
+        values.move_to(0);
+        for (float* const each : {&radius, &center.x, &center.y, &center.z}) values.read(each, sizeof *each);
+        if (radius >= 0 && m_held) {                 // FIX (A): the original writes through null without a model
+            Bounds sphere;
+            sphere.set_center(center);
+            sphere.set_radius(radius);
+            m_held->m_object.set_sphere(sphere);
+        }
+    } else if (name == kSetAtOnce && given.m30) {
+        uint8_t at_once = m_steps_at_once;
+        values.move_to(0);
+        values.read(&at_once, 1);
+        m_steps_at_once = at_once != 0;
+    } else {
+        return CComponent::call(given);
+    }
+    return 1;
+}
+
+// One name or two. FIX (A): the original has room for 127 letters each.
+bool CModelUpdaterComponent::load(FunctionCall& given) {
+    Text file, second = "";
+    given.arguments.read_text(file);
+    if (given.arguments.has_more()) given.arguments.read_text(second);
+    return load(file, second);
+}
+
+// Of the parts name1, name2 and so on one is shown, and the others not. FIX (A): the original has room for a name of 63 letters.
+void CModelUpdaterComponent::show_random_part(MemoryStream& given) {
+    Text start;
+    int32_t first = 0, last = 0;
+    given.read_text(start);
+    given.read(&first, sizeof first);
+    given.read(&last, sizeof last);
+    const int64_t count = int64_t(last) - first + 1;
+    const int32_t chance = crt::random();
+    if (count <= 0) return;
+    const int64_t chosen = first + chance % count;
+    for (int64_t i = first; i <= last; ++i) show_part(StringId((start + std::to_string(i)).c_str()), i == chosen);
+}
+
+}  // namespace msr::game

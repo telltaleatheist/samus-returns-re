@@ -251,6 +251,7 @@ add_library(msr_game STATIC
   src/game/world/level_loading.cpp
   src/game/world/level_loading_steps.cpp
   src/game/world/level_shapes.cpp
+  src/game/world/model_component.cpp
   src/game/world/movement.cpp
   src/game/world/player_movement.cpp
   src/game/world/samus_movement.cpp
@@ -296,6 +297,7 @@ add_library(msr_data STATIC
   src/game/graphics/animation_tree.cpp
   src/game/graphics/animation_tree_file.cpp
   src/game/graphics/drawing_start.cpp
+  src/game/graphics/held_model.cpp
   src/game/graphics/material.cpp
   src/game/graphics/mesh_drawing.cpp
   src/game/graphics/model_in_pass.cpp
@@ -392,6 +394,9 @@ add_executable(surroundings_files_probe EXCLUDE_FROM_ALL tests/graphics/surround
 target_link_libraries(surroundings_files_probe PRIVATE msr_data)
 add_executable(entities_probe EXCLUDE_FROM_ALL tests/world/entities_probe.cpp)
 target_link_libraries(entities_probe PRIVATE msr_data)
+add_executable(model_component_probe EXCLUDE_FROM_ALL tests/world/model_component_probe.cpp)
+target_link_libraries(model_component_probe PRIVATE msr_data)
+target_include_directories(model_component_probe PRIVATE tests/file)
 add_executable(movements_probe EXCLUDE_FROM_ALL tests/world/movements_probe.cpp)
 target_link_libraries(movements_probe PRIVATE msr_data)
 add_executable(sub_areas_probe EXCLUDE_FROM_ALL tests/world/sub_areas_probe.cpp)
@@ -443,6 +448,9 @@ add_executable(kinds_of_surface_test EXCLUDE_FROM_ALL tests/graphics/kinds_of_su
 target_link_libraries(kinds_of_surface_test PRIVATE msr_data msr_platform)
 add_executable(models_in_scene_test EXCLUDE_FROM_ALL tests/graphics/models_in_scene_test.cpp)
 target_link_libraries(models_in_scene_test PRIVATE msr_data msr_platform)
+add_executable(actors_in_scene_test EXCLUDE_FROM_ALL tests/world/actors_in_scene_test.cpp)
+target_link_libraries(actors_in_scene_test PRIVATE msr_data msr_platform)
+target_include_directories(actors_in_scene_test PRIVATE tests/graphics)
 add_executable(own_light_test EXCLUDE_FROM_ALL tests/graphics/own_light_test.cpp)
 target_link_libraries(own_light_test PRIVATE msr_data msr_platform)
 

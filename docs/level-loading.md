@@ -177,7 +177,7 @@ The room's script calls four script functions of the game that ours only has the
 | e | the scenario object (0x158614) | what ported code needs: ported ([scenario.md](scenario.md)) |
 | f | the actors' list (0x1668C8) | ported ([scenario.md](scenario.md)) |
 | g | 0x116450, 0x130790 and 0x12F9F0 themselves, with the packs' two (0x132EF8, 0x1335C0); all else behind hooks that report | 12.4 |
-| h | the model part: its loading and its step (0x3AB2AC, 0x3AB674, 0x3AAE4C) | 12.7 |
+| h | the model part: its loading and its step (0x3AB2AC, 0x3AB674, 0x3AAE4C) | 0: ported ([entities.md](entities.md), "The model"), but for a model that hangs on another (0x3AAC48, 0x3AA630), 1.9 |
 | i | the sub-areas' file (0x1465BC) | 13.0 |
 | j | the first sub-area's groups turned on (0x145920, 0x147FAC) | 5.2 |
 | k | the camera entity "MainCamera" and its part (0x26C724, 0x2EAA24, 0x2EB3B0); it also gets a script part, not counted | 15.1 |

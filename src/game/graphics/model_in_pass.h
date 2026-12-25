@@ -28,11 +28,14 @@ struct DrawnModel : DrawnItem {                        // @ 0x00175580
     // begins. Null: none any more. @ 0x001B8E68
     void show(resource::Resource* file);
     void stop();                                       // @ 0x001992F4, no model and nothing that moves it
-    void step(float seconds);                          // @ 0x001D5504, its animation, then its joints and meshes. Only while it is shown
+    // Its animation, then its joints and meshes. Only while it is shown, or with `hidden_too`. @ 0x001D5504
+    void step(float seconds, bool hidden_too = false);
     // From here on a tree's player has its joints, and steps by itself. It must stay as long as this moves. @ 0x001F8118
     void move_by(AnimationPlayer& player);
     // Where a joint is in the pass. False, and nothing given, without that joint. @ 0x0019E630
     bool joint_place(const StringId& name, Matrix& out);
+    // Where the joint is at rest, from the middle of the model, by its scale but not turned. False without that joint. @ 0x005E0A50, 0x005E0BC0
+    bool joint_at_rest(const StringId& name, Matrix& out);
     void move(ObjectPlace& to);                        // @ 0x001D53C8, the sphere grows with the largest of the three scales
     void set_scale(const Vector3& scale);              // @ 0x005864A4, the same
 
@@ -62,6 +65,8 @@ class ModelInPass : public PassObject {
     ModelInPass& operator=(const ModelInPass&) = delete;
     void stop() override { m_item->stop(); }           // @ 0x001992EC
     void step(float seconds) override;                 // @ 0x0057E3D8
+    // The model once more before its pass steps, by the clock's time and not the scene's. @ 0x00173928, 0x001D54F4
+    void step_at_once(float seconds, bool hidden_too);
     void set_place(const Vector3& place);              // +0x18 @ 0x001B67C0
     void set_angles(const Vector3& angles);            // +0x1C @ 0x001B6690, in radians
     void set_scale(const Vector3& scale);              // +0x20 @ 0x0057E4C4

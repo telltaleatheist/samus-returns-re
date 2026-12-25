@@ -178,7 +178,8 @@ Three creatures looked wrong in the first pictures (MSR-96). None of it was the 
 3. `system/fx/textures/`;
 4. `system/engine/models/textures/`.
 
-The last one pushed is tried first, and the model's own folder is pushed after all of them (0x54F248). Whoever ports that component must push them with `ResourceManager::push_folder`; without them the texture is `debug.bctex`, the checker.
+The last one pushed is tried first, and the model's own folder is pushed after all of them (0x54F248). Without them the texture is `debug.bctex`, the checker.
+Then the maker of the model (0x57CEA8) pushes the second name itself, file name and all, as if it were a folder. A path made with it leads nowhere.
 
 Counted by name: of the 268 models whose own name is known, 49 (76 materials) have a texture that is in `system/fx/textures/` and not beside the model. 8 have one that is in none of these places: the four weapon tanks, the Arachnus ball,
 a spawn point and two heads in cutscenes. They may get it from the second name's folder: not checked. Of the 3,817 others, 40 ask for one that is in the effects' folders and not in `maps/textures/`.
