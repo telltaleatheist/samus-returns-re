@@ -13,7 +13,8 @@ namespace msr::gfx {
 // kTrial is none of the game's: it hands on normals, for the tests of the lights.
 enum class Program : uint8_t {
     kNone, kFlat, kMixing, kTextured, kStandard, kProp, kReflecting, kPlain, kFlowing, kEffect,
-    kColored, kSkylit, kShell, kCore, kEffectPair, kStill, kCharacter, kTrial, kCount
+    kColored, kSkylit, kShell, kCore, kEffectPair, kStill, kCharacter,
+    kMirror, kShield, kScreened, kStreaming, kOrb, kEffectThree, kBubble, kTrial, kCount
 };
 
 // By the game's numbers. The flat ones: place, color, texture coordinates. The materials': place, normal, none, joints, weights, three texture

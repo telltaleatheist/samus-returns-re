@@ -31,6 +31,13 @@ constexpr Kind kKinds[] = {
     {"mp_fxmeshxt1mtl00", "packs/maps/s020_area2/s020_area2.pkg", "actors/props/doorshieldsupermissile/models/doorshieldsupermissile.bcmdl", kFront},
     {"mp_fxadditivefresnelmtl01", "packs/players/samus.pkg", "actors/characters/samus/models/shieldimmune.bcmdl", kFront},
     {"mp_charactermtl00", "packs/cutscenes/ridley2.pkg", "cutscenes/ridley2/models/ridleyhead/ridleyhead.bcmdl", {-0.6f, 0.77f, 0.2f}},
+    {"mp_standardrefmtl00", "packs/maps/s050_area5/s050_area5.pkg", "actors/items/powerup_spacejump/models/powerup_spacejump.bcmdl", kFront},
+    {"mp_energyshieldmtl00", "packs/players/power.pkg", "actors/characters/morphball/models/morphballpower.bcmdl", kFront},
+    {"mp_fxmodelxt1mtl00", "packs/system/system.pkg", "actors/props/teleporter/models/teleporttunnel.bcmdl", kFront},
+    {"mp_flowadditivealphaclipmtl00", "packs/maps/s000_surface/s000_surface.pkg", "actors/props/doorchargecharge/models/doorchargecharge.bcmdl", {-0.7f, 0.7f, 0.14f}},
+    {"mp_orbmtl00", "packs/maps/s000_surface/s000_surface.pkg", "actors/items/powerup_scanningpulse/models/powerup_scanningpulse.bcmdl", kFront},
+    {"mp_fxmtl00", "packs/maps/s010_cockpit/s010_cockpit.pkg", "actors/props/samusshipinterior/models/samusshipinterior.bcmdl", {0.05f, 0.99f, 0.13f}},
+    {"mp_hazbubblemtl00", "packs/maps/s070_area7/subareas/subarearp6.pkg", "actors/weapons/manicminerbotrock/models/hazbubble.bcmdl", kFront},
 };
 
 // The switches by what they do. The first three say how the joints work: one of them is on.
@@ -103,14 +110,16 @@ void compare_kind(DrawnModels& models, const Kind& kind) {
     auto object = std::make_unique<ModelObject>();
     object->set_resource(loaded);
     const std::string shader = kind.shader;
-    const ObjectNode* node = nullptr;
+    ObjectNode* node = nullptr;
     const gfx::Program ours = gfx::find_program((shader + "_ctr").c_str());
-    for (const ObjectNode& one : object->m_nodes) {
+    for (ObjectNode& one : object->m_nodes) {
         if (gfx::find_program((std::string(one.m_material->m_from->shader) + "_ctr").c_str()) == ours &&
             (!node || bytes_drawn(one) > bytes_drawn(*node))) node = &one;
     }
     CHECK(node && ours != gfx::Program::kNone);
     if (!node) return;
+    node->m10 = node->m11 = 1;   // a shield is hidden until it is up
+    if (node->m_id) node->m_id->m_shown = true;
     const std::vector<uint8_t> file = bytes_of(models.files->devices, "system/shd/" + shader + "_ctr.bshdat");
 
     // Drawn twice: the first time only to see where its corners are.

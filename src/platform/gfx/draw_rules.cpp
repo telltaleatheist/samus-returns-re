@@ -58,6 +58,13 @@ constexpr ProgramFacts kPrograms[] = {
     {"effect_pair_vertex", kWithColor, true, true},
     {"still_vertex", kWithColor, true, true},
     {"character_vertex", kNoColor, true, true},
+    {"mirror_vertex", kNoColor, true, true},
+    {"shield_vertex", kNoColor, true, true},
+    {"screened_vertex", kWithColor, true, true},
+    {"streaming_vertex", kWithColor, true, true},
+    {"orb_vertex", kNoColor, true, true},
+    {"effect_three_vertex", kWithColor, true, true},
+    {"bubble_vertex", kNoColor, true, true},
     {"trial_vertex", 0b111, true, false},
 };
 static_assert(std::size(kPrograms) == size_t(Program::kCount));
@@ -86,6 +93,13 @@ constexpr struct {
     {Program::kStill, {"mp_dissolvemtl00", "mp_fxadditivefresnelmtl00", "mp_fxadditivefresnelmtl01", "mp_fxhighdamagemtl00", "mp_fxdamagemtl00", "mp_fxdamagemtl01",
                        "mp_addblendmtl00"}},
     {Program::kCharacter, {"mp_charactermtl00"}},
+    {Program::kMirror, {"mp_standardrefmtl00"}},
+    {Program::kShield, {"mp_energyshieldmtl00"}},
+    {Program::kScreened, {"mp_fxmodelxt1mtl00"}},
+    {Program::kStreaming, {"mp_flowadditivealphaclipmtl00"}},
+    {Program::kOrb, {"mp_orbmtl00"}},
+    {Program::kEffectThree, {"mp_fxmtl00"}},
+    {Program::kBubble, {"mp_hazbubblemtl00"}},
 };
 
 bool hands_on_normals(Program program) { return facts_of(program).hands_on_normals; }

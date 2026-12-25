@@ -267,3 +267,56 @@ Between character_vertex(MaterialIn v) {
     o.color = float4(corner_light(s.in_world).rgb, 0);
     return o;
 }
+
+// mp_standardrefmtl00: standard_vertex with the first two textures lying as the surface faces. Both can move.
+Between mirror_vertex(MaterialIn v) {
+    const Surface s = seen(v);
+    Between o = standard_vertex(v);
+    o.uv0 = upward(moved(facing_uv(s), kMovesTexture, 13));
+    o.uv1 = upward(moved(facing_uv(s), kMovesSecond, 15));
+    return o;
+}
+
+// mp_energyshieldmtl00: two textures that move, no color of the corners' own.
+Between shield_vertex(MaterialIn v) {
+    Between o = textured_vertex(v);
+    o.uv1 = upward(second_uv(v));
+    return o;
+}
+
+// mp_fxmodelxt1mtl00: the second texture lies on the screen, whatever the shape. Its places are across the triangles as any others, not by pixel.
+Between screened_vertex(MaterialIn v) {
+    const Surface s = seen(v);
+    Between o = colored_vertex(v);
+    const float4 at = s.shown.position;
+    o.uv1 = upward(moved(1 - (0.5 + 0.5 * at.yx / at.w), kMovesSecond, 15));
+    return o;
+}
+
+// mp_flowadditivealphaclipmtl00: three textures, of which the second moves.
+Between streaming_vertex(MaterialIn v) {
+    Between o = still_vertex(v);
+    o.uv1 = upward(second_uv(v));
+    return o;
+}
+
+// mp_orbmtl00: core_vertex without the mesh's color.
+Between orb_vertex(MaterialIn v) {
+    Between o = core_vertex(v);
+    o.color = float4(1, 1, 1, 0);
+    return o;
+}
+
+// mp_fxmtl00: effect_pair_vertex with a third texture whose place row 95 chooses.
+Between effect_three_vertex(MaterialIn v) {
+    Between o = effect_pair_vertex(v);
+    o.uv2 = upward(uv_for(v, rows[95].z));
+    return o;
+}
+
+// mp_hazbubblemtl00: the first texture lies as the surface faces, the second as the mesh says. Both can move.
+Between bubble_vertex(MaterialIn v) {
+    Between o = shield_vertex(v);
+    o.uv0 = upward(moved(facing_uv(seen(v)), kMovesTexture, 13));
+    return o;
+}

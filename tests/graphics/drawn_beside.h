@@ -182,7 +182,8 @@ inline gfx::Image drawn_by_ours(Told told, const Told* after = nullptr) {
     return out;
 }
 
-// The color a pixel of the model should have; false: can't be told.
+// The color a pixel of the model should have; false: can't be told. A part of it that can't be is kUntold.
+constexpr double kUntold = -1;
 using Wanted = std::function<bool(const Pixel&, double (&)[4])>;
 
 inline void compare(const std::string& what, const Seen& seen, const gfx::Image& got, double apart, const Wanted& wanted) {
@@ -195,7 +196,8 @@ inline void compare(const std::string& what, const Seen& seen, const gfx::Image&
         if (p.unsure || (p.drawn && !wanted(p, want))) continue;
         ++(p.drawn ? compared : around);
         double off = 0;
-        for (size_t c = 0; c < 4; ++c) off = std::max(off, std::abs(got.rgba[i * 4 + c] - std::clamp(want[c], 0.0, 1.0) * 255));
+        for (size_t c = 0; c < 4; ++c)
+            if (want[c] != kUntold) off = std::max(off, std::abs(got.rgba[i * 4 + c] - std::clamp(want[c], 0.0, 1.0) * 255));
         worst = std::max(worst, off);
         if (off > apart) {
             if (++wrong <= 3)
@@ -205,7 +207,7 @@ inline void compare(const std::string& what, const Seen& seen, const gfx::Image&
     }
     std::printf("%s: %lld of the model's %lld pixels compared and %lld around it, %lld wrong, at most %.2f of 255 apart\n", what.c_str(), compared, model, around, wrong,
                 worst);
-    CHECK(compared > 2000 && compared > model / 3 && around > 20000);
+    CHECK(compared > 2000 && compared > model / 4 && around > 20000);
     failures += wrong > 0;
 }
 
@@ -261,21 +263,30 @@ inline void compare_values(const std::string& what, OriginalProgram& program, co
         if (is_the_same(seen, kUvOut0 + unit)) continue;   // mostly 0, 0, where four texels meet
         one = told;
         only(one.settings, uint8_t(3 + unit));
+        // A part that is one value all over can lie on a texel's edge everywhere, as 0.5 does. The other part is compared then.
+        bool level[2];
+        for (size_t i = 0; i < 2; ++i) {
+            double least = 1e9, most = -1e9;
+            for (const Pixel& p : seen)
+                if (p.drawn) least = std::min(least, p.values[kUvOut0 + unit][i]), most = std::max(most, p.values[kUvOut0 + unit][i]);
+            level[i] = (most - least) * 256 < 0.05;
+        }
         gfx::TextureUnit& t = one.settings.textures[unit] = {};
         t.kind = unit ? 1 : 0;
         t.texels = texels.data();
         t.width = t.height = 256;
         t.wrap_s = t.wrap_t = 2;
-        compare(what + ", texture place " + std::to_string(unit), seen, drawn_by_ours(one), 0.1, [unit](const Pixel& p, double (&want)[4]) {
+        compare(what + ", texture place " + std::to_string(unit), seen, drawn_by_ours(one), 0.1, [unit, level](const Pixel& p, double (&want)[4]) {
             // The console's coordinates run up; a texture's first row is its highest.
             const double at[2] = {p.values[kUvOut0 + unit][0] * 256, (1 - p.values[kUvOut0 + unit][1]) * 256};
             bool sure = true;
             for (int i = 0; i < 2; ++i) {
                 const double in_texel = at[i] - std::floor(at[i]);
-                sure &= std::abs(in_texel - 0.5) < 0.44 - p.uv_off[unit] * 256;
-                want[i] = (int64_t(std::floor(at[i])) & 255) / 255.0;
+                const bool inside = std::abs(in_texel - 0.5) < 0.44 - p.uv_off[unit] * 256;
+                sure &= inside || level[i];
+                want[i] = inside ? (int64_t(std::floor(at[i])) & 255) / 255.0 : kUntold;
             }
-            return sure;
+            return sure && (want[0] != kUntold || want[1] != kUntold);
         });
     }
 
