@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <memory>
 
+#include "game/base/handle.h"
 #include "game/base/list.h"
 #include "game/graphics/object_place.h"
 #include "game/world/actor_class.h"
@@ -49,7 +50,7 @@ class CEntity : public CTypedObject {
 
     // +0x08 not kept, 24 bytes: a chain that nothing ported fills
     // +0x20 not kept, 24 bytes: the names of its class's sounds (docs/actor-files.md)
-    // +0x38 not kept, 4 bytes, 1 at first: not known
+    // +0x38 not kept, 4 bytes: not known, 1 at first
     StringId name;                       // +0x3C
     bool is_going = false;               // +0x40, to be deleted (0x0018002C); nothing ported sets it
     List<CComponent*> parts;             // +0x44
@@ -74,7 +75,7 @@ class CEntity : public CTypedObject {
     bool m118 = false;                   // +0x118
     float drift_factor = 1.0f;           // +0x11C, how much Phase Drift slows it
     bool waits_for_group = true;         // +0x120, not in play until a group turns it on
-    std::shared_ptr<CEntity*> link;      // +0x124, what it shares with its handles, once it has any
+    HandleLink<CEntity> m_link;          // +0x124
     std::array<CComponent*, static_cast<size_t>(Way::kCount)> ways{};   // +0x128
     // +0x1BC not kept, 8 bytes: not known
     bool on = false;                     // +0x1C4
@@ -84,18 +85,7 @@ class CEntity : public CTypedObject {
     void find_ways(CComponent& added);                   // @ 0x001D6A00
 };
 
-// A pointer to an entity that is null once the entity is gone.
-class EntityHandle {
- public:
-    explicit EntityHandle(CEntity& to) {                 // @ 0x001EEBD4, 0x001C310C
-        if (!to.link) to.link = std::make_shared<CEntity*>(&to);
-        m_link = to.link;
-    }
-    CEntity* get() const { return *m_link; }
-
- private:
-    std::shared_ptr<CEntity*> m_link;
-};
+using EntityHandle = Handle<CEntity>;                    // @ 0x001EEBD4, 0x001C310C
 
 // Of 0x1A8290's flags; docs/entities.md has the others.
 enum EntityFlag : uint8_t { kListed = 0x02, kBeginsPlay = 0x04, kFlag118 = 0x10, kWaitsForGroup = 0x20, kStaysOff = 0x80 };

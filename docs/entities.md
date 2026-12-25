@@ -73,7 +73,7 @@ In a table the last one takes the place of the one taken out, and with it its tu
 **Found by name** (0x1C5E0C): among the first and the third list, unless one of that name leaves. Flag 0x04 looks among those that come too, 0x08 finds those that leave too, 0x02 looks in the scenario (0x1BB540).
 A table is searched by the name an entity came with, so one that a script renamed is found by its old name, and isn't taken out when it leaves. Whether a script of the game renames one: not checked.
 
-A handle is null once its entity is gone (+0x124, 0x1EEBD4).
+A handle is null once its entity is gone (+0x124, 0x1EEBD4): `src/game/base/handle.h`, which colliders use too.
 
 ## Calls by name
 

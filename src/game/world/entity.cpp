@@ -97,7 +97,7 @@ std::unique_ptr<CComponent> make_component(const StringId& component) {
 }  // namespace
 
 CEntity::~CEntity() {
-    if (link) *link = nullptr;
+    m_link.let_go();
     while (!parts.empty()) {
         CComponent* const first = parts[0];
         for (CComponent*& way : ways)                    // @ 0x0020A184

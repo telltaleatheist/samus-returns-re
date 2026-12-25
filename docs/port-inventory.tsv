@@ -4415,7 +4415,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001EE89C	280				unknown	none	no evidence	src/game/graphics/animation.cpp begin	animations animations_real	
 001EE9B4	400				unknown	none	no evidence	src/game/base/name_table.h	script_calls	
 001EEB44	144				unknown	none	no evidence			
-001EEBD4	156	4			unknown	none	no evidence	src/game/world/entity.h EntityHandle	entity_lists	
+001EEBD4	156	4			unknown	none	no evidence	src/game/base/handle.h	entity_lists	
 001EEC70	92				unknown	none	no evidence			
 001EECCC	740				unknown	none	no evidence			
 001EEFB0	4				unknown	none	no evidence			
@@ -4833,7 +4833,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00213E78	16				unknown	none	no evidence			
 00213E88	72	12			lua	weak	related code 0.61, strength 1.0: neighbors			
 00213ED0	56	12			lua	high	Lua's libraries or interpreter, or called by them			
-00213F08	156	4			unknown	none	no evidence			
+00213F08	156	4			unknown	none	no evidence	src/game/base/handle.h	moves_in_space moves_in_levels	
 00213FA4	316	20			unknown	none	no evidence			
 002140E0	392	4			unknown	none	no evidence	src/game/base/list.h	appends_a_class_with_a_name_002140E0	
 00214268	40				collision	likely	related code 0.86, strength 2.8: callers, neighbors	src/game/collision/shape_tests.cpp	shapes_in_space	
@@ -16752,7 +16752,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00523068	88	8			graphics-engine	weak	related code 0.82, strength 2.0: neighbors			
 005230C0	28				graphics-engine	likely	related code 0.96, strength 5.7: callers			
 005230DC	20				unknown	none	no evidence			
-005230F0	32				unknown	none	no evidence			
+005230F0	32				unknown	none	no evidence	src/game/collision/mover.cpp	moves_in_space moves_in_levels	
 00523110	12	4			lua	weak	related code 0.82, strength 1.5: callers			
 0052311C	4				unknown	none	no evidence			
 00523120	28				unknown	none	no evidence			
@@ -16888,8 +16888,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00541CCC	224				unknown	none	no evidence			
 00541DAC	100				samus	weak	related code 0.79, strength 1.8: callers			
 00541E10	308	4			samus	weak	related code 0.85, strength 1.8: callers			
-00541F44	160				unknown	none	no evidence			
-00541FE4	56				samus	weak	related code 0.79, strength 3.2: callers			
+00541F44	160				unknown	none	no evidence	src/game/base/handle.h	moves_in_space moves_in_levels	
+00541FE4	56				samus	weak	related code 0.79, strength 3.2: callers	src/game/base/handle.h	moves_in_space moves_in_levels	
 0054201C	240	16			unknown	none	no evidence	src/game/collision/shape.cpp	colliders colliders_real	
 0054210C	28				unknown	none	no evidence	src/game/collision/shape.cpp	shape_boxes	
 00542128	16				unknown	none	no evidence			
@@ -16919,14 +16919,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00543020	64	4	create	835	collision	high	class 007986D8: create			
 00543060	4		fields	835	collision	high	class 007986D8: fields			
 00543064	136	8		835	collision	high	class 007986D8: vtable			
-005430EC	444	8			collision	likely	related code 1.00, strength 3.5: neighbors, callers			
-005432A8	3432	60		1095	collision	high	file 1095: reads its variable 007C47D4			
-00544010	156	4		1095	collision	high	file 1095: between 005432A8 and 005440AC			
-005440AC	2436	56		1095	collision	high	file 1095: reads its variable 007C47E0			
-00544A30	876	4			collision	likely	related code 1.00, strength 2.5: callers, neighbors			
+005430EC	444	8			collision	likely	related code 1.00, strength 3.5: neighbors, callers	src/game/collision/mover.cpp	moves_in_space moves_in_levels	
+005432A8	3432	60		1095	collision	high	file 1095: reads its variable 007C47D4	src/game/collision/mover.cpp	moves_in_space moves_in_levels	
+00544010	156	4		1095	collision	high	file 1095: between 005432A8 and 005440AC	src/game/collision/mover.cpp	moves_in_space moves_in_levels	
+005440AC	2436	56		1095	collision	high	file 1095: reads its variable 007C47E0	src/game/collision/mover.cpp	moves_in_space moves_in_levels	
+00544A30	876	4			collision	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/collision/mover.h MoveState	moves_in_space moves_in_levels	
 00544D9C	164	8			samus	weak	related code 0.65, strength 1.8: callers			
 00544E40	76				samus	weak	related code 0.75, strength 1.5: callers			
-00544E8C	224	4			collision	weak	related code 1.00, strength 1.8: callers, neighbors			
+00544E8C	224	4			collision	weak	related code 1.00, strength 1.8: callers, neighbors	src/game/collision/mover.cpp	moves_in_space moves_in_levels	
 00544F6C	16	4			samus	weak	related code 0.86, strength 1.5: callers			
 00544F7C	72	4			bosses	weak	related code 0.90, strength 1.8: callers			
 00544FC4	92	4			unknown	none	no evidence	src/game/collision/shape.cpp	colliders colliders_real	
@@ -22826,7 +22826,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006B7A44	4				enemies	likely	related code 0.94, strength 2.5: callers, callees			
 006B7A48	96	16			bosses	likely	related code 0.93, strength 2.5: callers, shared data			
 006B7AA8	96				gui	likely	related code 0.89, strength 2.1: callers			
-006B7B08	96				unknown	none	no evidence			
+006B7B08	96				unknown	none	no evidence	src/game/base/handle.h	moves_in_space moves_in_levels	
 006B7B68	296				unknown	none	no evidence			
 006B7C90	104	4			unknown	none	no evidence			
 006B7CF8	200	4			collision	likely	called only by 0053C2AC and what it calls	src/game/base/list.h		
@@ -22851,7 +22851,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006B98B0	284	12			unknown	none	no evidence			
 006B99CC	228				unknown	none	no evidence			
 006B9AB0	228				unknown	none	no evidence			
-006B9B94	228				unknown	none	no evidence			
+006B9B94	228				unknown	none	no evidence	src/game/collision/mover.cpp	moves_in_space moves_in_levels	
 006B9C78	228				unknown	none	no evidence			
 006B9D5C	88				unknown	none	no evidence			
 006B9DB4	228				unknown	none	no evidence	src/game/collision/find_contact.cpp	contacts_found contacts_found_in_levels	
@@ -22864,7 +22864,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006BA654	188	8			unknown	none	no evidence			
 006BA710	816	4			unknown	none	no evidence			
 006BAA40	1128	8			unknown	none	no evidence			
-006BAEA8	148	8			unknown	none	no evidence			
+006BAEA8	148	8			unknown	none	no evidence	src/game/collision/mover.cpp	moves_in_space moves_in_levels	
 006BAF3C	128	8			unknown	none	no evidence			
 006BAFBC	316	12			unknown	none	no evidence			
 006BB0F8	116	4			graphics-engine	weak	related code 0.69, strength 1.0: neighbors			
@@ -23019,7 +23019,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006C11B8	1156	4			unknown	none	no evidence			
 006C163C	960	4			unknown	none	no evidence			
 006C19FC	800	4			unknown	none	no evidence			
-006C1D1C	664	4			collision	weak	related code 1.00, strength 1.5: callers			
+006C1D1C	664	4			collision	weak	related code 1.00, strength 1.5: callers	src/game/base/sort.h	moves_in_space moves_in_levels	
 006C1FB4	656	4			bosses	weak	related code 1.00, strength 1.5: callers			
 006C2244	532				unknown	none	no evidence			
 006C2458	712				unknown	none	no evidence			

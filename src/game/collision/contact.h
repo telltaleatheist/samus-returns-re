@@ -2,6 +2,7 @@
 #pragma once
 #include <cstdint>
 
+#include "game/base/handle.h"
 #include "game/collision/boxes.h"
 #include "game/math/vector2.h"
 #include "game/math/vector3.h"
@@ -46,7 +47,7 @@ class ShapeListener {
 // A contact with something in a space.
 struct Touch {                                       // @ 0x001E527C
     static constexpr uint32_t k3dsSize = 0x38;
-    Collider* m_collider = nullptr;                  // +0x00, a handle to it in the original
+    Handle<Collider> m_collider;                     // +0x00, null once it is gone. @ 0x00213F08, 0x006B7B08
     uint32_t m_edge = ShapeListener::kNoEdge;        // +0x04
     Contact m_contact;                               // +0x08
     uint8_t m_surface = 1;                           // +0x34, what the edge is made of: Polygon::Corner::m_surface

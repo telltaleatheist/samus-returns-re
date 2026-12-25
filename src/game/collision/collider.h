@@ -5,6 +5,7 @@
 #include <string_view>
 #include <vector>
 
+#include "game/base/handle.h"
 #include "game/base/string_id.h"
 #include "game/collision/shape.h"
 #include "game/data/pack_files.h"
@@ -36,7 +37,8 @@ class Collider {                                     // @ 0x001D279C
     // The shape's box, or the place alone without a shape.
     void find_bounds();                              // @ 0x001ECE90
 
-    // +0x04 not kept, 36 bytes: who points to it, whose it is, and who is told when it changes
+    HandleLink<Collider> m_link;                     // +0x04
+    // +0x08 not kept, 32 bytes: whose it is, and who is told when it changes
     StringId m_name;                                 // +0x28, its hash at +0x24
     Space* m_space = nullptr;                        // +0x2C, that it is in
     uint32_t m_number = kNowhere;                    // +0x30, in the space's m_in_tree, 0 for one that isn't in a tree

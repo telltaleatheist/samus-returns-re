@@ -1,7 +1,7 @@
 # How Samus moves: the map
 
 *Metroid: Samus Returns*, USA v0. Addresses are in the decompressed `code.bin`, loaded at 0x100000; sizes are in bytes, KB are 1,024. Names are ours unless quoted. Of this only
-story 1 below is ported. It was read as decompiled C, once; what wasn't read says so.
+stories 1 and 2 below are ported. It was read as decompiled C, once; what wasn't read says so.
 
 ## In short
 
@@ -37,7 +37,7 @@ the sweep. The ball needs 40 KB more.
 | +0x90, +0x9C | how fast she really went in the last step, and its length | 0x2CA688 |
 | +0x128, +0x150 | speed, and what is added to it each second | 0x345E24, 0x32A6BC |
 | +0x148, +0x14C | how long she has been in the air, or on the ground | 0x344458 |
-| +0x1B0 | stands on something | 0x32B4A0 |
+| +0x1B0 | stands on something | 0x2CAD70, 0x32B4A0 |
 | +0x1B8 | the mover | 0x2C718C |
 | +0x1BC, +0x1C0 | her usual collider, and the one the action asks for | 0x32BC60, 0x1EB9FC |
 | +0x1C4, +0x1C6, +0x1C8 | layers: what stops her, normally, in one other case (0x34421C, not read), and for climbing into a gap | 0x2C718C, 0x2C7B54 |
@@ -85,17 +85,47 @@ The step is 0x2C6478 (1,860). In its order:
 Space Jump, the jump off a wall, or a spin that starts late. She can still jump a little while after leaving a ledge (+0x25C against +0x148).
 
 **Landing.** The mover tells of what it touched. +0x104 (0x2CA39C, 0x2DEB20, 0x32B4A0) is called when +0x1B0 changes: it ends "in the air", picks the action for landing (0x2CA3FC) and calls +0x144 (0x2CC62C), which
-clears the times and makes the sound and the dust. The place that sets +0x1B0 when the mover finds ground is one of the mover's callbacks; it wasn't read.
+clears the times and makes the sound and the dust. What sets +0x1B0 is below, "Who listens".
 
 ## The mover (0x5432A8)
 
-It is given a shape, the spaces to move in, layers, the direction of the ground, how steep a floor may be (-0.3 for Samus), the place, the way, and the speeds. It goes up to that many rounds (2 for Samus):
+Ported: `move()` in `src/game/collision/mover.h`, tested by `moves_in_space` and `moves_in_levels`. It is given a collider, the spaces to move in, layers, the direction of the ground, how steep a floor may be
+(-0.3 for Samus), and a `Motion`: the place, the seconds, the speed, what is added to it, and how far the animation carries the thing. It goes up to that many rounds (2 for Samus, 1 or 2 for others):
 
-1. 0x5440AC (2,436): sweeps the shape along the way through each space (0x5DE638), a little further than it is to go, and collects what it meets, at most 32 contacts, sorted by how far along they are.
-2. It goes up to the nearest. Of those, the one flat enough is kept as the ground.
-3. 0x5430EC (444): the part of the speed that goes into what was met is taken away, unless a callback says otherwise. What is left of the way is the next round's: so she slides along a wall or a slope.
+1. **It looks** (0x5440AC, 2,436) with the shape along the whole way in each space (0x5DE638). It starts a margin of 15 units *behind* the thing, against the direction of the way, so that what the thing already
+   touches, or is a little inside of, is met too. It keeps what the way leads into (0x6BAEA8), 16 contacts at most, and sorts them by how far along they are, with the library's sort (`src/game/base/sort.h`).
+2. **It goes up to the nearest** (0x544010; of those hardly apart, the one that faces it most), exactly, with no gap left. The rest of the time is the next round's.
+3. **The ground** is the flattest contact that is flat enough (0x544E8C). Where the options say so, it doesn't count once its spot is beside the thing's box: so one leaves a ledge.
+4. **Each contact** (0x5430EC, 444): the listener is asked first. Then, if the thing is *inside* what it met, it gets just the speed that brings it out again by the end of the step.
+   All contacts count in the last round, if the options say so; before that only the nearest.
 
-It gives back the place, the speed and the contacts. 0x32B924 (828) then looks for two contacts against each other: something that crushes her (?).
+After the rounds the thing goes **the rest of its way whatever is there**, for a 20th of a second at most with one round and a 30th with more. Only if it met two or more things, has no ground and none of them is on the
+layer GENERIC, that is held to 5 units.
+
+**So the mover alone doesn't stop anything.** It never takes speed away: its listeners do, and then nothing of the way is left. A thing whose listener leaves it its speed is pressed into the floor by what is left of
+the step, brought out in the next, and goes through once it is deeper than the margin reaches (seen in the original with made-up boxes). The more its way runs along a surface, the less of the
+margin lies across it, so the sooner that happens. A thing with weight whose speed is taken away stayed on another box in every case that was tried, from straight down to nearly along it.
+
+### Who listens
+
+A character's constructor (0x32BEC8) puts two functions in the options, +0x14 and +0x1C, that call its own table's +0xF4 for each contact and +0xF8 after each round.
+
+| | each contact, +0xF4 | after a round, +0xF8 |
+|---|---|---|
+| Samus | 0x2C42C4, 0x2C9384 | 0x2CAD18, 0x2CAD70 (2,624) |
+| the ball | 0x337A2C | 0x341EC8 |
+| enemies | 0x2B705C, which calls 0x329DC0 and 0x32B3FC | 0x2BC08C (960); Gamma's are 0x2BD204 and 0x2BD564 |
+
+- **Speed into what was met** is taken away for each contact. 0x32AEBC does it for everyone, on the two speeds that the mover goes on with (+0x0C and +0x18 of the state); in the last round it takes all of them
+  if option +0x0C is 1, or is 2 and an earlier contact of this move faces the other way. So nothing is left of the way. The speed the thing keeps (+0x24) is 0x32B3FC's for enemies and 0x2C9384's, with
+  exceptions, for Samus.
+- **Standing on the ground (+0x1B0)** is set after a round, by 0x2CAD70 for Samus and by 0x2BC08C for enemies (0x341EC8 for the ball, which writes it but wasn't read closely). They don't go by the mover's ground
+  alone: they look for the ground under the thing with a line of their own (0x1F2B28, `find_ground`), and if it is there, set +0x1B0, call +0x104 and turn the speed along the floor. If not, +0x1B0 is cleared and the
+  thing is in the air (+0x81). Samus only lands if she isn't on her way up. 0x32A180, 0x2C7110 and 0x2C5660 change +0x1B0 elsewhere.
+- Samus has a third, +0x24, at the end of a move (0x2CA924): it goes through the contacts of all rounds for creatures that she touched (0x2CA028).
+
+A state (`MoveState`) can be kept from one move for the next: enemies move once against Samus and then once more against the walls (0x2B80C4). It has room for 32 contacts and the original doesn't look whether they
+fit ([fixes.md](fixes.md)). 0x32B924 (828) looks for two contacts against each other: something that crushes her (?).
 
 | part | functions | KB |
 |---|---|---|
@@ -122,7 +152,7 @@ There is no function for a capsule against a capsule or a line, polygons against
 | her weapon and aim | entity +0x1A4, +0x1A8 | not ported |
 | her place | 0x1D9E7C, 0x1D7200, entity +0x64 | see [entities.md](entities.md) |
 
-**A contact outlives the frame here:** she keeps what she stands on, by a handle to its collider. Ours has a plain pointer there, so `Touch` needs a handle before story 3.
+**A contact outlives the frame here:** she keeps what she stands on, by a handle to its collider (`Touch`, `src/game/base/handle.h`).
 
 ## Cut into stories
 
@@ -131,7 +161,7 @@ KB are of the functions named, from `docs/port-inventory.tsv`.
 | | what the player gets | functions | KB | points | needs |
 |---|---|---|---|---|---|
 | 1 | a box moved along a way stops at what it meets | 0x5DE638, 0x5DE3EC, 0x5DCFEC, a box's pairs | 9.0 | written | |
-| 2 | the mover: it stops at walls, stays on floors, slides along slopes; a contact's handle | the mover itself, without the library's sorting | 7.4 | 8 | 1 |
+| 2 | the mover: it stops at walls, stays on floors, slides along slopes; a contact's handle | the mover itself, without the library's sorting | 7.4 | written | |
 | 3 | a character has a speed, is on the ground or in the air, and has the collider its action asks for | the three base classes: 0x346940, 0x32BEC8, 0x2DEF1C, 0x345E24, 0x32BC60, 0x344458, 0x32A0AC, 0x32A6BC, 0x32A204, 0x32B4A0 and small ones; 0x203FCC, 0x19DEA4 | about 6 | 8 | 2 |
 | 4 | **Samus falls and stands on the floor** | 0x2CCC88, 0x2C6478 with the rest left out, 0x2C718C, 0x2C4F0C, 0x5A9F44, 0x329E08, 0x2CA39C | 4.9 | 8 | 3 |
 | 5 | an action is started by name, and its tags can be asked for | 0x1E1FF8 and what it calls, 0x1ED38C, 0x5B33F8, 0x1D988C | 7.9 | 8 | the animation trees |

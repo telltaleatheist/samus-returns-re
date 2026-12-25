@@ -9,6 +9,7 @@
 #include "crt/arm_float.h"
 #include "game/base/string.h"
 #include "game/collision/find_contact.h"
+#include "game/collision/mover.h"
 #include "game/collision/shape_tests.h"
 #include "game/engine/blackboard.h"
 #include "game/world/level_shapes.h"
@@ -72,6 +73,59 @@ class Told : public TouchListener, public ShapeListener {
     uint32_t answers_, count_ = 0;
 };
 
+void say_vectors(std::initializer_list<Vector3> all) {
+    for (const Vector3& v : all) say(v.x, v.y, v.z);
+}
+
+void say_state(const MoveState& state) {
+    said += "state", say(state.m_goes_on, state.m_round);
+    say_vectors({state.m_carried_speed, state.m_way_speed, state.m_speed, state.m_place, state.m_angles});
+    say(state.m_seconds_left, state.m_count, state.m_touched_layers), said += "\n";
+    for (uint32_t i = 0; i < state.m_count; ++i) say_touch(state.m_touches[i]);
+    say_touch(state.m_ground);
+}
+
+// Writes down a move, answers as the test says, and may take away the speed into what is met.
+class OnTheMove : public MoveListener {
+ public:
+    OnTheMove(uint32_t answers, bool stops) : answers_(answers), stops_(stops) {}
+    bool touched(const Touch& touch, const MoveRound& round) override {
+        said += "at ", say_touch(touch);
+        if (stops_)
+            for (Vector3* const speed : {&round.m_state.m_way_speed, &round.m_state.m_speed}) stop(*speed, touch.m_contact.m_toward);
+        return !(answers_ >> count_++ % 32 & 1);
+    }
+    void round_done(const MoveRound& round) override {
+        const MoveStep& step = round.m_step;
+        const Motion& motion = round.m_motion;
+        said += "round", say(round.m_options.m_all_contacts, motion.m_seconds);
+        say_vectors({motion.m_place, motion.m_speed, motion.m_carried, step.m_own, step.m0C, step.m_carried_speed, step.m_way, step.m_direction, step.m_margin, step.m_far_way});
+        say(step.m_carried_length, step.m_length, step.m_far_length, step.m_margin_share), said += "\n";
+        for (const Touch& touch : round.m_touches) say_touch(touch);
+        say_state(round.m_state);
+    }
+    void done(const MoveOptions&, const Motion&, MoveState& state) override { said += "done\n", say_state(state); }
+
+ private:
+    static void stop(Vector3& speed, const Vector3& toward) {
+        const float into = speed.x * toward.x + speed.y * toward.y + speed.z * toward.z;
+        if (!(into > 0.0f)) return;
+        for (const auto axis : {&Vector3::x, &Vector3::y, &Vector3::z}) speed.*axis = crt::canonical(speed.*axis - toward.*axis * into);
+    }
+
+    uint32_t answers_, count_ = 0;
+    bool stops_;
+};
+
+// A move as the test sends it.
+struct Asked {
+    uint32_t rounds, leaves_ground, all_contacts, in_level, layers, pushing, pushing_last, answers;
+    float margin;
+    Vector3 down;
+    Motion motion;
+};
+static_assert(sizeof(Asked) == 12 * 4 + Motion::k3dsSize);
+
 template <class T> T read_one() {
     T value{};
     if (std::fread(&value, sizeof value, 1, stdin) != 1) std::exit(1);
@@ -89,6 +143,7 @@ int main() {
     crt::set_game_float_mode();
     std::unique_ptr<LevelShapes> level;
     std::vector<Collider*> all;   // walls, then cameras
+    MoveState state;              // of the last move
     struct Step {
         uint32_t what, which, a, b;
     } step;
@@ -188,6 +243,19 @@ int main() {
                 said.clear();
                 const bool touches = level->m_space.test_way(step.a, *c->m_shape, place, way, step.b ? &told : nullptr);
                 said += touches ? "yes\n" : "no\n";
+                break;
+            }
+            case '>': {                                           // a collider moved; a, bits: a state is kept, it goes on from the last one,
+                const Asked asked = read_one<Asked>();            // who is told, takes speed away. b: how many other spaces, the camera's first
+                MoveOptions options{asked.rounds, asked.leaves_ground != 0, asked.all_contacts != 0, asked.margin, 0, c, step.b,
+                                    {&level->m_camera_space, &level->m_space}, asked.in_level != 0, static_cast<uint16_t>(asked.layers),
+                                    static_cast<uint16_t>(asked.pushing), static_cast<uint16_t>(asked.pushing_last), asked.down};
+                if (!(step.a & 2)) state = {};
+                OnTheMove told(asked.answers, step.a & 8);
+                said.clear();
+                const Moved moved = move(options, asked.motion, step.a & 1 ? &state : nullptr, step.a & 4 ? &told : nullptr);
+                if (step.a & 1) say_state(state);
+                said += "moved", say_vectors({moved.m_place, moved.m_speed, moved.m_added}), said += "\n";
                 break;
             }
             case 'i': said = colliders_touch(*c, *all[step.a]) ? "yes\n" : "no\n"; break;

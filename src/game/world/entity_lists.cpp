@@ -40,8 +40,8 @@ void EntityTable::remove(const StringId& name) {
 EntityLists::~EntityLists() {
     std::vector<EntityHandle> all;
     for (const List<CEntity*>* const list : {&m_stepped.m_entities, &m_idle.m_entities})
-        for (CEntity* const entity : *list) all.emplace_back(*entity);
-    for (CEntity* const entity : m_waiting) all.emplace_back(*entity);
+        for (CEntity* const entity : *list) all.emplace_back(entity);
+    for (CEntity* const entity : m_waiting) all.emplace_back(entity);
     for (const EntityHandle& handle : all) delete handle.get();
 }
 
@@ -93,7 +93,7 @@ void EntityLists::add(CEntity* entity) {
 void EntityLists::remove(CEntity* entity) {
     if (!entity || (entity->is_going && !entity->mE4)) return;
     if (std::none_of(m_leaving.begin(), m_leaving.end(), [&](const EntityHandle& handle) { return handle.get() == entity; }))
-        m_leaving.emplace_back(*entity);
+        m_leaving.emplace_back(entity);
     stop_waiting(entity);
 }
 

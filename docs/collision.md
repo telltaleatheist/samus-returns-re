@@ -154,8 +154,8 @@ What the callers want of all the contacts (`src/game/collision/find_contact.h`):
 - **A wall between two points** (0x158E4C): a line shape against the layer GENERIC, and the answer is whether the count of contacts is **odd**, of 32 at most. With closed walls that says that one of the
   points is in the rock and the other isn't. Its one caller (0x136B58, something that flies to Samus) switches its mark for being in the rock (+0x7C) by it.
 
-A contact keeps its collider by a handle, which is empty once the collider is gone (0x213F08, 0x208DF4, 0x541FE4). Ours has a plain pointer: whoever keeps a contact from one frame to the next, as
-Samus's movement does, needs a handle first.
+A contact keeps its collider by a handle, which is empty once the collider is gone (0x213F08, 0x208DF4, 0x541FE4): `src/game/base/handle.h`, the same as an entity's. So it can be kept from one frame to
+the next, as Samus's movement does.
 
 ### A shape moved along a way
 
@@ -212,4 +212,6 @@ no size or not a number, with each flag. `shapes_and_polygons`: 6,000 more with 
 at a time without a space (0x1FBB34). `shapes_in_levels`: 1,000 of the cartridge's circles and boxes in the walls of five of its levels, made solid. `contacts_found`: what the three listeners keep, the ground under things, pairs
 of colliders and walls between points, 720 of each in drawn spaces, and lines through 31 to 40 things. `contacts_found_in_levels`: 500 each of the last three in the walls of five of its levels. `boxes_on_their_way`: 4,200 ways
 in drawn spaces, two in three of them of boxes and the rest of lines and polygons, 600 each from afar, touching at the start, corner exactly to corner, along an edge, inside at the start, of no length and not a number.
-`boxes_on_their_way_in_levels`: 1,050 of the first five kinds for the cartridge's boxes in the walls of five of its levels.
+`boxes_on_their_way_in_levels`: 1,050 of the first five kinds for the cartridge's boxes in the walls of five of its levels. `moves_in_space`: 5,000 steps of the mover
+([movement.md](movement.md)), up to 8 in a row, with every option, a state that goes on, numbers that aren't, up to 40 things at the same distance, and boxes that rest on another for 40 steps. `moves_in_levels`: 40 of the cartridge's boxes
+that fall and slide in the walls of five of its levels for 60 steps each.
