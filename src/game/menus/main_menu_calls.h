@@ -15,7 +15,9 @@ void report_menu_call(uint32_t function, const std::string& with = {});
 
 void fill_gallery_numbers(CLowerScreenMenu& menu);   // 0x004DC018, 0x004DF0FC, 0x004E070C
 void play_menu_sound(const char* file);               // 0x0016C948
-void choose_menu_music(bool on, bool at_title);      // 0x004C1570 with those and 1
+bool start_typing_sound();                           // 0x0016C948, over and over and at half its loudness; whether it plays
+void stop_typing_sound();                            // 0x001B237C
+void choose_menu_music(bool on, bool at_title, bool with_tune = true);   // 0x004C1570
 void play_menu_tune(const char* name);               // 0x001B5CB0
 
 // The way of the camera through the scene behind the menu, in a file; the names are those of the values that go with it.

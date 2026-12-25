@@ -22,7 +22,18 @@ void report_menu_call(uint32_t function, const std::string& with) {
 
 void play_menu_sound(const char* file) { report_menu_call(0x16C948, file); }
 void fill_gallery_numbers(CLowerScreenMenu&) {}
-void choose_menu_music(bool on, bool at_title) { note(0x4C1570, std::to_string(on) + " " + std::to_string(at_title) + " 1"); }
+
+bool start_typing_sound() {
+    report_menu_call(0x16C948, "gui/hud_typingtext.wav 0.5 over and over");   // of 0x00755A5C
+    return true;
+}
+
+void stop_typing_sound() { note(0x1B237C, ""); }
+
+void choose_menu_music(bool on, bool at_title, bool with_tune) {
+    note(0x4C1570, std::to_string(on) + " " + std::to_string(at_title) + " " + std::to_string(with_tune));
+}
+
 void play_menu_tune(const char* name) { note(0x1B5CB0, name); }
 
 void play_menu_camera(const MenuCamera& camera) {

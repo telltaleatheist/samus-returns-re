@@ -15640,7 +15640,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004C7594	172	20		818	gui	high	file 818: reads its variable 00755A38			
 004C7640	160	20		818	gui	high	file 818: reads its variable 00755A38			
 004C76E0	4			818	gui	high	file 818: between 004C7640 and 004C76E4	src/game/menus/main_menu_step.cpp	menu_scripts_of_the_dump	
-004C76E4	184	16		818	gui	high	file 818: reads its variable 0079647C			
+004C76E4	184	16		818	gui	high	file 818: reads its variable 0079647C	src/game/menus/main_menu_story.cpp	menu_scripts_of_the_dump	
 004C779C	1108	44		818	gui	high	file 818: between 004C76E4 and 004C7E40			
 004C7BF0	592	32		818	gui	high	file 818: between 004C76E4 and 004C7E40			
 004C7E40	4			818	gui	high	class 00795B34: vtable	src/game/menus/main_menu_input.cpp	menu_scripts_of_the_dump	004C7E44
@@ -15661,18 +15661,18 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004C8994	1356	104		818	gui	high	file 818: reads its variable 00755A3C	src/game/menus/main_menu_step.cpp	menu_scripts_of_the_dump	
 004C8EE0	4			818	gui	high	file 818: between 004C8994 and 004CA008			
 004C8EE4	724	32		818	gui	high	file 818: between 004C8994 and 004CA008			
-004C91B8	560	12		818	gui	high	file 818: between 004C8994 and 004CA008			
+004C91B8	560	12		818	gui	high	file 818: between 004C8994 and 004CA008	src/game/menus/main_menu_story.cpp	menu_scripts_of_the_dump	
 004C93E8	668	32		818	gui	high	file 818: between 004C8994 and 004CA008			
 004C9684	2436	40		818	gui	high	file 818: between 004C8994 and 004CA008			
 004CA008	208	20		818	gui	high	file 818: reads its variable 00755A34			
 004CA0D8	4			818	gui	high	file 818: between 004CA008 and 004CA968			
 004CA0DC	380	28		818	gui	high	file 818: between 004CA008 and 004CA968			
 004CA258	336	12		818	gui	high	file 818: between 004CA008 and 004CA968			
-004CA3A8	276	12		818	gui	high	file 818: between 004CA008 and 004CA968			
+004CA3A8	276	12		818	gui	high	file 818: between 004CA008 and 004CA968	src/game/menus/main_menu_story.cpp	menu_scripts_of_the_dump	
 004CA4BC	28			818	gui	high	file 818: between 004CA008 and 004CA968			
 004CA4D8	524	24		818	gui	high	file 818: between 004CA008 and 004CA968			
 004CA6E4	644	32		818	gui	high	file 818: between 004CA008 and 004CA968			
-004CA968	1628	60		818	gui	high	file 818: reads its variable 007960E4			
+004CA968	1628	60		818	gui	high	file 818: reads its variable 007960E4	src/game/menus/main_menu_story.cpp	menu_scripts_of_the_dump	
 004CAFC4	160	20		818	gui	high	file 818: reads its variable 00755A38			
 004CB064	656	32		818	gui	high	file 818: between 004CAFC4 and 004CB5A0			
 004CB2F4	168			818	gui	high	file 818: between 004CAFC4 and 004CB5A0	src/game/menus/main_menu_input.cpp	menu_scripts_of_the_dump	
@@ -15709,7 +15709,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004D1450	68			818	gui	high	file 818: between 004D0D60 and 004D15B8			
 004D1494	4			818	gui	high	file 818: between 004D0D60 and 004D15B8			004D1498
 004D1498	288	20		818	gui	high	file 818: between 004D0D60 and 004D15B8			
-004D15B8	336	20		818	gui	high	file 818: reads its variable 00755A58			
+004D15B8	336	20		818	gui	high	file 818: reads its variable 00755A58	src/game/menus/main_menu_story.cpp	menu_scripts_of_the_dump	
 004D1708	228	20		818	gui	high	file 818: reads its variable 00755A34	src/game/menus/main_menu_input.cpp	menu_scripts_of_the_dump	
 004D17EC	4			818	gui	high	class 00795B34: vtable	src/game/menus/main_menu_input.cpp	menu_scripts_of_the_dump	004D17F0
 004D17F0	392			818	gui	high	file 818: between 004D17EC and 004D1DFC			
@@ -15746,8 +15746,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004D6730	1636	52		818	gui	high	file 818: between 004D5BEC and 004D70E4	src/game/menus/main_menu_file_screen.cpp	menu_scripts_of_the_dump	
 004D6D94	420	28		818	gui	high	file 818: between 004D5BEC and 004D70E4			
 004D6F38	428	16		818	gui	high	file 818: between 004D5BEC and 004D70E4	src/game/menus/main_menu_big_buttons.cpp	menu_scripts_of_the_dump	
-004D70E4	228	20		818	gui	high	file 818: reads its variable 00796530			
-004D71C8	508	32		818	gui	high	file 818: between 004D70E4 and 004D7B58			
+004D70E4	228	20		818	gui	high	file 818: reads its variable 00796530	src/game/menus/main_menu_story.cpp	menu_scripts_of_the_dump	
+004D71C8	508	32		818	gui	high	file 818: between 004D70E4 and 004D7B58	src/game/menus/main_menu_story.cpp	menu_scripts_of_the_dump	
 004D73C4	304	8		818	gui	high	file 818: between 004D70E4 and 004D7B58	src/game/menus/main_menu_input.cpp	menu_scripts_of_the_dump	
 004D74F4	1636	44		818	gui	high	file 818: between 004D70E4 and 004D7B58	src/game/menus/main_menu_big_buttons.cpp	menu_scripts_of_the_dump	
 004D7B58	316	24		818	gui	high	file 818: reads its variable 00755A48			
@@ -15780,7 +15780,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004DBD28	136			818	gui	high	file 818: between 004DB1CC and 004DBDBC			
 004DBDB0	12			818	gui	high	file 818: between 004DB1CC and 004DBDBC			004DBDBC
 004DBDBC	140	20		818	gui	high	file 818: reads its variable 00755A38			
-004DBE48	464	28		818	gui	high	file 818: between 004DBDBC and 004DC018			
+004DBE48	464	28		818	gui	high	file 818: between 004DBDBC and 004DC018	src/game/menus/main_menu_story.cpp	menu_scripts_of_the_dump	
 004DC018	1092	232		818	gui	high	file 818: reads its variable 007979BC			
 004DC45C	592	32		818	gui	high	file 818: between 004DC018 and 004DC8A8			
 004DC6AC	124			818	gui	high	file 818: between 004DC018 and 004DC8A8			
@@ -15790,7 +15790,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004DD0B0	148	20		818	gui	high	file 818: reads its variable 00755A38			
 004DD144	120			818	gui	high	file 818: between 004DD0B0 and 004DD278	src/game/menus/main_menu_big_buttons.cpp	menu_scripts_of_the_dump	
 004DD1BC	168			818	gui	high	file 818: between 004DD0B0 and 004DD278			
-004DD264	4			818	gui	high	file 818: between 004DD0B0 and 004DD278			
+004DD264	4			818	gui	high	file 818: between 004DD0B0 and 004DD278	src/game/menus/main_menu_step.cpp	menu_scripts_of_the_dump	
 004DD268	16	4		818	gui	high	file 818: between 004DD0B0 and 004DD278			
 004DD278	500	20		818	gui	high	file 818: reads its variable 00755A34			
 004DD46C	132	20		818	gui	high	file 818: reads its variable 00755A38			

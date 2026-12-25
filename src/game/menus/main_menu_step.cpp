@@ -29,7 +29,7 @@ CLowerScreenMenu::Function CLowerScreenMenu::find_function(MenuFunction function
         case 0x4AC264: case 0x4AD018: case 0x4AE43C: case 0x4AE438: case 0x4C8358:
         case 0x4D2F60: case 0x4D2F64: case 0x4D2F68: case 0x4D2F6C: return [](Menu&, float) {};   // they do nothing in the original
         case 0x4A8F64: case 0x4E4170: return [](Menu& m, float) { g_menus->set_focus(m.m_composition.get(), false); };
-        case 0x4C76E0: case 0x4C8990: return [](Menu& m, float) { m.end_change(); };
+        case 0x4C76E0: case 0x4C8990: case 0x4DD264: return [](Menu& m, float) { m.end_change(); };
         case 0x4A8F88: return [](Menu& m, float) { m.enter_start(); };
         case 0x4AC268: return [](Menu& m, float seconds) { m.step_start(seconds); };
         case 0x4C228C: return [](Menu& m, float) { m.enter_title(); };
@@ -53,6 +53,11 @@ CLowerScreenMenu::Function CLowerScreenMenu::find_function(MenuFunction function
         case 0x4DD4F4: return [](Menu& m, float) { m.leave_new_file_for_files(); };
         case 0x4E30A8: return [](Menu& m, float) { m.accept_new_file(); };
         case 0x4E30C8: return [](Menu& m, float) { m.press_play(); };
+        case 0x4C91B8: return [](Menu& m, float) { m.enter_story(); };
+        case 0x4C76E4: return [](Menu& m, float) { m.leave_story(); };
+        case 0x4CA968: return [](Menu& m, float seconds) { m.step_story(seconds); };
+        case 0x4DBE48: return [](Menu& m, float seconds) { m.change_story_and_game(seconds); };
+        case 0x4D15B8: return [](Menu& m, float) { m.accept_story(); };
         default: return nullptr;
     }
 }
@@ -88,7 +93,7 @@ void CLowerScreenMenu::begin() {
     m_state_flag = false;
     m_lines_alpha = m_lines_width = 1;
     m_chosen_big_button = nullptr;
-    mF68 = mF6C = mF70 = 0;
+    m_page = m_page_part = mF70 = 0;
     mF74 = 0;
     mF78 = -1;
     mF7C = 0;
@@ -96,7 +101,7 @@ void CLowerScreenMenu::begin() {
     m_animation_seconds = FLT_MAX;
     mF84 = 0;
     mF88 = 1;
-    mF8C = mF90 = 0;
+    m_letters_typed = m_indicator_seconds = 0;
     m155 = mF9D = false;
     m_message = 0;
     mFA4 = 0;

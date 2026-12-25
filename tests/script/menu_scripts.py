@@ -73,6 +73,23 @@ def camera_told():
 # What those calls would do to the music, the camera and the models: with what the original makes them, and ours says it would.
 ENTITY, found = allocate(0x200), [""]
 put(ENTITY + 0x15C, ENTITY)
+PLAYING = allocate(8)   # what stands for a sound that plays on: the sound, and the number that who keeps it has too
+
+
+def stops_sound():
+    assert arg(1) == word(PLAYING)
+    put(PLAYING, 0, 0)
+    return ""
+
+
+def sound_told(_):
+    """Its file; and for one that plays over and over how loud it is, and that is given out as playing."""
+    file = text_at(word(word(arg(3))))
+    if not word(uc.reg_read(arm.UC_ARM_REG_SP)):
+        return file
+    put(PLAYING, 1, 7)
+    put(arg(0), PLAYING, 7)
+    return f"{file} {as_g(arm.UC_ARM_REG_S0)} over and over"
 
 
 def finds_entity():
@@ -81,7 +98,8 @@ def finds_entity():
 
 
 NOTED = {0x4C1570: lambda: f"{arg(1)} {arg(2)} {arg(3)}", 0x4C5C04: camera_told, 0x1B5CB0: lambda: text_at(word(arg(1))),
-         0x1E1FF8: lambda: f"{found[0]} {text_at(word(word(arg(1))))}", 0x1B9B64: lambda: f"{found[0]} {arg(1)}"}
+         0x1E1FF8: lambda: f"{found[0]} {text_at(word(word(arg(1))))}", 0x1B9B64: lambda: f"{found[0]} {arg(1)}",
+         0x1B237C: stops_sound}
 
 
 def noted(address):
@@ -95,7 +113,7 @@ for address, does in {0x1C5E0C: finds_entity, **{address: noted(address) for add
     CALLED[address] = does
     uc.hook_add(sc.UC_HOOK_CODE, sc.at_call, begin=address, end=address)
 
-TOLD = {0x16C948: lambda menu: text_at(word(word(arg(3)))),
+TOLD = {0x16C948: sound_told,
         0x4CE6EC: lambda menu: f"{(arg(1) - word(menu + 0xFE4)) // 0x158} {arg(2)} {arg(3)}",
         0x4CE860: lambda menu: f"{arg(1)} {arg(2)} {arg(3)}",
         **dict.fromkeys((0x4C20A0, 0x4C81B0, 0x4CC098,   # the help's text up and down, the text
@@ -366,11 +384,12 @@ def screen(state, before, next_state, changes, leaves, a145, wait, change_second
         put(menu + o + 0x10, *bits(left, *(0.03125 * (n + i) for n in range(24))))
 
 
-def plain(first=14):
-    """Every state from that one on is entered, stepped, changed and left as by the common functions, so that what comes before or after the file screen is that alone."""
+def plain(first=14, but=-1):
+    """Every state from that one on, `but` one, is entered, stepped, changed and left as by the common functions, so that what comes before or after the file screen is that alone."""
     states = word(main_menu_at() + 0xFCC)
-    for at in range(states + 0x58 * first, states + 0x58 * 50, 0x58):
-        put(at, 0x4AC264, 0, 0x4A8F64, 0, 0x4AD018, 0, 0x4C76E0, 0, 0x4C8990, 0)
+    for state in range(first, 50):
+        if state != but:
+            put(states + 0x58 * state, 0x4AC264, 0, 0x4A8F64, 0, 0x4AD018, 0, 0x4C76E0, 0, 0x4C8990, 0)
 
 
 def corners(width):
@@ -393,25 +412,44 @@ def lines(state, big, slot, around_big, with_icon, seconds, flag):
     call(0x4DA958, menu, around_big, with_icon, word(menu + 0xFE4) + 0x158 * slot if slot >= 0 else 0)
 
 
+def show_part(part):
+    out.append(f"{name_of(part)} {uc.mem_read(part + 0x84, 1)[0]} {word(part + 0x48)} {word(part + 0x4C)} "
+               + " ".join(f"{word(part + o):08x}" for o in (0x50, 0x54, 0x5C, 0x60, 0x70, 0x74, 0x78, 0x7C)) + "\n")
+
+
 def shown():
     """What the file screen moves and colors."""
     menu = main_menu_at()
     slots = word(menu + 0xFE4)
 
-    def one(part):
-        out.append(f"{name_of(part)} {uc.mem_read(part + 0x84, 1)[0]} {word(part + 0x48)} {word(part + 0x4C)} "
-                   + " ".join(f"{word(part + o):08x}" for o in (0x50, 0x54, 0x5C, 0x60, 0x70, 0x74, 0x78, 0x7C)) + "\n")
     for o in SCREEN_PARTS:
-        one(word(word(menu + o) + 8))
+        show_part(word(word(menu + o) + 8))
     for at in SCREEN_BUTTONS:
         out.append(f"button {word(menu + at + 0xC) & 0xFFFF:x} " + " ".join(f"{word(menu + at + 0x10 + 4 * i):08x}" for i in range(25)) + "\n")
         for i in range(3):
             if word(menu + at + 4 * i):
-                one(word(menu + at + 4 * i))
+                show_part(word(menu + at + 4 * i))
     for at in range(slots, slots + 0x158 * 3, 0x158):
         out.append(f"slot {word(at + 8):08x} '{text_at(word(word(at + 4) + 0x140))}'\n")
         for part in (word(at), word(at + 4), *(word(word(at + o) + 8) for o in range(0xF8, 0x154, 4))):
-            one(part)
+            show_part(part)
+
+
+STORY_PARTS = 0x160, 0x2B0, 0x65C, 0x894, 0x89C, 0x8A0, 0x8A4, 0x8A8, 0x8AC, 0x8B0, 0x8B4, 0x8B8, 0x8BC, 0x8CC, 0x8D8, 0xD5C
+
+
+def letters(count):
+    """The story's page has so many: the test's texts have no font, so they are laid out without any."""
+    put(word(word(main_menu_at() + 0x8A8) + 8) + 0x190, count)
+
+
+def story():
+    """What the story's screen shows, with its page's letters and which eye sees each part of the picture."""
+    menu = main_menu_at()
+    at = lambda o: word(word(menu + o) + 8)
+    for o in STORY_PARTS:
+        show_part(at(o))
+    out.append(f"letters {signed(word(at(0x8A8) + 0x194))} of {word(at(0x8A8) + 0x190)}, eyes " + " ".join(str(word(at(o) + 0x134)) for o in (0x8B4, 0x8B8, 0x8BC)) + "\n")
 
 
 def to_big(state, chosen, number, at_once, accepted, down, seconds, flag, fading, there, marked):
@@ -702,7 +740,7 @@ def tree(at=None, depth=0):
 
 COMMANDS = {"new": sc.new, "file": sc.file, "run": sc.run, "start": start, "delete": delete, "language": language, "tree": tree, "sprite": sprite,
             "container": container, "find": find, "main": main_menu, "enter": enter_mode, "root_off": root_off, "root_on": root_on, "look": look, "begin": begin, "go": go,
-            "answer": answer, "ready": files_are_read, "record": record, "files": files, "screen": screen, "plain": plain, "to_big": to_big, "step_big": step_big, "big_shown": big_shown, "lines": lines, "corners": corners, "shown": shown, "number": number, "steps": menu_steps, "parts": parts, "quarter": quarter, "event": event, "traced": add_traced, "send": send,
+            "answer": answer, "ready": files_are_read, "record": record, "files": files, "screen": screen, "plain": plain, "letters": letters, "story": story, "to_big": to_big, "step_big": step_big, "big_shown": big_shown, "lines": lines, "corners": corners, "shown": shown, "number": number, "steps": menu_steps, "parts": parts, "quarter": quarter, "event": event, "traced": add_traced, "send": send,
             "focusable": focusable, "focus": focus, "directional": directional, "pad": pad, "answers": answers,
             "touchable": touchable, "touch": touch}
 
@@ -958,6 +996,8 @@ def of_the_dump():
     yield from the_file_screen()
     yield from (("new",), *scripts, ("start",), ("root_off",), ("enter", "", 0))
     yield from the_new_file()
+    yield from (("new",), *scripts, ("start",), ("root_off",), ("enter", "", 0))
+    yield from the_story()
 
 
 def main_menu_answers():
@@ -1135,9 +1175,9 @@ def the_file_screen():
 
 def the_new_file():
     """The large buttons: another chosen, accepted or put there at once, and how each glows. And the screen for an empty file, from
-    each of the three and back, and on to the story."""
+    each of the three and back, and on to the story, which is entered."""
     FILES, NEW_FILE, STORY, ACCEPT, BACK, PLAY = 13, 14, 35, 0x4AC7A0, 0x4E4028, 0x4CB2F4
-    yield "plain", 15
+    yield "plain", 15, STORY
     yield ("begin",)
     yield "steps", TITLE_STEPS, 0.0625, 0
     yield "go", FILES, 1, 0
@@ -1156,6 +1196,7 @@ def the_new_file():
                 yield "steps", count, 0.0625, 0
                 yield ("big_shown",)
                 yield ("shown",)
+                yield ("story",)
             yield ("tree",)
     yield "record", 1, "1" * 11, *["0"] * 5, 0   # a completed game is accepted
     yield "answer", ACCEPT, FILES, 0, 0, 0, -1, 1, 15, 0, 0, 0, 7
@@ -1176,6 +1217,44 @@ def the_new_file():
             yield "step_big", seconds
             yield ("look",)
             yield ("big_shown",)
+
+
+def the_story():
+    """The story's ten pages: each typed to its end or shown at once by A, at rest and gone on from; B; and the way from the last one
+    to the game."""
+    STORY, ACCEPT, BACK = 35, 0x4AC7A0, 0x4E4028
+    press = lambda function: ("answer", function, STORY, 0, 0, 0)
+    yield "plain", 14, STORY
+    yield ("begin",)
+    yield "steps", TITLE_STEPS, 0.0625, 0
+    yield "go", STORY, 1, 1
+    yield ("story",)
+    for page in range(10):
+        yield "steps", 2, 0.0625, 0   # the page is made
+        yield "letters", 0 if page == 3 else 12 + page
+        yield ("tree",) if page < 3 else ("story",)
+        yield press(ACCEPT)           # does nothing yet
+        for count in 1, 13, 1, 1, 4:
+            yield "steps", count, 0.0625, 0
+            yield ("story",)
+        if page == 2:
+            yield press(BACK)
+        if page % 2:
+            yield "steps", 25, 0.0625, 0
+        else:
+            yield press(ACCEPT)
+        yield ("story",)
+        yield "steps", 25, 0.0625, 0   # at rest: the sign comes and goes
+        yield ("story",)
+        yield press(ACCEPT)
+        if page < 9:
+            for count in 1, 13, 1, 1:
+                yield "steps", count, 0.0625, 0
+                yield ("story",)
+    for _ in range(18):   # to the game, by the time that is given
+        yield "steps", 1, 0.0625, 0
+        yield ("story",)
+    yield ("tree",)
 
 
 def title_presses():

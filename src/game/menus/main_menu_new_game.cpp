@@ -158,7 +158,6 @@ void CLowerScreenMenu::accept_new_file() {
 
 // @ 0x004E30C8
 void CLowerScreenMenu::press_play() {
-    if (!can_go_to(35, true, false)) return;
     play_menu_sound("gui/hud_play.wav");   // of 0x00755A30
     go_to_big_button(m_big_buttons[0], false, true, false);
     choose_menu_music(true, false);

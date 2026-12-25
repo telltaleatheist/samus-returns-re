@@ -169,18 +169,28 @@ class RealDump(Program):
         self.assertIn("Game.SetLoadingScreen", err)
 
     def test_a_made_up_button_reaches_the_main_menu(self):
-        SOUND, STORY = "0x16C948", "0x4C91B8"   # what the story's text begins with, which isn't there yet
-        for press, state, sounds in (("40:a,70:a,100:a", 14, 2),                                      # A on an empty file, and on Play
+        SOUND = "0x16C948"
+        for press, state, sounds in (("40:a,70:a", 14, 2),                                            # A on an empty file
                                      ("40:a,55:touch=160x120,65:touch=160x120,95:b", 13, 4),          # to the new file's screen, and back
                                      ("40:a,70:down,90:b", 12, 3),                                    # to the files, another one, and back
                                      ("20:b,40:a,70:touch=160x120,90:touch=20x225", 12, 3)):          # and by touch
             code, out, err = self.run_program("--dump", os.environ["MSR_DUMP"], "--frames", "120", "--press", press)
             self.assertEqual(code, 0, err)
             self.assertIn(f"in state {state}", out)
-            self.assertEqual((err.count(SOUND), err.count(STORY)), (sounds, int(state == 14)), err)
+            self.assertEqual(err.count(SOUND), sounds, err)
         code, out, err = self.run_program("--dump", os.environ["MSR_DUMP"], "--frames", "60", "--press", "40:b,45:up,50:touch=160x120")
         self.assertEqual(code, 0, err)
         self.only_the_loading_screen(err)   # the title has nothing for these
+
+    def test_a_new_game_is_begun_and_its_story_read_to_the_end(self):
+        """Play on an empty file, then A twice for each of the ten pages: the last leads to the game, which isn't there yet."""
+        pages = [at for page in range(10) for at in (175 + 45 * page, 185 + 45 * page)]
+        for frames, presses, game in (570, pages[:-2], 0), (600, pages, 1):
+            press = ",".join(f"{at}:a" for at in (40, 70, 110, *presses))
+            code, out, err = self.run_program("--dump", os.environ["MSR_DUMP"], "--frames", str(frames), "--press", press)
+            self.assertEqual(code, 0, err)
+            self.assertIn("in state 35", out)
+            self.assertEqual(err.count("0x4A94C0"), game, err)
 
 
 class RealDrawing(Program):

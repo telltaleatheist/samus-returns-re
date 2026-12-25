@@ -774,6 +774,7 @@ The calls below are in ours as functions that do nothing (`main_menu_calls.h`, `
 | in the original | bytes | what a player misses |
 |---|---:|---|
 | 0x16C948 | 604 | the sounds of the buttons (told to the log) |
+| 0x1B237C | 240 | the end of the sound that a page of the story types with |
 | 0x4C1570 | 464 | the title's music, and that of the file screen when it isn't come to from the title |
 | 0x51D388 | 172 | a setting of the sound player, with 5 and 1; what is heard of it: not checked |
 | 0x26C724 | 1,584 | the camera "MainCamera", through which the scene behind the title is seen |
@@ -803,11 +804,18 @@ is new. Most screens after the files use them.
 
 ### From an empty file to the game
 
-**Ported** (`main_menu_new_game.cpp`): state 14 and its button. **Not yet:** states 35 and 34, read for their size and their calls only. `can_go_to` keeps the menu in 14 when Play is pressed, and the log names 0x4C91B8.
+**Ported** (`main_menu_new_game.cpp`, `main_menu_story.cpp`): states 14 and 35. **Not yet:** state 34, read for its size and its calls only. `can_go_to` keeps the menu in 35 when A is pressed on the last page, and the log names 0x4A94C0.
 
 - **State 14 comes in half a second** (0x4E0994): in the first half the chosen file moves up to the first one's place and its frame opens downward, in the second the message and the button come. The way back is the
   same the other way round, while the upper screen's black comes over it. On to the story (0x4DFF3C) it takes a second: the bars and the middle go in the first quarter.
 - **Play** (0x4E30C8) also starts the tune "m_prologue99" (0x1B5CB0).
+- **The story** (0x4CA968) has ten pages, and each goes through six parts (+0xF6C): it begins; its text and its picture are put there; both come in half a second; the text types itself out, 33 letters a second,
+  with the sound "hud_typingtext" over and over; it rests; and it goes in half a second.
+- **A** (0x4D15B8) shows the rest of a page that is typing, and leads on from one at rest, with the sound "hud_text". While a page comes or goes it does nothing. **B does nothing** in the story (its function there is 0x4AE43C, which is empty): there is no way back to the files.
+- **The texts** are "#GUI_CUTSCENE_OPENING_1" to "_10" (0x7960E4), read from the player's copy. The first page has no picture and the upper screen stays black. The nine others have one each (0x4D70E4, 0x4D71C8), in three sprites from three
+  textures: the left eye's, the right eye's, and one for both. The page before's are freed as the next one's are asked for, the last ones as the state is left (0x4C76E4).
+- **The small sign that A leads on** stands below the text, halfway to the label's end, while a page rests, and comes and goes three times in two seconds (0x4CA3A8).
+- **From the last page to the game** (0x4DBE48) it takes three quarters of a second: text, picture and circle go in the first half second or so, then the logo's background comes.
 - **The calls for the music, the camera and the baby's model** (0x4C1570, 0x4C5C04, 0x1E1FF8, 0x1B9B64, 0x1B5CB0) do nothing in ours, but the test compares that they are made, in order, and with what (`on_menu_call`).
 
 The sizes are in bytes; each state's functions are enter, leave, step, the two changes, B, A and the rows.
@@ -820,7 +828,7 @@ The sizes are in bytes; each state's functions are enter, leave, step, the two c
 
 - **The way:** B in state 14 leads back to 13. Its button (0x4E30C8) sets +0xF9C, moves the camera in ("zoom.bccam") and goes to 35. There is nothing else to choose. A on the last page in 35 goes to 34 (0x4D16D4).
 - **The menu's own helpers that they need:** 0x4C41B8 1,308 (a large button is chosen) with 0x4D6F38 428, 0x4C840C 164, 0x4D74F4 1,636; for 35, 0x4CA3A8 276, 0x4D70E4 228 and 0x4D71C8 508. That is 4,548, and 17,368 with the three states.
-- **Outside the menu:** 0x1B237C 240 (it seems a sound is stopped), 0x1B5CB0 932, 0x15454C 1,180, 0x172CA4 516 and 0x1510D8 264 (sound and music, it seems), and the calls of the table above, which can stay as they are.
+- **Outside the menu:** 0x1B237C 240 (the typing sound is stopped), 0x1B5CB0 932, 0x15454C 1,180, 0x172CA4 516 and 0x1510D8 264 (sound and music, it seems), and the calls of the table above, which can stay as they are.
 - **State 34** (0x4A94C0), for the chosen file, without a game in it: with +0xF9C set, a name (0x26CD54, 64) is given to 0x26D13C (392), otherwise to 0x26C11C (532), followed by the saves' step 0x116CB0 (4,460) and the three
   reserve tanks' values in the section "SETTINGS". Then it calls the script function `Init.CreateAndInitNewGame` with the difficulty (0x4AA2C4). The names in that script (`init.lc`) go on to `InitNewGame` and
   `LoadScenario`: there the game itself starts. For a file with a game it reads "ProfileID", calls 0x26C11C and asks for the mode INGAME (0x4AA350), then 0x26FA3C (108). What 0x26C11C and 0x26D13C do: not read.

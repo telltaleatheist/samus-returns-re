@@ -336,8 +336,8 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     float m_lines_alpha = 0;                                   // +0xF5C, the two lines around what is chosen, as that last changed
     float m_lines_width = 0;                                   // +0xF60
     BigMenuButton* m_chosen_big_button = nullptr;              // +0xF64
-    int32_t mF68 = 0;                                          // +0xF68
-    int32_t mF6C = 0;                                          // +0xF6C
+    int32_t m_page = 0;                                        // +0xF68, in state 35 the story's, 0 to 9
+    int32_t m_page_part = 0;                                   // +0xF6C, in state 35 how far it is: main_menu_story.cpp's PagePart
     int32_t mF70 = 0;                                          // +0xF70
     int32_t mF74 = 0;                                          // +0xF74
     int32_t mF78 = 0;                                          // +0xF78
@@ -345,8 +345,9 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     bool mF80 = false;                                         // +0xF80
     int32_t mF84 = 0;                                          // +0xF84
     int32_t mF88 = 0;                                          // +0xF88
-    float mF8C = 0;                                            // +0xF8C
-    float mF90 = 0;                                            // +0xF90
+    float m_letters_typed = 0;                                 // +0xF8C, of the story's page
+    float m_indicator_seconds = 0;                             // +0xF90
+    bool m_is_typing_heard = false;                            // in place of the sound that the original keeps, +0xF94 and +0xF98
     bool m_begins_new_game = false;                            // +0xF9C, Play was pressed on an empty file
     bool mF9D = false;                                         // +0xF9D
     int32_t m_message = 0;                                     // +0xFA0, the one of m_messages that state 29 shows
@@ -438,7 +439,7 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     // In main_menu_big_buttons.cpp.
     void choose_big_button(BigMenuButton& button, bool at_once, bool accepted);   // @ 0x004D6F38
     void step_big_button_screen(float seconds);
-    // The states 14 and 35, in main_menu_new_game.cpp.
+    // State 14, in main_menu_new_game.cpp.
     void enter_new_file();
     void leave_new_file();
     void open_new_file(float seconds);
@@ -446,6 +447,16 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     void leave_new_file_for_files();
     void accept_new_file();
     void press_play();
+    // State 35, in main_menu_story.cpp.
+    void enter_story();
+    void leave_story();
+    void step_story(float seconds);
+    void change_story_and_game(float seconds);
+    void accept_story();
+    void show_story_picture(int32_t picture);
+    void step_story_indicator(float seconds);
+    void end_typing();
+    void fade_story(float shown, float black);
     void choose_slot(FileSlot& slot);                     // at once. @ 0x004B24CC
     void step_slot(FileSlot& slot, float seconds);        // @ 0x004AA7FC
     void place_lines(const CDisplayObject& around, const Vector2& from_top, float apart, bool with_icon);

@@ -265,8 +265,8 @@ void show_kept(CLowerScreenMenu& m) {
         if (m.m_chosen_big_button == &m.m_big_buttons[size_t(i)]) big = i + 1;
     }
     for (const int32_t x : {m.m_came_from, m.m_state, m.m_state_before, m.m_next_state, f(m.m_change_seconds), m.m_change_wait, m.m_kept_input, slot,
-                            f(m.m_state_seconds), f(m.m_lines_alpha), f(m.m_lines_width), big, m.mF68, m.mF6C, m.mF70, m.mF74, m.mF78, m.mF7C, m.mF84, m.mF88, f(m.mF8C),
-                            f(m.mF90), m.m_message, m.mFA4, m.mFA8, f(m.m_reader_seconds), m.mFC4, f(m.mFC8), f(m.m_animation_seconds)})
+                            f(m.m_state_seconds), f(m.m_lines_alpha), f(m.m_lines_width), big, m.m_page, m.m_page_part, m.mF70, m.mF74, m.mF78, m.mF7C, m.mF84, m.mF88, f(m.m_letters_typed),
+                            f(m.m_indicator_seconds), m.m_message, m.mFA4, m.mFA8, f(m.m_reader_seconds), m.mFC4, f(m.mFC8), f(m.m_animation_seconds)})
         std::printf(" %x", unsigned(x));
     std::printf(" ");
     for (const bool x : {m.m_is_changing, m.m145, m.m_is_leaving, m.m155, m.m157, m.m158, m.m159, m.m_state_flag, m.mF80, m.m_begins_new_game, m.mF9D, m.mFAC, m.mFAD, m.mFAE,
@@ -388,6 +388,14 @@ void show_screen(CLowerScreenMenu& m) {
         all(s.m_reserve_energy, s.m_reserve_special, s.m_reserve_missiles, s.m_icon, s.m_metroids, s.m_difficulty, s.m_completion, s.m_time, s.m_new_game,
             s.m_federation, s.m_weave);
     }
+}
+
+void show_story(CLowerScreenMenu& m) {
+    const auto all = [&](const auto&... part) { (show_placed(part.get()), ...); };
+    all(m.m_top, m.m_bottom, m.m_middle, m.m_fade, m.m_circle, m.m_background_logo, m.m_intro, m.m_intro_text, m.m_text_indicator, m.m_intro_indicator,
+        m.m_picture_left, m.m_picture_right, m.m_picture_center, m.m_top_gallery, m.m_complete_images, m.m_top_fade);
+    std::printf("letters %d of %d, eyes %d %d %d\n", m.m_intro_text.get()->m_glyphs_shown, m.m_intro_text.get()->m_glyphs, m.m_picture_left.get()->m_shown_to,
+                m.m_picture_right.get()->m_shown_to, m.m_picture_center.get()->m_shown_to);
 }
 
 // By the function that the original has for it: see answer() in menu_scripts.py, whose arguments follow it in `given`.
@@ -556,10 +564,16 @@ int main() {
             menu.step_lines(part[4] == "1", part[5] == "1", slot >= 0 ? &menu.m_slots[uint32_t(slot)] : nullptr);
         } else if (what == "plain") {
             auto& states = static_cast<CLowerScreenMenu*>(mode->m_menu.get())->m_states;
+            const uint32_t but = part[2].empty() ? 50 : uint32_t(std::stoi(part[2]));
             for (uint32_t i = part[1].empty() ? 14 : uint32_t(std::stoi(part[1])); i < 50; ++i) {
+                if (i == but) continue;
                 states[i].m_enter = 0x4AC264, states[i].m_leave = 0x4A8F64, states[i].m_step = 0x4AD018;
                 states[i].m_change_a = 0x4C76E0, states[i].m_change_b = 0x4C8990;
             }
+        } else if (what == "letters") {
+            static_cast<CLowerScreenMenu*>(mode->m_menu.get())->m_intro_text.get()->m_glyphs = std::stoi(part[1]);
+        } else if (what == "story") {
+            show_story(*static_cast<CLowerScreenMenu*>(mode->m_menu.get()));
         } else if (what == "to_big") {
             put_big_button(*static_cast<CLowerScreenMenu*>(mode->m_menu.get()), part);
         } else if (what == "step_big") {

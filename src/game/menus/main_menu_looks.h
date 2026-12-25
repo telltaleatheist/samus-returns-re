@@ -55,10 +55,13 @@ inline void place(CDisplayObject* part, const Vector2& at, Edge across = Edge::k
     if (part) part->set_position(at, across, down);
 }
 
-// Once a change is over its time runs on below 0, and what is chosen comes and goes once a second: 1 to 0 and back.
-inline float pulse(float seconds) {
-    const float t = seconds * -2.0f, whole = std::floor(t);
+// 1 at 0, 0 at 1, 1 at 2 and so on.
+inline float back_and_forth(float t) {
+    const float whole = std::floor(t);
     return crt::to_s32(whole) & 1 ? t - whole : 1.0f - t + whole;
 }
+
+// Once a change is over its time runs on below 0, and what is chosen comes and goes once a second: 1 to 0 and back.
+inline float pulse(float seconds) { return back_and_forth(seconds * -2.0f); }
 
 }  // namespace msr::game

@@ -75,6 +75,7 @@ class CSprite : public CDisplayObject {
     Vector2 picture_size(int32_t stage) const;           // in parts of the stage. @ 0x005064A4
     FramesEffect& frames();                              // inline at 0x00506364
 
+    void show();                                         // now, not at the next step. @ 0x00504FFC
     void set_smooth(bool smooth);                        // @ 0x00506468
     void set_shown_to(int32_t shown_to);                 // @ 0x00506540
     void set_per_eye(bool per_eye);                      // @ 0x005065DC
@@ -104,7 +105,6 @@ class CSprite : public CDisplayObject {
  private:
     void hold(SpriteItem* picture);
     void stop_drawing();
-    void show();                             // @ 0x00504FFC
     void make_drawn();                       // @ 0x00505928, anew
     void place_drawn(const Placement& now);
     void show_frame(const Placement& now);
