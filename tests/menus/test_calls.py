@@ -1,5 +1,5 @@
 """A widget's functions called by name, against the original's: what they do, what they give back and how many values."""
-from harness.differential import Case
+from harness.differential import Case, Object
 from menus import calling, listening
 from menus.calling import POINTER, pack
 from menus.names import GLUE as NAMES_GLUE, fill, hashed, names
