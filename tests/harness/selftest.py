@@ -833,5 +833,51 @@ print(json.dumps(said))
                 self.assertEqual(said, wanted) if isinstance(wanted, list) else self.assertIn(wanted, said)
 
 
+class TheCap(unittest.TestCase):
+    """capped.py by hand, and what it counts."""
+
+    HOLDS = "import sys, time; x = b'x' * int(sys.argv[1]); print('holds', flush=True); time.sleep(float(sys.argv[2]))"
+
+    def capped(self, *arguments):
+        done = subprocess.run([sys.executable, ROOT / "tests/harness/capped.py", *arguments], capture_output=True, text=True, timeout=60)
+        return done.returncode, done.stderr
+
+    def test_over_the_cap(self):
+        code, said = self.capped("--mem-gb", "0.2", "--", sys.executable, "-c", self.HOLDS, "500_000_000", "30")
+        self.assertEqual(code, 125, said)
+        self.assertIn("over the 0.2 GB cap", said)
+
+    def test_over_the_time(self):
+        code, said = self.capped("--secs", "1", "--", sys.executable, "-c", self.HOLDS, "1", "30")
+        self.assertEqual(code, 124, said)
+
+    def test_the_program_s_own_end(self):
+        self.assertEqual(self.capped("--", "sh", "-c", "exit 3")[0], 3)
+
+    def test_what_ps_does_not_see(self):
+        """A process that ps calls small, and the footprint large, counts as large: graphics memory is in the footprint alone."""
+        sys.path.insert(0, str(ROOT / "tests"))
+        from harness import capped
+        asked, capped.footprint_kb = capped.footprint_kb, lambda pid: 3 << 20
+        try:
+            running = capped.Capped(["sleep", "30"], 2, 30)
+            running.wait()
+        finally:
+            capped.footprint_kb = asked
+        self.assertIn("killed: 3.00 GB", running.why or "")
+
+    @unittest.skipUnless(sys.platform == "darwin", "the footprint is macOS's")
+    def test_the_footprint_is_read(self):
+        sys.path.insert(0, str(ROOT / "tests"))
+        from harness import capped
+        with subprocess.Popen([sys.executable, "-c", self.HOLDS, "300_000_000", "30"], stdout=subprocess.PIPE) as holder:
+            try:
+                holder.stdout.readline()
+                self.assertGreater(capped.footprint_kb(holder.pid), 290_000)
+                self.assertLess(capped.footprint_kb(holder.pid), 600_000)
+            finally:
+                holder.kill()
+
+
 if __name__ == "__main__":
     unittest.main()   # with the names of the classes to run

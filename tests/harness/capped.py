@@ -1,13 +1,42 @@
 """A process and everything it starts, under a memory cap and a time limit. macOS and Linux.
 
-Adapted from run_capped.py of the MechCommander rebuild (MIT, the same author). macOS doesn't enforce `ulimit -v`, so the
-family's resident memory is read with ps, four times a second. The family is the process's group, every descendant (one
+    python3 tests/harness/capped.py [--mem-gb 2] [--secs 600] -- program arguments...
+
+runs one by hand, a probe that saves pictures for example. It exits as the program does, with 125 when it was killed over
+the cap and 124 over the time, and says on stderr how much memory it took at most.
+
+Adapted from run_capped.py of the MechCommander and A Link Between Worlds rebuilds (MIT, the same author). macOS doesn't
+enforce `ulimit -v`, so the family's memory is read four times a second: a process counts by its resident size (ps) or, on
+macOS, by its footprint when that is more. What it holds on the graphics card, and what was compressed or swapped out, is in the footprint alone. The family is the process's group, every descendant (one
 that starts a session of its own too), and whatever was once seen in it and is still the same process."""
+import argparse
+import ctypes
 import os
 import signal
 import subprocess
+import sys
 import threading
 import time
+
+
+class _Usage(ctypes.Structure):   # rusage_info_v0, <sys/resource.h>
+    _fields_ = [("uuid", ctypes.c_uint8 * 16)] + [(name, ctypes.c_uint64) for name in (
+        "user", "system", "idle_wakeups", "interrupt_wakeups", "pageins", "wired", "resident", "footprint", "start", "exit")]
+
+
+def _footprint_reader():
+    """macOS: a process's footprint in KB, by its pid; 0 when it can't be asked. Elsewhere always 0."""
+    if sys.platform != "darwin":
+        return lambda pid: 0
+    ask = ctypes.CDLL("/usr/lib/libproc.dylib").proc_pid_rusage
+
+    def read(pid):
+        usage = _Usage()
+        return usage.footprint // 1024 if ask(pid, 0, ctypes.byref(usage)) == 0 else 0
+    return read
+
+
+footprint_kb = _footprint_reader()
 
 
 class Capped:
@@ -26,7 +55,7 @@ class Capped:
         self._last = time.monotonic()
 
     def _family(self):
-        """{pid: resident KB} of the family now."""
+        """{pid: KB} of the family now."""
         out = subprocess.run(["ps", "-axo", "pid=,ppid=,pgid=,rss=,lstart="], capture_output=True, text=True,
                              env=dict(os.environ, LC_ALL="C")).stdout
         rows = [line.split(None, 4) for line in out.splitlines()]
@@ -39,7 +68,7 @@ class Capped:
             family |= children
             grown = bool(children)
         self._seen.update({pid: rows[pid][3] for pid in family})
-        return {pid: rows[pid][2] for pid in family}
+        return {pid: max(rows[pid][2], footprint_kb(pid)) for pid in family}
 
     def _watch(self):
         while self.process.poll() is None:
@@ -73,3 +102,30 @@ class Capped:
         self._watcher.join()
         self.kill()
         return code
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--mem-gb", type=float, default=2)
+    parser.add_argument("--secs", type=float, default=600)
+    parser.add_argument("command", nargs="+")
+    args = parser.parse_args()
+
+    def stop(number, frame):
+        raise KeyboardInterrupt
+    for number in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(number, stop)
+    running = Capped(args.command, args.mem_gb, args.secs)
+    try:
+        code = running.wait()
+    except KeyboardInterrupt:
+        running.kill()
+        return 130
+    print(f"capped: {running.why or f'exit code {code}'}, {running.peak_gb:.2f} GB at most", file=sys.stderr)
+    if running.why:
+        return 125 if running.peak_gb > running.mem_gb else 124
+    return code if code >= 0 else 128 - code
+
+
+if __name__ == "__main__":
+    sys.exit(main())
