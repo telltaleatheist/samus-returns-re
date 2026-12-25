@@ -1,5 +1,6 @@
 #include "game/world/samus_movement.h"
 
+#include <algorithm>
 #include <bit>
 #include <cmath>
 #include <limits>
@@ -16,6 +17,7 @@
 #include "game/world/action_tags.h"
 #include "game/world/actor_class.h"
 #include "game/world/animation_component.h"
+#include "game/world/blocks.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
 #include "game/world/aim_component.h"
@@ -239,8 +241,7 @@ void CSamusMovement::end_spin_by_gun(float delta) {
     speed = {0, 0, 0};
 }
 
-// Left out: climbing into a gap as a ball (0x002C7B54), a jump off a creature that forbids it (0x005AB214), the other button in a spin (+0x2C2) and the
-// other stick.
+// Left out: climbing into a gap as a ball (0x002C7B54), the other button in a spin (+0x2C2) and the other stick.
 void CSamusMovement::ask_by_input() {
     constexpr float kLeast = 0x1.0624dep-10f;        // 0.001
     constexpr int32_t kToRun = 0x3EC3EF15;           // on the ground, the sine of 22.5 degrees: steeper than that she only looks there
@@ -266,7 +267,7 @@ void CSamusMovement::ask_by_input() {
     }
     m_hears.m_messages.clear();
     ask_to_go(to, to_side ? &to : nullptr, much);
-    if (pressed && !action_has(*entity, "Ignore Jump")) jump();
+    if (pressed && !action_has(*entity, "Ignore Jump") && !gives_way(kept_touch)) jump();
     count_pushes_down(now);
 }
 
@@ -719,9 +720,24 @@ void CSamusMovement::find_ground_height(StepFrame& frame) {
     frame.to.put_at(place);
 }
 
+bool CSamusMovement::gives_way(const Touch& touch, Block** which) const {
+    const Vector3 &at = touch.m_contact.m_at, from = entity->place.place();
+    const Vector3 toward{canonical(at.x - from.x), canonical(at.y - from.y), canonical(at.z - from.z)};
+    Block* const block = find_block(touch, &toward);
+    if (!block || block->m_kind != BlockKind::kWeight || whole(g_time_speed) < whole(1.0f)) return false;
+    if (which) *which = block;
+    return std::bit_cast<uint32_t>(touch.m_contact.m_normal.y) <= 0xB4000000 && whole(touch.m_contact.m_toward.y) <= kHardly;
+}
+
+void CSamusMovement::drop(float seconds) {
+    if (on_ground) on_ground = false, ground_changed();
+    leave_ground();
+    seconds_in_air = seconds;
+}
+
 // Past an edge without a gap she goes on falling a little to that side.
 bool CSamusMovement::slip_off() {
-    if (!(m1B4 > 0) && (!was_on_ground || on_ground)) return false;
+    if (!(m1B4 > 0) && (!was_on_ground || (on_ground && !gives_way(ground)))) return false;
     if (!is_over_gap()) {
         const CAnimationComponent* const its = animation_of(*entity);
         const bool runs = its && its->m_tree && its->m_tree->plays("run", false);
@@ -735,15 +751,13 @@ bool CSamusMovement::slip_off() {
     if (!(m1B4 > 0)) m220 = m1B4 = kSeconds;
     speed.x = canonical(sign(way.x) * 50.0f);
     speed.y = speed.y >= kFastest ? kFastest : speed.y;
-    if (on_ground) on_ground = false, ground_changed();
-    leave_ground();
-    seconds_in_air = canonical(late_jump + 0x1p-23f);   // too late for a jump
+    drop(canonical(late_jump + 0x1p-23f));           // too late for a jump
     return true;
 }
 
-// She has just left the ground, and as far off as she is wide there is more of it, at the same height, on which she could stand.
+// She has just left the ground, or it gives way, and as far off as she is wide there is more of it, at the same height, on which she could stand.
 bool CSamusMovement::is_over_gap() {
-    if (!ground.m_collider || whole(seconds_in_air) > whole(0.1f) || on_ground) return false;
+    if (!gives_way(ground) && (!ground.m_collider || whole(seconds_in_air) > whole(0.1f) || on_ground)) return false;
     Collider* const usual = usual_collider();
     if (!usual || !usual->m_shape) return false;
     const Vector2 way{canonical(real_speed.x * 0.25f), canonical(canonical(real_speed.y + -10.0f) * 0.25f)};
@@ -758,6 +772,11 @@ bool CSamusMovement::is_over_gap() {
     for (const Touch& each : std::span(touches.m_touches.data(), touches.m_count)) {
         const Vector3 &there = each.m_contact.m_at, &here = ground.m_contact.m_at;
         if (std::bit_cast<uint32_t>(canonical(each.m_contact.m_normal.y)) >= 0xB4000000) continue;   // it faces down
+        if (Block* under = nullptr; !in_air && gives_way(ground, &under) && !action_has(*entity, "Climbing")) {
+            drop(0x1.9999bap-4f);                    // 0.1 and a little: too late for a jump
+            g_level_blocks->stand_on(*under);
+            return true;
+        }
         const float x = std::abs(canonical(here.x - there.x)), y = std::abs(canonical(here.y - there.y));
         if (whole(x) <= whole(60.0f) || whole(x) >= whole(140.0f) || whole(y) >= whole(5.0f)) continue;
         const Bounds3 box = usual->m_shape->box(usual->m_shape->m_place);
@@ -808,7 +827,7 @@ bool CSamusMovement::is_past_edge(const Touch& touch, const MoveRound& round, co
 }
 
 bool CSamusMovement::touched(const Touch& touch, const MoveRound& round) {
-    // Left out: her states' own part (+0x754), and a creature that she goes through or that hurts her (0x005B3070, 0x005AB214).
+    // Left out: her states' own part (+0x754), and a block that she breaks by touching it, which doesn't slow her either (0x005B3070).
     if (is_crushed_by(touch)) return false;
     stop_way_into(touch, round);
     MoveState& state = round.m_state;
@@ -829,7 +848,7 @@ bool CSamusMovement::touched(const Touch& touch, const MoveRound& round) {
             state.m_speed.y = canonical(state.m_speed.y - canonical(toward.y * (more < 0 ? 0 : more)));
         }
     } else {
-        lose(state.m_speed, toward, into);
+        if (!gives_way(touch)) lose(state.m_speed, toward, into);
         if (whole(toward.y) > whole(0.1f)) {         // from below
             for (Vector3* const each : {&state.m_way_speed, &state.m_speed}) *each = within(motion.m_speed.x, *each, {1, 0, 0});
             state.m_carried_speed = {0, 0, 0};
@@ -884,7 +903,9 @@ bool CSamusMovement::stand_up(const Touch& found, const MoveRound& round, Collid
 void CSamusMovement::round_done(const MoveRound& round) {
     static const StringId kNotSupported("CharacterNotSupported");   // named at 0x00619908
     keep_smart_object(round);
-    // Left out: her states' own part (+0x754), and the list of what she touched, for creatures at the end of a move (0x002CA924).
+    // Left out: her states' own part (+0x754).
+    for (const Touch& each : round.m_touches)
+        if (m_touched_count < std::size(m_touched)) m_touched[m_touched_count++] = each;   // FIX (A): the original writes past its end
     MoveState& state = round.m_state;
     Collider* const usual = usual_collider();
     if (state.m_ground.m_collider) {
@@ -902,7 +923,8 @@ void CSamusMovement::round_done(const MoveRound& round) {
     Touch found;
     bool stands = find_ground(g_level_shapes->m_space, layers, *state.m_thing, state.m_place, {kDown, below, 20.0f, 0, kFlattest}, nullptr, &found) &&
                   (on_ground || dot(found.m_contact.m_toward, round.m_step.m_way) >= 0);
-    // Left out: a creature that she can't stand on (0x0034CEB4, 0x005AB214).
+    // Left out: a block that she breaks by touching it (0x0034CEB4).
+    stands = stands && !gives_way(found);
     if (stands && state.m_thing->m_name == kNotSupported) stands = stand_up(found, round, *usual, taller);
 
     if (!stands) {
@@ -921,6 +943,41 @@ void CSamusMovement::round_done(const MoveRound& round) {
     state.m_way_speed = within(0, state.m_way_speed, along);
     state.m_speed = within(0, state.m_speed, along);
     // Left out: a smart object under her is told (0x002DD420), and round ground that turns with her (0x002DDD08, 0x002DD7F4).
+}
+
+// Left out: the blocks that she breaks by touching them (0x0034CEB4).
+void CSamusMovement::done(const MoveOptions&, const Motion& motion, MoveState& state) {
+    constexpr float kSeconds = 0.6f, kFastest = -300.0f, kStill = 0x1.0624dep-10f;   // 0.001
+    constexpr uint32_t kHardlyLess = 0xB4000000;
+    const auto bits = [](float of) { return std::bit_cast<uint32_t>(of); };
+    const auto still = [](float by) { return crt::le_or_nan(by - kStill, 0) && crt::ge_or_nan(by + kStill, 0); };
+    const std::span<Touch> all(m_touched, m_touched_count);
+    for (const Touch& touch : all) {
+        Block* const block = find_block(touch);
+        if (!block || block->m_kind != BlockKind::kWeight) continue;
+        const Vector3 &at = touch.m_contact.m_at, &normal = touch.m_contact.m_normal, &toward = touch.m_contact.m_toward;
+        const bool on_top = whole(normal.y) >= kHardly && bits(toward.y) >= kHardlyLess;
+        if (!on_top && (bits(normal.y) > kHardlyLess || whole(toward.y) > kHardly || crt::gt_or_nan(at.y, entity->place.place().y))) continue;
+        // While she stands still only the one below her middle, else each that she touches.
+        const Vector3& went = motion.m_speed;
+        if (still(went.x) && still(went.y) && still(went.z) && near(motion.m_place.x, state.m_place.x, 0.1f)) {
+            const float over = canonical(state.m_place.x - block->m_at.x);
+            if (!(over > 0) || whole(over) >= whole(100.0f)) continue;
+        }
+        g_level_blocks->stand_on(*block);
+        if (whole(g_time_speed) < whole(1.0f) || action_has(*entity, "Hang")) continue;
+        if (m1B4 <= 0) {
+            if (!in_air) m220 = kSeconds;
+            m1B4 = kSeconds;
+        }
+        float down = kFastest;
+        for (const float each : {state.m_way_speed.y, state.m_speed.y, speed.y}) down = each < down ? each : down;
+        state.m_way_speed.y = 0;
+        state.m_speed.y = down;
+        drop(canonical(late_jump + 0x1p-23f));
+    }
+    std::ranges::fill(all, Touch());                 // it holds on to no collider
+    m_touched_count = 0;
 }
 
 void CSamusMovement::air_changed() {

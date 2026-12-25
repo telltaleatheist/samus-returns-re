@@ -68,6 +68,17 @@ Both rules outlast a level: nothing sets them back.
 - One that has just come back grows for half a second. While time is slowed down it does so at 0.4 of its speed, however slow time is.
 - **A weight's block** breaks at once when someone heavy stands on it (0x2B3654). While time is slow it waits: 0.1 seconds of the slow time, or until time is as fast as ever.
 
+### Under Samus
+
+**A weight's block doesn't hold her.** Its top counts as one that gives way (0x5AB214): what is touched there looks up, and the way to it isn't up. While time is slow (below 1) nothing gives way, and the block is a floor like any other. Else:
+
+- As she lands on it her speed isn't taken (0x2C9384), and it isn't the ground under her (0x2CAD70), so she never stands on it.
+- She can't jump off one that held her while time was slow (0x2C50B8).
+- **At the end of a move** (0x2CA924, 0x2CA028) all that she touched in it is gone through, and each weight's block among it is told that someone heavy stands on it (0x2B3654). Touched from above counts; at another side that doesn't look down only what is no higher than her place.
+  Had she no speed and didn't move to the side, only the block below her middle counts.
+- Unless time is slow or she hangs, she then falls: at 300 a second or faster, too late for a jump, and for 0.6 seconds she looks for a gap to fall into.
+- **Over a gap** (0x2C9DC0, 0x2DE6F4) the same goes for a block that held her until now, if the other side of the gap is 60 to 140 units away.
+
 **What is in the way** (0x1D8160): any shape on the layer "BREAKABLE_TILE_BLOCKER" that touches the block's cell; and Samus while she hangs on an edge within 110 to the side of the block's middle, on the side toward the block, and up to 100 below it, 200 while she climbs.
 
 **What is seen of a block** is a copy of the model for its kind, `maps/blocks/breakable_block_<kind>/`, in the large pool (docs/scene.md). As it comes back it grows out of its middle (0x1EB854); placing the copy again (0x1E9680) also makes its bounds as large as it is.
@@ -81,8 +92,9 @@ Both rules outlast a level: nothing sets them back.
 
 ## Not ported yet
 
-- **All that breaks or uncovers a block but the beams.** `Blocks::hit` is there for them. They are the other weapons (0x2E3234, 0x34CEB4), the bombs (0x2A57C0), the baby (0x29AD9C, 0x3CDD7C), a boss (0x416AF4), creatures with blocks of their own (0x3AD58C, 0x3ACE04), and 0x2B36B4 and 0x14BB90, which set blocks back.
-- **Who is heavy.** `Blocks::stand_on` is there; Samus's movement asks for it in 0x2CA028 and 0x2DE6F4, and the ball's in 0x337A2C.
+- **All that breaks or uncovers a block but the beams.** `Blocks::hit` is there for them. They are the other weapons (0x2E3234), the bombs (0x2A57C0), the baby (0x29AD9C, 0x3CDD7C), a boss (0x416AF4), creatures with blocks of their own (0x3AD58C, 0x3ACE04), and 0x2B36B4 and 0x14BB90, which set blocks back.
+- **The ball's weight.** The ball asks for `Blocks::stand_on` in 0x337A2C, which comes with the ball.
+- **What Samus breaks by touching it.** Her life part says for each kind whether she does (its +0x9C): then the block breaks (0x34CEB4, from 0x2CA028 and 0x2CAD70) and doesn't slow her (0x5B3070, from 0x2C9384).
 - **Her hanging,** and with it the place she hangs at (0x1EB978). Ours asks for the action's tag "Hang", which no action has until then.
 - **The player's life:** the original stops the countdown while her life part's +0x51 is 2.
 - **Effects and sounds** of a change (0x180FC4).
@@ -91,4 +103,5 @@ Both rules outlast a level: nothing sets them back.
 - **What the Scan Pulse shows** when a group is turned on (0x1AACA0): it comes with that ability.
 
 **Tests:** `blocks` (made-up files read, gathered, turned, crossed and changed through 0x14B6DC, 0x14C6A8, 0x161094, 0x188D74, 0x166038 and 0x15D7AC, with everything the groups, walls and models hold compared after each step; blocks touched, stood on, broken and coming back at any speed of time among shapes and beside Samus hanging, through 0x5B4B04, 0x2B3654 and 0x1218EC, with the original's own space and pool), `shots_into_blocks` (all five beams into blocks of every kind, through 0x547980, under each of the scripts' rules), `blocks_real` (the player's 17 files, each group turned on and off),
-`scenery` (the covers' switch), `level_in_play` and `samus_in_play` (the first level: two blocks close the passage to the right of the ship; Samus shoots them, runs through, and they come back). `script_calls` has the four functions of the scripts.
+`samus_on_blocks` (Samus falls on blocks of weights and bombs, goes over them, stands on them while time is slow and falls through as it is itself again, through her whole step 0x2C6478 with 0x2CA028, 0x5AB214 and 0x2DE6F4; no action has a tag there, so hanging and climbing aren't covered),
+`scenery` (the covers' switch), `level_in_play` and `samus_in_play` (the first level: two blocks close the passage to the right of the ship; Samus shoots them, runs through, and they come back; and one that looks like the floor breaks under her, at once and while time is slow). `script_calls` has the four functions of the scripts.

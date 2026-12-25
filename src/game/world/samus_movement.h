@@ -10,6 +10,7 @@ namespace msr::game {
 
 class CAimComponent;
 class CGunComponent;
+struct Block;
 enum class AimState : uint8_t;
 
 // vtable 0x006CDC74. Left out by name in docs/movement.md: the stick and buttons, what actions decide, hanging, creatures, sounds.
@@ -38,9 +39,10 @@ class CSamusMovement : public CPlayerMovement {
     // Left out: what of the aim and the jumps they set back (+0x2D8 to +0x2FC).
     void input_ends() override;                                      // @ 0x002C5E10
     void input_begins() override;                                    // @ 0x002C5A1C
-    // The mover's, once for each contact and once for each round.
+    // The mover's, once for each contact, once for each round and at the end of a move.
     bool touched(const Touch& touch, const MoveRound& round) override;   // @ 0x002C42C4, 0x002C9384
     void round_done(const MoveRound& round) override;                    // @ 0x002CAD18, 0x002CAD70
+    void done(const MoveOptions&, const Motion& motion, MoveState& state) override;   // blocks break under her. @ 0x002CA924, 0x002CA028
 
     bool stands_up_by_stick() const;                                 // since a moment ago: up is for that, not for aiming. @ 0x005A9E4C
     bool is_samus() const { return true; }                           // @ 0x005E5694
@@ -103,7 +105,10 @@ class CSamusMovement : public CPlayerMovement {
     StringId m_hit_at;                               // +0x340, the name of her collider that can be hit now
     // +0x344 not kept, 68 bytes: what the stick and jumps need
     StringId oil_effect{"actors/characters/morphball/fx/oilimpact.bcptl"};   // +0x388
-    // +0x38C not kept, 2056 bytes: her states and contacts with creatures
+    // +0x38C not kept, 60 bytes: a touch and what is not known
+    uint32_t m_touched_count = 0;                    // +0x3C8
+    Touch m_touched[16];                             // +0x3CC, in all rounds of this move
+    // +0x74C not kept, 1096 bytes: her states
     float jumped_at_y = 0;                           // +0xB94
     float highest = 0;                               // +0xB98, above that
     float jumped_at_x = 0;                           // +0xB9C
@@ -160,6 +165,9 @@ class CSamusMovement : public CPlayerMovement {
     AirFriction air_friction() const;                                // @ 0x005AA040
     void move_through_level(StepFrame& frame);                       // vtable +0x108. @ 0x002C718C
     void find_ground_height(StepFrame& frame);                       // vtable +0x98. @ 0x00329E08
+    // It is the top of a block that breaks under her weight, so it doesn't hold her. While time is slow it does. @ 0x005AB214
+    bool gives_way(const Touch& touch, Block** which = nullptr) const;
+    void drop(float seconds);                                        // off the ground, as if since that long; inline in the original
     bool slip_off();                                                 // into a gap. @ 0x002C9DC0
     bool is_over_gap();                                              // @ 0x002DE6F4
     bool is_past_edge(const Touch& touch, const MoveRound& round, const Vector2& middle, const Vector2& half) const;   // @ 0x002DE15C

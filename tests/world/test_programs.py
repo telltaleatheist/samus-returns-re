@@ -94,6 +94,7 @@ MOVEMENT_FILES = ["tests/harness/original.py", "tests/world/sub_areas.py", *(f"t
 program("movements", **MOVEMENTS, arguments=["drawn"], needs=["MSR_CODE_BIN"], files=MOVEMENT_FILES)
 program("movements_real", **MOVEMENTS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*MOVEMENT_FILES, "tools/packs.py"])
 program("samus_falls", **MOVEMENTS, arguments=["samus"], needs=["MSR_CODE_BIN"], files=MOVEMENT_FILES)
+program("samus_on_blocks", **MOVEMENTS, arguments=["blocks"], needs=["MSR_CODE_BIN"], files=[*MOVEMENT_FILES, "tests/world/blocks.py"])
 program("samus_starts", **MOVEMENTS, arguments=["starts"], needs=["MSR_CODE_BIN"], files=MOVEMENT_FILES)
 program("samus_falls_in_levels", **MOVEMENTS, arguments=["samus_real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*MOVEMENT_FILES, "tools/packs.py"])
 

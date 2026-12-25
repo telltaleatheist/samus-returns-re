@@ -174,9 +174,10 @@ struct Hanging {
 // Whether nothing is where the block comes back: no one on the layer "BREAKABLE_TILE_BLOCKER", nor Samus hanging right beside it or below. @ 0x001D8160
 bool block_has_room(const Block& block, Space& space, const Hanging* samus);
 
-// The level's, for the shots.
+// The level's, for the shots and for who stands on them.
 extern Blocks* g_level_blocks;                       // null without a level
-Block* find_block(const Touch& touch);               // null for a touch of something else
+// Null for a touch of something else. For a contact that doesn't say its direction another may be given.
+Block* find_block(const Touch& touch, const Vector3* otherwise = nullptr);
 BlockHit hit_block(Block& block, uint32_t breaks, uint32_t weapon);
 
 // What it needs of the level, in level_loading_steps.cpp.

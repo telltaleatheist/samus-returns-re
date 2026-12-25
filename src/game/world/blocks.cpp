@@ -407,11 +407,11 @@ BlockGroup* Blocks::group_of(const Collider& collider) {
     return at == m_groups.end() ? nullptr : at->get();
 }
 
-Block* find_block(const Touch& touch) {
+Block* find_block(const Touch& touch, const Vector3* otherwise) {
     const Collider* const collider = touch.m_collider.get();
     BlockGroup* const group = collider && g_level_blocks ? g_level_blocks->group_of(*collider) : nullptr;
     const Contact& contact = touch.m_contact;
-    return group ? group->touched(contact.m_at, contact.m_says & Contact::kToward ? &contact.m_toward : nullptr) : nullptr;
+    return group ? group->touched(contact.m_at, contact.m_says & Contact::kToward ? &contact.m_toward : otherwise) : nullptr;
 }
 
 BlockHit hit_block(Block& block, uint32_t breaks, uint32_t weapon) { return g_level_blocks->hit(block, breaks, weapon); }

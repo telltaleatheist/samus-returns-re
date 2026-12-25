@@ -6,9 +6,10 @@
 // they come back behind her. A missile's block stops her further on, which isn't ported: she is put on the closed door of a room beyond it, below. She runs to the left into a sub-area that needs other files: the picture fades to black
 // and back, and she can't be steered until it is black.
 // There she shoots: right at a wall, running, standing, up, in a jump, down in one, aimed freely and crouching; where each shot leaves the gun and where it ends is printed.
+// Then she is put above three blocks that break under her weight.
 // Then she is put before two doors, as she can't get there on foot either: one that a plain shot doesn't open, and one that it opens from the left and from the right. She runs through that, and it closes far behind her.
 // It prints what is so on the way.
-// With MSR_PICTURES, a folder, pictures of it are saved there (samus_210 to samus_240 are the jump, samus_353 on crouching and standing up, samus_405 on aiming, samus_1573 to samus_1937 her shots, samus_2054 to samus_2205 the door that stays shut, samus_2305 to samus_2847 the one that opens, samus_2934 the title after them, samus_986 to samus_1041 the way into the next sub-area, samus_1115 to samus_1307 the blocks, samus_1422 to samus_1457 the run into the one after, with the fade), which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
+// With MSR_PICTURES, a folder, pictures of it are saved there (samus_210 to samus_240 are the jump, samus_353 on crouching and standing up, samus_405 on aiming, samus_1573 to samus_1937 her shots, samus_1968 to samus_2112 the block that breaks under her, samus_2204 to samus_2355 the door that stays shut, samus_2455 to samus_2997 the one that opens, samus_3084 the title after them, samus_986 to samus_1041 the way into the next sub-area, samus_1115 to samus_1307 the blocks, samus_1422 to samus_1457 the run into the one after, with the fade), which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -49,6 +50,7 @@
 #include "game/world/animation_component.h"
 #include "game/world/blocks.h"
 #include "game/world/door_life.h"
+#include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/gun_component.h"
 #include "game/world/input_component.h"
@@ -72,7 +74,7 @@ constexpr uint32_t kAsk = 60, kPut = 200, kJump = 210, kHeldFor = 8, kPush = 260
                    kFreely = 545, kFreeSlant = 565, kFreeEnds = 585, kFreed = 605, kLowered = 660,
                    kCrouches = 662, kCrouchAims = 690, kCrouchFreely = 710, kStandsUp = 735, kUpAgain = 830,
                    kRuns = 836, kArrived = 1041, kBlocked = 1120, kOpens = kBlocked + 2, kBreaksSecond = kOpens + 20, kGoesOn = kOpens + 40, kAllBack = kOpens + 185, kPast = kAllBack + 110, kFalls = kPast + 2, kFallen = kPast + 100, kShoots = kPast + 104,
-                   kDoors = kShoots + 444, kLastShot = kDoors + 900, kLeaves = kLastShot + 4, kFrames = kLeaves + 65;
+                   kStepsOn = kShoots + 444, kSteppedOn = kStepsOn + 150, kDoors = kSteppedOn, kLastShot = kDoors + 900, kLeaves = kLastShot + 4, kFrames = kLeaves + 65;
 constexpr int kAcross = gfx::SettingsRenderer::kAcross, kLength = gfx::SettingsRenderer::kTopLength;
 const char* const pictures = std::getenv("MSR_PICTURES");
 int right = 0, wrong = 0;
@@ -241,6 +243,38 @@ void shoots(uint32_t frame, CEntity& samus) {
     if (now.holds) input->m_listener.take({now.holds, step ? InputEvent::kHeld : InputEvent::kPressed, 0.0f, 1.0f});
     if (now.fires && step >= now.fires && step < now.fires + 3) input->m_listener.take({kInputY, static_cast<InputEvent>(step - now.fires + 1), 0.0f, 1.0f});
     if (step + 1 == now.steps) ++turn, began = frame + 1, seen = 0;
+}
+
+// Three blocks that look like the floor of a shaft. She comes down on the middle one, which breaks at once: she falls through, and it is back above her.
+// Then the same while time is slow, as in the Phase Drift: it holds her for a while.
+void steps_on(uint32_t frame, CEntity& samus, const CPlayerMovement& movement) {
+    constexpr uint32_t kBelow = kStepsOn + 40, kSlow = kStepsOn + 50, kHeld = kSlow + 20, kFellAgain = kStepsOn + 125;
+    constexpr float kOnTop = -2273.4f, kOnGround = -2873.4f;   // where she is as she stands there
+    static Vector3 was_at;
+    static uint32_t broke = 0;
+    const Block* const row[] = {block_at({7100, -2500}), block_at({7200, -2500}), block_at({7300, -2500})};
+    if (!row[0] || !row[1] || !row[2]) return check(false, "the row of blocks is there");
+    const Block& middle = *row[1];
+    const Vector3 at = samus.place.place();
+    const auto stands = [&](float y) { return !movement.in_air && std::abs(at.y - y) < 0.1f; };
+    const auto others = [&] { return row[0]->m_state == BlockState::kCovered && row[2]->m_state == BlockState::kCovered; };
+    std::printf("%u: at %.1f %.1f, %s, %s, the blocks %d %d %d, back in %.2f\n", frame, double(at.x), double(at.y), movement.in_air ? "in the air" : "on the ground", actions_of(samus).c_str(),
+                int(row[0]->m_state), int(middle.m_state), int(row[2]->m_state), double(middle.m_back_in));
+    if (frame == kStepsOn) {
+        was_at = at;
+        check(middle.m_kind == BlockKind::kWeight && middle.m_state == BlockState::kCovered && others(), "three blocks that look like the floor");
+    }
+    if (frame == kStepsOn || frame == kSlow) samus.put_at({7250, kOnTop + 40, was_at.z}), put_in = frame, broke = 0, g_time_speed = frame == kSlow ? 0.1f : 1.0f;
+    if (middle.m_state == BlockState::kBroken && !broke) {
+        broke = frame;
+        check(movement.in_air && at.y > kOnTop - 40 && at.y < kOnTop + 1 && others(), frame < kSlow ? "the one that she comes down on breaks at once, and only that" : "then it breaks");
+    }
+    if (frame == kBelow) check(broke && stands(kOnGround) && middle.m_state == BlockState::kStanding && middle.m_item, "she has fallen through, and it is back, and seen");
+    if (frame == kHeld) check(!broke && stands(kOnTop), "while time is slow it holds her at first");
+    if (frame == kFellAgain) check(broke > kHeld && stands(kOnGround) && middle.m_state == BlockState::kStanding, "she falls again, and it is back");
+    if ((frame - kStepsOn) % 4 == 3 || frame == broke || frame == kBelow || frame == kHeld) save(frame);
+    if (broke && frame == broke + 20) g_time_speed = 1;
+    if (frame == kSteppedOn - 1) samus.put_at(was_at), put_in = frame;
 }
 
 // One more shot, which still flies as she leaves the level for the title: nothing moves it from then on, and nothing ends it, as in the original.
@@ -586,6 +620,7 @@ void at_step(uint32_t frame) {
         if (frame >= kPast + 5 && frame <= kPast + 40) save(frame, true);
     }
     if (frame >= kShoots) shoots(frame, *samus);
+    if (frame >= kStepsOn && frame < kSteppedOn) steps_on(frame, *samus, *movement);
     if (frame >= kDoors) doors(frame, *samus, *movement);
     if (frame >= kLastShot && frame < kLastShot + 3)
         dynamic_cast<CInputComponent*>(samus->way(Way::kInput))->m_listener.take({kInputY, static_cast<InputEvent>(frame - kLastShot + 1), 0.0f, 1.0f});
@@ -645,5 +680,5 @@ int main() {
     check(!g_shots.m_pictures.m_shown[0][0] && !g_shots.m_pictures.m_shown_glows[0][1], "the shots' pictures go with the game");
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    return right == 106 && !wrong ? 0 : 1;
+    return right == 112 && !wrong ? 0 : 1;
 }

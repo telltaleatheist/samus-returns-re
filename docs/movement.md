@@ -122,8 +122,8 @@ Ported: `CSamusMovement` in `src/game/world/samus_movement.h`, with a step of it
 
 **Left out by name:** the contact that 0x2C9384 keeps for climbing into a gap (+0x350, read at 0x2C7BE8), 0x2C8230, the ball (below), her aim's state (the usual one, 1, is taken for granted; its constructor asks for it, 0x2A22B4), hanging (0x36EAE8, 0x2C8EF4), her states (+0x754: the usual one is taken for granted), and
 0x2DD6F0, 0x2DD7F4 and 0x2DDD08 (round ground), smart objects (0x2DD420), the factor on the fastest fall (at 0x2C69B4), the collider in a grapple's swing (in 0x2CA9B4), a life that can't be hurt for a time
-(0x5A9960), the sound and dust of landing (in 0x2CC62C), being put on the ground (0x2C5660, 0x2C4318, 0x2C4920), and creatures: which of them she can stand on (0x34CEB4, 0x5AB214, 0x5B3070) and touching one (0x2CA924,
-0x2CA028).
+(0x5A9960), the sound and dust of landing (in 0x2CC62C), being put on the ground (0x2C5660, 0x2C4318, 0x2C4920), and the blocks that she breaks by touching them (0x34CEB4,
+0x5B3070). Those that break under her weight: [blocks.md](blocks.md), "Under Samus".
 
 ## Samus jumps
 
@@ -150,7 +150,7 @@ Ported: `CSamusMovement` in `src/game/world/samus_movement.h`, with a step of it
 - **Oil** (0x2CBEF0 to 0x2CBFF8, left out): a press shows an effect and is heard, and she doesn't jump.
 
 **Left out by name:** "OnKickJump", which her audio part is told (0x20F0F0), that slow motion keeps her from finding a wall, the sounds of the Screw Attack (with it a spin jump and a Space Jump each draw from the shared random
-sequence for their sound, 0x2CBD10 and 0x2CC1C4), climbing into a gap (0x2C7B54), a jump off a creature that forbids it (0x5AB214), the Grapple Beam's jump and the end of its swing, her gun and aim (which may keep her from a spin and are told of a jump; the gun may end a spin, 0x2C8230:
+sequence for their sound, 0x2CBD10 and 0x2CC1C4), climbing into a gap (0x2C7B54), the Grapple Beam's jump and the end of its swing, her gun and aim (which may keep her from a spin and are told of a jump; the gun may end a spin, 0x2C8230:
 "Where she aims"), slow motion's factors on her speeds, and the sounds.
 
 ## Samus crouches
@@ -303,7 +303,7 @@ A character's constructor (0x32BEC8) puts two functions in the options, +0x14 an
 - **Standing on the ground (+0x1B0)** is set after a round, by 0x2CAD70 for Samus and by 0x2BC08C for enemies (0x341EC8 for the ball, which writes it but wasn't read closely). They don't go by the mover's ground
   alone: they look for the ground under the thing with a line of their own (0x1F2B28, `find_ground`), and if it is there, set +0x1B0, call +0x104 and turn the speed along the floor. If not, +0x1B0 is cleared and the
   thing is in the air (+0x81). Samus only lands if she isn't on her way up. 0x32A180, 0x2C7110 and 0x2C5660 change +0x1B0 elsewhere.
-- Samus has a third, +0x24, at the end of a move (0x2CA924): it goes through the contacts of all rounds for creatures that she touched (0x2CA028).
+- Samus has a third, +0x24, at the end of a move (0x2CA924): it goes through the contacts of all rounds for blocks that break under her (0x2CA028; [blocks.md](blocks.md), "Under Samus").
 
 A state (`MoveState`) can be kept from one move for the next: enemies move once against Samus and then once more against the walls (0x2B80C4). It has room for 32 contacts and the original doesn't look whether they
 fit ([fixes.md](fixes.md)). 0x32B924 (828) looks for two contacts against each other: something that crushes her (?).
@@ -367,6 +367,7 @@ After these: hanging and the grapple, water, being hit, the ball
 - `samus_falls`: Samus made up, dropped from heights, on slopes, at ledges, along walls and into corners, over gaps, and under ceilings that are too low to stand; with creatures under her.
   After each whole step (+0x54 of her table) all that her movement holds, her place and her colliders are compared. The original's functions that are left out are answered with "no".
 - `samus_falls_in_levels`: the same with her own file in 4 levels, 12 places in each, falling or thrown.
+- `samus_on_blocks`: the same over blocks that break under her weight, beside others that don't, at any speed of time.
 - `samus_starts`: a player put at start points above a floor, in it, far above it and over nothing, by the point's own wishes, and then falling from there.
 - `samus_walks`: she has a drawn model, animation tree and actions, with the tags that say how she stands, walks and turns; on floors, slopes, stairs, at walls and over gaps, with a stick that is held to one side
   for a while and then changes. Her movement and her actions run in two copies of the original that share their memory. After each step the action at play and how far it is are compared too.

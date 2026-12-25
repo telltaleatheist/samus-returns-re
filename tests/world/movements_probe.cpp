@@ -31,6 +31,7 @@
 #include "game/world/actor_classes.h"
 #include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
+#include "game/world/blocks.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
@@ -230,6 +231,14 @@ void say_movement(CEntity& entity, CCharacterMovement& m, const CCollisionCompon
     }
 }
 
+void say_blocks(const Blocks& blocks) {
+    for (const auto& group : blocks.m_groups) {
+        said += "blocks " + std::to_string(group->m_id);
+        for (const Block& one : group->m_blocks) say(uint32_t(one.m_kind), uint32_t(one.m_state), one.m_back_in, one.m_gives_in, one.m_gives_after);
+        said += " walls " + std::to_string(static_cast<const PolygonsShape&>(*group->m_collider.m_shape).m_polygons.size()) + "\n";
+    }
+}
+
 // What she has: 1, the High Jump Boots, 2, the Space Jump, 4, the Morph Ball.
 void fill(CInventoryComponent& bag, uint32_t has) {
     uint32_t bit = 1;
@@ -245,6 +254,7 @@ int main() {
     std::unique_ptr<file::Files> files;
     std::unique_ptr<ActorClasses> actors;
     std::unique_ptr<LevelShapes> level;
+    std::unique_ptr<Blocks> blocks;
     std::unique_ptr<CCharClassMovementComponent> its_movement;
     std::unique_ptr<CCharClassCollisionComponent> its_colliders;
     CCharClass actor_class;
@@ -280,6 +290,7 @@ int main() {
             }
             case 'l': {                                           // a level's walls
                 acting.reset(), entity.reset();
+                g_level_blocks = nullptr, blocks.reset(), g_time_speed = 1;
                 level = std::make_unique<LevelShapes>();
                 g_level_shapes = level.get();
                 if (!level->read_walls(bytes(step.a))) return 1;
@@ -514,6 +525,19 @@ int main() {
                 answer = "created " + std::string(row.m_name.c_str()) + "|" + row.m_kind.c_str() + "|" + row.m_bone.c_str() + said, said.clear();
                 break;
             }
+            case 'Q':                                             // the level's blocks, all of them on
+                blocks = std::make_unique<Blocks>(level->m_space);
+                g_level_blocks = blocks.get();
+                if (!blocks->read(bytes(step.a))) return 1;
+                while (!blocks->turn_group(StringId("bg_all"), true)) {}
+                break;
+            case 'X': g_time_speed = read_one<float>(); break;
+            case 'T': blocks->step(read_one<float>()); break;     // the blocks' time
+            case 'R':                                             // the broken ones are back
+                for (const auto& group : blocks->m_groups)
+                    for (Block& one : group->m_blocks)
+                        if (one.m_state == BlockState::kBroken) blocks->set_state(one, BlockState::kStanding, false);
+                break;
             case 't': ++g_step_count, colliders->step(read_one<float>()); break;
             case 'e': level->m_space.sort(); break;
             case 'u': clock.m_delta = read_one<float>(), movement->step(clock.m_delta); break;   // a whole step of Samus's
@@ -564,6 +588,7 @@ int main() {
             default: return 1;
         }
         say_movement(*entity, *movement, *colliders);
+        if (blocks) say_blocks(*blocks);
         if (acting) say_actions(acting->part);
         if (acting && aim) say_aim(*aim, acting->part);
         if (fires) say_gun(*gun, *fires), say_shots();

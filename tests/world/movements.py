@@ -787,10 +787,159 @@ def samus_in_levels(rng):
     return summary()
 
 
+def samus_on_blocks(rng):
+    """She falls on blocks of every kind, stands, walks, runs and is thrown over them, at any speed of time, and the broken ones are put back (0x15D7AC).
+    The blocks are the original's own, less what blocks.py names, and they have no models. That they come back by themselves is blocks.py's."""
+    import blocks
+    of_blocks = lambda: int(guest.arg(1) == 0x798340 and guest.arg(0) in blocks.groups())  # noqa: E731
+    for at in {*blocks.HOOKED, 0x12091C} & {*guest.HOOKS}:         # blocks.py hooks them once more; and one that is the original's own here
+        uc.hook_del(guest.HOOKS.pop(at))
+    guest.CALLED[0x1EB828], guest.CALLED[0x1ED38C] = of_blocks, lambda: 0
+
+    def comes_by(at, what):
+        def count(*_):
+            found[what] += at != 0x2C54A8 or uc.reg_read(guest.R[0]) == 1
+        return count
+    paths = {0x2CA250: "stood on", 0x2DEAD4: "stood on at a gap", 0x2CA28C: "drops", 0x2CB42C: "times no ground", 0x2C942C: "touches that don't slow her", 0x2C54A8: "jumps refused"}
+    for at, what in paths.items():
+        uc.hook_add(guest.UC_HOOK_CODE, comes_by(at, what), begin=at, end=at)
+
+    class WithBlocks(Original):
+        blocks = 0
+
+        def do(self, what, a, b, more):
+            if what == "Q":
+                self.blocks = blocks.BLOCKS = self.game + 0x13D0
+                blocks.names()
+                guest.call(0x12195C, self.blocks)
+                guest.put(self.game + 0x145C, self.room("models", 0x24))
+                guest.load(more)
+                guest.call(0x14B6DC, self.at, guest.new_name(guest.ARGUMENTS, b"level"), self.blocks)
+                for _ in range(2):                                # the second turns what the first found
+                    guest.call(0x188D74, self.blocks, guest.new_name(guest.ARGUMENTS, b"bg_all"), 1)
+            elif what == "X":
+                uc.mem_write(blocks.SPEED, more)
+            elif what == "T":                                     # it wants a player who lives
+                handle, life = self.room("handle", 0x10), self.room("life", 0x60)
+                guest.put(handle + 8, self.entity)
+                guest.put(self.entity + 0x12C, life)
+                guest.put(self.game + 0xFC, handle)
+                uc.reg_write(guest.arm.UC_ARM_REG_S0, struct.unpack("<I", more)[0])
+                guest.call(0x1218EC, self.blocks)
+                guest.put(self.game + 0xFC, 0)
+                guest.put(self.entity + 0x12C, 0)
+            elif what == "R":
+                for group in blocks.groups():
+                    for i in range(word(group + 0x38)):
+                        if byte(word(group + 0x3C) + 0x50 * i + 0x38) == 2:
+                            guest.call(0x15D7AC, word(group + 0x3C) + 0x50 * i, 1, 0)
+            else:
+                return super().do(what, a, b, more)
+            return self.lines()
+
+        def lines(self):
+            lines = super().lines()
+            for group in blocks.groups() if self.blocks else ():
+                every = [words(word(group + 0x3C) + 0x50 * i, 20) for i in range(word(group + 0x38))]
+                lines.append(f"blocks {word(group + 8)}" + bits(*(each for one in every for each in ((one[1] & 0x3FF) >> 5, one[14] & 0xFF, one[4], one[15], one[16])))
+                             + f" walls {len(space.rows(word(group + 0xA4) + 0x44, 0x30))}")
+            return lines
+
+    globals()["Original"] = WithBlocks
+    level = a_box(b"floor", b"GENERIC", 9000, 200, 0, -500)
+    ledges = [a_box(b"left", b"GENERIC", 900, 200, -450, 0), a_box(b"right", b"GENERIC", 900, 200, 850, 0)]   # up to 100 high, and from 0 to 400 the blocks
+
+    def on(cells, place, steps, how, speed=ZERO, walls=(level, *ledges)):
+        both = Both(a_file(*walls), False)
+        both.make(made_up_samus(), player=SAMUS, greatest=90, follows=1)
+        file = blocks.written([(len(cells), 1, [(kind, [((*at, 0.0), 0, 0.0, b"", b"")]) for at, kind in cells])], [(b"bg_all", [0])])
+        both.do("Q", len(file), more=file)
+        start(both, None, place)
+        both.do("v", more=floats(*speed))
+        states = set()
+        for step in range(steps):
+            how(both, step)
+            if step % 17 == 16:
+                both.do("R")
+            both.do("T", more=floats(1 / 30))
+            both.step()
+            group, = blocks.groups()
+            now = [word(word(group + 0x3C) + 0x50 * i + 0x38) & 0xFF for i in range(len(cells))]
+            for (_, kind), state in zip(cells, now):
+                found[f"steps with a {kind.decode()} block broken"] += state == 2
+            states.add(tuple(now))
+            found["steps on slow blocks"] += name_of(behind(word(both.original.moving + 0xA0))) not in ("none", "floor", "left", "right")
+        found["runs"] += 1
+        return states
+
+    row = lambda kinds, y=0.0: [((100.0 * i, y), kind) for i, kind in enumerate(kinds)]  # noqa: E731
+    weight, held = b"weight", b"bomb"
+    nothing = lambda both, step: None  # noqa: E731
+
+    def goes(x, by=600):
+        def how(both, _):
+            if byte(both.original.moving + 0x1B0):
+                both.do("S", more=stick(x))
+                both.do("w", 1, 0, floats(x, 0, 0, x, 0, 0, 1, 0, 0, 0, 0))
+                both.do("v", more=floats(x * by, 0, 0))
+        return how
+
+    for x in (50, 99, 100, 101, 140, 200, 0.5):                       # falling on one, on the line between two, and on one that holds beside it
+        for kinds in ((weight,) * 4, (weight, held, weight, held)):
+            on(row(kinds), (x, 160, 0), 30, nothing)
+    on(row((weight,) * 4), (250, 400, 0), 30, nothing, (0, -900, 0))
+    on(row((weight,) * 4) + row((weight,) * 4, y=-100.0), (150, 300, 0), 30, nothing)
+    for x, side in ((-60, 1), (460, -1)):                             # over them from a ledge, slow and fast
+        for by in (90, 300, 900):
+            on(row((weight,) * 4), (x, 101, 0), 40, goes(side, by))
+            on(row((held, weight, held, weight)), (x, 101, 0), 40, goes(side, by))
+
+    def slowly(both, step):                                           # they hold for a while, and then time is itself again
+        if step in (0, 14, 22):
+            both.do("X", more=floats((0.1, 1, 0.25)[(0, 14, 22).index(step)]))
+    for x in (50, 100, 230):
+        on(row((weight,) * 4), (x, 130, 0), 40, slowly)
+        on(row((weight, held) * 2), (x, 130, 0), 40, slowly)
+
+    def slow_and_long(both, step):
+        if step in (0, 60):
+            both.do("X", more=floats(0.1 if step == 0 else 1))
+    on(row((weight,) * 4), (50, 110, 0), 80, slow_and_long)           # until they break by themselves
+
+    def jumps_off(both, step):                                        # with the button just as it no longer holds: she doesn't
+        slowly(both, step)
+        both.do("B", step == 14)
+    for x in (50, 100, 180):
+        on(row((weight,) * 4), (x, 101, 0), 40, jumps_off)
+
+    for wide in (1, 2):                                               # as wide as a gap that pulls her in, with hers beside it
+        cells = [((100.0 * i, 0.0), weight) for i in range(wide)]
+        near = [a_box(b"left", b"GENERIC", 900, 200, -450, 0), a_box(b"right", b"GENERIC", 900, 200, 450 + 100 * wide, 0)]
+        for speed in (90, 600):
+            for turn in (slowly, nothing):
+                def both_of(both, step, turn=turn, speed=speed):
+                    turn(both, step)
+                    goes(1, speed)(both, step)
+                on(cells, (-30, 101, 0), 40, both_of, walls=(level, *near))
+                on(cells, (50, 130, 0), 40, turn, walls=(level, *near))
+
+    for turn in range(10):                                            # anyhow
+        cells = [((100.0 * x, 100.0 * y), rng.choice((weight, weight, held))) for x in range(5) for y in range(3) if rng.random() < 0.7]
+        def anyhow(both, step):
+            if step % 9 == 2:
+                both.do("v", more=floats(rng.choice((0, 300, -500, 900, -900)), rng.choice((400, 900, 1500, -900)), 0))
+            if step % 13 == 5:
+                both.do("X", more=floats(rng.choice((1, 1, 0.1))))
+        on(cells or row((weight,)), (rng.uniform(-50, 550), 420, 0), 60, anyhow, walls=(level, a_box(b"left", b"GENERIC", 100, 900, -100, 0), a_box(b"right", b"GENERIC", 100, 900, 600, 0)))
+    if found["steps with a bomb block broken"] or not all(found[what] for what in ("steps with a weight block broken", "steps on slow blocks", *paths.values())):
+        raise SystemExit(f"not what was meant: {summary()}")
+    return summary()
+
+
 def summary():
     return ", ".join(f"{count} {what}" for what, count in found.items())
 
 
 if __name__ == "__main__":
     ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-    print({"drawn": drawn, "real": in_levels, "samus": samus_falls, "samus_real": samus_in_levels, "starts": starts}[sys.argv[1]](random.Random(sys.argv[1])))
+    print({"drawn": drawn, "real": in_levels, "samus": samus_falls, "samus_real": samus_in_levels, "starts": starts, "blocks": samus_on_blocks}[sys.argv[1]](random.Random(sys.argv[1])))
