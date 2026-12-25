@@ -130,6 +130,7 @@ class CDisplayObject : public CTypedObject {
 
     void set_parent(CDisplayObjectContainer* parent);    // @ 0x001AFD04
     bool has_effect_going();                             // @ 0x0019E0E4
+    bool is_inside(const CDisplayObjectContainer* container) const;   // at any depth. @ 0x0016A334
     void take_apart();                                   // before it is deleted. @ 0x0014FFCC
 
     // Notes that it has to be drawn anew.

@@ -7,6 +7,7 @@
 #include "game/input/input_listener.h"
 #include "game/math/vector2.h"
 #include "game/menus/binding.h"
+#include "game/menus/focus_list.h"
 #include "game/menus/stage.h"
 #include "game/reflection/class.h"
 
@@ -38,6 +39,13 @@ class MenuManager {
     void drop_input();                                     // @ 0x00449AE0
     bool pauses_game() const { return m_pauses_game || m_pauses_game_too; }   // @ 0x0044A2FC
 
+    // The focus. `backwards` is told to the widget. One that can't have the focus takes it from the last all the same.
+    void set_focus(CDisplayObject* widget, bool backwards);   // @ 0x00169A98
+    void focus_next();                                     // the next on the list that can have it, round the end. @ 0x0014F4E4
+    void set_focus_root(CDisplayObject* root);             // null: every widget can have the focus. @ 0x00449D70
+    bool can_have_focus(CDisplayObject* widget) const;     // @ 0x00169C70
+    void set_touched(CDisplayObject* widget, bool tell);   // @ 0x00169EDC
+
     MenuStage& add_stage(const StringId& name, int32_t number);   // @ 0x00127068
     MenuStage* stage(const StringId& name);                // @ 0x0044C880, null when there is none
     MenuStage* stage(int32_t number);                      // @ 0x0018C730, the first with that number
@@ -54,7 +62,15 @@ class MenuManager {
     BindingList m_bindings;                                // +0x70
     // +0x88 not kept, 376 bytes: fonts, their names and the symbols (game/text/fonts.h)
     // +0x200 not kept, 48 bytes: a table; what of: not checked
-    // +0x230 not kept, 152 bytes: the focus, and what is under a touch
+    FocusList m_focus_list;                                // +0x230
+    ObjectRef m_focus;                                     // +0x270, the widget that has it
+    ObjectRef m_focus_root;                                // +0x274, only this one and those inside it can have the focus
+    // +0x278 not kept, 24 bytes: 0x001381B0's
+    bool m_is_touching = false;                            // +0x290
+    ObjectRef m_touched;                                   // +0x294, the widget under the touch
+    // +0x298 not kept, 4 bytes: 0x001381B0's
+    bool m29C = false;                                     // +0x29C, a widget was found under the touch (0x001383A8)
+    // +0x2A0 not kept, 40 bytes: the names of the input device and of "GUI"
     InputListener m_input;                                 // +0x2C8
     bool m_drops_input = false;                            // +0xE30
     Vector2 m_stick_before{0, 0};                          // +0xE34, of the step before

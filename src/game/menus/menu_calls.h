@@ -23,13 +23,10 @@ struct SceneCamera;
 class SpriteItem;
 struct TouchShape;
 
-// The list of the widgets that can have the focus, in the order of their focus numbers.
-void add_to_focus_list(CDisplayObject& widget);        // 0x001C9DDC
-void take_from_focus_list(CDisplayObject& widget);     // 0x00169CF0, which takes the focus from it too
-void focus_number_changed(CDisplayObject& widget);     // 0x0044A53C
-
 // Tells the widget and its parents. 0x0018E2B8, 0x0018C52C, 0x0018E3D4
 void send_event(CDisplayObject& widget, EventKind kind);
+// The same for kSelected, with its value "SelectedBackwards". 0x0016B53C, 0x001DB920, 0x001D1240, 0x001D1378, 0x001D412C
+void send_focused(CDisplayObject& widget, bool backwards);
 
 // The stages by name and number. None of either: nothing.
 std::optional<int32_t> stage_called(const StringId& name);   // 0x0044C880

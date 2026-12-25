@@ -2,7 +2,7 @@
 from engine.calls import Calls
 from menus.widgets import SOURCES
 
-STAGE_SOURCES = [*SOURCES, "src/game/menus/stage.cpp", "src/game/menus/menu_manager.cpp", "src/game/menus/binding.cpp",
+STAGE_SOURCES = [*SOURCES, "src/game/menus/stage.cpp", "src/game/menus/menu_manager.cpp", "src/game/menus/binding.cpp", "src/game/menus/focus.cpp",
                  "tests/menus/manager_outside.cpp"]
 
 

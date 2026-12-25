@@ -22,7 +22,7 @@ bool cutscene_is_playing() { return false; }
 void set_motion_blur(float) {}
 bool free_camera_has_controls() { return false; }
 void step_free_camera(float) {}
-bool menus_hide_pause_text() { return false; }
+bool menus_hide_pause_text() { return g_menus && g_menus->m_focus_list.m_count != 0; }
 void draw_pause_text() {}
 void step_menus(float delta) { if (g_menus) g_menus->step(delta); }
 void step_1218EC(float) {}

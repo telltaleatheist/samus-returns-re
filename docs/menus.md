@@ -31,14 +31,16 @@ One object, at `*0x76F32C` (made at 0x111784, started at 0x111428). It keeps:
 | +0x88 | the loaded fonts, one table per stage number (0x44C79C) |
 | +0x164 | the fonts' names (0x44C3A8) |
 | +0x190 | the tables of symbols (0x44A0FC) |
-| +0x270 | the widget with the focus |
+| +0x230 | the widgets that can have the focus, by number |
+| +0x270, +0x274 | the widget with the focus; the one the focus stays inside, if any |
+| +0x294 | the widget under the touch |
 
 **Its step** (0x126DE4, once per step of the game):
 
 1. undoes slow motion: `dt` is divided by the game's speed, so menus keep their pace
 2. tells the scripts when the input device changed
 3. the input (0x1381B0, section 5), unless a cutscene or a change of screen holds it
-4. the timed work
+4. the bindings; and if no widget has the focus, the next that can have it gets it (0x14F4E4)
 5. numbers the tree anew, if something asked for it (+0x6C)
 6. takes the list of widgets to draw anew, sorts it by depth (+0xDC, +0xD8) and calls each one's step (+0x28); section 9, "The manager"
 
@@ -368,7 +370,7 @@ it on the script's stack itself and answers how many it put there.
 
 ### What the widgets ask the manager
 
-The first three are the manager's, in `widget_requests.h`. The others are declared in `menu_calls.h` and do nothing yet.
+Those of the redraw list, deletion and the focus are the manager's, in `widget_requests.h`. The others are declared in `menu_calls.h` and do nothing yet.
 
 | call | behind it | the original |
 |---|---|---|
@@ -377,6 +379,7 @@ The first three are the manager's, in `widget_requests.h`. The others are declar
 | `add_to_focus_list`, `take_from_focus_list` | the widgets that can take the focus | 0x1C9DDC, 0x169CF0 |
 | `focus_number_changed` | the same list, by number | 0x44A53C |
 | `delete_widget` | deletion, put off when the widget is being drawn anew just then | 0x18C774 |
+| `send_focused` | the same for event 2, with one value: whether the focus went backwards | in 0x169A98 |
 | `send_event` | an event made and handed up and down the tree (section 5) | 0x18E2B8, 0x18C52C |
 | `holds_point` | the touch shapes | 0x6BE234 |
 | `stage_called`, `stage_name` | the stages by name and number; ours knows none | 0x44C880, 0x18C730 |
@@ -384,6 +387,17 @@ The first three are the manager's, in `widget_requests.h`. The others are declar
 | `script_handler` | a handler that calls a script's function; ours does nothing when called | 0x316968, 0x4F3C74 |
 | `put_text_on`, `put_picture_on`, `take_off` | what a label draws with, in the layer that its stage shows; ours makes none | 0x449774, 0x449964, 0x449AD0, 0x1F451C |
 | `lower_screen` | the size of the stage "Down" in pixels | numbers in 0x516BB4 |
+
+### The focus
+
+- **The list** (0x1C9DDC) holds the widgets of the tree that are `m_focusable`, by their focus number; equal ones in the order they came. Those with a number
+  below 0 are at the end, and the focus never goes to them by itself (0x14F4E4).
+- **A widget can have the focus** (0x169C70) when it is in the tree and focusable, and is the focus root or anywhere inside it. Without a root every one can.
+- **Moving it** (0x169A98): the old one gets event 3, the new one event 2. Given one that can't have it, the old one loses it and nobody gets it, until the
+  next step.
+- **A new root** (0x449D70) takes the focus from a widget outside it. It also lets go of the widget under the touch, but asks whether the widget *with the
+  focus* is outside, not the touched one: with the focus inside, a touch outside goes on.
+- **While the list isn't empty**, the text of the pause screen is hidden (0x126AEC).
 
 ## 10. Picture sheets
 

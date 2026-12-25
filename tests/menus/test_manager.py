@@ -11,6 +11,7 @@ WIDGET_VTABLE, WIDGET_STEP = PAGE + 0xA00, PAGE + 0x30
 EFFECT_VTABLE, EFFECT_IS_OVER, EFFECT_ENDS = PAGE + 0x800, PAGE + 0x40, PAGE + 0x90
 SOURCE_VTABLE, TARGET_VTABLE, SOURCE_ENDS, SOURCE_READS, TARGET_ENDS, TARGET_WRITES = PAGE + 0x900, PAGE + 0x940, *(PAGE + n for n in (0x50, 0x60, 0x70, 0x80))
 GAME, DEVICES, SAVES, NO_PAD = PAGE + 0x4000, PAGE + 0x5000, PAGE + 0x5100, 0
+UNFOCUSED, VALUES = PAGE + 0xA0, PAGE + 0x5200
 SORTS = 0x15B46C, 0x15B37C
 BASE_VTABLE, SLOTS = 0x6E513C, 64
 REDRAW_LATER, DELETE_WIDGET, RELEASE = 0x1C9F88, 0x18C774, 0x30490C
@@ -66,6 +67,15 @@ def ends(what):
     return answer
 
 
+def unfocused(calls):
+    calls.note(f"on_unselected {calls.text(calls.word(calls.word(calls.reg('r0') + 0xD0)))} {calls.byte(calls.reg('r1') + 4)}")
+
+
+def is_backwards(calls):
+    """0x1D1378, which writes the event's one value."""
+    calls.note(f"backwards {calls.byte(calls.reg('r1'))}")
+
+
 def reads(calls):
     calls.note("source reads")
     return calls.given("read")
@@ -86,7 +96,14 @@ def saves(calls):
     return calls.given("save")
 
 
-CALLS = {**{a: f for a, f in NOT_PORTED.items() if a not in (REDRAW_LATER, 0x1C9F7C, DELETE_WIDGET)}, WIDGET_STEP: widget_steps, EFFECT_IS_OVER: effect_is_over, EFFECT_ENDS: effect_ends, 0x1ED788: remainder, 0x13A710: deleted_are_let_go,
+def nothing(calls):
+    pass
+
+
+PORTED = REDRAW_LATER, 0x1C9F7C, DELETE_WIDGET, 0x1C9DDC, 0x169CF0, 0x44A53C
+CALLS = {**{a: f for a, f in NOT_PORTED.items() if a not in PORTED},
+         WIDGET_STEP: widget_steps, EFFECT_IS_OVER: effect_is_over, EFFECT_ENDS: effect_ends, 0x1ED788: remainder, 0x13A710: deleted_are_let_go,
+         UNFOCUSED: unfocused, 0x16B53C: lambda calls: VALUES, 0x1DB920: nothing, 0x1D1240: nothing, 0x1D1378: is_backwards, 0x1D412C: nothing,
          SOURCE_ENDS: ends("source"), TARGET_ENDS: ends("target"), SOURCE_READS: reads, TARGET_WRITES: writes, 0x1381B0: takes_input, 0x1348F0: saves}
 GLUE = """
 #include <span>
@@ -111,6 +128,7 @@ namespace game {
 struct TestWidget : CDisplayObject {
     static constexpr uint32_t k3dsSize = 0x100;
     void step(float seconds) override;
+    void on_unselected(const WidgetEvent& event) override;
     uint32_t m_does;            // +0xF4
     CDisplayObject* m_other;    // +0xF8
     uint32_t m_again;           // +0xFC
@@ -149,6 +167,7 @@ void TestWidget::step(float seconds) {
     if (does == 1) redraw_later(*m_other);
     if (does == 2) delete_widget(*m_other);
 }
+void TestWidget::on_unselected(const WidgetEvent& event) { note("on_unselected %s %d", m_name.c_str(), int(event.m_kind)); }
 bool TestEffect::is_over() const { note("is_over %u", m_number); return m_number & 1; }
 TestSource::~TestSource() { note("source ends"); }
 bool TestSource::read() { note("source reads"); return given("read"); }
@@ -163,14 +182,12 @@ void take_menu_input(float seconds) {
     g_menus->m_second_stick = {x, y};
 }
 bool save_is_going_on() { note("save_is_going_on"); return given("save"); }
-void add_to_focus_list(CDisplayObject& w) { note("add_to_focus_list %s", named(w)); }
-void take_from_focus_list(CDisplayObject& w) { note("take_from_focus_list %s", named(w)); }
-void focus_number_changed(CDisplayObject&) { std::abort(); }
 std::optional<int32_t> stage_called(const StringId&) { std::abort(); }
 const char* stage_name(int32_t) { std::abort(); }
 const TouchShape* touch_shape(uint32_t) { std::abort(); }
 std::unique_ptr<EventHandler> script_handler(const char*) { std::abort(); }
 Vector2 lower_screen() { std::abort(); }
+void send_focused(CDisplayObject& w, bool backwards) { note("backwards %d", backwards); send_event(w, EventKind::kSelected); }
 void send_event(CDisplayObject& w, EventKind kind) { note("send_event %s %d", named(w), int(kind)); }
 bool holds_point(const TouchShape&, const Vector2&) { std::abort(); }
 void pass_size(int32_t, int32_t&, int32_t&) { std::abort(); }
@@ -196,6 +213,8 @@ def tested(address, call, takes=("pointer",), returns="void", manager="static_ca
         calls.write(MANAGER, calls.object)
         calls.write(WIDGET_VTABLE, *(calls.word(BASE_VTABLE + 4 * i) for i in range(SLOTS)))
         calls.write(WIDGET_VTABLE + 0x28, WIDGET_STEP)
+        calls.write(WIDGET_VTABLE + 0x7C, UNFOCUSED)
+        calls.write(VALUES, 0, 0)
         calls.write(EFFECT_VTABLE, EFFECT_ENDS, EFFECT_ENDS, 0, 0, EFFECT_IS_OVER)
         calls.write(SOURCE_VTABLE, SOURCE_ENDS, SOURCE_ENDS, 0, SOURCE_READS)
         calls.write(TARGET_VTABLE, TARGET_ENDS, TARGET_ENDS, 0, TARGET_WRITES)
@@ -233,13 +252,31 @@ def bindings(made):
     return dict(m_count=len(nodes), m_first=nodes[0] if nodes else None, m_last=nodes[-1] if nodes else None)
 
 
+def focus_list(widgets):
+    nodes = [Object("FocusNode", m_widget=w) for w in widgets]
+    for before, node, after in zip([None, *nodes], nodes, [*nodes[1:], None]):
+        node.rows[0].update(m_before=before, m_next=after)
+    return dict(m_count=len(nodes), m_first=nodes[0] if nodes else None, m_last=nodes[-1] if nodes else None)
+
+
+def held(widget):
+    """A pointer to it that knows when it goes. The other hold on the link is the widget's own."""
+    if not widget:
+        return dict(link_=None)
+    if not widget.rows[0]["link_"]:
+        widget.rows[0]["link_"] = Object("Link", users=1, object=widget)
+    widget.rows[0]["link_"].rows[0]["users"] += 1
+    return dict(link_=widget.rows[0]["link_"])
+
+
 def manager(redrawing=(), to_redraw=(), rooms=(0, 0), **members):
     """One with those widgets on its two lists, which has them noted."""
     for w in (*redrawing, *to_redraw):
         w.rows[0]["m_is_on_redraw_list"] = 1
     return Object("MenuManager", **{**dict(
         m_root=None, m_redrawing=listed(redrawing, len(redrawing) + rooms[0]), m_to_redraw=listed(to_redraw, len(to_redraw) + rooms[1]),
-        m_to_delete=listed([], 0, "ObjectRef"), m_order_is_old=0, m_is_redrawing=0, m_bindings=bindings([])), **members})
+        m_to_delete=listed([], 0, "ObjectRef"), m_order_is_old=0, m_is_redrawing=0, m_bindings=bindings([]), m_focus=held(None), m_focus_root=held(None), m_touched=held(None),
+        m_focus_list=focus_list([])), **members})
 
 
 def case(made, *arguments, **given):
@@ -380,6 +417,7 @@ def menu_manager_step_00126DE4(rng):
                        m_root=root, m_order_is_old=rng.randrange(2), m_drops_input=rng.random() < 0.2, m_hears_nothing=rng.random() < 0.3,
                        m_pauses_game=rng.random() < 0.3, m_pauses_game_too=rng.random() < 0.3, m_input=dict(m_count=rng.randrange(9)),
                        m_bindings=bindings([binding(rng, f"B{n}") for n in range(rng.randrange(3))]),
+                       m_focus_list=focus_list([focusable(rng, "F", m_worked_out=dict(m_in_tree=1))] if i & 1 else []),
                        **{m: [rng.uniform(-1, 1), rng.uniform(-1, 1)] for m in ("m_stick_before", "m_stick", "m_second_stick_before", "m_second_stick")})
         speed = rng.choice([0x3F800000, 0x3F000000, 0x3E99999A, 0, 0xBF800000, 0x7FC00000])
         yield case(made, rng.uniform(0, 0.1), answers={
@@ -412,9 +450,9 @@ def menu_binding_hand_on_00506A00(rng):
 def list_test(address, call, takes=("pointer", "pointer")):
     def cases(rng):
         for i in range(10):
-            names = [rng.choice(["A", "B", "C"]) for _ in range(i % 5)]
+            names = [rng.choice(["A", "B", "C"]) for _ in range(i % 5)] if i != 4 else ["B", "A", "C", "A"]
             made = manager(m_bindings=bindings([binding(rng, n) for n in names]))
-            name = [text(rng.choice(["A", "B", "C", "D"]))] if len(takes) > 1 else []
+            name = [text(rng.choice(["A", "B", "C", "D"]) if i != 4 else "A")] if len(takes) > 1 else []
             yield case(made, *name, answers={"read": [rng.randrange(2)]})
     cases.__name__ = f"menu_bindings_{call.split('(')[0]}_{address:08X}"
     tested(address, f"m->m_bindings.{call};", takes)(cases)
@@ -423,3 +461,45 @@ def list_test(address, call, takes=("pointer", "pointer")):
 list_test(0x0044B3C8, "hand_on(*static_cast<const String*>(a))")
 list_test(0x0044C2C0, "remove(*static_cast<const String*>(a))")
 list_test(0x0044A1AC, "clear()", ("pointer",))
+
+
+# --- the focus ---
+def focusable(rng, name, **members):
+    return actor(rng, name, m_focus_number=rng.choice([-1, 0, 1, 1, 2]), m_focusable=rng.random() < 0.8, **members)
+
+
+def focus(rng, i):
+    """Some widgets, those in a box first, most of them on the list; one may have the focus, and one or the box may bound it."""
+    inside, outside = ([focusable(rng, f"{kind}{n}") for n in range(count)] for kind, count in (("In", i % 3), ("Out", rng.randrange(1, 4))))
+    for w in (*inside, *outside):
+        w.rows[0]["m_worked_out"].update(m_in_tree=rng.random() < 0.9, m_enabled=rng.random() < 0.9)
+    box = container(rng, "Box", [container(rng, "Inner", inside, link_=None)], link_=None, m_out_of_date=0)
+    all_ = [*inside, *outside]
+    listed_ = sorted(rng.sample(all_, rng.randrange(len(all_) + 1)), key=lambda w: w.rows[0]["m_focus_number"] % 100)
+    focused = rng.choice([None, *listed_])
+    made = manager(m_focus=held(focused), m_focus_root=held(rng.choice([None, None, box, box, rng.choice(all_)])), m_focus_list=focus_list(listed_),
+                   m_touched=held(rng.choice([None, *all_])), m_is_touching=rng.randrange(2), m29C=1)
+    return made, all_, box
+
+
+def focus_test(address, name, call, takes=(), returns="void", more=()):
+    def cases(rng):
+        for i in range(24):
+            made, all_, box = focus(rng, i)
+            if not takes and i % 6 == 0:
+                for w in all_:
+                    w.rows[0]["m_focus_number"] = 0
+            on = rng.choice([*all_, *([None, box] if "may_be_none" in more else [])])
+            yield case(made, *[on][:len(takes)], *[rng.randrange(2)][:len(takes) - 1])
+    cases.__name__ = f"menu_{name}_{address:08X}"
+    tested(address, call, ("pointer", *takes), returns)(cases)
+
+
+focus_test(0x001C9DDC, "add_to_focus_list", "add_to_focus_list(*static_cast<CDisplayObject*>(a));", ("pointer",))
+focus_test(0x00169CF0, "take_from_focus_list", "take_from_focus_list(*static_cast<CDisplayObject*>(a));", ("pointer",))
+focus_test(0x0044A53C, "focus_number_changed", "focus_number_changed(*static_cast<CDisplayObject*>(a));", ("pointer",))
+focus_test(0x00169C70, "can_have_focus", "return m->can_have_focus(static_cast<CDisplayObject*>(a));", ("pointer",), "bool", ("may_be_none",))
+focus_test(0x00169A98, "set_focus", "m->set_focus(static_cast<CDisplayObject*>(a), b);", ("pointer", "u32"), more=("may_be_none",))
+focus_test(0x0014F4E4, "focus_next", "m->focus_next();")
+focus_test(0x00449D70, "set_focus_root", "m->set_focus_root(static_cast<CDisplayObject*>(a));", ("pointer",), more=("may_be_none",))
+focus_test(0x00169EDC, "set_touched", "m->set_touched(static_cast<CDisplayObject*>(a), b);", ("pointer", "u32"), more=("may_be_none",))

@@ -7,9 +7,6 @@
 
 namespace msr::game {
 
-void add_to_focus_list(CDisplayObject&) {}
-void take_from_focus_list(CDisplayObject&) {}
-void focus_number_changed(CDisplayObject&) {}
 void send_event(CDisplayObject&, EventKind) {}
 std::optional<int32_t> stage_called(const StringId&) { return std::nullopt; }
 const char* stage_name(int32_t) { return nullptr; }
@@ -22,6 +19,7 @@ std::unique_ptr<EventHandler> script_handler(const char*) {
     return std::make_unique<Nothing>();
 }
 
+void send_focused(CDisplayObject&, bool) {}
 Vector2 lower_screen() { return {320, 240}; }
 void picture_goes(const SpriteItem& item) {
     if (g_menus && g_menus->m_root) g_menus->m_root->v3C(&item);

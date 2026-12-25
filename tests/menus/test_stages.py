@@ -79,9 +79,7 @@ void make_camera(MenuStage& stage) { note("make_camera %d", stage.m_number); }
 void show_through(const SceneCamera* camera, int32_t pass) { note("show_through %08X %d", number(camera), pass); }
 bool sees_through(const SceneCamera* camera, int32_t pass) { note("sees_through %08X %d", number(camera), pass); return given("sees_through"); }
 void delete_camera(const SceneCamera* camera, int32_t pass) { note("delete_camera %08X %d", number(camera), pass); }
-void add_to_focus_list(CDisplayObject&) { std::abort(); }
-void take_from_focus_list(CDisplayObject&) { std::abort(); }
-void focus_number_changed(CDisplayObject&) { std::abort(); }
+void send_focused(CDisplayObject& w, bool backwards) { note("send_focused %s %d", w.m_name.c_str(), backwards); }
 void send_event(CDisplayObject&, EventKind) { std::abort(); }
 void take_menu_input(float) { std::abort(); }
 bool save_is_going_on() { std::abort(); }
@@ -158,6 +156,9 @@ def stage(rng, name, number, **members):
 FIVE = [("Up", 2), ("Down", 1), ("LoadingUp", 3), ("LoadingDn", 4), ("SystemErrorMessageScene", 1)]
 
 
+NOBODY = dict(m_count=0, m_first=None, m_last=None)
+
+
 def manager(rng, stages=(), room=None, **members):
     room = len(stages) if room is None else room
     rows, names = [stage(rng, *s) for s in stages], [{"": name} for name, _ in stages]
@@ -166,7 +167,8 @@ def manager(rng, stages=(), room=None, **members):
     held = dict(values_=Array("MenuStage", rows) if room else None, keys_=Array("StringId", names) if room else None,
                 count_=len(stages), room_=room, step_=10)
     waiting = dict(data_=None, count_=0, room_=0, step_=10, grows_on_access_=1)
-    made = Object("MenuManager", m_stages=held, **{"m_root": None, "m_to_redraw": waiting, **members})
+    made = Object("MenuManager", m_stages=held, **{"m_root": None, "m_to_redraw": waiting, "m_focus": dict(link_=None),
+                                                         "m_focus_root": dict(link_=None), "m_focus_list": NOBODY, **members})
     made.stages = rows
     return made
 

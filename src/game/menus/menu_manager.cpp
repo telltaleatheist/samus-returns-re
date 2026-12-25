@@ -50,6 +50,7 @@ void MenuManager::start() {
     add_stage(StringId("LoadingUp"), kStageLoadingUp).set_on(true);
     add_stage(StringId("LoadingDn"), kStageLoadingDown).set_on(true);
     add_stage(StringId("SystemErrorMessageScene"), kStageDown).set_on(true);
+    m_is_touching = m29C = false;
     m_back = g_input_devices->m_pad.m_back;
     m_accept = g_input_devices->m_pad.m_accept;
     g_input_queue->listen(&m_input);
@@ -69,6 +70,7 @@ void MenuManager::step(float seconds) {
     m_drops_input = false;
     m_input.m_count = 0;
     m_bindings.step(seconds);
+    if (!m_focus.get()) focus_next();
     if (m_order_is_old) {
         int32_t next = 0;
         m_root->take_place_in_order(next);

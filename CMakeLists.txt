@@ -158,6 +158,7 @@ add_library(msr_game STATIC
   src/game/menus/display_object.cpp
   src/game/menus/effects.cpp
   src/game/menus/event_handlers.cpp
+  src/game/menus/focus.cpp
   src/game/menus/menu_calls.cpp
   src/game/menus/binding.cpp
   src/game/menus/menu_manager.cpp

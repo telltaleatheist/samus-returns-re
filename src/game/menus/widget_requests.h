@@ -1,4 +1,4 @@
-// What a widget asks of the menus' manager (*0x0076F32C). In menu_manager.cpp. docs/menus.md, "What the widgets ask the manager".
+// What a widget asks of the menus' manager (*0x0076F32C). docs/menus.md, "What the widgets ask the manager".
 #pragma once
 
 namespace msr::game {
@@ -12,5 +12,10 @@ void sort_widgets();                                   // @ 0x001C9F7C
 // Takes it out of its parent, apart and off the list, and deletes it. While the manager draws widgets anew, one that is on
 // the list only goes when all are done, if it is still there then.
 void delete_widget(CDisplayObject& widget);            // @ 0x0018C774
+
+// The list of the widgets that can have the focus, in the order of their focus numbers. In focus.cpp.
+void add_to_focus_list(CDisplayObject& widget);        // @ 0x001C9DDC
+void take_from_focus_list(CDisplayObject& widget);     // @ 0x00169CF0, which takes the focus from it too
+void focus_number_changed(CDisplayObject& widget);     // @ 0x0044A53C
 
 }  // namespace msr::game

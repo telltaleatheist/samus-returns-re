@@ -1482,7 +1482,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00126AC8	12	4	returns constant	720	graphics-engine	high	file 720: reads its variable 007911A4			
 00126AD4	12	4	returns constant	740	graphics-engine	high	file 740: reads its variable 00791D70			
 00126AE0	12	4	returns constant	593	enemies	high	file 593: reads its variable 0078BBFC			
-00126AEC	16				engine	weak	related code 0.67, strength 2.0: callers, neighbors			
+00126AEC	16				engine	weak	related code 0.67, strength 2.0: callers, neighbors	src/game/engine/game_steps.cpp		
 00126AFC	480	12			unknown	none	no evidence			
 00126CDC	264	24		44	engine	high	file 44: reads its variable 007075F4	src/game/menus/menu_manager.cpp	menu_manager_screen_changed_00126CDC	
 00126DE4	644	68			engine	high	read: the input devices, once per frame	src/game/menus/menu_manager.cpp	menu_manager_step_00126DE4	
@@ -2018,7 +2018,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0014ED70	812	60			engine	weak	related code 0.75, strength 1.5: callers			
 0014F09C	612	24			engine	weak	related code 0.77, strength 1.5: callers			
 0014F300	484				unknown	none	no evidence	src/game/menus/menu_manager.cpp	menu_manager_take_off_redraw_list_0014F300	
-0014F4E4	200				engine	weak	related code 0.66, strength 1.4: callers			
+0014F4E4	200				engine	weak	related code 0.66, strength 1.4: callers	src/game/menus/focus.cpp	menu_focus_next_0014F4E4	
 0014F5AC	2212	448			gui	weak	related code 0.61, strength 1.4: callers, neighbors			
 0014FE50	56	4			unknown	none	no evidence			
 0014FE88	12	4	returns constant	951	gui	high	file 951: reads its variable 0079C948			
@@ -2395,14 +2395,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00169A40	56	4			sdk	high	same code as A Link Between Worlds 00108AA4			
 00169A78	16	4		1140	sdk	high	file 1140: reads its variable 007C59E4			
 00169A88	16	4		1140	sdk	high	file 1140: reads its variable 007C59E4			
-00169A98	472	20			gui	weak	related code 0.83, strength 5.7: callers, neighbors			
-00169C70	128				unknown	none	no evidence			
-00169CF0	448				gui	weak	related code 0.82, strength 2.2: callers, neighbors			
+00169A98	472	20			gui	weak	related code 0.83, strength 5.7: callers, neighbors	src/game/menus/focus.cpp	menu_set_focus_00169A98	
+00169C70	128				unknown	none	no evidence	src/game/menus/focus.cpp	menu_can_have_focus_00169C70	
+00169CF0	448				gui	weak	related code 0.82, strength 2.2: callers, neighbors	src/game/menus/focus.cpp	menu_take_from_focus_list_00169CF0	
 00169EB0	44				engine	weak	related code 0.72, strength 1.5: callers			
-00169EDC	228				gui	weak	related code 0.69, strength 1.9: callers, neighbors			
+00169EDC	228				gui	weak	related code 0.69, strength 1.9: callers, neighbors	src/game/menus/focus.cpp	menu_set_touched_00169EDC	
 00169FC0	232	20			unknown	none	no evidence			
 0016A0A8	652	40		815	gui	high	file 815: reads its variable 007555B0			
-0016A334	40				gui	weak	related code 0.82, strength 2.0: neighbors			
+0016A334	40				gui	weak	related code 0.82, strength 2.0: neighbors	src/game/menus/display_object.cpp	menu_can_have_focus_00169C70	
 0016A35C	236	4			gui	likely	related code 1.00, strength 3.0: neighbors, callers			
 0016A448	12	4	returns constant	822	gui	high	file 822: reads its variable 00797FE8			
 0016A454	684	36		1087	gui	high	file 1087: reads its variable 007C4228			
@@ -3830,7 +3830,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001C9D48	96	4			sdk	high	same code as A Link Between Worlds 003E3E00			
 001C9DA8	40				sdk	high	same code as A Link Between Worlds 0010AED0			
 001C9DD0	12	4	returns constant	1140	sdk	high	file 1140: reads its variable 0076CA50			
-001C9DDC	384				gui	weak	related code 0.73, strength 2.8: callers, neighbors			
+001C9DDC	384				gui	weak	related code 0.73, strength 2.8: callers, neighbors	src/game/menus/focus.cpp	menu_add_to_focus_list_001C9DDC	
 001C9F5C	32				gui	weak	related code 0.75, strength 3.6: callers, neighbors	src/game/menus/sprite_sheet.cpp SpriteSheets::item	script_calls	
 001C9F7C	12				gui	likely	related code 0.88, strength 2.5: callers, neighbors	src/game/menus/menu_manager.cpp	menu_sort_widgets_001C9F7C	
 001C9F88	136				gui	likely	related code 0.89, strength 4.2: callers, neighbors	src/game/menus/menu_manager.cpp	menu_redraw_later_001C9F88	
@@ -14894,7 +14894,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00449BE8	88	4			unknown	none	no evidence			
 00449C40	184				gui	likely	related code 0.87, strength 2.4: neighbors, callers	src/game/text/fonts.cpp	font_requests	
 00449CF8	120				gui	likely	related code 1.00, strength 2.7: callers			
-00449D70	240				lua	weak	related code 0.61, strength 1.8: callers			
+00449D70	240				lua	weak	related code 0.61, strength 1.8: callers	src/game/menus/focus.cpp	menu_set_focus_root_00449D70	
 00449E60	276	4			gui	weak	related code 0.87, strength 1.9: callers, neighbors, callees			
 00449F74	392	4			unknown	none	no evidence	src/game/menus/sprite_sheet.cpp SpriteSheets::add_sheet	script_calls	
 0044A0FC	176				lua	weak	related code 0.67, strength 1.5: callers	src/game/menus/symbol_tables.cpp SymbolTables::set	script_calls	
@@ -14907,7 +14907,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0044A464	116	8			gui	likely	related code 1.00, strength 2.3: callers	src/game/menus/stage.cpp	menu_stage_at_whole_pixels_0044A464	
 0044A4D8	72	8			unknown	none	no evidence			
 0044A520	28				unknown	none	no evidence			
-0044A53C	80				gui	likely	related code 1.00, strength 2.5: callers, neighbors			
+0044A53C	80				gui	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/menus/focus.cpp	menu_focus_number_changed_0044A53C	
 0044A58C	624	4			gui	weak	related code 0.78, strength 3.3: callers, neighbors, shared data	src/game/menus/sprite_sheet.cpp SpriteSheets::add_item	script_calls	
 0044A7FC	264	12			gui	weak	related code 0.61, strength 2.2: neighbors, callers			
 0044A904	2348	4			gui	likely	related code 0.86, strength 2.6: callers			

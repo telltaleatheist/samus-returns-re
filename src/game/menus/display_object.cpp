@@ -268,6 +268,12 @@ bool CDisplayObject::has_effect_going() {
     return false;
 }
 
+bool CDisplayObject::is_inside(const CDisplayObjectContainer* container) const {
+    const CDisplayObjectContainer* above = m_parent;
+    while (above && above != container) above = above->m_parent;
+    return above != nullptr;
+}
+
 void CDisplayObject::take_apart() {
     on_take_apart();
     if (m_focusable) take_from_focus_list(*this);
