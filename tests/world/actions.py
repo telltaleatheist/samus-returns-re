@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """A creature's actions, ours (src/game/world/animation_component.h) against the original's: an actor file's actions are started by name on a tree
 (0x1E1FF8), stepped (0x35410C), go on to the next, and are asked for their tags (0x1ED38C) and for how they move the creature (0x5B4078). After each
-command the clock of every node, the part and the tree are compared bit by bit. What an action tells in its frames isn't in it.
+command the clock of every node, the part and the tree are compared bit by bit, and what the actions told on the way (0x5E3BD8): who hears of it
+sometimes starts another action from inside, or makes the node wait.
 
 Without an argument: drawn models, trees, animations and actor files. With "real": the actions of the player's own actor files, each on the tree its
 file names, with a model and animations that fit the tree: of an action's own animation only the length is the file's. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
@@ -45,11 +46,33 @@ def instead_of(file):
 
 
 files.CALLED[0x2184F0] = animation_then
-DEAF = files.RETURN + 0x400   # who hears of what happens in an action does nothing
 LOOKED_UP = 0x34F194   # looks for an animation among the shared ones, and nobody takes the answer
-for each in (DEAF, LOOKED_UP):
-    files.CALLED[each] = lambda: 0
-    uc.hook_add(files.UC_HOOK_CODE, files.at_call, begin=each, end=each)
+files.CALLED[LOOKED_UP] = lambda: 0
+uc.hook_add(files.UC_HOOK_CODE, files.at_call, begin=LOOKED_UP, end=LOOKED_UP)
+LISTENER = files.RETURN + 0x400   # who hears of what happens in an action. Its code calls the original again: push {r3, lr}; blx ip; pop {r3, pc}
+uc.mem_write(LISTENER, struct.pack("<3I", 0xE92D4008, 0xE12FFF3C, 0xE8BD8008))
+
+
+def heard(*_):
+    event, node = files.arg(1), files.arg(2)
+    kind, values = struct.unpack("<h", uc.mem_read(event + 4, 2))[0], word(event + 8)
+    named = "".join(f" {word(word(values) + 0xC * i):08x}" for i in range(word(values + 4))) if values else " -"
+    out.append(f"heard {kind} {half_of(node)}{named}")
+    the.setdefault("kinds", set()).add(kind)
+    first, named_action, second, seconds = the.get("plan", (None, 0, None, 0.0))
+    if kind == second:
+        the["plan"] = (first, named_action, None, 0.0)
+        put(node + 0x60, bits(seconds))
+    elif kind == first:
+        the["plan"] = (None, 0, second, seconds)
+        uc.reg_write(files.arm.UC_ARM_REG_S0, bits(-1.0))
+        for register, value in zip([*files.R[:4], files.arm.UC_ARM_REG_R12], (the["part"], named_action, 0, 0, 0x1E1FF8)):
+            uc.reg_write(register, value)
+        return
+    uc.reg_write(files.PC, uc.reg_read(files.LR))
+
+
+uc.hook_add(files.UC_HOOK_CODE, heard, begin=LISTENER, end=LISTENER)
 
 
 def creature(model, tree, actor):
@@ -78,11 +101,11 @@ def creature(model, tree, actor):
     put(entity + 0x15C, part)
     put(entity + 0x148, part)   # Samus's nodes ask her movement for its class (0x3BA7A8) and then her gun, which is none: "Default"
     call(0x35120C, part)
-    heard = allocate(0xA0)
-    put(heard, heard + 0x10)
-    put(heard + 0x90, DEAF)
-    put(heard + 8, heard)
-    put(part + 0xB0, heard)
+    hears = allocate(0xA0)
+    put(hears, hears + 0x10)
+    put(hears + 0x90, LISTENER)
+    put(hears + 8, hears)
+    put(part + 0xB0, hears)
     the["part"] = part
     out.clear()
 
@@ -159,6 +182,15 @@ def set_default(text):
     call(0x35153C, the["part"], name(text))
 
 
+def plan(first, text, second, seconds):
+    the["plan"] = (first, files.name_of(text, NAME + 0x20), second, seconds)   # now, as making a name runs the original's code
+
+
+def goes_on():
+    for node in nodes():
+        put(node + 0x60, 0)
+
+
 def new():
     the.clear()
     files.new()
@@ -168,7 +200,7 @@ files.COMMANDS.update({
     "new": new, "creature": creature, "start": start, "again": again, "moves": moves, "tags": tags, "keeps": keeps, "default": set_default,
     "advance": lambda seconds: with_float(seconds, 0x35410C, the["part"]), "backward": lambda back: uc.mem_write(the["part"] + 0xB8, bytes([back])),
     "time": lambda seconds, tells: with_float(seconds, 0x351C10, the["part"], tells), "where": lambda place: put(the["part"] + 0x128, place),
-    "share": steps.share, "forget": lambda: call(0x163DE0, the["part"])})
+    "plan": plan, "goes_on": goes_on, "told": lambda moments: put(the["tree"] + 0x100, moments), "share": steps.share, "forget": lambda: call(0x163DE0, the["part"])})
 files.show = show
 
 
@@ -210,13 +242,19 @@ def does(rng, frames):
     return rows
 
 
+def told_with(rng):
+    return values(*((key, "f", rng.random()) for key in ("Factor", "Priority") if rng.random() < 0.3))
+
+
 def action(rng, text):
     frames = rng.randrange(1, 34)
     own = does(rng, frames if frames > 7 else 0)   # a short one goes round in one step: with a speed of its own the original never comes back
     flags = rng.choice((0, 1, 1, 2)) | sum(bit for bit in (4, 8, 0x10, 0x20, 0x80) if rng.random() < 0.5)
+    happens = [struct.pack("<Ii?", rng.randrange(frames + 2), rng.randrange(-1, 6), rng.random() < 0.4) + told_with(rng) for _ in range(rng.choice((0, 0, 1, 3, 9)))]
+    notes = [[struct.pack("<i", rng.randrange(6)) + told_with(rng) for _ in range(rng.choice((0, 0, 1, 2)))] for _ in range(3)]
     more = [trees.text("up") + trees.text(rng.choice(PLAYED))] if rng.random() < 0.2 else []
-    return struct.pack("<H6B", frames, len(own), len(more), 0, 0, 0, 0) + trees.text(text) + trees.text(rng.choice(PLAYED)) + trees.text(rng.choice(("", "", *ACTIONS, "gone"))) + \
-        struct.pack("<Ii2f", flags, rng.randrange(4), rng.choice((0.0, 0.12, 0.3)), rng.choice((-1.0, 0.0, 0.2))) + b"".join(own + more)
+    return struct.pack("<H6B", frames, len(own), len(more), len(happens), *map(len, notes)) + trees.text(text) + trees.text(rng.choice(PLAYED)) + trees.text(rng.choice(("", "", *ACTIONS, "gone"))) + \
+        struct.pack("<Ii2f", flags, rng.randrange(4), rng.choice((0.0, 0.12, 0.3)), rng.choice((-1.0, 0.0, 0.2))) + b"".join(own + happens + sum(notes, []) + more)
 
 
 def actor(rng, halves):
@@ -239,7 +277,7 @@ def drawn(rng):
     halves = ["Top", "Bottom"] if two else ["FullBody"]
 
     def told(root):
-        rows = [("RootMotion", root), ("Events", True)]
+        rows = [("RootMotion", root), ("Events", rng.random() < 0.85)]
         rows = [trees.text(key) + b"b" + bytes([value]) for key, value in rows] + [trees.text("EventsWeightThreshold") + b"f" + struct.pack("<f", 0.5)]
         return trees.listed(rows + ([trees.text("Bone") + b"s" + trees.text(f"joint{rng.randrange(count)}")] if two else []))
     movers = [rng.random() < 0.8 for _ in halves]
@@ -267,6 +305,13 @@ def run_of(rng, model, tree, actor_file, animations, count, brings=()):
     yield "start", "relax", -1.0, 0, 0, -1
     third = 1 / 30
     for step in range(60):
+        if rng.random() < 0.3:
+            kinds = sorted(the.get("kinds", [0]))
+            yield "plan", rng.choice(kinds), rng.choice((*names, "gone")), rng.choice(kinds), rng.choice((0.05, 0.05, 0.2, -1.0))
+        if rng.random() < 0.15:
+            yield ("goes_on",)
+        if rng.random() < 0.05:
+            yield "told", rng.choice((0x1F, 0x1F, rng.randrange(0x20)))
         if rng.random() < 0.35:
             flags = rng.choice((0, 0, 1, 1, 2, 3, 4, 8, 0x14, 0x18, 0x40, 0x80, 0x200, 0x801, 0x20))
             yield "start", rng.choice((*names, "gone")), rng.choice((-1.0, -1.0, 0.0, 0.2)), flags, rng.choice((0, 0, 3, 50)), rng.randrange(-1, count)
@@ -279,7 +324,7 @@ def run_of(rng, model, tree, actor_file, animations, count, brings=()):
         if rng.random() < 0.05:
             yield "again", rng.choice((-1.0, 0.1)), rng.choice((2, 4, 0))
         if rng.random() < 0.05:
-            yield "time", rng.choice((0.0, 0.31, 9.0)), 0
+            yield "time", rng.choice((0.0, 0.31, 9.0)), rng.randrange(2)
         if rng.random() < 0.1:
             yield "keeps", rng.choice((0, 2, 4, 6)), rng.choice((0.0, 0.1))
         if rng.random() < 0.04:

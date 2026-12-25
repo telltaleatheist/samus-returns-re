@@ -3277,7 +3277,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A65F4	12	4	returns constant	910	enemies	high	file 910: reads its variable 0079ACEC			
 001A6600	12	4	returns constant	916	enemies	high	file 916: reads its variable 0079B0C8			
 001A660C	12				unknown	none	no evidence			001A6618
-001A6618	480	16			unknown	none	no evidence			
+001A6618	480	16			unknown	none	no evidence	src/game/graphics/action_clock.cpp stop	actions, actions_real	
 001A67F8	12	4	returns constant	643	game-sound	high	file 643: reads its variable 0078D9C8			
 001A6804	4			706	samus	high	class 00790890: vtable			001A6808
 001A6808	784	16		706	samus	high	file 706: between 001A6804 and 001A6B18			
@@ -4464,8 +4464,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001F2178	532	4			graphics-engine	likely	related code 0.91, strength 2.9: neighbors, callers	src/game/graphics/animation_nodes.cpp CAnimTreeNode::hang	animation_trees, animation_trees_real	
 001F238C	12	4	returns constant	109	graphics-engine	high	file 109: reads its variable 00779CB0			
 001F2398	136	4			unknown	none	no evidence			
-001F2420	740	12			graphics-engine	likely	related code 0.91, strength 2.5: callers, neighbors			
-001F2704	332	8			graphics-engine	weak	related code 0.60, strength 0.8: neighbors			
+001F2420	740	12			graphics-engine	likely	related code 0.91, strength 2.5: callers, neighbors	src/game/graphics/action_clock.cpp set_time	actions, actions_real	
+001F2704	332	8			graphics-engine	weak	related code 0.60, strength 0.8: neighbors	src/game/graphics/action_clock.cpp tell_events	actions, actions_real	
 001F2850	12				graphics-engine	weak	related code 0.69, strength 1.2: neighbors			
 001F285C	40	4		114	graphics-engine	high	class 00779F28: constructor			
 001F2884	12	4	returns constant	909	engine	high	file 909: reads its variable 0079AC60			
@@ -10421,11 +10421,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00351C7C	2188	136		922	graphics-engine	high	class 0079B8E8: vtable			
 00352508	3136	156		922	graphics-engine	high	file 922: between 00351C7C and 00353B58			
 00353148	400			922	graphics-engine	high	file 922: between 00351C7C and 00353B58			
-003532D8	88			922	graphics-engine	high	file 922: between 00351C7C and 00353B58	src/game/world/animation_component.h CAnimationComponent	actions, actions_real	
+003532D8	88			922	graphics-engine	high	file 922: between 00351C7C and 00353B58	src/game/world/animation_component.h CAnimationComponent	actions, actions_real, model_component, model_component_real	
 00353330	1992			922	graphics-engine	high	file 922: between 00351C7C and 00353B58			
 00353AF8	96	4		922	graphics-engine	high	file 922: between 00351C7C and 00353B58	src/game/world/animation_component.cpp CAnimationComponent::play_named		
 00353B58	204	4		922	graphics-engine	high	file 922: reads its variable 0075F28C	src/game/world/animation_component.cpp CAnimationComponent::keep_motion	actions, actions_real	
-00353C24	88			922	graphics-engine	high	file 922: between 00353B58 and 00353C7C	src/game/world/animation_component.h CAnimationComponent	actions, actions_real	
+00353C24	88			922	graphics-engine	high	file 922: between 00353B58 and 00353C7C	src/game/world/animation_component.h CAnimationComponent	actions, actions_real, model_component, model_component_real	
 00353C7C	464	32		922	graphics-engine	high	file 922: reads its variable 0079B908			
 00353E4C	540	32		922	graphics-engine	high	file 922: reads its variable 0079B908			
 00354068	132			922	graphics-engine	high	file 922: between 00353E4C and 0035410C			
@@ -20291,7 +20291,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E3B70	32				samus	weak	related code 1.00, strength 1.0: callees			
 005E3B90	28	4			unknown	none	no evidence			
 005E3BAC	44				unknown	none	no evidence			
-005E3BD8	112				unknown	none	no evidence			
+005E3BD8	112				unknown	none	no evidence	src/game/graphics/animation_nodes.cpp tell	actions, actions_real	
 005E3C48	24				unknown	none	no evidence			
 005E3C60	4				unknown	none	no evidence			
 005E3C64	12				unknown	none	no evidence			

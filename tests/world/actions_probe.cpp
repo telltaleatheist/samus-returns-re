@@ -18,6 +18,7 @@
 #include "game/graphics/animation_tree_file.h"
 #include "game/graphics/drawer.h"
 #include "game/graphics/model_in_pass.h"
+#include "game/graphics/model_motion.h"
 #include "game/graphics/shader_list.h"
 #include "game/resource/graphics_resource.h"
 #include "game/resource/resource_manager.h"
@@ -62,7 +63,32 @@ struct ModelPart : CComponent {
     DrawnModel thing;
 };
 
+// Writes down what it is told, and does something about it once if it was planned.
+struct Listener : ActionListener {
+    CAnimationComponent* part = nullptr;
+    int32_t starts_at = kNever, waits_at = kNever;
+    std::string action;
+    float seconds = 0;
+    static constexpr int32_t kNever = 1 << 20;
+
+    void happened(int16_t kind, NamedValues* arguments, CAnimatedNode& node) override {
+        std::printf("heard %d %s", kind, node.m_part->name.c_str());
+        if (!arguments) std::printf(" -");
+        else
+            for (const NamedValues::Entry& entry : arguments->entries()) std::printf(" %08x", entry.id);
+        std::puts("");
+        if (kind == waits_at) {
+            waits_at = kNever;
+            node.m_playing.m04 = seconds;
+        } else if (kind == starts_at) {
+            starts_at = kNever;
+            part->play(StringId(action.c_str()));
+        }
+    }
+};
+
 struct World {
+    Listener listener;
     std::unique_ptr<AnimationTreeFiles> trees;
     std::unique_ptr<SharedAnimations> animations;
     std::unique_ptr<ActorClasses> actors;
@@ -72,6 +98,7 @@ struct World {
 
     ~World() {
         delete std::exchange(part.m_tree, nullptr);
+        if (model.thing.m_motion && model.thing.m_motion->m_player) std::puts("the model keeps the player of a tree that is gone");
         entity.ways = {};
         entity.actor_class = nullptr;
         actors.reset();   // its actions give their animations back
@@ -170,6 +197,8 @@ int main() {
             entity.ways[static_cast<size_t>(Way::kAnimation)] = &world->part;
             world->part.entity = world->model.entity = &entity;
             world->part.start();
+            world->listener.part = &world->part;
+            world->part.m_listener = &world->listener;
             world->part.m_tree = world->trees->make(StringId(more.c_str())).release();
             world->part.m_tree->belong_to(entity);
             show(*world);
@@ -188,6 +217,16 @@ int main() {
             std::printf("started %d\n", started);
         } else if (what == "advance") {
             part.step(number());
+        } else if (what == "plan") {
+            Listener& to = world->listener;
+            to.starts_at = whole();
+            words >> to.action;
+            to.waits_at = whole();
+            to.seconds = number();
+        } else if (what == "goes_on") {
+            for (CAnimatedNode* const node : tree.m_animated) node->m_playing.m04 = 0;
+        } else if (what == "told") {
+            tree.m100 = static_cast<uint32_t>(whole());
         } else if (what == "backward") {
             part.m_back = whole() != 0;
         } else if (what == "default") {

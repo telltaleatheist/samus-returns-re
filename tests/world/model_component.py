@@ -5,9 +5,9 @@ between. After each command its fields, the pass that the model is in, the thing
 uses are compared bit by bit. With "real": some of the player's own models. Run by the test ledger, which sets MSR_PROGRAM.
 
 Written here in place of the original: the passes' lists of what stands in them (0x175A7C, 0x173FF0, 0x1554D8), the time (0x19E1E8), the random numbers
-(0x103580), and what is moved by name (0x1D58C0), which is nothing. Left empty, so what the original does with it isn't seen here: the entity's animation
-part (+0x15C, which can ask for joints at once: 0x3532D8, and hidden ones too: 0x353C24), its grab part (+0x184, 0x5A991C) and its interpolation part
-(+0x168); its action, and its script; joints that scripts pull; and what hangs on the model (its +0xF8) or what that hangs on (+0xF4)."""
+(0x103580), and what is moved by name (0x1D58C0), which is nothing. The entity's animation part (+0x15C) has a tree of one node, for the
+flags of its action (0x3532D8, 0x353C24). Left empty, so what the original does with it isn't seen here: its grab part (+0x184, 0x5A991C) and its
+interpolation part (+0x168); its action, and its script; joints that scripts pull; and what hangs on the model (its +0xF8) or what that hangs on (+0xF4)."""
 from pathlib import Path
 import struct
 import sys
@@ -126,6 +126,17 @@ def matrix(*numbers):
     put(at["entity"] + 0xBC, 4)
 
 
+def action(flags):
+    """The entity plays an action with these flags; below 0: none."""
+    animation, tree, nodes, node, action = (zeros(size) for size in (0x140, 0x14C, 4, 0xA0, 0xF8))
+    put(action + 0x1C, max(flags, 0))
+    put(node + 0x84, action if flags >= 0 else 0)
+    put(nodes, node)
+    put(tree + 0xB4, nodes, 1, 1)
+    put(animation + 0x30, tree)
+    put(at["entity"] + 0x15C, animation)
+
+
 def step(seconds):
     put(STEPS, word(STEPS) + 1)
     with_float(seconds, 0x3AAE4C, at["part"])
@@ -187,7 +198,7 @@ files.COMMANDS.update({
     "put": lambda *to: call(0x1D73E0, at["entity"], vector(to), 0), "face": lambda *to: call(0x1D7200, at["entity"], vector(to)),
     "going": lambda is_going: put(at["entity"] + 0xE4, is_going), "fusion": lambda on: uc.mem_write(at["game"] + 0x1859, bytes([on])),
     "around": lambda on: uc.mem_write(at["part"] + 0x6C, bytes([on])), "group": lambda waits: uc.mem_write(at["entity"] + 0x120, bytes([waits])),
-    "cutscene": lambda on: uc.mem_write(word(scene_models.DRAWER) + 0xCEB0, bytes([on])),
+    "action": action, "cutscene": lambda on: uc.mem_write(word(scene_models.DRAWER) + 0xCEB0, bytes([on])),
     "shake": lambda seconds, most: (uc.reg_write(animations.arm.UC_ARM_REG_S1, bits(most)), with_float(seconds, 0x3A8388, at["part"]))})
 files.show = show
 
@@ -250,6 +261,7 @@ def run_of(rng, one, two, animation, parts):
         lambda: ("matrix", *words_of(*(rng.uniform(-2, 2) for _ in range(16)))),
         *[lambda: ("step", rng.choice((third, third, 0.0, 0.07)))] * 6, *[lambda: ("scene", rng.choice((third, 0.0)))] * 5,
         lambda: ("turn", rng.randrange(2)), lambda: ("turn", 1), lambda: ("seen", rng.randrange(2)), lambda: ("around", rng.randrange(2)), lambda: ("cutscene", rng.randrange(2)),
+        *[lambda: ("action", rng.choice((-1, 0x20, 0xA0, 0x80, 0xFF5F, 0)))] * 2,
         *[lambda: ("shake", rng.choice((0.35, 0.05, 1.0)), rng.uniform(0, 30))] * 2,
         lambda: ("ask", "SetVisible", 1, rng.choice(("00", "01"))), lambda: ("ask", "SetShadowsFlags", 1, "0100"),
         lambda: ("ask", "SetCullingSphere", rng.choice((0, 1, 1, 1)), floats(rng.choice((-1.0, 0.0, 900.0, 0.5)), *(rng.uniform(-9, 9) for _ in range(3)))),

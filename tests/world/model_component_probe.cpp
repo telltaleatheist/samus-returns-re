@@ -1,4 +1,5 @@
 // Our side of tests/world/model_component.py. stdin: a command to a line; stdout: what an entity's model part and its model are then.
+#include <algorithm>
 #include <bit>
 #include <cstdio>
 #include <cstdlib>
@@ -14,6 +15,8 @@
 #include "game/engine/game_clock.h"
 #include "game/engine/game_object.h"
 #include "game/file/pack_manager.h"
+#include "game/graphics/animation_tree.h"
+#include "game/graphics/animation_tree_file.h"
 #include "game/graphics/frame_drawing.h"
 #include "game/graphics/held_model.h"
 #include "game/graphics/model_object.h"
@@ -22,7 +25,9 @@
 #include "game/reflection/class_table.h"
 #include "game/resource/graphics_resource.h"
 #include "game/resource/resource_manager.h"
+#include "game/world/actor_actions.h"
 #include "game/world/actor_class_parts.h"
+#include "game/world/animation_component.h"
 #include "game/world/entity.h"
 #include "game/world/model_component.h"
 
@@ -47,6 +52,10 @@ void say(const void* from, size_t bytes) {
 
 struct There {
     CEntity entity;
+    AnimationTreeFile file{StringId("")};
+    Action action{1};
+    CSkeletalAnimationNode node;
+    CAnimationComponent animation;
     CCharClassModelUpdaterComponent settings;
     std::unique_ptr<CModelUpdaterComponent> part;
 };
@@ -200,6 +209,15 @@ int main() {
             g_game->m_fusion = number() != 0;
         } else if (what == "around") {
             part->m_turned_around = number() != 0;
+        } else if (what == "action") {
+            const auto flags = int32_t(number());
+            there->action.flags = uint32_t(std::max(flags, 0));
+            there->node.m_playing.m28 = flags < 0 ? nullptr : &there->action;
+            if (!there->animation.m_tree) {
+                there->animation.m_tree = new AnimationTree(there->file);
+                there->animation.m_tree->m_animated.push_back(&there->node);
+                there->entity.ways[size_t(Way::kAnimation)] = &there->animation;
+            }
         } else if (what == "cutscene") {
             g_drawer->m_in_cutscene = number() != 0;
         } else if (what == "group") {

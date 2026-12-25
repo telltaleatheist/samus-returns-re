@@ -14,6 +14,7 @@
 #include "game/reflection/declare.h"
 #include "game/resource/resource_manager.h"
 #include "game/world/actor_class_parts.h"
+#include "game/world/animation_component.h"
 #include "game/world/entity.h"
 
 namespace msr::game {
@@ -114,7 +115,7 @@ void CModelUpdaterComponent::pre_begin_play() {
     m_angle_offset = its.angle_offset;
 }
 
-// Left out: what its entity's action, grapple and interpolation parts have to say, and a model that hangs on another. docs/entities.md, "The model".
+// Left out: what its entity's grapple and interpolation parts have to say, what an action calls, and a model that hangs on another. docs/entities.md, "The model".
 void CModelUpdaterComponent::step(float delta) {
     CComponent::step(delta);
     if (!m_held) return;
@@ -134,7 +135,8 @@ void CModelUpdaterComponent::step(float delta) {
     const auto moved = [](const Vector3& a, const Vector3& b) { return Vector3{canonical(a.x + b.x), canonical(a.y + b.y), canonical(a.z + b.z)}; };
     m_held->set_place(moved(at, m_place_offset));
     m_held->set_angles(moved(angles, m_angle_offset));
-    if (m_steps_at_once || g_drawer->m_in_cutscene) m_held->m_object.step_at_once(delta, false);
+    const CAnimationComponent* const its = animation_of(*entity);
+    if (m_steps_at_once || g_drawer->m_in_cutscene || (its && its->steps_joints_at_once())) m_held->m_object.step_at_once(delta, its && its->steps_hidden());
     m_in_view = !m_held->m_object.m_unseen;
     if (m_in_view) m_seen_at = g_clock->seconds_since_start();
 }

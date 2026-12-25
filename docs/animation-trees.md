@@ -134,8 +134,18 @@ It has the tree (+0x30) and starts actions by name.
 
 ## Not ported yet
 
-- **Who hears of an action's events and notes.** The part's +0xB0 is the entity's callbacks part (0x357854), which hands many of them to 0x351C7C. Ours has a place for it (`ActionListener`), with nobody there; that
-  events are told as in the original isn't compared yet.
+- **Who hears of an action's events and notes.** The part's +0xB0 is the entity's callbacks part (0x357854), which hands many of them to 0x351C7C. Ours has a place for it (`ActionListener`), with nobody there yet.
+  It goes by the event's kind, a number, through a table of 249 at 0x357878. In the cartridge's actor files (400, 6 of which weren't read to their end; 1,962 actions) there are 8,320 events and 489 notes. The most frequent:
+
+  | kind | events and notes | files | where it goes |
+  |---|---|---|---|
+  | 0 | 4,487 | 181 | 0x358150, code of its own that reads numbers from its arguments; what it does: not checked |
+  | 128, 130, 114 | 661, 487, 426 | 83, 72, 77 | handed on to the entity's effects part (+0x194), its vtable +0x74 |
+  | 163, 162, 78, 77, 224 | 494, 199, 107, 135, 108 | 33, 26, 11, 17, 19 | handed on to the model part (+0x160), its vtable +0x74 |
+  | 45 | 420 | 65 | 0x358504, like kind 0 |
+  | 55 | 227 | 51 | 0x35875C, not read |
+
+  These eleven kinds are 7,751 of the 8,809.
 - **Which of its animations Samus takes** by where Samus aims and whether the gun fires (0x3BA7A8). Ours takes "Default", as the original does for someone without a gun or for an action with one animation.
 - Those who ask to be told that an action ended (0x353330), the part's conditions (0x352508), bringing the model up to date at once (flag 0x400, 0x1D42CC), and a model's own player when its file names no tree (0x1B9328).
 
@@ -149,7 +159,8 @@ It has the tree (+0x30) and starts actions by name.
 - `tree_steps_real`: the same with each of the 6 trees and real animations, on the model with most of the joints that the tree names. The model isn't always that of a creature that uses the tree: which one does isn't
   looked up. Samus's tree has all 9 of its joints there, with different animations for the legs and the rest.
 - `actions`: drawn actor files on drawn trees and models. Actions are started by name with drawn flags, stepped, taken back, changed by place, share and default; after each command every node's clock, the part, the tree, the
-  tags and the way of the root are compared bit by bit. The files have no events. An action's animation is found by the test in both, since the reading of the files is `actor_files`' part.
+  tags and the way of the root are compared bit by bit. The actions have events and notes: what is told, in which order and by which node is compared too, and whoever hears of it
+  sometimes starts another action from inside or makes the node wait. An action's animation is found by the test in both, since the reading of the files is `actor_files`' part.
 - `actions_real`: the same with the actions of 127 of the player's actor files, all those whose tree has a model that fits it in `tree_steps_real`; of 400 files 286 have actions. The lengths, calls and names are theirs, the
   animations aren't.
 - Not compared, only read: the part's calls by name ("SetAction", "LoadAnimTree" and the others), its start in play (0x351470) and 0x3515D8.
