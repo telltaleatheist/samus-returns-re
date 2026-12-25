@@ -169,14 +169,15 @@ class RealDump(Program):
         self.assertIn("Game.SetLoadingScreen", err)
 
     def test_a_made_up_button_reaches_the_main_menu(self):
-        SOUND, EMPTY_FILE = "0x16C948", "0x4D9A90"   # what a new game's screen begins with, which isn't there yet
-        for press, state, sounds in (("40:a,70:a", 13, 1),                                            # A on an empty file goes nowhere
+        SOUND, STORY = "0x16C948", "0x4C91B8"   # what the story's text begins with, which isn't there yet
+        for press, state, sounds in (("40:a,70:a,100:a", 14, 2),                                      # A on an empty file, and on Play
+                                     ("40:a,55:touch=160x120,65:touch=160x120,95:b", 13, 4),          # to the new file's screen, and back
                                      ("40:a,70:down,90:b", 12, 3),                                    # to the files, another one, and back
                                      ("20:b,40:a,70:touch=160x120,90:touch=20x225", 12, 3)):          # and by touch
             code, out, err = self.run_program("--dump", os.environ["MSR_DUMP"], "--frames", "120", "--press", press)
             self.assertEqual(code, 0, err)
             self.assertIn(f"in state {state}", out)
-            self.assertEqual((err.count(SOUND), err.count(EMPTY_FILE)), (sounds, int(state == 13)), err)
+            self.assertEqual((err.count(SOUND), err.count(STORY)), (sounds, int(state == 14)), err)
         code, out, err = self.run_program("--dump", os.environ["MSR_DUMP"], "--frames", "60", "--press", "40:b,45:up,50:touch=160x120")
         self.assertEqual(code, 0, err)
         self.only_the_loading_screen(err)   # the title has nothing for these

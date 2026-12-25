@@ -25,6 +25,7 @@
 #include "game/menus/display_container.h"
 #include "game/menus/label.h"
 #include "game/menus/main_menu.h"
+#include "game/menus/main_menu_calls.h"
 #include "game/menus/menu_calls.h"
 #include "game/menus/menu_manager.h"
 #include "game/menus/menu_parts.h"
@@ -199,8 +200,8 @@ void show_parts(const CLowerScreenMenu& m) {
     }
     for (const BigMenuButton& b : m.m_big_buttons) {
         std::printf("big %d %s %s %s", b.m_badge_is_on, called(b.m_base), called(b.m_badge), called(b.m_label));
-        for (const float x : {b.m0C.x, b.m0C.y, b.m14}) show(x);
-        for (const Color& color : b.m18) show(color);
+        for (const float x : {b.m_badge_at.x, b.m_badge_at.y, b.m_fading}) show(x);
+        for (const Color& color : b.m_from) show(color);
         for (int i = 0; i < 10; ++i) show(b.m_colors[i]);
         std::printf(" %s %s\n", b.m_selected_picture, b.m_normal_picture);
     }
@@ -268,7 +269,7 @@ void show_kept(CLowerScreenMenu& m) {
                             f(m.mF90), m.m_message, m.mFA4, m.mFA8, f(m.m_reader_seconds), m.mFC4, f(m.mFC8), f(m.m_animation_seconds)})
         std::printf(" %x", unsigned(x));
     std::printf(" ");
-    for (const bool x : {m.m_is_changing, m.m145, m.m_is_leaving, m.m155, m.m157, m.m158, m.m159, m.m_state_flag, m.mF80, m.mF9D, m.mFAC, m.mFAD, m.mFAE,
+    for (const bool x : {m.m_is_changing, m.m145, m.m_is_leaving, m.m155, m.m157, m.m158, m.m159, m.m_state_flag, m.mF80, m.m_begins_new_game, m.mF9D, m.mFAC, m.mFAD, m.mFAE,
                          m.m_reader_starts, m.m_reader_ends, m.m_reader_stops, m.m_is_program_start, m.mFC1, m.mFC2})
         std::printf("%d", x);
     for (const CDisplayObject* const part : {static_cast<CDisplayObject*>(m.m_middle.get()), static_cast<CDisplayObject*>(m.m_label.get()),
@@ -325,14 +326,47 @@ void put_screen(CLowerScreenMenu& m, const std::vector<std::string>& part) {
     }
 }
 
+void show_placed(const CDisplayObject* w) {
+    const Placement& own = w->m_own;
+    std::printf("%s %d %d %d", called(w), own.m_enabled, int(own.m_across), int(own.m_down));
+    for (const float x : {own.m_position.x, own.m_position.y, own.m_size.x, own.m_size.y}) show(x);
+    show(own.m_color);
+    std::printf("\n");
+}
+
+// See to_big() and big_shown() in menu_scripts.py.
+void put_big_button(CLowerScreenMenu& m, const std::vector<std::string>& part) {
+    const auto whole = [&](size_t i) { return std::stoi(part[i]); };
+    m.m_state = whole(1);
+    for (size_t i = 0; i < 4; ++i) {
+        BigMenuButton& button = m.m_big_buttons[i];
+        button.m_fading = std::stof(part[9]);
+        for (size_t n = 0; n < 2; ++n) button.m_from[n] = {0.0625f * float(4 * n + i), 0.0625f * float(4 * n + i + 1), 0.0625f * float(4 * n + i + 2), 0.0625f * float(4 * n + i + 3)};
+        button.m_base->m_own.m_enabled = whole(10) >> i & 1;
+        if (button.m_badge) button.m_badge->m_own.m_enabled = whole(11) >> i & 1;
+    }
+    m.m_chosen_big_button = whole(2) >= 0 ? &m.m_big_buttons[size_t(whole(2))] : nullptr;
+    m.m_state_seconds = std::stof(part[7]), m.m_state_flag = whole(8) != 0;
+    m.go_to_big_button(m.m_big_buttons[size_t(whole(3))], whole(4) != 0, whole(5) != 0, whole(6) != 0);
+}
+
+void show_big_buttons(CLowerScreenMenu& m) {
+    for (const CDisplayObject* const part : std::initializer_list<const CDisplayObject*>{
+             m.m_slot_label.get(), m.m_buttons.get(), m.m_highlight_top.get(), m.m_highlight_bottom.get(), m.m_slot.get(), m.m_slot_number.get(),
+             m.m_slot_new_game.get(), m.m_huge_middle.get(), m.m_huge_bottom.get(), m.m_samus_icon.get()})
+        show_placed(part);
+    for (const BigMenuButton& b : m.m_big_buttons) {
+        std::printf("big");
+        show(b.m_fading);
+        for (const Color& color : b.m_from) show(color);
+        std::printf(" '%s'\n", b.m_base->m_picture_name.c_str());
+        for (const CDisplayObject* const part : std::initializer_list<const CDisplayObject*>{b.m_base, b.m_badge, b.m_label})
+            if (part) show_placed(part);
+    }
+}
+
 void show_screen(CLowerScreenMenu& m) {
-    const auto one = [](const CDisplayObject* w) {
-        const Placement& own = w->m_own;
-        std::printf("%s %d %d %d", called(w), own.m_enabled, int(own.m_across), int(own.m_down));
-        for (const float x : {own.m_position.x, own.m_position.y, own.m_size.x, own.m_size.y}) show(x);
-        show(own.m_color);
-        std::printf("\n");
-    };
+    const auto& one = show_placed;
     const auto all = [&](const auto&... part) { (one(part.get()), ...); };
     all(m.m_top, m.m_bottom, m.m_middle, m.m_buttons, m.m_top_fade, m.m_top_left, m.m_top_right, m.m_highlight_top, m.m_highlight_bottom, m.m_samus_icon);
     for (const auto which : kScreenButtons) {
@@ -407,6 +441,7 @@ int main() {
     crt::set_game_float_mode();
     build_classes();
     lua::hooks.print = [](const char* text) { std::printf("%s", text); };
+    on_menu_call = [](uint32_t function, const std::string& with) { std::printf("call %x %s\n", function, with.c_str()); };
     script::on_report = [](const script::Report& report) {
         if (report.kind == script::Report::kLoadFailed && !report.detail.empty())
             std::printf("load error: %s\n", report.detail.c_str());
@@ -521,7 +556,17 @@ int main() {
             menu.step_lines(part[4] == "1", part[5] == "1", slot >= 0 ? &menu.m_slots[uint32_t(slot)] : nullptr);
         } else if (what == "plain") {
             auto& states = static_cast<CLowerScreenMenu*>(mode->m_menu.get())->m_states;
-            for (uint32_t i = 14; i < 50; ++i) states[i].m_enter = 0x4AC264, states[i].m_leave = 0x4A8F64;
+            for (uint32_t i = part[1].empty() ? 14 : uint32_t(std::stoi(part[1])); i < 50; ++i) {
+                states[i].m_enter = 0x4AC264, states[i].m_leave = 0x4A8F64, states[i].m_step = 0x4AD018;
+                states[i].m_change_a = 0x4C76E0, states[i].m_change_b = 0x4C8990;
+            }
+        } else if (what == "to_big") {
+            put_big_button(*static_cast<CLowerScreenMenu*>(mode->m_menu.get()), part);
+        } else if (what == "step_big") {
+            auto& menu = *static_cast<CLowerScreenMenu*>(mode->m_menu.get());
+            for (BigMenuButton& button : menu.m_big_buttons) menu.step_big_button(button, std::stof(part[1]));
+        } else if (what == "big_shown") {
+            show_big_buttons(*static_cast<CLowerScreenMenu*>(mode->m_menu.get()));
         } else if (what == "screen") {
             put_screen(*static_cast<CLowerScreenMenu*>(mode->m_menu.get()), part);
         } else if (what == "shown") {

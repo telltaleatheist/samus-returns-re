@@ -45,6 +45,14 @@ CLowerScreenMenu::Function CLowerScreenMenu::find_function(MenuFunction function
         case 0x4CB9E0: return [](Menu& m, float) { m.accept_file(); };
         case 0x4D6730: return [](Menu& m, float seconds) { m.change_file_screen_and_title(seconds); };
         case 0x4D3AEC: return [](Menu& m, float seconds) { m.change_file_screen(seconds); };
+        case 0x4D9A90: return [](Menu& m, float) { m.enter_new_file(); };
+        case 0x4D662C: return [](Menu& m, float) { m.leave_new_file(); };
+        case 0x4DD144: return [](Menu& m, float seconds) { m.step_big_button_screen(seconds); };
+        case 0x4E0994: return [](Menu& m, float seconds) { m.open_new_file(seconds); };
+        case 0x4DFF3C: return [](Menu& m, float seconds) { m.change_new_file_and_story(seconds); };
+        case 0x4DD4F4: return [](Menu& m, float) { m.leave_new_file_for_files(); };
+        case 0x4E30A8: return [](Menu& m, float) { m.accept_new_file(); };
+        case 0x4E30C8: return [](Menu& m, float) { m.press_play(); };
         default: return nullptr;
     }
 }

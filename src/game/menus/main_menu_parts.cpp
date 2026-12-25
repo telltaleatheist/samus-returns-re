@@ -245,7 +245,7 @@ void CLowerScreenMenu::find_middle() {
         if (buttons && badge) buttons->add(*badge);
         CLabel* const label = part_of<CLabel>(buttons, "ButtonMenuBig" + number + "Label");
         CSprite* const base = part_of<CSprite>(buttons, "ButtonMenuBig" + number + "Base");
-        button = {.m_base = base, .m_badge = badge, .m_label = label, .m0C = {0.540625f, 0.025f}, .m_colors = kBigButton};
+        button = {.m_base = base, .m_badge = badge, .m_label = label, .m_badge_at = {0.540625f, 0.025f}, .m_colors = kBigButton};
         if (base) base->set_focusable(true);
         // FIX (A): the original switches it off only if a byte of the record isn't 0 that it never set.
         if (badge) badge->set_enabled(false);

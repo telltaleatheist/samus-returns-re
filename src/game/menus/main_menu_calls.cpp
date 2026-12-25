@@ -6,6 +6,14 @@
 
 namespace msr::game {
 
+namespace {
+
+void note(uint32_t function, const std::string& with) {
+    if (on_menu_call) on_menu_call(function, with);
+}
+
+}  // namespace
+
 void report_menu_call(uint32_t function, const std::string& with) {
     char address[16];
     std::snprintf(address, sizeof address, "0x%06X", unsigned(function));
@@ -14,11 +22,17 @@ void report_menu_call(uint32_t function, const std::string& with) {
 
 void play_menu_sound(const char* file) { report_menu_call(0x16C948, file); }
 void fill_gallery_numbers(CLowerScreenMenu&) {}
-void choose_menu_music(bool, bool) {}
-void show_menu_from_outside() {}
-void go_into_menu() {}
-void animate_model(const char*, const StringId&) {}
-void switch_model(const char*, bool) {}
+void choose_menu_music(bool on, bool at_title) { note(0x4C1570, std::to_string(on) + " " + std::to_string(at_title) + " 1"); }
+void play_menu_tune(const char* name) { note(0x1B5CB0, name); }
+
+void play_menu_camera(const MenuCamera& camera) {
+    char numbers[64];
+    std::snprintf(numbers, sizeof numbers, " %g %g %d %d ", camera.into_factor, camera.into_seconds, camera.loops, camera.at_once);
+    note(0x4C5C04, camera.file + std::string(numbers) + camera.at_end);
+}
+
+void animate_model(const char* entity, const StringId& animation) { note(0x1E1FF8, entity + std::string(" ") + animation.c_str()); }
+void switch_model(const char* entity, bool on) { note(0x1B9B64, entity + std::string(" ") + std::to_string(on)); }
 bool reader_rests() { return true; }
 void step_reader(float) {}
 void stop_reader() {}

@@ -172,9 +172,11 @@ add_library(msr_game STATIC
   src/game/menus/menu_calls.cpp
   src/game/menus/binding.cpp
   src/game/menus/main_menu.cpp
+  src/game/menus/main_menu_big_buttons.cpp
   src/game/menus/main_menu_calls.cpp
   src/game/menus/gallery_quarter.cpp
   src/game/menus/main_menu_input.cpp
+  src/game/menus/main_menu_new_game.cpp
   src/game/menus/main_menu_parts.cpp
   src/game/menus/main_menu_states.cpp
   src/game/menus/main_menu_step.cpp

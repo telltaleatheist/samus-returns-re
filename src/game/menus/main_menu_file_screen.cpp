@@ -1,6 +1,5 @@
 // The main menu's state 13: the screen with the three files. docs/menus.md, "The file screen".
 #include <cfloat>
-#include <cmath>
 
 #include "crt/arm_float.h"
 #include "crt/random.h"
@@ -19,8 +18,6 @@ namespace msr::game {
 namespace {
 
 constexpr float kChangeSeconds = 0.25f;
-constexpr float kSlotAcross = 0.109375f;
-constexpr float kSlotDown[3] = {-0.004166f, 0.245833f, 0.495833f};
 
 // What a file's button wears: its base, its numbers and texts, and the two marks of a completed game.
 struct SlotLook {
@@ -80,29 +77,7 @@ void wear_at_once(FileSlot& slot, bool chosen) {
     wear(slot, chosen ? looks.on : looks.off);
 }
 
-// @ 0x004C83B4
-void enable(bool enabled, const BigMenuButton& button) {
-    if (button.m_base) button.m_base->set_enabled(enabled);
-    if (button.m_label) button.m_label->set_enabled(enabled);
-    if (button.m_badge) button.m_badge->set_enabled(button.m_base && button.m_base->m_own.m_enabled && button.m_badge_is_on);
-}
-
-void enable(bool enabled, const MenuButton& button) {
-    for (CDisplayObject* const part : {button.m_base, button.m_icon, button.m_icon_b})
-        if (part) part->set_enabled(enabled);
-}
-
-void place(CDisplayObject* part, const Vector2& at, Edge across = Edge::kOrigin, Edge down = Edge::kOrigin) {
-    if (part) part->set_position(at, across, down);
-}
-
 void place_slot(const FileSlot& slot, uint32_t number, float across) { place(slot.m_container, {across, kSlotDown[number]}, Edge::kNear, Edge::kNear); }
-
-// Once a change is over its time runs on below 0, and what is chosen comes and goes once a second: 1 to 0 and back.
-float pulse(float seconds) {
-    const float t = seconds * -2.0f, whole = std::floor(t);
-    return crt::to_s32(whole) & 1 ? t - whole : 1.0f - t + whole;
-}
 
 }  // namespace
 
@@ -319,7 +294,7 @@ void CLowerScreenMenu::enter_file_screen() {
             else set_alpha(slot.m_container, m_state_before == 37 ? 1.0f : 0.0f);
         }
         choose_menu_music(true, false);
-        show_menu_from_outside();
+        play_menu_camera(kOutsideCamera);
         if (m_state_before == 22) {
             m_copy.turn_on(true);
             m_erase.turn_on(true);

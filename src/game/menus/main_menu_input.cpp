@@ -126,7 +126,7 @@ void CLowerScreenMenu::go_along(bool down) {
             for (uint32_t n = 1; n < 4; ++n) {
                 const uint32_t to = (i + (down ? n : 4 - n)) % 4;
                 const CSprite* const base = m_big_buttons[to].m_base;
-                if (base && base->m_own.m_enabled) return report_menu_call(0x4C41B8, std::to_string(to) + " 0" + way);
+                if (base && base->m_own.m_enabled) return go_to_big_button(m_big_buttons[to], false, false, down);
             }
             return;
         }
@@ -145,7 +145,7 @@ void CLowerScreenMenu::go_along(bool down) {
 void CLowerScreenMenu::touch_big_button(uint32_t number) {
     if (keeps(kKeptBigButton + int32_t(number))) return;
     if (m_chosen_big_button == &m_big_buttons[number]) return call_function(m_states[uint32_t(m_state)].m_row[number], 0);
-    report_menu_call(0x4C41B8, std::to_string(number) + " 0 0 1");
+    go_to_big_button(m_big_buttons[number], false, false, true);
 }
 
 // The first touch of a file has it chosen, the second accepts it, as A does. In state 37 it is the one to copy onto.
@@ -171,7 +171,7 @@ void CLowerScreenMenu::touch_slot(const CTypedObject* touched) {
         go_to_slot(*slot, true, false);
         play_menu_sound(kOpenSound);
         choose_menu_music(false, false);
-        go_into_menu();
+        play_menu_camera(kEnterCamera);
         animate_model("LE_Baby", StringId("relaxout"));   // of 0x00755A98, 0x00755AA4
         switch_model("LE_Baby", slot->m_file->m_is_completed);
         m_animation_seconds = FLT_MAX;

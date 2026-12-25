@@ -55,9 +55,9 @@ struct BigMenuButton {
     CSprite* m_base = nullptr;            // +0x00
     CSprite* m_badge = nullptr;           // +0x04
     CLabel* m_label = nullptr;            // +0x08
-    Vector2 m0C{0, 0};                    // +0x0C
-    float m14 = -1;                       // +0x14
-    Color m18[2];                         // +0x18
+    Vector2 m_badge_at{0, 0};             // +0x0C, from the corner of its base
+    float m_fading = -1;                  // +0x14, from 1 to 0 once another was chosen
+    Color m_from[2];                      // +0x18, its base's and texts' colors as its look began to change
     const Color* m_colors = nullptr;      // +0x38, ten; the original has a pointer for each
     const char* m_selected_picture = "Button_Selected";   // +0x60, @ 0x00795E14
     const char* m_normal_picture = "Button_Normal";       // +0x64, @ 0x00795E28
@@ -216,6 +216,10 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     void go_to_slot(FileSlot& slot, bool accepted, bool down);
     // By how wide the upper screen's title is. @ 0x004E1D30, which first asks the title
     void place_top_corners(float width);
+    // Has another large button chosen: at once, or by a change; or accepts one, which flashes. @ 0x004C41B8
+    void go_to_big_button(BigMenuButton& button, bool at_once, bool accepted, bool down);
+    // How that one glows, or one that no longer is chosen changes back. @ 0x004D74F4
+    void step_big_button(BigMenuButton& button, float seconds);
     // The two lines around the large button that is chosen, or around a file: that one, or the chosen one. @ 0x004DA958
     void step_lines(bool around_big_button, bool with_icon, const FileSlot* slot);
 
@@ -343,6 +347,7 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     int32_t mF88 = 0;                                          // +0xF88
     float mF8C = 0;                                            // +0xF8C
     float mF90 = 0;                                            // +0xF90
+    bool m_begins_new_game = false;                            // +0xF9C, Play was pressed on an empty file
     bool mF9D = false;                                         // +0xF9D
     int32_t m_message = 0;                                     // +0xFA0, the one of m_messages that state 29 shows
     int32_t mFA4 = 0;                                          // +0xFA4
@@ -430,6 +435,17 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     void accept_file();
     void change_file_screen_and_title(float seconds);
     void change_file_screen(float seconds);
+    // In main_menu_big_buttons.cpp.
+    void choose_big_button(BigMenuButton& button, bool at_once, bool accepted);   // @ 0x004D6F38
+    void step_big_button_screen(float seconds);
+    // The states 14 and 35, in main_menu_new_game.cpp.
+    void enter_new_file();
+    void leave_new_file();
+    void open_new_file(float seconds);
+    void change_new_file_and_story(float seconds);
+    void leave_new_file_for_files();
+    void accept_new_file();
+    void press_play();
     void choose_slot(FileSlot& slot);                     // at once. @ 0x004B24CC
     void step_slot(FileSlot& slot, float seconds);        // @ 0x004AA7FC
     void place_lines(const CDisplayObject& around, const Vector2& from_top, float apart, bool with_icon);

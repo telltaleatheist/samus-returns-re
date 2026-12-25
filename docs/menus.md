@@ -720,7 +720,7 @@ moves, and which file or button is chosen is the menu's own business (+0xF50, +0
 | L, R | 0x4E41D4, 0x4E42A8 | 3, 4 | in state 28 one of the amiibo's two texts of help, state 29 |
 | right, left | 0x4D17F0, 0x4CBF0C, also touched | 5, 6 | in states 30 to 33 the gallery's next or last picture (not ported) |
 | up, down | 0x4C7E44, 0x4CB688 | 7, 8 | in the 12 states with the large buttons the next one that is there; in state 13 the next file (0x4AA400); in state 37 the next file that isn't the one copied. All go around the end |
-| a large button | 0x4CB2F4, 0x4CB39C, 0x4CB448, 0x4CB4F4 | 9 to 12 | chosen by the first touch; the state's own function for that row by the second |
+| a large button | 0x4CB2F4, 0x4CB39C, 0x4CB448, 0x4CB4F4 | 9 to 12 | chosen by the first touch (0x4C41B8); the state's own function for that row by the second |
 | a file | 0x4CBA04 | 13 to 15 | in state 13 chosen by the first touch, accepted by the second, as by A (0x4CB9E0). In state 37 the first (0x4CE6EC) isn't ported |
 | copy, erase | 0x4CB5A0, 0x4D1708 | 16, 17 | in state 18, on to state 36 or 22 |
 | the text's arrows | 0x4AF668, 0x4C1004 | 18, 19 | in state 28 (0x4C20A0, 0x4C81B0, not ported) |
@@ -762,7 +762,7 @@ another file is chosen (0x4AA400), one is accepted (0x4CB9E0, 0x4CBA04), and B l
 - **When another file is chosen,** the lines go in an eighth of a second and come at the new one in another, while both files' colors change over a quarter. An accepted file flashes: in a tenth of a second
   to the brightest look, in another down again, then to its faintest. The lines start from
   where they are, but by the plain share of the way and not by the curve, so they jump a little. Going down has the sound "hud_up", going up "hud_down" (0x4AA764 to 0x4AA7E0). The two marks of a completed game don't join in: at each of these borders they jump.
-- **An accepted file** leads to state 18 when there is a game in it, to state 14 when not (0x4CBBEC). Neither is ported, so `can_go_to` keeps the menu where it is: ours then only has the button for A flash, and leaves
+- **An accepted file** leads to state 18 when there is a game in it, to state 14 when not (0x4CBBEC). State 18 isn't ported, so `can_go_to` keeps the menu where it is: ours then only has the button for A flash, and leaves
   out the file's flash, which ends faint, the sound, the music, the camera's way in and the baby's animation.
 - **The lower buttons** (0x4D0E28) take a quarter of a second to their colors. A pressed one flashes first. As the screen comes, the ones to copy and to erase have the "on" colors.
 - **The corners of the upper bar** (0x4E1D30) move apart for a wide title: from 0.3125 to 0.625 of the screen's width.
@@ -791,9 +791,26 @@ The calls below are in ours as functions that do nothing (`main_menu_calls.h`, `
 
 Of 0x163BF4 (328 bytes, on the list of husks at 0x76F278) ours has what matters here: each husk's flag is taken back. The rest is for an entity that nothing in ours makes.
 
+### The large buttons
+
+**Ported** (`main_menu_big_buttons.cpp`): one is chosen or accepted (0x4C41B8, 0x4D6F38), glows (0x4D74F4) and is placed with its text and mark (0x4C840C). There are four, each a base, a text and a mark for what
+is new. Most screens after the files use them.
+
+- **They behave as the files do**, with the same times: another one chosen has the lines go in an eighth of a second and come at the new one in another, while both change color over a quarter; an accepted one flashes and
+  ends faint; the chosen one comes and goes once a second.
+- **The lines around them** are 0.85 of the screen wide and a little off the middle in states 14, 18, 22, 38, 40, 41, 42, 44 and 46, and as wide as the screen in the others.
+- **The sounds** of up and down are swapped, as on the file screen.
+
 ### From an empty file to the game
 
-**Not ported.** What comes next, read for its size and its calls only. The sizes are in bytes; each state's functions are enter, leave, step, the two changes, B, A and the rows.
+**Ported** (`main_menu_new_game.cpp`): state 14 and its button. **Not yet:** states 35 and 34, read for their size and their calls only. `can_go_to` keeps the menu in 14 when Play is pressed, and the log names 0x4C91B8.
+
+- **State 14 comes in half a second** (0x4E0994): in the first half the chosen file moves up to the first one's place and its frame opens downward, in the second the message and the button come. The way back is the
+  same the other way round, while the upper screen's black comes over it. On to the story (0x4DFF3C) it takes a second: the bars and the middle go in the first quarter.
+- **Play** (0x4E30C8) also starts the tune "m_prologue99" (0x1B5CB0).
+- **The calls for the music, the camera and the baby's model** (0x4C1570, 0x4C5C04, 0x1E1FF8, 0x1B9B64, 0x1B5CB0) do nothing in ours, but the test compares that they are made, in order, and with what (`on_menu_call`).
+
+The sizes are in bytes; each state's functions are enter, leave, step, the two changes, B, A and the rows.
 
 | state | what it is | its own functions | bytes |
 |---:|---|---|---:|
