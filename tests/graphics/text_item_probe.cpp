@@ -66,7 +66,7 @@ struct NoDrawing : PassKind {
 void show(LineItem& line) {
     TextItem& item = line.m_object.m_text;
     FlatText& d = item.m_drawn;
-    std::printf("held %x on %d order %d\n", line.m_marks, line.m_object.m_on, line.m_object.m_order);
+    std::printf("held %x on %d order %d hidden by the camera %d\n", line.m_marks, line.m_object.m_on, line.m_object.m_order, line.m_object.m_can_be_unseen);
     std::printf("drawn %x %d place %08x %08x %08x %08x %08x %08x settled %d blend %d %d %d look %d color %02x%02x%02x%02x texture %d\n", unsigned(item.m_item.m_kind), item.m_item.m_part,
                 bits(d.m_place.x), bits(d.m_place.y), bits(d.m_place.z), bits(d.m_scale.x), bits(d.m_scale.y), bits(d.m_scale.z), d.m_settled, d.m_blend_equation, d.m_blend_source,
                 d.m_blend_target, d.m_look, unsigned(d.m_color[0]), unsigned(d.m_color[1]), unsigned(d.m_color[2]), unsigned(d.m_color[3]), d.m_texture != nullptr);

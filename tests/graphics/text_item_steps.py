@@ -142,7 +142,7 @@ STEPS = {"new": new, "enter": enter, "text": text, "font": font, "scale": scale,
 
 def shown():
     d, item = the["drawn"], word(the["item"] + 0xF0)
-    lines = [*told, f"held {word(the['item'] + 4):x} on {uc.mem_read(the['item'] + 0xE5, 1)[0]} order {word(the['item'] + 0xBC)}"]
+    lines = [*told, f"held {word(the['item'] + 4):x} on {uc.mem_read(the['item'] + 0xE5, 1)[0]} order {word(the['item'] + 0xBC)} hidden by the camera {uc.mem_read(the['item'] + 0xE3, 1)[0]}"]
     told.clear()
     lines += [f"drawn {halves(item):x} {halves(item + 2)} place {' '.join(f'{word(d + 0x24 + 4 * i):08x}' for i in range(6))} settled {uc.mem_read(d + 0x144, 1)[0]} "
              f"blend {word(d + 0xDC)} {word(d + 0xE0)} {word(d + 0xE4)} look {word(d + 0x140)} color {bytes(uc.mem_read(d + 0x148, 4)).hex()} texture {int(word(d + 0xD8) != 0)}"]

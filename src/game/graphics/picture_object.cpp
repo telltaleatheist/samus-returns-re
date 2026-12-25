@@ -10,7 +10,7 @@ namespace msr::game {
 
 using crt::canonical;
 
-PictureInPass::PictureInPass() : m_item(new DrawnPicture) {}
+PictureInPass::PictureInPass() : m_item(new DrawnPicture) { m_can_be_unseen = false; }
 
 PictureInPass::~PictureInPass() {
     PictureInPass::stop();

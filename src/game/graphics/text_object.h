@@ -11,6 +11,7 @@ class TextInPass : public PassObject {            // @ 0x0057EF8C, 0x0057F1E8
  public:
     static constexpr uint32_t k3dsSize = 0xDC;
 
+    TextInPass() { m_can_be_unseen = false; }
     void stop() override;                         // @ 0x00174358
     void step(float) override;                    // @ 0x0057EEA0
     void enter(SceneLayer& layer) override;       // @ 0x0057EEF4
