@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 from harness import registry
-from harness.native import ROOT, compiler
+from harness.native import ROOT, compiler, from_first_error
 
 BUILD = Path(os.environ.get("MSR_BUILD", ROOT / "build"))
 
@@ -44,16 +44,20 @@ class Program:
         self.name, self.target, self.script, self.arguments, self.files, self.needs = name, target, script, arguments, files, needs
         self.x86_64 = x86_64
 
+    def build(self):
+        """The program, made by the build folder."""
+        if not (BUILD / "build.ninja").exists():
+            raise RuntimeError(f"{BUILD} isn't a build folder: run cmake first (docs/build.md), or name one with MSR_BUILD")
+        done = subprocess.run(["ninja", "-C", BUILD, "-j2", self.target], capture_output=True, text=True)
+        if done.returncode:
+            raise RuntimeError(f"{self.target} doesn't build:\n{from_first_error(done.stdout)}")
+
     def key(self):
         """What a pass stands for: the program itself, which no comment or unused code reaches, and the test's script
         and files."""
         parts = {}
         if self.target:
-            if not (BUILD / "build.ninja").exists():
-                raise RuntimeError(f"{BUILD} isn't a build folder: run cmake first (docs/build.md), or name one with MSR_BUILD")
-            done = subprocess.run(["ninja", "-C", BUILD, "-j2", self.target], capture_output=True, text=True)
-            if done.returncode:
-                raise RuntimeError(f"{self.target} doesn't build:\n{done.stdout[-3000:]}")
+            self.build()
             parts["program"] = registry.digest((BUILD / self.target).read_bytes())
         if self.script:
             text = "\n".join(registry.python_text(ROOT / f) for f in _python_files(self.script))

@@ -4,6 +4,7 @@
     tools/test_ledger.py status [test ...]
     tools/test_ledger.py run test ...
     tools/test_ledger.py run --all --reason "why"
+    tools/test_ledger.py builds [--since commit]
 
 Names may be patterns ('strlen_*'). MSR_TEST_LEDGER names the ledger, a file outside git that every checkout on the
 machine shares; MSR_CODE_BIN names your code.bin. docs/testing.md says what makes a test due, and how to add one.
@@ -115,16 +116,72 @@ def git(*command):
     return subprocess.run(["git", "-C", ROOT, *command], capture_output=True, text=True).stdout.strip()
 
 
+# What reaches every test: a change to one of these is named and not followed.
+REACHES_ALL = ("CMakeLists.txt", "shared/game_flags.txt", "tests/harness/")
+
+
+def builds(args):
+    """Builds the tests that a change reaches and runs none. The ledger's file isn't read or written."""
+    since = git("rev-parse", "--verify", "-q", args.since + "^{commit}")
+    if not since:
+        die(f"there is no commit {args.since}: name one with --since")
+    since = git("merge-base", since, "HEAD") or since
+    changed = {f for listed in (git("diff", "--name-only", "--no-renames", "-z", since), git("ls-files", "-o", "--exclude-standard", "-z")) for f in listed.split("\0") if f}
+    every = sorted(f for f in changed if f.startswith(REACHES_ALL))
+    print(f"{len(changed)} files changed since {since[:7]}")
+    if every:
+        print(f"not followed, as they reach every test: {', '.join(every)}")
+    worker = Capped([sys.executable, ROOT / "tests/harness/worker.py"], args.mem_gb, args.limit + args.secs,
+                    stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, cwd=ROOT)
+    names, went = None, {}
+    try:
+        with worker.process.stdin as asked:
+            json.dump({"do": "builds", "changed": sorted(changed.difference(every)), "secs": args.limit}, asked)
+        for line in worker.process.stdout:
+            report = json.loads(line)
+            if names is None:
+                names = report["reached"]
+                print(f"{len(names)} of {report['of']} tests reached", flush=True)
+                continue
+            went[report["test"]] = report["state"]
+            if report["state"] in ("failed", "can't build"):
+                print(f"{'DOES NOT BUILD' if report['state'] == 'failed' else 'CANNOT BUILD'}  {report['test']}: {shortened(report['note'])}", flush=True)
+        code = worker.wait()
+    finally:
+        worker.kill()
+    if names is None or code or worker.why:
+        print(f"the worker ended early: {worker.why or f'exit code {code}'}")
+    left = [name for name in names or [] if went.get(name, "not built") == "not built"]
+    if left:
+        print(f"not built, out of time (--limit {args.limit:g}): {', '.join(left)}")
+    states = list(went.values())
+    counts = [(states.count("builds"), "build"), (states.count("failed"), "don't"), (states.count("can't build"), "can't here"), (len(left), "not tried")]
+    print(", ".join(f"{n} {what}" for i, (n, what) in enumerate(counts) if n or i < 2))
+    return names is None or bool(code or worker.why or left) or any(state != "builds" for state in states)
+
+
+def shortened(note):
+    """What failed, and its first error: for a link, also the first name that is missing."""
+    lines = [line.strip() for line in note.splitlines() if line.strip()]
+    return " ".join(lines[:3 if len(lines) > 1 and lines[1].startswith(("Undefined", "duplicate")) else 2])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("do", choices=["status", "run"])
+    parser.add_argument("do", choices=["status", "run", "builds"])
     parser.add_argument("tests", nargs="*")
     parser.add_argument("--all", action="store_true", help="every test that is due; needs --reason")
     parser.add_argument("--force", action="store_true", help="run them even if they passed on this code; needs --reason")
     parser.add_argument("--reason", help="written on the ledger's lines")
     parser.add_argument("--mem-gb", type=float, default=2, help="for a worker and all it starts (default 2)")
     parser.add_argument("--secs", type=float, default=300, help="for one test (default 300)")
+    parser.add_argument("--since", default="origin/main", help="builds: what changed since this commit, or since the branch left it (default origin/main)")
+    parser.add_argument("--limit", type=float, default=300, help="builds: begin none after so many seconds (default 300)")
     args = parser.parse_args()
+    if args.do == "builds":
+        if args.tests or args.all or args.force:
+            die("builds takes no tests: what changed says which")
+        return builds(args)
 
     ledger = Ledger()
     print(f"ledger: {ledger.path}")

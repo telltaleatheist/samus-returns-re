@@ -14,7 +14,7 @@ import traceback
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.dont_write_bytecode = True
-from harness import registry, x86_64  # noqa: E402
+from harness import reach, registry, x86_64  # noqa: E402
 
 
 def end_quietly_on_a_crash():
@@ -49,6 +49,9 @@ def main():
     tests = registry.tests()
     if asked["do"] == "list":
         say(tests=sorted(tests))
+        return
+    if asked["do"] == "builds":
+        reach.build(tests, asked["changed"], asked["secs"], say)
         return
     other = x86_64.Half(asked["x86_64"]) if asked.get("x86_64") else None
 

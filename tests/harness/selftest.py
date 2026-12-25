@@ -404,6 +404,65 @@ class WhatMakesATestDue(Scratch):
         self.assertEqual(self.due(), dict.fromkeys(("length", "clear", "thumb_copy"), "changed since it passed: original"))
 
 
+class WhatStillBuilds(Scratch):
+    """`builds`: what a change reaches, built and not run."""
+
+    def setUp(self):
+        super().setUp()
+        self.write("src/deep.h", "inline int deep() { return 1; }\n")
+        self.write("src/near.h", '#include "deep.h"\n')
+        self.write("src/apart.h", "")
+        self.write("src/ours.cpp", '#include "apart.h"\n' + OURS)
+        self.edit("tests/toy/test_toy.py", "glue=GLUE + 'extern \"C\" void ours", "glue=GLUE + '#include \"near.h\"\\nextern \"C\" void ours")
+        self.git("add", "-A")
+        self.git("-c", "user.name=toy", "-c", "user.email=toy", "commit", "-q", "--allow-empty", "-m", "toy")
+
+    def git(self, *command):
+        subprocess.run(["git", "-C", self.root, *command], check=True)
+
+    def builds(self, *args):
+        code, said = self.ledger("builds", "--since", "HEAD", *args)
+        self.assertFalse((self.root / "ledger.jsonl").exists())
+        return code, said
+
+    def test_only_what_the_change_reaches(self):
+        code, said = self.builds()
+        self.assertEqual(code, 0, said)
+        self.assertIn("0 of 3 tests reached", said)
+        self.write("src/no_test_has_it.h", "")
+        self.assertIn("0 of 3 tests reached", self.builds()[1])
+        self.edit("src/deep.h", "return 1", "return 2")   # by one test's glue, through another header
+        code, said = self.builds()
+        self.assertEqual(code, 0, said)
+        self.assertIn("1 of 3 tests reached\n1 build, 0 don't", said)
+        (self.root / "src/apart.h").unlink()              # by all three, through their source
+        code, said = self.builds()
+        self.assertEqual(code, 1, said)
+        self.assertIn("3 of 3 tests reached", said)
+        self.assertIn("0 build, 3 don't", said)
+
+    def test_what_does_not_build_is_named_with_its_first_error(self):
+        self.edit("src/ours.cpp", "return 1; }", "return 1 }")
+        code, said = self.builds()
+        self.assertEqual(code, 1, said)
+        self.assertIn("DOES NOT BUILD  length: src/ours.cpp doesn't compile: src/ours.cpp:", said)
+        self.assertIn("error: expected ';'", said)
+        self.assertIn("0 build, 3 don't", said)
+
+    def test_a_function_that_nothing_defines(self):
+        self.edit("src/ours.cpp", "return 1; }", "extern int nobody(); return nobody(); }")
+        code, said = self.builds()
+        self.assertEqual(code, 1, said)
+        self.assertIn("doesn't link", said)
+        self.assertIn("nobody", said)
+
+    def test_out_of_time(self):
+        self.edit("src/ours.cpp", "return 1; }", "return 1; }   // changed")
+        code, said = self.builds("--limit", "0")
+        self.assertEqual(code, 1, said)
+        self.assertIn("not built, out of time (--limit 0): clear, length, thumb_copy", said)
+
+
 class WhatATestCatches(Scratch):
     def failed(self, words, *args):
         code, said = self.run_all(*args)

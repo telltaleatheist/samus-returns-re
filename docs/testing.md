@@ -40,6 +40,36 @@ build/venv/bin/python tools/test_ledger.py run --all --reason "..." # everything
 - A crash is named by its signal and ends the program at once, so that macOS doesn't hold it for a crash report. The worker does it for
   differential tests; every test program has it built in (`tests/harness/quiet_crash.cpp`, put there by `CMakeLists.txt`; not on Windows).
 
+## Do the others still build?
+
+A test runs only when its own code changed, so a change can stop another test from building and nobody sees it. After a change
+to a header, a class or a file that others use:
+
+```sh
+build/venv/bin/python tools/test_ledger.py builds                  # what changed since the branch left origin/main
+build/venv/bin/python tools/test_ledger.py builds --since HEAD~1   # or since a commit
+```
+
+It builds the tests that the change reaches, on this machine's processor, and runs none: no emulator, and nothing in the ledger.
+Changes that aren't committed count. What doesn't build is listed with its first error, and the exit code is 1.
+
+- **Reached** means that a changed file is the test's Python file or one that it imports, one of its sources, a source or the
+  glue of its additions, or a header that any of these include, at any depth. The includes are read as text, so a test that was
+  never built here is found too.
+- **The nearest first.** It begins no build after `--limit` seconds (300) and names what is left. That is no reason to raise
+  the limit until all is built: look at what is left, and say so.
+- **What it can miss:**
+  - `tests/harness/`, `CMakeLists.txt` and `shared/game_flags.txt` reach every test, so a change to them is named and not followed.
+  - A test program is reached by its own files (from `CMakeLists.txt`), its script and the files it lists, not by the
+    libraries it links.
+  - An include whose name is made by a macro isn't seen. None is made that way now.
+  - A test that builds may still fail: only `run` says.
+- An `#include` that an `#if` leaves out counts all the same, so now and then a test is built that needn't be.
+
+The tests share the objects of the game's sources (`build/tests-objects`), so a source is compiled once for all of them.
+Measured on an Apple Silicon Mac at low priority, with nothing built before: 83 tests in 45 seconds, 155 in 2:16, and 267 for a
+change to widely used headers in 3:54. With the objects there it takes less.
+
 ## What makes a test due
 
 Only what can change its outcome. Each pass is kept under a key, and a test is due when its key has no pass.

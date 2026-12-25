@@ -92,15 +92,19 @@ class Differential:
         files = dict.fromkeys([original.__file__, *(sys.modules[type(a).__module__].__file__ for a in self.additions)])
         return {"original": _hash(original.version(), *(registry.python_text(f) for f in files)), **self.answers()}
 
-    def answers(self):
-        """The inputs, and what ours answers to them."""
+    def build(self):
+        """Our side as a library, for the test's cases. Calls nothing of it."""
         self._cases = list(self.cases(random.Random(self.name)))
         if not self._cases:
             raise RuntimeError("the test has no cases")
         glue = "\n".join([*(a.glue for a in self.additions), self.glue])
         sources = [*self.sources, *(s for a in self.additions for s in a.sources if s not in self.sources)]
         self._layouts = Layouts(self.name, glue) if needs_layouts(self._cases) else None
-        path = native.library(self.name, sources, glue, self._layouts.table() if self._layouts else "")
+        return native.library(self.name, sources, glue, self._layouts.table() if self._layouts else "")
+
+    def answers(self):
+        """The inputs, and what ours answers to them."""
+        path = self.build()
         if self._layouts:
             self._layouts.load(path)
         self._ours = native.Function(path, self.takes, self.returns if self.returns.startswith("f32") else "u64")

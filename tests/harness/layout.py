@@ -65,7 +65,7 @@ class _Tree:
         except FileNotFoundError:
             raise RuntimeError(f"{clang} isn't here: tests on the game's objects read its classes with clang (docs/testing.md)") from None
         if done.returncode:
-            raise RuntimeError(f"the test's glue doesn't compile:\n{done.stderr[-3000:]}")
+            raise RuntimeError(f"the test's glue doesn't compile:\n{native.from_first_error(done.stderr)}")
         self._file = self._line = None
         self._texts, self.classes, self.globals = {}, {}, {}
         self._templates, self._claimed = set(), set()      # (file, first line, last line); (file, line) of what a class says it doesn't keep

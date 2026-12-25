@@ -28,13 +28,16 @@ class Instructions:
         self.name, self.cases, self.address, self.text, self.count = name, cases, address, text, count
         self.takes, (self.result, self.kind), self.sources, self.glue = takes, *gives.items(), sources, glue
 
+    def build(self):
+        """Our side as a library."""
+        return native.library(self.name, self.sources, self.glue)
+
     def key(self):
         cases = [tuple(floats.of(v, SIZES[kind]) if kind[0] == "f" else v & 0xFFFFFFFF for v, kind in zip(case, self.takes.values(), strict=True))
                  for case in self.cases(random.Random(self.name))]
         if not cases:
             raise RuntimeError("the test has no cases")
-        ours = native.Function(native.library(self.name, self.sources, self.glue), list(self.takes.values()),
-                               "u32" if self.result == "cpsr" else self.kind)
+        ours = native.Function(self.build(), list(self.takes.values()), "u32" if self.result == "cpsr" else self.kind)
         self._cases, self._answers = cases, [ours(*case) for case in cases]
         return {"original": _hash(original.version(), registry.python_text(original.__file__), registry.python_text(__file__)),
                 "inputs": _hash(self.address, self.count, self.takes, self.result, self.kind, cases), "answers": _hash(self._answers)}

@@ -1,6 +1,7 @@
 """Our side of a differential test: its sources built for this machine as a library and called through ctypes.
 
 What is wrong here shows in our answers, so this file counts for no test by itself."""
+import collections
 import ctypes
 import functools
 import hashlib
@@ -9,6 +10,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import threading
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -46,10 +48,44 @@ def stamp(command, files):
     return h.hexdigest()
 
 
+def from_first_error(said):
+    """What a compiler or linker said, from its first error on."""
+    lines = said.splitlines()
+    first = next((i for i, line in enumerate(lines) if "error:" in line or line.startswith(("Undefined symbols", "duplicate symbol"))), 0)
+    return "\n".join(lines[first:])[:3000]
+
+
+_locks = collections.defaultdict(threading.Lock)
+
+
+def _object(command, source, folder, name):
+    """Compiles a source to folder/name.o unless that is there and all it was made from is unchanged. The object, and those files."""
+    made, found, record = (folder / f"{name}.{end}" for end in ("o", "d", "json"))
+    with _locks[made]:
+        try:
+            was = json.loads(record.read_text())
+            if made.exists() and was["stamp"] == stamp([*command, source], was["files"]):
+                return made, was["files"]
+        except (OSError, ValueError, KeyError):
+            pass
+        made.parent.mkdir(parents=True, exist_ok=True)
+        record.unlink(missing_ok=True)
+        started, apart = time.time(), folder / f"{name}.{os.getpid()}.o"   # another process may be reading the old one
+        done = subprocess.run([*command, "-c", source, "-o", apart, "-MMD", "-MF", found], cwd=ROOT, capture_output=True, text=True)
+        if done.returncode:
+            apart.unlink(missing_ok=True)
+            raise RuntimeError(f"{source} doesn't compile:\n{from_first_error(done.stderr)}")
+        files = sorted(set(found.read_text().replace("\\\n", " ").split(": ", 1)[1].split()))
+        apart.replace(made)
+        if all((ROOT / f).stat().st_mtime < started - 1 for f in files):   # else a file may have changed under the build
+            record.write_text(json.dumps({"stamp": stamp([*command, source], files), "files": files}))
+        return made, files
+
+
 def library(name, sources, glue, table=""):
     """The path of the library holding `sources` and `glue`, C++ text that defines the test's extern "C" function. table:
     layout.py's, which reads private members too. Built only when a file it was made from, a flag or the compiler has
-    changed."""
+    changed. The sources' objects are the same for every test, and shared."""
     folder = BUILD / name
     folder.mkdir(parents=True, exist_ok=True)
     glue_file, out, record = folder / "glue.cpp", folder / "ours.so", folder / "built_from.json"
@@ -66,17 +102,14 @@ def library(name, sources, glue, table=""):
     record.unlink(missing_ok=True)
     started, files, objects = time.time(), set(), []
     for i, source in enumerate(parts):
-        made, found = folder / f"{i}.o", folder / f"{i}.d"
-        seeing = ["-fno-access-control", "-Wno-invalid-offsetof"] if table and i == 0 else []
-        seeing += ["-I", "extern/lua-5.1.4/src"] if source.startswith("src/game/script/") else []
-        done = subprocess.run([*command, *seeing, "-c", source, "-o", made, "-MMD", "-MF", found], cwd=ROOT, capture_output=True, text=True)
-        if done.returncode:
-            raise RuntimeError(f"{source} doesn't compile:\n{done.stderr[-3000:]}")
-        files.update(found.read_text().replace("\\\n", " ").split(": ", 1)[1].split())
+        more = ["-fno-access-control", "-Wno-invalid-offsetof"] if table and i == 0 else []
+        more += ["-I", "extern/lua-5.1.4/src"] if source.startswith("src/game/script/") else []
+        made, of = _object([*command, *more], source, *((BUILD.parent / f"{BUILD.name}-objects", source) if i else (folder, "0")))
+        files.update(of)
         objects.append(made)
     done = subprocess.run([*command, "-shared", *objects, "-o", out], cwd=ROOT, capture_output=True, text=True)
     if done.returncode:
-        raise RuntimeError(f"{name} doesn't link:\n{done.stderr[-3000:]}")
+        raise RuntimeError(f"{name} doesn't link:\n{from_first_error(done.stderr)}")
     if all((ROOT / f).stat().st_mtime < started - 1 for f in files):   # else a file may have changed under the build
         record.write_text(json.dumps({"parts": parts, "stamp": stamp(command, sorted(files)), "files": sorted(files)}))
     return out
