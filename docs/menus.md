@@ -692,7 +692,7 @@ compare every widget and member at the end.
 ### The main menu's step
 
 **Ported** (`main_menu_step.cpp`, `main_menu_title.cpp`, `main_menu_file_screen.cpp`): the start (0x4A92A0), the step (0x4E3B60), the change of state (0x4E40A0), and of the states' 241 functions those that the title
-needs: enter, step and leave of state 11, all of state 12, those of state 13 but for A and B, and the common ones that do nothing or only give the script's widget the focus.
+needs: enter, step and leave of state 11, all of states 12 and 13, and the common ones that do nothing or only give the script's widget the focus.
 `CLowerScreenMenu::call_function` calls them by their address. For one that isn't ported it writes "The main menu needs a part of the game that isn't there yet" with the address in the log.
 
 - **It steps by a 30th of a second**, whatever time has passed. Only on the way from another state than 35 to state 34 or 35 does it take the time it is given.
@@ -719,9 +719,9 @@ moves, and which file or button is chosen is the menu's own business (+0xF50, +0
 | B | 0x4E4028, touched 0x4C54B8 | 2 | the state's own (+0x28) |
 | L, R | 0x4E41D4, 0x4E42A8 | 3, 4 | in state 28 one of the amiibo's two texts of help, state 29 |
 | right, left | 0x4D17F0, 0x4CBF0C, also touched | 5, 6 | in states 30 to 33 the gallery's next or last picture (not ported) |
-| up, down | 0x4C7E44, 0x4CB688 | 7, 8 | in the 12 states with the large buttons the next one that is there; in state 13 the next file; in state 37 the next file that isn't the one copied. All go around the end |
+| up, down | 0x4C7E44, 0x4CB688 | 7, 8 | in the 12 states with the large buttons the next one that is there; in state 13 the next file (0x4AA400); in state 37 the next file that isn't the one copied. All go around the end |
 | a large button | 0x4CB2F4, 0x4CB39C, 0x4CB448, 0x4CB4F4 | 9 to 12 | chosen by the first touch; the state's own function for that row by the second |
-| a file | 0x4CBA04 | 13 to 15 | not ported |
+| a file | 0x4CBA04 | 13 to 15 | in state 13 chosen by the first touch, accepted by the second, as by A (0x4CB9E0). In state 37 the first (0x4CE6EC) isn't ported |
 | copy, erase | 0x4CB5A0, 0x4D1708 | 16, 17 | in state 18, on to state 36 or 22 |
 | the text's arrows | 0x4AF668, 0x4C1004 | 18, 19 | in state 28 (0x4C20A0, 0x4C81B0, not ported) |
 
@@ -751,8 +751,8 @@ moves, and which file or button is chosen is the menu's own business (+0xF50, +0
 
 ### The file screen
 
-**Ported** (`main_menu_file_screen.cpp`, the buttons in `main_menu_input.cpp`): state 13 is entered (0x4C29EC), left (0x4C112C), stepped (0x4C5B38) and changed (0x4D6730, 0x4D3AEC). **Not yet:** A and
-a touch of a file (0x4CB9E0, 0x4CBA04), B (0x4C86B0) and choosing another file (0x4AA400). The log names each.
+**Ported** (`main_menu_file_screen.cpp`, the buttons in `main_menu_input.cpp`): state 13 is entered (0x4C29EC), left (0x4C112C), stepped (0x4C5B38) and changed (0x4D6730, 0x4D3AEC);
+another file is chosen (0x4AA400), one is accepted (0x4CB9E0, 0x4CBA04), and B leads back to the title (0x4C86B0).
 
 - **It comes in a quarter of a second** (0x4D6730): the upper bar from above, the lower one from below, the files from the right. The way back to the title is the same the other way round. From states 22 and 38
   only the files that aren't chosen come, from the left. To and from what can be done with a file (0x4D3AEC) the chosen file stays and the others go to the left.
@@ -760,7 +760,10 @@ a touch of a file (0x4CB9E0, 0x4CBA04), B (0x4C86B0) and choosing another file (
 - **The chosen file** (0x4AA7FC) comes and goes once a second, by the menus' curve. The two lines around it (0x4DA958) and Samus's picture beside it do the same. The two lines also go around a large
   button; which of those are narrower depends on the state.
 - **When another file is chosen,** the lines go in an eighth of a second and come at the new one in another, while both files' colors change over a quarter. An accepted file flashes: in a tenth of a second
-  to the brightest look, in another down again, then to its faintest. The two marks of a completed game don't join in: at each of these borders they jump.
+  to the brightest look, in another down again, then to its faintest. The lines start from
+  where they are, but by the plain share of the way and not by the curve, so they jump a little. Going down has the sound "hud_up", going up "hud_down" (0x4AA764 to 0x4AA7E0). The two marks of a completed game don't join in: at each of these borders they jump.
+- **An accepted file** leads to state 18 when there is a game in it, to state 14 when not (0x4CBBEC). Neither is ported, so `can_go_to` keeps the menu where it is: ours then only has the button for A flash, and leaves
+  out the file's flash, which ends faint, the sound, the music, the camera's way in and the baby's animation.
 - **The lower buttons** (0x4D0E28) take a quarter of a second to their colors. A pressed one flashes first. As the screen comes, the ones to copy and to erase have the "on" colors.
 - **The corners of the upper bar** (0x4E1D30) move apart for a wide title: from 0.3125 to 0.625 of the screen's width.
 
@@ -775,7 +778,8 @@ The calls below are in ours as functions that do nothing (`main_menu_calls.h`, `
 | 0x51D388 | 172 | a setting of the sound player, with 5 and 1; what is heard of it: not checked |
 | 0x26C724 | 1,584 | the camera "MainCamera", through which the scene behind the title is seen |
 | 0x4C5C04 | 740 | the place that camera has at the title (`exterior.bccam`) |
-| 0x1C5E0C, 0x1E1FF8 | 424, 168 | the animations of the models behind the menu: at the title and as the file screen is left, the baby's |
+| 0x1C5E0C, 0x1E1FF8 | 424, 168 | the animations of the models behind the menu: at the title, as the file screen is left and as a file is accepted, the baby's |
+| 0x1B9B64 | 192 | as a file is accepted: something of the baby's model is switched by whether that game is completed; what: not checked |
 | the scenario asked for (0x143918, then 0x116450) | 2,144 and what it calls | the room and the models behind the title (`s010_cockpit` of `c50_gui`). It is asked for, but nothing loads it |
 | 0x1AE62C, 0x18F934 | 16, 48 | nothing seen at the title. The lower screen's menu is given the game's blackboard (what for: not checked), which is then locked until the scenario has loaded. Ours doesn't lock it, as nothing would open it again |
 | 0x26E958 | 216 | the saved profile (its files are "game" and "pkprfl"); what is in it: not checked |
@@ -786,6 +790,25 @@ The calls below are in ours as functions that do nothing (`main_menu_calls.h`, `
 | 0x13CEE4 | 16 | a byte of the renderer (+0x238) that says a menu is open; what is seen of it: not checked |
 
 Of 0x163BF4 (328 bytes, on the list of husks at 0x76F278) ours has what matters here: each husk's flag is taken back. The rest is for an entity that nothing in ours makes.
+
+### From an empty file to the game
+
+**Not ported.** What comes next, read for its size and its calls only. The sizes are in bytes; each state's functions are enter, leave, step, the two changes, B, A and the rows.
+
+| state | what it is | its own functions | bytes |
+|---:|---|---|---:|
+| 14 | an empty file accepted: "#GUI_MSG_NEW_FILE_CREATION" and one large button, "#GUI_PLAY" | 0x4D9A90 2,820, 0x4D662C 260, 0x4DD144 120, 0x4E0994 1,300, 0x4DFF3C 740, 0x4DD4F4 132, 0x4E30A8 32, 0x4E30C8 372; three rows of 4 | 5,788 |
+| 35 | the story's text, ten pages (+0xF68, 0 to 9), 33 letters a second; A shows the rest of a page, then the next page | 0x4C91B8 560, 0x4C76E4 184, 0x4CA968 1,628, 0x4DD264 4, 0x4DBE48 464, 0x4D15B8 336 | 3,176 |
+| 34 | the game starts, all of it in the enter function | 0x4A94C0 3,856 | 3,856 |
+
+- **The way:** B in state 14 leads back to 13. Its button (0x4E30C8) sets +0xF9C, moves the camera in ("zoom.bccam") and goes to 35. There is nothing else to choose. A on the last page in 35 goes to 34 (0x4D16D4).
+- **The menu's own helpers that they need:** 0x4C41B8 1,308 (a large button is chosen) with 0x4D6F38 428, 0x4C840C 164, 0x4D74F4 1,636; for 35, 0x4CA3A8 276, 0x4D70E4 228 and 0x4D71C8 508. That is 4,548, and 17,368 with the three states.
+- **Outside the menu:** 0x1B237C 240 (it seems a sound is stopped), 0x1B5CB0 932, 0x15454C 1,180, 0x172CA4 516 and 0x1510D8 264 (sound and music, it seems), and the calls of the table above, which can stay as they are.
+- **State 34** (0x4A94C0), for the chosen file, without a game in it: with +0xF9C set, a name (0x26CD54, 64) is given to 0x26D13C (392), otherwise to 0x26C11C (532), followed by the saves' step 0x116CB0 (4,460) and the three
+  reserve tanks' values in the section "SETTINGS". Then it calls the script function `Init.CreateAndInitNewGame` with the difficulty (0x4AA2C4). The names in that script (`init.lc`) go on to `InitNewGame` and
+  `LoadScenario`: there the game itself starts. For a file with a game it reads "ProfileID", calls 0x26C11C and asks for the mode INGAME (0x4AA350), then 0x26FA3C (108). What 0x26C11C and 0x26D13C do: not read.
+- **An existing file** goes to state 18 instead: ten functions, 12,020 bytes (enter alone 8,224), from there to 34, 39, 29 or 23. Its helpers besides those above: 0x4D810C 96, 0x1D0200 32.
+  Copying onto another file (state 37) needs 0x4CE6EC 372 and 0x4CE860 1,052.
 
 ## Not checked
 

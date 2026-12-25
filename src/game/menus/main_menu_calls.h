@@ -15,9 +15,11 @@ void report_menu_call(uint32_t function, const std::string& with = {});
 
 void fill_gallery_numbers(CLowerScreenMenu& menu);   // 0x004DC018, 0x004DF0FC, 0x004E070C
 void play_menu_sound(const char* file);               // 0x0016C948
-void choose_menu_music(bool at_title);               // 0x004C1570 with 1, at_title, 1
+void choose_menu_music(bool on, bool at_title);      // 0x004C1570 with those and 1
 void show_menu_from_outside();                       // 0x004C5C04 with the camera of 0x00755A8C
+void go_into_menu();                                 // 0x004C5C04 with the camera of 0x00755A90
 void animate_model(const char* entity, const StringId& animation);   // 0x001C5E0C finds the entity, 0x001E1FF8
+void switch_model(const char* entity, bool on);       // 0x001B9B64, on what 0x001C5E0C finds
 
 // An object at 0x006B37C4 that only the amiibo reader's part of the menu was seen to use. What it is isn't checked.
 bool reader_rests();                                 // its bytes +0x00 and +0x530 are 0

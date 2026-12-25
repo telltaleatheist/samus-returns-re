@@ -357,7 +357,7 @@ void show_screen(CLowerScreenMenu& m) {
 }
 
 // By the function that the original has for it: see answer() in menu_scripts.py, whose arguments follow it in `given`.
-void show_answer(CLowerScreenMenu& m, const std::vector<int>& given) {
+void show_answer(CLowerScreenMenu& m, MainMenuMode& mode, const std::vector<int>& given) {
     const auto at = [&](size_t i, int otherwise) { return i < given.size() ? given[i] : otherwise; };
     m.m_state = given[1];
     m.m_is_changing = given[2] != 0;
@@ -371,7 +371,12 @@ void show_answer(CLowerScreenMenu& m, const std::vector<int>& given) {
     m.m154 = uint8_t(at(8, 0));
     m.m158 = at(9, 0) != 0;
     m.m_copy.m_is_on = m.m_erase.m_is_on = at(10, 0) != 0;
-    WidgetEvent event{ObjectRef(&m), EventKind(0), nullptr, false, EventPhase::kAtWidget};
+    for (uint32_t i = 0; i < 3; ++i) {
+        m.m_slots[i].m_file = &mode.m_files[i];
+        mode.m_files[i].m_is_there = at(11, 0) >> i & 1;
+    }
+    const int touched = at(12, -1);
+    WidgetEvent event{ObjectRef(touched >= 0 ? static_cast<CTypedObject*>(m.m_slots[uint32_t(touched)].m_background) : &m), EventKind(0), nullptr, false, EventPhase::kAtWidget};
     switch (given[0]) {
         case 0x4C8994: m.end_change(); break;
         case 0x4AC7A0: m.on_activated(event); break;
@@ -492,7 +497,7 @@ int main() {
         } else if (what == "answer") {
             std::vector<int> given;
             for (size_t i = 1; i < part.size() && !part[i].empty(); ++i) given.push_back(std::stoi(part[i]));
-            show_answer(*static_cast<CLowerScreenMenu*>(mode->m_menu.get()), given);
+            show_answer(*static_cast<CLowerScreenMenu*>(mode->m_menu.get()), *mode, given);
         } else if (what == "ready") {
             mode->m_files_are_read = part[1] == "1";
         } else if (what == "record") {

@@ -65,6 +65,13 @@ void set_picture(const FileSlot& slot, const char* name) {
     if (slot.m_background) slot.m_background->set_picture(String(name));
 }
 
+// What its look goes on from.
+void keep_colors(FileSlot& slot) {
+    const CDisplayObject* const parts[] = {slot.m_background, slot.m_number.get(), slot.m_federation.get(), slot.m_weave.get()};
+    for (int i = 0; i < 4; ++i)
+        if (parts[i]) slot.m_from[i] = parts[i]->m_own.m_color;
+}
+
 // At once. @ 0x004B277C
 void wear_at_once(FileSlot& slot, bool chosen) {
     slot.m_fading = 0;
@@ -126,6 +133,43 @@ void CLowerScreenMenu::choose_slot(FileSlot& slot) {
     step_lines(false, true, nullptr);
     for (FileSlot& other : m_slots)
         if (other.m_container && other.m_container->m_own.m_enabled && &other != m_chosen_slot) wear_at_once(other, false);
+}
+
+void CLowerScreenMenu::go_to_slot(FileSlot& slot, bool accepted, bool down) {
+    constexpr float kHalf = 0.125f;
+    // How the lines are now, as step_lines has them, but without the curve: they jump a little.
+    float from, to, width_from, width_to, share;
+    if (crt::gt_or_nan(m_state_seconds, kHalf)) from = 0, to = 1, width_from = 0.95f, width_to = 1.05f, share = (m_state_seconds - kHalf) * 8.0f;
+    else if (m_state_seconds > 0) from = 1, to = 0, width_from = 1.05f, width_to = 0.95f, share = m_state_seconds * 8.0f;
+    else from = 0.65f, to = 1, width_from = 1, width_to = 1.05f, share = pulse(m_state_seconds);
+    m_lines_alpha = interpolate(from, to, share);
+    m_lines_width = interpolate(width_from, width_to, share);
+    if (accepted && slot.m_container) place_lines(*slot.m_container, {0, -0.020833f}, 0.229166f, true);
+    m_state_seconds = accepted ? 0.6f : 0.25f;
+    m_state_flag = accepted;
+    if (m_chosen_slot) {
+        m_chosen_slot->m_fading = 1;
+        keep_colors(*m_chosen_slot);
+    }
+    m_chosen_slot = &slot;
+    if (!crt::gt_or_nan(slot.m_fading, 0)) paint(slot.m_background, slot.m_colors[2]);
+    set_picture(slot, slot.m_selected_picture);
+    keep_colors(slot);
+    slot.m_fading = 0;
+    if (!accepted) play_menu_sound(down ? "gui/hud_up.wav" : "gui/hud_down.wav");   // of 0x00755A54, 0x00755A50
+}
+
+// Back to the title. @ 0x004C86B0
+void CLowerScreenMenu::leave_files_for_title() {
+    m_back.press(false);
+    play_menu_sound("gui/hud_back.wav");   // of 0x00755A38
+    go_to_state(12, false, false);
+}
+
+// @ 0x004CB9E0
+void CLowerScreenMenu::accept_file() {
+    m_accept.press(false);
+    touch_slot(nullptr);
 }
 
 // The lines above and below the chosen file or large button, and Samus's picture beside the file. After another was chosen they
@@ -274,7 +318,7 @@ void CLowerScreenMenu::enter_file_screen() {
             if (&slot == m_chosen_slot) choose_slot(slot);
             else set_alpha(slot.m_container, m_state_before == 37 ? 1.0f : 0.0f);
         }
-        choose_menu_music(false);
+        choose_menu_music(true, false);
         show_menu_from_outside();
         if (m_state_before == 22) {
             m_copy.turn_on(true);

@@ -1,4 +1,5 @@
 // What the main menu does with the buttons and with touches of its parts. docs/menus.md, "The main menu's buttons".
+#include <cfloat>
 #include <string>
 
 #include "crt/arm_float.h"
@@ -13,6 +14,7 @@ namespace msr::game {
 namespace {
 
 constexpr const char* kAcceptSound = "gui/hud_ok.wav";   // of 0x00755A34
+constexpr const char* kOpenSound = "gui/hud_open.wav";   // of 0x00755A44
 constexpr const char* kHelpSound = "gui/hud_rnl.wav";    // of 0x00755A3C
 
 // The states in which the large buttons are there, @ 0x004C7E80
@@ -130,7 +132,7 @@ void CLowerScreenMenu::go_along(bool down) {
         }
     } else if (m_state == 13) {
         for (uint32_t i = 0; i < 3; ++i)
-            if (m_chosen_slot == &m_slots[i]) return report_menu_call(0x4AA400, std::to_string((i + (down ? 1 : 2)) % 3) + way);
+            if (m_chosen_slot == &m_slots[i]) return go_to_slot(m_slots[(i + (down ? 1 : 2)) % 3], false, down);
     } else if (m_state == 37) {
         // The file to copy onto: past the one that is copied.
         const auto next = [down](uint8_t number) { return uint8_t(down ? number == 2 ? 0 : number + 1 : number == 0 ? 2 : number - 1); };
@@ -144,6 +146,42 @@ void CLowerScreenMenu::touch_big_button(uint32_t number) {
     if (keeps(kKeptBigButton + int32_t(number))) return;
     if (m_chosen_big_button == &m_big_buttons[number]) return call_function(m_states[uint32_t(m_state)].m_row[number], 0);
     report_menu_call(0x4C41B8, std::to_string(number) + " 0 0 1");
+}
+
+// The first touch of a file has it chosen, the second accepts it, as A does. In state 37 it is the one to copy onto.
+void CLowerScreenMenu::touch_slot(const CTypedObject* touched) {
+    const auto number_of = [&] {
+        for (uint32_t i = 0; i < 3; ++i)
+            if (m_slots[i].m_background == touched) return int32_t(i);
+        return -1;
+    };
+    if (m_is_changing) {
+        if (const int32_t number = number_of(); number >= 0) keeps(kKeptFile + number);
+        return;
+    }
+    if (m_state != 13 && m_state != 37) return;
+    FileSlot* const current = m_state == 13 ? m_chosen_slot : &m_slots[m154];
+    const int32_t number = touched ? number_of() : m_kept_input >= kKeptFile && m_kept_input < kKeptFile + 3 ? m_kept_input - kKeptFile : -1;
+    FileSlot* const slot = number >= 0 ? &m_slots[uint32_t(number)] : touched ? nullptr : current;
+    if (!slot) return;   // FIX (A): the original goes on with none
+    if (m_state == 13) {
+        if (slot != current) return go_to_slot(*slot, false, true);
+        go_to_state(slot->m_file->m_is_there ? 18 : 14, true, false);
+        if (!m_is_changing) return;   // can_go_to: the state isn't ported
+        go_to_slot(*slot, true, false);
+        play_menu_sound(kOpenSound);
+        choose_menu_music(false, false);
+        go_into_menu();
+        animate_model("LE_Baby", StringId("relaxout"));   // of 0x00755A98, 0x00755AA4
+        switch_model("LE_Baby", slot->m_file->m_is_completed);
+        m_animation_seconds = FLT_MAX;
+    } else if (slot != current) {
+        if (slot != m_chosen_slot) report_menu_call(0x4CE6EC, std::to_string(number) + " 0 1");
+    } else {
+        m_accept.press(false);
+        play_menu_sound(slot->m_file->m_is_there ? kOpenSound : kAcceptSound);
+        go_to_state(slot->m_file->m_is_there ? 38 : 13, true, false);
+    }
 }
 
 void CLowerScreenMenu::touch_copy() {
@@ -177,7 +215,7 @@ void CLowerScreenMenu::do_kept_input() {
         case kKeptUp: case kKeptDown: return go_along(m_kept_input == kKeptDown);
         case kKeptBigButton: case kKeptBigButton + 1: case kKeptBigButton + 2: case kKeptBigButton + 3:
             return touch_big_button(uint32_t(m_kept_input - kKeptBigButton));
-        case kKeptFile: case kKeptFile + 1: case kKeptFile + 2: return report_menu_call(0x4CBA04);
+        case kKeptFile: case kKeptFile + 1: case kKeptFile + 2: return touch_slot(nullptr);
         case kKeptCopy: return touch_copy();
         case kKeptErase: return touch_erase();
         case kKeptTextUp: case kKeptTextDown: return scroll_text(m_kept_input == kKeptTextDown);
@@ -202,6 +240,7 @@ void CLowerScreenMenu::touched(MenuFunction function, WidgetEvent& event) {
         case 0x4CB39C: touch_big_button(1); break;
         case 0x4CB448: touch_big_button(2); break;
         case 0x4CB4F4: touch_big_button(3); break;
+        case 0x4CBA04: touch_slot(event.m_widget.get()); break;
         case 0x4CB5A0: touch_copy(); break;
         case 0x4D1708: touch_erase(); break;
         case 0x4AF668: scroll_text(false); break;

@@ -212,6 +212,8 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     // A state's function for a change calls it once it has done its part. @ 0x004C8994
     void end_change();
 
+    // Has another file chosen, or accepts one, which flashes. `down`: which of two sounds. @ 0x004AA400
+    void go_to_slot(FileSlot& slot, bool accepted, bool down);
     // By how wide the upper screen's title is. @ 0x004E1D30, which first asks the title
     void place_top_corners(float width);
     // The two lines around the large button that is chosen, or around a file: that one, or the chosen one. @ 0x004DA958
@@ -403,6 +405,7 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     void go_across(bool right);                           // @ 0x004CBF0C, 0x004D17F0
     void go_along(bool down);                             // @ 0x004C7E44, 0x004CB688
     void touch_big_button(uint32_t number);               // @ 0x004CB2F4, 0x004CB39C, 0x004CB448, 0x004CB4F4
+    void touch_slot(const CTypedObject* touched);         // by its background; none: A, or what was kept. @ 0x004CBA04
     void touch_copy();                                    // @ 0x004CB5A0
     void touch_erase();                                   // @ 0x004D1708
     void scroll_text(bool down);                          // @ 0x004AF668, 0x004C1004
@@ -423,6 +426,8 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     void enter_file_screen();
     void leave_file_screen();
     void step_file_screen(float seconds);
+    void leave_files_for_title();
+    void accept_file();
     void change_file_screen_and_title(float seconds);
     void change_file_screen(float seconds);
     void choose_slot(FileSlot& slot);                     // at once. @ 0x004B24CC

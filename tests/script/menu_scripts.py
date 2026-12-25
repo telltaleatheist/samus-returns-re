@@ -62,11 +62,11 @@ def main_menu_at():
 # What the main menu's answers call that isn't ported, and what is told of what each is given: main_menu_input.cpp says the same.
 TOLD = {0x16C948: lambda menu: text_at(word(word(arg(3)))),
         0x4C41B8: lambda menu: f"{(arg(1) - menu - 0x670) // 0x6C} {arg(2)} {arg(3)} {arg(4)}",
-        0x4AA400: lambda menu: f"{(arg(1) - word(menu + 0xFE4)) // 0x158} {arg(2)} {arg(3)}",
+        0x4CE6EC: lambda menu: f"{(arg(1) - word(menu + 0xFE4)) // 0x158} {arg(2)} {arg(3)}",
         0x4CE860: lambda menu: f"{arg(1)} {arg(2)} {arg(3)}",
-        **dict.fromkeys((0x4C20A0, 0x4C81B0, 0x4CBA04, 0x4CC098,   # the help's text up and down, a file, the text
-                         0x4C86B0, 0x4CB9E0, 0x4DD4F4, 0x4E30A8, 0x4D4108, 0x4D3E94, 0x4E0EA8, 0x4E0F90, 0x4E1058,
-                         0x4B2A9C, 0x4BF400), lambda menu: "")}   # of states 13, 14, 18 and 28
+        **dict.fromkeys((0x4C20A0, 0x4C81B0, 0x4CC098,   # the help's text up and down, the text
+                         0x4DD4F4, 0x4E30A8, 0x4D4108, 0x4D3E94, 0x4E0EA8, 0x4E0F90, 0x4E1058,
+                         0x4B2A9C, 0x4BF400), lambda menu: "")}   # of states 14, 18 and 28
 
 
 def told(address):
@@ -241,10 +241,10 @@ def go(state, a145, at_once):
 ANSWERED = allocate(0x18)   # the event for each
 
 
-def answer(function, state, changes, leaves, kept_input, big=-1, slot=-1, there=15, copied=0, m158=0, is_on=0):
+def answer(function, state, changes, leaves, kept_input, big=-1, slot=-1, there=15, copied=0, m158=0, is_on=0, files=0, touched=-1):
     """The main menu answers a button or a touch by that function of its, or ends a change (0x4C8994), in a state it is put in: with the
     large button and the file that are chosen, the large buttons that are `there`, one bit each, the number of the file that is
-    copied, and whether the buttons to copy and to erase are on."""
+    copied, whether the buttons to copy and to erase are on, the files that are there, one bit each, and the one touched."""
     menu = main_menu_at()
     put(menu + 0x138, state)
     uc.mem_write(menu + 0x144, bytes([changes]))
@@ -258,8 +258,13 @@ def answer(function, state, changes, leaves, kept_input, big=-1, slot=-1, there=
         uc.mem_write(word(menu + 0x670 + 0x6C * i) + 0x84, bytes([there >> i & 1]))
     for o in 0x3EC, 0x484:
         uc.mem_write(menu + o + 0xC, bytes([is_on]))
-    event = ANSWERED
-    put(event, 0, 0, 0, 0, 2, 0)
+    slots = word(menu + 0xFE4)
+    for i in range(3):
+        put(slots + 0x158 * i + 0x154, MODE + 0x60 + 0xA4 * i)
+        uc.mem_write(MODE + 0x60 + 0xA4 * i + 0x54, bytes([files >> i & 1]))
+    event = ANSWERED if touched < 0 else make_event(word(slots + 0x158 * touched + 4), 0)
+    if touched < 0:
+        put(event, 0, 0, 0, 0, 2, 0)
     call(function, menu, event)
     out.append(f"answered {uc.mem_read(event + 0xE, 1)[0]} {kept(menu)}\n")
     for o in 0x174, 0x20C, 0x3EC, 0x484:
@@ -883,13 +888,13 @@ def main_menu_answers():
     """Each of the main menu's answers, in states with and without what it is for, while the menu changes, and from what was kept."""
     ACCEPT, BACK, RIGHT_HELP, LEFT_HELP, LEFT, RIGHT, UP, DOWN = 0x4AC7A0, 0x4E4028, 0x4E42A8, 0x4E41D4, 0x4CBF08, 0x4D17EC, 0x4C7E40, 0x4CB684
     BIG, COPY, ERASE, TEXT_UP, TEXT_DOWN = (0x4CB2F4, 0x4CB39C, 0x4CB448, 0x4CB4F4), 0x4CB5A0, 0x4D1708, 0x4AF668, 0x4C1004
-    END, FILE_SCREEN, FILE_CHOSEN, HELP, COPY_TO = 0x4C8994, 13, 18, 28, 37
+    END, TOUCHED_FILE, FILE_SCREEN, FILE_CHOSEN, HELP, COPY_TO = 0x4C8994, 0x4CBA04, 13, 18, 28, 37
     everything = (ACCEPT, BACK, RIGHT_HELP, LEFT_HELP, LEFT, RIGHT, UP, DOWN, *BIG, COPY, ERASE, TEXT_UP, TEXT_DOWN, 0x4C543C, 0x4C54B8, 0x4CBF0C, 0x4D17F0)
     for function in everything:
         for changes in (1, 1, 0), (1, 0, 0), (1, 0, 2):
             yield "answer", function, FILE_CHOSEN, *changes
         for state in 11, FILE_SCREEN, FILE_CHOSEN, HELP:
-            yield "answer", function, state, 0, 0, 0
+            yield "answer", function, state, 0, 0, 0, -1, 1
     for state in 12, 14:
         for function in ACCEPT, BACK:
             yield "answer", function, state, 0, 0, 0
@@ -915,6 +920,19 @@ def main_menu_answers():
         for state in (12, FILE_SCREEN, FILE_CHOSEN, HELP) if not 13 <= kept_input <= 15 else (FILE_SCREEN,):
             yield "answer", END, state, 1, 0, kept_input, 1, 1
         yield "answer", END, FILE_SCREEN, 1, 1, kept_input
+    # A file is touched, or accepted: the chosen one and another, there and not, at once and from what was kept.
+    for touched in range(3):
+        for chosen in range(3):
+            for files in 0, 7:
+                yield "answer", TOUCHED_FILE, FILE_SCREEN, 0, 0, 0, -1, chosen, 15, 0, 0, 0, files, touched
+                yield "answer", END, FILE_SCREEN, 1, 0, 13 + touched, -1, chosen, 15, 0, 0, 0, files
+                for copied in range(3):
+                    yield "answer", TOUCHED_FILE, COPY_TO, 0, 0, 0, -1, chosen, 15, copied, 0, 0, files, touched
+        for changes in (1, 1, 0), (1, 0, 0), (1, 0, 2):
+            yield "answer", TOUCHED_FILE, FILE_SCREEN, *changes, -1, 1, 15, 0, 0, 0, 0, touched
+        yield "answer", TOUCHED_FILE, HELP, 0, 0, 0, -1, 1, 15, 0, 0, 0, 0, touched
+        for files in 0, 7:
+            yield "answer", ACCEPT, FILE_SCREEN, 0, 0, 0, -1, touched, 15, 0, 0, 0, files
 
 
 def the_files():
@@ -1027,6 +1045,16 @@ def the_file_screen():
         for pressed in 0, 1:
             for left in -1.0, 0.0, 0.02, 0.05, 0.12, 0.14, 0.17, 0.19, 0.25:
                 yield from step(FILES, 12, FILES, 0, 0, 0, 0, 0.0, 0, 0.0, 0, *at_rest[:3], on, pressed, left)
+    # Another file is chosen, or one accepted, at each part of the lines' way, while the others' looks still change and after.
+    ACCEPT, UP, DOWN, TOUCHED_FILE = 0x4AC7A0, 0x4C7E40, 0x4CB684, 0x4CBA04
+    for seconds in 0.25, 0.126, 0.125, 0.06, 0.0, -0.1, -0.5, -0.6, -1.0, -1.3, float("nan"):
+        for fading in -1.0, 0.0, 0.5, float("nan"):
+            for function, touched in (UP, -1), (DOWN, -1), (TOUCHED_FILE, 2), (ACCEPT, -1):
+                yield "screen", FILES, 12, FILES, 0, 0, 0, 0, 0.0, 1, seconds, 0, 0.75, 0.875, fading, 0, 0, -1.0
+                yield "answer", function, FILES, 0, 0, 0, -1, 1, 15, 0, 0, 0, 0, touched
+                yield ("shown",)
+                yield "steps", 2, 0.0625, 0
+                yield ("shown",)
 
 
 def title_presses():
