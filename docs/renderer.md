@@ -61,6 +61,9 @@ read at its full size until it is drawn at about 0.4 of that, where without the 
 **Twelve models read a texture that is off** (counted over the player's 4,085 models and their 6,075 draws, 2026-12-25): their material has none for that unit, but a mixing stage of their shader reads it. Ours leaves
 those draws out, as what the 3DS gives there isn't known. Four are in packs of the levels: `mp_transcubemtl00` (`powerup_gravitysuit`, `queeninside`), `mp_fxmodelmtl02` (`zeta` of the credits, `zetaevolved`); and eight
 in cutscenes, with these and with `mp_fxadditivefresnelmtl00` and `mp_metroidcoreveinsmtl00`.
+**The title has one, too:** the veins in the core of its Metroid (`mp_metroidcoreveinsmtl00`), one draw in every frame. The material names a texture for unit 0 alone, and the fifth stage multiplies the alpha by
+unit 2's. The original draws it so: it sets no texture and clears the unit's bit (0x5DFCA8, 0x5C72C0), and nothing else sets that unit for a material's draw. If the unit gives an alpha of 0 there, that stage's alpha
+is 0; if it gives 1, the alpha stays as it was. Which it is on a console: not known, so `draws_real_dump` fails.
 
 A texture's border isn't in SDL, so the shader works out how much of a sample is border.
 
