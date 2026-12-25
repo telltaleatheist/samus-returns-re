@@ -438,7 +438,7 @@ same 30 sheets and 431 items, up to ten frames each, with no error. They ask for
 points to this sheet, so one that was made from another sheet's (`InitFromSpriteSheetItemFrame0`) keeps its name there, and an alias of a picture of this sheet
 loses its name and stays on `[ALIAS]`. The original then has pointers to what it freed; ours keeps those pictures and sheets while something points to them
 ([fixes.md](fixes.md)). `GetSpriteSheetItemProps` (0x23BE8C) takes a picture's and a stage's name and answers `ScaleX` and `ScaleY`, the size of the picture's first
-frame in parts of the stage. All sheets go in 0x139BA0 (`remove_all`), which ours doesn't call yet. **Not checked:** what the heap is for that some screens give with an item (+0x30).
+frame in parts of the stage. All sheets go when the menus end (0x139BA0, `remove_all`). **Not checked:** what the heap is for that some screens give with an item (+0x30).
 
 ### Sprites
 

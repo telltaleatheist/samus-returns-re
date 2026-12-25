@@ -118,6 +118,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Registry& files, gfx::
     script::g_delayed_calls = nullptr;
     delayed.reset();   // while the state it has functions in is there
     script::g_script_host = nullptr;
+    menus->m_sheets.remove_all();   // in 0x00126AFC
     game::g_menus = nullptr;
     lua_close(lua::g_state);
     lua::g_state = nullptr;
