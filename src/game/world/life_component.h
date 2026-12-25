@@ -25,6 +25,7 @@ class CLifeComponent : public CComponent {
     CLifeComponent() = default;                                      // @ 0x002C2418
 
     void set_params(MemoryStream& given) override;                   // as much life as a file says. @ 0x002C2388
+    void pre_begin_play() override { take_from_items(); }            // @ 0x002C1344
     void renew() override;                                           // @ 0x002C109C
     void level_changed() override;                                   // @ 0x002C1988
     void step(float delta) override;                                 // its times. @ 0x002C1D88

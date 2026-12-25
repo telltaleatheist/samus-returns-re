@@ -17,7 +17,7 @@ An entity whose life part isn't ported has none in ours: a shot ends at it, and 
 
 ## What the part keeps
 
-- **How much life it has and can have** (+0x38, +0x34), from its actor file, or from the inventory's "ITEM_CURRENT_LIFE" and "ITEM_MAX_LIFE" when "InitFromInventory" is called (0x2C1348). It is always between none and all (0x2C1E80).
+- **How much life it has and can have** (+0x38, +0x34), from its actor file, or from the inventory's "ITEM_CURRENT_LIFE" and "ITEM_MAX_LIFE" as it is made ready to play (0x2C1344) and when "InitFromInventory" is called (0x2C1348). It is always between none and all (0x2C1E80).
 - **Its state** (+0x51): new, alive or dead. A creature without life dies in its next step (0x3B6A58), not at the hit, unless its action has the tag "Ignore Death". The dead who get life are alive again.
 - **What keeps it from being hurt:** `SetInvulnerable` (+0x48), `SetInvulnerableFor` (+0x4C, seconds), `SetInvulnerableWithReaction` (+0x50), the seconds at +0x3C, and the tag "Ignore Damage" of its action. With `m_bCurrentLifeLocked` (+0x40) it keeps 1 of its life.
 - **When it dies** its colliders leave the space, unless `m_bDisableCollidersOnDead` is off (0x2C1CA0).
