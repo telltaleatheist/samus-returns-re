@@ -33,9 +33,9 @@ class CMultiModelUpdaterComponent : public CModelUpdaterComponent {
     bool use_model(const char* alias);
     const char* alias() const { return m_alias.c_str(); }            // "sModelAlias". @ 0x005E7A80
     void set_alias(const char* alias) { use_model(alias); }          // @ 0x005E7A88
-    void set_corner_lights(bool on) { m_corner_lights = on; }        // "SetVertexLightsEnabled". @ 0x0040292C
+    void set_corner_lights(bool on);                                 // "SetVertexLightsEnabled". @ 0x0040292C
 
-    bool m_corner_lights = false;                    // +0x314, for its materials' +0xBE (0x00586150), which ours don't have
+    bool m_corner_lights = false;                    // +0x314, whether the points that light corners fall on it
 
  private:
     struct Model {

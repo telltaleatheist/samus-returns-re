@@ -77,7 +77,10 @@ void show(const DrawnModel& thing, resource::ResourceManager& resources) {
     say(&thing.m_bounds.m_radius, 48);
     std::printf(" %d place ", thing.m_bounds.m_has_none);
     say(&thing.m_place.m_matrix, sizeof(Matrix));
-    std::printf(" shown %d holds %d with scene %d\nuses", thing.m_shown, thing.m_holds_still, thing.m_with_scene);
+    std::printf(" shown %d holds %d with scene %d corners %d", thing.m_shown, thing.m_holds_still, thing.m_with_scene, thing.m_corner_lights);
+    if (thing.model())
+        for (const Material& material : thing.model()->m_materials) std::printf(" %d", material.m_corner_lights);
+    std::printf("\nuses");
     for (const char* const name : {"one.bcmdl", "two.bcmdl", "one.bcskla"}) {
         const resource::Resource* const one = resources.find(StringId(name).hash());
         one ? std::printf(" %d", one->uses()) : std::printf(" -");
@@ -252,7 +255,7 @@ int main() {
                 say(&thing->m_bounds.m_radius, 48);
                 std::printf(" %d place ", thing->m_bounds.m_has_none);
                 say(&thing->m_place.m_matrix, sizeof(Matrix));
-                std::printf(" shown %d holds %d with scene %d\n", thing->m_shown, thing->m_holds_still, thing->m_with_scene);
+                std::printf(" shown %d holds %d with scene %d corners %d\n", thing->m_shown, thing->m_holds_still, thing->m_with_scene, thing->m_corner_lights);
             }
         } else if (what == "scene" || what == "fetch") {
             if (what == "scene") name = "one.bcmdl"; else words >> name;
@@ -285,6 +288,7 @@ int main() {
             words >> number;
             if (what == "shown") thing->m_shown = number != 0;
             if (what == "hold") thing->m_holds_still = number != 0;
+            if (what == "corners") thing->set_corner_lights(number != 0);
             if (what == "scene_speed") g_drawer->m_speed = float(number);
             if (what == "move") {
                 ++g_step_count;

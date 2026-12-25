@@ -132,7 +132,7 @@ void show(const ModelObject& one, resource::ResourceManager& resources, const Ca
         std::printf(" %08x", s.mE4);
         say(s.stencil_operations, sizeof s.stencil_operations);
         say(s.stencil_compare, sizeof s.stencil_compare);
-        std::printf("%08x %u\n", m.mA0, m.m_number - one.m_materials[0].m_number);
+        std::printf("%08x %u %d\n", m.mA0, m.m_number - one.m_materials[0].m_number, m.m_corner_lights);
     }
     for (const auto& a : one.m_material_animations) {
         if (!a) {

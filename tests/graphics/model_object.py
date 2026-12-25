@@ -109,7 +109,7 @@ def show_materials(one):
         pictures = [models.owner(word(t)) if (t := word(m + 0x4C + 4 * i)) and word(t) else "-" for i in range(3)]
         textures = [lead(word(m + 0x4C + 4 * i), word(source + 0x98 + 8 * i)) for i in range(3)]
         out.append(f"material {by(word(m + 4))} {hexed(m + 8, 2)} {' '.join(colors)} {held[:9].hex()} {' '.join(light + mix)} {' '.join(textures)} {' '.join(pictures)} {hexed(m + 0x58, 3)}"
-                   f" {word(m + 0x64):08x} {uc.mem_read(m + 0xB8, 5).hex()} {hexed(m + 0x68, 5)} {hexed(word(m + 0x7C), 3)} {hexed(word(m + 0x80), 3)} {hexed(m + 0x84, 8)} {word(m + 0xA4) - word(materials[0] + 0xA4)}")
+                   f" {word(m + 0x64):08x} {uc.mem_read(m + 0xB8, 5).hex()} {hexed(m + 0x68, 5)} {hexed(word(m + 0x7C), 3)} {hexed(word(m + 0x80), 3)} {hexed(m + 0x84, 8)} {word(m + 0xA4) - word(materials[0] + 0xA4)} {byte(m + 0xBE)}")
     for a in animations:
         if not a:
             out.append("still")

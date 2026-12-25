@@ -200,7 +200,7 @@ light, the constant colors if one takes them, whether light falls on it, and how
 - **They are kept from the first draw on.** A picture or a blend that a material gets later isn't seen. Ours keeps the settings in place of the commands. Depth is the exception: it is set each time.
 - **Depth "less or equal" becomes "less"** for a material that isn't blended (0x170B4C).
 - **The light's five colors are told only when the program changes**, so a second material with the same program is lit in the colors of the one before it. Ours does the same.
-- **Lights at the corners** are off for the meshes of a material whose +0xBE is 0, when the program counts such lights (0x58A35C).
+- **Lights at the corners** are off for the meshes of a material whose +0xBE is 0, when the program counts such lights (0x58A35C). It isn't in the file: a material is made with 1 (0x57A890), and only Samus's model part changes it (0x586150).
 - **An object without a chosen node** draws all its nodes, the last one first (0x58D8A4).
 
 **What the player's models use** (counted over all of them): 41 shaders in 5,773 materials. 462 materials are drawn without light. 130 models have a single mesh and only the shader `mp_texmtl00` without light, the

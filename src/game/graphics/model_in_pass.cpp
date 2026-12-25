@@ -52,6 +52,7 @@ void DrawnModel::stop() {
 }
 
 void DrawnModel::show(resource::Resource* file) {
+    m_corner_lights = true;
     m_shown = false;
     if (ModelObject* const old = model()) {
         resource::Resource* const from = old->m_resource;
@@ -161,6 +162,13 @@ bool DrawnModel::change_mix_color(const StringId& material, uint32_t which, cons
 void DrawnModel::take_file_colors() {
     m_change_count = 0;
     for (Material& material : model()->m_materials) material.take_file_colors();
+}
+
+void DrawnModel::set_corner_lights(bool on) {
+    if (m_corner_lights == on) return;
+    m_corner_lights = on;
+    if (model())   // FIX (A): the original reads through null
+        for (Material& material : model()->m_materials) material.m_corner_lights = on;
 }
 
 // One that is to take no time ends with the color it began with: 0 / 0 counts as 1.

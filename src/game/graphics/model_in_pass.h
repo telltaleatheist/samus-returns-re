@@ -57,6 +57,7 @@ struct DrawnModel : DrawnItem {                        // @ 0x00175580
     void move(ObjectPlace& to);                        // @ 0x001D53C8, the sphere grows with the largest of the three scales
     void set_scale(const Vector3& scale);              // @ 0x005864A4, the same
     void step_changes(float seconds);                  // @ 0x001E9328
+    void set_corner_lights(bool on);                   // @ 0x00586150, of all its materials; on for each new model
 
     Bounds m_bounds;                                   // +0x08
     bool m_shown = false;                              // +0x40, off: its animations rest
@@ -75,7 +76,8 @@ struct DrawnModel : DrawnItem {                        // @ 0x00175580
     bool m_holds_still = false;                        // +0x2C0, its player isn't its own: someone else steps it
     bool m_in_pool = false;                            // +0x2C1, it can have places in the large pool (item_pools.h), and moves unshown
     bool m_with_scene = true;                          // +0x2C2, its time goes by the scene's speed
-    // +0x2C3 not kept, 5 bytes: whether it was given a file, and what moves() says
+    bool m_corner_lights = true;                       // +0x2C3
+    // +0x2C4 not kept, 4 bytes: what moves() says
     const uint32_t m_made_as;                          // ours alone: how many were made before it, for the large pool's order
 };
 

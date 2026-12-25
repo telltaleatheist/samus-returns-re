@@ -196,7 +196,7 @@ void draw_node(Drawer& drawer, const ObjectNode& node, bool only_mesh, bool with
         set_material(drawer, *material, without_fog);
     }
     const DrawerNumbers& numbers = drawer.m_numbers;
-    const bool unlit = numbers.m_light_count && !material->m_state.mB5[1];   // by the lights at the corners, for this mesh only
+    const bool unlit = numbers.m_light_count && !material->m_corner_lights;
     if (unlit) set_switch_if(numbers.m_with_lights, false);
     draw_mesh(drawer, *node.m_mesh, true, true);
     if (unlit) set_switch_if(numbers.m_with_lights, material->m_state.lit && drawer.m_corner_lights != 0);

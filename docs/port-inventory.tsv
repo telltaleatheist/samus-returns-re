@@ -17809,7 +17809,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00585F5C	236				unknown	none	no evidence			
 00586048	92				unknown	none	no evidence	src/game/graphics/model_in_pass.cpp set_mix_color	callbacks callbacks_real	
 005860A4	172				unknown	none	no evidence	src/game/graphics/model_in_pass.cpp set_mix_color	callbacks callbacks_real	
-00586150	88	4			graphics-engine	weak	related code 1.00, strength 1.8: callers			
+00586150	88	4			graphics-engine	weak	related code 1.00, strength 1.8: callers	src/game/graphics/model_in_pass.cpp	scene_models scene_models_real samus_model	
 005861A8	108				bosses	weak	related code 0.67, strength 1.4: callers			
 00586214	244	8			world	weak	related code 0.62, strength 2.2: callers	src/game/graphics/model_in_pass.cpp change_mix_color	callbacks callbacks_real	
 00586308	200				unknown	none	no evidence	src/game/graphics/model_in_pass.cpp change_mix_color	callbacks callbacks_real	

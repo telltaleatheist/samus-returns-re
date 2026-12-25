@@ -54,7 +54,7 @@ def show():
     if "thing" not in the:
         return
     s = the["thing"]
-    out.append(f"thing {hexed(s + 0xC, 12)} {byte(s + 0x3C)} place {hexed(s + 0x48, 16)} shown {byte(s + 0x40)} holds {byte(s + 0x2C0)} with scene {byte(s + 0x2C2)}")
+    out.append(f"thing {hexed(s + 0xC, 12)} {byte(s + 0x3C)} place {hexed(s + 0x48, 16)} shown {byte(s + 0x40)} holds {byte(s + 0x2C0)} with scene {byte(s + 0x2C2)} corners {byte(s + 0x2C3)}" + "".join(f" {byte(word(word(the['object'] + 0x34) + 4 * i) + 0xBE)}" for i in range(word(the["object"] + 0x20) if "object" in the else 0)))
     if "object" not in the:
         return
     out.append(" ".join(["uses", *(uses(name) for name in (FIRST, SECOND, ANIMATION))]))
@@ -74,7 +74,7 @@ def hold(still):
     uc.mem_write(the["thing"] + 0x2C0, bytes([still]))
 
 
-files.COMMANDS.update({"things": begin, "give": give, "move": move, "shown": only_shown, "hold": hold, "scene_speed": lambda x: put(word(DRAWER) + 8, bits(x))})
+files.COMMANDS.update({"things": begin, "give": give, "move": move, "shown": only_shown, "hold": hold, "corners": lambda on: call(0x586150, the["thing"], on), "scene_speed": lambda x: put(word(DRAWER) + 8, bits(x))})
 files.show = show
 
 
@@ -99,6 +99,8 @@ def run_of(first, second, animation):
     yield "hold", 1
     yield "move", 0.1
     yield "hold", 0
+    yield "corners", 1
+    yield "corners", 0
     yield "give", SECOND   # which has none of its own: the first one's goes on
     for seconds in (0.0, 0.07):
         yield "move", seconds

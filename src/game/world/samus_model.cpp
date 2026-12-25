@@ -77,8 +77,15 @@ bool CMultiModelUpdaterComponent::show(const Model& one) {
         if (one.file.hash() == m_held->m_file->name()) return false;
         m_held->change_model(one.resource);
     }
+    m_held->m_object.m_item->set_corner_lights(m_corner_lights);
     model_changed(one.alias.c_str());
     return true;
+}
+
+void CMultiModelUpdaterComponent::set_corner_lights(bool on) {
+    if (m_corner_lights == on) return;
+    m_corner_lights = on;
+    if (m_held) m_held->m_object.m_item->set_corner_lights(on);      // FIX (A): the original reads through null
 }
 
 // "LoadModel" does nothing here.

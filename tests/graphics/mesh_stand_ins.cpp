@@ -72,7 +72,7 @@ struct World {
         std::memcpy(s.stencil_operations, g->m_stencil, 12);
         std::memcpy(s.stencil_compare, g->m_stencil + 3, 12);
         const uint8_t* const on = g->m_switches;
-        s.lit = on[0], s.alpha_test = on[1], s.depth_test = on[2], s.depth_write = on[3], s.stencil = on[4], s.mB5[0] = on[5], s.mB5[1] = on[6];
+        s.lit = on[0], s.alpha_test = on[1], s.depth_test = on[2], s.depth_write = on[3], s.stencil = on[4], m.m_corner_lights = on[6];
         if (g->m_kept_state) m.m_kept_state = std::make_unique<DrawState>();
         if (g->m_kept_textures) m.m_kept_textures = std::make_unique<TextureStates>();
         return &m;
