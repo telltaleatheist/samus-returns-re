@@ -1,5 +1,7 @@
 #include "game/graphics/frame_settings.h"
 
+#include <algorithm>
+
 #include "crt/arm_float.h"
 #include "game/graphics/draw.h"
 #include "game/graphics/draw_state.h"
@@ -69,6 +71,14 @@ bool Drawer::set_picture_strength(uint32_t which, float strength) {
     m_picture_colors[which][0] = held(strength);
     (which == 0 ? m_fourth_color : m_fifth_color) = weighed(m_picture_colors[which]);
     return true;
+}
+
+void Drawer::set_overall_light(const float (&color)[4]) { std::copy_n(color, 4, m_light); }
+
+void Drawer::set_depth_color(const float (&color)[4]) {
+    std::copy_n(color, 4, m_depth_color);
+    const auto byte = [&](int i) { return to_byte(color[i] * 255.0f); };
+    m_third_color = {byte(0), byte(1), byte(2), byte(3)};
 }
 
 }  // namespace msr::game

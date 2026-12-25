@@ -42,7 +42,7 @@ void tell_first_numbers(Drawer& drawer, gfx::DrawSettings& told) {
     if (numbers.m_with_depth_offset)
         set_switch(*numbers.m_with_depth_offset, g_draw_defaults.m_depth_offset);
     if (numbers.m_depth_color)
-        set_row(*numbers.m_depth_color, {1, 1, 1, drawer.m_fourth}, told);
+        set_row(*numbers.m_depth_color, {1, 1, 1, drawer.m_depth_color[3]}, told);
     if (drawer.m_camera) {
         if (g_light_hooks.tell_vertex_lights)
             g_light_hooks.tell_vertex_lights(drawer);
@@ -176,7 +176,7 @@ void set_texture_places(Drawer& drawer, const Material* material, gfx::DrawSetti
     float (&kept)[4] = drawer.m_texture_places;
     if (!material) {
         kept[0] = kept[1] = kept[2] = 0;
-        kept[3] = drawer.m_fourth;
+        kept[3] = drawer.m_depth_color[3];
     } else {
         const float (&wanted)[3] = material->m_texture_places;
         bool same = true;

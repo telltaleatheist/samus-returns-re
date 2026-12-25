@@ -57,6 +57,8 @@ struct Drawer {
     void reset_picture_colors();                 // @ 0x00175484
     bool set_picture_color(uint32_t which, const float (&color)[4]);   // @ 0x001D5994, false: there are only two
     bool set_picture_strength(uint32_t which, float strength);         // @ 0x0019A628
+    void set_overall_light(const float (&color)[4]);   // @ 0x00175454
+    void set_depth_color(const float (&color)[4]);     // @ 0x00155D0C, the constant color 3
 
     const CameraView* m_camera = nullptr;        // +0x04
     float m_speed = 1.0f;                        // +0x08, the scene's: 0 while it is paused
@@ -76,7 +78,9 @@ struct Drawer {
     float m_view_height = 1.0f;                  // +0x8AE8
     float m_view_nearest = 0.0f;                 // +0x8AEC
     float m_view_farthest = 1.0f;                // +0x8AF0
-    float m_fourth = 0.0f;                       // +0x8B94, what stands last in two of the rows
+    float m_depth_color[4] = {};                 // +0x8B88, m_third_color as it was set; the last also stands in two of the rows
+    Vector3 m_sky{0, 0, 0};                      // +0x8B98, for light at the corners
+    Vector3 m_ground{0, 0, 0};                   // +0x8BA4
     const Matrix* m_object_place = nullptr;      // +0x8BB0, for the next meshes
     // +0x8BB4 not kept, 4 bytes: how many lights fall on pixels
     uint32_t m_corner_lights = 0;                // +0x8BB8, how many fall on corners, in the vertex program
@@ -87,7 +91,7 @@ struct Drawer {
     float m_fog_start = 0.0f;                    // +0x8C44, both as fractions
     float m_fog_end = 0.0f;                      // +0x8C48
     float m8C54 = 1.0f;                          // +0x8C54
-    float m_light[3] = {};                       // +0x8C58, what falls on everything alike
+    float m_light[4] = {};                       // +0x8C58, what falls on everything alike; the last isn't used
     // +0x8C68 not kept, 4 bytes: the node of the last thing that is drawn many times over (0x0058A4BC, not ported)
     const Material* m_material = nullptr;        // +0x8C6C, the last mesh's
     // +0x8C70 not kept, 128 bytes: the same two before they are made for each eye

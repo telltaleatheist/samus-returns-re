@@ -210,14 +210,43 @@ A mixing stage can take one of six constant colors by number (word 4 of a stage)
 
 | number | kept at | who sets it |
 |---|---|---|
-| 3 | +0x8B88, as bytes at +0xCF19 | 0x13FAC8, from the surroundings (0x120C4C) |
+| 3 | +0x8B88, as bytes at +0xCF19 | 0x13FAC8, from the surroundings ("The surroundings" below) |
 | 4 | +0x8B60, as bytes at +0xCF11 | 0x198D28 with 0: a fade in to 1, 0, 0, 1 (0x1435D8), the fade behind the menus only its alpha (0x12BBCC), and 0x24FD90 |
-| 5 | +0x8B74, as bytes at +0xCF15 | 0x198D28 with 1, from the surroundings (0x120C4C), and its strength through 0x155508 |
+| 5 | +0x8B74, as bytes at +0xCF15 | 0x198D28 with 1, from the surroundings, and its strength through 0x155508 |
 
 - 4 and 5 are a strength and a color, each number held to 0 to 1; the bytes are color × strength × 255 (0x1D5994, 0x19A628). 0x175484 sets both to strength 1 and 0, 0, 0, 1, and so does the drawer's constructor (0x13F254).
 - **Number 4 has to have its red at 1**, or some surfaces are black: `mp_omegamtl00` (29 materials, the bodies of the Zeta, Gamma and Omega among them) multiplies by that red. The first fade in sets it. Until MSR-96 ours dropped the call.
 - Of number 4 the shaders take only the red and the alpha. 5,022 of the 5,773 materials, in 3,379 of the 4,085 models, take it. 3,932 take number 3, in 2,755 models. None takes number 5.
-- **Not ported:** the surroundings (0x120C4C). So number 3 stays 0, 0, 0, 0.
+
+### The surroundings
+
+`surroundings.h`. Each level has a file of named presets (`.bmsev`; 232 in 19 levels). The one in use sets eleven things, and a new one takes over bit by bit: each thing goes from what the picture has now to what the preset
+has, in a straight line and at its own speed (0x1D092C sets off, 0x120C4C goes on, once a frame from 0x110718). They are in the object at `*0x76F28C`, from +0x08.
+
+| | what | where it goes | what it does |
+|---:|---|---|---|
+| 0 | fog's color | the world's pass (its drawer +0x9C) | the fog, and what the screen is cleared to |
+| 1 | fog's reach | the same, +0xC4 | the fog's end times this, held to 0.1 to 10 |
+| 2 | overall light | the drawer, +0x8C58 | falls on everything alike |
+| 3 | depth color, with a fourth number | the drawer, +0x8B88 | constant color 3. The fourth stands last in two of the vertex program's rows, and isn't mixed: it is there at once |
+| 4, 5 | a color of the picture and its strength | the drawer, +0x8B74 | constant color 5, which no shader takes |
+| 6, 7 | three colors and a range | the light that follows the player | nothing: black with range 0 in all 232 presets |
+| 8, 9 | sky and ground | the drawer, +0x8B98 and +0x8BA4 | light at the corners (0x19A2A4; [renderer.md](renderer.md)) |
+| 10 | bloom's color | +0x15C, then `PP_BLOOM_COLOR_FACTOR` | an effect on the finished picture |
+
+- **A speed** is a part of the way in a second: 0.5 takes two seconds. Below a thousandth it is there at once (0x1C8900). From 0.99 on it has arrived (0x14B698).
+- **The fog's reach is uneven:** it grows at 8 times its speed, and shrinks or stays at a third of it.
+- **The first preset** (the name in use is the empty one) is there at once, and so is any when the caller says so.
+- A preset can have other speeds for whoever comes from a certain preset. No file of the game's has any.
+- **At the start** (0x11066C) the fog goes from 600 to 5,000, and the depth color is 1, 1, 1 with -150. Whether there is fog at all, the level's loading says (0x1644F4): only when it has presets.
+
+**Who picks a preset:** the sub-area the player is in (0x15E3BC, by name through 0x164658), the script function `SetCurrentEnvironmentPreset` (0x2424AC), and the code of file 738, a boss (0x39DF48, 0x39E378, 0x39F1E4).
+
+**Not ported:**
+
+- who picks a preset, and the level's loading of them (0x1644F4). Until then nothing is applied, and the picture has the values the object is made with;
+- the light that follows the player: its step (0x120964), its colors (0x1355BC, 0x1A9B68) and its range (0x1357C4, 0x1A9E1C). `step_player_light`, `color_player_light` and `set_player_light_range` have its place and do nothing;
+- **bloom**: its color is kept (`m_bloom`) and not used. The effect that takes `PP_BLOOM_COLOR_FACTOR` is one of those the world's drawer has at +0xCC (told through 0x590788); ours has none of them.
 
 ## Pictures and text
 

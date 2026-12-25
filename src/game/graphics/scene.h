@@ -34,6 +34,7 @@ class PassKind {
     virtual void draw(PassObjects* objects, const PassLook& look, bool only_seen, bool m141) = 0;   // +0x14
     virtual bool is_world() const = 0;                        // +0x1C
     virtual uint32_t screen() const = 0;                      // +0x20, 1: the touch screen
+    virtual WorldItemDrawer* world_drawer() { return nullptr; }   // for the original's +0x24 to +0x38
 };
 
 // Every object, in order: the menus and the HUD. vtable 0x006E8798
@@ -81,6 +82,7 @@ class WorldKind : public PassKind {
 
     explicit WorldKind(uint32_t screen);                // @ 0x0013E054
     ~WorldKind() override;                              // @ 0x00582E50
+    WorldItemDrawer* world_drawer() override { return m_drawer->world_drawer(); }
     void start() override;                              // @ 0x00582DEC
     void stop() override;                               // @ 0x00582C10
     void set_camera(const SceneCamera* camera) override { m_camera = camera; }   // @ 0x00582E28

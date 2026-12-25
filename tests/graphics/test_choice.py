@@ -116,7 +116,7 @@ def numbers(of_program):
 def drawer(rng, of_program, **more):
     near = lambda: rng.choice((0.0, 1.0, rng.uniform(-2, 2)))
     row = lambda n: [near() for _ in range(n)]
-    return Object("Drawer", **{**dict(m_camera=Object("CameraView", m_scale=rng.uniform(0, 100)), m_fourth=rng.uniform(0, 4), m_view=row(16), m_projection=row(16),
+    return Object("Drawer", **{**dict(m_camera=Object("CameraView", m_scale=rng.uniform(0, 100)), m_depth_color=[0.0, 0.0, 0.0, rng.uniform(0, 4)], m_view=row(16), m_projection=row(16),
                   m_numbers=numbers(of_program), m_light_strength=near(), m_light_strength_row=row(4), m_texture_places=row(4), m_offsets=row(4), m_scales=row(4), m_angles=row(2),
                   m_joint_use=rng.randrange(3)), **more})
 

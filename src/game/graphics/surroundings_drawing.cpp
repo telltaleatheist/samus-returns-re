@@ -1,0 +1,41 @@
+// The surroundings' way into the drawing.
+#include <algorithm>
+
+#include "game/graphics/frame_drawing.h"
+#include "game/graphics/scene.h"
+#include "game/graphics/surroundings.h"
+#include "game/graphics/world_drawer.h"
+
+namespace msr::game {
+namespace {
+
+// Null: no drawing, or its first pass is no world's, where the original's flat pass answers nothing.
+WorldItemDrawer* world() {
+    Scene* const scene = g_frame_drawing ? g_frame_drawing->m_scene : nullptr;
+    return scene && scene->m_passes.size() > kPassWorld ? scene->m_passes[kPassWorld]->m_kind->world_drawer() : nullptr;
+}
+
+}  // namespace
+
+void set_world_fog_color(const float (&color)[4]) {
+    if (WorldItemDrawer* const drawer = world()) drawer->set_fog(color, drawer->m_fog_start, drawer->m_fog_end);
+}
+void world_fog_color(float (&color)[4]) {
+    if (const WorldItemDrawer* const drawer = world()) std::copy_n(drawer->m_fog_color, 4, color);
+}
+void set_world_fog_reach(float reach) {
+    if (WorldItemDrawer* const drawer = world()) drawer->m_fog_reach = reach;
+}
+float world_fog_reach() {
+    const WorldItemDrawer* const drawer = world();
+    return drawer ? drawer->m_fog_reach : 1.0f;
+}
+void set_world_fog_range(float start, float end) {
+    if (WorldItemDrawer* const drawer = world()) drawer->set_fog(drawer->m_fog_color, start, end);
+}
+
+void step_player_light(float) {}
+void color_player_light(const float (&)[3][4]) {}
+void set_player_light_range(float, float) {}
+
+}  // namespace msr::game

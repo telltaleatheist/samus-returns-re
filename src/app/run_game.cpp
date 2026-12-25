@@ -15,6 +15,7 @@
 #include "game/graphics/draw.h"
 #include "game/graphics/frame_drawing.h"
 #include "game/graphics/shader_list.h"
+#include "game/graphics/surroundings.h"
 #include "game/input/input_devices.h"
 #include "game/input/input_queue.h"
 #include "game/input/prompt.h"
@@ -97,6 +98,9 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Registry& files, gfx::
     object->start();
     game::load_player_pack();
     object->ask_for_mode(String("MAINMENU"));
+    game::Surroundings surroundings;
+    game::g_surroundings = &surroundings;
+    surroundings.start();
     menus->start();   // 0x00109928
     game::set_home_refused(game::show_home_refused);
     game::set_before_sleep(game::wait_for_save);
@@ -134,6 +138,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Registry& files, gfx::
     menus->m_sheets.remove_all();   // in 0x00126AFC
     menus.reset();
     game::g_menus = nullptr;
+    game::g_surroundings = nullptr;
     drawing.reset();   // after the stages, which take their cameras out of it
     game::g_frame_drawing = nullptr;
     game::g_renderer = nullptr;

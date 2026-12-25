@@ -237,7 +237,7 @@ def world_drawer_draws_00590608(rng):
         things = [item(None, rng.choice((2, 2, 2, 8, 0x80, 0x100)), rng.choice((1, 0, 0x8000))) for _ in range(max(count, 1))]
         drawer = Object("Drawer", m_camera=None, m_picture_colors=[1.0, 0.0, 0.0, 0.0, rng.choice((1.0, 0.3)), 1.0, 0.0, 0.0, 0.0, 1.0], m_clear_stencil=5, m_fog=0)
         this = Object("WorldItemDrawer", m_drawn=pointers([], 12), m_drawer=drawer, m_camera=None, m_picture_view=dict(m_x=0, m_y=0, m_width=400, m_height=240, m_nearest=0.0, m_farthest=1.0),
-                      m_fog_color=[unit() for _ in range(4)], m_fog_start=rng.random(), m_fog_end=rng.random(), mC4=rng.choice((1.0, 0.0, 0.1, 0.05, 10.0, 11.0, -2.0, rng.uniform(0, 12))),
+                      m_fog_color=[unit() for _ in range(4)], m_fog_start=rng.random(), m_fog_end=rng.random(), m_fog_reach=rng.choice((1.0, 0.0, 0.1, 0.05, 10.0, 11.0, -2.0, rng.uniform(0, 12))),
                       m_screen=rng.choice((0, 1, 2)), m_draws_always=rng.getrandbits(1), m_fog=rng.getrandbits(1))
         camera = Object("CameraView", m_matrices=Object("CameraMatrices"))
         yield Case(this, camera, pointers(things, 12)["data_"], count, unit(), unit(), unit(), unit(), Object("PassView", m_width=320, m_height=240), rng.getrandbits(1), rng.getrandbits(1),

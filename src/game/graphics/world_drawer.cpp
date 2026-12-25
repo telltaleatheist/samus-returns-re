@@ -1,5 +1,7 @@
 #include "game/graphics/world_drawer.h"
 
+#include <algorithm>
+
 #include "crt/arm_float.h"
 #include "game/graphics/draw_state.h"
 #include "game/graphics/drawer.h"
@@ -12,6 +14,12 @@ namespace msr::game {
 using crt::canonical;
 
 void WorldItemDrawer::start() { m_drawer = g_drawer; }
+
+void WorldItemDrawer::set_fog(const float (&color)[4], float start, float end) {
+    std::copy_n(color, 4, m_fog_color);
+    m_fog_start = start;
+    m_fog_end = end;
+}
 
 void WorldItemDrawer::draw(const PassLook& look, const CameraView* view, DrawnItem* const* items, uint32_t count) {
     if ((!m_draws_always && g_draw_defaults.m_off) || count == 0) return;
@@ -34,7 +42,7 @@ void WorldItemDrawer::draw_pass(const PassLook& look) {
     drawer.m_fog_start = m_fog_start;
     drawer.m_fog_end = m_fog_end;
     drawer.m_fog = m_fog;
-    drawer.m8C54 = mC4 <= 0.1f ? 0.1f : mC4 >= 10.0f ? 10.0f : mC4;   // 0x00589314
+    drawer.m8C54 = m_fog_reach <= 0.1f ? 0.1f : m_fog_reach >= 10.0f ? 10.0f : m_fog_reach;   // 0x00589314
     drawer.m_clears_color = look.clears_color;
     drawer.m_clears_depth = look.clears_depth;
     drawer.m_clear_depth = look.clear_depth;

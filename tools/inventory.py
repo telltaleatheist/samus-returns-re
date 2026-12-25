@@ -102,6 +102,11 @@ FILES_BY_HAND = [
 
 # Single functions, labeled by reading: address -> (subsystem, what was seen).
 FUNCTIONS_BY_HAND = {
+    0x120C4C: ('graphics-engine', "steps what a place's surroundings do to the picture"),
+    0x1D092C: ('graphics-engine', "applies a preset of a level's surroundings"),
+    0x120964: ('graphics-engine', 'steps the light that follows the player'),
+    0x1355BC: ('graphics-engine', 'colors the light that follows the player'),
+    0x1357C4: ('graphics-engine', 'sets the range of the light that follows the player'),
     0x523B74: ('engine', 'one list of 1,427 names turned into string ids'),
     0x109E74: ('engine', 'registers every class'),
     0x10C688: ('engine', "the frame's game update"),

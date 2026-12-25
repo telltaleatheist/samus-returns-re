@@ -7,6 +7,8 @@
 namespace msr::game {
 
 // Draws a pass's items.
+class WorldItemDrawer;
+
 class ItemDrawer {
  public:
     static constexpr uint32_t k3dsSize = 0x04;
@@ -15,6 +17,8 @@ class ItemDrawer {
     virtual void start() {}                             // +0x08
     virtual void stop() {}                              // +0x0C
     virtual void draw(const PassLook& look, const CameraView* view, DrawnItem* const* items, uint32_t count) = 0;   // +0x10
+    // The original's have six more, for the fog (+0x18 to +0x2C), of which only the world's do anything.
+    virtual WorldItemDrawer* world_drawer() { return nullptr; }
 };
 
 // Pictures and texts, in order. Nothing at all for fewer than two items, not even the clear. vtable 0x006E8BF0

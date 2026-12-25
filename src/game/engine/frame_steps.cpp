@@ -1,9 +1,11 @@
 #include "game/engine/frame_steps.h"
 
+#include "game/graphics/surroundings.h"
+
 namespace msr::game {
 
 void step_sub_areas(float) {}
-void step_lighting(float) {}
+void step_lighting(float delta) { if (g_surroundings) g_surroundings->step(delta); }
 void drop_unused_resources(bool) {}
 bool player_position(Vector3*) { return false; }
 void set_layer_player_position(unsigned, const Vector3&) {}

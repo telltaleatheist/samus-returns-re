@@ -15,6 +15,8 @@ class WorldItemDrawer : public ItemDrawer {
     explicit WorldItemDrawer(uint32_t screen) : m_screen(screen) {}   // @ 0x0019ADF4
     void start() override;                    // @ 0x00590774
     void draw(const PassLook& look, const CameraView* view, DrawnItem* const* items, uint32_t count) override;   // @ 0x00590608
+    void set_fog(const float (&color)[4], float start, float end);   // @ 0x00590C80
+    WorldItemDrawer* world_drawer() override { return this; }
 
     // +0x04 not kept, 24 bytes: the lights among its items
     List<DrawnItem*> m_drawn{0, 10};          // +0x1C, those to draw
@@ -28,7 +30,7 @@ class WorldItemDrawer : public ItemDrawer {
     // +0xAC not kept, 16 bytes: not looked at
     float m_fog_start = 0.0f;                 // +0xBC
     float m_fog_end = 0.0f;                   // +0xC0
-    float mC4 = 1.0f;                         // +0xC4, for the drawer's m8C54
+    float m_fog_reach = 1.0f;                 // +0xC4, how many times farther the fog ends, for the drawer's m8C54
     uint32_t m_screen;                        // +0xC8
     // +0xCC not kept, 2588 bytes: the effects on the finished picture, and what they are set to
     bool m_draws_always = false;              // +0xAE8, even when no other pass draws
