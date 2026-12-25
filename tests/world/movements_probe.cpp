@@ -146,7 +146,9 @@ void say_actions(const CAnimationComponent& part) {
 // Where she aims, and the animation that each half of her has for it.
 void say_aim(const CAimComponent& aim, const CAnimationComponent& part) {
     said += "aim", say(aim.m_x, aim.m_y, aim.m_length, aim.m_angle, aim.m_free_x, aim.m_free_y, aim.m_smooth_x, aim.m_smooth_y, aim.m_last_x, aim.m_last_y);
-    say(aim.m_direction, aim.m_let_go_at, aim.m_holds, aim.m_since_shot, aim.m_front_seconds, aim.m_lets_front_go, aim.m_laser_waits), said += "\n";
+    say(aim.m_direction, aim.m_let_go_at, aim.m_holds, aim.m_since_shot, aim.m_front_seconds, aim.m_lets_front_go, aim.m_laser_waits);
+    say(static_cast<uint32_t>(aim.m_state), aim.m_free_angle, aim.m_side, aim.m_closed[0].from, aim.m_closed[0].to, aim.m_closed[1].from, aim.m_closed[1].to, aim.m_closed_speed,
+        aim.m_free_speed, aim.m_asked_angle), said += "\n";
     for (const CAnimatedNode* const node : part.m_tree->m_animated) {
         const auto& its = dynamic_cast<const CSamusBaseAnimationNode&>(*node);
         std::string file = "none";
@@ -315,11 +317,11 @@ int main() {
                     dynamic_cast<CSamusMovement&>(*movement).m_hears.m_messages.push_back({.action = PlayerAction::kJump, .event = static_cast<InputEvent>(left % 4), .value = 1});
                 break;
             case 'I': fill(bag, step.a), entity->ways[static_cast<size_t>(Way::kInventory)] = &bag; break;   // a: 1, the High Jump Boots, 2, the Space Jump, 4, the Morph Ball
-            case 'Y': {                                           // she has an aim and a gun, with four of the aim's settings
+            case 'Y': {                                           // she has an aim and a gun, with five of the aim's settings
                 its_aim = std::make_unique<CCharClassAimComponent>();
                 its_aim->name = StringId("AIM"), its_gun.name = StringId("GUN");
                 its_aim->laser_goes_after = read_one<float>(), its_aim->front_after_shot = read_one<float>();
-                its_aim->front_after_slant = read_one<float>(), its_aim->front_after_second_gun = read_one<float>();
+                its_aim->front_after_slant = read_one<float>(), its_aim->front_after_second_gun = read_one<float>(), its_aim->analog_interp = read_one<float>();
                 if (!game) game = std::make_unique<GameObject>(), g_game = game.get();
                 game->m_game_time = 1;
                 auto aims = std::make_unique<CAimComponent>();
@@ -339,10 +341,10 @@ int main() {
                 break;
             }
             case 'V': aim->step(read_one<float>()); break;
-            case 'W': {                                           // her gun, b: 1, the first, 2, 4, two of its fields; an event of an action, a: its kind
+            case 'W': {                                           // her gun, b: 1, the first, 2, 4, 32, three of its fields; an event of an action, a: its kind
                 const auto since = read_one<float>(), front = read_one<float>();
                 gun->mA8 = read_one<float>();
-                gun->m_uses_first = step.b & 1, gun->mA6 = (step.b & 2) != 0, gun->mC8 = (step.b & 4) != 0;
+                gun->m_uses_first = step.b & 1, gun->mA6 = (step.b & 2) != 0, gun->mC8 = (step.b & 4) != 0, gun->mAC = (step.b & 32) != 0;
                 if (step.b & 8) aim->m_since_shot = since;
                 if (step.b & 16) aim->m_front_seconds = front;
                 NamedValues none;

@@ -5,6 +5,7 @@
 
 #include "crt/arm_float.h"
 #include "game/engine/easing.h"
+#include "game/math/angles.h"
 #include "game/math/interpolate.h"
 #include "game/menus/display_object.h"
 #include "game/menus/menu_calls.h"
@@ -19,16 +20,6 @@ namespace {
 constexpr float kAlmostNothing = 0x1p-23f;
 
 bool is_whole(float way) { return std::bit_cast<int32_t>(way) >= 0x3F800000; }   // 1 or more, by its bits
-
-// The angle that is a whole turn or none from `from` and nearest to `to`. @ 0x00243924
-float nearest_turn(float from, float to) {
-    constexpr float kTurn = 0x1.921fb6p+2f;
-    const float more = canonical(from + kTurn), less = canonical(from - kTurn);
-    const float as_it_is = std::fabs(to - from), by_more = std::fabs(to - more), by_less = std::fabs(to - less);
-    if (by_less < as_it_is && by_less < by_more) return less;
-    if (by_more < as_it_is && by_more < by_less) return more;
-    return from;
-}
 
 }  // namespace
 

@@ -33,6 +33,7 @@ class CGunComponent : public CComponent {
     bool m_uses_first = true;                        // +0xA4, a primary gun, not a secondary one
     bool mA6 = false;                                // +0xA6, the animations are those of a shot's recoil
     float mA8 = 0;                                   // +0xA8, the same while it is above 0
+    bool mAC = false;                                // +0xAC, the free aim's animation comes at once, without passing over
     bool mC8 = false;                                // +0xC8, with the stick pushed ahead she always aims ahead
     // +0xCC not kept, 120 bytes: nothing ported reads it
 };

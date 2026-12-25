@@ -112,6 +112,9 @@ class CSamusMovement : public CPlayerMovement {
     bool asks_for_ball = false;                      // +0xBB8, by the second
     // +0xBBC not kept, 40 bytes: since she was the ball, and what is below
 
+    // aims: freely, or locked on a creature. False when no action starts for it. @ 0x002C571C
+    bool start_turn(bool forced, bool aims = false);
+
  private:
     void ask_by_input();                                             // @ 0x002C50B8
     bool has(const StringId& item) const;                            // of her inventory, 0x00186F58
@@ -131,7 +134,6 @@ class CSamusMovement : public CPlayerMovement {
     // The way she is asked to go. An action may keep her looking where she does. vtable +0xC8. @ 0x002C7A18
     void ask_to_go(const Vector3& way, const Vector3* look, float how_much);
     void turn_round();                                               // @ 0x002C4AD4
-    bool start_turn(bool forced);                                    // false when no action starts for it. @ 0x002C571C
     void relax_or_run();                                             // @ 0x002C89AC
     // In the air she plays "fall", or what her action names for it, and after a jump "jump2fall" once she goes down. Her usual state's, at
     // +0x754 in the original, whose table (0x006D4350) has it at +0x18. @ 0x0036E7F4

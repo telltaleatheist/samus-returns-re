@@ -4032,7 +4032,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D8160	576	36			unknown	none	no evidence			
 001D83A0	16				samus	likely	related code 0.92, strength 2.9: callers			
 001D83B0	60	16		1067	unknown	none	no evidence			
-001D83EC	40				unknown	none	no evidence			
+001D83EC	40				unknown	none	no evidence	src/game/world/aim_component.cpp action_of	samus_aims_freely samus_aims_freely_in_first_level	
 001D8414	48	4			unknown	none	no evidence			
 001D8444	40				unknown	none	no evidence			
 001D846C	48				world	weak	related code 0.71, strength 1.7: callers			
@@ -4162,7 +4162,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E1E04	204	8			samus	weak	related code 0.62, strength 0.9: callers			
 001E1ED0	104				unknown	none	no evidence			
 001E1F38	16				unknown	none	no evidence	src/game/world/entity.cpp use_class	entities entities_real	
-001E1F48	176	8			unknown	none	no evidence			
+001E1F48	176	8			unknown	none	no evidence	src/game/world/aim_component.cpp hold	samus_aims_freely samus_aims_freely_in_first_level	
 001E1FF8	168	8			unknown	none	no evidence			
 001E20A0	416	16			engine	weak	related code 0.86, strength 1.5: callers	src/game/world/actor_class.cpp CCharClassComponent::read	actor_files, actor_files_real	
 001E2240	256	16			world	weak	related code 0.74, strength 2.3: callers, callees			
@@ -4754,7 +4754,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0020D8E4	132	4			lua	likely	related code 0.89, strength 4.2: callers, neighbors	src/game/script/arguments.cpp	script_calls	
 0020D968	132	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
 0020D9EC	288	12			lua	weak	related code 0.75, strength 3.8: callers, neighbors	src/game/script/arguments.cpp	script_calls	
-0020DB0C	72	12			unknown	none	no evidence	src/game/collision/shape.cpp	shape_boxes	
+0020DB0C	72	12			unknown	none	no evidence	src/game/math/angles.h within_half_turn	shape_boxes	
 0020DB54	880	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltable.c	lua_scripts lua_suite	
 0020DEC4	1120	36			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltable.c	lua_scripts lua_suite	
 0020E324	84	8			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lundump.c	lua_scripts lua_shipped lua_suite	
@@ -5821,7 +5821,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00243714	88	4			lua	high	in the script function table 006C6BE8			
 0024376C	164	8			lua	high	in the script function table 006C6BE8			
 00243810	276	4			unknown	none	no evidence			
-00243924	92	4			unknown	none	no evidence	src/game/menus/effects.cpp	effect_step_MoveEffect_004EF0E4	
+00243924	92	4			unknown	none	no evidence	src/game/math/angles.h nearest_turn	effect_step_MoveEffect_004EF0E4	
 00243980	48	8			lua	high	in the script function table 006C7E18			
 002439B0	32	4			lua	high	in the script function table 006C7E18			
 002439D0	92	8			lua	high	in the script function table 006C6BE8			
@@ -7671,8 +7671,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0029EB78	4			138	samus	high	class 0077B75C: vtable			
 0029EB7C	4			138	samus	high	file 138: between 0029EB78 and 0029EB80			0029EB80
 0029EB80	136	4		138	samus	high	file 138: reads its variable 0070F380			
-0029EC08	32			138	samus	high	file 138: between 0029EB80 and 0029ECA8			
-0029EC28	128	4		138	samus	high	file 138: between 0029EB80 and 0029ECA8			
+0029EC08	32			138	samus	high	file 138: between 0029EB80 and 0029ECA8	src/game/world/aim_component.cpp CAimComponent::end_free	samus_aims_freely samus_aims_freely_in_first_level	
+0029EC28	128	4		138	samus	high	file 138: between 0029EB80 and 0029ECA8	src/game/world/aim_component.cpp CAimComponent::step_free	samus_aims_freely samus_aims_freely_in_first_level	
 0029ECA8	64		create	138	samus	high	class 0077B694: create	src/game/world/aim_component.cpp CAimComponent::CAimComponent	registrations	
 0029ECE8	96	4		138	samus	high	file 138: between 0029ECA8 and 0029F244			
 0029ED48	600	32		138	samus	high	file 138: between 0029ECA8 and 0029F244	src/game/world/aim_component.cpp CAimComponent::hear_input	samus_aims samus_aims_in_first_level	
@@ -7680,11 +7680,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0029F064	72			138	samus	high	file 138: between 0029ECA8 and 0029F244			0029F0AC
 0029F0AC	140			138	samus	high	file 138: between 0029ECA8 and 0029F244			
 0029F138	240	36		138	samus	high	file 138: between 0029ECA8 and 0029F244			
-0029F228	28			138	samus	high	file 138: between 0029ECA8 and 0029F244			
-0029F244	964	68		138	samus	high	file 138: reads its variable 0070F3AC			
+0029F228	28			138	samus	high	file 138: between 0029ECA8 and 0029F244	src/game/world/aim_component.cpp CAimComponent::step_state	samus_aims samus_aims_freely samus_aims_freely_in_first_level	
+0029F244	964	68		138	samus	high	file 138: reads its variable 0070F3AC	src/game/world/aim_component.cpp CAimComponent::end_free	samus_aims_freely samus_aims_freely_in_first_level	
 0029F608	3664	176		138	samus	high	file 138: reads its variable 0077B6B4			
-002A0458	4			138	samus	high	file 138: between 0029F608 and 002A0678			002A045C
-002A045C	540	56		138	samus	high	file 138: between 0029F608 and 002A0678			
+002A0458	4			138	samus	high	file 138: between 0029F608 and 002A0678	src/game/world/aim_component.cpp CAimComponent::begin_free	samus_aims_freely samus_aims_freely_in_first_level	002A045C
+002A045C	540	56		138	samus	high	file 138: between 0029F608 and 002A0678	src/game/world/aim_component.cpp CAimComponent::begin_free	samus_aims_freely samus_aims_freely_in_first_level	
 002A0678	436	4		138	samus	high	class 0077B694: vtable	src/game/world/aim_component.cpp CAimComponent::prepare	samus_in_play	
 002A082C	276	4		138	samus	high	file 138: between 002A0678 and 002A0B80			
 002A0940	224	12		138	samus	high	file 138: between 002A0678 and 002A0B80			
@@ -7700,9 +7700,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002A181C	60			138	samus	high	file 138: between 002A1370 and 002A1858			
 002A1858	572	36		138	samus	high	file 138: reads its variable 0070F398			
 002A1A94	456	48		138	samus	high	file 138: reads its variable 0070F3AC			
-002A1C5C	944	20		138	samus	high	file 138: between 002A1A94 and 002A2110			
-002A200C	4			138	samus	high	file 138: between 002A1A94 and 002A2110			002A2010
-002A2010	256			138	samus	high	file 138: between 002A1A94 and 002A2110			
+002A1C5C	944	20		138	samus	high	file 138: between 002A1A94 and 002A2110	src/game/world/aim_component.cpp CAimComponent::turn_to	samus_aims_freely samus_aims_freely_in_first_level	
+002A200C	4			138	samus	high	file 138: between 002A1A94 and 002A2110	src/game/world/aim_component.cpp CAimComponent::ask_for_state	samus_aims samus_aims_freely samus_aims_freely_in_first_level	002A2010
+002A2010	256			138	samus	high	file 138: between 002A1A94 and 002A2110	src/game/world/aim_component.cpp CAimComponent::ask_for_state	samus_aims samus_aims_freely samus_aims_freely_in_first_level	
 002A2110	24			138	samus	high	class 0077B694: vtable	src/game/world/aim_component.cpp CAimComponent::renew	samus_in_play	002A2128
 002A2128	140	8		138	samus	high	file 138: between 002A2110 and 002A21B4	src/game/world/aim_component.cpp CAimComponent::forget	samus_aims samus_aims_in_first_level	
 002A21B4	204	8		138	samus	high	class 0077B694: vtable	src/game/world/aim_component.cpp CAimComponent::step	samus_aims samus_aims_in_first_level	
@@ -10215,7 +10215,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003455F0	4			886	engine	high	file 886: between 00345168 and 00345634	src/game/world/movement.h colliders_are_new	movements	
 003455F4	64			886	engine	high	file 886: between 00345168 and 00345634			
 00345634	856	20		886	engine	high	file 886: reads its variable 00799E0C	src/game/world/movement.cpp CMovementComponent::turn_by_action	samus_walks samus_walks_in_first_level	
-0034598C	152	12		886	engine	high	file 886: between 00345634 and 00345CA0			
+0034598C	152	12		886	engine	high	file 886: between 00345634 and 00345CA0	src/game/world/aim_component.cpp CAimComponent::side_of_motion	samus_aims_freely samus_aims_freely_in_first_level	
 00345A24	264	8		886	engine	high	file 886: between 00345634 and 00345CA0	src/game/world/movement.cpp CMovementComponent::project	samus_walks samus_walks_in_first_level	
 00345B2C	372	12		886	engine	high	file 886: between 00345634 and 00345CA0	src/game/world/movement.cpp CMovementComponent::project	samus_walks samus_walks_in_first_level	
 00345CA0	164	16		886	engine	high	file 886: reads its variable 00799E18			
@@ -18541,11 +18541,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A63F4	460	24		138	samus	high	file 138: between 005A63E8 and 005A72A8			
 005A65C0	776	24		138	samus	high	file 138: between 005A63E8 and 005A72A8			
 005A68C8	2528	40		138	samus	high	file 138: between 005A63E8 and 005A72A8			
-005A72A8	1148	60		138	samus	high	file 138: reads its variable 0070F390			
+005A72A8	1148	60		138	samus	high	file 138: reads its variable 0070F390	src/game/world/aim_component.cpp CAimComponent::wanted_state	samus_aims samus_aims_freely samus_aims_freely_in_first_level	
 005A7724	1112	68		138	samus	high	file 138: reads its variable 0070F38C	src/game/world/aim_component.cpp CAimComponent::direction	samus_aims samus_aims_in_first_level	
-005A7B7C	204	8		138	samus	high	file 138: between 005A7724 and 005A82F8			
+005A7B7C	204	8		138	samus	high	file 138: between 005A7724 and 005A82F8	src/game/world/aim_component.cpp CAimComponent::out_of_closed	samus_aims_freely samus_aims_freely_in_first_level	
 005A7C48	160	12		138	samus	high	file 138: between 005A7724 and 005A82F8			
-005A7CE8	1552	48		138	samus	high	file 138: between 005A7724 and 005A82F8			
+005A7CE8	1552	48		138	samus	high	file 138: between 005A7724 and 005A82F8	src/game/world/aim_component.cpp CAimComponent::asked_angle	samus_aims_freely samus_aims_freely_in_first_level	
 005A82F8	468	48		138	samus	high	file 138: reads its variable 0077B80C			
 005A84CC	12	4	returns constant	138	samus	high	class 0077B694: vtable			
 005A84D8	12	4	returns constant	114	graphics-engine	high	class 00779F28: vtable			
@@ -18976,7 +18976,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B33EC	12	4	returns constant	889	graphics-engine	high	class 00799FFC: vtable			
 005B33F8	52				unknown	none	no evidence	src/game/world/animation_component.cpp CAnimationComponent::tag		
 005B342C	108				samus	weak	related code 0.79, strength 1.8: callers			
-005B3498	56	4			unknown	none	no evidence			
+005B3498	56	4			unknown	none	no evidence	src/game/world/aim_component.cpp action_of	samus_aims_freely samus_aims_freely_in_first_level	
 005B34D0	108				unknown	none	no evidence			
 005B353C	72	4			samus	weak	related code 0.61, strength 1.4: callers			
 005B3584	240	16			graphics-engine	weak	related code 0.71, strength 1.9: callers, neighbors			
@@ -22371,8 +22371,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006A6194	248				samus	likely	related code 1.00, strength 2.3: callers, callees			
 006A628C	4				samus	weak	related code 1.00, strength 1.5: neighbors			
 006A6290	4				samus	weak	related code 1.00, strength 1.5: neighbors			
-006A6294	244				samus	likely	related code 0.85, strength 2.3: callers, neighbors			
-006A6388	372				samus	likely	related code 0.89, strength 2.7: callers, neighbors, callees			
+006A6294	244				samus	likely	related code 0.85, strength 2.3: callers, neighbors	src/game/world/aim_component.cpp CAimComponent::to_wanted	samus_aims_freely samus_aims_freely_in_first_level	
+006A6388	372				samus	likely	related code 0.89, strength 2.7: callers, neighbors, callees	src/game/world/aim_component.cpp CAimComponent::step_state	samus_aims samus_aims_freely samus_aims_freely_in_first_level	
 006A64FC	4				unknown	none	no evidence			
 006A6500	4				world	weak	related code 0.75, strength 1.0: neighbors			
 006A6504	244				world	likely	related code 0.97, strength 2.7: callers			

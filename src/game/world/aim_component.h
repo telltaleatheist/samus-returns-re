@@ -43,7 +43,13 @@ class CCharClassAimComponent : public CCharClassComponent {
     float front_after_second_gun = 0x1.ccccccp-2f;   // +0x60
 };
 
-// vtable 0x006CC87C. Only its usual state is ported; docs/movement.md, "Where she aims", names the rest.
+// Of the free aim's angles.
+struct AimStretch {
+    float from = -1;   // +0x0
+    float to = -1;     // +0x4
+};
+
+// vtable 0x006CC87C. Its usual state and the free aim are ported; docs/movement.md, "Where she aims" and "She aims freely", names the rest.
 class CAimComponent : public CComponent {
  public:
     static constexpr uint32_t k3dsSize = 0x270;
@@ -64,9 +70,16 @@ class CAimComponent : public CComponent {
     void find_direction();                                           // in each step, and for an animation that is chosen. @ 0x002A127C
 
     AimState m_state = AimState::kUsual;             // +0x38, there a pointer to one of the four states, each with its number
-    // +0x3C not kept, 192 bytes: the four states, and which is wanted (+0x64)
+    // +0x3C not kept, 40 bytes: the state before, and a list of the four
+    AimState m_wanted = AimState::kNone;             // +0x64
+    bool m_steps = false;                            // +0x68, a state's step runs: another state comes only after it
+    // +0x69 not kept, 147 bytes: a flag that is never seen set, and the four states
     // +0xFC not kept, 4 bytes: the settings again
-    // +0x100 not kept, 32 bytes: the free aim's angle, side and speeds
+    float m_free_angle = 0;                          // +0x100, of the free aim: 0 is ahead, half pi up, one and a half down
+    float m_side = 0;                                // +0x104, that she faces: half pi or less half pi
+    AimStretch m_closed[2];                          // +0x108, angles where it doesn't stay: hanging, those at the wall. Below 0: none
+    float m_closed_speed = 0x1.921fb6p+0f;           // +0x118, that it crosses one with, each second
+    float m_free_speed = 0;                          // +0x11C, written only
     float m_laser_waits = 0;                         // +0x120, seconds
     PlayerActionListener m_hears;                    // +0x124, "AIM_INPUT"
     float m_x = 0;                                   // +0x14C, the stick: above 0 is ahead of her
@@ -91,7 +104,9 @@ class CAimComponent : public CComponent {
     bool m_auto_aim = true;                          // +0x1A8
     float m_auto_aim_width = 0;                      // +0x1AC, now
     float m_auto_aim_cone_length = 0;                // +0x1B0
-    // +0x1B4 not kept, 172 bytes: what it aims at by itself or is locked to
+    // +0x1B4 not kept, 8 bytes: how far off the stick's angle what it aims at by itself is
+    float m_asked_angle = 0;                         // +0x1BC, where the stick wants the free aim
+    // +0x1C0 not kept, 160 bytes: what it aims at by itself or is locked to
     bool m_lock_on_sound = true;                     // +0x260
     // +0x264 not kept, 12 bytes: the lock's
 
@@ -101,6 +116,19 @@ class CAimComponent : public CComponent {
     uint8_t direction() const;                                       // @ 0x005A7724
     uint8_t direction_by_stick(const CSamusMovement& movement) const;
     bool counts_as_front(const CSamusMovement& movement) const;
+
+    AimState wanted_state() const;                                   // kNone: this one. @ 0x005A72A8
+    void ask_for_state();                                            // @ 0x002A2010
+    void to_wanted();                                                // @ 0x006A6294
+    void step_state(float delta);                                    // @ 0x006A6388
+    void begin_free();                                               // @ 0x002A045C
+    void step_free(float delta);                                     // @ 0x0029EC28
+    void end_free(AimState next);                                    // @ 0x0029EC08, 0x0029F244
+    float side_of_motion() const;                                    // 1 or -1, by an action's motion that was cut short. @ 0x0034598C
+    float asked_angle();                                             // @ 0x005A7CE8
+    float out_of_closed(float angle) const;                          // @ 0x005A7B7C
+    void turn_to(float angle, float delta);                          // @ 0x002A1C5C
+    void look_by_stick(bool else_ahead) const;                       // inline in 0x002A1C5C and 0x0029F244
 };
 
 }  // namespace msr::game

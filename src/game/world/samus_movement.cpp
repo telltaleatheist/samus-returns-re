@@ -474,15 +474,15 @@ void CSamusMovement::turn_round() {
     start_turn(forced);
 }
 
-// Left out: another one while she aims freely or is locked on a creature (her aim's state 2 or 3), and that her gun is told (0x002AC8B8).
-bool CSamusMovement::start_turn(bool forced) {
-    static const StringId kTweak("Tweak Turn Action"), kCrouched("crouchturn"), kTurn("relaxturn");
+// Left out: that it asks her aim itself (its state 2 or 3), and that her gun is told (0x002AC8B8).
+bool CSamusMovement::start_turn(bool forced, bool aims) {
+    static const StringId kTweak("Tweak Turn Action"), kCrouched("crouchturn"), kTurn("relaxturn"), kAimsTurn("relaxanalogwideturn");
     CAnimationComponent& its = *animation_of(*entity);
     if (NamedValues* const says = its.tag(kTweak)) {
         StringId name;
         if (!names_action(*says, &name) || name.empty() || !its.play(name, -1.0f, forced ? kOnlyAfter : 0)) return false;
     } else if (const bool crouches = action_has(*entity, "Crouch"); crouches || !in_air) {
-        if (!its.play(crouches ? kCrouched : kTurn, -1.0f, forced ? kAgain : 0)) return false;
+        if (!its.play(crouches ? kCrouched : aims ? kAimsTurn : kTurn, -1.0f, forced ? kAgain : 0)) return false;
     }
     m_turns_back = false;
     return true;
