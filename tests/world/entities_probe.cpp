@@ -32,6 +32,10 @@
 #include "game/world/spawn_point.h"
 #include "game/world/sub_areas.h"
 #include "../collision/say_shapes.h"
+#include "no_actions.h"
+
+// The animation is a double, too, which has no actions.
+bool msr::game::action_has(const CEntity&, const char*) { return false; }
 
 using namespace msr;
 using namespace msr::game;

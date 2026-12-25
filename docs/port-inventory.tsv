@@ -3151,7 +3151,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0019E80C	72	4			unknown	none	no evidence			
 0019E854	40				unknown	none	no evidence			
 0019E87C	12				unknown	none	no evidence			
-0019E888	160				unknown	none	no evidence			
+0019E888	160				unknown	none	no evidence	src/game/world/action_tags.cpp plays_action	samus_in_play	
 0019E928	48	4			engine	high	read: allocates memory			
 0019E958	36	4			unknown	none	no evidence			
 0019E97C	144	8			sdk	high	same code as A Link Between Worlds 00106030			
@@ -4035,7 +4035,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D83EC	40				unknown	none	no evidence	src/game/world/aim_component.cpp action_of	samus_aims_freely samus_aims_freely_in_first_level	
 001D8414	48	4			unknown	none	no evidence			
 001D8444	40				unknown	none	no evidence			
-001D846C	48				world	weak	related code 0.71, strength 1.7: callers			
+001D846C	48				world	weak	related code 0.71, strength 1.7: callers	src/game/world/action_tags.cpp start_action_at_end		
 001D849C	108				unknown	none	no evidence	src/game/world/animation_component.cpp CAnimationComponent::tag_number	actions, actions_real	
 001D8508	56				world	weak	related code 0.75, strength 1.5: callers	src/game/world/blocks.cpp place_of_model	blocks blocks_real	
 001D8540	36				unknown	none	no evidence			
@@ -8143,7 +8143,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002C1144	4			916	enemies	high	class 0079B0C8: vtable			002C1148
 002C1148	428	20		916	enemies	high	file 916: between 002C1144 and 002C1344			
 002C12F4	80			916	enemies	high	file 916: between 002C1144 and 002C1344	src/game/world/life_component.cpp CLifeComponent::lets_through	life shots_hurt	
-002C1344	4			916	enemies	high	class 0079B0C8: vtable			002C1348
+002C1344	4			916	enemies	high	class 0079B0C8: vtable	src/game/world/life_component.h CLifeComponent::pre_begin_play	life	002C1348
 002C1348	208	12		916	enemies	high	file 916: between 002C1344 and 002C1418	src/game/world/life_component.cpp CLifeComponent::take_from_items	life	
 002C1418	932	428	fields	916	enemies	high	class 0079B0C8: fields	src/game/world/life_component.cpp CLifeComponent::declare	registrations	
 002C17BC	60	8		916	enemies	high	class 0079B0C8: accessor	src/game/world/life_component.h CLifeComponent::set_not_hurt_for	life	
@@ -9892,39 +9892,39 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0032C204	104	16		711	world	high	file 711: reads its variable 0074BE88			
 0032C26C	384	32		711	world	high	file 711: reads its variable 00790BC0			
 0032C3EC	104	16		711	world	high	file 711: reads its variable 0074BE84			
-0032C454	712	56		711	world	high	class 00790B34: vtable			
+0032C454	712	56		711	world	high	class 00790B34: vtable	src/game/world/door_life.cpp CDoorLifeComponent	doors, samus_in_play	
 0032C71C	32			711	world	high	file 711: between 0032C454 and 0032C7DC			
-0032C73C	160	12		711	world	high	file 711: between 0032C454 and 0032C7DC			
+0032C73C	160	12		711	world	high	file 711: between 0032C454 and 0032C7DC	src/game/world/door_life.cpp CDoorLifeComponent	doors, samus_in_play	
 0032C7DC	444	28		711	world	high	file 711: reads its variable 00790BC0			
-0032C998	1388	64		711	world	high	file 711: reads its variable 0074BE84			
-0032CF04	104	4		711	world	high	file 711: between 0032C998 and 0032CF6C			
+0032C998	1388	64		711	world	high	file 711: reads its variable 0074BE84	src/game/world/door_life.cpp CDoorLifeComponent	doors, samus_in_play	
+0032CF04	104	4		711	world	high	file 711: between 0032C998 and 0032CF6C	src/game/world/door_life.cpp CDoorLifeComponent	doors, samus_in_play	
 0032CF6C	420	24		711	world	high	file 711: reads its variable 00790BC0			
-0032D110	640	24		711	world	high	file 711: between 0032CF6C and 0032D390			
-0032D390	76	12		711	world	high	class 00790B34: vtable			
-0032D3DC	32			711	world	high	class 00790B34: accessor			
-0032D3FC	8			711	world	high	file 711: between 0032D3DC and 0032D404			
-0032D404	640	248	fields	711	world	high	class 00790B34: fields			
-0032D684	1148	164		711	world	high	class 00790B34: vtable			
+0032D110	640	24		711	world	high	file 711: between 0032CF6C and 0032D390	src/game/world/door_life.cpp CDoorLifeComponent	doors, samus_in_play	
+0032D390	76	12		711	world	high	class 00790B34: vtable	src/game/world/door_life.cpp CDoorLifeComponent	doors, samus_in_play	
+0032D3DC	32			711	world	high	class 00790B34: accessor	src/game/world/door_life.cpp CDoorLifeComponent	doors, samus_in_play	
+0032D3FC	8			711	world	high	file 711: between 0032D3DC and 0032D404	src/game/world/door_life.h CDoorLifeComponent::lets_through	samus_in_play	
+0032D404	640	248	fields	711	world	high	class 00790B34: fields	src/game/world/door_life.cpp CDoorLifeComponent::declare	registration	
+0032D684	1148	164		711	world	high	class 00790B34: vtable	src/game/world/door_life.cpp CDoorLifeComponent	doors, samus_in_play	
 0032DB00	680	28		711	world	high	file 711: between 0032D684 and 0032DDA8			
-0032DDA8	144	20		711	world	high	class 00790B34: vtable			
-0032DE38	440	16		711	world	high	class 00790B34: vtable			
-0032DFF0	192	8		711	world	high	file 711: between 0032DE38 and 0032EC6C			
+0032DDA8	144	20		711	world	high	class 00790B34: vtable	src/game/world/door_life.cpp CDoorLifeComponent	doors, samus_in_play	
+0032DE38	440	16		711	world	high	class 00790B34: vtable	src/game/world/door_life.cpp CDoorLifeComponent	doors, samus_in_play	
+0032DFF0	192	8		711	world	high	file 711: between 0032DE38 and 0032EC6C	src/game/world/door_life.cpp CDoorLifeComponent	doors, samus_in_play	
 0032E0B0	340	28		711	world	high	file 711: between 0032DE38 and 0032EC6C			
-0032E204	2664	292		711	world	high	file 711: between 0032DE38 and 0032EC6C			
-0032EC6C	308	16		711	world	high	class 00790B34: vtable			
+0032E204	2664	292		711	world	high	file 711: between 0032DE38 and 0032EC6C	src/game/combat/damage_source.cpp damage_sources_of	doors, samus_in_play	
+0032EC6C	308	16		711	world	high	class 00790B34: vtable	src/game/world/door_life.cpp CDoorLifeComponent	doors, samus_in_play	
 0032EDA0	200	28		711	world	high	file 711: reads its variable 0074BE88			
 0032EE68	8		create	711	world	high	class 00790C20: create			
 0032EE70	704	96	fields	711	world	high	class 00790C20: fields	src/game/tunables/world_tunables.cpp CTunableDoorLifeComponent::declare	registrations	
 0032F130	16			711	world	high	class 00790C20: vtable			
 0032F140	4			711	world	high	class 00790C20: vtable			
 0032F144	192	24		711	world	high	file 711: between 0032F140 and 0032F204			
-0032F204	448	20		711	world	high	class 00790B34: vtable			
+0032F204	448	20		711	world	high	class 00790B34: vtable	src/game/world/door_life.cpp CDoorLifeComponent	doors, samus_in_play	
 0032F3C4	188	8		711	world	high	class 00790B34: accessor			
 0032F480	256	8		711	world	high	file 711: between 0032F3C4 and 0032F580			
-0032F580	896	108		711	world	high	file 711: reads its variable 00790BF0			
-0032F900	272	20		711	world	high	class 00790B34: vtable			
-0032FA10	68			711	world	high	class 00790B34: accessor			
-0032FA54	480	40		711	world	high	class 00790B34: constructor			
+0032F580	896	108		711	world	high	file 711: reads its variable 00790BF0	src/game/world/door_life.cpp CDoorLifeComponent	doors, samus_in_play	
+0032F900	272	20		711	world	high	class 00790B34: vtable	src/game/world/door_life.cpp CDoorLifeComponent	doors, samus_in_play	
+0032FA10	68			711	world	high	class 00790B34: accessor	src/game/world/door_life.cpp CDoorLifeComponent	doors, samus_in_play	
+0032FA54	480	40		711	world	high	class 00790B34: constructor	src/game/world/door_life.cpp CDoorLifeComponent	doors, samus_in_play	
 0032FC34	16			711	world	high	class 00790B34: vtable			
 0032FC44	628	124		711	world	high	class 00790B34: vtable			
 0032FEB8	92	4	create	378	enemies	high	class 00783D3C: create			
@@ -10566,19 +10566,19 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0035ECA0	360	4		704	collision	high	file 704: between 0035EA28 and 0035EE08	src/game/world/collision_component.cpp	movements movements_real level_real	
 0035EE08	356	8		704	collision	high	class 00790778: vtable			
 0035EF6C	4			704	collision	high	class 00790778: vtable	src/game/world/collision_component.cpp	movements movements_real level_real	0035EF70
-0035EF70	856			704	collision	high	file 704: between 0035EF6C and 0035F2C8			
+0035EF70	856			704	collision	high	file 704: between 0035EF6C and 0035F2C8	src/game/world/collision_component.cpp CCollisionComponent	colliders_by_action, samus_in_play	
 0035F2C8	4			704	collision	high	class 00790778: vtable	src/game/world/collision_component.h put_away		
 0035F2CC	156	48	fields	704	collision	high	class 00790778: fields			
-0035F368	844			704	collision	high	file 704: between 0035F2CC and 0035FFD0			
+0035F368	844			704	collision	high	file 704: between 0035F2CC and 0035FFD0	src/game/world/collision_component.cpp CCollisionComponent	colliders_by_action, samus_in_play	
 0035F6B4	348	16		704	collision	high	file 704: between 0035F2CC and 0035FFD0			
-0035F810	396	12		704	collision	high	file 704: between 0035F2CC and 0035FFD0			
+0035F810	396	12		704	collision	high	file 704: between 0035F2CC and 0035FFD0	src/game/world/collision_component.cpp CCollisionComponent	colliders_by_action, samus_in_play	
 0035F99C	1588	20		704	collision	high	file 704: between 0035F2CC and 0035FFD0	src/game/world/collision_component.cpp	movements movements_real level_real	
 0035FFD0	32			704	collision	high	class 00790778: vtable	src/game/world/collision_component.cpp renew	players_real	0035FFF0
-0035FFF0	596			704	collision	high	file 704: between 0035FFD0 and 00361D10			
-00360244	2292	52		704	collision	high	file 704: between 0035FFD0 and 00361D10			
+0035FFF0	596			704	collision	high	file 704: between 0035FFD0 and 00361D10	src/game/world/collision_component.cpp CCollisionComponent	colliders_by_action, samus_in_play	
+00360244	2292	52		704	collision	high	file 704: between 0035FFD0 and 00361D10	src/game/world/collision_component.cpp CCollisionComponent	colliders_by_action, samus_in_play	
 00360B38	1092			704	collision	high	file 704: between 0035FFD0 and 00361D10	src/game/world/collision_component.cpp	samus_falls samus_falls_in_levels	
-00360F7C	1224	40		704	collision	high	file 704: between 0035FFD0 and 00361D10			
-00361444	1116			704	collision	high	file 704: between 0035FFD0 and 00361D10			
+00360F7C	1224	40		704	collision	high	file 704: between 0035FFD0 and 00361D10	src/game/world/collision_component.cpp CCollisionComponent	colliders_by_action, samus_in_play	
+00361444	1116			704	collision	high	file 704: between 0035FFD0 and 00361D10	src/game/world/collision_component.cpp CCollisionComponent	colliders_by_action, samus_in_play	
 003618A0	1108			704	collision	high	file 704: between 0035FFD0 and 00361D10	src/game/world/collision_component.cpp	samus_falls samus_falls_in_levels	
 00361CF4	28			704	collision	high	file 704: between 0035FFD0 and 00361D10			
 00361D10	36			704	collision	high	class 00790778: vtable	src/game/world/collision_component.cpp	movements movements_real level_real	
@@ -18614,7 +18614,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A9860	188	8			enemies	weak	related code 0.66, strength 1.2: callers, neighbors			
 005A991C	56				unknown	none	no evidence			
 005A9954	12	4	returns constant	910	enemies	high	class 0079ACEC: vtable			
-005A9960	68	8			unknown	none	no evidence			
+005A9960	68	8			unknown	none	no evidence	src/game/world/door_life.cpp CDoorLifeComponent::hit	doors, samus_in_play	
 005A99A4	60	4			unknown	none	no evidence			
 005A99E0	12	4	returns constant	916	enemies	high	class 0079B0C8: vtable			
 005A99EC	44	4		695	samus	high	class 0078FEC8: vtable			
@@ -18883,9 +18883,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AFDDC	32	4		727	samus	high	file 727: between 005AFD6C and 005AFE48	src/game/world/character_movement.cpp	movements movements_real	
 005AFDFC	76	4		727	samus	high	file 727: between 005AFD6C and 005AFE48	src/game/world/character_movement.cpp	samus_falls samus_falls_in_levels movements	
 005AFE48	12	4	returns constant	727	samus	high	class 007915EC: vtable			
-005AFE54	652	36			samus	weak	related code 0.76, strength 2.7: shared data, neighbors			
+005AFE54	652	36			samus	weak	related code 0.76, strength 2.7: shared data, neighbors	src/game/world/door_life.cpp CDoorLifeComponent	doors, samus_in_play	
 005B00E0	280	144			unknown	none	no evidence			
-005B01F8	272	12			world	likely	related code 0.90, strength 2.8: callers, neighbors			
+005B01F8	272	12			world	likely	related code 0.90, strength 2.8: callers, neighbors	src/game/world/door_life.cpp CDoorLifeComponent	doors, samus_in_play	
 005B0308	12	4	returns constant	711	world	high	class 00790C20: vtable			
 005B0314	12	4	returns constant	711	world	high	class 00790B34: vtable			
 005B0320	44				unknown	none	no evidence			
@@ -22389,8 +22389,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006A6C40	372				bosses	likely	related code 0.89, strength 2.6: callers, neighbors, callees			
 006A6DB4	4				bosses	weak	related code 0.67, strength 1.0: neighbors			
 006A6DB8	4				world	weak	related code 0.67, strength 1.0: neighbors			
-006A6DBC	244				world	likely	related code 0.97, strength 2.7: callers			
-006A6EB0	372				world	likely	related code 1.00, strength 2.5: callers, neighbors			
+006A6DBC	244				world	likely	related code 0.97, strength 2.7: callers	src/game/world/door_life.cpp CDoorLifeComponent	doors, samus_in_play	
+006A6EB0	372				world	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/world/door_life.cpp CDoorLifeComponent	doors, samus_in_play	
 006A7024	4				world	weak	related code 0.86, strength 1.0: neighbors			
 006A7028	4				unknown	none	no evidence			
 006A702C	244				bosses	weak	related code 0.73, strength 1.9: callers			

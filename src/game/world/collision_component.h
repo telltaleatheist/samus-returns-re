@@ -6,6 +6,7 @@
 #include "game/collision/collider.h"
 #include "game/world/component.h"
 
+namespace msr { class NamedValues; }
 namespace msr::file { class Registry; }
 
 namespace msr::game {
@@ -26,7 +27,7 @@ class CCollisionComponent : public CComponent {
     void put_away() override { turned_off(); }                       // @ 0x0035F2C8
     void begin_play() override;                                      // @ 0x00361D10
     void step(float delta) override;                                 // @ 0x0014B344
-    void turned_on() override;                                       // into the level's space. @ 0x00361D34, 0x0035ECA0
+    void turned_on() override;                                       // into the level's space. @ 0x00361D34
     void turned_off() override;                                      // and out of it. @ 0x0035EF6C
     void placed(const Vector3&) override { place_all(true); }
 
@@ -48,13 +49,21 @@ class CCollisionComponent : public CComponent {
     std::vector<ColliderRow> m_rows;                 // +0x30
     bool m_in_space = false;                         // +0x48
     bool m_follows = true;                           // +0x49, its settings' +0x44: each step, not only when it is put somewhere
-    // +0x4A not kept, 6 bytes: what an action did to them (0x0035F810)
+    bool m_was_in_space = false;                     // +0x4A, before an action took them out, or since something would have put them in
+    bool m_action_takes_out = false;                 // +0x4B
+    const void* m_action_says = nullptr;             // +0x4C, the tag "Modify Collider State" that they are changed by now, or null
     // +0x50 not kept, 68 bytes: not known, and a handle to what freezes it
 
     static const file::Registry* s_files;            // ours alone: where their files are read from; set by ActorClasses
 
  private:
     void place(ColliderRow& row, bool always);                       // @ 0x001EBF04
+    void put_in_space();                                             // @ 0x0035ECA0
+    // As its action at play says: on other layers while it has "Modify Collider State", out of the space while it has "Disable Colliders".
+    // @ 0x0035F810
+    void follow_action();
+    void change_as(NamedValues& arguments, bool from_file);          // of that tag: from the layers they have, or from its file's. @ 0x00360F7C, 0x00360244
+    void as_in_file();                                               // @ 0x0035FFF0
     void drop_other_side();                                          // @ 0x0035F99C
 };
 

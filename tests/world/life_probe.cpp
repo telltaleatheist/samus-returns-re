@@ -15,7 +15,7 @@
 #include "game/base/named_values.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
-#include "game/world/action_tags.h"
+#include "no_actions.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/inventory_component.h"
@@ -71,7 +71,6 @@ void show(const CLifeComponent& p) {
 
 // In place of the game's, which would need an animation.
 bool msr::game::action_has(const CEntity&, const char* tag) { return tags.contains(tag); }
-bool msr::game::names_action(NamedValues&, StringId*) { return false; }
 
 int main() {
     build_classes();

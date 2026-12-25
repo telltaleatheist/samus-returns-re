@@ -1,9 +1,11 @@
 // What the action that an entity's animation plays says of itself: its tags. docs/actor-files.md.
 #pragma once
+#include <cstdint>
+
+#include "game/world/actor_actions.h"
 
 namespace msr {
 class NamedValues;
-class StringId;
 }
 
 namespace msr::game {
@@ -12,6 +14,13 @@ class CEntity;
 
 // Whether it has that tag now, "Flying" for example. No without an animation part, where the original reads through null: FIX (A). @ 0x001ED38C
 bool action_has(const CEntity& entity, const char* tag);
+// What the action says with that tag, or null.
+const ActionCall::Span* action_tag(const CEntity& entity, const char* tag);
+// Whether one of just that name plays. @ 0x0019E888, but for asking whether it is over
+bool plays_action(const CEntity& entity, const char* name);
+// Starts the action of that name, with ActionFlag's flags; or puts it at its end at once (in 0x0032DDA8).
+void start_action(const CEntity& entity, const char* name, uint32_t flags = 0);
+void start_action_at_end(const CEntity& entity, const char* name);
 // The other action that a tag names in its "Action". False, and `name` stays, without one. Inline at 0x0032A3B0, 0x002C5794 and more.
 bool names_action(NamedValues& arguments, StringId* name);
 

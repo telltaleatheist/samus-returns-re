@@ -10,7 +10,8 @@ What can be hurt has a life part: creatures, Samus, doors, and things that some 
 | `CCharacterLifeComponent` | `CLifeComponent` | `life_component.h` (0x79AF34, vtable 0x6D80C0, 0xC0 bytes): creatures and players |
 | `CItemLifeComponent` | `CLifeComponent` | `item_life.h` (0x790ED0, vtable 0x6D1F14, 0xC8 bytes): things |
 | `CEnemyLifeComponent`, and from it `CBossLifeComponent` and `CLarvaMetroidLifeComponent`; `CPlayerLifeComponent` | `CCharacterLifeComponent` | not ported |
-| `CDoorLifeComponent`, `CDoorShieldLifeComponent` and from that `CDoorSpazerBeamLifeComponent`, `CPowerUpLifeComponent` | `CItemLifeComponent` | not ported |
+| `CDoorLifeComponent` | `CItemLifeComponent` | `door_life.h`: [doors.md](doors.md) |
+| `CDoorShieldLifeComponent` and from that `CDoorSpazerBeamLifeComponent`, `CPowerUpLifeComponent` | `CItemLifeComponent` | not ported |
 | `CBillboardLifeComponent` | `CLifeComponent` | not ported |
 
 An entity whose life part isn't ported has none in ours: a shot ends at it, and nothing happens.
@@ -33,7 +34,7 @@ A shot that touches an entity goes through these (`shots.cpp`, `hit_entity` and 
    again at the next it hits.
 5. The part is told of the hit (its vtable +0x8C) with a `Hit`: damage, who shot, where, and the kinds of weapon (`damage_source.h`). It may change the place, which the shot takes back.
 
-What comes back: 0 nothing, 1 hurt, 2 no harm, 7 it can't be hurt now, 12 the shot flies on. The enemies' part has more.
+What comes back: 0 nothing, 1 hurt, 2 no harm, 7 it can't be hurt now, 12 the shot flies on; of a door 8, it opens, and 9, it would later. The enemies' part has more.
 
 **A thing** (0x334FFC) loses no life. The factors of its settings for each kind of weapon are multiplied into the damage. When one of the kinds is among those that open it (`AddDamageSource`), a rule that was given to it decides whether it goes. Nothing ported gives it one.
 

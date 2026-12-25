@@ -18,7 +18,7 @@
 #include "game/graphics/screen_point.h"
 #include "game/tunables/ability_tunables.h"
 #include "game/tunables/weapon_tunables.h"
-#include "game/world/action_tags.h"
+#include "no_actions.h"
 #include "game/world/actor_class_parts.h"
 #include "game/world/blocks.h"
 #include "game/world/collision_component.h"
@@ -172,7 +172,6 @@ HeldBillboards* msr::game::hold_billboards(const StringId&, int32_t) {
     held->m_object.m_item->make_material();
     return held;
 }
-bool msr::game::names_action(NamedValues&, StringId*) { return false; }
 
 int main() {
     build_classes();

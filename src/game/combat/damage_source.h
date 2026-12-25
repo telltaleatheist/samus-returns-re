@@ -45,6 +45,8 @@ enum DamageSource : uint32_t {
 
 // The kind of that name, every one for "ALL", none for a name that is unknown.
 uint32_t damage_source_of(std::string_view name);
+// Those of all the names, with '|' between them. @ 0x0032E204, and the same code in more places
+uint32_t damage_sources_of(std::string_view names);
 
 // The kinds with their names as they were given.
 class DamageSources {

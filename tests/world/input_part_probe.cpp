@@ -17,7 +17,7 @@
 #include "game/lua/lua_api.h"
 #include "game/lua/lua_state.h"
 #include "game/lua/script_garbage.h"
-#include "game/world/action_tags.h"
+#include "no_actions.h"
 #include "game/world/entity.h"
 #include "game/world/input_component.h"
 #include "game/world/samus_movement.h"
@@ -78,7 +78,6 @@ void show(const Samus& her) {
 
 // In place of the action at play: only what it says of the input is asked here.
 bool msr::game::action_has(const CEntity&, const char* tag) { return action_ignores && std::string(tag) == "Ignore Input"; }
-bool msr::game::names_action(NamedValues&, StringId*) { return false; }
 
 int main() {
     CInputComponent::s_class.build();              // makes the functions that are called by name

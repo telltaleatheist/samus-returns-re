@@ -6,8 +6,9 @@
 // they come back behind her. A missile's block stops her further on, which isn't ported: she is put on the closed door of a room beyond it, below. She runs to the left into a sub-area that needs other files: the picture fades to black
 // and back, and she can't be steered until it is black.
 // There she shoots: right at a wall, running, standing, up, in a jump, down in one, aimed freely and crouching; where each shot leaves the gun and where it ends is printed.
+// Then she is put before two doors, as she can't get there on foot either: one that a plain shot doesn't open, and one that it opens from the left and from the right. She runs through that, and it closes far behind her.
 // It prints what is so on the way.
-// With MSR_PICTURES, a folder, pictures of it are saved there (samus_210 to samus_240 are the jump, samus_353 on crouching and standing up, samus_405 on aiming, samus_1573 to samus_1937 her shots, samus_2041 the title after them, samus_986 to samus_1041 the way into the next sub-area, samus_1115 to samus_1307 the blocks, samus_1422 to samus_1457 the run into the one after, with the fade), which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
+// With MSR_PICTURES, a folder, pictures of it are saved there (samus_210 to samus_240 are the jump, samus_353 on crouching and standing up, samus_405 on aiming, samus_1573 to samus_1937 her shots, samus_2054 to samus_2205 the door that stays shut, samus_2305 to samus_2847 the one that opens, samus_2934 the title after them, samus_986 to samus_1041 the way into the next sub-area, samus_1115 to samus_1307 the blocks, samus_1422 to samus_1457 the run into the one after, with the fade), which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -25,6 +26,7 @@
 #include "game/collision/collider.h"
 #include "game/collision/find_contact.h"
 #include "game/collision/space.h"
+#include "game/combat/damage_source.h"
 #include "game/combat/shots.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
@@ -46,6 +48,7 @@
 #include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
 #include "game/world/blocks.h"
+#include "game/world/door_life.h"
 #include "game/world/entity_lists.h"
 #include "game/world/gun_component.h"
 #include "game/world/input_component.h"
@@ -69,10 +72,11 @@ constexpr uint32_t kAsk = 60, kPut = 200, kJump = 210, kHeldFor = 8, kPush = 260
                    kFreely = 545, kFreeSlant = 565, kFreeEnds = 585, kFreed = 605, kLowered = 660,
                    kCrouches = 662, kCrouchAims = 690, kCrouchFreely = 710, kStandsUp = 735, kUpAgain = 830,
                    kRuns = 836, kArrived = 1041, kBlocked = 1120, kOpens = kBlocked + 2, kBreaksSecond = kOpens + 20, kGoesOn = kOpens + 40, kAllBack = kOpens + 185, kPast = kAllBack + 110, kFalls = kPast + 2, kFallen = kPast + 100, kShoots = kPast + 104,
-                   kLastShot = kShoots + 451, kLeaves = kLastShot + 4, kFrames = kShoots + 520;
+                   kDoors = kShoots + 444, kLastShot = kDoors + 900, kLeaves = kLastShot + 4, kFrames = kLeaves + 65;
 constexpr int kAcross = gfx::SettingsRenderer::kAcross, kLength = gfx::SettingsRenderer::kTopLength;
 const char* const pictures = std::getenv("MSR_PICTURES");
 int right = 0, wrong = 0;
+uint32_t put_in = kPast;                                  // the step in which she was last put somewhere: her model comes there in the next
 
 void check(bool good, const char* what) {
     std::printf("%s: %s\n", good ? "ok" : "WRONG", what);
@@ -284,6 +288,57 @@ void opens(uint32_t frame, const CEntity& samus, const CPlayerMovement& movement
     }
     if (pressed && frame <= pressed + 20)
         input->m_listener.take({kInputB, frame == pressed ? InputEvent::kPressed : frame < pressed + 20 ? InputEvent::kHeld : InputEvent::kReleased, 0.0f, 1.0f});
+}
+
+// She stands before a door, shoots at it and runs on through it, or against it.
+struct Visit {
+    const char* door;
+    Vector2 from;
+    uint32_t goes_on;                                     // the step in which she begins to run
+    bool opens;
+};
+const Visit kVisits[] = {{"Door004", {4250, -5100}, 130, false}, {"Door001", {2700, 1300}, 130, true}, {"Door001", {3400, 1300}, 270, true}};
+
+void doors(uint32_t frame, CEntity& samus, const CPlayerMovement& movement) {
+    constexpr uint32_t kFires = 90;
+    static size_t turn = 0;
+    static uint32_t began = kDoors;
+    if (turn == std::size(kVisits)) return;
+    const Visit& now = kVisits[turn];
+    const uint32_t step = frame - began, runs = step - now.goes_on;
+    const CEntity* const door = game_entities().find(StringId(now.door), EntityLists::kAsScripts);
+    const auto* const its = door ? dynamic_cast<const CDoorLifeComponent*>(door->way(Way::kLife)) : nullptr;
+    auto* const input = dynamic_cast<CInputComponent*>(samus.way(Way::kInput));
+    if (!its || !input) return check(false, "the door is there");
+    const Vector3 at = samus.place.place();
+    const float x = door->place.place().x, way = now.from.x < x ? 1.0f : -1.0f;
+    const auto is_shut = [&] {
+        const Vector2 from{x - 200 * way, door->place.place().y + 150}, to{x + 200 * way, from.y};
+        NearestTouch any({from.x, from.y, 0});
+        return g_level_shapes->m_space.test_line(kPlayerCollisions, {from, to, {to.x - from.x, 0}}, &any);
+    };
+    if (step % 10 == 0) std::printf("%u: at %.1f %.1f, %s; %s is in \"%s\", open for %.2f s\n", frame, double(at.x), double(at.y), actions_of(samus).c_str(), now.door, actions_of(*door).c_str(), double(its->m_open_for));
+    if (step == 0) put_in = frame, samus.put_at({now.from.x, now.from.y, at.z});
+    if ((step >= 60 && step < 64) || (step >= now.goes_on && runs < 45)) input->m_listener.take({kInputStickX, InputEvent::kHeld, 0.0f, way});
+    if (step >= kFires && step < kFires + 3) input->m_listener.take({kInputY, static_cast<InputEvent>(step - kFires + 1), 0.0f, 1.0f});
+    if (step == kFires - 1) {
+        check(its->state() == CDoorLifeComponent::State::kClosed && actions_of(*door) == "closed" && is_shut(), "the door before her is shut");
+        const uint32_t beam = its->m_opens_from_left & its->m_opens_from_right & (kPowerBeam | kChargeBeam);
+        check(beam == (now.opens ? kPowerBeam : kChargeBeam), now.opens ? "from both sides the power beam opens it" : "from both sides only a charged shot opens it");
+    }
+    if (step == kFires + 5) check(actions_of(*door) == (now.opens ? "open" : "closed") && is_shut(), now.opens ? "at her shot it begins to open" : "her plain shot leaves it shut");
+    if (step == now.goes_on - 1) {
+        check(is_shut() != now.opens, now.opens ? "then the way is free" : "and the way isn't free");
+        if (now.goes_on > 200) check(its->m_open_for > its->m_least_open + 1 && its->state() == CDoorLifeComponent::State::kOpen, "while she is near it stays open");
+    }
+    if (step == now.goes_on + 48) {
+        const float past = (at.x - x) * way;
+        if (now.opens) check(past > its->m_closes_beyond && !movement.in_air, "she runs through it");
+        else check(past < -100 && past > -200, "she runs against it");
+    }
+    if (step == now.goes_on + 110 && now.opens) check(its->state() == CDoorLifeComponent::State::kClosed && actions_of(*door) == "closed" && is_shut(), "and far behind her it is shut again");
+    if (step == kFires - 1 || step == kFires + 7 || step == kFires + 12 || (step >= now.goes_on && runs % 10 == 0 && runs <= 110)) save(frame);
+    if (runs == 120) ++turn, began = frame + 1;
 }
 
 void at_step(uint32_t frame) {
@@ -531,6 +586,7 @@ void at_step(uint32_t frame) {
         if (frame >= kPast + 5 && frame <= kPast + 40) save(frame, true);
     }
     if (frame >= kShoots) shoots(frame, *samus);
+    if (frame >= kDoors) doors(frame, *samus, *movement);
     if (frame >= kLastShot && frame < kLastShot + 3)
         dynamic_cast<CInputComponent*>(samus->way(Way::kInput))->m_listener.take({kInputY, static_cast<InputEvent>(frame - kLastShot + 1), 0.0f, 1.0f});
     if (frame == kLeaves) game.ask_for_mode(String("MAINMENU"));
@@ -544,7 +600,7 @@ void at_step(uint32_t frame) {
         }
         before = std::move(now);
     }
-    if (frame > kPut && frame != kPast) {
+    if (frame > kPut && frame != put_in) {
         const auto& shown = model->drawn_model()->m_place.m_matrix.rows;
         if (std::abs(shown[0][3] - at.x) > 1e-3f || std::abs(shown[1][3] - at.y) > 1e-3f) check(false, "her model is where she is");
         const bool jumps = frame >= kJump && frame <= kPush - 20 && (frame - kJump) % 3 == 0;
@@ -589,5 +645,5 @@ int main() {
     check(!g_shots.m_pictures.m_shown[0][0] && !g_shots.m_pictures.m_shown_glows[0][1], "the shots' pictures go with the game");
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    return right == 88 && !wrong ? 0 : 1;
+    return right == 106 && !wrong ? 0 : 1;
 }

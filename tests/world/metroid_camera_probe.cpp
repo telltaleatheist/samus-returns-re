@@ -19,7 +19,7 @@
 #include "game/graphics/animation_tree.h"
 #include "game/graphics/animation_tree_file.h"
 #include "game/graphics/scene_layers.h"
-#include "game/world/action_tags.h"
+#include "no_actions.h"
 #include "game/world/aim_component.h"
 #include "game/world/actor_actions.h"
 #include "game/world/animation_component.h"
@@ -55,7 +55,6 @@ bool msr::game::action_has(const CEntity&, const char* tag) {
         if (kTags[i] == tag) return tags >> i & 1;
     std::abort();
 }
-bool msr::game::names_action(NamedValues&, StringId*) { return false; }
 
 int main() {
     crt::set_game_float_mode();

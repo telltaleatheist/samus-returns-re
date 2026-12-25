@@ -24,14 +24,19 @@ uint32_t damage_source_of(std::string_view name) {
     return 0;
 }
 
+uint32_t damage_sources_of(std::string_view names) {
+    uint32_t kinds = 0;
+    while (!names.empty()) {
+        const size_t bar = names.find('|');
+        kinds |= damage_source_of(names.substr(0, bar));
+        names.remove_prefix(bar == names.npos ? names.size() : bar + 1);
+    }
+    return kinds;
+}
+
 void DamageSources::add(const char* text) {
     names.set(text);
-    std::string_view rest = names.c_str();   // FIX (A): empty for null, which the original reads through
-    while (!rest.empty()) {
-        const size_t bar = rest.find('|');
-        kinds |= damage_source_of(rest.substr(0, bar));
-        rest.remove_prefix(bar == rest.npos ? rest.size() : bar + 1);
-    }
+    kinds |= damage_sources_of(names.c_str());   // FIX (A): empty for null, which the original reads through
 }
 
 }  // namespace msr::game

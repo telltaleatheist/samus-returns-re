@@ -1,0 +1,258 @@
+#include "game/world/door_life.h"
+
+#include <algorithm>
+#include <cmath>
+#include <string>
+
+#include "crt/arm_float.h"
+#include "game/base/memory_stream.h"
+#include "game/combat/damage_source.h"
+#include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
+#include "game/graphics/animation_nodes.h"
+#include "game/reflection/declare.h"
+#include "game/tunables/world_tunables.h"
+#include "game/world/action_tags.h"
+#include "game/world/character_movement.h"
+#include "game/world/collision_component.h"
+#include "game/world/entity_lists.h"
+#include "game/world/inventory_component.h"
+#include "game/world/level_loading.h"
+
+namespace msr::game {
+
+using crt::canonical;
+
+constinit CClass CDoorLifeComponent::s_class = a_class<CDoorLifeComponent, CItemLifeComponent>("CDoorLifeComponent");
+
+namespace {
+
+constexpr const char *kOpen = "open", *kOpened = "opened", *kClose = "close", *kClosed = "closed", *kOpenBroken = "openBroken";
+
+// As the original compares: a number within `slack` of another.
+bool is_near(float number, float other, float slack) { return canonical(number - slack) <= other && other <= canonical(number + slack); }
+
+// Its class may leave it to the doors' own number how much Phase Drift slows it.
+void slow_as_doors(CEntity& entity) {
+    if (entity.actor_class && entity.actor_class->mE8 < 0) entity.drift_factor = CTunableDoorLifeComponent::s_tunable.phase_displacement_factor_override;
+}
+
+}  // namespace
+
+// @ 0x0032D404
+void CDoorLifeComponent::declare(Declare<CDoorLifeComponent>& d) {
+    using C = CDoorLifeComponent;
+    d.field<&C::m_least_open>("m_fMinTimeOpened", 3.0f);
+    d.field<&C::m_closes_beyond>("m_fMaxDistanceOpened", 400.0f);
+    d.told<&C::set_interaction_params>("SetInteractionParams", "ssss");
+    d.function<&C::close>("CloseDoor");
+    d.function<&C::lock>("LockDoor");
+    d.function<&C::can_be_closed_safely>("CanBeClosedSafely");
+}
+
+// "ffbsii". Left out: the last two, which say what glow stands before each side, and an overcharged one's own (0x0017C6B0, 0x00266208).
+void CDoorLifeComponent::set_scenario_params(MemoryStream& given) {
+    constexpr float kNearest = 200.0f;               // at 0x006C573C
+    CItemLifeComponent::set_scenario_params(given);
+    if (!given.has_more()) return;
+    float least = -1.0f, beyond = -1.0f;
+    char shield[MemoryStream::kText + 1];
+    given.read(&least, sizeof least), given.read(&beyond, sizeof beyond), given.read(&m_overcharged, 1);
+    given.read_text(shield);
+    if (0 <= least) m_least_open = least;
+    if (0 <= beyond) m_closes_beyond = beyond < kNearest ? kNearest : beyond;
+    m_shield = EntityHandle(shield[0] ? game_entities().find(StringId(shield), EntityLists::kAsScripts) : nullptr);
+}
+
+// What opens it from the left and from the right, and once a charged shot has opened it.
+void CDoorLifeComponent::set_interaction_params(MemoryStream& given) {
+    for (uint32_t* const kinds : {&m_opens_from_left, &m_opens_from_right, &m_later_from_left, &m_later_from_right}) {
+        char names[MemoryStream::kText + 1];
+        given.read_text(names);
+        *kinds = damage_sources_of(names);
+        m_open_to |= *kinds;
+    }
+}
+
+void CDoorLifeComponent::pre_begin_play() {
+    CItemLifeComponent::pre_begin_play();
+    m_was_opened = StringId((std::string("entity_") + entity->name.c_str() + "_open").c_str());
+    want(State::kClosed);
+}
+
+void CDoorLifeComponent::begin_play() {
+    static const StringId kDoor("door");
+    CItemLifeComponent::begin_play();
+    if (g_game) player_is_reset(g_game->m_board);
+    const Vector3& at = entity->place.place();
+    m_middle = {canonical(at.x), canonical(at.y + 150.0f), canonical(at.z)};
+    m_size = {0, 0};
+    if (auto* const colliders = dynamic_cast<CCollisionComponent*>(entity->way(Way::kCollision)))
+        if (Collider* const its = colliders->find(kDoor)) {
+            if (its->m_bounds_are_old) its->find_bounds();
+            m_size = {canonical(its->m_bounds.most.x - its->m_bounds.least.x), canonical(its->m_bounds.most.y - its->m_bounds.least.y)};
+        }
+    slow_as_doors(*entity);
+}
+
+void CDoorLifeComponent::renew() {
+    CItemLifeComponent::renew();
+    slow_as_doors(*entity);
+}
+
+void CDoorLifeComponent::entered(ScenarioEntities&) {
+    if (plays_action(*entity, kClose)) start_action_at_end(*entity, kClosed);
+}
+
+void CDoorLifeComponent::left(ScenarioEntities&) {
+    if (m_overcharged || plays_action(*entity, kClosed) || plays_action(*entity, kClose)) return;
+    const CEntity* const player = game_entities().m_player.get();
+    if (!player) return;
+    const Vector3& at = player->place.place();
+    const float x = canonical(m_middle.x - at.x), y = canonical(m_middle.y - at.y);
+    if (!(m_closes_beyond <= canonical(std::sqrt(canonical(canonical(x * x) + canonical(y * y)))))) return;
+    start_action(*entity, kClose);
+    want(State::kClosed);
+}
+
+void CDoorLifeComponent::forget_charge() {
+    if (m_opens_from_left & kChargeBeam) m_opens_from_left = m_later_from_left, m_later_from_left = 0;
+    if (m_opens_from_right & kChargeBeam) m_opens_from_right = m_later_from_right, m_later_from_right = 0;
+}
+
+void CDoorLifeComponent::player_is_reset(Blackboard& kept) {
+    bool was_opened = false;
+    if (!kept.get(section_of_level(), m_was_opened, &was_opened) || !was_opened) return;
+    forget_charge();
+    if (!m_overcharged) return;
+    start_action(*entity, kOpened);
+    want(State::kOpen);
+}
+
+// Left out: its colors (0x0032E0B0, and what follows it here).
+void CDoorLifeComponent::step(float delta) {
+    CItemLifeComponent::step(delta);
+    m_steps_state = true;                                    // @ 0x006A6EB0
+    for (int times = 0; times < 10 && m_state != State::kNone; ++times) {
+        if (m_state == State::kOpen) open_step(delta);
+        if (m_wanted == State::kNone) break;
+        change();
+    }
+    m_steps_state = false;
+}
+
+void CDoorLifeComponent::want(State state) {
+    m_wanted = state;
+    if (!m_steps_state) change();
+}
+
+// Left out: the end of a state's sounds (0x0032C3EC, 0x0032C204).
+void CDoorLifeComponent::change() {
+    if (m_wanted != State::kNone && m_wanted != m_state) {
+        m_state = m_wanted;
+        m_state == State::kOpen ? open_starts() : closed_starts();
+    }
+    m_wanted = State::kNone;
+}
+
+// Left out: its sound (0x00593378), and that the map shows it open (0x0051030C, 0x00508B60 and what is between).
+void CDoorLifeComponent::open_starts() {
+    if (plays_action(*entity, kOpen) || plays_action(*entity, kOpened)) return;
+    m_open_for = 0;
+    // One that is closing opens from as far as it is.
+    start_action(*entity, m_overcharged ? kOpenBroken : kOpen, plays_action(*entity, kClose) ? kKeepsPlace | kMirrors : 0);
+    if (g_game) g_game->m_board.set(section_of_level(), m_was_opened, true);
+    forget_charge();
+}
+
+void CDoorLifeComponent::closed_starts() {
+    if (!plays_action(*entity, kClose) && !plays_action(*entity, kClosed)) start_action(*entity, kClose);
+}
+
+bool CDoorLifeComponent::measure(Vector2& apart, Vector2& within) const {
+    const CEntity* const player = game_entities().m_player.get();
+    if (!player) return false;
+    const Vector3& at = player->place.place();
+    apart = {std::fabs(canonical(m_middle.x - at.x)), std::fabs(canonical(m_middle.y - at.y))};
+    within = {canonical(m_size.x * 0.5f), canonical(m_size.y * 0.5f)};
+    if (auto* const moves = dynamic_cast<CCharacterMovement*>(player->way(Way::kMovement)))
+        if (Collider* const hers = moves->collider()) {
+            if (hers->m_bounds_are_old) hers->find_bounds();
+            const Bounds2& box = hers->m_bounds;
+            within.x = canonical(canonical(1.0f + canonical(canonical(box.most.x - box.least.x) * 0.5f)) + within.x);
+            within.y = canonical(canonical(1.0f + canonical(canonical(box.most.y - box.least.y) * 0.5f)) + within.y);
+        }
+    return true;
+}
+
+// Left out: that it locks once she is out of it (its +0x1CC). Its color goes with that of an overcharged one.
+void CDoorLifeComponent::open_step(float delta) {
+    if (m_overcharged) return;
+    m_open_for = canonical(m_open_for + delta);
+    Vector2 apart, within;
+    if (!measure(apart, within) || m_open_for < m_least_open) return;
+    if (apart.x < std::max(m_closes_beyond, within.x) && apart.y < std::max(m_closes_beyond, within.y)) return;
+    want(State::kClosed);
+}
+
+bool CDoorLifeComponent::can_be_closed_safely() {
+    Vector2 apart, within;
+    return measure(apart, within) && (apart.x > within.x || apart.y > within.y);
+}
+
+bool CDoorLifeComponent::close() {
+    if (m_state != State::kClosed) want(State::kClosed);
+    return true;
+}
+
+bool CDoorLifeComponent::lock() {
+    log_once("A door that a script locks stays as it is, as that isn't ported");
+    return true;
+}
+
+// Left out: the byte at the game object's +0xC61, with which nothing opens, and the sound and flash of a door that stays shut.
+HitResult CDoorLifeComponent::hit(Hit& hit) {
+    if (m_cannot_be_hurt || m_not_hurt_for > 0 || !enabled()) return HitResult::kNothing;
+    const CEntity* const shield = m_shield.get();
+    const bool is_covered = shield && !(0 <= shield->seconds_left && !(hit.m_kinds & kPowerBomb));   // one that is going has seconds left
+    if (!is_covered && is_open_to(hit)) return breaks(hit) ? HitResult::kHurt : HitResult::kOpens;
+    withstood(hit);
+    if (hit.m_contact.m_says & Contact::kToward) {
+        const float toward = canonical(hit.m_contact.m_toward.x);
+        if ((toward > 0 && hit.m_kinds & m_later_from_left) || (toward < 0 && hit.m_kinds & m_later_from_right)) return HitResult::kOpensLater;
+    }
+    return HitResult::kNoHarm;
+}
+
+bool CDoorLifeComponent::is_open_to(const Hit& hit) const {
+    static const StringId kPowerBombs("powerbomb"), kMeleeCharge("ITEM_WEAPON_CHARGE_BEAM");
+    if (m_state == State::kLocked || !CItemLifeComponent::is_open_to(hit)) return false;
+    const bool has_normal = hit.m_contact.m_says & Contact::kNormal;
+    const Vector3& normal = hit.m_contact.m_normal;
+    if (has_normal && (is_near(canonical(normal.y), 1.0f, 0.001f) || is_near(canonical(normal.y), -1.0f, 0.001f))) return false;
+    if (!has_normal && !hit.m_by) return false;              // FIX (A): the original reads through null
+    // -1 is its left side, 1 its right one. Without a normal it is how far whoever hits it is, so that hardly anything fits.
+    float side = has_normal ? canonical(normal.x) : canonical(m_middle.x - hit.m_by->place.place().x);
+    if (hit.m_by && hit.m_by->actor_class && hit.m_by->actor_class->name == kPowerBombs) {
+        const float half = canonical(m_size.x * 0.5f), x = hit.m_by->place.place().x;
+        if (x > canonical(m_middle.x + half)) side = 1.0f;
+        else if (x < canonical(m_middle.x - half)) side = -1.0f;
+        else return false;
+    }
+    const bool is_left = is_near(side, -1.0f, 0.1f);
+    if (!is_left && !is_near(side, 1.0f, 0.1f)) return false;
+    if (!(hit.m_kinds & (is_left ? m_opens_from_left : m_opens_from_right))) return false;
+    if (!(hit.m_kinds & kMeleeChargeBeam)) return true;
+    const CEntity* const player = game_entities().m_player.get();
+    const auto* const items = player ? dynamic_cast<const CInventoryComponent*>(player->way(Way::kInventory)) : nullptr;
+    return !items || items->amount(kMeleeCharge) > 0;
+}
+
+// True when a rule that it was given has it go like other things; the original answers 8 where this is false. Left out: its color.
+bool CDoorLifeComponent::breaks(Hit& hit) {
+    if (CItemLifeComponent::breaks(hit)) return true;
+    want(State::kOpen);
+    return false;
+}
+
+}  // namespace msr::game

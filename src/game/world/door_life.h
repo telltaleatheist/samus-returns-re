@@ -1,0 +1,78 @@
+// The life part of a door: which shots open it from which side, and when it closes again. docs/doors.md.
+#pragma once
+#include <cstdint>
+
+#include "game/base/string_id.h"
+#include "game/math/vector2.h"
+#include "game/math/vector3.h"
+#include "game/world/entity.h"
+#include "game/world/item_life.h"
+
+namespace msr::game {
+
+// vtable 0x006D1700
+class CDoorLifeComponent : public CItemLifeComponent {
+ public:
+    static constexpr uint32_t k3dsSize = 0x244;
+    static CClass s_class;   // @ 0x00790B34
+    static void declare(Declare<CDoorLifeComponent>& d);
+    const CClass* get_class() const override { return &s_class; }
+
+    enum class State : int32_t { kOpen = 1, kClosed = 2, kLocked = 3, kNone = 4 };
+
+    CDoorLifeComponent() = default;                                  // @ 0x0032FA54
+
+    void set_scenario_params(MemoryStream& given) override;          // what its level says. @ 0x0032D684
+    void pre_begin_play() override;                                  // it is closed. @ 0x0032C454
+    void begin_play() override;                                      // @ 0x0032F900
+    void renew() override;                                           // @ 0x0032D390
+    void entered(ScenarioEntities&) override;                        // one that was closing is closed. @ 0x0032DDA8
+    void left(ScenarioEntities&) override;                           // an open one that she is far from closes. @ 0x0032EC6C
+    void player_is_reset(Blackboard& kept) override;                 // whether it was opened before. @ 0x0032DE38
+    void step(float delta) override;                                 // @ 0x0032F204
+    HitResult hit(Hit& hit) override;                                // @ 0x0032F580
+    Passes lets_through(uint32_t) const override { return Passes::kNo; }   // @ 0x0032D3FC
+    bool is_open_to(const Hit& hit) const override;                  // by the side that is hit. @ 0x005AFE54
+    bool breaks(Hit& hit) override;                                  // it opens. @ 0x0032CF04
+
+    State state() const { return m_state; }
+
+    float m_least_open = 5.0f;                       // +0xC8, seconds
+    float m_closes_beyond = 2000.0f;                 // +0xCC, how far she is then
+    bool m_overcharged = false;                      // +0xD0, once open it stays open
+    EntityHandle m_shield;                           // +0xD4, while that is there no shot opens it
+    // +0xD8 not kept, 52 bytes: the machine of its states (0x006A6DBC)
+    State m_wanted = State::kNone;                   // +0x10C, of that
+    bool m_steps_state = false;                      // +0x110, a change waits for the state's step to be done
+    // +0x111 not kept, 111 bytes: a switch that nothing sets, and the states
+    float m_open_for = 0;                            // +0x180, seconds
+    // +0x184 not kept, 20 bytes: of its lock and its color
+    uint32_t m_opens_from_left = 0;                  // +0x198, a DamageSource for each
+    uint32_t m_opens_from_right = 0;                 // +0x19C
+    uint32_t m_later_from_left = 0;                  // +0x1A0, once a charged shot has opened it
+    uint32_t m_later_from_right = 0;                 // +0x1A4
+    // +0x1A8 not kept, 8 bytes: which of its two sides is hot
+    StringId m_was_opened;                           // +0x1B0, the name of that on the blackboard
+    // +0x1B4 not kept, 4 bytes: another, for the map
+    Vector3 m_middle{0, 0, 0};                       // +0x1B8
+    Vector2 m_size{0, 0};                            // +0x1C4
+    // +0x1CC not kept, 120 bytes: of its lock and its colors
+    State m_state = State::kNone;                    // ours alone: in the original the machine's
+
+ private:
+    void set_interaction_params(MemoryStream& given);                // vtable +0xB8. @ 0x0032DFF0
+    bool close();                                                    // @ 0x0032FA10
+    bool lock();                                                     // @ 0x0032F3C4
+    bool can_be_closed_safely();                                     // @ 0x0032D3DC, with 0x005B01F8
+
+    void want(State state);                                          // inline, many times
+    void change();                                                   // @ 0x006A6DBC
+    void open_starts();                                              // @ 0x0032C998
+    void open_step(float delta);                                     // @ 0x0032D110
+    void closed_starts();                                            // @ 0x0032C73C
+    void forget_charge();                                            // inline at 0x0032DE38 and 0x0032C998
+    // How far the player is from it, and how far she may be to be in it. False without her. Inline at 0x0032D110 and 0x005B01F8
+    bool measure(Vector2& apart, Vector2& within) const;
+};
+
+}  // namespace msr::game

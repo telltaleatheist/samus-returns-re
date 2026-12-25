@@ -80,13 +80,6 @@ template <class Read> void read_file(const char* path, Read read) {
     if (const file::FilePtr file = open(path); file && !read(file->bytes())) std::fprintf(stderr, "A level's file is damaged: %s\n", path);
 }
 
-// Under which name the blackboards have what belongs to the level. 0x001ED424, 0x001BB780
-uint32_t section_of_level() {
-    for (const auto& [name, section] : GameObject::s_blackboard_sections)
-        if (name == level->scenario->m_name) return section.hash();
-    return level->scenario->m_name.hash();
-}
-
 void drop_level() {
     if (!level) return;
     level->scenario.reset();
@@ -100,6 +93,13 @@ void drop_level() {
 }
 
 }  // namespace
+
+uint32_t section_of_level() {
+    if (!level || !level->scenario) return StringId("").hash();
+    for (const auto& [name, section] : GameObject::s_blackboard_sections)
+        if (name == level->scenario->m_name) return section.hash();
+    return level->scenario->m_name.hash();
+}
 
 void begin_level_loading(file::Files& of_program) {
     files = &of_program;

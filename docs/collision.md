@@ -223,8 +223,12 @@ somewhere (0x1EBF04, 0x19DFBC): by the model's place and its joints as they were
 the model's own step came first and moves them at once. While a model is hidden its joints rest, and the collider with them. The bone's scale is taken out, if none of its three parts is 0. Without a
 model, or without that bone, the collider stays where it was.
 
-**Not ported:** what an action does to the colliders
-(0x35F810), and what freezes them (0x35EE08).
+**What an action does to them** (0x35F810), looked at in each step and whenever they are turned on or begin to play:
+- **"Modify Collider State"** puts some on more layers and takes some off others, as long as the action has the tag. It has four pairs of texts: kinds of collider with "," between them, and layers with "|". They count in the order enabled, disabled, enabled (2), disabled (2), from the layers the
+  colliders have now (0x360F7C). If one tag follows another directly, it starts from the file's layers instead, and both that enable count before both that disable (0x360244). When the tag is over the file's layers are back (0x35FFF0).
+- **"Disable Colliders"** takes all out of the space, and puts them back afterwards if they were in it, or would have come in meanwhile.
+
+**Not ported:** what freezes them (0x35EE08), and "Freeze In Frame", which goes before the first tag for what is frozen.
 
 ## What isn't ported
 
@@ -235,7 +239,7 @@ model, or without that bone, the collider stays where it was.
 
 **Tests:** `colliders` (made-up files with every kind of shape, through 0x17DDB8; damaged files are refused) and `colliders_real` (each of the cartridge's 96 files). `shape_boxes`: the box around every
 kind of shape at three places each, and the shapes scaled and copied. `collision_spaces`: a random row of adding, moving, changing layers, taking out and choosing walls and camera shapes; both
-spaces' lists, groups and trees are the original's after each step. `lines_in_space`: 7,200 lines in drawn spaces with every
+spaces' lists, groups and trees are the original's after each step. `colliders_by_action`: 700 creatures with drawn colliders, whose action changes among four drawn tags and none while they step, are renewed and are turned on and off; stood in for are the action's tags (0x1ED304, 0x1ED38C) and the way into the space (0x35ECA0). `lines_in_space`: 7,200 lines in drawn spaces with every
 kind of shape, many of them exactly at corners, ends and sides, of no length or not a number; every contact told, in its order, is the original's. `lines_in_levels`: 1,500 through the walls of
 five of the cartridge's levels. `shapes_in_space`: 6,000 circles, boxes and lines among others of their kind, with corners, sides and middles put exactly or nearly onto each other, some of
 no size or not a number, with each flag. `shapes_and_polygons`: 6,000 more with polygons among them, of one corner to nine, open and closed, solid and not, with a tree and without; half of them two

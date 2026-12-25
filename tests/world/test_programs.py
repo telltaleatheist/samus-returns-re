@@ -109,6 +109,9 @@ program("shot_picture_corners", **PICTURES, arguments=["corners"])
 program("guns", target="guns_probe", script="tests/world/guns.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
 
 program("life", target="life_probe", script="tests/world/life.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
+DOORS = dict(target="doors_probe", script="tests/world/doors.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
+program("doors", **DOORS)
+program("colliders_by_action", **DOORS, arguments=["colliders"])
 
 ACTIONS = dict(target="actions_probe", script="tests/world/actions.py")
 ACTIONS_FILES = ["tests/world/actor_files.py", "tests/harness/original.py", "tools/reflection.py", "tools/packs.py", "tests/file/device_requests.py",

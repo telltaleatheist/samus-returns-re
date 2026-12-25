@@ -1,15 +1,19 @@
 #include "game/world/collision_component.h"
 
 #include <algorithm>
+#include <array>
 #include <cstring>
+#include <string_view>
 
 #include "game/base/memory_stream.h"
+#include "game/base/named_values.h"
 #include "game/data/file_reader.h"
 #include "game/engine/game_clock.h"
 #include "game/file/devices.h"
 #include "game/graphics/model_in_pass.h"
 #include "game/math/vector2.h"
 #include "game/reflection/declare.h"
+#include "game/world/action_tags.h"
 #include "game/world/actor_class_parts.h"
 #include "game/world/entity.h"
 #include "game/world/level_shapes.h"
@@ -45,31 +49,94 @@ void CCollisionComponent::start() {
 
 void CCollisionComponent::renew() {
     if (settings && is_a(*settings, &CCharClassCollisionComponent::s_class)) m_follows = static_cast<const CCharClassCollisionComponent&>(*settings).m44;
+    m_was_in_space = m_action_takes_out = false, m_action_says = nullptr;
+    as_in_file();
+}
+
+void CCollisionComponent::as_in_file() {
     for (const ColliderRow& row : m_rows) row.m_collider->set_layers(row.m_layers);
     if (auto* const its = dynamic_cast<CMovementComponent*>(entity->way(Way::kMovement))) its->colliders_are_new();
 }
 
 void CCollisionComponent::begin_play() {
     drop_other_side();
+    follow_action();
     place_all(true);
 }
 
-// Left out, here and where it begins to play or is turned on: what its action does to its colliders (0x0035F810).
 void CCollisionComponent::step(float delta) {
     CComponent::step(delta);
+    follow_action();
+    place_all(false);
+}
+
+// Left out: the tag "Freeze In Frame", which goes before the other for what is frozen (its handle at +0x90), as nothing is frozen without the ice.
+void CCollisionComponent::follow_action() {
+    if (!entity->way(Way::kAnimation)) return;
+    const ActionCall::Span* const says = action_tag(*entity, "Modify Collider State");
+    if (says != m_action_says) {
+        if (says && says->arguments) change_as(*says->arguments, m_action_says);
+        else as_in_file();
+        m_action_says = says;
+    }
+    if (!action_has(*entity, "Disable Colliders")) {
+        if (!m_action_takes_out) return;
+        m_action_takes_out = false;
+        if (m_was_in_space) put_in_space();
+        else turned_off();
+    } else if (!m_action_takes_out) {
+        m_action_takes_out = true;
+        m_was_in_space = m_in_space;
+        turned_off();
+    } else if (m_in_space) {
+        m_was_in_space = true;
+        turned_off();
+    }
+}
+
+// The colliders are named by their kind, with "," between them, and the layers with "|".
+void CCollisionComponent::change_as(NamedValues& arguments, bool from_file) {
+    struct Change {
+        uint32_t kinds, layers;                              // what the two texts are called
+        bool adds;
+    };
+    static const Change kChanges[] = {{name_hash("Colliders Enabled"), name_hash("Layers Enabled"), true},
+                                      {name_hash("Colliders Disabled"), name_hash("Layers Disabled"), false},
+                                      {name_hash("Colliders Enabled (2)"), name_hash("Layers Enabled (2)"), true},
+                                      {name_hash("Colliders Disabled (2)"), name_hash("Layers Disabled (2)"), false}};
+    std::vector<uint16_t> now;
+    for (const ColliderRow& row : m_rows) now.push_back(from_file ? row.m_layers : row.m_collider->m_layers);
+    // From the file's, the two that add go before the two that take away.
+    for (const int each : from_file ? std::array{0, 2, 1, 3} : std::array{0, 1, 2, 3}) {
+        const Change& change = kChanges[each];
+        String kinds, names;
+        if (!arguments.get(change.kinds, &kinds) || !arguments.get(change.layers, &names)) continue;   // FIX (A): the original reads through null
+        const uint16_t layers = layers_of(names.c_str());
+        for (std::string_view left = kinds.c_str(); !left.empty();) {
+            const size_t end = std::min(left.find(','), left.size());
+            for (size_t i = 0; i < m_rows.size(); ++i)
+                if (left.substr(0, end) == m_rows[i].m_kind.c_str()) now[i] = static_cast<uint16_t>(change.adds ? now[i] | layers : now[i] & ~layers);
+            left.remove_prefix(std::min(end + 1, left.size()));
+        }
+    }
+    for (size_t i = 0; i < m_rows.size(); ++i)
+        if (now[i] != m_rows[i].m_collider->m_layers) m_rows[i].m_collider->set_layers(now[i]);
+}
+
+void CCollisionComponent::turned_on() {
+    put_in_space();
+    follow_action();
     place_all(false);
 }
 
 // FIX (A): nothing without a level, where the original reads through null.
-void CCollisionComponent::turned_on() {
-    if (!m_in_space && g_level_shapes) {
-        for (ColliderRow& row : m_rows) {
-            place(row, true);
-            g_level_shapes->m_space.add(*row.m_collider);
-        }
-        m_in_space = true;
+void CCollisionComponent::put_in_space() {
+    if (m_in_space || !g_level_shapes) return;
+    for (ColliderRow& row : m_rows) {
+        place(row, true);
+        g_level_shapes->m_space.add(*row.m_collider);
     }
-    place_all(false);
+    m_in_space = true;
 }
 
 void CCollisionComponent::turned_off() {

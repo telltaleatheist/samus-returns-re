@@ -1,5 +1,6 @@
 // Loading a level: the order of it all. docs/level-loading.md, section 1. What each step does is behind level_loading_steps.h.
 #pragma once
+#include <cstdint>
 
 namespace msr::game {
 
@@ -11,5 +12,7 @@ void load_scenario(const ScenarioRequest& request);
 // The level's files, the first sub-area, and what the scripts do with the new level. Ends at once when the game's +0x1378 is set. @ 0x00130790
 void read_scenario_files(GameObject& game);
 void start_scenario(GameObject& game);   // @ 0x0012F9F0
+// Under which name the blackboards have what belongs to the level; "" without a level. 0x001ED424, 0x001BB780
+uint32_t section_of_level();
 
 }  // namespace msr::game
