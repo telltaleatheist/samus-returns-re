@@ -19,6 +19,7 @@ fails instead of writing among a player's files.
 | Setting | Default | What |
 |---|---|---|
 | `[game] dump` | `''` | the player's dump, as a full path. `--dump` changes it once the dump is found to be right |
+| `[game] language` | `'english'` | the language of the game's texts: `'english'`, `'french'`, `'german'`, `'italian'`, `'spanish'`, `'dutch'` or `'japanese'` |
 | `[video] vsync` | `true` | each picture waits for the screen's refresh. Nothing reads it until the program has a window |
 | `[keyboard]` and `[gamepad]`: `a`, `b`, `x`, `y`, `l`, `r`, `zl`, `zr`, `start`, `select`, `up`, `down`, `left`, `right`, `circle_up` and so on, `second_up` and so on | see "Controls" | the keys and the gamepad's buttons that work each control, as a list on one line: `a = ['L', 'Space']`. `[]` is none |
 | `[gamepad] circle_pad` | `'left'` | the stick that is the Circle Pad, `'left'` or `'right'`. The other is the second stick |

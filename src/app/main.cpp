@@ -20,6 +20,7 @@
 #include "game/file/pack_manager.h"
 #include "game/reflection/class.h"
 #include "game/script/report.h"
+#include "game/text/texts.h"
 #include "game/tunables/balance_file.h"
 #include "platform/fs/folders.h"
 #include "platform/fs/game_code.h"
@@ -193,6 +194,7 @@ int main(int argc, char** argv) {
                 return 1;
             }
         }
+        msr::text::g_console_language = settings.language;
         msr::PcInput input(settings.controls);
         if (!input.start())
             say(stderr, {"input.no_gamepads", {{"detail", SDL_GetError()}}});

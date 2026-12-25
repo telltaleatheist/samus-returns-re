@@ -60,5 +60,7 @@ class Texts {
 };
 
 extern Texts* g_texts;   // @ 0x0076F250
+// The language to start with, by the 3DS's number for it. Ours alone: the original asks the console. The player's setting.
+extern int g_console_language;
 
 }  // namespace msr::text

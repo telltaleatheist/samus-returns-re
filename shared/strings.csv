@@ -31,6 +31,7 @@ settings.no_such_button,"{line} is a line number in settings.toml, {key} a setti
 settings.bad_number,"{line} is a line number in settings.toml, {key} a setting's name, {least} and {most} whole numbers.","settings.toml, line {line}: {key} needs a whole number from {least} to {most}. The default is used."
 settings.bad_switch,"{line} is a line number in settings.toml, {key} a setting's name. true and false are typed as they are.","settings.toml, line {line}: {key} needs true or false. The default is used."
 settings.bad_side,"{line} is a line number in settings.toml, {key} a setting's name. The words in quotes are typed as they are.","settings.toml, line {line}: {key} needs 'left' or 'right'. The default is used."
+settings.bad_language,"{line} is a line number in settings.toml, {key} a setting's name. The words in quotes are typed as they are.","settings.toml, line {line}: {key} needs 'english', 'french', 'german', 'italian', 'spanish', 'dutch' or 'japanese'. The default is used."
 settings.repeated_key,"{line} is a line number in settings.toml, {key} a setting's name.","settings.toml, line {line}: {key} is set twice. The first one is used."
 settings.unknown_key,"{line} is a line number in settings.toml, {key} a setting's name.","settings.toml, line {line}: there is no setting called {key}, so it was skipped."
 dump.none,Shown when no dump was given and none is remembered.,"I need your own copy of the game. Dump your Metroid: Samus Returns cartridge or download on your own 3DS with GodMode9, decrypted, then start this program with --dump and the file."

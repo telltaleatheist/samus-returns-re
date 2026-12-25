@@ -14,6 +14,7 @@ namespace {
 
 constexpr const char* kTable = "game";
 constexpr const char* kDump = "dump";
+constexpr const char* kLanguage = "language";
 constexpr const char* kKeyboard = "keyboard";
 constexpr const char* kGamepad = "gamepad";
 constexpr const char* kCirclePad = "circle_pad";
@@ -25,7 +26,9 @@ constexpr const char* kGameSection =
     "[game]\n"
     "# Your own decrypted dump of the game (.3ds, .cci, .cxi or .cia), as a full path in 'single quotes'.\n"
     "# Starting the program with --dump changes it.\n"
-    "dump = ''\n";
+    "dump = ''\n"
+    "# The language of the game's texts: 'english', 'french', 'german', 'italian', 'spanish', 'dutch' or 'japanese'.\n"
+    "language = 'english'\n";
 constexpr const char* kVideoSection =
     "\n"
     "[video]\n"
@@ -46,6 +49,12 @@ constexpr const char* kGamepadSection =
 constexpr const char* kStickSection =
     "# The stick that is the Circle Pad, 'left' or 'right'. The other one is the second stick.\n"
     "circle_pad = 'left'\n";
+
+struct Language {
+    const char* name;
+    int console;   // the 3DS's number for it
+};
+constexpr Language kLanguages[] = {{"japanese", 0}, {"english", 1}, {"french", 2}, {"german", 3}, {"italian", 4}, {"spanish", 5}, {"dutch", 8}};
 
 struct NumberSetting {
     const char* name;
@@ -273,6 +282,15 @@ void read_control(const std::string& line, const Line& read, const std::string& 
     }
 }
 
+void read_language(const Line& read, const std::string& at, const std::string& key, int* out, std::vector<Message>* problems) {
+    for (const Language& language : kLanguages)
+        if (read.text && *read.text == language.name) {
+            *out = language.console;
+            return;
+        }
+    problems->push_back({"settings.bad_language", {{"line", at}, {"key", key}}});
+}
+
 void read_switch(const std::string& line, const Line& read, const std::string& at, const std::string& key, bool* out, std::vector<Message>* problems) {
     const std::string value = trim(line.substr(read.value, line.find('#', read.value) - read.value));
     if (value == "true" || value == "false")
@@ -308,12 +326,15 @@ Settings load_settings(const std::string& path, std::vector<Message>* problems) 
         } else if (read.kind == Line::Value) {
             const std::string key = table.empty() ? read.name : table + "." + read.name;
             const bool dump = table == kTable && read.name == kDump, vsync = table == kVideo && read.name == kVsync;
-            if (!dump && !vsync && !is_control_setting(table, read.name))
+            const bool language = table == kTable && read.name == kLanguage;
+            if (!dump && !vsync && !language && !is_control_setting(table, read.name))
                 problems->push_back({"settings.unknown_key", {{"line", at}, {"key", key}}});
             else if (!seen.insert(key).second)
                 problems->push_back({"settings.repeated_key", {{"line", at}, {"key", key}}});
             else if (vsync)
                 read_switch(line, read, at, key, &settings.vsync, problems);
+            else if (language)
+                read_language(read, at, key, &settings.language, problems);
             else if (!dump)
                 read_control(line, read, table, at, &settings.controls, problems);
             else if (read.text)

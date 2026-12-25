@@ -10,6 +10,7 @@ namespace msr {
 
 struct Settings {
     std::string dump;   // [game] dump: the player's dump, "" when none is chosen
+    int language = 1;   // [game] language, by the number the 3DS has for it: 1 is English
     ControlSettings controls;   // [keyboard] and [gamepad]
     bool vsync = true;          // [video] vsync: each picture waits for the screen's refresh
 };

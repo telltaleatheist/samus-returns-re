@@ -34,7 +34,7 @@ pairs of a key and a text up to the end. A key is bytes up to a zero, a text 16-
 | none | 0 | `mse_english`, the studio's |
 
 A script function changes it later (0x234554, 0x2F3B0C). On a PC no console says which. Ours takes the number of a
-console's language (`Texts::start`), always English's; how the player's choice becomes that number belongs to the settings.
+console's language (`Texts::start`), from the player's setting (docs/config.md, `[game] language`). Portuguese isn't offered, as its texts are the English ones.
 
 ## Keys
 

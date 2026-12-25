@@ -5,9 +5,8 @@
 
 namespace msr::game {
 
-// The original asks the console for its language: 1 there is English. The player's choice isn't a setting yet.
 void read_language_texts() {
-    if (text::g_texts) text::g_texts->start(1);
+    if (text::g_texts) text::g_texts->start(text::g_console_language);
 }
 
 void read_item_drops() {}

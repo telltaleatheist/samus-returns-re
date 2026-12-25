@@ -7,6 +7,7 @@
 namespace msr::text {
 
 Texts* g_texts = nullptr;
+int g_console_language = 1;
 
 namespace {
 

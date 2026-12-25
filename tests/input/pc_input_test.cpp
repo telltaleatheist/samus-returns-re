@@ -338,6 +338,13 @@ void the_settings_file(const std::string& folder) {
     const ControlSettings beyond = load_settings(path, &problems).controls;
     CHECK(problems.size() == 4 && problems[3].key == "settings.bad_side" && beyond.circle_pad == "left");
     CHECK(beyond.dead_zone == standard.dead_zone && beyond.full_at == standard.full_at && beyond.trigger == standard.trigger);
+    // [game] language, as the 3DS's number for it.
+    CHECK(read.language == 1);
+    problems.clear();
+    std::ofstream(path) << "[game]\nlanguage = 'dutch'\n";
+    CHECK(load_settings(path, &problems).language == 8 && problems.empty());
+    std::ofstream(path) << "[game]\nlanguage = 'latin'\n";
+    CHECK(load_settings(path, &problems).language == 1 && problems.size() == 1 && problems[0].key == "settings.bad_language");
     // [video] vsync: true where nothing says otherwise.
     CHECK(read.vsync);
     problems.clear();
