@@ -544,6 +544,28 @@ void one_above_the_other() {
         expect("the screens together", number++, got, p.x, p.y, p.wanted, 0);
 }
 
+// Many frames that are neither shown nor read: the card gets its work all the same, and what was drawn before and after stays.
+void never_shown() {
+    SettingsRenderer renderer(card);
+    const GraphicsCard::Picture picture = card->make_picture(64, 64);
+    renderer.draw_in(picture);
+    DrawSettings s = plain_settings(64, 64);
+    renderer.draw(s, Quad({1, 0, 0, 1}).draw(s));
+    DrawSettings corner = s;
+    corner.viewport = {0, 0, 32, 32};
+    uint32_t most = 0;
+    for (uint32_t i = 0; i < GraphicsCard::kMostWaiting * 2 + 10; ++i) {
+        renderer.draw(corner, Quad({0, 1, 0, 1}).draw(corner));
+        most = std::max(most, card->waiting());
+    }
+    same("never shown: the most that waited", (long long)most, (long long)GraphicsCard::kMostWaiting);
+    same("never shown: failed", (long long)renderer.failed(), 0);
+    const Image got = read(picture);
+    expect("never shown", 0, got, 8, 56, {0, 255, 0, 255}, 0);
+    expect("never shown", 1, got, 56, 8, {255, 0, 0, 255}, 0);
+    same("never shown: waiting after a picture was read", (long long)card->waiting(), 0);
+}
+
 // Each pixel's depth looks up the share of its own color that it keeps; the rest is the fog's. The alpha stays.
 void fogged() {
     SettingsRenderer renderer(card);
@@ -742,6 +764,7 @@ int main(int count, char** arguments) {
     pipelines_kept();
     each_screen();
     one_above_the_other();
+    never_shown();
     two_screens(count > 1 ? arguments[1] : nullptr);
     return finish(card->api());
 }

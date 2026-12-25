@@ -137,12 +137,17 @@ bool GraphicsCard::fail(const char* what) {
 
 const char* GraphicsCard::api() const { return SDL_GetGPUDeviceDriver(device_); }
 
+// Asked for once at the start of each piece of work, so what waits is whole here and can go.
 SDL_GPUCommandBuffer* GraphicsCard::commands() {
+    if (commands_ && waiting_ >= kMostWaiting && !SDL_SubmitGPUCommandBuffer(std::exchange(commands_, nullptr)))
+        fail("the graphics card did not take its work");
     if (!commands_) {
         commands_ = SDL_AcquireGPUCommandBuffer(device_);
+        waiting_ = 0;
         if (!commands_)
             fail("no command buffer");
     }
+    ++waiting_;
     return commands_;
 }
 

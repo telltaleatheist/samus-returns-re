@@ -40,6 +40,10 @@ The game draws 30 times a second. The picture is shown again at each of the scre
 
 `open(false, ...)` makes no window; `read` gives the same picture either way. `msr_native --frames 60 --picture last.png` saves it. **Not checked:** the window itself. No test opens one.
 
+The card is given its work when a picture is shown or read, and at the latest when 1,024 pieces of it wait (`GraphicsCard::kMostWaiting`). Without a window nothing is shown, and a game that is
+behind doesn't show either. Before that limit all frames of `--picture` waited for the end as one: from the title's 535th frame (26,772 draws, Metal) the card did none of them, both screens
+were black, and SDL reported no error.
+
 ## Textures
 
 Six formats: RGBA8, gray with alpha, gray and ETC1, the four the menus use, and RGB8 and ETC1 with 4 bits of alpha, which other textures of the game use.

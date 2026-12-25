@@ -704,7 +704,7 @@ needs: enter, step and leave of state 11, all of states 12 and 13, and the commo
   old state is left: what comes before that is lost.
 - **State 11** waits a tenth of a second. Everything is black at the program's start; after a game the logo's background shows at once.
 - **State 12, the title,** comes within half a second (0x4D5990), then its label goes from full to a tenth and back in 1.5 seconds (0x4C5538, with the curve 0x1E4B7C). A leads on to the files (0x4C82E0).
-  Nothing else does anything there, a touch of the lower screen and START included.
+  Nothing else does anything there, a touch of the lower screen and START included. Left alone it stays: its step only moves the label's alpha, and counts nothing else.
 - **Now and then the two models behind the menu move** (+0x1310, 16 to 20 seconds, one of four animations, never the last one again). In states 11, 12 and 13 that time is set so high that it never comes.
 - After a run with `--frames` the program says which state the menu was in: 12 is the title.
 

@@ -80,6 +80,10 @@ public:
     bool show(Picture picture);
 
     const std::string& problem() const { return problem_; }
+    // Pieces of work that the card hasn't been given yet. It gets them when a picture is shown or read, and at the latest when so many
+    // wait: too much at once is lost without an error (docs/renderer.md, "The window").
+    static constexpr uint32_t kMostWaiting = 1024;
+    uint32_t waiting() const { return commands_ ? waiting_ : 0; }
     size_t pipelines() const { return pipelines_.size(); }   // one for each program and set of rules drawn with
 
 private:
@@ -111,6 +115,7 @@ private:
     SDL_GPUDevice* device_ = nullptr;
     SDL_Window* window_ = nullptr;
     SDL_GPUCommandBuffer* commands_ = nullptr;
+    uint32_t waiting_ = 0;
     SDL_GPUTextureFormat depth_format_ = SDL_GPU_TEXTUREFORMAT_INVALID;
     SDL_GPUShader* programs_[size_t(Program::kCount)] = {};
     SDL_GPUShader *color_ = nullptr, *color_by_distance_ = nullptr;
