@@ -4,6 +4,7 @@
 
 #include "game/graphics/color_mixing.h"
 #include "game/graphics/scene_objects.h"
+#include "game/math/matrix.h"
 
 namespace msr::resource {
 class Resource;
@@ -11,6 +12,7 @@ class Resource;
 
 namespace msr::game {
 
+struct Material;
 struct ProgramNumber;
 struct Texture;
 struct ScreenPicture;
@@ -59,7 +61,7 @@ struct Drawer {
     float m_clear_depth = 1.0f;                  // +0x10
     int32_t m_clear_stencil = 0;                 // +0x14
     // +0x44 not kept, 35216 bytes: the items of a pass and lists of them; ours draws them as they come
-    // +0x89E0 not kept, 4 bytes: which of them are being drawn
+    uint32_t m_drawn_flags = 0xF;                // +0x89E0, only materials with one of these are drawn: 1 solid, the others not
     // +0x89E4 not kept, 1 byte: another way of drawing meshes
     // +0x8B30 not kept, 4 bytes: only 0x0058D160 uses it here
     float m8B70 = 1.0f;                          // +0x8B70
@@ -71,7 +73,9 @@ struct Drawer {
     float m_view_nearest = 0.0f;                 // +0x8AEC
     float m_view_farthest = 1.0f;                // +0x8AF0
     float m_fourth = 0.0f;                       // +0x8B94, what stands last in two of the rows
-    // +0x8BB0 not kept, 12 bytes: for meshes
+    const Matrix* m_object_place = nullptr;      // +0x8BB0, for the next meshes
+    // +0x8BB4 not kept, 4 bytes: how many lights fall on pixels
+    uint32_t m_corner_lights = 0;                // +0x8BB8, how many fall on corners, in the vertex program
     // +0x8BFC not kept, 4 bytes: for meshes
     // +0x8C30 not kept, 4 bytes: for meshes
     float m_fog_color[3] = {};                   // +0x8C34
@@ -79,12 +83,16 @@ struct Drawer {
     float m_fog_end = 0.0f;                      // +0x8C48
     float m8C54 = 1.0f;                          // +0x8C54
     float m_light[3] = {};                       // +0x8C58, what falls on everything alike
-    // +0x8C6C not kept, 4 bytes: the material that the last mesh had
+    const Material* m_material = nullptr;        // +0x8C6C, the last mesh's
+    // +0x8C70 not kept, 128 bytes: the same two before they are made for each eye
     float m_view[4][4] = {{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}};         // +0x8CF8
+    // +0x8D38 not kept, 64 bytes: the right eye's
     float m_projection[4][4] = {{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}};   // +0x8D78
+    // +0x8DB8 not kept, 64 bytes: the right eye's
     int32_t m_eye = -1;                          // +0x8EF8, -1: not one of the two
     uint32_t m_draws = 0;                        // +0x8EFC, in this pass
     DrawerNumbers m_numbers = {};                // +0x8F08, the current program's
+    Vector3 m_shift{0, 0, 0};                    // +0x8FFC, of every mesh
     VertexProgram* m_program = nullptr;          // +0x9014
     Shader* m_shader = nullptr;                  // +0x9018
     resource::Resource* m_home_sign_file = nullptr;      // +0x901C
@@ -97,6 +105,10 @@ struct Drawer {
     bool m_clears_depth = true;                  // +0xCEB4
     bool m_flat = false;                         // +0xCEB7, set up for pictures and text
     // +0xCEB8 not kept, 1 byte: only 0x0058D160 uses it here
+    bool m_draws_nodes = true;                   // +0xCEBA, off: none of a model
+    bool m_drew_node = false;                    // +0xCEBB
+    bool m_sets_materials = true;                // +0xCEBC, off: the settings stay as they are
+    bool m_about_camera = false;                 // +0xCEBD, the camera is made to stand at 0, 0 and the meshes are shifted
     bool m_fog = false;                          // +0xCEBE
     bool m_shows_home_sign = false;              // +0xCEC2
     float m_light_strength = 0.0f;               // +0xCEC4
@@ -119,7 +131,7 @@ struct DrawDefaults {
     bool m_depth_offset = true;                  // +0x05
     float m_brightness = 1.0f;                   // +0x08, of the light on everything
     float m_light_scale = 0x1.4c447cp-7f;        // +0x1C
-    // +0x38 not kept, 4 bytes: how many meshes had the material of the one before
+    uint32_t m_same_materials = 0;               // +0x38, how many meshes had the material of the one before
 };
 extern DrawDefaults g_draw_defaults;             // @ 0x0070AE50
 

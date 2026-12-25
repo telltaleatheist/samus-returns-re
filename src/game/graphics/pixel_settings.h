@@ -8,6 +8,7 @@
 namespace msr::game {
 
 struct Drawer;
+struct Material;
 
 struct PixelStage {
     static constexpr uint32_t k3dsSize = 0x4C;
@@ -63,6 +64,7 @@ struct LightHooks {
     void (*settle)(const PixelSettings& pixels, bool first) = nullptr;   // 0x001E5810 to 0x001E5E74, as called by 0x0019391C
     void (*tell_vertex_lights)(Drawer& drawer) = nullptr;                // 0x0019A2A4
     void (*tell_lights)() = nullptr;                                     // 0x00193ADC
+    void (*take_colors)(const Material& material) = nullptr;             // 0x0054C130, 0x0054C1C0, 0x0054C178, 0x0054C208, 0x0054C250
 };
 extern LightHooks g_light_hooks;
 

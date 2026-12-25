@@ -2489,7 +2489,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00170990	48	8		84	graphics-engine	high	file 84: reads its variable 00777628	src/game/graphics/draw_state.cpp	set_depth_test_00170990	
 001709C0	348	88		84	graphics-engine	high	file 84: reads its variable 00777570	src/game/graphics/draw_state.cpp	set_blend_factors_001709C0	
 00170B1C	48	8		84	graphics-engine	high	file 84: reads its variable 00777628	src/game/graphics/draw_state.cpp	set_depth_write_00170B1C	
-00170B4C	68			84	graphics-engine	high	file 84: between 00170B1C and 00170B90			00170B90
+00170B4C	68			84	graphics-engine	high	file 84: between 00170B1C and 00170B90	src/game/graphics/mesh_drawing.cpp	draw_object_0058D8A4 draw_node_0058A35C	00170B90
 00170B90	208	40		84	graphics-engine	high	file 84: reads its variable 00777570	src/game/graphics/draw_state.cpp	set_depth_compare_00170B90	
 00170C60	32			84	graphics-engine	high	file 84: between 00170B90 and 00170D98			
 00170C80	100	8		84	graphics-engine	high	file 84: between 00170B90 and 00170D98			
@@ -2927,7 +2927,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001906C0	1232	4			unknown	none	no evidence	src/game/data/pack_files.cpp	packs device_requests	
 00190B90	160	8			graphics-engine	weak	related code 0.69, strength 1.0: neighbors			
 00190C30	96	4			graphics-engine	likely	related code 0.94, strength 2.1: callers			
-00190C90	440	4			graphics-engine	weak	related code 0.80, strength 1.7: neighbors, callers			
+00190C90	440	4			graphics-engine	weak	related code 0.80, strength 1.7: neighbors, callers	src/game/math/matrix.cpp	look_at_00190C90	
 00190E48	180	4			unknown	none	no evidence			
 00190EFC	288	4			unknown	none	no evidence			
 0019101C	96	4			unknown	none	no evidence			
@@ -3455,7 +3455,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B26C8	108				unknown	none	no evidence			
 001B2734	28	4			gui	weak	related code 0.77, strength 2.4: callers, neighbors			
 001B2750	72	4			gui	likely	related code 0.91, strength 2.1: callers			
-001B2798	68	8			gui	weak	related code 0.64, strength 1.0: neighbors			
+001B2798	68	8			gui	weak	related code 0.64, strength 1.0: neighbors	src/game/math/matrix.cpp	look_at_00190C90	
 001B27DC	12				graphics-engine	weak	related code 0.69, strength 1.5: callers			001B27E8
 001B27E8	36				unknown	none	no evidence			
 001B280C	28				graphics-engine	weak	related code 0.60, strength 4.2: callers	src/game/math/vector3.cpp		
@@ -4691,7 +4691,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00208DF4	264				unknown	none	no evidence			
 00208EFC	188				collision	likely	called only by 001FBB34 and what it calls			
 00208FB8	2244	16			collision	likely	called only by 001FBB34 and what it calls			
-0020987C	268	12			graphics-engine	weak	related code 0.65, strength 2.4: callees, callers			
+0020987C	268	12			graphics-engine	weak	related code 0.65, strength 2.4: callees, callers	src/game/graphics/mesh_drawing.cpp	set_camera_0058A758	
 00209988	180				unknown	none	no evidence			
 00209A3C	200				unknown	none	no evidence			
 00209B04	24				graphics-engine	weak	related code 0.83, strength 2.5: callers			
@@ -4782,7 +4782,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0020FA84	28				unknown	none	no evidence			
 0020FAA0	172				unknown	none	no evidence			
 0020FB4C	64	8			unknown	none	no evidence			
-0020FB8C	100				unknown	none	no evidence			
+0020FB8C	100				unknown	none	no evidence	src/game/graphics/mesh_drawing.cpp	set_camera_0058A758	
 0020FBF0	88	8			unknown	none	no evidence	src/game/menus/touch_shape.cpp	shape_holds_006BE234	
 0020FC48	16				unknown	none	no evidence			
 0020FC58	96				unknown	none	no evidence			0020FCB8
@@ -4938,13 +4938,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0021AEE4	264				unknown	none	no evidence			
 0021AFEC	168	24			unknown	none	no evidence			
 0021B094	932	36			unknown	none	no evidence			
-0021B438	180	16			unknown	none	no evidence			
+0021B438	180	16			unknown	none	no evidence	src/game/graphics/mesh_drawing.cpp	set_camera_0058A758	
 0021B4EC	52				unknown	none	no evidence			
 0021B520	52				unknown	none	no evidence			
 0021B554	40				unknown	none	no evidence			
 0021B57C	180				sdk	weak	related code 1.00, strength 1.5: callers			
 0021B630	32	8			unknown	none	no evidence			
-0021B650	164	4			sdk	weak	related code 1.00, strength 1.5: callers			
+0021B650	164	4			sdk	weak	related code 1.00, strength 1.5: callers	src/game/graphics/mesh_drawing.cpp	set_camera_0058A758	
 0021B6F4	420	16			unknown	none	no evidence			
 0021B898	300	12			unknown	none	no evidence			
 0021B9C4	1000	12			unknown	none	no evidence			
@@ -4992,7 +4992,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0021EEC0	284	4			sdk	high	same code as A Link Between Worlds 00114F58			
 0021EFDC	48				sdk	high	same code as A Link Between Worlds 00300720			
 0021F00C	48				sdk	high	same code as A Link Between Worlds 00300750			
-0021F03C	236				sdk	likely	related code 1.00, strength 2.5: callers, neighbors			
+0021F03C	236				sdk	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/graphics/mesh_drawing.cpp	set_camera_0058A758	
 0021F128	64	4			sdk	likely	related code 0.92, strength 2.0: callers, neighbors			
 0021F168	52				sdk	weak	related code 0.61, strength 1.0: neighbors			
 0021F19C	68				unknown	none	no evidence			
@@ -17073,12 +17073,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0054B478	28	4			graphics-engine	likely	related code 1.00, strength 2.1: callers, neighbors	src/game/graphics/vertex_numbers.cpp	restart_settings_0054A10C	
 0054B494	1536	160			graphics-engine	likely	related code 1.00, strength 2.2: callers, neighbors	src/game/graphics/pixel_settings.cpp	read_pixel_settings_0054B494	
 0054BA94	56	8			graphics-engine	likely	related code 1.00, strength 3.0: callers, neighbors	src/game/graphics/vertex_numbers.cpp	tell_changes_005497F8	
-0054BACC	124	4			graphics-engine	likely	related code 1.00, strength 2.5: callers, callees			
-0054BB48	8				graphics-engine	likely	related code 1.00, strength 3.0: callers, neighbors, callees			
+0054BACC	124	4			graphics-engine	likely	related code 1.00, strength 2.5: callers, callees	src/game/graphics/texture_units.cpp	keep_textures_0054AD28	
+0054BB48	8				graphics-engine	likely	related code 1.00, strength 3.0: callers, neighbors, callees	src/game/graphics/texture_units.cpp	keep_textures_0054AD28	
 0054BB50	20				graphics-engine	likely	related code 1.00, strength 2.5: callers, neighbors			
 0054BB64	56				graphics-engine	weak	related code 0.75, strength 1.3: neighbors			
-0054BB9C	124	4			graphics-engine	likely	related code 1.00, strength 2.8: callers, callees, neighbors			
-0054BC18	8				graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors			
+0054BB9C	124	4			graphics-engine	likely	related code 1.00, strength 2.8: callers, callees, neighbors	src/game/graphics/draw_state.cpp		
+0054BC18	8				graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors	src/game/graphics/draw_state.cpp		
 0054BC20	20				graphics-engine	likely	related code 1.00, strength 2.5: callers, neighbors			
 0054BC34	264	12		1001	graphics-engine	high	file 1001: reads its variable 0079EED4			
 0054BD3C	56	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4			
@@ -17857,13 +17857,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0058A1C4	76				graphics-engine	likely	related code 1.00, strength 2.2: callers, neighbors			
 0058A210	192				graphics-engine	likely	related code 0.89, strength 3.6: callees, neighbors			
 0058A2D0	140	12			graphics-engine	likely	related code 0.90, strength 2.4: neighbors, callers	src/game/graphics/flat_pass.cpp	flat_pass_0058F2C4	
-0058A35C	352	8			graphics-engine	likely	related code 0.86, strength 2.6: neighbors, callers, callees			
+0058A35C	352	8			graphics-engine	likely	related code 0.86, strength 2.6: neighbors, callers, callees	src/game/graphics/mesh_drawing.cpp	draw_object_0058D8A4 draw_node_0058A35C	
 0058A4BC	416	8		50	graphics-engine	high	file 50: reads its variable 00771C54			
 0058A65C	56				graphics-engine	likely	related code 1.00, strength 3.5: neighbors, callers			
 0058A694	196	8			graphics-engine	likely	related code 1.00, strength 3.0: callers, neighbors, callees			
-0058A758	656	12			graphics-engine	likely	related code 0.97, strength 6.0: callees, callers, neighbors			
+0058A758	656	12			graphics-engine	likely	related code 0.97, strength 6.0: callees, callers, neighbors	src/game/graphics/mesh_drawing.cpp	set_camera_0058A758	
 0058A9E8	16				graphics-engine	likely	related code 0.93, strength 2.6: callers, neighbors	src/game/graphics/item_drawer.cpp	flat_pass_0058F2C4	
-0058A9F8	500	4		83	graphics-engine	high	file 83: reads its variable 0070AEFC			
+0058A9F8	500	4		83	graphics-engine	high	file 83: reads its variable 0070AEFC	src/game/graphics/mesh_drawing.cpp	draw_object_0058D8A4 draw_node_0058A35C	
 0058ABEC	68				graphics-engine	likely	related code 1.00, strength 3.5: neighbors, callers			
 0058AC30	520	20			graphics-engine	likely	related code 1.00, strength 3.0: callers, callees, neighbors			
 0058AE38	636	8			graphics-engine	likely	related code 0.96, strength 12.3: callees, neighbors			
@@ -17871,7 +17871,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0058B3E0	268	8			graphics-engine	likely	related code 0.87, strength 3.0: neighbors, shared data, callees	src/game/graphics/flat_items.cpp	draw_sprite_0058B3E0	
 0058B4EC	740	4			graphics-engine	likely	related code 0.94, strength 3.2: callers, callees, neighbors			
 0058B7D0	268	8			graphics-engine	likely	related code 0.87, strength 3.0: neighbors, shared data, callees	src/game/graphics/flat_items.cpp	draw_text_0058B7D0	
-0058B8DC	692	8			graphics-engine	likely	related code 0.95, strength 8.0: callees, callers, neighbors			
+0058B8DC	692	8			graphics-engine	likely	related code 0.95, strength 8.0: callees, callers, neighbors	src/game/graphics/mesh_drawing.cpp	draw_object_0058D8A4 draw_node_0058A35C	
 0058BB90	560	4			graphics-engine	likely	related code 1.00, strength 3.5: neighbors, callers			
 0058BDC0	480	8		50	graphics-engine	high	file 50: reads its variable 00771C54			
 0058BFA0	1112	12			graphics-engine	likely	related code 0.96, strength 9.8: callees, neighbors, shared data	src/game/graphics/flat_items.cpp	draw_screen_picture_0058BFA0	
@@ -17901,7 +17901,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0058D868	20	4		82	graphics-engine	high	file 82: reads its variable 0077603C			
 0058D87C	20	4			graphics-engine	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/graphics/flat_pass.cpp	flat_pass_0058F2C4	
 0058D890	20	4			graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors	src/game/graphics/flat_pass.cpp	flat_pass_0058F2C4	
-0058D8A4	156	12			graphics-engine	likely	related code 1.00, strength 2.3: callers, neighbors, callees			
+0058D8A4	156	12			graphics-engine	likely	related code 1.00, strength 2.3: callers, neighbors, callees	src/game/graphics/mesh_drawing.cpp	draw_object_0058D8A4 draw_node_0058A35C	
 0058D940	20	4			graphics-engine	likely	related code 1.00, strength 3.0: callers, callees, neighbors			
 0058D954	20	4			graphics-engine	likely	related code 1.00, strength 3.0: callers, callees, neighbors	src/game/graphics/flat_pass.cpp	flat_pass_0058F2C4	
 0058D968	40	4			samus	weak	related code 0.75, strength 1.5: callers			
@@ -20109,7 +20109,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005DF180	20				graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors			
 005DF194	296				graphics-engine	weak	related code 0.72, strength 1.1: neighbors, callees			
 005DF2BC	164				unknown	none	no evidence			
-005DF360	60				graphics-engine	likely	related code 1.00, strength 2.9: callers, neighbors			
+005DF360	60				graphics-engine	likely	related code 1.00, strength 2.9: callers, neighbors	src/game/graphics/mesh_drawing.cpp	draw_object_0058D8A4 draw_node_0058A35C	
 005DF39C	112				unknown	none	no evidence			
 005DF40C	20				unknown	none	no evidence			
 005DF420	44				unknown	none	no evidence			
@@ -20123,10 +20123,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005DF660	300	8			unknown	none	no evidence			
 005DF78C	268	8			unknown	none	no evidence			
 005DF898	488	32			graphics-engine	likely	related code 0.92, strength 2.4: callers, neighbors			
-005DFA80	176	4			graphics-engine	likely	related code 1.00, strength 2.3: callers, neighbors			
-005DFB30	144	4			graphics-engine	likely	related code 1.00, strength 2.5: callers, neighbors			
-005DFBC0	232	4			graphics-engine	likely	related code 0.91, strength 4.8: callees			
-005DFCA8	532	4			graphics-engine	likely	related code 0.93, strength 6.1: callees			
+005DFA80	176	4			graphics-engine	likely	related code 1.00, strength 2.3: callers, neighbors	src/game/graphics/mesh_drawing.cpp	draw_object_0058D8A4 draw_node_0058A35C	
+005DFB30	144	4			graphics-engine	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/graphics/mesh_drawing.cpp	draw_object_0058D8A4 draw_node_0058A35C	
+005DFBC0	232	4			graphics-engine	likely	related code 0.91, strength 4.8: callees	src/game/graphics/mesh_drawing.cpp	draw_object_0058D8A4 draw_node_0058A35C	
+005DFCA8	532	4			graphics-engine	likely	related code 0.93, strength 6.1: callees	src/game/graphics/mesh_drawing.cpp	draw_object_0058D8A4 draw_node_0058A35C	
 005DFEBC	84	4			graphics-engine	weak	related code 0.62, strength 1.0: neighbors	src/game/graphics/material.cpp	model_object	
 005DFF10	668	16			unknown	none	no evidence			
 005E01AC	20	4			lua	weak	related code 0.72, strength 1.5: callers			

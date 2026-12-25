@@ -15,6 +15,7 @@ Vector3 turned(const Matrix& by, const Vector3& direction);    // @ 0x001EC99C, 
 // @ 0x0016DA54
 constexpr Matrix scale_matrix(float x, float y, float z) { return {{{x, 0, 0, 0}, {0, y, 0, 0}, {0, 0, z, 0}, {0, 0, 0, 1}}}; }
 Matrix turn_matrix(const Vector3& turns);                      // @ 0x001C9614, about x, then y, then z; 256 is once round
+Matrix look_at(const Vector3& eye, const Vector3& target, const Vector3& up);   // @ 0x00190C90, what a camera there sees by
 Matrix place_and_scale(const Vector3& place, const Vector3& scale);   // 0x001E49E4 without a turn
 Matrix place_turn_and_scale(const Vector3& place, const Vector3& angles, const Vector3& scale);   // @ 0x001E49E4, in radians
 

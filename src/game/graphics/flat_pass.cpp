@@ -24,6 +24,8 @@ void begin_view(Drawer& drawer, const PassView& view) {
     set_flat(drawer, false, false);
     drop_kept_textures();
     drop_kept_state();
+    drawer.m_material = nullptr;
+    g_draw_defaults.m_same_materials = 0;
     const float by_w = drawer.m_fog ? crt::canonical(1.0f / crt::canonical(drawer.m_fog_end * drawer.m8C54)) : 0.0f;
     set_fog(drawer.m_fog);
     set_depth_range(by_w, 0.0f, 1.0f);
@@ -164,7 +166,11 @@ void end_view(Drawer& drawer) {
 }
 
 void reset_drawing(Drawer& drawer) {
+    drawer.m_drawn_flags = 0xF;
+    drawer.m_object_place = nullptr;
+    drawer.m_corner_lights = 0;
     drawer.m_camera = nullptr;
+    drawer.m_material = nullptr;
     restart_settings();
     set_flat(drawer, false, true);
     drawer.m_eye = -1;

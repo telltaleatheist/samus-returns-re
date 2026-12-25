@@ -4,7 +4,9 @@
 #include <cmath>
 
 #include "crt/arm_float.h"
+#include "game/graphics/draw_state.h"
 #include "game/graphics/shader_list.h"
+#include "game/graphics/texture_units.h"
 #include "game/resource/model.h"
 
 namespace msr::game {
@@ -54,6 +56,13 @@ Material::Material(const resource::Model& model, const resource::ModelMaterial& 
     m_state.light_strength = strength <= -10.0f ? -10.0f : strength;   // it goes on to hold it to 10
     take_texture_places();
 }
+
+// FIX (A): the original leaves the last material's settings in use when it frees them.
+Material::~Material() {
+    if (m_kept_textures && g_texture_changes.m_kept == m_kept_textures.get()) drop_kept_textures();
+    if (m_kept_state && g_draw_request.m_kept == m_kept_state.get()) drop_kept_state();
+}
+Material::Material(Material&&) = default;
 
 void Material::take_light_color(uint32_t which) { to_bytes(m_light38[which], m_light38_bytes[which]); }
 

@@ -74,6 +74,24 @@ def kept_textures(image):
     return {TEXTURES + 0x7D: bytes(1), **{0x007ADC8C + unit * 0x1C + 0x18: bytes((image[at], 0, 1)) for unit, at in enumerate((0x1C, 0x58, 0x7C))}}
 
 
+@differential(0x0054AD28, takes=["u32"], returns="u32", glue='#include "game/graphics/draw.h"\n#include "game/graphics/texture_units.h"\nusing namespace msr::game;\n' + """
+extern "C" uint32_t ours(uint32_t) {
+    const TextureChanges before = g_texture_changes;
+    const auto kept = keep_textures();
+    const TextureStates now = g_textures;
+    g_textures = {};                             // what is kept is a copy
+    use_kept_textures(*kept);
+    tell_textures(g_told);
+    g_textures = now;
+    g_texture_changes = before;
+    return 0;
+}""", sources=SOURCES, additions=[Commands(0x0054AD28)])
+def keep_textures_0054AD28(rng):
+    texels = Block(bytes(64))
+    for _ in range(200):
+        yield Case(0x20000000, uses=[*textures(rng, texels), commands_end()])
+
+
 # --- the stages, the fog and the switches ---
 @differential(0x0054D6B8, takes=["u32"], returns="u32", glue=glue("tell_stage_colors(g_told)", "uint32_t", "color_mixing"), sources=SOURCES, additions=[Commands(0x0054D6B8)])
 def tell_stage_colors_0054D6B8(rng):

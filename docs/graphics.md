@@ -119,9 +119,9 @@ same registers from what ours told; a register that only one side has fails the 
 **Not ported yet:**
 
 - **lights** (1.8 KB of 0x1750BC and what it calls, and more below it): their setters (0x54BC34 to 0x54C2C4, 0x1D2F80 to 0x1D3080, 0x1E5810), their tables (0x1AD478, 0x54BEC4), a
-  program's numbers for them (0x19A2A4, 0x193ADC) and what is told of them (0x54CF6C, 0x54C2F0, 0x1BD064). `LightHooks` in `pixel_settings.h` has the three places where they belong.
+  program's numbers for them (0x19A2A4, 0x193ADC) and what is told of them (0x54CF6C, 0x54C2F0, 0x1BD064). `LightHooks` in `pixel_settings.h` has the four places where they belong.
   The menus use none.
-- setters that take a whole material: 0x170840, 0x170B4C.
+- a setter that takes a whole material: 0x170840.
 
 ## The flat pass
 
@@ -158,11 +158,13 @@ Then the shaders of the materials are read (0x1129E8). `end_drawer` gives back w
 
 ## The world's pass
 
-Read, not ported (MSR-81). A thing of the world gives an item (docs/scene.md); a model's is the holder of its object.
+`mesh_drawing` has the end of it: the camera (2) and a model's item with its material and meshes (in 7). The rest is read, not ported. A thing of the world gives an item (docs/scene.md); a model's is the holder of its object.
 
 1. **What is seen** (0x5827F4): each thing has a sphere, kept in whole numbers too. It is held against the six planes of the space the camera sees, beginning with the plane that hid it last time.
    Things marked for it are always taken.
-2. **The camera** goes to the drawer when it changes (0x58A758): the view and the projection. What else that function does is for the two eyes.
+2. **The camera** goes to the drawer when it changes (0x58A758): the view and the projection. What else that function does is for the two eyes. The projection goes through the 3DS's library even without 3D: it takes the six sides out of the matrix, makes it anew from them
+   and turns it for a screen that lies on its side (0x21B650, 0x21B438, 0x21F03C). The differences in rounding are part of the result, so ours does the same steps.
+   With +0xCEBD on, the camera stands at x and y 0 and every mesh is shifted the other way; who sets that: not checked.
 3. **The items are parted by kind** (0x58F8CC): models, lights, and models with a stencil number, which have a list of their own.
 4. **The clear, then the lights** (0x58F59C, 0x58D354): the first ones in the list with a strength above 0, at most 7, and at most as many as the drawer allows (+0x8BBC; who sets it: not checked). Those of the vertex kind have a list of their own, for 6.
 5. **One item for each node that shows** (0x5893F8), by its material: solid or see-through.
@@ -173,6 +175,12 @@ Read, not ported (MSR-81). A thing of the world gives an item (docs/scene.md); a
 
 **A material's settings** (0x58B8DC), in this order: the shader, its textures (0x5DFCA8), depth, blending and the like (0x5DFBC0), the light's strength, the light's five colors if a mixing stage takes the
 light, the constant colors if one takes them, whether light falls on it, and how its textures move. The original keeps the commands of the textures and of the state with the material.
+
+- **They are kept from the first draw on.** A picture or a blend that a material gets later isn't seen. Ours keeps the settings in place of the commands. Depth is the exception: it is set each time.
+- **Depth "less or equal" becomes "less"** for a material that isn't blended (0x170B4C).
+- **The light's five colors are told only when the program changes**, so a second material with the same program is lit in the colors of the one before it. Ours does the same; the lights take them through `LightHooks`.
+- **Lights at the corners** are off for the meshes of a material whose +0xBE is 0, when the program counts such lights (0x58A35C).
+- **An object without a chosen node** draws all its nodes, the last one first (0x58D8A4).
 
 **What the player's models use** (counted over all of them): 41 shaders in 5,773 materials. 462 materials are drawn without light. 130 models have a single mesh and only the shader `mp_texmtl00` without light, the
 simplest there are. `mp_texmtl00` and `mp_texadditivemtl00` share one vertex program: 63 instructions after the shared start.

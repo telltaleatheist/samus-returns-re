@@ -3,6 +3,7 @@
 #include <cstdint>
 
 #include "game/graphics/object_place.h"
+#include "game/math/matrix.h"
 
 namespace msr::game {
 
@@ -26,6 +27,16 @@ struct ItemHolder : DrawnItem {
     void* m_drawn;           // +0x44
 };
 
+// What a camera sees by. The original's is an object like a model's (vtable 0x006E7930).
+struct CameraMatrices {                          // @ 0x0017285C
+    static constexpr uint32_t k3dsSize = 0xA8;
+
+    Matrix m_view{{{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}}};         // +0x14
+    Matrix m_projection{{{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}}};   // +0x54
+    // +0x94 not kept, 16 bytes: its place once more, and how strong the 3D is
+    bool m_in_rows = false;           // +0xA4, off: the projection has its columns first, as 0x001F6B2C makes it
+};
+
 // What a camera keeps for drawing. It is an item too, of a kind that no flat pass draws. Its place, its matrices and the space
 // it sees aren't ported.
 struct CameraView : DrawnItem {                  // @ 0x001B94C4
@@ -37,7 +48,15 @@ struct CameraView : DrawnItem {                  // @ 0x001B94C4
     float m_scale = 500.0f;           // +0x58, how far away it still sees
     // +0x5C not kept, 8 bytes: how near, and how it is tilted
     float m_width_by_height = 1.0f;   // +0x64, its pass's
-    // +0x68 not kept, 392 bytes: its place, where it looks, and the space it sees
+    // +0x68 not kept, 4 bytes: not looked at
+    Vector3 m_eye{0, 0, 0};           // +0x6C
+    // +0x78 not kept, 12 bytes: which way it looks
+    Vector3 m_up{0, 1, 0};            // +0x84
+    // +0x90 not kept, 12 bytes: what is to its right
+    Vector3 m_target{0, 0, 1};        // +0x9C, where it looks
+    // +0xA8 not kept, 108 bytes: copies of these
+    CameraMatrices* m_matrices = nullptr;   // +0x114, null: only for flat things
+    // +0x118 not kept, 216 bytes: the space it sees
 };
 
 // A thing that a pass shows. The functions are those that a camera has, which others may have of their own.

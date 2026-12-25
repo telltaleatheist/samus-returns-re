@@ -1,0 +1,24 @@
+// A model's meshes in their materials, from the settings to the draws. docs/graphics.md, "The world's pass".
+#pragma once
+
+namespace msr::game {
+
+struct CameraView;
+struct Drawer;
+struct Material;
+struct ModelObject;
+struct ObjectMesh;
+struct ObjectNode;
+
+// The view and the projection of the camera, for the programs chosen from here on. Nothing for the one it has already.
+void set_camera(Drawer& drawer, const CameraView& camera);                       // @ 0x0058A758
+
+// Null: all the object's nodes, the last first.
+void draw_object(Drawer& drawer, const ModelObject& object, const ObjectNode* node);   // @ 0x0058D8A4
+// `only_mesh`: with the settings as they are.
+void draw_node(Drawer& drawer, const ObjectNode& node, bool only_mesh, bool without_fog);   // @ 0x0058A35C
+void set_material(Drawer& drawer, Material& material, bool without_fog);         // @ 0x0058B8DC
+// `with_shape`: its vertices and indices are set, too. Without `with_draw` it only sets.
+void draw_mesh(Drawer& drawer, const ObjectMesh& mesh, bool with_shape, bool with_draw);   // @ 0x0058A9F8
+
+}  // namespace msr::game

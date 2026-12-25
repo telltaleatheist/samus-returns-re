@@ -12,13 +12,17 @@ class Model;
 
 namespace msr::game {
 
+struct DrawState;
 struct Shader;
 struct Texture;
+struct TextureStates;
 
 struct Material {
     static constexpr uint32_t k3dsSize = 0xC0;
 
     Material(const resource::Model& model, const resource::ModelMaterial& from);   // @ 0x0057A890, 0x001E7A68
+    ~Material();                                  // nothing draws with its settings any more
+    Material(Material&&);
 
     // After its color is another: the bytes that are drawn with.
     void take_light_color(uint32_t which);        // @ 0x005DFEBC
@@ -47,7 +51,9 @@ struct Material {
     resource::MaterialState m_state;              // the strength of light, at +0x70, made -10 to 0
     uint32_t mA0;                                 // +0xA0
     uint32_t m_number;                            // +0xA4, counted over all that are made
-    // +0xA8 not kept, 16 bytes: two lists of finished commands for the graphics chip
+    // Made at its first draw. The original has finished commands for the graphics chip, 8 bytes for each of these.
+    std::unique_ptr<DrawState> m_kept_state;      // +0xA8, without depth
+    std::unique_ptr<TextureStates> m_kept_textures;   // +0xB0
 };
 
 // One number that keys lead through, or one that stays.

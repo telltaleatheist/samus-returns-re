@@ -6,6 +6,7 @@
 #include "crt/arm_float.h"
 #include "crt/float_math.h"
 #include "game/graphics/draw.h"
+#include "game/graphics/material.h"
 
 namespace msr::game {
 
@@ -168,7 +169,7 @@ void set_light_strength(Drawer& drawer, float strength, bool always, gfx::DrawSe
     set_row(*number, drawer.m_light_strength_row, told);
 }
 
-void set_texture_places(Drawer& drawer, const DrawMaterial* material, gfx::DrawSettings& told) {
+void set_texture_places(Drawer& drawer, const Material* material, gfx::DrawSettings& told) {
     const ProgramNumber* const number = drawer.m_numbers.m_texture_places;
     if (!number)
         return;
@@ -188,7 +189,7 @@ void set_texture_places(Drawer& drawer, const DrawMaterial* material, gfx::DrawS
     set_row(*number, kept, told);
 }
 
-void set_texture_moves(Drawer& drawer, const DrawMaterial* material, gfx::DrawSettings& told) {
+void set_texture_moves(Drawer& drawer, const Material* material, gfx::DrawSettings& told) {
     const DrawerNumbers& numbers = drawer.m_numbers;
     if (!material) {
         for (int i = 0; i < 2; ++i) {
@@ -200,16 +201,16 @@ void set_texture_moves(Drawer& drawer, const DrawMaterial* material, gfx::DrawSe
     for (int i = 0; i < 2; ++i) {
         if (!numbers.m_texture_moves[i] || !numbers.m_with_texture_moves[i])
             continue;
-        const TextureMove* const move = material ? material->m_texture_moves[i] : nullptr;
+        const resource::TextureSettings* const move = material ? material->m_textures[i] : nullptr;
         if (!material) {
             tell_texture_move(drawer, i, told);
         } else if (move) {
-            const float angle = move->m_angle, kept = drawer.m_angles[i];
-            if (differs(move->m_scale[0], drawer.m_scales[i][0]) || differs(move->m_scale[1], drawer.m_scales[i][1]) ||
+            const float angle = move->angle, kept = drawer.m_angles[i];
+            if (differs(move->scale[0], drawer.m_scales[i][0]) || differs(move->scale[1], drawer.m_scales[i][1]) ||
                 crt::lt_or_nan(angle, kept - kNear) || crt::lt_or_nan(kept + kNear, angle) ||
-                differs(move->m_offset[0], drawer.m_offsets[i][0]) || differs(move->m_offset[1], drawer.m_offsets[i][1])) {
-                std::copy(move->m_scale, move->m_scale + 2, drawer.m_scales[i]);
-                std::copy(move->m_offset, move->m_offset + 2, drawer.m_offsets[i]);
+                differs(move->offset[0], drawer.m_offsets[i][0]) || differs(move->offset[1], drawer.m_offsets[i][1])) {
+                std::copy(move->scale, move->scale + 2, drawer.m_scales[i]);
+                std::copy(move->offset, move->offset + 2, drawer.m_offsets[i]);
                 drawer.m_angles[i] = angle;
                 tell_texture_move(drawer, i, told);
             }

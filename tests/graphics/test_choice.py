@@ -8,9 +8,10 @@ from graphics.commands import Commands, commands_end
 from graphics.settings import mixing
 
 SOURCES = [f"src/game/graphics/{name}.cpp" for name in ("draw", "draw_state", "texture_units", "color_mixing", "fog", "vertex_numbers", "vertex_format",
-                                                       "pixel_settings", "program_choice", "drawer")] + ["src/crt/float_math.cpp"]
+                                                       "pixel_settings", "program_choice", "drawer")] + ["src/crt/float_math.cpp", "tests/graphics/material_stand_in.cpp"]
 CLEAR = '\nextern "C" void harness_clear() { harness_hook(); msr::game::g_told = {}; }\n'
 STAND_IN = """
+#include "../tests/graphics/mesh_given.h"
 #include "game/graphics/program_choice.h"
 namespace msr::game {
 struct FoundNumbers { const ProgramNumber* m_by_id[256];   // +0x00
@@ -171,22 +172,22 @@ def set_light_strength_0019A560(rng):
 
 
 @differential(0x0019AC0C, takes=["pointer", "pointer"], returns="void", sources=SOURCES, additions=[Commands(0x0019AC0C)],
-              glue=number_glue("set_texture_places(*drawer, material, g_told)", "Drawer* drawer, const DrawMaterial* material"))
+              glue=number_glue("set_texture_places(*drawer, msr::material_that_moves(material), g_told)", "Drawer* drawer, const msr::MaterialGiven* material"))
 def set_texture_places_0019AC0C(rng):
     for _ in range(700):
         had = [rng.uniform(-2, 2) for _ in range(4)]
-        material = Object("DrawMaterial", m_texture_places=[close(rng, v) if rng.random() < 0.3 else v for v in had[:3]])
+        material = Object("MaterialGiven", m_texture_places=[close(rng, v) if rng.random() < 0.3 else v for v in had[:3]], m_textures=[None] * 3)
         yield Case(drawer(rng, found(rng, 0.8), m_texture_places=had), rng.choice((None, *[material] * 6)), uses=switches(rng))
 
 
 @differential(0x0019A7A8, takes=["pointer", "pointer"], returns="void", sources=SOURCES, additions=[Commands(0x0019A7A8)],
-              glue=number_glue("set_texture_moves(*drawer, material, g_told)", "Drawer* drawer, const DrawMaterial* material"))
+              glue=number_glue("set_texture_moves(*drawer, msr::material_that_moves(material), g_told)", "Drawer* drawer, const msr::MaterialGiven* material"))
 def set_texture_moves_0019A7A8(rng):
     for _ in range(700):
         had = [rng.uniform(-2, 2) for _ in range(10)]
         now = [close(rng, v) if rng.random() < 0.12 else v for v in had]
-        move = lambda i: Object("TextureMove", m_offset=now[i * 2:i * 2 + 2], m_scale=now[4 + i * 2:6 + i * 2], m_angle=now[8 + i]) if rng.random() < 0.85 else None
-        material = Object("DrawMaterial", m_texture_moves=[move(0), move(1)])
+        move = lambda i: Object("TextureGiven", m_offset=now[i * 2:i * 2 + 2], m_scale=now[4 + i * 2:6 + i * 2], m_angle=now[8 + i]) if rng.random() < 0.85 else None
+        material = Object("MaterialGiven", m_textures=[move(0), move(1), None])
         yield Case(drawer(rng, found(rng, 0.9), m_offsets=had[:4], m_scales=had[4:8], m_angles=had[8:]), rng.choice((None, *[material] * 8)), uses=switches(rng))
 
 

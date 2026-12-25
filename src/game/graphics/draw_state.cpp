@@ -84,6 +84,13 @@ void choose_screen(uint32_t screen) {
     request.m_target_now->m_width = screen == 2 ? 320 : 400;
 }
 
+std::unique_ptr<DrawState> keep_state() { return std::make_unique<DrawState>(g_draw_state); }
+
+void use_kept_state(const DrawState& kept) {
+    g_draw_request.m_kept = &kept;
+    g_draw_request.m_blend_changed = false;
+}
+
 void drop_kept_state() {
     g_draw_request.m_kept = nullptr;
     g_draw_request.m_blend_changed = false;

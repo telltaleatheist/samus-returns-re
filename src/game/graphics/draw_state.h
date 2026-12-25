@@ -3,6 +3,7 @@
 // passes that on. docs/graphics.md, "The settings".
 #pragma once
 #include <cstdint>
+#include <memory>
 
 #include "platform/gfx/draw_settings.h"
 
@@ -147,6 +148,8 @@ void set_stencil_compare(int compare, int reference, int mask);        // @ 0x00
 // that holds only zeros (0x0070B120), so every operation is "keep".
 void set_stencil_operations(int compared, int fail, int depth_fail, int pass);
 
+std::unique_ptr<DrawState> keep_state();          // @ 0x0054BB9C, for a material: all as it is set now
+void use_kept_state(const DrawState& kept);       // @ 0x0054BC18
 void drop_kept_state();                           // @ 0x00192D74, no material's own state from here on
 
 void tell_viewport(gfx::DrawSettings& told);                              // @ 0x005C79DC and its caller

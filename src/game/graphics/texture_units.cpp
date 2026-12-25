@@ -33,14 +33,17 @@ void tell(int unit, const TextureState& s, gfx::DrawSettings& told) {
     told.changed |= gfx::kTexture0 << unit;
 }
 
-void tell_request(int unit, gfx::DrawSettings& told) {
+void settle_kind(int unit) {
     constexpr uint8_t kOff[3] = {5, 0, 0};
-    TextureRequest& request = g_texture_requests[unit];
-    TextureState& state = state_of(unit);
-    state.m_kind = request.m_on ? request.m_kind : kOff[unit];
-    request.m_restarted = false;
+    const TextureRequest& request = g_texture_requests[unit];
+    state_of(unit).m_kind = request.m_on ? request.m_kind : kOff[unit];
+}
+
+void tell_request(int unit, gfx::DrawSettings& told) {
+    settle_kind(unit);
+    g_texture_requests[unit].m_restarted = false;
     g_texture_changes.m_unit[unit] = false;
-    tell(unit, state, told);
+    tell(unit, state_of(unit), told);
 }
 
 }  // namespace
@@ -124,6 +127,13 @@ void set_texture_border(int unit, int color) {
         state_of(unit).m_border[i] = static_cast<uint8_t>(static_cast<uint32_t>(color) >> 8 * i);
     changed(unit);
 }
+
+std::unique_ptr<TextureStates> keep_textures() {
+    for (int unit = 0; unit < 3; ++unit) settle_kind(unit);
+    return std::make_unique<TextureStates>(g_textures);
+}
+
+void use_kept_textures(const TextureStates& kept) { g_texture_changes.m_kept = &kept; }
 
 void drop_kept_textures() { g_texture_changes.m_kept = nullptr; }
 

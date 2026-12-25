@@ -49,6 +49,14 @@ void sine_and_cosine(float turn, float& sine, float& cosine) {
         sine = -sine;
 }
 
+// Not quite 1 long, and nothing stays nothing. @ 0x001B2798
+Vector3 unit(const Vector3& v) {
+    const float by = 1.0f / (std::sqrt(v.x * v.x + v.y * v.y + v.z * v.z) + 0.0001f);
+    return {canonical(v.x * by), canonical(v.y * by), canonical(v.z * by)};
+}
+
+Vector3 across(const Vector3& a, const Vector3& b) { return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x}; }
+
 Matrix scaled_and_placed(Matrix out, const Vector3& place, const Vector3& scale) {
     const float moved[3] = {place.x, place.y, place.z};
     for (int row = 0; row < 3; ++row) {
@@ -127,6 +135,14 @@ Matrix turn_matrix(const Vector3& turns) {
 Matrix place_turn_and_scale(const Vector3& place, const Vector3& angles, const Vector3& scale) {
     constexpr float kTurns = 40.743664f;   // 256 / (2 pi)
     return scaled_and_placed(turn_matrix({angles.x * kTurns, angles.y * kTurns, angles.z * kTurns}), place, scale);
+}
+
+Matrix look_at(const Vector3& eye, const Vector3& target, const Vector3& up) {
+    const Vector3 ahead = unit({target.x - eye.x, target.y - eye.y, target.z - eye.z});
+    const Vector3 right = unit(across(ahead, up));
+    const Vector3 above = unit(across(right, ahead));
+    const Matrix turn{{{right.x, right.y, right.z, 0}, {above.x, above.y, above.z, 0}, {-ahead.x, -ahead.y, -ahead.z, 0}, {0, 0, 0, 1}}};
+    return product(turn, {{{1, 0, 0, -eye.x}, {0, 1, 0, -eye.y}, {0, 0, 1, -eye.z}, {0, 0, 0, 1}}});
 }
 
 }  // namespace msr
