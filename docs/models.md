@@ -105,10 +105,15 @@ keys to go between and gives something that is no number. No file gets there.
 The turns go as quaternions, along the shorter way, made one long again after (0x521CB0). The quaternion is taken from the matrix with its scale still in it, so a joint that is scaled turns a little off while it
 passes over; ours does the same.
 
-**A flag at +0x2E** takes what the animation's first joint hangs from out of its turn. What sets it: not looked for.
+**A flag at +0x2E** takes what the animation's first joint hangs from out of its turn, so that joint turns by the animation alone, however its parent is turned. `CAnimatedNode` and `CSkeletalMultiAnimation` set it
+as they start an animation (0x2A372C, 0x3BBF7C), when the request's flags have 0x20. A request (0x1A6178, 0x2A398C) comes from 0x1E1FF8, which plays an animation by its name, or from 0x1BA2F8. Who asks with 0x20: none of
+their direct callers was seen to have it as a constant, so whether anything does isn't certain.
+
+**Which joints an animation is held to** comes with it, as its properties "Bone" and "BoneHierarchy" (0x2A3430).
 
 **Not ported:** what else can change the pose after the animation (the player's +0x74: 0x58E354, 0x6BCDA4, 0x6BD058, 0x6BCFF0, 0x58E15C, 0x58E64C), and the table of joints that jump instead of passing over (+0x44).
-What fills it: not looked for.
+**What fills that table: not found.** 0x58E220 reads it, and the player's constructor makes it empty. A search of the whole code for a use of it by way of the player (from the thing at +0xAC, from 0x2E4294, or from an
+animation's +0x04) found only the reading, so it may always be empty. A use that gets there another way would have been missed.
 
 `tests/graphics/animations.py` steps drawn animations and some of the player's in the original and in ours, and compares the frame, the pose and the settled joints and meshes bit by bit.
 
@@ -138,7 +143,21 @@ materials' animations, ids and nodes, in that order. It takes no use of the reso
 
 **Materials' animations.** One moves either how a texture is used (kind 0, 0x552534: offset, angle, scale) or one color (kind 1, 0x5521F4: of the combiner's by number, or the fourth or fifth light color for -1
 and -2, which no file of the game's has). It has its own copy of what it moves, and the material's pointer leads there from then on. Without a curve a number stays as the file has it. One that
-has no texture to move is left out; the game has 8 of these. Moving them on (0x552468, 0x552128) isn't ported.
+has no texture to move is left out; the game has 8 of these.
+
+They move on once in a step of the game, after the joints are settled, and only when more than a thousandth of a second has gone by (0x1D3B78). The time counts in frames, 30 a second (0x55201C). Past the end:
+
+| +0x04 | in the game | what happens |
+|---|---|---|
+| 0 | 23 | it stays there |
+| 1 | 766 | it starts again |
+| 2 | none | it waits there as long as it lasted, then starts again: the time runs to twice the length, but the curve stays at its last key |
+
+A number's curve (0x1DCD5C) is the joints' cubic one, but its keys lie another way (a frame, the slopes before and after it, a value), and before the first key and after the last it keeps that key's value. Two keys at one
+frame make it jump. 540 of the 4,085 models have 789 of these animations, all of whole lengths above 0. Of their 1,071 curves with keys 897 go from 0 to the end. Of the others some begin before 0 or go on past the end, and that part
+never shows; some begin late or end early.
+
+One that doesn't run (+0x18 is 0) goes to the time at +0x14, if that isn't below 0. A texture then moves there. A color stays as it was, and with -1 there all four of its numbers become 0 (0x552128).
 
 **Nodes** are a mesh, a material and an id. The file's word at +0x10 comes to +0x0C and the one at +0x0C to +0x10. An id is found by its name's hash, the last one with it; no model has two alike.
 
@@ -155,5 +174,4 @@ overlap and are rough.
 | what | where | about |
 |---|---|---|
 | **A model in the scene** | 0x1B8E68 gives a scene's object its model: the size of the sphere around it, and the animation of the same name if there is one. Called from 0x1992F4, 0x57E26C, 0x57FA68 | 9.2 KB, with 1 KB of making the object, which is done |
-| **A material that moves** | 0x552128 and 0x552468 set colors and a texture's place from curves (0x1DCD5C, a value between two keys) | 0.8 KB |
 | **Drawing it** | graphics.md, "The world's pass". 0x588ABC, 0x588E98, 0x585720 and 0x1B8E68 are the four that put a loaded thing in a scene's object at +0x44; the first and the last use the model's object | 12 KB, and 9 KB for lights |

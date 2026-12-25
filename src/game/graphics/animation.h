@@ -117,7 +117,7 @@ class AnimationPlayer {                                // @ 0x001D5B68, 0x001B93
     bool m_changed = true;                             // +0x38, the pose must be worked out again
     ModelObject* m_model;                              // +0x3C
     MixedAnimation* m_main;                            // +0x40
-    // +0x44 not kept, 48 bytes: joints that don't pass over but jump. What fills it wasn't looked for
+    // +0x44 not kept, 48 bytes: joints that don't pass over but jump. What fills it wasn't found
     // +0x74 not kept, 24 bytes: what else changes the pose after the animation. Nothing ported does
     bool m_starts_over = false;                        // +0x8C, from the joints at rest
 };

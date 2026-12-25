@@ -206,9 +206,19 @@ def drawn_model(rng, shaders=None, textures=None, jointed=False):
 
     def moves():
         kind = rng.choice((0, 0, 1, 2))
-        places = [curves(2), curves(1, 1 if jointed else 0.8), curves(2)] if kind == 0 else [curves(4), 0, 0] if kind == 1 else [0, 0, 0]
+        how = (rng.randrange(4), *struct.unpack("<I", struct.pack("<f", length := rng.randrange(4, 40)))) if jointed else b.any(2)
+
+        def playable(count, most=0.8):
+            """What can be played: keys that come one after the other, some two at once, not all from 0 to the end."""
+            def curve():
+                frames = sorted(rng.choice((0.0, -3.5, float(length), length + 2.5, rng.uniform(0, length), float(rng.randrange(length)))) for _ in range(rng.choice((0, 1, 2, 3, 6))))
+                keys = b"".join(struct.pack("<4f", frame, rng.uniform(-0.3, 0.3), rng.uniform(-0.3, 0.3), rng.uniform(-0.5, 1.5)) for frame in frames)
+                return b.words(len(frames), 16, 2, 0, *struct.unpack("<I", struct.pack("<f", rng.uniform(0, 1))), b.put(keys) if keys else 0) if rng.random() < most else 0
+            return b.words(*(curve() for _ in range(count))) if rng.random() < max(most, 0.8) else 0
+        draw = playable if jointed else curves
+        places = [draw(2), draw(1, 1 if jointed else 0.8), draw(2)] if kind == 0 else [draw(4), 0, 0] if kind == 1 else [0, 0, 0]
         which = [rng.randrange(-3, 4) & 0xFFFFFFFF] if jointed else b.any(1)
-        return b.words(rng.choice(lists[0x14]), b.text(), kind, *b.any(2), *which, *places)
+        return b.words(rng.choice(lists[0x14]), b.text(), kind, *how, *which, *places)
 
     def mesh():
         parts = some(3, part)

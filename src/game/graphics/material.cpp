@@ -2,11 +2,13 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 
 #include "crt/arm_float.h"
 #include "game/graphics/draw_state.h"
 #include "game/graphics/shader_list.h"
 #include "game/graphics/texture_units.h"
+#include "game/math/interpolate.h"
 #include "game/resource/model.h"
 
 namespace msr::game {
@@ -79,7 +81,46 @@ void Material::take_texture_places() {
     for (uint32_t i = 0; i < 3; ++i) m_texture_places[i] = m_textures[i] ? float(std::clamp(m_textures[i]->place, 0, 2)) : 0.0f;
 }
 
+float MovingNumber::at(float frame) const {
+    if (m_count == 0 || !m_keys) return m_value;
+    const auto key = [this](uint32_t i) {
+        Key k;
+        std::memcpy(&k, m_keys + size_t{i} * sizeof k, sizeof k);
+        return k;
+    };
+    uint32_t first = 0, last = m_count - 1;
+    Key before = key(first), after = key(last);
+    if (before.frame >= frame) return before.value;
+    if (after.frame <= frame) return after.value;
+    while (first != last) {
+        const uint32_t middle = (first + last) / 2;
+        const Key k = key(middle);
+        if (k.frame > frame) {
+            after = k;
+            last = middle;
+        } else {
+            before = k;
+            first = middle + 1;
+        }
+    }
+    return curved(frame - before.frame, after.frame - before.frame, before.value, before.out, after.in, after.value);
+}
+
 MaterialAnimation::MaterialAnimation(const resource::ModelMaterialAnimation& from) : m_loops(from.loops), m_length(from.length), m_name(from.m04) {}
+
+// FIX (A): going round never ends in the original when the length isn't above 0, or is too short to change the time. Ours stops.
+void MaterialAnimation::step_time(float seconds) {
+    if (!m_runs) {
+        if (m_held_at >= 0.0f) m_time = m_held_at;
+        return;
+    }
+    m_time = canonical(m_time + seconds * 30.0f);
+    if (!(m_time > m_length)) return;
+    if (m_loops == 0) m_time = m_length;
+    if ((m_loops != 1 && m_loops != 2) || !(m_length > 0.0f)) return;
+    const float round = m_loops == 1 ? m_length : m_length * 2.0f;
+    while (m_time > round && m_time - round != m_time) m_time -= round;
+}
 
 // FIX (A): a list for the angle with nothing in it leaves it still, where the original reads through null.
 TextureAnimation::TextureAnimation(const resource::ModelMaterialAnimation& from, const resource::TextureSettings& settings) : MaterialAnimation(from), m_settings(settings) {
@@ -88,9 +129,37 @@ TextureAnimation::TextureAnimation(const resource::ModelMaterialAnimation& from,
     if (from.lists[2]) m_scale = moving<2>(&from.curves[3], m_settings.scale);
 }
 
+void TextureAnimation::step(float seconds) {
+    step_time(seconds);
+    if (m_offset) {
+        m_offset->go_to(m_time);
+        std::copy_n(m_offset->m_now, 2, m_settings.offset);
+    }
+    if (m_angle) {
+        m_angle->go_to(m_time);
+        m_settings.angle = m_angle->m_now[0];
+    }
+    if (m_scale) {
+        m_scale->go_to(m_time);
+        std::copy_n(m_scale->m_now, 2, m_settings.scale);
+    }
+}
+
 ColorAnimation::ColorAnimation(const resource::ModelMaterialAnimation& from, const float* color) : MaterialAnimation(from) {
     std::copy(color, color + 4, m_color);
     if (from.lists[0]) m_numbers = moving<4>(&from.curves[0], m_color);
+}
+
+// While it doesn't run its color stays as it was, or is all 0 when it isn't held at any time.
+void ColorAnimation::step(float seconds) {
+    step_time(seconds);
+    if (!m_numbers) return;
+    if (m_runs) {
+        m_numbers->go_to(m_time);
+        std::copy_n(m_numbers->m_now, 4, m_color);
+    } else if (m_held_at == -1.0f) {
+        std::fill_n(m_color, 4, 0.0f);
+    }
 }
 
 std::unique_ptr<MaterialAnimation> start_animation(const resource::ModelMaterialAnimation& from, Material& material) {

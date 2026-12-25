@@ -28,4 +28,10 @@ float held_between(float x, float low, float high, uint32_t past_end) {
     return canonical(crt::to_s32(past / length) & 1 ? high - rest : low + rest);
 }
 
+float curved(float past, float length, float a, float slope_a, float slope_b, float b) {
+    const float share = past / length, left = share - 1.0f;
+    const float turn = (a - b) * (share * 2.0f - 3.0f) * share * share;
+    return canonical(turn + past * left * (slope_a * left + share * slope_b) + a);
+}
+
 }  // namespace msr

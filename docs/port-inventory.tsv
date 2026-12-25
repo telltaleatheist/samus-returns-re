@@ -3949,7 +3949,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D3A38	16				unknown	none	no evidence			
 001D3A48	92	4			unknown	none	no evidence	src/game/graphics/animation.h Pose	animations animations_real	
 001D3AA4	212				unknown	none	no evidence	src/game/graphics/animation.cpp hang_in	animations animations_real	
-001D3B78	144	8			unknown	none	no evidence			
+001D3B78	144	8			unknown	none	no evidence	src/game/graphics/model_object.cpp step	model_object model_object_real	
 001D3C08	1008	16			unknown	none	no evidence	src/game/graphics/model_object.h	model_object	
 001D3FF8	56	8			unknown	none	no evidence	src/game/graphics/scene_objects.h	make_camera_00150770	
 001D4030	36	8			unknown	none	no evidence	src/game/graphics/scene_objects.h	make_camera_00150770	
@@ -4116,7 +4116,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001DCC04	168				unknown	none	no evidence			
 001DCCAC	88				gui	likely	related code 1.00, strength 2.1: callers			
 001DCD04	88				gui	likely	related code 1.00, strength 2.4: callers			
-001DCD5C	272	12			unknown	none	no evidence			
+001DCD5C	272	12			unknown	none	no evidence	src/game/graphics/material.cpp at	model_object model_object_real	
 001DCE6C	476				unknown	none	no evidence	src/game/base/named_values.cpp	set_float_001DCE6C	
 001DD048	936				unknown	none	no evidence			
 001DD3F0	16				graphics-engine	weak	related code 0.60, strength 1.5: callers	src/game/graphics/screen_picture.cpp	place_picture_001DD3F0	001DD400
@@ -17174,14 +17174,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00551CE4	196	4			unknown	none	no evidence			
 00551DA8	92	4			unknown	none	no evidence			
 00551E04	536				unknown	none	no evidence	src/game/graphics/animation.h Pose	animations animations_real	
-0055201C	188	12			unknown	none	no evidence			
+0055201C	188	12			unknown	none	no evidence	src/game/graphics/material.cpp step_time	model_object model_object_real	
 005520D8	32	4			sdk	high	same code as A Link Between Worlds 003306A0	src/game/graphics/material.h	model_object	
 005520F8	32				sdk	weak	related code 1.00, strength 1.0: neighbors	src/game/graphics/animation.cpp fill	animations animations_real	
 00552118	16				unknown	none	no evidence			
-00552128	204	4			unknown	none	no evidence			
+00552128	204	4			unknown	none	no evidence	src/game/graphics/material.cpp step	model_object model_object_real	
 005521F4	552	16			unknown	none	no evidence	src/game/graphics/material.cpp	model_object	
 0055241C	76	8			unknown	none	no evidence	src/game/graphics/material.h	model_object	
-00552468	204				unknown	none	no evidence			
+00552468	204				unknown	none	no evidence	src/game/graphics/material.cpp step	model_object model_object_real	
 00552534	716	16			unknown	none	no evidence	src/game/graphics/material.cpp	model_object	
 00552800	116	8			unknown	none	no evidence	src/game/graphics/material.h	model_object	
 00552874	48				gui	likely	related code 1.00, strength 2.5: callers, neighbors			

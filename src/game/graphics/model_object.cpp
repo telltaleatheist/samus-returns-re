@@ -1,5 +1,8 @@
 #include "game/graphics/model_object.h"
 
+#include <bit>
+
+#include "game/engine/game_clock.h"
 #include "game/graphics/vertex_format.h"
 #include "game/resource/model.h"
 
@@ -23,6 +26,14 @@ void ModelObject::settle() {
     for (Joint& joint : m_skeleton->m_joints) joint.settle();
     m_skeleton->m_settled = true;
     for (ObjectMesh& mesh : m_meshes) mesh.take_joints();
+}
+
+void ModelObject::step(float seconds) {
+    settle();
+    if (std::bit_cast<int32_t>(seconds) <= std::bit_cast<int32_t>(0.001f) || m_moved_in == g_step_count) return;
+    m_moved_in = g_step_count;
+    for (const auto& animation : m_material_animations)
+        if (animation) animation->step(seconds);
 }
 
 // FIX (A): a resource that isn't a loaded model gives nothing; a material's animation without a material, or a node without its mesh or

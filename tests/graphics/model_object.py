@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """A model at play, ours (src/game/graphics/model_object.h) against the original's: drawn models are loaded and an object is made of each, then
-its joints get other places and are settled again, then it goes. Its joints, meshes, materials, their animations, ids and nodes are compared whole.
+its joints get other places and are settled again, its materials move on, then it goes. Its joints, meshes, materials, their animations, ids and nodes are compared whole.
 With "real": some of the player's own models. Run by the test ledger, which sets MSR_PROGRAM."""
 from pathlib import Path
 import struct
@@ -12,6 +12,7 @@ import model_requests as models  # noqa: E402
 from model_requests import allocate, call, drawn_model, files, name_of, out, put, resource, uc, word  # noqa: E402
 from device_requests import blocks, give_back  # noqa: E402
 from model_files import of_the_dump  # noqa: E402
+from unicorn import arm_const as arm  # noqa: E402
 
 NAME, SHADERS = "one.bcmdl", ["mp_a", "error"]
 the = {}
@@ -48,6 +49,20 @@ def move():
         call(0x1E601C, joint)
     for mesh in the["meshes"]:
         call(0x1E6404, mesh)
+
+
+def step(seconds, new):
+    """As the thing whose model it is does it; `new`: in another step of the game."""
+    put(0x7049FC, word(0x7049FC) + new)
+    uc.reg_write(arm.UC_ARM_REG_S0, *struct.unpack("<I", struct.pack("<f", seconds)))
+    call(0x1D3B78, the["object"])
+
+
+def run(which, runs, held_at):
+    count = word(the["object"] + 0x24)
+    if animation := count and word(word(the["object"] + 0x38) + 4 * (which % count)):
+        put(animation + 0x14, *struct.unpack("<I", struct.pack("<f", held_at)))
+        uc.mem_write(animation + 0x18, bytes([runs]))
 
 
 def go():
@@ -140,11 +155,11 @@ def begin():
     models.files.new()
 
 
-files.COMMANDS.update({"new": begin, "make": make, "move": move, "go": go})
+files.COMMANDS.update({"new": begin, "make": make, "move": move, "step": step, "run": run, "go": go})
 files.show = show
 
 
-def run_of(data):
+def run_of(rng, data):
     yield ("new",)
     path = "system/shd/{}_ctr.bshdat".format
     for name in [NAME, *map(path, SHADERS), *SHADERS]:
@@ -154,6 +169,14 @@ def run_of(data):
     yield ("models",)
     yield ("make",)
     yield ("move",)
+    # Its materials: at the start, between keys, over the end and twice over it; not twice in a step of the game, nor in too short a one.
+    third = 1 / 30
+    for seconds, new in ((0.001, 1), (0.0011, 1), (third, 1), (third, 0), (0.0123, 1), (0.31, 1), (1.4, 1), (3.3, 1), (third, 1)):
+        yield "step", seconds, new
+    for held_at in (-1.0, 4.25, -0.5):
+        for which in range(3):
+            yield "run", which, int(rng.random() < 0.3), held_at
+        yield "step", third, 1
     yield ("go",)
 
 
@@ -188,4 +211,4 @@ def real():
 if __name__ == "__main__":
     own = list(real()) if sys.argv[1:] == ["real"] else [None] * 40
     given = iter(own)
-    files.main("model_object", lambda rng: run_of(next(given) or drawn_model(rng, SHADERS[:1], ["stone"], jointed=True)), len(own), lambda command: [command])
+    files.main("model_object", lambda rng: run_of(rng, next(given) or drawn_model(rng, SHADERS[:1], ["stone"], jointed=True)), len(own), lambda command: [command])

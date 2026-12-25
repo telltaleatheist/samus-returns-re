@@ -63,9 +63,7 @@ float number_at(const resource::AnimationTrack& track, float frame) {
             first = middle + 1;
         }
     }
-    const float past = frame - before->frame, share = past / (after->frame - before->frame), left = share - 1.0f;
-    const float turn = (before->value - after->value) * (share * 2.0f - 3.0f) * share * share;
-    return canonical(turn + past * left * (before->out * left + share * after->in) + before->value);
+    return curved(frame - before->frame, after->frame - before->frame, before->value, before->out, after->in, after->value);
 }
 
 Matrix joint_at(const resource::AnimatedJoint& joint, float frame) {

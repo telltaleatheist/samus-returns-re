@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "crt/arm_float.h"
+#include "game/engine/game_clock.h"
 #include "game/file/pack_manager.h"
 #include "game/graphics/model_object.h"
 #include "game/graphics/shader_list.h"
@@ -91,7 +92,7 @@ void show(const ModelObject& one, resource::ResourceManager& resources, const Ca
     const uint8_t* const file = one.m_resource->bytes().data();
     std::printf("object %u %u %08x ", one.m_triangles, one.m_bent_triangles, one.m_flags);
     say(&one.m40, sizeof one.m40);
-    std::printf(" %08x%08x ", one.m84, one.m88);
+    std::printf(" %08x%08x ", one.m84, one.m_moved_in);
     say(one.m_mix, sizeof one.m_mix);
     std::puts("");
     const auto lead = [&](const void* at, const void* own) {
@@ -183,6 +184,7 @@ int main() {
             resources.reset();
             files.reset();
             rom.files.clear();
+            g_step_count = 0;
         } else if (what == "file") {
             words >> where >> name >> kind >> hex;
             std::vector<uint8_t> data;
@@ -210,6 +212,22 @@ int main() {
             }
             for (Joint& joint : joints) joint.settle();
             for (ObjectMesh& mesh : object->m_meshes) mesh.take_joints();
+        } else if (what == "step") {
+            double seconds;
+            int is_new;
+            words >> seconds >> is_new;
+            g_step_count += uint32_t(is_new);
+            object->step(float(seconds));
+        } else if (what == "run") {
+            size_t which;
+            int runs;
+            double held_at;
+            words >> which >> runs >> held_at;
+            auto& all = object->m_material_animations;
+            if (MaterialAnimation* const one = all.empty() ? nullptr : all[which % all.size()].get()) {
+                one->m_held_at = float(held_at);
+                one->m_runs = runs != 0;
+            }
         } else if (what == "go") {
             const resource::Resource* const one = object->m_resource;
             object.reset();

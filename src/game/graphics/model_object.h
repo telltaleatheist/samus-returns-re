@@ -62,6 +62,7 @@ struct ModelObject : LoadedObject {
     ~ModelObject() override = default;                        // @ 0x00556D48, 0x0055404C
 
     void settle();                                            // @ 0x001E687C, its joints and what they move, when a joint has moved
+    void step(float seconds);                                 // @ 0x001D3B78, settles it, and moves its materials on, once in a step of the game
     ObjectMeshId* find_id(uint32_t name);                     // inline in 0x00553400: the last with that hash, null for none
 
     uint32_t m_triangles = 0;                                 // +0x14
@@ -73,7 +74,8 @@ struct ModelObject : LoadedObject {
     std::unique_ptr<Skeleton> m_skeleton;                     // +0x3C
     Matrix m40{{{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}}};   // +0x40
     uint32_t m_flags = 0;                                     // +0x80, those of all its materials
-    uint32_t m84 = 0, m88 = 0;                                // +0x84
+    uint32_t m84 = 0;                                         // +0x84
+    uint32_t m_moved_in = 0;                                  // +0x88, the step of the game in which its materials last moved
     // +0x8C not kept, 48 bytes: the materials' numbers in a table by name
     std::vector<ObjectMeshId> m_ids;                          // +0xBC, 48 bytes: a table by the names' hashes
     // +0xEC not kept, 48 bytes: a table of the names at the file's +0x28, which has none in any of the game's

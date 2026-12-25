@@ -101,7 +101,7 @@ NODES = {
     0x549B9C: said("stencil_compare %d %d %d", "r0", "r1", "r2"), 0x1708F0: said("cull %d", "r0"),
 }
 MATRIX = ["src/game/math/matrix.cpp"]
-SOURCES = ["tests/graphics/mesh_stand_ins.cpp", "src/game/graphics/mesh_drawing.cpp", "src/game/graphics/material.cpp", "src/game/base/string_id.cpp", *MATRIX]
+SOURCES = ["tests/graphics/mesh_stand_ins.cpp", "src/game/graphics/mesh_drawing.cpp", "src/game/graphics/material.cpp", "src/game/math/interpolate.cpp", "src/game/base/string_id.cpp", *MATRIX]
 
 
 def nodes_test(address, call, takes):

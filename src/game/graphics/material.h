@@ -58,6 +58,11 @@ struct Material {
 
 // One number that keys lead through, or one that stays.
 struct MovingNumber {                             // 0x14 bytes
+    struct Key {
+        float frame, in, out, value;              // the slopes before and after it
+    };
+    float at(float frame) const;                  // @ 0x001DCD5C
+
     uint32_t m_count = 0;                         // +0x00, keys
     uint32_t m04 = 4;                             // +0x04
     uint32_t m08 = 0;                             // +0x08
@@ -66,26 +71,33 @@ struct MovingNumber {                             // 0x14 bytes
 };
 
 template <uint32_t N> struct MovingNumbers {
+    void go_to(float frame) {
+        for (uint32_t i = 0; i < N; ++i) m_now[i] = m_numbers[i].at(frame);
+    }
+
     float m_now[N]{};
     MovingNumber m_numbers[N];
 };
 
-// Vtable 0x6E7814. Its first function (0x552468, 0x552128) moves it on by a time; it isn't ported.
+// Vtable 0x6E7814.
 struct MaterialAnimation {
     explicit MaterialAnimation(const resource::ModelMaterialAnimation& from);   // inline in 0x00552534 and 0x005521F4
     virtual ~MaterialAnimation() = default;       // @ 0x005520D8
+    virtual void step(float seconds) = 0;         // +0x08
+    void step_time(float seconds);                // @ 0x0055201C
 
-    uint32_t m_loops;                             // +0x04: 0 stops at the end, 1 starts again, 2 goes there and back, or so it looks
-    float m_length;                               // +0x08
+    uint32_t m_loops;                             // +0x04: 0 stops at the end, 1 starts again, 2 waits there as long as it lasted, then starts again
+    float m_length;                               // +0x08, in frames, 30 a second
     float m_time = 0;                             // +0x0C
     StringId m_name;                              // +0x10
-    float m_held_at = -1;                         // +0x14, the time while it doesn't run; below 0: none
+    float m_held_at = -1;                         // +0x14, where it is while it doesn't run; below 0: where it was
     bool m_runs = true;                           // +0x18
 };
 
 // Vtable 0x6E7854, 0x64 bytes. It has its own copy of the texture's settings, and the material uses that.
 struct TextureAnimation : MaterialAnimation {
     TextureAnimation(const resource::ModelMaterialAnimation& from, const resource::TextureSettings& settings);   // @ 0x00552534
+    void step(float seconds) override;            // @ 0x00552468
 
     resource::TextureSettings m_settings;         // +0x1C
     std::unique_ptr<MovingNumbers<2>> m_offset;   // +0x58
@@ -96,6 +108,7 @@ struct TextureAnimation : MaterialAnimation {
 // Vtable 0x6E7840, 0x30 bytes. The same for a color.
 struct ColorAnimation : MaterialAnimation {
     ColorAnimation(const resource::ModelMaterialAnimation& from, const float* color);   // @ 0x005521F4, four numbers
+    void step(float seconds) override;            // @ 0x00552128
 
     float m_color[4];                             // +0x1C
     std::unique_ptr<MovingNumbers<4>> m_numbers;  // +0x2C
