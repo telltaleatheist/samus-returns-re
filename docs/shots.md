@@ -82,7 +82,7 @@ speed she doesn't have while the Grapple Beam holds her (0x5A991C), and what scr
 | function | what the original does there | where |
 |---|---|---|
 | `damage` | a creature or a thing is hurt, or lets the shot through; whom it hit already is kept (+0xA0). **In ours it stops the shot and nothing happens.** | 0x5471A0, 0x5476D4, 0x547368, 0x548ABC, the life part's +0x90 |
-| `hit_blocks` | looks up the block at the place, breaks or shows it, and may fly on. **In ours blocks are walls**, and the shot ends there ([blocks.md](blocks.md)). | 0x5B4B04, 0x548528, 0x548410, 0x15D7AC |
+| `hit_blocks` | looks up the block at the place, breaks or shows it, and may fly on ([blocks.md](blocks.md)). In ours it is all there. | 0x5B4B04, 0x548528, 0x548410, 0x15D7AC |
 | `show_hit` | the picture of the hit, one of thirty | 0x547920, 0x274374 |
 | `tell_gun_of_wall` | the gun makes the sound of the wall | the gun's +0x74 |
 
@@ -113,8 +113,8 @@ room for.
 her buttons' messages, aim, movement, gun, animation, model, "FIRE" and the shots, on both sides from the same place. Compared after each: what her movement, animations, aim, gun and "FIRE" keep, and every shot. `samus_shoots_in_first_level`: the same with her own files, her recoils
 too, among the walls of the first level. Stood in for in both: whether she can charge (no), what the aim looks for by itself, and all that "What isn't ported" names. Not in them: her input ignored or missing.
 
-`samus_in_play` fires in the real first level, by the buttons alone: standing, running, aiming up, in a jump, down in a jump, freely at 60 degrees, crouching, and at a wall. Each shot goes the way she aims, straight, and ends at a wall.
+`samus_in_play` fires in the real first level, by the buttons alone: standing, running, aiming up, in a jump, down in a jump, freely at 60 degrees, crouching, and at a wall. Each shot goes the way she aims, straight, and ends at a wall or breaks a block.
 
 `shots`: ours and the original's functions over shots among drawn shapes, in every direction, of all five beams, with a shooter that walks, falls, or is no one; and by themselves: from inside a wall and through its corner, the fifty all in use, Samus running
-with the shot and away from it, the distance's border to the last bit, the tail at the screen's edges, a level that ends while shots fly. All that a record keeps is compared after each step. `shots_in_levels`: through the walls of five of the cartridge's levels.
+with the shot and away from it, the distance's border to the last bit, the tail at the screen's edges, a level that ends while shots fly. All that a record keeps is compared after each step. `shots_in_levels`: through the walls of five of the cartridge's levels. `shots_into_blocks`: into blocks ([blocks.md](blocks.md)).
 Stood in for in both: the action's tags, whose a collider is, and all that the table above names.

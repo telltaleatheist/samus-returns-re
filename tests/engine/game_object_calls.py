@@ -83,7 +83,7 @@ STEP = {
     0x1D00AC: lambda calls: 240, 0x1D00A0: lambda calls: 400, 0x12B860: pause_text,
     0x126DE4: ("void step_menus(float)", "s0"), 0x1152EC: fade, 0x12BBCC: ("void MenuFade::step(float)", "s0"),
     0x120558: ("void TransitionFade::step(float)", "s0"),
-    0x1218EC: ("void step_1218EC(float)", "s0"),
+    0x1218EC: ("void step_blocks(float)", "s0"),
     0x1255F8: ("void step_1255F8(float)", "s0"), 0x1211E8: ("void step_1211E8(float)", "s0"),
     0x12C7F8: raw_time, 0x11483C: ("void step_11483C(float)", "s0"),
     SOUND_MANAGER: ("void step_sound_manager(float)", "s0"), 0x1755F0: ("bool loading_screen_is_active()", ""),

@@ -1,6 +1,6 @@
 # Blocks that break
 
-What closes a way until it is shot, bombed or stood on. A level's `.bmsbk` says where each block is, what breaks it and what hides it. In ours: `blocks` (the file, the groups, the switches), `block_walls` (the walls around a group), and in
+What closes a way until it is shot, bombed or stood on. A level's `.bmsbk` says where each block is, what breaks it and what hides it. In ours: `blocks` (the file, the groups, the switches, breaking and coming back), `block_walls` (the walls around a group), and in
 `level_loading_steps` what they need of the level.
 
 ## The file
@@ -49,6 +49,27 @@ For a crossing 0x166038 leaves out what the other sub-area has too.
 
 **A block changes** (0x15D7AC): the cover of one that is broken or uncovered goes at once, not in portions, and so does the shared cover, which stays away from then on. For each of them that is remembered with one of 32 bits.
 
+## Breaking and coming back
+
+**A weapon hits a block.** The place where the shot touched the group's shape says which block it was (0x5B4B04, 0x5B4980): the cell there, on the line between two cells the one that the shot went into, and the nearest for a place outside the grid.
+Then, for the beams (0x547980; the other weapons have the same in 0x2E3234):
+
+- One that is broken already does nothing.
+- One of a kind that the weapon breaks is broken. For the beams these are `power_beam` and `undefined`. A cover of its own doesn't matter: the first hit breaks it.
+- Any other is uncovered, if the rule of the scripts' `SetRevealTilesMode` lets this weapon: "AnyWeapon", "AnyWeaponButBeams", which it is from the start, or for any other text none. The beams are the weapons with one of the bits 0x406003. The shot then ends at it as at a wall.
+- A shot that goes through blocks remembers those that held it (0x548410, 0x548528), and does nothing to them a second time.
+- `SetBreakableTileWeaponHitLocked` switches all of it off: shots end at blocks and do nothing.
+
+Both rules outlast a level: nothing sets them back.
+
+**The countdown** (0x1218EC, 0x135480, 0x144F88) is stepped by the game right after its own time, before the level's, for each block of the groups that are on, while there is a player who lives. It goes by the speed of time that the Phase Drift changes.
+
+- A broken block with seconds to come back counts them down. When they are over and nothing is in the way, it stands, and the walls are found again. Else it asks again after 0.3 seconds, a weight's block in the next step.
+- One that has just come back grows for half a second. While time is slowed down it does so at 0.4 of its speed, however slow time is.
+- **A weight's block** breaks at once when someone heavy stands on it (0x2B3654). While time is slow it waits: 0.1 seconds of the slow time, or until time is as fast as ever.
+
+**What is in the way** (0x1D8160): any shape on the layer "BREAKABLE_TILE_BLOCKER" that touches the block's cell; and Samus while she hangs on an edge within 110 to the side of the block's middle, on the side toward the block, and up to 100 below it, 200 while she climbs.
+
 **What is seen of a block** is a copy of the model for its kind, `maps/blocks/breakable_block_<kind>/`, in the large pool (docs/scene.md). As it comes back it grows out of its middle (0x1EB854); placing the copy again (0x1E9680) also makes its bounds as large as it is.
 
 **Blocks that no sub-area has** (0x161094) get a group of their own, `bg_SubArea__NO_SUBAREA_RUNTIME`. For the actors there is such a group too, and that is turned on; for the blocks nothing was found that does. On the cartridge no level has such a block.
@@ -60,13 +81,14 @@ For a crossing 0x166038 leaves out what the other sub-area has too.
 
 ## Not ported yet
 
-- **What breaks a block.** Shots, bombs, Samus's weight and the others ask for it through 0x15D7AC; a shot ends at a block but doesn't change it (0x548410), and nothing else calls it either.
-- **The countdown** by which a broken block comes back and a weight's block gives way (0x144F88). The game's step 0x10C688 calls it through 0x1218EC and 0x135480 for each group that is on, if there is a player whose life part isn't in state 2.
-- **What is in the way** of a block that comes back (0x1D8160): ours takes it that nothing is. It asks for shapes of layer 0x2000 in the block's place, and for Samus.
+- **All that breaks or uncovers a block but the beams.** `Blocks::hit` is there for them. They are the other weapons (0x2E3234, 0x34CEB4), the bombs (0x2A57C0), the baby (0x29AD9C, 0x3CDD7C), a boss (0x416AF4), creatures with blocks of their own (0x3AD58C, 0x3ACE04), and 0x2B36B4 and 0x14BB90, which set blocks back.
+- **Who is heavy.** `Blocks::stand_on` is there; Samus's movement asks for it in 0x2CA028 and 0x2DE6F4, and the ball's in 0x337A2C.
+- **Her hanging,** and with it the place she hangs at (0x1EB978). Ours asks for the action's tag "Hang", which no action has until then.
+- **The player's life:** the original stops the countdown while her life part's +0x51 is 2.
 - **Effects and sounds** of a change (0x180FC4).
 - **Saves** (0x14C6A8, written by 0x1AB1F8): they keep a bit for each block of super missiles and power bombs, which are there broken when it is clear, and one for each shared cover. Until then every block is there and all covers are on.
 - **The lower screen's map** of blocks (0x1BCE0C).
 - **What the Scan Pulse shows** when a group is turned on (0x1AACA0): it comes with that ability.
 
-**Tests:** `blocks` (made-up files read, gathered, turned, crossed and changed through 0x14B6DC, 0x14C6A8, 0x161094, 0x188D74, 0x166038 and 0x15D7AC, with everything the groups, walls and models hold compared after each step), `blocks_real` (the player's 17 files, each group turned on and off),
-`scenery` (the covers' switch), `level_in_play` and `samus_in_play` (the first level: two blocks close the passage to the right of the ship).
+**Tests:** `blocks` (made-up files read, gathered, turned, crossed and changed through 0x14B6DC, 0x14C6A8, 0x161094, 0x188D74, 0x166038 and 0x15D7AC, with everything the groups, walls and models hold compared after each step; blocks touched, stood on, broken and coming back at any speed of time among shapes and beside Samus hanging, through 0x5B4B04, 0x2B3654 and 0x1218EC, with the original's own space and pool), `shots_into_blocks` (all five beams into blocks of every kind, through 0x547980, under each of the scripts' rules), `blocks_real` (the player's 17 files, each group turned on and off),
+`scenery` (the covers' switch), `level_in_play` and `samus_in_play` (the first level: two blocks close the passage to the right of the ship; Samus shoots them, runs through, and they come back). `script_calls` has the four functions of the scripts.

@@ -1,6 +1,7 @@
 // The shots of the beams that are in the air: how they fly, and where they end. docs/shots.md.
 #pragma once
 #include <cstdint>
+#include <utility>
 #include <vector>
 
 #include "game/base/handle.h"
@@ -54,7 +55,8 @@ class Shot {                                         // @ 0x00128C28
     Vector3 m_shooter_was_at{0, 0, 0};               // +0x7C
     Vector3 m_direction{1, 0, 0};                    // +0x88
     Vector3 m_at{0, 0, 0};                           // +0x94
-    // +0xA0 not kept, 24 bytes: whom it hit already
+    // The blocks that it hit already and that hold it: the group's number, and which of its blocks. In the original creatures too
+    std::vector<std::pair<uint32_t, uint32_t>> m_hit_blocks;   // +0xA0
     bool m_goes_through_blocks = false;              // +0xB8
     bool mB9 = false;                                // +0xB9, until the first step
     bool m_flies = false;                            // +0xBA

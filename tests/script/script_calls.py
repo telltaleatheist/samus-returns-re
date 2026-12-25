@@ -842,6 +842,17 @@ def board_copies():
         yield from shown
 
 
+# The rules for blocks that weapons hit. Each is set before it is asked for: what they are at first is for the constructor of the blocks, which isn't there.
+RULE_SCRIPTS = (
+    b"for _, m in ipairs({'AnyWeapon', 'AnyWeaponButBeams', 'None', '', 'anyweapon', 7}) do print(Game.SetRevealTilesMode(m)) print(Game.GetRevealTilesMode()) end",
+    b"Game.SetRevealTilesMode('AnyWeapon') Game.SetRevealTilesMode(true)", b"print(Game.GetRevealTilesMode()) Game.SetRevealTilesMode()", b"Game.SetRevealTilesMode('None', 1)",
+    b"print(Game.GetRevealTilesMode(1))",
+    b"for _, l in ipairs({true, false, true}) do print(Game.SetBreakableTileWeaponHitLocked(l)) print(Game.GetBreakableTileWeaponHitLocked()) end",
+    b"Game.SetBreakableTileWeaponHitLocked(0)", b"print(Game.GetBreakableTileWeaponHitLocked()) Game.SetBreakableTileWeaponHitLocked()",
+    b"print(Game.GetBreakableTileWeaponHitLocked(1))",
+)
+
+
 SHAPE_SCRIPTS = (
     # Whole numbers and others; two in one call, and the point 11 of the first with the name of the first of an eleventh.
     b"print(GUI.CreateShape({ID1 = 'box', X11 = 0, Y11 = 0, X12 = 1, Y12 = 0.25, X13 = 0.5, Y13 = -2, ID2 = 'line', X21 = 3, Y21 = 4, X22 = 5.5, Y22 = 6}))",
@@ -907,7 +918,7 @@ def the_first_run():
         yield "file", "t.lc", given
         yield "run", "t.lua"
     yield ("sheets",)
-    for given in SHAPE_SCRIPTS:
+    for given in RULE_SCRIPTS + SHAPE_SCRIPTS:
         yield "file", "t.lc", given
         yield "run", "t.lua"
     yield "file", "gui/scripts/some.lc", b"GUI.CreateShape({ID1 = 'loaded', X11 = 1, Y11 = 2})"

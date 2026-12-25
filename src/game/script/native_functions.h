@@ -33,6 +33,10 @@ int set_collision_camera_locked(lua_State* L);                // @ 0x0023EC88
 int set_collision_camera_transition_override(lua_State* L);   // @ 0x002454BC
 int add_husk(lua_State* L);                          // @ 0x00222750
 int set_default_path(lua_State* L);                  // @ 0x0022CFEC
+int reveal_tiles_mode(lua_State* L);                 // @ 0x00233E40
+int set_reveal_tiles_mode(lua_State* L);             // @ 0x00234944
+int block_hits_are_locked(lua_State* L);             // @ 0x00244A4C
+int set_block_hits_locked(lua_State* L);             // @ 0x00244AF8
 int set_scenario_blackboard_section(lua_State* L);   // @ 0x00244840
 int add_blackboard_package(lua_State* L);            // @ 0x0022EB64
 int set_default_blackboard_package(lua_State* L);    // @ 0x0023D844

@@ -6,8 +6,11 @@
 #include <utility>
 
 #include "crt/arm_float.h"
+#include "game/collision/contact.h"
+#include "game/collision/shape.h"
 #include "game/collision/space.h"
 #include "game/graphics/item_pools.h"
+#include "game/world/entity.h"
 #include "game/world/sub_areas.h"
 
 namespace msr::game {
@@ -40,14 +43,21 @@ void hide(Block& block) {
     if (block.m_item) hide_block(*std::exchange(block.m_item, nullptr));
 }
 
-// Placed twice: first as it is when it is whole. 0x001C67D0, 0x001A6330
-void show(Block& block) {
-    hide(block);
-    block.m_item = show_block(block.m_kind, place_turn_and_scale({block.m_at.x, block.m_at.y, block.m_group->m_origin.z}, {0, 0, 0}, {1, 1, 1}));
+// @ 0x001A6330
+void grow(Block& block) {
     if (block.m_item) LargeItemPool::move(*block.m_item, place_of_model(block));
 }
 
+// Placed twice: first as it is when it is whole. 0x001C67D0
+void show(Block& block) {
+    hide(block);
+    block.m_item = show_block(block.m_kind, place_turn_and_scale({block.m_at.x, block.m_at.y, block.m_group->m_origin.z}, {0, 0, 0}, {1, 1, 1}));
+    grow(block);
+}
+
 }  // namespace
+
+Blocks* g_level_blocks = nullptr;
 
 BlockKind block_kind_of(std::string_view name) {
     constexpr std::string_view kNames[kBlockKinds] = {"undefined", "power_beam", "bomb", "missile", "super_missile", "power_bomb", "screw_attack", "weight", "baby"};
@@ -112,6 +122,21 @@ bool BlockGroup::finish() {
     m_places = {};
     find_walls();
     return true;
+}
+
+Block* BlockGroup::touched(const Vector3& at, const Vector3* toward) {
+    constexpr float kNear = 0.001f;
+    // On a line between two cells it is the one that the line went into.
+    const auto cell = [](float x, float origin, const float* way, uint32_t count) {
+        float in = std::floor((x - origin + kNear) * kPart);
+        if (way && *way < 0) {
+            const float off = x - std::floor(x + 0.5f);
+            if (off - kNear <= 0 && off + kNear >= 0) in -= 1;
+        }
+        const float last = float(count - 1);
+        return crt::to_u32(in <= 0 ? 0 : in >= last ? last : in);
+    };
+    return const_cast<Block*>(this->at(cell(at.x, m_origin.x, toward ? &toward->x : nullptr, m_columns), cell(at.y, m_origin.y, toward ? &toward->y : nullptr, m_rows)));
 }
 
 // --- all of them ---
@@ -305,5 +330,90 @@ void Blocks::set_state(Block& block, BlockState state, bool quiet) {
     block_has_changed(block, from, quiet);
     if (state == BlockState::kBroken) block.m_group->find_walls();   // 0x0019DE74
 }
+
+// --- breaking, and coming back ---
+
+BlockHit Blocks::hit(Block& block, uint32_t breaks, uint32_t weapon) {
+    constexpr uint32_t kBeams = 0x406003;
+    if (block.m_state == BlockState::kBroken) return BlockHit::kWasBroken;
+    if (breaks >> uint32_t(block.m_kind) & 1) {
+        set_state(block, BlockState::kBroken, false);
+        return BlockHit::kBroke;
+    }
+    const Uncovers by = g_block_rules.m_uncovers;
+    if (by == Uncovers::kAnyWeapon || (by == Uncovers::kAnyWeaponButBeams && !(weapon & kBeams))) set_state(block, BlockState::kStanding, false);
+    return BlockHit::kHeld;
+}
+
+void Blocks::stand_on(Block& block) {
+    if (block.m_gives_in < 0) block.m_gives_in = block.m_gives_after;
+    if (block.m_kind == BlockKind::kWeight && g_time_speed != 1.0f) return;
+    block.m_gives_in = -1.0f;
+    set_state(block, BlockState::kBroken, false);
+}
+
+void Blocks::step(float delta) {
+    for (const auto& group : m_groups) {
+        if (!group->m_on) continue;
+        for (Block& block : group->m_blocks) step(block, delta);
+    }
+}
+
+void Blocks::step(Block& block, float delta) {
+    constexpr float kAgainIn = 0.3f, kWeightAgainIn = 1e-5f, kSlowly = 0.4f;
+    const float speed = g_time_speed;
+    const bool gives = block.m_kind == BlockKind::kWeight;
+    if (block.m_state == BlockState::kBroken) {
+        if (!(block.m_back_after > 0 && block.m_back_in > 0)) return;
+        block.m_back_in -= delta * speed;
+        if (block.m_back_in > 0) return;
+        if (!block_may_come_back(block)) {
+            block.m_back_in = gives ? kWeightAgainIn : kAgainIn;
+            return;
+        }
+        block.m_back_in = 0;
+        set_state(block, BlockState::kStanding, false);
+        block.m_group->find_walls();
+        return;
+    }
+    if (block.m_grows_in > 0 && block.m_state == BlockState::kStanding) {
+        const float left = block.m_grows_in - delta * (speed == 1.0f ? 1.0f : kSlowly);
+        block.m_grows_in = left < 0 ? 0 : left;
+        grow(block);
+    }
+    if (!gives || !(block.m_gives_in >= 0)) return;
+    block.m_gives_in -= delta * speed;
+    if (!(block.m_gives_in < 0) && speed < 1.0f) return;
+    block.m_gives_in = -1.0f;
+    set_state(block, BlockState::kBroken, false);
+}
+
+bool block_has_room(const Block& block, Space& space, const Hanging* samus) {
+    constexpr float kHalf = kSize * 0.5f, kNothing = 0x1p-23f, kBeside = 1.1f;
+    BoxShape box;
+    box.m_least = block.m_at;
+    box.m_most = {block.m_at.x + kSize, block.m_at.y + kSize};
+    if (space.test_shape(kBreakableTileBlocker, box, scale_matrix(1, 1, 1), nullptr)) return false;
+    if (!samus) return true;
+    const float above = block.m_at.y + kHalf - samus->at.y, aside = block.m_at.x + kHalf - samus->at.x;
+    if (above < -kNothing || above > (samus->climbs ? kSize * 2 : kSize) + kNothing) return true;
+    if (block.m_at.x < samus->at.x) return aside >= 0 || aside <= kSize * -kBeside;
+    return aside <= 0 || aside >= kSize * kBeside;
+}
+
+BlockGroup* Blocks::group_of(const Collider& collider) {
+    if (collider.m_whose != Whose::kBlocks) return nullptr;
+    const auto at = std::find_if(m_groups.begin(), m_groups.end(), [&](const auto& group) { return &group->m_collider == &collider; });
+    return at == m_groups.end() ? nullptr : at->get();
+}
+
+Block* find_block(const Touch& touch) {
+    const Collider* const collider = touch.m_collider.get();
+    BlockGroup* const group = collider && g_level_blocks ? g_level_blocks->group_of(*collider) : nullptr;
+    const Contact& contact = touch.m_contact;
+    return group ? group->touched(contact.m_at, contact.m_says & Contact::kToward ? &contact.m_toward : nullptr) : nullptr;
+}
+
+BlockHit hit_block(Block& block, uint32_t breaks, uint32_t weapon) { return g_level_blocks->hit(block, breaks, weapon); }
 
 }  // namespace msr::game

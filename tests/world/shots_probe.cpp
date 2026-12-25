@@ -9,12 +9,14 @@
 #include "crt/arm_float.h"
 #include "crt/random.h"
 #include "game/combat/shots.h"
+#include "game/engine/game_clock.h"
 #include "game/graphics/frame_drawing.h"
 #include "game/graphics/held_billboards.h"
 #include "game/graphics/screen_point.h"
 #include "game/tunables/weapon_tunables.h"
 #include "game/world/action_tags.h"
 #include "game/world/actor_class_parts.h"
+#include "game/world/blocks.h"
 #include "game/world/collision_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/movement.h"
@@ -130,6 +132,9 @@ bool msr::game::names_action(NamedValues&, StringId*) { return false; }
 int main() {
     crt::set_game_float_mode();
     std::unique_ptr<LevelShapes> level;
+    std::unique_ptr<Blocks> blocks;
+    GameClock clock{};
+    g_clock = &clock;
     std::vector<Collider*> all;
     std::vector<Billboard> pictures;
     std::unique_ptr<Shooter> shooter;
@@ -155,6 +160,7 @@ int main() {
         switch (step.what) {
             case 'f':                                             // the level's two files; no shot is left
                 all.clear();
+                g_level_blocks = nullptr, blocks.reset();
                 level = std::make_unique<LevelShapes>();
                 g_level_shapes = level.get();
                 if (!level->read_walls(bytes(step.a)) || !level->read_cameras(bytes(step.b))) return 1;
@@ -236,6 +242,36 @@ int main() {
                 said = "seen", say(there, on.x, on.y), said += "\n";
                 break;
             }
+            case 'B':                                             // its blocks, all of them on
+                blocks = std::make_unique<Blocks>(level->m_space);
+                g_level_blocks = blocks.get();
+                if (!blocks->read(bytes(step.a))) return 1;
+                while (!blocks->turn_group(StringId("bg_all"), true)) {}
+                continue;
+            case 'H':
+                for (const auto& group : blocks->m_groups)
+                    for (size_t i = 0; i < group->m_blocks.size(); i += 2) group->m_blocks[i].m_state = BlockState::kCovered;
+                continue;
+            case 'R': g_block_rules = {Uncovers(step.a), step.b != 0}; continue;
+            case 'D': g_shots.m_shots[step.which].m_goes_through_blocks = step.a != 0, g_shots.m_shots[step.which].m_bits = step.b; continue;
+            case 'b':                                             // the blocks, and which of them hold the shots
+                for (const auto& group : blocks->m_groups) {
+                    said += "group " + std::to_string(group->m_id);
+                    for (const Block& one : group->m_blocks) say(uint32_t(one.m_kind), uint32_t(one.m_state), one.m_back_in, one.m_back_after, one.m_off_since, one.m_grows_for, one.m_grows_in);
+                    said += "\n";
+                    for (const Polygon& polygon : static_cast<const PolygonsShape&>(*group->m_collider.m_shape).m_polygons) {
+                        said += "wall";
+                        for (const Polygon::Corner& corner : polygon.m_corners) say(corner.at.x, corner.at.y, corner.m_surface);
+                        said += "\n";
+                    }
+                }
+                for (uint32_t i = 0; i < Shots::kMost; ++i) {
+                    if (!g_shots.m_shots[i].m_flies) continue;
+                    said += "hit by " + std::to_string(i);
+                    for (const auto& [group, block] : g_shots.m_shots[i].m_hit_blocks) say(group, block);
+                    said += "\n";
+                }
+                break;
             default: return 1;
         }
         const uint32_t size = static_cast<uint32_t>(said.size());

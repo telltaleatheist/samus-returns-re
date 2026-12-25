@@ -8,7 +8,7 @@ program("sub_area_parts", target="sub_area_parts_probe", script="tests/world/sub
         files=["tests/harness/original.py", "tests/world/sub_areas.py"])
 
 BLOCKS = dict(target="blocks_probe", script="tests/world/blocks.py")
-BLOCKS_FILES = ["tests/harness/original.py", "tests/world/sub_areas.py"]
+BLOCKS_FILES = ["tests/harness/original.py", "tests/world/sub_areas.py", *(f"tests/collision/{each}.py" for each in ("space", "colliders"))]
 program("blocks", **BLOCKS, needs=["MSR_CODE_BIN"], files=BLOCKS_FILES)
 program("blocks_real", **BLOCKS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*BLOCKS_FILES, "tools/packs.py"])
 
@@ -101,6 +101,7 @@ SHOTS = dict(target="shots_probe", script="tests/world/shots.py")
 SHOT_FILES = ["tests/harness/original.py", "tests/world/sub_areas.py", *(f"tests/collision/{each}.py" for each in ("space", "shapes", "lines", "colliders"))]
 program("shots", **SHOTS, arguments=["drawn"], needs=["MSR_CODE_BIN"], files=SHOT_FILES)
 program("shots_in_levels", **SHOTS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*SHOT_FILES, "tools/packs.py"])
+program("shots_into_blocks", **SHOTS, arguments=["blocks"], needs=["MSR_CODE_BIN"], files=[*SHOT_FILES, "tests/world/blocks.py"])
 PICTURES = dict(target="shots_probe", script="tests/world/shot_pictures.py", needs=["MSR_CODE_BIN"], files=[*SHOT_FILES, "tests/world/shots.py"])
 program("shot_pictures", **PICTURES, arguments=["shots"])
 program("shot_picture_corners", **PICTURES, arguments=["corners"])

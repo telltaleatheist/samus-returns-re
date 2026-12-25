@@ -10,6 +10,7 @@ namespace msr::game {
 
 struct CameraView;
 struct DrawnModel;
+struct SceneLayer;
 
 struct PoolItem {                 // @ 0x001759A8, 0x00175750
     static constexpr uint32_t k3dsSize = 0x84;
@@ -50,6 +51,10 @@ struct LargeItemPool {
     bool m_held = false;                  // +0x155D28, what is seen stays as it was
     bool m_on = true;                     // +0x155D29
 };
+
+// One more of the model in the layer, null when it isn't one for the pool or all are taken; and gone from there. @ 0x001E96A8, 0x001E9618, 0x00209988
+PoolItem* add_large_item(SceneLayer& layer, DrawnModel& owner, const Matrix& place, bool on);
+void drop_large_item(SceneLayer& layer, PoolItem& item);   // @ 0x001D61E4, 0x00209A3C
 
 // vtable 0x006E8C98
 struct SmallItemPool {

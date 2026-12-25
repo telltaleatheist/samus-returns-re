@@ -1,5 +1,6 @@
 #include "game/combat/shots.h"
 
+#include <algorithm>
 #include <bit>
 #include <cmath>
 
@@ -15,6 +16,7 @@
 #include "game/tunables/weapon_tunables.h"
 #include "game/world/action_tags.h"
 #include "game/world/actor_class_parts.h"
+#include "game/world/blocks.h"
 #include "game/world/collision_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/movement.h"
@@ -71,6 +73,7 @@ void Shot::begin(const FireKind& how, CEntity* shooter, bool m_b9) {
     if (m_angle < 0) m_angle += 0x1.921fb6p+2f;
     m_turn = turn_about_z(m_angle);
     m_kept = 0;
+    m_hit_blocks.clear();
 }
 
 bool Shot::is_far_away() const {
@@ -174,10 +177,27 @@ bool Shot::hit_wall(const Touch& touch) {
     return true;
 }
 
+// Of the beams only the undefined kind and the power beam's break.
 bool Shot::hit_blocks(const Touch& touch) {
-    hit_wall(touch);
+    constexpr uint32_t kBreaks = 1u << uint32_t(BlockKind::kUndefined) | 1u << uint32_t(BlockKind::kPowerBeam);
+    if (g_block_rules.m_hits_are_locked) {           // FIX (A): the original goes by whatever its stack held whether the gun hears of it
+        tell_gun_of_wall(touch);
+        return true;
+    }
+    Block* const block = find_block(touch);          // 0x005B4B04
+    if (!block) {
+        hit_wall(touch);
+        tell_gun_of_wall(touch);
+        return true;
+    }
+    const std::pair which{block->m_group->m_id, uint32_t(block - block->m_group->m_blocks.data())};
+    if (std::find(m_hit_blocks.begin(), m_hit_blocks.end(), which) != m_hit_blocks.end()) return !m_goes_through_blocks;   // 0x00548528
+    if (hit_block(*block, kBreaks, m_bits) == BlockHit::kHeld) {
+        m_hit_blocks.push_back(which);               // 0x00548410
+        if (!m_goes_through_blocks) hit_wall(touch);
+    }
     tell_gun_of_wall(touch);
-    return true;
+    return !m_goes_through_blocks;
 }
 
 bool Shot::hit_entity(const Touch& touch, CEntity& whom) {

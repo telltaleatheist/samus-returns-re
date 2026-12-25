@@ -143,7 +143,7 @@ class GameObject {
     float m_motion_blur = 1.0f;                // +0x13C8
     bool m13CC = true;                         // +0x13CC
     bool m13CD = false;                        // +0x13CD
-    // +0x13D0 not kept, 484 bytes: objects of 0x12195C, among them one stepped with the time, 0x1218EC
+    // +0x13D0 not kept, 484 bytes: the level's blocks (world/blocks.h), and other objects of 0x12195C
     // +0x15B4 not kept, 568 bytes: who listens to what the player does, 0x2A9680
     // +0x17EC not kept, 8 bytes: two handles, for the AI's tools, 0x26DAE0
     StringId m17F4;                            // +0x17F4

@@ -240,7 +240,7 @@ What it needs beyond sections 1 to 5:
 | the level's collision and the camera's regions | 0x1573BC, 0x157C80 | written; testing shapes against each other is left, in [collision.md](collision.md) | MSR-9 |
 | the parts nearly every actor there has: script, collision, interpolation, faction, start point | their classes | 40.7 | MSR-13, MSR-9 |
 | leaving a level | 0x132594 | 60.9 | MSR-13 |
-| what breaks a block and brings it back ([blocks.md](blocks.md)); creatures' paths | 0x144F88, 0x157320 | not measured, 7.6 | MSR-150, MSR-9 |
+| creatures' paths | 0x157320 | 7.6 | MSR-9 |
 | sounds in places, the sound part; the surroundings' sound and music | 0x168444, 0x14B4CC, 0x15E3BC | 26.7, 27.4 | MSR-15 |
 | particles | 0x267B7C | 47.2 | MSR-8 |
 | the minimap told of the level | 0x150980 | 126, most of it the minimap itself | MSR-14 |

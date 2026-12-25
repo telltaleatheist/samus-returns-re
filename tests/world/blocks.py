@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """A level's blocks that break, ours (src/game/world/blocks.h) against the original's: a made-up .bmsbk is read (0x14B6DC with 0x179F3C, 0x163F50, 0x164170), with
 the walls around its groups (0x1BBE5C, 0x1EBA78); those that no sub-area has get a group (0x161094); groups are turned on and off, also from one into another
-(0x188D74, 0x166038, 0x186844), and blocks change what they are (0x15D7AC). After each command everything the blocks hold is compared, and what they asked for.
+(0x188D74, 0x166038, 0x186844), and blocks change what they are (0x15D7AC). Blocks are looked for by where they are touched (0x5B4B04, 0x5B4980), someone heavy
+stands on them (0x2B3654), and time goes on at any speed (0x1218EC, 0x135480, 0x144F88), so that they come back if nothing is in the way (0x1D8160): shapes on the
+layers, and Samus as she hangs (0x1EB978, 0x1EB9D4, 0x5A9AD4). After each command everything the blocks hold is compared, and what they asked for.
 
-The manager is made by its own constructor (0x12195C). What is put in the test's place, so not covered: the scenery's groups (0x1D6224), which every third time aren't
-done yet; the pool of what is seen (0x1E96A8, 0x1D61E4), though moving a thing in it is compared (0x1E9680, 0x209D38); the space (0x1B44D4, 0x1D1EC0); the effects
-and sounds of a change (0x180FC4); whether something is in a block's way (0x1D8160), which is drawn; the clock (0x1BD4FC); the blackboard, which has nothing
-(0x1C5428); the Scan Pulse, which nobody has (0x1A54A0); and the lower screen's map, which isn't there (the game's +0x1464).
+The original's own are the manager (0x12195C), the space (0x178E5C, 0x1B44D4, 0x1D1EC0, 0x1D2248, 0x1BD84C) and the pool of what is seen (0x156990, 0x1E96A8,
+0x1D61E4, 0x1E9680). What is put in the test's place, so not covered: the scenery's groups (0x1D6224), which every third time aren't done yet; the effects and sounds
+of a change (0x180FC4); the clock (0x1BD4FC); the blackboard, which has nothing (0x1C5428); the Scan Pulse, which nobody has (0x1A54A0); the lower screen's map, which
+isn't there (the game's +0x1464); Samus's class and her action's tags (0x1EB828, 0x1ED38C), which are drawn. That a dead player stops the time is only the original's.
 
 With "real": every .bmsbk of the player's dump with the sub-areas of its level, and each of its groups turned. Run by the test ledger (docs/testing.md), which sets
 MSR_PROGRAM."""
@@ -18,15 +20,19 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(1, str(Path(__file__).resolve().parents[1] / "collision"))
+import space  # noqa: E402
 import sub_areas as guest  # noqa: E402
 from sub_areas import GAME, MANAGER, MEMORY, SCENARIO, UC_HOOK_CODE, allocate, arg, arm, call, hash_of, name, new_name, put, rows, texts, uc, word, words  # noqa: E402
 
-BLOCKS, MODELS, SPACE, ID = GAME + 0x13D0, MEMORY + 0x2700, MEMORY + 0x2800, MEMORY + 0x2900
-NONE, NO_MODEL = 0xFFFFFFFF, 6
+BLOCKS, MODELS, ID = GAME + 0x13D0, MEMORY + 0x2700, MEMORY + 0x2900
+POOL_AT, SCREEN, SPEED, HANG, CLIMBING, SAMUS_MOVES = 0x76F358, 0x76F360, 0x70EBF8, 0x708494, 0x708010, 0x791CE4
+POOL_ITEMS, POOL_SIZE = 0x9C44, 0x155D2C
+NONE, NO_MODEL, NOT_IN_POOL = 0xFFFFFFFF, 6, 4
 KINDS = [b"undefined", b"power_beam", b"bomb", b"missile", b"super_missile", b"power_bomb", b"screw_attack", b"weight", b"baby", b"stone"]
 KINDS_GUARDS = struct.unpack("<I", uc.mem_read(0x17A270, 4))[0]
-lines, items, standing, seen = [], [], set(), {}
-asked, now, may = 0, 0.0, 1
+lines, seen, there, tags = [], {}, {}, set()
+asked, now = 0, 0.0
 bits = lambda x: struct.unpack("<I", struct.pack("<f", x))[0]  # noqa: E731
 hexed = lambda at, count: "".join(f" {one:08x}" for one in words(at, count))  # noqa: E731
 byte = lambda at: uc.mem_read(at, 1)[0]  # noqa: E731
@@ -43,23 +49,6 @@ def scenery():
     return 2 if (asked - 1) % 3 == 1 else 1
 
 
-def shown():
-    kind = (arg(1) - MODELS - 0x40) // 4
-    lines.append(f"show {kind}{hexed(arg(2), 16)}")
-    item = allocate(0x84)
-    uc.mem_write(item, bytes(0x84))
-    for at in (4, 0x18, 0x20):
-        put(item + 0x44 + at, bits(60.0 + kind))
-    put(on_stack(0), item)
-    items.append(item)
-    return 1
-
-
-def hidden():
-    lines.append(f"hide {items.index(arg(1))}")
-    return 1
-
-
 def changed():
     group = word(arg(0) + 0x34)
     lines.append(f"changed {word(group + 8)} {(arg(0) - word(group + 0x3C)) // 0x50} {arg(1)} {arg(2)}" + (f" {arg(3)}" if arg(2) else ""))
@@ -71,10 +60,11 @@ def seconds():
     return 0
 
 
-# The heap (0x19E928, 0x1BEDB4) and what it gets back (0x2FE4A0, 0x30614C); the colliders' own store (0x192D38); the actors that no sub-area has (0x15E808).
-HOOKED = {0x19E928: lambda: allocate(arg(0)), 0x1BEDB4: lambda: allocate(arg(0)), 0x2FE4A0: lambda: 0, 0x30614C: lambda: 0, 0x192D38: lambda: 1, 0x15E808: lambda: 0,
-          0x1D6224: scenery, 0x1E96A8: shown, 0x1D61E4: hidden, 0x180FC4: changed, 0x1D8160: lambda: may, 0x1BD4FC: seconds, 0x1A54A0: lambda: 0,
-          0x1B44D4: lambda: standing.add(arg(1)) or 0, 0x1D1EC0: lambda: standing.discard(arg(1)) or 0}
+# The heap (0x1BEDB4; 0x19E928 is hooked by colliders.py) and what it gets back (0x2FE4A0, 0x30614C); the actors that no sub-area has (0x15E808);
+# the camera's shape (0x179BBC).
+HOOKED = {0x1BEDB4: lambda: allocate(arg(0)), 0x2FE4A0: lambda: 0, 0x30614C: lambda: 0, 0x15E808: lambda: 0, 0x179BBC: lambda: 0,
+          0x1D6224: scenery, 0x180FC4: changed, 0x1BD4FC: seconds, 0x1A54A0: lambda: 0,
+          0x1EB828: lambda: int(word(arg(0) + 0x80) == arg(1)), 0x1ED38C: lambda: int(arg(1) in tags)}
 guest.CALLED.update(HOOKED)
 guest.CALLED[0x1C5428] = lambda: 0
 for hooked in HOOKED:
@@ -89,10 +79,18 @@ def groups():
     return found
 
 
+def number(item):
+    return (item - there["pool"] - POOL_ITEMS) // 0x84
+
+
 def show():
+    pool, layer = there["pool"], there["layer"]
+    taken, used = word(pool + 0x155D1C), word(pool + 0x155D24)
+    lines.append(f"pool {word(layer + 0x10C)} taken" + "".join(f" {number(each)}" for each in words(pool + 4, taken + 3)) + " used"
+                 + "".join(f" {number(each)}" for each in words(pool + 0x14C084, used)))
     for group in groups():
         collider, walls = words(group + 0xA0, 2)
-        lines.append(f"group {word(group + 8)} on {byte(group + 0xC)} there {int(collider in standing)} at{hexed(group + 0x10, 3)} size {word(group + 0x1C)} {word(group + 0x20)}"
+        lines.append(f"group {word(group + 8)} on {byte(group + 0xC)} there {int(word(collider + 0x2C) != 0)} at{hexed(group + 0x10, 3)} size {word(group + 0x1C)} {word(group + 0x20)}"
                      f" collider {word(collider + 0x88) & 0xFFFF:04x} {byte(collider + 0x8A)} {byte(collider + 0x8C)} {byte(collider + 0x8D)}"
                      f" old {byte(collider + 0x8E)} {byte(walls + 0x6C)}")
         count = word(group + 0x38)
@@ -100,35 +98,103 @@ def show():
         for i in range(0, len(every), 20):
             one = every[i:i + 20]
             text = (f"block {(one[1] & 0x3FF) >> 5} {one[2]} {one[3]} state {one[14] & 0xFF}" + "".join(f" {x:08x}" for x in one[4:9])
-                    + f" cover {one[9]:08x} {one[10]:08x} at {one[11]:08x} {one[12]:08x} {one[14] >> 8 & 0xFF}")
+                    + f" cover {one[9]:08x} {one[10]:08x} at {one[11]:08x} {one[12]:08x} {one[14] >> 8 & 0xFF} gives {one[15]:08x} {one[16]:08x}")
             if (item := one[17]) != NONE:
-                text += f" seen{hexed(item + 4, 16)}{hexed(item + 0x48, 12)} {byte(item + 0x78)}"
+                text += f" seen {number(item)} {word(item + 0x7C)} {word(item + 0x80)}{hexed(item + 4, 16)}{hexed(item + 0x48, 12)} {byte(item + 0x78)}"
             lines.append(text)
         for at in rows(walls + 0x44, 0x30):
             lines.append(f"wall {word(at + 0x18):08x} {byte(at + 0x1C)} {byte(at + 0x1D)}" + "".join(" {:08x},{:08x},{}".format(*words(each, 3)) for each in rows(at, 0xC)))
 
 
-def begin(areas):
-    """The sub-areas, and a manager without blocks."""
-    global asked, may
-    guest.begin()
-    items.clear(), standing.clear(), lines.clear()
-    asked, may = 0, 1
+def room(size):
+    at = allocate(size)
+    uc.mem_write(at, bytes(size))
+    return at
+
+
+def pool_and_models():
+    """The pool, a layer for it, and a model for each kind but one: a mesh with eight corners. That of another kind isn't one for the pool."""
+    pool = there["pool"] = room(POOL_SIZE)
+    call(0x156990, pool)
+    call(0x156930, pool)
+    put(POOL_AT, pool)
+    screen, scene, passes, its_pass, layer = (room(size) for size in (0x240, 0x4C, 4, 0x8C, 0x144))
+    put(SCREEN, screen)
+    put(screen + 0x214, scene)
+    put(scene, passes, 1)
+    put(passes, its_pass)
+    put(its_pass + 0x18, layer)
+    put(layer + 0x108, 0, 0, 0, 10, 0x0F01, guest.ALLOCATOR)
+    there["layer"] = layer
+    for kind in range(9):
+        if kind == NO_MODEL:
+            put(MODELS + 4 * kind, 0)
+            continue
+        held, item, model, nodes, mesh = room(0x1B4), room(0x2C8), room(0x53C), room(0x14), room(0x100)
+        put(MODELS + 4 * kind, held)
+        put(held + 0xE8, item)
+        put(held + 0xF0, item)
+        uc.mem_write(item + 0x2C1, bytes([kind != NOT_IN_POOL]))
+        put(item + 0x44, model)
+        put(model + 0x28, 1, nodes)
+        put(nodes, mesh)
+        for i in range(8):
+            put(mesh + 0x94 + 12 * i, *map(bits, (float(50 + kind) if i & 1 else -50.0, 40.0 if i & 2 else -50.0, 30.0 if i & 4 else -float(kind))))
+
+
+def names():
+    """What the original's blocks have from its start, and that time goes on as it does."""
     for at in (0x708230, 0x7049F8):
         new_name(at, b"")
     new_name(0x705A98, b"bg_SubArea__NO_SUBAREA_RUNTIME")
     put(0x756F18, NONE)
     put(0x76AA20, NONE)
-    put(0x76F2C0, 0)
+    put(SPEED, bits(1.0))
     uc.mem_write(KINDS_GUARDS, bytes(0x24))
+
+
+def begin(areas, bodies=space.file_of([], [])):
+    """The sub-areas, a space with the bodies' shapes that may stand in the way, and a manager without blocks."""
+    global asked
+    world = space.Original(bodies, space.file_of([], []))   # which begins anew
+    lines.clear(), tags.clear()
+    asked = 0
+    there.update(bodies=world.colliders, space=world.space(0))
+    names()
+    put(SCENARIO + 0x4D8, world.space(0), world.space(1))
     if areas:
         guest.original(areas, b"s0_Test", lambda area: None)
     uc.mem_write(BLOCKS, bytes(0x1E4))
     call(0x12195C, BLOCKS)
-    put(SCENARIO + 0x4D8, SPACE)
     put(GAME + 0x145C, MODELS)
-    put(MODELS, *(0 if kind == NO_MODEL else MODELS + 0x40 + 4 * kind for kind in range(9)))
+    pool_and_models()
     put(GAME + 0x1464, 0)
+    handle, samus, moves, life, model, table, states, hangs = (room(size) for size in (0x10, 0x1C8, 0x800, 0x60, 0x40, 0x200, 0x10, 0x40))
+    there.update(handle=handle, samus=samus, moves=moves, life=life, hangs=hangs)
+    put(GAME + 0xFC, 0)
+    put(handle + 8, samus)
+    put(samus + 0x12C, life)
+    put(samus + 0x15C, model)
+    put(moves, table)
+    put(moves + 8, samus)
+    put(table + 0x164, 0x5A9AD4)
+    put(moves + 0x760, states, hangs)
+    put(hangs + 8, 3)
+
+
+def samus(what, x, y):
+    """what, bits: there, she moves as Samus, hangs, climbs, is dead, the state has her place."""
+    put(GAME + 0xFC, there["handle"] if what & 1 else 0)
+    put(there["samus"] + 0x148, there["moves"] if what & 2 else 0)
+    put(there["moves"] + 0x80, SAMUS_MOVES)
+    tags.clear()
+    tags.update(tag for bit, tag in ((4, HANG), (8, CLIMBING)) if what & bit)
+    uc.mem_write(there["life"] + 0x51, bytes([2 if what & 16 else 0]))
+    put(there["moves"] + 0x75C, 2 if what & 32 else 1)
+    for at in ([there["hangs"] + 0x1C + 4 * i for i in range(3)], [there["samus"] + 0x70 + 0x10 * i for i in range(3)]):
+        own = at[0] == there["samus"] + 0x70
+        for each, value in zip(at, (x, y, 0.0) if own != bool(what & 32) else (1e6, 1e6, 0.0)):
+            put(each, bits(value))
 
 
 def names_of_areas():
@@ -138,7 +204,7 @@ def names_of_areas():
 
 
 def original(data, commands):
-    global now, may
+    global now
     lines.clear()
     guest.load(data)
     call(0x14B6DC, SCENARIO, ID, BLOCKS)
@@ -168,7 +234,31 @@ def original(data, commands):
             group, block, left = rest
             put(word(groups()[group] + 0x3C) + 0x50 * block + 0x20, bits(left))
         elif what == "time":
-            now, may = rest
+            now = rest[0]
+        elif what == "speed":
+            put(SPEED, bits(rest[0]))
+        elif what == "step":
+            uc.reg_write(arm.UC_ARM_REG_S0, bits(rest[0]))
+            call(0x1218EC, BLOCKS)
+        elif what == "stand":
+            call(0x2B3654, word(groups()[rest[0]] + 0x3C) + 0x50 * rest[1])
+        elif what == "touch":
+            group, *numbers = rest
+            put(ID, *map(bits, (*numbers[:2], 0.0, *numbers[2:])))
+            call(0x5B4B04, groups()[group], ID, ID + 12 if len(numbers) > 2 else 0)
+            lines.append(f"touched {(arg(0) - word(groups()[group] + 0x3C)) // 0x50 if arg(0) else -1}")
+        elif what == "body":
+            which, inside, x, y = rest
+            body = there["bodies"][which]
+            put(body + 0x40, bits(x))
+            put(body + 0x50, bits(y))
+            uc.mem_write(body + 0x8E, b"\1")
+            if inside != (word(body + 0x2C) != 0):
+                call(0x1B44D4 if inside else 0x1D1EC0, there["space"], body)
+        elif what == "sort":
+            call(0x1D2248, there["space"])
+        elif what == "samus":
+            samus(*rest)
         show()
     return "".join(line + "\n" for line in lines)
 
@@ -212,6 +302,50 @@ def made(room, together, sets):
     return [sum(each)] if together or not each else [1] * sum(each)
 
 
+def some_bodies():
+    """Circles and boxes, most of them on the layer that holds blocks off."""
+    out, layers = [], (b"BREAKABLE_TILE_BLOCKER", b"GENERIC|BREAKABLE_TILE_BLOCKER", b"BREAKABLE_TILE_BLOCKER", b"GENERIC")
+    for i in range(8):
+        kind = b"CIRCLE\0" + struct.pack("<4f", 0, 0, 0, 30) if i % 2 else b"AABOX2D\0" + struct.pack("<5f", 0, 0, 0, 80, 40)
+        out.append(b"body_%d\0\0\0" % i + layers[i // 2] + b"\0\1" + kind)
+    return b"MSCD" + bytes(4) + struct.pack("<I", 1) + b"layer\0" + struct.pack("<I", len(out)) + b"".join(out)
+
+
+def a_life(rng, commands, places, full, sizes):
+    """Blocks that are touched, stood on and broken, and come back when nothing is in the way."""
+    near = lambda: tuple(100.0 * (v // 100) + rng.choice((50, 0, 100, -10, 110, -60, 160, 200, -100, rng.uniform(-150, 250))) for v in rng.choice(places)[:2])  # noqa: E731
+    for _ in range(45):
+        what, group = rng.random(), rng.choice(full)
+        block = rng.randrange(sizes[group])
+        if what < 0.4:
+            commands.append(("step", rng.choice((1 / 30, 1 / 60, 0.5, 1.0, 2.0, 40.0))))
+        elif what < 0.6:
+            commands.append(("state", group, block, rng.choice((1, 2, 2, 2)), 0))
+        elif what < 0.68:
+            commands.append(("stand", group, block))
+        elif what < 0.75:
+            commands.append(("speed", rng.choice((1.0, 0.1, 0.25))))
+        elif what < 0.83:
+            commands.append(("touch", group, *near(), *rng.choice(((), (rng.choice((1.0, -1.0, 0.0)), rng.choice((1.0, -1.0, -0.0)))))))
+        elif what < 0.93:
+            commands.append(("body", rng.randrange(8), int(rng.random() < 0.6), *near()))
+            if rng.random() < 0.7:
+                commands.append(("sort",))
+        else:
+            commands.append(("samus", rng.choice((1, 3, 7, 7, 7, 15, 15, 39, 39, 47, 5, 0, 23)), *near()))
+
+
+def beside_samus():
+    """A weight's block and a missile's come back, or don't, with Samus hanging at each place around them where the answer changes."""
+    commands = [("time", 5.0), ("covers",), ("TURN", "bg_more", 1)]
+    edges = lambda *each: [at + by for at in each for by in (0, -0.01, 0.01)]  # noqa: E731
+    for group, x in enumerate((0.0, 1000.0)):
+        for is_ in (7, 15):
+            for right, up in [(60, down) for down in edges(50, -50, -150)] + [(aside, 0) for aside in edges(50, 160, -60, 0)] + [(-20, -100), (20, 30)]:
+                commands += [("state", group, 0, 2, 0), ("samus", is_, x + right, float(up)), ("step", 2.0), ("samus", 1, x, 0.0), ("step", 0.5)]
+    return written([(1, 1, [(kind, [((x, 0.0, 0.0), 0, 1.0, b"", b"")])]) for kind, x in ((b"weight", 0.0), (b"missile", 1000.0))], [(b"bg_more", [0, 1])]), commands
+
+
 def a_run(rng):
     some = [a_group(rng, [f"sg_all{i}".encode() for i in range(33 if rng.random() < 0.15 else 2)]) for _ in range(rng.randrange(1, 7))]
     left = 32                        # of those that saves remember: with more the original writes over what comes after its list
@@ -231,7 +365,7 @@ def a_run(rng):
         if rng.random() < 0.2:
             which.append(rng.choice((len(sizes), NONE)))
         named.append((each, which))
-    commands, time = [("time", 5.0, 1), ("covers",), ("loose",)], 5.0
+    commands, time = [("time", 5.0), ("covers",), ("loose",)], 5.0
     texts_of = [each.decode() for each in names] + ["bg_none", "bg_SubArea__NO_SUBAREA_RUNTIME"]
     full = [i for i, size in enumerate(sizes) if size]
     for _ in range(26):
@@ -241,13 +375,16 @@ def a_run(rng):
             commands.append((rng.choice(("TURN", "TURN", "TURN", "turn")), rng.choice(texts_of), int(rng.random() < 0.6), *staying))
         elif what < 0.6:
             time += rng.choice((0.5, 1.0, 3.0, 40.0))
-            commands.append(("time", time, int(rng.random() < 0.8)))
+            commands.append(("time", time))
         elif full:
             group = rng.choice(full)
             block = rng.randrange(sizes[group])
             if rng.random() < 0.2:
                 commands.append(("grown", group, block, rng.choice((0.0, 0.0625, 0.125, 0.3125, 0.5, 0.75))))
             commands.append(("state", group, block, rng.choice((0, 1, 2, 2)), rng.randrange(2)))
+    if full:
+        commands.append(("samus", 1, 1e6, 1e6))
+        a_life(rng, commands, [at for _, _, sets in some for _, blocks in sets for at, *_ in blocks], full, sizes)
     return written(some, named), commands
 
 
@@ -298,9 +435,11 @@ def groups_in(data):
 def main():
     ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
 
+    bodies = some_bodies()
+
     def ask(areas, data, commands):
         sent = "".join(" ".join(map(str, command)) + "\n" for command in commands).encode()
-        for part in (areas, data, sent):
+        for part in (areas, bodies, data, sent):
             ours.stdin.write(struct.pack("<I", len(part)) + part)
         ours.stdin.flush()
         length = ours.stdout.read(4)
@@ -316,7 +455,7 @@ def main():
             at = next((n for n, (theirs, its) in enumerate(pairs) if theirs != its), len(pairs) - 1)
             if what.startswith("file"):   # what the player's files say is not printed
                 raise SystemExit(f"{what}: line {at} differs")
-            before = next((line for line, _ in reversed(pairs[:at]) if line.split(" ")[0] in ("turn", "TURN", "state", "loose", "covers", "time", "grown")), "the reading")
+            before = next((line for line, _ in reversed(pairs[:at]) if line.split(" ")[0] in ("turn", "TURN", "state", "loose", "covers", "time", "grown", "step", "stand", "touch", "body", "samus", "speed", "sort")), "the reading")
             raise SystemExit(f"{what}, line {at}, after {before}:\n  the original: {pairs[at][0]:.700}\n  ours:         {pairs[at][1]:.700}")
         for line in wanted.split("\n"):
             kind = line.split(" ")[0]
@@ -326,9 +465,9 @@ def main():
     if sys.argv[1:] == ["real"]:
         files = blocks = most = 0
         for data, areas in of_the_dump():
-            begin(areas)
+            begin(areas, bodies)
             count, names = groups_in(data)
-            commands = [("time", 5.0, 1), ("covers",), ("loose",)] + [("TURN", each.decode(), on) for on in (1, 0) for each in dict.fromkeys(names)]
+            commands = [("time", 5.0), ("covers",), ("loose",)] + [("TURN", each.decode(), on) for on in (1, 0) for each in dict.fromkeys(names)]
             wanted = compare(f"file {files}", areas, data, commands).split("\n")
             files, blocks = files + 1, blocks + count
             most = max(most, *(int(line.split(" ")[11]) * int(line.split(" ")[12]) for line in wanted if line.startswith("group")))
@@ -339,14 +478,16 @@ def main():
     rng = random.Random("blocks")
     for i in range(40):
         areas = guest.made_up(rng)[0]
-        begin(areas)
+        begin(areas, bodies)
         data, commands = a_run(rng)
         compare(f"made-up file {i}", areas, data, commands)
+    begin(b"", bodies)
+    compare("the blocks beside her", b"", *beside_samus())
     whole = written([a_group(rng, [b"sg_all"]) for _ in range(3)], [(b"bg_more", [0, 1])])
     for end in (0, 4, 8, 11, *range(12, len(whole), 31), len(whole) - 1):
         if (answer := ask(b"", whole[:end], [])) != "damaged\n":
             raise SystemExit(f"a file cut off at {end} gives {answer:.300}")
-    if any(seen.get(kind, 0) < 50 for kind in ("show", "hide", "changed", "scenery", "wall")):
+    if any(seen.get(kind, 0) < 50 for kind in ("changed", "scenery", "wall", "step", "touched")):
         raise SystemExit(f"too little happened: {seen}")
     print("40 made-up files as the original does, those cut off refused: " + ", ".join(f"{count} {kind}" for kind, count in sorted(seen.items()) if kind))
 

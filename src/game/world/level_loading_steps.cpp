@@ -26,6 +26,7 @@
 #include "game/input/input_devices.h"
 #include "game/script/delayed_calls.h"
 #include "game/script/script_host.h"
+#include "game/world/action_tags.h"
 #include "game/world/actor_classes.h"
 #include "game/world/animation_component.h"
 #include "game/world/blocks.h"
@@ -35,6 +36,7 @@
 #include "game/world/level_shapes.h"
 #include "game/world/player_movement.h"
 #include "game/world/players.h"
+#include "game/world/samus_movement.h"
 #include "game/world/scenario.h"
 #include "game/world/scenery.h"
 #include "game/world/start_point.h"
@@ -89,6 +91,7 @@ void drop_level() {
     if (!level) return;
     level->scenario.reset();
     game_entities().settle();   // its actors go, while the shapes that theirs stand among are there
+    g_level_blocks = nullptr;
     level->blocks.reset();
     for (HeldModel* const model : level->block_models) delete_held(model, kPassWorld);
     empty_pass(kPassWorld);
@@ -263,6 +266,7 @@ void read_level_blocks(const String& path) {
     level->blocks = std::make_unique<Blocks>(level->shapes.m_space);
     read_file(path.c_str(), [](data::Bytes bytes) { return level->blocks->read(bytes); });
     level->blocks->put_covers_on();
+    g_level_blocks = level->blocks.get();
     leave_out("which blocks a save has as broken (0x0014C6A8), and the lower screen's map of them");
 }
 void remove_husk_in_use() { leave_out("the husk in use (0x00179E9C)"); }
@@ -460,24 +464,25 @@ void turn_scenery_at_once(const StringId& name, bool on) {
 }
 
 PoolItem* show_block(BlockKind kind, const Matrix& place) {
-    HeldModel* const model = level->block_models[uint32_t(kind)];
-    PoolItem* const item = model ? g_large_items->take(*model->m_object.m_item, place, true) : nullptr;
-    if (item) ++g_frame_drawing->m_scene->m_passes[kPassWorld]->m_layer->m_second_items;
-    return item;
+    const HeldModel* const model = level ? level->block_models[uint32_t(kind)] : nullptr;
+    return model ? add_large_item(*g_frame_drawing->m_scene->m_passes[kPassWorld]->m_layer, *model->m_object.m_item, place, true) : nullptr;
 }
 
-void hide_block(PoolItem& item) {
-    g_large_items->give_back(item);
-    --g_frame_drawing->m_scene->m_passes[kPassWorld]->m_layer->m_second_items;
-}
+void hide_block(PoolItem& item) { drop_large_item(*g_frame_drawing->m_scene->m_passes[kPassWorld]->m_layer, item); }
 
 void block_has_changed(const Block& block, BlockState, bool) {
     if (block.m_state != BlockState::kCovered) leave_out("the effects and sounds of a block that changes (0x00180FC4)");
 }
-bool block_may_come_back(const Block&) {
-    leave_out("whether something is in the way of a block that comes back (0x001D8160)");
-    return true;
+// Her own place stands in for the one she hangs at (0x001EB978): no action has the tag, as hanging isn't ported.
+bool block_may_come_back(const Block& block) {
+    const CEntity* const player = game_entities().m_player.get();
+    Hanging hanging;
+    const CComponent* const movement = player ? player->way(Way::kMovement) : nullptr;
+    const bool hangs = movement && is_a(*movement, &CSamusMovement::s_class) && action_has(*player, "Hang");
+    if (hangs) hanging = {{player->place.place().x, player->place.place().y}, action_has(*player, "Climbing")};
+    return block_has_room(block, level->shapes.m_space, hangs ? &hanging : nullptr);
 }
+
 float seconds_of_blocks() { return g_clock->seconds_since_start(); }
 
 // The original waits with it while groups of blocks, or of actors, are still being turned.

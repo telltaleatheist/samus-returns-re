@@ -3,9 +3,10 @@
 gun (0x594C6C, 0x5CC070), and the step of all (0x273E94, 0x548944, 0x548150) with what is in the way (0x547980, 0x54800C, 0x5482AC, the listener 0x6BA710) and the
 screen (0x5DECBC, 0x1D9BD0, 0x1F8584). After each shot and each step all that is kept of a shot is compared bit by bit.
 
-Stood in for: whose a collider is (0x1EB828), the action's tags (0x1ED38C), the gun's own functions, the pictures of shots and hits, and what a creature or a
-block does about a shot: a creature takes it, and no block is there. "drawn": shots among shapes, and the cases by themselves. "real": through the walls of
-the cartridge's levels. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+Stood in for: whose a collider is (0x1EB828), the action's tags (0x1ED38C), the gun's own functions, the pictures of shots and hits, and what a creature does
+about a shot: it takes it. "drawn": shots among shapes, and the cases by themselves; no block is there. "real": the same through the walls of the cartridge's
+levels. "blocks": into blocks of every kind, with the original's own (0x5B4B04, 0x15D7AC, 0x548410, 0x548528, 0x1BBE5C), under each of the rules that scripts set;
+stood in for there is also what blocks.py names, but its pool: the blocks have no models. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import math
 import os
@@ -329,7 +330,94 @@ def real(rng):
             both.do("E")
 
 
+def into_blocks(rng):
+    import blocks
+    tags = lambda: int(guest.arg(1) == TAGS[tag_now])  # noqa: E731
+    whose = lambda: CLASSES[BLOCKS] if guest.arg(0) in blocks.groups() else word(guest.arg(0) + 0x80)  # noqa: E731
+    guest.CALLED.update({0x1ED38C: tags, 0x1EB828: lambda: int(whose() == guest.arg(1))})
+    for at in (0x5B4B04, 0x1ED38C, 0x1EB828):   # the original's own; and those that blocks.py hooks too
+        uc.hook_del(guest.HOOKS.pop(at))
+
+    class WithBlocks(Original):
+        def do(self, what, which, a, b, more):
+            manager = blocks.BLOCKS = self.game + 0x13D0
+            if what == "B":
+                blocks.names()
+                guest.call(0x12195C, manager)
+                guest.put(self.game + 0x145C, self.room(0x24))
+                guest.load(more)
+                guest.call(0x14B6DC, self.at, guest.new_name(guest.ARGUMENTS, b"level"), manager)
+                for _ in range(2):   # the second turns what the first found
+                    guest.call(0x188D74, manager, guest.new_name(guest.ARGUMENTS, b"bg_all"), 1)
+            elif what == "H":   # every second is hidden behind something
+                for group in blocks.groups():
+                    for i in range(0, word(group + 0x38), 2):
+                        uc.mem_write(word(group + 0x3C) + 0x50 * i + 0x38, b"\0")
+            elif what == "R":
+                guest.put(self.game + 0x1468, a)
+                uc.mem_write(self.game + 0x1594, bytes([b]))
+            elif what == "D":
+                at = word(self.shots) + SHOT * which
+                uc.mem_write(at + 0xB8, bytes([a]))
+                guest.put(at + 0x1C, b)
+            elif what == "b":
+                found_now = []
+                for group in blocks.groups():
+                    every = [words(word(group + 0x3C) + 0x50 * i, 20) for i in range(word(group + 0x38))]
+                    found_now += [f"group {word(group + 8)}" + bits(*(each for one in every for each in ((one[1] & 0x3FF) >> 5, one[14] & 0xFF, *one[4:9])))]
+                    found_now += ["wall" + bits(*(each for corner in space.rows(at, 0xC) for each in words(corner, 3))) for at in space.rows(word(group + 0xA4) + 0x44, 0x30)]
+                for i in self.flying():
+                    found_now.append(f"hit by {i}" + bits(*(each for one in space.rows(word(self.shots) + SHOT * i + 0xA0, 0x10) for each in words(one + 4, 2))))
+                return found_now
+            else:
+                return super().do(what, which, a, b, more)
+            return None
+
+    space.Original = WithBlocks
+    states = collections.Counter()
+    for turn in range(24):
+        both = walls(rng, (9000, 0, 10, 10))
+        some, cells = [], []
+        for left in (-1000, 0, 1000):
+            here = [(left + 100.0 * x, 100.0 * y, 0.0) for x in range(rng.randrange(1, 7)) for y in range(rng.randrange(1, 5)) if rng.random() < 0.8] or [(left, 0.0, 0.0)]
+            cells += here
+            kinds = rng.sample(blocks.KINDS, 3)
+            some.append((len(here), 1, [(kind, [(at, 0, rng.choice((0.0, 5.0)), b"", b"") for at in here[i::3]]) for i, kind in enumerate(kinds)]))
+        file = blocks.written(some, [(b"bg_all", [0, 1, 2])])
+        both.do("B", a=len(file), more=file)
+        both.do("H")
+        both.do("s")
+        rule, locked = turn % 3, rng.random() < 0.15
+        both.do("R", a=rule, b=locked)
+        for _ in range(30):
+            x, y, _ = rng.choice(cells)
+            x, y = x + rng.choice((50, 0, 100, rng.uniform(0, 100))), y + rng.choice((50, 0, 100, rng.uniform(0, 100)))
+            along, away = direction(rng), rng.uniform(60, 400)
+            x, y = x - along[0] * away, y - along[1] * away
+            camera(rng, both, x, y)
+            shooter(both, (x, y, 0))
+            both.do("F", 0, rng.randrange(5), rng.choice((0, 0, CHARGED, BEHIND)), floats(x, y, 0, *along, 0, 0, 0))
+            for each in both.original.flying():
+                if rng.random() < 0.7:
+                    both.do("D", each, rng.random() < 0.4, rng.choice((1, 2, 0x4000, 0x400000, 4, 8, 0x100)))
+            for _ in range(rng.randrange(2, 9)):
+                both.do("T", more=floats(rng.choice(STEPS)))
+                for line in both.do("b"):
+                    if line.startswith("hit by") and " " in line[7:]:
+                        found["held by", "blocks"] += 1
+        for group in blocks.groups():
+            for i in range(word(group + 0x38)):
+                _, kind, *_ = one = words(word(group + 0x3C) + 0x50 * i, 20)
+                states[blocks.KINDS[(kind & 0x3FF) >> 5], one[14] & 0xFF] += 1
+        both.do("E")
+        both.do("b")
+    if any(states[kind, 2] for kind in blocks.KINDS[2:9]):
+        raise SystemExit(f"a block of another kind broke: {states}")
+    if min(states[kind, 2] for kind in blocks.KINDS[:2]) == 0 or not found["held by", "blocks"]:
+        raise SystemExit(f"too little happened: {states}")
+
+
 if __name__ == "__main__":
     space.ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-    {"drawn": drawn, "real": real}[sys.argv[1]](random.Random(sys.argv[1]))
+    {"drawn": drawn, "real": real, "blocks": into_blocks}[sys.argv[1]](random.Random(sys.argv[1]))
     print("; ".join(f"{a} {b}: {n}" for (a, b), n in sorted(found.items())))

@@ -36,7 +36,7 @@ void step_free_camera(float delta);            // 0x0019B850
 bool menus_hide_pause_text();                  // 0x00126AEC, while a widget can have the focus
 void draw_pause_text();                        // 0x0012B860, "PAUSED"
 void step_menus(float delta);                  // 0x00126DE4, once the manager is started (menus/menu_manager.h)
-void step_1218EC(float delta);                 // on +0x13D0
+void step_blocks(float delta);                 // @ 0x001218EC, those of the level that broke: they come back
 void step_1255F8(float delta);
 void step_1211E8(float delta);
 void step_11483C(float delta);

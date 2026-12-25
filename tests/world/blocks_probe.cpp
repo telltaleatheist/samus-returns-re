@@ -1,9 +1,9 @@
-// Our blocks as tests/world/blocks.py asks: a level's sub-areas, its blocks and a text with a command to a line, each with its length. What the blocks do to
-// the scenery and to what is seen of them is only said here. The answer is a length and a text.
+// Our blocks as tests/world/blocks.py asks: a level's sub-areas, shapes that may stand in the way, its blocks and a text with a command to a line, each with its
+// length. What the blocks do to the scenery is only said here. The answer is a length and a text.
 #include <bit>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
-#include <deque>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -11,7 +11,11 @@
 #include "crt/arm_float.h"
 #include "game/collision/space.h"
 #include "game/graphics/item_pools.h"
+#include "game/graphics/model_in_pass.h"
+#include "game/graphics/model_object.h"
+#include "game/graphics/scene_objects.h"
 #include "game/world/blocks.h"
+#include "game/world/level_shapes.h"
 #include "game/world/sub_areas.h"
 
 using namespace msr;
@@ -22,8 +26,26 @@ namespace {
 std::string said;
 int asked = 0;
 float now = 0;
-bool may = true;
-std::deque<PoolItem> items;   // each that was ever shown
+DrawnModel* models[kBlockKinds];
+SceneLayer* layer = nullptr;
+Space* in_space = nullptr;
+const Hanging* hanging = nullptr;
+
+// One for each kind but one: a mesh with eight corners. That of another kind isn't one for the pool.
+void make_models() {
+    layer = new SceneLayer(true);
+    for (uint32_t kind = 0; kind < kBlockKinds; ++kind) {
+        if (BlockKind(kind) == BlockKind::kScrewAttack) continue;
+        auto* const object = new ModelObject;
+        auto* const mesh = static_cast<ObjectMesh*>(std::calloc(1, sizeof(ObjectMesh)));   // only its corners are looked at
+        for (uint32_t i = 0; i < 8; ++i) mesh->m_corners[i] = {i & 1 ? float(50 + kind) : -50.0f, i & 2 ? 40.0f : -50.0f, i & 4 ? 30.0f : -float(kind)};
+        object->m_nodes.resize(1);
+        object->m_nodes[0].m_mesh = mesh;
+        models[kind] = new DrawnModel;
+        models[kind]->m_drawn = object;
+        models[kind]->m_in_pool = BlockKind(kind) != BlockKind::kSuperMissile;
+    }
+}
 
 void add(const char* form, auto... values) {
     char text[200];
@@ -40,6 +62,12 @@ void words(const void* from, size_t count) {
 uint32_t bits(float x) { return std::bit_cast<uint32_t>(x); }
 
 void show(const Blocks& all) {
+    const LargeItemPool& pool = *g_large_items;
+    add("pool %u taken", layer->m_second_items);
+    for (uint32_t i = 0; i < pool.m_taken + 3; ++i) add(" %td", pool.m_free[i] - pool.m_items);
+    said += " used";
+    for (uint32_t i = 0; i < pool.m_used_count; ++i) add(" %td", pool.m_used[i] - pool.m_items);
+    said += "\n";
     for (const auto& one : all.m_groups) {
         const BlockGroup& group = *one;
         const Collider& collider = group.m_collider;
@@ -53,9 +81,10 @@ void show(const Blocks& all) {
             words(&block.m_back_in, 5);
             add(" cover %08x %08x at", block.m_cover.hash(), block.m_shared_cover.hash());
             words(&block.m_at, 2);
-            add(" %d", block.m39);
+            add(" %d gives", block.m39);
+            words(&block.m_gives_in, 2);
             if (const PoolItem* const item = block.m_item) {
-                said += " seen";
+                add(" seen %td %u %u", item - pool.m_items, uint32_t(item->m_index), uint32_t(item->m_used_index));
                 words(&item->m_place, 16);
                 words(&item->m_bounds.m_radius, 12);
                 add(" %d", item->m_bounds.m_has_none);
@@ -80,6 +109,7 @@ bool part(std::vector<uint8_t>& bytes) {
 }  // namespace
 
 namespace msr::game {
+float g_time_speed = 1.0f;
 void use_camera_shape(const StringId&) {}
 void settle_camera_shapes() {}
 
@@ -91,34 +121,38 @@ bool turn_scenery_group(const StringId& name, bool on, const StringId*) {
 void turn_scenery_at_once(const StringId& name, bool on) { add("scenery %08x %d 1\n", name.hash(), on); }
 
 PoolItem* show_block(BlockKind kind, const Matrix& place) {
-    if (kind == BlockKind::kScrewAttack) return nullptr;
-    add("show %d", int(kind));
-    words(&place, 16);
-    said += "\n";
-    PoolItem& item = items.emplace_back();
-    item.m_index = int32_t(items.size() - 1);
-    item.m_bounds.m_radius = item.m_bounds.m14[1] = item.m_bounds.m14[3] = 60.0f + float(kind);
-    return &item;
+    DrawnModel* const model = models[uint32_t(kind)];
+    return model ? add_large_item(*layer, *model, place, true) : nullptr;
 }
-void hide_block(PoolItem& item) { add("hide %d\n", item.m_index); }
+void hide_block(PoolItem& item) { drop_large_item(*layer, item); }
 void block_has_changed(const Block& block, BlockState from, bool quiet) {
     add("changed %u %td %d %d", block.m_group->m_id, &block - block.m_group->m_blocks.data(), int(from), int(block.m_state));
     if (block.m_state != BlockState::kCovered) add(" %d", quiet);
     said += "\n";
 }
-bool block_may_come_back(const Block&) { return may; }
+bool block_may_come_back(const Block& block) { return block_has_room(block, *in_space, hanging); }
 float seconds_of_blocks() { return now; }
 }  // namespace msr::game
 
 int main() {
     crt::set_game_float_mode();
-    std::vector<uint8_t> areas, file, commands;
-    while (part(areas) && part(file) && part(commands)) {
-        said.clear(), items.clear();
-        asked = 0, may = true;
+    make_models();
+    std::vector<uint8_t> areas, bodies, file, commands;
+    while (part(areas) && part(bodies) && part(file) && part(commands)) {
+        said.clear();
+        delete g_large_items;
+        g_large_items = new LargeItemPool;
+        g_large_items->reset();
+        layer->m_second_items = 0;
+        asked = 0, hanging = nullptr, g_time_speed = 1.0f;
+        bool there = true;
+        Hanging hangs{};
         size_t told = 0;
         SubAreas sub_areas;
-        Space space(StringId("space"), false);   // it would find the bounds at once
+        LevelShapes shapes;
+        if (!shapes.read_walls(bodies)) return 1;
+        Space& space = shapes.m_space;
+        in_space = &space;
         {
             Blocks all(space);
             if (areas.size() && !sub_areas.read(areas, StringId("s0_Test"), nullptr)) return 1;
@@ -155,7 +189,43 @@ int main() {
                         from >> group >> block >> left;
                         all.m_groups[group]->m_blocks[block].m_grows_in = left;
                     } else if (what == "time") {
-                        from >> now >> may;
+                        from >> now;
+                    } else if (what == "speed") {
+                        from >> g_time_speed;
+                    } else if (what == "step") {
+                        float delta = 0;
+                        from >> delta;
+                        if (there) all.step(delta);
+                    } else if (what == "stand") {
+                        size_t group = 0, block = 0;
+                        from >> group >> block;
+                        all.stand_on(all.m_groups[group]->m_blocks[block]);
+                    } else if (what == "touch") {
+                        size_t group = 0;
+                        Vector3 at{}, toward{};
+                        from >> group >> at.x >> at.y;
+                        const bool goes = bool(from >> toward.x >> toward.y);
+                        BlockGroup& its = *all.m_groups[group];
+                        const Block* const found = its.touched(at, goes ? &toward : nullptr);
+                        add("touched %td\n", found ? found - its.m_blocks.data() : -1);
+                    } else if (what == "body") {
+                        size_t which = 0;
+                        int inside = 0;
+                        float x = 0, y = 0;
+                        from >> which >> inside >> x >> y;
+                        Collider& body = *shapes.m_walls[which].m_collider;
+                        body.m_place.rows[0][3] = x, body.m_place.rows[1][3] = y;
+                        body.m_bounds_are_old = true;
+                        if (inside && !body.m_space) space.add(body);
+                        if (!inside && body.m_space) space.remove(body);
+                    } else if (what == "sort") {
+                        space.sort();
+                    } else if (what == "samus") {
+                        uint32_t is = 0;
+                        from >> is >> hangs.at.x >> hangs.at.y;
+                        there = (is & 1) && !(is & 16);
+                        hangs.climbs = is & 8;
+                        hanging = (is & 7) == 7 ? &hangs : nullptr;
                     }
                     show(all);
                 }

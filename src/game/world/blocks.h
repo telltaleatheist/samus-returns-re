@@ -19,6 +19,7 @@ namespace msr::game {
 struct PoolItem;
 class Space;
 class SubAreas;
+struct Touch;
 class BlockGroup;
 
 // By what breaks it.
@@ -27,6 +28,17 @@ constexpr uint32_t kBlockKinds = 9;
 BlockKind block_kind_of(std::string_view name);      // @ 0x00179F3C, kUndefined for a name that isn't one
 
 enum class BlockState : uint8_t { kCovered, kStanding, kBroken };
+
+// Which weapons uncover a block that they don't break.
+enum class Uncovers : uint32_t { kAnyWeapon, kAnyWeaponButBeams, kNone };
+struct BlockRules {
+    Uncovers m_uncovers = Uncovers::kAnyWeaponButBeams;   // the manager's +0x98
+    bool m_hits_are_locked = false;                       // +0x1C4, a weapon does nothing to any block
+};
+inline BlockRules g_block_rules;                     // scripts set them, and they outlast a level
+
+// What a weapon did to a block.
+enum class BlockHit : uint8_t { kWasBroken, kBroke, kHeld };
 
 struct Block {                                       // @ 0x00181ABC
     static constexpr uint32_t k3dsSize = 0x50;
@@ -46,7 +58,8 @@ struct Block {                                       // @ 0x00181ABC
     BlockGroup* m_group = nullptr;                   // +0x34
     BlockState m_state = BlockState::kStanding;      // +0x38
     bool m39 = false;                                // +0x39, the file's
-    // +0x3C not kept, 8 bytes: a second countdown and a time, both of a weight's block
+    float m_gives_in = -1.0f;                        // +0x3C, a weight's block that someone stands on while time is slow: the seconds left, below 0: no one
+    float m_gives_after = 0.1f;                      // +0x40
     PoolItem* m_item = nullptr;                      // +0x44, what is seen of it
     // +0x48 not kept, 8 bytes: who is told when it changes. Nothing was found that sets it
 };
@@ -65,6 +78,8 @@ class BlockGroup {                                   // @ 0x00186958, 0x001A94E0
     bool finish();                                   // @ 0x00164170: what is where, and its walls. False for one that is far too large
     void find_walls();                               // @ 0x001BBE5C
     const Block* at(uint32_t column, uint32_t row) const;   // null where there is none
+    // The block that was touched at that place, on the way that a line went; the nearest cell for a place outside. @ 0x005B4B04, 0x005B4980
+    Block* touched(const Vector3& at, const Vector3* toward);
 
     uint32_t m_id;                                   // +0x08, from 1 in the file's order
     bool m_on = false;                               // +0x0C
@@ -110,6 +125,12 @@ class Blocks {
     bool turn_group(const StringId& name, bool on, const StringId& staying);
 
     void set_state(Block& block, BlockState state, bool quiet);   // @ 0x0015D7AC
+    // A weapon hits it: `breaks` has a bit for each kind that it breaks, `weapon` is what it is (Shot::m_bits). In 0x00547980 and 0x002E3234
+    BlockHit hit(Block& block, uint32_t breaks, uint32_t weapon);
+    void stand_on(Block& block);                     // by one who is heavy enough. @ 0x002B3654
+    // Of all groups that are on. In 0x001218EC, and 0x00135480
+    void step(float delta);
+    BlockGroup* group_of(const Collider& collider);  // null when it is none's
 
     using Groups = std::vector<BlockGroup*>;
     std::vector<std::unique_ptr<BlockGroup>> m_groups;            // +0x58, in the order they were made
@@ -135,6 +156,7 @@ class Blocks {
     void turn_shared_cover(const StringId& name);    // @ 0x001C8AA0, as it is remembered
     void drop_shared_cover(const StringId& name);    // @ 0x00188F64
     bool go_on();                                    // @ 0x00189088
+    void step(Block& block, float delta);            // @ 0x00144F88
 
     Space& m_space;
     std::vector<Cover> m_covers;                     // +0x120
@@ -144,12 +166,25 @@ class Blocks {
 
 const StringId& loose_blocks();                      // @ 0x00705A98
 
+// Samus on an edge of the level.
+struct Hanging {
+    Vector2 at;
+    bool climbs;                                     // then she needs twice the room
+};
+// Whether nothing is where the block comes back: no one on the layer "BREAKABLE_TILE_BLOCKER", nor Samus hanging right beside it or below. @ 0x001D8160
+bool block_has_room(const Block& block, Space& space, const Hanging* samus);
+
+// The level's, for the shots.
+extern Blocks* g_level_blocks;                       // null without a level
+Block* find_block(const Touch& touch);               // null for a touch of something else
+BlockHit hit_block(Block& block, uint32_t breaks, uint32_t weapon);
+
 // What it needs of the level, in level_loading_steps.cpp.
 void turn_scenery_at_once(const StringId& name, bool on);          // 0x001D6224 with its last argument 1
 PoolItem* show_block(BlockKind kind, const Matrix& place);         // 0x001E96A8, null without its model
 void hide_block(PoolItem& item);                                   // 0x001D61E4
 void block_has_changed(const Block& block, BlockState from, bool quiet);   // 0x00180FC4
-bool block_may_come_back(const Block& block);                      // 0x001D8160
+bool block_may_come_back(const Block& block);                      // block_has_room, there
 float seconds_of_blocks();                                         // 0x001BD4FC
 
 }  // namespace msr::game

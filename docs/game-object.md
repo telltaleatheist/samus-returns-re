@@ -100,13 +100,13 @@ Everything not named otherwise starts at 0, empty or "no name".
 | +0x7D8 | its input listener: priority 11, inputs 0x00B010FF, room for 120 messages, their count at +0x1338 | 0x122150, 0x115EF8 |
 | +0x1344, +0x1810 | maps: the camera's presets (below, "The camera's presets"), the logic cameras | `AddCameraFXPreset`, 0x26E4CC |
 | +0x13C8 | motion blur's strength, 1 at first | 0x10C688 |
-| +0x13D0 | a 0x94-byte object stepped with the time (?) | 0x1215BC, 0x1218EC |
-| +0x1468 | which tiles are shown to the player | `SetRevealTilesMode` |
+| +0x13D0 | the level's blocks that break ([blocks.md](blocks.md)), 0x94 bytes | 0x1215BC, 0x1218EC |
+| +0x1468 | which weapons uncover a block that they don't break ([blocks.md](blocks.md)) | `SetRevealTilesMode` |
 | +0x15B4 to +0x17EB | who listens to what the player does: a list and seven groups of 0x50 bytes | 0x2A9680, 0x2AB228 |
 | +0x1840, +0x1841, +0x1844 | sound faded for a menu: asked for, done, the volume before | 0x270AB0 |
 | +0x1864, +0x187C, +0x1894 | three lists (?) | 0x10EBC8 |
 | +0x18AC | texts: cutscenes to have loaded by the start of the next step | 0x15CD1C, 0x1496D4 |
-| the rest | single bytes scripts and debug tools set: +0x328, +0x1379, +0x137A, +0x1394, +0x13C4, +0x13C5, +0x13CD, +0x1594 | |
+| the rest | single bytes scripts and debug tools set: +0x328, +0x1379, +0x137A, +0x1394, +0x13C4, +0x13C5, +0x13CD, +0x1594 (weapons do nothing to blocks) | |
 
 ## 2. Made, started, ended
 
@@ -176,7 +176,7 @@ It is called from three places: twice in the step, and at once by the cutscene m
 | | not paused | paused |
 |---|---|---|
 | a | game time +0x1860 | the mode's step, only if its +0x24 says so |
-| b | 0x1218EC (?), 0x1255F8 (item drops, ?), 0x1211E8 (sound, ?) | the camera's step, if it is the free camera; else "PAUSED" in the middle of the screen, if the menus allow (0x126AEC) |
+| b | 0x1218EC (the blocks that break), 0x1255F8 (item drops, ?), 0x1211E8 (sound, ?) | the camera's step, if it is the free camera; else "PAUSED" in the middle of the screen, if the menus allow (0x126AEC) |
 | c | the speed from the easing, by raw time (0x128654); slow motion's time left, and at its end the ease back to 1 and the script function (0x143A60) | |
 | d | **the mode's step** (vtable +0x08) | |
 | e | the menus (0x126DE4) | the menus |
@@ -402,12 +402,12 @@ Calls of script functions go to the script host (`src/game/script`).
 **When MSR-44 is in:** D. G and H can start with D's interfaces settled.
 **Last:** I, J, L and M. The menus' toolkit (0x126DE4 and the widgets) is what most of them share, so it is worth starting early. C and K can wait for the end.
 
-The smaller of 0x1218EC (0.6 KB), 0x1255F8 (3.4), 0x1211E8 (0.3), 0x11483C (0.4), 0x273E94 (5.9) and 0x3A8108 (0.1) go with item drops, sound and graphics.
+The smaller of 0x1255F8 (3.4), 0x1211E8 (0.3), 0x11483C (0.4), 0x273E94 (5.9) and 0x3A8108 (0.1) go with item drops, sound and graphics.
 
 ## Not checked
 
 - Members marked (?), and every byte the rest row only names.
-- What 0x1218EC, 0x1255F8, 0x1211E8 and 0x11483C step. They were read, but only their callees would say.
+- What 0x1255F8, 0x1211E8 and 0x11483C step. They were read, but only their callees would say.
 - What sets INGAME's +0x68.
 - What starts the first of the transition's two times (+0x00).
 - What sets CUTSCENE's +0x20, which sends it back to INTROLOGOS, other than INTROLOGOS itself (0x2DA0E4).

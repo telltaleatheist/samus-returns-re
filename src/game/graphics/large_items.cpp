@@ -128,4 +128,15 @@ void LargeItemPool::find_seen(const CameraView& view) {
 
 void find_seen_large_items(const CameraView* view) { g_large_items->find_seen(*view); }
 
+PoolItem* add_large_item(SceneLayer& layer, DrawnModel& owner, const Matrix& place, bool on) {
+    PoolItem* const item = owner.m_in_pool ? g_large_items->take(owner, place, on) : nullptr;
+    if (item) ++layer.m_second_items;
+    return item;
+}
+
+void drop_large_item(SceneLayer& layer, PoolItem& item) {
+    g_large_items->give_back(item);
+    --layer.m_second_items;
+}
+
 }  // namespace msr::game

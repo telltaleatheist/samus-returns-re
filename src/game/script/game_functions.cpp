@@ -1,4 +1,6 @@
 // The native functions that hand what a script gives to another part of the game.
+#include <string_view>
+
 #include "game/camera/camera_component.h"
 #include "game/camera/camera_presets.h"
 #include "game/engine/game_object.h"
@@ -6,6 +8,7 @@
 #include "game/script/arguments.h"
 #include "game/script/native_functions.h"
 #include "game/text/texts.h"
+#include "game/world/blocks.h"
 #include "game/world/husks.h"
 #include "game/world/sub_areas.h"
 
@@ -97,6 +100,27 @@ int set_default_blackboard_package(lua_State* L) {
     const char* name = nullptr;
     if (read_arguments(L, "s", &name))
         game::g_game->m_saved_board.set_default_package(StringId(name));
+    return 0;
+}
+
+// By their numbers. The last has no name of its own: any other text sets it.
+constexpr const char* kUncovers[] = {"AnyWeapon", "AnyWeaponButBeams", ""};
+
+int reveal_tiles_mode(lua_State* L) { return push_values(L, {kUncovers[uint32_t(game::g_block_rules.m_uncovers)]}); }
+
+int set_reveal_tiles_mode(lua_State* L) {
+    const char* mode = nullptr;
+    if (!read_arguments(L, "s", &mode)) return 0;
+    const std::string_view name(mode);
+    game::g_block_rules.m_uncovers = name == kUncovers[0] ? game::Uncovers::kAnyWeapon : name == kUncovers[1] ? game::Uncovers::kAnyWeaponButBeams : game::Uncovers::kNone;
+    return 0;
+}
+
+int block_hits_are_locked(lua_State* L) { return push_values(L, {game::g_block_rules.m_hits_are_locked}); }
+
+int set_block_hits_locked(lua_State* L) {
+    bool locked = false;
+    if (read_arguments(L, "b", &locked)) game::g_block_rules.m_hits_are_locked = locked;
     return 0;
 }
 

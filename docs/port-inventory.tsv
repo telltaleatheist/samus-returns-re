@@ -1098,7 +1098,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00121560	12	4	returns constant	320	bosses	high	file 320: reads its variable 00781A60			
 0012156C	80	4			unknown	none	no evidence			
 001215BC	816	16		830	world	high	file 830: reads its variable 00798498	src/game/world/level_loading_steps.cpp make_block_models	samus_in_play	
-001218EC	112	4			unknown	none	no evidence			
+001218EC	112	4			unknown	none	no evidence	src/game/engine/game_steps.cpp step_blocks	samus_in_play	
 0012195C	904	16			unknown	none	no evidence			
 00121CE4	576	16			unknown	none	no evidence			
 00121F24	12	4	returns constant	895	graphics-engine	high	file 895: reads its variable 0079A350			
@@ -1709,7 +1709,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00135208	480	8			unknown	none	no evidence	src/game/script/script_host.cpp	script_calls	
 001353E8	12	4	returns constant	722	bosses	high	file 722: reads its variable 007912B4			
 001353F4	140	20		852	samus	high	class 00799010: sets its vtable			
-00135480	88			852	samus	high	file 852: between 001353F4 and 00135AA4			
+00135480	88			852	samus	high	file 852: between 001353F4 and 00135AA4	src/game/world/blocks.cpp Blocks::step	blocks	
 001354D8	228	48		852	samus	high	file 852: between 001353F4 and 00135AA4			
 001355BC	520	4		852	graphics-engine	high	read: colors the light that follows the player			
 001357C4	232	12		852	graphics-engine	high	read: sets the range of the light that follows the player			
@@ -1927,7 +1927,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00144CE8	632	4			unknown	none	no evidence	src/game/world/entity_lists.cpp camera	entity_steps entity_steps_real level_real	
 00144F60	12	4	returns constant	866	graphics-engine	high	file 866: reads its variable 00799590			
 00144F6C	28				unknown	none	no evidence			
-00144F88	384	28			unknown	none	no evidence			
+00144F88	384	28			unknown	none	no evidence	src/game/world/blocks.cpp Blocks::step	blocks	
 00145108	12	4	returns constant	688	graphics-engine	high	file 688: reads its variable 0078F92C			
 00145114	80	4			unknown	none	no evidence			
 00145164	132	8			unknown	none	no evidence	src/game/world/input_component.cpp CInputComponent::ignore_all	input_part samus_in_play	
@@ -3271,7 +3271,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A5AAC	1740	20		1108	world	high	file 1108: reads its variable 007C4CD8			
 001A6178	304	8			world	weak	related code 0.78, strength 2.0: neighbors	src/game/graphics/animation_tree.cpp AnimationTree::play	actions, actions_real	
 001A62A8	136	12		1093	world	high	file 1093: reads its variable 0076AA20	src/game/world/blocks.cpp Blocks::turn_off	blocks blocks_real	
-001A6330	156	16		1093	world	high	file 1093: reads its variable 007C4634	src/game/world/blocks.cpp show	blocks blocks_real	
+001A6330	156	16		1093	world	high	file 1093: reads its variable 007C4634	src/game/world/blocks.cpp grow	blocks blocks_real	
 001A63CC	540	20		1093	world	high	file 1093: reads its variable 0076AA20	src/game/world/blocks.cpp Blocks::turn_on	blocks blocks_real	
 001A65E8	12	4	returns constant	884	enemies	high	file 884: reads its variable 00799CD4			
 001A65F4	12	4	returns constant	910	enemies	high	file 910: reads its variable 0079ACEC			
@@ -3994,7 +3994,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D5E3C	28				unknown	none	no evidence			
 001D5E58	584	12			unknown	none	no evidence	src/game/graphics/large_items.cpp take	scenery scenery_real	
 001D60A0	324	4			unknown	none	no evidence	src/game/graphics/large_items.cpp put_together	scenery scenery_real	
-001D61E4	64				unknown	none	no evidence	src/game/world/level_loading_steps.cpp hide_block		
+001D61E4	64				unknown	none	no evidence	src/game/graphics/large_items.cpp drop_large_item	blocks	
 001D6224	24				world	weak	related code 0.75, strength 2.1: callers	src/game/world/level_loading_steps.cpp turn_scenery_group	level_in_play samus_in_play	
 001D623C	72	4			unknown	none	no evidence	src/game/graphics/bounds.cpp	camera_steps_0057E82C	
 001D6284	40				graphics-engine	weak	related code 1.00, strength 1.5: callers	src/game/graphics/model_in_pass.cpp	model_takes_a_sphere_001D6284	001D62AC
@@ -4029,8 +4029,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D80A0	24	4			unknown	none	no evidence			
 001D80B8	108				unknown	none	no evidence	src/game/world/actor_actions.cpp ActionGroup::set_named	actor_files, actor_files_real	
 001D8124	60				unknown	none	no evidence	src/game/world/entity_lists.h is_a_player	scenario_list scenario_list_real level_real	
-001D8160	576	36			unknown	none	no evidence			
-001D83A0	16				samus	likely	related code 0.92, strength 2.9: callers			
+001D8160	576	36			unknown	none	no evidence	src/game/world/blocks.cpp block_has_room	blocks	
+001D83A0	16				samus	likely	related code 0.92, strength 2.9: callers	inline: Block::m_kind	shots_into_blocks	
 001D83B0	60	16		1067	unknown	none	no evidence			
 001D83EC	40				unknown	none	no evidence	src/game/world/aim_component.cpp action_of	samus_aims_freely samus_aims_freely_in_first_level	
 001D8414	48	4			unknown	none	no evidence			
@@ -4310,10 +4310,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E94F4	200	24		89	graphics-engine	high	file 89: reads its variable 00777CA8	src/game/graphics/billboards.cpp	shot_pictures shot_picture_corners	
 001E95BC	64	4			unknown	none	no evidence	src/game/graphics/screen_point.cpp	shots shots_in_levels	
 001E95FC	28	4			unknown	none	no evidence	src/game/graphics/surroundings.cpp	surroundings_apply_001D092C	
-001E9618	76	4			world	weak	related code 0.60, strength 0.9: callers			
+001E9618	76	4			world	weak	related code 0.60, strength 0.9: callers	src/game/graphics/large_items.cpp add_large_item	blocks	
 001E9664	28	4			bosses	weak	related code 0.64, strength 0.9: callers	src/game/graphics/surroundings.cpp	surroundings_apply_001D092C	
 001E9680	40	4			unknown	none	no evidence	src/game/graphics/large_items.cpp LargeItemPool::move	blocks blocks_real	
-001E96A8	108				unknown	none	no evidence	src/game/world/level_loading_steps.cpp show_block	samus_in_play	
+001E96A8	108				unknown	none	no evidence	src/game/graphics/large_items.cpp add_large_item	blocks samus_in_play	
 001E9714	256	4			unknown	none	no evidence	src/game/world/entity.cpp CEntity::call	entities entities_real	
 001E9814	100	4			unknown	none	no evidence	src/game/world/entity.cpp CEntity::prepare_parts	players players_real entity_store entity_store_real	
 001E9878	84				unknown	none	no evidence	src/game/world/entity.cpp part	entities entities_real	
@@ -4692,8 +4692,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00208EFC	188				collision	likely	called only by 001FBB34 and what it calls	src/game/collision/shape_tests.cpp	shapes_in_space	
 00208FB8	2244	16			collision	likely	called only by 001FBB34 and what it calls	src/game/collision/polygon_tests.cpp	shapes_and_polygons shapes_in_levels	
 0020987C	268	12			graphics-engine	weak	related code 0.65, strength 2.4: callees, callers	src/game/graphics/mesh_drawing.cpp	set_camera_0058A758	
-00209988	180				unknown	none	no evidence			
-00209A3C	200				unknown	none	no evidence			
+00209988	180				unknown	none	no evidence	src/game/graphics/large_items.cpp add_large_item	blocks	
+00209A3C	200				unknown	none	no evidence	src/game/graphics/large_items.cpp drop_large_item	blocks	
 00209B04	24				graphics-engine	weak	related code 0.83, strength 2.5: callers			
 00209B1C	20				unknown	none	no evidence	src/game/graphics/model_in_pass.cpp DrawnModel::move_by	tree_steps, tree_steps_real	
 00209B30	128				unknown	none	no evidence			
@@ -5520,7 +5520,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00233BD4	492	32			lua	high	in the script function table 006C6BE8			
 00233DC0	92	12			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp	menu_scripts menu_scripts_of_the_dump	
 00233E1C	36	12			lua	high	in the script function table 006C6BE8			
-00233E40	72	20			lua	high	in the script function table 006C6BE8			
+00233E40	72	20			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp reveal_tiles_mode	script_calls	
 00233E88	44	4			lua	high	in the script function table 006C6BE8			
 00233EB4	32	4			lua	high	in the script function table 006C6BE8			
 00233ED4	240	16			lua	high	in the script function table 006C6BE8			
@@ -5539,7 +5539,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00234670	260	16			lua	high	in the script function table 006C6BE8			
 00234774	348	20			lua	high	in the script function table 006C6BE8			
 002348D0	116	8			lua	high	in the script function table 006C6BE8			
-00234944	116	16			lua	high	in the script function table 006C6BE8			
+00234944	116	16			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp set_reveal_tiles_mode	script_calls	
 002349B8	80	8			lua	high	in the script function table 006C6BE8			
 00234A08	336	48			lua	high	in the script function table 006C6BE8			
 00234B58	36	4			lua	high	in the script function table 006C80A8	src/game/script/blackboard_functions.cpp reset	script_calls	
@@ -5855,10 +5855,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00244978	196	16			lua	high	in the script function table 006C7E18			
 00244A3C	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 00244A44	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
-00244A4C	36	12			lua	high	in the script function table 006C6BE8			
+00244A4C	36	12			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp block_hits_are_locked	script_calls	
 00244A70	88	16			lua	high	in the script function table 006C6BE8			
 00244AC8	48	4			lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp		
-00244AF8	72	8			lua	high	in the script function table 006C6BE8			
+00244AF8	72	8			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp set_block_hits_locked	script_calls	
 00244B40	296	20			lua	high	in the script function table 006C6BE8			
 00244C68	108	8			lua	high	in the script function table 006C6BE8			
 00244CD4	36	4		677	lua	high	in the script function table 006C6BE8			
@@ -7976,7 +7976,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002B3524	112	12		135	graphics-engine	high	class 0077B3F0: sets its vtable			
 002B3594	80	4		135	graphics-engine	high	class 0077B3F0: vtable			
 002B35E4	112				graphics-engine	weak	related code 0.83, strength 2.5: callers, neighbors			
-002B3654	96	12			unknown	none	no evidence			
+002B3654	96	12			unknown	none	no evidence	src/game/world/blocks.cpp Blocks::stand_on	blocks	
 002B36B4	44	4		1093	world	high	file 1093: reads its variable 0076AA20			
 002B36E0	16			677	world	high	class 0078F048: vtable			
 002B36F0	100	4		677	world	high	file 677: between 002B36E0 and 002B3B44			
@@ -16976,12 +16976,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00547368	876	52		847	samus	high	file 847: reads its variable 00758358			
 005476D4	588	8		847	samus	high	file 847: between 00547368 and 0054800C			
 00547920	96	4		847	samus	high	file 847: between 00547368 and 0054800C			
-00547980	1676	36		847	samus	high	file 847: between 00547368 and 0054800C	src/game/combat/shots.cpp Shot::hits	shots shots_in_levels	
+00547980	1676	36		847	samus	high	file 847: between 00547368 and 0054800C	src/game/combat/shots.cpp Shot::hits	shots shots_in_levels shots_into_blocks	
 0054800C	324	20		847	samus	high	file 847: reads its variable 00798DC0	src/game/combat/shots.cpp Shot::hit_wall	shots shots_in_levels	
 00548150	348	8		847	samus	high	file 847: between 0054800C and 00548ABC	src/game/combat/shots.cpp Shot::follow_shooter	shots shots_in_levels	
 005482AC	356	8		847	samus	high	file 847: between 0054800C and 00548ABC	src/game/combat/shots.cpp Shot::hit_entity	shots shots_in_levels	
-00548410	280	4		847	samus	high	file 847: between 0054800C and 00548ABC			
-00548528	144			847	samus	high	file 847: between 0054800C and 00548ABC			
+00548410	280	4		847	samus	high	file 847: between 0054800C and 00548ABC	src/game/combat/shots.cpp Shot::hit_blocks	shots_into_blocks	
+00548528	144			847	samus	high	file 847: between 0054800C and 00548ABC	src/game/combat/shots.cpp Shot::hit_blocks	shots_into_blocks	
 005485B8	908	16		847	samus	high	file 847: between 0054800C and 00548ABC	src/game/combat/shots.cpp Shot::begin	shots shots_in_levels	
 00548944	376	8		847	samus	high	file 847: between 0054800C and 00548ABC	src/game/combat/shots.cpp Shot::step	shots shots_in_levels	
 00548ABC	456	16		847	samus	high	file 847: reads its variable 00798DC0			
@@ -19003,8 +19003,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B4358	12	4	returns constant	646	graphics-engine	high	class 0078DB6C: vtable			
 005B4364	1416	24			unknown	none	no evidence			
 005B48EC	148	16			unknown	none	no evidence			
-005B4980	388	20			unknown	none	no evidence			
-005B4B04	128	4			samus	weak	related code 0.62, strength 2.6: callers			
+005B4980	388	20			unknown	none	no evidence	src/game/world/blocks.cpp BlockGroup::touched	blocks shots_into_blocks	
+005B4B04	128	4			samus	weak	related code 0.62, strength 2.6: callers	src/game/world/blocks.cpp BlockGroup::touched	blocks shots_into_blocks	
 005B4B84	12	4	returns constant	828	world	high	class 00798340: vtable			
 005B4B90	12	4	returns constant	908	engine	high	class 0079ABD4: vtable			
 005B4B9C	12	4	returns constant	661	graphics-engine	high	class 0078E400: vtable			

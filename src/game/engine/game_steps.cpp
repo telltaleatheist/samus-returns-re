@@ -8,6 +8,7 @@
 #include "game/graphics/drawer.h"
 #include "game/menus/menu_manager.h"
 #include "game/text/texts.h"
+#include "game/world/blocks.h"
 #include "game/world/entity_lists.h"
 #include "game/world/input_component.h"
 #include "game/world/level_loading_steps.h"
@@ -45,7 +46,10 @@ void step_free_camera(float) {}
 bool menus_hide_pause_text() { return g_menus && g_menus->m_focus_list.m_count != 0; }
 void draw_pause_text() {}
 void step_menus(float delta) { if (g_menus && g_menus->m_root) g_menus->step(delta); }
-void step_1218EC(float) {}
+// Only while the player lives, which the life part would say (its +0x51 isn't 2).
+void step_blocks(float delta) {
+    if (g_level_blocks && game_entities().m_player.get()) g_level_blocks->step(delta);
+}
 void step_1255F8(float) {}
 void step_1211E8(float) {}
 void step_11483C(float) {}

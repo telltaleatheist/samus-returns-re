@@ -269,7 +269,7 @@ void GameObject::step(float delta) {
         m_second_fade.step(delta);
     } else {
         m_game_time = canonical(m_game_time + delta);
-        step_1218EC(delta);
+        step_blocks(delta);
         step_1255F8(delta);
         step_1211E8(delta);
         // The new speed counts from the next frame, through the clock: `delta` stays as it is.
