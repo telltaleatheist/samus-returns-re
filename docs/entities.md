@@ -219,8 +219,22 @@ given it (`AnimationTree::belong_to`), as in the original.
   Samus's changes, the ball's does too (0x404894).
 - `AddModel` adds one by alias, file and second file, unless the alias is there (0x402980). `LoadModel` does nothing here (0x4030A4). Each model has one use of its file, which the one shown gives back itself.
 - **Not ported:** the arm cannon's color, by the gun (0x404EB4; `SetGunColor` is kept), which waits for the gun; the colors of eight of the suit's materials (0x40480C, 0x404920), which her life, the fade between two
-  suits and effects ask for; the two that change the suit in play (0x260AC4, 0x260F18); and `SetVertexLightsEnabled`'s effect on the materials (0x586150), whose +0xBE ours don't have. The inventory isn't ported either:
-  `player_items.h` is what this part asks of it, and until then she has the first suit.
+  suits and effects ask for; what dresses the Samus of the reward pictures (0x260AC4) and 0x260F18, which wasn't read in full; and `SetVertexLightsEnabled`'s effect on the materials (0x586150), whose +0xBE ours don't have.
+
+### What Samus has
+
+`inventory_component.h`: `CInventoryComponent` (0x79AD90, vtable 0x6D3E2C, 0x64 bytes) has an amount of each item, by the item's name. Suits, boots, beams, tanks and her life are all items there; to have one is to have more than 0 of it.
+Of the actors that play only Samus's has this part, and it moves to the ball with the others. One actor of the cockpit's level has it too, for the same section. The Samuses of the cutscenes have none, and ask whoever plays.
+
+- **It follows a section of the blackboard**, which Samus's file names (`BindToGameBlackboard`, 0x368E58). A change is written there too, as a number (0x187008), unless the value is there to within 2^-23. The rest comes from there: when
+  the part is tied to it and whenever the player is set back (0x186FB8, 0x1AA924), all amounts are dropped and read again; texts, and yes or no, are skipped.
+- **Who gives a new game's items:** the game's own script `Init.InitGameBlackboard` fills that section from its table. Nothing of it is in our source.
+- **Asking can add:** 0x186F58, the amount rounded to a whole number, first gives an item that isn't there an amount of 0, on the blackboard too. The jump boots' question is this one, so they are in the section from the first jump on.
+  The amount itself (0x1C895C) and the scripts' questions don't add.
+- **The scripts** have `Game.GetItemAmount`, `SetItemAmount`, `HasItem`, `SetItem` and `ReinitPlayerFromBlackboard`, and the part's own `HasItem` and `GetItemAmount` (0x368F34). A suit given by a script shows only once the player is set back.
+- **Not ported:** those who want to hear of a change to what the player has (the game's +0x17A0). None was found that asks to: only 0x1A9FE0 uses that offset, in a scan of all the code for it as a number or a constant.
+- **Checked:** `script_items`: drawn calls of all of these against the original's, with names that aren't there and odd amounts, and after each the amounts in their order and all the section holds. `samus_in_play`: what she has in the first
+  level is what the blackboard has, and the Gravity Suit changes her model.
 
 ## Components that aren't ported
 
@@ -242,7 +256,7 @@ At 0x6CBB28. Ours has those that ported code calls: +0x14 to +0x34, +0x3C to +0x
 
 ## Not ported yet
 
-- **Of the players:** the store of entities; what is kept of the inventory (0x186FB8) and what a Gravity Suit there changes (0x15CB78); a factor that slows the player's time (0x203D18); what the minimap's screen
+- **Of the players:** the store of entities; what a Gravity Suit in the inventory changes in the thing the game has at +0x100 (0x15CB78); a factor that slows the player's time (0x203D18); what the minimap's screen
   shows of the weapons (0x1F452C); and what the parts that aren't ported do as they begin to play, stop, or are set back. The log names those parts.
 - **The store of entities** (`*0x76F270`, filled by 0x14A814, 0x184CE4): entities of each actor file with +0x114 set, made ahead. None of the player's three files has it. One that comes out of it a second time is set back first (the second half of 0x19B3C4).
 - **Left out of the step:** the kept player's timers (0x254300), the player exchanged for another (0x1E12AC), where the ears are (0x1B2090), entities without an actor file dropped when
@@ -261,7 +275,7 @@ At 0x6CBB28. Ours has those that ported code calls: +0x14 to +0x34, +0x3C to +0x
 - `model_component`: the model part on both sides, whole, with drawn models: loaded, told all its calls, moved, turned, shaken, stepped, on and off, in and out of view, with the scene's own steps in between. Compared are its fields, the thing in the pass,
   the joints, the files opened and their uses. `model_component_real` does it with six of the player's own.
 - `samus_model`: Samus's and the ball's model parts side by side, the same way, with a drawn model for each suit and one or two inventories, whose suits come and go; some files aren't there. Compared are also the alias, what the part follows, and the uses of
-  every suit's file. The original's inventory is answered for by the test, and Samus has no gun.
+  every suit's file. The original's inventory is answered for by the test (its own: `script_items`), and Samus has no gun.
 - `samus_in_play`: the game itself, without a window, in the first level: the loading puts Samus at the start point on the ship and into the sub-area there; Samus stands, jumps with the button and lands where she stood, runs down from it to the right with the stick, stands again, gets the Gravity Suit's model, which goes on moving, and crouches and stands up. With `MSR_PICTURES`: pictures of it.
 - `actors_in_scene`: the first level's actors, made from its list. Each whose file names a model has it where it stands, the camera finds those before it, and none is left when their groups are off. The camera is the game's own, told by the test where to go. With `MSR_PICTURES`: three pictures.
 - `entities`: drawn actor files, through 0x18451C and 0x1A8290. Each component is a double on both sides: it has the class, the parent and the functions of the original's, says what it is

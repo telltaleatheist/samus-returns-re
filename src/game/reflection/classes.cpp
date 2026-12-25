@@ -28,6 +28,7 @@
 #include "game/world/collision_component.h"
 #include "game/world/component.h"
 #include "game/world/input_component.h"
+#include "game/world/inventory_component.h"
 #include "game/world/model_component.h"
 #include "game/world/player_movement.h"
 #include "game/world/samus_model.h"
@@ -145,6 +146,7 @@ std::span<CClass* const> all_classes() {
         &game::CCameraFX_Shake::s_class,
         &game::CTunableTriggerComponent::s_class,
         &game::CCallbacksComponent::s_class,
+        &game::CInventoryComponent::s_class,
         &game::CTunableEnemyLifeComponent::s_class,
         &game::CTunablePlayerLifeComponent::s_class,
         &game::CStartPointComponent::s_class,

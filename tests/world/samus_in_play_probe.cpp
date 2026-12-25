@@ -1,5 +1,5 @@
 // The game itself, without a window, in the first level with the player: the loading puts Samus at the start point on the ship and into the sub-area there.
-// She stands with her model and its action "relax", jumps when the button's messages reach her input part and lands again, runs down from the ship to the right while the test pushes the stick, stands again and gets another suit. Then the stick is pushed down and up: she crouches and stands up.
+// She stands with her model and its action "relax", jumps when the button's messages reach her input part and lands again, runs down from the ship to the right while the test pushes the stick, stands again and gets another suit by the scripts' functions. She starts with what the game's own script gives a new game. Then the stick is pushed down and up: she crouches and stands up.
 // It prints what is so on the way.
 // With MSR_PICTURES, a folder, pictures of it are saved there (samus_210 to samus_240 are the jump, samus_353 on crouching and standing up), which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <cmath>
@@ -26,10 +26,12 @@
 #include "game/graphics/held_model.h"
 #include "game/graphics/model_object.h"
 #include "game/reflection/class.h"
+#include "game/script/script_host.h"
 #include "game/tunables/balance_file.h"
 #include "game/world/animation_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/input_component.h"
+#include "game/world/inventory_component.h"
 #include "game/world/player_movement.h"
 #include "game/world/samus_model.h"
 #include "game/world/scenario_entities.h"
@@ -118,6 +120,7 @@ const CEntity* start_point() {
 void at_step(uint32_t frame) {
     GameObject& game = *g_game;
     if (frame == kAsk) {
+        check(script::call("Init.InitGameBlackboard"), "the game's script fills the blackboard for a new game");
         game.ask_for_mode(String("INGAME"));
         game.ask_for_scenario(String("c10_samus"), String("s000_surface"), String("StartPoint0"), StringId("samus"), 0, String(""), String(""));
         game.m_skip_recovery_once = true;       // the game would restart first
@@ -126,7 +129,10 @@ void at_step(uint32_t frame) {
     if (!samus) return;
     auto* const model = dynamic_cast<CSamusModelUpdaterComponent*>(samus->way(Way::kModelUpdater));
     auto* const movement = dynamic_cast<CPlayerMovement*>(samus->way(Way::kMovement));
-    if (!model || !movement) return frame == kPut ? check(false, "Samus has a model and a movement") : void();
+    const auto* const items = dynamic_cast<const CInventoryComponent*>(samus->way(Way::kInventory));
+    static constexpr const char *kSuit = "ITEM_GRAVITY_SUIT", *kBall = "ITEM_MORPH_BALL";
+    static const uint32_t kBag = name_hash("PLAYER_INVENTORY");
+    if (!model || !movement || !items) return frame == kPut ? check(false, "Samus has a model, a movement and an inventory") : void();
     static float from = 0;
     const Vector3 at = samus->place.place();
     static Vector3 start;
@@ -135,6 +141,11 @@ void at_step(uint32_t frame) {
         const CEntity* const point = start_point();
         check(point && g_sub_areas->now(), "the start point is there, and a sub-area is entered");
         if (point) start = point->place.place();
+        float life = 0;
+        const bool given = game.m_board.get(kBag, StringId("ITEM_MAX_LIFE"), &life);
+        check(given && life > 0 && items->amount(StringId("ITEM_MAX_LIFE")) == life && items->amounts().size() + 1 == game.m_board.section(kBag).values.entries().size(),
+              "she has what the blackboard has for her");
+        check(!items->has(StringId(kSuit)) && !items->has(StringId(kBall)), "and neither the Gravity Suit nor the Morph Ball");
     }
     if (frame % 10 == 0 || frame == kEnd)
         std::printf("%u: %s at %.1f %.1f, %s, %zu draws\n", frame, actions_of(*samus).c_str(), double(at.x), double(at.y), movement->in_air ? "in the air" : "on the ground", keeper.told.size());
@@ -189,7 +200,14 @@ void at_step(uint32_t frame) {
         const bool crouches = frame > kDown && frame < kStood && (frame - kDown) % 3 == 1;
         if (jumps || crouches || (frame >= kPush - 1 && frame <= kLetGo + 10 && frame % 5 == 4) || frame == kEnd) save(frame);
     }
-    if (frame == kStands) check(model->use_model("Gravity"), "she gets the Gravity Suit's model");   // its place comes with her next step
+    if (frame == kStands) {
+        for (const char* const item : {kSuit, kBall}) script::call("Game.SetItemAmount", {"Samus", item, 1.0f});
+        float kept = 0;
+        check(items->has(StringId(kSuit)) && game.m_board.get(kBag, StringId(kSuit), &kept) && kept == 1, "a script gives her the Gravity Suit, and the blackboard keeps it");
+        check(std::string(model->alias()) == "Default", "which alone doesn't change her model");
+        script::call("Game.ReinitPlayerFromBlackboard");
+        check(std::string(model->alias()) == "Gravity", "she gets the suit's model as she is set back");   // its place comes with her next step
+    }
     look_at(*samus);
     keeper.told.clear();
 }
@@ -220,5 +238,5 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    return right == 15 && !wrong ? 0 : 1;
+    return right == 20 && !wrong ? 0 : 1;
 }

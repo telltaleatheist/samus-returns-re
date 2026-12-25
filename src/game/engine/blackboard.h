@@ -63,6 +63,7 @@ class Blackboard {
     void set(uint32_t id, const StringId& name, bool value);              // @ 0x001DB19C
     void set(uint32_t id, const StringId& name, int32_t value);           // @ 0x001DB444
     void set(uint32_t id, uint32_t name, int32_t value);                  // @ 0x006A5A4C
+    void set(uint32_t id, uint32_t name, float value);                    // inline at 0x00187008
     void set(uint32_t id, const StringId& name, float value);             // inline at 0x0022ACE4
     void set(uint32_t id, const StringId& name, const String& text);      // inline at 0x00335B40
     // Bytes are always written, and marked as changed.

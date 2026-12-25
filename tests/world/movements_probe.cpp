@@ -30,7 +30,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/level_shapes.h"
 #include "game/world/model_component.h"
-#include "game/world/player_items.h"
+#include "game/world/inventory_component.h"
 #include "game/world/player_movement.h"
 #include "game/world/samus_movement.h"
 #include "game/world/scenario_entities.h"
@@ -184,13 +184,11 @@ void say_movement(CEntity& entity, CCharacterMovement& m, const CCollisionCompon
     }
 }
 
-// What she has.
-struct Bag : PlayerItems {
-    uint32_t has = 0;
-    float amount(const StringId& item) const override {
-        return static_cast<float>((has & 1 && item == StringId("ITEM_HIGH_JUMP_BOOTS")) || (has & 2 && item == StringId("ITEM_SPACE_JUMP")) || (has & 4 && item == StringId("ITEM_MORPH_BALL")));
-    }
-};
+// What she has: 1, the High Jump Boots, 2, the Space Jump, 4, the Morph Ball.
+void fill(CInventoryComponent& bag, uint32_t has) {
+    uint32_t bit = 1;
+    for (const char* const item : {"ITEM_HIGH_JUMP_BOOTS", "ITEM_SPACE_JUMP", "ITEM_MORPH_BALL"}) bag.set(StringId(item), (has & bit) != 0), bit <<= 1;
+}
 
 }  // namespace
 
@@ -209,7 +207,7 @@ int main() {
     std::unique_ptr<CEntity> entity;
     std::unique_ptr<Acting> acting;
     TestStick test_stick;
-    Bag bag;
+    CInventoryComponent bag;
     float scale_now = 1;
     g_drawer = static_cast<Drawer*>(std::calloc(1, sizeof(Drawer)));
     CCharacterMovement* movement = nullptr;
@@ -266,7 +264,7 @@ int main() {
                 its->take_settings(its_colliders.get(), false), moves->take_settings(its_movement.get(), false);
                 entity->add(std::move(its)), entity->add(std::move(moves));
                 colliders->start(), movement->start();
-                test_stick.now = {}, bag.has = 0;
+                test_stick.now = {}, fill(bag, 0);
                 if (made.player == 2) entity->ways[static_cast<size_t>(Way::kInput)] = &test_stick;
                 if (entity->way(Way::kMovement) != movement || entity->way(Way::kCollision) != colliders) return 1;
                 break;
@@ -293,7 +291,7 @@ int main() {
                 for (uint32_t left = step.a; left; left /= 4)
                     dynamic_cast<CSamusMovement&>(*movement).m_hears.m_messages.push_back({.action = PlayerAction::kJump, .event = static_cast<InputEvent>(left % 4), .value = 1});
                 break;
-            case 'I': bag.has = step.a, entity->ways[static_cast<size_t>(Way::kInventory)] = &bag; break;   // a: 1, the High Jump Boots, 2, the Space Jump, 4, the Morph Ball
+            case 'I': fill(bag, step.a), entity->ways[static_cast<size_t>(Way::kInventory)] = &bag; break;   // a: 1, the High Jump Boots, 2, the Space Jump, 4, the Morph Ball
             case 'b': colliders->begin_play(), movement->begin_play(); break;
             case 'o':
                 step.a ? colliders->turned_on() : colliders->turned_off();

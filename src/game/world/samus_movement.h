@@ -113,7 +113,7 @@ class CSamusMovement : public CPlayerMovement {
 
  private:
     void ask_by_input();                                             // @ 0x002C50B8
-    bool has(const StringId& item) const;                            // @ 0x00186F58
+    bool has(const StringId& item) const;                            // of her inventory, 0x00186F58
     void count_pushes_down(const StickNow& now);                     // the end of 0x002C50B8, from 0x002C5568
     void crouch_or_ball();                                           // @ 0x002C984C
     void stand_up();                                                 // or run, from crouching. @ 0x002C6C1C

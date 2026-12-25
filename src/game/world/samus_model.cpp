@@ -14,7 +14,7 @@
 #include "game/world/actor_class.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
-#include "game/world/player_items.h"
+#include "game/world/inventory_component.h"
 #include "game/world/texture_folders.h"
 
 namespace msr::game {
@@ -39,11 +39,11 @@ namespace {
 using Text = char[MemoryStream::kText + 1];
 
 // Of the player who plays, the first or the second. @ 0x0027109C
-const PlayerItems* items_of_player() {
+const CInventoryComponent* items_of_player() {
     const EntityLists& lists = game_entities();
     for (const EntityHandle* const one : {&lists.m_player, &lists.m_first_player, &lists.m_second_player})
         if (const CEntity* const entity = one->get())
-            if (const auto* const its = dynamic_cast<const PlayerItems*>(entity->way(Way::kInventory))) return its;
+            if (const auto* const its = dynamic_cast<const CInventoryComponent*>(entity->way(Way::kInventory))) return its;
     return nullptr;
 }
 
@@ -120,10 +120,9 @@ void CSamusModelUpdaterComponent::start() {
 void CSamusModelUpdaterComponent::choose_model() {
     static const StringId kGravity("ITEM_GRAVITY_SUIT"), kVaria("ITEM_VARIA_SUIT");
     if (m_follows_suit) {
-        const auto* its = dynamic_cast<const PlayerItems*>(entity->way(Way::kInventory));
+        const auto* its = dynamic_cast<const CInventoryComponent*>(entity->way(Way::kInventory));
         if (!its) its = items_of_player();
-        // FIX (A): without an inventory it is the first suit. The original's players have one, and without it nothing changes.
-        use_model(!its ? "Default" : its->amount(kGravity) > 0 ? "Gravity" : its->amount(kVaria) > 0 ? "Varia" : "Default");
+        if (its) use_model(its->amount(kGravity) > 0 ? "Gravity" : its->amount(kVaria) > 0 ? "Varia" : "Default");
     }
     update_gun_color();
 }

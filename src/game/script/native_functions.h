@@ -34,6 +34,13 @@ int set_scenario_blackboard_section(lua_State* L);   // @ 0x00244840
 int add_blackboard_package(lua_State* L);            // @ 0x0022EB64
 int set_default_blackboard_package(lua_State* L);    // @ 0x0023D844
 
+int item_amount(lua_State* L);                       // @ 0x0022B9D0
+int set_item_amount(lua_State* L);                   // @ 0x0022BD5C
+int has_item(lua_State* L);                          // @ 0x00222908
+int set_item(lua_State* L);                          // @ 0x00222A3C
+int reset_player_from_blackboard(lua_State* L);      // @ 0x00240168
+int player_section_name(lua_State* L);               // @ 0x002444B8
+
 int fade_out(lua_State* L);                    // @ 0x002227D0
 int fade_out_behind_menus(lua_State* L);       // @ 0x00224BD0
 int fade_in(lua_State* L);                     // @ 0x0022179C

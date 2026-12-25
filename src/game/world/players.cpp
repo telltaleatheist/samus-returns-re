@@ -7,6 +7,7 @@
 #include "game/file/pack_manager.h"
 #include "game/script/script_host.h"
 #include "game/world/actor_classes.h"
+#include "game/world/inventory_component.h"
 #include "game/world/level_loading_steps.h"
 
 namespace msr::game {
@@ -172,10 +173,12 @@ void let_play(EntityLists& lists, CEntity* next) {
 
 void reset_players(EntityLists& lists, Blackboard& kept) {
     CEntity *const first = lists.m_first_player.get(), *const playing = lists.m_player.get();
-    // Left out: what is in the inventory (0x00186FB8), and what a Gravity Suit there changes (0x0015CB78).
+    // Left out: what a Gravity Suit in the inventory changes (0x0015CB78, in what the game has at +0x100).
     for (CEntity* const one : {playing, first == playing ? lists.m_second_player.get() : first})
-        if (one)
+        if (one) {                           // @ 0x00175B9C
+            if (auto* const items = dynamic_cast<CInventoryComponent*>(one->way(Way::kInventory))) items->read_section();
             for (CComponent* const part : one->parts) part->player_is_reset(kept);
+        }
     script::call("guicallbacks.OnPlayerReinit");
 }
 

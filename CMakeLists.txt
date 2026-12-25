@@ -212,6 +212,7 @@ add_library(msr_game STATIC
   src/game/script/delayed_calls.cpp
   src/game/script/fade_calls.cpp
   src/game/script/game_functions.cpp
+  src/game/script/item_functions.cpp
   src/game/script/gui_functions.cpp
   src/game/script/natives.cpp
   src/game/script/natives_blackboards.cpp
@@ -243,6 +244,7 @@ add_library(msr_game STATIC
   src/game/world/action_tags.cpp
   src/game/world/animation_component.cpp
   src/game/world/callbacks_component.cpp
+  src/game/world/inventory_component.cpp
   src/game/world/actor_actions.cpp
   src/game/world/actor_class.cpp
   src/game/world/actor_class_parts.cpp

@@ -37,7 +37,7 @@
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/model_component.h"
-#include "game/world/player_items.h"
+#include "game/world/inventory_component.h"
 #include "game/world/samus_model.h"
 
 #include "printing_cartridge.h"
@@ -83,15 +83,10 @@ struct Sounds : CComponent, EntitySounds {
     void stop_later(uint32_t which, float fade_out, float seconds) override { std::printf("stops %u %08x %08x\n", which, bits(fade_out), bits(seconds)); }
 };
 
-struct Bag : PlayerItems {
-    float gravity = 0, varia = 0;
-    float amount(const StringId& item) const override { return item == StringId("ITEM_GRAVITY_SUIT") ? gravity : item == StringId("ITEM_VARIA_SUIT") ? varia : 0; }
-};
-
 struct There {
     ~There() { entity.parts.clear(), entity.actor_class = nullptr; }
     CCharClass kind;
-    Bag bag;
+    CInventoryComponent bag;
     Sounds sounds;
     CCallbacksComponent callbacks;
     CEntity entity;
@@ -273,7 +268,7 @@ int main() {
         } else if (what == "swap") {
             std::swap(there, other);
         } else if (what == "bag") {
-            there->bag.gravity = float(number()), there->bag.varia = float(number());
+            for (const char* const suit : {"ITEM_GRAVITY_SUIT", "ITEM_VARIA_SUIT"}) there->bag.set(StringId(suit), float(number()));
         } else if (what == "start") {
             part->start();
             std::puts("starts 1");

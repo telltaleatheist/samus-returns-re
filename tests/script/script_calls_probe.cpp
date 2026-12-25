@@ -1,7 +1,8 @@
-// Our script host (src/game/script) on the commands of tests/script/script_calls.py, which has the original's side.
+// Our script host (src/game/script) on the commands of tests/script/script_calls.py and script_items.py, which have the original's side.
 // stdin: a command to a line, its parts separated by tabs, texts in hex; stdout: what each says, then what it leaves.
 #include <bit>
 #include <cstdio>
+#include <cstring>
 #include <iostream>
 #include <map>
 #include <memory>
@@ -13,6 +14,7 @@
 #include "game/camera/camera_fx.h"
 #include "game/camera/camera_presets.h"
 #include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
 #include "game/graphics/frame_drawing.h"
 #include "game/lua/lua_state.h"
 #include "game/lua/script_garbage.h"
@@ -23,7 +25,10 @@
 #include "game/script/delayed_calls.h"
 #include "game/script/report.h"
 #include "game/script/script_host.h"
+#include "game/world/entity.h"
+#include "game/world/entity_lists.h"
 #include "game/world/husks.h"
+#include "game/world/inventory_component.h"
 
 using namespace msr;
 using namespace msr::script;
@@ -172,6 +177,72 @@ bool call_with(const char* name, const std::vector<ScriptValue>& v) {
     }
 }
 
+// What script_items.py does with what she has. False for something else.
+bool items_command(game::CInventoryComponent& has, const std::vector<std::string>& part) {
+    const std::string& what = part[0];
+    const char* const name = part.size() > 1 && what != "ask" && part[1] != "-" ? part[1].c_str() : "";
+    const auto amount = [&] { return std::bit_cast<float>(static_cast<uint32_t>(std::stoul(part[2], nullptr, 16))); };
+    if (what == "follow" || what == "setnamed") {
+        MemoryStream given;
+        given.write(name, static_cast<uint32_t>(std::strlen(name)) + 1);
+        if (what == "setnamed") {
+            const float value = amount();
+            const uint8_t tells = part[3] == "1";
+            given.write(&value, sizeof value), given.write(&tells, 1);
+        }
+        given.move_to(0);
+        game::call_function(has, StringId(what == "follow" ? "BindToGameBlackboard" : "SetItemAmount"), given);
+    } else if (what == "set") {
+        has.set(StringId(name), amount());
+    } else if (what == "add") {
+        has.add(StringId(name), amount());
+    } else if (what == "again") {
+        has.read_section();
+    } else if (what == "lock") {
+        game::g_game->m_board.lock(part[1] == "1");
+    } else if (what == "ask") {
+        const StringId item(part[2] == "-" ? "" : part[2].c_str());
+        uint32_t got = 0;
+        if (part[1] == "HasItem" || part[1] == "GetItemAmount") {
+            game::FunctionCall given;
+            given.function = StringId(part[1].c_str());
+            given.arguments.write(item.c_str(), static_cast<uint32_t>(std::strlen(item.c_str())) + 1);
+            std::printf("done %d\n", has.call(given));
+            given.arguments.move_to(0);
+            given.arguments.read(&got, part[1] == "HasItem" ? 1 : 4);
+        } else {
+            got = part[1] == "amount" ? bits(has.amount(item)) : part[1] == "whole" ? static_cast<uint32_t>(has.whole_amount(item)) : part[1] == "knows" ? has.knows(item) : has.has(item);
+        }
+        std::printf("%s %08x\n", part[1].c_str(), got);
+    } else if (what == "items") {
+        std::printf("has");
+        for (const auto* one = has.amounts().first(); one; one = one->next) std::printf(" %08x=%08x", one->key, bits(one->value));
+        std::printf("\n");
+        for (const char* const section_name : {"BAG", "OTHER"}) {
+            game::Blackboard& board = game::g_game->m_board;
+            if (!board.has_section(name_hash(section_name))) continue;
+            game::Section& section = board.section(name_hash(section_name));
+            std::printf("section %s %d", section_name, section.changed);
+            for (const NamedValues::Entry& each : section.values.entries()) {
+                std::printf(" %08x%c", each.id, each.kind);
+                float number = 0;
+                int32_t whole = 0;
+                bool yes = false;
+                String text;
+                if (section.values.get(each.id, &number)) std::printf("%08x", bits(number));
+                else if (section.values.get(each.id, &whole)) std::printf("%08x", static_cast<unsigned>(whole));
+                else if (section.values.get(each.id, &yes)) std::printf("%d", yes);
+                else if (section.values.get(each.id, &text))
+                    for (const char* at = text.c_str(); *at; ++at) std::printf("%02x", static_cast<unsigned>(static_cast<uint8_t>(*at)));
+            }
+            std::printf("\n");
+        }
+    } else {
+        return false;
+    }
+    return true;
+}
+
 }  // namespace
 
 int main() {
@@ -192,11 +263,17 @@ int main() {
     std::unique_ptr<game::MenuManager> menus;
     std::unique_ptr<game::GameObject> object;   // for slow motion's end
     std::map<std::string, std::unique_ptr<CTypedObject>> objects;
+    std::unique_ptr<game::CEntity> samus;       // of script_items.py, with what she has
+    std::unique_ptr<game::CInventoryComponent> has;
     const auto stop = [&] {
         delayed.reset();
         if (lua::g_state)
             lua_close(lua::g_state);
         lua::g_state = nullptr;
+    };
+    const auto forget_samus = [&] {             // the lists would delete her
+        if (samus) game::game_entities().m_stepped.forget(*samus);
+        samus.reset(), has.reset();
     };
     std::string line;
     while (std::getline(std::cin, line)) {
@@ -218,6 +295,7 @@ int main() {
         }
         if (what == "new") {
             stop();
+            forget_samus();
             objects.clear();
             cartridge.clear();
             properties.values.clear();
@@ -349,6 +427,16 @@ int main() {
             for (const auto& [one, object] : objects)
                 if (object.get() == made) name = one;
             std::printf("composed %s\n", name.c_str());
+        } else if (what == "inventory") {
+            samus = std::make_unique<game::CEntity>();
+            has = std::make_unique<game::CInventoryComponent>();
+            samus->name = StringId("samus");
+            samus->ways[static_cast<size_t>(game::Way::kInventory)] = has.get();
+            game::EntityLists& lists = game::game_entities();
+            lists.m_stepped.add(samus->name, samus.get());
+            lists.m_first_player = game::EntityHandle(samus.get());
+            if (part[1] == "1") lists.m_player = game::EntityHandle(samus.get());
+        } else if (has && items_command(*has, part)) {
         } else if (what == "destroy") {
             objects.erase(part[1]);
         } else {
@@ -360,6 +448,7 @@ int main() {
             std::printf(" %s:%d", script.name.c_str(), script.loads);
         std::printf("\n");
     }
+    forget_samus();
     stop();
     return 0;
 }

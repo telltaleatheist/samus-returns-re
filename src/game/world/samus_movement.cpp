@@ -18,7 +18,7 @@
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
 #include "game/world/level_shapes.h"
-#include "game/world/player_items.h"
+#include "game/world/inventory_component.h"
 
 namespace msr::game {
 
@@ -249,7 +249,7 @@ void CSamusMovement::crouch_or_ball() {
         return;
     }
     const auto to_ball = [this] {
-        const auto* const items = dynamic_cast<const PlayerItems*>(entity->way(Way::kInventory));
+        const auto* const items = dynamic_cast<const CInventoryComponent*>(entity->way(Way::kInventory));
         if (items && whole(items->amount(kBall)) >= whole(1.0f)) log_once("Samus would turn into the Morph Ball here, which isn't ported: she stays as she is");
     };
     const bool may_be_ball = !action_has(*entity, "Ignore Morphball");
@@ -289,8 +289,8 @@ void CSamusMovement::stand_up() {
 }
 
 bool CSamusMovement::has(const StringId& item) const {
-    const auto* const items = dynamic_cast<const PlayerItems*>(entity->way(Way::kInventory));
-    return items && static_cast<int32_t>(canonical(items->amount(item) + 0.5f)) != 0;
+    auto* const items = dynamic_cast<CInventoryComponent*>(entity->way(Way::kInventory));
+    return items && items->whole_amount(item) != 0;   // FIX (A): the original reads through null
 }
 
 // Left out: the Grapple Beam's jump, her states' (+0x754), what is seen and heard at a wall with oil (+0x3C4), her gun, which may keep her from a

@@ -71,6 +71,7 @@ void Blackboard::set_number(uint32_t id, const Name& name, V value) {
 void Blackboard::set(uint32_t id, const StringId& name, bool value) { set_number(id, name, value); }
 void Blackboard::set(uint32_t id, const StringId& name, int32_t value) { set_number(id, name, value); }
 void Blackboard::set(uint32_t id, uint32_t name, int32_t value) { set_number(id, name, value); }
+void Blackboard::set(uint32_t id, uint32_t name, float value) { set_number(id, name, value); }
 void Blackboard::set(uint32_t id, const StringId& name, float value) { set_number(id, name, value); }
 
 void Blackboard::set(uint32_t id, const StringId& name, const String& text) {
