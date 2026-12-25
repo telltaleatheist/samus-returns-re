@@ -13,6 +13,21 @@ T* find_part(const CDisplayObjectContainer& container, const StringId& name) {
     return child && is_a(*child, &T::s_class) ? static_cast<T*>(child) : nullptr;
 }
 
+// A part that a menu keeps, null once it is gone. In the original a counted pointer for each class (0x006A605C, 0x001BFBEC,
+// 0x006A60F8 and 0x0017CD88 make one).
+template <class T>
+class PartRef {
+ public:
+    PartRef& operator=(T* part) {
+        m_ref = part ? ObjectRef(part) : ObjectRef();
+        return *this;
+    }
+    T* get() const { return static_cast<T*>(static_cast<CDisplayObject*>(m_ref.get())); }
+
+ private:
+    ObjectRef m_ref;   // +0x00
+};
+
 // Sets up a widget that was just made, and has it drawn if it needs it. Inline in every function that makes one.
 void start_widget(CDisplayObject& widget, const StringId& name, NamedValues* values);
 

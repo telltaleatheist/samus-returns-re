@@ -3424,7 +3424,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B12E8	160	8			gui	likely	related code 0.89, strength 3.5: callers, neighbors			
 001B1388	352	16			gui	likely	related code 0.86, strength 5.2: neighbors, callers, shared data	src/game/menus/menu_text.cpp	label_steps	
 001B14E8	28	4			gui	likely	related code 1.00, strength 6.4: callers, neighbors			
-001B1504	40				gui	likely	related code 1.00, strength 3.4: callers, neighbors			
+001B1504	40				gui	likely	related code 1.00, strength 3.4: callers, neighbors	src/game/menus/sprite.cpp	menu_scripts_of_the_dump	
 001B152C	156	12		950	gui	high	class 0079C8BC: constructor	src/game/menus/sprite.h	sprite_new_001B152C	
 001B15C8	12	4	returns constant	820	gui	high	file 820: reads its variable 00797E50			
 001B15D4	192	8			gui	likely	related code 0.93, strength 2.7: callers, neighbors, callees			
@@ -15499,7 +15499,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004A80C8	4			953	gui	high	class 0079CA60: vtable			004A80CC
 004A80CC	4			943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.h	widget_set_up_0018CE4C	
 004A80D0	156	4		943	gui	high	file 943: between 004A80CC and 004A8194	src/game/menus/effects.cpp	effect_move_004A80D0	
-004A816C	40	4		943	gui	high	file 943: between 004A80CC and 004A8194			
+004A816C	40	4		943	gui	high	file 943: between 004A80CC and 004A8194	src/game/menus/display_object.cpp	menu_scripts_of_the_dump	
 004A8194	124			943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.cpp	widget_widget_at_004A8194	
 004A8210	28			943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.cpp	widget_take_place_in_order_004A8210	
 004A822C	4			943	gui	high	class 0079C40C: vtable	src/game/menus/display_object.h	menu_scripts	
@@ -15543,7 +15543,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004AC00C	600	20		818	gui	high	file 818: between 004ABDB8 and 004AC7A0			
 004AC264	4			818	gui	high	file 818: between 004ABDB8 and 004AC7A0			
 004AC268	56	4		818	gui	high	file 818: between 004ABDB8 and 004AC7A0			
-004AC2A0	136	4		818	gui	high	file 818: between 004ABDB8 and 004AC7A0			
+004AC2A0	136	4		818	gui	high	file 818: between 004ABDB8 and 004AC7A0	src/game/menus/main_menu.cpp		
 004AC328	1144	40		818	gui	high	file 818: between 004ABDB8 and 004AC7A0			
 004AC7A0	116			818	gui	high	class 00795B34: vtable			
 004AC814	116	8		818	gui	high	file 818: reads its variable 00795E78			
@@ -15605,8 +15605,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004C105C	104	44		818	gui	high	file 818: between 004C0F80 and 004C112C			
 004C10C4	104			818	gui	high	file 818: between 004C0F80 and 004C112C			
 004C112C	568	68		818	gui	high	file 818: reads its variable 00755AA8			
-004C1364	220	8		818	gui	high	file 818: between 004C112C and 004C201C			
-004C1440	244	8		818	gui	high	file 818: between 004C112C and 004C201C			
+004C1364	220	8		818	gui	high	file 818: between 004C112C and 004C201C	src/game/menus/main_menu.h	menu_scripts_of_the_dump	
+004C1440	244	8		818	gui	high	file 818: between 004C112C and 004C201C	src/game/menus/main_menu.h	menu_scripts_of_the_dump	
 004C1534	60			818	gui	high	file 818: between 004C112C and 004C201C			
 004C1570	464	48		818	gui	high	file 818: between 004C112C and 004C201C			
 004C1740	1156	56		818	gui	high	file 818: between 004C112C and 004C201C			
@@ -15623,7 +15623,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004C41B8	1308	72		818	gui	high	file 818: reads its variable 00755A54			
 004C46D4	1996	72		818	gui	high	file 818: reads its variable 00755A64			
 004C4EA0	668	32		818	gui	high	file 818: between 004C46D4 and 004C513C			
-004C513C	264	24		818	gui	high	file 818: reads its variable 00795F04			
+004C513C	264	24		818	gui	high	file 818: reads its variable 00795F04	src/game/menus/main_menu_parts.cpp	menu_scripts_of_the_dump	
 004C5244	72	12		818	gui	high	file 818: between 004C513C and 004C5374			
 004C528C	232	8		818	gui	high	file 818: between 004C513C and 004C5374			
 004C5374	196	12		818	gui	high	file 818: reads its variable 00796CD8			
@@ -15651,9 +15651,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004C835C	88			818	gui	high	file 818: between 004C82E0 and 004C86B0			
 004C83B4	88			818	gui	high	file 818: between 004C82E0 and 004C86B0			
 004C840C	164	8		818	gui	high	file 818: between 004C82E0 and 004C86B0			
-004C84B0	168	8		818	gui	high	file 818: between 004C82E0 and 004C86B0			
-004C8558	168	12		818	gui	high	file 818: between 004C82E0 and 004C86B0			
-004C8600	176			818	gui	high	file 818: between 004C82E0 and 004C86B0			
+004C84B0	168	8		818	gui	high	file 818: between 004C82E0 and 004C86B0	src/game/menus/main_menu.h	menu_scripts_of_the_dump	
+004C8558	168	12		818	gui	high	file 818: between 004C82E0 and 004C86B0	src/game/menus/main_menu.h	menu_scripts_of_the_dump	
+004C8600	176			818	gui	high	file 818: between 004C82E0 and 004C86B0	src/game/menus/main_menu.h	menu_scripts_of_the_dump	
 004C86B0	132	20		818	gui	high	file 818: reads its variable 00755A38			
 004C8734	20			818	gui	high	file 818: between 004C86B0 and 004C8994			
 004C8748	584	24		818	gui	high	file 818: between 004C86B0 and 004C8994			

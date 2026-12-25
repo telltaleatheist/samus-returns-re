@@ -26,6 +26,7 @@
 #include "game/menus/menu_parts.h"
 #include "game/menus/menu_text.h"
 #include "game/menus/sprite.h"
+#include "game/menus/touch_shape.h"
 #include "game/menus/widget_requests.h"
 #include "game/reflection/class_table.h"
 #include "game/script/report.h"
@@ -36,11 +37,7 @@
 using namespace msr;
 using namespace msr::game;
 
-// The one thing it does here, as on the other side: it gives the menu a widget in place of the one its script makes.
 namespace msr::game {
-CDisplayObject* composition;
-void begin_main_menu(CLowerScreenMenu& menu) { menu.m_composition = ObjectRef(composition); }
-
 // Notes the events that a traced container gets, and does something once when it gets one in a phase: see send() in menu_scripts.py.
 struct Act {
     std::string what;
@@ -138,16 +135,52 @@ void show_tree(const CDisplayObject& w, int depth) {
 
 const char* called(const CDisplayObject* widget) { return widget ? widget->m_name.c_str() : "none"; }
 
-// Values as id, kind and bits, all in one text.
-void read_values(const std::string& text, NamedValues& values) {
-    std::istringstream words(text);
-    unsigned id, bits;
-    char kind;
-    while (words >> std::hex >> id >> kind >> bits) {
-        if (kind == 'f') values.set(id, std::bit_cast<float>(bits));
-        if (kind == 'i') values.set(id, static_cast<int32_t>(bits));
-        if (kind == 'b') values.set(id, bits != 0);
+void show(const Color& color) {
+    for (const float x : {color.r, color.g, color.b, color.a}) show(x);
+}
+
+template <class T>
+void show_part(const PartRef<T>& part) { std::printf("part %s\n", called(part.get())); }
+template <class T, size_t n>
+void show_part(const std::array<PartRef<T>, n>& parts) {
+    for (const auto& part : parts) show_part(part);
+}
+
+void show_parts(const CLowerScreenMenu& m) {
+    const auto show_all = [](const auto&... part) { (show_part(part), ...); };
+    show_all(m.m_composition, m.m_top, m.m_top_info, m.m_top_title, m.m_top_left, m.m_top_right, m.m_top_ornament_left, m.m_top_ornament_right,
+             m.m_amiibo_title, m.m_bottom, m.m_button_ornament, m.m_info_big, m.m_bottom_ornament_left, m.m_bottom_ornament_right,
+             m.m_description_ornaments, m.m_middle, m.m_info, m.m_label, m.m_slot_label, m.m_buttons, m.m_highlight_top, m.m_highlight_bottom, m.m_slot,
+             m.m_slot_number, m.m_slot_energy, m.m_slot_tanks, m.m_slot_reserve_energy, m.m_slot_reserve_special, m.m_slot_reserve_missiles, m.m_slot_icon,
+             m.m_slot_metroids, m.m_slot_difficulty, m.m_slot_completion, m.m_slot_time, m.m_slot_new_game, m.m_slot_federation, m.m_slot_weave,
+             m.m_huge_middle, m.m_huge_bottom, m.m_controls, m.m_fade, m.m_samus_icon, m.m_circle, m.m_background_logo, m.m_intro, m.m_intro_text,
+             m.m_text_indicator, m.m_intro_indicator, m.m_logo, m.m_logo_flare, m.m_logo_copyright, m.m_gallery, m.m_pop_up, m.m_pop_up_message,
+             m.m_amiibo_reader);
+    for (const MenuButton* const b : {&m.m_help_left, &m.m_help_right, &m.m_back, &m.m_accept, &m.m_copy, &m.m_erase, &m.m_up, &m.m_down, &m.m_gallery_left,
+                                      &m.m_gallery_right, &m.m_pop_up_accept}) {
+        std::printf("button %x %s %s %s", b->m0C | b->m0D << 8, called(b->m_base), called(b->m_icon), called(b->m_icon_b));
+        show(b->m10);
+        for (const Color& color : b->m14) show(color);
+        for (const Color* const three : {b->m_colors.m_first, b->m_colors.m_second, b->m_colors.m_third})
+            for (int i = 0; i < 3; ++i) show(three[i]);
+        std::printf("\n");
+        std::printf("shape");
+        if (!b->m_base->m_touch_shape) std::printf(" none");
+        else
+            for (const Vector3& corner : b->m_base->m_touch_shape->m_points)
+                for (const float x : {corner.x, corner.y, corner.z}) show(x);
+        std::printf("\n");
     }
+    for (const BigMenuButton& b : m.m_big_buttons) {
+        std::printf("big %d %s %s %s", b.m_badge_is_on, called(b.m_base), called(b.m_badge), called(b.m_label));
+        for (const float x : {b.m0C.x, b.m0C.y, b.m14}) show(x);
+        for (const Color& color : b.m18) show(color);
+        for (int i = 0; i < 10; ++i) show(b.m_colors[i]);
+        std::printf(" %s %s\n", b.m_selected_picture, b.m_normal_picture);
+    }
+    std::printf("focus list");
+    for (const FocusNode* node = g_menus->m_focus_list.m_first; node; node = node->m_next) std::printf(" %s", called(node->m_widget));
+    std::printf("\n");
 }
 
 }  // namespace
@@ -218,10 +251,7 @@ int main() {
             std::printf("find %s %s %s\n", called(find_part<CDisplayObject>(root, name)), called(find_part<CSprite>(root, name)),
                         called(find_part<CDisplayObjectContainer>(root, name)));
         } else if (what == "main") {
-            NamedValues values;
-            read_values(part[4], values);
-            game::composition = g_menus->m_root->child(StringId(part[2].c_str()));
-            make_main_menu(main_menu, String(part[1].c_str()), StringId(part[3].c_str()), values);
+            make_main_menu(main_menu, String(part[1].c_str()));
             const auto* const menu = static_cast<CLowerScreenMenu*>(main_menu.get());
             std::printf("main %d %d\n", menu->m_came_from, g_menus->m_focus.get() != nullptr);
         } else if (what == "traced") {
@@ -279,6 +309,8 @@ int main() {
                     game::acts[{name, phase}] = {act, does >> other ? g_menus->m_root->find(String(other.c_str())) : nullptr};
             }
             if (what == "send") send_event(*g_menus->m_root->find(String(part[1].c_str())), EventKind(std::stoi(part[2])));
+        } else if (what == "parts") {
+            show_parts(*static_cast<const CLowerScreenMenu*>(main_menu.get()));
         } else if (what == "event") {
             const bool left = part[1] == "left";
             WidgetEvent event{ObjectRef(), left ? EventKind::kLeft : EventKind::kEntered, nullptr, false, EventPhase(std::stoi(part[2]))};

@@ -143,6 +143,11 @@ void CDisplayObject::on_left(const WidgetEvent& event) {
 
 // Two quirks: a parent's scale moves the box but doesn't make it larger, and the box doesn't turn with the widget (the
 // original turns the point back by the widget's angle, 0x004A6414, and then compares the one it had before).
+bool CDisplayObject::set_touch_shape(uint32_t name) {
+    m_touch_shape = touch_shape(name);
+    return m_touch_shape != nullptr;
+}
+
 bool CDisplayObject::holds(const Vector2& point) {
     const Vector2 origin = on_stage().origin_in({1, 1});
     const Vector2 at{canonical(point.x - origin.x), canonical(point.y - origin.y)};

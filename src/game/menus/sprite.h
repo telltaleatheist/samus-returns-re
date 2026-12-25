@@ -77,6 +77,7 @@ class CSprite : public CDisplayObject {
     void set_smooth(bool smooth);                        // @ 0x00506468
     void set_shown_to(int32_t shown_to);                 // @ 0x00506540
     void set_per_eye(bool per_eye);                      // @ 0x005065DC
+    void set_blending(Blending blending);                // @ 0x001B1504
     void set_second_color(bool used);                    // @ 0x0050660C
 
     PictureObject* m_drawn = nullptr;          // +0xF4, in its stage's layer; none while it isn't shown

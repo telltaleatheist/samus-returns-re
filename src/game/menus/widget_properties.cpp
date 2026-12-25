@@ -103,7 +103,7 @@ bool CDisplayObject::set_property(uint32_t name, const String& value) {
             return true;
         case "State"_name: set_state(value, false, false); return true;
         case "ClickableAreaShapeID"_name:   // an empty name leaves the shape there is
-            if (*value.c_str()) m_touch_shape = touch_shape(name_hash(value.c_str()));
+            if (*value.c_str()) set_touch_shape(name_hash(value.c_str()));
             return true;
         default: return false;
     }

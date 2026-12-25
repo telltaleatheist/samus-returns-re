@@ -12,6 +12,8 @@ import struct
 import subprocess
 import sys
 
+from unicorn import arm_const as arm
+
 import script_calls as sc
 from script_calls import CALLED, SCRATCH, STATE, allocate, arg, call, out, put, signed, slot, string_of, text_at, text_in, uc, word
 
@@ -39,26 +41,34 @@ def names_font():
 
 OUTSIDE = {**dict.fromkeys((0x175A28, 0x175B10, 0x150770, 0x15548C, 0x158FFC, 0x19B120), lambda: 0),   # layers and cameras
            0x122150: lambda: 0, 0x17AC0C: pass_size, 0x44C3A8: names_font, 0x44C79C: lambda: 0,
-           0x4AC2A0: lambda: 0, 0x4B2FA0: lambda: 0}   # the main menu's pictures and parts, not ported
+           0x4AC2A0: lambda: 0, 0x4A92A0: lambda: 0}   # the main menu's textures, and what it does once it is made: not ported
 for address, does in OUTSIDE.items():
     CALLED[address] = does
     uc.hook_add(sc.UC_HOOK_CODE, sc.at_call, begin=address, end=address)
 
 
-def begin():
-    """In place of what the main menu does at its start: gives it a widget as if its script had made it."""
-    if not word(first + 4):
-        link = allocate(12)
-        put(link, 0x6E6DC4, 1, first)   # the widget itself counts as one
-        put(first + 4, link)
-    link = word(first + 4)
-    put(link + 4, word(link + 4) + 1)
-    put(arg(0) + 0x15C, link)
-    return 0
+def leave_out(start, end, does):
+    """Goes on at `end` once it comes to `start`: what is between isn't ported."""
+    def skip(*_):
+        does()
+        uc.reg_write(sc.PC, end)
+    uc.hook_add(sc.UC_HOOK_CODE, skip, begin=start, end=start)
 
 
-CALLED[0x4A92A0] = begin
-uc.hook_add(sc.UC_HOOK_CODE, sc.at_call, begin=0x4A92A0, end=0x4A92A0)
+def as_before_the_gallery():
+    uc.reg_write(arm.UC_ARM_REG_R10, word(word(uc.reg_read(arm.UC_ARM_REG_R4) + 0x15C) + 8))   # the menu's screen
+    uc.reg_write(arm.UC_ARM_REG_R6, uc.reg_read(sc.SP) + 0x23C)
+
+
+def as_before_the_arrows():
+    uc.reg_write(arm.UC_ARM_REG_R8, 0)
+    uc.reg_write(arm.UC_ARM_REG_R6, uc.reg_read(sc.SP) + 0x224)
+
+
+# Of 0x4B2FA0, which makes the main menu's parts: the upper screen, the gallery's labels, the files and the lists at its end.
+leave_out(0x4B8934, 0x4BA770, as_before_the_gallery)
+leave_out(0x4BA7C8, 0x4BABB4, as_before_the_arrows)
+leave_out(0x4BB0BC, 0x4BF34C, lambda: None)
 
 
 TOUCH = allocate(0x20)
@@ -126,14 +136,43 @@ def find(name):
     out.append(f"find {' '.join(map(name_of, of))}\n")
 
 
-def main_menu(previous, composition):
-    """Gives the menu's name and values, which are the game's own content and so not written here, for ours to use."""
-    global first
-    first = call(0x4F1108, root(), name_id(composition))
+def main_menu(previous):
     call(0x2AE68C, MODE, string_of(previous))
     menu = word(word(MODE + 0x5C) + 8)
     out.append(f"main {signed(word(menu + 0x134))} {int(bool(word(word(MENUS) + 0x270)))}\n")
-    return content
+
+
+# Where the main menu keeps its parts, in the order of our class; its buttons, of which 0xD78 on are the gallery's and the message's.
+PARTS = (*range(0x15C, 0x174, 4), 0x2A4, 0x2A8, 0x2AC, 0x2B0, 0x3E4, 0x3E8, *range(0x51C, 0x52C, 4), *range(0x65C, 0x670, 4), *range(0x820, 0x8B4, 4),
+         *range(0xD60, 0xD70, 4), 0xEA8, 0xEAC, 0xF48)
+BUTTONS, BIG_BUTTONS = (0x174, 0x20C, 0x2B4, 0x34C, 0x3EC, 0x484, 0x52C, 0x5C4, 0xD78, 0xE10, 0xEB0), range(0x670, 0x820, 0x6C)
+
+
+def parts():
+    menu = word(word(MODE + 0x5C) + 8)
+
+    def words(at, count):
+        return " ".join(f"{word(at + 4 * i):08x}" for i in range(count))
+
+    def button(at, size, colors):
+        return f"{' '.join(name_of(word(at + 4 * i)) for i in range(3))} {words(*size)}" + "".join(f" {words(word(at + o), 4)}" for o in colors)
+
+    for o in PARTS:
+        out.append(f"part {name_of(word(word(menu + o) + 8) if word(menu + o) else 0)}\n")
+    for o in BUTTONS:
+        at = menu + o
+        out.append(f"button {word(at + 12) & 0xFFFF:x} {button(at, (at + 0x10, 25), range(0x74, 0x98, 4))}\n")
+        shape = word(word(at) + 0xE4)   # its corners, each three numbers
+        out.append(f"shape {words(word(shape), 3 * word(shape + 4)) if shape else 'none'}\n")
+    for o in BIG_BUTTONS:
+        at = menu + o
+        out.append(f"big {uc.mem_read(at + 0x68, 1)[0]} {button(at, (at + 0xC, 11), range(0x38, 0x60, 4))} "
+                   f"{text_at(word(word(at + 0x60)))} {text_at(word(word(at + 0x64)))}\n")
+    node, names = word(word(MENUS) + 0x230 + 8), []
+    while node:
+        names.append(name_of(word(node)))
+        node = word(node + 4)
+    out.append(f"focus list {' '.join(names)}\n")
 
 
 def event(what, phase):
@@ -299,7 +338,7 @@ def tree(at=None, depth=0):
     elif kind == "CText":
         said += f" {swapped(wide(at + 0x128))} '{text_at(word(at + 0x108))}' {word(at + 0x120)}"
     out.append(said + "\n")
-    if kind == "CDisplayObjectContainer":
+    if kind in ("CDisplayObjectContainer", "CLowerScreenMenu"):
         node = word(at + 0xF4 + 8)
         while node:
             tree(word(node), depth + 1)
@@ -307,7 +346,7 @@ def tree(at=None, depth=0):
 
 
 COMMANDS = {"new": sc.new, "file": sc.file, "run": sc.run, "start": start, "delete": delete, "language": language, "tree": tree, "sprite": sprite,
-            "container": container, "find": find, "main": main_menu, "event": event, "traced": add_traced, "send": send,
+            "container": container, "find": find, "main": main_menu, "parts": parts, "event": event, "traced": add_traced, "send": send,
             "focusable": focusable, "focus": focus, "directional": directional, "pad": pad, "answers": answers,
             "touchable": touchable, "touch": touch}
 
@@ -390,15 +429,6 @@ def made_up():
     for name in ("Holder", "Nobody", "Made"):
         yield "find", name
     yield ("tree",)
-    for previous, composition in ("", "Made"), ("INGAME", "Again"):   # the second menu in place of the first, whose widgets go
-        yield "sprite", composition, "face"
-        yield "file", "t.lc", f"GUI.SetProperties('{composition}', {{Enabled = false, Focusable = true, FocusIdx = 5}})".encode()
-        yield "run", "t.lua"
-        yield "main", previous, composition
-        for what, phase in ("entered", 1), ("entered", 2), ("left", 1), ("left", 2):
-            yield "event", what, phase
-            yield ("tree",)
-
     for name, parent in ("A", ""), ("B", "A"), ("C", "A.B"), ("D", ""), ("E", "D"):
         yield "traced", name, parent
     for command in (("A.B.C", 5), ("A", 5), ("A.B.C", 5, "A 1 stop"), ("A.B.C", 5, "C 2 stop"), ("A.B.C", 5, "B 4 stop"),
@@ -545,6 +575,15 @@ def of_the_dump():
     for button in 0x80, 0x40, 2, 1:
         yield "pad", 1.0, 0.03125, f"{button} 1 1.0 3"
     yield ("tree",)
+    yield "delete", "MainMenu"
+    for previous in "", "INGAME":   # the second menu in place of the first, whose widgets go
+        yield "main", previous
+        yield ("parts",)
+        yield ("tree",)
+        for what, phase in ("entered", 1), ("left", 1), ("left", 2), ("entered", 2):
+            yield "event", what, phase
+            yield ("tree",)
+        yield ("parts",)
 
 
 def main():

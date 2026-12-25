@@ -110,6 +110,7 @@ class CDisplayObject : public CTypedObject {
     void set_scale(const Vector2& scale);                                  // @ 0x001AFC74
     void set_color(const Color& color);                                    // @ 0x001CA2E8
     void set_stage(int32_t stage);                                         // @ 0x004A609C
+    bool set_touch_shape(uint32_t name);                                   // whether there is one of that name. @ 0x004A816C
     void set_focusable(bool focusable);                                    // @ 0x001AF9FC
     void set_focus_number(int32_t number);                                 // @ 0x004A6070
 

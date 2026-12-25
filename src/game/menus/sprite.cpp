@@ -272,9 +272,7 @@ bool CSprite::set_property(uint32_t name, const String& value) {
         case "Image"_name: set_texture(value); return true;
         case "BlendMode"_name: {
             const std::optional<int32_t> blending = number_of(value, kBlendings);
-            if (!blending || m_blending == static_cast<Blending>(*blending)) return true;
-            m_blending = static_cast<Blending>(*blending);
-            if (m_drawn) items::set_blending(*m_drawn, *blending);
+            if (blending) set_blending(static_cast<Blending>(*blending));
             return true;
         }
         case "USelMode"_name: return put(m_fit_across);
@@ -325,6 +323,12 @@ void CSprite::set_per_eye(bool per_eye) {
     if (m_per_eye == per_eye) return;
     m_per_eye = per_eye;
     if (m_drawn) items::set_per_eye(*m_drawn, per_eye);
+}
+
+void CSprite::set_blending(Blending blending) {
+    if (m_blending == blending) return;
+    m_blending = blending;
+    if (m_drawn) items::set_blending(*m_drawn, static_cast<int32_t>(blending));
 }
 
 void CSprite::set_second_color(bool used) {

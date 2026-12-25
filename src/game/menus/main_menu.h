@@ -1,12 +1,54 @@
 // The main menu: the title, the files, the options and the gallery. docs/menus.md, "How the main menu is made".
 #pragma once
+#include <array>
+
 #include "game/menus/display_container.h"
+#include "game/menus/menu_parts.h"
+
+namespace msr::resource {
+class Resource;
+}
 
 namespace msr::game {
 
-// The widget everything else of it is in. vtable 0x006E5248. on_start (0x004B2FA0), which makes the parts, the step (0x004E3B60)
-// and what answers buttons and touches aren't ported. The constructor (0x004E437C) sets the members to nothing; those that no
-// ported code uses aren't here yet, nor are the three pictures it loads and the destructor lets go.
+class CLabel;
+class CSprite;
+
+struct ButtonColors {
+    const Color* m_first = nullptr;    // +0x00, each three colors; the original has a pointer for each color
+    const Color* m_second = nullptr;   // +0x0C
+    const Color* m_third = nullptr;    // +0x18
+};
+
+// A button of the script's widgets: what is chosen or touched, and one or two pictures on it. The widgets are the menu's, as
+// are those of a BigMenuButton. The original's constructor and copy: 0x004C1440, 0x004C1364
+struct MenuButton {
+    CDisplayObject* m_base = nullptr;     // +0x00
+    CDisplayObject* m_icon = nullptr;     // +0x04
+    CDisplayObject* m_icon_b = nullptr;   // +0x08
+    bool m0C = false;                     // +0x0C
+    bool m0D = false;                     // +0x0D
+    float m10 = -1;                       // +0x10
+    Color m14[6];                         // +0x14
+    ButtonColors m_colors;                // +0x74
+};
+
+// One of the four large ones, with a text and a mark for what is new. 0x004C8558, 0x004C84B0, 0x004C8600
+struct BigMenuButton {
+    CSprite* m_base = nullptr;            // +0x00
+    CSprite* m_badge = nullptr;           // +0x04
+    CLabel* m_label = nullptr;            // +0x08
+    Vector2 m0C{0, 0};                    // +0x0C
+    float m14 = -1;                       // +0x14
+    Color m18[2];                         // +0x18
+    const Color* m_colors = nullptr;      // +0x38, ten; the original has a pointer for each
+    const char* m_selected_picture = "Button_Selected";   // +0x60, @ 0x00795E14
+    const char* m_normal_picture = "Button_Normal";       // +0x64, @ 0x00795E28
+    bool m_badge_is_on = false;           // +0x68
+};
+
+// The widget everything else of it is in. vtable 0x006E5248. The step (0x004E3B60) and what answers buttons and touches aren't
+// ported. The constructor (0x004E437C) sets the members to nothing; those that no ported code uses aren't here yet.
 class CLowerScreenMenu : public CDisplayObjectContainer {
  public:
     static constexpr uint32_t k3dsSize = 0x1314;
@@ -14,19 +56,98 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     static void declare(Declare<CLowerScreenMenu>& d);
     const CClass* get_class() const override { return &s_class; }
 
-    CLowerScreenMenu() = default;
+    CLowerScreenMenu();                                   // @ 0x004E437C
     ~CLowerScreenMenu() override;                         // @ 0x004E49FC
+    void on_start() override;                             // @ 0x004B2FA0, in main_menu_parts.cpp
     void on_entered(const WidgetEvent& event) override;   // @ 0x004E4194, switches its script's widget on
     void on_left(const WidgetEvent& event) override;      // @ 0x004A947C, and off
 
     static constexpr int32_t kFromAMode = -1, kFromNone = -2;
     int32_t m_came_from = 0;      // +0x134, one of the two above; not set by the constructor
-    ObjectRef m_composition;      // +0x15C, the widget its script makes. Not its child: it deletes it by hand
+    PartRef<CDisplayObjectContainer> m_composition;            // +0x15C, the widget its script makes, with all the parts
+    PartRef<CDisplayObjectContainer> m_top;                    // +0x160
+    PartRef<CDisplayObjectContainer> m_top_info;               // +0x164
+    PartRef<CLabel> m_top_title;                               // +0x168
+    PartRef<CDisplayObjectContainer> m_top_left;               // +0x16C
+    PartRef<CDisplayObjectContainer> m_top_right;              // +0x170
+    MenuButton m_help_left;                                    // +0x174
+    MenuButton m_help_right;                                   // +0x20C
+    PartRef<CDisplayObject> m_top_ornament_left;               // +0x2A4
+    PartRef<CDisplayObject> m_top_ornament_right;              // +0x2A8
+    PartRef<CSprite> m_amiibo_title;                           // +0x2AC
+    PartRef<CDisplayObjectContainer> m_bottom;                 // +0x2B0
+    MenuButton m_back;                                         // +0x2B4
+    MenuButton m_accept;                                       // +0x34C
+    PartRef<CSprite> m_button_ornament;                        // +0x3E4
+    PartRef<CLabel> m_info_big;                                // +0x3E8
+    MenuButton m_copy;                                         // +0x3EC
+    MenuButton m_erase;                                        // +0x484
+    PartRef<CDisplayObject> m_bottom_ornament_left;            // +0x51C
+    PartRef<CDisplayObject> m_bottom_ornament_right;           // +0x520
+    std::array<PartRef<CDisplayObject>, 2> m_description_ornaments;   // +0x524
+    MenuButton m_up;                                           // +0x52C
+    MenuButton m_down;                                         // +0x5C4
+    PartRef<CDisplayObjectContainer> m_middle;                 // +0x65C
+    PartRef<CLabel> m_info;                                    // +0x660
+    PartRef<CLabel> m_label;                                   // +0x664
+    PartRef<CLabel> m_slot_label;                              // +0x668
+    PartRef<CDisplayObjectContainer> m_buttons;                // +0x66C
+    std::array<BigMenuButton, 4> m_big_buttons;                // +0x670
+    PartRef<CSprite> m_highlight_top;                          // +0x820
+    PartRef<CSprite> m_highlight_bottom;                       // +0x824
+    PartRef<CDisplayObjectContainer> m_slot;                   // +0x828, a file's large button, in its three parts
+    PartRef<CLabel> m_slot_number;                             // +0x82C
+    PartRef<CLabel> m_slot_energy;                             // +0x830
+    std::array<PartRef<CSprite>, 10> m_slot_tanks;             // +0x834
+    PartRef<CSprite> m_slot_reserve_energy;                    // +0x85C
+    PartRef<CSprite> m_slot_reserve_special;                   // +0x860
+    PartRef<CSprite> m_slot_reserve_missiles;                  // +0x864
+    PartRef<CSprite> m_slot_icon;                              // +0x868
+    PartRef<CLabel> m_slot_metroids;                           // +0x86C
+    PartRef<CLabel> m_slot_difficulty;                         // +0x870
+    PartRef<CLabel> m_slot_completion;                         // +0x874
+    PartRef<CLabel> m_slot_time;                               // +0x878
+    PartRef<CLabel> m_slot_new_game;                           // +0x87C
+    PartRef<CSprite> m_slot_federation;                        // +0x880
+    PartRef<CSprite> m_slot_weave;                             // +0x884
+    PartRef<CSprite> m_huge_middle;                            // +0x888
+    PartRef<CSprite> m_huge_bottom;                            // +0x88C
+    PartRef<CDisplayObjectContainer> m_controls;               // +0x890
+    PartRef<CSprite> m_fade;                                   // +0x894
+    PartRef<CSprite> m_samus_icon;                             // +0x898
+    PartRef<CDisplayObject> m_circle;                          // +0x89C
+    PartRef<CDisplayObject> m_background_logo;                 // +0x8A0
+    PartRef<CDisplayObjectContainer> m_intro;                  // +0x8A4
+    PartRef<CLabel> m_intro_text;                              // +0x8A8
+    PartRef<CDisplayObject> m_text_indicator;                  // +0x8AC
+    PartRef<CDisplayObject> m_intro_indicator;                 // +0x8B0
+    PartRef<CSprite> m_logo;                                   // +0xD60, the start's three pictures on the upper screen
+    PartRef<CSprite> m_logo_flare;                             // +0xD64
+    PartRef<CSprite> m_logo_copyright;                         // +0xD68
+    PartRef<CDisplayObjectContainer> m_gallery;                // +0xD6C
+    MenuButton m_gallery_left;                                 // +0xD78
+    MenuButton m_gallery_right;                                // +0xE10
+    PartRef<CDisplayObjectContainer> m_pop_up;                 // +0xEA8
+    PartRef<CLabel> m_pop_up_message;                          // +0xEAC
+    MenuButton m_pop_up_accept;                                // +0xEB0
+    PartRef<CDisplayObject> m_amiibo_reader;                   // +0xF48
+    std::array<resource::Resource*, 3> m_textures{};           // +0x1300, held while the menu is there
+
+ private:
+    // The parts of on_start, by the places on the screen.
+    void make_screen();
+    void find_pop_up();
+    void find_top();
+    void find_bottom();
+    void find_middle();
+    void find_slot_on_top();
+    void find_background();
+    void find_gallery_arrows();
 };
 
 // Makes the main menu under the menus' root and keeps it in `menu`, in place of the one that is there. `previous`: the mode
-// the game was in, empty at the start. The name and the values are the game's own content. @ 0x002AE68C
-void make_main_menu(ObjectRef& menu, const String& previous, const StringId& name, NamedValues& values);
+// the game was in, empty at the start. @ 0x002AE68C
+void make_main_menu(ObjectRef& menu, const String& previous);
 // Deletes it and forgets its scripts. @ 0x002AEE3C
 void take_away_main_menu(ObjectRef& menu);
 
