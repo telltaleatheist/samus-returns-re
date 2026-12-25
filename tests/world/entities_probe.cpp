@@ -671,6 +671,13 @@ int main() {
             const bool done = scenario->turn_group(StringId(name.c_str()), more == "1");
             std::printf("done %d\n", done);
             show(lists);
+        } else if (what == "turn_but") {
+            std::string staying;
+            int spawns = 0;
+            words >> more >> staying >> spawns;
+            const bool done = scenario->turn_group(StringId(name.c_str()), more == "1", StringId(staying.c_str()), spawns);
+            std::printf("done %d\n", done);
+            show(lists);
         } else if (what == "step") {       // with the camera, in the main menu, in a cutscene; the seconds and the time
             static bool cutscene;
             const Vector3 numbers = read_vector(words);

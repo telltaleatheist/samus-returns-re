@@ -1,8 +1,10 @@
 // The game itself, without a window, in the first level with the player: the loading puts Samus at the start point on the ship and into the sub-area there.
 // She stands with her model and its action "relax", the camera follows her by itself. She jumps when the button's messages reach her input part and lands again, runs down from the ship to the right while the test pushes the stick, stands again and gets another suit by the scripts' functions. She starts with what the game's own script gives a new game. Then the stick is pushed down and up: she crouches and stands up.
 // Last the stick goes through her input part: she aims up, on a slant up and down as she runs, and down in a jump, and the camera looks there. With L held she aims freely.
+// Then she runs on to the right, jumping where she can't go on, into the next sub-area.
 // It prints what is so on the way.
-// With MSR_PICTURES, a folder, pictures of it are saved there (samus_210 to samus_240 are the jump, samus_353 on crouching and standing up, samus_405 on aiming), which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
+// With MSR_PICTURES, a folder, pictures of it are saved there (samus_210 to samus_240 are the jump, samus_353 on crouching and standing up, samus_405 on aiming, samus_760 to samus_815 the way into the next sub-area), which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -16,6 +18,7 @@
 #include "app/run_game.h"
 #include "game/camera/camera_component.h"
 #include "game/camera/metroid_camera.h"
+#include "game/collision/collider.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/file/pack_manager.h"
@@ -51,7 +54,8 @@ namespace {
 
 constexpr uint32_t kAsk = 60, kPut = 200, kJump = 210, kHeldFor = 8, kPush = 260, kLetGo = 290, kStands = 330, kEnd = 350, kDown = 352, kUp = 376, kStood = 400,
                    kAimsUp = 404, kAimsSlantUp = 430, kAimsSlantDown = 450, kAimsNowhere = 470, kAimsDown = 500, kAimed = 540,
-                   kFreely = 545, kFreeSlant = 565, kFreeEnds = 585, kFreed = 605, kFrames = 607;
+                   kFreely = 545, kFreeSlant = 565, kFreeEnds = 585, kFreed = 605,
+                   kRuns = 610, kArrived = 815, kFrames = 817;
 constexpr int kAcross = gfx::SettingsRenderer::kAcross, kLength = gfx::SettingsRenderer::kTopLength;
 const char* const pictures = std::getenv("MSR_PICTURES");
 int right = 0, wrong = 0;
@@ -234,6 +238,46 @@ void at_step(uint32_t frame) {
         if (frame == kFreeEnds - 1) check(near(45) && at.x == stood, "and on a slant, and stands still");
         if (frame == kFreed) check(aim->m_state == AimState::kUsual && actions_of(*samus) == "relaxshot relaxshot", "and holds the gun up when she lets go of L");
     }
+    if (frame >= kRuns) {
+        auto* const input = dynamic_cast<CInputComponent*>(samus->way(Way::kInput));
+        if (!input) return check(false, "Samus has an input part");
+        input->m_listener.take({kInputStickX, InputEvent::kHeld, 0.0f, 1.0f});
+        static float last = 0;
+        static uint32_t stuck = 0, pressed = 0;
+        stuck = at.x == last && !movement->in_air ? stuck + 1 : 0;   // at a step or a wall she jumps
+        last = at.x;
+        if (stuck == 4) pressed = frame, std::printf("%u: jumps at %.1f %.1f\n", frame, double(at.x), double(at.y));
+        if (pressed && frame <= pressed + 20)
+            input->m_listener.take({kInputB, frame == pressed ? InputEvent::kPressed : frame < pressed + 20 ? InputEvent::kHeld : InputEvent::kReleased, 0.0f, 1.0f});
+        SubAreaState *left = nullptr, *next = nullptr;
+        for (SubAreaState& one : *g_sub_areas) {
+            if (one.m_area->m_name == StringId("collision_camera_000")) left = &one;
+            if (one.m_area->m_name == StringId("collision_camera_016")) next = &one;
+        }
+        if (!left || !next) return check(false, "the two sub-areas are there");
+        const bool crosses = g_sub_areas->crossing() == SubAreas::Crossing::kSmooth, there = g_sub_areas->now() == next;
+        static uint32_t began = 0, ended = 0;
+        if (frame % 10 == 0 || (crosses && !began) || (there && !crosses && !ended))
+            std::printf("%u: at %.1f %.1f, the camera at %.1f, in %s, on: %x before, %x next\n", frame, double(at.x), double(at.y), double(seen_from.x), g_sub_areas->now()->m_area->m_name.c_str(), left->m_is_on, next->m_is_on);
+        if (frame == kRuns) check(g_sub_areas->now() == left && !next->m_is_on, "she is in the first sub-area, and nothing of the next one is on");
+        if (crosses && !began) began = frame, check(there && left->m_is_on == kAllSubAreaParts && at.x > -3500, "at its right end the next one is entered, and all of the first is still on");
+        static bool stayed = true;
+        if (crosses && left->m_is_on != kAllSubAreaParts) stayed = false;
+        if (began && !ended && !crosses) ended = frame, check(there && stayed && next->m_is_on == kAllSubAreaParts && ended > began + 5, "out of the camera's sight it is let go, and the next one is all on");
+        if (frame == kArrived) {
+            check(began && ended && !left->m_is_on && next->m_is_on == kAllSubAreaParts, "nothing of the first one is on any longer");
+            const ScenarioEntities& level = *game_entities().m_scenario;
+            const auto *const gone = level.find_group(left->group_of(kActorsPart)), *const here = level.find_group(next->group_of(kActorsPart));
+            int off = 0, on = 0, other = 0;
+            if (gone && here) {
+                for (const EntityHandle& each : *here) if (each.get()) ++(each.get()->group == &level ? on : other);
+                for (const EntityHandle& each : *gone) if (each.get() && std::none_of(here->begin(), here->end(), [&](const EntityHandle& one) { return one.get() == each.get(); })) ++(each.get()->group ? other : off);
+            }
+            std::printf("creatures and things: %d of the first one off, %d of the next one on, %d otherwise\n", off, on, other);
+            check(off && on && !other, "and its creatures and things are off, those of the next one on");
+            check(seen_from.x > -3000 && camera->m_region.get() && camera->m_region.get()->m_name == StringId("collision_camera_016"), "the camera is with her there");
+        }
+    }
     static std::vector<Matrix> before;
     if (frame == kEnd - 1 || frame == kEnd) {
         std::vector<Matrix> now;
@@ -249,7 +293,7 @@ void at_step(uint32_t frame) {
         if (std::abs(shown[0][3] - at.x) > 1e-3f || std::abs(shown[1][3] - at.y) > 1e-3f) check(false, "her model is where she is");
         const bool jumps = frame >= kJump && frame <= kPush - 20 && (frame - kJump) % 3 == 0;
         const bool crouches = frame > kDown && frame < kStood && (frame - kDown) % 3 == 1;
-        if (jumps || crouches || (frame >= kPush - 1 && frame <= kLetGo + 10 && frame % 5 == 4) || frame == kEnd || (frame > kAimsUp && frame < kFreed && frame % 8 == 5)) save(frame);
+        if (jumps || crouches || (frame >= kPush - 1 && frame <= kLetGo + 10 && frame % 5 == 4) || frame == kEnd || (frame > kAimsUp && frame < kFreed && frame % 8 == 5) || (frame >= 760 && frame <= kArrived && frame % 5 == 0)) save(frame);
     }
     if (frame == kStands) {
         for (const char* const item : {kSuit, kBall}) script::call("Game.SetItemAmount", {"Samus", item, 1.0f});
@@ -288,5 +332,5 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    return right == 33 && !wrong ? 0 : 1;
+    return right == 39 && !wrong ? 0 : 1;
 }

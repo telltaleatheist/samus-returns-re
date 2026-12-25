@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Everyone's step (0x26DBD4) and the scenario's groups (0x1789EC, 0x178C28), ours (src/game/world/entity_lists.h, scenario_entities.h)
+"""Everyone's step (0x26DBD4) and the scenario's groups (0x1789EC, 0x178C28, and 0x1795A4 and 0x1798B4 for all but what another has too), ours (src/game/world/entity_lists.h, scenario_entities.h)
 against the original's: which part steps when and by how much, and who steps after what a part does in the middle of it. In their step parts have
 entities added, taken out, deleted, put in the scenario and out of it, turned on and off, and have other parts enabled.
 
@@ -15,7 +15,7 @@ import entities  # noqa: E402
 import entity_lists as lists  # noqa: E402
 from entities import GAME, PARTS, R, arm, byte, call, files, hexed, name_at, out, put, uc, word  # noqa: E402
 
-SPEED, STORE, CUTSCENES, MODEL, BILLBOARD, CAMERA = 0x70EBF8, 0x76F270, 0x76F320, 0x160, 0x164, 0x174
+SPEED, STORE, SUB_AREAS, CUTSCENES, MODEL, BILLBOARD, CAMERA = 0x70EBF8, 0x76F270, 0x76F240, 0x76F320, 0x160, 0x164, 0x174
 made, plans, scene = lists.entities_made, {}, {}
 show_lists = lists.show
 
@@ -162,6 +162,17 @@ def turn_group(name, on):
     show()
 
 
+def turn_but(name, on, staying, spawns):
+    """All of a group but what another has too, in a faded crossing also what makes creatures."""
+    put(SUB_AREAS, files.allocate(0x1C8))
+    put(word(SUB_AREAS) + 8, 2 * int(spawns))
+    for text, at in (("SPAWNPOINT", 0x708D7C), ("SPAWNGROUP", 0x708D70)):
+        files.name_of(text, at)
+    names = files.name_of(staying, files.SCRATCH + 0x740), files.name_of(name, files.SCRATCH + 0x744)
+    out.append(f"done {call(0x1795A4 if on == '1' else 0x1798B4, scene['at'], *names)}")
+    show()
+
+
 def step(how, delta, time, _):
     game = word(GAME)
     uc.mem_write(files.SCRATCH + 0x700, b"MAINMENU\0" if how[1] == "1" else b"INGAME\0")
@@ -193,7 +204,7 @@ def enemy(actor):
 
 
 COMMANDS = lists.COMMANDS | {
-    "scenario": scenario, "enemy": enemy, "act": act, "turn_group": turn_group, "step": step, "one": one, "hide": hide, "actors": actors, "group_of": group_of,
+    "scenario": scenario, "enemy": enemy, "act": act, "turn_group": turn_group, "turn_but": turn_but, "step": step, "one": one, "hide": hide, "actors": actors, "group_of": group_of,
     "plan": lambda e, part, *what: plans.setdefault(parts_of(made[int(e)])[int(part)], []).append(what),
     "camera": lambda e: put(made[int(e)] + CAMERA, parts_of(made[int(e)])[0]),
     "player": lambda e: put(word(GAME) + 0xFC, handle(made[int(e)])), "speed": lambda speed: put(SPEED, int(speed, 16)),
@@ -250,6 +261,11 @@ def requests(rng, things):
             for name, count in (("one", 7), ("many", 200), ("empty", 0)):
                 yield "group_of", name, *(str(rng.choice(there())) for _ in range(count))
                 groups.append(name)
+            by_hash = sorted(there(), key=lambda i: word(word(made[i] + 0x3C) + 0x10))      # as the level's own groups are
+            for name, count in (("some", 12), ("others", 14)):
+                chosen = set(rng.sample(there(), count))
+                yield "group_of", name, *(str(i) for i in by_hash if i in chosen)
+                groups.append(name)
         kind = rng.random()
         if kind < 0.1:
             with_parts = [i for i in there() if parts_of(made[i])]
@@ -263,7 +279,9 @@ def requests(rng, things):
             yield "act", *something(rng, there())
         elif kind < 0.5 and groups:
             yield "turn_group", rng.choice([*groups, "other"]), str(rng.randrange(2))
-        elif kind < 0.6:
+        elif kind < 0.62 and groups:
+            yield "turn_but", rng.choice([*groups, "other"]), str(rng.randrange(2)), rng.choice([*groups, "other"]), str(int(rng.random() < 0.3))
+        elif kind < 0.7:
             yield "find", rng.choice(["none", *(name_at(made[i] + 0x3C) for i in there())]), str(rng.choice((2, 2, 6, 10)))
         for which in there():
             if rng.random() < 0.03:

@@ -16,7 +16,8 @@ namespace {
 
 std::string said;
 int asked = 0;
-bool plays_file = false;
+bool plays_file = false, files_change = false;
+float change = 1;
 
 void say(std::initializer_list<const char*> words) {
     const char* between = "";
@@ -25,8 +26,8 @@ void say(std::initializer_list<const char*> words) {
 }
 
 // Every third time it isn't done yet.
-bool turned(const char* what, const StringId& name, bool on) {
-    say({what, name.c_str(), on ? "1" : "0"});
+bool turned(const char* what, const StringId& name, bool on, const StringId* staying) {
+    say({what, name.c_str(), on ? "1" : "0", staying ? "but" : "all", staying ? staying->c_str() : ""});
     return ++asked % 3 != 1;
 }
 
@@ -40,9 +41,12 @@ void run(SubAreas& all, std::istream& lines) {
     uint32_t which, a, b, c;
     while (lines >> what >> which >> a >> b >> c) {
         SubAreaState& state = all.begin()[which];
-        if (what == "enter") plays_file = b, all.enter(state, a);
-        if (what == "turn") said += std::to_string(state.turn(static_cast<SubAreaPart>(a), b, c)) + "\n";
-        if (what == "all") state.turn_all(a, b, c);
+        const SubAreaState* const other = &all.begin()[(which + 1) % (all.end() - all.begin())];
+        if (what == "enter") plays_file = b & 1, files_change = b & 2, all.enter(state, a);
+        if (what == "step") change = float(a) / 4, all.step();
+        if (what == "unseen") all.leave_before();
+        if (what == "turn") said += std::to_string(state.turn(static_cast<SubAreaPart>(a), b, c & 1, c & 2 ? other : nullptr)) + "\n";
+        if (what == "all") state.turn_all(a, b, c & 1, c & 2 ? other : nullptr);
         const SubAreaState* const first = std::ranges::find(all, state.m_area->m_name, [](const SubAreaState& s) { return s.m_area->m_name; });
         if (what == "hold" && (b || first == all.now())) all.keep(state.m_area->m_name, a, b);
         if (what == "keep") state.m_kept = a;
@@ -50,8 +54,9 @@ void run(SubAreas& all, std::istream& lines) {
             std::vector<StringId> shapes;
             for (const SubAreaSetup& setup : state.m_area->m_setups) shapes.insert(shapes.end(), setup.m_cameras.begin(), setup.m_cameras.end());
             const StringId shape = a < shapes.size() ? shapes[a] : StringId("no such shape");
-            if (what == "follow") all.follow_camera(shape);
-            else if (b) all.hold_camera(shape);
+            plays_file = false, files_change = b & 2;
+            if (what == "follow") say({"goes on", all.follow_camera(shape) ? "1" : "0"});
+            else if (b & 1) all.hold_camera(shape);
             else all.let_camera_go();
             say({"camera", all.m_camera_is_held ? "1" : "0", all.m_camera_held_in.c_str(), all.now()->m_area->m_name.c_str()});
         }
@@ -61,7 +66,8 @@ void run(SubAreas& all, std::istream& lines) {
             state.m_setup = StringId("nowhere");
             for (SubAreaSetup& setup : state.m_area->m_setups) setup.m_name = StringId("Gone");
         }
-        show(state);
+        for (const SubAreaState& each : all) show(each);
+        say({"crossing", std::to_string(static_cast<uint32_t>(all.crossing())).c_str()});
     }
 }
 
@@ -77,18 +83,25 @@ bool part(std::vector<uint8_t>& bytes) {
 namespace msr::game {
 void use_camera_shape(const StringId&) {}
 void settle_camera_shapes() {}
-void enter_surroundings(const SubAreaState& state) {
+void enter_surroundings(const SubAreaState& state, bool at_once) {
     const SubAreaSetup* const setup = state.setup();
-    say({"surroundings", setup ? setup->m_look.c_str() : "", setup ? setup->m_sound.c_str() : "", state.m_area->m_name.c_str(), state.m_setup.c_str()});
+    say({"surroundings", setup ? setup->m_look.c_str() : "", setup ? setup->m_sound.c_str() : "", state.m_area->m_name.c_str(), state.m_setup.c_str(), at_once ? "1" : "0"});
 }
 bool camera_plays_file() { return plays_file; }
-void plan_sub_area_files(SubAreas&, const SubAreaState& to) { say({"plan", to.m_area->m_name.c_str()}); }
+bool plan_sub_area_files(SubAreas&, const SubAreaState& to) {
+    say({"plan", to.m_area->m_name.c_str()});
+    return files_change;
+}
 void change_sub_area_files(SubAreas& all) { say({"packs", all.now()->m_area->m_name.c_str()}); }
-void cross_sub_areas(const SubAreaState& from, const SubAreaState& to) { say({"cross", from.m_area->m_name.c_str(), to.m_area->m_name.c_str()}); }
+float slow_camera() {
+    say({"slowed"});
+    return change;
+}
+void fade_into_sub_area(const SubAreaState& from, const SubAreaState& to) { say({"fades", from.m_area->m_name.c_str(), to.m_area->m_name.c_str()}); }
 void use_level_walls(const StringId& name) { say({"walls", name.c_str()}); }
-bool turn_scenery_group(const StringId& name, bool on) { return turned("scenery", name, on); }
-bool turn_actor_group(const StringId& name, bool on) { return turned("actors", name, on); }
-bool turn_block_group(const StringId& name, bool on) { return turned("blocks", name, on); }
+bool turn_scenery_group(const StringId& name, bool on, const StringId* staying) { return turned("scenery", name, on, staying); }
+bool turn_actor_group(const StringId& name, bool on, const StringId* staying) { return turned("actors", name, on, staying); }
+bool turn_block_group(const StringId& name, bool on, const StringId* staying) { return turned("blocks", name, on, staying); }
 void settle_level_shapes() { say({"settled"}); }
 }  // namespace msr::game
 
@@ -109,7 +122,9 @@ int main() {
     std::vector<uint8_t> file, commands;
     while (part(file) && part(commands)) {
         said.clear();
+        change = 1;
         SubAreas all;
+        g_sub_areas = &all;
         if (!all.read(file, StringId("s0_Test"), nullptr)) return 1;
         std::istringstream lines(std::string(commands.begin(), commands.end()));
         run(all, lines);

@@ -1,4 +1,4 @@
-// Entering a sub-area: its parts are turned on one after the other. docs/sub-areas.md.
+// Entering a sub-area, and crossing from one into another: their parts are turned on and off one after the other. docs/sub-areas.md.
 #include "game/script/script_host.h"
 #include "game/world/sub_areas.h"
 
@@ -9,17 +9,22 @@ namespace {
 constexpr StringId SubAreaState::*kOn[kSubAreaPartCount] = {nullptr, &SubAreaState::m_area_lights, &SubAreaState::m_lights, &SubAreaState::m_area_actors,
                                                            &SubAreaState::m_setup_actors, &SubAreaState::m_scenery, &SubAreaState::m_actors, &SubAreaState::m_blocks};
 
-bool turn_group_of(SubAreaPart part, const StringId& name, bool on) {
+bool turn_group_of(SubAreaPart part, const StringId& name, bool on, const StringId* staying) {
     switch (part) {
-        case kAreaActorsPart: case kSetupActorsPart: case kActorsPart: return turn_actor_group(name, on);
-        case kBlocksPart: return turn_block_group(name, on);
-        default: return turn_scenery_group(name, on);
+        case kAreaActorsPart: case kSetupActorsPart: case kActorsPart: return turn_actor_group(name, on, staying);
+        case kBlocksPart: return turn_block_group(name, on, staying);
+        default: return turn_scenery_group(name, on, staying);
     }
 }
 
 }  // namespace
 
-bool SubAreaState::turn(SubAreaPart part, bool on, bool even_if_kept) {
+StringId SubAreaState::group_of(SubAreaPart part) const {
+    const StringId& on = this->*kOn[part];
+    return on.empty() ? group_of_part(*m_area, setup(), part) : on;
+}
+
+bool SubAreaState::turn(SubAreaPart part, bool on, bool even_if_kept, const SubAreaState* other) {
     const uint32_t bit = 1u << part;
     if ((!even_if_kept && (m_kept & bit)) || ((m_is_on & bit) != 0) == on) return true;
     const SubAreaSetup* const its = setup();
@@ -27,7 +32,10 @@ bool SubAreaState::turn(SubAreaPart part, bool on, bool even_if_kept) {
         if (its && !its->m_walls.empty()) use_level_walls(its->m_walls);   // also when they are turned off
     } else {
         const StringId group = group_of_part(*m_area, its, part);
-        if (!turn_group_of(part, group, on)) return false;
+        const StringId staying = other ? other->group_of(part) : StringId();
+        // In a sub-area that was entered again the original has the two groups of part 6 the wrong way round.
+        const bool swapped = part == kActorsPart && other && g_sub_areas && g_sub_areas->is_entered_again();
+        if (!turn_group_of(part, swapped ? staying : group, on, !other ? nullptr : swapped ? &group : &staying)) return false;
         this->*kOn[part] = on ? group : StringId();
         if (part == kActorsPart || part == kBlocksPart) settle_level_shapes();
     }
@@ -35,9 +43,9 @@ bool SubAreaState::turn(SubAreaPart part, bool on, bool even_if_kept) {
     return true;
 }
 
-void SubAreaState::turn_all(uint32_t parts, bool on, bool even_if_kept) {
+void SubAreaState::turn_all(uint32_t parts, bool on, bool even_if_kept, const SubAreaState* other) {
     for (uint32_t part = 0; part < kSubAreaPartCount; ++part)
-        while ((parts & 1u << part) && !turn(static_cast<SubAreaPart>(part), on, even_if_kept)) {}
+        while ((parts & 1u << part) && !turn(static_cast<SubAreaPart>(part), on, even_if_kept, other)) {}
 }
 
 void SubAreas::turn_scenery_on() {
@@ -53,20 +61,64 @@ void SubAreas::enter(SubAreaState& state, bool again) {
     if (m_now == &state && !again) return;
     m_before = m_now;
     m_now = &state;
-    if (again || !camera_plays_file()) plan_sub_area_files(*this, state);
+    bool files_change = false;
+    if (again || !camera_plays_file()) files_change = plan_sub_area_files(*this, state);
     else forget_plan();
     if (m_before) {
-        if (m_before != &state) cross_sub_areas(*m_before, state);
+        if (files_change) fade_into_sub_area(*m_before, state);
+        else if (m_before != &state) cross_smoothly();
         return;
     }
-    enter_surroundings(state);
+    enter_surroundings(state, true);
     change_sub_area_files(*this);
     state.turn_all(kAllSubAreaParts, true, false);
     script::call("CurrentScenario.OnSubAreaChange", {"", "", state.m_area->m_name.c_str(), state.m_setup.c_str(), true});
 }
 
-void SubAreas::follow_camera(const StringId& shape) {
-    if (SubAreaState* const its = with_camera(shape)) enter(*its, false);
+// The one before stays on until the camera no longer sees it, or goes on into another one. Left out: the lights that fade (0x00162364, 0x00145D28).
+void SubAreas::cross_smoothly() {
+    enter_surroundings(*m_now, false);
+    m_crossing = Crossing::kSmooth;
+    start_turning({0, m_now, m_before, true, false});
+    step_turning();
+    script::call("CurrentScenario.OnSubAreaChange",
+                 {m_before->m_area->m_name.c_str(), m_before->m_setup.c_str(), m_now->m_area->m_name.c_str(), m_now->m_setup.c_str(), false});
+}
+
+void SubAreas::start_turning(const Turning& what) {
+    if (m_turning.state) m_turning.state->turn_all(kAllSubAreaParts, m_turning.on, m_turning.even_if_kept, m_turning.other);
+    m_turning = what;
+}
+
+void SubAreas::step_turning() {
+    while (m_turning.state) {
+        if (!m_turning.state->turn(static_cast<SubAreaPart>(m_turning.part), m_turning.on, m_turning.even_if_kept, m_turning.other)) {
+            if (m_turning.on && m_camera_change == 0.0f) m_camera_change = slow_camera();
+            return;
+        }
+        if (++m_turning.part < kSubAreaPartCount) continue;
+        m_camera_change = 0;
+        m_turning = {};
+    }
+}
+
+void SubAreas::step() { step_turning(); }
+
+void SubAreas::leave_before() {
+    if (m_crossing == Crossing::kSmooth) end_smooth(m_now);
+}
+
+// Back into the one before: it is all still on, so nothing is to be turned off.
+void SubAreas::end_smooth(const SubAreaState* next) {
+    if (m_before && m_before != next) start_turning({0, m_before, m_now, false, false});
+    m_crossing = Crossing::kNone;
+}
+
+bool SubAreas::follow_camera(const StringId& shape) {
+    SubAreaState* const its = with_camera(shape);
+    if (m_crossing == Crossing::kSmooth) end_smooth(its);
+    if (its) enter(*its, false);
+    return m_crossing == Crossing::kSmooth;
 }
 
 void SubAreas::hold_camera(const StringId& shape) {
@@ -100,7 +152,9 @@ void SubAreas::keep(const StringId& area, uint32_t parts, bool kept) {
         if (state.m_area->m_name != area) continue;
         parts &= kAllSubAreaParts;
         state.m_kept = kept ? state.m_kept | parts : state.m_kept & ~parts;
-        if (!kept) state.turn_all(parts, &state == m_now, false);
+        if (kept) return;
+        const bool on = &state == m_now || (m_crossing != Crossing::kNone && &state == m_before);
+        state.turn_all(parts, on, false, on ? nullptr : m_now);
         return;
     }
 }

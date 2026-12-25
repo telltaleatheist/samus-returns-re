@@ -109,6 +109,8 @@ StringId group_of_part(const SubArea& area, const SubAreaSetup* setup, SubAreaPa
 
 bool SubAreas::read(data::Bytes bytes, const StringId& scenario, const List<MusicOfKind>* music) {
     m_now = m_before = nullptr;                                   // the end of 0x001619AC
+    m_crossing = Crossing::kNone;
+    m_turning = {}, m_camera_change = 0;                          // FIX (A): the original keeps these, with what it turns of a sub-area that is gone
     m_areas.clear();
     m_states.clear();
     data::FileReader file(bytes);

@@ -7,7 +7,7 @@
 namespace msr::game {
 
 // Called by run_frame (0x001099AC).
-void step_sub_areas(float delta);              // 0x00146300
+void step_sub_areas(float delta);              // 0x00146300, a crossing's
 void step_lighting(float delta);               // 0x00110718, the surroundings' step
 void drop_unused_resources(bool now);          // 0x0010FE58: when not now, 20 frames after the last load
 bool player_position(Vector3* position);       // 0x001A5654, then Samus's +0x70, +0x80 and +0x90; false without Samus

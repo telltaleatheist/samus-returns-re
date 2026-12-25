@@ -28,6 +28,9 @@ class ScenarioEntities {
     // All of a group in, or out, of here and the game's lists. To be called once a step until it says it is done: it queues them, and
     // while the queue isn't empty it goes on with that, whatever the name. @ 0x001789EC, 0x00178C28
     bool turn_group(const StringId& name, bool on);
+    // The same, but for what the group `staying` has too. Both go by the names' hashes: another order gives what the original gives.
+    // `all_that_spawn`: spawn points and spawn groups are turned all the same. @ 0x001795A4, 0x001798B4
+    bool turn_group(const StringId& name, bool on, const StringId& staying, bool all_that_spawn);
     Handles& make_group(const StringId& name);           // an empty one, in the place of one with its name. @ 0x0019CEB0
     const Handles* find_group(const StringId& name) const;   // null when there is none. @ 0x001BED4C
     CEntity* find(const StringId& name) const;           // among the actors. @ 0x001BB540
@@ -49,6 +52,7 @@ class ScenarioEntities {
         bool adds;
         bool of_game;                                    // the game's lists, else these
     };
+    bool go_on();                                        // with the queue; true: all of the group is done
     void change(CEntity& entity, bool adds, bool of_game);   // @ 0x0019D648
     void make(const Change& change);
     bool step_queue();                                   // true: it is empty. @ 0x0019D878

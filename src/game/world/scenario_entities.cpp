@@ -2,6 +2,7 @@
 
 #include <algorithm>
 
+#include "game/reflection/class_table.h"
 #include "game/world/entity_lists.h"
 
 namespace msr::game {
@@ -84,6 +85,39 @@ bool ScenarioEntities::turn_group(const StringId& name, bool on) {
         }
         m_takes_group = false;
     }
+    return go_on();
+}
+
+bool ScenarioEntities::turn_group(const StringId& name, bool on, const StringId& staying, bool all_that_spawn) {
+    static const StringId kSpawnPoint("SPAWNPOINT"), kSpawnGroup("SPAWNGROUP");
+    const Handles* const others = find_group(staying);
+    if (!others) return turn_group(name, on);
+    if (m_takes_group) {
+        const Handles* const group = find_group(name);
+        size_t left = others->size();   // of the others, from the last
+        for (size_t i = group ? group->size() : 0; i-- > 0;) {
+            CEntity* const entity = (*group)[i].get();
+            if (!entity || entity->is_going) continue;
+            const CComponent* const point = entity->part(kSpawnPoint);
+            // The class of the second isn't ported. It goes by its name: in the actor files no other class has it.
+            const bool always = all_that_spawn && ((point && is_a(*point, class_table().find(StringId("CSpawnPointComponent")))) || entity->part(kSpawnGroup));
+            const CEntity* other = nullptr;
+            for (; left && !always; --left) {
+                other = (*others)[left - 1].get();
+                if (other && other->name.hash() <= entity->name.hash()) break;
+            }
+            if (other == entity) continue;
+            const bool is_here = entity->group == this;
+            if (!on && !is_here) continue;
+            if (is_here != on) change(*entity, on, false);
+            if ((m_lists->find(entity->name, EntityLists::kWaitingToo) != nullptr) != on) change(*entity, on, true);
+        }
+        m_takes_group = false;
+    }
+    return go_on();
+}
+
+bool ScenarioEntities::go_on() {
     if (!step_queue()) return false;
     m_takes_group = true;
     return true;

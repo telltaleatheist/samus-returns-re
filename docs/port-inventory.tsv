@@ -1939,8 +1939,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00145D28	816	24		28	world	high	file 28: reads its variable 00770B0C			
 00146058	636	16		28	world	high	file 28: between 00145D28 and 001462D4	src/game/world/sub_areas.cpp	sub_areas sub_areas_real	
 001462D4	44	8		28	world	high	file 28: reads its variable 00705AA0	src/game/world/level_loading_steps.cpp turn_loose_actors_on	title_in_play level_in_play	
-00146300	24				world	weak	related code 0.85, strength 2.5: neighbors, callees			00146318
-00146318	372	32			world	likely	related code 1.00, strength 2.8: callers, neighbors, callees			
+00146300	24				world	weak	related code 0.85, strength 2.5: neighbors, callees	src/game/world/sub_area_parts.cpp SubAreas::step	sub_area_parts samus_in_play	00146318
+00146318	372	32			world	likely	related code 1.00, strength 2.8: callers, neighbors, callees	src/game/world/sub_area_parts.cpp SubAreas::step_turning	sub_area_parts samus_in_play	
 0014648C	304	4			world	weak	related code 0.83, strength 2.6: neighbors, callers	src/game/world/sub_areas.cpp	sub_areas sub_areas_real samus_in_play	
 001465BC	6640	128			world	high	read: loads the sub-areas	src/game/world/sub_areas.cpp	sub_areas sub_areas_real	
 00147FAC	2536	56			world	high	read: turns one part of a sub-area on or off	src/game/world/sub_area_parts.cpp turn	sub_area_parts	
@@ -2313,7 +2313,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0015DDE0	552	48		28	world	high	file 28: reads its variable 00705AA4	src/game/world/sub_areas.cpp	sub_areas sub_areas_real	
 0015E008	948	44		28	world	high	file 28: between 0015DDE0 and 0015E3BC			
 0015E3BC	260	16		28	world	high	file 28: reads its variable 00705A90			
-0015E4C0	468	52		28	world	high	file 28: between 0015E3BC and 0015E808			
+0015E4C0	468	52		28	world	high	file 28: between 0015E3BC and 0015E808	src/game/world/sub_area_parts.cpp SubAreas::cross_smoothly	sub_area_parts samus_in_play	
 0015E694	372	28		28	world	high	file 28: between 0015E3BC and 0015E808	src/game/world/sub_area_files.cpp SubAreas::drop_twins	sub_area_files sub_area_files_real	
 0015E808	2124	20		28	world	high	file 28: reads its variable 00705AA0	src/game/world/loose_actors.cpp gather_loose_actors	scenario_list scenario_list_real	
 0015F054	2208	16		28	world	high	file 28: between 0015E808 and 00161094	src/game/world/sub_areas.cpp	sub_areas sub_areas_real	
@@ -2644,8 +2644,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00178E5C	368	88			world	likely	related code 1.00, strength 2.8: callers, neighbors	src/game/world/level_shapes.cpp	collision_spaces	
 00178FCC	1372	20		934	world	high	file 934: reads its variable 007608B4	src/game/world/level_shapes.cpp	collision_spaces	
 00179528	124	24		934	world	high	file 934: between 00178FCC and 00179D28			
-001795A4	784	16		934	world	high	file 934: between 00178FCC and 00179D28			
-001798B4	776	16		934	world	high	file 934: between 00178FCC and 00179D28			
+001795A4	784	16		934	world	high	file 934: between 00178FCC and 00179D28	src/game/world/scenario_entities.cpp ScenarioEntities::turn_group	entity_steps entity_steps_real	
+001798B4	776	16		934	world	high	file 934: between 00178FCC and 00179D28	src/game/world/scenario_entities.cpp ScenarioEntities::turn_group	entity_steps entity_steps_real	
 00179BBC	128			934	world	high	file 934: between 00178FCC and 00179D28	src/game/world/level_shapes.cpp	collision_spaces	
 00179C3C	64	4		934	world	high	file 934: between 00178FCC and 00179D28	src/game/world/level_loading_steps.cpp settle_level_shapes	title_in_play level_in_play	
 00179C7C	172	4		934	world	high	file 934: between 00178FCC and 00179D28			
@@ -8525,11 +8525,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002DF45C	16			28	world	high	class 00770B4C: vtable			
 002DF46C	4			28	world	high	class 00770B4C: vtable			
 002DF470	912	12			world	weak	related code 0.69, strength 4.5: callees, shared data, neighbors			
-002DF800	304	12			unknown	none	no evidence			
+002DF800	304	12			unknown	none	no evidence	src/game/world/sub_area_parts.cpp SubAreas::end_smooth	sub_area_parts samus_in_play	
 002DF930	212				graphics-engine	weak	related code 0.73, strength 2.1: callers			
 002DFA04	220	8			graphics-engine	weak	related code 0.67, strength 1.5: callers	src/game/world/sub_area_parts.cpp SubAreas::follow_camera	sub_area_parts	
 002DFAE0	184				lua	weak	related code 0.74, strength 1.5: callers	src/game/world/sub_area_parts.cpp SubAreas::set_camera_change	script_calls boundary_camera_looked_for	
-002DFB98	32				graphics-engine	weak	related code 0.69, strength 1.5: callers			
+002DFB98	32				graphics-engine	weak	related code 0.69, strength 1.5: callers	src/game/world/sub_area_parts.cpp SubAreas::leave_before	sub_area_parts samus_in_play	
 002DFBB8	1700	1624			engine	weak	related code 0.69, strength 1.0: neighbors			
 002E025C	124	16	create	925	engine	high	class 0079BA8C: create			
 002E02D8	80	4		925	engine	high	file 925: between 002E025C and 002E0328			

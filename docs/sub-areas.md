@@ -67,6 +67,25 @@ that is on (+0x28), and a bit for each that stays as it is (+0x24), unless it is
 **The actors that no sub-area has** (0x15E808): those of the level's list that are in none of the groups of parts 3, 4 and 6 of any setup get the group `eg_SubArea__NO_SUBAREA_RUNTIME`,
 in the list's order. 0x1462D4 turns it on once, before any sub-area is entered.
 
+## Crossing
+
+From one sub-area into another 0x145920 goes one of two ways: smoothly when no file has to come or go for it (the plan below is empty), else faded.
+
+**Smoothly** (0x15E4C0). Samus keeps the controls.
+
+1. The look and the sounds of the new one come on, passing over from the old ones, and the state at +0x08 is 1. The scripts get `CurrentScenario.OnSubAreaChange` with the old
+   sub-area, its setup, the new one, its setup and false.
+2. The new one's parts are turned on in the order of their numbers, now and in each step after it (0x146300, 0x146318), as far as they get. What the old one has too isn't touched (0x147FAC's last argument; for actors
+   0x1795A4). If that takes more than one step, the camera is slowed for 0.75 seconds: 1.75 and 0.75 times its +0xF0.
+3. The old one stays on. When the camera no longer sees its region (0x2DFB98; [scene.md](scene.md)), its parts are turned off the same way, but for what the new one has too (0x2DF800, 0x1798B4). The state is 0 again.
+
+When the camera's region changes once more on the way (0x2DFA04), the crossing ends first: what was being turned is done at once, then the sub-area before is turned off, unless it is the one that she goes back into: that is still
+all on. Then the next one is entered. Walls are only changed when others are used, so on the way back those of the other one stay in use, as the part counts as on.
+
+For part 6 the two groups are the wrong way round when a sub-area is entered again (+0x138 and +0x13C the same). Groups of actors are compared from their ends, by the hashes of the names: the original takes them to be in that order.
+
+By the shapes that lie side by side, about six in ten of the crossings on the cartridge are smooth, and in the first level half: from the ship to the right, for example.
+
 ## Packs and actor files (0x1615F8, 0x15FEA4)
 
 Before anything else 0x145920 works out what must come and what may go, by name, against what the sub-area before left loaded (+0xF0 actor files, +0x108 cutscenes, +0x120 packs). It
@@ -100,11 +119,15 @@ At the end of a level (0x1619AC) all of it goes in nearly the same order.
 - Reading `.bmsem` (0x164B60): the reader takes the names it needs as an argument.
 - The blackboard's section for a scenario (0x1ED424, 0x1BB780): `start` is told it.
 - A sub-area's cutscenes (0x163048, 0x184680). What a spawn point does besides naming an actor file.
-- A sub-area's sounds and music (0x16477C, 0x1646B0), and the groups of blocks. The log names each. A group of lights is turned like one of scenery.
-- Crossing from one to another (0x15E008, 0x15E4C0), where what is in both stays (0x147FAC's last argument).
+- A sub-area's sounds and music (0x16477C, 0x1646B0). The log names them. A group of lights is turned like one of scenery.
+- The faded crossing (0x15E008, 0x15F8F4, and in 0x145D28 what the state 2 does): the log names it.
+- The lights that fade when crossing (0x162364, 0x17AC94, 0x156AE4): they change at once.
+- The groups of blocks (0x188D74, and in a crossing 0x166038), and the blocks that no sub-area has (0x161094).
+- What the lower screen's menu is told at the end of a faded crossing (0x14FE50).
+- A sub-area's setup that is changed while she is in it (0x23D268, 0x2DF470, 0x2DFBB8).
 - What leaving a level turns off (the start of 0x1619AC; its packs and actor files are ported, and emptying the lists is in `read`). The manager's members for these are left out.
 
 **Tests:** `sub_areas` (made-up files and music, through 0x1A71A8, 0x1465BC and 0x146058, and the sub-area of each camera's shape, 0x14648C; damaged files are refused) and `sub_areas_real` (each of the cartridge's 19 files, with its music as
-0x164B60 reads it), `sub_area_parts` (entering, and parts turned on and off, through 0x145920, 0x18260C, 0x147FAC, 0x2DFA04 and 0x2DF108), `sub_area_files` and
+0x164B60 reads it), `sub_area_parts` (entering, crossing smoothly, also back and into a third on the way, and parts turned on and off, through 0x145920, 0x15E4C0, 0x146300, 0x18260C, 0x147FAC, 0x2DFA04, 0x2DFB98 and 0x2DF108), `entity_steps` (0x1795A4 and 0x1798B4), `samus_in_play` (from the ship into the next one), `sub_area_files` and
 `sub_area_files_real` (what comes and goes and its loading, with the original's own devices and packs: drawn, with files held open from outside and packs that aren't there, and every sub-area of the cartridge), `scenario_list` and `scenario_list_real` (0x15E808 on drawn
 sub-areas), `title_in_play` and `level_in_play` (the game itself, without a window).

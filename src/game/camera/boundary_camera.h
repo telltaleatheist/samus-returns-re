@@ -34,7 +34,7 @@ class CCameraBoundaryCtrl : public CCameraCtrl {
     virtual float most_lift() const { return 0; }                    // vtable +0xA8
     virtual bool changes_region_fast() const { return false; }       // vtable +0xAC
     // Which region the followed place is in becomes its part's m_region, and the sub-area that has it is entered; the one it has stays while it holds
-    // `place`. outside: it is in none, and the last one stays. True when a crossing into the sub-area began: never, as that isn't ported.
+    // `place`. outside: it is in none, and the last one stays. True when a smooth crossing into its sub-area is under way.
     // vtable +0xB4. @ 0x0035BB8C
     virtual bool find_region(const Vector3& place, bool& outside);
 

@@ -74,7 +74,6 @@ void CCameraBoundaryCtrl::step(float delta) {
     forget_region_before();
 }
 
-// Left out: a crossing between sub-areas goes on then too (0x002DFB98), as it isn't ported.
 void CCameraBoundaryCtrl::forget_region_before() {
     const Collider* const region = m_part->m_region.get();
     if (!m_part->m_region_before || !region || !region->m_shape || !g_level_shapes) return;
@@ -85,7 +84,10 @@ void CCameraBoundaryCtrl::forget_region_before() {
     view.m_least = {canonical(eye.x - wide), canonical(eye.y - high)};
     view.m_most = {canonical(eye.x + wide), canonical(eye.y + high)};
     const Matrix place = product(region->m_place, region->m_shape->m_place);
-    if (!(test_shapes(&view, scale_matrix(1, 1, 1), region->m_shape.get(), place, nullptr, kOutlinesOnly) & kTouched)) m_part->m_region_before = nullptr;
+    if (!(test_shapes(&view, scale_matrix(1, 1, 1), region->m_shape.get(), place, nullptr, kOutlinesOnly) & kTouched)) {
+        if (g_sub_areas) g_sub_areas->leave_before();
+        m_part->m_region_before = nullptr;
+    }
 }
 
 // FIX (A): the original reads through null for a region whose shape isn't of polygons. docs/fixes.md
@@ -108,8 +110,7 @@ bool CCameraBoundaryCtrl::find_region(const Vector3& place, bool& outside) {
     }
     m_part->m_region_before = now;
     m_part->m_region = next;
-    if (g_sub_areas) g_sub_areas->follow_camera(next->m_name);
-    return false;
+    return g_sub_areas && g_sub_areas->follow_camera(next->m_name);
 }
 
 void CCameraBoundaryCtrl::come_nearer(float delta, bool) {

@@ -6,6 +6,7 @@
 #include <string>
 #include <string_view>
 
+#include "crt/arm_float.h"
 #include "game/camera/animated_camera.h"
 #include "game/camera/camera_component.h"
 #include "game/camera/metroid_camera.h"
@@ -302,13 +303,13 @@ void set_input_on() { g_input_devices->set_enabled(true); }
 // --- entering a sub-area (sub_areas.h) ---
 
 // The look: 0x00164658 and 0x001A9718, which gives the first one for a name that isn't there.
-void enter_surroundings(const SubAreaState& state) {
+void enter_surroundings(const SubAreaState& state, bool at_once) {
     const SubAreaSetup* const setup = state.setup();
     const StringId look = setup ? setup->m_look : StringId();
     if (g_surroundings && !(g_surroundings->m_name == look) && level->looks.size()) {
         const SurroundingsPreset* its = level->looks.begin();
         while (its != level->looks.end() && !(its->m_name == look)) ++its;
-        g_surroundings->apply(its != level->looks.end() ? its : level->looks.begin(), true);
+        g_surroundings->apply(its != level->looks.end() ? its : level->looks.begin(), at_once);
     }
     leave_out("a sub-area's sounds and music (0x0016477C, 0x001646B0)");
 }
@@ -317,17 +318,34 @@ bool camera_plays_file() {
     const CCameraComponent* const camera = game_camera(game_entities());
     return camera && dynamic_cast<const CAnimatedCameraCtrl*>(camera->first());
 }
-void plan_sub_area_files(SubAreas& all, const SubAreaState& to) { all.plan_files(to, level->scenario.get(), files->manager->sets()); }
+bool plan_sub_area_files(SubAreas& all, const SubAreaState& to) {
+    all.plan_files(to, level->scenario.get(), files->manager->sets());
+    return all.coming().anything() || all.going().anything();
+}
 void change_sub_area_files(SubAreas& all) { all.change_files(*files->manager, *classes); }
-void cross_sub_areas(const SubAreaState&, const SubAreaState&) { leave_out("crossing from one sub-area to another (0x0015E008, 0x0015E4C0)"); }
+void fade_into_sub_area(const SubAreaState&, const SubAreaState&) { leave_out("crossing into a sub-area with other files (0x0015E008)"); }
+
+float slow_camera() {
+    CCameraComponent* const camera = game_camera(game_entities());
+    if (!camera) return 0;
+    const float change = camera->m_interp_change;
+    // FIX (A): there may be no controller. The original reads through null.
+    if (CCameraCtrl* const first = camera->first()) camera->wait_for(*first, crt::canonical(change * 1.75f), crt::canonical(change * 0.75f), 0.75f);
+    return change;
+}
 void use_level_walls(const StringId& name) { level->shapes.use_walls(name, &g_game->m_board, section_of_level()); }
 
-bool turn_scenery_group(const StringId& name, bool on) { return !level->scenery || level->scenery->turn(name, on) != Scenery::Turned::kNotYet; }
+bool turn_scenery_group(const StringId& name, bool on, const StringId* staying) {
+    return !level->scenery || (staying ? level->scenery->turn(name, on, *staying) : level->scenery->turn(name, on)) != Scenery::Turned::kNotYet;
+}
 
-bool turn_actor_group(const StringId& name, bool on) { return level->scenario->turn_group(name, on); }
+bool turn_actor_group(const StringId& name, bool on, const StringId* staying) {
+    if (!staying) return level->scenario->turn_group(name, on);
+    return level->scenario->turn_group(name, on, *staying, g_sub_areas && g_sub_areas->crossing() == SubAreas::Crossing::kFaded);
+}
 
-bool turn_block_group(const StringId&, bool) {
-    leave_out("a sub-area's group of blocks (0x00188D74)");
+bool turn_block_group(const StringId&, bool, const StringId*) {
+    leave_out("a sub-area's group of blocks (0x00188D74, 0x00166038)");
     return true;
 }
 

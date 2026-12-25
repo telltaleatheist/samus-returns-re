@@ -70,9 +70,10 @@ struct SubAreaState {
     const SubAreaSetup* setup() const;           // @ 0x0019DBEC
 
     // Turns one part on or off, unless it is so already, or is kept as it is. To be called until it says it is done.
-    // @ 0x00147FAC, without another sub-area whose things may stay
-    bool turn(SubAreaPart part, bool on, bool even_if_kept);
-    void turn_all(uint32_t parts, bool on, bool even_if_kept);   // @ 0x0018260C, done when it returns
+    // `other`: what it has too isn't touched; null when there is none. @ 0x00147FAC
+    bool turn(SubAreaPart part, bool on, bool even_if_kept, const SubAreaState* other = nullptr);
+    void turn_all(uint32_t parts, bool on, bool even_if_kept, const SubAreaState* other = nullptr);   // @ 0x0018260C, done when it returns
+    StringId group_of(SubAreaPart part) const;   // the one that is on, or else the one that it would turn on. In 0x00147FAC
 
     SubArea* m_area = nullptr;                   // +0x00
     StringId m_setup;                            // +0x04
@@ -117,6 +118,7 @@ struct CameraChange {
 // What of the cartridge is there for a sub-area, by name.
 struct SubAreaFiles {
     void clear() { m_actor_files.clear(), m_cutscenes.clear(), m_packs.clear(); }
+    bool anything() const { return m_actor_files.size() || m_cutscenes.size() || m_packs.size(); }
 
     List<StringId> m_actor_files;
     List<StringId> m_cutscenes;
@@ -126,6 +128,7 @@ struct SubAreaFiles {
 class SubAreas {
  public:
     static constexpr uint32_t k3dsSize = 0x1C8;
+    enum class Crossing : uint32_t { kNone, kSmooth, kFaded };
 
     // @ 0x001465BC, less opening the file, and less turning off and dropping what the last level had on (0x001619AC). False, and no sub-areas, for a
     // file that ends too early. `music` may be null.
@@ -133,9 +136,13 @@ class SubAreas {
     // Each sub-area has the setup that the blackboard's section has for it, or the default one. Then the cameras' shapes are put to use.
     void start(Blackboard& board, uint32_t section);              // @ 0x00146058
 
-    // Into a sub-area from nowhere: its look and all its parts are turned on, and the scripts are told. From another one it is a crossing, which isn't
-    // ported. again: also when it is there already. @ 0x00145920
+    // Into a sub-area. From nowhere all of it is turned on at once; from another one it is a crossing. again: also when it is there already.
+    // docs/sub-areas.md, "Crossing". @ 0x00145920
     void enter(SubAreaState& state, bool again);
+    void step();                                                  // goes on with a crossing. @ 0x00146300
+    void leave_before();                                          // the camera no longer sees the one before: it is turned off. @ 0x002DFB98
+    Crossing crossing() const { return m_crossing; }
+    bool is_entered_again() const { return m_before == m_now; }
     void turn_scenery_on();                                       // in 0x00145B90, of all of them, to stay; only with m_all_scenery
 
     // Works out what must come and may go for that sub-area, by what is there. If one actor file differs, all of them, the cutscenes and the packs go and
@@ -151,16 +158,16 @@ class SubAreas {
     // The first whose setup, as it is now, has that shape among its cameras, unless they wait. Null when none has.
     SubAreaState* with_camera(const StringId& shape);             // @ 0x0014648C
 
-    void follow_camera(const StringId& shape);                    // into the sub-area that has it. @ 0x002DFA04, less a crossing that is under way
+    // Into the sub-area that has it, if one has. A crossing that is under way ends first. True: a smooth one is under way now. @ 0x002DFA04
+    bool follow_camera(const StringId& shape);
     // The camera is held in that shape from now on, and its sub-area entered at once; or no longer.
     void hold_camera(const StringId& shape);                      // @ 0x002DF108
     void let_camera_go();                                         // @ 0x002DF160
     void set_camera_change(const CameraChange& change);           // in place of the one from and to the same. @ 0x002DFAE0
     CameraChange camera_change(const StringId& from, const StringId& to) const;   // all 0 when none was set. @ 0x005AB358
 
-    // Those parts of that sub-area stay as they are from now on, or no longer: then those of the one that is entered are turned on again, and
-    // any other's off. Nothing when there is none of that name. @ 0x001A6D74, without a crossing, and without
-    // what of another stays on because the one that is entered has it too
+    // Those parts of that sub-area stay as they are from now on, or no longer: then those of the one that is entered, and in a crossing of the one
+    // before, are turned on again, and any other's off. Nothing when there is none of that name. @ 0x001A6D74
     void keep(const StringId& area, uint32_t parts, bool kept);
 
     const SubAreaState* now() const { return m_now; }             // null until one is entered
@@ -179,14 +186,31 @@ class SubAreas {
 
     void drop_twins(file::PackManager& packs);                    // "_discardables" of what is loaded, and what nobody uses. @ 0x0015E694
 
-    // +0x000 not kept, 96 bytes: how far a crossing is, 0x0015E008
+    // The parts of one that are turned on or off, a few in each step.
+    struct Turning {
+        uint32_t part = 0;                       // +0x0C, the next
+        SubAreaState* state = nullptr;           // +0x10, null when nothing is being turned
+        SubAreaState* other = nullptr;           // +0x14
+        bool on = false;                         // +0x18
+        bool even_if_kept = false;               // +0x19
+    };
+    void cross_smoothly();                       // @ 0x0015E4C0
+    void end_smooth(const SubAreaState* next);   // before that one is entered, or null. @ 0x002DF800
+    void start_turning(const Turning& what);     // what is being turned is done at once first
+    void step_turning();                         // @ 0x00146318
+
+    // +0x00 not kept, 8 bytes: nothing was seen to make the first other than 0; how the last crossing ended
+    Crossing m_crossing = Crossing::kNone;       // +0x08
+    Turning m_turning;
+    float m_camera_change = 0;                   // +0x1C, how fast the camera's speed changed before it was slowed for this one; 0: it wasn't
+    // +0x20 not kept, 64 bytes: Samus in a faded crossing, 0x0015E008
     SubAreaFiles m_go, m_come;                   // +0x060: actor files that go, that come; cutscenes that come, that go; packs that go, that come
     SubAreaFiles m_loaded;                       // +0x0F0
     SubAreaState* m_now = nullptr;               // +0x138
     SubAreaState* m_before = nullptr;            // +0x13C
     List<SubAreaState> m_states;                 // +0x140
     List<SubArea> m_areas;                       // +0x158
-    // +0x170 not kept, 52 bytes: more of the first
+    // +0x170 not kept, 52 bytes: the lights that a crossing fades, 0x00162364
 };
 extern SubAreas* g_sub_areas;                    // @ 0x0076F240
 
@@ -206,15 +230,18 @@ List<StringId> actor_files_of(const SubAreaState& state, const ScenarioEntities*
 List<StringId> packs_of(const SubAreaState& state, const data::PackSets& sets);               // @ 0x00181F38
 
 // What entering one does to the level; level_loading_steps.cpp. The ones that give back a bool are to be called until it is true.
-void enter_surroundings(const SubAreaState& state);          // 0x0015E3BC: the look, the sounds and the music, all at once
+void enter_surroundings(const SubAreaState& state, bool at_once);   // 0x0015E3BC: the look, the sounds and the music
 bool camera_plays_file();                                    // in 0x00145920: then no files come or go for a sub-area
-void plan_sub_area_files(SubAreas& all, const SubAreaState& to);
+bool plan_sub_area_files(SubAreas& all, const SubAreaState& to);    // true: something comes or goes
 void change_sub_area_files(SubAreas& all);
-void cross_sub_areas(const SubAreaState& from, const SubAreaState& to);   // 0x0015E008, 0x0015E4C0
+void fade_into_sub_area(const SubAreaState& from, const SubAreaState& to);   // 0x0015E008
+// Slows the camera for a moment and gives how fast its speed changed before that; 0 without a camera. In 0x00146318
+float slow_camera();
 void use_level_walls(const StringId& name);                  // @ 0x00178FCC, which also keeps the name
-bool turn_scenery_group(const StringId& name, bool on);      // 0x001D6224: scenery or lights
-bool turn_actor_group(const StringId& name, bool on);        // @ 0x001789EC, 0x00178C28
-bool turn_block_group(const StringId& name, bool on);        // 0x00188D74
+// `staying`: what that group has too isn't touched; null when there is none.
+bool turn_scenery_group(const StringId& name, bool on, const StringId* staying);   // 0x001D6224, 0x00175AF8: scenery or lights
+bool turn_actor_group(const StringId& name, bool on, const StringId* staying);     // @ 0x001789EC, 0x00178C28, 0x001795A4, 0x001798B4
+bool turn_block_group(const StringId& name, bool on, const StringId* staying);     // 0x00188D74, 0x00166038
 // In the change of files, in its order.
 void let_effects_go();                                       // 0x0014322C
 void drop_cutscene(const StringId& name);                    // 0x00184680

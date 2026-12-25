@@ -127,9 +127,9 @@ on all the same), and has the pass seen through it. It is asked for its field, p
   camera's space that holds the followed place. In none, the last one stays, and the view doesn't go lower than it was. The sub-area that has the new region's shape is entered (0x2DFA04,
   [sub-areas.md](sub-areas.md)).
 - **A script holds it in one region**, wherever Samus goes, until it lets go (`SetCollisionCameraLocked`, 0x23EC88, 0x2DF108, 0x2DF160). That one's sub-area is entered at once.
-- **The region before** is remembered until the view, a hundredth smaller than it is, doesn't cross the new one's outline (0x35BF38, 0x35BE1C). In the original a crossing into the new sub-area goes on then (0x2DFB98).
+- **The region before** is remembered until the view, a hundredth smaller than it is, doesn't cross the new one's outline (0x35BF38, 0x35BE1C). A smooth crossing into the new sub-area ends then (0x2DFB98).
 
-**Not ported:** a crossing from one sub-area to another, so the camera never says that one began.
+The camera is told (0x35BB8C's answer) when a smooth crossing is under way after it went into another region: [sub-areas.md](sub-areas.md), "Crossing".
 
 ### How it follows Samus
 
