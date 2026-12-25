@@ -22,7 +22,6 @@ GLUE = f"""
 #include "game/graphics/scene_steps.h"
 namespace msr::game {{
 struct CameraView {{ uint32_t id; }};                       // +0x00
-struct DrawnItem {{ uint32_t id; }};                        // +0x00
 // vtable 0x{OBJECT:08X}
 struct TestObject : PassObject {{
     void make_ready(bool now) override {{ note("ready %u %d", id, now); }}
@@ -47,7 +46,7 @@ struct TestDrawer : ItemDrawer {{
         note("draw %u %08X %08X %08X %08X view %u at %u %u %u %u %08X %08X clears %d %d items %u", id, shown(l.clear_color[0]), shown(l.clear_color[1]),
              shown(l.clear_color[2]), shown(l.clear_depth), view ? view->id : 0, l.view->m_x, l.view->m_y, l.view->m_width, l.view->m_height,
              shown(l.view->m_nearest), shown(l.view->m_farthest), l.clears_color, l.clears_depth, count);
-        for (uint32_t i = 0; i < count; ++i) note("of %u", items[i]->id);
+        for (uint32_t i = 0; i < count; ++i) note("of %u", items[i]->m_kind);
     }}
     uint32_t id;                                            // +0x04
 }};
@@ -146,9 +145,14 @@ def view(id):
     return Object("SceneCamera", m_view=Object("CameraView", id=id))
 
 
+def item_of(id):
+    """An item known by its kind, which nothing here looks at."""
+    return Object("DrawnItem", m_kind=id, m_part=0, m_holder=None)
+
+
 def objects(id, count):
     return Object("TestObjects", id=id, count=count, list=Pointers([
-        Object("TestObject", id=100 * id + i, drawn=Object("DrawnItem", id=100 * id + i + 50)) for i in range(count)]) if count else None)
+        Object("TestObject", id=100 * id + i, drawn=item_of(100 * id + i + 50)) for i in range(count)]) if count else None)
 
 
 def layer(id, count=2, camera=True, things=True, first=0, second=0, only_seen=0, m141=0):
@@ -157,7 +161,7 @@ def layer(id, count=2, camera=True, things=True, first=0, second=0, only_seen=0,
 
 
 def items(room=4, count=0):
-    held = [Object("DrawnItem", id=900 + i) for i in range(count)]
+    held = [item_of(900 + i) for i in range(count)]
     return dict(data_=Pointers(held + [None] * (room - count)), count_=count, room_=room, step_=10, grows_on_access_=1)
 
 
@@ -166,7 +170,7 @@ def kind(name, id=7, screen=0, count=0):
     if name != "WorldKind":
         return Object(name, m_camera=None, m_drawer=drawer, m_screen=screen)
     return Object(name, m_camera=None, m_drawer=drawer, m_screen=screen, m_items=items(count=count),
-                  m_gatherer=Object("TestGatherer", m_camera=None, found=Object("DrawnItem", id=77)))
+                  m_gatherer=Object("TestGatherer", m_camera=None, found=item_of(77)))
 
 
 def scene_pass(kind=None, layer=None, camera=None, **members):
