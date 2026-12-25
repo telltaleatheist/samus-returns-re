@@ -190,7 +190,7 @@ uint32_t find_missing(const DrawSettings& s, const Draw& draw, Program program) 
             continue;
         miss(Missing::kTextureKind, i == 0 && t.kind != 0);
         miss(Missing::kTextureFormat, !can_decode(t.format, t.width, t.height));
-        miss(Missing::kSmallerSizes, t.minify != 0 && t.minify != 3);
+        miss(Missing::kSmallerSizes, t.last_size != 0 && t.minify != 0 && t.minify != 3);
     }
     for (int i = 0; i < 6; ++i) {
         const Stage& stage = s.stages[i];

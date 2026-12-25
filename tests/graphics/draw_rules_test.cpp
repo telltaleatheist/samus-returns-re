@@ -55,7 +55,7 @@ void left_out() {
         {Missing::kTextureFormat, [](DrawSettings& s, Draw&) { s.textures[0].width = 9; }},
         {Missing::kTextureOff, [](DrawSettings& s, Draw&) { s.textures[0].kind = 5; }},
         {Missing::kTextureOff, [](DrawSettings& s, Draw&) { s.stages[5].color_sources[0] = 4; }},
-        {Missing::kSmallerSizes, [](DrawSettings& s, Draw&) { s.textures[0].minify = 4; }},
+        {Missing::kSmallerSizes, [](DrawSettings& s, Draw&) { s.textures[0].minify = 4, s.textures[0].last_size = 1; }},
         {Missing::kLightColors, [](DrawSettings& s, Draw&) { s.stages[0].alpha_sources[0] = 1; }},
         {Missing::kLightColors, [](DrawSettings& s, Draw&) { s.stages[4].color_sources[2] = 2; }},
         {Missing::kMixing, [](DrawSettings& s, Draw&) { s.stages[3].combine[0] = 6; }},
@@ -87,6 +87,10 @@ void left_out() {
     s.stages[0].color_sources[2] = 1;
     s.stages[5].color_sources[1] = 5;
     same("inputs that aren't used", missing_of(s), 0);
+    for (const uint8_t minify : {1, 2, 4, 5}) {
+        s.textures[0].minify = minify;
+        same("smaller sizes of a texture that has none", missing_of(s), 0);
+    }
     same("the textures read", textures_read(s), 1);
 }
 

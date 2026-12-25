@@ -139,6 +139,8 @@ same registers from what ours told; a register that only one side has fails the 
 **Not ported:** what makes the sign's picture (0x155D84), so `show_home_refused` doesn't ask for it yet, 3D, the 3DS's copies between its pictures, and a number at +0x8AF4 that is changed around a pass on the
 top screen (0x58C608); what it is for: not checked.
 
+Nothing in ours makes the list of shaders yet, or loads `shader_hud` into it: the start of the drawing object (0x13E8CC) does both, and isn't ported.
+
 `flat_pass_0058F2C4` (`tests/graphics/test_flat_pass.py`) runs the whole pass on both sides and compares every setting, the clear and the items in order; `draw_home_sign_0058C820` does the same for the sign at every millisecond of its fades.
 
 ## Pictures and text

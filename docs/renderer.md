@@ -15,7 +15,7 @@ not tried. How the original draws is in docs/graphics.md. Code: `src/platform/gf
 ## What isn't drawn yet
 
 A draw that asks for something ours doesn't have is left out whole, counted and named (`Missing`, and the `not_drawn` rows of `shared/strings.csv`), never drawn wrongly:
-vertex programs without one of ours, texture kinds other than flat, formats other than the six, smaller texture sizes, the lights' colors, dot products, the fourth texture, fog, a
+vertex programs without one of ours, texture kinds other than flat, formats other than the six, a texture's smaller sizes when it has some (the flat pass asks for them always, but the two textures looked at have one size), the lights' colors, dot products, the fourth texture, fog, a
 stencil, blending by the smaller or larger value or by the constant's alpha, and depth written without a test. A
 vertex program that has none of ours is counted by its name too. So is a draw whose indices lead past the bytes of its corners: it is refused before anything is read.
 Nothing prints the counts yet: that comes with the drawing set-up.
@@ -23,7 +23,7 @@ Nothing prints the counts yet: that comes with the drawing set-up.
 ## Pictures
 
 The console keeps its pictures lying on their sides: the top screen is 240 by 400, the bottom one 240 by 320, each row running up the screen. Ours do the same, so the game's
-places and sizes hold. `Image::upright` stands one up. The two screens are two pictures. How they share a window isn't decided.
+places and sizes hold. `Image::upright` stands one up. The two screens are two pictures (`draw_in`): the game says with each draw and each `clear` which one it is for. How they share a window isn't decided.
 
 Rows count up from the lowest on the console and down from the top on the PC. A texture's first row in memory is the PC's first row, and the shaders turn the coordinate over.
 
@@ -57,7 +57,9 @@ Certain from those sources: the inputs, the parts of a color, and operations 0 t
 Written by hand from the originals' instructions, with the constants kept beside them in the shader files. Of 29, two are here: `shader_hud_ctr` (pictures and text) and
 `pp_mixer_ctr` (the effects over the scene). Everything they draw is flat, at depth `DepthRange::offset`.
 
-Not checked against a picture of the game yet: which way round its triangles turn, and which way up its textures lie. The first picture of the menus will show both.
+**Seen, 2026-12-24:** the title's logo and a line of text in one of the game's fonts, both read from a dump and drawn on both screens by the game's own flat pass. They are the right way up and not
+mirrored, with corners and texture places as the game makes them for a sprite (0x554BA0: two triangles, 0 2 1 and 1 2 3, of corners that go left to right, then down). Triangles that turn the other
+way aren't drawn, as asked. Not compared with a picture of the original yet.
 
 ## The shaders
 
