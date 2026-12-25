@@ -1,0 +1,182 @@
+// A model's file (MMDL) and a model's animation (MANM), read into structures of our own. docs/models.md.
+#pragma once
+#include <cstdint>
+#include <map>
+#include <vector>
+
+#include "game/file/devices.h"
+#include "game/graphics/vertex_format.h"
+#include "game/math/matrix.h"
+
+namespace msr::resource {
+
+struct ModelVertices {                   // 0x18 bytes and 0x10 for each attribute
+    struct Attribute {
+        game::VertexUse use;             // +0x00
+        uint32_t offset;                 // +0x04, in the data
+        uint32_t numbers;                // +0x08: the kind of number in the low half, how many in the high one
+    };
+    // +0x00 not kept, 4 bytes: where the original puts what it makes of these
+    uint32_t flags;                      // +0x04, of game::BufferFlags
+    uint32_t bytes;                      // +0x08
+    uint32_t count;                      // +0x0C
+    const uint8_t* data;                 // +0x10, in the file
+    std::vector<Attribute> attributes;   // +0x18, their number at +0x14
+};
+
+struct ModelIndices {                    // 0x14 bytes
+    // +0x00 not kept, 4 bytes: as in ModelVertices
+    uint32_t numbers;                    // +0x04
+    uint32_t flags;                      // +0x08
+    uint32_t count;                      // +0x0C, of 16 bits each
+    const uint8_t* data;                 // +0x10, in the file
+};
+
+// Triangles that are moved by the same few joints.
+struct ModelPart {                       // 0x10 bytes
+    const ModelIndices* indices;         // +0x00
+    uint32_t joints_each;                // +0x04, 0 to 2: how many joints move a vertex, or so it looks
+    std::vector<uint32_t> joints;        // +0x0C, by number; how many at +0x08
+};
+
+struct ModelMesh {                       // 0x58 bytes
+    Matrix place;                        // +0x00
+    Vector3 middle;                      // +0x40, or so it looks
+    const ModelVertices* vertices;       // +0x4C
+    // +0x50 not kept, 4 bytes: how many parts, which the original counts
+    std::vector<ModelPart> parts;        // +0x54
+};
+
+// A material's place for a texture. The file has the numbers the picture is set with behind the first word.
+struct ModelTexture {                    // 0x3C bytes
+    const char* name;                    // the material's +0x94, +0x9C, +0xA4; "" for none
+    bool there;                          // the material's +0x98, +0xA0, +0xA8: without one the name isn't looked at
+    // +0x00 not kept, 4 bytes: where the original puts the texture
+    uint32_t settings[14];               // +0x04, not looked at yet
+};
+
+struct ModelMaterial {                   // 0x114 bytes, or more
+    const char* name;                    // +0x00
+    const char* shader;                  // +0x04
+    uint32_t settings[35];               // +0x08, colors and what the pixels go through: not looked at yet
+    ModelTexture textures[3];            // +0x94
+    uint32_t more_settings[21];          // +0xAC
+    const char* lookup;                  // +0x100, a table's texture, by its name
+};
+
+struct ModelMeshId {                     // 0x08 bytes
+    const char* name;                    // +0x00
+    uint32_t shown;                      // +0x04, 0 or 1; what reads it wasn't looked at
+};
+
+// What is drawn: a mesh in a material.
+struct ModelNode {                       // 0x14 bytes
+    const ModelMesh* mesh;               // +0x00
+    const ModelMaterial* material;       // +0x04
+    const ModelMeshId* id;               // +0x08, null: none
+    uint32_t m0C;                        // +0x0C, 0 or 1
+    uint32_t m10;                        // +0x10, 0 to 3
+};
+
+struct ModelTransform {                  // 0x64 bytes
+    Vector3 place;                       // +0x00
+    Vector3 angles;                      // +0x0C, in radians
+    Vector3 scale;                       // +0x18
+    // +0x24 not kept, 64 bytes: the matrix that the original makes of the three
+};
+
+struct ModelJoint {                      // 0x14 bytes
+    const ModelTransform* transform;     // +0x00
+    const char* name;                    // +0x04
+    const char* parent;                  // +0x08, its name; "" for none
+    uint32_t m0C;                        // +0x0C, 0 or 1
+    // +0x10 not kept, 4 bytes: a list, empty in every file of the game's
+};
+
+struct ModelCurve {                      // 0x18 bytes
+    uint32_t count;                      // +0x00, keys
+    uint32_t bytes_each;                 // +0x04
+    uint32_t m08, m0C;                   // +0x08
+    uint32_t m10;                        // +0x10, a float
+    const uint8_t* keys;                 // +0x14, in the file; null: none
+    bool there;                          // whether the file has it at all
+};
+
+// How a material moves by itself.
+struct ModelMaterialAnimation {          // 0x24 bytes
+    const ModelMaterial* material;       // +0x00
+    const char* m04;                     // +0x04, a text
+    uint32_t kind;                       // +0x08: 0 has the first five curves, 1 the first four
+    uint32_t loops;                      // +0x0C, or so it looks
+    float length;                        // +0x10
+    uint32_t m14;                        // +0x14, which of the textures, or so it looks
+    std::vector<ModelCurve> curves;      // +0x18, +0x1C, +0x20 lead to them
+};
+
+class ModelFile {
+ public:
+    explicit ModelFile(file::Bytes bytes);   // @ 0x0054EA68, with 0x0054E5BC and 0x0057A510
+    ModelFile(const ModelFile&) = delete;
+    ModelFile& operator=(const ModelFile&) = delete;
+
+    bool whole() const { return whole_; }    // FIX (A): false, and nothing in it, for a file that leads outside itself
+    const std::vector<ModelVertices>& vertices() const { return vertices_; }
+    const std::vector<ModelIndices>& indices() const { return indices_; }
+    const std::vector<ModelMesh>& meshes() const { return meshes_; }
+    const std::vector<ModelMaterial>& materials() const { return materials_; }
+    const std::vector<ModelNode>& nodes() const { return nodes_; }
+    const std::vector<ModelMeshId>& mesh_ids() const { return mesh_ids_; }
+    const std::vector<ModelTransform>& transforms() const { return transforms_; }
+    const std::vector<ModelJoint>& joints() const { return joints_; }
+    const std::vector<ModelMaterialAnimation>& material_animations() const { return material_animations_; }
+
+ private:
+    // The file: 0x30 bytes, the letters and the version, then nine lists. An entry is the offset of a thing and of the next entry.
+    std::vector<ModelVertices> vertices_;                       // +0x08
+    std::vector<ModelIndices> indices_;                         // +0x0C
+    std::vector<ModelMesh> meshes_;                             // +0x10
+    std::vector<ModelMaterial> materials_;                      // +0x14
+    std::vector<ModelNode> nodes_;                              // +0x18
+    std::vector<ModelMeshId> mesh_ids_;                         // +0x1C
+    std::vector<ModelTransform> transforms_;                    // +0x20
+    std::vector<ModelJoint> joints_;                            // +0x24, by way of two words, the first of which is the list
+    // +0x28 not kept, 4 bytes: a list of names, empty in every file of the game's
+    std::vector<ModelMaterialAnimation> material_animations_;   // +0x2C
+    bool whole_ = false;
+};
+
+// How one of a joint's nine numbers moves: a constant, or keys that a curve goes through.
+struct AnimationTrack {
+    struct Key {
+        float frame, value;
+        float in, out;                   // the slopes before and after it, or so it looks
+    };
+    uint16_t count = 0;                  // +0x00, keys; 0: only `value`
+    uint16_t m02 = 0;                    // +0x02, 2 in every file of the game's
+    float value = 0;                     // +0x08 of a constant
+    std::vector<Key> keys;               // +0x04
+};
+
+struct AnimatedJoint {                   // 0x28 bytes
+    uint32_t joint;                      // +0x00, its name's hash
+    AnimationTrack place[3];             // +0x04. One that the file lacks is the constant 0
+    AnimationTrack angles[3];            // +0x10, or so it looks: 0 too
+    AnimationTrack scale[3];             // +0x1C: 1
+};
+
+class AnimationFile {
+ public:
+    explicit AnimationFile(file::Bytes bytes);   // 0x550B58, 0x550B20, 0x55095C
+    bool whole() const { return whole_; }        // FIX (A): as ModelFile's
+    bool loops() const { return loops_; }
+    float length() const { return length_; }
+    const std::vector<AnimatedJoint>& joints() const { return joints_; }
+
+ private:
+    bool loops_ = false;                  // the file's +0x08, or so it looks
+    float length_ = 0;                    // the file's +0x0C, in frames
+    std::vector<AnimatedJoint> joints_;   // the file's +0x14, their number at +0x10
+    bool whole_ = false;
+};
+
+}  // namespace msr::resource

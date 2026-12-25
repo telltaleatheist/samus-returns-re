@@ -17129,8 +17129,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0054E294	724				unknown	none	no evidence			
 0054E568	20				unknown	none	no evidence			
 0054E57C	64				unknown	none	no evidence			
-0054E5BC	1196				unknown	none	no evidence			
-0054EA68	2016				unknown	none	no evidence			
+0054E5BC	1196				unknown	none	no evidence	src/game/resource/model_file.cpp ModelFile	model_files	
+0054EA68	2016				unknown	none	no evidence	src/game/resource/model_file.cpp ModelFile	model_files	
 0054F248	1200	28			unknown	none	no evidence			
 0054F6F8	172				unknown	none	no evidence			
 0054F7A4	20				unknown	none	no evidence			
@@ -17145,11 +17145,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0055067C	232				unknown	none	no evidence	src/game/resource/graphics_resource.cpp	graphics_requests	
 00550764	56				lua	weak	related code 0.62, strength 1.0: neighbors	src/game/resource/graphics_resource.cpp	graphics_requests	
 0055079C	156	4			lua	high	Lua's libraries or interpreter, or called by them	src/game/resource/graphics_resource.cpp	graphics_requests	
-00550838	292				unknown	none	no evidence			
-0055095C	452	12		1158	graphics-engine	high	file 1158: reads its variable 007C7E84			
-00550B20	56				graphics-engine	weak	related code 0.82, strength 2.0: neighbors, callees			
-00550B58	16				unknown	none	no evidence			
-00550B68	56				unknown	none	no evidence			
+00550838	292				unknown	none	no evidence	src/game/resource/model_file.cpp AnimationFile	model_files	
+0055095C	452	12		1158	graphics-engine	high	file 1158: reads its variable 007C7E84	src/game/resource/model_file.cpp AnimationFile	model_files	
+00550B20	56				graphics-engine	weak	related code 0.82, strength 2.0: neighbors, callees	src/game/resource/model_file.cpp AnimationFile	model_files	
+00550B58	16				unknown	none	no evidence	src/game/resource/model_file.cpp AnimationFile	model_files	
+00550B68	56				unknown	none	no evidence	src/game/resource/model_file.cpp AnimationFile	model_files	
 00550BA0	552				unknown	none	no evidence	src/game/resource/graphics_resource.cpp	graphics_requests	
 00550DC8	68				unknown	none	no evidence	src/game/resource/graphics_resource.cpp	graphics_requests	
 00550E0C	224				unknown	none	no evidence			
@@ -17433,7 +17433,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0057A4C4	4				unknown	none	no evidence			
 0057A4C8	56				unknown	none	no evidence			
 0057A500	16				unknown	none	no evidence			
-0057A510	196				unknown	none	no evidence			
+0057A510	196				unknown	none	no evidence	src/game/resource/model_file.cpp ModelFile	model_files	
 0057A5D4	556	28			graphics-engine	weak	related code 0.72, strength 1.4: shared data, callees			
 0057A800	60	4			unknown	none	no evidence			
 0057A83C	84				unknown	none	no evidence			
