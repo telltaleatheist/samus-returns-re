@@ -1,6 +1,7 @@
 #include "game/camera/camera_presets.h"
 
 #include "game/camera/camera_fx.h"
+#include "game/reflection/class_table.h"
 #include "game/script/arguments.h"
 
 namespace msr::game {
@@ -11,7 +12,7 @@ std::vector<CCameraFX*> g_camera_presets;
 void add_camera_preset(const char* name, const char* class_name, const script::Properties& fields) {
     if (!name || !*name)
         return;
-    const CClass* const type = find_class(StringId(class_name));
+    const CClass* const type = class_table().find(String(class_name));
     if (!type || !type->code->create || !type->derives_from(&CCameraFX::s_class))
         return;
     auto* const preset = static_cast<CCameraFX*>(type->code->create());

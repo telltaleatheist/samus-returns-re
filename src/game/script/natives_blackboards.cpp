@@ -6,8 +6,8 @@ namespace msr::script {
 
 // 0x6C6B3C
 const std::vector<Native> kBlackboardNatives = {
-    {"AddPackage", 0x22EB64},
-    {"SetDefaultPackage", 0x23D844},
+    {"AddPackage", 0x22EB64, add_blackboard_package},
+    {"SetDefaultPackage", 0x23D844, set_default_blackboard_package},
     {"Load", 0x225E60},
     {"CopyCurrentToCheckPointAndSaveData", 0x245840},
     {"ExistsProps", 0x230A80},

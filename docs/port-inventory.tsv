@@ -5419,7 +5419,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0022E86C	116	16			lua	high	in the script function table 006C6BE8			
 0022E8E0	356	16			lua	likely	related code 1.00, strength 3.0: neighbors, callers			
 0022EA44	288	12			lua	weak	related code 0.82, strength 3.7: neighbors, callers			
-0022EB64	232	12			lua	high	in the script function table 006C6B3C			
+0022EB64	232	12			lua	high	in the script function table 006C6B3C	src/game/script/game_functions.cpp add_blackboard_package	script_calls	
 0022EC4C	180	12			lua	high	in the script function table 006C6B3C			
 0022ED00	108	8			lua	high	in the script function table 006C7E18			
 0022ED6C	28	4			lua	high	in the script function table 006C7E18			
@@ -5688,7 +5688,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023D5FC	332	24			lua	high	in the script function table 006C6BE8			
 0023D748	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0023D750	244	92			unknown	none	no evidence			
-0023D844	108	8			lua	high	in the script function table 006C6B3C			
+0023D844	108	8			lua	high	in the script function table 006C6B3C	src/game/script/game_functions.cpp set_default_blackboard_package	script_calls	
 0023D8B0	52	4			lua	high	in the script function table 006C7E18			
 0023D8E4	224	28			lua	high	in the script function table 006C7E18			
 0023D9C4	96	8			lua	high	in the script function table 006C6BE8			

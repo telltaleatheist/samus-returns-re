@@ -46,7 +46,8 @@ to the front of its bucket, so of two with one key the later is found.
 
 ## Not ported
 
-Reading one from a file (0x24B744, 0x24C0F4, 0x211D4C) and writing one, which come with the saves; the script's functions.
+Reading one from a file (0x24B744, 0x24C0F4, 0x211D4C) and writing one, which come with the saves; the scripts' functions but `AddPackage` and `SetDefaultPackage` (`src/game/script/game_functions.cpp`),
+which act on the last save's blackboard.
 
 ## Tests
 

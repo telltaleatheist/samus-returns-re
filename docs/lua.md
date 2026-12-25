@@ -285,16 +285,11 @@ so on, with the count (`src/app/script_log.h`).
 the ones they were registered with; other types are reported and the function isn't called. The letter `o`, which 3
 registered functions have, isn't there yet, as none of the three is ported.
 
-### What the start-up scripts still need
+### The start-up scripts
 
 The game loads seven scripts before its first mode (0x10D6B8): init, scenario, camerafxpresets, cutscenes, husks, enemies
-and sound. From the player's own dump all seven load, with what they import, and run to the end. They call these native
-functions that aren't ported:
-
-| Function | Address |
-|---|---|
-| `Blackboard.SetDefaultPackage` | 0x23D844 |
-| `Blackboard.AddPackage` | 0x22EB64 |
+and sound. From the player's own dump all seven load, with what they import, run to the end, and find every native function
+they call.
 
 ## How this was checked
 
@@ -312,7 +307,7 @@ the game's float mode:
 | `lua_suite` | 19 scripts of the official 5.1 test suite the same way, with failed asserts printed instead of stopping | the same |
 | `lua_shipped` | every script in the player's dump, loose and in packs, through our loader and back out through our writer | all 242 load, and come back byte for byte |
 | `script_calls` | loading, calling and unloading made-up scripts, native functions' arguments, `V3D`, typed objects, the delayed calls, the call at slow motion's end, the camera's presets, and what else the start-up scripts hand to the game: 150 runs of drawn commands | the same |
-| `open_dump_real` | the seven start-up scripts from the player's dump, in our program | all load; only the functions listed above are missing |
+| `open_dump_real` | the seven start-up scripts from the player's dump, in our program | all load, and no function they call is missing |
 | `random_00103580` | 20,000 numbers of `rand`, from the start and from 49 seeds | the same |
 
 `compare.py` lists the lines that may differ and by how much; anything else fails. Of the suite, `all.lua`, `main.lua` and

@@ -8,6 +8,7 @@
 
 #include "game/base/string.h"
 #include "game/base/string_id.h"
+#include "game/engine/blackboard.h"
 #include "game/engine/easing.h"
 #include "game/engine/game_modes.h"
 #include "game/input/input_listener.h"
@@ -92,7 +93,12 @@ class GameObject {
     // +0x3B4 not kept, 92 bytes: the save or load being done, 0x116CB0
     // +0x410 not kept, 4 bytes: a handle, the camera entity, 0x144CE8
     String m_profile{""};                      // +0x414
-    // +0x428 not kept, 768 bytes: six blackboards (blackboard.h), 0x114D0C
+    Blackboard m_profile_board;                // +0x428
+    Blackboard m_board;                        // +0x4A8, the game now
+    Blackboard m_checkpoint_board;             // +0x528
+    Blackboard m_saved_board;                  // +0x5A8, the last save
+    Blackboard m628;                           // +0x628
+    Blackboard m6A8;                           // +0x6A8, emptied with the scenario
     // +0x728 not kept, 28 bytes: each scenario's blackboard section: s_blackboard_sections
     // +0x744 not kept, 24 bytes: the fade behind the menus, 0x12BC9C
     // +0x75C not kept, 40 bytes: the first screen fade, 0x1153DC

@@ -107,13 +107,6 @@ ClassTable& table() {
 }
 }  // namespace
 
-const CClass* find_class(const StringId& name) {
-    for (const CClass* one : all_classes())
-        if (name == StringId(one->name))
-            return one;
-    return nullptr;
-}
-
 // @ 0x0011E3E0. Each class went to the front of the original's list (0x005497AC), so the last comes first.
 void build_classes() {
     const std::span<CClass* const> classes = all_classes();

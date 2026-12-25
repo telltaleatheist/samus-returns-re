@@ -16,6 +16,7 @@
 #include "game/lua/lua_state.h"
 #include "game/lua/script_garbage.h"
 #include "game/reflection/class.h"
+#include "game/reflection/class_table.h"
 #include "game/script/delayed_calls.h"
 #include "game/script/report.h"
 #include "game/script/script_host.h"
@@ -263,6 +264,14 @@ int main() {
         } else if (what == "presets") {
             for (const CTypedObject* preset : game::g_camera_presets)
                 show_fields(*preset);
+        } else if (what == "packages") {
+            for (const char* name : {"PLAYER", "GAME", "x", "12", "", "Nobody"}) {
+                const auto* package = object->m_saved_board.section(name_hash(name)).package;
+                if (package)
+                    std::printf("package of %s: %s %u\n", name, package->name.c_str(), package->ids.size());
+                else
+                    std::printf("package of %s: none\n", name);
+            }
         } else if (what == "kept") {
             std::printf("path %s\n", object->m_data_path.c_str());
             for (const auto& [scenario, section] : object->s_blackboard_sections)
@@ -270,7 +279,7 @@ int main() {
             for (const game::Husk& husk : game::g_husks)
                 std::printf("husk %s %s %s %d\n", husk.map.c_str(), husk.place.c_str(), husk.name.c_str(), husk.m3C);
         } else if (what == "object") {
-            objects[part[1]].reset(find_class(StringId(part[2].c_str()))->code->create());
+            objects[part[1]].reset(class_table().find(StringId(part[2].c_str()))->code->create());
             push_object(L, *objects[part[1]]);
             lua_setfield(L, LUA_GLOBALSINDEX, part[1].c_str());
         } else if (what == "destroy") {

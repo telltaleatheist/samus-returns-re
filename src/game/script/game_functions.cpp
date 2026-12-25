@@ -38,4 +38,24 @@ int set_scenario_blackboard_section(lua_State* L) {
     return 0;
 }
 
+// FIX (A): what is no text in the list, the original measures at null.
+int add_blackboard_package(lua_State* L) {
+    const char* name = nullptr;
+    std::vector<std::string> sections;
+    if (read_arguments(L, "sS", &name, &sections)) {
+        std::vector<uint32_t> ids;
+        for (const std::string& section : sections)
+            ids.push_back(name_hash(section));
+        game::g_game->m_saved_board.add_package(StringId(name), ids);
+    }
+    return 0;
+}
+
+int set_default_blackboard_package(lua_State* L) {
+    const char* name = nullptr;
+    if (read_arguments(L, "s", &name))
+        game::g_game->m_saved_board.set_default_package(StringId(name));
+    return 0;
+}
+
 }  // namespace msr::script

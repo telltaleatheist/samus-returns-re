@@ -4,7 +4,6 @@
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM. RealDump reads your own dump, named by MSR_DUMP."""
 import os
 from pathlib import Path
-import re
 import subprocess
 import tempfile
 import unittest
@@ -160,9 +159,7 @@ class RealDump(Program):
         code, out, err = self.run_program("--dump", os.environ["MSR_DUMP"], "--frames", "45")
         self.assertEqual(code, 0, err)
         self.assertIn("ran 45 times: 1.500 seconds of game time", out)
-        # The start-up scripts load and run; what they ask for and we don't have yet is the list in docs/lua.md.
-        self.assertEqual(re.sub(r"The game's scripts asked for (\S+) \(0x\w+\), which isn't there yet, so nothing happened\.", r"\1", err).split(),
-                         ["Blackboard.SetDefaultPackage", "Blackboard.AddPackage"])
+        self.assertEqual(err, "")   # the start-up scripts load, run and find every function they call
 
 
 if __name__ == "__main__":

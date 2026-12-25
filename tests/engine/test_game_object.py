@@ -227,13 +227,13 @@ def keeps(calls):
 
 
 def message_array(calls):
-    """The listener's messages are made; the other arrays are of what ours doesn't keep."""
-    return calls.RUN if calls.reg("r1") == 0x12040C else calls.reg("r0")
+    """The listener's messages and the blackboards are made; the other arrays are of what ours doesn't keep."""
+    return calls.RUN if calls.reg("r1") in (0x12040C, 0x114D0C) else calls.reg("r0")
 
 
 NOT_KEPT = {a: keeps for a in (0x12D8BC, 0x1C310C, 0x115B40, 0x1337E8, 0x15AEA8, 0x16E9C8, 0x16E950, 0x12CF3C, 0x134A50,
                                0x13C7BC, 0x16EA10,
-                               0x114D0C, 0x12DA2C, 0x12BC9C, 0x1153DC, 0x12195C, 0x1215BC, 0x180C6C, 0x125844, 0x115674)}
+                               0x12DA2C, 0x12BC9C, 0x1153DC, 0x12195C, 0x1215BC, 0x180C6C, 0x125844, 0x115674)}
 
 
 @tested(0x0010DF68, {**NOT_KEPT, 0x2FDF80: message_array}, "new (g) GameObject;", takes=("pointer",), heap=LooseHeap,

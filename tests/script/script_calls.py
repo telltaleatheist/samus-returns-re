@@ -32,7 +32,7 @@ CLASS_REGISTRY = 0x76F230
 # camera's presets.
 CLASSES = (0x600C34, 0x5EE508, 0x6168D4, 0x668C3C, 0x5EE774, 0x61B33C, 0x646884, 0x64CE60, 0x63E44C, 0x65C090)
 CREATE = {"CTargetDistanceCondition": 0x29176C, "CCameraFX_CrossShake": 0x37F428}
-PATH, SECTIONS, PRESETS = 0x32C, 0x728, 0x1344   # in the game object
+PATH, SAVED_BOARD, SECTIONS, PRESETS = 0x32C, 0x5A8, 0x728, 0x1344   # in the game object
 
 out, cartridge, blocks, objects = [], {}, {}, {}
 reading = ["", 0, False]
@@ -260,6 +260,7 @@ def set_up():
     put(CLASS_REGISTRY, call(0x1A5820, allocate(0x58)))
     call(0x11E3E0, word(CLASS_REGISTRY))   # which builds their tables
     call(0x637DF4)   # makes the names of a husk's three texts
+    call(0x1B2D94, 0x708508, text_in(SCRATCH, b"ID"))   # the name of a section's id
     call(0x306158 | 1, 0x1F, text_in(SCRATCH, b"C"))   # setlocale, for the C library's tables
     call(0x10C450)
     no_properties()
@@ -268,6 +269,7 @@ def set_up():
     uc.mem_write(game, bytes(0x18C8))
     for name in (PATH, 0x384, 0x398):
         string_of("", game + name)
+    call(0x114D0C, game + SAVED_BOARD)
     put(game + SECTIONS, 0, 0, 0, 0, 10, 6, ALLOCATOR)
     put(game + PRESETS + 4, ALLOCATOR, 0, 0, allocate(4 * 7), 7, 7)   # an empty map of 7 lists
     uc.mem_write(word(game + PRESETS + 0x10), bytes(4 * 7))
@@ -402,6 +404,20 @@ def kept():
         out.append(f"husk {text_at(word(at))} {text_at(word(at + 0x14))} {text_at(word(at + 0x28))} {uc.mem_read(at + 0x3C, 1)[0]}\n")
 
 
+def packages():
+    """The package that each section of the last save goes to, by making them, and how many are named for it."""
+    for name in PACKED:
+        section = call(0x1C5428, word(GAME) + SAVED_BOARD, text_id(name))
+        package = word(section)
+        out.append(f"package of {name}: {text_at(word(word(package + 4))) + f' {word(package + 0x14)}' if package else 'none'}\n")
+
+
+def text_id(name):
+    """The hash of a text (0x001D0248), in memory, as 0x001C5428 takes it."""
+    put(SCRATCH + 0x90, call(0x1D0248, text_in(SCRATCH + 0x400, name.encode()), len(name), -1))
+    return SCRATCH + 0x90
+
+
 def destroy(name):
     slot(objects.pop(name), 4)
 
@@ -415,7 +431,7 @@ def show():
 
 
 COMMANDS = {"new": new, "file": file, "read": read, "load": load, "loadfile": loadfile, "run": run, "unload": unload,
-            "unloadall": unloadall, "call": a_call, "answer": answer, "update": update, "clear": clear, "slowend": slowend, "presets": presets, "kept": kept, "object": an_object,
+            "unloadall": unloadall, "call": a_call, "answer": answer, "update": update, "clear": clear, "slowend": slowend, "presets": presets, "kept": kept, "packages": packages, "object": an_object,
             "destroy": destroy}
 
 
@@ -446,6 +462,7 @@ NUMBERS = ["0", "-0", "1", "-1", "2", "0.5", "-2.5", "3.7", "1e10", "-1e10", "1e
 TEXTS = ["''", "'x'", "'Hello'", "'12'", "'0x10'", "'1.5'", "'a b'"]
 INDICES = ["0", "1", "2", "3", "-1", "1.5", "true", "'x'", "'y'", "'z'", "'w'", "'xy'"]
 SCRIPTS = ["Alpha", "Beta", "Gamma"]
+PACKED = ["PLAYER", "GAME", "x", "12", "", "Nobody"]   # sections, some of which scripts put in a package
 # Not main by "call": our side can't tell its failure from that of a script's main, which the original keeps to itself.
 FUNCTIONS = ["main", "Echo", "Count", "Nothing", "Fail", "Text", "Big", "Missing", "notone", "Later", "Yes", "Deep"]
 FIELDS = ["bNegate", "eReturnStatusSuccess", "fDistance", "sDistance", "vOffset", "eCompareOperator", "eMode", "eAxis",
@@ -575,6 +592,12 @@ def a_statement(rng):
             f"print(Game.SetDefaultPath({rng.choice(TEXTS)}))", f"Game.SetDefaultPath({a_value(rng)})", "Game.SetDefaultPath('a', 'b')",
             f"print(Game.SetScenarioBlackboardSectionID({rng.choice(TEXTS)}, {rng.choice(TEXTS)}))",
             f"Game.SetScenarioBlackboardSectionID({a_value(rng)}, {a_value(rng)})", "Game.SetScenarioBlackboardSectionID('a', 'b', 'c')"))
+    if kind < 56 and rng.random() < 0.5:   # only texts and numbers in the list: the original measures anything else at null (docs/fixes.md)
+        sections = ", ".join(rng.choice(("'PLAYER'", "'GAME'", "'x'", "'12'", "12", "''")) for _ in range(rng.randrange(4)))
+        return None, rng.choice((
+            *[f"print(Blackboard.AddPackage('{rng.choice(('common', 'maps', ''))}', {{{sections}}}))"] * 3,
+            f"Blackboard.AddPackage({a_value(rng)}, {{{sections}}})", "Blackboard.AddPackage('odd', 'x')", "Blackboard.AddPackage('odd', {'x'}, 1)",
+            f"print(Blackboard.SetDefaultPackage('{rng.choice(('common', 'maps', 'other', ''))}'))", f"Blackboard.SetDefaultPackage({a_value(rng)})"))
     if kind < 57:
         fields = ", ".join(f"{f} = {rng.choice((a_number(rng), a_number(rng), rng.choice(TEXTS), 'true', 'false'))}"
                            for f in rng.sample(SHAKE_FIELDS, rng.randrange(8)))
@@ -642,6 +665,12 @@ def the_first_run():
     yield "file", "t.lc", b"for _, s in ipairs({'a', 'b', 'a'}) do Game.SetScenarioBlackboardSectionID('x', s) end"
     yield "run", "t.lua"
     yield ("kept",)
+    # The default package: one that is there, and one without a name.
+    for given in (b"Blackboard.AddPackage('common', {'PLAYER'}) Blackboard.SetDefaultPackage('common')", b"Blackboard.SetDefaultPackage('')"):
+        yield ("new",)
+        yield "file", "t.lc", given
+        yield "run", "t.lua"
+        yield ("packages",)
 
 
 def a_run(rng):
@@ -700,6 +729,7 @@ def a_run(rng):
             yield "run", f"t{number}.lua"
     yield ("presets",)
     yield ("kept",)
+    yield ("packages",)
 
 
 def main():

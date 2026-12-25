@@ -116,8 +116,6 @@ bool set_by_name(CTypedObject& object, const StringId& name, const Value& value)
 
 // Every ported class, in the order of the original's source files (classes.cpp).
 std::span<CClass* const> all_classes();
-// The class of that name, or null. The original has a hash table of them. @ 0x001E15D8
-const CClass* find_class(const StringId& name);
 // Fills the tables of all of them, at start-up. @ 0x0011E3E0
 void build_classes();
 

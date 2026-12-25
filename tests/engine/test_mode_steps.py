@@ -2,7 +2,7 @@
 the game is paused. The rest of a mode's step isn't ported, so the original's ends where that call is made."""
 import itertools
 
-from engine.game_object_calls import arrange, game, text
+from engine.game_object_calls import BOARDS, arrange, game, text
 from engine.calls import Calls
 from harness.differential import Case, Object, differential
 from harness.floats import bits
@@ -10,7 +10,7 @@ from harness.names import Names
 
 UPDATE, MADE = 0x3E0F28, 0x07610800
 SAVED = ["sp", *(f"r{i}" for i in range(4, 12)), *(f"d{i}" for i in range(8, 16))]
-SOURCES = ["src/game/engine/mode_steps.cpp", "src/game/engine/game_modes.cpp", "src/game/base/string.cpp"]
+SOURCES = ["src/game/engine/mode_steps.cpp", "src/game/engine/game_modes.cpp", "src/game/base/string.cpp", *BOARDS]
 
 
 def begin(calls, case):
