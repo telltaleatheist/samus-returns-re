@@ -213,6 +213,8 @@ target_link_libraries(msr_game PUBLIC msr_lua msr_clock msr_float_math msr_data)
 msr_game_code(msr_game)
 
 add_library(msr_platform STATIC
+  src/platform/audio/adpcm.cpp
+  src/platform/audio/mixer.cpp
   src/platform/fs/folders.cpp
   src/platform/fs/game_code.cpp
   src/platform/fs/sha1.cpp
@@ -301,6 +303,8 @@ add_executable(registrations_probe EXCLUDE_FROM_ALL tests/reflection/registratio
 target_link_libraries(registrations_probe PRIVATE msr_game)
 add_executable(input_steps_probe EXCLUDE_FROM_ALL tests/input/input_steps_probe.cpp)
 target_link_libraries(input_steps_probe PRIVATE msr_game)
+add_executable(mixer_test EXCLUDE_FROM_ALL tests/audio/mixer_test.cpp)
+target_link_libraries(mixer_test PRIVATE msr_platform)
 add_executable(pc_input_test EXCLUDE_FROM_ALL tests/input/pc_input_test.cpp)
 target_link_libraries(pc_input_test PRIVATE msr_game msr_platform)
 add_executable(device_requests_probe EXCLUDE_FROM_ALL tests/file/device_requests_probe.cpp)
