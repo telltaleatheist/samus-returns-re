@@ -56,7 +56,7 @@ void left_out() {
         {Missing::kTextureOff, [](DrawSettings& s, Draw&) { s.textures[0].kind = 5; }},
         {Missing::kTextureOff, [](DrawSettings& s, Draw&) { s.stages[5].color_sources[0] = 4; }},
         {Missing::kSmallerSizes, [](DrawSettings& s, Draw&) { s.textures[0].minify = 4, s.textures[0].last_size = 1; }},
-        {Missing::kSmallerSizes, [](DrawSettings& s, Draw&) { s.textures[0].width = s.textures[0].height = 32, s.textures[0].minify = 4, s.textures[0].last_size = 2, s.textures[0].size_bias = 1; }},
+        {Missing::kSmallerSizes, [](DrawSettings& s, Draw&) { s.textures[0].width = s.textures[0].height = 32, s.textures[0].minify = 4, s.textures[0].last_size = 2, s.textures[0].first_size = 3; }},
         {Missing::kLightColors, [](DrawSettings& s, Draw&) { s.stages[0].alpha_sources[0] = 1; }},
         {Missing::kLightColors, [](DrawSettings& s, Draw&) { s.stages[4].color_sources[2] = 2; }},
         {Missing::kMixing, [](DrawSettings& s, Draw&) { s.stages[3].combine[0] = 6; }},

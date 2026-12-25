@@ -21317,7 +21317,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005F9EF0	436	48	initializer	982	graphics-engine	high	initializer of file 982			
 005FA0A4	572	92	initializer	951	gui	high	initializer of file 951			
 005FA2E0	360	72	initializer	126	graphics-engine	high	initializer of file 126			
-005FA448	408	40	initializer	1007	graphics-engine	high	initializer of file 1007			
+005FA448	408	40	initializer	1007	graphics-engine	high	initializer of file 1007	src/game/graphics/texture_units.cpp	the_start_005FA448	
 005FA5E0	244	28	initializer	1125	unknown	none	no evidence			
 005FA6D4	632	128	initializer	207	enemies	high	initializer of file 207			
 005FA94C	580	100	initializer	230	enemies	high	initializer of file 230			

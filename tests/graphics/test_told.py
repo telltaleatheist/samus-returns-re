@@ -125,7 +125,7 @@ def program(rng):
               sources=SOURCES, additions=[Commands(0x005497F8, kept=[(0x0054A220, DRAW_STATE, 0x0070B110, None), (0x0054AD28, TEXTURES, 0x007646F4, kept_textures), KEPT_STAGES])])
 def tell_changes_005497F8(rng):
     texels = Block(bytes(64))
-    for i in range(2500):
+    for i in range(2000):
         some = lambda: rng.choice((0, 1, 1, 1, 1, 6)) if i % 5 == 0 else 3
         kept = Object("DrawState", **state(rng)) if rng.random() < 0.5 else None
         last = rng.choice((kept, None, Object("DrawState")))

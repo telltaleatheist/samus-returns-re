@@ -2,8 +2,8 @@
 
 namespace msr::game {
 
-TextureStates g_textures;
-TextureRequest g_texture_requests[3];
+TextureStates g_textures = {.m_first = {.m_kind = 5}, .m_second = {}, .m_third = {}};
+TextureRequest g_texture_requests[3] = {{.m_kind = 0}, {}, {}};
 const Texture* g_current_textures[3];
 TextureChanges g_texture_changes;
 

@@ -103,6 +103,12 @@ whole, so the renderer has no halves to put together. The tests that compare wit
 | `screen_picture` | a picture over the screen: made from a texture, placed, colored, and its vertices filled | |
 | `draw` | what changed goes to the renderer (0x5497F8), then the draw (0x54B044) | 0x7645C8, 0x764730 |
 
+**What the program starts with** counts, as a material can be drawn before the first frame's end tells everything anew (0x54A10C): textures 1 and 2 are of kind 1, flat, when they are on, the ways to go on and the filters are
+unset (-1), so that the first one asked for is always told (0x5FA448), and every texture's sizes have a bias of -0.8 (0x7646E4; "Textures" in [renderer.md](renderer.md)).
+
+**Samus's textures lie in two packs.** Her suit's model and its own are in `power.pkg`, `varia.pkg` or `gravity.pkg`; the arm cannon's and the one her suit reflects are in `common.pkg`, which the game loads along with those three (0x143EB8).
+Without it a checkered stand-in shows there. With both loaded, and none of the code of Samus's own run, her model is drawn in the right colors (seen 2026-12-25). Whether that code changes them in play, as when she is hurt: not looked at.
+
 **What the renderer is told** is `src/platform/gfx/draw_settings.h`: one struct of plain values that holds everything told so far, with a bit for each part that changed since the
 last draw. No command is made or read in the program.
 

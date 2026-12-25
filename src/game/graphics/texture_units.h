@@ -17,35 +17,35 @@ struct Texture {
     int32_t m_place;           // +0x24, in the pool's order
 };
 
-// What the game's code asked for, in its own numbers.
+// What the game's code asked for, in its own numbers. What each member is at the start: 0x005FA448.
 struct TextureRequest {
     static constexpr uint32_t k3dsSize = 0x1C;
 
-    int32_t m_wrap_t;       // +0x00
-    int32_t m_wrap_s;       // +0x04
-    int32_t m_minify;       // +0x08
-    int32_t m_magnify;      // +0x0C
-    int32_t m_border;       // +0x10, red in the lowest byte
-    uint8_t m_kind;         // +0x18, when it is on
-    bool m_restarted;       // +0x19
-    bool m_on;              // +0x1A
+    int32_t m_wrap_t = -1;      // +0x00
+    int32_t m_wrap_s = -1;      // +0x04
+    int32_t m_minify = -1;      // +0x08
+    int32_t m_magnify = -1;     // +0x0C
+    int32_t m_border = 0;       // +0x10, red in the lowest byte
+    uint8_t m_kind = 1;         // +0x18, when it is on; the first unit's is 0
+    bool m_restarted = true;    // +0x19
+    bool m_on = false;          // +0x1A
 };
 
-// What the chip is to do.
+// What the chip is to do. At the start: 0x004254C4.
 struct TextureState {
-    const uint8_t* m_texels;   // +0x00
-    uint16_t m_width;          // +0x04
-    uint16_t m_height;         // +0x06
-    uint8_t m_format;          // +0x08
-    uint8_t m_wrap_t;          // +0x09
-    uint8_t m_wrap_s;          // +0x0A
-    uint8_t m_magnify;         // +0x0B
-    uint8_t m_minify;          // +0x0C
-    float m_size_bias;         // +0x10
-    uint8_t m_first_size;      // +0x14
-    uint8_t m_last_size;       // +0x15
-    uint8_t m_border[4];       // +0x16
-    uint8_t m_kind;            // +0x1C
+    const uint8_t* m_texels = nullptr;   // +0x00
+    uint16_t m_width = 0;       // +0x04
+    uint16_t m_height = 0;      // +0x06
+    uint8_t m_format = 12;      // +0x08
+    uint8_t m_wrap_t = 2;       // +0x09
+    uint8_t m_wrap_s = 2;       // +0x0A
+    uint8_t m_magnify = 0;      // +0x0B
+    uint8_t m_minify = 0;       // +0x0C
+    float m_size_bias = 0.0f;   // +0x10
+    uint8_t m_first_size = 0;   // +0x14
+    uint8_t m_last_size = 0;    // +0x15
+    uint8_t m_border[4] = {};   // +0x16
+    uint8_t m_kind = 0;         // +0x1C; the first unit's is 5
 };
 
 // The first unit's has room for a cube's six faces, which nothing sets.
@@ -56,14 +56,15 @@ struct TextureStates {
     // +0x5C not kept, 4 bytes: the address of this
     TextureState m_third;      // +0x60
     // +0x80 not kept, 4 bytes: the address of this
+    // +0x84 not kept, 36 bytes: a fourth unit's, which no address in the code names
 };
 
 struct TextureChanges {
-    bool m_unit[3];                       // +0x00
-    bool m_any;                           // +0x03
-    float m_size_bias;                    // +0x04, for a texture set from now on
-    const TextureStates* m_kept_told;     // +0x0C, the last of these told
-    const TextureStates* m_kept;          // +0x10, a material's own, made once; null: g_textures holds all
+    bool m_unit[3] = {true, true, true};  // +0x00
+    bool m_any = true;                    // +0x03
+    float m_size_bias = -0.8f;            // +0x04, of every texture: a larger size than the nearest, so sharper. Nothing changes it
+    const TextureStates* m_kept_told = nullptr;   // +0x0C, the last of these told
+    const TextureStates* m_kept = nullptr;        // +0x10, a material's own, made once; null: g_textures holds all
     // +0x14 not kept, 8 bytes: the size of the material's commands
 };
 

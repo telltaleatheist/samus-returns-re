@@ -1,10 +1,13 @@
 """The setters of a draw's settings (src/game/graphics/), against the original's: what each leaves in the game's own data."""
+import struct
+
 from harness.differential import Block, Case, Global, Object, differential
 from harness.floats import SPECIAL, bits, draw
+from harness.original import code_bin
 from graphics.commands import commands_end
 from graphics.lights_given import lights, material_light
 from graphics.no_object import NoObject
-from graphics.physical import AsTheyAre
+from graphics.physical import AsTheyAre, OnlyTheTextures
 
 STATE = {"sources": ["src/game/graphics/draw_state.cpp"]}
 TEXTURE = {"sources": ["src/game/graphics/texture_units.cpp"], "additions": [AsTheyAre()]}
@@ -189,6 +192,24 @@ def restart_textures_0054AB6C(rng):
     for _ in range(20):
         texture = Object("Texture", m_texels=None)
         yield Case(uses=[requests(rng, 0), Global("g_current_textures", value=[texture, None, texture]), Global("g_texture_changes")])
+
+
+@differential(0x005FA448, takes=[], returns="void", glue='''#include <array>
+#include "game/graphics/texture_units.h"
+using namespace msr::game;
+static const TextureStates kStates = g_textures;   // as the program starts, before a test puts anything there
+static const TextureChanges kChanges = g_texture_changes;
+static const std::array<TextureRequest, 3> kRequests = {g_texture_requests[0], g_texture_requests[1], g_texture_requests[2]};
+extern "C" void ours() {
+    g_textures = kStates;
+    g_texture_changes = kChanges;                  // which the original has in its file, not from this function
+    for (int i = 0; i < 3; ++i) g_texture_requests[i] = kRequests[i];
+}''', sources=TEXTURE["sources"], additions=[OnlyTheTextures()])
+def the_start_005FA448(rng):
+    changes = code_bin.bytes()[0x007646E0 - 0x00100000:][:8]
+    for _ in range(3):
+        yield Case(uses=[texture_state(rng), requests(rng, 0),
+                         Global("g_texture_changes", m_unit=list(changes[:3]), m_any=changes[3], m_size_bias=struct.unpack("<f", changes[4:])[0])])
 
 
 # --- the color stages ---

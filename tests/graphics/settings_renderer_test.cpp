@@ -203,12 +203,15 @@ void smaller_sizes() {
     const Color red = {255, 0, 0, 255}, green = {0, 255, 0, 255}, blue = {0, 0, 255, 255};
     const double share = std::log2(32.0 / 20);
     const Color between = {uint8_t((1 - share) * 255), uint8_t(share * 255), 0, 255};
+    const Color a_fifth = {204, 51, 0, 255};
     const struct {
         uint32_t across;
         uint8_t minify, first, last;
         Color wanted;
+        float bias = 0;
     } cases[] = {{32, 4, 0, 2, red}, {16, 4, 0, 2, green}, {8, 4, 0, 2, blue}, {8, 1, 0, 2, blue}, {4, 4, 0, 2, blue}, {8, 4, 0, 1, green}, {32, 4, 1, 2, green},
-                 {8, 3, 0, 0, red}, {8, 0, 0, 0, red}, {20, 4, 0, 2, green}, {20, 5, 0, 2, between}, {20, 2, 0, 2, between}};
+                 {8, 3, 0, 0, red}, {8, 0, 0, 0, red}, {20, 4, 0, 2, green}, {20, 5, 0, 2, between}, {20, 2, 0, 2, between},
+                 {16, 4, 0, 2, red, -0.8f}, {16, 4, 0, 2, blue, 0.8f}, {8, 4, 0, 2, green, -0.8f}, {8, 4, 1, 2, green, -16}, {16, 5, 0, 2, a_fifth, -0.8f}, {8, 3, 0, 0, red, 1}};
     int number = 0;
     for (const auto& c : cases) {
         SettingsRenderer renderer(card);
@@ -216,7 +219,7 @@ void smaller_sizes() {
         DrawSettings s = plain_settings(c.across, c.across);
         TextureUnit& t = s.textures[0] = flat_texture(texels, kRgba8, 0);
         t.width = t.height = 32;
-        t.minify = c.minify, t.first_size = c.first, t.last_size = c.last;
+        t.minify = c.minify, t.first_size = c.first, t.last_size = c.last, t.size_bias = c.bias;
         s.stages[0].color_sources[0] = s.stages[0].alpha_sources[0] = 3;
         const Quad quad({1, 1, 1, 1});
         renderer.draw(s, quad.draw(s));

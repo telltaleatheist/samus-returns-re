@@ -1,6 +1,7 @@
 #include "platform/gfx/draw_rules.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstring>
 #include <initializer_list>
 #include <iterator>
@@ -170,6 +171,9 @@ void to_floats(const uint8_t (&from)[4], float (&to)[4]) {
         to[i] = float(from[i]) / 255;
 }
 
+// The chip takes it with a sign and in 1/256, from -16 up. The part below that is cut off, downward. @ 0x005C73B4
+float chip_size_bias(float bias) { return std::floor(std::clamp(bias, -16.0f, 16.0f - 1.0f / 256) * 256) / 256; }
+
 PixelRules make_rules(const DrawSettings& s) {
     PixelRules r = {};
     const Blend& b = s.blend;
@@ -223,6 +227,7 @@ PixelNumbers make_pixel_numbers(const DrawSettings& s) {
         p.looks[i][2] = t.wrap_s == 1 ? 1.0f : 0.0f;
         p.looks[i][3] = t.wrap_t == 1 ? 1.0f : 0.0f;
         p.linear_looks[i] = int(t.magnify_linear) | int(t.minify >= 3) << 1;
+        p.size_biases[i] = uses_sizes(t) ? chip_size_bias(t.size_bias) : 0.0f;
     }
     if (s.fog.on) {
         for (int i = 0; i < 3; ++i)
@@ -321,7 +326,7 @@ uint32_t find_missing(const DrawSettings& s, const Draw& draw, Program program) 
         miss(Missing::kTextureKind, i == 0 && t.kind != 0);
         miss(Missing::kTextureFormat, !can_decode(t.format, t.width, t.height));
         if (uses_sizes(t)) {
-            miss(Missing::kSmallerSizes, t.size_bias != 0 || t.first_size > t.last_size);
+            miss(Missing::kSmallerSizes, t.first_size > t.last_size);
             for (int size = 1; size <= t.last_size; ++size)
                 miss(Missing::kSmallerSizes, !can_decode(t.format, uint32_t(t.width) >> size, uint32_t(t.height) >> size));
         }

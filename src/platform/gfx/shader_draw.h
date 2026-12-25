@@ -38,6 +38,7 @@ struct PixelNumbers {
     int32_t alpha_test[4];
     float borders[3][4], looks[3][4];
     int32_t linear_looks[4];
+    float size_biases[4];
     float fog_color[4], fog_table[64][4];
 };
 // SDL gives a shader 4 KB of numbers at a time, so the lights have two places of their own.

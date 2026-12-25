@@ -26,6 +26,7 @@ cbuffer Pixel : register(b0, space3) {
     float4 borders[3];
     float4 looks[3];         // width, height, 1 where the border shows left and right, and above and below
     int4 linear_looks;       // each texture: 1 smoothed when enlarged, 2 when made smaller
+    float4 size_biases;      // added to which of each texture's sizes is read
     float4 fog_color;        // and 1 when there is fog, 2 when its table runs the other way
     float4 fog_table[64];    // two steps each: the value and the way to the next, 1 is 1
 };
@@ -116,9 +117,9 @@ float4 mix_color(Between b) {
         s.first_light = light.first;
         s.second_light = light.second;
     }
-    s.texture0 = with_border(texture0.Sample(sampler0, uv0), uv0, 0);
-    s.texture1 = with_border(texture1.Sample(sampler1, uv1), uv1, 1);
-    s.texture2 = with_border(texture2.Sample(sampler2, uv2), uv2, 2);
+    s.texture0 = with_border(texture0.SampleBias(sampler0, uv0, size_biases[0]), uv0, 0);
+    s.texture1 = with_border(texture1.SampleBias(sampler1, uv1, size_biases[1]), uv1, 1);
+    s.texture2 = with_border(texture2.SampleBias(sampler2, uv2, size_biases[2]), uv2, 2);
     s.kept = kept_at_first;
     float4 kept = kept_at_first;
     for (int i = 0; i < 6; ++i) {

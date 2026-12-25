@@ -16,7 +16,7 @@ not tried. How the original draws is in docs/graphics.md. Code: `src/platform/gf
 ## What isn't drawn yet
 
 A draw that asks for something ours doesn't have is left out whole, counted and named (`Missing`, and the `not_drawn` rows of `shared/strings.csv`), never drawn wrongly:
-vertex programs without one of ours, texture kinds other than flat, formats other than the six, a texture's smaller sizes with a bias, or down to one that isn't a multiple of 8, the lights' colors in a program without normals, more than eight lights, spotlights,
+vertex programs without one of ours, texture kinds other than flat, formats other than the six, a texture's smaller sizes down to one that isn't a multiple of 8, a texture that is off, the lights' colors in a program without normals, more than eight lights, spotlights,
 shadows, bumps, geometry factors, light tables used in a way the game's files don't, dot products, the fourth texture, a
 stencil, blending by the smaller or larger value or by the constant's alpha, and depth written without a test. A
 vertex program that has none of ours is counted by its name too. So is a draw whose indices lead past the bytes of its corners: it is refused before anything is read.
@@ -50,6 +50,12 @@ the 3DS's texture formats. That page gives RGB8's colors as bits of a number and
 
 The smaller sizes lie in memory one after the other, the largest first. Each is decoded and handed to the graphics card, never made there. Ours reads the sizes from the first to the last the game
 names, the nearest one or two mixed, as `minify` says. How the 3DS works out which size is nearest: not checked against a console.
+Before that it adds the texture's bias to the number of the size, 0 the largest, kept as a signed number in 1/256 (0x5C73B4). The game gives every texture -0.8 (0x7646E4, which nothing writes to), so a texture is
+read at its full size until it is drawn at about 0.4 of that, where without the bias it would be 0.7 (`minify` 4, the nearest size). SDL's own bias isn't there on every system, so the shader adds it.
+
+**Twelve models read a texture that is off** (counted over the player's 4,085 models and their 6,075 draws, 2026-12-25): their material has none for that unit, but a mixing stage of their shader reads it. Ours leaves
+those draws out, as what the 3DS gives there isn't known. Four are in packs of the levels: `mp_transcubemtl00` (`powerup_gravitysuit`, `queeninside`), `mp_fxmodelmtl02` (`zeta` of the credits, `zetaevolved`); and eight
+in cutscenes, with these and with `mp_fxadditivefresnelmtl00` and `mp_metroidcoreveinsmtl00`.
 
 A texture's border isn't in SDL, so the shader works out how much of a sample is border.
 
