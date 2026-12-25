@@ -375,8 +375,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00105890	200				sdk	high	Thumb code: only the libraries have any			
 00105958	48	24			sdk	high	Thumb code: only the libraries have any			
 00105988	20				sdk	high	Thumb code: only the libraries have any			
-0010599C	74				sdk	high	Thumb code: only the libraries have any			
-001059E6	78	2			sdk	high	Thumb code: only the libraries have any			
+0010599C	74				sdk	high	Thumb code: only the libraries have any	src/game/graphics/texture_pool.cpp	graphics_requests	
+001059E6	78	2			sdk	high	Thumb code: only the libraries have any	src/game/graphics/texture_pool.cpp	graphics_requests	
 00105A34	32	14		1203	sdk	high	Thumb code: only the libraries have any			
 00105A54	34	10			sdk	high	Thumb code: only the libraries have any			
 00105A76	14				sdk	high	Thumb code: only the libraries have any			
@@ -967,7 +967,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0011F820	12	4	returns constant	667	enemies	high	file 667: reads its variable 0078EA70			
 0011F82C	12	4	returns constant	668	graphics-engine	high	file 668: reads its variable 0078EAFC			
 0011F838	12	4	returns constant	448	enemies	high	file 448: reads its variable 00786688			
-0011F844	348	116		933	gui	high	file 933: reads its variable 0079BF68			
+0011F844	348	116		933	gui	high	file 933: reads its variable 0079BF68	src/game/text/texts.cpp	text_requests	
 0011F9A0	252	8		933	gui	high	file 933: reads its variable 0079BF68			
 0011FA9C	12	4	returns constant	791	samus	high	file 791: reads its variable 00793A68			
 0011FAA8	12	4	returns constant	496	enemies	high	file 496: reads its variable 00788330			
@@ -1697,7 +1697,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001344BC	160	4			unknown	none	no evidence			
 0013455C	44				unknown	none	no evidence			
 00134588	84	4			unknown	none	no evidence			
-001345DC	748	20			unknown	none	no evidence			
+001345DC	748	20			unknown	none	no evidence	src/game/text/texts.cpp	text_requests	
 001348C8	40	4		852	samus	high	class 00799010: vtable			
 001348F0	16				unknown	none	no evidence			
 00134900	336	4			unknown	none	no evidence			
@@ -1853,7 +1853,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001405E8	72	4		850	world	high	class 00798EF8: vtable			
 00140630	112				world	weak	related code 0.69, strength 1.0: neighbors			
 001406A0	44				unknown	none	no evidence	src/game/engine/game_object.cpp		
-001406CC	428	336			unknown	none	no evidence			
+001406CC	428	336			unknown	none	no evidence	src/game/text/texts.cpp	text_requests	
 00140878	108	4			graphics-engine	weak	related code 0.64, strength 0.9: callers			
 001408E4	12				engine	weak	related code 0.88, strength 1.5: callers			
 001408F0	12	4			collision	weak	related code 0.68, strength 0.9: callers	src/game/engine/game_clock.h		
@@ -1951,9 +1951,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00148D50	252	4			lua	weak	related code 0.75, strength 1.7: callers			
 00148E4C	264	4			unknown	none	no evidence			
 00148F54	208	4			unknown	none	no evidence			
-00149024	572	56			unknown	none	no evidence			
-00149260	212	4			gui	weak	related code 0.87, strength 1.9: neighbors, callers			
-00149334	416	12		933	gui	high	file 933: reads its variable 0079BF68			
+00149024	572	56			unknown	none	no evidence	src/game/text/texts.cpp	text_requests	
+00149260	212	4			gui	weak	related code 0.87, strength 1.9: neighbors, callers	src/game/text/texts.cpp	text_requests	
+00149334	416	12		933	gui	high	file 933: reads its variable 0079BF68	src/game/text/texts.cpp	text_requests	
 001494D4	12				gui	weak	related code 0.62, strength 1.0: neighbors			
 001494E0	368	4			samus	weak	related code 0.68, strength 1.5: callers	src/game/input/input_queue.cpp	input_steps	
 00149650	132				unknown	none	no evidence			
@@ -2094,7 +2094,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001538BC	60	4		1001	graphics-engine	high	file 1001: reads its variable 007A07B8	src/game/graphics/fog.cpp	set_fog_color_001538BC	
 001538F8	24	4		1001	graphics-engine	high	file 1001: reads its variable 0079EED4	src/game/graphics/frame_settings.cpp	frame_settings_0013F084	
 00153910	8				graphics-engine	weak	related code 0.82, strength 2.0: neighbors			
-00153918	52				graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors			
+00153918	52				graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors	src/game/resource/graphics_resource.cpp	graphics_requests	
 0015394C	316	8			graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors	src/game/graphics/shader_list.cpp	shader_files	
 00153A88	28				graphics-engine	weak	related code 0.61, strength 2.2: neighbors, callers			
 00153AA4	120	4			graphics-engine	weak	related code 0.71, strength 1.5: neighbors	src/game/graphics/screen_picture.cpp	color_picture_00153AA4	
@@ -2507,7 +2507,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00171220	60	8			graphics-engine	likely	related code 0.88, strength 2.5: callers, neighbors			
 0017125C	168	8			graphics-engine	likely	related code 0.86, strength 3.2: callers, neighbors, shared data			
 00171304	20				graphics-engine	weak	related code 0.74, strength 2.8: callers, neighbors			
-00171318	88	8			lua	high	Lua's libraries or interpreter, or called by them			
+00171318	88	8			lua	high	Lua's libraries or interpreter, or called by them	src/game/graphics/texture_pool.cpp	graphics_requests	
 00171370	52	8		1007	graphics-engine	high	file 1007: reads its variable 007ADC8C	src/game/graphics/texture_units.cpp	set_texture_on_00171370	
 001713A4	52	8		1007	graphics-engine	high	file 1007: reads its variable 007ADCA8	src/game/graphics/texture_units.cpp	set_texture_on_001713A4	
 001713D8	52	8		1007	graphics-engine	high	file 1007: reads its variable 007ADCC4	src/game/graphics/texture_units.cpp	set_texture_on_001713D8	
@@ -2516,7 +2516,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001714DC	88	12		1007	graphics-engine	high	file 1007: reads its variable 007ADC8C	src/game/graphics/texture_units.cpp	set_texture_magnify_001714DC	
 00171534	84	12		1007	graphics-engine	high	file 1007: reads its variable 007ADC8C	src/game/graphics/texture_units.cpp	set_texture_minify_00171534	
 00171588	80	12			graphics-engine	likely	related code 0.93, strength 3.5: callers, shared data, neighbors			
-001715D8	112	8			graphics-engine	likely	related code 0.90, strength 2.2: callers, neighbors			
+001715D8	112	8			graphics-engine	likely	related code 0.90, strength 2.2: callers, neighbors	src/game/graphics/texture_pool.cpp	graphics_requests	
 00171648	160	8			graphics-engine	likely	related code 0.89, strength 2.0: callers, neighbors			
 001716E8	140	12			graphics-engine	likely	related code 1.00, strength 2.3: callers, neighbors, shared data			
 00171774	268	20			graphics-engine	likely	related code 1.00, strength 2.4: callers, neighbors, shared data			
@@ -2526,7 +2526,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00171CF0	264	32		1001	graphics-engine	high	file 1001: reads its variable 007A09D4			
 00171DF8	328	24		84	graphics-engine	high	file 84: reads its variable 007775C4			
 00171F40	24	4			graphics-engine	likely	related code 1.00, strength 3.0: callers, neighbors			
-00171F58	292	28			graphics-engine	likely	related code 1.00, strength 2.2: callers, neighbors			
+00171F58	292	28			graphics-engine	likely	related code 1.00, strength 2.2: callers, neighbors	src/game/resource/graphics_resource.cpp	graphics_requests	
 0017207C	44				graphics-engine	weak	related code 0.80, strength 2.3: neighbors, callers			
 001720A8	768	8			graphics-engine	weak	related code 0.71, strength 1.5: neighbors			
 001723A8	288	8			graphics-engine	likely	related code 0.93, strength 2.6: callers, neighbors	src/game/graphics/screen_picture.cpp	fill_picture_001723A8	
@@ -2779,7 +2779,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00183CF0	172				world	weak	related code 0.77, strength 1.5: neighbors			
 00183D9C	228				world	likely	called only by 001761BC and what it calls			
 00183E80	240				world	weak	related code 0.64, strength 1.0: neighbors			
-00183F70	252	16			world	weak	related code 0.63, strength 1.4: callers, neighbors			
+00183F70	252	16			world	weak	related code 0.63, strength 1.4: callers, neighbors	src/game/text/texts.cpp	text_requests	
 0018406C	120	4			unknown	none	no evidence	src/game/script/script_host.cpp	script_calls	
 001840E4	364	4			engine	weak	related code 0.74, strength 2.0: callees			
 00184250	688				unknown	none	no evidence			
@@ -2947,7 +2947,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00191434	68	4			unknown	none	no evidence			
 00191478	160	4			unknown	none	no evidence			
 00191518	100	8			gui	weak	related code 0.71, strength 2.3: callers			
-0019157C	168				unknown	none	no evidence			
+0019157C	168				unknown	none	no evidence	src/game/text/texts.cpp	text_requests	
 00191624	108				unknown	none	no evidence			
 00191690	452	16			unknown	none	no evidence			
 00191854	224				unknown	none	no evidence	src/game/base/memory_stream.cpp	stream_read_00191854	
@@ -8811,7 +8811,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002F3AAC	4		fields	448	enemies	high	class 00786688: fields			
 002F3AB0	16			448	enemies	high	class 00786688: vtable			
 002F3AC0	76	4		933	gui	high	file 933: reads its variable 007606C8			
-002F3B0C	184	72		933	gui	high	file 933: between 002F3AC0 and 002F3EAC			
+002F3B0C	184	72		933	gui	high	file 933: between 002F3AC0 and 002F3EAC	src/game/text/texts.cpp	text_requests	
 002F3BC4	744	140		933	gui	high	file 933: between 002F3AC0 and 002F3EAC			
 002F3EAC	32	8		933	gui	high	file 933: reads its variable 007606C8			
 002F3ECC	32	8		933	gui	high	file 933: reads its variable 007606EC			
@@ -14892,7 +14892,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00449AE0	20				unknown	none	no evidence			
 00449AF4	244	28			lua	weak	related code 0.60, strength 1.5: callers			
 00449BE8	88	4			unknown	none	no evidence			
-00449C40	184				gui	likely	related code 0.87, strength 2.4: neighbors, callers			
+00449C40	184				gui	likely	related code 0.87, strength 2.4: neighbors, callers	src/game/text/fonts.cpp	font_requests	
 00449CF8	120				gui	likely	related code 1.00, strength 2.7: callers			
 00449D70	240				lua	weak	related code 0.61, strength 1.8: callers			
 00449E60	276	4			gui	weak	related code 0.87, strength 1.9: callers, neighbors, callees			
@@ -14933,10 +14933,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0044C0A8	212	24			unknown	none	no evidence			
 0044C17C	324				lua	weak	related code 0.75, strength 1.5: callers			
 0044C2C0	232				lua	weak	related code 0.75, strength 1.5: callers			
-0044C3A8	1012	8			unknown	none	no evidence			
-0044C79C	228	4			gui	likely	related code 1.00, strength 2.1: callers			
+0044C3A8	1012	8			unknown	none	no evidence	src/game/text/fonts.cpp	font_requests	
+0044C79C	228	4			gui	likely	related code 1.00, strength 2.1: callers	src/game/text/fonts.cpp	font_requests	
 0044C880	112				gui	weak	related code 0.66, strength 2.2: neighbors, callers			
-0044C8F0	696	16			gui	weak	related code 0.82, strength 2.3: neighbors, callers, shared data			
+0044C8F0	696	16			gui	weak	related code 0.82, strength 2.3: neighbors, callers, shared data	src/game/text/fonts.cpp	font_requests	
 0044CBA8	136	36			gui	likely	related code 1.00, strength 2.5: vtable			
 0044CC30	24	4			gui	likely	related code 1.00, strength 2.7: vtable, neighbors			
 0044CC48	964	20			gui	likely	related code 1.00, strength 16.7: callees, vtable, callers			
@@ -17038,7 +17038,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0054A444	28				graphics-engine	likely	related code 0.87, strength 2.7: neighbors, callers			
 0054A460	24	4			graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors	src/game/graphics/vertex_format.cpp	restart_index_buffer_0054A460	
 0054A478	16	4			graphics-engine	likely	related code 0.95, strength 3.5: callers, neighbors, shared data	src/game/graphics/draw.cpp	tell_changes_005497F8 draw_0054B044	
-0054A488	148	8			graphics-engine	weak	related code 0.80, strength 2.8: neighbors, shared data			
+0054A488	148	8			graphics-engine	weak	related code 0.80, strength 2.8: neighbors, shared data	src/game/graphics/texture_pool.cpp	graphics_requests	
 0054A51C	192	16		1007	graphics-engine	high	file 1007: reads its variable 007ADCE0	src/game/graphics/texture_units.cpp	set_texture_0054A51C	
 0054A5DC	192	16		1007	graphics-engine	high	file 1007: reads its variable 007ADCE0	src/game/graphics/texture_units.cpp	set_texture_0054A5DC	
 0054A69C	192	16		1007	graphics-engine	high	file 1007: reads its variable 007ADCE0	src/game/graphics/texture_units.cpp	set_texture_0054A69C	
@@ -17116,12 +17116,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0054D81C	136	12		84	graphics-engine	high	file 84: reads its variable 007775C4			
 0054D8A4	84	12		84	graphics-engine	high	file 84: reads its variable 007775C4			
 0054D8F8	4				graphics-engine	weak	related code 1.00, strength 1.0: neighbors			
-0054D8FC	252	32			unknown	none	no evidence			
-0054D9F8	840	40			graphics-engine	weak	related code 1.00, strength 1.3: callees, neighbors			
+0054D8FC	252	32			unknown	none	no evidence	src/game/resource/graphics_resource.cpp	graphics_requests	
+0054D9F8	840	40			graphics-engine	weak	related code 1.00, strength 1.3: callees, neighbors	src/game/resource/graphics_resource.cpp	graphics_requests	
 0054DD40	28	4			graphics-engine	weak	related code 1.00, strength 1.2: shared data, neighbors			
-0054DD5C	240				unknown	none	no evidence			
-0054DE4C	24				unknown	none	no evidence			
-0054DE64	156				unknown	none	no evidence			
+0054DD5C	240				unknown	none	no evidence	src/game/resource/graphics_resource.cpp	graphics_requests	
+0054DE4C	24				unknown	none	no evidence	src/game/resource/graphics_resource.cpp	graphics_requests	
+0054DE64	156				unknown	none	no evidence	src/game/resource/graphics_resource.cpp	graphics_requests	
 0054DF00	272				unknown	none	no evidence			
 0054E010	196				unknown	none	no evidence			
 0054E0D4	92				unknown	none	no evidence			
@@ -17142,16 +17142,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005503E8	368	8			unknown	none	no evidence	src/game/graphics/shader_file.cpp	shader_files	
 00550558	220	4			unknown	none	no evidence			
 00550634	72				unknown	none	no evidence			
-0055067C	232				unknown	none	no evidence			
-00550764	56				lua	weak	related code 0.62, strength 1.0: neighbors			
-0055079C	156	4			lua	high	Lua's libraries or interpreter, or called by them			
+0055067C	232				unknown	none	no evidence	src/game/resource/graphics_resource.cpp	graphics_requests	
+00550764	56				lua	weak	related code 0.62, strength 1.0: neighbors	src/game/resource/graphics_resource.cpp	graphics_requests	
+0055079C	156	4			lua	high	Lua's libraries or interpreter, or called by them	src/game/resource/graphics_resource.cpp	graphics_requests	
 00550838	292				unknown	none	no evidence			
 0055095C	452	12		1158	graphics-engine	high	file 1158: reads its variable 007C7E84			
 00550B20	56				graphics-engine	weak	related code 0.82, strength 2.0: neighbors, callees			
 00550B58	16				unknown	none	no evidence			
 00550B68	56				unknown	none	no evidence			
-00550BA0	552				unknown	none	no evidence			
-00550DC8	68				unknown	none	no evidence			
+00550BA0	552				unknown	none	no evidence	src/game/resource/graphics_resource.cpp	graphics_requests	
+00550DC8	68				unknown	none	no evidence	src/game/resource/graphics_resource.cpp	graphics_requests	
 00550E0C	224				unknown	none	no evidence			
 00550EEC	1112				unknown	none	no evidence			
 00551344	232				unknown	none	no evidence			
@@ -17490,7 +17490,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0057CD74	308				graphics-engine	weak	related code 0.75, strength 1.5: callers			
 0057CEA8	528	8			graphics-engine	weak	related code 0.82, strength 1.5: callers			
 0057D0B8	84	8			unknown	none	no evidence			
-0057D10C	76	8			unknown	none	no evidence			
+0057D10C	76	8			unknown	none	no evidence	src/game/text/font.cpp	font_requests	
 0057D158	104	12			unknown	none	no evidence			
 0057D1C0	84	8			unknown	none	no evidence			
 0057D214	68	8			unknown	none	no evidence			
@@ -17793,7 +17793,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005844A4	92				graphics-engine	weak	related code 1.00, strength 1.3: callees, neighbors			
 00584500	76				graphics-engine	weak	related code 1.00, strength 1.7: callers, neighbors			
 0058454C	76				graphics-engine	weak	related code 1.00, strength 1.5: callers			
-00584598	2636	4			unknown	none	no evidence			
+00584598	2636	4			unknown	none	no evidence	src/game/text/font.cpp	font_requests	
 00584FE4	260				unknown	none	no evidence			
 005850E8	80				gui	weak	related code 1.00, strength 1.8: callers			
 00585138	552	8			unknown	none	no evidence			
@@ -20094,14 +20094,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005DEC8C	48				world	weak	related code 0.69, strength 1.0: neighbors			
 005DECBC	172	8			samus	weak	related code 0.71, strength 1.5: callers			
 005DED68	112				engine	weak	related code 0.85, strength 1.8: callers			
-005DEDD8	28				unknown	none	no evidence			
-005DEDF4	28				unknown	none	no evidence			
-005DEE10	28				unknown	none	no evidence			
-005DEE2C	28				unknown	none	no evidence			
-005DEE48	28				unknown	none	no evidence			
-005DEE64	132				unknown	none	no evidence			
+005DEDD8	28				unknown	none	no evidence	src/game/resource/graphics_resource.cpp	graphics_requests	
+005DEDF4	28				unknown	none	no evidence	src/game/resource/graphics_resource.cpp	graphics_requests	
+005DEE10	28				unknown	none	no evidence	src/game/resource/graphics_resource.cpp	graphics_requests	
+005DEE2C	28				unknown	none	no evidence	src/game/resource/graphics_resource.cpp	graphics_requests	
+005DEE48	28				unknown	none	no evidence	src/game/resource/graphics_resource.cpp	graphics_requests	
+005DEE64	132				unknown	none	no evidence	src/game/resource/graphics_resource.cpp	graphics_requests	
 005DEEE8	84				unknown	none	no evidence	src/game/graphics/shader_file.cpp	shader_files	
-005DEF3C	232				unknown	none	no evidence			
+005DEF3C	232				unknown	none	no evidence	src/game/resource/graphics_resource.cpp	graphics_requests	
 005DF024	72				unknown	none	no evidence			
 005DF06C	72				graphics-engine	weak	related code 0.69, strength 1.0: neighbors			
 005DF0B4	120	4		998	graphics-engine	high	file 998: reads its variable 00764500			
@@ -20133,8 +20133,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E01C0	120				unknown	none	no evidence			
 005E0238	140				unknown	none	no evidence			
 005E02C4	148				unknown	none	no evidence			
-005E0358	60	4			gui	likely	related code 1.00, strength 2.8: callers, neighbors			
-005E0394	132	4			gui	likely	related code 1.00, strength 2.3: callers			
+005E0358	60	4			gui	likely	related code 1.00, strength 2.8: callers, neighbors	src/game/text/font.cpp	font_requests	
+005E0394	132	4			gui	likely	related code 1.00, strength 2.3: callers	src/game/text/font.cpp	font_requests	
 005E0418	16				gui	weak	related code 1.00, strength 1.0: neighbors			
 005E0428	60				unknown	none	no evidence			
 005E0464	8				unknown	none	no evidence			
@@ -20186,13 +20186,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E083C	16				unknown	none	no evidence			
 005E084C	16				unknown	none	no evidence			
 005E085C	16				unknown	none	no evidence			
-005E086C	64	4			gui	weak	related code 0.77, strength 0.9: callers			
-005E08AC	8				gui	weak	related code 0.77, strength 1.1: callers			
-005E08B4	28				unknown	none	no evidence			
-005E08D0	36				gui	weak	related code 0.77, strength 0.9: callers			
-005E08F4	16				gui	weak	related code 0.77, strength 0.9: callers			
+005E086C	64	4			gui	weak	related code 0.77, strength 0.9: callers	src/game/text/font.h	font_requests	
+005E08AC	8				gui	weak	related code 0.77, strength 1.1: callers	src/game/text/font.h	font_requests	
+005E08B4	28				unknown	none	no evidence	src/game/text/font.h	font_requests	
+005E08D0	36				gui	weak	related code 0.77, strength 0.9: callers	src/game/text/font.h	font_requests	
+005E08F4	16				gui	weak	related code 0.77, strength 0.9: callers	src/game/text/font.h	font_requests	
 005E0904	80				unknown	none	no evidence			
-005E0954	16				gui	weak	related code 0.77, strength 0.9: callers			
+005E0954	16				gui	weak	related code 0.77, strength 0.9: callers	src/game/text/font.h	font_requests	
 005E0964	196	8			gui	weak	related code 1.00, strength 1.9: callers, shared data			
 005E0A28	40	4			unknown	none	no evidence			
 005E0A50	36				graphics-engine	weak	related code 0.69, strength 1.0: callers			
