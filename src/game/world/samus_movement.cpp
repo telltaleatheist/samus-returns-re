@@ -18,6 +18,7 @@
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
 #include "game/world/level_shapes.h"
+#include "game/world/player_items.h"
 
 namespace msr::game {
 
@@ -97,7 +98,17 @@ void CSamusMovement::declare(Declare<CSamusMovement>& d) {
     d.field<&C::oil_effect>("m_sFallOilFX", "actors/characters/morphball/fx/oilimpact.bcptl");
 }
 
-CSamusMovement::CSamusMovement() { stopping = 0x009, stopping_too = 0x249, m1C8 = 0x209; }
+CSamusMovement::CSamusMovement() { stopping = 0x009, stopping_too = 0x249, m1C8 = 0x209, m_hears.m_most = 20, m_hears.m_part = this; }
+
+CSamusMovement::~CSamusMovement() {
+    if (m_heard) m_heard->remove(m_hears);
+}
+
+void CSamusMovement::prepare() {
+    if (m_heard) m_heard->remove(m_hears);
+    m_heard = entity ? dynamic_cast<CInputComponent*>(entity->way(Way::kInput)) : nullptr;
+    if (m_heard) m_heard->add(m_hears);
+}
 
 void CSamusMovement::start() {
     CPlayerMovement::start();
@@ -109,12 +120,13 @@ void CSamusMovement::take_step(float delta) {
     CPlayerMovement::take_step(delta);
     if (!g_level_shapes) return;
     farthest = canonical(entity->mC0 / g_clock->m_delta);
-    ask_by_stick();
+    if (!action_has(*entity, "Spin Jump")) space_jumps = 0;
+    ask_by_input();
     if (!is_enabled || !entity->on || !entity->in_play()) return;
-    // The original counts it here (0x002C5A64), and in the function too, so it lasts half as long.
-    if (float& left = through_creatures_seconds; left > 0) left = canonical(left - delta), left = left > 0 ? left : 0;
+    count_jump(delta);
     find_rise(delta);
     count_through_creatures(delta);
+    steer_in_air();
     turn_round();
     relax_or_run();
     const bool slipped = slip_off();
@@ -145,10 +157,10 @@ void CSamusMovement::take_step(float delta) {
 void CSamusMovement::stop(bool starts_action) {
     CPlayerMovement::stop(starts_action);
     m_turns_back = false;
+    relaxed_seconds = 0;
+    space_jumps = 0;
 }
 
-// Left out: the buttons (0x002C5160: a jump, a climb over a gap and what follows from 0x002C53B0 on), the other stick, twice down for the ball, and
-// that she stands still for a moment while she aims (her aim's +0x178).
 void CSamusMovement::input_ends() {
     way = {0, 0, 0};
     input_begins();
@@ -160,9 +172,12 @@ void CSamusMovement::input_begins() {
     m220 = 0;
     m_stick_x = m_stick_y = 0;
     may_run = true;
+    kept_side = kept_side_seconds = 0;
 }
 
-void CSamusMovement::ask_by_stick() {
+// Left out: climbing into a gap as a ball (0x002C7B54), a jump off a creature that forbids it (0x005AB214), the other button in a spin (+0x2C2), the other
+// stick, twice down for the ball, and that she stands still for a moment while she aims (her aim's +0x178).
+void CSamusMovement::ask_by_input() {
     constexpr float kLeast = 0x1.0624dep-10f;        // 0.001
     constexpr int32_t kToRun = 0x3EC3EF15;           // on the ground, the sine of 22.5 degrees: steeper than that she only looks there
     constexpr uint32_t kDownwards = 0xBF3504F3;      // minus the sine of 45 degrees
@@ -173,7 +188,103 @@ void CSamusMovement::ask_by_stick() {
     float much = to_side && now.length == 1.0f && (in_air ? across > 0 : whole(across) > kToRun) ? 1.0f : 0.0f;
     if (std::bit_cast<uint32_t>(now.y) > kDownwards && action_has(*entity, "Crouch")) much = 0;
     m_stick_x = now.x, m_stick_y = now.y;
+    if (hears_nothing || (m_heard && m_heard->is_input_ignored())) m_hears.m_messages.clear();
+    bool pressed = false;
+    holds_jump = false;
+    for (const PlayerActionMessage& each : m_hears.m_messages) {
+        if (each.action != PlayerAction::kJump || each.event == InputEvent::kReleased) continue;
+        holds_jump = true;
+        pressed = pressed || each.event == InputEvent::kPressed;
+    }
+    m_hears.m_messages.clear();
     ask_to_go(to, to_side ? &to : nullptr, much);
+    if (pressed && !action_has(*entity, "Ignore Jump")) jump();
+}
+
+bool CSamusMovement::has(const StringId& item) const {
+    const auto* const items = dynamic_cast<const PlayerItems*>(entity->way(Way::kInventory));
+    return items && static_cast<int32_t>(canonical(items->amount(item) + 0.5f)) != 0;
+}
+
+// Left out: the Grapple Beam's jump, her states' (+0x754), the wall jump (+0x30D) and the end of a swing (+0x3C4), her gun, which may keep her from a
+// spin (its +0xB0, +0xDA), slow motion's factors, and the Screw Attack's sounds.
+void CSamusMovement::jump() {
+    static const StringId kBoots("ITEM_HIGH_JUMP_BOOTS"), kSpaceJump("ITEM_SPACE_JUMP"), kJump("jumpinit"), kSpin("spinjumpinit");
+    CAnimationComponent* const its = animation_of(*entity);
+    if (!its || !its->m_tree) return;                // FIX (A): the original reads through null
+    const float up = has(kBoots) ? high_jump_y : jump_y;
+    const bool spins = action_has(*entity, "Spin Jump"), may_spin = !spins && !action_has(*entity, "Ignore SpinJump");
+    if (in_air && !action_has(*entity, "Climbing") && seconds_in_air > late_jump) {
+        if (spins && has(kSpaceJump)) {
+            const bool now = !(since_spin < space_jump_delay) && !(speed.y > 0);
+            since_spin = 0;
+            if (now) speed.y = up, ++space_jumps;
+        } else if (may_spin) {                       // a spin that starts late
+            its->play(kSpin, -1.0f, kOnlyAfter);
+            const float since = canonical(space_jump_delay - 0.2f);
+            since_spin = since < 0 ? 0 : since;
+            if (!cannot_steer() && whole(how_much) >= whole(0.5f)) speed.x = canonical(way.x * running_jump_x);
+        }
+        return;
+    }
+    const bool to_side = how_much > 0 && may_spin;
+    if (!to_side && spins) return;
+    its->play(to_side ? kSpin : kJump, -1.0f, kOnlyAfter);
+    if (whole(how_much) >= whole(0.5f)) speed.x = canonical(way.x * running_jump_x);
+    speed.y = up;
+    jump_began();
+}
+
+// Left out: her aim and gun are told, and the sound.
+void CSamusMovement::jump_began() {
+    if (!in_air) in_air = true, air_changed();
+    since_spin = falling_seconds = not_rising_seconds = 0;
+    m220 = 0;
+    rise = usual_rise;
+    other_rise_seconds = -1;
+    speed.z = 0;
+    const Vector3 at = entity->place.place();
+    jumped_at_x = at.x, jumped_at_y = at.y;
+    highest = farthest_aside = 0;
+}
+
+// Left out: the aim's times (+0x2D8, +0x2DC), a wall jump's marks (+0x2E8, +0x2E9) and crouching (+0x304 to +0x308).
+void CSamusMovement::count_jump(float delta) {
+    const auto count = [delta](float& seconds, bool goes_on) { seconds = goes_on ? canonical(seconds + delta) : 0; };
+    count(relaxed_seconds, !(how_much > 0));
+    // The step counts it down too (0x00344394), so it lasts half as long.
+    if (float& left = through_creatures_seconds; left > 0) left = canonical(left - delta), left = left > 0 ? left : 0;
+    count(grapple_seconds, action_has(*entity, "Grapple"));
+    const bool spins = in_air && action_has(*entity, "Spin Jump");
+    count(spin_seconds, spins);
+    count(since_spin, spins);
+    count(space_jump_seconds, spins && space_jumps > 0);
+    count(falling_seconds, in_air && speed.y < 0 && !near(speed.y, 0, 0x1.0624dep-10f));   // 0.001
+    count(not_rising_seconds, in_air && speed.y < 0);
+    if (in_air) {
+        const Vector3 at = entity->place.place();
+        if (const float aside = std::abs(canonical(at.x - jumped_at_x)); aside > farthest_aside) farthest_aside = aside;
+        if (const float above = canonical(at.y - jumped_at_y); above > highest) highest = above;
+    }
+    if (kept_side_seconds > 0) {
+        kept_side_seconds = canonical(kept_side_seconds - delta);
+        if (!(kept_side_seconds > 0)) kept_side = 0;
+    }
+}
+
+// The way that is asked for is taken at once, but she never gets slower by it. Turning back she keeps what speed she had, to the other side.
+void CSamusMovement::steer_in_air() {
+    if (!in_air || cannot_steer()) return;
+    const bool spins = action_has(*entity, "Spin Jump");
+    const float most = spins ? spin_x : air_run_x;
+    const float to = spins ? canonical(look.x * most) : how_much > 0 ? canonical(way.x * most) : 0;
+    if (kept_side_seconds > 0 && canonical(kept_side * to) > 0) return;
+    const bool turns = (to > 0 && speed.x <= 0) || (to < 0 && speed.x >= 0);
+    if (!turns && !spins && !(std::abs(speed.x) < std::abs(to))) return;
+    const float kept = std::abs(speed.x) < most ? std::abs(speed.x) : most;
+    if (to > 0 && speed.x < 0) speed.x = kept;
+    else if (to < 0 && speed.x > 0) speed.x = -kept;
+    else speed.x = to;
 }
 
 // Left out: while she holds her aim she looks there (+0x2DC, +0x2E0).
@@ -200,7 +311,8 @@ void CSamusMovement::turn_round() {
         return;
     }
     const float turned = entity->place.angles().y;
-    if (!(turned > 1.5f && look.x < 0) && !(turned < -1.5f && look.x > 0)) return;
+    const bool to_right = whole(turned) > whole(1.5f), to_left = std::bit_cast<uint32_t>(turned) > std::bit_cast<uint32_t>(-1.5f);   // so NaN is turned too
+    if (!(to_right && look.x < 0) && !(to_left && look.x > 0)) return;
     bool forced = false;
     if (NamedValues* const says = its->tag(kForced)) forced = says->get(kRelax, &forced) || says->get(kRun, &forced);
     start_turn(forced);
@@ -311,7 +423,6 @@ CSamusMovement::AirFriction CSamusMovement::air_friction() const {
     return out;
 }
 
-// Left out: that it doesn't count twice while the jump is held (+0x2C3).
 void CSamusMovement::add_her_gravity(const Vector3& along) {
     if (is_flying() || action_has(*entity, "Hang")) return;
     if (!falls()) {
@@ -319,7 +430,7 @@ void CSamusMovement::add_her_gravity(const Vector3& along) {
         return;
     }
     float pull = gravity_of_action();
-    if (speed.y > 0 && !action_has(*entity, "Grapple")) pull = canonical(rise * pull);
+    if (!holds_jump && speed.y > 0 && !action_has(*entity, "Grapple")) pull = canonical(rise * pull);
     Vector3 down = times(kDown, pull);
     if (on_ground) lose(down, along, canonical(dot(along, down)));   // so she doesn't slide down a slope
     added = plus(added, down);
@@ -489,7 +600,9 @@ bool CSamusMovement::touched(const Touch& touch, const MoveRound& round) {
             state.m_carried_speed = {0, 0, 0};
         }
     }
-    // Left out: a wall beside her, remembered for the stick and for a jump off it (+0x2F8, +0x350).
+    // Left out: a wall beside her is remembered for a jump off it (+0x350).
+    const Vector3& normal = touch.m_contact.m_normal;
+    if (in_air && whole(normal.y) > whole(0.001f) && whole(std::abs(normal.x)) > whole(0.85f)) kept_side = -normal.x, kept_side_seconds = 0.05f;
     return true;
 }
 
@@ -626,11 +739,13 @@ void CSamusMovement::fall_ended() {
     rise = usual_rise;
     other_rise_seconds = -1;
     m_turns_back = false;
+    relaxed_seconds = kept_side = kept_side_seconds = 0;
 }
 
 // Left out: the sound and the dust (from 0x002CC6F8).
 void CSamusMovement::landed() {
     seconds_in_air = seconds_on_ground = 0;
+    since_spin = spin_seconds = space_jump_seconds = falling_seconds = not_rising_seconds = 0;
     rise = usual_rise;
     other_rise_seconds = -1;
 }

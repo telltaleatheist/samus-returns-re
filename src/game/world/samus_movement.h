@@ -2,6 +2,8 @@
 #pragma once
 #include <cstdint>
 
+#include "game/world/action_tags.h"
+#include "game/world/input_component.h"
 #include "game/world/player_movement.h"
 
 namespace msr::game {
@@ -15,6 +17,8 @@ class CSamusMovement : public CPlayerMovement {
     const CClass* get_class() const override { return &s_class; }
 
     CSamusMovement();                                                // @ 0x002CCC88
+    ~CSamusMovement() override;                                      // @ 0x002CD158
+    void prepare() override;                                         // she hears her input part's actions. @ 0x002C6BBC
     void start() override;                                           // @ 0x002C4294
     void take_step(float delta) override;                            // @ 0x002C6478
     void stop(bool starts_action) override;                          // @ 0x002C4E7C
@@ -60,18 +64,47 @@ class CSamusMovement : public CPlayerMovement {
     float spin_x = 600;                              // +0x28C
     float air_run_x = 400;                           // +0x290
     float air_walk_x = 300;                          // +0x294
-    // +0x298 not kept, 41 bytes: what hears the buttons
+    PlayerActionListener m_hears;                    // +0x298
+    CInputComponent* m_heard = nullptr;              // +0x2BC, whom it hears; her movement itself there
+    bool hears_nothing = false;                      // +0x2C0
     bool may_run = true;                             // +0x2C1
-    // +0x2C2 not kept, 74 bytes: what the aim and jumps need
+    // +0x2C2 not kept, 1 byte: the other button's in a spin
+    bool holds_jump = false;                         // +0x2C3, in this step
+    float since_spin = 0;                            // +0x2C4, seconds, or since the last Space Jump
+    float spin_seconds = 0;                          // +0x2C8
+    float space_jump_seconds = 0;                    // +0x2CC, spinning since she did one
+    float grapple_seconds = 0;                       // +0x2D0
+    // +0x2D4 not kept, 24 bytes: what the aim and the wall jump need
+    float falling_seconds = 0;                       // +0x2EC
+    float not_rising_seconds = 0;                    // +0x2F0
+    // +0x2F4 not kept, 4 bytes: a spin's end by aiming
+    float kept_side = 0;                             // +0x2F8, where a steep wall is that she touched in the air: the stick doesn't push her there
+    float kept_side_seconds = 0;                     // +0x2FC, that are left of it
+    float relaxed_seconds = 0;                       // +0x300, no way was asked for
+    // +0x304 not kept, 8 bytes: crouching
     bool m_turns_back = false;                       // +0x30C, the action that turns her was for the other side than the stick is now
-    // +0x30D not kept, 51 bytes: what the aim and jumps need
+    // +0x30D not kept, 23 bytes: the wall jump
+    int32_t space_jumps = 0;                         // +0x324, in this spin
+    // +0x328 not kept, 24 bytes: what the aim needs
     StringId m_hit_at;                               // +0x340, the name of her collider that can be hit now
     // +0x344 not kept, 68 bytes: what the stick and jumps need
     StringId oil_effect{"actors/characters/morphball/fx/oilimpact.bcptl"};   // +0x388
-    // +0x38C not kept, 2136 bytes: her states and contacts with creatures
+    // +0x38C not kept, 2056 bytes: her states and contacts with creatures
+    float jumped_at_y = 0;                           // +0xB94
+    float highest = 0;                               // +0xB98, above that
+    float jumped_at_x = 0;                           // +0xB9C
+    float farthest_aside = 0;                        // +0xBA0
+    // +0xBA4 not kept, 64 bytes: the stick twice down
 
  private:
-    void ask_by_stick();                                             // @ 0x002C50B8
+    void ask_by_input();                                             // @ 0x002C50B8
+    bool has(const StringId& item) const;                            // @ 0x00186F58
+    void jump();                                                     // vtable +0x128. @ 0x002CB7B0
+    void jump_began();                                               // @ 0x002CC388
+    void count_jump(float delta);                                    // @ 0x002C5A64
+    void steer_in_air();                                             // @ 0x002C8418
+    // The stick doesn't move her in the air. Left out: just after a wall jump (+0x2E8). vtable +0x160. @ 0x005AA430, 0x005AB1C0
+    bool cannot_steer() const { return m220 > 0 || action_has(*entity, "Ignore Air Movement"); }
     // The way she is asked to go. An action may keep her looking where she does. vtable +0xC8. @ 0x002C7A18
     void ask_to_go(const Vector3& way, const Vector3* look, float how_much);
     void turn_round();                                               // @ 0x002C4AD4

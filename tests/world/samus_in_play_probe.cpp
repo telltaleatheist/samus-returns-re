@@ -1,5 +1,5 @@
 // The game itself, without a window, in the first level with the player: the loading puts Samus at the start point on the ship and into the sub-area there.
-// She stands with her model and its action "relax", runs down from the ship to the right while the test pushes the stick, stands again and gets another suit.
+// She stands with her model and its action "relax", jumps when the button's messages reach her input part and lands again, runs down from the ship to the right while the test pushes the stick, stands again and gets another suit.
 // It prints what is so on the way.
 // With MSR_PICTURES, a folder, pictures of it are saved there, which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <cmath>
@@ -29,6 +29,7 @@
 #include "game/tunables/balance_file.h"
 #include "game/world/animation_component.h"
 #include "game/world/entity_lists.h"
+#include "game/world/input_component.h"
 #include "game/world/player_movement.h"
 #include "game/world/samus_model.h"
 #include "game/world/scenario_entities.h"
@@ -42,7 +43,7 @@ using namespace msr::game;
 
 namespace {
 
-constexpr uint32_t kAsk = 60, kPut = 200, kPush = 260, kLetGo = 290, kStands = 330, kEnd = 350, kFrames = 352;
+constexpr uint32_t kAsk = 60, kPut = 200, kJump = 210, kHeldFor = 8, kPush = 260, kLetGo = 290, kStands = 330, kEnd = 350, kFrames = 352;
 constexpr int kAcross = gfx::SettingsRenderer::kAcross, kLength = gfx::SettingsRenderer::kTopLength;
 const char* const pictures = std::getenv("MSR_PICTURES");
 int right = 0, wrong = 0;
@@ -137,7 +138,19 @@ void at_step(uint32_t frame) {
     }
     if (frame % 10 == 0 || frame == kEnd)
         std::printf("%u: %s at %.1f %.1f, %s, %zu draws\n", frame, actions_of(*samus).c_str(), double(at.x), double(at.y), movement->in_air ? "in the air" : "on the ground", keeper.told.size());
+    static float stood = 0, top = 0;
+    if (frame == kJump) stood = top = at.y;
+    if (frame >= kJump && frame <= kJump + kHeldFor) {
+        auto* const input = dynamic_cast<CInputComponent*>(samus->way(Way::kInput));
+        if (!input) return check(false, "Samus has an input part");
+        const InputEvent event = frame == kJump ? InputEvent::kPressed : frame < kJump + kHeldFor ? InputEvent::kHeld : InputEvent::kReleased;
+        input->m_listener.take({kInputB, event, 0.0f, 1.0f});
+    }
+    if (frame > kJump && frame < kPush) top = at.y > top ? at.y : top;
+    if (frame == kJump + 4) check(movement->in_air && at.y > stood + 50 && movement->speed.y > 0, "she jumps up from the ship");
     if (frame == kPush) {
+        std::printf("the jump: %.1f high\n", double(top - stood));
+        check(top > stood + 200 && std::abs(at.y - stood) < 0.01f, "and lands where she stood");
         from = at.x;
         check(actions_of(*samus) == "relax relax", "she stands and relaxes");
         check(!movement->in_air && at.x == start.x && at.y < start.y && at.y > start.y - 50, "she has landed on the ship, right below the start point");
@@ -197,5 +210,5 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    return right == 11 && !wrong ? 0 : 1;
+    return right == 13 && !wrong ? 0 : 1;
 }

@@ -119,11 +119,27 @@ Ported: `CSamusMovement` in `src/game/world/samus_movement.h`, with a step of it
 - **An action can say otherwise** of gravity (0x5A9F44, "Tweak Gravity") and of how the air slows her when no way is asked for (0x5AA040, "Tweak Air Friction"). In a spin she keeps 600 units per second to the side.
 - **What stops her from below** takes the sideways speed it would add, down to what she had (0x2C9384).
 
-**Left out by name:** the buttons (in 0x2C50B8) and the stick in the air (0x2C8418), the wall jump
-(0x2C5E70, and what 0x2C9384 remembers of a wall for it), 0x2C8230, crouching (0x2C984C), hanging (0x36EAE8, 0x2C8EF4), her states (+0x754: the usual one is taken for granted), and
+**Left out by name:** the wall jump
+(0x2C5E70, and the contact that 0x2C9384 keeps for it), 0x2C8230, crouching (0x2C984C), hanging (0x36EAE8, 0x2C8EF4), her states (+0x754: the usual one is taken for granted), and
 0x2DD6F0, 0x2DD7F4 and 0x2DDD08 (round ground), smart objects (0x2DD420), the factor on the fastest fall (at 0x2C69B4), the collider in a grapple's swing (in 0x2CA9B4), a life that can't be hurt for a time
 (0x5A9960), the sound and dust of landing (in 0x2CC62C), being put on the ground (0x2C5660, 0x2C4318, 0x2C4920), and creatures: which of them she can stand on (0x34CEB4, 0x5AB214, 0x5B3070) and touching one (0x2CA924,
 0x2CA028).
+
+## Samus jumps
+
+- **The button.** Her movement hears her input part (0x2C6BBC), 20 messages at most, and empties the list in each step. A press jumps, in the step in which it comes, before gravity and the way are worked out;
+  a press and a letting go in one step still jump. A press from before she lands isn't kept: she has to press again. "Ignore Jump" on her action forbids it.
+- **From the ground**, or up to 0.1 seconds after leaving it: "spinjumpinit" with a way asked for, else "jumpinit". Her speed upward is one number, or a greater one with the High Jump Boots.
+  In a spin without a way asked for nothing happens.
+- **High or low:** gravity counts 2.5 times on the way up in each step without the button held.
+- **In the air**, later than that: a press starts a spin, which gives her no height. In a spin, with the Space Jump, she jumps again, if 0.4 seconds have gone by since the last time and she isn't going up.
+  A press that comes too early sets those seconds back to 0.
+- **The stick in the air** (0x2C8418) gives her at once the speed of her way, 400, or 600 in a spin, where she goes on to the side she looks to. It never makes her slower. Turning back she keeps her speed, to the other side.
+- **When the stick does nothing in the air** (0x5AA430, 0x5AB1C0): for 0.2 seconds after she runs or walks off an edge, for 0.6 after she drops into a gap, and while her action says "Ignore Air Movement".
+- **A steep wall that she touches in the air** (in 0x2C9384) is remembered for 0.05 seconds: the stick doesn't push her that way.
+
+**Left out by name:** climbing into a gap (0x2C7B54), a jump off a creature that forbids it (0x5AB214), the Grapple Beam's jump and the end of its swing, her gun and aim (which may keep her from a spin, end one, 0x2C8230, and
+are told of a jump), slow motion's factors on her speeds, and the sounds.
 
 ## Samus walks and runs
 
@@ -203,13 +219,13 @@ There is no function for a capsule against a capsule or a line, polygons against
 
 | what | where | ours |
 |---|---|---|
-| buttons and the stick | the messages at +0x2B4, and her input part | her input part is ported (`input_component.h`) and gives the stick as `PlayerStick`; what hears the buttons on the movement's side isn't there |
+| buttons and the stick | the messages at +0x2B4, and her input part | ported (`input_component.h`): her movement hears the jump button there, and has the stick as `PlayerStick` |
 | the action: tags, their values, start one by name | 0x1ED38C (247 callers), 0x1ED304, 0x5B33F8, 0x1D988C, 0x1BECA4, 0x1E1FF8, 0x353AF8 | ported (`animation_component.h`, `action_tags.h`; [animation-trees.md](animation-trees.md)) |
 | the animation's motion of the whole body | 0x163DE0, 0x5B3938, 0x5B4078 | ported: `forget_motion`, `motion`, `motion_ahead` of the same |
 | her colliders by name | entity +0x1A0: 0x19DEA4, 0x203FCC | ported (`collision_component.h`) |
 | the space | scenario +0x4D8 | ported, with the sweep for boxes, circles and capsules |
 | tunables | `CTunablePlayerMovement` (0x799E98): the slow motion's factors. Her speeds are fields of the component, not tunables | ported |
-| what she has: Morph Ball, High Jump Boots, Space Jump, Screw Attack | entity +0x18C: 0x186F58, 0x1C895C | not ported |
+| what she has: Morph Ball, High Jump Boots, Space Jump, Screw Attack | entity +0x18C: 0x186F58, 0x1C895C | asked through `player_items.h`; the inventory isn't ported, so she has none of them |
 | her weapon and aim | entity +0x1A4, +0x1A8 | not ported |
 | her place | 0x1D9E7C, 0x1D7200, entity +0x64 | see [entities.md](entities.md) |
 
@@ -228,7 +244,7 @@ KB are of the functions named, from `docs/port-inventory.tsv`.
 | 5 | an action is started by name, and its tags can be asked for | 0x1E1FF8 and what it calls, 0x1ED38C, 0x5B33F8, 0x1D988C | 7.9 | written, but for who hears of an action's events | |
 | 6 | **she walks and runs:** the stick, "relax" and "run", the animation carries her | 0x2C50B8 without the jump, 0x2C7A18, 0x2C89AC, 0x2C571C, 0x32A308, 0x344EFC, 0x345384, 0x345634, 0x345A24, 0x345B2C, 0x2C4AD4, 0x36E7F4, 0x2CA3FC | 8.4 | written | |
 | 7 | a circle or a capsule moved along a way stops at what it meets | their pairs | 11.3 | written | |
-| 8 | **she jumps:** standing, spinning, and lands | 0x2CB7B0, 0x2C8418, 0x2C5A64 | 5.0 | 8 | 6, 7 |
+| 8 | **she jumps:** standing, spinning, and lands | 0x2CB7B0, 0x2C8418, 0x2C5A64 | 5.0 | written | |
 | 9 | she jumps off walls | 0x2C5E70 | 1.5 | 3 | 8 |
 | 10 | she crouches, and climbs into gaps | 0x2C984C, 0x2C7B54, 0x2C4338, 0x5AA1E0, 0x5AFB00, 0x5AF6BC | 6.5 | 8 | 8 |
 
@@ -249,5 +265,8 @@ After these: hanging and the grapple, water, being hit, the ball
 - `samus_walks`: she has a drawn model, animation tree and actions, with the tags that say how she stands, walks and turns; on floors, slopes, stairs, at walls and over gaps, with a stick that is held to one side
   for a while and then changes. Her movement and her actions run in two copies of the original that share their memory. After each step the action at play and how far it is are compared too.
   Three colliders hang on bones, one of which her model doesn't have, while the model is moved and its joints step before her, after her or not at all, shown and hidden.
+- `samus_jumps`: the same as `samus_walks`, with the jump button too: held short and long, pressed and let go in one step, held from before she lands, pressed soon after an edge; with and without the High Jump Boots and
+  the Space Jump.
+- `samus_jumps_in_first_level`: jumps with her own files, as in the next one, with 146 of her own animations.
 - `samus_walks_in_first_level`: the same with her own files on the surface of SR388, with 69 of her own animations. The others are stood in for by one of those. One of her colliders
   hangs on her head.

@@ -31,14 +31,15 @@ CALLS = {b"fSpeed": 0x34643C, b"GravityEnabled": 0x346444, b"IsOnAir": 0x346448,
          b"SetSpecificNavigationParameters": 0x346828, b"DirX": 0x346838, b"ViewDirX": 0x34683C, b"PosX": 0x346840, b"AngY": 0x346844}     # where each name is
 TOLD_ALONE, ASKED_ALONE = (b"fSpeed", b"InitialAng", b"SetSpecificNavigationParameters"), (b"IsOnAir", b"CurrentPos", b"PosX", b"AngY")
 SAMUS = 2                                                       # which of the three a character is: 0 any, 1 a player's
-# Left out of her step: turning, running and relaxing (samus_walks.py has them), in the air to the side, walls, crouching; the way to a ledge and its hanging; what is under her;
+# Left out of her step: climbing into a gap, her aim and gun being told of a jump, turning, running and relaxing (samus_walks.py has them), walls, crouching; the way to a ledge and its hanging; what is under her;
 # creatures that own a collider; her gun; the action she starts; at a start point, the camera that it names and the elevators' message.
-NOT_HERS = (0x2C8418, 0x2C4AD4, 0x2C89AC, 0x2C5E70, 0x2C8230, 0x2C984C, 0x2C6C1C, 0x36EAE8, 0x2C8EF4, 0x2DD420, 0x2DDD08, 0x2DD7F4, 0x1E1FF8, 0x1BECA4, 0x1EB828,
+NOT_HERS = (0x2C7B54, 0x2AC8B8, 0x2A1370, 0x2AB1A0, 0x2AD274, 0x2C4AD4, 0x2C89AC, 0x2C5E70, 0x2C8230, 0x2C984C, 0x2C6C1C, 0x36EAE8, 0x2C8EF4, 0x2DD420, 0x2DDD08, 0x2DD7F4, 0x1E1FF8, 0x1BECA4, 0x1EB828,
             0x12091C, 0x1208D4, 0x2A8AFC, 0x1FA944, 0x1663E4)
 ZERO = (0.0, 0.0, 0.0)
 LEVEL = (1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
 found = collections.Counter()
 landed = 0
+current = None                                                  # the original's level that is asked
 
 
 def land():
@@ -57,6 +58,16 @@ for at, its in ((STAND_IN, lambda: 0), (LANDED, land), (0x344EFC, as_she_looks),
                  *((each, lambda: 0) for each in NOT_HERS), (0x1D1534, lambda: 1), (0x1ED054, lambda: 0), *((each, lambda: 0) for each in TAGS)):
     guest.CALLED[at] = its
     guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
+
+def amount_of():
+    """0x186F58, of the item whose name is asked for."""
+    asked = word(guest.arg(1))
+    return sum(bit for bit, at in ((1, 0x7086D0), (2, 0x7086EC)) if current.items & bit and asked == word(at))
+
+
+guest.CALLED[0x186F58] = amount_of
+guest.HOOKS[0x186F58] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=0x186F58, end=0x186F58)
+
 
 def to_movement(_uc, _address, _size, _data):
     """A call for one of the player's parts (0x1E9714) goes on in the movement."""
@@ -110,7 +121,10 @@ class Original(moves.Original):
             guest.new_name(word(at), text)
         guest.put(0x799E0C, 0, 0, 0, *[0x3F800000] * 3)
         guest.put(0x791D04, 0, 0, 0)
-        for at, text in ((0x708A4C, b"OnTeleport"), (0x70891C, b"MOVEMENT")):
+        global current
+        current = self
+        for at, text in ((0x7086D0, b"ITEM_HIGH_JUMP_BOOTS"), (0x7086E4, b"ITEM_SCREW_ATTACK"), (0x7086EC, b"ITEM_SPACE_JUMP"), (0x708DB4, b"spinjumpinit"), (0x708780, b"jumpinit"),
+                         (0x708D98, b"Spin Jump"), (0x7085BC, b"Ignore SpinJump"), (0x708580, b"Ignore Jump"), (0x708528, b"Ignore Air Movement"), (0x708010, b"Climbing"), (0x708418, b"Grapple"), (0x708A4C, b"OnTeleport"), (0x70891C, b"MOVEMENT")):
             guest.new_name(at, text)
         guest.put(word(0x32A9B0), 3)                              # what of a place isn't known any more, 0x634E24
         guest.put(word(0x344218) + 0x44, 0, 0xBF800000, 0)        # CMovementComponent's way down
@@ -173,6 +187,7 @@ class Original(moves.Original):
         put_floats(self.kind + 0xF4, scale)
         if player == SAMUS:
             put_floats(self.moving + 0x28C, 600)     # its constructor doesn't set it; this is what the property is by default
+        self.heard, self.items = self.room("heard", 0x18 * 20), 0
         guest.put(self.moving, self.tables(player))
         for at, part in ((self.colliding, self.its_part), (self.moving, self.part)):
             guest.put(at + 8, self.entity)
@@ -244,6 +259,15 @@ class Original(moves.Original):
             found["in the air"] += byte(self.moving + 0x81)
         elif what == "S":
             put_floats(self.stick + 0xBA4, *numbers)
+        elif what == "B":                # the jump button's messages since the last step, a: a digit of base 4 for each: pressed, held, let go
+            count = 0
+            while a:
+                uc.mem_write(self.heard + 0x18 * count, struct.pack("<HBx5f", 0x20, a % 4, 0, 0, 0, 0, 1))
+                a, count = a // 4, count + 1
+            guest.put(self.moving + 0x2B4, count, self.heard)
+        elif what == "I":                # what she has, a: 1, the High Jump Boots, 2, the Space Jump
+            self.items = a
+            guest.put(self.entity + 0x18C, self.stick)
         elif what == "r":
             put_floats(self.moving + 0x264, *numbers[:5])
             put_floats(self.moving + 0x84, numbers[5])
@@ -388,6 +412,7 @@ class Original(moves.Original):
             lines.append(f"player {name_of(word(at + 0x240))}" + bits(byte(at + 0x214), *words(at + 0x218, 3), landed))
         if self.player == SAMUS:
             lines.append("samus" + bits(*words(at + 0x264, 5), word(at + 0x84), byte(at + 0x11C), *words(at + 0x1F4, 2), byte(at + 0x30C)))
+            lines.append("jump" + bits(byte(at + 0x2C3), *words(at + 0x2C4, 4), *words(at + 0x2EC, 2), *words(at + 0x2F8, 3), word(at + 0x324), *words(at + 0xB94, 4)))
         lines += [self.touched("kept", at + 0xA0), self.touched("ground", at + 0xD8), self.touched("smart", at + 0x178)]
         crushed = [words(each, 2) for each in space.rows(at + 0x1DC, 8)]
         found["crushing"] += len(crushed)

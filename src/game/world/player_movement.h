@@ -45,7 +45,7 @@ class CPlayerMovement : public CCharacterMovement {
     // +0x1FC not kept, 24 bytes: the other stick's in the last step, and not known; all but +0x204, which is -0.3, and +0x208 are set back by stop()
     bool m_stick_is_forced = false;                  // +0x214
     Vector2 m_stick{0, 0};                           // +0x218, in place of the real one's
-    float m220 = 0;                                  // +0x220, seconds that run out while there is a level; not known
+    float m220 = 0;                                  // +0x220, seconds in which the stick doesn't move her in the air; they run out while there is a level
     float m_impact_x = 500;                          // +0x224, the speed that a hit gives her
     float m_impact_y = 1500;                         // +0x228
     float m_impact_air_y = 1000;                     // +0x22C, in the air

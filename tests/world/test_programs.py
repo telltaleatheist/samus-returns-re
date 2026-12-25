@@ -85,4 +85,6 @@ program("actions_real", **ACTIONS, arguments=["real"], needs=["MSR_CODE_BIN", "M
 
 WALKS = dict(target="movements_probe", script="tests/world/samus_walks.py", files=[*MOVEMENT_FILES, *ACTIONS_FILES, "tests/world/movements.py", "tests/world/actions.py"])
 program("samus_walks", **WALKS, arguments=["drawn"], needs=["MSR_CODE_BIN"])
+program("samus_jumps", **WALKS, arguments=["jumps"], needs=["MSR_CODE_BIN"])
+program("samus_jumps_in_first_level", **WALKS, arguments=["jumps_real"], needs=["MSR_CODE_BIN", "MSR_DUMP"])
 program("samus_walks_in_first_level", **WALKS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"])

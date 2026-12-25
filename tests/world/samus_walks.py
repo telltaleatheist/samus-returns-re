@@ -3,6 +3,8 @@
 0x2C7A18, 0x2C4AD4, 0x2C571C, 0x2C89AC, 0x32A308, 0x344EFC, 0x345384, 0x345634, 0x345A24 and 0x2CA3FC, and the actions that these start, which
 carry her. After each step all that her movement holds, where she is, which action plays in each half of her and how far into it are compared.
 
+She jumps with the button too, in "jumps" and "jumps_real": 0x2CB7B0, 0x2CC388, 0x2C5A64 and 0x2C8418.
+
 "drawn": drawn actions, their tags and animations, on drawn floors with a drawn stick. "real": her own model, tree, actor file and animations on the
 floors of the player's own first level. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM.
 
@@ -145,7 +147,9 @@ def one_of_her(walls, model, tree, actor, animations, colliders, scale=1.0, in_u
     send("c", len(colliders), 0, more)
     movements.ours.stdin.flush()
     movements.ours.stdout.read(struct.unpack("<I", movements.ours.stdout.read(4))[0])   # before she has actions
-    guest.put(both.original.entity + 0x1A4, 0)
+    gun = guest.allocate(0x400)       # one that does nothing
+    guest.uc.mem_write(gun, bytes(0x400))
+    guest.put(both.original.entity + 0x1A4, gun)
     both.do("A")
     both.do("M", 1, 1, floats(0))     # the model's place was still each side's own
     return both
@@ -185,9 +189,35 @@ def sticks(rng):
     return change
 
 
+def buttons(rng, both):
+    """The jump button as someone uses it: held short or long, pressed and let go within a step, held from before she lands, pressed soon after a ledge."""
+    left, was_in_air = 0, 0
+
+    def change(both, _step):
+        nonlocal left, was_in_air
+        moving = both.original.moving
+        in_air = movements.byte(moving + 0x81)
+        says = []
+        if left:
+            left -= 1
+            says = [2] if left else [3]
+        elif rng.random() < (0.5 if in_air and not was_in_air else 0.12):
+            left = rng.choice((0, 1, 2, 6, 14, 30))
+            says = [1] if left else rng.choice(([1, 3], [1, 3, 1], [3, 1], [1]))
+            found["presses"] += 1
+            found["presses in the air"] += in_air
+        was_in_air = in_air
+        if says:
+            both.do("B", sum(each << 2 * i for i, each in enumerate(says)))
+        found["steps on the way up"] += in_air and real(moving + 0x12C) > 0
+        found["Space Jumps"] = max(found["Space Jumps"], word(moving + 0x324))
+    both.do("I", rng.choice((0, 0, 1, 2, 3, 3)))
+    return change
+
+
 # --- drawn ---------------------------------------------------------------------------------------------------------------------------
 
-ACTIONS = ["relax", "run", "runinit", "relaxturn", "runturn", "crouchturn", "fallend", "fallend2run", "spinfallend", "spinfallend2run", "crouch", "fall", "jump2fall"]
+ACTIONS = ["relax", "run", "runinit", "relaxturn", "runturn", "crouchturn", "fallend", "fallend2run", "spinfallend", "spinfallend2run", "crouch", "fall", "jump2fall", "jumpinit", "spinjumpinit"]
 
 
 def values(*rows):
@@ -203,14 +233,15 @@ def does(rng, text, frames):
              "To Relax": lambda: [("Action", "s", one("relax", "fallend", "")), ("Maintain Frame", "b", flag())][rng.random() < 0.1:],
              "Tweak Turn Action": lambda: [("Action", "s", one("runturn", "relaxturn", "", "gone"))][rng.random() < 0.1:],
              "Tweak Fall End Action": lambda: [("Action", "s", one("relax", "fallend", "")), ("Maintain Frame", "b", flag())][rng.random() < 0.2:],
-             "Tweak Fall Action": lambda: [("Action", "s", one("fall", "jump2fall", "")), ("Maintain Frame", "b", flag())][rng.random() < 0.2:],
+             "Tweak Fall Action": lambda: [("Action", "s", text if text.startswith("spin") else one("fall", "jump2fall", "")), ("Maintain Frame", "b", flag())][rng.random() < 0.2:],
              "Tweak Gravity": lambda: [("Gravity", "f", rng.uniform(500, 6000)), ("Min Time On Air To Apply", "f", rng.uniform(0, 0.3))][:rng.randrange(1, 3)],
              "Tweak Air Friction": lambda: [("Friction", "f", rng.uniform(0, 40)), ("NonAffectedSpeed", "f", rng.uniform(0, 300))][rng.random() < 0.2:],
              "Project Displacement On Floor": lambda: [(key, "b", rng.random() < 0.8) for key in "XY"],
              "Turn": lambda: [], "Ignore Turn": lambda: [], "Ignore Rotation": lambda: [], "Ignore ViewDir Change": lambda: [], "Ignore Fall End": lambda: [],
-             "Analog Aim": lambda: [], "Crouch": lambda: [], "Spin Jump": lambda: [], "Jump": lambda: [], "Hang": lambda: []}
+             "Analog Aim": lambda: [], "Crouch": lambda: [], "Spin Jump": lambda: [], "Jump": lambda: [], "Hang": lambda: [], "Ignore Jump": lambda: [], "Ignore Air Movement": lambda: [], "Climbing": lambda: [], "Ignore SpinJump": lambda: []}
     often = {"Force Default Action": 0.6, "To Run": 0.3, "To Relax": 0.2, "Tweak Turn Action": 0.3, "Project Displacement On Floor": 0.6, "Turn": 0.8 if "turn" in text else 0.1,
-             "Tweak Fall End Action": 0.2, "Crouch": 0.8 if text.startswith("crouch") else 0.02, "Hang": 0.01, "Ignore Fall End": 0.02, "Analog Aim": 0.03}
+             "Tweak Fall End Action": 0.2, "Tweak Fall Action": 0.7 if text == "spinjumpinit" else 0.06, "Crouch": 0.8 if text.startswith("crouch") else 0.02, "Hang": 0.01, "Ignore Fall End": 0.02, "Analog Aim": 0.03,
+             "Spin Jump": 0.9 if text.startswith("spin") else 0.03, "Jump": 0.9 if text == "jumpinit" else 0.05, "Ignore Jump": 0.03, "Ignore Air Movement": 0.04, "Climbing": 0.04, "Ignore SpinJump": 0.05}
     rows = []
     for key, its in every.items():
         if rng.random() < often.get(key, 0.06):
@@ -224,7 +255,7 @@ def an_action(rng, text):
     own = does(rng, text, frames)
     repeats = text in ("relax", "run", "crouch")
     flags = int(repeats) | (4 if rng.random() < 0.8 else 0) | (8 if "turn" in text or rng.random() < 0.15 else 0) | (0x10 if rng.random() < 0.2 else 0)
-    follows = "" if repeats or rng.random() < 0.5 else rng.choice(("run", "relax", "fallend"))
+    follows = "" if repeats or text == "spinjumpinit" or rng.random() < 0.5 else rng.choice(("run", "relax", "fallend"))
     return struct.pack("<H6B", frames, len(own), 0, 0, 0, 0, 0) + trees.text(text) + trees.text(rng.choice(actions.PLAYED)) + trees.text(follows) + \
         struct.pack("<Ii2f", flags, 0 if repeats else rng.randrange(3), rng.choice((0.0, 0.12)), -1.0) + b"".join(own)
 
@@ -244,7 +275,7 @@ def floors(rng):
                        (a_file(level, a_box(b"wall", b"GENERIC", 100, 600, 250), a_box(b"ledge", b"GENERIC", 100, 220, -300)), 102)))
 
 
-def drawn(rng):
+def drawn(rng, jumps=False):
     for turn in range(40):
         model = actions.drawn_model(rng, actions.SHADERS[:1], ["stone"], jointed=True)
         count, two = actions.joints_of(model), rng.random() < 0.5
@@ -261,10 +292,12 @@ def drawn(rng):
         walls, high = floors(rng)
         both = one_of_her(walls, model, tree, an_actor(rng, halves), {each: actions.with_mover(rng, count) for each in actions.PLAYED}, made_up_samus(
             *(a_box(b"on_" + bone, b"DAMAGE", 20, 20, 5, 9, bone=bone) for bone in (b"joint0", b"joint%d" % (count - 1), b"nowhere"))), rng.choice((1, 1, 1.25)))
-        change = sticks(rng)
+        change, presses = sticks(rng), buttons(rng, both) if jumps else None
 
         def all_of_it(both, step):
             change(both, step)
+            if jumps:
+                presses(both, step)
             if step % 16 == 5:
                 both.do("K", rng.choice((0, 2, 6, 6)))
             if not abs(real(both.original.entity + 0x80) - high) < 1500:             # a drawn animation may carry her anywhere
@@ -278,7 +311,7 @@ def drawn(rng):
 
 # --- the player's own -----------------------------------------------------------------------------------------------------------------
 
-def in_first_level(rng):
+def in_first_level(rng, jumps=False):
     import packs
     import re
     rom, its = packs.RomFs(os.environ["MSR_DUMP"]), {}
@@ -294,7 +327,7 @@ def in_first_level(rng):
     actor, walls = file(hers + "charclasses/samus.bmsad"), file("maps/levels/c10_samus/s000_surface/s000_surface.bmscd")
     group = actions.GROUP.search(actor)
     animations = {each: file(each) for each in sorted({each.decode() for each in re.findall(rb"[\w/.\-]+\.bcskla", actor)})
-                  if re.match(r"(relax|run|fallend|crouch|walk)", each.split("/")[-1]) and not re.search("analog|recoil|shot", each)}
+                  if re.match(r"(relax|run|fallend|crouch|walk|jump|spin|fall)" if jumps else r"(relax|run|fallend|crouch|walk)", each.split("/")[-1]) and not re.search("analog|recoil|shot", each)}
     actions.PLAYED[:] = animations
     found["of her animations"] = len(animations)
     for each in {each.decode() for each in re.findall(rb"[\w/.\-]+\.bcskla", actor)} - set(animations):   # stood in for by one of those
@@ -305,11 +338,17 @@ def in_first_level(rng):
         level = next(each for each in both.original.colliders if movements.space.said(each + 0x28) == "collision")
         points = [struct.unpack("<2f", guest.uc.mem_read(corner, 8)) for polygon in movements.space.rows(word(level + 0x74) + 0x44, 0x30) for corner in movements.space.rows(polygon, 0xC)]
         x, y = rng.choice(points)
-        walked(both, (x + real(level + 0x40) + rng.uniform(-150, 150), y + real(level + 0x50) + rng.choice((1, 30)), 0), 120, sticks(rng), rng.choice((-1, 1)))
+        walks, presses = sticks(rng), buttons(rng, both) if jumps else None
+
+        def change(both, step):
+            walks(both, step)
+            if jumps:
+                presses(both, step)
+        walked(both, (x + real(level + 0x40) + rng.uniform(-150, 150), y + real(level + 0x50) + rng.choice((1, 30)), 0), 120, change, rng.choice((-1, 1)))
     return movements.summary()
 
 
 if __name__ == "__main__":
     actions.classes_wanted()
     movements.ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-    print({"drawn": drawn, "real": in_first_level}[sys.argv[1]](random.Random(sys.argv[1])))
+    print({"drawn": drawn, "real": in_first_level, "jumps": lambda rng: drawn(rng, True), "jumps_real": lambda rng: in_first_level(rng, True)}[sys.argv[1]](random.Random(sys.argv[1])))

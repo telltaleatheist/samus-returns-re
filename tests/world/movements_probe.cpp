@@ -30,6 +30,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/level_shapes.h"
 #include "game/world/model_component.h"
+#include "game/world/player_items.h"
 #include "game/world/player_movement.h"
 #include "game/world/samus_movement.h"
 #include "game/world/scenario_entities.h"
@@ -164,6 +165,8 @@ void say_movement(CEntity& entity, CCharacterMovement& m, const CCollisionCompon
         said += std::string("player ") + name_of(p->m_hittable), say(p->m_stick_is_forced, p->m_stick.x, p->m_stick.y, p->m220, times_landed), said += "\n";
     if (const auto* s = dynamic_cast<const CSamusMovement*>(&m)) {
         said += "samus", say(s->rise, s->other_rise, s->other_rise_seconds, s->to_other_rise, s->to_usual_rise, s->through_creatures_seconds, s->through_creatures, s->m_stick_x, s->m_stick_y, s->m_turns_back), said += "\n";
+        said += "jump", say(s->holds_jump, s->since_spin, s->spin_seconds, s->space_jump_seconds, s->grapple_seconds, s->falling_seconds, s->not_rising_seconds, s->kept_side);
+        say(s->kept_side_seconds, s->relaxed_seconds, uint32_t(s->space_jumps), s->jumped_at_y, s->highest, s->jumped_at_x, s->farthest_aside), said += "\n";
     }
     say_touch("kept", m.kept_touch), say_touch("ground", m.ground), say_touch("smart", m.smart_object);
     said += "crushed";
@@ -178,6 +181,14 @@ void say_movement(CEntity& entity, CCharacterMovement& m, const CCollisionCompon
         say(row.m_placed_at, row.m_collider->m_layers, row.m_collider->m_space != nullptr, row.m_collider->m_bounds_are_old), said += "\n";
     }
 }
+
+// What she has.
+struct Bag : PlayerItems {
+    uint32_t has = 0;
+    float amount(const StringId& item) const override {
+        return static_cast<float>((has & 1 && item == StringId("ITEM_HIGH_JUMP_BOOTS")) || (has & 2 && item == StringId("ITEM_SPACE_JUMP")));
+    }
+};
 
 }  // namespace
 
@@ -196,6 +207,7 @@ int main() {
     std::unique_ptr<CEntity> entity;
     std::unique_ptr<Acting> acting;
     TestStick test_stick;
+    Bag bag;
     float scale_now = 1;
     g_drawer = static_cast<Drawer*>(std::calloc(1, sizeof(Drawer)));
     CCharacterMovement* movement = nullptr;
@@ -252,7 +264,7 @@ int main() {
                 its->take_settings(its_colliders.get(), false), moves->take_settings(its_movement.get(), false);
                 entity->add(std::move(its)), entity->add(std::move(moves));
                 colliders->start(), movement->start();
-                test_stick.now = {};
+                test_stick.now = {}, bag.has = 0;
                 if (made.player == 2) entity->ways[static_cast<size_t>(Way::kInput)] = &test_stick;
                 if (entity->way(Way::kMovement) != movement || entity->way(Way::kCollision) != colliders) return 1;
                 break;
@@ -275,6 +287,11 @@ int main() {
                 break;
             }
             case 'S': test_stick.now = {read_one<float>(), read_one<float>(), 0}, test_stick.now.length = read_one<float>(); break;
+            case 'B':                                             // the jump button's messages, a: a digit of base 4 for each
+                for (uint32_t left = step.a; left; left /= 4)
+                    dynamic_cast<CSamusMovement&>(*movement).m_hears.m_messages.push_back({.action = PlayerAction::kJump, .event = static_cast<InputEvent>(left % 4), .value = 1});
+                break;
+            case 'I': bag.has = step.a, entity->ways[static_cast<size_t>(Way::kInventory)] = &bag; break;   // a: 1, the High Jump Boots, 2, the Space Jump
             case 'b': colliders->begin_play(), movement->begin_play(); break;
             case 'o':
                 step.a ? colliders->turned_on() : colliders->turned_off();
