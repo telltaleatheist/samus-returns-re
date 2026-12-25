@@ -1600,7 +1600,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0012BC9C	36	4			unknown	none	no evidence	src/game/engine/fades.h	game_new_0010DF68	
 0012BCC0	12	4	returns constant	686	samus	high	file 686: reads its variable 0078F79C			
 0012BCCC	12	4	returns constant	687	samus	high	file 687: reads its variable 0078F828			
-0012BCD8	80	8			unknown	none	no evidence			
+0012BCD8	80	8			unknown	none	no evidence	src/game/combat/shot_pictures.h	shot_pictures	
 0012BD28	12	4	returns constant	862	engine	high	file 862: reads its variable 00799490			
 0012BD34	12	4	returns constant	893	graphics-engine	high	file 893: reads its variable 0079A238			
 0012BD40	12	4	returns constant	850	world	high	file 850: reads its variable 00798EF8			
@@ -1810,7 +1810,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0013D6CC	384	12			unknown	none	no evidence	src/game/graphics/scene.cpp	scene_is_made_0012AF00	
 0013D84C	136				unknown	none	no evidence			
 0013D8D4	60				unknown	none	no evidence			
-0013D910	44				unknown	none	no evidence			
+0013D910	44				unknown	none	no evidence	src/game/graphics/billboards.cpp BillboardsInPass::set_can_be_unseen	shot_pictures	
 0013D93C	8				unknown	none	no evidence			0013D944
 0013D944	56				graphics-engine	weak	related code 1.00, strength 1.5: callers			
 0013D97C	496	4			graphics-engine	weak	related code 0.69, strength 1.0: callees	src/game/graphics/scene.cpp	scene_draws_0013D97C	
@@ -1822,7 +1822,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0013E0D4	64	4			unknown	none	no evidence	src/game/graphics/scene.cpp	scene_is_made_0012AF00	
 0013E114	72				unknown	none	no evidence			
 0013E15C	160	8			samus	weak	related code 0.61, strength 1.7: callers			
-0013E1FC	48				unknown	none	no evidence			
+0013E1FC	48				unknown	none	no evidence	src/game/graphics/billboards.cpp BillboardItem::give	shot_pictures shot_picture_corners	
 0013E22C	88				graphics-engine	weak	related code 0.77, strength 1.5: neighbors, callees			
 0013E284	932	24		1030	graphics-engine	high	file 1030: reads its variable 00765104	src/game/graphics/shader_list.cpp	shader_files shader_uses	
 0013E628	56	4			graphics-engine	weak	related code 0.82, strength 2.0: neighbors	src/game/graphics/flat_pass.cpp	show_home_sign_0013E628	
@@ -2157,7 +2157,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00155634	264	4			graphics-engine	weak	related code 0.80, strength 1.7: neighbors, callers	src/game/graphics/camera.cpp	make_camera_00150770	
 0015573C	192	16		90	graphics-engine	high	file 90: reads its variable 00779568	src/game/graphics/camera.cpp	camera_looks_back_0015573C	
 001557FC	20				graphics-engine	weak	related code 0.71, strength 2.2: neighbors, callers, callees	src/game/graphics/picture_object.cpp step	picture_step_0057F51C	
-00155810	68	4			unknown	none	no evidence			
+00155810	68	4			unknown	none	no evidence	src/game/graphics/billboards.h	shot_pictures shot_picture_corners	
 00155854	180	8			graphics-engine	weak	related code 0.75, strength 1.3: neighbors			
 00155908	44				graphics-engine	likely	related code 1.00, strength 2.8: callers, neighbors			
 00155934	212	4			graphics-engine	likely	related code 0.88, strength 2.1: neighbors, callers			
@@ -2539,7 +2539,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0017285C	244	12			graphics-engine	weak	related code 0.82, strength 2.0: neighbors	src/game/graphics/scene_objects.h	make_camera_00150770	
 00172950	68	4			graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors			
 00172994	64	4			graphics-engine	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/graphics/shader_list.cpp	shader_files	
-001729D4	96				unknown	none	no evidence			00172A34
+001729D4	96				unknown	none	no evidence	src/game/graphics/billboards.cpp BillboardItem::set_adds	shot_pictures	00172A34
 00172A34	76				graphics-engine	likely	related code 0.92, strength 2.0: callers, neighbors			
 00172A80	548	28			unknown	none	no evidence			
 00172CA4	516	12			unknown	none	no evidence			
@@ -2551,7 +2551,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0017334C	56				unknown	none	no evidence	src/game/graphics/held_model.h set_shown	model_component model_component_real	
 00173384	44				unknown	none	no evidence	src/game/graphics/held_model.h set_angles	model_component model_component_real	
 001733B0	44				unknown	none	no evidence	src/game/graphics/held_model.h set_place	model_component model_component_real	
-001733DC	84	8			unknown	none	no evidence			
+001733DC	84	8			unknown	none	no evidence	src/game/graphics/billboards.h	shot_pictures shot_picture_corners	
 00173430	20				unknown	none	no evidence			
 00173444	104				unknown	none	no evidence			
 001734AC	32				unknown	none	no evidence			001734CC
@@ -3024,7 +3024,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00198444	724	48			unknown	none	no evidence	src/game/graphics/light_in_pass.cpp	world_begins_with_a_light_0012AAB4	
 00198718	620	48			world	weak	related code 0.77, strength 0.9: callers	src/game/graphics/model_in_pass.h ModelInPass	models_in_scene	
 00198984	216	4			unknown	none	no evidence	src/game/graphics/camera.cpp	camera_steps_0057E82C	
-00198A5C	592	48			unknown	none	no evidence			
+00198A5C	592	48			unknown	none	no evidence	src/game/graphics/billboards.h	shot_pictures shot_picture_corners	
 00198CAC	8				unknown	none	no evidence			00198CB4
 00198CB4	116	4			world	weak	related code 0.77, strength 0.9: callers			
 00198D28	20				unknown	none	no evidence	src/game/engine/game_steps.cpp		
@@ -3577,7 +3577,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B9674	28				unknown	none	no evidence			
 001B9690	92	8			unknown	none	no evidence	src/game/graphics/animation.h LoadedAnimation	animations animations_real	
 001B96EC	28	4			unknown	none	no evidence	src/game/engine/game_steps.cpp		
-001B9708	36				graphics-engine	weak	related code 0.69, strength 1.0: callees			
+001B9708	36				graphics-engine	weak	related code 0.69, strength 1.0: callees	src/game/graphics/billboards.h	shot_pictures shot_picture_corners	
 001B972C	32	4			unknown	none	no evidence			
 001B974C	20	4			unknown	none	no evidence			
 001B9760	48				unknown	none	no evidence			
@@ -4307,7 +4307,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E941C	64				graphics-engine	weak	related code 0.69, strength 1.0: neighbors			
 001E945C	28				graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors			
 001E9478	124				graphics-engine	weak	related code 0.82, strength 2.0: neighbors			
-001E94F4	200	24		89	graphics-engine	high	file 89: reads its variable 00777CA8			
+001E94F4	200	24		89	graphics-engine	high	file 89: reads its variable 00777CA8	src/game/graphics/billboards.cpp	shot_pictures shot_picture_corners	
 001E95BC	64	4			unknown	none	no evidence	src/game/graphics/screen_point.cpp	shots shots_in_levels	
 001E95FC	28	4			unknown	none	no evidence	src/game/graphics/surroundings.cpp	surroundings_apply_001D092C	
 001E9618	76	4			world	weak	related code 0.60, strength 0.9: callers			
@@ -4503,7 +4503,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001F68A4	68				unknown	none	no evidence			
 001F68E8	92				gui	likely	related code 0.92, strength 2.0: callers, neighbors	src/game/menus/sprite.cpp	sprite_functions_00505C50	
 001F6944	332	16			unknown	none	no evidence	src/game/math/matrix.cpp	camera_works_out_00586974	
-001F6A90	156	8			unknown	none	no evidence			
+001F6A90	156	8			unknown	none	no evidence	src/game/math/matrix.cpp turn_about_z	shot_pictures shot_picture_corners	
 001F6B2C	204	16			unknown	none	no evidence	src/game/graphics/camera.cpp	camera_works_out_00586974 camera_steps_0057E82C	
 001F6BF8	20				unknown	none	no evidence	src/game/collision/line_tests.cpp	lines_in_space lines_in_levels	
 001F6C0C	24	4			unknown	none	no evidence			
@@ -6564,7 +6564,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00273E3C	4			531	bosses	high	class 00789874: vtable			00273E40
 00273E40	4			529	bosses	high	class 0078975C: vtable			
 00273E44	80				samus	weak	related code 0.68, strength 2.4: callers	src/game/combat/shots.cpp Shots::take	shots shots_in_levels	
-00273E94	1248	72			unknown	none	no evidence	src/game/combat/shots.cpp Shots::step	shots shots_in_levels	
+00273E94	1248	72			unknown	none	no evidence	src/game/combat/shots.cpp Shots::step	shots shots_in_levels shot_pictures	
 00274374	180	4			samus	weak	related code 0.72, strength 1.5: callers			
 00274428	172	4			enemies	weak	related code 0.76, strength 1.8: callers, shared data			
 002744D4	172	4			enemies	weak	related code 0.71, strength 2.6: callers, shared data			
@@ -16971,7 +16971,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00546BB4	364	12		676	world	high	class 0078EFBC: vtable			
 00546D20	952	20		676	world	high	file 676: between 00546BB4 and 005470D8			
 005470D8	80	8		676	world	high	class 0078EFBC: vtable			
-00547128	120				unknown	none	no evidence			
+00547128	120				unknown	none	no evidence	src/game/combat/shot_pictures.cpp ShotPictures::fill	shot_pictures	
 005471A0	456	4			samus	weak	related code 0.83, strength 2.5: callers, neighbors			
 00547368	876	52		847	samus	high	file 847: reads its variable 00758358			
 005476D4	588	8		847	samus	high	file 847: between 00547368 and 0054800C			
@@ -17649,8 +17649,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005808DC	604	48			unknown	none	no evidence			
 00580B38	92	8			unknown	none	no evidence			
 00580B94	40				graphics-engine	weak	related code 1.00, strength 1.5: callers			
-00580BBC	16				unknown	none	no evidence			
-00580BCC	140				graphics-engine	weak	related code 1.00, strength 1.0: callees			
+00580BBC	16				unknown	none	no evidence	src/game/graphics/scene_objects.h		
+00580BCC	140				graphics-engine	weak	related code 1.00, strength 1.0: callees	src/game/graphics/billboards.cpp BillboardsInPass::step	shot_pictures shot_picture_corners	
 00580C58	88				unknown	none	no evidence			
 00580CB0	92	8			unknown	none	no evidence			
 00580D0C	60				gui	weak	related code 1.00, strength 1.5: callers			
@@ -17777,7 +17777,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00583734	328	4			unknown	none	no evidence	src/game/graphics/flat_objects.cpp	put_in_order_00583734	
 0058387C	36				gui	weak	related code 0.88, strength 1.5: callers			
 005838A0	104	24			unknown	none	no evidence	src/game/camera/animated_camera.cpp field_across	camera_files camera_files_real	
-00583908	52				graphics-engine	weak	related code 1.00, strength 1.8: callers, neighbors			
+00583908	52				graphics-engine	weak	related code 1.00, strength 1.8: callers, neighbors	src/game/graphics/billboards.cpp BillboardItem::fill	shot_pictures shot_picture_corners	
 0058393C	52				unknown	none	no evidence			
 00583970	40	4			graphics-engine	likely	related code 1.00, strength 2.5: callers, neighbors			
 00583998	100	8			graphics-engine	likely	related code 1.00, strength 2.1: callers, neighbors			
@@ -17825,8 +17825,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00586EF8	56				unknown	none	no evidence			
 00586F30	328	4			graphics-engine	weak	related code 1.00, strength 1.5: callees, neighbors			
 00587078	48				graphics-engine	weak	related code 1.00, strength 1.0: neighbors			
-005870A8	236	8			graphics-engine	likely	related code 1.00, strength 2.1: callers, shared data, neighbors			
-00587194	96				graphics-engine	likely	related code 0.87, strength 3.0: neighbors, callees			005871F4
+005870A8	236	8			graphics-engine	likely	related code 1.00, strength 2.1: callers, shared data, neighbors	src/game/graphics/billboards.cpp BillboardItem::fill		
+00587194	96				graphics-engine	likely	related code 0.87, strength 3.0: neighbors, callees	src/game/graphics/billboards.cpp BillboardItem::fill	shot_pictures shot_picture_corners	005871F4
 005871F4	148	4			graphics-engine	likely	related code 1.00, strength 2.2: callers, shared data, neighbors			
 00587288	20				unknown	none	no evidence			
 0058729C	60	4			graphics-engine	likely	related code 1.00, strength 3.0: neighbors, callers			
@@ -18104,8 +18104,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005959C0	4		fields	687	samus	high	class 0078F828: fields			
 005959C4	1020	40		687	samus	high	class 0078F828: vtable			
 00595DC0	16			687	samus	high	class 0078F828: vtable			
-00595DD0	876	24			unknown	none	no evidence			
-0059613C	360	24			unknown	none	no evidence			
+00595DD0	876	24			unknown	none	no evidence	src/game/combat/shot_pictures.cpp ShotPictures::fill	shot_pictures	
+0059613C	360	24			unknown	none	no evidence	src/game/combat/shot_pictures.cpp ShotPictures::fill_glow	shot_pictures	
 005962A4	4		fields	862	engine	high	class 00799490: fields			
 005962A8	52	4		862	engine	high	class 00799490: sets its vtable			
 005962DC	44	4		862	engine	high	class 00799490: vtable			
@@ -20091,7 +20091,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005DEB14	12	4	returns constant	471	bosses	high	class 00787388: vtable			
 005DEB20	352	4			bosses	weak	related code 0.71, strength 2.5: callers, neighbors			
 005DEC80	12	4	returns constant	676	world	high	class 0078EFBC: vtable			
-005DEC8C	48				world	weak	related code 0.69, strength 1.0: neighbors			
+005DEC8C	48				world	weak	related code 0.69, strength 1.0: neighbors	src/game/combat/shot_pictures.cpp ShotPictures::fill	shot_pictures	
 005DECBC	172	8			samus	weak	related code 0.71, strength 1.5: callers	src/game/combat/shots.cpp tail_is_on_screen	shots shots_in_levels	
 005DED68	112				engine	weak	related code 0.85, strength 1.8: callers			
 005DEDD8	28				unknown	none	no evidence	src/game/resource/graphics_resource.cpp	graphics_requests	
@@ -20168,7 +20168,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E066C	8				unknown	none	no evidence	src/game/graphics/picture_object.h	pictures_on_stages	
 005E0674	8				unknown	none	no evidence			
 005E067C	8				unknown	none	no evidence			
-005E0684	8				unknown	none	no evidence			
+005E0684	8				unknown	none	no evidence	src/game/graphics/billboards.h		
 005E068C	8				unknown	none	no evidence			
 005E0694	8				unknown	none	no evidence			
 005E069C	8				unknown	none	no evidence			

@@ -69,6 +69,8 @@ void Shot::begin(const FireKind& how, CEntity* shooter, bool m_b9) {
     m_seconds = 0;
     m_angle = crt::f32_atan2(m_direction.y, m_direction.x);
     if (m_angle < 0) m_angle += 0x1.921fb6p+2f;
+    m_turn = turn_about_z(m_angle);
+    m_kept = 0;
 }
 
 bool Shot::is_far_away() const {
@@ -213,8 +215,11 @@ Shot* Shots::take(Beam beam) {
 }
 
 void Shots::step(float delta) {
-    for (Shot& shot : m_shots)
+    for (Shot& shot : m_shots) {
         if (shot.m_flies) shot.step(delta);
+        if (shot.m_flies) m_pictures.add(shot);
+    }
+    m_pictures.show();
 }
 
 void Shots::end_all() {

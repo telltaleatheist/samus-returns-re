@@ -3,6 +3,7 @@
 #include <array>
 #include <cstdio>
 #include <cstdlib>
+#include <limits>
 #include <map>
 #include <memory>
 #include <string>
@@ -386,7 +387,11 @@ int main() {
             case 'Z': gun->step(read_one<float>()); break;
             case 'q': {                                           // what waits is fired, and all shots fly
                 const auto delta = read_one<float>();
-                fires->step(delta), g_shots.step(delta);
+                const float speed = movement->real_speed.y;
+                if (step.a) movement->real_speed.y = std::numeric_limits<float>::quiet_NaN();   // a: she is said to move with a speed that is no number
+                fires->step(delta);
+                movement->real_speed.y = speed;
+                g_shots.step(delta);
                 break;
             }
             case 'H': {                                           // what her aim hears, a: 1, 2, the free aim's stick, 4, its button; b: the event

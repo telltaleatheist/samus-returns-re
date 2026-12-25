@@ -33,6 +33,22 @@ The step of all (0x273E94) comes in play (0x2513FC) **after the entities'** (0x2
 - While her action has one of the tags "Gun Check Back Hang Distance", "... Analog Distance" or "... Analog Fall Distance" it is 120 to 140. Then a wall between the muzzle and that place is looked for first, from the muzzle backward (0x20B438 on GENERIC and
   HITTABLE_PROP), and if there is one the line begins just before it: she may hang on that wall herself.
 
+## The picture of a shot
+
+A shot has no model. It is a few **small flat pictures out of one texture**, turned the way it flies, and a wide glow over them. `src/game/combat/shot_pictures.h` says which, `src/game/graphics/billboards.h` makes corners of them.
+
+- **How a beam looks** (0x44 bytes from +0x13D88 on, by beam and by +0x05 of the shot: 0 plain, 1 charged, 2 one of three) is written out in the set-up (0x117F34). The power beam's plain shot: one picture of 144 by 36 at its place, one of 240 by 60 with its middle
+  30 behind that, and an orange glow of 240 by 96. The numbers there are halves, and each group has a factor (the item's +0x254, here 1.2). The charged one, with a texture of its own, has 200 by 80, 200 by 48 with its middle 100 behind, and 240 by 120, by the factor 2.
+- **After each shot's step** (0x273E94) its pictures go into the list for its kind, 0x24 bytes each, up to 125 (0x595DD0), and its glow into another (0x59613C). When all shots have had theirs, each list is handed to what draws it (0x13E1FC), and none is left for the next step.
+- **Only the first time** is a picture worked out: place, size, color, turn. The shot keeps it (+0x104, +0x108, five at most) and from then on only its place moves with the shot.
+- **It flickers:** in each step the next part of the texture is shown, along a row and then the next one. Which one a shot begins with is left over from whoever had this place in the list before, and the first time it is by chance, from numbers drawn at the set-up. Those numbers
+  don't disturb the others: the game seeds them anew after that (0x1096C0).
+- **The turn** is a byte, 256 for once round (0x777CA8, 0x1E94F4), but it is worked out with 255. So the pictures of a shot that flies to the left are turned by 178.6 degrees instead of 180.
+- **Two groups of lists** for all beams: the ice beam has its own, the other four share one, each by its kind.
+- **The corners** (0x587194, 0x5872D8) are made when the pass takes its step, into two buffers in turn. A picture whose size is 0 has none; one with a size below 0 is mirrored.
+
+Other beams' pictures also grow or fade with the time (0x5AB7C8, 0x5AB830, 0x5AB920, 0x5ABAB0), which the power beam's don't: that isn't ported, nor their looks (all but 2 KB of 0x117F34), nor the other way in which 0x5872D8 fills.
+
 ## From the button to the shot
 
 A step of Samus goes through her parts in the order of their priorities in her actor file, the greatest first. Those that a shot meets: her input 4500, aim 4200, movement 4000, gun 3150, animation 3000, model 2500, "FIRE" 2000, colliders 1000. The shots' own step
@@ -65,7 +81,7 @@ speed she doesn't have while the Grapple Beam holds her (0x5A991C), and what scr
 | `show_hit` | the picture of the hit, one of thirty | 0x547920, 0x274374 |
 | `tell_gun_of_wall` | the gun makes the sound of the wall | the gun's +0x74 |
 
-And the pictures of the shots themselves: the rest of 0x273E94, with 0x595DD0 and 0x59613C.
+The pictures of the shots are the power beam's only.
 
 ## Her guns
 
@@ -82,6 +98,9 @@ Ported: the primary guns' groups, the choice, and the class of the power beam. T
 after a shot (+0xB8, +0xBC), the effects and sounds, and what the displays and scripts are told of a change.
 
 ## How it is checked
+
+`shot_pictures`: the set-up's numbers, and Samus's shots, plain, charged and three at once, among drawn walls: after each step what every shot keeps, the lists and the corners made of them. `shot_picture_corners`: drawn pictures, mirrored, turned or not, without a size, more than there is
+room for.
 
 `guns`: made, chosen, reset and renewed, over drawn guns of the power beam's class in drawn groups and ranks, with items that she or the other player has or not. Not in the test: the change from Samus to the ball.
 

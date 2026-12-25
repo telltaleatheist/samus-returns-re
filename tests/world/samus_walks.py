@@ -227,12 +227,17 @@ class Original(movements.Original):
             aims = movements.byte(actions.nodes()[0] + 0xA9)
             for each in self.colliders:
                 guest.put(each + 8, self.level_part)
+            speed = bytes(guest.uc.mem_read(self.moving + 0x94, 4))
+            if a:
+                guest.uc.mem_write(self.moving + 0x94, floats(math.nan))
             movements.with_float(struct.unpack("<f", more)[0])
             guest.call(0x2BD17C, self.fires)
+            guest.uc.mem_write(self.moving + 0x94, speed)
             fired = word(self.beam + 0x20) == word(self.game + 0x1860)
             if asked:
                 found["shots fired" if fired else "shots that the gun held back"] += 1
             if asked and fired:
+                found["fired with a speed that is no number"] += a
                 found["fired aiming " + (AIMS[aims].decode() or "nowhere" if aims < 6 else "where no name is")] += 1
                 found["fired running, falling or jumping"] += word(self.moving + 0x90) & 0x7FFFFFFF != 0 or word(self.moving + 0x94) & 0x7FFFFFFF != 0
             movements.with_float(struct.unpack("<f", more)[0])
@@ -426,7 +431,7 @@ def walked(both, place, steps, change, look=1, odd_order=False):
         if when not in (3, 5):
             both.do("M", shown, when != 1, floats(1 / 30))
         if both.original.fires:
-            both.do("q", more=floats(1 / 30))
+            both.do("q", int(step % 2 and movements.byte(actions.nodes()[0] + 0xA9) == AIMS.index(b"up")), more=floats(1 / 30))   # upward: at times with a speed that is no number
     found["walks"] += 1
 
 

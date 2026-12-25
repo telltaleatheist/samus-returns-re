@@ -17,8 +17,8 @@ the game's code. Sizes are in KB of the original code; the total is the whole te
 | sdk | 1,599 | 167 | 132 | 16 | 19 | 12 | 15 | 2.8% |
 | game-sound | 181 | 48 | 36 | 5 | 7 | 3 | 3 | 0.8% |
 | crt | 29 | 7 | 7 | 0 | 0 | 1 | 0 | 0.1% |
-| unknown | 3,484 | 721 | 0 | 0 | 0 | 27 | 286 | 12.2% |
-| **total** | 23,036 | 5906 | 4245 | 527 | 414 | 564 | 1280 | 100% |
+| unknown | 3,484 | 721 | 0 | 0 | 0 | 27 | 289 | 12.2% |
+| **total** | 23,036 | 5906 | 4245 | 527 | 414 | 564 | 1284 | 100% |
 
 Unknown means that no evidence below reached the function. 44 KB of it is the initializers of 127 source files that
 nothing names. Treat a weak label as a hint: about a third of them are wrong.

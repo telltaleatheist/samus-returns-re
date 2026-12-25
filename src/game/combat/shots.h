@@ -5,6 +5,7 @@
 
 #include "game/base/handle.h"
 #include "game/collision/contact.h"
+#include "game/combat/shot_pictures.h"
 #include "game/math/vector3.h"
 #include "game/world/entity.h"
 
@@ -24,6 +25,7 @@ struct FireKind {
 class Shot {                                         // @ 0x00128C28
  public:
     static constexpr uint32_t k3dsSize = 0x1BC;
+    static constexpr uint32_t kMostPictures = 5;
 
     // From its place and direction on. Its time begins; and it starts from where the shooter is, whose movements count.
     void begin(const FireKind& how, CEntity* shooter, bool m_b9);   // @ 0x005485B8
@@ -58,7 +60,9 @@ class Shot {                                         // @ 0x00128C28
     bool m_flies = false;                            // +0xBA
     float m_seconds = 0;                             // +0xBC
     float m_angle = 0;                               // +0xC0, of its direction, from 0 to a whole turn
-    // +0xC4 not kept, 248 bytes: how it is drawn
+    Matrix m_turn = scale_matrix(1, 1, 1);           // +0xC4, that angle about z
+    uint32_t m_kept = 0;                             // +0x104, a bit for each of the next that is there
+    Billboard m_pictures[kMostPictures];             // +0x108, what it was last seen as, by its own place
 
  private:
     bool is_far_away() const;                        // the first part of 0x00548944
@@ -82,11 +86,12 @@ class Shots {                                        // @ 0x0010F86C
 
     // One that doesn't fly, and flies from now on; null when all do.
     Shot* take(Beam beam);                           // @ 0x00273E44
-    void step(float delta);                          // @ 0x00273E94, less its drawing
+    void step(float delta);                          // @ 0x00273E94, less the pictures of the hits
     void end_all();                                  // @ 0x001A5664, which only a cutscene's start calls (0x00182740)
 
     std::vector<Shot> m_shots{kMost};                // +0x00
-    // +0x18 not kept, 158764 bytes: the pictures of the hits, and what is drawn of all
+    // +0x18 not kept, 24 bytes: the thirty hits that can be seen at once
+    ShotPictures m_pictures;                         // +0x30
 };
 extern Shots g_shots;                                // *0x0076F31C, made once at set-up
 

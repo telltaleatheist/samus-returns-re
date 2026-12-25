@@ -24,6 +24,7 @@ enum Axis : uint16_t { kAxisX = 1, kAxisY, kAxisZ, kAxisNegX, kAxisNegY, kAxisNe
 // the axes' names say, and without a `look` it is all 0; where the two places are one, nothing is turned. @ 0x00521EC0
 Matrix look_matrix(const Vector3& eye, const Vector3& target, uint32_t look, uint32_t up);
 Matrix place_and_scale(const Vector3& place, const Vector3& scale);   // 0x001E49E4 without a turn
+Matrix turn_about_z(float angle);         // @ 0x001F6A90, in radians
 Matrix turn_by(const Vector3& angles);   // @ 0x0020FB4C, 0x001F6944, in radians
 Matrix place_turn_and_scale(const Vector3& place, const Vector3& angles, const Vector3& scale);   // @ 0x001E49E4, in radians
 Vector3 scale_of(const Matrix& m);   // the length of each column

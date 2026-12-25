@@ -133,6 +133,12 @@ Matrix turn_matrix(const Vector3& turns) {
              {0, 0, 0, 1}}};
 }
 
+Matrix turn_about_z(float angle) {
+    float sine, cosine;
+    sine_and_cosine(angle * 40.743664f, sine, cosine);   // 256 / (2 pi)
+    return {{{cosine, -sine, 0, 0}, {sine, cosine, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}}};
+}
+
 Matrix turn_by(const Vector3& angles) {
     const auto counts = [](float angle) { return std::bit_cast<int32_t>(std::fabs(angle)) > 0x38D1B717; };   // 0.0001
     if (!counts(angles.x) && !counts(angles.y) && !counts(angles.z)) return scale_matrix(1, 1, 1);

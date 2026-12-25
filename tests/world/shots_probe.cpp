@@ -1,4 +1,4 @@
-// Our shots, told what to do by tests/world/shots.py: a letter and four numbers for each step, then what the step needs. A step that asks gets a length
+// Our shots, told what to do by tests/world/shots.py and shot_pictures.py: a letter and four numbers for each step, then what the step needs. A step that asks gets a length
 // and a text back, numbers as their bits.
 #include <cstdio>
 #include <cstdlib>
@@ -7,6 +7,7 @@
 
 #include "../collision/say_shapes.h"
 #include "crt/arm_float.h"
+#include "crt/random.h"
 #include "game/combat/shots.h"
 #include "game/graphics/frame_drawing.h"
 #include "game/graphics/screen_point.h"
@@ -44,6 +45,49 @@ void say_shot(uint32_t number, const Shot& shot) {
     say(uint32_t(shot.m_goes_through_blocks), uint32_t(shot.mB9), uint32_t(shot.m_flies), shot.m_seconds, shot.m_angle, uint32_t(bool(shot.m_shooter))), said += "\n";
 }
 
+void say_picture(const Billboard& b) {
+    say_vector(b.m_at);
+    for (float part : b.m_color) say(part);
+    for (uint32_t each : {uint32_t(b.m_column), uint32_t(b.m_row), uint32_t(uint8_t(b.m_across)), uint32_t(uint8_t(b.m_up)), uint32_t(b.m_turn)}) say(each);
+}
+template <class T, size_t N> void say_all(const T (&all)[N]) {
+    for (const T& each : all) say(each);
+}
+// The shots' own and their glow, for one that isn't charged and one that is.
+HeldBillboards& held(uint32_t which) { return *(which & 1 ? g_shots.m_pictures.m_shown_glows : g_shots.m_pictures.m_shown)[0][which >> 1]; }
+
+void say_start() {
+    for (uint32_t i = 0; i < 4; ++i) {
+        const BillboardItem& item = *held(i).m_object.m_item;
+        said += "item", say(uint32_t(held(i).m_object.m_can_be_unseen), uint32_t(held(i).m_object.m_on), item.m_room, item.m_part[0], item.m_part[1], item.m_times);
+        say_all(item.m_blend), say_all(item.m_color);
+        for (const auto& color : item.m_mix) say_all(color);
+        say(uint32_t(item.m_twice), uint32_t(item.m_turned)), said += "\n";
+    }
+    for (uint32_t i = 0; i < 2; ++i) {
+        const ShotLook& look = g_shots.m_pictures.m_looks[0][i];
+        said += "look", say(uint32_t(look.m_parts.size())), say_all(look.m_glow_color), say(look.m_glow_across, look.m_glow_up), said += "\n";
+        for (const ShotPart& part : look.m_parts) {
+            said += "part", say_vector(part.m_shift), say_all(part.m_color);
+            say(part.m_first_row, part.m_columns, part.m_rows, part.m_across, part.m_up), said += "\n";
+        }
+    }
+    for (const auto& group : g_shots.m_pictures.m_lists)
+        for (const auto& list : group)
+            for (const Billboard& each : list) said += "begins", say(uint32_t(each.m_column), uint32_t(each.m_row)), said += "\n";
+}
+void say_filled(HeldBillboards& of) {
+    const BillboardItem& item = *of.m_object.m_item;
+    said += "given", say(item.m_count), said += "\n";
+    for (uint32_t i = 0; i < item.m_count; ++i) said += "picture", say_picture(item.m_all[i]), said += "\n";
+    const bool fresh = item.m_given;
+    of.m_object.step(0);
+    if (!fresh) return;
+    for (const BillboardCorner& c : item.m_corners[item.m_in_use]) {
+        said += "corner", say_vector(c.m_at), say_vector(c.m_toward), say_all(c.m_on_texture), say_all(c.m_color), said += "\n";
+    }
+}
+
 struct Shooter {
     CEntity entity;
     CMovementComponent movement;
@@ -62,6 +106,7 @@ int main() {
     crt::set_game_float_mode();
     std::unique_ptr<LevelShapes> level;
     std::vector<Collider*> all;
+    std::vector<Billboard> pictures;
     std::unique_ptr<Shooter> shooter;
     CEntity creature;
     CCharClassCollisionComponent plain, only_so_far;
@@ -126,9 +171,31 @@ int main() {
                 g_shots.step(read_one<float>());
                 for (uint32_t i = 0; i < Shots::kMost; ++i)
                     if (flew[i]) say_shot(i, g_shots.m_shots[i]);
+                if (!g_shots.m_pictures.m_shown[0][0]) break;
+                for (uint32_t i = 0; i < Shots::kMost; ++i) {
+                    const Shot& shot = g_shots.m_shots[i];
+                    if (!shot.m_flies) continue;
+                    said += "kept " + std::to_string(i), say(shot.m_kept), said += "\n";
+                    for (uint32_t j = 0; j < Shot::kMostPictures; ++j)
+                        if (shot.m_kept >> j & 1) said += "picture", say_picture(shot.m_pictures[j]), said += "\n";
+                }
+                for (uint32_t i = 0; i < 4; ++i) say_filled(held(i));
                 break;
             }
             case 'E': g_shots.end_all(); continue;
+            case 'P': crt::seed_random(1), g_shots.m_pictures.start(), say_start(); break;   // the pictures from here on, too
+            case 'G': {                                           // pictures to be filled; a: how many, b: whether they are turned
+                HeldBillboards& of = held(step.which);
+                BillboardItem& item = *of.m_object.m_item;
+                item.m_part[0] = read_one<float>(), item.m_part[1] = read_one<float>(), item.m_times = read_one<float>();
+                for (float& part : item.m_color) part = read_one<float>();
+                item.m_turned = step.b != 0;
+                pictures.resize(step.a);
+                for (Billboard& each : pictures) each = read_one<Billboard>();
+                of.give(pictures.data(), step.a);
+                say_filled(of);
+                break;
+            }
             case 'V': g_level_shapes = step.a ? level.get() : nullptr; continue;
             case 'C': {                                           // the camera; a: whether anything is drawn, b: whether there is one
                 camera.m_view->m_field = read_one<float>();

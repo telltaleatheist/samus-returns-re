@@ -65,7 +65,7 @@ bool CPowerBeamGun::fire_one(const FireKind& how, const Vector3& muzzle, const V
     shot->m18 = 0;
     const auto* const movement = static_cast<const CMovementComponent*>(m_entity->way(Way::kMovement));
     Vector3 more = movement ? movement->real_speed : Vector3{0, 0, 0};
-    if (aims == kAimUp) more.x = 0, more.y = more.y <= 0 ? 0 : more.y;
+    if (aims == kAimUp) more.x = 0, more.y = more.y > 0 ? more.y : 0;
     else if (aims == kAimDown) more.x = 0, more.y = more.y > 0 ? 0 : more.y;
     else if (aims <= kAimFrontDown) more.y = 0;
     if ((more.x > 0 && direction.x <= 0) || (more.x < 0 && direction.x >= 0)) more.x = 0;

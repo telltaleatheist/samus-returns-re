@@ -112,6 +112,7 @@ add_library(msr_game STATIC
   src/game/camera/metroid_camera.cpp
   src/game/combat/damage_source.cpp
   src/game/combat/guns.cpp
+  src/game/combat/shot_pictures.cpp
   src/game/combat/shots.cpp
   src/game/engine/blackboard.cpp
   src/game/engine/easing.cpp
@@ -129,6 +130,7 @@ add_library(msr_game STATIC
   src/game/engine/mode_steps.cpp
   src/game/engine/scenario_request.cpp
   src/game/engine/system_steps.cpp
+  src/game/graphics/billboards.cpp
   src/game/graphics/bounds.cpp
   src/game/graphics/camera.cpp
   src/game/graphics/color_mixing.cpp
