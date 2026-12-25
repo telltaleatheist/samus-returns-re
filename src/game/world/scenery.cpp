@@ -87,7 +87,9 @@ void Scenery::add_lights(const std::vector<SceneryFile::Light>& wanted, const St
     const auto make = [&](const resource::FileLight& one, const StringId& name) -> LightInPass& {
         LightInPass& light = *m_lights.emplace_back(std::make_unique<LightInPass>());
         light.set_shape(one.kind == kDirectionLight ? LightInPass::kDirection : one.kind == kSpotLight ? LightInPass::kSpot : LightInPass::kPoint);
-        show_light(light, one);
+        // What it shows is looked up by its name: the file's first light of that name, also of a kind that is passed over.
+        const auto& all = graphics->lights()->lights();
+        show_light(light, *std::find_if(all.begin(), all.end(), [&](const resource::FileLight& other) { return std::strcmp(other.name, one.name) == 0; }));
         add(name, light);
         light.set_steps(true);
         return light;

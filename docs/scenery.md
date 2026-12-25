@@ -45,6 +45,7 @@ four colors, a direction, and curves by which it moves: one for each distance, a
 - **At the corners or for each pixel:** the entry's second byte says that a point falls on corners (+0xC8). It is 1 for all 868, so none of them is among a pixel's lights.
 - **A light that moves** (0x1E73C8) goes one step of its file in each step of the game, however long that took. At its end it stays, or goes round. It moves only if something other than the distances does (0x5DF61C).
 - When a file has the nearer distance farther than the other one, the two change places, and so do the two angles (0x1E6900). In the player's files 864 of the 868 have their distances that way round.
+- **Two lights of one name in the file** (0x1B749C): there is one light, with the shape of the first whose kind isn't passed over. What it shows is looked up by the name, so it is the first one's, of any kind. No file of the cartridge has this.
 - Models and lights share one table of names, so a light with a model's name is never found.
 
 The cartridge's 20 files have 868 points, none that moves, and one light of kind 4 in each of 19, which is passed over. 41 have a pulse.

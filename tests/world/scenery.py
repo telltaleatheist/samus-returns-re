@@ -248,7 +248,7 @@ def light_file(lights):
     return bytes(data)
 
 
-def a_light(rng, n):
+def a_light(rng, n, kind=None):
     def curve():
         frames = sorted(rng.uniform(0, 12) for _ in range(rng.randrange(5)))
         return ([(frame, rng.uniform(-2, 2), rng.uniform(-2, 2), rng.uniform(0, 1)) for frame in frames], rng.uniform(0, 1)) if rng.random() < 0.8 else None
@@ -258,7 +258,8 @@ def a_light(rng, n):
     # The distances, a spot's angles, the strength, the place, four colors, the direction.
     numbers = [rng.uniform(0, 300), rng.choice((0.0, 1.5, rng.uniform(0, 900))), *(rng.uniform(0, 90) for _ in range(2)), rng.uniform(0, 2),
                *(rng.uniform(-900, 900) for _ in range(3)), *(rng.uniform(0, 1) for _ in range(16)), *(rng.choice((0.0, rng.uniform(-1, 1))) for _ in range(3))]
-    return n, rng.choice((0, 1, 1, 2, 2, 3, 3, 3, 4)), numbers, rng.randrange(3), rng.uniform(1, 9), distances, places
+    drawn = rng.choice((0, 1, 1, 2, 2, 3, 3, 3, 4))
+    return n, drawn if kind is None else kind, numbers, rng.randrange(3), rng.uniform(1, 9), distances, places
 
 
 def names_in(data):
@@ -377,7 +378,12 @@ def a_run(rng):
     textures = [f"{AT}models/textures/stone.bctex", *(f"maps/objects/{n}/textures/stone.bctex" for n in repeated)]
     given.update({path: files_texture(rng, i) for i, path in enumerate(textures) if rng.random() < 0.6})
     if rng.random() < 0.9:
-        given[AT + SCENARIO + ".bclgt"] = light_file([a_light(rng, n) for n in lamps])
+        its_lights = [a_light(rng, n) for n in lamps]
+        if lamps:                    # two of one name, the first of a kind that is passed over: drawn apart, so the rest stays as it was
+            apart = random.Random(repr(its_lights))
+            if apart.random() < 0.5:
+                its_lights.insert(0, a_light(apart, apart.choice(lamps), apart.choice((0, 4))))
+        given[AT + SCENARIO + ".bclgt"] = light_file(its_lights)
     else:
         gone.append(AT + SCENARIO + ".bclgt")
     yield from begun(data, given, [*gone, *(path for path in textures if path not in given)], whole)
