@@ -2,7 +2,7 @@
 import itertools
 
 from graphics.layers import HELD_MARKS, camera, drawn, layer_with, objects_of, scene_pass, tested, thing
-from harness.differential import Block, Case, Object, Pointers
+from harness.differential import Block, Case, Global, Object, Pointers
 
 
 def switches():
@@ -176,10 +176,10 @@ def sees_through_00158FFC(rng):
         yield drawn(passes, object, number)
 
 
-@tested(0x00150770, "make_camera(*p)", type="MenuStage", unkept=1)
+@tested(0x00150770, "make_camera(*p)", type="MenuStage", unkept=2)
 def make_camera_00150770(rng):
     """In place of none, and of one that isn't the stage's own."""
     for old, number in itertools.product((0, 1), (0, 1, 2)):
         made = drawn([scene_pass(), scene_pass(layer_with([thing(1)]))])
         stage = Object("MenuStage", m_camera=held_camera() if old else None, m_number=number, m_owns_camera=0, m_name="Down")
-        yield Case(stage, uses=made.uses, manager=made.arguments[0])
+        yield Case(stage, uses=[*made.uses, Global("g_drawer", value=Object("Drawer", m_slanted_view=1.0))], manager=made.arguments[0])

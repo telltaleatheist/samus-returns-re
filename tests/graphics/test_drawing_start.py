@@ -34,7 +34,6 @@ void QuadBuffers::end() {}
 LargeItemPool::LargeItemPool() {}
 LargeItemPool::~LargeItemPool() {}
 SmallItemPool::~SmallItemPool() {}
-ItemBounds::~ItemBounds() {}
 void LargeItemPool::reset() { note("large items"); }
 void SmallItemPool::reset() { note("small items"); }
 Scene::Scene() {}

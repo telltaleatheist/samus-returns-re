@@ -9,7 +9,6 @@ namespace msr::game {
 LargeItemPool* g_large_items = nullptr;
 SmallItemPool* g_small_items = nullptr;
 
-ItemBounds::~ItemBounds() = default;
 SmallItemPool::~SmallItemPool() = default;
 
 LargeItemPool::LargeItemPool() : m_seen(new PoolItem*[kRoom]) {}

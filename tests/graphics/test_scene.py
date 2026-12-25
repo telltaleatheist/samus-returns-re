@@ -7,7 +7,8 @@ from harness.differential import Block, Case, Global, Object, Pointers, differen
 from harness.floats import SPECIAL, bits
 from harness.heap import Heap
 
-SOURCES = ["src/game/graphics/scene.cpp", "src/game/graphics/scene_objects.cpp", "src/game/graphics/flat_objects.cpp", "src/game/base/list.cpp"]
+SOURCES = ["src/game/graphics/scene.cpp", "src/game/graphics/scene_objects.cpp", "src/game/graphics/flat_objects.cpp", "src/game/graphics/camera.cpp",
+           "src/game/graphics/bounds.cpp", "src/game/graphics/object_place.cpp", "src/game/math/matrix.cpp", "src/game/math/vector3.cpp", "src/crt/float_math.cpp", "src/game/base/list.cpp"]
 FUNCTION = [PAGE + 0x10 * i for i in range(16)]
 BEGIN, STEP, ALL, READY, ITEM, DRAW, SET_CAMERA, GATHER, START_DRAWER, STOP_DRAWER, START_GATHERER, STOP_GATHERER = FUNCTION[:12]
 OBJECTS, OBJECT, DRAWER, GATHERER = (PAGE + 0x800 + 0x100 * i for i in range(4))
@@ -21,6 +22,8 @@ GLUE = f"""
 #include "game/graphics/scene.h"
 #include "game/graphics/scene_steps.h"
 namespace msr::game {{
+struct Drawer;
+Drawer* g_drawer;
 // vtable 0x{OBJECT:08X}
 struct TestObject : PassObject {{
     void make_ready(bool now) override {{ note("ready %u %d", id, now); }}

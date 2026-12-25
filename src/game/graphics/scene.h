@@ -17,7 +17,7 @@ class ItemGatherer {
     virtual void start() {}                             // +0x08 @ 0x005827F0
     virtual void stop() {}                              // +0x0C @ 0x005827EC
     virtual void set_camera(const SceneCamera* camera) { m_camera = camera; }   // +0x10 @ 0x00582A40
-    virtual void gather(PassObjects& objects, List<DrawnItem*>& items, bool m141);   // +0x14, 0x005827F4 isn't ported: finds none
+    virtual void gather(PassObjects& objects, List<DrawnItem*>& items, bool as_before);   // +0x14 @ 0x005827F4; as before: what it saw last
 
     const SceneCamera* m_camera = nullptr;   // +0x04
 };

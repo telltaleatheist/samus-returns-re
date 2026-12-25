@@ -17,7 +17,7 @@ The scene (0x12AF00) has five passes. Each has a kind, which turns its objects i
 
 - **Drawn in this order:** the world, the flat things on the top screen, then the touch screen. Passes 3 and 4 aren't in that list. The loading screen (0x13DE88) draws them by itself.
 - **The list's end is settled once.** The first draw of the program keeps the number of the last pass (0x70BFE8), and a list that changes later is still drawn that far.
-- **A flat pass** asks every object for its item, in order. **The world** asks for those that the camera sees (0x5827F4, not ported: ours finds none), or for every one when the pass isn't limited to them.
+- **A flat pass** asks every object for its item, in order. **The world** asks for those that the camera sees ("The camera" below), or for every one when the pass isn't limited to them.
 - **The flat drawer draws nothing for fewer than two items**, not even its clear (0x58F2C4). A layer's camera is one of its things and gives an item (0x5E0654), of a kind that isn't drawn. So this
   means a pass with nothing to show but its camera, and one picture is enough to be drawn.
 - **A step of less than 0.000001 s** steps nothing. It is compared as whole numbers, so a NaN without its sign counts as time.
@@ -58,6 +58,24 @@ Both screens are drawn through the same target (0x77757C), one after the other: 
 400x240 on top, 320x240 on the touch screen. They stand in `DrawTarget`, `PassView` and, for the pictures ours draws in, `SettingsRenderer`. How the two are shown in a window isn't the scene's affair: the
 game draws two pictures, and nothing here knows of a window.
 
+## The camera
+
+A camera is a thing with a place (`SceneCamera`), and a view (`CameraView`) with the rest: where it looks, how wide, its matrices and the space it sees. `camera.cpp` has all of it.
+
+- **The step** (0x57E82C) does something only after a change: the thing's angles are worked out from where the view looks, and the view gets the place and works itself out (0x586974).
+- **It looks at a target**, at least 1 away. When its place changes, the target goes along, unless it is a camera that keeps its target (+0x1EC; who sets that: not looked at).
+- **Up** is y, or z when it looks straight up or down (0x1996EC). After that it is rolled.
+- **The field of view** is given across, in degrees; the one down follows from the pass's width by height (0x19997C). The projection takes the one down as if it were across, with the top screen's proportions
+  squared.
+- **A camera that something else carries** (+0x1EE) has its eye, target, roll and field by its carrier's place (+0xA8 to +0xD4). If it keeps its target too, the way there is taken from the eye without its
+  carrier's place, as the original does. Who sets these: not looked at.
+- **It sees less far when it looks aslant.** Where it looks less than 0.85 along z, the far end comes to 2000 (the drawer's +0x9008, 1 from the start, in 2000s). 0x19B320 changes that number. The projection keeps
+  the full distance; only what is left out changes.
+- **What it sees** is six planes (0x5865F0), in floats and in whole numbers cut toward zero: normals times 1,000 and distances times 10,000. A thing's sphere has its center times 10 and its radius times 10,000.
+- **The world's things** are tried by the whole numbers (0x5827F4), beginning with the plane that hid the thing last. A thing without a size, or one that says so (+0xCF), is always seen. Each is told whether it is
+  seen before its item is asked for.
+- **The pools' things** are tried by a cone around the field, a degree wider, and only those across its edge by the planes (0x19E6F0).
+
 ## The pools
 
 Two pools are made at the start, one of 10,000 and one of 256 things with a place, a sphere around it and an owner. The camera's view test goes through them: the small one's for each frame, the large
@@ -67,7 +85,7 @@ one's for each layer that says it needs it. What the things are wasn't identifie
 
 - The 3DS's own: the pictures in video memory (0x152CF4) with their half, quarter and eighth sizes, the first clear of both screens (0x153794), the right eye.
 - For later stories: the light a scene starts with (0x12AAB4), the look (0x12B8B4), the quads and pictures of the effects, the list of what is drawn in the scene (+0x210, 0x12A2F8).
-- A camera's place and what it sees (0x199884, 0x17478C, 0x57E82C), which no flat pass looks at: with the models (MSR-62). A level for the world's new layer (in 0x195EA4) too.
+- A level for the world's new layer (in 0x195EA4) too.
 - The tables that find a layer's things by name (0x1B7B5C, 0x1D44D0), and a switch of the large pool's that each thing has a copy of (0x1D4F3C, 0x1B974C).
 - What a frame calls that isn't ported is in `scene_steps.h`.
 
@@ -75,6 +93,8 @@ one's for each layer that says it needs it. What the things are wasn't identifie
 
 `tests/graphics/test_scene.py` and `test_frame_drawing.py`. The scene is made on both sides and everything it leads to is compared. Passes and frames are compared by what they leave in memory and by the calls they
 make, in order, with what is handed over: colors, depth, view, place, items.
+
+`test_camera.py` holds the camera's functions against the original's bit by bit, with free, carried, rolled and straight-down cameras, and spheres inside, across and outside each plane.
 
 `test_scene_layers.py` and `test_picture_object.py` do the same for what a layer holds and for pictures. `pictures_on_stages_test.cpp` puts a texture of the game's on the menus' stages, draws whole frames
 on the graphics card without a window, and looks which of the two screens is lit (needs `MSR_GPU_TESTS` and `MSR_DUMP`).

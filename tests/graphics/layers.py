@@ -7,12 +7,13 @@ from harness.memory import ALLOCATOR
 from harness.names import Names
 
 GRAPHICS = "src/game/graphics/"
-SOURCES = [*(GRAPHICS + f for f in ("scene.cpp", "scene_objects.cpp", "flat_objects.cpp", "scene_layers.cpp")), "src/game/graphics/color_mixing.cpp", "src/game/base/list.cpp",
+SOURCES = [*(GRAPHICS + f for f in ("scene.cpp", "scene_objects.cpp", "flat_objects.cpp", "scene_layers.cpp", "camera.cpp", "bounds.cpp", "object_place.cpp")), "src/game/math/matrix.cpp", "src/game/math/vector3.cpp", "src/crt/float_math.cpp", "src/game/graphics/color_mixing.cpp", "src/game/base/list.cpp",
            "src/game/menus/stage_camera.cpp"]
 OBJECT, HELD_MARKS = PAGE + 0x800, 0x09000001
 DELETE, STOP, STEP, V38 = (PAGE + 0x10 * i for i in range(4))
 SLOTS = {OBJECT + 0x04: DELETE, OBJECT + 0x0C: STOP, OBJECT + 0x10: STEP, OBJECT + 0x14: 0x57E948, OBJECT + 0x28: 0x154FF0, OBJECT + 0x38: V38}
 RESOURCES, MANAGER = 0x76F2D8, PAGE + 0x2000
+BACK, ALL_MATRICES, MATRICES = 0x779568, 0x76F338, PAGE + 0x2400   # which way a camera looks back, and the table of all cameras' matrices
 
 GLUE = f"""
 #include <new>
@@ -61,7 +62,6 @@ def says(what, *registers):
 
 
 CALLED = {DELETE: says("delete"), STOP: says("stop"), STEP: says("step", "s0"), V38: says("v38", "r1"),
-          0x155634: (None, ""), 0x57E82C: (None, ""),   # a camera's matrices
           0x156A1C: (None, ""), 0x18FA6C: (None, ""), 0x13D1D8: lambda calls: calls.note("free what was put off"), 0x13EFFC: lambda calls: calls.note("show"),
           0x1B974C: (None, ""), 0x1B7B5C: (None, ""), 0x1D44D0: (None, ""),   # the pool's switch, and the names of a layer's things
           0x172EEC: lambda calls: calls.note(f"throw away {calls.word(calls.reg('r1') + 0xF0)}")}
@@ -79,6 +79,10 @@ class Noted(Calls):
         self._ready = True
         for at, function in SLOTS.items():
             self.write(at, function)
+        self.write(BACK, 0, 0, 0xBF800000)
+        self.write(ALL_MATRICES, MATRICES)
+        self.write(MATRICES, 0, 0, ALLOCATOR, 0, 0, MATRICES + 0x100, 1, 1, *[0] * 9)
+        self.write(MATRICES + 0x100, 0)
         self.write(RESOURCES, 1)          # the resources, which only 0x18FA6C looks at
         if manager := self.case.given.get("manager"):    # the table of all things that go in passes
             self.write(self.there(manager) + 0x210, MANAGER)

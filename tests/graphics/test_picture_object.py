@@ -105,7 +105,7 @@ class Begun(Calls):
 
 def tested(address, call, takes, parameters, unkept=0):
     return differential(address, takes=takes, returns="void", additions=[Begun(CALLED, at=address, before=begins), Names(), Unkept(unkept)],
-                        sources=[*SOURCES, "src/game/graphics/picture_object.cpp", "src/game/graphics/object_place.cpp", "src/game/math/matrix.cpp", "tests/graphics/picture_object_stand_ins.cpp"],
+                        sources=[*SOURCES, "src/game/graphics/picture_object.cpp", "tests/graphics/picture_object_stand_ins.cpp"],
                         glue=f'{GLUE}extern "C" void ours({parameters}) {{ {call} }}')
 
 

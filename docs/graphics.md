@@ -158,9 +158,9 @@ Then the shaders of the materials are read (0x1129E8). `end_drawer` gives back w
 
 ## The world's pass
 
-`mesh_drawing` has the end of it: the camera (2) and a model's item with its material and meshes (in 7). The rest is read, not ported. A thing of the world gives an item (docs/scene.md); a model's is the holder of its object.
+`mesh_drawing` has the end of it: the camera (2) and a model's item with its material and meshes (in 7); `camera` has what is seen (1). The rest is read, not ported. A thing of the world gives an item (docs/scene.md); a model's is the holder of its object.
 
-1. **What is seen** (0x5827F4): each thing has a sphere, kept in whole numbers too. It is held against the six planes of the space the camera sees, beginning with the plane that hid it last time.
+1. **What is seen** (0x5827F4; docs/scene.md, "The camera"): each thing has a sphere, kept in whole numbers too. It is held against the six planes of the space the camera sees, beginning with the plane that hid it last time.
    Things marked for it are always taken.
 2. **The camera** goes to the drawer when it changes (0x58A758): the view and the projection. What else that function does is for the two eyes. The projection goes through the 3DS's library even without 3D: it takes the six sides out of the matrix, makes it anew from them
    and turns it for a screen that lies on its side (0x21B650, 0x21B438, 0x21F03C). The differences in rounding are part of the result, so ours does the same steps.

@@ -11,7 +11,7 @@ from harness.heap import Heap
 from harness.memory import MEMORY
 
 FRAME = "src/game/graphics/frame_drawing.cpp"
-POOLS = "src/game/graphics/item_pools.cpp"
+POOLS = ["src/game/graphics/item_pools.cpp"]
 NONE = (None, "")
 HEADERS = """
 #include "game/engine/frame_steps.h"
@@ -104,6 +104,7 @@ struct SteppedObjects : PassObjects {{
 }};
 ItemDrawer* make_item_drawer(uint32_t, bool, bool) {{ return nullptr; }}
 void find_seen_large_items(const CameraView*) {{}}
+void ItemGatherer::gather(PassObjects&, List<DrawnItem*>&, bool) {{}}
 void SmallItemPool::find_seen(const CameraView*) {{}}
 void SmallItemPool::end_layer() {{}}
 void LargeItemPool::end_layer() {{}}
@@ -230,8 +231,8 @@ void calls_during(const char*) {}
 namespace msr::game {
 struct CameraView { uint32_t id; };       // +0x00
 struct TestOwner { uint32_t id; };        // +0x44
-bool sphere_is_seen(const float (&c)[3], float r, const CameraView* view) {
-    note("seen? %08X %08X %08X %08X %u", shown(c[0]), shown(c[1]), shown(c[2]), shown(r), view->id);
+bool sphere_is_seen(const Vector3& c, float r, const CameraView* view) {
+    note("seen? %08X %08X %08X %08X %u", shown(c.x), shown(c.y), shown(c.z), shown(r), view->id);
     return given("seen");
 }
 void owner_is_seen(void* owner) { note("owner %u", static_cast<TestOwner*>(owner)->id); }
@@ -248,7 +249,7 @@ POOL_CALLS = {0x19E6F0: seen, 0x194B1C: lambda calls: calls.note(f"owner {calls.
 
 
 def pool(address, type, call, **more):
-    return differential(address, takes=["pointer"], returns="void", sources=[POOLS], additions=[Calls(POOL_CALLS), Heap()],
+    return differential(address, takes=["pointer"], returns="void", sources=POOLS, additions=[Calls(POOL_CALLS), Heap()],
                         glue=POOL_GLUE + f'extern "C" void ours(msr::game::{type}* p) {{ using namespace msr::game; {call}; }}', **more)
 
 
@@ -281,7 +282,7 @@ def free_items(calls):
     calls.note("counts {} {} {}".format(*(calls.word(at + o) for o in (0x155D1C, 0x155D20, 0x155D24))))
 
 
-@differential(0x00156930, takes=["pointer"], returns="void", sources=[POOLS], additions=[FreeItems({})],
+@differential(0x00156930, takes=["pointer"], returns="void", sources=POOLS, additions=[FreeItems({})],
               glue=POOL_GLUE + """#include <memory>
 extern "C" void ours(void*) {
     const auto p = std::make_unique<msr::game::LargeItemPool>();
@@ -316,13 +317,13 @@ def small_pool_ends_layer_001B97E4(rng):
         yield Case(Object("SmallItemPool", m_seen_count=4, m_held=held, m_seen_owners=padded(owners(count), 100), m_seen_owner_count=count))
 
 
-@differential(0x00156564, takes=["pointer"], returns="void", sources=[POOLS], additions=[Calls(POOL_CALLS), Heap()],
+@differential(0x00156564, takes=["pointer"], returns="void", sources=POOLS, additions=[Calls(POOL_CALLS), Heap()],
               glue=POOL_GLUE + 'extern "C" void ours(const msr::game::CameraView* view) { msr::game::g_small_items->find_seen(view); }')
 def small_pool_finds_seen_00156564(rng):
     def case(count, some, on=1, held=0, answers=None):
         its = owners(some)
         used = [Object("PoolItem", m_owner=rng.choice(its) if its and rng.random() < 0.9 else None,
-                       m_bounds=dict(m_radius=rng.random(), m_center=[rng.random() for _ in range(3)])) for _ in range(count)]
+                       m_bounds=dict(m_radius=rng.random(), m_center=dict(x=rng.random(), y=rng.random(), z=rng.random()))) for _ in range(count)]
         it = Object("SmallItemPool", m_on=on, m_held=held, m_used=padded(used, 256), m_used_count=count, m_seen_count=9, m_seen_owners=padded(owners(3), 100), m_seen_owner_count=3)
         return Case(Object("CameraView", id=5), uses=[Global("g_small_items", value=it), it],
                     answers={"seen": answers or [rng.getrandbits(1) for _ in range(count or 1)]})

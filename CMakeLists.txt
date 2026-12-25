@@ -120,6 +120,8 @@ add_library(msr_game STATIC
   src/game/engine/menu_modes.cpp
   src/game/engine/mode_steps.cpp
   src/game/engine/system_steps.cpp
+  src/game/graphics/bounds.cpp
+  src/game/graphics/camera.cpp
   src/game/graphics/color_mixing.cpp
   src/game/graphics/draw.cpp
   src/game/graphics/draw_state.cpp

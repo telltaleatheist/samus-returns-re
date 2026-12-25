@@ -33,8 +33,6 @@ void PassObject::tell_layer() {
         objects.stop_steps(*this);
 }
 
-DrawnItem* SceneCamera::item() { return m_view; }
-
 SceneLayer::SceneLayer() : m_objects(new FlatObjects(this)) {}
 
 bool SceneLayer::add(PassObject* object) {

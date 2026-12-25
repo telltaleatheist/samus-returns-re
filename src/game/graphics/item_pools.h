@@ -3,30 +3,18 @@
 #pragma once
 #include <cstdint>
 
+#include "game/graphics/bounds.h"
+
 namespace msr::game {
 
 struct CameraView;
-
-// vtable 0x006E8CD8
-struct ItemBounds {
-    static constexpr uint32_t k3dsSize = 0x38;
-
-    virtual ~ItemBounds();
-
-    float m_radius = 0.0f;        // +0x04
-    float m_center[3] = {};       // +0x08
-    float m14[4] = {};            // +0x14
-    uint32_t m24[4] = {};         // +0x24
-    bool m34 = true;              // +0x34
-    bool m35 = false;             // +0x35
-};
 
 struct PoolItem {                 // @ 0x001759A8, 0x00175750
     static constexpr uint32_t k3dsSize = 0x84;
 
     void* m_owner = nullptr;      // +0x00
     float m_place[4][4] = {{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}};   // +0x04
-    ItemBounds m_bounds;          // +0x44
+    Bounds m_bounds;              // +0x44
     int32_t m7C = -1;             // +0x7C
     int32_t m80 = -1;             // +0x80
 };

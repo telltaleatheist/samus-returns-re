@@ -34,8 +34,6 @@ void draw_all(PassObjects* objects, const PassLook& look, const SceneCamera* cam
 ShownRange g_shown;
 DrawnItem* g_pass_items[0x400];
 
-void ItemGatherer::gather(PassObjects&, List<DrawnItem*>&, bool) {}
-
 FlatKind::FlatKind(uint32_t screen) : m_drawer(make_item_drawer(screen, false, false)), m_screen(screen) {}
 FlatKind::~FlatKind() { delete m_drawer; }
 void FlatKind::draw(PassObjects* objects, const PassLook& look, bool, bool) { draw_all(objects, look, m_camera, *m_drawer); }

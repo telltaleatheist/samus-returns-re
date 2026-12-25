@@ -1,6 +1,7 @@
 #include "game/math/matrix.h"
 
 #include <array>
+#include <bit>
 #include <cmath>
 #include <numbers>
 
@@ -128,6 +129,21 @@ Matrix turn_matrix(const Vector3& turns) {
     sine_and_cosine(turns.z, sz, cz);
     return {{{cz * cy, sx * cz * sy - cx * sz, sx * sz + cx * cz * sy, 0},
              {sz * cy, cx * cz + sx * sz * sy, cx * sz * sy - sx * cz, 0},
+             {-sy, sx * cy, cx * cy, 0},
+             {0, 0, 0, 1}}};
+}
+
+Matrix turn_by(const Vector3& angles) {
+    const auto counts = [](float angle) { return std::bit_cast<int32_t>(std::fabs(angle)) > 0x38D1B717; };   // 0.0001
+    if (!counts(angles.x) && !counts(angles.y) && !counts(angles.z)) return scale_matrix(1, 1, 1);
+    constexpr float kTurns = 40.743664f;   // 256 / (2 pi)
+    float sx, cx, sy, cy, sz, cz;
+    sine_and_cosine(angles.x * kTurns, sx, cx);
+    sine_and_cosine(angles.y * kTurns, sy, cy);
+    sine_and_cosine(angles.z * kTurns, sz, cz);
+    const float with_sine = sx * sy, with_cosine = cx * sy;   // turn_matrix multiplies in another order, which rounds otherwise
+    return {{{cy * cz, with_sine * cz - cx * sz, with_cosine * cz + sx * sz, 0},
+             {cy * sz, with_sine * sz + cx * cz, with_cosine * sz - sx * cz, 0},
              {-sy, sx * cy, cx * cy, 0},
              {0, 0, 0, 1}}};
 }

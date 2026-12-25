@@ -2,6 +2,7 @@
 #pragma once
 #include <cstdint>
 
+#include "game/graphics/bounds.h"
 #include "game/graphics/object_place.h"
 #include "game/math/matrix.h"
 
@@ -31,32 +32,82 @@ struct ItemHolder : DrawnItem {
 struct CameraMatrices {                          // @ 0x0017285C
     static constexpr uint32_t k3dsSize = 0xA8;
 
+    // +0x00 not kept, 20 bytes: its class, and what the game finds all such objects by
     Matrix m_view{{{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}}};         // +0x14
     Matrix m_projection{{{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}}};   // +0x54
-    // +0x94 not kept, 16 bytes: its place once more, and how strong the 3D is
+    Vector3 m_eye{0, 0, 0};           // +0x94
+    // +0xA0 not kept, 4 bytes: the width by the height of the top screen
     bool m_in_rows = false;           // +0xA4, off: the projection has its columns first, as 0x001F6B2C makes it
 };
 
-// What a camera keeps for drawing. It is an item too, of a kind that no flat pass draws. Its place, its matrices and the space
-// it sees aren't ported.
+struct Plane {
+    Vector3 normal{0, 0, 0};   // +0x00, outward
+    float distance = 0;        // +0x0C
+};
+struct WholePlane {            // a thousand and ten thousand times as large
+    int32_t normal[3];         // +0x00
+    int32_t distance;          // +0x0C
+};
+
+// What a camera keeps for drawing. It is an item too, of a kind that no flat pass draws. docs/scene.md, "The camera".
 struct CameraView : DrawnItem {                  // @ 0x001B94C4
     static constexpr uint32_t k3dsSize = 0x1F0;
 
-    CameraView() : DrawnItem{kCameraItem, 1, reinterpret_cast<ItemHolder*>(this)} {}   // it is its own holder; nothing looks there
+    CameraView();
+    ~CameraView() { delete m_matrices; }
+    CameraView(const CameraView&) = delete;
+    CameraView& operator=(const CameraView&) = delete;
 
-    // +0x08 not kept, 80 bytes: its matrix, its nearest distance and its angles
-    float m_scale = 500.0f;           // +0x58, how far away it still sees
-    // +0x5C not kept, 8 bytes: how near, and how it is tilted
+    void make_matrices();                        // @ 0x00155634, anew
+    void set_field(float degrees);               // @ 0x0019997C
+    void look_back(const Vector3& eye, float field, float farthest);   // @ 0x00199884, from there against z. It always sees from 10 on
+    void look_back(float field, float nearest, float farthest);        // @ 0x0015573C, from where it is
+    void set_eye(const Vector3& eye);            // @ 0x0017463C
+    void set_target(const Vector3& target);      // @ 0x0017478C
+    void set_m44(float x) { if (!m_is_carried) m44 = x; }              // @ 0x00199A6C
+    void work_out();                             // @ 0x00586974, 0x005865F0: the matrices and the space it sees
+
+    // +0x08 not kept, 60 bytes: a sphere that nothing gives a size
+    float m44 = 1000.0f;              // +0x44, the distance to the target or what 0x00199A6C gives
+    float m_height_at_1;              // +0x48, half the height of what it sees at a distance of 1
+    float m_width_at_1;               // +0x4C
+    float m_field = 45.0f;            // +0x50, how wide it sees, in degrees
+    float m_field_down = 45.0f;       // +0x54, in radians from the first set_field on
+    float m_scale = 100000.0f;        // +0x58, how far away it still sees
+    float m_nearest = 100.0f;         // +0x5C
+    float m_roll = 0.0f;              // +0x60, in radians
     float m_width_by_height = 1.0f;   // +0x64, its pass's
-    // +0x68 not kept, 4 bytes: not looked at
+    float m_distance = 1000.0f;       // +0x68, from the eye to the target, 1 at least
     Vector3 m_eye{0, 0, 0};           // +0x6C
-    // +0x78 not kept, 12 bytes: which way it looks
+    Vector3 m_ahead{0, 0, 1};         // +0x78, one long
     Vector3 m_up{0, 1, 0};            // +0x84
-    // +0x90 not kept, 12 bytes: what is to its right
+    Vector3 m_right{1, 0, 0};         // +0x90
     Vector3 m_target{0, 0, 1};        // +0x9C, where it looks
-    // +0xA8 not kept, 108 bytes: copies of these
-    CameraMatrices* m_matrices = nullptr;   // +0x114, null: only for flat things
-    // +0x118 not kept, 216 bytes: the space it sees
+    Vector3 m_carried_eye{0, 0, 0};      // +0xA8, for a camera that something else carries: all this by the carrier's place
+    Vector3 m_carried_target{0, 0, 0};   // +0xB4
+    float m_carried_roll = 0.0f;         // +0xC0
+    float m_carried_field = 0.0f;        // +0xC4, in radians, downward
+    Vector3 m_carrier{0, 0, 0};          // +0xC8
+    Vector3 m_carrier_angles{0, 0, 0};   // +0xD4
+    // +0xE0 not kept, 52 bytes: what the matrices were made of
+    CameraMatrices* m_matrices = nullptr;   // +0x114, null until make_matrices(): only for flat things
+    Plane m_sides[6] = {};            // +0x118: up, down, left, right, far, near
+    WholePlane m_whole_sides[6];      // +0x178
+    // The field once more, a degree wider on each side, by which the pools' things are tried first.
+    float m_sine;                     // +0x1D8
+    float m_cosine;                   // +0x1DC
+    float m_cosine_inverse;           // +0x1E0
+    float m_cosine_squared;           // +0x1E4
+    float m_tangent;                  // +0x1E8
+    bool m_keeps_target = false;      // +0x1EC, looks at the same point wherever it goes
+    bool m_was_carried = false;       // +0x1ED, at the last work_out()
+    bool m_is_carried = false;        // +0x1EE
+
+ private:
+    void turn_axes();                 // @ 0x001996EC
+    void aim(const Vector3& way);     // the direction and the distance from the way to the target
+    Vector3 ahead_by(float distance) const;
+    void find_sides();                // @ 0x005865F0
 };
 
 // A thing that a pass shows. The functions are those that a camera has, which others may have of their own.
@@ -70,7 +121,7 @@ class PassObject {
     virtual void enter(SceneLayer& layer);      // +0x14 @ 0x0057E948
     virtual void set_on(bool on);               // +0x28 @ 0x00154FF0
     void set_order(int32_t order);              // +0x3C @ 0x0057F2B0, 0x0057ED8C
-    virtual void make_ready(bool now) { mCD = now; }   // +0x30 @ 0x0057E6F0
+    virtual void make_ready(bool now) { m_seen = now; }   // +0x30 @ 0x0057E6F0, before it is drawn; false: the camera doesn't see it
     virtual void v38(bool) {}                   // +0x38
     virtual DrawnItem* item() = 0;              // +0x44
 
@@ -78,16 +129,17 @@ class PassObject {
     // +0x08 not kept, 4 bytes: its name's id
     ObjectPlace m_place;             // +0x0C
     int32_t m_index = -1;            // +0x68, where its layer has it: among all, below among those shown and those that step
-    // +0x6C not kept, 60 bytes: the file it was made from, and a sphere around it
+    // +0x6C not kept, 4 bytes: the file it was made from
+    Bounds m_bounds;                 // +0x70
     int32_t m_order = 0;             // +0xA8, the highest is drawn first
     // +0xAC not kept, 4 bytes: nothing ported uses it
     int32_t m_shown_index = -1;      // +0xB0
     int32_t m_step_index = -1;       // +0xB4
     // +0xB8 not kept, 20 bytes: its place and size once more
-    // +0xCC not kept, 1 byte: set or cleared in every thing of a layer at once (0x001D4F3C)
-    bool mCD = true;                 // +0xCD
+    bool m_left_out = false;         // +0xCC, set or cleared in every thing of a layer at once (0x001D4F3C)
+    bool m_seen = true;              // +0xCD, by the camera, when it was last looked for
     bool m_steps = true;             // +0xCE
-    // +0xCF not kept, 1 byte: nothing ported uses it
+    bool m_can_be_unseen = true;     // +0xCF, off: drawn wherever the camera looks
     bool m_shown = true;             // +0xD0
     bool m_on = true;                // +0xD1, off: neither shown nor stepped
     bool m_moved = true;             // +0xD2, its place is told to what is drawn in the next step
@@ -105,6 +157,13 @@ class SceneCamera : public PassObject {
 
     SceneCamera() : m_view(new CameraView) {}   // @ 0x00173AC4
     ~SceneCamera() override { delete m_view; }  // @ 0x0057E9A0
+    void step(float) override;                  // @ 0x0057E82C
+    void set_place(const Vector3& place);       // @ 0x00198984
+    void set_angles(const Vector3& angles);     // @ 0x0057E6FC, in radians
+    Vector3 place();                            // @ 0x001ED108, while it is carried the one it was carried to
+    void look_back(const Vector3& eye, float field, float farthest);   // @ 0x00173A70
+    void look_at(const Vector3& target);        // @ 0x0012A760, from its place
+    void look_along(const Vector3& way);        // @ 0x001B6890, from its place
     SceneCamera(const SceneCamera&) = delete;
     SceneCamera& operator=(const SceneCamera&) = delete;
     DrawnItem* item() override;                 // @ 0x005E0654

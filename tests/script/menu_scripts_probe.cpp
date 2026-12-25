@@ -13,6 +13,7 @@
 #include "crt/arm_float.h"
 #include "game/engine/game_clock.h"
 #include "game/engine/game_object.h"
+#include "game/graphics/drawer.h"
 #include "game/graphics/frame_drawing.h"
 #include "game/input/input_devices.h"
 #include "game/input/input_queue.h"
@@ -229,6 +230,7 @@ int main() {
             };
             host = std::make_unique<script::ScriptHost>(read_file);
             script::g_script_host = host.get();
+            if (!g_drawer) g_drawer = new Drawer;   // the menus' cameras ask it how far they see
             g_menus = new MenuManager(read_file);   // left behind with its widgets, as the program does
             g_game = new GameObject;
         } else if (what == "start") {
