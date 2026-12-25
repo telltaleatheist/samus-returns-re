@@ -238,6 +238,7 @@ add_library(msr_game STATIC
   src/game/world/actor_class.cpp
   src/game/world/actor_class_parts.cpp
   src/game/collision/space.cpp
+  src/game/collision/way_tests.cpp
   src/game/world/camera_shapes.cpp
   src/game/world/component.cpp
   src/game/world/entity.cpp

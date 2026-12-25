@@ -1,15 +1,15 @@
 # How Samus moves: the map
 
-*Metroid: Samus Returns*, USA v0. Addresses are in the decompressed `code.bin`, loaded at 0x100000; sizes are in bytes, KB are 1,024. Names are ours unless quoted. Nothing of this is
-ported. It was read as decompiled C, once; what wasn't read says so.
+*Metroid: Samus Returns*, USA v0. Addresses are in the decompressed `code.bin`, loaded at 0x100000; sizes are in bytes, KB are 1,024. Names are ours unless quoted. Of this only
+story 1 below is ported. It was read as decompiled C, once; what wasn't read says so.
 
 ## In short
 
 - **Two components move her, not one.** `CSamusMovement` (table 0x6CDC74, 3,044 bytes) is Samus on her feet and in the air. `CMorphBallMovement` (0x6D2208, 1,260 bytes) is the ball, in an entity of its
   own. The big function 0x3395C4 (6,216) belongs to the ball: its only caller is the ball's step (0x33CCE4). Samus needs none of it.
 - **What stops her at a wall and holds her on the floor is one function**, 0x5432A8 (3,432), "the mover" below. Enemies (0x2B80C4), the ball (0x33D7C4) and two more functions (0x2BD584, 0x2BFAFC) use it too.
-- **The mover needs a test that isn't ported:** how far a shape gets along a way before it touches something (0x5DE638). It is a third kind beside the line and the shape at rest
-  ([collision.md](collision.md)), with sums of its own for each pair: 22.3 KB with every pair, 9.0 KB for boxes alone.
+- **The mover needs a third kind of test:** how far a shape gets along a way before it touches something (0x5DE638), beside the line and the shape at rest
+  ([collision.md](collision.md)), with sums of its own for each pair: 22.3 KB with every pair. The 9.0 KB for boxes are ported.
 - **What she is doing is her animation's action.** There is no list of states: the code asks the action for a tag ("Hang", "Spin Jump", "Crouch", "Ignore Jump", 0x1ED38C) and starts another by name
   (0x1E1FF8: "relax", "run", "jumpinit", "spinjumpinit", "fall").
 - **On the ground the animation carries her** (0x344EFC); in the air a speed does.
@@ -116,7 +116,7 @@ There is no function for a capsule against a capsule or a line, polygons against
 | the action: tags, their values, start one by name | 0x1ED38C (247 callers), 0x1ED304, 0x5B33F8, 0x1D988C, 0x1BECA4, 0x1E1FF8, 0x353AF8 | the actions are read from the file (`actor_actions.h`); what plays them (entity +0x15C) isn't ported. 0x1E1FF8 with all it calls: 7.7 KB |
 | the animation's motion of the whole body | 0x163DE0, 0x5B3938, 0x5B4078 | not ported |
 | her colliders by name | entity +0x1A0: 0x19DEA4, 0x203FCC | colliders and their files are ported; this component isn't |
-| the space | scenario +0x4D8 | ported, less the sweep |
+| the space | scenario +0x4D8 | ported, with the sweep for boxes |
 | tunables | `CTunablePlayerMovement` (0x799E98): the slow motion's factors. Her speeds are fields of the component, not tunables | ported |
 | what she has: Morph Ball, High Jump Boots, Space Jump, Screw Attack | entity +0x18C: 0x186F58, 0x1C895C | not ported |
 | her weapon and aim | entity +0x1A4, +0x1A8 | not ported |
@@ -130,7 +130,7 @@ KB are of the functions named, from `docs/port-inventory.tsv`.
 
 | | what the player gets | functions | KB | points | needs |
 |---|---|---|---|---|---|
-| 1 | a box moved along a way stops at what it meets | 0x5DE638, 0x5DE3EC, 0x5DCFEC, a box's pairs | 9.0 | 8 | |
+| 1 | a box moved along a way stops at what it meets | 0x5DE638, 0x5DE3EC, 0x5DCFEC, a box's pairs | 9.0 | written | |
 | 2 | the mover: it stops at walls, stays on floors, slides along slopes; a contact's handle | the mover itself, without the library's sorting | 7.4 | 8 | 1 |
 | 3 | a character has a speed, is on the ground or in the air, and has the collider its action asks for | the three base classes: 0x346940, 0x32BEC8, 0x2DEF1C, 0x345E24, 0x32BC60, 0x344458, 0x32A0AC, 0x32A6BC, 0x32A204, 0x32B4A0 and small ones; 0x203FCC, 0x19DEA4 | about 6 | 8 | 2 |
 | 4 | **Samus falls and stands on the floor** | 0x2CCC88, 0x2C6478 with the rest left out, 0x2C718C, 0x2C4F0C, 0x5A9F44, 0x329E08, 0x2CA39C | 4.9 | 8 | 3 |
@@ -140,6 +140,11 @@ KB are of the functions named, from `docs/port-inventory.tsv`.
 | 8 | **she jumps:** standing, spinning, and lands | 0x2CB7B0, 0x2C8418, 0x2C6E24, 0x5AA040, 0x2C5A64, 0x2CA810, 0x2CA3FC, 0x2CC62C without sound and dust | 7.2 | 8 | 6, 7 |
 | 9 | she jumps off walls and slips off what doesn't hold | 0x2C5E70, 0x2C9DC0, 0x2DE6F4 | 3.2 | 5 | 8 |
 | 10 | she crouches, and climbs into gaps | 0x2C984C, 0x2C7B54, 0x2C4338, 0x5AA1E0, 0x5AFB00, 0x5AF6BC | 6.5 | 8 | 8 |
+
+**Boxes and circles share less than it looks.** The sweep, the choice and the way through polygons' edges (0x5DD844 and 0x542138 are 0x5DDB68 and 0x5424AC with another sum) are there for story 7 to use: 1.3 of
+its 7.1 KB. The sums aren't shared: a circle against a box goes against each side and then each corner
+(0x53930C), and by what the others call they too use the lines' tests that are ported and nothing of a box's (0x539A48, 0x53AC20, 0x53A7C8, not read closely). So 7 is as cheap
+later as it would have been with 1.
 
 5 can be worked on beside 1 to 4, and 7 beside 2. Standing alone (4) can do without actions: with none, the tests for a tag say no. After these: hanging and the grapple, water, being hit, the ball
 (40 KB, a map of its own), and the enemies' use of the base classes.

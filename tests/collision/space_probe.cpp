@@ -181,6 +181,15 @@ int main() {
                 say_touch(touch), said += "at", say(stands_at.x, stands_at.y, stands_at.z), said += stands ? "\nyes\n" : "\nno\n";
                 break;
             }
+            case 'j': {                                           // a collider's shape moved along a way on these layers; b: whether anyone is told
+                const Matrix place = read_one<Matrix>();
+                const Vector2 way = read_one<Vector2>();
+                Told told(read_one<uint32_t>());
+                said.clear();
+                const bool touches = level->m_space.test_way(step.a, *c->m_shape, place, way, step.b ? &told : nullptr);
+                said += touches ? "yes\n" : "no\n";
+                break;
+            }
             case 'i': said = colliders_touch(*c, *all[step.a]) ? "yes\n" : "no\n"; break;
             case 'v': {
                 const Vector2 from = read_one<Vector2>(), to = read_one<Vector2>();

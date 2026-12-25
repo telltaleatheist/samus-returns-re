@@ -14,4 +14,7 @@ bool line_meets_circle(const Line& line, const Vector2& middle, float radius, Co
 bool line_meets_box(const Line& line, const Bounds2& box, Contact& contact);                              // @ 0x0021E2C0
 bool line_meets_capsule(const Line& line, const Vector2& low, const Vector2& high, float radius, Contact& contact);   // @ 0x0021B9C4
 
+// Whether what meets an edge right at its end goes in there, and doesn't only brush the corner.
+bool goes_in(const Polygon& polygon, uint32_t corner, const Contact& contact);                            // @ 0x0021F31C
+
 }  // namespace msr::game

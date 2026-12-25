@@ -22,3 +22,7 @@ program("shapes_in_levels", **SHAPES | dict(needs=["MSR_CODE_BIN", "MSR_DUMP"], 
 FINDS = SHAPES | dict(script="tests/collision/finds.py", files=[*SHAPES["files"], "tests/collision/shapes.py"])
 program("contacts_found", **FINDS, arguments=["drawn"])
 program("contacts_found_in_levels", **FINDS | dict(needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*FINDS["files"], "tools/packs.py"]), arguments=["real"])
+
+WAYS = FINDS | dict(script="tests/collision/ways.py")
+program("boxes_on_their_way", **WAYS, arguments=["drawn"])
+program("boxes_on_their_way_in_levels", **WAYS | dict(needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*WAYS["files"], "tools/packs.py"]), arguments=["real"])

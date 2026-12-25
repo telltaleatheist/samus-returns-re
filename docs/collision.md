@@ -157,8 +157,25 @@ What the callers want of all the contacts (`src/game/collision/find_contact.h`):
 A contact keeps its collider by a handle, which is empty once the collider is gone (0x213F08, 0x208DF4, 0x541FE4). Ours has a plain pointer: whoever keeps a contact from one frame to the next, as
 Samus's movement does, needs a handle first.
 
-**A shape moved along a way** until it meets something (0x5DE638) is a third kind of test beside the line and the shape at rest, with sums of its own for each pair, 22 KB. Whatever walks is held by
-it; [movement.md](movement.md) has the map.
+### A shape moved along a way
+
+How far a shape gets before it meets something (0x5DE638, `Space::test_way`) is a third kind of test beside the line and the shape at rest. Whatever walks is held by it; [movement.md](movement.md) has
+the map. `src/game/collision/way_tests.cpp` has a box's pairs: against polygons, a box and a line.
+
+- It looks at the colliders whose box meets the box around the shape at the start and at the end of the way. 0x5DCFEC chooses the function by the sum of the two kinds, as 0x1FBB34 does. Each contact's
+  share is how much of the way is gone by then, and no order is kept: whoever asks looks for the least.
+- The sums make one thing larger and the other a point: the line of the box's middle is tested against the other box with half the mover's size added on each side (0x538FD8), or against the outline of
+  the places where the box touches the edge (0x53B314): four corners for an upright or level edge, six for a slanted one. Of that the side that is met first counts.
+- **An edge is met from its left only**, and not by a box that moves along it to within 0.00001. So a box on a floor isn't stopped by the floor it slides on. A box that touches an edge at the start and
+  moves into it meets it, with a share of 0; one whose middle is past the outline already doesn't, and gets out unhindered.
+- **A box that touches another box at the start, or is in it, never meets it** (0x21E2C0), whichever way it goes. Only a gap between them makes a contact.
+- A way of no length meets nothing.
+- The place of a contact with a slanted edge is the mover's corner that stops there, or the edge's end where it meets a side. For two boxes it is worked out from the middle by always adding half the
+  mover's size to the right or up, and then brought back onto the box that stands still: on that box, but not always where the two touch.
+- A contact's normal points away from what stands still and the other direction into it; if a line is moved against a box, the two are the other way round. If polygons are moved against a box, the original
+  moves the box along that way instead (0x5DCDD0).
+- The pairs with circles, capsules and turned boxes aren't ported: each is named in the log once and counts as not touching. The original has none for a capsule against a capsule or a line, two lines, polygons
+  against polygons or a line, nor for a turned box against anything but a circle and a line.
 
 **Ways for creatures to walk** are worked out from the walls while the game runs: 0x53C2AC and what only it calls, most of 0x53B994 to 0x541914 (25 KB) and of 0x5CDD88 to 0x5DE218 (55 KB). It has a
 space of its own. That is a matter of its own, not of testing shapes. Not read closely.
@@ -182,6 +199,7 @@ level files have 23.
 ## What isn't ported
 
 - The tests above with capsules and turned boxes, but for a line against them.
+- A circle, a capsule or a turned box moved along a way, or in the way of a box.
 - Shapes made of others: always empty here, since no file can give one, so their box (0x5DBF4C) and scaling (0x542B4C) have nothing to do.
 - Not compared with the original: choosing walls with a blackboard to keep their name in (the third argument of 0x178FCC).
 
@@ -192,4 +210,6 @@ kind of shape, many of them exactly at corners, ends and sides, of no length or 
 five of the cartridge's levels. `shapes_in_space`: 6,000 circles, boxes and lines among others of their kind, with corners, sides and middles put exactly or nearly onto each other, some of
 no size or not a number, with each flag. `shapes_and_polygons`: 6,000 more with polygons among them, of one corner to nine, open and closed, solid and not, with a tree and without; half of them two
 at a time without a space (0x1FBB34). `shapes_in_levels`: 1,000 of the cartridge's circles and boxes in the walls of five of its levels, made solid. `contacts_found`: what the three listeners keep, the ground under things, pairs
-of colliders and walls between points, 720 of each in drawn spaces, and lines through 31 to 40 things. `contacts_found_in_levels`: 500 each of the last three in the walls of five of its levels.
+of colliders and walls between points, 720 of each in drawn spaces, and lines through 31 to 40 things. `contacts_found_in_levels`: 500 each of the last three in the walls of five of its levels. `boxes_on_their_way`: 4,200 ways
+in drawn spaces, two in three of them of boxes and the rest of lines and polygons, 600 each from afar, touching at the start, corner exactly to corner, along an edge, inside at the start, of no length and not a number.
+`boxes_on_their_way_in_levels`: 1,050 of the first five kinds for the cartridge's boxes in the walls of five of its levels.

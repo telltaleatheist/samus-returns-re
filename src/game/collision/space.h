@@ -42,6 +42,9 @@ class Space {
     // The same for a shape put there, unless it is the collider's own. flags: shape_tests.h. Its box is found anew.
     bool test_shape(uint32_t layers, Shape& shape, const Matrix& place, TouchListener* listener, uint32_t flags = 0);   // @ 0x001BD84C, 0x001ECC44
 
+    // The same for a shape that is moved from there along a way.
+    bool test_way(uint32_t layers, Shape& shape, const Matrix& place, const Vector2& way, TouchListener* listener);   // @ 0x005DE638, 0x005DE3EC
+
     StringId m_name;                                 // +0x00
     std::deque<Collider*> m_colliders;               // +0x04, all, in the order they came: a list in the original
     bool m_sorts_at_once;                            // +0x1C

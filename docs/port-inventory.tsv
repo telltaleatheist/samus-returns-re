@@ -16824,16 +16824,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00538BF0	228	8			unknown	none	no evidence			
 00538CD4	192				world	weak	related code 1.00, strength 1.5: callers			
 00538D94	216				unknown	none	no evidence			
-00538E6C	364	8			unknown	none	no evidence			
-00538FD8	504	8			unknown	none	no evidence			
+00538E6C	364	8			unknown	none	no evidence	src/game/collision/way_tests.cpp	boxes_on_their_way boxes_on_their_way_in_levels	
+00538FD8	504	8			unknown	none	no evidence	src/game/collision/way_tests.cpp	boxes_on_their_way	
 005391D0	316	12			unknown	none	no evidence			
 0053930C	1852	24			unknown	none	no evidence			
 00539A48	1412	20			unknown	none	no evidence			
 00539FCC	324	12			unknown	none	no evidence			
 0053A110	324	12			unknown	none	no evidence			
-0053A254	1396	28			unknown	none	no evidence			
+0053A254	1396	28			unknown	none	no evidence	src/game/collision/way_tests.cpp	boxes_on_their_way boxes_on_their_way_in_levels	
 0053A7C8	244	4			unknown	none	no evidence			
-0053A8BC	184	4			unknown	none	no evidence			
+0053A8BC	184	4			unknown	none	no evidence	src/game/collision/way_tests.cpp	boxes_on_their_way	
 0053A974	344	12			unknown	none	no evidence			
 0053AACC	340	12			unknown	none	no evidence			
 0053AC20	816	12			unknown	none	no evidence			
@@ -16841,7 +16841,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0053B014	244	4			unknown	none	no evidence			
 0053B108	212	4			unknown	none	no evidence			
 0053B1DC	312	12			unknown	none	no evidence			
-0053B314	568	20			unknown	none	no evidence			
+0053B314	568	20			unknown	none	no evidence	src/game/collision/way_tests.cpp	boxes_on_their_way boxes_on_their_way_in_levels	
 0053B54C	148				bosses	weak	related code 1.00, strength 1.5: callers			
 0053B5E0	48				unknown	none	no evidence			
 0053B610	200	4			samus	weak	related code 0.90, strength 1.5: callers			
@@ -16849,7 +16849,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0053B7DC	192	8			unknown	none	no evidence	src/game/graphics/camera.cpp	camera_works_out_00586974 camera_steps_0057E82C	
 0053B89C	80	4			samus	weak	related code 0.82, strength 1.5: callers			
 0053B8EC	64				graphics-engine	weak	related code 0.75, strength 1.5: callers			
-0053B92C	104				unknown	none	no evidence			
+0053B92C	104				unknown	none	no evidence	src/game/collision/boxes.h	boxes_on_their_way boxes_on_their_way_in_levels	
 0053B994	268				collision	likely	called only by 0053C2AC and what it calls			
 0053BAA0	52	4			unknown	none	no evidence			
 0053BAD4	60	8			enemies	weak	related code 0.69, strength 1.8: callers, shared data			
@@ -16897,7 +16897,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0054237C	140	16			unknown	none	no evidence	src/game/collision/shape.cpp	colliders colliders_real	
 00542408	148	4			unknown	none	no evidence	src/game/collision/shape.cpp	shape_boxes	
 0054249C	16				unknown	none	no evidence			
-005424AC	452	4			unknown	none	no evidence			
+005424AC	452	4			unknown	none	no evidence	src/game/collision/way_tests.cpp	boxes_on_their_way	
 00542670	104	8			unknown	none	no evidence	src/game/collision/shape.cpp	colliders colliders_real	
 005426D8	16				unknown	none	no evidence	src/game/collision/shape.cpp	shape_boxes	
 005426E8	16				unknown	none	no evidence			
@@ -20060,22 +20060,22 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005DBF4C	324	12			unknown	none	no evidence			
 005DC090	136	8			collision	weak	related code 1.00, strength 1.0: neighbors	src/game/collision/shape.cpp	shape_boxes	
 005DC118	12	4	returns constant	835	collision	high	class 007986D8: vtable			
-005DC124	300	4			collision	weak	related code 0.69, strength 1.0: neighbors			
+005DC124	300	4			collision	weak	related code 0.69, strength 1.0: neighbors	src/game/collision/way_tests.cpp	boxes_on_their_way	
 005DC250	360	8			unknown	none	no evidence			
 005DC3B8	324	4			unknown	none	no evidence			
 005DC4FC	396	8			unknown	none	no evidence			
-005DC688	348	4			unknown	none	no evidence			
+005DC688	348	4			unknown	none	no evidence	src/game/collision/way_tests.cpp	boxes_on_their_way	
 005DC7E4	280	4			unknown	none	no evidence			
 005DC8FC	324	4			unknown	none	no evidence			
 005DCA40	328	4			unknown	none	no evidence			
 005DCB88	328	4			unknown	none	no evidence			
 005DCCD0	256	12			unknown	none	no evidence			
-005DCDD0	280	12			unknown	none	no evidence			
+005DCDD0	280	12			unknown	none	no evidence	src/game/collision/way_tests.cpp	boxes_on_their_way boxes_on_their_way_in_levels	
 005DCEE8	260	12			unknown	none	no evidence			
-005DCFEC	2136	32			unknown	none	no evidence			
+005DCFEC	2136	32			unknown	none	no evidence	src/game/collision/way_tests.cpp	boxes_on_their_way boxes_on_their_way_in_levels	
 005DD844	796	8			unknown	none	no evidence			
 005DDB60	8				unknown	none	no evidence	src/game/collision/shape.h		
-005DDB68	724	8			unknown	none	no evidence			
+005DDB68	724	8			unknown	none	no evidence	src/game/collision/way_tests.cpp	boxes_on_their_way boxes_on_their_way_in_levels	
 005DDE3C	808	16			unknown	none	no evidence			
 005DE164	120	4			unknown	none	no evidence	src/game/collision/shape.cpp	shape_boxes	
 005DE1DC	8				collision	weak	related code 1.00, strength 1.0: neighbors	src/game/collision/shape.cpp	shape_boxes	
@@ -20083,8 +20083,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005DE218	396	16			unknown	none	no evidence			
 005DE3A4	40				enemies	weak	related code 0.71, strength 1.8: callers			
 005DE3CC	32				unknown	none	no evidence			
-005DE3EC	588	24			unknown	none	no evidence			
-005DE638	1208	28			unknown	none	no evidence			
+005DE3EC	588	24			unknown	none	no evidence	src/game/collision/space.cpp	boxes_on_their_way boxes_on_their_way_in_levels	
+005DE638	1208	28			unknown	none	no evidence	src/game/collision/space.cpp	boxes_on_their_way boxes_on_their_way_in_levels	
 005DEAF0	12	4	returns constant	837	world	high	class 007987B8: vtable			
 005DEAFC	12	4	returns constant	833	collision	high	class 007985EC: vtable			
 005DEB08	12	4	returns constant	838	engine	high	class 00798878: vtable			

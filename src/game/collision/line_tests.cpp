@@ -20,25 +20,6 @@ Edge edge_beside(const Polygon& polygon, uint32_t corner, const Vector2& toward)
     return edge_of(polygon, corner == 0 ? count - 1 : corner - 1);
 }
 
-// Whether a line that meets an edge right at its end goes in there, and doesn't only brush the corner. @ 0x0021F31C
-bool goes_in(const Polygon& polygon, uint32_t corner, const Contact& contact) {
-    const Edge edge = edge_of(polygon, corner);
-    const Vector2 along = minus(edge.to, edge.from);
-    const float squared = dot(along, along);
-    const int32_t share = whole(dot(along, minus(xy(contact.m_at), edge.from)) / squared);              // 0x0021F19C
-    if (static_cast<uint32_t>(share) - 0x3727C5ACu <= 0x085839ACu) return true;                         // from 0.00001 to 0.99999
-    const Vector2 normal = left_of(along);
-    const Vector2 back{-contact.m_toward.x, -contact.m_toward.y};
-    const bool at_its_end = share > 0x3F7FFF58;
-    const Vector2 out = at_its_end ? along : minus(edge.from, edge.to);
-    const Edge next = edge_beside(polygon, corner, out);
-    const Vector2 other = at_its_end ? minus(next.to, next.from) : minus(next.from, next.to);
-    const float side = dot(normal, other) < 0.0f ? -1.0f : 1.0f;
-    const auto longer = [](const Vector2& v) { return std::abs(v.y) > std::abs(v.x) ? std::abs(v.y) : std::abs(v.x); };
-    if (gt_or_nan(longer(other) * -0.1f, dot(other, back) * side)) return false;
-    return !lt_or_nan(longer(out) * 0.1f, dot(out, back) * side);
-}
-
 // @ 0x0021C31C, 0x0021E93C
 uint32_t test_polygons(const Line& line, const PolygonsShape& shape, const EdgeTeller& teller) {
     uint32_t answer = 0;
@@ -76,6 +57,24 @@ bool meets_turned_box(const Line& line, const TurnedBoxShape& box, const Vector2
 
 Bounds2 around(const Line& line) {
     return {{lesser(line.from.x, line.to.x), lesser(line.from.y, line.to.y)}, {greater(line.from.x, line.to.x), greater(line.from.y, line.to.y)}};
+}
+
+bool goes_in(const Polygon& polygon, uint32_t corner, const Contact& contact) {
+    const Edge edge = edge_of(polygon, corner);
+    const Vector2 along = minus(edge.to, edge.from);
+    const float squared = dot(along, along);
+    const int32_t share = whole(dot(along, minus(xy(contact.m_at), edge.from)) / squared);              // 0x0021F19C
+    if (static_cast<uint32_t>(share) - 0x3727C5ACu <= 0x085839ACu) return true;                         // from 0.00001 to 0.99999
+    const Vector2 normal = left_of(along);
+    const Vector2 back{-contact.m_toward.x, -contact.m_toward.y};
+    const bool at_its_end = share > 0x3F7FFF58;
+    const Vector2 out = at_its_end ? along : minus(edge.from, edge.to);
+    const Edge next = edge_beside(polygon, corner, out);
+    const Vector2 other = at_its_end ? minus(next.to, next.from) : minus(next.from, next.to);
+    const float side = dot(normal, other) < 0.0f ? -1.0f : 1.0f;
+    const auto longer = [](const Vector2& v) { return std::abs(v.y) > std::abs(v.x) ? std::abs(v.y) : std::abs(v.x); };
+    if (gt_or_nan(longer(other) * -0.1f, dot(other, back) * side)) return false;
+    return !lt_or_nan(longer(out) * 0.1f, dot(out, back) * side);
 }
 
 bool line_meets_segment(const Line& line, const Vector2& a, const Vector2& b, Contact& contact) {

@@ -6,6 +6,7 @@
 #include "game/collision/line_tests.h"
 #include "game/collision/plane.h"
 #include "game/collision/shape_tests.h"
+#include "game/collision/way_tests.h"
 
 namespace msr::game {
 namespace {
@@ -154,6 +155,17 @@ bool Space::test_shape(uint32_t layers, Shape& shape, const Matrix& place, Touch
     const Bounds3 box = shape.box(at);
     return test_each(*this, layers, {plane::xy(box.least), plane::xy(box.most)}, listener, [&](const Shape& other, const Matrix& other_at, ShapeListener* told) {
         return &other == &shape ? 0 : test_shapes(&shape, at, &other, other_at, told, flags);
+    });
+}
+
+bool Space::test_way(uint32_t layers, Shape& shape, const Matrix& place, const Vector2& way, TouchListener* listener) {
+    const Matrix at = product(place, shape.m_place);
+    Matrix there = at;
+    there.rows[0][3] = plane::canonical(at.rows[0][3] + way.x), there.rows[1][3] = plane::canonical(at.rows[1][3] + way.y);
+    const Bounds3 start = shape.box(at), end = shape.box(there);
+    const Bounds2 box = around(Bounds2{plane::xy(start.least), plane::xy(start.most)}, Bounds2{plane::xy(end.least), plane::xy(end.most)});
+    return test_each(*this, layers, box, listener, [&](const Shape& other, const Matrix& other_at, ShapeListener* told) {
+        return &other == &shape ? 0 : game::test_way(shape, at, other, other_at, way, told);
     });
 }
 
