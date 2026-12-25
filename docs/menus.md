@@ -538,6 +538,64 @@ Scripts call `GetCurrentPage` and `GetNumPages` (a whole number) and `SetParseSp
 **Checked:** 610 steps (`label_steps`: texts, fonts, pages, places, orders, names, calls) tell the items the same and leave the two widgets the same, bit for bit, on
 both processors. Fonts, pictures and keys were made up. **Not checked:** a first line other than 0 (+0x184).
 
+## 12. How the main menu is made (0x4B2FA0), read and not ported
+
+0x4B2FA0 is 50,128 bytes and makes 2,096 calls to 80 functions (counted by script from the disassembly). It
+is run from 0x2AE68C, which makes the menu's root widget (0x1314 bytes, constructor 0x4E437C) and then calls 0x4A92A0. That 0x4B2FA0 is
+reached through the vtable of class 00795B34 comes from the inventory. There is no loop over data: every part is written out.
+
+| from | bytes | calls | what it does |
+|---|---:|---:|---|
+| 0x4B2FA0 | 1,948 | 80 | five properties, the composition from its script (0x44A7FC), three sprites made in code |
+| 0x4B373C | 3,436 | 110 | 24 string records in the menu itself (+0x1000 on): a text key, two bytes, a number, a byte |
+| 0x4B44A8 | 17,544 | 785 | 106 parts found by name (0x4F1108), checked for their class and kept; 13 button records among them |
+| 0x4B8930 | 5,868 | 222 | the upper screen: 14 parts made in code and put into their containers |
+| 0x4BA01C | 588 | 14 | a picture sheet's item with seven numbers (0x6BCCCC), and the gallery's bars (0x4DED74) |
+| 0x4BA268 | 2,384 | 90 | two labels (0x503D30) and a sprite made in code, two parts found |
+| 0x4BABB8 | 1,592 | 65 | 11 more parts found, two button records |
+| 0x4BB1F0 | 1,776 | 33 | three file slots, 0x158 bytes each, put into a growing list |
+| 0x4BB8E0 | 8,528 | 573 | the slots' parts: 72 found, each kept in its slot (0x17D308 gives slot n) |
+| 0x4BDA30 | 756 | 21 | 18 event handlers (0x6AD0CC) |
+| 0x4BDD24 | 5,708 | 103 | 50 records of 0x58 bytes copied from constants into a list (0x4BFD6C, 0x6B08A8) |
+
+The borders are to the nearest call; the sum is the whole function.
+
+**The repeated shapes**
+
+- **Find:** name, 0x4F1108 in a container, class check (0x1EB828 with 0x18E528, 0x12726C, 0x127200 or 0x13AB6C), a counted handle (0x1BFBEC,
+  0x6A60F8, 0x17CD88 or 0x6A605C) stored in a member. 194 times. Often one setter follows, mostly the color (0x1CA2E8, 43 in all).
+- **Make:** 0x1AE520 (12 times) or 0x6ACBD4 (6), then the same setters with constants (0x4A609C, 0x1AF928, 0x1AF8C8, 0x1AFBE4, 0x1AF714,
+  0x1AF9FC, 0x4A6070, for sprites also 0x1CA2E8 and 0x50660C) and 0x1B11F4 into a container.
+- The compiler wrote the handle's null check out at each use: the decompiled body has 326 of them. In ours that is one accessor.
+
+**How much is repetition.** The finds, makes, string records, handlers and constant records fill about 47 of the 50 KB. By statement, not byte, what is
+left as logic of its own is: the property set at the start, the class checks' "not found" way (the member becomes empty, nothing fails), the three
+slots' list, the gallery's bars, and the calls to 0x4B0B34, 0x4B2008 and 0x4DED74.
+
+**The data.** Where the layout lives is an open question with Owen.
+
+**Called and not ported** (bytes; the ones under 70 left out)
+
+- Called straight from it: 0x4B0B34 5,332 (a padlock group; it calls 0x4AFC08 340, 0x4B0A00 308, 0x4B08CC 308, 0x4B04E8 148), 0x4DED74 904,
+  0x4B2008 548, 0x4C1364 220, 0x4C8600 176, 0x4C84B0 168, 0x4C513C 264, 0x1AE520 244, 0x6ACBD4 192, 0x6BCCCC 164, 0x6AD0CC 132.
+- The slots: 0x1B05DC 1,020, 0x1B0B54 972, 0x1B09D8 380, 0x17D308 288, 0x1A1B3C 220, 0x18CF34 204.
+- Handles: four getters of 156 and three assignments of 96 with the same body, one template each in ours.
+- Around it: 0x2AE68C 1,968, 0x4E437C 1,648, 0x4A92A0 352 (calls 0x4DC018 1,092, 0x4A8F88 792, 0x4DF0FC 416, 0x4E070C 172), 0x2AEE3C 384.
+
+**A cut into pieces**
+
+1. The helpers: handles, find, make, setters in one go, and 0x2AE68C with the root's constructor. About 6 KB.
+2. The lower screen's finds and button records, 0x4B44A8 and 0x4BABB8. 19 KB.
+3. The slots and their parts, 0x4BB1F0 and 0x4BB8E0, with the slot's own functions. 13 KB.
+4. The upper screen, 0x4B8930 to 0x4BABB8, with 0x4DED74, 0x4B0B34 and 0x4B2008. 17 KB.
+5. The string records, the handlers and the 50 constant records. 10 KB.
+
+1 comes first; 2 to 5 don't call each other, but 3 to 5 fill members that later states read. A test can run the original once over a made-up tree and
+compare every widget and member at the end.
+
+**Not checked:** what the button records' and the 0x58-byte records' fields mean, what 0x4A92A0 and what it calls do, which event each handler answers,
+and whether every part the function looks for is in the script.
+
 ## Not checked
 
 - What the slots of `CButton`, `CList`, `CSpriteGrid` add; how `CScene3D` draws.
