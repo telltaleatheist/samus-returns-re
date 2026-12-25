@@ -20,6 +20,7 @@
 #include "game/graphics/animation_tree_file.h"
 #include "game/graphics/scene_layers.h"
 #include "game/world/action_tags.h"
+#include "game/world/aim_component.h"
 #include "game/world/actor_actions.h"
 #include "game/world/animation_component.h"
 #include "game/world/entity.h"
@@ -49,7 +50,7 @@ void say(const CameraStand& s) { say(s.position), say(s.direction), say(s.field,
 
 // What her action says of itself, as the test gives it, in place of src/game/world/action_tags.cpp.
 bool msr::game::action_has(const CEntity&, const char* tag) {
-    static constexpr std::string_view kTags[] = {"Ignore Metroid Camera Offsets", "Spin Jump", "Hang", "Hang Shot", "Force Camera Detph Entity Position Zero"};
+    static constexpr std::string_view kTags[] = {"Ignore Metroid Camera Offsets", "Spin Jump", "Hang", "Hang Shot", "Force Camera Detph Entity Position Zero", "Analog Aim"};
     for (size_t i = 0; i < std::size(kTags); ++i)
         if (kTags[i] == tag) return tags >> i & 1;
     std::abort();
@@ -89,7 +90,7 @@ int main() {
     std::unique_ptr<SubAreas> areas;
     std::unique_ptr<CCameraComponent> part;
     std::unique_ptr<CMetroidCameraCtrl> one;
-    CComponent aim;
+    CAimComponent aim;
     game_entities().m_player = &player;
     aim.settings = &aim_settings;
     for (std::string line; std::getline(std::cin, line);) {
@@ -124,6 +125,7 @@ int main() {
         const float delta = number();
         shown.min_extra_z_distance = number();
         camera.m_object.set_place(vector());
+        aim.m_free_angle = number();
         camera.m_object.m_view->m_ahead = {0, 0, -1};
         camera.m_object.m_view->m_field = 45, camera.m_object.m_view->m_roll = 0, camera.m_object.m_view->m44 = 1;
         tags = unsigned(whole());
@@ -133,6 +135,7 @@ int main() {
         climbing.m_runs = whole();
         player.parts.clear();
         if (whole()) player.parts.append(&aim);
+        aim.m_state = static_cast<AimState>(whole());
         one->m_level_camera = whole() ? ObjectRef(&shown) : ObjectRef();
         set_system_tick(whole());
         switch (whole()) {

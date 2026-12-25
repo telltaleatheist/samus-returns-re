@@ -340,15 +340,21 @@ int main() {
                 if (step.a & 4) hears(PlayerAction::kAim, 1);
                 break;
             }
-            case 'V': aim->step(read_one<float>()); break;
+            case 'V': {
+                const auto delta = read_one<float>();
+                aim->step(delta), game->m_game_time += delta;
+                break;
+            }
             case 'W': {                                           // her gun, b: 1, the first, 2, 4, 32, three of its fields; an event of an action, a: its kind
                 const auto since = read_one<float>(), front = read_one<float>();
                 gun->mA8 = read_one<float>();
                 gun->m_uses_first = step.b & 1, gun->mA6 = (step.b & 2) != 0, gun->mC8 = (step.b & 4) != 0, gun->mAC = (step.b & 32) != 0;
+                gun->mB0 = step.b & 64 ? 2 : 0, gun->mDA = (step.b & 128) != 0;
                 if (step.b & 8) aim->m_since_shot = since;
                 if (step.b & 16) aim->m_front_seconds = front;
                 NamedValues none;
-                if (step.a) aim->happened(static_cast<int16_t>(step.a), &none);
+                if (step.a == 182) dynamic_cast<CSamusMovement&>(*movement).lower_gun();
+                else if (step.a) aim->happened(static_cast<int16_t>(step.a), &none);
                 break;
             }
             case 'b': colliders->begin_play(), movement->begin_play(); break;

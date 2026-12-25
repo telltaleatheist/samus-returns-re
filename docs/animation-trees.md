@@ -148,6 +148,8 @@ different actor files there are 2,584 actions with 12,017 events and 817 notes, 
 | 224 | 198 | 25 | whether the model can be out of view | yes |
 | 77, 78 | 173, 125 | 23, 13 | hides or shows a part of the model | yes |
 
+Of Samus's own, 182 lowers her gun ([movement.md](movement.md), "She aims freely").
+
 These twelve are 11,535 of the 12,834. The figures are counted from what `actor_files_real` compares with the original line by line. For 43 of the 249 the original does nothing. Each other kind that isn't ported is
 named in the log once, by its number.
 

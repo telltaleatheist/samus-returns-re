@@ -10,7 +10,7 @@ namespace msr::game {
 class CEntity;
 
 // vtable 0x006D1FD4. Left out, as what they ask isn't ported: following the ball (0x00336A3C to 0x00336B04, 0x00336C08), of which it is asked too whether
-// the region changes fast (0x003370B4), and looking where the free aim points (0x003366C0 to 0x00336750).
+// the region changes fast (0x003370B4).
 class CMetroidCameraCtrl : public CCameraBoundaryCtrl {
  public:
     static constexpr uint32_t k3dsSize = 0x1C4;

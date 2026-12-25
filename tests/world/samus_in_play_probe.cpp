@@ -1,9 +1,9 @@
 // The game itself, without a window, in the first level with the player: the loading puts Samus at the start point on the ship and into the sub-area there.
 // She stands with her model and its action "relax", the camera follows her by itself. She jumps when the button's messages reach her input part and lands again, runs down from the ship to the right while the test pushes the stick, stands again and gets another suit by the scripts' functions. She starts with what the game's own script gives a new game. Then the stick is pushed down and up: she crouches and stands up.
-// Last the stick goes through her input part: she aims up, on a slant up and down as she runs, and down in a jump, and the camera looks there. With L held she aims freely.
+// Last the stick goes through her input part: she aims up, on a slant up and down as she runs, and down in a jump, and the camera looks there. With L held she aims freely, standing and crouching, and lowers the gun after it.
 // Then she runs on to the right, jumping where she can't go on, into the next sub-area.
 // It prints what is so on the way.
-// With MSR_PICTURES, a folder, pictures of it are saved there (samus_210 to samus_240 are the jump, samus_353 on crouching and standing up, samus_405 on aiming, samus_760 to samus_815 the way into the next sub-area), which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
+// With MSR_PICTURES, a folder, pictures of it are saved there (samus_210 to samus_240 are the jump, samus_353 on crouching and standing up, samus_405 on aiming, samus_986 to samus_1041 the way into the next sub-area), which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -54,8 +54,9 @@ namespace {
 
 constexpr uint32_t kAsk = 60, kPut = 200, kJump = 210, kHeldFor = 8, kPush = 260, kLetGo = 290, kStands = 330, kEnd = 350, kDown = 352, kUp = 376, kStood = 400,
                    kAimsUp = 404, kAimsSlantUp = 430, kAimsSlantDown = 450, kAimsNowhere = 470, kAimsDown = 500, kAimed = 540,
-                   kFreely = 545, kFreeSlant = 565, kFreeEnds = 585, kFreed = 605,
-                   kRuns = 610, kArrived = 815, kFrames = 817;
+                   kFreely = 545, kFreeSlant = 565, kFreeEnds = 585, kFreed = 605, kLowered = 660,
+                   kCrouches = 662, kCrouchAims = 690, kCrouchFreely = 710, kStandsUp = 735, kUpAgain = 830,
+                   kRuns = 836, kArrived = 1041, kFrames = 1043;
 constexpr int kAcross = gfx::SettingsRenderer::kAcross, kLength = gfx::SettingsRenderer::kTopLength;
 const char* const pictures = std::getenv("MSR_PICTURES");
 int right = 0, wrong = 0;
@@ -278,6 +279,28 @@ void at_step(uint32_t frame) {
             check(seen_from.x > -3000 && camera->m_region.get() && camera->m_region.get()->m_name == StringId("collision_camera_016"), "the camera is with her there");
         }
     }
+    if (frame == kFreeSlant - 1 || frame == kFreeEnds - 1) {
+        const auto* const its = dynamic_cast<const CMetroidCameraCtrl*>(camera->first());
+        const bool up = frame < kFreeSlant;
+        check(its && std::abs(its->m_wants_ahead.x - (up ? 0.0f : 106.0f)) < 6 && its->m_wants_ahead.lift > (up ? 0.99f : 0.6f) * its->m_lift_room, up ? "the camera looks up with her free aim" : "and on a slant with it");
+    }
+    if (frame == kLowered) check(actions_of(*samus) == "relax relax", "she lowers the gun by herself, by an event at its end");
+    if (frame >= kCrouches && frame < kUpAgain) {
+        auto* const input = dynamic_cast<CInputComponent*>(samus->way(Way::kInput));
+        const auto* const aim = dynamic_cast<const CAimComponent*>(samus->way(Way::kAim));
+        if (!input || !aim) return check(false, "Samus has an aim");
+        const float slant = 0x1.6a09e6p-1f;
+        const bool freely = frame >= kCrouchFreely && frame < kStandsUp, points = freely && frame > kCrouchFreely + 2;   // L first: a push up before it makes her stand up
+        const float y = frame < kCrouches + 10 ? -1.0f : points ? slant : frame >= kStandsUp + 20 ? 1.0f : 0, x = points ? slant : 0;
+        if (freely) input->m_listener.take({kInputL, frame == kCrouchFreely ? InputEvent::kPressed : InputEvent::kHeld, 0.0f, 1.0f});
+        for (const auto& [key, value] : {std::pair{kInputStickX, x}, {kInputStickXFull, x}, {kInputStickY, y}, {kInputStickYFull, y}})
+            if (value != 0) input->m_listener.take({key, InputEvent::kHeld, 0.0f, value});
+        if (frame % 5 == 0) std::printf("%u: state %d, %.1f degrees, %s\n", frame, int(aim->m_state), double(aim->m_free_angle) * 57.29578, actions_of(*samus).c_str());
+        if (frame == kCrouchAims) check(actions_of(*samus) == "crouch crouch", "she crouches");
+        if (frame == kStandsUp - 1) check(aim->m_state == AimState::kFree && actions_of(*samus) == "crouchanalogwide crouchanalogwide" && std::abs(aim->m_free_angle * 57.29578f - 45) < 2, "crouching she aims freely on a slant");
+        if (frame == kStandsUp + 1) check(aim->m_state == AimState::kUsual && actions_of(*samus).starts_with("crouchshot"), "and stays down as she lets go");
+    }
+    if (frame == kUpAgain) check(actions_of(*samus) == "relax relax" && std::abs(at.x + 7498.0f) < 1, "a push up makes her stand up again, where she was");
     static std::vector<Matrix> before;
     if (frame == kEnd - 1 || frame == kEnd) {
         std::vector<Matrix> now;
@@ -293,7 +316,7 @@ void at_step(uint32_t frame) {
         if (std::abs(shown[0][3] - at.x) > 1e-3f || std::abs(shown[1][3] - at.y) > 1e-3f) check(false, "her model is where she is");
         const bool jumps = frame >= kJump && frame <= kPush - 20 && (frame - kJump) % 3 == 0;
         const bool crouches = frame > kDown && frame < kStood && (frame - kDown) % 3 == 1;
-        if (jumps || crouches || (frame >= kPush - 1 && frame <= kLetGo + 10 && frame % 5 == 4) || frame == kEnd || (frame > kAimsUp && frame < kFreed && frame % 8 == 5) || (frame >= 760 && frame <= kArrived && frame % 5 == 0)) save(frame);
+        if (jumps || crouches || (frame >= kPush - 1 && frame <= kLetGo + 10 && frame % 5 == 4) || frame == kEnd || (frame > kAimsUp && frame < kUpAgain && frame % 8 == 5) || (frame >= 986 && frame <= kArrived && frame % 5 == 0)) save(frame);
     }
     if (frame == kStands) {
         for (const char* const item : {kSuit, kBall}) script::call("Game.SetItemAmount", {"Samus", item, 1.0f});
@@ -332,5 +355,5 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    return right == 39 && !wrong ? 0 : 1;
+    return right == 46 && !wrong ? 0 : 1;
 }

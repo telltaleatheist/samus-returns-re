@@ -190,17 +190,28 @@ left out. Its six calls by name are named there too.
 | aiming by itself at what is near | 0x5A68C8, 0x5A65C0, 0x5A82F8, 0x5A7C48 | 3,932 |
 | the lock after a counter | 0x2A1370, 0x2A1858, 0x2A0D50, 0x2A0AB0, 0x2A082C, 0x2A0940, 0x2A1330, 0x2A181C, and the script's 0x22DB04 | 3,848 |
 | where shots leave from | 0x5A63F4, 0x2A0A20 | 604 |
-| looking one way while she goes the other | 0x2C86B4 | 760 |
+| what else her movement hears of an action's events: looking one way while she goes the other (kind 76), the ball (4), effects and states (19, 42, 161, 169) | 0x2C86B4, without kind 182 | 640 |
 | turning round into the free aim | 0x2CA734, 0x2A1A94 | 676 |
-| lowering the gun again after the free aim, on message 0xB6 | in 0x2C86B4 | counted above |
 
-**Not happening in play yet: the end of a spin jump by her gun** (0x2C8230, not ported). It needs the gun's +0xC8 set and its state (+0xB0) at 2; what that state is isn't known. With a gun at rest neither comes, so a spin goes on until she lands or does something else.
+**Ported, but not happening in play yet: the end of a spin jump by her gun** (0x2C8230). With the gun's +0xC8 set and its state (+0xB0) at 2 a spin becomes "fall" after 0.1 seconds, and she stops. What that state is isn't known. With a gun at rest neither
+comes, so a spin goes on until she lands or does something else.
 
-**What takes the aim or the gun for granted in code that is ported.** Her movement still goes on as with the aim's state 1 and no gun in use:
+**Where her movement and the camera ask the aim and the gun.** Each asks the real ones now, except where it says otherwise:
 
-- the aim: the buttons and the stick (0x2C50B8: she stands still for a moment after L), counting pushes down (states 2 and 3), crouching and the ball (0x2C984C), standing up (state 2), turning round (0x2C571C), "relax" or "run" (0x2C89AC, the aim's +0x17C),
-  a jump (0x2CB7B0) and its start (0x2CC388), landing (0x2CC62C);
-- the gun: 0x2C6478, 0x2C9384, 0x2CAD70, 0x2CB7B0, 0x2CC388, 0x2CC62C.
+| where | what it asks | |
+|---|---|---|
+| the buttons and the stick (0x2C50B8) | for 0.04 seconds after L is let go she stands still on the ground, and that push down is used up | done |
+| counting pushes down (from 0x2C5568) | none count while she aims freely or is locked on | done |
+| crouching and the ball (0x2C984C) | only in the usual state; else that push is used up. In the air, with the ball's button: whether she aims down | done, the ball isn't ported |
+| standing up (0x2C6C1C) | not in the free aim, and by the stick alone only in the usual state | done |
+| turning round (0x2C571C) | "relaxanalogwideturn" in the free aim or locked on | done; the gun isn't told (0x2AC8B8) |
+| "relax" or "run" (0x2C89AC) | L held keeps "run" from being forced, unless the action says "WhileAimPressed" | done |
+| a jump (0x2CB7B0) | in the free aim straight up, with "fallanalog"; the gun's +0xB0 at 2 with +0xDA keeps her from a spin | done |
+| a jump begins (0x2CC388) | in the free aim a sound; the lock ends (0x2A1370), the gun is told (0x2AB1A0) | sounds, lock and guns aren't ported |
+| landing (0x2CC62C) | in the free aim sounds and dust; the gun is told (0x2AD274) | the same |
+| her step (0x2C6478) | with the gun's +0xC8 set, "Set Action If Charging" names an action | done |
+| what she touches (0x2C9384, 0x2CAD70) | whether the gun's state lets her go through a creature | creatures aren't ported |
+| the camera (0x3366C0 to 0x336750) | in the free aim or locked on it looks 150 to the side and as high as the region allows, by the angle | done |
 
 Also left out: that the aim hears the gun (0x2AA634), what 0x5A7724 does at its end for the Grapple Beam as the gun in use, and a number of the game's (+0x124) that isn't known; while it is above 0 she aims ahead with the stick to the side.
 
@@ -218,9 +229,9 @@ While L is held (state 2, `begin_free`, `step_free`, `end_free` and `turn_to` in
 - **Leaving** (0x29F244): "fall", "hangaimend", "crouchshot" or "relaxshot", or a turn round when she points behind her. After "hangaimend" and a turn she keeps her angles. When she lets go in the air pointing up past
   straight up, on the side she has turned from, "fallanaloginvert" (0x70F3AC) is asked for first.
 - **The tag "Crazy"** (0x70F390) is read in one place, 0x5A756C: the lock's end in 0x5A72A8, which is left out.
-- **"relaxshot" goes on until message 0xB6**, on which 0x2C86B4 plays "relaxshotend". That isn't ported, so she keeps the gun up until she does something else. Who sends the message isn't known: no instruction loads the number as a constant.
-
-Still to come: that her movement and the camera ask the aim itself. Until then a turn round is told by a parameter that she aims (`start_turn`).
+- **She lowers the gun by herself.** In the player's own file "relaxshot" and "crouchshot" have an event of kind 182 on their last frame, 35. It reaches her movement through the callbacks part (0x357CA8), and the start of "relaxshotend" or "crouchshotend"
+  is its answer (0x2C86B4), unless the gun's +0xC8 is set.
+- **L first, then the stick:** a push up that comes before L makes her stand up from crouching, as in the original.
 
 ### What the ball needs
 
@@ -371,7 +382,7 @@ After these: hanging and the grapple, water, being hit, the ball
   crouches to a little higher than she stands. With and without the Morph Ball's item.
 - `samus_crouches_in_first_level`: the same with her own files in that level, where no low ceiling is reached and no shot plays.
 - `samus_aims`: she has an aim and a gun. The stick at the borders between the directions, just beside them, all the way out or not; the free aim's stick and button; actions with an animation for most directions, each another file, and the tags
-  that the aim asks for; a gun that fires, or is of the second kind; the events of kind 3 (without its "Time") and 179. After each step all that the aim holds and the animation that each half of her took are compared. Jumping, then crouching. The original's own 0x2A2010 asks for the state. Replaced on its side: the laser (0x29F608), where an action's animation is kept (0x2184F0), and her aim and gun while her movement steps (0x2C6478).
+  that the aim asks for; a gun that fires, or is of the second kind; the events of kind 3 (without its "Time") and 179. After each step all that the aim holds and the animation that each half of her took are compared. Jumping, then crouching. The original's own 0x2A2010 asks for the state. Replaced on its side: the laser (0x29F608), where an action's animation is kept (0x2184F0), the sounds of a jump and a landing (0x593378) and the chance that chooses one (0x103580), and what the gun and the lock are told (0x2AC8B8, 0x2AB1A0, 0x2AD274, 0x2A1370). Her movement asks the real aim and gun.
 - `samus_aims_in_first_level`: the same with her own files, without the gun's fields. There "front" and "Default" often name one file; the original keeps an object for each, and passes over from one to the other.
 - `samus_aims_freely`: the same with L held for long stretches and drawn free sticks, standing, crouching, hanging and in the air, and leaving each. Also replaced there: her model brought up to date at once (0x1D42CC). Never come to: the lock's part of 0x5A72A8, what 0x5A7CE8 aims at by itself,
   and the instructions of 0x2A1C5C, 0x5A7B7C and 0x29F244 for them.

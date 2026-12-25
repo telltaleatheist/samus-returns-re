@@ -8219,7 +8219,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002C7580	1176	604	fields	739	samus	high	class 00791CE4: fields	src/game/world/samus_movement.cpp	registrations	
 002C7A18	316	16		739	samus	high	file 739: between 002C7580 and 002C7B54	src/game/world/samus_movement.cpp CSamusMovement::ask_to_go	samus_walks samus_walks_in_first_level	
 002C7B54	1756	68		739	samus	high	file 739: reads its variable 00791D04			
-002C8230	252	16		739	samus	high	file 739: between 002C7B54 and 002C832C			
+002C8230	252	16		739	samus	high	file 739: between 002C7B54 and 002C832C	src/game/world/samus_movement.cpp CSamusMovement::end_spin_by_gun	samus_aims samus_aims_freely	
 002C832C	104	4		739	samus	high	class 00791CE4: accessor			
 002C8394	68			739	samus	high	file 739: between 002C832C and 002C83D8			
 002C83D8	64			739	samus	high	class 00791CE4: vtable			

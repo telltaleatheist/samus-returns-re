@@ -153,6 +153,7 @@ class Original(moves.Original):
         game = guest.allocate(0x1900)
         uc.mem_write(game, bytes(0x1900))
         guest.put(finds.THE_GAME, game)
+        self.game = game
         guest.put(game + 0x318, self.at)
         put_floats(game + 0x1860, 1)                              # the game has gone on for a while: her aim (+0x178) was long ago
         for collider in self.colliders if not in_use else ():

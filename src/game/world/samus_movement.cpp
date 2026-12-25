@@ -10,6 +10,7 @@
 #include "game/collision/edges.h"
 #include "game/collision/find_contact.h"
 #include "game/engine/game_clock.h"
+#include "game/engine/game_object.h"
 #include "game/graphics/animation_tree.h"
 #include "game/reflection/declare.h"
 #include "game/world/action_tags.h"
@@ -17,6 +18,8 @@
 #include "game/world/animation_component.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
+#include "game/world/aim_component.h"
+#include "game/world/gun_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/inventory_component.h"
 
@@ -119,6 +122,7 @@ void CSamusMovement::start() {
 void CSamusMovement::take_step(float delta) {
     CPlayerMovement::take_step(delta);
     if (!g_level_shapes) return;
+    act_while_charging();
     farthest = canonical(entity->mC0 / g_clock->m_delta);
     if (!action_has(*entity, "Spin Jump")) space_jumps = 0;
     if (push_seconds < pushes_within) {
@@ -134,6 +138,7 @@ void CSamusMovement::take_step(float delta) {
     turn_round();
     relax_or_run();
     look_for_wall(delta);
+    end_spin_by_gun(delta);
     crouch_or_ball();
     const bool slipped = slip_off();
 
@@ -191,8 +196,51 @@ void CSamusMovement::input_begins() {
     kept_side = kept_side_seconds = 0;
 }
 
-// Left out: climbing into a gap as a ball (0x002C7B54), a jump off a creature that forbids it (0x005AB214), the other button in a spin (+0x2C2), the other
-// stick, and that she stands still for a moment while she aims (her aim's +0x178).
+const CAimComponent* CSamusMovement::aim() const { return dynamic_cast<const CAimComponent*>(entity->way(Way::kAim)); }
+const CGunComponent* CSamusMovement::gun() const { return dynamic_cast<const CGunComponent*>(entity->way(Way::kGun)); }
+
+AimState CSamusMovement::aim_state() const {
+    const CAimComponent* const its = aim();
+    return its ? its->m_state : AimState::kUsual;    // FIX (A): the original reads through null
+}
+
+bool CSamusMovement::aims_freely_or_locked() const { return aim_state() == AimState::kFree || aim_state() == AimState::kLocked; }
+
+void CSamusMovement::lower_gun() {
+    static const StringId kCrouched("crouchshotend"), kStanding("relaxshotend");
+    CAnimationComponent* const its = animation_of(*entity);
+    if (const CGunComponent* const hers = gun(); !its || (hers && hers->mC8)) return;
+    its->play(action_has(*entity, "Crouch") ? kCrouched : kStanding);
+}
+
+void CSamusMovement::act_while_charging() {
+    static const StringId kCharging("Set Action If Charging");
+    static const uint32_t kSeconds = name_hash("BlendTime");
+    CAnimationComponent* const its = animation_of(*entity);
+    const CGunComponent* const hers = gun();
+    NamedValues* const says = its && hers && hers->mC8 ? its->tag(kCharging) : nullptr;
+    StringId name;
+    if (!says || !names_action(*says, &name) || name.empty()) return;
+    float seconds = -1;
+    says->get(kSeconds, &seconds);
+    its->play(name, seconds, kOnlyAfter);
+}
+
+void CSamusMovement::end_spin_by_gun(float delta) {
+    static const StringId kFall("fall");
+    const CGunComponent* const hers = gun();
+    if (!hers || !hers->mC8 || hers->mB0 != 2 || !action_has(*entity, "Spin Jump")) {   // FIX (A): the original reads through null without a gun
+        spin_held_seconds = 0;
+        return;
+    }
+    spin_held_seconds = canonical(spin_held_seconds + delta);
+    if (!(spin_held_seconds > spin_abort)) return;
+    animation_of(*entity)->play(kFall, -1.0f, kOnlyAfter);
+    speed = {0, 0, 0};
+}
+
+// Left out: climbing into a gap as a ball (0x002C7B54), a jump off a creature that forbids it (0x005AB214), the other button in a spin (+0x2C2) and the
+// other stick.
 void CSamusMovement::ask_by_input() {
     constexpr float kLeast = 0x1.0624dep-10f;        // 0.001
     constexpr int32_t kToRun = 0x3EC3EF15;           // on the ground, the sine of 22.5 degrees: steeper than that she only looks there
@@ -202,7 +250,11 @@ void CSamusMovement::ask_by_input() {
     const Vector3 to{!to_side ? 0.0f : now.x > 0 ? 1.0f : -1.0f, 0, 0};
     const float across = std::abs(now.x);
     float much = to_side && now.length == 1.0f && (in_air ? across > 0 : whole(across) > kToRun) ? 1.0f : 0.0f;
-    if (std::bit_cast<uint32_t>(now.y) > kDownwards && action_has(*entity, "Crouch")) much = 0;
+    if (std::bit_cast<uint32_t>(now.y) > kDownwards && action_has(*entity, "Crouch")) {
+        much = 0;
+    } else if (const CAimComponent* const its = aim(); !in_air && its && canonical(its->m_let_go_at + 0x1.47ae14p-5f) > g_game->m_game_time) {   // 0.04 seconds
+        much = 0, down_is_used = true;
+    }
     m_stick_x = now.x, m_stick_y = now.y;
     if (hears_nothing || (m_heard && m_heard->is_input_ignored())) m_hears.m_messages.clear();
     bool pressed = false;
@@ -218,8 +270,9 @@ void CSamusMovement::ask_by_input() {
     count_pushes_down(now);
 }
 
-// Left out: none while she aims freely or is locked on a creature (her aim's state 2 or 3).
 void CSamusMovement::count_pushes_down(const StickNow& now) {
+    const auto none = [this] { stick_let_go = false, pushes_down = 0, push_seconds = pushes_within; };
+    if (aims_freely_or_locked()) return none();
     if (!stick_let_go) {
         stick_let_go = whole(now.length) <= whole(0.5f);
         if (stick_let_go) return;
@@ -230,13 +283,10 @@ void CSamusMovement::count_pushes_down(const StickNow& now) {
         return;
     }
     if (pushes_down != 1 || whole(now.y) <= 0x3F3504F3 || !near(now.length, 1.0f, 0x1.0624dep-10f)) return;
-    stick_let_go = false;                            // a push up between them
-    pushes_down = 0;
-    push_seconds = pushes_within;
+    none();                                          // a push up between them
 }
 
-// Left out: the ball, for which she needs the item; and in the air, the button for it. Taken for granted: that there is a ball to change to (0x005A46E4),
-// and that her aim is in its usual state, 1, without which she doesn't crouch.
+// Left out: the ball, for which she needs the item; and in the air, the button for it. Taken for granted: that there is a ball to change to (0x005A46E4).
 void CSamusMovement::crouch_or_ball() {
     static const StringId kCrouch("relax2crouch"), kShooting("relax2crouchshot"), kBall("ITEM_MORPH_BALL");
     const bool asked = asks_for_ball;
@@ -248,9 +298,10 @@ void CSamusMovement::crouch_or_ball() {
         down_is_used = true;
         return;
     }
-    const auto to_ball = [this] {
-        const auto* const items = dynamic_cast<const CInventoryComponent*>(entity->way(Way::kInventory));
-        if (items && whole(items->amount(kBall)) >= whole(1.0f)) log_once("Samus would turn into the Morph Ball here, which isn't ported: she stays as she is");
+    const auto* const items = dynamic_cast<const CInventoryComponent*>(entity->way(Way::kInventory));
+    const bool has_ball = items && whole(items->amount(kBall)) >= whole(1.0f);
+    const auto to_ball = [has_ball] {
+        if (has_ball) log_once("Samus would turn into the Morph Ball here, which isn't ported: she stays as she is");
     };
     const bool may_be_ball = !action_has(*entity, "Ignore Morphball");
     if (in_air || action_has(*entity, "Hang")) {
@@ -260,10 +311,16 @@ void CSamusMovement::crouch_or_ball() {
     if (asked && may_be_ball) return to_ball();
     if (std::bit_cast<uint32_t>(m_stick_y) <= 0xBF6C835E || crt::gt_or_nan(how_much, 0)) return;   // the cosine of 22.5 degrees
     if (action_has(*entity, "Crouch") && may_be_ball) {
-        if (!pushed_to_crouch) to_ball();            // pushed down once more
+        if (pushed_to_crouch) return;
+        if (has_ball && aim_state() != AimState::kUsual) pushed_to_crouch = true;
+        else to_ball();                              // pushed down once more
         return;
     }
     if (down_is_used) return;
+    if (aim_state() != AimState::kUsual) {
+        down_is_used = true;
+        return;
+    }
     if (its->m_tree->plays("shot", false)) its->play(kShooting, -1.0f, kOnlyAfter);
     else its->play(kCrouch);
     pushed_to_crouch = true;
@@ -274,10 +331,14 @@ bool CSamusMovement::stands_up_by_stick() const {
     return !in_air && !action_has(*entity, "Hang") && stands_up && standing_up_seconds < aim_up_delay;
 }
 
-// There is no test for room above her. Left out: she doesn't by the stick alone while her aim is in another state than 1.
+// There is no test for room above her.
 void CSamusMovement::stand_up() {
     static const StringId kRun("run"), kStart("runinit"), kUp("crouch2relax"), kShooting("crouch2relaxshot");
     CAnimationComponent& its = *animation_of(*entity);
+    if (aim_state() == AimState::kFree) {
+        up_is_used = true;
+        return;
+    }
     if (how_much > 0) {
         if (action_has(*entity, "Turn End")) {
             const float turned = entity->place.angles().y;
@@ -288,6 +349,10 @@ void CSamusMovement::stand_up() {
         return;
     }
     if (!(m_stick_y > 0) || up_is_used) return;
+    if (aim_state() != AimState::kUsual) {
+        up_is_used = true;
+        return;
+    }
     stands_up = true;
     its.play(its.m_tree->plays("shot", false) ? kShooting : kUp, -1.0f, kOnlyAfter);
 }
@@ -297,14 +362,22 @@ bool CSamusMovement::has(const StringId& item) const {
     return items && items->whole_amount(item) != 0;   // FIX (A): the original reads through null
 }
 
-// Left out: the Grapple Beam's jump, her states' (+0x754), what is seen and heard at a wall with oil (+0x3C4), her gun, which may keep her from a
-// spin (its +0xB0, +0xDA), slow motion's factors, and the Screw Attack's sounds.
+// Left out: the Grapple Beam's jump, her states' (+0x754), what is seen and heard at a wall with oil (+0x3C4), slow motion's factors, and the
+// Screw Attack's sounds.
 void CSamusMovement::jump() {
-    static const StringId kBoots("ITEM_HIGH_JUMP_BOOTS"), kSpaceJump("ITEM_SPACE_JUMP"), kJump("jumpinit"), kSpin("spinjumpinit");
+    static const StringId kBoots("ITEM_HIGH_JUMP_BOOTS"), kSpaceJump("ITEM_SPACE_JUMP"), kJump("jumpinit"), kSpin("spinjumpinit"), kFree("fallanalog");
     CAnimationComponent* const its = animation_of(*entity);
     if (!its || !its->m_tree) return;                // FIX (A): the original reads through null
     const float up = has(kBoots) ? high_jump_y : jump_y;
-    const bool spins = action_has(*entity, "Spin Jump"), may_spin = !spins && !action_has(*entity, "Ignore SpinJump");
+    if (aim_state() == AimState::kFree) {            // straight up, and she goes on aiming
+        if (in_air && crt::gt_or_nan(seconds_in_air, late_jump)) return;
+        its->play(kFree, -1.0f, action_has(*entity, "Analog Aim") ? kKeepsSeconds : 0);
+        speed.x = 0, speed.y = up;
+        return jump_began();
+    }
+    const CGunComponent* const hers = gun();
+    const bool gun_forbids = hers && hers->mB0 == 2 && hers->mDA;   // FIX (A): the original reads through null
+    const bool spins = action_has(*entity, "Spin Jump"), may_spin = !spins && !gun_forbids && !action_has(*entity, "Ignore SpinJump");
     if (in_air && !action_has(*entity, "Climbing") && seconds_in_air > late_jump) {
         if (spins && has(kSpaceJump)) {
             const bool now = !(since_spin < space_jump_delay) && !(speed.y > 0);
@@ -382,7 +455,7 @@ void CSamusMovement::look_for_wall(float delta) {
     else if (upright >= 2) at_wall = true, at_wall_seconds = canonical(at_wall_seconds + delta), at_wall_angles = angles;
 }
 
-// Left out: her aim and gun are told, and the sound.
+// Left out: the lock ends (0x002A1370), her gun is told (0x002AB1A0), and the sound.
 void CSamusMovement::jump_began() {
     if (!in_air) in_air = true, air_changed();
     jumps_off_wall = turned_by_wall = false;
@@ -474,30 +547,35 @@ void CSamusMovement::turn_round() {
     start_turn(forced);
 }
 
-// Left out: that it asks her aim itself (its state 2 or 3), and that her gun is told (0x002AC8B8).
-bool CSamusMovement::start_turn(bool forced, bool aims) {
+// Left out: her gun is told (0x002AC8B8).
+bool CSamusMovement::start_turn(bool forced) {
     static const StringId kTweak("Tweak Turn Action"), kCrouched("crouchturn"), kTurn("relaxturn"), kAimsTurn("relaxanalogwideturn");
     CAnimationComponent& its = *animation_of(*entity);
     if (NamedValues* const says = its.tag(kTweak)) {
         StringId name;
         if (!names_action(*says, &name) || name.empty() || !its.play(name, -1.0f, forced ? kOnlyAfter : 0)) return false;
     } else if (const bool crouches = action_has(*entity, "Crouch"); crouches || !in_air) {
-        if (!its.play(crouches ? kCrouched : aims ? kAimsTurn : kTurn, -1.0f, forced ? kAgain : 0)) return false;
+        if (!its.play(crouches ? kCrouched : aims_freely_or_locked() ? kAimsTurn : kTurn, -1.0f, forced ? kAgain : 0)) return false;
     }
     m_turns_back = false;
     return true;
 }
 
-// Left out: her aim, which may keep "run" from being forced (its +0x17C), and which she may hold to one side while she goes to the other (+0x2DC).
+// Left out: a side that an action holds her to while she goes to the other (+0x2DC).
 void CSamusMovement::relax_or_run() {
     static const StringId kForced("Force Default Action"), kToRelax("To Relax"), kRunning("run");
-    static const uint32_t kRelax = name_hash("relax"), kRun = name_hash("run"), kMaintain = name_hash("Maintain Frame");
+    static const uint32_t kRelax = name_hash("relax"), kRun = name_hash("run"), kMaintain = name_hash("Maintain Frame"), kWhileAims = name_hash("WhileAimPressed");
     CAnimationComponent* const its = animation_of(*entity);
     if (!its || !its->m_tree || in_air || action_has(*entity, "Analog Aim")) return;   // FIX (A): the original reads through null
     const bool runs = how_much != 0;
     bool forced = false;
     CAnimatedNode* from = nullptr;
-    if (const ActionCall::Span* const span = its->m_tree->tag(kForced, &from); span && span->arguments) span->arguments->get(runs ? kRun : kRelax, &forced);
+    if (const ActionCall::Span* const span = its->m_tree->tag(kForced, &from); span && span->arguments) {
+        span->arguments->get(runs ? kRun : kRelax, &forced);
+        bool while_aims = false;                     // else L held keeps her from running at once
+        if (runs) span->arguments->get(kWhileAims, &while_aims);
+        if (const CAimComponent* const hers = aim(); runs && !while_aims && hers && hers->m_holds) forced = false;
+    }
     const auto turns_first = [this] {
         if (!m_turns_back) return false;
         const bool started = start_turn(true);

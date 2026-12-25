@@ -355,7 +355,7 @@ void CAimComponent::end_free(AimState next) {
     bool keeps_angles = false;
     if (samus->in_air) its->play(kFall, -1, kOnlyAfter);
     else if (action_has(*entity, "Hang")) keeps_angles = its->play(kHangEnd, -1, kOnlyAfter);
-    else if (turns) keeps_angles = samus->start_turn(true, true);
+    else if (turns) keeps_angles = samus->start_turn(true);
     else its->play(action_has(*entity, "Crouch") ? kCrouchEnd : kRelaxEnd, -1, kOnlyAfter);
     if (keeps_angles) return entity->face(entity->place.angles());
     entity->face({0, samus->look.x > 0 ? kQuarter : -kQuarter, 0});

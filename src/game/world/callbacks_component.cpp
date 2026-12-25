@@ -11,6 +11,7 @@
 #include "game/world/aim_component.h"
 #include "game/world/entity.h"
 #include "game/world/model_component.h"
+#include "game/world/samus_movement.h"
 
 namespace msr::game {
 
@@ -123,6 +124,9 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
             return;
         case 3: case 111: case 179:   // 0x00359EBC
             if (auto* const aim = dynamic_cast<CAimComponent*>(entity->way(Way::kAim))) aim->happened(kind, arguments);
+            return;
+        case 182:   // 0x00357CA8. Left out: the other kinds that her movement hears
+            if (auto* const samus = dynamic_cast<CSamusMovement*>(entity->way(Way::kMovement))) samus->lower_gun();
             return;
         // Nothing in the original either.
         case 26: case 36: case 39: case 41: case 46: case 52: case 53: case 63: case 65: case 75: case 97: case 102: case 103: case 104: case 105:

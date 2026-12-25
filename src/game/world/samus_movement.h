@@ -8,6 +8,10 @@
 
 namespace msr::game {
 
+class CAimComponent;
+class CGunComponent;
+enum class AimState : uint8_t;
+
 // vtable 0x006CDC74. Left out by name in docs/movement.md: the stick and buttons, what actions decide, hanging, creatures, sounds.
 class CSamusMovement : public CPlayerMovement {
  public:
@@ -80,7 +84,7 @@ class CSamusMovement : public CPlayerMovement {
     bool turned_by_wall = false;                     // +0x2E9, and turned: she keeps her angles, whatever way she looks
     float falling_seconds = 0;                       // +0x2EC
     float not_rising_seconds = 0;                    // +0x2F0
-    // +0x2F4 not kept, 4 bytes: a spin's end by aiming
+    float spin_held_seconds = 0;                     // +0x2F4, a spin with her gun's +0xC8 set
     float kept_side = 0;                             // +0x2F8, where a steep wall is that she touched in the air: the stick doesn't push her there
     float kept_side_seconds = 0;                     // +0x2FC, that are left of it
     float relaxed_seconds = 0;                       // +0x300, no way was asked for
@@ -112,10 +116,17 @@ class CSamusMovement : public CPlayerMovement {
     bool asks_for_ball = false;                      // +0xBB8, by the second
     // +0xBBC not kept, 40 bytes: since she was the ball, and what is below
 
-    // aims: freely, or locked on a creature. False when no action starts for it. @ 0x002C571C
-    bool start_turn(bool forced, bool aims = false);
+    // False when no action starts for it. @ 0x002C571C
+    bool start_turn(bool forced);
+    void lower_gun();                                                // an action's event 182. A part of 0x002C86B4
 
  private:
+    const CAimComponent* aim() const;
+    const CGunComponent* gun() const;
+    AimState aim_state() const;
+    bool aims_freely_or_locked() const;
+    void act_while_charging();                                       // inline in 0x002C6478
+    void end_spin_by_gun(float delta);                               // @ 0x002C8230
     void ask_by_input();                                             // @ 0x002C50B8
     bool has(const StringId& item) const;                            // of her inventory, 0x00186F58
     void count_pushes_down(const StickNow& now);                     // the end of 0x002C50B8, from 0x002C5568

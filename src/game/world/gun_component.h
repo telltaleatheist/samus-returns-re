@@ -34,8 +34,10 @@ class CGunComponent : public CComponent {
     bool mA6 = false;                                // +0xA6, the animations are those of a shot's recoil
     float mA8 = 0;                                   // +0xA8, the same while it is above 0
     bool mAC = false;                                // +0xAC, the free aim's animation comes at once, without passing over
+    int32_t mB0 = 0;                                 // +0xB0, 2 with +0xC8 ends a spin, and with +0xDA keeps her from one
     bool mC8 = false;                                // +0xC8, with the stick pushed ahead she always aims ahead
-    // +0xCC not kept, 120 bytes: nothing ported reads it
+    bool mDA = false;                                // +0xDA
+    // +0xDC not kept, 104 bytes: nothing ported reads it
 };
 
 // vtable 0x006D28C0

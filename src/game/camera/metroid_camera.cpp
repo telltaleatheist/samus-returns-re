@@ -135,7 +135,12 @@ void CMetroidCameraCtrl::look_for() {
             const bool spins = samus && action_has(*player, "Spin Jump"), hangs = samus && action_has(*player, "Hang");
             const bool in_air = samus && samus->in_air;          // FIX (A): the original reads through null without one. docs/fixes.md
             const float across = movement ? canonical(movement->real_speed.x * kShare) : 0.0f, up = movement ? canonical(movement->real_speed.y * kShare) : 0.0f;
-            if (player->part(kAim)) {
+            const auto* const hers = dynamic_cast<const CAimComponent*>(player->part(kAim));
+            if (hers && (hers->m_state == AimState::kFree || hers->m_state == AimState::kLocked) && action_has(*player, "Analog Aim")) {   // from 0x003366C0
+                const float angle = hers->m_free_angle;
+                m_wants_ahead.x = canonical(crt::f32_cos(angle) * (crt::lt_or_nan(player->place.angles().y, 0) ? -150.0f : 150.0f));
+                m_wants_ahead.lift = canonical(crt::f32_sin(angle) * m_lift_room);
+            } else if (player->part(kAim)) {
                 // Where she faces or where she goes: the farther of the two, if both are on one side.
                 const float goes = canonical((across <= -1.0f ? -1.0f : across < 1.0f ? across : 1.0f) * 450.0f);
                 const float ahead = ahead_of(*player, player->place.angles().y, hangs);
