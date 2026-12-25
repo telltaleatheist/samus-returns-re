@@ -151,8 +151,8 @@ def do(what, *given):
             uc.mem_write(at, bytes([value]))
     elif what == "movement_on":
         uc.mem_write(movement + 0x18, bytes(given))
-    elif what in ("turned_on", "turned_off", "hear_nothing"):
-        call({"turned_on": 0x2D989C, "turned_off": 0x2D7630, "hear_nothing": 0x2D7FC8}[what], part)
+    elif what in ("turned_on", "turned_off", "hear_nothing", "plays", "level"):
+        call({"plays": 0x1A6804, "level": 0x17F580, "turned_on": 0x2D989C, "turned_off": 0x2D7630, "hear_nothing": 0x2D7FC8}[what], part)
     elif what == "hear_again":
         uc.mem_write(FADE + 0xE4, bytes(given))
         call(0x2D8144, part)
@@ -231,7 +231,7 @@ def drawn(rng):
     seconds = lambda: bits(rng.choice((0.0, 0.02, 0.05, 0.3, -1.0, math.nan)))
     flag = lambda: rng.randrange(2)
     for i in range(90):
-        kind = rng.choice(("steps",) * 14 + ("turned_on", "turned_off", "hear_nothing", "hear_again", "IgnoreInput", "IgnoreInputFor", "IgnoreInputFor", "ignore_for",
+        kind = rng.choice(("steps",) * 14 + ("turned_on", "turned_off", "plays", "level", "hear_nothing", "hear_again", "IgnoreInput", "IgnoreInputFor", "IgnoreInputFor", "ignore_for",
                                             "ignore_for", "ignore", "ignore_nothing", "add", "add", "add", "remove", "tag", "in_play", "movement_on", "take_out"))
         yield ("movement",)
         if kind == "steps":

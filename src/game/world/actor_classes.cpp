@@ -26,6 +26,17 @@ CCharClass* ActorClasses::use(const StringId& name, const char* path) {
     return found;
 }
 
+void ActorClasses::let_go(CCharClass& of) {
+    if (--of.users > 0) return;
+    classes_.remove(of.name);
+    for (const StringId& needed : of.needs) let_go(needed);   // of its end, 0x0024932C
+    delete &of;
+}
+
+void ActorClasses::let_go(const StringId& name) {
+    if (CCharClass* const of = find(name)) let_go(*of);
+}
+
 CCharClass* ActorClasses::load(const StringId& name, const char* path) {
     file::FilePtr file;
     if (!devices_.open_file(path && *path ? path : path_of(name.c_str()), &file)) return nullptr;

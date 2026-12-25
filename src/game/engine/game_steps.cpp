@@ -8,6 +8,7 @@
 #include "game/menus/menu_manager.h"
 #include "game/text/texts.h"
 #include "game/world/entity_lists.h"
+#include "game/world/level_loading_steps.h"
 
 namespace msr::game {
 
@@ -23,8 +24,7 @@ void read_language_texts() {
 void read_item_drops() {}
 void load_item_drop_models() {}
 void give_renderer_its_callbacks() {}
-void load_player_pack() {}
-void unload_all(unsigned) {}
+void unload_all(unsigned) { unload_players(); }
 void end_cutscenes() {}
 void end_item_drops() {}
 void close_menus() {}

@@ -102,12 +102,16 @@ std::unique_ptr<CComponent> make_component(const StringId& component) {
     return std::unique_ptr<CComponent>(static_cast<CComponent*>(made.release()));
 }
 
+void CEntity::close_ways(const CComponent& of) {
+    for (CComponent*& way : ways)
+        if (way == &of) way = nullptr;
+}
+
 CEntity::~CEntity() {
     m_link.let_go();
     while (!parts.empty()) {
         CComponent* const first = parts[0];
-        for (CComponent*& way : ways)                    // @ 0x0020A184
-            if (way == first) way = nullptr;
+        close_ways(*first);
         parts.remove_at(0);
         delete first;
     }
@@ -140,6 +144,16 @@ void CEntity::find_ways(CComponent& added) {
     for (size_t i = 0; i < ways.size(); ++i)
         if (const WayRow& row = way_row(i); row.part == added.settings->name)
             ways[i] = is_of(added, row.component) ? &added : nullptr;
+}
+
+std::unique_ptr<CComponent> CEntity::take_out(CComponent& part) {
+    CComponent** const at = parts.find(&part);
+    if (at == parts.end()) return nullptr;
+    part.entity = nullptr;
+    *at = parts[parts.size() - 1];
+    parts.resize(parts.size() - 1);
+    close_ways(part);
+    return std::unique_ptr<CComponent>(&part);
 }
 
 void CEntity::sort_parts() {
@@ -270,6 +284,14 @@ void CEntity::call(FunctionCall& given) {
     }
     CComponent* const named = part(given.part);
     if (named && !call_function(*named, given.function, given.arguments)) named->call(given);
+}
+
+void CEntity::make_kept_calls() {
+    if (mE4 == 0 && actor_class)
+        for (const auto& settings : actor_class->parts)
+            for (PartCall& told : settings->calls)
+                if (told.skipped) told.call.arguments.move_to(told.start), call(told.call);
+    ++mE4;
 }
 
 CEntity* make_entity(EntityLists& lists, const char* name, CCharClass* of, uint8_t flags) {

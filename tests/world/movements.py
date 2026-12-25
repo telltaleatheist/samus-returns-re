@@ -199,6 +199,8 @@ class Original(moves.Original):
             guest.call({"p": 0x1D73E0, "f": 0x1D7200, "v": 0x203F04}[what], self.moving if what == "v" else self.entity, self.vector, 0)
         elif what == "s":
             self.its(0xCC, 1)
+        elif what == "k":              # as new, set back, or in another level
+            self.its((0x34, 0x4C, 0x50)[a], 0)
         elif what == "x":
             self.its(0x48, 0)
         elif what == "w":
@@ -408,7 +410,7 @@ def a_while(both, rng, steps, speed):
         elif what < 0.12:
             both.do("f", more=floats(0, rng.choice((-1, 1, 0)) * math.pi / 2, 0))
         elif what < 0.14:
-            both.do("s")
+            both.do(*rng.choice(("s", ("k", 0), ("k", 1), ("k", 2))))
         elif what < 0.16:
             both.do("o", 0)
             both.do("o", 1)
@@ -439,6 +441,7 @@ def drawn(rng):
                   interval=rng.choice((0, 0.1, -1)), scale=rng.choice((1, 1, 1.25, 0.8)), greatest=rng.uniform(0, 900))
         start(both, rng, (rng.uniform(-900, 900), rng.uniform(100, 900), 0), rng.choice((-1, 1, 0)))
         a_while(both, rng, 60, (rng.uniform(-900, 900), 0, 0))
+        both.do("k", 0)                         # whatever it does by then, on the ground or in the air
     crushed()
     odd(rng)
     called(rng)

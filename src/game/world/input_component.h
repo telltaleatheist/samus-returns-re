@@ -31,6 +31,8 @@ class CInputComponent : public PlayerStick {
     ~CInputComponent() override;                                     // @ 0x002D9C88
 
     void step(float delta) override;                                 // @ 0x002D911C
+    void begins_to_play(CEntity*) override { forget_all(); }         // @ 0x001A6804
+    void level_changed() override;                                   // off and on again. @ 0x0017F580
     void turned_on() override;                                       // @ 0x002D989C
     void turned_off() override;                                      // @ 0x002D7630
     void hear_nothing();                                             // vtable +0x60. @ 0x002D7FC8

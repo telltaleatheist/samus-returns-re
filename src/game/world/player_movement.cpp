@@ -59,6 +59,13 @@ void CPlayerMovement::stop(bool starts_action) {
     if (CAnimationComponent* const its = animation_of(*entity); starts_action && its) its->set_default(StringId("relax"));
 }
 
+void CPlayerMovement::player_is_reset(Blackboard&) { stop(true); }
+
+void CPlayerMovement::level_changed() {
+    enable(true);
+    stop(true);
+}
+
 StickNow CPlayerMovement::stick_now() const {
     if (m_stick_is_forced) return {m_stick.x, m_stick.y, canonical(std::sqrt(m_stick.x * m_stick.x + m_stick.y * m_stick.y))};
     const auto* const its = dynamic_cast<const PlayerStick*>(entity->way(Way::kInput));

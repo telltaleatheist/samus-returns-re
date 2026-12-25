@@ -49,6 +49,18 @@ class OrderedTable {
         last_ = node;
         ++count_;
     }
+    // The one that find() gives.
+    void remove(const K& key) {                              // inline at 0x00184500, 0x00162FC8
+        Node** at = &buckets_.begin()[table_hash(key) % buckets_.size()];
+        while (*at && !((*at)->key == key)) at = &(*at)->next_in_bucket;
+        Node* const node = *at;
+        if (!node) return;
+        *at = node->next_in_bucket;
+        (node->next ? node->next->previous : last_) = node->previous;
+        (node->previous ? node->previous->next : first_) = node->next;
+        delete node;
+        --count_;
+    }
     void clear() {                                           // inline at 0x00114E8C
         for (Node* node = first_; node;) {
             Node* const next = node->next;

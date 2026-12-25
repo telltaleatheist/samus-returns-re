@@ -61,7 +61,7 @@ The game object holds them; ours are `EntityLists`, its `m_entities`, which it o
 | +0x018 | those that take steps, each with the name it had when it was added |
 | +0x034 | who steps the enemies: a list of them at +0x3C, four more at +0x58. They are in the one above too, but their +0xE9 keeps them out of its step |
 | +0x0D4 | those whose actor file says so (its +0xE4): never stepped, but for one step of 0 seconds for the model part when they come |
-| +0x0F0, +0x0F4 | the first and the second player, as handles |
+| +0x0F0, +0x0F4, +0x0F8 | the first, the second and the third player, as handles ([The players](#the-players)) |
 | +0x0FC | the one that plays now, as a handle |
 | +0x194 | those to be deleted (0x18002C) |
 | +0x1D4 | those that leave, as handles |
@@ -82,6 +82,33 @@ A handle is null once its entity is gone (+0x124, 0x1EEBD4): `src/game/base/hand
 
 **Deleted** (0x18002C): it is marked (+0x40) and listed, and stays where it is until the lists are settled. Nobody steps it anymore; the step that it is in goes on.
 
+## The players
+
+Three entities are the player: Samus, the ball, and one that the game calls `samuszero`. `src/game/world/players.h`. All three are made each time a player is made (0x130444):
+
+| | Actor file | Name | |
+|---|---|---|---|
+| first | `samus` | `Samus` | 23 parts. She plays |
+| second | `morphball` | `morphball` | 9 parts. Turned to the right, and off |
+| third | `samuszerolow` | `samuszero` | 5 parts. Off. When it is used: not checked. The one place found shows it in the player's place while the screen fades (0x24FD90), which looks like her death ([game-object.md](game-object.md)) |
+
+Each comes from its own file with the flags 0x2E: listed, told `BeginPlay`, waiting for a group, and out of the store of entities if there is one. 0x62D000 sets that number as the program starts (0x706AF4); in the file it is 0.
+So none is in play before the level has them (0x1D7F6C). Samus and the ball step with the enemies (+0xE9), which keeps them out of the list's step.
+
+**In order:**
+
+1. The difficulty is read from what the game keeps: `SETTINGS`, `Difficulty`. 2 is Fusion Mode, 1 is hard (+0x1859, +0x185B); two bytes next to them force it (+0x185A, +0x185C).
+2. The three before are deleted, and their files let go (0x130668). A file that is gone lets go those that it needs (0x24932C).
+3. The packs: the suits' four for Fusion Mode or for the others (0x143EB8), and one that is there only while the three are made, `samus_discardables` (0x12F7F4). The pack `samus` stays from the program's start.
+4. Samus is made and plays (0x14469C, 0x1E1470), then the ball (0x1449EC) and the third (0x144154).
+5. The scripts are told (`OnNewPlayerCreated`), and the player is set back (0x144938): each part of the one who plays, then of the other of the first two.
+
+**Who plays** (0x1E1470). The parts of the one before are told that it ends. Eleven parts then go over to the next one: `DAMAGE`, `INVENTORY`, `INPUT`, `FACTION`, `CALLBACKS`, `LIFE`, `SPECIALENERGY`, `ABILITY`, `FLEECHSWARMEFFECTS`, `AUDIO`
+and `PHASEDISPLACEMENT` (0x705314). So there is one life and one inventory, whoever plays. Both sort their parts, all of the next one's are prepared again, and each is told that it begins. By default that sets back its order and interval
+(0x2498D0); a movement also stops (0x3445B8).
+
+**When a level is read,** the parts of the one who plays are told (0x156BB8): the input part goes off and on (0x17F580), the movement is turned on and stops (0x2DD950). **When everything is unloaded** (0x10D144) the three and their packs go.
+
 ## The step
 
 0x26DBD4, once per step of the game: in INGAME unless it is paused, and in MAINMENU, but in neither while a cutscene plays (a third caller, 0x26DAA8: not read). An entity takes steps when it isn't to be deleted, and is on and in play, or has a time
@@ -90,7 +117,7 @@ to live (+0xF4 of 0 or more). In this order:
 1. The player. The byte +0x1858 of the game object is 1 meanwhile.
 2. The entity with the camera.
 3. Without a player that is all, but in the main menu.
-4. The list at +0x18, in its order, without the enemies. Nothing leaves out the player or the camera's entity here, so one that is in the list steps twice.
+4. The list at +0x18, in its order, without those that have +0xE9 set: the enemies, and Samus and the ball, who had their step. Nothing leaves out the camera's entity here.
 5. The enemies (0x3D7A0C).
 
 The lists change only between steps: one that a part adds, takes out or deletes in the middle of a step is added or gone when the lists are settled. But a deleted one, one turned off
@@ -188,18 +215,22 @@ never one of those at hand, and code for a ported component can't take it for on
 
 ## `CComponent`'s table
 
-At 0x6CBB28. Ours has those that ported code calls: +0x14 to +0x30, +0x44, +0x48, +0x54 to +0x5C and +0x6C. The others:
+At 0x6CBB28. Ours has those that ported code calls: +0x14 to +0x34, +0x3C to +0x5C and +0x6C. Some of them, and the others:
 
 | | |
 |---|---|
-| +0x34 | takes the order and the interval from the settings again (0x2498D0); +0x3C calls it |
+| +0x34 | takes the order and the interval from the settings again (0x2498D0). `CComponent`'s +0x3C calls it. The animation part's own (0x35173C) also starts its first action again. Only the store of entities asks for that, so ours doesn't have it |
+| +0x3C, +0x40 | its entity begins to be the player (0x2498F0), or no longer is (0x249990) |
+| +0x4C, +0x50 | the player is set back (0x2499A0), or another level is read (0x2499A4) |
 | +0x70 | given what the script's `SetVisible` was (0x5926A0); nothing in `CComponent` itself |
 | +0x60, +0x64 | her input part hears nothing more, or hears again (0x2D7FC8, 0x2D8144); nothing in `CComponent`. 0x1B9C24 calls +0x60 of each part |
-| +0x38, +0x40, +0x4C, +0x50, +0x68, +0x74 | nothing in `CComponent`; what they are for: not checked |
+| +0x38, +0x68, +0x74 | nothing in `CComponent`; what they are for: not checked |
 
 ## Not ported yet
 
-- **Who fills them:** nothing ported says who the player is. The scenario's actors and groups are made of its list ([scenario.md](scenario.md)); nothing turns a group on yet.
+- **Of the players:** where they start; the store of entities; what is kept of the inventory (0x186FB8) and what a Gravity Suit there changes (0x15CB78); a factor that slows the player's time (0x203D18); what the minimap's screen
+  shows of the weapons (0x1F452C); and what the parts that aren't ported do as they begin to play, stop, or are set back. The log names those parts.
+- **The store of entities** (`*0x76F270`, filled by 0x14A814, 0x184CE4): entities of each actor file with +0x114 set, made ahead. None of the player's three files has it. One that comes out of it a second time is set back first (the second half of 0x19B3C4).
 - **Left out of the step:** the kept player's timers (0x254300), the player exchanged for another (0x1E12AC), where the ears are (0x1B2090), entities without an actor file dropped when
   the byte +0x139C asks for it (0x26E0E8), and whether a sleeping entity without a model is in view (0x1BE718, 1,256 bytes): it wakes at once.
 - **Left out of deleting one:** the objects at `*0x76F228` and `*0x76F320` forget it (0x180B24, 0x162928), its sounds stop (0x19B834), and the store at `*0x76F270` keeps some for later instead
@@ -222,6 +253,8 @@ At 0x6CBB28. Ours has those that ported code calls: +0x14 to +0x30, +0x44, +0x48
 - `entity_lists`: entities of drawn files and names, made, added, taken out, renamed, deleted and looked for, and the lists settled now and then. The original's lists are its own.
 - `entity_steps`: a player, a camera, enemies, a scenario with groups, and many steps in all states. In their steps parts have entities added, taken out, deleted, put in and out of the scenario, turned
   on and off, and other parts enabled. Compared are who steps after whom, by how much, and all lists and counts. `entity_steps_real`: the same with the cartridge's actor files.
+- `players`: the three made, with drawn files; let go, made again with other settings; who plays changed, set back, told of a level. Compared are the entities, their parts and marks, what each part is told and in which order, who uses the files, and
+  the packs. `players_real`: the same with the player's own three, and their real colliders. `player_in_play`: the first level loaded with a player: the three are there, in the level, and only Samus steps; unloaded, they are gone.
 - `entities_real`: the same as the first with the cartridge's 400 files, 2,784 parts.
 
 What the single components do, and their own fields, isn't in them.

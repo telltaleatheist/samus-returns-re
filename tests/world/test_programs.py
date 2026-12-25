@@ -17,6 +17,7 @@ program("scenery_real", **SCENERY, arguments=["real"], needs=["MSR_CODE_BIN", "M
 IN_PLAY = dict(target="level_in_play_probe", needs=["MSR_DUMP"])
 program("title_in_play", **IN_PLAY)
 program("level_in_play", **IN_PLAY, arguments=["c10_samus", "s000_surface", "0"])
+program("player_in_play", **IN_PLAY, arguments=["c10_samus", "s000_surface", "player"])
 program("level_stopped", **IN_PLAY, arguments=["c10_samus", "s000_surface", "stopped"])
 
 ACTORS = dict(target="actor_files_probe", script="tests/world/actor_files.py")
@@ -42,6 +43,8 @@ LIST_FILES = [*STEP_FILES, "tests/world/entity_steps.py"]
 program("scenario_list", **LIST, needs=["MSR_CODE_BIN"], files=LIST_FILES)
 program("scenario_list_real", **LIST, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=LIST_FILES)
 program("level_real", target="entities_probe", script="tests/world/level.py", needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*LIST_FILES, "tests/world/scenario_list.py"])
+program("players", target="entities_probe", script="tests/world/players.py", needs=["MSR_CODE_BIN"], files=STEP_FILES + ["tests/world/entity_steps.py"])
+program("players_real", target="entities_probe", script="tests/world/players.py", arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=STEP_FILES + ["tests/world/entity_steps.py", "tools/packs.py"])
 program("entities_real", **ENTITIES, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=ENTITY_FILES)
 
 program("shared_animations", target="shared_animations_probe", script="tests/world/shared_animations.py", needs=["MSR_CODE_BIN"],

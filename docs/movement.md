@@ -31,7 +31,7 @@ the sweep. The ball needs 40 KB more.
 
 - the collider that an action may ask for ("Change Character Collider");
 - Samus's own time while the game is slowed (0x2DD0C0);
-- taking over from another entity's movement (0x3445B8, 0x32A1B0, 0x2DCF78), events (0x344918, 0x2DD5A8), a place corrected by the model's height (0x343E20), and the calls "OriginPos", "OriginAng" and "ConfrontedTo".
+- taking over from another entity's movement (0x32A1B0, 0x2DCF78, 0x2C7140): how long it was in the air, what it touches and whom it holds. It is for the ball, whose movement isn't ported, events (0x344918, 0x2DD5A8), a place corrected by the model's height (0x343E20), and the calls "OriginPos", "OriginAng" and "ConfrontedTo".
 
 **A step** goes through them in this order: what she met and was asked for in the last one is put away and the times count (0x345E24); gravity is added (0x344184); where she would be (`StepFrame`, 0x32A6BC);
 the mover, with 0x32B3FC and 0x32B740 as its listener; the entity is put there; the speed she really had (0x2CA688); on the ground or in the air; the end of a fall (0x32A204). The parts are the base

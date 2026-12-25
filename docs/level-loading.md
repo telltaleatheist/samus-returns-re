@@ -86,7 +86,7 @@ Not followed: the name ending in `.bgph` that 0x130790 also builds. The title's 
 
 **In ours** the actors' file is read into the scenario's list, the shapes and the sub-areas are read, the surroundings' look is kept, and the scripts are loaded and called. The actors
 that no sub-area has get their group, and the only sub-area is entered (section 3). Left
-out and named in the log: the lights' file, the sounds, the names of `.bmsel`, the blocks and their groups, the creatures' paths, the player, the sub-area at a start point and the minimap.
+out and named in the log: the lights' file, the sounds, the names of `.bmsel`, the blocks and their groups, the creatures' paths, the store of entities, the player's start, the sub-area at a start point and the minimap.
 Also left out, without a line in the log: a list at the game object's +0x1384 that 0x130790 empties (0x1313E4); what is in it: not checked.
 
 ### 0x12F9F0, 1,752 bytes: starting it

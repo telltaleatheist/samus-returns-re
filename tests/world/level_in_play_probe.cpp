@@ -1,5 +1,6 @@
 // The game itself, without a window, until a level's actors are in play and have stepped: the title's room as the game asks for it, or, with a level's and a
 // scenario's name, that level without a player, which nothing in the game asks for yet. With a sub-area's number too, that one is entered then;
+// with "player" Samus is asked for too, it says what is made of her, and unloads her;
 // with "stopped" the loading is told to stop before it begins, as a script can, and there is no level.
 // It prints what is in play; what isn't ported is named by the game on stderr. The dump is MSR_DUMP's; saves go into a folder that is made for this.
 #include <algorithm>
@@ -20,6 +21,7 @@
 #include "game/script/report.h"
 #include "game/tunables/balance_file.h"
 #include "game/world/entity_lists.h"
+#include "game/world/level_loading_steps.h"
 #include "game/world/level_shapes.h"
 #include "game/world/scenario.h"
 #include "game/world/sub_areas.h"
@@ -33,7 +35,7 @@ namespace {
 constexpr uint32_t kAsk = 60, kEnter = 200, kLook = 280, kFrames = 400;
 std::string level, scenario;
 int sub_area = -1;
-bool stopped = false, passed = false;
+bool stopped = false, with_player = false, passed = false;
 float then = 0;
 
 struct Counts { unsigned made = 0, in_play = 0, stepped = 0, parts = 0, parts_on_time = 0; };
@@ -55,11 +57,27 @@ Counts count() {
     return is;
 }
 
+// Of the three players: who is there, on, in play, and who plays; how many of the parts do something.
+bool say_players() {
+    const EntityLists& lists = game_entities();
+    int right = 0;
+    for (const EntityHandle* const handle : {&lists.m_first_player, &lists.m_second_player, &lists.m_third_player}) {
+        const CEntity* const one = handle->get();
+        if (!one) return std::printf("a player is missing\n"), false;
+        const bool plays = one == lists.m_player.get(), first = handle == &lists.m_first_player;
+        const auto ported = std::count_if(one->parts.begin(), one->parts.end(), [](const CComponent* part) { return !dynamic_cast<const UnportedComponent*>(part); });
+        std::printf("%s: %u parts, %d of them ported, %s, %s, %s, %u steps\n", one->name.c_str(), one->parts.size(), int(ported), one->on ? "on" : "off",
+                    one->group ? "in the level" : "not in it", plays ? "plays" : "doesn't play", one->steps_taken);
+        right += plays == first && one->on == first && one->group == lists.m_scenario && (one->steps_taken > 0) == first;
+    }
+    return right == 3;
+}
+
 void at_step(uint32_t frame) {
     GameObject& game = *g_game;
     if (!level.empty() && frame == kAsk) {
         game.ask_for_mode(String("INGAME"));
-        game.ask_for_scenario(String(level.c_str()), String(scenario.c_str()), String(""), StringId(), 0, String(""), String(""));
+        game.ask_for_scenario(String(level.c_str()), String(scenario.c_str()), String(with_player ? "StartPoint0" : ""), StringId(with_player ? "samus" : ""), 0, String(""), String(""));
         game.m_skip_recovery_once = true;       // the game would restart first
         game.m1378 = stopped;
     }
@@ -79,6 +97,14 @@ void at_step(uint32_t frame) {
         std::printf("the camera is %s\n", moved ? "moved by a file" : "not moved by a file");
         if (moved) std::printf("  %.2f of %.2f seconds\n", double(mover->m_file_time), double(mover->m_animation->m_seconds));
         passed = stopped ? !game_entities().m_scenario : level.empty() ? is.made == 4 && is.in_play == 4 && is.stepped == 4 && is.parts_on_time && moved : is.in_play > 0;
+        if (with_player) {
+            passed = say_players();
+            unload_players();                   // as the end of the run does
+            const EntityLists& lists = game_entities();
+            const bool gone = !lists.m_first_player.get() && !lists.m_second_player.get() && !lists.m_third_player.get() && !lists.m_player.get();
+            std::printf("unloaded, the players are %s\n", gone ? "gone" : "still there");
+            passed = passed && gone;
+        }
     }
 }
 
@@ -90,7 +116,7 @@ void msr::MadeUpInput::step(uint32_t frame, PcInput&) { at_step(frame); }
 
 int main(int argc, char** argv) {
     if (argc > 2) level = argv[1], scenario = argv[2];
-    if (argc > 3) stopped = std::string(argv[3]) == "stopped", sub_area = stopped ? -1 : std::atoi(argv[3]);
+    if (argc > 3) stopped = std::string(argv[3]) == "stopped", with_player = std::string(argv[3]) == "player", sub_area = stopped || with_player ? -1 : std::atoi(argv[3]);
     const char* const dump = std::getenv("MSR_DUMP");
     std::string why;
     const auto rom = dump ? open_dump_files(dump, &why) : nullptr;

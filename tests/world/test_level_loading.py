@@ -169,7 +169,7 @@ STEPS = {
     0x146058: noted("start_sub_areas"), 0x157940: noted("read_placed_sounds", ("r1", "text")), 0x157910: noted("read_level_actors", ("r1", "text")),
     0x14B6DC: noted("read_level_blocks", ("r1", "text")), 0x14C6A8: quiet, 0x163D3C: noted("remove_husk_in_use"),
     0x157320: noted("read_level_ways", ("r1", "text")), 0x161094: noted("gather_loose_things"), 0x1462D4: noted("turn_loose_actors_on", ("r1", 1)),
-    0x1445DC: noted("remember_level_was_loaded", ("r1", "string")), 0x14A814: noted("drop_unused_actor_classes"),
+    0x1445DC: noted("remember_level_was_loaded", ("r1", "string")), 0x14A814: noted("fill_entity_store"),
     0x1335C0: noted("drop_loading_packs"), 0x1BB540: start_point, 0x1D9E7C: put_player, 0x145920: noted("enter_only_sub_area", ("r2", 0)),
     0x1A0A18: board_text, 0x1DB19C: board_flag, 0x18406C: script, 0x144938: noted("reset_player"), 0x145B90: noted("turn_scenery_on"),
     0x15C8F8: fade_in, 0x156C4C: menu_fade_in, 0x1510D8: noted("let_sound_groups_go_on"), 0x14428C: noted("delete_entities_going"),
@@ -225,7 +225,7 @@ def arrange(calls, case):
 # --- ours ---
 PLAIN = ["stop_level_sounds", "reset_12F4EC", "drop_delayed_calls", "begin_drawing_anew", "settle_15CF18", "make_shared_effects",
          "take_husks_from_board", "forget_kept_player", "tell_player_of_level", "drop_sub_areas", "drop_level_shapes", "start_sub_areas",
-         "remove_husk_in_use", "gather_loose_things", "turn_loose_actors_on", "drop_unused_actor_classes", "enter_only_sub_area", "reset_player",
+         "remove_husk_in_use", "gather_loose_things", "turn_loose_actors_on", "fill_entity_store", "enter_only_sub_area", "reset_player",
          "turn_scenery_on", "let_sound_groups_go_on", "delete_entities_going", "sweep_packs", "hold_level_sounds", "tell_shader_of_fade_in",
          "put_players_in_scenario", "start_baby", "tell_minimap_of_start", "restore_level_things", "set_input_on", "leave_scenario"]
 FILES = ["read_level_names", "read_level_walls", "read_camera_shapes", "read_level_surroundings", "read_placed_sounds", "read_level_actors",

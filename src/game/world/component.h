@@ -9,6 +9,7 @@
 
 namespace msr::game {
 
+class Blackboard;
 class CEntity;
 struct DrawnModel;
 class ScenarioEntities;
@@ -35,8 +36,14 @@ class CComponent : public CTypedObject {
     virtual void set_trigger_params(MemoryStream& given);            // vtable +0x28. @ 0x002499AC
     virtual void pre_begin_play() {}                                 // vtable +0x2C. @ 0x002498C0
     virtual void begin_play() {}                                     // vtable +0x30. @ 0x002499D8
+    virtual void renew();                                            // vtable +0x34, its order and interval are the settings' again. @ 0x002498D0
+    // Its entity is the player from now on, in place of `before`, if there was one; or it no longer is, and `next` is.
+    virtual void begins_to_play(CEntity* /*before*/) { renew(); }    // vtable +0x3C. @ 0x002498F0
+    virtual void stops_playing(CEntity* /*next*/) {}                 // vtable +0x40. @ 0x00249990
     virtual void entered(ScenarioEntities&) {}                       // vtable +0x44, the scenario turned it on. @ 0x0024999C
     virtual void left(ScenarioEntities&) {}                          // vtable +0x48, or off. @ 0x002499A8
+    virtual void player_is_reset(Blackboard& /*kept*/) {}            // vtable +0x4C, by what is kept of the game. @ 0x002499A0
+    virtual void level_changed() {}                                  // vtable +0x50, of the player's: another level is being read. @ 0x002499A4
     virtual void step(float delta) { m20 = delta, m25 = false; }     // vtable +0x54. @ 0x002499C8
     virtual void turned_on() {}                                      // vtable +0x58. @ 0x00249A0C
     virtual void turned_off() {}                                     // vtable +0x5C. @ 0x00249824

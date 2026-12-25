@@ -745,7 +745,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00115D14	472	28			unknown	none	no evidence	src/game/engine/game_modes.cpp	mode_new_CreditsMode_00115D14	
 00115EEC	12	4	returns constant	379	enemies	high	file 379: reads its variable 00783DC8			
 00115EF8	776	12			unknown	none	no evidence	src/game/engine/game_object.cpp	game_step_0010C688	
-00116200	312	24			unknown	none	no evidence			
+00116200	312	24			unknown	none	no evidence	src/game/world/players.cpp unmount_player_packs	players players_real	
 00116338	280	8			unknown	none	no evidence	src/game/world/entity_lists.cpp settle	entity_steps entity_steps_real level_real	
 00116450	2144	200			world	high	read: loads a scenario	src/game/world/level_loading.cpp load_scenario	level_loading_00116450	
 00116CB0	4460	260		59	engine	high	file 59: reads its variable 00709518			
@@ -1663,13 +1663,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0012F4EC	32				world	weak	related code 1.00, strength 1.8: callers, neighbors			
 0012F50C	700	4			unknown	none	no evidence	src/game/world/entity_lists.cpp take_out	entity_lists entity_steps entity_steps_real level_real	
 0012F7C8	44				unknown	none	no evidence	src/game/engine/game_object.cpp	game_ask_for_mode_0012F7C8 game_step_0010C688 game_change_mode_001302DC	
-0012F7F4	508	76			unknown	none	no evidence			
+0012F7F4	508	76			unknown	none	no evidence	src/game/world/players.cpp mount_player_packs	players players_real	
 0012F9F0	1752	208			world	high	read: starts a scenario	src/game/world/level_loading.cpp start_scenario	level_loading_00116450	
 001300C8	12				unknown	none	no evidence	src/game/engine/game_object.cpp		
 001300D4	520	8			world	weak	related code 0.62, strength 0.8: neighbors	src/game/world/entity_lists.cpp take_in	entity_lists entity_steps entity_steps_real level_real	
 001302DC	360	44			unknown	none	no evidence	src/game/engine/game_object.cpp	game_change_mode_001302DC game_step_0010C688	
-00130444	548	68			world	weak	related code 0.69, strength 2.2: callers, neighbors			
-00130668	296	8			unknown	none	no evidence			
+00130444	548	68			world	weak	related code 0.69, strength 2.2: callers, neighbors	src/game/world/players.cpp make_players	players players_real	
+00130668	296	8			unknown	none	no evidence	src/game/world/players.cpp drop_players	players players_real	
 00130790	7684	644			world	high	read: loads a scenario's files	src/game/world/level_loading.cpp read_scenario_files	level_loading_00116450	
 00132594	1128	72			world	weak	related code 0.82, strength 2.4: neighbors, callers			
 001329FC	1276	68			unknown	none	no evidence			
@@ -1913,14 +1913,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001438B8	96	4			unknown	none	no evidence			
 00143918	328	56			unknown	none	no evidence	src/game/engine/scenario_request.cpp	menu_scripts_of_the_dump	
 00143A60	1112	28			unknown	none	no evidence	src/game/engine/game_object.cpp	game_end_slow_motion_00143A60 game_step_0010C688 script_calls	
-00143EB8	668	44			gui	weak	related code 0.64, strength 0.9: callers			
-00144154	312	20			unknown	none	no evidence			
+00143EB8	668	44			gui	weak	related code 0.64, strength 0.9: callers	src/game/world/players.cpp mount_suits	players players_real	
+00144154	312	20			unknown	none	no evidence	src/game/world/players.cpp make_zero	players players_real	
 0014428C	848	16			unknown	none	no evidence	src/game/world/entity_lists.cpp delete_those_going	entity_steps entity_steps_real level_real	
 001445DC	192				world	weak	related code 1.00, strength 1.8: callers			
-0014469C	320	20			unknown	none	no evidence			
+0014469C	320	20			unknown	none	no evidence	src/game/world/players.cpp make_samus	players players_real	
 001447DC	348	16			unknown	none	no evidence			
-00144938	180	32			unknown	none	no evidence			
-001449EC	372	24			unknown	none	no evidence			
+00144938	180	32			unknown	none	no evidence	src/game/world/players.cpp reset_players	players players_real	
+001449EC	372	24			unknown	none	no evidence	src/game/world/players.cpp make_ball	players players_real	
 00144B60	248	12			unknown	none	no evidence			
 00144C58	88	4			unknown	none	no evidence			
 00144CB0	56	16			unknown	none	no evidence			
@@ -2187,7 +2187,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00156AE4	28				unknown	none	no evidence			
 00156B00	100	4			graphics-engine	weak	related code 1.00, strength 1.8: callers, neighbors			
 00156B64	84				unknown	none	no evidence			
-00156BB8	68				world	weak	related code 0.88, strength 1.5: callers			
+00156BB8	68				world	weak	related code 0.88, strength 1.5: callers	src/game/world/players.cpp tell_player_of_level	players players_real	
 00156BFC	80				gui	weak	related code 0.68, strength 0.9: callers	src/game/world/entity.cpp begin_play	entity_lists	
 00156C4C	92	8			world	weak	related code 1.00, strength 1.5: callers	src/game/engine/fades.cpp MenuFade::fade_in	menu_fades_in_00156C4C	
 00156CA8	1076	36			unknown	none	no evidence			
@@ -2331,7 +2331,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00162BAC	240	28			unknown	none	no evidence			
 00162C9C	148	12			unknown	none	no evidence			
 00162D30	664	4			unknown	none	no evidence			
-00162FC8	128				world	weak	related code 0.73, strength 2.1: neighbors, callers			
+00162FC8	128				world	weak	related code 0.73, strength 2.1: neighbors, callers	src/game/world/actor_classes.cpp let_go	players players_real	
 00163048	520	8			world	likely	related code 1.00, strength 2.0: callers, callees			
 00163250	76				unknown	none	no evidence			
 0016329C	1188	24			unknown	none	no evidence			
@@ -2733,7 +2733,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0017F4B8	88				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldo.c	lua_scripts lua_suite	
 0017F510	32				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
 0017F530	80				unknown	none	no evidence			
-0017F580	32			706	samus	high	class 00790890: vtable			0017F5A0
+0017F580	32			706	samus	high	class 00790890: vtable	src/game/world/input_component.cpp level_changed	input_part	0017F5A0
 0017F5A0	100				unknown	none	no evidence			
 0017F604	716				unknown	none	no evidence			
 0017F8D0	100	4			enemies	weak	related code 0.70, strength 2.4: callers, shared data	src/game/world/scenario.h LevelPath	scenario_list scenario_list_real level_real	
@@ -2783,7 +2783,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0018406C	120	4			unknown	none	no evidence	src/game/script/script_host.cpp	script_calls	
 001840E4	364	4			engine	weak	related code 0.74, strength 2.0: callees	src/game/world/actor_classes.cpp ActorClasses::load	actor_files, actor_files_real	
 00184250	688				unknown	none	no evidence			
-00184500	28				unknown	none	no evidence	src/game/world/entity.cpp ~CEntity	entities entities_real	
+00184500	28				unknown	none	no evidence	src/game/world/actor_classes.cpp let_go	entities entities_real players players_real	
 0018451C	152				unknown	none	no evidence	src/game/world/actor_classes.cpp ActorClasses::use	actor_files, actor_files_real	
 001845B4	204				unknown	none	no evidence			
 00184680	232				world	weak	related code 1.00, strength 1.8: callers			
@@ -3088,7 +3088,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0019B350	92				unknown	none	no evidence			
 0019B3AC	12				engine	weak	related code 0.69, strength 1.0: neighbors	src/game/world/entity_lists.cpp delete_later	entity_steps entity_steps_real level_real	
 0019B3B8	12	4	returns constant	839	engine	high	file 839: reads its variable 00798904			
-0019B3C4	868	12			unknown	none	no evidence			
+0019B3C4	868	12			unknown	none	no evidence	src/game/world/entity.cpp make_kept_calls	players players_real	
 0019B728	268				unknown	none	no evidence			
 0019B834	28				unknown	none	no evidence			
 0019B850	512	16			unknown	none	no evidence	src/game/world/entity.cpp step	entity_steps entity_steps_real	
@@ -3279,7 +3279,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A660C	12				unknown	none	no evidence			001A6618
 001A6618	480	16			unknown	none	no evidence	src/game/graphics/action_clock.cpp stop	actions, actions_real	
 001A67F8	12	4	returns constant	643	game-sound	high	file 643: reads its variable 0078D9C8			
-001A6804	4			706	samus	high	class 00790890: vtable			001A6808
+001A6804	4			706	samus	high	class 00790890: vtable	src/game/world/input_component.h begins_to_play	input_part	001A6808
 001A6808	784	16		706	samus	high	file 706: between 001A6804 and 001A6B18	src/game/world/input_component.cpp forget_all	input_part	
 001A6B18	12	4	returns constant	706	samus	high	file 706: reads its variable 00790890			
 001A6B24	44				samus	weak	related code 0.82, strength 2.0: neighbors			
@@ -3674,7 +3674,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001BF53C	200	12			sdk	high	same code as A Link Between Worlds 006024D0			
 001BF604	152	12			sdk	high	same code as A Link Between Worlds 00602598			
 001BF69C	176	16			sdk	high	same code as A Link Between Worlds 00602630			
-001BF74C	164				unknown	none	no evidence			
+001BF74C	164				unknown	none	no evidence	src/game/world/players.cpp choose_difficulty	players players_real	
 001BF7F0	316				gui	weak	related code 0.80, strength 2.0: callers, neighbors	src/game/engine/blackboard.cpp	set_bytes_001BF7F0	
 001BF92C	704	4			unknown	none	no evidence			
 001BFBEC	156	4			gui	likely	related code 0.92, strength 2.9: callers			
@@ -4150,7 +4150,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E0E34	644	28			game-sound	weak	related code 0.69, strength 1.0: shared data			
 001E10B8	500	16			unknown	none	no evidence	src/game/world/entity_lists.cpp free_name	entity_lists level_real	
 001E12AC	452	16			unknown	none	no evidence			
-001E1470	360	4			samus	weak	related code 0.62, strength 1.0: callees			
+001E1470	360	4			samus	weak	related code 0.62, strength 1.0: callees	src/game/world/players.cpp let_play	players players_real	
 001E15D8	128				unknown	none	no evidence	src/game/reflection/class_table.h	class_by_text_001E15D8	
 001E1658	24				graphics-engine	weak	related code 1.00, strength 1.0: callees	src/game/graphics/animation_tree.cpp AnimationTree::start_again	tree_steps, tree_steps_real	001E1670
 001E1670	180	4			unknown	none	no evidence	src/game/graphics/animation_nodes.cpp CAnimTreeNode::share_out	tree_steps, tree_steps_real	
@@ -4315,7 +4315,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E9680	40	4			unknown	none	no evidence			
 001E96A8	108				unknown	none	no evidence			
 001E9714	256	4			unknown	none	no evidence	src/game/world/entity.cpp CEntity::call	entities entities_real	
-001E9814	100	4			unknown	none	no evidence			
+001E9814	100	4			unknown	none	no evidence	src/game/world/players.cpp let_play	players players_real	
 001E9878	84				unknown	none	no evidence	src/game/world/entity.cpp part	entities entities_real	
 001E98CC	68				engine	weak	related code 0.69, strength 1.0: neighbors			
 001E9910	584	36		839	engine	high	class 00798904: constructor	src/game/world/entity.h CEntity	entities entities_real entity_lists	
@@ -4547,9 +4547,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001F8800	2140	20			unknown	none	no evidence	src/game/world/actor_actions.cpp Action::read	actor_files, actor_files_real	
 001F905C	480	16			unknown	none	no evidence	src/game/world/actor_actions.h Action	actor_files, actor_files_real	
 001F923C	492	24			unknown	none	no evidence			
-001F9428	128	8		887	samus	high	file 887: reads its variable 00799E98			
-001F94A8	76				samus	weak	related code 0.69, strength 1.0: neighbors			
-001F94F4	416				unknown	none	no evidence			
+001F9428	128	8		887	samus	high	file 887: reads its variable 00799E98	src/game/world/players.cpp let_play	players players_real	
+001F94A8	76				samus	weak	related code 0.69, strength 1.0: neighbors	src/game/world/players.cpp let_play	players players_real	
+001F94F4	416				unknown	none	no evidence	src/game/world/entity.cpp take_out	players players_real	
 001F9694	76				unknown	none	no evidence			
 001F96E0	640	4			unknown	none	no evidence			
 001F9960	436	20			unknown	none	no evidence			
@@ -4701,7 +4701,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00209D38	132	8			unknown	none	no evidence			
 00209DBC	920	20			unknown	none	no evidence	src/game/world/actor_actions.cpp Action::add_animation	shared_animations	
 0020A154	48				unknown	none	no evidence			
-0020A184	452				engine	weak	related code 0.60, strength 0.9: callers	src/game/world/entity.cpp ~CEntity	entities entities_real	
+0020A184	452				engine	weak	related code 0.60, strength 0.9: callers	src/game/world/entity.cpp close_ways	entities entities_real players players_real	
 0020A348	20				gui	weak	related code 0.67, strength 2.1: callers, neighbors			
 0020A35C	80				unknown	none	no evidence			
 0020A3AC	228	4			gui	likely	related code 1.00, strength 2.1: callers			
@@ -5987,8 +5987,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002498C0	4			881	engine	high	class 00799BBC: vtable	src/game/world/component.h pre_begin_play	entities entities_real	
 002498C4	8			881	engine	high	class 00799BBC: vtable	src/game/world/component.h prepare	entities entities_real	
 002498CC	4			688	graphics-engine	high	class 0078F92C: vtable			002498D0
-002498D0	32			881	engine	high	class 00799BBC: vtable			
-002498F0	12			881	engine	high	class 00799BBC: vtable			
+002498D0	32			881	engine	high	class 00799BBC: vtable	src/game/world/component.cpp renew	players players_real	
+002498F0	12			881	engine	high	class 00799BBC: vtable	src/game/world/component.h begins_to_play	players players_real	
 002498FC	24			467	bosses	high	class 007870E8: vtable			00249914
 00249914	4			881	engine	high	class 00799BBC: vtable			
 00249918	4			881	engine	high	class 00799BBC: vtable			
@@ -5996,12 +5996,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00249920	84	32	fields	881	engine	high	class 00799BBC: fields	src/game/world/component.cpp declare	entities entities_real registrations	
 00249974	24			881	engine	high	class 00799BBC: vtable	src/game/world/component.cpp set_scenario_params	entities entities_real	
 0024998C	4			881	engine	high	class 00799BBC: vtable			
-00249990	4			881	engine	high	class 00799BBC: vtable			
+00249990	4			881	engine	high	class 00799BBC: vtable	src/game/world/component.h stops_playing	players players_real	
 00249994	4			907	engine	high	class 0079AA48: vtable			00249998
 00249998	4			881	engine	high	class 00799BBC: vtable			
 0024999C	4			881	engine	high	class 00799BBC: vtable	src/game/world/component.h entered	entity_steps entity_steps_real	
-002499A0	4			881	engine	high	class 00799BBC: vtable			
-002499A4	4			881	engine	high	class 00799BBC: vtable			
+002499A0	4			881	engine	high	class 00799BBC: vtable	src/game/world/component.h player_is_reset	players players_real	
+002499A4	4			881	engine	high	class 00799BBC: vtable	src/game/world/component.h level_changed	players players_real	
 002499A8	4			881	engine	high	class 00799BBC: vtable	src/game/world/component.h left	entity_steps entity_steps_real	
 002499AC	24			881	engine	high	class 00799BBC: vtable	src/game/world/component.cpp set_trigger_params	entities entities_real	
 002499C4	4			906	enemies	high	class 0079A9BC: vtable			002499C8
@@ -8233,7 +8233,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002C984C	1396	144		739	samus	high	file 739: reads its variable 0074EDAC			
 002C9DC0	616	36		739	samus	high	file 739: between 002C984C and 002CA028	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002CA028	868	40		739	samus	high	file 739: reads its variable 00791D04			
-002CA38C	16	4		739	samus	high	file 739: between 002CA028 and 002CA39C			
+002CA38C	16	4		739	samus	high	file 739: between 002CA028 and 002CA39C	src/game/world/samus_movement.h colliders_are_new		
 002CA39C	96	4		739	samus	high	file 739: reads its variable 0074ED88	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002CA3FC	652	48		739	samus	high	file 739: between 002CA39C and 002CA734	src/game/world/samus_movement.cpp CSamusMovement::fall_end	samus_walks samus_walks_in_first_level	
 002CA688	172	8		739	samus	high	file 739: between 002CA39C and 002CA734	src/game/world/movement.cpp	movements movements_real	
@@ -8491,10 +8491,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002DD6F0	260	28			samus	likely	related code 1.00, strength 3.2: callers, neighbors			
 002DD7F4	312	8			samus	likely	related code 1.00, strength 2.8: callers, neighbors			
 002DD92C	16	4			samus	likely	related code 0.87, strength 3.0: neighbors, shared data			
-002DD93C	4			739	samus	high	class 00791CE4: vtable			002DD940
-002DD940	16			887	samus	high	class 00799E78: vtable			
-002DD950	4			739	samus	high	class 00791CE4: vtable			002DD954
-002DD954	40			887	samus	high	class 00799E78: vtable			
+002DD93C	4			739	samus	high	class 00791CE4: vtable	src/game/world/player_movement.cpp player_is_reset	movements	002DD940
+002DD940	16			887	samus	high	class 00799E78: vtable	src/game/world/player_movement.cpp player_is_reset	movements	
+002DD950	4			739	samus	high	class 00791CE4: vtable	src/game/world/player_movement.cpp level_changed	movements	002DD954
+002DD954	40			887	samus	high	class 00799E78: vtable	src/game/world/player_movement.cpp level_changed	movements	
 002DD97C	80			887	samus	high	file 887: between 002DD954 and 002DDD74	src/game/world/player_movement.cpp	movements movements_real	
 002DD9CC	828	4		887	samus	high	file 887: between 002DD954 and 002DDD74			
 002DDD08	108			887	samus	high	file 887: between 002DD954 and 002DDD74			
@@ -10196,7 +10196,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00344394	120	8		886	engine	high	file 886: between 00344184 and 003445B8	src/game/world/movement.cpp	samus_falls samus_falls_in_levels	
 0034440C	76	4		886	engine	high	file 886: between 00344184 and 003445B8	src/game/world/movement.cpp	movements movements_real	
 00344458	352	12		886	engine	high	file 886: between 00344184 and 003445B8	src/game/world/movement.cpp	movements movements_real	
-003445B8	204	20		886	engine	high	class 00799DEC: vtable			
+003445B8	204	20		886	engine	high	class 00799DEC: vtable	src/game/world/movement.cpp renew	movements	
 00344684	16			886	engine	high	file 886: between 003445B8 and 00344698	src/game/world/movement.cpp	movements movements_real	
 00344694	4			886	engine	high	file 886: between 003445B8 and 00344698	src/game/world/movement.cpp	movements movements_real	
 00344698	48	20	fields	886	engine	high	class 00799DEC: fields	src/game/world/movement.cpp	movements movements_real	
@@ -10212,7 +10212,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0034520C	116	8		886	engine	high	file 886: between 00345168 and 00345634	src/game/world/movement.cpp	samus_falls samus_falls_in_levels	
 00345280	260	12		886	engine	high	file 886: between 00345168 and 00345634			
 00345384	620	8		886	engine	high	file 886: between 00345168 and 00345634	src/game/world/movement.cpp CMovementComponent::carry	samus_walks samus_walks_in_first_level	
-003455F0	4			886	engine	high	file 886: between 00345168 and 00345634			
+003455F0	4			886	engine	high	file 886: between 00345168 and 00345634	src/game/world/movement.h colliders_are_new	movements	
 003455F4	64			886	engine	high	file 886: between 00345168 and 00345634			
 00345634	856	20		886	engine	high	file 886: reads its variable 00799E0C	src/game/world/movement.cpp CMovementComponent::turn_by_action	samus_walks samus_walks_in_first_level	
 0034598C	152	12		886	engine	high	file 886: between 00345634 and 00345CA0			
@@ -10573,7 +10573,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0035F6B4	348	16		704	collision	high	file 704: between 0035F2CC and 0035FFD0			
 0035F810	396	12		704	collision	high	file 704: between 0035F2CC and 0035FFD0			
 0035F99C	1588	20		704	collision	high	file 704: between 0035F2CC and 0035FFD0	src/game/world/collision_component.cpp	movements movements_real level_real	
-0035FFD0	32			704	collision	high	class 00790778: vtable			0035FFF0
+0035FFD0	32			704	collision	high	class 00790778: vtable	src/game/world/collision_component.cpp renew	players_real	0035FFF0
 0035FFF0	596			704	collision	high	file 704: between 0035FFD0 and 00361D10			
 00360244	2292	52		704	collision	high	file 704: between 0035FFD0 and 00361D10			
 00360B38	1092			704	collision	high	file 704: between 0035FFD0 and 00361D10	src/game/world/collision_component.cpp	samus_falls samus_falls_in_levels	

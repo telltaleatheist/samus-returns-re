@@ -139,6 +139,10 @@ int main() {
             her->input.turned_on();
         } else if (what == "turned_off") {
             her->input.turned_off();
+        } else if (what == "plays") {
+            her->input.begins_to_play(nullptr);
+        } else if (what == "level") {
+            her->input.level_changed();
         } else if (what == "hear_nothing") {
             her->input.hear_nothing();
         } else if (what == "hear_again") {

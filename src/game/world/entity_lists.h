@@ -62,8 +62,9 @@ class EntityLists {
     std::array<List<CEntity*>, 4> m_enemy_groups;   // +0x058, the enemies out of view, of which one group steps at a time
     uint32_t m_enemy_turn = 0;           // +0x0D0, the group that does next
     EntityTable m_idle;                  // +0x0D4, never stepped
-    EntityHandle m_first_player;         // +0x0F0; nothing ported sets these three
-    EntityHandle m_second_player;        // +0x0F4
+    EntityHandle m_first_player;         // +0x0F0, Samus; players.h makes the three
+    EntityHandle m_second_player;        // +0x0F4, the ball
+    EntityHandle m_third_player;         // +0x0F8, the one of "samuszerolow"
     EntityHandle m_player;               // +0x0FC, the one that plays now
     std::vector<CEntity*> m_going;       // +0x194
     std::vector<EntityHandle> m_leaving; // +0x1D4

@@ -20,6 +20,10 @@ class ActorClasses {
     // Reads it, and with it those it needs, and keeps it. Without a path it is looked for. @ 0x001840E4, with 0x001A3A38
     CCharClass* load(const StringId& name, const char* path);
 
+    // One user less. Without any it goes. @ 0x00184500, 0x00162FC8
+    void let_go(CCharClass& of);
+    void let_go(const StringId& name);
+
  private:
     // In the first of eight folders that has it; in the last without asking. @ 0x001A7B38
     std::string path_of(const char* name) const;

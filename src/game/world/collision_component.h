@@ -22,6 +22,7 @@ class CCollisionComponent : public CComponent {
     ~CCollisionComponent() override;                                 // @ 0x00361E80
 
     void start() override;                                           // reads its file. @ 0x0035E1A0
+    void renew() override;                                           // its colliders on the layers of its file. @ 0x0035FFD0
     void begin_play() override;                                      // @ 0x00361D10
     void step(float delta) override;                                 // @ 0x0014B344
     void turned_on() override;                                       // into the level's space. @ 0x00361D34, 0x0035ECA0

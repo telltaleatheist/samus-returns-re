@@ -13,6 +13,8 @@ struct Files;
 namespace msr::game {
 
 // What the loading needs of the program: the devices with the packs. Between the two a level can be loaded.
+void mount_player_pack();                      // the one that lasts, at the start of the program. @ 0x0012F7F4, with 1 and 0
+void unload_players();                         // they go, and their packs, as the program goes on to another mode. The end of 0x0010D144
 void begin_level_loading(file::Files& files);
 void end_level_loading();                      // before the game object's entities go
 
@@ -25,7 +27,7 @@ bool cutscenes_let_music_end();                // 0x00158E38: +0x39 of the objec
 void end_music(float seconds);                 // 0x00172CA4, with 2 and all ten groups
 void reset_12F4EC();                           // 0x0012F4EC, on the object at 0x0076F220
 void leave_scenario();                         // 0x00132594
-void make_player();                            // 0x00130444
+void make_player();                            // @ 0x00130444
 void mount_level_packs(const StringId& set);   // @ 0x00132EF8
 bool level_is_there();                         // the game's +0x318
 void drop_loading_packs(const StringId& set);  // @ 0x001335C0: their _discardables
@@ -44,7 +46,7 @@ void show_minimap_level(const String& level, const String& scenario);   // 0x001
 void set_magnetic(bool on);                    // 0x001741D0, "Magnetic" of the renderer
 void read_scenery(const String& level, const String& scenario);   // 0x00175B10, .bmssd
 void forget_kept_player();                     // 0x001438B8, on the game's +0x100
-void tell_player_of_level();                   // 0x00156BB8, on the player, or the first: each part's table +0x50
+void tell_player_of_level();                   // @ 0x00156BB8, on the player, or the first: each part's table +0x50
 void drop_sub_areas();                         // 0x00145B6C
 bool load_level_script(const String& path, const String& name);   // @ 0x00134F7C, without calling its main
 void read_level_names(const String& path);     // 0x00166510, .bmsel
@@ -62,14 +64,14 @@ void read_level_ways(const String& path);      // 0x00157320, .bmsnav
 void gather_loose_things();                    // @ 0x0015E808, and 0x00161094 for blocks: what no sub-area has, in groups of their own
 void turn_loose_actors_on();                   // @ 0x001462D4, with 1
 void remember_level_was_loaded(const StringId& scenario);   // 0x001521DC, 0x001445DC: in capitals, in the game's list at +0x7BC
-void drop_unused_actor_classes();              // 0x0014A814
+void fill_entity_store();                      // 0x0014A814, 0x00184CE4: shots and the like, some made ahead of each class that says so
 bool start_point_is_there(const String& name);   // @ 0x001BB540, among the level's actors
 bool game_has_player();                        // the one that plays
 bool a_player_is_there();                      // that one, or the first
 void put_player_at(const String& start_point);   // 0x00131C94 to 0x00131D9C: placed, and into the sub-area that is there
 bool has_one_sub_area();                       // the sub-areas' +0x144 is 1
 void enter_only_sub_area();                    // @ 0x00145920, with 0
-void reset_player();                           // 0x00144938, which calls guicallbacks.OnPlayerReinit
+void reset_player();                           // @ 0x00144938, which calls guicallbacks.OnPlayerReinit
 void turn_scenery_on();                        // 0x00145B90
 void let_sound_groups_go_on();                 // 0x001510D8, all six
 void delete_entities_going();                  // @ 0x0014428C

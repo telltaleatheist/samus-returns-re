@@ -5,6 +5,7 @@
 
 #include "crt/arm_float.h"
 #include "crt/float_math.h"
+#include "game/collision/collider.h"
 #include "game/collision/plane.h"
 #include "game/graphics/animation_tree.h"
 #include "game/reflection/declare.h"
@@ -77,6 +78,14 @@ void CMovementComponent::stop(bool) {
     m80 = true;
     in_air = false;
     gravity = kGravity;
+}
+
+void CMovementComponent::renew() {
+    CComponent::renew();
+    stop(true);
+    seconds_in_air = seconds_on_ground = 0;
+    kept_touch.m_collider = nullptr;
+    kept_touch.m_contact.m_says = 0;
 }
 
 void CMovementComponent::ask_for(const Vector3* to, const Vector3* to_look, const float* much) {

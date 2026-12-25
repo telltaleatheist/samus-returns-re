@@ -144,6 +144,11 @@ void CInputComponent::turned_off() {
     script::call("guicallbacks.OnInputEnabledChanged", {false});
 }
 
+void CInputComponent::level_changed() {
+    enable(false);
+    enable(true);
+}
+
 void CInputComponent::hear_nothing() { listen(m_listener, false); }
 
 void CInputComponent::hear_again() {

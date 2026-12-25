@@ -105,7 +105,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
     game::g_game = object.get();
     game::begin_level_loading(packed_files);
     object->start();
-    game::load_player_pack();
+    game::mount_player_pack();
     object->ask_for_mode(String("MAINMENU"));
     game::Surroundings surroundings;
     game::g_surroundings = &surroundings;

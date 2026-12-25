@@ -12,6 +12,7 @@
 #include "game/world/actor_class_parts.h"
 #include "game/world/entity.h"
 #include "game/world/level_shapes.h"
+#include "game/world/movement.h"
 
 namespace msr::game {
 
@@ -38,6 +39,12 @@ void CCollisionComponent::start() {
     if (std::strcmp(its.shapes.c_str(), "Unassigned") == 0) return;
     file::FilePtr file;
     if (s_files && s_files->open_file(its.shapes.c_str(), &file)) read_colliders(file->bytes(), its.m45, m_rows);
+}
+
+void CCollisionComponent::renew() {
+    if (settings && is_a(*settings, &CCharClassCollisionComponent::s_class)) m_follows = static_cast<const CCharClassCollisionComponent&>(*settings).m44;
+    for (const ColliderRow& row : m_rows) row.m_collider->set_layers(row.m_layers);
+    if (auto* const its = dynamic_cast<CMovementComponent*>(entity->way(Way::kMovement))) its->colliders_are_new();
 }
 
 void CCollisionComponent::begin_play() {

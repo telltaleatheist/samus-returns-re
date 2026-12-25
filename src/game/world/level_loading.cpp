@@ -178,7 +178,7 @@ void read_scenario_files(GameObject& game) {
     remember_level_was_loaded(StringId(asked.m_scenario.c_str()));
     collect_script_garbage();
     if (stop) return;
-    drop_unused_actor_classes();
+    fill_entity_store();
     collect_script_garbage();
     // Here the original tidies its memory, when there is a player (0x0017F530).
     if (!game.m_mode || !(game.m_mode->m_name == "CREDITS")) drop_loading_packs(game.m31C);

@@ -53,8 +53,12 @@ void CComponent::take_settings(CCharClassComponent* given, bool its_own) {
     settings = given;
     settings_are_its_own = its_own;
     entity = nullptr;
-    order = given->m14;
-    interval = m14 = given->interval;
+    CComponent::renew();
+}
+
+void CComponent::renew() {
+    order = settings->m14;
+    interval = m14 = settings->interval;
 }
 
 void CComponent::set_params(MemoryStream& given) { given.move_to(0); }

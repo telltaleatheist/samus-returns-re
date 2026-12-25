@@ -4,6 +4,7 @@
 #include <array>
 #include <bit>
 #include <cstdio>
+#include <functional>
 #include <iostream>
 #include <map>
 #include <memory>
@@ -13,6 +14,7 @@
 #include <vector>
 
 #include "game/engine/game_clock.h"
+#include "game/engine/game_object.h"
 #include "game/file/pack_manager.h"
 #include "game/lua/script_garbage.h"
 #include "game/reflection/class_table.h"
@@ -24,6 +26,7 @@
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/level_shapes.h"
+#include "game/world/players.h"
 #include "game/world/scenario.h"
 #include "game/world/sub_areas.h"
 #include "../collision/say_shapes.h"
@@ -32,7 +35,8 @@ using namespace msr;
 using namespace msr::game;
 
 namespace {
-ClassTable table;
+ClassTable table, without_doubles;
+bool reading_files = false;                   // actor files are read as if there were no doubles, which have no settings' classes
 unsigned bits(float value) { return std::bit_cast<uint32_t>(value); }
 
 constexpr int kDoubles = 256, kFunctions = 160;
@@ -64,7 +68,9 @@ void act(const std::string& what);
 // The actor files, for the scenario to look for.
 struct Kept : file::Storage {
     std::map<std::string, std::vector<uint8_t>> files;
+    std::map<std::string, std::function<void()>> before;   // what is done once such a file is wanted
     file::Status read(const std::string& path, std::vector<uint8_t>* out) override {
+        if (const auto found = before.find(path); found != before.end()) found->second();
         if (!files.contains(path)) return file::Status::NotFound;
         *out = files[path];
         return file::Status::Ok;
@@ -105,6 +111,14 @@ template <int I> class Double final : public CComponent, public CanHide {
     void begin_play() override { say("begin"), CComponent::begin_play(); }
     void turned_on() override { say("on"), CComponent::turned_on(); }
     void turned_off() override { say("off"), CComponent::turned_off(); }
+    void renew() override { say("renew"), CComponent::renew(); }
+    void begins_to_play(CEntity* before) override {
+        std::printf("plays after %d\n", before ? 1 : 0);
+        say("plays"), CComponent::begins_to_play(before);
+    }
+    void stops_playing(CEntity*) override { say("stops"); }
+    void player_is_reset(Blackboard&) override { say("reset"); }
+    void level_changed() override { say("level"); }
     void entered(ScenarioEntities& given) override { say(&given == the_scenario ? "entered" : "entered another"); }
     void left(ScenarioEntities& given) override { say(&given == the_scenario ? "left" : "left another"); }
     bool is_out_of_view() const override { return hidden; }
@@ -255,6 +269,35 @@ void show_kept_by_name() {
     }
 }
 
+// Of players.py. The three, as `every` has them, and which packs are there.
+int say_script(lua_State* state) { return std::printf("script %s\n", lua_tostring(state, lua_upvalueindex(1))), 0; }
+void show_players(EntityLists& lists, const ActorClasses& classes, const file::PackManager& packs) {
+    every.clear(), handles.clear();
+    for (const EntityHandle* const player : {&lists.m_first_player, &lists.m_second_player, &lists.m_third_player}) {
+        CEntity* const one = player->get();
+        every.push_back(one), handles.emplace_back(one);
+        if (!one) { std::printf("nobody\n"); continue; }
+        show(*one);
+        std::printf("player %u %u %d %d\n", one->m38, one->mE4, one->steps_with_enemies, one == lists.m_player.get());
+        for (const CComponent* const part : one->parts)
+            if (const auto* const its = dynamic_cast<const CCollisionComponent*>(part)) {
+                std::printf("layers");
+                for (const ColliderRow& row : its->m_rows) std::printf(" %s=%x", row.m_name.c_str(), row.m_collider->m_layers);
+                std::printf("\n");
+            }
+    }
+    std::printf("files");
+    for (const char* const file : {"samus", "morphball", "samuszerolow"})
+        if (const CCharClass* const of = classes.find(StringId(file))) std::printf(" %s:%d", file, of->users);
+    std::printf("\npacks");
+    for (const char* const fusion : {"", "_fusion"})
+        for (const char* const suit : {"common", "power", "varia", "gravity"})
+            if (const std::string name = std::string(suit) + fusion; packs.is_mounted(StringId(("packs/players/" + name + ".pkg").c_str()))) std::printf(" %s", name.c_str());
+    for (const char* const own : {"samus", "samus_discardables"})
+        if (packs.is_mounted(StringId((std::string("packs/players/") + own + ".pkg").c_str()))) std::printf(" %s", own);
+    std::printf("\n");
+}
+
 // What a part does in its step, or the test between two.
 void act(const std::string& what) {
     std::istringstream words(what);
@@ -283,7 +326,7 @@ Vector3 read_vector(std::istringstream& words) {
 }  // namespace
 
 namespace msr {
-const ClassTable& class_table() { return table; }   // in place of the one in classes.cpp
+const ClassTable& class_table() { return reading_files ? without_doubles : table; }   // in place of the one in classes.cpp
 }  // namespace msr
 
 int main() {
@@ -292,6 +335,7 @@ int main() {
              &CCharClassCollisionComponent::s_class, &CCharClassMenuAnimationChangeComponent::s_class, &CComponent::s_class}) {
         own->build();
         table.add(own);
+        without_doubles.add(own);
     }
     lua::g_state = luaL_newstate();
     std::map<std::string, std::unique_ptr<CCharClass>> actors;
@@ -453,6 +497,47 @@ int main() {
                 for (const EntityHandle& handle : members) std::printf(" %d", place_of(handle.get()));
                 std::printf("\n");
             }
+        } else if (what == "players") {    // players.py from here on: the game's difficulty and what is forced
+            static GameObject& game = *new GameObject;   // its end is the program's
+            if (name == "new") {
+                lua_createtable(lua::g_state, 0, 2);
+                for (const char* const callback : {"OnNewPlayerCreated", "OnPlayerReinit"}) {
+                    lua_pushstring(lua::g_state, callback);
+                    lua_pushcclosure(lua::g_state, say_script, 1);
+                    lua_setfield(lua::g_state, -2, callback);
+                }
+                lua_setglobal(lua::g_state, "guicallbacks");
+                for (const char* const fusion : {"", "_fusion"})
+                    for (const char* const suit : {"common", "power", "varia", "gravity"}) rom.files[std::string("packs/players/") + suit + fusion + ".pkg"].resize(12);
+                for (const char* const own : {"samus", "samus_discardables"}) rom.files[std::string("packs/players/") + own + ".pkg"].resize(12);
+                // The three files are read here, after the players before are gone.
+                rom.before["packs/players/samus_discardables.pkg"] = [&classes] {
+                    reading_files = true;
+                    for (const char* const file : {"samus", "morphball", "samuszerolow"})
+                        if (!classes->find(StringId(file))) classes->load(StringId(file), "");
+                    reading_files = false;
+                };
+                mount_player_packs(game, *files->manager, true, false);
+            } else if (name == "gone") {
+                drop_players(lists, *classes);
+            } else if (name == "reset") {
+                reset_players(lists, game.m_board);
+            } else if (name == "level") {
+                tell_player_of_level(lists);
+            } else if (name == "play") {
+                words >> more;
+                let_play(lists, every[static_cast<size_t>(std::stoi(more))]);
+            } else if (name == "layers") {
+                for (const CEntity* const one : every)
+                    if (auto* const its = one ? dynamic_cast<CCollisionComponent*>(one->way(Way::kCollision)) : nullptr)
+                        for (ColliderRow& row : its->m_rows) row.m_collider->m_layers = 0x55;
+            } else {
+                words >> game.m_fusion_is_forced >> game.m_hard_is_forced;
+                game.m_profile_board.set(StringId("SETTINGS").hash(), StringId("Difficulty"), int32_t{std::stoi(name)});
+                make_players(game, lists, *classes, *files->manager);
+                std::printf("fusion %d hard %d\n", game.m_fusion, game.m_hard);
+            }
+            show_players(lists, *classes, *files->manager);
         } else if (what == "first") {      // the game's first player, or the second
             words >> more;
             (more == "0xf0" ? lists.m_first_player : lists.m_second_player) = every[static_cast<size_t>(std::stoi(name))];

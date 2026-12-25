@@ -18,7 +18,6 @@ void read_language_texts();                    // 0x0011F844
 void read_item_drops();                        // 0x0011E314
 void load_item_drop_models();                  // 0x0012355C
 void give_renderer_its_callbacks();            // 0x0012BA70 with 0x001143F4, and 0x0013FDA8 with 0x00114434
-void load_player_pack();                       // 0x0012F7F4
 void unload_all(unsigned what);                // 0x0010D144, with +0x310
 void end_cutscenes();                          // 0x001204F8
 void end_item_drops();                         // 0x00123264, 0x00125688

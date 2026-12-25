@@ -21,6 +21,7 @@
 #include "game/world/actor_classes.h"
 #include "game/world/entity_lists.h"
 #include "game/world/level_shapes.h"
+#include "game/world/players.h"
 #include "game/world/scenario.h"
 #include "game/world/scenery.h"
 #include "game/world/sub_areas.h"
@@ -107,7 +108,23 @@ void leave_scenario() {
     drop_level();
 }
 
-void make_player() { leave_out("the player (0x00130444)"); }
+// Without the loading, as in a test, there are none.
+void mount_player_pack() { mount_player_packs(*g_game, *files->manager, true, false); }
+
+// Left out: whether the level goes with them (0x001329FC), and more of 0x0010D144.
+void unload_players() {
+    if (!classes) return;
+    GameObject& game = *g_game;
+    file::PackManager& packs = *files->manager;
+    drop_players(game_entities(), *classes);
+    unmount_suits(packs, game.m_fusion || game.m_fusion_is_forced);
+    unmount_player_packs(game, packs, false, true);
+    game.m_fusion = game.m_hard = false;
+    packs.sweep();
+}
+
+void make_player() { make_players(*g_game, game_entities(), *classes, *files->manager); }
+
 bool level_is_there() { return level != nullptr; }
 void mount_level_packs(const StringId& set) { files->manager->mount_set(set); }
 void drop_loading_packs(const StringId& set) { files->manager->unmount_twins(set); }
@@ -156,7 +173,7 @@ void read_scenery(const String& level_name, const String& scenario) {
 }
 
 void forget_kept_player() { leave_out("what is kept of the player (0x001438B8)"); }
-void tell_player_of_level() { leave_out("the player's parts' being told of a new level (0x00156BB8)"); }
+void tell_player_of_level() { game::tell_player_of_level(game_entities()); }
 void drop_sub_areas() {
     if (sub_areas->now()) leave_out("the end of the sub-area before (0x00145B6C)");
 }
@@ -212,7 +229,7 @@ void gather_loose_things() {
 }
 void turn_loose_actors_on() { level->scenario->turn_group(loose_actors(), true); }   // once: what then waits goes on with the next group that is turned
 void remember_level_was_loaded(const StringId&) { leave_out("the list of levels that were loaded (0x001445DC)"); }
-void drop_unused_actor_classes() { leave_out("the end of actor files that nothing uses (0x0014A814)"); }
+void fill_entity_store() { leave_out("the store of entities made ahead, for shots and the like (0x0014A814)"); }
 
 bool start_point_is_there(const String& name) { return level->scenario->find(StringId(name.c_str())) != nullptr; }
 bool game_has_player() { return game_entities().m_player.get() != nullptr; }
@@ -220,7 +237,7 @@ bool a_player_is_there() { return game_has_player() || first_player_is_there(); 
 void put_player_at(const String&) { leave_out("the player's place at a start point, and the sub-area there (0x00131C94)"); }
 bool has_one_sub_area() { return sub_areas->end() - sub_areas->begin() == 1; }
 void enter_only_sub_area() { sub_areas->enter(*sub_areas->begin(), false); }
-void reset_player() { leave_out("the player's new start (0x00144938)"); }
+void reset_player() { reset_players(game_entities(), g_game->m_board); }
 void turn_scenery_on() {
     sub_areas->turn_scenery_on();
     const float black[3] = {0, 0, 0};
@@ -248,7 +265,8 @@ void put_players_in_scenario() {
     if (!level) return;              // FIX (A): the loading was stopped before there was one. The original goes on with null
     const EntityLists& lists = game_entities();
     level->scenario->add(lists.m_first_player.get());
-    level->scenario->add(lists.m_second_player.get());   // and the third, which nothing here has
+    level->scenario->add(lists.m_second_player.get());
+    level->scenario->add(lists.m_third_player.get());
 }
 
 bool first_player_is_there() { return game_entities().m_first_player.get() != nullptr; }

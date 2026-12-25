@@ -12,6 +12,7 @@
 #include "../collision/say_shapes.h"
 #include "crt/arm_float.h"
 #include "game/engine/game_clock.h"
+#include "game/engine/blackboard.h"
 #include "game/file/pack_manager.h"
 #include "game/file/storage.h"
 #include "game/graphics/animation_tree.h"
@@ -271,6 +272,11 @@ int main() {
             case 'p': entity->put_at(read_one<Vector3>()); break;
             case 'f': entity->face(read_one<Vector3>()); break;
             case 's': movement->stop(true); break;
+            case 'k': {
+                Blackboard none;
+                step.a == 0 ? movement->renew() : step.a == 1 ? movement->player_is_reset(none) : movement->level_changed();
+                break;
+            }
             case 'x': {                                           // out of its scenario
                 const float now = 0;
                 EntityLists lists(now);

@@ -37,11 +37,13 @@ class CMovementComponent : public CComponent {
     void left(ScenarioEntities& from) override;                      // @ 0x00345168
     // The frame around the step: its own time, then what is added to its speed. @ 0x00345E24
     void step(float delta) override;
+    void renew() override;                                           // @ 0x003445B8
     int32_t call(FunctionCall& given) override;                      // @ 0x003460C8
 
     void placed(const Vector3& place) override;
     void turned(const Vector3& angles) override;
 
+    virtual void colliders_are_new() {}                              // vtable +0xEC, their layers. @ 0x003455F0
     virtual void air_changed() {}                                    // vtable +0x88, it left the ground or came to it. @ 0x00344694
     virtual bool falls() const;                                      // vtable +0x8C, gravity counts. @ 0x00344130
     virtual void add_gravity();                                      // vtable +0x90. @ 0x00344184
@@ -69,7 +71,7 @@ class CMovementComponent : public CComponent {
     // turn, and the side to which it looks after it. @ 0x00344EFC
     void go_by_action(float delta, ObjectPlace& to, Vector3& raw, Vector3& carried, Matrix& turn, Vector3& new_look) const;
 
-    // Left out, as what they need isn't ported: taking over from another entity's (+0x34, +0x3C), events (+0x74, 0x00344918), the ground's
+    // Left out, as what they need isn't ported: taking over from another entity's (+0x3C, 0x0032A1B0), events (+0x74, 0x00344918), the ground's
     // height (+0x98), a place corrected by the model's height (+0x9C), and starting an action for a way (+0xC8, 0x003446C8).
 
     // +0x2D not kept, 1 byte: set by 0x003446C8, which isn't ported

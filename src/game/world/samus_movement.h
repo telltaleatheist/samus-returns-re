@@ -24,6 +24,7 @@ class CSamusMovement : public CPlayerMovement {
     void fall_ended() override;                                      // @ 0x002C8E48
     void let_run(bool on) override { may_run = on; }                 // @ 0x002C5704
     void choose_hittable() override;                                 // @ 0x002CA9B4
+    void colliders_are_new() override { m_hit_at = StringId(); }     // @ 0x002CA38C
     void turned_on() override;                                       // @ 0x002CCC40
     void landed() override;                                          // @ 0x002CC62C
     // Left out: what of the aim and the jumps they set back (+0x2D8 to +0x2FC).
