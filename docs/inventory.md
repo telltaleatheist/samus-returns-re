@@ -9,16 +9,16 @@ the game's code. Sizes are in KB of the original code; the total is the whole te
 | enemies | 4,369 | 834 | 756 | 44 | 34 | 111 | 28 | 14.1% |
 | bosses | 3,821 | 731 | 692 | 13 | 25 | 103 | 25 | 12.4% |
 | samus | 1,995 | 599 | 532 | 26 | 41 | 77 | 81 | 10.1% |
-| graphics-engine | 1,891 | 581 | 319 | 179 | 83 | 34 | 84 | 9.8% |
-| world | 1,385 | 447 | 352 | 32 | 62 | 40 | 17 | 7.6% |
-| engine | 562 | 310 | 265 | 6 | 40 | 61 | 42 | 5.3% |
-| lua | 1,269 | 268 | 220 | 13 | 35 | 18 | 148 | 4.5% |
-| collision | 354 | 180 | 75 | 88 | 17 | 5 | 2 | 3.0% |
-| sdk | 1,600 | 167 | 132 | 16 | 19 | 12 | 14 | 2.8% |
+| graphics-engine | 1,872 | 566 | 312 | 176 | 78 | 33 | 84 | 9.6% |
+| world | 1,410 | 462 | 363 | 33 | 66 | 40 | 17 | 7.8% |
+| engine | 570 | 313 | 269 | 6 | 38 | 62 | 42 | 5.3% |
+| lua | 1,268 | 268 | 220 | 13 | 35 | 18 | 148 | 4.5% |
+| collision | 356 | 182 | 78 | 88 | 16 | 5 | 2 | 3.1% |
+| sdk | 1,599 | 167 | 132 | 16 | 19 | 12 | 14 | 2.8% |
 | game-sound | 181 | 48 | 36 | 5 | 7 | 3 | 3 | 0.8% |
 | crt | 29 | 7 | 7 | 0 | 0 | 1 | 0 | 0.1% |
-| unknown | 3,498 | 726 | 0 | 0 | 0 | 27 | 152 | 12.3% |
-| **total** | 23,036 | 5906 | 4235 | 528 | 418 | 564 | 787 | 100% |
+| unknown | 3,484 | 721 | 0 | 0 | 0 | 27 | 151 | 12.2% |
+| **total** | 23,036 | 5906 | 4245 | 527 | 414 | 564 | 787 | 100% |
 
 Unknown means that no evidence below reached the function. 44 KB of it is the initializers of 127 source files that
 nothing names. Treat a weak label as a hint: about a third of them are wrong.
@@ -75,14 +75,14 @@ Strongest first. The first rule that applies decides.
 | lua library | 365 | 97 | it is in one of Lua's own library tables, in the interpreter, or called by those |
 | initializer | 746 | 501 | it is the static initializer of a source file whose class is known |
 | variable | 1,684 | 645 | it reads a variable that only one source file's initializer sets, and that file's class is known |
-| between | 2,880 | 910 | it lies between two functions of the same source file |
-| file by hand | 726 | 327 | its source file registers no class and was labeled by reading (`FILES_BY_HAND` in the tool) |
-| by hand | 55 | 241 | it was labeled by reading (`FUNCTIONS_BY_HAND` in the tool) |
+| between | 2,879 | 906 | it lies between two functions of the same source file |
+| file by hand | 725 | 318 | its source file registers no class and was labeled by reading (`FILES_BY_HAND` in the tool) |
+| by hand | 64 | 266 | it was labeled by reading (`FUNCTIONS_BY_HAND` in the tool) |
 | file order | 42 | 16 | its source file lies between two files of that subsystem in link order |
-| private helper | 210 | 207 | only one single-purpose function, labeled by reading, leads to it |
-| related code | 993 | 249 | its callers, callees, neighbors, shared data and vtable agree |
+| private helper | 209 | 207 | only one single-purpose function, labeled by reading, leads to it |
+| related code | 1,002 | 252 | its callers, callees, neighbors, shared data and vtable agree |
 | gui block | 66 | 25 | it lies in the block of GUI code, 0x456000 to 0x509000 |
-| related code, weak | 2,087 | 449 | the same evidence, with less agreement or less of it |
+| related code, weak | 2,086 | 442 | the same evidence, with less agreement or less of it |
 
 ## How far to trust them
 
@@ -91,7 +91,7 @@ Strongest first. The first rule that applies decides.
 hidden and asked for again: 4,993 of 5,167 right (96.6%; 97.6% by KB). For "file order", 575 of 598 named files were
 right (96.2%).
 
-**Private helpers.** Over every labeled function, what only it leads to has its label in 5,332 of 6,355 cases (83.9%).
+**Private helpers.** Over every labeled function, what only it leads to has its label in 5,332 of 6,356 cases (83.9%).
 The rule is used only for 9 functions that do a single job.
 
 **Related code.** Whole source files were hidden, an eighth of them at a time, and labeled from the rest. Class code is
@@ -99,24 +99,24 @@ The rule is used only for 9 functions that do a single job.
 
 | Label | Right | Share | Share of KB |
 |---|---:|---:|---:|
-| likely, the rest | 2,919 of 3,029 | 96.4% | 99.6% |
-| likely, class code | 1,178 of 1,238 | 95.2% | 92.3% |
-| weak, the rest | 1,201 of 1,705 | 70.4% | 61.2% |
-| weak, class code | 1,845 of 2,561 | 72.0% | 69.9% |
+| likely, the rest | 2,966 of 3,066 | 96.7% | 99.5% |
+| likely, class code | 1,084 of 1,153 | 94.0% | 90.8% |
+| weak, the rest | 1,186 of 1,672 | 70.9% | 60.5% |
+| weak, class code | 1,877 of 2,600 | 72.2% | 70.9% |
 
 By subsystem, the "likely" ones:
 
 | Said | Right | Share |
 |---|---:|---:|
-| lua | 746 of 746 | 100.0% |
-| graphics-engine | 97 of 103 | 94.2% |
-| collision | 14 of 16 | 87.5% |
-| samus | 149 of 169 | 88.2% |
-| enemies | 540 of 595 | 90.8% |
-| bosses | 483 of 550 | 87.8% |
-| world | 60 of 65 | 92.3% |
-| gui | 1,284 of 1,286 | 99.8% |
-| sdk | 717 of 730 | 98.2% |
+| lua | 747 of 749 | 99.7% |
+| graphics-engine | 89 of 96 | 92.7% |
+| collision | 13 of 15 | 86.7% |
+| samus | 117 of 133 | 88.0% |
+| enemies | 449 of 505 | 88.9% |
+| bosses | 512 of 576 | 88.9% |
+| world | 64 of 71 | 90.1% |
+| gui | 1,298 of 1,300 | 99.8% |
+| sdk | 754 of 767 | 98.3% |
 | crt | 7 of 7 | 100.0% |
 
 Engine votes are always marked weak: too few engine functions could be tested.

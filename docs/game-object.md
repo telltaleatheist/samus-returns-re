@@ -389,7 +389,7 @@ Calls of script functions go to the script host (`src/game/script`).
 | C. RECOVERY: never reached, for preservation | 1.2 | this |
 | D. The entities' lists: add, remove, find, step, the camera entity (0x26DBD4, 0x13313C, 0x14428C, 0x116338, 0x144CE8, 0x26C724 and 14 more) | 21.1, 11.0 of it on the object | MSR-44; `CEntity`'s step (0x19B850) as a hook |
 | F. Saving and loading: 0x116CB0, 0x26EA30, 0x26C11C and 13 more | 14.3 | the save thread (the blackboards are in: [blackboards.md](blackboards.md)) |
-| G. Asking for, unloading and loading a scenario (0x143918, 0x10D144, 0x1329FC, 0x132594, 0x116450) | 10.1 on the object and its loader; **94 with all they alone use** | D, MSR-48; loading itself (0x130790, 75 KB) is several stories |
+| G. Asking for, unloading and loading a scenario (0x143918, 0x10D144, 0x1329FC, 0x132594, 0x116450) | 10.1 on the object and its loader; **94 with all they alone use** | D, MSR-48; loading itself is mapped and cut into stories in [level-loading.md](level-loading.md) |
 | H. Cutscenes: the manager and loader (0x120140, 0x134AE8, 0x1498B4) 6.9; the player's step (0x2EDC8C) 4.4 | 11.3 | the packs' loader; the rest of the cutscene code is not in this count |
 | I. CUTSCENE and LOADING | 4.6 | H |
 | J. INGAME's step, enter and leave, with the HUD's making | 15.9 | D, H; the HUD's part waits for the menus' toolkit |

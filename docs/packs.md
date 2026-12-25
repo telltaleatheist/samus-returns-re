@@ -196,12 +196,12 @@ The place that names the kind, by its extension in the code. One row is not a fu
 | kind | where |
 |---|---|
 | `bctex`, `bcmdl`, `bcskla`, `bcptl`, `bcwav` (and `ogg`, never shipped) | 0x16C508, the resource manager's load ([resources.md](resources.md)): the kind comes from the extension |
-| `bmssd`, `bmsld`, `bmscd`, `bmscc`, `bmsnd`, `bmsnav`, `bmsbk` | 0x130790, scenario load |
+| `bmssd`, `bmsld`, `bmscd`, `bmscc`, `bmsnd`, `bmsnav`, `bmsbk` | 0x130790, scenario load; each one's reader is in [level-loading.md](level-loading.md) |
 | `bmssa` | 0x1465BC |
 | `bmsev` | 0x14B4CC, read by 0x1872EC ([graphics.md](graphics.md), "The surroundings' file") |
-| `bmsem`, `bmses` | 0x14B5FC |
+| `bmsem`, `bmses` | 0x14B4CC, read by 0x164B60 and 0x1657E0 |
 | `bmsad` | 0x1A7B38 |
-| `bmsat` | 0x62E388, 0x635844, 0x6388C0 (which one loads it: not checked) |
+| `bmsat` | 0x62E388, 0x635844, 0x6388C0 only name it; a tree is loaded by the name an actor file gives, 0x3542C4 through 0x1C69A4 |
 | `bmtun` | 0x133C60 |
 | `bccam`, `bclgt` | 0x1224AC |
 | `bmscu` | 0x23F308, 0x2DA0E4 |

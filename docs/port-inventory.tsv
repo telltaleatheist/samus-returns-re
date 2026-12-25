@@ -1933,17 +1933,17 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00145164	132	8			unknown	none	no evidence			
 001451E8	1788	8			samus	weak	related code 0.74, strength 3.0: callers, shared data, callees			
 001458E4	60	4			unknown	none	no evidence			
-00145920	588	56			world	likely	related code 0.86, strength 4.3: callees, neighbors, callers			
-00145B6C	36				world	likely	related code 0.92, strength 2.0: callers, neighbors			
-00145B90	408	24			world	likely	related code 1.00, strength 2.5: callers, neighbors			
+00145920	588	56			world	high	read: goes into a sub-area			
+00145B6C	36				world	likely	related code 1.00, strength 3.0: neighbors, callers			
+00145B90	408	24			world	likely	related code 1.00, strength 3.2: neighbors, callers, callees			
 00145D28	816	24		28	world	high	file 28: reads its variable 00770B0C			
 00146058	636	16		28	world	high	file 28: between 00145D28 and 001462D4			
 001462D4	44	8		28	world	high	file 28: reads its variable 00705AA0			
 00146300	24				world	weak	related code 0.85, strength 2.5: neighbors, callees			00146318
-00146318	372	32			world	likely	related code 1.00, strength 2.5: callers, neighbors			
+00146318	372	32			world	likely	related code 1.00, strength 2.8: callers, neighbors, callees			
 0014648C	304	4			world	weak	related code 0.83, strength 2.6: neighbors, callers			
 001465BC	6640	128			world	high	read: loads the sub-areas			
-00147FAC	2536	56			world	likely	related code 0.87, strength 4.5: callees, neighbors			
+00147FAC	2536	56			world	high	read: turns one part of a sub-area on or off			
 00148994	496	8			engine	weak	related code 0.65, strength 1.8: callers	src/game/tunables/balance_file.cpp find_tunable	balance_file shipped_values	
 00148B84	224				samus	weak	related code 0.75, strength 1.5: callers			
 00148C64	36				graphics-engine	weak	related code 0.60, strength 0.9: callers			
@@ -2193,22 +2193,22 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00156CA8	1076	36			unknown	none	no evidence			
 001570DC	28				unknown	none	no evidence			
 001570F8	96				world	weak	related code 0.77, strength 0.9: callers			
-00157158	160	8			world	weak	related code 0.64, strength 1.0: callees			
+00157158	160	8			unknown	none	no evidence			
 001571F8	176	8			unknown	none	no evidence			
-001572A8	60				world	weak	related code 0.66, strength 0.9: callers			
-001572E4	60				world	weak	related code 0.64, strength 0.9: callers			
-00157320	80	8			world	weak	related code 0.82, strength 1.5: callers			
+001572A8	60				world	weak	related code 0.64, strength 0.9: callers			
+001572E4	60				world	weak	related code 0.60, strength 0.9: callers			
+00157320	80	8			world	weak	related code 0.75, strength 1.5: callers			
 00157370	76				unknown	none	no evidence			
-001573BC	1364	16			unknown	none	no evidence			
-00157910	48				graphics-engine	high	read: reads a level's camera file			
-00157940	48				world	weak	related code 0.75, strength 3.0: callers, callees, neighbors			
+001573BC	1364	16			collision	high	read: reads a level's collision			
+00157910	48				world	high	read: reads a level's actors			
+00157940	48				world	likely	related code 0.91, strength 3.5: callers, neighbors, callees			
 00157970	68	8			world	weak	related code 0.83, strength 2.5: callers, neighbors			
-001579B4	716	12			world	likely	related code 0.86, strength 2.0: callers, neighbors			
-00157C80	1360	16			world	weak	related code 0.78, strength 3.0: neighbors, callers			
-001581D0	100				world	likely	related code 0.90, strength 2.4: neighbors, callers			
-00158234	740	4			world	likely	related code 0.89, strength 2.3: neighbors, callers			
-00158518	228	4			world	likely	related code 0.90, strength 2.4: callees, callers, neighbors			
-001585FC	24	4			world	weak	related code 0.65, strength 2.0: neighbors			
+001579B4	716	12			world	weak	related code 0.70, strength 2.3: callers, neighbors			
+00157C80	1360	16			collision	high	read: reads a level's camera regions			
+001581D0	100				unknown	none	no evidence			
+00158234	740	4			world	weak	related code 0.62, strength 1.3: callers, neighbors			
+00158518	228	4			world	weak	related code 0.80, strength 2.4: callees, callers, neighbors			
+001585FC	24	4			unknown	none	no evidence			
 00158614	1832	52		934	world	high	class 0079BF74: sets its vtable			
 00158D3C	28				unknown	none	no evidence			
 00158D58	20				unknown	none	no evidence			
@@ -2318,11 +2318,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0015E808	2124	20		28	world	high	file 28: reads its variable 00705AA0			
 0015F054	2208	16		28	world	high	file 28: between 0015E808 and 00161094			
 0015F8F4	1456	100		28	world	high	file 28: between 0015E808 and 00161094			
-0015FEA4	4592	100		28	world	high	file 28: between 0015E808 and 00161094			
+0015FEA4	4592	100		28	world	high	read: loads and drops the sub-areas' packs			
 00161094	1380	12		28	world	high	file 28: reads its variable 00705A98			
-001615F8	948	4			world	likely	related code 1.00, strength 3.5: neighbors, callers			
-001619AC	1116	56			world	likely	related code 0.85, strength 3.2: callers, neighbors, shared data			
-00161E08	1372	16			world	likely	related code 0.89, strength 2.3: neighbors, callers			
+001615F8	948	4			world	likely	related code 1.00, strength 2.5: callers, neighbors			
+001619AC	1116	56			world	likely	related code 0.87, strength 3.7: callers, neighbors, shared data			
+00161E08	1372	16			world	likely	related code 0.90, strength 2.4: neighbors, callers			
 00162364	512	12			world	likely	related code 1.00, strength 2.1: callers, neighbors			
 00162564	584	8			unknown	none	no evidence			
 001627AC	380				world	likely	related code 1.00, strength 2.0: callers, neighbors			
@@ -2359,15 +2359,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00165F2C	72	4			unknown	none	no evidence			
 00165F74	12	4	returns constant	918	world	high	file 918: reads its variable 0079B2B8			
 00165F80	184				world	likely	related code 1.00, strength 2.8: callers, neighbors			
-00166038	676				world	likely	related code 1.00, strength 3.5: neighbors, callers			
+00166038	676				world	likely	related code 1.00, strength 2.5: callers, neighbors			
 001662DC	240				world	likely	related code 1.00, strength 3.7: callers, neighbors, callees			
 001663CC	12	4	returns constant	743	world	high	file 743: reads its variable 00791F08			
 001663D8	12	4	returns constant	356	enemies	high	file 356: reads its variable 00782FD8			
 001663E4	300	24			unknown	none	no evidence			
-00166510	856	16			world	weak	related code 0.60, strength 1.5: callers			
-00166868	96	8			unknown	none	no evidence			
-001668C8	7036	100			graphics-engine	high	read: reads a level's camera file			
-00168444	720	32			world	high	read: reads a level's actors			
+00166510	856	16			world	weak	related code 0.83, strength 2.5: callers, neighbors			
+00166868	96	8			world	likely	related code 0.90, strength 2.8: callers, neighbors			
+001668C8	7036	100			world	high	read: reads a level's actors			
+00168444	720	32			world	high	read: reads a level's sounds in places			
 00168714	16				world	likely	related code 0.90, strength 2.4: neighbors, callers			00168724
 00168724	360	16			unknown	none	no evidence			
 0016888C	160	20		845	world	high	file 845: reads its variable 00798C84			
@@ -2478,7 +2478,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0016EE2C	3536	36			unknown	none	no evidence			
 0016FBFC	1180	20		103	collision	high	class 00779A18: constructor			
 00170098	72	8			unknown	none	no evidence			
-001700E0	28	4			unknown	none	no evidence			
+001700E0	28	4			collision	weak	related code 0.67, strength 2.2: callers, neighbors			
 001700FC	1740	40			graphics-engine	weak	related code 0.76, strength 1.9: neighbors, callers			
 001707C8	120	28		84	graphics-engine	high	file 84: reads its variable 00777570	src/game/graphics/draw_state.cpp	set_blend_equation_001707C8	
 00170840	68			84	graphics-engine	high	file 84: between 001707C8 and 00170884			00170884
@@ -2636,11 +2636,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0017607C	56				unknown	none	no evidence			
 001760B4	264				world	weak	related code 0.61, strength 1.0: neighbors			
 001761BC	8144	168			world	high	read: loads cutscenes			
-0017818C	784	32			world	likely	related code 0.88, strength 2.1: neighbors, callers			
+0017818C	784	32			world	likely	related code 0.89, strength 2.3: neighbors, callers			
 0017849C	1228	24			world	likely	related code 0.86, strength 4.3: shared data, neighbors, callers			
 00178968	132				world	weak	related code 0.80, strength 2.1: neighbors, callers			
-001789EC	572	4			world	likely	related code 1.00, strength 2.6: callers, neighbors			
-00178C28	564	4			world	likely	related code 1.00, strength 3.1: callers, neighbors			
+001789EC	572	4			world	likely	related code 1.00, strength 2.4: callers, neighbors			
+00178C28	564	4			world	likely	related code 1.00, strength 2.6: callers, neighbors			
 00178E5C	368	88			world	likely	related code 1.00, strength 2.8: callers, neighbors			
 00178FCC	1372	20		934	world	high	file 934: reads its variable 007608B4			
 00179528	124	24		934	world	high	file 934: between 00178FCC and 00179D28			
@@ -2651,14 +2651,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00179C7C	172	4		934	world	high	file 934: between 00178FCC and 00179D28			
 00179D28	328	16		934	world	high	file 934: reads its variable 007608B4			
 00179E70	44				world	likely	related code 1.00, strength 2.5: callers, neighbors			
-00179E9C	160	12			world	weak	related code 0.71, strength 2.4: callers, neighbors			
+00179E9C	160	12			world	weak	related code 0.78, strength 3.4: neighbors, callers			
 00179F3C	996	176			world	likely	related code 1.00, strength 2.0: callers, neighbors			
-0017A320	1080	36			graphics-engine	weak	related code 0.85, strength 1.8: callers			
+0017A320	1080	36			graphics-engine	weak	related code 0.65, strength 1.8: callers			
 0017A758	100	4			unknown	none	no evidence	src/game/menus/menu_touch.cpp	menu_scripts	
-0017A7BC	12				world	weak	related code 1.00, strength 1.7: callers, neighbors			
+0017A7BC	12				world	weak	related code 1.00, strength 1.8: callers, neighbors			
 0017A7C8	968				unknown	none	no evidence			
-0017AB90	40				graphics-engine	weak	related code 0.68, strength 0.9: callers	src/game/engine/game_clock.cpp	clock_ms_since_start_0017AB90	
-0017ABB8	40	4			graphics-engine	weak	related code 0.88, strength 1.5: callers			
+0017AB90	40				unknown	none	no evidence	src/game/engine/game_clock.cpp	clock_ms_since_start_0017AB90	
+0017ABB8	40	4			graphics-engine	weak	related code 0.80, strength 1.5: callers			
 0017ABE0	44				unknown	none	no evidence			
 0017AC0C	92				gui	weak	related code 0.60, strength 0.9: callers	src/game/graphics/scene.cpp	scene_size_of_0017AC0C	
 0017AC68	44				unknown	none	no evidence	src/game/graphics/surroundings_drawing.cpp	set_world_fog_color_0013FDD4 set_world_fog_range_0012BB44 world_fog_color_001D9BAC	
@@ -2691,21 +2691,21 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0017D264	164				unknown	none	no evidence	src/game/base/list.h		
 0017D308	288				gui	likely	related code 0.99, strength 4.5: callers	src/game/base/list.h	menu_scripts_of_the_dump	
 0017D428	52				unknown	none	no evidence			
-0017D45C	392				world	weak	related code 0.79, strength 1.8: callers			
+0017D45C	392				unknown	none	no evidence			
 0017D5E4	152				world	weak	related code 0.82, strength 1.5: callers	src/game/base/list.h		
 0017D67C	152				unknown	none	no evidence	src/game/base/list.h		
 0017D714	152				unknown	none	no evidence	src/game/base/list.h		
 0017D7AC	152				unknown	none	no evidence	src/game/base/list.h		
 0017D844	484				unknown	none	no evidence	src/game/base/list.h		
-0017DA28	308	4			world	weak	related code 1.00, strength 1.8: callers			
-0017DB5C	308	4			world	weak	related code 1.00, strength 1.8: callers			
+0017DA28	308	4			world	weak	related code 0.90, strength 1.8: callers			
+0017DB5C	308	4			world	weak	related code 0.88, strength 1.8: callers			
 0017DC90	196	24			unknown	none	no evidence			
 0017DD54	4				unknown	none	no evidence			
 0017DD58	96				unknown	none	no evidence	src/game/reflection/class.cpp	menu_delete_widget_0018C774	
-0017DDB8	616	16			collision	weak	related code 0.79, strength 3.0: shared data			
-0017E020	368	4			graphics-engine	weak	related code 0.85, strength 1.8: callers			
-0017E190	328	8			graphics-engine	weak	related code 0.79, strength 1.8: callers			
-0017E2D8	8				sdk	weak	related code 0.62, strength 1.0: neighbors			
+0017DDB8	616	16			collision	likely	related code 0.95, strength 4.8: shared data, callers			
+0017E020	368	4			unknown	none	no evidence			
+0017E190	328	8			graphics-engine	weak	related code 0.65, strength 1.8: callers			
+0017E2D8	8				unknown	none	no evidence			
 0017E2E0	88				sdk	high	same code as A Link Between Worlds 00691F30			
 0017E338	24				sdk	high	makes a system call			
 0017E350	16				unknown	none	no evidence			
@@ -2747,8 +2747,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001801E8	228	4			unknown	none	no evidence			
 001802CC	20				unknown	none	no evidence			
 001802E0	1788	80			unknown	none	no evidence			
-001809DC	88	8			graphics-engine	weak	related code 0.63, strength 2.2: callers, neighbors	src/game/engine/game_object.cpp	game_ease_speed_001809DC	
-00180A34	116				graphics-engine	likely	called only by 001668C8 and what it calls			
+001809DC	88	8			unknown	none	no evidence	src/game/engine/game_object.cpp	game_ease_speed_001809DC	
+00180A34	116				world	likely	called only by 001668C8 and what it calls			
 00180AA8	124	20		866	graphics-engine	high	class 00799590: sets its vtable			
 00180B24	328				unknown	none	no evidence			
 00180C6C	20	4		863	engine	high	class 007994B0: constructor			
@@ -2764,9 +2764,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00181D80	148	8			enemies	weak	related code 0.64, strength 2.1: callers			
 00181E14	160	16			unknown	none	no evidence			
 00181EB4	132				world	weak	related code 0.77, strength 1.1: callers			
-00181F38	468	20			unknown	none	no evidence			
-0018210C	836	8			unknown	none	no evidence			
-00182450	444				unknown	none	no evidence			
+00181F38	468	20			world	weak	related code 1.00, strength 1.7: callers, neighbors			
+0018210C	836	8			world	weak	related code 0.70, strength 1.9: callers, shared data, neighbors			
+00182450	444				world	weak	related code 1.00, strength 1.8: callers, neighbors			
 0018260C	112				world	likely	related code 0.86, strength 2.1: callers, neighbors, callees			
 0018267C	108				unknown	none	no evidence			
 001826E8	16				unknown	none	no evidence			
@@ -2812,16 +2812,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001872EC	5964	36			graphics-engine	high	read: reads a level's environment visuals	src/game/graphics/surroundings_file.cpp	surroundings_files surroundings_files_real	
 00188A38	12	4	returns constant	904	world	high	file 904: reads its variable 0079A8A4			
 00188A44	816	4			world	likely	related code 1.00, strength 2.8: callers, neighbors			
-00188D74	496				world	likely	related code 1.00, strength 3.8: neighbors, callers			
+00188D74	496				world	likely	related code 1.00, strength 2.8: callers, neighbors			
 00188F64	292	4			world	likely	related code 1.00, strength 2.0: callers, neighbors			
-00189088	600				world	likely	related code 0.88, strength 2.1: neighbors, callers			
+00189088	600				world	likely	related code 1.00, strength 3.0: callers, neighbors			
 001892E0	32				world	weak	related code 0.61, strength 0.7: neighbors			
 00189300	32				unknown	none	no evidence			
 00189320	820	4			unknown	none	no evidence			
-00189654	1016	60			world	weak	related code 0.69, strength 2.2: callers, neighbors			
-00189A4C	1184	64			world	weak	related code 0.73, strength 2.7: callers, neighbors			
-00189EEC	1652	84			world	high	read: reads a level's actors			
-0018A560	344	12			graphics-engine	likely	called only by 001668C8 and what it calls			
+00189654	1016	60			world	weak	related code 0.71, strength 2.5: callers, neighbors, callees			
+00189A4C	1184	64			world	weak	related code 0.74, strength 2.9: callers, neighbors, callees			
+00189EEC	1652	84			world	high	read: makes one sound in a place			
+0018A560	344	12			world	high	read: reads one actor of a level			
 0018A6B8	2092	8			unknown	none	no evidence			
 0018AEE4	524	32			unknown	none	no evidence			
 0018B0F0	1028	64		354	enemies	high	file 354: reads its variable 0072508C			
@@ -2954,16 +2954,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00191934	84	4			world	weak	related code 1.00, strength 1.5: callers			
 00191988	92				unknown	none	no evidence			
 001919E4	472	12			unknown	none	no evidence			
-00191BBC	48				collision	weak	related code 0.77, strength 0.9: callers			
-00191BEC	208	16			collision	weak	related code 0.64, strength 0.9: callers			
+00191BBC	48				collision	weak	related code 0.64, strength 0.9: callers			
+00191BEC	208	16			unknown	none	no evidence			
 00191CBC	1700	16			unknown	none	no evidence			
 00192360	148	4			unknown	none	no evidence			
-001923F4	308	4			world	weak	related code 0.78, strength 2.3: callers			
-00192528	180	4			world	weak	related code 0.80, strength 2.6: callers			
-001925DC	224				unknown	none	no evidence			
+001923F4	308	4			world	likely	related code 0.90, strength 3.3: callers, neighbors			
+00192528	180	4			world	likely	related code 0.86, strength 2.6: callers, neighbors			
+001925DC	224				world	weak	related code 0.69, strength 2.8: neighbors, callers			
 001926BC	796	24			unknown	none	no evidence			
-001929D8	572	84			graphics-engine	likely	called only by 001668C8 and what it calls			
-00192C14	44				unknown	none	no evidence			
+001929D8	572	84			world	likely	called only by 001668C8 and what it calls			
+00192C14	44				world	weak	related code 0.83, strength 2.5: callers, neighbors			
 00192C40	156				unknown	none	no evidence			
 00192CDC	92	4		833	collision	high	file 833: reads its variable 00757338			
 00192D38	12	4	returns constant	833	collision	high	file 833: reads its variable 007985EC			
@@ -3018,7 +3018,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0019592C	1208	4			world	weak	related code 0.71, strength 1.0: callers, neighbors	src/game/graphics/scene.cpp	pass_set_layer_0019592C	
 00195DE4	160				unknown	none	no evidence			
 00195E84	32				world	weak	related code 0.69, strength 1.0: neighbors			
-00195EA4	9356	216		1044	world	high	file 1044: reads its variable 007663D0			
+00195EA4	9356	216		1044	world	high	read: reads a level's scenery and lights			
 00198330	68				unknown	none	no evidence	src/game/graphics/light_in_pass.cpp	light_shape_00198330	
 00198374	208	4			unknown	none	no evidence	src/game/graphics/light_in_pass.cpp	light_is_placed_00198374	
 00198444	724	48			unknown	none	no evidence	src/game/graphics/light_in_pass.cpp	world_begins_with_a_light_0012AAB4	
@@ -3113,19 +3113,19 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0019C43C	312	4			unknown	none	no evidence			
 0019C574	84	20			unknown	none	no evidence			
 0019C5C8	1496	164			world	high	read: loads cutscene packs			
-0019CBA0	276	12			world	weak	related code 0.65, strength 1.7: neighbors, callers			
-0019CCB4	272	12			unknown	none	no evidence			
-0019CDC4	236	4			graphics-engine	likely	called only by 001668C8 and what it calls			
-0019CEB0	1228	4			graphics-engine	weak	related code 0.76, strength 2.9: neighbors, callers			
-0019D37C	228	4			graphics-engine	likely	called only by 001668C8 and what it calls			
-0019D460	200	8			world	weak	related code 0.60, strength 1.5: callers			
-0019D528	188				unknown	none	no evidence			
-0019D5E4	100	4			world	weak	related code 0.64, strength 1.1: callers, neighbors			
-0019D648	560	8			world	likely	related code 0.91, strength 2.5: callers, neighbors			
-0019D878	824	8			world	likely	related code 0.93, strength 2.5: callers, neighbors			
+0019CBA0	276	12			world	weak	related code 0.84, strength 2.2: neighbors, callers			
+0019CCB4	272	12			world	weak	related code 0.77, strength 1.5: neighbors			
+0019CDC4	236	4			world	likely	called only by 001668C8 and what it calls			
+0019CEB0	1228	4			world	likely	related code 1.00, strength 3.8: neighbors, callers			
+0019D37C	228	4			world	likely	called only by 001668C8 and what it calls			
+0019D460	200	8			world	likely	related code 1.00, strength 2.5: callers, neighbors			
+0019D528	188				world	weak	related code 0.77, strength 1.5: neighbors			
+0019D5E4	100	4			world	likely	related code 0.90, strength 2.4: neighbors, callers			
+0019D648	560	8			world	likely	related code 1.00, strength 2.8: callers, neighbors			
+0019D878	824	8			world	likely	related code 1.00, strength 2.8: callers, neighbors			
 0019DBB0	16				unknown	none	no evidence			
 0019DBC0	44				unknown	none	no evidence			
-0019DBEC	72	4			world	weak	related code 0.73, strength 1.8: neighbors, callers			
+0019DBEC	72	4			world	weak	related code 0.76, strength 2.2: neighbors, callers			
 0019DC34	448	36			world	likely	called only by 001761BC and what it calls			
 0019DDF4	128				world	weak	related code 0.76, strength 2.9: neighbors, callers			
 0019DE74	48	4			world	likely	related code 0.91, strength 2.0: callers, neighbors			
@@ -3215,7 +3215,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A2838	4				unknown	none	no evidence			
 001A283C	4				lua	weak	related code 0.60, strength 0.8: callers, neighbors			
 001A2840	724				graphics-engine	weak	related code 0.62, strength 1.2: callers			
-001A2B14	724				graphics-engine	weak	related code 0.60, strength 0.9: callers			
+001A2B14	724				world	weak	related code 0.60, strength 0.9: callers			
 001A2DE8	632				unknown	none	no evidence			
 001A3060	92				unknown	none	no evidence			
 001A30BC	16				lua	high	Lua's libraries or interpreter, or called by them	src/crt/float_math.cpp	lua_scripts lua_suite powf_0020B850	
@@ -3254,10 +3254,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A4C18	12	4	returns constant	913	graphics-engine	high	file 913: reads its variable 0079AEA8			
 001A4C24	268				unknown	none	no evidence			
 001A4D30	24				unknown	none	no evidence			
-001A4D48	516				unknown	none	no evidence			
+001A4D48	516				world	weak	related code 0.76, strength 1.7: callers, neighbors			
 001A4F4C	908	136			unknown	none	no evidence			
 001A52D8	228	8			unknown	none	no evidence			
-001A53BC	228				graphics-engine	likely	called only by 001668C8 and what it calls			
+001A53BC	228				world	likely	called only by 001668C8 and what it calls			
 001A54A0	136	8			unknown	none	no evidence			
 001A5528	224				unknown	none	no evidence			
 001A5608	76				unknown	none	no evidence	src/game/engine/game_object.cpp		
@@ -3299,7 +3299,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A7AE4	12	4	returns constant	128	samus	high	file 128: reads its variable 0077A658			
 001A7AF0	72				unknown	none	no evidence			
 001A7B38	1880	168			engine	high	read: finds the file of a character class			
-001A8290	1612	44			engine	weak	related code 0.65, strength 3.0: neighbors, shared data			
+001A8290	1612	44			engine	high	read: makes an entity from its actor file			
 001A88DC	12	4	returns constant	907	engine	high	file 907: reads its variable 0079AA48			
 001A88E8	12	4	returns constant	899	world	high	file 899: reads its variable 0079A580			
 001A88F4	12	4	returns constant	905	enemies	high	file 905: reads its variable 0079A930			
@@ -3343,9 +3343,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001AB1F8	2928	32		830	world	high	file 830: reads its variable 00756F74			
 001ABD68	12	4	returns constant	921	graphics-engine	high	file 921: reads its variable 0079B45C			
 001ABD74	464	28			unknown	none	no evidence			
-001ABF44	20				world	weak	related code 0.60, strength 1.5: callers			
-001ABF58	2496	24			graphics-engine	weak	related code 0.71, strength 1.3: neighbors			
-001AC918	836	36			graphics-engine	likely	called only by 001668C8 and what it calls			
+001ABF44	20				world	weak	related code 0.80, strength 2.0: callers, neighbors			
+001ABF58	2496	24			unknown	none	no evidence			
+001AC918	836	36			world	likely	called only by 001668C8 and what it calls			
 001ACC5C	12	4	returns constant	914	enemies	high	file 914: reads its variable 0079AF34			
 001ACC68	12	4	returns constant	919	graphics-engine	high	file 919: reads its variable 0079B344			
 001ACC74	576	24			unknown	none	no evidence			
@@ -3484,7 +3484,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B3330	352	4			collision	weak	related code 0.68, strength 1.1: callers, neighbors			
 001B3490	1036				collision	weak	related code 0.60, strength 0.9: callers, neighbors			
 001B389C	392	16			collision	weak	related code 0.65, strength 1.9: callers, neighbors			
-001B3A24	648	4			unknown	none	no evidence			
+001B3A24	648	4			world	weak	related code 0.75, strength 1.5: callers			
 001B3CAC	624	84			collision	weak	related code 0.72, strength 1.2: neighbors, callees			
 001B3F1C	1464	292			collision	high	read: the names of the collision layers			
 001B44D4	480				unknown	none	no evidence			
@@ -3590,7 +3590,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B9B64	192				unknown	none	no evidence			
 001B9C24	68				unknown	none	no evidence			
 001B9C68	168	4			unknown	none	no evidence			
-001B9D10	280				unknown	none	no evidence			
+001B9D10	280				world	weak	related code 0.62, strength 0.9: callers			
 001B9E28	152	16			game-sound	weak	related code 1.00, strength 1.5: callers			
 001B9EC0	320				unknown	none	no evidence			
 001BA000	272				unknown	none	no evidence			
@@ -3600,14 +3600,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001BA2F8	252	8			unknown	none	no evidence			
 001BA3F4	1920	112			unknown	none	no evidence			
 001BAB74	1572	48		870	world	high	file 870: reads its variable 00799748			
-001BB198	136	8			world	weak	related code 0.62, strength 1.0: neighbors			
-001BB220	60				unknown	none	no evidence			
-001BB25C	332	40			unknown	none	no evidence			
-001BB3A8	408	4			unknown	none	no evidence			
-001BB540	96				world	weak	related code 0.64, strength 1.9: callers, neighbors			
-001BB5A0	64	4			graphics-engine	weak	related code 0.62, strength 1.0: neighbors			
-001BB5E0	416	8			graphics-engine	likely	called only by 001668C8 and what it calls			
-001BB780	168	4			unknown	none	no evidence			
+001BB198	136	8			world	weak	related code 0.75, strength 1.3: neighbors			
+001BB220	60				world	weak	related code 0.69, strength 1.0: neighbors			
+001BB25C	332	40			world	weak	related code 0.72, strength 2.9: shared data, neighbors, callees			
+001BB3A8	408	4			world	likely	related code 0.87, strength 2.4: neighbors, callers			
+001BB540	96				world	likely	related code 0.90, strength 2.4: callers, neighbors			
+001BB5A0	64	4			world	weak	related code 0.82, strength 2.0: neighbors			
+001BB5E0	416	8			world	likely	called only by 001668C8 and what it calls			
+001BB780	168	4			world	weak	related code 0.61, strength 2.1: callers, neighbors			
 001BB828	24	4			unknown	none	no evidence			
 001BB840	8				samus	weak	related code 0.66, strength 1.7: callers			001BB848
 001BB848	1144	12			samus	weak	related code 0.86, strength 1.5: callers			
@@ -3706,9 +3706,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001C262C	124				unknown	none	no evidence	src/game/base/list.h	destroys_strings_001C262C	
 001C26A8	152				unknown	none	no evidence	src/game/base/list.h		
 001C2740	288	8			unknown	none	no evidence			
-001C2860	104				world	weak	related code 0.70, strength 1.3: callers	src/game/base/list.h	resizes_names_001C2860	
+001C2860	104				world	weak	related code 0.77, strength 1.6: callers	src/game/base/list.h	resizes_names_001C2860	
 001C28C8	240	4			unknown	none	no evidence	src/game/base/list.h	assigns_names_001C28C8	
-001C29B8	152				world	weak	related code 0.77, strength 0.9: callers			
+001C29B8	152				world	weak	related code 1.00, strength 1.8: callers			
 001C2A50	152				unknown	none	no evidence	src/game/base/list.h		
 001C2AE8	152				unknown	none	no evidence	src/game/base/list.h		
 001C2B80	172				unknown	none	no evidence	src/game/base/list.h		
@@ -3747,8 +3747,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001C45B8	164	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lgc.c	lua_scripts lua_suite	
 001C465C	8				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	001C4664
 001C4664	184	20			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldo.c	lua_scripts lua_suite	
-001C471C	3120	68			engine	weak	related code 0.60, strength 1.5: callers			
-001C534C	120				graphics-engine	weak	related code 0.66, strength 2.3: callers			
+001C471C	3120	68			engine	high	read: reads an actor file			
+001C534C	120				unknown	none	no evidence			
 001C53C4	100				unknown	none	no evidence	src/game/engine/blackboard.cpp	has_value_001C53C4	
 001C5428	584	4			unknown	none	no evidence	src/game/engine/blackboard.cpp	find_section_001C5428	
 001C5670	160				unknown	none	no evidence	src/game/engine/blackboard.cpp	get_text_001C5670	
@@ -3757,10 +3757,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001C5B80	108				unknown	none	no evidence			
 001C5BEC	84				bosses	weak	related code 1.00, strength 1.8: callers			001C5C40
 001C5C40	168				unknown	none	no evidence			
-001C5CE8	188				unknown	none	no evidence			
+001C5CE8	188				world	weak	related code 0.88, strength 1.6: callers, neighbors			
 001C5DA4	104	20			unknown	none	no evidence			
 001C5E0C	424	4			unknown	none	no evidence			
-001C5FB4	108				unknown	none	no evidence	src/game/reflection/class_table.h	class_by_name_001C5FB4	
+001C5FB4	108				engine	weak	related code 0.75, strength 1.5: callers	src/game/reflection/class_table.h	class_by_name_001C5FB4	
 001C6020	192				unknown	none	no evidence	src/game/script/object_type.cpp call_function	script_calls	
 001C60E0	1764	36		1108	world	high	file 1108: reads its variable 007C4DA0			
 001C67C4	12	4	returns constant	691	samus	high	file 691: reads its variable 0078FBA0			
@@ -3783,7 +3783,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001C8540	140				unknown	none	no evidence			
 001C85CC	228	8			unknown	none	no evidence			
 001C86B0	20				unknown	none	no evidence			
-001C86C4	320	12			unknown	none	no evidence			
+001C86C4	320	12			engine	weak	related code 0.90, strength 1.8: callers, neighbors			
 001C8804	60				unknown	none	no evidence			
 001C8840	40				engine	weak	related code 0.64, strength 1.0: neighbors			
 001C8868	152	12		939	engine	high	class 0079C224: constructor			
@@ -4005,7 +4005,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D6464	16	4			unknown	none	no evidence			
 001D6474	12				unknown	none	no evidence			001D6480
 001D6480	76				unknown	none	no evidence			
-001D64CC	68	4			unknown	none	no evidence			
+001D64CC	68	4			engine	weak	related code 1.00, strength 1.5: callers			
 001D6510	284				unknown	none	no evidence			
 001D662C	476	48			unknown	none	no evidence			
 001D6808	504				unknown	none	no evidence			
@@ -4027,7 +4027,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D7F6C	220				unknown	none	no evidence			
 001D8048	88				world	weak	related code 0.88, strength 1.5: callers			
 001D80A0	24	4			unknown	none	no evidence			
-001D80B8	108				world	weak	related code 0.63, strength 1.1: callers			
+001D80B8	108				unknown	none	no evidence			
 001D8124	60				unknown	none	no evidence			
 001D8160	576	36			unknown	none	no evidence			
 001D83A0	16				samus	likely	related code 0.92, strength 2.9: callers			
@@ -4094,15 +4094,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001DB19C	680				unknown	none	no evidence	src/game/engine/blackboard.cpp	set_bool_001DB19C	
 001DB444	680				unknown	none	no evidence	src/game/engine/blackboard.cpp	set_int_001DB444	
 001DB6EC	228	4			game-sound	likely	called only by 00164B60 and what it calls	src/game/base/list.h		
-001DB7D0	336	4			collision	weak	related code 0.68, strength 2.8: callers	src/game/base/list.h		
+001DB7D0	336	4			collision	weak	related code 0.75, strength 3.3: callers	src/game/base/list.h		
 001DB920	320				unknown	none	no evidence	src/game/base/list.h	appends_a_key_001DB920	
 001DBA60	176				unknown	none	no evidence	src/game/base/list.h		
 001DBB10	84	4			unknown	none	no evidence			
 001DBB64	436				unknown	none	no evidence	src/game/base/list.h	reads_a_pointer_001DBB64	
 001DBD18	204	4			unknown	none	no evidence	src/game/base/list.h	reserves_names_001DBD18	
-001DBDE4	272	4			unknown	none	no evidence	src/game/base/list.h	copies_names_001DBDE4	
+001DBDE4	272	4			world	weak	related code 0.77, strength 0.9: callers	src/game/base/list.h	copies_names_001DBDE4	
 001DBEF4	272				unknown	none	no evidence			
-001DC004	272				world	weak	related code 0.84, strength 2.0: callers			
+001DC004	272				world	likely	related code 0.88, strength 2.2: callers			
 001DC114	152				gui	weak	related code 0.83, strength 1.8: callers	src/game/base/list.h		
 001DC1AC	152				unknown	none	no evidence	src/game/base/list.h		
 001DC244	152				unknown	none	no evidence	src/game/base/list.h		
@@ -4113,7 +4113,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001DC710	4				unknown	none	no evidence			
 001DC714	632				unknown	none	no evidence			
 001DC98C	632				unknown	none	no evidence			
-001DCC04	168				unknown	none	no evidence			
+001DCC04	168				world	weak	related code 0.74, strength 1.5: callers			
 001DCCAC	88				gui	likely	related code 1.00, strength 2.1: callers			
 001DCD04	88				gui	likely	related code 1.00, strength 2.4: callers			
 001DCD5C	272	12			unknown	none	no evidence	src/game/graphics/material.cpp at	model_object model_object_real	
@@ -4141,8 +4141,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E0320	56				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
 001E0358	112	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
 001E03C8	96				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lobject.c	lua_scripts lua_suite	
-001E0428	460	4			lua	weak	related code 0.69, strength 1.0: neighbors			
-001E05F4	404	8			unknown	none	no evidence			
+001E0428	460	4			engine	weak	related code 0.60, strength 1.5: callers			
+001E05F4	404	8			engine	weak	related code 0.75, strength 1.5: callers			
 001E0788	104				unknown	none	no evidence			
 001E07F0	104	12			unknown	none	no evidence			
 001E0858	352				unknown	none	no evidence			
@@ -4164,7 +4164,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E1F38	16				unknown	none	no evidence			
 001E1F48	176	8			unknown	none	no evidence			
 001E1FF8	168	8			unknown	none	no evidence			
-001E20A0	416	16			unknown	none	no evidence			
+001E20A0	416	16			engine	weak	related code 0.86, strength 1.5: callers			
 001E2240	256	16			world	weak	related code 0.74, strength 2.3: callers, callees			
 001E2340	32				unknown	none	no evidence			
 001E2360	240				unknown	none	no evidence			
@@ -4292,7 +4292,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E7E50	252	12		86	graphics-engine	high	file 86: reads its variable 00777A28			
 001E7F4C	500				unknown	none	no evidence			001E8140
 001E8140	884	4			unknown	none	no evidence			
-001E84B4	328	8			unknown	none	no evidence			
+001E84B4	328	8			engine	weak	related code 0.82, strength 1.5: callers			
 001E85FC	32				unknown	none	no evidence			
 001E861C	44	4			unknown	none	no evidence			
 001E8648	1176				unknown	none	no evidence			
@@ -4514,7 +4514,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001F70C4	28				unknown	none	no evidence			
 001F70E0	232	4			unknown	none	no evidence			
 001F71C8	272	4			unknown	none	no evidence			
-001F72D8	140	12			collision	weak	related code 0.75, strength 3.0: callers, neighbors			
+001F72D8	140	12			collision	weak	related code 0.79, strength 3.8: callers, shared data, neighbors			
 001F7364	16	4			unknown	none	no evidence			
 001F7374	36	4			graphics-engine	weak	related code 0.82, strength 1.3: callers, shared data			
 001F7398	36	4			graphics-engine	weak	related code 0.82, strength 1.3: callers, shared data			
@@ -4529,7 +4529,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001F78C8	132	4			unknown	none	no evidence			
 001F794C	576	12			unknown	none	no evidence			
 001F7B8C	548				unknown	none	no evidence	src/game/base/named_values.cpp	set_text_001F7B8C	
-001F7DB0	664	4			unknown	none	no evidence			
+001F7DB0	664	4			engine	weak	related code 0.77, strength 0.9: callers			
 001F8048	124	8			unknown	none	no evidence			
 001F80C4	84				unknown	none	no evidence			
 001F8118	52				unknown	none	no evidence			
@@ -7958,7 +7958,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002B2A3C	16			633	bosses	high	class 0078D474: vtable			
 002B2A4C	80				unknown	none	no evidence			
 002B2A9C	164	4			unknown	none	no evidence			
-002B2B40	208	4			graphics-engine	weak	related code 0.65, strength 1.4: neighbors, shared data, vtable			
+002B2B40	208	4			unknown	none	no evidence			
 002B2C10	12			135	graphics-engine	high	class 0077B3F0: vtable			
 002B2C1C	96			135	graphics-engine	high	class 0077B3F0: vtable			
 002B2C7C	160	12	create	135	graphics-engine	high	class 0077B3F0: create			
@@ -18588,7 +18588,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A8C24	276	8			unknown	none	no evidence			
 005A8D38	8				unknown	none	no evidence			
 005A8D40	32				unknown	none	no evidence			
-005A8D60	12				graphics-engine	weak	related code 0.73, strength 1.2: neighbors, vtable			
+005A8D60	12				graphics-engine	weak	related code 0.61, strength 1.0: neighbors			
 005A8D6C	452	28			graphics-engine	likely	related code 0.93, strength 2.8: callers, neighbors			
 005A8F30	12	4	returns constant	135	graphics-engine	high	class 0077B3F0: vtable			
 005A8F3C	12	4	returns constant	677	world	high	class 0078F0C0: vtable			
@@ -20277,7 +20277,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E37A0	12	4	returns constant	123	graphics-engine	high	class 0077A3CC: vtable			
 005E37AC	76				graphics-engine	weak	related code 0.71, strength 2.5: callers, neighbors			
 005E37F8	12	4	returns constant	934	world	high	class 0079BF74: vtable			
-005E3804	8				world	weak	related code 0.71, strength 1.0: neighbors			
+005E3804	8				world	weak	related code 0.86, strength 1.2: neighbors, vtable			
 005E380C	16				unknown	none	no evidence			005E381C
 005E381C	220	24			unknown	none	no evidence			
 005E38F8	16				unknown	none	no evidence			005E3908

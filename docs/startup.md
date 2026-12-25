@@ -266,7 +266,7 @@ and it was sorted by the step that first reached it, so take it as a guide. "New
 | 12 | the loading screen, lighting and fog blend, pools, small objects | 55 | 8, 9 | new |
 | 13 | the save data object and its thread | 1 so far | 2, 8 | new, under MSR-5 |
 | 14 | the main menu's screens | 146 | 10, 11, 13 | new, under MSR-14 |
-| 15 | the scenario load: entities, components, collision, cameras | 242 | 3, 8, 9 | new, under MSR-13 and MSR-9; the largest, cut by file type |
+| 15 | the scenario load: entities, components, collision, cameras | 242 | 3, 8, 9 | new, under MSR-13 and MSR-9; the largest, cut in [level-loading.md](level-loading.md) |
 | 16 | the draw | 59 | 9, 15 | new, under MSR-8 |
 
 - **Rows 1 to 6 can be tested without a picture**, against the original in Unicorn or against heap and object contents read in the emulator.
