@@ -129,6 +129,7 @@ void CSamusMovement::take_step(float delta) {
     steer_in_air();
     turn_round();
     relax_or_run();
+    look_for_wall(delta);
     const bool slipped = slip_off();
 
     StepFrame frame;
@@ -159,9 +160,12 @@ void CSamusMovement::stop(bool starts_action) {
     m_turns_back = false;
     relaxed_seconds = 0;
     space_jumps = 0;
+    jumps_off_wall = turned_by_wall = false;
+    leave_wall();
 }
 
 void CSamusMovement::input_ends() {
+    jumps_off_wall = turned_by_wall = false;
     way = {0, 0, 0};
     input_begins();
 }
@@ -206,7 +210,7 @@ bool CSamusMovement::has(const StringId& item) const {
     return items && static_cast<int32_t>(canonical(items->amount(item) + 0.5f)) != 0;
 }
 
-// Left out: the Grapple Beam's jump, her states' (+0x754), the wall jump (+0x30D) and the end of a swing (+0x3C4), her gun, which may keep her from a
+// Left out: the Grapple Beam's jump, her states' (+0x754), what is seen and heard at a wall with oil (+0x3C4), her gun, which may keep her from a
 // spin (its +0xB0, +0xDA), slow motion's factors, and the Screw Attack's sounds.
 void CSamusMovement::jump() {
     static const StringId kBoots("ITEM_HIGH_JUMP_BOOTS"), kSpaceJump("ITEM_SPACE_JUMP"), kJump("jumpinit"), kSpin("spinjumpinit");
@@ -218,7 +222,13 @@ void CSamusMovement::jump() {
         if (spins && has(kSpaceJump)) {
             const bool now = !(since_spin < space_jump_delay) && !(speed.y > 0);
             since_spin = 0;
-            if (now) speed.y = up, ++space_jumps;
+            if (now) {
+                speed.y = up, ++space_jumps;
+                return;
+            }
+        }
+        if (at_wall) {
+            jump_off_wall(up);
         } else if (may_spin) {                       // a spin that starts late
             its->play(kSpin, -1.0f, kOnlyAfter);
             const float since = canonical(space_jump_delay - 0.2f);
@@ -235,9 +245,60 @@ void CSamusMovement::jump() {
     jump_began();
 }
 
+// Left out: "OnKickJump", which her audio part is told.
+void CSamusMovement::jump_off_wall(float up) {
+    static const StringId kOff("spinfall");
+    // Behind her there has to be room: 112 wide and 56 high.
+    const Vector3 at = entity->place.place();
+    const float middle = canonical(at.x + (at_wall_angles.y < 0 ? 56.0f : -56.0f));
+    BoxShape box;
+    box.m_least = {canonical(middle - 56.0f), canonical(at.y - 28.0f)}, box.m_most = {canonical(middle + 56.0f), canonical(at.y + 28.0f)};
+    TwoTouches touches;
+    if (g_level_shapes->m_space.test_shape(stopping_too, box, scale_matrix(1, 1, 1), &touches) && touches.m_count >= 2) return;
+    animation_of(*entity)->play(kOff);
+    const Vector3 angles{at_wall_angles.x, -at_wall_angles.y, at_wall_angles.z};
+    since_spin = 0;
+    speed.x = angles.y > 0 ? running_jump_x : -running_jump_x;
+    speed.y = up;
+    entity->face(angles);
+    jumps_off_wall = turned_by_wall = true;
+}
+
+void CSamusMovement::leave_wall() {
+    at_wall = false;
+    at_wall_seconds = 0;
+    at_wall_angles = {0, 0, 0};
+}
+
+// In a spin, as she looks to it: at least two upright faces in a box beside her, none with oil. With one she stays as she was.
+void CSamusMovement::look_for_wall(float delta) {
+    constexpr uint8_t kOil = 2;
+    if (!action_has(*entity, "Spin Jump") || has(StringId("ITEM_SPACE_JUMP"))) return leave_wall();   // left out: nor in slow motion
+    const Vector3 angles = entity->place.angles(), at = entity->place.place();
+    CCollisionComponent* const its = colliders();
+    Collider* const hers = its ? its->find(m_hit_at) : nullptr;
+    if (!hers || !hers->m_shape) return;
+    const Bounds3 around = hers->m_shape->box(hers->m_shape->m_place);
+    const float wide = canonical(canonical(around.most.x - around.least.x) * 0.75f), high = canonical(canonical(around.most.y - around.least.y) * 0.5f);
+    const float half = canonical(wide * 0.5f), middle = canonical(at.x + (angles.y > 0 ? half : -half));
+    BoxShape box;
+    box.m_least = {canonical(middle - half), canonical(at.y - high)}, box.m_most = {canonical(middle + half), canonical(at.y + high)};
+    FourTouches touches;                             // a floor near her takes places in it too
+    if (!g_level_shapes->m_space.test_shape(stopping_too, box, scale_matrix(1, 1, 1), &touches)) return leave_wall();
+    uint32_t upright = 0;
+    bool oil = false;
+    for (const Touch& each : std::span(touches.m_touches.data(), touches.m_count)) {
+        upright += each.m_contact.m_says & Contact::kNormal && near(each.m_contact.m_normal.y, 0, 0.1f);
+        oil = oil || each.m_surface == kOil;
+    }
+    if (oil) at_wall = false;
+    else if (upright >= 2) at_wall = true, at_wall_seconds = canonical(at_wall_seconds + delta), at_wall_angles = angles;
+}
+
 // Left out: her aim and gun are told, and the sound.
 void CSamusMovement::jump_began() {
     if (!in_air) in_air = true, air_changed();
+    jumps_off_wall = turned_by_wall = false;
     since_spin = falling_seconds = not_rising_seconds = 0;
     m220 = 0;
     rise = usual_rise;
@@ -248,7 +309,7 @@ void CSamusMovement::jump_began() {
     highest = farthest_aside = 0;
 }
 
-// Left out: the aim's times (+0x2D8, +0x2DC), a wall jump's marks (+0x2E8, +0x2E9) and crouching (+0x304 to +0x308).
+// Left out: the aim's times (+0x2D8, +0x2DC) and crouching (+0x304 to +0x308).
 void CSamusMovement::count_jump(float delta) {
     const auto count = [delta](float& seconds, bool goes_on) { seconds = goes_on ? canonical(seconds + delta) : 0; };
     count(relaxed_seconds, !(how_much > 0));
@@ -266,6 +327,10 @@ void CSamusMovement::count_jump(float delta) {
         if (const float aside = std::abs(canonical(at.x - jumped_at_x)); aside > farthest_aside) farthest_aside = aside;
         if (const float above = canonical(at.y - jumped_at_y); above > highest) highest = above;
     }
+    const bool no_longer_rises = whole(not_rising_seconds) > whole(0.06f);
+    if (!in_air || no_longer_rises) jumps_off_wall = false;
+    if (!in_air) turned_by_wall = false;
+    if (turned_by_wall && (no_longer_rises || action_has(*entity, "Hang"))) turned_by_wall = false, entity->face(entity->place.angles());
     if (kept_side_seconds > 0) {
         kept_side_seconds = canonical(kept_side_seconds - delta);
         if (!(kept_side_seconds > 0)) kept_side = 0;
@@ -740,11 +805,13 @@ void CSamusMovement::fall_ended() {
     other_rise_seconds = -1;
     m_turns_back = false;
     relaxed_seconds = kept_side = kept_side_seconds = 0;
+    jumps_off_wall = turned_by_wall = false;
 }
 
 // Left out: the sound and the dust (from 0x002CC6F8).
 void CSamusMovement::landed() {
     seconds_in_air = seconds_on_ground = 0;
+    jumps_off_wall = turned_by_wall = false;
     since_spin = spin_seconds = space_jump_seconds = falling_seconds = not_rising_seconds = 0;
     rise = usual_rise;
     other_rise_seconds = -1;

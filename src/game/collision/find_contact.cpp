@@ -45,6 +45,8 @@ template <size_t N> uint32_t keep(const Touch& touch, uint32_t& count, std::arra
 
 uint32_t TouchList::touched(const Touch& touch) { return keep(touch, m_count, m_touches); }
 uint32_t ShortTouchList::touched(const Touch& touch) { return keep(touch, m_count, m_touches); }
+uint32_t FourTouches::touched(const Touch& touch) { return keep(touch, m_count, m_touches); }
+uint32_t TwoTouches::touched(const Touch& touch) { return keep(touch, m_count, m_touches); }
 
 bool find_ground(Space& space, uint32_t layers, const Collider& thing, const Vector3& place, const GroundSearch& how, Vector3* stands_at, Touch* touch) {
     if (!thing.m_shape) return false;                  // FIX (A): the original reads through null

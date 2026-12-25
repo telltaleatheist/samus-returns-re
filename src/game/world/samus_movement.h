@@ -74,7 +74,9 @@ class CSamusMovement : public CPlayerMovement {
     float spin_seconds = 0;                          // +0x2C8
     float space_jump_seconds = 0;                    // +0x2CC, spinning since she did one
     float grapple_seconds = 0;                       // +0x2D0
-    // +0x2D4 not kept, 24 bytes: what the aim and the wall jump need
+    // +0x2D4 not kept, 20 bytes: what the aim needs
+    bool jumps_off_wall = false;                     // +0x2E8, she still rises from one, and the stick does nothing
+    bool turned_by_wall = false;                     // +0x2E9, and turned: she keeps her angles, whatever way she looks
     float falling_seconds = 0;                       // +0x2EC
     float not_rising_seconds = 0;                    // +0x2F0
     // +0x2F4 not kept, 4 bytes: a spin's end by aiming
@@ -83,7 +85,10 @@ class CSamusMovement : public CPlayerMovement {
     float relaxed_seconds = 0;                       // +0x300, no way was asked for
     // +0x304 not kept, 8 bytes: crouching
     bool m_turns_back = false;                       // +0x30C, the action that turns her was for the other side than the stick is now
-    // +0x30D not kept, 23 bytes: the wall jump
+    bool at_wall = false;                            // +0x30D, a press jumps off it
+    float at_wall_seconds = 0;                       // +0x310
+    Vector3 at_wall_angles{0, 0, 0};                 // +0x314, hers there
+    // +0x320 not kept, 4 bytes: not known
     int32_t space_jumps = 0;                         // +0x324, in this spin
     // +0x328 not kept, 24 bytes: what the aim needs
     StringId m_hit_at;                               // +0x340, the name of her collider that can be hit now
@@ -103,8 +108,12 @@ class CSamusMovement : public CPlayerMovement {
     void jump_began();                                               // @ 0x002CC388
     void count_jump(float delta);                                    // @ 0x002C5A64
     void steer_in_air();                                             // @ 0x002C8418
-    // The stick doesn't move her in the air. Left out: just after a wall jump (+0x2E8). vtable +0x160. @ 0x005AA430, 0x005AB1C0
-    bool cannot_steer() const { return m220 > 0 || action_has(*entity, "Ignore Air Movement"); }
+    void look_for_wall(float delta);                                 // to jump off. @ 0x002C5E70
+    void leave_wall();
+    void jump_off_wall(float up);                                    // 0x002CBA24 to 0x002CBBB4
+    bool keeps_its_angles() const override { return CPlayerMovement::keeps_its_angles() || turned_by_wall; }   // @ 0x005AA020
+    // The stick doesn't move her in the air. vtable +0x160. @ 0x005AA430, 0x005AB1C0
+    bool cannot_steer() const { return jumps_off_wall || m220 > 0 || action_has(*entity, "Ignore Air Movement"); }
     // The way she is asked to go. An action may keep her looking where she does. vtable +0xC8. @ 0x002C7A18
     void ask_to_go(const Vector3& way, const Vector3* look, float how_much);
     void turn_round();                                               // @ 0x002C4AD4

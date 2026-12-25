@@ -119,8 +119,7 @@ Ported: `CSamusMovement` in `src/game/world/samus_movement.h`, with a step of it
 - **An action can say otherwise** of gravity (0x5A9F44, "Tweak Gravity") and of how the air slows her when no way is asked for (0x5AA040, "Tweak Air Friction"). In a spin she keeps 600 units per second to the side.
 - **What stops her from below** takes the sideways speed it would add, down to what she had (0x2C9384).
 
-**Left out by name:** the wall jump
-(0x2C5E70, and the contact that 0x2C9384 keeps for it), 0x2C8230, crouching (0x2C984C), hanging (0x36EAE8, 0x2C8EF4), her states (+0x754: the usual one is taken for granted), and
+**Left out by name:** the contact that 0x2C9384 keeps for climbing into a gap (+0x350, read at 0x2C7BE8), 0x2C8230, crouching (0x2C984C), hanging (0x36EAE8, 0x2C8EF4), her states (+0x754: the usual one is taken for granted), and
 0x2DD6F0, 0x2DD7F4 and 0x2DDD08 (round ground), smart objects (0x2DD420), the factor on the fastest fall (at 0x2C69B4), the collider in a grapple's swing (in 0x2CA9B4), a life that can't be hurt for a time
 (0x5A9960), the sound and dust of landing (in 0x2CC62C), being put on the ground (0x2C5660, 0x2C4318, 0x2C4920), and creatures: which of them she can stand on (0x34CEB4, 0x5AB214, 0x5B3070) and touching one (0x2CA924,
 0x2CA028).
@@ -138,7 +137,19 @@ Ported: `CSamusMovement` in `src/game/world/samus_movement.h`, with a step of it
 - **When the stick does nothing in the air** (0x5AA430, 0x5AB1C0): for 0.2 seconds after she runs or walks off an edge, for 0.6 after she drops into a gap, and while her action says "Ignore Air Movement".
 - **A steep wall that she touches in the air** (in 0x2C9384) is remembered for 0.05 seconds: the stick doesn't push her that way.
 
-**Left out by name:** climbing into a gap (0x2C7B54), a jump off a creature that forbids it (0x5AB214), the Grapple Beam's jump and the end of its swing, her gun and aim (which may keep her from a spin, end one, 0x2C8230, and
+### Off walls
+
+- **Before each move she looks for a wall** (0x2C5E70), in a spin only, and not once she has the Space Jump. The box is beside her, on the side she looks to: as high as her spin's collider, three quarters as wide.
+  There is a wall when at least two of the touches are upright (a normal less than 0.1 up or down) and none is oil. With touches but no such wall, what she had found in an earlier step still counts;
+  with no touch at all it is forgotten.
+- **Only the first four touches count** (0x6B9EF0). A floor or ceiling that the box reaches takes two of them.
+- **A press then** (0x2CBA24 to 0x2CBBB4) asks for room on her other side: a box 112 wide and 56 high, its middle 56 from hers. When that touches fewer than two things she turns round, goes "spinfall", and gets the speed
+  of a jump from a run, away from the wall and up. When there is no room the press does nothing, nor does it start a spin.
+- **The stick does nothing** (+0x2E8, 0x5AA430) until she has gone down for 0.06 seconds, and until then she keeps looking away from the wall, whatever way is asked for (+0x2E9, 0x5AA020).
+- **Oil** (0x2CBEF0 to 0x2CBFF8, left out): a press shows an effect and is heard, and she doesn't jump.
+
+**Left out by name:** "OnKickJump", which her audio part is told (0x20F0F0), that slow motion keeps her from finding a wall, the sounds of the Screw Attack (with it a spin jump and a Space Jump each draw from the shared random
+sequence for their sound, 0x2CBD10 and 0x2CC1C4), climbing into a gap (0x2C7B54), a jump off a creature that forbids it (0x5AB214), the Grapple Beam's jump and the end of its swing, her gun and aim (which may keep her from a spin, end one, 0x2C8230, and
 are told of a jump), slow motion's factors on her speeds, and the sounds.
 
 ## Samus walks and runs
@@ -245,7 +256,7 @@ KB are of the functions named, from `docs/port-inventory.tsv`.
 | 6 | **she walks and runs:** the stick, "relax" and "run", the animation carries her | 0x2C50B8 without the jump, 0x2C7A18, 0x2C89AC, 0x2C571C, 0x32A308, 0x344EFC, 0x345384, 0x345634, 0x345A24, 0x345B2C, 0x2C4AD4, 0x36E7F4, 0x2CA3FC | 8.4 | written | |
 | 7 | a circle or a capsule moved along a way stops at what it meets | their pairs | 11.3 | written | |
 | 8 | **she jumps:** standing, spinning, and lands | 0x2CB7B0, 0x2C8418, 0x2C5A64 | 5.0 | written | |
-| 9 | she jumps off walls | 0x2C5E70 | 1.5 | 3 | 8 |
+| 9 | she jumps off walls | 0x2C5E70, 0x5AA020, 0x6B9EF0, 0x6B9D5C | 1.7 | written | |
 | 10 | she crouches, and climbs into gaps | 0x2C984C, 0x2C7B54, 0x2C4338, 0x5AA1E0, 0x5AFB00, 0x5AF6BC | 6.5 | 8 | 8 |
 
 **A capsule is two circles and a box** (0x53B1DC, 0x53AACC), so a capsule's sums needed every one of a circle's: story 7 came with Samus's own shape.
@@ -267,6 +278,9 @@ After these: hanging and the grapple, water, being hit, the ball
   Three colliders hang on bones, one of which her model doesn't have, while the model is moved and its joints step before her, after her or not at all, shown and hidden.
 - `samus_jumps`: the same as `samus_walks`, with the jump button too: held short and long, pressed and let go in one step, held from before she lands, pressed soon after an edge; with and without the High Jump Boots and
   the Space Jump.
+- `samus_wall_jumps`: spins between two walls, upright, leaning a little or much, far apart or too near, of boxes and polygons, some with oil, the button pressed early, in time and late; and, with the Space Jump,
+  again and again in one spin.
+- `samus_wall_jumps_in_first_level`: the same with her own files, beside that level's walls. None of those it draws is too near another.
 - `samus_jumps_in_first_level`: jumps with her own files, as in the next one, with 146 of her own animations.
 - `samus_walks_in_first_level`: the same with her own files on the surface of SR388, with 69 of her own animations. The others are stood in for by one of those. One of her colliders
   hangs on her head.

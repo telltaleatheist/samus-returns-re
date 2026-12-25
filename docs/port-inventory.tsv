@@ -8205,7 +8205,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002C5A64	864	24		739	samus	high	file 739: between 002C571C and 002C5E70	src/game/world/samus_movement.cpp	samus_jumps samus_jumps_in_first_level samus_in_play	
 002C5DC4	76	4		739	samus	high	file 739: between 002C571C and 002C5E70	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002C5E10	96	4		739	samus	high	file 739: between 002C571C and 002C5E70	src/game/world/samus_movement.cpp input_ends	input_part	
-002C5E70	1544	52		739	samus	high	file 739: reads its variable 00791D1C			
+002C5E70	1544	52		739	samus	high	file 739: reads its variable 00791D1C	src/game/world/samus_movement.cpp	samus_wall_jumps samus_wall_jumps_in_first_level	
 002C6478	1860	68		739	samus	high	file 739: between 002C5E70 and 002C6BBC	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002C6BBC	96			739	samus	high	class 00791CE4: vtable	src/game/world/samus_movement.cpp	samus_jumps samus_jumps_in_first_level samus_in_play	
 002C6C1C	520	40		739	samus	high	file 739: reads its variable 0074EDA8			
@@ -18637,7 +18637,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A9EBC	68	8			samus	likely	related code 1.00, strength 2.8: callers, shared data, neighbors			
 005A9F00	68	4			bosses	weak	related code 0.65, strength 3.8: callers			
 005A9F44	220	28		1080	samus	high	file 1080: reads its variable 007C3E48	src/game/world/samus_movement.cpp CSamusMovement::gravity_of_action	samus_falls samus_falls_in_levels samus_walks samus_walks_in_first_level	
-005AA020	32	4			samus	weak	related code 1.00, strength 1.2: neighbors			
+005AA020	32	4			samus	weak	related code 1.00, strength 1.2: neighbors	src/game/world/samus_movement.h	samus_wall_jumps samus_wall_jumps_in_first_level	
 005AA040	416	40			samus	weak	related code 0.76, strength 3.1: callers, shared data, neighbors	src/game/world/samus_movement.cpp CSamusMovement::air_friction	samus_falls samus_falls_in_levels samus_walks samus_walks_in_first_level	
 005AA1E0	592	16			samus	weak	related code 0.70, strength 2.9: callers, neighbors, callees			
 005AA430	40				unknown	none	no evidence	src/game/world/samus_movement.h	samus_jumps samus_jumps_in_first_level samus_in_play	
@@ -22853,10 +22853,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006B9AB0	228				unknown	none	no evidence			
 006B9B94	228				unknown	none	no evidence	src/game/collision/mover.cpp	moves_in_space moves_in_levels	
 006B9C78	228				unknown	none	no evidence			
-006B9D5C	88				unknown	none	no evidence			
+006B9D5C	88				unknown	none	no evidence	src/game/collision/find_contact.cpp	samus_wall_jumps samus_wall_jumps_in_first_level	
 006B9DB4	228				unknown	none	no evidence	src/game/collision/find_contact.cpp	contacts_found contacts_found_in_levels	
 006B9E98	88				unknown	none	no evidence			
-006B9EF0	88				unknown	none	no evidence			
+006B9EF0	88				unknown	none	no evidence	src/game/collision/find_contact.cpp	samus_wall_jumps samus_wall_jumps_in_first_level	
 006B9F48	228				unknown	none	no evidence			
 006BA02C	88				unknown	none	no evidence			
 006BA084	744	16			unknown	none	no evidence			

@@ -59,6 +59,26 @@ class ShortTouchList : public TouchListener {
     std::array<Touch, 10> m_touches;                 // +0x08
 };
 
+// The same for 4. vtable 0x006E768C
+class FourTouches : public TouchListener {
+ public:
+    static constexpr uint32_t k3dsSize = 0xE8;
+    uint32_t touched(const Touch& touch) override;   // @ 0x006B9EF0
+
+    uint32_t m_count = 0;                            // +0x04
+    std::array<Touch, 4> m_touches;                  // +0x08
+};
+
+// The same for 2. vtable 0x006E7668
+class TwoTouches : public TouchListener {
+ public:
+    static constexpr uint32_t k3dsSize = 0x78;
+    uint32_t touched(const Touch& touch) override;   // @ 0x006B9D5C
+
+    uint32_t m_count = 0;                            // +0x04
+    std::array<Touch, 2> m_touches;                  // +0x08
+};
+
 // How the ground under a thing is looked for: a line goes from the middle of its box, or from less high, straight down. "Down" is any direction.
 struct GroundSearch {
     Vector3 down{0, -1, 0};
