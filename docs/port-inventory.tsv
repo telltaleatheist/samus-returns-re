@@ -2928,7 +2928,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00190B90	160	8			graphics-engine	weak	related code 0.69, strength 1.0: neighbors			
 00190C30	96	4			graphics-engine	likely	related code 0.94, strength 2.1: callers			
 00190C90	440	4			graphics-engine	weak	related code 0.80, strength 1.7: neighbors, callers	src/game/math/matrix.cpp	look_at_00190C90 camera_works_out_00586974	
-00190E48	180	4			unknown	none	no evidence	src/game/world/character_movement.cpp	movements movements_real	
+00190E48	180	4			unknown	none	no evidence	src/game/math/matrix.cpp	movements movements_real samus_walks samus_walks_in_first_level	
 00190EFC	288	4			unknown	none	no evidence	src/game/graphics/camera.cpp	camera_works_out_00586974	
 0019101C	96	4			unknown	none	no evidence			
 0019107C	60	8			unknown	none	no evidence	src/game/graphics/screen_picture.cpp	make_picture_00172544	
@@ -3132,7 +3132,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0019DEA4	100				unknown	none	no evidence	src/game/world/collision_component.cpp	movements movements_real level_real	
 0019DF08	76				unknown	none	no evidence			
 0019DF54	104				unknown	none	no evidence			
-0019DFBC	36				unknown	none	no evidence	src/game/graphics/model_in_pass.cpp DrawnModel::joint_place	tree_steps, tree_steps_real	
+0019DFBC	36				unknown	none	no evidence	src/game/world/collision_component.cpp	tree_steps, tree_steps_real samus_walks samus_walks_in_first_level	
 0019DFE0	260	28			sdk	high	same code as A Link Between Worlds 00561B30			
 0019E0E4	100				gui	weak	related code 0.64, strength 3.0: callers	src/game/menus/display_object.cpp	widget_has_effect_going_0019E0E4	
 0019E148	104	4			sdk	weak	related code 0.69, strength 1.0: neighbors			
@@ -4346,7 +4346,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001EBDB4	76	4			unknown	none	no evidence			
 001EBE00	72	4			unknown	none	no evidence			
 001EBE48	188				unknown	none	no evidence			
-001EBF04	412	12			unknown	none	no evidence	src/game/world/collision_component.cpp	movements movements_real level_real	
+001EBF04	412	12			unknown	none	no evidence	src/game/world/collision_component.cpp	movements movements_real level_real samus_walks samus_walks_in_first_level	
 001EC0A0	56				enemies	weak	related code 0.73, strength 3.2: callers			
 001EC0D8	160	8			sdk	high	same code as A Link Between Worlds 00561600			
 001EC178	136	12			sdk	weak	related code 0.69, strength 1.0: neighbors	src/game/menus/placement.cpp	placement_outside_001EC178	

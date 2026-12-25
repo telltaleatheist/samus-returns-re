@@ -206,7 +206,7 @@ There is no function for a capsule against a capsule or a line, polygons against
 | buttons and the stick | the messages at +0x2B4, and her input part | her input part is ported (`input_component.h`) and gives the stick as `PlayerStick`; what hears the buttons on the movement's side isn't there |
 | the action: tags, their values, start one by name | 0x1ED38C (247 callers), 0x1ED304, 0x5B33F8, 0x1D988C, 0x1BECA4, 0x1E1FF8, 0x353AF8 | ported (`animation_component.h`, `action_tags.h`; [animation-trees.md](animation-trees.md)) |
 | the animation's motion of the whole body | 0x163DE0, 0x5B3938, 0x5B4078 | ported: `forget_motion`, `motion`, `motion_ahead` of the same |
-| her colliders by name | entity +0x1A0: 0x19DEA4, 0x203FCC | ported (`collision_component.h`), but for colliders that go with a bone |
+| her colliders by name | entity +0x1A0: 0x19DEA4, 0x203FCC | ported (`collision_component.h`) |
 | the space | scenario +0x4D8 | ported, with the sweep for boxes, circles and capsules |
 | tunables | `CTunablePlayerMovement` (0x799E98): the slow motion's factors. Her speeds are fields of the component, not tunables | ported |
 | what she has: Morph Ball, High Jump Boots, Space Jump, Screw Attack | entity +0x18C: 0x186F58, 0x1C895C | not ported |
@@ -247,5 +247,6 @@ After these: hanging and the grapple, water, being hit, the ball
 - `samus_falls_in_levels`: the same with her own file in 4 levels, 12 places in each, falling or thrown.
 - `samus_walks`: she has a drawn model, animation tree and actions, with the tags that say how she stands, walks and turns; on floors, slopes, stairs, at walls and over gaps, with a stick that is held to one side
   for a while and then changes. Her movement and her actions run in two copies of the original that share their memory. After each step the action at play and how far it is are compared too.
-- `samus_walks_in_first_level`: the same with her own files on the surface of SR388, with 69 of her own animations. The others are stood in for by one of those. The collider that hangs on her head isn't compared:
-  ours leaves bones out.
+  Three colliders hang on bones, one of which her model doesn't have, while the model is moved and its joints step before her, after her or not at all, shown and hidden.
+- `samus_walks_in_first_level`: the same with her own files on the surface of SR388, with 69 of her own animations. The others are stood in for by one of those. One of her colliders
+  hangs on her head.

@@ -215,7 +215,12 @@ An actor file can make more, by the call `CreateCollider` (0x35EA28, 0x35E4B4): 
 55 times, with circles and boxes. **A quirk:** after them it looks for one more byte, whether the space keeps it in its tree. But each read of a call's values begins at the first again, so it gets the name's
 first letter, and any name says yes. The two calls that have the byte say yes too.
 
-**Not ported:** a collider with a bone, which 31 of those calls ask for, goes where the entity's model has that bone (0x19DFBC); here it stays where its file puts it. Also what an action does to the colliders
+**On a bone:** 31 of those calls name a bone of the entity's model, and so do collider files, for Samus's head for example. Such a collider goes where the model has that bone at the moment when it is put
+somewhere (0x1EBF04, 0x19DFBC): by the model's place and its joints as they were last moved. The scene moves them after all parts have stepped, so the collider is a step behind what is drawn, unless
+the model's own step came first and moves them at once. While a model is hidden its joints rest, and the collider with them. The bone's scale is taken out, if none of its three parts is 0. Without a
+model, or without that bone, the collider stays where it was.
+
+**Not ported:** what an action does to the colliders
 (0x35F810), and what freezes them (0x35EE08).
 
 ## What isn't ported

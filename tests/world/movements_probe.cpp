@@ -263,6 +263,15 @@ int main() {
             }
             case 'D': acting->part.step(read_one<float>()); break;
             case 'K': acting->part.mA4 = step.a; break;
+            case 'M': {                                           // her model's step, a: 1, it is shown, 2, or steps unshown; b: it goes where she is first
+                DrawnModel& model = acting->model.thing;
+                g_drawer->m_speed = 1;
+                model.m_shown = step.a & 1;
+                if (step.b) model.move(entity->place);
+                model.m_with_scene = true;
+                model.step(read_one<float>(), step.a & 2);
+                break;
+            }
             case 'S': test_stick.now = {read_one<float>(), read_one<float>(), 0}, test_stick.now.length = read_one<float>(); break;
             case 'b': colliders->begin_play(), movement->begin_play(); break;
             case 'o':

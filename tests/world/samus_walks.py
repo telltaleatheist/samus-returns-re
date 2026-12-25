@@ -96,7 +96,14 @@ class Original(movements.Original):
             actions.with_float(struct.unpack("<f", more)[0], 0x35410C, part)
         elif what == "K":
             guest.put(part + 0xA4, a)
-        return self.lines() if what in "APDK" else super().do(what, a, b, more)
+        elif what == "M":                # her model's step
+            thing = actions.the["thing"]
+            files.uc.mem_write(thing + 0x40, bytes([a & 1]))
+            if b:
+                files.call(0x1D53C8, thing, self.entity + 0x64)
+            files.uc.mem_write(thing + 0x2C2, b"\1")
+            actions.with_float(struct.unpack("<f", more)[0], 0x1D5504, thing, a >> 1)
+        return self.lines() if what in "APDKM" else super().do(what, a, b, more)
 
     def lines(self):
         part = actions.the["part"]
@@ -140,17 +147,25 @@ def one_of_her(walls, model, tree, actor, animations, colliders, scale=1.0, in_u
     movements.ours.stdout.read(struct.unpack("<I", movements.ours.stdout.read(4))[0])   # before she has actions
     guest.put(both.original.entity + 0x1A4, 0)
     both.do("A")
+    both.do("M", 1, 1, floats(0))     # the model's place was still each side's own
     return both
 
 
-def walked(both, place, steps, change, look=1):
+def walked(both, place, steps, change, look=1, odd_order=False):
     start(both, None, place, look)
     both.do("P", 0, 6, b"relax\0")
     for step in range(steps):
         change(both, step)
         both.original.stepped = 1
+        # The game's order has the model's step last. Unshown it stays as it was; `odd_order`: at another time too, or not at all.
+        when = step % 7 if odd_order else 0
+        shown = (step % 11 < 8) | (step % 11 == 9) << 1 if odd_order else 1
+        if when == 3:
+            both.do("M", shown, 1, floats(1 / 30))
         both.step()
         both.do("D", more=floats(1 / 30))
+        if when not in (3, 5):
+            both.do("M", shown, when != 1, floats(1 / 30))
     found["walks"] += 1
 
 
@@ -244,7 +259,8 @@ def drawn(rng):
         tree = b"MSAT\1\0\2\0" + trees.listed(nodes) + trees.listed([]) + trees.listed([trees.text(half) + trees.text("n") for half in halves] if two else []) + \
             trees.text("n" if two else halves[0])
         walls, high = floors(rng)
-        both = one_of_her(walls, model, tree, an_actor(rng, halves), {each: actions.with_mover(rng, count) for each in actions.PLAYED}, made_up_samus(), rng.choice((1, 1, 1.25)))
+        both = one_of_her(walls, model, tree, an_actor(rng, halves), {each: actions.with_mover(rng, count) for each in actions.PLAYED}, made_up_samus(
+            *(a_box(b"on_" + bone, b"DAMAGE", 20, 20, 5, 9, bone=bone) for bone in (b"joint0", b"joint%d" % (count - 1), b"nowhere"))), rng.choice((1, 1, 1.25)))
         change = sticks(rng)
 
         def all_of_it(both, step):
@@ -256,7 +272,7 @@ def drawn(rng):
                 both.do("f", more=floats(0, 1.5707964, 0))
             if rng.random() < 0.06:
                 both.do("P", rng.choice((0, 2)), len(its := rng.choice(ACTIONS).encode() + b"\0"), its)
-        walked(both, (rng.uniform(-300, 200), high + rng.choice((0, 0, 40)), 0), 70, all_of_it, rng.choice((-1, 1)))
+        walked(both, (rng.uniform(-300, 200), high + rng.choice((0, 0, 40)), 0), 70, all_of_it, rng.choice((-1, 1)), odd_order=turn % 2 > 0)
     return movements.summary()
 
 
@@ -286,7 +302,6 @@ def in_first_level(rng):
     model, tree = file(hers + "models/samuspower.bcmdl"), file("system/animtrees/samus.bmsat")
     for turn in range(6):
         both = one_of_her(walls, model, tree, actions.head(rng) + actor[group.start():], animations, file(hers + "collisions/samus.bmscd"), in_use=True)
-        both.without = "collider Listener "                     # it hangs on her head, and ours leaves bones out as yet
         level = next(each for each in both.original.colliders if movements.space.said(each + 0x28) == "collision")
         points = [struct.unpack("<2f", guest.uc.mem_read(corner, 8)) for polygon in movements.space.rows(word(level + 0x74) + 0x44, 0x30) for corner in movements.space.rows(polygon, 0xC)]
         x, y = rng.choice(points)

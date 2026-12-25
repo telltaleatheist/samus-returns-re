@@ -533,11 +533,11 @@ def a_capsule(name, radius, length, y, layer=b"NONE"):
     return name + b"\0\0\0" + layer + b"\0\1CAPSULE2D\0" + floats(0, y, 0, radius, length)
 
 
-def made_up_samus():
+def made_up_samus(*more):
     radius, length, short = HERS
     high = length / 2 + radius
     return a_file(a_capsule(b"Character", radius, length, high), a_capsule(b"CharacterNotSupported", radius, short, length + radius - short / 2),
-                  a_box(b"Left", b"HITTABLE_PLAYER", 40, 40, -60, 100), a_box(b"Stand Collider", b"GENERIC", 40, 40, 60, 100))
+                  a_box(b"Left", b"HITTABLE_PLAYER", 40, 40, -60, 100), a_box(b"Stand Collider", b"GENERIC", 40, 40, 60, 100), *more)
 
 
 def a_floor(*corners, name=b"floor", layer=b"GENERIC"):

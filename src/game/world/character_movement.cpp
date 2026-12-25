@@ -29,15 +29,6 @@ void lose(Vector3& speed, const Vector3& toward, float into) {
     speed = {canonical(speed.x - canonical(toward.x * into)), canonical(speed.y - canonical(toward.y * into)), canonical(speed.z - canonical(toward.z * into))};
 }
 
-// Each of the first three rows gets the length 1. @ 0x00190E48
-void make_rows_one_long(Matrix& m) {
-    for (int row = 0; row < 3; ++row) {
-        float(&r)[4] = m.rows[row];
-        const float by = canonical(1.0f / std::sqrt(r[0] * r[0] + r[1] * r[1] + r[2] * r[2]));
-        for (int i = 0; i < 3; ++i) r[i] = canonical(r[i] * by);
-    }
-}
-
 // The turn's own scale, if it has grown away from the entity's, is set right.
 void scale_back(Matrix& turned, float scale) {
     if (whole(scale) <= 0x33D6BF95) return;              // 1e-7

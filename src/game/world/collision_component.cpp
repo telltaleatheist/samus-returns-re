@@ -7,6 +7,7 @@
 #include "game/data/file_reader.h"
 #include "game/engine/game_clock.h"
 #include "game/file/devices.h"
+#include "game/graphics/model_in_pass.h"
 #include "game/math/vector2.h"
 #include "game/reflection/declare.h"
 #include "game/world/actor_class_parts.h"
@@ -146,13 +147,21 @@ void CCollisionComponent::place_all(bool always) {
 void CCollisionComponent::place(ColliderRow& row, bool always) {
     if (!always && row.m_placed_at >= g_step_count) return;
     static const StringId kNone("");
+    const auto move_to = [&row](const Matrix& to) {      // @ 0x00192CDC
+        if (std::memcmp(&to, &row.m_collider->m_place, sizeof to) == 0) return;
+        row.m_collider->m_place = to;
+        row.m_collider->m_bounds_are_old = true;
+    };
     if (row.m_bone == kNone) {
-        const Matrix& to = entity->place.matrix();
-        if (std::memcmp(&to, &row.m_collider->m_place, sizeof to) != 0) {   // @ 0x00192CDC
-            row.m_collider->m_place = to;
-            row.m_collider->m_bounds_are_old = true;
+        move_to(entity->place.matrix());
+    } else if (CComponent* const model = entity->way(Way::kModelUpdater)) {
+        DrawnModel* const drawn = model->drawn_model();
+        if (Matrix bone; drawn && drawn->joint_place(row.m_bone, bone)) {   // @ 0x0019DFBC
+            const Vector3 scale = scale_of(bone);
+            if (scale.x != 0 && scale.y != 0 && scale.z != 0) make_rows_one_long(bone);
+            move_to(bone);
         }
-    }   // Left out: one with a bone goes where the entity's model has that bone (0x0019DFBC). It stays where its file puts it.
+    }
     row.m_placed_at = g_step_count;
 }
 

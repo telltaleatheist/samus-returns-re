@@ -27,6 +27,7 @@ Matrix place_and_scale(const Vector3& place, const Vector3& scale);   // 0x001E4
 Matrix turn_by(const Vector3& angles);   // @ 0x0020FB4C, 0x001F6944, in radians
 Matrix place_turn_and_scale(const Vector3& place, const Vector3& angles, const Vector3& scale);   // @ 0x001E49E4, in radians
 Vector3 scale_of(const Matrix& m);   // the length of each column
+void make_rows_one_long(Matrix& m);  // the first three, less the place. @ 0x00190E48
 // The turns about x, y and z, in radians, that `turn_by` would make it from. Any scale is taken out first. @ 0x0020A5B4
 Vector3 angles_of(const Matrix& m);
 // The same when it is known what the turn about z was: a matrix has two such sets of turns, and this is the one that keeps it. From -pi to pi.

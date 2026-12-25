@@ -245,6 +245,14 @@ Vector3 scale_of(const Matrix& m) {
     return {column(0), column(1), column(2)};
 }
 
+void make_rows_one_long(Matrix& m) {
+    for (int row = 0; row < 3; ++row) {
+        float(&r)[4] = m.rows[row];
+        const float by = canonical(1.0f / std::sqrt(r[0] * r[0] + r[1] * r[1] + r[2] * r[2]));
+        for (int i = 0; i < 3; ++i) r[i] = canonical(r[i] * by);
+    }
+}
+
 Matrix between(const Matrix& a, const Matrix& b, float share) {
     const auto place_of = [](const Matrix& m) { return Vector3{m.rows[0][3], m.rows[1][3], m.rows[2][3]}; };
     const Vector3 place = along(place_of(a), place_of(b), share), scale = along(scale_of(a), scale_of(b), share);
