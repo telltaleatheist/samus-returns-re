@@ -6,7 +6,6 @@
 
 #include "game/math/vector2.h"
 #include "game/menus/placement.h"
-#include "game/text/font.h"
 
 namespace msr::game {
 

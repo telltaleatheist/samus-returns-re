@@ -49,10 +49,21 @@ def source_classes():
     return found
 
 
+class Seen(Layouts):
+    """A class with members that have no one place on the 3DS (a standard string or vector) keeps its record, vtable and
+    k3dsSize, and no offsets. One that registers such a member fails where its fields are compared."""
+
+    def _open(self, c, raw):
+        try:
+            super()._open(c, raw)
+        except RuntimeError:
+            c.leaves, c.size = [], c.size or 0
+
+
 def layouts():
     """Where the members are, on the 3DS and here, of every class the list's headers bring."""
     glue = "\n".join(re.findall(r'^#include ".*"$', (ROOT / LIST).read_text(), re.M)) + "\n"
-    known = Layouts("registrations", glue)
+    known = Seen("registrations", glue)
     records = {g.address: g for g in known.globals.values()}
     known.globals = {}                       # their addresses here would need the whole game linked in
     known.load(native.library("registrations", [], glue, known.table()))

@@ -7,9 +7,10 @@
 #include <vector>
 
 #include "game/math/vector2.h"
-#include "game/text/font.h"
 
 namespace msr::text {
+
+class Font;
 
 // One of a scene's stages: how a length in its pixels becomes a part of its width or height, and back.
 struct StageScale {

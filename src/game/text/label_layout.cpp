@@ -5,6 +5,7 @@
 #include <cstdio>
 
 #include "crt/arm_float.h"
+#include "game/text/font.h"
 
 namespace msr::text {
 

@@ -13,10 +13,10 @@ namespace msr::game {
 text::StageScale scale_of(int32_t stage);
 Color on_screen(const Color& color, float shade = 1.0f);
 
-// 0x19C bytes.
 // vtable 0x006E5DAC
 class CLabel : public CDisplayObject {
  public:
+    static constexpr uint32_t k3dsSize = 0x19C;
     static CClass s_class;   // @ 0x0079C6D8
     static void declare(Declare<CLabel>& d);             // @ 0x005033B8, nothing
     const CClass* get_class() const override { return &s_class; }
@@ -77,7 +77,7 @@ class CLabel : public CDisplayObject {
     // What a line draws with, beside its page's.
     struct Line {
         LineItem* m_item;                      // +0x44
-        int32_t m_glyphs;                      // the item's
+        int32_t m_glyphs;                      // ours alone: the original asks the item
         float m_down = 0;                      // +0x28
         std::vector<PictureItem*> m_pictures;  // +0x30 of each mark; null for one that couldn't be made
     };
@@ -90,8 +90,8 @@ class CLabel : public CDisplayObject {
     float line_height();                   // in the label's own measure
 
     std::vector<text::LabelPage> m_pages;      // +0x164
-    std::vector<std::vector<Line>> m_lines;    // each page's
-    int32_t m_items_stage = 0;                 // +0x00 of each line
+    std::vector<std::vector<Line>> m_lines;    // ours alone: each page's, which holds them itself in the original
+    int32_t m_items_stage = 0;                 // ours alone: the original has it in each line, +0x00
 };
 
 }  // namespace msr::game

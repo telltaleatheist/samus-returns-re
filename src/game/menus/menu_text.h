@@ -5,11 +5,16 @@
 #include "game/menus/display_object.h"
 #include "game/menus/label_items.h"
 
+namespace msr::text {
+class Font;
+}
+
 namespace msr::game {
 
-// 0x154 bytes. vtable 0x006E5CA0
+// vtable 0x006E5CA0
 class CText : public CDisplayObject {
  public:
+    static constexpr uint32_t k3dsSize = 0x154;
     static CClass s_class;   // @ 0x00798248
     static void declare(Declare<CText>& d);              // @ 0x00500280, nothing
     const CClass* get_class() const override { return &s_class; }
@@ -52,7 +57,7 @@ class CText : public CDisplayObject {
     void make_item(const text::Font& font);    // @ 0x004FFD08
     void place_item();                         // @ 0x004FFE6C
 
-    int32_t m_item_stage = 0;              // the original asks the item
+    int32_t m_item_stage = 0;              // ours alone: the original asks the item
 };
 
 }  // namespace msr::game
