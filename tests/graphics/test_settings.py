@@ -41,6 +41,14 @@ switch(0x00170B1C, "set_depth_write", "m_depth_write")
 switch(0x00549B20, "set_stencil", "m_stencil")
 
 
+@differential(0x00192D74, takes=[], returns="void", glue=glue("draw_state", "drop_kept_state()", ""), **STATE)
+def drop_kept_state_00192D74(rng):
+    kept, told = Object("DrawState"), Object("DrawState")
+    for changed in (0, 1):
+        for now in (kept, told, None):
+            yield Case(uses=state(rng, m_kept=now, m_kept_told=told, m_blend_changed=changed, m_state_changed=1))
+
+
 def choice(address, name, member):
     """A setter that takes one of the game's numbers: every one it knows and some it doesn't, from every one before."""
     def cases(rng):

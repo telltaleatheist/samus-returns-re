@@ -56,6 +56,11 @@ void choose_screen(uint32_t screen) {
     request.m_target_now->m_width = screen == 2 ? 320 : 400;
 }
 
+void drop_kept_state() {
+    g_draw_request.m_kept = nullptr;
+    g_draw_request.m_blend_changed = false;
+}
+
 void set_blend(bool on) { switch_state(g_draw_request.m_blend, g_draw_state.m_blend, on); }
 void set_alpha_test(bool on) { switch_state(g_draw_request.m_alpha_test, g_draw_state.m_alpha_test, on); }
 void set_depth_test(bool on) { switch_state(g_draw_request.m_depth_test, g_draw_state.m_depth_test, on); }

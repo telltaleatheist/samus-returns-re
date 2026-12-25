@@ -139,6 +139,8 @@ void set_stencil_compare(int compare, int reference, int mask);        // @ 0x00
 // that holds only zeros (0x0070B120), so every operation is "keep".
 void set_stencil_operations(int compared, int fail, int depth_fail, int pass);
 
+void drop_kept_state();                           // @ 0x00192D74, no material's own state from here on
+
 void tell_viewport(gfx::DrawSettings& told);                              // @ 0x005C79DC and its caller
 void tell_state(const DrawState& state, gfx::DrawSettings& told);         // @ 0x005C6634
 void tell_material_state(const DrawState& state, gfx::DrawSettings& told);   // @ 0x0054A220, without the depth settings

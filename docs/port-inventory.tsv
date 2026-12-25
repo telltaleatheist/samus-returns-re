@@ -2440,7 +2440,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0016D6E4	440	8			unknown	none	no evidence	src/game/file/devices.cpp	file_devices device_requests	
 0016D89C	140	12			engine	weak	related code 0.69, strength 1.0: neighbors	src/game/file/devices.cpp	file_devices device_requests	
 0016D928	300	16		59	engine	high	file 59: reads its variable 00709518	src/game/file/devices.cpp	file_devices device_requests	
-0016DA54	96	4			unknown	none	no evidence			
+0016DA54	96	4			unknown	none	no evidence	src/game/math/matrix.cpp	settle_sprite_005DF478 settle_text_005DF5A0	
 0016DAB4	516	4			sdk	weak	related code 0.80, strength 2.0: callers, neighbors			
 0016DCB8	300	8			sdk	likely	related code 0.88, strength 2.5: callers, neighbors			
 0016DDE4	32				sdk	likely	related code 0.89, strength 2.0: callers, neighbors			
@@ -2969,7 +2969,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00192D38	12	4	returns constant	833	collision	high	file 833: reads its variable 007985EC			
 00192D44	16	4			graphics-engine	weak	related code 0.75, strength 2.9: callers, shared data, neighbors			
 00192D54	32				graphics-engine	weak	related code 0.80, strength 2.0: callers, neighbors			
-00192D74	40	4			graphics-engine	likely	related code 0.88, strength 3.3: callers, neighbors			
+00192D74	40	4			graphics-engine	likely	related code 0.88, strength 3.3: callers, neighbors	src/game/graphics/draw_state.cpp	drop_kept_state_00192D74	
 00192D9C	48	4			graphics-engine	likely	related code 0.91, strength 2.6: callers, neighbors			
 00192DCC	68	4			graphics-engine	likely	related code 1.00, strength 3.0: neighbors, callers			
 00192E10	16				graphics-engine	likely	related code 1.00, strength 3.0: neighbors, callers			
@@ -3449,7 +3449,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B24C8	368				gui	weak	related code 0.77, strength 0.9: callers			
 001B2638	12				unknown	none	no evidence			
 001B2644	12				unknown	none	no evidence			
-001B2650	16	4			graphics-engine	weak	related code 0.62, strength 1.8: callers			
+001B2650	16	4			graphics-engine	weak	related code 0.62, strength 1.8: callers	src/game/graphics/flat_items.cpp	settle_sprite_005DF478 settle_text_005DF5A0	
 001B2660	28				unknown	none	no evidence	src/game/file/pack_manager.cpp	file_devices device_requests	
 001B267C	76	4			unknown	none	no evidence	src/game/file/devices.cpp	file_devices device_requests	
 001B26C8	108				unknown	none	no evidence			
@@ -4120,8 +4120,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001DCE6C	476				unknown	none	no evidence	src/game/base/named_values.cpp	set_float_001DCE6C	
 001DD048	936				unknown	none	no evidence			
 001DD3F0	16				graphics-engine	weak	related code 0.60, strength 1.5: callers			001DD400
-001DD400	20				unknown	none	no evidence			
-001DD414	348				unknown	none	no evidence			
+001DD400	20				unknown	none	no evidence	src/game/math/matrix.cpp	settle_sprite_005DF478 settle_text_005DF5A0	
+001DD414	348				unknown	none	no evidence	src/game/math/matrix.cpp	product_001DD414 settle_sprite_005DF478 settle_text_005DF5A0	
 001DD570	1748	20			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lgc.c	lua_scripts lua_suite	
 001DDC44	372	40			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lundump.c	lua_scripts lua_shipped lua_suite	
 001DDDB8	728	28			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lvm.c	lua_scripts lua_suite	
@@ -17023,7 +17023,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00549F0C	24	4		84	graphics-engine	high	file 84: between 00549E6C and 0054A180			
 00549F24	104	12		84	graphics-engine	high	file 84: between 00549E6C and 0054A180			
 00549F8C	16	4		84	graphics-engine	high	file 84: between 00549E6C and 0054A180			
-00549F9C	108	8		84	graphics-engine	high	file 84: between 00549E6C and 0054A180			
+00549F9C	108	8		84	graphics-engine	high	file 84: between 00549E6C and 0054A180	src/game/graphics/flat_items.cpp	settle_sprite_005DF478 settle_text_005DF5A0	
 0054A008	104			84	graphics-engine	high	file 84: between 00549E6C and 0054A180			
 0054A070	8			84	graphics-engine	high	file 84: between 00549E6C and 0054A180			
 0054A078	64	4		84	graphics-engine	high	file 84: between 00549E6C and 0054A180			
@@ -17061,7 +17061,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0054ADD0	200	32		1007	graphics-engine	high	file 1007: between 0054ADC4 and 0054AE98	src/game/graphics/texture_units.cpp	set_texture_0054A51C set_texture_0054A5DC set_texture_0054A69C	
 0054AE98	120	16		1007	graphics-engine	high	file 1007: reads its variable 007ADCE0	src/game/graphics/texture_units.cpp	tell_first_texture_0054AE98	
 0054AF10	40				graphics-engine	weak	related code 0.82, strength 2.0: neighbors			
-0054AF38	240	12		1008	graphics-engine	high	file 1008: reads its variable 007C2678			
+0054AF38	240	12		1008	graphics-engine	high	file 1008: reads its variable 007C2678	src/game/graphics/draw.cpp	draw_0054B044	
 0054B028	28	4		1008	graphics-engine	high	file 1008: reads its variable 007C2678	src/game/graphics/draw.cpp	draw_0054B044	
 0054B044	100	8			graphics-engine	likely	related code 0.94, strength 5.6: neighbors, callees, callers	src/game/graphics/draw.cpp	draw_0054B044	
 0054B0A8	264	12			graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors	src/game/graphics/shader_file.cpp	shader_files	
@@ -17848,7 +17848,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00589314	56	8			graphics-engine	likely	related code 1.00, strength 2.2: callers, neighbors			
 0058934C	172	8			graphics-engine	likely	related code 1.00, strength 3.1: callers, neighbors, callees			
 005893F8	1508	52			graphics-engine	likely	related code 0.94, strength 3.2: callees, callers, neighbors			
-005899DC	280				graphics-engine	likely	related code 0.85, strength 2.6: callers, callees, neighbors			
+005899DC	280				graphics-engine	likely	related code 0.85, strength 2.6: callers, callees, neighbors	src/game/graphics/flat_items.cpp	draw_item_005899DC draw_sprite_0058BFA0 draw_text_0058B7D0	
 00589AF4	92	4			graphics-engine	likely	related code 0.92, strength 2.4: callers, neighbors			
 00589B50	12				graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors			
 00589B5C	76	12			graphics-engine	likely	related code 1.00, strength 2.5: callers, neighbors			
@@ -17870,11 +17870,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0058B0B4	812	32			graphics-engine	likely	related code 1.00, strength 5.0: callers, neighbors, callees			
 0058B3E0	268	8			graphics-engine	likely	related code 0.87, strength 3.0: neighbors, shared data, callees			
 0058B4EC	740	4			graphics-engine	likely	related code 0.94, strength 3.2: callers, callees, neighbors			
-0058B7D0	268	8			graphics-engine	likely	related code 0.87, strength 3.0: neighbors, shared data, callees			
+0058B7D0	268	8			graphics-engine	likely	related code 0.87, strength 3.0: neighbors, shared data, callees	src/game/graphics/flat_items.cpp	draw_text_0058B7D0	
 0058B8DC	692	8			graphics-engine	likely	related code 0.95, strength 8.0: callees, callers, neighbors			
 0058BB90	560	4			graphics-engine	likely	related code 1.00, strength 3.5: neighbors, callers			
 0058BDC0	480	8		50	graphics-engine	high	file 50: reads its variable 00771C54			
-0058BFA0	1112	12			graphics-engine	likely	related code 0.96, strength 9.8: callees, neighbors, shared data			
+0058BFA0	1112	12			graphics-engine	likely	related code 0.96, strength 9.8: callees, neighbors, shared data	src/game/graphics/flat_items.cpp	draw_sprite_0058BFA0	
 0058C3F8	72	12		83	graphics-engine	high	file 83: reads its variable 00777164			
 0058C440	400	4			graphics-engine	likely	related code 0.94, strength 3.4: neighbors, callers			
 0058C5D0	56				graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors			
@@ -20114,11 +20114,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005DF40C	20				unknown	none	no evidence			
 005DF420	44				unknown	none	no evidence			
 005DF44C	44				graphics-engine	weak	related code 1.00, strength 1.5: callers			
-005DF478	72				graphics-engine	weak	related code 0.79, strength 1.1: callers, callees			
+005DF478	72				graphics-engine	weak	related code 0.79, strength 1.1: callers, callees	src/game/graphics/flat_items.cpp	settle_sprite_005DF478 draw_sprite_0058BFA0	
 005DF4C0	24	4			unknown	none	no evidence			
 005DF4D8	124	4			unknown	none	no evidence			
 005DF554	76				unknown	none	no evidence			
-005DF5A0	124	4			unknown	none	no evidence			
+005DF5A0	124	4			unknown	none	no evidence	src/game/graphics/flat_items.cpp	settle_text_005DF5A0 draw_text_0058B7D0	
 005DF61C	68				unknown	none	no evidence			
 005DF660	300	8			unknown	none	no evidence			
 005DF78C	268	8			unknown	none	no evidence			

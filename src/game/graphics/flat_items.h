@@ -1,0 +1,70 @@
+// The two things a flat pass draws: a picture, and a run of text. docs/graphics.md, "Pictures and text".
+#pragma once
+#include <cstdint>
+
+#include "game/graphics/texture_pool.h"
+#include "game/graphics/vertex_format.h"
+#include "game/graphics/vertex_numbers.h"
+#include "game/math/matrix.h"
+
+namespace msr::game {
+
+enum class ShownTo : int32_t { kLeftEye = 0, kRightEye = 1, kBothEyes = 2 };
+
+struct FlatSprite {
+    Matrix m_place;                  // +0x14
+    const Texture* m_texture;        // +0x54
+    VertexFormat* m_vertices[2];     // +0x58
+    uint32_t m_vertices_now;         // +0x60, which of the two
+    IndexBuffer* m_indices;          // +0x64
+    int32_t m_blend_equation;        // +0xC8
+    int32_t m_blend_source;          // +0xCC
+    int32_t m_blend_target;          // +0xD0
+    Matrix m_on_screen;              // +0xE8, m_place for the screen's shape, once m_settled
+    ShownTo m_shown_to;              // +0x128, with m_per_eye
+    int32_t m_look;                  // +0x12C, one number for the blending and the filter: the same one, the same settings
+    int32_t m130;                    // +0x130, 1: the second constant color is 0 while it is drawn
+    uint8_t m_color[4];              // +0x134
+    bool m_hidden;                   // +0x138
+    bool m_smooth;                   // +0x139
+    bool m_settled;                  // +0x13A
+    bool m_per_eye;                  // +0x13B, in 3D there is one for each eye; without it, the one for both
+};
+
+struct FlatText {
+    Vector3 m_place;                 // +0x24
+    Vector3 m_scale;                 // +0x30
+    VertexFormat* m_vertices[2];     // +0xC8
+    uint32_t m_vertices_now;         // +0xD0
+    IndexBuffer* m_indices;          // +0xD4
+    const Texture* m_texture;        // +0xD8
+    int32_t m_blend_equation;        // +0xDC
+    int32_t m_blend_source;          // +0xE0
+    int32_t m_blend_target;          // +0xE4
+    Matrix m_on_screen;              // +0x100
+    int32_t m_look;                  // +0x140
+    bool m_settled;                  // +0x144
+    bool m_smooth;                   // +0x147
+    uint8_t m_color[4];              // +0x148
+};
+
+// The part of the drawing object (the pointer at 0x0076F348) that flat items use.
+struct Painter {
+    float m_width;                   // +0x8AE4, of the view
+    float m_height;                  // +0x8AE8
+    int32_t m_eye;                   // +0x8EF8, -1: not one of the two
+    uint32_t m_draws;                // +0x8EFC, in this pass
+    const ProgramNumber* m_place;    // +0x8F20, the program's place for an item's matrix
+    int32_t m_look;                  // +0xCEAC, the last item's; -1: no item was drawn yet
+};
+
+void draw_sprite(Painter& painter, FlatSprite& sprite);   // @ 0x0058BFA0
+void draw_text(Painter& painter, FlatText& text);         // @ 0x0058B7D0
+
+const Matrix& settle(FlatSprite& sprite, const Painter& painter);   // @ 0x005DF478
+const Matrix& settle(FlatText& text, const Painter& painter);       // @ 0x005DF5A0
+
+// Tells what changed, unless that is done, and draws.
+void draw_item(Painter& painter, bool told);              // @ 0x005899DC
+
+}  // namespace msr::game

@@ -9,7 +9,7 @@ the game's code. Sizes are in KB of the original code; the total is the whole te
 | enemies | 4,369 | 834 | 756 | 44 | 34 | 111 | 28 | 14.1% |
 | bosses | 3,822 | 731 | 692 | 13 | 25 | 103 | 25 | 12.4% |
 | samus | 1,999 | 601 | 533 | 26 | 42 | 78 | 80 | 10.2% |
-| graphics-engine | 1,866 | 576 | 315 | 179 | 81 | 34 | 30 | 9.7% |
+| graphics-engine | 1,866 | 576 | 315 | 179 | 81 | 34 | 32 | 9.7% |
 | world | 1,386 | 447 | 352 | 32 | 62 | 40 | 12 | 7.6% |
 | engine | 563 | 311 | 265 | 6 | 40 | 61 | 27 | 5.3% |
 | lua | 1,269 | 268 | 220 | 13 | 35 | 18 | 119 | 4.5% |
@@ -17,8 +17,8 @@ the game's code. Sizes are in KB of the original code; the total is the whole te
 | sdk | 1,600 | 167 | 132 | 16 | 19 | 12 | 10 | 2.8% |
 | game-sound | 181 | 48 | 36 | 5 | 7 | 3 | 3 | 0.8% |
 | crt | 29 | 7 | 7 | 0 | 0 | 1 | 0 | 0.1% |
-| unknown | 3,515 | 729 | 0 | 0 | 0 | 28 | 76 | 12.3% |
-| **total** | 23,036 | 5906 | 4232 | 528 | 418 | 564 | 424 | 100% |
+| unknown | 3,515 | 729 | 0 | 0 | 0 | 28 | 77 | 12.3% |
+| **total** | 23,036 | 5906 | 4232 | 528 | 418 | 564 | 427 | 100% |
 
 Unknown means that no evidence below reached the function. 44 KB of it is the initializers of 127 source files that
 nothing names. Treat a weak label as a hint: about a third of them are wrong.

@@ -22,4 +22,7 @@ void tell_state_and_viewport();               // @ 0x0054A180
 // the buffer stayed the same are drawn as they were counted the first time, as in the original.
 void draw(bool again);
 
+// @ 0x0054AF38. The draw as it stands, even of no indices: the sprites' own path.
+void draw_as_set();
+
 }  // namespace msr::game

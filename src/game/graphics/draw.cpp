@@ -26,7 +26,6 @@ void draw_now(const gfx::Draw& draw) {
         rows = 0;
 }
 
-// 0x0054AF38
 void draw_current(const VertexFormat* format, const IndexBuffer* indices) {
     VertexFormatChoice& choice = g_vertex_format;
     if (choice.m_last_drawn != format || choice.m_last_indices != indices) {
@@ -97,6 +96,11 @@ void draw(bool again) {
     const IndexBuffer* indices = g_index_buffer.m_current;
     if (indices->m_count != 0)
         draw_current(g_vertex_format.m_current, indices);
+}
+
+void draw_as_set() {
+    if (g_vertex_format.m_current && g_index_buffer.m_current)   // FIX (A): the original reads through null
+        draw_current(g_vertex_format.m_current, g_index_buffer.m_current);
 }
 
 }  // namespace msr::game

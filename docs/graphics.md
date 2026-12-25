@@ -67,7 +67,7 @@ Decision #1084: the game's code tells the renderer what it draws, in its own ter
 - **A vertex program's numbers have ids**, looked up when the program is chosen (0x1750BC, 0x1BDCCC): matrices (0x19395C), rows (0x1B4D24, 0x1B4DB8), switches
   (0x1B4CF0). Each handle names a place in the program, and ours tells numbers by that place.
 - **Fills and copies** go through the same request queue as command lists (0x1AE170) and are told on their own.
-- **One way around it**: for a sprite, when 0x549D98 answers 2, 0x58BFA0 calls the parts of 0x5497F8 and the draw's inner function (0x54AF38) itself. It needs telling too.
+- **One way around it**: for a sprite, when 0x549D98 answers 2, 0x58BFA0 calls the parts of 0x5497F8 and the draw's inner function (0x54AF38) itself. Ours does the same.
 - **0x54B044 with 1 repeats the last draw's commands.** Told as the same draw with the settings as they are now.
 
 **Settings written only in part.** Commands can change some bytes of a register and leave the rest. In the captures that happens to 25 registers, among them: which texture units
@@ -91,6 +91,7 @@ whole, so the renderer has no halves to put together. The tests that compare wit
 | `pixel_settings` | what a shader file says of pixels | 0x7AD1F0, 0x764564 |
 | `program_choice` | choosing a shader for a draw, and the numbers it starts with | 0x764694, 0x70AE50 |
 | `vertex_format` | vertices and indices in memory, and what each input of a program reads | 0x764730, 0x7645C8 |
+| `flat_items` | a picture and a run of text, drawn ("Pictures and text" below) | 0x76F348 |
 | `draw` | what changed goes to the renderer (0x5497F8), then the draw (0x54B044) | 0x7645C8, 0x764730 |
 
 **What the renderer is told** is `src/platform/gfx/draw_settings.h`: one struct of plain values that holds everything told so far, with a bit for each part that changed since the
@@ -116,8 +117,25 @@ same registers from what ours told; a register that only one side has fails the 
 - **lights** (1.8 KB of 0x1750BC and what it calls, and more below it): their setters (0x54BC34 to 0x54C2C4, 0x1D2F80 to 0x1D3080, 0x1E5810), their tables (0x1AD478, 0x54BEC4), a
   program's numbers for them (0x19A2A4, 0x193ADC) and what is told of them (0x54CF6C, 0x54C2F0, 0x1BD064). `LightHooks` in `pixel_settings.h` has the three places where they belong.
   The menus use none.
-- **the sprite function itself** (0x58BFA0), which belongs with the menus' items. The parts it calls are here: `tell_state_and_viewport`, `tell_first_texture`, `tell_stage_colors`, `draw`.
+- **what hands the items over** (0x58F2C4, 0x58A2D0): the screen, the clear, the view, the program (0x155A08), then the items in the order they came.
 - setters that take a whole material: 0x170840, 0x170B4C.
+
+## Pictures and text
+
+`flat_items` has the two functions that a flat pass draws with: 0x58BFA0 for a picture, 0x58B7D0 for a run of text. Each takes the drawing object and one item. An item brings its texture, one color, two
+sets of vertices with a number that says which is used, its indices, and its place.
+
+- **The look** is one number for the blending and the filter together. An item with the last one's number sets neither. Both kinds of item share the memory of the last one.
+- **The place** is worked out once and kept until the item says otherwise. A picture has a whole matrix, a text a place and a scale (the turn it gives 0x1E49E4 is always 0). Then y is stretched by the view's width / height
+  and the move along y is turned around (0x549F9C). A width / height of 0, less than 0 or no number counts as 1.6666666.
+- **The second constant color** goes back to (255, 0, 0, 0) after a picture that changed it; 0x155A08 sets it so before the first. One whose +0x130 is 1 is drawn with 0 in its place. What the game's program does with it: not read.
+- **A text's color** is told only when the program has a stage that takes one. A picture's always is.
+- **On the touch screen** (0x549D98 answers 2) a picture takes a way of its own: the first tells everything; one with another look tells the state and the textures; the rest only the first texture and the colors. A text
+  goes the ordinary way.
+- **Pictures for one eye:** a picture can be for the left eye, the right one or both (+0x128), and says whether that counts (+0x13B). With 3D on and the slider above 0.1 the original draws the ones for one eye, and
+  without it the ones for both. Ours has no 3D, so it draws the ones for both. On the touch screen it doesn't count.
+
+The tests (`tests/graphics/test_flat_items.py`) compare every call the two make, in order, with what it is given, 3D off in both.
 
 ## The shader files
 
