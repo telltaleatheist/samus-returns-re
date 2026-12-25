@@ -58,9 +58,9 @@ bool CPowerBeamGun::fire_one(const FireKind& how, const Vector3& muzzle, const V
     shot->m_at = muzzle, shot->m_direction = direction;
     shot->m_goes_through_blocks = false;
     shot->m_bits = numbers.source.kinds;
-    shot->m10 = numbers.damage;
-    shot->m8 = numbers.charge_damage_factor;
-    shot->mC = how.m_kind == FireKind::kThree ? numbers.boost_metroid_damage_factor : 1.0f;
+    shot->m_damage = numbers.damage;
+    shot->m_charged_factor = numbers.charge_damage_factor;
+    shot->m_metroid_factor = how.m_kind == FireKind::kThree ? numbers.boost_metroid_damage_factor : 1.0f;
     shot->m14 = numbers.heat;
     shot->m18 = 0;
     const auto* const movement = static_cast<const CMovementComponent*>(m_entity->way(Way::kMovement));

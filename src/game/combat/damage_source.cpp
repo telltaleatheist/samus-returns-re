@@ -15,20 +15,21 @@ constexpr std::string_view kNames[] = {
 };
 static_assert(std::size(kNames) == 32);
 
-uint32_t kind_of(std::string_view name) {
+}  // namespace
+
+uint32_t damage_source_of(std::string_view name) {
     if (name == "ALL") return kAllDamage;
     for (size_t i = 0; i < std::size(kNames); ++i)
         if (name == kNames[i]) return 1u << i;
     return 0;
 }
-}  // namespace
 
 void DamageSources::add(const char* text) {
     names.set(text);
     std::string_view rest = names.c_str();   // FIX (A): empty for null, which the original reads through
     while (!rest.empty()) {
         const size_t bar = rest.find('|');
-        kinds |= kind_of(rest.substr(0, bar));
+        kinds |= damage_source_of(rest.substr(0, bar));
         rest.remove_prefix(bar == rest.npos ? rest.size() : bar + 1);
     }
 }

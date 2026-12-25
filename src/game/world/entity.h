@@ -126,6 +126,9 @@ enum EntityFlag : uint8_t { kListed = 0x02, kBeginsPlay = 0x04, kFromStore = 0x0
 // 0x001A8290 and 0x0026C724
 std::unique_ptr<CComponent> make_component(const StringId& component);
 
+// Whether the part is of that class. Nothing is of one that isn't ported.
+bool is_of(const CComponent& part, const StringId& component);
+
 // A new entity of that class, with its parts, told what the file says, at 0, 0, 0. Null without a class. Its name is that one or, if
 // something in the lists has it, one like it. With kListed the lists own it, else the caller does. With kFromStore, and a class that the store has:
 // one of those, with its own name, which the lists have, or null when all are in use. @ 0x001A8290, with 0x001A4C24

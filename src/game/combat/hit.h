@@ -1,0 +1,36 @@
+// What someone is hit with, as the one who is hit is told; and what comes of it. docs/life.md.
+#pragma once
+#include <cstdint>
+
+#include "game/collision/contact.h"
+
+namespace msr::game {
+
+class CEntity;
+
+// vtable 0x006CC0C8
+struct Hit {                                         // @ 0x0020EE08, 0x00216A7C
+    static constexpr uint32_t k3dsSize = 0x80;
+    float m_damage = 0;                              // +0x04
+    CEntity* m_by = nullptr;                         // +0x08
+    // +0x0C not kept, 16 bytes: nothing ported looks at it
+    bool m_without_action = false;                   // +0x1C, who dies of it plays no action
+    // +0x1D not kept, 3 bytes: nothing
+    Collider* m_touched = nullptr;                   // +0x20, of who is hit
+    uint32_t m_edge = ShapeListener::kNoEdge;        // +0x24
+    Contact m_contact;                               // +0x28
+    // +0x54 not kept, 16 bytes: nothing ported looks at it
+    uint32_t m_kinds = 0;                            // +0x64, a DamageSource for each
+    // +0x68 not kept, 4 bytes: a name, not known
+    float m6C = 0;                                   // +0x6C, the shot's +0x14
+    float m70 = 0;                                   // +0x70, the shot's +0x18
+    // +0x74 not kept, 12 bytes: nothing ported looks at it
+};
+
+// What comes of a hit. Others: the enemies' own.
+enum class HitResult : int32_t { kNothing = 0, kHurt = 1, kNoHarm = 2, kCannotBeHurt = 7, kFliesOn = 0xC };
+
+// Whether what hits one goes on behind it.
+enum class Passes : int32_t { kNo = 0, kYes = 1, kUnmet = 2 };   // kUnmet: it isn't even hit
+
+}  // namespace msr::game

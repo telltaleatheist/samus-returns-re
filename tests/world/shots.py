@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """The shots of the beams, ours (src/game/combat/shots.h) against the original's: a place among the fifty (0x273E44), how one begins (0x5485B8), how it leaves the
 gun (0x594C6C, 0x5CC070), and the step of all (0x273E94, 0x548944, 0x548150) with what is in the way (0x547980, 0x54800C, 0x5482AC, the listener 0x6BA710) and the
-screen (0x5DECBC, 0x1D9BD0, 0x1F8584). After each shot and each step all that is kept of a shot is compared bit by bit.
+screen (0x5DECBC, 0x1D9BD0, 0x1F8584). "hurts": what they do to creatures and things with drawn life parts (0x5471A0, 0x5476D4, 0x547368, 0x548ABC, 0x328900), one behind
+the other. After each shot and each step all that is kept of a shot is compared bit by bit.
 
 Stood in for: whose a collider is (0x1EB828), the action's tags (0x1ED38C), the gun's own functions, the pictures of shots and hits, and what a creature does
-about a shot: it takes it. "drawn": shots among shapes, and the cases by themselves; no block is there. "real": the same through the walls of the cartridge's
-levels. "blocks": into blocks of every kind, with the original's own (0x5B4B04, 0x15D7AC, 0x548410, 0x548528, 0x1BBE5C), under each of the rules that scripts set;
+about a shot: it takes it, and in "hurts" gives a drawn answer, and what it was told is compared. "drawn": shots among shapes, and the
+cases by themselves; no block is there. "real": the same through the walls of the cartridge's levels. "blocks": into blocks of every kind, with the original's own (0x5B4B04, 0x15D7AC, 0x548410, 0x548528, 0x1BBE5C), under each of the rules that scripts set;
 stood in for there is also what blocks.py names, but its pool: the blocks have no models. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import math
@@ -75,6 +76,7 @@ class Original(shapes.Original):
         guest.put(self.camera + 0xD8, self.view)
         guest.put(self.view + 0x114, self.matrices)
         self.given = self.room(0x40)
+        self.creatures = {}
         for at in (0x7CB6AC + 0xC, 0x7A09D4 + 0x48):              # the library's own numbers for the two eyes: any will do while 3D is off
             uc.mem_write(at, floats(1))
 
@@ -83,6 +85,28 @@ class Original(shapes.Original):
         at = guest.allocate(size)
         uc.mem_write(at, bytes(size))
         return at
+
+    def creature(self, i, how, name, open_to, answer):
+        """One with a life part of a character or of a thing, or with none."""
+        if i not in self.creatures:
+            self.creatures[i] = [self.room(size) for size in (0x90, 0x50, 0x1C8, 0x120, 0xD0, 0xB8)]
+            part, settings, entity, its_class, life, table = self.creatures[i]
+            guest.put(part + 8, entity)
+            guest.put(part + 0x28, settings)
+            guest.put(part + 0x80, CLASSES[ENTITYS])
+            guest.put(entity + 0x5C, its_class)
+            guest.put(life, table)
+            guest.put(life + 8, entity)
+            guest.put(table + 0x8C, HURT)
+        part, _, entity, its_class, life, table = self.creatures[i]
+        guest.new_name(its_class + 0x38, NAMES[name])
+        uc.mem_write(entity + 0x40, bytes([bool(how & GOING)]))
+        guest.put(entity + 0x12C, life if how & (CHARACTER | THING) else 0)
+        uc.mem_write(life + 0x51, bytes([2 if how & DEAD else 1]))
+        guest.put(life + 0x80, 0x790ED0 if how & THING else 0)
+        guest.put(life + 0xB4, open_to, answer, i)
+        guest.put(table + 0x90, UNMET if how & NOT_MET else 0x2C12F4 if how & THING else 0x3B6848)
+        return part
 
     def flying(self):
         return [i for i in range(MOST) if byte(word(self.shots) + SHOT * i + 0xBA)]
@@ -136,7 +160,17 @@ class Original(shapes.Original):
             guest.call(0x273E94, self.shots)
             for i in flew:
                 found["step", "flies on" if i in self.flying() else "ends"] += 1
-            return [self.shot(i) for i in flew]
+            said = [*told, *(self.shot(i) for i in flew)]
+            told.clear()
+            if self.creatures:
+                said += [f"after {i}" + bits(*words(word(self.shots) + SHOT * i + 0xA4, 1), word(word(self.shots) + SHOT * i + 0x10)) for i in flew]
+            return said
+        elif what == "L":
+            guest.put(self.colliders[which] + 8, self.creature(which, a, b, *struct.unpack("<2I", more)))
+        elif what == "Q":
+            at = word(self.shots) + SHOT * which
+            guest.put(at + 0x1C, word(at + 0x1C) | a)
+            uc.mem_write(at + 8, more)
         elif what == "E":
             guest.call(0x1A5664, self.shots)
         elif what == "V":
@@ -155,6 +189,71 @@ class Original(shapes.Original):
         else:
             return super().do(what, which, a, b, more)
         return None
+
+
+NAMES = b"None", b"alpha", b"metroid", b"queen", b"zetaevolved", b"autoad", b"hornoad", b""
+CHARACTER, THING, DEAD, GOING, NOT_MET = 1, 2, 4, 8, 16
+HURT, UNMET = guest.RETURN + 0x904, guest.RETURN + 0x908
+told = []
+
+
+def hurt():
+    """A life part is hit: it says by what, changes where that was, and gives its answer."""
+    life, hit = guest.arg(0), guest.arg(1)
+    here = space.now
+    touched = here.colliders.index(word(hit + 0x20)) if word(hit + 0x20) else 99
+    told.append(f"told {word(life + 0xBC)}" + bits(word(hit + 4), int(word(hit + 8) == getattr(here, "shooter", 0)), touched, *words(hit + 0x24, 12), word(hit + 0x64), *words(hit + 0x6C, 2)))
+    guest.put(hit + 0x24, 7)
+    uc.mem_write(hit + 0x2C, floats(struct.unpack("<f", uc.mem_read(hit + 0x2C, 4))[0] + 1))
+    found["hurt", f"answers {word(life + 0xB8)}"] += 1
+    return word(life + 0xB8)
+
+
+def boost():
+    """The tunable numbers: only one of the names has another than 1 here."""
+    if guest.text_at(guest.arg(1)) != b"fWeaponBoostDamageMult_autoad":
+        return 0
+    uc.mem_write(guest.arg(2), floats(1.5))
+    return 1
+
+
+def with_life():
+    for at in (0x5471A0, 0x5476D4, 0x548ABC):
+        uc.hook_del(guest.HOOKS.pop(at))
+    for at, its in {HURT: hurt, UNMET: lambda: 2, 0x5A4CDC: boost, 0x125F30: lambda: 1}.items():
+        guest.CALLED[at] = its
+        guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
+
+
+def hurts(rng):
+    with_life()
+    for turn in range(60):
+        both = walls(rng, *((150 + 120 * i, 0, 40, 200) for i in range(5)))
+        space.now = both.original
+        for at, text in {0x758358: b"None", 0x707DAC: b"alpha", 0x707DB0: b"alphaevolved", 0x707DB4: b"alphanewborn", 0x7083AC: b"gamma", 0x7083B0: b"gammaevolved", 0x708FC4: b"zeta",
+                         0x708FC8: b"zetaevolved", 0x7089BC: b"omega", 0x7089C0: b"omegaevolved", 0x708B40: b"queen", 0x7088BC: b"metroid"}.items():
+            guest.new_name(at, text)
+        for i in range(4):
+            both.do("l", i, 0x81)                                 # what every beam looks for
+        shooter(both, (0, 0, 0))
+        for _ in range(12):
+            for i in range(4):
+                how = rng.choice((CHARACTER, CHARACTER, THING, THING, THING, CHARACTER | NOT_MET, 0)) | rng.choice((0, 0, 0, 0, DEAD, GOING))
+                answer = rng.choice((1, 1, 2, 7, 8, 9, 12, 12, 0))
+                both.do("W", i, ENTITYS)
+                name = rng.choice((0, 0, *range(len(NAMES)))) if how & (CHARACTER | THING) else 6   # "None" without a life part, met twice: the original reads through null
+                both.do("L", i, how, name, struct.pack("<2I", rng.choice((0xFFFFFFFF, 0xFFFFFFFF, 0x2000, 4)), answer))
+            beam = rng.randrange(5)
+            for _ in range(2):
+                both.do("F", 0, beam, rng.choice((0, THREE, CHARGED)), floats(0, rng.uniform(-90, 90), 0, 1, 0, 0, 0, 0, 0))
+                both.do("Q", both.original.flying()[-1], (1, 2, 0x2000, 0x8000, 0x4000)[beam], more=floats(rng.choice((3, 1.7)), rng.choice((1, 2.5)), rng.choice((10, 33.3)), 4, 5))
+            for _ in range(30):
+                both.do("T", more=floats(1 / 60))
+                if not both.original.flying():
+                    break
+            both.do("E")
+    if min(found["hurt", f"answers {each}"] for each in (0, 1, 2, 7, 8, 9, 12)) < 50:
+        raise SystemExit(f"hardly any case of an answer: {found}")
 
 
 space.Original = Original
@@ -419,5 +518,5 @@ def into_blocks(rng):
 
 if __name__ == "__main__":
     space.ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-    {"drawn": drawn, "real": real, "blocks": into_blocks}[sys.argv[1]](random.Random(sys.argv[1]))
+    {"drawn": drawn, "real": real, "blocks": into_blocks, "hurts": hurts}[sys.argv[1]](random.Random(sys.argv[1]))
     print("; ".join(f"{a} {b}: {n}" for (a, b), n in sorted(found.items())))

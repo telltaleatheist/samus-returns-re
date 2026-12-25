@@ -285,6 +285,8 @@ add_library(msr_game STATIC
   src/game/world/scenario.cpp
   src/game/world/scenario_entities.cpp
   src/game/world/scenery_file.cpp
+  src/game/world/item_life.cpp
+  src/game/world/life_component.cpp
   src/game/world/spawn_point.cpp
   src/game/world/faded_crossing.cpp
   src/game/world/sub_area_file_steps.cpp
@@ -470,6 +472,8 @@ add_executable(colliders_probe EXCLUDE_FROM_ALL tests/collision/colliders_probe.
 target_link_libraries(colliders_probe PRIVATE msr_game)
 add_executable(guns_probe EXCLUDE_FROM_ALL tests/world/guns_probe.cpp)
 target_link_libraries(guns_probe PRIVATE msr_game)
+add_executable(life_probe EXCLUDE_FROM_ALL tests/world/life_probe.cpp)
+target_link_libraries(life_probe PRIVATE msr_game)
 add_executable(shots_probe EXCLUDE_FROM_ALL tests/world/shots_probe.cpp)
 target_link_libraries(shots_probe PRIVATE msr_game)
 target_include_directories(shots_probe PRIVATE tests/collision)

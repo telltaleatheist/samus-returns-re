@@ -1,7 +1,10 @@
 // Our shots, told what to do by tests/world/shots.py and shot_pictures.py: a letter and four numbers for each step, then what the step needs. A step that asks gets a length
 // and a text back, numbers as their bits.
 #include <cstdio>
+#include <algorithm>
 #include <cstdlib>
+#include <cstring>
+#include <map>
 #include <memory>
 #include <vector>
 
@@ -13,12 +16,15 @@
 #include "game/graphics/frame_drawing.h"
 #include "game/graphics/held_billboards.h"
 #include "game/graphics/screen_point.h"
+#include "game/tunables/ability_tunables.h"
 #include "game/tunables/weapon_tunables.h"
 #include "game/world/action_tags.h"
 #include "game/world/actor_class_parts.h"
 #include "game/world/blocks.h"
 #include "game/world/collision_component.h"
+#include "game/world/item_life.h"
 #include "game/world/level_shapes.h"
+#include "game/world/life_component.h"
 #include "game/world/movement.h"
 
 using namespace said_shapes;
@@ -108,10 +114,49 @@ void say_filled(HeldBillboards& of) {
     }
 }
 
+// One that is hit: what it is told, and a given answer.
+struct Creature {
+    template <class Life> struct Told : Life {
+        Creature* its = nullptr;
+        HitResult hit(Hit& hit) override { return its->told(hit); }
+        Passes lets_through(uint32_t kinds) const override { return its->unmet ? Passes::kUnmet : Life::lets_through(kinds); }
+    };
+    CEntity entity;
+    CCharClass its_class;
+    CCollisionComponent part;
+    CCharClassCollisionComponent settings;
+    Told<CCharacterLifeComponent> character;
+    Told<CItemLifeComponent> thing;
+    HitResult answer = HitResult::kNothing;
+    bool unmet = false;
+    uint32_t number = 0;
+
+    Creature() {
+        entity.actor_class = &its_class, ++its_class.users;
+        part.entity = character.entity = thing.entity = &entity;
+        part.settings = &settings;
+        character.its = thing.its = this;
+    }
+    HitResult told(Hit& hit);
+};
+
 struct Shooter {
     CEntity entity;
     CMovementComponent movement;
 };
+
+std::unique_ptr<Shooter> shooter;
+std::vector<Collider*> all;
+
+HitResult Creature::told(Hit& hit) {
+    const auto touched = std::find(all.begin(), all.end(), hit.m_touched);
+    said += "told " + std::to_string(number);
+    say(hit.m_damage, uint32_t(hit.m_by == (shooter ? &shooter->entity : nullptr)), touched == all.end() ? 99 : uint32_t(touched - all.begin()), hit.m_edge);
+    say_vector(hit.m_contact.m_at), say_vector(hit.m_contact.m_toward), say_vector(hit.m_contact.m_normal), say(hit.m_contact.m_share, hit.m_contact.m_says);
+    say(hit.m_kinds, hit.m6C, hit.m70), said += "\n";
+    hit.m_edge = 7, hit.m_contact.m_at.y += 1;
+    return answer;
+}
 
 }  // namespace
 
@@ -130,14 +175,18 @@ HeldBillboards* msr::game::hold_billboards(const StringId&, int32_t) {
 bool msr::game::names_action(NamedValues&, StringId*) { return false; }
 
 int main() {
+    build_classes();
     crt::set_game_float_mode();
     std::unique_ptr<LevelShapes> level;
     std::unique_ptr<Blocks> blocks;
     GameClock clock{};
     g_clock = &clock;
-    std::vector<Collider*> all;
+    std::map<uint32_t, std::unique_ptr<Creature>> creatures;
     std::vector<Billboard> pictures;
-    std::unique_ptr<Shooter> shooter;
+    auto& boosts = CTunableAbilityEnergyWave::s_tunable;             // 1 for each name but one, as in shots.py
+    for (const Field& field : *boosts.get_class()->fields)
+        if (std::holds_alternative<float>(field.initial)) field.set(boosts, 1.0f);
+    boosts.autoad = 1.5f;
     CEntity creature;
     CCharClassCollisionComponent plain, only_so_far;
     only_so_far.m45 = true;
@@ -159,7 +208,7 @@ int main() {
         said.clear();
         switch (step.what) {
             case 'f':                                             // the level's two files; no shot is left
-                all.clear();
+                all.clear(), creatures.clear();
                 g_level_blocks = nullptr, blocks.reset();
                 level = std::make_unique<LevelShapes>();
                 g_level_shapes = level.get();
@@ -174,7 +223,27 @@ int main() {
             case 'c': if (const float by = read_one<float>(); c->m_shape) c->m_shape->scale(by); continue;
             case 'a': level->m_space.add(*c); continue;
             case 's': level->m_space.sort(); continue;
+            case 'l': c->set_layers(static_cast<uint16_t>(step.a)); continue;
             case 'W': c->m_whose = Whose(step.a), c->m_part = c->m_whose == Whose::kEntitys ? &parts[step.b] : nullptr; continue;
+            case 'L': {                                           // it is a creature's; a, bits: a character, a thing, dead, going, not met; b: its class's name
+                static constexpr const char* kNames[] = {"None", "alpha", "metroid", "queen", "zetaevolved", "autoad", "hornoad", ""};
+                auto& its = creatures[step.which];
+                if (!its) its = std::make_unique<Creature>();
+                CLifeComponent& life = step.a & 2 ? static_cast<CLifeComponent&>(its->thing) : its->character;
+                its->number = step.which, its->its_class.name = StringId(kNames[step.b]);
+                its->entity.ways[size_t(Way::kLife)] = step.a & 3 ? &life : nullptr;
+                life.m_state = step.a & 4 ? CLifeComponent::State::kDead : CLifeComponent::State::kAlive;
+                its->entity.is_going = step.a & 8, its->unmet = step.a & 16;
+                its->thing.m_open_to = read_one<uint32_t>(), its->answer = HitResult(read_one<int32_t>());
+                c->m_part = &its->part;
+                continue;
+            }
+            case 'Q': {                                           // what a shot does; a: more of its kinds
+                Shot& shot = g_shots.m_shots[step.which];
+                shot.m_bits |= step.a;
+                for (float* const each : {&shot.m_charged_factor, &shot.m_metroid_factor, &shot.m_damage, &shot.m14, &shot.m18}) *each = read_one<float>();
+                continue;
+            }
             case 'S': {                                           // who shoots; a, bits: there, moves, moves as a player. b: the action's tag
                 const Vector3 at = read_one<Vector3>(), speed = read_one<Vector3>();
                 if (!(step.a & 1)) { shooter.reset(); continue; }
@@ -202,6 +271,8 @@ int main() {
                 g_shots.step(read_one<float>());
                 for (uint32_t i = 0; i < Shots::kMost; ++i)
                     if (flew[i]) say_shot(i, g_shots.m_shots[i]);
+                for (uint32_t i = 0; i < Shots::kMost && !creatures.empty(); ++i)
+                    if (flew[i]) said += "after " + std::to_string(i), say(uint32_t(g_shots.m_shots[i].m_met.size()), g_shots.m_shots[i].m_damage), said += "\n";
                 if (!g_shots.m_pictures.m_shown[0][0]) break;
                 for (uint32_t i = 0; i < Shots::kMost; ++i) {
                     const Shot& shot = g_shots.m_shots[i];

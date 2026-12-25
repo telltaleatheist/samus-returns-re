@@ -10,6 +10,7 @@
 #include "game/reflection/declare.h"
 #include "game/world/aim_component.h"
 #include "game/world/entity.h"
+#include "game/world/life_component.h"
 #include "game/world/model_component.h"
 #include "game/world/samus_movement.h"
 
@@ -124,6 +125,9 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
             return;
         case 3: case 111: case 179:   // 0x00359EBC
             if (auto* const aim = dynamic_cast<CAimComponent*>(entity->way(Way::kAim))) aim->happened(kind, arguments);
+            return;
+        case 35:   // 0x00357DE4
+            if (CLifeComponent* const life = life_of(*entity)) life->happened(kind, arguments);
             return;
         case 182:   // 0x00357CA8. Left out: the other kinds that her movement hears
             if (auto* const samus = dynamic_cast<CSamusMovement*>(entity->way(Way::kMovement))) samus->lower_gun();

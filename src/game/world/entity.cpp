@@ -68,12 +68,6 @@ const WayRow& way_row(size_t which) {
     return kRows[which];
 }
 
-// Nothing is of a class that isn't ported.
-bool is_of(const CComponent& part, const StringId& component) {
-    const CClass* const type = class_table().find(component);
-    return type && is_a(part, type);
-}
-
 // The bosses' own factors for Phase Drift, which count before the file's.
 struct Drift {
     StringId actor;
@@ -95,6 +89,11 @@ const Drift* drift_of(const StringId& actor) {
 }
 
 }  // namespace
+
+bool is_of(const CComponent& part, const StringId& component) {
+    const CClass* const type = class_table().find(component);
+    return type && is_a(part, type);
+}
 
 std::unique_ptr<CComponent> make_component(const StringId& component) {
     const CClass* const type = class_table().find(component);

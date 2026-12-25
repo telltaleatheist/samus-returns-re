@@ -173,7 +173,7 @@ void say_shots() {
         if (!shot.m_shooter) continue;                    // it was never fired
         const auto say_all = [](std::initializer_list<Vector3> all) { for (const Vector3& v : all) say(v.x, v.y, v.z); };
         said += "shot " + std::to_string(i);
-        say(uint32_t(shot.m_beam), uint32_t(shot.m_look), shot.m8, shot.mC, shot.m10, shot.m14, shot.m18, shot.m_bits, shot.m_hit_edge);
+        say(uint32_t(shot.m_beam), uint32_t(shot.m_look), shot.m_charged_factor, shot.m_metroid_factor, shot.m_damage, shot.m14, shot.m18, shot.m_bits, shot.m_hit_edge);
         say_all({shot.m_hit.m_at, shot.m_hit.m_toward, shot.m_hit.m_normal}), say(shot.m_hit.m_share, shot.m_hit.m_says, shot.m_quickness);
         say_all({shot.m_speed, shot.m_added_speed, shot.m_shooter_was_at, shot.m_direction, shot.m_at});
         say(uint32_t(shot.m_goes_through_blocks), uint32_t(shot.mB9), uint32_t(shot.m_flies), shot.m_seconds, shot.m_angle), said += "\n";

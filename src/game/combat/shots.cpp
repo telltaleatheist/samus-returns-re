@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <bit>
 #include <cmath>
+#include <iterator>
+#include <string>
 
 #include "crt/arm_float.h"
 #include "crt/float_math.h"
@@ -10,15 +12,19 @@
 #include "game/collision/find_contact.h"
 #include "game/collision/shape.h"
 #include "game/collision/space.h"
+#include "game/combat/damage_source.h"
 #include "game/graphics/scene.h"
 #include "game/graphics/screen_point.h"
 #include "game/reflection/class.h"
+#include "game/tunables/ability_tunables.h"
 #include "game/tunables/weapon_tunables.h"
 #include "game/world/action_tags.h"
 #include "game/world/actor_class_parts.h"
 #include "game/world/blocks.h"
 #include "game/world/collision_component.h"
+#include "game/world/item_life.h"
 #include "game/world/level_shapes.h"
+#include "game/world/life_component.h"
 #include "game/world/movement.h"
 
 namespace msr::game {
@@ -28,6 +34,8 @@ using crt::canonical;
 Shots g_shots;
 
 namespace {
+
+constexpr uint16_t kLayers[] = {kGeneric, kGeneric, 0, 0, 0};   // by beam, at 0x00758518
 
 int32_t bits(float x) { return std::bit_cast<int32_t>(x); }
 Vector2 flat(const Vector3& v) { return {v.x, v.y}; }
@@ -57,6 +65,19 @@ float room_behind(const CEntity* shooter, bool& looks) {
     return numbers.check_back_default_distance;
 }
 
+// What three shots at once do to that creature, by a tunable number with its name; 1 for one without. @ 0x00328900
+float boost_factor(const StringId& who) {
+    CTunableAbilityEnergyWave& numbers = CTunableAbilityEnergyWave::s_tunable;
+    const Field* const its = who.empty() ? nullptr : numbers.get_class()->field(StringId((std::string("fWeaponBoostDamageMult_") + who.c_str()).c_str()));
+    return its ? std::get<float>(its->get(numbers)) : 1.0f;
+}
+
+bool is_metroid(const StringId& who) {
+    static const StringId kAll[] = {StringId("alpha"), StringId("alphaevolved"), StringId("alphanewborn"), StringId("gamma"), StringId("gammaevolved"), StringId("zeta"),
+                                    StringId("zetaevolved"), StringId("omega"), StringId("omegaevolved"), StringId("queen"), StringId("metroid")};
+    return std::find(std::begin(kAll), std::end(kAll), who) != std::end(kAll);
+}
+
 }  // namespace
 
 void Shot::begin(const FireKind& how, CEntity* shooter, bool m_b9) {
@@ -66,6 +87,7 @@ void Shot::begin(const FireKind& how, CEntity* shooter, bool m_b9) {
     if (how.m_charged) m_bits |= kCharged;
     if (how.m5) m_bits |= kBit8;
     if (how.m_kind == FireKind::kThree) m_bits |= kThreeAtOnce;
+    m_met.clear();
     m_look = how.m_kind == FireKind::kThree ? 2 : how.m_charged;
     m_speed = {canonical(m_direction.x * m_quickness), canonical(m_direction.y * m_quickness), canonical(m_direction.z * m_quickness)};
     m_seconds = 0;
@@ -122,7 +144,6 @@ void Shot::step(float delta) {
 }
 
 bool Shot::hits(const Vector3& from, const Vector3& to) {
-    static constexpr uint16_t kLayers[] = {kGeneric, kGeneric, 0, 0, 0};   // by beam, at 0x00758518
     constexpr int32_t kAcross = 0x3F666666, kHalf = 0x3F000000;            // 0.9 and 0.5
     if (!g_level_shapes) return false;
     Vector2 along{canonical(to.x - from.x), canonical(to.y - from.y)};
@@ -200,14 +221,57 @@ bool Shot::hit_blocks(const Touch& touch) {
     return !m_goes_through_blocks;
 }
 
+// Whom it met before it flies through. Left out: that each billboard of a swarm counts by itself (0x005B4FA0).
 bool Shot::hit_entity(const Touch& touch, CEntity& whom) {
+    static const StringId kGrapplePoint("GRAPPLEPOINT"), kItsClass("CGrapplePointComponent");
+    for (const EntityHandle& met : m_met)
+        if (met.get() == &whom) return false;        // FIX (A): of one without a life part the original reads its answer through null
+    const CLifeComponent* const its = life_of(whom);
+    Passes passes = Passes::kNo;
+    if (its) {
+        passes = its->lets_through(m_bits);
+        if (passes == Passes::kUnmet) return false;
+    } else if (const CComponent* const point = whom.part(kGrapplePoint); point && is_of(*point, kItsClass) && m_bits & (kWaveBeam | kSpazerBeam | kPlasmaBeam)) {
+        return false;
+    }
+    m_met.push_back(EntityHandle(&whom));
     m_hit_edge = ShapeListener::kNoEdge;
     m_hit = {touch.m_contact.m_at, m_direction, touch.m_contact.m_normal, 0, Contact::kAt | Contact::kNormal | Contact::kToward};
-    return damage(whom, touch) == 0;
+    m_touched = touch.m_collider;
+    const HitResult result = hurt(whom);
+    show_hit_on(whom, result);
+    return result != HitResult::kFliesOn && passes == Passes::kNo;
 }
 
-int Shot::damage(CEntity&, const Touch&) { return 0; }
+// The factors stay in the shot: one that flies on hurts the next by them once more, as in the original.
+HitResult Shot::hurt(CEntity& whom) {
+    static const StringId kNobody("None");
+    CLifeComponent* const life = life_of(whom);
+    if (!life || life->is_dead() || whom.is_going)
+        return whom.actor_class && whom.actor_class->name == kNobody && !(kLayers[static_cast<size_t>(m_beam)] & kGeneric) ? HitResult::kFliesOn : HitResult::kNothing;
+    if (const auto* const item = is_a(*life, &CItemLifeComponent::s_class) ? static_cast<const CItemLifeComponent*>(life) : nullptr; item && !(m_bits & item->m_open_to))
+        return item->lets_all_by() ? HitResult::kFliesOn : HitResult::kNoHarm;
+    const StringId& who = whom.actor_class->name;
+    if (m_bits & kThreeAtOnce) m_damage = canonical(boost_factor(who) * m_damage);
+    else if (m_bits & kCharged) m_damage = canonical(m_damage * m_charged_factor);
+    if (is_metroid(who)) m_damage = canonical(m_damage * m_metroid_factor);
+    Hit hit;
+    hit.m_damage = m_damage;
+    hit.m_by = m_shooter.get();
+    hit.m_touched = m_touched.get();
+    hit.m_edge = m_hit_edge;
+    hit.m_contact = m_hit;
+    hit.m_kinds = m_bits;
+    hit.m6C = m14;
+    hit.m70 = m18;
+    const HitResult result = life->hit(hit);
+    m_hit_edge = hit.m_edge;
+    m_hit = hit.m_contact;
+    return result;
+}
+
 void Shot::show_hit(const Vector3&, const Vector3&) {}
+void Shot::show_hit_on(const CEntity&, HitResult) {}
 void Shot::tell_gun_of_wall(const Touch&) {}
 
 bool leave_gun(Shot& shot, const CEntity* shooter, const Vector3& muzzle, const Vector3& direction, bool looks_behind) {

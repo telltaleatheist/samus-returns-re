@@ -102,10 +102,13 @@ SHOT_FILES = ["tests/harness/original.py", "tests/world/sub_areas.py", *(f"tests
 program("shots", **SHOTS, arguments=["drawn"], needs=["MSR_CODE_BIN"], files=SHOT_FILES)
 program("shots_in_levels", **SHOTS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*SHOT_FILES, "tools/packs.py"])
 program("shots_into_blocks", **SHOTS, arguments=["blocks"], needs=["MSR_CODE_BIN"], files=[*SHOT_FILES, "tests/world/blocks.py"])
+program("shots_hurt", **SHOTS, arguments=["hurts"], needs=["MSR_CODE_BIN"], files=SHOT_FILES)
 PICTURES = dict(target="shots_probe", script="tests/world/shot_pictures.py", needs=["MSR_CODE_BIN"], files=[*SHOT_FILES, "tests/world/shots.py"])
 program("shot_pictures", **PICTURES, arguments=["shots"])
 program("shot_picture_corners", **PICTURES, arguments=["corners"])
 program("guns", target="guns_probe", script="tests/world/guns.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
+
+program("life", target="life_probe", script="tests/world/life.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
 
 ACTIONS = dict(target="actions_probe", script="tests/world/actions.py")
 ACTIONS_FILES = ["tests/world/actor_files.py", "tests/harness/original.py", "tools/reflection.py", "tools/packs.py", "tests/file/device_requests.py",

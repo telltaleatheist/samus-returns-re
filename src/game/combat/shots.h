@@ -6,6 +6,7 @@
 
 #include "game/base/handle.h"
 #include "game/collision/contact.h"
+#include "game/combat/hit.h"
 #include "game/combat/shot_pictures.h"
 #include "game/math/vector3.h"
 #include "game/world/entity.h"
@@ -38,13 +39,14 @@ class Shot {                                         // @ 0x00128C28
 
     Beam m_beam = Beam::kPower;                      // +0x04
     uint8_t m_look = 0;                              // +0x05, 1 charged, 2 one of three
-    float m8 = 3.0f;                                 // +0x08
-    float mC = 1.0f;                                 // +0x0C
-    float m10 = 0;                                   // +0x10
-    float m14 = 0;                                   // +0x14
-    float m18 = 0;                                   // +0x18
+    float m_charged_factor = 3.0f;                   // +0x08
+    float m_metroid_factor = 1.0f;                   // +0x0C
+    float m_damage = 0;                              // +0x10
+    float m14 = 0;                                   // +0x14, for the hit
+    float m18 = 0;                                   // +0x18, the same
     uint32_t m_bits = 0;                             // +0x1C, what it is, for who is hit
-    // +0x20 not kept, 8 bytes: what was hit, for the damage
+    Handle<Collider> m_touched;                      // +0x20, of whom it hit last; a bare pointer in the original
+    // +0x24 not kept, 4 bytes: 0, for the hit's +0x54
     uint32_t m_hit_edge = ShapeListener::kNoEdge;    // +0x28
     Contact m_hit;                                   // +0x2C
     // +0x58 not kept, 4 bytes: the gun, which hears of a hit
@@ -55,8 +57,8 @@ class Shot {                                         // @ 0x00128C28
     Vector3 m_shooter_was_at{0, 0, 0};               // +0x7C
     Vector3 m_direction{1, 0, 0};                    // +0x88
     Vector3 m_at{0, 0, 0};                           // +0x94
-    // The blocks that it hit already and that hold it: the group's number, and which of its blocks. In the original creatures too
-    std::vector<std::pair<uint32_t, uint32_t>> m_hit_blocks;   // +0xA0
+    std::vector<EntityHandle> m_met;                 // +0xA0, whom it hit already
+    std::vector<std::pair<uint32_t, uint32_t>> m_hit_blocks;   // +0xA0 too, one list in the original: the blocks that it hit and that hold it, the group's number and which
     bool m_goes_through_blocks = false;              // +0xB8
     bool mB9 = false;                                // +0xB9, until the first step
     bool m_flies = false;                            // +0xBA
@@ -71,9 +73,10 @@ class Shot {                                         // @ 0x00128C28
     void follow_shooter(float delta);                // @ 0x00548150
     bool hit_wall(const Touch& touch);               // @ 0x0054800C
     bool hit_blocks(const Touch& touch);             // from 0x00547DE0 on in 0x00547980
-    bool hit_entity(const Touch& touch, CEntity& whom);   // @ 0x005482AC
+    bool hit_entity(const Touch& touch, CEntity& whom);   // @ 0x005482AC, 0x005471A0, 0x005476D4
+    HitResult hurt(CEntity& whom);                   // @ 0x00547368
     // What the parts of others would do about it, which aren't ported: each says in docs/shots.md what is left out.
-    int damage(CEntity& whom, const Touch& touch);   // the entity's life part, and 0x00548ABC. 0: that is all of the shot
+    void show_hit_on(const CEntity& whom, HitResult result);   // the rest of 0x00548ABC, and what the gun makes of it (its vtable +0x78 to +0x80)
     void show_hit(const Vector3& at, const Vector3& toward);   // 0x00547920
     void tell_gun_of_wall(const Touch& touch);       // the gun's vtable +0x74
 };

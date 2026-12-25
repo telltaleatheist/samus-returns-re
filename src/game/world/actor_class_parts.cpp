@@ -8,6 +8,7 @@
 #include "game/data/file_reader.h"
 #include "game/reflection/class_table.h"
 #include "game/reflection/declare.h"
+#include "game/world/item_life.h"
 #include "game/world/movement.h"
 
 namespace msr::game {
@@ -30,6 +31,7 @@ constexpr Known kKnown[] = {
     {"CCallbacksComponent", kPlain},
     {"CColliderTriggerComponent", kPlain},
     {"CDamageComponent", kPlain},
+    {"CDoorLifeComponent", &CCharClassItemLifeComponent::s_class},
     {"CEnemyShieldComponent", kPlain},
     {"CFactionComponent", kPlain},
     {"CFakePhysicsMovement", &CCharClassMovementComponent::s_class},
@@ -51,6 +53,7 @@ constexpr Known kKnown[] = {
     {"CPickableSpringBallComponent", kPlain},
     {"CPickableSuitComponent", kPlain},
     {"CPlayerLifeComponent", kPlain},
+    {"CPowerUpLifeComponent", &CCharClassItemLifeComponent::s_class},
     {"CQueenPlasmaArcCollision", &CCharClassCollisionComponent::s_class},
     {"CQueenPlasmaArcComponent", kPlain},
     {"CReturnAreaSmartObjectComponent", kPlain},

@@ -4764,7 +4764,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0020E6F4	1576	152			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldebug.c	lua_scripts lua_suite	
 0020ED1C	48	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lobject.c	lua_scripts lua_suite	
 0020ED4C	188				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lzio.c	lua_scripts lua_suite	
-0020EE08	136	8			unknown	none	no evidence			
+0020EE08	136	8			unknown	none	no evidence	src/game/combat/hit.h Hit	life shots_hurt	
 0020EE90	44	4			unknown	none	no evidence			
 0020EEBC	8				unknown	none	no evidence			0020EEC4
 0020EEC4	508	20			unknown	none	no evidence			
@@ -4877,7 +4877,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002168FC	240	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lcode.c	lua_scripts lua_suite	
 002169EC	76	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/llex.c	lua_scripts lua_suite	
 00216A38	68				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lzio.c	lua_scripts lua_suite	
-00216A7C	240	24			enemies	weak	related code 0.71, strength 2.7: callers			
+00216A7C	240	24			enemies	weak	related code 0.71, strength 2.7: callers	src/game/combat/hit.h Hit	life shots_hurt	
 00216B6C	88				unknown	none	no evidence	src/game/world/shared_animations.h SharedAnimations	shared_animations	
 00216BC4	676	16			unknown	none	no evidence			
 00216E68	480	4			unknown	none	no evidence			
@@ -8127,44 +8127,44 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002C0A18	752	56		910	enemies	high	class 0079ACEC: constructor			
 002C0D08	16			910	enemies	high	class 0079ACEC: vtable			
 002C0D18	460	8		910	enemies	high	class 0079ACEC: vtable			
-002C0EE4	84	4			unknown	none	no evidence			
+002C0EE4	84	4			unknown	none	no evidence	src/game/world/life_component.cpp CLifeComponent::gain_part	life	
 002C0F38	8			916	enemies	high	class 0079B0C8: vtable			
 002C0F40	48	4		916	enemies	high	file 916: between 002C0F38 and 002C109C			
 002C0F70	4			916	enemies	high	file 916: between 002C0F38 and 002C109C			002C0F74
-002C0F74	4			916	enemies	high	file 916: between 002C0F38 and 002C109C			
-002C0F78	68	4		916	enemies	high	file 916: between 002C0F38 and 002C109C			
-002C0FBC	36			916	enemies	high	file 916: between 002C0F38 and 002C109C			
+002C0F74	4			916	enemies	high	file 916: between 002C0F38 and 002C109C	src/game/world/life_component.h CLifeComponent::lost_all	life	
+002C0F78	68	4		916	enemies	high	file 916: between 002C0F38 and 002C109C	src/game/world/life_component.cpp CLifeComponent::lose	life	
+002C0FBC	36			916	enemies	high	file 916: between 002C0F38 and 002C109C	src/game/world/life_component.cpp CLifeComponent::set_most	life	
 002C0FE0	4			916	enemies	high	file 916: between 002C0F38 and 002C109C			002C0FE4
-002C0FE4	68			916	enemies	high	file 916: between 002C0F38 and 002C109C			
-002C1028	76	4		916	enemies	high	file 916: between 002C0F38 and 002C109C			
-002C1074	40	4		916	enemies	high	file 916: between 002C0F38 and 002C109C			
-002C109C	112	4		916	enemies	high	class 0079B0C8: vtable			
-002C110C	56	4		916	enemies	high	class 0079B0C8: accessor			
+002C0FE4	68			916	enemies	high	file 916: between 002C0F38 and 002C109C	src/game/world/life_component.cpp CLifeComponent::set_state	life	
+002C1028	76	4		916	enemies	high	file 916: between 002C0F38 and 002C109C	src/game/world/life_component.cpp CLifeComponent::lose_part	life	
+002C1074	40	4		916	enemies	high	file 916: between 002C0F38 and 002C109C	src/game/world/life_component.cpp CCharacterLifeComponent::step	life	
+002C109C	112	4		916	enemies	high	class 0079B0C8: vtable	src/game/world/life_component.cpp CLifeComponent::renew	life	
+002C110C	56	4		916	enemies	high	class 0079B0C8: accessor	src/game/world/life_component.h CLifeComponent::set_cannot_be_hurt	life	
 002C1144	4			916	enemies	high	class 0079B0C8: vtable			002C1148
 002C1148	428	20		916	enemies	high	file 916: between 002C1144 and 002C1344			
-002C12F4	80			916	enemies	high	file 916: between 002C1144 and 002C1344			
+002C12F4	80			916	enemies	high	file 916: between 002C1144 and 002C1344	src/game/world/life_component.cpp CLifeComponent::lets_through	life shots_hurt	
 002C1344	4			916	enemies	high	class 0079B0C8: vtable			002C1348
-002C1348	208	12		916	enemies	high	file 916: between 002C1344 and 002C1418			
-002C1418	932	428	fields	916	enemies	high	class 0079B0C8: fields			
-002C17BC	60	8		916	enemies	high	class 0079B0C8: accessor			
-002C17F8	340	8		916	enemies	high	class 0079B0C8: vtable			
-002C194C	60	4		916	enemies	high	class 0079B0C8: accessor			
-002C1988	48	4		916	enemies	high	class 0079B0C8: vtable			
+002C1348	208	12		916	enemies	high	file 916: between 002C1344 and 002C1418	src/game/world/life_component.cpp CLifeComponent::take_from_items	life	
+002C1418	932	428	fields	916	enemies	high	class 0079B0C8: fields	src/game/world/life_component.cpp CLifeComponent::declare	registrations	
+002C17BC	60	8		916	enemies	high	class 0079B0C8: accessor	src/game/world/life_component.h CLifeComponent::set_not_hurt_for	life	
+002C17F8	340	8		916	enemies	high	class 0079B0C8: vtable	src/game/world/life_component.cpp CLifeComponent::happened	life	
+002C194C	60	4		916	enemies	high	class 0079B0C8: accessor	src/game/world/life_component.h CLifeComponent::set_on_damage_callback	life	
+002C1988	48	4		916	enemies	high	class 0079B0C8: vtable	src/game/world/life_component.cpp CLifeComponent::level_changed	life	
 002C19B8	652	108		916	enemies	high	file 916: between 002C1988 and 002C1C44			
-002C1C44	56	4		916	enemies	high	class 0079B0C8: accessor			
+002C1C44	56	4		916	enemies	high	class 0079B0C8: accessor	src/game/world/life_component.h CLifeComponent::set_only_reacts	life	
 002C1C7C	36			916	enemies	high	file 916: between 002C1C44 and 002C1D88			
-002C1CA0	232	24		916	enemies	high	file 916: between 002C1C44 and 002C1D88			
-002C1D88	224	4		916	enemies	high	class 0079B0C8: vtable			
+002C1CA0	232	24		916	enemies	high	file 916: between 002C1C44 and 002C1D88	src/game/world/life_component.cpp CLifeComponent::died	life	
+002C1D88	224	4		916	enemies	high	class 0079B0C8: vtable	src/game/world/life_component.cpp CLifeComponent::step	life	
 002C1E68	4			916	enemies	high	file 916: between 002C1D88 and 002C2114			002C1E6C
-002C1E6C	20	4		916	enemies	high	file 916: between 002C1D88 and 002C2114			
-002C1E80	92	4		916	enemies	high	file 916: between 002C1D88 and 002C2114			
+002C1E6C	20	4		916	enemies	high	file 916: between 002C1D88 and 002C2114	src/game/world/life_component.cpp CLifeComponent::came_alive	life	
+002C1E80	92	4		916	enemies	high	file 916: between 002C1D88 and 002C2114	src/game/world/life_component.cpp CLifeComponent::set_life	life	
 002C1EDC	4			916	enemies	high	file 916: between 002C1D88 and 002C2114			002C1EE0
-002C1EE0	420	20		916	enemies	high	file 916: between 002C1D88 and 002C2114			
-002C2084	144	8		916	enemies	high	file 916: between 002C1D88 and 002C2114			
-002C2114	624	48		916	enemies	high	class 0079B0C8: vtable			
+002C1EE0	420	20		916	enemies	high	file 916: between 002C1D88 and 002C2114	src/game/world/life_component.cpp CLifeComponent::lose_to	life	
+002C2084	144	8		916	enemies	high	file 916: between 002C1D88 and 002C2114	src/game/world/life_component.cpp CLifeComponent::die	life	
+002C2114	624	48		916	enemies	high	class 0079B0C8: vtable	src/game/world/life_component.cpp CLifeComponent::call	life	
 002C2384	4			915	enemies	high	class 0079AFC0: vtable			002C2388
-002C2388	144	12		916	enemies	high	class 0079B0C8: vtable			
-002C2418	188	20		916	enemies	high	class 0079B0C8: constructor			
+002C2388	144	12		916	enemies	high	class 0079B0C8: vtable	src/game/world/life_component.cpp CLifeComponent::set_params	life	
+002C2418	188	20		916	enemies	high	class 0079B0C8: constructor	src/game/world/life_component.h CLifeComponent	life registrations	
 002C24D4	92	4		916	enemies	high	class 0079B0C8: vtable			
 002C2530	84	4		916	enemies	high	class 0079B0C8: vtable			
 002C2584	68	4	create	695	samus	high	class 0078FEC8: create			
@@ -9821,7 +9821,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00328670	16			130	samus	high	class 0077AE38: vtable			00328680
 00328680	188	4		130	samus	high	file 130: between 00328670 and 00328900			
 0032873C	452	16		130	samus	high	file 130: between 00328670 and 00328900			
-00328900	136	44		130	samus	high	file 130: reads its variable 0077AE58			
+00328900	136	44		130	samus	high	file 130: reads its variable 0077AE58	src/game/combat/shots.cpp boost_factor	shots_hurt	
 00328988	196	12		699	samus	high	file 699: reads its variable 007902C0			
 00328A4C	212	4		130	samus	high	class 0077AE38: vtable			
 00328B20	16			130	samus	high	class 0077AE38: vtable			
@@ -10028,17 +10028,17 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0033490C	36	4		461	enemies	high	class 00786DAC: vtable			
 00334930	32	4		461	enemies	high	class 00786DAC: vtable			
 00334950	96	4	create	715	world	high	class 00790ED0: create			
-003349B0	28			715	world	high	file 715: between 00334950 and 003349CC			
-003349CC	988	136		715	world	high	class 00790ED0: accessor			
+003349B0	28			715	world	high	file 715: between 00334950 and 003349CC	src/game/world/item_life.cpp CItemLifeComponent::breaks	life	
+003349CC	988	136		715	world	high	class 00790ED0: accessor	src/game/world/item_life.cpp CItemLifeComponent::add_damage_source	life	
 00334DA8	24			715	world	high	file 715: between 003349CC and 00334DC8			
 00334DC0	4			715	world	high	file 715: between 003349CC and 00334DC8			00334DC4
-00334DC4	4			715	world	high	file 715: between 003349CC and 00334DC8			
-00334DC8	272	136	fields	715	world	high	class 00790ED0: fields			
+00334DC4	4			715	world	high	file 715: between 003349CC and 00334DC8	src/game/world/item_life.h CItemLifeComponent::withstood	life	
+00334DC8	272	136	fields	715	world	high	class 00790ED0: fields	src/game/world/item_life.cpp CItemLifeComponent::declare	registrations	
 00334ED8	276	16		715	world	high	file 715: between 00334DC8 and 003351AC			
 00334FEC	16			715	world	high	file 715: between 00334DC8 and 003351AC			
-00334FFC	432	8		715	world	high	file 715: between 00334DC8 and 003351AC			
+00334FFC	432	8		715	world	high	file 715: between 00334DC8 and 003351AC	src/game/world/item_life.cpp CItemLifeComponent::hit	life	
 003351AC	24			715	world	high	class 00790ED0: vtable			
-003351C4	52	4		715	world	high	class 00790ED0: constructor			
+003351C4	52	4		715	world	high	class 00790ED0: constructor	src/game/world/item_life.h CItemLifeComponent	life registrations	
 003351F8	36	4		715	world	high	class 00790ED0: vtable			
 0033521C	32	4		715	world	high	class 00790ED0: vtable			
 0033523C	924	52			unknown	none	no evidence			
@@ -11999,14 +11999,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003B6818	4			915	enemies	high	class 0079AFC0: vtable			003B681C
 003B681C	4			914	enemies	high	class 0079AF34: vtable			
 003B6820	40	4		914	enemies	high	file 914: between 003B681C and 003B6854			
-003B6848	12			914	enemies	high	file 914: between 003B681C and 003B6854			
-003B6854	132	56	fields	914	enemies	high	class 0079AF34: fields			
+003B6848	12			914	enemies	high	file 914: between 003B681C and 003B6854	src/game/world/life_component.cpp CCharacterLifeComponent::lets_through	life shots_hurt	
+003B6854	132	56	fields	914	enemies	high	class 0079AF34: fields	src/game/world/life_component.cpp CCharacterLifeComponent::declare	registrations	
 003B68D8	112				enemies	likely	related code 1.00, strength 4.0: neighbors, callers, callees			
 003B6948	4			915	enemies	high	class 0079AFC0: vtable			003B694C
 003B694C	4			914	enemies	high	class 0079AF34: vtable			
 003B6950	264	16		914	enemies	high	file 914: between 003B694C and 003B6A58			
-003B6A58	100			914	enemies	high	class 0079AF34: vtable			
-003B6ABC	60	8		914	enemies	high	class 0079AF34: constructor			
+003B6A58	100			914	enemies	high	class 0079AF34: vtable	src/game/world/life_component.cpp CCharacterLifeComponent::step	life	
+003B6ABC	60	8		914	enemies	high	class 0079AF34: constructor	src/game/world/life_component.h CCharacterLifeComponent::CCharacterLifeComponent	life	
 003B6AF8	104	4		914	enemies	high	class 0079AF34: vtable			
 003B6B60	92	4		914	enemies	high	class 0079AF34: vtable			
 003B6BBC	92	4			unknown	none	no evidence			
@@ -13175,7 +13175,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003FED00	60	4		459	enemies	high	class 00786C94: vtable			
 003FED3C	56	4		459	enemies	high	class 00786C94: vtable			
 003FED74	124	8	create	710	world	high	class 00790AA8: create			
-003FEDF0	776	352	fields	710	world	high	class 00790AA8: fields			
+003FEDF0	776	352	fields	710	world	high	class 00790AA8: fields	src/game/world/item_life.cpp CCharClassItemLifeComponent::declare	registrations	
 003FF0F8	80	8		710	world	high	class 00790AA8: constructor			
 003FF148	16			710	world	high	class 00790AA8: vtable			
 003FF158	4			489	enemies	high	class 00787F5C: vtable			
@@ -16972,14 +16972,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00546D20	952	20		676	world	high	file 676: between 00546BB4 and 005470D8			
 005470D8	80	8		676	world	high	class 0078EFBC: vtable			
 00547128	120				unknown	none	no evidence	src/game/combat/shot_pictures.cpp ShotPictures::fill	shot_pictures	
-005471A0	456	4			samus	weak	related code 0.83, strength 2.5: callers, neighbors			
-00547368	876	52		847	samus	high	file 847: reads its variable 00758358			
-005476D4	588	8		847	samus	high	file 847: between 00547368 and 0054800C			
+005471A0	456	4			samus	weak	related code 0.83, strength 2.5: callers, neighbors	src/game/combat/shots.cpp Shot::hit_entity	shots_hurt	
+00547368	876	52		847	samus	high	file 847: reads its variable 00758358	src/game/combat/shots.cpp Shot::hurt	shots_hurt	
+005476D4	588	8		847	samus	high	file 847: between 00547368 and 0054800C	src/game/combat/shots.cpp Shot::hit_entity	shots_hurt	
 00547920	96	4		847	samus	high	file 847: between 00547368 and 0054800C			
 00547980	1676	36		847	samus	high	file 847: between 00547368 and 0054800C	src/game/combat/shots.cpp Shot::hits	shots shots_in_levels shots_into_blocks	
 0054800C	324	20		847	samus	high	file 847: reads its variable 00798DC0	src/game/combat/shots.cpp Shot::hit_wall	shots shots_in_levels	
 00548150	348	8		847	samus	high	file 847: between 0054800C and 00548ABC	src/game/combat/shots.cpp Shot::follow_shooter	shots shots_in_levels	
-005482AC	356	8		847	samus	high	file 847: between 0054800C and 00548ABC	src/game/combat/shots.cpp Shot::hit_entity	shots shots_in_levels	
+005482AC	356	8		847	samus	high	file 847: between 0054800C and 00548ABC	src/game/combat/shots.cpp Shot::hit_entity	shots shots_in_levels shots_hurt	
 00548410	280	4		847	samus	high	file 847: between 0054800C and 00548ABC	src/game/combat/shots.cpp Shot::hit_blocks	shots_into_blocks	
 00548528	144			847	samus	high	file 847: between 0054800C and 00548ABC	src/game/combat/shots.cpp Shot::hit_blocks	shots_into_blocks	
 005485B8	908	16		847	samus	high	file 847: between 0054800C and 00548ABC	src/game/combat/shots.cpp Shot::begin	shots shots_in_levels	
@@ -18911,7 +18911,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B138C	384	20		461	enemies	high	class 00786DAC: vtable			
 005B150C	556	36		461	enemies	high	file 461: between 005B138C and 005B1738			
 005B1738	12	4	returns constant	461	enemies	high	class 00786DAC: vtable			
-005B1744	20				unknown	none	no evidence			
+005B1744	20				unknown	none	no evidence	src/game/world/item_life.cpp CItemLifeComponent::is_open_to	life	
 005B1758	12	4	returns constant	715	world	high	class 00790ED0: vtable			
 005B1764	12	4	returns constant	846	world	high	class 00798D28: vtable			
 005B1770	12	4	returns constant	722	bosses	high	class 007912B4: vtable			
@@ -19512,7 +19512,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C3B44	12	4	returns constant	456	enemies	high	class 00786AF0: vtable			
 005C3B50	12	4	returns constant	454	enemies	high	class 007869D8: vtable			
 005C3B5C	12	4	returns constant	459	enemies	high	class 00786C94: vtable			
-005C3B68	152	4			world	weak	related code 0.71, strength 2.5: callers, neighbors			
+005C3B68	152	4			world	weak	related code 0.71, strength 2.5: callers, neighbors	src/game/world/item_life.cpp CCharClassItemLifeComponent::factor	life	
 005C3C00	12	4	returns constant	710	world	high	class 00790AA8: vtable			
 005C3C0C	80	4		489	enemies	high	class 00787F5C: vtable			
 005C3C5C	48	4		489	enemies	high	class 00787F5C: vtable			
@@ -20379,10 +20379,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E5564	56			910	enemies	high	class 0079ACEC: accessor			
 005E559C	44	12		910	enemies	high	class 0079ACEC: accessor			
 005E55C8	76	8		910	enemies	high	class 0079ACEC: accessor			
-005E5614	8			916	enemies	high	class 0079B0C8: accessor			
+005E5614	8			916	enemies	high	class 0079B0C8: accessor	src/game/world/life_component.h CLifeComponent::most	registrations	
 005E561C	12			916	enemies	high	class 0079B0C8: accessor			
-005E5628	8			916	enemies	high	class 0079B0C8: accessor			
-005E5630	16			916	enemies	high	class 0079B0C8: accessor			
+005E5628	8			916	enemies	high	class 0079B0C8: accessor	src/game/world/life_component.h CLifeComponent::life	registrations	
+005E5630	16			916	enemies	high	class 0079B0C8: accessor	src/game/world/life_component.h CLifeComponent::set_life_told	registrations	
 005E5640	8			916	enemies	high	class 0079B0C8: accessor			
 005E5648	8			916	enemies	high	class 0079B0C8: accessor			
 005E5650	20	4		695	samus	high	class 0078FF70: accessor	src/game/tunables/weapon_tunables.h	registrations shipped_values	

@@ -1,6 +1,7 @@
 // What did the damage: a set of kinds, which the game's data gives by name.
 #pragma once
 #include <cstdint>
+#include <string_view>
 
 #include "game/base/string.h"
 
@@ -41,6 +42,9 @@ enum DamageSource : uint32_t {
     kElectricMelee = 1u << 31,
     kAllDamage = 0xFFFFFFFFu,
 };
+
+// The kind of that name, every one for "ALL", none for a name that is unknown.
+uint32_t damage_source_of(std::string_view name);
 
 // The kinds with their names as they were given.
 class DamageSources {

@@ -81,7 +81,7 @@ speed she doesn't have while the Grapple Beam holds her (0x5A991C), and what scr
 
 | function | what the original does there | where |
 |---|---|---|
-| `damage` | a creature or a thing is hurt, or lets the shot through; whom it hit already is kept (+0xA0). **In ours it stops the shot and nothing happens.** | 0x5471A0, 0x5476D4, 0x547368, 0x548ABC, the life part's +0x90 |
+| `show_hit_on` | the picture on who was hit, and what the gun makes of it. Who is hurt, and how, is ported: [life.md](life.md) | 0x548ABC, 0x547920, the gun's +0x78, +0x7C, +0x80 |
 | `hit_blocks` | looks up the block at the place, breaks or shows it, and may fly on ([blocks.md](blocks.md)). In ours it is all there. | 0x5B4B04, 0x548528, 0x548410, 0x15D7AC |
 | `show_hit` | the picture of the hit, one of thirty | 0x547920, 0x274374 |
 | `tell_gun_of_wall` | the gun makes the sound of the wall | the gun's +0x74 |
