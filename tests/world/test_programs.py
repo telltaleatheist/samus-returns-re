@@ -33,3 +33,5 @@ MOVEMENTS = dict(target="movements_probe", script="tests/world/movements.py")
 MOVEMENT_FILES = ["tests/harness/original.py", "tests/world/sub_areas.py", *(f"tests/collision/{each}.py" for each in ("space", "shapes", "lines", "finds", "ways", "moves", "colliders"))]
 program("movements", **MOVEMENTS, arguments=["drawn"], needs=["MSR_CODE_BIN"], files=MOVEMENT_FILES)
 program("movements_real", **MOVEMENTS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*MOVEMENT_FILES, "tools/packs.py"])
+program("samus_falls", **MOVEMENTS, arguments=["samus"], needs=["MSR_CODE_BIN"], files=MOVEMENT_FILES)
+program("samus_falls_in_levels", **MOVEMENTS, arguments=["samus_real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*MOVEMENT_FILES, "tools/packs.py"])

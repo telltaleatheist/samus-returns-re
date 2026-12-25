@@ -23,6 +23,7 @@ class CPlayerMovement : public CCharacterMovement {
     void ground_changed() override;                                  // @ 0x002DEB20
 
     virtual void let_run(bool on) = 0;                               // vtable +0x120
+    virtual void choose_hittable();                                  // vtable +0x154. @ 0x002DECC8
     virtual void landed() = 0;                                       // vtable +0x144
 
     bool stick_is_forced() const { return m_stick_is_forced; }       // @ 0x005E56F4

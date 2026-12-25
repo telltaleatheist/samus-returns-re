@@ -34,7 +34,11 @@ void CPlayerMovement::start() {
 
 void CPlayerMovement::step(float delta) {
     CCharacterMovement::step(delta);
-    if (!m_hittable) m_hittable = hittable_collider();       // @ 0x002DECC8
+    choose_hittable();
+}
+
+void CPlayerMovement::choose_hittable() {
+    if (!m_hittable) m_hittable = hittable_collider();
 }
 
 void CPlayerMovement::take_step(float delta) {

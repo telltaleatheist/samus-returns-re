@@ -24,6 +24,7 @@
 #include "game/world/collision_component.h"
 #include "game/world/component.h"
 #include "game/world/player_movement.h"
+#include "game/world/samus_movement.h"
 
 namespace msr {
 
@@ -101,6 +102,7 @@ std::span<CClass* const> all_classes() {
         &game::CTunableCharacterMovement::s_class,
         &game::CCharacterMovement::s_class,
         &game::CCharClassMovementComponent::s_class,
+        &game::CSamusMovement::s_class,
         &game::CTunableUnlockAreaSmartObjectComponent::s_class,
         &game::CLowerScreenMenu::s_class,
         &game::CTunableMetroidRadar::s_class,

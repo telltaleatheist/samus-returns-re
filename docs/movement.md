@@ -1,7 +1,7 @@
 # How Samus moves: the map
 
 *Metroid: Samus Returns*, USA v0. Addresses are in the decompressed `code.bin`, loaded at 0x100000; sizes are in bytes, KB are 1,024. Names are ours unless quoted. Of this only
-stories 1 to 3 below are ported. It was read as decompiled C, once; what wasn't read says so.
+stories 1 to 4 and 7 below are ported. It was read as decompiled C, once; what wasn't read says so.
 
 ## In short
 
@@ -24,17 +24,15 @@ stories 1 to 3 below are ported. It was read as decompiled C, once; what wasn't 
 | `CSamusMovement` | 0x6CDC74, 0x2CCC88 (1,216) | everything below |
 | `CMorphBallMovement` | 0x6D2208, 0x343508 | the ball and the Spider Ball |
 
-The functions in Samus's table that aren't ported are 115, with 22 KB. Her step with everything it calls directly is 162 KB, but only 28 KB of that is movement; the rest is animation, sound, effects and
+Her step with everything it calls directly is 162 KB, but only 28 KB of that is movement; the rest is animation, sound, effects and
 the sweep. The ball needs 40 KB more.
 
-**Ported** are the first three, in `src/game/world/movement.h`, `character_movement.h` and `player_movement.h`. None of them can be made alone, there or here: a real thing gets one with story 4 and the
-enemies' classes. What they leave out, since what it needs isn't there:
+**Ported** are the first four, in `src/game/world/movement.h`, `character_movement.h`, `player_movement.h` and `samus_movement.h`. The first three can't be made alone, there or here. What they leave out, since what it needs isn't there:
 
 - what an action says. Its tags are asked for in one place, `action_has` (`action_tags.h`), which says no until actions play. The collider it may ask for ("Change Character Collider") and "fallend",
   which starts when a fall ends (0x32B57C), are left out;
 - Samus's own time while the game is slowed (0x2DD0C0);
-- taking over from another entity's movement (0x3445B8, 0x32A1B0, 0x2DCF78), events (0x344918, 0x2DD5A8), a place corrected by the model's height (0x343E20), the ground's height (0x329E08, story 4),
-  and the calls "OriginPos", "OriginAng" and "ConfrontedTo".
+- taking over from another entity's movement (0x3445B8, 0x32A1B0, 0x2DCF78), events (0x344918, 0x2DD5A8), a place corrected by the model's height (0x343E20), and the calls "OriginPos", "OriginAng" and "ConfrontedTo".
 
 **A step** goes through them in this order: what she met and was asked for in the last one is put away and the times count (0x345E24); gravity is added (0x344184); where she would be (`StepFrame`, 0x32A6BC);
 the mover, with 0x32B3FC and 0x32B740 as its listener; the entity is put there; the speed she really had (0x2CA688); on the ground or in the air; the end of a fall (0x32A204). The parts are the base
@@ -57,10 +55,12 @@ character asks for it, and doesn't on the ground.
 | +0x1B0 | stands on something | 0x2CAD70, 0x32B4A0 |
 | +0x1B8 | the mover | 0x2C718C |
 | +0x1BC, +0x1C0 | her usual collider, and the one the action asks for | 0x32BC60, 0x1EB9FC |
-| +0x1C4, +0x1C6, +0x1C8 | layers: what stops her, normally, in one other case (0x34421C, not read), and for climbing into a gap | 0x2C718C, 0x2C7B54 |
+| +0x1C4, +0x1C6, +0x1C8 | layers: what stops her while she goes through creatures (0x34421C), what does otherwise, and what is ground | 0x2C718C, 0x2CAD70 |
+| +0x84, +0x11C | how long she still goes through creatures, and whether she does now | 0x344394 |
 | +0x244 to +0x290 | the registered numbers: speeds of a jump, time after a ledge in which one still can jump, and so on | 0x2C7580 |
 | +0x2B4 | the buttons' messages of this step | 0x2C50B8 |
-| +0x350 | one more contact that is kept | 0x2C6478, 0x2C7B54 |
+| +0x340 | the name of the collider that can be hit now: standing, running, crouching or in a spin | 0x2CA9B4 |
+| +0x350 | one more contact that is kept: a wall beside her | 0x2C9384, 0x2C7B54 |
 | +0x754 | an object that can take over for a time, asked before a jump and after a step (?) | 0x2C6478, 0x2CB7B0 |
 
 ## A step
@@ -84,8 +84,8 @@ The step is 0x2C6478 (1,860). In its order:
 | 0x2C5E70 | looks for a wall to jump off | 1,544 |
 | 0x2C8230 | a spin jump ends when she takes aim | 252 |
 | 0x2C984C | crouching, and into the ball | 1,396 |
-| 0x2C9DC0, 0x2DE6F4 | something under her feet that she slips off: she goes into the air sideways | 1,684 |
-| 0x2C4F0C, 0x5A9F44 | gravity, or what the action's "Tweak Gravity" says. While she rises with the button let go it is multiplied by +0x264, so a short press is a low jump. On the ground only its part along the floor counts | 580 |
+| 0x2C9DC0, 0x2DE6F4 | she has just walked off an edge, and the other side is 60 to 140 units away at the same height: she is pushed on and down, so that she falls in. Else her speed off an edge, by the action | 1,684 |
+| 0x2C4F0C, 0x5A9F44 | gravity, or what the action's "Tweak Gravity" says. While she rises with the button let go it is multiplied by +0x264, so a short press is a low jump. On the ground its part along the floor is taken off, so she stands still on a slope | 580 |
 | 0x344EFC, 0x345384, 0x345634 | how far the animation's own motion carries and turns her | 1,984 |
 | 0x2C6E24, 0x5AA040 | friction in the air, without the stick | 668 |
 | 0x32A6BC | where she would be: `speed*dt + added*dt*dt/2` and the animation's part, turned and scaled | 760 |
@@ -103,6 +103,27 @@ Space Jump, the jump off a wall, or a spin that starts late. She can still jump 
 
 **Landing.** The mover tells of what it touched. +0x104 (0x2CA39C, 0x2DEB20, 0x32B4A0) is called when +0x1B0 changes: it ends "in the air", picks the action for landing (0x2CA3FC) and calls +0x144 (0x2CC62C), which
 clears the times and makes the sound and the dust. What sets +0x1B0 is below, "Who listens".
+
+## Samus falls and stands
+
+Ported: `CSamusMovement` in `src/game/world/samus_movement.h`, with a step of its own (0x2C6478) in the order of the table above.
+
+- **Two capsules.** Once she leaves the ground she uses the collider "CharacterNotSupported" (0x2CA39C; the start-up code names it at 0x619908): shorter, its feet higher. She is
+  put into play with the usual one, "Character", and keeps it until she first leaves the ground.
+- **After a round of the mover** (0x2CAD70) the ground is looked for under her: 20 units down when she stands, hardly any in the air, and further by as much as the usual capsule reaches lower. In the air she only lands
+  if she isn't on her way up from it.
+- **Landing with the short capsule**, she is moved down by the difference, as far as there is room, and the usual capsule is tried there at 0.99 of its size. If it fits she stands. If not, she is
+  put back where the step began, without speed, and stands with the usual capsule all the same; but if what is under her is a creature, or something frozen, it is remembered for half a second as crushing her, and
+  she stays in the air.
+- **Gravity** is 3,700 units per second, each second, 2.5 times as much while she rises without the jump held. She falls at 1,800 at most, before the step's gravity is added.
+- **Only a corner in her way** (0x2DEE30, 0x2DE15C): when what she meets is at the very end of her box, or an edge that turns away close by, she loses only what she has of speed beyond this step's gravity.
+- **What stops her from below** takes the sideways speed it would add, down to what she had (0x2C9384).
+
+**Left out by name:** the buttons and the stick (0x2C50B8, 0x2C8418), turning (0x2C4AD4), "relax" and "run" (0x2C89AC) and the speed off an edge by them (in 0x2C9DC0), the wall jump
+(0x2C5E70, and what 0x2C9384 remembers of a wall for it), 0x2C8230, crouching (0x2C984C), hanging (0x36EAE8, 0x2C8EF4), her states (+0x754: the usual one is taken for granted), the animation's motion (0x344EFC) and
+0x2DD6F0, 0x2DD7F4 and 0x2DDD08 (round ground), smart objects (0x2DD420), the factor on the fastest fall (at 0x2C69B4), the collider in a grapple's swing (in 0x2CA9B4), a life that can't be hurt for a time
+(0x5A9960), the sound and dust of landing (in 0x2CC62C), being put on the ground (0x2C5660, 0x2C4318, 0x2C4920), and creatures: which of them she can stand on (0x34CEB4, 0x5AB214, 0x5B3070) and touching one (0x2CA924,
+0x2CA028). Without the animation's motion nothing moves her along the ground yet.
 
 ## The mover (0x5432A8)
 
@@ -181,21 +202,17 @@ KB are of the functions named, from `docs/port-inventory.tsv`.
 | 1 | a box moved along a way stops at what it meets | 0x5DE638, 0x5DE3EC, 0x5DCFEC, a box's pairs | 9.0 | written | |
 | 2 | the mover: it stops at walls, stays on floors, slides along slopes; a contact's handle | the mover itself, without the library's sorting | 7.4 | written | |
 | 3 | a character has a speed, is on the ground or in the air, and has the collider its action asks for | the three base classes: 0x346940, 0x32BEC8, 0x2DEF1C, 0x345E24, 0x32BC60, 0x344458, 0x32A0AC, 0x32A6BC, 0x32A204, 0x32B4A0 and small ones; 0x203FCC, 0x19DEA4 | 18.1 | written | |
-| 4 | **Samus falls and stands on the floor** | 0x2CCC88, 0x2C6478 with the rest left out, 0x2C718C, 0x2C4F0C, 0x5A9F44, 0x329E08, 0x2CA39C | 4.9 | 8 | 3 |
+| 4 | **Samus falls and stands on the floor** | 0x2CCC88, 0x2C6478 with the rest left out, 0x2C718C, 0x2C9384, 0x2CAD70, 0x2C4F0C, 0x5A9F44, 0x329E08, 0x2CA39C, 0x2C9DC0, 0x2DE6F4, 0x2CA810, 0x2C6E24, 0x5AA040 and small ones | 20.8 | written | |
 | 5 | an action is started by name, and its tags can be asked for | 0x1E1FF8 and what it calls, 0x1ED38C, 0x5B33F8, 0x1D988C | 7.9 | 8 | the animation trees |
 | 6 | **she walks and runs:** the stick, "relax" and "run", the animation carries her | 0x2C50B8 without the jump, 0x2C7A18, 0x2C89AC, 0x2C571C, 0x32A308, 0x344EFC, 0x345384, 0x345634, 0x345A24, 0x345B2C | 6.6 | 8 | 4, 5 |
 | 7 | a circle or a capsule moved along a way stops at what it meets | their pairs | 11.3 | written | |
-| 8 | **she jumps:** standing, spinning, and lands | 0x2CB7B0, 0x2C8418, 0x2C6E24, 0x5AA040, 0x2C5A64, 0x2CA810, 0x2CA3FC, 0x2CC62C without sound and dust | 7.2 | 8 | 6, 7 |
-| 9 | she jumps off walls and slips off what doesn't hold | 0x2C5E70, 0x2C9DC0, 0x2DE6F4 | 3.2 | 5 | 8 |
+| 8 | **she jumps:** standing, spinning, and lands | 0x2CB7B0, 0x2C8418, 0x2C5A64, 0x2CA3FC | 5.1 | 8 | 6, 7 |
+| 9 | she jumps off walls | 0x2C5E70 | 1.5 | 3 | 8 |
 | 10 | she crouches, and climbs into gaps | 0x2C984C, 0x2C7B54, 0x2C4338, 0x5AA1E0, 0x5AFB00, 0x5AF6BC | 6.5 | 8 | 8 |
 
 **A capsule is two circles and a box** (0x53B1DC, 0x53AACC), so a capsule's sums needed every one of a circle's: story 7 came with Samus's own shape.
 
-**In the air she has another capsule** (0x2CA39C: the name at 0x74ED88), and when she comes down 0x2CAD70 looks whether her standing one fits there: that one at 0.99 of its size, standing still, against the space
-(0x1BD84C, outlines only, nobody told). So landing needs the tests for a capsule that stands still too ([collision.md](collision.md), its story 4); the mover itself has none. That the name is "CharacterNotSupported",
-her file's second capsule, is a guess: it isn't read from the code. 0x2CAD70 isn't ported, and story 4 needs it (2.5 KB more than its row says).
-
-5 can be worked on beside 4. Standing alone (4) can do without actions: with none, the tests for a tag say no. After these: hanging and the grapple, water, being hit, the ball
+After these: hanging and the grapple, water, being hit, the ball
 (40 KB, a map of its own), and the enemies' use of the base classes.
 
 ## Tests
@@ -203,3 +220,6 @@ her file's second capsule, is a guess: it isn't read from the code. 0x2CAD70 isn
 - `movements`: characters among drawn boxes, 60 steps each, with ways asked for, stops, turns, an animation's motion and their colliders taken out and in; one between an enemy and a ceiling; turns
   and scales that a step sets right or leaves; the calls by name; colliders that a file's call makes. All that a movement holds, its place and its colliders are compared after each step.
 - `movements_real`: the cartridge's characters among the walls of 5 levels, 60 steps each: in each level Samus's two files, with a capsule, and six others, with circles and boxes.
+- `samus_falls`: Samus made up, dropped from heights, on slopes, at ledges, along walls and into corners, over gaps, and under ceilings that are too low to stand; with creatures under her.
+  After each whole step (+0x54 of her table) all that her movement holds, her place and her colliders are compared. The original's functions that are left out are answered with "no".
+- `samus_falls_in_levels`: the same with her own file in 4 levels, 12 places in each, falling or thrown.

@@ -1,0 +1,77 @@
+// How Samus moves on her feet and in the air: she falls, lands and stands. docs/movement.md, "Samus".
+#pragma once
+#include <cstdint>
+
+#include "game/world/player_movement.h"
+
+namespace msr::game {
+
+// vtable 0x006CDC74. Left out by name in docs/movement.md: the stick and buttons, what actions decide, hanging, creatures, sounds.
+class CSamusMovement : public CPlayerMovement {
+ public:
+    static constexpr uint32_t k3dsSize = 0xBE4;
+    static CClass s_class;   // @ 0x00791CE4
+    static void declare(Declare<CSamusMovement>& d);
+    const CClass* get_class() const override { return &s_class; }
+
+    CSamusMovement();                                                // @ 0x002CCC88
+    void start() override;                                           // @ 0x002C4294
+    void take_step(float delta) override;                            // @ 0x002C6478
+    void air_changed() override;                                     // @ 0x002C7110
+    void ground_changed() override;                                  // in the air she has a shorter collider. @ 0x002CA39C
+    void fall_ended() override;                                      // @ 0x002C8E48
+    void let_run(bool on) override { may_run = on; }                 // @ 0x002C5704
+    void choose_hittable() override;                                 // @ 0x002CA9B4
+    void turned_on() override;                                       // @ 0x002CCC40
+    void landed() override;                                          // @ 0x002CC62C
+    // The mover's, once for each contact and once for each round.
+    bool touched(const Touch& touch, const MoveRound& round) override;   // @ 0x002C42C4, 0x002C9384
+    void round_done(const MoveRound& round) override;                    // @ 0x002CAD18, 0x002CAD70
+
+    bool is_samus() const { return true; }                           // @ 0x005E5694
+    bool is_ball() const { return false; }                           // @ 0x005E569C
+    // "ForceDetachGrapple". Left out: her gun's part of it (0x0034C9F8), so nothing is left.
+    void let_go_of_grapple(bool) {}                                  // @ 0x002C832C
+
+    float running_jump_x = 560;                      // +0x244, speeds
+    float jump_y = 1700;                             // +0x248
+    float high_jump_y = 2085;                        // +0x24C
+    float fastest_down = -1800;                      // +0x250
+    float fastest_up = 2085;                         // +0x254
+    float air_brake = 0.5f;                          // +0x258
+    float late_jump = 0.1f;                          // +0x25C, seconds after she left the ground
+    float usual_rise = 2.5f;                         // +0x260, gravity's factor on the way up
+    float rise = 0;                                  // +0x264, the factor now
+    float other_rise = 1;                            // +0x268, the one it goes to for a time
+    float other_rise_seconds = -1;                   // +0x26C, that are left of it
+    float to_other_rise = -1;                        // +0x270, how fast it goes there; below 0: at once
+    float to_usual_rise = -1;                        // +0x274, and back
+    float aim_up_delay = 0.33f;                      // +0x278
+    float hang_climb_delay = 0.3f;                   // +0x27C
+    float running_fall_x = 750;                      // +0x280
+    float spin_abort = 0.1f;                         // +0x284
+    float space_jump_delay = 0.4f;                   // +0x288
+    float spin_x = 600;                              // +0x28C
+    float air_run_x = 400;                           // +0x290
+    float air_walk_x = 300;                          // +0x294
+    // +0x298 not kept, 41 bytes: what hears the buttons
+    bool may_run = true;                             // +0x2C1
+    // +0x2C2 not kept, 126 bytes: what the stick and jumps need
+    StringId m_hit_at;                               // +0x340, the name of her collider that can be hit now
+    // +0x344 not kept, 68 bytes: what the stick and jumps need
+    StringId oil_effect{"actors/characters/morphball/fx/oilimpact.bcptl"};   // +0x388
+    // +0x38C not kept, 2136 bytes: her states and contacts with creatures
+
+ private:
+    void find_rise(float delta);                                     // @ 0x002CA810
+    void add_her_gravity(const Vector3& along);                      // @ 0x002C4F0C
+    void slow_in_air(float delta);                                   // @ 0x002C6E24, 0x005AA040
+    void move_through_level(StepFrame& frame);                       // vtable +0x108. @ 0x002C718C
+    void find_ground_height(StepFrame& frame);                       // vtable +0x98. @ 0x00329E08
+    void slip_off();                                                 // @ 0x002C9DC0
+    bool is_over_gap();                                              // @ 0x002DE6F4
+    bool is_past_edge(const Touch& touch, const MoveRound& round, const Vector2& middle, const Vector2& half) const;   // @ 0x002DE15C
+    bool stand_up(const Touch& found, const MoveRound& round, Collider& usual, float taller);   // inline at 0x002CB08C
+};
+
+}  // namespace msr::game

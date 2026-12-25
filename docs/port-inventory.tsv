@@ -8186,37 +8186,37 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002C3E14	688	20		695	samus	high	file 695: reads its variable 0078FEE8			
 002C40C4	448	60		695	samus	high	class 0078FEC8: constructor			
 002C4284	16			695	samus	high	class 0078FEC8: vtable			
-002C4294	44	4		739	samus	high	class 00791CE4: vtable			
+002C4294	44	4		739	samus	high	class 00791CE4: vtable	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002C42C0	4			739	samus	high	class 00791CE4: vtable			
-002C42C4	84			739	samus	high	file 739: between 002C42C0 and 002C5074			
+002C42C4	84			739	samus	high	file 739: between 002C42C0 and 002C5074	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002C4318	32			739	samus	high	file 739: between 002C42C0 and 002C5074			
 002C4338	1512	32		739	samus	high	file 739: between 002C42C0 and 002C5074			
 002C4920	436	20		739	samus	high	file 739: between 002C42C0 and 002C5074			
 002C4AD4	936	56		739	samus	high	file 739: between 002C42C0 and 002C5074			
 002C4E7C	144	4		739	samus	high	file 739: between 002C42C0 and 002C5074			
-002C4F0C	360	16		739	samus	high	file 739: between 002C42C0 and 002C5074			
-002C5074	68	4	create	739	samus	high	class 00791CE4: create			
+002C4F0C	360	16		739	samus	high	file 739: between 002C42C0 and 002C5074	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
+002C5074	68	4	create	739	samus	high	class 00791CE4: create	src/game/world/samus_movement.h	registrations	
 002C50B8	1448	60		739	samus	high	file 739: between 002C5074 and 002C571C			
 002C5660	164	4		739	samus	high	file 739: between 002C5074 and 002C571C			
-002C5704	24	4		739	samus	high	file 739: between 002C5074 and 002C571C			
+002C5704	24	4		739	samus	high	file 739: between 002C5074 and 002C571C	src/game/world/samus_movement.h		
 002C571C	648	32		739	samus	high	file 739: reads its variable 0074EDB4			
 002C59A4	120	16		739	samus	high	file 739: between 002C571C and 002C5E70			
 002C5A1C	72	4		739	samus	high	file 739: between 002C571C and 002C5E70			
 002C5A64	864	24		739	samus	high	file 739: between 002C571C and 002C5E70			
-002C5DC4	76	4		739	samus	high	file 739: between 002C571C and 002C5E70			
+002C5DC4	76	4		739	samus	high	file 739: between 002C571C and 002C5E70	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002C5E10	96	4		739	samus	high	file 739: between 002C571C and 002C5E70			
 002C5E70	1544	52		739	samus	high	file 739: reads its variable 00791D1C			
-002C6478	1860	68		739	samus	high	file 739: between 002C5E70 and 002C6BBC			
+002C6478	1860	68		739	samus	high	file 739: between 002C5E70 and 002C6BBC	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002C6BBC	96			739	samus	high	class 00791CE4: vtable			
 002C6C1C	520	40		739	samus	high	file 739: reads its variable 0074EDA8			
-002C6E24	252	16		739	samus	high	file 739: between 002C6C1C and 002C7140			
+002C6E24	252	16		739	samus	high	file 739: between 002C6C1C and 002C7140	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002C6F20	428			739	samus	high	file 739: between 002C6C1C and 002C7140			
 002C70CC	68			739	samus	high	file 739: between 002C6C1C and 002C7140			
-002C7110	48			739	samus	high	file 739: between 002C6C1C and 002C7140			
+002C7110	48			739	samus	high	file 739: between 002C6C1C and 002C7140	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002C7140	76	4		739	samus	high	class 00791CE4: vtable			
-002C718C	944	20		739	samus	high	file 739: reads its variable 00791D04			
+002C718C	944	20		739	samus	high	file 739: reads its variable 00791D04	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002C753C	68			739	samus	high	class 00791CE4: vtable			
-002C7580	1176	604	fields	739	samus	high	class 00791CE4: fields			
+002C7580	1176	604	fields	739	samus	high	class 00791CE4: fields	src/game/world/samus_movement.cpp	registrations	
 002C7A18	316	16		739	samus	high	file 739: between 002C7580 and 002C7B54			
 002C7B54	1756	68		739	samus	high	file 739: reads its variable 00791D04			
 002C8230	252	16		739	samus	high	file 739: between 002C7B54 and 002C832C			
@@ -8227,34 +8227,34 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002C8638	124			739	samus	high	file 739: between 002C83D8 and 002C86B4			
 002C86B4	760	48		739	samus	high	class 00791CE4: vtable			
 002C89AC	1180	48		739	samus	high	file 739: reads its variable 0074EDB0			
-002C8E48	172	8		739	samus	high	file 739: between 002C89AC and 002C9384			
+002C8E48	172	8		739	samus	high	file 739: between 002C89AC and 002C9384	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002C8EF4	1168	32		739	samus	high	file 739: between 002C89AC and 002C9384			
-002C9384	1224	48		739	samus	high	file 739: reads its variable 00791D28			
+002C9384	1224	48		739	samus	high	file 739: reads its variable 00791D28	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002C984C	1396	144		739	samus	high	file 739: reads its variable 0074EDAC			
-002C9DC0	616	36		739	samus	high	file 739: between 002C984C and 002CA028			
+002C9DC0	616	36		739	samus	high	file 739: between 002C984C and 002CA028	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002CA028	868	40		739	samus	high	file 739: reads its variable 00791D04			
 002CA38C	16	4		739	samus	high	file 739: between 002CA028 and 002CA39C			
-002CA39C	96	4		739	samus	high	file 739: reads its variable 0074ED88			
+002CA39C	96	4		739	samus	high	file 739: reads its variable 0074ED88	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002CA3FC	652	48		739	samus	high	file 739: between 002CA39C and 002CA734			
 002CA688	172	8		739	samus	high	file 739: between 002CA39C and 002CA734	src/game/world/movement.cpp	movements movements_real	
 002CA734	220	4		739	samus	high	file 739: reads its variable 0074ED8C			
-002CA810	276	12		739	samus	high	file 739: between 002CA734 and 002CA9B4			
+002CA810	276	12		739	samus	high	file 739: between 002CA734 and 002CA9B4	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002CA924	144			739	samus	high	file 739: between 002CA734 and 002CA9B4			
-002CA9B4	860	44		739	samus	high	file 739: reads its variable 0074ED9C			
+002CA9B4	860	44		739	samus	high	file 739: reads its variable 0074ED9C	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002CAD10	8			739	samus	high	file 739: between 002CA9B4 and 002CAD70			
-002CAD18	76			739	samus	high	file 739: between 002CA9B4 and 002CAD70			
+002CAD18	76			739	samus	high	file 739: between 002CA9B4 and 002CAD70	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002CAD64	12			739	samus	high	file 739: between 002CA9B4 and 002CAD70			
-002CAD70	2624	92		739	samus	high	file 739: reads its variable 00791D28			
+002CAD70	2624	92		739	samus	high	file 739: reads its variable 00791D28	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002CB7B0	2912	260		739	samus	high	file 739: between 002CAD70 and 002CCC40			
 002CC310	120			739	samus	high	file 739: between 002CAD70 and 002CCC40			
 002CC388	632	132		739	samus	high	file 739: between 002CAD70 and 002CCC40			
 002CC600	44			739	samus	high	file 739: between 002CAD70 and 002CCC40			
-002CC62C	1440	352		739	samus	high	file 739: between 002CAD70 and 002CCC40			
+002CC62C	1440	352		739	samus	high	file 739: between 002CAD70 and 002CCC40	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002CCBCC	116	8		739	samus	high	file 739: between 002CAD70 and 002CCC40			
-002CCC40	72			739	samus	high	class 00791CE4: vtable			
-002CCC88	1216	120		739	samus	high	class 00791CE4: constructor			
-002CD148	16			739	samus	high	class 00791CE4: vtable			
-002CD158	1252	76		739	samus	high	class 00791CE4: vtable			
+002CCC40	72			739	samus	high	class 00791CE4: vtable	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
+002CCC88	1216	120		739	samus	high	class 00791CE4: constructor	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
+002CD148	16			739	samus	high	class 00791CE4: vtable	src/game/world/samus_movement.h		
+002CD158	1252	76		739	samus	high	class 00791CE4: vtable	src/game/world/samus_movement.h		
 002CD63C	68	4	create	701	samus	high	class 00790418: create			
 002CD680	192	64		701	samus	high	class 00790418: vtable			
 002CD740	188	28		701	samus	high	class 00790418: vtable			
@@ -8504,13 +8504,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002DE0EC	16			887	samus	high	class 00799EDC: vtable			
 002DE0FC	4			887	samus	high	class 00799EDC: vtable			
 002DE100	92	8		887	samus	high	class 00799E78: accessor	src/game/world/player_movement.cpp	movements movements_real	
-002DE15C	1432	16		887	samus	high	file 887: between 002DE100 and 002DEB50			
-002DE6F4	1068	52		887	samus	high	file 887: between 002DE100 and 002DEB50			
+002DE15C	1432	16		887	samus	high	file 887: between 002DE100 and 002DEB50	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
+002DE6F4	1068	52		887	samus	high	file 887: between 002DE100 and 002DEB50	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002DEB20	48			887	samus	high	file 887: between 002DE100 and 002DEB50	src/game/world/player_movement.cpp	movements movements_real	
 002DEB50	376	20		887	samus	high	file 887: reads its variable 00799F68			
 002DECC8	44			887	samus	high	file 887: between 002DEB50 and 002DEEF8	src/game/world/player_movement.cpp	movements movements_real	
-002DECF4	316	12		887	samus	high	file 887: between 002DEB50 and 002DEEF8			
-002DEE30	196	4		887	samus	high	file 887: between 002DEB50 and 002DEEF8			
+002DECF4	316	12		887	samus	high	file 887: between 002DEB50 and 002DEEF8	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
+002DEE30	196	4		887	samus	high	file 887: between 002DEB50 and 002DEEF8	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002DEEF4	4			887	samus	high	file 887: between 002DEB50 and 002DEEF8			
 002DEEF8	32			887	samus	high	class 00799E78: vtable	src/game/world/player_movement.cpp	movements movements_real	
 002DEF18	4			887	samus	high	file 887: between 002DEEF8 and 002DEF1C			
@@ -9853,7 +9853,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00329DAC	4		fields	707	bosses	high	class 0079091C: fields			
 00329DB0	16			707	bosses	high	class 0079091C: vtable			
 00329DC0	72				unknown	none	no evidence			
-00329E08	288	16			unknown	none	no evidence			
+00329E08	288	16			unknown	none	no evidence	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 00329F28	40				unknown	none	no evidence	src/game/world/character_movement.cpp	movements movements_real	
 00329F50	348	12			unknown	none	no evidence			
 0032A0AC	100	4			samus	weak	related code 0.70, strength 1.4: callers, neighbors	src/game/world/character_movement.cpp	movements movements_real	
@@ -9864,9 +9864,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0032A204	256	16		727	samus	high	file 727: between 0032A1B0 and 0032A304	src/game/world/character_movement.cpp	movements movements_real	
 0032A304	4		fields	727	samus	high	class 007915EC: fields			
 0032A308	540	28		727	samus	high	file 727: between 0032A304 and 0032A6BC			
-0032A524	396	4		727	samus	high	file 727: between 0032A304 and 0032A6BC			
+0032A524	396	4		727	samus	high	file 727: between 0032A304 and 0032A6BC	src/game/world/character_movement.cpp	samus_falls samus_falls_in_levels movements	
 0032A6B0	8			727	samus	high	file 727: between 0032A304 and 0032A6BC	src/game/world/character_movement.cpp	movements movements_real	
-0032A6B8	4			727	samus	high	file 727: between 0032A304 and 0032A6BC			
+0032A6B8	4			727	samus	high	file 727: between 0032A304 and 0032A6BC	src/game/world/character_movement.h		
 0032A6BC	760	20		727	samus	high	file 727: reads its variable 0074D914	src/game/world/character_movement.cpp	movements movements_real	
 0032A9B4	104				unknown	none	no evidence	src/game/world/character_movement.cpp	movements movements_real	
 0032AA1C	244	8		884	enemies	high	file 884: reads its variable 00799CF4			
@@ -10184,16 +10184,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00343BF8	16			810	samus	high	class 007944DC: vtable			00343C08
 00343C08	80	8		886	engine	high	class 00799DEC: vtable	src/game/world/movement.cpp	movements movements_real	
 00343C58	296	12		886	engine	high	file 886: between 00343C08 and 00344020			
-00343D80	160			886	engine	high	file 886: between 00343C08 and 00344020			
+00343D80	160			886	engine	high	file 886: between 00343C08 and 00344020	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 00343E20	436	12		886	engine	high	file 886: between 00343C08 and 00344020			
 00343FD4	76	4		886	engine	high	file 886: between 00343C08 and 00344020	src/game/world/movement.cpp	movements movements_real	
 00344020	268	20		886	engine	high	file 886: reads its variable 00799E18	src/game/world/movement.cpp	movements movements_real	
 0034412C	4			886	engine	high	file 886: between 00344020 and 00344184			00344130
 00344130	84	4		886	engine	high	file 886: between 00344020 and 00344184	src/game/world/movement.cpp	movements movements_real	
 00344184	152	8		886	engine	high	file 886: reads its variable 00799DEC	src/game/world/movement.cpp	movements movements_real	
-0034421C	72			886	engine	high	file 886: between 00344184 and 003445B8			
+0034421C	72			886	engine	high	file 886: between 00344184 and 003445B8	src/game/world/movement.cpp	samus_falls samus_falls_in_levels	
 00344264	304	16		886	engine	high	file 886: between 00344184 and 003445B8			
-00344394	120	8		886	engine	high	file 886: between 00344184 and 003445B8			
+00344394	120	8		886	engine	high	file 886: between 00344184 and 003445B8	src/game/world/movement.cpp	samus_falls samus_falls_in_levels	
 0034440C	76	4		886	engine	high	file 886: between 00344184 and 003445B8	src/game/world/movement.cpp	movements movements_real	
 00344458	352	12		886	engine	high	file 886: between 00344184 and 003445B8	src/game/world/movement.cpp	movements movements_real	
 003445B8	204	20		886	engine	high	class 00799DEC: vtable			
@@ -10209,7 +10209,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00344EFC	508	8			unknown	none	no evidence			
 003450F8	112			739	samus	high	class 00791CE4: vtable			00345168
 00345168	164	16		886	engine	high	class 00799DEC: vtable	src/game/world/movement.cpp	movements movements_real	
-0034520C	116	8		886	engine	high	file 886: between 00345168 and 00345634			
+0034520C	116	8		886	engine	high	file 886: between 00345168 and 00345634	src/game/world/movement.cpp	samus_falls samus_falls_in_levels	
 00345280	260	12		886	engine	high	file 886: between 00345168 and 00345634			
 00345384	620	8		886	engine	high	file 886: between 00345168 and 00345634			
 003455F0	4			886	engine	high	file 886: between 00345168 and 00345634			
@@ -10576,10 +10576,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0035FFD0	32			704	collision	high	class 00790778: vtable			0035FFF0
 0035FFF0	596			704	collision	high	file 704: between 0035FFD0 and 00361D10			
 00360244	2292	52		704	collision	high	file 704: between 0035FFD0 and 00361D10			
-00360B38	1092			704	collision	high	file 704: between 0035FFD0 and 00361D10			
+00360B38	1092			704	collision	high	file 704: between 0035FFD0 and 00361D10	src/game/world/collision_component.cpp	samus_falls samus_falls_in_levels	
 00360F7C	1224	40		704	collision	high	file 704: between 0035FFD0 and 00361D10			
 00361444	1116			704	collision	high	file 704: between 0035FFD0 and 00361D10			
-003618A0	1108			704	collision	high	file 704: between 0035FFD0 and 00361D10			
+003618A0	1108			704	collision	high	file 704: between 0035FFD0 and 00361D10	src/game/world/collision_component.cpp	samus_falls samus_falls_in_levels	
 00361CF4	28			704	collision	high	file 704: between 0035FFD0 and 00361D10			
 00361D10	36			704	collision	high	class 00790778: vtable	src/game/world/collision_component.cpp	movements movements_real level_real	
 00361D34	36			704	collision	high	class 00790778: vtable	src/game/world/collision_component.cpp	movements movements_real level_real	
@@ -16924,7 +16924,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00544010	156	4		1095	collision	high	file 1095: between 005432A8 and 005440AC	src/game/collision/mover.cpp	moves_in_space moves_in_levels	
 005440AC	2436	56		1095	collision	high	file 1095: reads its variable 007C47E0	src/game/collision/mover.cpp	moves_in_space moves_in_levels	
 00544A30	876	4			collision	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/collision/mover.h MoveState	moves_in_space moves_in_levels	
-00544D9C	164	8			samus	weak	related code 0.65, strength 1.8: callers			
+00544D9C	164	8			samus	weak	related code 0.65, strength 1.8: callers	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 00544E40	76				samus	weak	related code 0.75, strength 1.5: callers			
 00544E8C	224	4			collision	weak	related code 1.00, strength 1.8: callers, neighbors	src/game/collision/mover.cpp	moves_in_space moves_in_levels	
 00544F6C	16	4			samus	weak	related code 0.86, strength 1.5: callers			
@@ -18636,9 +18636,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A9E4C	112	4			samus	likely	related code 1.00, strength 3.5: neighbors, callers			
 005A9EBC	68	8			samus	likely	related code 1.00, strength 2.8: callers, shared data, neighbors			
 005A9F00	68	4			bosses	weak	related code 0.65, strength 3.8: callers			
-005A9F44	220	28		1080	samus	high	file 1080: reads its variable 007C3E48			
+005A9F44	220	28		1080	samus	high	file 1080: reads its variable 007C3E48	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 005AA020	32	4			samus	weak	related code 1.00, strength 1.2: neighbors			
-005AA040	416	40			samus	weak	related code 0.76, strength 3.1: callers, shared data, neighbors			
+005AA040	416	40			samus	weak	related code 0.76, strength 3.1: callers, shared data, neighbors	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 005AA1E0	592	16			samus	weak	related code 0.70, strength 2.9: callers, neighbors, callees			
 005AA430	40				unknown	none	no evidence			
 005AA458	96	4			samus	weak	related code 1.00, strength 0.7: neighbors			
@@ -18877,11 +18877,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AF6BC	1092	32		727	samus	high	file 727: reads its variable 007915EC			
 005AFB00	284	8		727	samus	high	file 727: between 005AF6BC and 005AFD6C			
 005AFC1C	208	8		727	samus	high	file 727: between 005AF6BC and 005AFD6C			
-005AFCEC	128			727	samus	high	file 727: between 005AF6BC and 005AFD6C			
+005AFCEC	128			727	samus	high	file 727: between 005AF6BC and 005AFD6C	src/game/world/character_movement.cpp	samus_falls samus_falls_in_levels movements	
 005AFD6C	12	4	returns constant	727	samus	high	class 00791648: vtable			
 005AFD78	100	8		727	samus	high	file 727: between 005AFD6C and 005AFE48			
 005AFDDC	32	4		727	samus	high	file 727: between 005AFD6C and 005AFE48	src/game/world/character_movement.cpp	movements movements_real	
-005AFDFC	76	4		727	samus	high	file 727: between 005AFD6C and 005AFE48			
+005AFDFC	76	4		727	samus	high	file 727: between 005AFD6C and 005AFE48	src/game/world/character_movement.cpp	samus_falls samus_falls_in_levels movements	
 005AFE48	12	4	returns constant	727	samus	high	class 007915EC: vtable			
 005AFE54	652	36			samus	weak	related code 0.76, strength 2.7: shared data, neighbors			
 005B00E0	280	144			unknown	none	no evidence			
@@ -20387,8 +20387,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E5648	8			916	enemies	high	class 0079B0C8: accessor			
 005E5650	20	4		695	samus	high	class 0078FF70: accessor	src/game/tunables/weapon_tunables.h	registrations shipped_values	
 005E5664	48			695	samus	high	class 0078FF70: accessor	src/game/tunables/weapon_tunables.h	add_source_PlasmaBeam_005E5664	
-005E5694	8			739	samus	high	class 00791CE4: accessor			
-005E569C	8			739	samus	high	class 00791CE4: accessor			
+005E5694	8			739	samus	high	class 00791CE4: accessor	src/game/world/samus_movement.h	registrations	
+005E569C	8			739	samus	high	class 00791CE4: accessor	src/game/world/samus_movement.h	registrations	
 005E56A4	20	4		701	samus	high	class 007904BC: accessor	src/game/tunables/weapon_tunables.h	registrations shipped_values	
 005E56B8	48			701	samus	high	class 007904BC: accessor	src/game/tunables/weapon_tunables.h	add_source_SpazerBeam_005E56B8	
 005E56E8	12			706	samus	high	class 00790890: accessor			
@@ -22846,10 +22846,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006B93CC	284	12			unknown	none	no evidence	src/game/collision/find_contact.cpp	contacts_found contacts_found_in_levels	
 006B94E8	116	8			unknown	none	no evidence			
 006B955C	284	12			unknown	none	no evidence			
-006B9678	204	12			unknown	none	no evidence			
+006B9678	204	12			unknown	none	no evidence	src/game/collision/find_contact.cpp	samus_falls samus_falls_in_levels	
 006B9744	364	12			unknown	none	no evidence			
 006B98B0	284	12			unknown	none	no evidence			
-006B99CC	228				unknown	none	no evidence			
+006B99CC	228				unknown	none	no evidence	src/game/collision/find_contact.cpp	samus_falls samus_falls_in_levels	
 006B9AB0	228				unknown	none	no evidence			
 006B9B94	228				unknown	none	no evidence	src/game/collision/mover.cpp	moves_in_space moves_in_levels	
 006B9C78	228				unknown	none	no evidence			

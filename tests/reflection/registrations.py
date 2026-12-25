@@ -137,7 +137,7 @@ def original_defaults(reader, names):
             m.uc.mem_write(at, (b"\0" if through else b"\xA5") * 0x400)
             m.put(at, c["vtable"])
         for f in fields:                       # setting a text or an id lets go of the old one, so that has to be valid
-            if f["offset"] is None:
+            if f["offset"] is None or f["kind"] == reflection.READ_ONLY:     # set_defaults doesn't write these
                 continue
             if text_object(f):
                 m.uc.mem_write(at + f["offset"], bytes(0x14))

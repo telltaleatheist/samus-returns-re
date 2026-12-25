@@ -29,6 +29,16 @@ class NearestTouch : public FirstTouch {
     Vector3 m_from;                                  // +0x40
 };
 
+// Keeps the contact that comes first on the way: the one with the least share; of two with the same, the first. vtable 0x006E75DC
+class SoonestTouch : public FirstTouch {
+ public:
+    static constexpr uint32_t k3dsSize = 0x40;
+    uint32_t touched(const Touch& touch) override;   // @ 0x006B9678
+
+    bool m_any = false;                              // +0x3C
+    // +0x3D not kept, 1 byte: not known, 0
+};
+
 // Keeps up to 32, in the order they are told. vtable 0x006E7674
 class TouchList : public TouchListener {
  public:
@@ -37,6 +47,16 @@ class TouchList : public TouchListener {
 
     uint32_t m_count = 0;                            // +0x04
     std::array<Touch, 32> m_touches;                 // +0x08
+};
+
+// The same for 10. vtable 0x006E7638
+class ShortTouchList : public TouchListener {
+ public:
+    static constexpr uint32_t k3dsSize = 0x238;
+    uint32_t touched(const Touch& touch) override;   // @ 0x006B99CC
+
+    uint32_t m_count = 0;                            // +0x04
+    std::array<Touch, 10> m_touches;                 // +0x08
 };
 
 // How the ground under a thing is looked for: a line goes from the middle of its box, or from less high, straight down. "Down" is any direction.

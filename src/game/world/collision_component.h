@@ -35,6 +35,9 @@ class CCollisionComponent : public CComponent {
     Collider* find(const StringId& name);
     // The same for the first with its mark (Collider::m8A) that is on one of the layers. @ 0x005B51F8
     Collider* find_marked(uint32_t layers);
+    // The first of that name is on these layers too: which that is, or null. Or all of that name are on them no more. @ 0x00360B38, 0x003618A0
+    Collider* add_layers(const StringId& name, uint32_t layers);
+    void take_layers(const StringId& name, uint32_t layers);
     // Puts one of its colliders where the entity is. Without `always` only while it is in the space, and once a step. @ 0x00203FCC
     void place(const Collider& which, bool always);
     // All that are on any layer. Without `always` only when its file has them follow. @ 0x0014B368

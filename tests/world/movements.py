@@ -30,6 +30,11 @@ TAGS = (0x1ED38C, 0x1ED304, 0x5B33F8, 0x353AF8, 0x35153C)      # of the action: 
 CALLS = {b"fSpeed": 0x34643C, b"GravityEnabled": 0x346444, b"IsOnAir": 0x346448, b"CurrentPos": 0x346450, b"LastValidZDepth": 0x34681C, b"InitialAng": 0x346820,
          b"SetSpecificNavigationParameters": 0x346828, b"DirX": 0x346838, b"ViewDirX": 0x34683C, b"PosX": 0x346840, b"AngY": 0x346844}     # where each name is
 TOLD_ALONE, ASKED_ALONE = (b"fSpeed", b"InitialAng", b"SetSpecificNavigationParameters"), (b"IsOnAir", b"CurrentPos", b"PosX", b"AngY")
+SAMUS = 2                                                       # which of the three a character is: 0 any, 1 a player's
+# Left out of her step: the buttons and the stick, turning, running and relaxing, walls, crouching; the way to a ledge and its hanging; what is under her;
+# creatures that own a collider; her gun; the action she starts.
+NOT_HERS = (0x2C50B8, 0x2C8418, 0x2C4AD4, 0x2C89AC, 0x2C5E70, 0x2C8230, 0x2C984C, 0x36EAE8, 0x2C8EF4, 0x2DD420, 0x2DDD08, 0x2DD7F4, 0x1E1FF8, 0x1BECA4, 0x1EB828,
+            0x12091C, 0x1208D4, 0x2A8AFC)
 ZERO = (0.0, 0.0, 0.0)
 LEVEL = (1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
 found = collections.Counter()
@@ -42,7 +47,14 @@ def land():
     return 0
 
 
-for at, its in ((STAND_IN, lambda: 0), (LANDED, land), (0x1D1534, lambda: 1), (0x1ED054, lambda: 0), *((each, lambda: 0) for each in TAGS)):
+def as_she_looks():
+    """0x344EFC without an animation: where she looks stays."""
+    uc.mem_write(word(uc.reg_read(guest.arm.UC_ARM_REG_SP) + 4), bytes(uc.mem_read(guest.arg(0) + 0x48, 12)))
+    return 0
+
+
+for at, its in ((STAND_IN, lambda: 0), (LANDED, land), (0x344EFC, as_she_looks), (0x1BEDB4, lambda: guest.allocate(guest.arg(0))),
+                 *((each, lambda: 0) for each in NOT_HERS), (0x1D1534, lambda: 1), (0x1ED054, lambda: 0), *((each, lambda: 0) for each in TAGS)):
     guest.CALLED[at] = its
     uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
 
@@ -91,6 +103,13 @@ class Original(moves.Original):
         guest.put(0x791D04, 0, 0, 0)
         guest.put(word(0x32A9B0), 3)                              # what of a place isn't known any more, 0x634E24
         guest.put(word(0x344218) + 0x44, 0, 0xBF800000, 0)        # CMovementComponent's way down
+        guest.put(0x791D1C, 0, 0x3F800000, 0, 0, 0xBF800000, 0)   # and Samus's up and down (0x619780)
+        for at, text in ((0x74ED88, b"CharacterNotSupported"), (word(0x2CAD0C), b"Stand Collider"), (word(0x36EA84), b"fall")):   # 0x619908
+            guest.new_name(at, text)
+        guest.put(word(0x2CD098), word(word(0x2CD09C)) + 4)       # a sound's name that is none
+        self.clock = guest.allocate(0x40)
+        uc.mem_write(self.clock, bytes(0x40))
+        guest.put(0x76F368, self.clock)
         game = guest.allocate(0x1900)
         uc.mem_write(game, bytes(0x1900))
         guest.put(finds.THE_GAME, game)
@@ -103,6 +122,8 @@ class Original(moves.Original):
 
     def tables(self, player):
         """The class's table, its empty entries filled."""
+        if player == SAMUS:
+            return 0x6CDC74
         at = 0x6CEA6C if player else 0x6D15E0
         entries = [STAND_IN if each & ~1 == PURE & ~1 else each for each in words(at, 0x168 // 4 if player else 0x118 // 4)]
         entries[0xF4 // 4], entries[0xF8 // 4] = TOLD, 0x32B740
@@ -117,11 +138,11 @@ class Original(moves.Original):
         landed = 0
         friction, motion, interval, scale, greatest = numbers
         guest.put(STEP_COUNT, 1)
-        sizes = dict(entity=0x1C8, action=0x40, kind=0x100, part=0x38, its_part=0x54, colliding=0x94, moving=0x244, frame=0x114, vector=0x40)
+        sizes = dict(entity=0x1C8, action=0x40, kind=0x100, part=0x38, its_part=0x54, colliding=0x94, moving=0xBE4 if player == SAMUS else 0x244, frame=0x114, vector=0x40)
         for each, size in sizes.items():
             setattr(self, each, guest.allocate(size))
             uc.mem_write(getattr(self, each), bytes(size))
-        guest.put(self.entity + 0x5C, self.kind)
+        guest.put(self.entity + 0x5C, self.kind, self.at)
         guest.put(self.entity + 0x148, self.moving)
         guest.put(self.entity + 0x15C, self.action)
         guest.put(self.entity + 0x1A0, self.colliding)
@@ -134,7 +155,8 @@ class Original(moves.Original):
         guest.call(0x1912A8, self.its_part + 0x30, word(self.vector))
         uc.mem_write(self.its_part + 0x44, bytes([follows, in_tree]))
         guest.call(0x361D58, self.colliding)
-        guest.call(0x2DEF1C if player else 0x32BEC8, self.moving)
+        guest.call((0x32BEC8, 0x2DEF1C, 0x2CCC88)[player], self.moving)
+        put_floats(self.kind + 0xF4, scale)
         guest.put(self.moving, self.tables(player))
         for at, part in ((self.colliding, self.its_part), (self.moving, self.part)):
             guest.put(at + 8, self.entity)
@@ -160,6 +182,8 @@ class Original(moves.Original):
             self.its(0x30)
         elif what == "o":
             guest.call(0x361D34 if a else 0x35EF6C, self.colliding)
+            if self.player == SAMUS and a:
+                self.its(0x58)
         elif what in "pfv":
             put_floats(self.vector, *numbers)
             guest.call({"p": 0x1D73E0, "f": 0x1D7200, "v": 0x203F04}[what], self.moving if what == "v" else self.entity, self.vector, 0)
@@ -186,6 +210,16 @@ class Original(moves.Original):
             return [*self.lines(), *created]
         elif what == "e":
             guest.call(0x1D2248, self.space(0))
+        elif what == "u":
+            guest.put(self.clock + 0x28, struct.unpack("<I", more)[0])
+            with_float(numbers[0])
+            self.its(0x54)
+            found["steps"] += 1
+            found["on ground"] += byte(self.moving + 0x1B0)
+            found["in the air"] += byte(self.moving + 0x81)
+        elif what == "r":
+            put_floats(self.moving + 0x264, *numbers[:5])
+            put_floats(self.moving + 0x84, numbers[5])
         elif what == "m":
             self.go(a, b, *numbers[:2], numbers[2:5], numbers[5:])
         return self.lines()
@@ -281,6 +315,8 @@ class Original(moves.Original):
                  f"uses {name_of(word(at + 0x1BC))} {name_of(word(at + 0x1C0))}"]
         if self.player:
             lines.append(f"player {name_of(word(at + 0x240))}" + bits(byte(at + 0x214), *words(at + 0x218, 3), landed))
+        if self.player == SAMUS:
+            lines.append("samus" + bits(*words(at + 0x264, 5), word(at + 0x84), byte(at + 0x11C)))
         lines += [self.touched("kept", at + 0xA0), self.touched("ground", at + 0xD8), self.touched("smart", at + 0x178)]
         crushed = [words(each, 2) for each in space.rows(at + 0x1DC, 8)]
         found["crushing"] += len(crushed)
@@ -322,6 +358,12 @@ class Both:
     def move(self, delta=1 / 30, crushing=2, rounds=2, carried=ZERO, turn=LEVEL, scale=None):
         self.do("t", more=floats(delta))
         self.do("m", crushing, rounds, floats(delta, self.scale if scale is None else scale, *carried, *turn))
+
+
+    def step(self, delta=1 / 30):
+        """A whole one of Samus's."""
+        self.do("t", more=floats(delta))
+        self.do("u", more=floats(delta))
 
 
 def turned(rng, scale=1):
@@ -466,10 +508,141 @@ def in_levels(rng):
     return summary()
 
 
+HERS = 40, 90, 50                                               # made up: her capsule's radius, its length on the ground and in the air
+
+
+def a_capsule(name, radius, length, y, layer=b"NONE"):
+    return name + b"\0\0\0" + layer + b"\0\1CAPSULE2D\0" + floats(0, y, 0, radius, length)
+
+
+def made_up_samus():
+    radius, length, short = HERS
+    high = length / 2 + radius
+    return a_file(a_capsule(b"Character", radius, length, high), a_capsule(b"CharacterNotSupported", radius, short, length + radius - short / 2),
+                  a_box(b"Left", b"HITTABLE_PLAYER", 40, 40, -60, 100), a_box(b"Stand Collider", b"GENERIC", 40, 40, 60, 100))
+
+
+def a_floor(*corners, name=b"floor", layer=b"GENERIC"):
+    """One of polygons, closed, its corners in the order that has the ground outside of it."""
+    xs, ys = zip(*corners)
+    box = floats(min(xs), min(ys), max(xs), max(ys))
+    data = struct.pack("<IIf?", 1, len(corners), 7, True) + b"".join(struct.pack("<2fI", *each, 0) for each in corners) + box + box + b"\0"
+    return name + b"\0\0\0" + layer + b"\0\1POLYCOLLECTION2D\0" + floats(0, 0, 0) + data
+
+
+def dropped(walls, place, steps=40, speed=ZERO, data=None, in_use=False, scale=1, change=None):
+    """Samus let go there."""
+    both = Both(walls, in_use)
+    both.make(data or made_up_samus(), player=SAMUS, scale=scale, greatest=90, follows=1)
+    start(both, None, place)
+    both.do("v", more=floats(*speed))
+    for step in range(steps):
+        if change:
+            change(both, step)
+        both.step()
+    found["drops"] += 1
+    return both
+
+
+def jumps(rng):
+    def change(both, step):
+        if step % 9 == 2:
+            both.do("v", more=floats(rng.choice((0, 300, -500, 900, -900)), rng.choice((400, 900, 1500, 2085)), 0))
+    return change
+
+
+def samus_falls(rng):
+    level = a_box(b"floor", b"GENERIC", 9000, 200)
+    for high in (100, 100.5, 101, 130, 400, 2500):
+        dropped(a_file(level), (3, high, 0), 45 if high > 1000 else 25)
+    for speed in ((400, 0, 0), (-250, 900, 0), (0, 2500, 0), (30, -3000, 0)):
+        dropped(a_file(level), (0, 300, 0), 50, speed)
+    for rise in (-300, -90, -20, 20, 90, 300, 900):                      # slopes, from nearly level to too steep to stand on
+        slope = a_floor((-500, 0), (-500, 100 + abs(rise)), (0, 100 + abs(rise)), (300, 100 + abs(rise) + rise), (900, 100 + abs(rise) + rise), (900, 0))
+        for x in (-20, 5, 150, 290):
+            dropped(a_file(slope), (x, 500 + abs(rise) + rng.uniform(0, 90), 0), 30, (rng.choice((0, 0, 300, -300)), 0, 0))
+    ledge = a_box(b"ledge", b"GENERIC", 400, 200)
+    for x in (150, 185, 195, 205, 225, 239, 241):
+        dropped(a_file(ledge, a_box(b"floor", b"GENERIC", 9000, 100, 0, -400)), (x, 180, 0), 30)
+    for wide in (50, 70, 100, 139, 150, 200):                            # a little push toward the other side of a gap, for as long as she is on the ground
+        gap = a_file(a_box(b"one", b"GENERIC", 1800, 200, -900 - wide / 2), a_box(b"other", b"GENERIC", 1800, 200, 900 + wide / 2, rng.choice((0, 3, -3, 6))))
+        for speed in (90, -300, 600):
+            def pushed(both, step):
+                if byte(both.original.moving + 0x1B0):
+                    both.do("w", 1, 0, floats(1, 0, 0, 1, 0, 0, 0, 0, 0, 0, rng.choice((0.1, 0.5))))
+                    both.do("v", more=floats(speed, 1, 0))
+            dropped(gap, (-math.copysign(wide / 2 + 60, speed), 100, 0), 30, change=pushed)
+    for wide in (85, 100, 125, 139, 160):                                 # as if she had walked over the edge: put past it from where she stands
+        gap = a_file(a_box(b"one", b"GENERIC", 1800, 200, -900 - wide / 2), a_box(b"other", b"GENERIC", 1800, 200, 900 + wide / 2))
+        for past in (10, 30, 41):
+            def walked(both, step):
+                if step == 3:
+                    both.do("v", more=floats(600, 0, 0))
+                    both.do("p", more=floats(past - wide / 2, 100, 0))
+            dropped(gap, (-wide / 2 - 2, 100, 0), 12, change=walked)
+    for high in (131, 140, 150, 167, 169, 171, 200):                     # under a ceiling that low, where in the air she is short enough
+        for up in (0.5, 8):
+            def under(both, step):
+                if step == 2:                                            # only once she left the ground is she shorter
+                    both.do("v", more=floats(0, 400, 0))
+                if step == 4:
+                    both.do("p", more=floats(rng.choice((0, 420)), 60 + up, 0))
+            dropped(a_file(level, a_box(b"ceiling", b"GENERIC", 900, 200, 0, 200 + high)), (-900, 100, 0), 12, change=under)
+            # The same on a creature, alive or frozen: then it may be that she can't stand.
+            its_layer = (b"CHARACTER_ENEMY|GENERIC", b"CHARACTER_FROZEN|GENERIC")[up > 1]
+            dropped(a_file(a_box(b"floor", b"GENERIC", 1000, 200, -950), a_box(b"beast", its_layer, 900, 200, 0, 0), a_box(b"ceiling", b"GENERIC", 900, 200, 0, 200 + high)),
+                    (-900, 100, 0), 16, change=under)
+
+    for side in (1, -1):                                                 # down a wall with gaps, pressed against it, to the floor
+        def presses(both, step):
+            both.do("v", more=floats(300 * side, -200, 0))
+        blocks = [a_box(b"block_%d" % i, b"GENERIC", 100, 28, 100 * side, 100 + 30 * i) for i in range(12)]
+        dropped(a_file(level, *blocks), (0, 180, 0), 18, change=presses)
+
+    steps = [a_box(b"step_%d" % i, b"GENERIC", 90, 200, 45 + 90 * i, (0, 0, 20, 20, 60, 60)[i]) for i in range(6)]
+    cave = a_floor((-600, -300), (-600, 700), (-500, 700), (-500, 100), (0, 100), (0, 130), (100, 130), (200, 100), (330, 180), (400, 180), (400, 420), (300, 420),
+                   (300, 440), (900, 440), (900, 700), (1000, 700), (1000, -300))
+    for turn in range(6):
+        dropped(a_file(a_box(b"floor", b"GENERIC", 900, 200, -450), *steps, a_box(b"ceiling", b"GENERIC", 3000, 100, 0, 480), a_box(b"block", b"GENERIC", 60, 60, 200, 340),
+                       a_box(b"wall", b"GENERIC", 100, 300, 640), a_box(b"upper", b"GENERIC", 100, 300, 640, 310)), (rng.uniform(-90, 500), 180, 0), 60, change=jumps(rng))
+        dropped(a_file(cave), (rng.uniform(-450, 200), 180, 0), 60, change=jumps(rng))
+        shelves = [a_box(b"shelf_%d" % i, b"GENERIC", 60, 10, rng.uniform(-300, 300), rng.uniform(250, 500)) for i in range(5)]
+        dropped(a_file(level, *shelves), (rng.uniform(-300, 300), 600, 0), 60, change=jumps(rng))
+
+    def with_all(both, step):
+        if step % 5 == 0:
+            both.do("r", more=floats(*(rng.uniform(0, 4) for _ in range(2)), rng.choice((-1, 0.1, 0.5)), rng.choice((-1, 0, 9)), rng.choice((-1, 0, 9)), rng.choice((0, 0.2))))
+            both.do("v", more=floats(rng.uniform(-900, 900), rng.choice((0, 900, 1700)), 0))
+        if step % 7 == 6:
+            both.do("w", rng.random() < 0.8, 0, floats(rng.choice((-1, 1)), 0, 0, 1, 0, 0, rng.choice((0, 1)), 0, 0, 0, rng.choice((0, 0.3))))
+    walls = [a_box(b"wall_%d" % i, b"GENERIC", rng.uniform(50, 200), rng.uniform(100, 900), rng.uniform(-1500, 1500), rng.uniform(-100, 500)) for i in range(8)]
+    for scale in (1, 1.25, 1, 1):
+        dropped(a_file(level, *walls), (rng.uniform(-900, 900), 900, 0), 60, change=with_all, scale=scale)
+    return summary()
+
+
+def samus_in_levels(rng):
+    files = sorted(colliders.of_the_dump(), key=lambda data: (len(data), data))
+    walls = [data for data in files if b"collision\0" in data and shapes.POLYGONS in data][-4:]
+    hers = [data for data in files if b"CharacterNotSupported\0" in data and b"CAPSULE2D" in data]
+    found["of her files"] = len(hers)
+    for data in walls:
+        both = Both(data, True)
+        found["levels"] += 1
+        level = next(each for each in both.original.colliders if space.said(each + 0x28) == "collision")
+        points = [struct.unpack("<2f", uc.mem_read(corner, 8)) for polygon in space.rows(word(level + 0x74) + 0x44, 0x30) for corner in space.rows(polygon, 0xC)]
+        dx, dy = real(level + 0x40), real(level + 0x50)
+        for turn in range(12):
+            x, y = rng.choice(points)
+            dropped(data, (x + dx + rng.uniform(-150, 150), y + dy + rng.choice((1, 30, 200, 600)), 0), 35, (rng.choice((0, 0, 200, -400)), 0, 0), hers[turn % len(hers)], True,
+                    change=jumps(rng) if turn % 2 else None)
+    return summary()
+
+
 def summary():
     return ", ".join(f"{count} {what}" for what, count in found.items())
 
 
 if __name__ == "__main__":
     ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-    print({"drawn": drawn, "real": in_levels}[sys.argv[1]](random.Random(sys.argv[1])))
+    print({"drawn": drawn, "real": in_levels, "samus": samus_falls, "samus_real": samus_in_levels}[sys.argv[1]](random.Random(sys.argv[1])))

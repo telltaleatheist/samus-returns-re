@@ -109,6 +109,21 @@ void CMovementComponent::leave_ground() {
     air_changed();
 }
 
+void CMovementComponent::count_through_creatures(float delta) {
+    float& left = through_creatures_seconds;
+    if (left > 0) left = canonical(left - delta), left = left > 0 ? left : 0;
+    through_creatures = left > 0 || action_has(*entity, "Ghost Time");
+}
+
+// Left out: what its life says, that nothing can hurt it for a time (0x005A9960).
+bool CMovementComponent::goes_through_creatures() const { return through_creatures || entity->is_going; }
+
+Vector3 CMovementComponent::along_floor(bool in_air, const Touch& floor) {
+    const Vector3& toward = floor.m_contact.m_toward;
+    const Vector3 up = !in_air && floor.m_collider ? Vector3{-toward.x, -toward.y, -toward.z} : Vector3{0, 1, 0};
+    return {canonical(up.y - up.z * 0.0f), canonical(up.z * 0.0f - up.x), canonical(up.x * 0.0f - up.y * 0.0f)};
+}
+
 void CMovementComponent::find_real_speed(float delta) {
     real_speed = {0, 0, 0};
     if (delta > 0) {

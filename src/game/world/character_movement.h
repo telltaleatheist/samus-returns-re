@@ -50,6 +50,7 @@ class CCharacterMovement : public CMovementComponent,   // +0x00
 
     // Its collider, put where it is now. @ 0x001EB9FC
     Collider* collider();
+    virtual void fall_ended() {}                                     // vtable +0x114, as "fallend" starts. @ 0x0032A6B8
     void end_fall();                                                 // vtable +0x110, after a step. @ 0x0032A204
 
     // The mover's listener, vtable +0xF4 and +0xF8 of the classes that derive from it. For each contact here: what goes into it is lost, of the
@@ -71,7 +72,7 @@ class CCharacterMovement : public CMovementComponent,   // +0x00
     bool on_ground = false;                          // +0x1B0
     bool was_on_ground = false;                      // +0x1B1
     bool fall_has_no_end = false;                    // +0x1B2, the action forbade it: "Ignore Fall End"
-    float m1B4 = 0;                                  // +0x1B4, seconds that run out; not known
+    float m1B4 = 0;                                  // +0x1B4, how long she still looks for a gap to fall into (0x2C9DC0)
     // +0x1B8 not kept, 4 bytes: the mover, a function here
     Collider* m_usual = nullptr;                     // +0x1BC
     Collider* m_by_action = nullptr;                 // +0x1C0, that its action asks for
@@ -82,6 +83,10 @@ class CCharacterMovement : public CMovementComponent,   // +0x00
 
  protected:
     CCollisionComponent* colliders() const;          // entity +0x1A0, or null
+    // For a contact with an enemy, or in the air something frozen, below it or beside it: that can crush it. @ 0x005AFDFC
+    bool can_crush(const Touch& touch) const;
+    bool is_crushed_by(const Touch& touch) const;                    // it is remembered. @ 0x005AFCEC
+    void remember_crushing(const Handle<Collider>& by, float seconds);   // for that long at least. @ 0x0032A524
 
  private:
     void count_crushing(float delta);                // @ 0x0032ABD0

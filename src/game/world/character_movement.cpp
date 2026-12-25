@@ -156,7 +156,8 @@ void CCharacterMovement::end_fall() {
 void CCharacterMovement::finish_fall() {
     if (is_flying()) return;
     fall_has_no_end = action_has(*entity, "Ignore Fall End");
-    // Left out: if not, "fallend", or what the action's "Tweak Fall End Action" names (0x0032B57C), starts (0x00353AF8), and vtable +0x114 is told.
+    // Left out: "fallend", or what the action's "Tweak Fall End Action" names (0x0032B57C), starts (0x00353AF8).
+    if (!fall_has_no_end) fall_ended();
 }
 
 void CCharacterMovement::stop_way_into(const Touch& touch, const MoveRound& round) const {
@@ -165,11 +166,8 @@ void CCharacterMovement::stop_way_into(const Touch& touch, const MoveRound& roun
     if (state.m_round + 1 == round.m_options.m_rounds) {
         bool stops = round.m_options.m0C == 1 && touch.m_contact.m_share >= round.m_step.m_margin_share;
         if (round.m_options.m0C == 2) {
-            const auto crushes = [this](const Touch& each) {
-                return each.m_collider && std::ranges::any_of(crushed_by, [&each](const Crushing& one) { return one.by.get() == each.m_collider.get(); });
-            };
             for (uint32_t i = 0; i < state.m_count && !stops; ++i)
-                stops = !crushes(state.m_touches[i]) && dot(state.m_touches[i].m_contact.m_toward, toward) < 0;
+                stops = !is_crushed_by(state.m_touches[i]) && dot(state.m_touches[i].m_contact.m_toward, toward) < 0;
         }
         if (stops) {
             state.m_carried_speed = state.m_way_speed = {0, 0, 0};
@@ -194,24 +192,35 @@ void CCharacterMovement::keep_smart_object(const MoveRound& round) {
     if (found != round.m_touches.end()) smart_object = *found;
 }
 
+bool CCharacterMovement::can_crush(const Touch& touch) const {
+    const uint32_t layers = on_ground ? kCharacterEnemy : kCharacterEnemy | kCharacterFrozen;
+    // FIX (A): the original reads the layers of a collider that is gone.
+    return touch.m_collider && (touch.m_collider->m_layers & layers) && touch.m_contact.m_toward.y <= 0;
+}
+
+bool CCharacterMovement::is_crushed_by(const Touch& touch) const {
+    return touch.m_collider && std::ranges::any_of(crushed_by, [&touch](const Crushing& one) { return one.by.get() == touch.m_collider.get(); });
+}
+
+void CCharacterMovement::remember_crushing(const Handle<Collider>& by, float seconds) {
+    const auto known = std::ranges::find_if(crushed_by, [&by](const Crushing& each) { return each.by.get() == by.get(); });
+    if (known == crushed_by.end())
+        crushed_by.push_back({by, seconds});
+    else if (!(known->seconds > seconds))
+        known->seconds = seconds;
+}
+
 void CCharacterMovement::find_crushing(const MoveState& state) {
     if (state.m_count <= 1) return;
     const std::span all(state.m_touches.data(), state.m_count);
     for (const Touch& one : all) {
-        const uint32_t layers = on_ground ? kCharacterEnemy : kCharacterEnemy | kCharacterFrozen;
-        // FIX (A): the original reads the layers of a collider that is gone.
-        if (!one.m_collider || !(one.m_collider->m_layers & layers) || !(one.m_contact.m_toward.y <= 0)) continue;
+        if (!can_crush(one)) continue;
         for (const Touch& other : all) {
             if (!other.m_collider || one.m_collider.get() == other.m_collider.get()) continue;
             constexpr uint32_t kSolid = 0x21B;           // from 0x0032BC58
             if (!((one.m_collider->m_layers | other.m_collider->m_layers) & kSolid)) continue;
             if (whole(dot(one.m_contact.m_toward, other.m_contact.m_toward)) >= 0x3F7FFFFE) continue;   // from the same side
-            constexpr float kRemembered = 0.05f;         // from 0x0032BC4C
-            const auto known = std::ranges::find_if(crushed_by, [&one](const Crushing& each) { return each.by.get() == one.m_collider.get(); });
-            if (known == crushed_by.end())
-                crushed_by.push_back({one.m_collider, kRemembered});
-            else if (!(known->seconds > kRemembered))
-                known->seconds = kRemembered;
+            remember_crushing(one.m_collider, 0.05f);    // from 0x0032BC4C
         }
     }
 }

@@ -25,11 +25,25 @@ uint32_t NearestTouch::touched(const Touch& touch) {
     return kTouched;
 }
 
-uint32_t TouchList::touched(const Touch& touch) {
-    if (m_count >= m_touches.size()) return kEnough;
-    m_touches[m_count++] = touch;
-    return m_count == m_touches.size() ? kTouched | kEnough : kTouched;
+uint32_t SoonestTouch::touched(const Touch& touch) {
+    if (m_any && !(m_touch.m_contact.m_share - touch.m_contact.m_share > 0.0f)) return 0;
+    m_any = true;
+    m_touch = touch;
+    return kTouched;
 }
+
+namespace {
+
+template <size_t N> uint32_t keep(const Touch& touch, uint32_t& count, std::array<Touch, N>& touches) {
+    if (count >= N) return kEnough;
+    touches[count++] = touch;
+    return count == N ? kTouched | kEnough : kTouched;
+}
+
+}  // namespace
+
+uint32_t TouchList::touched(const Touch& touch) { return keep(touch, m_count, m_touches); }
+uint32_t ShortTouchList::touched(const Touch& touch) { return keep(touch, m_count, m_touches); }
 
 bool find_ground(Space& space, uint32_t layers, const Collider& thing, const Vector3& place, const GroundSearch& how, Vector3* stands_at, Touch* touch) {
     if (!thing.m_shape) return false;                  // FIX (A): the original reads through null

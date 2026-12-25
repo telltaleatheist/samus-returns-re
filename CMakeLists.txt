@@ -251,6 +251,7 @@ add_library(msr_game STATIC
   src/game/world/level_shapes.cpp
   src/game/world/movement.cpp
   src/game/world/player_movement.cpp
+  src/game/world/samus_movement.cpp
   src/game/world/scenario.cpp
   src/game/world/scenario_entities.cpp
   src/game/world/sub_areas.cpp)

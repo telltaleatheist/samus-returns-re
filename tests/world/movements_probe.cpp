@@ -19,6 +19,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/level_shapes.h"
 #include "game/world/player_movement.h"
+#include "game/world/samus_movement.h"
 #include "game/world/scenario_entities.h"
 
 using namespace said_shapes;
@@ -88,6 +89,9 @@ void say_movement(CEntity& entity, CCharacterMovement& m, const CCollisionCompon
     said += std::string("uses ") + name_of(m.m_usual) + " " + name_of(m.m_by_action), said += "\n";
     if (const auto* p = dynamic_cast<const CPlayerMovement*>(&m))
         said += std::string("player ") + name_of(p->m_hittable), say(p->m_stick_is_forced, p->m_stick.x, p->m_stick.y, p->m220, times_landed), said += "\n";
+    if (const auto* s = dynamic_cast<const CSamusMovement*>(&m)) {
+        said += "samus", say(s->rise, s->other_rise, s->other_rise_seconds, s->to_other_rise, s->to_usual_rise, s->through_creatures_seconds, s->through_creatures), said += "\n";
+    }
     say_touch("kept", m.kept_touch), say_touch("ground", m.ground), say_touch("smart", m.smart_object);
     said += "crushed";
     for (const auto& each : m.crushed_by) said += std::string(" ") + name_of(each.by.get()), say(each.seconds);
@@ -113,6 +117,9 @@ int main() {
     std::unique_ptr<LevelShapes> level;
     std::unique_ptr<CCharClassMovementComponent> its_movement;
     std::unique_ptr<CCharClassCollisionComponent> its_colliders;
+    CCharClass actor_class;
+    GameClock clock;
+    g_clock = &clock;
     std::unique_ptr<CEntity> entity;
     CCharacterMovement* movement = nullptr;
     CCollisionComponent* colliders = nullptr;
@@ -155,7 +162,8 @@ int main() {
                 entity->place.take_scale({made.scale, made.scale, made.scale});
                 auto its = std::make_unique<CCollisionComponent>();
                 std::unique_ptr<CCharacterMovement> moves;
-                if (made.player) moves = std::make_unique<Player>(); else moves = std::make_unique<Character>();
+                if (made.player == 2) moves = std::make_unique<CSamusMovement>(), entity->actor_class = &actor_class, actor_class.scale = made.scale;
+                else if (made.player) moves = std::make_unique<Player>(); else moves = std::make_unique<Character>();
                 colliders = its.get(), movement = moves.get();
                 its->take_settings(its_colliders.get(), false), moves->take_settings(its_movement.get(), false);
                 entity->add(std::move(its)), entity->add(std::move(moves));
@@ -164,7 +172,10 @@ int main() {
                 break;
             }
             case 'b': colliders->begin_play(), movement->begin_play(); break;
-            case 'o': step.a ? colliders->turned_on() : colliders->turned_off(); break;
+            case 'o':
+                step.a ? colliders->turned_on() : colliders->turned_off();
+                if (step.a) movement->turned_on();
+                break;
             case 'p': entity->put_at(read_one<Vector3>()); break;
             case 'f': entity->face(read_one<Vector3>()); break;
             case 's': movement->stop(true); break;
@@ -217,6 +228,13 @@ int main() {
             }
             case 't': ++g_step_count, colliders->step(read_one<float>()); break;
             case 'e': level->m_space.sort(); break;
+            case 'u': clock.m_delta = read_one<float>(), movement->step(clock.m_delta); break;   // a whole step of Samus's
+            case 'r': {                                           // what else she has, that only the test sets
+                auto& samus = dynamic_cast<CSamusMovement&>(*movement);
+                samus.rise = read_one<float>(), samus.other_rise = read_one<float>(), samus.other_rise_seconds = read_one<float>();
+                samus.to_other_rise = read_one<float>(), samus.to_usual_rise = read_one<float>(), samus.through_creatures_seconds = read_one<float>();
+                break;
+            }
             case 'm': {                                           // a step, a: option m0C, b: rounds
                 const auto delta = read_one<float>();
                 const auto scale = read_one<float>();

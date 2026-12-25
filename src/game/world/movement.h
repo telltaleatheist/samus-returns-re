@@ -55,6 +55,10 @@ class CMovementComponent : public CComponent {
     bool is_flying() const;                                          // @ 0x005B2808
     void set_speed(const Vector3& to);                               // @ 0x00203F04
     void leave_ground();                                             // inline at 0x0034454C
+    void count_through_creatures(float delta);                       // @ 0x00344394
+    bool goes_through_creatures() const;                             // @ 0x0034421C
+    // Along the floor of that contact; to the right in the air or without one. @ 0x0034520C
+    static Vector3 along_floor(bool in_air, const Touch& floor);
     void find_real_speed(float delta);                               // from where it was. @ 0x002CA688
 
     // Left out, as what they need isn't ported: taking over from another entity's (+0x34, +0x3C), events (+0x74, 0x00344918), the ground's
@@ -72,14 +76,15 @@ class CMovementComponent : public CComponent {
     bool m80 = true;                                 // +0x80, not known
     bool in_air = false;                             // +0x81
     bool was_in_air = false;                         // +0x82
-    float m84 = 0;                                   // +0x84, not known
+    float through_creatures_seconds = 0;             // +0x84, that are left of going through them
     float last_ground_height = 0;                    // +0x88, "LastValidZDepth"
     bool has_gravity = true;                         // +0x8C
     Vector3 real_speed{0, 0, 0};                     // +0x90, that it had in the last step
     float real_speed_length = 0;                     // +0x9C
     Touch kept_touch;                                // +0xA0
     Touch ground;                                    // +0xD8
-    // +0x110 not kept, 16 bytes: not known
+    // +0x110 not kept, 12 bytes: not known
+    bool through_creatures = false;                  // +0x11C, they don't stop it
     float farthest = 0;                              // +0x120, its class's +0xC0 for each interval of its own
     float gravity = kGravity;                        // +0x124
     Vector3 speed{0, 0, 0};                          // +0x128
