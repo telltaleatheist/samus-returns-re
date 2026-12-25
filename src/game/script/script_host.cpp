@@ -5,6 +5,7 @@
 
 #include "game/lua/lua_api.h"
 #include "game/lua/script_garbage.h"
+#include "game/reflection/class.h"
 #include "game/script/native_functions.h"
 #include "game/script/object_types.h"
 #include "game/script/report.h"
@@ -178,6 +179,16 @@ Answer call_pushed(lua_State* L, int arguments, const char* name) {
     }
     lua_pop(L, 1);
     return answer;
+}
+
+CTypedObject* call_for_widget(lua_State* L, int arguments, const char* name) {
+    CTypedObject* widget = nullptr;
+    if (lua_pcall(L, arguments, 1, 0) != 0)
+        report(Report::kCallFailed, name, error_text(L));
+    else if (lua_type(L, -1) == LUA_TUSERDATA)
+        widget = static_cast<const ObjectRef*>(luaL_checkudata(L, -1, kDisplayObjectType))->get();
+    lua_pop(L, 1);
+    return widget;
 }
 
 bool call(const char* name, std::initializer_list<ScriptValue> values) {

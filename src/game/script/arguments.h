@@ -100,6 +100,7 @@ void push_held(lua_State* L, const std::vector<HeldValue>& values);
 int push_values(lua_State* L, std::initializer_list<ScriptValue> values);
 void push_vector(lua_State* L, const Vector3& value);         // @ 0x0017E92C, which leaves the numbers to its caller
 void push_object(lua_State* L, CTypedObject& object);         // @ 0x0020D9EC
+void push_widget(lua_State* L, CTypedObject& widget);          // the same of the menus' own type. @ 0x0022EA44
 void push_properties(lua_State* L, const Properties& values);   // @ 0x0017E994
 
 }  // namespace msr::script

@@ -5376,7 +5376,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0022D20C	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 0022D214	204	20			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
 0022D2E0	276	36			lua	high	in the script function table 006C6BA4			
-0022D3F4	132	4			lua	high	in the script function table 006C6BA4			
+0022D3F4	132	4			lua	high	in the script function table 006C6BA4	src/game/script/natives.cpp	script_calls	
 0022D478	36	4			lua	high	in the script function table 006C7E18			
 0022D49C	48	4			lua	high	in the script function table 006C7E18			
 0022D4CC	292	12			lua	high	in the script function table 006C7E18			
@@ -5418,7 +5418,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0022E82C	64	4			lua	high	in the script function table 006C6BE8			
 0022E86C	116	16			lua	high	in the script function table 006C6BE8			
 0022E8E0	356	16			lua	likely	related code 1.00, strength 3.0: neighbors, callers			
-0022EA44	288	12			lua	weak	related code 0.82, strength 3.7: neighbors, callers			
+0022EA44	288	12			lua	weak	related code 0.82, strength 3.7: neighbors, callers	src/game/script/arguments.cpp	script_calls	
 0022EB64	232	12			lua	high	in the script function table 006C6B3C	src/game/script/game_functions.cpp add_blackboard_package	script_calls	
 0022EC4C	180	12			lua	high	in the script function table 006C6B3C			
 0022ED00	108	8			lua	high	in the script function table 006C7E18			
@@ -5752,7 +5752,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0023F6E8	272	48			lua	high	in the script function table 006C6BE8			
 0023F7F8	180	16			lua	high	in the script function table 006C6BE8			
 0023F8AC	148	12			lua	high	in the script function table 006C80F0			
-0023F940	236	4			lua	weak	related code 0.82, strength 2.0: neighbors			
+0023F940	236	4			lua	weak	related code 0.82, strength 2.0: neighbors	src/game/script/script_host.cpp	script_calls	
 0023FA2C	160	20			lua	high	in the script function table 006C7E18	src/game/script/gui_functions.cpp destroy_sprite_sheet_item_alias	script_calls	
 0023FACC	92	8			lua	high	in the script function table 006C6BE8			
 0023FB28	156	20			lua	high	in the script function table 006C6BE8			
@@ -14909,11 +14909,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0044A520	28				unknown	none	no evidence			
 0044A53C	80				gui	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/menus/focus.cpp	menu_focus_number_changed_0044A53C	
 0044A58C	624	4			gui	weak	related code 0.78, strength 3.3: callers, neighbors, shared data	src/game/menus/sprite_sheet.cpp SpriteSheets::add_item	script_calls	
-0044A7FC	264	12			gui	weak	related code 0.61, strength 2.2: neighbors, callers			
+0044A7FC	264	12			gui	weak	related code 0.61, strength 2.2: neighbors, callers	src/game/menus/compositions.cpp	script_calls	
 0044A904	2348	4			gui	likely	related code 0.86, strength 2.6: callers			
 0044B230	48	4			gui	likely	related code 1.00, strength 2.6: callers	src/game/menus/stage.cpp	menu_stage_down_in_widths_0044B230	
 0044B260	48	4			gui	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/menus/stage.cpp	menu_stage_down_in_heights_0044B260	
-0044B290	312	4			gui	weak	related code 0.65, strength 2.1: callers, neighbors			
+0044B290	312	4			gui	weak	related code 0.65, strength 2.1: callers, neighbors	src/game/menus/menu_manager.cpp	menu_make_widget_0044B290	
 0044B3C8	64				lua	weak	related code 0.75, strength 1.5: callers	src/game/menus/binding.cpp	menu_bindings_hand_on_0044B3C8	
 0044B408	104	8			gui	weak	related code 1.00, strength 1.8: callers, neighbors	src/game/menus/stage.cpp	menu_stage_in_pixels_0044B408	
 0044B470	56	4			gui	weak	related code 1.00, strength 1.9: callers, neighbors	src/game/menus/stage.cpp	menu_stage_from_pixels_0044B470	
@@ -14930,7 +14930,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0044BE8C	68	4			gui	likely	related code 1.00, strength 2.2: callers, neighbors, callees			
 0044BED0	16				lua	weak	related code 0.75, strength 1.5: callers			
 0044BEE0	456	60			lua	weak	related code 0.61, strength 1.5: callers			
-0044C0A8	212	24			unknown	none	no evidence			
+0044C0A8	212	24			unknown	none	no evidence	src/game/menus/compositions.cpp	script_calls	
 0044C17C	324				lua	weak	related code 0.75, strength 1.5: callers			
 0044C2C0	232				lua	weak	related code 0.75, strength 1.5: callers	src/game/menus/binding.cpp	menu_bindings_remove_0044C2C0	
 0044C3A8	1012	8			unknown	none	no evidence	src/game/text/fonts.cpp	font_requests	

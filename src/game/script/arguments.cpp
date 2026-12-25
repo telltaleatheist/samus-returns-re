@@ -183,11 +183,14 @@ void push_vector(lua_State* L, const Vector3& value) {
     lua_setmetatable(L, -2);
 }
 
-void push_object(lua_State* L, CTypedObject& object) {
+static void push(lua_State* L, CTypedObject& object, const char* type) {
     new (lua_newuserdata(L, sizeof(ObjectRef))) ObjectRef(&object);
-    luaL_getmetatable(L, kObjectType);
+    luaL_getmetatable(L, type);
     lua_setmetatable(L, -2);
 }
+
+void push_object(lua_State* L, CTypedObject& object) { push(L, object, kObjectType); }
+void push_widget(lua_State* L, CTypedObject& widget) { push(L, widget, kDisplayObjectType); }
 
 void push_properties(lua_State* L, const Properties& properties) {
     lua_createtable(L, 0, 0);

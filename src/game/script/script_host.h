@@ -68,6 +68,10 @@ struct Answer {
 // Calls the function under `arguments` values on the stack. `name` is for our log. @ 0x001C3BAC
 Answer call_pushed(lua_State* L, int arguments, const char* name);
 
+// The same for a function that makes a widget: that one, or null when it gave no object. An object of the other type is a Lua
+// error, outside any call of ours. @ 0x0023F940
+CTypedObject* call_for_widget(lua_State* L, int arguments, const char* name);
+
 // Calls a script's function by name. False when there is none or it stopped with an error. @ 0x0018406C
 bool call(const char* name, std::initializer_list<ScriptValue> values = {});
 

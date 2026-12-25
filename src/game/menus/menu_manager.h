@@ -3,6 +3,7 @@
 #include <cstdint>
 
 #include "game/base/list.h"
+#include "game/base/named_values.h"
 #include "game/base/pair_list.h"
 #include "game/input/input_listener.h"
 #include "game/math/vector2.h"
@@ -12,6 +13,10 @@
 #include "game/menus/stage.h"
 #include "game/menus/symbol_tables.h"
 #include "game/reflection/class.h"
+
+namespace msr::script {
+struct Properties;
+}
 
 namespace msr::game {
 
@@ -48,6 +53,9 @@ class MenuManager {
     void set_focus_root(CDisplayObject* root);             // null: every widget can have the focus. @ 0x00449D70
     bool can_have_focus(CDisplayObject* widget) const;     // @ 0x00169C70
     void set_touched(CDisplayObject* widget, bool tell);   // @ 0x00169EDC
+
+    // A new widget of the class of that name, with those properties if any, or null when there is no such widget. @ 0x0044B290
+    CDisplayObject* make_widget(const StringId& name, const String& class_name, NamedValues* properties);
 
     MenuStage& add_stage(const StringId& name, int32_t number);   // @ 0x00127068
     MenuStage* stage(const StringId& name);                // @ 0x0044C880, null when there is none
@@ -95,5 +103,9 @@ class MenuManager {
 };
 
 extern MenuManager* g_menus;   // @ 0x0076F32C
+
+// Loads the script of that name in gui/scripts and has its Create(name, properties) make its widgets. The one on top, or null
+// when it can't be loaded or gave none. In compositions.cpp. @ 0x0044A7FC, a function of the manager that uses nothing of it
+CDisplayObject* make_composition(const String& name, const String& composition, const script::Properties* properties);
 
 }  // namespace msr::game

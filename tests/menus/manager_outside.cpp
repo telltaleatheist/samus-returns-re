@@ -6,6 +6,9 @@
 #include "game/engine/game_object.h"
 #include "game/input/input_devices.h"
 #include "game/input/input_queue.h"
+#include "game/menus/display_container.h"
+#include "game/menus/menu_manager.h"
+#include "game/reflection/class_table.h"
 #include "game/script/script_host.h"
 
 void noted_listen(msr::game::InputListener* listener);
@@ -18,6 +21,18 @@ InputDevices* g_input_devices = &devices;
 InputQueue* g_input_queue;
 void InputQueue::listen(InputListener* listener) { noted_listen(listener); }
 }  // namespace msr::game
+
+// One class, "Any", whose create gives the widget that the case has as the manager's root.
+namespace msr {
+static CTypedObject* give() { return game::g_menus->m_root; }
+static const ClassCode code{give, nullptr, nullptr, 0};
+static const CClass any{"Any", nullptr, &code};
+const CClass* ClassTable::find(uint32_t hash) const { return hash == name_hash("Any") ? &any : nullptr; }
+const ClassTable& class_table() {
+    alignas(ClassTable) static std::byte place[sizeof(ClassTable)];   // find() reads nothing of it
+    return *reinterpret_cast<const ClassTable*>(place);
+}
+}  // namespace msr
 
 namespace msr::script {
 ScriptHost* g_script_host;

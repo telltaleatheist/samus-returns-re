@@ -1,19 +1,23 @@
 """What the menus' manager does once a step, against the original's: the bindings, the order, the widgets drawn anew and the ones
 to be deleted."""
+import struct
+
+from base.named_values import stream
 from engine.calls import PAGE
-from harness.differential import Array, Block, Case, Global, Object, Pointers, differential
+from harness.differential import Array, Block, Case, Global, Name, Object, Pointers, differential
 from harness.heap import Heap
 from harness.names import Names
 from menus.managers import STAGE_SOURCES, Noted
-from menus.widgets import Fresh, MANAGER, NOT_PORTED, container, text, widget
+from menus.names import GLUE as NAMES_GLUE, fill, hashed, names
+from menus.widgets import CONTAINER_RECORD, Fresh, MANAGER, NOT_PORTED, container, text, widget
 
 WIDGET_VTABLE, WIDGET_STEP = PAGE + 0xA00, PAGE + 0x30
 EFFECT_VTABLE, EFFECT_IS_OVER, EFFECT_ENDS = PAGE + 0x800, PAGE + 0x40, PAGE + 0x90
 SOURCE_VTABLE, TARGET_VTABLE, SOURCE_ENDS, SOURCE_READS, TARGET_ENDS, TARGET_WRITES = PAGE + 0x900, PAGE + 0x940, *(PAGE + n for n in (0x50, 0x60, 0x70, 0x80))
 GAME, DEVICES, SAVES, NO_PAD = PAGE + 0x4000, PAGE + 0x5000, PAGE + 0x5100, 0
-UNFOCUSED, VALUES = PAGE + 0xA0, PAGE + 0x5200
+UNFOCUSED, VALUES, ANY_CLASS, ANY_CREATE = PAGE + 0xA0, PAGE + 0x5200, PAGE + 0x5300, PAGE + 0xB0
 SORTS = 0x15B46C, 0x15B37C
-BASE_VTABLE, SLOTS = 0x6E513C, 64
+BASE_VTABLE, SLOTS = 0x6E513C, 65
 REDRAW_LATER, DELETE_WIDGET, RELEASE = 0x1C9F88, 0x18C774, 0x30490C
 NOTHING, REDRAWS, DELETES = range(3)
 
@@ -76,6 +80,10 @@ def is_backwards(calls):
     calls.note(f"backwards {calls.byte(calls.reg('r1'))}")
 
 
+def finds_class(calls):
+    return ANY_CLASS if calls.text(calls.word(calls.reg("r1"))) == "Any" else 0
+
+
 def reads(calls):
     calls.note("source reads")
     return calls.given("read")
@@ -104,6 +112,7 @@ PORTED = REDRAW_LATER, 0x1C9F7C, DELETE_WIDGET, 0x1C9DDC, 0x169CF0, 0x44A53C
 CALLS = {**{a: f for a, f in NOT_PORTED.items() if a not in PORTED},
          WIDGET_STEP: widget_steps, EFFECT_IS_OVER: effect_is_over, EFFECT_ENDS: effect_ends, 0x1ED788: remainder, 0x13A710: deleted_are_let_go,
          UNFOCUSED: unfocused, 0x16B53C: lambda calls: VALUES, 0x1DB920: nothing, 0x1D1240: nothing, 0x1D1378: is_backwards, 0x1D412C: nothing,
+         0x1E15D8: finds_class, ANY_CREATE: lambda calls: calls.word(calls.object + 0x1C),
          SOURCE_ENDS: ends("source"), TARGET_ENDS: ends("target"), SOURCE_READS: reads, TARGET_WRITES: writes, 0x1381B0: takes_input, 0x1348F0: saves}
 GLUE = """
 #include <span>
@@ -203,16 +212,20 @@ static int32_t place(const CDisplayObject* w) { return w->m_order == INT32_MAX ?
 
 
 def tested(address, call, takes=("pointer",), returns="void", manager="static_cast<MenuManager*>(first)"):
-    """`call` is C++ with the first argument as `first`, the manager as m, and the others as a and b."""
+    """`call` is C++ with the first argument as `first`, the manager as m, and the others as a, b and c."""
     types = {"pointer": "void*", "u32": "uint32_t", "f32": "float"}
-    parameters = ", ".join(f"{types[t]} {n}" for t, n in zip(takes, ("first", "a", "b")))
+    parameters = ", ".join(f"{types[t]} {n}" for t, n in zip(takes, ("first", "a", "b", "c")))
 
     def begin(calls, case):
         calls.write(MANAGER, calls.object)
+        fill(calls)
         calls.write(WIDGET_VTABLE, *(calls.word(BASE_VTABLE + 4 * i) for i in range(SLOTS)))
         calls.write(WIDGET_VTABLE + 0x28, WIDGET_STEP)
         calls.write(WIDGET_VTABLE + 0x7C, UNFOCUSED)
         calls.write(VALUES, 0, 0)
+        calls.write(0x76F230, ANY_CLASS)
+        calls.write(ANY_CLASS, 0, 0, ANY_CREATE)
+        calls.write(CONTAINER_RECORD + 4, 0x79C40C)      # a container is a widget: filled at start-up
         calls.write(EFFECT_VTABLE, EFFECT_ENDS, EFFECT_ENDS, 0, 0, EFFECT_IS_OVER)
         calls.write(SOURCE_VTABLE, SOURCE_ENDS, SOURCE_ENDS, 0, SOURCE_READS)
         calls.write(TARGET_VTABLE, TARGET_ENDS, TARGET_ENDS, 0, TARGET_WRITES)
@@ -226,7 +239,7 @@ def tested(address, call, takes=("pointer",), returns="void", manager="static_ca
         if address in SORTS:                         # which take the end, not how many
             calls.set("r1", calls.reg("r0") + 4 * calls.reg("r1"))
     return differential(address, takes=list(takes), returns=returns, sources=STAGE_SOURCES,
-                        additions=[Noted(CALLS, at=address, before=begin), Names(), Heap(), Fresh()], glue=GLUE + f"""
+                        additions=[Noted(CALLS, at=address, before=begin), Names(), Heap(), Fresh()], glue=GLUE + NAMES_GLUE + f"""
 extern "C" {returns if returns != "pointer" else "const void*"} ours({parameters}) {{
     [[maybe_unused]] MenuManager* const m = {manager};
     set_game(given("speed"), given("mode"));
@@ -501,3 +514,16 @@ focus_test(0x00169A98, "set_focus", "m->set_focus(static_cast<CDisplayObject*>(a
 focus_test(0x0014F4E4, "focus_next", "m->focus_next();")
 focus_test(0x00449D70, "set_focus_root", "m->set_focus_root(static_cast<CDisplayObject*>(a));", ("pointer",), more=("may_be_none",))
 focus_test(0x00169EDC, "set_touched", "m->set_touched(static_cast<CDisplayObject*>(a), b);", ("pointer", "u32"), more=("may_be_none",))
+
+
+# --- a widget made by its class's name ---
+@tested(0x0044B290, "return m->make_widget(*static_cast<const StringId*>(a), *static_cast<const String*>(b), static_cast<NamedValues*>(c));",
+        ("pointer", "pointer", "pointer", "pointer"), returns="pointer")
+def menu_make_widget_0044B290(rng):
+    for i in range(16):
+        new = container(rng, "Old", link_=None, m_focusable=0, m_out_of_date=0, m_is_on_redraw_list=int(i % 8 == 7), mF0=i & 1, m_needs_redraw=i >> 1 & 1,
+                        m_effect_count=1, m_effects=[Object("TestEffect", m_number=rng.randrange(8)), None, None])
+        angle = Object("NamedValues", entries_=dict(data_=Array("NamedValues::Entry", [dict(id=hashed("Angle"), place=0, kind=ord("f"))]), count_=1, room_=1),
+                       names_=dict(data_=None, count_=0, room_=0), values_=stream(struct.pack("<f", rng.uniform(1, 3))))
+        made = manager(m_root=new)
+        yield Case(made, Name("New"), text("Any" if i else "Other"), angle if i & 4 else None, uses=[Global("g_menus", value=made), names()], manager=made)

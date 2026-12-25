@@ -16,6 +16,7 @@
 #include "game/lua/lua_state.h"
 #include "game/lua/script_garbage.h"
 #include "game/menus/menu_manager.h"
+#include "game/menus/display_object.h"
 #include "game/reflection/class.h"
 #include "game/reflection/class_table.h"
 #include "game/script/delayed_calls.h"
@@ -309,6 +310,15 @@ int main() {
             objects[part[1]].reset(class_table().find(StringId(part[2].c_str()))->code->create());
             push_object(L, *objects[part[1]]);
             lua_setfield(L, LUA_GLOBALSINDEX, part[1].c_str());
+        } else if (what == "widget") {
+            push_widget(L, *objects[part[2]]);
+            lua_setfield(L, LUA_GLOBALSINDEX, part[1].c_str());
+        } else if (what == "compose") {
+            const CTypedObject* const made = game::make_composition(String(part[1].c_str()), String(part[2].c_str()), part[3] == "1" ? &properties : nullptr);
+            std::string name = "none";
+            for (const auto& [one, object] : objects)
+                if (object.get() == made) name = one;
+            std::printf("composed %s\n", name.c_str());
         } else if (what == "destroy") {
             objects.erase(part[1]);
         } else {

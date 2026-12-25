@@ -8,6 +8,7 @@
 #include "game/menus/display_container.h"
 #include "game/menus/menu_calls.h"
 #include "game/menus/widget_requests.h"
+#include "game/reflection/class_table.h"
 #include "game/script/script_host.h"
 
 namespace msr::game {
@@ -50,6 +51,23 @@ void delete_widget(CDisplayObject& widget) {
     delete &widget;
 }
 
+CDisplayObject* MenuManager::make_widget(const StringId& name, const String& class_name, NamedValues* properties) {
+    const CClass* const type = class_table().find(class_name);
+    CTypedObject* const made = type && type->code->create ? type->code->create() : nullptr;
+    // FIX (A): when the class makes nothing, or something that is no widget, the original goes on with none and reads through null.
+    if (!made) return nullptr;
+    if (!is_a(*made, &CDisplayObject::s_class)) {
+        delete made;
+        return nullptr;
+    }
+    CDisplayObject& widget = *static_cast<CDisplayObject*>(made);
+    widget.set_up(name, properties);
+    if (!widget.m_is_on_redraw_list &&
+        (widget.mF0 || widget.m_needs_redraw || (widget.on_stage().m_enabled && widget.has_effect_going())))
+        redraw_later(widget);
+    return &widget;
+}
+
 MenuManager::MenuManager(SymbolTables::ReadFile read) : m_symbols(std::move(read)) {
     m_input.m_inputs = 0x3F73FFB;
     m_input.m_hears_when_paused = true;
@@ -66,6 +84,7 @@ void MenuManager::start() {
     add_stage(StringId("LoadingUp"), kStageLoadingUp).set_on(true);
     add_stage(StringId("LoadingDn"), kStageLoadingDown).set_on(true);
     add_stage(StringId("SystemErrorMessageScene"), kStageDown).set_on(true);
+    m_focus = ObjectRef();
     m_is_touching = m29C = false;
     m_back = g_input_devices->m_pad.m_back;
     m_accept = g_input_devices->m_pad.m_accept;

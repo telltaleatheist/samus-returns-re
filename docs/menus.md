@@ -98,7 +98,8 @@ Also: event handlers +0x88, running effects (fades, moves, blinks) +0xB8, parent
 1. At start the manager loads `gui/scripts/guimanager.lua` and calls its `main`. That names the pictures (`AddSpriteSheetItem`: a sheet's texture and a
    rectangle), the touch shapes and the fonts, and makes the loading screen, the message box and the cutscene's labels.
 2. A screen is one script, called a composition. `CreateCompInstanceEx(name, script, properties)` (0x2352B0, 0x44A7FC) loads `gui/scripts/<script>.lua` and
-   calls its `Create(name, properties)` (0x44C0A8), which gives back the top widget.
+   calls its `Create(name, properties)` (0x44C0A8), which gives back the top widget. A script that is loaded already isn't run again, and its `main` is
+   not called here.
 3. `Create` is a long list of `CreateDisplayObjectEx(name, class, properties)` (0x236B5C): 0x44B290 makes the class by name, and 0x18CE4C sets the properties.
 4. The C++ of the screen finds the parts it drives by name (0x4F1108) and keeps them. **The names are what ties the two together**: a missing one is a missing part.
 

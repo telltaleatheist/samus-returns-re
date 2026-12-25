@@ -121,8 +121,9 @@ def at_call(_uc, address, _size, _data):
 
 for hooked in CALLED:
     uc.hook_add(UC_HOOK_CODE, at_call, begin=hooked, end=hooked)
-# Where 0x001C3BAC measures the text of an error.
-uc.hook_add(UC_HOOK_CODE, lambda *_: out.append(f"call error: {text_at(arg(0))}\n"), begin=0x1C3BEC, end=0x1C3BEC)
+# Where 0x001C3BAC and 0x0023F940 measure the text of an error.
+for measures in (0x1C3BEC, 0x23F984):
+    uc.hook_add(UC_HOOK_CODE, lambda *_: out.append(f"call error: {text_at(arg(0))}\n"), begin=measures, end=measures)
 
 
 def call(function, *arguments, floats=()):
@@ -387,6 +388,19 @@ def an_object(name, kind):
     call(0x14234C, word(STATE), GLOBALS, text_in(SCRATCH, name.encode()))
 
 
+def a_widget(name, of):
+    """An object once more, as the menus' type."""
+    call(0x22EA44, word(STATE), objects[of])
+    call(0x14234C, word(STATE), GLOBALS, text_in(SCRATCH, name.encode()))
+
+
+def compose(name, composition, given):
+    link = SCRATCH + 0xA0
+    call(0x44A7FC, link, 0, string_of(name, SCRATCH + 0xC0), string_of(composition, SCRATCH + 0xE0), PROPERTIES if given else 0)
+    made = word(link) and word(word(link) + 8)
+    out.append(f"composed {next((n for n, at in objects.items() if at == made), 'none')}\n")
+
+
 def fields_of(thing):
     """Every field in the order of its class's table: the letter of its type and what it holds."""
     table, said = word(slot(thing, 8) + 0x10), ""
@@ -474,6 +488,7 @@ def show():
 
 COMMANDS = {"new": new, "file": file, "read": read, "load": load, "loadfile": loadfile, "run": run, "unload": unload,
             "unloadall": unloadall, "call": a_call, "answer": answer, "update": update, "clear": clear, "slowend": slowend, "presets": presets, "kept": kept, "packages": packages, "sheets": sheets, "symbols": symbols, "object": an_object,
+            "widget": a_widget, "compose": compose,
             "destroy": destroy}
 
 
@@ -730,6 +745,23 @@ def the_first_run():
                     continue
                 yield "file", "t.lc", f"print('{name}', select('#', {table}.{name}()), {table}.{name}())".encode()
                 yield "run", "t.lua"
+    # Screens made by their scripts: with a widget, nothing, a number, an error, no Create, no script; then the widget is gone.
+    yield "object", "other", "CTargetDistanceCondition"
+    yield "widget", "Widget", "other"
+    yield "read", "t", 0, False
+    yield "file", "t.lc", b"TestRead({fX = 1.5, sText = 'x', bOn = true})"
+    yield "run", "t.lua"
+    for screen, body in {"Good": "print(select('#', ...), n, t and t.fX, t and t.sText, t and t.bOn) return Widget, 2", "None": "", "Number": "return 5",
+                         "Stops": "error('no')"}.items():
+        yield "file", f"gui/scripts/{screen.lower()}.lc", f"print('{screen}') function {screen}.main() print('main') end function {screen}.Create(...) local n, t = ... {body} end".encode()
+    yield "file", "gui/scripts/empty.lc", b"print('Empty')"
+    for screen in ("Good", "Good", "None", "Number", "Stops", "Empty", "Missing"):
+        yield "compose", "Top", screen, screen != "None"
+    yield "compose", "", "Good", False
+    yield "destroy", "other"
+    yield "compose", "Top", "Good", False
+    yield "file", "t.lc", b"Widget = nil"
+    yield "run", "t.lua"
     # The longest text that slow motion's end can take.
     yield "file", "t.lc", b"function Game.Show(text) print(#text) end Game.CallbackOnEndSlomoWithParams('Game.Show', 's', string.rep('y', 255))"
     yield "run", "t.lua"
