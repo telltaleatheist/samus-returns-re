@@ -33,6 +33,7 @@ CLASS_REGISTRY = 0x76F230
 CLASSES = (0x600C34, 0x5EE508, 0x6168D4, 0x668C3C, 0x5EE774, 0x61B33C, 0x646884, 0x64CE60, 0x63E44C, 0x65C090)
 CREATE = {"CTargetDistanceCondition": 0x29176C, "CCameraFX_CrossShake": 0x37F428}
 PATH, SAVED_BOARD, SECTIONS, PRESETS = 0x32C, 0x5A8, 0x728, 0x1344   # in the game object
+BOARDS = {"profile": 0x428, "now": 0x4A8, "checkpoint": 0x528, "saved": SAVED_BOARD, "volatile": 0x6A8}
 TOP, SYMBOLS, SHEETS, ITEMS = 0x1C, 0x190, 0x1A8, 0x1D4                # in the menus' manager
 SHEET_NAMES = {0x708630: b"InitFromSpriteSheetItemFrame0", 0x708F24: b"UOffset", 0x708F6C: b"VOffset", 0x707E0C: b"AngleOffset",
                0x708F40: b"UScale", 0x708F7C: b"VScale", 0x708F34: b"UPixelOffset", 0x708F74: b"VPixelOffset",
@@ -275,7 +276,8 @@ def set_up():
     uc.mem_write(game, bytes(0x18C8))
     for name in (PATH, 0x384, 0x398):
         string_of("", game + name)
-    call(0x114D0C, game + SAVED_BOARD)
+    for board in BOARDS.values():
+        call(0x114D0C, game + board)
     put(game + SECTIONS, 0, 0, 0, 0, 10, 6, ALLOCATOR)
     put(game + PRESETS + 4, ALLOCATOR, 0, 0, allocate(4 * 7), 7, 7)   # an empty map of 7 lists
     uc.mem_write(word(game + PRESETS + 0x10), bytes(4 * 7))
@@ -441,6 +443,16 @@ def packages():
         out.append(f"package of {name}: {text_at(word(word(package + 4))) + f' {word(package + 0x14)}' if package else 'none'}\n")
 
 
+def board(which, *names):
+    """Those of the sections that are there: whether each changed, and the ids and kinds of its values."""
+    for name in names:
+        if not call(0x143368, word(GAME) + BOARDS[which], text_id(name)):
+            continue
+        section = call(0x1C5428, word(GAME) + BOARDS[which], text_id(name))
+        entries = [struct.unpack("<IIB", uc.mem_read(word(section + 4) + 12 * i, 9)) for i in range(word(section + 8))]
+        out.append(f"section {name} {uc.mem_read(section + 0x58, 1)[0]}" + "".join(f" {id:08x}{chr(kind)}" for id, _, kind in entries) + "\n")
+
+
 def nodes(table):
     """The names and values of a table by text, the first one added first."""
     one = word(table + 0x20)
@@ -487,7 +499,7 @@ def show():
 
 
 COMMANDS = {"new": new, "file": file, "read": read, "load": load, "loadfile": loadfile, "run": run, "unload": unload,
-            "unloadall": unloadall, "call": a_call, "answer": answer, "update": update, "clear": clear, "slowend": slowend, "presets": presets, "kept": kept, "packages": packages, "sheets": sheets, "symbols": symbols, "object": an_object,
+            "unloadall": unloadall, "call": a_call, "answer": answer, "update": update, "clear": clear, "slowend": slowend, "presets": presets, "kept": kept, "packages": packages, "board": board, "sheets": sheets, "symbols": symbols, "object": an_object,
             "widget": a_widget, "compose": compose,
             "destroy": destroy}
 
@@ -734,6 +746,59 @@ SHEET_SCRIPTS = (
 )
 
 
+# What a script does with a blackboard that it knows as B; P says what a call gives back and how many.
+BOARD_SCRIPTS = (
+    # Each kind, a kind that is another, no kind, one too long; the first value of a section is its id, of a kind that no script sees.
+    b"P(B.SetProp('S', 'f', 'f', 99.1)) B.SetProp('S', 'i', 'i', -3.7) B.SetProp('S', 'b', 'b', true) B.SetProp('S', 's', 's', 'text')",
+    b"for _, n in ipairs({'f', 'i', 'b', 's', 'none', 'ID'}) do P(B.GetProp('S', n)) P(B.ExistsProp('S', n)) end",
+    b"B.SetProp('S', 'f', 'i', 1) B.SetProp('S', 'i', 'f', 1) B.SetProp('S', 'b', 's', 'x') B.SetProp('S', 'ID', 'u', 1) B.SetProp('S', 'ID', 'i', 1)",
+    b"B.SetProp('S', 'new', 'ff', 1) B.SetProp('S', 'new', '', 1) B.SetProp('S', 'new', 'x', 1) B.SetProp('S', 'new', 'n', 1)",
+    b"for _, n in ipairs({'f', 'i', 'b', 's', 'new'}) do P(B.GetProp('S', n)) end",
+    # Set again (up to 127 characters, past which the original overruns its stack: docs/fixes.md): numbers and texts for each other, a difference too small for a float, false.
+    b"B.SetProp('S', 'f', 'f', '1.5') B.SetProp('S', 'i', 'i', '12') B.SetProp('S', 's', 's', 12) B.SetProp('S', 'b', 'b', false)",
+    b"B.SetProp('S', 'small', 'f', 0) B.SetProp('S', 'small', 'f', 1e-7) P(B.GetProp('S', 'small')) B.SetProp('S', 'small', 'f', 2e-7)",
+    b"for _, n in ipairs({'f', 'i', 'b', 's', 'small'}) do P(B.GetProp('S', n)) end",
+    b"for _, n in ipairs({0, 1, 127}) do B.SetProp('S', 'long', 's', string.rep('y', n)) P(#B.GetProp('S', 'long')) end",
+    # Arguments that are wrong: the section is there by then.
+    b"B.SetProp('A', 'x', 'f', 'word')", b"B.SetProp('B', 'x', 'b')", b"B.SetProp('C', 'x', 'i', {})", b"B.SetProp('D', 'x', 's', true)",
+    b"B.SetProp('E', 'x')", b"P(B.GetProp('E'))", b"P(B.GetProp('E', 'x', 1)) P(B.ExistsProp('E', 'x', 1)) P(B.ExistsProps('S', 1))",
+    # Only two of the questions make the section.
+    b"P(B.ExistsProps('F')) P(B.ExistsProps('S')) P(B.ExistsProp('G', 'x')) P(B.GetProp('H', 'x')) P(B.ExistsProps('G'))",
+)
+SECTIONS_ASKED = ("S", "A", "B", "C", "D", "E", "F", "G", "H")
+
+
+def with_board(table, script):
+    yield "file", "t.lc", b"local B = " + table + b" local function P(...) print(select('#', ...), ...) end " + script
+    yield "run", "t.lua"
+
+
+def board_commands(table, which):
+    """One of the tables scripts know a blackboard by, and which of the game object's it is."""
+    yield ("new",)
+    for script in BOARD_SCRIPTS:
+        yield from with_board(table, script)
+        yield "board", which, *SECTIONS_ASKED
+    if table != b"VolatileBlackboard":
+        for script in (b"P(B.ResetWithExceptionList({'S', 'G', 'nobody'}))", b"B.ResetWithExceptionList({}, 1)", b"B.ResetWithExceptionList({'G', 'G'})"):
+            yield from with_board(table, script)
+            yield "board", which, *SECTIONS_ASKED
+    yield from with_board(table, b"P(B.Reset())")
+    yield "board", which, *SECTIONS_ASKED
+
+
+def board_copies():
+    """From the game now to the checkpoint and the last save, and sections taken out of each of the three."""
+    shown = [("board", which, *SECTIONS_ASKED) for which in ("now", "checkpoint", "saved")]
+    yield ("new",)
+    yield from with_board(b"Blackboard", b"for _, s in ipairs({'S', 'A', 'B', 'C'}) do B.SetProp(s, s, 'i', 1) end P(B.CopyCurrentToCheckPointAndSaveData())")
+    yield from shown
+    for script in (b"P(B.DeleteSection('current', 'S')) B.DeleteSection('checkpoint', 'A') B.DeleteSection('savedata', 'B')",
+                   b"B.DeleteSection('savedata', 'nobody') B.DeleteSection('current', 'C', 1)", b"B.CopyCurrentToCheckPointAndSaveData(1)"):
+        yield from with_board(b"Blackboard", script)
+        yield from shown
+
+
 def the_first_run():
     """Calls each native function that only returns, or gives one answer: those natives_*.cpp says do."""
     yield ("new",)
@@ -776,6 +841,9 @@ def the_first_run():
         yield "file", "t.lc", given
         yield "run", "t.lua"
         yield ("packages",)
+
+    yield from board_commands(b"Blackboard", "now")
+    yield from board_copies()
 
     # The menus' sheets, and pictures on them.
     yield ("new",)

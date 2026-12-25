@@ -1,22 +1,26 @@
 // What scripts know as Blackboard, ProfileBlackboard and VolatileBlackboard: the original's tables, in their order. A
 // function without one of ours isn't ported yet: calling it is reported and does nothing (natives.h).
+#include "game/script/blackboard_functions.h"
 #include "game/script/native_functions.h"
 
 namespace msr::script {
+
+using namespace blackboards;
+using game::GameObject;
 
 // 0x6C6B3C
 const std::vector<Native> kBlackboardNatives = {
     {"AddPackage", 0x22EB64, add_blackboard_package},
     {"SetDefaultPackage", 0x23D844, set_default_blackboard_package},
     {"Load", 0x225E60},
-    {"CopyCurrentToCheckPointAndSaveData", 0x245840},
-    {"ExistsProps", 0x230A80},
-    {"ExistsProp", 0x22EC4C},
-    {"GetProp", 0x22A8AC},
-    {"SetProp", 0x22ACE4},
-    {"DeleteSection", 0x2351C8},
-    {"Reset", 0x22786C},
-    {"ResetWithExceptionList", 0x24260C},
+    {"CopyCurrentToCheckPointAndSaveData", 0x245840, copy_board_to_checkpoint_and_save},
+    {"ExistsProps", 0x230A80, with_board<exists_props, &GameObject::m_board>},
+    {"ExistsProp", 0x22EC4C, with_board<exists_prop, &GameObject::m_board>},
+    {"GetProp", 0x22A8AC, with_board<get_prop, &GameObject::m_board>},
+    {"SetProp", 0x22ACE4, with_board<set_prop, &GameObject::m_board>},
+    {"DeleteSection", 0x2351C8, delete_blackboard_section},
+    {"Reset", 0x22786C, with_board<reset, &GameObject::m_board>},
+    {"ResetWithExceptionList", 0x24260C, with_board<reset_with_exception_list, &GameObject::m_board>},
     {"Log", 0x224A7C, does_nothing},
 };
 

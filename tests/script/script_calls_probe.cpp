@@ -278,6 +278,19 @@ int main() {
                 else
                     std::printf("package of %s: none\n", name);
             }
+        } else if (what == "board") {
+            game::Blackboard& board = object.get()->*std::map<std::string, game::Blackboard game::GameObject::*>{
+                {"profile", &game::GameObject::m_profile_board}, {"now", &game::GameObject::m_board}, {"checkpoint", &game::GameObject::m_checkpoint_board},
+                {"saved", &game::GameObject::m_saved_board}, {"volatile", &game::GameObject::m6A8}}.at(part[1]);
+            for (size_t i = 2; i < part.size(); ++i) {
+                if (!board.has_section(name_hash(part[i])))
+                    continue;
+                const game::Section& section = board.section(name_hash(part[i]));
+                std::printf("section %s %d", part[i].c_str(), section.changed);
+                for (const auto& entry : section.values.entries())
+                    std::printf(" %08x%c", entry.id, entry.kind);
+                std::printf("\n");
+            }
         } else if (what == "kept") {
             std::printf("path %s\n", object->m_data_path.c_str());
             for (const auto& [scenario, section] : object->s_blackboard_sections)

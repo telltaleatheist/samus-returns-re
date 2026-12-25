@@ -44,12 +44,31 @@ to the front of its bucket, so of two with one key the later is found.
 - 0x24B4C0 empties one and copies all of the other's sections into it, with their marks.
 - 0x1A494C takes over sections and marks each as changed. Its two flags say which: all; those that changed or are missing here; or only those that changed.
 
+## The scripts' functions
+
+`Blackboard` is the game now (+0x4A8); `AddPackage` and `SetDefaultPackage` act on the last save (`src/game/script/game_functions.cpp`), the rest is in
+`src/game/script/blackboard_functions.cpp`. Sections and values go by name.
+
+| function | what it does |
+|---|---|
+| `GetProp(section, name)` | gives the value, `b`, `f`, `i` or `s`; for another kind or none it gives nothing at all, not even nil |
+| `SetProp(section, name, kind, value)` | sets it, `kind` being the letter; does nothing when a value of another kind is there, or for another letter |
+| `ExistsProp(section, name)`, `ExistsProps(section)` | whether the value, or the section, is there |
+| `DeleteSection(which, section)` | takes the section out of `savedata`, `checkpoint` or `current` |
+| `Reset()`, `ResetWithExceptionList({sections})` | takes out all sections, or all but those |
+| `CopyCurrentToCheckPointAndSaveData()` | copies the game now to the checkpoint, and that to the last save |
+| `Log()` | does nothing |
+
+Given more arguments than these, the questions answer no and the rest do nothing; `SetProp`, `Reset` and `CopyCurrentToCheckPointAndSaveData` don't mind.
+Too few, or one of a wrong type, is an error of the script. `SetProp` makes the section before it looks at the value, so a wrong value leaves an empty section.
+
 ## Not ported
 
-Reading one from a file (0x24B744, 0x24C0F4, 0x211D4C) and writing one, which come with the saves; the scripts' functions but `AddPackage` and `SetDefaultPackage` (`src/game/script/game_functions.cpp`),
-which act on the last save's blackboard.
+Reading one from a file (0x24B744, 0x24C0F4, 0x211D4C), with the scripts' `Load` (0x225E60, 0x2335C4), and writing one, which come with the saves.
 
 ## Tests
 
 `tests/engine/test_blackboard.py` runs each function beside the original's, on blackboards of 0 to 11 sections with 0 to 3 packages, with and without a
 default one. The getters for a yes or no and for a whole number are only inline in the original; ours are the table's own, which the table's tests reach.
+
+`script_calls` ([lua.md](lua.md)) calls the scripts' functions from made-up scripts and compares what they give back, and what the blackboards then hold.
