@@ -141,8 +141,8 @@ Not looked at: a setting that lights both sides of a surface (`C3D_LightTwoSideD
 
 ## The game's vertex programs
 
-Written by hand from the originals' instructions, with the constants kept beside them in the shader files. Of 29, nine are here: `shader_hud_ctr` (pictures and text),
-`pp_mixer_ctr` (the effects over the scene), and seven for materials. Everything the first two draw is flat, at depth `DepthRange::offset`.
+Written by hand from the originals' instructions, with the constants kept beside them in the shader files. Of 29, 16 are here: `shader_hud_ctr` (pictures and text),
+`pp_mixer_ctr` (the effects over the scene), and 14 for materials. Everything the first two draw is flat, at depth `DepthRange::offset`.
 
 **Which materials have one.** The player's 4,085 models have 5,773 materials with 41 shaders, and these have 21 programs, as some have the same one, instruction for instruction (counted 2026-12-25).
 Instructions are those after the start that all share. Nine more material shaders are on no model. Six of them have one of these programs too: `mp_standardtelemtl00` that of `mp_standardmtl00`, `mp_causticsmtl00`,
@@ -158,13 +158,13 @@ Instructions are those after the start that all share. Nine more material shader
 | `mp_fxmeshmtl00` (97) | 63 | `effect_vertex` |
 | `mp_manicmtl00` (46), `mp_samusmtl00` (44), `mp_ridleymtl00` (2) | 100 | `reflecting_vertex` |
 | `mp_standardpropmtl00` (56) | 98 | `prop_vertex` |
-| `mp_texalphamtl00` (29), `mp_fxspecialenergymtl00` (3) | 61 | none yet |
-| `mp_omegamtl00` (29) | 88 | none yet |
-| `mp_transcubemtl00` (25) | 74 | none yet |
-| `mp_metroidcoremtl00` (15), `mp_dnabubblemtl00` (10) | 78 | none yet |
-| `mp_fxmeshxt1mtl00` (22) | 74 | none yet |
-| `mp_dissolvemtl00` (10), `mp_fxadditivefresnelmtl00` (8), `01` (2), `mp_fxhighdamagemtl00` (1), `mp_fxdamagemtl00` (1) | 70 | none yet |
-| `mp_charactermtl00` (16) | 85 | none yet |
+| `mp_texalphamtl00` (29), `mp_fxspecialenergymtl00` (3) | 61 | `colored_vertex` |
+| `mp_omegamtl00` (29) | 88 | `skylit_vertex` |
+| `mp_transcubemtl00` (25) | 74 | `shell_vertex` |
+| `mp_metroidcoremtl00` (15), `mp_dnabubblemtl00` (10) | 78 | `core_vertex` |
+| `mp_fxmeshxt1mtl00` (22) | 74 | `effect_pair_vertex` |
+| `mp_dissolvemtl00` (10), `mp_fxadditivefresnelmtl00` (8), `01` (2), `mp_fxhighdamagemtl00` (1), `mp_fxdamagemtl00` (1) | 70 | `still_vertex` |
+| `mp_charactermtl00` (16) | 85 | `character_vertex` |
 | `mp_standardrefmtl00` (9) | 127 | none yet |
 | `mp_energyshieldmtl00` (7) | 74 | none yet |
 | `mp_fxmodelxt1mtl00` (5) | 77 | none yet |
@@ -173,9 +173,9 @@ Instructions are those after the start that all share. Nine more material shader
 | `mp_fxmtl00` (2) | 80 | none yet |
 | `mp_hazbubblemtl00` (1) | 76 | none yet |
 
-**Compared** (`kinds_of_surface`, and `model_at_rest` for `textured_vertex`): each of the seven beside the original's own program, on one of the player's models that uses it, pixel by pixel: place, depth, the normal,
+**Compared** (`kinds_of_surface`, and `model_at_rest` for `textured_vertex`): each of the 14 beside the original's own program, on one of the player's models that uses it, pixel by pixel: place, depth, the normal,
 the view, the three texture places and the color. Each as the game draws it, then with all its switches on, with other joints, lights and texture places, without light or normals, and with depth by distance.
-Not compared: what the original does when a switch leaves a register as the corner before left it. `reflecting_vertex` without normals is such a case; ours takes 0. The game turns normals on whenever it chooses a program for a material (0x58B8DC).
+Not compared: what the original does when a switch leaves a register as the corner before left it. A texture that lies where the normal points, in a draw without normals, is such a case; ours takes 0. The game turns normals on whenever it chooses a program for a material (0x58B8DC).
 
 **What the pixel settings lack:** of the 6,075 draws that all these models make, 12 ask for something ours hasn't got, always a texture that is off: 4 each with `mp_fxadditivefresnelmtl00` and `mp_transcubemtl00`, and 2 each with
 `mp_metroidcoreveinsmtl00` and `mp_fxmodelmtl02`. What the console gives a pixel then: not known. Counted without the game's lights, which aren't there yet.
@@ -189,7 +189,8 @@ joints work: number 0 for all, one for each corner, or three weighed against eac
   weaker from one distance to another. The sum is held to 0 to 1 after each. The normal isn't made one long first, so a thing that is scaled up is lit more strongly. This is the vertex color: the stages mix it as source 0,
   apart from the lights of each pixel.
 - **The depth's color** (switch 7, `standard_vertex`): where the world's z is less than row 95's fourth number, the alpha says how much of it a pixel takes, less where the points shine.
-- **The third texture of `reflecting_vertex`** lies where the normal points, as the eye sees it: Samus' suit shows the picture of a room that way.
+- **A texture can lie where the normal points,** as the eye sees it, like a reflection: the third of `reflecting_vertex` (Samus' suit) and of `skylit_vertex`, the first of `shell_vertex` (a Metroid's outside), and all three of
+  `core_vertex` (what is inside it).
 - **Depth:** z over w is 0 at the nearest and -1 at the farthest; times `DepthRange::scale`, plus `offset`, it is the depth, 0 to 1. Ours cuts away what lies outside 0 to 1, the console what
   lies outside -1 to 0 before that. They differ only with an offset, and then by as much as the offset.
 - **By distance** (`by_w`, which 0x58D224 sets when there is fog): the same, times w, so the depth grows evenly with the distance and reaches 1 where the fog ends. A corner's depth can't say

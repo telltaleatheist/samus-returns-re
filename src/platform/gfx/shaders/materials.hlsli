@@ -95,6 +95,11 @@ float2 moved(float2 uv, uint number, int row) {
 }
 float2 first_uv(MaterialIn v) { return moved(uv_for(v, rows[95].x), kMovesTexture, 13); }
 
+float2 second_uv(MaterialIn v) { return moved(uv_for(v, rows[95].y), kMovesSecond, 15); }
+
+// For a texture that lies on whatever way the surface faces, like a reflection.
+float2 facing_uv(Surface s) { return 0.5 + 0.5 * s.to_eye.xy; }
+
 float strongest(float3 light) { return max(max(light.r, light.g), light.b); }
 
 // A light at a point: its color and where it begins to fade in rows 81 to 86, its place and where it ends in rows 87 to 92. Row 80 is the material's color.
@@ -110,7 +115,7 @@ float3 point_light(Corner c, int which) {
 
 // The light worked out at a corner: the sky's color from above, the ground's from below, then the points. In alpha, 1 less what the points added to
 // the strongest of the three.
-float4 corner_light(Corner c) {
+float4 corner_light(Corner c, bool with_points = true) {
     if (!is_on(kLitByCorner)) return 1;
     float3 light = 0;
     if (is_on(kWithSky)) {
@@ -119,7 +124,7 @@ float4 corner_light(Corner c) {
     }
     const float before = strongest(light);
     // switches.yzw: how many after the first one, the first, and the step to the next.
-    if (is_on(kWithPoints))
+    if (with_points && is_on(kWithPoints))
         for (uint i = 0; i <= switches.y; ++i) light = saturate(light + point_light(c, int(switches.z + i * switches.w)));
     return float4(light, 1 - saturate(strongest(light) - before));
 }
@@ -164,7 +169,7 @@ Between reflecting_vertex(MaterialIn v) {
     Between o = s.shown;
     o.uv0 = upward(uv_for(v, rows[95].x));
     o.uv1 = upward(uv_for(v, rows[95].y));
-    o.uv2 = upward(0.5 + 0.5 * s.to_eye.xy);
+    o.uv2 = upward(facing_uv(s));
     o.color = float4(corner_light(s.in_world).rgb, 0);
     return o;
 }
@@ -183,7 +188,7 @@ Between plain_vertex(MaterialIn v) {
 Between flowing_vertex(MaterialIn v) {
     Between o = seen(v).shown;
     o.uv0 = upward(first_uv(v));
-    o.uv1 = upward(moved(uv_for(v, rows[95].y), kMovesSecond, 15));
+    o.uv1 = upward(second_uv(v));
     o.uv2 = upward(uv_for(v, rows[95].z));
     o.color = v.color;
     return o;
@@ -196,5 +201,69 @@ Between effect_vertex(MaterialIn v) {
     o.uv1 = v.uv1.xy;
     o.uv2 = v.uv2.xy;
     o.color = v.color;
+    return o;
+}
+
+// mp_texalphamtl00 and mp_fxspecialenergymtl00: one texture that moves, and the mesh's color.
+Between colored_vertex(MaterialIn v) {
+    Between o = textured_vertex(v);
+    o.color = v.color;
+    return o;
+}
+
+// mp_omegamtl00: reflecting_vertex, but only the sky and the ground light it.
+Between skylit_vertex(MaterialIn v) {
+    Between o = reflecting_vertex(v);
+    o.color = float4(corner_light(seen(v).in_world, false).rgb, 0);
+    return o;
+}
+
+// mp_transcubemtl00: the first texture is the one that lies as the surface faces.
+Between shell_vertex(MaterialIn v) {
+    const Surface s = seen(v);
+    Between o = s.shown;
+    o.uv0 = upward(facing_uv(s));
+    o.uv1 = upward(uv_for(v, rows[95].y));
+    o.uv2 = upward(uv_for(v, rows[95].z));
+    o.color = float4(1, 1, 1, 0);
+    return o;
+}
+
+// mp_metroidcoremtl00 and mp_dnabubblemtl00: all three do, and two of them move.
+Between core_vertex(MaterialIn v) {
+    const Surface s = seen(v);
+    Between o = s.shown;
+    o.uv0 = upward(moved(facing_uv(s), kMovesTexture, 13));
+    o.uv1 = upward(moved(facing_uv(s), kMovesSecond, 15));
+    o.uv2 = upward(facing_uv(s));
+    o.color = v.color;
+    return o;
+}
+
+// mp_fxmeshxt1mtl00: effect_vertex with a second texture that moves.
+Between effect_pair_vertex(MaterialIn v) {
+    Between o = effect_vertex(v);
+    o.uv1 = upward(second_uv(v));
+    return o;
+}
+
+// mp_dissolvemtl00 and the four for damage and immunity: three textures that stay.
+Between still_vertex(MaterialIn v) {
+    Between o = seen(v).shown;
+    o.uv0 = upward(uv_for(v, rows[95].x));
+    o.uv1 = upward(uv_for(v, rows[95].y));
+    o.uv2 = upward(uv_for(v, rows[95].z));
+    o.color = v.color;
+    return o;
+}
+
+// mp_charactermtl00: one texture, and light.
+Between character_vertex(MaterialIn v) {
+    const Surface s = seen(v);
+    Between o = s.shown;
+    o.uv0 = upward(uv_for(v, rows[95].x));
+    o.uv1 = v.uv1.xy;
+    o.uv2 = v.uv2.xy;
+    o.color = float4(corner_light(s.in_world).rgb, 0);
     return o;
 }

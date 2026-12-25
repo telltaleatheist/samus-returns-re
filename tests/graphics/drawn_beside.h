@@ -55,6 +55,7 @@ struct Pixel {
     double depth = 1, second = 1;         // of what is seen, and of the nearest thing it hides
     double off = 0;                       // how much the depth changes over 1/128 of a pixel: the graphics card moves corners by up to half of that
     double values[kOutputs][4] = {};
+    double uv_off[3] = {};                // the same for the texture places
 };
 using Seen = std::vector<Pixel>;
 
@@ -143,9 +144,14 @@ inline Seen seen_by_the_original(OriginalProgram& program, const Told& told) {
                 p.drawn = true;
                 p.unsure |= thin;
                 p.depth = depth;
-                p.off = (std::abs((at_corner[1] - at_corner[0]) * (y[2] - y[0]) - (at_corner[2] - at_corner[0]) * (y[1] - y[0])) +
-                         std::abs((at_corner[2] - at_corner[0]) * (x[1] - x[0]) - (at_corner[1] - at_corner[0]) * (x[2] - x[0]))) /
-                        std::abs(area) / 128;
+                const auto change = [&](double a, double b, double c) {
+                    return (std::abs((b - a) * (y[2] - y[0]) - (c - a) * (y[1] - y[0])) + std::abs((c - a) * (x[1] - x[0]) - (b - a) * (x[2] - x[0]))) / std::abs(area) / 128;
+                };
+                p.off = change(at_corner[0], at_corner[1], at_corner[2]);
+                for (size_t n = 0; n < 3; ++n) {
+                    const auto uv = [&](size_t k, size_t part) { return double((*out[k])[kUvOut0 + n][part]); };
+                    p.uv_off[n] = std::max(change(uv(0, 0), uv(1, 0), uv(2, 0)), change(uv(0, 1), uv(1, 1), uv(2, 1)));
+                }
                 for (size_t n = 0; n < kOutputs; ++n)
                     for (size_t part = 0; part < 4; ++part) {
                         p.values[n][part] = 0;
@@ -266,7 +272,7 @@ inline void compare_values(const std::string& what, OriginalProgram& program, co
             bool sure = true;
             for (int i = 0; i < 2; ++i) {
                 const double in_texel = at[i] - std::floor(at[i]);
-                sure &= in_texel > 0.06 && in_texel < 0.94;
+                sure &= std::abs(in_texel - 0.5) < 0.44 - p.uv_off[unit] * 256;
                 want[i] = (int64_t(std::floor(at[i])) & 255) / 255.0;
             }
             return sure;

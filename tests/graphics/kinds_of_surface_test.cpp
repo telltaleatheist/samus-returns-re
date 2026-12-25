@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "drawn_beside.h"
+#include "game/graphics/vertex_format.h"
 
 namespace {
 
@@ -23,6 +24,13 @@ constexpr Kind kKinds[] = {
     {"mp_vignettemtl00", "packs/cutscenes/ridley4.pkg", "actors/props/planetend/models/planetend.bcmdl", kFront},
     {"mp_fxmodelmtl02", "packs/maps/s050_area5/subareas/subarearp3.pkg", "actors/characters/zeta/models/zeta.bcmdl", kFront},
     {"mp_fxmeshmtl00", "packs/system/system.pkg", "actors/props/teleporter/models/samusaura.bcmdl", kFront},
+    {"mp_texalphamtl00", "packs/cutscenes/ridley4.pkg", "actors/props/planetend/models/planetend.bcmdl", kFront},
+    {"mp_omegamtl00", "packs/maps/s020_area2/subareas/subarearp1.pkg", "actors/characters/arachnus/models/arachnus.bcmdl", kFront},
+    {"mp_transcubemtl00", "packs/cutscenes/intrometroidlarvasurface.pkg", "actors/characters/metroid/models/metroid.bcmdl", kFront},
+    {"mp_metroidcoremtl00", "packs/cutscenes/intrometroidlarvasurface.pkg", "actors/characters/metroid/models/metroid.bcmdl", kFront},
+    {"mp_fxmeshxt1mtl00", "packs/maps/s020_area2/s020_area2.pkg", "actors/props/doorshieldsupermissile/models/doorshieldsupermissile.bcmdl", kFront},
+    {"mp_fxadditivefresnelmtl01", "packs/players/samus.pkg", "actors/characters/samus/models/shieldimmune.bcmdl", kFront},
+    {"mp_charactermtl00", "packs/cutscenes/ridley2.pkg", "cutscenes/ridley2/models/ridleyhead/ridleyhead.bcmdl", {-0.6f, 0.77f, 0.2f}},
 };
 
 // The switches by what they do. The first three say how the joints work: one of them is on.
@@ -85,8 +93,11 @@ void find_bounds(const std::vector<uint8_t>& file, Told told, Vector3* middle, f
     *radius = std::hypot(most[0] - least[0], most[1] - least[1], most[2] - least[2]) / 2;
 }
 
+uint32_t bytes_drawn(const ObjectNode& node) { return node.m_mesh->m_parts.at(0).m_indices->m_bytes; }
+
 void compare_kind(DrawnModels& models, const Kind& kind) {
-    CHECK(models.files->manager->mount(StringId(kind.pack)));
+    const StringId pack(kind.pack);
+    CHECK(models.files->manager->is_mounted(pack) || models.files->manager->mount(pack));
     auto* const loaded = models.load(kind.model);
     if (!loaded) return void(++failures);
     auto object = std::make_unique<ModelObject>();
@@ -96,7 +107,7 @@ void compare_kind(DrawnModels& models, const Kind& kind) {
     const gfx::Program ours = gfx::find_program((shader + "_ctr").c_str());
     for (const ObjectNode& one : object->m_nodes) {
         if (gfx::find_program((std::string(one.m_material->m_from->shader) + "_ctr").c_str()) == ours &&
-            (!node || one.m_mesh->m_half_size.x > node->m_mesh->m_half_size.x)) node = &one;
+            (!node || bytes_drawn(one) > bytes_drawn(*node))) node = &one;
     }
     CHECK(node && ours != gfx::Program::kNone);
     if (!node) return;
@@ -123,7 +134,6 @@ void compare_kind(DrawnModels& models, const Kind& kind) {
         told = models.keeper.told[0];
         if (time == 0) find_bounds(file, told, &middle, &radius);
     }
-    told.settings.cull = 0;
     told.settings.depth = {true, true, 4, 15};   // blended ones don't keep theirs, and then the last one drawn is seen
     told.settings.target_writes.color = told.settings.target_writes.depth = true;
     std::printf("%s: %s, %u corners, switches %X, radius %g\n", kind.shader, told.settings.program, told.draw.count, told.settings.numbers.switches, double(radius));

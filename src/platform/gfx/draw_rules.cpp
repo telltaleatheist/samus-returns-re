@@ -37,20 +37,27 @@ bool known_way_in(uint8_t by) { return by == 0 || by == 2 || by == 3; }
 constexpr float kTableScales[8] = {1, 2, 4, 8, 0, 0, 0.25f, 0.5f};
 
 // The material programs' inputs, without and with a color.
-constexpr uint32_t kUncolored = 0b011111011, kColored = 0b111111011;
+constexpr uint32_t kNoColor = 0b011111011, kWithColor = 0b111111011;
 
 // In the order of Program.
 constexpr ProgramFacts kPrograms[] = {
     {nullptr, 0b111, false, false},
     {"flat_vertex", 0b111, false, false},
     {"mixing_vertex", 0b111, false, false},
-    {"textured_vertex", kUncolored, true, true},
-    {"standard_vertex", kUncolored, true, true},
-    {"prop_vertex", kUncolored, true, true},
-    {"reflecting_vertex", kUncolored, true, true},
-    {"plain_vertex", kColored, true, true},
-    {"flowing_vertex", kColored, true, true},
-    {"effect_vertex", kColored, true, true},
+    {"textured_vertex", kNoColor, true, true},
+    {"standard_vertex", kNoColor, true, true},
+    {"prop_vertex", kNoColor, true, true},
+    {"reflecting_vertex", kNoColor, true, true},
+    {"plain_vertex", kWithColor, true, true},
+    {"flowing_vertex", kWithColor, true, true},
+    {"effect_vertex", kWithColor, true, true},
+    {"colored_vertex", kWithColor, true, true},
+    {"skylit_vertex", kNoColor, true, true},
+    {"shell_vertex", kNoColor, true, true},
+    {"core_vertex", kWithColor, true, true},
+    {"effect_pair_vertex", kWithColor, true, true},
+    {"still_vertex", kWithColor, true, true},
+    {"character_vertex", kNoColor, true, true},
     {"trial_vertex", 0b111, true, false},
 };
 static_assert(std::size(kPrograms) == size_t(Program::kCount));
@@ -71,6 +78,14 @@ constexpr struct {
                          "mp_metroidcoreveinsmtl00", "mp_warprmtl00", "mp_fxashesmtl00", "mp_waterwavesmtl00", "mp_causticsmtl00", "mp_fxgradientmtl00",
                          "mp_watersplashmtl00"}},
     {Program::kEffect, {"mp_fxmeshmtl00"}},
+    {Program::kColored, {"mp_texalphamtl00", "mp_fxspecialenergymtl00"}},
+    {Program::kSkylit, {"mp_omegamtl00"}},
+    {Program::kShell, {"mp_transcubemtl00"}},
+    {Program::kCore, {"mp_metroidcoremtl00", "mp_dnabubblemtl00"}},
+    {Program::kEffectPair, {"mp_fxmeshxt1mtl00"}},
+    {Program::kStill, {"mp_dissolvemtl00", "mp_fxadditivefresnelmtl00", "mp_fxadditivefresnelmtl01", "mp_fxhighdamagemtl00", "mp_fxdamagemtl00", "mp_fxdamagemtl01",
+                       "mp_addblendmtl00"}},
+    {Program::kCharacter, {"mp_charactermtl00"}},
 };
 
 bool hands_on_normals(Program program) { return facts_of(program).hands_on_normals; }
