@@ -34,6 +34,9 @@ The scene (0x12AF00) has five passes. Each has a kind, which turns its objects i
 - **A picture** (0x449964) is made from a texture's name, and that texture's file is held twice: by the object and by its item. It shows once its corners are filled (`fill_picture`).
 - **A line of text** (0x449774) is made empty, and gets its font and text from the label that asked for it. Its corners are filled when it steps (0x57EEA0), and it only steps while it is on. When it
   enters a layer it learns how wide the pass is (0x57EEF4). It isn't filled anew then, so its size follows at the next change.
+- **Where a thing stands** (`ObjectPlace`, +0x0C): one matrix, whose last column is the place, with the angles and the scale it was made from. A new place or angle that is within 0.001 of the
+  old one in all three numbers is passed over (0x57F458, 0x57F2F4). The rest is noted, and goes to what is drawn in the thing's next step (0x57F51C): a picture's matrix is that one by a second
+  one with its size, and its corners are filled again when its place or its part of the texture changed. **Not ported:** taking the angles (0x1D9014) and the scale (0x1ECA0C) from a matrix that was given whole.
 - **"Down" and "SystemErrorMessageScene" share pass 1** (docs/menus.md), and each has a camera there. That makes two items, so the touch screen is cleared, and the sign that HOME isn't allowed drawn,
   even with no menu.
 

@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstring>
 
+#include "game/base/small_letters.h"
 #include "game/lua/lua_api.h"
 #include "game/lua/script_garbage.h"
 #include "game/reflection/class.h"
@@ -38,14 +39,6 @@ namespace {
 std::string error_text(lua_State* L) {
     const char* text = lua_tostring(L, -1);
     return text ? text : lua_typename(L, lua_type(L, -1));
-}
-
-// @ 0x0019120C
-std::string in_small_letters(std::string text) {
-    for (char& c : text)
-        if (c >= 'A' && c <= 'Z')
-            c += 'a' - 'A';
-    return text;
 }
 
 }  // namespace

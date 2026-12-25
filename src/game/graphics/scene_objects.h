@@ -2,6 +2,8 @@
 #pragma once
 #include <cstdint>
 
+#include "game/graphics/object_place.h"
+
 namespace msr::game {
 
 struct ItemHolder;
@@ -48,26 +50,30 @@ class PassObject {
     virtual void step(float) {}                 // +0x10
     virtual void enter(SceneLayer& layer);      // +0x14 @ 0x0057E948
     virtual void set_on(bool on);               // +0x28 @ 0x00154FF0
+    void set_order(int32_t order);              // +0x3C @ 0x0057F2B0, 0x0057ED8C
     virtual void make_ready(bool now) { mCD = now; }   // +0x30 @ 0x0057E6F0
     virtual void v38(bool) {}                   // +0x38
     virtual DrawnItem* item() = 0;              // +0x44
 
     SceneLayer* m_layer = nullptr;   // +0x04
-    // +0x08 not kept, 96 bytes: its name's id, and its place as matrices
+    // +0x08 not kept, 4 bytes: its name's id
+    ObjectPlace m_place;             // +0x0C
     int32_t m_index = -1;            // +0x68, where its layer has it: among all, below among those shown and those that step
     // +0x6C not kept, 60 bytes: the file it was made from, and a sphere around it
     int32_t m_order = 0;             // +0xA8, the highest is drawn first
     // +0xAC not kept, 4 bytes: nothing ported uses it
     int32_t m_shown_index = -1;      // +0xB0
     int32_t m_step_index = -1;       // +0xB4
-    // +0xB8 not kept, 20 bytes: its color
+    // +0xB8 not kept, 20 bytes: its place and size once more
     // +0xCC not kept, 1 byte: set or cleared in every thing of a layer at once (0x001D4F3C)
     bool mCD = true;                 // +0xCD
     bool m_steps = true;             // +0xCE
     // +0xCF not kept, 1 byte: nothing ported uses it
     bool m_shown = true;             // +0xD0
     bool m_on = true;                // +0xD1, off: neither shown nor stepped
-    // +0xD2 not kept, 3 bytes: whether its place has changed
+    bool m_moved = true;             // +0xD2, its place is told to what is drawn in the next step
+    bool m_refilled = true;          // +0xD3, so are the corners
+    // +0xD4 not kept, 1 byte: nothing ported uses it
 
  private:
     void tell_layer();

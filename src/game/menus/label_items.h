@@ -1,5 +1,5 @@
-// What a label tells the texts and pictures that it draws with, things of the scene: the texts in line_items.cpp. The pictures'
-// aren't ported: each is a function with the original's address that does nothing. docs/menus.md, "Labels".
+// What the menus tell the texts and pictures that are drawn for them, things of the scene: the texts in line_items.cpp.
+// docs/menus.md, "Labels" and "Sprites".
 #pragma once
 #include <cstdint>
 #include <string_view>
@@ -10,7 +10,7 @@
 namespace msr::game {
 
 struct LineItem;      // text_object.h
-struct PictureItem;   // 0x13C bytes, drawn as a FlatSprite
+struct PictureObject; // picture_object.h
 struct SpriteFrame;
 
 namespace items {
@@ -24,14 +24,21 @@ void set_blending(LineItem& item, int32_t blending);                     // 0x00
 void set_place(LineItem& item, const Vector2& at, float depth, const Vector2& scale);   // 0x0057EDD4, where the camera sees it
 void set_color(LineItem& item, const Color& color);                      // 0x00555E54
 
-void set_frame(PictureItem& item, const SpriteFrame& frame);             // 0x00586E40
-void set_shown(PictureItem& item, bool shown);                           // 0x0057F244
-void set_order(PictureItem& item, int32_t order);                        // 0x0057F2B0
-void set_blending(PictureItem& item, int32_t blending);                  // 0x001D56A8
-void set_place(PictureItem& item, const Vector2& at, float depth);       // 0x0057F458
-void set_angle(PictureItem& item, float angle);                          // 0x0057F2F4
-void set_size(PictureItem& item, const Vector2& size);                   // 0x0057F608, in parts of the stage's width
-void set_color(PictureItem& item, const Color& color);                   // 0x00554638
+void set_frame(PictureObject& item, const SpriteFrame& frame);           // but not its angle
+void set_shown(PictureObject& item, bool shown);
+void set_order(PictureObject& item, int32_t order);
+void set_blending(PictureObject& item, int32_t blending);                // 0: over what is there, 1: added to it
+void set_place(PictureObject& item, const Vector2& at, float depth);     // of its middle, where the camera sees it
+void set_angle(PictureObject& item, float angle);
+void set_size(PictureObject& item, const Vector2& size);                 // in parts of the stage's width
+void set_color(PictureObject& item, const Color& color);
+int32_t stage_of(const PictureObject& item);                             // the pass it was put on
+Vector2 texture_size(const PictureObject& item);                         // in pixels
+void set_turning(PictureObject& item, float turning);
+void set_smooth(PictureObject& item, bool smooth);
+void set_shown_to(PictureObject& item, int32_t shown_to);                // flat_items.h, ShownTo
+void set_per_eye(PictureObject& item, bool per_eye);
+void set_second_color(PictureObject& item, bool used);
 
 }  // namespace items
 

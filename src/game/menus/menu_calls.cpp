@@ -12,13 +12,6 @@ std::unique_ptr<EventHandler> script_handler(const char*) {
 }
 
 Vector2 lower_screen() { return {320, 240}; }
-int32_t layer_of(const PictureItem&) { return 0; }
-Vector2 texture_size(const PictureItem&) { return {0, 0}; }
-void set_turning(PictureItem&, float) {}
-void set_smooth(PictureItem&, bool) {}
-void set_shown_to(PictureItem&, int32_t) {}
-void set_per_eye(PictureItem&, bool) {}
-void set_second_color(PictureItem&, bool) {}
 void take_menu_input(float) {}
 bool save_is_going_on() { return false; }
 

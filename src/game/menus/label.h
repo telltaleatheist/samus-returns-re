@@ -79,13 +79,13 @@ class CLabel : public CDisplayObject {
         LineItem* m_item;                      // +0x44
         int32_t m_glyphs;                      // ours alone: the original asks the item
         float m_down = 0;                      // +0x28
-        std::vector<PictureItem*> m_pictures;  // +0x30 of each mark; null for one that couldn't be made
+        std::vector<PictureObject*> m_pictures;  // +0x30 of each mark; null for one that couldn't be made
     };
 
     void lay_out(bool only_if_on);         // @ 0x0050098C
     void make_items();                     // @ 0x0050062C
     void place_items();                    // @ 0x005021FC
-    void place_picture(const text::LabelMark& mark, PictureItem& item, const Line& line, float line_height);   // in 0x005021FC
+    void place_picture(const text::LabelMark& mark, PictureObject& item, const Line& line, float line_height);   // in 0x005021FC
     void free_pages();                     // @ 0x00503040
     float line_height();                   // in the label's own measure
 

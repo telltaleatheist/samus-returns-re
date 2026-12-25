@@ -16,7 +16,7 @@ namespace msr::game {
 
 class CDisplayObject;
 struct LineItem;
-struct PictureItem;
+struct PictureObject;
 struct TouchShape;
 
 // Tells the widget and its parents. In send_event.cpp. @ 0x0018C52C, with 0x0018E2B8 and 0x0018E3D4
@@ -44,17 +44,8 @@ bool save_is_going_on();                                           // 0x001348F0
 // can't be made; taking off null does nothing. In line_items.cpp and label_items.cpp
 LineItem* put_text_on(int32_t stage, const text::Font& font);         // 0x00449774
 void take_off(LineItem* item, int32_t stage);                         // 0x00449AD0
-PictureItem* put_picture_on(int32_t stage, const char* texture);      // 0x00449964
-void take_off(PictureItem* item, int32_t stage);                      // 0x001F451C
-
-// What a sprite asks of the picture that is drawn for it, besides what a label does (label_items.h).
-int32_t layer_of(const PictureItem& item);                         // the pass it was put on: +0x04, bits 12 to 15
-Vector2 texture_size(const PictureItem& item);                     // in pixels: +0x48 and +0x4C of what is at +0x138
-void set_turning(PictureItem& item, float turning);                // +0x50 of what is at +0x138
-void set_smooth(PictureItem& item, bool smooth);                   // ScreenPicture::m_smooth, and 0x005546A4
-void set_shown_to(PictureItem& item, int32_t shown_to);            // ScreenPicture::m_shown_to
-void set_per_eye(PictureItem& item, bool per_eye);                 // ScreenPicture::m_per_eye
-void set_second_color(PictureItem& item, bool used);               // 0x00153A88, with 0 when it is used
+PictureObject* put_picture_on(int32_t stage, const char* texture);      // make_picture_object
+void take_off(PictureObject* item, int32_t stage);                      // delete_object
 
 bool holds_point(const TouchShape& shape, const Vector2& point);   // TouchShape::holds
 

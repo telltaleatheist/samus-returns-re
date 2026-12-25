@@ -1,0 +1,46 @@
+#include "game/graphics/object_place.h"
+
+#include "crt/arm_float.h"
+
+namespace msr::game {
+
+using crt::canonical;
+
+namespace {
+
+constexpr float kOff = 0.001f;   // at 0x006C85A0
+
+bool is_off(float kept, float given) { return canonical(kept - kOff) > given || canonical(kept + kOff) < given; }
+
+bool is_off(const Vector3& kept, const Vector3& given) {
+    return is_off(kept.x, given.x) || is_off(kept.y, given.y) || is_off(kept.z, given.z);
+}
+
+}  // namespace
+
+bool ObjectPlace::move_to(const Vector3& place) {
+    float(&rows)[4][4] = m_matrix.rows;
+    if (!is_off({rows[0][3], rows[1][3], rows[2][3]}, place)) return false;
+    rows[0][3] = place.x;
+    rows[1][3] = place.y;
+    rows[2][3] = place.z;
+    return true;
+}
+
+bool ObjectPlace::turn_to(const Vector3& angles) {
+    if (!is_off(m_angles, angles)) return false;
+    m_angles = angles;
+    m_known = (m_known & ~kMatrix) | kAngles;
+    return true;
+}
+
+const Matrix& ObjectPlace::matrix() {
+    if (!(m_known & kMatrix)) {
+        const float(&rows)[4][4] = m_matrix.rows;
+        m_matrix = place_turn_and_scale({rows[0][3], rows[1][3], rows[2][3]}, m_angles, m_scale);
+        m_known |= kMatrix;
+    }
+    return m_matrix;
+}
+
+}  // namespace msr::game

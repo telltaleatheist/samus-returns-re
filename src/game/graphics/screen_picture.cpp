@@ -3,6 +3,7 @@
 #include <cstring>
 
 #include "crt/arm_float.h"
+#include "game/math/unit.h"
 
 namespace msr::game {
 
@@ -60,12 +61,44 @@ void color_picture(ScreenPicture* picture, const float (&color)[4]) {
     }
 }
 
+void color_picture_within(ScreenPicture* picture, const float (&color)[4]) {
+    color_picture(picture, {unit(color[0]), unit(color[1]), unit(color[2]), unit(color[3])});
+}
+
 void set_picture_corner(ScreenPicture* picture, int which, const float (&on_texture)[2]) {
     constexpr int kKept[4] = {1, 2, 0, 3};
     if (which >= 0 && which < 4) {
         picture->m_on_texture[kKept[which]][0] = on_texture[0];
         picture->m_on_texture[kKept[which]][1] = on_texture[1];
     }
+    picture->m_hidden = true;
+}
+
+namespace {
+
+// @ 0x005546A4
+void choose_look(ScreenPicture& picture) {
+    const bool adds = picture.m_blend_target == 1;
+    picture.m_look = picture.m_smooth ? (adds ? 0 : 1) : (adds ? 2 : 3);
+}
+
+}  // namespace
+
+void set_picture_blending(ScreenPicture* picture, int32_t equation, int32_t source, int32_t target) {
+    picture->m_blend_equation = equation;
+    picture->m_blend_source = source;
+    picture->m_blend_target = target;
+    choose_look(*picture);
+}
+
+void set_picture_smooth(ScreenPicture* picture, bool smooth) {
+    picture->m_smooth = smooth;
+    choose_look(*picture);
+}
+
+void set_second_color(ScreenPicture* picture, int32_t given) {
+    if (picture->m130 == given) return;
+    picture->m130 = given;
     picture->m_hidden = true;
 }
 

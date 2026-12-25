@@ -98,7 +98,7 @@ void CLabel::order_is_known() {
     for (const auto& page : m_lines)
         for (const Line& line : page) {
             if (line.m_item) items::set_order(*line.m_item, order);
-            for (PictureItem* const picture : line.m_pictures)
+            for (PictureObject* const picture : line.m_pictures)
                 if (picture) items::set_order(*picture, order);
         }
 }
@@ -215,7 +215,7 @@ void CLabel::free_pages() {
     for (const auto& page : m_lines)
         for (const Line& line : page) {
             take_off(line.m_item, m_items_stage);
-            for (PictureItem* const picture : line.m_pictures)
+            for (PictureObject* const picture : line.m_pictures)
                 if (picture) take_off(picture, m_items_stage);
         }
     m_lines.clear();
@@ -263,7 +263,7 @@ void CLabel::make_items() {
             for (const text::LabelMark& mark : from.m_marks) {
                 // One by number never gets an item: 0x0044B534 asks 0x00449E60, which has none.
                 SpriteItem* const item = mark.m_kind == text::LabelMark::kNamed ? item_of(mark.m_name) : nullptr;
-                PictureItem* const picture = item ? put_picture_on(stage, item->m_sheet->m_name.c_str()) : nullptr;
+                PictureObject* const picture = item ? put_picture_on(stage, item->m_sheet->m_name.c_str()) : nullptr;
                 line.m_pictures.push_back(picture);
                 if (!picture) continue;
                 items::set_frame(*picture, item->m_frames[0]);
@@ -302,7 +302,7 @@ void CLabel::place_items() {
                 const bool shows = page_shows && j >= m_first_line && j < lines_shown + m_first_line;
                 if (line.m_item) items::set_shown(*line.m_item, shows);
                 if (!shows) {
-                    for (PictureItem* const picture : line.m_pictures)
+                    for (PictureObject* const picture : line.m_pictures)
                         if (picture) items::set_shown(*picture, false);
                     continue;
                 }
@@ -334,7 +334,7 @@ void CLabel::place_items() {
     redrawn();
 }
 
-void CLabel::place_picture(const text::LabelMark& mark, PictureItem& picture, const Line& line, float line_height) {
+void CLabel::place_picture(const text::LabelMark& mark, PictureObject& picture, const Line& line, float line_height) {
     items::set_shown(picture, true);
     const Placement& now = on_stage();
     SpriteItem* const item = item_of(mark.m_name);

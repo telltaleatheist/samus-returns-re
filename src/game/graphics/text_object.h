@@ -16,7 +16,6 @@ class TextInPass : public PassObject {            // @ 0x0057EF8C, 0x0057F1E8
     void enter(SceneLayer& layer) override;       // @ 0x0057EEF4
     // Its functions at +0x28 (0x0057ED20) and +0x30 (0x0057EDC8) do what every thing's do, and
     // that at +0x48 (0x0057EDD0) nothing.
-    void set_order(int32_t order);                // +0x3C @ 0x0057ED8C
     DrawnItem* item() override { return &m_text.m_item; }   // @ 0x005E0664
 
     TextItem m_text;                              // +0xD8, by a pointer

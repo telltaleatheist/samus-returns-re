@@ -16,7 +16,7 @@ FUNCTIONS = dict(start=(0x505C50, False, False), on_take_apart=(0x504E30, False,
                  stage_changed=(0x504FA8, False, False), redrawn=(0x50656C, False, False), yes_or_no=(0x504C7C, False, True), number=(0x504E94, False, True),
                  text=(0x505CF0, False, True), call=(0x505F48, False, True), set_smooth=(0x506468, False, False), set_shown_to=(0x506540, False, False),
                  set_per_eye=(0x5065DC, False, False), set_second_color=(0x50660C, False, False), fit_size=(0x504E6C, False, False))
-GLUE = '#include "game/menus/sprite.h"\n' + NAMES_GLUE + calling.GLUE + f"""
+GLUE = '#include <format>\n#include <string>\n#include "game/menus/sprite.h"\n#include "game/menus/label_items.h"\n#include "game/menus/menu_calls.h"\n#include "game/menus/stage.h"\n' + NAMES_GLUE + calling.GLUE + f"""
 namespace msr::game {{
 struct SpriteNames {{
     static constexpr uint32_t k3dsSize = {4 * len(NAMES)};
@@ -31,33 +31,56 @@ struct TestPicture {{
     bool m_per_eye;         // +0x13B
 }};
 struct TestDrawn {{
-    static constexpr uint32_t k3dsSize = 0x54;
+    static constexpr uint32_t k3dsSize = 0x84;
     TestPicture* m_picture; // +0x44
     uint32_t m_width;       // +0x48
     uint32_t m_height;      // +0x4C
     float m_turning;        // +0x50
+    SpriteFrame m_part;     // +0x5C, its angle aside
 }};
-struct PictureItem {{
+struct PictureObject {{
     static constexpr uint32_t k3dsSize = 0x13C;
     uint32_t m_marks;       // +0x04
+    bool m_refilled;        // +0xE3
     TestDrawn* m_drawn;     // +0x138
 }};
 static SpriteItem* found;
 static SpriteSheets sheets;   // made here, not in a case: its tables take memory
 SpriteSheets& sprite_sheets() {{ return sheets; }}
 SpriteItem* SpriteSheets::item(const String& name) {{ note("find %s", name.c_str()); return found; }}
-void take_off(PictureItem* item, int32_t stage) {{ if (item) note("take_off %d", int(stage)); }}
-int32_t layer_of(const PictureItem& item) {{ return (item.m_marks & 0xFFFF) >> 12; }}
-namespace items {{
-void set_order(PictureItem&, int32_t order) {{ note("order %u", uint32_t(order)); }}
-void set_blending(PictureItem&, int32_t blending) {{ note("blending %d", int(blending)); }}
+void take_off(PictureObject* item, int32_t stage) {{ if (item) note("take_off %d", int(stage)); }}
+static PictureObject* made;
+static void note_floats(const char* what, std::initializer_list<float> numbers) {{
+    std::string line = what;
+    for (const float x : numbers) line += std::format(" {{:08X}}", shown(x));
+    note("%s", line.c_str());
 }}
-Vector2 texture_size(const PictureItem& drawn) {{ return {{float(drawn.m_drawn->m_width), float(drawn.m_drawn->m_height)}}; }}
-void set_turning(PictureItem& drawn, float turning) {{ drawn.m_drawn->m_turning = turning; }}
-void set_smooth(PictureItem& drawn, bool smooth) {{ drawn.m_drawn->m_picture->m_smooth = smooth; note("smooth"); }}
-void set_shown_to(PictureItem& drawn, int32_t shown_to) {{ drawn.m_drawn->m_picture->m_shown_to = shown_to; }}
-void set_per_eye(PictureItem& drawn, bool per_eye) {{ drawn.m_drawn->m_picture->m_per_eye = per_eye; }}
-void set_second_color(PictureItem& drawn, bool used) {{ note("second color %d", !used); }}
+PictureObject* put_picture_on(int32_t stage, const char* texture) {{ note("make %s %d", texture, stage); return made; }}
+Vector2 at_whole_pixels(int32_t, const Vector2& p) {{ return {{p.x * 0.5f, p.y * 0.5f}}; }}
+Vector2 at_half_pixels(int32_t, const Vector2& p) {{ return {{p.x * 0.25f, p.y * 0.25f}}; }}
+Vector2 in_camera(int32_t, const Vector2& p) {{ return {{p.x * 2.0f, p.y * 4.0f}}; }}
+Vector2 down_in_widths(int32_t, const Vector2& p) {{ return {{p.x, p.y * 0.75f}}; }}
+Vector2 down_in_heights(int32_t, const Vector2& p) {{ return {{p.x, p.y * 1.5f}}; }}
+namespace items {{
+int32_t stage_of(const PictureObject& item) {{ return (item.m_marks & 0xFFFF) >> 12; }}
+Vector2 texture_size(const PictureObject& drawn) {{ return {{float(drawn.m_drawn->m_width), float(drawn.m_drawn->m_height)}}; }}
+void set_order(PictureObject&, int32_t order) {{ note("order %u", uint32_t(order)); }}
+void set_blending(PictureObject&, int32_t blending) {{ note("blending %d", int(blending)); }}
+void set_turning(PictureObject& drawn, float turning) {{ drawn.m_drawn->m_turning = turning; }}
+void set_smooth(PictureObject& drawn, bool smooth) {{ drawn.m_drawn->m_picture->m_smooth = smooth; note("smooth"); }}
+void set_shown_to(PictureObject& drawn, int32_t shown_to) {{ drawn.m_drawn->m_picture->m_shown_to = shown_to; }}
+void set_per_eye(PictureObject& drawn, bool per_eye) {{ drawn.m_drawn->m_picture->m_per_eye = per_eye; }}
+void set_second_color(PictureObject& drawn, bool used) {{ note("second color %d", !used); }}
+void set_shown(PictureObject&, bool on) {{ note("shown %d", on); }}
+void set_frame(PictureObject& drawn, const SpriteFrame& f) {{
+    drawn.m_drawn->m_part = {{f.u, f.v, f.width, f.height, drawn.m_drawn->m_part.angle}};
+    drawn.m_refilled = true;
+}}
+void set_place(PictureObject&, const Vector2& at, float depth) {{ note_floats("place", {{at.x, at.y, depth}}); }}
+void set_angle(PictureObject&, float angle) {{ note_floats("angles", {{0, 0, angle}}); }}
+void set_size(PictureObject&, const Vector2& size) {{ note_floats("size", {{size.x, size.y}}); }}
+void set_color(PictureObject&, const Color& c) {{ note_floats("color", {{c.r, c.g, c.b, c.a}}); }}
+}}
 }}
 static void start(CSprite& s, uint32_t number, const void* thing, const void* picture, uint32_t which) {{
     found = static_cast<SpriteItem*>(const_cast<void*>(picture));
@@ -132,7 +155,7 @@ def picture(rng, name="Face", sheet="faces", frames=1, size=(256, 128)):
 
 def drawn(rng, size=(64, 32)):
     shown = Object("TestPicture", m_shown_to=0, m130=0, m_hidden=0, m_smooth=0, m_per_eye=0)
-    return Object("PictureItem", m_marks=0x2000, m_drawn=Object("TestDrawn", m_picture=shown, m_width=size[0], m_height=size[1], m_turning=0.0))
+    return Object("PictureObject", m_marks=0x2000, m_refilled=0, m_drawn=Object("TestDrawn", m_picture=shown, m_width=size[0], m_height=size[1], m_turning=0.0))
 
 
 def sprite(rng, shows=None, by=None, **members):

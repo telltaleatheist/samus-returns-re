@@ -242,6 +242,7 @@ add_library(msr_data STATIC
   src/game/graphics/drawing_start.cpp
   src/game/graphics/object_mesh.cpp
   src/game/graphics/picture_object.cpp
+  src/game/graphics/object_place.cpp
   src/game/graphics/shader_list.cpp
   src/game/graphics/skeleton.cpp
   src/game/text/font.cpp

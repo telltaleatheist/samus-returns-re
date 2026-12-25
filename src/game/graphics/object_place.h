@@ -1,0 +1,25 @@
+// Where a thing of a pass stands: one matrix, worked out from the place, the angles and the scale.
+#pragma once
+#include <cstdint>
+
+#include "game/math/matrix.h"
+
+namespace msr::game {
+
+struct ObjectPlace {
+    static constexpr uint32_t k3dsSize = 0x5C;
+
+    // Each leaves it alone, and says false, when nothing is off by more than 0.001. A NaN isn't off.
+    bool move_to(const Vector3& place);    // inline at 0x0057F458, 0x0057EDD4
+    bool turn_to(const Vector3& angles);   // inline at 0x0057F2F4, in radians
+    // Nothing ported gives it a matrix of its own, from which the original takes the angles (0x001D9014) and the scale (0x001ECA0C).
+    const Matrix& matrix();                // @ 0x001D91D4
+
+    Matrix m_matrix = scale_matrix(1, 1, 1);   // +0x00, the place in it always counts, the rest once kMatrix is set
+    Vector3 m_angles{0, 0, 0};                 // +0x40
+    Vector3 m_scale{1, 1, 1};                  // +0x4C
+    enum Known : uint32_t { kAngles = 1, kScale = 2, kMatrix = 4 };
+    uint32_t m_known = kAngles | kScale | kMatrix;   // +0x58
+};
+
+}  // namespace msr::game

@@ -109,8 +109,6 @@ Vector3 turned(const Matrix& by, const Vector3& v) {
     return {row(0), row(1), row(2)};
 }
 
-Matrix scale_matrix(float x, float y, float z) { return {{{x, 0, 0, 0}, {0, y, 0, 0}, {0, 0, z, 0}, {0, 0, 0, 1}}}; }
-
 Matrix place_and_scale(const Vector3& place, const Vector3& scale) {
     return scaled_and_placed({{{1, 0, 0, 0}, {0, 1, 0, 0}, {-0.0f, 0, 1, 0}, {0, 0, 0, 1}}}, place, scale);   // no turn
 }

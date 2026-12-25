@@ -10,7 +10,7 @@
 namespace msr::game {
 
 class CSprite;
-struct PictureItem;
+struct PictureObject;
 
 // Goes through the frames of a sprite's picture.
 // vtable 0x006E6484
@@ -78,7 +78,7 @@ class CSprite : public CDisplayObject {
     void set_per_eye(bool per_eye);                      // @ 0x005065DC
     void set_second_color(bool used);                    // @ 0x0050660C
 
-    PictureItem* m_drawn = nullptr;          // +0xF4, in its stage's layer; none while it isn't shown
+    PictureObject* m_drawn = nullptr;          // +0xF4, in its stage's layer; none while it isn't shown
     // +0xF8 not kept, 4 bytes: 0, and nothing read uses it
     // +0xFC not kept, 8 bytes: another way of being drawn, as one of many in something shared
     String m_texture;                        // +0x104

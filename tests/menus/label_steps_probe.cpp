@@ -1,6 +1,7 @@
 // Our side of tests/menus/label_steps.py. stdin: a step to a line; stdout: what the label tells the scene's items, and what it holds then.
 #include <bit>
 #include <cstdio>
+#include <cstdlib>
 #include <iostream>
 #include <map>
 #include <memory>
@@ -44,17 +45,17 @@ const Font* Fonts::get(int, const std::string& name) {
 // --- the scene's items ---
 namespace msr::game {
 struct LineItem { int m_number; };
-struct PictureItem { int m_number; };
+struct PictureObject { int m_number; };
 LineItem* put_text_on(int32_t stage, const text::Font&) {
     std::printf("make_line %d on %d\n", items_made, stage);
     return new LineItem{items_made++};
 }
 void take_off(LineItem* i, int32_t stage) { std::printf("delete %d on %d\n", i->m_number, stage); delete i; }
-PictureItem* put_picture_on(int32_t stage, const char* texture) {
+PictureObject* put_picture_on(int32_t stage, const char* texture) {
     std::printf("make_picture %d on %d from %s\n", items_made, stage, texture);
-    return new PictureItem{items_made++};
+    return new PictureObject{items_made++};
 }
-void take_off(PictureItem* i, int32_t stage) { std::printf("delete %d on %d\n", i->m_number, stage); delete i; }
+void take_off(PictureObject* i, int32_t stage) { std::printf("delete %d on %d\n", i->m_number, stage); delete i; }
 namespace items {
 void set_text(LineItem& i, std::u16string_view text) {
     std::printf("text %d ", i.m_number);
@@ -71,16 +72,24 @@ void set_place(LineItem& i, const Vector2& at, float depth, const Vector2& scale
 }
 void set_color(LineItem& i, const Color& c) { std::printf("color %d %08x %08x %08x %08x\n", i.m_number, bits(c.r), bits(c.g), bits(c.b), bits(c.a)); }
 
-void set_frame(PictureItem& i, const SpriteFrame& f) {
+void set_frame(PictureObject& i, const SpriteFrame& f) {
     std::printf("frame %d %08x %08x %08x %08x\n", i.m_number, bits(f.u), bits(f.v), bits(f.width), bits(f.height));
 }
-void set_shown(PictureItem& i, bool shown) { std::printf("shown %d %d\n", i.m_number, shown); }
-void set_order(PictureItem& i, int32_t order) { std::printf("order %d %u\n", i.m_number, static_cast<unsigned>(order)); }
-void set_blending(PictureItem& i, int32_t blending) { std::printf("blending %d %d\n", i.m_number, blending); }
-void set_place(PictureItem& i, const Vector2& at, float depth) { std::printf("place %d %08x %08x %08x\n", i.m_number, bits(at.x), bits(at.y), bits(depth)); }
-void set_angle(PictureItem& i, float angle) { std::printf("angle %d %08x\n", i.m_number, bits(angle)); }
-void set_size(PictureItem& i, const Vector2& size) { std::printf("size %d %08x %08x\n", i.m_number, bits(size.x), bits(size.y)); }
-void set_color(PictureItem& i, const Color& c) { std::printf("color %d %08x %08x %08x %08x\n", i.m_number, bits(c.r), bits(c.g), bits(c.b), bits(c.a)); }
+void set_shown(PictureObject& i, bool shown) { std::printf("shown %d %d\n", i.m_number, shown); }
+void set_order(PictureObject& i, int32_t order) { std::printf("order %d %u\n", i.m_number, static_cast<unsigned>(order)); }
+void set_blending(PictureObject& i, int32_t blending) { std::printf("blending %d %d\n", i.m_number, blending); }
+void set_place(PictureObject& i, const Vector2& at, float depth) { std::printf("place %d %08x %08x %08x\n", i.m_number, bits(at.x), bits(at.y), bits(depth)); }
+void set_angle(PictureObject& i, float angle) { std::printf("angle %d %08x\n", i.m_number, bits(angle)); }
+void set_size(PictureObject& i, const Vector2& size) { std::printf("size %d %08x %08x\n", i.m_number, bits(size.x), bits(size.y)); }
+void set_color(PictureObject& i, const Color& c) { std::printf("color %d %08x %08x %08x %08x\n", i.m_number, bits(c.r), bits(c.g), bits(c.b), bits(c.a)); }
+// what only sprites ask
+int32_t stage_of(const PictureObject&) { std::abort(); }
+Vector2 texture_size(const PictureObject&) { std::abort(); }
+void set_turning(PictureObject&, float) { std::abort(); }
+void set_smooth(PictureObject&, bool) { std::abort(); }
+void set_shown_to(PictureObject&, int32_t) { std::abort(); }
+void set_per_eye(PictureObject&, bool) { std::abort(); }
+void set_second_color(PictureObject&, bool) { std::abort(); }
 }  // namespace items
 }  // namespace msr::game
 

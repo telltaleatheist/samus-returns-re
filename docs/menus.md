@@ -399,7 +399,8 @@ Those of the redraw list, deletion, the focus and the stages are the manager's, 
 | `stage_called`, `stage_name` | the stages by name and number | 0x44C880, 0x18C730 |
 | `touch_shape` | the touch shapes by name ("Shapes") | 0x44BB80 |
 | `script_handler` | a handler that calls a script's function; ours does nothing when called | 0x316968, 0x4F3C74 |
-| `put_text_on`, `put_picture_on`, `take_off` | what a label draws with, in the layer that its stage shows; ours makes none | 0x449774, 0x449964, 0x449AD0, 0x1F451C |
+| `put_text_on`, `take_off` | what a label draws its lines with, in the layer that its stage shows (scene.md, "What a layer holds") | 0x449774, 0x449AD0 |
+| `put_picture_on`, `take_off` | a picture there; `items::` in `label_items.h` leads to its setters | 0x449964, 0x1F451C |
 | `lower_screen` | the size of the stage "Down" in pixels | numbers in 0x516BB4 |
 
 ### The focus

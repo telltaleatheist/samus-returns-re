@@ -53,6 +53,15 @@ def put_in_order_00583734(rng):
 
 
 # --- a thing and its layer ---
+@tested(0x0057F2B0, "p->set_order(order)", ["pointer", "u32"], ", int32_t order", type="TestObject")
+def pass_object_order_0057F2B0(rng):
+    for order in (5, -2):
+        yield Case(thing(9, m_order=5), order & 0xFFFFFFFF)
+        things = [thing(9, m_order=5)]
+        layer_with(things)
+        yield Case(things[0], order & 0xFFFFFFFF)
+
+
 @tested(0x0057E948, "p->PassObject::enter(*layer)", ["pointer", "pointer"], ", SceneLayer* layer", type="TestObject")
 def pass_object_enters_0057E948(rng):
     for how in switches():

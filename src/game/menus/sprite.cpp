@@ -48,7 +48,7 @@ void CSprite::start() {
 void CSprite::on_take_apart() { stop_drawing(); }
 
 void CSprite::stop_drawing() {
-    if (m_drawn) take_off(m_drawn, layer_of(*m_drawn));
+    if (m_drawn) take_off(m_drawn, items::stage_of(*m_drawn));
     m_drawn = nullptr;
 }
 
@@ -117,7 +117,7 @@ Vector2 CSprite::picture_size(int32_t stage) const {
     if (m_picture) {   // of its first frame, whichever is shown
         pixels = m_picture->size();
     } else if (m_drawn) {
-        const Vector2 texture = texture_size(*m_drawn);
+        const Vector2 texture = items::texture_size(*m_drawn);
         if (texture.x > 0 && texture.y > 0) pixels = {canonical(texture.x * m_frame.width), canonical(texture.y * m_frame.height)};
     }
     return scale_of(stage).parts(pixels);
@@ -200,7 +200,7 @@ CallAnswer CSprite::call(uint32_t name, const CallArguments* arguments) {
         case "PlayUVAnimation"_name: frames().start(arguments->number(0), arguments->number(1), arguments->yes(2)); break;
         case "SetAutoRotateVelocity"_name:
             m_turning = arguments->number(0);
-            if (m_drawn) set_turning(*m_drawn, m_turning);
+            if (m_drawn) items::set_turning(*m_drawn, m_turning);
             break;
     }
     return NoAnswer{};
@@ -209,25 +209,25 @@ CallAnswer CSprite::call(uint32_t name, const CallArguments* arguments) {
 void CSprite::set_smooth(bool smooth) {
     if (m_smooth == smooth) return;
     m_smooth = smooth;
-    if (m_drawn) game::set_smooth(*m_drawn, smooth);
+    if (m_drawn) items::set_smooth(*m_drawn, smooth);
 }
 
 void CSprite::set_shown_to(int32_t shown_to) {
     if (m_shown_to == shown_to) return;
     m_shown_to = shown_to;
-    if (m_drawn) game::set_shown_to(*m_drawn, shown_to);
+    if (m_drawn) items::set_shown_to(*m_drawn, shown_to);
 }
 
 void CSprite::set_per_eye(bool per_eye) {
     if (m_per_eye == per_eye) return;
     m_per_eye = per_eye;
-    if (m_drawn) game::set_per_eye(*m_drawn, per_eye);
+    if (m_drawn) items::set_per_eye(*m_drawn, per_eye);
 }
 
 void CSprite::set_second_color(bool used) {
     if (m_second_color == used) return;
     m_second_color = used;
-    if (m_drawn) game::set_second_color(*m_drawn, used);
+    if (m_drawn) items::set_second_color(*m_drawn, used);
 }
 
 FramesEffect& CSprite::frames() {

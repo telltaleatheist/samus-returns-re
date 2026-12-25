@@ -109,6 +109,30 @@ def picture(rng, **members):
                                           m_on_texture=[draw(rng) for _ in range(8)], m_settled=1, m_color=[1, 2, 3, 4]), **members})
 
 
+@picture_test(0x00554638, "color_picture_within(picture, *reinterpret_cast<const float(*)[4]>(color));", ["pointer"], ", const float* color")
+def color_picture_within_00554638(rng):
+    for value in (*SPECIAL, -0.5, 0.3, 1.5):
+        yield Case(picture(rng), Block(struct.pack("<4I", *(of(x) for x in rng.sample((value, 0.5, value, 1.0), 4)))))
+
+
+@picture_test(0x001E66DC, "set_picture_blending(picture, int(equation), int(source), int(target));", ["u32"] * 3, ", uint32_t equation, uint32_t source, uint32_t target")
+def set_picture_blending_001E66DC(rng):
+    for smooth, target in itertools.product((0, 1), (1, 7)):
+        yield Case(picture(rng, m_smooth=smooth), 2, 6, target)
+
+
+@picture_test(0x005546A4, "set_picture_smooth(picture, picture->m_smooth);")
+def set_picture_smooth_005546A4(rng):
+    for smooth, target in itertools.product((0, 1), (1, 7)):
+        yield Case(picture(rng, m_smooth=smooth, m_blend_target=target))
+
+
+@picture_test(0x00153A88, "set_second_color(picture, int(given));", ["u32"], ", uint32_t given")
+def set_second_color_00153A88(rng):
+    for now, given in itertools.product((0, 1), repeat=2):
+        yield Case(picture(rng, m130=now, m_hidden=0), given)
+
+
 @picture_test(0x001DD3F0, "place_picture(picture, *place);", ["pointer"], ", const Matrix* place")
 def place_picture_001DD3F0(rng):
     for _ in range(20):
