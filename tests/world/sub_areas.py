@@ -110,8 +110,7 @@ def at_call(_uc, address, _size, _data):
     uc.reg_write(arm.UC_ARM_REG_PC, uc.reg_read(arm.UC_ARM_REG_LR))
 
 
-for hooked in CALLED:
-    uc.hook_add(UC_HOOK_CODE, at_call, begin=hooked, end=hooked)
+HOOKS = {hooked: uc.hook_add(UC_HOOK_CODE, at_call, begin=hooked, end=hooked) for hooked in CALLED}
 
 
 def call(address, *arguments):

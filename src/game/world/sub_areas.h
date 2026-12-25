@@ -107,7 +107,7 @@ class SubAreas {
 };
 extern SubAreas* g_sub_areas;                    // @ 0x0076F240
 
-// The scenario's, which isn't ported: these do nothing.
+// In the level's shapes (level_shapes.h). Nothing without a level.
 void use_camera_shape(const StringId& name);     // 0x00179BBC, unless it is in use already
 void settle_camera_shapes();                     // 0x001D2248
 

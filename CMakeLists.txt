@@ -160,6 +160,7 @@ add_library(msr_game STATIC
   src/game/lua/lua_state.cpp
   src/game/lua/script_garbage.cpp
   src/game/math/interpolate.cpp
+  src/game/math/angles.cpp
   src/game/math/matrix.cpp
   src/game/math/vector2.cpp
   src/game/math/vector3.cpp
@@ -225,12 +226,15 @@ add_library(msr_game STATIC
   src/game/tunables/tunable.cpp
   src/game/tunables/weapon_tunables.cpp
   src/game/tunables/world_tunables.cpp
+  src/game/collision/boxes.cpp
   src/game/collision/collider.cpp
   src/game/collision/shape.cpp
   src/game/world/actor_class.cpp
   src/game/world/actor_class_parts.cpp
+  src/game/collision/space.cpp
   src/game/world/camera_shapes.cpp
   src/game/world/husks.cpp
+  src/game/world/level_shapes.cpp
   src/game/world/sub_areas.cpp)
 target_include_directories(msr_game PUBLIC src)
 target_link_libraries(msr_game PUBLIC msr_lua msr_clock msr_float_math msr_data)   # each needs the other
@@ -360,6 +364,8 @@ add_executable(sub_areas_probe EXCLUDE_FROM_ALL tests/world/sub_areas_probe.cpp)
 target_link_libraries(sub_areas_probe PRIVATE msr_game)
 add_executable(colliders_probe EXCLUDE_FROM_ALL tests/collision/colliders_probe.cpp)
 target_link_libraries(colliders_probe PRIVATE msr_game)
+add_executable(space_probe EXCLUDE_FROM_ALL tests/collision/space_probe.cpp)
+target_link_libraries(space_probe PRIVATE msr_game)
 add_executable(material_lives_test EXCLUDE_FROM_ALL tests/graphics/material_lives_test.cpp)
 target_link_libraries(material_lives_test PRIVATE msr_data msr_platform)
 add_executable(model_object_probe EXCLUDE_FROM_ALL tests/graphics/model_object_probe.cpp)

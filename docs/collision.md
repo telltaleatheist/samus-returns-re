@@ -22,9 +22,12 @@ A level says what things walk on and bump into in `.bmscd`, and where its camera
 | `COMPOUND2D` | 0x6E7558 | 0x20 | a count and shapes. It can't be read: the text reader 0x1D0E40 goes back to the file's start first | 0x5428BC |
 | `OBOX2D` | 0x6E7490 | 0x40 | angle in degrees, width, height | 0x54201C |
 
-Polygons: a count; for each its count of corners, a number (+0x18, close to 0), whether it is closed, the corners (x, y and a number from 0 to 3, nearly always 1), and the box around it.
-Then the box around all, and a byte that says whether a list of boxes follows (0x1919E4). The first of those is around all of them, and each has a number. What that number and those at the
-corners are for: not checked.
+Polygons: a count; for each its count of corners, a number (+0x18, close to 0), whether it is closed, the corners (x, y and what the edge that begins there is made of), and the box
+around it. Then the box around all, and a byte that says whether the boxes of the edges follow (0x1919E4): a tree of them, below.
+
+What an edge is made of: 1 almost always, 2 for 607 of 23,318 corners in 17 files, 3 for three and 0 for eight. Samus's movement keeps the number of the edge she is on and of the next one
+(0x338B0C, in +0x39C and +0x3A0; 1 on any other shape, 0x33F73C). On 2 and 3 the Spider Ball lets go (0x33D224), and on 2 one of two sounds plays whose names begin with "spiderball_oil_out"
+(0x33D5F4). So 2 is most likely the oil it can't hold on to. What sets 3 and 0 apart: not checked.
 
 ## The layers (0x1B3F1C)
 
@@ -36,16 +39,101 @@ every bit. Another name, such as NONE, gives nothing.
 
 96 different files with 748 colliders: 414 of polygons, 210 circles, 98 boxes, 23 turned boxes and 3 capsules. No lines and none made of others.
 
+## A tree of boxes (0x1D1760)
+
+One kind of tree serves both a shape's edges and a space's colliders. It is a list of 0x14 bytes each: a box (least x and y, greatest x and y) and a number. The first box is around
+everything. What is under a box stands right after it.
+
+- With the top bit set, the box is one thing's, and the rest of the number says which: for an edge, its polygon in bits 16 and up and the corner it begins at below; for a space, the
+  collider's place in the list.
+- Without it, the number is where to go on when the box is missed: the place after all that is under it.
+
+So a search goes along the list once: it steps by one, or jumps where the box is missed. A list is halved along the axis on which the middles of its boxes are spread more (0x1F71C8), at the
+mean (0x1F70E0); if a third or less would stand on one side, it is sorted (0x1FF10C, 0x1FEEEC, 0x20C860) and halved by count.
+
+## The space (0x1923F4)
+
+The level has one space for what `.bmscd` gives and one for the camera (the scenario's +0x4D8 and +0x4DC, made at 0x178E5C). A space has:
+
+- **a list of all its colliders** (+0x04);
+- **a tree** (+0x24) of those that are meant for it (the collider's +0x8C), by their places in a second list (+0x40), and all their layers in one number (+0x20). Adding one or taking it out marks
+  the tree old (+0x3C), and makes it anew at once if +0x1C says so. 0x1D2248 makes it anew;
+- **up to four groups** (+0x58) for the others, each for some layers, with a plain list. The level's walls have four: "Hittable" (0x1CAB), "Navigable" (0x25B), "Damage" (0x100) and
+  "BreakableTileBlocker" (0x2000). A collider stands in each group it shares a layer with.
+
+A collider keeps the box around it (0x1ECE90) and whether it is old (+0x8E). Adding is 0x1B44D4, taking out 0x1D1EC0, a change of layers 0x1D258C.
+
+**The walls in use:** colliders are kept by name (+0x4E0). One name's are in the space at a time: "collision" at first, or what the save's blackboard has as "ActiveScenarioCollider"
+(0x179D28). A sub-area's setup may name others (0x178FCC), and `use_camera_shape` (0x179BBC) does the same for the camera.
+
+## How things are tested: the map
+
+None of this is ported. Sizes are in bytes, from `docs/port-inventory.tsv`.
+
+**A shape against the space: 0x1BD84C (1088)**, called by 43 functions (creatures, bosses, what Samus does). It takes the space, layers, a shape, its place, someone to tell (or none) and flags.
+It puts a box around the shape, goes along the tree, and for each collider that is on (+0x8A), shares a layer and isn't the shape itself, tests the pair. Then it does the same with the plain
+list of the first group that is for all the layers asked for (0x1ECC44, 588). The answer is a number: bit 0, something is touched; bit 1, stop looking. Whoever is told
+of a contact answers with the same bits; with nobody to tell, the first contact ends it.
+
+**A line against the space: 0x20B438 (952)**, called by 33 functions, among them Samus's movement (0x3395C4) and the step that moves a thing until it meets something (0x1F2B28, 924, called by 13). It is
+built in the same way, with 0x213C50 (536) for the group and 0x2182F0 (512) for one shape.
+
+**Two shapes against each other: 0x1FBB34 (3504)**. It adds the bits of the two kinds and picks a function by the sum. Most of its size is putting the two in order; flag 2 says that they
+were swapped. 16 functions call it, among them some of creatures and bosses, which test two shapes without a space.
+
+| | line | circle | box | capsule | turned box | polygons |
+|---|---|---|---|---|---|---|
+| **line** | none | 0x1FD6D0 | 0x1FCF90 | 0x1FD7E8 | 0x1FD33C | 0x1FDD74 |
+| **circle** | | 0x1FD4A0 | 0x1FD0C0 | 0x1FD5B8 | 0x1FCCFC | 0x1FDAA8 |
+| **box** | | | 0x1FC8E4 | 0x1FCE60 | 0x1FCA14 | 0x1FD908 |
+| **capsule** | | | | **none** | 0x1FD1D8 | 0x1FDC08 |
+| **turned box** | | | | | 0x1FCB78 | **none** |
+| **polygons** | | | | | | 0x1FDF10 |
+
+A pair without a function never touches; nor does a shape made of others. Each function (190 to 420) works out where the two are and calls the one that does the sums:
+
+| pair | the sums |
+|---|---|
+| line and circle | 0x210D48 (1052), also used by five others |
+| line and box, turned box, capsule | 0x20FE68 (964), 0x21022C (1032), 0x21070C (1596) |
+| line and line | 0x211164 (428) with 0x213098 (424), for the edges of polygons |
+| circle and circle, box, capsule, turned box | 0x208544 (964), 0x2066D8 (2116), 0x208908 (1160), 0x206F1C (2048) |
+| box and box, capsule, turned box | 0x20524C (1400), 0x20771C (1576), 0x2057C4 (1792) |
+| turned box and capsule, turned box | 0x207D44 (2048), 0x205EC4 (2068) |
+| polygons and line, circle, box, capsule | along the tree of edges: 0x20B144 (756), 0x20AB58 (772), 0x20A88C (716), 0x20AE5C (744); without a tree, each edge: 0x2118B4 (436), 0x2114DC (504), 0x211310 (460), 0x2116D4 (480) |
+| polygons and polygons | 0x208FB8 (2244), edge by edge |
+| a point inside polygons | 0x213240 (1764), when no edge is touched and the polygons are solid (+0x8C) |
+
+**A line against one shape** (from 0x2182F0): line 0x2181F0 and 0x21E644 (256, 408), circle 0x217FF4 and 0x21B6F4 (232, 420), box 0x217EF4 and 0x21E2C0 (256, 900), capsule 0x2180DC and
+0x21B9C4 (276, 1000), turned box 0x217CE8 and 0x21B898 (308, 300), polygons 0x217E1C and 0x21C31C (216, 688).
+
+A contact is 0x2C bytes (copied at 0x2174C4, handed on at 0x208EFC and 0x2177F8). From polygons it comes with the number of the edge, by which 0x213924 finds the polygon.
+
+**Ways for creatures to walk** are worked out from the walls while the game runs: 0x53C2AC and what only it calls, most of 0x53B994 to 0x541914 (25 KB) and of 0x5CDD88 to 0x5DE218 (55 KB). It has a
+space of its own. That is a matter of its own, not of testing shapes. Not read closely.
+
+### Cut into stories
+
+Sizes are of what no earlier story has.
+
+| | what | KB | points |
+|---|---|---|---|
+| 1 | a line against the space and against every kind of shape: 0x20B438 | 10.4 | 8 |
+| 2 | a shape against the space, the choice by pair, and lines, circles and boxes among themselves: 0x1BD84C, 0x1ECC44, 0x1FBB34 | 14.3, of which 3.5 is the swapping | 8 |
+| 3 | polygons with lines, circles, boxes and polygons, and a point inside: what a wall needs, with lines against lines | 10.5 | 8 |
+| 4 | capsules with everything, polygons included | 7.5 | 5 |
+| 5 | turned boxes with everything | 10.9 | 8 |
+| 6 | who is told: the nearest contact (0x1E527C, 0x208DF4, 0x541FE4), moving a thing until it meets something (0x1F2B28), two things' colliders (0x1F3480), a line between two points (0x158E4C) | 4.8 at most | 5 |
+
+1 and 2 need nothing else. 3 needs 2; 4 and 5 need 2, and 4's polygons need 3; 6 needs 1 and 2. For a Samus who stands on the floor: 1, 2, 3 and 6. Turned boxes can wait the longest: the
+level files have 23.
+
 ## What isn't ported
 
-- What the scenario does with them (0x1573BC, 0x157C80, 2.7 KB, mostly lists' code): it keeps a handle to each, in +0x4E0 for `.bmscd` and +0x4FC for `.bmscc`, and then chooses the walls to
-  use (0x179D28, 0.3 KB; 0x178FCC, 1.3 KB).
-- The space that colliders are put into: adding (0x1B44D4, 480 bytes), taking out (0x1D1EC0 and its other half 0x1D1EF8, 680), a change of layers (0x1D258C, 412), keeping the moved ones in
-  order (0x1D2248, 836; 0x1D1760, 648; 0x1ECE90, 408). `use_camera_shape` (0x179BBC, 128) and `settle_camera_shapes` (0x1D2248) need it, so they still do nothing.
-- The shapes' other functions: the box around each (0x5DBA48, 0x5DBBE8, 0x5DBCB8, 0x5DBD8C, 0x5DBE58, 0x5DBF4C, 0x5DE164, with 0x5CDFBC and 0x5CE184: 1.6 KB), making them larger (0x54210C,
-  0x542408, 0x542780, 0x542B4C: 340 bytes) and copying them (0.8 KB).
-- Testing shapes against each other.
+- The tests above.
+- Shapes made of others: always empty here, since no file can give one, so their box (0x5DBF4C) and scaling (0x542B4C) have nothing to do.
+- Not compared with the original: choosing walls with a blackboard to keep their name in (the third argument of 0x178FCC).
 
-Nothing calls the reader yet: that comes with the loading of a scenario.
-
-**Tests:** `colliders` (made-up files with every kind of shape, through 0x17DDB8; damaged files are refused) and `colliders_real` (each of the cartridge's 96 files).
+**Tests:** `colliders` (made-up files with every kind of shape, through 0x17DDB8; damaged files are refused) and `colliders_real` (each of the cartridge's 96 files). `shape_boxes`: the box around every
+kind of shape at three places each, and the shapes scaled and copied. `collision_spaces`: a random row of adding, moving, changing layers, taking out and choosing walls and camera shapes; both
+spaces' lists, groups and trees are the original's after each step.

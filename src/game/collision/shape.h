@@ -4,6 +4,7 @@
 #include <memory>
 
 #include "game/base/list.h"
+#include "game/collision/boxes.h"
 #include "game/data/file_reader.h"
 #include "game/math/matrix.h"
 #include "game/math/vector2.h"
@@ -21,6 +22,10 @@ class Shape {
     virtual ShapeKind kind() const = 0;              // table +0x08
     // Its place, then what the kind has. A file that ends too early spoils the reader.
     virtual void read(data::FileReader& file);       // table +0x0C, @ 0x00545ADC
+    // The box around it when it is put there. The place's turn and scale count for a turned box only, and there only the turn.
+    virtual Bounds3 box(const Matrix& place) = 0;    // table +0x10
+    virtual void scale(float) {}                     // table +0x14: 0x005428A8 for lines and 0x00545674 for polygons do nothing
+    virtual std::unique_ptr<Shape> copy() const = 0; // table +0x1C
 
     Matrix m_place{{{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}}};   // +0x04
 };
@@ -31,6 +36,8 @@ class SegmentShape : public Shape {                  // @ 0x001D1B3C
     static constexpr uint32_t k3dsSize = 0x54;
     ShapeKind kind() const override { return ShapeKind::kSegment; }
     void read(data::FileReader& file) override;      // @ 0x0054280C, without a place
+    Bounds3 box(const Matrix& place) override;       // @ 0x005DBE58
+    std::unique_ptr<Shape> copy() const override { return std::make_unique<SegmentShape>(*this); }   // @ 0x005DBEDC
 
     Vector2 m_from{0, 0};                            // +0x44
     Vector2 m_to{0, 0};                              // +0x4C
@@ -42,6 +49,9 @@ class CircleShape : public Shape {                   // @ 0x001D1AD0
     static constexpr uint32_t k3dsSize = 0x50;
     ShapeKind kind() const override { return ShapeKind::kCircle; }
     void read(data::FileReader& file) override;      // @ 0x00542670
+    Bounds3 box(const Matrix& place) override;       // @ 0x005DBCB8
+    void scale(float by) override;                   // @ 0x005426D8
+    std::unique_ptr<Shape> copy() const override { return std::make_unique<CircleShape>(*this); }   // @ 0x005DBD18
 
     Vector2 m_middle{0, 0};                          // +0x44
     float m_radius = 0;                              // +0x4C
@@ -53,6 +63,9 @@ class BoxShape : public Shape {                      // @ 0x001D1A40
     static constexpr uint32_t k3dsSize = 0x54;
     ShapeKind kind() const override { return ShapeKind::kBox; }
     void read(data::FileReader& file) override;      // @ 0x0054237C
+    Bounds3 box(const Matrix& place) override;       // @ 0x005DBBE8
+    void scale(float by) override;                   // @ 0x00542408, about its middle
+    std::unique_ptr<Shape> copy() const override { return std::make_unique<BoxShape>(*this); }   // @ 0x005DBC30
 
     Vector2 m_least{0x1.fffffep127f, 0x1.fffffep127f};      // +0x44
     Vector2 m_most{-0x1.fffffep127f, -0x1.fffffep127f};     // +0x4C
@@ -64,6 +77,9 @@ class CapsuleShape : public Shape {                  // @ 0x001D1B04
     static constexpr uint32_t k3dsSize = 0x54;
     ShapeKind kind() const override { return ShapeKind::kCapsule; }
     void read(data::FileReader& file) override;      // @ 0x005426FC
+    Bounds3 box(const Matrix& place) override;       // @ 0x005DBD8C
+    void scale(float by) override;                   // @ 0x00542780
+    std::unique_ptr<Shape> copy() const override { return std::make_unique<CapsuleShape>(*this); }   // @ 0x005DBDD8
 
     Vector2 m_middle{0, 0};                          // +0x44
     float m_half_length = 0;                         // +0x4C, of the line between its round ends
@@ -76,6 +92,9 @@ class TurnedBoxShape : public Shape {                // @ 0x001D19E8
     static constexpr uint32_t k3dsSize = 0x6C;
     ShapeKind kind() const override { return ShapeKind::kTurnedBox; }
     void read(data::FileReader& file) override;      // @ 0x0054201C
+    Bounds3 box(const Matrix& place) override;       // @ 0x005DBA48
+    void scale(float by) override;                   // @ 0x0054210C
+    std::unique_ptr<Shape> copy() const override { return std::make_unique<TurnedBoxShape>(*this); }   // @ 0x005DBB10
 
     Vector2 m_middle{0, 0};                          // +0x44
     Vector2 m_across{1, 0};                          // +0x4C, its own x
@@ -91,13 +110,10 @@ class CompoundShape : public Shape {                 // @ 0x001D1B74
     static constexpr uint32_t k3dsSize = 0x58;
     ShapeKind kind() const override { return ShapeKind::kCompound; }
     void read(data::FileReader& file) override;      // @ 0x005428BC
+    // With shapes the original has the box around all of them (0x005DBF4C), and scales each (0x00542B4C).
+    Bounds3 box(const Matrix&) override { return {}; }
+    std::unique_ptr<Shape> copy() const override { return std::make_unique<CompoundShape>(*this); }   // @ 0x005DC090
     // +0x44 not kept, 20 bytes: how many shapes, and four pointers
-};
-
-struct Bounds2 {
-    static constexpr uint32_t k3dsSize = 0x10;
-    Vector2 least{0x1.fffffep127f, 0x1.fffffep127f};     // +0x00
-    Vector2 most{-0x1.fffffep127f, -0x1.fffffep127f};    // +0x08
 };
 
 struct Polygon {
@@ -114,30 +130,27 @@ struct Polygon {
     Bounds2 m_bounds;                                // +0x20
 };
 
-// One of the boxes that a file may give after its polygons. The first is around all of them.
-struct PolygonsNode {
-    static constexpr uint32_t k3dsSize = 0x14;       // @ 0x001E4D5C, 0x001B3308
-    Bounds2 m_bounds;                                // +0x00
-    int32_t m10 = 0;                                 // +0x10, comes first in the file
-};
-
 // vtable 0x006E7610
 class PolygonsShape : public Shape {                 // @ 0x001D1E60
  public:
     static constexpr uint32_t k3dsSize = 0x90;
     ShapeKind kind() const override { return ShapeKind::kPolygons; }
     void read(data::FileReader& file) override;      // @ 0x00544FC4
+    Bounds3 box(const Matrix& place) override;       // @ 0x005DE164
+    std::unique_ptr<Shape> copy() const override { return nullptr; }   // @ 0x005DE1DC
 
     List<Polygon> m_polygons{10};                    // +0x44
     Bounds2 m_bounds;                                // +0x5C
     bool m_bounds_are_old = true;                    // +0x6C
     bool m_has_nodes = false;                        // +0x70
-    List<PolygonsNode> m_nodes;                      // +0x74
+    // The tree of all edges. A thing is an edge: its polygon's number times 0x10000, and that of the corner it begins at.
+    List<BoxNode> m_nodes;                           // +0x74
     bool m8C = false;                                // +0x8C
 
  private:
     void read_polygons(data::FileReader& file);      // @ 0x00545020
     void read_nodes(data::FileReader& file);         // @ 0x001919E4
+    void find_bounds();                              // @ 0x005CDFBC
 };
 
 // The kind's name in a file, and the shape after it. Null for a name that isn't one, of which nothing more is read.

@@ -5,3 +5,7 @@ COLLIDERS = dict(target="colliders_probe", script="tests/collision/colliders.py"
 FILES = ["tests/harness/original.py", "tests/world/sub_areas.py"]
 program("colliders", **COLLIDERS, needs=["MSR_CODE_BIN"], files=FILES)
 program("colliders_real", **COLLIDERS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*FILES, "tools/packs.py"])
+
+SPACE = dict(target="space_probe", script="tests/collision/space.py", needs=["MSR_CODE_BIN"], files=[*FILES, "tests/collision/colliders.py"])
+program("shape_boxes", **SPACE, arguments=["boxes"])
+program("collision_spaces", **SPACE, arguments=["steps"])

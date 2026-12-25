@@ -1,0 +1,120 @@
+// Our boxes and spaces, told what to do by tests/collision/space.py: a letter and four numbers for each step, then what the step needs. A step that
+// asks gets a length and a text back, numbers as their bits.
+#include <cstdio>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "crt/arm_float.h"
+#include "game/base/string.h"
+#include "game/engine/blackboard.h"
+#include "game/world/level_shapes.h"
+#include "game/world/sub_areas.h"
+#include "say_shapes.h"
+
+using namespace said_shapes;
+
+namespace {
+
+constexpr uint32_t kSection = 0x1234;
+
+void say_colliders(const char* what, const auto& colliders) {
+    said += what;
+    for (const Collider* collider : colliders) said += std::string(" ") + (collider ? collider->m_name.c_str() : "none");
+    said += "\n";
+}
+
+void say_space(const Space& space) {
+    said += std::string("space ") + space.m_name.c_str(), say(space.m_sorts_at_once, space.m_tree_layers, space.m_tree_is_old), said += "\n";
+    say_colliders("colliders", space.m_colliders);
+    say_colliders("in tree", space.m_in_tree);
+    said += "tree";
+    for (const BoxNode& node : space.m_tree) say_bounds(node.m_bounds), say(node.m_next);
+    said += "\n";
+    for (const ColliderGroup& group : space.m_groups) {
+        said += std::string("group ") + group.m_name.c_str(), say(group.m_layers), said += "\n";
+        say_colliders("its", group.m_colliders);
+    }
+}
+
+void say_collider(const Collider& c) {
+    said += std::string("collider ") + c.m_name.c_str();
+    say_bounds(c.m_bounds), say(c.m_layers, c.m_number, c.m_space != nullptr, c.m_bounds_are_old), said += "\n";
+}
+
+template <class T> T read_one() {
+    T value{};
+    if (std::fread(&value, sizeof value, 1, stdin) != 1) std::exit(1);
+    return value;
+}
+std::vector<uint8_t> bytes(uint32_t size) {
+    std::vector<uint8_t> all(size);
+    if (std::fread(all.data(), 1, size, stdin) != size) std::exit(1);
+    return all;
+}
+
+}  // namespace
+
+int main() {
+    crt::set_game_float_mode();
+    std::unique_ptr<LevelShapes> level;
+    std::vector<Collider*> all;   // walls, then cameras
+    struct Step {
+        uint32_t what, which, a, b;
+    } step;
+    while (std::fread(&step, sizeof step, 1, stdin) == 1) {
+        Collider* const c = step.which < all.size() ? all[step.which] : nullptr;
+        const auto space = [&]() -> Space& { return step.a ? level->m_camera_space : level->m_space; };
+        switch (step.what) {
+            case 'f': {                                           // the level's two files
+                all.clear();
+                level = std::make_unique<LevelShapes>();
+                g_level_shapes = level.get();
+                if (!level->read_walls(bytes(step.a)) || !level->read_cameras(bytes(step.b))) return 1;
+                for (auto* rows : {&level->m_walls, &level->m_cameras})
+                    for (ColliderRow& row : *rows) all.push_back(row.m_collider.get());
+                continue;
+            }
+            case 'o': space().m_sorts_at_once = step.b != 0; continue;
+            case 'p': c->m_place = read_one<Matrix>(), c->m_bounds_are_old = true; continue;
+            case 'g': c->m_bounds_grow = step.a != 0; continue;
+            case 't': c->m_in_tree = step.a != 0; continue;
+            case 'l': c->set_layers(static_cast<uint16_t>(step.a)); continue;
+            case 'c': if (c->m_shape) c->m_shape->scale(read_one<float>()); else read_one<float>(); continue;
+            case 'n': if (auto* const polygons = dynamic_cast<PolygonsShape*>(c->m_shape.get())) {   // their boxes don't count any more
+                polygons->m_bounds_are_old = true;
+                for (Polygon& polygon : polygons->m_polygons) polygon.m_bounds_are_old = true;
+            } continue;
+            case 'a': space().add(*c); continue;
+            case 'r': space().remove(*c); continue;
+            case 'm': space().m_tree_is_old = true; continue;
+            case 's': if (step.a) settle_camera_shapes(); else level->m_space.sort(); continue;
+            case 'u': use_camera_shape(StringId(reinterpret_cast<const char*>(bytes(step.a).data()))); continue;
+            case 'w': level->use_walls(StringId(reinterpret_cast<const char*>(bytes(step.a).data()))); continue;
+            case 'k': {                                           // the name that was kept, if step.b
+                const std::vector<uint8_t> name = bytes(step.a);
+                Blackboard board;
+                if (step.b) board.set(kSection, StringId("ActiveScenarioCollider"), String(reinterpret_cast<const char*>(name.data())));
+                level->use_kept_walls(board, kSection);
+                continue;
+            }
+            case 'b': said.clear(), c->find_bounds(), say_collider(*c), say_shape(c->m_shape.get()); break;
+            case 'd': {                                           // a copy
+                said.clear();
+                say_shape(c->m_shape ? c->m_shape->copy().get() : nullptr);
+                break;
+            }
+            case '?':
+                said.clear();
+                say_space(level->m_space), say_space(level->m_camera_space);
+                said += std::string("in use ") + (level->m_walls_in_use ? level->m_walls_in_use->m_name.c_str() : "none") + "\n";
+                for (const Collider* each : all) say_collider(*each);
+                break;
+            default: return 1;
+        }
+        const uint32_t size = static_cast<uint32_t>(said.size());
+        std::fwrite(&size, 4, 1, stdout);
+        std::fwrite(said.data(), 1, size, stdout);
+        std::fflush(stdout);
+    }
+}

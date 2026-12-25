@@ -48,7 +48,6 @@ camera's shapes of each one's setup are put to use, unless its byte says to wait
 ## Not ported yet
 
 - Reading `.bmsem` (0x164B60): the reader takes the names it needs as an argument.
-- The scenario's camera shapes (0x179BBC, 0x1D2248): they do nothing in ours.
 - The blackboard's section for a scenario (0x1ED424, 0x1BB780): `start` is told it.
 - Entering a sub-area, its packs, and what leaving a level turns off (0x1619AC, whose last part, emptying the lists, is in `read`). The manager's members for these are left out.
 - Nothing calls the reader yet: that comes with the loading of a scenario.

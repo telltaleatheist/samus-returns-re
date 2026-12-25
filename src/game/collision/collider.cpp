@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <utility>
 
+#include "game/collision/space.h"
 #include "game/data/file_reader.h"
 
 namespace msr::game {
@@ -19,7 +20,7 @@ constexpr std::pair<std::string_view, uint16_t> kLayers[] = {
 };
 
 // @ 0x001926BC
-ColliderRow read_row(data::FileReader& file, bool m8C) {
+ColliderRow read_row(data::FileReader& file, bool in_tree) {
     ColliderRow row;
     row.m_name = StringId(file.text());
     row.m_kind = StringId(file.text());
@@ -28,7 +29,7 @@ ColliderRow read_row(data::FileReader& file, bool m8C) {
     row.m_collider = std::make_unique<Collider>();
     Collider& collider = *row.m_collider;
     collider.m_name = row.m_name;
-    collider.m8C = m8C;
+    collider.m_in_tree = in_tree;
     collider.m_layers = row.m_layers;
     collider.m8A = file.flag();
     collider.m_shape = read_shape(file);
@@ -48,7 +49,26 @@ uint16_t layers_of(std::string_view names) {
     return layers;
 }
 
-bool read_colliders(data::Bytes bytes, bool m8C, std::vector<ColliderRow>& rows) {
+void Collider::set_layers(uint16_t layers) {
+    if (m_layers == layers) return;
+    const uint16_t before = m_layers;
+    m_layers = layers;
+    if (m_space) m_space->change_layers(*this, before, layers);
+}
+
+void Collider::find_bounds() {
+    m_bounds_are_old = false;
+    if (!m_shape) {
+        const Vector2 at{m_place.rows[0][3], m_place.rows[1][3]};
+        m_bounds = {at, at};
+        return;
+    }
+    const Bounds3 box = m_shape->box(product(m_place, m_shape->m_place));
+    const Bounds2 now{{box.least.x, box.least.y}, {box.most.x, box.most.y}};
+    m_bounds = m_bounds_grow ? around(m_bounds, now) : now;
+}
+
+bool read_colliders(data::Bytes bytes, bool in_tree, std::vector<ColliderRow>& rows) {
     rows.clear();
     data::FileReader file(bytes);
     file.skip(kHead);
@@ -56,7 +76,7 @@ bool read_colliders(data::Bytes bytes, bool m8C, std::vector<ColliderRow>& rows)
     for (uint32_t i = 0; i < layers && file.good(); ++i) {
         file.text();                                             // the layer's name, for the editor
         const uint32_t count = file.take<uint32_t>();
-        for (uint32_t j = 0; j < count && file.good(); ++j) rows.push_back(read_row(file, m8C));
+        for (uint32_t j = 0; j < count && file.good(); ++j) rows.push_back(read_row(file, in_tree));
     }
     if (!file.good()) rows.clear();                              // FIX (A): the original goes on with what the memory held
     return file.good();

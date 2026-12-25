@@ -196,12 +196,6 @@ Matrix matrix_of(const Turn& t) {
              {0, 0, 0, 1}}};
 }
 
-// @ 0x001ECA0C
-Vector3 scale_of(const Matrix& m) {
-    const auto column = [&](int i) { return std::sqrt(m.rows[0][i] * m.rows[0][i] + m.rows[1][i] * m.rows[1][i] + m.rows[2][i] * m.rows[2][i]); };
-    return {column(0), column(1), column(2)};
-}
-
 // @ 0x005228A8
 Vector3 along(const Vector3& a, const Vector3& b, float share) {
     if (std::bit_cast<int32_t>(share) >= 0x3F800000) return b;
@@ -210,6 +204,12 @@ Vector3 along(const Vector3& a, const Vector3& b, float share) {
 }
 
 }  // namespace
+
+// @ 0x001ECA0C
+Vector3 scale_of(const Matrix& m) {
+    const auto column = [&](int i) { return std::sqrt(m.rows[0][i] * m.rows[0][i] + m.rows[1][i] * m.rows[1][i] + m.rows[2][i] * m.rows[2][i]); };
+    return {column(0), column(1), column(2)};
+}
 
 Matrix between(const Matrix& a, const Matrix& b, float share) {
     const auto place_of = [](const Matrix& m) { return Vector3{m.rows[0][3], m.rows[1][3], m.rows[2][3]}; };

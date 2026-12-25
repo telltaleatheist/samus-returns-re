@@ -2199,12 +2199,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001572E4	60				world	weak	related code 0.60, strength 0.9: callers			
 00157320	80	8			world	weak	related code 0.75, strength 1.5: callers			
 00157370	76				unknown	none	no evidence			
-001573BC	1364	16			collision	high	read: reads a level's collision			
+001573BC	1364	16			collision	high	read: reads a level's collision	src/game/world/level_shapes.cpp	collision_spaces	
 00157910	48				world	high	read: reads a level's actors			
 00157940	48				world	likely	related code 0.91, strength 3.5: callers, neighbors, callees			
 00157970	68	8			world	weak	related code 0.83, strength 2.5: callers, neighbors			
 001579B4	716	12			world	weak	related code 0.70, strength 2.3: callers, neighbors			
-00157C80	1360	16			collision	high	read: reads a level's camera regions			
+00157C80	1360	16			collision	high	read: reads a level's camera regions	src/game/world/level_shapes.cpp	collision_spaces	
 001581D0	100				unknown	none	no evidence			
 00158234	740	4			world	weak	related code 0.62, strength 1.3: callers, neighbors			
 00158518	228	4			world	weak	related code 0.80, strength 2.4: callees, callers, neighbors			
@@ -2641,15 +2641,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00178968	132				world	weak	related code 0.80, strength 2.1: neighbors, callers			
 001789EC	572	4			world	likely	related code 1.00, strength 2.4: callers, neighbors			
 00178C28	564	4			world	likely	related code 1.00, strength 2.6: callers, neighbors			
-00178E5C	368	88			world	likely	related code 1.00, strength 2.8: callers, neighbors			
-00178FCC	1372	20		934	world	high	file 934: reads its variable 007608B4			
+00178E5C	368	88			world	likely	related code 1.00, strength 2.8: callers, neighbors	src/game/world/level_shapes.cpp	collision_spaces	
+00178FCC	1372	20		934	world	high	file 934: reads its variable 007608B4	src/game/world/level_shapes.cpp	collision_spaces	
 00179528	124	24		934	world	high	file 934: between 00178FCC and 00179D28			
 001795A4	784	16		934	world	high	file 934: between 00178FCC and 00179D28			
 001798B4	776	16		934	world	high	file 934: between 00178FCC and 00179D28			
-00179BBC	128			934	world	high	file 934: between 00178FCC and 00179D28			
+00179BBC	128			934	world	high	file 934: between 00178FCC and 00179D28	src/game/world/level_shapes.cpp	collision_spaces	
 00179C3C	64	4		934	world	high	file 934: between 00178FCC and 00179D28			
 00179C7C	172	4		934	world	high	file 934: between 00178FCC and 00179D28			
-00179D28	328	16		934	world	high	file 934: reads its variable 007608B4			
+00179D28	328	16		934	world	high	file 934: reads its variable 007608B4	src/game/world/level_shapes.cpp	collision_spaces	
 00179E70	44				world	likely	related code 1.00, strength 2.5: callers, neighbors			
 00179E9C	160	12			world	weak	related code 0.78, strength 3.4: neighbors, callers			
 00179F3C	996	176			world	likely	related code 1.00, strength 2.0: callers, neighbors			
@@ -2958,13 +2958,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00191BEC	208	16			unknown	none	no evidence			
 00191CBC	1700	16			unknown	none	no evidence			
 00192360	148	4			unknown	none	no evidence			
-001923F4	308	4			world	likely	related code 0.90, strength 3.3: callers, neighbors			
+001923F4	308	4			world	likely	related code 0.90, strength 3.3: callers, neighbors	src/game/collision/space.cpp	collision_spaces	
 00192528	180	4			world	likely	related code 0.86, strength 2.6: callers, neighbors			
 001925DC	224				world	weak	related code 0.69, strength 2.8: neighbors, callers			
 001926BC	796	24			unknown	none	no evidence	src/game/collision/collider.cpp	colliders colliders_real	
 001929D8	572	84			world	likely	called only by 001668C8 and what it calls			
-00192C14	44				world	weak	related code 0.83, strength 2.5: callers, neighbors			
-00192C40	156				unknown	none	no evidence			
+00192C14	44				world	weak	related code 0.83, strength 2.5: callers, neighbors	src/game/collision/space.cpp	collision_spaces	
+00192C40	156				unknown	none	no evidence	src/game/collision/space.cpp	collision_spaces	
 00192CDC	92	4		833	collision	high	file 833: reads its variable 00757338			
 00192D38	12	4	returns constant	833	collision	high	file 833: reads its variable 007985EC			
 00192D44	16	4			graphics-engine	weak	related code 0.75, strength 2.9: callers, shared data, neighbors			
@@ -3487,7 +3487,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B3A24	648	4			world	weak	related code 0.75, strength 1.5: callers			
 001B3CAC	624	84			collision	weak	related code 0.72, strength 1.2: neighbors, callees	src/game/collision/shape.cpp	colliders colliders_real	
 001B3F1C	1464	292			collision	high	read: the names of the collision layers	src/game/collision/collider.cpp	colliders colliders_real	
-001B44D4	480				unknown	none	no evidence			
+001B44D4	480				unknown	none	no evidence	src/game/collision/space.cpp	collision_spaces	
 001B46B4	172	4			unknown	none	no evidence	src/game/graphics/program_choice.cpp	texture_move_rows_001B46B4	
 001B4760	180	12		84	graphics-engine	high	file 84: reads its variable 00777628	src/game/graphics/draw_state.cpp	set_depth_range_001B4760	
 001B4814	4				graphics-engine	weak	related code 0.73, strength 1.2: neighbors			
@@ -3909,7 +3909,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D1644	244	4			collision	weak	related code 0.69, strength 1.0: callers			
 001D1738	24	4			unknown	none	no evidence			
 001D1750	16				collision	weak	related code 0.69, strength 1.0: callers			
-001D1760	648	8			unknown	none	no evidence			
+001D1760	648	8			unknown	none	no evidence	src/game/collision/boxes.cpp	collision_spaces	
 001D19E8	88	12			unknown	none	no evidence	src/game/collision/shape.h	colliders colliders_real	
 001D1A40	64	12			unknown	none	no evidence	src/game/collision/shape.h	colliders colliders_real	
 001D1A80	80	8			unknown	none	no evidence			
@@ -3919,14 +3919,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D1B74	32	4			unknown	none	no evidence	src/game/collision/shape.h	colliders colliders_real	
 001D1B94	716				unknown	none	no evidence			
 001D1E60	96	4			collision	weak	related code 0.68, strength 1.4: callers	src/game/collision/shape.h	colliders colliders_real	
-001D1EC0	56				unknown	none	no evidence			001D1EF8
+001D1EC0	56				unknown	none	no evidence	src/game/collision/space.cpp	collision_spaces	001D1EF8
 001D1EF8	624				world	weak	related code 1.00, strength 1.5: callers			
 001D2168	220				unknown	none	no evidence			
 001D2244	4				world	weak	related code 0.90, strength 1.8: callers			001D2248
-001D2248	836				unknown	none	no evidence			
-001D258C	412				unknown	none	no evidence			
+001D2248	836				unknown	none	no evidence	src/game/collision/space.cpp	collision_spaces	
+001D258C	412				unknown	none	no evidence	src/game/collision/space.cpp	collision_spaces	
 001D2728	8				world	weak	related code 0.67, strength 1.7: callers			
-001D2730	108				collision	weak	related code 0.72, strength 3.0: callers, neighbors			
+001D2730	108				collision	weak	related code 0.72, strength 3.0: callers, neighbors	src/game/collision/collider.cpp	collision_spaces	
 001D279C	260	20		833	collision	high	class 007985EC: constructor	src/game/collision/collider.h	colliders colliders_real	
 001D28A0	68				unknown	none	no evidence	src/game/reflection/class.cpp		
 001D28E4	504	48		1008	graphics-engine	high	file 1008: reads its variable 007C1EE8	src/game/graphics/vertex_format.cpp	set_vertex_format_001B49C4	
@@ -4228,9 +4228,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E4C84	80				unknown	none	no evidence	src/game/base/memory_stream.cpp	stream_fill_001E4C84	
 001E4CD4	16				unknown	none	no evidence	src/game/base/memory_stream.cpp	set_text_001F7B8C	
 001E4CE4	76				unknown	none	no evidence			
-001E4D30	44				unknown	none	no evidence			
+001E4D30	44				unknown	none	no evidence	src/game/collision/boxes.cpp	collision_spaces	
 001E4D5C	44	8			unknown	none	no evidence	src/game/collision/shape.h	colliders colliders_real	
-001E4D88	1076	16			unknown	none	no evidence			
+001E4D88	1076	16			unknown	none	no evidence	src/game/collision/boxes.cpp	collision_spaces	
 001E51BC	56				unknown	none	no evidence			
 001E51F4	136				unknown	none	no evidence			
 001E527C	84	4			samus	weak	related code 0.67, strength 2.8: callers			
@@ -4365,7 +4365,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001ECBA0	84				unknown	none	no evidence			
 001ECBF4	80	4			unknown	none	no evidence			
 001ECC44	588	24			unknown	none	no evidence			
-001ECE90	408				unknown	none	no evidence			
+001ECE90	408				unknown	none	no evidence	src/game/collision/collider.cpp	collision_spaces	
 001ED028	44	4		833	collision	high	file 833: reads its variable 00757338			
 001ED054	64				collision	likely	related code 0.92, strength 2.4: callers, neighbors			
 001ED094	100				unknown	none	no evidence	src/game/graphics/animation.cpp find	animations animations_real	
@@ -4510,10 +4510,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001F6C24	388				unknown	none	no evidence			
 001F6DA8	236	4			collision	weak	related code 0.69, strength 1.0: neighbors			
 001F6E94	428				collision	likely	related code 0.91, strength 2.1: callers			
-001F7040	132				collision	weak	related code 0.69, strength 1.0: neighbors			
-001F70C4	28				unknown	none	no evidence			
-001F70E0	232	4			unknown	none	no evidence			
-001F71C8	272	4			unknown	none	no evidence			
+001F7040	132				collision	weak	related code 0.69, strength 1.0: neighbors	src/game/collision/boxes.cpp	collision_spaces	
+001F70C4	28				unknown	none	no evidence	src/game/collision/boxes.cpp	collision_spaces	
+001F70E0	232	4			unknown	none	no evidence	src/game/collision/boxes.cpp	collision_spaces	
+001F71C8	272	4			unknown	none	no evidence	src/game/collision/boxes.cpp	collision_spaces	
 001F72D8	140	12			collision	weak	related code 0.79, strength 3.8: callers, shared data, neighbors			
 001F7364	16	4			unknown	none	no evidence			
 001F7374	36	4			graphics-engine	weak	related code 0.82, strength 1.3: callers, shared data			
@@ -4614,8 +4614,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001FEE64	128				unknown	none	no evidence			
 001FEEE4	4				graphics-engine	weak	related code 0.86, strength 1.5: callers			
 001FEEE8	4				unknown	none	no evidence			
-001FEEEC	544				unknown	none	no evidence			
-001FF10C	1052	4			sdk	weak	related code 0.69, strength 1.0: neighbors			
+001FEEEC	544				unknown	none	no evidence	src/game/collision/boxes.cpp	collision_spaces	
+001FF10C	1052	4			sdk	weak	related code 0.69, strength 1.0: neighbors	src/game/collision/boxes.cpp	collision_spaces	
 001FF528	252				sdk	high	same code as A Link Between Worlds 00691F88			
 001FF624	44	4			sdk	likely	related code 1.00, strength 3.5: neighbors, callers			
 001FF650	240	4			sdk	high	same code as A Link Between Worlds 0011629C			
@@ -4687,7 +4687,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00207D44	2048	4			collision	likely	called only by 001FBB34 and what it calls			
 00208544	964	20			collision	likely	called only by 001FBB34 and what it calls			
 00208908	1160	8			collision	likely	called only by 001FBB34 and what it calls			
-00208D90	100				collision	likely	related code 0.89, strength 3.1: callers, neighbors			
+00208D90	100				collision	likely	related code 0.89, strength 3.1: callers, neighbors	src/game/collision/shape.cpp	shape_boxes	
 00208DF4	264				unknown	none	no evidence			
 00208EFC	188				collision	likely	called only by 001FBB34 and what it calls			
 00208FB8	2244	16			collision	likely	called only by 001FBB34 and what it calls			
@@ -4707,9 +4707,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0020A3AC	228	4			gui	likely	related code 1.00, strength 2.1: callers			
 0020A490	164	4			gui	likely	related code 0.93, strength 2.5: callers, neighbors	src/game/menus/placement.cpp	placement_box_001FB71C	
 0020A534	128				unknown	none	no evidence			
-0020A5B4	316	20			unknown	none	no evidence			
-0020A6F0	104				unknown	none	no evidence			
-0020A758	40	4			unknown	none	no evidence			
+0020A5B4	316	20			unknown	none	no evidence	src/game/math/angles.cpp	shape_boxes	
+0020A6F0	104				unknown	none	no evidence	src/game/collision/boxes.cpp	collision_spaces	
+0020A758	40	4			unknown	none	no evidence	src/game/collision/boxes.cpp	collision_spaces	
 0020A780	28				collision	likely	related code 0.88, strength 3.5: callers, neighbors			
 0020A79C	240	8		1096	collision	likely	called only by 001FBB34 and what it calls			
 0020A88C	716	8			collision	likely	called only by 001FBB34 and what it calls			
@@ -4732,7 +4732,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0020C634	368	4			unknown	none	no evidence			
 0020C7A4	112				world	weak	related code 0.63, strength 1.1: callers			
 0020C814	76				collision	weak	related code 0.82, strength 2.9: callers	src/game/base/list.h		
-0020C860	524				sdk	weak	related code 0.69, strength 1.0: neighbors			
+0020C860	524				sdk	weak	related code 0.69, strength 1.0: neighbors	src/game/collision/boxes.cpp	collision_spaces	
 0020CA6C	120				sdk	high	same code as A Link Between Worlds 00114D80			
 0020CAE4	4				sdk	weak	related code 1.00, strength 1.5: neighbors			
 0020CAE8	16				sdk	weak	related code 1.00, strength 1.5: neighbors			
@@ -4754,7 +4754,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0020D8E4	132	4			lua	likely	related code 0.89, strength 4.2: callers, neighbors	src/game/script/arguments.cpp	script_calls	
 0020D968	132	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lauxlib.c	lua_scripts lua_suite	
 0020D9EC	288	12			lua	weak	related code 0.75, strength 3.8: callers, neighbors	src/game/script/arguments.cpp	script_calls	
-0020DB0C	72	12			unknown	none	no evidence			
+0020DB0C	72	12			unknown	none	no evidence	src/game/collision/shape.cpp	shape_boxes	
 0020DB54	880	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltable.c	lua_scripts lua_suite	
 0020DEC4	1120	36			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltable.c	lua_scripts lua_suite	
 0020E324	84	8			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lundump.c	lua_scripts lua_shipped lua_suite	
@@ -4824,7 +4824,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00213924	36				unknown	none	no evidence			
 00213948	56				collision	likely	related code 0.92, strength 3.0: callers, neighbors			
 00213980	104				collision	likely	called only by 001FBB34 and what it calls			
-002139E8	372	8			collision	likely	related code 0.95, strength 2.9: callers, neighbors			
+002139E8	372	8			collision	likely	related code 0.95, strength 2.9: callers, neighbors	src/game/collision/shape.cpp	shape_boxes	
 00213B5C	40	4			collision	likely	related code 0.91, strength 2.7: callers, neighbors			
 00213B84	132				collision	likely	related code 0.92, strength 2.0: callers, neighbors			
 00213C08	72	4			unknown	none	no evidence			
@@ -16891,24 +16891,24 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00541F44	160				unknown	none	no evidence			
 00541FE4	56				samus	weak	related code 0.79, strength 3.2: callers			
 0054201C	240	16			unknown	none	no evidence	src/game/collision/shape.cpp	colliders colliders_real	
-0054210C	28				unknown	none	no evidence			
+0054210C	28				unknown	none	no evidence	src/game/collision/shape.cpp	shape_boxes	
 00542128	16				unknown	none	no evidence			
 00542138	580	4			unknown	none	no evidence			
 0054237C	140	16			unknown	none	no evidence	src/game/collision/shape.cpp	colliders colliders_real	
-00542408	148	4			unknown	none	no evidence			
+00542408	148	4			unknown	none	no evidence	src/game/collision/shape.cpp	shape_boxes	
 0054249C	16				unknown	none	no evidence			
 005424AC	452	4			unknown	none	no evidence			
 00542670	104	8			unknown	none	no evidence	src/game/collision/shape.cpp	colliders colliders_real	
-005426D8	16				unknown	none	no evidence			
+005426D8	16				unknown	none	no evidence	src/game/collision/shape.cpp	shape_boxes	
 005426E8	16				unknown	none	no evidence			
 005426F8	4				unknown	none	no evidence			
 005426FC	132	12			unknown	none	no evidence	src/game/collision/shape.cpp	colliders colliders_real	
-00542780	28				unknown	none	no evidence			
+00542780	28				unknown	none	no evidence	src/game/collision/shape.cpp	shape_boxes	
 0054279C	92	8			samus	weak	related code 1.00, strength 1.5: callers			
 005427F8	16				unknown	none	no evidence			
 00542808	4				samus	weak	related code 1.00, strength 1.5: callers			
 0054280C	156	12			unknown	none	no evidence	src/game/collision/shape.cpp	colliders colliders_real	
-005428A8	4				unknown	none	no evidence			
+005428A8	4				unknown	none	no evidence	src/game/collision/shape.cpp	shape_boxes	
 005428AC	16				unknown	none	no evidence			
 005428BC	656	76			unknown	none	no evidence	src/game/collision/shape.cpp	colliders colliders_real	
 00542B4C	136				unknown	none	no evidence			
@@ -16931,14 +16931,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00544F7C	72	4			bosses	weak	related code 0.90, strength 1.8: callers			
 00544FC4	92	4			unknown	none	no evidence	src/game/collision/shape.cpp	colliders colliders_real	
 00545020	1620	32			unknown	none	no evidence	src/game/collision/shape.cpp	colliders colliders_real	
-00545674	4				unknown	none	no evidence			
+00545674	4				unknown	none	no evidence	src/game/collision/shape.cpp	shape_boxes	
 00545678	16				unknown	none	no evidence			
 00545688	184	4			collision	weak	related code 0.77, strength 0.9: callers			
 00545740	268	8			unknown	none	no evidence			
 0054584C	48				world	weak	related code 1.00, strength 1.7: callers, neighbors			
 0054587C	608	8			unknown	none	no evidence			
 00545ADC	144	8			unknown	none	no evidence	src/game/collision/shape.cpp	colliders colliders_real	
-00545B6C	36	4			unknown	none	no evidence			
+00545B6C	36	4			unknown	none	no evidence	src/game/collision/shape.cpp	shape_boxes	
 00545B90	16	4			world	weak	related code 1.00, strength 1.0: neighbors			
 00545BA0	104	4	create	837	world	high	class 007987B8: create			
 00545C08	4		fields	837	world	high	class 007987B8: fields			
@@ -19997,9 +19997,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005CDD0C	36				collision	likely	called only by 0053C2AC and what it calls			
 005CDD30	88				collision	weak	related code 0.82, strength 2.0: neighbors			
 005CDD88	564				collision	likely	called only by 0053C2AC and what it calls			
-005CDFBC	400	8			collision	weak	related code 0.69, strength 1.0: neighbors			
+005CDFBC	400	8			collision	weak	related code 0.69, strength 1.0: neighbors	src/game/collision/shape.cpp	shape_boxes	
 005CE14C	56				unknown	none	no evidence			
-005CE184	164	8			collision	weak	related code 0.62, strength 0.7: neighbors, callees			
+005CE184	164	8			collision	weak	related code 0.62, strength 0.7: neighbors, callees	src/game/collision/shape.cpp	shape_boxes	
 005CE228	20				graphics-engine	weak	related code 0.75, strength 1.5: callers			
 005CE23C	220	8			unknown	none	no evidence			
 005CE318	140				collision	weak	related code 0.60, strength 1.4: callers, neighbors			
@@ -20042,23 +20042,23 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005DB92C	264				collision	weak	related code 0.74, strength 1.2: neighbors			
 005DBA34	12	4	returns constant	103	collision	high	class 00779A18: vtable			
 005DBA40	8				collision	weak	related code 1.00, strength 1.0: neighbors	src/game/collision/shape.h		
-005DBA48	200	4			unknown	none	no evidence			
-005DBB10	208	16			unknown	none	no evidence			
+005DBA48	200	4			unknown	none	no evidence	src/game/collision/shape.cpp	shape_boxes	
+005DBB10	208	16			unknown	none	no evidence	src/game/collision/shape.cpp	shape_boxes	
 005DBBE0	8				unknown	none	no evidence	src/game/collision/shape.h		
-005DBBE8	72				unknown	none	no evidence			
-005DBC30	128	16			unknown	none	no evidence			
+005DBBE8	72				unknown	none	no evidence	src/game/collision/shape.cpp	shape_boxes	
+005DBC30	128	16			unknown	none	no evidence	src/game/collision/shape.cpp	shape_boxes	
 005DBCB0	8				unknown	none	no evidence	src/game/collision/shape.h		
-005DBCB8	96	8			unknown	none	no evidence			
-005DBD18	108	12			unknown	none	no evidence			
+005DBCB8	96	8			unknown	none	no evidence	src/game/collision/shape.cpp	shape_boxes	
+005DBD18	108	12			unknown	none	no evidence	src/game/collision/shape.cpp	shape_boxes	
 005DBD84	8				unknown	none	no evidence	src/game/collision/shape.h		
-005DBD8C	76				unknown	none	no evidence			
-005DBDD8	120	12			unknown	none	no evidence			
+005DBD8C	76				unknown	none	no evidence	src/game/collision/shape.cpp	shape_boxes	
+005DBDD8	120	12			unknown	none	no evidence	src/game/collision/shape.cpp	shape_boxes	
 005DBE50	8				unknown	none	no evidence	src/game/collision/shape.h		
-005DBE58	132				unknown	none	no evidence			
-005DBEDC	104	12			unknown	none	no evidence			
+005DBE58	132				unknown	none	no evidence	src/game/collision/shape.cpp	shape_boxes	
+005DBEDC	104	12			unknown	none	no evidence	src/game/collision/shape.cpp	shape_boxes	
 005DBF44	8				unknown	none	no evidence	src/game/collision/shape.h		
 005DBF4C	324	12			unknown	none	no evidence			
-005DC090	136	8			collision	weak	related code 1.00, strength 1.0: neighbors			
+005DC090	136	8			collision	weak	related code 1.00, strength 1.0: neighbors	src/game/collision/shape.cpp	shape_boxes	
 005DC118	12	4	returns constant	835	collision	high	class 007986D8: vtable			
 005DC124	300	4			collision	weak	related code 0.69, strength 1.0: neighbors			
 005DC250	360	8			unknown	none	no evidence			
@@ -20077,8 +20077,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005DDB60	8				unknown	none	no evidence	src/game/collision/shape.h		
 005DDB68	724	8			unknown	none	no evidence			
 005DDE3C	808	16			unknown	none	no evidence			
-005DE164	120	4			unknown	none	no evidence			
-005DE1DC	8				collision	weak	related code 1.00, strength 1.0: neighbors			
+005DE164	120	4			unknown	none	no evidence	src/game/collision/shape.cpp	shape_boxes	
+005DE1DC	8				collision	weak	related code 1.00, strength 1.0: neighbors	src/game/collision/shape.cpp	shape_boxes	
 005DE1E4	52				collision	likely	related code 0.93, strength 2.1: callers			
 005DE218	396	16			unknown	none	no evidence			
 005DE3A4	40				enemies	weak	related code 0.71, strength 1.8: callers			

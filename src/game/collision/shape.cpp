@@ -1,5 +1,6 @@
 #include "game/collision/shape.h"
 
+#include <cmath>
 #include <string_view>
 
 #include "crt/arm_float.h"
@@ -20,6 +21,21 @@ float times(float value, float by) { return crt::canonical(value * by); }
 Bounds2 bounds(data::FileReader& file) {
     const Vector2 least = pair(file);
     return {least, pair(file)};
+}
+
+float plus(float a, float b) { return crt::canonical(a + b); }
+float minus(float a, float b) { return crt::canonical(a - b); }
+
+// Where the place puts the point, without its turn and scale.
+Vector2 moved(const Vector2& point, const Matrix& place) { return {plus(point.x, place.rows[0][3]), plus(point.y, place.rows[1][3])}; }
+Bounds3 flat(const Bounds2& b, float z) { return {{b.least.x, b.least.y, z}, {b.most.x, b.most.y, z}}; }
+
+// The angle, less whole turns: from about -3.14 to 3.14. @ 0x0020DB0C
+float within_a_turn(float angle) {
+    constexpr float kRound = 0x1.921fb6p2f;
+    const float turns = std::floor(times(angle, 0x1.45f306p-3f));
+    angle = minus(angle, times(turns, kRound));
+    return angle > 0x1.921fb6p1f ? minus(angle, kRound) : angle;
 }
 
 }  // namespace
@@ -100,9 +116,74 @@ void PolygonsShape::read_polygons(data::FileReader& file) {
 void PolygonsShape::read_nodes(data::FileReader& file) {
     const uint32_t count = file.take<uint32_t>();
     for (uint32_t i = 0; i < count && file.good(); ++i) {
-        const int32_t m10 = file.take<int32_t>();
-        m_nodes.append({bounds(file), m10});
+        const uint32_t next = file.take<uint32_t>();
+        m_nodes.append({bounds(file), next});
     }
+}
+
+Bounds3 SegmentShape::box(const Matrix& place) {
+    const Vector2 from = moved(m_from, place), to = moved(m_to, place);
+    return flat({{lesser(from.x, to.x), lesser(from.y, to.y)}, {greater(from.x, to.x), greater(from.y, to.y)}}, place.rows[2][3]);
+}
+
+Bounds3 CircleShape::box(const Matrix& place) {
+    const Vector2 middle = moved(m_middle, place);
+    const float half = times(times(m_radius, 2.0f), 0.5f);
+    return flat({{minus(middle.x, half), minus(middle.y, half)}, {plus(middle.x, half), plus(middle.y, half)}}, place.rows[2][3]);
+}
+void CircleShape::scale(float by) { m_radius = times(m_radius, by); }
+
+Bounds3 BoxShape::box(const Matrix& place) { return flat({moved(m_least, place), moved(m_most, place)}, place.rows[2][3]); }
+void BoxShape::scale(float by) {
+    const Vector2 middle{times(plus(m_least.x, m_most.x), 0.5f), times(plus(m_least.y, m_most.y), 0.5f)};
+    const auto scaled = [&](const Vector2& p) {
+        return Vector2{plus(times(minus(p.x, middle.x), by), middle.x), plus(times(minus(p.y, middle.y), by), middle.y)};
+    };
+    m_least = scaled(m_least);
+    m_most = scaled(m_most);
+}
+
+Bounds3 CapsuleShape::box(const Matrix& place) {
+    const Vector2 middle = moved(m_middle, place);
+    const float high = plus(m_half_length, m_radius);
+    return flat({{minus(middle.x, m_radius), minus(middle.y, high)}, {plus(middle.x, m_radius), plus(middle.y, high)}}, place.rows[2][3]);
+}
+void CapsuleShape::scale(float by) {
+    m_radius = times(m_radius, by);
+    m_half_length = times(m_half_length, by);
+}
+
+Bounds3 TurnedBoxShape::box(const Matrix& place) {
+    const Vector2 middle = moved(m_middle, place);
+    const float angle = plus(within_a_turn(plus(0.0f, angles_of(place).z)), m_angle);   // 0x00208D90
+    const float cosine = crt::f32_cos(angle), sine = crt::f32_sin(angle);
+    const Vector2 across{times(times(cosine, 0.5f), m_size.x), times(times(sine, 0.5f), m_size.x)};
+    const Vector2 up{times(times(-sine, 0.5f), m_size.y), times(times(cosine, 0.5f), m_size.y)};
+    Bounds2 bounds;                                               // 0x005CE184, with the corners of 0x002139E8
+    bounds = around(bounds, Vector2{minus(minus(middle.x, across.x), up.x), minus(minus(middle.y, across.y), up.y)});
+    bounds = around(bounds, Vector2{minus(plus(middle.x, across.x), up.x), minus(plus(middle.y, across.y), up.y)});
+    bounds = around(bounds, Vector2{plus(plus(middle.x, across.x), up.x), plus(plus(middle.y, across.y), up.y)});
+    bounds = around(bounds, Vector2{plus(minus(middle.x, across.x), up.x), plus(minus(middle.y, across.y), up.y)});
+    return flat(bounds, place.rows[2][3]);
+}
+void TurnedBoxShape::scale(float by) { m_size = {times(m_size.x, by), times(m_size.y, by)}; }
+
+Bounds3 PolygonsShape::box(const Matrix& place) {
+    if (m_bounds_are_old) find_bounds();
+    return flat({moved(m_bounds.least, place), moved(m_bounds.most, place)}, plus(0.0f, place.rows[2][3]));
+}
+
+void PolygonsShape::find_bounds() {
+    m_bounds = {};
+    for (Polygon& polygon : m_polygons) {
+        if (polygon.m_bounds_are_old) {
+            polygon.m_bounds = {};
+            for (const Polygon::Corner& corner : polygon.m_corners) polygon.m_bounds = around(polygon.m_bounds, corner.at);
+            polygon.m_bounds_are_old = false;
+        }
+        m_bounds = around(m_bounds, polygon.m_bounds);
+    }
+    m_bounds_are_old = false;
 }
 
 std::unique_ptr<Shape> read_shape(data::FileReader& file) {

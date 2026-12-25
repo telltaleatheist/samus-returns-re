@@ -19,6 +19,9 @@ Matrix look_at(const Vector3& eye, const Vector3& target, const Vector3& up);   
 Matrix place_and_scale(const Vector3& place, const Vector3& scale);   // 0x001E49E4 without a turn
 Matrix turn_by(const Vector3& angles);   // @ 0x0020FB4C, 0x001F6944, in radians
 Matrix place_turn_and_scale(const Vector3& place, const Vector3& angles, const Vector3& scale);   // @ 0x001E49E4, in radians
+Vector3 scale_of(const Matrix& m);   // the length of each column
+// The turns about x, y and z, in radians, that `turn_by` would make it from. Any scale is taken out first. @ 0x0020A5B4
+Vector3 angles_of(const Matrix& m);
 // Place and scale in a straight line, the turn by the shorter way round. Share 0: `a`, 1: `b`. The scale isn't taken out before
 // the turn is found, so what is stretched turns a little otherwise, at both ends too. @ 0x00521CB0
 Matrix between(const Matrix& a, const Matrix& b, float share);

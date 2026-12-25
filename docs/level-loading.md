@@ -49,7 +49,7 @@ the classes named. Branches that the title never takes are in the sizes unless a
 | 3 | | the sub-area manager, 0x1C8 bytes at `*0x76F240` | 0x1A71A8 | in row 9 | yes |
 | 4 | `.lua` and `_auto.lua` | the level's scripts; then `Scenario.SetCurrentScenario` | 0x134F7C | 0: ported | yes, both |
 | 5 | `.bmsel` | two lists of names | 0x166510 | 0.8 | no |
-| 6 | `.bmscd` | the walls, floors and other shapes (+0x4E0). INGAME and MAINMENU only | 0x1573BC | 2.7 with row 7: the file is read ([collision.md](collision.md)), what the scenario does with it is not | yes |
+| 6 | `.bmscd` | the walls, floors and other shapes (+0x4E0). INGAME and MAINMENU only | 0x1573BC | written, with row 7 ([collision.md](collision.md)) | yes |
 | 7 | `.bmscc` | the shapes that the camera keeps to, the same format (+0x4FC). INGAME and MAINMENU only | 0x157C80 | | yes |
 | 8 | `.bmsev`, `.bmses`, `.bmsem` | the surroundings: how each place looks, its sounds, its music | 0x14B4CC: 0x1644F4, 0x1657E0, 0x164B60 | 9.4 | the first two. `.bmsev` is ported (docs/graphics.md) |
 | 9 | `.bmssa` | the sub-areas: their setups, each with the names of its groups and packs | 0x1465BC, 0x15F054, 0x146058 | 0: ported ([sub-areas.md](sub-areas.md)) | yes |
@@ -204,7 +204,7 @@ What it needs beyond sections 1 to 5:
 | what | where | left, KB | under |
 |---|---|---|---|
 | the scenery: `.bmssd`'s other lists | 0x195EA4 | in o above | MSR-13 |
-| the level's collision and the camera's regions | 0x1573BC, 0x157C80 | 7.9 for the files; testing shapes against each other is MSR-9's | MSR-9 |
+| the level's collision and the camera's regions | 0x1573BC, 0x157C80 | written; testing shapes against each other is left, in [collision.md](collision.md) | MSR-9 |
 | the sub-areas' packs | 0x15FEA4 | 14.1 | MSR-13 |
 | the actors and sounds that no sub-area has; crossing from one sub-area to the next | 0x15E808, 0x161094; 0x145D28 | 29.1 | MSR-13 |
 | the parts nearly every actor there has: script, collision, interpolation, faction, start point | their classes | 40.7 | MSR-13, MSR-9 |
