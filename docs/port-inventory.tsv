@@ -2029,7 +2029,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001501E8	20				gui	weak	related code 0.74, strength 1.2: neighbors			
 001501FC	20				gui	weak	related code 0.65, strength 0.8: neighbors			
 00150210	1376	12			unknown	none	no evidence			
-00150770	528	44			gui	weak	related code 0.74, strength 1.2: neighbors			
+00150770	528	44			gui	weak	related code 0.74, strength 1.2: neighbors	src/game/menus/stage_camera.cpp	make_camera_00150770 pictures_on_stages	
 00150980	1556	76			gui	likely	related code 0.94, strength 6.3: callees, callers, neighbors			
 00150F94	36				gui	weak	related code 0.77, strength 1.5: neighbors, callees			
 00150FB8	76				gui	weak	related code 0.61, strength 0.7: neighbors			
@@ -2121,13 +2121,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00154AC4	48	4			unknown	none	no evidence			
 00154AF4	44	4			unknown	none	no evidence			
 00154B20	44	4			unknown	none	no evidence			
-00154B4C	44	4			unknown	none	no evidence			
+00154B4C	44	4			unknown	none	no evidence	src/game/graphics/picture_object.cpp	pictures_on_stages	
 00154B78	24				unknown	none	no evidence			
 00154B90	132	12			unknown	none	no evidence			
 00154C14	104	8			unknown	none	no evidence			
 00154C7C	52	4			unknown	none	no evidence			
 00154CB0	44	4			unknown	none	no evidence			
-00154CDC	84	8			unknown	none	no evidence			
+00154CDC	84	8			unknown	none	no evidence	src/game/graphics/scene_layers.h	make_camera_00150770	
 00154D30	44	4			unknown	none	no evidence			
 00154D5C	32				unknown	none	no evidence			
 00154D7C	32	4			unknown	none	no evidence			
@@ -2140,13 +2140,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00154E74	164				samus	weak	related code 0.77, strength 0.9: callers			
 00154F18	132				unknown	none	no evidence			
 00154F9C	84				unknown	none	no evidence			
-00154FF0	108				unknown	none	no evidence			
+00154FF0	108				unknown	none	no evidence	src/game/graphics/scene_objects.cpp	pass_object_set_on_00154FF0 pictures_on_stages	
 0015505C	240	20			unknown	none	no evidence	src/game/engine/fades.cpp	fade_rectangle_starts_0015505C	
 0015514C	668	48			unknown	none	no evidence			
 001553E8	108				unknown	none	no evidence			
 00155454	56				unknown	none	no evidence			
-0015548C	76				unknown	none	no evidence			
-001554D8	48				unknown	none	no evidence			
+0015548C	76				unknown	none	no evidence	src/game/graphics/scene_layers.cpp	show_through_0015548C pictures_on_stages	
+001554D8	48				unknown	none	no evidence	src/game/graphics/scene.cpp	put_in_pass_0019B1B4	
 00155508	16				unknown	none	no evidence			
 00155518	76				unknown	none	no evidence			
 00155564	24	4			unknown	none	no evidence			
@@ -2218,7 +2218,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00158E4C	400	12			unknown	none	no evidence			
 00158FDC	16				unknown	none	no evidence			
 00158FEC	16	4			graphics-engine	weak	related code 0.92, strength 1.9: callers, neighbors	src/game/graphics/item_drawer.cpp	flat_pass_0058F2C4	
-00158FFC	52				unknown	none	no evidence			
+00158FFC	52				unknown	none	no evidence	src/game/graphics/scene_layers.cpp	sees_through_00158FFC pictures_on_stages	
 00159030	128				unknown	none	no evidence			
 001590B0	564				engine	weak	related code 0.77, strength 0.9: callers			
 001592E4	16				engine	weak	related code 1.00, strength 1.5: callers			001592F4
@@ -2560,24 +2560,24 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00173560	108				unknown	none	no evidence			
 001735CC	44	4			unknown	none	no evidence			
 001735F8	16				unknown	none	no evidence			
-00173608	348	8			unknown	none	no evidence			
-00173764	68				unknown	none	no evidence			
+00173608	348	8			unknown	none	no evidence	src/game/graphics/scene.cpp	pass_delete_layer_00173608	
+00173764	68				unknown	none	no evidence	src/game/graphics/scene.cpp	pass_set_camera_00173764	
 001737A8	156				unknown	none	no evidence			
 00173844	228				world	weak	related code 0.62, strength 0.9: callers			
 00173928	240				graphics-engine	weak	related code 0.69, strength 1.0: callees			
 00173A18	88	8			unknown	none	no evidence			
 00173A70	84				graphics-engine	weak	related code 0.74, strength 2.1: callers, callees			
-00173AC4	592	48			unknown	none	no evidence			
+00173AC4	592	48			unknown	none	no evidence	src/game/graphics/scene_objects.h	make_camera_00150770	
 00173D14	88	8			unknown	none	no evidence			
 00173D6C	108	8			unknown	none	no evidence			
 00173DD8	88	8			gui	weak	related code 0.77, strength 1.5: vtable			
-00173E30	88	8			gui	weak	related code 0.77, strength 1.5: vtable			
+00173E30	88	8			gui	weak	related code 0.77, strength 1.5: vtable	src/game/graphics/picture_object.cpp	pictures_on_stages	
 00173E88	88	8			unknown	none	no evidence			
 00173EE0	88	8			unknown	none	no evidence			
 00173F38	88	8			unknown	none	no evidence			
 00173F90	48				unknown	none	no evidence			
 00173FC0	48				unknown	none	no evidence			
-00173FF0	48				unknown	none	no evidence			
+00173FF0	48				unknown	none	no evidence	src/game/graphics/scene.cpp	delete_held_0019B120	
 00174020	68				unknown	none	no evidence			
 00174064	96				world	weak	related code 0.69, strength 1.0: callees			
 001740C4	184				unknown	none	no evidence	src/game/graphics/scene.cpp	pass_draws_00154D9C	
@@ -2613,7 +2613,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00175484	136	8			graphics-engine	weak	related code 0.82, strength 2.0: neighbors			
 0017550C	116	16		83	graphics-engine	high	file 83: reads its variable 00777164			
 00175580	36				graphics-engine	weak	related code 0.64, strength 1.0: neighbors			
-001755A4	40				unknown	none	no evidence			
+001755A4	40				unknown	none	no evidence	src/game/graphics/picture_object.cpp	make_picture_object_00449964	
 001755CC	16	4			unknown	none	no evidence			
 001755DC	20	4			unknown	none	no evidence			
 001755F0	4				unknown	none	no evidence			001755F4
@@ -2624,10 +2624,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00175750	128	4			graphics-engine	weak	related code 1.00, strength 1.5: callers	src/game/graphics/item_pools.cpp	small_pool_is_made_001568D8	
 001757D0	472	4			graphics-engine	weak	related code 1.00, strength 1.5: callers			
 001759A8	128	4			graphics-engine	weak	related code 0.90, strength 1.5: callers	src/game/graphics/item_pools.cpp	large_pool_is_made_00156990	
-00175A28	84				unknown	none	no evidence			
+00175A28	84				unknown	none	no evidence	src/game/graphics/scene_layers.cpp	empty_pass_00175A28 pictures_on_stages	
 00175A7C	124	72			unknown	none	no evidence			
 00175AF8	24				world	weak	related code 0.82, strength 1.5: callers			
-00175B10	140				unknown	none	no evidence			
+00175B10	140				unknown	none	no evidence	src/game/graphics/scene_layers.cpp	fill_pass_00175B10 pictures_on_stages	
 00175B9C	88				unknown	none	no evidence			
 00175BF4	12	4	returns constant	902	enemies	high	file 902: reads its variable 0079A78C			
 00175C00	24	4			enemies	weak	related code 0.61, strength 1.0: neighbors			
@@ -3015,7 +3015,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001956D8	12				unknown	none	no evidence			001956E4
 001956E4	516	36			unknown	none	no evidence			
 001958E8	68	8			unknown	none	no evidence			
-0019592C	1208	4			world	weak	related code 0.71, strength 1.0: callers, neighbors			
+0019592C	1208	4			world	weak	related code 0.71, strength 1.0: callers, neighbors	src/game/graphics/scene.cpp	pass_set_layer_0019592C	
 00195DE4	160				unknown	none	no evidence			
 00195E84	32				world	weak	related code 0.69, strength 1.0: neighbors			
 00195EA4	9356	216		1044	world	high	file 1044: reads its variable 007663D0			
@@ -3032,10 +3032,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00198D88	76				unknown	none	no evidence			
 00198DD4	64				unknown	none	no evidence			
 00198E14	484	4			unknown	none	no evidence			
-00198FF8	88				unknown	none	no evidence			
-00199050	68				unknown	none	no evidence			
+00198FF8	88				unknown	none	no evidence	src/game/graphics/scene_objects.cpp	layer_add_00198FF8	
+00199050	68				unknown	none	no evidence	src/game/graphics/scene_objects.cpp	layer_remove_00199050	
 00199094	164	4			unknown	none	no evidence			
-00199138	32				unknown	none	no evidence			
+00199138	32				unknown	none	no evidence	src/game/graphics/scene_objects.cpp	pass_set_camera_00173764	
 00199158	160	8			unknown	none	no evidence			
 001991F8	36				world	weak	related code 0.79, strength 1.4: callers			0019921C
 0019921C	148	8			unknown	none	no evidence	src/game/engine/fades.cpp	fade_rectangle_starts_0015505C	
@@ -3051,7 +3051,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0019997C	240	28			graphics-engine	likely	related code 1.00, strength 3.1: callers, neighbors			
 00199A6C	16				graphics-engine	weak	related code 0.61, strength 1.8: neighbors, callers			
 00199A7C	36				unknown	none	no evidence			
-00199AA0	8				gui	weak	related code 0.66, strength 1.5: vtable			00199AA8
+00199AA0	8				gui	weak	related code 0.66, strength 1.5: vtable	src/game/graphics/picture_object.cpp	picture_stops_00199AA0 pictures_on_stages	00199AA8
 00199AA8	116	8			unknown	none	no evidence			
 00199B1C	132	8			unknown	none	no evidence			
 00199BA0	28				unknown	none	no evidence			
@@ -3077,8 +3077,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0019AD9C	88	4			unknown	none	no evidence			
 0019ADF4	560	20			graphics-engine	likely	related code 0.92, strength 3.1: shared data, callees, callers			
 0019B024	252	8			unknown	none	no evidence			
-0019B120	148				unknown	none	no evidence			
-0019B1B4	140				unknown	none	no evidence			
+0019B120	148				unknown	none	no evidence	src/game/graphics/scene_layers.h	delete_held_0019B120 pictures_on_stages	
+0019B1B4	140				unknown	none	no evidence	src/game/graphics/scene_layers.cpp	put_in_pass_0019B1B4 pictures_on_stages	
 0019B240	60				gui	weak	related code 0.66, strength 1.6: callers			
 0019B27C	104				unknown	none	no evidence			
 0019B2E4	60				unknown	none	no evidence	src/game/graphics/frame_drawing.cpp	let_world_move_0019B2E4	
@@ -3551,13 +3551,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B749C	1520	16			world	weak	related code 1.00, strength 1.5: callers			
 001B7A8C	76				unknown	none	no evidence			
 001B7AD8	68				unknown	none	no evidence			001B7B1C
-001B7B1C	32				unknown	none	no evidence			
-001B7B3C	32				unknown	none	no evidence			
+001B7B1C	32				unknown	none	no evidence	src/game/graphics/scene_objects.cpp	pass_object_enters_0057E948	
+001B7B3C	32				unknown	none	no evidence	src/game/graphics/scene_objects.cpp	pass_object_enters_0057E948	
 001B7B5C	868	4			unknown	none	no evidence			
 001B7EC0	124				unknown	none	no evidence			
 001B7F3C	484	4			world	weak	related code 1.00, strength 1.5: callers			
 001B8120	196				world	weak	related code 1.00, strength 1.5: callers			
-001B81E4	1344	20			world	weak	related code 0.90, strength 1.5: callers			
+001B81E4	1344	20			world	weak	related code 0.90, strength 1.5: callers	src/game/graphics/scene_objects.cpp	fill_pass_00175B10	
 001B8724	164	8			unknown	none	no evidence			
 001B87C8	168	8			unknown	none	no evidence	src/game/engine/fades.cpp	fade_rectangle_starts_0015505C	
 001B8870	240	16			unknown	none	no evidence			
@@ -3572,7 +3572,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B8E68	1120	36			graphics-engine	weak	related code 0.67, strength 0.9: callers, neighbors			
 001B92C8	96	8			unknown	none	no evidence			
 001B9328	412				unknown	none	no evidence			
-001B94C4	420	36			unknown	none	no evidence			
+001B94C4	420	36			unknown	none	no evidence	src/game/graphics/scene_objects.h	make_camera_00150770	
 001B9668	12				gui	weak	related code 1.00, strength 1.5: callers			
 001B9674	28				unknown	none	no evidence			
 001B9690	92	8			unknown	none	no evidence			
@@ -3969,7 +3969,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D4D24	244				world	weak	related code 0.77, strength 0.9: callers			
 001D4E18	292				unknown	none	no evidence			
 001D4F3C	128	8			unknown	none	no evidence			
-001D4FBC	76	4			unknown	none	no evidence			
+001D4FBC	76	4			unknown	none	no evidence	src/game/graphics/flat_objects.h	fill_pass_00175B10	
 001D5008	52	4			unknown	none	no evidence			
 001D503C	244	8			unknown	none	no evidence			
 001D5130	24				unknown	none	no evidence			001D5148
@@ -4494,7 +4494,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001F439C	104	4			sdk	likely	related code 1.00, strength 2.8: callers, neighbors			
 001F4404	264	12			sdk	high	same code as A Link Between Worlds 003E0B28			
 001F450C	16				sdk	weak	related code 0.60, strength 1.9: neighbors, callers			
-001F451C	16	4			gui	weak	related code 0.83, strength 3.1: callers, neighbors			
+001F451C	16	4			gui	weak	related code 0.83, strength 3.1: callers, neighbors	src/game/graphics/picture_object.cpp	pictures_on_stages	
 001F452C	1100	24			unknown	none	no evidence			
 001F4978	3896	60		819	gui	high	file 819: reads its variable 00755C9C			
 001F58B0	572	16			gui	weak	related code 0.83, strength 4.1: neighbors, shared data, callers			
@@ -14886,7 +14886,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00449764	16			593	enemies	high	class 0078BBFC: vtable			
 00449774	156	4			gui	weak	related code 0.69, strength 2.2: callers, neighbors			
 00449810	340	12			gui	weak	related code 0.80, strength 2.0: callers, neighbors			
-00449964	348	12			gui	weak	related code 0.82, strength 2.4: callers, neighbors			
+00449964	348	12			gui	weak	related code 0.82, strength 2.4: callers, neighbors	src/game/graphics/picture_object.cpp	make_picture_object_00449964 pictures_on_stages	
 00449AC0	16	4			gui	likely	related code 0.89, strength 2.1: callers			
 00449AD0	16	4			gui	likely	related code 0.91, strength 2.1: callers			
 00449AE0	20				unknown	none	no evidence	src/game/menus/menu_manager.cpp	menu_manager_drop_input_00449AE0	
@@ -17492,7 +17492,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0057D0B8	84	8			unknown	none	no evidence			
 0057D10C	76	8			unknown	none	no evidence	src/game/text/font.cpp	font_requests	
 0057D158	104	12			unknown	none	no evidence			
-0057D1C0	84	8			unknown	none	no evidence			
+0057D1C0	84	8			unknown	none	no evidence	src/game/graphics/picture_object.cpp	make_picture_object_00449964	
 0057D214	68	8			unknown	none	no evidence			
 0057D258	60	8			world	weak	related code 0.67, strength 1.0: shared data			
 0057D294	20				graphics-engine	weak	related code 0.60, strength 1.5: callers			
@@ -17588,12 +17588,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0057E4C4	376	4			unknown	none	no evidence			
 0057E63C	88				unknown	none	no evidence			
 0057E694	92	8			unknown	none	no evidence			
-0057E6F0	8				unknown	none	no evidence			
+0057E6F0	8				unknown	none	no evidence	src/game/graphics/scene_objects.h	pictures_on_stages	
 0057E6F8	4				unknown	none	no evidence			
 0057E6FC	304	4			unknown	none	no evidence			
 0057E82C	284	4			unknown	none	no evidence			
-0057E948	88				unknown	none	no evidence			
-0057E9A0	92	8			unknown	none	no evidence			
+0057E948	88				unknown	none	no evidence	src/game/graphics/scene_objects.cpp	pass_object_enters_0057E948 pictures_on_stages	
+0057E9A0	92	8			unknown	none	no evidence	src/game/graphics/scene_objects.h	pictures_on_stages	
 0057E9FC	108				unknown	none	no evidence			
 0057EA68	8				unknown	none	no evidence			
 0057EA70	108	8			unknown	none	no evidence	src/game/engine/fades.cpp	fade_is_made_001153DC	
@@ -17618,7 +17618,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0057F51C	148	4			gui	likely	related code 1.00, strength 2.0: vtable, neighbors			
 0057F5B0	88				gui	likely	related code 1.00, strength 2.5: vtable, neighbors			
 0057F608	104	4			gui	likely	related code 0.87, strength 2.2: callers, neighbors			
-0057F670	700	48			unknown	none	no evidence			
+0057F670	700	48			unknown	none	no evidence	src/game/graphics/picture_object.cpp	make_picture_object_00449964	
 0057F92C	92	8			gui	weak	related code 0.88, strength 1.8: vtable, neighbors			
 0057F988	116	4			unknown	none	no evidence			
 0057F9FC	64				unknown	none	no evidence			
@@ -17709,7 +17709,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00582298	204				unknown	none	no evidence			
 00582364	112				unknown	none	no evidence			
 005823D4	16				unknown	none	no evidence			
-005823E4	1020	16			unknown	none	no evidence			
+005823E4	1020	16			unknown	none	no evidence	src/game/graphics/scene_objects.h	pass_delete_layer_00173608	
 005827E0	4				unknown	none	no evidence			
 005827E4	4				unknown	none	no evidence			
 005827E8	4				unknown	none	no evidence			
@@ -17746,19 +17746,19 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00583060	16				unknown	none	no evidence			
 00583070	8				unknown	none	no evidence	src/game/graphics/scene.cpp	pass_draws_00154D9C	
 00583078	68	4			unknown	none	no evidence	src/game/graphics/scene.cpp		
-005830BC	80				unknown	none	no evidence			
-0058310C	56	4			unknown	none	no evidence			
-00583144	64	4			unknown	none	no evidence			
-00583184	76				unknown	none	no evidence			
-005831D0	84				unknown	none	no evidence			
-00583224	16				unknown	none	no evidence			
-00583234	28	4			unknown	none	no evidence			
+005830BC	80				unknown	none	no evidence	src/game/graphics/flat_objects.cpp	pass_delete_layer_00173608	
+0058310C	56	4			unknown	none	no evidence	src/game/graphics/flat_objects.cpp	flat_objects_start_steps_0058310C	
+00583144	64	4			unknown	none	no evidence	src/game/graphics/flat_objects.cpp	flat_objects_show_00583144	
+00583184	76				unknown	none	no evidence	src/game/graphics/flat_objects.cpp	flat_objects_stop_steps_00583184	
+005831D0	84				unknown	none	no evidence	src/game/graphics/flat_objects.cpp	flat_objects_hide_005831D0	
+00583224	16				unknown	none	no evidence	src/game/graphics/flat_objects.h		
+00583234	28	4			unknown	none	no evidence	src/game/graphics/flat_objects.cpp	flat_objects_all_00583234	
 00583250	4				unknown	none	no evidence			
 00583254	4				unknown	none	no evidence			
-00583258	4				unknown	none	no evidence			
-0058325C	164				unknown	none	no evidence			
-00583300	132				unknown	none	no evidence			
-00583384	148				unknown	none	no evidence			
+00583258	4				unknown	none	no evidence	src/game/graphics/flat_objects.h	pictures_on_stages	
+0058325C	164				unknown	none	no evidence	src/game/graphics/flat_objects.cpp	flat_objects_step_0058325C	
+00583300	132				unknown	none	no evidence	src/game/graphics/flat_objects.cpp	flat_objects_add_00583300	
+00583384	148				unknown	none	no evidence	src/game/graphics/flat_objects.cpp	flat_objects_remove_00583384	
 00583418	4				unknown	none	no evidence			
 0058341C	80				unknown	none	no evidence			
 0058346C	56	4			unknown	none	no evidence			
@@ -17774,7 +17774,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00583618	132				unknown	none	no evidence			
 0058369C	148				unknown	none	no evidence			
 00583730	4				unknown	none	no evidence			
-00583734	328	4			unknown	none	no evidence			
+00583734	328	4			unknown	none	no evidence	src/game/graphics/flat_objects.cpp	put_in_order_00583734	
 0058387C	36				gui	weak	related code 0.88, strength 1.5: callers			
 005838A0	104	24			unknown	none	no evidence			
 00583908	52				graphics-engine	weak	related code 1.00, strength 1.8: callers, neighbors			
@@ -17818,7 +17818,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005865F0	900	28			unknown	none	no evidence			
 00586974	752	8			unknown	none	no evidence			
 00586C64	12				unknown	none	no evidence			00586C70
-00586C70	344	4			unknown	none	no evidence	src/game/graphics/screen_picture.cpp	make_picture_00172544	
+00586C70	344	4			unknown	none	no evidence	src/game/graphics/screen_picture.cpp	make_picture_00172544 make_picture_object_00449964	
 00586DC8	120				graphics-engine	weak	related code 1.00, strength 1.7: callers, neighbors			
 00586E40	172	4			gui	weak	related code 0.65, strength 1.4: callers			
 00586EEC	12				gui	weak	related code 0.68, strength 1.5: vtable			
@@ -20162,10 +20162,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E058C	184	4			unknown	none	no evidence			
 005E0644	8				unknown	none	no evidence			
 005E064C	8				unknown	none	no evidence			
-005E0654	8				unknown	none	no evidence			
+005E0654	8				unknown	none	no evidence	src/game/graphics/scene_objects.cpp	pictures_on_stages	
 005E065C	8				unknown	none	no evidence			
 005E0664	8				unknown	none	no evidence			
-005E066C	8				unknown	none	no evidence			
+005E066C	8				unknown	none	no evidence	src/game/graphics/picture_object.h	pictures_on_stages	
 005E0674	8				unknown	none	no evidence			
 005E067C	8				unknown	none	no evidence			
 005E0684	8				unknown	none	no evidence			

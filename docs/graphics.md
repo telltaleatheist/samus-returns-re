@@ -125,7 +125,7 @@ same registers from what ours told; a register that only one side has fails the 
 
 ## The flat pass
 
-`FlatItemDrawer::draw` (0x58F2C4), for fewer than two items nothing at all. In order:
+`FlatItemDrawer::draw` (0x58F2C4), for fewer than two items nothing at all (the camera counts as one: docs/scene.md). In order:
 
 1. **The screen** (0x549DA8) and the camera (0x58A758). The camera's matrices aren't ported: none of the three kinds of item reads them.
 2. **What the pass clears**: the color as four bytes, the depth (0x589AF4). A color above 1 isn't cut off: it goes over into the byte beside it. Ours does the same.

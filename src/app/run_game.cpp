@@ -65,7 +65,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Registry& files, gfx::
     };
     script::ScriptHost scripts(read_file);
     script::g_script_host = &scripts;
-    const auto menus = std::make_unique<game::MenuManager>(read_file);
+    auto menus = std::make_unique<game::MenuManager>(read_file);
     game::g_menus = menus.get();
     auto delayed = std::make_unique<script::DelayedCalls>();
     script::g_delayed_calls = delayed.get();
@@ -116,9 +116,6 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Registry& files, gfx::
     text::g_fonts = nullptr;
     fonts.reset();   // while the resources are there
     text::g_texts = nullptr;
-    drawing.reset();
-    game::g_frame_drawing = nullptr;
-    game::g_renderer = nullptr;
     game::g_clock = nullptr;
     game::g_input_queue = nullptr;
     game::g_prompt = nullptr;
@@ -129,7 +126,11 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Registry& files, gfx::
     delayed.reset();   // while the state it has functions in is there
     script::g_script_host = nullptr;
     menus->m_sheets.remove_all();   // in 0x00126AFC
+    menus.reset();
     game::g_menus = nullptr;
+    drawing.reset();   // after the stages, which take their cameras out of it
+    game::g_frame_drawing = nullptr;
+    game::g_renderer = nullptr;
     lua_close(lua::g_state);
     lua::g_state = nullptr;
     return {static_cast<uint32_t>(pacer.steps_taken()), clock.m_total};

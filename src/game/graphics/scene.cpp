@@ -97,6 +97,57 @@ void ScenePass::set_only_seen(bool on) {
         m_layer->m_only_seen = on;
 }
 
+void ScenePass::set_camera(SceneCamera* camera) {
+    m_camera = camera;
+    if (camera) camera->m_view->m_width_by_height = crt::canonical(float(m_view.m_width) / float(m_view.m_height));
+    if (m_layer) m_layer->set_camera(camera);
+}
+
+void ScenePass::add(PassObject* object) {
+    m_objects.append(object);
+    if (m_layer) m_layer->add(object);
+}
+
+void ScenePass::remove(PassObject* object) {
+    m_objects.remove(object);
+    if (m_layer) m_layer->remove(object);
+}
+
+void ScenePass::set_layer(SceneLayer* layer) {
+    if (m_layer == layer) return;
+    if (m_layer) {
+        m_layer->remove(m_first_object);
+        m_layer->remove(m_second_object);
+        for (PassObject* object : m_objects) m_layer->remove(object);
+        m_layer->set_camera(nullptr);
+        m_layer->m_pass = nullptr;
+    }
+    m_layer = layer;
+    if (!layer) return;
+    layer->m_pass = this;
+    layer->set_camera(m_camera);
+    layer->m_only_seen = m_only_seen;
+    for (PassObject* object : m_objects) layer->add(object);
+    for (PassObject* object : {m_first_object, m_second_object})
+        if (object) {
+            layer->add(object);
+            object->v38(false);
+            object->step(0.0f);
+        }
+}
+
+void ScenePass::new_layer() {
+    if (!m_is_world) set_layer(new SceneLayer);
+}
+
+void ScenePass::delete_layer() {
+    SceneLayer* const layer = m_layer;
+    if (!layer) return;
+    set_layer(nullptr);
+    layer->m_objects->delete_all();
+    delete layer;
+}
+
 void draw_layer(SceneLayer& layer, PassKind* kind, const PassLook& look) {
     if (!kind || !layer.m_camera)
         return;

@@ -99,14 +99,24 @@ struct ScenePass {
     static constexpr uint32_t k3dsSize = 0x8C;
 
     ScenePass(uint32_t number, PassKind* kind, uint32_t room);   // @ 0x0013D6CC
+    ~ScenePass() { delete_layer(); }
+    ScenePass(const ScenePass&) = delete;
+    ScenePass& operator=(const ScenePass&) = delete;
 
     void begin();                            // @ 0x00154DE4
     void step(float delta);                  // @ 0x00154E34
     void draw();                             // @ 0x00154D9C
     void set_only_seen(bool on);             // @ 0x0013D678
 
+    void set_camera(SceneCamera* camera);    // @ 0x00173764, null: the pass shows nothing
+    void add(PassObject* object);            // 0x001554D8
+    void remove(PassObject* object);         // 0x00173FF0
+    void set_layer(SceneLayer* layer);       // @ 0x0019592C, which gets the pass's things; the last one gives them back
+    void new_layer();                        // 0x00195EA4, not for the world, whose level isn't ported
+    void delete_layer();                     // @ 0x00173608, with the things that are only the layer's
+
     uint32_t m_number;                       // +0x00
-    const SceneCamera* m_camera = nullptr;   // +0x04
+    SceneCamera* m_camera = nullptr;         // +0x04
     uint32_t m8 = 0;                         // +0x08
     PassKind* m_kind;                        // +0x0C
     PassObject* m_first_object = nullptr;    // +0x10

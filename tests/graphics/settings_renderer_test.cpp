@@ -568,20 +568,7 @@ void each_screen() {
 }  // namespace
 
 int main(int count, char** arguments) {
-    // The tests' harness names SDL's dummy screen, which has no graphics card. No window is made, and the program stays in the background.
-    SDL_ResetHint(SDL_HINT_VIDEO_DRIVER);
-#if defined(__APPLE__)
-    SDL_SetHintWithPriority(SDL_HINT_VIDEO_DRIVER, "cocoa", SDL_HINT_OVERRIDE);
-#elif defined(_WIN32)
-    SDL_SetHintWithPriority(SDL_HINT_VIDEO_DRIVER, "windows", SDL_HINT_OVERRIDE);
-#else
-    SDL_SetHintWithPriority(SDL_HINT_VIDEO_DRIVER, "offscreen", SDL_HINT_OVERRIDE);
-#endif
-    SDL_SetHint(SDL_HINT_MAC_BACKGROUND_APP, "1");
-    if (!SDL_Init(SDL_INIT_VIDEO)) {
-        std::printf("SDL: %s\n", SDL_GetError());
-        return 1;
-    }
+    if (!start_unseen()) return 1;
     GraphicsCard::Failure failure;
     const auto opened = GraphicsCard::open(&failure, true);
     if (!opened) {

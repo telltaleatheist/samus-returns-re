@@ -53,6 +53,7 @@ SCENE = {0x175A28: scene_call("empty_pass"), 0x175B10: fills, 0x150770: makes_ca
 GLUE = """
 #include "crt/arm_float.h"
 #include "game/base/pair_list.h"
+#include "game/graphics/scene_layers.h"
 #include "game/menus/display_container.h"
 #include "game/menus/menu_calls.h"
 #include "game/menus/menu_manager.h"
@@ -66,7 +67,7 @@ void noted_load(const char* path, const char* name, bool run_main) { note("load 
 namespace msr {
 std::span<CClass* const> all_classes() { return {}; }
 namespace game {
-static uint32_t number(const SceneCamera* camera) { return camera ? *reinterpret_cast<const uint32_t*>(camera) : 0; }
+static uint32_t number(const CameraObject* camera) { return camera ? *reinterpret_cast<const uint32_t*>(camera) : 0; }
 void pass_size(int32_t pass, int32_t& width, int32_t& height) {
     note("pass_size %d", pass);
     constexpr int32_t kSizes[][2] = {{1000, 7}, {320, 240}, {400, 240}, {400, 240}, {320, 240}};
@@ -76,9 +77,9 @@ void pass_size(int32_t pass, int32_t& width, int32_t& height) {
 void empty_pass(int32_t pass) { note("empty_pass %d", pass); }
 void fill_pass(int32_t pass) { note("fill_pass %d", pass); }
 void make_camera(MenuStage& stage) { note("make_camera %d", stage.m_number); }
-void show_through(const SceneCamera* camera, int32_t pass) { note("show_through %08X %d", number(camera), pass); }
-bool sees_through(const SceneCamera* camera, int32_t pass) { note("sees_through %08X %d", number(camera), pass); return given("sees_through"); }
-void delete_camera(const SceneCamera* camera, int32_t pass) { note("delete_camera %08X %d", number(camera), pass); }
+void show_through(CameraObject* camera, int32_t pass) { note("show_through %08X %d", number(camera), pass); }
+bool sees_through(const CameraObject* camera, int32_t pass) { note("sees_through %08X %d", number(camera), pass); return given("sees_through"); }
+void delete_object(CameraObject* camera, int32_t pass) { note("delete_camera %08X %d", number(camera), pass); }
 void send_focused(CDisplayObject& w, bool backwards) { note("send_focused %s %d", w.m_name.c_str(), backwards); }
 void send_event(CDisplayObject&, EventKind) { std::abort(); }
 void take_menu_input(float) { std::abort(); }

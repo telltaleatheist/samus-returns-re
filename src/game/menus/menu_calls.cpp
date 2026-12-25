@@ -26,11 +26,5 @@ void take_menu_input(float) {}
 bool save_is_going_on() { return false; }
 
 void pass_size(int32_t pass, int32_t& width, int32_t& height) { g_frame_drawing->m_scene->size_of(uint32_t(pass), width, height); }
-void empty_pass(int32_t) {}
-void fill_pass(int32_t) {}
-void make_camera(MenuStage&) {}
-void show_through(const SceneCamera*, int32_t) {}
-bool sees_through(const SceneCamera*, int32_t) { return false; }
-void delete_camera(const SceneCamera*, int32_t) {}
 
 }  // namespace msr::game

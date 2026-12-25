@@ -27,7 +27,7 @@ void limit(IndexBuffer* indices, int32_t glyphs) {
 
 }  // namespace
 
-TextItem::TextItem() : m_item{kTextItem, 1, &m_holder}, m_drawn{}, m_holder{&m_drawn} {
+TextItem::TextItem() : m_item{{kTextItem, 1, &m_item}, &m_drawn}, m_drawn{} {
     m_drawn.m_scale = {1, 1, 1};
     set_blending(0);
     set_color({1, 1, 1, 1});

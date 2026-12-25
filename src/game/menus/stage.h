@@ -8,7 +8,7 @@
 
 namespace msr::game {
 
-struct SceneCamera;
+struct CameraObject;
 
 // The passes of the scene that stages draw in (scene.h, PassNumber).
 enum StageNumber : int32_t { kStageDown = 1, kStageUp = 2, kStageLoadingUp = 3, kStageLoadingDown = 4 };
@@ -31,7 +31,7 @@ struct MenuStage {
     bool m_on = false;                             // +0x08
     float m0C = 1.0f;                              // +0x0C
     float m10 = -1.0f;                             // +0x10
-    const SceneCamera* m_camera = nullptr;         // +0x14
+    CameraObject* m_camera = nullptr;              // +0x14
     bool m_owns_camera = false;                    // +0x18
     // Its screen in pixels, and what follows from that.
     float m_width = 0.0f;                          // +0x1C
@@ -43,6 +43,9 @@ struct MenuStage {
     float m_twice_height_by_width = 1.0f;          // +0x34
     float m_rest_of_height = 0.0f;                 // +0x38, half of what is left of 2
 };
+
+// A camera of the stage's own, in place of the last. Its place and what it sees aren't ported: no flat pass looks there.
+void make_camera(MenuStage& stage);                                // @ 0x00150770
 
 // Places and sizes on the stage with that number, from parts of the stage (0 to 1) and back. FIX (A): a number that no
 // stage has gives a stage without a size, where the original reads through null.

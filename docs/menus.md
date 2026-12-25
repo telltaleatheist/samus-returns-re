@@ -296,7 +296,7 @@ made-up widgets.
 - **A new stage clears the world's layer for a moment.** The list copies it from a stage that is then thrown away, and a stage thrown away
   empties the pass it has the number of (0x13ACCC): 0, the world's. At the start nothing is shown there.
 - "SystemErrorMessageScene" is set up last and shares pass 1 with "Down", so it is its layer and camera that stay (0x175A28, 0x175B10, 0x150770).
-- The layers and the cameras are the renderer's and not ported: `menu_calls.h` has the six calls.
+- What a stage asks of its layer and its camera is in `scene_layers.h` (docs/scene.md, "What a layer holds").
 
 ### States
 

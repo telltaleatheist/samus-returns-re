@@ -125,6 +125,7 @@ add_library(msr_game STATIC
   src/game/graphics/draw_state.cpp
   src/game/graphics/drawer.cpp
   src/game/graphics/flat_items.cpp
+  src/game/graphics/flat_objects.cpp
   src/game/graphics/flat_pass.cpp
   src/game/graphics/fog.cpp
   src/game/graphics/frame_drawing.cpp
@@ -135,6 +136,8 @@ add_library(msr_game STATIC
   src/game/graphics/program_choice.cpp
   src/game/graphics/quad_buffers.cpp
   src/game/graphics/scene.cpp
+  src/game/graphics/scene_layers.cpp
+  src/game/graphics/scene_objects.cpp
   src/game/graphics/scene_steps.cpp
   src/game/graphics/screen_picture.cpp
   src/game/graphics/shader_file.cpp
@@ -166,6 +169,7 @@ add_library(msr_game STATIC
   src/game/menus/placement.cpp
   src/game/menus/stage.cpp
   src/game/menus/sprite.cpp
+  src/game/menus/stage_camera.cpp
   src/game/menus/sprite_sheet.cpp
   src/game/menus/touch_shape.cpp
   src/game/menus/symbol_tables.cpp
@@ -232,6 +236,7 @@ add_library(msr_data STATIC
   src/game/resource/model_file.cpp
   src/game/resource/resource_manager.cpp
   src/game/graphics/drawing_start.cpp
+  src/game/graphics/picture_object.cpp
   src/game/graphics/shader_list.cpp
   src/game/text/font.cpp
   src/game/text/fonts.cpp
@@ -324,6 +329,8 @@ add_executable(draw_rules_test EXCLUDE_FROM_ALL tests/graphics/draw_rules_test.c
 target_link_libraries(draw_rules_test PRIVATE msr_platform)
 add_executable(settings_renderer_test EXCLUDE_FROM_ALL tests/graphics/settings_renderer_test.cpp)
 target_link_libraries(settings_renderer_test PRIVATE msr_platform)
+add_executable(pictures_on_stages_test EXCLUDE_FROM_ALL tests/graphics/pictures_on_stages_test.cpp)
+target_link_libraries(pictures_on_stages_test PRIVATE msr_data msr_platform)
 
 add_executable(float_math_probe EXCLUDE_FROM_ALL tests/crt/float_math_probe.cpp)
 target_link_libraries(float_math_probe PRIVATE msr_float_math)

@@ -3,6 +3,7 @@
 #include <cstdint>
 
 #include "game/graphics/color_mixing.h"
+#include "game/graphics/scene_objects.h"
 
 namespace msr::resource {
 class Resource;
@@ -46,11 +47,6 @@ struct DrawerNumbers {
     const ProgramNumber* m_with_depth_offset;    // +0x94
     const ProgramNumber* m_lit_by_corner;        // +0x98
     const ProgramNumber* m_light_count;          // +0x9C, a loop
-};
-
-// What a camera keeps for drawing. Its matrices and the space it sees aren't ported.
-struct CameraView {
-    float m_scale;   // +0x58, what it is wasn't identified
 };
 
 // @ 0x0013F254, whose values these are.

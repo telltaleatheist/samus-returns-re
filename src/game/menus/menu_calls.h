@@ -16,9 +16,7 @@ namespace msr::game {
 
 class CDisplayObject;
 struct LineItem;
-struct MenuStage;
 struct PictureItem;
-struct SceneCamera;
 struct TouchShape;
 
 // Tells the widget and its parents. 0x0018E2B8, 0x0018C52C, 0x0018E3D4
@@ -42,13 +40,6 @@ void take_menu_input(float seconds);                               // 0x001381B0
 // Whether the game is being saved. The state of the save data object (*0x0076F258) is 1 then.
 bool save_is_going_on();                                           // 0x001348F0
 
-// What a stage asks of the scene that isn't ported: what its pass shows, and the camera it is seen by.
-void empty_pass(int32_t pass);                                     // 0x00175A28
-void fill_pass(int32_t pass);                                      // 0x00175B10: a new layer without objects
-void make_camera(MenuStage& stage);                                // 0x00150770: one of the stage's own, in place of the last
-void show_through(const SceneCamera* camera, int32_t pass);        // 0x0015548C
-bool sees_through(const SceneCamera* camera, int32_t pass);        // 0x00158FFC
-void delete_camera(const SceneCamera* camera, int32_t pass);       // 0x0019B120
 // A text or a picture of a label's in the layer that a stage shows, and out of it again, with nothing left of it. Null when it
 // can't be made; taking off null does nothing. In label_items.cpp
 LineItem* put_text_on(int32_t stage, const text::Font& font);         // 0x00449774

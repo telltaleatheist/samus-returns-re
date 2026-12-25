@@ -92,6 +92,14 @@ struct SteppedObjects : PassObjects {{
     void begin_frame() override {{}}
     void step(float delta) override {{ note("step %u %08X", id, shown(delta)); }}
     PassObject* const* all(uint32_t*) override {{ return nullptr; }}
+    bool add(PassObject&) override {{ return false; }}
+    bool remove(PassObject&) override {{ return false; }}
+    void show(PassObject&) override {{}}
+    void hide(PassObject&) override {{}}
+    void start_steps(PassObject&) override {{}}
+    void stop_steps(PassObject&) override {{}}
+    void delete_all() override {{}}
+    void order_changed() override {{}}
     uint32_t id;                                            // +0x04
 }};
 ItemDrawer* make_item_drawer(uint32_t, bool, bool) {{ return nullptr; }}
@@ -113,7 +121,8 @@ def of_world(address, call, takes, parameters):
     others = "\n".join(line for line in UNUSED.splitlines() if not line.startswith(IN_SCENE))
     calls = Calls(WORLD_CALLS, at=address, before=lambda calls, _case: calls.write(OBJECTS + 0x14, STEP))
     return differential(address, takes=["pointer", *takes, "u32"], returns="void", additions=[calls],
-                        sources=[FRAME, "src/game/graphics/scene.cpp", "src/game/base/list.cpp", "src/game/graphics/color_mixing.cpp"],
+                        sources=[FRAME, "src/game/graphics/scene.cpp", "src/game/graphics/scene_objects.cpp", "src/game/graphics/flat_objects.cpp",
+                                 "src/game/base/list.cpp", "src/game/graphics/color_mixing.cpp"],
                         glue=HEADERS + WORLD + others + f'''
 extern "C" void ours(msr::game::FrameDrawing* p{parameters}, uint32_t) {{
     msr::game::g_frame_drawing = p;

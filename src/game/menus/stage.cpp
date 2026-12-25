@@ -3,6 +3,7 @@
 #include <cmath>
 
 #include "crt/arm_float.h"
+#include "game/graphics/scene_layers.h"
 #include "game/menus/menu_calls.h"
 #include "game/menus/menu_manager.h"
 
@@ -25,7 +26,7 @@ float whole(float x) { return canonical(std::floor(0.5f + x)); }
 MenuStage::~MenuStage() {
     if (m_camera && m_owns_camera) {
         if (sees_through(m_camera, m_number)) show_through(nullptr, m_number);
-        delete_camera(m_camera, m_number);
+        delete_object(m_camera, m_number);
     }
     m_camera = nullptr;
     empty_pass(m_number);

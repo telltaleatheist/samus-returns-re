@@ -1,7 +1,7 @@
 # The scene: two screens, five passes
 
 *Metroid: Samus Returns*, USA v0. Addresses are in the decompressed `code.bin`, loaded at 0x100000. Names are ours. The code is in `src/game/graphics`:
-`scene`, `scene_objects.h`, `item_drawer`, `item_pools`, `frame_drawing`, `frame_settings` and `quad_buffers`. The flat items are in docs/graphics.md, "The flat pass"; what draws the world's isn't ported.
+`scene`, `scene_objects`, `scene_layers`, `flat_objects`, `picture_object`, `item_drawer`, `item_pools`, `frame_drawing`, `frame_settings` and `quad_buffers`. The flat items are in docs/graphics.md, "The flat pass"; what draws the world's isn't ported.
 
 ## The passes
 
@@ -18,8 +18,22 @@ The scene (0x12AF00) has five passes. Each has a kind, which turns its objects i
 - **Drawn in this order:** the world, the flat things on the top screen, then the touch screen. Passes 3 and 4 aren't in that list. The loading screen (0x13DE88) draws them by itself.
 - **The list's end is settled once.** The first draw of the program keeps the number of the last pass (0x70BFE8), and a list that changes later is still drawn that far.
 - **A flat pass** asks every object for its item, in order. **The world** asks for those that the camera sees (0x5827F4, not ported: ours finds none), or for every one when the pass isn't limited to them.
-- **The flat drawer draws nothing for fewer than two items**, not even its clear (0x58F2C4).
+- **The flat drawer draws nothing for fewer than two items**, not even its clear (0x58F2C4). A layer's camera is one of its things and gives an item (0x5E0654), of a kind that isn't drawn. So this
+  means a pass with nothing to show but its camera, and one picture is enough to be drawn.
 - **A step of less than 0.000001 s** steps nothing. It is compared as whole numbers, so a NaN without its sign counts as time.
+
+## What a layer holds
+
+- **Things** (`PassObject`): a camera, a picture, a text. Each is on or off, shown or not, and steps or not. A flat pass's layer (`FlatObjects`, 0x6E8864) keeps three lists of them: all, those shown
+  and those that step, with 2,048, 1,024 and 1,024 places. The highest order is drawn first. They are put in order again at the end of a step, when something was shown or an order changed (0x583734).
+- **The pass has a list of its own** (0x1554D8). Its things go into every new layer (0x19592C) and come out before the old one is deleted; what is only the layer's is deleted with it (0x173608).
+  So a stage that is set up again keeps what others put on it.
+- **By number:** the menus know a pass by its number only (`scene_layers.h`). What they hold a thing by has marks (+0x04): the kind in the top 8 bits, the pass in bits 12 to 15, 15 for none, and in bit 0
+  whether it goes in a pass at all.
+- **Nothing deleted goes at once** in the original: it leaves its pass, and is freed when the next frame begins (0x172EEC, 0x13D1D8). Ours frees it at once (docs/fixes.md).
+- **A picture** (0x449964) is made from a texture's name, and that texture's file is held twice: by the object and by its item. It shows once its corners are filled (`fill_picture`).
+- **"Down" and "SystemErrorMessageScene" share pass 1** (docs/menus.md), and each has a camera there. That makes two items, so the touch screen is cleared, and the sign that HOME isn't allowed drawn,
+  even with no menu.
 
 ## A frame
 
@@ -48,9 +62,14 @@ one's for each layer that says it needs it. What the things are wasn't identifie
 
 - The 3DS's own: the pictures in video memory (0x152CF4) with their half, quarter and eighth sizes, the first clear of both screens (0x153794), the right eye.
 - For later stories: the light a scene starts with (0x12AAB4), the look (0x12B8B4), the quads and pictures of the effects, the list of what is drawn in the scene (+0x210, 0x12A2F8).
+- A camera's place and what it sees (0x199884, 0x17478C, 0x57E82C), which no flat pass looks at: with the models (MSR-62). A level for the world's new layer (in 0x195EA4) too.
+- The tables that find a layer's things by name (0x1B7B5C, 0x1D44D0), and a switch of the large pool's that each thing has a copy of (0x1D4F3C, 0x1B974C).
 - What a frame calls that isn't ported is in `scene_steps.h`.
 
 ## Tests
 
 `tests/graphics/test_scene.py` and `test_frame_drawing.py`. The scene is made on both sides and everything it leads to is compared. Passes and frames are compared by what they leave in memory and by the calls they
 make, in order, with what is handed over: colors, depth, view, place, items.
+
+`test_scene_layers.py` and `test_picture_object.py` do the same for what a layer holds and for pictures. `pictures_on_stages_test.cpp` puts a texture of the game's on the menus' stages, draws whole frames
+on the graphics card without a window, and looks which of the two screens is lit (needs `MSR_GPU_TESTS` and `MSR_DUMP`).

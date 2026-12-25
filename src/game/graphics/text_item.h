@@ -32,7 +32,7 @@ class TextItem {
 
     void fill();                                     // @ 0x0058544C, its corners and its place, if anything changed
 
-    DrawnItem m_item;                // +0x00, +0x02, +0x04
+    ItemHolder m_item;               // +0x00, +0x02, +0x04
     FlatText m_drawn;                // +0x44
     uint8_t m_outline = 0;           // +0xE8 of m_drawn; its drawing (0x0058B7D0) doesn't look at it
 
@@ -46,7 +46,6 @@ class TextItem {
         float m_advance;             // +0xB0
     };
 
-    ItemHolder m_holder;
     const text::Font* m_font = nullptr;    // +0x48
     Vector3 m_place{0, 0, 0};              // +0x4C
     Vector3 m_scale{0, 0, 1};              // +0x58

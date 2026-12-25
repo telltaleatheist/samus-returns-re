@@ -7,7 +7,7 @@ from harness.differential import Block, Case, Global, Object, Pointers, differen
 from harness.floats import SPECIAL, bits
 from harness.heap import Heap
 
-SOURCES = ["src/game/graphics/scene.cpp", "src/game/base/list.cpp"]
+SOURCES = ["src/game/graphics/scene.cpp", "src/game/graphics/scene_objects.cpp", "src/game/graphics/flat_objects.cpp", "src/game/base/list.cpp"]
 FUNCTION = [PAGE + 0x10 * i for i in range(16)]
 BEGIN, STEP, ALL, READY, ITEM, DRAW, SET_CAMERA, GATHER, START_DRAWER, STOP_DRAWER, START_GATHERER, STOP_GATHERER = FUNCTION[:12]
 OBJECTS, OBJECT, DRAWER, GATHERER = (PAGE + 0x800 + 0x100 * i for i in range(4))
@@ -21,19 +21,26 @@ GLUE = f"""
 #include "game/graphics/scene.h"
 #include "game/graphics/scene_steps.h"
 namespace msr::game {{
-struct CameraView {{ uint32_t id; }};                       // +0x00
 // vtable 0x{OBJECT:08X}
 struct TestObject : PassObject {{
     void make_ready(bool now) override {{ note("ready %u %d", id, now); }}
     DrawnItem* item() override {{ note("item %u", id); return drawn; }}
-    uint32_t id;                                            // +0x04
-    DrawnItem* drawn;                                       // +0x08
+    uint32_t id;                                            // +0xE0
+    DrawnItem* drawn;                                       // +0xE4
 }};
 // vtable 0x{OBJECTS:08X}
 struct TestObjects : PassObjects {{
     void begin_frame() override {{ note("begin %u", id); }}
     void step(float delta) override {{ note("step %u %08X", id, shown(delta)); }}
     PassObject* const* all(uint32_t* n) override {{ note("all %u", id); *n = count; return list; }}
+    bool add(PassObject&) override {{ return false; }}
+    bool remove(PassObject&) override {{ return false; }}
+    void show(PassObject&) override {{}}
+    void hide(PassObject&) override {{}}
+    void start_steps(PassObject&) override {{}}
+    void stop_steps(PassObject&) override {{}}
+    void delete_all() override {{}}
+    void order_changed() override {{}}
     uint32_t id;                                            // +0x04
     uint32_t count;                                         // +0x08
     PassObject** list;                                      // +0x0C
@@ -44,7 +51,7 @@ struct TestDrawer : ItemDrawer {{
     void stop() override {{ note("stop drawer %u", id); }}
     void draw(const PassLook& l, const CameraView* view, DrawnItem* const* items, uint32_t count) override {{
         note("draw %u %08X %08X %08X %08X view %u at %u %u %u %u %08X %08X clears %d %d items %u", id, shown(l.clear_color[0]), shown(l.clear_color[1]),
-             shown(l.clear_color[2]), shown(l.clear_depth), view ? view->id : 0, l.view->m_x, l.view->m_y, l.view->m_width, l.view->m_height,
+             shown(l.clear_color[2]), shown(l.clear_depth), view ? view->m_kind : 0, l.view->m_x, l.view->m_y, l.view->m_width, l.view->m_height,
              shown(l.view->m_nearest), shown(l.view->m_farthest), l.clears_color, l.clears_depth, count);
         for (uint32_t i = 0; i < count; ++i) note("of %u", items[i]->m_kind);
     }}
@@ -54,7 +61,7 @@ struct TestDrawer : ItemDrawer {{
 struct TestGatherer : ItemGatherer {{
     void start() override {{ note("start gatherer"); }}
     void stop() override {{ note("stop gatherer"); }}
-    void set_camera(const SceneCamera* camera) override {{ note("gatherer's camera %u", camera->m_view->id); }}
+    void set_camera(const SceneCamera* camera) override {{ note("gatherer's camera %u", camera->m_view->m_kind); }}
     void gather(PassObjects& objects, List<DrawnItem*>& items, bool m141) override {{
         note("gather %u %u %d", static_cast<TestObjects&>(objects).id, items.size(), m141);
         items.append(found);
@@ -62,10 +69,10 @@ struct TestGatherer : ItemGatherer {{
     DrawnItem* found;                                       // +0x08
 }};
 ItemDrawer* make_item_drawer(uint32_t screen, bool world, bool overlay) {{ note("make drawer %u %d %d", screen, world, overlay); return nullptr; }}
-void find_seen_large_items(const CameraView* view) {{ note("look through the large pool %u", view->id); }}
+void find_seen_large_items(const CameraView* view) {{ note("look through the large pool %u", view->m_kind); }}
 SmallItemPool* g_small_items;
 LargeItemPool* g_large_items;
-void SmallItemPool::find_seen(const CameraView* view) {{ note("look through the small pool %u", view->id); }}
+void SmallItemPool::find_seen(const CameraView* view) {{ note("look through the small pool %u", view->m_kind); }}
 void SmallItemPool::end_layer() {{ note("small pool's end"); }}
 void LargeItemPool::end_layer() {{ note("large pool's end"); }}
 }}
@@ -95,8 +102,8 @@ def all_objects(calls):
 
 
 def item(calls):
-    calls.note(f"item {calls.word(calls.reg('r0') + 4)}")
-    return calls.word(calls.reg("r0") + 8)
+    calls.note(f"item {calls.word(calls.reg('r0') + 0xE0)}")
+    return calls.word(calls.reg("r0") + 0xE4)
 
 
 def gather(calls):
@@ -114,7 +121,7 @@ def says(form, *places):
     return called
 
 
-CALLED = {BEGIN: says("begin {}", "id"), STEP: says("step {} {:08X}", "id", "s0"), ALL: all_objects, READY: says("ready {} {}", "id", "r1"), ITEM: item, DRAW: draw, GATHER: gather,
+CALLED = {BEGIN: says("begin {}", "id"), STEP: says("step {} {:08X}", "id", "s0"), ALL: all_objects, READY: lambda calls: calls.note(f"ready {calls.word(calls.reg('r0') + 0xE0)} {calls.reg('r1')}"), ITEM: item, DRAW: draw, GATHER: gather,
           SET_CAMERA: lambda calls: calls.note(f"gatherer's camera {calls.word(calls.word(calls.reg('r1') + 0xD8))}"),
           START_DRAWER: says("start drawer {}", "id"), STOP_DRAWER: says("stop drawer {}", "id"), START_GATHERER: says("start gatherer"),
           STOP_GATHERER: says("stop gatherer"),
@@ -142,7 +149,7 @@ def scene_is_made_0012AF00(rng):
 
 # --- a pass ---
 def view(id):
-    return Object("SceneCamera", m_view=Object("CameraView", id=id))
+    return Object("SceneCamera", m_view=Object("CameraView", m_kind=id, m_part=0))
 
 
 def item_of(id):
