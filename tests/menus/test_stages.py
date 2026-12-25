@@ -61,7 +61,7 @@ GLUE = """
 using namespace msr;
 using namespace msr::game;
 void calls_during(const char*) {}
-void set_buttons(uint64_t back, uint64_t accept);
+void set_buttons(uint64_t accept, uint64_t back);
 void noted_listen(InputListener* listener) { note("listen %X", listener == &g_menus->m_input ? 0x2C8 : 0); }
 void noted_load(const char* path, const char* name, bool run_main) { note("load %s %s %d", path, name, run_main); }
 namespace msr {
@@ -121,7 +121,7 @@ def tested(address, call, takes, returns="void", unkept=0):
         pad = DEVICES + 0x20
         calls.write(0x76F300, DEVICES)
         calls.write(DEVICES, pad)
-        calls.write(pad + 8, calls.given("back"), 0, calls.given("accept"), 0)
+        calls.write(pad + 8, calls.given("accept"), 0, calls.given("back"), 0)
         calls.write(0x76F298, LISTENERS)
         calls.write(0x76F280, SCRIPTS)
         for at, name in case.given.get("names", {}).items():
@@ -178,7 +178,7 @@ def menu_manager_new_00111784(rng):
     yield Case(made, manager=made)
 
 
-@tested(0x00111428, "g_menus = m; set_buttons(given(\"back\"), given(\"accept\")); m->start();", ["pointer"], unkept=1)
+@tested(0x00111428, "g_menus = m; set_buttons(given(\"accept\"), given(\"back\")); m->start();", ["pointer"], unkept=1)
 def menu_manager_start_00111428(rng):
     for i in range(3):
         made = manager(rng, room=(0, 10, 10)[i])

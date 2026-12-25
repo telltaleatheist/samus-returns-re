@@ -193,13 +193,13 @@ void GameObject::give_back_speed() { m_speed = m_kept_speed; }
 
 // Left out: four questions about the D-pad at its end (0x00116144), whose answers nothing uses.
 void GameObject::take_input() {
-    bool start = false, accept = false;
+    bool start = false, back = false;
     float x = 0.0f, y = 0.0f;
     for (uint32_t i = 0; i < m_input.m_count; ++i) {
         const InputMessage& message = m_input.m_messages[i];
         const bool pressed = message.m_event == InputEvent::kPressed;
-        if (message.m_input == g_input_devices->m_pad.m_accept)
-            accept = accept || pressed;
+        if (message.m_input == g_input_devices->m_pad.m_back)
+            back = back || pressed;
         else if (message.m_input == kInputStart)
             start = start || pressed;
         else if (message.m_input == kInputStickX)
@@ -215,8 +215,8 @@ void GameObject::take_input() {
     if (start) {
         if (m_mode->m_hears_start)
             m_mode->on_start();
-    } else if (accept && m_mode->m_hears_accept) {
-        m_mode->on_accept();
+    } else if (back && m_mode->m_hears_back) {
+        m_mode->on_back();
     }
     if (m_mode->m_hears_stick)
         m_mode->on_stick(x, y);

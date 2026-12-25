@@ -27,7 +27,7 @@ void GameMode::set_up() {}
 bool GameMode::steps_while_paused() const { return false; }
 void GameMode::on_start() {}
 void GameMode::on_stick(float, float) {}
-void GameMode::on_accept() {}
+void GameMode::on_back() {}
 void GameMode::v44() {}
 
 IngameMode::IngameMode() : GameMode("INGAME") {}
@@ -74,7 +74,7 @@ void CutsceneMode::on_start() {
 
 CreditsMode::CreditsMode() : GameMode("CREDITS") {
     m_hears_stick = true;
-    m_hears_accept = true;
+    m_hears_back = true;
 }
 void CreditsMode::set_up() { m_hears_start = true; }
 bool CreditsMode::is_paused() const { return false; }

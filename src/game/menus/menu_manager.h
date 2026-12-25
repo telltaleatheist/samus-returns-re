@@ -96,8 +96,8 @@ class MenuManager {
     Vector2 m_second_stick{0, 0};                          // +0xE50
     // +0xE58 not kept, 8 bytes: 0x001381B0's
     bool m_hears_nothing = false;                          // +0xE60, unless the menus pause the game
-    uint64_t m_back = kInputB;                             // +0xE68, the pad's from start() on
-    uint64_t m_accept = kInputA;                           // +0xE70
+    uint64_t m_accept = kInputB;                           // +0xE68, the pad's from start() on, so A
+    uint64_t m_back = kInputA;                             // +0xE70, and B
     // +0xE78 not kept, 24 bytes: a list of texts
     Vector2 m_screen_scale{1, 1};                          // +0xE90, the upper screen's size by the 3DS's
     // +0xE98 not kept, 8 bytes: the widget shown to the developers

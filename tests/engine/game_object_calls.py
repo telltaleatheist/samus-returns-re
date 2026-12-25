@@ -24,7 +24,7 @@ SLOTS = {0x08: "void TestMode::step(float)", 0x10: "void TestMode::enter(const S
          0x14: "void TestMode::leave(const String&)",
          0x24: "bool TestMode::steps_while_paused() const", 0x28: "bool TestMode::is_paused() const",
          0x2C: "bool TestMode::toggle_pause()", 0x30: "void TestMode::on_start()", 0x38: "void TestMode::on_stick(float, float)",
-         0x3C: "void TestMode::on_accept()"}
+         0x3C: "void TestMode::on_back()"}
 PLACES = {0x08: "s0", 0x10: "r1:string", 0x14: "r1:string", 0x38: "s0 s1"}
 MODE_CALLS = {FUNCTION[i]: (row, PLACES.get(slot, "")) for i, (slot, row) in enumerate(SLOTS.items())}
 SOUND_MANAGER, SOUND_PLAYER, CONTROLLER_CLASS, PAD_IS_THERE, PAD_IS_HELD, FREE = FUNCTION[16:22]
@@ -186,7 +186,7 @@ struct TestMode : GameMode {
     bool toggle_pause() override;
     void on_start() override;
     void on_stick(float, float) override;
-    void on_accept() override;
+    void on_back() override;
 };
 }
 """ % MODE_VTABLE
@@ -199,7 +199,7 @@ namespace msr::game {
 uint32_t g_step_count;
 GameClock* g_clock = static_cast<GameClock*>(std::malloc(sizeof(GameClock)));
 }
-void set_accept(uint64_t input);
+void set_back(uint64_t input);
 void listener_added(const InputListener* listener) { note("listen %d", listener == &tested->m_input); }
 static const bool room = (GameObject::s_modes.reserve(16), true);   // not in a case, where it would count
 static void begin(GameObject* object, std::initializer_list<GameMode*> modes) {
@@ -208,7 +208,7 @@ static void begin(GameObject* object, std::initializer_list<GameMode*> modes) {
     for (GameMode* mode : modes)
         if (mode) GameObject::s_modes.push_back(mode);
     if (!room) std::abort();
-    set_accept(given("accept"));
+    set_back(given("back"));
 }
 """
 
@@ -220,7 +220,7 @@ def text(value):
 
 def test_mode(name, **flags):
     return Object("TestMode", m_name=text(name),
-                  **{**dict(m_hears_start=0, m19=1, m_hears_stick=0, m1B=0, m_hears_accept=0), **flags})
+                  **{**dict(m_hears_start=0, m19=1, m_hears_stick=0, m1B=0, m_hears_back=0), **flags})
 
 
 def game(mode=None, **members):
@@ -263,7 +263,7 @@ def arrange(calls, case):
     calls.write(CAMERA + 0x208, CONTROLLER_CLASS)
     calls.write(DEVICES, PAD)
     calls.write(PAD, PAD + 0x100)
-    calls.write(PAD + 0x10, calls.given("accept"), 0)
+    calls.write(PAD + 0x10, calls.given("back"), 0)
     calls.write(PAD + 0x114, PAD_IS_THERE, PAD_IS_HELD)
     if case.arguments[0].type != "GameObject":                     # a mode by itself
         return

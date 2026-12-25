@@ -5,7 +5,7 @@
 #include "game/input/input_queue.h"
 
 void listener_added(const msr::game::InputListener* listener);
-void set_accept(uint64_t input) { msr::game::g_input_devices->m_pad.m_accept = input; }
+void set_back(uint64_t input) { msr::game::g_input_devices->m_pad.m_back = input; }
 
 namespace msr::game {
 static InputDevices devices;

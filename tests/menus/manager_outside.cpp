@@ -42,7 +42,7 @@ ScriptHost::Load ScriptHost::load(const std::string& path, const std::string& na
 }
 }  // namespace msr::script
 
-void set_buttons(uint64_t back, uint64_t accept) {
+void set_buttons(uint64_t accept, uint64_t back) {
     msr::game::devices.m_pad.m_back = back;
     msr::game::devices.m_pad.m_accept = accept;
 }

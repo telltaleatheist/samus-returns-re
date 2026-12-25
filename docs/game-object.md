@@ -168,7 +168,7 @@ It is called from three places: twice in the step, and at once by the cutscene m
 5. The cutscenes named at +0x18AC are loaded, unless they are already (0x1496D4), and the list emptied.
 6. The renderer is told whether the game is paused (+0x23D) and a number (+0x20C).
 7. **Its own input** (0x115EF8, 776 bytes): goes through its messages and empties them. While the free camera stops time and the mode isn't paused, it calls the
-   mode's +0x2C. START pressed calls the mode's +0x30, if the mode's byte +0x18 is set; else one more button calls +0x3C, if +0x1C is; then +0x38 gets the two analog
+   mode's +0x2C. START pressed calls the mode's +0x30, if the mode's byte +0x18 is set; else the pad's back button, B, calls +0x3C, if +0x1C is; then +0x38 gets the two analog
    values, if +0x1A is. So START doesn't pause here: the pause in play comes from elsewhere, `TogglePause` for one.
 8. Motion blur goes toward 0 in a cutscene and 1 outside it, by `delta` as the weight, and to the shaders as "MOTION_BLUR_LEVEL".
 9. Then one of two (paused is the mode's +0x28; with no mode it is not paused):

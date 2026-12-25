@@ -45,26 +45,26 @@ def game_step_0010C688(rng):
                    0.0125, mode, next, None, None, answers={"raw": [bits(0x3D088889)]},
                    during={"slow motion's end": "CREDITS"} if asks and function else {})
     # START, the other button and the sticks
-    for start, accept, hears in itertools.product((0, 1, 2), (0, 1, 2), itertools.product((0, 1), repeat=3)):
-        mode = test_mode("INGAME", m_hears_start=hears[0], m_hears_stick=hears[1], m_hears_accept=hears[2])
+    for start, back, hears in itertools.product((0, 1, 2), (0, 1, 2), itertools.product((0, 1), repeat=3)):
+        mode = test_mode("INGAME", m_hears_start=hears[0], m_hears_stick=hears[1], m_hears_back=hears[2])
         messages = [(0x400000, 2, 0.5), (0x800000, 2, -0.75), (4, 1, 1.0), (0x400, 1, 1.0), (0x100000, 1, 1.0),
                     (0x200000, 1, 1.0), (0x1000, 1, 1.0)]
-        messages += [(8, start, 1.0)] * bool(start) + [(1, accept, 1.0)] * bool(accept)
+        messages += [(8, start, 1.0)] * bool(start) + [(1, back, 1.0)] * bool(back)
         rng.shuffle(messages)
-        yield Case(game(mode, m_input=heard(messages)), delta, mode, None, None, None, answers={"accept": [1]})
-    for accept in (1, 2, 8, 0x400000):                             # the accepting button is the pad's own, and comes first
-        mode = test_mode("INGAME", m_hears_start=1, m_hears_stick=1, m_hears_accept=1)
-        yield Case(game(mode, m_input=heard([(accept, 1, 0.5), (8, 3, 1.0), (1, 1, 1.0), (accept, 3, 0.25)])), delta, mode,
-                   None, None, None, answers={"accept": [accept]})
+        yield Case(game(mode, m_input=heard(messages)), delta, mode, None, None, None, answers={"back": [1]})
+    for back in (1, 2, 8, 0x400000):                             # the back button is the pad's own, and comes first
+        mode = test_mode("INGAME", m_hears_start=1, m_hears_stick=1, m_hears_back=1)
+        yield Case(game(mode, m_input=heard([(back, 1, 0.5), (8, 3, 1.0), (1, 1, 1.0), (back, 3, 0.25)])), delta, mode,
+                   None, None, None, answers={"back": [back]})
     yield Case(game(m_input=heard([(8, 1, 1.0)])), delta, None, None, None, None)
     # what the real modes do with START
     for kind in ("MainMenuMode", "CreditsMode", "IntroLogosMode", "RecoveryMode"):
         for hears in (0, 1):
-            mode = Object(kind, m_name=text("MODE"), m_hears_start=hears, m_hears_stick=1, m_hears_accept=1)
+            mode = Object(kind, m_name=text("MODE"), m_hears_start=hears, m_hears_stick=1, m_hears_back=1)
             yield Case(game(mode, m_input=heard([(8, 1, 1.0), (1, 1, 1.0)])), delta, mode, None, None, None,
-                       answers={"accept": [1]})
+                       answers={"back": [1]})
     for twenty, once, playing in itertools.product((0, 1), (0, 1), (0, 1, 2)):
-        mode = Object("CutsceneMode", m_name=text("CUTSCENE"), m_hears_start=1, m_hears_stick=0, m_hears_accept=0,
+        mode = Object("CutsceneMode", m_name=text("CUTSCENE"), m_hears_start=1, m_hears_stick=0, m_hears_back=0,
                       m_paused=0, m20=twenty, m21=once)
         yield Case(game(mode, m_input=heard([(8, 1, 1.0)])), delta, mode, None, None, None,
                    answers={"cutscene_is_playing": [playing]}, cutscenes_made=1)
@@ -300,7 +300,7 @@ def before_start(calls, case):
 @tested(0x0010D6B8, START, """g->start();
     for (const GameMode* m : GameObject::s_modes)
         note("mode %s %d%d%d%d%d", m->m_name.c_str(), m->m_hears_start, m->m19, m->m_hears_stick, m->m1B,
-             m->m_hears_accept);""",
+             m->m_hears_back);""",
         takes=("pointer",), heap=LooseHeap, before=before_start, after=modes_added)
 def game_start_0010D6B8(rng):
     yield Case(game(m_speed=0.75), *NONE, answers={"script": list(range(7))}, last=True)

@@ -177,7 +177,7 @@ def step(*values):
     put(ANSWER, 0xBF800000, 0xBF800000)
     call(of(touch, 0x24), touch, ANSWER, ANSWER + 4)
     out.append(line + "touch %d %08X %08X %08X %08X" % (call(of(touch, 0x1C), touch) & 0xFF, word(ANSWER), word(ANSWER + 4), word(touch + 0x18), word(touch + 0x1C)))
-    out.append(f"queue {word(QUEUE + 0x1FF8)}")
+    out.append(f"queue {word(QUEUE + 0x1FF8)} buttons {word(pad + 8):X} {word(pad + 0x10):X}")
     for i in range(3):
         l = listener(i)
         line = f"listener {i} {word(l + 0xB64)}"

@@ -40,7 +40,7 @@ class GameMode {
     virtual bool toggle_pause() = 0;                    // +0x2C, gives back whether it is paused now
     virtual void on_start();                            // +0x30 @ 0x002A7BE4, nothing
     virtual void on_stick(float x, float y);            // +0x38 @ 0x002A7BE0, nothing
-    virtual void on_accept();                           // +0x3C @ 0x002A7C3C, nothing
+    virtual void on_back();                             // +0x3C @ 0x002A7C3C, nothing
     virtual void v44();                                 // +0x44 @ 0x002A7BE8, nothing
 
     String m_name;                  // +0x04
@@ -48,7 +48,7 @@ class GameMode {
     bool m19 = true;                // +0x19
     bool m_hears_stick = false;     // +0x1A
     bool m1B = false;               // +0x1B
-    bool m_hears_accept = false;    // +0x1C
+    bool m_hears_back = false;      // +0x1C
 };
 
 // vtable 0x006CBD88

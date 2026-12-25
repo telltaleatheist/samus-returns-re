@@ -32,8 +32,8 @@ public:
     };
 
     uint32_t m_pad = kAnyPad;    // +0x04, the pad the menus listen to
-    uint64_t m_back = kInputB;   // +0x08
-    uint64_t m_accept = kInputA;   // +0x10
+    uint64_t m_accept = kInputA;   // +0x08
+    uint64_t m_back = kInputB;     // +0x10
     bool m_flag_24 = false;      // +0x24, cleared when the device is turned on; what it is for: not checked
     bool m_enabled = true;       // +0x25
 

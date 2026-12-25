@@ -47,7 +47,7 @@ void show(const std::vector<std::unique_ptr<InputListener>>& listeners) {
     touch.position(&x, &y);
     std::printf("touch %d %08" PRIX32 " %08" PRIX32 " %08" PRIX32 " %08" PRIX32 "\n", touch.is_touched(), bits(x), bits(y), bits(touch.m_drag_x),
                 bits(touch.m_drag_y));
-    std::printf("queue %" PRIu32 "\n", g_input_queue->m_count);
+    std::printf("queue %" PRIu32 " buttons %" PRIX64 " %" PRIX64 "\n", g_input_queue->m_count, pad.m_accept, pad.m_back);
     for (size_t i = 0; i < listeners.size(); ++i) {
         const InputListener& l = *listeners[i];
         std::printf("listener %zu %" PRId32, i, l.m_deaf_steps);
