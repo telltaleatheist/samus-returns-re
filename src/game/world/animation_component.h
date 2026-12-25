@@ -13,10 +13,9 @@ struct ActionGroup;
 class AnimationTree;
 class CAnimatedNode;
 
-// Who hears of what happens in an entity's actions: in the original its CCallbacksComponent, vtable +0x80 (0x00357854), which isn't ported.
-class ActionListener {
+// Who hears of what happens in an entity's actions: its CCallbacksComponent.
+class ActionListener : public CComponent {
  public:
-    virtual ~ActionListener() = default;
     virtual void happened(int16_t kind, NamedValues* arguments, CAnimatedNode& node) = 0;
 };
 

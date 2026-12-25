@@ -241,6 +241,7 @@ add_library(msr_game STATIC
   src/game/graphics/object_place.cpp
   src/game/world/action_tags.cpp
   src/game/world/animation_component.cpp
+  src/game/world/callbacks_component.cpp
   src/game/world/actor_actions.cpp
   src/game/world/actor_class.cpp
   src/game/world/actor_class_parts.cpp

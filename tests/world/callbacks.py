@@ -1,0 +1,252 @@
+#!/usr/bin/env python3
+"""What an action sets off, ours (src/game/world/callbacks_component.h) against the original's (0x357854): the two kinds that play a sound and the five
+that the model part takes (0x3A8B74), on an entity with a drawn model. Compared bit by bit after each: what the audio part is asked for, the next
+random number, the model as tests/world/model_component.py does, its materials' colors and those that change, which steps move on.
+
+With "real": every different event and note of these kinds in the player's actor files, read by the original (0x18451C): the sounds without a model, the
+others on the first model that their own file names. Run by the test ledger, which sets MSR_PROGRAM.
+
+Written here in place of the original: what the audio part does with a sound (0x2D12FC) and with a stop (0x2D21E0), and what model_component.py names."""
+import os
+from pathlib import Path
+import struct
+import subprocess
+import sys
+import zlib
+
+sys.path[:0] = [str(Path(__file__).resolve().parent)]
+import model_component as models  # noqa: E402
+from model_component import FOLDER, ONE, SHADERS, at, byte, call, files, hexed, out, put, uc, word, zeros  # noqa: E402
+
+CUTSCENES, PLAYER_OF = 0x76F320, 0x1A5654
+SOUNDS, OF_MODEL = (0, 45), (77, 78, 162, 163, 224)
+MATERIALS = 0x14   # of a model's file
+NAMES = 0x603B8C   # the initializer of the names that code compares with
+SIZES = {"b": 1, "f": 4, "i": 4, "u": 4, "v": 12}
+
+
+# --- the original's side -----------------------------------------------------------------------------------------------------
+
+def text(place):
+    return files.text_at(word(word(place)))
+
+
+def played():
+    sp = uc.reg_read(files.SP)
+    numbers = " ".join(f"{uc.reg_read(files.arm.UC_ARM_REG_S0 + i):08x}" for i in range(6))
+    joint, group, *flags = (word(sp + 4 * i) for i in range(6))
+    if flags[3] != 1:
+        raise SystemExit("the last flag isn't 1")
+    out.append(f"plays {files.arg(2)} {text(files.arg(3))} {text(joint)} {text(group)} {numbers} {flags[0]} {flags[1]} {flags[2]}")
+    put(files.arg(0), at["sound"] if at["plays"] else 0, 7 if at["plays"] else 0)
+    return 0
+
+
+def stopped():
+    out.append(f"stops {word(files.arg(1) + 4)} {uc.reg_read(files.arm.UC_ARM_REG_S0):08x} {uc.reg_read(files.arm.UC_ARM_REG_S1):08x}")
+    return 0
+
+
+for address, answer in {0x2D12FC: played, 0x2D21E0: stopped, PLAYER_OF: lambda: 0}.items():
+    files.CALLED[address] = answer
+    uc.hook_add(files.UC_HOOK_CODE, files.at_call, begin=address, end=address)
+
+
+def sounds(how):
+    if "values" not in at:
+        call(NAMES)
+        for place, name in models.CALLS.items():
+            files.name_of(name, place)
+        at.update(values=zeros(0x54), entries=zeros(0x200), event=zeros(0x10), sound=zeros(8), callbacks=zeros(0x30))
+        call(0x1D13D4, at["values"] + 0x30)
+        put(at["sound"], 1, 7)
+        put(at["callbacks"] + 8, at["entity"])
+        put(CUTSCENES, zeros(0xC48))
+    at["plays"] = how == "1"
+    put(at["entity"] + 0x1AC, 0 if how == "none" else at["sound"])
+
+
+def rows_of(data):
+    where = 4
+    for _ in range(*struct.unpack_from("<I", data)):
+        name, kind = struct.unpack_from("<Ic", data, where)
+        where += 5
+        size = SIZES.get(kind.decode()) or data.index(b"\0", where) + 1 - where
+        yield name, kind, data[where:where + size]
+        where += size
+
+
+def happens(kind, given):
+    stream, data = at["values"] + 0x30, b""
+    for i, (name, letter, value) in enumerate(rows_of(bytes.fromhex(given))):
+        put(at["entries"] + 0xC * i, name, len(data), letter[0])
+        data += value
+        put(at["values"], at["entries"], i + 1)
+    if not data:
+        put(at["values"], at["entries"], 0)
+    call(0x1D1240, stream, 0, 0)
+    if data:
+        buffer = zeros(len(data))
+        uc.mem_write(buffer, data)
+        call(0x1D1378, stream, buffer, len(data), 1)
+        files.give_back(buffer)
+    uc.mem_write(at["event"] + 4, struct.pack("<h", kind))
+    put(at["event"] + 8, at["values"])
+    call(0x357854, at["callbacks"], at["event"], 0)
+    out.append(f"random {models.rand()}")
+    if held := word(at["part"] + 0x30):
+        out.append(f"can {byte(held + 0x10 + 0xCF)}")
+
+
+def colors():
+    if not (held := word(at["part"] + 0x30)):
+        return
+    item = word(held + 0xE8)
+    model = word(item + 0x44)
+    out.append(f"colors {hexed(model + 0x11C, 264)}")
+    shown = "materials"
+    for i in range(word(model + 0x20)):
+        material = word(word(model + 0x34) + 4 * i)
+        for which in range(3):
+            place = word(material + 0x24 + 4 * which)
+            own = place == word(material) + 0x58 + 0x10 * which
+            shown += (" file" if own else f" {place - model - 0x11C}" if 0 <= place - model - 0x11C < 0x420 else " moved") + bytes(uc.mem_read(material + 0x3F, 12))[which::3].hex()
+    out.append(shown)
+    out.append(" ".join(["changes", *(hexed(word(item + 0x290 + 4 * i), 12) for i in range(word(item + 0x2B4)))]))
+
+
+ONLY = ("sounds", "happens", "colors")   # after these the model isn't looked at
+
+
+def shows(what):
+    def one(*arguments):
+        what(*arguments)
+        at["quiet"] = True
+    return one
+
+
+def show():
+    if not at.pop("quiet", False):
+        models.show()
+
+
+files.COMMANDS.update({name: shows(what) for name, what in (("sounds", sounds), ("happens", happens), ("colors", colors))})
+files.show = show
+
+
+# --- drawn events -------------------------------------------------------------------------------------------------------------------
+
+def values(rows):
+    data = struct.pack("<I", len(rows))
+    for name, kind, value in rows:
+        data += struct.pack("<Ic", zlib.crc32(name.encode()) ^ 0xFFFFFFFF, kind.encode())
+        data += value.encode() + b"\0" if kind == "s" else struct.pack("<?" if kind == "b" else "<" + kind, value)
+    return data.hex()
+
+
+def sound(rng, kind):
+    """The first five are always said: without them the original takes what its stack holds. So is the sound of kind 0: it reads through null."""
+    pitch = rng.choice((1.0, 0.8, rng.uniform(0, 2)))
+    rows = [("Pitch", "f", pitch), ("Volume", "f", rng.random()), ("Radius Min Attenuation", "f", rng.uniform(0, 900)), ("Radius Max Attenuation", "i", rng.randrange(9000)),
+            ("Stop On Change Anim", "b", rng.random() < 0.5)]
+    maybe = [("PitchMax", "f", rng.choice((pitch, pitch, pitch + 0.4, pitch - 0.1, float("nan")))), ("Sound ID", "s", rng.choice(("one.wav", "one.wav", "one.wav", "[empty]", "x", ""))),
+             ("Fade In Time", "f", rng.random()), ("Fade Out Time", "f", rng.random()), ("Stop In Time", "f", rng.choice((-1.0, 0.0, 0.5))), ("Stop On Entity Dead", "b", rng.random() < 0.5),
+             ("Type", "s", rng.choice("CCP")), ("Node", "s", "joint0"), ("Sound Group Id", "s", rng.choice(("SFX", ""))), ("Sound Type", "i", rng.randrange(5)), ("Managed", "b", rng.random() < 0.5)]
+    others = [(f"Alternative Sound ID {i}", "s", rng.choice((f"other{i}.wav", f"other{i}.wav", "[empty]", "y", ""))) for i in range(1, 8)]
+    return rows + [row for row in maybe if rng.random() < 0.8 or (row[0] == "Sound ID" and kind == 0)] + (rng.sample(others, rng.randrange(8)) if kind == 0 else [])
+
+
+def of_model(rng, kind, parts, materials):
+    if kind in (77, 78):
+        return [("Node", "s", rng.choice((*parts, "none")))] if rng.random() < 0.95 else []
+    if kind == 224:
+        return [("Enabled", "b", rng.random() < 0.5)] if rng.random() < 0.8 else []
+    rows = [(f"Color{each}", "f", rng.choice((0.0, 1.0, 1.7, -0.5, rng.random()))) for each in "RGBA"] + [("MaterialName", "s", rng.choice((*materials, *materials, "none")))]
+    if rng.random() < 0.9:
+        rows.append(("PropertyName", "i", rng.randrange(3 if kind == 163 or rng.random() < 0.9 else 5)))
+    return rows + ([("Time", "f", rng.choice((0.0, 0.03, 0.1, 0.5, -1.0)))] if kind == 163 else [])
+
+
+def begin(model):
+    yield ("new",)
+    path = "system/shd/{}_ctr.bshdat".format
+    for each in [ONE, models.TWO, FOLDER + "one.bcskla", *map(path, SHADERS), *SHADERS]:
+        yield "name", each
+    yield "file", "rom", ONE, "whole", model.hex()
+    yield ("boot",)
+    yield "part", "0,0,0", "0,0,0"
+
+
+def named(rng, data):
+    """The model's materials with names of ours, sometimes one for two."""
+    data, names = bytearray(data), []
+    entry = struct.unpack_from("<I", data, MATERIALS)[0]
+    while entry:
+        one, entry = struct.unpack_from("<2I", data, entry)
+        names.append(rng.choice(names) if names and rng.random() < 0.2 else f"material{len(names)}")
+        struct.pack_into("<I", data, one, len(data))
+        data += names[-1].encode() + bytes(4 - len(names[-1]) % 4)
+    return bytes(data), names
+
+
+def drawn(rng):
+    model, parts = models.renamed(models.drawn_model(rng, SHADERS[:1], ["stone"], jointed=True), False)
+    model, materials = named(rng, model)
+    yield from begin(model)
+    yield "sounds", rng.choice(("1", "0", "none"))
+    if rng.random() < 0.95:
+        yield "ask", "LoadModel", 1, models.texts(ONE)
+    for _ in range(30):
+        if rng.random() < 0.1:
+            yield "sounds", rng.choice(("1", "0", "none"))
+        if rng.random() < 0.1:
+            yield "ask", "SetVisible", 1, rng.choice(("00", "01"))
+        kind = rng.choice((0, 0, 45, 45, 77, 78, 162, 163, 163, 163, 224, rng.choice((-1, 26, 0xF9, 0x7FFF))))
+        yield "happens", kind, values(of_model(rng, kind, parts, materials) if kind in OF_MODEL else sound(rng, kind))
+        yield ("colors",)
+        if rng.random() < 0.5:
+            yield "scene", rng.choice((1 / 30, 1 / 30, 0.2, 0.0))
+            yield ("colors",)
+
+
+# --- the player's own ----------------------------------------------------------------------------------------------------------------
+
+def real():
+    """The sounds of all files, then the others by the model they are for. They are read by a process of its own: what the reader's test writes in
+    place of the original, a model needs."""
+    import packs
+    read = subprocess.run([sys.executable, Path(__file__).with_name("action_events.py")], capture_output=True, text=True, check=True).stdout
+    heard, by_model = {}, {}
+    for kind, given, model in map(str.split, read.splitlines()):
+        if int(kind) in SOUNDS:
+            heard[int(kind), given] = None
+        elif int(kind) in OF_MODEL and model != "-":
+            by_model.setdefault(model, {})[int(kind), given] = None
+    wanted = {zlib.crc32(model.encode()) ^ 0xFFFFFFFF: model for model in by_model}
+    rom, found = packs.RomFs(os.environ["MSR_DUMP"]), {}
+    for path in rom.files:
+        if path.endswith(".pkg"):
+            pack = rom.read(path)
+            found.update({wanted[key]: bytes(pack[start:end]) for key, start, end in packs.read_pack(pack) if key in wanted})
+    heard = list(heard)
+    print(f"{len(heard)} sounds, {sum(map(len, by_model.values()))} others for {len(by_model)} models, {len(found)} of them there")
+    return [(None, heard[i:i + 400]) for i in range(0, len(heard), 400)] + [(found[name], list(events)) for name, events in by_model.items() if name in found]
+
+
+def own(rng, model, events):
+    yield from begin(model or b"")
+    yield "sounds", "1"
+    if model:
+        yield "ask", "LoadModel", 1, models.texts(ONE)
+    for kind, given in events:
+        yield "happens", kind, given
+        if model:
+            yield ("colors",)
+            yield "scene", rng.choice((1 / 30, 0.2))
+            yield ("colors",)
+
+
+if __name__ == "__main__":
+    given = real() if sys.argv[1:] == ["real"] else None
+    each = iter(given or [])
+    files.main("callbacks", lambda rng: own(rng, *next(each)) if given else drawn(rng), len(given) if given else 60, lambda command: [command])

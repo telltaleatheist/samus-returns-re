@@ -3139,7 +3139,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0019E1B0	56				unknown	none	no evidence			
 0019E1E8	208	12			sdk	high	makes a system call	src/game/engine/game_clock.cpp	system_time_us_0019E1E8	
 0019E2B8	328	32		1030	graphics-engine	high	file 1030: reads its variable 00765104	src/game/graphics/shader_list.cpp	shader_files shader_uses	
-0019E400	120				unknown	none	no evidence			
+0019E400	120				unknown	none	no evidence	src/game/graphics/model_object.cpp find_material	callbacks callbacks_real	
 0019E478	360				world	weak	related code 0.75, strength 1.5: callers			
 0019E5E0	12				unknown	none	no evidence			
 0019E5EC	12				unknown	none	no evidence			
@@ -4303,7 +4303,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E8F58	148				unknown	none	no evidence	src/game/world/scenery.cpp Scenery::Scenery	scenery scenery_real	
 001E8FEC	608	8			unknown	none	no evidence	src/game/world/scenery.cpp Scenery::turn_some	scenery scenery_real	
 001E924C	220	12			unknown	none	no evidence			
-001E9328	244	4			unknown	none	no evidence			
+001E9328	244	4			unknown	none	no evidence	src/game/graphics/model_in_pass.cpp step_changes	callbacks callbacks_real	
 001E941C	64				graphics-engine	weak	related code 0.69, strength 1.0: neighbors			
 001E945C	28				graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors			
 001E9478	124				graphics-engine	weak	related code 0.82, strength 2.0: neighbors			
@@ -4518,7 +4518,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001F7364	16	4			unknown	none	no evidence	src/game/collision/space.cpp	lines_in_space lines_in_levels	
 001F7374	36	4			graphics-engine	weak	related code 0.82, strength 1.3: callers, shared data			
 001F7398	36	4			graphics-engine	weak	related code 0.82, strength 1.3: callers, shared data			
-001F73BC	120				unknown	none	no evidence			
+001F73BC	120				unknown	none	no evidence	src/game/graphics/model_object.cpp set_mix_color	callbacks callbacks_real	
 001F7434	28				graphics-engine	weak	related code 0.77, strength 0.9: callers	src/game/graphics/object_mesh.h	model_object	
 001F7450	108	8			unknown	none	no evidence			
 001F74BC	548	24			unknown	none	no evidence			
@@ -10501,10 +10501,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00357824	4		fields	828	world	high	class 00798340: fields			
 00357828	44	4		828	world	high	class 00798340: vtable			
 00357854	12652	1612		908	engine	high	file 908: reads its variable 0075D8F4			
-0035A9C0	64	4	create	908	engine	high	class 0079ABD4: create			
-0035AA00	1152	24		908	engine	high	file 908: between 0035A9C0 and 0035AE80			
+0035A9C0	64	4	create	908	engine	high	class 0079ABD4: create	src/game/world/callbacks_component.h	registrations	
+0035AA00	1152	24		908	engine	high	file 908: between 0035A9C0 and 0035AE80	src/game/world/callbacks_component.cpp play_one_of	callbacks callbacks_real	
 0035AE80	4		fields	908	engine	high	class 0079ABD4: fields			
-0035AE84	500	20		908	engine	high	file 908: between 0035AE80 and 0035B078			
+0035AE84	500	20		908	engine	high	file 908: between 0035AE80 and 0035B078	src/game/world/callbacks_component.cpp play_sound	callbacks callbacks_real	
 0035B078	4			908	engine	high	class 0079ABD4: vtable			
 0035B07C	16			908	engine	high	class 0079ABD4: vtable			
 0035B08C	64		create	661	graphics-engine	high	class 0078E400: create			
@@ -17807,12 +17807,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00585B64	28				unknown	none	no evidence	src/game/graphics/light_in_pass.h		
 00585B80	988	8			unknown	none	no evidence			
 00585F5C	236				unknown	none	no evidence			
-00586048	92				unknown	none	no evidence			
-005860A4	172				unknown	none	no evidence			
+00586048	92				unknown	none	no evidence	src/game/graphics/model_in_pass.cpp set_mix_color	callbacks callbacks_real	
+005860A4	172				unknown	none	no evidence	src/game/graphics/model_in_pass.cpp set_mix_color	callbacks callbacks_real	
 00586150	88	4			graphics-engine	weak	related code 1.00, strength 1.8: callers			
 005861A8	108				bosses	weak	related code 0.67, strength 1.4: callers			
-00586214	244	8			world	weak	related code 0.62, strength 2.2: callers			
-00586308	200				unknown	none	no evidence			
+00586214	244	8			world	weak	related code 0.62, strength 2.2: callers	src/game/graphics/model_in_pass.cpp change_mix_color	callbacks callbacks_real	
+00586308	200				unknown	none	no evidence	src/game/graphics/model_in_pass.cpp change_mix_color	callbacks callbacks_real	
 005863D0	212	8			world	weak	related code 0.77, strength 0.9: callers			
 005864A4	332	4			unknown	none	no evidence	src/game/graphics/model_in_pass.cpp set_scale	model_is_scaled_0057E4C4	
 005865F0	900	28			unknown	none	no evidence	src/game/graphics/camera.cpp	camera_works_out_00586974 camera_steps_0057E82C	
@@ -18010,7 +18010,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00592854	244	20		839	engine	high	class 00798904: accessor			
 00592948	92	8		839	engine	high	class 00798904: accessor			
 005929A4	20			839	engine	high	file 839: between 00592948 and 00592AB0			
-005929B8	128			839	engine	high	file 839: between 00592948 and 00592AB0			
+005929B8	128			839	engine	high	file 839: between 00592948 and 00592AB0	src/game/world/callbacks_component.cpp ask	callbacks callbacks_real	
 00592A38	120	4		839	engine	high	file 839: between 00592948 and 00592AB0			
 00592AB0	1036	240	fields	839	engine	high	class 00798904: fields			
 00592EBC	68			839	engine	high	file 839: between 00592AB0 and 00592F00			
@@ -18026,7 +18026,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00593220	344	8		839	engine	high	file 839: between 0059319C and 005933B0			
 00593378	56	4		839	engine	high	file 839: between 0059319C and 005933B0			
 005933B0	48	4		839	engine	high	file 839: reads its variable 0075760C			
-005933E0	96			839	engine	high	file 839: between 005933B0 and 00593440			
+005933E0	96			839	engine	high	file 839: between 005933B0 and 00593440	src/game/world/callbacks_component.cpp ask	callbacks callbacks_real	
 00593440	16			839	engine	high	class 00798904: vtable	src/game/world/entity.cpp ~CEntity	entities entities_real	
 00593450	728	20		839	engine	high	class 00798904: vtable	src/game/world/entity.cpp ~CEntity	entities entities_real entity_lists	
 00593728	960	4			unknown	none	no evidence			
@@ -20112,7 +20112,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005DF360	60				graphics-engine	likely	related code 1.00, strength 2.9: callers, neighbors	src/game/graphics/mesh_drawing.cpp	draw_object_0058D8A4 draw_node_0058A35C	
 005DF39C	112				unknown	none	no evidence			
 005DF40C	20				unknown	none	no evidence			
-005DF420	44				unknown	none	no evidence			
+005DF420	44				unknown	none	no evidence	src/game/graphics/model_in_pass.cpp change_mix_color	callbacks callbacks_real	
 005DF44C	44				graphics-engine	weak	related code 1.00, strength 1.5: callers			
 005DF478	72				graphics-engine	weak	related code 0.79, strength 1.1: callers, callees	src/game/graphics/flat_items.cpp	settle_screen_picture_005DF478 draw_screen_picture_0058BFA0	
 005DF4C0	24	4			unknown	none	no evidence			

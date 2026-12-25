@@ -1,0 +1,48 @@
+// The part of an entity that hears what happens in its actions and has it done. docs/animation-trees.md, "What an action sets off".
+#pragma once
+#include <cstdint>
+
+#include "game/base/string_id.h"
+#include "game/world/animation_component.h"
+#include "game/world/component.h"
+
+namespace msr::game {
+
+// A sound as an entity's audio part is asked for it. The original hands it one more number that is always 1.
+struct SoundAsked {
+    StringId sound;                                 // its file
+    StringId joint;                                 // of the entity's model, where it is heard; "": the entity's place
+    StringId group;                                 // "DEFAULT" when nothing is said
+    int32_t type = 0;
+    float volume = 0, nearest = 0, farthest = 0, pitch = 0;
+    float fade_in = 0, fade_out = 0;                // seconds, or so their names say
+    bool of_kind_45 = false;                        // what the audio part makes of it: not checked
+    bool stops_with_action = false, stops_with_entity = false;
+};
+
+// What an entity's audio part (CAudioComponent, not ported) has to be for its actions to be heard.
+class EntitySounds {
+ public:
+    virtual ~EntitySounds() = default;
+    virtual uint32_t play(const SoundAsked& asked) = 0;                          // which it is from now on, 0: none plays. @ 0x002D12FC
+    virtual void stop_later(uint32_t which, float fade_out, float seconds) = 0;   // @ 0x002D21E0
+};
+
+// vtable 0x006D319C
+class CCallbacksComponent : public ActionListener {
+ public:
+    static constexpr uint32_t k3dsSize = 0x30;
+    static CClass s_class;   // @ 0x0079ABD4
+    static void declare(Declare<CCallbacksComponent>&) {}
+    const CClass* get_class() const override { return &s_class; }
+
+    CCallbacksComponent() = default;                                                // @ 0x0035A9C0
+    void happened(int16_t kind, NamedValues* arguments, CAnimatedNode& node) override;   // vtable +0x80. @ 0x00357854
+
+ private:
+    void play_one_of(NamedValues& given);           // kind 0. @ 0x00358150, 0x0035AA00
+    void play_sound(NamedValues& given);            // kind 45. @ 0x00358504, 0x0035AE84
+    void ask(const SoundAsked& asked, float stop_in, float fade_out);
+};
+
+}  // namespace msr::game

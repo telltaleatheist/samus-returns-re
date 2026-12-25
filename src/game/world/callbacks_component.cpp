@@ -1,0 +1,132 @@
+#include "game/world/callbacks_component.h"
+
+#include <iterator>
+#include <string>
+
+#include "crt/arm_float.h"
+#include "crt/random.h"
+#include "game/base/named_values.h"
+#include "game/engine/game_steps.h"
+#include "game/reflection/declare.h"
+#include "game/world/entity.h"
+#include "game/world/model_component.h"
+
+namespace msr::game {
+
+using crt::canonical;
+
+constinit CClass CCallbacksComponent::s_class = a_class<CCallbacksComponent, CComponent>("CCallbacksComponent");
+
+namespace {
+
+// What both kinds of sound are told. FIX (A): the first four and "Stop On Change Anim" of kind 45 are 0 when they aren't said, where the
+// original takes what its stack holds.
+struct Told {
+    explicit Told(NamedValues& given, bool stops_with_entity = false) : given(given) {
+        asked.stops_with_entity = stops_with_entity;
+        static const StringId kPitch("Pitch"), kPitchMost("PitchMax"), kNearest("Radius Min Attenuation"), kFarthest("Radius Max Attenuation"), kVolume("Volume"),
+            kSound("Sound ID"), kFadeIn("Fade In Time"), kFadeOut("Fade Out Time"), kStopIn("Stop In Time"), kWithAction("Stop On Change Anim"),
+            kWithEntity("Stop On Entity Dead");
+        given.get_number(kPitch, &asked.pitch);
+        given.get_number(kPitchMost, &most_pitch);
+        given.get_number(kNearest, &asked.nearest);
+        given.get_number(kFarthest, &asked.farthest);
+        given.get_number(kVolume, &asked.volume);
+        given.get(kSound.hash(), &sound);
+        given.get_number(kFadeIn, &asked.fade_in);
+        given.get_number(kFadeOut, &asked.fade_out);
+        given.get_number(kStopIn, &stop_in);
+        given.get(kWithAction.hash(), &asked.stops_with_action);
+        given.get(kWithEntity.hash(), &asked.stops_with_entity);
+    }
+    // At a joint only with the type "C".
+    void take_joint() {
+        static const StringId kType("Type"), kNode("Node");
+        String type, node;
+        if (given.get(kType.hash(), &type) && type == "C") given.get(kNode.hash(), &node);
+        asked.joint = StringId(node.c_str());
+    }
+    void take_group() {
+        static const StringId kGroup("Sound Group Id");
+        String group;
+        asked.group = StringId(given.get(kGroup.hash(), &group) ? group.c_str() : "DEFAULT");
+    }
+    void draw_pitch() {
+        const float part = canonical(float(crt::random() & 0x7FFF) * 0x1.0002p-15f);
+        asked.pitch = canonical(asked.pitch + canonical(part * canonical(most_pitch - asked.pitch)));
+    }
+
+    NamedValues& given;
+    SoundAsked asked;
+    String sound;
+    float most_pitch = -1.0f, stop_in = -1.0f;
+};
+
+}  // namespace
+
+// Which of up to eight files is drawn, even when there is one. The first of them only comes when no other is there: 0 gives the second as 1 does.
+void CCallbacksComponent::play_one_of(NamedValues& given) {
+    static const StringId kOthers[] = {StringId("Alternative Sound ID 1"), StringId("Alternative Sound ID 2"), StringId("Alternative Sound ID 3"), StringId("Alternative Sound ID 4"),
+                                       StringId("Alternative Sound ID 5"), StringId("Alternative Sound ID 6"), StringId("Alternative Sound ID 7")};
+    static const StringId kType("Sound Type");
+    Told told(given);
+    if (told.sound.length() <= 1) return;
+    String others[std::size(kOthers)];
+    int32_t count = 1;
+    for (size_t i = 0; i < std::size(kOthers); ++i)
+        if (given.get(kOthers[i].hash(), &others[i]) && others[i].length() > 1) ++count;
+    const int32_t drawn = crt::random() % count;
+    const String* chosen = &told.sound;
+    for (size_t i = 0; i < std::size(kOthers) && chosen == &told.sound; ++i)
+        if (others[i].length() > 1 && drawn <= int32_t(i) + 1) chosen = &others[i];
+    if (told.most_pitch > told.asked.pitch) told.draw_pitch();
+    if (*chosen == "[empty]") return;   // a file's word for no sound this time
+    told.take_joint();
+    told.take_group();
+    told.asked.sound = StringId(chosen->c_str());
+    given.get(kType.hash(), &told.asked.type);
+    const float fade_out = told.asked.fade_out;
+    told.asked.fade_out = 0;   // it is only for the stop
+    ask(told.asked, told.stop_in, fade_out);
+}
+
+// "Managed" (0x003586E8) is left out: it is read and passed on to 0x005929B8, which doesn't look at it.
+void CCallbacksComponent::play_sound(NamedValues& given) {
+    Told told(given, true);
+    if (told.most_pitch >= told.asked.pitch) told.draw_pitch();
+    told.take_joint();
+    told.take_group();
+    told.asked.sound = StringId(told.sound.c_str());
+    told.asked.of_kind_45 = true;
+    ask(told.asked, told.stop_in, told.asked.fade_out);
+}
+
+// @ 0x00593220, 0x005929B8, then 0x005933E0
+void CCallbacksComponent::ask(const SoundAsked& asked, float stop_in, float fade_out) {
+    auto* const sounds = dynamic_cast<EntitySounds*>(entity->way(Way::kAudio));
+    const uint32_t which = sounds ? sounds->play(asked) : 0;
+    if (which && stop_in >= 0.0f) sounds->stop_later(which, fade_out, stop_in);
+}
+
+void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimatedNode&) {
+    if (uint16_t(kind) >= 0xF9) return;
+    switch (kind) {   // the table at 0x00357878
+        case 0:
+            if (!cutscene_holds_fades()) play_one_of(*arguments);
+            return;
+        case 45:
+            if (!cutscene_holds_fades()) play_sound(*arguments);
+            return;
+        case 77: case 78: case 162: case 163: case 224:   // 0x003587F0
+            if (CComponent* const model = entity->way(Way::kModelUpdater)) static_cast<CModelUpdaterComponent*>(model)->happened(kind, *arguments);
+            return;
+        // Nothing in the original either.
+        case 26: case 36: case 39: case 41: case 46: case 52: case 53: case 63: case 65: case 75: case 97: case 102: case 103: case 104: case 105:
+        case 107: case 110: case 125: case 126: case 133: case 134: case 135: case 136: case 139: case 143: case 144: case 145: case 149: case 150:
+        case 159: case 160: case 166: case 168: case 194: case 195: case 196: case 198: case 200: case 201: case 202: case 211: case 226: case 227:
+            return;
+        default: log_once("What an action sets off with number " + std::to_string(kind) + " isn't ported");
+    }
+}
+
+}  // namespace msr::game

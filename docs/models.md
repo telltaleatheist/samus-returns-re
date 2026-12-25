@@ -194,7 +194,7 @@ green at the rim and clear in the middle, even with no light in the world: the f
 **What a creature's code can change at play**, for the stories that port them:
 
 - one of a material's own three colors: 0x1F73BC (object, material, which, color), through 0x5860A4 (by number), 0x586048 (by the material's name) and 0x585F64 (all of them). `CModelUpdaterComponent` (0x3A8B74), `CGammaAIComponent` (0x30FA4C,
-  0x312074, 0x314EC8), `CBossAIComponent` (0x2E7284) and two script functions (0x236444, 0x24402C) use them. When, and with which values: not checked;
+  0x312074, 0x314EC8), `CBossAIComponent` (0x2E7284) and two script functions (0x236444, 0x24402C) use them. `CModelUpdaterComponent`'s is ported ([animation-trees.md](animation-trees.md), "What an action sets off"); of the others, when and with which values: not checked;
 - which parts show: 0x3A82A4. At rest the file already hides some, like the Gamma's closed head and the Zeta's mouth target.
 
 ## What comes after

@@ -1,4 +1,4 @@
-// Our side of tests/world/model_component.py. stdin: a command to a line; stdout: what an entity's model part and its model are then.
+// Our side of tests/world/model_component.py and callbacks.py. stdin: a command to a line; stdout: what an entity's model part and its model are then.
 #include <algorithm>
 #include <bit>
 #include <cstdio>
@@ -13,6 +13,8 @@
 
 #include "crt/arm_float.h"
 #include "crt/random.h"
+#include "game/base/named_values.h"
+#include "game/data/file_reader.h"
 #include "game/engine/game_clock.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
@@ -31,6 +33,7 @@
 #include "game/world/actor_class.h"
 #include "game/world/actor_class_parts.h"
 #include "game/world/animation_component.h"
+#include "game/world/callbacks_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/model_component.h"
@@ -68,6 +71,18 @@ void say(const void* from, size_t bytes) {
     }
 }
 
+// The entity's audio part: it writes down what it is asked for.
+struct Sounds : CComponent, EntitySounds {
+    uint32_t plays = 0;
+    uint32_t play(const SoundAsked& a) override {
+        std::printf("plays %d %s %s %s", a.type, a.sound.c_str(), a.joint.c_str(), a.group.c_str());
+        for (const float each : {a.volume, a.nearest, a.farthest, a.pitch, a.fade_in, a.fade_out}) std::printf(" %08x", bits(each));
+        std::printf(" %d %d %d\n", a.of_kind_45, a.stops_with_action, a.stops_with_entity);
+        return plays;
+    }
+    void stop_later(uint32_t which, float fade_out, float seconds) override { std::printf("stops %u %08x %08x\n", which, bits(fade_out), bits(seconds)); }
+};
+
 struct Bag : PlayerItems {
     float gravity = 0, varia = 0;
     float amount(const StringId& item) const override { return item == StringId("ITEM_GRAVITY_SUIT") ? gravity : item == StringId("ITEM_VARIA_SUIT") ? varia : 0; }
@@ -77,6 +92,8 @@ struct There {
     ~There() { entity.parts.clear(), entity.actor_class = nullptr; }
     CCharClass kind;
     Bag bag;
+    Sounds sounds;
+    CCallbacksComponent callbacks;
     CEntity entity;
     AnimationTreeFile file{StringId("")};
     Action action{1};
@@ -128,6 +145,25 @@ void show(There& there, There* other, resource::ResourceManager& resources) {
     for (const ObjectMeshId& id : item.model()->m_ids) std::printf(" %08x:%d", id.m_name.hash(), id.m_shown);
     std::printf("\njoints");
     for (const Joint& joint : item.model()->m_skeleton->m_joints) std::printf(" "), say(&joint.m_in_model, 64);
+    std::puts("");
+}
+
+// The colors that its materials have been given, where each finds its own, and those that change.
+void show_colors(const DrawnModel& item) {
+    const ModelObject& model = *item.model();
+    std::printf("colors ");
+    say(model.m_mix, sizeof model.m_mix);
+    std::printf("\nmaterials");
+    for (const Material& one : model.m_materials) {
+        for (uint32_t i = 0; i < 3; ++i) {
+            const float* const at = one.m_mix[i];
+            const auto place = size_t((reinterpret_cast<const char*>(at) - reinterpret_cast<const char*>(model.m_mix)));
+            at == one.m_from->colors.mix[i] ? std::printf(" file") : place < sizeof model.m_mix ? std::printf(" %zu", place) : std::printf(" moved");
+            for (const uint8_t byte : one.m_mix_bytes[i]) std::printf("%02x", byte);
+        }
+    }
+    std::printf("\nchanges");
+    for (uint32_t i = 0; i < item.m_change_count; ++i) std::printf(" "), say(&item.m_changes[i], sizeof(MixChange));
     std::puts("");
 }
 
@@ -302,6 +338,28 @@ int main() {
         } else if (what == "shake") {
             const float seconds = float(number());
             part->shake(seconds, float(number()));
+        } else if (what == "sounds") {   // "none", or whether one that is asked for plays
+            words >> name;
+            there->sounds.plays = name == "1" ? 7 : 0;
+            there->callbacks.entity = &there->entity;
+            there->entity.ways[size_t(Way::kAudio)] = name == "none" ? nullptr : &there->sounds;
+            continue;
+        } else if (what == "happens") {
+            const auto kind = int16_t(number());
+            std::string hex;
+            words >> hex;
+            std::vector<uint8_t> data;
+            for (size_t i = 0; i + 1 < hex.size(); i += 2) data.push_back(static_cast<uint8_t>(std::stoi(hex.substr(i, 2), nullptr, 16)));
+            data::FileReader from(data);
+            NamedValues values;
+            values.read(from, false);
+            there->callbacks.happened(kind, &values, there->node);
+            std::printf("random %d\n", crt::random());
+            if (part->m_held) std::printf("can %d\n", part->m_held->m_object.m_can_be_unseen);
+            continue;
+        } else if (what == "colors") {
+            if (part->m_held) show_colors(*part->m_held->m_object.m_item);
+            continue;
         } else if (what == "drop") {
             for (There* const one : {other.get(), there.get()})
                 if (one) one->entity.ways[size_t(Way::kModelUpdater)] = nullptr, one->entity.parts.clear(), one->part.reset();

@@ -15,6 +15,16 @@ class AnimationPlayer;
 struct ModelMotion;
 struct ModelObject;
 
+// A color of a material on its way to another.
+struct MixChange {                                     // 0x30 bytes
+    float m_from[4];                                   // +0x00
+    float m_to[4];                                     // +0x10
+    float m_left;                                      // +0x20, seconds
+    float m_seconds;                                   // +0x24
+    uint32_t m_material;                               // +0x28
+    uint32_t m_which;                                  // +0x2C
+};
+
 struct DrawnModel : DrawnItem {                        // @ 0x00175580
     static constexpr uint32_t k3dsSize = 0x2C8;
 
@@ -39,8 +49,13 @@ struct DrawnModel : DrawnItem {                        // @ 0x00175580
     bool joint_place(const StringId& name, Matrix& out);
     // Where the joint is at rest, from the middle of the model, by its scale but not turned. False without that joint. @ 0x005E0A50, 0x005E0BC0
     bool joint_at_rest(const StringId& name, Matrix& out);
+    // One of a material's three colors, at once or in so many seconds. False without that material.
+    bool set_mix_color(const StringId& material, uint32_t which, const float (&color)[4]);   // @ 0x00586048, 0x005860A4
+    // False too when nine others change. @ 0x00586214, 0x00586308
+    bool change_mix_color(const StringId& material, uint32_t which, const float (&color)[4], float seconds);
     void move(ObjectPlace& to);                        // @ 0x001D53C8, the sphere grows with the largest of the three scales
     void set_scale(const Vector3& scale);              // @ 0x005864A4, the same
+    void step_changes(float seconds);                  // @ 0x001E9328
 
     Bounds m_bounds;                                   // +0x08
     bool m_shown = false;                              // +0x40, off: its animations rest
@@ -48,7 +63,10 @@ struct DrawnModel : DrawnItem {                        // @ 0x00175580
     ObjectPlace m_place;                               // +0x48, what the model's object has
     resource::Resource* m_file = nullptr;              // +0xA4, the last one it was given
     ModelMotion* m_motion = nullptr;                   // +0xA8, null while it never had a model
-    // +0xAC not kept, 524 bytes: the rest of ModelMotion, a point in it, and colors that fade
+    // +0xAC not kept, 52 bytes: the rest of ModelMotion and a point in it
+    MixChange m_changes[9];                            // +0xE0
+    // +0x290 not kept, 36 bytes: the changes in their order, those that go on first; ours are moved themselves
+    uint32_t m_change_count = 0;                       // +0x2B4, that go on
     uint32_t m_seen_in_step = 0;                       // +0x2B8, g_step_count when it was last seen in one of its places in the large pool
     // +0x2BC not kept, 1 byte: whether it has a model
     bool m_settled = false;                            // +0x2BD, nothing has moved since its joints were settled

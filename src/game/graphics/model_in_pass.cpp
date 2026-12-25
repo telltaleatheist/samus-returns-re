@@ -1,5 +1,6 @@
 #include "game/graphics/model_in_pass.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstring>
 #include <memory>
@@ -9,6 +10,8 @@
 #include "game/graphics/item_pools.h"
 #include "game/graphics/model_motion.h"
 #include "game/graphics/model_object.h"
+#include "game/math/interpolate.h"
+#include "game/math/unit.h"
 #include "game/resource/graphics_resource.h"
 #include "game/resource/model.h"
 #include "game/resource/resource_manager.h"
@@ -109,10 +112,12 @@ void DrawnModel::show(resource::Resource* file) {
 
 // The original also goes on here for what isn't shown when a flag of the drawer's (+0xCEB9) is on. What sets it: not looked for.
 void DrawnModel::step(float seconds, bool hidden_too) {
-    if (!(m_shown || hidden_too || (m_in_pool && moves())) || !model()) return;   // FIX (A): the original reads through null
+    if (!model()) return;   // FIX (A): the original reads through null
+    if (!m_shown && !hidden_too && !(m_in_pool && moves())) return step_changes(seconds);
     if (m_with_scene) seconds = canonical(g_drawer->m_speed * seconds);
     if (m_motion && m_motion->m_player && m_motion->m_player->move(m_motion->m_pose, seconds, m_holds_still)) m_settled = false;
     if (m_settled) return;
+    step_changes(seconds);
     model()->step(seconds);
     m_settled = m_with_scene = true;
 }
@@ -123,6 +128,54 @@ void DrawnModel::step_at_once(float seconds, bool hidden_too) {
 }
 
 bool DrawnModel::moves() const { return (m_motion && m_motion->m_player) || (model() && !model()->m_material_animations.empty()); }
+
+bool DrawnModel::set_mix_color(const StringId& material, uint32_t which, const float (&color)[4]) {
+    const int32_t found = model() ? model()->find_material(material) : -1;
+    if (found < 0) return false;
+    float held[4];
+    std::transform(color, color + 4, held, unit);
+    model()->set_mix_color(uint32_t(found), which, held);
+    for (uint32_t i = 0; i < m_change_count; ++i)   // what takes the place of one that is over isn't looked at, as in the original
+        if (m_changes[i].m_material == uint32_t(found) && m_changes[i].m_which == which) std::swap(m_changes[i], m_changes[--m_change_count]);
+    return true;
+}
+
+// FIX (A): nothing for a fourth color, which the original would begin with the object's own first words.
+bool DrawnModel::change_mix_color(const StringId& material, uint32_t which, const float (&color)[4], float seconds) {
+    const int32_t found = model() ? model()->find_material(material) : -1;
+    if (found < 0 || which >= 3) return false;
+    MixChange* const end = m_changes + m_change_count;
+    MixChange* const change = std::find_if(m_changes, end, [&](const MixChange& one) { return one.m_material == uint32_t(found) && one.m_which == which; });
+    if (change == end) {
+        if (m_change_count == std::size(m_changes)) return false;
+        ++m_change_count;
+    }
+    std::transform(model()->m_materials[size_t(found)].m_mix[which], model()->m_materials[size_t(found)].m_mix[which] + 4, change->m_from, unit);
+    std::transform(color, color + 4, change->m_to, unit);
+    change->m_left = change->m_seconds = seconds;
+    change->m_material = uint32_t(found);
+    change->m_which = which;
+    return true;
+}
+
+// One that is to take no time ends with the color it began with: 0 / 0 counts as 1.
+void DrawnModel::step_changes(float seconds) {
+    if (!(seconds > 0.0f)) return;
+    for (uint32_t i = 0; i < m_change_count;) {
+        m_changes[i].m_left = canonical(m_changes[i].m_left - seconds);
+        MixChange change = m_changes[i];
+        if (change.m_left < 0.0f) {
+            change.m_left = m_changes[i].m_left = 0;
+            std::swap(m_changes[i], m_changes[--m_change_count]);
+        } else {
+            ++i;
+        }
+        const float part = canonical(change.m_left / change.m_seconds);
+        float now[4];
+        for (int k = 0; k < 4; ++k) now[k] = unit(interpolate(change.m_to[k], change.m_from[k], part));
+        model()->set_mix_color(change.m_material, change.m_which, now);
+    }
+}
 
 void DrawnModel::move_by(AnimationPlayer& player) {
     if (!m_motion) m_motion = new ModelMotion;

@@ -28,6 +28,8 @@ void LargeItemPool::give_back_all(const DrawnModel&) {}
 void ModelObject::fill() {}
 void ModelObject::step(float) { tell("settled"); }
 void ModelObject::settle() {}
+int32_t ModelObject::find_material(const StringId&) const { return -1; }
+void ModelObject::set_mix_color(uint32_t, uint32_t, const float (&)[4]) {}
 Joint* Skeleton::find(uint32_t) { return nullptr; }
 void LoadedObject::set_resource(resource::Resource*) {}
 void LoadedAnimation::set(resource::Resource*) {}

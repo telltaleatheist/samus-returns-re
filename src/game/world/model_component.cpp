@@ -6,6 +6,7 @@
 
 #include "crt/arm_float.h"
 #include "crt/random.h"
+#include "game/base/named_values.h"
 #include "game/engine/game_clock.h"
 #include "game/engine/game_object.h"
 #include "game/graphics/frame_drawing.h"
@@ -140,6 +141,38 @@ void CModelUpdaterComponent::set_visible(bool visible) {
     if (m_visible == visible) return;
     m_visible = visible;
     if (m_held) m_held->set_shown(visible);
+}
+
+// FIX (A): a number of a color, or the seconds, that isn't said is 0, where the original takes what its stack holds.
+void CModelUpdaterComponent::happened(int16_t kind, NamedValues& with) {
+    static const StringId kPart("Node"), kEnabled("Enabled"), kMaterial("MaterialName"), kWhich("PropertyName"), kSeconds("Time"),
+        kColor[] = {StringId("ColorR"), StringId("ColorG"), StringId("ColorB"), StringId("ColorA")};
+    if (!m_held) return;
+    if (kind == 77 || kind == 78) {
+        String part;
+        with.get(kPart.hash(), &part);
+        show_part(StringId(part.c_str()), kind == 78);
+    } else if (kind == 224) {
+        bool can = true;
+        with.get(kEnabled.hash(), &can);
+        m_held->m_object.set_can_be_unseen(can);
+    } else if (kind == 162 || kind == 163) {
+        String material;
+        int32_t which = 0;
+        float color[4]{}, seconds = 0;
+        with.get(kMaterial.hash(), &material);
+        with.get(kWhich.hash(), &which);
+        for (int i = 0; i < 4; ++i) with.get_number(kColor[i], &color[i]);
+        DrawnModel& model = *m_held->m_object.m_item;
+        if (kind == 162) {
+            model.set_mix_color(StringId(material.c_str()), uint32_t(which), color);
+            return;
+        }
+        with.get_number(kSeconds, &seconds);
+        for (float& each : color)
+            if (each < 0.0f) each = 1.0f;
+        model.change_mix_color(StringId(material.c_str()), uint32_t(which), color, seconds);
+    }
 }
 
 void CModelUpdaterComponent::placed(const Vector3& at) {

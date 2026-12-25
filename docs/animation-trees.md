@@ -132,20 +132,44 @@ It has the tree (+0x30) and starts actions by name.
 - **When the model changes**, nobody tells the tree, and no actor file does it: [entities.md](entities.md), "The model". Ours keeps no model in the tree, but asks the entity's part for it each time. The other way round, a tree
   that goes before its model is forgotten by it ([fixes.md](fixes.md)).
 
+## What an action sets off (`src/game/world/callbacks_component.h`, `CCallbacksComponent`)
+
+The entity's callbacks part (class record 0x79ABD4, the animation part's +0xB0) hears of each event and note (0x357854). It goes by the kind, a number, through a table of 249 at 0x357878. In the cartridge's 400
+different actor files there are 2,584 actions with 12,017 events and 817 notes, of 119 kinds. The most frequent:
+
+| kind | events and notes | files | what it does | ours |
+|---|---|---|---|---|
+| 0 | 6,724 | 188 | plays one of up to eight sounds (0x358150, 0x35AA00) | up to the audio part |
+| 128, 130, 114 | 1,051, 741, 482 | 89, 78, 84 | handed on to the effects part (+0x194), its vtable +0x74 | no |
+| 45 | 670 | 71 | plays a sound (0x358504, 0x35AE84) | up to the audio part |
+| 163, 162 | 548, 223 | 39, 32 | a color of a material changes in so many seconds, or at once | yes |
+| 55 | 353 | 57 | 0x35875C, not read | no |
+| 153 | 247 | 24 | not read | no |
+| 224 | 198 | 25 | whether the model can be out of view | yes |
+| 77, 78 | 173, 125 | 23, 13 | hides or shows a part of the model | yes |
+
+These twelve are 11,535 of the 12,834. The figures are counted from what `actor_files_real` compares with the original line by line. For 43 of the 249 the original does nothing. Each other kind that isn't ported is
+named in the log once, by its number.
+
+**The sounds.** Both kinds first ask whether a cutscene is being skipped (+0xC44 of the object at `*0x76F320`, which 0x2ECAD4 sets): if so nothing happens, and nothing is drawn. Then, with 0x103580, the one sequence of random numbers
+that the whole game shares:
+
+- Kind 0 draws which sound, also when there is only one: the remainder by how many there are. The k-th alternative is taken when the remainder is at most k, so the first alternative comes for 0 and for 1, and the
+  sound that is named first only without alternatives, or when those that are there don't start with the first.
+- Kind 0 draws the pitch when "PitchMax" is above "Pitch"; kind 45 also when they are equal. "PitchMax" is -1 when it isn't said, so without it neither does.
+- A drawn sound called "[empty]" is none at all (0x16EDEC): the file's way to stay silent now and then. Kind 45 doesn't look for it.
+- Only then is the entity's audio part (+0x1AC) looked for (0x593220, 0x5929B8, 0x5933E0). So the sequence goes on alike whether there is one or not.
+
+With the type "C" it is heard at the joint "Node" of the model, else at the entity. Ours hands all of it to `EntitySounds`, which nobody is yet: the audio part isn't ported. "Managed", which kind 45 reads, goes to 0x5929B8,
+and that doesn't look at it. No file says it.
+
+**The model part's kinds** (0x3A8B74). A material is found by its name, the last with it (0x19E400), and "PropertyName" is which of its three colors. A change (0x586214, 0x586308) starts from the color that is there; up to nine run in a model
+(+0xE0 of the thing in the scene, their order at +0x290), and each step of the thing moves them on (0x1E9328), also while it is hidden. A color set at once ends the change of the same color. One that an animation of the
+model's file moves is kept but not seen (0x1F73BC). A change of 0 seconds ends with the color it began with; no file has one. Below 0 a number of kind 163's color counts as 1. Nothing here touches the lights: the three colors are the
+combiner's ([models.md](models.md)). Kinds 59, 85 and 218 go to the model part too and aren't ported; the files have 85 alone, 17 times.
+
 ## Not ported yet
 
-- **Who hears of an action's events and notes.** The part's +0xB0 is the entity's callbacks part (0x357854), which hands many of them to 0x351C7C. Ours has a place for it (`ActionListener`), with nobody there yet.
-  It goes by the event's kind, a number, through a table of 249 at 0x357878. In the cartridge's actor files (400, 6 of which weren't read to their end; 1,962 actions) there are 8,320 events and 489 notes. The most frequent:
-
-  | kind | events and notes | files | where it goes |
-  |---|---|---|---|
-  | 0 | 4,487 | 181 | 0x358150, code of its own that reads numbers from its arguments; what it does: not checked |
-  | 128, 130, 114 | 661, 487, 426 | 83, 72, 77 | handed on to the entity's effects part (+0x194), its vtable +0x74 |
-  | 163, 162, 78, 77, 224 | 494, 199, 107, 135, 108 | 33, 26, 11, 17, 19 | handed on to the model part (+0x160), its vtable +0x74 |
-  | 45 | 420 | 65 | 0x358504, like kind 0 |
-  | 55 | 227 | 51 | 0x35875C, not read |
-
-  These eleven kinds are 7,751 of the 8,809.
 - **Which of its animations Samus takes** by where Samus aims and whether the gun fires (0x3BA7A8). Ours takes "Default", as the original does for someone without a gun or for an action with one animation.
 - Those who ask to be told that an action ended (0x353330), the part's conditions (0x352508), bringing the model up to date at once (flag 0x400, 0x1D42CC), and a model's own player when its file names no tree (0x1B9328).
 
@@ -163,4 +187,7 @@ It has the tree (+0x30) and starts actions by name.
   sometimes starts another action from inside or makes the node wait. An action's animation is found by the test in both, since the reading of the files is `actor_files`' part.
 - `actions_real`: the same with the actions of 127 of the player's actor files, all those whose tree has a model that fits it in `tree_steps_real`; of 400 files 286 have actions. The lengths, calls and names are theirs, the
   animations aren't.
+- `callbacks`: drawn events of the seven kinds on an entity with a drawn model, with an audio part that plays, one that doesn't, and none. After each, what the audio part is asked for, the next random number, the materials'
+  colors and those that change are compared, and again after steps. Skipping a cutscene isn't: nothing in ours can say so yet.
+- `callbacks_real`: every different event and note of these kinds in the player's actor files. The sounds go to an entity without a model, the others to the first model that their own file names.
 - Not compared, only read: the part's calls by name ("SetAction", "LoadAnimTree" and the others), its start in play (0x351470) and 0x3515D8.

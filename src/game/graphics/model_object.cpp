@@ -1,5 +1,6 @@
 #include "game/graphics/model_object.h"
 
+#include <algorithm>
 #include <bit>
 
 #include "game/engine/game_clock.h"
@@ -34,6 +35,26 @@ void ModelObject::step(float seconds) {
     m_moved_in = g_step_count;
     for (const auto& animation : m_material_animations)
         if (animation) animation->step(seconds);
+}
+
+int32_t ModelObject::find_material(const StringId& name) const {
+    for (size_t i = m_materials.size(); i-- > 0;)
+        if (name_hash(m_materials[i].m_from->name) == name.hash()) return int32_t(i);
+    return -1;
+}
+
+// A fourth color is the next material's first, as in the original. FIX (A): nothing past the last, where the original writes behind the object, or
+// for a material that a model given later doesn't have.
+void ModelObject::set_mix_color(uint32_t material, uint32_t which, const float (&color)[4]) {
+    const uint64_t place = uint64_t(material) * 3 + which;
+    if (material >= m_materials.size() || place >= kMovedMaterials * 3) return;
+    float(&kept)[4] = m_mix[place / 3][place % 3];
+    std::copy_n(color, 4, kept);
+    if (which >= 3) return;
+    Material& of = m_materials[material];
+    if (of.m_mix[which] != of.m_from->colors.mix[which]) return;
+    of.m_mix[which] = kept;
+    of.take_mix_color(which);
 }
 
 // FIX (A): a resource that isn't a loaded model gives nothing; a material's animation without a material, or a node without its mesh or
