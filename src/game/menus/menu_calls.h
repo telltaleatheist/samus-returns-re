@@ -2,8 +2,12 @@
 // original's address, that does nothing or as little as the widgets can't do without. One that is ported moves to its own
 // file, and its line goes. docs/menus.md, "What the widgets ask the manager".
 #pragma once
+#include <memory>
+#include <optional>
+
+#include "game/base/string_id.h"
 #include "game/math/vector2.h"
-#include "game/menus/widget_event.h"
+#include "game/menus/event_handlers.h"
 
 namespace msr::game {
 
@@ -29,6 +33,15 @@ void delete_widget(CDisplayObject& widget);
 
 // Tells the widget and its parents. 0x0018E2B8, 0x0018C52C, 0x0018E3D4
 void send_event(CDisplayObject& widget, EventKind kind);
+
+// The stages by name and number. None of either: nothing.
+std::optional<int32_t> stage_called(const StringId& name);   // 0x0044C880
+const char* stage_name(int32_t stage);                       // 0x0018C730
+
+const TouchShape* touch_shape(uint32_t name);                // by its name's hash, or null. 0x0044BB80
+
+// A handler that calls a script's function of that name. 0x00316968, 0x004F3C74; ours does nothing when it is called
+std::unique_ptr<EventHandler> script_handler(const char* function);
 
 // The stage "Down" in pixels. The original has the numbers written in where it needs them (0x00516BB4).
 Vector2 lower_screen();

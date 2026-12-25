@@ -157,12 +157,15 @@ add_library(msr_game STATIC
   src/game/menus/display_container.cpp
   src/game/menus/display_object.cpp
   src/game/menus/effects.cpp
+  src/game/menus/event_handlers.cpp
   src/game/menus/menu_calls.cpp
   src/game/menus/menu_manager.cpp
   src/game/menus/placement.cpp
   src/game/menus/stage.cpp
   src/game/menus/sprite_sheet.cpp
   src/game/menus/symbol_tables.cpp
+  src/game/menus/widget_calls.cpp
+  src/game/menus/widget_properties.cpp
   src/game/reflection/class.cpp
   src/game/reflection/class_table.cpp
   src/game/reflection/classes.cpp
@@ -189,7 +192,7 @@ add_library(msr_game STATIC
   src/game/tunables/world_tunables.cpp
   src/game/world/husks.cpp)
 target_include_directories(msr_game PUBLIC src)
-target_link_libraries(msr_game PUBLIC msr_lua msr_clock msr_float_math)
+target_link_libraries(msr_game PUBLIC msr_lua msr_clock msr_float_math msr_data)   # each needs the other
 msr_game_code(msr_game)
 
 add_library(msr_platform STATIC
@@ -254,6 +257,8 @@ add_executable(list_test EXCLUDE_FROM_ALL tests/base/list_test.cpp)
 target_link_libraries(list_test PRIVATE msr_game)
 add_executable(effects_test EXCLUDE_FROM_ALL tests/menus/effects_test.cpp)
 target_link_libraries(effects_test PRIVATE msr_game)
+add_executable(event_handlers_test EXCLUDE_FROM_ALL tests/menus/event_handlers_test.cpp)
+target_link_libraries(event_handlers_test PRIVATE msr_game)
 add_executable(step_pacer_test EXCLUDE_FROM_ALL tests/engine/step_pacer_test.cpp)
 target_link_libraries(step_pacer_test PRIVATE msr_clock)
 add_executable(loop_order_probe EXCLUDE_FROM_ALL tests/engine/loop_order_probe.cpp)

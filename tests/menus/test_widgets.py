@@ -3,7 +3,7 @@ import binascii
 
 from engine.calls import PAGE
 from harness.differential import Block, Case, Name, Object
-from menus.widgets import DELETE_AT_ONCE, container, named, pair, tested, text, tree, widget
+from menus.widgets import AT_ONCE, DELETE_AT_ONCE, container, named, pair, tested, text, tree, unlink, widget
 
 CONTAINER = "CDisplayObjectContainer"
 RELEASE = 0x30490C
@@ -52,16 +52,6 @@ new(0x001AFE48, "CDisplayObject")
 widgets(0x004A6DE0, "w->start();", of=("Leaf", "One"))
 
 
-def unlink(calls):
-    """0x18C774: what it does at once, up to where the widget is deleted."""
-    calls.note(f"delete_widget {named(calls)}")
-    at = calls.reg("r1")
-    calls.set("r0", calls.word(at + 0xC8))
-    calls.set("pc", 0x18E118)
-    return calls.RUN
-
-
-AT_ONCE = dict(calls={0x18C774: unlink}, delete=DELETE_AT_ONCE)
 widgets(0x004F07EC, "w->start();", of=("Root", "Box", "Empty"), name="start_container", **AT_ONCE)
 widgets(0x004F0220, "w->on_take_apart();", of=("Root", "Box", "Empty"), **AT_ONCE)
 widgets(0x004F0814, "c->delete_children();", of=("Root", "Box", "Empty"), **AT_ONCE)

@@ -1,6 +1,7 @@
 #include "game/menus/display_object.h"
 
 #include <cmath>
+#include <utility>
 
 #include "crt/arm_float.h"
 #include "game/menus/display_container.h"
@@ -74,6 +75,58 @@ void CDisplayObject::take_place_in_order(int32_t& next) {
     m_order_in_tree = next--;
     m_order_is_new = true;
 }
+
+void CDisplayObject::dispatch(WidgetEvent& event) {
+    if (!event.m_stopped) {
+        switch (event.m_kind) {
+            case EventKind::kEntered: on_entered(event); break;
+            case EventKind::kLeft: on_left(event); break;
+            case EventKind::kSelected: on_selected(event); break;
+            case EventKind::kUnselected: on_unselected(event); break;
+            case EventKind::kGoLeft: on_go_left(event); break;
+            case EventKind::kGoRight: on_go_right(event); break;
+            case EventKind::kGoUp: on_go_up(event); break;
+            case EventKind::kGoDown: on_go_down(event); break;
+            case EventKind::kLeftStickLeft: on_left_stick_left(event); break;
+            case EventKind::kLeftStickRight: on_left_stick_right(event); break;
+            case EventKind::kLeftStickUp: on_left_stick_up(event); break;
+            case EventKind::kLeftStickDown: on_left_stick_down(event); break;
+            case EventKind::kActivated: on_activated(event); break;
+            case EventKind::kCancel: on_cancel(event); break;
+            case EventKind::kRButton: on_r_button(event); break;
+            case EventKind::kLButton: on_l_button(event); break;
+            case EventKind::kRTrigger: on_r_trigger(event); break;
+            case EventKind::kLTrigger: on_l_trigger(event); break;
+            case EventKind::kX: on_x(event); break;
+            case EventKind::kY: on_y(event); break;
+            case EventKind::kTouchPressed: on_touch_pressed(event); break;
+            case EventKind::kTouchUnpressed: on_touch_unpressed(event); break;
+            case EventKind::kTouchClick: on_touch_click(event); break;
+            case EventKind::kStartDragged: on_start_dragged(event); break;
+            case EventKind::kEndDragged: on_end_dragged(event); break;
+            case EventKind::kUpdateDragged: on_update_dragged(event); break;
+            case EventKind::kStartButton: on_start_button(event); break;
+            case EventKind::kActivateReleased: on_activate_released(event); break;
+            default: break;   // these go to the handlers alone
+        }
+    }
+    m_handlers.run(event);
+}
+
+void CDisplayObject::add_handler(EventKind kind, std::unique_ptr<EventHandler> handler, std::unique_ptr<EventCondition> condition,
+                                 uint32_t phases) {
+    m_handlers.add(kind, std::move(handler), std::move(condition), phases);
+}
+
+void CDisplayObject::on_selected(const WidgetEvent& event) {
+    if (event.m_phase == EventPhase::kAtWidget) set_state(String("Selected"), false, false);
+}
+
+void CDisplayObject::on_unselected(const WidgetEvent& event) {
+    if (event.m_phase == EventPhase::kAtWidget) set_state(String("Unselected"), false, false);
+}
+
+void CDisplayObject::set_state(const String&, bool, bool) {}
 
 void CDisplayObject::on_entered(const WidgetEvent& event) {
     if (event.m_phase != EventPhase::kAtWidget) return;
@@ -213,7 +266,7 @@ void CDisplayObject::take_apart() {
     if (m_focusable) take_from_focus_list(*this);
     for (uint32_t i = 0; i < m_effect_count; ++i) delete effect_at(i);
     m_effect_count = 0;
-    mE8 = false;
+    m_is_set_up = false;
     v20();
 }
 

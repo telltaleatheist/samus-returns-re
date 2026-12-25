@@ -13,15 +13,6 @@ using crt::canonical;
 
 MenuManager* g_menus;
 
-void begin_widget(CDisplayObject& widget, const StringId& name) {
-    if (widget.mE8) widget.take_apart();
-    widget.mE8 = true;
-    widget.m_parent = nullptr;
-    widget.m_name = name;
-    widget.start();
-    widget.v18();
-}
-
 MenuManager::MenuManager() {
     m_input.m_inputs = 0x3F73FFB;
     m_input.m_hears_when_paused = true;
@@ -30,7 +21,7 @@ MenuManager::MenuManager() {
 
 void MenuManager::start() {
     m_root = new CDisplayObjectContainer;
-    begin_widget(*m_root, StringId("Root"));
+    m_root->set_up(StringId("Root"), nullptr);
     redraw_later(*m_root);
     m_root->m_own.m_in_tree = true;
     add_stage(StringId("Up"), kStageUp).set_on(true);

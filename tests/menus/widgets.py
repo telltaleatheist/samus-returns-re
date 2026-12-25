@@ -1,14 +1,29 @@
 """What the tests of the widgets share: trees of made-up widgets, and what stands for the functions that aren't ported
 (src/game/menus/menu_calls.h), which note what they were asked on both sides."""
+import ctypes
 import zlib
 
 from engine.calls import Calls
+from harness.additions import Addition
 from harness.differential import Block, Object, differential
 from harness.heap import Heap
 from harness.names import Names
 
-SOURCES = ["src/game/menus/placement.cpp", "src/game/menus/display_object.cpp", "src/game/menus/display_container.cpp",
+SOURCES = [*(f"src/game/menus/{name}.cpp" for name in ("placement", "display_object", "display_container", "effects", "event_handlers",
+                                                       "widget_calls", "widget_properties")),
+           *(f"src/game/base/{name}.cpp" for name in ("list", "memory_stream", "named_values")), "src/game/engine/easing.cpp", "src/crt/random.cpp",
            "src/game/math/vector2.cpp", "src/game/math/interpolate.cpp", "src/game/reflection/class.cpp", "src/game/base/string.cpp", "src/crt/c_string.cpp"]
+
+
+class Fresh(Addition):
+    """The widgets of a case start without handlers: ours keeps those where the original has no place, so no test can set them."""
+    def before_ours(self, library, case):
+        for item in case.memory.items:
+            if item.type and item.type.name in WIDGETS:
+                library.widget_has_no_handlers(ctypes.c_void_p(item.here))
+
+
+WIDGETS = ["msr::game::CDisplayObject", "msr::game::CDisplayObjectContainer", "msr::game::Listening"]
 CONTAINER_VTABLE, CONTAINER_RECORD, MANAGER = 0x6E5548, 0x79C498, 0x76F32C
 
 
@@ -89,6 +104,7 @@ struct PlaceInList {
 SUPPORT = """
 using namespace msr;
 using namespace msr::game;
+extern "C" void widget_has_no_handlers(CDisplayObject* w) { new (&w->m_handlers) EventHandlers; }
 void calls_during(const char*) {}
 namespace msr {
 std::span<CClass* const> all_classes() { return {}; }
@@ -104,6 +120,18 @@ void add_to_focus_list(CDisplayObject& w) { note("add_to_focus_list %s", named(w
 void take_from_focus_list(CDisplayObject& w) { note("take_from_focus_list %s", named(w)); }
 void focus_number_changed(CDisplayObject& w) { note("focus_number_changed %s", named(w)); }
 void send_event(CDisplayObject& w, EventKind kind) { note("send_event %s %d", named(w), int(kind)); }
+std::optional<int32_t> stage_called(const StringId& name) {
+    note("stage_called %s", name.c_str());
+    const uint32_t stage = given("stage");
+    return stage ? std::optional<int32_t>(stage) : std::nullopt;
+}
+const char* stage_name(int32_t stage) { note("stage_name %d", int(stage)); return given("stage_name") ? "Down" : nullptr; }
+const TouchShape* touch_shape(uint32_t name) { note("touch_shape %08X", name); return nullptr; }
+struct ScriptHandler : EventHandler {
+    void handle(WidgetEvent& event) override { note("handler %d %d", int(event.m_kind), int(event.m_phase)); }
+};
+std::unique_ptr<EventHandler> script_handler(const char* function) { note("script_handler %s", function); return std::make_unique<ScriptHandler>(); }
+Vector2 lower_screen() { return {320, 240}; }
 bool holds_point(const TouchShape&, const Vector2& at) { note("holds_point %08X %08X", shown(at.x), shown(at.y)); return given("holds_point"); }
 DELETE_WIDGET
 }
@@ -117,7 +145,7 @@ DELETE_AT_ONCE = """void delete_widget(CDisplayObject& w) {
 
 
 def tested(address, call, *, takes=("pointer",), returns="void", calls=None, delete=DELETE_IS_NOTED, before=None, more_sources=(),
-           more_glue="", names="abdef"):
+           more_glue="", names="abdef", after=None, heap=True):
     """A test of a widget's function: `call` is C++ with the widget as `w`, a container as `c`, and its further arguments by `names`."""
     types = {"f32": "float", "u32": "uint32_t", "pointer": "const void*"}
     parameters = "".join(f", {types[t]} {n}" for t, n in zip(takes[1:], names))
@@ -127,8 +155,8 @@ def tested(address, call, *, takes=("pointer",), returns="void", calls=None, del
         calls.write(MANAGER, 0x1234)
         if before:
             before(calls, case)
-    noted = Calls({**NOT_PORTED, **(calls or {})}, at=address, before=begin)
-    return differential(address, takes=list(takes), returns=returns, sources=[*SOURCES, *more_sources], additions=[noted, Names(), Heap()],
+    noted = Calls({**NOT_PORTED, **(calls or {})}, at=address, before=begin, after=after)
+    return differential(address, takes=list(takes), returns=returns, sources=[*SOURCES, *more_sources], additions=[noted, Names(), *([Heap()] if heap else []), Fresh()],
                         glue=OURS + SUPPORT.replace("DELETE_WIDGET", delete) + more_glue + f"""
 extern "C" {gives} ours(CDisplayObject* w{parameters}) {{
     [[maybe_unused]] auto* const c = static_cast<CDisplayObjectContainer*>(w);
@@ -153,7 +181,7 @@ def widget(rng, name="", kind="CDisplayObject", **members):
     own = placement(rng)
     given = dict(m_worked_out=placement(rng), m_own=own, m_effect_count=0, m_parent=None, m_states=None, m_name=name,
                  m_focus_number=rng.randrange(4), m_order_in_tree=0, m_order=5, m_changes=rng.choice([0, 1, 2, 4, 0x10, 0x20, 0x40, 0xFFFFFFFF]),
-                 m_touch_shape=None, mE8=0, m_focusable=rng.random() < 0.5, m_can_be_dragged=rng.random() < 0.3,
+                 m_touch_shape=None, m_is_set_up=0, m_focusable=rng.random() < 0.5, m_can_be_dragged=rng.random() < 0.3,
                  m_out_of_date=rng.random() < 0.5, m_needs_redraw=rng.random() < 0.5, m_autosize=rng.random() < 0.5,
                  m_order_is_new=rng.random() < 0.5, m_is_on_redraw_list=rng.random() < 0.3, mF0=0)
     for key, value in members.items():
@@ -195,3 +223,15 @@ def text(value):
 
 def pair(x, y):
     return Object("Vector2", x=x, y=y)
+
+
+def unlink(calls):
+    """0x18C774: what it does at once, up to where the widget is deleted."""
+    calls.note(f"delete_widget {named(calls)}")
+    at = calls.reg("r1")
+    calls.set("r0", calls.word(at + 0xC8))
+    calls.set("pc", 0x18E118)
+    return calls.RUN
+
+
+AT_ONCE = dict(calls={0x18C774: unlink}, delete=DELETE_AT_ONCE)

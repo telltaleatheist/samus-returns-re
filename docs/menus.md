@@ -236,7 +236,7 @@ messages; the credits and ending.
 
 ## 9. The widget and the container, as ported
 
-`src/game/menus/`: `placement`, `display_object`, `display_container`, `effects`, `stage`, `menu_manager`. Compared with the original function by function in `tests/menus/`, on trees of
+`src/game/menus/`: `placement`, `display_object`, `display_container`, `effects`, `widget_properties`, `widget_calls`, `event_handlers`, `stage`, `menu_manager`. Compared with the original function by function in `tests/menus/`, on trees of
 made-up widgets.
 
 ### Place
@@ -276,7 +276,7 @@ made-up widgets.
 
 A widget can have a state machine from a file at +0xCC. **It is left out**: 28 functions, 6.7 KB (0x4A4F90 to 0x4A54B4, 0x4EF444 to 0x4EFEB4, 0x4F34C4 to 0x4F42C0).
 None of them ran on the way to a file's own menu, and none of the 53 GUI scripts holds the word `SetState`. +0xCC is always null in ours, and then setting a
-state does nothing (0x4A892C).
+state does nothing (0x4A892C). It leaves 0 in r0; the property `State` answers yes all the same (0x4A6F8C), and the other callers read don't look at it.
 
 ### Effects
 
@@ -300,6 +300,50 @@ the step, the search by name and the deletion (0x14FFCC) all go by the count. It
 - **A widget shaken again while it shakes** goes back to where it was before the first shake (0x4A8310).
 - Asking whether a widget fades (0x4A8828) makes the effect.
 
+### Properties and calls by name
+
+`widget_properties.cpp`, `widget_calls.cpp`. Scripts and layouts reach a widget by name: names compare by their hash, capitals and all.
+
+- **Setting** (0x4A60C8 yes or no, 0x4A6008 whole number, 0x4A6480 number, 0x4A6EE0 text) answers whether the name is known **with that type**. A known name
+  answers yes even when nothing changed, or when there is no stage of the name given.
+- `LeftX`, `RightX`, `CenterX` and `X` set the same number, and which edge it counts from; so do the four for Y.
+- **Reading** (0x4A567C) knows other names than setting: `ScaledSizeX`, `Path`, and `Global...` for the values worked out from the parents. `ColorA` can be
+  set, not read. **`FadeTime` is set as a fade's length and read as how far it is** (+0x2C, +0x28), and reading it makes the effect.
+- **Setting up** (0x18CE4C) starts a widget and then sets all the values of a table; a widget that was set up before is taken apart first.
+
+A call by name (0x4A7010, for a container 0x4F0854 first) answers with a `CallAnswer`, which has the kind of the value and whether there is one. The original puts
+it on the script's stack itself and answers how many it put there.
+
+| call | takes | answers |
+|---|---|---|
+| `ForceRedrawNoUpdate`, `ForceRedraw`, `ApplyAutosize` | nothing | nothing |
+| `SetColor`, `SetEnabled`, `SetState`, `ResetCurrentState` | four numbers; yes or no; a text and yes or no; yes or no | nothing |
+| `InterpolatePosTo`, `ScrollUp`, `InterpolateAngTo` | x, y, seconds; y, seconds; angle, seconds | nothing |
+| `Shake` | curve, strength, seconds | nothing |
+| `SetEventHandler` | an event's name, a function's name | nothing |
+| `SetSortKeyOverride`, `CleanSortKeyOverride` | a number and yes or no (the children too); yes or no | nothing |
+| `IsCenterInAABB` | x0, y0, x1, y1 | yes or no |
+| `GetAABB`, `CalculateGlobalAABB` | nothing | a table: `x0`, `y0`, `x1`, `y1` |
+| `AddChild` | a widget | yes, or no when it is gone; yes also when a child had that name and nothing was added |
+| `DestroyChildren`, `DestroyChildrenWithoutPreffix` | nothing; a text | yes |
+| `GetNumChildren`, `LogChildren` | nothing | a whole number; nothing |
+| `FindChild`, `FindDescendant` | a name; a path | the widget, or **no answer at all, not nil**, when there is none |
+
+- **Values of other types**, or too many or too few: nothing is done and there is no answer, as for a name it doesn't know.
+- **More than the original can pass on** (0x228618 gives up at its 16th): it promises one value and gives none, so the script gets what lies on top of its stack.
+- **`IsCenterInAABB` doesn't look at the middle.** It goes half the size back from the widget's origin, up and left (0x4A77A8), not forward.
+
+### Events
+
+`widget_event.h`, `event_handlers.h`. 0x4A84C8 hands an event to a widget: first to the function for its kind, then to the handlers for that kind (0x4A8D04).
+
+- 28 of the 43 kinds have a function. In the two classes here only four do anything: on, off, `Selected` and `Unselected`, the last two for the states.
+- **The newest handler comes first** (0x1CA378 adds in front). Each has the phases it wants: down, at the widget, up. `SetEventHandler` takes the last two.
+- **A handler that stops the event**, or whose call ends the widget, is the last one called. One added during a call waits for the next event.
+- A handler can have a condition; when that no longer holds, it is taken out instead of called.
+- The original keeps a table of 11 lists by kind. Only the end of a widget goes through the whole table (0x4A8B98), so ours is one list
+  ([fixes.md](fixes.md) has what happens when an event comes during another).
+
 ### What the widgets ask the manager
 
 Declared in `menu_calls.h`. They do nothing yet, except that a deleted widget goes at once.
@@ -313,6 +357,9 @@ Declared in `menu_calls.h`. They do nothing yet, except that a deleted widget go
 | `delete_widget` | deletion, put off when the widget is being drawn anew just then | 0x18C774 |
 | `send_event` | an event made and handed up and down the tree (section 5) | 0x18E2B8, 0x18C52C |
 | `holds_point` | the touch shapes | 0x6BE234 |
+| `stage_called`, `stage_name` | the stages by name and number; ours knows none | 0x44C880, 0x18C730 |
+| `touch_shape` | the touch shapes by name; ours knows none | 0x44BB80 |
+| `script_handler` | a handler that calls a script's function; ours does nothing when called | 0x316968, 0x4F3C74 |
 | `lower_screen` | the size of the stage "Down" in pixels | numbers in 0x516BB4 |
 
 ## 10. Picture sheets

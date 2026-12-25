@@ -30,7 +30,7 @@ CTypedObject::~CTypedObject() {
 ObjectRef::ObjectRef(CTypedObject* object) {
     if (!object) return;
     if (!object->link_)
-        object->link_ = new Link{object, 1};
+        object->link_ = new Link{1, object};
     link_ = object->link_;
     ++link_->users;
 }

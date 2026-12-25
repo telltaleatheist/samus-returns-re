@@ -90,8 +90,9 @@ class CTypedObject {
 
 // What an object and the pointers to it share, until the last of them lets go.
 struct Link {
-    CTypedObject* object;   // null once it is gone
-    int32_t users;
+    // +0x00 not kept, 4 bytes: its vtable, 0x006E6DC4
+    int32_t users;          // +0x04
+    CTypedObject* object;   // +0x08, null once it is gone
 };
 
 // A pointer to an object that may go away in the meantime: then it is null.
@@ -105,7 +106,7 @@ class ObjectRef {
     CTypedObject* get() const { return link_ ? link_->object : nullptr; }
 
  private:
-    Link* link_ = nullptr;
+    Link* link_ = nullptr;   // +0x00
 };
 
 // Whether an object is of a class or of one derived from it. @ 0x001EB828

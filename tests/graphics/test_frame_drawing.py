@@ -49,7 +49,7 @@ SPEED_GOES_TO, SETTINGS = 0x0076F348, 0x230
 def frame(address, call, takes=(), parameters=""):
     steps = Calls(STEPS, at=address, before=lambda calls, _case: calls.write(SPEED_GOES_TO, calls.word(calls.object + SETTINGS)))
     return differential(address, takes=["pointer", *takes], returns="void", sources=[FRAME, "src/game/graphics/color_mixing.cpp"], additions=[steps],
-                        glue=HEADERS + steps.definitions + UNUSED + f'extern "C" void ours(msr::game::FrameDrawing* p{parameters}) {{ p->{call}; }}')
+                        glue=HEADERS + steps.definitions + UNUSED + "void msr::game::ScenePass::step(float) {}\n" + f'extern "C" void ours(msr::game::FrameDrawing* p{parameters}) {{ p->{call}; }}')
 
 
 def frames():

@@ -12,6 +12,17 @@ void add_to_focus_list(CDisplayObject&) {}
 void take_from_focus_list(CDisplayObject&) {}
 void focus_number_changed(CDisplayObject&) {}
 void send_event(CDisplayObject&, EventKind) {}
+std::optional<int32_t> stage_called(const StringId&) { return std::nullopt; }
+const char* stage_name(int32_t) { return nullptr; }
+const TouchShape* touch_shape(uint32_t) { return nullptr; }
+
+std::unique_ptr<EventHandler> script_handler(const char*) {
+    struct Nothing : EventHandler {
+        void handle(WidgetEvent&) override {}
+    };
+    return std::make_unique<Nothing>();
+}
+
 Vector2 lower_screen() { return {320, 240}; }
 void picture_goes(const SpriteItem&) {}
 bool holds_point(const TouchShape&, const Vector2&) { return false; }

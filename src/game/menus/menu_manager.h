@@ -49,8 +49,4 @@ class MenuManager {
 
 extern MenuManager* g_menus;   // @ 0x0076F32C
 
-// Makes a new widget one of the menus' under that name, with its first values. The original also gives it properties.
-// @ 0x0018CE4C
-void begin_widget(CDisplayObject& widget, const StringId& name);
-
 }  // namespace msr::game

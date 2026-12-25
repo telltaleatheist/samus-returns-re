@@ -1,10 +1,12 @@
 // The base of every widget: a place, a color and a stage of its own and from its parents. docs/menus.md.
 #pragma once
+#include "game/base/named_values.h"
 #include "game/base/string.h"
 #include "game/base/string_id.h"
 #include "game/menus/effect.h"
+#include "game/menus/event_handlers.h"
 #include "game/menus/placement.h"
-#include "game/menus/widget_event.h"
+#include "game/menus/widget_call.h"
 #include "game/reflection/class.h"
 
 namespace msr::game {
@@ -35,18 +37,66 @@ class CDisplayObject : public CTypedObject {
     virtual void step(float seconds);                    // +0x28 @ 0x004A8408
     virtual void redraw();                               // +0x2C @ 0x004A83E4
     virtual void order_is_known();                       // +0x30 @ 0x004A60BC
+    // Puts one of its values, or one worked out, into `out` under its name; nothing for a name it doesn't know.
+    virtual void get_property(uint32_t name, NamedValues& out);   // +0x34 @ 0x004A567C
     virtual void set_order(int32_t order, bool children_too);   // +0x38 @ 0x004A8040
     virtual void v3C(const void*);                          // +0x3C: a sprite with that picture (0x0050665C) starts anew
+    // Each answers whether it knows the name. A name has one type, and isn't known with another.
+    virtual bool set_property(uint32_t name, bool value);            // +0x44 @ 0x004A60C8
+    virtual bool set_property(uint32_t name, int32_t value);         // +0x48 @ 0x004A6008
+    virtual bool set_property(uint32_t name, float value);           // +0x4C @ 0x004A6480
+    virtual bool set_property(uint32_t name, const String& value);   // +0x50 @ 0x004A6EE0
+    // Null arguments: there were too many for the original to pass on. +0x54 @ 0x004A7010
+    virtual CallAnswer call(uint32_t name, const CallArguments* arguments);
+    virtual void v58();                                  // +0x58, after its values were set by name
     virtual void stage_changed();                        // +0x5C @ 0x004A6D18
     virtual void redrawn();                              // +0x60 @ 0x004A8064
     virtual void fit_size();                                  // +0x64: a sprite or label takes the size of what it shows (0x00504E6C)
     virtual void take_place_in_order(int32_t& next);     // +0x68 @ 0x004A8210: that number, and the next is one less
+    void dispatch(WidgetEvent& event);                   // +0x6C @ 0x004A84C8: the function below for it, then the handlers
+    virtual void on_selected(const WidgetEvent& event);     // +0x78 @ 0x004A5608
+    virtual void on_unselected(const WidgetEvent& event);   // +0x7C @ 0x004A6314
+    // The rest do nothing in either class.
+    virtual void on_touch_pressed(WidgetEvent&) {}       // +0x80
+    virtual void on_touch_unpressed(WidgetEvent&) {}     // +0x84
+    virtual void on_activated(WidgetEvent&) {}           // +0x88
+    virtual void on_activate_released(WidgetEvent&) {}   // +0x8C
+    virtual void on_touch_click(WidgetEvent&) {}         // +0x90
+    virtual void on_cancel(WidgetEvent&) {}              // +0x94
+    virtual void on_start_button(WidgetEvent&) {}        // +0x98
+    virtual void on_r_trigger(WidgetEvent&) {}           // +0x9C
+    virtual void on_l_trigger(WidgetEvent&) {}           // +0xA0
+    virtual void on_r_button(WidgetEvent&) {}            // +0xA4
+    virtual void on_l_button(WidgetEvent&) {}            // +0xA8
+    virtual void on_go_left(WidgetEvent&) {}             // +0xAC
+    virtual void on_go_right(WidgetEvent&) {}            // +0xB0
+    virtual void on_go_up(WidgetEvent&) {}               // +0xB4
+    virtual void on_go_down(WidgetEvent&) {}             // +0xB8
+    virtual void on_left_stick_left(WidgetEvent&) {}     // +0xBC
+    virtual void on_left_stick_right(WidgetEvent&) {}    // +0xC0
+    virtual void on_left_stick_up(WidgetEvent&) {}       // +0xC4
+    virtual void on_left_stick_down(WidgetEvent&) {}     // +0xC8
+    virtual void on_x(WidgetEvent&) {}                   // +0xCC
+    virtual void on_y(WidgetEvent&) {}                   // +0xD0
+    virtual void on_start_dragged(WidgetEvent&) {}       // +0xD4
+    virtual void on_end_dragged(WidgetEvent&) {}         // +0xD8
+    virtual void on_update_dragged(WidgetEvent&) {}      // +0xDC
     virtual void on_entered(const WidgetEvent& event);   // +0xE0 @ 0x004A89E0
     virtual void on_left(const WidgetEvent& event);      // +0xE4 @ 0x004A5580
+    // Does nothing: no widget has states. docs/menus.md, "States". `anew` is what a script says. +0xE8 @ 0x004A892C
+    virtual void set_state(const String& name, bool children_too, bool anew);
     virtual bool holds(const Vector2& point);            // +0xF0 @ 0x004A637C
     // What lies under a touch: itself, if it takes touches or `any` is given. `last`: of the children that do, the last, not
     // the first. `passed_on` isn't read here. +0xF4 @ 0x004A8194
     virtual CDisplayObject* widget_at(int32_t stage, const Vector2& point, bool any, bool last, uint32_t passed_on);
+
+    virtual void v100();                                 // +0x100, once it is set up
+
+    // Makes it ready, for the first time or anew, with these values if any are given. @ 0x0018CE4C
+    void set_up(const StringId& name, NamedValues* values);
+    void set_properties(NamedValues& values);      // @ 0x004A6D68
+    void add_handler(EventKind kind, std::unique_ptr<EventHandler> handler, std::unique_ptr<EventCondition> condition,
+                     uint32_t phases);                   // @ 0x001AFAA4
 
     // Sets one of its own values, and has it drawn anew if that changed it.
     void set_enabled(bool enabled);                                        // @ 0x001AF714
@@ -87,7 +137,8 @@ class CDisplayObject : public CTypedObject {
 
     Placement m_worked_out;                       // +0x08, from its parents and its own; m_out_of_date says when not
     Placement m_own;                              // +0x48
-    // +0x88 not kept, 48 bytes: what scripts want called for each event, 0x1500B4
+    // +0x88 not kept, 48 bytes: the table of its handlers, 0x1500B4
+    EventHandlers m_handlers;                     // ours alone: a list in place of that table
     uint32_t m_effect_count = 0;                  // +0xB8
     Effect* m_effects[3];                         // +0xBC, its own; the first m_effect_count are set, the fourth apart
     Effect* m_fourth_effect;                      // ours alone: the original writes it over m_parent. FIX (A)
@@ -99,7 +150,7 @@ class CDisplayObject : public CTypedObject {
     int32_t m_order;                              // +0xDC
     uint32_t m_changes = kAllChanged;             // +0xE0
     const TouchShape* m_touch_shape = nullptr;    // +0xE4, none: the widget's own box
-    bool mE8 = false;                             // +0xE8
+    bool m_is_set_up = false;                     // +0xE8
     bool m_focusable = false;                     // +0xE9
     bool m_can_be_dragged = false;                // +0xEA
     bool m_out_of_date = true;                    // +0xEB
@@ -118,6 +169,7 @@ class CDisplayObject : public CTypedObject {
     Effect*& effect_at(uint32_t i) { return i < 3 ? m_effects[i] : m_fourth_effect; }
     void list_for_redraw();
     bool is_on_and_in_tree();
+    CallAnswer move_to(const Look& to, float seconds, uint16_t curve, uint32_t what, Edge across);
 };
 
 }  // namespace msr::game

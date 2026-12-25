@@ -115,6 +115,12 @@ void CDisplayObjectContainer::on_left(const WidgetEvent& event) {
     CDisplayObject::on_left(event);
 }
 
+void CDisplayObjectContainer::set_state(const String& name, bool children_too, bool anew) {
+    CDisplayObject::set_state(name, children_too, anew);
+    if (!children_too) return;
+    for (const WidgetNode* node = m_children.m_first; node; node = node->m_next) node->m_widget->set_state(name, true, anew);
+}
+
 CDisplayObject* CDisplayObjectContainer::widget_at(int32_t stage, const Vector2& point, bool any, bool last, uint32_t passed_on) {
     if (!m_own.m_enabled || !(m_takes_touches_outside || holds(point))) return nullptr;
     CDisplayObject* found = nullptr;

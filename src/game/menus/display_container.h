@@ -49,10 +49,12 @@ class CDisplayObjectContainer : public CDisplayObject {
     void order_is_known() override;                          // @ 0x004F0100
     void set_order(int32_t order, bool children_too) override;   // @ 0x004F0D2C: each child one less than the one before
     void v3C(const void*) override;                             // @ 0x004F0E9C
+    CallAnswer call(uint32_t name, const CallArguments* arguments) override;   // @ 0x004F0854
     void stage_changed() override;                           // @ 0x004F0234
     void take_place_in_order(int32_t& next) override;        // @ 0x004F0E5C
     void on_entered(const WidgetEvent& event) override;      // @ 0x004F1150
     void on_left(const WidgetEvent& event) override;         // @ 0x004F0098
+    void set_state(const String& name, bool children_too, bool anew) override;   // @ 0x004F1074
     CDisplayObject* widget_at(int32_t stage, const Vector2& point, bool any, bool last, uint32_t passed_on) override;   // @ 0x004F0D7C
 
     virtual void on_start();                                 // +0x104 @ 0x004F044C

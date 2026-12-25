@@ -55,7 +55,7 @@ def redraw_later(calls):
 SCENE = {0x175A28: scene_call("empty_pass"), 0x175B10: fills, 0x150770: makes_camera,
          0x15548C: scene_call("show_through", camera=True, passes="r2"), 0x158FFC: scene_call("sees_through", camera=True, answers=True, passes="r2"),
          0x19B120: scene_call("delete_camera", camera=True, passes="r2"), 0x1C9F88: redraw_later, 0x122150: listens, 0x134F7C: loads, 0x17AC0C: pass_size}
-STAGE_SOURCES = [*SOURCES, "src/game/menus/stage.cpp", "src/game/menus/menu_manager.cpp", "src/game/base/list.cpp",
+STAGE_SOURCES = [*SOURCES, "src/game/menus/stage.cpp", "src/game/menus/menu_manager.cpp",
                  "tests/menus/manager_outside.cpp"]
 GLUE = """
 #include "crt/arm_float.h"
@@ -94,6 +94,11 @@ void focus_number_changed(CDisplayObject&) { std::abort(); }
 void send_event(CDisplayObject&, EventKind) { std::abort(); }
 bool holds_point(const TouchShape&, const Vector2&) { std::abort(); }
 void delete_widget(CDisplayObject&) { std::abort(); }
+std::optional<int32_t> stage_called(const StringId&) { std::abort(); }
+const char* stage_name(int32_t) { std::abort(); }
+const TouchShape* touch_shape(uint32_t) { std::abort(); }
+std::unique_ptr<EventHandler> script_handler(const char*) { std::abort(); }
+Vector2 lower_screen() { std::abort(); }
 }
 }
 """
@@ -264,11 +269,3 @@ for address, function in ((0x0044B408, "in_pixels"), (0x0044B470, "from_pixels")
             yield Case(rng.randrange(1, 5), pair(x, y), uses=[Global("g_menus", value=made)], manager=made)
     cases.__name__ = f"menu_stage_{function}_{address:08X}"
     tested(address, f"return {function}(n, *static_cast<const Vector2*>(a));", ["u32", "pointer"], returns="f32x2")(cases)
-
-
-@tested(0x0018CE4C, "begin_widget(*static_cast<CDisplayObject*>(first), *static_cast<const StringId*>(a));", ["pointer", "pointer", "u32"])
-def widget_begin_0018CE4C(rng):
-    for i in range(12):
-        made = container(rng, "Old", mE8=i & 1) if i & 2 else widget(rng, "Old", mE8=i & 1, m_focusable=0)
-        made.rows[0]["m_focusable"] = 0
-        yield Case(made, Name("New"), 0, manager=made)
