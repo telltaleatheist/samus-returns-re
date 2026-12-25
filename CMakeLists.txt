@@ -261,6 +261,7 @@ add_library(msr_game STATIC
   src/game/world/loose_actors.cpp
   src/game/world/movement.cpp
   src/game/world/player_movement.cpp
+  src/game/world/samus_model.cpp
   src/game/world/samus_movement.cpp
   src/game/world/players.cpp
   src/game/world/scenario.cpp
@@ -429,6 +430,9 @@ add_executable(sub_area_parts_probe EXCLUDE_FROM_ALL tests/world/sub_area_parts_
 target_link_libraries(sub_area_parts_probe PRIVATE msr_game)
 add_executable(level_in_play_probe EXCLUDE_FROM_ALL tests/world/level_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(level_in_play_probe PRIVATE msr_data msr_platform)
+add_executable(samus_in_play_probe EXCLUDE_FROM_ALL tests/world/samus_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(samus_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(samus_in_play_probe PRIVATE tests/graphics)
 add_executable(colliders_probe EXCLUDE_FROM_ALL tests/collision/colliders_probe.cpp)
 target_link_libraries(colliders_probe PRIVATE msr_game)
 add_executable(space_probe EXCLUDE_FROM_ALL tests/collision/space_probe.cpp)

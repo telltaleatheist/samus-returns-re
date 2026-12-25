@@ -20,6 +20,7 @@ class CModelUpdaterComponent : public CComponent {
     ~CModelUpdaterComponent() override { let_go(); }                 // @ 0x003ABD2C
 
     void pre_begin_play() override;                                  // its settings' two offsets. @ 0x003A8248
+    void renew() override { pre_begin_play(); }                      // @ 0x003A8318
     void step(float delta) override;                                 // @ 0x003AAE4C
     void turned_on() override;                                       // into the scene. @ 0x003AB620
     void turned_off() override;                                      // and out of it. @ 0x003A81A0
@@ -61,6 +62,9 @@ class CModelUpdaterComponent : public CComponent {
     bool m_turned_around = false;                    // +0x6C; nothing ported sets it
     // +0x70 not kept, 624 bytes: what an action does to it: where it looks, joints that are pulled, its materials' colors; and what it hangs on
     bool m_steps_at_once = false;                    // +0x2E0, its joints are there as soon as it has stepped, not when the scene steps
+
+ protected:
+    void stand();                                    // a new model, in its pass and by its entity. In 0x003AB2AC and 0x00402E1C
 
  private:
     bool load(FunctionCall& given);

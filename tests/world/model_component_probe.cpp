@@ -6,6 +6,7 @@
 #include <cstring>
 #include <iostream>
 #include <memory>
+#include <set>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -14,6 +15,7 @@
 #include "crt/random.h"
 #include "game/engine/game_clock.h"
 #include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
 #include "game/file/pack_manager.h"
 #include "game/graphics/animation_tree.h"
 #include "game/graphics/animation_tree_file.h"
@@ -26,10 +28,14 @@
 #include "game/resource/graphics_resource.h"
 #include "game/resource/resource_manager.h"
 #include "game/world/actor_actions.h"
+#include "game/world/actor_class.h"
 #include "game/world/actor_class_parts.h"
 #include "game/world/animation_component.h"
 #include "game/world/entity.h"
+#include "game/world/entity_lists.h"
 #include "game/world/model_component.h"
+#include "game/world/player_items.h"
+#include "game/world/samus_model.h"
 
 #include "printing_cartridge.h"
 
@@ -39,6 +45,18 @@ using namespace msr::game;
 namespace {
 
 constexpr const char* kFiles[] = {"actors/one/models/one.bcmdl", "actors/one/models/two.bcmdl", "actors/one/models/one.bcskla"};
+
+// In the order of their names.
+const std::set<std::string>& suit_files() {
+    static const std::set<std::string> all = [] {
+        std::set<std::string> made;
+        for (const std::string who : {"samus", "morphball"})
+            for (const std::string fusion : {"", "fusion"})
+                for (const char* const suit : {"power", "varia", "gravity"}) made.insert("actors/characters/" + who + fusion + "/models/" + who + fusion.substr(0, 1) + suit + ".bcmdl");
+        return made;
+    }();
+    return all;
+}
 
 unsigned bits(float value) { return std::bit_cast<uint32_t>(value); }
 
@@ -50,7 +68,15 @@ void say(const void* from, size_t bytes) {
     }
 }
 
+struct Bag : PlayerItems {
+    float gravity = 0, varia = 0;
+    float amount(const StringId& item) const override { return item == StringId("ITEM_GRAVITY_SUIT") ? gravity : item == StringId("ITEM_VARIA_SUIT") ? varia : 0; }
+};
+
 struct There {
+    ~There() { entity.parts.clear(), entity.actor_class = nullptr; }
+    CCharClass kind;
+    Bag bag;
     CEntity entity;
     AnimationTreeFile file{StringId("")};
     Action action{1};
@@ -60,14 +86,28 @@ struct There {
     std::unique_ptr<CModelUpdaterComponent> part;
 };
 
-void show(There& there, resource::ResourceManager& resources) {
+void show_suit(const CModelUpdaterComponent* part) {
+    if (const auto* const its = dynamic_cast<const CSamusModelUpdaterComponent*>(part))
+        std::printf("alias %s gun %08x follows %d corners %d has %08x\n", its->alias(), its->m_gun.hash(), its->m_follows_suit, its->m_corner_lights, its->m_held ? its->m_held->m_file->name() : 0);
+}
+
+void show(There& there, There* other, resource::ResourceManager& resources) {
     std::printf("uses");
     for (const char* const name : kFiles) {
         const resource::Resource* const one = resources.find(StringId(name).hash());
         one ? std::printf(" %d", one->uses()) : std::printf(" -");
     }
     std::puts("");
+    if (other) {
+        std::printf("suits");
+        for (const std::string& name : suit_files()) {
+            const resource::Resource* const one = resources.find(StringId(name.c_str()).hash());
+            one ? std::printf(" %d", one->uses()) : std::printf(" -");
+        }
+        std::puts("");
+    }
     if (!there.part) return;
+    if (other) show_suit(there.part.get()), show_suit(other->part.get());
     const CModelUpdaterComponent& p = *there.part;
     std::printf("part %08x %08x %d %d %d %08x%08x%08x %08x ", unsigned(p.m_pass), bits(p.m_floor), p.m_seen_at != 0, p.m_in_view, p.m_visible, bits(p.m_shakes_for), bits(p.m_shakes_by),
                 bits(p.m_since_shake), p.m_root.hash());
@@ -109,7 +149,7 @@ int main() {
     Cartridge rom("rom:/"), save("save:/");
     std::unique_ptr<file::Files> files;
     std::unique_ptr<resource::ResourceManager> resources;
-    std::unique_ptr<There> there;
+    std::unique_ptr<There> there, other;             // the other: of Samus and the ball the one that isn't asked now
     std::string line;
     while (std::getline(std::cin, line)) {
         std::istringstream words(line);
@@ -132,7 +172,7 @@ int main() {
         };
         CModelUpdaterComponent* const part = there ? there->part.get() : nullptr;
         if (what == "new") {
-            there.reset();
+            there.reset(), other.reset();
             resources.reset();
             delete g_shader_list;
             g_shader_list = nullptr;
@@ -153,7 +193,7 @@ int main() {
             files = file::start_files(&rom, &save);
             std::printf("table %d\n", files->table_read);
             continue;
-        } else if (what == "part") {
+        } else if (what == "part" || what == "suits") {
             g_texture_pool.restart();
             resources = resource::start_resources(&files->devices);
             resources->set_maker(resource::Group::Graphics, resource::make_graphics_resource);
@@ -165,11 +205,48 @@ int main() {
             }
             there->entity.on = true;
             there->entity.waits_for_group = false;
-            there->part = std::make_unique<CModelUpdaterComponent>();
-            there->part->entity = &there->entity;
-            there->part->settings = &there->settings;
-            there->entity.ways[size_t(Way::kModelUpdater)] = there->part.get();
-            there->part->pre_begin_play();
+            const auto set_up = [](There& one, CModelUpdaterComponent* made) {
+                one.part.reset(made);
+                made->entity = &one.entity;
+                made->settings = &one.settings;
+                one.entity.ways[size_t(Way::kModelUpdater)] = made;
+                made->pre_begin_play();
+            };
+            if (what == "part") {
+                set_up(*there, new CModelUpdaterComponent);
+            } else {
+                other = std::make_unique<There>();
+                other->settings.place_offset = there->settings.place_offset, other->settings.angle_offset = there->settings.angle_offset;
+                other->entity.on = true, other->entity.waits_for_group = false;
+                g_game->m_fusion = number() != 0;
+                const int bags = int(number()), player = int(number());
+                EntityLists& lists = game_entities();
+                lists.m_player = EntityHandle();
+                int i = 0;
+                for (There* const one : {there.get(), other.get()}) {
+                    set_up(*one, new CSamusModelUpdaterComponent);
+                    one->settings.name = StringId("MODELUPDATER");
+                    one->kind.name = StringId(i ? "morphball" : "samus");
+                    one->entity.actor_class = &one->kind;
+                    one->entity.parts.append(one->part.get());
+                    if (bags >> i & 1) one->entity.ways[size_t(Way::kInventory)] = &one->bag;
+                    (i ? lists.m_second_player : lists.m_first_player) = EntityHandle(&one->entity);
+                    if (player == ++i) lists.m_player = EntityHandle(&one->entity);
+                }
+            }
+        } else if (what == "swap") {
+            std::swap(there, other);
+        } else if (what == "bag") {
+            there->bag.gravity = float(number()), there->bag.varia = float(number());
+        } else if (what == "start") {
+            part->start();
+            std::puts("starts 1");
+        } else if (what == "reset") {
+            Blackboard none;
+            part->player_is_reset(none);
+        } else if (what == "alias") {
+            words >> name;
+            static_cast<CSamusModelUpdaterComponent*>(part)->set_alias(name.c_str());
         } else if (what == "ask") {
             std::string data;
             FunctionCall given;
@@ -226,10 +303,10 @@ int main() {
             const float seconds = float(number());
             part->shake(seconds, float(number()));
         } else if (what == "drop") {
-            there->entity.ways[size_t(Way::kModelUpdater)] = nullptr;
-            there->part.reset();
+            for (There* const one : {other.get(), there.get()})
+                if (one) one->entity.ways[size_t(Way::kModelUpdater)] = nullptr, one->entity.parts.clear(), one->part.reset();
         }
-        show(*there, *resources);
+        show(*there, other.get(), *resources);
     }
     return 0;
 }

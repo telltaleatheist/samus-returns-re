@@ -16,6 +16,7 @@
 #include "game/world/actor_class_parts.h"
 #include "game/world/animation_component.h"
 #include "game/world/entity.h"
+#include "game/world/texture_folders.h"
 
 namespace msr::game {
 
@@ -39,29 +40,6 @@ namespace {
 constexpr float kShakesEach = 0.1f;   // seconds, at 0x003AB23C
 
 using Text = char[MemoryStream::kText + 1];
-
-// Where a model's textures are looked for beside its own folder, the last first. @ 0x003A9434, 0x003A9330
-class TextureFolders {
- public:
-    TextureFolders(resource::ResourceManager& resources, const char* file, const char* second) : resources_(resources), before_(resources.folders().size()) {
-        beside(file);
-        beside(second);
-        resources_.push_folder(StringId("system/fx/textures/"));
-        resources_.push_folder(StringId("system/engine/models/textures/"));
-    }
-    ~TextureFolders() {
-        while (resources_.folders().size() > before_) resources_.pop_folder();
-    }
-    TextureFolders(const TextureFolders&) = delete;
-    TextureFolders& operator=(const TextureFolders&) = delete;
-
- private:
-    void beside(const char* file) {
-        if (const char* const slash = std::strrchr(file, '/')) resources_.push_folder(StringId((std::string(file, slash + 1) + "textures/").c_str()));
-    }
-    resource::ResourceManager& resources_;
-    size_t before_;
-};
 
 // A number from -most to most.
 float to_a_side(float most) {
@@ -91,13 +69,17 @@ bool CModelUpdaterComponent::load(const char* file, const char* second) {
     let_go();   // after it, so that a file that both have isn't read again: the original's goes at the next frame
     m_held = made;
     if (!m_held) return false;
+    stand();
+    return true;
+}
+
+void CModelUpdaterComponent::stand() {
     put_in_pass(m_held->m_marks, m_held->m_object, enabled() ? pass() : -1);
     const float scale = entity->place.scale().x;
     m_held->set_scale({scale, scale, scale});
     m_held->set_on(enabled());
     m_held->set_shown(m_visible);
     find_floor();
-    return true;
 }
 
 void CModelUpdaterComponent::find_floor() {

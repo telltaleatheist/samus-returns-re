@@ -29,4 +29,11 @@ HeldModel* make_held_model(const StringId& model, const StringId& folder) {
     return held->m_object.m_item->model() ? held.release() : nullptr;
 }
 
+HeldModel* hold_model(resource::Resource* file) {
+    auto* const held = new HeldModel;
+    file->add_use();
+    held->change_model(file);
+    return held;
+}
+
 }  // namespace msr::game

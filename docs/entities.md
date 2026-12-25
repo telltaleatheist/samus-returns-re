@@ -205,8 +205,22 @@ of the 127 actors with both calls has one `LoadModel`, before its `LoadAnimTree`
 given it (`AnimationTree::belong_to`), as in the original.
 
 **Left out of the step:** what the animation part says ("Look At Target", "Material Property Transition" and "Invert Model Rotation" of an action, 0x3A9714, 0x3A9DF8), joints that scripts pull (0x3A9B9C), the place between two steps from the interpolation part
-(+0x168), and what is marked above. **Not ported:** a model that hangs on another's joint (`LinkTo`, 0x3AA630), tints and blinking (0x3A8B74), and the two classes that derive from this one, for several models
-(`CMultiModelUpdaterComponent`, 0x791340) and for Samus (`CSamusModelUpdaterComponent`, 0x7913CC).
+(+0x168), and what is marked above. **Not ported:** a model that hangs on another's joint (`LinkTo`, 0x3AA630), and tints and blinking (0x3A8B74).
+
+### Samus's model
+
+`samus_model.h`: two classes derive from the model part. `CMultiModelUpdaterComponent` (0x791340, vtable 0x6DC768, 0x318 bytes) has several models, each by an alias, and shows one. `CSamusModelUpdaterComponent` (0x7913CC, vtable
+0x6DC880, 0x320 bytes) is that of Samus and of the ball, and chooses by the suit.
+
+- **All three suits are loaded as she is made** (0x404068): "Default", "Varia" and "Gravity", each a file of its own. Which files: whether "samus" is in the actor's name, else the ball's, and others in Fusion Mode.
+- **Which one she has** (0x404CAC): Gravity with more than 0 of `ITEM_GRAVITY_SUIT`, else Varia with `ITEM_VARIA_SUIT`, else Default. Her own inventory is asked, else that of whoever plays, the first player's, the second's (0x27109C). It is asked
+  as she is made and whenever the player is set back (0x404E98). After the call `SelectModel` it is asked no more.
+- **A change** (0x402D68, 0x402E1C) keeps the thing in the scene and gives it the other file's model (0x57D294). So the animation tree goes on moving it, unlike after a second `LoadModel`. Its place is unset until the part's next step. When
+  Samus's changes, the ball's does too (0x404894).
+- `AddModel` adds one by alias, file and second file, unless the alias is there (0x402980). `LoadModel` does nothing here (0x4030A4). Each model has one use of its file, which the one shown gives back itself.
+- **Not ported:** the arm cannon's color, by the gun (0x404EB4; `SetGunColor` is kept), which waits for the gun; the colors of eight of the suit's materials (0x40480C, 0x404920), which her life, the fade between two
+  suits and effects ask for; the two that change the suit in play (0x260AC4, 0x260F18); and `SetVertexLightsEnabled`'s effect on the materials (0x586150), whose +0xBE ours don't have. The inventory isn't ported either:
+  `player_items.h` is what this part asks of it, and until then she has the first suit.
 
 ## Components that aren't ported
 
@@ -246,6 +260,9 @@ At 0x6CBB28. Ours has those that ported code calls: +0x14 to +0x34, +0x3C to +0x
 
 - `model_component`: the model part on both sides, whole, with drawn models: loaded, told all its calls, moved, turned, shaken, stepped, on and off, in and out of view, with the scene's own steps in between. Compared are its fields, the thing in the pass,
   the joints, the files opened and their uses. `model_component_real` does it with six of the player's own.
+- `samus_model`: Samus's and the ball's model parts side by side, the same way, with a drawn model for each suit and one or two inventories, whose suits come and go; some files aren't there. Compared are also the alias, what the part follows, and the uses of
+  every suit's file. The original's inventory is answered for by the test, and Samus has no gun.
+- `samus_in_play`: the game itself, without a window, in the first level: Samus is put on her ship by hand, stands, runs off it to the right with the stick, stands again, and gets the Gravity Suit's model, which goes on moving. With `MSR_PICTURES`: pictures of it.
 - `actors_in_scene`: the first level's actors, made from its list. Each whose file names a model has it where it stands, the camera finds those before it, and none is left when their groups are off. The camera is the game's own, told by the test where to go. With `MSR_PICTURES`: three pictures.
 - `entities`: drawn actor files, through 0x18451C and 0x1A8290. Each component is a double on both sides: it has the class, the parent and the functions of the original's, says what it is
   asked, and does what `CComponent` does. Compared are what is asked of whom, in order and with the arguments; the parts, the pointers and the numbers; then the same as the entity

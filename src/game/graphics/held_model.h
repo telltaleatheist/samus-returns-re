@@ -21,6 +21,8 @@ struct HeldModel {
     void set_scale(const Vector3& scale) { m_object.set_scale(scale); }      // @ 0x0057D368
     void show_part(const StringId& name, bool shown);                        // @ 0x00553F20, nothing without a part of that name
 
+    void change_model(resource::Resource* file) { m_file = file, m_object.show_file(file); }   // @ 0x0057D294, whose uses are the caller's to count
+
     resource::Resource* m_file = nullptr;         // +0x00
     uint32_t m_marks = 0x1009F001;                // +0x04
     // +0x08 not kept, 8 bytes: what kind it is once more, and itself
@@ -31,5 +33,7 @@ struct HeldModel {
 // The model by its file's name. A texture that it has nowhere else is also looked for behind `folder`. Null when there is no such
 // model; FIX (A): the original goes on with null. @ 0x0057CEA8
 HeldModel* make_held_model(const StringId& model, const StringId& folder);
+// Of a file that is there, which gets one use more. @ 0x0057CD74
+HeldModel* hold_model(resource::Resource* file);
 
 }  // namespace msr::game

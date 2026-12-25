@@ -6485,7 +6485,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00270EA8	208	12			world	likely	related code 1.00, strength 2.3: callers, callees			
 00270F78	156				lua	weak	related code 0.60, strength 1.5: callers			
 00271014	136	8			samus	weak	related code 0.65, strength 2.8: callers, shared data, callees			
-0027109C	88				unknown	none	no evidence			
+0027109C	88				unknown	none	no evidence	src/game/world/samus_model.cpp items_of_player	samus_model	
 002710F4	88	4			unknown	none	no evidence			
 0027114C	144				lua	weak	related code 0.88, strength 1.5: callers			
 002711DC	136	8			samus	weak	related code 0.62, strength 1.4: callers			
@@ -11761,7 +11761,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003A8248	64			921	graphics-engine	high	class 0079B45C: vtable	src/game/world/model_component.cpp CModelUpdaterComponent::pre_begin_play	model_component model_component_real	
 003A8288	28			921	graphics-engine	high	file 921: between 003A8248 and 003A82A4			
 003A82A4	116	4		921	graphics-engine	high	class 0079B45C: accessor	src/game/world/model_component.cpp CModelUpdaterComponent::set_mesh_visible	model_component model_component_real	
-003A8318	64			921	graphics-engine	high	class 0079B45C: vtable			
+003A8318	64			921	graphics-engine	high	class 0079B45C: vtable	src/game/world/model_component.h renew		
 003A8358	48			921	graphics-engine	high	class 0079B45C: vtable			
 003A8388	20	4		921	graphics-engine	high	file 921: between 003A8358 and 003A839C	src/game/world/model_component.h shake	model_component model_component_real	
 003A839C	280	16		921	graphics-engine	high	class 0079B45C: accessor	src/game/world/model_component.cpp CModelUpdaterComponent::load_by_fusion	model_component model_component_real	
@@ -11773,7 +11773,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003A8B74	1980	56		921	graphics-engine	high	class 0079B45C: vtable			
 003A9330	260	4		921	graphics-engine	high	file 921: between 003A8B74 and 003AAC48	src/game/world/model_component.cpp TextureFolders	model_component model_component_real	
 003A9434	428	56		921	graphics-engine	high	file 921: between 003A8B74 and 003AAC48	src/game/world/model_component.cpp TextureFolders	model_component model_component_real	
-003A95E0	276	12		921	graphics-engine	high	file 921: between 003A8B74 and 003AAC48			
+003A95E0	276	12		921	graphics-engine	high	file 921: between 003A8B74 and 003AAC48	src/game/world/texture_folders.h TextureFolders	samus_model model_component	
 003A96F4	32			921	graphics-engine	high	file 921: between 003A8B74 and 003AAC48			
 003A9714	1160	52		921	graphics-engine	high	file 921: between 003A8B74 and 003AAC48			
 003A9B9C	604	4		921	graphics-engine	high	file 921: between 003A8B74 and 003AAC48			
@@ -13253,18 +13253,18 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00402710	4		fields	465	enemies	high	class 00786FDC: fields			
 00402714	100			465	enemies	high	class 00786FDC: vtable			
 00402778	40	4		465	enemies	high	class 00786FDC: vtable			
-004027A0	144	8	create	723	graphics-engine	high	class 00791340: create			
-00402830	4			723	graphics-engine	high	file 723: between 004027A0 and 00402838			
-00402834	4			723	graphics-engine	high	file 723: between 004027A0 and 00402838			
-00402838	244	104	fields	723	graphics-engine	high	class 00791340: fields			
-0040292C	84	4		723	graphics-engine	high	class 00791340: accessor			
-00402980	1000	4		723	graphics-engine	high	file 723: between 0040292C and 00402E1C			
-00402D68	180			723	graphics-engine	high	file 723: between 0040292C and 00402E1C			
-00402E1C	648	16		723	graphics-engine	high	file 723: reads its variable 00791340			
-004030A4	328	12		723	graphics-engine	high	class 00791340: vtable			
-004031EC	100	8		723	graphics-engine	high	class 00791340: constructor			
-00403250	16			723	graphics-engine	high	class 00791340: vtable			
-00403260	532	8		723	graphics-engine	high	class 00791340: vtable			
+004027A0	144	8	create	723	graphics-engine	high	class 00791340: create	src/game/world/samus_model.h CMultiModelUpdaterComponent	samus_model	
+00402830	4			723	graphics-engine	high	file 723: between 004027A0 and 00402838	src/game/world/samus_model.h model_changed	samus_model	
+00402834	4			723	graphics-engine	high	file 723: between 004027A0 and 00402838	src/game/world/samus_model.h choose_model	samus_model	
+00402838	244	104	fields	723	graphics-engine	high	class 00791340: fields	src/game/world/samus_model.cpp declare	registrations	
+0040292C	84	4		723	graphics-engine	high	class 00791340: accessor	src/game/world/samus_model.h set_corner_lights	samus_model	
+00402980	1000	4		723	graphics-engine	high	file 723: between 0040292C and 00402E1C	src/game/world/samus_model.cpp add_model	samus_model	
+00402D68	180			723	graphics-engine	high	file 723: between 0040292C and 00402E1C	src/game/world/samus_model.cpp use_model	samus_model	
+00402E1C	648	16		723	graphics-engine	high	file 723: reads its variable 00791340	src/game/world/samus_model.cpp show	samus_model	
+004030A4	328	12		723	graphics-engine	high	class 00791340: vtable	src/game/world/samus_model.cpp call	samus_model	
+004031EC	100	8		723	graphics-engine	high	class 00791340: constructor	src/game/world/samus_model.h CMultiModelUpdaterComponent	samus_model	
+00403250	16			723	graphics-engine	high	class 00791340: vtable	src/game/world/samus_model.cpp ~CMultiModelUpdaterComponent	samus_model	
+00403260	532	8		723	graphics-engine	high	class 00791340: vtable	src/game/world/samus_model.cpp ~CMultiModelUpdaterComponent	samus_model	
 00403474	184	12			samus	weak	related code 0.71, strength 2.5: callers, neighbors			
 0040352C	160	16	create	134	samus	high	class 0077B344: create			
 004035CC	1864	196		134	samus	high	file 134: between 0040352C and 00403D14			
@@ -13274,18 +13274,18 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00403E14	136	20		134	samus	high	file 134: between 00403D54 and 00403E9C			
 00403E9C	324	16		134	samus	high	file 134: reads its variable 0077B3E0			
 00403FE0	136	20		134	samus	high	class 0077B344: vtable			
-00404068	1956	664		724	samus	high	class 007913CC: vtable			
+00404068	1956	664		724	samus	high	class 007913CC: vtable	src/game/world/samus_model.cpp start	samus_model	
 0040480C	52	4		724	samus	high	file 724: between 00404068 and 00404840			
-00404840	84	4	create	724	samus	high	class 007913CC: create			
-00404894	140	12		724	samus	high	file 724: reads its variable 007913CC			
+00404840	84	4	create	724	samus	high	class 007913CC: create	src/game/world/samus_model.h CSamusModelUpdaterComponent	samus_model	
+00404894	140	12		724	samus	high	file 724: reads its variable 007913CC	src/game/world/samus_model.cpp model_changed	samus_model	
 00404920	908	36		724	samus	high	file 724: between 00404894 and 00404DE0			
-00404CAC	308	40		724	samus	high	file 724: between 00404894 and 00404DE0			
-00404DE0	184	76	fields	724	samus	high	class 007913CC: fields			
-00404E98	12			724	samus	high	class 007913CC: vtable			
+00404CAC	308	40		724	samus	high	file 724: between 00404894 and 00404DE0	src/game/world/samus_model.cpp choose_model	samus_model	
+00404DE0	184	76	fields	724	samus	high	class 007913CC: fields	src/game/world/samus_model.cpp declare	registrations	
+00404E98	12			724	samus	high	class 007913CC: vtable	src/game/world/samus_model.h player_is_reset	samus_model	
 00404EA4	16			724	samus	high	class 007913CC: accessor			
 00404EB4	456	16		724	samus	high	file 724: between 00404EA4 and 0040507C			
-0040507C	256	12		724	samus	high	class 007913CC: vtable			
-0040517C	36	4		724	samus	high	class 007913CC: vtable			
+0040507C	256	12		724	samus	high	class 007913CC: vtable	src/game/world/samus_model.cpp call	samus_model	
+0040517C	36	4		724	samus	high	class 007913CC: vtable	src/game/world/samus_model.h CSamusModelUpdaterComponent	samus_model	
 004051A0	576	44		763	world	high	file 763: reads its variable 00751100			
 004053E0	32			763	world	high	file 763: between 004051A0 and 00405400			
 00405400	96	8	create	763	world	high	class 00792B00: create			
@@ -17487,7 +17487,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0057C9C4	188				lua	likely	related code 1.00, strength 2.1: callers			
 0057CA80	116				lua	likely	related code 0.88, strength 4.2: callers	src/game/base/named_values.h	make_values_0057CA80	
 0057CAF4	640				gui	weak	related code 0.65, strength 1.8: callers			
-0057CD74	308				graphics-engine	weak	related code 0.75, strength 1.5: callers			
+0057CD74	308				graphics-engine	weak	related code 0.75, strength 1.5: callers	src/game/graphics/held_model.cpp hold_model	samus_model	
 0057CEA8	528	8			graphics-engine	weak	related code 0.82, strength 1.5: callers	src/game/graphics/held_model.cpp make_held_model	model_component model_component_real	
 0057D0B8	84	8			unknown	none	no evidence			
 0057D10C	76	8			unknown	none	no evidence	src/game/text/font.cpp	font_requests	
@@ -17495,7 +17495,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0057D1C0	84	8			unknown	none	no evidence	src/game/graphics/picture_object.cpp	make_picture_object_00449964	
 0057D214	68	8			unknown	none	no evidence			
 0057D258	60	8			world	weak	related code 0.67, strength 1.0: shared data			
-0057D294	20				graphics-engine	weak	related code 0.60, strength 1.5: callers			
+0057D294	20				graphics-engine	weak	related code 0.60, strength 1.5: callers	src/game/graphics/held_model.h change_model	samus_model	
 0057D2A8	116				enemies	likely	related code 1.00, strength 3.2: callers			
 0057D31C	76				graphics-engine	weak	related code 0.60, strength 1.5: callers			
 0057D368	28				unknown	none	no evidence	src/game/graphics/held_model.h set_scale	model_component model_component_real	
@@ -20916,8 +20916,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E7A68	8			576	bosses	high	class 0078B1E4: accessor			
 005E7A70	8			576	bosses	high	class 0078B1E4: accessor			
 005E7A78	8			576	bosses	high	class 0078B1E4: accessor			
-005E7A80	8			723	graphics-engine	high	class 00791340: accessor			
-005E7A88	196			723	graphics-engine	high	class 00791340: accessor			
+005E7A80	8			723	graphics-engine	high	class 00791340: accessor	src/game/world/samus_model.h alias	samus_model	
+005E7A88	196			723	graphics-engine	high	class 00791340: accessor	src/game/world/samus_model.h set_alias	samus_model	
 005E7B4C	8			774	bosses	high	class 00793124: accessor			
 005E7B54	8			774	bosses	high	class 00793124: accessor			
 005E7B5C	8			774	bosses	high	class 00793124: accessor			

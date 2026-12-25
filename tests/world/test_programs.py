@@ -57,6 +57,8 @@ MODEL_FILES = ["tests/harness/original.py", "tests/file/device_requests.py", "te
                "tests/graphics/model_object.py", "tests/graphics/animations.py", "tests/graphics/scene_models.py", "tools/packs.py"]
 program("model_component", **MODELS, needs=["MSR_CODE_BIN"], files=MODEL_FILES)
 program("model_component_real", **MODELS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=MODEL_FILES)
+program("samus_model", **MODELS, arguments=["suits"], needs=["MSR_CODE_BIN"], files=MODEL_FILES)
+program("samus_in_play", target="samus_in_play_probe", needs=["MSR_DUMP"])
 program("actors_in_scene", target="actors_in_scene_test", needs=["MSR_DUMP"])
 
 program("input_part", target="input_part_probe", script="tests/world/input_part.py", needs=["MSR_CODE_BIN"],

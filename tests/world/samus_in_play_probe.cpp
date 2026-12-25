@@ -1,0 +1,197 @@
+// The game itself, without a window, in the first level with the player: Samus is put beside the ship by hand, since the start point isn't ported, stands
+// there with her model and its action "relax", runs to the right while the test pushes the stick, and stands again
+// and gets another suit. It prints what is so on the way.
+// With MSR_PICTURES, a folder, pictures of it are saved there, which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <filesystem>
+#include <string>
+#include <vector>
+
+#include "check.h"
+#include "app/run_game.h"
+#include "game/camera/camera_component.h"
+#include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
+#include "game/file/pack_manager.h"
+#include "game/graphics/animation_nodes.h"
+#include "game/graphics/animation_tree.h"
+#include "game/graphics/draw.h"
+#include "game/graphics/draw_state.h"
+#include "game/graphics/flat_pass.h"
+#include "game/graphics/drawer.h"
+#include "game/graphics/frame_drawing.h"
+#include "game/graphics/held_model.h"
+#include "game/graphics/model_object.h"
+#include "game/reflection/class.h"
+#include "game/tunables/balance_file.h"
+#include "game/world/animation_component.h"
+#include "game/world/entity_lists.h"
+#include "game/world/player_movement.h"
+#include "game/world/samus_model.h"
+#include "game/world/scenario_entities.h"
+#include "game/world/scenario.h"
+#include "game/world/sub_areas.h"
+#include "platform/fs/storages.h"
+#include "platform/gfx/settings_renderer.h"
+
+using namespace msr;
+using namespace msr::game;
+
+namespace {
+
+constexpr uint32_t kAsk = 60, kPut = 200, kPush = 260, kLetGo = 300, kStands = 330, kEnd = 350, kFrames = 352;
+constexpr Vector3 kStart{-9100, 2450, 0};                // to the right of the ship, above the ground
+constexpr int kAcross = gfx::SettingsRenderer::kAcross, kLength = gfx::SettingsRenderer::kTopLength;
+const char* const pictures = std::getenv("MSR_PICTURES");
+int right = 0, wrong = 0;
+
+void check(bool good, const char* what) {
+    std::printf("%s: %s\n", good ? "ok" : "WRONG", what);
+    ++(good ? right : wrong);
+}
+
+struct Told {
+    gfx::DrawSettings settings;
+    gfx::Draw draw;
+};
+struct Keeper : gfx::Renderer {
+    std::vector<Told> told;
+    void draw(const gfx::DrawSettings& settings, const gfx::Draw& draw) override { told.push_back({settings, draw}); }
+} keeper;
+
+// The level alone, less the title's menu, which is still there.
+void save(uint32_t frame) {
+    if (!pictures) return;
+    keeper.told.clear();
+    reset_drawing(*g_frame_drawing->m_drawer);
+    g_frame_drawing->m_drawer->tell_frame();
+    g_frame_drawing->m_scene->m_passes[kPassWorld]->draw();
+    static gfx::GraphicsCard::Failure failure;
+    static const auto card = gfx::GraphicsCard::open(&failure, true);
+    if (!card) return check(false, "the graphics card opens");
+    gfx::GraphicsCard::Picture picture = card->make_picture(kAcross, kLength);
+    {
+        gfx::SettingsRenderer renderer(card.get());
+        renderer.draw_in(picture);
+        renderer.clear({false, true, true, {0.2f, 0.25f, 0.35f, 1}, 1});
+        for (Told one : keeper.told) {
+            one.settings.changed = ~0u;
+            renderer.draw(one.settings, one.draw);
+        }
+    }
+    gfx::Image out;
+    if (!card->read(picture, &out) || !out.upright().save_png(std::string(pictures) + "/samus_" + std::to_string(frame) + ".png")) check(false, "a picture is saved");
+}
+
+// Of each part of her body that is animated.
+std::string actions_of(const CEntity& samus) {
+    std::string all;
+    if (const CAnimationComponent* const its = animation_of(samus); its && its->m_tree)
+        for (const CAnimatedNode* const node : its->m_tree->m_animated)
+            if (node->m_runs && node->m_playing.m28) all += (all.empty() ? "" : " ") + std::string(node->m_playing.m28->name.c_str());
+    return all;
+}
+
+void look_at(const CEntity& samus) {
+    CCameraComponent* const camera = game_camera(game_entities());
+    if (!camera) return;
+    const Vector3 at = samus.place.place();
+    CLogicCamera wanted;
+    wanted.controller = StringId("BOSS");
+    wanted.is_static = true;
+    wanted.position = {at.x, at.y + 80, at.z + 1500};
+    wanted.direction = {0, 0, -1};
+    wanted.fov_x = 45;
+    wanted.default_interpolation = 10;
+    camera->show(wanted, true, true, true);
+    camera->play(wanted.controller, true);
+}
+
+void at_step(uint32_t frame) {
+    GameObject& game = *g_game;
+    if (frame == kAsk) {
+        game.ask_for_mode(String("INGAME"));
+        game.ask_for_scenario(String("c10_samus"), String("s000_surface"), String("StartPoint0"), StringId("samus"), 0, String(""), String(""));
+        game.m_skip_recovery_once = true;       // the game would restart first
+    }
+    CEntity* const samus = frame >= kPut ? game_entities().m_player.get() : nullptr;
+    if (!samus) return;
+    auto* const model = dynamic_cast<CSamusModelUpdaterComponent*>(samus->way(Way::kModelUpdater));
+    auto* const movement = dynamic_cast<CPlayerMovement*>(samus->way(Way::kMovement));
+    if (!model || !movement) return frame == kPut ? check(false, "Samus has a model and a movement") : void();
+    static float from = 0;
+    const Vector3 at = samus->place.place();
+    if (frame == kPut) {
+        g_renderer = &keeper;
+        if (pictures) g_frame_drawing->m_scene->set_own_light(true);   // the level's own lights aren't read yet
+        g_sub_areas->enter(*g_sub_areas->begin(), false);
+        samus->put_at(kStart);
+        samus->face({0, 0x1.921fb6p0f, 0});
+    }
+    if (frame % 10 == 0 || frame == kEnd)
+        std::printf("%u: %s at %.1f %.1f, %s, %zu draws\n", frame, actions_of(*samus).c_str(), double(at.x), double(at.y), movement->in_air ? "in the air" : "on the ground", keeper.told.size());
+    if (frame == kPush) {
+        from = at.x;
+        check(actions_of(*samus) == "relax relax", "she stands and relaxes");
+        check(!movement->in_air && std::abs(at.x - kStart.x) < 30 && at.y < kStart.y - 20, "she has landed by the ship");
+        check(std::string(model->alias()) == "Default" && model->m_held && model->drawn_model()->model(), "she has the Power Suit's model");
+        check(!model->is_out_of_view(), "the camera sees her");
+        movement->force_stick(1, 0);
+    }
+    if (frame == kLetGo) {
+        check(actions_of(*samus) == "run run", "she runs");
+        check(at.x > from + 100, "to the right");
+        movement->free_stick();
+    }
+    if (frame == kStands) check(actions_of(*samus) == "relax relax" && !movement->in_air, "she stands again");
+    static std::vector<Matrix> before;
+    if (frame >= kEnd - 1) {
+        std::vector<Matrix> now;
+        for (const Joint& joint : model->drawn_model()->model()->m_skeleton->m_joints) now.push_back(joint.m_in_model);
+        if (frame == kEnd) {
+            check(std::string(model->alias()) == "Gravity" && !model->is_out_of_view(), "and is seen in it");
+            check(now.size() == before.size() && std::memcmp(now.data(), before.data(), now.size() * sizeof(Matrix)) != 0, "and goes on moving");
+        }
+        before = std::move(now);
+    }
+    if (frame > kPut) {
+        const auto& shown = model->drawn_model()->m_place.m_matrix.rows;
+        if (std::abs(shown[0][3] - at.x) > 1e-3f || std::abs(shown[1][3] - at.y) > 1e-3f) check(false, "her model is where she is");
+        if ((frame >= kPush - 1 && frame <= kLetGo + 10 && frame % 5 == 4) || frame == kEnd) save(frame);
+    }
+    if (frame == kStands) check(model->use_model("Gravity"), "she gets the Gravity Suit's model");   // its place comes with her next step
+    look_at(*samus);
+    keeper.told.clear();
+}
+
+}  // namespace
+
+// The run asks this one each step what is pressed; here it looks instead.
+msr::MadeUpInput::~MadeUpInput() = default;
+void msr::MadeUpInput::step(uint32_t frame, PcInput&) { at_step(frame); }
+
+int main() {
+    if (pictures && !start_unseen()) return 1;
+    const char* const dump = std::getenv("MSR_DUMP");
+    std::string why;
+    const auto rom = dump ? open_dump_files(dump, &why) : nullptr;
+    if (!rom) return std::fprintf(stderr, "MSR_DUMP can't be read: %s\n", why.c_str()), 1;
+    const std::filesystem::path folder = std::filesystem::temp_directory_path() / "msr-samus-in-play";
+    std::filesystem::remove_all(folder);
+    std::filesystem::create_directories(folder);
+    {
+        const auto saves = open_save_files(folder.string() + "/");
+        const auto files = file::start_files(rom.get(), saves.get());
+        build_classes();
+        if (!files->sets_read || !load_tunables(files->devices)) return std::fprintf(stderr, "the dump's files can't be read\n"), 1;
+        PcInput input{ControlSettings{}};
+        MadeUpInput looks{{}};
+        run_game(kFrames, input, *files, nullptr, &looks);
+    }
+    std::filesystem::remove_all(folder);
+    std::printf("%d right, %d wrong\n", right, wrong);
+    return right == 10 && !wrong ? 0 : 1;
+}

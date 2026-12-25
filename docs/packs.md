@@ -147,9 +147,9 @@ A set's key is a scenario's `.bmssd` path, or `subarea_<scenario>_<camera region
 - **Not from sets:** Samus's suit packs (0x143EB8), single cutscenes by file name (0x19C5C8), the HUD's pack (freed at
   0x250B04), and packs asked for by scripts (0x17F934, not followed to the end).
 
-A slip in the original: going back from the second group of four suit packs to the first, 0x143EB8 asks whether the
-*second* group's first pack is still mounted (0x143FA8) before loading the first group's. When something else still
-holds that pack, the one it should load is left out. Whether that can happen in play: not checked.
+A slip in the original: going to Fusion Mode's four suit packs (0x70512C), 0x143EB8 asks whether the *usual* first pack
+(0x70511C) is still mounted (0x143FA8) before loading Fusion Mode's. If something else still held that pack, the one it
+should load would be left out. The usual four were let go just before. Whether something else can hold one: not checked.
 
 ### The loader thread
 
