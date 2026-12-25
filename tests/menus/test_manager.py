@@ -163,9 +163,6 @@ struct TestTarget : BindingTarget {
     void set_up(Binding&) override {}
     void write(const BoundValue& value) override;
 };
-struct TouchShape {
-    uint32_t m_any;             // +0x00
-};
 static const char* named(const CDisplayObject& w) { return *w.m_name.c_str() ? w.m_name.c_str() : "(none)"; }
 void TestWidget::step(float seconds) {
     note("step %s %08X", m_name.c_str(), shown(seconds));
@@ -201,9 +198,9 @@ void pass_size(int32_t, int32_t&, int32_t&) { std::abort(); }
 void empty_pass(int32_t) { std::abort(); }
 void fill_pass(int32_t) { std::abort(); }
 void make_camera(MenuStage&) { std::abort(); }
-void show_through(const SceneCamera*, int32_t) { std::abort(); }
-bool sees_through(const SceneCamera*, int32_t) { std::abort(); }
-void delete_camera(const SceneCamera*, int32_t) { std::abort(); }
+void show_through(CameraObject*, int32_t) { std::abort(); }
+bool sees_through(const CameraObject*, int32_t) { std::abort(); }
+void delete_object(CameraObject*, int32_t) { std::abort(); }
 static int32_t place(const CDisplayObject* w) { return w->m_order == INT32_MAX ? w->m_order_in_tree : w->m_order; }
 [[maybe_unused]] static bool before(const CDisplayObject* a, const CDisplayObject* b) { return place(a) > place(b); }
 }

@@ -1,16 +1,8 @@
 #include "game/menus/menu_parts.h"
 
 #include "game/menus/menu_manager.h"
-#include "game/menus/widget_requests.h"
 
 namespace msr::game {
-
-void start_widget(CDisplayObject& widget, const StringId& name, NamedValues* values) {
-    widget.set_up(name, values);
-    if (!widget.m_is_on_redraw_list &&
-        (widget.mF0 || widget.m_needs_redraw || (widget.on_stage().m_enabled && widget.has_effect_going())))
-        redraw_later(widget);
-}
 
 CSprite* make_sprite(const StringId& name, const String& picture) {
     SpriteItem* const item = sprite_sheets().item(picture);

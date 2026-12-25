@@ -52,6 +52,13 @@ void delete_widget(CDisplayObject& widget) {
     delete &widget;
 }
 
+void start_widget(CDisplayObject& widget, const StringId& name, NamedValues* values) {
+    widget.set_up(name, values);
+    if (!widget.m_is_on_redraw_list &&
+        (widget.mF0 || widget.m_needs_redraw || (widget.on_stage().m_enabled && widget.has_effect_going())))
+        redraw_later(widget);
+}
+
 CDisplayObject* MenuManager::make_widget(const StringId& name, const String& class_name, NamedValues* properties) {
     const CClass* const type = class_table().find(class_name);
     CTypedObject* const made = type && type->code->create ? type->code->create() : nullptr;
