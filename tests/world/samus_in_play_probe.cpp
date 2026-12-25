@@ -2,11 +2,12 @@
 // She stands with her model and its action "relax", the camera follows her by itself. She jumps when the button's messages reach her input part and lands again, runs down from the ship to the right while the test pushes the stick, stands again and gets another suit by the scripts' functions. She starts with what the game's own script gives a new game. Then the stick is pushed down and up: she crouches and stands up.
 // Last the stick goes through her input part: she aims up, on a slant up and down as she runs, and down in a jump, and the camera looks there. With L held she aims freely, standing and crouching, and lowers the gun after it.
 // Then she runs on to the right, jumping where she can't go on, into the next sub-area.
-// There a wall stops her, so she is put on the closed door of the room behind it, below. She runs to the left into a sub-area that needs other files: the picture fades to black
+// She runs on through it, past the place of the rock pile that the level's script takes away, to a ledge that is higher than she jumps: hanging on edges isn't ported.
+// So she is put on the closed door of a room beyond it, below. She runs to the left into a sub-area that needs other files: the picture fades to black
 // and back, and she can't be steered until it is black.
 // There she shoots: right at a wall, running, standing, up, in a jump, down in one, aimed freely and crouching; where each shot leaves the gun and where it ends is printed.
 // It prints what is so on the way.
-// With MSR_PICTURES, a folder, pictures of it are saved there (samus_210 to samus_240 are the jump, samus_353 on crouching and standing up, samus_405 on aiming, samus_986 to samus_1041 the way into the next sub-area, samus_1081 to samus_1116 the run into the one after, with the fade), which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
+// With MSR_PICTURES, a folder, pictures of it are saved there (samus_210 to samus_240 are the jump, samus_353 on crouching and standing up, samus_405 on aiming, samus_986 to samus_1041 the way into the next sub-area, samus_1269 to samus_1304 the run into the one after, with the fade), which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -65,7 +66,7 @@ constexpr uint32_t kAsk = 60, kPut = 200, kJump = 210, kHeldFor = 8, kPush = 260
                    kAimsUp = 404, kAimsSlantUp = 430, kAimsSlantDown = 450, kAimsNowhere = 470, kAimsDown = 500, kAimed = 540,
                    kFreely = 545, kFreeSlant = 565, kFreeEnds = 585, kFreed = 605, kLowered = 660,
                    kCrouches = 662, kCrouchAims = 690, kCrouchFreely = 710, kStandsUp = 735, kUpAgain = 830,
-                   kRuns = 836, kArrived = 1041, kPast = 1076, kFalls = 1078, kFallen = 1176, kShoots = 1180, kFrames = 1630;
+                   kRuns = 836, kArrived = 1041, kPast = 1264, kFalls = kPast + 2, kFallen = kPast + 100, kShoots = kPast + 104, kFrames = kShoots + 450;
 constexpr int kAcross = gfx::SettingsRenderer::kAcross, kLength = gfx::SettingsRenderer::kTopLength;
 const char* const pictures = std::getenv("MSR_PICTURES");
 int right = 0, wrong = 0;
@@ -239,6 +240,8 @@ void at_step(uint32_t frame) {
         check(given && life > 0 && items->amount(StringId("ITEM_MAX_LIFE")) == life && items->amounts().size() + 1 == game.m_board.section(kBag).values.entries().size(),
               "she has what the blackboard has for her");
         check(camera->first()->m_name == StringId("METROID") && camera->m_region.get(), "the level's start lets the camera follow her, in a region of the level");
+        const CEntity* const pile = game_entities().find(StringId("LE_Queen_Door"), EntityLists::kAsScripts);
+        check(pile && !pile->on && std::abs(pile->place.place().x + 2400) < 1, "the rock pile on her way is off, as the level's script asks");
         check(!items->has(StringId(kSuit)) && !items->has(StringId(kBall)), "and neither the Gravity Suit nor the Morph Ball");
     }
     if (frame % 10 == 0 || frame == kEnd)
@@ -325,7 +328,7 @@ void at_step(uint32_t frame) {
         if (frame == kFreeEnds - 1) check(near(45) && at.x == stood, "and on a slant, and stands still");
         if (frame == kFreed) check(aim->m_state == AimState::kUsual && actions_of(*samus) == "relaxshot relaxshot", "and holds the gun up when she lets go of L");
     }
-    if (frame >= kRuns && frame <= kArrived) {
+    if (frame >= kRuns && frame < kPast) {
         auto* const input = dynamic_cast<CInputComponent*>(samus->way(Way::kInput));
         if (!input) return check(false, "Samus has an input part");
         input->m_listener.take({kInputStickX, InputEvent::kHeld, 0.0f, 1.0f});
@@ -358,6 +361,12 @@ void at_step(uint32_t frame) {
             const auto over = [](LightInPass* light) { const float s = light->m_item->light()->m_strength; return s == 0 || s == 1; };
             std::printf("%zu lights passed over\n", partly.size());
             check(!partly.empty() && std::ranges::all_of(partly, over), "the lights passed over slowly, and are all the way there");
+        }
+        static float highest = 0;
+        if (frame > kPast - 32) highest = std::max(highest, at.y);
+        if (frame == kPast - 1) {
+            std::printf("she is stopped at %.1f, and jumps to %.1f there\n", double(at.x), double(highest));
+            check(std::abs(at.x - 2158) < 1 && highest > 2650, "she runs on by herself until a ledge stops her that she can't jump onto");
         }
         static bool stayed = true;
         if (crosses && left->m_is_on != kAllSubAreaParts) stayed = false;
@@ -435,7 +444,7 @@ void at_step(uint32_t frame) {
             check(!input->is_input_ignored() && at.x < ended_at - 50 && !movement->in_air, "and with the stick to the left she goes there, on the ground");
             check(camera->m_region.get() && camera->m_region.get()->m_name == StringId("collision_camera_002") && std::abs(seen_from.x - at.x) < 400, "the camera is with her");
         }
-        if (frame >= 1081 && frame <= 1116) save(frame, true);
+        if (frame >= kPast + 5 && frame <= kPast + 40) save(frame, true);
     }
     if (frame >= kShoots) shoots(frame, *samus);
     static std::vector<Matrix> before;
@@ -492,5 +501,5 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    return right == 70 && !wrong ? 0 : 1;
+    return right == 72 && !wrong ? 0 : 1;
 }
