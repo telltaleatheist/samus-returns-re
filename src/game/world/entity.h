@@ -74,7 +74,7 @@ class CEntity : public CTypedObject {
     bool is_new = true;                  // +0xE8, until begin_play()
     bool steps_with_enemies = false;     // +0xE9, not with the others
     float owed = 0;                      // +0xEC, an enemy's seconds since its last step
-    // +0xF0 not kept, 4 bytes: not known
+    // +0xF0 not kept, 4 bytes: the scenario whose list it is of (0x001BB3A8)
     float seconds_left = -1.0f;          // +0xF4, until it goes (DelMeIn); -1: it stays
     bool was_placed = true;              // +0xF8; nothing ported asks or clears it
     // +0xFC not kept, 12 bytes: not known

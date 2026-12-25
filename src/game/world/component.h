@@ -74,7 +74,7 @@ class CComponent : public CTypedObject {
 class UnportedComponent final : public CComponent {
  public:
     explicit UnportedComponent(const StringId& component);   // names it in the log, the first time
-    int32_t call(FunctionCall&) override { return 1; }
+    int32_t call(FunctionCall& given) override;              // names it too, the first time
 };
 
 // Calls the function of an object's class with that name. False when there is none. @ 0x001C6020

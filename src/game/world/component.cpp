@@ -29,6 +29,12 @@ Value read_value(MemoryStream& from, char letter, Text& text) {
     }
 }
 
+// Once for each text.
+void log_once(const std::string& text) {
+    static std::set<std::string> said;
+    if (said.insert(text).second) std::fprintf(stderr, "%s\n", text.c_str());
+}
+
 }  // namespace
 
 constinit CClass CComponent::s_class = a_class<CComponent, CTypedObject>("CComponent");
@@ -112,9 +118,12 @@ void CComponent::set_value(MemoryStream& given) {
 }
 
 UnportedComponent::UnportedComponent(const StringId& component) {
-    static std::set<std::string> named;
-    if (named.insert(component.c_str()).second)
-        std::fprintf(stderr, "A part that does nothing yet, as its component isn't ported: %s\n", component.c_str());
+    log_once(std::string("A part that does nothing yet, as its component isn't ported: ") + component.c_str());
+}
+
+int32_t UnportedComponent::call(FunctionCall& given) {
+    log_once(std::string("A call that does nothing yet, as its component isn't ported: ") + settings->component.c_str() + "." + given.function.c_str());
+    return 1;
 }
 
 bool call_function(CTypedObject& object, const StringId& name, MemoryStream& given) {
@@ -124,7 +133,7 @@ bool call_function(CTypedObject& object, const StringId& name, MemoryStream& giv
     if (function->told)
         function->told(object, given);
     else
-        std::fprintf(stderr, "A function that no actor file was thought to call: %s.%s\n", own->name, name.c_str());
+        log_once(std::string("A function that no actor file was thought to call: ") + own->name + "." + name.c_str());
     return true;
 }
 

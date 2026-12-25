@@ -2207,7 +2207,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00157C80	1360	16			collision	high	read: reads a level's camera regions	src/game/world/level_shapes.cpp	collision_spaces	
 001581D0	100				unknown	none	no evidence	src/game/world/scenario_entities.cpp settle	entity_steps entity_steps_real	
 00158234	740	4			world	weak	related code 0.62, strength 1.3: callers, neighbors			
-00158518	228	4			world	weak	related code 0.80, strength 2.4: callees, callers, neighbors			
+00158518	228	4			world	weak	related code 0.80, strength 2.4: callees, callers, neighbors	src/game/world/scenario.cpp ~Scenario	scenario_list scenario_list_real	
 001585FC	24	4			unknown	none	no evidence			
 00158614	1832	52		934	world	high	class 0079BF74: sets its vtable			
 00158D3C	28				unknown	none	no evidence			
@@ -2821,7 +2821,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00189654	1016	60			world	weak	related code 0.71, strength 2.5: callers, neighbors, callees			
 00189A4C	1184	64			world	weak	related code 0.74, strength 2.9: callers, neighbors, callees			
 00189EEC	1652	84			world	high	read: makes one sound in a place			
-0018A560	344	12			world	high	read: reads one actor of a level			
+0018A560	344	12			world	high	read: reads one actor of a level	src/game/world/scenario.cpp read_actor	scenario_list scenario_list_real	
 0018A6B8	2092	8			unknown	none	no evidence			
 0018AEE4	524	32			unknown	none	no evidence			
 0018B0F0	1028	64		354	enemies	high	file 354: reads its variable 0072508C			
@@ -2962,7 +2962,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00192528	180	4			world	likely	related code 0.86, strength 2.6: callers, neighbors			
 001925DC	224				world	weak	related code 0.69, strength 2.8: neighbors, callers			
 001926BC	796	24			unknown	none	no evidence	src/game/collision/collider.cpp	colliders colliders_real	
-001929D8	572	84			world	likely	called only by 001668C8 and what it calls			
+001929D8	572	84			world	likely	called only by 001668C8 and what it calls	src/game/collision/shape.cpp read_shape	scenario_list scenario_list_real	
 00192C14	44				world	weak	related code 0.83, strength 2.5: callers, neighbors	src/game/collision/space.cpp	collision_spaces	
 00192C40	156				unknown	none	no evidence	src/game/collision/space.cpp	collision_spaces	
 00192CDC	92	4		833	collision	high	file 833: reads its variable 00757338	src/game/world/collision_component.cpp	movements movements_real	
@@ -3345,7 +3345,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001ABD74	464	28			unknown	none	no evidence			
 001ABF44	20				world	weak	related code 0.80, strength 2.0: callers, neighbors			
 001ABF58	2496	24			unknown	none	no evidence			
-001AC918	836	36			world	likely	called only by 001668C8 and what it calls			
+001AC918	836	36			world	likely	called only by 001668C8 and what it calls	src/game/world/scenario.cpp stand	scenario_list scenario_list_real	
 001ACC5C	12	4	returns constant	914	enemies	high	file 914: reads its variable 0079AF34			
 001ACC68	12	4	returns constant	919	graphics-engine	high	file 919: reads its variable 0079B344			
 001ACC74	576	24			unknown	none	no evidence			
@@ -3603,10 +3603,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001BB198	136	8			world	weak	related code 0.75, strength 1.3: neighbors			
 001BB220	60				world	weak	related code 0.69, strength 1.0: neighbors			
 001BB25C	332	40			world	weak	related code 0.72, strength 2.9: shared data, neighbors, callees			
-001BB3A8	408	4			world	likely	related code 0.87, strength 2.4: neighbors, callers			
+001BB3A8	408	4			world	likely	related code 0.87, strength 2.4: neighbors, callers	src/game/world/scenario.cpp read_actor	scenario_list scenario_list_real	
 001BB540	96				world	likely	related code 0.90, strength 2.4: callers, neighbors	src/game/world/scenario_entities.cpp find	entity_steps entity_steps_real	
 001BB5A0	64	4			world	weak	related code 0.82, strength 2.0: neighbors			
-001BB5E0	416	8			world	likely	called only by 001668C8 and what it calls			
+001BB5E0	416	8			world	likely	called only by 001668C8 and what it calls	src/game/world/scenario.cpp use	scenario_list scenario_list_real	
 001BB780	168	4			world	weak	related code 0.61, strength 2.1: callers, neighbors			
 001BB828	24	4			unknown	none	no evidence			
 001BB840	8				samus	weak	related code 0.66, strength 1.7: callers			001BB848
@@ -3739,7 +3739,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001C3F40	92				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
 001C3F9C	60				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	001C3FD8
 001C3FD8	800	20			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lobject.c	lua_scripts lua_suite	
-001C42F8	136	12			unknown	none	no evidence	src/game/math/angles.cpp	movements	
+001C42F8	136	12			unknown	none	no evidence	src/game/math/angles.h within_half_turn	movements scenario_list scenario_list_real	
 001C4380	108	4			lua	weak	related code 0.77, strength 1.5: neighbors	extern/lua-5.1.4/src/lauxlib.c		
 001C43EC	236	8			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldo.c	lua_scripts lua_suite	
 001C44D8	32	4			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
@@ -3780,7 +3780,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001C71D4	4828	4			graphics-engine	weak	related code 0.61, strength 1.0: neighbors	src/game/graphics/surroundings.h SurroundingsPreset	surroundings_files surroundings_files_real	
 001C84B0	12	4	returns constant	719	graphics-engine	high	file 719: reads its variable 00791118			
 001C84BC	132	4			unknown	none	no evidence			
-001C8540	140				unknown	none	no evidence			
+001C8540	140				unknown	none	no evidence	src/game/world/scenario.cpp read_actor	scenario_list scenario_list_real	
 001C85CC	228	8			unknown	none	no evidence			
 001C86B0	20				unknown	none	no evidence			
 001C86C4	320	12			engine	weak	related code 0.90, strength 1.8: callers, neighbors			
@@ -4469,7 +4469,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001F2850	12				graphics-engine	weak	related code 0.69, strength 1.2: neighbors			
 001F285C	40	4		114	graphics-engine	high	class 00779F28: constructor			
 001F2884	12	4	returns constant	909	engine	high	file 909: reads its variable 0079AC60			
-001F2890	104	4			unknown	none	no evidence			
+001F2890	104	4			unknown	none	no evidence	src/game/world/actor_class.h FunctionCall	scenario_list scenario_list_real	
 001F28F8	32				unknown	none	no evidence			
 001F2918	328	4			unknown	none	no evidence			
 001F2A60	200	4			unknown	none	no evidence			

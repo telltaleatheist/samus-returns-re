@@ -1,4 +1,4 @@
-// Our entities on the requests of tests/world/entities.py and entity_lists.py, which have the original's side. stdin: a command to a line; stdout: what
+// Our entities on the requests of tests/world/entities.py and those beside it, which have the original's side. stdin: a command to a line; stdout: what
 // each does. The components are doubles, each a class of its own that says what it is asked and leaves the rest to CComponent.
 #include <algorithm>
 #include <array>
@@ -12,14 +12,16 @@
 #include <utility>
 #include <vector>
 
+#include "game/file/pack_manager.h"
 #include "game/lua/script_garbage.h"
 #include "game/reflection/class_table.h"
 #include "game/reflection/declare.h"
 #include "game/tunables/samus_tunables.h"
 #include "game/world/actor_class_parts.h"
+#include "game/world/actor_classes.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
-#include "game/world/scenario_entities.h"
+#include "game/world/scenario.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -45,12 +47,35 @@ void show_stream(MemoryStream& stream) {
 
 float game_time = 0;
 std::unique_ptr<EntityLists> kept_lists;
-std::unique_ptr<ScenarioEntities> scenario;   // of entity_steps.py
+std::unique_ptr<Scenario> scenario;           // of entity_steps.py and scenario_list.py
+const ScenarioEntities* the_scenario = nullptr;   // the same, also as it ends
 std::vector<CEntity*> every;                  // null once deleted
 std::vector<EntityHandle> handles;            // of the same
 bool quiet = false;
 std::map<const CComponent*, std::vector<std::string>> plans;   // what a part does in its next steps
 void act(const std::string& what);
+
+// The actor files, for the scenario to look for.
+struct Kept : file::Storage {
+    std::map<std::string, std::vector<uint8_t>> files;
+    file::Status read(const std::string& path, std::vector<uint8_t>* out) override {
+        if (!files.contains(path)) return file::Status::NotFound;
+        *out = files[path];
+        return file::Status::Ok;
+    }
+    file::Status size(const std::string& path, uint64_t* out) override {
+        if (!files.contains(path)) return file::Status::NotFound;
+        *out = files[path].size();
+        return file::Status::Ok;
+    }
+    file::Status write(const std::string&, const uint8_t*, size_t) override { return file::Status::NoSize; }
+};
+
+std::vector<uint8_t> from_hex(const std::string& text) {
+    std::vector<uint8_t> data;
+    for (size_t i = 0; i + 1 < text.size(); i += 2) data.push_back(static_cast<uint8_t>(std::stoi(text.substr(i, 2), nullptr, 16)));
+    return data;
+}
 
 struct CanHide {
     virtual ~CanHide() = default;
@@ -61,7 +86,7 @@ template <int I> class Double final : public CComponent, public CanHide {
  public:
     const CClass* get_class() const override { return &records[I]; }
     ~Double() override {
-        if (!quiet) say("end");
+        say("end");
         plans.erase(this);
     }
     void take_settings(CCharClassComponent* given, bool its_own) override { say("take"), CComponent::take_settings(given, its_own); }
@@ -74,8 +99,8 @@ template <int I> class Double final : public CComponent, public CanHide {
     void begin_play() override { say("begin"), CComponent::begin_play(); }
     void turned_on() override { say("on"), CComponent::turned_on(); }
     void turned_off() override { say("off"), CComponent::turned_off(); }
-    void entered(ScenarioEntities& given) override { say(&given == scenario.get() ? "entered" : "entered another"); }
-    void left(ScenarioEntities& given) override { say(&given == scenario.get() ? "left" : "left another"); }
+    void entered(ScenarioEntities& given) override { say(&given == the_scenario ? "entered" : "entered another"); }
+    void left(ScenarioEntities& given) override { say(&given == the_scenario ? "left" : "left another"); }
     bool is_out_of_view() const override { return hidden; }
     void step(float delta) override {
         std::printf("step %s %s %08x %d\n", name(), settings->name.c_str(), bits(delta), kept_lists->m_player_is_stepping);
@@ -106,7 +131,7 @@ template <int I> class Double final : public CComponent, public CanHide {
  private:
     bool hidden = false;
     const char* name() const { return records[I].name; }
-    void say(const char* what) const { std::printf("%s %s %s\n", what, name(), settings ? settings->name.c_str() : "-"); }
+    void say(const char* what) const { if (!quiet) std::printf("%s %s %s\n", what, name(), settings ? settings->name.c_str() : "-"); }
     void say_at(const char* what, const Vector3& v) const { std::printf("%s %s %08x %08x %08x\n", what, name(), bits(v.x), bits(v.y), bits(v.z)); }
 };
 
@@ -239,6 +264,9 @@ int main() {
     }
     lua::g_state = luaL_newstate();
     std::map<std::string, std::unique_ptr<CCharClass>> actors;
+    Kept rom, save;
+    std::unique_ptr<file::Files> files;
+    std::unique_ptr<ActorClasses> classes;
     kept_lists = std::make_unique<EntityLists>(game_time);
     std::unique_ptr<CEntity> entity;
     std::string line;
@@ -250,8 +278,8 @@ int main() {
         EntityLists& lists = *kept_lists;
         if (what == "actor") {
             words >> more;
-            std::vector<uint8_t> data;
-            for (size_t i = 0; i + 1 < more.size(); i += 2) data.push_back(static_cast<uint8_t>(std::stoi(more.substr(i, 2), nullptr, 16)));
+            const std::vector<uint8_t> data = from_hex(more);
+            rom.files["actors/" + name + ".bmsad"] = data;
             auto& actor = actors[name] = std::make_unique<CCharClass>();
             if (!actor->read(data)) return 3;
             actor->name = StringId(name.c_str());   // as ActorClasses::use leaves it
@@ -270,6 +298,9 @@ int main() {
                 if (other.name && more == other.name) parent = &other;
             records[i] = {known[i].name.c_str(), parent, &codes[i]};
         } else if (what == "classes") {
+            files = file::start_files(&rom, &save);
+            classes = std::make_unique<ActorClasses>(files->devices);   // read as long as the doubles aren't known, which have no settings' classes
+            for (const auto& [name_of, actor] : actors) classes->load(StringId(name_of.c_str()), ("actors/" + name_of + ".bmsad").c_str());
             for (int i = 0; i < doubles; ++i) {
                 records[static_cast<size_t>(i)].build();
                 table.add(&records[static_cast<size_t>(i)]);
@@ -293,8 +324,8 @@ int main() {
             entity->place.m_known = ObjectPlace::kMatrix;
         } else if (what == "fresh") {      // another game object
             quiet = true;
-            kept_lists = std::make_unique<EntityLists>(game_time);
             scenario.reset();
+            kept_lists = std::make_unique<EntityLists>(game_time);
             quiet = false;
             every.clear();
             handles.clear();
@@ -327,9 +358,37 @@ int main() {
             static ScenarioEntities some(lists);
             entity->group = name == "1" ? &some : nullptr;
         } else if (what == "scenario") {   // entity_steps.py from here on
-            scenario = std::make_unique<ScenarioEntities>(lists);
-            lists.m_scenario = scenario.get();
+            scenario = std::make_unique<Scenario>(lists, StringId("level"), StringId("scenario"));
+            the_scenario = lists.m_scenario = scenario.get();
             game_time = 0;
+        } else if (what == "list") {       // scenario_list.py from here on: a level's list, and the actor files it may ask for
+            const std::vector<uint8_t> data = from_hex(name);
+            const std::unique_ptr<uint8_t[]> exact(new uint8_t[data.size()]);   // a sanitizer sees a read past it
+            std::copy(data.begin(), data.end(), exact.get());
+            while (words >> more) classes->find(StringId(more.c_str()))->users = 1;
+            std::printf("read %d\n", scenario->read_actors({exact.get(), data.size()}, *classes));
+            for (const float number : scenario->m318) std::printf(" %08x", bits(number));
+            for (const CCharClass* const one : scenario->m_classes) std::printf(" %s:%d", one->name.c_str(), one->users);
+            std::printf("\n");
+            for (const EntityHandle& handle : scenario->m_actors) {
+                every.push_back(handle.get());
+                handles.push_back(handle);
+                show(*handle.get());
+                std::printf("actor %d %d %d\n", handle.get()->steps_with_enemies, handle.get()->was_placed, handle.get()->was_turned);
+            }
+        } else if (what == "damaged") {
+            quiet = true;
+            const std::vector<uint8_t> data = from_hex(name);
+            const std::unique_ptr<uint8_t[]> exact(new uint8_t[data.size()]);
+            std::copy(data.begin(), data.end(), exact.get());
+            const bool read = Scenario(lists, StringId("level"), StringId("scenario")).read_actors({exact.get(), data.size()}, *classes);
+            lists.settle();
+            quiet = false;
+            std::printf("damaged %d\n", read);
+        } else if (what == "end") {        // of the scenario
+            scenario.reset();
+            lists.settle();
+            show(lists);
         } else if (what == "enemy") {
             actors.at(name)->not_enemy = {};
             actors.at(name)->mE4 = {};
@@ -399,6 +458,7 @@ int main() {
         }
     }
     quiet = true;
+    scenario.reset();
     kept_lists.reset();
     return 0;
 }

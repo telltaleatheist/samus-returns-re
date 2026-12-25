@@ -106,7 +106,7 @@ that passed since their last (+0xEC), at most 4/30 of a second; the rest wait. O
 
 ## The scenario's
 
-The scenario object (`*(game object + 0x318)`) isn't ported; what it has of entities is `ScenarioEntities`. An entity is of the scenario when its +0x60 is set, and one that waits for its group is
+The scenario object (`*(game object + 0x318)`) is in [scenario.md](scenario.md); what it has of entities is its base, `ScenarioEntities`. An entity is of the scenario when its +0x60 is set, and one that waits for its group is
 in play only then. Going in or out (0x1B9D10) each part is told: +0x48 when it leaves, +0x44 when it comes, and with that that it is on or off, if it waited for its group.
 
 | offset | what |
@@ -150,7 +150,7 @@ takes the pointer, or empties it.
 
 ## Components that aren't ported
 
-They are empty parts (`UnportedComponent`): they take their settings and every call, and do nothing. The log names each kind once. None is of any class but `CComponent`, so an empty part is
+They are empty parts (`UnportedComponent`): they take their settings and every call, and do nothing. The log names each kind once, and each function that a file calls on one. None is of any class but `CComponent`, so an empty part is
 never one of those at hand, and code for a ported component can't take it for one. The entity's number and order of parts are the original's all the same.
 
 ## `CComponent`'s table
@@ -165,7 +165,7 @@ At 0x6CBB28. Ours has those that ported code calls: +0x14 to +0x30, +0x44, +0x48
 
 ## Not ported yet
 
-- **Who fills them:** nothing ported makes the scenario, its groups or actors (the reader of a level's list, 0x1668C8 and 0x18A560), or says who the player is.
+- **Who fills them:** nothing ported makes the scenario's groups, or says who the player is. Its actors are made ([scenario.md](scenario.md)).
 - **Left out of the step:** the kept player's timers (0x254300), the player exchanged for another (0x1E12AC), where the ears are (0x1B2090), entities without an actor file dropped when
   the byte +0x139C asks for it (0x26E0E8), and whether a sleeping entity without a model is in view (0x1BE718, 1,256 bytes): it wakes at once.
 - **Left out of deleting one:** the objects at `*0x76F228` and `*0x76F320` forget it (0x180B24, 0x162928), its sounds stop (0x19B834), and the store at `*0x76F270` keeps some for later instead

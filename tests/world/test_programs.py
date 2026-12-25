@@ -18,6 +18,10 @@ STEPS = dict(target="entities_probe", script="tests/world/entity_steps.py")
 STEP_FILES = [*ENTITY_FILES, "tests/world/entities.py", "tests/world/entity_lists.py"]
 program("entity_steps", **STEPS, needs=["MSR_CODE_BIN"], files=STEP_FILES)
 program("entity_steps_real", **STEPS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=STEP_FILES)
+LIST = dict(target="entities_probe", script="tests/world/scenario_list.py")
+LIST_FILES = [*STEP_FILES, "tests/world/entity_steps.py"]
+program("scenario_list", **LIST, needs=["MSR_CODE_BIN"], files=LIST_FILES)
+program("scenario_list_real", **LIST, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=LIST_FILES)
 program("entities_real", **ENTITIES, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=ENTITY_FILES)
 
 program("shared_animations", target="shared_animations_probe", script="tests/world/shared_animations.py", needs=["MSR_CODE_BIN"],

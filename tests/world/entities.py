@@ -266,7 +266,8 @@ class Draw(actors.Draw):
     def text(self, longest=12):
         return bytes(self.rng.choice(b"abcXYZ_09./") for _ in range(self.rng.choice((1, 3, longest)))) + b"\0"
 
-    def one_call(self, component):
+    def named_call(self, component):
+        """A function's name and its arguments, each with its letter."""
         rng = self.rng
         line = [f for c in self.line(component) for f in classes[c]["functions"]]
         if line and rng.random() < 0.5:
@@ -279,7 +280,12 @@ class Draw(actors.Draw):
                 values = [("s", rng.choice((b"bEnabled\0", b"bEnabled\0", b"fNone\0"))), ("b", self.number("b"))]
             else:
                 values = [(letter, self.number(letter)) for letter in (rng.choice(("", "f", "sb", "ivs")) if letters is None else letters)]
-        return name.encode() + b"\0" + self.number("b") + bytes([rng.random() < 0.2]) + struct.pack("<i", len(values)) + b"".join(
+        return name.encode() + b"\0", values
+
+    def one_call(self, component):
+        rng = self.rng
+        name, values = self.named_call(component)
+        return name + self.number("b") + bytes([rng.random() < 0.2]) + struct.pack("<i", len(values)) + b"".join(
             struct.pack("<I", rng.getrandbits(32)) + letter.encode() + value for letter, value in values)
 
     def line(self, component):
@@ -347,7 +353,8 @@ def requests(rng, things):
 
 
 def run_ours(lines):
-    answer = subprocess.run([os.environ["MSR_PROGRAM"]], input="\n".join(lines) + "\n", capture_output=True, text=True)
+    answer = subprocess.run([os.environ["MSR_PROGRAM"]], input="\n".join(lines) + "\n", capture_output=True, text=True,
+                            errors="replace")   # a damaged file's names are in the log
     if answer.returncode:
         raise SystemExit(f"our program stopped with {answer.returncode}: {answer.stderr[-500:]}")
     return answer.stdout.splitlines(), answer.stderr.splitlines()

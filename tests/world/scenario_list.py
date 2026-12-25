@@ -1,0 +1,212 @@
+#!/usr/bin/env python3
+"""The scenario object (0x158614) and the actors that a level's list (.bmsld, 0x157910) makes in it, ours (src/game/world/scenario.h) against the
+original's: which actors, of which file, where they stand and which way they face, what each part is told and in which order, and which files the
+scenario keeps. Then some of them are turned on, and the scenario ends.
+
+Without an argument: drawn lists of drawn actor files, and damaged ones, which only ours is given. With "real": every level's list in the player's
+dump, with the actor files it names. The original's scenario is its own, with its lists and its walls. The parts are as in entities.py. Run by
+the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+import os
+from pathlib import Path
+import random
+import struct
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import entities  # noqa: E402
+import entity_lists as lists  # noqa: E402
+import entity_steps as steps  # noqa: E402
+from entities import GAME, R, arm, byte, call, files, hexed, name_at, out, put, uc, word  # noqa: E402
+from unicorn import UcError  # noqa: E402
+
+LISTS = 19
+state = entities.state
+for at, way in {0x1ACA48: "placed", 0x1ACA54: "turned"}.items():     # the model's part is told where it stands
+    uc.hook_add(entities.UC_HOOK_CODE, entities.at_part(way, 0x160, arm.UC_ARM_REG_R6, R[1]), begin=at, end=at)
+
+
+def text(at, letters):
+    uc.mem_write(at, letters.encode() + b"\0")
+    return at
+
+
+def scenario():
+    game, at = word(GAME), files.allocate(0x54C)
+    call(0x158614, at, text(files.SCRATCH + 0x700, "level"), text(files.SCRATCH + 0x720, "scenario"))
+    put(game + 0x318, at)
+    call(0x125844, game + 0x34, 0, 4)              # the enemies' groups
+    put(game + 0x7CC, files.ALLOCATOR, 0x13)       # the texts at +0x7BC, which ours leaves out
+    steps.scene.update(at=at)
+
+
+def without_end(function, *arguments):
+    """As call(), for what takes more steps than that allows."""
+    for register, value in zip(R, arguments):
+        uc.reg_write(register, value)
+    uc.reg_write(files.SP, files.STACK_TOP - 64)
+    uc.reg_write(files.LR, files.RETURN)
+    uc.reg_write(arm.UC_ARM_REG_FPSCR, files.FPSCR)
+    try:
+        uc.emu_start(function, files.RETURN)
+    except UcError as error:
+        raise SystemExit(f"the original stopped at 0x{uc.reg_read(files.PC):08X}: {error}") from None
+
+
+def read(data, *_):
+    files.cartridge["rom:/list.bmsld"] = "whole", bytes.fromhex(data)
+    at = steps.scene["at"]
+    without_end(0x157910, at, text(files.SCRATCH + 0x700, "list.bmsld"))
+    out[:] = [line for line in out if not line.startswith("opens ")]
+    kept = [word(word(at + 0x52C) + 4 * i) for i in range(word(at + 0x530))]
+    out.append("read 1")
+    out.append(hexed(at + 0x318, 4) + "".join(f" {name_at(of + 0x38)}:{word(of + 0x50)}" for of in kept))
+    for i in range(word(at + 0x518)):
+        actor = word(word(word(at + 0x514) + 4 * i) + 8)
+        lists.entities_made.append(actor)
+        state["entity"] = actor
+        entities.show()
+        out.append(f"actor {byte(actor + 0xE9)} {byte(actor + 0xF8)} {byte(actor + 0x108)}")
+
+
+def end():
+    """What its destructor does for the entities (0x59E5BC), and a settling."""
+    at = steps.scene.pop("at")
+    call(0x158234, at)
+    call(0x158518, at)
+    put(word(GAME) + 0x318, 0)
+    call(0x116338, word(GAME))
+    lists.show()
+
+
+COMMANDS = steps.COMMANDS | {"scenario": scenario, "list": read, "end": end}
+
+
+# --- drawn lists -----------------------------------------------------------------------------------------------------------------
+
+class Draw(entities.Draw):
+    def __init__(self, rng):
+        super().__init__(rng)
+        self.parts, self.now = {}, []
+
+    def part(self, wanted=None):
+        data = super().part(wanted)
+        self.now.append(data.split(b"\0")[:2])
+        return data
+
+    def make(self, name):
+        self.now = self.parts[name] = []
+        return self.actor()
+
+    def floats(self, count, most):
+        return b"".join(struct.pack("<f", self.rng.choice((0.0, -0.0, self.rng.uniform(-most, most), self.rng.uniform(-most, most)))) for _ in range(count))
+
+    def shape(self):
+        kind, numbers = self.rng.choice((("SEGMENT2D", 4), ("CIRCLE", 4), ("AABOX2D", 5), ("CAPSULE2D", 5), ("OBOX2D", 6), ("COMPOUND2D", 3), ("POLYCOLLECTION2D", 3)))
+        data = self.text() + kind.encode() + b"\0" + self.floats(numbers, 900)
+        if kind == "COMPOUND2D":
+            data += bytes(4)
+        if kind == "POLYCOLLECTION2D":
+            def polygon():
+                corners = self.rng.choice((3, 4, 9))
+                return struct.pack("<I", corners) + self.floats(1, 9) + self.number("b") + b"".join(self.floats(2, 900) + self.number("i") for _ in range(corners)) + self.floats(4, 900)
+            data += self.counted(polygon) + self.floats(4, 900) + (b"\0" if self.rng.random() < 0.5 else b"\1" + self.counted(lambda: self.floats(4, 900) + self.number("i")))
+        return data
+
+    def told(self, name):
+        """One thing that a part of that file is told."""
+        rng, parts = self.rng, self.parts[name]
+        part, component = rng.choice(parts) if parts else (b"NONE", b"CComponent")
+        function, values = self.named_call(component.decode())
+        if rng.random() < 0.05:
+            part = rng.choice((b"", b"OTHER"))
+        given = [struct.pack("<I", ord(letter)) + value for letter, value in values if letter in "bifs"]
+        if rng.random() < 0.1:
+            given.append(struct.pack("<I", ord(rng.choice("xvu\0"))))      # a letter that nothing is read for
+        return part + b"\0" + function + struct.pack("<i", len(given)) + b"".join(given)
+
+    def one(self, names):
+        name, turns = self.rng.choice(names), self.rng.choice((90, 360, 4000))
+        angles = struct.pack("<f", self.rng.choice((180.0, -180.0, 90.0, float("inf"), float("nan")))) + self.floats(2, turns) if self.rng.random() < 0.2 else self.floats(3, turns)
+        return self.rng.choice((b"door", b"door_1", b"x")) + b"\0" + name.encode() + b"\0" + self.floats(3, 9000) + angles + self.counted(lambda: self.told(name), 4)
+
+    def groups(self):                    # of actions, of which the scenario knows nothing
+        return bytes(4)
+
+    def list(self, names):
+        shapes = [self.counted(self.shape, 4) for _ in range(2)]
+        return b"MSLD\1\0\x14\0" + self.floats(4, 9000) + self.counted(lambda: self.text() + self.floats(6, 400)) + self.counted(
+            lambda: self.text() + self.counted(lambda: self.counted(lambda: self.floats(3, 900)))) + b"".join(shapes) + self.counted(
+            lambda: self.text() + self.floats(7, 90) + self.number("b") + self.floats(3, 90) + self.text()) + b"".join(
+            self.counted(lambda: self.one(names), self.rng.choice((0, 1, 3))) for _ in range(LISTS)) + bytes(4)
+
+
+given = {}      # by the first actor file of a batch, which list goes with it
+
+
+def drawn(rng):
+    draw = Draw(rng)
+    for run in range(12):
+        things = [(f"thing{run}_{i}", draw.make(f"thing{run}_{i}")) for i in range(6)]
+        given[things[0][0]] = draw.list([name for name, _ in things])
+        yield things
+
+
+def of_the_dump():
+    import packs
+    rom, by_path, levels = packs.RomFs(os.environ["MSR_DUMP"]), {}, []
+    for path in rom.files:
+        if path.endswith(".pkg"):
+            pack = rom.read(path)
+            for path_hash, start, end in packs.read_pack(pack):
+                if pack[start:start + 4] == b"MSAD":
+                    by_path.setdefault(path_hash, pack[start:end])
+                elif pack[start:start + 4] == b"MSLD":
+                    levels.append(pack[start:end])
+    for data in levels:
+        words = sorted({word.decode() for word in data.split(b"\0") if word.isalnum() or b"_" in word and word.isascii()})
+        paths = {name: packs.name_hash(entities.actors.path_of(folder, name)) for name in words for folder in reversed(entities.actors.FOLDERS)
+                 if packs.name_hash(entities.actors.path_of(folder, name)) in by_path}      # the first folder that has it
+        given[next(iter(paths), "")] = data
+        yield [(name, by_path[at]) for name, at in paths.items()]
+
+
+def requests(rng, things):
+    yield ("fresh",)
+    yield ("scenario",)
+    names = [name for name, _ in things]
+    yield "list", given[names[0] if names else ""].hex(), *names
+    actors = [str(i) for i in range(len(lists.entities_made))]
+    for which in rng.sample(actors, min(len(actors), 5)):
+        yield "act", "scenario_add", which, "0"
+    yield ("end",)
+
+
+def damaged(rng, data):
+    """Cut off, or with a number that isn't true."""
+    if rng.random() < 0.5:
+        return data[:rng.randrange(len(data) - 4)]
+    data = bytearray(data)
+    for _ in range(rng.randrange(1, 4)):
+        struct.pack_into("<I", data, rng.randrange(8, len(data) - 4), rng.choice((0xFFFFFFFF, 0x7FFFFFFF, len(data), rng.getrandbits(32))))
+    return bytes(data)
+
+
+def main():
+    real, rng = sys.argv[1:] == ["real"], random.Random("scenario list")
+    ours, read, asked = entities.compare(rng, of_the_dump() if real else drawn(rng), requests, COMMANDS, steps.ready)
+    actors = sum(line.startswith("actor ") for line in ours)
+    print(f"{sum(line.startswith('read ') for line in ours)} lists with {actors} actors made as the original makes them, lines compared: {entities.kinds_of(ours)}", end="")
+    if not real:
+        spoiled = [damaged(rng, data).hex() for data in given.values() for _ in range(25)]
+        names = [line.split(" ")[1] for line in read]
+        said, _ = entities.run_ours([*read, "classes", entities.factors(), "fresh", "scenario", " ".join(["list", next(iter(given.values())).hex(), *names]),
+                                     *(f"damaged {data}" for data in spoiled)])
+        refused = said.count("damaged 0")
+        if not len(spoiled) // 2 < refused < len(spoiled):
+            raise SystemExit(f"\n{refused} of {len(spoiled)} damaged lists refused")
+        print(f"; {refused} of {len(spoiled)} damaged lists refused", end="")
+    print()
+
+
+if __name__ == "__main__":
+    main()

@@ -3,6 +3,7 @@
 
 #include "crt/arm_float.h"
 #include "crt/float_math.h"
+#include "game/math/angles.h"
 #include "game/math/matrix.h"
 
 namespace msr {
@@ -39,16 +40,6 @@ Vector3 angles_of(const Matrix& m) {
 
 namespace {
 
-// Less whole turns. @ 0x001C42F8
-Vector3 within_a_turn(const Vector3& angles) {
-    constexpr float kRound = 0x1.921fb6p2f;
-    const auto less = [](float angle) {
-        angle = canonical(angle - canonical(std::floor(canonical(angle * 0x1.45f306p-3f)) * kRound));
-        return std::bit_cast<int32_t>(angle) > 0x40490FDB ? canonical(angle - kRound) : angle;   // more than pi
-    };
-    return {less(angles.x), less(angles.y), less(angles.z)};
-}
-
 bool is_near(float a, float b, float by) { return a - by <= b && a + by >= b; }
 
 }  // namespace
@@ -71,8 +62,8 @@ Vector3 angles_of(const Matrix& m, float z_before) {
         first = with(y, crt::f32_cos(y));
         second = with(other, crt::f32_cos(other));
     }
-    first = within_a_turn(first);
-    second = within_a_turn(second);
+    first = within_half_turn(first);
+    second = within_half_turn(second);
     const bool first_keeps = is_near(z_before, first.z, 0.001f), second_keeps = is_near(z_before, second.z, 0.001f);
     if (first_keeps != second_keeps) return first_keeps ? first : second;
     const auto all = [](const Vector3& v) { return canonical(std::fabs(v.x) + std::fabs(v.y)) + std::fabs(v.z); };

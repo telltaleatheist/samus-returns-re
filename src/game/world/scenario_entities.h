@@ -11,7 +11,7 @@ namespace msr::game {
 
 class EntityLists;
 
-// A part of the original's scenario object, which isn't ported.
+// The part of the scenario (scenario.h) that everything else needs to know.
 class ScenarioEntities {
  public:
     explicit ScenarioEntities(EntityLists& of_game) : m_lists(&of_game) {}
@@ -31,7 +31,10 @@ class ScenarioEntities {
     Handles m_inside;                                    // +0x0E8
     Handles m_arriving;                                  // +0x128, by the next settle(); nothing ported fills it
     Handles m_leaving;                                   // +0x168
-    Handles m_actors;                                    // +0x514, of the level's list; nothing ported fills it
+    Handles m_actors;                                    // +0x514, of the level's list
+
+ protected:
+    EntityLists* m_lists;                                // ours alone: the game object's
 
  private:
     struct Change {
@@ -43,7 +46,6 @@ class ScenarioEntities {
     void make(const Change& change);
     bool step_queue();                                   // true: it is empty. @ 0x0019D878
 
-    EntityLists* m_lists;                                // ours alone: the game object's
     std::vector<Change> m_queue;                         // +0x070
     uint32_t m_next = 0;                                 // +0x088, of the queue
     bool m_takes_group = true;                           // +0x08C
