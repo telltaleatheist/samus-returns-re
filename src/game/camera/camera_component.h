@@ -56,6 +56,9 @@ class CCameraComponent : public CComponent {
     CCameraCtrl* controller(const StringId& name) const;             // null without one, or a name. Inline in 0x001C6B84
     CCameraCtrl* next() const;                                       // the first behind that one that isn't over, or null. @ 0x002E9F68
     void ease_all() const;                                           // every controller eases when it gets the camera. @ 0x00148C64
+    // Those that are over leave from the front, up to one that isn't, which then has the camera. The last that was looked at, or null. @ 0x001627AC, and
+    // inline in 0x002EB3B0
+    CCameraCtrl* drop_finished();
     CCameraCtrl* first() const { return m_at_play.empty() ? nullptr : *m_at_play.begin(); }
 
     // By name, from scripts.

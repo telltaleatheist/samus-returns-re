@@ -2325,7 +2325,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00161E08	1372	16			world	likely	related code 0.90, strength 2.4: neighbors, callers			
 00162364	512	12			world	likely	related code 1.00, strength 2.1: callers, neighbors			
 00162564	584	8			unknown	none	no evidence	src/game/camera/camera_component.cpp CCameraComponent::show	camera	
-001627AC	380				world	likely	related code 1.00, strength 2.0: callers, neighbors			
+001627AC	380				world	likely	related code 1.00, strength 2.0: callers, neighbors	src/game/camera/camera_component.cpp CCameraComponent::drop_finished	camera	
 00162928	244				unknown	none	no evidence			
 00162A1C	400	28			unknown	none	no evidence			
 00162BAC	240	28			unknown	none	no evidence			

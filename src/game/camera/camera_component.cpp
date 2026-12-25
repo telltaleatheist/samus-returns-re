@@ -248,18 +248,7 @@ const char* CCameraComponent::controller_of(const char* name) {
     return camera ? camera->controller.c_str() : nullptr;
 }
 
-void CCameraComponent::step(float delta) {
-    static const StringId kRidley("RIDLEYPRESETCHANGE"), kFree("FREECAMERA");
-    if (!enabled()) return;
-    if (first() && first()->m_name == kRidley) delta = canonical(delta / game_speed());
-    if (m_on_for > 0) {
-        m_on_for = canonical(m_on_for - delta);
-        if (m_on_for <= 0) return enable(false);
-    }
-    if (m_ignores_slow_motion) delta = canonical(delta / game_speed());
-    if (!m_camera) return;
-    if (m_is_free) play(kFree, false);
-
+CCameraCtrl* CCameraComponent::drop_finished() {
     CCameraCtrl* playing = nullptr;
     bool one_ended = false;
     while (!m_at_play.empty()) {
@@ -273,6 +262,22 @@ void CCameraComponent::step(float delta) {
         playing->went();
         m_at_play.remove_at(0);
     }
+    return playing;
+}
+
+void CCameraComponent::step(float delta) {
+    static const StringId kRidley("RIDLEYPRESETCHANGE"), kFree("FREECAMERA");
+    if (!enabled()) return;
+    if (first() && first()->m_name == kRidley) delta = canonical(delta / game_speed());
+    if (m_on_for > 0) {
+        m_on_for = canonical(m_on_for - delta);
+        if (m_on_for <= 0) return enable(false);
+    }
+    if (m_ignores_slow_motion) delta = canonical(delta / game_speed());
+    if (!m_camera) return;
+    if (m_is_free) play(kFree, false);
+
+    CCameraCtrl* const playing = drop_finished();
     if (!playing) return;                                // the last one that ended still steps once
 
     m_other_interp_for = canonical(m_other_interp_for - delta);
