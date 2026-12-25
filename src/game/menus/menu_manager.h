@@ -1,6 +1,7 @@
 // What holds the menus together: the stages, the tree's root, and what is done once a step. docs/menus.md, "The manager".
 #pragma once
 #include <cstdint>
+#include <vector>
 
 #include "game/base/list.h"
 #include "game/base/named_values.h"
@@ -99,7 +100,10 @@ class MenuManager {
     uint64_t m_accept = kInputA;                           // +0xE70
     // +0xE78 not kept, 24 bytes: a list of texts
     Vector2 m_screen_scale{1, 1};                          // +0xE90, the upper screen's size by the 3DS's
-    // +0xE98 not kept, 72 bytes: the widget shown to the developers, and a list
+    // +0xE98 not kept, 8 bytes: the widget shown to the developers
+    // +0xEA0 not kept, 24 bytes: a list of the parents of the widget that an event was last sent to
+    std::vector<ObjectRef> m_event_parents;                // ours alone: in place of that list, the nearest first
+    // +0xEB8 not kept, 40 bytes: not looked into
     bool m_pauses_game = false;                            // +0xEE0
     bool m_pauses_game_too = false;                        // +0xEE1
 };

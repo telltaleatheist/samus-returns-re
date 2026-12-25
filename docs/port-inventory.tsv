@@ -2862,7 +2862,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0018C474	40				sdk	high	same code as A Link Between Worlds 0010AE80			
 0018C49C	40				sdk	high	same code as A Link Between Worlds 0010AEA8			
 0018C4C4	104	12		1140	sdk	high	makes a system call			
-0018C52C	516				unknown	none	no evidence			
+0018C52C	516				unknown	none	no evidence	src/game/menus/send_event.cpp	menu_scripts menu_scripts_of_the_dump	
 0018C730	68				gui	weak	related code 0.78, strength 2.9: callers, neighbors	src/game/menus/menu_manager.cpp	menu_manager_stage_by_number_0018C730	
 0018C774	372				gui	weak	related code 0.75, strength 3.0: callers, neighbors	src/game/menus/menu_manager.cpp	menu_delete_widget_0018C774	
 0018C8E8	88	8			gui	weak	related code 0.80, strength 1.0: neighbors			
@@ -2896,8 +2896,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0018E0E8	48				gui	likely	related code 1.00, strength 2.0: callers, neighbors			
 0018E118	184				gui	likely	related code 0.91, strength 2.9: neighbors, callers	src/game/menus/display_container.cpp	container_remove_0018E118	
 0018E1D0	232	4			gui	likely	related code 0.92, strength 2.4: callers, neighbors	src/game/menus/display_container.cpp	container_add_first_0018E1D0	
-0018E2B8	284	4			gui	weak	related code 0.77, strength 3.0: neighbors, callers			
-0018E3D4	340				gui	weak	related code 0.77, strength 3.0: neighbors, callers			
+0018E2B8	284	4			gui	weak	related code 0.77, strength 3.0: neighbors, callers	src/game/menus/send_event.cpp	menu_scripts menu_scripts_of_the_dump	
+0018E3D4	340				gui	weak	related code 0.77, strength 3.0: neighbors, callers	src/game/menus/send_event.cpp	menu_scripts menu_scripts_of_the_dump	
 0018E528	12	4	returns constant	950	gui	high	file 950: reads its variable 0079C8BC			
 0018E534	2196	52		820	gui	high	file 820: reads its variable 00755EA0			
 0018EDC8	564	8		820	gui	high	file 820: between 0018E534 and 0018F484			

@@ -19,6 +19,7 @@
 #include "game/menus/display_container.h"
 #include "game/menus/label.h"
 #include "game/menus/main_menu.h"
+#include "game/menus/menu_calls.h"
 #include "game/menus/menu_manager.h"
 #include "game/menus/menu_parts.h"
 #include "game/menus/menu_text.h"
@@ -37,6 +38,30 @@ using namespace msr::game;
 namespace msr::game {
 CDisplayObject* composition;
 void begin_main_menu(CLowerScreenMenu& menu) { menu.m_composition = ObjectRef(composition); }
+
+// Notes the events kGoLeft and kGoRight, and does something once when it gets one in a phase: see send() in menu_scripts.py.
+struct Act {
+    std::string what;
+    CDisplayObject* other = nullptr;
+};
+std::map<std::pair<std::string, int>, Act> acts;
+class Traced : public CDisplayObjectContainer {
+ public:
+    void on_go_left(WidgetEvent& event) override { note("left", event); }
+    void on_go_right(WidgetEvent& event) override { note("right", event); }
+
+ private:
+    void note(const char* direction, WidgetEvent& event) {
+        std::printf("%s %s %d\n", direction, m_name.c_str(), int(event.m_phase));
+        const auto found = acts.find({m_name.c_str(), int(event.m_phase)});
+        if (found == acts.end()) return;
+        const Act act = found->second;
+        acts.erase(found);
+        if (act.what == "stop") event.m_stopped = true;
+        if (act.what == "delete") delete_widget(*act.other);
+        if (act.what == "send") send_event(*act.other, EventKind::kGoRight);
+    }
+};
 }  // namespace msr::game
 
 // No font is there, as on the other side.
@@ -178,6 +203,20 @@ int main() {
             make_main_menu(main_menu, String(part[1].c_str()), StringId(part[3].c_str()), values);
             const auto* const menu = static_cast<CLowerScreenMenu*>(main_menu.get());
             std::printf("main %d %d\n", menu->m_came_from, g_menus->m_focus.get() != nullptr);
+        } else if (what == "traced") {
+            auto* const made = new Traced;
+            start_widget(*made, StringId(part[1].c_str()), nullptr);
+            static_cast<CDisplayObjectContainer*>(g_menus->m_root->find(String(part[2].c_str())))->add(*made);
+        } else if (what == "send") {
+            game::acts.clear();
+            for (size_t i = 3; i < part.size(); ++i) {
+                std::istringstream does(part[i]);
+                std::string name, act, other;
+                int phase;
+                if (does >> name >> phase >> act)
+                    game::acts[{name, phase}] = {act, does >> other ? g_menus->m_root->find(String(other.c_str())) : nullptr};
+            }
+            send_event(*g_menus->m_root->find(String(part[1].c_str())), EventKind(std::stoi(part[2])));
         } else if (what == "event") {
             const bool left = part[1] == "left";
             WidgetEvent event{ObjectRef(), left ? EventKind::kLeft : EventKind::kEntered, false, EventPhase(std::stoi(part[2]))};

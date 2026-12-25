@@ -4,8 +4,6 @@
 
 namespace msr::game {
 
-void send_event(CDisplayObject&, EventKind) {}
-
 std::unique_ptr<EventHandler> script_handler(const char*) {
     struct Nothing : EventHandler {
         void handle(WidgetEvent&) override {}
@@ -13,7 +11,6 @@ std::unique_ptr<EventHandler> script_handler(const char*) {
     return std::make_unique<Nothing>();
 }
 
-void send_focused(CDisplayObject&, bool) {}
 Vector2 lower_screen() { return {320, 240}; }
 int32_t layer_of(const PictureItem&) { return 0; }
 Vector2 texture_size(const PictureItem&) { return {0, 0}; }

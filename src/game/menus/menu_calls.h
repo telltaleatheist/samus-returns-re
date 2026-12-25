@@ -19,9 +19,9 @@ struct LineItem;
 struct PictureItem;
 struct TouchShape;
 
-// Tells the widget and its parents. 0x0018E2B8, 0x0018C52C, 0x0018E3D4
+// Tells the widget and its parents. In send_event.cpp. @ 0x0018C52C, with 0x0018E2B8 and 0x0018E3D4
 void send_event(CDisplayObject& widget, EventKind kind);
-// The same for kSelected, with its value "SelectedBackwards". 0x0016B53C, 0x001DB920, 0x001D1240, 0x001D1378, 0x001D412C
+// The same for kSelected. Its value "SelectedBackwards" isn't kept: nothing ported reads it. In 0x00169A98
 void send_focused(CDisplayObject& widget, bool backwards);
 
 const TouchShape* touch_shape(uint32_t name);                // TouchShapes::find

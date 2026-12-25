@@ -39,7 +39,6 @@ def names_font():
 
 OUTSIDE = {**dict.fromkeys((0x175A28, 0x175B10, 0x150770, 0x15548C, 0x158FFC, 0x19B120), lambda: 0),   # layers and cameras
            0x122150: lambda: 0, 0x17AC0C: pass_size, 0x44C3A8: names_font, 0x44C79C: lambda: 0,
-           0x18C52C: lambda: 0,   # sends events, not ported
            0x4AC2A0: lambda: 0, 0x4B2FA0: lambda: 0}   # the main menu's pictures and parts, not ported
 for address, does in OUTSIDE.items():
     CALLED[address] = does
@@ -138,6 +137,52 @@ def event(what, phase):
     call({"entered": 0x4E4194, "left": 0x4A947C}[what], word(word(MODE + 0x5C) + 8), at)
 
 
+def add_traced(name, parent):
+    traced.add(name)
+    call(0x1B11F4, call(0x4F0458, root(), string_of(parent)), call(0x6ACBD4, word(MENUS), name_id(name), 0))
+
+
+def make_event(widget, kind):
+    at, of_kind = allocate(0x18), allocate(4)
+    put(of_kind, kind)
+    call(0x18E2B8, at, widget, of_kind, 0)
+    return at
+
+
+def send(path, kind, *does):
+    """Sends an event. `does`: "widget phase what other", done once, when that widget gets an event in that phase: it stops the event,
+    has the other widget deleted, or sends the other one the event `kGoRight`."""
+    find = lambda path: call(0x4F0458, root(), string_of(path))
+    acts.clear()
+    for one in does:
+        name, phase, what, *other = one.split()
+        widget = find(other[0]) if other else 0
+        acts[name, int(phase)] = what, make_event(widget, 6) if what == "send" else widget
+    call(0x18C52C, word(MENUS), make_event(find(path), kind))
+
+
+acts, traced = {}, set()
+
+
+def at_direction(_uc, address, *_):
+    """The widgets' answer to the events kGoLeft and kGoRight, which does nothing: noted."""
+    name, phase = name_of(arg(0)), word(arg(1) + 0x10)
+    if name not in traced:
+        return
+    out.append(f"{'left' if address == 0x4A6D64 else 'right'} {name} {phase}\n")
+    what, other = acts.pop((name, phase), (None, 0))
+    if what == "stop":
+        uc.mem_write(arg(1) + 0xE, b"\1")
+    elif what:
+        uc.reg_write(sc.R[0], word(MENUS))
+        uc.reg_write(sc.R[1], other)
+        uc.reg_write(sc.PC, 0x18C774 if what == "delete" else 0x18C52C)
+
+
+for direction in (0x4A6D64, 0x4A6E68):
+    uc.hook_add(sc.UC_HOOK_CODE, at_direction, begin=direction, end=direction)
+
+
 def at_set_up(*_):
     global content
     if uc.reg_read(sc.LR) == 0x2AEC40:
@@ -187,7 +232,7 @@ def tree(at=None, depth=0):
 
 
 COMMANDS = {"new": sc.new, "file": sc.file, "run": sc.run, "start": start, "delete": delete, "language": language, "tree": tree, "sprite": sprite,
-            "container": container, "find": find, "main": main_menu, "event": event}
+            "container": container, "find": find, "main": main_menu, "event": event, "traced": add_traced, "send": send}
 
 MANAGER = b"""
 GUI.AddFont('small', 'a.bfont', 'x', 2, true) GUI.AddFont('odd', 'b.bfont', '', 3, false) GUI.AddFont('less', '', '', -1, false)
@@ -276,6 +321,14 @@ def made_up():
         for what, phase in ("entered", 1), ("entered", 2), ("left", 1), ("left", 2):
             yield "event", what, phase
             yield ("tree",)
+
+    for name, parent in ("A", ""), ("B", "A"), ("C", "A.B"), ("D", ""), ("E", "D"):
+        yield "traced", name, parent
+    for command in (("A.B.C", 5), ("A", 5), ("A.B.C", 5, "A 1 stop"), ("A.B.C", 5, "C 2 stop"), ("A.B.C", 5, "B 4 stop"),
+                    ("A.B.C", 5, "C 2 send D.E"), ("A.B.C", 5, "C 2 send A"),   # and up through the parents of the second one
+                    ("A.B.C", 5, "C 2 send D.E", "E 2 stop"), ("A.B.C", 5, "A 1 delete A.B.C")):
+        yield "send", *command
+    yield ("tree",)
 
 
 def of_the_dump():
