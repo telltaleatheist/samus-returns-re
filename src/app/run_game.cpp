@@ -20,7 +20,7 @@
 #include "game/input/prompt.h"
 #include "game/lua/script_garbage.h"
 #include "game/lua/lua_state.h"
-#include "game/menus/symbol_tables.h"
+#include "game/menus/menu_manager.h"
 #include "game/resource/resource_manager.h"
 #include "game/script/delayed_calls.h"
 #include "game/script/script_host.h"
@@ -63,8 +63,8 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Registry& files, gfx::
     };
     script::ScriptHost scripts(read_file);
     script::g_script_host = &scripts;
-    game::SymbolTables symbols(read_file);
-    game::g_symbol_tables = &symbols;
+    const auto menus = std::make_unique<game::MenuManager>(read_file);   // not started: its script needs GUI functions that aren't ported
+    game::g_menus = menus.get();
     auto delayed = std::make_unique<script::DelayedCalls>();
     script::g_delayed_calls = delayed.get();
     game::g_input_source = &input;
@@ -118,7 +118,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Registry& files, gfx::
     script::g_delayed_calls = nullptr;
     delayed.reset();   // while the state it has functions in is there
     script::g_script_host = nullptr;
-    game::g_symbol_tables = nullptr;
+    game::g_menus = nullptr;
     lua_close(lua::g_state);
     lua::g_state = nullptr;
     return {static_cast<uint32_t>(pacer.steps_taken()), clock.m_total};

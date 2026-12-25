@@ -182,8 +182,6 @@ void take_menu_input(float seconds) {
     g_menus->m_second_stick = {x, y};
 }
 bool save_is_going_on() { note("save_is_going_on"); return given("save"); }
-std::optional<int32_t> stage_called(const StringId&) { std::abort(); }
-const char* stage_name(int32_t) { std::abort(); }
 const TouchShape* touch_shape(uint32_t) { std::abort(); }
 std::unique_ptr<EventHandler> script_handler(const char*) { std::abort(); }
 Vector2 lower_screen() { std::abort(); }

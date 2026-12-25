@@ -84,8 +84,6 @@ void send_event(CDisplayObject&, EventKind) { std::abort(); }
 void take_menu_input(float) { std::abort(); }
 bool save_is_going_on() { std::abort(); }
 bool holds_point(const TouchShape&, const Vector2&) { std::abort(); }
-std::optional<int32_t> stage_called(const StringId&) { std::abort(); }
-const char* stage_name(int32_t) { std::abort(); }
 const TouchShape* touch_shape(uint32_t) { std::abort(); }
 std::unique_ptr<EventHandler> script_handler(const char*) { std::abort(); }
 Vector2 lower_screen() { std::abort(); }
@@ -173,7 +171,7 @@ def manager(rng, stages=(), room=None, **members):
     return made
 
 
-@tested(0x00111784, "return new (m) MenuManager;", ["pointer"], returns="pointer", unkept=13)
+@tested(0x00111784, "return new (m) MenuManager;", ["pointer"], returns="pointer", unkept=11)
 def menu_manager_new_00111784(rng):
     made = Object("MenuManager")
     yield Case(made, manager=made)

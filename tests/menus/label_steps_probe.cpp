@@ -146,9 +146,6 @@ int main() {
     text::g_fonts->name("digital_big", {"", "", 7, false});
     text::g_fonts->name("other", {"", "", 0, false});
     text::g_texts = new text::Texts(nullptr);
-    add_picture("A", {0.0f, 0.25f, 0.125f, 0.0625f, 0.0f}, 128, 256);
-    add_picture("A_end", {0.5f, 0.0f, 0.25f, 0.125f, 0.5f}, 128, 64);
-    add_picture("none", {0.0f, 0.0f, 1.0f, 1.0f, 0.0f}, 0, 64);
     CLabel* label = nullptr;
     CText* one_line = nullptr;
     CDisplayObject* widget = nullptr;
@@ -176,6 +173,9 @@ int main() {
         if (what == "new") {   // the last one is left, as is its manager
             items_made = 0;
             g_menus = new MenuManager;
+            add_picture("A", {0.0f, 0.25f, 0.125f, 0.0625f, 0.0f}, 128, 256);
+            add_picture("A_end", {0.5f, 0.0f, 0.25f, 0.125f, 0.5f}, 128, 64);
+            add_picture("none", {0.0f, 0.0f, 1.0f, 1.0f, 0.0f}, 0, 64);
             add_stage(2, 400, 240);
             add_stage(1, 320, 240);
             g_menus->m_screen_scale = {1.0f, 1.5f};

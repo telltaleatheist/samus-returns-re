@@ -3,7 +3,6 @@
 // file, and its line goes. docs/menus.md, "What the widgets ask the manager".
 #pragma once
 #include <memory>
-#include <optional>
 
 #include "game/base/string_id.h"
 #include "game/math/vector2.h"
@@ -20,17 +19,12 @@ struct LineItem;
 struct MenuStage;
 struct PictureItem;
 struct SceneCamera;
-class SpriteItem;
 struct TouchShape;
 
 // Tells the widget and its parents. 0x0018E2B8, 0x0018C52C, 0x0018E3D4
 void send_event(CDisplayObject& widget, EventKind kind);
 // The same for kSelected, with its value "SelectedBackwards". 0x0016B53C, 0x001DB920, 0x001D1240, 0x001D1378, 0x001D412C
 void send_focused(CDisplayObject& widget, bool backwards);
-
-// The stages by name and number. None of either: nothing.
-std::optional<int32_t> stage_called(const StringId& name);   // 0x0044C880
-const char* stage_name(int32_t stage);                       // 0x0018C730
 
 const TouchShape* touch_shape(uint32_t name);                // by its name's hash, or null. 0x0044BB80
 
@@ -61,8 +55,6 @@ LineItem* put_text_on(int32_t stage, const text::Font& font);         // 0x00449
 void take_off(LineItem* item, int32_t stage);                         // 0x00449AD0
 PictureItem* put_picture_on(int32_t stage, const char* texture);      // 0x00449964
 void take_off(PictureItem* item, int32_t stage);                      // 0x001F451C
-// Tells every widget that this picture is about to go: the root's slot +0x3C, which CDisplayObject::v3C is.
-void picture_goes(const SpriteItem& item);
 
 // What a sprite asks of the picture that is drawn for it, besides what a label does (label_items.h).
 int32_t layer_of(const PictureItem& item);                         // the pass it was put on: +0x04, bits 12 to 15

@@ -1,8 +1,7 @@
 // The native functions that hand what a script gives to the menus.
 #include "crt/arm_float.h"
 #include "game/base/named_values.h"
-#include "game/menus/sprite_sheet.h"
-#include "game/menus/symbol_tables.h"
+#include "game/menus/menu_manager.h"
 #include "game/script/arguments.h"
 #include "game/script/native_functions.h"
 
@@ -100,7 +99,7 @@ int add_symbol_table(lua_State* L) {
     int32_t number = 0;
     const char* name = "";
     if (read_arguments(L, "is", &number, &name))
-        game::g_symbol_tables->set(number, String(name));
+        game::g_menus->m_symbols.set(number, String(name));
     return 0;
 }
 
@@ -108,7 +107,7 @@ int add_symbol_glyph_table(lua_State* L) {
     int32_t number = 0;
     const char* texts[3] = {"", "", ""};
     if (read_arguments(L, "isss", &number, &texts[0], &texts[1], &texts[2]))
-        game::g_symbol_tables->make_room(number);
+        game::g_menus->m_symbols.make_room(number);
     return 0;
 }
 

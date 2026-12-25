@@ -15,8 +15,7 @@
 #include "game/engine/game_object.h"
 #include "game/lua/lua_state.h"
 #include "game/lua/script_garbage.h"
-#include "game/menus/sprite_sheet.h"
-#include "game/menus/symbol_tables.h"
+#include "game/menus/menu_manager.h"
 #include "game/reflection/class.h"
 #include "game/reflection/class_table.h"
 #include "game/script/delayed_calls.h"
@@ -186,7 +185,7 @@ int main() {
     };
     std::unique_ptr<ScriptHost> host;
     std::unique_ptr<DelayedCalls> delayed;
-    std::unique_ptr<game::SymbolTables> symbols;
+    std::unique_ptr<game::MenuManager> menus;
     std::unique_ptr<game::GameObject> object;   // for slow motion's end
     std::map<std::string, std::unique_ptr<CTypedObject>> objects;
     const auto stop = [&] {
@@ -231,8 +230,8 @@ int main() {
                 return true;
             };
             host = std::make_unique<ScriptHost>(read_file);
-            symbols = std::make_unique<game::SymbolTables>(read_file);
-            game::g_symbol_tables = symbols.get();
+            menus = std::make_unique<game::MenuManager>(read_file);
+            game::g_menus = menus.get();
             g_script_host = host.get();
             delayed = std::make_unique<DelayedCalls>();
             g_delayed_calls = delayed.get();
@@ -301,7 +300,7 @@ int main() {
             std::printf("\n");
         } else if (what == "symbols") {
             int number = 0;
-            for (const game::SymbolTable* const table : symbols->tables())
+            for (const game::SymbolTable* const table : menus->m_symbols.tables())
                 if (const int i = number++; table)
                     std::printf("symbols %d %s %d %d\n", i, table->m_name.c_str(), table->m_first, table->m_count);
                 else

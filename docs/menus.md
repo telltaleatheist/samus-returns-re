@@ -370,7 +370,7 @@ it on the script's stack itself and answers how many it put there.
 
 ### What the widgets ask the manager
 
-Those of the redraw list, deletion and the focus are the manager's, in `widget_requests.h`. The others are declared in `menu_calls.h` and do nothing yet.
+Those of the redraw list, deletion, the focus and the stages are the manager's, in `widget_requests.h`. The others are declared in `menu_calls.h` and do nothing yet.
 
 | call | behind it | the original |
 |---|---|---|
@@ -382,7 +382,7 @@ Those of the redraw list, deletion and the focus are the manager's, in `widget_r
 | `send_focused` | the same for event 2, with one value: whether the focus went backwards | in 0x169A98 |
 | `send_event` | an event made and handed up and down the tree (section 5) | 0x18E2B8, 0x18C52C |
 | `holds_point` | the touch shapes | 0x6BE234 |
-| `stage_called`, `stage_name` | the stages by name and number; ours knows none | 0x44C880, 0x18C730 |
+| `stage_called`, `stage_name` | the stages by name and number | 0x44C880, 0x18C730 |
 | `touch_shape` | the touch shapes by name; ours knows none | 0x44BB80 |
 | `script_handler` | a handler that calls a script's function; ours does nothing when called | 0x316968, 0x4F3C74 |
 | `put_text_on`, `put_picture_on`, `take_off` | what a label draws with, in the layer that its stage shows; ours makes none | 0x449774, 0x449964, 0x449AD0, 0x1F451C |

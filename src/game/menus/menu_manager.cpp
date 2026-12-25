@@ -23,6 +23,22 @@ void redraw_later(CDisplayObject& widget) {
 
 void sort_widgets() { g_menus->m_order_is_old = true; }
 
+std::optional<int32_t> stage_called(const StringId& name) {
+    const MenuStage* const stage = g_menus->stage(name);
+    return stage ? std::optional<int32_t>(stage->m_number) : std::nullopt;
+}
+
+const char* stage_name(int32_t number) {
+    const MenuStage* const stage = g_menus->stage(number);
+    return stage ? stage->m_name.c_str() : nullptr;
+}
+
+void picture_goes(const SpriteItem& item) {
+    if (g_menus->m_root) g_menus->m_root->v3C(&item);   // none before start()
+}
+
+SpriteSheets& sprite_sheets() { return g_menus->m_sheets; }
+
 void delete_widget(CDisplayObject& widget) {
     if (g_menus->m_is_redrawing && widget.m_is_on_redraw_list) {
         g_menus->m_to_delete.append(ObjectRef(&widget));
@@ -34,7 +50,7 @@ void delete_widget(CDisplayObject& widget) {
     delete &widget;
 }
 
-MenuManager::MenuManager() {
+MenuManager::MenuManager(SymbolTables::ReadFile read) : m_symbols(std::move(read)) {
     m_input.m_inputs = 0x3F73FFB;
     m_input.m_hears_when_paused = true;
     m_input.m_deaf_steps = 1;

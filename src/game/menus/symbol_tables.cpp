@@ -10,8 +10,6 @@ constexpr int32_t kMost = 0x10000;   // FIX (A): the original asks for room for 
 
 }  // namespace
 
-SymbolTables* g_symbol_tables = nullptr;
-
 SymbolTables::~SymbolTables() {
     for (const SymbolTable* const table : tables_) delete table;
 }

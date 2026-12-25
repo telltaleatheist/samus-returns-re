@@ -8,7 +8,9 @@
 #include "game/math/vector2.h"
 #include "game/menus/binding.h"
 #include "game/menus/focus_list.h"
+#include "game/menus/sprite_sheet.h"
 #include "game/menus/stage.h"
+#include "game/menus/symbol_tables.h"
 #include "game/reflection/class.h"
 
 namespace msr::game {
@@ -20,7 +22,8 @@ class MenuManager {
  public:
     static constexpr uint32_t k3dsSize = 0xEE8;
 
-    MenuManager();                                         // @ 0x00111784
+    // read: of the game's files, for the symbols.
+    explicit MenuManager(SymbolTables::ReadFile read = {});                                         // @ 0x00111784
     // The original leaves the widgets behind at the end of the program, and so does ours.
     ~MenuManager() = default;                              // @ 0x00111E98
     MenuManager(const MenuManager&) = delete;
@@ -60,7 +63,9 @@ class MenuManager {
     List<ObjectRef> m_to_delete{0x20};                     // +0x54
     bool m_order_is_old = true;                            // +0x6C
     BindingList m_bindings;                                // +0x70
-    // +0x88 not kept, 376 bytes: fonts, their names and the symbols (game/text/fonts.h)
+    // +0x88 not kept, 264 bytes: fonts and their names (game/text/fonts.h)
+    SymbolTables m_symbols;                                // +0x190
+    SpriteSheets m_sheets;                                 // +0x1A8
     // +0x200 not kept, 48 bytes: a table; what of: not checked
     FocusList m_focus_list;                                // +0x230
     ObjectRef m_focus;                                     // +0x270, the widget that has it

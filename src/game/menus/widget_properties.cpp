@@ -5,6 +5,7 @@
 #include "game/menus/display_container.h"
 #include "game/menus/effects.h"
 #include "game/menus/menu_calls.h"
+#include "game/menus/widget_requests.h"
 
 namespace msr::game {
 

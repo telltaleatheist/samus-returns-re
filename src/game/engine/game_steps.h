@@ -34,7 +34,7 @@ bool free_camera_has_controls();               // 0x00144CE8 (0x001802CC for ING
 void step_free_camera(float delta);            // 0x0019B850
 bool menus_hide_pause_text();                  // 0x00126AEC, while a widget can have the focus
 void draw_pause_text();                        // 0x0012B860, "PAUSED"
-void step_menus(float delta);                  // 0x00126DE4, once there is a manager (menus/menu_manager.h)
+void step_menus(float delta);                  // 0x00126DE4, once the manager is started (menus/menu_manager.h)
 void step_1218EC(float delta);                 // on +0x13D0
 void step_1255F8(float delta);
 void step_1211E8(float delta);

@@ -1,7 +1,7 @@
 #include "game/menus/sprite_sheet.h"
 
 #include "crt/arm_float.h"
-#include "game/menus/menu_calls.h"
+#include "game/menus/widget_requests.h"
 
 namespace msr::game {
 
