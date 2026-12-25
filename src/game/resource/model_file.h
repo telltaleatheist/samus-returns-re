@@ -48,21 +48,67 @@ struct ModelMesh {                       // 0x64 bytes
     Vector3 shift;                       // +0x58, turned as each joint is and added to its place
 };
 
-// A material's place for a texture. The file has the numbers the picture is set with behind the first word.
-struct ModelTexture {                    // 0x3C bytes
+// How a material uses one of its textures.
+struct TextureSettings {                 // 0x3C bytes
+    // +0x00 not kept, 4 bytes: where the original puts the texture
+    int32_t place;                       // +0x04, which of the vertices' texture places; -2 is some other way
+    float scale[2];                      // +0x08
+    float angle;                         // +0x10
+    float offset[2];                     // +0x14
+    uint32_t wrap_t, wrap_s;             // +0x1C
+    uint32_t m24[6];                     // +0x24, not looked at
+};
+static_assert(sizeof(TextureSettings) == 14 * 4);
+
+struct ModelTexture {
     const char* name;                    // the material's +0x94, +0x9C, +0xA4; "" for none
     bool there;                          // the material's +0x98, +0xA0, +0xA8: without one the name isn't looked at
-    // +0x00 not kept, 4 bytes: where the original puts the texture
-    uint32_t settings[14];               // +0x04, not looked at yet
+    TextureSettings settings;
 };
+
+// Colors are red, green, blue and mostly alpha, 0 to 1.
+struct MaterialColors {                  // 0x8C bytes, from the material's +0x08
+    uint32_t m08;
+    uint32_t cull;                       // +0x0C, as set_cull takes it
+    float light10[3];                    // +0x10, for the lights, as the next four
+    float light1C[3];                    // +0x1C
+    float light28[4];                    // +0x28
+    float light38[2][4];                 // +0x38
+    float mix[3][4];                     // +0x58, for set_mix_color
+    uint32_t m88[3];                     // +0x88, not looked at
+};
+static_assert(sizeof(MaterialColors) == 35 * 4);
+
+// Most of it is what the setters in draw_state.h take.
+struct MaterialState {                   // 0x54 bytes, from the material's +0xAC
+    uint32_t mAC;
+    uint8_t lit;                         // +0xB0, or so it looks: the vertex program's switches for light follow it (0x58B8DC)
+    uint8_t alpha_test;                  // +0xB1
+    uint8_t depth_test;                  // +0xB2
+    uint8_t depth_write;                 // +0xB3
+    uint8_t stencil;                     // +0xB4
+    uint8_t mB5[3];
+    uint32_t alpha_compare;              // +0xB8
+    uint32_t depth_compare;              // +0xBC
+    float light_strength;                // +0xC0
+    uint32_t flags;                      // +0xC4, bits; a model's object has those of all its materials together
+    uint32_t blend;                      // +0xC8, 0: none
+    uint32_t blending[3];                // +0xCC, the equation and the two factors
+    uint32_t mD8[3];
+    uint32_t mE4;
+    uint32_t stencil_operations[3];      // +0xE8
+    uint32_t stencil_compare[3];         // +0xF4, with the reference and the mask
+};
+static_assert(sizeof(MaterialState) == 21 * 4);
 
 struct ModelMaterial {                   // 0x114 bytes, or more
     const char* name;                    // +0x00
     const char* shader;                  // +0x04
-    uint32_t settings[35];               // +0x08, colors and what the pixels go through: not looked at yet
+    MaterialColors colors;               // +0x08
     ModelTexture textures[3];            // +0x94
-    uint32_t more_settings[21];          // +0xAC
+    MaterialState state;                 // +0xAC
     const char* lookup;                  // +0x100, a table's texture, by its name
+    uint32_t m104;                       // +0x104
 };
 
 struct ModelMeshId {                     // 0x08 bytes
@@ -98,7 +144,7 @@ struct ModelCurve {                      // 0x18 bytes
     uint32_t count;                      // +0x00, keys
     uint32_t bytes_each;                 // +0x04
     uint32_t m08, m0C;                   // +0x08
-    uint32_t m10;                        // +0x10, a float
+    float value;                         // +0x10, without keys
     const uint8_t* keys;                 // +0x14, in the file; null: none
     bool there;                          // whether the file has it at all
 };
@@ -110,8 +156,9 @@ struct ModelMaterialAnimation {          // 0x24 bytes
     uint32_t kind;                       // +0x08: 0 has the first five curves, 1 the first four
     uint32_t loops;                      // +0x0C, or so it looks
     float length;                        // +0x10
-    uint32_t m14;                        // +0x14, which of the textures, or so it looks
-    std::vector<ModelCurve> curves;      // +0x18, +0x1C, +0x20 lead to them
+    int32_t m14;                         // +0x14, which of the textures or of the colors
+    bool lists[3];                       // +0x18, +0x1C, +0x20: whether the file has that list of curves
+    std::vector<ModelCurve> curves;      // those of all its lists
 };
 
 class ModelFile {

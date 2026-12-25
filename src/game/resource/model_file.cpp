@@ -103,27 +103,25 @@ ModelMaterial read_material(Reader& file, uint32_t at) {
     ModelMaterial m{};
     m.name = file.text(file.word(at));
     m.shader = file.text(file.word(at + 4));
-    if (const uint8_t* const from = file.data(at + 8, sizeof m.settings))
-        std::memcpy(m.settings, from, sizeof m.settings);
+    m.colors = file.get<MaterialColors>(at + 8);
     for (uint32_t i = 0; i < 3; ++i) {
         ModelTexture& texture = m.textures[i];
         texture.name = file.text(file.word(at + 0x94 + 8 * i));
         const uint32_t place = file.word(at + 0x98 + 8 * i);
         texture.there = place != 0;
         if (texture.there)
-            if (const uint8_t* const from = file.data(place, 0x3C))
-                std::memcpy(texture.settings, from + 4, sizeof texture.settings);
+            texture.settings = file.get<TextureSettings>(place + 4);
     }
-    if (const uint8_t* const from = file.data(at + 0xAC, sizeof m.more_settings))
-        std::memcpy(m.more_settings, from, sizeof m.more_settings);
+    m.state = file.get<MaterialState>(at + 0xAC);
     m.lookup = file.text(file.word(at + 0x100));
+    m.m104 = file.word(at + 0x104);
     return m;
 }
 
 ModelCurve read_curve(Reader& file, uint32_t at) {
     if (at == 0)
         return {};
-    ModelCurve c{file.word(at), file.word(at + 4), file.word(at + 8), file.word(at + 0xC), file.word(at + 0x10), nullptr, true};
+    ModelCurve c{file.word(at), file.word(at + 4), file.word(at + 8), file.word(at + 0xC), file.get<float>(at + 0x10), nullptr, true};
     if (const uint32_t keys = file.word(at + 0x14))
         c.keys = file.data(keys, uint64_t{c.count} * c.bytes_each);
     else if (c.count != 0)
@@ -184,7 +182,7 @@ ModelFile::ModelFile(file::Bytes bytes) {
             joints_.push_back({transforms.at(file.word(at)), file.text(file.word(at + 4)), file.text(file.word(at + 8)), file.word(at + 0xC)});
         });
     file.each(file.word(0x2C), [&](uint32_t at) {
-        ModelMaterialAnimation a{materials.at(file.word(at)), file.text(file.word(at + 4)), file.word(at + 8), file.word(at + 0xC), file.get<float>(at + 0x10), file.word(at + 0x14), {}};
+        ModelMaterialAnimation a{materials.at(file.word(at)), file.text(file.word(at + 4)), file.word(at + 8), file.word(at + 0xC), file.get<float>(at + 0x10), file.get<int32_t>(at + 0x14), {file.word(at + 0x18) != 0, file.word(at + 0x1C) != 0, file.word(at + 0x20) != 0}, {}};
         const auto add = [&](uint32_t place, uint32_t count) {
             const uint32_t from = file.word(place);
             for (uint32_t i = 0; i < count; ++i)

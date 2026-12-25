@@ -3506,22 +3506,22 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B4D6C	76	4			graphics-engine	weak	related code 0.77, strength 1.5: neighbors	src/game/graphics/vertex_numbers.cpp	set_loop_001B4D6C	
 001B4DB8	44	4			graphics-engine	likely	related code 0.93, strength 2.6: callers, neighbors	src/game/graphics/vertex_numbers.cpp	set_rows_001B4DB8	
 001B4DE4	456	12			graphics-engine	likely	related code 0.89, strength 3.7: callees			
-001B4FAC	44				graphics-engine	weak	related code 0.63, strength 1.5: neighbors, callers			
+001B4FAC	44				graphics-engine	weak	related code 0.63, strength 1.5: neighbors, callers	src/game/graphics/model_object.cpp	model_object	
 001B4FD8	72				unknown	none	no evidence			
 001B5020	288	12			unknown	none	no evidence			
 001B5140	160	4			unknown	none	no evidence			
 001B51E0	44	4			unknown	none	no evidence			
 001B520C	24				unknown	none	no evidence			
 001B5224	52	4			unknown	none	no evidence			
-001B5258	164				unknown	none	no evidence			
-001B52FC	52				unknown	none	no evidence			
-001B5330	52	8			unknown	none	no evidence			
+001B5258	164				unknown	none	no evidence	src/game/graphics/object_mesh.h	model_object	
+001B52FC	52				unknown	none	no evidence	src/game/graphics/model_object.cpp	model_object	
+001B5330	52	8			unknown	none	no evidence	src/game/graphics/model_object.h	model_object	
 001B5364	244	4			unknown	none	no evidence			
 001B5458	164				unknown	none	no evidence			
 001B54FC	212				unknown	none	no evidence			
 001B55D0	228	4			unknown	none	no evidence			
 001B56B4	252	4			unknown	none	no evidence			
-001B57B0	36				unknown	none	no evidence			
+001B57B0	36				unknown	none	no evidence	src/game/graphics/material.h	model_object	
 001B57D4	588	12			unknown	none	no evidence			
 001B5A20	284	20			unknown	none	no evidence			
 001B5B3C	372				unknown	none	no evidence			
@@ -3637,7 +3637,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001BDC8C	64				graphics-engine	likely	related code 0.94, strength 2.1: callers	src/game/graphics/shader_list.cpp	shader_files	
 001BDCCC	796				graphics-engine	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/graphics/program_choice.cpp	choose_shader_001750BC	001BDFE8
 001BDFE8	48				graphics-engine	weak	related code 0.84, strength 1.4: callers, neighbors	src/game/graphics/shader_list.cpp	shader_files	
-001BE018	104	4			unknown	none	no evidence			
+001BE018	104	4			unknown	none	no evidence	src/game/graphics/material.cpp	model_object	
 001BE080	140				unknown	none	no evidence			
 001BE10C	80				unknown	none	no evidence			
 001BE15C	40				unknown	none	no evidence			
@@ -3950,7 +3950,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D3A48	92	4			unknown	none	no evidence			
 001D3AA4	212				unknown	none	no evidence			
 001D3B78	144	8			unknown	none	no evidence			
-001D3C08	1008	16			unknown	none	no evidence			
+001D3C08	1008	16			unknown	none	no evidence	src/game/graphics/model_object.h	model_object	
 001D3FF8	56	8			unknown	none	no evidence			
 001D4030	36	8			unknown	none	no evidence			
 001D4054	112				unknown	none	no evidence			
@@ -4223,7 +4223,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E4B7C	76	12			gui	likely	related code 0.86, strength 3.2: callers			
 001E4BC8	100	4			gui	likely	related code 1.00, strength 2.8: callers, neighbors			
 001E4C2C	20	4			unknown	none	no evidence			
-001E4C40	28	4			unknown	none	no evidence			
+001E4C40	28	4			unknown	none	no evidence	src/game/graphics/model_object.h	model_object	
 001E4C5C	40				unknown	none	no evidence			
 001E4C84	80				unknown	none	no evidence	src/game/base/memory_stream.cpp	stream_fill_001E4C84	
 001E4CD4	16				unknown	none	no evidence	src/game/base/memory_stream.cpp	set_text_001F7B8C	
@@ -4278,7 +4278,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E5FD4	72				graphics-engine	weak	related code 0.73, strength 1.2: neighbors			
 001E601C	952	8			unknown	none	no evidence	src/game/graphics/skeleton.cpp	model_object	
 001E63D4	16				unknown	none	no evidence			
-001E63E4	32				graphics-engine	weak	related code 0.78, strength 1.4: neighbors, callers			
+001E63E4	32				graphics-engine	weak	related code 0.78, strength 1.4: neighbors, callers	src/game/graphics/model_object.h	model_object	
 001E6404	280				graphics-engine	weak	related code 0.78, strength 1.8: neighbors, callers	src/game/graphics/object_mesh.cpp	model_object	
 001E651C	448	16			graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors			
 001E66DC	56				graphics-engine	weak	related code 0.69, strength 1.0: neighbors	src/game/graphics/screen_picture.cpp	set_picture_blending_001E66DC	
@@ -4288,7 +4288,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E6900	2760	16			unknown	none	no evidence			001E73C8
 001E73C8	980	4			unknown	none	no evidence			
 001E779C	716	4			unknown	none	no evidence			
-001E7A68	1000	16			graphics-engine	weak	related code 0.80, strength 1.7: neighbors, callers			
+001E7A68	1000	16			graphics-engine	weak	related code 0.80, strength 1.7: neighbors, callers	src/game/graphics/material.cpp	model_object	
 001E7E50	252	12		86	graphics-engine	high	file 86: reads its variable 00777A28			
 001E7F4C	500				unknown	none	no evidence			001E8140
 001E8140	884	4			unknown	none	no evidence			
@@ -17175,15 +17175,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00551DA8	92	4			unknown	none	no evidence			
 00551E04	536				unknown	none	no evidence			
 0055201C	188	12			unknown	none	no evidence			
-005520D8	32	4			sdk	high	same code as A Link Between Worlds 003306A0			
+005520D8	32	4			sdk	high	same code as A Link Between Worlds 003306A0	src/game/graphics/material.h	model_object	
 005520F8	32				sdk	weak	related code 1.00, strength 1.0: neighbors			
 00552118	16				unknown	none	no evidence			
 00552128	204	4			unknown	none	no evidence			
-005521F4	552	16			unknown	none	no evidence			
-0055241C	76	8			unknown	none	no evidence			
+005521F4	552	16			unknown	none	no evidence	src/game/graphics/material.cpp	model_object	
+0055241C	76	8			unknown	none	no evidence	src/game/graphics/material.h	model_object	
 00552468	204				unknown	none	no evidence			
-00552534	716	16			unknown	none	no evidence			
-00552800	116	8			unknown	none	no evidence			
+00552534	716	16			unknown	none	no evidence	src/game/graphics/material.cpp	model_object	
+00552800	116	8			unknown	none	no evidence	src/game/graphics/material.h	model_object	
 00552874	48				gui	likely	related code 1.00, strength 2.5: callers, neighbors			
 005528A4	44				gui	likely	related code 1.00, strength 2.0: callers, neighbors			
 005528D0	44				gui	likely	related code 1.00, strength 2.5: callers, neighbors			
@@ -17195,21 +17195,21 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00552E84	52			1018	graphics-engine	high	file 1018: between 00552A5C and 00552EB8			
 00552EB8	360	16		1018	graphics-engine	high	file 1018: reads its variable 007C2A18			
 00553020	208	8			graphics-engine	likely	related code 1.00, strength 2.0: shared data, neighbors			
-005530F0	24				graphics-engine	weak	related code 0.69, strength 1.0: neighbors			
+005530F0	24				graphics-engine	weak	related code 0.69, strength 1.0: neighbors	src/game/graphics/model_object.h	model_object	
 00553108	4				unknown	none	no evidence			
 0055310C	308	4			unknown	none	no evidence	src/game/graphics/skeleton.cpp	model_object	
 00553240	164	8			unknown	none	no evidence	src/game/graphics/skeleton.h	model_object	
 005532E4	140	4			unknown	none	no evidence			
-00553370	36				unknown	none	no evidence			
+00553370	36				unknown	none	no evidence	src/game/graphics/model_object.h	model_object	
 00553394	4				unknown	none	no evidence			
 00553398	104				unknown	none	no evidence			
-00553400	2716	12			unknown	none	no evidence			
+00553400	2716	12			unknown	none	no evidence	src/game/graphics/model_object.cpp	model_object	
 00553E9C	132				unknown	none	no evidence			
 00553F20	124				unknown	none	no evidence			
-00553F9C	36				unknown	none	no evidence			
+00553F9C	36				unknown	none	no evidence	src/game/graphics/model_object.cpp	model_object	
 00553FC0	96				unknown	none	no evidence			
 00554020	44				unknown	none	no evidence			
-0055404C	16				unknown	none	no evidence			
+0055404C	16				unknown	none	no evidence	src/game/graphics/model_object.h	model_object	
 0055405C	548	4			unknown	none	no evidence	src/game/graphics/object_mesh.cpp	model_object	
 00554280	952	24			unknown	none	no evidence	src/game/graphics/object_mesh.cpp	model_object	
 00554638	108	4			gui	weak	related code 1.00, strength 1.8: callers	src/game/graphics/screen_picture.cpp	color_picture_within_00554638	
@@ -17226,7 +17226,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00554BA0	1160	8			gui	weak	related code 1.00, strength 1.5: callers			
 00555028	204	4			unknown	none	no evidence			
 005550F4	960	4			unknown	none	no evidence	src/game/graphics/skeleton.cpp	model_object	
-005554B4	224	4			unknown	none	no evidence			
+005554B4	224	4			unknown	none	no evidence	src/game/graphics/skeleton.h	model_object	
 00555594	136				unknown	none	no evidence	src/game/graphics/text_item.cpp	text_item_steps	
 0055561C	1216	12			unknown	none	no evidence	src/game/graphics/text_item.cpp	text_item_steps	
 00555ADC	232	4			unknown	none	no evidence	src/game/graphics/text_item.cpp	text_item_steps	
@@ -17248,8 +17248,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00556B74	404	8			graphics-engine	weak	related code 0.77, strength 1.5: shared data, vtable			
 00556D08	4				unknown	none	no evidence			
 00556D0C	60	8			unknown	none	no evidence			
-00556D48	1148	12			unknown	none	no evidence			005571C4
-005571C4	56	8			unknown	none	no evidence			
+00556D48	1148	12			unknown	none	no evidence	src/game/graphics/model_object.h	model_object	005571C4
+005571C4	56	8			unknown	none	no evidence	src/game/graphics/model_object.h	model_object	
 005571FC	236	8			unknown	none	no evidence			
 005572E8	16				unknown	none	no evidence			
 005572F8	196	4			unknown	none	no evidence			
@@ -17436,8 +17436,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0057A510	196				unknown	none	no evidence	src/game/resource/model_file.cpp ModelFile	model_files	
 0057A5D4	556	28			graphics-engine	weak	related code 0.72, strength 1.4: shared data, callees	src/game/resource/model.cpp hold_textures	model_requests	
 0057A800	60	4			unknown	none	no evidence	src/game/resource/model.cpp ~Model	model_requests	
-0057A83C	84				unknown	none	no evidence			
-0057A890	244	8			graphics-engine	weak	related code 0.64, strength 1.0: shared data			
+0057A83C	84				unknown	none	no evidence	src/game/graphics/material.cpp	model_object	
+0057A890	244	8			graphics-engine	weak	related code 0.64, strength 1.0: shared data	src/game/graphics/material.cpp	model_object	
 0057A984	4				unknown	none	no evidence			
 0057A988	76				unknown	none	no evidence			
 0057A9D4	992	12			lua	weak	related code 0.80, strength 1.6: callers, shared data			
@@ -20127,7 +20127,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005DFB30	144	4			graphics-engine	likely	related code 1.00, strength 2.5: callers, neighbors			
 005DFBC0	232	4			graphics-engine	likely	related code 0.91, strength 4.8: callees			
 005DFCA8	532	4			graphics-engine	likely	related code 0.93, strength 6.1: callees			
-005DFEBC	84	4			graphics-engine	weak	related code 0.62, strength 1.0: neighbors			
+005DFEBC	84	4			graphics-engine	weak	related code 0.62, strength 1.0: neighbors	src/game/graphics/material.cpp	model_object	
 005DFF10	668	16			unknown	none	no evidence			
 005E01AC	20	4			lua	weak	related code 0.72, strength 1.5: callers			
 005E01C0	120				unknown	none	no evidence			

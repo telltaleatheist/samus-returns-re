@@ -1,0 +1,101 @@
+// A material of a model at play, and what makes its colors and textures move. docs/models.md, "Materials and nodes at play".
+#pragma once
+#include <cstdint>
+#include <memory>
+
+#include "game/base/string_id.h"
+#include "game/resource/model_file.h"
+
+namespace msr::resource {
+class Model;
+}
+
+namespace msr::game {
+
+struct Shader;
+struct Texture;
+
+struct Material {
+    static constexpr uint32_t k3dsSize = 0xC0;
+
+    Material(const resource::Model& model, const resource::ModelMaterial& from);   // @ 0x0057A890, 0x001E7A68
+
+    // After its color is another: the bytes that are drawn with.
+    void take_light_color(uint32_t which);        // @ 0x005DFEBC
+    void take_mix_color(uint32_t which);          // @ 0x001BE018
+    void take_texture_places();                   // @ 0x0057A83C
+
+    const resource::ModelMaterial* m_from;        // +0x00
+    Shader* m_shader;                             // +0x04, null: none of that name
+    uint32_t m08;                                 // +0x08
+    uint32_t m_cull;                              // +0x0C
+    // The colors are the file's until something moves them.
+    const float* m_light10;                       // +0x10
+    const float* m_light1C;                       // +0x14
+    const float* m_light28;                       // +0x18
+    const float* m_light38[2];                    // +0x1C
+    const float* m_mix[3];                        // +0x24
+    uint8_t m_light10_bytes[3];                   // +0x30
+    uint8_t m_light1C_bytes[3];                   // +0x33
+    uint8_t m_light28_bytes[3];                   // +0x36
+    uint8_t m_light38_bytes[2][3];                // +0x39: the original has both reds, then both greens, then both blues
+    uint8_t m_mix_bytes[3][4];                    // +0x3F, by reds, greens, blues, alphas
+    const resource::TextureSettings* m_textures[3];   // +0x4C, the file's too; null: none
+    const Texture* m_pictures[3];                 // the first word of each of those in the original
+    float m_texture_places[3];                    // +0x58, 0 to 2
+    // The original has a copy of each of the file's numbers from here on, +0x64 to +0xA0 and +0xB8 to +0xBC.
+    resource::MaterialState m_state;              // the strength of light, at +0x70, made -10 to 0
+    uint32_t mA0;                                 // +0xA0
+    uint32_t m_number;                            // +0xA4, counted over all that are made
+    // +0xA8 not kept, 16 bytes: two lists of finished commands for the graphics chip
+};
+
+// One number that keys lead through, or one that stays.
+struct MovingNumber {                             // 0x14 bytes
+    uint32_t m_count = 0;                         // +0x00, keys
+    uint32_t m04 = 4;                             // +0x04
+    uint32_t m08 = 0;                             // +0x08
+    float m_value = 0;                            // +0x0C, without keys
+    const uint8_t* m_keys = nullptr;              // +0x10, the file's
+};
+
+template <uint32_t N> struct MovingNumbers {
+    float m_now[N]{};
+    MovingNumber m_numbers[N];
+};
+
+// Vtable 0x6E7814. Its first function (0x552468, 0x552128) moves it on by a time; it isn't ported.
+struct MaterialAnimation {
+    explicit MaterialAnimation(const resource::ModelMaterialAnimation& from);   // inline in 0x00552534 and 0x005521F4
+    virtual ~MaterialAnimation() = default;       // @ 0x005520D8
+
+    uint32_t m_loops;                             // +0x04: 0 stops at the end, 1 starts again, 2 goes there and back, or so it looks
+    float m_length;                               // +0x08
+    float m_time = 0;                             // +0x0C
+    StringId m_name;                              // +0x10
+    float m_held_at = -1;                         // +0x14, the time while it doesn't run; below 0: none
+    bool m_runs = true;                           // +0x18
+};
+
+// Vtable 0x6E7854, 0x64 bytes. It has its own copy of the texture's settings, and the material uses that.
+struct TextureAnimation : MaterialAnimation {
+    TextureAnimation(const resource::ModelMaterialAnimation& from, const resource::TextureSettings& settings);   // @ 0x00552534
+
+    resource::TextureSettings m_settings;         // +0x1C
+    std::unique_ptr<MovingNumbers<2>> m_offset;   // +0x58
+    std::unique_ptr<MovingNumbers<1>> m_angle;    // +0x5C
+    std::unique_ptr<MovingNumbers<2>> m_scale;    // +0x60
+};
+
+// Vtable 0x6E7840, 0x30 bytes. The same for a color.
+struct ColorAnimation : MaterialAnimation {
+    ColorAnimation(const resource::ModelMaterialAnimation& from, const float* color);   // @ 0x005521F4, four numbers
+
+    float m_color[4];                             // +0x1C
+    std::unique_ptr<MovingNumbers<4>> m_numbers;  // +0x2C
+};
+
+// Makes a material move, by one of its own colors or textures. Null for one that has nothing to move. Inline in 0x00553400.
+std::unique_ptr<MaterialAnimation> start_animation(const resource::ModelMaterialAnimation& from, Material& material);
+
+}  // namespace msr::game

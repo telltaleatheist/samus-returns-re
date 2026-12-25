@@ -52,8 +52,8 @@ each material's shader has one use less in the list (0x54F6F8). An animation is 
 
 ## In the files, not read at play yet
 
-- **A material's settings** (+0x08 to +0x93, +0xAC to +0xFF) and a texture's (14 words) are kept as words. What each does shows where a material is
-  made for play (0x57A890).
+- **A few of a material's settings** (+0x08, +0x88 to +0x90, +0xAC, +0xD8 to +0xE4, +0x104) and six words of a texture's (+0x24 on) are kept as words. What reads
+  them wasn't looked for.
 - **A material's +0x108**: a list of an id from 1000 on, a count and as many floats. 0x54EA68 leaves its offsets as they are. Ours doesn't read
   it. What does, if anything: not checked.
 - **The second word beside the joints' list**: 0 or a small number. Not kept; what reads it wasn't looked for.
@@ -84,7 +84,40 @@ each material's shader has one use less in the list (0x54F6F8). An animation is 
   doesn't follow the joints.
 - The first use that the vertices have is kept as a bit (+0x04). What reads it: not looked for.
 
-`tests/graphics/model_object.py` compares all of it with the original's, on drawn models and on some of the player's, when they are made and once the joints have moved.
+## Materials and nodes at play
+
+`src/game/graphics/material.h` and `model_object.h`. The object (0x1D3C08, 0x53C bytes) is given a loaded resource (0x1B52FC) and fills itself from it (0x553F9C, 0x553400): its joints, meshes, materials,
+materials' animations, ids and nodes, in that order. It takes no use of the resource, so whoever makes one must hold it. It also counts its triangles, and apart from that those of parts that are bent.
+
+**Materials** (0x57A890, 0x1E7A68). Each object has its own of each, with its shader found by name and the file's settings copied. Whatever may move is a pointer to the file's until something moves it:
+
+| in the file | what | in the object |
+|---|---|---|
+| +0x0C | which side of a triangle is left out | +0x0C |
+| +0x10, +0x1C, +0x28, +0x38, +0x48 | five colors for the lights | pointers from +0x10, bytes from +0x30 |
+| +0x58, +0x68, +0x78 | three colors for the combiner | pointers from +0x24, bytes from +0x3F |
+| +0x98, +0xA0, +0xA8 | how each texture is used: which texture place, scale, angle, offset, and how it goes on past its edges | pointers from +0x4C |
+| +0xB0 to +0xB4 | switches: light, alpha test, depth test, depth writing, stencil | +0xB8 to +0xBC |
+| +0xB8, +0xBC | how alpha and depth are compared | +0x68, +0x6C |
+| +0xC0 | the strength of light, made negative and held to -10 | +0x70 |
+| +0xC4 | bits; the object has those of all its materials together at +0x80 | +0x74 |
+| +0xC8, +0xCC | blending: whether, the equation, the two factors | +0x78, pointer at +0x7C |
+| +0xE8, +0xF4 | the stencil's operations, its compare, reference and mask | +0x88, +0x94 |
+
+- What a setting is comes from the setters that take it (0x58B8DC, 0x5DFBC0, 0x5DFCA8). "Light" at +0xB0 is a guess: the vertex program's switches for light follow it.
+- **Colors** above 1 wrap around when they become bytes; 20 of the game's 5,773 materials have one that isn't between 0 and 1. A color's bytes are worked out again whenever its pointer isn't the file's.
+- A texture's place in the vertices is held to 0 to 2 (0x57A83C). The files also have -2, for textures that take their place some other way.
+
+**Materials' animations.** One moves either how a texture is used (kind 0, 0x552534: offset, angle, scale) or one color (kind 1, 0x5521F4: of the combiner's by number, or the fourth or fifth light color for -1
+and -2, which no file of the game's has). It has its own copy of what it moves, and the material's pointer leads there from then on. Without a curve a number stays as the file has it. One that
+has no texture to move is left out; the game has 8 of these. Moving them on (0x552468, 0x552128) isn't ported.
+
+**Nodes** are a mesh, a material and an id. The file's word at +0x10 comes to +0x0C and the one at +0x0C to +0x10. An id is found by its name's hash, the last one with it; no model has two alike.
+
+The object has room for 22 materials' three combiner colors (+0x11C), which 0x1F73BC sets at play. The game's models have up to 19 materials.
+
+`tests/graphics/model_object.py` compares all of this section and the one before with the original's, on drawn models and on some of the player's: when the object is made, once its joints have moved, and that
+nothing of the original's is left when it goes.
 
 ## What comes after
 
@@ -93,8 +126,7 @@ overlap and are rough.
 
 | what | where | about |
 |---|---|---|
-| **The rest of the model as an object at play**: its materials and nodes, and the object itself (its joints and meshes are done) | 0x1D3C08 makes it (1,008 bytes), 0x553F9C fills it from a resource of type 0, by way of 0x553400 (2,716). Its parts: materials 0x57A890 and 0x57A83C, materials' animations 0x552534 and 0x5521F4. Gone: 0x556D48 | 8 KB |
-| **A model in the scene** | 0x1B8E68 gives a scene's object its model: the size of the sphere around it, and the animation of the same name if there is one. Called from 0x1992F4, 0x57E26C, 0x57FA68 | 9.2 KB, with the first row's 1 KB |
+| **A model in the scene** | 0x1B8E68 gives a scene's object its model: the size of the sphere around it, and the animation of the same name if there is one. Called from 0x1992F4, 0x57E26C, 0x57FA68 | 9.2 KB, with 1 KB of making the object, which is done |
 | **An animation as an object at play** | 0x1B51E0 makes it, 0x5520F8 fills it from a resource of type 2, 0x1F82F4 gives it to a player (+0x44, its speed at +0x4C, its length in seconds at +0x50) | 0.6 KB |
 | **The joints moved** | 0x58E8C8 (vtable 0x6E8B50) works out all joints for one frame; 0x58F0D8 goes through the animation's tracks and 0x21BDAC sets one joint's matrix from them; 0x58E220 mixes two animations | 5.8 KB |
 | **A material that moves** | 0x552128 and 0x552468 set colors and a texture's place from curves (0x1DCD5C, a value between two keys) | 0.8 KB |

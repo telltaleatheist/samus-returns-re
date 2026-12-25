@@ -240,6 +240,8 @@ add_library(msr_data STATIC
   src/game/resource/model_file.cpp
   src/game/resource/resource_manager.cpp
   src/game/graphics/drawing_start.cpp
+  src/game/graphics/material.cpp
+  src/game/graphics/model_object.cpp
   src/game/graphics/object_mesh.cpp
   src/game/graphics/picture_object.cpp
   src/game/graphics/object_place.cpp

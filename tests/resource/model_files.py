@@ -82,7 +82,7 @@ def model():
             w = words(part, 4)
             out.append(f"part {which(0x0C, w[0])} {w[1]:x} joints {hexed(words(w[3], w[2]))}")
     for m in lists[0x14]:
-        out.append(f"material {text(word(m))},{text(word(m + 4))},{text(word(m + 0x100))} {hexed(words(m + 8, 35))} {hexed(words(m + 0xAC, 21))}")
+        out.append(f"material {text(word(m))},{text(word(m + 4))},{text(word(m + 0x100))} {hexed(words(m + 8, 35))} {hexed(words(m + 0xAC, 21))} {word(m + 0x104):x}")
         for i in range(3):
             name, place = words(m + 0x94 + 8 * i, 2)
             out.append(f"texture {text(name)} {hexed(words(place + 4, 14)) if place else '-'}")
@@ -178,10 +178,10 @@ def drawn_model(rng, shaders=None, textures=None, jointed=False):
             return name, b.words(0, *b.any(14)) if name and rng.random() < 0.9 else 0
         return b.words(b.text(), b.put(rng.choice(shaders).encode() + b"\0") if shaders else b.text(), *b.any(35), *(v for _ in range(3) for v in texture()), *b.any(21), b.text(), *b.any(4))
 
-    def curves(count):
+    def curves(count, most=0.8):
         def curve():
             keys = rng.randrange(4)
-            return b.words(keys, 16, *b.any(3), b.put(rng.randbytes(16 * keys)) if keys else 0) if rng.random() < 0.8 else 0
+            return b.words(keys, 16, *b.any(3), b.put(rng.randbytes(16 * keys)) if keys else 0) if rng.random() < most else 0
         return b.words(*(curve() for _ in range(count))) if rng.random() < 0.8 else 0
 
     def transform():
@@ -206,8 +206,9 @@ def drawn_model(rng, shaders=None, textures=None, jointed=False):
 
     def moves():
         kind = rng.choice((0, 0, 1, 2))
-        places = [curves(2), curves(1), curves(2)] if kind == 0 else [curves(4), 0, 0] if kind == 1 else [0, 0, 0]
-        return b.words(rng.choice(lists[0x14]), b.text(), kind, *b.any(3), *places)
+        places = [curves(2), curves(1, 1 if jointed else 0.8), curves(2)] if kind == 0 else [curves(4), 0, 0] if kind == 1 else [0, 0, 0]
+        which = [rng.randrange(-3, 4) & 0xFFFFFFFF] if jointed else b.any(1)
+        return b.words(rng.choice(lists[0x14]), b.text(), kind, *b.any(2), *which, *places)
 
     def mesh():
         parts = some(3, part)

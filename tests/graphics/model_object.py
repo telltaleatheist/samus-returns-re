@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The joints and meshes of a model at play, ours (src/game/graphics/skeleton.h, object_mesh.h) against the original's: drawn models are loaded,
-their joints and meshes made, then the joints get other places and are settled again. All of a joint and a mesh is compared, bit for bit.
+"""A model at play, ours (src/game/graphics/model_object.h) against the original's: drawn models are loaded and an object is made of each, then
+its joints get other places and are settled again, then it goes. Its joints, meshes, materials, their animations, ids and nodes are compared whole.
 With "real": some of the player's own models. Run by the test ledger, which sets MSR_PROGRAM."""
 from pathlib import Path
 import struct
@@ -10,21 +10,17 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent / "resource"), str(HERE)]
 import model_requests as models  # noqa: E402
 from model_requests import allocate, call, drawn_model, files, name_of, out, put, resource, uc, word  # noqa: E402
+from device_requests import blocks, give_back  # noqa: E402
 from model_files import of_the_dump  # noqa: E402
-from harness.original import RETURN  # noqa: E402
 
 NAME, SHADERS = "one.bcmdl", ["mp_a", "error"]
-MESHES_DONE = 0x55369C   # in 0x553400, which goes on with the materials
 the = {}
 
 
-def stop(_uc, _address, _size, _data):
-    uc.reg_write(files.PC, RETURN)
-
-
-uc.hook_add(files.UC_HOOK_CODE, stop, begin=MESHES_DONE, end=MESHES_DONE)
 files.CALLED[0x1BEDB4] = lambda: allocate(files.arg(0))   # room for a list
-uc.hook_add(files.UC_HOOK_CODE, files.at_call, begin=0x1BEDB4, end=0x1BEDB4)
+files.CALLED[0x2FE4A0] = lambda: give_back(files.arg(0))
+for called in (0x1BEDB4, 0x2FE4A0):
+    uc.hook_add(files.UC_HOOK_CODE, files.at_call, begin=called, end=called)
 
 
 def hexed(at, count):
@@ -33,9 +29,10 @@ def hexed(at, count):
 
 def make():
     models.load(NAME)
-    the["object"] = allocate(0x11C)
-    uc.mem_write(the["object"], bytes(0x11C))
-    call(0x553400, the["object"], word(word(resource(NAME) + 0x30) + 4) + 8)
+    the["had"] = set(blocks)
+    the["object"] = call(0x1D3C08, allocate(0x53C))
+    call(0x1B52FC, the["object"], resource(NAME))
+    the["file"] = models.graphics.file_of(resource(NAME))[0]
     skeleton = word(the["object"] + 0x3C)
     the["joints"] = [word(skeleton + 4) + 0x74 * i for i in range(word(skeleton))]
     the["meshes"] = [word(word(the["object"] + 0x30) + 4 * i) for i in range(word(the["object"] + 0x1C))]
@@ -53,9 +50,74 @@ def move():
         call(0x1E6404, mesh)
 
 
+def go():
+    call(0x55404C, the["object"])
+    if left := set(blocks) - the["had"]:
+        raise SystemExit(f"the original leaves {len(left)} blocks behind")
+    the.clear()
+    out.append(f"gone {word(resource(NAME) + 4)}")
+
+
+def byte(at):
+    return uc.mem_read(at, 1)[0]
+
+
+def by(name):
+    """A shader's file name, of those that are there."""
+    return {models.shader_of(one): one for one in SHADERS if models.shader_of(one)}.get(name, "-")
+
+
+def curves(at, numbers):
+    """What moves some numbers: where they are now, then of each number its keys."""
+    if not at:
+        return " -"
+    return f" {hexed(at, numbers)}" + "".join(
+        f" {hexed(at + 4 * numbers + 20 * i, 4)}@{keys - the['file'] if (keys := word(at + 4 * numbers + 20 * i + 16)) else -1}" for i in range(numbers))
+
+
+def show_materials(one):
+    file = the["file"]
+    count = word(one + 0x20)
+    materials = [word(word(one + 0x34) + 4 * i) for i in range(count)]
+    animations = [word(word(one + 0x38) + 4 * i) for i in range(word(one + 0x24))]
+    places = {a + 0x1C: f"a{i}" for i, a in enumerate(animations) if a}
+    out.append(f"object {word(one + 0x14)} {word(one + 0x18)} {word(one + 0x80):08x} {hexed(one + 0x40, 16)} {hexed(one + 0x84, 2)} {hexed(one + 0x11C, 264)}")
+
+    def lead(at, own):
+        return places.get(at, "-" if not at else "file" if at == own else "?")
+    for m in materials:
+        source = word(m)
+        colors = [lead(word(m + at), source + own) for at, own in ((0x10, 0x10), (0x14, 0x1C), (0x18, 0x28), (0x1C, 0x38), (0x20, 0x48), (0x24, 0x58), (0x28, 0x68), (0x2C, 0x78))]
+        held = bytes(uc.mem_read(m + 0x30, 0x1B))
+        light = [held[9 + i::2][:3].hex() for i in range(2)]
+        mix = [held[15 + i::3][:4].hex() for i in range(3)]
+        pictures = [models.owner(word(t)) if (t := word(m + 0x4C + 4 * i)) and word(t) else "-" for i in range(3)]
+        textures = [lead(word(m + 0x4C + 4 * i), word(source + 0x98 + 8 * i)) for i in range(3)]
+        out.append(f"material {by(word(m + 4))} {hexed(m + 8, 2)} {' '.join(colors)} {held[:9].hex()} {' '.join(light + mix)} {' '.join(textures)} {' '.join(pictures)} {hexed(m + 0x58, 3)}"
+                   f" {word(m + 0x64):08x} {uc.mem_read(m + 0xB8, 5).hex()} {hexed(m + 0x68, 5)} {hexed(word(m + 0x7C), 3)} {hexed(word(m + 0x80), 3)} {hexed(m + 0x84, 8)} {word(m + 0xA4) - word(materials[0] + 0xA4)}")
+    for a in animations:
+        if not a:
+            out.append("still")
+            continue
+        texture = word(a) == 0x6E7854
+        head = f"{word(a + 4)} {hexed(a + 8, 2)} {word(word(a + 0x10) + 0x10):08x} {hexed(a + 0x14, 1)} {byte(a + 0x18)}"
+        out.append(f"moves {head} texture {hexed(a + 0x20, 14)}{curves(word(a + 0x58), 2)}{curves(word(a + 0x5C), 1)}{curves(word(a + 0x60), 2)}" if texture
+                   else f"moves {head} color {hexed(a + 0x1C, 4)}{curves(word(a + 0x2C), 4)}")
+    ids, entry = [], word(one + 0xE8)
+    while entry:
+        ids.append(word(entry + 4))
+        entry = word(entry + 8)
+    out.extend(f"id {word(word(i) + 0x10):08x} {byte(i + 4)} {byte(i + 5)}" for i in ids)
+    for i in range(word(one + 0x28)):
+        node = word(one + 0x2C) + 0x14 * i
+        mesh, material, own, m0C = struct.unpack("<4I", uc.mem_read(node, 16))
+        out.append(f"node {the['meshes'].index(mesh)} {materials.index(material)} {ids.index(own) if own else -1} {m0C} {byte(node + 0x10)} {byte(node + 0x11)}")
+
+
 def show():
     if "joints" not in the:
         return
+    show_materials(the["object"])
     joints = the["joints"]
     for i, joint in enumerate(joints):
         children, child = [], word(joint + 0x60)
@@ -78,7 +140,7 @@ def begin():
     models.files.new()
 
 
-files.COMMANDS.update({"new": begin, "make": make, "move": move})
+files.COMMANDS.update({"new": begin, "make": make, "move": move, "go": go})
 files.show = show
 
 
@@ -92,10 +154,11 @@ def run_of(data):
     yield ("models",)
     yield ("make",)
     yield ("move",)
+    yield ("go",)
 
 
 def kinds_of(data):
-    """How the parts of its meshes take their joints, and whether a joint comes before its parent."""
+    """How the parts of its meshes take their joints, whether a joint comes before its parent, and the kinds of its materials' animations."""
     def at(place):
         return struct.unpack_from("<I", data, place)[0]
 
@@ -110,7 +173,7 @@ def kinds_of(data):
     for joint in things(at(at(0x24))):
         late |= text(at(joint + 8)) not in before
         before.add(text(at(joint + 4)))
-    return frozenset(at(part + 4) for mesh in things(at(0x10)) for part in things(at(mesh + 0x54))), late
+    return frozenset(at(part + 4) for mesh in things(at(0x10)) for part in things(at(mesh + 0x54))), late, frozenset(at(moves + 8) for moves in things(at(0x2C)))
 
 
 def real():

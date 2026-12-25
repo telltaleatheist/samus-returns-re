@@ -1,0 +1,85 @@
+// A thing at play that is made from a loaded resource, and the one for a model. docs/models.md, "Materials and nodes at play".
+#pragma once
+#include <cstdint>
+#include <memory>
+#include <vector>
+
+#include "game/graphics/material.h"
+#include "game/graphics/object_mesh.h"
+#include "game/graphics/skeleton.h"
+
+namespace msr::resource {
+class GraphicsResource;
+class Resource;
+}
+
+namespace msr::game {
+
+// Vtable 0x6E7900.
+struct LoadedObject {
+    LoadedObject() = default;                                 // @ 0x001B5330
+    virtual ~LoadedObject() = default;                        // @ 0x005571C4
+    LoadedObject(const LoadedObject&) = delete;
+    LoadedObject& operator=(const LoadedObject&) = delete;
+
+    void set_resource(resource::Resource* resource);          // @ 0x001B52FC. It takes no use of it. Null: only forgets the one it had
+
+    resource::Resource* m_resource = nullptr;                 // +0x04
+    resource::GraphicsResource* m_graphics = nullptr;         // +0x08, the same one, by what it is (0x001B4FAC)
+    StringId m_name;                                          // +0x0C
+    // +0x10 not kept, 4 bytes: 0x600D600D while it is there
+
+ private:
+    virtual void fill() = 0;                                  // +0x0C
+};
+
+struct ObjectMeshId {
+    static constexpr uint32_t k3dsSize = 0x08;
+
+    StringId m_name;                                          // +0x00
+    bool m_shown = true;                                      // +0x04, or so it looks
+    bool m05 = true;                                          // +0x05
+};
+
+// What is drawn: a mesh in a material.
+struct ObjectNode {
+    static constexpr uint32_t k3dsSize = 0x14;
+
+    ObjectMesh* m_mesh = nullptr;                             // +0x00
+    Material* m_material = nullptr;                           // +0x04
+    ObjectMeshId* m_id = nullptr;                             // +0x08, null: none
+    uint32_t m0C = 0;                                         // +0x0C, the file's +0x10
+    uint8_t m10 = 1;                                          // +0x10, the file's +0x0C
+    uint8_t m11 = 1;                                          // +0x11
+};
+
+// Vtable 0x6E7890.
+struct ModelObject : LoadedObject {
+    static constexpr uint32_t k3dsSize = 0x53C;
+    static constexpr uint32_t kMovedMaterials = 22;
+
+    ModelObject() = default;                                  // @ 0x001D3C08
+    ~ModelObject() override = default;                        // @ 0x00556D48, 0x0055404C
+
+    ObjectMeshId* find_id(uint32_t name);                     // inline in 0x00553400: the last with that hash, null for none
+
+    uint32_t m_triangles = 0;                                 // +0x14
+    uint32_t m_bent_triangles = 0;                            // +0x18, of those the ones in parts that take how far their joints have moved
+    std::vector<ObjectNode> m_nodes;                          // +0x28, +0x2C
+    std::vector<ObjectMesh> m_meshes;                         // +0x1C, +0x30
+    std::vector<Material> m_materials;                        // +0x20, +0x34, in the file's order
+    std::vector<std::unique_ptr<MaterialAnimation>> m_material_animations;   // +0x24, +0x38, null for one with nothing to move
+    std::unique_ptr<Skeleton> m_skeleton;                     // +0x3C
+    Matrix m40{{{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}}};   // +0x40
+    uint32_t m_flags = 0;                                     // +0x80, those of all its materials
+    uint32_t m84 = 0, m88 = 0;                                // +0x84
+    // +0x8C not kept, 48 bytes: the materials' numbers in a table by name
+    std::vector<ObjectMeshId> m_ids;                          // +0xBC, 48 bytes: a table by the names' hashes
+    // +0xEC not kept, 48 bytes: a table of the names at the file's +0x28, which has none in any of the game's
+    float m_mix[kMovedMaterials][3][4]{};                     // +0x11C, room for materials' colors that are set at play (0x001F73BC)
+
+ private:
+    void fill() override;                                     // @ 0x00553F9C, 0x00553400
+};
+
+}  // namespace msr::game

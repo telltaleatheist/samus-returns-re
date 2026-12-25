@@ -63,13 +63,14 @@ void say_model(const ModelFile& model, const uint8_t* file) {
     }
     for (const ModelMaterial& m : model.materials()) {
         say("material %s,%s,%s", m.name, m.shader, m.lookup);
-        say_words(m.settings, 35);
-        say_words(m.more_settings, 21);
+        say_words(&m.colors, 35);
+        say_words(&m.state, 21);
+        say(" %x", m.m104);
         say("\n");
         for (const ModelTexture& texture : m.textures) {
             say("texture %s", texture.name);
             if (texture.there)
-                say_words(texture.settings, 14);
+                say_words(&texture.settings, 14);
             say(texture.there ? "\n" : " -\n");
         }
     }
@@ -88,7 +89,7 @@ void say_model(const ModelFile& model, const uint8_t* file) {
         say("moves %d %s %x %x %x %x\n", which(model.materials(), a.material), a.m04, a.kind, a.loops, std::bit_cast<uint32_t>(a.length), a.m14);
         for (const ModelCurve& c : a.curves)
             if (c.there)
-                say("curve %x %x %x %x %x at %x\n", c.count, c.bytes_each, c.m08, c.m0C, c.m10, c.keys ? from(file, c.keys) : 0);
+                say("curve %x %x %x %x %x at %x\n", c.count, c.bytes_each, c.m08, c.m0C, std::bit_cast<uint32_t>(c.value), c.keys ? from(file, c.keys) : 0);
             else
                 say("curve -\n");
     }

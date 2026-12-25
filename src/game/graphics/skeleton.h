@@ -22,7 +22,7 @@ struct Joint {
     Joint* m_parent = nullptr;              // +0x00
     const Matrix* m_at_rest = nullptr;      // +0x04, the model's
     const Matrix* m_place = nullptr;        // +0x08, in its parent: at rest until something moves it
-    Matrix m_in_model{};                    // +0x0C
+    Matrix m_in_model{{{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}}};   // +0x0C
     std::unique_ptr<Matrix> m_back;         // +0x4C, the way back from where it was when first settled
     std::unique_ptr<Matrix> m_moved;        // +0x50, how far it is from there; only for a joint that vertices are bent with
     StringId m_name;                        // +0x54

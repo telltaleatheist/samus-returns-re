@@ -13,7 +13,7 @@ void Joint::settle() {
 }
 
 // A parent counts only when it comes before its child, as in all but one of the game's files.
-// FIX (A): a joint without a place stays unsettled, where the original reads through null.
+// FIX (A): a joint without a place stays unsettled, where the original reads from address 0x24.
 Skeleton::Skeleton(const resource::Model& model) : m_joints(model.file().joints().size()) {
     const auto& transforms = model.file().transforms();
     for (size_t i = 0; i < m_joints.size(); ++i) {
