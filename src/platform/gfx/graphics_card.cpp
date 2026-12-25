@@ -4,8 +4,11 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstring>
+#include <iterator>
 #include <tuple>
 #include <utility>
+
+#include "platform/gfx/draw_rules.h"
 
 namespace msr::gfx {
 namespace {
@@ -86,9 +89,10 @@ bool GraphicsCard::start() {
             depth_format_ = f;
     if (depth_format_ == SDL_GPU_TEXTUREFORMAT_INVALID)
         return fail("no depth format with a stencil");
-    if (!(flat_ = make_shader("flat_vertex", true, 0)) || !(mixing_ = make_shader("mixing_vertex", true, 0)) ||
-        !(textured_ = make_shader("textured_vertex", true, 0)) || !(trial_ = make_shader("trial_vertex", true, 0)) || !(color_ = make_shader("mixed_color", false, 3)) ||
-        !(color_by_distance_ = make_shader("mixed_color_by_distance", false, 3)))
+    for (size_t i = 0; i < std::size(programs_); ++i)
+        if (const char* const entry = facts_of(Program(i)).entry; entry && !(programs_[i] = make_shader(entry, true, 0)))
+            return false;
+    if (!(color_ = make_shader("mixed_color", false, 3)) || !(color_by_distance_ = make_shader("mixed_color_by_distance", false, 3)))
         return false;
     const uint8_t nothing[4] = {};
     unread_ = make_texture(1, 1, nothing);
@@ -105,7 +109,9 @@ GraphicsCard::~GraphicsCard() {
         SDL_ReleaseGPUGraphicsPipeline(device_, p.pipe);
     for (const LookKept& l : looks_)
         SDL_ReleaseGPUSampler(device_, l.sampler);
-    for (SDL_GPUShader* const s : {flat_, mixing_, textured_, trial_, color_, color_by_distance_})
+    for (SDL_GPUShader* const s : programs_)
+        SDL_ReleaseGPUShader(device_, s);
+    for (SDL_GPUShader* const s : {color_, color_by_distance_})
         SDL_ReleaseGPUShader(device_, s);
     for (const PictureParts& p : pictures_) {
         SDL_ReleaseGPUTexture(device_, p.color);
@@ -261,7 +267,7 @@ SDL_GPUGraphicsPipeline* GraphicsCard::pipeline(Program program, bool by_distanc
     target.format = kColorFormat;
     target.blend_state = rules.blend;
     SDL_GPUGraphicsPipelineCreateInfo p = {};
-    p.vertex_shader = program == Program::kMixing ? mixing_ : program == Program::kTextured ? textured_ : program == Program::kTrial ? trial_ : flat_;
+    p.vertex_shader = programs_[size_t(program)];
     p.fragment_shader = by_distance ? color_by_distance_ : color_;
     p.vertex_input_state = {&buffer, 1, inputs, kProgramInputs};
     p.primitive_type = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;

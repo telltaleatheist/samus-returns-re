@@ -371,6 +371,8 @@ add_executable(pictures_on_stages_test EXCLUDE_FROM_ALL tests/graphics/pictures_
 target_link_libraries(pictures_on_stages_test PRIVATE msr_data msr_platform)
 add_executable(model_at_rest_test EXCLUDE_FROM_ALL tests/graphics/model_at_rest_test.cpp)
 target_link_libraries(model_at_rest_test PRIVATE msr_data msr_platform)
+add_executable(kinds_of_surface_test EXCLUDE_FROM_ALL tests/graphics/kinds_of_surface_test.cpp)
+target_link_libraries(kinds_of_surface_test PRIVATE msr_data msr_platform)
 
 add_executable(float_math_probe EXCLUDE_FROM_ALL tests/crt/float_math_probe.cpp)
 target_link_libraries(float_math_probe PRIVATE msr_float_math)

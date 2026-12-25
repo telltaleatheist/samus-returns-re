@@ -11,7 +11,7 @@ namespace msr::gfx {
 
 // Our vertex programs, in shaders/programs.hlsl.
 // kTrial is none of the game's: it hands on normals, for the tests of the lights.
-enum class Program : uint8_t { kNone, kFlat, kMixing, kTextured, kTrial };
+enum class Program : uint8_t { kNone, kFlat, kMixing, kTextured, kStandard, kProp, kReflecting, kPlain, kFlowing, kEffect, kTrial, kCount };
 
 // By the game's numbers. The flat ones: place, color, texture coordinates. The materials': place, normal, none, joints, weights, three texture
 // coordinates, color.
@@ -24,7 +24,7 @@ struct ShaderVertex {
 struct VertexNumbers {
     float rows[96][4];
     float depth[4];
-    uint32_t switches[4];
+    uint32_t switches[4];   // then the three bytes of the program's first loop
 };
 struct PixelNumbers {
     int32_t color_from[6][4], color_part[6][4], alpha_from[6][4], alpha_part[6][4];

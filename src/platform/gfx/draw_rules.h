@@ -19,6 +19,15 @@ const char* message_key(Missing missing);
 // Ours for the game's vertex program of that name (DrawSettings::program); kNone when there is none.
 Program find_program(const char* name);
 
+// What sets ours apart.
+struct ProgramFacts {
+    const char* entry;       // in shaders/; null for kNone
+    uint32_t inputs;         // those it reads, a bit each
+    bool hands_on_normals;
+    bool is_material;
+};
+const ProgramFacts& facts_of(Program program);
+
 // A bit for each Missing. `program` is find_program's.
 uint32_t find_missing(const DrawSettings& settings, const Draw& draw, Program program);
 

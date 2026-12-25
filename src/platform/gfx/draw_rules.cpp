@@ -2,6 +2,9 @@
 
 #include <algorithm>
 #include <cstring>
+#include <initializer_list>
+#include <iterator>
+#include <string_view>
 
 #include "platform/gfx/texture_decoder.h"
 
@@ -33,10 +36,45 @@ bool known_color_part(uint8_t part) { return part <= 5 || part == 8 || part == 9
 bool known_way_in(uint8_t by) { return by == 0 || by == 2 || by == 3; }
 constexpr float kTableScales[8] = {1, 2, 4, 8, 0, 0, 0.25f, 0.5f};
 
-bool hands_on_normals(Program program) { return program == Program::kTrial || program == Program::kTextured; }
+// The material programs' inputs, without and with a color.
+constexpr uint32_t kUncolored = 0b011111011, kColored = 0b111111011;
 
-// The inputs a program reads: a bit each.
-uint32_t inputs_read(Program program) { return program == Program::kTextured ? 0b011111011 : 0b111; }
+// In the order of Program.
+constexpr ProgramFacts kPrograms[] = {
+    {nullptr, 0b111, false, false},
+    {"flat_vertex", 0b111, false, false},
+    {"mixing_vertex", 0b111, false, false},
+    {"textured_vertex", kUncolored, true, true},
+    {"standard_vertex", kUncolored, true, true},
+    {"prop_vertex", kUncolored, true, true},
+    {"reflecting_vertex", kUncolored, true, true},
+    {"plain_vertex", kColored, true, true},
+    {"flowing_vertex", kColored, true, true},
+    {"effect_vertex", kColored, true, true},
+    {"trial_vertex", 0b111, true, false},
+};
+static_assert(std::size(kPrograms) == size_t(Program::kCount));
+
+// The programs of one line's names are the same, instruction for instruction. How many materials use each: docs/renderer.md.
+constexpr struct {
+    Program program;
+    std::initializer_list<const char*> names;
+} kNames[] = {
+    {Program::kFlat, {"shader_hud"}},
+    {Program::kMixing, {"pp_mixer"}},
+    {Program::kTextured, {"mp_texmtl00", "mp_texadditivemtl00"}},
+    {Program::kStandard, {"mp_standardmtl00", "mp_standardemmtl00", "mp_standardtelemtl00"}},
+    {Program::kProp, {"mp_standardpropmtl00"}},
+    {Program::kReflecting, {"mp_samusmtl00", "mp_manicmtl00", "mp_ridleymtl00"}},
+    {Program::kPlain, {"mp_vignettemtl00"}},
+    {Program::kFlowing, {"mp_fluidsmtl00", "mp_fxmodelmtl00", "mp_fxmodelmtl01", "mp_fxmodelmtl02", "mp_dissolvebasemtl00", "mp_lightshaftmtl00", "mp_queenroarmtl00",
+                         "mp_metroidcoreveinsmtl00", "mp_warprmtl00", "mp_fxashesmtl00", "mp_waterwavesmtl00", "mp_causticsmtl00", "mp_fxgradientmtl00",
+                         "mp_watersplashmtl00"}},
+    {Program::kEffect, {"mp_fxmeshmtl00"}},
+};
+
+bool hands_on_normals(Program program) { return facts_of(program).hands_on_normals; }
+uint32_t inputs_read(Program program) { return facts_of(program).inputs; }
 
 uint32_t index_at(const Draw& draw, uint32_t i) {
     const uint8_t* const from = static_cast<const uint8_t*>(draw.indices);
@@ -227,14 +265,17 @@ uint32_t textures_read(const DrawSettings& settings) {
 }
 
 Program find_program(const char* name) {
-    if (name && !std::strcmp(name, "shader_hud_ctr"))
-        return Program::kFlat;
-    if (name && !std::strcmp(name, "pp_mixer_ctr"))
-        return Program::kMixing;
-    if (name && (!std::strcmp(name, "mp_texmtl00_ctr") || !std::strcmp(name, "mp_texadditivemtl00_ctr")))   // the same instructions
-        return Program::kTextured;
+    const std::string_view whole = name ? name : "", end = "_ctr";
+    if (!whole.ends_with(end))
+        return Program::kNone;
+    for (const auto& one : kNames)
+        for (const std::string_view known : one.names)
+            if (whole.substr(0, whole.size() - end.size()) == known)
+                return one.program;
     return Program::kNone;
 }
+
+const ProgramFacts& facts_of(Program program) { return kPrograms[size_t(program)]; }
 
 uint32_t find_missing(const DrawSettings& s, const Draw& draw, Program program) {
     uint32_t found = 0;
@@ -306,9 +347,10 @@ ShaderDraw make_shader_draw(const DrawSettings& s, const Draw& draw, Program pro
     out.vertex.depth[0] = std::clamp(s.depth_range.offset, 0.0f, 1.0f);   // everything flat is at z 0
     out.vertex.depth[1] = s.depth_range.scale;
     out.vertex.depth[2] = s.depth_range.offset;
-    out.by_distance = program == Program::kTextured && s.depth_range.by_w;   // what is flat has the same depth either way: its w is 1
+    out.by_distance = facts_of(program).is_material && s.depth_range.by_w;   // what is flat has the same depth either way: its w is 1
     out.vertex.depth[3] = out.by_distance;
     out.vertex.switches[0] = s.numbers.switches;
+    std::copy(std::begin(s.numbers.loops[0]), std::end(s.numbers.loops[0]), out.vertex.switches + 1);
     out.pixel = make_pixel_numbers(s);
     if (takes_light(s))
         set_lights(s.lighting, out.light_tables, out.lights);

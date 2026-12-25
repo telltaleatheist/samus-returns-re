@@ -13,7 +13,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES = ROOT / "src/platform/gfx/shaders"
 OUT = ROOT / "src/platform/gfx/built_shaders.cpp"
-SHADERS = {"flat_vertex": "vs_6_0", "mixing_vertex": "vs_6_0", "textured_vertex": "vs_6_0", "trial_vertex": "vs_6_0", "mixed_color": "ps_6_0", "mixed_color_by_distance": "ps_6_0"}
+SHADERS = {"flat_vertex": "vs_6_0", "mixing_vertex": "vs_6_0", "textured_vertex": "vs_6_0", "standard_vertex": "vs_6_0", "prop_vertex": "vs_6_0", "reflecting_vertex": "vs_6_0",
+           "plain_vertex": "vs_6_0", "flowing_vertex": "vs_6_0", "effect_vertex": "vs_6_0", "trial_vertex": "vs_6_0", "mixed_color": "ps_6_0", "mixed_color_by_distance": "ps_6_0"}
 
 
 def fingerprint():

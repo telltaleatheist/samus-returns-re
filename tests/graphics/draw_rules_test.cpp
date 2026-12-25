@@ -200,7 +200,9 @@ void handed_on() {
 // A material's program: other inputs, a depth of its own, and normals.
 void materials() {
     CHECK(find_program("mp_texmtl00_ctr") == Program::kTextured && find_program("mp_texadditivemtl00_ctr") == Program::kTextured);
-    CHECK(find_program("mp_texmtl00") == Program::kNone);
+    CHECK(find_program("mp_samusmtl00_ctr") == Program::kReflecting && find_program("mp_waterwavesmtl00_ctr") == Program::kFlowing);
+    for (const char* const unknown : {"mp_texmtl00", "_ctr", "", "mp_texmtl00_ctr_ctr"}) CHECK(find_program(unknown) == Program::kNone);
+    CHECK(find_program(nullptr) == Program::kNone);
     DrawSettings s = menu_settings();
     const Draw d = kQuad.draw(s);
     for (const int input : {0, 1, 3, 4, 5, 6, 7}) s.inputs[input] = {4, 3, nullptr, 0, 0, {float(input), 0, 0, 1}};
@@ -212,10 +214,13 @@ void materials() {
         less.inputs[input].count = 0;
         same("a material that lacks an input", find_missing(less, d, Program::kTextured), 1u << unsigned(Missing::kVertices));
     }
+    same("one with colors that has none", find_missing(s, d, Program::kFlowing), 1u << unsigned(Missing::kVertices));
     s.depth_range = {false, -0.5f, 0.75f};
     s.numbers.switches = 0x118;
+    for (uint8_t i = 0; i < 3; ++i) s.numbers.loops[0][i] = uint8_t(i + 4);
     const ShaderDraw r = make_shader_draw(s, d, Program::kTextured, 400);
     CHECK(r.vertex.depth[1] == -0.5f && r.vertex.depth[2] == 0.75f && r.vertex.switches[0] == 0x118);
+    CHECK(r.vertex.switches[1] == 4 && r.vertex.switches[2] == 5 && r.vertex.switches[3] == 6);
     CHECK(r.vertices[0].inputs[7][0] == 7 && r.vertices[5].inputs[3][0] == 3);
     CHECK(!r.by_distance && r.vertex.depth[3] == 0);
     s.depth_range.by_w = true;

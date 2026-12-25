@@ -193,8 +193,8 @@ light, the constant colors if one takes them, whether light falls on it, and how
 - **An object without a chosen node** draws all its nodes, the last one first (0x58D8A4).
 
 **What the player's models use** (counted over all of them): 41 shaders in 5,773 materials. 462 materials are drawn without light. 130 models have a single mesh and only the shader `mp_texmtl00` without light, the
-simplest there are. `mp_texmtl00` and `mp_texadditivemtl00` share one vertex program: 63 instructions after the shared start. Ours is there ([renderer.md](renderer.md), "The game's vertex programs"), and the first
-picture of a model is drawn with it (MSR-81, 2026-12-24).
+simplest there are. The shaders share 21 vertex programs. Ours has seven of them, for 5,570 of the materials: which ones, and what was compared, is in [renderer.md](renderer.md), "The game's vertex programs".
+The first picture of a model was drawn with the one of `mp_texmtl00` (MSR-81, 2026-12-24).
 
 **At rest a bent mesh lies about its own shift,** not where its first joint is: its joints' matrices say how far they have moved, and that is not at all. An animation moves the joints from there ([models.md](models.md), "Animations at play"). The
 Hornoad's walk keeps its feet by the ground, 70 below the point it stands at, and lifts them in a hop (MSR-91).
@@ -350,7 +350,7 @@ As of 2026-12-23, read only.
 | **smaller texture sizes** | used, without a bias |
 | **texture border** | drawn as the edge; here only the 2 mixing draws |
 | **copies of raw bytes** | left out; 6 per frame here, for the effects |
-| **models with joints, their vertex programs** | none drawn yet; two programs have a stand-in, and both are ALBW's own game's |
+| **models with joints, their vertex programs** | seven of the 21 that the models use (MSR-81, MSR-93) |
 | **the bottom screen** | drawn into its own buffer, not shown |
 
 **What MSR may take from it.** Five parts of ALBW's renderer were written with GPL code at hand (note #1078). On 2026-12-24 they were read beside the code they name as their
@@ -439,7 +439,7 @@ Sizes are own code that start-up reaches, with no overlap. "ALBW" is SDK code wi
 | 5 | Flat passes: pictures and text on both screens. **The first menu picture**, once the menus' own code runs | 16, and 2 ALBW | 3, 4 |
 | 6 | The renderer: one light with its tables, fog, smaller texture sizes, texture border | ours | 1 |
 | 7 | Models: visibility, lights, sorting, materials, meshes | 24 | 3, 6 |
-| 8 | The other vertex programs, on the shared start (one of 27 done, MSR-81) | 1,987 instructions | 4 |
+| 8 | The other vertex programs, on the shared start (7 of the 21 that models use are done, MSR-93; 3 more are on no model) | 1,118 instructions left for the 14 | 4 |
 | 9 | Post effects: smaller pictures, mixing, raw copies | 4 | 7 |
 | 10 | The rest of the engine's drawing that start-up doesn't reach: effects, animation, special materials | up to 303 | 7; cut later |
 

@@ -6,7 +6,7 @@
 cbuffer Numbers : register(b0, space1) {
     float4 rows[96];   // as the game numbers them
     float4 depth;      // of everything flat, 0 to 1; what the depth of the rest is multiplied by, and what is added; 1 when it is by distance
-    uint4 switches;    // a bit each, in the first
+    uint4 switches;    // a bit each, in the first; then the program's loop: how often again, the first number, the step
 };
 
 struct VertexIn {

@@ -10,10 +10,12 @@ struct MaterialIn {
     [[vk::location(5)]] float4 uv0 : TEXCOORD5;
     [[vk::location(6)]] float4 uv1 : TEXCOORD6;
     [[vk::location(7)]] float4 uv2 : TEXCOORD7;
+    [[vk::location(8)]] float4 color : TEXCOORD8;
 };
 
 bool is_on(uint number) { return (switches.x >> number & 1) != 0; }
-static const uint kNoJoints = 1, kOneJoint = 2, kSeveralJoints = 3, kWithNormals = 4, kMovesTexture = 8;
+static const uint kNoJoints = 1, kOneJoint = 2, kSeveralJoints = 3, kWithNormals = 4, kWithPoints = 5, kWithSky = 6, kWithDepthColor = 7,
+                  kMovesTexture = 8, kMovesSecond = 9, kWithDepthOffset = 10, kLitByCorner = 11;
 
 float3 by_rows(int first, float4 v) { return float3(dot(rows[first], v), dot(rows[first + 1], v), dot(rows[first + 2], v)); }
 
@@ -38,47 +40,161 @@ Corner by_several(Corner c, float3 joints, float3 weights) {
     return o;
 }
 
-// The least turn that takes 0, 0, 1 to where the normal points. For one that points straight away from the eye there are many: half a turn about x.
-// The original counts z twice in the normal's length, so the turn isn't quite that: the light falls a little as if the surface were turned aside.
-float4 turn_to(float3 n) {
+// Made one long, but the original counts z twice in the length, so it isn't quite.
+float3 shortened(float3 n) {
     const float square = dot(n, n) + n.z * n.z;
-    const float3 normal = square > 0 ? n * rsqrt(square) : 0;
+    return square > 0 ? n * rsqrt(square) : 0;
+}
+
+// The least turn that takes 0, 0, 1 to where the normal points. For one that points straight away from the eye there are many: half a turn about x.
+// With a normal from `shortened` the light falls a little as if the surface were turned aside.
+float4 turn_to(float3 normal) {
     const float half_way = 0.5 * (1 + normal.z);
     return half_way > 0 ? float4(0.5 * normal.xy / sqrt(half_way), sqrt(half_way), 0) : float4(1, 0, 0, 0);
 }
 
-// What comes before the textures and the color: the joints, the world, the eye and the screen.
-Between seen(MaterialIn v) {
+struct Surface {
+    Between shown;
+    Corner in_world;
+    float3 to_eye;   // the normal as the eye sees it
+};
+
+// What comes before the textures and the color: the joints, the world, the eye and the screen. `farther` counts for the depth and the view alone.
+Surface seen(MaterialIn v, float farther = 0) {
     Corner c = {v.place.xyz, v.normal.xyz};
     if (is_on(kSeveralJoints)) c = by_several(c, v.joints.xyz, v.weights.xyz);
     if (is_on(kOneJoint)) c = by_joint(c, v.joints.x);
     if (is_on(kNoJoints)) c = by_joint(c, 0);
-    const float4 to_eye = float4(by_rows(4, float4(by_rows(8, float4(c.place, 1)), 1)), 1);
-    const float4 at = float4(by_rows(0, to_eye), dot(rows[3], to_eye));
-    Between o;
+    Surface s;
+    s.in_world.place = by_rows(8, float4(c.place, 1));
+    s.in_world.normal = is_on(kWithNormals) ? by_rows(8, float4(c.normal, 0)) : 0;
+    s.to_eye = shortened(by_rows(4, float4(s.in_world.normal, 0)));
+    float4 to_eye = float4(by_rows(4, float4(s.in_world.place, 1)), 1);
+    float4 at = float4(by_rows(0, to_eye), dot(rows[3], to_eye));
+    if (farther != 0) {
+        to_eye.z -= farther;
+        at.z = dot(rows[2], to_eye);
+    }
     // Near to far is 0 to -1 on the console. By distance, z decides only what is cut away.
     const float to_depth = at.z * depth.y + at.w * depth.z;
-    o.position = float4(at.xy, depth.w != 0 ? -at.z : to_depth, at.w);
-    o.distance = depth.w != 0 ? to_depth : 0;
-    o.turn = is_on(kWithNormals) ? turn_to(by_rows(4, float4(by_rows(8, float4(c.normal, 0)), 0))) : float4(1, 0, 0, 0);
-    o.view = -to_eye.xyz;
-    o.color = 0;
-    o.uv0 = o.uv1 = o.uv2 = 0;
-    return o;
+    s.shown.position = float4(at.xy, depth.w != 0 ? -at.z : to_depth, at.w);
+    s.shown.distance = depth.w != 0 ? to_depth : 0;
+    s.shown.turn = is_on(kWithNormals) ? turn_to(s.to_eye) : float4(1, 0, 0, 0);
+    s.shown.view = -to_eye.xyz;
+    s.shown.color = 0;
+    s.shown.uv0 = s.shown.uv1 = s.shown.uv2 = 0;
+    return s;
 }
 
-// Row 95 says which of the mesh's three texture coordinates the first texture is on, rows 13 and 14 how it is moved.
-float2 first_uv(MaterialIn v) {
-    const float2 uv = rows[95].x == 1 ? v.uv1.xy : rows[95].x == 2 ? v.uv2.xy : v.uv0.xy;
-    return is_on(kMovesTexture) ? float2(dot(rows[13], float4(uv, 1, 1)), dot(rows[14], float4(uv, 1, 1))) : uv;
+// Row 95 says which of the mesh's three texture coordinates each of the textures is on.
+float2 uv_for(MaterialIn v, float which) { return which == 1 ? v.uv1.xy : which == 2 ? v.uv2.xy : v.uv0.xy; }
+
+// Two rows from `row` on move it, when their switch is on.
+float2 moved(float2 uv, uint number, int row) {
+    return is_on(number) ? float2(dot(rows[row], float4(uv, 1, 1)), dot(rows[row + 1], float4(uv, 1, 1))) : uv;
+}
+float2 first_uv(MaterialIn v) { return moved(uv_for(v, rows[95].x), kMovesTexture, 13); }
+
+float strongest(float3 light) { return max(max(light.r, light.g), light.b); }
+
+// A light at a point: its color and where it begins to fade in rows 81 to 86, its place and where it ends in rows 87 to 92. Row 80 is the material's color.
+// The normal isn't one long when a joint or the object has a scale, and the light is stronger or weaker for it.
+float3 point_light(Corner c, int which) {
+    const float4 color = rows[clamp(81 + which, 0, 95)], at = rows[clamp(87 + which, 0, 95)];
+    const float3 way = at.xyz - c.place;
+    const float away = length(way), span = at.w - color.w;
+    const float falls = away > 0 ? saturate(dot(c.normal, way / away)) : 0;
+    const float faded = span != 0 ? saturate((away - color.w) / span) : away > color.w ? 1 : 0;
+    return rows[80].rgb * color.rgb * falls * (1 - faded);
+}
+
+// The light worked out at a corner: the sky's color from above, the ground's from below, then the points. In alpha, 1 less what the points added to
+// the strongest of the three.
+float4 corner_light(Corner c) {
+    if (!is_on(kLitByCorner)) return 1;
+    float3 light = 0;
+    if (is_on(kWithSky)) {
+        light = saturate(rows[93].rgb * max(0, c.normal.y));
+        light = saturate(light + rows[94].rgb * max(0, -c.normal.y));
+    }
+    const float before = strongest(light);
+    // switches.yzw: how many after the first one, the first, and the step to the next.
+    if (is_on(kWithPoints))
+        for (uint i = 0; i <= switches.y; ++i) light = saturate(light + point_light(c, int(switches.z + i * switches.w)));
+    return float4(light, 1 - saturate(strongest(light) - before));
 }
 
 // mp_texmtl00 and mp_texadditivemtl00: one texture, no color of the corners' own.
 Between textured_vertex(MaterialIn v) {
-    Between o = seen(v);
+    Between o = seen(v).shown;
     o.color = float4(1, 1, 1, 0);
     o.uv0 = upward(first_uv(v));
     o.uv1 = v.uv1.xy;   // as the mesh has them
     o.uv2 = v.uv2.xy;
+    return o;
+}
+
+// mp_standardmtl00 and mp_standardemmtl00: three textures and light. Where the world's z is less than row 95 says, the depth's color
+// comes in through the alpha, less where the points shine.
+Between standard_vertex(MaterialIn v) {
+    const Surface s = seen(v);
+    Between o = s.shown;
+    o.uv0 = upward(uv_for(v, rows[95].x));
+    o.uv1 = upward(uv_for(v, rows[95].y));
+    o.uv2 = upward(uv_for(v, rows[95].z));
+    const float4 light = corner_light(s.in_world);
+    o.color = float4(light.rgb, is_on(kWithDepthColor) && s.in_world.place.z < rows[95].w ? light.a : 0);
+    return o;
+}
+
+// mp_standardpropmtl00: the same without the depth's color.
+Between prop_vertex(MaterialIn v) {
+    const Surface s = seen(v);
+    Between o = s.shown;
+    o.uv0 = upward(uv_for(v, rows[95].x));
+    o.uv1 = upward(uv_for(v, rows[95].y));
+    o.uv2 = upward(uv_for(v, rows[95].z));
+    o.color = float4(corner_light(s.in_world).rgb, 0);
+    return o;
+}
+
+// mp_samusmtl00, mp_manicmtl00 and mp_ridleymtl00: the third texture lies on whatever way the surface faces, like a reflection.
+Between reflecting_vertex(MaterialIn v) {
+    const Surface s = seen(v);
+    Between o = s.shown;
+    o.uv0 = upward(uv_for(v, rows[95].x));
+    o.uv1 = upward(uv_for(v, rows[95].y));
+    o.uv2 = upward(0.5 + 0.5 * s.to_eye.xy);
+    o.color = float4(corner_light(s.in_world).rgb, 0);
+    return o;
+}
+
+// mp_vignettemtl00: all as the mesh has it.
+Between plain_vertex(MaterialIn v) {
+    Between o = seen(v).shown;
+    o.uv0 = v.uv0.xy;
+    o.uv1 = v.uv1.xy;
+    o.uv2 = v.uv2.xy;
+    o.color = v.color;
+    return o;
+}
+
+// mp_fluidsmtl00 and ten more: the first two textures move.
+Between flowing_vertex(MaterialIn v) {
+    Between o = seen(v).shown;
+    o.uv0 = upward(first_uv(v));
+    o.uv1 = upward(moved(uv_for(v, rows[95].y), kMovesSecond, 15));
+    o.uv2 = upward(uv_for(v, rows[95].z));
+    o.color = v.color;
+    return o;
+}
+
+// mp_fxmeshmtl00: one texture that moves, and a depth that row 80 can take farther away.
+Between effect_vertex(MaterialIn v) {
+    Between o = seen(v, is_on(kWithDepthOffset) ? rows[80].w : 0).shown;
+    o.uv0 = upward(first_uv(v));
+    o.uv1 = v.uv1.xy;
+    o.uv2 = v.uv2.xy;
+    o.color = v.color;
     return o;
 }

@@ -15,6 +15,7 @@ class OriginalProgram {
 public:
     std::array<Number4, 96> rows{};
     uint32_t switches = 0;
+    std::array<std::array<uint8_t, 3>, 4> loops{};   // how often after the first time, the first number, the step
     std::array<Number4, 16> inputs{};
     std::array<Number4, 16> outputs{};   // by the program's own registers
 
@@ -67,8 +68,7 @@ private:
         Number4 from;
         if (number < 16) from = inputs[number];
         else if (number < 32) from = own_[number - 16];
-        else from = rows.at(size_t(int(number) - 32 + (index == 1 ? moved_[0] : index == 2 ? moved_[1] : 0)));
-        if (index == 3) stop("a loop's number");
+        else from = rows.at(size_t(int(number) - 32 + (index == 1 ? moved_[0] : index == 2 ? moved_[1] : index == 3 ? turn_ : 0)));
         Number4 out;
         for (uint32_t i = 0; i < 4; ++i) out[i] = from[ways >> (7 - 2 * i) & 3] * (ways & 1 ? -1.0f : 1.0f);
         return out;
@@ -124,6 +124,13 @@ private:
                     else run(there, there + count);
                     at = there + count;
                     continue;
+                case 0x29: {
+                    const auto [again, first, step] = loops.at(w >> 22 & 3);
+                    turn_ = first;
+                    for (int i = 0; i <= again && !ended_; ++i, turn_ += step) run(at, there + 1);   // its last instruction is named, not the one after
+                    at = there + 1;
+                    continue;
+                }
             }
             const uint32_t shape = shapes_.at(w & 0x7F);
             const Number4 a = source(w >> 12 & 0x7F, shape >> 4, w >> 19 & 3), b = source(w >> 7 & 0x1F, shape >> 13, 0);
@@ -159,6 +166,7 @@ private:
     uint32_t first_ = 0, steps_ = 0;
     std::array<Number4, 16> own_{};
     std::array<int, 2> moved_{};
+    int turn_ = 0;
     std::array<bool, 2> compared_{};
     bool ended_ = false;
 };

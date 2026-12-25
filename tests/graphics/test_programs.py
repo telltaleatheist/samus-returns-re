@@ -1,4 +1,4 @@
-"""The drawing code's tests that are programs of their own. settings_renderer, pictures_on_stages and model_at_rest ask the graphics card:
+"""The drawing code's tests that are programs of their own. settings_renderer, pictures_on_stages, model_at_rest and kinds_of_surface ask the graphics card:
 without MSR_GPU_TESTS they are left out."""
 from harness.program import program
 
@@ -9,6 +9,7 @@ program("draw_rules", target="draw_rules_test", arguments=["shared/strings.csv"]
 program("settings_renderer", target="settings_renderer_test", needs=["MSR_GPU_TESTS"])
 program("pictures_on_stages", target="pictures_on_stages_test", needs=["MSR_GPU_TESTS", "MSR_DUMP"])
 program("model_at_rest", target="model_at_rest_test", needs=["MSR_GPU_TESTS", "MSR_DUMP"])
+program("kinds_of_surface", target="kinds_of_surface_test", needs=["MSR_GPU_TESTS", "MSR_DUMP"])
 program("material_lives", target="material_lives_test")
 program("shader_uses", target="shader_uses_probe", script="tests/graphics/shader_uses.py",
         needs=["MSR_CODE_BIN"], files=["tests/file/device_requests.py", "tools/packs.py", "tests/harness/original.py"])
