@@ -9,7 +9,7 @@
 // Then she is put above three blocks that break under her weight.
 // Then she is put before two doors, as she can't get there on foot either: one that a plain shot doesn't open, and one that it opens from the left and from the right. She runs through that, and it closes far behind her.
 // It prints what is so on the way.
-// With MSR_PICTURES, a folder, pictures of it are saved there (samus_210 to samus_240 are the jump, samus_353 on crouching and standing up, samus_405 on aiming, samus_1573 to samus_1937 her shots, samus_1968 to samus_2112 the block that breaks under her, samus_2204 to samus_2355 the door that stays shut, samus_2455 to samus_2997 the one that opens, samus_3084 the title after them, samus_986 to samus_1041 the way into the next sub-area, samus_1115 to samus_1307 the blocks, samus_1422 to samus_1457 the run into the one after, with the fade), which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
+// With MSR_PICTURES, a folder, pictures of it are saved there (samus_210 to samus_240 are the jump, samus_353 on crouching and standing up, samus_405 on aiming, samus_1573 to samus_1937 her shots, samus_1968 to samus_2112 the block that breaks under her, samus_2204 to samus_2355 the door that stays shut, samus_2455 to samus_2997 the one that opens, samus_3114 to samus_3264 the hornoad that is shot and dies, samus_3444 the title after them, samus_986 to samus_1041 the way into the next sub-area, samus_1115 to samus_1307 the blocks, samus_1422 to samus_1457 the run into the one after, with the fade), which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -46,12 +46,18 @@
 #include "game/reflection/class.h"
 #include "game/script/script_host.h"
 #include "game/tunables/balance_file.h"
+#include "game/tunables/enemy_tunables.h"
+#include "game/tunables/weapon_tunables.h"
+#include "game/world/action_tags.h"
 #include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
 #include "game/world/blocks.h"
+#include "game/world/collision_component.h"
 #include "game/world/door_life.h"
+#include "game/world/enemy_life.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/entity_store.h"
 #include "game/world/gun_component.h"
 #include "game/world/input_component.h"
 #include "game/world/inventory_component.h"
@@ -74,15 +80,19 @@ constexpr uint32_t kAsk = 60, kPut = 200, kJump = 210, kHeldFor = 8, kPush = 260
                    kFreely = 545, kFreeSlant = 565, kFreeEnds = 585, kFreed = 605, kLowered = 660,
                    kCrouches = 662, kCrouchAims = 690, kCrouchFreely = 710, kStandsUp = 735, kUpAgain = 830,
                    kRuns = 836, kArrived = 1041, kBlocked = 1120, kOpens = kBlocked + 2, kBreaksSecond = kOpens + 20, kGoesOn = kOpens + 40, kAllBack = kOpens + 185, kPast = kAllBack + 110, kFalls = kPast + 2, kFallen = kPast + 100, kShoots = kPast + 104,
-                   kStepsOn = kShoots + 444, kSteppedOn = kStepsOn + 150, kDoors = kSteppedOn, kLastShot = kDoors + 900, kLeaves = kLastShot + 4, kFrames = kLeaves + 65;
+                   kStepsOn = kShoots + 444, kSteppedOn = kStepsOn + 150, kDoors = kSteppedOn, kFoe = kDoors + 900, kLastShot = kFoe + 360, kLeaves = kLastShot + 4, kFrames = kLeaves + 65;
 constexpr int kAcross = gfx::SettingsRenderer::kAcross, kLength = gfx::SettingsRenderer::kTopLength;
 const char* const pictures = std::getenv("MSR_PICTURES");
 int right = 0, wrong = 0;
-uint32_t put_in = kPast;                                  // the step in which she was last put somewhere: her model comes there in the next
+uint32_t put_in = kPast;                                  // the step in which she was last put somewhere, her model at once with her: at_step still has where she was
+
+std::string wrong_ones;                                   // said again at the end, as a failed test shows only the last of its output
+uint32_t step_now = 0;
 
 void check(bool good, const char* what) {
     std::printf("%s: %s\n", good ? "ok" : "WRONG", what);
     ++(good ? right : wrong);
+    if (!good && wrong <= 12) wrong_ones += std::to_string(step_now) + " WRONG: " + what + "\n";
 }
 
 struct Told {
@@ -375,7 +385,64 @@ void doors(uint32_t frame, CEntity& samus, const CPlayerMovement& movement) {
     if (runs == 120) ++turn, began = frame + 1;
 }
 
+// The hornoad nearest to the start, where its spawn point says. That point makes nothing in ours, so the test takes one out of the store. It has no AI and doesn't move.
+void foe(uint32_t frame, CEntity& samus) {
+    constexpr uint32_t kMade = 60, kAims = 70, kFires = 100, kEvery = 12, kLastFire = 240, kBack = 290;
+    constexpr Vector2 kAim{0.97f, -0.24f};
+    static const Vector3 came_from = samus.place.place();
+    static CEntity* it = nullptr;
+    static float life = 0;
+    static uint32_t hits = 0, hit_at = 0, died_at = 0;
+    const uint32_t step = frame - kFoe;
+    auto* const input = dynamic_cast<CInputComponent*>(samus.way(Way::kInput));
+    if (step == 0) put_in = frame, samus.put_at({-750, 2100, came_from.z});
+    if (step == kBack) put_in = frame, samus.put_at(came_from);
+    if (step == kMade) {
+        CEntity* const point = game_entities().m_scenario->find(StringId("Hornoad_003"));
+        it = point ? g_entity_store->take(StringId("hornoad")) : nullptr;
+        if (it) it->put_at(point->place.place()), it->face(point->place.angles()), start_action(*it, "relax");
+        check(it, "a hornoad is where the first one's spawn point says");
+    }
+    if (!it) return;
+    const auto* const its = dynamic_cast<const CEnemyLifeComponent*>(it->way(Way::kLife));
+    const auto* const colliders = dynamic_cast<const CCollisionComponent*>(it->way(Way::kCollision));
+    const auto* const own = its ? dynamic_cast<const CCharClassEnemyLifeComponent*>(its->settings) : nullptr;
+    DrawnModel* const drawn = it->way(Way::kModelUpdater) ? it->way(Way::kModelUpdater)->drawn_model() : nullptr;
+    if (!own || !colliders || !drawn || !input) return check(false, "it has a model, colliders and an enemy's life");
+    if (step >= kAims && step < kLastFire) {
+        input->m_listener.take({kInputL, step == kAims ? InputEvent::kPressed : InputEvent::kHeld, 0.0f, 1.0f});
+        for (const uint64_t key : {kInputStickX, kInputStickXFull}) input->m_listener.take({key, InputEvent::kHeld, 0.0f, kAim.x});
+        for (const uint64_t key : {kInputStickY, kInputStickYFull}) input->m_listener.take({key, InputEvent::kHeld, 0.0f, kAim.y});
+        if (step >= kFires && (step - kFires) % kEvery < 3) input->m_listener.take({kInputY, static_cast<InputEvent>((step - kFires) % kEvery + 1), 0.0f, 1.0f});
+    }
+    if (step >= kBack + 20 && step < kBack + 24) input->m_listener.take({kInputStickX, InputEvent::kHeld, 0.0f, -1.0f});   // she looks back to the left
+    const auto is_white = [&] { return std::ranges::all_of(drawn->model()->m_materials, [](const Material& each) { return each.m_mix[0][3] == 0; }); };
+    const auto is_usual = [&] { return std::ranges::all_of(drawn->model()->m_materials, [](const Material& each) { return each.m_mix[0][3] == 1; }); };
+    const float damage = CTunablePowerBeam::s_tunable.damage * own->m_power_beam;
+    if (step == kFires - 1) {
+        life = its->m_life;
+        check(life > 0 && life == CTunableCharClassAIComponent::s_tunable.hornoad && its->m_most == life && its->m_state == CLifeComponent::State::kAlive && colliders->m_in_space, "it lives, with as much life as the tunable numbers say");
+        check(is_usual() && actions_of(*it) == "relax", "and stands before her");
+        save(frame);
+    }
+    if (step >= kFires && its->m_life != life) {
+        std::printf("%u: the hornoad has %.0f of %.0f, \"%s\"\n", frame, double(its->m_life), double(its->m_most), actions_of(*it).c_str());
+        if (its->m_life != life - damage || !is_white()) check(false, "each shot takes its damage, and is seen");
+        life = its->m_life, ++hits, hit_at = frame;
+        if (hits == 1) check(actions_of(*it) == "relax", "hit from the front it goes on with what it does, but for the flash");
+        if (its->is_dead()) {
+            died_at = frame;
+            check(life == 0 && hits == uint32_t(std::ceil(its->m_most / damage)) && actions_of(*it) == "deathinit" && !colliders->m_in_space, "at none left it dies: it plays its death, and nothing touches it any more");
+        }
+    }
+    if (hits == 1 && frame == hit_at + 5) check(is_usual(), "the flash is over after 0.15 seconds");
+    if (hits && (frame == hit_at || frame == hit_at + 6) && (hits == 1 || died_at)) save(frame);
+    if (died_at && (frame == died_at + 15 || frame == died_at + 60)) save(frame);
+    if (step == kLastFire + 10) check(died_at && died_at + 40 < frame && its->m_life == 0 && hit_at == died_at && actions_of(*it) == "death" && is_usual(), "it lies there, and her shots go past");
+}
+
 void at_step(uint32_t frame) {
+    step_now = frame;
     GameObject& game = *g_game;
     if (frame == kAsk) {
         check(script::call("Init.InitGameBlackboard"), "the game's script fills the blackboard for a new game");
@@ -621,7 +688,8 @@ void at_step(uint32_t frame) {
     }
     if (frame >= kShoots) shoots(frame, *samus);
     if (frame >= kStepsOn && frame < kSteppedOn) steps_on(frame, *samus, *movement);
-    if (frame >= kDoors) doors(frame, *samus, *movement);
+    if (frame >= kDoors && frame < kFoe) doors(frame, *samus, *movement);
+    if (frame >= kFoe && frame < kLastShot) foe(frame, *samus);
     if (frame >= kLastShot && frame < kLastShot + 3)
         dynamic_cast<CInputComponent*>(samus->way(Way::kInput))->m_listener.take({kInputY, static_cast<InputEvent>(frame - kLastShot + 1), 0.0f, 1.0f});
     if (frame == kLeaves) game.ask_for_mode(String("MAINMENU"));
@@ -680,5 +748,6 @@ int main() {
     check(!g_shots.m_pictures.m_shown[0][0] && !g_shots.m_pictures.m_shown_glows[0][1], "the shots' pictures go with the game");
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    return right == 112 && !wrong ? 0 : 1;
+    if (right != 119 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 119 && !wrong ? 0 : 1;
 }

@@ -223,7 +223,8 @@ class Colliders {
 const ActionCall::Span* msr::game::action_tag(const CEntity&, const char* tag) { return std::string(tag) == "Modify Collider State" ? says_now : nullptr; }
 bool msr::game::action_has(const CEntity&, const char* tag) { return takes_out && std::string(tag) == "Disable Colliders"; }
 bool msr::game::plays_action(const CEntity&, const char* name) { return plays == name; }
-void msr::game::start_action(const CEntity&, const char* name, uint32_t flags) { plays = name, std::printf("starts %s %x\n", name, flags); }
+bool msr::game::start_action(const CEntity&, const char* name, uint32_t flags, int32_t) { return plays = name, std::printf("starts %s %x\n", name, flags), true; }
+bool msr::game::has_action(const CEntity&, const char*) { return false; }
 void msr::game::start_action_at_end(const CEntity& entity, const char* name) { start_action(entity, name), std::puts("at its end"); }
 bool msr::game::names_action(NamedValues&, StringId*) { return false; }
 

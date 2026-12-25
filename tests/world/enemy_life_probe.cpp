@@ -1,0 +1,210 @@
+// The life part of an enemy on the requests of tests/world/enemy_life.py, which has the original's side. stdin: a command to a line; stdout: what happened, the
+// part, and a line with a dot.
+#include <algorithm>
+#include <bit>
+#include <cstdio>
+#include <cstdlib>
+#include <iostream>
+#include <memory>
+#include <set>
+#include <sstream>
+#include <string>
+
+#include "crt/arm_float.h"
+#include "crt/random.h"
+#include "game/base/named_values.h"
+#include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
+#include "game/graphics/model_in_pass.h"
+#include "game/graphics/model_object.h"
+#include "game/tunables/enemy_tunables.h"
+#include "game/world/action_tags.h"
+#include "game/world/actor_class_parts.h"
+#include "game/world/character_movement.h"
+#include "game/world/enemy_life.h"
+#include "game/world/entity.h"
+#include "game/world/entity_lists.h"
+
+using namespace msr;
+using namespace msr::game;
+
+namespace {
+
+std::set<std::string> tags, actions;             // of the action at play, and those that its file has
+ActionCall::Span hurt_tweak, death_tweak;
+float number(uint32_t bits) { return std::bit_cast<float>(bits); }
+uint32_t bits(float value) { return std::bit_cast<uint32_t>(value); }
+
+struct Colliders : CComponent {
+    void turned_off() override { std::puts("out of the space"); }
+};
+struct Told : CEnemyLifeComponent {
+    void lost_all(float before, const Hit& hit) override { std::printf("lost all of %x %x\n", bits(before), bits(hit.m_damage)); }
+    void died(CLifeComponent::State before, const Hit* hit) override { std::printf("died %d\n", int(before)), CEnemyLifeComponent::died(before, hit); }
+    void came_alive(CLifeComponent::State before) override { std::printf("alive %d\n", int(before)), CEnemyLifeComponent::came_alive(before); }
+};
+struct Looks : CComponent {                      // a model of two materials
+    resource::ModelMaterial of[2]{};
+    DrawnModel drawn;
+    Looks() {
+        auto* const object = new ModelObject;
+        for (int i = 0; i < 2; ++i) {
+            Material& each = object->m_materials.emplace_back();
+            each.m_from = &of[i];
+            for (int which = 0; which < 3; ++which) each.m_mix[which] = of[i].colors.mix[which];
+        }
+        drawn.m_drawn = object;
+    }
+    DrawnModel* drawn_model() override { return &drawn; }
+    float* mix(int i) { return const_cast<float*>(drawn.model()->m_materials[size_t(i)].m_mix[0]); }
+};
+struct Words {
+    std::istringstream line;
+    uint32_t next() { uint32_t value = 0; return line >> std::hex >> value, value; }
+    float real() { return number(next()); }
+    std::string text() {
+        std::string its;
+        return line >> its, its == "-" ? "" : its;
+    }
+};
+void write_setting(std::vector<uint8_t>& to, const char* name, const char* text) {
+    to.assign({1, 0, 0, 0});
+    for (const char* const each : {name, "string", text}) to.insert(to.end(), each, each + std::string(each).size() + 1);
+}
+
+}  // namespace
+
+// In place of the game's, which would need an animation.
+bool msr::game::action_has(const CEntity&, const char* tag) { return tags.contains(tag); }
+const ActionCall::Span* msr::game::action_tag(const CEntity&, const char* tag) {
+    return !tags.contains(tag) ? nullptr : std::string(tag) == "Tweak Impact Animation" ? &hurt_tweak : &death_tweak;
+}
+bool msr::game::has_action(const CEntity&, const char* name) { return actions.contains(name); }
+bool msr::game::plays_action(const CEntity&, const char*) { return false; }
+bool msr::game::start_action(const CEntity&, const char* name, uint32_t flags, int32_t frame) {
+    std::printf("starts %s %x %d\n", name, flags, frame);
+    return actions.contains(name);
+}
+void msr::game::start_action_at_end(const CEntity&, const char*) {}
+bool msr::game::names_action(NamedValues& arguments, StringId* name) {
+    String text;
+    if (!arguments.get(name_hash("Action"), &text)) return false;
+    *name = StringId(text.c_str());
+    return true;
+}
+
+int main() {
+    build_classes();
+    crt::set_game_float_mode();
+    g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
+    CTunableEnemyLifeComponent::s_tunable.death_phase_displacement_factor_override = 0.4f;
+    CTunableCharClassAIComponent::s_tunable.hornoad = 200.0f;
+    CEntity entity, hers, other;
+    entity.on = true;
+    CCharClassEnemyLifeComponent settings;
+    CCharClassComponent effects_settings;
+    effects_settings.name = StringId("FX");
+    UnportedPart ai_settings("");
+    ai_settings.name = StringId("AI");
+    CComponent animation, effects, ai;
+    effects.settings = &effects_settings, ai.settings = &ai_settings;
+    Colliders colliders;
+    Looks looks;
+    CCharacterMovement moves, her_moves;
+    Told her_life;
+    moves.entity = &entity;
+    hers.ways[size_t(Way::kLife)] = &her_life;
+    entity.ways[size_t(Way::kModelUpdater)] = &looks;
+    std::unique_ptr<Told> part;
+    for (std::string line; std::getline(std::cin, line);) {
+        Words words{std::istringstream(line)};
+        const std::string what = words.text();
+        if (what == "new") {
+            part = std::make_unique<Told>();
+            part->entity = &entity, part->settings = &settings;
+            entity.drift_factor = 1, moves.speed = {0, 0, 0};
+            std::fill_n(looks.mix(0), 4, 0.0f), std::fill_n(looks.mix(1), 4, 0.0f);
+        } else if (what == "names") {            // its six actions
+            for (StringId* const each : {&part->m_hurt_action, &part->m_death_action, &part->m_hurt_back_action, &part->m_death_back_action, &part->m_death_air_action, &part->m_death_air_back_action})
+                *each = StringId(words.text().c_str());
+        } else if (what == "settings") {
+            using C = CCharClassEnemyLifeComponent;
+            for (float C::*const which : {&C::m_power_beam, &C::m_wave_beam, &C::m_spazer_beam, &C::m_plasma_beam, &C::m_ice_beam, &C::m_charge_beam, &C::m_weapon_boost, &C::m_missile,
+                                          &C::m_super_missile, &C::m_bomb, &C::m_screw_attack, &C::m_spin_attack, &C::m_flash_for, &C::m_least_between_sounds, &C::m_most_between_sounds})
+                settings.*which = words.real();
+            const uint32_t how = words.next();
+            settings.m_dies_of_power_bombs = how & 1, settings.m_immune_effect = how & 2;
+        } else if (what == "around") {           // what there is of it and of her, how it stands, the tags and actions
+            const uint32_t how = words.next();
+            entity.ways[size_t(Way::kCollision)] = how & 1 ? &colliders : nullptr;
+            entity.ways[size_t(Way::kMovement)] = how & 2 ? &moves : nullptr;
+            entity.ways[size_t(Way::kAnimation)] = &animation;
+            moves.in_air = how & 4, moves.speed = {1, 2, 3};
+            game_entities().m_player = EntityHandle(how & 8 ? &hers : nullptr);
+            her_life.m_state = how & 16 ? CLifeComponent::State::kDead : CLifeComponent::State::kAlive;
+            entity.parts.clear();
+            if (how & 32) entity.parts.append(&effects);
+            if (how & 64) entity.parts.append(&ai);
+            entity.drift_factor = 1;
+            const float x = words.real();
+            entity.place.put_at({x, 0, 0});
+            entity.place.take_angles({0, words.real(), 0});
+            write_setting(ai_settings.kept, "sLife", words.text().c_str());
+            for (auto* const all : {&tags, &actions}) {
+                all->clear();
+                for (std::string each = words.text(); each != "."; each = words.text()) {
+                    for (char& letter : each) if (letter == '~') letter = ' ';
+                    all->insert(each);
+                }
+            }
+            for (ActionCall::Span* const each : {&hurt_tweak, &death_tweak}) {
+                each->arguments = std::make_unique<NamedValues>();
+                if (const std::string action = words.text(); !action.empty()) each->arguments->set(name_hash("Action"), action.c_str());
+            }
+            if (const int32_t frame = int32_t(words.next())) death_tweak.arguments->set(name_hash("Frame"), frame);
+        } else if (what == "poke") {
+            CEnemyLifeComponent& p = *part;
+            p.m_most = words.real(), p.m_life = words.real(), p.m44 = words.real(), p.m_cannot_be_hurt = words.next(), p.m_state = CLifeComponent::State(words.next());
+            p.m_since_sound = words.real(), p.m_next_sound = words.real(), p.m_flash_left = words.real();
+        } else if (what == "hit") {
+            crt::seed_random(words.next());
+            const uint32_t how = words.next();
+            Hit hit;
+            hit.m_damage = words.real(), hit.m_kinds = words.next();
+            const float x = words.real();
+            (how & 1 ? hers : other).place.put_at({x, 0, 0});
+            hit.m_by = how & 1 ? &hers : how & 2 ? &other : nullptr;
+            hit.m_without_action = how & 4, hit.m_without_reaction = how & 8;
+            hit.m_action = StringId(words.text().c_str());
+            hit.m_contact.m_says = words.next();
+            hit.m_contact.m_at = {words.real(), 5, 6}, hit.m_contact.m_toward = {words.real(), 7, 8};
+            const HitResult result = part->hit(hit);
+            std::printf("answers %d %x %x %x\n", int(result), bits(hit.m_damage), bits(hit.m6C), bits(hit.m70));
+        } else if (what == "step") {
+            part->step(words.real());
+        } else if (what == "renew") {
+            part->renew();
+        } else if (what == "begins") {
+            part->pre_begin_play();
+        } else if (what == "colors") {           // of both materials
+            for (int i = 0; i < 2; ++i)
+                for (int j = 0; j < 4; ++j) looks.mix(i)[j] = words.real();
+        } else if (what == "random") {           // the first number after that seed
+            crt::seed_random(words.next());
+            std::printf("%x\n.\n", uint32_t(crt::random()));
+            std::fflush(stdout);
+            continue;
+        }
+        const CEnemyLifeComponent& p = *part;
+        std::printf("part %x %x %x %d %x %x %x %d %d %x %x %x\n", bits(p.m_most), bits(p.m_life), bits(p.m44), int(p.m_state), bits(p.m_alive_for), bits(p.m_dead_for), p.m_died_of, p.m_died_specially,
+                    p.m_died_charging, bits(p.m_since_sound), bits(p.m_next_sound), bits(p.m_flash_left));
+        std::printf("hit at %x %x %x toward %x %x %x, drift %x speed %x\n", bits(p.m_hit_at.x), bits(p.m_hit_at.y), bits(p.m_hit_at.z), bits(p.m_hit_toward.x), bits(p.m_hit_toward.y),
+                    bits(p.m_hit_toward.z), bits(entity.drift_factor), bits(moves.speed.y));
+        std::printf("colors");
+        for (int i = 0; i < 2; ++i)
+            for (int j = 0; j < 4; ++j) std::printf(" %x", bits(looks.mix(i)[j]));
+        std::puts("\n.");
+        std::fflush(stdout);
+    }
+    std::_Exit(0);                               // the parts lie on the stack
+}

@@ -23,8 +23,17 @@ bool plays_action(const CEntity& entity, const char* name) {
     });
 }
 
-void start_action(const CEntity& entity, const char* name, uint32_t flags) {
-    if (CAnimationComponent* const its = animation_of(entity)) its->play(StringId(name), -1.0f, flags);
+bool start_action(const CEntity& entity, const char* name, uint32_t flags, int32_t frame) {
+    CAnimationComponent* const its = animation_of(entity);
+    return its && its->play(StringId(name), -1.0f, flags, frame);
+}
+
+bool has_action(const CEntity& entity, const char* name) {
+    const CAnimationComponent* const its = animation_of(entity);
+    if (!its || !its->m_actions) return false;
+    for (const auto* set = its->m_actions->sets.first(); set; set = set->next)
+        if (set->value->find(StringId(name), its->m_place)) return true;
+    return false;
 }
 
 void start_action_at_end(const CEntity& entity, const char* name) {

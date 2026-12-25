@@ -31,17 +31,7 @@ void CCharClassItemLifeComponent::declare(Declare<CCharClassItemLifeComponent>& 
     d.property<&C::m_spin_attack>("m_fSpinAttackFactor", 1.0f);
 }
 
-float CCharClassItemLifeComponent::factor(uint32_t kinds) const {
-    const struct { uint32_t kind; float factor; } rows[] = {   // in the order in which it multiplies
-        {kPowerBeam, m_power_beam}, {kWaveBeam, m_wave_beam}, {kSpazerBeam, m_spazer_beam}, {kPlasmaBeam, m_plasma_beam},
-        {kIceBeam, m_ice_beam}, {kChargeBeam, m_charge_beam}, {kWeaponBoost, m_weapon_boost}, {kMissile, m_missile},
-        {kSuperMissile, m_super_missile}, {kBomb, m_bomb}, {kScrewAttack, m_screw_attack}, {kSpinAttack, m_spin_attack},
-    };
-    float all = 1.0f;
-    for (const auto& row : rows)
-        if (kinds & row.kind) all = row.kind == kPowerBeam ? row.factor : canonical(row.factor * all);
-    return all;
-}
+float CCharClassItemLifeComponent::factor(uint32_t kinds) const { return weapon_factor(*this, kinds); }
 
 // @ 0x00334DC8
 void CItemLifeComponent::declare(Declare<CItemLifeComponent>& d) {

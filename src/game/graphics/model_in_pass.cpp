@@ -132,13 +132,16 @@ bool DrawnModel::moves() const { return (m_motion && m_motion->m_player) || (mod
 
 bool DrawnModel::set_mix_color(const StringId& material, uint32_t which, const float (&color)[4]) {
     const int32_t found = model() ? model()->find_material(material) : -1;
-    if (found < 0) return false;
+    if (found >= 0) set_mix_color(uint32_t(found), which, color);
+    return found >= 0;
+}
+
+void DrawnModel::set_mix_color(uint32_t material, uint32_t which, const float (&color)[4]) {
     float held[4];
     std::transform(color, color + 4, held, unit);
-    model()->set_mix_color(uint32_t(found), which, held);
+    model()->set_mix_color(material, which, held);
     for (uint32_t i = 0; i < m_change_count; ++i)   // what takes the place of one that is over isn't looked at, as in the original
-        if (m_changes[i].m_material == uint32_t(found) && m_changes[i].m_which == which) std::swap(m_changes[i], m_changes[--m_change_count]);
-    return true;
+        if (m_changes[i].m_material == material && m_changes[i].m_which == which) std::swap(m_changes[i], m_changes[--m_change_count]);
 }
 
 // FIX (A): nothing for a fourth color, which the original would begin with the object's own first words.

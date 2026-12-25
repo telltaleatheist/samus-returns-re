@@ -8,6 +8,7 @@
 #include "game/data/file_reader.h"
 #include "game/reflection/class_table.h"
 #include "game/reflection/declare.h"
+#include "game/world/enemy_life.h"
 #include "game/world/item_life.h"
 #include "game/world/movement.h"
 
@@ -28,6 +29,7 @@ constexpr Known kKnown[] = {
     {"CBabyHatchlingCreationComponent", kPlain},
     {"CBillboardCollisionComponent", &CCharClassCollisionComponent::s_class},
     {"CBillboardLifeComponent", kPlain},
+    {"CBossLifeComponent", &CCharClassEnemyLifeComponent::s_class},
     {"CCallbacksComponent", kPlain},
     {"CColliderTriggerComponent", kPlain},
     {"CDamageComponent", kPlain},
@@ -45,6 +47,7 @@ constexpr Known kKnown[] = {
     {"CInputComponent", kPlain},
     {"CInterpolationComponent", kPlain},
     {"CInventoryComponent", kPlain},
+    {"CLarvaMetroidLifeComponent", &CCharClassEnemyLifeComponent::s_class},
     {"CMorphBallMovement", &CCharClassMovementComponent::s_class},
     {"CMultiModelUpdaterComponent", &CCharClassModelUpdaterComponent::s_class},
     {"CPhaseDisplacementComponent", kPlain},
@@ -167,6 +170,21 @@ void UnportedPart::read_settings(data::FileReader& from) {
     if (!ahead.good()) return from.spoil();
     const data::Bytes all = from.bytes(ahead.at() - from.at());
     kept.assign(all.begin(), all.end());
+}
+
+std::string UnportedPart::text_setting(const char* name) const {
+    data::FileReader from(data::Bytes(kept.data(), kept.size()));
+    const auto count = from.take<int32_t>();
+    for (int32_t i = 0; i < count && from.good(); ++i) {
+        const bool found = std::strcmp(from.text(), name) == 0;
+        switch (setting_letter(from.text())) {
+            case 'f': case 'i': from.skip(4); break;
+            case 'b': from.skip(1); break;
+            case 'v': from.skip(12); break;
+            case 's': if (const char* const text = from.text(); found && from.good()) return text;
+        }
+    }
+    return "";
 }
 
 constinit CClass CCharClassModelUpdaterComponent::s_class =

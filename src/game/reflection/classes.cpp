@@ -39,6 +39,7 @@
 #include "game/world/samus_movement.h"
 #include "game/world/scenario.h"
 #include "game/world/door_life.h"
+#include "game/world/enemy_life.h"
 #include "game/world/item_life.h"
 #include "game/world/life_component.h"
 #include "game/world/spawn_point.h"
@@ -126,6 +127,7 @@ std::span<CClass* const> all_classes() {
         &game::CTunableWaveBeam::s_class,
         &game::CCollisionComponent::s_class,
         &game::CInputComponent::s_class,
+        &game::CCharClassEnemyLifeComponent::s_class,
         &game::CCharClassItemLifeComponent::s_class,
         &game::CDoorLifeComponent::s_class,
         &game::CTunableDoorLifeComponent::s_class,
@@ -171,6 +173,7 @@ std::span<CClass* const> all_classes() {
         &game::CCallbacksComponent::s_class,
         &game::CInventoryComponent::s_class,
         &game::CCharacterLifeComponent::s_class,
+        &game::CEnemyLifeComponent::s_class,
         &game::CTunableEnemyLifeComponent::s_class,
         &game::CLifeComponent::s_class,
         &game::CTunablePlayerLifeComponent::s_class,

@@ -4662,8 +4662,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00203D58	44				world	weak	related code 0.75, strength 1.5: callers			
 00203D84	384	12			unknown	none	no evidence			
 00203F04	8				samus	weak	related code 1.00, strength 1.8: callers, neighbors	src/game/world/movement.cpp	movements movements_real	00203F0C
-00203F0C	88	4			unknown	none	no evidence			
-00203F64	104				unknown	none	no evidence			
+00203F0C	88	4			unknown	none	no evidence	src/game/world/enemy_life.cpp CEnemyLifeComponent::died	enemy_life	
+00203F64	104				unknown	none	no evidence	src/game/world/action_tags.cpp has_action	samus_in_play	
 00203FCC	340				samus	weak	related code 0.62, strength 1.5: callers	src/game/world/collision_component.cpp	movements movements_real level_real	
 00204120	128	12			unknown	none	no evidence			
 002041A0	884	4			unknown	none	no evidence			
@@ -10599,27 +10599,27 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003630F0	100	8		669	world	high	class 0078EB88: constructor			
 00363154	116	4		669	world	high	class 0078EB88: vtable			
 003631C8	104	4		669	world	high	class 0078EB88: vtable			
-00363230	788	40		915	enemies	high	file 915: reads its variable 0079B0B8			
-00363544	64		create	915	enemies	high	class 0079AFC0: create			
-00363584	60			915	enemies	high	class 0079AFC0: vtable			
+00363230	788	40		915	enemies	high	file 915: reads its variable 0079B0B8	src/game/world/enemy_life.cpp CEnemyLifeComponent::flash	enemy_life	
+00363544	64		create	915	enemies	high	class 0079AFC0: create	src/game/world/enemy_life.cpp CEnemyLifeComponent::s_class	registrations	
+00363584	60			915	enemies	high	class 0079AFC0: vtable	src/game/world/enemy_life.cpp CEnemyLifeComponent::pre_begin_play	enemy_life	
 003635C0	4			915	enemies	high	class 0079AFC0: vtable			003635C4
-003635C4	224	12		915	enemies	high	file 915: reads its variable 0079B0A8			
+003635C4	224	12		915	enemies	high	file 915: reads its variable 0079B0A8	src/game/world/enemy_life.cpp CEnemyLifeComponent::end_flash	enemy_life	
 003636A4	680	12		915	enemies	high	class 0079AFC0: vtable			
-0036394C	160	16		915	enemies	high	class 0079AFC0: vtable			
-003639EC	280	148	fields	915	enemies	high	class 0079AFC0: fields			
+0036394C	160	16		915	enemies	high	class 0079AFC0: vtable	src/game/world/enemy_life.cpp CEnemyLifeComponent::renew	enemy_life	
+003639EC	280	148	fields	915	enemies	high	class 0079AFC0: fields	src/game/world/enemy_life.cpp CEnemyLifeComponent::declare	registrations	
 00363B04	328	8		915	enemies	high	file 915: between 003639EC and 00363C4C			
 00363C4C	8		create	915	enemies	high	class 0079B01C: create			
 00363C54	712	104	fields	915	enemies	high	class 0079B01C: fields	src/game/tunables/enemy_tunables.cpp CTunableEnemyLifeComponent::declare	registrations	
 00363F1C	16			915	enemies	high	class 0079B01C: vtable			
 00363F2C	4			915	enemies	high	class 0079B01C: vtable			
-00363F30	1888	84		915	enemies	high	file 915: reads its variable 0079AFE0			
-00364690	108	4		915	enemies	high	class 0079AFC0: vtable			
-003646FC	508	24		915	enemies	high	file 915: between 00364690 and 003648F8			
-003648F8	3248	128		915	enemies	high	file 915: reads its variable 0075E5C0			
-003655A8	48	4		915	enemies	high	file 915: between 003648F8 and 003655D8			
-003655D8	24			915	enemies	high	class 0079AFC0: vtable			
+00363F30	1888	84		915	enemies	high	file 915: reads its variable 0079AFE0	src/game/world/enemy_life.cpp CEnemyLifeComponent::died	enemy_life	
+00364690	108	4		915	enemies	high	class 0079AFC0: vtable	src/game/world/enemy_life.cpp CEnemyLifeComponent::step	enemy_life	
+003646FC	508	24		915	enemies	high	file 915: between 00364690 and 003648F8	src/game/world/enemy_life.cpp CEnemyLifeComponent::react	enemy_life	
+003648F8	3248	128		915	enemies	high	file 915: reads its variable 0075E5C0	src/game/world/enemy_life.cpp CEnemyLifeComponent::hit	enemy_life	
+003655A8	48	4		915	enemies	high	file 915: between 003648F8 and 003655D8	src/game/world/enemy_life.cpp CEnemyLifeComponent::hit	enemy_life	
+003655D8	24			915	enemies	high	class 0079AFC0: vtable	src/game/world/enemy_life.h CEnemyLifeComponent::own	enemy_life	
 003655F0	68	4		915	enemies	high	file 915: between 003655D8 and 00365634			
-00365634	136	16		915	enemies	high	class 0079AFC0: constructor			
+00365634	136	16		915	enemies	high	class 0079AFC0: constructor	src/game/world/enemy_life.h CEnemyLifeComponent::CEnemyLifeComponent	enemy_life	
 003656BC	168	4		915	enemies	high	class 0079AFC0: vtable			
 00365764	156	4		915	enemies	high	class 0079AFC0: vtable			
 00365800	24			782	samus	high	class 007935A0: vtable			
@@ -11998,7 +11998,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003B677C	156	8		832	enemies	high	class 00798560: vtable			
 003B6818	4			915	enemies	high	class 0079AFC0: vtable			003B681C
 003B681C	4			914	enemies	high	class 0079AF34: vtable			
-003B6820	40	4		914	enemies	high	file 914: between 003B681C and 003B6854			
+003B6820	40	4		914	enemies	high	file 914: between 003B681C and 003B6854	src/game/world/enemy_life.cpp CEnemyLifeComponent::hit	enemy_life	
 003B6848	12			914	enemies	high	file 914: between 003B681C and 003B6854	src/game/world/life_component.cpp CCharacterLifeComponent::lets_through	life shots_hurt	
 003B6854	132	56	fields	914	enemies	high	class 0079AF34: fields	src/game/world/life_component.cpp CCharacterLifeComponent::declare	registrations	
 003B68D8	112				enemies	likely	related code 1.00, strength 4.0: neighbors, callers, callees			
@@ -13389,8 +13389,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00411068	108	8	create	831	collision	high	class 007984E0: create	src/game/world/actor_class_parts.h CCharClassCollisionComponent	actor_files, actor_files_real	
 004110D4	92	56	fields	831	collision	high	class 007984E0: fields	src/game/world/actor_class_parts.cpp CCharClassCollisionComponent::declare	registrations	
 00411130	36	4		831	collision	high	class 007984E0: vtable			
-00411154	172	16	create	709	enemies	high	class 00790A28: create			
-00411200	1192	580	fields	709	enemies	high	class 00790A28: fields			
+00411154	172	16	create	709	enemies	high	class 00790A28: create	src/game/world/enemy_life.cpp CCharClassEnemyLifeComponent::s_class	registrations	
+00411200	1192	580	fields	709	enemies	high	class 00790A28: fields	src/game/world/enemy_life.cpp CCharClassEnemyLifeComponent::declare	registrations	
 004116A8	16			709	enemies	high	class 00790A28: vtable			
 004116B8	76	4	create	148	enemies	high	class 0077BCF8: create			
 00411704	4		fields	148	enemies	high	class 0077BCF8: fields			
@@ -18350,7 +18350,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A4C54	136				unknown	none	no evidence			
 005A4CDC	136				unknown	none	no evidence			
 005A4D64	136				unknown	none	no evidence			
-005A4DEC	108				enemies	weak	related code 0.67, strength 2.0: callers, neighbors			
+005A4DEC	108				enemies	weak	related code 0.67, strength 2.0: callers, neighbors	src/game/world/enemy_life.cpp CEnemyLifeComponent::take_from_ai	samus_in_play	
 005A4E58	12	4	returns constant	863	engine	high	class 007994B0: vtable	src/game/reflection/class.cpp CTypedObject::get_class	get_class_005A4E58	
 005A4E64	44	4		703	samus	high	class 0079064C: vtable			
 005A4E90	16	4		703	samus	high	class 0079064C: vtable			
@@ -19156,7 +19156,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BABA4	16			364	enemies	high	class 00783484: vtable			
 005BABB4	8			364	enemies	high	class 00783484: vtable			
 005BABBC	12	4	returns constant	364	enemies	high	class 007835AC: vtable			
-005BABC8	44	8		364	enemies	high	file 364: reads its variable 007834A4			
+005BABC8	44	8		364	enemies	high	file 364: reads its variable 007834A4	src/game/world/enemy_life.cpp CEnemyLifeComponent::take_from_ai	enemy_life	
 005BABF4	24			364	enemies	high	file 364: between 005BABC8 and 005BAC0C			
 005BAC0C	12	4	returns constant	364	enemies	high	class 00783484: vtable			
 005BAC18	4			364	enemies	high	class 00783484: vtable			
@@ -19555,7 +19555,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C4CBC	12	4	returns constant	353	enemies	high	class 00782E34: vtable			
 005C4CC8	12	4	returns constant	649	graphics-engine	high	class 0078DD10: vtable			
 005C4CD4	12	4	returns constant	831	collision	high	class 007984E0: vtable			
-005C4CE0	152	4			enemies	weak	related code 0.71, strength 2.5: callers, neighbors			
+005C4CE0	152	4			enemies	weak	related code 0.71, strength 2.5: callers, neighbors	src/game/world/enemy_life.cpp CCharClassEnemyLifeComponent::factor	enemy_life	
 005C4D78	12	4	returns constant	709	enemies	high	class 00790A28: vtable			
 005C4D84	12	4	returns constant	148	enemies	high	class 0077BCF8: vtable			
 005C4D90	12	4	returns constant	395	bosses	high	class 007847C4: vtable			
@@ -20201,7 +20201,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E0CB8	88	4			graphics-engine	weak	related code 0.77, strength 0.9: callers			
 005E0D10	136				bosses	weak	related code 0.90, strength 1.5: callers			
 005E0D98	152	4			unknown	none	no evidence			
-005E0E30	96	4			unknown	none	no evidence			
+005E0E30	96	4			unknown	none	no evidence	src/game/world/enemy_life.cpp CEnemyLifeComponent::show_flash	samus_in_play	
 005E0E90	52				graphics-engine	weak	related code 1.00, strength 1.8: callers, neighbors			
 005E0EC4	136	8			unknown	none	no evidence			
 005E0F4C	180	8			unknown	none	no evidence	src/game/graphics/camera_animation.cpp KeptCameraAnimation::at	camera_files camera_files_real	
@@ -20285,7 +20285,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E39AC	16				unknown	none	no evidence			005E39BC
 005E39BC	136				engine	weak	related code 0.91, strength 1.7: callers			
 005E3A44	16				unknown	none	no evidence			005E3A54
-005E3A54	132				engine	weak	related code 0.83, strength 1.5: callers			
+005E3A54	132				engine	weak	related code 0.83, strength 1.5: callers	src/game/world/enemy_life.cpp CEnemyLifeComponent::take_from_ai	samus_in_play	
 005E3AD8	16				unknown	none	no evidence			005E3AE8
 005E3AE8	136				engine	weak	related code 0.91, strength 1.7: callers			
 005E3B70	32				samus	weak	related code 1.00, strength 1.0: callees			

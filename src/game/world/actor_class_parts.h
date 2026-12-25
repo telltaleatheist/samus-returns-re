@@ -1,6 +1,7 @@
 // The parts of an actor file that have settings or lists of their own. docs/actor-files.md.
 #pragma once
 #include <memory>
+#include <string>
 #include <vector>
 
 #include "game/world/actor_class.h"
@@ -76,6 +77,8 @@ class UnportedPart : public CCharClassComponent {
  public:
     explicit UnportedPart(const char* layout) : layout_(layout) {}
     void read_settings(data::FileReader& from) override;
+
+    std::string text_setting(const char* name) const;   // the text of the setting of that name, as the file has it; empty for none
 
     std::vector<uint8_t> kept;   // ours alone: those bytes
 

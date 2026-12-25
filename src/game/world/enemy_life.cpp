@@ -1,0 +1,226 @@
+#include "game/world/enemy_life.h"
+
+#include <string>
+#include <variant>
+
+#include "crt/arm_float.h"
+#include "crt/random.h"
+#include "game/base/named_values.h"
+#include "game/combat/damage_source.h"
+#include "game/engine/game_steps.h"
+#include "game/graphics/model_in_pass.h"
+#include "game/graphics/model_object.h"
+#include "game/reflection/declare.h"
+#include "game/tunables/enemy_tunables.h"
+#include "game/world/action_tags.h"
+#include "game/world/actor_class_parts.h"
+#include "game/world/entity.h"
+#include "game/world/entity_lists.h"
+#include "game/world/item_life.h"
+#include "game/world/movement.h"
+
+namespace msr::game {
+
+using crt::canonical;
+
+constinit CClass CCharClassEnemyLifeComponent::s_class = a_class<CCharClassEnemyLifeComponent, CCharClassComponent>("CCharClassEnemyLifeComponent");
+constinit CClass CEnemyLifeComponent::s_class = a_class<CEnemyLifeComponent, CCharacterLifeComponent>("CEnemyLifeComponent");
+
+// @ 0x00411200
+void CCharClassEnemyLifeComponent::declare(Declare<CCharClassEnemyLifeComponent>& d) {
+    using C = CCharClassEnemyLifeComponent;
+    d.property<&C::m_power_beam>("m_fPowerBeamFactor", 1.0f);
+    d.property<&C::m_wave_beam>("m_fWaveBeamFactor", 1.0f);
+    d.property<&C::m_spazer_beam>("m_fSpazerBeamFactor", 1.0f);
+    d.property<&C::m_plasma_beam>("m_fPlasmaBeamFactor", 1.0f);
+    d.property<&C::m_ice_beam>("m_fIceBeamFactor", 1.0f);
+    d.property<&C::m_charge_beam>("m_fChargeBeamFactor", 1.0f);
+    d.property<&C::m_weapon_boost>("m_fWeaponBoostFactor", 1.0f);
+    d.property<&C::m_missile>("m_fMissileFactor", 1.0f);
+    d.property<&C::m_super_missile>("m_fSuperMissileFactor", 1.0f);
+    d.property<&C::m_bomb>("m_fBombFactor", 1.0f);
+    d.property<&C::m_screw_attack>("m_fScrewAttackFactor", 1.0f);
+    d.property<&C::m_spin_attack>("m_fSpinAttackFactor", 1.0f);
+    d.property<&C::m_dies_of_power_bombs>("m_bShouldDieWithPowerBomb", true);
+    d.property<&C::m_flash_for>("m_fDamageFXTime", 0.15f);
+    d.property<&C::m_least_between_sounds>("m_fMinTimeBetweenDamageSoundCallback", 0.1f);
+    d.property<&C::m_most_between_sounds>("m_fMaxTimeBetweenDamageSoundCallback", 0.2f);
+    d.property<&C::m_immune_effect>("m_bUseImmuneFX", true);
+    d.property<&C::m_never_turns>("m_bIgnoreRotateToInstigator", false);
+}
+
+float CCharClassEnemyLifeComponent::factor(uint32_t kinds) const { return weapon_factor(*this, kinds); }
+
+void CEnemyLifeComponent::declare(Declare<CEnemyLifeComponent>& d) {
+    using C = CEnemyLifeComponent;
+    d.field<&C::m_hurt_back_action>("m_sImpactBackAnim", "");
+    d.field<&C::m_death_back_action>("m_sDeadBackAnim", "");
+    d.field<&C::m_death_air_action>("m_sDeadAirAnim", "");
+    d.field<&C::m_death_air_back_action>("m_sDeadAirBackAnim", "");
+}
+
+const CCharClassEnemyLifeComponent* CEnemyLifeComponent::own() const { return dynamic_cast<const CCharClassEnemyLifeComponent*>(settings); }
+
+// Its AI part has the name of a tunable number: 0 for a name that there isn't, and for none.
+void CEnemyLifeComponent::take_from_ai() {
+    static const StringId kAi("AI");
+    const CComponent* const ai = entity->part(kAi);
+    const auto* const its = ai ? dynamic_cast<const UnportedPart*>(ai->settings) : nullptr;
+    if (!its) return;
+    CTunableCharClassAIComponent& lives = CTunableCharClassAIComponent::s_tunable;
+    const std::string name = its->text_setting("sLife");
+    const Field* const named = name.empty() ? nullptr : lives.get_class()->field(StringId(name.c_str()));
+    const Value value = named ? named->get(lives) : Value(0.0f);
+    const float* const life = std::get_if<float>(&value);
+    m_most = m_life = life ? *life : 0.0f;
+    m_state = State::kAlive;
+}
+
+void CEnemyLifeComponent::pre_begin_play() {
+    CCharacterLifeComponent::pre_begin_play();
+    take_from_ai();
+}
+
+// Left out: what its AI keeps of the damage so far.
+void CEnemyLifeComponent::renew() {
+    CCharacterLifeComponent::renew();
+    take_from_ai();
+    m_died_of = 0;
+    m_died_specially = m_died_charging = false;
+    m_since_sound = -1.0f;
+    m_next_sound = 0;
+    end_flash();
+}
+
+void CEnemyLifeComponent::step(float delta) {
+    CCharacterLifeComponent::step(delta);
+    if (m_since_sound >= 0) m_since_sound = canonical(m_since_sound + delta);
+    if (!(m_flash_left > 0)) return;
+    m_flash_left = canonical(m_flash_left - delta);
+    if (m_flash_left <= 0) end_flash();
+}
+
+bool CEnemyLifeComponent::is_behind(float x) const {
+    const float own = entity->place.place().x;
+    return entity->place.angles().y > 0 ? x < own : own < x;
+}
+
+// Left out, as those parts aren't ported: what its AI, its shield, its ice and who holds it answer, that one with a target part is hurt by the player alone, that a boss
+// (CBossAIComponent) doesn't die of a charged shot in its charge, that it turns toward who hit it (0x363B04), the sound and the spark of a hit that does nothing, and what scripts are told (0x2C19B8, "LaunchDamageSound").
+HitResult CEnemyLifeComponent::hit(Hit& hit) {
+    if (m_cannot_be_hurt || action_has(*entity, "Ignore Impact")) return HitResult::kNothing;
+    const CEntity* const player = game_entities().m_player.get();
+    const CLifeComponent* const hers = player ? life_of(*player) : nullptr;
+    if (hers && hers->is_dead()) return HitResult::kNothing;
+
+    const CCharClassEnemyLifeComponent* const its = own();
+    if (its) hit.m_damage = canonical(hit.m_damage * its->factor(hit.m_kinds));
+    if (its && its->m_dies_of_power_bombs && hit.m_kinds & kPowerBomb) {
+        hit.m_damage = m_life;
+        hit.m6C = hit.m70 = 1.0f;
+    } else if (hit.m_kinds & kChargeBeam && !(hit.m_kinds & kIceBeam) && action_has(*entity, "Crazy")) {
+        hit.m_damage = m_life;
+    }
+    if (hit.m_contact.m_says & Contact::kAt) m_hit_at = hit.m_contact.m_at;
+    if (hit.m_contact.m_says & Contact::kToward) m_hit_toward = hit.m_contact.m_toward;
+    if (is_dead() || action_has(*entity, "Invulnerability")) return HitResult::kNothing;
+
+    bool reacts = !hit.m_without_reaction && m44 <= 0 && entity->way(Way::kAnimation) && !action_has(*entity, "Ignore Reaction");
+    if (hit.m_by && is_behind(hit.m_by->place.place().x) && has_action(*entity, "turn180")) reacts = false;
+
+    const HitResult result = lose_to(hit);
+    if (m_life <= 0) {
+        if (!action_has(*entity, "Ignore Death")) set_state(State::kDead, &hit);
+    } else if (reacts) {
+        react(hit);
+    }
+    if (result != HitResult::kHurt) return result;
+    flash();
+    if (its && (!(m_since_sound >= 0) || m_since_sound >= m_next_sound)) {
+        constexpr float kShare = 0x1.0002p-15f;      // 1 / 32767, at 0x00365590
+        m_since_sound = 0;
+        const float drawn = static_cast<float>(crt::random() & 0x7FFF);
+        const float between = canonical(its->m_most_between_sounds - its->m_least_between_sounds);
+        m_next_sound = canonical(its->m_least_between_sounds + canonical(between * canonical(drawn * kShare)));
+    }
+    return result;
+}
+
+// Hit from the front it plays nothing, though its file can name an action for that, m_hurt_action.
+void CEnemyLifeComponent::react(const Hit& hit) {
+    if (!hit.m_action.empty()) {
+        start_action(*entity, hit.m_action.c_str());
+    } else if (const ActionCall::Span* const tweak = action_tag(*entity, "Tweak Impact Animation")) {
+        StringId other;
+        if (tweak->arguments && names_action(*tweak->arguments, &other) && !other.empty()) start_action(*entity, other.c_str());
+    } else if (hit.m_by && !m_hurt_back_action.empty() && is_behind(hit.m_by->place.place().x)) {
+        start_action(*entity, m_hurt_back_action.c_str());
+    }
+}
+
+// Left out: that nobody aims at it any more (0x180B24), what its AI does then, and the effect and sound of one that a charged shot stops in its charge.
+void CEnemyLifeComponent::died(State before, const Hit* given) {
+    CCharacterLifeComponent::died(before, given);
+    const Hit none;
+    const Hit& hit = given ? *given : none;
+    if (hit.m_kinds) m_died_of = hit.m_kinds;
+    entity->drift_factor = CTunableEnemyLifeComponent::s_tunable.death_phase_displacement_factor_override;
+    if (entity->way(Way::kAnimation)) {
+        m_died_charging = action_has(*entity, "Crazy");
+        if (m_died_charging || hit.m_kinds & (kMelee | kWeaponBoost)) m_died_specially = true;
+        if (!hit.m_without_action) play_death(hit);
+    }
+    if (auto* const moves = dynamic_cast<CMovementComponent*>(entity->way(Way::kMovement))) moves->speed = {0, 0, 0};
+}
+
+// Left out: that a CSideEnemyMovement's has no other for each side.
+void CEnemyLifeComponent::play_death(const Hit& hit) {
+    static const uint32_t kFrame = name_hash("Frame");
+    if (const ActionCall::Span* const tweak = action_tag(*entity, "Tweak Death Action")) {
+        StringId other("p");                         // the original's own, which no file has
+        int32_t frame = 0;
+        if (!tweak->arguments) return;
+        names_action(*tweak->arguments, &other);
+        tweak->arguments->get(kFrame, &frame);
+        if (!other.empty()) start_action(*entity, other.c_str(), 0, frame);
+        return;
+    }
+    const bool from_behind = hit.m_contact.m_says & Contact::kAt && entity->place.angles().y != 0 && is_behind(hit.m_contact.m_at.x);
+    const auto plays = [this](const StringId& name) { return !name.empty() && start_action(*entity, name.c_str()); };
+    const auto* const moves = dynamic_cast<const CMovementComponent*>(entity->way(Way::kMovement));
+    if (moves && (moves->in_air || moves->is_flying())) {
+        if (from_behind && plays(m_death_air_back_action)) return;
+        if (plays(m_death_air_action)) return;
+    }
+    if (from_behind && plays(m_death_back_action)) return;
+    if (m_death_action.empty()) return;
+    const std::string sided = std::string(entity->place.angles().y < 0 ? "left" : "right") + m_death_action.c_str();
+    plays(has_action(*entity, sided.c_str()) ? StringId(sided.c_str()) : m_death_action);
+}
+
+// Left out: the spark and the effect of a hit, the ice's own flash (0x2F019C), and the effect that some have in place of the flash (0x26694C).
+void CEnemyLifeComponent::flash() {
+    static const StringId kEffects("FX");
+    const CCharClassEnemyLifeComponent* const its = own();
+    if (!its || !entity->part(kEffects) || its->m_immune_effect) return;
+    m_flash_left = its->m_flash_for;
+    if (m_flash_left > 0) show_flash(true);
+}
+
+void CEnemyLifeComponent::end_flash() {
+    m_flash_left = 0;
+    show_flash(false);
+}
+
+// By the fourth number of each material's first color, which stays as it is else.
+void CEnemyLifeComponent::show_flash(bool on) {
+    CComponent* const updater = entity->way(Way::kModelUpdater);
+    DrawnModel* const drawn = updater ? updater->drawn_model() : nullptr;
+    if (!drawn || !drawn->model()) return;
+    for (uint32_t i = 0; i < drawn->model()->m_materials.size(); ++i) {
+        const float* const now = drawn->model()->m_materials[i].m_mix[0];
+        drawn->set_mix_color(i, 0, {now[0], now[1], now[2], on ? 0.0f : 1.0f});
+    }
+}
+
+}  // namespace msr::game

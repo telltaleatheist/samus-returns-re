@@ -2,11 +2,27 @@
 #pragma once
 #include <cstdint>
 
+#include "crt/arm_float.h"
 #include "game/base/string_id.h"
+#include "game/combat/damage_source.h"
 #include "game/world/actor_class.h"
 #include "game/world/life_component.h"
 
 namespace msr::game {
+
+// What all the kinds of a hit together multiply its damage by, by settings that have a number for each weapon.
+template <class Settings>
+float weapon_factor(const Settings& its, uint32_t kinds) {
+    const struct { uint32_t kind; float factor; } rows[] = {   // in the order in which it multiplies
+        {kPowerBeam, its.m_power_beam}, {kWaveBeam, its.m_wave_beam}, {kSpazerBeam, its.m_spazer_beam}, {kPlasmaBeam, its.m_plasma_beam},
+        {kIceBeam, its.m_ice_beam}, {kChargeBeam, its.m_charge_beam}, {kWeaponBoost, its.m_weapon_boost}, {kMissile, its.m_missile},
+        {kSuperMissile, its.m_super_missile}, {kBomb, its.m_bomb}, {kScrewAttack, its.m_screw_attack}, {kSpinAttack, its.m_spin_attack},
+    };
+    float all = 1.0f;
+    for (const auto& row : rows)
+        if (kinds & row.kind) all = row.kind == kPowerBeam ? row.factor : crt::canonical(row.factor * all);
+    return all;
+}
 
 // What each weapon's damage is multiplied by. vtable 0x006DC354
 class CCharClassItemLifeComponent : public CCharClassComponent {

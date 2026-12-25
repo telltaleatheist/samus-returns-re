@@ -9,7 +9,9 @@ What can be hurt has a life part: creatures, Samus, doors, and things that some 
 | `CLifeComponent` | `CComponent` | `life_component.h` (0x79B0C8, vtable 0x6CDB08, 0xB4 bytes) |
 | `CCharacterLifeComponent` | `CLifeComponent` | `life_component.h` (0x79AF34, vtable 0x6D80C0, 0xC0 bytes): creatures and players |
 | `CItemLifeComponent` | `CLifeComponent` | `item_life.h` (0x790ED0, vtable 0x6D1F14, 0xC8 bytes): things |
-| `CEnemyLifeComponent`, and from it `CBossLifeComponent` and `CLarvaMetroidLifeComponent`; `CPlayerLifeComponent` | `CCharacterLifeComponent` | not ported |
+| `CEnemyLifeComponent` | `CCharacterLifeComponent` | `enemy_life.h` (0x79AFC0, vtable 0x6D347C, 0xF4 bytes): the creatures that fight Samus |
+| `CBossLifeComponent` and `CLarvaMetroidLifeComponent` | `CEnemyLifeComponent` | not ported |
+| `CPlayerLifeComponent` | `CCharacterLifeComponent` | not ported |
 | `CDoorLifeComponent` | `CItemLifeComponent` | `door_life.h`: [doors.md](doors.md) |
 | `CDoorShieldLifeComponent` and from that `CDoorSpazerBeamLifeComponent`, `CPowerUpLifeComponent` | `CItemLifeComponent` | not ported |
 | `CBillboardLifeComponent` | `CLifeComponent` | not ported |
@@ -34,11 +36,28 @@ A shot that touches an entity goes through these (`shots.cpp`, `hit_entity` and 
    again at the next it hits.
 5. The part is told of the hit (its vtable +0x8C) with a `Hit`: damage, who shot, where, and the kinds of weapon (`damage_source.h`). It may change the place, which the shot takes back.
 
-What comes back: 0 nothing, 1 hurt, 2 no harm, 7 it can't be hurt now, 12 the shot flies on; of a door 8, it opens, and 9, it would later. The enemies' part has more.
+What comes back: 0 nothing, 1 hurt, 2 no harm, 7 it can't be hurt now, 12 the shot flies on; of a door 8, it opens, and 9, it would later.
 
 **A thing** (0x334FFC) loses no life. The factors of its settings for each kind of weapon are multiplied into the damage. When one of the kinds is among those that open it (`AddDamageSource`), a rule that was given to it decides whether it goes. Nothing ported gives it one.
 
+## The enemies
+
+**How much life** an enemy has isn't in its life part. Its AI's settings have a name, `sLife`, for example `fLifeHornoad`; the tunable numbers of the group "Life" (`CTunableCharClassAIComponent`) have the life by that name, 0 for one that isn't there (0x5BABC8). It is taken as the enemy is made ready to play and each time it comes out of the store (0x363584, 0x36394C). Our AI isn't ported; the name is read from its settings as the file has them.
+
+**A hit** (0x3648F8):
+
+1. Nothing happens to one that can't be hurt, whose action has the tag "Ignore Impact", or when Samus is dead.
+2. The factors of its settings for all the kinds of the hit are multiplied into the damage (0x5C4CE0). A power bomb takes all its life, unless `bShouldDieWithPowerBomb` is off. So does a charged shot, unless it is of the Ice Beam, while its action has the tag "Crazy": the charge of the hornoad and its like.
+3. The dead, and those with the tag "Invulnerability", lose nothing.
+4. It loses the damage (0x2C1EE0). At none left it dies at once, unless its action has the tag "Ignore Death". Else it may play an action (0x3646FC): the hit's own, the one that the tag "Tweak Impact Animation" names, or, hit from behind, `m_sImpactBackAnim`. **Hit from the front it plays nothing**; `m_sImpactAnim` isn't asked for here. None is played with the tag "Ignore Reaction", or from behind by one that has an action "turn180".
+5. When it was hurt its model flashes for `fDamageFXTime`, 0.15 seconds (0x363230): the fourth number of each material's first mix color goes to 0, and then to 1 (0x3635C4). Only one with an effects part and with `bUseImmuneFX` off flashes. The number for the next cry of pain is drawn from the game's random numbers, though the script that would cry isn't ported, so that later draws are the original's.
+
+**Its death** (0x363F30): the colliders leave the space, it stops, and it plays an action: the one that the tag "Tweak Death Action" names, from the frame that it says; or in the air `m_sDeadAirBackAnim` from behind, else `m_sDeadAirAnim`; or `m_sDeadBackAnim` from behind, else `m_sDeadAnim`, with "left" or "right" before the name if it has such an action. From then on Phase Drift slows it by a number of its own. In ours it then lies there: what takes it away is its AI's.
+
 ## What isn't ported
+
+- **Of the enemies:** their AI, which hears of every hit and takes the dead away; that a boss (`CBossAIComponent`) doesn't die of a charged shot in its charge; that one turns toward who hit it (0x363B04), which needs its movement; what its shield, its ice, its target part and who holds it answer; drops; the sparks, effects and sounds of a hit and of a death, and the effect that some have in place of the flash (0x26694C); what scripts hear ("LaunchDamageSound", 0x2C19B8); that nobody aims at the dead (0x180B24); that a `CSideEnemyMovement`'s death has no other action for each side.
+- Spawn points make nothing, so no level has an enemy of its own accord ([sub-areas.md](sub-areas.md)).
 
 - What scripts and spawn points hear of an end ("OnDead", 0x20F0F0; 0x38A35C), what a thing drops (0x2B6628) and the effect of its end (0x334ED8).
 - The Energy Shield (0x59F588, 0x5A4760), which gives back what was lost.
@@ -50,6 +69,10 @@ What comes back: 0 nothing, 1 hurt, 2 no harm, 7 it can't be hurt now, 12 the sh
 
 `life`: a character's part and a thing's, with fields drawn among the borders that the code compares with: each function above and each call and event, and after each all that the part keeps. Stood in for: the action's tags (0x1ED38C), the inventory's amounts (0x368CD8, 0x1C895C), who plays
 (0x1A5654), the colliders going in and out (0x35ECA0, 0x35EF70), where it was made (0x2C1148), a part's own calls (0x249A14), looking for a part by its name (0x1E9878), and an entity's end (0x1D71EC).
+
+`enemy_life`: an enemy's part, with settings, tags, actions, places and sides drawn: hits, deaths, steps, and its beginning, each with the colors of a model of two materials. Its head names what is stood in for and what is left out.
+
+`samus_in_play`: Samus shoots a hornoad where the first one's spawn point says, until it is dead.
 
 `shots_hurt`: shots of every beam, plain, charged and three at once, at four in a row with a character's part, a thing's or none, dead, about to go or not to be met. Compared: what each part is told, bit by bit, and what the shot keeps. Stood in for: the part's own answer to the hit, the look-up of the tunable
 number (0x5A4CDC), the classes (0x1EB828), the picture of the hit (0x547920). There is no gun. Not in it: grapple points, swarms, and "None" without a life part met twice, where the original reads through null.

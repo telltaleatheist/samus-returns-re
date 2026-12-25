@@ -50,7 +50,8 @@ struct DrawnModel : DrawnItem {                        // @ 0x00175580
     // Where the joint is at rest, from the middle of the model, by its scale but not turned. False without that joint. @ 0x005E0A50, 0x005E0BC0
     bool joint_at_rest(const StringId& name, Matrix& out);
     // One of a material's three colors, at once or in so many seconds. False without that material.
-    bool set_mix_color(const StringId& material, uint32_t which, const float (&color)[4]);   // @ 0x00586048, 0x005860A4
+    bool set_mix_color(const StringId& material, uint32_t which, const float (&color)[4]);   // @ 0x00586048
+    void set_mix_color(uint32_t material, uint32_t which, const float (&color)[4]);          // the same by its number. @ 0x005860A4
     // False too when nine others change. @ 0x00586214, 0x00586308
     bool change_mix_color(const StringId& material, uint32_t which, const float (&color)[4], float seconds);
     void take_file_colors();                           // @ 0x001F827C, of all its materials; none changes any more, nor by the file's animations

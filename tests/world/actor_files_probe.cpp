@@ -12,6 +12,7 @@
 #include "game/world/actor_class_parts.h"
 #include "game/world/actor_classes.h"
 #include "game/world/aim_component.h"
+#include "game/world/enemy_life.h"
 #include "game/world/item_life.h"
 #include "game/world/movement.h"
 
@@ -56,6 +57,13 @@ void show_part(const CCharClassComponent& part) {
         for (const float x : {p->m_power_beam, p->m_wave_beam, p->m_spazer_beam, p->m_plasma_beam, p->m_ice_beam, p->m_charge_beam, p->m_weapon_boost, p->m_missile, p->m_super_missile,
                               p->m_bomb, p->m_screw_attack, p->m_spin_attack})
             std::printf(" %08x", bits(x));
+    if (const auto* const p = dynamic_cast<const CCharClassEnemyLifeComponent*>(&part)) {
+        for (const float x : {p->m_power_beam, p->m_wave_beam, p->m_spazer_beam, p->m_plasma_beam, p->m_ice_beam, p->m_charge_beam, p->m_weapon_boost, p->m_missile, p->m_super_missile,
+                              p->m_bomb, p->m_screw_attack, p->m_spin_attack})
+            std::printf(" %08x", bits(x));
+        std::printf(" %d %08x %08x %08x %d %d", p->m_dies_of_power_bombs, bits(p->m_flash_for), bits(p->m_least_between_sounds), bits(p->m_most_between_sounds), p->m_immune_effect,
+                    p->m_never_turns);
+    }
     if (const auto* const p = dynamic_cast<const CCharClassCollisionComponent*>(&part)) {
         const Vector3& v = p->size_added_at_spawn_point;
         std::printf(" %s %d %d %08x %08x %08x", p->shapes.c_str(), p->m44, p->m45, bits(v.x), bits(v.y), bits(v.z));

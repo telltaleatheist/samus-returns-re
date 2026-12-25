@@ -4,6 +4,7 @@
 
 const msr::game::ActionCall::Span* msr::game::action_tag(const CEntity&, const char*) { return nullptr; }
 bool msr::game::plays_action(const CEntity&, const char*) { return false; }
-void msr::game::start_action(const CEntity&, const char*, uint32_t) {}
+bool msr::game::start_action(const CEntity&, const char*, uint32_t, int32_t) { return false; }
+bool msr::game::has_action(const CEntity&, const char*) { return false; }
 void msr::game::start_action_at_end(const CEntity&, const char*) {}
 bool msr::game::names_action(NamedValues&, StringId*) { return false; }

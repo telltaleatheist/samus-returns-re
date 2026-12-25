@@ -16,10 +16,13 @@ class CEntity;
 bool action_has(const CEntity& entity, const char* tag);
 // What the action says with that tag, or null.
 const ActionCall::Span* action_tag(const CEntity& entity, const char* tag);
+// Whether its file has one of that name, or one with the name of the place where it is before it. @ 0x00203F64
+bool has_action(const CEntity& entity, const char* name);
 // Whether one of just that name plays. @ 0x0019E888, but for asking whether it is over
 bool plays_action(const CEntity& entity, const char* name);
 // Starts the action of that name, with ActionFlag's flags; or puts it at its end at once (in 0x0032DDA8).
-void start_action(const CEntity& entity, const char* name, uint32_t flags = 0);
+// False when it may not start.
+bool start_action(const CEntity& entity, const char* name, uint32_t flags = 0, int32_t frame = 0);
 void start_action_at_end(const CEntity& entity, const char* name);
 // The other action that a tag names in its "Action". False, and `name` stays, without one. Inline at 0x0032A3B0, 0x002C5794 and more.
 bool names_action(NamedValues& arguments, StringId* name);

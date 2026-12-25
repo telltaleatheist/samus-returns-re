@@ -2,6 +2,7 @@
 #pragma once
 #include <cstdint>
 
+#include "game/base/string_id.h"
 #include "game/collision/contact.h"
 
 namespace msr::game {
@@ -13,13 +14,19 @@ struct Hit {                                         // @ 0x0020EE08, 0x00216A7C
     static constexpr uint32_t k3dsSize = 0x80;
     float m_damage = 0;                              // +0x04
     CEntity* m_by = nullptr;                         // +0x08
-    // +0x0C not kept, 16 bytes: nothing ported looks at it
+    // +0x0C not kept, 2 bytes: nothing ported looks at it
+    bool m_without_reaction = false;                 // +0x0E, an enemy that is hurt plays no action; nothing ported sets it
+    // +0x0F not kept, 2 bytes: nothing ported looks at it
+    // +0x11 not kept, 1 byte: an enemy's action for being hurt starts with the flag 64 (0x364710); not known what sets it
+    // +0x12 not kept, 10 bytes: nothing ported looks at it
     bool m_without_action = false;                   // +0x1C, who dies of it plays no action
     // +0x1D not kept, 3 bytes: nothing
     Collider* m_touched = nullptr;                   // +0x20, of who is hit
     uint32_t m_edge = ShapeListener::kNoEdge;        // +0x24
     Contact m_contact;                               // +0x28
-    // +0x54 not kept, 16 bytes: nothing ported looks at it
+    // +0x54 not kept, 4 bytes: nothing ported looks at it
+    StringId m_action{""};                           // +0x58, that an enemy plays when it is hurt; nothing ported sets it
+    // +0x5C not kept, 8 bytes: nothing ported looks at it
     uint32_t m_kinds = 0;                            // +0x64, a DamageSource for each
     // +0x68 not kept, 4 bytes: a name, not known
     float m6C = 0;                                   // +0x6C, the shot's +0x14

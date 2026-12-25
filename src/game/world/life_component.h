@@ -73,7 +73,8 @@ class CLifeComponent : public CComponent {
     bool m85 = true;                                 // +0x85, "Wants Camera FX Preset"
     Vector3 m_hit_shift{0, 0, 0};                    // +0x88, of what is seen of a hit
     float m_hurt_at = 0;                             // +0x94, the game's time when something in the level last hurt it
-    // +0x98 not kept, 24 bytes: not known
+    Vector3 m_hit_at{0, 0, 0};                       // +0x98, where the last hit of an enemy was
+    Vector3 m_hit_toward{0, 0, 0};                   // +0xA4, and its direction
     bool mB0 = false;                                // +0xB0, where it was made was told of its end
 
  private:
