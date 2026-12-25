@@ -30,6 +30,9 @@ struct DrawnModel : DrawnItem {                        // @ 0x00175580
     void stop();                                       // @ 0x001992F4, no model and nothing that moves it
     // Its animation, then its joints and meshes. Only while it is shown, or with `hidden_too`. @ 0x001D5504
     void step(float seconds, bool hidden_too = false);
+    void step_at_once(float seconds, bool hidden_too);   // @ 0x001D54F4, in any case, and not by the scene's speed
+    bool moves() const;                                // +0x2C4, in ours worked out: it has an animation, or its materials have
+    void set_in_pool(bool in);                         // @ 0x0017457C, false: its places in the large pool are given back
     // From here on a tree's player has its joints, and steps by itself. It must stay as long as this moves. @ 0x001F8118
     void move_by(AnimationPlayer& player);
     // Where a joint is in the pass. False, and nothing given, without that joint. @ 0x0019E630
@@ -45,13 +48,16 @@ struct DrawnModel : DrawnItem {                        // @ 0x00175580
     ObjectPlace m_place;                               // +0x48, what the model's object has
     resource::Resource* m_file = nullptr;              // +0xA4, the last one it was given
     ModelMotion* m_motion = nullptr;                   // +0xA8, null while it never had a model
-    // +0xAC not kept, 529 bytes: the rest of ModelMotion, a point in it, and colors that fade
+    // +0xAC not kept, 524 bytes: the rest of ModelMotion, a point in it, and colors that fade
+    uint32_t m_seen_in_step = 0;                       // +0x2B8, g_step_count when it was last seen in one of its places in the large pool
+    // +0x2BC not kept, 1 byte: whether it has a model
     bool m_settled = false;                            // +0x2BD, nothing has moved since its joints were settled
     // +0x2BE not kept, 2 bytes: whether it was hidden by itself, and one that keeps it without a pose
     bool m_holds_still = false;                        // +0x2C0, its player isn't its own: someone else steps it
-    // +0x2C1 not kept, 1 byte: whether it is among those that the animations' own step goes through
+    bool m_in_pool = false;                            // +0x2C1, it can have places in the large pool (item_pools.h), and moves unshown
     bool m_with_scene = true;                          // +0x2C2, its time goes by the scene's speed
-    // +0x2C3 not kept, 5 bytes: whether it was given a file, and has anything to move
+    // +0x2C3 not kept, 5 bytes: whether it was given a file, and what moves() says
+    const uint32_t m_made_as;                          // ours alone: how many were made before it, for the large pool's order
 };
 
 // vtable 0x006E8348

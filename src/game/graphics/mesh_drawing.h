@@ -1,5 +1,6 @@
 // A model's meshes in their materials, from the settings to the draws. docs/graphics.md, "The world's pass".
 #pragma once
+#include "game/math/matrix.h"
 
 namespace msr::game {
 
@@ -22,5 +23,7 @@ void draw_node(Drawer& drawer, const ObjectNode& node, bool only_mesh, bool with
 void set_material(Drawer& drawer, Material& material, bool without_fog);         // @ 0x0058B8DC
 // `with_shape`: its vertices and indices are set, too. Without `with_draw` it only sets.
 void draw_mesh(Drawer& drawer, const ObjectMesh& mesh, bool with_shape, bool with_draw);   // @ 0x0058A9F8
+// The last part drawn once more, in another place, twice: the original does so without 3D too, where both land in one picture. In 0x0058B4EC
+void draw_mesh_again(Drawer& drawer, const Matrix& at);
 
 }  // namespace msr::game

@@ -6,6 +6,7 @@
 
 #include "crt/arm_float.h"
 #include "game/graphics/drawer.h"
+#include "game/graphics/item_pools.h"
 #include "game/graphics/model_motion.h"
 #include "game/graphics/model_object.h"
 #include "game/resource/graphics_resource.h"
@@ -18,6 +19,8 @@ using crt::canonical;
 
 namespace {
 
+uint32_t made = 0;
+
 float largest(const Vector3& v) {
     const float x = v.y > v.x ? v.y : v.x;
     return v.z > x ? v.z : x;
@@ -25,14 +28,20 @@ float largest(const Vector3& v) {
 
 }  // namespace
 
-DrawnModel::DrawnModel() : DrawnItem{kModelItem, 1, reinterpret_cast<ItemHolder*>(this)} {}
+DrawnModel::DrawnModel() : DrawnItem{kModelItem, 1, reinterpret_cast<ItemHolder*>(this)}, m_made_as(made++) {}
 
 DrawnModel::~DrawnModel() {
     stop();
     delete m_motion;
 }
 
+void DrawnModel::set_in_pool(bool in) {
+    if (m_in_pool && !in) g_large_items->give_back_all(*this);
+    m_in_pool = in;
+}
+
 void DrawnModel::stop() {
+    set_in_pool(false);
     show(nullptr);
     if (!m_motion || !m_motion->m_animation) return;
     if (m_motion->m_own) m_motion->m_own->m_main->m_animation = nullptr;   // the original's player keeps the address
@@ -100,13 +109,20 @@ void DrawnModel::show(resource::Resource* file) {
 
 // The original also goes on here for what isn't shown when a flag of the drawer's (+0xCEB9) is on. What sets it: not looked for.
 void DrawnModel::step(float seconds, bool hidden_too) {
-    if (!(m_shown || hidden_too) || !model()) return;   // FIX (A): the original reads through null
+    if (!(m_shown || hidden_too || (m_in_pool && moves())) || !model()) return;   // FIX (A): the original reads through null
     if (m_with_scene) seconds = canonical(g_drawer->m_speed * seconds);
     if (m_motion && m_motion->m_player && m_motion->m_player->move(m_motion->m_pose, seconds, m_holds_still)) m_settled = false;
     if (m_settled) return;
     model()->step(seconds);
     m_settled = m_with_scene = true;
 }
+
+void DrawnModel::step_at_once(float seconds, bool hidden_too) {
+    m_settled = m_with_scene = false;
+    step(seconds, hidden_too);
+}
+
+bool DrawnModel::moves() const { return (m_motion && m_motion->m_player) || (model() && !model()->m_material_animations.empty()); }
 
 void DrawnModel::move_by(AnimationPlayer& player) {
     if (!m_motion) m_motion = new ModelMotion;
@@ -174,8 +190,7 @@ void ModelInPass::step(float seconds) {
 
 void ModelInPass::step_at_once(float seconds, bool hidden_too) {
     if (m_moved) m_item->move(m_place);                // m_moved stays: its pass moves it once more
-    m_item->m_settled = m_item->m_with_scene = false;
-    m_item->step(seconds, hidden_too);
+    m_item->step_at_once(seconds, hidden_too);
     m_bounds.set_center(m_item->m_bounds.m_center);
 }
 

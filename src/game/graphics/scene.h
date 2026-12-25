@@ -116,7 +116,7 @@ struct ScenePass {
     void add(PassObject* object);            // 0x001554D8
     void remove(PassObject* object);         // 0x00173FF0
     void set_layer(SceneLayer* layer);       // @ 0x0019592C, which gets the pass's things; the last one gives them back
-    void new_layer();                        // 0x00195EA4, not for the world, whose level isn't ported
+    void new_layer();                        // 0x00195EA4, empty; what a level puts in the world's is in world/scenery.h
     void delete_layer();                     // @ 0x00173608, with the things that are only the layer's
 
     uint32_t m_number;                       // +0x00

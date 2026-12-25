@@ -114,6 +114,7 @@ class SubAreas {
     // Into a sub-area from nowhere: its look and all its parts are turned on, and the scripts are told. From another one it is a crossing, which isn't
     // ported. again: also when it is there already. @ 0x00145920
     void enter(SubAreaState& state, bool again);
+    void turn_scenery_on();                                       // in 0x00145B90, of all of them, to stay; only with m_all_scenery
 
     // Those parts of that sub-area stay as they are from now on, or no longer: then those of the one that is entered are turned on again, and
     // any other's off. Nothing when there is none of that name. @ 0x001A6D74, without a crossing, and without
@@ -125,6 +126,8 @@ class SubAreas {
     SubAreaState* end() { return m_states.end(); }
     List<SubArea>& areas() { return m_areas; }
 
+    bool m_all_scenery = false;                  // +0x1C4, nothing was seen to set it
+
  private:
     // A setup that only the music knows becomes a copy of the default one, with its name.
     void add_setups_of(const List<MusicOfKind>& music);           // @ 0x0015F054
@@ -134,7 +137,7 @@ class SubAreas {
     SubAreaState* m_before = nullptr;            // +0x13C
     List<SubAreaState> m_states;                 // +0x140
     List<SubArea> m_areas;                       // +0x158
-    // +0x170 not kept, 88 bytes: more of the first
+    // +0x170 not kept, 84 bytes: more of the first
 };
 extern SubAreas* g_sub_areas;                    // @ 0x0076F240
 

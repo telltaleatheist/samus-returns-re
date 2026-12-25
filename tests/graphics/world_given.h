@@ -34,7 +34,14 @@ struct ModelGiven {
     Matrix m_place;                  // +0x40
 };
 
+struct OwnerGiven { const ModelGiven* m_drawn; };   // +0x44
+struct SeenGiven {                   // one of the large pool's
+    const OwnerGiven* m_owner;       // +0x00
+    Matrix m_place;                  // +0x04
+};
+
 // The items' m_drawn are ModelGiven.
-void draw_given(game::Drawer& drawer, const game::CameraView& camera, const game::PassView& view, game::DrawnItem* const* items, uint32_t count);
+void draw_given(game::Drawer& drawer, const game::CameraView& camera, const game::PassView& view, game::DrawnItem* const* items, uint32_t count,
+                const SeenGiven* const* seen = nullptr, uint32_t seen_count = 0);
 
 }  // namespace msr

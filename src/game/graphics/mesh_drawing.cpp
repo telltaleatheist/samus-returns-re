@@ -225,15 +225,27 @@ void set_material(Drawer& drawer, Material& material, bool without_fog) {
     set_texture_moves(drawer, &material, g_told);
 }
 
+namespace {
+
+void tell_place(const Drawer& drawer, Matrix place) {
+    if (!drawer.m_numbers.m_world) return;
+    place.rows[0][3] = canonical(place.rows[0][3] + drawer.m_shift.x);
+    place.rows[1][3] = canonical(place.rows[1][3] + drawer.m_shift.y);
+    place.rows[2][3] = canonical(place.rows[2][3] + drawer.m_shift.z);
+    set_matrix(*drawer.m_numbers.m_world, place.rows, g_told);
+}
+
+}  // namespace
+
+void draw_mesh_again(Drawer& drawer, const Matrix& at) {
+    tell_place(drawer, at);   // FIX (A): for a program without one, the original writes through null
+    draw(true);
+    draw(true);
+}
+
 void draw_mesh(Drawer& drawer, const ObjectMesh& mesh, bool with_shape, bool with_draw) {
     const DrawerNumbers& numbers = drawer.m_numbers;
-    if (numbers.m_world) {
-        Matrix place = *drawer.m_object_place;
-        place.rows[0][3] = canonical(place.rows[0][3] + drawer.m_shift.x);
-        place.rows[1][3] = canonical(place.rows[1][3] + drawer.m_shift.y);
-        place.rows[2][3] = canonical(place.rows[2][3] + drawer.m_shift.z);
-        set_matrix(*numbers.m_world, place.rows, g_told);
-    }
+    tell_place(drawer, *drawer.m_object_place);
     for (const ObjectPart& part : mesh.m_parts) {
         if (numbers.m_joints) {
             set_rows(*numbers.m_joints, int(part.m_rows.size()) * 3, part.m_rows.empty() ? nullptr : part.m_rows[0].rows, g_told);

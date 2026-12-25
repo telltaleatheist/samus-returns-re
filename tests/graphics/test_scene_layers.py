@@ -52,6 +52,34 @@ def put_in_order_00583734(rng):
     yield Case(2, 9, Pointers([thing(i, m_order=i) for i in range(12)]))
 
 
+# The world's, which has no order.
+def of_world(things):
+    return layer_with(things, kind="WorldObjects").rows[0]["m_objects"]
+
+
+for address, name in ((0x00583618, "add"), (0x0058369C, "remove"), (0x005834A4, "show"), (0x00583528, "hide"), (0x0058346C, "start_steps"), (0x005834DC, "stop_steps")):
+    def cases(rng, name=name):
+        for how, which in itertools.product(switches(), range(3)):
+            things = [thing(i) for i in range(2)] + [thing(2, **how)]
+            yield Case(of_world(things[:2]), things[2]) if name == "add" else Case(of_world(things), things[which])
+        if name != "add":
+            yield Case(of_world([thing(1)]), thing(2))
+    cases.__name__ = f"world_objects_{name}_{address:08X}"
+    gives = dict(returns="bool") if name in ("add", "remove") else {}
+    tested(address, f"{'return ' if gives else ''}p->{name}(*object)", ["pointer", "pointer"], ", TestObject* object", type="WorldObjects", **gives)(cases)
+
+
+@tested(0x005835A0, "p->step(delta)", ["pointer", "f32"], ", float delta", type="WorldObjects")
+def world_objects_step_005835A0(rng):
+    for count in (0, 1, 3, 12):
+        yield Case(of_world([thing(i, m_steps=i % 3 != 1) for i in range(count)]), 0.5)
+
+
+@tested(0x00583578, "return p->all(count)", ["pointer", "pointer"], ", uint32_t* count", type="WorldObjects", returns="pointer")
+def world_objects_all_00583578(rng):
+    yield Case(of_world([thing(1), thing(2, m_shown=0), thing(3)]), Block(bytes(4)))
+
+
 # --- a thing and its layer ---
 @tested(0x0057F2B0, "p->set_order(order)", ["pointer", "u32"], ", int32_t order", type="TestObject")
 def pass_object_order_0057F2B0(rng):
@@ -112,7 +140,7 @@ def pass_set_layer_0019592C(rng):
     yield Case(scene_pass(same), same)
 
 
-@tested(0x00173608, "p->delete_layer(); *layer = p->m_layer", ["pointer", "pointer"], ", SceneLayer** layer", type="ScenePass")
+@tested(0x00173608, "p->m_layer->m_groups = nullptr; p->delete_layer(); *layer = p->m_layer", ["pointer", "pointer"], ", SceneLayer** layer", type="ScenePass")
 def pass_delete_layer_00173608(rng):
     """As the original is called: the layer has given the pass's things back."""
     for count in (0, 3):

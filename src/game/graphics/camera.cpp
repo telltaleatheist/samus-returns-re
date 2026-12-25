@@ -237,21 +237,16 @@ bool sphere_is_seen(const Vector3& center, float radius, const CameraView* view)
     return true;
 }
 
-namespace {
-
-// It begins with the side that hid it last.
-bool is_seen(Bounds& bounds, const CameraView& view) {
+bool is_seen(Bounds& bounds, const CameraView& view, bool touching) {
     for (int tried = 0; tried < 6; ++tried) {
         const WholePlane& side = view.m_whole_sides[bounds.m_hid_by];
         uint32_t past = side.distance;   // may wrap
         for (int i = 0; i < 3; ++i) past += uint32_t(side.normal[i]) * uint32_t(bounds.m_whole_center[i]);
-        if (int32_t(past) > bounds.m_whole_radius) return false;
+        if (int32_t(past) > bounds.m_whole_radius || (!touching && int32_t(past) == bounds.m_whole_radius)) return false;
         if (++bounds.m_hid_by == 6) bounds.m_hid_by = 0;
     }
     return true;
 }
-
-}  // namespace
 
 void ItemGatherer::gather(PassObjects& objects, List<DrawnItem*>& items, bool as_before) {
     uint32_t count = 0;
@@ -263,7 +258,7 @@ void ItemGatherer::gather(PassObjects& objects, List<DrawnItem*>& items, bool as
             if (object.m_seen) items.append(object.item());
             continue;
         }
-        const bool seen = !object.m_can_be_unseen || object.m_bounds.m_has_none || is_seen(object.m_bounds, *m_camera->m_view);
+        const bool seen = !object.m_can_be_unseen || object.m_bounds.m_has_none || is_seen(object.m_bounds, *m_camera->m_view, true);
         object.make_ready(seen);
         if (seen && !object.m_left_out) items.append(object.item());
     }

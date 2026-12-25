@@ -122,10 +122,10 @@ def tested(address, call, takes=("pointer",), parameters="", type="FlatObjects",
 
 # --- what a layer holds ---
 def thing(id, **members):
-    return Object("TestObject", **{**dict(id=id, m_layer=None, m_index=-1, m_order=0, m_shown_index=-1, m_step_index=-1, m_steps=1, m_shown=1, m_on=1), **members})
+    return Object("TestObject", **{**dict(id=id, m_layer=None, m_index=-1, m_order=0, m_shown_index=-1, m_step_index=-1, m_steps=1, m_shown=1, m_on=1, m_left_out=0), **members})
 
 
-def flat(things, layer, changed=0):
+def flat(things, layer, changed=0, kind="FlatObjects"):
     """A list with things that say themselves which are shown and which step."""
     seen = [t for t in things if t.rows[0]["m_shown"] and t.rows[0]["m_on"]]
     steps = [t for t in things if t.rows[0]["m_steps"] and t.rows[0]["m_on"]]
@@ -133,13 +133,13 @@ def flat(things, layer, changed=0):
         for i, t in enumerate(those):
             t.rows[0].update({name: i, "m_layer": layer})
     places = {f"{name}[{i}]": t for name, those in (("m_all", things), ("m_shown", seen), ("m_steps", steps)) for i, t in enumerate(those)}
-    return Object("FlatObjects", **places, m_count=len(things),
-                  m_shown_count=len(seen), m_step_count=len(steps), m_stepping_count=0, m_layer=layer, m_order_changed=changed)
+    order = dict(m_order_changed=changed) if kind == "FlatObjects" else {}
+    return Object(kind, **places, m_count=len(things), m_shown_count=len(seen), m_step_count=len(steps), m_stepping_count=0, m_layer=layer, **order)
 
 
-def layer_with(things, changed=0, **members):
+def layer_with(things, changed=0, kind="FlatObjects", **members):
     layer = Object("SceneLayer", **{**dict(m_camera=None, m_pass=None, m_only_seen=1, m141=0), **members})
-    layer.rows[0]["m_objects"] = flat(things, layer, changed)
+    layer.rows[0]["m_objects"] = flat(things, layer, changed, kind)
     return layer
 
 

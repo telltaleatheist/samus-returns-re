@@ -181,6 +181,9 @@ Then the shaders of the materials are read (0x1129E8). `end_drawer` gives back w
    The sort (0x58C440) isn't stable, so the order of equal keys is part of the behavior: runs of up to 5 are sorted by swapping neighbors (the 5 is at 0x70AE50+0x48), longer ones are parted around the key in their middle.
 7. **Solid, then see-through** (0x58934C, 0x58A694). For each item (0x58D8A4): the fog on, the material's settings if it isn't the one before's (0x58B8DC), then the mesh (0x58A9F8): the object's matrix, and for
    each part the joints' rows, the corners and the draw.
+8. **What stands in many places** (docs/scene.md, "The pools") comes before the others of its kind, solid (0x58934C) or see-through (0x58A694), and only when there is at least one other. The first 300 seen are looked at, those of a model
+   together (0x58AC30): for each of its nodes, whether that shows or not, one entry for each place, 299 of a kind at most. The settings and the mesh are told once (0x58B4EC); for each further place only the
+   matrix is, and the last part of the mesh is drawn again. It is drawn twice, once for each eye, also without 3D, so what is see-through covers more from its second place on. Ours does the same.
 
 **Around it** (0x590608, 0x58F700): nothing at all without an item. The fog's color, start and end go to the drawer. With fog the screen is cleared to black first and then to the fog's color; without it, to the pass's. The pass's own view isn't used: the world always has 400 by 240.
 
@@ -188,7 +191,7 @@ Then the shaders of the materials are read (0x1129E8). `end_drawer` gives back w
 
 - **The picture between.** The original draws the world into a picture of its own, puts its effects on that (0x58FEF8, 0x590140) and then puts it on the screen (0x590898). Ours draws straight to the screen, without the effects.
 - **Models with a stencil number**, which are drawn before all others.
-- **Other kinds of item:** 0x20 and 0x800 are dropped by ours where the original takes them (0x58F8CC, 0x5893F8), and so are the things that are drawn many times over (0x58AC30, 0x589F44, 0x58B4EC, 0x58A4BC).
+- **Other kinds of item:** 0x20 and 0x800 are dropped by ours where the original takes them (0x58F8CC, 0x5893F8), and so are the things of the small pool (0x589F44, 0x58A4BC).
 - **A dark blue background** in place of any other when the drawer's +0xCEB6 is set. Who sets it: not checked.
 
 **A material's settings** (0x58B8DC), in this order: the shader, its textures (0x5DFCA8), depth, blending and the like (0x5DFBC0), the light's strength, the light's five colors if a mixing stage takes the

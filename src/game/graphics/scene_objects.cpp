@@ -33,7 +33,12 @@ void PassObject::tell_layer() {
         objects.stop_steps(*this);
 }
 
-SceneLayer::SceneLayer() : m_objects(new FlatObjects(this)) {}
+SceneLayer::SceneLayer(bool world) : m_objects(world ? static_cast<PassObjects*>(new WorldObjects(this)) : new FlatObjects(this)) {}
+
+SceneLayer::~SceneLayer() {
+    delete m_groups;
+    delete m_objects;
+}
 
 bool SceneLayer::add(PassObject* object) {
     if (!object) return false;

@@ -46,6 +46,8 @@ struct PointBox {                     // @ 0x001D642C
 };
 
 struct CameraView;
+// For what has a size. It begins with the side that hid it last. `touching`: also what only touches a side from without. 0x005827F4 with it, 0x001D9B1C without
+bool is_seen(Bounds& bounds, const CameraView& view, bool touching);
 bool sphere_is_seen(const Vector3& center, float radius, const CameraView* view);   // @ 0x0019E6F0, what is smaller than 0.0001 always is
 
 }  // namespace msr::game

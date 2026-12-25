@@ -1,4 +1,4 @@
-// The things of a flat layer: all of them, those shown in the order they are drawn, and those that step. docs/scene.md.
+// The things of a layer: all of them, those shown, and those that step. A flat one draws them in an order of theirs. docs/scene.md.
 #pragma once
 #include "game/graphics/scene_objects.h"
 
@@ -36,6 +36,38 @@ class FlatObjects : public PassObjects {
     SceneLayer* m_layer;                      // +0x5018
     // +0x501C not kept, 4 bytes: the pass's room
     bool m_order_changed = true;              // +0x5020
+};
+
+// Those of a world, which has no order. vtable 0x006E88B0
+class WorldObjects : public PassObjects {
+ public:
+    static constexpr uint32_t k3dsSize = 0x801C;
+    static constexpr uint32_t kRoom = 0x800;
+
+    explicit WorldObjects(SceneLayer* layer) : m_layer(layer) {}   // @ 0x001D5008
+    void begin_frame() override {}                     // @ 0x0058359C
+    void step(float delta) override;                   // @ 0x005835A0
+    // FIX (A): what there is no room for is left out.
+    bool add(PassObject& object) override;             // @ 0x00583618
+    bool remove(PassObject& object) override;          // @ 0x0058369C
+    void show(PassObject& object) override;            // @ 0x005834A4
+    void hide(PassObject& object) override;            // @ 0x00583528
+    void start_steps(PassObject& object) override;     // @ 0x0058346C
+    void stop_steps(PassObject& object) override;      // @ 0x005834DC
+    PassObject* const* all(uint32_t* count) override;  // @ 0x00583578
+    void delete_all() override;                        // @ 0x0058341C
+    void order_changed() override {}
+
+    PassObject* m_all[kRoom];                 // +0x04
+    PassObject* m_shown[kRoom];               // +0x2004
+    PassObject* m_steps[kRoom];               // +0x4004
+    PassObject* m_stepping[kRoom];            // +0x6004, those that stepped when this step began
+    uint32_t m_count = 0;                     // +0x8004
+    uint32_t m_shown_count = 0;               // +0x8008
+    uint32_t m_step_count = 0;                // +0x800C
+    uint32_t m_stepping_count = 0;            // +0x8010
+    SceneLayer* m_layer;                      // +0x8014
+    // +0x8018 not kept, 4 bytes: the pass's room
 };
 
 // The highest m_order first. Those with the same can change places. first, last: which part of `objects`.

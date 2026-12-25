@@ -1935,7 +1935,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001458E4	60	4			unknown	none	no evidence			
 00145920	588	56			world	high	read: goes into a sub-area	src/game/world/sub_area_parts.cpp enter	sub_area_parts	
 00145B6C	36				world	likely	related code 1.00, strength 3.0: neighbors, callers			
-00145B90	408	24			world	likely	related code 1.00, strength 3.2: neighbors, callers, callees			
+00145B90	408	24			world	likely	related code 1.00, strength 3.2: neighbors, callers, callees	src/game/world/level_loading_steps.cpp turn_scenery_on		
 00145D28	816	24		28	world	high	file 28: reads its variable 00770B0C			
 00146058	636	16		28	world	high	file 28: between 00145D28 and 001462D4	src/game/world/sub_areas.cpp	sub_areas sub_areas_real	
 001462D4	44	8		28	world	high	file 28: reads its variable 00705AA0	src/game/world/level_loading_steps.cpp turn_loose_actors_on	title_in_play level_in_play	
@@ -2579,7 +2579,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00173FC0	48				unknown	none	no evidence			
 00173FF0	48				unknown	none	no evidence	src/game/graphics/scene.cpp	delete_held_0019B120	
 00174020	68				unknown	none	no evidence			
-00174064	96				world	weak	related code 0.69, strength 1.0: callees			
+00174064	96				world	weak	related code 0.69, strength 1.0: callees	src/game/world/scenery.cpp Scenery::~Scenery	scenery scenery_real	
 001740C4	184				unknown	none	no evidence	src/game/graphics/scene.cpp	pass_draws_00154D9C	
 0017417C	32				unknown	none	no evidence			
 0017419C	16				unknown	none	no evidence			
@@ -2592,7 +2592,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00174388	92	8			unknown	none	no evidence	src/game/graphics/light_in_pass.cpp	light_reaches_00154E74	
 001743E4	12				unknown	none	no evidence	src/game/graphics/light_in_pass.h		
 001743F0	396	8			graphics-engine	weak	related code 1.00, strength 1.5: callers	src/game/graphics/light_in_pass.cpp	world_begins_with_a_light_0012AAB4	
-0017457C	64	4			world	weak	related code 0.67, strength 1.4: callers			
+0017457C	64	4			world	weak	related code 0.67, strength 1.4: callers	src/game/graphics/model_in_pass.cpp DrawnModel::set_in_pool	scenery scenery_real	
 001745BC	72	4			unknown	none	no evidence			
 00174604	8				unknown	none	no evidence			0017460C
 0017460C	48	4			unknown	none	no evidence			
@@ -2626,7 +2626,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001759A8	128	4			graphics-engine	weak	related code 0.90, strength 1.5: callers	src/game/graphics/item_pools.cpp	large_pool_is_made_00156990	
 00175A28	84				unknown	none	no evidence	src/game/graphics/scene_layers.cpp	empty_pass_00175A28 pictures_on_stages	
 00175A7C	124	72			unknown	none	no evidence			
-00175AF8	24				world	weak	related code 0.82, strength 1.5: callers			
+00175AF8	24				world	weak	related code 0.82, strength 1.5: callers	src/game/world/scenery.cpp Scenery::turn	scenery scenery_real	
 00175B10	140				unknown	none	no evidence	src/game/graphics/scene_layers.cpp	fill_pass_00175B10 pictures_on_stages	
 00175B9C	88				unknown	none	no evidence			
 00175BF4	12	4	returns constant	902	enemies	high	file 902: reads its variable 0079A78C			
@@ -3018,7 +3018,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0019592C	1208	4			world	weak	related code 0.71, strength 1.0: callers, neighbors	src/game/graphics/scene.cpp	pass_set_layer_0019592C	
 00195DE4	160				unknown	none	no evidence			
 00195E84	32				world	weak	related code 0.69, strength 1.0: neighbors			
-00195EA4	9356	216		1044	world	high	read: reads a level's scenery and lights			
+00195EA4	9356	216		1044	world	high	read: reads a level's scenery and lights	src/game/world/scenery.cpp Scenery::Scenery	scenery scenery_real	
 00198330	68				unknown	none	no evidence	src/game/graphics/light_in_pass.cpp	light_shape_00198330	
 00198374	208	4			unknown	none	no evidence	src/game/graphics/light_in_pass.cpp	light_is_placed_00198374	
 00198444	724	48			unknown	none	no evidence	src/game/graphics/light_in_pass.cpp	world_begins_with_a_light_0012AAB4	
@@ -3071,12 +3071,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0019A7A8	1124	16			graphics-engine	likely	related code 0.87, strength 4.3: neighbors, callers, callees	src/game/graphics/program_choice.cpp	set_texture_moves_0019A7A8	
 0019AC0C	312	8			graphics-engine	likely	related code 1.00, strength 2.3: callers, neighbors	src/game/graphics/program_choice.cpp	set_texture_places_0019AC0C	
 0019AD44	36				graphics-engine	weak	related code 0.69, strength 1.0: neighbors			
-0019AD68	20	4			unknown	none	no evidence			
+0019AD68	20	4			unknown	none	no evidence	src/game/graphics/large_items.cpp find_seen_large_items	scenery scenery_real	
 0019AD7C	16	4			graphics-engine	weak	related code 0.75, strength 1.3: shared data, neighbors			
 0019AD8C	16	4			unknown	none	no evidence			
 0019AD9C	88	4			unknown	none	no evidence			
 0019ADF4	560	20			graphics-engine	likely	related code 0.92, strength 3.1: shared data, callees, callers			
-0019B024	252	8			unknown	none	no evidence			
+0019B024	252	8			unknown	none	no evidence	src/game/graphics/large_items.cpp give_back_all	scenery scenery_real	
 0019B120	148				unknown	none	no evidence	src/game/graphics/scene_layers.h	delete_held_0019B120 pictures_on_stages	
 0019B1B4	140				unknown	none	no evidence	src/game/graphics/scene_layers.cpp	put_in_pass_0019B1B4 pictures_on_stages	
 0019B240	60				gui	weak	related code 0.66, strength 1.6: callers			
@@ -3585,7 +3585,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B97E4	128				unknown	none	no evidence	src/game/graphics/item_pools.cpp	small_pool_ends_layer_001B97E4	
 001B9864	40	4			unknown	none	no evidence	src/game/graphics/item_pools.cpp	large_pool_ends_layer_001B9864	
 001B988C	204	8			unknown	none	no evidence			
-001B9958	360	16			unknown	none	no evidence			
+001B9958	360	16			unknown	none	no evidence	src/game/graphics/large_items.cpp find_seen	scenery scenery_real	
 001B9AC0	164				unknown	none	no evidence	src/game/world/entity.cpp pre_begin_play	entities entities_real	
 001B9B64	192				unknown	none	no evidence	src/game/world/entity.cpp turn	entities entities_real entity_steps entity_steps_real	
 001B9C24	68				unknown	none	no evidence			
@@ -3966,11 +3966,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D43D4	56	4			unknown	none	no evidence			
 001D440C	196	4			unknown	none	no evidence			
 001D44D0	2132	4			unknown	none	no evidence			
-001D4D24	244				world	weak	related code 0.77, strength 0.9: callers			
-001D4E18	292				unknown	none	no evidence			
+001D4D24	244				world	weak	related code 0.77, strength 0.9: callers	src/game/world/scenery.cpp Scenery::turn	scenery scenery_real	
+001D4E18	292				unknown	none	no evidence	src/game/world/scenery.cpp Scenery::turn	scenery scenery_real	
 001D4F3C	128	8			unknown	none	no evidence			
 001D4FBC	76	4			unknown	none	no evidence	src/game/graphics/flat_objects.h	fill_pass_00175B10	
-001D5008	52	4			unknown	none	no evidence			
+001D5008	52	4			unknown	none	no evidence	src/game/graphics/flat_objects.h WorldObjects	actors_in_scene	
 001D503C	244	8			unknown	none	no evidence	src/game/graphics/surroundings.cpp	surroundings_step_00120C4C	
 001D5130	24				unknown	none	no evidence			001D5148
 001D5148	4				unknown	none	no evidence			
@@ -3979,7 +3979,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D5368	48	4		1149	graphics-engine	high	file 1149: reads its variable 007C7BEC			
 001D5398	48	4			graphics-engine	weak	related code 0.78, strength 1.8: neighbors, callers			
 001D53C8	300				unknown	none	no evidence	src/game/graphics/model_in_pass.cpp move	model_steps_0057E3D8 model_is_placed_001B67C0	
-001D54F4	16				unknown	none	no evidence	src/game/graphics/model_in_pass.cpp ModelInPass::step_at_once	model_component model_component_real	001D5504
+001D54F4	16				unknown	none	no evidence	src/game/graphics/model_in_pass.cpp DrawnModel::step_at_once	model_component model_component_real	001D5504
 001D5504	420	8			graphics-engine	weak	related code 0.62, strength 0.8: neighbors	src/game/graphics/model_in_pass.cpp step	scene_models scene_models_real model_steps_0057E3D8	
 001D56A8	64				gui	weak	related code 0.65, strength 2.3: callers	src/game/graphics/picture_object.cpp	picture_blending_001D56A8	
 001D56E8	472	32			graphics-engine	likely	related code 0.85, strength 2.6: callees, shared data, neighbors			
@@ -3988,14 +3988,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D5AE0	40				unknown	none	no evidence			
 001D5B08	36				unknown	none	no evidence	src/game/graphics/animation.h LoadedAnimation	animations animations_real	
 001D5B2C	40				unknown	none	no evidence			
-001D5B54	20	4			unknown	none	no evidence			
+001D5B54	20	4			unknown	none	no evidence	src/game/graphics/large_items.cpp give_back	scenery scenery_real	
 001D5B68	604	16			graphics-engine	weak	related code 0.84, strength 1.4: callers, shared data	src/game/graphics/animation.cpp AnimationPlayer	animations animations_real	
 001D5DC4	120	12			unknown	none	no evidence	src/game/graphics/animation.h PlayedAnimation	animations animations_real	
 001D5E3C	28				unknown	none	no evidence			
-001D5E58	584	12			unknown	none	no evidence			
-001D60A0	324	4			unknown	none	no evidence			
+001D5E58	584	12			unknown	none	no evidence	src/game/graphics/large_items.cpp take	scenery scenery_real	
+001D60A0	324	4			unknown	none	no evidence	src/game/graphics/large_items.cpp put_together	scenery scenery_real	
 001D61E4	64				unknown	none	no evidence			
-001D6224	24				world	weak	related code 0.75, strength 2.1: callers			
+001D6224	24				world	weak	related code 0.75, strength 2.1: callers	src/game/world/level_loading_steps.cpp turn_scenery_group	level_in_play	
 001D623C	72	4			unknown	none	no evidence	src/game/graphics/bounds.cpp	camera_steps_0057E82C	
 001D6284	40				graphics-engine	weak	related code 1.00, strength 1.5: callers	src/game/graphics/model_in_pass.cpp	model_takes_a_sphere_001D6284	001D62AC
 001D62AC	100	8			unknown	none	no evidence	src/game/graphics/bounds.cpp	bounds_radius_001D62AC	
@@ -4070,7 +4070,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D993C	44	4			unknown	none	no evidence	src/game/graphics/surroundings_drawing.cpp	world_fog_reach_001D993C	
 001D9968	320				unknown	none	no evidence			
 001D9AA8	116				unknown	none	no evidence			
-001D9B1C	144				unknown	none	no evidence			
+001D9B1C	144				unknown	none	no evidence	src/game/graphics/camera.cpp is_seen	pool_item_is_seen_001D9B1C scenery scenery_real	
 001D9BAC	36				enemies	weak	related code 0.69, strength 1.0: neighbors	src/game/graphics/surroundings_drawing.cpp	world_fog_color_001D9BAC	
 001D9BD0	152	8			enemies	likely	related code 0.91, strength 2.1: callers			
 001D9C68	16				unknown	none	no evidence			
@@ -4295,13 +4295,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E84B4	328	8			engine	weak	related code 0.82, strength 1.5: callers	src/game/world/actor_actions.cpp Action::read	actor_files, actor_files_real	
 001E85FC	32				unknown	none	no evidence			
 001E861C	44	4			unknown	none	no evidence			
-001E8648	1176				unknown	none	no evidence			
-001E8AE0	80	4			unknown	none	no evidence			
+001E8648	1176				unknown	none	no evidence	src/game/world/scenery.cpp Scenery::turn	scenery scenery_real	
+001E8AE0	80	4			unknown	none	no evidence	src/game/world/scenery.cpp Scenery::turn	scenery scenery_real	
 001E8B30	720	52			unknown	none	no evidence			
 001E8E00	28				unknown	none	no evidence	src/game/graphics/surroundings.cpp	surroundings_apply_001D092C	
 001E8E1C	316	4			unknown	none	no evidence			
-001E8F58	148				unknown	none	no evidence			
-001E8FEC	608	8			unknown	none	no evidence			
+001E8F58	148				unknown	none	no evidence	src/game/world/scenery.cpp Scenery::Scenery	scenery scenery_real	
+001E8FEC	608	8			unknown	none	no evidence	src/game/world/scenery.cpp Scenery::turn_some	scenery scenery_real	
 001E924C	220	12			unknown	none	no evidence			
 001E9328	244	4			unknown	none	no evidence			
 001E941C	64				graphics-engine	weak	related code 0.69, strength 1.0: neighbors			
@@ -4416,7 +4416,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001EE9B4	400				unknown	none	no evidence	src/game/base/name_table.h	script_calls	
 001EEB44	144				unknown	none	no evidence			
 001EEBD4	156	4			unknown	none	no evidence	src/game/base/handle.h	entity_lists	
-001EEC70	92				unknown	none	no evidence			
+001EEC70	92				unknown	none	no evidence	src/game/world/scenery.cpp Scenery::find	scenery scenery_real	
 001EECCC	740				unknown	none	no evidence			
 001EEFB0	4				unknown	none	no evidence			
 001EEFB4	128				sdk	high	same code as A Link Between Worlds 00116428			
@@ -4542,7 +4542,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001F8584	300	20			unknown	none	no evidence			
 001F86B0	32	4			unknown	none	no evidence	src/game/graphics/surroundings.cpp	surroundings_apply_001D092C	
 001F86D0	36				unknown	none	no evidence			
-001F86F4	160				unknown	none	no evidence			
+001F86F4	160				unknown	none	no evidence	src/game/graphics/large_items.cpp turn	scenery scenery_real	
 001F8794	108				unknown	none	no evidence			
 001F8800	2140	20			unknown	none	no evidence	src/game/world/actor_actions.cpp Action::read	actor_files, actor_files_real	
 001F905C	480	16			unknown	none	no evidence	src/game/world/actor_actions.h Action	actor_files, actor_files_real	
@@ -17760,19 +17760,19 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00583300	132				unknown	none	no evidence	src/game/graphics/flat_objects.cpp	flat_objects_add_00583300	
 00583384	148				unknown	none	no evidence	src/game/graphics/flat_objects.cpp	flat_objects_remove_00583384	
 00583418	4				unknown	none	no evidence			
-0058341C	80				unknown	none	no evidence			
-0058346C	56	4			unknown	none	no evidence			
-005834A4	56	4			unknown	none	no evidence			
-005834DC	76				unknown	none	no evidence			
-00583528	76				unknown	none	no evidence			
+0058341C	80				unknown	none	no evidence	src/game/graphics/flat_objects.cpp delete_all	actors_in_scene	
+0058346C	56	4			unknown	none	no evidence	src/game/graphics/flat_objects.cpp WorldObjects::start_steps	world_objects_start_steps_0058346C	
+005834A4	56	4			unknown	none	no evidence	src/game/graphics/flat_objects.cpp WorldObjects::show	world_objects_show_005834A4	
+005834DC	76				unknown	none	no evidence	src/game/graphics/flat_objects.cpp WorldObjects::stop_steps	world_objects_stop_steps_005834DC	
+00583528	76				unknown	none	no evidence	src/game/graphics/flat_objects.cpp WorldObjects::hide	world_objects_hide_00583528	
 00583574	4				unknown	none	no evidence			
-00583578	28	4			unknown	none	no evidence			
+00583578	28	4			unknown	none	no evidence	src/game/graphics/flat_objects.cpp WorldObjects::all	world_objects_all_00583578	
 00583594	4				unknown	none	no evidence			
 00583598	4				unknown	none	no evidence			
-0058359C	4				unknown	none	no evidence			
-005835A0	120				unknown	none	no evidence			
-00583618	132				unknown	none	no evidence			
-0058369C	148				unknown	none	no evidence			
+0058359C	4				unknown	none	no evidence	src/game/graphics/flat_objects.h begin_frame	actors_in_scene	
+005835A0	120				unknown	none	no evidence	src/game/graphics/flat_objects.cpp WorldObjects::step	world_objects_step_005835A0	
+00583618	132				unknown	none	no evidence	src/game/graphics/flat_objects.cpp WorldObjects::add	world_objects_add_00583618	
+0058369C	148				unknown	none	no evidence	src/game/graphics/flat_objects.cpp WorldObjects::remove	world_objects_remove_0058369C	
 00583730	4				unknown	none	no evidence			
 00583734	328	4			unknown	none	no evidence	src/game/graphics/flat_objects.cpp	put_in_order_00583734	
 0058387C	36				gui	weak	related code 0.88, strength 1.5: callers			
@@ -17865,11 +17865,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0058A9E8	16				graphics-engine	likely	related code 0.93, strength 2.6: callers, neighbors	src/game/graphics/item_drawer.cpp	flat_pass_0058F2C4	
 0058A9F8	500	4		83	graphics-engine	high	file 83: reads its variable 0070AEFC	src/game/graphics/mesh_drawing.cpp	draw_object_0058D8A4 draw_node_0058A35C	
 0058ABEC	68				graphics-engine	likely	related code 1.00, strength 3.5: neighbors, callers			
-0058AC30	520	20			graphics-engine	likely	related code 1.00, strength 3.0: callers, callees, neighbors			
+0058AC30	520	20			graphics-engine	likely	related code 1.00, strength 3.0: callers, callees, neighbors	src/game/graphics/world_entries.cpp add_repeated	draw_repeated_0058F59C actors_in_scene	
 0058AE38	636	8			graphics-engine	likely	related code 0.96, strength 12.3: callees, neighbors	src/game/graphics/lights.cpp	choose_lights_0058D354	
 0058B0B4	812	32			graphics-engine	likely	related code 1.00, strength 5.0: callers, neighbors, callees			
 0058B3E0	268	8			graphics-engine	likely	related code 0.87, strength 3.0: neighbors, shared data, callees	src/game/graphics/flat_items.cpp	draw_sprite_0058B3E0	
-0058B4EC	740	4			graphics-engine	likely	related code 0.94, strength 3.2: callers, callees, neighbors			
+0058B4EC	740	4			graphics-engine	likely	related code 0.94, strength 3.2: callers, callees, neighbors	src/game/graphics/world_entries.cpp draw_repeated	draw_repeated_0058F59C actors_in_scene	
 0058B7D0	268	8			graphics-engine	likely	related code 0.87, strength 3.0: neighbors, shared data, callees	src/game/graphics/flat_items.cpp	draw_text_0058B7D0	
 0058B8DC	692	8			graphics-engine	likely	related code 0.95, strength 8.0: callees, callers, neighbors	src/game/graphics/mesh_drawing.cpp	draw_object_0058D8A4 draw_node_0058A35C	
 0058BB90	560	4			graphics-engine	likely	related code 1.00, strength 3.5: neighbors, callers			

@@ -156,6 +156,16 @@ def sphere_is_seen_0019E6F0(rng):
     yield Case(looking(), 0, 900, 0, 0.00005)
 
 
+@differential(0x001D9B1C, takes=["pointer", "pointer"], returns="bool", sources=SOURCES,
+              glue=GLUE + 'extern "C" bool ours(const CameraView* view, Bounds* bounds) { return bounds->m_has_none || is_seen(*bounds, *view, false); }')
+def pool_item_is_seen_001D9B1C(rng):
+    for at in places(rng, 40):
+        yield Case(looking(), Object("Bounds", m_whole_radius=rng.choice((5, 50, 200)) * 10000, m_whole_center=[int(10 * x) for x in at], m_has_none=int(rng.random() < 0.1), m_hid_by=rng.randrange(6)))
+    for more in (-1, 0, 1):          # what only touches a side is out
+        yield Case(looking(m_whole_sides=[*[0, 0, 0, -99999999] * 5, 0, 0, 1000, 0]),
+                   Object("Bounds", m_whole_radius=50000 + more, m_whole_center=[0, 0, 50], m_has_none=0, m_hid_by=5))
+
+
 @camera_test(0x005827F4, "p->gather(*objects, items->list, as_before)", ("pointer", "pointer", "pointer", "u32"), ", PassObjects* objects, Items* items, bool as_before",
              type="ItemGatherer")
 def camera_gathers_005827F4(rng):

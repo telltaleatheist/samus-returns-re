@@ -136,13 +136,14 @@ void ScenePass::set_layer(SceneLayer* layer) {
 }
 
 void ScenePass::new_layer() {
-    if (!m_is_world) set_layer(new SceneLayer);
+    set_layer(new SceneLayer(m_is_world));
 }
 
 void ScenePass::delete_layer() {
     SceneLayer* const layer = m_layer;
     if (!layer) return;
     set_layer(nullptr);
+    delete std::exchange(layer->m_groups, nullptr);
     layer->m_objects->delete_all();
     delete layer;
 }

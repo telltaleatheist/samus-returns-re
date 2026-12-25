@@ -4,6 +4,7 @@
 #include "../tests/graphics/placed_model.h"
 #include "game/graphics/draw_state.h"
 #include "game/graphics/drawer.h"
+#include "game/graphics/item_pools.h"
 #include "game/graphics/model_motion.h"
 #include "game/graphics/texture_units.h"
 #include "game/resource/graphics_resource.h"
@@ -23,6 +24,7 @@ int ResourceManager::give_back(Resource*) { return 0; }
 namespace msr::game {
 alignas(Drawer) static unsigned char drawer[sizeof(Drawer)];
 Material::~Material() {}
+void LargeItemPool::give_back_all(const DrawnModel&) {}
 void ModelObject::fill() {}
 void ModelObject::step(float) { tell("settled"); }
 void ModelObject::settle() {}

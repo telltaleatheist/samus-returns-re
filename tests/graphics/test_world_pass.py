@@ -1,6 +1,6 @@
 """The world's pass (src/game/graphics/world_entries.cpp, world_drawer.cpp): the keys of its models' nodes, their order, and what is drawn after
 what, against the original's."""
-from engine.calls import Calls
+from engine.calls import PAGE, Calls
 from graphics.drawing_calls import rows, vector
 from graphics.layers import pointers
 from harness.differential import Array, Case, Global, Object, differential
@@ -182,6 +182,54 @@ def draw_world_0058F59C(rng):
     yield case([item(model(rng, 1, 500))])
     for _ in range(60):
         yield case([item(model(rng, i, rng.randrange(8)), part=rng.choice((1, 1, 1, 0x8000, 0))) for i in range(rng.randrange(1, 10))])
+
+
+# --- and what stands in many places ---
+POOL = PAGE + 0x8000 - 0x155CC4   # so that what is seen of the pool is on the test's page
+
+
+def with_places(calls, case):
+    no_other_items(calls, case)
+    calls.write(0x76F358, POOL)
+    calls.write(POOL + 0x155CC4, calls.reg("r2"))
+    calls.write(POOL + 0x155D20, calls.reg("r3"))
+
+
+def note_mesh(calls):
+    drawer = calls.reg("r0")
+    calls.note(f"mesh {calls.word(calls.reg('r1') + 0x38):08X} at {calls.word(calls.word(drawer + 0x8BB0) + 0xC):08X}")
+
+
+def note_place(calls):
+    calls.again = calls.word(calls.reg("r2") + 0xC)
+
+
+def note_again(calls):
+    """Its two draws are one line."""
+    if calls.again is not None:
+        calls.note(f"again at {calls.again:08X}, twice")
+    calls.again = None
+
+
+PLACES = {**{address: call for address, call in WORLD.items() if address != 0x58AC30}, 0x193AB8: says("fog 1"), 0x58B8DC: lambda calls: calls.note(f"material {calls.word(calls.reg('r1') + 0xA4)}"),
+          0x58A9F8: note_mesh, 0x19395C: note_place, 0x54B044: note_again, 0x549F24: NOTHING, 0x54B43C: NOTHING, 0x54CBD8: NOTHING}
+
+
+@differential(0x0058F59C, takes=["pointer", "pointer", "pointer", "u32"], returns="void", sources=[*SOURCES, "src/game/base/list.cpp"], additions=[Calls(PLACES, at=0x0058F59C, before=with_places)],
+              glue=STEPS + '#include "game/base/list.h"\n' + ORIGINAL_PASS + """
+extern "C" void ours(PassGiven* p, const PassView* view, const SeenGiven* const* seen, uint32_t count) {
+    draw_given(*p->m_drawer, *p->m_camera, *view, p->m_models.begin(), p->m_models.size(), seen, count);
+}""")
+def draw_repeated_0058F59C(rng):
+    for count in (0, 1, 5, 40, 298, 299, 300, *[310] * 8, *(rng.randrange(60) for _ in range(30))):
+        owners = [Object("OwnerGiven", m_drawn=model(rng, 20 + i, rng.randrange(1, 4))) for i in range(rng.randrange(1, 6))]
+        which = sorted(rng.randrange(len(owners)) for _ in range(count))
+        seen = [Object("SeenGiven", m_owner=owners[i], m_place=dict(rows=rows(rng)["rows"])) for i in which]
+        camera = Object("CameraView", m_matrices=Object("CameraMatrices", m_eye=vector(rng)))
+        drawer = Object("Drawer", m_camera=camera, m_material=None, m_drawn_flags=0xF, m_clear_color=7, m_fog=rng.getrandbits(1), m_sets_materials=int(rng.random() < 0.8),
+                        m_shader=Object("ShaderNumber", m_number=1) if rng.random() < 0.8 else None, m_shift=dict(x=0.0, y=0.0, z=0.0), m_eye=-1)
+        given = Object("PassGiven", m_models=pointers([item(model(rng, i, rng.randrange(1, 6))) for i in range(rng.randrange(4))], 16), m_drawer=drawer, m_camera=camera)
+        yield Case(given, Object("PassView", m_width=400, m_height=240), pointers(seen, 400)["data_"], count, uses=[Global("g_draw_defaults", m_same_materials=7)])
 
 
 # --- its frame ---

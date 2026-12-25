@@ -262,6 +262,7 @@ add_library(msr_game STATIC
   src/game/world/samus_movement.cpp
   src/game/world/scenario.cpp
   src/game/world/scenario_entities.cpp
+  src/game/world/scenery_file.cpp
   src/game/world/sub_area_parts.cpp
   src/game/world/sub_areas.cpp)
 target_include_directories(msr_game PUBLIC src)
@@ -306,6 +307,7 @@ add_library(msr_data STATIC
   src/game/graphics/animation_tree_file.cpp
   src/game/graphics/drawing_start.cpp
   src/game/graphics/held_model.cpp
+  src/game/graphics/large_items.cpp
   src/game/graphics/material.cpp
   src/game/graphics/mesh_drawing.cpp
   src/game/graphics/model_in_pass.cpp
@@ -332,6 +334,7 @@ add_library(msr_data STATIC
   src/game/text/texts.cpp
   src/game/tunables/balance_file.cpp
   src/game/world/actor_classes.cpp
+  src/game/world/scenery.cpp
   src/game/world/shared_animations.cpp)
 target_include_directories(msr_data PUBLIC src)
 target_link_libraries(msr_data PUBLIC msr_game)
@@ -400,6 +403,9 @@ target_link_libraries(actor_files_probe PRIVATE msr_data)
 target_include_directories(actor_files_probe PRIVATE tests/file)
 add_executable(actions_probe EXCLUDE_FROM_ALL tests/world/actions_probe.cpp)
 target_link_libraries(actions_probe PRIVATE msr_data)
+add_executable(scenery_probe EXCLUDE_FROM_ALL tests/world/scenery_probe.cpp)
+target_link_libraries(scenery_probe PRIVATE msr_data)
+target_include_directories(scenery_probe PRIVATE tests/file)
 add_executable(surroundings_files_probe EXCLUDE_FROM_ALL tests/graphics/surroundings_files_probe.cpp)
 target_link_libraries(surroundings_files_probe PRIVATE msr_data)
 add_executable(entities_probe EXCLUDE_FROM_ALL tests/world/entities_probe.cpp)

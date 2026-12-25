@@ -60,7 +60,7 @@ that is on (+0x28), and a bit for each that stays as it is (+0x24), unless it is
 | 2 | lights | +0x18 | +0x2C, never set |
 | 3 | actors (0x1789EC, 0x178C28) | +0x1C | +0x30 |
 | 4 | actors | +0x20 | +0x34, never set |
-| 5 | scenery (0x1D6224, as the lights) | +0x10 | +0x24 |
+| 5 | scenery (0x1D6224, as the lights; [scenery.md](scenery.md)) | +0x10 | +0x24 |
 | 6 | actors; then the shapes are sorted (0x179C3C) | +0x24 | +0x1C |
 | 7 | blocks (0x188D74); then the shapes are sorted (0x179E70) | +0x28 | +0x20 |
 
@@ -71,7 +71,7 @@ in the list's order. 0x1462D4 turns it on once, before any sub-area is entered.
 
 - Reading `.bmsem` (0x164B60): the reader takes the names it needs as an argument.
 - The blackboard's section for a scenario (0x1ED424, 0x1BB780): `start` is told it.
-- A sub-area's packs and actor files (0x1615F8, 0x15FEA4), its sounds and music (0x16477C, 0x1646B0), and the groups of lights, scenery and blocks. The log names each.
+- A sub-area's packs and actor files (0x1615F8, 0x15FEA4), its sounds and music (0x16477C, 0x1646B0), and the groups of blocks. The log names each. A group of lights is turned like one of scenery, but its lights aren't there yet.
 - Crossing from one to another (0x15E008, 0x15E4C0), where what is in both stays (0x147FAC's last argument).
 - What leaving a level turns off (0x1619AC, whose last part, emptying the lists, is in `read`). The manager's members for these are left out.
 

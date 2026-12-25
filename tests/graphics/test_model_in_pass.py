@@ -56,7 +56,7 @@ def in_pass(rng, there=None, place=None, item=None, **members):
     """A thing and its item, which begin at the same place."""
     place = place or standing(vector(rng))
     center = dict(zip("xyz", place["m_matrix"]["rows"][3:12:4]))
-    made = Object("DrawnModel", **{**dict(m_kind=2, m_part=1, m_drawn=there, m_file=None, m_motion=None, m_settled=rng.randrange(2), m_holds_still=0, m_with_scene=rng.randrange(2), m_shown=1, m_place=place, m_bounds=sphere(center, 25.0)), **(item or {})})
+    made = Object("DrawnModel", **{**dict(m_kind=2, m_part=1, m_drawn=there, m_file=None, m_motion=None, m_settled=rng.randrange(2), m_holds_still=0, m_in_pool=0, m_with_scene=rng.randrange(2), m_shown=1, m_place=place, m_bounds=sphere(center, 25.0)), **(item or {})})
     given = dict(m_item=made, m_layer=None, m_place=place, m_bounds=sphere(center, 40.0), m_moved=0, m_on=1, m_steps=1, m_shown=1, m_seen=1, m_can_be_unseen=1, m_unseen=0)
     return Object("ModelInPass", **{**given, **members}), made
 

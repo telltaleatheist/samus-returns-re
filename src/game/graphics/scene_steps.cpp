@@ -6,7 +6,6 @@ void clear_pictures() {}
 void show_pictures() {}
 void free_put_off() {}
 void free_let_go() {}
-void find_seen_large_items(const CameraView*) {}
 void owner_is_seen(void*) {}
 
 }  // namespace msr::game

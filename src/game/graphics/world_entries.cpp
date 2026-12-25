@@ -1,5 +1,6 @@
 #include "game/graphics/world_entries.h"
 
+#include <algorithm>
 #include <bit>
 #include <cmath>
 #include <utility>
@@ -9,6 +10,8 @@
 #include "game/graphics/draw_state.h"
 #include "game/graphics/drawer.h"
 #include "game/graphics/flat_pass.h"
+#include "game/graphics/fog.h"
+#include "game/graphics/item_pools.h"
 #include "game/graphics/lights.h"
 #include "game/graphics/mesh_drawing.h"
 #include "game/graphics/model_in_pass.h"
@@ -56,7 +59,7 @@ uint32_t key_of(const WorldEntry& entry, KeyWay way, uint32_t drawn_flags, const
 
 }  // namespace
 
-void WorldEntries::clear() { m_count = m_solid_count = m_see_through_count = m_order_count = 0; }
+void WorldEntries::clear() { m_count = m_solid_count = m_see_through_count = m_order_count = m_solid_repeated.m_count = m_see_through_repeated.m_count = 0; }
 
 void WorldEntries::add(const DrawnItem& item) {
     if (item.m_kind != kModelItem) return;
@@ -68,6 +71,18 @@ void WorldEntries::add(const DrawnItem& item) {
         entry = {0, &object, node.m_material->m_state.flags, &node, node.m_material, 0xFFFFFFFF, &object.m40, true};
         if (entry.m_flags & 1) m_solid[m_solid_count++] = &entry;
         if (entry.m_flags & 0xE) m_see_through[m_see_through_count++] = &entry;
+    }
+}
+
+void WorldEntries::add_repeated(PoolItem* const* seen, uint32_t count) {
+    count = std::min(count, 300u);
+    for (uint32_t first = 0, next; first < count; first = next) {
+        for (next = first + 1; next < count && seen[next]->m_owner == seen[first]->m_owner;) ++next;
+        for (const ObjectNode& node : static_cast<const DrawnModel*>(seen[first]->m_owner)->model()->m_nodes) {
+            if (!node.m_material) continue;   // FIX (A): the original reads its flags through null
+            RepeatedEntries& to = node.m_material->m_state.flags == 1 ? m_solid_repeated : m_see_through_repeated;
+            for (uint32_t i = first; i < next && to.m_count < to.kRoom; ++i) to.m_all[to.m_count++] = {&node, &seen[i]->m_place};
+        }
     }
 }
 
@@ -137,10 +152,31 @@ void draw_in_order(Drawer& drawer, const WorldEntries& entries) {
 
 }  // namespace
 
+void draw_repeated(Drawer& drawer, const RepeatedEntries& entries) {
+    if (entries.m_count == 0) return;
+    if (drawer.m_fog) set_fog(true);
+    const ObjectNode* last = nullptr;
+    for (uint32_t i = 0; i < entries.m_count; ++i) {
+        const auto& [node, place] = entries.m_all[i];
+        if (node == last) {
+            draw_mesh_again(drawer, *place);
+            continue;
+        }
+        drawer.m_object_place = place;
+        if (drawer.m_sets_materials) {
+            if (drawer.m_material == node->m_material) ++g_draw_defaults.m_same_materials;
+            else set_material(drawer, *node->m_material, false);
+        }
+        if (node->m_mesh) draw_mesh(drawer, *node->m_mesh, true, true);   // FIX (A): the original reads through null
+        last = drawer.m_shader ? node : nullptr;
+    }
+}
+
 void draw_solid(Drawer& drawer, WorldEntries& entries) {
     if (entries.m_solid_count == 0) return;
     begin_drawing(drawer, 1);
     entries.order_solid(drawer.m_drawn_flags);
+    draw_repeated(drawer, entries.m_solid_repeated);
     draw_in_order(drawer, entries);
 }
 
@@ -148,6 +184,7 @@ void draw_see_through(Drawer& drawer, WorldEntries& entries) {
     if (entries.m_see_through_count == 0) return;
     begin_drawing(drawer, 0xE);
     entries.order_see_through(drawer.m_drawn_flags, drawer.m_camera->m_matrices->m_eye);
+    draw_repeated(drawer, entries.m_see_through_repeated);
     draw_in_order(drawer, entries);
 }
 
@@ -159,6 +196,7 @@ void draw_world(Drawer& drawer, const CameraView& camera, const PassView& view, 
     choose_lights(drawer, lights, g_told);
     for (uint32_t i = 0; i < count; ++i)   // 0x0058A1C4
         if (items[i]->m_part) g_world_entries.add(*items[i]);
+    if (g_large_items) g_world_entries.add_repeated(g_large_items->m_seen, g_large_items->m_seen_count);
     draw_solid(drawer, g_world_entries);
     draw_see_through(drawer, g_world_entries);
     end_view(drawer);

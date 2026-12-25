@@ -11,6 +11,7 @@
 #include "game/engine/game_steps.h"
 #include "game/file/pack_manager.h"
 #include "game/graphics/frame_drawing.h"
+#include "game/graphics/scene.h"
 #include "game/graphics/scene_layers.h"
 #include "game/graphics/surroundings.h"
 #include "game/graphics/surroundings_file.h"
@@ -21,6 +22,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/level_shapes.h"
 #include "game/world/scenario.h"
+#include "game/world/scenery.h"
 #include "game/world/sub_areas.h"
 
 namespace msr::game {
@@ -31,6 +33,7 @@ struct Level {
     LevelShapes shapes;
     std::unique_ptr<Scenario> scenario;
     List<SurroundingsPreset> looks;
+    Scenery* scenery = nullptr;   // the world's layer has it
 };
 
 file::Files* files;
@@ -65,6 +68,7 @@ void drop_level() {
     if (!level) return;
     level->scenario.reset();
     game_entities().settle();   // its actors go, while the shapes that theirs stand among are there
+    empty_pass(kPassWorld);
     g_level_shapes = nullptr;
     level.reset();
 }
@@ -135,9 +139,20 @@ void take_husks_from_board() { leave_out("which husks were found (0x0014A93C)");
 void show_minimap_level(const String&, const String&) { leave_out("the minimap's level (0x00150980)"); }
 void set_magnetic(bool) { leave_out("\"Magnetic\" of the renderer (0x001741D0)"); }
 
-void read_scenery(const String&, const String&) {
-    fill_pass(0);
-    leave_out("the scenery and the lights, .bmssd (0x00175B10)");
+// Every level but the menu's and the title has some.
+void read_scenery(const String& level_name, const String& scenario) {
+    fill_pass(kPassWorld);
+    const std::string data = g_game->m_data_path.c_str(), of_level = level_name.c_str(), name = scenario.c_str();
+    read_file((data + "maps/levels/" + of_level + "/" + name + "/" + name + ".bmssd").c_str(), [&](data::Bytes bytes) {
+        data::FileReader reader(bytes);
+        SceneryFile file;
+        if (!read_scenery_file(reader, file)) return false;
+        SceneLayer& layer = *g_frame_drawing->m_scene->m_passes[kPassWorld]->m_layer;
+        level->scenery = new Scenery(layer, file, data, of_level, name);
+        layer.m_groups = level->scenery;
+        return true;
+    });
+    leave_out("the lights, .bclgt (0x001B749C)");
 }
 
 void forget_kept_player() { leave_out("what is kept of the player (0x001438B8)"); }
@@ -206,7 +221,11 @@ void put_player_at(const String&) { leave_out("the player's place at a start poi
 bool has_one_sub_area() { return sub_areas->end() - sub_areas->begin() == 1; }
 void enter_only_sub_area() { sub_areas->enter(*sub_areas->begin(), false); }
 void reset_player() { leave_out("the player's new start (0x00144938)"); }
-void turn_scenery_on() { leave_out("the sub-areas' scenery (0x00145B90)"); }
+void turn_scenery_on() {
+    sub_areas->turn_scenery_on();
+    const float black[3] = {0, 0, 0};
+    g_game->m_first_fade.fade_in(0.033f, 1.0f, 0.25f, black);
+}
 void let_sound_groups_go_on() { leave_out("the sounds' going on (0x001510D8)"); }
 void delete_entities_going() { game_entities().delete_those_going(); }
 void show_level_camera(const String& name) {
@@ -257,10 +276,7 @@ void load_sub_area_packs(const SubAreaState&) { leave_out("a sub-area's own pack
 void cross_sub_areas(const SubAreaState&, const SubAreaState&) { leave_out("crossing from one sub-area to another (0x0015E008, 0x0015E4C0)"); }
 void use_level_walls(const StringId& name) { level->shapes.use_walls(name, &g_game->m_board, section_of_level()); }
 
-bool turn_scenery_group(const StringId&, bool) {
-    leave_out("a sub-area's groups of scenery and lights (0x001D6224)");
-    return true;
-}
+bool turn_scenery_group(const StringId& name, bool on) { return !level->scenery || level->scenery->turn(name, on) != Scenery::Turned::kNotYet; }
 
 bool turn_actor_group(const StringId& name, bool on) { return level->scenario->turn_group(name, on); }
 

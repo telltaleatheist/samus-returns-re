@@ -1,22 +1,24 @@
-// Two pools of things in the world that the camera may see, made once at the start. What they are wasn't identified: none was
-// used in what was read so far. docs/scene.md.
+// Two pools of things in the world that the camera may see, made once at the start. The large one has a level's scenery that stands in many places:
+// one model, drawn once for each. What the small one has wasn't identified. docs/scene.md, "The pools".
 #pragma once
 #include <cstdint>
 
 #include "game/graphics/bounds.h"
+#include "game/math/matrix.h"
 
 namespace msr::game {
 
 struct CameraView;
+struct DrawnModel;
 
 struct PoolItem {                 // @ 0x001759A8, 0x00175750
     static constexpr uint32_t k3dsSize = 0x84;
 
-    void* m_owner = nullptr;      // +0x00
-    float m_place[4][4] = {{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}};   // +0x04
+    void* m_owner = nullptr;      // +0x00, in the large pool the DrawnModel that is drawn there
+    Matrix m_place{{{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}}};   // +0x04
     Bounds m_bounds;              // +0x44
-    int32_t m7C = -1;             // +0x7C
-    int32_t m80 = -1;             // +0x80
+    int32_t m_index = -1;         // +0x7C, among those taken
+    int32_t m_used_index = -1;    // +0x80, among those that are on; below 0: off
 };
 
 // vtable 0x006E8CA8
@@ -28,12 +30,18 @@ struct LargeItemPool {
     virtual ~LargeItemPool();             // @ 0x005915FC
     void reset();                         // @ 0x00156930, every item free
     void end_layer();                     // @ 0x001B9864
+    // One more place for the model; null when all are taken. @ 0x001D5E58
+    PoolItem* take(DrawnModel& owner, const Matrix& place, bool on);
+    void turn(PoolItem& item, bool on);   // @ 0x001F86F4
+    void give_back(PoolItem& item);       // @ 0x001D5B54
+    void give_back_all(const DrawnModel& owner);   // @ 0x0019B024
+    void find_seen(const CameraView& view);        // @ 0x001B9958, and moves on the models that are seen
 
     PoolItem* m_free[kRoom];              // +0x04
     PoolItem m_items[kRoom];              // +0x9C44
     PoolItem* m_used[kRoom];              // +0x14C084
     PoolItem** m_seen;                    // +0x155CC4, room for as many
-    void* m_seen_owners[20];              // +0x155CC8
+    void* m_seen_owners[20];              // +0x155CC8, only those that move
     uint32_t m_seen_owner_count = 0;      // +0x155D18
     uint32_t m_taken = 0;                 // +0x155D1C
     uint32_t m_seen_count = 0;            // +0x155D20

@@ -135,16 +135,25 @@ a thing and functions to call (0x13FFB4, 0x1BA3F4). What keeps the camera in a r
 ## The pools
 
 Two pools are made at the start, one of 10,000 and one of 256 things with a place, a sphere around it and an owner. The camera's view test goes through them: the small one's for each frame, the large
-one's for each layer that says it needs it. What the things are wasn't identified.
+one's for each layer that has things there.
+
+**The large one has a level's scenery that stands in many places** (`large_items.cpp`): one model, and an item for each place. How it comes there is in [scenery.md](scenery.md).
+
+- **Taking and giving back** (0x1D5E58, 0x1D5B54): the items stand in a list with those taken in front, and those that are on have a list too (0x1F86F4). In both, the last one takes the place of one that goes.
+- **The test** (0x1B9958) holds each one that is on against the planes in whole numbers, as the world's things, but what only touches a side is unseen here and seen there (0x1D9B1C, 0x5827F4).
+- **A model that moves** steps once for all its places, when one is seen, at most 20 models in a frame. It isn't shown itself.
+- **Then they are sorted by model** (0x1D60A0), by where the models are in memory, the highest first. Ours has no such places to go by: it takes the model made last first, which is the same as long as memory
+  is handed out upward. It decides only in what order things are drawn. Among those of one model the order is the original's.
+- **Drawing them** is in docs/graphics.md, "The world's pass".
+
+What the small one has wasn't identified.
 
 ## Left out
 
 - The 3DS's own: the pictures in video memory (0x152CF4) with their half, quarter and eighth sizes, the first clear of both screens (0x153794), the right eye.
 - For later stories: what steps and draws the two overlay passes while the game waits (0x13FBEC, 0x13FAE4, started with the scene in 0x12AAB4), the look (0x12B8B4), the quads and pictures of the effects, the list of what is drawn in the scene (+0x210, 0x12A2F8).
-- A level for the world's new layer (in 0x195EA4) too.
-- The tables that find a layer's things by name (0x1B7B5C, 0x1D44D0), and a switch of the large pool's that each thing has a copy of (0x1D4F3C, 0x1B974C).
-- Of a thing with a model: colors that fade (0x1E9328), which of its materials' animations with a name run (0x1D58C0: ours leaves them all still), a point in it (0x1E924C), and the pool whose
-  things' animations go on unseen (the item's +0x2C1).
+- The tables that find a layer's things by name (0x1B7B5C, 0x1D44D0), but for the scenery's, and the turning off of a whole layer (0x1D4F3C, 0x1B974C).
+- Of a thing with a model: colors that fade (0x1E9328), which of its materials' animations with a name run (0x1D58C0: ours leaves them all still), and a point in it (0x1E924C).
 - What a frame calls that isn't ported is in `scene_steps.h`.
 
 ## Tests

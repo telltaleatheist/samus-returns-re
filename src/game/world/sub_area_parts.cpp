@@ -40,6 +40,15 @@ void SubAreaState::turn_all(uint32_t parts, bool on, bool even_if_kept) {
         while ((parts & 1u << part) && !turn(static_cast<SubAreaPart>(part), on, even_if_kept)) {}
 }
 
+void SubAreas::turn_scenery_on() {
+    if (!m_all_scenery) return;
+    for (SubAreaState& state : m_states)
+        for (const SubAreaPart part : {kSceneryPart, kAreaLightsPart, kLightsPart}) {
+            state.turn_all(1u << part, true, true);
+            state.m_kept |= 1u << part;
+        }
+}
+
 void SubAreas::enter(SubAreaState& state, bool again) {
     if (m_now == &state && !again) return;
     m_before = m_now;

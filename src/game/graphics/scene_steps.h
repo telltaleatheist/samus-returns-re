@@ -10,7 +10,7 @@ void clear_pictures();                                // 0x00153794: both screen
 void show_pictures();                                 // 0x0013EFFC: what was told so far goes to the graphics chip
 void free_put_off();                                  // 0x0013D1D8: what was to be freed once its frame was drawn
 void free_let_go();                                   // 0x0013FE40: things of the scene that nothing holds any more
-void find_seen_large_items(const CameraView* view);   // 0x001B9958: which of the large pool's items the camera sees, sorted
+void find_seen_large_items(const CameraView* view);   // @ 0x0019AD68, in large_items.cpp
 void owner_is_seen(void* owner);                      // 0x00194B1C, for each once, with what is at the owner's +0x44 and 0.0
 
 }  // namespace msr::game

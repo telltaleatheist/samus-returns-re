@@ -86,7 +86,7 @@ Not followed: the name ending in `.bgph` that 0x130790 also builds. The title's 
 
 **In ours** the actors' file is read into the scenario's list, the shapes and the sub-areas are read, the surroundings' look is kept, and the scripts are loaded and called. The actors
 that no sub-area has get their group, and the only sub-area is entered (section 3). Left
-out and named in the log: the scenery and lights, the sounds, the names of `.bmsel`, the blocks and their groups, the creatures' paths, the player, the sub-area at a start point and the minimap.
+out and named in the log: the lights' file, the sounds, the names of `.bmsel`, the blocks and their groups, the creatures' paths, the player, the sub-area at a start point and the minimap.
 Also left out, without a line in the log: a list at the game object's +0x1384 that 0x130790 empties (0x1313E4); what is in it: not checked.
 
 ### 0x12F9F0, 1,752 bytes: starting it
@@ -121,7 +121,7 @@ calls `Scenario.ActivateDefaultCamera`. Before all that it waits for a second (0
 
 A **sub-area** has one or more **setups**. A setup names two groups of lights and scenery, groups of actors, a group of blocks, the look and sound of the
 surroundings, and the actor files and packs it needs (0x1465BC). They are read, and one can be entered from nowhere ([sub-areas.md](sub-areas.md)): of the table below row 4
-and 5, and the look of row 2, are ported; what turns scenery, lights and blocks on is named in the log.
+and 5, the scenery, and the look of row 2, are ported; what turns blocks on is named in the log.
 
 Entering one (0x145920, 588 bytes):
 
@@ -270,7 +270,7 @@ The order that shows the room soonest is 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12. 
 |---|---|---|---|---|---|
 | 17 | Things end, and are dropped from the lists | 17.2, in two | 8 and 5 | 4 | |
 | 18 | A level is left: the scenario ends, with all it holds | 43.7, in four | 8 each | 9, 17 | from the title into a game, and back |
-| 19 | A level's scenery stands in its place | about 10 | 8 | 9 | the surface seen, with a camera of ours |
+| 19 | A level's scenery stands in its place: done, [scenery.md](scenery.md) | about 10 | 8 | 9 | the surface seen, with a camera of ours |
 | 20 | A sub-area brings its own packs | 14.1 | 8 | 10 | actors of the first sub-area |
 | 21 | A level's collision files are read | 7.9 | 5 | 9 | the shapes drawn over the surface, in a test |
 | 22 | The parts most actors have | 40.7, in four | 8 each | 4, MSR-9 | |
@@ -282,7 +282,6 @@ MSR-95 (a room's light files) goes with 15: `.bmssd` names the lights and their 
 
 ## Not checked
 
-- Which entries of `.bmssd`'s other lists are what: 0x195EA4 was read for its order and formats, not line by line.
-- The two objects INGAME makes, and what is in `.bmssd` for the sub-areas besides the groups.
+- The two objects INGAME makes.
 - Which of the calls above run at the title. The sizes come from the code alone.
 - What else asks for the camera at the title between the room's script and the menu (docs/menus.md, section 9).

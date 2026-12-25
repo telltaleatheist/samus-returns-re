@@ -191,12 +191,17 @@ class PassObjects {
     virtual void order_changed() = 0;                      // +0x40, they are put in order again at the end of the next step
 };
 
+// What a layer has besides its things, and gives back before them.
+struct LayerGroups {
+    virtual ~LayerGroups() = default;
+};
+
 // What a pass shows: objects, and the camera they are seen by.
 struct SceneLayer {
     static constexpr uint32_t k3dsSize = 0x144;
 
-    SceneLayer();                             // @ 0x001B81E4, one for flat things
-    ~SceneLayer() { delete m_objects; }       // @ 0x005823E4
+    explicit SceneLayer(bool world = false);  // @ 0x001B81E4
+    ~SceneLayer();                            // @ 0x005823E4
     SceneLayer(const SceneLayer&) = delete;
     SceneLayer& operator=(const SceneLayer&) = delete;
 
@@ -208,10 +213,11 @@ struct SceneLayer {
     PassObjects* m_objects;                   // +0x04
     SceneCamera* m_camera = nullptr;          // +0x08, null: the layer neither steps nor draws
     ScenePass* m_pass = nullptr;              // +0x0C
-    // +0x10 not kept, 224 bytes: what finds its things by name (0x001B7B5C, 0x001D44D0), and one more list
-    uint32_t m_first_items = 0;               // +0xF4, how many; with any of either, the pool's items are looked through
+    LayerGroups* m_groups = nullptr;          // ours alone: a level's scenery (world/scenery.h), which the original has from +0x10 on
+    // +0x10 not kept, 224 bytes: what finds its things by name (0x001B7B5C, 0x001D44D0), its groups, and what is being turned on
+    uint32_t m_first_items = 0;               // +0xF4, how many the layer has; with any of either, the large pool is looked through
     uint32_t m_second_items = 0;              // +0x10C
-    // +0xF0 not kept, 4 bytes: the first items
+    // +0xF0 not kept, 4 bytes: the first items, which m_groups has
     // +0xF8 not kept, 20 bytes: the rest of their list, and the second items
     // +0x110 not kept, 40 bytes: the rest of theirs, and a list that nothing ported fills
     // +0x138 not kept, 8 bytes: whether it is a world's, and its pass's room
