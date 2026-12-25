@@ -1,0 +1,109 @@
+// The game itself, without a window, until a level's actors are in play and have stepped: the title's room as the game asks for it, or, with a level's and a
+// scenario's name, that level without a player, which nothing in the game asks for yet. With a sub-area's number too, that one is entered then;
+// with "stopped" the loading is told to stop before it begins, as a script can, and there is no level.
+// It prints what is in play; what isn't ported is named by the game on stderr. The dump is MSR_DUMP's; saves go into a folder that is made for this.
+#include <algorithm>
+#include <cstdio>
+#include <cstdlib>
+#include <filesystem>
+#include <set>
+#include <string>
+
+#include "app/run_game.h"
+#include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
+#include "game/file/pack_manager.h"
+#include "game/reflection/class.h"
+#include "game/script/report.h"
+#include "game/tunables/balance_file.h"
+#include "game/world/entity_lists.h"
+#include "game/world/level_shapes.h"
+#include "game/world/scenario.h"
+#include "game/world/sub_areas.h"
+#include "platform/fs/storages.h"
+
+using namespace msr;
+using namespace msr::game;
+
+namespace {
+
+constexpr uint32_t kAsk = 60, kEnter = 200, kLook = 280, kFrames = 400;
+std::string level, scenario;
+int sub_area = -1;
+bool stopped = false, passed = false;
+float then = 0;
+
+struct Counts { unsigned made = 0, in_play = 0, stepped = 0, parts = 0, parts_on_time = 0; };
+
+Counts count() {
+    Counts is;
+    const EntityLists& lists = game_entities();
+    if (!lists.m_scenario) return is;
+    for (const EntityHandle& handle : lists.m_scenario->m_actors) {
+        CEntity* const actor = handle.get();
+        if (!actor) continue;
+        ++is.made;
+        if (actor->group != lists.m_scenario) continue;
+        ++is.in_play;
+        const auto& stepped = lists.m_stepped.m_entities;
+        is.stepped += std::find(stepped.begin(), stepped.end(), actor) != stepped.end();
+        for (const CComponent* const part : actor->parts) ++is.parts, is.parts_on_time += part->stepped_at > then;
+    }
+    return is;
+}
+
+void at_step(uint32_t frame) {
+    GameObject& game = *g_game;
+    if (!level.empty() && frame == kAsk) {
+        game.ask_for_mode(String("INGAME"));
+        game.ask_for_scenario(String(level.c_str()), String(scenario.c_str()), String(""), StringId(), 0, String(""), String(""));
+        game.m_skip_recovery_once = true;       // the game would restart first
+        game.m1378 = stopped;
+    }
+    if (sub_area >= 0 && frame == kEnter && g_sub_areas->begin() + sub_area < g_sub_areas->end()) {
+        const Counts is = count();
+        std::printf("of no sub-area: %u of %u actors in play\n", is.in_play, is.made);
+        g_sub_areas->enter(g_sub_areas->begin()[sub_area], false);
+    }
+    if (frame == kLook) then = game_entities().game_time();
+    if (frame == kFrames - 1) {
+        const Counts is = count();
+        std::printf("%u of %u actors in play, %u of them in the list of those that step, %u of their %u parts stepped in the last %u frames, %u colliders in the space\n",
+                    is.in_play, is.made, is.stepped, is.parts_on_time, is.parts, kFrames - 1 - kLook, g_level_shapes ? unsigned(g_level_shapes->m_space.m_colliders.size()) : 0u);
+        passed = stopped ? !game_entities().m_scenario : level.empty() ? is.made == 4 && is.in_play == 4 && is.stepped == 4 && is.parts_on_time : is.in_play > 0;
+    }
+}
+
+}  // namespace
+
+// The run asks this one each step what is pressed; here it looks instead.
+msr::MadeUpInput::~MadeUpInput() = default;
+void msr::MadeUpInput::step(uint32_t frame, PcInput&) { at_step(frame); }
+
+int main(int argc, char** argv) {
+    if (argc > 2) level = argv[1], scenario = argv[2];
+    if (argc > 3) stopped = std::string(argv[3]) == "stopped", sub_area = stopped ? -1 : std::atoi(argv[3]);
+    const char* const dump = std::getenv("MSR_DUMP");
+    std::string why;
+    const auto rom = dump ? open_dump_files(dump, &why) : nullptr;
+    if (!rom) return std::fprintf(stderr, "MSR_DUMP can't be read: %s\n", why.c_str()), 1;
+    const std::filesystem::path folder = std::filesystem::temp_directory_path() / ("msr-level-in-play-" + std::to_string(std::hash<std::string>()(level + scenario)));
+    std::filesystem::remove_all(folder);
+    std::filesystem::create_directories(folder);
+    {
+        const auto saves = open_save_files(folder.string() + "/");
+        const auto files = file::start_files(rom.get(), saves.get());
+        build_classes();
+        if (!files->sets_read || !load_tunables(files->devices)) return std::fprintf(stderr, "the dump's files can't be read\n"), 1;
+        std::set<std::string> said;
+        script::on_report = [&said](const script::Report& report) {
+            if (said.insert(report.name).second) std::fprintf(stderr, "Of the scripts, kind %d: %s %s\n", report.kind, report.name.c_str(), report.detail.c_str());
+        };
+        PcInput input{ControlSettings{}};
+        MadeUpInput looks{{}};
+        run_game(kFrames, input, *files, nullptr, &looks);
+        script::on_report = {};
+    }
+    std::filesystem::remove_all(folder);
+    return passed ? 0 : 1;
+}

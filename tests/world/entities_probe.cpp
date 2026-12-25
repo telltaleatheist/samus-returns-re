@@ -25,6 +25,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/level_shapes.h"
 #include "game/world/scenario.h"
+#include "game/world/sub_areas.h"
 #include "../collision/say_shapes.h"
 
 using namespace msr;
@@ -416,6 +417,38 @@ int main() {
             }
             show_kept_by_name();
             for (const auto& [group, members] : scenario->m_groups) {
+                std::printf("group %s", group.c_str());
+                for (const EntityHandle& handle : members) std::printf(" %d", place_of(handle.get()));
+                std::printf("\n");
+            }
+        } else if (what == "loose") {      // sub-areas, each the names that stand in, and those of each setup
+            SubAreas areas;
+            std::vector<uint8_t> file(8);    // one with as many of both
+            std::vector<std::vector<std::string>> given;
+            for (std::string area = name; !area.empty(); area.clear(), words >> area) {
+                for (char& letter : area) letter = letter == ';' || letter == ',' ? ' ' : letter;
+                std::istringstream names(area);
+                for (given.emplace_back(); names >> area;) given.back().push_back(area == "-" ? "" : area);
+            }
+            const auto count = [&](size_t of) { for (int i = 0; i < 4; ++i) file.push_back(static_cast<uint8_t>(of >> 8 * i)); };
+            count(given.size());
+            for (const auto& names : given) {
+                file.push_back(0), count(names.size() / 3);
+                for (size_t i = 0; i < names.size() / 3; ++i) file.insert(file.end(), 1 + 5 + 3 * 4 + 1 + 1, 0);
+            }
+            if (!areas.read(file, StringId("s"), nullptr)) return 1;
+            for (size_t i = 0; i < given.size(); ++i) {
+                SubArea& area = areas.areas()[static_cast<uint32_t>(i)];
+                area.m_actors = StringId(given[i][0].c_str()), area.m_area_actors = StringId(given[i][1].c_str());
+                size_t at = 2;
+                for (SubAreaSetup& setup : area.m_setups)
+                    for (StringId SubAreaSetup::*its : {&SubAreaSetup::m_actors, &SubAreaSetup::m_area_actors, &SubAreaSetup::m_setup_actors})
+                        setup.*its = StringId(given[i][at++].c_str());
+            }
+            gather_loose_actors(areas, *scenario);
+            auto groups = scenario->m_groups;
+            std::sort(groups.begin(), groups.end(), [](const auto& a, const auto& b) { return std::string(a.first.c_str()) < b.first.c_str(); });
+            for (const auto& [group, members] : groups) {
                 std::printf("group %s", group.c_str());
                 for (const EntityHandle& handle : members) std::printf(" %d", place_of(handle.get()));
                 std::printf("\n");

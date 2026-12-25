@@ -59,8 +59,8 @@ void read_level_actors(const String& path);    // @ 0x00157910, .bmsld
 void read_level_blocks(const String& path);    // 0x0014B6DC, 0x0014C6A8, .bmsbk
 void remove_husk_in_use();                     // 0x00163D3C, 0x00179E9C
 void read_level_ways(const String& path);      // 0x00157320, .bmsnav
-void gather_loose_things();                    // 0x00161094, with 0x0015E808: what no sub-area has, in groups of their own
-void turn_loose_actors_on();                   // 0x001462D4, with 1
+void gather_loose_things();                    // @ 0x0015E808, and 0x00161094 for blocks: what no sub-area has, in groups of their own
+void turn_loose_actors_on();                   // @ 0x001462D4, with 1
 void remember_level_was_loaded(const StringId& scenario);   // 0x001521DC, 0x001445DC: in capitals, in the game's list at +0x7BC
 void drop_unused_actor_classes();              // 0x0014A814
 bool start_point_is_there(const String& name);   // @ 0x001BB540, among the level's actors
@@ -68,7 +68,7 @@ bool game_has_player();                        // the one that plays
 bool a_player_is_there();                      // that one, or the first
 void put_player_at(const String& start_point);   // 0x00131C94 to 0x00131D9C: placed, and into the sub-area that is there
 bool has_one_sub_area();                       // the sub-areas' +0x144 is 1
-void enter_only_sub_area();                    // 0x00145920, with 0
+void enter_only_sub_area();                    // @ 0x00145920, with 0
 void reset_player();                           // 0x00144938, which calls guicallbacks.OnPlayerReinit
 void turn_scenery_on();                        // 0x00145B90
 void let_sound_groups_go_on();                 // 0x001510D8, all six

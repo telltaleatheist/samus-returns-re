@@ -45,12 +45,36 @@ object at +0x13D0 of the game's, which 0x14B6DC fills from `.bmsbk`.
 Each sub-area takes the setup that the blackboard has for it, or "Default". One that names a setup the sub-area doesn't have counts as "Default" wherever it is looked up (0x19DBEC). Then the
 camera's shapes of each one's setup are put to use, unless its byte says to wait.
 
+## Entering one (0x145920)
+
+From nowhere, as at the title: the surroundings take the setup's look at once (0x15E3BC; a name that isn't in `.bmsev` gives the first look there is), its packs come (0x15FEA4), all
+eight parts are turned on in the order of their numbers (0x18260C), and the scripts get `CurrentScenario.OnSubAreaChange` with two empty names, the sub-area, its setup and true.
+
+A part (0x147FAC) is turned by the name of its group, and asked for again until it is done. The state keeps the names of the groups that are on (+0x08 to +0x20), a bit for each part
+that is on (+0x28), and a bit for each that stays as it is (+0x24), unless it is told to turn even those. Turning the walls off uses them again: they only change when others are used.
+
+| part | what | setup | sub-area's own, without one |
+|---|---|---|---|
+| 0 | the walls (0x178FCC) | +0x2C | |
+| 1 | lights | +0x14 | +0x28 |
+| 2 | lights | +0x18 | +0x2C, never set |
+| 3 | actors (0x1789EC, 0x178C28) | +0x1C | +0x30 |
+| 4 | actors | +0x20 | +0x34, never set |
+| 5 | scenery (0x1D6224, as the lights) | +0x10 | +0x24 |
+| 6 | actors; then the shapes are sorted (0x179C3C) | +0x24 | +0x1C |
+| 7 | blocks (0x188D74); then the shapes are sorted (0x179E70) | +0x28 | +0x20 |
+
+**The actors that no sub-area has** (0x15E808): those of the level's list that are in none of the groups of parts 3, 4 and 6 of any setup get the group `eg_SubArea__NO_SUBAREA_RUNTIME`,
+in the list's order. 0x1462D4 turns it on once, before any sub-area is entered.
+
 ## Not ported yet
 
 - Reading `.bmsem` (0x164B60): the reader takes the names it needs as an argument.
 - The blackboard's section for a scenario (0x1ED424, 0x1BB780): `start` is told it.
-- Entering a sub-area, its packs, and what leaving a level turns off (0x1619AC, whose last part, emptying the lists, is in `read`). The manager's members for these are left out.
-- Nothing calls the reader yet: that comes with the loading of a scenario.
+- A sub-area's packs and actor files (0x1615F8, 0x15FEA4), its sounds and music (0x16477C, 0x1646B0), and the groups of lights, scenery and blocks. The log names each.
+- Crossing from one to another (0x15E008, 0x15E4C0), where what is in both stays (0x147FAC's last argument).
+- What leaving a level turns off (0x1619AC, whose last part, emptying the lists, is in `read`). The manager's members for these are left out.
 
 **Tests:** `sub_areas` (made-up files and music, through 0x1A71A8, 0x1465BC and 0x146058; damaged files are refused) and `sub_areas_real` (each of the cartridge's 19 files, with its music as
-0x164B60 reads it).
+0x164B60 reads it), `sub_area_parts` (entering, and parts turned on and off, through 0x145920, 0x18260C and 0x147FAC), `scenario_list` and `scenario_list_real` (0x15E808 on drawn
+sub-areas), `title_in_play` and `level_in_play` (the game itself, without a window).

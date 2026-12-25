@@ -14,6 +14,8 @@ class EntityLists;
 // The part of the scenario (scenario.h) that everything else needs to know.
 class ScenarioEntities {
  public:
+    using Handles = std::vector<EntityHandle>;
+
     explicit ScenarioEntities(EntityLists& of_game) : m_lists(&of_game) {}
     ScenarioEntities(const ScenarioEntities&) = delete;
 
@@ -24,9 +26,10 @@ class ScenarioEntities {
     // All of a group in, or out, of here and the game's lists. To be called once a step until it says it is done: it queues them, and
     // while the queue isn't empty it goes on with that, whatever the name. @ 0x001789EC, 0x00178C28
     bool turn_group(const StringId& name, bool on);
+    Handles& make_group(const StringId& name);           // an empty one, in the place of one with its name. @ 0x0019CEB0
+    const Handles* find_group(const StringId& name) const;   // null when there is none. @ 0x001BED4C
     CEntity* find(const StringId& name) const;           // among the actors. @ 0x001BB540
 
-    using Handles = std::vector<EntityHandle>;
     static constexpr size_t kRoom = 256;                 // of the next three lists each (0x00158908)
     std::vector<std::pair<StringId, Handles>> m_groups;  // +0x384, a hash table
     Handles m_inside;                                    // +0x0E8

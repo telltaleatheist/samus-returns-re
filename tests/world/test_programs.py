@@ -4,6 +4,13 @@ from harness.program import program
 SUB_AREAS = dict(target="sub_areas_probe", script="tests/world/sub_areas.py")
 program("sub_areas", **SUB_AREAS, needs=["MSR_CODE_BIN"], files=["tests/harness/original.py"])
 program("sub_areas_real", **SUB_AREAS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=["tests/harness/original.py", "tools/packs.py"])
+program("sub_area_parts", target="sub_area_parts_probe", script="tests/world/sub_area_parts.py", needs=["MSR_CODE_BIN"],
+        files=["tests/harness/original.py", "tests/world/sub_areas.py"])
+
+IN_PLAY = dict(target="level_in_play_probe", needs=["MSR_DUMP"])
+program("title_in_play", **IN_PLAY)
+program("level_in_play", **IN_PLAY, arguments=["c10_samus", "s000_surface", "0"])
+program("level_stopped", **IN_PLAY, arguments=["c10_samus", "s000_surface", "stopped"])
 
 ACTORS = dict(target="actor_files_probe", script="tests/world/actor_files.py")
 ACTOR_FILES = ["tests/harness/original.py", "tests/file/device_requests.py", "tests/file/printing_cartridge.h", "tools/reflection.py", "tools/packs.py"]

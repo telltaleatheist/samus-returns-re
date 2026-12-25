@@ -44,7 +44,10 @@ Three things that the reading showed:
 
 - **The scripts' `CurrentScenario.OnLoaded` gets the names of the level before**: +0x320 and +0x324 are set in row 8, after 0x130790 has called it.
 - **The data path is put before the name of the packs' set twice** (0x116544, 0x1169FC). With the path empty, as it starts, that shows nothing.
-- **+0x1378 stops the loading**: 0x130790 looks at it after nearly every step, and returns. What sets it: not checked. 0x116450 goes on and starts the level all the same.
+- **+0x1378 stops the loading**: 0x130790 looks at it after nearly every step, and returns. 0x116450 goes on and starts the level all the same.
+  One place sets it: the script function `Game.FormatSavedGames` (0x22F9AC, the store at 0x22FAB0), not ported. Every store of a register to that offset in the program's ARM code
+  was looked for, also through a base that has part of it added; one that is reached another way wouldn't show. Nothing found takes it away again. So a loading that begins after the
+  saved games were wiped would start a level that isn't there: ours puts nobody into it (docs/fixes.md). Whether the menu ever loads one then: not checked.
 
 ### 0x130790, 7,684 bytes: the files
 
@@ -69,7 +72,7 @@ Three things that the reading showed:
 Then, still in 0x130790:
 
 - 0x15E808 goes through all the actors and all the sub-areas' setups and makes one more group (its name is at 0x705AA0), which 0x1462D4 turns on at once: the actors that no
-  sub-area has (inferred). 0x161094 does the same with the sounds, 0x705A98. All four of the title's actors are in its sub-area's group, so nothing is left for this one there.
+  sub-area has, in any of its setups. 0x161094 does the same with the blocks that break, 0x705A98. All four of the title's actors are in its sub-area's group, so nothing is left for this one there.
 - The `_discardables` packs are unmounted, except in CREDITS (0x1335C0, 548 bytes): from here on the files of this table are gone.
 - **The first sub-area.** With a player or a start point named in the request, the player is placed and the sub-area is the one there. With neither, and exactly one sub-area
   (+0x144 of the manager is 1), that one is entered (0x145920). That is the title's case.
@@ -81,8 +84,9 @@ INGAME also makes two more objects (`*0x76F218`, 0x142D10; `*0x76F278`, 0x14A93C
 
 Not followed: the name ending in `.bgph` that 0x130790 also builds. The title's room has no such file.
 
-**In ours** the actors' file is read into the scenario's list, the shapes and the sub-areas are read, the surroundings' look is kept, and the scripts are loaded and called. Left
-out and named in the log: the scenery and lights, the sounds, the names of `.bmsel`, the blocks, the creatures' paths, the loose things' groups, the first sub-area, the player and the minimap.
+**In ours** the actors' file is read into the scenario's list, the shapes and the sub-areas are read, the surroundings' look is kept, and the scripts are loaded and called. The actors
+that no sub-area has get their group, and the only sub-area is entered (section 3). Left
+out and named in the log: the scenery and lights, the sounds, the names of `.bmsel`, the blocks and their groups, the creatures' paths, the player, the sub-area at a start point and the minimap.
 Also left out, without a line in the log: a list at the game object's +0x1384 that 0x130790 empties (0x1313E4); what is in it: not checked.
 
 ### 0x12F9F0, 1,752 bytes: starting it
@@ -115,8 +119,9 @@ calls `Scenario.ActivateDefaultCamera`. Before all that it waits for a second (0
 
 ## 3. Sub-areas
 
-A **sub-area** has one or more **setups**. A setup names two groups of lights and scenery, groups of actors, a group of sounds, the look and sound of the
-surroundings, and the actor files and packs it needs (0x1465BC). They are read ([sub-areas.md](sub-areas.md)); entering one isn't ported.
+A **sub-area** has one or more **setups**. A setup names two groups of lights and scenery, groups of actors, a group of blocks, the look and sound of the
+surroundings, and the actor files and packs it needs (0x1465BC). They are read, and one can be entered from nowhere ([sub-areas.md](sub-areas.md)): of the table below row 4
+and 5, and the look of row 2, are ported; what turns scenery, lights and blocks on is named in the log.
 
 Entering one (0x145920, 588 bytes):
 
@@ -179,7 +184,7 @@ The room's script calls four script functions of the game that ours only has the
 | g | 0x116450, 0x130790 and 0x12F9F0 themselves, with the packs' two (0x132EF8, 0x1335C0); all else behind hooks that report | 12.4 |
 | h | the model part: its loading and its step (0x3AB2AC, 0x3AB674, 0x3AAE4C) | 0: ported ([entities.md](entities.md), "The model"), but for a model that hangs on another (0x3AAC48, 0x3AA630), 1.9 |
 | i | the sub-areas' file (0x1465BC) | 13.0 |
-| j | the first sub-area's groups turned on (0x145920, 0x147FAC) | 5.2 |
+| j | the first sub-area's groups turned on (0x145920, 0x147FAC) | 0: ported, but for the groups of lights |
 | k | the camera entity "MainCamera" and its part (0x26C724, 0x2EAA24, 0x2EB3B0); it also gets a script part, not counted | 15.1 |
 | l | the camera moved by a file (0x185954, `PlayCameraAnimation`, and 0x4C5C04, by which the menu asks for its view), without what keeps it to a region | 16.0 |
 | | **the room, standing still, in the light of its surroundings** | **152.1** |
@@ -218,7 +223,7 @@ What it needs beyond sections 1 to 5:
 | the scenery: `.bmssd`'s other lists | 0x195EA4 | in o above | MSR-13 |
 | the level's collision and the camera's regions | 0x1573BC, 0x157C80 | written; testing shapes against each other is left, in [collision.md](collision.md) | MSR-9 |
 | the sub-areas' packs | 0x15FEA4 | 14.1 | MSR-13 |
-| the actors and sounds that no sub-area has; crossing from one sub-area to the next | 0x15E808, 0x161094; 0x145D28 | 29.1 | MSR-13 |
+| the blocks that no sub-area has (the actors are ported); crossing from one sub-area to the next | 0x161094; 0x145D28 | 29.1 | MSR-13 |
 | the parts nearly every actor there has: script, collision, interpolation, faction, start point | their classes | 40.7 | MSR-13, MSR-9 |
 | leaving a level | 0x132594 | 60.9 | MSR-13 |
 | blocks that break; creatures' paths | 0x14B6DC, 0x157320 | 34.5, 7.6 | MSR-13, MSR-9 |

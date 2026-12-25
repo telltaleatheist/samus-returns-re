@@ -57,11 +57,22 @@ CEntity* ScenarioEntities::find(const StringId& name) const {
     return nullptr;
 }
 
+ScenarioEntities::Handles& ScenarioEntities::make_group(const StringId& name) {
+    std::erase_if(m_groups, [&](const auto& each) { return each.first == name; });
+    return m_groups.emplace_back(name, Handles()).second;
+}
+
+const ScenarioEntities::Handles* ScenarioEntities::find_group(const StringId& name) const {
+    for (const auto& [its_name, members] : m_groups)
+        if (its_name == name) return &members;
+    return nullptr;
+}
+
 bool ScenarioEntities::turn_group(const StringId& name, bool on) {
     if (m_takes_group) {
-        const auto group = std::find_if(m_groups.begin(), m_groups.end(), [&](const auto& each) { return each.first == name; });
-        for (size_t i = group == m_groups.end() ? 0 : group->second.size(); i-- > 0;) {
-            CEntity* const entity = group->second[i].get();
+        const Handles* const group = find_group(name);
+        for (size_t i = group ? group->size() : 0; i-- > 0;) {
+            CEntity* const entity = (*group)[i].get();
             if (!entity || entity->is_going) continue;
             if ((entity->group == this) != on) change(*entity, on, false);
             if ((m_lists->find(entity->name, EntityLists::kWaitingToo) != nullptr) != on) change(*entity, on, true);

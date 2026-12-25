@@ -82,8 +82,24 @@ const SubAreaSetup* SubAreaState::setup() const {
     return its ? its : m_area->find(default_setup());
 }
 
+StringId group_of_part(const SubArea& area, const SubAreaSetup* setup, SubAreaPart part) {
+    struct Names {
+        StringId SubAreaSetup::*of_setup;
+        StringId SubArea::*of_area;              // null for those that nothing sets
+    };
+    static constexpr Names kNames[kSubAreaPartCount] = {
+        {}, {&SubAreaSetup::m_area_lights, &SubArea::m_area_lights}, {&SubAreaSetup::m_lights, nullptr}, {&SubAreaSetup::m_area_actors, &SubArea::m_area_actors},
+        {&SubAreaSetup::m_setup_actors, nullptr}, {&SubAreaSetup::m_scenery, &SubArea::m_scenery}, {&SubAreaSetup::m_actors, &SubArea::m_actors},
+        {&SubAreaSetup::m_blocks, &SubArea::m_blocks}};
+    const Names& names = kNames[part];
+    if (!setup || !names.of_setup) return StringId();
+    const StringId& its = setup->*names.of_setup;
+    return its.empty() && names.of_area ? area.*names.of_area : its;
+}
+
 bool SubAreas::read(data::Bytes bytes, const StringId& scenario, const List<MusicOfKind>* music) {
-    m_areas.clear();                                              // the end of 0x001619AC
+    m_now = m_before = nullptr;                                   // the end of 0x001619AC
+    m_areas.clear();
     m_states.clear();
     data::FileReader file(bytes);
     file.skip(kHead);
@@ -113,7 +129,9 @@ bool SubAreas::read(data::Bytes bytes, const StringId& scenario, const List<Musi
         if (standard)
             for (SubAreaSetup& setup : area.m_setups)
                 if (&setup != standard) fill_from(*standard, setup);
-        m_states.append({&area, default_setup()});
+        SubAreaState state;
+        state.m_area = &area, state.m_setup = default_setup();
+        m_states.append(state);
     }
     if (!file.good()) {                                           // FIX (A): the original goes on with what the memory held
         m_states.clear();

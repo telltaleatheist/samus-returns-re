@@ -9,8 +9,13 @@
 namespace msr::game {
 
 class Blackboard;
+class ScenarioEntities;
 
-// One way a sub-area can be. What it leaves empty, the one called "Default" gives. The parts are turned on by number in 0x00147FAC.
+// What of a sub-area is turned on and off by itself, by number. 0x00147FAC
+enum SubAreaPart : uint32_t { kWallsPart, kAreaLightsPart, kLightsPart, kAreaActorsPart, kSetupActorsPart, kSceneryPart, kActorsPart, kBlocksPart, kSubAreaPartCount };
+constexpr uint32_t kAllSubAreaParts = 0xFF;      // a bit for each. 0x0017DC90
+
+// One way a sub-area can be. What it leaves empty, the one called "Default" gives.
 struct SubAreaSetup {
     static constexpr uint32_t k3dsSize = 0x80;
 
@@ -60,9 +65,23 @@ struct SubAreaState {
     // The setup it has; if there is none of that name, the default one; if there is none of those, null.
     const SubAreaSetup* setup() const;           // @ 0x0019DBEC
 
+    // Turns one part on or off, unless it is so already, or is kept as it is. To be called until it says it is done.
+    // @ 0x00147FAC, without another sub-area whose things may stay
+    bool turn(SubAreaPart part, bool on, bool even_if_kept);
+    void turn_all(uint32_t parts, bool on, bool even_if_kept);   // @ 0x0018260C, done when it returns
+
     SubArea* m_area = nullptr;                   // +0x00
     StringId m_setup;                            // +0x04
-    // +0x08 not kept, 36 bytes: what is on of its eight parts, 0x00147FAC
+    // The groups that are on.
+    StringId m_actors;                           // +0x08
+    StringId m_scenery;                          // +0x0C
+    StringId m_blocks;                           // +0x10
+    StringId m_area_lights;                      // +0x14
+    StringId m_lights;                           // +0x18
+    StringId m_area_actors;                      // +0x1C
+    StringId m_setup_actors;                     // +0x20
+    uint32_t m_kept = 0;                         // +0x24, a bit for each part that stays as it is; nothing ported sets one
+    uint32_t m_is_on = 0;                        // +0x28, a bit for each part
 };
 
 // The level's music by setup and sub-area (.bmsem, 0x00164B60): only the names, the music itself isn't read yet.
@@ -92,6 +111,11 @@ class SubAreas {
     // Each sub-area has the setup that the blackboard's section has for it, or the default one. Then the cameras' shapes are put to use.
     void start(Blackboard& board, uint32_t section);              // @ 0x00146058
 
+    // Into a sub-area from nowhere: its look and all its parts are turned on, and the scripts are told. From another one it is a crossing, which isn't
+    // ported. again: also when it is there already. @ 0x00145920
+    void enter(SubAreaState& state, bool again);
+
+    const SubAreaState* now() const { return m_now; }             // null until one is entered
     SubAreaState* begin() { return m_states.begin(); }
     SubAreaState* end() { return m_states.end(); }
     List<SubArea>& areas() { return m_areas; }
@@ -100,15 +124,34 @@ class SubAreas {
     // A setup that only the music knows becomes a copy of the default one, with its name.
     void add_setups_of(const List<MusicOfKind>& music);           // @ 0x0015F054
 
-    // +0x000 not kept, 320 bytes: the sub-area being entered or left, its packs and actor files, 0x00145920, 0x0015FEA4
+    // +0x000 not kept, 312 bytes: how far a crossing is, and the packs and actor files that come and go, 0x0015E008, 0x0015FEA4
+    SubAreaState* m_now = nullptr;               // +0x138
+    SubAreaState* m_before = nullptr;            // +0x13C
     List<SubAreaState> m_states;                 // +0x140
     List<SubArea> m_areas;                       // +0x158
     // +0x170 not kept, 88 bytes: more of the first
 };
 extern SubAreas* g_sub_areas;                    // @ 0x0076F240
 
+// The group for a part other than the walls: the setup's, or the sub-area's for one that the setup has no name for. Empty without a setup.
+StringId group_of_part(const SubArea& area, const SubAreaSetup* setup, SubAreaPart part);
+
+// The actors that are in no group of any setup, in a group of their own. Without any there is no such group. @ 0x0015E808
+void gather_loose_actors(SubAreas& sub_areas, ScenarioEntities& scenario);
+const StringId& loose_actors();                  // @ 0x00705AA0, that group's name
+
 // In the level's shapes (level_shapes.h). Nothing without a level.
 void use_camera_shape(const StringId& name);     // 0x00179BBC, unless it is in use already
 void settle_camera_shapes();                     // 0x001D2248
+
+// What entering one does to the level; level_loading_steps.cpp. The ones that give back a bool are to be called until it is true.
+void enter_surroundings(const SubAreaState& state);          // 0x0015E3BC: the look, the sounds and the music, all at once
+void load_sub_area_packs(const SubAreaState& state);         // 0x001615F8, 0x0015FEA4
+void cross_sub_areas(const SubAreaState& from, const SubAreaState& to);   // 0x0015E008, 0x0015E4C0
+void use_level_walls(const StringId& name);                  // @ 0x00178FCC, which also keeps the name
+bool turn_scenery_group(const StringId& name, bool on);      // 0x001D6224: scenery or lights
+bool turn_actor_group(const StringId& name, bool on);        // @ 0x001789EC, 0x00178C28
+bool turn_block_group(const StringId& name, bool on);        // 0x00188D74
+void settle_level_shapes();                                  // @ 0x00179C3C, 0x00179E70
 
 }  // namespace msr::game

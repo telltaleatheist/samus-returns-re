@@ -93,7 +93,7 @@ Scenario::~Scenario() {
     if (m_lists->m_scenario == this) m_lists->m_scenario = nullptr;
 }
 
-// Left out: it stops before the shapes, after a camera and between two actors when the game is being quit (+0x1378 of the game object).
+// Left out: it stops before the shapes, after a camera and between two actors when +0x1378 of the game object is set (docs/level-loading.md).
 bool Scenario::read_list(data::Bytes file, ActorClasses& classes) {
     data::FileReader from(file);
     from.skip(8);
@@ -146,9 +146,7 @@ void Scenario::read_named(data::FileReader& from) {
 // A name that none of its actors has is passed over. A group takes the place of one with its name.
 void Scenario::read_groups(data::FileReader& from) {
     counted(from, [&] {
-        const StringId name(from.text());
-        std::erase_if(m_groups, [&](const auto& each) { return each.first == name; });
-        Handles& group = m_groups.emplace_back(name, Handles()).second;
+        Handles& group = make_group(StringId(from.text()));
         counted(from, [&] {
             if (CEntity* const actor = find(StringId(from.text()))) group.emplace_back(actor);
         });

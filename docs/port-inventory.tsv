@@ -1933,17 +1933,17 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00145164	132	8			unknown	none	no evidence			
 001451E8	1788	8			samus	weak	related code 0.74, strength 3.0: callers, shared data, callees			
 001458E4	60	4			unknown	none	no evidence			
-00145920	588	56			world	high	read: goes into a sub-area			
+00145920	588	56			world	high	read: goes into a sub-area	src/game/world/sub_area_parts.cpp enter	sub_area_parts	
 00145B6C	36				world	likely	related code 1.00, strength 3.0: neighbors, callers			
 00145B90	408	24			world	likely	related code 1.00, strength 3.2: neighbors, callers, callees			
 00145D28	816	24		28	world	high	file 28: reads its variable 00770B0C			
 00146058	636	16		28	world	high	file 28: between 00145D28 and 001462D4	src/game/world/sub_areas.cpp	sub_areas sub_areas_real	
-001462D4	44	8		28	world	high	file 28: reads its variable 00705AA0			
+001462D4	44	8		28	world	high	file 28: reads its variable 00705AA0	src/game/world/level_loading_steps.cpp turn_loose_actors_on	title_in_play level_in_play	
 00146300	24				world	weak	related code 0.85, strength 2.5: neighbors, callees			00146318
 00146318	372	32			world	likely	related code 1.00, strength 2.8: callers, neighbors, callees			
 0014648C	304	4			world	weak	related code 0.83, strength 2.6: neighbors, callers			
 001465BC	6640	128			world	high	read: loads the sub-areas	src/game/world/sub_areas.cpp	sub_areas sub_areas_real	
-00147FAC	2536	56			world	high	read: turns one part of a sub-area on or off			
+00147FAC	2536	56			world	high	read: turns one part of a sub-area on or off	src/game/world/sub_area_parts.cpp turn	sub_area_parts	
 00148994	496	8			engine	weak	related code 0.65, strength 1.8: callers	src/game/tunables/balance_file.cpp find_tunable	balance_file shipped_values	
 00148B84	224				samus	weak	related code 0.75, strength 1.5: callers			
 00148C64	36				graphics-engine	weak	related code 0.60, strength 0.9: callers			
@@ -2315,7 +2315,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0015E3BC	260	16		28	world	high	file 28: reads its variable 00705A90			
 0015E4C0	468	52		28	world	high	file 28: between 0015E3BC and 0015E808			
 0015E694	372	28		28	world	high	file 28: between 0015E3BC and 0015E808			
-0015E808	2124	20		28	world	high	file 28: reads its variable 00705AA0			
+0015E808	2124	20		28	world	high	file 28: reads its variable 00705AA0	src/game/world/loose_actors.cpp gather_loose_actors	scenario_list scenario_list_real	
 0015F054	2208	16		28	world	high	file 28: between 0015E808 and 00161094	src/game/world/sub_areas.cpp	sub_areas sub_areas_real	
 0015F8F4	1456	100		28	world	high	file 28: between 0015E808 and 00161094			
 0015FEA4	4592	100		28	world	high	read: loads and drops the sub-areas' packs			
@@ -2349,7 +2349,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00164094	220	12			world	weak	related code 0.71, strength 1.8: callers			
 00164170	900	28			world	weak	related code 0.61, strength 1.8: callers			
 001644F4	356	32			graphics-engine	high	read: reads a level's environment visuals			
-00164658	88				unknown	none	no evidence			
+00164658	88				unknown	none	no evidence	src/game/world/level_loading_steps.cpp enter_surroundings	title_in_play	
 001646B0	204	4			world	weak	related code 0.67, strength 1.5: callers			
 0016477C	84				world	weak	related code 0.69, strength 1.5: callers			
 001647D0	660				unknown	none	no evidence			
@@ -2647,10 +2647,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001795A4	784	16		934	world	high	file 934: between 00178FCC and 00179D28			
 001798B4	776	16		934	world	high	file 934: between 00178FCC and 00179D28			
 00179BBC	128			934	world	high	file 934: between 00178FCC and 00179D28	src/game/world/level_shapes.cpp	collision_spaces	
-00179C3C	64	4		934	world	high	file 934: between 00178FCC and 00179D28			
+00179C3C	64	4		934	world	high	file 934: between 00178FCC and 00179D28	src/game/world/level_loading_steps.cpp settle_level_shapes	title_in_play level_in_play	
 00179C7C	172	4		934	world	high	file 934: between 00178FCC and 00179D28			
 00179D28	328	16		934	world	high	file 934: reads its variable 007608B4	src/game/world/level_shapes.cpp	collision_spaces	
-00179E70	44				world	likely	related code 1.00, strength 2.5: callers, neighbors			
+00179E70	44				world	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/world/level_loading_steps.cpp settle_level_shapes	title_in_play level_in_play	
 00179E9C	160	12			world	weak	related code 0.78, strength 3.4: neighbors, callers			
 00179F3C	996	176			world	likely	related code 1.00, strength 2.0: callers, neighbors			
 0017A320	1080	36			graphics-engine	weak	related code 0.65, strength 1.8: callers			
@@ -2699,7 +2699,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0017D844	484				unknown	none	no evidence	src/game/base/list.h		
 0017DA28	308	4			world	weak	related code 0.90, strength 1.8: callers			
 0017DB5C	308	4			world	weak	related code 0.88, strength 1.8: callers			
-0017DC90	196	24			unknown	none	no evidence			
+0017DC90	196	24			unknown	none	no evidence	src/game/world/sub_areas.h kAllSubAreaParts	sub_area_parts	
 0017DD54	4				unknown	none	no evidence			
 0017DD58	96				unknown	none	no evidence	src/game/reflection/class.cpp	menu_delete_widget_0018C774	
 0017DDB8	616	16			collision	likely	related code 0.95, strength 4.8: shared data, callers	src/game/collision/collider.cpp	colliders colliders_real	
@@ -2767,7 +2767,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00181F38	468	20			world	weak	related code 1.00, strength 1.7: callers, neighbors			
 0018210C	836	8			world	weak	related code 0.70, strength 1.9: callers, shared data, neighbors			
 00182450	444				world	weak	related code 1.00, strength 1.8: callers, neighbors			
-0018260C	112				world	likely	related code 0.86, strength 2.1: callers, neighbors, callees			
+0018260C	112				world	likely	related code 0.86, strength 2.1: callers, neighbors, callees	src/game/world/sub_area_parts.cpp turn_all	sub_area_parts	
 0018267C	108				unknown	none	no evidence			
 001826E8	16				unknown	none	no evidence			
 001826F8	72	16			world	likely	called only by 001761BC and what it calls			
@@ -3116,7 +3116,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0019CBA0	276	12			world	weak	related code 0.84, strength 2.2: neighbors, callers			
 0019CCB4	272	12			world	weak	related code 0.77, strength 1.5: neighbors			
 0019CDC4	236	4			world	likely	called only by 001668C8 and what it calls	src/game/world/scenario.cpp read_named	scenario_list scenario_list_real level_real	
-0019CEB0	1228	4			world	likely	related code 1.00, strength 3.8: neighbors, callers	src/game/world/scenario.cpp read_groups	scenario_list scenario_list_real level_real	
+0019CEB0	1228	4			world	likely	related code 1.00, strength 3.8: neighbors, callers	src/game/world/scenario_entities.cpp make_group	scenario_list scenario_list_real level_real	
 0019D37C	228	4			world	likely	called only by 001668C8 and what it calls	src/game/world/scenario.cpp read_named	scenario_list scenario_list_real level_real	
 0019D460	200	8			world	likely	related code 1.00, strength 2.5: callers, neighbors			
 0019D528	188				world	weak	related code 0.77, strength 1.5: neighbors	src/game/world/scenario_entities.cpp remove_later	entity_steps entity_steps_real level_real	
@@ -3318,7 +3318,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A96F4	12	4	returns constant	908	engine	high	file 908: reads its variable 0079ABD4			
 001A9700	12	4	returns constant	704	collision	high	file 704: reads its variable 00790778			
 001A970C	12	4	returns constant	915	enemies	high	file 915: reads its variable 0079AFC0			
-001A9718	256	4			unknown	none	no evidence			
+001A9718	256	4			unknown	none	no evidence	src/game/world/level_loading_steps.cpp enter_surroundings	title_in_play	
 001A9818	544	12			unknown	none	no evidence			
 001A9A38	136	8			graphics-engine	weak	related code 0.82, strength 1.5: callers	src/game/graphics/surroundings.cpp	surroundings_apply_001D092C	
 001A9AC0	112	4			graphics-engine	weak	related code 0.86, strength 1.5: callers	src/game/graphics/surroundings.cpp	surroundings_apply_001D092C	
@@ -3656,7 +3656,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001BEC08	20				unknown	none	no evidence			
 001BEC1C	136				unknown	none	no evidence			
 001BECA4	168				unknown	none	no evidence			
-001BED4C	104				unknown	none	no evidence			
+001BED4C	104				unknown	none	no evidence	src/game/world/scenario_entities.cpp find_group	scenario_list scenario_list_real	
 001BEDB4	48	4			unknown	none	no evidence			
 001BEDE4	12				sdk	likely	related code 1.00, strength 2.5: callers, neighbors			
 001BEDF0	220	48			sdk	high	same code as A Link Between Worlds 00592354			

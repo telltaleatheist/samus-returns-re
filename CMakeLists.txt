@@ -252,11 +252,13 @@ add_library(msr_game STATIC
   src/game/world/level_loading_steps.cpp
   src/game/world/level_shapes.cpp
   src/game/world/model_component.cpp
+  src/game/world/loose_actors.cpp
   src/game/world/movement.cpp
   src/game/world/player_movement.cpp
   src/game/world/samus_movement.cpp
   src/game/world/scenario.cpp
   src/game/world/scenario_entities.cpp
+  src/game/world/sub_area_parts.cpp
   src/game/world/sub_areas.cpp)
 target_include_directories(msr_game PUBLIC src)
 target_link_libraries(msr_game PUBLIC msr_lua msr_clock msr_float_math msr_data)   # each needs the other
@@ -401,6 +403,10 @@ add_executable(movements_probe EXCLUDE_FROM_ALL tests/world/movements_probe.cpp)
 target_link_libraries(movements_probe PRIVATE msr_data)
 add_executable(sub_areas_probe EXCLUDE_FROM_ALL tests/world/sub_areas_probe.cpp)
 target_link_libraries(sub_areas_probe PRIVATE msr_game)
+add_executable(sub_area_parts_probe EXCLUDE_FROM_ALL tests/world/sub_area_parts_probe.cpp)
+target_link_libraries(sub_area_parts_probe PRIVATE msr_game)
+add_executable(level_in_play_probe EXCLUDE_FROM_ALL tests/world/level_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(level_in_play_probe PRIVATE msr_data msr_platform)
 add_executable(colliders_probe EXCLUDE_FROM_ALL tests/collision/colliders_probe.cpp)
 target_link_libraries(colliders_probe PRIVATE msr_game)
 add_executable(space_probe EXCLUDE_FROM_ALL tests/collision/space_probe.cpp)

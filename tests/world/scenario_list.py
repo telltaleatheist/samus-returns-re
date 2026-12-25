@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The scenario object (0x158614) and what a level's list (.bmsld, 0x157910) puts in it, ours (src/game/world/scenario.h) against the original's: the
 points, paths, shapes and cameras; which actors, of which file, where they stand and which way they face, what each part is told and in which order;
-which files the scenario keeps, and its groups. Then some actors and some that aren't of the list are turned on, two groups too, and the scenario ends.
+which files the scenario keeps, and its groups. The actors that no sub-area has get a group of their own (0x15E808). Then some actors and some that aren't of the list are turned on, two groups too, and the scenario ends.
 
 Without an argument: drawn lists of drawn actor files, and damaged ones, which only ours is given. With "real": every level's list in the player's
 dump, with the actor files it names. The original's scenario is its own, with its lists and its walls. The parts are as in entities.py. Run by
@@ -20,6 +20,7 @@ from entities import GAME, R, arm, byte, call, files, hexed, name_at, out, put, 
 from unicorn import UcError  # noqa: E402
 
 LISTS = 19
+LOOSE = "eg_SubArea__NO_SUBAREA_RUNTIME"
 ACTORS, GROUPS = (b"door", b"door_1", b"x", b"y", b"z", b"nobody"), (b"one", b"two", b"three")     # few, so that names come twice
 state = entities.state
 for at, way in {0x1ACA48: "placed", 0x1ACA54: "turned"}.items():     # the model's part is told where it stands
@@ -123,6 +124,37 @@ def read(data, *_):
         out.append(f"group {name_at(node)}" + "".join(f" {lists.index(word(word(handle) + 8))}" for handle in rows(node + 4, 4)))
 
 
+def loose(*areas):
+    """Those that no sub-area has. areas: each three groups that stand in for a setup's without a name, then the three of each setup; - for no name.
+    The sub-areas themselves are laid out here, as 0x1465BC leaves them."""
+    game, at, manager = word(GAME), steps.scene["at"], files.allocate(0x1C8)
+    files.name_of(LOOSE, 0x705AA0)
+
+    def named(at, name):
+        files.name_of("" if name == "-" else name, at)
+    states = files.allocate(0x2C * len(areas) + 4)
+    put(manager + 0x140, states, len(areas))
+    for i, area in enumerate(areas):
+        own, *setups = (three.split(",") for three in area.split(";"))
+        its, first = files.allocate(0x40), files.allocate(0x80 * len(setups) + 4)
+        put(states + 0x2C * i, its)
+        put(its + 4, first, len(setups))
+        for offset, name in zip((0x1C, 0x30, 0x34), (*own, "-")):
+            named(its + offset, name)
+        for j, setup in enumerate(setups):
+            for offset, name in zip((0x24, 0x1C, 0x20), setup):
+                named(first + 0x80 * j + offset, name)
+    put(game + 0x318, at)
+    without_end(0x15E808, manager)
+    show_groups(at)
+
+
+def show_groups(at):
+    # In order of name here: the original's are in a hash table.
+    for node in sorted(chain(at + 0x374 + 0x28, 0x20), key=name_at):
+        out.append(f"group {name_at(node)}" + "".join(f" {lists.index(word(word(handle) + 8))}" for handle in rows(node + 4, 4)))
+
+
 def end():
     """What its destructor does for the entities (0x59E5BC), and a settling."""
     at = steps.scene.pop("at")
@@ -138,7 +170,7 @@ def player(which, slot):
     put(word(GAME) + int(slot, 16), steps.handle(lists.entities_made[int(which)]))
 
 
-COMMANDS = steps.COMMANDS | {"scenario": scenario, "list": read, "end": end, "first": player}
+COMMANDS = steps.COMMANDS | {"scenario": scenario, "list": read, "loose": loose, "end": end, "first": player}
 
 
 # --- drawn lists -----------------------------------------------------------------------------------------------------------------
@@ -235,6 +267,10 @@ def requests(rng, things):
     yield "list", given[names[0] if names else ""].hex(), *names
     groups = [line.split(" ")[1] for line in out if line.startswith("group ")]
     actors = [str(i) for i in range(len(lists.entities_made))]
+    for share in (0.9, 0.3) if len(actors) < 300 else (0.7,):
+        some = lambda: rng.choice(["-", "-", "nobody", *groups] if rng.random() < share else ["-", "nobody"])  # noqa: E731
+        yield "loose", *(";".join([f"{some()},{some()}", *(f"{some()},{some()},{some()}" for _ in range(rng.randrange(3)))]) for _ in range(rng.randrange(1, 4)))
+    loose_ones = sum(line.count(" ") - 1 for line in out if line.startswith(f"group {LOOSE}"))
     for which in rng.sample(actors, min(len(actors), 5)):
         yield "act", "scenario_add", which, "0"
     for i, (name, _) in enumerate(things[:4]):     # not of the list; one is a player
@@ -244,7 +280,8 @@ def requests(rng, things):
             yield "first", str(len(actors) + i), ("0xf0", "0xf4")[i - 1]
     if rng.random() < 0.5 and len(things) > 4:
         yield "act", "delete_later", str(len(actors)), "0"
-    for name in groups[:2]:
+    # Of more than 256 that are in it, the scenario's list has no room for the rest, and the original goes on with those after they were freed.
+    for name in [LOOSE] * (loose_ones < 200) + groups[:2]:
         yield "turn_group", name, "1"
     yield ("end",)
 

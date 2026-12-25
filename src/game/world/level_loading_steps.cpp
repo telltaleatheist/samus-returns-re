@@ -137,7 +137,9 @@ void read_scenery(const String&, const String&) {
 
 void forget_kept_player() { leave_out("what is kept of the player (0x001438B8)"); }
 void tell_player_of_level() { leave_out("the player's parts' being told of a new level (0x00156BB8)"); }
-void drop_sub_areas() { leave_out("the end of the sub-area before (0x00145B6C)"); }
+void drop_sub_areas() {
+    if (sub_areas->now()) leave_out("the end of the sub-area before (0x00145B6C)");
+}
 
 bool load_level_script(const String& path, const String& name) {
     return script::g_script_host->load(path.c_str(), name.c_str(), false) != script::ScriptHost::Load::kFailed;
@@ -184,8 +186,11 @@ void read_level_ways(const String& path) {
     if (open(path.c_str())) leave_out("where creatures can go, .bmsnav (0x0016EE2C)");
 }
 
-void gather_loose_things() { leave_out("the actors and sounds that no sub-area has (0x0015E808, 0x00161094)"); }
-void turn_loose_actors_on() {}   // with the group that isn't made
+void gather_loose_things() {
+    gather_loose_actors(*sub_areas, *level->scenario);
+    leave_out("the blocks that no sub-area has (0x00161094)");
+}
+void turn_loose_actors_on() { level->scenario->turn_group(loose_actors(), true); }   // once: what then waits goes on with the next group that is turned
 void remember_level_was_loaded(const StringId&) { leave_out("the list of levels that were loaded (0x001445DC)"); }
 void drop_unused_actor_classes() { leave_out("the end of actor files that nothing uses (0x0014A814)"); }
 
@@ -194,7 +199,7 @@ bool game_has_player() { return game_entities().m_player.get() != nullptr; }
 bool a_player_is_there() { return game_has_player() || first_player_is_there(); }
 void put_player_at(const String&) { leave_out("the player's place at a start point, and the sub-area there (0x00131C94)"); }
 bool has_one_sub_area() { return sub_areas->end() - sub_areas->begin() == 1; }
-void enter_only_sub_area() { leave_out("the first sub-area (0x00145920)"); }
+void enter_only_sub_area() { sub_areas->enter(*sub_areas->begin(), false); }
 void reset_player() { leave_out("the player's new start (0x00144938)"); }
 void turn_scenery_on() { leave_out("the sub-areas' scenery (0x00145B90)"); }
 void let_sound_groups_go_on() { leave_out("the sounds' going on (0x001510D8)"); }
@@ -213,6 +218,7 @@ void hold_level_sounds() { leave_out("the holding of the sounds (0x0016CBF4)"); 
 void tell_shader_of_fade_in() { leave_out("the shader's \"ACTIVATE_FADE_IN\""); }
 
 void put_players_in_scenario() {
+    if (!level) return;              // FIX (A): the loading was stopped before there was one. The original goes on with null
     const EntityLists& lists = game_entities();
     level->scenario->add(lists.m_first_player.get());
     level->scenario->add(lists.m_second_player.get());   // and the third, which nothing here has
@@ -224,5 +230,38 @@ void start_baby() { leave_out("the baby's start (0x0014DF74)"); }
 void tell_minimap_of_start() { leave_out("the minimap's start (0x0014F5AC)"); }
 void restore_level_things() { leave_out("what the level's things were before (0x0015D704)"); }
 void set_input_on() { g_input_devices->set_enabled(true); }
+
+// --- entering a sub-area (sub_areas.h) ---
+
+// The look: 0x00164658 and 0x001A9718, which gives the first one for a name that isn't there.
+void enter_surroundings(const SubAreaState& state) {
+    const SubAreaSetup* const setup = state.setup();
+    const StringId look = setup ? setup->m_look : StringId();
+    if (g_surroundings && !(g_surroundings->m_name == look) && level->looks.size()) {
+        const SurroundingsPreset* its = level->looks.begin();
+        while (its != level->looks.end() && !(its->m_name == look)) ++its;
+        g_surroundings->apply(its != level->looks.end() ? its : level->looks.begin(), true);
+    }
+    leave_out("a sub-area's sounds and music (0x0016477C, 0x001646B0)");
+}
+
+void load_sub_area_packs(const SubAreaState&) { leave_out("a sub-area's own packs and actor files (0x001615F8, 0x0015FEA4)"); }
+void cross_sub_areas(const SubAreaState&, const SubAreaState&) { leave_out("crossing from one sub-area to another (0x0015E008, 0x0015E4C0)"); }
+void use_level_walls(const StringId& name) { level->shapes.use_walls(name, &g_game->m_board, section_of_level()); }
+
+bool turn_scenery_group(const StringId&, bool) {
+    leave_out("a sub-area's groups of scenery and lights (0x001D6224)");
+    return true;
+}
+
+bool turn_actor_group(const StringId& name, bool on) { return level->scenario->turn_group(name, on); }
+
+bool turn_block_group(const StringId&, bool) {
+    leave_out("a sub-area's group of blocks (0x00188D74)");
+    return true;
+}
+
+// The original waits with it while groups of blocks, or of actors, are still being turned.
+void settle_level_shapes() { level->shapes.m_space.sort(); }
 
 }  // namespace msr::game
