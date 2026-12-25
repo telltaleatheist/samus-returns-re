@@ -9,6 +9,7 @@
 namespace msr::game {
 
 class CEntity;
+class ScenarioEntities;
 
 // vtable 0x006CBB28
 class CComponent : public CTypedObject {
@@ -32,6 +33,8 @@ class CComponent : public CTypedObject {
     virtual void set_trigger_params(MemoryStream& given);            // vtable +0x28. @ 0x002499AC
     virtual void pre_begin_play() {}                                 // vtable +0x2C. @ 0x002498C0
     virtual void begin_play() {}                                     // vtable +0x30. @ 0x002499D8
+    virtual void entered(ScenarioEntities&) {}                       // vtable +0x44, the scenario turned it on. @ 0x0024999C
+    virtual void left(ScenarioEntities&) {}                          // vtable +0x48, or off. @ 0x002499A8
     virtual void step(float delta) { m20 = delta, m25 = false; }     // vtable +0x54. @ 0x002499C8
     virtual void turned_on() {}                                      // vtable +0x58. @ 0x00249A0C
     virtual void turned_off() {}                                     // vtable +0x5C. @ 0x00249824
@@ -44,6 +47,8 @@ class CComponent : public CTypedObject {
     virtual void correct_place(Vector3&) {}                          // of a movement: its vtable +0x9C
     virtual void placed(const Vector3&) {}
     virtual void turned(const Vector3&) {}
+    // Ours too, of a model or a billboard: it isn't in the camera's view. 0x001BBDC4 and 0x001BBDF0 look into them for it.
+    virtual bool is_out_of_view() const { return false; }
 
     bool enabled() const;                                            // and its entity is in play. @ 0x005E3C98
     void enable(bool on);                                            // @ 0x005E3CE4
@@ -51,9 +56,9 @@ class CComponent : public CTypedObject {
     CEntity* entity = nullptr;                                       // +0x08
     int32_t order = 0;                                               // +0x0C, the greatest is first in its entity
     float interval = 0;                                              // +0x10
-    float m14 = 0;                                                   // +0x14, starts as the interval
+    float m14 = 0;                                                   // +0x14, the seconds since its last step; starts as the interval
     bool is_enabled = true;                                          // +0x18, whatever its entity is
-    // +0x1C not kept, 4 bytes: the game's time (+0x1860 of the game object) when it was made
+    float stepped_at = 0;                                            // +0x1C, the game's time at its last step, at first when it was made
     float m20 = 0;                                                   // +0x20
     bool draws_debug = false;                                        // +0x24
     bool m25 = false;                                                // +0x25

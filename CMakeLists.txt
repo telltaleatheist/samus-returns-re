@@ -246,6 +246,7 @@ add_library(msr_game STATIC
   src/game/world/entity_lists.cpp
   src/game/world/husks.cpp
   src/game/world/level_shapes.cpp
+  src/game/world/scenario_entities.cpp
   src/game/world/sub_areas.cpp)
 target_include_directories(msr_game PUBLIC src)
 target_link_libraries(msr_game PUBLIC msr_lua msr_clock msr_float_math msr_data)   # each needs the other

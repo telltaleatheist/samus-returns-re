@@ -6,8 +6,17 @@
 #include "game/graphics/drawer.h"
 #include "game/menus/menu_manager.h"
 #include "game/text/texts.h"
+#include "game/world/entity_lists.h"
 
 namespace msr::game {
+namespace {
+
+EntityLists& entities() {
+    if (!g_game->m_entities) g_game->m_entities = new EntityLists(g_game->m_game_time);
+    return *g_game->m_entities;
+}
+
+}  // namespace
 
 void read_language_texts() {
     if (text::g_texts) text::g_texts->start(text::g_console_language);
@@ -21,7 +30,10 @@ void unload_all(unsigned) {}
 void end_cutscenes() {}
 void end_item_drops() {}
 void close_menus() {}
-void drop_entities() {}
+void drop_entities() {
+    delete g_game->m_entities;
+    g_game->m_entities = nullptr;
+}
 bool cutscene_is_loading() { return false; }
 void step_cutscenes(float) {}
 void load_cutscenes_asked_for() {}
@@ -43,7 +55,8 @@ void turn_off_player_input() {}
 bool scenario_needs_no_restart(const String&) { return true; }
 void show_loading_screen() {}
 void load_scenario(const ScenarioRequest&) {}
-void add_and_delete_entities() { g_game->m_entities.settle(); }
+void step_entities(float delta) { entities().step(delta, true, g_game->m_mode->m_name == "MAINMENU", cutscene_is_playing); }
+void add_and_delete_entities() { entities().settle(); }
 void step_save_thread(float) {}
 void finish_save_or_load() {}
 float sound_volume(SoundGroup) { return 1.0f; }

@@ -19,6 +19,7 @@
 #include "game/world/actor_class_parts.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/scenario_entities.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -42,9 +43,27 @@ void show_stream(MemoryStream& stream) {
     for (const uint8_t byte : bytes) std::printf("%02x", byte);
 }
 
-template <int I> class Double final : public CComponent {
+float game_time = 0;
+std::unique_ptr<EntityLists> kept_lists;
+std::unique_ptr<ScenarioEntities> scenario;   // of entity_steps.py
+std::vector<CEntity*> every;                  // null once deleted
+std::vector<EntityHandle> handles;            // of the same
+bool quiet = false;
+std::map<const CComponent*, std::vector<std::string>> plans;   // what a part does in its next steps
+void act(const std::string& what);
+
+struct CanHide {
+    virtual ~CanHide() = default;
+    virtual void hide(bool hides) = 0;
+};
+
+template <int I> class Double final : public CComponent, public CanHide {
  public:
     const CClass* get_class() const override { return &records[I]; }
+    ~Double() override {
+        if (!quiet) say("end");
+        plans.erase(this);
+    }
     void take_settings(CCharClassComponent* given, bool its_own) override { say("take"), CComponent::take_settings(given, its_own); }
     void start() override { say("start"), CComponent::start(); }
     void prepare() override { say("prepare"), CComponent::prepare(); }
@@ -55,7 +74,20 @@ template <int I> class Double final : public CComponent {
     void begin_play() override { say("begin"), CComponent::begin_play(); }
     void turned_on() override { say("on"), CComponent::turned_on(); }
     void turned_off() override { say("off"), CComponent::turned_off(); }
-    void step(float delta) override { say("step"), CComponent::step(delta); }
+    void entered(ScenarioEntities& given) override { say(&given == scenario.get() ? "entered" : "entered another"); }
+    void left(ScenarioEntities& given) override { say(&given == scenario.get() ? "left" : "left another"); }
+    bool is_out_of_view() const override { return hidden; }
+    void step(float delta) override {
+        std::printf("step %s %s %08x %d\n", name(), settings->name.c_str(), bits(delta), kept_lists->m_player_is_stepping);
+        CComponent::step(delta);
+        if (const auto plan = plans.find(this); plan != plans.end()) {
+            const std::string next = plan->second.front();
+            plan->second.erase(plan->second.begin());
+            if (plan->second.empty()) plans.erase(plan);
+            act(next);
+        }
+    }
+    void hide(bool hides) override { hidden = hides; }
     void correct_place(Vector3& place) override {
         say_at("correct", place);
         if (place.x > 0) place = {place.y, place.z, place.x};
@@ -72,6 +104,7 @@ template <int I> class Double final : public CComponent {
     }
 
  private:
+    bool hidden = false;
     const char* name() const { return records[I].name; }
     void say(const char* what) const { std::printf("%s %s %s\n", what, name(), settings ? settings->name.c_str() : "-"); }
     void say_at(const char* what, const Vector3& v) const { std::printf("%s %s %08x %08x %08x\n", what, name(), bits(v.x), bits(v.y), bits(v.z)); }
@@ -122,9 +155,32 @@ void show(const CEntity& e) {
     std::printf("\n");
 }
 
-std::vector<CEntity*> every;   // null once deleted
+int place_of(const CEntity* entity) { return entity ? static_cast<int>(std::find(every.begin(), every.end(), entity) - every.begin()) : -1; }
+void show_scenario(const EntityLists& lists) {
+    std::printf("scenario");
+    for (const auto* const list : {&scenario->m_inside, &scenario->m_arriving, &scenario->m_leaving}) {
+        for (const EntityHandle& handle : *list) std::printf(" %d", place_of(handle.get()));
+        std::printf(" |");
+    }
+    std::printf(" going");
+    for (const CEntity* const entity : lists.m_going) std::printf(" %d", place_of(entity));
+    for (const auto& group : lists.m_enemy_groups) {
+        std::printf(" |");
+        for (const CEntity* const entity : group) std::printf(" %d", place_of(entity));
+    }
+    std::printf(" turn %u player %d\n", lists.m_enemy_turn, place_of(lists.m_player.get()));
+    for (const CEntity* const e : every) {
+        if (!e) continue;
+        std::printf("one %d %d %d %d %d %d %08x %08x %u %u", place_of(e), e->is_going, e->on, e->group == scenario.get(), e->sleeps, e->steps_always, bits(e->owed),
+                    bits(e->seconds_left), e->steps_taken, e->steps_out_of_view);
+        for (const CComponent* const part : e->parts) std::printf(" %d:%08x:%08x", part->is_enabled, bits(part->m14), bits(part->stepped_at));
+        std::printf("\n");
+    }
+}
+
 void show(const EntityLists& lists) {
-    const auto place_of = [](const CEntity* entity) { return entity ? static_cast<int>(std::find(every.begin(), every.end(), entity) - every.begin()) : -1; };
+    for (size_t i = 0; i < every.size(); ++i)
+        if (!handles[i].get()) every[i] = nullptr;
     std::printf("lists stepped");
     for (uint32_t i = 0; i < lists.m_stepped.m_names.size(); ++i)
         std::printf(" %s=%d", lists.m_stepped.m_names.begin()[i].c_str(), place_of(lists.m_stepped.m_entities.begin()[i]));
@@ -140,6 +196,26 @@ void show(const EntityLists& lists) {
     std::printf(" marks");
     for (const CEntity* const entity : every) entity ? std::printf(" %s:%d%d", entity->name.c_str(), entity->is_new, entity->steps_with_enemies) : std::printf(" -");
     std::printf("\n");
+    if (scenario) show_scenario(lists);
+}
+
+// What a part does in its step, or the test between two.
+void act(const std::string& what) {
+    std::istringstream words(what);
+    std::string name;
+    size_t which = 0;
+    int more = 0;
+    words >> name >> which >> more;
+    CEntity* const one = every.at(which);
+    if (!one) return;
+    if (name == "add") kept_lists->add(one);
+    if (name == "remove") kept_lists->remove(one);
+    if (name == "delete_later") kept_lists->delete_later(*one);
+    if (name == "scenario_add") scenario->add(one);
+    if (name == "scenario_remove") scenario->remove(one);
+    if (name == "scenario_later") scenario->remove_later(*one);
+    if (name == "turn") one->turn(more != 0);
+    if (name == "enable") one->parts[static_cast<uint32_t>(more) / 2]->enable(more % 2 != 0);
 }
 
 Vector3 read_vector(std::istringstream& words) {
@@ -163,7 +239,7 @@ int main() {
     }
     lua::g_state = luaL_newstate();
     std::map<std::string, std::unique_ptr<CCharClass>> actors;
-    auto kept_lists = std::make_unique<EntityLists>();
+    kept_lists = std::make_unique<EntityLists>(game_time);
     std::unique_ptr<CEntity> entity;
     std::string line;
     int doubles = 0;
@@ -216,12 +292,19 @@ int main() {
                 for (float& number : row) number = std::bit_cast<float>(static_cast<uint32_t>(std::stoul(name, nullptr, 16))), words >> name;
             entity->place.m_known = ObjectPlace::kMatrix;
         } else if (what == "fresh") {      // another game object
-            kept_lists = std::make_unique<EntityLists>();
+            quiet = true;
+            kept_lists = std::make_unique<EntityLists>(game_time);
+            scenario.reset();
+            quiet = false;
             every.clear();
+            handles.clear();
+            plans.clear();
+            g_time_speed = 1.0f;
         } else if (what == "new") {
             int flags = 0;
             words >> flags >> more;
             every.push_back(make_entity(lists, more.c_str(), actors.at(name).get(), static_cast<uint8_t>(flags)));
+            handles.emplace_back(every.back());
             show(lists);
         } else if (what == "find") {
             int flags = 0;
@@ -241,7 +324,58 @@ int main() {
             if (what == "going") one->is_going = more != "0", one->mE4 = more == "2";
             show(lists);
         } else if (what == "group") {
-            entity->group = name == "1" ? &table : nullptr;
+            static ScenarioEntities some(lists);
+            entity->group = name == "1" ? &some : nullptr;
+        } else if (what == "scenario") {   // entity_steps.py from here on
+            scenario = std::make_unique<ScenarioEntities>(lists);
+            lists.m_scenario = scenario.get();
+            game_time = 0;
+        } else if (what == "enemy") {
+            actors.at(name)->not_enemy = {};
+            actors.at(name)->mE4 = {};
+        } else if (what == "act") {
+            act(line.substr(4));
+            show(lists);
+        } else if (what == "plan") {       // the part's number, then what it does
+            int part = 0;
+            words >> part;
+            std::getline(words >> std::ws, more);
+            plans[every[static_cast<size_t>(std::stoi(name))]->parts[static_cast<uint32_t>(part)]].push_back(more);
+        } else if (what == "player") {
+            lists.m_player = every[static_cast<size_t>(std::stoi(name))];
+        } else if (what == "camera") {     // its first part passes for one
+            CEntity& one = *every[static_cast<size_t>(std::stoi(name))];
+            one.ways[static_cast<size_t>(Way::kCamera)] = one.parts[0];
+        } else if (what == "speed") {
+            g_time_speed = std::bit_cast<float>(static_cast<uint32_t>(std::stoul(name, nullptr, 16)));
+        } else if (what == "interval") {
+            int part = 0;
+            words >> part >> more;
+            every[static_cast<size_t>(std::stoi(name))]->parts[static_cast<uint32_t>(part)]->interval = std::bit_cast<float>(static_cast<uint32_t>(std::stoul(more, nullptr, 16)));
+        } else if (what == "one") {        // its numbers that nothing ported sets
+            CEntity& one = *every[static_cast<size_t>(std::stoi(name))];
+            uint32_t left = 0;
+            words >> one.sleeps >> one.may_wake >> one.steps_always >> std::hex >> left;
+            one.seconds_left = std::bit_cast<float>(left);
+        } else if (what == "hide") {
+            for (const Way way : {Way::kModelUpdater, Way::kBillboard})
+                if (CComponent* const part = every[static_cast<size_t>(std::stoi(name))]->way(way)) words >> std::ws, dynamic_cast<CanHide&>(*part).hide(words.peek() == '1');
+        } else if (what == "actors" || what == "group_of") {
+            ScenarioEntities::Handles* list = &scenario->m_actors;
+            if (what == "group_of") list = &scenario->m_groups.emplace_back(StringId(name.c_str()), ScenarioEntities::Handles()).second;
+            for (size_t which; words >> which;) list->emplace_back(every[which]);
+        } else if (what == "turn_group") {
+            words >> more;
+            const bool done = scenario->turn_group(StringId(name.c_str()), more == "1");
+            std::printf("done %d\n", done);
+            show(lists);
+        } else if (what == "step") {       // with the camera, in the main menu, in a cutscene; the seconds and the time
+            static bool cutscene;
+            const Vector3 numbers = read_vector(words);
+            cutscene = name[2] == '1';
+            game_time = numbers.y;
+            lists.step(numbers.x, name[0] == '1', name[1] == '1', [] { return cutscene; });
+            show(lists);
         } else if (what == "turn") {
             entity->turn(name == "1");
             show(*entity);
@@ -264,5 +398,7 @@ int main() {
             std::printf("users %d\n", of->users);
         }
     }
+    quiet = true;
+    kept_lists.reset();
     return 0;
 }

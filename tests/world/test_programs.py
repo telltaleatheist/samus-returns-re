@@ -14,6 +14,10 @@ ENTITIES = dict(target="entities_probe", script="tests/world/entities.py")
 ENTITY_FILES = [*ACTOR_FILES, "tests/world/actor_files.py"]
 program("entities", **ENTITIES, needs=["MSR_CODE_BIN"], files=ENTITY_FILES)
 program("entity_lists", target="entities_probe", script="tests/world/entity_lists.py", needs=["MSR_CODE_BIN"], files=[*ENTITY_FILES, "tests/world/entities.py"])
+STEPS = dict(target="entities_probe", script="tests/world/entity_steps.py")
+STEP_FILES = [*ENTITY_FILES, "tests/world/entities.py", "tests/world/entity_lists.py"]
+program("entity_steps", **STEPS, needs=["MSR_CODE_BIN"], files=STEP_FILES)
+program("entity_steps_real", **STEPS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=STEP_FILES)
 program("entities_real", **ENTITIES, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=ENTITY_FILES)
 
 program("shared_animations", target="shared_animations_probe", script="tests/world/shared_animations.py", needs=["MSR_CODE_BIN"],

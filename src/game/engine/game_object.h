@@ -13,13 +13,14 @@
 #include "game/engine/fades.h"
 #include "game/engine/game_modes.h"
 #include "game/input/input_listener.h"
-#include "game/world/entity_lists.h"
 
 namespace msr::script {
 struct SlowMotionValues;
 }
 
 namespace msr::game {
+
+class EntityLists;
 
 // FIX (A): what the original's constructor leaves unset (+0x310, +0x314, +0x36C, +0x74C, +0x1841, +0x1844) starts at 0.
 class GameObject {
@@ -67,11 +68,13 @@ class GameObject {
     static std::vector<GameMode*> s_modes;
 
     // +0x000 not kept, 24 bytes: a list, of entities (?), 0x232DE8
-    EntityLists m_entities;                    // +0x018, +0x03C, +0x0D4, +0x1D4, +0x214
-    // +0x034 not kept, 160 bytes: who steps the enemies, 0x125940; its list of them is in m_entities
-    // +0x0F0 not kept, 16 bytes: handles of the first, second, a third and the present player, 0x1C310C
+    EntityLists* m_entities = nullptr;         // ours alone: made when first needed (game_steps.cpp). It has what is said to be in it below
+    // +0x018 not kept, 28 bytes: the entities stepped each step, 0x12D8BC: in m_entities
+    // +0x034 not kept, 160 bytes: who steps the enemies, 0x125940: in m_entities
+    // +0x0D4 not kept, 28 bytes: the entities that aren't stepped, 0x12D8BC: in m_entities
+    // +0x0F0 not kept, 16 bytes: handles of the first, second, a third and the present player, 0x1C310C: the last is in m_entities
     // +0x100 not kept, 148 bytes: what is kept of the player between scenarios (?), 0x115B40
-    // +0x194 not kept, 64 bytes: the entities to delete, 0x18002C
+    // +0x194 not kept, 192 bytes: the entities that are deleted, leave and come, 0x15AEA8: in m_entities
     String m_previous_mode{""};                // +0x254
     // +0x268 not kept, 24 bytes: the list of modes: s_modes
     GameMode* m_mode = nullptr;                // +0x280
@@ -80,7 +83,7 @@ class GameObject {
     String m_mode_asked_for{""};               // +0x2FC
     uint32_t m_unload = 0;                     // +0x310, what to unload on leaving, as bits
     uint8_t m_unload_packs = 0;                // +0x314, 0 to 2
-    // +0x318 not kept, 4 bytes: the scenario, 0x130790
+    // +0x318 not kept, 4 bytes: the scenario, 0x130790: what is ported of it is in m_entities
     StringId m31C;                             // +0x31C
     StringId m_level;                          // +0x320
     StringId m_scenario;                       // +0x324
@@ -98,7 +101,7 @@ class GameObject {
     script::SlowMotionValues* m_slow_end_values = nullptr;   // +0x3AC, that function's arguments
     float m_time_played = 0.0f;                // +0x3B0
     // +0x3B4 not kept, 92 bytes: the save or load being done, 0x116CB0
-    // +0x410 not kept, 4 bytes: a handle, the camera entity, 0x144CE8
+    // +0x410 not kept, 4 bytes: a handle, the camera entity, 0x144CE8: in m_entities
     String m_profile{""};                      // +0x414
     Blackboard m_profile_board;                // +0x428
     Blackboard m_board;                        // +0x4A8, the game now
@@ -164,7 +167,7 @@ class GameObject {
     bool m1854 = false;                        // +0x1854
     bool m1855 = false;                        // +0x1855
     bool m1856 = false;                        // +0x1856
-    bool m_player_is_stepping = false;         // +0x1858
+    // +0x1858 not kept, 1 byte: the player is being stepped: in m_entities
     bool m_fusion = false;                     // +0x1859
     bool m_fusion_is_forced = false;           // +0x185A
     bool m_hard = false;                       // +0x185B

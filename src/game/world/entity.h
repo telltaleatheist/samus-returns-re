@@ -21,6 +21,7 @@ enum class Way : uint8_t {
 };
 
 class EntityLists;
+class ScenarioEntities;
 
 // vtable 0x006E0750, record 0x00798904. Not in the class table yet: docs/entities.md, "Not ported yet".
 class CEntity : public CTypedObject {
@@ -38,6 +39,8 @@ class CEntity : public CTypedObject {
     void pre_begin_play();                               // the script last. @ 0x001B9AC0
     void begin_play();                                   // once, by the lists. @ 0x00156BFC
     void turn(bool to_on);                               // on or off. @ 0x001B9B64
+    void enter(ScenarioEntities* to);                    // of the scenario, or, with null, of none; the parts are told. @ 0x001B9D10
+    void step(EntityLists& lists, float delta);          // its parts' steps. @ 0x0019B850
     // Puts it there at once, and tells its parts. `corrected`: its movement may choose another place. @ 0x001D73E0
     void put_at(Vector3 to, bool corrected = false);
     void face(const Vector3& angles);                    // the same, in radians. @ 0x001D7200
@@ -47,15 +50,18 @@ class CEntity : public CTypedObject {
     CComponent* part(const StringId& name) const;        // the first of that name, or null. @ 0x001E9878
     CComponent* way(Way which) const { return ways[static_cast<size_t>(which)]; }
     bool in_play() const { return !waits_for_group || group; }
+    bool takes_steps() const { return !is_going && ((on && in_play()) || seconds_left >= 0); }   // inline at 0x0026DF1C
+    bool is_out_of_view() const;                         // @ 0x001BBDC4
+    float time_factor() const;                           // how fast its time goes, while Phase Drift slows it. @ 0x005E315C
 
     // +0x08 not kept, 24 bytes: a chain that nothing ported fills
     // +0x20 not kept, 24 bytes: the names of its class's sounds (docs/actor-files.md)
     // +0x38 not kept, 4 bytes: not known, 1 at first
     StringId name;                       // +0x3C
-    bool is_going = false;               // +0x40, to be deleted (0x0018002C); nothing ported sets it
+    bool is_going = false;               // +0x40, it is deleted before the next step
     List<CComponent*> parts;             // +0x44
     CCharClass* actor_class = nullptr;   // +0x5C
-    const void* group = nullptr;         // +0x60, of the scenario, that turned it on; nothing ported sets it
+    ScenarioEntities* group = nullptr;   // +0x60, the scenario that turned it on
     ObjectPlace place;                   // +0x64
     float mC0 = 0;                       // +0xC0
     float mC4 = 0;                       // +0xC4
@@ -67,7 +73,9 @@ class CEntity : public CTypedObject {
     uint32_t mE4 = 0;                    // +0xE4, not known: lets one that is going be taken out of the lists
     bool is_new = true;                  // +0xE8, until begin_play()
     bool steps_with_enemies = false;     // +0xE9, not with the others
-    // +0xEC not kept, 12 bytes: not known, but for +0xF4, the seconds until it goes (DelMeIn), -1 for never
+    float owed = 0;                      // +0xEC, an enemy's seconds since its last step
+    // +0xF0 not kept, 4 bytes: not known
+    float seconds_left = -1.0f;          // +0xF4, until it goes (DelMeIn); -1: it stays
     bool was_placed = true;              // +0xF8; nothing ported asks or clears it
     // +0xFC not kept, 12 bytes: not known
     bool was_turned = true;              // +0x108, the same
@@ -77,9 +85,12 @@ class CEntity : public CTypedObject {
     bool waits_for_group = true;         // +0x120, not in play until a group turns it on
     HandleLink<CEntity> m_link;          // +0x124
     std::array<CComponent*, static_cast<size_t>(Way::kCount)> ways{};   // +0x128
-    // +0x1BC not kept, 8 bytes: not known
+    uint32_t steps_taken = 0;            // +0x1BC
+    uint32_t steps_out_of_view = 0;      // +0x1C0, since it was last in view
     bool on = false;                     // +0x1C4
-    // +0x1C5 not kept, 3 bytes: not known
+    bool sleeps = false;                 // +0x1C5, no part steps until it is in view; nothing ported sets it
+    bool may_wake = true;                // +0x1C6; nothing ported clears it
+    bool steps_always = false;           // +0x1C7, of an enemy: every step, in view or not; nothing ported sets it
 
  private:
     void find_ways(CComponent& added);                   // @ 0x001D6A00
@@ -87,8 +98,11 @@ class CEntity : public CTypedObject {
 
 using EntityHandle = Handle<CEntity>;                    // @ 0x001EEBD4, 0x001C310C
 
+// How fast time goes for all but the player: below 1 while Phase Drift slows it. Nothing ported sets it. @ 0x0070EBF8
+extern float g_time_speed;
+
 // Of 0x1A8290's flags; docs/entities.md has the others.
-enum EntityFlag : uint8_t { kListed = 0x02, kBeginsPlay = 0x04, kFlag118 = 0x10, kWaitsForGroup = 0x20, kStaysOff = 0x80 };
+enum EntityFlag : uint8_t { kListed = 0x02, kBeginsPlay = 0x04, kFlag118 = 0x10, kWaitsForGroup = 0x20, kInScenario = 0x40, kStaysOff = 0x80 };
 
 // A new entity of that class, with its parts, told what the file says, at 0, 0, 0. Null without a class. Its name is that one or, if
 // something in the lists has it, one like it. With kListed the lists own it, else the caller does. @ 0x001A8290, with 0x001A4C24

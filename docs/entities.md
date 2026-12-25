@@ -2,7 +2,7 @@
 
 Every creature, door, item and shot is an *entity* (class `CEntity`, 0x1C8 bytes, 0x1E9910). It does nothing by itself: what it does is in its *parts*,
 each an object of a class derived from `CComponent` (0x30 bytes, 0x24982C). Its actor file ([actor-files.md](actor-files.md)) names the parts and what each is told.
-Ours is `src/game/world/entity.h`, `component.h` and, for the lists, `entity_lists.h`. *Metroid: Samus Returns*, USA v0; addresses are in the decompressed `code.bin`.
+Ours is `src/game/world/entity.h`, `component.h` `entity_lists.h` for the lists and the step, and `scenario_entities.h`. *Metroid: Samus Returns*, USA v0; addresses are in the decompressed `code.bin`.
 
 ## Making one
 
@@ -54,26 +54,74 @@ When it is the player who is placed, the object at `*0x76F228` goes through enti
 
 ## The lists
 
-The game object holds them; ours are `EntityLists`, its `m_entities`.
+The game object holds them; ours are `EntityLists`, its `m_entities`, which it only points to: a test of the game object needs no entities then.
 
 | offset | what |
 |---|---|
 | +0x018 | those that take steps, each with the name it had when it was added |
-| +0x034 | who steps the enemies; the list of them is at +0x3C. They are in the one above too, but their +0xE9 keeps them out of its step |
+| +0x034 | who steps the enemies: a list of them at +0x3C, four more at +0x58. They are in the one above too, but their +0xE9 keeps them out of its step |
 | +0x0D4 | those whose actor file says so (its +0xE4): never stepped, but for one step of 0 seconds for the model part when they come |
-| +0x194 | those to be deleted (0x18002C). Not ported |
+| +0x0FC | the player, as a handle |
+| +0x194 | those to be deleted (0x18002C) |
 | +0x1D4 | those that leave, as handles |
 | +0x214 | those that come |
+| +0x318 | the scenario, which has lists of its own (below) |
+| +0x410 | the entity with a camera, as a handle. When it is null, 0x144CE8 looks in the first list, then among those that come, and takes the last that has a camera part |
 
-**Once a step** (0x116338) those that leave are taken out (0x12F50C), and those that come are put in (0x1300D4), where each new one's parts are told `BeginPlay`. So an entity is in play from the next step on.
+**Once a step** (0x116338) the scenario's own lists are settled, those to be deleted are (0x14428C), those that leave are taken out (0x12F50C), and those that come are put in (0x1300D4), where each new one's parts are told `BeginPlay`. So an entity is in play from the next step on.
 In a table the last one takes the place of the one taken out, and with it its turn in the step.
 
 **A name of its own** (0x1E10B8). While something has the name, it is cut at its last `_` and gets the next number: a second `door` becomes `door_1`, and a second `door_left` becomes `door_1` too.
 
-**Found by name** (0x1C5E0C): among the first and the third list, unless one of that name leaves. Flag 0x04 looks among those that come too, 0x08 finds those that leave too, 0x02 looks in the scenario (0x1BB540).
-A table is searched by the name an entity came with, so one that a script renamed is found by its old name, and isn't taken out when it leaves. Whether a script of the game renames one: not checked.
+**Found by name** (0x1C5E0C): among the first and the third list, unless one of that name leaves. Flag 0x04 looks among those that come too, 0x08 finds those that leave too, 0x02 looks among the scenario's actors when nothing else is found (0x1BB540).
+A table is searched by the name an entity came with, so one that a script renamed is found by its old name, and isn't taken out when it leaves. Whether a script of the game renames one: not checked. When such a one is deleted, the original keeps pointing
+at it; ours takes it out (fixes.md).
 
 A handle is null once its entity is gone (+0x124, 0x1EEBD4): `src/game/base/handle.h`, which colliders use too.
+
+**Deleted** (0x18002C): it is marked (+0x40) and listed, and stays where it is until the lists are settled. Nobody steps it anymore; the step that it is in goes on.
+
+## The step
+
+0x26DBD4, once per step of the game: in INGAME unless it is paused, and in MAINMENU, but in neither while a cutscene plays (a third caller, 0x26DAA8: not read). An entity takes steps when it isn't to be deleted, and is on and in play, or has a time
+to live (+0xF4 of 0 or more). In this order:
+
+1. The player. The byte +0x1858 of the game object is 1 meanwhile.
+2. The entity with the camera.
+3. Without a player that is all, but in the main menu.
+4. The list at +0x18, in its order, without the enemies. Nothing leaves out the player or the camera's entity here, so one that is in the list steps twice.
+5. The enemies (0x3D7A0C).
+
+The lists change only between steps: one that a part adds, takes out or deletes in the middle of a step is added or gone when the lists are settled. But a deleted one, one turned off
+or one taken out of its group is passed over from then on, so whether it still steps this time depends on the order.
+
+Phase Drift slows all but the player and the camera's: their time goes by the entity's own factor (+0x11C) or, when that is below 0, by the one at 0x70EBF8 (0x5E315C). While that is 1, time is as it was.
+
+**One entity** (0x19B850): its time to live runs down, and at the end it is deleted. The steps since it was last in view are counted (+0x1C0). One that sleeps (+0x1C5) does nothing until it is in view.
+Then its parts, in their order, those that are enabled. A part with an interval (+0x10) gets a step once that has passed, as long as the whole intervals in it; one with an interval below 0 gets none.
+
+**The enemies.** Those in view step each time. One that has been out of view for more than 5 steps goes to the smallest of four groups. Each step one group has its turn, and its enemies step by all the time
+that passed since their last (+0xEC), at most 4/30 of a second; the rest wait. One that comes in view is back among the others at once. So an enemy out of view steps once in four.
++0x1C7 keeps one out of the groups. The numbers 4 and 1/30: 0x10DF68, 0x125844, 0x1408F0.
+
+## The scenario's
+
+The scenario object (`*(game object + 0x318)`) isn't ported; what it has of entities is `ScenarioEntities`. An entity is of the scenario when its +0x60 is set, and one that waits for its group is
+in play only then. Going in or out (0x1B9D10) each part is told: +0x48 when it leaves, +0x44 when it comes, and with that that it is on or off, if it waited for its group.
+
+| offset | what |
+|---|---|
+| +0x070 | the queue of changes, with the next at +0x88 |
+| +0x08C | the queue is empty: another group can be asked for |
+| +0x0E8 | those of the scenario |
+| +0x128 | those that come at the next settling (0x140630); who puts them there: not checked |
+| +0x168 | those that go then (0x19D528, 0x1581D0) |
+| +0x384 | the groups: a name, and handles |
+| +0x514 | handles of the actors in the level's list |
+
+**A group turned on** (0x1789EC): each of its entities, the last first, goes in the scenario and in the game object's lists, unless it is there. Turned off (0x178C28) it leaves both, but isn't deleted.
+Once there is a player, what comes in is queued, unless it has a trigger part; what goes out isn't. The function is called step after step until it says that it is done, and each call takes a quarter of the queue,
+at least 64, less one (0x19D878). While that lasts it goes on with the queue whatever group it is asked for.
 
 ## Calls by name
 
@@ -107,18 +155,23 @@ never one of those at hand, and code for a ported component can't take it for on
 
 ## `CComponent`'s table
 
-At 0x6CBB28. Ours has those that ported code calls: +0x14 to +0x30, +0x54 to +0x5C and +0x6C. The others:
+At 0x6CBB28. Ours has those that ported code calls: +0x14 to +0x30, +0x44, +0x48, +0x54 to +0x5C and +0x6C. The others:
 
 | | |
 |---|---|
 | +0x34 | takes the order and the interval from the settings again (0x2498D0); +0x3C calls it |
 | +0x70 | given what the script's `SetVisible` was (0x5926A0); nothing in `CComponent` itself |
-| +0x38, +0x40 to +0x50, +0x60 to +0x68, +0x74 | nothing in `CComponent`; what they are for: not checked |
+| +0x38, +0x40, +0x4C, +0x50, +0x60 to +0x68, +0x74 | nothing in `CComponent`; what they are for: not checked |
 
 ## Not ported yet
 
-- **The step** of the entities, the scenario's lists, and deleting one (0x18002C, 0x14428C).
-- Flags 0x08 and 0x40; flag 0x02 of finding.
+- **Who fills them:** nothing ported makes the scenario, its groups or actors (the reader of a level's list, 0x1668C8 and 0x18A560), or says who the player is.
+- **Left out of the step:** the kept player's timers (0x254300), the player exchanged for another (0x1E12AC), where the ears are (0x1B2090), entities without an actor file dropped when
+  the byte +0x139C asks for it (0x26E0E8), and whether a sleeping entity without a model is in view (0x1BE718, 1,256 bytes): it wakes at once.
+- **Left out of deleting one:** the objects at `*0x76F228` and `*0x76F320` forget it (0x180B24, 0x162928), its sounds stop (0x19B834), and the store at `*0x76F270` keeps some for later instead
+  (0x163814). Ours deletes all. Flag 0x08, which takes one out of that store, goes with it.
+- **From one group to another** when the player crosses over (0x1795A4, 0x1798B4): what is in both stays. It needs the sub-areas' manager.
+- The triggers that an entity is in, when it leaves the scenario (the chain at +0x08, 0x1C85CC).
 - An actor file with +0x116 set gives its entities to the object at `*0x76F320` as they come (0x183958).
 - **The sounds that the actor file lists**, which are loaded after the calls (0x1B1A7C).
 - **What scripts see:** `CEntity` isn't in the class table. Its fields and functions need where it stands, the cameras and the game object's lists.
@@ -130,6 +183,8 @@ At 0x6CBB28. Ours has those that ported code calls: +0x14 to +0x30, +0x54 to +0x
   asked, and does what `CComponent` does. Compared are what is asked of whom, in order and with the arguments; the parts, the pointers and the numbers; then the same as the entity
   and its parts are turned on and off, asked, put somewhere, turned there, and dropped. The same files are then made without the doubles: each part is an empty one.
 - `entity_lists`: entities of drawn files and names, made, added, taken out, renamed, deleted and looked for, and the lists settled now and then. The original's lists are its own.
+- `entity_steps`: a player, a camera, enemies, a scenario with groups, and many steps in all states. In their steps parts have entities added, taken out, deleted, put in and out of the scenario, turned
+  on and off, and other parts enabled. Compared are who steps after whom, by how much, and all lists and counts. `entity_steps_real`: the same with the cartridge's actor files.
 - `entities_real`: the same as the first with the cartridge's 400 files, 2,784 parts.
 
 What the single components do, and their own fields, isn't in them.

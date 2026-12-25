@@ -1,0 +1,107 @@
+#include "game/world/scenario_entities.h"
+
+#include <algorithm>
+
+#include "game/world/entity_lists.h"
+
+namespace msr::game {
+namespace {
+
+using Handles = ScenarioEntities::Handles;
+
+Handles::iterator place_of(Handles& list, const CEntity* entity) {
+    return std::find_if(list.begin(), list.end(), [&](const EntityHandle& handle) { return handle.get() == entity; });
+}
+
+// @ 0x001DCC04
+void drop(Handles& list, const CEntity* entity) {
+    if (const auto at = place_of(list, entity); at != list.end()) list.erase(at);
+}
+
+}  // namespace
+
+void ScenarioEntities::add(CEntity* entity) {
+    if (!entity) return;
+    drop(m_leaving, entity);
+    if (entity->group || place_of(m_inside, entity) != m_inside.end()) return;
+    m_inside.emplace_back(entity);
+    entity->enter(this);
+}
+
+void ScenarioEntities::remove(CEntity* entity) {
+    if (!entity) return;
+    for (Handles* const list : {&m_inside, &m_leaving, &m_arriving}) drop(*list, entity);
+    entity->enter(nullptr);
+}
+
+void ScenarioEntities::remove_later(CEntity& entity) {
+    drop(m_arriving, &entity);
+    if (place_of(m_leaving, &entity) == m_leaving.end()) m_leaving.emplace_back(&entity);
+}
+
+// What the parts are told may change the lists.
+void ScenarioEntities::settle() {
+    while (!m_leaving.empty()) {
+        if (CEntity* const entity = m_leaving.front().get())
+            remove(entity);
+        else
+            m_leaving.erase(m_leaving.begin());          // FIX (A): deleted meanwhile, which the original doesn't know
+    }
+    for (size_t i = 0; i < m_arriving.size(); ++i) add(m_arriving[i].get());
+    m_arriving.clear();
+}
+
+CEntity* ScenarioEntities::find(const StringId& name) const {
+    for (const EntityHandle& handle : m_actors)
+        if (CEntity* const entity = handle.get(); entity && !entity->is_going && entity->name == name) return entity;
+    return nullptr;
+}
+
+bool ScenarioEntities::turn_group(const StringId& name, bool on) {
+    if (m_takes_group) {
+        const auto group = std::find_if(m_groups.begin(), m_groups.end(), [&](const auto& each) { return each.first == name; });
+        for (size_t i = group == m_groups.end() ? 0 : group->second.size(); i-- > 0;) {
+            CEntity* const entity = group->second[i].get();
+            if (!entity || entity->is_going) continue;
+            if ((entity->group == this) != on) change(*entity, on, false);
+            if ((m_lists->find(entity->name, EntityLists::kWaitingToo) != nullptr) != on) change(*entity, on, true);
+        }
+        m_takes_group = false;
+    }
+    if (!step_queue()) return false;
+    m_takes_group = true;
+    return true;
+}
+
+// Once there is a player only what a trigger is, and what goes, is done at once.
+void ScenarioEntities::change(CEntity& entity, bool adds, bool of_game) {
+    const Change wanted{&entity, adds, of_game};
+    if (adds && m_lists->m_player.get() && !entity.way(Way::kTrigger))
+        m_queue.push_back(wanted);
+    else
+        make(wanted);
+}
+
+// FIX (A): one that was deleted while it was queued is null here. The original goes on with the freed one.
+void ScenarioEntities::make(const Change& change) {
+    CEntity* const entity = change.entity.get();
+    if (change.of_game)
+        change.adds ? m_lists->add(entity) : m_lists->remove(entity);
+    else
+        change.adds ? add(entity) : remove(entity);
+}
+
+// A quarter of the queue at a time, 64 at the least, less one. What is queued meanwhile goes with the rest when the last is done.
+bool ScenarioEntities::step_queue() {
+    const auto count = static_cast<uint32_t>(m_queue.size());
+    for (uint32_t left = std::max(count / 4, 64u); --left && m_next < count;) {
+        const Change next = m_queue[m_next++];
+        make(next);
+    }
+    if (m_next < count) return false;
+    m_next = 0;
+    m_queue.clear();
+    return true;
+}
+
+}  // namespace msr::game

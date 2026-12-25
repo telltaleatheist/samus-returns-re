@@ -2,8 +2,17 @@
 
 #include <algorithm>
 
+#include "crt/arm_float.h"
+#include "game/world/scenario_entities.h"
+
 namespace msr::game {
+
+using crt::canonical;
+
 namespace {
+
+// 1/30 for each of the enemies' groups, 0x00125844: as much as passes until a group's next turn.
+constexpr float kLongestStep = 0x1.111112p-5f * 4;
 
 // The last takes its place.
 template <class T> void remove_at(List<T>& list, uint32_t index) {
@@ -36,12 +45,21 @@ void EntityTable::remove(const StringId& name) {
     remove_at(m_entities, index);
 }
 
+void EntityTable::forget(const CEntity& entity) {
+    for (uint32_t i = m_entities.size(); i-- > 0;)
+        if (m_entities[i] == &entity) {
+            remove_at(m_names, i);
+            remove_at(m_entities, i);
+        }
+}
+
 // One that was renamed can be there twice, and one may delete another: a handle knows.
 EntityLists::~EntityLists() {
     std::vector<EntityHandle> all;
     for (const List<CEntity*>* const list : {&m_stepped.m_entities, &m_idle.m_entities})
         for (CEntity* const entity : *list) all.emplace_back(entity);
-    for (CEntity* const entity : m_waiting) all.emplace_back(entity);
+    for (const std::vector<CEntity*>* const list : {&m_waiting, &m_going})
+        for (CEntity* const entity : *list) all.emplace_back(entity);
     for (const EntityHandle& handle : all) delete handle.get();
 }
 
@@ -53,12 +71,14 @@ CEntity* EntityLists::find(const StringId& name, uint8_t flags) const {
         if (flags & kWaitingToo)
             for (CEntity* const entity : m_waiting)
                 if (entity->name == name) return entity;
-        return nullptr;
-    }
-    if (!(flags & kLeavingToo))
+    } else if (!(flags & kLeavingToo)) {
         for (const EntityHandle& handle : m_leaving)
-            if (const CEntity* const entity = handle.get(); entity && entity->name == name) return nullptr;
-    return found;
+            if (const CEntity* const entity = handle.get(); entity && entity->name == name) {
+                found = nullptr;
+                break;
+            }
+    }
+    return !found && flags & kScenarioToo && m_scenario ? m_scenario->find(name) : found;
 }
 
 bool EntityLists::is_taken(const std::string& name) const {
@@ -97,12 +117,46 @@ void EntityLists::remove(CEntity* entity) {
     stop_waiting(entity);
 }
 
+bool EntityLists::drop_enemy(CEntity& entity) {
+    const auto drop_from = [&](List<CEntity*>& list) {
+        CEntity** const at = list.find(&entity);
+        if (at == list.end()) return false;
+        remove_at(list, static_cast<uint32_t>(at - list.begin()));
+        entity.steps_with_enemies = false;
+        return true;
+    };
+    return drop_from(m_enemies) || std::any_of(m_enemy_groups.begin(), m_enemy_groups.end(), drop_from);
+}
+
+void EntityLists::delete_later(CEntity& entity) {
+    if (entity.is_going || std::find(m_going.begin(), m_going.end(), &entity) != m_going.end()) return;
+    entity.is_going = true;
+    m_going.push_back(&entity);
+    stop_waiting(&entity);
+    stay(&entity);
+    // Left out: the object at *0x0076F228 forgets it (0x00180B24), and its sounds stop (0x0019B834).
+}
+
+// What a part does as its entity goes may have more deleted, so the loop looks at the list's length again.
+void EntityLists::delete_those_going() {
+    for (size_t i = 0; i < m_going.size(); ++i) {
+        CEntity& entity = *m_going[i];
+        m_idle.remove(entity.name);
+        if (is_enemy(entity)) drop_enemy(entity);
+        m_stepped.remove(entity.name);
+        if (entity.group) entity.group->remove(&entity);
+        // Left out: the objects at *0x0076F320 and *0x0076F228 forget it (0x00162928, 0x00180B24), and the store at *0x0076F270 keeps
+        // some instead of having them deleted (0x00163814).
+        // FIX (A): where the original forgets one, as after a change of name, and goes on with it when it is freed.
+        for (EntityTable* const table : {&m_stepped, &m_idle}) table->forget(entity);
+        while (drop_enemy(entity)) {}
+        delete &entity;
+    }
+    m_going.clear();
+}
+
 void EntityLists::take_out(CEntity& entity) {
-    if (is_enemy(entity))
-        if (CEntity** const at = m_enemies.find(&entity); at != m_enemies.end()) {   // @ 0x0014E030
-            remove_at(m_enemies, static_cast<uint32_t>(at - m_enemies.begin()));
-            entity.steps_with_enemies = false;
-        }
+    if (is_enemy(entity)) drop_enemy(entity);
     m_stepped.remove(entity.name);
     m_idle.remove(entity.name);
     stop_waiting(&entity);
@@ -134,11 +188,86 @@ void EntityLists::take_in() {
 }
 
 void EntityLists::settle() {
-    // Left out: the scenario's own (0x001581D0, 0x00140630), those that are deleted (0x0014428C), and 0x0016D428 between the two.
+    if (m_scenario) m_scenario->settle();
+    delete_those_going();
     for (const EntityHandle& handle : m_leaving)
         if (CEntity* const entity = handle.get()) take_out(*entity);
     m_leaving.clear();
+    // Left out: 0x0016D428, on the object at *0x0076F2E0.
     take_in();
+}
+
+// The last that has one, not the first.
+CEntity* EntityLists::camera() {
+    const auto look_at = [this](CEntity* entity) {
+        if (entity->way(Way::kCamera)) m_camera = entity;
+    };
+    if (!m_camera.get()) std::for_each(m_stepped.m_entities.begin(), m_stepped.m_entities.end(), look_at);
+    if (!m_camera.get()) std::for_each(m_waiting.begin(), m_waiting.end(), look_at);
+    return m_camera.get();
+}
+
+void EntityLists::step(float delta, bool with_camera, bool in_main_menu, bool (*cutscene_is_playing)()) {
+    // Left out: the timers of what is kept of the player between scenarios (0x00254300).
+    CEntity* const camera_entity = camera();
+    // Left out: 0x0026E0E8, which deletes those without an actor file when the byte +0x139C asks for it.
+    m_player_is_stepping = true;
+    if (CEntity* const player = m_player.get(); player && player->takes_steps()) player->step(*this, delta);
+    m_player_is_stepping = false;
+    // Left out: the player may be exchanged for another here (0x001E12AC).
+    const bool has_player = m_player.get();
+    if (with_camera && camera_entity && camera_entity->takes_steps() && !cutscene_is_playing()) camera_entity->step(*this, delta);
+    if (!has_player && !in_main_menu) return;
+    // Left out: without a cutscene, where the ears are (0x001B2090), between the camera and the player.
+    List<CEntity*>& stepped = m_stepped.m_entities;
+    for (uint32_t i = 0; i < stepped.size(); ++i)
+        if (CEntity& entity = *stepped[i]; entity.takes_steps() && !entity.steps_with_enemies)
+            entity.step(*this, canonical(entity.time_factor() * delta));
+    step_enemies(delta);
+}
+
+void EntityLists::step_enemy(CEntity& enemy, float delta) {
+    const float owed = canonical(enemy.owed + canonical(enemy.time_factor() * delta));
+    enemy.step(*this, kLongestStep < owed ? kLongestStep : owed);
+}
+
+// Those in view step each time. The others are shared out among the groups after some steps out of view, and a group steps when it has
+// its turn, by all the time that passed.
+void EntityLists::step_enemies(float delta) {
+    const auto wait = [delta](CEntity& enemy) { enemy.owed = canonical(enemy.owed + canonical(enemy.time_factor() * delta)); };
+    const auto smaller = [](const List<CEntity*>& a, const List<CEntity*>& b) { return a.size() < b.size(); };
+    for (uint32_t which = 0; which < m_enemy_groups.size(); ++which) {
+        List<CEntity*>& group = m_enemy_groups[which];
+        for (uint32_t i = 0; i < group.size();) {
+            CEntity* const enemy = group[i];
+            if (!enemy->is_out_of_view() || !enemy->steps_out_of_view || enemy->steps_always) {
+                m_enemies.append(enemy);
+                remove_at(group, i);
+                continue;
+            }
+            which == m_enemy_turn ? step_enemy(*enemy, delta) : wait(*enemy);
+            ++i;
+        }
+    }
+    // The first of the smallest gets from the first of the biggest.
+    List<CEntity*>& smallest = *std::min_element(m_enemy_groups.begin(), m_enemy_groups.end(), smaller);
+    List<CEntity*>& biggest = *std::max_element(m_enemy_groups.begin(), m_enemy_groups.end(), smaller);
+    while (biggest.size() > smallest.size() + 1) {
+        smallest.append(biggest[biggest.size() - 1]);
+        biggest.resize(biggest.size() - 1);
+    }
+    m_enemy_turn = (m_enemy_turn + 1) % static_cast<uint32_t>(m_enemy_groups.size());
+    for (uint32_t i = 0; i < m_enemies.size();) {
+        CEntity* const enemy = m_enemies[i];
+        if (enemy->is_out_of_view() && enemy->steps_out_of_view > 5 && !enemy->steps_always) {
+            std::min_element(m_enemy_groups.begin(), m_enemy_groups.end(), smaller)->append(enemy);
+            wait(*enemy);
+            remove_at(m_enemies, i);
+            continue;
+        }
+        step_enemy(*enemy, delta);
+        ++i;
+    }
 }
 
 }  // namespace msr::game

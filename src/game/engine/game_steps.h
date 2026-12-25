@@ -45,6 +45,7 @@ void turn_off_player_input();                  // 0x0017F5A0, on the +0x13C of t
 bool scenario_needs_no_restart(const String& scenario);   // 0x0012BD58, which always says yes
 void show_loading_screen();                    // 0x001362DC
 void load_scenario(const ScenarioRequest& request);   // 0x00116450
+void step_entities(float delta);               // 0x0026DBD4, with 1
 void add_and_delete_entities();                // 0x00116338
 void step_save_thread(float delta);            // 0x0011FC88
 void finish_save_or_load();                    // 0x00116CB0

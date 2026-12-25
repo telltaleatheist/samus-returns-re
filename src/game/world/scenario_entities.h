@@ -1,0 +1,52 @@
+// The entities that the scenario has turned on, and its groups, which turn many on or off at once. docs/entities.md, "The scenario's".
+#pragma once
+#include <cstdint>
+#include <utility>
+#include <vector>
+
+#include "game/base/string_id.h"
+#include "game/world/entity.h"
+
+namespace msr::game {
+
+class EntityLists;
+
+// A part of the original's scenario object, which isn't ported.
+class ScenarioEntities {
+ public:
+    explicit ScenarioEntities(EntityLists& of_game) : m_lists(&of_game) {}
+    ScenarioEntities(const ScenarioEntities&) = delete;
+
+    void add(CEntity* entity);                           // at once: it is in play. @ 0x001D7F6C
+    void remove(CEntity* entity);                        // the same, no longer. @ 0x00157370
+    void remove_later(CEntity& entity);                  // by the next settle(). @ 0x0019D528
+    void settle();                                       // @ 0x001581D0, 0x00140630
+    // All of a group in, or out, of here and the game's lists. To be called once a step until it says it is done: it queues them, and
+    // while the queue isn't empty it goes on with that, whatever the name. @ 0x001789EC, 0x00178C28
+    bool turn_group(const StringId& name, bool on);
+    CEntity* find(const StringId& name) const;           // among the actors. @ 0x001BB540
+
+    using Handles = std::vector<EntityHandle>;
+    std::vector<std::pair<StringId, Handles>> m_groups;  // +0x384, a hash table; nothing ported fills it
+    Handles m_inside;                                    // +0x0E8
+    Handles m_arriving;                                  // +0x128, by the next settle(); nothing ported fills it
+    Handles m_leaving;                                   // +0x168
+    Handles m_actors;                                    // +0x514, of the level's list; nothing ported fills it
+
+ private:
+    struct Change {
+        EntityHandle entity;
+        bool adds;
+        bool of_game;                                    // the game's lists, else these
+    };
+    void change(CEntity& entity, bool adds, bool of_game);   // @ 0x0019D648
+    void make(const Change& change);
+    bool step_queue();                                   // true: it is empty. @ 0x0019D878
+
+    EntityLists* m_lists;                                // ours alone: the game object's
+    std::vector<Change> m_queue;                         // +0x070
+    uint32_t m_next = 0;                                 // +0x088, of the queue
+    bool m_takes_group = true;                           // +0x08C
+};
+
+}  // namespace msr::game

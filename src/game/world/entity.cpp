@@ -1,12 +1,19 @@
 #include "game/world/entity.h"
 
+#include "crt/arm_float.h"
 #include "game/base/sort.h"
 #include "game/lua/script_garbage.h"
 #include "game/reflection/class_table.h"
 #include "game/tunables/samus_tunables.h"
 #include "game/world/entity_lists.h"
+#include "game/world/scenario_entities.h"
 
 namespace msr::game {
+
+using crt::canonical;
+
+float g_time_speed = 1.0f;
+
 namespace {
 
 // The part of that name, if it is of that class, or of one derived from it.
@@ -188,6 +195,69 @@ void CEntity::turn(bool to_on) {
         if (parts[i]->is_enabled) to_on ? parts[i]->turned_on() : parts[i]->turned_off();
 }
 
+// Parts that come while the others are told aren't.
+void CEntity::enter(ScenarioEntities* to) {
+    if (group == to) return;
+    ScenarioEntities* const from = group;
+    // Left out: it leaves the triggers it is in (0x001C85CC), which are in the chain at +0x08.
+    group = to;
+    const bool wakes = waits_for_group && on;
+    const uint32_t count = parts.size();
+    for (uint32_t i = 0; i < count; ++i) {
+        CComponent& part = *parts[i];
+        if (from) part.left(*from);
+        if (to) part.entered(*to);
+        if (wakes && part.is_enabled) to ? part.turned_on() : part.turned_off();
+    }
+}
+
+bool CEntity::is_out_of_view() const {
+    const CComponent* part = way(Way::kModelUpdater);
+    if (!part) part = way(Way::kBillboard);
+    return part && part->is_out_of_view();
+}
+
+float CEntity::time_factor() const { return g_time_speed != 1.0f && drift_factor >= 0 ? drift_factor : g_time_speed; }
+
+// A part with an interval steps once that has passed, by whole intervals.
+void CEntity::step(EntityLists& lists, float delta) {
+    if (is_going) return;
+    if (seconds_left > 0) {
+        seconds_left = canonical(seconds_left - delta);
+        if (seconds_left <= 0) {
+            seconds_left = -1.0f;
+            lists.delete_later(*this);                   // its parts still step
+        }
+    }
+    const bool out_of_view = is_out_of_view();
+    steps_out_of_view = out_of_view ? steps_out_of_view + 1 : 0;
+    // Left out: whether one without a model is in view (0x001BE718). It is taken to be.
+    if (sleeps && may_wake && !(way(Way::kModelUpdater) && out_of_view)) sleeps = false;
+    if (!sleeps) {
+        const float now = lists.game_time();
+        for (uint32_t i = 0; i < parts.size(); ++i) {
+            CComponent& part = *parts[i];
+            if (!part.is_enabled) continue;
+            float passed = delta;
+            if (part.interval == 0) {
+                part.m14 = 1.0f;
+            } else if (part.interval > 0) {
+                const float since = canonical(part.m14 + delta);
+                const int32_t times = crt::to_s32(since / part.interval);
+                passed = canonical(static_cast<float>(times) * part.interval);
+                part.m14 = canonical(since - passed);
+                if (times <= 0) continue;
+            } else {
+                continue;
+            }
+            part.stepped_at = now;
+            part.step(passed);
+        }
+    }
+    owed = 0;
+    ++steps_taken;
+}
+
 CComponent* CEntity::part(const StringId& wanted) const {
     for (CComponent* const part : parts)
         if (part->settings && part->settings->name == wanted) return part;
@@ -214,6 +284,7 @@ CEntity* make_entity(EntityLists& lists, const char* name, CCharClass* of, uint8
     for (const auto& settings : of->parts) {
         std::unique_ptr<CComponent> part = make_component(settings->component);
         if (!part) continue;
+        part->stepped_at = lists.game_time();
         part->take_settings(settings.get(), false);
         entity->add(std::move(part));
     }
@@ -230,6 +301,7 @@ CEntity* make_entity(EntityLists& lists, const char* name, CCharClass* of, uint8
     if (!(flags & kStaysOff)) entity->turn(true);
     entity->put_at({0, 0, 0});
     entity->face({0, 0, 0});
+    if (flags & kInScenario && lists.m_scenario) lists.m_scenario->add(entity);
     collect_script_garbage();
     return entity;
 }

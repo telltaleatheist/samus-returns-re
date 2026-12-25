@@ -110,6 +110,13 @@ def on_call(*_):
     out.append(f"call {class_of(part)} {part_name(part)} {name_at(given)} {name_at(given + 4)} {byte(given + 0x30)} {bytes_at(given + 8)}")
 
 
+def on_step(*_):
+    part, delta = uc.reg_read(R[0]), uc.reg_read(arm.UC_ARM_REG_S0)
+    out.append(f"step {class_of(part)} {part_name(part)} {delta:08x} {byte(word(GAME) + 0x1858)}")
+    if "in_step" in state:             # what this part does in its step, entity_steps.py
+        state["in_step"](part, delta)
+
+
 def answers(*_):
     out.append(f"answer {uc.reg_read(R[0])}")
 
@@ -159,7 +166,7 @@ FACED = {0x1D7294: 0x148, 0x1D72E0: 0x19C, 0x1D7344: 0x168, 0x1D7368: 0x170, 0x1
 
 HOOKS = {0x1A8608: on_create, 0x1A860C: on_created, 0x2499DC: says("take"), 0x24981C: says("start"), 0x2498C4: says("prepare"), 0x249EC0: says("params"),
          0x249974: says("scenario"), 0x2499AC: says("trigger"), 0x2498C0: says("pre"), 0x2499D8: says("begin"), 0x249A0C: says("on"), 0x249824: says("off"),
-         0x249A14: on_call, 0x249A58: answers, 0x249AF8: answers, 0x1C60CC: on_function, 0x2499C8: says("step"), 0x5A4AD8: on_field,
+         0x249A14: on_call, 0x249A58: answers, 0x249AF8: answers, 0x1C60CC: on_function, 0x2499C8: on_step, 0x24999C: says("entered"), 0x2499A8: says("left"), 0x249F40: says("end"), 0x5A4AD8: on_field,
          CORRECT: correct, PLACED: return_now, 0x1733B0: return_now, 0x14B368: return_now, 0x173384: return_now, 0x163DE0: return_now, 0x1E2360: return_now,
          0x1B1A7C: return_now, 0x51C578: return_now, 0x181B78: return_now}   # its sounds loaded, let go, and stopped by its audio part
 HOOKS |= {at: at_part("placed", way, arm.UC_ARM_REG_R4, files.SP) for at, way in PUT.items()}
