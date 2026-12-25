@@ -237,11 +237,29 @@ has, in a straight line and at its own speed (0x1D092C sets off, 0x120C4C goes o
 - A preset can have other speeds for whoever comes from a certain preset. No file of the game's has any.
 - **At the start** (0x11066C) the fog goes from 600 to 5,000, and the depth color is 1, 1, 1 with -150. Whether there is fog at all, the level's loading says (0x1644F4): only when it has presets.
 
+**The surroundings' file** (`surroundings_file.h`, from 0x1872EC) has 8 bytes that nothing looks at (`MSEV` and a version), how many presets there are, and the presets one after the other. Numbers have 4 bytes, and a text ends with a 0. A preset is
+its name and then seven blocks in this order, each with the numbers below, a count, and that many rows: the name of the preset one comes from, and one speed or two.
+
+| block | numbers | speeds in a row |
+|---|---|---:|
+| fog | speed, color (4), the reach's speed, reach | 2 |
+| overall light | speed, color (4) | 1 |
+| depth color | speed, color (3), the fourth number | 1 |
+| picture's color | speed, color (4), the strength's speed, strength | 2 |
+| player's light | speed, three colors (4 each), the range's speed, range (2) | 2 |
+| corners | sky's speed and color (3), ground's speed and color (3) | 2 |
+| bloom | speed, color (3) | 1 |
+
+All 232 presets have a count of 0 in every block. The original keeps the rows a list had when the count is 0 or less; the game always reads into a new list (0x14B4CC), so it doesn't show.
+
+**Compared with the original:** the values' step and applying a preset (`test_surroundings.py`); the fog's way to the world's pass and back, through the original's own pass, kind and drawer (`test_world_fog.py`); and the file's reader, on made-up files and on the
+cartridge's 19 (`surroundings_files.py`).
+
 **Who picks a preset:** the sub-area the player is in (0x15E3BC, by name through 0x164658), the script function `SetCurrentEnvironmentPreset` (0x2424AC), and the code of file 738, a boss (0x39DF48, 0x39E378, 0x39F1E4).
 
 **Not ported:**
 
-- who picks a preset, and the level's loading of them (0x1644F4). Until then nothing is applied, and the picture has the values the object is made with;
+- who picks a preset, and the level's loading of them (0x1644F4, which would call our reader). Until then nothing is applied, and the picture has the values the object is made with;
 - the light that follows the player: its step (0x120964), its colors (0x1355BC, 0x1A9B68) and its range (0x1357C4, 0x1A9E1C). `step_player_light`, `color_player_light` and `set_player_light_range` have its place and do nothing;
 - **bloom**: its color is kept (`m_bloom`) and not used. The effect that takes `PP_BLOOM_COLOR_FACTOR` is one of those the world's drawer has at +0xCC (told through 0x590788); ours has none of them.
 

@@ -10,6 +10,7 @@
 namespace msr::game {
 
 // One of a level's looks, by name. Speeds are parts of the way in a second; one below a thousandth: at once.
+// @ 0x001A78A4, copied @ 0x001C71D4
 struct SurroundingsPreset {
     static constexpr uint32_t k3dsSize = 0x17C;
 

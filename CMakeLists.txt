@@ -276,6 +276,7 @@ add_library(msr_data STATIC
   src/game/graphics/text_object.cpp
   src/game/graphics/surroundings.cpp
   src/game/graphics/surroundings_drawing.cpp
+  src/game/graphics/surroundings_file.cpp
   src/game/graphics/world_drawer.cpp
   src/game/graphics/world_entries.cpp
   src/game/text/label_layout.cpp
@@ -337,6 +338,8 @@ target_link_libraries(model_files_probe PRIVATE msr_data)
 add_executable(model_requests_probe EXCLUDE_FROM_ALL tests/resource/model_requests_probe.cpp)
 target_link_libraries(model_requests_probe PRIVATE msr_data)
 target_include_directories(model_requests_probe PRIVATE tests/file)
+add_executable(surroundings_files_probe EXCLUDE_FROM_ALL tests/graphics/surroundings_files_probe.cpp)
+target_link_libraries(surroundings_files_probe PRIVATE msr_data)
 add_executable(material_lives_test EXCLUDE_FROM_ALL tests/graphics/material_lives_test.cpp)
 target_link_libraries(material_lives_test PRIVATE msr_data msr_platform)
 add_executable(model_object_probe EXCLUDE_FROM_ALL tests/graphics/model_object_probe.cpp)
