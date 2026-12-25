@@ -163,6 +163,11 @@ void show_handlers(const CDisplayObject* widget, const CLowerScreenMenu& menu) {
     std::printf("\n");
 }
 
+int number_of_file(const FileSlot& slot) {
+    const auto* const mode = static_cast<const MainMenuMode*>(GameObject::s_modes[1]);
+    return slot.m_file ? int(slot.m_file - mode->m_files) + 1 : 0;
+}
+
 void show_parts(const CLowerScreenMenu& m) {
     const auto show_all = [](const auto&... part) { (show_part(part), ...); };
     show_all(m.m_composition, m.m_top, m.m_top_info, m.m_top_title, m.m_top_left, m.m_top_right, m.m_top_ornament_left, m.m_top_ornament_right,
@@ -212,7 +217,7 @@ void show_parts(const CLowerScreenMenu& m) {
         for (int i = 0; i < 11; ++i) show(s.m_colors[i]);
         std::printf(" %s %s", s.m_selected_picture, s.m_normal_picture);
         for (const uint32_t x : s.m94) std::printf(" %08x", x);
-        std::printf(" %08x '%s'", s.m154, s.m80.c_str());
+        std::printf(" %d '%s'", number_of_file(s), s.m80.c_str());
         for (const String& text : s.mBC) std::printf(" '%s'", text.c_str());
         std::printf("\n");
         show_all(s.m_number, s.m_energy, s.m_tanks, s.m_reserve_energy, s.m_reserve_special, s.m_reserve_missiles, s.m_icon, s.m_metroids, s.m_difficulty,
@@ -245,7 +250,7 @@ void show_entered(const MainMenuMode& mode) {
     std::printf("fade %d", fade.m_fade_in_waits);
     for (const float x : {fade.m_color[0], fade.m_color[1], fade.m_color[2], fade.m_alpha, fade.m_seconds, fade.m_delay, fade.m_waited})
         std::printf(" %08x", std::bit_cast<uint32_t>(x));
-    std::printf("\nmode %x %x %x %d husks [%d, %d]\n", unsigned(mode.m24C[0]), unsigned(mode.m24C[1]), unsigned(mode.m24C[2]), mode.m258, g_husks[0].m3C,
+    std::printf("\nmode %x %x %x %d husks [%d, %d]\n", unsigned(mode.m24C[0]), unsigned(mode.m24C[1]), unsigned(mode.m24C[2]), mode.m_files_are_read, g_husks[0].m3C,
                 g_husks[1].m3C);
 }
 
@@ -269,6 +274,30 @@ void show_kept(CLowerScreenMenu& m) {
                                              static_cast<CDisplayObject*>(m.m_fade.get()), m.m_circle.get(), m.m_background_logo.get(),
                                              static_cast<CDisplayObject*>(m.m_top_fade.get())})
         std::printf(" %08x/%08x/%d", unsigned(f(part->m_own.m_angle)), unsigned(f(part->m_own.m_color.a)), part->m_own.m_enabled);
+}
+
+// What a file's button shows, by the parts from +0xF8 on, and the flags of its summary.
+void show_files(CLowerScreenMenu& m, const MainMenuMode& mode) {
+    const auto show_one = [](const auto& part) {
+        const CDisplayObject& w = *part.get();
+        std::printf("%d", w.m_own.m_enabled);
+        if (const auto* const sprite = dynamic_cast<const CSprite*>(&w)) std::printf(" '%s'", sprite->m_picture_name.c_str());
+        if (const auto* const label = dynamic_cast<const CLabel*>(&w)) show(label->m_given);
+        std::printf("\n");
+    };
+    for (uint32_t i = 0; i < 3; ++i) {
+        const FileSlot& s = m.m_slots[i];
+        std::printf("file %d %d", number_of_file(s), s.m_number.get()->m_parent->m_own.m_enabled);
+        for (const uint32_t x : s.m94) std::printf(" %u", x);
+        std::printf(" '%s' '%s' '%s' '%s'", s.m80.c_str(), s.mBC[0].c_str(), s.mBC[1].c_str(), s.mBC[2].c_str());
+        const FileSummary& f = mode.m_files[i];
+        std::printf(" %d%d%d%d%d\n", f.m_is_there, f.m_is_completed, f.m_metroid_2_unlocked, f.m_concept_art_unlocked, f.m_music_unlocked);
+        show_one(s.m_number), show_one(s.m_energy);
+        for (const auto& tank : s.m_tanks) show_one(tank);
+        const auto show_all = [&](const auto&... part) { (show_one(part), ...); };
+        show_all(s.m_reserve_energy, s.m_reserve_special, s.m_reserve_missiles, s.m_icon, s.m_metroids, s.m_difficulty, s.m_completion, s.m_time, s.m_new_game,
+                 s.m_federation, s.m_weave);
+    }
 }
 
 // By the function that the original has for it: see answer() in menu_scripts.py, whose arguments follow it in `given`.
@@ -363,7 +392,7 @@ int main() {
             g_menus = new MenuManager(read_file);   // left behind with its widgets, as the program does
             g_game = new GameObject;
             mode = new MainMenuMode;
-            GameObject::s_modes.assign(1, new CreditsMode);
+            GameObject::s_modes.assign({new CreditsMode, mode});
             g_husks.resize(2);
         } else if (what == "start") {
             g_menus->start();
@@ -407,6 +436,22 @@ int main() {
             std::vector<int> given;
             for (size_t i = 1; i < part.size() && !part[i].empty(); ++i) given.push_back(std::stoi(part[i]));
             show_answer(*static_cast<CLowerScreenMenu*>(mode->m_menu.get()), given);
+        } else if (what == "ready") {
+            mode->m_files_are_read = part[1] == "1";
+        } else if (what == "record") {
+            const auto number = [&](size_t i) { return std::bit_cast<float>(uint32_t(std::stoul(part[i], nullptr, 16))); };
+            FileSummary& f = mode->m_files[std::stoul(part[1])];
+            bool* const flags[] = {&f.m_is_there, &f.m_is_completed, &f.m_metroid_2_unlocked, &f.m_concept_art_unlocked, &f.m_music_unlocked,
+                                   &f.m_has_energy_tank, &f.m_energy_tank_is_full, &f.m_has_special_tank, &f.m_special_tank_is_full,
+                                   &f.m_has_missile_tank, &f.m_missile_tank_is_full};
+            for (size_t i = 0; i < std::size(flags); ++i) *flags[i] = part[2][i] == '1';
+            float* const numbers[] = {&f.m_energy, &f.m_most_energy, &f.m_metroids_left, &f.m_seconds, &f.m_percent};
+            for (size_t i = 0; i < std::size(numbers); ++i) *numbers[i] = number(3 + i);
+            f.m_difficulty = std::stoi(part[8]);
+        } else if (what == "files") {
+            show_files(*static_cast<CLowerScreenMenu*>(mode->m_menu.get()), *mode);
+        } else if (what == "number") {
+            std::printf("number %s\n", text::number_in(std::stoi(part[2]), part[1]).c_str());
         } else if (what == "steps") {
             auto& menu = *static_cast<CLowerScreenMenu*>(mode->m_menu.get());
             const bool animates = part[3] == "1";

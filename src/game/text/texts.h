@@ -18,6 +18,10 @@ int language_of_console(int console);      // in 0x11F844, from the 3DS's number
 const char* language_file(int language);   // 0x1406CC
 const char* language_name(int language);   // 0x2F3EAC, as scripts know it; empty for none
 
+// A number written with a point, as that language writes it: with a comma, and a space before the percent sign. In the
+// original of Texts, for its own language. 0x2F3BC4
+std::string number_in(int language, std::string_view number);
+
 std::u16string widen(std::string_view text);     // 0x19157C, at most 256 characters
 
 // The one at 0x76F250.

@@ -280,7 +280,7 @@ the HUD (0x251C84); from a cutscene it sets +0x139E. Leave: keeps the speed; to 
 LOADING it unloads the scenario only (0x132594); to anything else it unloads all.
 
 **MAINMENU.** Step: timers, cutscene, entities. Enter: music, asks for the scenario behind the menu, reads the profile the first time (0x26E958) and the slots' summary
-(0x26FAA8), builds the screen (0x2AE68C, 1,968). It holds three blackboards for the slots. The enter is ported (`main_menu_mode.cpp`), without the music, the camera, the profile and the
+(0x26FAA8), builds the screen (0x2AE68C, 1,968). It holds a record for each of the three files. The enter is ported (`main_menu_mode.cpp`), without the music, the camera, the profile and the
 summaries (docs/menus.md, "What the title still misses"). From the credits it makes no new menu unless a byte of CREDITS (+0xDD) is on; what sets that byte: not checked.
 
 **INGAME_MENU, MAP_MENU.** Step: the blur behind the menu ("BLUR_LEVEL"); INGAME_MENU also runs the timers. Enter from INGAME: the sound fades within 0.14 s

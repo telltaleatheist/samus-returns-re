@@ -6,6 +6,7 @@
 
 #include "game/base/string.h"
 #include "game/base/string_id.h"
+#include "game/menus/file_summary.h"
 #include "game/reflection/class.h"
 
 namespace msr::game {
@@ -95,9 +96,9 @@ class MainMenuMode : public GameMode {
     String m34{""};                                     // +0x34
     String m48;                                         // +0x48
     ObjectRef m_menu;                                   // +0x5C, a CLowerScreenMenu
-    // +0x60 not kept, 492 bytes: three slots' blackboards (0x13389C), 0x11EE84
+    FileSummary m_files[3];                             // +0x60
     int32_t m24C[3] = {-1, -1, -1};                     // +0x24C
-    bool m258 = false;                                  // +0x258
+    bool m_files_are_read = false;                      // +0x258
 };
 
 // vtable 0x006CE7F8

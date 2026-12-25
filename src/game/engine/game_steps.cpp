@@ -1,6 +1,8 @@
 #include "game/engine/game_steps.h"
 
 #include "game/engine/fades.h"
+#include "game/engine/game_modes.h"
+#include "game/engine/game_object.h"
 #include "game/graphics/drawer.h"
 #include "game/menus/menu_manager.h"
 #include "game/text/texts.h"
@@ -79,7 +81,9 @@ void tell_renderer_speed_is_kept() {}
 void call_39AEC4() {}
 void call_51D388() {}
 void read_profile() {}
-void read_save_summaries() {}
+void read_save_summaries() {
+    if (auto* const mode = static_cast<MainMenuMode*>(g_game->find_mode(String("MAINMENU")))) mode->m_files_are_read = true;   // @ 0x00133BCC
+}
 void make_main_camera() {}
 void keep_before_scenario() {}
 

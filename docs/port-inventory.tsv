@@ -1680,7 +1680,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001337E8	92			863	engine	high	class 007994B0: vtable	src/game/reflection/class.cpp CTypedObject::set_defaults	registrations	
 00133844	4			161	enemies	high	class 0077C414: vtable			00133848
 00133848	84	4		863	engine	high	class 007994B0: vtable	src/game/reflection/class.cpp ~CTypedObject	script_calls	
-0013389C	272	4			engine	weak	related code 0.69, strength 1.0: neighbors			
+0013389C	272	4			engine	weak	related code 0.69, strength 1.0: neighbors	src/game/menus/file_summary.h FileSummary	menu_scripts_of_the_dump, mode_new_MainMenuMode_0011EE84	
 001339AC	68				samus	weak	related code 0.75, strength 1.5: callers			
 001339F0	12				samus	weak	related code 0.82, strength 1.5: callers			
 001339FC	60				samus	weak	related code 0.86, strength 1.5: callers			
@@ -1689,7 +1689,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00133AC4	80				engine	weak	related code 0.93, strength 1.7: callers, neighbors			
 00133B14	80				engine	weak	related code 0.93, strength 1.8: callers, neighbors			
 00133B64	104				engine	weak	related code 0.94, strength 1.8: callers, neighbors			
-00133BCC	12				engine	weak	related code 1.00, strength 2.0: callers, neighbors			
+00133BCC	12				engine	weak	related code 1.00, strength 2.0: callers, neighbors	src/game/engine/game_steps.cpp read_save_summaries	menu_scripts_of_the_dump	
 00133BD8	136	4			unknown	none	no evidence			
 00133C60	1780	52			engine	high	read: loads the tunables file	src/game/tunables/balance_file.cpp load_tunables	balance_file shipped_values	
 00134354	16				engine	weak	related code 0.62, strength 1.0: neighbors			
@@ -4213,7 +4213,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E3FCC	1192	12			gui	weak	related code 0.77, strength 2.9: shared data, callers, neighbors			
 001E4474	292	20			gui	weak	related code 0.74, strength 1.2: neighbors			
 001E4598	292	8			gui	likely	related code 1.00, strength 3.8: callers, neighbors, callees	src/game/menus/sprite.cpp	sprite_functions_00505C50	
-001E46BC	112	4			gui	likely	related code 0.98, strength 5.3: callers			
+001E46BC	112	4			gui	likely	related code 0.98, strength 5.3: callers	src/game/menus/sprite.cpp CSprite::set_picture	menu_scripts_of_the_dump	
 001E472C	412	4			gui	weak	related code 0.69, strength 3.2: neighbors, callers, shared data			
 001E48C8	68				gui	weak	related code 0.85, strength 1.6: callers, neighbors	src/game/menus/placement.cpp	placement_combine_001D8ACC	
 001E490C	76				unknown	none	no evidence			
@@ -8812,7 +8812,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002F3AB0	16			448	enemies	high	class 00786688: vtable			
 002F3AC0	76	4		933	gui	high	file 933: reads its variable 007606C8			
 002F3B0C	184	72		933	gui	high	file 933: between 002F3AC0 and 002F3EAC	src/game/text/texts.cpp	text_requests	
-002F3BC4	744	140		933	gui	high	file 933: between 002F3AC0 and 002F3EAC			
+002F3BC4	744	140		933	gui	high	file 933: between 002F3AC0 and 002F3EAC	src/game/text/texts.cpp number_in	menu_scripts_of_the_dump	
 002F3EAC	32	8		933	gui	high	file 933: reads its variable 007606C8	src/game/text/texts.cpp	menu_scripts menu_scripts_of_the_dump	
 002F3ECC	32	8		933	gui	high	file 933: reads its variable 007606EC			
 002F3EEC	176	8		719	graphics-engine	high	class 00791118: vtable			
@@ -15624,7 +15624,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004C46D4	1996	72		818	gui	high	file 818: reads its variable 00755A64			
 004C4EA0	668	32		818	gui	high	file 818: between 004C46D4 and 004C513C			
 004C513C	264	24		818	gui	high	file 818: reads its variable 00795F04	src/game/menus/main_menu_parts.cpp	menu_scripts_of_the_dump	
-004C5244	72	12		818	gui	high	file 818: between 004C513C and 004C5374			
+004C5244	72	12		818	gui	high	file 818: between 004C513C and 004C5374	src/game/menus/main_menu_files.cpp	menu_scripts_of_the_dump	
 004C528C	232	8		818	gui	high	file 818: between 004C513C and 004C5374			
 004C5374	196	12		818	gui	high	file 818: reads its variable 00796CD8			
 004C5438	4			818	gui	high	file 818: between 004C5374 and 004C5624			
@@ -15635,7 +15635,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004C5628	1296	88		818	gui	high	file 818: between 004C5624 and 004C5EE8			
 004C5B38	204			818	gui	high	file 818: between 004C5624 and 004C5EE8			
 004C5C04	740	88		818	gui	high	file 818: between 004C5624 and 004C5EE8			
-004C5EE8	5220	120		818	gui	high	file 818: reads its variable 00795EF0			
+004C5EE8	5220	120		818	gui	high	file 818: reads its variable 00795EF0	src/game/menus/main_menu_files.cpp	menu_scripts_of_the_dump	
 004C734C	584	24		818	gui	high	file 818: between 004C5EE8 and 004C7594			
 004C7594	172	20		818	gui	high	file 818: reads its variable 00755A38			
 004C7640	160	20		818	gui	high	file 818: reads its variable 00755A38			
@@ -15726,7 +15726,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004D2F68	4			818	gui	high	file 818: between 004D1DFC and 004D3E94	src/game/menus/main_menu_step.cpp	menu_scripts_of_the_dump	
 004D2F6C	4			818	gui	high	file 818: between 004D1DFC and 004D3E94	src/game/menus/main_menu_step.cpp	menu_scripts_of_the_dump	
 004D2F70	1448	24		818	gui	high	file 818: between 004D1DFC and 004D3E94			
-004D3518	1492	68		818	gui	high	file 818: between 004D1DFC and 004D3E94			
+004D3518	1492	68		818	gui	high	file 818: between 004D1DFC and 004D3E94	src/game/menus/main_menu_files.cpp	menu_scripts_of_the_dump	
 004D3AEC	936	32		818	gui	high	file 818: between 004D1DFC and 004D3E94			
 004D3E94	628	36		818	gui	high	file 818: reads its variable 00797D20			
 004D4108	168	20		818	gui	high	file 818: reads its variable 00755A48			

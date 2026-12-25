@@ -44,10 +44,15 @@ OUTSIDE = {**dict.fromkeys((0x175A28, 0x175B10, 0x150770, 0x15548C, 0x158FFC, 0x
            0x122150: lambda: 0, 0x17AC0C: pass_size, 0x44C3A8: names_font, 0x44C79C: lambda: 0,
            # What the main menu and the entering of its mode call that isn't ported: docs/menus.md, "What the title still misses".
            **dict.fromkeys((0x4AC2A0, 0x4DC018, 0x4DF0FC, 0x4E070C, 0x4C1570, 0x4C5C04, 0x1C5E0C, 0x13CEE4, 0x39AEC4, 0x122E90, 0x51D388, 0x159934,
-                            0x26E958, 0x26FAA8, 0x26C724), lambda: 0)}
+                            0x26E958, 0x26C724), lambda: 0),
+           0x26FAA8: lambda: files_are_read(1) or 0}   # what it comes to without a file: docs/menus.md, "The three files' data"
 for address, does in OUTSIDE.items():
     CALLED[address] = does
     uc.hook_add(sc.UC_HOOK_CODE, sc.at_call, begin=address, end=address)
+
+
+def files_are_read(ready):
+    uc.mem_write(MODE + 0x258, bytes([ready]))
 
 
 def main_menu_at():
@@ -109,9 +114,13 @@ def set_up():
     call(0x101000 | 1, 1)   # srand, as the C library does at the start
     credits = allocate(0x16C)   # the one mode that is looked for
     string_of("CREDITS", credits + 4)
-    node = allocate(8)
-    put(node, credits, 0)
-    put(word(GAME) + 0x26C, 1, node, node)
+    string_of("MAINMENU", MODE + 4)
+    for file in range(3):
+        call(0x13389C, MODE + 0x60 + 0xA4 * file)
+    first, last = allocate(8), allocate(8)
+    put(first, credits, last)
+    put(last, MODE, 0)
+    put(word(GAME) + 0x26C, 2, first, last)
     sc.START = sc.keep()
 
 
@@ -279,6 +288,46 @@ def handlers(widget, menu):
     return text
 
 
+def number_of_file(slot_at):
+    return (word(slot_at + 0x154) - MODE - 0x60) // 0xA4 + 1 if word(slot_at + 0x154) else 0
+
+
+def record(number, flags, *numbers):
+    """What one of the three files holds: its flags in the order of RECORD_FLAGS, five numbers as their bits, and the difficulty."""
+    at = MODE + 0x60 + 0xA4 * number
+    for o, flag in zip(RECORD_FLAGS, flags):
+        uc.mem_write(at + o, bytes([int(flag)]))
+    for o, value in zip((0x58, 0x5C, 0x60, 0x64, 0x98), numbers):
+        put(at + o, int(value, 16))
+    put(at + 0x7C, numbers[5])
+
+
+RECORD_FLAGS = (0x54, 0x68, 0x6D, 0x6E, 0x6F, *range(0x73, 0x79))
+
+
+def files():
+    """What the three files' buttons show, their parts from +0xF8 on, and the flags of their summaries."""
+    slots = word(main_menu_at() + 0xFE4)
+    for number in range(3):
+        at, file = slots + 0x158 * number, MODE + 0x60 + 0xA4 * number
+        around = word(word(word(at + 0xF8) + 8) + 0xC8)
+        out.append(f"file {number_of_file(at)} {uc.mem_read(around + 0x84, 1)[0]} {' '.join(str(word(at + 0x94 + 4 * i)) for i in range(10))}"
+                   + "".join(f" '{text_at(word(at + o))}'" for o in (0x80, 0xBC, 0xD0, 0xE4)) + " "
+                   + "".join(str(uc.mem_read(file + o, 1)[0]) for o in RECORD_FLAGS[:5]) + "\n")
+        for o in range(0xF8, 0x154, 4):
+            part = word(word(at + o) + 8)
+            shows = f" '{text_at(word(part + 0x140))}'" if text_at(word(slot(part, 8))) == "CSprite" else f" {swapped(wide(part + 0x108))}"
+            out.append(f"{uc.mem_read(part + 0x84, 1)[0]}{shows}\n")
+
+
+def number(text, language):
+    """A number as a language writes it: the texts' own function, on texts that only have a language."""
+    texts, at = allocate(0x1044), string_of(text)
+    put(texts + 0x1040, language)
+    call(0x2F3BC4, texts, at)
+    out.append(f"number {text_at(word(at))}\n")
+
+
 def parts():
     menu = word(word(MODE + 0x5C) + 8)
 
@@ -306,7 +355,7 @@ def parts():
     slots, slot_count = word(menu + 0xFE4), word(menu + 0xFE8)
     for at in range(slots, slots + 0x158 * slot_count, 0x158):
         out.append(f"slot {name_of(word(at))} {name_of(word(at + 4))} {words(at + 8, 17)}" + "".join(f" {words(word(at + o), 4)}" for o in range(0x4C, 0x78, 4))
-                   + f" {text_at(word(word(at + 0x78)))} {text_at(word(word(at + 0x7C)))} {words(at + 0x94, 10)} {word(at + 0x154):08x}"
+                   + f" {text_at(word(word(at + 0x78)))} {text_at(word(word(at + 0x7C)))} {words(at + 0x94, 10)} {number_of_file(at)}"
                    + "".join(f" '{text_at(word(at + o))}'" for o in (0x80, 0xBC, 0xD0, 0xE4)) + "\n")
         for o in range(0xF8, 0x154, 4):
             out.append(f"part {name_of(word(word(at + o) + 8) if word(at + o) else 0)}\n")
@@ -503,7 +552,7 @@ def tree(at=None, depth=0):
 
 COMMANDS = {"new": sc.new, "file": sc.file, "run": sc.run, "start": start, "delete": delete, "language": language, "tree": tree, "sprite": sprite,
             "container": container, "find": find, "main": main_menu, "enter": enter_mode, "root_off": root_off, "root_on": root_on, "look": look, "begin": begin, "go": go,
-            "answer": answer, "steps": menu_steps, "parts": parts, "quarter": quarter, "event": event, "traced": add_traced, "send": send,
+            "answer": answer, "ready": files_are_read, "record": record, "files": files, "number": number, "steps": menu_steps, "parts": parts, "quarter": quarter, "event": event, "traced": add_traced, "send": send,
             "focusable": focusable, "focus": focus, "directional": directional, "pad": pad, "answers": answers,
             "touchable": touchable, "touch": touch}
 
@@ -753,6 +802,8 @@ def of_the_dump():
     yield from (("new",), *scripts, ("start",), ("root_off",), ("enter", "", 0))   # and again with all of it
     yield from main_menu_answers()
     yield from title_presses()
+    yield from (("new",), *scripts, ("start",), ("root_off",), ("enter", "", 0))
+    yield from the_files()
 
 
 def main_menu_answers():
@@ -791,6 +842,56 @@ def main_menu_answers():
         for state in (12, FILE_SCREEN, FILE_CHOSEN, HELP) if not 13 <= kept_input <= 15 else (FILE_SCREEN,):
             yield "answer", END, state, 1, 0, kept_input, 1, 1
         yield "answer", END, FILE_SCREEN, 1, 1, kept_input
+
+
+def the_files():
+    """On the way from the title to the files, their data goes to their buttons: none, then files of many kinds. And the message while
+    they aren't read. No step enters state 13."""
+    LEAVE = 8   # steps until the title is gone
+    bits = lambda *numbers: [f"{struct.unpack('<I', struct.pack('<f', x))[0]:x}" for x in numbers]
+
+    def leave():
+        yield ("begin",)
+        yield "steps", TITLE_STEPS, 0.0625, 0
+        yield "go", 13, 1, 0
+        yield "steps", LEAVE, 0.0625, 0
+        yield ("files",)
+
+    for language in range(-1, 10):
+        for text in "12.5%", "1,234.50%", "100%", ".,%5", "", "a.b 3 x%y,1":
+            yield "number", text, language
+    yield from leave()
+    yield ("tree",)
+    nothing, all_of_it = "0" * 11, "1" * 11
+    # The flags; the energy, the most of it, the Metroids left, the seconds, the percent; the difficulty.
+    kinds = [("1" + "0" * 10, 99, 99, 40, 0, 0, 0), (all_of_it, 1099, 1099, 0, 359999.9, 100, 2), ("10101010101", 350.6, 700, 39.9, 3661, 12.25, 1),
+             ("11010101010", 100, 200, 12, 59.99, 99.95, 0), ("1" + "0" * 10, 99.5, 1000, 1, 360000, 99.96, 3), (nothing[1:] + "1", 5, 5, 5, 5, 5, 1),
+             ("0" + "1" * 10, 299, 299, 1, 1, 1, 0), ("1" + "0" * 10, -150, -1, -3, -5, -2.5, -1), ("1" + "0" * 10, 1234, 5000, 1e10, 1e10, 250.5, 1),
+             ("1" + "0" * 10, float("nan"), float("inf"), float("nan"), float("nan"), 0.05, 0), ("1" + "0" * 10, 0.4, 99.99, 0.9, 0.9, 0.15, 0),
+             (all_of_it, 899.99, 900, 2, 86399, 33.35, 2)]
+    for at in range(0, len(kinds), 3):
+        for file, (flags, *numbers, difficulty) in enumerate(kinds[at:at + 3]):
+            yield "record", file, flags, *bits(*numbers), difficulty
+        yield from leave()
+    yield ("tree",)
+    yield "go", 12, 1, 1   # the second time they stay as they are
+    yield "go", 13, 1, 0
+    yield "record", 0, nothing, *bits(1, 1, 1, 1, 1), 0
+    yield "steps", LEAVE, 0.0625, 0
+    yield ("files",)
+    yield ("begin",)       # and on the way back
+    yield "go", 12, 0, 0
+    yield "steps", 14, 0.0625, 0
+    yield ("tree",)
+    for waits, goes in (10, 85), (100, 6):   # the message stays three seconds, or as long as it takes; then the files are filled
+        yield "ready", 0
+        yield from leave()
+        yield ("tree",)
+        yield "steps", waits, 0.0625, 0
+        yield "ready", 1
+        yield "steps", goes, 0.0625, 0
+        yield ("tree",)
+        yield ("files",)
 
 
 def title_presses():

@@ -7,6 +7,7 @@
 #include "game/base/string.h"
 #include "game/base/string_id.h"
 #include "game/menus/display_container.h"
+#include "game/menus/file_summary.h"
 #include "game/menus/menu_parts.h"
 
 namespace msr::resource {
@@ -61,10 +62,10 @@ struct FileSlot {
     const Color* m_colors = nullptr;                      // +0x4C, eleven; the original has a pointer for each
     const char* m_selected_picture = nullptr;             // +0x78
     const char* m_normal_picture = nullptr;               // +0x7C
-    // What +0x80 to +0xF4 and +0x154 mean isn't read yet: all of it starts empty.
-    String m80;                                           // +0x80
-    std::array<uint32_t, 10> m94{};                       // +0x94
-    std::array<String, 3> mBC;                            // +0xBC
+    // What CLowerScreenMenu::show_file put on it.
+    String m80;                                           // +0x80, the energy past its whole tanks
+    std::array<uint32_t, 10> m94{};                       // +0x94, each tank: 0 none, 1 empty, 2 full
+    std::array<String, 3> mBC;                            // +0xBC, the Metroids left, the time, the percent
     PartRef<CLabel> m_number;                             // +0xF8
     PartRef<CLabel> m_energy;                             // +0xFC
     std::array<PartRef<CSprite>, 10> m_tanks;             // +0x100
@@ -79,7 +80,7 @@ struct FileSlot {
     PartRef<CLabel> m_new_game;                           // +0x148
     PartRef<CSprite> m_federation;                        // +0x14C
     PartRef<CSprite> m_weave;                             // +0x150
-    uint32_t m154 = 0;                                    // +0x154
+    FileSummary* m_file = nullptr;                        // +0x154, the mode's
 };
 
 // A quarter of the gallery's picture on the upper screen: the image, its frame, and the padlock over it while it isn't won.
@@ -337,10 +338,10 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     bool m_reader_stops = false;                               // +0xFBA
     float m_reader_seconds = 0;                                // +0xFBC
     bool m_is_program_start = false;                           // +0xFC0, the title comes out of the black for the first time
-    bool mFC1 = false;                                         // +0xFC1
-    bool mFC2 = false;                                         // +0xFC2
-    int32_t mFC4 = 0;                                          // +0xFC4
-    float mFC8 = 0;                                            // +0xFC8
+    bool mFC1 = false;                                         // +0xFC1, the files' data is on their buttons
+    bool mFC2 = false;                                         // +0xFC2, the message about the files is there
+    int32_t mFC4 = 0;                                          // +0xFC4, that comes (0), stays (1) or goes (2)
+    float mFC8 = 0;                                            // +0xFC8, for so long
     List<MenuState> m_states;                                  // +0xFCC
     List<FileSlot> m_slots;                                    // +0xFE4
     StringId m_animation;                                      // +0xFFC, what the models behind the menu did last
@@ -398,6 +399,10 @@ class CLowerScreenMenu : public CDisplayObjectContainer {
     void change_title(float seconds);
     void leave_title();
     void accept_title();
+    // In main_menu_files.cpp.
+    void show_file(uint32_t number);
+    void step_files_message(float seconds, bool files_are_read);
+    void change_title_and_files(float seconds);
 };
 
 // Makes the main menu under the menus' root and keeps it in `menu`, in place of the one that is there. `previous`: the mode

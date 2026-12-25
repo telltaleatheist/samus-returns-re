@@ -68,6 +68,7 @@ class CSprite : public CDisplayObject {
     void fit_size() override;                            // @ 0x00504E6C
 
     void set_picture(SpriteItem* picture);               // null: none. @ 0x001E4598
+    void set_picture(const String& name);                // the one there is, none for a name no sheet has. @ 0x001E46BC
     void set_texture(const String& name);                // @ 0x001F68E8
     void set_frame(const SpriteFrame& frame);            // inline at 0x001E45C4 and 0x00516E54
     void picture_changed(uint32_t changes);              // @ 0x0050643C

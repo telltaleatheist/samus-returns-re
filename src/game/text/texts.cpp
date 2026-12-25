@@ -45,6 +45,21 @@ const char* language_name(int language) {
     return language >= 0 && language < 9 ? kNames[language] : "";
 }
 
+std::string number_in(int language, std::string_view number) {
+    // The names it asks for include Europe's French and Spanish, but this version's are America's and keep the point.
+    const bool has_comma = language == kGerman || language == kItalian || language == kDutch;
+    std::string written;
+    bool in_number = false;
+    for (const char c : number) {
+        const bool is_digit = c >= '0' && c <= '9';
+        in_number |= is_digit;
+        if (in_number && c == '%') written += language == kGerman ? " %" : "%";
+        else if (in_number && (c == '.' || c == ',')) written += has_comma ? ',' : '.';
+        else written += c;
+    }
+    return written;
+}
+
 std::u16string widen(std::string_view text) {
     std::u16string wide;
     const size_t end = std::min<size_t>(text.size(), 256);

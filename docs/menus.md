@@ -621,7 +621,7 @@ the messages, the handlers and the states).
 - **A button's record** (0x98 bytes, 0x4C1364) has the widget that is chosen or touched, one or two pictures on it, and three sets of three colors. What picks a color from a
   set isn't read yet. **A large button's** (0x6C bytes, 0x4C84B0) has its base, its mark for something new, its label, ten colors and the names of two pictures.
 - **A file's record** (0x158 bytes, in a list at +0xFE4) has its container and background, eleven colors, the names of two pictures and 23 parts of the script's. Four texts and
-  eleven numbers in it start empty; what they hold isn't read yet.
+  ten numbers in it and a pointer to the file's data start empty: "The three files' data".
 - **The gallery on the upper screen** is made in code: a background of one picture mirrored to four quarters, and four quarters of the gallery's picture
   (`gallery_quarter.cpp`, 0xF8 bytes each at +0x978), each with an image, a frame of eight pictures, and a padlock with two circles and two sets of lines. A quarter has three
   states (0x4B2008): nothing is seen, locked, and its image. What the first 0x94 bytes of a quarter hold isn't read yet.
@@ -692,7 +692,7 @@ compare every widget and member at the end.
 ### The main menu's step
 
 **Ported** (`main_menu_step.cpp`, `main_menu_title.cpp`): the start (0x4A92A0), the step (0x4E3B60), the change of state (0x4E40A0), and of the states' 241 functions those that the title
-needs: enter, step and leave of state 11, enter, step and one change of state 12, and the common ones that do nothing or only give the script's widget the focus.
+needs: enter, step and leave of state 11, all of state 12, and the common ones that do nothing or only give the script's widget the focus.
 `CLowerScreenMenu::call_function` calls them by their address. For one that isn't ported it writes "The main menu needs a part of the game that isn't there yet" with the address in the log.
 
 - **It steps by a 30th of a second**, whatever time has passed. Only on the way from another state than 35 to state 34 or 35 does it take the time it is given.
@@ -730,6 +730,25 @@ moves, and which file or button is chosen is the menu's own business (+0xF50, +0
   compares the press alone turns it off (`s_stays_out_of_unported_states`).
 - The sounds are only named in the log (0x16C948).
 
+### The three files' data
+
+**Ported** (`main_menu_files.cpp`, `file_summary.h`): the title's other change (0x4D3518), what puts a file's data on its button (0x4C5EE8), and a number as a language writes it (0x2F3BC4).
+
+- **The mode MAINMENU keeps a record for each file** (0xA4 bytes at +0x60, +0x104, +0x1A8; as made, 0x13389C, there is no file), and +0x258 says that they are read. The names that the values have
+  in a saved file come from what reads them (0x3F8B98).
+- **What the original does** (0x26FAA8, as the mode is entered): it gives a job to a thread of its own (0x2F749C, kind 5; the thread's 0x134900), which reads every file of the save (0x3F8A04,
+  0x3FA2D4). Once it is done, the game copies what was read to the three records and sets +0x258 (0x116CB0, its part from 0x117154, 0x133BCC).
+- **Without a file** the list of the save's files is empty, or can't be had (0x3FA330, 0x3FA344). Both ways the job's result is 0 with nothing in its list (0x3FABD8, 0x3FAC30), the copying is passed over
+  (0x11717C) and +0x258 is set just the same (0x117D44 to 0x117D80). The records stay as they were made. Ours comes to that at once.
+  It then also calls the script function `slots.OnRetrieveSlotsInfoFinished` (0x117D94), for the scripts' own list of files, which ours doesn't: no part of the main menu that was read asks for that list.
+  A save that can't be opened at all gives the result 5 and a message instead (0x3F8A30, 0x116D6C); ours has no such case. Whether a cartridge that was never played comes to that, or is formatted before: not checked.
+- **From the title to the files** takes a quarter of a second, in which the logo, its flare, the copyright line and the middle fade; the way back is the same the other way round. The first time,
+  each file's data then goes to its button.
+- **If the files aren't read by then,** the pop-up comes with "#GUI_SAVE_DATA_CORRUPT", without its button, and stays until they are, three seconds at least.
+- **A file shows** its letter; the energy past the whole hundreds, with a picture for each hundred, full or empty; the three reserve tanks; the Metroids left; normal, hard or fusion; the time; the
+  percent, with a decimal below 100. A completed game has two more marks. An empty one has the letter and the label for a new game.
+- **The numbers** follow the language: a comma in German, Italian and Dutch, and in German a space before the percent sign.
+
 ### What the title still misses
 
 The calls below are in ours as functions that do nothing (`main_menu_calls.h`, `game_steps.h`). What a player misses by each:
@@ -745,7 +764,7 @@ The calls below are in ours as functions that do nothing (`main_menu_calls.h`, `
 | the scenario asked for (0x143918, then 0x116450) | 2,144 and what it calls | the room and the models behind the title (`s010_cockpit` of `c50_gui`). It is asked for, but nothing loads it |
 | 0x1AE62C, 0x18F934 | 16, 48 | nothing seen at the title. The lower screen's menu is given the game's blackboard (what for: not checked), which is then locked until the scenario has loaded. Ours doesn't lock it, as nothing would open it again |
 | 0x26E958 | 216 | the saved profile (its files are "game" and "pkprfl"); what is in it: not checked |
-| 0x26FAA8 | 132 | the three files' summaries, on the file screens |
+| 0x26FAA8 | 132 and what it calls | the player's saved files: ours answers at once as for a cartridge without any, so all three show as new games. Nothing is written or cleared by it |
 | 0x4DC018, 0x4DF0FC, 0x4E070C | 1,092, 416, 172 | tables of numbers, it seems the gallery's; which: not checked |
 | 0x6B37C4, 0x15197C, 0x523790 | 72, 8, 156 | nothing at the title: an object that it seems reads amiibo, not checked |
 | 0x39AEC4, with 0x122E90 | 124, 56 | a number of a shader, set to 0; what is seen of it: not checked |

@@ -6,6 +6,7 @@
 #include "game/menus/label.h"
 #include "game/menus/main_menu.h"
 #include "game/menus/main_menu_calls.h"
+#include "game/menus/main_menu_looks.h"
 #include "game/menus/menu_manager.h"
 #include "game/menus/sprite.h"
 #include "game/script/script_host.h"
@@ -18,26 +19,6 @@ namespace {
 constexpr Color kBlack{0, 0, 0, 1};
 constexpr float kPulseSeconds = 0.75f;    // the label's from faint to full
 constexpr float kChangeSeconds = 0.5f;
-
-// FIX (A), in all of these: a part that the script didn't make is left out (docs/fixes.md, `main_menu_parts.cpp`).
-template <class... Parts>
-void enable(bool enabled, const Parts&... parts) {
-    const auto one = [enabled](CDisplayObject* part) {
-        if (part) part->set_enabled(enabled);
-    };
-    (one(parts.get()), ...);
-}
-
-void paint(CDisplayObject* part, const Color& color) {
-    if (part) part->set_color(color);
-}
-
-void set_alpha(CDisplayObject* part, float alpha) {
-    if (!part) return;
-    Color color = part->m_own.m_color;
-    color.a = alpha;
-    part->set_color(color);
-}
 
 }  // namespace
 

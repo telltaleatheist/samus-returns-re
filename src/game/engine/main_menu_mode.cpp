@@ -30,7 +30,7 @@ void MainMenuMode::enter(const String& previous) {
     g_game->m_first_fade.fade_in(0.01f, 0.01f, 0.25f, black);
     g_menus->drop_input();
     if (!*previous.c_str()) read_profile();
-    m258 = false;
+    m_files_are_read = false;
     read_save_summaries();
     if (makes_menu) {
         make_main_camera();

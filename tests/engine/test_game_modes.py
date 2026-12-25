@@ -5,7 +5,6 @@ from engine.game_object_calls import CAMERA, CONTROLLER_CLASS, FREE_CAMERA, test
 from harness.differential import Case, Object
 
 NONE = [None] * 4
-KEEPS = {0x13389C: lambda calls: calls.reg("r0")}   # the main menu's blackboards
 CREATED = {"IngameMode": 0x115270, "MainMenuMode": 0x11EE84, "IngameMenuMode": 0x11F0A4, "MapMenuMode": 0x117ECC,
            "CutsceneMode": 0x11ECB4,
            "CreditsMode": 0x115D14, "IntroLogosMode": 0x11F100, "RecoveryMode": 0x11EF5C, "LoadingMode": 0x117E34}
@@ -15,7 +14,7 @@ def made(kind, address):
     def cases(rng):
         yield Case(Object(kind), *NONE)
     cases.__name__ = f"mode_new_{kind}_{address:08X}"
-    tested(address, KEEPS if kind == "MainMenuMode" else {}, f"return new (g) {kind};", takes=("pointer",),
+    tested(address, {}, f"return new (g) {kind};", takes=("pointer",),
            returns="pointer", before=None)(cases)
 
 

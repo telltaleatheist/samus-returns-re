@@ -198,6 +198,11 @@ void CSprite::set_picture(SpriteItem* picture) {
     set_frame(*picture->m_frames.begin());
 }
 
+void CSprite::set_picture(const String& name) {
+    if (m_picture && m_picture_name == name.c_str()) return;
+    set_picture(*name.c_str() ? sprite_sheets().item(name) : nullptr);
+}
+
 void CSprite::set_texture(const String& name) {
     if (m_texture == name.c_str()) return;
     m_texture = name;
@@ -267,7 +272,7 @@ bool CSprite::set_property(uint32_t name, const String& value) {
     };
     switch (name) {
         case "SpriteSheetItem"_name:   // an empty name leaves the picture there is, one that no sheet has takes it away
-            if (*value.c_str() && !(m_picture && m_picture_name == value.c_str())) set_picture(sprite_sheets().item(value));
+            if (*value.c_str()) set_picture(value);
             return true;
         case "Image"_name: set_texture(value); return true;
         case "BlendMode"_name: {
