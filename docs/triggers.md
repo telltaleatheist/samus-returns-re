@@ -102,7 +102,7 @@ Lava is "water" here too: both flags are set for each, and only the sound differ
 
 ## Areas with music or a sound
 
-Two more kinds of trigger notice the player in the same way, and do nothing else: no condition, no water, no harm. No actor file and no script makes one; a level's `.bmsnd` does, which gives each a name, a place, a shape and the numbers below.
+Two more kinds of trigger notice the player in the same way, and do nothing else: no condition, no water, no harm. No actor file and no script makes one; a level's `.bmsnd` does ([placed-sounds.md](placed-sounds.md)), which gives each a name, a place, a shape and the numbers below.
 What they ask for is kept in `src/game/world/sound_there.h`, beside the reverb and the filter, and nothing plays it yet.
 
 - **Music** (`CAreaMusicComponent`, record 0x78D93C, table 0x6D2E30, 0x1F0 bytes). On the way in (0x3557F4) it asks for its preset (+0x1DC) with priority 4 and with its kind of change (+0x1D4: 1 the default, 2 a cross-fade); nothing without a preset. On the way out (0x355780)
@@ -134,7 +134,6 @@ The level has 29 triggers. The test's way passes these five.
 - **Of what a condition does:** another entity's function (0x20F0F0) and another scenario (0x203D84). No level's condition names either; the log says so if one does.
 - **Lists of water:** the scenario's of water (+0x1C0) and of what slows (+0x1D8), and "WATER" in the game's list of texts (+0x7BC, 0x1445DC). Nothing was found that reads any of the three.
 - **Who else asks about water:** two enemies' code (0x3B7188, 0x414EA8), and the effects of the rolling ball (0x33AE60, 0x3432AC).
-- **What makes the areas with music or a sound:** the reader of a level's `.bmsnd` (0x168444, 0x189A4C, 0x189654; [level-loading.md](level-loading.md)). Until then no level has one.
 - **The blackboard:** what a kept trigger remembers of its settings and of conditions that count once (0x3214DC, 0x5AF2E0, 0x1DB19C in 0x322EF8), and scripts that ask for it (0x22B8C8, 0x22C580, 0x23A8D8, 0x23E554, 0x5BE634). Until then a condition that
   counts once counts again when the level is loaded again. 2.5 KB.
 - **A trigger's own script** (0x20F0F0), as the part that has it isn't ported. The log says so once.

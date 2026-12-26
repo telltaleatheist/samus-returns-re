@@ -14,6 +14,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/input_component.h"
 #include "game/world/level_loading_steps.h"
+#include "game/world/sound_there.h"
 
 namespace msr::game {
 
@@ -63,7 +64,15 @@ bool scenario_needs_no_restart(const String&) { return true; }
 void show_loading_screen(bool) {}
 void step_attack_turns(float delta) { attack_turns().step(delta); }
 void step_shots(float delta) { g_shots.step(delta); }
-void step_entities(float delta) { game_entities().step(delta, true, g_game->m_mode->m_name == "MAINMENU", cutscene_is_playing, [] { change_player(*g_game, game_entities()); }); }
+
+// Left out: a camera of a file's (CAnimatedCamera) that has the ear where it is, or where it looks (0x002EA6D8).
+static void place_the_ear(const CEntity& camera, const CEntity& player) {
+    if (const auto* const its = dynamic_cast<const CCameraComponent*>(camera.way(Way::kCamera))) place_ear(its->position(), player.place.place(), g_game->m_ear_distance);
+}
+
+void step_entities(float delta) {
+    game_entities().step(delta, true, g_game->m_mode->m_name == "MAINMENU", cutscene_is_playing, [] { change_player(*g_game, game_entities()); }, place_the_ear);
+}
 void add_and_delete_entities() { game_entities().settle(); }
 void step_save_thread(float) {}
 void finish_save_or_load() {}

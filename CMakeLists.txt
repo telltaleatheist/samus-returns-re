@@ -307,6 +307,8 @@ add_library(msr_game STATIC
   src/game/world/player_in_water.cpp
   src/game/world/sound_there.cpp
   src/game/world/area_components.cpp
+  src/game/world/level_sounds.cpp
+  src/game/world/placed_sound.cpp
   src/game/world/players.cpp
   src/game/world/scenario.cpp
   src/game/world/scenario_entities.cpp
@@ -573,6 +575,9 @@ target_include_directories(near_aim_in_play_probe PRIVATE tests/graphics)
 add_executable(water_in_play_probe EXCLUDE_FROM_ALL tests/world/water_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(water_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(water_in_play_probe PRIVATE tests/graphics)
+add_executable(sounds_in_play_probe EXCLUDE_FROM_ALL tests/world/sounds_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(sounds_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(sounds_in_play_probe PRIVATE tests/graphics)
 add_executable(door_shields_in_play_probe EXCLUDE_FROM_ALL tests/world/door_shields_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(door_shields_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(door_shields_in_play_probe PRIVATE tests/graphics)
@@ -608,6 +613,8 @@ add_executable(door_shields_probe EXCLUDE_FROM_ALL tests/world/door_shields_prob
 target_link_libraries(door_shields_probe PRIVATE msr_game)
 add_executable(frozen_probe EXCLUDE_FROM_ALL tests/world/frozen_probe.cpp)
 target_link_libraries(frozen_probe PRIVATE msr_game)
+add_executable(level_sounds_probe EXCLUDE_FROM_ALL tests/world/level_sounds_probe.cpp)
+target_link_libraries(level_sounds_probe PRIVATE msr_game)
 add_executable(triggers_probe EXCLUDE_FROM_ALL tests/world/triggers_probe.cpp)
 target_link_libraries(triggers_probe PRIVATE msr_game)
 add_executable(attack_probe EXCLUDE_FROM_ALL tests/world/attack_probe.cpp)

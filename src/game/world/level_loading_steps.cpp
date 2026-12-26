@@ -36,6 +36,7 @@
 #include "game/world/entity_store.h"
 #include "game/world/input_component.h"
 #include "game/world/level_shapes.h"
+#include "game/world/level_sounds.h"
 #include "game/world/nav_mesh.h"
 #include "game/world/player_change.h"
 #include "game/world/player_movement.h"
@@ -268,7 +269,11 @@ void read_sub_areas(const String& level_name, const StringId& scenario) {
 }
 
 void start_sub_areas() { sub_areas->start(g_game->m_board, section_of_level()); }
-void read_placed_sounds(const String&) { leave_out("the sounds that stand in places, .bmsnd (0x00168444)"); }
+
+// @ 0x00157940
+void read_placed_sounds(const String& path) {
+    read_file(path.c_str(), [](data::Bytes bytes) { return read_level_sounds(bytes, game_entities(), *level->scenario); });
+}
 
 void read_level_actors(const String& path) {
     read_file(path.c_str(), [](data::Bytes bytes) { return level->scenario->read_list(bytes, *classes); });

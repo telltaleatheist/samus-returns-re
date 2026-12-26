@@ -44,14 +44,20 @@ def billboard_hidden(*_):
     entities.return_now()
 
 
+def ear_placed(*_):
+    out.append("ear")
+    entities.return_now()
+
+
 def on_delete(*_):
     made[made.index(uc.reg_read(R[0]))] = 0
 
 
-# The player's kept timers, the player exchanged, the ears, who forgets an entity, its sounds, and whether one without a model is in view.
-for at, answer in {0x254300: 0, 0x1E12AC: 0, 0x2EA6D8: 1, 0x1B2090: 0, 0x162928: 0, 0x180B24: 0, 0x19B834: 0, 0x1BE718: 1}.items():
+# The player's kept timers, the player exchanged, where the ear is, who forgets an entity, its sounds, and whether one without a model is in view.
+for at, answer in {0x254300: 0, 0x1E12AC: 0, 0x2EA6D8: 1, 0x162928: 0, 0x180B24: 0, 0x19B834: 0, 0x1BE718: 1}.items():
     uc.hook_add(entities.UC_HOOK_CODE, left_out(answer), begin=at, end=at)
 uc.hook_add(entities.UC_HOOK_CODE, billboard_hidden, begin=0x1BBDF0, end=0x1BBDF0)
+uc.hook_add(entities.UC_HOOK_CODE, ear_placed, begin=0x1B2090, end=0x1B2090)
 uc.hook_add(entities.UC_HOOK_CODE, on_delete, begin=0x14456C, end=0x14456C)
 
 

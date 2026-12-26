@@ -81,6 +81,7 @@ class Scenario : public ScenarioEntities {
     ByName<LevelPoint> m_points;         // +0x0BC
     ByName<LevelShape> m_shapes;         // +0x2E8
     float m318[4]{};                     // +0x318, of the list; what for: not known
+    std::vector<StringId> m_sounds;      // +0x328, the sounds that its .bmsnd names, to have at hand
     List<CCharClass*> m_classes;         // +0x52C, the actor files that its actors use
 
  private:

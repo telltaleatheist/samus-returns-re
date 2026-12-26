@@ -2201,7 +2201,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00157370	76				unknown	none	no evidence	src/game/world/scenario_entities.cpp remove	entity_steps entity_steps_real level_real	
 001573BC	1364	16			collision	high	read: reads a level's collision	src/game/world/level_shapes.cpp	collision_spaces	
 00157910	48				world	high	read: reads a level's actors	src/game/world/level_loading_steps.cpp read_level_actors		
-00157940	48				world	likely	related code 0.91, strength 3.5: callers, neighbors, callees			
+00157940	48				world	likely	related code 0.91, strength 3.5: callers, neighbors, callees	src/game/world/level_loading_steps.cpp read_placed_sounds	sounds_in_play	
 00157970	68	8			world	weak	related code 0.83, strength 2.5: callers, neighbors			
 001579B4	716	12			world	weak	related code 0.70, strength 2.3: callers, neighbors			
 00157C80	1360	16			collision	high	read: reads a level's camera regions	src/game/world/level_shapes.cpp	collision_spaces	
@@ -2367,7 +2367,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00166510	856	16			world	weak	related code 0.83, strength 2.5: callers, neighbors			
 00166868	96	8			world	likely	related code 0.90, strength 2.8: callers, neighbors			
 001668C8	7036	100			world	high	read: reads a level's actors	src/game/world/scenario.cpp read_list	scenario_list scenario_list_real level_real	
-00168444	720	32			world	high	read: reads a level's sounds in places			
+00168444	720	32			world	high	read: reads a level's sounds in places	src/game/world/level_sounds.cpp read_level_sounds	level_sounds level_sounds_real	
 00168714	16				world	likely	related code 0.90, strength 2.4: neighbors, callers			00168724
 00168724	360	16			unknown	none	no evidence			
 0016888C	160	20		845	world	high	file 845: reads its variable 00798C84			
@@ -2818,9 +2818,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001892E0	32				world	weak	related code 0.61, strength 0.7: neighbors			
 00189300	32				unknown	none	no evidence			
 00189320	820	4			unknown	none	no evidence			
-00189654	1016	60			world	weak	related code 0.71, strength 2.5: callers, neighbors, callees			
-00189A4C	1184	64			world	weak	related code 0.74, strength 2.9: callers, neighbors, callees			
-00189EEC	1652	84			world	high	read: makes one sound in a place			
+00189654	1016	60			world	weak	related code 0.71, strength 2.5: callers, neighbors, callees	src/game/world/level_sounds.cpp read_music_area	level_sounds level_sounds_real	
+00189A4C	1184	64			world	weak	related code 0.74, strength 2.9: callers, neighbors, callees	src/game/world/level_sounds.cpp read_sound_area	level_sounds level_sounds_real	
+00189EEC	1652	84			world	high	read: makes one sound in a place	src/game/world/level_sounds.cpp read_placed_sound	level_sounds level_sounds_real	
 0018A560	344	12			world	high	read: reads one actor of a level	src/game/world/scenario.cpp read_actor	scenario_list scenario_list_real level_real	
 0018A6B8	2092	8			unknown	none	no evidence			
 0018AEE4	524	32			unknown	none	no evidence			
@@ -3118,7 +3118,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0019CDC4	236	4			world	likely	called only by 001668C8 and what it calls	src/game/world/scenario.cpp read_named	scenario_list scenario_list_real level_real	
 0019CEB0	1228	4			world	likely	related code 1.00, strength 3.8: neighbors, callers	src/game/world/scenario_entities.cpp make_group	scenario_list scenario_list_real level_real	
 0019D37C	228	4			world	likely	called only by 001668C8 and what it calls	src/game/world/scenario.cpp read_named	scenario_list scenario_list_real level_real	
-0019D460	200	8			world	likely	related code 1.00, strength 2.5: callers, neighbors			
+0019D460	200	8			world	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/world/level_sounds.cpp read_level_sounds	level_sounds level_sounds_real	
 0019D528	188				world	weak	related code 0.77, strength 1.5: neighbors	src/game/world/scenario_entities.cpp remove_later	entity_steps entity_steps_real level_real	
 0019D5E4	100	4			world	likely	related code 0.90, strength 2.4: neighbors, callers			
 0019D648	560	8			world	likely	related code 1.00, strength 2.8: callers, neighbors	src/game/world/scenario_entities.cpp change	entity_steps entity_steps_real level_real	
@@ -3252,7 +3252,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A4C00	12	4	returns constant	900	enemies	high	file 900: reads its variable 0079A674			
 001A4C0C	12	4	returns constant	117	graphics-engine	high	file 117: reads its variable 0077A0A8			
 001A4C18	12	4	returns constant	913	graphics-engine	high	file 913: reads its variable 0079AEA8			
-001A4C24	268				unknown	none	no evidence	src/game/world/entity.cpp make_entity	entities entities_real entity_lists	
+001A4C24	268				unknown	none	no evidence	src/game/world/entity.cpp make_entity	entities entities_real entity_lists level_sounds level_sounds_real	
 001A4D30	24				unknown	none	no evidence			
 001A4D48	516				world	weak	related code 0.76, strength 1.7: callers, neighbors	src/game/world/entity_lists.cpp remove	entity_lists entity_steps entity_steps_real level_real	
 001A4F4C	908	136			unknown	none	no evidence			
@@ -3344,7 +3344,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001ABD68	12	4	returns constant	921	graphics-engine	high	file 921: reads its variable 0079B45C			
 001ABD74	464	28			unknown	none	no evidence			
 001ABF44	20				world	weak	related code 0.80, strength 2.0: callers, neighbors			
-001ABF58	2496	24			unknown	none	no evidence			
+001ABF58	2496	24			unknown	none	no evidence	src/game/world/level_sounds.cpp read_area_shape	level_sounds level_sounds_real	
 001AC918	836	36			world	likely	called only by 001668C8 and what it calls	src/game/world/scenario.cpp stand	scenario_list scenario_list_real level_real	
 001ACC5C	12	4	returns constant	914	enemies	high	file 914: reads its variable 0079AF34			
 001ACC68	12	4	returns constant	919	graphics-engine	high	file 919: reads its variable 0079B344			
@@ -6442,7 +6442,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0026DAA8	56	8			graphics-engine	weak	related code 1.00, strength 1.5: callers			
 0026DAE0	188	36			unknown	none	no evidence			
 0026DB9C	56				unknown	none	no evidence	src/game/engine/game_object.cpp	game_ease_speed_for_0026DB9C	
-0026DBD4	1048	36			unknown	none	no evidence	src/game/world/entity_lists.cpp step	entity_steps entity_steps_real level_real	
+0026DBD4	1048	36			unknown	none	no evidence	src/game/world/entity_lists.cpp step	entity_steps entity_steps_real level_real level_sounds level_sounds_real	
 0026DFEC	148				unknown	none	no evidence			
 0026E080	104	12			unknown	none	no evidence			
 0026E0E8	492	4			unknown	none	no evidence			
@@ -12679,19 +12679,19 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003DF93C	56	8		478	bosses	high	class 0078775C: constructor			
 003DF974	116	8		478	bosses	high	class 0078775C: vtable			
 003DF9E8	108	8		478	bosses	high	class 0078775C: vtable			
-003DFA54	144	4		912	game-sound	high	class 0079AE1C: vtable			
-003DFAE4	64		create	912	game-sound	high	class 0079AE1C: create			
-003DFB24	276	4		912	game-sound	high	file 912: between 003DFAE4 and 003DFD60			
-003DFC38	120	4		912	game-sound	high	file 912: between 003DFAE4 and 003DFD60			
-003DFCB0	176	12		912	game-sound	high	file 912: between 003DFAE4 and 003DFD60			
-003DFD60	508	156	fields	912	game-sound	high	class 0079AE1C: fields			
+003DFA54	144	4		912	game-sound	high	class 0079AE1C: vtable	src/game/world/placed_sound.cpp CPositionalSoundComponent::turned_off	level_sounds level_sounds_real	
+003DFAE4	64		create	912	game-sound	high	class 0079AE1C: create	src/game/world/placed_sound.h CPositionalSoundComponent	registrations	
+003DFB24	276	4		912	game-sound	high	file 912: between 003DFAE4 and 003DFD60	src/game/world/placed_sound.cpp CPositionalSoundComponent::draw_sound	level_sounds level_sounds_real	
+003DFC38	120	4		912	game-sound	high	file 912: between 003DFAE4 and 003DFD60	src/game/world/placed_sound.cpp CPositionalSoundComponent::end_loop	level_sounds level_sounds_real	
+003DFCB0	176	12		912	game-sound	high	file 912: between 003DFAE4 and 003DFD60	src/game/world/placed_sound.cpp CPositionalSoundComponent::begin	level_sounds level_sounds_real	
+003DFD60	508	156	fields	912	game-sound	high	class 0079AE1C: fields	src/game/world/placed_sound.cpp CPositionalSoundComponent::declare	registrations	
 003DFF5C	268			912	game-sound	high	class 0079AE1C: vtable			
 003E0068	144			912	game-sound	high	class 0079AE1C: vtable			
-003E00F8	1116	20		912	game-sound	high	class 0079AE1C: vtable			
-003E0554	4			912	game-sound	high	class 0079AE1C: vtable			
-003E0558	400	36		912	game-sound	high	class 0079AE1C: vtable			
-003E06E8	208	20		912	game-sound	high	class 0079AE1C: constructor			
-003E07B8	144	8		912	game-sound	high	class 0079AE1C: vtable			
+003E00F8	1116	20		912	game-sound	high	class 0079AE1C: vtable	src/game/world/placed_sound.cpp CPositionalSoundComponent::step	level_sounds level_sounds_real	
+003E0554	4			912	game-sound	high	class 0079AE1C: vtable	src/game/world/component.h CComponent::turned_on		
+003E0558	400	36		912	game-sound	high	class 0079AE1C: vtable	src/game/world/placed_sound.cpp CPositionalSoundComponent::call	level_sounds level_sounds_real	
+003E06E8	208	20		912	game-sound	high	class 0079AE1C: constructor	src/game/world/placed_sound.h CPositionalSoundComponent	level_sounds level_sounds_real	
+003E07B8	144	8		912	game-sound	high	class 0079AE1C: vtable	src/game/world/placed_sound.cpp ~CPositionalSoundComponent	level_sounds level_sounds_real	
 003E0848	84	4	create	562	bosses	high	class 0078AA3C: create			
 003E089C	4		fields	562	bosses	high	class 0078AA3C: fields			
 003E08A0	156	12		562	bosses	high	class 0078AA3C: vtable			
@@ -19411,8 +19411,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C1314	316	36		485	bosses	high	file 485: reads its variable 00733604			
 005C1450	12	4	returns constant	485	bosses	high	class 00787C74: vtable			
 005C145C	12	4	returns constant	478	bosses	high	class 0078775C: vtable			
-005C1468	156				game-sound	weak	related code 0.71, strength 2.5: callers, neighbors			
-005C1504	12	4	returns constant	912	game-sound	high	class 0079AE1C: vtable			
+005C1468	156				game-sound	weak	related code 0.71, strength 2.5: callers, neighbors	src/game/world/placed_sound.cpp CPositionalSoundComponent::reaches	level_sounds level_sounds_real	
+005C1504	12	4	returns constant	912	game-sound	high	class 0079AE1C: vtable	src/game/world/placed_sound.h CPositionalSoundComponent		
 005C1510	368	12		562	bosses	high	class 0078AA3C: vtable			
 005C1680	12	4	returns constant	562	bosses	high	class 0078AA3C: vtable			
 005C168C	24				unknown	none	no evidence			

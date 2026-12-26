@@ -36,6 +36,7 @@ struct AreaSound {
     float m_near = 0, m_far = 0;                     // as far off it is whole, and is gone
     float m_fade_in = 0;                             // seconds
     bool m_repeats = false;
+    bool m_everywhere = false;                       // as loud wherever the ear is: the place and the two distances don't count
     uint32_t m_handle = 0;                           // never 0 for one that was asked for
 };
 struct AreaSoundAsked {
@@ -46,6 +47,12 @@ struct AreaSoundAsked {
 extern std::vector<AreaSound> g_area_loops;          // ours alone: those that repeat and weren't ended
 extern std::deque<AreaSoundAsked> g_area_sounds;     // ours alone: the last eight things that were asked for, the newest last
 uint32_t begin_area_sound(AreaSound sound);          // its handle. Asks 0x001B1CA8
-void end_area_sound(uint32_t handle, float fade_out);   // asks 0x001E490C
+void move_area_sound(uint32_t handle, const Vector3& to);   // one that repeats. Asks 0x0019BC04
+// Nothing for one that was ended. One that is heard once is only known while it is among the last eight. Asks 0x001E490C, or without a fade 0x001B1A3C
+void end_area_sound(uint32_t handle, float fade_out);
+
+// Where the level is heard from: between the camera and the player, that share of the way.
+extern Vector3 g_ear;                                // +0x1CF8 of the original's sound object
+void place_ear(const Vector3& camera, const Vector3& player, float share);   // in 0x0026DBD4
 
 }  // namespace msr::game

@@ -231,7 +231,8 @@ CEntity* EntityLists::camera() {
     return m_camera.get();
 }
 
-void EntityLists::step(float delta, bool with_camera, bool in_main_menu, bool (*cutscene_is_playing)(), void (*change_player)()) {
+void EntityLists::step(float delta, bool with_camera, bool in_main_menu, bool (*cutscene_is_playing)(), void (*change_player)(),
+                       void (*place_ear)(const CEntity& camera, const CEntity& player)) {
     // Left out: the timers of what is kept of the player between scenarios (0x00254300).
     CEntity* const camera_entity = camera();
     // Left out: 0x0026E0E8, which deletes those without an actor file when the byte +0x139C asks for it.
@@ -241,8 +242,8 @@ void EntityLists::step(float delta, bool with_camera, bool in_main_menu, bool (*
     change_player();
     const bool has_player = m_player.get();
     if (with_camera && camera_entity && camera_entity->takes_steps() && !cutscene_is_playing()) camera_entity->step(*this, delta);
+    if (const CEntity* const player = m_player.get(); player && camera_entity && camera_entity->way(Way::kCamera) && !cutscene_is_playing()) place_ear(*camera_entity, *player);
     if (!has_player && !in_main_menu) return;
-    // Left out: without a cutscene, where the ears are (0x001B2090), between the camera and the player.
     List<CEntity*>& stepped = m_stepped.m_entities;
     for (uint32_t i = 0; i < stepped.size(); ++i)
         if (CEntity& entity = *stepped[i]; entity.takes_steps() && !entity.steps_with_enemies)
