@@ -6,7 +6,7 @@ who hears of its steps (0x2B90FC, 0x2BA5B8, 0x6ABFB8), what the action says of i
 
 Stood in for: the action's tags (0x1ED38C, 0x5B33F8) and the start of one (0x1E1FF8). What `enemy_contacts` has, and is stood in for by what does nothing: the mover (0x2B80C4), where it may not go
 (0x2BA748: it may) and that it turns round (0x2BC504). Not in ours, and stood in for in the same way: the action at the end of a fall (0x353AF8, which `movements` has), what walking and being seen from the side show (0x3B0AE4,
-0x371FBC), and what the states do to the AI's path as they begin (0x371F74, 0x3B0F10, 0x3721E0).
+0x371FBC).
 Not in it: a creature that follows the ground (0x2B9BAC, 0x2BBE28), one that walks on walls (0x2B71E4), an action whose motion the tree gives (0x5B4078, which `actions` has), the ground
 far under one that flies (in 0x329E08: the entity here has no colliders), and an interpolation part.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
@@ -75,7 +75,7 @@ def may_go():
     return 1
 
 
-NOTHING = (0x2B80C4, 0x2BC504, 0x353AF8, 0x3B0AE4, 0x371FBC, 0x371F74, 0x3B0F10, 0x3721E0, 0x1337E8)
+NOTHING = (0x2B80C4, 0x2BC504, 0x353AF8, 0x3B0AE4, 0x371FBC, 0x1337E8)
 for each in (0x1D1240, 0x1D1318, 0x1B3180, 0x1C5428):    # texts out of a stream, names that go: the original's own, or nothing
     uc.hook_del(guest.HOOKS.pop(each))
 for at, its in {0x1B3180: lambda: guest.arg(0), 0x1ED38C: lambda: int(has(guest.said(guest.arg(1)))), 0x5B33F8: tag_says, 0x1E1FF8: plays, 0x2BA748: may_go,
@@ -278,9 +278,9 @@ def requests(rng):
                 if kind == 2 and what == "ask_to_go" and given & 1:
                     given |= 2                                                  # a way without a look is read through null
                 yield what, given, *way(), *way(), a(SMALL)
-            elif what == "calls":
+            elif what == "calls" and ai:                                        # without an AI a state is read through null
                 yield what, a(STATES)
-            elif what != "begin_play" or ai:
+            elif ai or what not in ("begin_play", "calls"):
                 yield (what,)
 
 

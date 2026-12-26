@@ -63,7 +63,7 @@ class CSpawnPointComponent : public CComponent {
     // +0x74 not kept, 8 bytes: a collider with a shape of the level's list and a space for it, for what it makes; nothing ported asks (0x0038A128)
     std::unique_ptr<Collider> m_edge;                // +0x7C, the same for what stops what it makes, besides the level
     std::unique_ptr<Space> m_within;                 // +0x80, that this is in
-    StringId m_route;                                // +0x84, another; nothing ported asks
+    StringId m_route;                                // +0x84, the shape within whose corners it walks (NavMesh::route)
     bool m_is_kept = false;                          // +0x88, on the blackboard, whether it is on
     StringId m_was_on;                               // +0x8C, by this name
     bool m_died = false;                             // +0x90, what it made

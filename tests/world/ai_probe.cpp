@@ -132,7 +132,7 @@ void show_tree(const CBehaviorTree& tree) {
 void show(const CAIComponent& ai, const CEntity& entity) {
     std::printf("part %d %d %d %x %x %d %d %x %x %d %d %x %d %x", ai.m_placeholder, ai.m_reached, ai.m_target_there, bits(ai.m_reached_for), bits(ai.m_unreached_for), ai.m_target_there,
                 ai.m_target_side, bits(ai.m_there_for), bits(ai.m_not_there_for), ai.m48, ai.m49, bits(ai.m198), ai.m1A0, bits(ai.m1A4));
-    for (const float each : {ai.m1A8, ai.m1AC, ai.m1B0, ai.m1B4, ai.m1B8, ai.m1D4, ai.m_ignored_for, ai.m228, ai.m_began_at.x, ai.m_began_at.y, ai.m_began_at.z, ai.m2B8, ai.m2BC, ai.m2C4,
+    for (const float each : {ai.m1A8, ai.m1AC, ai.m1B0, ai.m1B4, ai.m1B8, ai.m1D4, ai.m_ignored_for, ai.m228, ai.m_began_at.x, ai.m_began_at.y, ai.m_began_at.z, ai.m_most_after, ai.m_most_before, ai.m2C4,
                              ai.m2C8, ai.m2CC, ai.m_since_electrified, ai.m_electrified_for, ai.m_on_screen_for, ai.m_off_screen_for, ai.m8C4, ai.m8CC})
         std::printf(" %x", bits(each));
     std::printf(" %d %d %d %d %d %d %d %d %d '%s' %d %d %d %d %d\n", ai.m_may_sleep, ai.m_ignored, ai.m_ignored_for_time, ai.m2C0, ai.m_uses_polygons, ai.m810, ai.m8C0, ai.m_no_attacks, ai.m8C8,

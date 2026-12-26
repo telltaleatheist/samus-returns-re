@@ -129,7 +129,7 @@ int main() {
             ai.m_forced_attack = words.name();
             const uint32_t chosen = words.next();
             ai.m_chosen = chosen ? &now->attacks[chosen - 1] : nullptr;
-            now->ai_settings.m_only_sideways = words.next();
+            now->ai_settings.m_follows = CCharClassAIComponent::Follows(words.next());
             ai.m_reached = words.next(), ai.m198 = words.real(), ai.m1A0 = words.next(), ai.m1A4 = words.real(), ai.m_preset = int32_t(words.next());
             for (float* const each : {&ai.m2C4, &ai.m2C8, &ai.m2CC, &ai.m_electrified_for, &ai.m_on_screen_for}) *each = words.real();
             ai.m_forced_preset = int32_t(words.next()), ai.m_no_attacks = words.next(), ai.m8C4 = words.real(), ai.m8C8 = words.next();

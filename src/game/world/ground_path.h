@@ -18,6 +18,17 @@ struct GroundPath {
         Of of = Of::kWall;                           // +0x08, the line that begins there
     };
 
+    struct Line { Vector2 from{0, 0}, to{0, 0}; };
+
+    uint32_t lines() const { return m_points.size() - (m_closed || m_points.empty() ? 0 : 1); }
+    Line line(uint32_t number) const;                // @ 0x006BE208
+    float length(uint32_t number) const { return number < lines() ? m_lengths.begin()[number] : -1.0f; }   // @ 0x005B9458
+    // The line after one, or the one before, all round, also where the path isn't closed.
+    uint32_t next(uint32_t number, bool onward) const;
+    // The line nearest to a place, how far along it that is, 0 to 1, and the place there. -1 without a line, or for a NaN.
+    // Left out: the second nearest, for others that ask. @ 0x006BE890
+    int32_t nearest(const Vector2& to, float* share, Vector2* at) const;
+
     void clear();                                    // @ 0x0038D43C
     void add(const Vector2& at, Of of);              // @ 0x0038D4C4
     void close();                                    // its end is its beginning. @ 0x0038D180

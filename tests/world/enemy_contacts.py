@@ -5,7 +5,7 @@ it may not go (0x2BA748, with what its navigation's standing mode says: 0x3FC2E0
 boxes fly, fall and land among drawn boxes and circles, with a player about. All that ours keeps is compared after each step, bit by bit. Then boxes fall on a floor: none is under it afterwards.
 
 Stood in for: the action's tags (0x1ED38C, 0x5B33F8), the start of one (0x1E1FF8), whether there is one of a name (0x203F64), the action at the end of a fall (0x353AF8), what walking and
-being seen from the side show (0x3B0AE4, 0x371FBC), and what the states do to the AI's path as they begin (0x371F74, 0x3B0F10, 0x3721E0). Not in ours, and not in it: a path that keeps
+being seen from the side show (0x3B0AE4, 0x371FBC). Not in ours, and not in it: a path that keeps
 one that walks between its ends (0x2B9730). That its attack part hears of contacts (0x258400, 0x259568) is compared after each step.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import os

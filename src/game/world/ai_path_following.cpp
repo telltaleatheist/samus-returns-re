@@ -173,13 +173,8 @@ void FollowingMode::go_ahead(const Vector2& here) {
 // An action that let it go moves where it looks from (m_offset): the way still begins where it is, and goes toward there first.
 // FIX (A): in a level without a file of its polygons the original reads through null; here there is no way then.
 bool FollowingMode::find_way_there(const Vector2& from) {
-    float half = 0;                                  // the greater side's of its collider. @ 0x005AFD78
     const auto* const movement = dynamic_cast<const CEnemyMovement*>(m_entity->way(Way::kEnemyMovement));
-    if (Collider* const its = !movement ? nullptr : movement->m_by_action ? movement->m_by_action : movement->m_usual) {
-        if (its->m_bounds_are_old) its->find_bounds();
-        const float wide = its->m_bounds.most.x - its->m_bounds.least.x, high = its->m_bounds.most.y - its->m_bounds.least.y;
-        half = canonical((crt::le_or_nan(wide, high) ? high : wide) * 0.5f);
-    }
+    const float half = movement ? movement->half_side() : 0;
     const Vector2 far = plane::minus(from, m_to);
     if (!(plane::dot(far, far) > half) || !g_nav_mesh) return false;
     const auto* const ai = dynamic_cast<const CAIComponent*>(m_entity->way(Way::kAI));

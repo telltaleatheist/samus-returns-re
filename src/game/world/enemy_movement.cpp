@@ -91,7 +91,7 @@ void CEnemyMovement::begin_play() {
     if (first != State::kNone && first != State::kIdle) change_state(first);
     if (first == State::kNone) change_state(is_flying() ? State::kFlying : is_a(*this, &CSideEnemyMovement::s_class) ? State::kSide : State::kWalking);
     shows_fall = false;
-    looks_right = 0 < look.x;
+    walk.m_onward = 0 < look.x;
     if (!in_air) in_air = true, air_changed();
     air_changed();
     if (on_ground) on_ground = false, ground_changed();
@@ -108,9 +108,36 @@ void CEnemyMovement::renew() {
 // Left out: the ground under it no longer tells it anything (its +0xD8, a list in that).
 void CEnemyMovement::put_away() { change_state(State::kIdle); }
 
-// Left out, all three: what a state does as it begins and ends, with the path of the AI (0x00371F74, 0x003B0F10, 0x003721E0).
+// Left out: which action one that is seen from the side shows first (in 0x003721E0).
 void CEnemyMovement::change_state(State to) {
-    if (has_states && State::kIdle <= to && to <= State::kSide) state = to;
+    if (!has_states || to < State::kIdle || State::kSide < to || to == state) return;
+    state = to;
+    auto* const ai = dynamic_cast<CAIComponent*>(entity->way(Way::kAI));
+    if (!ai) return;                                     // FIX (A): the original reads through null
+    if (to == State::kIdle) ai->m_path.clear();          // @ 0x00371F74
+    const bool walks = to == State::kWalking || to == State::kSide;
+    if (walks && ai->own() && ai->own()->m_follows == CCharClassAIComponent::Follows::kGround) ai->m_path_is_old = true;   // @ 0x003B0F10, 0x003721E0
+}
+
+void CEnemyMovement::take_path(const GroundPath& path) {
+    looks_for_ground = shows_fall = true;
+    if (!walk.m_on_curve || !walk.stay_on_curve(path, plane::xy(entity->place.place()), its->on_two_legs)) return find_line(path);
+    way = {0, 0, 0};
+}
+
+// FIX (A): a collider without a shape the original reads through null.
+void CEnemyMovement::find_line(const GroundPath& path) {
+    constexpr uint32_t kOnTheLeft = 1;
+    if (its->along_ground && walk.m_radius == 0)
+        if (const Collider* const own = collider(); own && own->m_shape) walk.m_radius = canonical(half_side() - own->m_shape->m_place.rows[1][3]);
+    float share;
+    if (!walk.find_line(path, plane::xy(entity->place.place()), &share)) {
+        if (!in_air) in_air = true, air_changed();
+        return;
+    }
+    Vector2 to_look = plane::xy(msr::turned(turn_by(entity->place.angles()), {0, 0, 1}));
+    if (const CAnimationComponent* const animation = animation_of(*entity); animation && animation->m_place == kOnTheLeft) to_look = {-to_look.x, -to_look.y};
+    walk.begin_on_line(path, share, to_look);
 }
 
 void CEnemyMovement::set_state(MemoryStream& given) {

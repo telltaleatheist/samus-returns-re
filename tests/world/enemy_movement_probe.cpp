@@ -1,4 +1,4 @@
-// Movements of creatures on the requests of tests/world/enemy_movement.py and enemy_contacts.py, which have the original's side. stdin: a command to a line; stdout: what was
+// Movements of creatures on the requests of tests/world/enemy_movement.py, enemy_contacts.py and ground_walk.py, which have the original's side. stdin: a command to a line; stdout: what was
 // played, all that the movement keeps, where its entity is, and a line with a dot.
 #include <bit>
 #include <cstdio>
@@ -32,6 +32,7 @@
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/level_shapes.h"
+#include "game/world/nav_mesh.h"
 #include "game/world/player_movement.h"
 #include "game/world/spawn_point.h"
 #include "game/world/life_component.h"
@@ -59,6 +60,7 @@ struct Player : CPlayerMovement {
     void landed() override {}
 };
 bool shows_touches = false;                          // for enemy_contacts.py
+bool shows_walk = false;                             // for ground_walk.py
 uint32_t bits(float value) { return std::bit_cast<uint32_t>(value); }
 void say(const Vector3& of) { std::printf(" %x %x %x", bits(of.x), bits(of.y), bits(of.z)); }
 
@@ -77,6 +79,17 @@ std::vector<uint8_t> bytes_of(const std::string& hex) {
 
 CAIAttackComponent attack_part;                  // only hears what the creature runs into
 
+void show(const GroundWalk& its, const CEnemyMovement& of, const CAIComponent& ai) {
+    std::printf("walk %d %d %d %d %d %d lines", its.m_onward, int(its.m_ahead), int(its.m_behind), its.m_line, its.m_on_curve, its.m_goes_back);
+    for (const float each : {its.m_at.x, its.m_at.y, its.m_radius, its.m_angle, its.m_least_angle, its.m_most_angle}) std::printf(" %x", bits(each));
+    for (const GroundWalk::Line* const each : {&its.m_now, &its.m_next, &its.m_last}) std::printf(" %x %x %x %x", bits(each->from.x), bits(each->from.y), bits(each->to.x), bits(each->to.y));
+    for (const Vector2* const each : {&its.m_way, &its.m_normal, &its.m_next_normal, &its.m_last_normal, &its.m_from}) std::printf(" %x %x", bits(each->x), bits(each->y));
+    for (const float each : {its.m_cut_ahead, its.m_cut_behind, its.m_left, its.m_gone}) std::printf(" %x", bits(each));
+    std::printf("\npath %d %d %d %x |", ai.m_path.m_closed, ai.m_path_is_old, of.looks_for_ground, bits(ai.m1B8));
+    for (const GroundPath::Point& each : ai.m_path.m_points) std::printf(" %x %x %d", bits(each.at.x), bits(each.at.y), int(each.of));
+    std::puts("");
+}
+
 void show(const CEnemyMovement& its, CEntity& entity, const CAIComponent& ai) {
     std::printf("numbers");
     for (const Vector3* const each : {&its.way, &its.last_way, &its.look, &its.last_look}) say(*each);
@@ -90,7 +103,7 @@ void show(const CEnemyMovement& its, CEntity& entity, const CAIComponent& ai) {
     for (const Vector3* const each : {&its.added, &its.asked_way, &its.asked_look}) say(*each);
     std::printf(" %x %x %x %x", bits(its.asked_how_much), bits(its.since_turn), bits(its.seconds_flying), bits(its.seconds_not_flying));
     std::printf("\nflags %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d state %d\n", its.was_asked, its.m80, its.in_air, its.was_in_air, its.has_gravity, its.through_creatures, its.on_ground,
-                its.was_on_ground, its.fall_has_no_end, its.has_ground_height, its.may_fall, its.shows, its.is_limited, its.looks_right, its.takes_class_scale, its.shows_fall, int(its.state));
+                its.was_on_ground, its.fall_has_no_end, its.has_ground_height, its.may_fall, its.shows, its.is_limited, its.walk.m_onward, its.takes_class_scale, its.shows_fall, int(its.state));
     if (const auto* const side = dynamic_cast<const CSideEnemyMovement*>(&its)) std::printf("side"), say(side->first_angles), std::puts("");
     ObjectPlace& at = entity.place;
     std::printf("at %x", at.m_known);
@@ -100,6 +113,7 @@ void show(const CEnemyMovement& its, CEntity& entity, const CAIComponent& ai) {
     if (at.m_known & ObjectPlace::kMatrix)
         for (int row = 0; row < 3; ++row) say({at.m_matrix.rows[row][0], at.m_matrix.rows[row][1], at.m_matrix.rows[row][2]});
     std::printf(" %d %d again %d\n", entity.was_placed, entity.was_turned, ai.m49);
+    if (shows_walk) show(its.walk, its, ai);
     if (shows_touches) show("kept", its.kept_touch), show("smart", its.smart_object), std::printf("turned %x met %d%d\n", ai.m810, attack_part.m_met, attack_part.m_met_wall);
 }
 }  // namespace
@@ -146,6 +160,8 @@ int main() {
     std::unique_ptr<CCollisionComponent> body;
     std::unique_ptr<CAINavigationComponent> navigation;
     std::vector<ColliderRow> hers, edge;
+    std::unique_ptr<NavMesh> mesh;                   // these are for ground_walk.py
+    Collider plain;
     CEntity player;
     Player her_movement;
     Life her_life;
@@ -173,6 +189,7 @@ int main() {
             its = movement.get();
             entity = std::make_unique<CEntity>();
             ai.reset(next() ? new CGulluggAIComponent : new Plain);
+            ai_settings.m_follows = CCharClassAIComponent::Follows::kNothing;
             ai->take_settings(&ai_settings, false);
             ai->entity = entity.get();
             animation = std::make_unique<CAnimationComponent>();
@@ -265,6 +282,50 @@ int main() {
             if (point->m_edge) (void)point->m_edge->m_shape.release(), point->m_within.reset(), point->m_edge.reset();
             words >> text;
             if (text != "-") read_colliders(bytes_of(text), false, edge), point->stay_within(*edge[0].m_collider->m_shape);
+        } else if (what == "mesh") {             // the level's polygons that creatures can go through
+            words >> text;
+            mesh = std::make_unique<NavMesh>(), g_nav_mesh = mesh.get(), shows_walk = true;
+            if (!mesh->read(bytes_of(text), nullptr)) return 1;
+            std::puts(".");
+            std::fflush(stdout);
+            continue;
+        } else if (what == "walker") {           // what it walks along, whether by a path, and upright; its collider's half side and how high that is; its point's route
+            ai_settings.m_follows = CCharClassAIComponent::Follows(next());
+            settings->along_ground = next(), settings->on_two_legs = next();
+            const float half = real();
+            plain.m_shape = std::make_unique<BoxShape>(), plain.m_shape->m_place.rows[1][3] = real();
+            plain.m_bounds = {{-half, -half}, {half, half}}, plain.m_bounds_are_old = false;
+            its->m_usual = next() ? &plain : nullptr;
+            point->m_route = name();
+            ai->m_most_after = real(), ai->m_most_before = real();
+        } else if (what == "stands") {           // on something, there
+            its->kept_touch.m_collider = next() ? Handle<Collider>(&floor) : Handle<Collider>();
+            its->kept_touch.m_contact.m_at = three(), its->kept_touch.m_contact.m_normal = three();
+        } else if (what == "path") {             // of its AI: whether closed, how long each line is, the corners
+            GroundPath& path = ai->m_path;
+            path.clear();
+            path.m_closed = next();
+            for (uint32_t i = next(); i > 0; --i) path.m_lengths.append(real());
+            for (uint32_t i = next(); i > 0; --i) {
+                const float x = real(), y = real();
+                path.m_points.append({{x, y}, GroundPath::Of::kWall});
+            }
+        } else if (what == "along") {            // which way it goes, how much of its line is left and gone, on which side it is, whether it keeps its path, the angle
+            its->walk.m_goes_back = next(), its->walk.m_left = real(), its->walk.m_gone = real(), animation->m_place = next(), ai->m_keeps_path = next();
+            its->walk.m_angle = real();
+        } else if (what == "find_path") {
+            ai->find_path_along_ground();
+        } else if (what == "take_path") {
+            its->take_path(ai->m_path);
+        } else if (what == "past") {
+            if (its->walk.go_past_corner(ai->m_path, settings->on_two_legs)) its->way = {0, 0, 0};   // as whoever asks does
+        } else if (what == "turn") {
+            its->walk.turn_round(ai->m_path);
+        } else if (what == "toward") {
+            const float x = real(), y = real();
+            its->walk.turn_toward(ai->m_path, {x, y});
+        } else if (what == "angle") {
+            its->walk.take_angle(settings->on_two_legs);
         } else if (what == "goal") {             // whether it has a navigation, which goes to that place
             navigation = next() ? std::make_unique<CAINavigationComponent>() : nullptr;
             entity->ways[size_t(Way::kAINavigation)] = navigation.get();

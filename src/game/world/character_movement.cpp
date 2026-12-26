@@ -148,6 +148,14 @@ Collider* CCharacterMovement::collider() {
     return used;
 }
 
+float CCharacterMovement::half_side() const {
+    Collider* const used = m_by_action ? m_by_action : m_usual;
+    if (!used) return 0;
+    if (used->m_bounds_are_old) used->find_bounds();
+    const float wide = used->m_bounds.most.x - used->m_bounds.least.x, high = used->m_bounds.most.y - used->m_bounds.least.y;
+    return canonical((crt::le_or_nan(wide, high) ? high : wide) * 0.5f);
+}
+
 void CCharacterMovement::ground_changed() {
     if (!on_ground) return;
     if (in_air) {

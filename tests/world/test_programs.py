@@ -26,6 +26,8 @@ program("player_in_play", **IN_PLAY, arguments=["c10_samus", "s000_surface", "pl
 program("spawns_in_play", target="spawns_in_play_probe", needs=["MSR_DUMP"])
 program("ai", target="ai_probe", script="tests/world/ai.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/nav_ways.py"])
 program("enemy_movement", target="enemy_movement_probe", script="tests/world/enemy_movement.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
+program("ground_walk", target="enemy_movement_probe", script="tests/world/ground_walk.py", needs=["MSR_CODE_BIN"],
+        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/enemy_movement.py", "tests/world/nav_ways.py"])
 program("spawns", target="spawns_probe", script="tests/world/spawns.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
 program("level_stopped", **IN_PLAY, arguments=["c10_samus", "s000_surface", "stopped"])
 

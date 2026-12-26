@@ -1,6 +1,7 @@
 #include "game/world/ground_path.h"
 
 #include <cmath>
+#include <limits>
 #include <vector>
 
 #include "crt/arm_float.h"
@@ -17,7 +18,22 @@ constexpr float kSame = 0.1f, kNear = 0.001f;
 constexpr uint32_t kMostPolygons = 128;              // that a path may go by
 constexpr uint32_t kMostTried = 1024;                // ours alone, for damaged files
 
-struct Side { Vector2 from{0, 0}, to{0, 0}; };
+using Side = GroundPath::Line;
+
+// How far a place is from a line, squared, and where on the line it is nearest. @ 0x005CDC24, 0x00522B90, 0x0053B5E0
+float square_to_line(const GroundPath::Line& line, const Vector2& place, Vector2& at) {
+    const auto square_to = [&place](const Vector2& to) { const Vector2 way = minus(place, to); return dot(way, way); };
+    const Vector2 along = minus(line.to, line.from);
+    const float square = dot(along, along);
+    // How far along the line it is, times the line's length; the original's order of the sums, which a rounding shows.
+    const float gone = canonical(canonical(along.y * line.from.y) + canonical(-dot(place, along) + along.x * line.from.x));
+    const bool before = square == 0.0f || -gone <= 0, behind = !before && -gone > square;
+    at = before ? line.from : line.to;
+    if (before || behind) return square_to(at);
+    const float by = canonical(1.0f / square);
+    at = plus(line.from, times(times(along, -gone), by));
+    return square_to(at);
+}
 
 // An edge's ends; nothing for one that isn't there. @ 0x005CE318
 bool side_of(const NavMesh& mesh, const NavPlace& wall, Side& side) {
@@ -134,6 +150,34 @@ struct Walk {
 };
 
 }  // namespace
+
+// FIX (A): of a line that isn't there the original reads what lies beside the list.
+GroundPath::Line GroundPath::line(uint32_t number) const {
+    if (number >= m_points.size()) return {};
+    return {m_points.begin()[number].at, m_points.begin()[number + 1 == m_points.size() ? 0 : number + 1].at};
+}
+
+uint32_t GroundPath::next(uint32_t number, bool onward) const {
+    if (onward) return number == lines() - 1 ? 0 : number + 1;
+    return (number == 0 ? lines() : number) - 1;
+}
+
+int32_t GroundPath::nearest(const Vector2& to, float* share, Vector2* at) const {
+    int32_t found = -1;
+    *share = 0;
+    float best = std::numeric_limits<float>::max();
+    for (uint32_t i = 0; i < lines(); ++i) {
+        const Line its = line(i);
+        Vector2 there;
+        const float far = std::sqrt(square_to_line(its, to, there));
+        if (!(far < best)) continue;
+        best = far, found = int32_t(i), *at = there;
+        const Vector2 whole = minus(its.to, its.from), part = minus(there, its.from);
+        const float length = canonical(std::sqrt(dot(whole, whole)));   // 0x005CDBFC
+        *share = plane::whole(length) <= 0x34000000 ? 0.0f : canonical(std::sqrt(dot(part, part)) / length);
+    }
+    return found;
+}
 
 void GroundPath::clear() {
     m_points.clear();

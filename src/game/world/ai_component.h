@@ -11,6 +11,7 @@
 #include "game/world/ai_states.h"
 #include "game/world/attack.h"
 #include "game/world/component.h"
+#include "game/world/ground_path.h"
 
 namespace msr::game {
 
@@ -39,7 +40,8 @@ class CCharClassAIComponent : public CCharClassComponent {
     bool m_same_from_both_sides = false;             // +0x8C, what it plays goes by left and right, whichever way it looks
     StringId m_life{""};                             // +0x90, a tunable number's name
     StringId m_defeated_class{""};                   // +0x94
-    bool m_only_sideways = false;                    // +0x99, how far off its target is counts by left and right alone
+    enum class Follows : uint8_t { kNothing = 0, kGround = 1, kWalls = 2 };   // what it walks along, on a path. On ground its target is as far off as by left and right alone
+    Follows m_follows = Follows::kNothing;           // +0x99
     float m_least_chase = 150.0f;                    // +0x9C
     float m_most_chase = 442.0f;                     // +0xA0
     bool m_electric_area = false;                    // +0xA4
@@ -108,8 +110,11 @@ class CAIComponent : public CComponent {
     bool shown_placeholder() const { return false; }                 // a boss says its own. @ 0x005E3E20
     void set_placeholder(bool on) { m_placeholder = on; }            // @ 0x005E3E44
 
-    // Its movement stands on the ground. vtable +0x14C. Left out: its path is new (+0x880). @ 0x0025BC54
-    virtual void on_ground_again() { m49 = true; }
+    // Its movement stands on the ground. vtable +0x14C. @ 0x0025BC54
+    virtual void on_ground_again() { m49 = m_path_is_old = true; }
+    // The path along the ground where it stands, and its movement onto that. Without one the path stays old. vtable +0x10C.
+    // Left out: paths along the edges of polygons (0x00259DC0, 0x0025A344), and what gets electric along it (0x005A3060). @ 0x002590FC
+    virtual void find_path_along_ground();
 
     virtual bool may_hurt() const { return true; }                   // vtable +0x144, who touches it. @ 0x005A3050
 
@@ -169,6 +174,7 @@ class CAIComponent : public CComponent {
     float m_not_there_for = 0;                       // +0x44
     bool m48 = false;                                // +0x48, m1AC begins anew at the next step
     bool m49 = false;                                // +0x49, m1B4 does
+    GroundPath m_path;                               // +0x4C, that it walks along
     float m198 = 0;                                  // +0x198, seconds since it was taken into use
     bool m1A0 = true;                                // +0x1A0
     float m1A4 = 0;                                  // +0x1A4, seconds left
@@ -191,8 +197,8 @@ class CAIComponent : public CComponent {
     float m228 = 0;                                  // +0x228
     Vector3 m_began_at{0, 0, 0};                     // +0x22C
     Blackboard m_values;                             // +0x238
-    float m2B8 = -1.0f;                              // +0x2B8
-    float m2BC = -1.0f;                              // +0x2BC
+    float m_most_after = -1.0f;                      // +0x2B8, how long its path is at most, as GroundAsked has it
+    float m_most_before = -1.0f;                     // +0x2BC
     bool m2C0 = false;                               // +0x2C0
     float m2C4 = -1.0f;                              // +0x2C4, seconds since something, as m1A8
     float m2C8 = -1.0f;                              // +0x2C8
@@ -216,6 +222,8 @@ class CAIComponent : public CComponent {
     float m8C4 = 0;                                  // +0x8C4, seconds left
     bool m8C8 = false;                               // +0x8C8, it is after its target
     float m8CC = -1.0f;                              // +0x8CC, seconds since that ended
+    bool m_path_is_old = false;                      // +0x880, it is made anew at the next step
+    bool m_keeps_path = false;                       // +0x881, or not: nothing ported says so
     bool m_shows_crazy = false;                      // +0x8D4, its effect is there
 };
 

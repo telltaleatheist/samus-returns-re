@@ -49,6 +49,19 @@ it is stopped: what it shows (+0x21C) becomes 6.
 **Where it may not go** (0x2BA748): into the box around the player. It ends as far before that as its class is long, or stays where it is if that would be behind it. Without `is_limited` (+0x21D) it goes there.
 Its [navigation](ai.md) has the last word, and in the original that takes the place of the end before the player: so only one without a navigation keeps off her. No mode of a navigation says no.
 
+## On a path along the ground (0x2BB460, 0x2BB8B0)
+
+A creature whose AI's settings say that it walks along the ground (+0x99 is 1; 2 for walls) has [a path](ways.md) of its own, a row of lines. The AI makes it anew (0x2590FC) after the creature came to stand on the ground, and
+after it began to walk. Then its movement finds where on it it is, and keeps this from +0x25C on:
+
+- **The line nearest to it**, how much of that is left ahead and gone behind, and whether it looks the way that the path goes.
+- **Its radius** (+0x268): the greater half side of its collider, less how high the collider's own place is. It keeps its place so far away from the ground.
+- **The corner at each end of the line** (0x2B8C50): straight on; an *inner* one, where the next line rises toward it: it leaves the line earlier, by the radius times the tangent of half the turn; an *outer* one, where the
+  ground falls away; or the path's end.
+
+Past an outer corner (0x2B88A0, 0x2B99E8) it is on a **curve**: its place turns around the corner, from one line's normal to the next one's. One that stays upright (`bBipedMode`) has no curve, and is on the next line at once. If the
+path is made anew on a curve it stays on one when there still is an outer corner.
+
 ## Who hears of a step
 
 After each step those who asked for it hear how it went (0x6ABFB8, the list at +0x308): it stays, 1; forward, 2; back, up or down, 3; or something stopped it, 6, but not in an action with the tag "Ignore Stopped". Who asks again goes
@@ -60,13 +73,15 @@ last. The gullugg's [dive](attacks.md) ends by that. In the original the attack 
 - **More of where it may not go:** not past the ends of its AI's path (0x2B9730), which only those that walk have. Nothing else says no: that it is stopped there (+0x21C is 6) comes with that.
 - That the ground knows of who stands on it (0x2B9584).
 - With +0x3DC it goes on in another direction once at least; nothing found sets it.
-- **Along the ground:** 0x2B9BAC, 0x2BBE28, and the creatures that walk on walls (0x2B71E4).
-- What walking and being seen from the side show (0x3B0AE4, 0x371FBC), and what the states do to the AI's path as they begin and end (0x371F74, 0x3B0F10, 0x3721E0).
+- **Steps along the ground:** 0x2B9BAC, 0x2BBE28 and what they ask, 0x2B76DC and 0x2BBB34; and the creatures that walk on walls (0x2B71E4). While the action has the tag "Turn", a new path is looked at once more at the action's end (0x2BAC8C).
+- What walking and being seen from the side show (0x3B0AE4, 0x371FBC), and which action the side state shows first (in 0x3721E0).
 - A push for a time (+0x15C, in 0x345384).
 
 ## Tests
 
 `enemy_contacts`: creatures of drawn boxes fly, fall and land among drawn boxes and circles, with a player about, step by step beside the original; and boxes that fall must lie on the floor at the end.
+
+`ground_walk`: creatures on made-up polygons and on drawn paths: the path made, the nearest line, the corners, past them and turned round, call by call. NaNs are drawn for places, ways and lengths.
 
 `enemy_movement`: the three classes with drawn settings, tags, places and orders; whole steps in the air and every call. All that ours keeps is compared after each, bit by bit. What is stood in for is named in the
 test's head. NaNs are drawn for a creature's last step only, as the original's sine never ends with one.

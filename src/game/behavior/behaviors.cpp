@@ -69,7 +69,7 @@ CAttack* find_attack(CAIComponent* ai, const String& name) { return !ai ? nullpt
 float distance_for_attacks(const CEntity& own, const CAIComponent& ai, const CEntity& target) {
     const Vector3 here = own.place.place(), there = target.place.place();
     const float x = canonical(here.x - there.x), y = canonical(here.y - there.y);
-    if (ai.own() && ai.own()->m_only_sideways) return std::fabs(x);
+    if (ai.own() && ai.own()->m_follows == CCharClassAIComponent::Follows::kGround) return std::fabs(x);
     return canonical(std::sqrt(canonical(canonical(x * x) + canonical(y * y))));
 }
 }  // namespace

@@ -55,6 +55,7 @@ class CCharacterMovement : public CMovementComponent,   // +0x00
 
     // Its collider, put where it is now. @ 0x001EB9FC
     Collider* collider();
+    float half_side() const;                                         // the greater side's of that; 0 without one. @ 0x005AFD78
     virtual ActionAsked fall_end() const;                            // vtable +0x10C, on the ground again. @ 0x0032B57C
     ActionAsked to_run(bool only_after) const;                       // what its action's "To Run" says. @ 0x0032A308
     virtual void fall_ended() {}                                     // vtable +0x114, as what fall_end() says starts. @ 0x0032A6B8

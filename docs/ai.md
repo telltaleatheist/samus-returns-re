@@ -115,7 +115,7 @@ Its settings name the creature's life ([life.md](life.md)). One whose AI says so
 - **Of the tree:** that a creature may wait for its attack (0x371BEC, and in 0x371E48) and what nodes hear of events (0x371DB8). `CTargetDistanceCondition` (0x2919D8). An action that waits for its own end, or begins where the last one was (in 0x280D88). A
   vector among a file's values. A node that a script adds (0x27AC1C). The classes of nodes that only other creatures' trees have.
 - **Attacks:** 0x5BABF4, 0x256930, the settings' +0x30; and that those who want to attack wait for their turn at the object at `*0x76F228` (0x15D4F0, 0x15CF18).
-- **Paths:** whether a target can be reached by one (0x2590FC, 0x38D43C, 0x38D180); a path
+- **Paths:** whether a target can be reached by one (in 0x259580); a path
   along the ground, for those who walk (0x25A344).
 - **Of its navigation:** the modes 3 and 4 (0x42C048, 0x4461B8); a function to call once it stands or is at a path's end (an order's +0x1C). What the part hears of its movement and its collision (0x3A1BC0, 0x3A1840) goes to the modes, and these four do nothing with it.
 - **What it hears of hits** (0x258084, 0x5A2448), and that it is one of four lists' members (0x5414F4, 0x5415B0, 0x54166C, 0x541724).

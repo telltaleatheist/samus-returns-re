@@ -4,6 +4,7 @@
 
 #include "game/world/character_movement.h"
 #include "game/world/enemy_movement_settings.h"
+#include "game/world/ground_walk.h"
 
 namespace msr::game {
 
@@ -53,6 +54,10 @@ class CEnemyMovement : public CCharacterMovement {
     virtual void set_angles(Vector3& /*angles*/) const {}            // vtable +0x130, for how it moves. @ 0x002BCD3C
     virtual bool turns_as_it_moves() const { return false; }         // vtable +0x134. @ 0x002B9BA4
 
+    // The path of its AI is a new one: where on it it is. In the air without a line of it.
+    // Left out: with "Turn" in its action it looks once more at the end of that (0x002BAC8C). @ 0x002BB460
+    void take_path(const GroundPath& path);
+
     void set_state(MemoryStream& given);                             // "SetState". @ 0x002BC8A0
 
     void tells(StepListener& who);                                   // from now on. @ 0x002B90FC
@@ -72,13 +77,12 @@ class CEnemyMovement : public CCharacterMovement {
     bool has_states = false;                         // +0x230, there how many: they are put in the machine of its states before play begins
     // +0x234 not kept, 32 bytes: which
     // +0x254 not kept, 7 bytes: the state that is asked for, and what could put it off, which nothing ported does
-    bool looks_right = true;                         // +0x25C, as it began
-    // +0x260 not kept, 161 bytes: along the ground
+    GroundWalk walk;                                 // +0x25C. Its m_onward is that it looks to the right, as it begins
     bool takes_class_scale = false;                  // +0x301, at each step
     List<StepListener*> listeners;                   // +0x308. In the original with those who join and leave while they are told (+0x320, +0x338), for after it
     float seconds_flying = 0;                        // +0x354
     float seconds_not_flying = 0;                    // +0x358
-    // +0x35C not kept, 1 byte: it looks for ground to follow
+    bool looks_for_ground = true;                    // +0x35C, to follow
     bool shows_fall = true;                          // +0x35D, not since it began
     // +0x360 not kept, 128 bytes: the four states, who hears of an action's end (+0x3CC), and +0x3DC, with which it has two rounds of the mover at least; nothing found sets it
     const CCharClassEnemyMovement* its = nullptr;    // +0x3E0, its settings
@@ -88,6 +92,7 @@ class CEnemyMovement : public CCharacterMovement {
 
  private:
     void change_state(State to);                                     // @ 0x006A9920
+    void find_line(const GroundPath& path);                          // @ 0x002BB8B0
     void fly(float delta);                                           // vtable +0x148. @ 0x002BACF0
     bool turned_by_action() const;                                   // @ 0x005B3F00
     bool is_turned(StepFrame& frame) const;                          // from one side to the other in this step, by its settings; in 0x002BACF0

@@ -17,10 +17,13 @@
 #include "game/world/ai_path_following.h"
 #include "game/world/animation_component.h"
 #include "game/world/attack_settings.h"
+#include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/nav_mesh.h"
 #include "game/world/projectile_movement.h"
 #include "game/world/scenario.h"
+#include "game/world/spawn_point.h"
 
 namespace msr::game {
 
@@ -260,6 +263,35 @@ void CAIComponent::remember(const CAttack& attack) {
     m_done.append({&attack, game_entities().game_time()});
 }
 
+// FIX (A): without settings, or a file of the level's polygons, the original reads through null.
+void CAIComponent::find_path_along_ground() {
+    using Follows = CCharClassAIComponent::Follows;
+    constexpr float kLeastUp = 0x1.666666p-1f;       // from 0x002592DC
+    m_path_is_old = true;
+    if (m_keeps_path || action_has(*entity, "Ignore Generate Navigable Path")) return;
+    m_path.clear();
+    auto* const movement = dynamic_cast<CEnemyMovement*>(entity->way(Way::kEnemyMovement));
+    if (!m_own || m_own->m_follows == Follows::kNothing || m_uses_polygons || !g_nav_mesh) return;
+    if (!movement || !movement->its || !movement->kept_touch.m_collider) return;
+    const Contact& ground = movement->kept_touch.m_contact;
+    const CSpawnPointComponent* const point = entity->way(Way::kLife) ? point_of(*entity) : nullptr;
+    GroundAsked asked;
+    asked.stands_at = movement->its->along_ground ? movement->walk.m_at : Vector2{ground.m_at.x, ground.m_at.y};
+    const Vector3 middle = entity->place.place();
+    asked.middle = {middle.x, middle.y};
+    asked.up = {ground.m_normal.x, ground.m_normal.y};
+    asked.least_up = m_own->m_follows == Follows::kGround ? kLeastUp : -1.0f;
+    asked.most_after = m_most_after, asked.most_before = m_most_before;
+    asked.route = point ? g_nav_mesh->route(point->m_route) : nullptr;
+    if (!movement->collider()) movement->find_collider();
+    asked.radius = movement->half_side();
+    PathEnd after, before;
+    if (!find_ground_path(*g_nav_mesh, asked, m_path, after, before)) return;
+    m_path_is_old = false;
+    m1B8 = 0;
+    movement->take_path(m_path);
+}
+
 void CBehaviorTreeAIComponent::came_from_point() {
     CAIComponent::came_from_point();
     const auto* const its = dynamic_cast<const CCharClassBehaviorTreeAIComponent*>(own());
@@ -282,7 +314,8 @@ void CAIComponent::renew() {
     m1A4 = 0, m1A0 = true;
     if (m_own) m_may_sleep = m_own->m_sleeps_out_of_view;
     m_began_at = entity->place.place();
-    m2C4 = m2C8 = m2CC = m_since_electrified = m2B8 = m2BC = -1.0f;
+    m2C4 = m2C8 = m2CC = m_since_electrified = m_most_after = m_most_before = -1.0f;
+    m_path_is_old = m_keeps_path = false;
     m2C0 = false;
     m1A8 = m1AC = m1B0 = m1B4 = m1B8 = -1.0f;
     m_preset = 0;
@@ -413,7 +446,7 @@ void CAIComponent::look_for_target(bool* reached, bool* there, int32_t* on_side)
     *on_side = -1;
 }
 
-// Left out: its paths (vtable +0x10C), its attacks (0x005BABF4, 0x00256930), and the effect of one that is crazy (in 0x00255EFC).
+// Left out: its attacks (0x005BABF4, 0x00256930), and the effect of one that is crazy (in 0x00255EFC).
 void CAIComponent::step(float delta) {
     if (!is_enabled || !entity || !entity->on || !entity->in_play() || !m_own) return;
     count_down(&m8C4, delta);
@@ -430,6 +463,7 @@ void CAIComponent::step(float delta) {
     count_down(&m1A4, delta);
     if (m48) m48 = false, m1B0 = m1AC, m1AC = 0;
     if (m49) m49 = false, m1B4 = 0;
+    if (m_path_is_old) find_path_along_ground();
 
     const bool was_ignored = m_ignored;
     m_ignored = action_has(*entity, "Ignore AI");

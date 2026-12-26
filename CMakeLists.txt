@@ -318,6 +318,7 @@ add_library(msr_game STATIC
   src/game/world/nav_mesh.cpp
   src/game/world/nav_search.cpp
   src/game/world/ground_path.cpp
+  src/game/world/ground_walk.cpp
   src/game/world/action_asked.cpp
   src/game/world/enemy_movement_settings.cpp
   src/game/world/life_component.cpp
