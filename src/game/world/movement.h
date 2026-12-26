@@ -55,7 +55,7 @@ class CMovementComponent : public CComponent {
     static Vector3 angles_along(const Vector3& way);                 // @ 0x001EF544
     virtual void keep_ground(const Touch& touch) { ground = touch; }   // vtable +0xE0. @ 0x00344684
 
-    void keep_touch(const Touch& given);                             // vtable +0xDC. @ 0x003448D0
+    virtual void keep_touch(const Touch& given);                     // vtable +0xDC. @ 0x003448D0
     void start_over_from_here();                                     // vtable +0xB0. @ 0x00343FD4
     bool goes_through_all() const;                                   // vtable +0x80. @ 0x0034440C
     virtual bool keeps_its_angles() const;                                 // vtable +0x94. @ 0x005B26D4

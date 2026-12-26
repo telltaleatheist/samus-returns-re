@@ -8,6 +8,7 @@
 
 namespace msr::game {
 
+struct Block;
 struct Hit;
 
 // vtable 0x006CEA6C. The original gives it no create function.
@@ -22,7 +23,8 @@ class CPlayerMovement : public CCharacterMovement {
     void step(float delta) override;                                 // @ 0x002DEEF8
     void take_step(float delta) override;                            // @ 0x002DCF14
     void stop(bool starts_action) override;                          // @ 0x002DCD54
-    // It takes over what the one before stands in and how long that one was in the air or on the ground. @ 0x002DCF78, 0x0032A1B0
+    // It takes over what the one before stands in and how long that one was in the air or on the ground. Left out: whose smart object it stood on
+    // (+0x23C), which 0x002DD420 keeps. @ 0x002DCF78, 0x0032A1B0
     void begins_to_play(CEntity* before) override;
     void player_is_reset(Blackboard& kept) override;                 // @ 0x002DD93C
     void level_changed() override;                                   // @ 0x002DD950
@@ -61,8 +63,14 @@ class CPlayerMovement : public CCharacterMovement {
     float m_hard_impact_x = 500;                     // +0x230
     float m_hard_impact_y = 1500;                    // +0x234
     float m_hard_impact_air_y = 1000;                // +0x238
-    // +0x23C not kept, 4 bytes: a handle to an entity; not known
+    // +0x23C not kept, 4 bytes: whose smart object it stands on, kept as that is told of it (0x002DD420)
     Collider* m_hittable = nullptr;                  // +0x240, the first of its colliders that is marked and can be hit as a player's
+
+ protected:
+    // The stick doesn't move it in the air. vtable +0x160. @ 0x005AB1C0
+    virtual bool cannot_steer() const;
+    // It is the top of a block that breaks under its weight, so it doesn't hold it. While time is slow it does. @ 0x005AB214
+    bool gives_way(const Touch& touch, Block** which = nullptr) const;
 
  private:
     Collider* hittable_collider();                                   // vtable +0x158. @ 0x005AB318

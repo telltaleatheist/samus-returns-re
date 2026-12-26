@@ -11,6 +11,7 @@
 #include "game/graphics/animation_nodes.h"
 #include "game/world/action_tags.h"
 #include "game/world/animation_component.h"
+#include "game/world/ball_movement.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/input_component.h"
@@ -123,7 +124,9 @@ Vector3 from_ball_to_samus(const EntityLists& lists, CPlayerMovement& balls, boo
 
 void become_ball(EntityLists& lists) {
     CEntity* const ball = lists.m_second_player.get();
-    if (!ball || lists.m_player.get() == ball) return;
+    if (!ball) return;
+    if (auto* const rolls = dynamic_cast<CMorphBallMovement*>(&movement_of(*ball))) rolls->asks_for_samus = StandsUp::kNothing;
+    if (lists.m_player.get() == ball) return;
     CEntity& samus = *lists.m_first_player.get();
     CPlayerMovement &hers = movement_of(samus), &its = movement_of(*ball);
     // In a spin and from an edge her place is the ball's.

@@ -44,6 +44,8 @@
 #include "game/world/inventory_component.h"
 #include "game/world/player_movement.h"
 #include "game/world/samus_movement.h"
+#include "game/world/ball_movement.h"
+#include "game/world/input_component.h"
 #include "game/world/scenario_entities.h"
 #include "game/world/players.h"
 #define private public
@@ -224,6 +226,11 @@ void say_movement(CEntity& entity, CCharacterMovement& m, const CCollisionCompon
         said += "crouch", say(s->pushed_to_crouch, s->down_is_used, s->stands_up, s->up_is_used, s->standing_up_seconds, s->pushes_down, s->stick_let_go, s->pushes_within, s->push_seconds, s->asks_for_ball, s->since_ball_seconds), said += "\n";
         said += "low edge", say(s->m_at_low_edge), say_all({s->m_low_edge_from, s->m_low_edge_look}), said += "\n";
     }
+    if (const auto* b = dynamic_cast<const CMorphBallMovement*>(&m)) {
+        said += "ball", say_all({b->m_way}), say(b->m_way_much, b->m_stick_x, b->m_stick_y, b->stick_taken.x, b->stick_taken.y, b->stick_last.x, b->stick_last.y);
+        say(b->since_x, b->since_y, b->takes_stick, b->pushed_y, b->slides_seconds, b->no_stick_seconds, uint32_t(b->asks_for_samus), b->before_samus_seconds, b->rises_off_wall);
+        say(b->falling_seconds, b->through_creatures_seconds, b->through_creatures), said += "\n";
+    }
     if (const auto* s = dynamic_cast<const CSamusMovement*>(&m); s && s->m_moves_as == MovesAs::kHangs) {
         const SamusHanging& on = s->m_hanging;
         said += std::string("hangs ") + name_of(on.m_on.get()), say_all({on.m_stand, on.m_edge, on.m_away}), say(on.m_gone, on.m_seconds, on.m_held.x, on.m_held.y, on.m_let_go_x, on.m_let_go_y, on.m_held_then.x, on.m_held_then.y, on.m_let_go_x_then, on.m_let_go_y_then, on.m_aimed_freely), said += "\n";
@@ -285,6 +292,7 @@ int main() {
     std::unique_ptr<CEntity> entity;
     std::unique_ptr<Acting> acting;
     TestStick test_stick;
+    static CInputComponent balls_input;
     CInventoryComponent bag;
     std::unique_ptr<CCharClassAimComponent> its_aim;
     CCharClassComponent its_gun;
@@ -349,7 +357,8 @@ int main() {
                 entity->place.take_scale({made.scale, made.scale, made.scale});
                 auto its = std::make_unique<CCollisionComponent>();
                 std::unique_ptr<CCharacterMovement> moves;
-                if (made.player == 2) moves = std::make_unique<CSamusMovement>(), entity->actor_class = &actor_class, actor_class.users = 2, actor_class.scale = made.scale;   // one is the test's, which keeps it
+                if (made.player == 3) moves = std::make_unique<CMorphBallMovement>(), entity->actor_class = &actor_class, actor_class.users = 2, actor_class.scale = made.scale;
+                else if (made.player == 2) moves = std::make_unique<CSamusMovement>(), entity->actor_class = &actor_class, actor_class.users = 2, actor_class.scale = made.scale;   // one is the test's, which keeps it
                 else if (made.player) moves = std::make_unique<Player>(); else moves = std::make_unique<Character>();
                 colliders = its.get(), movement = moves.get();
                 its->take_settings(its_colliders.get(), false), moves->take_settings(its_movement.get(), false);
@@ -357,6 +366,7 @@ int main() {
                 colliders->start(), movement->start();
                 test_stick.now = {}, fill(bag, 0);
                 if (made.player == 2) entity->ways[static_cast<size_t>(Way::kInput)] = &test_stick;
+                if (made.player == 3) entity->ways[static_cast<size_t>(Way::kInput)] = &balls_input, balls_input.m_is_deaf = false, movement->prepare();
                 if (entity->way(Way::kMovement) != movement || entity->way(Way::kCollision) != colliders) return 1;
                 break;
             }
@@ -375,6 +385,30 @@ int main() {
                 if (step.b) model.move(entity->place);
                 model.m_with_scene = true;
                 model.step(read_one<float>(), step.a & 2);
+                break;
+            }
+            case '1':                                             // what the ball hears, a: how many
+                for (uint32_t left = step.a; left; --left) {
+                    const auto action = read_one<uint32_t>(), event = read_one<uint32_t>();
+                    dynamic_cast<CMorphBallMovement&>(*movement).m_hears.m_messages.push_back({.action = static_cast<PlayerAction>(action), .event = static_cast<InputEvent>(event), .value = read_one<float>()});
+                }
+                break;
+            case '2': {                                           // its stick is forced, or no longer
+                auto& ball = dynamic_cast<CMorphBallMovement&>(*movement);
+                const auto x = read_one<float>(), y = read_one<float>();
+                step.a ? ball.force_stick(x, y) : ball.free_stick();
+                break;
+            }
+            case '3': {                                           // what only the test sets, a: 1, it rises off a wall, 2, nothing stops it, 4, its input is deaf
+                auto& ball = dynamic_cast<CMorphBallMovement&>(*movement);
+                ball.rises_off_wall = step.a & 1, ball.through_all = step.a & 2, balls_input.m_is_deaf = step.a & 4;
+                ball.slides_seconds = read_one<float>(), ball.no_stick_seconds = read_one<float>(), ball.through_creatures_seconds = read_one<float>();
+                ball.m220 = read_one<float>(), ball.before_samus_seconds = read_one<float>();
+                break;
+            }
+            case '4': {                                           // its input ends or begins
+                auto& ball = dynamic_cast<CMorphBallMovement&>(*movement);
+                step.a ? ball.input_begins() : ball.input_ends();
                 break;
             }
             case 'S': test_stick.now = {read_one<float>(), read_one<float>(), 0}, test_stick.now.length = read_one<float>(); break;
@@ -465,6 +499,7 @@ int main() {
             case 'o':
                 step.a ? colliders->turned_on() : colliders->turned_off();
                 if (step.a) movement->turned_on();
+                else if (dynamic_cast<CMorphBallMovement*>(movement)) movement->turned_off();
                 break;
             case 'p': entity->put_at(read_one<Vector3>()); break;
             case 'f': entity->face(read_one<Vector3>()); break;

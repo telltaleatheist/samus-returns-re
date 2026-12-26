@@ -29,6 +29,7 @@
 #include "game/tunables/world_tunables.h"
 #include "game/world/actor_class_parts.h"
 #include "game/world/ai_component.h"
+#include "game/world/ball_movement.h"
 #include "game/world/gullugg_ai.h"
 #include "game/world/ai_navigation.h"
 #include "game/world/ai_states.h"
@@ -199,6 +200,7 @@ std::span<CClass* const> all_classes() {
         &game::CMetroidCameraCtrl::s_class,
         &game::CMultiModelUpdaterComponent::s_class,
         &game::CSamusModelUpdaterComponent::s_class,
+        &game::CMorphBallMovement::s_class,
         &game::CTunableMorphBallMovement::s_class,
         &game::CCharClassEnemyMovement::s_class,
         &game::CTunableCharacterMovement::s_class,

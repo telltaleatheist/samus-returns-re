@@ -30,7 +30,7 @@ TAGS = (0x1ED38C, 0x1ED304, 0x5B33F8, 0x353AF8, 0x35153C)      # of the action: 
 CALLS = {b"fSpeed": 0x34643C, b"GravityEnabled": 0x346444, b"IsOnAir": 0x346448, b"CurrentPos": 0x346450, b"LastValidZDepth": 0x34681C, b"InitialAng": 0x346820,
          b"SetSpecificNavigationParameters": 0x346828, b"DirX": 0x346838, b"ViewDirX": 0x34683C, b"PosX": 0x346840, b"AngY": 0x346844}     # where each name is
 TOLD_ALONE, ASKED_ALONE = (b"fSpeed", b"InitialAng", b"SetSpecificNavigationParameters"), (b"IsOnAir", b"CurrentPos", b"PosX", b"AngY")
-SAMUS = 2                                                       # which of the three a character is: 0 any, 1 a player's
+SAMUS, BALL = 2, 3                                              # which of the four a character is: 0 any, 1 a player's
 # Left out of her step: climbing into a gap, her aim and gun being told of a jump, turning, running and relaxing (samus_walks.py has them), walls, crouching; the way to a ledge and its hanging; what is under her;
 # creatures that own a collider; her gun; the action she starts; at a start point, the camera that it names and the elevators' message.
 NOT_HERS = (0x2C7B54, 0x2AC8B8, 0x2A1370, 0x2AB1A0, 0x2AD274, 0x2C4AD4, 0x2C89AC, 0x20F0F0, 0x1A3BEC, 0x1A058C, 0x5A9C7C, 0x2C8230, 0x36EAE8, 0x2DD420, 0x2DDD08, 0x2DD7F4, 0x1E1FF8, 0x1BECA4, 0x1EB828,
@@ -66,8 +66,8 @@ def amount_of():
 
 
 def has_ball():
-    """0x1C895C, asked for the ball alone."""
-    with_float(1 if current.items & 4 else 0)
+    """0x1C895C, asked for the ball, or by it for the Spider Ball, which nobody has."""
+    with_float(1 if current.items & 4 and word(guest.arg(1)) != word(0x708700) else 0)
     return 0
 
 
@@ -164,8 +164,8 @@ class Original(moves.Original):
 
     def tables(self, player):
         """The class's table, its empty entries filled."""
-        if player == SAMUS:
-            return 0x6CDC74
+        if player >= SAMUS:
+            return (0x6CDC74, 0x6D2208)[player == BALL]
         at = 0x6CEA6C if player else 0x6D15E0
         entries = [STAND_IN if each & ~1 == PURE & ~1 else each for each in words(at, 0x168 // 4 if player else 0x118 // 4)]
         entries[0xF4 // 4], entries[0xF8 // 4] = TOLD, 0x32B740
@@ -180,7 +180,7 @@ class Original(moves.Original):
         landed = 0
         friction, motion, interval, scale, greatest = numbers
         guest.put(STEP_COUNT, 1)
-        sizes = dict(entity=0x1C8, action=0x40, kind=0x100, part=0x38, its_part=0x54, colliding=0x94, moving=0xBE4 if player == SAMUS else 0x244, frame=0x114, vector=0x40, stick=0xC40, aim=0x200)
+        sizes = dict(entity=0x1C8, action=0x40, kind=0x100, part=0x38, its_part=0x54, colliding=0x94, moving=(0x244, 0x244, 0xBE4, 0x4EC)[player], frame=0x114, vector=0x40, stick=0xC40, aim=0x200)
         sizes["moving"] = max(sizes["moving"], 0x4EC)            # the ball's is written to when Samus comes in its place
         sizes["vector"] = 0x80
         for each, size in sizes.items():
@@ -203,8 +203,13 @@ class Original(moves.Original):
         guest.call(0x1912A8, self.its_part + 0x30, word(self.vector))
         uc.mem_write(self.its_part + 0x44, bytes([follows, in_tree]))
         guest.call(0x361D58, self.colliding)
-        guest.call((0x32BEC8, 0x2DEF1C, 0x2CCC88)[player], self.moving)
+        if player == BALL:
+            guest.put(0x7049F8, word(0x7049EC) + 4)              # a sound's name that is none
+        guest.call((0x32BEC8, 0x2DEF1C, 0x2CCC88, 0x343508)[player], self.moving)
         put_floats(self.kind + 0xF4, scale)
+        if player == BALL:
+            guest.put(self.entity + 0x13C, self.stick)
+            guest.put(self.entity + 0x130, self.aim)             # its life part, where it says whether it is the Spider Ball
         if player == SAMUS:
             put_floats(self.moving + 0x28C, 600)     # its constructor doesn't set it; this is what the property is by default
         self.heard, self.items = self.room("heard", 0x18 * 20), 0
@@ -238,8 +243,8 @@ class Original(moves.Original):
             self.its(0x30)
         elif what == "o":
             guest.call(0x361D34 if a else 0x35EF6C, self.colliding)
-            if self.player == SAMUS and a:
-                self.its(0x58)
+            if self.player >= SAMUS and (a or self.player == BALL):
+                self.its(0x58 if a else 0x5C)
         elif what in "pfv":
             put_floats(self.vector, *numbers)
             guest.call({"p": 0x1D73E0, "f": 0x1D7200, "v": 0x203F04}[what], self.moving if what == "v" else self.entity, self.vector, 0)
@@ -285,6 +290,22 @@ class Original(moves.Original):
                 uc.mem_write(self.heard + 0x18 * count, struct.pack("<HBx5f", 0x20, a % 4, 0, 0, 0, 0, 1))
                 a, count = a // 4, count + 1
             guest.put(self.moving + 0x2B4, count, self.heard)
+        elif what == "1":
+            for i in range(a):
+                action, event, value = struct.unpack_from("<2If", more, 12 * i)
+                uc.mem_write(self.heard + 0x18 * i, struct.pack("<HBx5f", action, event, 0, 0, 0, 0, value))
+            guest.put(self.moving + 0x2A4, a, self.heard)
+        elif what == "2":
+            uc.mem_write(self.moving + 0x214, bytes([a]))
+            put_floats(self.moving + 0x218, *numbers)
+        elif what == "3":
+            uc.mem_write(self.moving + 0x4D0, bytes([a & 1]))
+            uc.mem_write(self.moving + 0x140, bytes([a >> 1 & 1]))
+            uc.mem_write(self.stick + 0xC33, bytes([a >> 2]))
+            for at, number in zip((0x2F4, 0x300, 0x84, 0x220, 0x448), numbers):
+                put_floats(self.moving + at, number)
+        elif what == "4":
+            self.its(0x138 if a else 0x134)
         elif what == "I":                # what she has, a: 1, the High Jump Boots, 2, the Space Jump, 4, the Morph Ball
             self.items = a
             guest.put(self.entity + 0x18C, self.stick)
@@ -510,6 +531,9 @@ class Original(moves.Original):
                  f"uses {name_of(word(at + 0x1BC))} {name_of(word(at + 0x1C0))}"]
         if self.player:
             lines.append(f"player {name_of(word(at + 0x240))}" + bits(byte(at + 0x214), *words(at + 0x218, 3), landed))
+        if self.player == BALL:
+            lines.append("ball" + bits(*words(at + 0x2B0, 4), *words(at + 0x1F4, 2), *words(at + 0x3C0, 4), *words(at + 0x3DC, 2), byte(at + 0x3AC), byte(at + 0x3BD), word(at + 0x2F4), word(at + 0x300),
+                                       word(at + 0x444), word(at + 0x448), byte(at + 0x4D0), word(at + 0x4D8), word(at + 0x84), byte(at + 0x11C)))
         if self.player == SAMUS:
             lines.append("samus" + bits(*words(at + 0x264, 5), word(at + 0x84), byte(at + 0x11C), *words(at + 0x1F4, 2), byte(at + 0x30C)))
             lines.append("jump" + bits(byte(at + 0x2C3), *words(at + 0x2C4, 4), *words(at + 0x2EC, 2), *words(at + 0x2F8, 3), word(at + 0x324), word(at + 0x2D8), *words(at + 0xB94, 4)))
@@ -720,15 +744,29 @@ def lets_play(_uc, _address, _size, _data):
     uc.reg_write(guest.arm.UC_ARM_REG_PC, TOLD_TO_PLAY)
 
 
+BALLS_LOOK = 0x33E830, 0x33F990, 0x340478, 0x1F2EC4, 0x1C5C40, 0x20EEBC, 0x1EE840   # its effects and sounds
+
+
+def without_model(*_):
+    """0x343240 to 0x343270: its model is told to look like the ball."""
+    uc.reg_write(guest.arm.UC_ARM_REG_PC, 0x343274)
+
+
+def answers_nothing(*functions):
+    if 0x343240 not in guest.HOOKS:
+        guest.HOOKS[0x343240] = uc.hook_add(guest.UC_HOOK_CODE, without_model, begin=0x343240, end=0x343240)
+    for at in functions:
+        guest.CALLED[at] = lambda: 0
+        guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
+
+
 def changes(rng):
     """The ball in place of Samus, and she in its place, among drawn walls and in tight ones: where there is room, how they lie to each other, and all that
     both hold afterwards. No action has a tag, so not when she spins or hangs; and nobody is in a trigger."""
     guest.CALLED[0x1E1FF8], guest.CALLED[0x1EB828] = begins, lambda: 1      # and both are of a player's class
     uc.hook_del(guest.HOOKS.pop(0x1F2074))                      # the other modes answer for it
     uc.hook_add(guest.UC_HOOK_CODE, lets_play, begin=0x1E1470, end=0x1E1470)
-    for at in (0x1F2EC4, 0x1F32FC, 0x1F2A60, 0x15CF18):        # its sounds and effects end; whether edges hold her; creatures hear where the player was put
-        guest.CALLED[at] = lambda: 0
-        guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
+    answers_nothing(0x1F32FC, 0x1F2A60, 0x15CF18, *BALLS_LOOK)  # its effects end; whether edges hold her; creatures hear where the player was put
     put_floats(0x791644, 42)                                    # the tunable "BFix position default tolerance"
     level = a_box(b"floor", b"GENERIC", 9000, 200)
     cave = a_floor((-600, -300), (-600, 700), (-500, 700), (-500, 100), (0, 100), (0, 130), (100, 130), (200, 100), (330, 180), (400, 180), (400, 420), (300, 420),
@@ -738,8 +776,8 @@ def changes(rng):
         walls = [a_box(b"wall_%d" % i, b"GENERIC", rng.uniform(50, 200), rng.uniform(100, 900), rng.uniform(-1200, 1200), rng.uniform(-100, 500)) for i in range(8)]
         shelves = [a_box(b"shelf_%d" % i, b"GENERIC", rng.uniform(30, 90), 20, rng.uniform(-300, 300), rng.uniform(150, 500)) for i in range(9)]
         both = Both(a_file(*((level, *walls), (cave,), (level, *low), (level, *shelves))[turn % 4]), False)
-        ball = a_file(a_box(b"Character", b"NONE", 76, 80, rng.choice((0, 0, 6)), 40)) if turn % 3 else a_file(a_capsule(b"Character", 38, 6, 41))
-        both.make(ball, player=1, scale=1, greatest=60)
+        ball = a_file(a_circle(b"Character", rng.choice((40, 40, 38, 35)), rng.choice((40, 40, 46))))
+        both.make(ball, player=BALL, scale=1, greatest=60)
         start(both, rng, (0, 300, 0))
         both.do("o", 0)
         both.do("C", 1)
@@ -755,6 +793,8 @@ def changes(rng):
                 both.do("C")
             both.do("p", more=place)
             both.do("v", more=speed)
+            if ball_plays:
+                both.do("3", rng.randrange(2), more=floats(0, -1, 0, 0, 0.5))
             both.do("O", rng.choice((1, 9, 0x209)), more=place)
             if ball_plays:
                 both.do("C")
@@ -770,6 +810,66 @@ def changes(rng):
             for _ in range(0 if ball_plays else rng.choice((0, 0, 3))):
                 both.step()
     if min(found[each] for each in ("room", "room, moved", "no room", "changes", "places with room for her", "came down on something")) < 20:
+        raise SystemExit(f"not what was meant: {summary()}")
+    return summary()
+
+
+def rolls(rng):
+    """The ball on floors and slopes and in the air, by all that its stick may say, where nothing stops it."""
+    answers_nothing(0x342AA0, 0x342FD0, *BALLS_LOOK)            # gaps and its jump
+    move, look, pressed, held, released = 1, 2, 1, 2, 3
+    pushes = (-1, 1, 0.05, -0.1, 0.1001, 0.3, -0.31, 0.5, 0.7, -0.71, 0.75, -0.75, 0.9, 0)
+    for turn in range(60):
+        rise = rng.choice((0, 0, 20, -90, 300, -300, 900))
+        ground = a_floor((-9000, -900), (-9000, 100 + abs(rise)), (-300, 100 + abs(rise)), (300, 100 + abs(rise) + rise), (9000, 100 + abs(rise) + rise), (9000, -900))
+        both = Both(a_file(a_box(b"floor", b"GENERIC", 9000, 200)) if turn % 3 == 0 else a_file(ground), False)
+        ball = a_file(a_circle(b"Character", *rng.choice(((40, 40), (40, 40), (35, 46), (45, 45)))))
+        both.make(ball, player=BALL, greatest=rng.choice((60, 38, 90)), follows=turn % 5 > 0)
+        x = rng.uniform(-280, 280)
+        start(both, rng, (x, (100 if turn % 3 == 0 else 100 + abs(rise) + rise * (x + 300) / 600) + rng.choice((1, 1, 5, 200)), 0), rng.choice((-1, 1)))
+        both.do("3", 2, more=floats(0, -1, 0, 0, 0))
+        now = {move: 0, look: 0}
+        for step in range(50):
+            what = rng.random()
+            said = []
+            for action in (move, look):
+                if now[action] and rng.random() < 0.15:
+                    now[action] = 0
+                    said.append((action, released, 0))
+                elif not now[action] and rng.random() < 0.3:
+                    now[action] = rng.choice(pushes)
+                    said += [(action, pressed, now[action])] * (rng.random() < 0.9) + [(action, held, now[action])] * (rng.random() < 0.9)
+                elif now[action]:
+                    now[action] = rng.choice(pushes) if rng.random() < 0.2 else now[action]
+                    said.append((action, held, now[action]))
+            if rng.random() < 0.02:
+                said.insert(rng.randrange(len(said) + 1), (0x4000, pressed, 0))
+            if said and rng.random() < 0.95:
+                both.do("1", len(said), more=b"".join(struct.pack("<2If", *each) for each in said))
+            if what < 0.04:
+                both.do("3", 2 | rng.randrange(2) | (rng.random() < 0.3) << 2, more=floats(*(rng.choice((0, 0.05, 0.2)) for _ in range(5))))
+            elif what < 0.08:
+                forced = rng.randrange(2)
+                both.do("2", forced, more=floats(rng.choice(pushes), rng.choice(pushes)) if forced else floats(0, 0))
+            elif what < 0.1:
+                both.do("4", rng.randrange(2))
+            elif what < 0.13:
+                both.do("v", more=floats(rng.uniform(-900, 900), rng.choice((0, 0, 700, 2500, -12000)), 0))
+            elif what < 0.15:
+                both.do("o", 0)
+                if rng.random() < 0.8:
+                    both.do("o", 1)
+            elif what < 0.16:
+                both.do(*rng.choice(("s", ("k", 0), ("k", 1), ("k", 2))))
+            elif what < 0.17:
+                both.do("w", rng.random() < 0.8, 0, floats(rng.choice((-1, 1)), 0, 0, rng.choice((-1, 1)), 0, 0, rng.random(), rng.uniform(-90, 90), 0, 0, rng.uniform(-0.1, 0.3)))
+            both.step(rng.choice((1 / 30, 1 / 30, 1 / 60)))
+            moving = both.original.moving
+            found["steps with the stick to a side"] += real(moving + 0x2BC) > 0
+            found["steps at full speed"] += abs(real(moving + 0x128)) >= 560
+            found["steps in which it rises off a wall"] += byte(moving + 0x4D0)
+            found["balls on slopes"] += bool(step == 0 and byte(moving + 0x1B0) and rise and turn % 3)
+    if min(found[each] for each in ("steps with the stick to a side", "steps at full speed", "steps in which it rises off a wall", "on ground", "in the air", "balls on slopes")) < 5:
         raise SystemExit(f"not what was meant: {summary()}")
     return summary()
 
@@ -801,6 +901,11 @@ HERS = 40, 90, 50                                               # made up: her c
 
 def a_capsule(name, radius, length, y, layer=b"NONE"):
     return name + b"\0\0\0" + layer + b"\0\1CAPSULE2D\0" + floats(0, y, 0, radius, length)
+
+
+def a_circle(name, radius, y):
+    """The ball's shape: with any other the original reads through null as it finds a floor of lines."""
+    return name + b"\0\0\0NONE\0\1CIRCLE\0" + floats(0, y, 0, radius)
 
 
 def made_up_samus(*more):
@@ -1110,4 +1215,4 @@ def summary():
 
 if __name__ == "__main__":
     ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-    print({"drawn": drawn, "real": in_levels, "samus": samus_falls, "samus_real": samus_in_levels, "starts": starts, "blocks": samus_on_blocks, "changes": changes}[sys.argv[1]](random.Random(sys.argv[1])))
+    print({"drawn": drawn, "real": in_levels, "samus": samus_falls, "samus_real": samus_in_levels, "starts": starts, "blocks": samus_on_blocks, "changes": changes, "ball": rolls}[sys.argv[1]](random.Random(sys.argv[1])))

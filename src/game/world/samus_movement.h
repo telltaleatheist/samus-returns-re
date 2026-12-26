@@ -65,7 +65,6 @@ class CSamusMovement : public CPlayerMovement {
     ~CSamusMovement() override;                                      // @ 0x002CD158
     void prepare() override;                                         // she hears her input part's actions. @ 0x002C6BBC
     void start() override;                                           // @ 0x002C4294
-    // Left out: from the ball whether she still rises off a wall (its +0x4D0).
     void begins_to_play(CEntity* before) override;                   // @ 0x002C7140
     void take_step(float delta) override;                            // @ 0x002C6478
     void stop(bool starts_action) override;                          // @ 0x002C4E7C
@@ -212,8 +211,7 @@ class CSamusMovement : public CPlayerMovement {
     void leave_wall();
     void jump_off_wall(float up);                                    // 0x002CBA24 to 0x002CBBB4
     bool keeps_its_angles() const override { return CPlayerMovement::keeps_its_angles() || turned_by_wall; }   // @ 0x005AA020
-    // The stick doesn't move her in the air. vtable +0x160. @ 0x005AA430, 0x005AB1C0
-    bool cannot_steer() const { return jumps_off_wall || m220 > 0 || action_has(*entity, "Ignore Air Movement"); }
+    bool cannot_steer() const override { return jumps_off_wall || CPlayerMovement::cannot_steer(); }   // @ 0x005AA430
     // The way she is asked to go. An action may keep her looking where she does. vtable +0xC8. @ 0x002C7A18
     void ask_to_go(const Vector3& way, const Vector3* look, float how_much);
     void turn_round();                                               // @ 0x002C4AD4
@@ -231,8 +229,6 @@ class CSamusMovement : public CPlayerMovement {
     };
     AirFriction air_friction() const;                                // @ 0x005AA040
     void move_through_level(StepFrame& frame);                       // vtable +0x108. @ 0x002C718C
-    // It is the top of a block that breaks under her weight, so it doesn't hold her. While time is slow it does. @ 0x005AB214
-    bool gives_way(const Touch& touch, Block** which = nullptr) const;
     void drop(float seconds);                                        // off the ground, as if since that long; inline in the original
     bool slip_off();                                                 // into a gap. @ 0x002C9DC0
     bool is_over_gap();                                              // @ 0x002DE6F4

@@ -1,13 +1,17 @@
 #include "game/world/player_movement.h"
 
+#include <bit>
 #include <cmath>
 
 #include "crt/arm_float.h"
 #include "game/collision/collider.h"
+#include "game/collision/plane.h"
 #include "game/combat/damage_source.h"
 #include "game/combat/hit.h"
 #include "game/reflection/declare.h"
+#include "game/world/action_tags.h"
 #include "game/world/animation_component.h"
+#include "game/world/blocks.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
 #include "game/world/level_shapes.h"
@@ -15,6 +19,7 @@
 namespace msr::game {
 
 using crt::canonical;
+using plane::whole;
 
 constinit CClass CPlayerMovement::s_class = an_abstract_class<CPlayerMovement, CCharacterMovement>("CPlayerMovement");
 
@@ -111,6 +116,17 @@ void CPlayerMovement::use_collider(Collider* to) {
 void CPlayerMovement::ground_changed() {
     CCharacterMovement::ground_changed();
     if (on_ground) landed();
+}
+
+bool CPlayerMovement::cannot_steer() const { return m220 > 0 || action_has(*entity, "Ignore Air Movement"); }
+
+bool CPlayerMovement::gives_way(const Touch& touch, Block** which) const {
+    const Vector3 &at = touch.m_contact.m_at, from = entity->place.place();
+    const Vector3 toward{canonical(at.x - from.x), canonical(at.y - from.y), canonical(at.z - from.z)};
+    Block* const block = find_block(touch, &toward);
+    if (!block || block->m_kind != BlockKind::kWeight || whole(g_time_speed) < whole(1.0f)) return false;
+    if (which) *which = block;
+    return std::bit_cast<uint32_t>(touch.m_contact.m_normal.y) <= 0xB4000000 && whole(touch.m_contact.m_toward.y) <= 0x34000000;
 }
 
 Collider* CPlayerMovement::hittable_collider() {

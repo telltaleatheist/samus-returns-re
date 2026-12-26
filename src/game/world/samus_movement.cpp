@@ -17,6 +17,7 @@
 #include "game/world/action_tags.h"
 #include "game/world/actor_class.h"
 #include "game/world/animation_component.h"
+#include "game/world/ball_movement.h"
 #include "game/world/blocks.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
@@ -124,7 +125,10 @@ void CSamusMovement::start() {
 
 void CSamusMovement::begins_to_play(CEntity* before) {
     CPlayerMovement::begins_to_play(before);
-    if (before) since_ball_seconds = 0.27f;
+    if (!before) return;
+    since_ball_seconds = 0.27f;
+    const auto* const ball = dynamic_cast<const CMorphBallMovement*>(before->way(Way::kMorphBallMovement));
+    if (ball && ball->rises_off_wall) jumps_off_wall = turned_by_wall = true;
 }
 
 Vector3 CSamusMovement::drop_from(const Vector3& from, float below, bool* touches, Touch* touch) {
@@ -739,15 +743,6 @@ void CSamusMovement::move_through_level(StepFrame& frame) {
     frame.to.put_at(moved.m_place);
     speed = moved.m_speed, added = moved.m_added;
     if (!on_ground) find_crushing(state);
-}
-
-bool CSamusMovement::gives_way(const Touch& touch, Block** which) const {
-    const Vector3 &at = touch.m_contact.m_at, from = entity->place.place();
-    const Vector3 toward{canonical(at.x - from.x), canonical(at.y - from.y), canonical(at.z - from.z)};
-    Block* const block = find_block(touch, &toward);
-    if (!block || block->m_kind != BlockKind::kWeight || whole(g_time_speed) < whole(1.0f)) return false;
-    if (which) *which = block;
-    return std::bit_cast<uint32_t>(touch.m_contact.m_normal.y) <= 0xB4000000 && whole(touch.m_contact.m_toward.y) <= kHardly;
 }
 
 void CSamusMovement::drop(float seconds) {
