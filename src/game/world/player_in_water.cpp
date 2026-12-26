@@ -20,7 +20,6 @@ namespace msr::game {
 using crt::canonical;
 
 float g_slowed_time = 1, g_slowed_time_back = 1;
-SoundThere g_sound_there;
 
 namespace {
 

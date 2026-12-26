@@ -2,7 +2,7 @@
 
 A trigger is a place in a level that notices who comes in, stays and goes out, and sets something off: a script function, harm, the sound of water. It is a part of an entity, `CTriggerComponent`
 (record 0x79A580, table 0x6D0EDC, abstract); the one that is made is `CColliderTriggerComponent` (record 0x78E9CC, table 0x6DA2AC, 0x1C4 bytes), which has a shape. Ours is
-`src/game/world/trigger_component.h`. The areas with music and with a sound of their own (`CAreaMusicComponent`, `CAreaSoundComponent`) derive from it.
+`src/game/world/trigger_component.h`. The areas with music and with a sound of their own (`CAreaMusicComponent`, `CAreaSoundComponent`) derive from it (`src/game/world/area_components.h`).
 
 17 of the cartridge's levels have triggers, 916 in all: 780 with a box and 136 with one of the level's shapes.
 
@@ -100,6 +100,19 @@ Lava is "water" here too: both flags are set for each, and only the sound differ
 - **How deep:** as long as the player stays, the trigger asks whether it touches the collider "Chest Collider" (+0x12C), and if so "Listener", the ears (+0x12D). Neither is set back as the player goes out: who is put elsewhere at once, and doesn't walk out, keeps it until the next water.
 - **How it sounds** (0x3217C8): while the ears are under, and always as the ball, the trigger asks for its reverb and its low-pass filter, reached in 0.2 seconds; else for the usual ones. Ours notes what is asked for (`g_sound_there`), and nothing plays it yet.
 
+## Areas with music or a sound
+
+Two more kinds of trigger notice the player in the same way, and do nothing else: no condition, no water, no harm. No actor file and no script makes one; a level's `.bmsnd` does, which gives each a name, a place, a shape and the numbers below.
+What they ask for is kept in `src/game/world/sound_there.h`, beside the reverb and the filter, and nothing plays it yet.
+
+- **Music** (`CAreaMusicComponent`, record 0x78D93C, table 0x6D2E30, 0x1F0 bytes). On the way in (0x3557F4) it asks for its preset (+0x1DC) with priority 4 and with its kind of change (+0x1D4: 1 the default, 2 a cross-fade); nothing without a preset. On the way out (0x355780)
+  all music of priority 4 is taken off the list of those that wait (0x1B5B3C), and if one of that priority plays, the last of the list takes its place (0x172A80): the level's own, as long as nothing else was asked for. So who leaves one of two areas that overlap hears the level's, though they are still in the other. The fades' four lengths (+0x1C4 to +0x1D0) and the change on the
+  way out (+0x1D8) aren't used by either; nothing was found that reads them.
+- **Sound** (`CAreaSoundComponent`, record 0x79B974, table 0x6D2ED8, 0x1E8 bytes). On the way in (0x355CD0) one sound (+0x1D8) is heard once where the player is, whole up to 500 away and gone at 2000. Another (+0x1D4) repeats for as long as they are in it: from the area's own
+  place, faded in (+0x1CC), and whole and gone at the same distance, the larger of the area's width and height. On the way out (0x355BC4) a third (+0x1DC) is heard once, like the first, and the one that repeats is faded out (+0x1D0). Volume (+0x1C4) and pitch (+0x1C8) are all three's.
+
+An area that is about to be deleted asks for nothing.
+
 ## In the first level
 
 The test `samus_in_play` walks through its first rooms. These triggers go off there:
@@ -121,7 +134,7 @@ The level has 29 triggers. The test's way passes these five.
 - **Of what a condition does:** another entity's function (0x20F0F0) and another scenario (0x203D84). No level's condition names either; the log says so if one does.
 - **Lists of water:** the scenario's of water (+0x1C0) and of what slows (+0x1D8), and "WATER" in the game's list of texts (+0x7BC, 0x1445DC). Nothing was found that reads any of the three.
 - **Who else asks about water:** two enemies' code (0x3B7188, 0x414EA8), and the effects of the rolling ball (0x33AE60, 0x3432AC).
-- **The areas with music or a sound of their own** (0x355CD0, 0x355BC4, 0x3557F4, 0x355780). 1.0 KB.
+- **What makes the areas with music or a sound:** the reader of a level's `.bmsnd` (0x168444, 0x189A4C, 0x189654; [level-loading.md](level-loading.md)). Until then no level has one.
 - **The blackboard:** what a kept trigger remembers of its settings and of conditions that count once (0x3214DC, 0x5AF2E0, 0x1DB19C in 0x322EF8), and scripts that ask for it (0x22B8C8, 0x22C580, 0x23A8D8, 0x23E554, 0x5BE634). Until then a condition that
   counts once counts again when the level is loaded again. 2.5 KB.
 - **A trigger's own script** (0x20F0F0), as the part that has it isn't ported. The log says so once.
@@ -134,5 +147,7 @@ The level has 29 triggers. The test's way passes these five.
   Stood in for: the scripts' own calls (0x203D84, 0x20F0F0), the action (0x202CF0, which `player_life` has), the sound itself, the blackboard (0x1DB19C), and whether an animation plays "grapplehang" (never). The tests of shapes against each other are [collision.md](collision.md)'s.
   Some triggers are water or slow; the players have a Gravity Suit or not, speeds, a chest and ears. Compared are the counts, whose actions are for water, the splashes and what sound is asked for. A player leaving water while nobody plays is kept out: the original reads through null there.
   Then the original alone is asked for a trigger for everyone: it touches the player's collider and still finds nobody.
+- `areas`: 300 such runs in which some of the three are areas of music or of a sound, with drawn names and numbers. Compared is also each sound that begins or ends and with what, whose music there is, and which sounds repeat. Stood in for: the music and the sounds themselves
+  (0x1B5CB0, 0x172CA4, 0x1B1CA8, 0x1E490C); each sound that is asked for begins, so one that couldn't, or that ended by itself, isn't compared.
 - `water_in_play` in the game's second level: from the start point `ST_Teleporter_01_01` Samus runs into the pool beside it (`Water_Trigger_010`), with 0.6 of her speed and her actions for water, and out of it nothing slows her; with the Gravity Suit she runs as on land. Then
   she is held in the heat of `TG_Heat_001`, which harms her unless she has the Varia Suit, and in `Lava_Trigger_001`, which harms her unless she has the Gravity Suit.

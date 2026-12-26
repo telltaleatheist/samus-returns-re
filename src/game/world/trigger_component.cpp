@@ -20,6 +20,7 @@
 #include "game/world/collision_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/player_in_water.h"
+#include "game/world/sound_there.h"
 #include "game/world/player_movement.h"
 #include "game/world/scenario.h"
 
@@ -411,8 +412,7 @@ void CColliderTriggerComponent::set_scenario_params(MemoryStream& given) {
     const ScenarioEntities* const of = entity->group ? entity->group : entity->listed_by;
     const LevelShape* const found = of ? find(static_cast<const Scenario*>(of)->m_shapes, StringId(name)) : nullptr;
     if (!found) return;
-    make_collider();
-    m_collider->m_shape.reset(found->shape.get());
+    use_shape(std::unique_ptr<Shape>(found->shape.get()), 0);
     m_shape_is_levels = true;
 }
 
@@ -425,19 +425,19 @@ void CColliderTriggerComponent::set_trigger_params(MemoryStream& given) {
 }
 
 void CColliderTriggerComponent::use_box(const Vector3& size) {
-    make_collider();
     const Vector3 middle = entity->place.place();
     const Vector2 half{canonical(size.x * 0.5f), canonical(size.y * 0.5f)};
     auto box = std::make_unique<BoxShape>();
     box->m_least = {canonical(middle.x - half.x), canonical(middle.y - half.y)};
     box->m_most = {canonical(middle.x + half.x), canonical(middle.y + half.y)};
-    m_collider->m_shape = std::move(box);
+    use_shape(std::move(box), 0);
 }
 
-void CColliderTriggerComponent::make_collider() {
+void CColliderTriggerComponent::use_shape(std::unique_ptr<Shape> shape, uint16_t layers) {
     drop_collider();
     m_collider = std::make_unique<Collider>();
-    m_collider->set_layers(0);
+    m_collider->set_layers(layers);
+    m_collider->m_shape = std::move(shape);
 }
 
 void CColliderTriggerComponent::drop_collider() {

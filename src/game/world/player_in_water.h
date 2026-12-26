@@ -22,12 +22,4 @@ bool is_slowed(const CEntity& who);                  // the player is, and is th
 extern float g_slowed_time, g_slowed_time_back;      // @ 0x0075B440, 0x0075B444
 void set_slowed_time(float to);                      // @ 0x00203D18
 
-// How it is to sound where the player is, as a trigger asks for. Nothing plays it yet. -1: as elsewhere.
-struct SoundThere {
-    int32_t m_reverb = -1;
-    int32_t m_low_pass_filter = -1;                  // reached in 0.2 seconds
-    bool operator==(const SoundThere&) const = default;
-};
-extern SoundThere g_sound_there;                     // ours alone
-
 }  // namespace msr::game

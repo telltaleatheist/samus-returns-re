@@ -305,6 +305,8 @@ add_library(msr_game STATIC
   src/game/world/triggered_action.cpp
   src/game/world/player_change.cpp
   src/game/world/player_in_water.cpp
+  src/game/world/sound_there.cpp
+  src/game/world/area_components.cpp
   src/game/world/players.cpp
   src/game/world/scenario.cpp
   src/game/world/scenario_entities.cpp

@@ -22,6 +22,7 @@
 #include "game/world/actor_class.h"
 #include "game/world/actor_class_parts.h"
 #include "game/world/animation_component.h"
+#include "game/world/area_components.h"
 #include "game/world/ball_movement.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
@@ -50,13 +51,20 @@ struct Words {
     std::string text() { std::string its; return line >> its, its; }
 };
 
-struct Trigger : CColliderTriggerComponent {
-    using CColliderTriggerComponent::touches;
-    ~Trigger() override = default;
-    void comes_in(CEntity& who, const Vector3& at) override { say("in", who, &at), CColliderTriggerComponent::comes_in(who, at); }
-    void goes_out(CEntity& who, const Vector3* at) override { say("out", who, at), CColliderTriggerComponent::goes_out(who, at); }
-    void stays(CEntity& who) override { say("stays", who, nullptr), CColliderTriggerComponent::stays(who); }
-    void is_left_empty(CEntity& by) override { say("empty", by, nullptr), CColliderTriggerComponent::is_left_empty(by); }
+using Trigger = CColliderTriggerComponent;
+struct Open : Trigger {
+    using Trigger::touches;
+};
+
+// One of the three kinds, that says what happens to it.
+template <class Of> struct Told : Of {
+    using Condition = Trigger::Condition;
+    using Of::entity;
+    ~Told() override = default;
+    void comes_in(CEntity& who, const Vector3& at) override { say("in", who, &at), Of::comes_in(who, at); }
+    void goes_out(CEntity& who, const Vector3* at) override { say("out", who, at), Of::goes_out(who, at); }
+    void stays(CEntity& who) override { say("stays", who, nullptr), Of::stays(who); }
+    void is_left_empty(CEntity& by) override { say("empty", by, nullptr), Of::is_left_empty(by); }
     void act(Condition& by, CEntity& on) override { std::printf("%s acts %s %s\n", entity->name.c_str(), by.m_name.c_str(), on.name.c_str()); }
 
  private:
@@ -144,11 +152,17 @@ struct Player {
 };
 
 struct Level {
-    Level() : scenario(game_entities(), StringId("level"), StringId("scenario")) {
+    static Trigger* make_trigger(uint32_t kind) {
+        if (kind == 1) return new Told<CAreaSoundComponent>;
+        if (kind == 2) return new Told<CAreaMusicComponent>;
+        return new Told<Trigger>;
+    }
+    explicit Level(Words& kinds) : scenario(game_entities(), StringId("level"), StringId("scenario")) {
         for (int i = 0; i < 3; ++i) {
             CEntity& entity = *(places[i] = std::make_unique<CEntity>());
             entity.name = StringId(("Trigger" + std::to_string(i)).c_str()), entity.on = true, entity.listed_by = &scenario;
-            triggers[i] = new Trigger;
+            triggers[i] = make_trigger(kinds.next());
+            has_areas |= triggers[i]->get_class() != &Trigger::s_class;
             triggers[i]->entity = &entity, entity.ways[size_t(Way::kTrigger)] = triggers[i];
             entity.parts.append(triggers[i]);
             scripts[i] = new Script(entity);
@@ -236,7 +250,19 @@ struct Level {
             const uint32_t i = given.next();
             CEntity& entity = *places[i];
             Trigger& its = *triggers[i];
-            if (what == "place") {
+            if (what == "area") {
+                std::string names[3];
+                float numbers[4];
+                for (std::string& each : names) each = given.text(), each = each == "-" ? "" : each;
+                for (float& each : numbers) each = given.real();
+                if (auto* const sound = dynamic_cast<CAreaSoundComponent*>(&its)) {
+                    sound->m_volume = numbers[0], sound->m_pitch = numbers[1], sound->m_fade_in = numbers[2], sound->m_fade_out = numbers[3];
+                    sound->m_loop_sound = StringId(names[0].c_str()), sound->m_enter_sound = StringId(names[1].c_str()), sound->m_exit_sound = StringId(names[2].c_str());
+                } else if (auto* const music = dynamic_cast<CAreaMusicComponent*>(&its)) {
+                    music->m_preset.set(names[0].c_str());
+                    music->m_enter_change = MusicChange(given.next()), music->m_exit_change = MusicChange(given.next());
+                }
+            } else if (what == "place") {
                 const float x = given.real(), y = given.real();
                 entity.place.put_at({x, y, given.real()});
             } else if (what == "state") {
@@ -261,7 +287,7 @@ struct Level {
             else if (what == "touches") {
                 const std::string name = given.text();
                 Vector3 at{7, 7, 7};
-                const bool does = its.touches(StringId(name == "-" ? "" : name.c_str()), &at);
+                const bool does = (its.*&Open::touches)(StringId(name == "-" ? "" : name.c_str()), &at);
                 std::printf("answers %d %x %x %x\n", does, bits(at.x), bits(at.y), bits(at.z));
             }
         }
@@ -302,6 +328,20 @@ struct Level {
         std::printf("waters %x slowed %x under %d%d place %x %x sound %x %x\n", uint32_t(g_game->m_waters), uint32_t(g_game->m_slowed_by), g_game->m_chest_is_under, g_game->m_ears_are_under, players[0]->plays.m_place,
                     players[1]->plays.m_place, uint32_t(g_sound_there.m_reverb), uint32_t(g_sound_there.m_low_pass_filter));
         say_effects();
+        for (const auto& [sound, ends, fade_out] : g_area_sounds) {
+            if (ends) std::printf("ends %s %x\n", sound.m_name.c_str(), bits(fade_out));
+            else std::printf("begins %s %x %x %x %x %x %x %x %x %d\n", sound.m_name.c_str(), bits(sound.m_at.x), bits(sound.m_at.y), bits(sound.m_at.z), bits(sound.m_volume), bits(sound.m_near),
+                             bits(sound.m_far), bits(sound.m_pitch), bits(sound.m_fade_in), sound.m_repeats);
+        }
+        g_area_sounds.clear();
+        if (has_areas) {
+            std::printf("music '%s' %x loops", g_area_music.m_preset.c_str(), uint32_t(g_area_music.m_change));
+            for (const Trigger* const each : triggers)
+                if (const auto* const its = dynamic_cast<const CAreaSoundComponent*>(each))
+                    for (const AreaSound& loop : g_area_loops)
+                        if (loop.m_handle == its->m_loop) std::printf(" %s", loop.m_name.c_str());
+            std::puts("");
+        }
         for (const auto& each : players) {
             std::printf("%s in", each->entity.name.c_str());
             for (const CEntity* const trigger : each->entity.triggers_in) std::printf(" %s", trigger->name.c_str());
@@ -315,6 +355,7 @@ struct Level {
     Scenario scenario;
     std::unique_ptr<CEntity> places[3];
     Trigger* triggers[3];
+    bool has_areas = false;
     Script* scripts[3];
     std::unique_ptr<Player> players[2];
 };
@@ -335,10 +376,11 @@ int main() {
         const std::string what = words.text();
         if (what == "new") {
             level.reset();
-            level = std::make_unique<Level>();
+            level = std::make_unique<Level>(words);
             game_entities().m_scenario = &level->scenario;
             g_game->m_edges_hold = true, g_game->m_game_time = 0, g_game->m_waters = g_game->m_slowed_by = 0, g_game->m_chest_is_under = g_game->m_ears_are_under = false;
-            g_sound_there = {}, g_sub_areas->m_crossing = SubAreas::Crossing::kNone, noted.clear();
+            g_sound_there = {}, g_area_music = {}, g_area_loops.clear(), g_area_sounds.clear();
+            g_sub_areas->m_crossing = SubAreas::Crossing::kNone, noted.clear();
         } else {
             level->obey(what, words);
         }

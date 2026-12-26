@@ -15,6 +15,7 @@
 namespace msr::game {
 
 class Collider;
+class Shape;
 
 // vtable 0x006D0EDC. The original gives it no create function. Made by 0x003245DC.
 class CTriggerComponent : public CComponent {
@@ -140,6 +141,8 @@ class CColliderTriggerComponent : public CTriggerComponent {         // @ 0x003D
     void set_scenario_params(MemoryStream& given) override;          // a shape of the level's, by its name. @ 0x003D633C
     void set_trigger_params(MemoryStream& given) override;           // a box, by its size. @ 0x003D6A6C
 
+    void use_shape(std::unique_ptr<Shape> shape, uint16_t layers);   // instead of the one before, its own from now on. In 0x003D6830 and 0x001AD040
+
     // +0x1BE not kept, 2 bytes: the layers of those who count for a trigger that is for everyone, 0x1090
     std::unique_ptr<Collider> m_collider;            // +0x1C0
 
@@ -150,7 +153,6 @@ class CColliderTriggerComponent : public CTriggerComponent {         // @ 0x003D
     Vector2 size() override;                                         // @ 0x005C063C
 
  private:
-    void make_collider();                                            // a new one, without a shape. In 0x003D6830 and 0x001AD040
     void drop_collider();                                            // @ 0x001C8F4C
     void use_box(const Vector3& size);                               // around where it stands now. @ 0x003D6830
 

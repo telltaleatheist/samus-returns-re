@@ -10459,18 +10459,18 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00355268	616	32		773	bosses	high	class 00793098: constructor			
 003554D0	16			773	bosses	high	class 00793098: vtable			
 003554E0	188	12		773	bosses	high	class 00793098: vtable			
-0035559C	124	12	create	642	game-sound	high	class 0078D93C: create			
-00355618	360	136	fields	642	game-sound	high	class 0078D93C: fields			
-00355780	116	8		642	game-sound	high	file 642: between 00355618 and 00355878			
-003557F4	132	8		642	game-sound	high	file 642: between 00355618 and 00355878			
-00355878	80	12		642	game-sound	high	class 0078D93C: sets its vtable			
-003558C8	36	4		642	game-sound	high	class 0078D93C: vtable			
-003558EC	176	8	create	923	game-sound	high	class 0079B974: create			
-0035599C	236	12		923	game-sound	high	file 923: between 003558EC and 00355A88			
-00355A88	316	96	fields	923	game-sound	high	class 0079B974: fields			
-00355BC4	268	24		923	game-sound	high	file 923: between 00355A88 and 00355EB0			
-00355CD0	480	16		923	game-sound	high	file 923: between 00355A88 and 00355EB0			
-00355EB0	68	4		923	game-sound	high	class 0079B974: vtable			
+0035559C	124	12	create	642	game-sound	high	class 0078D93C: create	src/game/world/area_components.h CAreaMusicComponent	areas registrations	
+00355618	360	136	fields	642	game-sound	high	class 0078D93C: fields	src/game/world/area_components.cpp CAreaMusicComponent::declare	registrations	
+00355780	116	8		642	game-sound	high	file 642: between 00355618 and 00355878	src/game/world/area_components.cpp CAreaMusicComponent::goes_out	areas	
+003557F4	132	8		642	game-sound	high	file 642: between 00355618 and 00355878	src/game/world/area_components.cpp CAreaMusicComponent::comes_in	areas	
+00355878	80	12		642	game-sound	high	class 0078D93C: sets its vtable	src/game/world/area_components.h CAreaMusicComponent	areas	
+003558C8	36	4		642	game-sound	high	class 0078D93C: vtable	src/game/world/area_components.h CAreaMusicComponent		
+003558EC	176	8	create	923	game-sound	high	class 0079B974: create	src/game/world/area_components.h CAreaSoundComponent	registrations	
+0035599C	236	12		923	game-sound	high	file 923: between 003558EC and 00355A88	src/game/world/area_components.cpp CAreaSoundComponent::play	areas	
+00355A88	316	96	fields	923	game-sound	high	class 0079B974: fields	src/game/world/area_components.cpp CAreaSoundComponent::declare	registrations	
+00355BC4	268	24		923	game-sound	high	file 923: between 00355A88 and 00355EB0	src/game/world/area_components.cpp CAreaSoundComponent::goes_out	areas	
+00355CD0	480	16		923	game-sound	high	file 923: between 00355A88 and 00355EB0	src/game/world/area_components.cpp CAreaSoundComponent::comes_in	areas	
+00355EB0	68	4		923	game-sound	high	class 0079B974: vtable	src/game/world/area_components.h CAreaSoundComponent		
 00355EF4	88	4	create	352	enemies	high	class 00782DA8: create			
 00355F4C	4		fields	352	enemies	high	class 00782DA8: fields			
 00355F50	4			348	enemies	high	class 00782B78: vtable			00355F54

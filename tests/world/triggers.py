@@ -8,6 +8,9 @@ With them what water does: the count of the player's waters and of what slows th
 whether the chest and the ears are under (0x253ACC, 0x253290), and which sound is asked for (0x3217C8); the sound itself is stood in for (0x51D560, 0x1B1A58, 0x1CFED0, 0x365C6C, 0x365CE8), and firing
 the splash (effects_noted.py). The players' trees have no nodes here; samus_walks.py plays the actions for water.
 
+"areas": some of the three are areas of music (0x3557F4, 0x355780) or of a sound (0x355CD0, 0x355BC4, 0x35599C) instead, with all that they are given drawn. Compared is what each asks
+for; the music (0x1B5CB0, 0x172CA4) and the sounds themselves (0x1B1CA8, 0x1E490C) are stood in for, and each sound asked for begins.
+
 Stood in for: the text "WATER" (0x1445DC), a collider of the player's by its name
 (0x19DEA4) and its being put in place (0x203FCC), and the C library's small letters (0x1048E4). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
@@ -83,7 +86,7 @@ def acts():
     return base.say(f"{said_of(word(trigger + 8))} acts {guest.text_at(word(condition)).decode()} {said_of(guest.arg(1))}")
 
 
-for at, its in {0x3239B0: sets_off("in", True), 0x323674: sets_off("out", True), 0x32376C: sets_off("stays", False), 0x323D30: sets_off("empty", False)}.items():
+for at, its in {**{each: sets_off("in", True) for each in (0x3239B0, 0x3557F4, 0x355CD0)}, **{each: sets_off("out", True) for each in (0x323674, 0x355780, 0x355BC4)}, 0x32376C: sets_off("stays", False), 0x323D30: sets_off("empty", False)}.items():
     uc.hook_add(guest.UC_HOOK_CODE, lambda *_, its=its: its(), begin=at, end=at)
 for at, its in {0x203D84: told, 0x202CF0: acts, 0x20F0F0: lambda: 1, 0x1DB19C: lambda: 0, 0x1035B8: lambda: uc.mem_write(guest.arg(0), guest.text_at(guest.arg(2)) + b"\0") or 0,
                 0x51D560: sounds(1, lambda: guest.arg(1)), 0x1B1A58: sounds(0, lambda: guest.arg(1)), 0x1CFED0: sounds(0, lambda: 0xFFFFFFFF), 0x365C6C: lambda: 0, 0x365CE8: lambda: 0, 0x1C895C: amount,
@@ -96,6 +99,47 @@ for at, its in {0x203D84: told, 0x202CF0: acts, 0x20F0F0: lambda: 1, 0x1DB19C: l
 
 
 effects_noted.listen()
+real = lambda register: bits(struct.unpack("<f", struct.pack("<I", uc.reg_read(register)))[0])   # noqa: E731
+FLOATS = [getattr(guest.arm, f"UC_ARM_REG_S{i}") for i in range(5)]
+asked, handles = [], {}                                             # what areas asked for, and each handle's number and name
+music = ["", 0]
+
+
+def hexed(value):
+    return f"{NAN if value & 0x7FFFFFFF > 0x7F800000 else value:x}"
+
+
+def sound_begins():
+    """0x1B1CA8: the volume, how near and how far, the pitch and the fade; its answer's place, the manager, 0, the name; the place, whether it repeats."""
+    place, repeats = guest.words(uc.reg_read(guest.arm.UC_ARM_REG_SP), 2)
+    its = room(8)
+    guest.put(its, 1, len(handles) + 1)
+    handles[its] = guest.said(guest.arg(3))
+    asked.append(f"begins {handles[its]} {w(place)} {w(place + 4)} {w(place + 8)} " + " ".join(hexed(uc.reg_read(each)) for each in FLOATS) + f" {repeats & 0xFF}")
+    guest.put(its, its)
+    guest.put(guest.arg(0), its, len(handles))
+    return guest.arg(0)
+
+
+def sound_ends():
+    asked.append(f"ends {handles[guest.arg(1)]} {hexed(uc.reg_read(FLOATS[0]))}")
+    return 1
+
+
+def music_begins():
+    if text := guest.text_at(word(guest.arg(1))).decode():
+        music[:] = text, word(uc.reg_read(guest.arm.UC_ARM_REG_SP))
+    return 1
+
+
+def music_ends():
+    music[:] = "", 0
+    return 0
+
+
+for at, its in {0x1B1CA8: sound_begins, 0x1E490C: sound_ends, 0x1B5CB0: music_begins, 0x172CA4: music_ends}.items():
+    guest.CALLED[at] = its
+    guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
 
 
 def a_list(at):
@@ -120,8 +164,14 @@ def shape(kind, numbers):
     return at
 
 
+PLAIN, SOUND, MUSIC = 0, 1, 2
+
+
 class Original:
-    def __init__(self):
+    def __init__(self, kinds=(PLAIN,) * 3):
+        self.kinds = kinds
+        asked.clear(), handles.clear()
+        music[:] = "", 0
         guest.begin()
         Original.now = self
         for at, text in CALLS.items():
@@ -134,6 +184,8 @@ class Original:
         guest.put(word(0x253118), room(0x100))
         uc.mem_write(guest.GAME, bytes(0x1C00))
         uc.mem_write(guest.GAME + 0x12E, b"\1")
+        guest.put(0x76F2C8, 1)                                      # the music and the sounds are there
+        guest.put(0x76F340, 1)
         guest.put(0x76F2C0, 0, 0)                                   # who has all colliders, and who tests shapes: made when first needed
         self.scenario = room(0x54C)
         guest.put(self.scenario, 0x6E0B48)
@@ -145,8 +197,11 @@ class Original:
         guest.put(guest.GAME + 0x318, self.scenario)
         self.places, self.triggers, self.players, self.plays, self.colliders = [], [], [0, 0], [0, 0], [0, 0]
         for i in range(3):
-            entity, part = self.entity(b"Trigger%d" % i), room(0x1C4)
-            guest.call(0x3D6AC4, part)
+            entity, part = self.entity(b"Trigger%d" % i), room(0x1F0)
+            guest.call(0x355878 if kinds[i] == MUSIC else 0x3D6AC4, part)
+            if kinds[i] == SOUND:                                   # as 0x3558EC has it
+                guest.put(part, 0x6D2ED8)
+                guest.put(part + 0x1C4, *[bits(1)] * 4, *[word(0x7049EC) + 4] * 3, 0, 0)
             guest.put(part + 8, entity)
             guest.put(entity + 0x140, room(0x70), part)
             guest.put(entity + 0x44, room(4), 1)
@@ -251,7 +306,18 @@ class Original:
         else:
             i, *given = given
             entity, part = self.places[i], self.triggers[i]
-            if what == "place":
+            if what == "area":
+                names, numbers = given[0].split(), given[1:]
+                guest.put(part + 0x1C4, *numbers[:4])
+                if self.kinds[i] == SOUND:
+                    for offset, name in zip((0x1D4, 0x1D8, 0x1DC), names):
+                        guest.put(part + offset, word(0x7049EC) + 4) if name == "-" else guest.new_name(part + offset, name.encode())
+                else:
+                    guest.put(part + 0x1D4, *numbers[4:])
+                    text = names[0].strip("-").encode()
+                    guest.put(part + 0x1DC, room(len(text) + 1), len(text))
+                    uc.mem_write(word(part + 0x1DC), text + b"\0")
+            elif what == "place":
                 for offset, value in zip((0x70, 0x80, 0x90), given):
                     guest.put(entity + offset, value)
             elif what == "state":
@@ -312,6 +378,10 @@ class Original:
         out.append(f"edges {byte(guest.GAME + 0x12E)}")
         out.append(f"waters {word(guest.GAME + 0x124):x} slowed {word(guest.GAME + 0x128):x} under {byte(guest.GAME + 0x12C)}{byte(guest.GAME + 0x12D)} place {word(self.plays[0] + 0x128):x} {word(self.plays[1] + 0x128):x} sound {sound[0]:x} {sound[1]:x}")
         out.extend(effects_noted.said())
+        out.extend(asked)
+        asked.clear()
+        if any(self.kinds):
+            out.append(f"music '{music[0]}' {music[1]:x} loops" + "".join(f" {handles[word(t + 0x1E0)]}" for t, kind in zip(self.triggers, self.kinds) if kind == SOUND and word(t + 0x1E0)))
         for each in self.players:
             out.append(" ".join([said_of(each), "in", *map(said_of, walk(each + 8))]))
         out.append(" ".join(["level", *map(said_of, walk(self.scenario + 0x1A8))]))
@@ -368,7 +438,13 @@ def a_body(rng):
     return 2, 0, bits(40), bits(a((10, 30))), bits(a((5, 20)))
 
 
-def requests(rng):
+def an_area(rng, kind):
+    a = rng.choice
+    names = " ".join(a(("-", "a.wav", "b.wav", "c.wav")) for _ in range(3))
+    return names, *(a((*map(bits, (0, 1, 0.5, 2)), NAN)) for _ in range(4)), a((0, 1, 2)), a((0, 1, 2))
+
+
+def requests(rng, kinds=(PLAIN,) * 3):
     a = rng.choice
     for name in ("LS_A", "LS_B"):
         yield "shape", name, *a_body(rng)
@@ -382,6 +458,8 @@ def requests(rng):
     for i in range(3):
         yield "place", i, a(NUMBERS), a(NUMBERS), a(NUMBERS)
         yield "enter", i, 1
+        if kinds[i]:
+            yield "area", i, *an_area(rng, kinds[i])
         box = a((0, 1, 1))
         yield "params", i, box, params(rng, box)
         for _ in range(a((0, 1, 2, 3))):
@@ -389,6 +467,10 @@ def requests(rng):
     for who in (0, 1):
         yield "comes", who
     for _ in range(35):
+        if any(kinds) and rng.random() < 0.15 and kinds[i := rng.randrange(3)]:
+            yield "area", i, *an_area(rng, kinds[i])
+        if any(kinds) and rng.random() < 0.05:
+            yield "going", rng.randrange(3), a((0, 0, 1))
         what, i, who = a(("step",) * 14 + ("body",) * 8 + ("plays", "gone", "gone", "leaves", "comes", "enter", "turn", "turn", "state", "params", "place", "touches", "touches", "feet") + ("time", "goes") * 4 + ("suit", "speed", "speed", "speed", "crossing", "chest", "ears") + ("over",) * 6 + ("hangs", "hangs", "scripted", "going", "call", "call")), rng.randrange(3), a((0, 1))
         if what in ("body", "feet", "chest", "ears"):
             yield what, who, int(rng.random() < 0.95), a(NUMBERS), a(NUMBERS), *a_body(rng)
@@ -479,7 +561,8 @@ def for_everyone():
 
 
 def main():
-    rng = random.Random("triggers")
+    areas = sys.argv[1:] == ["areas"]
+    rng = random.Random("areas" if areas else "triggers")
     ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 
     def send(*line):
@@ -490,12 +573,13 @@ def main():
         return said
 
     count = 0
-    for run in range(400):
-        theirs = Original()
-        send("new")
-        asked = []
-        for line in requests(rng):
-            asked.append(line)
+    for run in range(300 if areas else 400):
+        kinds = tuple(rng.choice((PLAIN, SOUND, SOUND, MUSIC, MUSIC)) for _ in range(3)) if areas else (PLAIN,) * 3
+        theirs = Original(kinds)
+        send("new", *kinds)
+        before = []
+        for line in requests(rng, kinds):
+            before.append(line)
             wanted, got = theirs.do(*line), send(*line)
             count += 1
             found.update(each.split(" ")[1] for each in wanted if each.startswith("Trigger"))
@@ -507,14 +591,17 @@ def main():
                 elif each.startswith("waters"):
                     its = each.split(" ")
                     found.update([name for name, is_so in (("slowed", its[3] != "0"), ("dry in water", its[1] != "0" and its[3] == "0"), ("ears under", its[5] == "11"), ("acts for water", "4" in its[7:9]), ("muffled", its[-1] != "ffffffff")) if is_so])
+            found.update([each.split(" ")[0] + (" a loop" if each.endswith(" 1") and each.startswith("begins") else "") for each in wanted if each.startswith(("begins", "ends"))])
+            found.update(["music of an area" for each in wanted if each.startswith("music '") and not each.startswith("music ''")])
             found.update(["gone" for each in wanted if "nobody" in each])
             if wanted != got:
                 differs = next(i for i in range(max(len(wanted), len(got))) if wanted[i:i + 1] != got[i:i + 1])
-                raise SystemExit(f"run {run}, request {count}: {line}\n  original {wanted[differs:differs + 2]}\n  ours     {got[differs:differs + 2]}\n  after {asked[-6:]}")
-    for each in ("in", "out", "stays", "empty", "touch", "gone", "script", "acts", "edges let go", "over", "splash watersplash", "splash waterexit", "slowed", "dry in water", "ears under", "acts for water", "muffled"):
-        if found[each] < 40:
+                raise SystemExit(f"run {run}, request {count}: {line}\n  original {wanted[differs:differs + 2]}\n  ours     {got[differs:differs + 2]}\n  after {before[-6:]}")
+    for each in ("in", "out", "begins", "begins a loop", "ends", "music of an area") if areas else ("in", "out", "stays", "empty", "touch", "gone", "script", "acts", "edges let go", "over", "splash watersplash", "splash waterexit", "slowed", "dry in water", "ears under", "acts for water", "muffled"):
+        if found[each] < (20 if areas else 40):
             raise SystemExit(f"hardly any case of {each}: {found}")
-    for_everyone()
+    if not areas:
+        for_everyone()
     print(f"{count} requests alike: {dict(found)}")
 
 

@@ -43,6 +43,7 @@
 #include "game/world/attack_settings.h"
 #include "game/world/damage_component.h"
 #include "game/world/animation_component.h"
+#include "game/world/area_components.h"
 #include "game/world/bomb_movement.h"
 #include "game/world/callbacks_component.h"
 #include "game/world/collision_component.h"
@@ -177,6 +178,7 @@ std::span<CClass* const> all_classes() {
         &game::CCharClassAINavigationComponent::s_class,
         &game::CAIBehaviorTreeState::s_class,
         &game::CCharClassAnimationComponent::s_class,
+        &game::CAreaMusicComponent::s_class,
         &game::CTunableSwarmDamage::s_class,
         &game::CCameraBoundaryCtrl::s_class,
         &game::CTunableCharClassAttackComponent::s_class,
@@ -302,6 +304,7 @@ std::span<CClass* const> all_classes() {
         &game::CStartPointComponent::s_class,
         &game::CModelUpdaterComponent::s_class,
         &game::CAnimationComponent::s_class,
+        &game::CAreaSoundComponent::s_class,
         &game::CTunableCredits::s_class,
         &game::CTunableTeamManager::s_class,
         &game::CCharClass::s_class,

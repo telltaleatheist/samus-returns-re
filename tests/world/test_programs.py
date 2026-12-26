@@ -174,8 +174,10 @@ program("melee_hits", target="melee_hits_probe", script="tests/world/melee_hits.
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("player_life", target="player_life_probe", script="tests/world/player_life.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/effects_noted.py"])
-program("triggers", target="triggers_probe", script="tests/world/triggers.py", needs=["MSR_CODE_BIN"],
-        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/effects_noted.py"])
+TRIGGERS = dict(target="triggers_probe", script="tests/world/triggers.py", needs=["MSR_CODE_BIN"],
+                files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/effects_noted.py"])
+program("triggers", **TRIGGERS)
+program("areas", **TRIGGERS, arguments=["areas"])
 DOORS = dict(target="doors_probe", script="tests/world/doors.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("doors", **DOORS)
 program("colliders_by_action", **DOORS, arguments=["colliders"])
