@@ -5,6 +5,8 @@
 #include "game/base/list.h"
 #include "game/base/string.h"
 #include "game/base/string_id.h"
+#include "game/combat/damage_source.h"
+#include "game/combat/hit.h"
 #include "game/engine/blackboard.h"
 #include "game/math/matrix.h"
 #include "game/world/actor_class.h"
@@ -31,6 +33,9 @@ class CCharClassAIComponent : public CCharClassComponent {
     virtual void add_states(AIStateMachine& to, CEntity& creature) const;   // vtable +0x24. @ 0x005BA960
     virtual void add_presets() {}                    // vtable +0x50, the ways in which it may attack. @ 0x004384C4
     virtual void add_attacks() {}                    // vtable +0x54, the settings of its attacks. @ 0x004384C0
+    // Of a hit on its creature: whether the AI is asked what it does, and whether it does no harm. Some creatures have their own. vtable +0x30, +0x34. @ 0x005BABA4, 0x005BA7A4
+    virtual bool asks_about(const CEntity& /*own*/, const Hit& hit) const { return !(hit.m_kinds & kScrewAttack); }
+    virtual bool ignores(const CEntity& /*own*/, const Hit&) const { return false; }
 
     int32_t m_presets = 0;                           // +0x30, how many
 
@@ -42,6 +47,7 @@ class CCharClassAIComponent : public CCharClassComponent {
     bool m_same_from_both_sides = false;             // +0x8C, what it plays goes by left and right, whichever way it looks
     StringId m_life{""};                             // +0x90, a tunable number's name
     StringId m_defeated_class{""};                   // +0x94
+    bool m_dies_of_spider_boost = true;              // +0x98, a hit of that alone takes all its life; no name in the file
     enum class Follows : uint8_t { kNothing = 0, kGround = 1, kWalls = 2 };   // what it walks along, on a path. On ground its target is as far off as by left and right alone
     Follows m_follows = Follows::kNothing;           // +0x99
     float m_least_chase = 150.0f;                    // +0x9C
@@ -120,6 +126,11 @@ class CAIComponent : public CComponent {
 
     virtual bool may_hurt() const { return true; }                   // vtable +0x144, who touches it. @ 0x005A3050
 
+    // Its creature is hit; what isn't kNothing is the hit's answer. Here it wakes. vtable +0x9C. @ 0x0025BC1C
+    virtual HitResult met_hit(Hit& hit);
+    // And was hurt by it. vtable +0xA4. Left out: that its state hears of it (the state's vtable +0x48), which does nothing in any that is ported. @ 0x0025BBA0
+    virtual void was_hurt(const Hit& /*hit*/) { m_since_hurt = 0; }
+
     void attack_ended() { m810 = 0; }                                // vtable +0xB0. @ 0x00255AB8
     void has_hurt();                                                 // someone, by its attack; until its next step. vtable +0xC4. @ 0x00256BA8
     void met(const Touch& touch) const;                              // its movement did. vtable +0xC0. @ 0x00258400
@@ -174,15 +185,15 @@ class CAIComponent : public CComponent {
     int32_t m_target_side = -1;                      // +0x3C, of the path, that the target is nearest to
     float m_there_for = 0;                           // +0x40
     float m_not_there_for = 0;                       // +0x44
-    bool m48 = false;                                // +0x48, m1AC begins anew at the next step
+    bool m_was_impacted = false;                     // +0x48, since its last step
     bool m49 = false;                                // +0x49, m1B4 does
     GroundPath m_path;                               // +0x4C, that it walks along
     float m198 = 0;                                  // +0x198, seconds since it was taken into use
     bool m1A0 = true;                                // +0x1A0
     float m1A4 = 0;                                  // +0x1A4, seconds left
-    float m1A8 = -1.0f;                              // +0x1A8, seconds since something, below 0 while it wasn't, as the next
-    float m1AC = -1.0f;                              // +0x1AC
-    float m1B0 = -1.0f;                              // +0x1B0, m1AC before it began anew
+    float m_since_hurt = -1.0f;                      // +0x1A8, seconds since a hit hurt it, below 0 while none did, as the next
+    float m_since_impact = -1.0f;                    // +0x1AC, since a hit, whatever it did
+    float m_before_impact = -1.0f;                   // +0x1B0, that before the last hit
     float m1B4 = -1.0f;                              // +0x1B4
     float m1B8 = -1.0f;                              // +0x1B8
     AIStateMachine* m_states = nullptr;              // +0x1BC, its own
@@ -202,7 +213,7 @@ class CAIComponent : public CComponent {
     float m_most_after = -1.0f;                      // +0x2B8, how long its path is at most, as GroundAsked has it
     float m_most_before = -1.0f;                     // +0x2BC
     bool m2C0 = false;                               // +0x2C0
-    float m2C4 = -1.0f;                              // +0x2C4, seconds since something, as m1A8
+    float m2C4 = -1.0f;                              // +0x2C4, seconds since something, as m_since_hurt
     float m2C8 = -1.0f;                              // +0x2C8
     float m2CC = -1.0f;                              // +0x2CC
     float m_since_electrified = -1.0f;               // +0x2D0

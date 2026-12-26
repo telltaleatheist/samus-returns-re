@@ -44,6 +44,9 @@ its parent, which goes to the front of the queue, and so does each child that be
 | `CBaseCondition` | asks, and answers yes and no with the statuses that it is given; "Running" asks again. `CIsDead`, `CIsElectrified`, `CIsAIIgnored`, `CHasTrackAtCondition` (a tag of its action) |
 | `CWaitAction` | waits some seconds, given as a number or as the name of a value or a setting |
 | `CStorePosInBlcAction` | keeps where the creature is among its AI's values, as three numbers under the name `m_sPropName`; or where another one is, whose name is in the value `m_sEntityNameBlc` |
+| `CWasImpacted` | asks whether the last hit was less than `m_fTime` seconds ago; with `m_bCheckTargetInTheBack` also whether its target is behind it, and it may turn ([hits](#hits)) |
+| `CTurnWhenImpacted` | when it was hit less than `m_fTimeSinceLastImpact` seconds ago and its target is behind it, turns it round |
+| `CCheckDamageAndTurnAction` | the same once hits have taken so much energy, or its target could be reached for so long |
 | `CSetCrazyEndAnimAction` | once its action has the tag "Allow Crazy End", starts the one that ends being crazy |
 | `CIdleAction` | goes on until it is aborted; in each step it orders the creature to stand where it is, and to look at its target, or with `m_bUpdateViewDirection` off to where it was last told to look |
 
@@ -70,6 +73,19 @@ they get there exactly (0x3FC430). In a step that would take it past the place i
 It stands while it is dead or its action has the tag "Ignore AI Navigation". That tag can name a joint ("SpeedSampleNode"): when the action lets the creature go, how fast the joint went on average is told to the
 mode (0x3A1C68), and one that follows a path goes on that fast. Orders to stand come from `CIdleAction`, from the state `IDLE` (0x25CB30), and when the creature is turned off (0x255894). One that is turned
 round by someone else is told to look to that side (in 0x1D7200).
+
+## Hits
+
+The [life part](life.md) tells the AI of a hit.
+
+- **Of every hit** the value `bImpacted` becomes true. Unless the AI's settings say otherwise (their vtable +0x30, 0x5BABA4: not of the Screw Attack), the AI hears of it before it hurts (0x25BC1C): a creature that sleeps wakes,
+  and the seconds since the last hit (+0x1AC) begin again. The AI may answer in place of the life part; the gullugg and the hornoad don't.
+- **Of one that hurt** it hears after that (0x25BBA0): the seconds since then (+0x1A8) begin again, `bDamaged` becomes true, and the damage is added to `fAccumulatedDamage`.
+- `bImpacted` and `bDamaged` are false again after the AI's next step. The damage stays, until the creature is taken into use anew or a node sets it to 0.
+
+Two nodes turn a creature round to its target behind it, by its action for that or, if it has none, at once. **`CTurnWhenImpacted`** (0x281240) does it after a hit; once the action plays, the hit counts as never. **`CCheckDamageAndTurnAction`** (0x293BA0) does it when the damage so
+far has come to `m_fDamage`, looked at only in a step in which it was hurt, or when its target could be reached for `m_fTimeToTurn` seconds; both can be the name of a value or a setting. On a path along the ground it doesn't for a target past the path's ends. Once the action plays the damage is 0 again.
+Neither turns a creature whose action keeps its angles. No creature whose tree has them is ported yet, so nothing in play does this.
 
 ## Electrified
 
@@ -128,7 +144,7 @@ Its settings name the creature's life ([life.md](life.md)). One whose AI says so
 - **Paths:** whether a target can be reached by one (in 0x259580); a path
   along the ground, for those who walk (0x25A344).
 - **Of its navigation:** the modes 3 and 4 (0x42C048, 0x4461B8); a function to call once it stands or is at a path's end (an order's +0x1C). What the part hears of its movement and its collision (0x3A1BC0, 0x3A1840) goes to the modes, and these four do nothing with it.
-- **What it hears of hits** (0x258084, 0x5A2448), and that it is one of four lists' members (0x5414F4, 0x5415B0, 0x54166C, 0x541724).
+- **What it hears of events of actions, and what scripts call it for** (0x258084, 0x5A2448), its next way to attack after a hit (0x257F68; those ported have one), what it does when a shot of three hits it and it lives (its vtable +0x148, 0x259564, which does nothing in most), and that it is one of four lists' members (0x5414F4, 0x5415B0, 0x54166C, 0x541724).
 - **Effects:** of the crazy (0x255EFC, 0x2657FC), the electrified, and an electric area (0x24A3CC, 0x24A70C, 0x5A3060).
 - **Its script's functions:** `PreBeginPlay`, `ConfigureEnemyDef`, `BeginPlay` (0x203D84, 0x25C1AC), and the one when a spawn point made it (0x25C400).
 - A vector by `AddBlackboardParam`; a target that its own part for it names (+0x198 of the entity); a boss that is a placeholder (0x5A079C), and a placeholder's look (0x553F20); whether one without a model is
@@ -137,4 +153,4 @@ Its settings name the creature's life ([life.md](life.md)). One whose AI says so
 ## Tests
 
 `ai`: a gullugg's part with plain settings and with those of a tree, in drawn surroundings, with drawn clocks and with drawn states that follow. After each step or call all that ours keeps, its values and
-its states are compared with the original's, bit by bit; and with a drawn file its tree: which nodes are on, and what each node keeps. The ways to its paths lead through drawn polygons. `patrol`: the node that goes to and fro, in the same way, on drawn paths. Paths of several places are without a NaN, as the original never ends with one. What is stood in for is named in the test's head.
+its states are compared with the original's, bit by bit; and with a drawn file its tree: which nodes are on, and what each node keeps. The ways to its paths lead through drawn polygons. `patrol`: the node that goes to and fro and those that turn after hits, in the same way, on drawn paths. Paths of several places are without a NaN, as the original never ends with one. What is stood in for is named in the test's head.

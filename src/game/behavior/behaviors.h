@@ -245,4 +245,46 @@ class CStorePosInBlcAction : public CBaseAction {
     StringId m_entity_name{""};                      // +0x1C, of a value that has the other's name
 };
 
+// It was hit not long ago, whether that hurt it or not. vtable 0x006E10A8
+class CWasImpacted : public CBaseCondition {
+ public:
+    static constexpr uint32_t k3dsSize = 0x24;
+    static CClass s_class;   // @ 0x0077FFA0
+    static void declare(Declare<CWasImpacted>& d);                   // @ 0x0027A634
+    const CClass* get_class() const override { return &s_class; }
+    bool holds() const override;                                     // @ 0x0027A6C0
+
+    float m_within = 1.0f;                           // +0x1C, seconds
+    bool m_from_behind = false;                      // +0x20, and its target is behind it now, and it may turn
+};
+
+// It turns round to its target behind it if it was hit not long ago; over once the action for that plays. vtable 0x006E18C8
+class CTurnWhenImpacted : public CBaseAction {
+ public:
+    static constexpr uint32_t k3dsSize = 0x1C;
+    static CClass s_class;   // @ 0x0077E864
+    static void declare(Declare<CTurnWhenImpacted>& d);              // @ 0x00281424
+    const CClass* get_class() const override { return &s_class; }
+    BehaviorStatus run(float delta) override;                        // @ 0x00281240
+    BehaviorStatus abort() override { return BehaviorStatus::kAborted; }   // @ 0x0028141C
+
+    float m_within = 1.0f;                           // +0x18, seconds
+};
+
+// The same once hits have hurt it so much, or its target was there to be reached for so long; then the damage is counted from 0. vtable 0x006E2F74
+class CCheckDamageAndTurnAction : public CBaseAction {
+ public:
+    static constexpr uint32_t k3dsSize = 0x28;
+    static CClass s_class;   // @ 0x0077E5A8
+    static void declare(Declare<CCheckDamageAndTurnAction>& d);      // @ 0x00293EA4
+    const CClass* get_class() const override { return &s_class; }
+    BehaviorStatus run(float delta) override;                        // @ 0x00293BA0
+    BehaviorStatus abort() override { return BehaviorStatus::kAborted; }   // @ 0x00293E9C
+
+    float m_damage = 0;                              // +0x18
+    StringId m_damage_name{""};                      // +0x1C, a value's that is used instead
+    float m_seconds = 1.0f;                          // +0x20
+    StringId m_seconds_name{""};                     // +0x24
+};
+
 }  // namespace msr::game

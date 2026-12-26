@@ -5,6 +5,7 @@
 #include "crt/arm_float.h"
 #include "game/base/memory_stream.h"
 #include "game/base/named_values.h"
+#include "game/collision/collider.h"
 #include "game/combat/damage_source.h"
 #include "game/engine/game_steps.h"
 #include "game/reflection/class_table.h"
@@ -14,6 +15,7 @@
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/inventory_component.h"
+#include "game/world/movement.h"
 #include "game/world/spawn_point.h"
 
 namespace msr::game {
@@ -228,5 +230,24 @@ void CCharacterLifeComponent::step(float delta) {
 Passes CCharacterLifeComponent::lets_through(uint32_t kinds) const { return kinds & kPlasmaBeam ? Passes::kYes : Passes::kNo; }
 
 CLifeComponent* life_of(const CEntity& entity) { return static_cast<CLifeComponent*>(entity.way(Way::kLife)); }
+
+// Left out: that a hit may turn it as it likes (its +0x18, a function).
+Vector3 CCharacterLifeComponent::away_angles(const Hit& hit) const {
+    if (!hit.m_by) return entity->place.angles();
+    float x = hit.m_by->place.place().x;
+    if (hit.m_turns_to_collider && hit.m_by_collider) {
+        if (hit.m_by_collider->m_bounds_are_old) hit.m_by_collider->find_bounds();
+        x = canonical(canonical(hit.m_by_collider->m_bounds.least.x + hit.m_by_collider->m_bounds.most.x) * 0.5f);
+    }
+    constexpr float kSide = 0x1.921fb6p+0f;
+    return {0, x > entity->place.place().x ? kSide : -kSide, 0};
+}
+
+void CCharacterLifeComponent::turn_to(Hit& hit, bool always) {
+    const auto* const moves = static_cast<CMovementComponent*>(entity->way(Way::kMovement));
+    if (!moves || !hit.m_by || (!always && moves->keeps_its_angles())) return;
+    entity->face(away_angles(hit));
+    hit.m_turned = true;
+}
 
 }  // namespace msr::game

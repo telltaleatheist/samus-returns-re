@@ -36,6 +36,9 @@ constinit CClass CGotoAction::s_class = an_abstract_class<CGotoAction, CBaseActi
 constinit CClass CFollowPathAction::s_class = a_class<CFollowPathAction, CGotoAction>("CFollowPathAction");
 constinit CClass CPatrolBlcPosAction::s_class = a_class<CPatrolBlcPosAction, CGotoAction>("CPatrolBlcPosAction");
 constinit CClass CStorePosInBlcAction::s_class = a_class<CStorePosInBlcAction, CBaseAction>("CStorePosInBlcAction");
+constinit CClass CWasImpacted::s_class = a_class<CWasImpacted, CBaseCondition>("CWasImpacted");
+constinit CClass CTurnWhenImpacted::s_class = a_class<CTurnWhenImpacted, CBaseAction>("CTurnWhenImpacted");
+constinit CClass CCheckDamageAndTurnAction::s_class = a_class<CCheckDamageAndTurnAction, CBaseAction>("CCheckDamageAndTurnAction");
 
 namespace {
 constexpr Choices<CFollowPathAction::PathType>::Choice kPathTypeNames[] = {
@@ -45,7 +48,7 @@ constexpr Choices<CFollowPathAction::PathType> kPathTypes{kPathTypeNames, CFollo
 
 CAIComponent* ai_of(const CEntity* entity) { return entity ? dynamic_cast<CAIComponent*>(entity->way(Way::kAI)) : nullptr; }
 
-// What has that name: a value of its AI, or else a setting. `out` stays without either. @ 0x005A6194, 0x005A5F88, 0x005A5E88, with 0x005A4CDC, 0x005A4BCC, 0x005A4B44
+// What has that name: a value of its AI, or else a setting. `out` stays without either. @ 0x005A6094, 0x005A6194, 0x005A5F88, 0x005A5E88, with 0x005A4CDC, 0x005A4BCC, 0x005A4B44
 template <class Setting, class V>
 bool find_value(const CEntity* entity, const StringId& name, V* out) {
     CAIComponent* const ai = ai_of(entity);
@@ -59,6 +62,7 @@ bool find_value(const CEntity* entity, const StringId& name, V* out) {
     return its != nullptr;
 }
 
+bool find_flag(const CEntity* entity, const StringId& name, bool* yes) { return find_value<bool>(entity, name, yes); }
 bool find_number(const CEntity* entity, const StringId& name, float* number) { return find_value<float>(entity, name, number); }
 bool find_text(const CEntity* entity, const StringId& name, String* text) { return find_value<const char*>(entity, name, text); }
 bool find_place(const CEntity* entity, const StringId& name, Vector3* place) { return find_value<Vector3>(entity, name, place); }
@@ -76,6 +80,21 @@ float distance_for_attacks(const CEntity& own, const CAIComponent& ai, const CEn
     const float x = canonical(here.x - there.x), y = canonical(here.y - there.y);
     if (ai.own() && ai.own()->m_follows == CCharClassAIComponent::Follows::kGround) return std::fabs(x);
     return canonical(std::sqrt(canonical(canonical(x * x) + canonical(y * y))));
+}
+
+// By the side that it looks to.
+bool is_behind(CEntity& own, const CEntity& target) {
+    const float angle = own.place.angles().y, here = own.place.place().x, there = target.place.place().x;
+    return (angle > 0 && here > there) || (angle < 0 && here < there);
+}
+
+// It turns round, by an action or without one at once. Whether that action plays now. In 0x00281240, 0x00293BA0
+bool turn_round(CEntity& own, CEnemyMovement& moves) {
+    if (moves.turn_round()) return action_has(own, "Turn");
+    const Vector3 angles = own.place.angles();
+    own.place.take_angles({angles.x, -angles.y, angles.z});
+    own.was_turned = true;
+    return false;
 }
 }  // namespace
 
@@ -133,6 +152,18 @@ void CPatrolBlcPosAction::declare(Declare<CPatrolBlcPosAction>& d) {
 void CStorePosInBlcAction::declare(Declare<CStorePosInBlcAction>& d) {
     d.field<&CStorePosInBlcAction::m_entity_name>("m_sEntityNameBlc", "");
     d.field<&CStorePosInBlcAction::m_value>("m_sPropName", "");
+}
+void CWasImpacted::declare(Declare<CWasImpacted>& d) {
+    d.field<&CWasImpacted::m_within>("m_fTime", 1.0f);
+    d.field<&CWasImpacted::m_from_behind>("m_bCheckTargetInTheBack", false);
+}
+void CTurnWhenImpacted::declare(Declare<CTurnWhenImpacted>& d) { d.field<&CTurnWhenImpacted::m_within>("m_fTimeSinceLastImpact", 1.0f); }
+void CCheckDamageAndTurnAction::declare(Declare<CCheckDamageAndTurnAction>& d) {
+    using C = CCheckDamageAndTurnAction;
+    d.field<&C::m_damage>("m_fDamage", 0.0f);
+    d.field<&C::m_damage_name>("m_sDamage", "");
+    d.field<&C::m_seconds>("m_fTimeToTurn", 1.0f);
+    d.field<&C::m_seconds_name>("m_sTimeToTurn", "");
 }
 
 bool CIsDead::holds() const { return is_dead(m_entity); }
@@ -430,6 +461,57 @@ BehaviorStatus CSetEndAnimAction::run(float) {
     if (action.empty()) return kFailed;
     m_started = start_action(*m_entity, action.c_str(), m_forced ? kOnlyAfter : 0) || plays_action(*m_entity, action.c_str());
     return m_started ? kSuccess : kFailed;
+}
+
+// FIX (A), as in the next one: without a target none is behind it, where the original reads through null.
+bool CWasImpacted::holds() const {
+    const CAIComponent* const ai = ai_of(m_entity);
+    if (!ai || ai->m_since_impact == -1.0f || !(m_within > ai->m_since_impact)) return false;
+    if (!m_from_behind) return true;
+    const CEnemyMovement* const moves = enemy_movement_of(m_entity);
+    const CEntity* const target = target_of(*m_entity);
+    return moves && !moves->keeps_its_angles() && target && is_behind(*m_entity, *target);
+}
+
+BehaviorStatus CTurnWhenImpacted::run(float) {
+    CAIComponent* const ai = ai_of(m_entity);
+    if (!ai) return kSuccess;
+    if (!action_has(*m_entity, "Turn")) {
+        CEnemyMovement* const moves = enemy_movement_of(m_entity);
+        if (!moves || moves->keeps_its_angles() || ai->m_since_impact == -1.0f || !(m_within > ai->m_since_impact)) return kFailed;
+        const CEntity* const target = target_of(*m_entity);
+        if (!target || !is_behind(*m_entity, *target) || !turn_round(*m_entity, *moves)) return kRunning;
+    }
+    ai->m_since_impact = -1.0f;
+    return kSuccess;
+}
+
+BehaviorStatus CCheckDamageAndTurnAction::run(float) {
+    static const StringId kDamaged("bDamaged"), kSoFar("fAccumulatedDamage");
+    CAIComponent* const ai = ai_of(m_entity);
+    if (!ai || action_has(*m_entity, "Turn")) return kRunning;
+    bool was_hurt = false;
+    find_flag(m_entity, kDamaged, &was_hurt);
+    float enough = m_damage, so_far = 0;
+    if (was_hurt) {
+        if (!m_damage_name.empty()) find_number(m_entity, m_damage_name, &enough);
+        find_number(m_entity, kSoFar, &so_far);
+    }
+    if (!was_hurt || !(so_far >= enough)) {
+        float seconds = m_seconds;
+        if (!m_seconds_name.empty()) find_number(m_entity, m_seconds_name, &seconds);
+        if (!((ai->m_reached ? ai->m_reached_for : 0.0f) >= seconds)) return kRunning;
+    }
+    CEnemyMovement* const moves = enemy_movement_of(m_entity);
+    const CEntity* const target = target_of(*m_entity);
+    if (!moves || moves->keeps_its_angles() || !target) return kRunning;
+    if (ai->own() && ai->own()->m_follows == CCharClassAIComponent::Follows::kGround && ai->m_path.lines() > 0) {   // over its path, not past the ends
+        const float there = target->place.place().x;
+        if (!(there > ai->m_path.line(0).from.x) || !(there < ai->m_path.line(ai->m_path.lines() - 1).to.x)) return kRunning;
+    }
+    if (!is_behind(*m_entity, *target) || !turn_round(*m_entity, *moves)) return kRunning;
+    ai->m_values.set(CAIComponent::section(), kSoFar, 0.0f);
+    return kSuccess;
 }
 
 }  // namespace msr::game

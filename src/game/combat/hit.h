@@ -20,9 +20,9 @@ struct Hit {                                         // @ 0x0020EE08, 0x00216A7C
     bool m_always_reacts = false;                    // +0x0C, Samus does though nothing hurt her
     bool m_whatever = false;                         // +0x0D, it hurts Samus also while nothing can
     bool m_without_reaction = false;                 // +0x0E, who is hurt plays no action, and nothing keeps Samus from being hurt again at once
-    bool m_without_turn = false;                     // +0x0F, Samus doesn't turn to it
-    bool m_turns_to_collider = false;                // +0x10, she turns to the collider that did it, not to whose it is
-    bool m_turned = false;                           // +0x11, who is hit was turned to it. An enemy's action for being hurt starts with the flag 64 then (0x364710): not ported
+    bool m_without_turn = false;                     // +0x0F, who is hit doesn't turn to it
+    bool m_turns_to_collider = false;                // +0x10, but to the collider that did it, not to whose it is
+    bool m_turned = false;                           // +0x11, who is hit was turned to it; its action for being hurt starts with the flag 64 then
     // +0x12 not kept, 10 bytes: nothing ported looks at it
     bool m_without_action = false;                   // +0x1C, who dies of it plays no action
     // +0x1D not kept, 3 bytes: nothing

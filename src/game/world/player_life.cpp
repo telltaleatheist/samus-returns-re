@@ -200,24 +200,6 @@ HitResult CPlayerLifeComponent::hit(Hit& hit) {
     return result;
 }
 
-Vector3 CPlayerLifeComponent::away_angles(const Hit& hit) const {
-    if (!hit.m_by) return entity->place.angles();
-    float x = hit.m_by->place.place().x;
-    if (hit.m_turns_to_collider && hit.m_by_collider) {
-        if (hit.m_by_collider->m_bounds_are_old) hit.m_by_collider->find_bounds();
-        x = canonical(canonical(hit.m_by_collider->m_bounds.least.x + hit.m_by_collider->m_bounds.most.x) * 0.5f);
-    }
-    constexpr float kSide = 0x1.921fb6p+0f;
-    return {0, x > entity->place.place().x ? kSide : -kSide, 0};
-}
-
-void CPlayerLifeComponent::turn_to(Hit& hit, bool always) {
-    const auto* const moves = static_cast<CMovementComponent*>(entity->way(Way::kMovement));
-    if (!moves || !hit.m_by || (!always && moves->keeps_its_angles())) return;
-    entity->face(away_angles(hit));
-    hit.m_turned = true;
-}
-
 // Left out: the camera's shaking by a hard hit (0x0026EFC0).
 void CPlayerLifeComponent::throw_back(const Hit& hit) {
     auto* const moves = static_cast<CPlayerMovement*>(entity->way(Way::kPlayerMovement));

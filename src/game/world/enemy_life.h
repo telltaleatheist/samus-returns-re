@@ -72,6 +72,8 @@ class CEnemyLifeComponent : public CCharacterLifeComponent {
     const CCharClassEnemyLifeComponent* own() const;                 // null without settings of that class
     void take_from_ai();                                             // as much life as its AI's settings name. @ 0x005BABC8
     bool is_behind(float x) const;                                   // that place, by the side it looks to
+    bool on_side_of(const CEntity* other) const;                     // both are of one side; in 0x003648F8
+    void turn_to_who_hit(Hit& hit);                                  // and it will look there as it stands. vtable +0xB8. @ 0x00363B04
     void react(const Hit& hit);                                      // vtable +0x98. @ 0x003646FC
     void play_death(const Hit& hit);                                 // in 0x00363F30
     void flash();                                                    // vtable +0xC0. @ 0x00363230

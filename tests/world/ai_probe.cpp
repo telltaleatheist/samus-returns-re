@@ -60,6 +60,12 @@ struct Walks : CEnemyMovement {
         for (const float each : {way->x, way->y, way->z, look->x, look->y, look->z, *much}) std::printf(" %x", std::bit_cast<uint32_t>(each));
         std::puts("");
     }
+    // Two tags of the test's own: it has an action for that, and that plays.
+    bool turn_round() override {
+        std::puts("turns round");
+        if (tags.contains("Can Turn") && tags.contains("Turns")) tags.insert("Turn");
+        return tags.contains("Can Turn");
+    }
 };
 // An AI that goes by its actions alone, or by its settings' speed.
 struct Gullugg : CGulluggAIComponent {
@@ -121,6 +127,10 @@ void show_tree(const CBehaviorTree& tree) {
         if (const auto* its = dynamic_cast<const CRepeat*>(each)) std::printf(" %d %d %d", its->m_waits, its->m_begun, its->m_child_runs);
         if (const auto* its = dynamic_cast<const CRepeatIfFailed*>(each)) std::printf(" %d %d %d", its->m_waits, its->m_begun, its->m_child_runs);
         if (const auto* its = dynamic_cast<const CStorePosInBlcAction*>(each)) std::printf(" '%s' '%s'", its->m_value.c_str(), its->m_entity_name.c_str());
+        if (const auto* its = dynamic_cast<const CWasImpacted*>(each)) std::printf(" %x %d", bits(its->m_within), its->m_from_behind);
+        if (const auto* its = dynamic_cast<const CTurnWhenImpacted*>(each)) std::printf(" %x", bits(its->m_within));
+        if (const auto* its = dynamic_cast<const CCheckDamageAndTurnAction*>(each))
+            std::printf(" %x '%s' %x '%s'", bits(its->m_damage), its->m_damage_name.c_str(), bits(its->m_seconds), its->m_seconds_name.c_str());
         if (const auto* its = dynamic_cast<const CPatrolBlcPosAction*>(each)) {
             std::printf(" %d", its->m_looks_along);
             for (const float value : {its->m_left_offset.x, its->m_left_offset.y, its->m_left_offset.z, its->m_right_offset.x, its->m_right_offset.y, its->m_right_offset.z, its->m_left_path_offset,
@@ -146,8 +156,8 @@ void show_tree(const CBehaviorTree& tree) {
 
 void show(const CAIComponent& ai, const CEntity& entity) {
     std::printf("part %d %d %d %x %x %d %d %x %x %d %d %x %d %x", ai.m_placeholder, ai.m_reached, ai.m_target_there, bits(ai.m_reached_for), bits(ai.m_unreached_for), ai.m_target_there,
-                ai.m_target_side, bits(ai.m_there_for), bits(ai.m_not_there_for), ai.m48, ai.m49, bits(ai.m198), ai.m1A0, bits(ai.m1A4));
-    for (const float each : {ai.m1A8, ai.m1AC, ai.m1B0, ai.m1B4, ai.m1B8, ai.m1D4, ai.m_ignored_for, ai.m228, ai.m_began_at.x, ai.m_began_at.y, ai.m_began_at.z, ai.m_most_after, ai.m_most_before, ai.m2C4,
+                ai.m_target_side, bits(ai.m_there_for), bits(ai.m_not_there_for), ai.m_was_impacted, ai.m49, bits(ai.m198), ai.m1A0, bits(ai.m1A4));
+    for (const float each : {ai.m_since_hurt, ai.m_since_impact, ai.m_before_impact, ai.m1B4, ai.m1B8, ai.m1D4, ai.m_ignored_for, ai.m228, ai.m_began_at.x, ai.m_began_at.y, ai.m_began_at.z, ai.m_most_after, ai.m_most_before, ai.m2C4,
                              ai.m2C8, ai.m2CC, ai.m_since_electrified, ai.m_electrified_for, ai.m_on_screen_for, ai.m_off_screen_for, ai.m8C4, ai.m8CC})
         std::printf(" %x", bits(each));
     std::printf(" %d %d %d %d %d %d %d %d %d '%s' %d %d %d %d %d\n", ai.m_may_sleep, ai.m_ignored, ai.m_ignored_for_time, ai.m2C0, ai.m_uses_polygons, ai.m810, ai.m8C0, ai.m_no_attacks, ai.m8C8,
@@ -219,7 +229,7 @@ bool msr::game::place_of_joint(const CEntity&, const StringId&, Vector3* out) { 
 bool msr::game::plays_action(const CEntity&, const char*) { return tags.contains("Plays"); }
 bool msr::game::names_action(NamedValues&, StringId* name) { return tags.contains("Names Other") && (*name = StringId("other"), true); }
 // The rest of the two files that those are of, so that they aren't linked.
-bool msr::game::has_action(const CEntity&, const char*) { return std::puts("turns round"), false; }   // only its movement asks, for that
+bool msr::game::has_action(const CEntity&, const char*) { return false; }
 void msr::game::start_action_at_end(const CEntity&, const char*) {}
 msr::game::ScreenPoint msr::game::on_screen(const CameraView&, const PassView&, const Vector3&) { return {}; }
 bool msr::game::find_on_screen(const Vector3&, uint32_t, ScreenPoint&) { return on_screen_now; }
@@ -273,7 +283,7 @@ int main() {
             if (words >> text) sent->data = bytes_in(text), tree.m_tree = StringId("a.bmtre"), tree.after_reading();
             ai->take_settings(&its, false);
             ai->entity = entity.get();
-            names = {"", "bImpacted", "bDamaged", "bEntityImpacted", "fCrazyTime", "iCount", "bYes", "sText", "eKind", "vPlace", "InitialPos", "fLeft", "fRight"};
+            names = {"", "bImpacted", "bDamaged", "bEntityImpacted", "fAccumulatedDamage", "fEnough", "fCrazyTime", "iCount", "bYes", "sText", "eKind", "vPlace", "InitialPos", "fLeft", "fRight"};
             tags.clear(), joint_now = {0, 0, 0};
         } else if (what == "there") {            // how things are around it
             entity->on = next(), ai->is_enabled = next(), entity->waits_for_group = next();
@@ -333,15 +343,18 @@ int main() {
             tree.m_follows = CCharClassAIComponent::Follows::kGround;
             if (CBehaviorTree* const its = tree_of(*ai)) its->step(real());
             tree.m_follows = CCharClassAIComponent::Follows::kNothing;
+            std::printf("looks %x %d\n", bits(entity->place.angles().y), entity->was_turned);
+        } else if (what == "was_hit") {          // seconds since then, and those in which its target could be reached
+            ai->m_since_impact = real(), ai->m_reached_for = real();
         } else if (what == "hears") {            // of a step of its movement
             const auto how = StepListener::How(next());
             std::printf("told %u\n", walks->listeners.size());
             for (StepListener* const each : walks->listeners) each->stepped(how);
         } else if (what == "poke") {
-            for (float* const each : {&ai->m1A4, &ai->m1A8, &ai->m1AC, &ai->m1B4, &ai->m1B8, &ai->m1D4, &ai->m2C4, &ai->m2C8, &ai->m2CC, &ai->m_since_electrified, &ai->m_electrified_for, &ai->m8C4,
+            for (float* const each : {&ai->m1A4, &ai->m_since_hurt, &ai->m_since_impact, &ai->m1B4, &ai->m1B8, &ai->m1D4, &ai->m2C4, &ai->m2C8, &ai->m2CC, &ai->m_since_electrified, &ai->m_electrified_for, &ai->m8C4,
                                       &ai->m8CC, &ai->m_ignored_for})
                 *each = real();
-            ai->m48 = next(), ai->m49 = next(), ai->m8C0 = next(), ai->m8C8 = next(), ai->m_ignored_for_time = next();
+            ai->m_was_impacted = next(), ai->m49 = next(), ai->m8C0 = next(), ai->m8C8 = next(), ai->m_ignored_for_time = next();
         } else if (what == "link") {             // which state follows when: from, on what, to
             auto& states = ai->m_states->m_states;
             auto& from = dynamic_cast<CAIState&>(*states[1]);
@@ -403,7 +416,7 @@ int main() {
             while (words >> text) std::replace(text.begin(), text.end(), '_', ' '), tags.insert(text);
         } else if (what == "at") {               // where it is, which way it looks, how fast it was, and where its joint is
             const float x = real(), y = real(), z = real(), angle = real();
-            entity->place.put_at({x, y, z}), entity->place.take_angles({0, angle, 0});
+            entity->place.put_at({x, y, z}), entity->place.take_angles({0, angle, 0}), entity->was_turned = false;
             walks->real_speed_length = real();
             joint_now.x = real(), joint_now.y = real(), joint_now.z = real();
         } else if (what == "nav_begins") {

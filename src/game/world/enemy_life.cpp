@@ -15,8 +15,10 @@
 #include "game/world/action_tags.h"
 #include "game/world/actor_class_parts.h"
 #include "game/world/ai_component.h"
+#include "game/world/ai_navigation.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/faction_component.h"
 #include "game/world/item_life.h"
 #include "game/world/movement.h"
 
@@ -84,7 +86,14 @@ void CEnemyLifeComponent::pre_begin_play() {
     take_from_ai();
 }
 
-// Left out: what its AI keeps of the damage so far.
+namespace {
+CAIComponent* ai_of(const CEntity& entity) { return dynamic_cast<CAIComponent*>(entity.way(Way::kAI)); }
+const StringId& damage_so_far() {
+    static const StringId kName("fAccumulatedDamage");
+    return kName;
+}
+}  // namespace
+
 void CEnemyLifeComponent::renew() {
     CCharacterLifeComponent::renew();
     take_from_ai();
@@ -92,6 +101,7 @@ void CEnemyLifeComponent::renew() {
     m_died_specially = m_died_charging = false;
     m_since_sound = -1.0f;
     m_next_sound = 0;
+    if (CAIComponent* const ai = ai_of(*entity)) ai->m_values.set(CAIComponent::section(), damage_so_far(), 0.0f);
     end_flash();
 }
 
@@ -108,9 +118,32 @@ bool CEnemyLifeComponent::is_behind(float x) const {
     return entity->place.angles().y > 0 ? x < own : own < x;
 }
 
-// Left out, as those parts aren't ported: what its AI, its shield, its ice and who holds it answer, that one with a target part is hurt by the player alone, that a boss
-// (CBossAIComponent) doesn't die of a charged shot in its charge, that it turns toward who hit it (0x363B04), the sound and the spark of a hit that does nothing, and what scripts are told (0x2C19B8, "LaunchDamageSound").
+bool CEnemyLifeComponent::on_side_of(const CEntity* other) const {
+    const auto* const own_side = static_cast<const CFactionComponent*>(entity->way(Way::kFaction));
+    const auto* const its = other ? static_cast<const CFactionComponent*>(other->way(Way::kFaction)) : nullptr;
+    return own_side && its && own_side->m_side == its->m_side;
+}
+
+void CEnemyLifeComponent::turn_to_who_hit(Hit& hit) {
+    turn_to(hit, false);
+    auto* const navigation = static_cast<CAINavigationComponent*>(entity->way(Way::kAINavigation));
+    if (!navigation || !hit.m_by) return;
+    const Vector3& look = navigation->m_look;
+    if (entity->place.angles().y > 0 ? !(look.x < 0) : !(0 < look.x)) return;
+    NavigationOrder back;
+    back.kind = NavigationOrder::Kind::kNone;
+    back.look = Vector3{-look.x, -look.y, -look.z};
+    navigation->order(back, false);
+}
+
+// Left out, as those parts aren't ported: what its shield, its ice and who holds it answer, that one with a target part is hurt by the player alone, that a boss (CBossAIComponent)
+// doesn't die of a charged shot in its charge and that its AI doesn't hear of hits while it is a placeholder (0x005A079C), the next of its AI's ways to attack (0x00257F68; the ported
+// ones have one), what its AI does when the Ice Beam's part or a shot of three hits it (its vtable +0x148, 0x00259564, nothing in most), the sound and the spark of a hit that does nothing, and what scripts are told (0x2C19B8, "LaunchDamageSound").
 HitResult CEnemyLifeComponent::hit(Hit& hit) {
+    static const StringId kImpacted("bImpacted"), kDamaged("bDamaged");
+    CAIComponent* const ai = ai_of(*entity);
+    const CCharClassAIComponent* const minds = ai ? ai->own() : nullptr;
+    if (ai) ai->m_values.set(CAIComponent::section(), kImpacted, true);
     if (m_cannot_be_hurt || action_has(*entity, "Ignore Impact")) return HitResult::kNothing;
     const CEntity* const player = game_entities().m_player.get();
     const CLifeComponent* const hers = player ? life_of(*player) : nullptr;
@@ -124,12 +157,20 @@ HitResult CEnemyLifeComponent::hit(Hit& hit) {
     } else if (hit.m_kinds & kChargeBeam && !(hit.m_kinds & kIceBeam) && action_has(*entity, "Crazy")) {
         hit.m_damage = m_life;
     }
+    if (minds && minds->asks_about(*entity, hit)) {
+        if (minds->ignores(*entity, hit)) return HitResult::kNoHarm;
+        if (const HitResult answer = ai->met_hit(hit); answer != HitResult::kNothing) return answer;
+    }
     if (hit.m_contact.m_says & Contact::kAt) m_hit_at = hit.m_contact.m_at;
     if (hit.m_contact.m_says & Contact::kToward) m_hit_toward = hit.m_contact.m_toward;
     if (is_dead() || action_has(*entity, "Invulnerability")) return HitResult::kNothing;
 
     bool reacts = !hit.m_without_reaction && m44 <= 0 && entity->way(Way::kAnimation) && !action_has(*entity, "Ignore Reaction");
-    if (hit.m_by && is_behind(hit.m_by->place.place().x) && has_action(*entity, "turn180")) reacts = false;
+    if (hit.m_by && is_behind(hit.m_by->place.place().x) && has_action(*entity, "turn180"))
+        reacts = false;
+    else if (!on_side_of(hit.m_by) && !hit.m_without_turn && !(its && its->m_never_turns) && !action_has(*entity, "Ignore Rotate To Instigator"))
+        turn_to_who_hit(hit);
+    if (hit.m_kinds == kSpiderImpulse && minds && minds->m_dies_of_spider_boost) hit.m_damage = m_life;
 
     const HitResult result = lose_to(hit);
     if (m_life <= 0) {
@@ -138,6 +179,13 @@ HitResult CEnemyLifeComponent::hit(Hit& hit) {
         react(hit);
     }
     if (result != HitResult::kHurt) return result;
+    if (ai) {
+        ai->was_hurt(hit);
+        float so_far = 0;
+        ai->m_values.set(CAIComponent::section(), kDamaged, true);
+        ai->m_values.get(CAIComponent::section(), damage_so_far(), &so_far);
+        ai->m_values.set(CAIComponent::section(), damage_so_far(), canonical(hit.m_damage + so_far));
+    }
     flash();
     if (its && (!(m_since_sound >= 0) || m_since_sound >= m_next_sound)) {
         constexpr float kShare = 0x1.0002p-15f;      // 1 / 32767, at 0x00365590
@@ -151,13 +199,14 @@ HitResult CEnemyLifeComponent::hit(Hit& hit) {
 
 // Hit from the front it plays nothing, though its file can name an action for that, m_hurt_action.
 void CEnemyLifeComponent::react(const Hit& hit) {
+    const uint32_t flags = hit.m_turned ? 0x40 : 0;
     if (!hit.m_action.empty()) {
-        start_action(*entity, hit.m_action.c_str());
+        start_action(*entity, hit.m_action.c_str(), flags);
     } else if (const ActionCall::Span* const tweak = action_tag(*entity, "Tweak Impact Animation")) {
         StringId other;
-        if (tweak->arguments && names_action(*tweak->arguments, &other) && !other.empty()) start_action(*entity, other.c_str());
+        if (tweak->arguments && names_action(*tweak->arguments, &other) && !other.empty()) start_action(*entity, other.c_str(), flags);
     } else if (hit.m_by && !m_hurt_back_action.empty() && is_behind(hit.m_by->place.place().x)) {
-        start_action(*entity, m_hurt_back_action.c_str());
+        start_action(*entity, m_hurt_back_action.c_str(), flags);
     }
 }
 
@@ -205,7 +254,8 @@ void CEnemyLifeComponent::play_death(const Hit& hit) {
     plays(has_action(*entity, sided.c_str()) ? StringId(sided.c_str()) : m_death_action);
 }
 
-// Left out: the spark and the effect of a hit, the ice's own flash (0x2F019C), and the effect that some have in place of the flash (0x26694C).
+// Left out: the spark and the effect of a hit, the ice's own flash (0x2F019C), the effect that some have in place of the flash (0x26694C), and that a boss flashes its own way
+// (its AI's vtable +0x160, 0x002E7228).
 void CEnemyLifeComponent::flash() {
     static const StringId kEffects("FX");
     const CCharClassEnemyLifeComponent* const its = own();

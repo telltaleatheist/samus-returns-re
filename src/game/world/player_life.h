@@ -35,7 +35,6 @@ class CPlayerLifeComponent : public CCharacterLifeComponent {
     void revived();                                                  // the player goes on. vtable +0xAC. @ 0x00383F88
     // vtable +0x98: she is thrown back and plays an action, the hit's own or that for being hurt. @ 0x0038493C
     virtual void react(Hit& hit);
-    virtual void turn_to(Hit& hit, bool always);                     // vtable +0xB0. @ 0x003B68D8
 
     int32_t tanks() const { return m_tanks; }                        // full ones
 
@@ -67,7 +66,6 @@ class CPlayerLifeComponent : public CCharacterLifeComponent {
 
  private:
     void throw_back(const Hit& hit);                                 // @ 0x00383648
-    Vector3 away_angles(const Hit& hit) const;                       // she looks at who hits her, who is to that side. @ 0x003B6950
     void go_on_flashing();                                           // in 0x00383114 and 0x003831C4
     float factor(uint32_t kinds, bool* never) const;                 // of her suits and the game's mode; `never`: they keep all of it off
 };

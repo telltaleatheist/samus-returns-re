@@ -20,11 +20,14 @@
 #include "game/tunables/enemy_tunables.h"
 #include "game/world/action_tags.h"
 #include "game/world/actor_class_parts.h"
+#include "game/world/ai_component.h"
+#include "game/world/ai_navigation.h"
 #include "game/world/character_movement.h"
 #include "game/world/enemy_movement.h"
 #include "game/world/enemy_life.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/faction_component.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -58,6 +61,13 @@ struct Looks : CComponent {                      // a model of two materials
     }
     DrawnModel* drawn_model() override { return &drawn; }
     float* mix(int i) { return const_cast<float*>(drawn.model()->m_materials[size_t(i)].m_mix[0]); }
+};
+template <class Moves> struct ByTag : Moves {       // it keeps its angles as the tag says
+    bool keeps_its_angles() const override { return tags.contains("Ignore Rotation"); }
+};
+struct Minds : CCharClassAIComponent {
+    bool harmless = false;
+    bool ignores(const CEntity&, const Hit&) const override { return harmless; }
 };
 struct Words {
     std::istringstream line;
@@ -107,12 +117,17 @@ int main() {
     effects_settings.name = StringId("FX");
     UnportedPart ai_settings("");
     ai_settings.name = StringId("AI");
-    CComponent animation, effects, ai;
-    effects.settings = &effects_settings, ai.settings = &ai_settings;
+    Minds minds;
+    minds.name = StringId("AI");
+    CComponent animation, effects, unported;
+    std::unique_ptr<CAIComponent> ai;
+    std::unique_ptr<CAINavigationComponent> navigation;
+    CFactionComponent side, her_side;
+    effects.settings = &effects_settings, unported.settings = &ai_settings;
     Colliders colliders;
     Looks looks;
-    CCharacterMovement any_moves, her_moves;
-    CSideEnemyMovement side_moves;
+    ByTag<CCharacterMovement> any_moves;
+    ByTag<CSideEnemyMovement> side_moves;
     Told her_life;
     any_moves.entity = side_moves.entity = &entity;
     CCharacterMovement* its_moves = &any_moves;
@@ -125,7 +140,9 @@ int main() {
         if (what == "new") {
             part = std::make_unique<Told>();
             part->entity = &entity, part->settings = &settings;
-            entity.drift_factor = 1, any_moves.speed = side_moves.speed = {0, 0, 0};
+            ai = std::make_unique<CAIComponent>(), navigation = std::make_unique<CAINavigationComponent>();
+            ai->take_settings(&minds, false), ai->entity = navigation->entity = &entity;
+            entity.place.take_angles({0, 0, 0}), entity.was_turned = entity.sleeps = false, entity.drift_factor = 1, any_moves.speed = side_moves.speed = {0, 0, 0};
             std::fill_n(looks.mix(0), 4, 0.0f), std::fill_n(looks.mix(1), 4, 0.0f);
         } else if (what == "names") {            // its six actions
             for (StringId* const each : {&part->m_hurt_action, &part->m_death_action, &part->m_hurt_back_action, &part->m_death_back_action, &part->m_death_air_action, &part->m_death_air_back_action})
@@ -136,11 +153,11 @@ int main() {
                                           &C::m_super_missile, &C::m_bomb, &C::m_screw_attack, &C::m_spin_attack, &C::m_flash_for, &C::m_least_between_sounds, &C::m_most_between_sounds})
                 settings.*which = words.real();
             const uint32_t how = words.next();
-            settings.m_dies_of_power_bombs = how & 1, settings.m_immune_effect = how & 2;
+            settings.m_dies_of_power_bombs = how & 1, settings.m_immune_effect = how & 2, settings.m_never_turns = how & 4;
         } else if (what == "around") {           // what there is of it and of her, how it stands, the tags and actions
             const uint32_t how = words.next();
             entity.ways[size_t(Way::kCollision)] = how & 1 ? &colliders : nullptr;
-            its_moves = how & 128 ? &side_moves : &any_moves;
+            its_moves = how & 128 ? static_cast<CCharacterMovement*>(&side_moves) : &any_moves;
             entity.ways[size_t(Way::kMovement)] = how & 2 ? its_moves : nullptr;
             entity.ways[size_t(Way::kAnimation)] = &animation;
             its_moves->in_air = how & 4, its_moves->speed = {1, 2, 3};
@@ -148,12 +165,14 @@ int main() {
             her_life.m_state = how & 16 ? CLifeComponent::State::kDead : CLifeComponent::State::kAlive;
             entity.parts.clear();
             if (how & 32) entity.parts.append(&effects);
-            if (how & 64) entity.parts.append(&ai);
+            entity.ways[size_t(Way::kAI)] = (how & 320) == 64 ? ai.get() : nullptr;
+            if (how & 64) entity.parts.append(how & 256 ? &unported : ai.get());
             entity.drift_factor = 1;
             const float x = words.real();
             entity.place.put_at({x, 0, 0});
             entity.place.take_angles({0, words.real(), 0});
-            write_setting(ai_settings.kept, "sLife", words.text().c_str());
+            const std::string named = words.text();
+            write_setting(ai_settings.kept, "sLife", named.c_str()), minds.m_life = StringId(named.c_str());
             for (auto* const all : {&tags, &actions}) {
                 all->clear();
                 for (std::string each = words.text(); each != "."; each = words.text()) {
@@ -166,6 +185,14 @@ int main() {
                 if (const std::string action = words.text(); !action.empty()) each->arguments->set(name_hash("Action"), action.c_str());
             }
             if (const int32_t frame = int32_t(words.next())) death_tweak.arguments->set(name_hash("Frame"), frame);
+        } else if (what == "minds") {            // whether its AI's settings say that hits do no harm, the boost, whether it sleeps, and how it and she stand to each other
+            minds.harmless = words.next(), minds.m_dies_of_spider_boost = words.next(), entity.sleeps = words.next(), ai->m_may_sleep = true;
+            entity.ways[size_t(Way::kAINavigation)] = words.next() ? navigation.get() : nullptr;
+            side.m_side = Side(words.next()), her_side.m_side = Side(words.next());
+            entity.ways[size_t(Way::kFaction)] = side.m_side == Side::kNone ? nullptr : &side;
+            hers.ways[size_t(Way::kFaction)] = her_side.m_side == Side::kNone ? nullptr : &her_side;
+            navigation->m_look.x = words.real(), navigation->m_look.y = words.real(), navigation->m_look.z = words.real();
+            entity.was_turned = false;
         } else if (what == "poke") {
             CEnemyLifeComponent& p = *part;
             p.m_most = words.real(), p.m_life = words.real(), p.m44 = words.real(), p.m_cannot_be_hurt = words.next(), p.m_state = CLifeComponent::State(words.next());
@@ -178,12 +205,12 @@ int main() {
             const float x = words.real();
             (how & 1 ? hers : other).place.put_at({x, 0, 0});
             hit.m_by = how & 1 ? &hers : how & 2 ? &other : nullptr;
-            hit.m_without_action = how & 4, hit.m_without_reaction = how & 8;
+            hit.m_without_action = how & 4, hit.m_without_reaction = how & 8, hit.m_without_turn = how & 16;
             hit.m_action = StringId(words.text().c_str());
             hit.m_contact.m_says = words.next();
             hit.m_contact.m_at = {words.real(), 5, 6}, hit.m_contact.m_toward = {words.real(), 7, 8};
             const HitResult result = part->hit(hit);
-            std::printf("answers %d %x %x %x\n", int(result), bits(hit.m_damage), bits(hit.m6C), bits(hit.m70));
+            std::printf("answers %d %x %x %x %d\n", int(result), bits(hit.m_damage), bits(hit.m6C), bits(hit.m70), hit.m_turned);
         } else if (what == "step") {
             part->step(words.real());
         } else if (what == "renew") {
@@ -204,6 +231,13 @@ int main() {
                     p.m_died_charging, bits(p.m_since_sound), bits(p.m_next_sound), bits(p.m_flash_left));
         std::printf("hit at %x %x %x toward %x %x %x, drift %x speed %x\n", bits(p.m_hit_at.x), bits(p.m_hit_at.y), bits(p.m_hit_at.z), bits(p.m_hit_toward.x), bits(p.m_hit_toward.y),
                     bits(p.m_hit_toward.z), bits(entity.drift_factor), bits(its_moves->speed.y));
+        const Vector3& look = navigation->m_look;
+        std::printf("looks %x %d %d %x %x %x\n", bits(entity.place.angles().y), entity.was_turned, navigation->m_has_order, bits(look.x), bits(look.y), bits(look.z));
+        std::printf("heard %d %x %d %d\n", ai->m_was_impacted, bits(ai->m_since_hurt), ai->m_may_sleep, entity.sleeps);
+        bool yes = false;
+        float so_far = 0;
+        for (const char* const name : {"bDamaged", "bImpacted"}) if (ai->m_values.get(CAIComponent::section(), StringId(name), &yes)) std::printf("kept %s %d\n", name, yes);
+        if (ai->m_values.get(CAIComponent::section(), StringId("fAccumulatedDamage"), &so_far)) std::printf("kept fAccumulatedDamage %x\n", bits(so_far));
         std::printf("colors");
         for (int i = 0; i < 2; ++i)
             for (int j = 0; j < 4; ++j) std::printf(" %x", bits(looks.mix(i)[j]));

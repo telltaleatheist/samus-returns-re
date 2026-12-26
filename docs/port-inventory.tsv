@@ -3676,7 +3676,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001BF69C	176	16			sdk	high	same code as A Link Between Worlds 00602630			
 001BF74C	164				unknown	none	no evidence	src/game/world/players.cpp choose_difficulty	players players_real	
 001BF7F0	316				gui	weak	related code 0.80, strength 2.0: callers, neighbors	src/game/engine/blackboard.cpp	set_bytes_001BF7F0	
-001BF92C	704	4			unknown	none	no evidence			
+001BF92C	704	4			unknown	none	no evidence	src/game/engine/blackboard.cpp Blackboard::set	enemy_life	
 001BFBEC	156	4			gui	likely	related code 0.92, strength 2.9: callers			
 001BFC88	76				unknown	none	no evidence			
 001BFCD4	76				unknown	none	no evidence			
@@ -6300,8 +6300,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0025B61C	16				enemies	likely	related code 1.00, strength 2.0: neighbors	src/game/world/ai_component.h CAIComponent::turned_round	enemy_contacts	
 0025B62C	4			581	enemies	high	class 0078B570: vtable			0025B630
 0025B630	1392	36		900	enemies	high	class 0079A674: vtable	src/game/world/ai_component.cpp CAIComponent::step	ai	
-0025BBA0	124	4		900	enemies	high	file 900: between 0025B630 and 0025BC64			
-0025BC1C	56			900	enemies	high	file 900: between 0025B630 and 0025BC64			
+0025BBA0	124	4		900	enemies	high	file 900: between 0025B630 and 0025BC64	src/game/world/ai_component.h CAIComponent::was_hurt	enemy_life	
+0025BC1C	56			900	enemies	high	file 900: between 0025B630 and 0025BC64	src/game/world/ai_component.cpp CAIComponent::met_hit	enemy_life	
 0025BC54	16			900	enemies	high	file 900: between 0025B630 and 0025BC64	src/game/world/ai_component.h CAIComponent::on_ground_again	enemy_movement	
 0025BC64	1344	36		900	enemies	high	file 900: reads its variable 0075CA4C			
 0025C1A4	4				enemies	likely	related code 1.00, strength 2.0: neighbors			
@@ -6717,8 +6717,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0027A594	60	8		186	enemies	high	class 0077D1B4: sets its vtable			
 0027A5D0	36	4		186	enemies	high	class 0077D1B4: vtable			
 0027A5F4	64	4	create	271	enemies	high	class 0077FFA0: create			
-0027A634	140	72	fields	271	enemies	high	class 0077FFA0: fields			
-0027A6C0	256	4		271	enemies	high	file 271: between 0027A634 and 0027A7C0			
+0027A634	140	72	fields	271	enemies	high	class 0077FFA0: fields	src/game/behavior/behaviors.cpp CWasImpacted::declare	registrations patrol	
+0027A6C0	256	4		271	enemies	high	file 271: between 0027A634 and 0027A7C0	src/game/behavior/behaviors.cpp CWasImpacted::holds	patrol	
 0027A7C0	16			271	enemies	high	class 0077FFA0: vtable			
 0027A7D0	108	8	create	173	enemies	high	class 0077CA98: create			
 0027A83C	172	8		173	enemies	high	file 173: between 0027A7D0 and 0027A95C	src/game/behavior/behaviors.cpp CAttackAction::run	attack_choice	
@@ -6885,9 +6885,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002811B0	48	4		171	enemies	high	class 0077C98C: constructor			
 002811E0	16			171	enemies	high	class 0077C98C: vtable			
 002811F0	80	8	create	228	enemies	high	class 0077E864: create			
-00281240	476	12		228	enemies	high	file 228: between 002811F0 and 00281424			
-0028141C	8			228	enemies	high	file 228: between 002811F0 and 00281424			
-00281424	80	48	fields	228	enemies	high	class 0077E864: fields			
+00281240	476	12		228	enemies	high	file 228: between 002811F0 and 00281424	src/game/behavior/behaviors.cpp CTurnWhenImpacted::run	patrol	
+0028141C	8			228	enemies	high	file 228: between 002811F0 and 00281424	src/game/behavior/behaviors.h CTurnWhenImpacted::abort	patrol	
+00281424	80	48	fields	228	enemies	high	class 0077E864: fields	src/game/behavior/behaviors.cpp CTurnWhenImpacted::declare	registrations patrol	
 00281474	4			228	enemies	high	file 228: between 00281424 and 00281478			
 00281478	16			228	enemies	high	class 0077E864: vtable			
 00281488	80	8	create	231	enemies	high	class 0077EA08: create			
@@ -7334,9 +7334,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002937A4	756	28		220	enemies	high	file 220: between 002932EC and 00293A98			
 00293A98	140	4		220	enemies	high	class 0077E3F8: vtable			
 00293B24	124	16	create	223	enemies	high	class 0077E5A8: create			
-00293BA0	764	20		223	enemies	high	file 223: between 00293B24 and 00293EA4			
-00293E9C	8			223	enemies	high	file 223: between 00293B24 and 00293EA4			
-00293EA4	244	124	fields	223	enemies	high	class 0077E5A8: fields			
+00293BA0	764	20		223	enemies	high	file 223: between 00293B24 and 00293EA4	src/game/behavior/behaviors.cpp CCheckDamageAndTurnAction::run	patrol	
+00293E9C	8			223	enemies	high	file 223: between 00293B24 and 00293EA4	src/game/behavior/behaviors.h CCheckDamageAndTurnAction::abort	patrol	
+00293EA4	244	124	fields	223	enemies	high	class 0077E5A8: fields	src/game/behavior/behaviors.cpp CCheckDamageAndTurnAction::declare	registrations patrol	
 00293F98	4			223	enemies	high	file 223: between 00293EA4 and 00293FA0			
 00293F9C	4			223	enemies	high	file 223: between 00293EA4 and 00293FA0			
 00293FA0	80	16		223	enemies	high	class 0077E5A8: sets its vtable			
@@ -7608,7 +7608,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0029CBA0	600	12			enemies	weak	related code 0.83, strength 3.4: neighbors, callers	src/game/engine/blackboard.cpp Blackboard::set	ai	
 0029CDF8	556	12			enemies	likely	related code 1.00, strength 2.2: callers, neighbors			
 0029D024	424	4			enemies	likely	related code 1.00, strength 2.1: callers, neighbors			
-0029D1CC	448	8			enemies	likely	related code 0.90, strength 3.0: callers, neighbors			
+0029D1CC	448	8			enemies	likely	related code 0.90, strength 3.0: callers, neighbors	src/game/behavior/behaviors.cpp CCheckDamageAndTurnAction::run	patrol	
 0029D38C	8				enemies	weak	related code 1.00, strength 1.5: neighbors	src/game/behavior/base_condition.h CBehavior::copy_to	ai	
 0029D394	8				enemies	weak	related code 1.00, strength 1.5: neighbors			
 0029D39C	4		fields	234	enemies	high	class 0077EB88: fields	src/game/behavior/base_condition.cpp CBehavior::declare	registrations	
@@ -10607,7 +10607,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003636A4	680	12		915	enemies	high	class 0079AFC0: vtable			
 0036394C	160	16		915	enemies	high	class 0079AFC0: vtable	src/game/world/enemy_life.cpp CEnemyLifeComponent::renew	enemy_life	
 003639EC	280	148	fields	915	enemies	high	class 0079AFC0: fields	src/game/world/enemy_life.cpp CEnemyLifeComponent::declare	registrations	
-00363B04	328	8		915	enemies	high	file 915: between 003639EC and 00363C4C			
+00363B04	328	8		915	enemies	high	file 915: between 003639EC and 00363C4C	src/game/world/enemy_life.cpp CEnemyLifeComponent::turn_to_who_hit	enemy_life	
 00363C4C	8		create	915	enemies	high	class 0079B01C: create			
 00363C54	712	104	fields	915	enemies	high	class 0079B01C: fields	src/game/tunables/enemy_tunables.cpp CTunableEnemyLifeComponent::declare	registrations	
 00363F1C	16			915	enemies	high	class 0079B01C: vtable			
@@ -12001,10 +12001,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003B6820	40	4		914	enemies	high	file 914: between 003B681C and 003B6854	src/game/world/enemy_life.cpp CEnemyLifeComponent::hit	enemy_life	
 003B6848	12			914	enemies	high	file 914: between 003B681C and 003B6854	src/game/world/life_component.cpp CCharacterLifeComponent::lets_through	life shots_hurt	
 003B6854	132	56	fields	914	enemies	high	class 0079AF34: fields	src/game/world/life_component.cpp CCharacterLifeComponent::declare	registrations	
-003B68D8	112				enemies	likely	related code 1.00, strength 4.0: neighbors, callers, callees	src/game/world/player_life.cpp CPlayerLifeComponent::turn_to	player_life	
+003B68D8	112				enemies	likely	related code 1.00, strength 4.0: neighbors, callers, callees	src/game/world/life_component.cpp CCharacterLifeComponent::turn_to	player_life enemy_life	
 003B6948	4			915	enemies	high	class 0079AFC0: vtable			003B694C
 003B694C	4			914	enemies	high	class 0079AF34: vtable			
-003B6950	264	16		914	enemies	high	file 914: between 003B694C and 003B6A58	src/game/world/player_life.cpp CPlayerLifeComponent::away_angles	player_life	
+003B6950	264	16		914	enemies	high	file 914: between 003B694C and 003B6A58	src/game/world/life_component.cpp CCharacterLifeComponent::away_angles	player_life enemy_life	
 003B6A58	100			914	enemies	high	class 0079AF34: vtable	src/game/world/life_component.cpp CCharacterLifeComponent::step	life	
 003B6ABC	60	8		914	enemies	high	class 0079AF34: constructor	src/game/world/life_component.h CCharacterLifeComponent::CCharacterLifeComponent	life	
 003B6AF8	104	4		914	enemies	high	class 0079AF34: vtable			
@@ -18527,7 +18527,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A5E7C	12	4	returns constant	294	enemies	high	class 00780C10: vtable			
 005A5E88	256	4			enemies	likely	related code 1.00, strength 4.1: callers, neighbors	src/game/behavior/behaviors.cpp find_value	patrol	
 005A5F88	268	4			enemies	likely	related code 1.00, strength 3.4: callers, neighbors	src/game/behavior/behaviors.cpp find_value	attack_choice ai	
-005A6094	256	4			enemies	likely	related code 1.00, strength 2.8: callers, neighbors			
+005A6094	256	4			enemies	likely	related code 1.00, strength 2.8: callers, neighbors	src/game/behavior/behaviors.cpp find_value	patrol	
 005A6194	256	4			enemies	likely	related code 0.93, strength 4.4: callers, neighbors	src/game/behavior/behaviors.cpp find_value	ai patrol	
 005A6294	256	4			unknown	none	no evidence			
 005A6394	12	4	returns constant	234	enemies	high	class 0077EB88: vtable			
@@ -19145,7 +19145,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BA5E8	428	160		364	enemies	high	class 00783484: vtable			
 005BA794	12	4	returns constant	364	enemies	high	class 00783484: vtable			
 005BA7A0	4			495	enemies	high	class 007882A4: vtable			005BA7A4
-005BA7A4	8			364	enemies	high	class 00783484: vtable			
+005BA7A4	8			364	enemies	high	class 00783484: vtable	src/game/world/ai_component.h CCharClassAIComponent::ignores	spawns_in_play	
 005BA7AC	4			364	enemies	high	class 00783484: vtable			
 005BA7B0	428	160		364	enemies	high	class 00783484: vtable			
 005BA95C	4			364	enemies	high	class 00783484: vtable			
@@ -19153,7 +19153,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BAA30	20			364	enemies	high	class 00783484: vtable			
 005BAA44	8			364	enemies	high	class 00783484: vtable			
 005BAA4C	344	12		364	enemies	high	class 00783484: vtable			
-005BABA4	16			364	enemies	high	class 00783484: vtable			
+005BABA4	16			364	enemies	high	class 00783484: vtable	src/game/world/ai_component.h CCharClassAIComponent::asks_about	enemy_life	
 005BABB4	8			364	enemies	high	class 00783484: vtable			
 005BABBC	12	4	returns constant	364	enemies	high	class 007835AC: vtable			
 005BABC8	44	8		364	enemies	high	file 364: reads its variable 007834A4	src/game/world/enemy_life.cpp CEnemyLifeComponent::take_from_ai	enemy_life	

@@ -1,7 +1,7 @@
 // The game itself, without a window, in the first level with the player. She is put into the areas of spawn groups, and what their points make is looked at: whose
 // area she is in has its creatures, each one where its point says and of the kind it says, in the level, on, with a model; the others have none. Then she goes away and
 // comes back, twice: the living are gone and there again; one that died is there again only after its group's pause. A script hears of each that is made. At last a gullugg flies along its path,
-// dives at her, and goes around a wall back to it.
+// is hit, dives at her, and goes around a wall back to it.
 // With "all" every group of the level makes its creatures at once, wherever it is, and it prints what a step takes before and after. No test runs that.
 // With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <algorithm>
@@ -17,6 +17,8 @@
 #include "app/run_game.h"
 #include "check.h"
 #include "game/collision/collider.h"
+#include "game/combat/damage_source.h"
+#include "game/combat/hit.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/file/pack_manager.h"
@@ -187,6 +189,14 @@ void goes_and_comes(uint32_t frame, CEntity& samus, CSpawnGroupComponent& group,
 }
 
 // Behind the place where three creatures come on their own is one of those that come one after the other.
+// Someone behind a creature takes 1 from its life. Whether that hurt it.
+bool hit_from(CEntity& behind, CEntity& creature, Hit* hit) {
+    const Vector3 at = creature.place.place();
+    behind.place.put_at({at.x + (creature.place.angles().y > 0 ? -100.0f : 100.0f), at.y, at.z});
+    hit->m_damage = 1, hit->m_by = &behind, hit->m_kinds = kPowerBeam;
+    return life_of(creature)->hit(*hit) == HitResult::kHurt;
+}
+
 void looks_at_one(uint32_t frame, CEntity& samus) {
     constexpr uint32_t kThere = kPut + 60, kMoved = kThere + 2, kStands = kMoved + 3;
     static const Vector3 start = samus.place.place();
@@ -216,6 +226,12 @@ void looks_at_one(uint32_t frame, CEntity& samus) {
         CEntity* const hornoad = point->m_last.get();
         const auto* const model = hornoad ? dynamic_cast<const CModelUpdaterComponent*>(hornoad->way(Way::kModelUpdater)) : nullptr;
         check(model && !model->is_out_of_view(), "the nearest is in the picture");
+        if (CEntity* const other = in[0]->m_points[1]->m_last.get()) {
+            CEntity behind;
+            Hit hit;
+            const float angle = other->place.angles().y;
+            check(hit_from(behind, *other, &hit) && !hit.m_turned && other->place.angles().y == angle && has_action(*other, "turn180"), "another, hit from behind, leaves it to its AI to turn, by an action");
+        }
         if (hornoad) point->m_needs_room = true, check(!point->may_make(-1.0f), "a point that needs room makes no other where it stands");
         if (hornoad) hornoad->put_at({hornoad->place.place().x, hornoad->place.place().y + 1000, 0});
     }
@@ -245,7 +261,7 @@ void sees_one_fly(uint32_t frame, CEntity& samus) {
         samus.put_at({at.x + 150, at.y - 100, samus.place.place().z});
     }
     if (frame != 60 && frame != 90) return;
-    const CEntity* const flies = (*group)->m_points[0]->m_last.get();
+    CEntity* const flies = (*group)->m_points[0]->m_last.get();
     const auto* const goes = flies ? dynamic_cast<const CAINavigationComponent*>(flies->way(Way::kAINavigation)) : nullptr;
     const auto* const mode = goes ? dynamic_cast<const FollowingMode*>(goes->mode()) : nullptr;
     const LevelPath* const path = mode && mode->m_follow.path ? *mode->m_follow.path : nullptr;
@@ -257,8 +273,18 @@ void sees_one_fly(uint32_t frame, CEntity& samus) {
         check(flies && !place_of_joint(*flies, StringId("Nobody"), &none) && none.x == 1, "and it has no joint of another name");
         before = at;
         save("flies");
+        CLifeComponent* const life = flies ? life_of(*flies) : nullptr;
+        if (!life) return;
+        const float angle = flies->place.angles().y, had = life->life();
+        CEntity behind;
+        Hit hit;
+        check(hit_from(behind, *flies, &hit) && life->life() == had - 1 && !hit.m_turned && flies->place.angles().y == angle, "hit from behind it loses energy, and looks where it did");
     } else {
         const float x = at.x - before.x, y = at.y - before.y, far = std::sqrt(x * x + y * y);
+        auto* const ai = flies ? dynamic_cast<CAIComponent*>(flies->way(Way::kAI)) : nullptr;
+        float so_far = 0;
+        check(ai && ai->m_since_hurt > 0.8f && ai->m_since_impact > 0.7f && ai->m_values.get(CAIComponent::section(), StringId("fAccumulatedDamage"), &so_far) && so_far == 1,
+              "its AI has heard of that, when and how much");
         check(path && mode->m_before >= 0 && far > 250 && far < 310, "a second later it has come on along it, as fast as its settings say");
         save("flies_on");
     }
@@ -432,6 +458,6 @@ int main(int count, char** given) {
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
     if (all_at_once) return wrong ? 1 : 0;
-    if (right != 35 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 35 && !wrong ? 0 : 1;
+    if (right != 38 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 38 && !wrong ? 0 : 1;
 }

@@ -45,7 +45,7 @@ class CEnemyMovement : public CCharacterMovement {
     bool touched(const Touch& touch, const MoveRound& round) override;
     void round_done(const MoveRound& round) override;
     // Starts the action that turns it round, if it has one: whether it has. vtable +0x118. @ 0x002BC504
-    bool turn_round();
+    virtual bool turn_round();
     // Whether it may go from one place to another, and as far as it may: not past the ends of its path, nor the box around Samus. Without `is_limited` nothing is written.
     // vtable +0x138. @ 0x002BA748
     bool may_go(const Vector3& from, const Vector3& to, Vector3* out) const;

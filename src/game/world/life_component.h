@@ -98,9 +98,15 @@ class CCharacterLifeComponent : public CLifeComponent {
     void step(float delta) override;                                 // without life it dies. @ 0x003B6A58
     Passes lets_through(uint32_t kinds) const override;              // the Plasma Beam. @ 0x003B6848
 
+    // It looks to the side of who hits it, and the hit knows. `always`: also while its action keeps its angles. vtable +0xB0. @ 0x003B68D8
+    virtual void turn_to(Hit& hit, bool always);
+
     StringId m_hurt_action{""};                      // +0xB4
     StringId m_death_action{""};                     // +0xB8
     // +0xBC not kept, 4 bytes: a handle, not known
+
+ protected:
+    Vector3 away_angles(const Hit& hit) const;                       // it looks at who hits it, who is to that side. @ 0x003B6950
 };
 
 // The entity's life part, or null.

@@ -111,7 +111,7 @@ for at, its in {0x1B3180: lambda: guest.arg(0), 0x19E928: lambda: room(guest.arg
         uc.hook_del(guest.HOOKS[at])
     guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
 
-NAMES = {0x708220: "Electrified", 0x70851C: "Ignore AI", 0x707FA4: "Can Blend to Relax", 0x707ECC: "bImpacted", 0x707EB4: "bDamaged", 0x707ED0: "bEntityImpacted",
+NAMES = {0x708220: "Electrified", 0x70851C: "Ignore AI", 0x707FA4: "Can Blend to Relax", 0x707ECC: "bImpacted", 0x707EB4: "bDamaged", 0x707ED0: "bEntityImpacted", 0x70828C: "fAccumulatedDamage", 0x7085B4: "Ignore Rotation",
          0x708508: "ID", 0x708A64: "Params", 0x707D40: "Action", 0x7129A8: "Allow Crazy End", 0x708520: "Ignore AI Navigation", 0x708F08: "Tweak Motion Speed", 0x708294: "Factor", 0x744354: "SpeedSampleNode", 0x70855C: "Ignore Follow Path", 0x714DB8: "Ignore Follow Path Action Speed Interpolation", 0x7680FC: "Ignore Follow Path Speed Interpolation"}
 FUNCTIONS = {"AddPresetLogicPath": 0x257A54, "AddIdleLogicPath": 0x256898, "AddLandmark": 0x255A14, "AddBlackboardParam": 0x2571C4, "SetNavPathPolyGenerationType": 0x259D98}
 CLASSES = {0x779C90: b"CAIInitialState", 0x79A700: b"CAIIdleState", 0x78D830: b"CAIBehaviorTreeState"}   # their records begin with their names
@@ -246,6 +246,12 @@ class Original:
                 its = [text(at + 0x18), text(word(at + 0x2C)), *b(0x30)]
             elif kind == "CStorePosInBlcAction":
                 its = [text(word(at + 0x18)), text(word(at + 0x1C))]
+            elif kind == "CWasImpacted":
+                its += [f"{word(at + 0x1C):x}", *b(0x20)]
+            elif kind == "CTurnWhenImpacted":
+                its = [f"{word(at + 0x18):x}"]
+            elif kind == "CCheckDamageAndTurnAction":
+                its = [f"{word(at + 0x18):x}", text(word(at + 0x1C)), f"{word(at + 0x20):x}", text(word(at + 0x24))]
             elif kind == "CPatrolBlcPosAction":
                 its = [*b(0x18), *(f"{each:x}" for each in (*guest.words(at + 0x1C, 3), *guest.words(at + 0x2C, 3), word(at + 0x3C), word(at + 0x44))), *(text(word(at + each)) for each in (0x28, 0x38, 0x40, 0x48)), *b(0x4C, 0x4D)]
             elif kind == "CFollowPathAction":

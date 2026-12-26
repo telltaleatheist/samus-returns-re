@@ -317,7 +317,7 @@ void CAIComponent::renew() {
     m2C4 = m2C8 = m2CC = m_since_electrified = m_most_after = m_most_before = -1.0f;
     m_path_is_old = m_keeps_path = false;
     m2C0 = false;
-    m1A8 = m1AC = m1B0 = m1B4 = m1B8 = -1.0f;
+    m_since_hurt = m_since_impact = m_before_impact = m1B4 = m1B8 = -1.0f;
     m_preset = 0;
     m_preset_paths.clear();
     m_idle_paths.clear();
@@ -440,6 +440,12 @@ void CAIComponent::add_value(MemoryStream& given) {
     }
 }
 
+HitResult CAIComponent::met_hit(Hit&) {
+    if (entity->sleeps) entity->sleeps = m_may_sleep = false;
+    m_was_impacted = true;
+    return HitResult::kNothing;
+}
+
 // Left out: the path that it has to keep to, without which every target can be reached.
 void CAIComponent::look_for_target(bool* reached, bool* there, int32_t* on_side) const {
     *reached = *there = target_of(*entity) != nullptr;
@@ -455,13 +461,13 @@ void CAIComponent::step(float delta) {
     add(&m198, delta);
     if (0 < m1D4) m1D4 = canonical(m1D4 - delta);
     add_to_one(stands_on_screen(*entity), &m_on_screen_for, &m_off_screen_for, delta);
-    for (float* const each : {&m2C4, &m2C8, &m2CC, &m1A8, &m1AC, &m1B4, &m1B8}) add_once_begun(each, delta);
+    for (float* const each : {&m2C4, &m2C8, &m2CC, &m_since_hurt, &m_since_impact, &m1B4, &m1B8}) add_once_begun(each, delta);
     if (m_electrified_for > 0)
         electrify(canonical(m_electrified_for - delta));
     else
         add_once_begun(&m_since_electrified, delta);
     count_down(&m1A4, delta);
-    if (m48) m48 = false, m1B0 = m1AC, m1AC = 0;
+    if (m_was_impacted) m_was_impacted = false, m_before_impact = m_since_impact, m_since_impact = 0;
     if (m49) m49 = false, m1B4 = 0;
     if (m_path_is_old) find_path_along_ground();
 
