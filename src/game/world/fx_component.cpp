@@ -72,9 +72,12 @@ void read_three(MemoryStream& from, Vector3& to) {
     for (float* const each : {&to.x, &to.y, &to.z}) from.read(each, sizeof *each);
 }
 
+constexpr uint8_t kParticles = 0, kModel = 3;          // what an effect is made of; 4 is a material
+bool is_ported(int32_t kind) { return uint8_t(kind) == kParticles || uint8_t(kind) == kModel; }
+
 // FIX (A): without particles the original reads through null.
 void let_emit(HeldEffect& effect, bool on) {
-    if (ParticleSystem* const its = effect.m_object.m_item->effect()) its->set_emits(on);
+    if (ParticleSystem* const its = effect.m_object.particles()) its->set_emits(on);
 }
 
 }  // namespace
@@ -99,7 +102,7 @@ CFXComponent::Follower::~Follower() {
 // FIX (A): whom the original goes by after they are gone, and a model that it reads through null.
 // Left out: the place that is drawn between two steps (the entity's +0x168).
 void CFXComponent::Follower::step(bool in_any_case) const {
-    const EffectInPass& object = m_effect->m_object;
+    const EffectObject& object = m_effect->m_object;
     CEntity* const whom = m_whom.get();
     const bool by_joint = m_link == Link::kWithJointPlace || m_link == Link::kWithJointTurn;
     if (!whom || (!in_any_case && !(object.m_on && object.m_shown && (by_joint || object.is_alive())))) return;
@@ -297,9 +300,9 @@ void CFXComponent::create_and_link(FunctionCall& given) {
     read_three(from, where.at), read_three(from, where.angles);
     const bool on = !from.has_more() || read_flag(from, true), active = !from.has_more() || read_flag(from, true);
     read_three(from, scale);
-    if (uint8_t(kind) != 0) return isnt_ported("effect that is a model or a material");
+    if (!is_ported(kind)) return isnt_ported("effect that is a material");
     const bool lasts = given.from && given.from->lasts;
-    HeldEffect* const held = make(path, !lasts);
+    HeldEffect* const held = make(path, !lasts, kind);
     if (!held) return;
     put(*held, where, whose);
     keep(*held, name, given.from, lasts);
@@ -376,8 +379,8 @@ void CFXComponent::show_once(NamedValues& with) {
     const auto take = [&with](const StringId (&names)[3], Vector3& to) { with.get_number(names[0], &to.x), with.get_number(names[1], &to.y), with.get_number(names[2], &to.z); };
     take(kAt, where.at), take(kTurned, where.angles), take(kScale, scale);
     where.link = Link(uint8_t(link)), where.joint = names_joint ? joint.c_str() : nullptr;
-    if (uint8_t(kind) != 0) return isnt_ported("action that sets off something else than particles");
-    HeldEffect* const held = make(StringId(path.c_str()), true);
+    if (!is_ported(kind)) return isnt_ported("action that sets off a material");
+    HeldEffect* const held = make(StringId(path.c_str()), true, kind);
     if (!held) return;
     on_floor ? put_on_floor(*held, where) : put(*held, where, whose.c_str());
     held->m_object.set_scale(scale);
@@ -387,10 +390,10 @@ void CFXComponent::show_once(NamedValues& with) {
 }
 
 // Null: there is no such file.
-HeldEffect* CFXComponent::make(const StringId& path, bool made_ahead) {
-    HeldEffect* const held = shared_effects().take(path, made_ahead);
+HeldEffect* CFXComponent::make(const StringId& path, bool made_ahead, int32_t kind) {
+    HeldEffect* const held = shared_effects().take(path, made_ahead, uint8_t(kind) == kModel);
     if (!held) return nullptr;
-    EffectInPass& effect = held->m_object;
+    EffectObject& effect = held->m_object;
     effect.m_with_scene = entity->drift_factor != 1.0f;
     effect.m_least_speed = entity->drift_factor;
     effect.set_scale({1, 1, 1});

@@ -3537,7 +3537,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B6690	304	4			unknown	none	no evidence	src/game/graphics/model_in_pass.cpp	model_is_turned_001B6690	
 001B67C0	208	4			unknown	none	no evidence	src/game/graphics/model_in_pass.cpp	model_is_placed_001B67C0	
 001B6890	192	8			graphics-engine	weak	related code 0.68, strength 2.2: callers, neighbors	src/game/graphics/camera.cpp	make_camera_00150770	
-001B6950	600	8		1047	graphics-engine	high	file 1047: reads its variable 00766920			
+001B6950	600	8		1047	graphics-engine	high	file 1047: reads its variable 00766920	src/game/graphics/effect_in_pass.cpp EffectObject::take_place	model_effect_in_pass fx_component	
 001B6BA8	108				unknown	none	no evidence			
 001B6C14	656	48			graphics-engine	weak	related code 0.69, strength 1.0: neighbors			
 001B6EA4	660	52			graphics-engine	weak	related code 0.75, strength 1.3: neighbors			
@@ -17500,14 +17500,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0057D31C	76				graphics-engine	weak	related code 0.60, strength 1.5: callers			
 0057D368	28				unknown	none	no evidence	src/game/graphics/held_model.h set_scale	model_component model_component_real	
 0057D384	56				unknown	none	no evidence			
-0057D3BC	52				unknown	none	no evidence			
-0057D3F0	88				unknown	none	no evidence			
-0057D448	24				unknown	none	no evidence			
-0057D460	24				unknown	none	no evidence			
+0057D3BC	52				unknown	none	no evidence	src/game/graphics/held_effect.h HeldEffect::hang_on	fx_component	
+0057D3F0	88				unknown	none	no evidence	src/game/graphics/held_effect.h HeldEffect::hang_on	fx_component	
+0057D448	24				unknown	none	no evidence	src/game/graphics/held_effect.h HeldEffect::set_angles	fx_component	
+0057D460	24				unknown	none	no evidence	src/game/graphics/held_effect.h HeldEffect::set_place	fx_component	
 0057D478	8				unknown	none	no evidence			
 0057D480	4				unknown	none	no evidence			
-0057D484	56				unknown	none	no evidence			
-0057D4BC	56				unknown	none	no evidence			
+0057D484	56				unknown	none	no evidence	src/game/graphics/held_effect.h HeldEffect::set_on	fx_component	
+0057D4BC	56				unknown	none	no evidence	src/game/graphics/held_effect.h HeldEffect::set_shown	fx_component	
 0057D4F4	4				unknown	none	no evidence			
 0057D4F8	4				unknown	none	no evidence			
 0057D4FC	4				unknown	none	no evidence			
@@ -17517,8 +17517,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0057D518	24				bosses	weak	related code 1.00, strength 1.0: neighbors			
 0057D530	24				bosses	likely	related code 1.00, strength 2.3: callers			
 0057D548	24				bosses	likely	related code 1.00, strength 2.1: callers			
-0057D560	4				bosses	weak	related code 1.00, strength 1.0: neighbors			
-0057D564	120	12			unknown	none	no evidence			
+0057D560	4				bosses	weak	related code 1.00, strength 1.0: neighbors	src/game/graphics/effect_in_pass.h EffectObject::restart	fx_component	
+0057D564	120	12			unknown	none	no evidence	src/game/graphics/held_effect.h HeldEffect	fx_component effect_in_level	
 0057D5DC	68	8			unknown	none	no evidence			
 0057D620	4				unknown	none	no evidence			
 0057D624	4				unknown	none	no evidence			
@@ -17620,25 +17620,25 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0057F608	104	4			gui	likely	related code 0.87, strength 2.2: callers, neighbors	src/game/graphics/picture_object.cpp	picture_size_0057F608	
 0057F670	700	48			unknown	none	no evidence	src/game/graphics/picture_object.cpp	make_picture_object_00449964	
 0057F92C	92	8			gui	weak	related code 0.88, strength 1.8: vtable, neighbors			
-0057F988	116	4			unknown	none	no evidence			
-0057F9FC	64				unknown	none	no evidence			
-0057FA3C	44				bosses	weak	related code 0.60, strength 1.5: vtable			
-0057FA68	364	16		1047	graphics-engine	high	file 1047: reads its variable 00766928			
+0057F988	116	4			unknown	none	no evidence	src/game/graphics/model_effect_in_pass.cpp ModelEffectInPass::set_on	model_effect_in_pass fx_component effect_in_level	
+0057F9FC	64				unknown	none	no evidence	src/game/graphics/effect_in_pass.cpp EffectObject::set_shown	model_effect_in_pass fx_component effect_in_level	
+0057FA3C	44				bosses	weak	related code 0.60, strength 1.5: vtable	src/game/graphics/model_effect_in_pass.h ModelEffectInPass::make_ready	model_effect_in_pass effect_in_level	
+0057FA68	364	16		1047	graphics-engine	high	file 1047: reads its variable 00766928	src/game/graphics/model_effect_in_pass.cpp ModelEffectInPass::show_file	model_effect_in_pass effect_in_level	
 0057FBD4	8				graphics-engine	weak	related code 0.86, strength 1.0: neighbors			0057FBDC
 0057FBDC	204	8			bosses	weak	related code 0.84, strength 2.6: callers, neighbors			
 0057FCA8	8				unknown	none	no evidence			0057FCB0
-0057FCB0	44				bosses	weak	related code 0.88, strength 1.8: vtable, neighbors			
-0057FCDC	76	4			samus	weak	related code 0.68, strength 1.5: callers			
-0057FD28	8				bosses	likely	related code 0.94, strength 2.5: vtable, neighbors			
-0057FD30	304	4			bosses	likely	related code 0.91, strength 2.7: vtable, callers, neighbors			
-0057FE60	176	4			bosses	likely	related code 0.91, strength 2.8: vtable, callers, neighbors			
-0057FF10	692	20			bosses	likely	related code 1.00, strength 2.0: vtable, neighbors			
+0057FCB0	44				bosses	weak	related code 0.88, strength 1.8: vtable, neighbors	src/game/graphics/effect_in_pass.cpp EffectObject::set_can_be_unseen	model_effect_in_pass fx_component effect_in_level	
+0057FCDC	76	4			samus	weak	related code 0.68, strength 1.5: callers	src/game/graphics/effect_in_pass.cpp EffectObject::fade_to	fx_component	
+0057FD28	8				bosses	likely	related code 0.94, strength 2.5: vtable, neighbors	src/game/graphics/model_effect_in_pass.h ModelEffectInPass::stop	effect_in_level	
+0057FD30	304	4			bosses	likely	related code 0.91, strength 2.7: vtable, callers, neighbors	src/game/graphics/model_effect_in_pass.cpp ModelEffectInPass::set_angles	model_effect_in_pass fx_component effect_in_level	
+0057FE60	176	4			bosses	likely	related code 0.91, strength 2.8: vtable, callers, neighbors	src/game/graphics/effect_in_pass.cpp EffectObject::set_place	model_effect_in_pass fx_component effect_in_level	
+0057FF10	692	20			bosses	likely	related code 1.00, strength 2.0: vtable, neighbors	src/game/graphics/model_effect_in_pass.cpp ModelEffectInPass::step	model_effect_in_pass effect_in_level	
 005801C4	8				bosses	likely	related code 1.00, strength 2.0: neighbors			005801CC
-005801CC	304	4			bosses	likely	related code 1.00, strength 2.3: callers			
+005801CC	304	4			bosses	likely	related code 1.00, strength 2.3: callers	src/game/graphics/model_effect_in_pass.cpp ModelEffectInPass::set_scale	model_effect_in_pass fx_component effect_in_level	
 005802FC	88				bosses	likely	related code 1.00, strength 2.5: vtable, neighbors			
-00580354	660	52			bosses	weak	related code 0.69, strength 1.0: neighbors			
-005805E8	92	8			bosses	likely	related code 1.00, strength 2.0: vtable, neighbors			
-00580644	88	8			bosses	weak	related code 0.80, strength 1.8: vtable, neighbors			
+00580354	660	52			bosses	weak	related code 0.69, strength 1.0: neighbors	src/game/graphics/model_effect_in_pass.h ModelEffectInPass	model_effect_in_pass fx_component effect_in_level	
+005805E8	92	8			bosses	likely	related code 1.00, strength 2.0: vtable, neighbors	src/game/graphics/model_effect_in_pass.h ModelEffectInPass::~ModelEffectInPass	effect_in_level	
+00580644	88	8			bosses	weak	related code 0.80, strength 1.8: vtable, neighbors	src/game/graphics/model_effect_in_pass.h ModelEffectInPass::~ModelEffectInPass	effect_in_level	
 0058069C	108				gui	weak	related code 0.86, strength 1.5: callers			
 00580708	60				gui	weak	related code 0.88, strength 1.5: callers			
 00580744	8				unknown	none	no evidence			
@@ -17675,7 +17675,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005813FC	228	8			unknown	none	no evidence			
 005814E0	8				unknown	none	no evidence			005814E8
 005814E8	44				unknown	none	no evidence	src/game/graphics/effect_in_pass.cpp set_can_be_unseen	effect_in_pass, effect_in_pass_real	
-00581514	76	4			unknown	none	no evidence	src/game/graphics/effect_in_pass.cpp EffectInPass::fade_to	fx_component	
+00581514	76	4			unknown	none	no evidence	src/game/graphics/effect_in_pass.cpp EffectObject::fade_to	fx_component	
 00581560	8				unknown	none	no evidence	src/game/graphics/effect_in_pass.cpp EffectInPass::restart	shared_effects effect_in_level	00581568
 00581568	44				unknown	none	no evidence			
 00581594	304	4			unknown	none	no evidence	src/game/graphics/effect_in_pass.cpp set_angles	effect_in_pass, effect_in_pass_real	
@@ -20137,7 +20137,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E0394	132	4			gui	likely	related code 1.00, strength 2.3: callers	src/game/text/font.cpp	font_requests	
 005E0418	16				gui	weak	related code 1.00, strength 1.0: neighbors			
 005E0428	60				unknown	none	no evidence			
-005E0464	8				unknown	none	no evidence			
+005E0464	8				unknown	none	no evidence	src/game/graphics/effect_in_pass.h EffectObject::is_alive	fx_component	
 005E046C	8				unknown	none	no evidence			
 005E0474	8				unknown	none	no evidence			
 005E047C	8				unknown	none	no evidence			
@@ -20166,7 +20166,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E065C	8				unknown	none	no evidence			
 005E0664	8				unknown	none	no evidence	src/game/graphics/text_object.h	pictures_on_stages	
 005E066C	8				unknown	none	no evidence	src/game/graphics/picture_object.h	pictures_on_stages	
-005E0674	8				unknown	none	no evidence			
+005E0674	8				unknown	none	no evidence	src/game/graphics/model_effect_in_pass.h ModelEffectInPass::item	effect_in_level	
 005E067C	8				unknown	none	no evidence			
 005E0684	8				unknown	none	no evidence	src/game/graphics/billboards.h		
 005E068C	8				unknown	none	no evidence			

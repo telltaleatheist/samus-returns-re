@@ -87,29 +87,34 @@ void EffectInPass::step(float seconds) {
     if ((!m_first && !is_alive()) || !m_item->effect()) return;   // FIX (A): as there
     ParticleSystem& effect = *m_item->effect();
     effect.m_seen = m_seen || m_moved;
-    const float speed = g_drawer->m_speed;
-    if (0.0f < speed && m_with_scene && (speed - 0.01f > 1.0f || speed + 0.01f < 1.0f)) {
-        const float by = m_least_speed > 0.0f ? m_least_speed <= 0.5f ? 0.5f : m_least_speed >= 1.0f ? 1.0f : m_least_speed : speed;
-        seconds = canonical(seconds * by);
-    }
+    seconds = own_time(seconds);
     if (m_moved) {
         m_item->take(m_place);
         m_item->tell();
         m_moved = false;
     }
     m_left = canonical(m_left - seconds);
-    if (0.0f < m_fade_left) fade(seconds);
-    effect.step(seconds);
-    if (0.0f < m_until_turned) {
-        m_until_turned = canonical(m_until_turned - seconds);
-        if (m_until_turned <= 0.0f) set_on(m_turned_on);
+    if (fade(seconds)) {   // all materials get their color back at the end only as the last one has it: they share one
+        for (uint32_t i = 0; i < effect.m_materials.size(); ++i) {
+            const float* const now = effect.m_materials[i].m_mix[0];
+            effect.set_mix_color(i, 0, {now[0], now[1], now[2], unit(m_alpha)});
+        }
     }
+    effect.step(seconds);
+    turn_later(seconds);
     if (m_off_at_end && !is_alive()) set_on(false);
     m_first = false;
 }
 
-// All materials get their color back at the end only as the last one has it: they share one.
-void EffectInPass::fade(float seconds) {
+float EffectObject::own_time(float seconds) const {
+    const float speed = g_drawer->m_speed;
+    if (!(0.0f < speed && m_with_scene && (speed - 0.01f > 1.0f || speed + 0.01f < 1.0f))) return seconds;
+    const float by = m_least_speed > 0.0f ? m_least_speed <= 0.5f ? 0.5f : m_least_speed >= 1.0f ? 1.0f : m_least_speed : speed;
+    return canonical(seconds * by);
+}
+
+bool EffectObject::fade(float seconds) {
+    if (!(0.0f < m_fade_left)) return false;
     m_fade_left = canonical(m_fade_left - seconds);
     if (m_fade_left <= 0.0f) {
         m_fade_left = 0.0f;
@@ -120,14 +125,16 @@ void EffectInPass::fade(float seconds) {
         m_alpha = m_fade_from;
     else
         m_alpha = part < 0.0f ? m_fade_to : canonical((1.0f - part) * m_fade_to + m_fade_from * part);
-    ParticleSystem& effect = *m_item->effect();
-    for (uint32_t i = 0; i < effect.m_materials.size(); ++i) {
-        const float* const now = effect.m_materials[i].m_mix[0];
-        effect.set_mix_color(i, 0, {now[0], now[1], now[2], unit(m_alpha)});
-    }
+    return true;
 }
 
-void EffectInPass::set_place(const Vector3& place) {
+void EffectObject::turn_later(float seconds) {
+    if (!(0.0f < m_until_turned)) return;
+    m_until_turned = canonical(m_until_turned - seconds);
+    if (m_until_turned <= 0.0f) m_until_turned = 0.0f, set_on(m_turned_on);
+}
+
+void EffectObject::set_place(const Vector3& place) {
     if (!m_place.move_to(place)) return;
     m_moved = true;
     m_bounds.set_center(place);
@@ -143,7 +150,7 @@ void EffectInPass::set_scale(const Vector3& scale) {
     if (m_place.scale_to(scale)) m_moved = true;
 }
 
-void EffectInPass::take_place(const ObjectPlace& place) {
+void EffectObject::take_place(const ObjectPlace& place) {
     if (m_place.is_like(place)) return;
     m_moved = true;
     m_place = place;
@@ -156,7 +163,7 @@ void EffectInPass::restart() {
     m_item->m_changed = true;
 }
 
-void EffectInPass::fade_to(float alpha, float seconds, float from, bool turns_on, bool then_off) {
+void EffectObject::fade_to(float alpha, float seconds, float from, bool turns_on, bool then_off) {
     m_fade_to = alpha;
     m_fade_seconds = m_fade_left = seconds;
     m_fade_from = from < 0.0f ? m_alpha : from;
@@ -174,7 +181,7 @@ void EffectInPass::set_on(bool on) {
     m_until_turned = 0.0f;
 }
 
-void EffectInPass::set_shown(bool shown) {
+void EffectObject::set_shown(bool shown) {
     if (m_shown == shown) return;
     m_shown = shown;
     if (m_layer) shown && m_on ? m_layer->m_objects->show(*this) : m_layer->m_objects->hide(*this);
@@ -191,13 +198,13 @@ void EffectInPass::make_ready(bool now) {
     m_seen = seen;
 }
 
-void EffectInPass::set_can_be_unseen(bool can) {
+void EffectObject::set_can_be_unseen(bool can) {
     if (m_can_be_unseen == can) return;
     m_can_be_unseen = can;
     if (!can) make_ready(true);
 }
 
-void EffectInPass::set_sphere(const Bounds& given) {
+void EffectObject::set_sphere(const Bounds& given) {
     m_bounds.set_center(given.m_center);
     m_bounds.set_radius(given.m_radius);
 }

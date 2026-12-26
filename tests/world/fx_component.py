@@ -78,6 +78,23 @@ def taken():
     return at
 
 
+def modeled():
+    """A model as an effect is the original's own (0x57D564) but for its file: this is where that is asked for."""
+    effects.append({"held": scene.pop("made"), "name": guest.said(guest.arg(1)) + " model", "model": True, "begun": False, "along": False})
+    return 1
+
+
+def model_made(*_):
+    scene["made"] = guest.arg(0)
+
+
+def model_stands(held):
+    """How it stands by what it keeps itself; its angles have been told, or worked out by the original (0x1B2740)."""
+    guest.call(0x1D91D4, held + 0x20)
+    matrix = words(held + 0x20, 16)
+    return {"place": (matrix[3], matrix[7], matrix[11]), "angles": words(held + 0x60, 3), "scale": words(held + 0x6C, 3), "with_scene": byte(held + 0x10F), "speed": word(held + 0xCC)}
+
+
 def of(at):
     return next(each for each in effects if each["held"] == at)
 
@@ -186,13 +203,14 @@ for at, its in ({each: lambda: guest.arg(0) for each in nothing} | {0x6A3ED0: ta
                  0x1A5654: lambda: scene["entities"][1]["at"],
                  METHODS + 0x08: told("place"), METHODS + 0x0C: told("angles"), METHODS + 0x10: told("scale"), METHODS + 0x14: gives_place, 0x1D440C: switched, 0x5E0A50: joint_number, 0x1D9AA8: numbered_joint,
                  METHODS + 0x2C: keeps("emits", lambda: guest.arg(1) == 1), METHODS + 0x4C: keeps("with_scene", lambda: guest.arg(1)), METHODS + 0x50: keeps("speed", lambda: s(0)),
-                 METHODS + 0x88: lambda: 0, METHODS + 0x84: restarted, METHODS + 0x44: culled, METHODS + 0x8C: lambda: 0, METHODS + 0x40: lambda: scene["alive"], 0x19B120: lambda: 0, 0x2498D0: lambda: 0}).items():
+                 METHODS + 0x88: lambda: 0, METHODS + 0x84: restarted, METHODS + 0x44: culled, METHODS + 0x8C: lambda: 0, METHODS + 0x40: lambda: scene["alive"], 0x19B120: lambda: 0, 0x1B17B8: modeled, 0x57FA68: lambda: 0, 0x19B1B4: lambda: 0, 0x2498D0: lambda: 0}).items():
     guest.CALLED[at] = its
     if at not in guest.HOOKS:
         guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
 guest.CALLED[0x1D8124] = lambda: 0
 uc.hook_del(guest.HOOKS.pop(0x1D1318))                # a text out of a call: the original's own
 uc.hook_add(guest.UC_HOOK_CODE, lambda *_: floors.append(1), begin=0x6B93CC, end=0x6B93CC)   # it is told of a floor
+uc.hook_add(guest.UC_HOOK_CODE, model_made, begin=0x57D564, end=0x57D564)
 uc.hook_add(guest.UC_HOOK_CODE, given_back, begin=0x142AA4, end=0x142AA4)
 
 
@@ -203,7 +221,11 @@ class Original(shapes.Original):
             guest.call(each)
         guest.put(0x76F218, room(0x200))
         guest.put(0x76F2D8, room(0x100))
-        guest.put(0x76F360, room(0x100))
+        for each in (word(0x266148), 0x760C7C):          # two folders where a model's textures are looked for
+            guest.put(each, room(0x20))
+        guest.put(0x76F360, game := room(0x300))
+        guest.put(game + 0x210, table := room(0x40))     # the table of models as effects
+        guest.put(table + 0x10, room(4), 1, 1)
         self.part = 0
 
     def do(self, what, which, a, b, more):
@@ -257,6 +279,7 @@ class Original(shapes.Original):
             scene["entities"].append({"at": entity, "updater": updater, "held": held, "item": item})
         guest.put(self.part + 8, scene["entities"][0]["at"])
         guest.call(0x18F964)
+        guest.put(word(word(0x76F360) + 0x210) + 4, uc.reg_read(guest.R[0]))
         guest.put(word(0x76F218) + 4, 0, 0, 0, uc.reg_read(guest.R[0]))   # who takes effects along, and where the room for that comes from
         if given:
             call = room(0x34)
@@ -339,17 +362,22 @@ class Original(shapes.Original):
         for i in range(count):
             row, held = rows + 12 * i, word(rows + 12 * i)
             its, hangs = of(held), word(held + 0x118) != 0
-            flags = [*uc.mem_read(row + 4, 4), byte(held + 0xE5), byte(held + 0xE4), byte(held + 0x111), byte(held + 0x112), byte(held + 0xE3), byte(held + 0x10D), its["emits"], hangs]
+            if "model" in its and not hangs:
+                its |= model_stands(held)
+            flags = [*uc.mem_read(row + 4, 4), byte(held + 0xE5), byte(held + 0xE4), *((0, 0) if "model" in its else uc.mem_read(held + 0x111, 2)), byte(held + 0xE3), byte(held + 0x10D), its.get("emits"), hangs]
             numbers = [*words(held + 0x6C, 3), word(held + 0x104), word(held + 0xF8), word(held + 0xFC), word(held + 0x100), *(() if hangs else (*its["place"], *its["angles"]))]
-            said.append(" ".join([guest.said(names + 4 * i), *(str(int(flag != 0)) for flag in flags), *(f"{n:x}" for n in numbers)]))
-            uc.mem_write(held + 0x111, b"\0")
+            said.append(" ".join([guest.said(names + 4 * i), *(str(int(bool(flag))) for flag in flags), *(f"{n:x}" for n in numbers)]))
+            if "model" not in its:
+                uc.mem_write(held + 0x111, b"\0")
         return said
 
     @staticmethod
     def said():
         for each in effects:
             each["along"] |= word(each["held"] + 0x118) != 0
-            if not each["emits"] or not each["begun"]:
+            if "model" in each and not each["along"]:
+                each |= model_stands(each["held"])
+            if not (byte(each["held"] + 0x10C) == 1 if "model" in each else each["emits"]) or not each["begun"]:
                 raise SystemExit("the original takes an effect that it doesn't begin")
         return [" ".join([each["name"], "along", *(f"{n:x}" for n in (*words(each["held"] + 0x20, 16), *words(each["held"] + 0x6C, 3)))]) if each["along"] else " ".join([each["name"], *(f"{n:x}" for n in (*each["place"], *each["angles"], *each["scale"], each["with_scene"], each["speed"], byte(each["held"] + 0xE5)))]) for each in effects]
 
@@ -382,7 +410,7 @@ def shown_once(rng, how):
     link = rng.choice((0, 1, 2, 3, 3, *(range(4, 11) if on_floor else (4, 5, 6, 6, 6, 7, 8, 9))))
     if link in (8, 9) and (how & (MODEL | HAS_JOINT)) != MODEL | HAS_JOINT:
         link = 4
-    rows = [("Type", "i", rng.choice((0, 0, 256))), ("LinkType", "i", link + rng.choice((0, 0, 512))), ("DropToFloor", "b", on_floor), ("Path", "s", rng.choice((b"one", b"two")))]
+    rows = [("Type", "i", rng.choice((0, 0, 256, 3, 259))), ("LinkType", "i", link + rng.choice((0, 0, 512))), ("DropToFloor", "b", on_floor), ("Path", "s", rng.choice((b"one", b"two")))]
     maybe = [(f"Position Offset {each}", rng.choice("fi"), rng.choice((0, 5, -40, 130))) for each in "XYZ"] + [(f"Angle Offset {each}", "f", rng.choice((0, 1.5, -0.7))) for each in "XYZ"]
     maybe += [(f"Scale {each}", "f", rng.choice((1, 1.0005, 0.5, 3))) for each in "XYZ"] + [("Name", "s", b"")]
     maybe += [("Target", "s", rng.choice((b"", b"", HER, OTHER, b"nobody" if link not in (4, 7, 8, 9) else OTHER))), ("Additional", "s", rng.choice((JOINT, JOINT, JOINT, b"", b"none")))]
@@ -402,7 +430,7 @@ def asked(rng):
     if asks == "event":
         kind = rng.choice((114, 115, 116, 128, 128, 130, 130, 132))
         if kind == 114:
-            rows = [("Type", "i", 0), ("LinkType", "i", rng.randrange(10)), ("DropToFloor", "b", False), ("Path", "s", rng.choice((b"one", b"two"))), ("Name", "s", rng.choice((name, name, b""))),
+            rows = [("Type", "i", rng.choice((0, 0, 3))), ("LinkType", "i", rng.randrange(10)), ("DropToFloor", "b", False), ("Path", "s", rng.choice((b"one", b"two"))), ("Name", "s", rng.choice((name, name, b""))),
                     ("Additional", "s", JOINT), ("Scale X", "f", 3)]
         else:
             maybe = {115: [("Time", "f", 1.5), ("IntensityDst", "f", 0.25), ("IntensitySrc", "f", rng.choice((0.75, -0.5))), ("EnableBefore", "b", flag()), ("DisableAfter", "b", flag())],
@@ -417,7 +445,7 @@ def asked(rng):
     how = 0
     if asks == "make":
         function, how = "FXCreateAndLink", rng.choice((0, 1, 3, 3))
-        given = [("s", name), ("s", rng.choice((b"one", b"two"))), ("s", rng.choice((b"", b"", OTHER))), ("s", rng.choice((JOINT, JOINT, b"none"))), ("i", 0), ("i", rng.randrange(10)),
+        given = [("s", name), ("s", rng.choice((b"one", b"two"))), ("s", rng.choice((b"", b"", OTHER))), ("s", rng.choice((JOINT, JOINT, b"none"))), ("i", rng.choice((0, 0, 3, 259))), ("i", rng.randrange(10)),
                  *three((0, 5, -40)), *three((0, 1.5)), ("b", flag()), ("b", flag()), *three((1, 1.0005, 3))]
         given = given[:rng.choice((6, 9, 12, 13, 14, 17, 17))]
     elif asks == "link":

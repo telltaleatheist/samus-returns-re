@@ -1,5 +1,8 @@
 // An effect that something of the game has standing in a pass: made from its file's name, and held until it is taken out again. docs/effects.md, "In the scene".
 #pragma once
+#include <memory>
+#include <utility>
+
 #include "game/base/string_id.h"
 #include "game/graphics/effect_in_pass.h"
 #include "game/graphics/held_model.h"
@@ -9,7 +12,10 @@ namespace msr::game {
 struct HeldEffect {                                    // @ 0x001D42E8
     static constexpr uint32_t k3dsSize = 0x1D8;
 
-    HeldEffect() = default;
+    static constexpr uint32_t kOfParticles = 0x0609F001, kModel = 0x0509F001;
+
+    HeldEffect() : HeldEffect(std::make_unique<EffectInPass>(), kOfParticles) {}
+    HeldEffect(std::unique_ptr<EffectObject> object, uint32_t marks) : m_marks(marks), m_owned(std::move(object)), m_object(*m_owned) {}   // a model's @ 0x0057D564
     ~HeldEffect();                                     // out of its pass
     HeldEffect(const HeldEffect&) = delete;
     HeldEffect& operator=(const HeldEffect&) = delete;
@@ -27,13 +33,14 @@ struct HeldEffect {                                    // @ 0x001D42E8
 
     // +0x00 not kept, 4 bytes: its class
     resource::Resource* m_file = nullptr;              // +0x04
-    uint32_t m_marks = 0x0609F001;                     // +0x08
+    uint32_t m_marks;                                  // +0x08
     // +0x0C not kept, 8 bytes: what kind it is once more, and itself
-    EffectInPass m_object;                             // +0x14
+    std::unique_ptr<EffectObject> m_owned;             // +0x14, there itself
+    EffectObject& m_object;                            // the same
     Attachment m_attachment{*this};                          // +0x118, what it hangs on
 };
 
-// Null when there is no such effect. Its first step begins it. In 0x001C3164, which also keeps a table of all effects, for their numbers.
-HeldEffect* hold_effect(const StringId& name, int32_t pass);
+// Null when there is no such file. `model`: the file is a model's. Its first step begins it. In 0x001C3164, which also keeps a table of all effects, for their numbers.
+HeldEffect* hold_effect(const StringId& name, int32_t pass, bool model = false);
 
 }  // namespace msr::game

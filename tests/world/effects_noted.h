@@ -26,7 +26,7 @@ void add_number(std::string& to, float value) {
 }
 
 void say_effect(Noted& each) {
-    msr::game::EffectInPass& object = each.held->m_object;
+    msr::game::EffectObject& object = each.held->m_object;
     const msr::Vector3 scale = object.m_place.scale();
     const msr::game::Bounds& sphere = object.m_bounds;
     for (const float value : {scale.x, scale.y, scale.z}) add_number(each.line, value);
@@ -58,7 +58,7 @@ HeldEffect* SharedEffects::fire(const StringId& name, const Vector3& place, cons
     each.held->m_object.m_place.take_scale(scale);
     return each.held.get();
 }
-HeldEffect* SharedEffects::take(const StringId&, bool) { return nullptr; }
+HeldEffect* SharedEffects::take(const StringId&, bool, bool) { return nullptr; }
 void SharedEffects::let_fly(HeldEffect*) {}
 void SharedEffects::give_back(HeldEffect*) {}
 void SharedEffects::begin(HeldEffect*) {}

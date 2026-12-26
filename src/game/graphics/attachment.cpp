@@ -18,6 +18,12 @@ bool is_nothing(const Matrix& own) {                   // @ 0x005CC8A0, a NaN is
     return true;
 }
 
+ObjectPlace of_matrix(const Matrix& at) {
+    ObjectPlace place;
+    place.m_matrix = at, place.m_known = ObjectPlace::kMatrix;
+    return place;
+}
+
 bool is_off(float was, float now) {
     constexpr float kLittle = 0.001f;
     return canonical(was - kLittle) > now || canonical(was + kLittle) < now;
@@ -82,9 +88,11 @@ void Attachment::carry_on() {
 
 bool Attachment::follow() {
     if (!m_effect) return false;
-    EffectInPass& its = m_effect->m_object;
+    EffectObject& its = m_effect->m_object;
     if (!its.m_on || !its.m_shown) return false;
-    find_place(m_carrier->m_place.matrix());
+    ObjectPlace whole = m_carrier->m_place;            // a model as an effect takes the angles and the size with it, particles only the matrix
+    if (!its.is_model()) whole = of_matrix(m_carrier->m_place.matrix());
+    find_place(whole);
     const Vector3 scale = its.m_place.scale(), now = m_place.scale();
     if (is_off(scale.x, now.x) || is_off(scale.y, now.y) || is_off(scale.z, now.z)) m_place.take_scale(scale);   // its own: it isn't as large as what it hangs on
     its.take_place(m_place);
@@ -92,11 +100,10 @@ bool Attachment::follow() {
 }
 
 // Without that joint it is on the whole.
-void Attachment::find_place(const Matrix& whole) {
-    const auto take = [this](const Matrix& at) { m_place = {}, m_place.m_matrix = at, m_place.m_known = ObjectPlace::kMatrix; };
+void Attachment::find_place(const ObjectPlace& whole) {
     Matrix joint;
-    take(m_joint >= 0 && m_carrier->m_model && m_carrier->m_model->m_object.m_item->joint_place(m_joint, joint) ? joint : whole);
-    if (m_is_apart) take(product(m_place.matrix(), m_own));
+    m_place = m_joint >= 0 && m_carrier->m_model && m_carrier->m_model->m_object.m_item->joint_place(m_joint, joint) ? of_matrix(joint) : whole;
+    if (m_is_apart) m_place = of_matrix(product(m_place.matrix(), m_own));
 }
 
 }  // namespace msr::game

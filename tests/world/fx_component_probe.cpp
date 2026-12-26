@@ -16,6 +16,7 @@
 #include "game/engine/game_steps.h"
 #include "game/graphics/held_effect.h"
 #include "game/graphics/held_model.h"
+#include "game/graphics/model_effect_in_pass.h"
 #include "game/graphics/model_object.h"
 #include "game/graphics/particle_system.h"
 #include "game/graphics/scene_layers.h"
@@ -80,7 +81,7 @@ struct Someone {
 
 void say_effects() {
     for (Taken& each : effects) {
-        EffectInPass& object = each.held->m_object;
+        EffectObject& object = each.held->m_object;
         said += each.name;
         if (each.was_along |= each.held->m_attachment.m_carrier != nullptr) {
             said += " along";
@@ -102,17 +103,18 @@ void say_effects() {
 void say_kept(CFXComponent& part) {
     said += went, went.clear();
     for (const CFXComponent::Kept& each : part.m_kept) {
-        EffectInPass& object = each.m_effect->m_object;
+        EffectObject& object = each.m_effect->m_object;
+        auto* const particles = dynamic_cast<EffectInPass*>(&object);
         said += each.m_name.c_str();
-        for (const bool flag : {each.m_was_on, each.m_was_shown, each.m_lasts, each.m_starts_off, object.m_on, object.m_shown, object.m_first, object.m_off_at_end, object.m_can_be_unseen, object.m_off_after_fade,
-                                object.m_item->effect()->m_emits, each.m_effect->m_attachment.m_carrier != nullptr})
+        for (const bool flag : {each.m_was_on, each.m_was_shown, each.m_lasts, each.m_starts_off, object.m_on, object.m_shown, particles && particles->m_first, particles && particles->m_off_at_end, object.m_can_be_unseen, object.m_off_after_fade,
+                                particles && particles->m_item->effect()->m_emits, each.m_effect->m_attachment.m_carrier != nullptr})
             said += flag ? " 1" : " 0";
-        const Vector3 scale = object.m_place.scale();
+        const Vector3 scale = each.m_effect->m_attachment.m_carrier ? object.m_place.m_scale : object.m_place.scale();   // of what goes along as it is kept, worked out or not
         say(scale.x, scale.y, scale.z, object.m_fade_to, object.m_fade_seconds, object.m_fade_left, object.m_fade_from);
         if (!each.m_effect->m_attachment.m_carrier)
             for (const Vector3& v : {object.m_place.place(), object.m_place.angles()}) say(v.x, v.y, v.z);
         said += "\n";
-        object.m_first = false;
+        if (particles) particles->m_first = false;
     }
 }
 
@@ -131,12 +133,17 @@ void SharedEffects::make_ahead(const StringId&, uint32_t, bool) {}
 void SharedEffects::drop(const StringId&) {}
 void SharedEffects::step() {}
 void SharedEffects::end_all() {}
-HeldEffect* SharedEffects::take(const StringId& name, bool made_ahead) {
+HeldEffect* SharedEffects::take(const StringId& name, bool made_ahead, bool model) {
+    if (model) {                                         // it stands where it is made
+        Taken& its = effects.emplace_back(name.c_str() + std::string(" model"), std::make_unique<HeldEffect>(std::make_unique<ModelEffectInPass>(), HeldEffect::kModel));
+        its.held->m_marks = kNoPass;
+        return its.held.get();
+    }
     Taken& its = effects.emplace_back(name.c_str() + std::string(made_ahead ? "" : " its own"), std::make_unique<HeldEffect>());
     its.held->m_marks = kNoPass;
-    EffectInPass& object = its.held->m_object;
+    EffectObject& object = its.held->m_object;
     object.m_place.put_at({1, 2, 3}), object.m_place.take_angles({0.5f, 0.25f, 0.125f}), object.m_place.take_scale({2, 2, 2});
-    object.m_item->m_drawn = std::calloc(1, sizeof(ParticleSystem));   // without any particles; it stays
+    static_cast<EffectInPass&>(object).m_item->m_drawn = std::calloc(1, sizeof(ParticleSystem));   // without any particles; it stays
     return its.held.get();
 }
 void SharedEffects::begin(HeldEffect* effect) { effect->set_on(true), let_fly(effect); }
@@ -148,7 +155,7 @@ void SharedEffects::let_fly(HeldEffect* effect) {
 void SharedEffects::give_back(HeldEffect* effect) { went_away(effect, "is given back "), end_following(*effect); }
 HeldEffect* SharedEffects::fire(const StringId& name, const Vector3& place, const Vector3& angles, float speed, const Vector3& scale) {
     HeldEffect* const its = take(name);
-    EffectInPass& object = its->m_object;
+    EffectObject& object = its->m_object;
     object.set_place(place), object.set_angles(angles), object.set_scale(scale), object.m_with_scene = speed != 1.0f, object.m_least_speed = speed;
     begin(its);
     return its;
@@ -240,7 +247,8 @@ int main() {
             }
             case 'W':                                        // a: is it in play, which `on` alone says here. Then it is turned on or off, put away, renewed, stepped, or nothing. b: whether it is seen, or its effects are alive
                 who[0].entity.on = step.a != 0, who[0].entity.waits_for_group = false;
-                for (const CFXComponent::Kept& each : part->m_kept) each.m_effect->m_object.m_item->effect()->m_alive = step.b != 0;
+                for (const CFXComponent::Kept& each : part->m_kept)
+                    if (ParticleSystem* const its = each.m_effect->m_object.particles()) its->m_alive = step.b != 0;
                 if (step.which == 'I') part->turned_on();
                 if (step.which == 'O') part->turned_off();
                 if (step.which == 'A') part->put_away();
@@ -257,7 +265,8 @@ int main() {
                 data::FileReader from(given);
                 NamedValues values;
                 values.read(from, false);
-                for (Taken& each : effects) each.held->m_object.m_item->m_drawn = nullptr;
+                for (Taken& each : effects)
+                    if (auto* const its = dynamic_cast<EffectInPass*>(&each.held->m_object)) its->m_item->m_drawn = nullptr;
                 shared_effects().m_followers.clear();
                 effects.clear();
                 part->happened(static_cast<int16_t>(step.which), values);

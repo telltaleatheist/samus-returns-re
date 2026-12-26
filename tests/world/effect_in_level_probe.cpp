@@ -107,8 +107,10 @@ gfx::Image save_told(const std::string& name) {
 constexpr const char* kDoor = "actors/props/door/fx/doorchargecharge_heatopenfx.bcptl";
 HeldEffect *held = nullptr, *other = nullptr;
 
+void end_soon(HeldEffect& its) { static_cast<EffectInPass&>(its.m_object).m_left = 0; }
+
 bool is_of(const HeldEffect* its, const ObjectNode* node) {
-    return its && std::ranges::any_of(its->m_object.m_item->effect()->m_nodes, [node](const ObjectNode& each) { return &each == node; });
+    return its && std::ranges::any_of(its->m_object.particles()->m_nodes, [node](const ObjectNode& each) { return &each == node; });
 }
 
 void save(const std::string& name) {
@@ -204,14 +206,14 @@ CEntity* flying_missile() {
     return nullptr;
 }
 
-// She fires a missile at a wall, with its ignition behind it, turns around, and fires one at a block that only missiles break, and which stays away. Then she shoots a block that comes back.
+// She fires a missile at a wall, with its flame and its ignition behind it, turns around, and fires one at a block that only missiles break, and which stays away. Then she shoots a block that comes back.
 void breaks_blocks(uint32_t since, CEntity& samus) {
     static constexpr const char *kExplosion = "maps/blocks/breakable_block_undefined/fx/explosion.bcptl", *kRespawn = "maps/blocks/breakable_block_undefined/fx/respawn.bcptl";
     constexpr uint32_t kReadies = 60, kWall = kReadies + 10, kTurns = kWall + 60, kFires = kTurns + 30, kGoes = kFires + 80, kShoots = kGoes + 60, kEnds = kShot - kMissile - 100;
     static Vector3 was_at;
     static HeldEffect *hit = nullptr, *breaks = nullptr;
-    static uint32_t met = 0, broke = 0, shot = 0, back = 0, along = 0;
-    static float most_off = 0, least_x = 1e9f, most_x = -1e9f;
+    static uint32_t met = 0, broke = 0, shot = 0, back = 0, along = 0, flames = 0;
+    static float most_off = 0, flame_off = 0, flame_was = 9, least_x = 1e9f, most_x = -1e9f;
     const std::vector<HeldEffect*> fired = but_dust();
     Block *const first = block_at({700, 2400}), *const second = block_at({-1800, 2000});
     auto* const input = dynamic_cast<CInputComponent*>(samus.way(Way::kInput));
@@ -223,7 +225,7 @@ void breaks_blocks(uint32_t since, CEntity& samus) {
         if (pictures && its) check(points_of(its->m_object, name).first > 100, "and in the picture");
     };
     const auto is_colored = [&](const Block& block) {
-        const float (&color)[4] = breaks->m_object.m_item->effect()->m_mix[0];
+        const float (&color)[4] = breaks->m_object.particles()->m_mix[0];
         std::printf("at step %u, its color %.2f %.2f %.2f\n", since, double(color[0]), double(color[1]), double(color[2]));
         check(place(*breaks).x == block.m_at.x + 50 && place(*breaks).y == block.m_at.y + 50, "in the middle of the block");
     };
@@ -235,30 +237,40 @@ void breaks_blocks(uint32_t since, CEntity& samus) {
     if (met && since == met + 4) check(fired.size() == 1 && fired[0] == hit && hit->m_object.m_bounds.m_radius == 200, "a missile that meets a wall fires its effect"), is_drawn(hit, "missile_wall");
     CEntity* const missile = since < kTurns && !met ? flying_missile() : nullptr;
     HeldEffect* const ignition = missile ? dynamic_cast<CFXComponent*>(missile->way(Way::kFX))->effect(StringId("ignition")) : nullptr;
+    if (HeldEffect* const flame = ignition && !ignition->m_object.m_on ? dynamic_cast<CFXComponent*>(missile->way(Way::kFX))->effect(StringId("burstmodel")) : nullptr) flame_was = flame->m_object.m_place.scale().x;
     if (Matrix joint; ignition && ignition->m_object.m_on && dynamic_cast<CModelUpdaterComponent*>(missile->way(Way::kModelUpdater))->m_held->m_object.m_item->joint_place(StringId("DC_Root"), joint)) {
         const Vector3 there = place(*ignition), from = placed(joint, {0, 0, -11});
         most_off = std::max({most_off, std::abs(there.x - from.x), std::abs(there.y - from.y), std::abs(there.z - from.z)});
         least_x = std::min(least_x, there.x), most_x = std::max(most_x, there.x);
         if (++along == 3) check(ignition->m_object.m_seen && place_of(ignition->m_object).its > 0, "a missile's ignition is seen, and drawn");
         if (along == 3 && pictures) check(points_of(ignition->m_object, "ignition").first > 20, "and in the picture");
+        HeldEffect* const flame = dynamic_cast<CFXComponent*>(missile->way(Way::kFX))->effect(StringId("burstmodel"));
+        if (along == 3) {
+            check(flame && flame->m_object.is_model() && flame->m_object.m_on && place_of(flame->m_object).its > 0, "a flame, which is a model, is drawn behind it too");
+            if (pictures && flame) check(points_of(flame->m_object, "flame").first > 20, "and is in the picture");
+            check(flame && flame->m_object.m_place.scale().x > 1.09f && flame_was < 0.51f, "larger than before its drive started");
+        }
+        if (flame) ++flames, flame_off = std::max({flame_off, std::abs(place(*flame).x - from.x), std::abs(place(*flame).y - from.y)});
     }
     if (since == kTurns) {
         std::printf("a missile's ignition is on for %u steps, from x %.1f to %.1f, %.3f off its joint at most\n", along, double(least_x), double(most_x), double(most_off));
         check(along > 3 && most_off < 1 && most_x - least_x > 50, "it goes along with the missile");
+        std::printf("the flame is %.3f off its joint at most\n", double(flame_off));
+        check(flames > 3 && flame_off < 1, "and so does the flame");
     }
     if (since == kTurns) check(met && fired.empty() && first->m_state != BlockState::kBroken, "it is over, and the block is whole"), samus.put_at({500, 2400, was_at.z});
     if (since > kTurns && !broke && first->m_state == BlockState::kBroken) {
         broke = since, breaks = flying(kExplosion);
         for (HeldEffect* const each : fired) if (each != breaks) hit = each;
         check(fired.size() == 2 && hit && breaks && std::abs(place(*hit).x - 700) < 5, "a missile that hits the block fires its effect there, and the block that breaks another");
-        if (breaks) is_colored(*first), check(breaks->m_object.m_item->effect()->m_mix[0][1] < 0.2f, "in the red of the blocks for missiles");
+        if (breaks) is_colored(*first), check(breaks->m_object.particles()->m_mix[0][1] < 0.2f, "in the red of the blocks for missiles");
     }
     if (broke && since == broke + 4) is_drawn(hit, "missile_block"), is_drawn(breaks, "block_breaks");
     if (since == kGoes) check(broke && fired.empty(), "both are over"), samus.put_at({-2000, 2000, was_at.z});
     if (since > kGoes && !shot && second->m_state == BlockState::kBroken) {
         shot = since, breaks = flying(kExplosion);
         check(breaks && fired.size() == 1, "a block that a shot breaks fires its effect too");
-        if (breaks) is_colored(*second), check(breaks->m_object.m_item->effect()->m_mix[0][1] > 0.4f, "in the gray of the blocks for the power beam");
+        if (breaks) is_colored(*second), check(breaks->m_object.particles()->m_mix[0][1] > 0.4f, "in the gray of the blocks for the power beam");
     }
     if (shot && !back && second->m_state == BlockState::kStanding) {
         back = since, breaks = flying(kRespawn);
@@ -335,7 +347,7 @@ void acts(uint32_t since, CEntity& samus) {
     static float most_off = 0, least_x = 1e9f, most_x = -1e9f;
     CEntity* const it = hornoad();
     const auto is_drawn = [](HeldEffect* its, const char* name) {
-        check(its->m_object.m_seen && alive(*its->m_object.m_item->effect()) > 0 && place_of(its->m_object).its > 0, "it is seen, and drawn");
+        check(its->m_object.m_seen && alive(*its->m_object.particles()) > 0 && place_of(its->m_object).its > 0, "it is seen, and drawn");
         if (pictures) check(points_of(its->m_object, name).first > 100, "and in the picture");
     };
     if (since == 0) was_at = samus.place.place(), ground = foot_of(samus).y;
@@ -401,7 +413,7 @@ void in_play(uint32_t frame, CEntity& samus) {
     }
     if (frame == kHit + 4 && held) {
         const Place its = place_of(held->m_object);
-        check(held->m_object.m_seen && alive(*held->m_object.m_item->effect()) > 0 && its.its > 0, "it is seen, and drawn");
+        check(held->m_object.m_seen && alive(*held->m_object.particles()) > 0 && its.its > 0, "it is seen, and drawn");
         if (pictures) check(points_of(held->m_object, "hard_hit").first > 100, "the picture has it");
     }
     if (frame > kHit && frame < kMissile && held && !flying(kHardHit)) held = nullptr, over = frame - kHit, things(&count), check(count == before, "over, it leaves nothing in the pass");
@@ -448,7 +460,7 @@ void in_play(uint32_t frame, CEntity& samus) {
     }
     if (seen && frame == seen + 7) check(aura && !aura->m_object.m_on, "it pulses no more after it went off");
     if (seen && held && frame == seen + 7) {
-        check(held->m_object.m_seen && alive(*held->m_object.m_item->effect()) > 0 && place_of(held->m_object).its > 0, "it is seen, and drawn");
+        check(held->m_object.m_seen && alive(*held->m_object.particles()) > 0 && place_of(held->m_object).its > 0, "it is seen, and drawn");
         if (pictures) check(points_of(held->m_object, "bomb").first > 100, "the picture has it");
     }
     static uint32_t last = 0;
@@ -486,7 +498,7 @@ void at_step(uint32_t frame) {
     if (frame > kEnds + 2 || (!held && frame <= kEnds)) return;
     if (other && std::ranges::find(shared_effects().m_fired, other) == shared_effects().m_fired.end()) other = nullptr;   // it was over
     static ParticleSystem none;
-    ParticleSystem& effect = held ? *held->m_object.m_item->effect() : none;
+    ParticleSystem& effect = held ? *held->m_object.particles() : none;
     if (frame == kLooks) {
         const Place its = place_of(held->m_object);
         std::printf("%zu draws, the effect's %zu after %zu; see-through: %s\n", keeper.told.size(), its.its, its.before, order().c_str());
@@ -508,7 +520,7 @@ void at_step(uint32_t frame) {
         check(all.find('o') != std::string::npos && (farther ? all.rfind('o') < all.find('e') : all.find('o') > all.rfind('e')), farther ? "another farther away is drawn before it" : "and nearer, after it");
         save(farther ? "other_behind" : "other_before");
         if (farther) other->m_object.set_place({at.x + 100, at.y + 50, at.z + 900});
-        else other->m_object.m_left = 0, other = fire("system/fx/hits/lightningarmorhit.bcptl", {at.x - 150, at.y + 100, at.z});
+        else end_soon(*other), other = fire("system/fx/hits/lightningarmorhit.bcptl", {at.x - 150, at.y + 100, at.z});
     }
     auto* const input = dynamic_cast<CInputComponent*>(samus->way(Way::kInput));
     if (input && frame >= kFires && frame < kFires + 3) input->m_listener.take({kInputY, static_cast<InputEvent>(frame - kFires + 1), 0.0f, 1.0f});
@@ -521,7 +533,7 @@ void at_step(uint32_t frame) {
         check(g_shots.m_shots[0].m_flies && shot != std::string::npos && all.rfind('e') < shot, "though nearer than a shot it is drawn before the shot's pictures, as its file says 0, and they have 1");
         check(all.find('o') < all.find('e') && all.rfind('o') > all.rfind('e') && all.rfind('o') < shot, "another effect is farther away: what its materials' groups put last is drawn after the first effect all the same, the rest before it");
         save("shot");
-        if (other) std::exchange(other, nullptr)->m_object.m_left = 0;
+        if (other) end_soon(*std::exchange(other, nullptr));
         held->m_object.set_place({at.x + 60, at.y - 520, at.z - 100});
     }
     if (frame == kHidden) {
@@ -545,7 +557,7 @@ void at_step(uint32_t frame) {
     if (frame == kEnds) {
         check(held->m_object.m_seen && effect.m_seen && alive(effect) > 0 && place_of(held->m_object).its > 1, "when it looks there again the effect is back");
         save("back_again");
-        held->m_object.m_left = 0;
+        end_soon(*held);
         ended = &std::exchange(held, nullptr)->m_object;
     }
     if (frame == kEnds + 2) {
@@ -581,7 +593,7 @@ int main() {
         run_game(kLast + 1, input, *files, nullptr, &looks);
     }
     std::filesystem::remove_all(folder);
-    const int wanted = pictures ? 83 : 67;
+    const int wanted = pictures ? 87 : 70;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != wanted || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
     return right == wanted && !wrong ? 0 : 1;

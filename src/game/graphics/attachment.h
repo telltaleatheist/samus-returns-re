@@ -43,7 +43,7 @@ struct Attachment {                                       // @ 0x001B6314
  private:
     void carry_on();                                   // @ 0x00173444
     bool follow();                                     // false: it doesn't, as it is off or hidden. @ 0x00194FC4
-    void find_place(const Matrix& whole);              // @ 0x001B608C
+    void find_place(const ObjectPlace& whole);         // @ 0x001B608C
 };
 
 }  // namespace msr::game

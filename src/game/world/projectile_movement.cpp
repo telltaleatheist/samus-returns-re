@@ -465,7 +465,10 @@ void CMissileMovement::take_step(float delta) {
     if (m_slow_until > m_flown) {
         m_flown = canonical(m_flown + delta);
         fly_with(m_slow);
-        if (CFXComponent* const its = effects_of(*entity); its && m_slow_until <= m_flown) its->enable(m_ignition_effect, true, false);
+        CFXComponent* const its = effects_of(*entity);
+        if (!its || m_slow_until > m_flown) return;
+        if (HeldEffect* const flame = its->effect(m_burst_effect)) flame->m_object.set_scale({1.1f, 1.1f, 1.1f});
+        its->enable(m_ignition_effect, true, false);
     } else if (m_slow_until <= m_flown && !m_is_at_full_speed) {
         m_flown = canonical(m_flown + delta);
         m_is_at_full_speed = m_flown > m_full_from;

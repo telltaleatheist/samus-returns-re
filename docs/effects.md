@@ -220,7 +220,7 @@ shown again as they were (0x265544).
 
 Further calls: `FXLink` puts one elsewhere, `FXSetScale` sizes it, `FXEnableCulling` says whether it rests out of view. Scripts have `SetEffectEnabled` (on and off), `SetEffectActive` (particles, and on with them) and `SetAllEffectsActive`.
 
-A missile (0x2F437C, 0x2F41CC, 0x2F43F0) switches `trail`, `ignition` and `burstmodel` on as it is taken out of the store, `ignition` also as its drive starts after 0.2 seconds, and all off as it bounces. No missile has a `trail`.
+A missile (0x2F437C, 0x2F41CC, 0x2F43F0) switches `trail`, `ignition` and `burstmodel` on as it is taken out of the store, `ignition` also as its drive starts after 0.2 seconds, and all off as it bounces. No missile has a `trail`. `burstmodel`, the flame, is a model: half as large as its file's at first, and 1.1 times as large once the drive has started.
 
 The cartridge's actor files have 757 calls `FXCreateAndLink`, 1,051 events 128, 741 of 130, 51 of 115, 2 each of 116 and 132, and none of the other kinds.
 
@@ -237,12 +237,12 @@ With `LinkType` 4, 7, 8 or 9 an effect doesn't hang on anything. The part itself
 
 Without that joint it goes by 0, 0, 0. It ends as the effect is given back, or with the part (0x24A07C). A bomb's pulse goes by 4, until 0.14 seconds after the bomb went off (0x2A4ECC).
 
-**Left out** of the part, each named in the log once when it comes up: effects that are models or materials (the kinds
-of 0x2657FC but 0), 4 of the events and 75 of the calls. The kinds of events that no actor file has: 54, 120, 121, 127, 129, 131, 192, 228 and 231. The calls `FXForcePool`, `FXCreateCustomMaterial`, `InitDamageFX` and `InitVulnerableFX`, and those that no file has. The dissolving itself (0x580EB4, 0x212C44) and its way back (kind 62, 0x2666E8): the model stays as it is while the burst goes off.
+**Left out** of the part, each named in the log once when it comes up: effects that are materials (kind 4 of 0x2657FC, 8 calls and 4 events) or the lightning of a Gamma Metroid (kind 5, 3 calls). The kinds of events that no actor file has: 54, 120, 121, 127, 129, 131, 192, 228 and 231. The calls `FXForcePool`, `FXCreateCustomMaterial`, `InitDamageFX` and `InitVulnerableFX`, and those that no file has. The dissolving itself (0x580EB4, 0x212C44) and its way back (kind 62, 0x2666E8): the model stays as it is while the burst goes off.
 What an action switches when it is broken off (in 0x2651D8). What a ragdoll shows (49, 74), and what the special abilities and a frozen or burning creature add in the part's step (0x2691B4) and as she changes (0x267434). Apart from the missile and the bomb, whoever switches an effect by its name in code (0x26A488, 0x1C5C40, 0x17FF4C) doesn't do so yet.
 
 `fx_component` compares both kinds with the original's code from the event down: 2,400 events on drawn entities among drawn shapes, and what hangs again as its model or joint goes elsewhere, twice, and after it has let go. Then 2,880 steps with effects that are kept or go along by themselves: calls, events, scripts, the part's own step, and what becomes of the entity.
-`effect_in_level` has Samus land, a hornoad charge and die, a missile fly with its ignition, and a bomb pulse, in the first level.
+Models are among them, on the original's own objects.
+`effect_in_level` has Samus land, a hornoad charge and die, a missile fly with its flame and its ignition, and a bomb pulse, in the first level.
 
 ### What hangs on a model
 
@@ -255,7 +255,16 @@ It gets the joint's matrix with the model's own scale in it, by its own place, a
 
 It lets go when it is over (0x1956E4), once more at its place. When the model goes first, it stays where it is (0x173560).
 
-**Not ported:** lights and models that hang on a model (0x3AA630 has the models'), and models as effects.
+A model as an effect takes the angles and the size that are known of what it hangs on along with the matrix, where particles get them back out of the matrix.
+
+### Models as effects
+
+Kind 3 of an effect (0x2657FC), 64 calls in the actor files: lasers, an Alpha Metroid's ice, a missile's flame. It is held as one of particles is (0x57D564) and stands in the pass with a table of functions of its own (0x580354, 0x6E8508; `src/game/graphics/model_effect_in_pass.h`).
+It fades by the fourth number of each material's first color, and begins with what its first material has there. It has no beginning to go back to and no particles to stop, and it is never over by itself. A file can name a `LifeTime`; none of the 4,080 models does. The original moves it in each step from the first on, moved or not.
+
+`model_effect_in_pass` compares it with the original's code: 400 models, 20,135 things done with them.
+
+**Not ported:** lights and models that hang on a model (0x3AA630 has the models').
 
 **Not ported:** what waits for an effect to end, the damage numbers that the same object has, the Spider Ball's boost (0x341EC8), a second part of a creature that blocks (the end of 0x3648F8), and blood of a creature's own (its effects part's +0x5C).
 

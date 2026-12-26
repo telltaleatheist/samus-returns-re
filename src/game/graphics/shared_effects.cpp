@@ -83,17 +83,17 @@ void SharedEffects::make_ahead(const StringId& name, uint32_t count, bool more) 
     }
 }
 
-HeldEffect* SharedEffects::take(const StringId& name, bool made_ahead) {
+HeldEffect* SharedEffects::take(const StringId& name, bool made_ahead, bool model) {
     if (!is_drawing()) return nullptr;
     const auto pool = made_ahead ? m_pools.find(name.hash()) : m_pools.end();
     if (HeldEffect* const free = pool != m_pools.end() ? pool->second->take() : nullptr) return free;
     const EffectFolders folders;
-    return hold_effect(name, kPassWorld);
+    return hold_effect(name, kPassWorld, model);
 }
 
 void SharedEffects::begin(HeldEffect* effect) {
     effect->set_on(true);
-    if (ParticleSystem* const its = effect->m_object.m_item->effect()) its->set_emits(true);   // FIX (A): without an effect the original writes through null
+    if (ParticleSystem* const its = effect->m_object.particles()) its->set_emits(true);   // FIX (A): without particles the original writes through null
     let_fly(effect);
 }
 
@@ -102,7 +102,7 @@ void SharedEffects::let_fly(HeldEffect* effect) { m_fired.push_back(effect); }
 HeldEffect* SharedEffects::fire(const StringId& name, const Vector3& place, const Vector3& angles, float speed, const Vector3& scale) {
     HeldEffect* const fired = take(name);
     if (!fired) return nullptr;
-    EffectInPass& object = fired->m_object;
+    EffectObject& object = fired->m_object;
     fired->set_place(place);
     fired->set_angles(angles);
     object.set_scale(scale);
@@ -114,7 +114,7 @@ HeldEffect* SharedEffects::fire(const StringId& name, const Vector3& place, cons
 
 // One color for all materials of the effect: what one was given the next one is given its own over.
 void tint(HeldEffect* held, const float (&color)[4]) {
-    ParticleSystem* const effect = held ? held->m_object.m_item->effect() : nullptr;
+    ParticleSystem* const effect = held ? held->m_object.particles() : nullptr;
     if (!effect) return;                             // FIX (A): without an effect the original reads through null
     for (uint32_t i = 0; i < effect->m_materials.size(); ++i) {
         const float (&much)[4] = *reinterpret_cast<const float (*)[4]>(effect->m_materials[i].m_mix[2]);

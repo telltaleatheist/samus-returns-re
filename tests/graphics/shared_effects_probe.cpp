@@ -71,7 +71,7 @@ void say_all(const SharedEffects& effects, const ScenePass& pass, size_t folders
     }
     for (HeldEffect* const each : effects.m_fired) {
         std::printf("fired %s marks %x by %d %x\n", where.contains(each) ? where[each].c_str() : "alone", each->m_marks, each->m_object.m_with_scene, bits(each->m_object.m_least_speed));
-        say(each->m_object);
+        say(static_cast<EffectInPass&>(each->m_object));
     }
 }
 
@@ -124,7 +124,7 @@ int main() {
                         for (HeldEffect* const each : effects.m_fired) each->m_object.make_ready(what[2]);
                         break;
                     case 5:
-                        if (!effects.m_fired.empty()) effects.m_fired[what[2] % effects.m_fired.size()]->m_object.m_left = number(3);
+                        if (!effects.m_fired.empty()) static_cast<EffectInPass&>(effects.m_fired[what[2] % effects.m_fired.size()]->m_object).m_left = number(3);
                         break;
                     case 6:
                         if (!effects.m_fired.empty()) tint(effects.m_fired[what[2] % effects.m_fired.size()], {number(3), number(4), number(5), number(6)});
@@ -133,7 +133,7 @@ int main() {
                 }
                 for (HeldEffect* const each : all_of(effects)) {
                     if (std::ranges::find(before, each) != before.end()) continue;
-                    for (ParticleSet& set : each->m_object.m_item->effect()->m_sets) {
+                    for (ParticleSet& set : each->m_object.particles()->m_sets) {
                         if (sets == 0 || !take(stands_for)) return 2;
                         set.m_stands_for = stands_for, --sets;
                     }
