@@ -203,6 +203,16 @@ def draw_billboards_twice_0058BDC0(rng):
     yield from pictures(rng, 120, True)
 
 
+# --- an effect's particles ---
+@nodes_test(0x0058DB8C, 'extern "C" void ours(const ParticlesGiven* p) { draw_given_particles(*g_drawer, p); }', ["pointer"])
+def draw_particles_0058DB8C(rng):
+    for i in range(120):
+        materials = [material(rng, n) for n in range(2)]
+        drawer = painter(rng, materials)
+        entry = Object("ParticlesGiven", m_effect=Object("ObjectGiven", m_count=0), m_node=Object("NodeGiven", **node(rng, [mesh(rng)], materials)))
+        yield Case(entry, uses=[*around(rng, drawer), Global("g_no_place", rows=[float(n % 5 == 0) for n in range(16)])], drawer=drawer, answers={"shader": [rng.getrandbits(1)]})
+
+
 # --- the camera ---
 @differential(0x00190C90, takes=["pointer"] * 4, returns="void", sources=MATRIX, glue="""
 #include "game/math/matrix.h"

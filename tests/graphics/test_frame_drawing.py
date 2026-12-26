@@ -42,7 +42,7 @@ void show_home_sign(Drawer&) {}
 # --- a frame ---
 STEPS = {0x13DCE8: ("void Scene::step(float)", "s0"), 0x13D97C: ("void Scene::draw()", ""), 0x13DB6C: ("void Scene::begin()", ""),
          0x13F084: ("void Drawer::tell_frame() const", ""), 0x13FE40: ("void free_let_go()", ""), 0x13EFFC: ("void show_pictures()", ""),
-         0x13D1D8: ("void free_put_off()", ""), 0x13FDC4: NONE}
+         0x13D1D8: ("void free_put_off()", ""), 0x13FDC4: ("void QuadBuffers::next_frame()", "")}   # the last: the wait, and the next frame at its end
 SPEED_GOES_TO, SETTINGS = 0x0076F348, 0x230
 
 
@@ -112,6 +112,7 @@ void Drawer::tell_frame() const {{}}
 void free_let_go() {{}}
 void free_put_off() {{}}
 void show_pictures() {{}}
+void QuadBuffers::next_frame() {{}}
 }}
 """
 LIGHT = [f"src/{name}.cpp" for name in ("game/graphics/light_in_pass", "game/graphics/camera", "game/graphics/bounds", "game/graphics/object_place", "game/math/matrix", "game/math/directions", "game/math/vector3", "game/engine/game_clock", "platform/clock/system_tick", "crt/float_math", "crt/random")]   # the scene's own
@@ -305,6 +306,15 @@ def choose_screen_00549DA8(rng):
 def quad_buffers_00154228(rng):
     for used in (0, 1):
         yield Case(uses=[Global("g_quads", m_in_use=used, m_first=5, m_used=6)])
+
+
+@differential(0x00172950, takes=[], returns="void", sources=["src/game/graphics/quad_buffers.cpp"], additions=[Heap()],
+              glue='#include "game/graphics/quad_buffers.h"\nextern "C" void ours() { msr::game::g_quads.next_frame(); }')
+def next_quads_00172950(rng):
+    for used, frame in itertools.product((0, 1), (1, 77, 0xFFFFFFFF)):
+        corners = [Block(bytes(8)), Block(bytes(8))]
+        yield Case(uses=[Global("g_quads", m_indices=None, m_corners=corners[used], m_all_indices=Block(bytes(8)), m_all_corners=Pointers(corners), m_in_use=used, m_first=5, m_used=6,
+                                m_frame=frame)])
 
 
 # --- the pools ---

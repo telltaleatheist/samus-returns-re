@@ -15,6 +15,8 @@ PARTICLE_STEPS = dict(target="particle_steps_probe", script="tests/graphics/part
 PARTICLE_STEPS_FILES = ["tests/graphics/particle_files.py", "tests/harness/original.py", "tests/resource/model_files.py", "tools/packs.py"]
 program("particle_steps", **PARTICLE_STEPS, x86_64=True, needs=["MSR_CODE_BIN"], files=PARTICLE_STEPS_FILES)
 program("particle_steps_real", **PARTICLE_STEPS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=PARTICLE_STEPS_FILES)
+program("particle_corners", target="particle_corners_probe", script="tests/graphics/particle_corners.py", x86_64=True, needs=["MSR_CODE_BIN"],
+        files=["tests/graphics/particle_files.py", "tests/harness/original.py", "tests/resource/model_files.py"])
 program("texture_decoder", target="texture_decoder_test")
 program("draw_rules", target="draw_rules_test", arguments=["shared/strings.csv"], files=["shared/strings.csv"])
 program("settings_renderer", target="settings_renderer_test", needs=["MSR_GPU_TESTS"])

@@ -34,7 +34,7 @@ void WorldItemDrawer::sort_items(DrawnItem* const* items, uint32_t count) {
     m_lights.clear();
     m_drawn.clear();
     for (uint32_t i = 0; i < count; ++i) {
-        if (items[i]->m_kind == kModelItem || items[i]->m_kind == kBillboardItem) m_drawn.append(items[i]);
+        if (items[i]->m_kind == kModelItem || items[i]->m_kind == kBillboardItem || items[i]->m_kind == kEffectItem) m_drawn.append(items[i]);
         if (items[i]->m_kind == kLightItem) m_lights.append(reinterpret_cast<DrawnLight*>(items[i]->m_holder));
     }
 }

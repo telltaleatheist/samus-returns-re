@@ -93,7 +93,13 @@ struct ItemGiven {
 // One with only its textures' moves and places.
 const game::Material* material_that_moves(const MaterialGiven* given);
 
+struct ParticlesGiven {
+    const ObjectGiven* m_effect;     // +0x04, only asked without a node
+    const NodeGiven* m_node;         // +0x0C
+};
+
 void draw_given_object(const ItemGiven* item);
+void draw_given_particles(game::Drawer& drawer, const ParticlesGiven* given);
 void draw_given_node(game::Drawer& drawer, const NodeGiven& given, bool only_mesh, bool without_fog);
 
 }  // namespace msr

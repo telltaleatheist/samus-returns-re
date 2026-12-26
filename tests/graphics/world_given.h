@@ -14,7 +14,10 @@ struct MaterialGiven {
     uint32_t m_flags;                // +0x74
     uint32_t m_number;               // +0xA4
 };
+struct PartGiven { const void* m_indices; };   // +0x04
 struct MeshGiven {
+    const void* m_vertices;          // +0x00, both only of an effect's
+    const PartGiven* m_parts;        // +0x0C
     Vector3 m_middle;                // +0x38
     float m_radius;                  // +0x50
 };
@@ -38,6 +41,18 @@ struct PicturesNumbers {             // an item of small pictures, which is its 
     NodeGiven m_node;                // +0x200
     uint32_t m_count;                // +0x218
     uint8_t m_twice;                 // +0x2F4
+};
+
+struct EffectGiven {
+    uint32_t m_count;                // +0x1C
+    const NodeGiven* const* m_nodes; // +0x30
+    uint32_t m_flags;                // +0x80
+    uint8_t m_alive;                 // +0xE5
+    uint8_t m_seen;                  // +0xE6
+};
+struct EffectItemGiven {
+    const EffectGiven* m_drawn;      // +0x44
+    uint8_t mA8;                     // +0xA8
 };
 
 struct OwnerGiven { const ModelGiven* m_drawn; };   // +0x44

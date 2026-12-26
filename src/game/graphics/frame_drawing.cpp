@@ -4,6 +4,7 @@
 #include "game/engine/game_steps.h"
 #include "game/engine/system_steps.h"
 #include "game/graphics/flat_pass.h"
+#include "game/graphics/quad_buffers.h"
 #include "game/graphics/scene_steps.h"
 
 namespace msr::game {
@@ -32,8 +33,9 @@ void FrameDrawing::draw() {
 }
 
 void FrameDrawing::present() {
-    if (m_on)
-        show_pictures();
+    if (!m_on) return;
+    show_pictures();
+    g_quads.next_frame();
 }
 
 void zero_layer_vector(unsigned layer) { g_frame_drawing->m_scene->set_clear_color(layer, 0.0f, 0.0f, 0.0f); }

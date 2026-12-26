@@ -22,6 +22,14 @@ void QuadBuffers::start() {
     m_first = m_used = 0;
 }
 
+void QuadBuffers::next_frame() {
+    m_in_use = (m_in_use + 1) & 1;
+    m_indices = m_all_indices;
+    m_corners = m_all_corners[m_in_use];
+    m_first = 0;
+    ++m_frame;
+}
+
 void QuadBuffers::end() {
     if (m_all_corners)
         for (int i = 0; i < 2; ++i)

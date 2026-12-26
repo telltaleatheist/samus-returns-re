@@ -204,9 +204,15 @@ void draw_node(Drawer& drawer, const ObjectNode& node, bool only_mesh, bool with
     if (unlit) set_switch_if(numbers.m_with_lights, material->m_state.lit && drawer.m_corner_lights != 0);
 }
 
+static constexpr Matrix kNoPlace{{{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}}};   // at 0x00771C54
+
+void draw_particles(Drawer& drawer, const ObjectNode& node) {
+    drawer.m_object_place = &kNoPlace;
+    draw_node(drawer, node, false, true);
+}
+
 // Left out: a material that the fog doesn't fall on, which no such pictures have.
 void draw_billboards(Drawer& drawer, const ObjectNode& node, bool twice) {
-    static constexpr Matrix kNoPlace{{{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}}};   // at 0x00771C54
     Material* const material = node.m_material;
     if (!shows(node) || !material || !(material->m_state.flags & drawer.m_drawn_flags)) return;
     drawer.m_object_place = &kNoPlace;

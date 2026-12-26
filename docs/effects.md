@@ -4,8 +4,8 @@ An effect is a file of particles (MPSY, `.bcptl`): sparks, smoke, blasts, dust. 
 `src/game/resource/particle_file.h` reads one, `src/game/graphics/particle_system.h` is one at play. All names here are ours. What a field is
 for was read from the code where an address is given, else guessed from its values.
 
-**Ported:** the reader, what is made of a file when an effect starts, its steps with the birth and death of particles, and all the ways of rules. **Not yet:** the corners and
-vertices, the drawing, and the calls that start an effect. So no effect is seen in play.
+**Ported:** the reader, what is made of a file when an effect starts, its steps with the birth and death of particles, all the ways of rules, the corners, and the
+drawing among the world's things. **Not yet:** its object in the scene, and the calls that start an effect. So no effect is seen in play.
 
 ## Who moves an effect on
 
@@ -98,10 +98,33 @@ go over all that are left, one rule after the other. That order decides who gets
 ### An effect at play
 
 0x5781B0 makes an empty one, 0x576C90 fills it: a set (0x576264) and an emitter (0x578678) for each of the file's, a material as a model's, and a node for each thing that is drawn. A set's mesh has
-no vertices until its first step in view. Its joint is the effect's own place, or none for a set in the world.
+no vertices until it is drawn after its first step in view. Its joint is the effect's own place, or none for a set in the world.
 
-**Tests:** `particle_files` (300 made-up files, and 600 damaged ones that only ours is given) and `particle_files_real` (every file). Both compare all that the original has made of a file when the effect
-starts, each rule included. Not compared: what turns the corners (chosen by 0x5579C4, not ported) and the textures that a file holds.
+### Corners
+
+An effect's particles are flat pictures. Each time the world is drawn, an effect that is alive and in view gets their corners made anew (0x576BA8, 0x5574B4; ours `particle_corners`), in the buffers that sprites use too
+(0x764834, `quad_buffers`): four for each particle, two triangles, room for 1,024 in a picture. A set that hasn't gone a step in view yet has none.
+
+A particle is as wide and as high as its size by its second size, or plus it when a rule adds to that (+0x244), each times the set's +0x270. How it stands (0x557740) goes by the set's kind:
+
+| kind | its up | its right |
+|---|---|---|
+| 0 | y, turned by its axis: three angles, about z, then x, then y | x, turned the same way: it lies in the world as it is |
+| 1 | as 0 | across its up and where the camera looks: it turns about its up toward the camera |
+| 2 | turned about where the camera looks, by the axis's z | across the two: it always faces the camera |
+
+For kind 2, when the camera looks against z by more than 0.8, up is turned about z itself. On its picture a particle is turned about the middle, then moved, then scaled.
+
+The original has 96 functions for this, 120 KB: one for each choice of which numbers every particle has for itself (0x5579C4 picks it). They do the same, but add in different orders. Ours is one.
+
+**In the world's pass** each thing that an effect draws is an entry of its own (0x5893F8, 0x58DB8C), sorted with the see-through things, farthest first, by where the set is. Its flags are those of all the effect's
+materials together, so one solid material puts all of them among the solid things too; what a material isn't for isn't drawn there. Fog doesn't fall on particles.
+
+**Tests:** `particle_corners` draws about 1,900 sets, each of the 96 functions 20 times, and compares places and colors to the bit and what lies on the picture within 5e-7 (at most 1.2e-7 was seen). Its numbers are
+made up; it doesn't play a file. `draw_world_0058F59C` has effects among models and small pictures, `draw_particles_0058DB8C` one node.
+
+**Tests of the rest:** `particle_files` (300 made-up files, and 600 damaged ones that only ours is given) and `particle_files_real` (every file). Both compare all that the original has made of a file when the effect
+starts, each rule included. Not compared: the textures that a file holds.
 
 `particle_steps` (200 made-up files) and `particle_steps_real` (every file, 60 steps each) let effects go on, seen and not seen, from the same random numbers, and compare after each step every number that is kept of
 every particle, the order they are in and the next random number. For the noise ours is told where the original's sets lie.

@@ -36,7 +36,7 @@ list of objects and a kind that draws it:
 | object | item | drawn by |
 |---|---|---|
 | 0x2 | a model's mesh, one item each | 0x58B4EC, 0x58A9F8 |
-| 0x20 | two sorts of effect | not read |
+| 0x20 | 0x400: a set of an effect's particles ([effects.md](effects.md), "Corners"); 0x2000: not read | 0x58DB8C; not read |
 | 0x80 | a picture over a whole screen: the fades (0x13D634 makes it) | 0x58BFA0 |
 | 0x100 | a sprite of the menus (0x586EF8 makes it) | 0x58B3E0 |
 | 0x200 | a text (0x585670 makes it) | 0x58B7D0 |

@@ -2537,7 +2537,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00172844	12	4		1033	graphics-engine	high	file 1033: reads its variable 007C2B68			
 00172850	12	4		1033	graphics-engine	high	file 1033: reads its variable 007C2B68			
 0017285C	244	12			graphics-engine	weak	related code 0.82, strength 2.0: neighbors	src/game/graphics/scene_objects.h	make_camera_00150770	
-00172950	68	4			graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors			
+00172950	68	4			graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors	src/game/graphics/quad_buffers.cpp next_frame	next_quads_00172950 particle_corners	
 00172994	64	4			graphics-engine	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/graphics/shader_list.cpp	shader_files	
 001729D4	96				unknown	none	no evidence	src/game/graphics/billboards.cpp BillboardItem::set_adds	shot_pictures	00172A34
 00172A34	76				graphics-engine	likely	related code 0.92, strength 2.0: callers, neighbors			
@@ -5924,7 +5924,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002470E4	280	16			lua	high	in the script function table 006C7E18			
 002471FC	48	4			lua	high	in the script function table 006C6BE8	src/game/script/script_host.cpp	script_calls	
 0024722C	236	8			unknown	none	no evidence			
-00247318	264	8			graphics-engine	likely	called only by 005579C4 and what it calls			
+00247318	264	8			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp turned_by	particle_corners	
 00247420	184				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltablib.c	lua_scripts	
 002474D8	232	4			lua	likely	related code 1.00, strength 3.5: neighbors, callers	extern/lua-5.1.4/src/lauxlib.c		
 002475C0	80				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	
@@ -5944,7 +5944,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00247A10	140	36			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
 00247A9C	1324	76			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
 00247FC8	260	8			unknown	none	no evidence			
-002480CC	280	8			graphics-engine	likely	called only by 005579C4 and what it calls			
+002480CC	280	8			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp turned_by	particle_corners	
 002481E4	444	92			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
 002483A0	92				lua	likely	related code 1.00, strength 3.5: neighbors, callers	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
 002483FC	128	12			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
@@ -16718,10 +16718,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0052187C	100	4			unknown	none	no evidence			
 005218E0	224	12			unknown	none	no evidence	src/game/math/matrix.cpp matrix_of	between_00521CB0 animations animations_real	
 005219C0	156	8			samus	weak	related code 0.60, strength 1.5: callers			
-00521A5C	156	8			graphics-engine	likely	called only by 005579C4 and what it calls			
+00521A5C	156	8			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp y_turned_about	particle_corners	
 00521AF8	64	4			graphics-engine	weak	related code 0.74, strength 2.8: callers, neighbors			
 00521B38	108	4			collision	likely	called only by 0053C2AC and what it calls			
-00521BA4	268	8			graphics-engine	likely	called only by 005579C4 and what it calls			
+00521BA4	268	8			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp y_turned_about	particle_corners	
 00521CB0	528	8			graphics-engine	weak	related code 0.75, strength 2.7: neighbors, callers	src/game/math/matrix.cpp between	between_00521CB0 animations animations_real	
 00521EC0	872	16			graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors	src/game/math/matrix.cpp look_matrix	tree_steps, tree_steps_real	
 00522228	112				graphics-engine	weak	related code 0.69, strength 1.0: neighbors			
@@ -17257,108 +17257,108 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005573F0	76	4			unknown	none	no evidence	src/game/graphics/camera.cpp	camera_works_out_00586974 camera_steps_0057E82C	
 0055743C	28	4			unknown	none	no evidence			
 00557458	36				unknown	none	no evidence	src/game/graphics/particle_system.cpp ParticleSet	particle_files particle_files_real	
-0055747C	20				unknown	none	no evidence			
+0055747C	20				unknown	none	no evidence	src/game/graphics/particle_corners.cpp fill_corners	particle_corners	
 00557490	36				unknown	none	no evidence	src/game/graphics/particle_system.cpp ParticleSet	particle_files particle_files_real	
-005574B4	652	4			graphics-engine	weak	related code 0.69, strength 1.0: neighbors			
-00557740	644	20		1015	graphics-engine	high	file 1015: reads its variable 007C28EC			
-005579C4	1784	896			graphics-engine	high	read: picks one of the 96 particle functions			
+005574B4	652	4			graphics-engine	weak	related code 0.69, strength 1.0: neighbors	src/game/graphics/particle_corners.cpp fill_corners	particle_corners	
+00557740	644	20		1015	graphics-engine	high	file 1015: reads its variable 007C28EC	src/game/graphics/particle_corners.cpp ways_of	particle_corners	
+005579C4	1784	896			graphics-engine	high	read: picks one of the 96 particle functions	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
 005580BC	92				graphics-engine	weak	related code 0.82, strength 2.0: neighbors	src/game/graphics/particle_system.cpp ParticleSet	particle_files particle_files_real	
-00558118	1260	24			graphics-engine	likely	called only by 005579C4 and what it calls			
-00558604	1416	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-00558B8C	1252	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-00559070	1228	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-0055953C	1376	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-00559A9C	1360	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-00559FEC	1208	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-0055A4A4	1172	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-0055A938	1364	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-0055AE8C	1364	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-0055B3E0	1232	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-0055B8B0	1220	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-0055BD74	1364	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-0055C2C8	1352	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-0055C810	1196	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-0055CCBC	1152	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-0055D13C	1372	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-0055D698	1360	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-0055DBE8	1228	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-0055E0B4	1220	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-0055E578	1360	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-0055EAC8	1356	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-0055F014	1204	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-0055F4C8	1148	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-0055F944	1356	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-0055FE90	1344	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-005603D0	1256	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-005608B8	1208	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-00560D70	1392	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-005612E0	1348	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-00561824	1168	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-00561CB4	1120	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-00562114	1368	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-0056266C	1344	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-00562BAC	1216	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-0056306C	1212	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-00563528	1340	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-00563A64	1332	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-00563F98	1188	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-0056443C	1148	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-005648B8	1424	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-00564E48	1328	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-00565378	1196	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-00565824	1196	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-00565CD0	1328	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-00566200	1324	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-0056672C	1160	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-00566BB4	1128	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-0056701C	1336	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-00567554	1328	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-00567A84	1196	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-00567F30	1180	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-005683CC	1328	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-005688FC	1332	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-00568E30	1156	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-005692B4	1132	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-00569720	1356	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-00569C6C	1364	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-0056A1C0	1188	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-0056A664	1180	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-0056AB00	1364	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-0056B054	1340	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-0056B590	1144	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-0056BA08	1096	20			graphics-engine	likely	called only by 005579C4 and what it calls			
-0056BE50	1396	24			graphics-engine	likely	called only by 005579C4 and what it calls			
-0056C3C4	1380	24			graphics-engine	likely	called only by 005579C4 and what it calls			
-0056C928	1304	24			graphics-engine	likely	called only by 005579C4 and what it calls			
-0056CE40	1276	24			graphics-engine	likely	called only by 005579C4 and what it calls			
-0056D33C	1380	24			graphics-engine	likely	called only by 005579C4 and what it calls			
-0056D8A0	1356	24			graphics-engine	likely	called only by 005579C4 and what it calls			
-0056DDEC	1272	24			graphics-engine	likely	called only by 005579C4 and what it calls			
-0056E2E4	1260	24			graphics-engine	likely	called only by 005579C4 and what it calls			
-0056E7D0	1356	24			graphics-engine	likely	called only by 005579C4 and what it calls			
-0056ED1C	1364	24			graphics-engine	likely	called only by 005579C4 and what it calls			
-0056F270	1260	24			graphics-engine	likely	called only by 005579C4 and what it calls			
-0056F75C	1264	24			graphics-engine	likely	called only by 005579C4 and what it calls			
-0056FC4C	1364	24			graphics-engine	likely	called only by 005579C4 and what it calls			
-005701A0	1348	24			graphics-engine	likely	called only by 005579C4 and what it calls			
-005706E4	1252	24			graphics-engine	likely	called only by 005579C4 and what it calls			
-00570BC8	1236	24			graphics-engine	likely	called only by 005579C4 and what it calls			
-0057109C	1388	24			graphics-engine	likely	called only by 005579C4 and what it calls			
-00571608	1360	24			graphics-engine	likely	called only by 005579C4 and what it calls			
-00571B58	1264	24			graphics-engine	likely	called only by 005579C4 and what it calls			
-00572048	1252	24			graphics-engine	likely	called only by 005579C4 and what it calls			
-0057252C	1360	24			graphics-engine	likely	called only by 005579C4 and what it calls			
-00572A7C	1340	24			graphics-engine	likely	called only by 005579C4 and what it calls			
-00572FB8	1256	24			graphics-engine	likely	called only by 005579C4 and what it calls			
-005734A0	1220	24			graphics-engine	likely	called only by 005579C4 and what it calls			
-00573964	1360	24			graphics-engine	likely	called only by 005579C4 and what it calls			
-00573EB4	1364	24			graphics-engine	likely	called only by 005579C4 and what it calls			
-00574408	1252	24			graphics-engine	likely	called only by 005579C4 and what it calls			
-005748EC	1244	24			graphics-engine	likely	called only by 005579C4 and what it calls			
-00574DC8	1364	24			graphics-engine	likely	called only by 005579C4 and what it calls			
-0057531C	1328	24			graphics-engine	likely	called only by 005579C4 and what it calls			
-0057584C	1224	24			graphics-engine	likely	called only by 005579C4 and what it calls			
-00575D14	1208	24			graphics-engine	likely	called only by 005579C4 and what it calls			
+00558118	1260	24			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+00558604	1416	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+00558B8C	1252	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+00559070	1228	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0055953C	1376	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+00559A9C	1360	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+00559FEC	1208	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0055A4A4	1172	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0055A938	1364	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0055AE8C	1364	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0055B3E0	1232	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0055B8B0	1220	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0055BD74	1364	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0055C2C8	1352	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0055C810	1196	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0055CCBC	1152	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0055D13C	1372	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0055D698	1360	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0055DBE8	1228	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0055E0B4	1220	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0055E578	1360	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0055EAC8	1356	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0055F014	1204	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0055F4C8	1148	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0055F944	1356	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0055FE90	1344	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+005603D0	1256	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+005608B8	1208	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+00560D70	1392	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+005612E0	1348	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+00561824	1168	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+00561CB4	1120	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+00562114	1368	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0056266C	1344	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+00562BAC	1216	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0056306C	1212	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+00563528	1340	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+00563A64	1332	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+00563F98	1188	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0056443C	1148	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+005648B8	1424	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+00564E48	1328	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+00565378	1196	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+00565824	1196	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+00565CD0	1328	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+00566200	1324	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0056672C	1160	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+00566BB4	1128	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0056701C	1336	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+00567554	1328	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+00567A84	1196	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+00567F30	1180	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+005683CC	1328	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+005688FC	1332	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+00568E30	1156	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+005692B4	1132	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+00569720	1356	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+00569C6C	1364	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0056A1C0	1188	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0056A664	1180	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0056AB00	1364	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0056B054	1340	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0056B590	1144	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0056BA08	1096	20			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0056BE50	1396	24			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0056C3C4	1380	24			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0056C928	1304	24			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0056CE40	1276	24			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0056D33C	1380	24			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0056D8A0	1356	24			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0056DDEC	1272	24			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0056E2E4	1260	24			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0056E7D0	1356	24			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0056ED1C	1364	24			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0056F270	1260	24			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0056F75C	1264	24			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0056FC4C	1364	24			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+005701A0	1348	24			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+005706E4	1252	24			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+00570BC8	1236	24			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0057109C	1388	24			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+00571608	1360	24			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+00571B58	1264	24			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+00572048	1252	24			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0057252C	1360	24			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+00572A7C	1340	24			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+00572FB8	1256	24			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+005734A0	1220	24			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+00573964	1360	24			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+00573EB4	1364	24			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+00574408	1252	24			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+005748EC	1244	24			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+00574DC8	1364	24			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0057531C	1328	24			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+0057584C	1224	24			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
+00575D14	1208	24			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp make_corners	particle_corners	
 005761CC	40	4			graphics-engine	weak	related code 0.77, strength 1.5: neighbors	src/game/graphics/particle_system.cpp restart	particle_steps particle_steps_real	
 005761F4	112	4			graphics-engine	weak	related code 0.77, strength 1.5: neighbors			
 00576264	1540	48		1015	graphics-engine	high	file 1015: reads its variable 007C2840	src/game/graphics/particle_system.cpp ParticleSet	particle_files particle_files_real	
@@ -17366,7 +17366,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00576878	620	16			graphics-engine	likely	related code 0.92, strength 5.0: shared data, vtable, neighbors	src/game/graphics/particle_system.h ParticleSet		
 00576AE4	116				graphics-engine	weak	related code 0.64, strength 1.0: neighbors			
 00576B58	80	4			unknown	none	no evidence			
-00576BA8	128				graphics-engine	likely	related code 1.00, strength 2.2: callers, neighbors			
+00576BA8	128				graphics-engine	likely	related code 1.00, strength 2.2: callers, neighbors	src/game/graphics/particle_corners.cpp fill_corners	particle_corners	
 00576C28	104				graphics-engine	weak	related code 1.00, strength 1.8: callers, neighbors	src/game/graphics/particle_system.cpp find_parameter	particle_files particle_files_real	
 00576C90	1680	36			graphics-engine	weak	related code 0.83, strength 2.2: callees, neighbors	src/game/graphics/particle_system.cpp fill	particle_files particle_files_real	
 00577320	96				unknown	none	no evidence			
@@ -17847,7 +17847,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005892F0	36	4			graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors			
 00589314	56	8			graphics-engine	likely	related code 1.00, strength 2.2: callers, neighbors	src/game/graphics/world_drawer.cpp	world_drawer_draws_00590608	
 0058934C	172	8			graphics-engine	likely	related code 1.00, strength 3.1: callers, neighbors, callees	src/game/graphics/world_entries.cpp	draw_world_0058F59C	
-005893F8	1508	52			graphics-engine	likely	related code 0.94, strength 3.2: callees, callers, neighbors			
+005893F8	1508	52			graphics-engine	likely	related code 0.94, strength 3.2: callees, callers, neighbors	src/game/graphics/world_entries.cpp add	draw_world_0058F59C	
 005899DC	280				graphics-engine	likely	related code 0.85, strength 2.6: callers, callees, neighbors	src/game/graphics/flat_items.cpp	draw_item_005899DC draw_screen_picture_0058BFA0 draw_text_0058B7D0	
 00589AF4	92	4			graphics-engine	likely	related code 0.92, strength 2.4: callers, neighbors	src/game/graphics/flat_pass.cpp	flat_pass_0058F2C4	
 00589B50	12				graphics-engine	likely	related code 1.00, strength 2.0: callers, neighbors	src/game/graphics/world_drawer.cpp	world_drawer_draws_00590608	
@@ -17907,7 +17907,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0058D968	40	4			samus	weak	related code 0.75, strength 1.5: callers			
 0058D990	236	8			graphics-engine	likely	related code 1.00, strength 2.3: callers, neighbors, callees			
 0058DA7C	272	8			graphics-engine	likely	related code 1.00, strength 3.0: callers, neighbors, callees			
-0058DB8C	136	12		50	graphics-engine	high	file 50: reads its variable 00771C54			
+0058DB8C	136	12		50	graphics-engine	high	file 50: reads its variable 00771C54	src/game/graphics/mesh_drawing.cpp draw_particles	draw_particles_0058DB8C	
 0058DC14	1140	8			graphics-engine	weak	related code 1.00, strength 1.5: neighbors, callees	src/game/graphics/animation.cpp JointControl::bend	tree_steps, tree_steps_real	
 0058E088	148	12			graphics-engine	weak	related code 0.64, strength 1.0: neighbors	src/game/graphics/animation.h JointControl	animation_trees, animation_trees_real	
 0058E11C	64				graphics-engine	weak	related code 1.00, strength 1.3: neighbors			0058E15C
@@ -20113,7 +20113,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005DF39C	112				unknown	none	no evidence			
 005DF40C	20				unknown	none	no evidence			
 005DF420	44				unknown	none	no evidence	src/game/graphics/model_in_pass.cpp change_mix_color	callbacks callbacks_real	
-005DF44C	44				graphics-engine	weak	related code 1.00, strength 1.5: callers			
+005DF44C	44				graphics-engine	weak	related code 1.00, strength 1.5: callers	src/game/graphics/world_entries.cpp add	draw_world_0058F59C	
 005DF478	72				graphics-engine	weak	related code 0.79, strength 1.1: callers, callees	src/game/graphics/flat_items.cpp	settle_screen_picture_005DF478 draw_screen_picture_0058BFA0	
 005DF4C0	24	4			unknown	none	no evidence			
 005DF4D8	124	4			unknown	none	no evidence	src/game/graphics/flat_items.cpp	settle_sprite_005DF4D8 draw_sprite_0058B3E0	

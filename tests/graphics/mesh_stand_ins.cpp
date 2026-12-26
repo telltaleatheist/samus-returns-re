@@ -141,6 +141,13 @@ void msr::draw_given_node(Drawer& drawer, const NodeGiven& given, bool only_mesh
 }
 
 Matrix msr::g_no_place;
+void msr::draw_given_particles(Drawer& drawer, const ParticlesGiven* given) {
+    World world;
+    world.begin(drawer);
+    draw_particles(drawer, world.node(*given->m_node));
+    drawer.m_object_place = &g_no_place;
+    world.end(drawer);
+}
 void msr::draw_given_billboards(Drawer& drawer, const PicturesGiven* given, bool twice) {
     World world;
     world.begin(drawer);

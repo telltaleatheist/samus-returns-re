@@ -75,6 +75,14 @@ def note_pictures(twice):
     return note
 
 
+def note_particles(calls):
+    calls.note(f"particles {calls.word(calls.word(calls.reg('r0') + 0x10) + 0xA4)}")
+
+
+def note_corners(calls):
+    calls.note(f"corners {calls.word(calls.reg('r0') + 0x80):X}, to {calls.word(calls.reg('r1')):08X}")
+
+
 def says(text):
     return lambda calls: calls.note(text)
 
@@ -88,7 +96,7 @@ def no_other_items(calls, _case):
 
 NOTHING = (None, "")
 WORLD = {0x58D224: begin_view, 0x1536BC: note_clear, 0x155A08: note_flat, 0x58CFD0: says("end"), 0x58A758: says("camera"), 0x1934F8: says("drop textures"), 0x192D74: says("drop state"),
-         0x58D8A4: note_draw, 0x58D740: note_pictures(False), 0x58BDC0: note_pictures(True), 0x58D354: says("lights"), 0x58AC30: NOTHING, 0x589F44: NOTHING}   # things of other kinds
+         0x58D8A4: note_draw, 0x58D740: note_pictures(False), 0x58BDC0: note_pictures(True), 0x58DB8C: note_particles, 0x576BA8: note_corners, 0x58D354: says("lights"), 0x58AC30: NOTHING, 0x589F44: NOTHING}   # things of other kinds
 
 
 
@@ -180,12 +188,23 @@ def small_pictures(rng, number):
     return Object("DrawnItem", m_kind=0x800, m_part=1, m_holder=Object("PicturesNumbers", m_node=node, m_count=rng.choice((0, 2, 40)), m_twice=rng.getrandbits(1)))
 
 
+def effect(rng, number):
+    nodes = []
+    for i in range(rng.randrange(1, 4)):
+        material = Object("MaterialGiven", m_shader=Object("ShaderNumber", m_number=6), m_group=rng.choice((0, 0, 3)), m_flags=rng.choice((8, 2, 1)), m_number=number + i)
+        full = lambda: Object("ShaderNumber", m_number=0) if rng.random() < 0.9 else None      # anything
+        mesh = Object("MeshGiven", m_vertices=full(), m_parts=Object("PartGiven", m_indices=full()), m_middle=vector(rng), m_radius=1.0)
+        nodes.append(Object("NodeGiven", m_mesh=mesh, m_material=material, m_id=None, m0C=rng.choice((1, 0, 0)), m10=int(rng.random() < 0.9), m11=1))
+    its = Object("EffectGiven", m_count=len(nodes), m_nodes=pointers(nodes, len(nodes))["data_"], m_flags=rng.choice((8, 10, 2, 9, 1)), m_alive=int(rng.random() < 0.9), m_seen=int(rng.random() < 0.9))
+    return Object("DrawnItem", m_kind=0x20, m_part=rng.choice((0x400, 0x400, 0x400, 1)), m_holder=Object("EffectItemGiven", m_drawn=its, mA8=int(rng.random() < 0.2)))
+
+
 @differential(0x0058F59C, takes=["pointer", "pointer"], returns="void", sources=[*SOURCES, "src/game/base/list.cpp"], additions=[Calls(WORLD, at=0x0058F59C, before=no_other_items)],
               glue=STEPS + '#include "game/base/list.h"\n' + ORIGINAL_PASS + """
 extern "C" void ours(PassGiven* p, const PassView* view) { draw_given(*p->m_drawer, *p->m_camera, *view, p->m_models.begin(), p->m_models.size()); }""")
 def draw_world_0058F59C(rng):
     def case(items):
-        camera = Object("CameraView", m_matrices=Object("CameraMatrices", m_eye=vector(rng)))
+        camera = Object("CameraView", m_ahead=vector(rng), m_matrices=Object("CameraMatrices", m_eye=vector(rng)))
         given = Object("PassGiven", m_models=pointers(items, 16), m_drawer=Object("Drawer", m_camera=camera, m_material=None, m_drawn_flags=0xF, m_clear_color=7), m_camera=camera)
         return Case(given, Object("PassView", m_width=400, m_height=240), uses=[Global("g_draw_defaults", m_same_materials=7)])
     yield case([])
@@ -197,6 +216,9 @@ def draw_world_0058F59C(rng):
         yield case([item(model(rng, i, rng.randrange(8)), part=rng.choice((1, 1, 1, 0x8000, 0))) for i in range(rng.randrange(1, 10))])
     for _ in range(60):                                        # among small pictures, which are all as far away as the world's middle
         yield case([small_pictures(rng, 100 + i) if rng.random() < 0.5 else item(model(rng, i, rng.randrange(4), (2, 8, 1, 3))) for i in range(rng.randrange(1, 13))])
+    for _ in range(80):                                        # and effects among them
+        yield case([rng.choice((lambda: effect(rng, 200 + 10 * i), lambda: small_pictures(rng, 100 + i), lambda: item(model(rng, i, rng.randrange(4), (2, 8, 1, 3)))))()
+                    for i in range(rng.randrange(1, 13))])
 
 
 # --- and what stands in many places ---
@@ -300,7 +322,7 @@ def world_drawer_draws_00590608(rng):
     unit = lambda: rng.choice((0.0, 0.5, 1.0, rng.random()))
     for i in range(80):
         count = 0 if i % 20 == 0 else rng.randrange(1, 9)
-        things = [item(None, rng.choice((2, 2, 2, 0x800, 0x800, 8, 0x10, 0x10, 0x80, 0x100)), rng.choice((1, 0, 0x8000))) for _ in range(max(count, 1))]
+        things = [item(None, rng.choice((2, 2, 2, 0x20, 0x800, 0x800, 8, 0x10, 0x10, 0x80, 0x100)), rng.choice((1, 0, 0x8000))) for _ in range(max(count, 1))]
         drawer = Object("Drawer", m_camera=None, m_picture_colors=[1.0, 0.0, 0.0, 0.0, rng.choice((1.0, 0.3)), 1.0, 0.0, 0.0, 0.0, 1.0], m_clear_stencil=5, m_fog=0)
         this = Object("WorldItemDrawer", m_drawn=pointers([], 12), m_lights=pointers([], 12), m_drawer=drawer, m_camera=None, m_picture_view=dict(m_x=0, m_y=0, m_width=400, m_height=240, m_nearest=0.0, m_farthest=1.0),
                       m_fog_color=[unit() for _ in range(4)], m_fog_start=rng.random(), m_fog_end=rng.random(), m_fog_reach=rng.choice((1.0, 0.0, 0.1, 0.05, 10.0, 11.0, -2.0, rng.uniform(0, 12))),

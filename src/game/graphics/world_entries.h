@@ -17,6 +17,7 @@ struct PoolItem;
 // What draws an entry. The original has the function.
 enum class EntryWay : uint32_t {
     kModel,                          // 0x0058D8A4
+    kParticles,                      // 0x0058DB8C
     kBillboards,                     // 0x0058D740
     kBillboardsTwice                 // 0x0058D940
 };
@@ -25,9 +26,9 @@ enum class EntryWay : uint32_t {
 struct WorldEntry {
     static constexpr uint32_t k3dsSize = 0x24;
 
-    uint32_t m_kind;                 // +0x00, 0: a model's, 8: small pictures
-    const ModelObject* m_object;     // +0x04, null for pictures, where the original has their node once more
-    uint32_t m_flags;                // +0x08, its material's: 1 solid, 0xE see-through, or both
+    uint32_t m_kind;                 // +0x00, 0: a model's, 5: an effect's, 8: small pictures
+    const ModelObject* m_object;     // +0x04, null for pictures and effects, where the original has the node once more, or the effect
+    uint32_t m_flags;                // +0x08, its material's, or of all of an effect's: 1 solid, 0xE see-through, or both
     const ObjectNode* m_node;        // +0x0C
     const Material* m_material;      // +0x10
     uint32_t m_key;                  // +0x14, the lowest is drawn first; 0: it gets none
@@ -61,7 +62,8 @@ struct WorldEntries {
     static constexpr uint32_t kRoom = 512;
 
     void clear();                                                      // in 0x0058D224
-    void add(const DrawnItem& item);                                   // @ 0x005893F8, what shows of a model or of small pictures
+    // What shows of a model, an effect or small pictures. An effect's corners are turned to the camera here. @ 0x005893F8
+    void add(const DrawnItem& item, const CameraView& camera);
     void add_repeated(PoolItem* const* seen, uint32_t count);          // @ 0x0058AC30, the first 300, those of a model together
     void order_solid(uint32_t drawn_flags);                            // @ 0x0058C9F4, by the shader and the material
     void order_see_through(uint32_t drawn_flags, const Vector3& eye);  // @ 0x0058CBA8, the farthest first

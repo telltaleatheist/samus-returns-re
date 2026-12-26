@@ -6,6 +6,8 @@
 #include <vector>
 
 #include "game/graphics/model_object.h"
+#include "game/graphics/scene_objects.h"
+#include "game/graphics/vertex_format.h"
 #include "game/math/vector2.h"
 #include "game/resource/particle_file.h"
 
@@ -23,6 +25,16 @@ template <class T> struct ParticleNumbers {
     // +0x04 not kept, 4 bytes: the set
     T m_all{};                                                // +0x08
     std::vector<T> m_each;                                    // after that; empty: all have m_all
+};
+
+// What a set's mesh is given to draw.
+struct FilledParticles {
+    struct Free {
+        void operator()(VertexFormat* it) const { free_vertices(it); }
+        void operator()(IndexBuffer* it) const { free_indices(it); }
+    };
+    std::unique_ptr<VertexFormat, Free> m_vertices;
+    std::unique_ptr<IndexBuffer, Free> m_indices;
 };
 
 // Vtable 0x6E7948.
@@ -54,11 +66,11 @@ struct ParticleSet {
     ParticleNumbers<Vector3> m_moved;                         // +0x10C, how far in the last step
     const std::vector<resource::ParticleRule>* m_birth_rules; // +0x124, the file's. The original makes an object of each
     const std::vector<resource::ParticleRule>* m_step_rules;  // +0x130
-    ObjectMesh m_mesh;                                        // +0x13C, what is drawn. It has no vertices yet
-    // +0x234 not kept, 16 bytes: two sets of vertices and of indices, 0 until the first step that is seen
+    ObjectMesh m_mesh;                                        // +0x13C, what is drawn
+    FilledParticles m_filled[2];                              // +0x234, one can be filled while the other is drawn; first the two vertices, then the two indices
     uint8_t m_second_sizes = 1;                               // +0x244, 2: a rule adds to the second size
     float m_corners[8]{};                                     // +0x248, x and y of each, from the pivot
-    uint32_t m_last_frame = 0;                                // +0x268
+    uint32_t m_last_frame = 0;                                // +0x268, by QuadBuffers, when its corners were made
     float m_clock = 0;                                        // +0x26C
     Vector3 m270{1, 1, 1};                                    // +0x270
     uint32_t m_kind;                                          // +0x27C
@@ -130,6 +142,15 @@ struct ParticleSystem : LoadedObject {
  private:
     void step_emitters(float seconds, bool seen);
     void fill() override;                                     // @ 0x005773C4, 0x00576C90
+};
+
+// What an object of the scene gives the drawer of an effect.
+struct EffectItem : ItemHolder {
+    static constexpr uint16_t kPart = 0x400;
+
+    ParticleSystem* effect() const { return static_cast<ParticleSystem*>(m_drawn); }
+
+    bool mA8 = false;                                         // +0xA8, its corners stay as they are
 };
 
 }  // namespace msr::game

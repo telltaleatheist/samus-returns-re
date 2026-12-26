@@ -17,6 +17,8 @@
 #include "game/graphics/mesh_drawing.h"
 #include "game/graphics/model_in_pass.h"
 #include "game/graphics/model_object.h"
+#include "game/graphics/particle_corners.h"
+#include "game/graphics/particle_system.h"
 #include "game/graphics/shader_list.h"
 #include "game/graphics/texture_units.h"
 
@@ -62,12 +64,22 @@ uint32_t key_of(const WorldEntry& entry, KeyWay way, uint32_t drawn_flags, const
 
 void WorldEntries::clear() { m_count = m_solid_count = m_see_through_count = m_order_count = m_solid_repeated.m_count = m_see_through_repeated.m_count = 0; }
 
-void WorldEntries::add(const DrawnItem& item) {
+void WorldEntries::add(const DrawnItem& item, const CameraView& camera) {
     if (item.m_kind == kBillboardItem) {
         const auto& pictures = *reinterpret_cast<const BillboardItem*>(item.m_holder);
         const ObjectNode& node = pictures.m_node;
         if (pictures.m_count != 0 && shows(node))
             add({8, nullptr, node.m_material->m_state.flags, &node, node.m_material, 0xFFFFFFFF, nullptr, pictures.m_twice ? EntryWay::kBillboardsTwice : EntryWay::kBillboards, false});
+        return;
+    }
+    if (item.m_kind == kEffectItem) {
+        const auto& holder = *static_cast<const EffectItem*>(item.m_holder);
+        ParticleSystem& effect = *holder.effect();
+        if (item.m_part != EffectItem::kPart || !effect.m_alive || !effect.m_seen) return;
+        if (!holder.mA8) fill_corners(effect, camera.m_ahead);
+        for (const ObjectNode& node : effect.m_nodes)
+            if (shows(node) && node.m_mesh->m_vertices && node.m_mesh->m_parts[0].m_indices)   // the last: 0x005DF44C
+                add({5, nullptr, effect.m_flags, &node, node.m_material, 0xFFFFFFFF, nullptr, EntryWay::kParticles, false});
         return;
     }
     if (item.m_kind != kModelItem) return;
@@ -160,6 +172,8 @@ void draw_in_order(Drawer& drawer, const WorldEntries& entries) {
         const WorldEntry& entry = *entries.m_order[i];
         if (entry.m_way == EntryWay::kModel)
             draw_object(drawer, *entry.m_object, entry.m_node);
+        else if (entry.m_way == EntryWay::kParticles)
+            draw_particles(drawer, *entry.m_node);
         else
             draw_billboards(drawer, *entry.m_node, entry.m_way == EntryWay::kBillboardsTwice);
     }
@@ -212,7 +226,7 @@ void draw_world(Drawer& drawer, const CameraView& camera, const PassView& view, 
     set_camera(drawer, camera);
     choose_lights(drawer, lights, g_told);
     for (uint32_t i = 0; i < count; ++i)   // 0x0058A1C4
-        if (items[i]->m_part) g_world_entries.add(*items[i]);
+        if (items[i]->m_part) g_world_entries.add(*items[i], camera);
     if (g_large_items) g_world_entries.add_repeated(g_large_items->m_seen, g_large_items->m_seen_count);
     draw_solid(drawer, g_world_entries);
     draw_see_through(drawer, g_world_entries);
