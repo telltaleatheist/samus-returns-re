@@ -8,6 +8,7 @@
 #include "game/camera/animated_camera.h"
 #include "game/camera/camera_component.h"
 #include "game/camera/camera_fx.h"
+#include "game/camera/death_camera.h"
 #include "game/camera/metroid_camera.h"
 #include "game/graphics/animation_nodes.h"
 #include "game/menus/display_container.h"
@@ -155,6 +156,7 @@ std::span<CClass* const> all_classes() {
         &game::CCharClassModelUpdaterComponent::s_class,
         &game::CColliderTriggerComponent::s_class,
         &game::CDamageComponent::s_class,
+        &game::CDeathCameraCtrl::s_class,
         &game::CTunableDroppable::s_class,
         &game::CTunableDropComponent::s_class,
         &game::CFleechSwarmSpawnPointComponent::s_class,

@@ -92,7 +92,7 @@ Three entities are the player: Samus, the ball, and one that the game calls `sam
 |---|---|---|---|
 | first | `samus` | `Samus` | 23 parts. She plays |
 | second | `morphball` | `morphball` | 9 parts. Turned to the right, and off |
-| third | `samuszerolow` | `samuszero` | 5 parts. Off. When it is used: not checked. The one place found shows it in the player's place while the screen fades (0x24FD90), which looks like her death ([game-object.md](game-object.md)) |
+| third | `samuszerolow` | `samuszero` | 5 parts. Off. On only in the end after Samus's death, in her place (0x24FD90, [checkpoints.md](checkpoints.md)) |
 
 Each comes from its own file with the flags 0x2E: listed, told `BeginPlay`, waiting for a group, and out of the [store](#the-store), where none of the three is. 0x62D000 sets that number as the program starts (0x706AF4); in the file it is 0.
 So none is in play before the level has them (0x1D7F6C). Samus and the ball step with the enemies (+0xE9), which keeps them out of the list's step.
@@ -274,7 +274,7 @@ At 0x6CBB28. Ours has those that ported code calls: +0x14 to +0x5C, +0x6C and +0
 | +0x38 | its entity goes back in the store; nothing in `CComponent` (0x249914). The model's (0x3A8358) gives its materials the file's colors, and ends those that are changing. The collision's (0x35F2C8) does what it does when it is turned off |
 | +0x3C, +0x40 | its entity begins to be the player (0x2498F0), or no longer is (0x249990) |
 | +0x4C, +0x50 | the player is set back (0x2499A0), or another level is read (0x2499A4) |
-| +0x70 | given what the script's `SetVisible` was (0x5926A0), and 1 as it is taken out of the store (0x1D6480); nothing in `CComponent` itself |
+| +0x70 | given what the script's `SetVisible` was (0x5926A0), and 1 as it is taken out of the store (0x1D6480); nothing in `CComponent` itself. The players get 1 as a level starts (0x12FEEC) |
 | +0x60, +0x64 | her input part hears nothing more, or hears again (0x2D7FC8, 0x2D8144); nothing in `CComponent`. 0x1B9C24 calls +0x60 of each part |
 | +0x68, +0x74 | nothing in `CComponent`; what they are for: not checked |
 

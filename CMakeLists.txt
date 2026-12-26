@@ -112,6 +112,7 @@ add_library(msr_game STATIC
   src/game/camera/camera_controller.cpp
   src/game/camera/camera_fx.cpp
   src/game/camera/camera_presets.cpp
+  src/game/camera/death_camera.cpp
   src/game/camera/metroid_camera.cpp
   src/game/combat/damage_source.cpp
   src/game/combat/added_speed.cpp

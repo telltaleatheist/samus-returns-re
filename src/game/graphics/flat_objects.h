@@ -22,6 +22,7 @@ class FlatObjects : public PassObjects {
     void stop_steps(PassObject& object) override;      // @ 0x00583184
     PassObject* const* all(uint32_t* count) override;  // @ 0x00583234
     void delete_all() override;                        // @ 0x005830BC
+    void leave_out(bool out) override;
     void order_changed() override { m_order_changed = true; }   // @ 0x00583224
 
     PassObject* m_all[kRoom];                 // +0x04
@@ -56,6 +57,7 @@ class WorldObjects : public PassObjects {
     void stop_steps(PassObject& object) override;      // @ 0x005834DC
     PassObject* const* all(uint32_t* count) override;  // @ 0x00583578
     void delete_all() override;                        // @ 0x0058341C
+    void leave_out(bool out) override;
     void order_changed() override {}
 
     PassObject* m_all[kRoom];                 // +0x04

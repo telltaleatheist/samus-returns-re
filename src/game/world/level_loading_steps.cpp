@@ -339,7 +339,8 @@ void start_player_at(const String& name) {
     CEntity* const player = lists.m_first_player.get();
     if (lists.m_player.get() != player) leave_out("the ball's change to Samus (0x001A52D8)");
     if (CEntity* const start = *name.c_str() && level ? level->scenario->find(StringId(name.c_str())) : nullptr) start_at(*player, *start);
-    leave_out("the players' being shown again (0x001D6480)");
+    for (CEntity* const each : {player, lists.m_second_player.get()})
+        if (each) each->show(true);                  // 0x0012FEEC
     const CCameraComponent* const camera = game_camera(game_entities());
     if (auto* const follows = camera ? dynamic_cast<CMetroidCameraCtrl*>(camera->controller(StringId("METROID"))) : nullptr) follows->follow_at_once();
 }

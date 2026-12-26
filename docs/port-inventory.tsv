@@ -3544,7 +3544,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B7138	604	8		98	graphics-engine	high	file 98: reads its variable 0070C540			
 001B7394	20				unknown	none	no evidence			
 001B73A8	56				graphics-engine	weak	related code 0.61, strength 1.4: callers, neighbors	src/game/graphics/surroundings_drawing.cpp	turn_world_fog_001B73A8	
-001B73E0	56				unknown	none	no evidence			
+001B73E0	56				unknown	none	no evidence	src/game/graphics/scene_layers.cpp leave_out_things	samus_dies	
 001B7418	48				unknown	none	no evidence			
 001B7448	48				unknown	none	no evidence			
 001B7478	36				unknown	none	no evidence	src/game/graphics/scene.cpp		
@@ -3579,7 +3579,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B96EC	28	4			unknown	none	no evidence	src/game/engine/game_steps.cpp		
 001B9708	36				graphics-engine	weak	related code 0.69, strength 1.0: callees	src/game/graphics/billboards.h	shot_pictures shot_picture_corners	
 001B972C	32	4			unknown	none	no evidence			
-001B974C	20	4			unknown	none	no evidence			
+001B974C	20	4			unknown	none	no evidence	src/game/graphics/item_pools.h set_on	layer_leave_out_001D4F3C samus_dies	
 001B9760	48				unknown	none	no evidence			
 001B9790	84	12			unknown	none	no evidence	src/game/graphics/animation.h MixedAnimation	animations animations_real	
 001B97E4	128				unknown	none	no evidence	src/game/graphics/item_pools.cpp	small_pool_ends_layer_001B97E4	
@@ -3961,14 +3961,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D4360	8				unknown	none	no evidence			
 001D4368	8				unknown	none	no evidence			
 001D4370	16				unknown	none	no evidence			
-001D4380	40				unknown	none	no evidence			
+001D4380	40				unknown	none	no evidence	src/game/graphics/scene.cpp ScenePass::leave_out	pass_leave_out_001D4380 samus_dies	
 001D43A8	44				unknown	none	no evidence			
 001D43D4	56	4			unknown	none	no evidence			
 001D440C	196	4			unknown	none	no evidence			
 001D44D0	2132	4			unknown	none	no evidence			
 001D4D24	244				world	weak	related code 0.77, strength 0.9: callers	src/game/world/scenery.cpp Scenery::turn	scenery scenery_real	
 001D4E18	292				unknown	none	no evidence	src/game/world/scenery.cpp Scenery::turn	scenery scenery_real	
-001D4F3C	128	8			unknown	none	no evidence			
+001D4F3C	128	8			unknown	none	no evidence	src/game/graphics/scene.cpp SceneLayer::leave_out	layer_leave_out_001D4F3C samus_dies	
 001D4FBC	76	4			unknown	none	no evidence	src/game/graphics/flat_objects.h	fill_pass_00175B10	
 001D5008	52	4			unknown	none	no evidence	src/game/graphics/flat_objects.h WorldObjects	actors_in_scene	
 001D503C	244	8			unknown	none	no evidence	src/game/graphics/surroundings.cpp	surroundings_step_00120C4C	
@@ -3991,7 +3991,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D5B54	20	4			unknown	none	no evidence	src/game/graphics/large_items.cpp give_back	scenery scenery_real	
 001D5B68	604	16			graphics-engine	weak	related code 0.84, strength 1.4: callers, shared data	src/game/graphics/animation.cpp AnimationPlayer	animations animations_real	
 001D5DC4	120	12			unknown	none	no evidence	src/game/graphics/animation.h PlayedAnimation	animations animations_real	
-001D5E3C	28				unknown	none	no evidence			
+001D5E3C	28				unknown	none	no evidence	src/game/graphics/item_pools.h set_on	samus_dies	
 001D5E58	584	12			unknown	none	no evidence	src/game/graphics/large_items.cpp take	scenery scenery_real	
 001D60A0	324	4			unknown	none	no evidence	src/game/graphics/large_items.cpp put_together	scenery scenery_real	
 001D61E4	64				unknown	none	no evidence	src/game/graphics/large_items.cpp drop_large_item	blocks	
@@ -4026,7 +4026,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D7EE0	140				unknown	none	no evidence			
 001D7F6C	220				unknown	none	no evidence	src/game/world/scenario_entities.cpp add	entity_steps entity_steps_real level_real	
 001D8048	88				world	weak	related code 0.88, strength 1.5: callers			
-001D80A0	24	4			unknown	none	no evidence			
+001D80A0	24	4			unknown	none	no evidence	src/game/graphics/scene_layers.cpp leave_out_things	samus_dies	
 001D80B8	108				unknown	none	no evidence	src/game/world/actor_actions.cpp ActionGroup::set_named	actor_files, actor_files_real	
 001D8124	60				unknown	none	no evidence	src/game/world/entity_lists.h is_a_player	scenario_list scenario_list_real level_real	
 001D8160	576	36			unknown	none	no evidence	src/game/world/blocks.cpp block_has_room	blocks	
@@ -6115,9 +6115,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0024F164	4				unknown	none	no evidence			
 0024F168	212	52			gui	weak	related code 0.78, strength 2.4: callers			
 0024F23C	1104	140			unknown	none	no evidence	src/game/engine/player_end.cpp IngameMode::go_on	samus_dies	
-0024F68C	1268	104		917	samus	high	file 917: reads its variable 0079B174			
+0024F68C	1268	104		917	samus	high	file 917: reads its variable 0079B174	src/game/engine/player_end.cpp IngameMode::begin_end	begin_player_end_0024F68C samus_dies	
 0024FB80	528	16			gui	weak	related code 0.74, strength 2.8: callers, neighbors			
-0024FD90	3056	140		929	gui	likely	file 929: reads its variable 0075FF58			
+0024FD90	3056	140		929	gui	likely	file 929: reads its variable 0075FF58	src/game/engine/player_end.cpp IngameMode::step_end	step_player_end_0024FD90 samus_dies	
 00250980	388	8			gui	likely	related code 0.89, strength 2.3: neighbors, callers	src/game/engine/player_end.cpp IngameMode::drop_end	samus_dies	
 00250B04	416	84			gui	weak	related code 0.73, strength 1.5: neighbors			
 00250CA4	8				gui	weak	related code 1.00, strength 1.5: neighbors	src/game/engine/game_modes.cpp		
@@ -8758,12 +8758,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002EDFC8	2400	16		667	enemies	high	class 0078EA70: vtable	src/game/world/damage_component.cpp CDamageComponent::step	damage	
 002EE928	16			667	enemies	high	class 0078EA70: vtable			
 002EE938	128	4		667	enemies	high	class 0078EA70: vtable			
-002EE9B8	56	4		668	graphics-engine	high	class 0078EAFC: vtable			
-002EE9F0	76	4	create	668	graphics-engine	high	class 0078EAFC: create			
-002EEA3C	4		fields	668	graphics-engine	high	class 0078EAFC: fields			
-002EEA40	628	36		668	graphics-engine	high	class 0078EAFC: vtable			
-002EECB4	32	4		668	graphics-engine	high	class 0078EAFC: sets its vtable			
-002EECD4	16			668	graphics-engine	high	class 0078EAFC: vtable			
+002EE9B8	56	4		668	graphics-engine	high	class 0078EAFC: vtable	src/game/camera/death_camera.cpp is_over	death_camera_is_over_002EE9B8 samus_dies	
+002EE9F0	76	4	create	668	graphics-engine	high	class 0078EAFC: create	src/game/camera/death_camera.h CDeathCameraCtrl	registrations	
+002EEA3C	4		fields	668	graphics-engine	high	class 0078EAFC: fields	src/game/camera/death_camera.h declare	registrations	
+002EEA40	628	36		668	graphics-engine	high	class 0078EAFC: vtable	src/game/camera/death_camera.cpp begin	death_camera_begin_002EEA40 samus_dies	
+002EECB4	32	4		668	graphics-engine	high	class 0078EAFC: sets its vtable	src/game/camera/death_camera.h CDeathCameraCtrl	registrations samus_dies	
+002EECD4	16			668	graphics-engine	high	class 0078EAFC: vtable	src/game/camera/death_camera.h get_class	registrations	
 002EECE4	64		create	681	enemies	high	class 0078F2FC: create			
 002EED24	2248	316		681	enemies	high	class 0078F2FC: vtable			
 002EF5EC	236	20		681	enemies	high	file 681: reads its variable 00748D50			
@@ -11084,7 +11084,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00382A84	120	4		917	samus	high	file 917: between 00382A14 and 00382AFC	src/game/world/player_life.cpp CPlayerLifeComponent::set_most	player_life	
 00382AFC	192	24	create	917	samus	high	class 0079B154: create	src/game/world/player_life.cpp CPlayerLifeComponent::s_class	player_life, registrations	
 00382BBC	256	28		917	samus	high	file 917: reads its variable 0079B2A8	src/game/world/player_life.cpp CPlayerLifeComponent::end_flash	player_life	
-00382CBC	52	4		917	samus	high	file 917: between 00382BBC and 00382CF0			
+00382CBC	52	4		917	samus	high	file 917: between 00382BBC and 00382CF0	src/game/world/player_life.cpp CPlayerLifeComponent::flash	player_life	
 00382CF0	704	40		917	samus	high	file 917: reads its variable 0079B2A8	src/game/world/player_life.cpp CPlayerLifeComponent::step_flash	player_life, samus_in_play	
 00382FB0	356	8		917	samus	high	class 0079B154: vtable			
 00383114	176	4		917	samus	high	class 0079B154: vtable	src/game/world/player_life.cpp CPlayerLifeComponent::renew	player_life	
@@ -17698,9 +17698,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00581E78	84				unknown	none	no evidence			
 00581ECC	96				unknown	none	no evidence			
 00581F2C	56				lua	weak	related code 1.00, strength 1.5: callers			
-00581F64	12				unknown	none	no evidence			
+00581F64	12				unknown	none	no evidence	src/game/graphics/flat_objects.cpp leave_out_all	layer_leave_out_001D4F3C	
 00581F70	12				unknown	none	no evidence			
-00581F7C	12				unknown	none	no evidence			
+00581F7C	12				unknown	none	no evidence	src/game/graphics/flat_objects.cpp leave_out_all	layer_leave_out_001D4F3C	
 00581F88	12				unknown	none	no evidence			
 00581F94	188				unknown	none	no evidence			
 00582050	124	4			unknown	none	no evidence			

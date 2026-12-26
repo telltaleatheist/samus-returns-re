@@ -246,8 +246,10 @@ void CPlayerLifeComponent::react(Hit& hit) {
 
 void CPlayerLifeComponent::play(const StringId& action, float seconds, uint32_t flags) { animation_of(*entity)->play(action, seconds, flags); }
 
-void CPlayerLifeComponent::flash(Flash how) {
-    m_flash = how, m_flash_since = 0, m_flash_left = m_safe_for;
+void CPlayerLifeComponent::flash(Flash how, float seconds) {
+    m_flash = how;
+    m_flash_left = seconds > 0 ? seconds : m_safe_for;
+    m_flash_since = seconds > 0 ? canonical(m_safe_for - seconds) : 0;
     step_flash(0);
 }
 

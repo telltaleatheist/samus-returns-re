@@ -89,6 +89,12 @@ void delete_all_of(Objects& objects) {
 }
 
 template <class Objects>
+void leave_out_all(Objects& objects, bool out) {
+    for (uint32_t i = 0; i < objects.m_count; ++i)
+        if (PassObject* const object = objects.m_all[i]) object->m_left_out = out;
+}
+
+template <class Objects>
 void step_all(Objects& objects, float delta) {
     std::copy_n(objects.m_steps, objects.m_step_count, objects.m_stepping);
     objects.m_stepping_count = objects.m_step_count;
@@ -120,6 +126,7 @@ void FlatObjects::hide(PassObject& object) {
 void FlatObjects::start_steps(PassObject& object) { start_steps_in(*this, object); }
 void FlatObjects::stop_steps(PassObject& object) { stop_steps_in(*this, object); }
 void FlatObjects::delete_all() { delete_all_of(*this); }
+void FlatObjects::leave_out(bool out) { leave_out_all(*this, out); }
 
 PassObject* const* FlatObjects::all(uint32_t* count) {
     *count = m_shown_count;
@@ -134,6 +141,7 @@ void WorldObjects::hide(PassObject& object) { hide_in(*this, object); }
 void WorldObjects::start_steps(PassObject& object) { start_steps_in(*this, object); }
 void WorldObjects::stop_steps(PassObject& object) { stop_steps_in(*this, object); }
 void WorldObjects::delete_all() { delete_all_of(*this); }
+void WorldObjects::leave_out(bool out) { leave_out_all(*this, out); }
 
 PassObject* const* WorldObjects::all(uint32_t* count) {
     *count = m_shown_count;

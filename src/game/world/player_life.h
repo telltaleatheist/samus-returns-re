@@ -39,6 +39,11 @@ class CPlayerLifeComponent : public CCharacterLifeComponent {
 
     int32_t tanks() const { return m_tanks; }                        // full ones
 
+    enum class Flash : int32_t { kNone, kHurt, kUnhurt };
+    void flash(Flash how, float seconds = -1);                       // from now on, below 0: as long as nothing hurts her. @ 0x00382CBC, and in 0x00384C94
+    void step_flash(float delta);                                    // @ 0x00382CF0
+    void end_flash();                                                // @ 0x00382BBC
+
     float m_safe_for = 1;                            // +0xC0, seconds after harm in which nothing hurts her
     StringId m_hard_action{""};                      // +0xC4, that she plays when she is hit hard
     float m_red_for = 0.3f;                          // +0xC8, seconds that she is red
@@ -52,7 +57,6 @@ class CPlayerLifeComponent : public CCharacterLifeComponent {
     float m_flash_left = 0;                          // +0xE8, seconds
     float m_red_left = 0;                            // +0xEC
     float m_flash_since = 0;                         // +0xF0
-    enum class Flash : int32_t { kNone, kHurt, kUnhurt };
     Flash m_flash = Flash::kHurt;                    // +0xF4: first red, or white from the start
 
  protected:
@@ -64,9 +68,6 @@ class CPlayerLifeComponent : public CCharacterLifeComponent {
  private:
     void throw_back(const Hit& hit);                                 // @ 0x00383648
     Vector3 away_angles(const Hit& hit) const;                       // she looks at who hits her, who is to that side. @ 0x003B6950
-    void flash(Flash how);                                           // from now on. In 0x00384C94
-    void step_flash(float delta);                                    // @ 0x00382CF0
-    void end_flash();                                                // @ 0x00382BBC
     void go_on_flashing();                                           // in 0x00383114 and 0x003831C4
     float factor(uint32_t kinds, bool* never) const;                 // of her suits and the game's mode; `never`: they keep all of it off
 };

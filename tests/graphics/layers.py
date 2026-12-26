@@ -43,7 +43,8 @@ FrameDrawing* g_frame_drawing;
 Drawer* g_drawer;
 DrawDefaults g_draw_defaults;
 SmallItemPool* g_small_items;
-LargeItemPool* g_large_items;
+alignas(16) char large_items[sizeof(LargeItemPool)];
+LargeItemPool* g_large_items = reinterpret_cast<LargeItemPool*>(large_items);
 void SmallItemPool::find_seen(const CameraView*) {{}}
 void SmallItemPool::end_layer() {{}}
 void LargeItemPool::end_layer() {{}}
@@ -63,7 +64,7 @@ def says(what, *registers):
 
 CALLED = {DELETE: says("delete"), STOP: says("stop"), STEP: says("step", "s0"), V38: says("v38", "r1"),
           0x156A1C: (None, ""), 0x18FA6C: (None, ""), 0x13D1D8: lambda calls: calls.note("free what was put off"), 0x13EFFC: lambda calls: calls.note("show"),
-          0x1B974C: (None, ""), 0x1B7B5C: (None, ""), 0x1D44D0: (None, ""),   # the pool's switch, and the names of a layer's things
+          0x1B974C: lambda calls: calls.note(f"large items {calls.reg('r0')}") if calls.case.given.get("pool") else 0, 0x1B7B5C: (None, ""), 0x1D44D0: (None, ""),   # the names of a layer's things
           0x172EEC: lambda calls: calls.note(f"throw away {calls.word(calls.reg('r1') + 0xF0)}")}
 
 

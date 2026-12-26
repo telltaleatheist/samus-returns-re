@@ -1,51 +1,178 @@
-"""How long each part of the player's end lasts and when the camera goes on with it, against the original's step of it (0x0024FD90). All that is shown isn't ported, so what it calls
-answers nothing. Not compared: the end of the fifth part, where the original asks whether to go on and ours goes on by itself."""
+"""What the player's end shows and how long each part lasts, against the original's beginning (0x0024F68C) and step of it (0x0024FD90): the calls that each step makes, with what they
+are given, and how the player's place and what of the level is hidden are left. Who plays is Samus or the ball. Not compared: the effect, the sounds and the lower screen's picture, which ours leaves out; and the end of the fifth part, where the original
+asks whether to go on and ours goes on by itself, only up to there."""
 import itertools
+import struct
 
 from engine.calls import PAGE, Calls
 from engine.game_object_calls import text
-from harness.differential import Case, Object, differential
+from harness.differential import Block, Case, Object, differential
 from harness.names import Names
 
-SOURCES = ["src/game/engine/player_end.cpp", "src/game/base/string.cpp", "src/game/reflection/class.cpp", "tests/engine/player_end_level.cpp"]
-FUNCTION, GAME, ANYTHING, CAMERA = PAGE, PAGE + 0x1000, PAGE + 0x4000, PAGE + 0x6000
-SHOWN = """0x12b8b4 0x12bb44 0x13fdd4 0x1510d8 0x17ff4c 0x198d28 0x199158 0x19921c 0x1a4d30 0x1aac88 0x1b73a8 0x1b9b64 0x1c5c40 0x1c895c 0x1cf60c 0x1cf640 0x1cfed0 0x1d4054
-0x1d6480 0x1d7200 0x1d73e0 0x1d80a0 0x1d9014 0x1dd400 0x1e1ff8 0x1e49e4 0x1eb828 0x1eca0c 0x1ef544 0x27109c 0x382bbc 0x382cbc 0x382cf0 0x47a678 0x49e630 0x51d560""".split()
+SOURCES = ["src/game/engine/player_end.cpp", "src/game/base/string.cpp", "src/game/base/list.cpp", "src/game/reflection/class.cpp", "src/game/graphics/object_place.cpp", "src/game/math/matrix.cpp",
+           "src/game/math/vector3.cpp", "src/game/math/angles.cpp", "src/crt/float_math.cpp", "tests/engine/player_end_level.cpp"]
+NOTHING, WANT, AGAIN = PAGE, PAGE + 0x10, PAGE + 0x20                # functions
+GAME, ANYTHING, CAMERA = PAGE + 0x1000, PAGE + 0x4000, PAGE + 0x6000
+PLAYER, THIRD, LIFE, BOSS_LIFE, CONTROLLER, TREE = (PAGE + 0x7000 + 0x1000 * i for i in range(6))
+ITS, MODELS, HANDLES = {PLAYER: PAGE + 0xD000, THIRD: PAGE + 0xD400}, {PLAYER: PAGE + 0xE000, THIRD: PAGE + 0xE400}, PAGE + 0xF000
+WHO = {PLAYER: "player", THIRD: "third", CAMERA: "camera"}
+DEATH, PLACE = 0x708164, 0x64
+LEFT_OUT = """0x12b8b4 0x1510d8 0x17ff4c 0x199158 0x19921c 0x1a4d30 0x1aac88 0x1c5c40 0x1c895c 0x1cf60c 0x1cf640 0x1cfed0 0x1d4054 0x27109c 0x451400 0x47a678 0x51d560""".split()
 
 
-def before(calls, _case):
+def before(calls, case):
     calls.write(ANYTHING, *[ANYTHING] * 0x700)                      # whatever is asked of these is there
-    calls.write(ANYTHING + 0x4C, FUNCTION)
-    calls.write(ANYTHING + 0x60, FUNCTION)
-    calls.write(ANYTHING + 0x234, 7)                                # the picture's, which it keeps and ours leaves out: it is 7 already
     calls.write(GAME, *[ANYTHING] * 0x700)
-    calls.write(GAME + 0xF0, 0, 0)                                  # but no first player
-    for at in (0x76F360, 0x76F340):
+    for at in (0x76F360, 0x76F340, 0x76F228):
         calls.write(at, ANYTHING)
     calls.write(0x76F314, GAME)
+    for i, who in enumerate((PLAYER, THIRD)):
+        calls.write(who, *[ANYTHING] * 0x80)
+        calls.write(HANDLES + 0x10 * i, 0, 1, who)
+        calls.write(who + 0x15C, ITS[who])
+        calls.write(who + 0x160, ITS[who])
+        calls.write(ITS[who] + 0x30, TREE)
+        calls.write(TREE, TREE)
+        calls.write(TREE + 0x60, AGAIN)
+    calls.write(PLAYER + 0x12C, LIFE)
+    calls.write(CONTROLLER, CONTROLLER)
+    calls.write(CONTROLLER + 0x4C, WANT)
+    calls.write(GAME + 0xF8, HANDLES + 0x10)
+    given = case.arguments[-1]
+    if isinstance(given, Block):                                    # the step's: her place, its angles and scale, what of that counts, whether she is Samus, and whether there is a level
+        words = [calls.word(calls.there(given) + 4 * i) for i in range(25)]
+        calls.write(PLAYER + PLACE, *words[:23])
+        calls.write(PLAYER + 0x108, 0)
+        calls.write(GAME + 0xF0, HANDLES if words[23] else HANDLES + 0x10)
+        calls.write(GAME + 0x318, ANYTHING if words[24] else 0)
+        for who in WHO:                                             # the models, hidden
+            if who in MODELS:
+                calls.write(ITS[who] + 0x30, MODELS[who])
+                calls.write(MODELS[who], *[TREE] * 0x40)
+                calls.write(MODELS[who] + 0xDC, 1)
+    else:                                                           # the beginning's: whether there is a boss
+        calls.write(ANYTHING + 0x90, HANDLES + 0x20)
+        calls.write(HANDLES + 0x20, 0, 1, THIRD if given else 0)
+        calls.write(THIRD + 0x124, HANDLES + 0x20)
+        calls.write(THIRD + 0x12C, BOSS_LIFE)
+        calls.write(BOSS_LIFE + 0x50, 0)
+        calls.write(GAME + 0x318, ANYTHING)
+        calls.write(ANYTHING + 0x370, 0)                            # past the sounds
+
+
+def who(calls, register="r0"):
+    return WHO[calls.reg(register)]
+
+
+def floats(calls, at, count):
+    return " ".join(f"{calls.word(at + 4 * i):08X}" for i in range(count))
+
+
+def said(name, *what):
+    """What is noted of a call: "who", "s0", "r1", or "r1/4", four numbers at a place."""
+    def note(calls):
+        words = [name]
+        for one in what:
+            register, _, count = one.partition("/")
+            words.append(who(calls) if one == "who" else floats(calls, calls.reg(register), int(count)) if count else f"{calls.reg(one):08X}")
+        calls.note(" ".join(words))
+        return 0
+    return note
+
+
+def along(calls):
+    calls.note("along " + floats(calls, calls.reg("r0"), 3))
+    calls.set("s1", calls.given("side"))
+    calls.set("s0", 0x40400000)                                     # which isn't taken
+    calls.set("s2", 0x40400000)
+
+
+def plays(calls):
+    calls.expect("part that plays", calls.reg("r0"), ITS[THIRD] if calls.reg("r0") == ITS[THIRD] else MODELS[THIRD])
+    calls.note(f"plays {calls.text(calls.word(calls.word(calls.reg('r1'))))} {calls.reg('s0'):08X} {calls.reg('r2')} {calls.reg('r3')} {calls.word(calls.reg('sp'))}")
+
+
+def goes_on(calls):
+    calls.note("menu 00000000")                                     # the renderer's, which ours tells as it goes on (0x0024F254)
+    calls.note("goes on")
+    calls.uc.mem_write(calls.object + 0x68, b"\0")                   # ours is done with the end then, and nobody steps any more
+    calls.write(calls.object + 0x6C, calls.left)
 
 
 def steps(calls):
-    """0x0019B850: the camera, and then the third player, which ours leaves out."""
-    if calls.reg("r0") == CAMERA:
-        calls.note(f"camera_steps {calls.reg('s0'):08X}")
+    calls.note(f"steps {who(calls)} {calls.reg('s0'):08X}")
 
 
-CALLS = {FUNCTION: (None, ""), 0x1A5654: lambda calls: ANYTHING, 0x26A488: lambda calls: ANYTHING, 0x5A4228: lambda calls: 1, 0x1802CC: lambda calls: 1, 0x1826E8: lambda calls: ANYTHING, 0x144CE8: lambda calls: CAMERA, 0x19B850: steps,
-         **{int(at, 16): (None, "") for at in SHOWN}}
+def begins(calls):
+    calls.left = calls.word(calls.reg("r0") + 0x6C)
+    return Calls.RUN
 
 
-@differential(0x0024FD90, takes=["pointer", "f32"], returns="void", sources=SOURCES, additions=[Calls(CALLS, at=0x0024FD90, before=before), Names()], glue="""
+CALLS = {NOTHING: (None, ""), 0x24FD90: begins, 0x1A5654: lambda calls: PLAYER, 0x26A488: lambda calls: ANYTHING, 0x5A4228: lambda calls: 1, 0x1802CC: lambda calls: 1, 0x1826E8: lambda calls: CONTROLLER,
+         0x144CE8: lambda calls: CAMERA, 0x19B850: steps, 0x1EB828: lambda calls: 1, WANT: said("wants", "r1/3"), AGAIN: said("starts again"), 0x198D28: said("picture", "r2/4"), 0x1D80A0: said("hides level"),
+         0x382CBC: said("flash", "s0", "r1"), 0x382CF0: said("flashes", "s0"), 0x382BBC: said("flash ends"), 0x1B9B64: said("turn", "who", "r1"), 0x1D73E0: said("put", "who", "r1/3", "r2"),
+         0x1D7200: said("face", "who", "r1/3"), 0x1E1FF8: plays, 0x1D6480: said("show", "who", "r1"), 0x1B73A8: said("fog", "r1"), 0x12BB44: said("fog's range", "s0", "s1"), 0x13FDD4: said("fog's color", "r1/4"),
+         0x1EF544: along, 0x49E630: goes_on, **{int(at, 16): (None, "") for at in LEFT_OUT}}
+
+
+class ProgramNames(Names):
+    def before_original(self, original, case):
+        super().before_original(original, case)
+        self._write(DEATH, self._make(b"death"))
+        self._before = self._counts()
+
+
+def left(calls, _case):
+    hidden = " ".join(str(calls.byte(MODELS[one] + 0xDC)) for one in (PLAYER, THIRD))
+    calls.note(f"place {floats(calls, PLAYER + PLACE, 22)} {calls.word(PLAYER + PLACE + 0x58):X} {calls.byte(PLAYER + 0x108)} hidden {hidden}")
+
+
+GLUE = """
 #define private public
 #include "game/engine/game_modes.h"
 #undef private
+#include <string>
 using namespace msr;
+void begin_player(const uint32_t* given);
+void begin_boss(bool there);
+std::string left_player(), left_boss();
+void said(const std::string& what) { note("%s", what.c_str()); }
+uint32_t answer(const char* of) { return given(of); }
 void calls_during(const char*) {}
-void camera_steps(float delta) { note("camera_steps %08X", shown(delta)); }
-void goes_on() { std::abort(); }                                    // no case gets there
-extern "C" void ours(game::IngameMode* mode, float delta) { mode->step_end(delta); }
+"""
+
+
+@differential(0x0024FD90, takes=["pointer", "f32", "pointer"], returns="void", sources=SOURCES, additions=[Calls(CALLS, at=0x0024FD90, before=before, after=left), ProgramNames()], glue=GLUE + """
+extern "C" void ours(game::IngameMode* mode, float delta, const uint32_t* player) { begin_player(player), mode->step_end(delta), said(left_player()); }
 """)
 def step_player_end_0024FD90(rng):
-    for part, left, delta in itertools.product(range(1, 7), (1.75, 0.5, 0.4, 0.1, 1 / 30, 0.02, 0.0, -0.01), (1 / 30, 1 / 60, 0.0)):
-        if part < 5 or left > 0:
-            yield Case(Object("IngameMode", m_name=text("INGAME"), m64=7, m_end=part, m_end_seconds=left), delta)
+    def number(low, high):
+        return struct.pack("<f", rng.uniform(low, high))
+
+    def one(part, left_, delta, samus, level, known):
+        turn = [rng.choice((0.0, 0.03, -0.03, 0.05, rng.uniform(-3, 3))) for _ in range(3)]
+        matrix = b"".join(number(-1, 1) * 3 + number(-9000, 9000) for _ in range(3)) + struct.pack("<4f", 0, 0, 0, 1)
+        matrix = b"".join(b"".join(number(-1, 1) for _ in range(3)) + number(-9000, 9000) for _ in range(3)) + matrix[48:]
+        player = matrix + struct.pack("<6f", *turn, *(rng.uniform(0.5, 2) for _ in range(3))) + struct.pack("<3I", known, samus, level)
+        side = struct.unpack("<I", struct.pack("<f", rng.choice((turn[1], turn[1] + 0.02, rng.uniform(-3, 3)))))[0]
+        return Case(Object("IngameMode", m_name=text("INGAME"), m64=ANYTHING, m_end=part, m_end_seconds=left_), delta, Block(player), answers={"side": [side]})
+
+    for part, left_, delta in itertools.product(range(1, 7), (1.75, 0.5, 0.4, 0.1, 1 / 30, 0.02, 0.0, -0.01), (1 / 30, 1 / 60, 0.0)):
+        yield one(part, left_, delta, rng.random() < 0.7, rng.random() < 0.7, rng.choice((7, 7, 4, 5, 6, 3)))
+    for samus, known in itertools.product((1, 1, 1, 0), (3, 4, 5, 6, 7)):
+        yield one(1, 0.4, 1 / 30, samus, 1, known)
+    for part, samus, level, known in itertools.product((1, 2, 5), (0, 1), (0, 1), (3, 4, 7)):
+        yield one(part, 0.0 if part > 1 else 0.02, 1 / 30, samus, level, known)
+
+
+BEGIN = {0x1802CC: lambda calls: 1, 0x1826E8: (None, ""), 0x1A4D30: (None, ""), 0x451400: (None, ""), 0x13CEE4: said("menu", "r1"), 0x1809DC: said("speed", "s0", "s1"),
+         0x1C6B84: lambda calls: calls.note(f"camera {calls.text(calls.word(calls.reg('r1')))} {calls.reg('r2')}")}
+
+
+@differential(0x0024F68C, takes=["pointer", "u32"], returns="void", sources=SOURCES, additions=[Calls(BEGIN, at=0x0024F68C, before=before, after=lambda calls, _: calls.note(f"boss {calls.byte(BOSS_LIFE + 0x50)}")),
+              ProgramNames()], glue=GLUE + """
+extern "C" void ours(game::IngameMode* mode, uint32_t boss) { begin_boss(boss), mode->begin_end(); said(left_boss()); }
+""")
+def begin_player_end_0024F68C(rng):
+    for part, boss in itertools.product((0, 1, 4), (0, 1)):
+        yield Case(Object("IngameMode", m_name=text("INGAME"), m64=7, m_end=part, m_end_seconds=0.25), boss)

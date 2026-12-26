@@ -148,6 +148,19 @@ def pass_delete_layer_00173608(rng):
         yield Case(scene_pass(layer), Pointers([layer]), layers=[layer])
 
 
+@tested(0x001D4F3C, 'p->leave_out(out); note("large items %d", g_large_items->m_on)', ["pointer", "u32"], ", uint32_t out", type="SceneLayer")
+def layer_leave_out_001D4F3C(rng):
+    for kind, out, count in itertools.product(("FlatObjects", "WorldObjects"), (0, 1), (0, 1, 4)):
+        yield Case(layer_with([thing(i, m_shown=i % 2, m_left_out=i // 2) for i in range(count)], kind=kind), out, pool=True)
+
+
+@tested(0x001D4380, 'p->leave_out(out); if (p->m_layer) note("large items %d", g_large_items->m_on)', ["pointer", "u32"], ", uint32_t out", type="ScenePass")
+def pass_leave_out_001D4380(rng):
+    for out, has_layer, has_first in itertools.product((0, 1), repeat=3):
+        things = [thing(i) for i in range(3)]
+        yield Case(scene_pass(layer_with(things, kind="WorldObjects") if has_layer else None, m_first_object=things[1] if has_first else None), out, pool=True)
+
+
 # --- by the pass's number ---
 def of_drawing(address, call, takes=(), parameters="", **more):
     return tested(address, call, ["pointer", *takes], parameters, type="FrameDrawing", **more)

@@ -10,6 +10,8 @@ namespace msr::game {
 void empty_pass(int32_t pass);                       // @ 0x00175A28, without its layer it shows nothing
 void fill_pass(int32_t pass);                        // @ 0x00175B10, a new layer, with only what the pass itself has
 
+void leave_out_things(int32_t pass, bool out);       // all that it has now, but for its camera, isn't drawn, or is again. @ 0x001B73E0
+
 // What the game holds a thing of the scene by has marks: the lowest bit, that it goes in a pass, and in bits 12 to 15 which one.
 constexpr uint32_t kNoPass = 0xF000;
 bool put_in_pass(uint32_t& marks, PassObject& object, int32_t pass);   // @ 0x0019B1B4, false when it is there already. It stays through new layers

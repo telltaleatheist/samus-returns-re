@@ -1,14 +1,32 @@
-// What comes after the player's death: the time that it takes, and then the way back. docs/checkpoints.md, "After her death".
+// What comes after the player's death: what is seen of it and for how long, and then the way back. docs/checkpoints.md, "After her death".
+#include <algorithm>
+#include <cmath>
+
+#include "crt/arm_float.h"
+#include "game/camera/camera_component.h"
+#include "game/camera/camera_controller.h"
+#include "game/camera/death_camera.h"
 #include "game/engine/game_modes.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/graphics/animation_tree.h"
+#include "game/graphics/held_model.h"
+#include "game/graphics/scene.h"
+#include "game/graphics/scene_layers.h"
+#include "game/graphics/surroundings.h"
+#include "game/world/animation_component.h"
 #include "game/world/component.h"
 #include "game/world/entity_lists.h"
+#include "game/world/level_loading_steps.h"
 #include "game/world/life_component.h"
+#include "game/world/model_component.h"
+#include "game/world/movement.h"
 #include "game/world/player_life.h"
 
 namespace msr::game {
 namespace {
+
+using crt::canonical;
 
 constexpr float kSeconds[] = {0, 0.5f, 1.5f, 0.2f, 0.25f, 1.75f, 0.4f};   // of each part of the end
 
@@ -17,14 +35,74 @@ void let_boss_be_hurt(bool can) {
     if (CLifeComponent* const life = boss ? life_of(*boss) : nullptr) life->m_only_reacts = !can;
 }
 
+CPlayerLifeComponent* life_of_player(const CEntity& player) { return static_cast<CPlayerLifeComponent*>(life_of(player)); }
+
+float nearer(float now, float wanted) {
+    constexpr float kStep = 0.05f;
+    const float next = canonical(wanted > now ? now + kStep : now - kStep);
+    return (wanted > now ? wanted < next : wanted > next) ? wanted : next;
+}
+
+// Samus, whom the harm may have thrown over, comes upright again.
+void straighten(CEntity& samus) {
+    const Matrix& stands = samus.place.matrix();
+    const float side = CMovementComponent::angles_along({stands.rows[0][2], stands.rows[1][2], stands.rows[2][2]}).y;
+    const Vector3 now = samus.place.angles();
+    samus.place.scale();                             // it is found in the matrix, which is made anew from now on
+    samus.place.take_angles({nearer(now.x, 0), nearer(now.y, side), nearer(now.z, 0)});
+    samus.was_turned = true;
+}
+
+void draw_anyway(const CEntity* who) {
+    const auto* const model = who ? static_cast<const CModelUpdaterComponent*>(who->way(Way::kModelUpdater)) : nullptr;
+    if (model && model->m_held) model->m_held->m_object.m_left_out = false;
+}
+
+// Only she is still seen, white and as usual by turns, and the camera goes back to where it sees all of her.
+// Left out: the sounds, and two numbers of the shaders (0x0012B8B4) that are 0 from here on.
+void leave_her_alone(CEntity& player) {
+    const Vector3 at = player.place.place();
+    CCameraComponent* const camera = game_camera(game_entities());
+    if (CCameraCtrl* const plays = camera ? camera->first() : nullptr) plays->want_position({at.x, at.y, canonical(at.z + CDeathCameraCtrl::kAway)});
+    if (level_is_there()) leave_out_things(kPassWorld, true);
+    draw_anyway(&player);
+    draw_anyway(game_entities().m_third_player.get());
+    if (CPlayerLifeComponent* const life = life_of_player(player)) life->flash(CPlayerLifeComponent::Flash::kUnhurt);
+}
+
+// The third player comes in her place, in the same pose, before black fog. Left out: the sounds, and an effect of the third player's in the color of her suit.
+void change_to_third(CEntity& player) {
+    if (CEntity* const third = game_entities().m_third_player.get()) {
+        third->turn(true);
+        third->put_at(player.place.place());
+        third->face(player.place.angles());
+        if (CAnimationComponent* const its = animation_of(*third)) its->play(StringId("death"), 0, 1);
+    }
+    player.show(false);
+    if (CPlayerLifeComponent* const life = life_of_player(player)) life->end_flash();
+    turn_world_fog(true);
+    set_world_fog_range(10, 7000);
+    set_picture_color({1, 1, 1, 1});
+    set_world_fog_color({0, 0, 0, 1});
+}
+
+void put_third_away() {
+    CEntity* const third = game_entities().m_third_player.get();
+    if (!third) return;
+    third->turn(false);
+    if (const CAnimationComponent* const its = animation_of(*third); its && its->m_tree) its->m_tree->start_again();
+}
+
 }  // namespace
 
-// Left out: the camera's way there, the sounds and the music.
+// Left out: the sounds and the music, and a call to the lower screen's menu (0x00451400).
 void IngameMode::begin_end() {
+    if (CCameraComponent* const camera = game_camera(game_entities())) camera->play(StringId("death"), false);
     if (m_end) return;
     let_boss_be_hurt(false);
     m_end = 1, m_end_seconds = kSeconds[1];
     g_game->ease_speed(1.0f, 0.0f);
+    tell_renderer_of_menu(true);
 }
 
 void IngameMode::drop_end() {
@@ -32,27 +110,46 @@ void IngameMode::drop_end() {
     m_end = 0;
 }
 
-// Left out: all that is seen, which is the colors and the fog that change and the third player in her place, whose step is among it.
-// And what comes at the end of the fifth part: there the original opens a menu that asks whether to go on, and does so by its button (0x00489ABC). Ours goes on by itself.
+// Left out: the lower screen's picture, which in the fifth part turns white and in the sixth black (0x0047A678), and what comes at the end of the fifth: there the original
+// opens a menu that asks whether to go on, and does so by its button (0x00489ABC). Ours goes on by itself.
 void IngameMode::step_end(float delta) {
-    if (m_end_seconds > 0) {
+    EntityLists& lists = game_entities();
+    CEntity* const player = lists.m_player.get();
+    if (player && player == lists.m_first_player.get()) straighten(*player);
+    bool is_over = !(m_end_seconds > 0);
+    if (!is_over) {
         m_end_seconds -= delta;
-        if (m_end > 1 || m_end_seconds > 0) {        // only the first ends in the step that uses it up
-            if (CEntity* const camera = m_end > 1 ? game_entities().camera() : nullptr) camera->step(game_entities(), delta);
-            return;
+        if (m_end == 1) {
+            const float left = std::clamp(m_end_seconds * 2, 0.0f, 1.0f);
+            set_picture_color({left, 0, 0, left});
+            if (m_end_seconds > 0) return;
+            is_over = true;                          // only the first ends in the step that uses it up
+        } else if (m_end == 2) {
+            if (CPlayerLifeComponent* const life = player ? life_of_player(*player) : nullptr) life->step_flash(delta);
+        } else if (m_end == 3) {
+            const float light = 1 - std::max(m_end_seconds, 0.0f) * 5;
+            set_world_fog_color({light, light, light, 1});
         }
     }
-    if (m_end == 5) {
+    if (is_over && m_end == 5) {
+        put_third_away();
         log_once("After Samus's death the game goes on at the checkpoint by itself, as the menu that asks for it isn't ported");
         return go_on();
     }
-    if (m_end < 5) ++m_end, m_end_seconds = kSeconds[m_end];
-    if (CEntity* const camera = game_entities().camera()) camera->step(game_entities(), delta);
+    if (is_over && m_end < 5) {
+        ++m_end, m_end_seconds = kSeconds[m_end];
+        // FIX (A): without a player nothing is shown. The original reads through null
+        if (m_end == 2 && player) leave_her_alone(*player);
+        if (m_end == 3 && player) change_to_third(*player);
+    }
+    if (CEntity* const camera = lists.camera()) camera->step(lists, delta);
+    if (CEntity* const third = lists.m_third_player.get()) third->step(lists, delta);
 }
 
 // Left out: a room that brings her back on the spot (the game's +0x154), the sounds, and that a level's "GetOnDeathOverrides" may lead to the main menu: none of the cartridge's says so.
 void IngameMode::go_on() {
     const EntityHandle player = game_entities().m_player;
+    tell_renderer_of_menu(false);
     drop_end();
     g_game->go_back_to_checkpoint();
     if (auto* const life = player.get() ? static_cast<CPlayerLifeComponent*>(life_of(*player.get())) : nullptr) life->revived();

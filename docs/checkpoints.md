@@ -35,14 +35,25 @@ Samus's death ([life.md](life.md), "Her death") begins an end in the mode INGAME
 
 | Part | Seconds | What is so |
 |---|---|---|
-| 1 | 0.5 | everyone goes on; Samus plays her end |
-| 2 | 1.5 | from here on the level stands still but for the camera |
-| 3 | 0.2 | |
-| 4 | 0.25 | |
-| 5 | 1.75 | |
-| 6 | 0.4 | the lower screen's menu asks whether to go on |
+| 1 | 0.5 | everyone goes on; Samus plays her end, and the picture gets dark |
+| 2 | 1.5 | from here on the level stands still but for the camera and the third player. The whole level is hidden, and she alone flashes white before black |
+| 3 | 0.2 | the third player, Samus in her Zero Suit, is in her place, in a fog that turns from black to white |
+| 4 | 0.25 | white |
+| 5 | 1.75 | in the last second a picture of the lower screen's menu turns white; which screen it covers: not checked |
+| 6 | 0.4 | that menu asks whether to go on, while the white turns black |
 
 Each part but the first lasts one step longer than its seconds. During the end the last boss can't be hurt.
+
+**What is seen of it**, in the order in which it happens:
+
+- **The camera.** From the first step on it is that of the controller `death` ([scene.md](scene.md)), which ranks above all others. When it gets the camera (0x2EEA40) it wants to look at her along z, from as far away as the camera is, but no farther than 1665.8 (or a number that the level's
+  camera has). It goes there as any controller goes. As the second part begins it is told to be 1665.8 in front of her. It is over as soon as she lives (0x2EE9B8), and what had the camera before has it again.
+- **She comes upright.** Only for Samus, not for the ball: in each step each of her three angles goes by at most 0.05 toward 0, and the one around the upright axis toward where she looks.
+- **The picture's color** (0x198D28) is twice the seconds that are left of the first part, up to 1, for red and strength, so it stays bright for no more than a moment and is black at the end. From the third part on it is as usual.
+- **The level is hidden** by a mark on each thing of the world's layer (0x1D4F3C), scenery that stands in many places too, and the mark is taken from her and the third player. A new level, or the end of the layer, takes it from all.
+- **She flashes** as after a hit that did no harm ([life.md](life.md)), white and as usual by turns.
+- **The third player** (`samuszero`) is turned on, put where she is, turned as she is, and plays `death`. She is hidden, and shown again when the level starts (0x12FEEC).
+- **The fog** goes from 10 to 7000. Its color is 0 to 1 in the 0.2 seconds of the third part. The screen is cleared to it, so all is white but the third player.
 
 **Going on** (0x24F23C, by the menu's button at 0x489ABC) does this:
 
@@ -57,7 +68,11 @@ The level is then loaded from the beginning ([level-loading.md](level-loading.md
 ## What isn't ported
 
 - **The question.** Ours goes on by itself when the fifth part is over, and says so once in the log. The menu that asks can run on a PC; it only isn't written yet.
-- **All that is seen and heard of the end:** the camera's way there, the colors and the fog, the third player in Samus's place, the sounds and the music.
+- **An effect at the third player** as she comes, in the color of Samus's suit (in 0x24FD90, from 0x250418 on). It needs the effects' component, which isn't ported.
+- **The sounds and the music of the end** (0x172CA4, 0x1B5CB0, 0x1510D8, 0x57A988, 0x51D560, 0x51CC58).
+- **The picture of the lower screen's menu** in the fifth and sixth parts (0x47A678), and what its menu is told as the end begins (0x451400).
+- **A mode of the picture** (0x12B8B4, the renderer's +0x234): it is 0 from the second part until she goes on, which sets two numbers of the shaders to 0. The names of these numbers weren't found, so what one sees of it: not checked.
+- **The presets that shake the camera** aren't ported, so the end doesn't stop them (0x1C6B10).
 - **What a checkpoint doesn't keep yet:** which blocks are broken (written at 0x1AB1F8, read at 0x14C6A8), which husks were found (0x1A89C8), the minimap (written at 0x18F934, read at 0x5106AC), and the line of text that a save is shown with (0x1A4F4C).
   So after her death all blocks are whole again, where the original reads which stay broken.
 - **Triggers** that were turned off by going off are on again. Whether the original's board keeps any of that: not checked.

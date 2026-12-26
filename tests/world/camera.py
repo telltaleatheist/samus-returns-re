@@ -20,7 +20,7 @@ from entities import GAME, PARTS, actors, byte, call, files, hexed, name_at, put
 FRAME, SHARED, OUT = 0x76F360, 0x6CBC30, files.out
 CONTROLLERS = ["METROID", "PUREFOLLOW", "ADN", "FREECAMERA", "ANIMATED", "RIDLEYPRESETCHANGE", "SYNCRONIZEDBLOCK", "MELEE", "MANICMINERBOTSTUN", "QUEENGRAPPLE",
                "BOSS", "death"]
-SHARED_ONES = [name for name in CONTROLLERS if name not in ("METROID", "ANIMATED")]   # these have their own functions here: metroid_camera.py, camera_files.py
+SHARED_ONES = [name for name in CONTROLLERS if name not in ("METROID", "ANIMATED", "death")]   # these have their own functions here: metroid_camera.py, camera_files.py, ../engine/test_death_camera.py
 NUMBERS = {"default_interp": 0xE4, "interp_change": 0xF0, "other_interp": 0xF4, "other_for": 0xF8, "on_for": 0xC74, "field": 0xCC, "roll": 0xD0, "depth": 0x34, "farthest": 0xD8,
            "wait": 0xC84}
 FLAGS = {"free": 0xFC, "ignores": 0xC70}

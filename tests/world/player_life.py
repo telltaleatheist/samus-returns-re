@@ -2,7 +2,7 @@
 """Samus's life part, ours (src/game/world/player_life.h) against the original's (0x382AFC): a hit (0x384C94) with her suits, the game's modes, the time in which nothing can hurt
 her and who it is from; how life is set and kept in her inventory with her tanks (0x3840C4, 0x382A84); her end at once (0x385CE0); her step, reset and what shots ask (0x38402C,
 0x383424, 0x383624, 0x3832E4, 0x385D90); that she is turned to who hit her and thrown back, with the action for it (0x3B68D8, 0x38493C, 0x383648, 0x2DEB50, 0x3B6950, 0x203F04); how
-she flashes (0x382CF0, 0x382BBC, 0x383114, 0x3831C4), by the two colors that her suit gets; and the harm that a trigger's condition does (0x202CF0), at once and growing, or killing. After each request all that the part keeps is
+she flashes (0x382CBC, 0x382CF0, 0x382BBC, 0x383114, 0x3831C4), by the two colors that her suit gets; and the harm that a trigger's condition does (0x202CF0), at once and growing, or killing. After each request all that the part keeps is
 compared, with the inventory, the hit, her speed, where she looks, the colors of both players' models and whether a random number was drawn.
 And her death (0x383D14) and coming alive (0x384094): the action for it, what her movement and the scripts are told, and that nothing hurts her from then on in the game itself.
 
@@ -172,6 +172,9 @@ class Original:
             guest.put(entity + 0x12C, part)
             guest.call(0x202CF0, at, entity)
             answer = f"{word(at + 0xD0):x}"
+        elif what == "flashes":
+            uc.reg_write(base.S0, given[0])
+            guest.call(0x382CBC, part, given[1])
         elif what in ("life", "most", "step"):
             uc.reg_write(base.S0, given[0])
             self.slot({"life": 0x80, "most": 0x84, "step": 0x54}[what], *([1] if what == "life" else []))
@@ -231,7 +234,7 @@ def requests(rng):
     if rng.random() < 0.5:
         yield "flash", f(0, 1.5, 1.2, 0.7, 0.01), f(0, 0.3, 0.1), f(0, 0.1, 0.35, 0.5, 1.4), a((0, 1, 2))
     for _ in range(6):
-        what = a(("hit", "hit", "hit", "hit", "trigger", "trigger", "trigger", "life", "most", "step", "step", "step", "step", "renew", "die", "reset", "level", "ends", "plays", "lets", "tanks"))
+        what = a(("hit", "hit", "hit", "hit", "trigger", "trigger", "trigger", "life", "most", "step", "step", "step", "step", "renew", "die", "reset", "level", "ends", "plays", "lets", "tanks", "flashes", "flashes"))
         damage = a((bits(15), bits(15), bits(14), bits(30), bits(500), bits(0.05), bits(0.1), 0, bits(-5), LEAST, LEAST + 1, NAN))
         kinds = sum({a(KINDS) for _ in range(a((1, 1, 1, 2)))})
         if what == "hit":
@@ -250,6 +253,8 @@ def requests(rng):
             yield what, a((0, 1))
         elif what == "lets":
             yield what, a((1, 0x8000))
+        elif what == "flashes":
+            yield what, f(-1, 0, 0.4, 2), a((0, 1, 2))
         else:
             yield (what,)
 

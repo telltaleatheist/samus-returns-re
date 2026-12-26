@@ -6,6 +6,7 @@
 
 #include "crt/arm_float.h"
 #include "game/camera/animated_camera.h"
+#include "game/camera/death_camera.h"
 #include "game/camera/metroid_camera.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
@@ -50,7 +51,7 @@ const Kind& kind(size_t i) {
         {StringId("MANICMINERBOTSTUN"), 3, true, kByTime, 0, 20.0f},     // @ 0x0041A810
         {StringId("QUEENGRAPPLE"), 3, true, kByTime, 0, 5.0f},           // @ 0x003B9F70
         {StringId("BOSS"), 2},                                           // @ 0x002D473C
-        {StringId("death"), 100, false, kByTime, kRound},                // @ 0x002EECB4
+        {StringId("death"), 100, false, kByTime, kRound, -1.0f, [] () -> CCameraCtrl* { return new CDeathCameraCtrl; }},   // @ 0x002EECB4
     };
     static_assert(std::size(kKinds) == 12);
     return kKinds[i];

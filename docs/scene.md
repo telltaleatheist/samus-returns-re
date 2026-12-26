@@ -101,7 +101,7 @@ on all the same), and has the pass seen through it. It is asked for its field, p
 | MANICMINERBOTSTUN, QUEENGRAPPLE | 3 | in every step | yes | 20, 5 | 0x41A810, 0x3B9F70 |
 | ANIMATED | 5 | each 0.15 seconds | | | 0x350F58 |
 | FREECAMERA | 6 | each 0.15 seconds | | | 0x2D5B78 |
-| death | 100 | each 0.15 seconds | | | 0x2EECB4 |
+| death | 100 | each 0.15 seconds, and over as soon as the player lives ([checkpoints.md](checkpoints.md)) | | | 0x2EECB4 |
 
 - **At play** are those that something played (0x1C6C0C), the highest rank first; of two with one rank the later. The first has the camera. One that isn't the first waits for its turn.
 - **Who gets the camera** eases to where it wants to be, for 0.1 seconds at the speed 1 (0x134364), or is there at once.
@@ -190,7 +190,7 @@ What the small one has wasn't identified.
 
 - The 3DS's own: the pictures in video memory (0x152CF4) with their half, quarter and eighth sizes, the first clear of both screens (0x153794), the right eye.
 - For later stories: what steps and draws the two overlay passes while the game waits (0x13FBEC, 0x13FAE4, started with the scene in 0x12AAB4), the look (0x12B8B4), the quads and pictures of the effects, the list of what is drawn in the scene (+0x210, 0x12A2F8).
-- The tables that find a layer's things by name (0x1B7B5C, 0x1D44D0), but for the scenery's, and the turning off of a whole layer (0x1D4F3C, 0x1B974C).
+- The tables that find a layer's things by name (0x1B7B5C, 0x1D44D0), but for the scenery's.
 - Of a thing with a model: colors that fade (0x1E9328), which of its materials' animations with a name run (0x1D58C0: ours leaves them all still), and a point in it (0x1E924C).
 - What a frame calls that isn't ported is in `scene_steps.h`.
 

@@ -217,6 +217,9 @@ int main() {
             action.carry_out(entity);
             say_draws();
             std::printf("answers %x\n", bits(action.m_since));
+        } else if (what == "flashes") {
+            const float seconds = words.real();
+            part->flash(CPlayerLifeComponent::Flash(words.next()), seconds);
         } else if (what == "life") {
             part->set_life(words.real(), true);
         } else if (what == "most") {

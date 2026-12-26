@@ -27,6 +27,10 @@ void fill_pass(int32_t number) {
     if (ScenePass* const pass = pass_at(number)) pass->new_layer();
 }
 
+void leave_out_things(int32_t number, bool out) {
+    if (ScenePass* const pass = pass_at(number)) pass->leave_out(out);
+}
+
 bool put_in_pass(uint32_t& marks, PassObject& object, int32_t number) {
     ScenePass* const pass = pass_at(number);
     if (!pass || pass_of(marks) == number) return false;

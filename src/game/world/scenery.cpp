@@ -49,7 +49,7 @@ Scenery::Scenery(SceneLayer& layer, const SceneryFile& file, const std::string& 
 
     if (all_there) add_groups(file, places);
     turn(StringId("sg_ALWAYS_ENABLED"), true);   // @ 0x007663D0. Only as much as one call does
-    g_large_items->m_on = true;                  // 0x001D4F3C, which also clears m_left_out in every thing
+    m_layer.leave_out(false);
 }
 
 Scenery::~Scenery() {

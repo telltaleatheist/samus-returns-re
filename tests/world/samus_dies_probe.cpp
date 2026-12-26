@@ -1,24 +1,38 @@
 // The game itself, without a window, in the first level, as a new game begins it. Samus loses her last energy to spikes, plays her end, the world stands still after half a second,
 // and after four she stands at the beginning again, with what the new game gave her. Then the level's script makes a checkpoint further on, and she dies once more: she is back there with
 // the energy, the items and what the blackboard had then, and what came after it is gone. Both times she hears the stick again.
-// It prints what is so on the way. The dump is MSR_DUMP's; saves go into a folder made for this.
+// On the way of her first end: the picture gets darker, the camera goes in front of her, the level is hidden and she flashes, then the third player lies in her place in a fog that turns white.
+// It prints what is so on the way. With MSR_PICTURES, a folder, pictures of that end are saved there, which asks the graphics card: dies_1 to dies_11 the level gets dark, dies_30 and dies_46 she
+// flashes alone, dies_63 to dies_118 the third player and the fog. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
+#include <optional>
 #include <random>
 #include <string>
+#include <utility>
+#include <vector>
 
 #include "app/run_game.h"
 #include "check.h"
 #include "game/camera/camera_component.h"
+#include "game/camera/death_camera.h"
 #include "game/collision/collider.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/file/pack_manager.h"
 #include "game/graphics/animation_nodes.h"
 #include "game/graphics/animation_tree.h"
+#include "game/graphics/draw.h"
+#include "game/graphics/draw_state.h"
+#include "game/graphics/drawer.h"
+#include "game/graphics/frame_drawing.h"
+#include "game/graphics/flat_pass.h"
+#include "game/graphics/held_model.h"
+#include "game/graphics/item_pools.h"
+#include "game/graphics/world_drawer.h"
 #include "game/input/inputs.h"
 #include "game/reflection/class.h"
 #include "game/script/script_host.h"
@@ -28,12 +42,14 @@
 #include "game/world/input_component.h"
 #include "game/world/inventory_component.h"
 #include "game/world/level_loading.h"
+#include "game/world/model_component.h"
 #include "game/world/player_life.h"
 #include "game/world/samus_movement.h"
 #include "game/world/scenario.h"
 #include "game/world/start_point.h"
 #include "game/world/trigger_component.h"
 #include "platform/fs/storages.h"
+#include "platform/gfx/settings_renderer.h"
 
 using namespace msr;
 using namespace msr::game;
@@ -66,12 +82,111 @@ void push_stick(CEntity& samus, float x) {
     for (const uint64_t key : {kInputStickX, kInputStickXFull}) dynamic_cast<CInputComponent*>(samus.way(Way::kInput))->m_listener.take({key, InputEvent::kHeld, 0.0f, x});
 }
 
+const char* const pictures = std::getenv("MSR_PICTURES");
+
+struct Told {
+    std::optional<gfx::ScreenClear> clear;           // or a draw
+    gfx::DrawSettings settings;
+    gfx::Draw draw;
+};
+struct Keeper : gfx::Renderer {
+    std::vector<Told> told;
+    void draw(const gfx::DrawSettings& settings, const gfx::Draw& draw) override { told.push_back({{}, settings, draw}); }
+    void clear(const gfx::ScreenClear& what) override { told.push_back({what, {}, {}}); }
+} keeper;
+
+// The level, less the menus.
+void save(uint32_t since) {
+    if (!pictures) return;
+    keeper.told.clear();
+    gfx::Renderer* const before = std::exchange(g_renderer, &keeper);
+    ScenePass& world = *g_frame_drawing->m_scene->m_passes[kPassWorld];
+    reset_drawing(*g_frame_drawing->m_drawer);
+    g_frame_drawing->m_drawer->tell_frame();
+    world.draw();
+    g_renderer = before;
+    static gfx::GraphicsCard::Failure failure;
+    static const auto card = gfx::GraphicsCard::open(&failure, true);
+    if (!card) return check(false, "the graphics card opens");
+    static const gfx::GraphicsCard::Picture picture = card->make_picture(gfx::SettingsRenderer::kAcross, gfx::SettingsRenderer::kTopLength);
+    {
+        gfx::SettingsRenderer renderer(card.get());
+        renderer.draw_in(picture);
+        renderer.clear({false, true, true, {0, 0, 0, 1}, 1});
+        for (Told one : keeper.told) {
+            if (one.clear) {
+                renderer.clear(*one.clear);
+                continue;
+            }
+            one.settings.changed = ~0u;
+            renderer.draw(one.settings, one.draw);
+        }
+    }
+    gfx::Image out;
+    if (!card->read(picture, &out) || !out.upright().save_png(std::string(pictures) + "/dies_" + std::to_string(since) + ".png")) check(false, "a picture is saved");
+}
+
+const ModelInPass& model_of(const CEntity& of) { return static_cast<const CModelUpdaterComponent*>(of.way(Way::kModelUpdater))->m_held->m_object; }
+
+// What is seen of her end, by its parts.
+struct Seen {
+    int count = 0;                                   // steps of the part
+    uint8_t part = 0;
+    float darkest = 2, brightest = -1;
+    bool darker = true, whiter = true;
+
+    void watch(uint32_t since, const CEntity& samus) {
+        const uint8_t now = static_cast<const IngameMode*>(g_game->m_mode)->m_end;
+        count = now == part ? count + 1 : 0, part = now;
+        const CEntity& third = *game_entities().m_third_player.get();
+        CCameraComponent& camera = *game_camera(game_entities());
+        const WorldItemDrawer& world = *g_frame_drawing->m_scene->m_passes[kPassWorld]->m_kind->world_drawer();
+        const float* const color = g_drawer->m_picture_colors[0];
+        const Vector3 at = samus.place.place();
+        const Vector3 angles = ObjectPlace(samus.place).angles();
+        if (part == 1) {
+            darker = darker && color[4] < darkest && color[1] == color[4] && color[2] == 0;
+            darkest = color[4];
+            if (count == 1) check(camera.first() && camera.first()->m_name == StringId("death") && camera.first()->m_wanted.direction.z == -1, "the camera is that of her end, and wants to look at her from the front");
+            if (since % 5 == 1) save(since);
+        } else if (part == 2) {
+            uint32_t others = 0, all = 0;
+            for (PassObject* const* each = g_frame_drawing->m_scene->m_passes[kPassWorld]->m_layer->m_objects->all(&all); others < all && (each[others]->m_left_out || each[others] == &model_of(samus) || each[others]->item()->m_kind == kCameraItem);) ++others;
+            if (count == 0) {
+                check(darker && color[4] == 0, "the picture got darker with every step, to black");
+                check(all > 20 && others == all && !g_large_items->m_on && !model_of(samus).m_left_out, "the level is hidden, and she isn't");
+                const Vector3& wanted = camera.first()->m_wanted.position;
+                check(wanted.x == at.x && wanted.y == at.y && std::abs(wanted.z - at.z - 1665.8f) < 0.1f, "the camera wants to be straight in front of her");
+            }
+            if (count == 40) check(std::abs(angles.x) < 1e-3f && std::abs(angles.z) < 1e-3f, "she is upright");
+            if (count % 16 == 15) save(since);
+        } else if (part >= 3) {
+            if (part == 3 && count == 0) {
+                check(third.on && far(third.place.place(), at) == 0 && actions_of(third).find("death") != std::string::npos, "the third player lies in her place, and plays the same end");
+                check(!model_of(samus).m_shown && model_of(third).m_shown && !model_of(third).m_left_out, "of the two only the third is seen");
+                check(world.m_fog && world.m_fog_color[0] == 0 && color[4] == 1, "in black fog");
+            }
+            whiter = whiter && world.m_fog_color[0] >= brightest;
+            brightest = world.m_fog_color[0];
+            if (part == 4 && count == 0) check(whiter && brightest == 1, "which turned white");
+            if ((part == 3 && count % 2 == 1) || (part >= 4 && count == 0) || (part == 5 && count % 20 == 19)) save(since);
+        }
+    }
+    void after(const CEntity& samus) {
+        uint32_t left = 0, all = 0;
+        for (PassObject* const* each = g_frame_drawing->m_scene->m_passes[kPassWorld]->m_layer->m_objects->all(&all); left < all && !each[left]->m_left_out;) ++left;
+        check(left == all && g_large_items->m_on && model_of(samus).m_shown && !game_entities().m_third_player.get()->on, "the level and she are seen again, and the third player is off");
+        check(game_camera(game_entities())->first()->m_name == StringId("METROID") && g_drawer->m_picture_colors[0][4] == 1, "the camera follows her again, and the picture is bright");
+    }
+} seen;
+
 // One death and the way back from it.
 struct Death {
     const char* name;
     uint32_t died = 0, back = 0;
     Vector3 lies{0, 0, 0}, stands{0, 0, 0};
     bool moved_late = false;
+    static const Death& watched();
 
     // True once she has shown that all is well again.
     bool watch(uint32_t frame, CEntity& samus, float wanted_life, bool has_ball, const char* wanted_start) {
@@ -90,6 +205,7 @@ struct Death {
         }
         const uint32_t since = frame - died;
         if (since == 2) std::printf("%u: \"%s\"\n", frame, actions_of(samus).c_str()), check(actions_of(samus).find(hers.m_death_action.c_str()) != std::string::npos && !hers.m_death_action.empty(), of + "she plays her end");
+        if (!back && this == &watched()) seen.watch(since, samus);
         if (!back) {
             if (since == 20) lies = at;
             if (since > 20 && hers.is_dead() && far(at, lies) != 0) moved_late = true;
@@ -112,6 +228,7 @@ struct Death {
             check(hers.m_life == wanted_life && items.amount(kLife) == wanted_life, of + "she has the energy that she had there");
             check(items.has(kBall) == has_ball, of + (has_ball ? "and the item that she had" : "and an item that she got later is gone"));
             stands = at;
+            seen.after(samus);
         }
         if (after > 25 && after < 60)
             push_stick(samus, 1);
@@ -119,6 +236,7 @@ struct Death {
         return after >= 80;
     }
 } first{"first death"}, second{"second death"};
+const Death& Death::watched() { return first; }
 
 // Between two walls with spikes of the first level, with so little energy that they end her. She steers to the left ones as she falls.
 void fall_into_spikes(CEntity& samus, uint32_t step) {
@@ -202,6 +320,7 @@ msr::MadeUpInput::~MadeUpInput() = default;
 void msr::MadeUpInput::step(uint32_t frame, PcInput&) { at_step(frame); }
 
 int main() {
+    if (pictures && !start_unseen()) return 1;
     const char* const dump = std::getenv("MSR_DUMP");
     std::string why;
     const auto rom = dump ? open_dump_files(dump, &why) : nullptr;
@@ -220,6 +339,6 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 28 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 28 && !wrong ? 0 : 1;
+    if (right != 41 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 41 && !wrong ? 0 : 1;
 }

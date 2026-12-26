@@ -136,7 +136,7 @@ class PassObject {
     int32_t m_shown_index = -1;      // +0xB0
     int32_t m_step_index = -1;       // +0xB4
     // +0xB8 not kept, 20 bytes: its place and size once more
-    bool m_left_out = false;         // +0xCC, set or cleared in every thing of a layer at once (0x001D4F3C)
+    bool m_left_out = false;         // +0xCC, set or cleared in every thing of a layer at once (SceneLayer::leave_out)
     bool m_seen = true;              // +0xCD, by the camera, when it was last looked for
     bool m_steps = true;             // +0xCE
     bool m_can_be_unseen = true;     // +0xCF, off: drawn wherever the camera looks
@@ -188,6 +188,7 @@ class PassObjects {
     virtual void stop_steps(PassObject& object) = 0;       // +0x2C
     virtual PassObject* const* all(uint32_t* count) = 0;   // +0x34, those shown, in the order they are drawn
     virtual void delete_all() = 0;                         // +0x3C with the function at 0x00198CAC
+    virtual void leave_out(bool out) = 0;                  // +0x3C with the functions at 0x00581F64 and 0x00581F7C, whether shown or not
     virtual void order_changed() = 0;                      // +0x40, they are put in order again at the end of the next step
 };
 
@@ -208,6 +209,7 @@ struct SceneLayer {
     bool add(PassObject* object);             // @ 0x00198FF8
     bool remove(PassObject* object);          // @ 0x00199050
     void set_camera(SceneCamera* camera);     // @ 0x00199138, which is switched on
+    void leave_out(bool out);                 // everything that it has now isn't drawn, or is again. @ 0x001D4F3C
 
     // +0x00 not kept, 4 bytes: its class, which has only this one
     PassObjects* m_objects;                   // +0x04
@@ -223,7 +225,7 @@ struct SceneLayer {
     // +0x138 not kept, 8 bytes: whether it is a world's, and its pass's room
     bool m_only_seen = true;                  // +0x140, the pass's
     bool m141 = false;                        // +0x141
-    // +0x142 not kept, 1 byte: only 0x001D4F3C uses it
+    // +0x142 not kept, 1 byte: what leave_out() was given last
 };
 
 // Where on the screen, and between which depths.

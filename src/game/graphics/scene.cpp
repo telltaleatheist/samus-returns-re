@@ -139,10 +139,21 @@ void ScenePass::new_layer() {
     set_layer(new SceneLayer(m_is_world));
 }
 
+void SceneLayer::leave_out(bool out) {
+    if (g_large_items) g_large_items->set_on(!out);
+    m_objects->leave_out(out);
+}
+
+void ScenePass::leave_out(bool out) {
+    if (m_layer) m_layer->leave_out(out);
+    if (m_first_object) m_first_object->m_left_out = false;
+}
+
 void ScenePass::delete_layer() {
     SceneLayer* const layer = m_layer;
     if (!layer) return;
     set_layer(nullptr);
+    layer->leave_out(false);
     delete std::exchange(layer->m_groups, nullptr);
     layer->m_objects->delete_all();
     delete layer;

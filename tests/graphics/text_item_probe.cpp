@@ -51,6 +51,7 @@ struct Told : PassObjects {
     void stop_steps(PassObject&) override { std::puts("steps 0"); }
     PassObject* const* all(uint32_t* count) override { *count = 0; return nullptr; }
     void delete_all() override {}
+    void leave_out(bool) override {}
     void order_changed() override { std::puts("order changed"); }
 };
 
