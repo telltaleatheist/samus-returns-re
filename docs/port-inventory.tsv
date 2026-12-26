@@ -8749,13 +8749,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002EDAD0	20				unknown	none	no evidence			
 002EDAE4	424	40			unknown	none	no evidence			
 002EDC8C	300	12			unknown	none	no evidence			
-002EDDB8	156	8	create	667	enemies	high	class 0078EA70: create			
-002EDE54	196	4		667	enemies	high	class 0078EA70: accessor			
+002EDDB8	156	8	create	667	enemies	high	class 0078EA70: create	src/game/world/damage_component.h CDamageComponent	damage registrations	
+002EDE54	196	4		667	enemies	high	class 0078EA70: accessor	src/game/world/damage_component.cpp CDamageComponent::set_layers	damage	
 002EDF18	8			667	enemies	high	class 0078EA70: vtable			
-002EDF20	4			667	enemies	high	class 0078EA70: vtable			
+002EDF20	4			667	enemies	high	class 0078EA70: vtable	src/game/world/damage_component.h CDamageComponent::renew	registrations	
 002EDF24	4			667	enemies	high	class 0078EA70: vtable			
-002EDF28	160	52	fields	667	enemies	high	class 0078EA70: fields			
-002EDFC8	2400	16		667	enemies	high	class 0078EA70: vtable			
+002EDF28	160	52	fields	667	enemies	high	class 0078EA70: fields	src/game/world/damage_component.cpp CDamageComponent::declare	registrations	
+002EDFC8	2400	16		667	enemies	high	class 0078EA70: vtable	src/game/world/damage_component.cpp CDamageComponent::step	damage	
 002EE928	16			667	enemies	high	class 0078EA70: vtable			
 002EE938	128	4		667	enemies	high	class 0078EA70: vtable			
 002EE9B8	56	4		668	graphics-engine	high	class 0078EAFC: vtable			
@@ -19017,7 +19017,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B4FA0	64				unknown	none	no evidence			
 005B4FE0	536				bosses	weak	related code 0.83, strength 2.3: callers			
 005B51F8	112				unknown	none	no evidence	src/game/world/collision_component.cpp	movements movements_real level_real	
-005B5268	512				collision	weak	related code 0.61, strength 1.4: callers, neighbors			
+005B5268	512				collision	weak	related code 0.61, strength 1.4: callers, neighbors	src/game/world/collision_component.cpp CCollisionComponent::all_marked	damage	
 005B5468	260	8			samus	weak	related code 0.60, strength 1.5: callers			
 005B556C	12	4	returns constant	704	collision	high	class 00790778: vtable			
 005B5578	352	12			unknown	none	no evidence			
@@ -22859,7 +22859,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006B9EF0	88				unknown	none	no evidence	src/game/collision/find_contact.cpp	samus_wall_jumps samus_wall_jumps_in_first_level	
 006B9F48	228				unknown	none	no evidence			
 006BA02C	88				unknown	none	no evidence			
-006BA084	744	16			unknown	none	no evidence			
+006BA084	744	16			unknown	none	no evidence	src/game/collision/find_contact.cpp NearestOfEach	damage	
 006BA36C	744	16			unknown	none	no evidence			
 006BA654	188	8			unknown	none	no evidence			
 006BA710	816	4			unknown	none	no evidence	src/game/collision/find_contact.cpp NearestTouches::touched	shots shots_in_levels	

@@ -60,6 +60,20 @@ uint32_t FourTouches::touched(const Touch& touch) { return keep(touch, m_count, 
 uint32_t ThreeTouches::touched(const Touch& touch) { return keep(touch, m_count, m_touches); }
 uint32_t TwoTouches::touched(const Touch& touch) { return keep(touch, m_count, m_touches); }
 
+uint32_t NearestOfEach::touched(const Touch& touch) {
+    const auto squared_to = [this](const Vector3& at) {
+        const float x = canonical(m_from.x - at.x), y = canonical(m_from.y - at.y), z = canonical(m_from.z - at.z);
+        return canonical(canonical(x * x + y * y) + z * z);
+    };
+    for (uint32_t i = 0; i < m_count; ++i) {
+        if (m_touches[i].m_collider.get() != touch.m_collider.get()) continue;
+        const float nearer = canonical(squared_to(m_touches[i].m_contact.m_at) - squared_to(touch.m_contact.m_at));
+        if (nearer > 0) return m_touches[i] = touch, kTouched;
+        if (nearer < 0) return 0;
+    }
+    return ShortTouchList::touched(touch);
+}
+
 uint32_t NearestTouches::touched(const Touch& touch) {
     const uint32_t answer = keep(touch, m_count, m_touches);
     if (!(answer & kTouched) && is_nearer(m_from, touch, m_touches[m_count - 1])) m_touches[m_count - 1] = touch;

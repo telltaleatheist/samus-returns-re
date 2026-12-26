@@ -202,6 +202,16 @@ Collider* CCollisionComponent::find_marked(uint32_t layers) {
     return found->m_collider.get();
 }
 
+std::vector<Collider*> CCollisionComponent::all_marked(uint32_t layers) {
+    std::vector<Collider*> found;
+    for (ColliderRow& row : m_rows) {
+        if (!row.m_collider->m8A || !(row.m_collider->m_layers & layers)) continue;
+        place(row, false);
+        found.push_back(row.m_collider.get());
+    }
+    return found;
+}
+
 Collider* CCollisionComponent::add_layers(const StringId& name, uint32_t layers) {
     const auto found = std::ranges::find(m_rows, name, &ColliderRow::m_name);   // the first alone
     if (found == m_rows.end()) return nullptr;

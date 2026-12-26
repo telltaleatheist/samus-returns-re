@@ -1,16 +1,24 @@
 # Attacks: how a creature hurts who touches it
 
-A creature hurts Samus by touching her. Two parts are needed for that. Hers finds who touches her (`CDamageComponent`, step 0x2EDFC8, not ported yet) and asks the toucher's attack part. That one, `CAttackComponent`
+A creature hurts Samus by touching her. Two parts are needed for that. Hers finds who touches her (`CDamageComponent`, `damage_component.h`) and asks the toucher's attack part. That one, `CAttackComponent`
 (`attack_component.h`), knows how much it hurts, makes a [hit](life.md) of it, and gives that to her life part. The entity keeps the attack part at +0x180.
 
 | class | made from | where it is |
 |---|---|---|
 | `CAttackComponent` | `CComponent` | `attack_component.h` (0x79A9BC, vtable 0x6CEF98, 0xA0 bytes) |
 | `CAIAttackComponent` | `CAttackComponent` | `ai_attack_component.h` (0x79A930, vtable 0x6D110C, 0x1EC bytes; the entity keeps it at +0x190 as well): creatures with an AI, which choose among attacks |
+| `CDamageComponent` | `CComponent` | `damage_component.h` (0x78EA70, vtable 0x6CF2BC, 0x50 bytes): of one who can be hurt by a touch |
 | `CAttack` | `CTypedObject` | `attack.h` (0x77B898, vtable 0x6E0704, 0x10 bytes): one of those attacks. The base does nothing |
 | `CTsumuriAttackComponent`, `CSwarmAttackComponent`, and eight of bosses and others | `CAttackComponent` or the one above | not ported |
 
 Their settings are a `CCharClassAttackComponent` (0x78E48C, vtable 0x6DA070, 0xB8 bytes), apart from the first two of the last row, which have more. A creature whose attack part isn't ported has its settings, but hurts nobody.
+
+## Who touches her (0x2EDFC8)
+
+At each step her part takes her colliders on its own layers (+0x34, "HITTABLE_PLAYER") that their file marks, and looks in the level's space for others on the layers of who may hurt her (+0x36, "DAMAGE"). An actor file can name
+other layers ("DamageValues", 0x2EDE54). For each of her colliders up to 10 contacts count: of each other collider the one nearest to the place of hers, and any that is just as near (0x6BA084).
+
+The attack part of whose collider it is hears of each contact, until it has hurt her; then it isn't asked again in that step. One who is being deleted hurts nobody. Neither does one who is dead, unless she only reacts to hits.
 
 ## What a touch does (0x2E63F8)
 
@@ -56,6 +64,7 @@ puts anyone there. Nothing found sets +0x188 either, nor +0x18B, for an AI that 
 
 ## Not ported yet
 
+- **Samus's melee attack:** while her gun part is at one (+0x148), no collider on an enemy's hittable layers hurts her (in 0x2EDFC8).
 - **Samus's counter:** in 0x2E58C4, at a melee attack or a counter her gun part is asked first (0x34BF3C), and may stop the attack.
 - Who else is told that it hurt someone (+0x48, with 0x2E53B4 and 0x2E55BC). The one found is the creature's navigation (0x3A1840), whose ported modes do nothing with it.
 - At an attack's end: that it no longer waits for its turn (0x15D4F0) and that its AI lets go of the attack (0x256B58).

@@ -33,6 +33,7 @@
 #include "game/world/aim_component.h"
 #include "game/world/ai_attack_component.h"
 #include "game/world/attack_component.h"
+#include "game/world/damage_component.h"
 #include "game/world/animation_component.h"
 #include "game/world/callbacks_component.h"
 #include "game/world/collision_component.h"
@@ -149,6 +150,7 @@ std::span<CClass* const> all_classes() {
         &game::CCharClassFXComponent::s_class,
         &game::CCharClassModelUpdaterComponent::s_class,
         &game::CColliderTriggerComponent::s_class,
+        &game::CDamageComponent::s_class,
         &game::CTunableDroppable::s_class,
         &game::CTunableDropComponent::s_class,
         &game::CFleechSwarmSpawnPointComponent::s_class,

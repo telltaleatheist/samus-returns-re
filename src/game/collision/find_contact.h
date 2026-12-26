@@ -59,6 +59,16 @@ class ShortTouchList : public TouchListener {
     std::array<Touch, 10> m_touches;                 // +0x08
 };
 
+// The same, but of a collider that it has already only the contact that is nearer to a place. One that is as near is kept as well. vtable 0x006E76B0
+class NearestOfEach : public ShortTouchList {
+ public:
+    static constexpr uint32_t k3dsSize = 0x244;
+    explicit NearestOfEach(const Vector3& from) : m_from(from) {}
+    uint32_t touched(const Touch& touch) override;   // @ 0x006BA084
+
+    Vector3 m_from;                                  // +0x238
+};
+
 // The same for 4. vtable 0x006E768C
 class FourTouches : public TouchListener {
  public:
