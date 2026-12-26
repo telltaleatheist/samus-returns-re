@@ -1,7 +1,8 @@
 # What creatures do: the AI part
 
 A creature's AI is a part of it, a `CAIComponent` (`ai_component.h`, vtable 0x6CC11C). It knows how things are around the creature, and has a state that says what it does. Most creatures' state goes
-through a behavior tree. Ported is the frame: the part's life, its step, the states and what scripts give it. The trees, the attacks and the movement aren't, so a creature with an AI does nothing by it.
+through a behavior tree. Ported are the part's life, its step, the states, what scripts give it, and the tree with the nodes that the gullugg's has. The attacks and the movement aren't, so a creature
+goes through its tree but doesn't move or attack by it.
 Of the 3DS's classes with an AI of their own, ours has the gullugg's (`CGulluggAIComponent`), a flying creature.
 
 ## A step (0x25B630)
@@ -24,6 +25,28 @@ In a step the state steps and then says what follows; that one steps too, with a
 A state may be followed by another when the AI is ignored, when the target is dead or when the creature is dead; of these the last that holds counts. No settings that are ported name such a state.
 When a creature comes out of the store its machine begins again with `INITIAL` (0x256560).
 
+## The behavior tree
+
+The settings name a file (`m_sBehaviorTreePath`, "BTRE"; 0x289588). It has the values that the tree works with, which a creature gets when a spawn point makes it (0x5C9614), and then the nodes: each its
+class, its fields by name, and its children. It is read once for all creatures of a kind, and each gets a copy of its own (0x5A5000, 0x275974). `behavior_tree.h`, `composites.h`, `behaviors.h`.
+
+**A step** (0x27B414) goes through a queue of the nodes that are on, each with how it is with it: new, running, aborting, or waiting for its children. A node runs once and answers. One that is over tells
+its parent, which goes to the front of the queue, and so does each child that begins: so all that follows from the end of a node happens in the same step. What goes on comes back at the next. When more than
+401 nodes have had their turn, the rest waits for the next step.
+
+| Node | What it does |
+|---|---|
+| `CSequence` | its children one after the other, until one fails |
+| `CSelector` | the same, until one succeeds |
+| `CParallel` | all side by side; the first that ends decides, and the others are aborted |
+| `CRepeat` | its child again and again; with `m_bWait` from the next step on |
+| `CBaseCondition` | asks, and answers yes and no with the statuses that it is given; "Running" asks again. `CIsDead`, `CIsElectrified`, `CIsAIIgnored`, `CHasTrackAtCondition` (a tag of its action) |
+| `CWaitAction` | waits some seconds, given as a number or as the name of a value or a setting |
+| `CSetCrazyEndAnimAction` | once its action has the tag "Allow Crazy End", starts the one that ends being crazy |
+| `CIdleAction` | goes on until it is aborted |
+
+`CCanAttackCondition`, `CAttackAction` and `CFollowPathAction` have their fields only: the first says no, the second fails, the third goes on and does nothing.
+
 ## Electrified
 
 Samus's lightning armor electrifies who touches it for some seconds (0x2592F8). When they are over, an action with the tag "Electrified" gives way to the one that `m_sElectrifiedPushEndAnim` names. Going
@@ -40,7 +63,9 @@ Its settings name the creature's life ([life.md](life.md)). One whose AI says so
 
 ## Not ported yet
 
-- **The tree** of `BEHAVIORTREE`: 0x371AE4, 0x371B68, 0x371BEC, 0x371DB8, and what 0x371DEC, 0x371E10 and 0x371E48 do with it.
+- **Of the tree:** that a creature may wait for its attack (0x371BEC, and in 0x371E48) and what nodes hear of events (0x371DB8). `CCanAttackCondition` (0x283610), `CAttackAction` (0x27AA68, 0x27A83C,
+  0x27A8E8), `CFollowPathAction` (0x27F570, 0x27ED9C, 0x27F08C, 0x27F3E8), `CTargetDistanceCondition` (0x2919D8). An action that waits for its own end, or begins where the last one was (in 0x280D88). A
+  vector among a file's values. A node that a script adds (0x27AC1C). The classes of nodes that only other creatures' trees have.
 - **Attacks:** 0x5BABF4, 0x256930, the settings' +0x30, the gullugg's 0x412364 and 0x4125C0; which comes next (0x258794); and the object at `*0x76F228` where those wait who want to attack (0x15D4F0, 0x15CF18,
   0x180B24, 0x274AB8).
 - **Paths:** the level's (0x59D734), which `AddPresetLogicPath` (0x257A54, 0x257AFC) and `AddIdleLogicPath` (0x256898) name; whether a target can be reached by one (0x2590FC, 0x38D43C, 0x38D180); a path
@@ -48,11 +73,11 @@ Its settings name the creature's life ([life.md](life.md)). One whose AI says so
 - **Orders to its navigation:** 0x1E2360, and that `IDLE` looks at the target (0x25CB30).
 - **What it hears of hits** (0x258084, 0x5A2448), and that it is one of four lists' members (0x5414F4, 0x5415B0, 0x54166C, 0x541724).
 - **Effects:** of the crazy (0x255EFC, 0x2657FC), the electrified, and an electric area (0x24A3CC, 0x24A70C, 0x5A3060).
-- **Its script's functions:** `PreBeginPlay`, `ConfigureEnemyDef`, `BeginPlay` (0x203D84, 0x25C1AC), and the one when a spawn point made it (0x25C400, 0x5C9614).
+- **Its script's functions:** `PreBeginPlay`, `ConfigureEnemyDef`, `BeginPlay` (0x203D84, 0x25C1AC), and the one when a spawn point made it (0x25C400).
 - A vector by `AddBlackboardParam`; a target that its own part for it names (+0x198 of the entity); a boss that is a placeholder (0x5A079C), and a placeholder's look (0x553F20); whether one without a model is
   in view (0x1BE718), which ours takes to be; whether the gullugg goes up or down (+0x920, 0x3685A4).
 
 ## Tests
 
 `ai`: a gullugg's part with plain settings and with those of a tree, in drawn surroundings, with drawn clocks and with drawn states that follow. After each step or call all that ours keeps, its values and
-its states are compared with the original's, bit by bit. What is stood in for is named in the test's head.
+its states are compared with the original's, bit by bit; and with a drawn file its tree: which nodes are on, and what each node keeps. What is stood in for is named in the test's head.

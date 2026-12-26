@@ -10,6 +10,9 @@
 namespace msr::game {
 
 class CEntity;
+class CBehaviorTree;
+
+bool is_dead(const CEntity* entity);
 
 // vtable 0x006CC0D8
 class CAIBaseState : public CTypedObject {
@@ -22,6 +25,7 @@ class CAIBaseState : public CTypedObject {
     CAIBaseState() = default;                         // @ 0x002556DC
     virtual const char* own_name() const { return "BASE"; }   // what vtable +0x14 sets. @ 0x0025556C
     void belong_to(CEntity& creature);                // vtable +0x18. @ 0x0025537C
+    virtual void prepare() {}                         // vtable +0x20, before its creature's first step. @ 0x0025557C
     virtual void begins(CAIBaseState* /*before*/) {}  // vtable +0x24. @ 0x002556D8
     virtual void step(float /*delta*/) {}             // vtable +0x28. @ 0x002556D4
     virtual void ends(CAIBaseState* /*next*/) {}      // vtable +0x2C. @ 0x002556CC
@@ -82,14 +86,23 @@ class CAIIdleState : public CAIState {
 };
 
 // Goes through the creature's behavior tree. vtable 0x006D472C
-// Left out: the tree (0x00371AE4, 0x00371B68, and of 0x00371E48, 0x00371E10 and 0x00371DEC all but the base's; 0x00371DB8, 0x00371BEC).
+// Left out: those that wait to attack (0x00371BEC, and in 0x00371E48), and what the nodes hear of events (0x00371DB8).
 class CAIBehaviorTreeState : public CAIState {
  public:
     static constexpr uint32_t k3dsSize = 0x3C;
     static CClass s_class;   // @ 0x0078D830
     static void declare(Declare<CAIBehaviorTreeState>& d);
     const CClass* get_class() const override { return &s_class; }
+
+    CAIBehaviorTreeState();                                       // @ 0x00371B0C
+    ~CAIBehaviorTreeState() override;
     const char* own_name() const override { return "BEHAVIORTREE"; }   // @ 0x00371B58
+    void prepare() override;                                      // @ 0x00371B68
+    void begins(CAIBaseState* before) override;                   // @ 0x00371E48
+    void step(float delta) override;                              // @ 0x00371E10
+    void ends(CAIBaseState* next) override;                       // @ 0x00371DEC
+
+    std::unique_ptr<CBehaviorTree> m_tree;                        // +0x38
 };
 
 // vtable 0x006CDF08

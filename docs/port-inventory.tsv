@@ -6205,7 +6205,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002554F4	104	8	create	107	enemies	high	class 00779C10: create			
 0025555C	16			107	enemies	high	file 107: between 002554F4 and 0025556C			
 0025556C	16	4		107	enemies	high	class 00779C10: vtable	src/game/world/ai_states.h CAIBaseState::own_name	ai	
-0025557C	4			107	enemies	high	class 00779C10: vtable			
+0025557C	4			107	enemies	high	class 00779C10: vtable	src/game/world/ai_states.h CAIBaseState::prepare	ai	
 00255580	60			107	enemies	high	file 107: between 0025557C and 002555BC			
 002555BC	4			107	enemies	high	class 00779C10: vtable			
 002555C0	4		fields	107	enemies	high	class 00779C10: fields			
@@ -6603,7 +6603,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0027585C	148	8		164	enemies	high	class 0077C5B8: vtable			
 002758F0	24				unknown	none	no evidence			
 00275908	108				unknown	none	no evidence	src/game/reflection/class_table.h	class_by_hash_00275908	
-00275974	700	12		863	engine	high	file 863: reads its variable 007994B0			
+00275974	700	12		863	engine	high	file 863: reads its variable 007994B0	src/game/behavior/behavior_tree.cpp with_fields_of	ai	
 00275C30	1092	16		863	engine	high	file 863: between 00275974 and 00276074			
 00276074	68	4	create	863	engine	high	class 007994B0: create			
 002760B8	1448	16		863	engine	high	file 863: between 00276074 and 002766FC	src/game/script/arguments.cpp set_fields	script_calls	
@@ -6640,22 +6640,22 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00278E98	16			703	samus	high	class 0079064C: vtable			
 00278EA8	88	4			samus	likely	related code 0.91, strength 2.5: callers, neighbors			
 00278F00	56				samus	likely	related code 0.86, strength 2.0: callers, neighbors			
-00278F38	748				unknown	none	no evidence			
+00278F38	748				unknown	none	no evidence	src/game/behavior/composites.cpp CComposite::copy_to	ai	
 00279224	80				enemies	weak	related code 0.67, strength 1.0: neighbors			
-00279274	4		fields	235	enemies	high	class 0077EC14: fields			
-00279278	488	4		235	enemies	high	class 0077EC14: vtable			
-00279460	80			235	enemies	high	file 235: between 00279278 and 002794B0			
-002794B0	92	4		235	enemies	high	class 0077EC14: constructor			
+00279274	4		fields	235	enemies	high	class 0077EC14: fields	src/game/behavior/composites.cpp CComposite::declare	registrations	
+00279278	488	4		235	enemies	high	class 0077EC14: vtable	src/game/behavior/composites.cpp CComposite::add	ai	
+00279460	80			235	enemies	high	file 235: between 00279278 and 002794B0	src/game/behavior/composites.cpp CComposite::belong_to	ai	
+002794B0	92	4		235	enemies	high	class 0077EC14: constructor	src/game/behavior/composites.h CComposite::CComposite	ai	
 0027950C	16			235	enemies	high	class 0077EC14: vtable			
-0027951C	228	4		235	enemies	high	class 0077EC14: vtable			
-00279600	104				enemies	weak	related code 0.82, strength 1.5: neighbors			
+0027951C	228	4		235	enemies	high	class 0077EC14: vtable	src/game/behavior/composites.cpp CComposite::~CComposite	ai	
+00279600	104				enemies	weak	related code 0.82, strength 1.5: neighbors	src/game/behavior/composites.cpp CDecorator::copy_to	ai	
 00279668	20				enemies	weak	related code 1.00, strength 1.5: neighbors			
-0027967C	4		fields	292	enemies	high	class 00780B10: fields			
-00279680	252	4		292	enemies	high	class 00780B10: vtable			
-0027977C	20			292	enemies	high	file 292: between 00279680 and 00279790			
-00279790	40	4		292	enemies	high	class 00780B10: constructor			
+0027967C	4		fields	292	enemies	high	class 00780B10: fields	src/game/behavior/composites.cpp CDecorator::declare	registrations	
+00279680	252	4		292	enemies	high	class 00780B10: vtable	src/game/behavior/composites.cpp CDecorator::add	ai	
+0027977C	20			292	enemies	high	file 292: between 00279680 and 00279790	src/game/behavior/composites.cpp CDecorator::belong_to	ai	
+00279790	40	4		292	enemies	high	class 00780B10: constructor	src/game/behavior/composites.h CDecorator::CDecorator	ai	
 002797B8	76	4		292	enemies	high	class 00780B10: vtable			
-00279804	64	4		292	enemies	high	class 00780B10: vtable			
+00279804	64	4		292	enemies	high	class 00780B10: vtable	src/game/behavior/composites.h CDecorator::~CDecorator	ai	
 00279844	64	4	create	260	enemies	high	class 0077F99C: create			
 00279884	52	20	fields	260	enemies	high	class 0077F99C: fields			
 002798B8	68			260	enemies	high	file 260: between 00279884 and 002798FC			
@@ -6673,14 +6673,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00279AF8	36	4		205	enemies	high	class 0077DBF4: vtable			
 00279B1C	4			232	enemies	high	class 0077EA88: vtable			
 00279B20	4			232	enemies	high	class 0077EA88: vtable			
-00279B24	4		fields	232	enemies	high	class 0077EA88: fields			
+00279B24	4		fields	232	enemies	high	class 0077EA88: fields	src/game/behavior/behaviors.cpp CBaseAction::declare	registrations	
 00279B28	32	4		232	enemies	high	class 0077EA88: constructor			
 00279B48	16			232	enemies	high	class 0077EA88: vtable			
-00279B58	4		fields	192	enemies	high	class 0077D4FC: fields			
+00279B58	4		fields	192	enemies	high	class 0077D4FC: fields	src/game/behavior/behaviors.cpp CGotoAction::declare	registrations	
 00279B5C	76	4	create	203	enemies	high	class 0077DADC: create			
-00279BA8	476	8		203	enemies	high	file 203: between 00279B5C and 00279D8C			
-00279D84	8			203	enemies	high	file 203: between 00279B5C and 00279D8C			
-00279D8C	88	48	fields	203	enemies	high	class 0077DADC: fields			
+00279BA8	476	8		203	enemies	high	file 203: between 00279B5C and 00279D8C	src/game/behavior/behaviors.h CIdleAction::run	ai	
+00279D84	8			203	enemies	high	file 203: between 00279B5C and 00279D8C	src/game/behavior/behaviors.h CBaseAction::abort	ai	
+00279D8C	88	48	fields	203	enemies	high	class 0077DADC: fields	src/game/behavior/behaviors.cpp CIdleAction::declare	registrations	
 00279DE4	16			203	enemies	high	class 0077DADC: vtable			
 00279DF4	64	4	create	266	samus	high	class 0077FCE4: create			
 00279E34	4		fields	266	samus	high	class 0077FCE4: fields			
@@ -6694,16 +6694,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0027A024	16			207	enemies	high	class 0077DCF4: vtable			
 0027A034	128	16	create	230	enemies	high	class 0077E97C: create			
 0027A0B4	4			230	enemies	high	file 230: between 0027A034 and 0027A0F4			0027A0B8
-0027A0B8	52			230	enemies	high	file 230: between 0027A034 and 0027A0F4			
-0027A0EC	8			230	enemies	high	file 230: between 0027A034 and 0027A0F4			
-0027A0F4	204	108	fields	230	enemies	high	class 0077E97C: fields			
-0027A1C0	88	8		230	enemies	high	file 230: between 0027A0F4 and 0027A218			
+0027A0B8	52			230	enemies	high	file 230: between 0027A034 and 0027A0F4	src/game/behavior/behaviors.cpp CWaitAction::run	ai	
+0027A0EC	8			230	enemies	high	file 230: between 0027A034 and 0027A0F4	src/game/behavior/behaviors.h CBaseAction::abort	ai	
+0027A0F4	204	108	fields	230	enemies	high	class 0077E97C: fields	src/game/behavior/behaviors.cpp CWaitAction::declare	registrations	
+0027A1C0	88	8		230	enemies	high	file 230: between 0027A0F4 and 0027A218	src/game/behavior/behaviors.cpp CWaitAction::begin	ai	
 0027A218	84	16		230	enemies	high	class 0077E97C: constructor			
 0027A26C	36	4		230	enemies	high	class 0077E97C: vtable			
 0027A290	32	4		230	enemies	high	class 0077E97C: vtable			
 0027A2B0	64	4	create	261	enemies	high	class 0077FA28: create			
-0027A2F0	4		fields	261	enemies	high	class 0077FA28: fields			
-0027A2F4	64			261	enemies	high	file 261: between 0027A2F0 and 0027A334			
+0027A2F0	4		fields	261	enemies	high	class 0077FA28: fields	src/game/behavior/behaviors.cpp CIsAIIgnored::declare	registrations	
+0027A2F4	64			261	enemies	high	file 261: between 0027A2F0 and 0027A334	src/game/behavior/behaviors.cpp CIsAIIgnored::holds	ai	
 0027A334	16			261	enemies	high	class 0077FA28: vtable			
 0027A344	64	4	create	262	enemies	high	class 0077FAB4: create			
 0027A384	4		fields	262	enemies	high	class 0077FAB4: fields			
@@ -6723,36 +6723,36 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0027A7D0	108	8	create	173	enemies	high	class 0077CA98: create			
 0027A83C	172	8		173	enemies	high	file 173: between 0027A7D0 and 0027A95C			
 0027A8E8	116	4		173	enemies	high	file 173: between 0027A7D0 and 0027A95C			
-0027A95C	264	160	fields	173	enemies	high	class 0077CA98: fields			
+0027A95C	264	160	fields	173	enemies	high	class 0077CA98: fields	src/game/behavior/behaviors.cpp CAttackAction::declare	registrations	
 0027AA64	4			173	enemies	high	file 173: between 0027A95C and 0027ABB0			
 0027AA68	328	20		173	enemies	high	file 173: between 0027A95C and 0027ABB0			
 0027ABB0	64	8		173	enemies	high	class 0077CA98: sets its vtable			
 0027ABF0	44	4		173	enemies	high	class 0077CA98: vtable			
 0027AC1C	580	12		301	enemies	high	class 00780F90: accessor			
 0027AE60	64		create	301	enemies	high	class 00780F90: create			
-0027AEA0	160	52	fields	301	enemies	high	class 00780F90: fields			
+0027AEA0	160	52	fields	301	enemies	high	class 00780F90: fields	src/game/behavior/behavior_tree.cpp CBehaviorTree::declare	registrations	
 0027AF40	72				enemies	likely	related code 1.00, strength 2.7: callers, neighbors			
-0027AF88	140	4			enemies	likely	related code 1.00, strength 3.5: callers, neighbors			
+0027AF88	140	4			enemies	likely	related code 1.00, strength 3.5: callers, neighbors	src/game/behavior/behavior_tree.cpp CBehaviorTree::begin	ai	
 0027B014	140	4			enemies	likely	related code 1.00, strength 2.7: callers, neighbors, callees			
-0027B0A0	424	4			enemies	likely	related code 1.00, strength 3.7: callers, neighbors			
-0027B248	132	4			enemies	likely	related code 1.00, strength 2.7: callers, neighbors			
+0027B0A0	424	4			enemies	likely	related code 1.00, strength 3.7: callers, neighbors	src/game/behavior/behavior_tree.cpp CBehaviorTree::abort	ai	
+0027B248	132	4			enemies	likely	related code 1.00, strength 2.7: callers, neighbors	src/game/behavior/behavior_tree.cpp CBehaviorTree::begin	ai	
 0027B2CC	28			295	enemies	high	class 00780C90: vtable			0027B2E8
-0027B2E8	300	4			enemies	likely	related code 1.00, strength 4.7: callers, neighbors			
-0027B414	560	8			enemies	weak	related code 0.70, strength 4.1: neighbors, shared data, callers			
+0027B2E8	300	4			enemies	likely	related code 1.00, strength 4.7: callers, neighbors	src/game/behavior/behavior_tree.cpp CBehaviorTree::go_on	ai	
+0027B414	560	8			enemies	weak	related code 0.70, strength 4.1: neighbors, shared data, callers	src/game/behavior/behavior_tree.cpp CBehaviorTree::step	ai	
 0027B644	36				enemies	likely	related code 1.00, strength 3.2: callers, neighbors			
-0027B668	284	16		301	enemies	high	class 00780F90: constructor			
+0027B668	284	16		301	enemies	high	class 00780F90: constructor	src/game/behavior/behavior_tree.h CBehaviorTree::CBehaviorTree	ai	
 0027B784	100	4		301	enemies	high	class 00780F90: vtable			
-0027B7E8	84	4		301	enemies	high	class 00780F90: vtable			
+0027B7E8	84	4		301	enemies	high	class 00780F90: vtable	src/game/behavior/behavior_tree.h CBehaviorTree::~CBehaviorTree	ai	
 0027B83C	64	4	create	278	enemies	high	class 00780368: create			
 0027B87C	4		fields	278	enemies	high	class 00780368: fields			
 0027B880	100	4		278	enemies	high	file 278: between 0027B87C and 0027B8E4			
 0027B8E4	16			278	enemies	high	class 00780368: vtable			
-0027B8F4	56				enemies	likely	related code 1.00, strength 2.0: neighbors			
+0027B8F4	56				enemies	likely	related code 1.00, strength 2.0: neighbors	src/game/behavior/base_condition.h CBaseCondition::run	ai	
 0027B92C	4			233	enemies	high	class 0077EB08: vtable			
-0027B930	8			233	enemies	high	file 233: between 0027B92C and 0027B938			
+0027B930	8			233	enemies	high	file 233: between 0027B92C and 0027B938	src/game/behavior/base_condition.h CBaseCondition::abort	ai	
 0027B938	4			233	enemies	high	class 0077EB08: vtable			
 0027B93C	304	184	fields	233	enemies	high	class 0077EB08: fields	src/game/behavior/base_condition.cpp CBaseCondition::declare	registrations	
-0027BA6C	56	4		233	enemies	high	class 0077EB08: constructor			
+0027BA6C	56	4		233	enemies	high	class 0077EB08: constructor	src/game/behavior/base_condition.h CBaseCondition::CBaseCondition	ai	
 0027BAA4	16			233	enemies	high	class 0077EB08: vtable			
 0027BAB4	4			233	enemies	high	class 0077EB08: vtable			
 0027BAB8	92	8	create	240	enemies	high	class 0077EEB8: create			
@@ -6761,8 +6761,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0027BBD0	48	8		240	enemies	high	class 0077EEB8: sets its vtable			
 0027BC00	36	4		240	enemies	high	class 0077EEB8: vtable			
 0027BC24	64	4	create	264	enemies	high	class 0077FBCC: create			
-0027BC64	4		fields	264	enemies	high	class 0077FBCC: fields			
-0027BC68	56	4		264	enemies	high	file 264: between 0027BC64 and 0027BCA0			
+0027BC64	4		fields	264	enemies	high	class 0077FBCC: fields	src/game/behavior/behaviors.cpp CIsElectrified::declare	registrations	
+0027BC68	56	4		264	enemies	high	file 264: between 0027BC64 and 0027BCA0	src/game/behavior/behaviors.cpp CIsElectrified::holds	ai	
 0027BCA0	16			264	enemies	high	class 0077FBCC: vtable			
 0027BCB0	140	8	create	167	enemies	high	class 0077C75C: create			
 0027BD3C	344	8		167	enemies	high	file 167: between 0027BCB0 and 0027BE9C			
@@ -6851,7 +6851,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0027ED9C	752	20		190	enemies	high	file 190: reads its variable 00714DB8			
 0027F08C	8			190	enemies	high	file 190: between 0027ED9C and 0027F0A0			
 0027F094	12			190	enemies	high	file 190: between 0027ED9C and 0027F0A0			
-0027F0A0	516	332	fields	190	enemies	high	class 0077D3E4: fields			
+0027F0A0	516	332	fields	190	enemies	high	class 0077D3E4: fields	src/game/behavior/behaviors.cpp CFollowPathAction::declare	registrations	
 0027F2A4	324	8		190	enemies	high	file 190: between 0027F0A0 and 0027F870			
 0027F3E8	392	16		190	enemies	high	file 190: between 0027F0A0 and 0027F870			
 0027F570	768	24		190	enemies	high	file 190: between 0027F0A0 and 0027F870			
@@ -6878,10 +6878,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00280D60	4		fields	246	enemies	high	class 0077F200: fields			
 00280D64	20			246	enemies	high	file 246: between 00280D60 and 00280D78			
 00280D78	16			246	enemies	high	class 0077F200: vtable			
-00280D88	748	20			enemies	weak	related code 0.82, strength 1.5: neighbors			
-00281074	8				enemies	weak	related code 1.00, strength 1.5: neighbors			
-0028107C	284	164	fields	171	enemies	high	class 0077C98C: fields			
-00281198	24			171	enemies	high	file 171: between 0028107C and 002811B0			
+00280D88	748	20			enemies	weak	related code 0.82, strength 1.5: neighbors	src/game/behavior/behaviors.cpp CSetEndAnimAction::run	ai	
+00281074	8				enemies	weak	related code 1.00, strength 1.5: neighbors	src/game/behavior/behaviors.h CBaseAction::abort	ai	
+0028107C	284	164	fields	171	enemies	high	class 0077C98C: fields	src/game/behavior/behaviors.cpp CSetEndAnimAction::declare	registrations	
+00281198	24			171	enemies	high	file 171: between 0028107C and 002811B0	src/game/behavior/behaviors.h CSetEndAnimAction::begin	ai	
 002811B0	48	4		171	enemies	high	class 0077C98C: constructor			
 002811E0	16			171	enemies	high	class 0077C98C: vtable			
 002811F0	80	8	create	228	enemies	high	class 0077E864: create			
@@ -6943,7 +6943,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00283454	24			297	enemies	high	file 297: between 002833EC and 0028346C			
 0028346C	16			297	enemies	high	class 00780D90: vtable			
 0028347C	104	8	create	238	enemies	high	class 0077EDA0: create			
-002834E4	300	172	fields	238	enemies	high	class 0077EDA0: fields			
+002834E4	300	172	fields	238	enemies	high	class 0077EDA0: fields	src/game/behavior/behaviors.cpp CCanAttackCondition::declare	registrations	
 00283610	964	8		238	enemies	high	file 238: between 002834E4 and 002839D4			
 002839D4	60	8		238	enemies	high	class 0077EDA0: sets its vtable			
 00283A10	36	4		238	enemies	high	class 0077EDA0: vtable			
@@ -7014,20 +7014,20 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00289190	464	268	fields	204	enemies	high	class 0077DB68: fields			
 00289360	104	12		204	enemies	high	class 0077DB68: sets its vtable			
 002893C8	60	4		204	enemies	high	class 0077DB68: vtable			
-00289404	388	20			enemies	weak	related code 0.78, strength 3.5: neighbors, callers			
-00289588	3220	48			enemies	likely	related code 1.00, strength 3.8: callers, shared data, neighbors			
+00289404	388	20			enemies	weak	related code 0.78, strength 3.5: neighbors, callers	src/game/behavior/behavior_tree.cpp read_node	ai	
+00289588	3220	48			enemies	likely	related code 1.00, strength 3.8: callers, shared data, neighbors	src/game/behavior/behavior_tree.cpp BehaviorTreeFile::read	ai	
 0028A21C	88				enemies	weak	related code 0.82, strength 2.0: neighbors			
-0028A274	96				enemies	likely	related code 1.00, strength 2.1: callers, neighbors			
-0028A2D4	276				enemies	likely	related code 1.00, strength 3.5: callers, callees, neighbors			
-0028A3E8	244	12			enemies	likely	related code 0.96, strength 3.3: callers, neighbors			
+0028A274	96				enemies	likely	related code 1.00, strength 2.1: callers, neighbors	src/game/behavior/behavior_tree.cpp BehaviorTreeFiles::use	ai	
+0028A2D4	276				enemies	likely	related code 1.00, strength 3.5: callers, callees, neighbors	src/game/behavior/behavior_tree.cpp BehaviorTreeFiles::let_go		
+0028A3E8	244	12			enemies	likely	related code 0.96, strength 3.3: callers, neighbors	src/game/behavior/behavior_tree.cpp BehaviorTreeFiles::BehaviorTreeFiles	ai	
 0028A4DC	68	8	create	194	enemies	high	class 0077D608: create			
 0028A520	4		fields	194	enemies	high	class 0077D608: fields			
 0028A524	232	4		194	enemies	high	file 194: between 0028A520 and 0028A77C			
 0028A60C	368			194	enemies	high	file 194: between 0028A520 and 0028A77C			
 0028A77C	36	4		194	enemies	high	class 0077D608: vtable			
 0028A7A0	84	8	create	237	enemies	high	class 0077ED14: create			
-0028A7F4	68	28	fields	237	enemies	high	class 0077ED14: fields			
-0028A838	56			237	enemies	high	file 237: between 0028A7F4 and 0028A870			
+0028A7F4	68	28	fields	237	enemies	high	class 0077ED14: fields	src/game/behavior/behaviors.cpp CHasTrackAtCondition::declare	registrations	
+0028A838	56			237	enemies	high	file 237: between 0028A7F4 and 0028A870	src/game/behavior/behaviors.cpp CHasTrackAtCondition::holds	ai	
 0028A870	40	8		237	enemies	high	class 0077ED14: sets its vtable			
 0028A898	36	4		237	enemies	high	class 0077ED14: vtable			
 0028A8BC	64	4	create	244	enemies	high	class 0077F0E8: create			
@@ -7122,9 +7122,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0028D2D4	80	8		168	enemies	high	class 0077C7E8: sets its vtable			
 0028D324	52	4		168	enemies	high	class 0077C7E8: vtable			
 0028D358	100	4	create	169	enemies	high	class 0077C874: create			
-0028D3BC	36	4		169	enemies	high	file 169: between 0028D358 and 0028D3E0			
-0028D3E0	4		fields	169	enemies	high	class 0077C874: fields			
-0028D3E4	12	4	returns constant	169	enemies	high	file 169: reads its variable 007129A8			
+0028D3BC	36	4		169	enemies	high	file 169: between 0028D358 and 0028D3E0	src/game/behavior/behaviors.cpp CSetCrazyEndAnimAction::end_action	ai	
+0028D3E0	4		fields	169	enemies	high	class 0077C874: fields	src/game/behavior/behaviors.cpp CSetCrazyEndAnimAction::declare	registrations	
+0028D3E4	12	4	returns constant	169	enemies	high	file 169: reads its variable 007129A8	src/game/behavior/behaviors.h CSetCrazyEndAnimAction::allowed_by	ai	
 0028D3F0	16			169	enemies	high	class 0077C874: vtable			
 0028D400	92	8	create	172	enemies	high	class 0077CA18: create			
 0028D45C	8			172	enemies	high	file 172: between 0028D400 and 0028D46C			
@@ -7594,32 +7594,32 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0029C844	304	28		628	bosses	high	file 628: between 0029C794 and 0029C974			
 0029C974	16			628	bosses	high	class 0078CF20: vtable			
 0029C984	64	4	create	263	enemies	high	class 0077FB40: create			
-0029C9C4	4		fields	263	enemies	high	class 0077FB40: fields			
-0029C9C8	44			263	enemies	high	file 263: between 0029C9C4 and 0029C9F4			
+0029C9C4	4		fields	263	enemies	high	class 0077FB40: fields	src/game/behavior/behaviors.cpp CIsDead::declare	registrations	
+0029C9C8	44			263	enemies	high	file 263: between 0029C9C4 and 0029C9F4	src/game/behavior/behaviors.cpp CIsDead::holds	ai	
 0029C9F4	16			263	enemies	high	class 0077FB40: vtable			
 0029CA04	84	4	create	294	enemies	high	class 00780C10: create			
-0029CA58	88			294	enemies	high	file 294: between 0029CA04 and 0029CAB0			
-0029CAB0	28			294	enemies	high	class 00780C10: vtable			
-0029CACC	48			294	enemies	high	file 294: between 0029CAB0 and 0029CAFC			
-0029CAFC	36			294	enemies	high	class 00780C10: vtable			
-0029CB20	84	44	fields	294	enemies	high	class 00780C10: fields			
-0029CB74	28			294	enemies	high	file 294: between 0029CB20 and 0029CB90			
+0029CA58	88			294	enemies	high	file 294: between 0029CA04 and 0029CAB0	src/game/behavior/composites.cpp CRepeat::run	ai	
+0029CAB0	28			294	enemies	high	class 00780C10: vtable	src/game/behavior/composites.cpp CRepeat::child_aborted	ai	
+0029CACC	48			294	enemies	high	file 294: between 0029CAB0 and 0029CAFC	src/game/behavior/composites.cpp CRepeat::abort	ai	
+0029CAFC	36			294	enemies	high	class 00780C10: vtable	src/game/behavior/composites.cpp CRepeat::child_ended	ai	
+0029CB20	84	44	fields	294	enemies	high	class 00780C10: fields	src/game/behavior/composites.cpp CRepeat::declare	registrations	
+0029CB74	28			294	enemies	high	file 294: between 0029CB20 and 0029CB90	src/game/behavior/composites.h CRepeat::begin	ai	
 0029CB90	16			294	enemies	high	class 00780C10: vtable			
 0029CBA0	600	12			enemies	weak	related code 0.83, strength 3.4: neighbors, callers			
 0029CDF8	556	12			enemies	likely	related code 1.00, strength 2.2: callers, neighbors			
 0029D024	424	4			enemies	likely	related code 1.00, strength 2.1: callers, neighbors			
 0029D1CC	448	8			enemies	likely	related code 0.90, strength 3.0: callers, neighbors			
-0029D38C	8				enemies	weak	related code 1.00, strength 1.5: neighbors			
+0029D38C	8				enemies	weak	related code 1.00, strength 1.5: neighbors	src/game/behavior/base_condition.h CBehavior::copy_to	ai	
 0029D394	8				enemies	weak	related code 1.00, strength 1.5: neighbors			
 0029D39C	4		fields	234	enemies	high	class 0077EB88: fields	src/game/behavior/base_condition.cpp CBehavior::declare	registrations	
 0029D3A0	4			234	enemies	high	file 234: between 0029D39C and 0029D45C			
 0029D3A4	4			234	enemies	high	file 234: between 0029D39C and 0029D45C			0029D3A8
-0029D3A8	4			234	enemies	high	file 234: between 0029D39C and 0029D45C			
-0029D3AC	168			234	enemies	high	file 234: between 0029D39C and 0029D45C			
+0029D3A8	4			234	enemies	high	file 234: between 0029D39C and 0029D45C	src/game/behavior/base_condition.h CBehavior::ends	ai	
+0029D3AC	168			234	enemies	high	file 234: between 0029D39C and 0029D45C	src/game/behavior/behavior_tree.cpp CBehaviorTree::run	ai	
 0029D454	4			234	enemies	high	file 234: between 0029D39C and 0029D45C			0029D458
-0029D458	4			234	enemies	high	file 234: between 0029D39C and 0029D45C			
-0029D45C	4			234	enemies	high	class 0077EB88: vtable			
-0029D460	8			234	enemies	high	file 234: between 0029D45C and 0029D468			
+0029D458	4			234	enemies	high	file 234: between 0029D39C and 0029D45C	src/game/behavior/base_condition.h CBehavior::begin	ai	
+0029D45C	4			234	enemies	high	class 0077EB88: vtable	src/game/behavior/base_condition.h CBehavior::add	ai	
+0029D460	8			234	enemies	high	file 234: between 0029D45C and 0029D468	src/game/behavior/base_condition.h CBehavior::belong_to	ai	
 0029D468	48	4		234	enemies	high	class 0077EB88: sets its vtable			
 0029D498	80	4		234	enemies	high	class 0077EB88: vtable			
 0029D4E8	4			232	enemies	high	class 0077EA88: vtable			0029D4EC
@@ -7641,29 +7641,29 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0029D708	48			267	enemies	high	file 267: between 0029D704 and 0029D738			
 0029D738	16			267	enemies	high	class 0077FD70: vtable			
 0029D748	64		create	298	enemies	high	class 00780E10: create			
-0029D788	652			298	enemies	high	file 298: between 0029D748 and 0029DA14			
-0029DA14	484			298	enemies	high	class 00780E10: vtable			
-0029DBF8	276			298	enemies	high	file 298: between 0029DA14 and 0029DD0C			
-0029DD0C	752			298	enemies	high	class 00780E10: vtable			
-0029DFFC	4		fields	298	enemies	high	class 00780E10: fields			
-0029E000	100			298	enemies	high	file 298: between 0029DFFC and 0029E064			
-0029E064	292	16		298	enemies	high	class 00780E10: constructor			
+0029D788	652			298	enemies	high	file 298: between 0029D748 and 0029DA14	src/game/behavior/composites.cpp CParallel::run	ai	
+0029DA14	484			298	enemies	high	class 00780E10: vtable	src/game/behavior/composites.cpp CParallel::child_aborted	ai	
+0029DBF8	276			298	enemies	high	file 298: between 0029DA14 and 0029DD0C	src/game/behavior/composites.cpp CParallel::abort	ai	
+0029DD0C	752			298	enemies	high	class 00780E10: vtable	src/game/behavior/composites.cpp CParallel::child_ended	ai	
+0029DFFC	4		fields	298	enemies	high	class 00780E10: fields	src/game/behavior/composites.cpp CParallel::declare	registrations	
+0029E000	100			298	enemies	high	file 298: between 0029DFFC and 0029E064	src/game/behavior/composites.cpp CParallel::begin	ai	
+0029E064	292	16		298	enemies	high	class 00780E10: constructor	src/game/behavior/composites.h CParallel::CParallel	ai	
 0029E188	36	4		298	enemies	high	class 00780E10: vtable			
 0029E1AC	84	4	create	299	enemies	high	class 00780E90: create			
-0029E200	108			299	enemies	high	file 299: between 0029E1AC and 0029E26C			
-0029E26C	28			299	enemies	high	class 00780E90: vtable			
-0029E288	100			299	enemies	high	file 299: between 0029E26C and 0029E2EC			
-0029E2EC	40			299	enemies	high	class 00780E90: vtable			
-0029E314	4		fields	299	enemies	high	class 00780E90: fields			
-0029E318	32			299	enemies	high	file 299: between 0029E314 and 0029E338			
+0029E200	108			299	enemies	high	file 299: between 0029E1AC and 0029E26C	src/game/behavior/composites.cpp CSelector::run	ai	
+0029E26C	28			299	enemies	high	class 00780E90: vtable	src/game/behavior/composites.cpp CSelector::child_aborted	ai	
+0029E288	100			299	enemies	high	file 299: between 0029E26C and 0029E2EC	src/game/behavior/composites.cpp CSelector::abort	ai	
+0029E2EC	40			299	enemies	high	class 00780E90: vtable	src/game/behavior/composites.cpp CSelector::child_ended	ai	
+0029E314	4		fields	299	enemies	high	class 00780E90: fields	src/game/behavior/composites.cpp CSelector::declare	registrations	
+0029E318	32			299	enemies	high	file 299: between 0029E314 and 0029E338	src/game/behavior/composites.cpp CSelector::begin	ai	
 0029E338	16			299	enemies	high	class 00780E90: vtable			
 0029E348	84	4	create	300	enemies	high	class 00780F10: create			
-0029E39C	120			300	enemies	high	file 300: between 0029E348 and 0029E414			
-0029E414	28			300	enemies	high	class 00780F10: vtable			
-0029E430	88			300	enemies	high	file 300: between 0029E414 and 0029E488			
-0029E488	24			300	enemies	high	class 00780F10: vtable			
-0029E4A0	4		fields	300	enemies	high	class 00780F10: fields			
-0029E4A4	32			300	enemies	high	file 300: between 0029E4A0 and 0029E4C4			
+0029E39C	120			300	enemies	high	file 300: between 0029E348 and 0029E414	src/game/behavior/composites.cpp CSequence::run	ai	
+0029E414	28			300	enemies	high	class 00780F10: vtable	src/game/behavior/composites.cpp CSequence::child_aborted	ai	
+0029E430	88			300	enemies	high	file 300: between 0029E414 and 0029E488	src/game/behavior/composites.cpp CSequence::abort	ai	
+0029E488	24			300	enemies	high	class 00780F10: vtable	src/game/behavior/composites.cpp CSequence::child_ended	ai	
+0029E4A0	4		fields	300	enemies	high	class 00780F10: fields	src/game/behavior/composites.cpp CSequence::declare	registrations	
+0029E4A4	32			300	enemies	high	file 300: between 0029E4A0 and 0029E4C4	src/game/behavior/composites.cpp CSequence::begin	ai	
 0029E4C4	16			300	enemies	high	class 00780F10: vtable			
 0029E4D4	8		create	138	samus	high	class 0077B75C: create			
 0029E4DC	1676	696	fields	138	samus	high	class 0077B75C: fields	src/game/tunables/weapon_tunables.cpp CTunableAim::declare	registrations	
@@ -10882,18 +10882,18 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00371968	152			590	enemies	high	class 0078BA58: vtable			
 00371A00	64	4		590	enemies	high	class 0078BA58: vtable			
 00371A40	164	8			enemies	weak	related code 0.82, strength 2.0: neighbors			
-00371AE4	40			640	enemies	high	class 0078D830: vtable			
+00371AE4	40			640	enemies	high	class 0078D830: vtable	src/game/behavior/behavior_tree.cpp CBehaviorTree::belong_to	ai	
 00371B0C	76	4	create	640	enemies	high	class 0078D830: create			
 00371B58	16	4		640	enemies	high	class 0078D830: vtable	src/game/world/ai_states.h CAIBehaviorTreeState::own_name	ai	
-00371B68	124	8		640	enemies	high	class 0078D830: vtable			
+00371B68	124	8		640	enemies	high	class 0078D830: vtable	src/game/world/ai_states.cpp CAIBehaviorTreeState::prepare	ai	
 00371BE4	4			640	enemies	high	class 0078D830: vtable			
 00371BE8	4		fields	640	enemies	high	class 0078D830: fields			
 00371BEC	452	4		640	enemies	high	file 640: between 00371BE8 and 00371DEC			
 00371DB0	8			640	enemies	high	file 640: between 00371BE8 and 00371DEC			
 00371DB8	52			640	enemies	high	file 640: between 00371BE8 and 00371DEC			
-00371DEC	36			640	enemies	high	class 0078D830: vtable			
-00371E10	56			640	enemies	high	class 0078D830: vtable			
-00371E48	128	4		640	enemies	high	class 0078D830: vtable			
+00371DEC	36			640	enemies	high	class 0078D830: vtable	src/game/world/ai_states.cpp CAIBehaviorTreeState::ends	ai	
+00371E10	56			640	enemies	high	class 0078D830: vtable	src/game/world/ai_states.cpp CAIBehaviorTreeState::step	ai	
+00371E48	128	4		640	enemies	high	class 0078D830: vtable	src/game/world/ai_states.cpp CAIBehaviorTreeState::begins	ai	
 00371EC8	32	4		640	enemies	high	class 0078D830: sets its vtable			
 00371EE8	112	8		640	enemies	high	class 0078D830: vtable			
 00371F58	12				enemies	weak	related code 1.00, strength 1.0: neighbors			
@@ -14534,10 +14534,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004384C0	4			365	enemies	high	class 00783638: vtable			
 004384C4	4			365	enemies	high	class 00783638: vtable			
 004384C8	88	4	create	365	enemies	high	class 00783638: create			
-00438520	100	8		365	enemies	high	class 00783638: vtable			
+00438520	100	8		365	enemies	high	class 00783638: vtable	src/game/world/ai_component.cpp CCharClassBehaviorTreeAIComponent::after_reading	ai	
 00438584	112	72	fields	365	enemies	high	class 00783638: fields	src/game/world/ai_component.cpp CCharClassBehaviorTreeAIComponent::declare	registrations	
 004385F4	44	4		365	enemies	high	class 00783638: constructor			
-00438620	148	16		365	enemies	high	class 00783638: vtable			
+00438620	148	16		365	enemies	high	class 00783638: vtable	src/game/world/ai_component.cpp CCharClassBehaviorTreeAIComponent::~CCharClassBehaviorTreeAIComponent	samus_in_play	
 004386B4	136	16		365	enemies	high	class 00783638: vtable			
 0043873C	88	8	create	708	world	high	class 007909A8: create			
 00438794	132	56	fields	708	world	high	class 007909A8: fields			
@@ -18348,7 +18348,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A4B44	136				enemies	likely	related code 0.92, strength 2.0: callers, neighbors			
 005A4BCC	136				enemies	weak	related code 0.63, strength 1.9: neighbors, callers			
 005A4C54	136				unknown	none	no evidence			
-005A4CDC	136				unknown	none	no evidence			
+005A4CDC	136				unknown	none	no evidence	src/game/behavior/behaviors.cpp find_number	ai	
 005A4D64	136				unknown	none	no evidence			
 005A4DEC	108				enemies	weak	related code 0.67, strength 2.0: callers, neighbors	src/game/world/enemy_life.cpp CEnemyLifeComponent::take_from_ai	samus_in_play	
 005A4E58	12	4	returns constant	863	engine	high	class 007994B0: vtable	src/game/reflection/class.cpp CTypedObject::get_class	get_class_005A4E58	
@@ -18377,7 +18377,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A4FDC	12	4	returns constant	186	enemies	high	class 0077D1B4: vtable			
 005A4FE8	12	4	returns constant	271	enemies	high	class 0077FFA0: vtable			
 005A4FF4	12	4	returns constant	173	enemies	high	class 0077CA98: vtable			
-005A5000	172				enemies	likely	related code 0.92, strength 3.8: neighbors, callers, callees			
+005A5000	172				enemies	likely	related code 0.92, strength 3.8: neighbors, callers, callees	src/game/behavior/behavior_tree.cpp BehaviorTreeFiles::make	ai	
 005A50AC	12	4	returns constant	301	enemies	high	class 00780F90: vtable			
 005A50B8	12	4	returns constant	278	enemies	high	class 00780368: vtable			
 005A50C4	12	4	returns constant	233	enemies	high	class 0077EB08: vtable			
@@ -18528,7 +18528,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A5E88	256	4			enemies	likely	related code 1.00, strength 4.1: callers, neighbors			
 005A5F88	268	4			enemies	likely	related code 1.00, strength 3.4: callers, neighbors			
 005A6094	256	4			enemies	likely	related code 1.00, strength 2.8: callers, neighbors			
-005A6194	256	4			enemies	likely	related code 0.93, strength 4.4: callers, neighbors			
+005A6194	256	4			enemies	likely	related code 0.93, strength 4.4: callers, neighbors	src/game/behavior/behaviors.cpp find_number	ai	
 005A6294	256	4			unknown	none	no evidence			
 005A6394	12	4	returns constant	234	enemies	high	class 0077EB88: vtable			
 005A63A0	12	4	returns constant	293	enemies	high	class 00780B90: vtable			
@@ -19757,7 +19757,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C95DC	32	4		349	enemies	high	class 00782C04: vtable			
 005C95FC	12	4	returns constant	349	enemies	high	class 00782C04: vtable			
 005C9608	12	4	returns constant	351	enemies	high	class 00782D1C: vtable			
-005C9614	28				unknown	none	no evidence			005C9630
+005C9614	28				unknown	none	no evidence	src/game/world/ai_component.cpp CBehaviorTreeAIComponent::came_from_point	ai	005C9630
 005C9630	72	4			enemies	weak	related code 0.76, strength 3.2: callers, shared data, neighbors			
 005C9678	4			630	bosses	high	class 0078D038: vtable			005C967C
 005C967C	208	4		365	enemies	high	class 00783638: vtable	src/game/world/ai_component.cpp CCharClassBehaviorTreeAIComponent::add_states	ai	

@@ -1,0 +1,137 @@
+#include "game/behavior/behaviors.h"
+
+#include "crt/arm_float.h"
+#include "game/graphics/animation_nodes.h"
+#include "game/reflection/declare.h"
+#include "game/world/action_tags.h"
+#include "game/world/ai_component.h"
+#include "game/world/entity.h"
+
+namespace msr::game {
+
+using enum BehaviorStatus;
+using crt::canonical;
+
+constinit CClass CIsDead::s_class = a_class<CIsDead, CBaseCondition>("CIsDead");
+constinit CClass CIsElectrified::s_class = a_class<CIsElectrified, CBaseCondition>("CIsElectrified");
+constinit CClass CIsAIIgnored::s_class = a_class<CIsAIIgnored, CBaseCondition>("CIsAIIgnored");
+constinit CClass CHasTrackAtCondition::s_class = a_class<CHasTrackAtCondition, CBaseCondition>("CHasTrackAtCondition");
+constinit CClass CCanAttackCondition::s_class = a_class<CCanAttackCondition, CBaseCondition>("CCanAttackCondition");
+constinit CClass CBaseAction::s_class = an_abstract_class<CBaseAction, CBehavior>("CBaseAction");
+constinit CClass CIdleAction::s_class = a_class<CIdleAction, CBaseAction>("CIdleAction");
+constinit CClass CWaitAction::s_class = a_class<CWaitAction, CBaseAction>("CWaitAction");
+constinit CClass CSetEndAnimAction::s_class = an_abstract_class<CSetEndAnimAction, CBaseAction>("CSetEndAnimAction");
+constinit CClass CSetCrazyEndAnimAction::s_class = a_class<CSetCrazyEndAnimAction, CSetEndAnimAction>("CSetCrazyEndAnimAction");
+constinit CClass CAttackAction::s_class = a_class<CAttackAction, CBaseAction>("CAttackAction");
+constinit CClass CGotoAction::s_class = an_abstract_class<CGotoAction, CBaseAction>("CGotoAction");
+constinit CClass CFollowPathAction::s_class = a_class<CFollowPathAction, CGotoAction>("CFollowPathAction");
+
+namespace {
+constexpr Choices<CFollowPathAction::PathType>::Choice kPathTypeNames[] = {
+    {"Once", CFollowPathAction::PathType::kOnce}, {"PingPong", CFollowPathAction::PathType::kPingPong}, {"Loop", CFollowPathAction::PathType::kLoop},
+};
+constexpr Choices<CFollowPathAction::PathType> kPathTypes{kPathTypeNames, CFollowPathAction::PathType::kNone, true};
+
+CAIComponent* ai_of(const CEntity* entity) { return entity ? dynamic_cast<CAIComponent*>(entity->way(Way::kAI)) : nullptr; }
+
+// The number of that name: a value of its AI, or else a setting. `number` stays without either. @ 0x005A6194, with 0x005A4CDC
+void find_number(const CEntity* entity, const StringId& name, float* number) {
+    CAIComponent* const ai = ai_of(entity);
+    if (!ai || ai->m_values.get(CAIComponent::section(), name, number) || !ai->settings) return;
+    const Field* const field = ai->settings->get_class()->field(name);
+    if (!field) return;
+    const Value value = field->get(*ai->settings);
+    if (const float* const its = std::get_if<float>(&value)) *number = *its;
+}
+}  // namespace
+
+void CIsDead::declare(Declare<CIsDead>&) {}
+void CIsElectrified::declare(Declare<CIsElectrified>&) {}
+void CIsAIIgnored::declare(Declare<CIsAIIgnored>&) {}
+void CHasTrackAtCondition::declare(Declare<CHasTrackAtCondition>& d) { d.field<&CHasTrackAtCondition::m_tag>("m_sTrack", ""); }
+void CCanAttackCondition::declare(Declare<CCanAttackCondition>& d) {
+    d.field<&CCanAttackCondition::m_attack>("m_sAttack", "");
+    d.field<&CCanAttackCondition::m_minds_turn>("m_bCheckRotation", true);
+    d.field<&CCanAttackCondition::m_any_distance>("m_bIgnoreDistance", false);
+    d.field<&CCanAttackCondition::m_takes_other>("m_bUseSuitableAttack", false);
+}
+void CBaseAction::declare(Declare<CBaseAction>&) {}
+void CIdleAction::declare(Declare<CIdleAction>& d) { d.field<&CIdleAction::m_looks_at_target>("m_bUpdateViewDirection", true); }
+void CWaitAction::declare(Declare<CWaitAction>& d) {
+    d.field<&CWaitAction::m_seconds>("m_fTime", 1.0f);
+    d.field<&CWaitAction::m_seconds_name>("m_sTime", "");
+    d.field<&CWaitAction::m_at_least_a_step>("m_bWaitTick", false);
+}
+void CSetEndAnimAction::declare(Declare<CSetEndAnimAction>& d) {
+    d.field<&CSetEndAnimAction::m_forced>("m_bForce", false);
+    d.field<&CSetEndAnimAction::m_waits_for_end>("m_bWaitAnimEnd", false);
+    d.field<&CSetEndAnimAction::m_waits_if_frozen>("m_bWaitIfFrozen", true);
+    d.field<&CSetEndAnimAction::m_goes_on_from>("m_bSyncWithCurrent", false);
+}
+void CSetCrazyEndAnimAction::declare(Declare<CSetCrazyEndAnimAction>&) {}
+void CAttackAction::declare(Declare<CAttackAction>& d) {
+    d.field<&CAttackAction::m_attack>("m_sAttack", "");
+    d.field<&CAttackAction::m_attack_name>("m_sAttackBlc", "");
+    d.field<&CAttackAction::m_ends_it_first>("m_bWaitOnAbort", true);
+}
+void CGotoAction::declare(Declare<CGotoAction>&) {}
+void CFollowPathAction::declare(Declare<CFollowPathAction>& d) {
+    using C = CFollowPathAction;
+    d.field<&C::m_change_after>("m_fTimeToChangePath", 10.0f);
+    d.field<&C::m_radius>("m_fRadiusOffset", 0.0f);
+    d.field<&C::m_looks_to_first>("m_bLookToInitialPathNode", true);
+    d.choice<&C::m_type, kPathTypes>("m_ePathType", "Loop");
+    d.field<&C::m_begins_toward_player>("m_bStartGoingToThePlayer", false);
+    d.field<&C::m_ignores_collision>("m_bIgnoreCollisionInPath", false);
+}
+
+bool CIsDead::holds() const { return is_dead(m_entity); }
+
+bool CIsElectrified::holds() const {
+    const CAIComponent* const ai = ai_of(m_entity);
+    return ai && 0 < ai->m_electrified_for;
+}
+
+// Left out: that a boss is while it is a placeholder (0x005A079C).
+bool CIsAIIgnored::holds() const {
+    const CAIComponent* const ai = ai_of(m_entity);
+    return ai && ai->m_ignored;
+}
+
+bool CHasTrackAtCondition::holds() const { return m_entity && action_has(*m_entity, m_tag.c_str()); }
+
+void CWaitAction::begin() {
+    m_waited = 0;
+    m_most = m_seconds;
+    if (!m_seconds_name.empty()) find_number(m_entity, m_seconds_name, &m_most);
+    m_first = m_at_least_a_step;
+}
+
+BehaviorStatus CWaitAction::run(float delta) {
+    m_waited = canonical(m_waited + delta);
+    if (m_most <= m_waited && !m_first) return kSuccess;
+    m_first = false;
+    return kRunning;
+}
+
+const char* CSetCrazyEndAnimAction::end_action() const {
+    const CAIComponent* const ai = ai_of(m_entity);
+    return ai && ai->own() ? ai->own()->m_crazy_end_action.c_str() : "";
+}
+
+BehaviorStatus CSetEndAnimAction::run(float) {
+    if (m_started) return kSuccess;
+    StringId action(end_action());
+    if (allowed_by()[0]) {
+        const ActionCall::Span* const allowed = m_entity ? action_tag(*m_entity, allowed_by()) : nullptr;
+        if (!allowed) return kRunning;
+        if (action.empty()) return kFailed;
+        StringId other;
+        if (allowed->arguments && names_action(*allowed->arguments, &other) && !other.empty()) action = other;
+    }
+    if (action.empty()) return kFailed;
+    m_started = start_action(*m_entity, action.c_str(), m_forced ? kOnlyAfter : 0) || plays_action(*m_entity, action.c_str());
+    return m_started ? kSuccess : kFailed;
+}
+
+}  // namespace msr::game

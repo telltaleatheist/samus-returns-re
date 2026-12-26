@@ -67,7 +67,7 @@ of its creatures died. As the level begins it reads them (0x388D04, 0x387FE0): i
 
 - What else belongs to a group's creatures: the list at +0x60 (0x386B64 adds to it), which goes with them (0x387E58, 0x3885EC), and a death in it (in 0x386C7C).
 - A point's two shapes for its creature (0x38A128, 0x38AC48).
-- That the creature's AI hears it was made (its vtable +0x150). One with an AI part that isn't ported tells its point of its death as if it had none ([ai.md](ai.md)).
+- What its AI's settings and script do once a point has made it (0x25C400). One with an AI part that isn't ported tells its point of its death as if it had none ([ai.md](ai.md)).
 - The Metroids' groups and arenas: 0x59DB00, 0x59DBEC, 0x2A4590, the last death in an arena (0x2A417C), and what a Metroid's point notes on the blackboard (in 0x38A35C). The scenario's list of points that
   have something to make (its +0x2BC).
 - That a point counts as having made none, not one less, when a creature is taken away while the byte +0x154 of the game object is set (in 0x387E98).

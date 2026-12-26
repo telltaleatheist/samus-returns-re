@@ -3,6 +3,7 @@
 #include <algorithm>
 
 #include "crt/arm_float.h"
+#include "game/behavior/behavior_tree.h"
 #include "game/reflection/declare.h"
 #include "game/world/ai_component.h"
 #include "game/world/entity.h"
@@ -31,12 +32,10 @@ void CAIBaseState::belong_to(CEntity& creature) {
 
 void CAIState::step(float delta) { m_for = canonical(m_for + delta); }
 
-namespace {
 bool is_dead(const CEntity* entity) {
     const auto* const life = entity ? dynamic_cast<const CLifeComponent*>(entity->way(Way::kLife)) : nullptr;
     return life && life->m_state == CLifeComponent::State::kDead;
 }
-}  // namespace
 
 // The last that holds counts, also when it names none. Left out: that a boss is ignored while it is a placeholder (0x005A079C).
 void CAIState::choose_next() {
@@ -49,6 +48,32 @@ void CAIState::choose_next() {
 void CAIIdleState::choose_next() {
     CAIState::choose_next();
     m_next = m_after;
+}
+
+CAIBehaviorTreeState::CAIBehaviorTreeState() = default;
+CAIBehaviorTreeState::~CAIBehaviorTreeState() = default;
+
+void CAIBehaviorTreeState::prepare() {
+    const auto* const ai = dynamic_cast<const CAIComponent*>(m_entity->way(Way::kAI));
+    const auto* const its = ai ? dynamic_cast<const CCharClassBehaviorTreeAIComponent*>(ai->own()) : nullptr;
+    if (!its || !*its->m_tree.c_str() || !g_behavior_tree_files) return;
+    m_tree = g_behavior_tree_files->make(its->m_tree);
+    if (m_tree) m_tree->belong_to(m_entity);
+}
+
+void CAIBehaviorTreeState::begins(CAIBaseState* before) {
+    CAIState::begins(before);
+    if (m_tree) m_tree->begin();
+}
+
+void CAIBehaviorTreeState::step(float delta) {
+    CAIState::step(delta);
+    if (m_tree) m_tree->step(delta);
+}
+
+void CAIBehaviorTreeState::ends(CAIBaseState* next) {
+    CAIState::ends(next);
+    if (m_tree) m_tree->stop();
 }
 
 CAIBaseState* AIStateMachine::add(std::unique_ptr<CAIBaseState> state) {

@@ -224,7 +224,7 @@ def main():
         line = [a for a in reader.ancestors(c)]
         layout = places.find(name)
         record = next((a for a, g in records.items() if g.name == f"{layout.name}::s_class"), None)
-        expected = [("parent", parent, c["parent"]), ("record", record, c["record"]), ("vtable", layout.vtable, c["vtable"]),
+        expected = [("parent", parent, c["parent"]), ("record", record, c["record"]), ("vtable", layout.vtable, c["vtable"] or None),
                     ("object made", makes, "abstract" if not c["create"] else "null" if c["parent"] == "CTunable" else "object")]
         if c["size"]:
             expected.append(("size", layout.size, c["size"]))

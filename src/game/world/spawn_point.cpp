@@ -18,6 +18,7 @@
 #include "game/script/script_host.h"
 #include "game/world/actor_class_parts.h"
 #include "game/world/actor_classes.h"
+#include "game/world/ai_component.h"
 #include "game/world/animation_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
@@ -186,7 +187,7 @@ bool CSpawnPointComponent::has_room() const {
     return !g_level_shapes->m_space.test_shape(kHittableEnemyNoAutoaim | kHittableEnemy | kHittablePlayer, box, there, nullptr);
 }
 
-// Left out: the functions of scripts that are asked first and may say no (0x0020F41C), and that its AI hears that it was made (its vtable +0x150).
+// Left out: the functions of scripts that are asked first and may say no (0x0020F41C).
 CEntity* CSpawnPointComponent::make() {
     CCharClass* const of = g_actor_classes ? g_actor_classes->find(makes) : nullptr;
     const std::string name = std::string(entity->name.c_str()) + "_" + makes.c_str();
@@ -203,6 +204,7 @@ CEntity* CSpawnPointComponent::make() {
     const auto starts = [plays](const StringId& action) { return !action.empty() && plays->play(action, 0.0f, kAgain); };
     if (plays && (starts(m_first_action) || starts(plays->m_spawn_action))) plays->step(0.0f);
     if (auto* const model = dynamic_cast<CModelUpdaterComponent*>(creature->way(Way::kModelUpdater)); model && model->m_held) model->m_held->m_object.step_at_once(0.0f, true);
+    if (auto* const ai = dynamic_cast<CAIComponent*>(creature->way(Way::kAI))) ai->came_from_point();
     came(*creature);
     ++m_count;
     m_last = EntityHandle(creature);

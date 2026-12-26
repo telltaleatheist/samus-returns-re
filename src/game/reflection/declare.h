@@ -17,6 +17,7 @@ template <class E> struct Choices {
     struct Choice { const char* name; E value; };
     std::span<const Choice> choices;
     std::optional<E> unknown;
+    bool null_is_unknown = false;     // else null leaves the old value
 };
 
 namespace registration {
@@ -117,7 +118,10 @@ template <class C> class Declare {
              },
              [](CTypedObject& object, const Value& value) {
                  const char* text = std::get<const char*>(value);
-                 if (!text) return;   // FIX (A): 21 of the original's 39 such setters read through null
+                 if (!text) {         // FIX (A): 21 of the original's 39 such setters read through null
+                     if (kNames.null_is_unknown) static_cast<C&>(object).*M = *kNames.unknown;
+                     return;
+                 }
                  for (const auto& choice : kNames.choices)
                      if (std::strcmp(text, choice.name) == 0) {
                          static_cast<C&>(object).*M = choice.value;

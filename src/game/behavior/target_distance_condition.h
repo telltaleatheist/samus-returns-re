@@ -14,6 +14,8 @@ class CTargetDistanceCondition : public CBaseCondition {
     static CClass s_class;   // @ 0x00780A84
     static void declare(Declare<CTargetDistanceCondition>& d);
     const CClass* get_class() const override { return &s_class; }
+    // Left out: the question itself (0x002919D8). No tree that is ported asks it.
+    bool holds() const override { return false; }
 
     float distance = 0;                        // +0x1C
     StringId distance_property;                // +0x20

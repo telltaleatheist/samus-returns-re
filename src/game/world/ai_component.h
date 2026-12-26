@@ -62,6 +62,9 @@ class CCharClassBehaviorTreeAIComponent : public CCharClassAIComponent {
 
     void add_states(AIStateMachine& to, CEntity& creature) const override;     // @ 0x005C967C
 
+    ~CCharClassBehaviorTreeAIComponent() override;                             // @ 0x00438620
+    void after_reading() override;                                             // @ 0x00438520
+
     StringId m_tree;                                 // +0x120, the file's path
 };
 
@@ -89,6 +92,8 @@ class CAIComponent : public CComponent {
     void put_away() override;                                        // @ 0x00256BD8
     void step(float delta) override;                                 // @ 0x0025B630
     void turned_off() override;                                      // @ 0x00255894
+    // vtable +0x150: a spawn point has made it. Left out: that its settings hear of it (their vtable +0x28), and a function of its script. @ 0x0025C400
+    virtual void came_from_point() {}
 
     const CCharClassAIComponent* own() const { return m_own; }
 
@@ -179,6 +184,7 @@ class CBehaviorTreeAIComponent : public CAIComponent {
     static CClass s_class;   // @ 0x0077C6D0
     static void declare(Declare<CBehaviorTreeAIComponent>& d);
     const CClass* get_class() const override { return &s_class; }
+    void came_from_point() override;                                 // its values are those of its tree's file. @ 0x005C9614
 };
 
 // Left out: its attack (+0x8D8), and with its movement whether it is going up or down (+0x920, 0x003685A4). vtable 0x006D3AF8

@@ -1,6 +1,9 @@
 // The list of every ported class. A class that isn't here doesn't exist for the game: tests/reflection/registrations.py
 // fails when one is missing or out of order.
 #include "game/behavior/base_condition.h"
+#include "game/behavior/behavior_tree.h"
+#include "game/behavior/behaviors.h"
+#include "game/behavior/composites.h"
 #include "game/behavior/target_distance_condition.h"
 #include "game/camera/animated_camera.h"
 #include "game/camera/camera_component.h"
@@ -83,9 +86,29 @@ std::span<CClass* const> all_classes() {
         &game::CTunableAim::s_class,
         &game::CCharClassAimComponent::s_class,
         &game::CBehaviorTreeAIComponent::s_class,
+        &game::CSetCrazyEndAnimAction::s_class,
+        &game::CSetEndAnimAction::s_class,
+        &game::CAttackAction::s_class,
+        &game::CFollowPathAction::s_class,
+        &game::CGotoAction::s_class,
+        &game::CIdleAction::s_class,
+        &game::CWaitAction::s_class,
+        &game::CBaseAction::s_class,
         &game::CBaseCondition::s_class,
         &game::CBehavior::s_class,
+        &game::CComposite::s_class,
+        &game::CHasTrackAtCondition::s_class,
+        &game::CCanAttackCondition::s_class,
+        &game::CIsAIIgnored::s_class,
+        &game::CIsDead::s_class,
+        &game::CIsElectrified::s_class,
         &game::CTargetDistanceCondition::s_class,
+        &game::CDecorator::s_class,
+        &game::CRepeat::s_class,
+        &game::CParallel::s_class,
+        &game::CSelector::s_class,
+        &game::CSequence::s_class,
+        &game::CBehaviorTree::s_class,
         &game::CTunableCharClassAlphaAIComponent::s_class,
         &game::CTunableCharClassAlphaEvolvedAIComponent::s_class,
         &game::CTunableCharClassAIComponent::s_class,

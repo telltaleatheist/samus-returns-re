@@ -3,6 +3,7 @@
 #include <memory>
 
 #include "crt/arm_float.h"
+#include "game/behavior/behavior_tree.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/animation_nodes.h"
 #include "game/reflection/declare.h"
@@ -75,6 +76,12 @@ void CCharClassAIComponent::declare(Declare<CCharClassAIComponent>& d) {
 void CCharClassBehaviorTreeAIComponent::declare(Declare<CCharClassBehaviorTreeAIComponent>& d) {
     d.field<&CCharClassBehaviorTreeAIComponent::m_tree>("m_sBehaviorTreePath", "");
 }
+CCharClassBehaviorTreeAIComponent::~CCharClassBehaviorTreeAIComponent() {
+    if (g_behavior_tree_files && !m_tree.empty()) g_behavior_tree_files->let_go(m_tree);
+}
+void CCharClassBehaviorTreeAIComponent::after_reading() {
+    if (g_behavior_tree_files && !m_tree.empty()) g_behavior_tree_files->use(m_tree);
+}
 void CCharClassGulluggAIComponent::declare(Declare<CCharClassGulluggAIComponent>&) {}
 
 namespace {
@@ -136,8 +143,19 @@ void CAIComponent::start() {
     m_own->add_states(*m_states, *entity);
 }
 
-// Left out: "PreBeginPlay" and "ConfigureEnemyDef" of its script (0x00203D84), and that each state is told (vtable +0x20), which reads the tree.
-void CAIComponent::pre_begin_play() { entity->m38 |= 2; }
+// Left out: "PreBeginPlay" and "ConfigureEnemyDef" of its script (0x00203D84).
+void CAIComponent::pre_begin_play() {
+    entity->m38 |= 2;
+    if (!m_states) return;
+    for (const auto& each : m_states->m_states) each->prepare();
+}
+
+void CBehaviorTreeAIComponent::came_from_point() {
+    CAIComponent::came_from_point();
+    const auto* const its = dynamic_cast<const CCharClassBehaviorTreeAIComponent*>(own());
+    const BehaviorTreeFile* const file = its && g_behavior_tree_files ? g_behavior_tree_files->find(its->m_tree) : nullptr;
+    if (file) m_values.take_from(&file->values, Blackboard::Take::kAll);
+}
 
 // Left out: what goes with its attacks (+0x1C0, +0x1DC, +0x2D8), its paths (+0x4C8, +0x884) and its look as a placeholder (0x00553F20).
 void CAIComponent::renew() {

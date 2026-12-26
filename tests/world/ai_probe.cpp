@@ -1,5 +1,6 @@
 // The AI part on the requests of tests/world/ai.py, which has the original's side. stdin: a command to a line; stdout: what was played, the part, its states and
 // what it keeps, and a line with a dot.
+#include <algorithm>
 #include <bit>
 #include <cstdio>
 #include <cstdlib>
@@ -9,11 +10,16 @@
 #include <set>
 #include <sstream>
 #include <string>
+#include <vector>
 
 #include "crt/arm_float.h"
 #include "game/base/memory_stream.h"
+#include "game/behavior/behavior_tree.h"
+#include "game/behavior/behaviors.h"
+#include "game/behavior/composites.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/file/devices.h"
 #include "game/graphics/screen_point.h"
 #include "game/world/action_tags.h"
 #include "game/world/ai_component.h"
@@ -37,7 +43,66 @@ struct Life : CCharacterLifeComponent {
     HitResult hit(Hit&) override { return {}; }
 };
 
+// Every file is the one that was sent.
+struct OneFile : file::Device {
+    struct Open : file::File {
+        explicit Open(const std::vector<uint8_t>& its) : data(its) {}
+        file::Bytes bytes() const override { return data; }
+        std::vector<uint8_t> data;
+    };
+    OneFile() : Device(StringId("one")) {}
+    bool open() override { return true; }
+    void close() override {}
+    bool is_open() const override { return true; }
+    file::Status info(const StringId&, file::Info*) override { return file::Status::Ok; }
+    file::Status open_file(const StringId&, file::FilePtr* out) override { return *out = std::make_unique<Open>(data), file::Status::Ok; }
+    std::vector<uint8_t> data;
+};
+
+std::vector<uint8_t> bytes_in(const std::string& text) {
+    std::vector<uint8_t> out;
+    for (size_t i = 0; i + 1 < text.size(); i += 2) out.push_back(static_cast<uint8_t>(std::stoul(text.substr(i, 2), nullptr, 16)));
+    return out;
+}
+
 uint32_t bits(float value) { return std::bit_cast<uint32_t>(value); }
+
+void list(CBehavior& node, std::vector<CBehavior*>& all) {
+    all.push_back(&node);
+    if (auto* const its = dynamic_cast<CComposite*>(&node))
+        for (CBehavior* const child : its->m_children) list(*child, all);
+    if (auto* const its = dynamic_cast<CDecorator*>(&node)) list(*its->m_child, all);
+}
+
+void show_tree(const CBehaviorTree& tree) {
+    std::vector<CBehavior*> nodes;
+    list(*tree.m_root, nodes);
+    const auto number = [&nodes](const CBehavior* node) { return node ? std::to_string(std::ranges::find(nodes, node) - nodes.begin()) : "end"; };
+    std::printf("tasks");
+    for (const auto& each : tree.m_tasks) std::printf(" %d:%s", int(each.status), number(each.node).c_str());
+    for (const CBehavior* const each : nodes) {
+        std::printf("\nnode %s %s", number(each).c_str(), each->get_class()->name);
+        if (const auto* its = dynamic_cast<const CBaseCondition*>(each)) std::printf(" %d %d %d", its->negate, int(its->on_true), int(its->on_false));
+        if (const auto* its = dynamic_cast<const CParallel*>(each)) {
+            std::printf(" %d %d %d %d", int(its->m_then), its->m_succeeded, its->m_failed, its->m_waits_for);
+            for (const CBehavior* const active : its->m_active) std::printf(" %s", number(active).c_str());
+        }
+        if (const auto* its = dynamic_cast<const CSelector*>(each)) std::printf(" %d %d", its->m_at, int(its->m_last));
+        if (const auto* its = dynamic_cast<const CSequence*>(each)) std::printf(" %d %d", its->m_at, int(its->m_last));
+        if (const auto* its = dynamic_cast<const CRepeat*>(each)) std::printf(" %d %d %d", its->m_waits, its->m_begun, its->m_child_runs);
+        if (const auto* its = dynamic_cast<const CHasTrackAtCondition*>(each)) std::printf(" '%s'", its->m_tag.c_str());
+        if (const auto* its = dynamic_cast<const CCanAttackCondition*>(each)) std::printf(" '%s' %d %d %d", its->m_attack.c_str(), its->m_minds_turn, its->m_any_distance, its->m_takes_other);
+        if (const auto* its = dynamic_cast<const CIdleAction*>(each)) std::printf(" %d", its->m_looks_at_target);
+        if (const auto* its = dynamic_cast<const CWaitAction*>(each))
+            std::printf(" %x '%s' %x %x %d %d", bits(its->m_seconds), its->m_seconds_name.c_str(), bits(its->m_most), bits(its->m_waited), its->m_at_least_a_step, its->m_first);
+        if (const auto* its = dynamic_cast<const CSetEndAnimAction*>(each))
+            std::printf(" %d %d %d %d %d", its->m_forced, its->m_waits_for_end, its->m_waits_if_frozen, its->m_started, its->m_goes_on_from);
+        if (const auto* its = dynamic_cast<const CAttackAction*>(each)) std::printf(" '%s' '%s' %d", its->m_attack.c_str(), its->m_attack_name.c_str(), its->m_ends_it_first);
+        if (const auto* its = dynamic_cast<const CFollowPathAction*>(each))
+            std::printf(" %x %x %d %d %d %d", bits(its->m_change_after), bits(its->m_radius), its->m_looks_to_first, int(its->m_type), its->m_begins_toward_player, its->m_ignores_collision);
+    }
+    std::puts("");
+}
 
 void show(const CAIComponent& ai, const CEntity& entity) {
     std::printf("part %d %d %d %x %x %d %d %x %x %d %d %x %d %x", ai.m_placeholder, ai.m_reached, ai.m_target_there, bits(ai.m_reached_for), bits(ai.m_unreached_for), ai.m_target_there,
@@ -52,6 +117,8 @@ void show(const CAIComponent& ai, const CEntity& entity) {
     const auto name = [](const CAIBaseState* state) { return state ? state->m_name.c_str() : "none"; };
     std::printf("states %s after %s\n", name(ai.m_states->m_now.get()), name(ai.m_states->m_before.get()));
     for (const auto& each : ai.m_states->m_states) std::printf("state %s %x next %s\n", each->m_name.c_str(), bits(each->m_for), name(each->m_next.get()));
+    const auto* const its = ai.m_states->m_states.size() > 1 ? dynamic_cast<const CAIBehaviorTreeState*>(ai.m_states->m_states[1].get()) : nullptr;
+    if (its && its->m_tree) show_tree(*its->m_tree);
 }
 
 void show_values(CAIComponent& ai, const std::set<std::string>& names) {
@@ -71,13 +138,17 @@ void show_values(CAIComponent& ai, const std::set<std::string>& names) {
 }  // namespace
 
 bool msr::game::action_has(const CEntity& entity, const char* tag) { return entity.way(Way::kAnimation) && tags.contains(tag); }
-bool msr::game::start_action(const CEntity&, const char* name, uint32_t flags, int32_t frame) { return std::printf("plays %s %x %d\n", name, flags, frame), true; }
+bool msr::game::start_action(const CEntity&, const char* name, uint32_t flags, int32_t frame) { return std::printf("plays %s %x %d\n", name, flags, frame), !tags.contains("Refused"); }
+const ActionCall::Span* msr::game::action_tag(const CEntity& entity, const char* tag) {
+    static ActionCall::Span its;
+    if (!its.arguments) its.arguments = std::make_unique<NamedValues>();
+    return action_has(entity, tag) ? &its : nullptr;
+}
+bool msr::game::plays_action(const CEntity&, const char*) { return tags.contains("Plays"); }
+bool msr::game::names_action(NamedValues&, StringId* name) { return tags.contains("Names Other") && (*name = StringId("other"), true); }
 // The rest of the two files that those are of, so that they aren't linked.
-const ActionCall::Span* msr::game::action_tag(const CEntity&, const char*) { return nullptr; }
-bool msr::game::plays_action(const CEntity&, const char*) { return false; }
 bool msr::game::has_action(const CEntity&, const char*) { return false; }
 void msr::game::start_action_at_end(const CEntity&, const char*) {}
-bool msr::game::names_action(NamedValues&, StringId*) { return false; }
 msr::game::ScreenPoint msr::game::on_screen(const CameraView&, const PassView&, const Vector3&) { return {}; }
 bool msr::game::find_on_screen(const Vector3&, uint32_t, ScreenPoint&) { return on_screen_now; }
 
@@ -93,6 +164,10 @@ int main() {
     std::unique_ptr<Life> life, her_life;
     std::unique_ptr<CGulluggAIComponent> ai;
     std::set<std::string> names;
+    file::Registry devices;
+    auto* const sent = static_cast<OneFile*>(devices.add(std::make_unique<OneFile>()));
+    devices.set_default(StringId("one"));
+    std::unique_ptr<BehaviorTreeFiles> files;
     for (std::string line; std::getline(std::cin, line);) {
         std::istringstream words(line);
         std::string what, text;
@@ -106,9 +181,12 @@ int main() {
             entity->ways[size_t(Way::kLife)] = life.get(), entity->ways[size_t(Way::kAI)] = ai.get(), hers->ways[size_t(Way::kLife)] = her_life.get();
             CCharClassAIComponent& its = next() ? static_cast<CCharClassAIComponent&>(tree) : idle;
             its.m_sleeps_out_of_view = next();
+            files.reset(), files = std::make_unique<BehaviorTreeFiles>(devices);
+            tree.m_tree = StringId("");
+            if (words >> text) sent->data = bytes_in(text), tree.m_tree = StringId("a.bmtre"), tree.after_reading();
             ai->take_settings(&its, false);
             ai->entity = entity.get();
-            names = {"bImpacted", "bDamaged", "bEntityImpacted"};
+            names = {"bImpacted", "bDamaged", "bEntityImpacted", "fCrazyTime", "iCount", "bYes", "sText", "eKind"};
             tags.clear();
         } else if (what == "there") {            // how things are around it
             entity->on = next(), ai->is_enabled = next(), entity->waits_for_group = next();
@@ -143,6 +221,8 @@ int main() {
             ai->pre_begin_play();
         } else if (what == "renew") {
             ai->renew();
+        } else if (what == "came") {
+            ai->came_from_point();
         } else if (what == "put_away") {
             ai->put_away();
         } else if (what == "step") {
@@ -156,10 +236,7 @@ int main() {
             words >> text;
             call.function = StringId(text.c_str());
             words >> text;
-            for (size_t i = 0; i + 1 < text.size(); i += 2) {
-                const auto byte = static_cast<uint8_t>(std::stoul(text.substr(i, 2), nullptr, 16));
-                call.arguments.write(&byte, 1);
-            }
+            for (const uint8_t byte : bytes_in(text)) call.arguments.write(&byte, 1);
             call.arguments.move_to(0);
             call_function(*ai, call.function, call.arguments);
             if (words >> text) names.insert(text);

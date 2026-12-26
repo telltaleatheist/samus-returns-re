@@ -6,6 +6,7 @@
 #include <string>
 
 #include "crt/arm_float.h"
+#include "game/behavior/behavior_tree.h"
 #include "game/combat/shots.h"
 #include "game/engine/frame.h"
 #include "game/engine/game_clock.h"
@@ -93,6 +94,7 @@ RunResult run_game(uint32_t frames, PcInput& input, file::Files& packed_files, g
     game::g_shared_animations = shared_animations.get();
     game::AnimationTreeFiles animation_trees(files);
     game::g_animation_tree_files = &animation_trees;
+    game::BehaviorTreeFiles behavior_trees(files);
     game::g_renderer = window ? &window->renderer() : nullptr;
     auto drawing = std::make_unique<game::FrameDrawing>();
     game::g_frame_drawing = drawing.get();

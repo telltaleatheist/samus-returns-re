@@ -102,6 +102,9 @@ add_library(msr_game STATIC
   src/game/base/string.cpp
   src/game/base/string_id.cpp
   src/game/behavior/base_condition.cpp
+  src/game/behavior/behavior_tree.cpp
+  src/game/behavior/behaviors.cpp
+  src/game/behavior/composites.cpp
   src/game/behavior/target_distance_condition.cpp
   src/game/camera/animated_camera.cpp
   src/game/camera/boundary_camera.cpp
