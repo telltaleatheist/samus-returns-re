@@ -78,7 +78,7 @@ Neither walls nor the player stop it there.
 Before it has a path (0x2BBE28) it falls as in the air, looking to the right or the left. As it comes down on the ground, its AI makes the path. It may not go past the ends of a path that it has (0x2B9730) by more than the class of its AI
 says (+0x58), if that class forbids it (+0x54 off) and its action doesn't have the tag "Ignore Cant Fall".
 
-In a closed room that is narrower than the creature itself 0x2B76DC goes round without an end, in ours too.
+In a closed room that is narrower than the creature itself 0x2B76DC goes round without an end. Ours ends after 1024 corners.
 
 ## Who hears of a step
 

@@ -24,8 +24,8 @@ struct GroundWalk {
     void begin_curve(const GroundPath& path, float angle, bool upright);
     void take_angle(bool upright);                   // of the curve: the normal and the way that go with it. @ 0x002BC46C
     // On along the ground by that much of `move` as goes its way, past as many corners as come; `toward` is where it means to look, and what goes against that goes back. Gives the place of its middle.
-    // `began_curve`: it came onto a curve, for its movement's `way` (0x002B99E8). `at_end`: the path ended before the move did. @ 0x002B76DC
-    Vector2 go(const GroundPath& path, const Vector2& move, const Vector2& toward, bool upright, bool* began_curve, bool* at_end);
+    // `began_curve`: it came onto a curve, for its movement's `way` (0x002B99E8). `at_end`: the path ended before the move did. `corners`: gone past before. @ 0x002B76DC
+    Vector2 go(const GroundPath& path, const Vector2& move, const Vector2& toward, bool upright, bool* began_curve, bool* at_end, uint32_t corners = 0);
     // From its line onto what comes after it, a curve or the next line, or from a curve onto its line. Whether a curve began. @ 0x002B88A0
     bool go_past_corner(const GroundPath& path, bool upright);
     void turn_round(const GroundPath& path);         // @ 0x002B9300

@@ -141,7 +141,9 @@ bool GroundWalk::go_past_corner(const GroundPath& path, bool upright) {
     return false;
 }
 
-Vector2 GroundWalk::go(const GroundPath& path, const Vector2& move, const Vector2& toward, bool upright, bool* began_curve, bool* at_end) {
+// FIX (A): in a closed room that is narrower than itself each line ends before it begins, and the original goes round forever; here it ends after kMostCorners.
+Vector2 GroundWalk::go(const GroundPath& path, const Vector2& move, const Vector2& toward, bool upright, bool* began_curve, bool* at_end, uint32_t corners) {
+    constexpr uint32_t kMostCorners = 1024;          // ours alone
     constexpr int32_t kNothing = 0x34000000;         // 2^-23, as bits
     constexpr float kAcross = 1.0f;
     const float amount = canonical(std::fabs(dot(move, m_way)));
@@ -182,7 +184,7 @@ Vector2 GroundWalk::go(const GroundPath& path, const Vector2& move, const Vector
             }
         }
     }
-    if (rest) return go(path, times(m_way, *rest), m_way, upright, began_curve, at_end);
+    if (rest && corners < kMostCorners) return go(path, times(m_way, *rest), m_way, upright, began_curve, at_end, corners + 1);
     m_at = m_on_curve ? m_from : plus(m_from, times(m_way, m_gone));
     return plus(m_at, times(upright ? Vector2{0, 1} : m_normal, m_radius));
 }

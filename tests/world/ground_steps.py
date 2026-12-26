@@ -168,6 +168,26 @@ def requests(rng):
             yield "step", contacts.STEP if rng.random() < 0.9 else a((0, bits(1 / 60), bits(0.05)))
 
 
+def narrow_room():
+    """A creature in a closed room that is narrower than itself, where the original goes round without an end: ours alone."""
+    points = [(90, 0), (90, 90), (0, 90), (0, 0)]
+    yield "level", file_of(box(b"floor", b"GENERIC", 3000, 100, 0, -350)).hex()
+    yield contacts.new(0, 2, 300, 1)
+    yield "body", file_of(box(b"Character", b"CHARACTER_ENEMY", 200, 200)).hex(), 0, 1, 1, 1, bits(65)
+    yield "within", "-"
+    yield ("player", *[0] * 10, file_of(box(b"hit", b"GENERIC", 1, 1)).hex(), 0)
+    yield ("walks", 0, 0, 0, 0, *NAMES, *NAMES)
+    yield contacts.there()
+    yield ("pre_begin_play",)
+    yield ("begin_play",)
+    yield ("path", 1, 4, *[bits(90)] * 4, 4, *(bits(each) for at in points for each in at))
+    yield poke(45, 0, (0, 0, 0), 0, 0, 1, (0, math.pi / 2, 0), (1, 0, 0), (1, 0, 0), 1)
+    yield ("take_path",)
+    yield "ask_to_go", 7, *map(bits, (1, 0, 0, 1, 0, 0, 1))
+    yield "motion", bits(1), 0, 0, 0, bits(40)
+    yield "step", contacts.STEP
+
+
 def main():
     rng = random.Random("ground steps")
     ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
@@ -193,6 +213,11 @@ def main():
                 if each[:5] == "plays":
                     found["plays " + each.split("'")[1]] += line[0] == "step"
             found["moved on a curve"] += line[0] == "step" and byte(theirs.its + 0x278)
+    for line in narrow_room():
+        print(*(each if isinstance(each, str) else f"{each:x}" for each in line), file=ours.stdin, flush=True)
+        while (its := ours.stdout.readline()) != ".\n":
+            if not its:
+                raise SystemExit("ours ended in the narrow room")
     cases = (*AT.values(), "moved on a curve", *("plays " + each for each in (*NAMES, "other", "turn180")))
     print(f"{count} requests alike: " + ", ".join(f"{found[each]} {each}" for each in cases))
     if min(found[each] for each in cases) < 40:
