@@ -12,6 +12,7 @@
 #include "game/world/aim_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/fx_component.h"
 #include "game/world/life_component.h"
 #include "game/world/model_component.h"
 #include "game/world/samus_movement.h"
@@ -134,6 +135,10 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
         case 60: goes_in(*arguments); return;
         case 77: case 78: case 162: case 163: case 224:   // 0x003587F0
             if (CComponent* const model = entity->way(Way::kModelUpdater)) static_cast<CModelUpdaterComponent*>(model)->happened(kind, *arguments);
+            return;
+        case 49: case 54: case 62: case 74: case 84: case 86: case 114: case 115: case 116: case 120: case 121: case 127: case 128: case 129: case 130: case 131: case 132:
+        case 192: case 228: case 231:   // 0x00357DBC
+            if (auto* const effects = dynamic_cast<CFXComponent*>(entity->way(Way::kFX))) effects->happened(kind, *arguments);
             return;
         case 3: case 111: case 179:   // 0x00359EBC
             if (auto* const aim = dynamic_cast<CAimComponent*>(entity->way(Way::kAim))) aim->happened(kind, arguments);

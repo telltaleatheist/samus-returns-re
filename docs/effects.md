@@ -5,7 +5,7 @@ An effect is a file of particles (MPSY, `.bcptl`): sparks, smoke, blasts, dust. 
 for was read from the code where an address is given, else guessed from its values.
 
 **Ported:** the reader, what is made of a file when an effect starts, its steps with the birth and death of particles, all the ways of rules, the corners, and the
-drawing among the world's things, its object in the scene, and firing one once: a hard hit on Samus and a bomb that goes off show theirs. **Not yet:** most of the calls that fire or hold one.
+drawing among the world's things, its object in the scene, and firing one once: a hard hit on Samus and a bomb that goes off show theirs. **Not yet:** most of the calls that hold one, and those that go along with something.
 
 ## Who moves an effect on
 
@@ -177,12 +177,34 @@ It gets a place, angles, a scale, and a speed that it goes by when the scene's c
 | A block (0x180FC4) | `rupture` as it is uncovered, `explosion` as it breaks, `respawn` as it comes back | in its middle, 0.4 as fast; the last two in the color of its kind (table 0x7C46A0) |
 | A thing that is shot to pieces (0x334ED8) | its life part's own | where it stands |
 | A creature that nothing hurts just now (0x3648F8) | `system/fx/generic/block.bcptl` | only if its action's tag "Invulnerability" says so ("Launch Block FX"); where it stands, or toward its target |
+| A creature that dies (0x266F50) | `system/fx/generic/enemydeath.bcptl`, or one that its actor file names | an action's event 86: where it stands, not turned |
+| An action's event 114 (0x267B7C), such as Samus's landing | the event's `Path` | by its entity, its model, a joint, or on the floor below ([below](#what-an-action-sets-off)) |
 | A creature that is hurt and bleeds (0x363230) | `system/fx/generic/blood.bcptl` | where it was hit |
 
 **Colored** (0x1B1694): each material's first mix color goes toward the color given, as far as the fourth number of its third mix color says. All materials of an effect share the color that is set, and no other effect has it.
 
-**Not ported:** what waits for an effect to end, the damage numbers that the same object has, the Spider Ball's boost (0x341EC8), a second part of a creature that blocks (the end of 0x3648F8), blood of a creature's own (its effects part's +0x5C), and all that an actor's
-effects part carries (0x26A488, 0x1C5C40, 0x2657FC).
+### What an action sets off
+
+An entity's effects part (`CFXComponent`, record 0x79AEA8; `src/game/world/fx_component.h`) gets twenty kinds of events from its actions (0x267B7C). Two are ported.
+
+**86, the burst.** A creature that dies dissolves, and an effect goes off where it stands (0x266F50). Only while it is shown, has a model that is shown, and isn't on its way out; and only when its actor file has called `InitDisolveFX`, which makes the material it
+dissolves with. That call's third text names another effect, and an empty one none: a missile has it so. While it dissolves a second event does nothing. That ends as it is turned off, hidden or put away.
+
+**114, once.** It takes one of the effects made ahead, or a new one, puts it somewhere and forgets it. With `LinkType` 0 the event's place and angles are as they are said; with 1 they are seen from the entity, with 2 from its model, with 3 from the joint that `Additional` names
+(0x2648FC). `Target` names another entity for that, `_player_` the player. An effect whose entity, model or joint isn't there stays where it was before. `Scale` is its size.
+
+With `DropToFloor` it goes onto the floor (0x269F7C): from 5 above the entity, the model or the joint a line goes down for 500, on the layers 1 and 8, and the effect gets the height of the nearest contact. The line is under what the effect is linked to, not under the effect
+itself, so dust that is put 25 to her side lies as high as the ground below her, whatever is beside her. `Target` doesn't count here.
+
+The cartridge's 400 different actor files have 482 events of the kind 114, of which 145 are shown by what is ported, and 84 of 86. In the packs of the first level and of the players it's 22 of 62, and 18. Samus lands (`fallend`, `spinfallend`: `groundlanding.bcptl` at the joint `DC_Floor`, twice) and runs on or turns (`groundlandingrun.bcptl`) with dust.
+
+**Left out** of the part, each named in the log once when it comes up: effects that go along with something (`LinkType` 4 to 9, 0x24A9A8), nearly all of the other 337; also those on the floor when the joint that they'd go with isn't there. Effects that are kept by name, which 0x26A488, 0x1C5C40, 0x266208, the
+kinds 54, 84, 115, 116, 120, 121, 127 to 132, 192, 228 and 231, the calls `FXCreateAndLink`, `FXLink`, `FXSetScale` and their like in 0x26A5E8, and the scripts' three functions (0x267388, 0x267580, 0x2690A0) make, switch and end. Effects that are models or materials (the kinds
+of 0x2657FC but 0). The dissolving itself (0x580EB4, 0x212C44) and its way back (kind 62, 0x2666E8): the model stays as it is while the burst goes off. What a ragdoll shows (49, 74), and what the special abilities and a frozen or burning creature add in the part's step (0x2691B4).
+
+`fx_component` compares both kinds with the original's code from the event down: 2,400 events on drawn entities among drawn shapes. `effect_in_level` has Samus land and a hornoad die in the first level.
+
+**Not ported:** what waits for an effect to end, the damage numbers that the same object has, the Spider Ball's boost (0x341EC8), a second part of a creature that blocks (the end of 0x3648F8), and blood of a creature's own (its effects part's +0x5C).
 
 `shared_effects` makes, fires, ends colors and drops effects of made-up files, 2,304 things done, with the original's code for all of it from the holder up, and compares who is taken, who flies, the folders, and each effect as `effect_in_pass` does.
 Who fires is compared by the arguments of 0x1A058C and by what is changed on the effect after it (`tests/world/effects_noted.py`): in `fired_effects` for blocks, missiles and things that break, in `shot_hits` for shots, in `bombs`, `player_life` and `enemy_life` for the rest.

@@ -50,6 +50,7 @@
 #include "game/world/gun_component.h"
 #include "game/world/input_component.h"
 #include "game/world/faction_component.h"
+#include "game/world/fx_component.h"
 #include "game/world/inventory_component.h"
 #include "game/world/model_component.h"
 #include "game/world/player_life.h"
@@ -275,6 +276,7 @@ std::span<CClass* const> all_classes() {
         &game::CFactionComponent::s_class,
         &game::CCallbacksComponent::s_class,
         &game::CInventoryComponent::s_class,
+        &game::CFXComponent::s_class,
         &game::CCharacterLifeComponent::s_class,
         &game::CEnemyLifeComponent::s_class,
         &game::CTunableEnemyLifeComponent::s_class,

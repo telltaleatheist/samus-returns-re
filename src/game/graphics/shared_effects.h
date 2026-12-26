@@ -42,6 +42,9 @@ class SharedEffects {                                  // @ 0x001A3BEC
     void drop(const StringId& name);                   // one use less; without any, they go once all are back. @ 0x0024A15C
     // Null when there is no such file, and where nothing is drawn. By `speed` it goes instead of by the scene's, unless that is 1. @ 0x001A058C
     HeldEffect* fire(const StringId& name, const Vector3& place, const Vector3& angles, float speed, const Vector3& scale);
+    // The two halves of it, for who places one otherwise. Taken it isn't given back by itself, and may still be where it was before; null as with `fire`.
+    HeldEffect* take(const StringId& name);            // @ 0x006A3ED0
+    void begin(HeldEffect* effect);                    // it is on, and given back once it is over. Its end is at 0x001C534C
     void step();                                       // those that are over are given back. 0x0011483C
     void end_all();                                    // @ 0x0014322C
 

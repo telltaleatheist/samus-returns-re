@@ -1,0 +1,317 @@
+#!/usr/bin/env python3
+"""The effects that an entity's actions set off (src/game/world/fx_component.h) against the original's: the burst as it dies (0x267B7C with 86, 0x266F50), and an effect that is shown once (with 114): where it is put
+by its entity, its model or a joint (0x2648FC), on the floor below (0x269F7C), how it is turned and how large it is. On an entity with drawn places, among drawn shapes, and between them what turns it off, puts it away
+or hides it (0x2651D8, 0x26B724, 0x265544), and how its actor file has it dissolve (0x26A5E8). After each event the effects are compared bit by bit: the file, the place, the angles, the size, the speed, and whether it is on.
+
+Stood in for in the original: the effects themselves and the pool they come from (0x6A3ED0), which tests/graphics/shared_effects.py has, the list of those that fly (0x1C534C), a joint's place (0x19E630), which
+model_component.py's models have, the lookup of an entity (0x1C5E0C, 0x1A5654), and the material that a model dissolves with (0x17E190, 0x580EB4, 0x212BB4). Not drawn, as ours leaves them out: effects that go along
+with something, with a name, or of another kind than particles. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+import collections
+import math
+import os
+from pathlib import Path
+import random
+import struct
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT / "tests/collision")]
+import shapes  # noqa: E402
+import space  # noqa: E402
+from space import byte, guest, uc, word, words  # noqa: E402
+
+NAMES = 0x603B8C, 0x5FC884                          # the start-up functions of the names that code compares with, and of the part's own
+METHODS = guest.RETURN + 0x800                      # an effect's functions, a word each
+OTHER, HER, JOINT = b"other", b"_player_", b"DC_Joint"
+VISIBLE, MODEL, SHOWN, GOING, HAS_JOINT, LEVEL = (1 << i for i in range(6))
+COUNT_OF_MATRICES = 9                               # of the entity, of her and of the other: where it is, its model and its joint
+effects, floors, found = [], [], collections.Counter()
+
+
+def bits(value):
+    return struct.unpack("<I", struct.pack("<f", value))[0]
+
+
+def real(value):
+    return struct.unpack("<f", struct.pack("<I", value))[0]
+
+
+def room(count):
+    at = guest.allocate(count)
+    uc.mem_write(at, bytes(count))
+    return at
+
+
+def s(i):
+    return uc.reg_read(guest.arm.UC_ARM_REG_S0 + i)
+
+
+# --- the original's side: an effect that only keeps what it is told ------------------------------------------------------------
+
+def taken():
+    at, table = room(0x200), room(0x100)
+    for i in range(0, 0x100, 4):
+        guest.put(table + i, METHODS + i)
+    guest.put(at, table)
+    uc.mem_write(at + 0xE5, b"\1")
+    effects.append({"held": at, "name": guest.said(guest.arg(1)), "place": tuple(map(bits, (1, 2, 3))), "angles": tuple(map(bits, (0.5, 0.25, 0.125))), "scale": (bits(2),) * 3, "with_scene": 1,
+                    "speed": bits(-1), "emits": False, "begun": False})
+    return at
+
+
+def of(at):
+    return next(each for each in effects if each["held"] == at)
+
+
+def told(what):
+    """As the real ones do, nothing when no number is more than 0.001 off."""
+    def one():
+        its, new = of(guest.arg(0)), words(guest.arg(1), 3)
+        if any(abs(real(now) - real(was)) > 0.001 for was, now in zip(its[what], new)):
+            its[what] = new
+        return 0
+    return one
+
+
+def gives_place():
+    for i, value in enumerate(of(guest.arg(0))["place"]):
+        uc.reg_write(guest.arm.UC_ARM_REG_S0 + i, value)
+    return guest.arg(0)
+
+
+def keeps(what, value):
+    def one():
+        of(guest.arg(0))[what] = value()
+        return 0
+    return one
+
+
+def switched():
+    uc.mem_write(guest.arg(0) + 0xE5, bytes([guest.arg(1)]))
+    return 0
+
+
+def begins():
+    of(guest.arg(1))["begun"] = True
+    return 0
+
+
+def joint():
+    whose = next((i for i, its in enumerate(scene["entities"]) if its["item"] == guest.arg(0)), None)
+    if whose is None or not scene["how"] & HAS_JOINT or guest.said(guest.arg(1)) != JOINT.decode():
+        return 0
+    uc.mem_write(guest.arg(2), scene["matrices"][3 * whose + 2])
+    return 1
+
+
+def material():
+    at, its = room(0x200), room(0x100)
+    guest.put(at + 0x110, its)
+    guest.put(guest.arg(2), at)
+    return 0
+
+
+def material_on(on):
+    def one():
+        uc.mem_write(guest.arg(0) + 0xD1, bytes([on]))
+        return 0
+    return one
+
+
+def entity_of_name():
+    if guest.said(guest.arg(1)) not in (OTHER.decode(), "nobody"):
+        raise SystemExit("the original looks for an entity that nobody named")
+    return scene["entities"][2]["at"] if guest.said(guest.arg(1)) == OTHER.decode() else 0
+
+
+scene = {}
+nothing = (0x1E07F0, 0x209B04, 0x212C44, 0x1D8124, 0x267A34, 0x19B27C, 0x16C8BC, 0x16C864, 0x18FDA0, 0x1A3BEC, 0x1B28E8)
+for at, its in ({each: lambda: guest.arg(0) for each in nothing} | {0x6A3ED0: taken, 0x1C534C: begins, 0x19E630: joint, 0x17E190: material, 0x580EB4: material_on(1), 0x212BB4: material_on(0), 0x1C5E0C: entity_of_name,
+                 0x1A5654: lambda: scene["entities"][1]["at"],
+                 METHODS + 0x08: told("place"), METHODS + 0x0C: told("angles"), METHODS + 0x10: told("scale"), METHODS + 0x14: gives_place, METHODS + 0x20: switched,
+                 METHODS + 0x2C: keeps("emits", lambda: guest.arg(1) == 1), METHODS + 0x4C: keeps("with_scene", lambda: guest.arg(1)), METHODS + 0x50: keeps("speed", lambda: s(0)),
+                 METHODS + 0x88: lambda: 0}).items():
+    guest.CALLED[at] = its
+    if at not in guest.HOOKS:
+        guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
+guest.CALLED[0x1D8124] = lambda: 0
+uc.hook_add(guest.UC_HOOK_CODE, lambda *_: floors.append(1), begin=0x6B93CC, end=0x6B93CC)   # it is told of a floor
+
+
+class Original(shapes.Original):
+    def __init__(self, walls, cameras):
+        super().__init__(walls, cameras)
+        for each in NAMES:
+            guest.call(each)
+        guest.put(0x76F218, room(0x200))
+        guest.put(0x76F2D8, room(0x100))
+        guest.put(0x76F360, room(0x100))
+        self.part = 0
+
+    def do(self, what, which, a, b, more):
+        if what == "N":
+            self.make(which, more)
+            return None
+        if what == "S":
+            self.stand(which, a, more)
+            return None
+        if what in "OAV":                       # turned off, put away, shown or hidden
+            guest.call({"O": 0x2651D8, "A": 0x26B724, "V": 0x265544}[what], self.part, a)
+            return None
+        if what == "E":
+            self.happens(which, more)
+            return self.said()
+        return super().do(what, which, a, b, more)
+
+    def make(self, given, texts):
+        guest.call(0x26BA44, room(0x108))
+        self.part = uc.reg_read(guest.R[0])
+        scene["entities"] = []
+        for i in range(3):
+            entity, updater, held, item = room(0x1C8), room(0x2E4), room(0x1B4), room(0x2C8)
+            guest.put(updater + 0x30, held)
+            guest.put(held + 0xF0, item)
+            scene["entities"].append({"at": entity, "updater": updater, "held": held, "item": item})
+        guest.put(self.part + 8, scene["entities"][0]["at"])
+        if given:
+            call = room(0x34)
+            guest.put(call + 4, word(0x708628))
+            guest.call(0x1D13D4, call + 8)
+            self.write(call + 8, texts)
+            uc.mem_write(call + 0x30, b"\1")
+            guest.call(0x26A5E8, self.part, call)
+
+    @staticmethod
+    def write(stream, data):
+        if data:
+            uc.mem_write(at := guest.allocate(len(data)), data)
+            guest.call(0x1D1378, stream, at, len(data), 1)
+        guest.put(stream + 0xC, 0)
+
+    def stand(self, how, drift, more):
+        scene["how"], scene["matrices"] = how, [more[64 * i:64 * i + 64] for i in range(COUNT_OF_MATRICES)]
+        guest.put(guest.GAME + 0x318, self.at if how & LEVEL else 0)
+        for i, its in enumerate(scene["entities"]):
+            uc.mem_write(its["at"] + 0x64, scene["matrices"][3 * i])
+            uc.mem_write(its["at"] + 0x40, bytes([how & GOING != 0]))
+            guest.put(its["at"] + 0xBC, 7)
+            guest.put(its["at"] + 0x11C, drift)
+            guest.put(its["at"] + 0x160, its["updater"] if how & MODEL else 0)
+            uc.mem_write(its["held"] + 0x1C, scene["matrices"][3 * i + 1])
+            guest.put(its["held"] + 0x5C, 0, 0, 0)
+            guest.put(its["held"] + 0x74, 6)
+            uc.mem_write(its["held"] + 0xE0, bytes([how & SHOWN != 0]))
+
+    def happens(self, kind, given):
+        values, entries, data = room(0x54), room(0x200), b""
+        guest.call(0x1D13D4, values + 0x30)
+        count, where = struct.unpack_from("<I", given)[0], 4
+        for i in range(count):
+            name, letter = struct.unpack_from("<IB", given, where)
+            where += 5
+            size = {ord("b"): 1, ord("s"): given.index(b"\0", where) + 1 - where if letter == ord("s") else 0}.get(letter, 4)
+            guest.put(entries + 0xC * i, name, len(data), letter)
+            data += given[where:where + size]
+            where += size
+        guest.put(values, entries, count)
+        self.write(values + 0x30, data)
+        effects.clear()
+        guest.call(0x267B7C, self.part, kind, values)
+
+    @staticmethod
+    def said():
+        for each in effects:
+            if not each["emits"] or not each["begun"]:
+                raise SystemExit("the original takes an effect that it doesn't begin")
+        return [" ".join([each["name"], *(f"{n:x}" for n in (*each["place"], *each["angles"], *each["scale"], each["with_scene"], each["speed"], byte(each["held"] + 0xE5)))]) for each in effects]
+
+
+# --- what is asked --------------------------------------------------------------------------------------------------------------
+
+def values(rows):
+    data = struct.pack("<I", len(rows))
+    for name, kind, value in rows:
+        data += struct.pack("<IB", guest.hash_of(name.encode()), ord(kind)) + (value + b"\0" if kind == "s" else struct.pack("<" + {"b": "?"}.get(kind, kind), value))
+    return data
+
+
+def matrix(rng, spots):
+    """Near one of the shapes, mostly somewhat above; turned about z, or about others too, and now and then larger."""
+    x, y = rng.choice(spots)
+    m = struct.pack("<16f", 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
+    turns = [rng.choice((0, 0, math.pi / 2, rng.uniform(-3, 3))) for _ in range(3)]
+    size = rng.choice((1, 1, 1, 0.5, 2))
+    cx, cy, cz, sx, sy, sz = *map(math.cos, turns), *map(math.sin, turns)
+    rows = [[cy * cz, sx * sy * cz - cx * sz, cx * sy * cz + sx * sz], [cy * sz, sx * sy * sz + cx * cz, cx * sy * sz - sx * cz], [-sy, sx * cy, cx * cy]]
+    at = (x + rng.choice((0, rng.uniform(-9, 9))), y + rng.choice((0, 3, -3, rng.uniform(0, 520), rng.uniform(-40, 40))), rng.choice((0, 0, 35.5)))
+    m = struct.pack("<16f", *(v * size for v in rows[0]), at[0], *(v * size for v in rows[1]), at[1], *(v * size for v in rows[2]), at[2], 0, 0, 0, 1)
+    return m
+
+
+def shown_once(rng, how):
+    """On the floor also by links that go along elsewhere: 6, 8 and 9 do so there too, when the joint is missing, so not then."""
+    on_floor = rng.random() < 0.5
+    link = rng.choice((0, 1, 2, 3, 3, *(range(4, 11) if on_floor else ())))
+    if link in (6, 8, 9) and (how & (MODEL | HAS_JOINT)) != MODEL | HAS_JOINT:
+        link = 4
+    rows = [("Type", "i", rng.choice((0, 0, 256))), ("LinkType", "i", link + rng.choice((0, 0, 512))), ("DropToFloor", "b", on_floor), ("Path", "s", rng.choice((b"one", b"two")))]
+    maybe = [(f"Position Offset {each}", rng.choice("fi"), rng.choice((0, 5, -40, 130))) for each in "XYZ"] + [(f"Angle Offset {each}", "f", rng.choice((0, 1.5, -0.7))) for each in "XYZ"]
+    maybe += [(f"Scale {each}", "f", rng.choice((1, 1.0005, 0.5, 3))) for each in "XYZ"] + [("Name", "s", b"")]
+    maybe += [("Target", "s", rng.choice((b"", b"", HER, OTHER, b"nobody"))), ("Additional", "s", rng.choice((JOINT, JOINT, JOINT, b"", b"none")))]
+    if link in (6, 8, 9):
+        maybe[-1:] = []
+        rows.append(("Additional", "s", JOINT))
+    rows += [row for row in maybe if rng.random() < 0.7]
+    rng.shuffle(rows)
+    return f"{'on the floor' if on_floor else 'put'} by {link if link < 4 else 'others'}", values(rows)
+
+
+def drawn(rng):
+    for turn in range(12):
+        kinds = [shapes.POLYGONS if i % 2 else shapes.PLAIN[i // 2 % 3] for i in range(12)]
+        made = [shapes.shape(rng, kind) for kind in kinds]
+        layers = [rng.choice((b"GENERIC", b"GENERIC", b"PLAYER_COLLISIONS", b"HITTABLE_ENEMY")) for _ in kinds]
+        file = b"MSCD" + bytes(4) + struct.pack("<I", 1) + b"layer\0" + struct.pack("<I", len(kinds)) + b"".join(
+            b"thing_%d\0\0\0" % i + layer + b"\0\1" + kind + b"\0" + data for i, (kind, layer, (data, _)) in enumerate(zip(kinds, layers, made)))
+        both, spots = space.Both(file, space.file_of([], [])), []
+        for i, (_, points) in enumerate(made):
+            x, y, size = rng.randrange(-400, 400), rng.randrange(-250, 250), rng.choice((4, 16))
+            both.do("c", i, more=struct.pack("<f", size))
+            both.do("p", i, more=shapes.at_place(x, y, rng.choice((0, 25))))
+            both.do("t", i, rng.random() < 0.6)
+            both.do("a", i, 0)
+            spots += [(a * size + x, b * size + y) for a, b in points if math.isfinite(a) and math.isfinite(b) and abs(a) + abs(b) < 1e6]
+        both.do("s")
+        for _ in range(8):
+            given = rng.choice((0, 1, 2, 3))
+            texts = {2: b"\0\0\0", 3: b"\0\0own_burst\0"}.get(given, b"")
+            both.do("N", int(given > 0), len(texts), more=texts)
+            for _ in range(25):
+                how = sum(bit for bit, chance in ((MODEL, 0.9), (SHOWN, 0.9), (GOING, 0.05), (HAS_JOINT, 0.8), (LEVEL, 0.9)) if rng.random() < chance)
+                both.do("S", how, bits(rng.choice((1, 1, 0.4, 0))), more=b"".join(matrix(rng, spots) for _ in range(COUNT_OF_MATRICES)))
+                if rng.random() < 0.3:
+                    both.do("V", 0, int(rng.random() < 0.7))
+                if rng.random() < 0.2:
+                    both.do(rng.choice("OA"))
+                if rng.random() < 0.3:
+                    what, kind, data = "burst", 86, values([("Time", "f", rng.choice((0.25, 0.3)))])
+                else:
+                    kind, (what, data) = 114, shown_once(rng, how)
+                floors.clear()
+                said = both.do("E", kind, len(data), more=data)
+                found["on a floor that is there"] += bool(floors)
+                if len(said) > 1:
+                    raise SystemExit("the original shows more than one")
+                was_put = said and said[0].split()[1:4] != [f"{bits(v):x}" for v in (1, 2, 3)]
+                found[f"{what}: {'none' if not said else 'an effect' if was_put else 'an effect that is put nowhere'}"] += 1
+    least = {"on a floor that is there": 80, "burst: an effect": 40, "burst: none": 40, **{f"{how} by {link}: an effect": 40 for how in ("put", "on the floor") for link in range(4)}, "put by 3: an effect that is put nowhere": 10}
+    if short := [each for each, count in least.items() if found[each] < count]:
+        raise SystemExit(f"too few of {short}: {dict(found)}")
+    return ", ".join(f"{count} {what}" for what, count in sorted(found.items()))
+
+
+if __name__ == "__main__":
+    space.Original = Original
+    space.ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+    print(drawn(random.Random("effects of an entity")))

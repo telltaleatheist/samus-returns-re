@@ -140,7 +140,7 @@ different actor files there are 2,584 actions with 12,017 events and 817 notes, 
 | kind | events and notes | files | what it does | ours |
 |---|---|---|---|---|
 | 0 | 6,724 | 188 | plays one of up to eight sounds (0x358150, 0x35AA00) | up to the audio part |
-| 128, 130, 114 | 1,051, 741, 482 | 89, 78, 84 | handed on to the effects part (+0x194), its vtable +0x74 | no |
+| 128, 130, 114 | 1,051, 741, 482 | 89, 78, 84 | handed on to the effects part (+0x194), its vtable +0x74 ([effects.md](effects.md), "What an action sets off") | 114, but for effects that go along; and 86 |
 | 45 | 670 | 71 | plays a sound (0x358504, 0x35AE84) | up to the audio part |
 | 163, 162 | 548, 223 | 39, 32 | a color of a material changes in so many seconds, or at once | yes |
 | 55 | 353 | 57 | 0x35875C, not read | no |

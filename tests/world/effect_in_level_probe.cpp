@@ -38,6 +38,8 @@
 #include "game/world/entity_store.h"
 #include "game/world/input_component.h"
 #include "game/world/inventory_component.h"
+#include "game/world/life_component.h"
+#include "game/world/model_component.h"
 #include "game/world/player_life.h"
 #include "game/world/spawn_point.h"
 #include "game/world/scenario.h"
@@ -50,7 +52,7 @@ using namespace msr::game;
 
 namespace {
 
-constexpr uint32_t kAsk = 60, kPut = 200, kStarts = kPut + 60, kLooks = kStarts + 20, kFires = kLooks + 21, kHidden = kFires + 40, kBack = kHidden + 60, kEnds = kBack + 40, kHit = kEnds + 30, kMissile = kHit + 100, kShot = kMissile + 1000, kBall = kShot + 560, kBombs = kBall + 60, kLast = kBombs + 2500;
+constexpr uint32_t kAsk = 60, kPut = 200, kStarts = kPut + 60, kLooks = kStarts + 20, kFires = kLooks + 21, kHidden = kFires + 40, kBack = kHidden + 60, kEnds = kBack + 40, kHit = kEnds + 30, kMissile = kHit + 100, kShot = kMissile + 1000, kActions = kShot + 560, kBall = kActions + 400, kBombs = kBall + 60, kLast = kBombs + 2500;
 constexpr int kAcross = gfx::SettingsRenderer::kAcross, kLength = gfx::SettingsRenderer::kTopLength;
 const char* const pictures = std::getenv("MSR_PICTURES");
 int right = 0, wrong = 0;
@@ -177,6 +179,15 @@ HeldEffect* flying(const char* name) {
     return nullptr;
 }
 
+constexpr const char *kDust = "actors/characters/samus/fx/groundlanding.bcptl", *kRunDust = "actors/characters/samus/fx/groundlandingrun.bcptl";
+
+// Those that fly, but for the dust at her feet as she lands or turns.
+std::vector<HeldEffect*> but_dust() {
+    std::vector<HeldEffect*> all = shared_effects().m_fired;
+    std::erase_if(all, [](const HeldEffect* each) { return is_file(*each, kDust) || is_file(*each, kRunDust); });
+    return all;
+}
+
 Block* block_at(const Vector2& at) {
     for (const auto& group : g_level_blocks->m_groups)
         for (Block& each : group->m_blocks)
@@ -191,7 +202,7 @@ void breaks_blocks(uint32_t since, CEntity& samus) {
     static Vector3 was_at;
     static HeldEffect *hit = nullptr, *breaks = nullptr;
     static uint32_t met = 0, broke = 0, shot = 0, back = 0;
-    std::vector<HeldEffect*>& fired = shared_effects().m_fired;
+    const std::vector<HeldEffect*> fired = but_dust();
     Block *const first = block_at({700, 2400}), *const second = block_at({-1800, 2000});
     auto* const input = dynamic_cast<CInputComponent*>(samus.way(Way::kInput));
     if (since == 0) was_at = samus.place.place(), samus.put_at({-250, 2400, was_at.z}), check(first && first->m_kind == BlockKind::kMissile && second && second->m_kind == BlockKind::kPowerBeam, "there is a block for missiles, and one for shots");
@@ -244,7 +255,7 @@ CEntity* hornoad() {
 
 // She shoots at the wall, then at a hornoad, and with the Charge Beam at that wall again.
 void shows_hits(uint32_t since, CEntity& samus) {
-    constexpr uint32_t kWall = 40, kGoes = 90, kCreature = kGoes + 100, kReturns = kCreature + 60, kHolds = kReturns + 40, kLetsGo = kHolds + 90, kEnds = kBall - kShot - 40;
+    constexpr uint32_t kWall = 40, kGoes = 90, kCreature = kGoes + 100, kReturns = kCreature + 60, kHolds = kReturns + 40, kLetsGo = kHolds + 90, kEnds = kActions - kShot - 40;
     static Vector3 was_at;
     static uint32_t hit_at = 0, hits = 0, charged_at = 0;
     static const ShotHit* hit = nullptr;
@@ -290,6 +301,43 @@ void shows_hits(uint32_t since, CEntity& samus) {
     if (since == kEnds) check(hits == 2 && charged && shared_effects().m_fired.empty(), "all of them were seen, and are over"), samus.put_at(was_at);
 }
 
+// What an action sets off: she falls and lands, with dust around her feet, and the hornoad dies and bursts.
+void acts(uint32_t since, CEntity& samus) {
+    static constexpr const char* kDeath = "system/fx/generic/enemydeath.bcptl";
+    constexpr uint32_t kFalls = 10, kGoes = 100, kKills = kGoes + 80, kEnds = kBall - kActions - 1;
+    static Vector3 was_at;
+    static float ground = 0;
+    static HeldEffect *dust = nullptr, *burst = nullptr;
+    static uint32_t landed = 0, burst_at = 0;
+    CEntity* const it = hornoad();
+    const auto is_drawn = [](HeldEffect* its, const char* name) {
+        check(its->m_object.m_seen && alive(*its->m_object.m_item->effect()) > 0 && place_of(its->m_object).its > 0, "it is seen, and drawn");
+        if (pictures) check(points_of(its->m_object, name).first > 100, "and in the picture");
+    };
+    if (since == 0) was_at = samus.place.place(), ground = foot_of(samus).y;
+    if (since == kFalls) samus.put_at({was_at.x, was_at.y + 300, was_at.z});
+    if (since > kFalls && !landed && (dust = flying(kDust))) {
+        landed = since;
+        const Vector3 there = dust->m_object.m_place.place(), her = samus.place.place();
+        std::printf("she lands after %u steps at %.1f %.1f, her dust is at %.1f %.1f\n", since - kFalls, double(her.x), double(her.y), double(there.x), double(there.y));
+        check(std::abs(there.x - her.x) < 60 && std::abs(there.y - ground) < 5, "as she lands there is dust on the ground at her feet");
+    }
+    if (landed && since == landed + 9) is_drawn(dust, "landing");
+    if (since == kGoes) samus.put_at({-750, 2100, was_at.z});
+    if (since == kKills) {
+        check(landed && it, "the hornoad is there");
+        if (!it) return;
+        const Vector3 at = it->place.place();
+        Hit hit;
+        hit.m_damage = 1000, hit.m_kinds = 1;
+        life_of(*it)->hit(hit);
+        burst = flying(kDeath), burst_at = burst ? since : 0;
+        check(burst && burst->m_object.m_place.place().x == at.x && burst->m_object.m_place.place().y == at.y, "a hornoad that dies bursts where it is");
+    }
+    if (burst_at && since == burst_at + 6) is_drawn(burst, "death");
+    if (since == kEnds) check(landed && burst_at && !flying(kDust) && !flying(kDeath), "both were seen, and are over"), samus.put_at(was_at);
+}
+
 // What the game itself fires.
 void in_play(uint32_t frame, CEntity& samus) {
     static constexpr const char *kHardHit = "system/fx/hits/hardimpact.bcptl", *kExplosion = "actors/weapons/bomb/fx/explosion.bcptl";
@@ -320,7 +368,8 @@ void in_play(uint32_t frame, CEntity& samus) {
     }
     if (frame > kHit && frame < kMissile && held && !flying(kHardHit)) held = nullptr, over = frame - kHit, things(&count), check(count == before, "over, it leaves nothing in the pass");
     if (frame >= kMissile && frame < kShot) breaks_blocks(frame - kMissile, samus);
-    if (frame >= kShot && frame < kBall) shows_hits(frame - kShot, samus);
+    if (frame >= kShot && frame < kActions) shows_hits(frame - kShot, samus);
+    if (frame >= kActions && frame < kBall) acts(frame - kActions, samus);
     if (frame == kBall) {
         std::printf("a hard hit's effect was over after %u steps\n", over);
         check(over > 5, "it was over by itself");
@@ -485,7 +534,7 @@ int main() {
         run_game(kLast + 1, input, *files, nullptr, &looks);
     }
     std::filesystem::remove_all(folder);
-    const int wanted = pictures ? 65 : 54;
+    const int wanted = pictures ? 73 : 60;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != wanted || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
     return right == wanted && !wrong ? 0 : 1;

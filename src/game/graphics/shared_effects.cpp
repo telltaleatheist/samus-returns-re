@@ -87,24 +87,30 @@ void SharedEffects::make_ahead(const StringId& name, uint32_t count, bool more) 
     }
 }
 
-HeldEffect* SharedEffects::fire(const StringId& name, const Vector3& place, const Vector3& angles, float speed, const Vector3& scale) {
+HeldEffect* SharedEffects::take(const StringId& name) {
     if (!is_drawing()) return nullptr;
     const auto pool = m_pools.find(name.hash());
-    HeldEffect* fired = pool != m_pools.end() ? pool->second->take() : nullptr;
-    if (!fired) {
-        const EffectFolders folders;
-        fired = hold_effect(name, kPassWorld);
-    }
+    if (HeldEffect* const free = pool != m_pools.end() ? pool->second->take() : nullptr) return free;
+    const EffectFolders folders;
+    return hold_effect(name, kPassWorld);
+}
+
+void SharedEffects::begin(HeldEffect* effect) {
+    set_on(*effect, true);
+    if (ParticleSystem* const its = effect->m_object.m_item->effect()) its->set_emits(true);   // FIX (A): without an effect the original writes through null
+    m_fired.push_back(effect);
+}
+
+HeldEffect* SharedEffects::fire(const StringId& name, const Vector3& place, const Vector3& angles, float speed, const Vector3& scale) {
+    HeldEffect* const fired = take(name);
     if (!fired) return nullptr;
     EffectInPass& object = fired->m_object;
     object.set_place(place);
     object.set_angles(angles);
     object.set_scale(scale);
-    set_on(*fired, true);
-    if (ParticleSystem* const effect = object.m_item->effect()) effect->set_emits(true);   // FIX (A): without an effect the original writes through null
     object.m_with_scene = speed != 1.0f;
     object.m_least_speed = speed;
-    m_fired.push_back(fired);
+    begin(fired);
     return fired;
 }
 

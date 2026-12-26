@@ -3748,7 +3748,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001C465C	8				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	001C4664
 001C4664	184	20			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldo.c	lua_scripts lua_suite	
 001C471C	3120	68			engine	high	read: reads an actor file	src/game/world/actor_class.cpp CCharClass::read	actor_files, actor_files_real	
-001C534C	120				unknown	none	no evidence	src/game/graphics/shared_effects.cpp SharedEffects::fire	shared_effects effect_in_level	
+001C534C	120				unknown	none	no evidence	src/game/graphics/shared_effects.cpp SharedEffects::begin	shared_effects effect_in_level	
 001C53C4	100				unknown	none	no evidence	src/game/engine/blackboard.cpp	has_value_001C53C4	
 001C5428	584	4			unknown	none	no evidence	src/game/engine/blackboard.cpp	find_section_001C5428	
 001C5670	160				unknown	none	no evidence	src/game/engine/blackboard.cpp	get_text_001C5670	
@@ -6381,7 +6381,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00265544	192			913	graphics-engine	high	class 0079AEA8: vtable			
 00265604	504	8		913	graphics-engine	high	class 0079AEA8: vtable			
 002657FC	2416	2340		937	graphics-engine	high	file 937: reads its variable 00760C78			
-0026616C	64		create	913	graphics-engine	high	class 0079AEA8: create			
+0026616C	64		create	913	graphics-engine	high	class 0079AEA8: create	src/game/world/fx_component.h CFXComponent	registrations	
 002661AC	92	8		913	graphics-engine	high	file 913: between 0026616C and 0026656C			
 00266208	868	12		913	graphics-engine	high	file 913: between 0026616C and 0026656C			
 0026656C	20	4		913	graphics-engine	high	file 913: reads its variable 0075E208			
@@ -6401,14 +6401,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002675EC	108			913	graphics-engine	high	file 913: between 00267580 and 0026787C			
 00267658	172	4		913	graphics-engine	high	file 913: between 00267580 and 0026787C			
 00267704	376	24		913	graphics-engine	high	file 913: between 00267580 and 0026787C			
-0026787C	440	128	fields	913	graphics-engine	high	class 0079AEA8: fields			
+0026787C	440	128	fields	913	graphics-engine	high	class 0079AEA8: fields	src/game/world/fx_component.cpp CFXComponent::declare	registrations	
 00267A34	328	8		913	graphics-engine	high	file 913: between 0026787C and 00267B7C			
 00267B7C	5412	200		913	graphics-engine	high	class 0079AEA8: vtable			
 002690A0	176	4		913	graphics-engine	high	class 0079AEA8: accessor			
 00269150	64	8		913	graphics-engine	high	class 0079AEA8: vtable			
 00269190	36			913	graphics-engine	high	file 913: between 00269150 and 002691B4			
 002691B4	3528	56		913	graphics-engine	high	class 0079AEA8: vtable			
-00269F7C	868	76		913	graphics-engine	high	file 913: between 002691B4 and 0026A470			
+00269F7C	868	76		913	graphics-engine	high	file 913: between 002691B4 and 0026A470	src/game/world/fx_component.cpp CFXComponent::put_on_floor	fx_component	
 0026A2E0	272			913	graphics-engine	high	file 913: between 002691B4 and 0026A470			
 0026A3F0	128			913	graphics-engine	high	file 913: between 002691B4 and 0026A470			
 0026A470	24			913	graphics-engine	high	class 0079AEA8: vtable			
@@ -6417,7 +6417,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0026A5E8	4412	224		913	graphics-engine	high	class 0079AEA8: vtable			
 0026B724	8			913	graphics-engine	high	class 0079AEA8: vtable			0026B72C
 0026B72C	792	24		913	graphics-engine	high	file 913: between 0026B724 and 0026BA44			
-0026BA44	368	24		913	graphics-engine	high	class 0079AEA8: constructor			
+0026BA44	368	24		913	graphics-engine	high	class 0079AEA8: constructor	src/game/world/fx_component.h CFXComponent	registrations fx_component	
 0026BBB4	16			913	graphics-engine	high	class 0079AEA8: vtable			
 0026BBC4	796	16		913	graphics-engine	high	class 0079AEA8: vtable			
 0026BEE0	48	12			graphics-engine	weak	related code 0.69, strength 1.0: neighbors	src/game/engine/game_object.cpp	game_keep_speed_0026BEE0	
@@ -22355,7 +22355,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006A3D7C	16				sdk	likely	related code 0.86, strength 2.0: callers, neighbors			
 006A3D8C	36				sdk	weak	related code 0.79, strength 1.8: callers, neighbors			
 006A3DB0	288	8			unknown	none	no evidence			
-006A3ED0	1224	32		937	graphics-engine	high	file 937: reads its variable 00760C7C			
+006A3ED0	1224	32		937	graphics-engine	high	file 937: reads its variable 00760C7C	src/game/graphics/shared_effects.cpp SharedEffects::take	shared_effects effect_in_level	
 006A4398	1416	32		937	graphics-engine	high	file 937: reads its variable 00760C7C			
 006A4920	1408	32		937	graphics-engine	high	file 937: reads its variable 00760C7C			
 006A4EA0	160				unknown	none	no evidence			

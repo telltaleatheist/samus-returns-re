@@ -58,6 +58,8 @@ HeldEffect* SharedEffects::fire(const StringId& name, const Vector3& place, cons
     each.held->m_object.m_place.take_scale(scale);
     return each.held.get();
 }
+HeldEffect* SharedEffects::take(const StringId&) { return nullptr; }
+void SharedEffects::begin(HeldEffect*) {}
 void tint(HeldEffect* effect, const float (&color)[4]) {
     for (Noted& each : noted)
         if (each.held.get() == effect) each.color.assign(color, color + 4);

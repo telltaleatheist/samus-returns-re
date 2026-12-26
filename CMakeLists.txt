@@ -290,6 +290,7 @@ add_library(msr_game STATIC
   src/game/world/movement.cpp
   src/game/world/player_movement.cpp
   src/game/world/faction_component.cpp
+  src/game/world/fx_component.cpp
   src/game/world/projectile_movement.cpp
   src/game/world/samus_model.cpp
   src/game/world/samus_hanging.cpp
@@ -561,6 +562,8 @@ add_executable(bombs_probe EXCLUDE_FROM_ALL tests/world/bombs_probe.cpp)
 target_link_libraries(bombs_probe PRIVATE msr_game)
 add_executable(fired_effects_probe EXCLUDE_FROM_ALL tests/world/fired_effects_probe.cpp)
 target_link_libraries(fired_effects_probe PRIVATE msr_game)
+add_executable(fx_component_probe EXCLUDE_FROM_ALL tests/world/fx_component_probe.cpp)
+target_link_libraries(fx_component_probe PRIVATE msr_game)
 add_executable(projectiles_probe EXCLUDE_FROM_ALL tests/world/projectiles_probe.cpp)
 target_link_libraries(projectiles_probe PRIVATE msr_game)
 add_executable(life_probe EXCLUDE_FROM_ALL tests/world/life_probe.cpp)
