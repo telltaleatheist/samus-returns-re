@@ -139,6 +139,8 @@ int main() {
     GameClock clock;
     g_clock = &clock;
     clock.restart();
+    g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));   // its lists and its blackboard, which doors ask
+    new (&g_game->m_board) Blackboard;
     const auto resources = resource::start_resources(&files->devices);
     Keeper keeper;
     g_renderer = &keeper;
@@ -154,6 +156,7 @@ int main() {
         g_level_shapes = &shapes;
         ActorClasses classes(files->devices);
         EntityLists lists(game_time);
+        g_game->m_entities = &lists;
         Scenario level(lists, StringId("c10_samus"), StringId("s000_surface"));
         file::FilePtr list;
         CHECK(files->devices.open_file(kList, &list));
@@ -298,6 +301,7 @@ int main() {
         world.delete_layer();
         same("places kept", g_large_items->m_taken, 0);
         g_level_shapes = nullptr;
+        g_game->m_entities = nullptr;
     }
     CHECK(!resources->find(StringId(kShip).hash()));   // nobody has it any longer
     drawing.reset();
