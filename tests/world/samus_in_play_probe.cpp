@@ -89,7 +89,7 @@ constexpr uint32_t kAsk = 60, kPut = 200, kJump = 210, kHeldFor = 8, kPush = 260
                    kFreely = 545, kFreeSlant = 565, kFreeEnds = 585, kFreed = 605, kLowered = 660,
                    kCrouches = 662, kCrouchAims = 690, kCrouchFreely = 710, kStandsUp = 735, kUpAgain = 830,
                    kRuns = 836, kArrived = 1041, kBlocked = 1120, kOpens = kBlocked + 2, kBreaksSecond = kOpens + 20, kGoesOn = kOpens + 40, kAllBack = kOpens + 185, kPast = kAllBack + 110, kCliff = kPast + 200, kGone = kCliff + 936, kFalls = kGone + 2, kFallen = kGone + 100, kShoots = kGone + 104,
-                   kStepsOn = kShoots + 444, kSteppedOn = kStepsOn + 150, kDoors = kSteppedOn, kFoe = kDoors + 900, kReadies = kFoe + 360, kMissile = kReadies + 100, kHunts = kMissile + 130, kHurts = kHunts + 330, kLastShot = kHurts + 62, kLeaves = kLastShot + 4, kFrames = kLeaves + 65;
+                   kStepsOn = kShoots + 444, kSteppedOn = kStepsOn + 150, kDoors = kSteppedOn, kFoe = kDoors + 900, kReadies = kFoe + 360, kMissile = kReadies + 100, kHunts = kMissile + 130, kHurts = kHunts + 330, kLastShot = kHurts + 80, kLeaves = kLastShot + 4, kFrames = kLeaves + 65;
 constexpr int kAcross = gfx::SettingsRenderer::kAcross, kLength = gfx::SettingsRenderer::kTopLength;
 const char* const pictures = std::getenv("MSR_PICTURES");
 int right = 0, wrong = 0;
@@ -711,42 +711,57 @@ void hunts(uint32_t frame, CEntity& samus) {
     if (hit_at && its->is_dead() && (frame == hit_at + 15 || frame == hit_at + 30)) save(frame);
 }
 
-// She is put into spikes of the level, where she can't get on foot, until they have hurt her twice: as she comes in, and because she stays.
+// She is put between the walls of a shaft that have spikes, where she can't get on foot, and drifts into those on the left. Nothing is pressed.
 void is_hurt(uint32_t frame, CEntity& samus) {
     struct Open : CTriggerComponent {
-        using CTriggerComponent::middle, CTriggerComponent::size;
+        using CTriggerComponent::middle;
     };
-    constexpr uint32_t kIsBack = 50;
+    constexpr uint32_t kBack = 45, kEnds = 60;
     static const Vector3 came_from = samus.place.place();
     static float life = 0, most = 0;
-    static float safe_for = 0, was_safe_for = 0;          // of the step before, and of that before the second time
-    static std::vector<uint32_t> hurt_at;
+    static uint32_t hurt_at = 0, out_at = 0, times = 0;
+    static Vector3 where{};
     const uint32_t step = frame - kHurts;
     auto* const hers = dynamic_cast<CPlayerLifeComponent*>(samus.way(Way::kLife));
     const auto* const items = dynamic_cast<const CInventoryComponent*>(samus.way(Way::kInventory));
+    const auto* const moves = dynamic_cast<const CPlayerMovement*>(samus.way(Way::kMovement));
     CEntity* const spikes = game_entities().m_scenario->find(StringId("TG_SP_Spikes_003"));
     auto* const trigger = spikes ? dynamic_cast<CTriggerComponent*>(spikes->way(Way::kTrigger)) : nullptr;
-    if (!hers || !items || !trigger) return step == 0 ? check(false, "she has a life part, and the spikes are there") : void();
+    if (!hers || !items || !moves || !trigger) return step == 0 ? check(false, "she has a life part, and the spikes are there") : void();
     const float harm = trigger->m_conditions[0]->m_action.m_damage * CTunablePlayerLifeComponent::s_tunable.gravity_suit_damage_factor;
+    const Vector3 at = samus.place.place();
+    const auto has_color = [&](float red, float green) {     // some of her suit
+        return std::ranges::any_of(samus.way(Way::kModelUpdater)->drawn_model()->model()->m_materials, [=](const Material& each) {
+            const float* const mix = each.m_mix[1];
+            return std::string_view(each.m_from->name).starts_with("MP_SamusMtl00") && mix[0] == red && mix[1] == green && mix[3] == 0.6f;
+        });
+    };
     if (step == 0) {
         life = hers->m_life, most = hers->m_most;
         check(life > 0 && life == most && items->amount(StringId("ITEM_CURRENT_LIFE")) == life, "she has all her life until something hurts her");
-        const Vector2 at = (trigger->*(&Open::middle))(), wide = (trigger->*(&Open::size))();
-        std::printf("the spikes are at %.1f %.1f, %.1f wide and %.1f high\n", double(at.x), double(at.y), double(wide.x), double(wide.y));
-        put_in = frame, samus.put_at({at.x, at.y, came_from.z});
+        const Vector2 middle = (trigger->*(&Open::middle))();
+        put_in = frame, samus.put_at({middle.x, middle.y, came_from.z});
     }
     if (hers->m_life != life) {
-        std::printf("%u: the spikes take her from %.2f to %.2f of %.0f, nothing hurts her for %.2f\n", frame, double(life), double(hers->m_life), double(most), double(hers->m_not_hurt_for));
-        if (hers->m_life != life - harm || items->amount(StringId("ITEM_CURRENT_LIFE")) != hers->m_life) check(false, "they take 15, by the share that the Gravity Suit leaves");
-        life = hers->m_life, hurt_at.push_back(frame), was_safe_for = safe_for, save(frame);
+        std::printf("%u: the spikes take her from %.2f to %.2f of %.0f at %.1f %.1f, \"%s\", speed %.0f %.0f\n", frame, double(life), double(hers->m_life), double(most), double(at.x), double(at.y),
+                    actions_of(samus).c_str(), double(moves->speed.x), double(moves->speed.y));
+        if (!times++) {
+            check(hers->m_life == life - harm && harm > 0 && harm < 15 && items->amount(StringId("ITEM_CURRENT_LIFE")) == hers->m_life, "the spikes take 15 less the Gravity Suit's share");
+            check(moves->speed.x == moves->m_impact_x && moves->speed.y == moves->m_impact_y * -0.3f && plays_action(samus, "impactmed"),
+                  "they throw her back to the right, and down as they stand higher than she does");
+            hurt_at = frame, where = at;
+        }
+        life = hers->m_life;
     }
-    if (safe_for > 0 && hers->m_not_hurt_for <= 0) std::printf("%u: her time without harm ends, with %.2f left\n", frame, double(safe_for));
-    safe_for = hers->m_not_hurt_for;
-    if (hurt_at.size() == 2 && frame == hurt_at[1]) put_in = frame, samus.put_at(came_from);
-    if (step == kIsBack) {
-        check(hurt_at.size() == 2 && harm > 0 && harm < 15 && life == most - 2 * harm, "the spikes hurt her twice, each time by 15 less the Gravity Suit's share");
-        check(hurt_at.size() == 2 && hurt_at[1] == hurt_at[0] + 3 && was_safe_for > 1, "the second time 0.1 seconds after the first, though nothing else could hurt her then");
+    if (hurt_at && !out_at && samus.triggers_in.empty()) out_at = frame, std::printf("%u: out of the spikes at %.1f %.1f\n", frame, double(at.x), double(at.y));
+    if (hurt_at && frame == hurt_at + 2) check(has_color(1, 0) && !has_color(1, 1), "she is red");
+    if (hurt_at && frame == hurt_at + 11) check(has_color(1, 1) && !has_color(1, 0), "and then flashes white");
+    if (hurt_at && (frame == hurt_at || frame == hurt_at + 3 || frame == hurt_at + 11)) save(frame);
+    if (step == kBack) {
+        check(times == 1 && out_at && out_at <= hurt_at + 3 && at.x > where.x + 100, "that takes her out of them, and they hurt her no second time");
+        put_in = frame, samus.put_at(came_from);
     }
+    if (step == kEnds) check(hers->m_life == most - harm, "she keeps the life that she has left");
 }
 
 // The triggers that she goes into and out of, with the level's function that each calls for it, each said once.
@@ -1100,6 +1115,6 @@ int main() {
     check(!g_shots.m_pictures.m_shown[0][0] && !g_shots.m_pictures.m_shown_glows[0][1], "the shots' pictures go with the game");
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 160 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 160 && !wrong ? 0 : 1;
+    if (right != 164 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 164 && !wrong ? 0 : 1;
 }

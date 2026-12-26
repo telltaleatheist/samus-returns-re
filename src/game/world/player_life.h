@@ -16,8 +16,9 @@ class CPlayerLifeComponent : public CCharacterLifeComponent {
     const CClass* get_class() const override { return &s_class; }
 
     CPlayerLifeComponent() = default;                                // @ 0x00382AFC
+    void renew() override;                                           // @ 0x00383114
     void begins_to_play(CEntity* before) override;                   // @ 0x003831C4
-    void input_ends() { m_not_hurt_for = 0; }                        // vtable +0x60. @ 0x003832F8
+    void input_ends() { m_not_hurt_for = 0, end_flash(); }           // vtable +0x60. @ 0x003832F8
     void player_is_reset(Blackboard& kept) override;                 // @ 0x00383424
     void level_changed() override;                                   // @ 0x00383624
     void step(float delta) override;                                 // @ 0x0038402C
@@ -30,14 +31,15 @@ class CPlayerLifeComponent : public CCharacterLifeComponent {
     HitResult hit(Hit& hit) override;
     Passes lets_through(uint32_t kinds) const override;              // all, while nothing can hurt her. @ 0x003832E4
     void died(State before, const Hit* hit) override;                // not ported: she stays as she is. @ 0x00383D14
-    virtual void react(Hit& /*hit*/) {}                              // vtable +0x98. @ 0x0038493C, not ported
-    virtual void turn_to(Hit& /*hit*/, bool /*always*/) {}           // vtable +0xB0. @ 0x003B68D8, not ported
+    // vtable +0x98: she is thrown back and plays an action, the hit's own or that for being hurt. @ 0x0038493C
+    virtual void react(Hit& hit);
+    virtual void turn_to(Hit& hit, bool always);                     // vtable +0xB0. @ 0x003B68D8
 
     int32_t tanks() const { return m_tanks; }                        // full ones
 
     float m_safe_for = 1;                            // +0xC0, seconds after harm in which nothing hurts her
     StringId m_hard_action{""};                      // +0xC4, that she plays when she is hit hard
-    // +0xC8 not kept, 4 bytes: 0.3, the seconds she is red
+    float m_red_for = 0.3f;                          // +0xC8, seconds that she is red
     float m_tank = 100;                              // +0xCC, the energy in one
     int32_t m_most_tanks = 0;                        // +0xD0
     int32_t m_tanks = 0;                             // +0xD4
@@ -45,9 +47,22 @@ class CPlayerLifeComponent : public CCharacterLifeComponent {
     StringId m_hard_effect{"system/fx/hits/hardimpact.bcptl"};   // +0xDC
     // +0xE0 not kept, 4 bytes: a handle to her part "ABILITY" (0x00382FB0), for what her abilities do to a hit
     // +0xE4 not kept, 1 byte: the ball shoots off by its Spider Boost, and hurts what it hits; nothing ported sets it
-    // +0xE8 not kept, 16 bytes: how she flashes
+    float m_flash_left = 0;                          // +0xE8, seconds
+    float m_red_left = 0;                            // +0xEC
+    float m_flash_since = 0;                         // +0xF0
+    enum class Flash : int32_t { kNone, kHurt, kUnhurt };
+    Flash m_flash = Flash::kHurt;                    // +0xF4: first red, or white from the start
+
+ protected:
+    virtual void play(const StringId& action, float seconds, uint32_t flags);    // ours alone, for the test
 
  private:
+    void throw_back(const Hit& hit);                                 // @ 0x00383648
+    Vector3 away_angles(const Hit& hit) const;                       // she looks at who hits her, who is to that side. @ 0x003B6950
+    void flash(Flash how);                                           // from now on. In 0x00384C94
+    void step_flash(float delta);                                    // @ 0x00382CF0
+    void end_flash();                                                // @ 0x00382BBC
+    void go_on_flashing();                                           // in 0x00383114 and 0x003831C4
     float factor(uint32_t kinds, bool* never) const;                 // of her suits and the game's mode; `never`: they keep all of it off
 };
 

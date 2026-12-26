@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Samus's life part, ours (src/game/world/player_life.h) against the original's (0x382AFC): a hit (0x384C94) with her suits, the game's modes, the time in which nothing can hurt
 her and who it is from; how life is set and kept in her inventory with her tanks (0x3840C4, 0x382A84); her end at once (0x385CE0); her step, reset and what shots ask (0x38402C,
-0x383424, 0x383624, 0x3832E4, 0x385D90); and the harm that a trigger's condition does (0x202CF0), at once and growing, or killing. After each request all that the part keeps is
-compared, with the inventory, the hit, her speed and whether a random number was drawn.
+0x383424, 0x383624, 0x3832E4, 0x385D90); that she is turned to who hit her and thrown back, with the action for it (0x3B68D8, 0x38493C, 0x383648, 0x2DEB50, 0x3B6950, 0x203F04); how
+she flashes (0x382CF0, 0x382BBC, 0x383114, 0x3831C4), by the two colors that her suit gets; and the harm that a trigger's condition does (0x202CF0), at once and growing, or killing. After each request all that the part keeps is
+compared, with the inventory, the hit, her speed, where she looks, the colors of both players' models and whether a random number was drawn.
 
-Stood in for: the action's tags (0x1ED38C), the inventory's own work (0x1A9FE0, 0x1C895C, 0x368CD8), her movement's stop and its changes of ground, that she turns to who hit her and
-reacts (0x3B68D8, 0x38493C), and what comes of no life (0x383D14, 0x382A18). Left out, as in ours: how she flashes (0x382CF0, 0x382BBC), her abilities (0x3099DC, 0x5A99A4,
-0x270C60), sounds (0x593378), and whoever is told. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+Stood in for: the action's tags (0x1ED38C), the inventory's own work (0x1A9FE0, 0x1C895C, 0x368CD8), her movement's stop and its changes of ground, whether it
+keeps her angles, the turning itself (0x1D7200), what the gun gives up (0x2AB1A0), the start of an action (0x1E1FF8), the materials that get the colors (0x404920) and what comes of no
+life (0x383D14, 0x382A18). Left out, as in ours: her abilities (0x3099DC, 0x5A99A4, 0x270C60, 0x2711DC), the ball (0x19E888; and 0x1BECA4, which ours has and nothing here checks),
+the camera's shaking (0x26EFC0), the effect of a hard hit (0x1A058C), sounds (0x593378), and whoever is told. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os
 from pathlib import Path
@@ -20,9 +22,9 @@ import life as base  # noqa: E402
 from life import bits, byte, guest, out, room, uc, word  # noqa: E402
 
 NAMES = {0x708578: b"Ignore Impact", 0x7085A4: b"Ignore Reaction", 0x7085A8: b"Ignore Rotate To Damage", 0x708010: b"Climbing", 0x75E984: b"Convert To Mb On Damage",
-         0x7086CC: b"ITEM_GRAVITY_SUIT", 0x708708: b"ITEM_VARIA_SUIT", 0x708120: b"CurrentTanks"}
+         0x7086CC: b"ITEM_GRAVITY_SUIT", 0x708708: b"ITEM_VARIA_SUIT", 0x708120: b"CurrentTanks", 0x7049F8: b""}
 ITEMS = {guest.hash_of(name.encode()): name for name in ("ITEM_CURRENT_LIFE", "ITEM_MAX_LIFE")}
-STOPS, GROUND, AIR, ALIVE = (guest.RETURN + 0x920 + 4 * i for i in range(4))
+STOPS, GROUND, AIR, ALIVE, KEEPS = (guest.RETURN + 0x920 + 4 * i for i in range(5))
 GAME = {"fusion": 0x1859, "hard": 0x185B}
 found = collections.Counter()
 
@@ -37,9 +39,27 @@ def dies():
     return base.say(f"dies {byte(guest.arg(2) + 0x1C)}")
 
 
-NOTHING = (0x3099DC, 0x5A99A4, 0x270C60, 0x593378, 0x382CF0, 0x382BBC, 0x307608, 0x6B2694, 0x6B29DC, ALIVE)
+def shown():
+    seconds, updater, first, second = uc.reg_read(base.S0), guest.arg(0), guest.arg(1), guest.arg(2)
+    assert seconds == bits(-1)
+    colors[updater] = [min(max(each, 0), 1) for at in (first, second) for each in struct.unpack("<4f", uc.mem_read(at, 16))]
+    return 0
+
+
+def faces():
+    uc.mem_write(guest.arg(0) + 0xA4, bytes(uc.mem_read(guest.arg(1), 12)))
+    return 0
+
+
+def starts():
+    return base.say(f"plays {guest.said(guest.arg(1))} {uc.reg_read(base.S0):x} {guest.arg(2):x} {guest.arg(3)}")
+
+
+colors, scene = {}, {"keeps": 0}
+NOTHING = (0x3099DC, 0x5A99A4, 0x270C60, 0x593378, 0x2711DC, 0x19E888, 0x1BECA4, 0x26EFC0, 0x1A058C, 0x2A89AC, 0x125F0C, 0x307608, 0x6B2694, 0x6B29DC, ALIVE)
 STANDS = {each: lambda: 0 for each in NOTHING} | {
-    0x1A9FE0: keeps, 0x383D14: dies, 0x38493C: lambda: base.say("reacts"), 0x3B68D8: lambda: base.say(f"turns {guest.arg(2)}"), 0x103580: lambda: base.say("draws"),
+    0x1A9FE0: keeps, 0x383D14: dies, 0x404920: shown, 0x1D7200: faces, 0x1E1FF8: starts, 0x1EB828: lambda: 1,
+    0x2AB1A0: lambda: 0, KEEPS: lambda: scene["keeps"], 0x103580: lambda: base.say("draws"),
     0x382A18: lambda: base.say(f"lost all of {uc.reg_read(base.S0):x}"), STOPS: lambda: base.say(f"stops {guest.arg(1)}"), GROUND: lambda: base.say("ground"), AIR: lambda: base.say("air")}
 for at, its in STANDS.items():
     if at in guest.HOOKS:
@@ -52,6 +72,7 @@ base.player = 0
 class Original:
     def __init__(self):
         guest.begin()
+        guest.call(0x648A90)                                          # the colors, among others
         for at, text in (base.NAMES | NAMES).items():
             guest.new_name(at, text)
         uc.mem_write(guest.GAME, bytes(0x1C00))
@@ -63,11 +84,18 @@ class Original:
         guest.put(self.part + 0x28, room(0x60))
         table = room(0x200)
         guest.put(self.moves, table)
-        for offset, at in ((0xCC, STOPS), (0x104, GROUND), (0x88, AIR), (0x14C, ALIVE), (0x164, 0x5A9AD4)):
+        for offset, at in ((0xCC, STOPS), (0x104, GROUND), (0x88, AIR), (0x14C, ALIVE), (0x164, 0x5A9AD4), (0x148, 0x203F04), (0x94, KEEPS)):
             guest.put(table + offset, at)
         guest.put(self.moves + 8, self.entity)
         guest.put(self.entity + 0x15C, self.animation)
         self.action = room(0xD4)
+        self.gun, self.looks, self.others_looks, self.box = room(0x150), room(0x320), room(0x320), room(0x90)
+        colors.clear()
+        guest.put(self.animation + 0x30, room(0x100))
+        guest.put(self.entity + 0xBC, 1)
+        guest.put(self.other + 0xBC, 1)
+        guest.put(self.other + 0x5C, room(0x40))
+        uc.mem_write(0x799F68, bytes(uc.mem_read(guest.name(b"collidertrigger"), guest.NAME)))   # the text's own object
         base.amounts.clear()
 
     slot = base.Original.slot
@@ -90,20 +118,42 @@ class Original:
             uc.mem_write(guest.GAME + 0x185B, bytes([how >> 9 & 1]))
             guest.put(self.other + 0x12C, self.other_life if how & 1024 else 0)
             uc.mem_write(self.other_life + 0x51, bytes([1 + (how >> 11 & 1)]))
+        elif what == "scene":
+            how, x, y, angle, left, right, *impacts = given
+            guest.new_name(word(self.other + 0x5C) + 0x38, b"collidertrigger" if how & 1 else b"other")
+            scene["keeps"] = how >> 1 & 1
+            guest.put(entity + 0x1A8, self.gun if how & 4 else 0)            # her aim, of which only the entity is asked
+            guest.put(self.gun + 8, entity)
+            guest.put(entity + 0x1A4, self.gun if how & 4 else 0)
+            uc.mem_write(self.gun + 0xAC, b"\1")
+            guest.put(entity + 0x160, self.looks if how & 8 else 0)
+            guest.put(self.other + 0x160, self.others_looks if how & 64 else 0)
+            guest.new_name(part + 0xB4, b"hurt" if how & 16 else b"")
+            guest.new_name(part + 0xC4, b"hard" if how & 32 else b"")
+            guest.put(self.other + 0x70, x)
+            guest.put(self.other + 0x80, y)
+            guest.put(entity + 0xA4, 0, angle, 0)
+            guest.put(self.box + 0x78, left, 0, right, 0)
+            guest.put(self.moves + 0x224, *impacts)
+        elif what == "flash":
+            guest.put(part + 0xE8, *given)
         elif what == "poke":
             for offset, value in zip((0x34, 0x38, 0x3C, 0x40, 0x44, 0x48, 0x4C, 0x50, 0x51, 0xC0, 0xD8), given):
                 uc.mem_write(part + offset, bytes([value]) if offset in (0x40, 0x48, 0x50, 0x51) else struct.pack("<I", value))
         elif what == "hit":
-            how, damage, kinds, says, x = given
+            how, damage, kinds, says, x, impact = given
             hit = room(0x80)
             guest.put(hit + 4, damage, self.other if how & 16 else 0)
             uc.mem_write(hit + 0xC, bytes(how >> bit & 1 for bit in range(4)))
             uc.mem_write(hit + 0x1C, bytes([how >> 5 & 1]))
             guest.put(hit + 0x28, x, bits(5), bits(6))
             guest.put(hit + 0x50, says)
-            guest.put(hit + 0x58, guest.name(b""), guest.name(b""))
+            guest.put(hit + 0x58, guest.name(b"own" if how & 64 else b""), guest.name(b""))
+            uc.mem_write(hit + 0x10, bytes([how >> 7 & 1]))
+            guest.put(hit + 0x54, self.box if how & 256 else 0)
             guest.put(hit + 0x64, kinds)
-            answer = f"{self.slot(0x8C, hit)} {word(hit + 4):x}"
+            guest.put(hit + 0x74, impact)
+            answer = f"{self.slot(0x8C, hit)} {word(hit + 4):x} {byte(hit + 0x11)}"
         elif what == "trigger":
             time, how, damage, first, seconds, kinds, since = given
             at = self.action
@@ -124,11 +174,16 @@ class Original:
         elif what == "die":
             self.slot(0x88, given[0], 0)
         elif what == "reset":
+            had = word(entity + 0x15C), word(entity + 0x1A8)
             guest.put(entity + 0x15C, 0)
+            guest.put(entity + 0x1A8, 0)
             self.slot(0x4C, 0)
-            guest.put(entity + 0x15C, self.animation)
+            guest.put(entity + 0x15C, had[0])
+            guest.put(entity + 0x1A8, had[1])
+        elif what == "renew":
+            self.slot(0x34)
         elif what in ("level", "ends", "plays"):
-            self.slot({"level": 0x50, "ends": 0x60, "plays": 0x3C}[what], 0)
+            self.slot({"level": 0x50, "ends": 0x60, "plays": 0x3C}[what], self.other if given and given[0] else 0)
         elif what == "lets":
             answer = self.slot(0x90, 0, given[0], 0)
         elif what == "tanks":
@@ -137,13 +192,17 @@ class Original:
             uc.mem_write(call + 8, bytes(uc.mem_read(self.stream(b""), 0x24)))
             guest.call(0x1D1240, call + 8, 0, 0)
             answer = f"{self.slot(0x6C, call)} {bytes(uc.mem_read(word(call + 0x1C), 4)).hex()}"
-        if "draws" in out:                                       # ours says it at the end
-            out.remove("draws"), out.append("draws")
+        if draws := out.count("draws"):                          # ours says it at the end
+            out[:] = [each for each in out if each != "draws"] + [f"draws {draws}"]
         if answer is not None:
             out.append(f"answers {answer}")
         w = lambda offset: f"{word(part + offset):x}"            # noqa: E731
         out.append(f"part {w(0x34)} {w(0x38)} {w(0x3C)} {byte(part + 0x40)} {w(0x44)} {byte(part + 0x48)} {w(0x4C)} {byte(part + 0x50)} {byte(part + 0x51)} {w(0x54)} {w(0x58)} "
-                   f"{w(0x98)} {w(0x9C)} {w(0xA0)} {w(0xC0)} {w(0xCC)} {w(0xD0)} {w(0xD4)} {w(0xD8)}")
+                   f"{w(0x98)} {w(0x9C)} {w(0xA0)} {w(0xC0)} {w(0xCC)} {w(0xD0)} {w(0xD4)} {w(0xD8)} "
+                   f"{w(0xE8)} {w(0xEC)} {w(0xF0)} {w(0xF4)}")
+        out.append(f"looks {word(entity + 0xA8):x} {byte(self.moves + 0x81)} {byte(self.gun + 0xAC)}")
+        for each in (self.looks, self.others_looks):
+            out.append("colors " + " ".join(f"{bits(one):x}" for one in colors.get(each, [0] * 8)))
         out.append(" ".join(["speed"] + [f"{word(self.moves + 0x128 + 4 * i):x}" for i in range(3)] + [f"{base.amounts[name]:x}" if name in base.amounts else "-" for name in HAS[:2]]))
         done = out[:]
         out.clear()
@@ -152,6 +211,7 @@ class Original:
 
 HAS = ("ITEM_CURRENT_LIFE", "ITEM_MAX_LIFE", "ITEM_VARIA_SUIT", "ITEM_GRAVITY_SUIT")
 TAGS = ("Ignore Impact", "Ignore Reaction", "Ignore Rotate To Damage", "Climbing", "Ignore Damage", "Ignore Death")
+SIDE = 0x3FC90FDB
 NAN, LEAST = 0x7FC00000, 0x34000000
 KINDS = [1 << i for i in (0, 11, 16, 16, 16, 17, 18, 19, 21, 23, 25)]
 
@@ -162,12 +222,17 @@ def requests(rng):
            f(99, 45.5, 0, 250), f(99, 199, 299), f(1, 1, 0), f(1, 1, 0), sum(1 << rng.randrange(6) for _ in range(1)) if rng.random() < 0.35 else 0)
     yield ("poke", f(99, 199, 299), a((bits(99), bits(99), bits(150.5), bits(20), bits(8), 0, NAN)), f(0, 0, 0, 0.5), a((0, 0, 0, 1)), f(0, 0, 0, 0.5), a((0, 0, 0, 0, 1)),
            f(0, 0, 0, 1.2, -1), a((0, 0, 0, 0, 0, 1)), a((1, 1, 1, 1, 1, 2, 0)), f(1.5, 1), f(0, 0.25, 0.01))
-    for _ in range(4):
-        what = a(("hit", "hit", "hit", "hit", "trigger", "trigger", "trigger", "life", "most", "step", "step", "die", "reset", "level", "ends", "plays", "lets", "tanks"))
+    yield ("scene", a((0, 1)) | a((0, 0, 2)) | a((0, 4)) | a((8, 8, 8, 0)) | a((16, 16, 0)) | a((0, 32)) | a((0, 64)), f(100, -100, 0, 0.001), f(50, -50, 0),
+           a((SIDE, SIDE | 1 << 31, 0, NAN)), f(-300, 20), f(290, 310, 50), f(700, 500), f(1700, 1500), f(1200, 0), f(2000, 333.3), f(3400, 2222.2), f(2400, 0.1))
+    if rng.random() < 0.5:
+        yield "flash", f(0, 1.5, 1.2, 0.7, 0.01), f(0, 0.3, 0.1), f(0, 0.1, 0.35, 0.5, 1.4), a((0, 1, 2))
+    for _ in range(6):
+        what = a(("hit", "hit", "hit", "hit", "trigger", "trigger", "trigger", "life", "most", "step", "step", "step", "step", "renew", "die", "reset", "level", "ends", "plays", "lets", "tanks"))
         damage = a((bits(15), bits(15), bits(14), bits(30), bits(500), bits(0.05), bits(0.1), 0, bits(-5), LEAST, LEAST + 1, NAN))
         kinds = sum({a(KINDS) for _ in range(a((1, 1, 1, 2)))})
         if what == "hit":
-            yield what, a((0, 0, 0, 1)) | a((0, 0, 0, 2)) | a((0, 0, 0, 4)) | a((0, 0, 8)) | a((16, 16, 0)) | a((0, 32)), damage, kinds, a((0, 8, 0x38)), f(7, -7)
+            yield (what, a((0, 0, 0, 1)) | a((0, 0, 0, 2)) | a((0, 0, 0, 4)) | a((0, 0, 8)) | a((16, 16, 0)) | a((0, 32)) | a((0, 0, 0, 64)) | a((0, 0, 128, 384)), damage, kinds, a((0, 8, 0x38)),
+                   f(7, -7), a((0, 0, 1, 2, 3)))
         elif what == "trigger":
             yield (what, f(10, 11, 12.5, 15), a((0, 0, 0, 1)) | a((0, 2)) | a((0, 4)) | a((0, 8)) | a((0, 0, 16)) | a((0, 32, 32)), damage, f(1, 0, 20), a((bits(5), bits(5), bits(0), NAN)), kinds,
                    a((0, 0, bits(-1), bits(10))))
@@ -176,6 +241,8 @@ def requests(rng):
         elif what == "step":
             yield what, f(1 / 30, 1 / 60, 0.3, 1.2)
         elif what == "die":
+            yield what, a((0, 1))
+        elif what == "plays":
             yield what, a((0, 1))
         elif what == "lets":
             yield what, a((1, 0x8000))
@@ -201,13 +268,13 @@ def main():
         for line in (each for _ in range(4) for each in requests(rng)):
             wanted, got = theirs.do(*line), send(*line)
             count += 1
-            found.update([line[0]] + [each.split(" ")[0] for each in wanted if each[:4] not in ("part", "spee")] + [f"{line[0]} {each[:9]}" for each in wanted if each[:7] == "answers"])
+            found.update([line[0]] + [each.split(" ")[0] for each in wanted if each[:4] not in ("part", "spee", "look", "colo")] + [f"{line[0]} {each[:9]}" for each in wanted if each[:7] == "answers"])
             if wanted != got:
                 raise SystemExit(f"request {count}: {line}\n  original {wanted}\n  ours     {got}")
-    for each in ("dies", "alive", "lost", "reacts", "turns", "draws", "stops", "ground", "air", "hit answers 0", "hit answers 1", "hit answers 7"):
+    for each in ("dies", "alive", "lost", "plays", "draws", "stops", "ground", "air", "hit answers 0", "hit answers 1", "hit answers 7"):
         if found[each] < 30:
             raise SystemExit(f"hardly any case of {each}: {found}")
-    print(f"{count} requests alike, {found['hit']} hits, {found['trigger']} by triggers, {found['dies']} deaths")
+    print(f"{count} requests alike, {found['hit']} hits, {found['trigger']} by triggers, {found['dies']} deaths, {found['plays']} actions of being hurt")
 
 
 if __name__ == "__main__":

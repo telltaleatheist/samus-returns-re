@@ -8,6 +8,8 @@
 
 namespace msr::game {
 
+struct Hit;
+
 // vtable 0x006CEA6C. The original gives it no create function.
 class CPlayerMovement : public CCharacterMovement {
  public:
@@ -38,6 +40,9 @@ class CPlayerMovement : public CCharacterMovement {
     void set_run_enabled(bool on) { let_run(on); }                   // @ 0x002DCDE4
     void force_stick(float x, float y) { m_stick_is_forced = true, m_stick = {x, y}; }   // @ 0x002DE100
     void free_stick() { m_stick_is_forced = false, m_stick = {0, 0}; }                   // @ 0x002DDD74
+
+    // How fast a hit throws them who look along these angles: backwards and up. @ 0x002DEB50
+    Vector3 impact(const Vector3& angles, const Hit& hit) const;
 
     StickNow stick_now() const;                                      // its own, or the one that is forced on it; inline at 0x002C50D8
 

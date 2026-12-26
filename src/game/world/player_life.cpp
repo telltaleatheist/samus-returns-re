@@ -7,15 +7,21 @@
 #include "crt/random.h"
 #include "game/base/memory_stream.h"
 #include "game/combat/damage_source.h"
+#include "game/collision/collider.h"
 #include "game/engine/game_object.h"
+#include "game/graphics/animation_nodes.h"
+#include "game/graphics/animation_tree.h"
+#include "game/graphics/model_in_pass.h"
 #include "game/reflection/declare.h"
 #include "game/tunables/samus_tunables.h"
 #include "game/world/action_tags.h"
 #include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
 #include "game/world/entity.h"
+#include "game/world/gun_component.h"
 #include "game/world/input_component.h"
 #include "game/world/inventory_component.h"
+#include "game/world/samus_model.h"
 #include "game/world/samus_movement.h"
 
 namespace msr::game {
@@ -28,6 +34,20 @@ namespace {
 
 CInventoryComponent* items_of(const CEntity* entity) { return entity ? static_cast<CInventoryComponent*>(entity->way(Way::kInventory)) : nullptr; }
 
+enum class Look { kUsual, kWhite, kRed };
+
+// Two mix colors of each of her suit's materials, on whichever model she has. Left out: the look with the Energy Shield on. @ 0x00404920
+void show(const CEntity& entity, Look look) {
+    static const StringId kMaterials[] = {StringId("MP_SamusMtl00_00"), StringId("MP_SamusMtl00_01"), StringId("MP_SamusMtl00_02"), StringId("MP_SamusMtl00_11"),
+                                          StringId("MP_SamusMtl00_12"), StringId("MP_SamusMtl00_21"), StringId("MP_SamusMtl00_22"), StringId("MP_SamusMtl00_31")};
+    static constexpr float kColors[3][2][4] = {{{0, 0, 0, 1}, {0x1.191918p-1f, 0x1.191918p-2f, 0x1.191918p-2f, 0.5f}}, {{1, 1, 1, 0.6f}, {0, 0, 0, 0.25f}}, {{1, 0, 0, 0.6f}, {0, 0, 0, 0.25f}}};
+    auto* const updater = dynamic_cast<CSamusModelUpdaterComponent*>(entity.way(Way::kModelUpdater));
+    DrawnModel* const drawn = updater ? updater->drawn_model() : nullptr;
+    if (!drawn) return;
+    for (const StringId& each : kMaterials)
+        for (uint32_t which : {1u, 2u}) drawn->set_mix_color(each, which, kColors[int(look)][which - 1]);
+}
+
 }  // namespace
 
 // @ 0x00383308
@@ -38,7 +58,17 @@ void CPlayerLifeComponent::declare(Declare<CPlayerLifeComponent>& d) {
     d.field<&C::m_hard_effect>("m_sHardImpactFX", "system/fx/hits/hardimpact.bcptl");
 }
 
-void CPlayerLifeComponent::begins_to_play(CEntity*) { m_state = State::kAlive; }
+void CPlayerLifeComponent::renew() {
+    CCharacterLifeComponent::renew();
+    go_on_flashing();
+}
+
+// The model of who played before is as usual again.
+void CPlayerLifeComponent::begins_to_play(CEntity* before) {
+    m_state = State::kAlive;
+    go_on_flashing();
+    if (before) show(*before, Look::kUsual);
+}
 
 // Left out: what +0xBC of the original's has, a start point, to which she is put.
 void CPlayerLifeComponent::player_is_reset(Blackboard&) {
@@ -57,6 +87,7 @@ void CPlayerLifeComponent::player_is_reset(Blackboard&) {
 void CPlayerLifeComponent::level_changed() {
     CCharacterLifeComponent::level_changed();
     m_not_hurt_for = 0;
+    end_flash();
 }
 
 void CPlayerLifeComponent::step(float delta) {
@@ -64,6 +95,7 @@ void CPlayerLifeComponent::step(float delta) {
         m_reset_left = canonical(m_reset_left - delta);
         if (m_reset_left <= 0) m_reset_left = 0, m_cannot_be_hurt = false;
     }
+    step_flash(delta);
     CCharacterLifeComponent::step(delta);
 }
 
@@ -144,7 +176,11 @@ HitResult CPlayerLifeComponent::hit(Hit& hit) {
 
     HitResult result = HitResult::kNothing;
     if (!m_only_reacts) result = lose_to(hit);
-    if (result == HitResult::kHurt && hit.m_kinds & kSpikes) crt::random();   // which of two sounds
+    if (result == HitResult::kHurt) {
+        if (hit.m_kinds & kSpikes) crt::random();                  // which of two sounds
+        if (!hit.m_without_reaction && is_safe_then) flash(Flash::kHurt);
+        else m_red_left = m_red_for, step_flash(0);
+    }
 
     const bool reacts = (!hit.m_without_reaction && !(m44 > 0) && !action_has(*entity, "Ignore Reaction") && result != HitResult::kCannotBeHurt) || hit.m_always_reacts;
     const bool climbs = entity->way(Way::kSamusMovement) && action_has(*entity, "Climbing");   // @ 0x005A9AD4
@@ -155,8 +191,103 @@ HitResult CPlayerLifeComponent::hit(Hit& hit) {
         return result;
     }
     if (reacts) react(hit);
-    if (!hit.m_without_reaction && is_safe_then) m_not_hurt_for = m_safe_for;
+    if (result != HitResult::kNoHarm && !hit.m_without_reaction && is_safe_then) {
+        m_not_hurt_for = m_safe_for;
+        if (result != HitResult::kHurt) flash(Flash::kUnhurt);
+    }
     return result;
+}
+
+Vector3 CPlayerLifeComponent::away_angles(const Hit& hit) const {
+    if (!hit.m_by) return entity->place.angles();
+    float x = hit.m_by->place.place().x;
+    if (hit.m_turns_to_collider && hit.m_by_collider) {
+        if (hit.m_by_collider->m_bounds_are_old) hit.m_by_collider->find_bounds();
+        x = canonical(canonical(hit.m_by_collider->m_bounds.least.x + hit.m_by_collider->m_bounds.most.x) * 0.5f);
+    }
+    constexpr float kSide = 0x1.921fb6p+0f;
+    return {0, x > entity->place.place().x ? kSide : -kSide, 0};
+}
+
+void CPlayerLifeComponent::turn_to(Hit& hit, bool always) {
+    const auto* const moves = static_cast<CMovementComponent*>(entity->way(Way::kMovement));
+    if (!moves || !hit.m_by || (!always && moves->keeps_its_angles())) return;
+    entity->face(away_angles(hit));
+    hit.m_turned = true;
+}
+
+// Left out: the camera's shaking by a hard hit (0x0026EFC0).
+void CPlayerLifeComponent::throw_back(const Hit& hit) {
+    auto* const moves = static_cast<CPlayerMovement*>(entity->way(Way::kPlayerMovement));
+    if (!moves) return;
+    const bool climbs = entity->way(Way::kSamusMovement) && action_has(*entity, "Climbing");
+    moves->set_speed(moves->impact(climbs ? entity->place.angles() : away_angles(hit), hit));
+}
+
+// Left out: the script's "OnBeforeDamage" (0x0020F0F0), who holds her (0x002C02BC), that she becomes the ball in "crouch2mb" and by a tag (0x001F2074), the effect of a hard hit
+// (0x001A058C), sounds, and what the gun does after a hit with an action of its own (0x002A89AC).
+void CPlayerLifeComponent::react(Hit& hit) {
+    if (entity->way(Way::kAim))                                    // @ 0x002A1330
+        if (auto* const gun = static_cast<CGunComponent*>(entity->way(Way::kGun))) gun->fire_nothing(), gun->mAC = false;
+    if (hit.m_kinds & kLaser) crt::random();                       // which of two sounds
+    const CAnimationComponent* const animation = animation_of(*entity);
+    if (!animation) return;
+    if (!hit.m_action.empty()) return play(hit.m_action, -1, kOnlyAfter);
+    throw_back(hit);
+    const bool is_hard = hit.m_strength == 2 || hit.m_strength == 3;
+    const StringId& action = is_hard && !m_hard_action.empty() ? m_hard_action : m_hurt_action;
+    if (action.empty()) return;
+    const bool from_ball = animation->m_tree && animation->m_tree->plays("mb2", false);
+    play(action, from_ball ? -0.12f : -1.0f, hit.m_turned ? 0x40 : 0);
+}
+
+void CPlayerLifeComponent::play(const StringId& action, float seconds, uint32_t flags) { animation_of(*entity)->play(action, seconds, flags); }
+
+void CPlayerLifeComponent::flash(Flash how) {
+    m_flash = how, m_flash_since = 0, m_flash_left = m_safe_for;
+    step_flash(0);
+}
+
+void CPlayerLifeComponent::end_flash() {
+    m_flash_left = m_red_left = 0;
+    m_flash = Flash::kNone;
+    show(*entity, Look::kUsual);
+}
+
+void CPlayerLifeComponent::go_on_flashing() {
+    if (m_flash_left > 0 || m_red_left > 0) {
+        if (m_flash_left > 0) m_flash_since = canonical(m_safe_for - m_flash_left), step_flash(0);
+        if (m_red_left > 0) step_flash(0);
+    } else {
+        end_flash();
+    }
+}
+
+// White for a tenth of a second, as usual for the next, and so on; a hit that hurt makes her red first.
+void CPlayerLifeComponent::step_flash(float delta) {
+    if (!(m_flash_left > 0) && !(m_red_left > 0)) return;
+    if (m_flash_left > 0) {
+        m_flash_left = canonical(m_flash_left - delta);
+        if (m_flash_left <= 0) m_flash_left = 0, m_flash = Flash::kNone;
+    }
+    if (m_red_left > 0) {
+        m_red_left = canonical(m_red_left - delta);
+        if (!(m_red_left > 0)) m_red_left = 0;
+    }
+    m_flash_since = canonical(m_flash_since + delta);
+    if (!dynamic_cast<CSamusModelUpdaterComponent*>(entity->way(Way::kModelUpdater))) return;
+    if (!(m_flash_left > 0) && !(m_red_left > 0)) return end_flash();
+
+    const auto is_lit = [](float seconds) { return crt::to_s32(canonical(seconds * 30)) % 6 < 3; };
+    Look look = Look::kUsual;
+    if (m_flash == Flash::kHurt) {
+        if (m_flash_left > canonical(m_safe_for - m_red_for)) look = Look::kRed;
+        else if (is_lit(canonical(m_flash_since - m_red_for))) look = Look::kWhite;
+    } else if (m_flash == Flash::kUnhurt && is_lit(m_flash_since)) {
+        look = Look::kWhite;
+    }
+    if (m_red_left > 0 && look == Look::kUsual) look = Look::kRed;
+    show(*entity, look);
 }
 
 Passes CPlayerLifeComponent::lets_through(uint32_t) const { return cannot_be_hurt() ? Passes::kYes : Passes::kNo; }

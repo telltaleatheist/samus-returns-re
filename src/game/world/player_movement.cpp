@@ -4,6 +4,8 @@
 
 #include "crt/arm_float.h"
 #include "game/collision/collider.h"
+#include "game/combat/damage_source.h"
+#include "game/combat/hit.h"
 #include "game/reflection/declare.h"
 #include "game/world/animation_component.h"
 #include "game/world/collision_component.h"
@@ -29,6 +31,22 @@ void CPlayerMovement::declare(Declare<CPlayerMovement>& d) {
     d.function<&C::set_run_enabled>("SetRunEnabled");
     d.function<&C::force_stick>("StartForcedAnalogInput");
     d.function<&C::free_stick>("StopForcedAnalogInput");
+}
+
+// From spikes that stand higher than they do: down, at 0.3 of the speed.
+Vector3 CPlayerMovement::impact(const Vector3& angles, const Hit& hit) const {
+    static const StringId kTrigger("collidertrigger");
+    float x = m_impact_x, up = m_impact_y, air_up = m_impact_air_y;
+    const auto halfway = [](float from, float to) { return canonical(from + canonical(canonical(to - from) * 0.5f)); };
+    switch (hit.m_strength) {
+        case 1: x = halfway(x, m_hard_impact_x), up = halfway(up, m_hard_impact_y), air_up = halfway(air_up, m_hard_impact_air_y); break;
+        case 2: x = m_hard_impact_x, up = m_hard_impact_y, air_up = m_hard_impact_air_y; break;
+        case 3: x = canonical(m_hard_impact_x * 1.5f), up = canonical(m_hard_impact_y * 1.5f), air_up = canonical(m_hard_impact_air_y * 1.5f); break;
+    }
+    if ((hit.m_by ? angles.y : entity->place.angles().y) > 0) x = -x;
+    float y = in_air ? air_up : up;
+    if (hit.m_by && hit.m_kinds & kSpikes && hit.m_by->actor_class && hit.m_by->actor_class->name == kTrigger && hit.m_by->place.place().y > entity->place.place().y) y = canonical(y * -0.3f);
+    return {x, y, 0};
 }
 
 void CPlayerMovement::start() {

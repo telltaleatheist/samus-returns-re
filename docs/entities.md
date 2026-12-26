@@ -221,8 +221,8 @@ given it (`AnimationTree::belong_to`), as in the original.
   Samus's changes, the ball's does too (0x404894).
 - **The points that light corners** don't fall on her, unlike on every other model, until `SetVertexLightsEnabled` says so (0x40292C, 0x586150). It holds over a change of suit.
 - `AddModel` adds one by alias, file and second file, unless the alias is there (0x402980). `LoadModel` does nothing here (0x4030A4). Each model has one use of its file, which the one shown gives back itself.
-- **Not ported:** the arm cannon's color, by the gun (0x404EB4; `SetGunColor` is kept), which waits for the gun; the colors of eight of the suit's materials (0x40480C, 0x404920), which her life, the fade between two
-  suits and effects ask for; what dresses the Samus of the reward pictures (0x260AC4) and 0x260F18, which wasn't read in full.
+- **Not ported:** the arm cannon's color, by the gun (0x404EB4; `SetGunColor` is kept), which waits for the gun; the colors of eight of the suit's materials for the fade between two suits and
+  for effects (0x40480C; those of a hit, 0x404920, are in [life.md](life.md)); what dresses the Samus of the reward pictures (0x260AC4) and 0x260F18, which wasn't read in full.
 
 ### What Samus has
 

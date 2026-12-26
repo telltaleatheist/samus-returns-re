@@ -7695,7 +7695,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002A0D50	1000	24		138	samus	high	file 138: between 002A0B84 and 002A1138			
 002A1138	324	8		138	samus	high	class 0077B694: vtable	src/game/world/aim_component.cpp CAimComponent::happened	samus_aims samus_aims_in_first_level	
 002A127C	180	4		138	samus	high	file 138: reads its variable 0070F388	src/game/world/aim_component.cpp CAimComponent::find_direction	samus_aims samus_aims_in_first_level	
-002A1330	64			138	samus	high	file 138: between 002A127C and 002A1370			002A1370
+002A1330	64			138	samus	high	file 138: between 002A127C and 002A1370	src/game/world/player_life.cpp CPlayerLifeComponent::react	player_life	002A1370
 002A1370	1196	52		138	samus	high	file 138: reads its variable 0070F3A0			
 002A181C	60			138	samus	high	file 138: between 002A1370 and 002A1858			
 002A1858	572	36		138	samus	high	file 138: reads its variable 0070F398	src/game/world/aim_component.cpp CAimComponent::about_to_fire	samus_shoots samus_shoots_in_first_level	
@@ -8507,7 +8507,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002DE15C	1432	16		887	samus	high	file 887: between 002DE100 and 002DEB50	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002DE6F4	1068	52		887	samus	high	file 887: between 002DE100 and 002DEB50	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels samus_on_blocks	
 002DEB20	48			887	samus	high	file 887: between 002DE100 and 002DEB50	src/game/world/player_movement.cpp	movements movements_real	
-002DEB50	376	20		887	samus	high	file 887: reads its variable 00799F68			
+002DEB50	376	20		887	samus	high	file 887: reads its variable 00799F68	src/game/world/player_movement.cpp CPlayerMovement::impact	player_life, samus_in_play	
 002DECC8	44			887	samus	high	file 887: between 002DEB50 and 002DEEF8	src/game/world/player_movement.cpp	movements movements_real	
 002DECF4	316	12		887	samus	high	file 887: between 002DEB50 and 002DEEF8	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002DEE30	196	4		887	samus	high	file 887: between 002DEB50 and 002DEEF8	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
@@ -11083,11 +11083,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00382A18	108	4		917	samus	high	file 917: between 00382A14 and 00382AFC			
 00382A84	120	4		917	samus	high	file 917: between 00382A14 and 00382AFC	src/game/world/player_life.cpp CPlayerLifeComponent::set_most	player_life	
 00382AFC	192	24	create	917	samus	high	class 0079B154: create	src/game/world/player_life.cpp CPlayerLifeComponent::s_class	player_life, registrations	
-00382BBC	256	28		917	samus	high	file 917: reads its variable 0079B2A8			
+00382BBC	256	28		917	samus	high	file 917: reads its variable 0079B2A8	src/game/world/player_life.cpp CPlayerLifeComponent::end_flash	player_life	
 00382CBC	52	4		917	samus	high	file 917: between 00382BBC and 00382CF0			
-00382CF0	704	40		917	samus	high	file 917: reads its variable 0079B2A8			
+00382CF0	704	40		917	samus	high	file 917: reads its variable 0079B2A8	src/game/world/player_life.cpp CPlayerLifeComponent::step_flash	player_life, samus_in_play	
 00382FB0	356	8		917	samus	high	class 0079B154: vtable			
-00383114	176	4		917	samus	high	class 0079B154: vtable			
+00383114	176	4		917	samus	high	class 0079B154: vtable	src/game/world/player_life.cpp CPlayerLifeComponent::renew	player_life	
 003831C4	288	20		917	samus	high	class 0079B154: vtable	src/game/world/player_life.cpp CPlayerLifeComponent::begins_to_play	player_life	
 003832E4	20			917	samus	high	file 917: between 003831C4 and 003832F8	src/game/world/player_life.cpp CPlayerLifeComponent::lets_through	player_life	
 003832F8	16	4		917	samus	high	class 0079B154: vtable	src/game/world/player_life.h CPlayerLifeComponent::input_ends	player_life	
@@ -11096,7 +11096,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00383420	4			917	samus	high	class 0079B154: vtable			
 00383424	512	8		917	samus	high	class 0079B154: vtable	src/game/world/player_life.cpp CPlayerLifeComponent::player_is_reset	player_life	
 00383624	36	4		917	samus	high	class 0079B154: vtable	src/game/world/player_life.cpp CPlayerLifeComponent::level_changed	player_life	
-00383648	316	16		917	samus	high	file 917: reads its variable 0075E980			
+00383648	316	16		917	samus	high	file 917: reads its variable 0075E980	src/game/world/player_life.cpp CPlayerLifeComponent::throw_back	player_life, samus_in_play	
 00383784	8		create	917	samus	high	class 0079B1CC: create			
 0038378C	1396	596	fields	917	samus	high	class 0079B1CC: fields	src/game/tunables/samus_tunables.cpp CTunablePlayerLifeComponent::declare	registrations	
 00383D00	16			917	samus	high	class 0079B1CC: vtable			
@@ -11106,7 +11106,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0038402C	104	4		917	samus	high	class 0079B154: vtable	src/game/world/player_life.cpp CPlayerLifeComponent::step	player_life	
 00384094	48			917	samus	high	file 917: between 0038402C and 0038493C			
 003840C4	2168	12		917	samus	high	file 917: between 0038402C and 0038493C	src/game/world/player_life.cpp CPlayerLifeComponent::set_life	player_life, samus_in_play	
-0038493C	856	96		917	samus	high	file 917: reads its variable 0079B1EC			
+0038493C	856	96		917	samus	high	file 917: reads its variable 0079B1EC	src/game/world/player_life.cpp CPlayerLifeComponent::react	player_life, samus_in_play	
 00384C94	4168	44		917	samus	high	file 917: reads its variable 0079B174	src/game/world/player_life.cpp CPlayerLifeComponent::hit	player_life, samus_in_play	
 00385CDC	4			917	samus	high	class 0079B154: vtable			
 00385CE0	176	4		917	samus	high	file 917: between 00385CDC and 00385D90	src/game/world/player_life.cpp CPlayerLifeComponent::die	player_life	
@@ -12001,10 +12001,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003B6820	40	4		914	enemies	high	file 914: between 003B681C and 003B6854	src/game/world/enemy_life.cpp CEnemyLifeComponent::hit	enemy_life	
 003B6848	12			914	enemies	high	file 914: between 003B681C and 003B6854	src/game/world/life_component.cpp CCharacterLifeComponent::lets_through	life shots_hurt	
 003B6854	132	56	fields	914	enemies	high	class 0079AF34: fields	src/game/world/life_component.cpp CCharacterLifeComponent::declare	registrations	
-003B68D8	112				enemies	likely	related code 1.00, strength 4.0: neighbors, callers, callees			
+003B68D8	112				enemies	likely	related code 1.00, strength 4.0: neighbors, callers, callees	src/game/world/player_life.cpp CPlayerLifeComponent::turn_to	player_life	
 003B6948	4			915	enemies	high	class 0079AFC0: vtable			003B694C
 003B694C	4			914	enemies	high	class 0079AF34: vtable			
-003B6950	264	16		914	enemies	high	file 914: between 003B694C and 003B6A58			
+003B6950	264	16		914	enemies	high	file 914: between 003B694C and 003B6A58	src/game/world/player_life.cpp CPlayerLifeComponent::away_angles	player_life	
 003B6A58	100			914	enemies	high	class 0079AF34: vtable	src/game/world/life_component.cpp CCharacterLifeComponent::step	life	
 003B6ABC	60	8		914	enemies	high	class 0079AF34: constructor	src/game/world/life_component.h CCharacterLifeComponent::CCharacterLifeComponent	life	
 003B6AF8	104	4		914	enemies	high	class 0079AF34: vtable			
@@ -13278,7 +13278,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0040480C	52	4		724	samus	high	file 724: between 00404068 and 00404840			
 00404840	84	4	create	724	samus	high	class 007913CC: create	src/game/world/samus_model.h CSamusModelUpdaterComponent	samus_model	
 00404894	140	12		724	samus	high	file 724: reads its variable 007913CC	src/game/world/samus_model.cpp model_changed	samus_model	
-00404920	908	36		724	samus	high	file 724: between 00404894 and 00404DE0			
+00404920	908	36		724	samus	high	file 724: between 00404894 and 00404DE0	src/game/world/player_life.cpp show	samus_in_play	
 00404CAC	308	40		724	samus	high	file 724: between 00404894 and 00404DE0	src/game/world/samus_model.cpp choose_model	samus_model	
 00404DE0	184	76	fields	724	samus	high	class 007913CC: fields	src/game/world/samus_model.cpp declare	registrations	
 00404E98	12			724	samus	high	class 007913CC: vtable	src/game/world/samus_model.h player_is_reset	samus_model	

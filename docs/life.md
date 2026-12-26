@@ -64,6 +64,17 @@ Everything that hurts her comes in at one door: her part's `hit` (0x384C94) with
 4. She loses the damage. For spikes a random number is drawn, for one of two sounds.
 5. **From then on nothing hurts her** for `m_fImpactInvulnerableTime` (+0xC0), also when the hit took nothing. A hit without reaction (+0x0E) gives her no such time: the poison of the first level takes its share every half second.
 
+**What a hit looks like and does to her** (0x38493C and what it calls):
+
+- **She turns** to the side of who hit her (0x3B68D8), unless her action keeps her angles, has the tag "Ignore Rotate To Damage" or "Climbing", or the hit says not to (+0x0F).
+- **She is thrown** away from there and up (0x383648, 0x2DEB50), with `m_fImpactImpulseX` and `m_fImpactImpulseY` of her movement, or `m_fImpactAirImpulseY` in the air. A hit says how hard (+0x74): these numbers, the `Hard` ones, halfway between, or one and a half of the hard ones. Every trigger's hit has the first.
+  **By spikes whose place is higher than hers she is thrown down**, at 0.3 of the speed.
+- **She plays** `m_sImpactAnim`, or after a hard hit `m_sImpactHardAnim`, or the action that the hit names; then she isn't thrown. What her gun was about to fire isn't fired.
+- **She flashes** (0x382CF0) for as long as nothing hurts her: red for 0.3 seconds, then white for a tenth of a second and as usual for the next, and so on. A hit that took nothing makes her flash white from the start. One without reaction makes her red for 0.3 seconds. These are the two mix
+  colors of eight materials of her suit (0x404920).
+
+This is the way out of spikes. In the test in the first level she drifts against the spikes on a shaft's wall, loses 7.5 with the Gravity Suit, is thrown off at 700 and is out of them two steps later, before they would hurt her again.
+
 **Her life and her tanks** (0x3840C4, 0x382A84): a new amount within 0.00001 of the old one changes nothing. Else her inventory has it at once ("ITEM_CURRENT_LIFE", "ITEM_MAX_LIFE"), and the full tanks of 100 are counted; scripts ask for them with "CurrentTanks".
 
 **After a reset** (0x383424) nothing hurts her for a quarter of a second. She stands, still, in her usual action, and what was pressed and aimed at is forgotten. When her step ends that time, it also takes back a `SetInvulnerable` from elsewhere.
@@ -72,12 +83,12 @@ Everything that hurts her comes in at one door: her part's `hit` (0x384C94) with
 
 **Not ported of her part**, by what it does:
 
-- Being thrown back, turned to who hit her, and flashing: 0x38493C, 0x383648, 0x2DEB50, 0x3B68D8, 0x3B6950, 0x382CF0, 0x382BBC, 0x404920.
+- Of a hit's look: the camera's shaking (0x26EFC0) and the effect `m_sHardImpactFX` of a hard one (0x1A058C), the other colors with the Energy Shield on, and that a hit may turn her as it likes (its +0x18, a function).
 - **Dying** (0x383D14) and coming back (0x383F88, part of 0x384094). In ours her part is dead at no energy and the log says so once; she stays in play and can still be moved.
 - The reserve tank of an amiibo, which fills her up at no energy (0x382A18, 0x49CE14, the game's +0x160).
 - What her Aeion abilities do to a hit (0x3099DC, 0x5B7620, 0x5ACD34, 0x5AD58C, 0x5B7588, 0x37A508), and the Energy Shield (0x59F588, 0x5A4760).
 - What a creature that holds her answers (0x2C02BC), that a frozen one doesn't hurt her (its +0x1B4), and the ball's Spider Boost, which hurts who hits it (her part's +0xE4).
-- That she becomes the ball by a tag of her action, "Convert To Mb On Damage" (0x1F2074), and when the ball counts a hit of nothing.
+- That she becomes the ball by a tag of her action, "Convert To Mb On Damage", or in "crouch2mb" (0x1F2074), and when the ball counts a hit of nothing.
 - The game's switch at +0xC61 of `*0x76F320`, with which nothing hurts her (0x5A9960), her start point after a reset (+0xBC), sounds, scripts, and who else is told of hits and of her life (the game's +0x1750, +0x16B0).
 
 ## What isn't ported
@@ -97,9 +108,9 @@ Everything that hurts her comes in at one door: her part's `hit` (0x384C94) with
 
 `enemy_life`: an enemy's part, with settings, tags, actions, places and sides drawn: hits, deaths, steps, and its beginning, each with the colors of a model of two materials. Its head names what is stood in for and what is left out.
 
-`player_life`: Samus's part, and the action of a trigger's condition that hits it: hits of every kind with suits, modes, tags, times and marks drawn, life and tanks set to amounts near the old one, resets, steps, and harm that grows. NaNs are drawn too, where a compare decides. Its head names what is stood in for.
+`player_life`: Samus's part, and the action of a trigger's condition that hits it: hits of every kind with suits, modes, tags, times and marks drawn, life and tanks set to amounts near the old one, resets, steps, and harm that grows; where she looks, how she is thrown, which action begins and the colors of her suit. NaNs are drawn too, where a compare decides. Its head names what is stood in for.
 
-`samus_in_play`: Samus is put into spikes of the first level, where she can't get on foot. They take 15 by the level's file less the Gravity Suit's share, and the same again 0.1 seconds later, as she is still in them. Before that she shoots a hornoad where the first one's spawn point says, until it is dead. Back again, it gets missiles: 100 by the tunable numbers and twice that by its actor file, so one is enough. One that it survives makes it flash like a shot does.
+`samus_in_play`: Samus is put between walls with spikes in the first level, where she can't get on foot, and drifts into them. They take 15 by the level's file less the Gravity Suit's share and throw her back, she turns red and flashes white, and she is out of them before they hurt her again. Before that she shoots a hornoad where the first one's spawn point says, until it is dead. Back again, it gets missiles: 100 by the tunable numbers and twice that by its actor file, so one is enough. One that it survives makes it flash like a shot does.
 
 `shots_hurt`: shots of every beam, plain, charged and three at once, at four in a row with a character's part, a thing's or none, dead, about to go or not to be met. Compared: what each part is told, bit by bit, and what the shot keeps. Stood in for: the part's own answer to the hit, the look-up of the tunable
 number (0x5A4CDC), the classes (0x1EB828), the picture of the hit (0x547920). There is no gun. Not in it: grapple points, swarms, and "None" without a life part met twice, where the original reads through null.

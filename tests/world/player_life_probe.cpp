@@ -1,4 +1,5 @@
 // Samus's life part on the requests of tests/world/player_life.py, which has the original's side. stdin: a command to a line; stdout: what happened, the part, and a line with a dot.
+#include <algorithm>
 #include <bit>
 #include <cstdio>
 #include <cstdlib>
@@ -6,18 +7,27 @@
 #include <memory>
 #include <sstream>
 #include <string>
+#include <utility>
 
 #include "crt/arm_float.h"
 #include "crt/random.h"
 #include "game/base/memory_stream.h"
+#include "game/collision/collider.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/graphics/model_in_pass.h"
+#include "game/graphics/model_object.h"
 #include "game/tunables/samus_tunables.h"
 #include "game/world/action_tags.h"
+#include "game/world/actor_class.h"
+#include "game/world/aim_component.h"
+#include "game/world/animation_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/gun_component.h"
 #include "game/world/inventory_component.h"
 #include "game/world/player_life.h"
+#include "game/world/samus_model.h"
 #include "game/world/samus_movement.h"
 #include "game/world/triggered_action.h"
 
@@ -34,25 +44,60 @@ struct Told : CPlayerLifeComponent {
     void lost_all(float before, const Hit&) override { std::printf("lost all of %x\n", bits(before)); }
     void died(State, const Hit* hit) override { m_alive_for = m_dead_for = 0, std::printf("dies %d\n", hit->m_without_action); }
     void came_alive(State before) override { std::printf("alive %d\n", int(before)), CPlayerLifeComponent::came_alive(before); }
-    void react(Hit&) override { std::puts("reacts"); }
-    void turn_to(Hit&, bool always) override { std::printf("turns %d\n", always); }
+    void play(const StringId& action, float seconds, uint32_t flags) override { std::printf("plays %s %x %x 0\n", action.c_str(), bits(seconds), flags); }
+};
+constexpr const char* kMaterials[] = {"MP_SamusMtl00_00", "MP_SamusMtl00_01", "MP_SamusMtl00_02", "MP_SamusMtl00_11", "MP_SamusMtl00_12", "MP_SamusMtl00_21", "MP_SamusMtl00_22", "MP_SamusMtl00_31"};
+struct Looks : CSamusModelUpdaterComponent {     // a model of her suit's materials
+    resource::ModelMaterial of[8]{};
+    DrawnModel drawn;
+    Looks() {
+        auto* const object = new ModelObject;
+        for (int i = 0; i < 8; ++i) {
+            of[i].name = kMaterials[i];
+            Material& each = object->m_materials.emplace_back();
+            each.m_from = &of[i];
+            for (int which = 0; which < 3; ++which) each.m_mix[which] = of[i].colors.mix[which];
+        }
+        drawn.m_drawn = object;
+    }
+    DrawnModel* drawn_model() override { return &drawn; }
+    void say() {                                 // the first one's two colors, if all have the same
+        bool same = true;
+        const auto& all = drawn.model()->m_materials;
+        for (const Material& each : all)
+            for (int which : {1, 2}) same &= std::equal(each.m_mix[which], each.m_mix[which] + 4, all[0].m_mix[which]);
+        std::printf("%s", same ? "colors" : "not all alike:");
+        for (int which : {1, 2})
+            for (int i = 0; i < 4; ++i) std::printf(" %x", bits(all[0].m_mix[which][i]));
+        std::puts("");
+    }
+    void clear() {
+        for (Material& each : drawn.model()->m_materials)
+            for (int which : {1, 2}) std::fill_n(const_cast<float*>(each.m_mix[which]), 4, 0.0f);
+    }
 };
 struct Moves : CSamusMovement {
     void stop(bool starts_action) override { std::printf("stops %d\n", starts_action); }
     void ground_changed() override { std::puts("ground"); }
     void air_changed() override { std::puts("air"); }
+    bool keeps_its_angles() const override { return keeps; }
+    bool keeps = false;
 };
 struct Words {
     std::istringstream line;
     uint32_t next() { uint32_t value = 0; return line >> std::hex >> value, value; }
     float real() { return number(next()); }
 };
-// Whether a random number was drawn since the seed 1.
+// How many random numbers were drawn since the seed 1.
 void begin_draws() { crt::seed_random(1); }
 void say_draws() {
     const auto next = crt::random();
     crt::seed_random(1);
-    if (next != crt::random()) std::puts("draws");
+    for (int count = 0; count < 9; ++count)
+        if (crt::random() == next) {
+            if (count) std::printf("draws %d\n", count);
+            return;
+        }
 }
 
 }  // namespace
@@ -79,9 +124,18 @@ int main() {
     numbers.varia_suit_damage_factor = 0.75f, numbers.gravity_suit_damage_factor = 0.5f, numbers.fusion_damage_factor = 2, numbers.hard_mode_damage_factor = 1.5f;
     const StringId kItems[] = {StringId("ITEM_CURRENT_LIFE"), StringId("ITEM_MAX_LIFE"), StringId("ITEM_VARIA_SUIT"), StringId("ITEM_GRAVITY_SUIT")};
     CEntity entity, other;
+    CCharClassComponent settings;
     Moves moves;
     moves.entity = &entity;
     Told other_life;
+    static Looks looks, others_looks;
+    static CAnimationComponent animation;
+    static CAimComponent aim;
+    static CGunComponent gun;
+    Collider box;
+    box.m_bounds_are_old = false;
+    CCharClass trigger, no_trigger;
+    trigger.name = StringId("collidertrigger"), no_trigger.name = StringId("other");
     std::unique_ptr<Told> part;
     std::unique_ptr<CInventoryComponent> items;
     TriggeredAction action;
@@ -91,9 +145,13 @@ int main() {
         words.line >> what;
         if (what == "new") {
             part = std::make_unique<Told>();
-            part->entity = &entity, entity.ways[size_t(Way::kLife)] = part.get();
+            part->entity = &entity, part->settings = &settings, entity.ways[size_t(Way::kLife)] = part.get();
             action = TriggeredAction();
             action.m_since = 0;                  // as the test's room for the original's is
+            looks.clear(), others_looks.clear();
+            entity.place.take_angles({0, 0, 0}), gun.mAC = false;
+            entity.ways[size_t(Way::kAnimation)] = &animation;
+            for (const Way way : {Way::kAim, Way::kGun, Way::kModelUpdater}) entity.ways[size_t(way)] = nullptr;
         } else if (what == "around") {
             const uint32_t how = words.next();
             items = std::make_unique<CInventoryComponent>();
@@ -106,6 +164,24 @@ int main() {
             g_game->m_fusion = how & 256, g_game->m_hard = how & 512;
             other.ways[size_t(Way::kLife)] = how & 1024 ? &other_life : nullptr;
             other_life.m_state = how & 2048 ? CLifeComponent::State::kDead : CLifeComponent::State::kAlive;
+        } else if (what == "scene") {
+            const uint32_t how = words.next();
+            const float x = words.real(), y = words.real();
+            other.actor_class = how & 1 ? &trigger : &no_trigger;
+            other.place.put_at({x, y, 0});
+            moves.keeps = how & 2;
+            entity.ways[size_t(Way::kAim)] = how & 4 ? &aim : nullptr;
+            entity.ways[size_t(Way::kGun)] = how & 4 ? &gun : nullptr;
+            gun.mAC = true;
+            entity.ways[size_t(Way::kModelUpdater)] = how & 8 ? &looks : nullptr;
+            other.ways[size_t(Way::kModelUpdater)] = how & 64 ? &others_looks : nullptr;
+            part->m_hurt_action = StringId(how & 16 ? "hurt" : ""), part->m_hard_action = StringId(how & 32 ? "hard" : "");
+            entity.place.take_angles({0, words.real(), 0});
+            box.m_bounds.least.x = words.real(), box.m_bounds.most.x = words.real();
+            for (float* const each : {&moves.m_impact_x, &moves.m_impact_y, &moves.m_impact_air_y, &moves.m_hard_impact_x, &moves.m_hard_impact_y, &moves.m_hard_impact_air_y}) *each = words.real();
+        } else if (what == "flash") {
+            part->m_flash_left = words.real(), part->m_red_left = words.real(), part->m_flash_since = words.real();
+            part->m_flash = CPlayerLifeComponent::Flash(words.next());
         } else if (what == "poke") {
             Told& p = *part;
             p.m_most = words.real(), p.m_life = words.real(), p.m3C = words.real(), p.m_keeps_last = words.next(), p.m44 = words.real(), p.m_cannot_be_hurt = words.next();
@@ -117,10 +193,12 @@ int main() {
             hit.m_by = how & 16 ? &other : nullptr;
             hit.m_always_reacts = how & 1, hit.m_whatever = how & 2, hit.m_without_reaction = how & 4, hit.m_without_turn = how & 8, hit.m_without_action = how & 32;
             hit.m_contact.m_says = words.next(), hit.m_contact.m_at = {words.real(), 5, 6};
+            hit.m_strength = int32_t(words.next());
+            hit.m_action = StringId(how & 64 ? "own" : ""), hit.m_turns_to_collider = how & 128, hit.m_by_collider = how & 256 ? &box : nullptr;
             begin_draws();
             const HitResult result = part->hit(hit);
             say_draws();
-            std::printf("answers %d %x\n", int(result), bits(hit.m_damage));
+            std::printf("answers %d %x %d\n", int(result), bits(hit.m_damage), hit.m_turned);
         } else if (what == "trigger") {
             g_game->m_game_time = words.real();
             const uint32_t how = words.next();
@@ -141,13 +219,18 @@ int main() {
         } else if (what == "die") {
             part->die(words.next(), false);
         } else if (what == "reset") {
+            CComponent* const aims = std::exchange(entity.ways[size_t(Way::kAim)], nullptr);
+            CComponent* const animated = std::exchange(entity.ways[size_t(Way::kAnimation)], nullptr);
             part->player_is_reset(g_game->m_board);
+            entity.ways[size_t(Way::kAim)] = aims, entity.ways[size_t(Way::kAnimation)] = animated;
+        } else if (what == "renew") {
+            part->renew();
         } else if (what == "level") {
             part->level_changed();
         } else if (what == "ends") {
             part->input_ends();
         } else if (what == "plays") {
-            part->begins_to_play(nullptr);
+            part->begins_to_play(words.next() ? &other : nullptr);
         } else if (what == "lets") {
             std::printf("answers %d\n", int(part->lets_through(words.next())));
         } else if (what == "tanks") {
@@ -161,9 +244,11 @@ int main() {
             std::printf("answers %d %02x%02x%02x%02x\n", answer, each[0], each[1], each[2], each[3]);
         }
         const Told& p = *part;
-        std::printf("part %x %x %x %d %x %d %x %d %d %x %x %x %x %x %x %x %x %x %x\n", bits(p.m_most), bits(p.m_life), bits(p.m3C), p.m_keeps_last, bits(p.m44), p.m_cannot_be_hurt, bits(p.m_not_hurt_for),
+        std::printf("part %x %x %x %d %x %d %x %d %d %x %x %x %x %x %x %x %x %x %x %x %x %x %x\n", bits(p.m_most), bits(p.m_life), bits(p.m3C), p.m_keeps_last, bits(p.m44), p.m_cannot_be_hurt, bits(p.m_not_hurt_for),
                     p.m_only_reacts, int(p.m_state), bits(p.m_alive_for), bits(p.m_dead_for), bits(p.m_hit_at.x), bits(p.m_hit_at.y), bits(p.m_hit_at.z), bits(p.m_safe_for), bits(p.m_tank),
-                    uint32_t(p.m_most_tanks), uint32_t(p.m_tanks), bits(p.m_reset_left));
+                    uint32_t(p.m_most_tanks), uint32_t(p.m_tanks), bits(p.m_reset_left), bits(p.m_flash_left), bits(p.m_red_left), bits(p.m_flash_since), uint32_t(p.m_flash));
+        std::printf("looks %x %d %d\n", bits(entity.place.angles().y), moves.in_air, gun.mAC);
+        looks.say(), others_looks.say();
         std::printf("speed %x %x %x", bits(moves.speed.x), bits(moves.speed.y), bits(moves.speed.z));
         for (int i = 0; i < 2; ++i)
             if (items && items->knows(kItems[i])) std::printf(" %x", bits(items->amount(kItems[i])));
