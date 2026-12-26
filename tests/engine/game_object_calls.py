@@ -85,7 +85,7 @@ STEP = {
     0x120558: ("void TransitionFade::step(float)", "s0"),
     0x1218EC: ("void step_blocks(float)", "s0"),
     0x1255F8: ("void step_1255F8(float)", "s0"), 0x1211E8: ("void step_1211E8(float)", "s0"),
-    0x12C7F8: raw_time, 0x11483C: ("void step_11483C(float)", "s0"),
+    0x12C7F8: raw_time, 0x11483C: ("void step_effects()", ""),
     SOUND_MANAGER: ("void step_sound_manager(float)", "s0"), 0x1755F0: ("bool loading_screen_is_active()", ""),
     SOUND_PLAYER: ("void step_sound_player(float)", "s0"), 0x17F5A0: ("void turn_off_player_input()", "r1=0"),
     0x12BD58: ("bool scenario_needs_no_restart(const String&)", "r0:string"),
@@ -122,7 +122,7 @@ float GameClock::elapsed_seconds() const { return std::bit_cast<float>(given("ra
 GameClock::GameClock() {}
 """
 QUIET = ["read_language_texts", "read_item_drops", "load_item_drop_models",
-         "give_renderer_its_callbacks", "end_cutscenes", "end_item_drops", "close_menus", "drop_entities", "drop_camera_presets",
+         "give_renderer_its_callbacks", "end_cutscenes", "end_item_drops", "close_menus", "drop_entities", "drop_effects", "drop_camera_presets",
          "tell_renderer_speed_is_kept"]
 MODES = ["IngameMode", "MainMenuMode", "IngameMenuMode", "MapMenuMode", "CutsceneMode", "CreditsMode", "IntroLogosMode",
          "RecoveryMode", "LoadingMode"]

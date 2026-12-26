@@ -150,6 +150,12 @@ void EffectInPass::take_place(const ObjectPlace& place) {
     m_bounds.set_center(m_place.place());
 }
 
+void EffectInPass::restart() {
+    m_first = m_seen = true;
+    if (ParticleSystem* const effect = m_item->effect()) effect->restart();   // FIX (A): as there
+    m_item->m_changed = true;
+}
+
 void EffectInPass::set_on(bool on) {
     if (!m_on && on) {
         m_first = true;

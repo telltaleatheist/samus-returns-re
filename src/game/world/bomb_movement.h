@@ -34,7 +34,7 @@ class CBombMovement : public CWeaponMovement {
     // Left out: the lists of bombs that it enters and leaves (0x002A59C4, 0x002A4818; the scenario's +0x20C, 0x002A5410, 0x002E2F64), which nothing ported
     // goes through, and that a creature sets it off before its time (0x002A4AEC).
 
-    StringId m_effect{""};                           // +0x2AC, as it goes off; nothing ported plays it
+    StringId m_effect{""};                           // +0x2AC, as it goes off; a power bomb's isn't ported
     bool m_is_held = false;                          // +0x2B0, then it neither moves nor goes off by itself; nothing ported sets it
     float m_farthest = 100.0f;                       // +0x2B4, the blast's radius at its end
     float m_grows_for = 0.35f;                       // +0x2B8, seconds

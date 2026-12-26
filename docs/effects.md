@@ -5,7 +5,7 @@ An effect is a file of particles (MPSY, `.bcptl`): sparks, smoke, blasts, dust. 
 for was read from the code where an address is given, else guessed from its values.
 
 **Ported:** the reader, what is made of a file when an effect starts, its steps with the birth and death of particles, all the ways of rules, the corners, and the
-drawing among the world's things, and its object in the scene. **Not yet:** the calls that start an effect. So no effect is seen in play.
+drawing among the world's things, its object in the scene, and firing one once: a hard hit on Samus and a bomb that goes off show theirs. **Not yet:** most of the calls that fire or hold one.
 
 ## Who moves an effect on
 
@@ -125,7 +125,7 @@ materials together, so one solid material puts all of them among the solid thing
 ### In the scene
 
 What stands in a pass is `EffectInPass` (0x1E8B30), with an item for the drawer (`EffectItem`, 0x1F86D0), and `HeldEffect` (0x1D42E8) is who holds both, and the file, until the effect is taken away. 0x1C3164 makes one
-of a file's name; it also keeps a table of all effects by number, which isn't ported, nor are its callers.
+of a file's name; it also keeps a table of all effects by number, which isn't ported.
 
 **A step** (0x581774) tells the effect whether it is in view: as the last look by the camera found, or yes if it was moved since. The time goes by the scene's speed, or by the effect's own least speed. Then it takes a new place, counts down
 its time to live, fades, and goes on. One that is over isn't stepped any more, but keeps its place in the pass, unless it is told to be switched off at its end. **In view** is only what the camera's sides leave in: an effect
@@ -147,11 +147,27 @@ It stands where the effect is, wherever the emitters are.
 
 **Fading** (+0xE0 to +0xF9) sets the alpha of each material's first color. All materials share one place for it, which belongs to the effect (+0x84), so each passes on what the one before it left there.
 
-**Textures** are looked for in `system/fx/textures/`, `system/fx/textures/additional/`, and `textures/` beside the file, the last first. Who makes an effect names these folders before and takes them away after (0x17C6B0, 0x1A058C, 0x3DA0D4). Without them
-the checkered stand-in shows.
+**Textures** are looked for in `system/fx/textures/additional/`, then `system/fx/textures/`. Who makes an effect names these folders before and takes them away after (0x17C6B0, 0x1A058C, 0x3DA0D4). Without them
+the checkered stand-in shows. It means to name `textures/` beside the effect's file too, but that text comes out empty: as it is cut short, its room is freed and given out again (0x16E6A4), so its first letter is wiped before it is copied. Ours names an empty
+folder too. Nothing shows of it: all 2,002 things that the game's effects draw have their texture in one of the two folders, and none has one beside its file.
 
-**Tests of this:** `effect_in_pass` (200 made-up files, 10,671 things done with them) and `effect_in_pass_real` (every file) move, turn, switch, fade and step ours and the original's alike. `effect_in_level` puts the level's own effect into the
-first level: in the order among a shot's pictures, another effect and the level, behind her ship's hull, out of view and back. With `MSR_PICTURES` it also counts the points of the picture that are the effect's.
+**A blocky patch of smoke is the file's own.** The texture `soft`, 32 by 32, holds sixteen pictures of 8 by 8 points that aren't clear at their edges, and `doorchargecharge_heatopenfx` draws one some 60 points wide. Blend, wrap, filter and the turn of the
+texture were compared with what the original sets. Seven parts of other effects cut their texture across without a turn; those weren't looked at.
+
+**Tests of this:** `effect_in_pass` (200 made-up files, 10,671 things done with them) and `effect_in_pass_real` (every file) move, turn, switch, fade and step ours and the original's alike. `effect_in_level` fires the level's own effect in the
+first level: in the order among a shot's pictures, another effect and the level, behind her ship's hull, out of view and back. Then the game fires a hard hit's, and those of a hundred bombs, which leave nothing behind. With `MSR_PICTURES` it also counts the points of the picture that are the effect's.
+
+### Fired once
+
+`SharedEffects` (`src/game/graphics/shared_effects.h`, 0x1A3BEC, at `*0x76F218`) has the effects that are fired and forgotten. **Some are made ahead** when a level is loaded (0x142D10): fifteen files, one to five of each, such as four explosions of
+bombs, as many as she can lay. Each is off until it is taken, and taken from its beginning (0x1D7510). When all of a file's are taken, or for any other file, one more is made on the spot (0x1A058C). **An effect that is over** is found at the end of the
+game's step (0x11483C): one made ahead is switched off and is free again, any other is deleted.
+
+It gets a place, angles, a scale, and a speed that it goes by when the scene's changes: what Phase Drift leaves of Samus's own. Sub-areas that change end all that fly (0x14322C).
+
+**Not ported:** what waits for an effect to end, the damage numbers that the same object has, and all callers but three: a hard hit on Samus (0x38493C), a bomb (0x2A48C4), and what is made ahead.
+
+`shared_effects` makes, fires, ends and drops effects of made-up files, 2,147 things done, with the original's code for all of it from the holder up, and compares who is taken, who flies, the folders, and each effect as `effect_in_pass` does.
 
 **Tests of the corners:** `particle_corners` draws about 1,900 sets, each of the 96 functions 20 times, and compares places and colors to the bit and what lies on the picture within 5e-7 (at most 1.2e-7 was seen). Its numbers are
 made up; it doesn't play a file. `draw_world_0058F59C` has effects among models and small pictures, `draw_particles_0058DB8C` one node.

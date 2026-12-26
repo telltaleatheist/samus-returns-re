@@ -80,7 +80,7 @@ Then, still in 0x130790:
   then `CurrentScenario.OnLoaded` or `OnReloaded`.
 - The fade in: 1 in the request's +0x58 brings the screen back from black, 2 the picture behind the menus (0x156C4C). The request is cleared; entities that wait to go are dropped (0x14428C); the packs are swept.
 
-INGAME also makes two more objects (`*0x76F218`, 0x142D10; `*0x76F278`, 0x14A93C) and tells the minimap (0x150980, in every mode). What the two are for: not checked.
+INGAME also makes two more objects (`*0x76F218`, 0x142D10: the [effects that all levels share](effects.md#fired-once); `*0x76F278`, 0x14A93C, what for: not checked) and tells the minimap (0x150980, in every mode).
 
 Not followed: the name ending in `.bgph` that 0x130790 also builds. The title's room has no such file.
 

@@ -1,0 +1,62 @@
+// The effects that anyone fires once: some are made ahead, a few of each, and are taken in turns; any other is made when it is fired. docs/effects.md, "Fired once".
+#pragma once
+#include <cstdint>
+#include <map>
+#include <memory>
+#include <vector>
+
+#include "game/base/string_id.h"
+#include "game/math/vector3.h"
+
+namespace msr::game {
+
+struct HeldEffect;
+
+// Those of one file. Vtable 0x006E076C.
+struct EffectPool {                                    // @ 0x0019BACC
+    static constexpr uint32_t k3dsSize = 0x24;
+    static constexpr uint32_t kMost = 32;
+
+    EffectPool() = default;
+    ~EffectPool();                                     // @ 0x00593AE8
+    EffectPool(const EffectPool&) = delete;
+    EffectPool& operator=(const EffectPool&) = delete;
+
+    HeldEffect* take();                                // the first that is free, from its beginning; null: none is. @ 0x001D7510
+    bool give_back(HeldEffect* effect);                // false: it isn't one of these. @ 0x0019BA50
+    bool is_whole() const;                             // none is taken. 0x0019E854
+
+    int32_t m_uses = 0;                                // +0x04, how often it was asked for
+    std::vector<HeldEffect*> m_effects;                // +0x08, null: the file isn't there
+    uint32_t m_taken = ~0u;                            // +0x20, a bit each; those past the last are set
+};
+
+class SharedEffects {                                  // @ 0x001A3BEC
+ public:
+    SharedEffects() = default;
+    ~SharedEffects();                                  // 0x001149F0, 0x0012F144
+    SharedEffects(const SharedEffects&) = delete;
+    SharedEffects& operator=(const SharedEffects&) = delete;
+
+    void make_ahead(const StringId& name, uint32_t count, bool more);   // so many of them in all, or so many more than there are. @ 0x0017C6B0
+    void drop(const StringId& name);                   // one use less; without any, they go once all are back. @ 0x0024A15C
+    // Null when there is no such file, and where nothing is drawn. By `speed` it goes instead of by the scene's, unless that is 1. @ 0x001A058C
+    HeldEffect* fire(const StringId& name, const Vector3& place, const Vector3& angles, float speed, const Vector3& scale);
+    void step();                                       // those that are over are given back. 0x0011483C
+    void end_all();                                    // @ 0x0014322C
+
+    // Left out: the damage numbers (its +0x0C to +0x34 and from +0x168 on), and who waits for an effect to end (+0x04).
+    std::map<uint32_t, std::unique_ptr<EffectPool>> m_pools;   // +0x5C, by the names' hashes
+    std::vector<HeldEffect*> m_fired;                  // +0xB4, in order
+    std::vector<uint32_t> m_unused;                    // +0x124, pools that nobody asks for any more and that got their last one back
+
+ private:
+    void give_back(HeldEffect* effect);                // @ 0x00142AA4
+    void drop_pool(uint32_t name);                     // @ 0x0017F604
+    void drop_unused();                                // @ 0x001432A8
+};
+
+SharedEffects& shared_effects();                       // made when first needed; the original's is at *0x0076F218
+void end_shared_effects();
+
+}  // namespace msr::game

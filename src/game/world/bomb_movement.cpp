@@ -10,6 +10,7 @@
 #include "game/engine/fades.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/graphics/shared_effects.h"
 #include "game/reflection/declare.h"
 #include "game/world/ball_movement.h"
 #include "game/world/blocks.h"
@@ -151,9 +152,10 @@ void CBombMovement::blast_hits(CEntity& whom, const Touch& touch) {
     if (life->lets_through(hit.m_kinds) != Passes::kUnmet && life->hit(hit) == HitResult::kHurt) m_met.push_back(EntityHandle(&whom));
 }
 
-// Left out: its effect (0x001A058C), and the sound that its script makes ("OnExplosion", 0x0020F0F0).
+// Left out: the sound that its script makes ("OnExplosion", 0x0020F0F0).
 void CBombMovement::go_off() {
     m_went_off = true;
+    if (!m_effect.empty()) shared_effects().fire(m_effect, entity->place.place(), entity->place.angles(), entity->drift_factor, {1, 1, 1});
     if (CComponent* const model = entity->way(Way::kModelUpdater)) model->set_visible(false);
 }
 

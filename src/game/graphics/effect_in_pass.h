@@ -62,6 +62,7 @@ class EffectInPass : public PassObject {
     void set_sphere(const Bounds& given);              // +0x40 @ 0x005811E4
     DrawnItem* item() override { return m_item; }      // @ 0x005E069C
     void show_file(resource::Resource* file);          // +0x48 @ 0x00581354
+    void restart();                                    // 0x00581560
     void take_place(const ObjectPlace& place);         // +0x4C @ 0x001B7138
     bool is_alive() const;                             // +0x50 @ 0x005E06AC
 

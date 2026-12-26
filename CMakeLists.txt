@@ -388,6 +388,7 @@ add_library(msr_data STATIC
   src/game/graphics/object_mesh.cpp
   src/game/graphics/effect_in_pass.cpp
   src/game/graphics/held_effect.cpp
+  src/game/graphics/shared_effects.cpp
   src/game/graphics/particle_corners.cpp
   src/game/graphics/particle_rules.cpp
   src/game/graphics/particle_system.cpp
@@ -472,6 +473,8 @@ add_executable(particle_corners_probe EXCLUDE_FROM_ALL tests/graphics/particle_c
 target_link_libraries(particle_corners_probe PRIVATE msr_data)
 add_executable(effect_in_pass_probe EXCLUDE_FROM_ALL tests/graphics/effect_in_pass_probe.cpp)
 target_link_libraries(effect_in_pass_probe PRIVATE msr_data)
+add_executable(shared_effects_probe EXCLUDE_FROM_ALL tests/graphics/shared_effects_probe.cpp)
+target_link_libraries(shared_effects_probe PRIVATE msr_data)
 add_executable(particle_files_probe EXCLUDE_FROM_ALL tests/graphics/particle_files_probe.cpp)
 target_link_libraries(particle_files_probe PRIVATE msr_data)
 add_executable(model_files_probe EXCLUDE_FROM_ALL tests/resource/model_files_probe.cpp)

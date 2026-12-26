@@ -149,7 +149,7 @@ The Morph Ball has a gun part of its own, of the plain class. Its primary gun is
 - **One can be laid** (0x5E3468) with the item "ITEM_WEAPON_BOMB" while one is at rest in the store. The actor file has four made ahead, so never more than four lie there. There is no time to wait between two.
 - **Where** (0x2A5488): at the ball's place, and from there 0.33 of its +0xC0 toward the ground under it, or straight down when nothing is; nearer to the eye by both ones' +0xC0. In the air it stays where it was laid: it only moves by a speed, and nothing ported gives it one.
 - **What it does** (0x5959C4): its damage, kinds and heat are the tunable numbers "Bomb".
-- **It goes off** (0x2A4C24, 0x2A48C4) 0.81 seconds after that. Its model is hidden then, and it is an effect alone, which isn't ported.
+- **It goes off** (0x2A4C24, 0x2A48C4) 0.81 seconds after that. Its model is hidden then, and it is an effect alone.
 - **The blast** begins with nothing in that very step and grows evenly to a radius of 100 in 0.35 seconds. It looks around itself in each step while it grows, and no more after that. Half a second after it went off the bomb goes back to the store: so each one is away for 1.31 seconds.
 - **What it meets** (0x2A5554): in each of those steps a circle around the bomb's place looks for colliders on the layers 0x14A0, and of each keeps the touch nearest to the middle, twelve colliders at most.
 - **Blocks** (0x2A57C0): of a group that is touched, up to ten blocks that the circle meets and that aren't broken (0x5B4364), walls or not between them. Those of bombs, of the power beam and of no kind break (0x5A8538); a covered one of any other kind is uncovered, but for the baby's. The rule that scripts
@@ -158,7 +158,7 @@ The Morph Ball has a gun part of its own, of the plain class. Its primary gun is
 - **Whoever plays** isn't hurt (0x2A58FC), but the ball is thrown, once by each bomb: [movement.md](movement.md), "The bomb jump".
 
 **Left out:** that it goes round with ground that turns itself (0x2A52E0), the lists of bombs (0x2A59C4, 0x2A4818, 0x2A5410, 0x2E2F64), a creature that sets one off early (0x2A4AEC), what a boss's AI (its vtable +0x16C) and the scripts hear of one laid ("OnBombFire") and gone off
-("OnExplosion"), which make the sounds, the effects (0x1A058C, 0x1C5C40), and the queen's bombs, for which the ball's action names another actor.
+("OnExplosion"), which make the sounds, the effect on the bomb itself (0x1C5C40), and the queen's bombs, for which the ball's action names another actor.
 
 ### The power bomb
 

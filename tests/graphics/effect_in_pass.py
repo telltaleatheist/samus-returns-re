@@ -20,6 +20,7 @@ from unicorn import arm_const as arm
 
 STEP, PLACE, ANGLES, SCALE, ON, SHOWN, READY, UNSEEN, FADE, LATER, SPEED, RESTART, SPHERE, WHOLE = range(14)
 DRAWER, REGISTRY, RADIUS_NAME = MEMORY + 0x40, 0x76F338, 0x7654B0
+LOADED_KIND = 6
 
 
 def bits(x):
@@ -41,6 +42,12 @@ files.fresh[0] = 0
 files.STOOD_IN[0x57A890] = material
 
 
+def name_of_radius():
+    text = allocate(16)
+    uc.mem_write(text, b"BSphereRadius\0")
+    call(0x1B2D94, RADIUS_NAME, text)
+
+
 def make(data):
     files.room[0] = files.ROOM
     files.names.clear()
@@ -49,9 +56,7 @@ def make(data):
     uc.mem_write(LOADED + 0x18, struct.pack("<I", FILE))
     uc.mem_write(FILE, data)
     call(0x550EEC, LOADED, 0, FILE)
-    text = allocate(16)
-    uc.mem_write(text, b"BSphereRadius\0")
-    call(0x1B2D94, RADIUS_NAME, text)
+    name_of_radius()
     registry, table = allocate(0x40), allocate(4)
     uc.mem_write(registry + 8, struct.pack("<5I", MANAGER, 0, 0, table, 1) + struct.pack("<I", 1))
     uc.mem_write(REGISTRY, struct.pack("<I", registry))
@@ -60,7 +65,7 @@ def make(data):
     resource, itself = allocate(0x40), allocate(0x14)
     uc.mem_write(itself, struct.pack("<5I", *[RETURNS] * 5))
     uc.mem_write(resource, struct.pack("<I", itself))
-    uc.mem_write(resource + 0x30, struct.pack("<2I", LOADED, 6))
+    uc.mem_write(resource + 0x30, struct.pack("<2I", LOADED, LOADED_KIND))
     one = allocate(0x104)
     call(0x1E8B30, one)
     uc.mem_write(one + 0x6C, struct.pack("<I", resource))

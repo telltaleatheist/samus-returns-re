@@ -41,6 +41,7 @@ GameObject::GameObject() {
 GameObject::~GameObject() {
     close_menus();
     drop_entities();
+    drop_effects();
     drop_camera_presets();
     for (GameMode* mode : s_modes)
         delete mode;
@@ -292,7 +293,7 @@ void GameObject::step(float delta) {
             m_transition_fade->step(delta);
     }
 
-    step_11483C(delta);
+    step_effects();
     change_mode();
     step_cutscenes(delta);
     step_sound_manager(delta);

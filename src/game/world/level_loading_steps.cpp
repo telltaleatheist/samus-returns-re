@@ -21,6 +21,7 @@
 #include "game/graphics/item_pools.h"
 #include "game/graphics/scene.h"
 #include "game/graphics/scene_layers.h"
+#include "game/graphics/shared_effects.h"
 #include "game/graphics/surroundings.h"
 #include "game/graphics/surroundings_file.h"
 #include "game/input/input_devices.h"
@@ -177,7 +178,27 @@ void settle_15CF18() { attack_turns().choose(); }
 
 // --- the files ---
 
-void make_shared_effects() { leave_out("the particles all levels share (0x00142D10)"); }
+// @ 0x00142D10
+void make_shared_effects() {
+    static constexpr struct { const char* name; uint32_t count; } kEffects[] = {
+        {"system/fx/generic/block_sync.bcptl", 1},
+        {"system/fx/hits/melee.bcptl", 1},
+        {"system/fx/generic/enemydeath.bcptl", 5},
+        {"actors/weapons/bomb/fx/explosion.bcptl", 4},
+        {"actors/weapons/icebeam/fx/explosioncharge.bcptl", 1},
+        {"actors/weapons/missile/fx/explosion.bcptl", 5},
+        {"actors/weapons/supermissile/fx/explosion.bcptl", 5},
+        {"maps/blocks/breakable_block_undefined/fx/rupture.bcptl", 5},
+        {"maps/blocks/breakable_block_undefined/fx/explosion.bcptl", 5},
+        {"maps/blocks/breakable_block_undefined/fx/respawn.bcptl", 5},
+        {"maps/blocks/breakable_block_baby/fx/explosion.bcptl", 5},
+        {"maps/blocks/breakable_block_weight/fx/explosion.bcptl", 5},
+        {"actors/characters/samus/fx/groundlanding.bcptl", 2},
+        {"actors/characters/samus/fx/groundlandingrun.bcptl", 2},
+        {"system/fx/generic/energyblock.bcptl", 3},
+    };
+    for (const auto& [name, count] : kEffects) shared_effects().make_ahead(StringId(name), count, false);
+}
 
 void make_scenario(const String& level_name, const String& scenario) {
     level = std::make_unique<Level>();

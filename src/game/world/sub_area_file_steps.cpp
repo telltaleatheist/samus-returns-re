@@ -6,6 +6,7 @@
 #include "game/camera/camera_component.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/graphics/shared_effects.h"
 #include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
 #include "game/world/level_loading_steps.h"
@@ -27,7 +28,7 @@ CAnimatedCameraCtrl* filmed_controller(const CCameraComponent& camera) {
 void stop_level_sounds() { leave_out("the end of the sounds (0x001511E0)"); }
 void delete_entities_going() { game_entities().delete_those_going(); }
 
-void let_effects_go() { leave_out("the particles let go of (0x0014322C)"); }
+void let_effects_go() { shared_effects().end_all(); }
 void drop_cutscene(const StringId&) { leave_out("a sub-area's cutscenes dropped (0x00184680)"); }
 void load_cutscene(const StringId&) { leave_out("a sub-area's cutscenes loaded (0x00163048)"); }
 void let_stored_entities_go(const StringId& name) { g_entity_store->delete_used(name); }

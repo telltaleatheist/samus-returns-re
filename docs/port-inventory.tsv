@@ -718,7 +718,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001147A8	12	4	returns constant	115	graphics-engine	high	file 115: reads its variable 00779FA8			
 001147B4	12	4	returns constant	938	engine	high	file 938: reads its variable 0079C198			
 001147C0	124	16			unknown	none	no evidence			
-0011483C	436	4			engine	weak	related code 0.80, strength 2.0: callers, neighbors			
+0011483C	436	4			engine	weak	related code 0.80, strength 2.0: callers, neighbors	src/game/graphics/shared_effects.cpp SharedEffects::step	shared_effects effect_in_level	
 001149F0	784	12			engine	weak	related code 0.65, strength 1.8: callers, neighbors			
 00114D00	12	4	returns constant	159	enemies	high	file 159: reads its variable 0077C2FC			
 00114D0C	384	12			unknown	none	no evidence	src/game/engine/blackboard.cpp	make_blackboard_00114D0C	
@@ -1900,10 +1900,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00142860	192	8			lua	weak	related code 0.73, strength 1.2: neighbors	extern/lua-5.1.4/src/lauxlib.c		
 00142920	84				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lfunc.c	lua_scripts lua_suite	
 00142974	304	20			lua	weak	related code 0.69, strength 1.0: neighbors	extern/lua-5.1.4/src/lstate.c	lua_scripts lua_suite	
-00142AA4	620	4			unknown	none	no evidence			
-00142D10	1308	696			world	weak	related code 0.82, strength 1.5: callers			
-0014322C	124				unknown	none	no evidence			001432A8
-001432A8	192				unknown	none	no evidence			
+00142AA4	620	4			unknown	none	no evidence	src/game/graphics/shared_effects.cpp SharedEffects::give_back	shared_effects effect_in_level	
+00142D10	1308	696			world	weak	related code 0.82, strength 1.5: callers	src/game/world/level_loading_steps.cpp make_shared_effects	effect_in_level level_in_play	
+0014322C	124				unknown	none	no evidence	src/game/graphics/shared_effects.cpp SharedEffects::end_all	shared_effects effect_in_level	001432A8
+001432A8	192				unknown	none	no evidence	src/game/graphics/shared_effects.cpp SharedEffects::drop_unused	shared_effects effect_in_level	
 00143368	100				lua	weak	related code 0.62, strength 1.5: callers, neighbors	src/game/engine/blackboard.cpp	has_section_00143368	
 001433CC	252				unknown	none	no evidence	src/game/engine/blackboard.cpp	clear_blackboard_001433CC	
 001434C8	272	8			lua	weak	related code 0.68, strength 2.0: callers			
@@ -2678,7 +2678,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0017C650	32				sdk	high	same code as A Link Between Worlds 005FF2A8			
 0017C670	32				sdk	high	same code as A Link Between Worlds 00601974			
 0017C690	32				sdk	weak	related code 0.71, strength 2.5: callers, neighbors			
-0017C6B0	1752	32		937	graphics-engine	high	file 937: reads its variable 00760C7C			
+0017C6B0	1752	32		937	graphics-engine	high	file 937: reads its variable 00760C7C	src/game/graphics/shared_effects.cpp SharedEffects::make_ahead	shared_effects effect_in_level	
 0017CD88	156	4			unknown	none	no evidence			
 0017CE24	244				unknown	none	no evidence			
 0017CF18	16				unknown	none	no evidence			
@@ -2735,7 +2735,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0017F530	80				unknown	none	no evidence			
 0017F580	32			706	samus	high	class 00790890: vtable	src/game/world/input_component.cpp level_changed	input_part	0017F5A0
 0017F5A0	100				unknown	none	no evidence	src/game/world/component.cpp enable	triggers	
-0017F604	716				unknown	none	no evidence			
+0017F604	716				unknown	none	no evidence	src/game/graphics/shared_effects.cpp SharedEffects::drop_pool	shared_effects effect_in_level	
 0017F8D0	100	4			enemies	weak	related code 0.70, strength 2.4: callers, shared data	src/game/world/scenario.h LevelPath	scenario_list scenario_list_real level_real	
 0017F934	452	20			unknown	none	no evidence			
 0017FAF8	924	8			unknown	none	no evidence			
@@ -3092,8 +3092,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0019B728	268				unknown	none	no evidence	src/game/world/entity.cpp CEntity::put_away	entity_store entity_store_real	
 0019B834	28				unknown	none	no evidence			
 0019B850	512	16			unknown	none	no evidence	src/game/world/entity.cpp step	entity_steps entity_steps_real	
-0019BA50	124				unknown	none	no evidence			
-0019BACC	100	4			graphics-engine	weak	related code 0.92, strength 1.8: callers			
+0019BA50	124				unknown	none	no evidence	src/game/graphics/shared_effects.cpp EffectPool::give_back	shared_effects effect_in_level	
+0019BACC	100	4			graphics-engine	weak	related code 0.92, strength 1.8: callers	src/game/graphics/shared_effects.h EffectPool	shared_effects effect_in_level	
 0019BB30	16				gui	weak	related code 0.77, strength 0.9: callers			
 0019BB40	44	4			unknown	none	no evidence			
 0019BB6C	28				unknown	none	no evidence			
@@ -3149,7 +3149,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0019E79C	72	4			unknown	none	no evidence			
 0019E7E4	40	4			unknown	none	no evidence			
 0019E80C	72	4			unknown	none	no evidence	src/game/world/ai_component.cpp target_of	ai	
-0019E854	40				unknown	none	no evidence			
+0019E854	40				unknown	none	no evidence	src/game/graphics/shared_effects.cpp EffectPool::is_whole	shared_effects effect_in_level	
 0019E87C	12				unknown	none	no evidence			
 0019E888	160				unknown	none	no evidence	src/game/world/action_tags.cpp plays_action	samus_in_play	
 0019E928	48	4			engine	high	read: allocates memory			
@@ -3182,7 +3182,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A03B0	4				sdk	likely	related code 1.00, strength 2.8: callers, neighbors			
 001A03B4	232	12			sdk	high	same code as A Link Between Worlds 00106108			
 001A049C	240	12			sdk	high	same code as A Link Between Worlds 001061F0			
-001A058C	1016	32		937	graphics-engine	high	file 937: reads its variable 00760C7C			
+001A058C	1016	32		937	graphics-engine	high	file 937: reads its variable 00760C7C	src/game/graphics/shared_effects.cpp SharedEffects::fire	shared_effects effect_in_level	
 001A0984	148				graphics-engine	weak	related code 0.62, strength 1.0: neighbors			
 001A0A18	316	8			unknown	none	no evidence			
 001A0B54	244				unknown	none	no evidence	src/game/world/ai_navigation.cpp CAINavigationComponent::change_mode	ai	
@@ -3526,7 +3526,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B5A20	284	20			unknown	none	no evidence			
 001B5B3C	372				unknown	none	no evidence			
 001B5CB0	932	4			unknown	none	no evidence			
-001B6054	56				unknown	none	no evidence			
+001B6054	56				unknown	none	no evidence	src/game/graphics/shared_effects.cpp set_on	shared_effects effect_in_level	
 001B608C	648	8			unknown	none	no evidence			
 001B6314	460	32			unknown	none	no evidence			
 001B64E0	40				unknown	none	no evidence			
@@ -3719,7 +3719,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001C3104	4				unknown	none	no evidence			
 001C3108	4				unknown	none	no evidence			
 001C310C	88				unknown	none	no evidence	src/game/world/entity.h EntityHandle	entity_lists	
-001C3164	468	8			unknown	none	no evidence			
+001C3164	468	8			unknown	none	no evidence	src/game/graphics/held_effect.cpp hold_effect	shared_effects effect_in_level	
 001C3338	92				unknown	none	no evidence	src/game/base/ordered_table.h find	entity_store entity_store_real	
 001C3394	52				unknown	none	no evidence	src/game/math/matrix.cpp	settle_sprite_005DF478 settle_text_005DF5A0	
 001C33C8	32				sdk	weak	related code 0.64, strength 1.0: neighbors	src/game/math/matrix.cpp	settle_sprite_005DF478 settle_text_005DF5A0	
@@ -3748,7 +3748,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001C465C	8				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lapi.c	lua_scripts lua_suite	001C4664
 001C4664	184	20			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldo.c	lua_scripts lua_suite	
 001C471C	3120	68			engine	high	read: reads an actor file	src/game/world/actor_class.cpp CCharClass::read	actor_files, actor_files_real	
-001C534C	120				unknown	none	no evidence			
+001C534C	120				unknown	none	no evidence	src/game/graphics/shared_effects.cpp SharedEffects::fire	shared_effects effect_in_level	
 001C53C4	100				unknown	none	no evidence	src/game/engine/blackboard.cpp	has_value_001C53C4	
 001C5428	584	4			unknown	none	no evidence	src/game/engine/blackboard.cpp	find_section_001C5428	
 001C5670	160				unknown	none	no evidence	src/game/engine/blackboard.cpp	get_text_001C5670	
@@ -3957,7 +3957,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D40C4	104	8			unknown	none	no evidence	src/game/graphics/particle_system.cpp drawn_variance	particle_steps particle_steps_real	
 001D412C	416	4			unknown	none	no evidence	src/game/base/named_values.cpp	keep_name_001D412C	
 001D42CC	28				unknown	none	no evidence			
-001D42E8	120	12			graphics-engine	weak	related code 0.61, strength 1.1: callers	src/game/graphics/held_effect.h HeldEffect	effect_in_level	
+001D42E8	120	12			graphics-engine	weak	related code 0.61, strength 1.1: callers	src/game/graphics/held_effect.h HeldEffect	shared_effects effect_in_level	
 001D4360	8				unknown	none	no evidence			
 001D4368	8				unknown	none	no evidence			
 001D4370	16				unknown	none	no evidence			
@@ -4015,7 +4015,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D7200	468	16			unknown	none	no evidence	src/game/world/entity.cpp face	ai entities entities_real	
 001D73D4	12				unknown	none	no evidence			001D73E0
 001D73E0	304	12			unknown	none	no evidence	src/game/world/entity.cpp put_at	entities entities_real	
-001D7510	112				unknown	none	no evidence			
+001D7510	112				unknown	none	no evidence	src/game/graphics/shared_effects.cpp EffectPool::take	shared_effects effect_in_level	
 001D7580	436	12			unknown	none	no evidence			
 001D7734	152	16			unknown	none	no evidence			
 001D77CC	128	4			unknown	none	no evidence	src/game/graphics/animation_tree.cpp AnimationTree::named	actions, actions_real	
@@ -6021,7 +6021,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00249FF0	72	4			unknown	none	no evidence			
 0024A038	68	4			unknown	none	no evidence			
 0024A07C	224				graphics-engine	weak	related code 0.88, strength 1.8: callers, neighbors			
-0024A15C	116				unknown	none	no evidence			
+0024A15C	116				unknown	none	no evidence	src/game/graphics/shared_effects.cpp SharedEffects::drop	shared_effects	
 0024A1D0	64	4			unknown	none	no evidence			
 0024A210	444	28			unknown	none	no evidence			
 0024A3CC	832	36		937	graphics-engine	high	file 937: reads its variable 00760C98			
@@ -7760,7 +7760,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002A47D4	52	8		161	enemies	high	class 0077C414: sets its vtable			
 002A4808	16			161	enemies	high	class 0077C414: vtable			
 002A4818	172	4		775	samus	high	class 007931A4: vtable			
-002A48C4	384	32		775	samus	high	file 775: between 002A4818 and 002A4A44	src/game/world/bomb_movement.cpp CBombMovement::go_off	bombs ball_in_play	
+002A48C4	384	32		775	samus	high	file 775: between 002A4818 and 002A4A44	src/game/world/bomb_movement.cpp CBombMovement::go_off	bombs ball_in_play effect_in_level	
 002A4A44	168	28	create	775	samus	high	class 007931A4: create	src/game/world/bomb_movement.h	bombs registrations	
 002A4AEC	312	12		775	samus	high	file 775: between 002A4A44 and 002A4C24			
 002A4C24	1084	32		775	samus	high	file 775: reads its variable 0075206C	src/game/world/bomb_movement.cpp CBombMovement::take_step	bombs ball_in_play	
@@ -11106,7 +11106,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0038402C	104	4		917	samus	high	class 0079B154: vtable	src/game/world/player_life.cpp CPlayerLifeComponent::step	player_life	
 00384094	48			917	samus	high	file 917: between 0038402C and 0038493C	src/game/world/player_life.cpp CPlayerLifeComponent::came_alive	player_life	
 003840C4	2168	12		917	samus	high	file 917: between 0038402C and 0038493C	src/game/world/player_life.cpp CPlayerLifeComponent::set_life	player_life, samus_in_play	
-0038493C	856	96		917	samus	high	file 917: reads its variable 0079B1EC	src/game/world/player_life.cpp CPlayerLifeComponent::react	player_life, samus_in_play	
+0038493C	856	96		917	samus	high	file 917: reads its variable 0079B1EC	src/game/world/player_life.cpp CPlayerLifeComponent::react	player_life, samus_in_play, effect_in_level	
 00384C94	4168	44		917	samus	high	file 917: reads its variable 0079B174	src/game/world/player_life.cpp CPlayerLifeComponent::hit	player_life, samus_in_play	
 00385CDC	4			917	samus	high	class 0079B154: vtable			
 00385CE0	176	4		917	samus	high	file 917: between 00385CDC and 00385D90	src/game/world/player_life.cpp CPlayerLifeComponent::die	player_life	
@@ -17369,7 +17369,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00576BA8	128				graphics-engine	likely	related code 1.00, strength 2.2: callers, neighbors	src/game/graphics/particle_corners.cpp fill_corners	particle_corners	
 00576C28	104				graphics-engine	weak	related code 1.00, strength 1.8: callers, neighbors	src/game/graphics/particle_system.cpp find_parameter	particle_files particle_files_real	
 00576C90	1680	36			graphics-engine	weak	related code 0.83, strength 2.2: callees, neighbors	src/game/graphics/particle_system.cpp fill	particle_files particle_files_real	
-00577320	96				unknown	none	no evidence			
+00577320	96				unknown	none	no evidence	src/game/graphics/particle_system.cpp ParticleSystem::set_emits	shared_effects effect_in_level	
 00577380	68				unknown	none	no evidence	src/game/graphics/particle_system.cpp move	effect_in_pass, effect_in_pass_real	
 005773C4	36				unknown	none	no evidence	src/game/graphics/particle_system.cpp fill	particle_files particle_files_real	
 005773E8	164	12			unknown	none	no evidence	src/game/resource/particle_file.cpp read_rule	particle_files particle_files_real	
@@ -17676,7 +17676,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005814E0	8				unknown	none	no evidence			005814E8
 005814E8	44				unknown	none	no evidence	src/game/graphics/effect_in_pass.cpp set_can_be_unseen	effect_in_pass, effect_in_pass_real	
 00581514	76	4			unknown	none	no evidence			
-00581560	8				unknown	none	no evidence			00581568
+00581560	8				unknown	none	no evidence	src/game/graphics/effect_in_pass.cpp EffectInPass::restart	shared_effects effect_in_level	00581568
 00581568	44				unknown	none	no evidence			
 00581594	304	4			unknown	none	no evidence	src/game/graphics/effect_in_pass.cpp set_angles	effect_in_pass, effect_in_pass_real	
 005816C4	176	4			unknown	none	no evidence	src/game/graphics/effect_in_pass.cpp set_place	effect_in_pass, effect_in_pass_real	
@@ -18029,8 +18029,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005933E0	96			839	engine	high	file 839: between 005933B0 and 00593440	src/game/world/callbacks_component.cpp ask	callbacks callbacks_real	
 00593440	16			839	engine	high	class 00798904: vtable	src/game/world/entity.cpp ~CEntity	entities entities_real	
 00593450	728	20		839	engine	high	class 00798904: vtable	src/game/world/entity.cpp ~CEntity	entities entities_real entity_lists	
-00593728	960	4			unknown	none	no evidence			
-00593AE8	100	4			enemies	weak	related code 0.67, strength 1.0: neighbors			
+00593728	960	4			unknown	none	no evidence	src/game/graphics/shared_effects.cpp EffectPool::~EffectPool	shared_effects effect_in_level	
+00593AE8	100	4			enemies	weak	related code 0.67, strength 1.0: neighbors	src/game/graphics/shared_effects.cpp EffectPool::~EffectPool	shared_effects effect_in_level	
 00593B4C	4			901	enemies	high	class 0079A700: vtable			00593B50
 00593B50	4			902	enemies	high	class 0079A78C: vtable			
 00593B54	92	4	create	902	enemies	high	class 0079A78C: create			

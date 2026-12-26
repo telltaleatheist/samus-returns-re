@@ -95,7 +95,7 @@ This is the way out of spikes. In the test in the first level she drifts against
 
 **Not ported of her part**, by what it does:
 
-- Of a hit's look: the camera's shaking (0x26EFC0) and the effect `m_sHardImpactFX` of a hard one (0x1A058C), the other colors with the Energy Shield on, and that a hit may turn her as it likes (its +0x18, a function).
+- Of a hit's look: the camera's shaking (0x26EFC0), the other colors with the Energy Shield on, and that a hit may turn her as it likes (its +0x18, a function).
 - Of her death: the end of her abilities (0x3080C0), of the gun's charge (0x2A7CE4) and of the Grapple Beam (0x34C9F8), that who holds her lets go (0x5A991C, 0x2C02BC), an action that the hit names for it (its +0x5C; nothing ported
   sets it), the level's `OnPlayerDeadControl` while the game's +0x154 is set (what sets it: not checked), and two lists of a boss's checkpoint that are emptied (0x3A3984).
 - That a hit ends the lock on whom she aims at (0x2A1370, in 0x2A1330).

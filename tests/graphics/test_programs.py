@@ -19,6 +19,7 @@ EFFECT_IN_PASS = dict(target="effect_in_pass_probe", script="tests/graphics/effe
 EFFECT_IN_PASS_FILES = [*PARTICLE_STEPS_FILES, "tests/graphics/particle_steps.py"]
 program("effect_in_pass", **EFFECT_IN_PASS, x86_64=True, needs=["MSR_CODE_BIN"], files=EFFECT_IN_PASS_FILES)
 program("effect_in_pass_real", **EFFECT_IN_PASS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=EFFECT_IN_PASS_FILES)
+program("shared_effects", target="shared_effects_probe", script="tests/graphics/shared_effects.py", x86_64=True, needs=["MSR_CODE_BIN"], files=[*EFFECT_IN_PASS_FILES, "tests/graphics/effect_in_pass.py"])
 program("particle_corners", target="particle_corners_probe", script="tests/graphics/particle_corners.py", x86_64=True, needs=["MSR_CODE_BIN"],
         files=["tests/graphics/particle_files.py", "tests/harness/original.py", "tests/resource/model_files.py"])
 program("texture_decoder", target="texture_decoder_test")

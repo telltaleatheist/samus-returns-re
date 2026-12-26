@@ -1,0 +1,161 @@
+#include "game/graphics/shared_effects.h"
+
+#include <algorithm>
+
+#include "game/graphics/frame_drawing.h"
+#include "game/graphics/held_effect.h"
+#include "game/graphics/particle_system.h"
+#include "game/graphics/scene.h"
+#include "game/graphics/scene_layers.h"
+#include "game/graphics/shader_list.h"
+#include "game/resource/resource_manager.h"
+
+namespace msr::game {
+
+namespace {
+
+std::unique_ptr<SharedEffects> effects;
+
+// Where an effect's textures are looked for, for as long as this is there. The original means to push "textures/" beside the effect's file too, but its text for that comes out empty
+// (0x0016E6A4 frees it and gets the same place again): docs/effects.md, "In the scene".
+class EffectFolders {
+ public:
+    EffectFolders() : resources_(g_shader_list->resources()) {
+        for (const char* folder : {"system/fx/textures/", "system/fx/textures/additional/", ""}) resources_.push_folder(StringId(folder));
+    }
+    ~EffectFolders() {
+        for (int i = 0; i < 3; ++i) resources_.pop_folder();
+    }
+    EffectFolders(const EffectFolders&) = delete;
+    EffectFolders& operator=(const EffectFolders&) = delete;
+
+ private:
+    resource::ResourceManager& resources_;
+};
+
+void set_on(HeldEffect& held, bool on) {   // @ 0x001B6054
+    if (held.m_object.m_on != on) held.m_object.set_on(on);
+}
+
+bool is_drawing() { return g_shader_list && g_frame_drawing; }   // the tests without drawing have no effects
+
+}  // namespace
+
+EffectPool::~EffectPool() {
+    for (HeldEffect* const each : m_effects) delete_held(each, kPassWorld);
+}
+
+HeldEffect* EffectPool::take() {
+    for (uint32_t i = 0; i < m_effects.size(); ++i) {
+        if (m_taken >> i & 1) continue;
+        m_effects[i]->m_object.restart();
+        m_taken |= 1u << i;
+        return m_effects[i];
+    }
+    return nullptr;
+}
+
+bool EffectPool::give_back(HeldEffect* effect) {
+    const auto at = std::ranges::find(m_effects, effect);
+    if (at == m_effects.end()) return false;
+    set_on(*effect, false);
+    m_taken &= ~(1u << (at - m_effects.begin()));
+    return true;
+}
+
+// As the original has it: the first bit that is set is the one past the last effect's.
+bool EffectPool::is_whole() const {
+    uint32_t free = 0;
+    while (free < kMost && !(m_taken >> free & 1)) ++free;
+    return free == m_effects.size();
+}
+
+SharedEffects::~SharedEffects() { end_all(); }
+
+void SharedEffects::make_ahead(const StringId& name, uint32_t count, bool more) {
+    if (!is_drawing()) return;
+    std::unique_ptr<EffectPool>& pool = m_pools[name.hash()];
+    if (!pool) pool = std::make_unique<EffectPool>();
+    ++pool->m_uses;
+    const EffectFolders folders;
+    if (more) count = std::min(count + uint32_t(pool->m_effects.size()), EffectPool::kMost);
+    while (pool->m_effects.size() < count) {
+        HeldEffect* const made = hold_effect(name, kPassWorld);
+        if (made) set_on(*made, false), pool->m_taken &= ~(1u << pool->m_effects.size());
+        pool->m_effects.push_back(made);
+    }
+}
+
+HeldEffect* SharedEffects::fire(const StringId& name, const Vector3& place, const Vector3& angles, float speed, const Vector3& scale) {
+    if (!is_drawing()) return nullptr;
+    const auto pool = m_pools.find(name.hash());
+    HeldEffect* fired = pool != m_pools.end() ? pool->second->take() : nullptr;
+    if (!fired) {
+        const EffectFolders folders;
+        fired = hold_effect(name, kPassWorld);
+    }
+    if (!fired) return nullptr;
+    EffectInPass& object = fired->m_object;
+    object.set_place(place);
+    object.set_angles(angles);
+    object.set_scale(scale);
+    set_on(*fired, true);
+    if (ParticleSystem* const effect = object.m_item->effect()) effect->set_emits(true);   // FIX (A): without an effect the original writes through null
+    object.m_with_scene = speed != 1.0f;
+    object.m_least_speed = speed;
+    m_fired.push_back(fired);
+    return fired;
+}
+
+void SharedEffects::give_back(HeldEffect* effect) {
+    for (const auto& [name, pool] : m_pools) {
+        if (effect->m_file->name() != name) continue;
+        if (!pool->give_back(effect)) break;
+        if (pool->m_uses == 0 && pool->is_whole()) m_unused.push_back(name);
+        return;
+    }
+    delete_held(effect, kPassWorld);
+}
+
+void SharedEffects::step() {
+    for (size_t i = 0; i < m_fired.size();) {
+        HeldEffect* const each = m_fired[i];
+        if (each->m_object.is_alive()) {
+            ++i;
+            continue;
+        }
+        m_fired.erase(m_fired.begin() + ptrdiff_t(i));
+        give_back(each);
+    }
+    drop_unused();
+}
+
+void SharedEffects::end_all() {
+    for (HeldEffect* const each : m_fired) give_back(each);
+    m_fired.clear();
+    drop_unused();
+}
+
+void SharedEffects::drop(const StringId& name) { drop_pool(name.hash()); }
+
+void SharedEffects::drop_pool(uint32_t name) {
+    const auto at = m_pools.find(name);
+    if (at == m_pools.end()) return;
+    EffectPool& pool = *at->second;
+    if (pool.m_uses != 0) --pool.m_uses;
+    if (pool.m_uses == 0 && pool.is_whole()) m_pools.erase(at);
+}
+
+void SharedEffects::drop_unused() {
+    for (const uint32_t name : m_unused) drop_pool(name);
+    m_unused.clear();
+}
+
+SharedEffects& shared_effects() {
+    if (!effects) effects = std::make_unique<SharedEffects>();
+    return *effects;
+}
+
+void end_shared_effects() { effects.reset(); }
+
+}  // namespace msr::game

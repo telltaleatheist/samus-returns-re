@@ -125,7 +125,7 @@ The change, in its order (0x15FEA4), all at once when a sub-area is entered from
 5. The twins go (0x15E694), except those still in use, and what nobody uses is swept away.
 6. The cutscenes' packs come with their twins and are locked, the cutscenes whose name has the pack's in it are loaded, and the twin goes at once. Then step 5 again.
 
-The entities made ahead keep the file until the sub-area's files go ([entities.md](entities.md#the-store)). In ours the cutscenes, the effects and the sounds are named in the log at their places.
+The entities made ahead keep the file until the sub-area's files go ([entities.md](entities.md#the-store)). In ours the cutscenes and the sounds are named in the log at their places.
 
 At the end of a level (0x1619AC) all of it goes in nearly the same order.
 

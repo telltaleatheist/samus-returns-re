@@ -1,4 +1,4 @@
-// The game itself, without a window, in the first level with the player, and an effect of the level's own files, which nothing of the game starts yet: this places it. It is looked at in what the
+// The game itself, without a window, in the first level with the player, and an effect of the level's own files, which this fires. Then those that the game fires: a hard hit's, and a hundred bombs'. It is looked at in what the
 // renderer is told: that it comes after all that is solid, among see-through things and a shot's pictures by the numbers in its file, and only then by how far away it is, that it is drawn too where rock hides it, and isn't where the
 // camera doesn't look. With MSR_PICTURES, a folder, pictures are saved there, and compared where rock hides it, which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder
 // made for this.
@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
+#include <map>
 #include <random>
 #include <string>
 #include <utility>
@@ -25,24 +26,27 @@
 #include "game/graphics/held_effect.h"
 #include "game/graphics/particle_system.h"
 #include "game/graphics/scene_steps.h"
-#include "game/graphics/shader_list.h"
+#include "game/graphics/shared_effects.h"
 #include "game/graphics/world_entries.h"
 #include "game/reflection/class.h"
 #include "game/script/script_host.h"
 #include "game/tunables/balance_file.h"
+#include "game/world/bomb_movement.h"
 #include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
 #include "game/world/input_component.h"
+#include "game/world/player_life.h"
 #include "game/world/scenario.h"
 #include "platform/fs/storages.h"
 #include "platform/gfx/settings_renderer.h"
+#include "platform/system/close_request.h"
 
 using namespace msr;
 using namespace msr::game;
 
 namespace {
 
-constexpr uint32_t kAsk = 60, kPut = 200, kStarts = kPut + 60, kLooks = kStarts + 20, kFires = kLooks + 21, kHidden = kFires + 40, kBack = kHidden + 60, kEnds = kBack + 40;
+constexpr uint32_t kAsk = 60, kPut = 200, kStarts = kPut + 60, kLooks = kStarts + 20, kFires = kLooks + 21, kHidden = kFires + 40, kBack = kHidden + 60, kEnds = kBack + 40, kHit = kEnds + 30, kBall = kHit + 100, kBombs = kBall + 60, kLast = kBombs + 2500;
 constexpr int kAcross = gfx::SettingsRenderer::kAcross, kLength = gfx::SettingsRenderer::kTopLength;
 const char* const pictures = std::getenv("MSR_PICTURES");
 int right = 0, wrong = 0;
@@ -91,6 +95,7 @@ gfx::Image save_told(const std::string& name) {
     return out;
 }
 
+constexpr const char* kDoor = "actors/props/door/fx/doorchargecharge_heatopenfx.bcptl";
 HeldEffect *held = nullptr, *other = nullptr;
 
 bool is_of(const HeldEffect* its, const ObjectNode* node) {
@@ -111,14 +116,7 @@ std::string order() {
     return all;
 }
 
-// Who makes an effect in the original names these folders first, for its textures (0x0017C6B0).
-HeldEffect* hold(const std::string& folder, const char* name) {
-    auto& resources = g_shader_list->resources();
-    for (const std::string& each : {std::string("system/fx/textures/"), std::string("system/fx/textures/additional/"), folder + "textures/"}) resources.push_folder(StringId(each.c_str()));
-    HeldEffect* const made = hold_effect(StringId((folder + name).c_str()), kPassWorld);
-    for (int i = 0; i < 3; ++i) resources.pop_folder();
-    return made;
-}
+HeldEffect* fire(const char* name, const Vector3& at) { return shared_effects().fire(StringId(name), at, {0, 0, 0}, 1.0f, {1, 1, 1}); }
 
 // Where the effect is in what the renderer is told, by telling it once without.
 struct Place {
@@ -165,9 +163,94 @@ std::pair<size_t, size_t> points_of(HeldEffect& held, const std::string& name) {
     return {different_points(with, without), different_points(over_all, without)};
 }
 
+PassObject* const* things(uint32_t* count) { return g_frame_drawing->m_scene->m_passes[kPassWorld]->m_layer->m_objects->all(count); }
+
+bool is_file(const HeldEffect& its, const char* name) { return its.m_file->name() == StringId(name).hash(); }
+
+HeldEffect* flying(const char* name) {
+    for (HeldEffect* const each : shared_effects().m_fired)
+        if (is_file(*each, name)) return each;
+    return nullptr;
+}
+
+// What the game itself fires.
+void in_play(uint32_t frame, CEntity& samus) {
+    static constexpr const char *kHardHit = "system/fx/hits/hardimpact.bcptl", *kExplosion = "actors/weapons/bomb/fx/explosion.bcptl";
+    static uint32_t before = 0, over = 0, went_off = 0, seen = 0, most = 0;
+    static Vector3 where;
+    std::vector<HeldEffect*>& fired = shared_effects().m_fired;
+    auto* const input = dynamic_cast<CInputComponent*>(samus.way(Way::kInput));
+    uint32_t count = 0;
+    things(&count);
+    if (frame == kHit) {
+        for (const int32_t strength : {1, 2}) {
+            before = count;
+            where = samus.place.place(), where.y += 60;
+            Hit hit;
+            hit.m_damage = 5, hit.m_whatever = hit.m_always_reacts = true, hit.m_strength = strength;
+            hit.m_contact.m_at = where, hit.m_contact.m_says = Contact::kAt;
+            dynamic_cast<CPlayerLifeComponent*>(samus.way(Way::kLife))->hit(hit);
+            if (strength == 1) check(!flying(kHardHit), "a hit that isn't hard shows none");
+        }
+        held = flying(kHardHit);
+        check(held && fired.size() == 1, "a hard hit on Samus fires its effect");
+        if (held) check(held->m_object.m_place.place().x == where.x && held->m_object.m_place.place().y == where.y, "where she was hit");
+    }
+    if (frame == kHit + 4 && held) {
+        const Place its = place_of(*held);
+        check(held->m_object.m_seen && alive(*held->m_object.m_item->effect()) > 0 && its.its > 0, "it is seen, and drawn");
+        if (pictures) check(points_of(*held, "hard_hit").first > 100, "the picture has it");
+    }
+    if (frame > kHit && frame < kBall && held && !flying(kHardHit)) held = nullptr, over = frame - kHit, things(&count), check(count == before, "over, it leaves nothing in the pass");
+    if (frame == kBall) {
+        std::printf("a hard hit's effect was over after %u steps\n", over);
+        check(over > 5, "it was over by itself");
+        for (const char* const item : {"ITEM_MORPH_BALL", "ITEM_WEAPON_BOMB"}) script::call("Game.SetItemAmount", {"Samus", item, 1.0f});
+    }
+    const uint32_t since = frame - kBall;
+    if (frame >= kBall && since < 12 && (since < 4 || since >= 8) && input)
+        for (const uint64_t key : {kInputStickY, kInputStickYFull}) input->m_listener.take({key, since % 4 ? InputEvent::kHeld : InputEvent::kPressed, 0.0f, -1.0f});
+    if (frame < kBombs) return;
+    if (frame == kBombs) {
+        check(&samus == game_entities().m_second_player.get(), "she is the ball");
+        script::call("Game.SetItemAmount", {"morphball", "ITEM_WEAPON_BOMB", 1.0f});
+        before = count;
+    }
+    static std::map<const CBombMovement*, bool> bombs;
+    std::map<const CBombMovement*, bool> now;
+    for (const EntityPointer& each : game_entities().m_scenario->m_inside)
+        if (const auto* const its = each.get() ? dynamic_cast<const CBombMovement*>(each.get()->way(Way::kMovement)) : nullptr; its && !each.get()->is_going) {
+            now[its] = its->m_went_off;
+            if (its->m_went_off && !bombs[its] && ++went_off == 1) where = each.get()->place.place(), seen = frame;
+        }
+    bombs = now;
+    most = std::max(most, uint32_t(fired.size()));
+    if (went_off < 100 && input && frame % 5 < 3) input->m_listener.take({kInputY, static_cast<InputEvent>(frame % 5 + 1), 0.0f, 1.0f});
+    if (seen == frame) {
+        held = flying(kExplosion);
+        const auto pool = shared_effects().m_pools.find(StringId(kExplosion).hash());
+        check(held && pool != shared_effects().m_pools.end() && pool->second->m_effects.size() == 4 && pool->second->m_effects[0] == held, "a bomb that goes off fires the first of the four that were made ahead");
+        if (held) check(held->m_object.m_place.place().x == where.x && held->m_object.m_place.place().y == where.y, "where it lay");
+    }
+    if (seen && held && frame == seen + 7) {
+        check(held->m_object.m_seen && alive(*held->m_object.m_item->effect()) > 0 && place_of(*held).its > 0, "it is seen, and drawn");
+        if (pictures) check(points_of(*held, "bomb").first > 100, "the picture has it");
+    }
+    static uint32_t last = 0;
+    if (went_off >= 100 && !last) last = frame;
+    if (last && frame == last + 120) {
+        const EffectPool& pool = *shared_effects().m_pools[StringId(kExplosion).hash()];
+        std::printf("%u bombs went off in %u steps, up to %u effects at once; %u things in the pass, %u before\n", went_off, last - kBombs, most, count, before);
+        check(fired.empty() && count <= before && pool.is_whole() && pool.m_effects.size() == 4, "a hundred bombs leave nothing behind");
+        request_close();
+    }
+    if (frame == kLast) check(false, "a hundred bombs go off");
+}
+
 void at_step(uint32_t frame) {
     static Vector3 at;
     static uint32_t flies = 0;
+    static const PassObject* ended = nullptr;
     GameObject& game = *g_game;
     if (frame == kAsk) {
         check(script::call("Init.InitGameBlackboard"), "the game's script fills the blackboard for a new game");
@@ -180,12 +263,14 @@ void at_step(uint32_t frame) {
     if (frame == kPut) g_renderer = &keeper;
     if (frame == kStarts) {
         at = samus->place.place();
-        held = hold("actors/props/door/fx/", "doorchargecharge_heatopenfx.bcptl");
+        held = fire(kDoor, {at.x + 250, at.y + 150, at.z});
         check(held, "the level's files have the effect");
-        if (held) held->m_object.set_place({at.x + 250, at.y + 150, at.z});
     }
-    if (!held) return;
-    ParticleSystem& effect = *held->m_object.m_item->effect();
+    if (frame > kEnds + 2) in_play(frame, *samus), keeper.told.clear();
+    if (frame > kEnds + 2 || (!held && frame <= kEnds)) return;
+    if (other && std::ranges::find(shared_effects().m_fired, other) == shared_effects().m_fired.end()) other = nullptr;   // it was over
+    static ParticleSystem none;
+    ParticleSystem& effect = held ? *held->m_object.m_item->effect() : none;
     if (frame == kLooks) {
         const Place its = place_of(*held);
         std::printf("%zu draws, the effect's %zu after %zu; see-through: %s\n", keeper.told.size(), its.its, its.before, order().c_str());
@@ -197,8 +282,7 @@ void at_step(uint32_t frame) {
             std::printf("%zu points of the picture are its, of %zu\n", points, all);
             check(points > 5000 && points * 10 > all * 9, "the picture has it");
         }
-        other = hold("actors/props/door/fx/", "doorchargecharge_heatopenfx.bcptl");
-        if (other) other->m_object.set_place({at.x + 250, at.y + 150, at.z - 2500});
+        other = fire(kDoor, {at.x + 250, at.y + 150, at.z - 2500});
     }
     if (frame == kLooks + 10 || frame == kLooks + 20) {
         const bool farther = frame == kLooks + 10;
@@ -208,7 +292,7 @@ void at_step(uint32_t frame) {
         check(all.find('o') != std::string::npos && (farther ? all.rfind('o') < all.find('e') : all.find('o') > all.rfind('e')), farther ? "another farther away is drawn before it" : "and nearer, after it");
         save(farther ? "other_behind" : "other_before");
         if (farther) other->m_object.set_place({at.x + 100, at.y + 50, at.z + 900});
-        else delete other, other = hold("system/fx/hits/", "lightningarmorhit.bcptl"), other ? other->m_object.set_place({at.x - 150, at.y + 100, at.z}) : void();
+        else other->m_object.m_left = 0, other = fire("system/fx/hits/lightningarmorhit.bcptl", {at.x - 150, at.y + 100, at.z});
     }
     auto* const input = dynamic_cast<CInputComponent*>(samus->way(Way::kInput));
     if (input && frame >= kFires && frame < kFires + 3) input->m_listener.take({kInputY, static_cast<InputEvent>(frame - kFires + 1), 0.0f, 1.0f});
@@ -221,7 +305,7 @@ void at_step(uint32_t frame) {
         check(g_shots.m_shots[0].m_flies && shot != std::string::npos && all.rfind('e') < shot, "though nearer than a shot it is drawn before the shot's pictures, as its file says 0, and they have 1");
         check(all.find('o') < all.find('e') && all.rfind('o') > all.rfind('e') && all.rfind('o') < shot, "another effect is farther away: what its materials' groups put last is drawn after the first effect all the same, the rest before it");
         save("shot");
-        delete other, other = nullptr;
+        if (other) std::exchange(other, nullptr)->m_object.m_left = 0;
         held->m_object.set_place({at.x + 60, at.y - 520, at.z - 100});
     }
     if (frame == kHidden) {
@@ -245,12 +329,14 @@ void at_step(uint32_t frame) {
     if (frame == kEnds) {
         check(held->m_object.m_seen && effect.m_seen && alive(effect) > 0 && place_of(*held).its > 1, "when it looks there again the effect is back");
         save("back_again");
-        const PassObject* const object = &held->m_object;
-        delete std::exchange(held, nullptr);
+        held->m_object.m_left = 0;
+        ended = &std::exchange(held, nullptr)->m_object;
+    }
+    if (frame == kEnds + 2) {
         draw_level();
         uint32_t count = 0;
-        PassObject* const* const all = g_frame_drawing->m_scene->m_passes[kPassWorld]->m_layer->m_objects->all(&count);
-        check(order().find('e') == std::string::npos && std::find(all, all + count, object) == all + count, "taken away it is out of the level's pass");
+        PassObject* const* const all = things(&count);
+        check(order().find('e') == std::string::npos && std::find(all, all + count, ended) == all + count, "once it is over the game takes it out of the level's pass");
     }
     keeper.told.clear();
 }
@@ -276,10 +362,10 @@ int main() {
         if (!files->sets_read || !load_tunables(files->devices)) return std::fprintf(stderr, "the dump's files can't be read\n"), 1;
         PcInput input{ControlSettings{}};
         MadeUpInput looks{{}};
-        run_game(kEnds + 1, input, *files, nullptr, &looks);
+        run_game(kLast + 1, input, *files, nullptr, &looks);
     }
     std::filesystem::remove_all(folder);
-    const int wanted = pictures ? 17 : 15;
+    const int wanted = pictures ? 30 : 26;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != wanted || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
     return right == wanted && !wrong ? 0 : 1;

@@ -13,6 +13,7 @@
 #include "game/graphics/animation_nodes.h"
 #include "game/graphics/animation_tree.h"
 #include "game/graphics/model_in_pass.h"
+#include "game/graphics/shared_effects.h"
 #include "game/reflection/declare.h"
 #include "game/script/script_host.h"
 #include "game/tunables/samus_tunables.h"
@@ -208,9 +209,8 @@ void CPlayerLifeComponent::throw_back(const Hit& hit) {
     moves->thrown(moves->impact(climbs ? entity->place.angles() : away_angles(hit), hit));
 }
 
-// Left out: the script's "OnBeforeDamage" (0x0020F0F0), who holds her (0x002C02BC), that she becomes the ball in "crouch2mb" and by a tag (0x001F2074), the effect of a hard hit
-// (0x001A058C), sounds, and what the gun does after a hit with an action of its own (0x002A89AC),
-// and that the lock on whom she aims at ends too (0x002A1370).
+// Left out: the script's "OnBeforeDamage" (0x0020F0F0), who holds her (0x002C02BC), that she becomes the ball in "crouch2mb" and by a tag (0x001F2074), sounds,
+// what the gun does after a hit with an action of its own (0x002A89AC), and that the lock on whom she aims at ends too (0x002A1370).
 void CPlayerLifeComponent::react(Hit& hit) {
     if (entity->way(Way::kAim))                                    // @ 0x002A1330
         if (auto* const gun = static_cast<CGunComponent*>(entity->way(Way::kGun))) gun->fire_nothing(), gun->mAC = false;
@@ -220,6 +220,7 @@ void CPlayerLifeComponent::react(Hit& hit) {
     if (!hit.m_action.empty()) return play(hit.m_action, -1, kOnlyAfter);
     throw_back(hit);
     const bool is_hard = hit.m_strength == 2 || hit.m_strength == 3;
+    if (is_hard && !m_hard_effect.empty()) shared_effects().fire(m_hard_effect, hit.m_contact.m_at, {0, 0, 0}, entity->drift_factor, {1, 1, 1});
     const StringId& action = is_hard && !m_hard_action.empty() ? m_hard_action : m_hurt_action;
     if (action.empty()) return;
     const bool from_ball = animation->m_tree && animation->m_tree->plays("mb2", false);

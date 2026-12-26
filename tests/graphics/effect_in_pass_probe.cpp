@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-#include "effects_said.h"
+#include "effect_in_pass_said.h"
 #include "crt/arm_float.h"
 #include "game/file/pack_manager.h"
 #include "game/graphics/drawer.h"
@@ -26,30 +26,6 @@ struct OneFile : file::Storage {
 };
 
 template <class T> bool take(T& value) { return std::fread(&value, sizeof value, 1, stdin) == 1; }
-
-template <class... T> void say_bits(const char* what, T... x) { std::printf("%s", what), (std::printf(" %x", bits(x)), ...), std::puts(""); }
-
-void say_place(const char* what, ObjectPlace place) { std::printf("%s %x\n", what, checksum(&place.matrix(), 64)); }
-
-void say_bounds(const Bounds& b) {
-    std::printf("bounds %x %x %x %x %d %d %d %d %d %x\n", bits(b.m_radius), bits(b.m_center.x), bits(b.m_center.y), bits(b.m_center.z), b.m_whole_radius, b.m_whole_center[0], b.m_whole_center[1],
-                b.m_whole_center[2], b.m_has_none, checksum(b.m14, 16));
-}
-
-void say(EffectInPass& one) {
-    const EffectItem& item = *one.m_item;
-    const ParticleSystem& effect = *item.effect();
-    std::printf("object %d %d %d %d %d %d %d\n", one.m_seen, one.m_can_be_unseen, one.m_shown, one.m_on, one.m_moved, one.m_first, one.m_off_at_end);
-    say_bits("numbers", one.m_left, one.m_alpha, one.m_fade_left, one.m_until_turned);
-    say_place("place", one.m_place), say_bounds(one.m_bounds);
-    std::printf("item %d %d %d %d\n", item.m_shown, item.m_turns_ahead, item.m_can_turn, item.m_changed);
-    say_place("place", item.m_place), say_bounds(item.m_bounds);
-    std::printf("effect at %x\n", checksum(&effect.m_place, 64));
-    for (const ParticleSet& set : effect.m_sets)
-        std::printf("set at %x %x %x %x\n", checksum(&set.m_place, 64), checksum(&set.m_back, 64), checksum(&set.m_mesh.m_middle_in_model, 12), checksum(&set.m_mesh.m_parts[0].m_rows[0], 48));
-    for (const Material& material : effect.m_materials) std::printf("material %x %x %x %x\n", material.m_mix_bytes[0][0], material.m_mix_bytes[0][1], material.m_mix_bytes[0][2], material.m_mix_bytes[0][3]);
-    say(effect);
-}
 
 }  // namespace
 

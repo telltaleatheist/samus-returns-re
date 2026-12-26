@@ -255,6 +255,13 @@ void ParticleSystem::restart() {
     m_alive = true;
 }
 
+void ParticleSystem::set_emits(bool on) {
+    if (m_emits && !on)
+        for (ParticleEmitter& emitter : m_emitters) emitter.restart();
+    m_emits = on;
+    if (on) m_alive = true;
+}
+
 void ParticleSystem::move(const Matrix& to) {
     m_place = to;
     for (ParticleSet& set : m_sets) set.move(m_place);

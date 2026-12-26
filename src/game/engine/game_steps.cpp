@@ -6,6 +6,7 @@
 #include "game/engine/game_modes.h"
 #include "game/engine/game_object.h"
 #include "game/graphics/drawer.h"
+#include "game/graphics/shared_effects.h"
 #include "game/menus/menu_manager.h"
 #include "game/text/texts.h"
 #include "game/world/attack_turns.h"
@@ -36,6 +37,7 @@ void drop_entities() {
     delete g_game->m_entities;
     g_game->m_entities = nullptr;
 }
+void drop_effects() { end_shared_effects(); }
 bool cutscene_is_loading() { return false; }
 void step_cutscenes(float) {}
 void load_cutscenes_asked_for() {}
@@ -53,7 +55,7 @@ void step_blocks(float delta) {
 }
 void step_1255F8(float) {}
 void step_1211E8(float) {}
-void step_11483C(float) {}
+void step_effects() { shared_effects().step(); }
 void step_sound_manager(float) {}
 void step_sound_player(float) {}
 void turn_off_player_input() {}

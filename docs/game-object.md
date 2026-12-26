@@ -182,7 +182,7 @@ It is called from three places: twice in the step, and at once by the cutscene m
 | e | the menus (0x126DE4) | the menus |
 | f | both fades, the fade behind the menus, the transition's fade | the second fade |
 
-10. 0x11483C (?), **the change of mode**, the cutscene manager, the sound manager's step; the sound player's, unless the loading screen is up (0x1755F0).
+10. The effects that are over are given back (0x11483C, [effects.md](effects.md#fired-once)), **the change of mode**, the cutscene manager, the sound manager's step; the sound player's, unless the loading screen is up (0x1755F0).
 11. **A scenario is asked for** (+0x284), in INGAME, MAINMENU or CREDITS only. The player's input is turned off (0x17F5A0), then:
     - with +0x139E, +0x2DD or +0x2F4 set, or when 0x12BD58 says yes, which it always does: +0x139E is cleared and the scenario is loaded (0x116450)
     - otherwise, so never, the loading screen is shown (0x1362DC), the script function `guicallbacks.OnLoadScenarioRequest` is called, RECOVERY is asked for, and **the step ends**
@@ -402,12 +402,12 @@ Calls of script functions go to the script host (`src/game/script`).
 **When MSR-44 is in:** D. G and H can start with D's interfaces settled.
 **Last:** I, J, L and M. The menus' toolkit (0x126DE4 and the widgets) is what most of them share, so it is worth starting early. C and K can wait for the end.
 
-The smaller of 0x1255F8 (3.4), 0x1211E8 (0.3), 0x11483C (0.4), 0x273E94 (5.9) and 0x3A8108 (0.1) go with item drops, sound and graphics.
+The smaller of 0x1255F8 (3.4), 0x1211E8 (0.3), 0x273E94 (5.9) and 0x3A8108 (0.1) go with item drops, sound and graphics.
 
 ## Not checked
 
 - Members marked (?), and every byte the rest row only names.
-- What 0x1255F8, 0x1211E8 and 0x11483C step. They were read, but only their callees would say.
+- What 0x1255F8 and 0x1211E8 step. They were read, but only their callees would say.
 - What starts the first of the transition's two times (+0x00).
 - What sets CUTSCENE's +0x20, which sends it back to INTROLOGOS, other than INTROLOGOS itself (0x2DA0E4).
 - Which button the "one more" in 0x115EF8 is. It is read from the button object at run time.

@@ -122,6 +122,7 @@ struct ParticleSystem : LoadedObject {
 
     void step(float seconds);                                 // @ 0x00194B1C
     void restart();                                           // @ 0x00578134
+    void set_emits(bool on);                                  // off: its emitters are as at the start. @ 0x00577320
     void move(const Matrix& to);                              // @ 0x00577380
     void set_mix_color(uint32_t material, uint32_t which, const float (&color)[4]);   // @ 0x001D4054
     const float* find_parameter(const StringId& name) const;  // two numbers; null: the file has none of that name. @ 0x00576C28

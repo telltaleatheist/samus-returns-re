@@ -23,6 +23,7 @@ void end_cutscenes();                          // 0x001204F8
 void end_item_drops();                         // 0x00123264, 0x00125688
 void close_menus();                            // 0x0011F234
 void drop_entities();                          // 0x0014428C, 0x0013313C, 0x00130668
+void drop_effects();                           // 0x001149F0
 
 // The step.
 bool cutscene_is_loading();                    // the byte +0x44 of the object at 0x00113CE8
@@ -39,7 +40,7 @@ void step_menus(float delta);                  // 0x00126DE4, once the manager i
 void step_blocks(float delta);                 // @ 0x001218EC, those of the level that broke: they come back
 void step_1255F8(float delta);
 void step_1211E8(float delta);
-void step_11483C(float delta);
+void step_effects();                           // 0x0011483C, those fired once (graphics/shared_effects.h)
 void step_sound_manager(float delta);          // vtable +0x08 of the object at 0x0076F2C8
 void step_sound_player(float delta);           // vtable +0x10 of the object at 0x0076F340
 void turn_off_player_input();                  // 0x0017F5A0, on the +0x13C of the player at +0xFC
