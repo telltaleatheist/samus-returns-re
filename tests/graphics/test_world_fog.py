@@ -7,7 +7,7 @@ from harness.floats import SPECIAL
 
 SOURCES = ["src/game/graphics/" + name for name in ("surroundings_drawing.cpp", "world_drawer.cpp", "color_mixing.cpp", "scene.cpp", "scene_objects.cpp",
                                                     "flat_objects.cpp", "camera.cpp", "bounds.cpp", "object_place.cpp", "light_in_pass.cpp")]
-SOURCES += ["src/game/math/matrix.cpp", "src/game/engine/game_clock.cpp", "src/platform/clock/system_tick.cpp", "src/crt/random.cpp", "src/game/math/vector3.cpp", "src/crt/float_math.cpp", "src/game/base/list.cpp"]
+SOURCES += ["src/game/math/matrix.cpp", "src/game/math/directions.cpp", "src/game/engine/game_clock.cpp", "src/platform/clock/system_tick.cpp", "src/crt/random.cpp", "src/game/math/vector3.cpp", "src/crt/float_math.cpp", "src/game/base/list.cpp"]
 # What scene.cpp and world_drawer.cpp name and nothing here reaches.
 GLUE = """
 #include "game/graphics/draw_state.h"

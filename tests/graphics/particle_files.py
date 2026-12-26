@@ -82,11 +82,11 @@ RULES = {0x6E7B38: (1, 0), 0x6E7AF0: (1, 1), 0x6E7C0C: (1, 2), 0x6E7CC4: (1, 3),
          0x6E7B20: (3, 0), 0x6E7AD8: (3, 1), 0x6E7BF4: (3, 2), 0x6E7CAC: (3, 3), 0x6E7A90: (3, 4), 0x6E7A30: (3, 5), 0x6E7B98: (3, 8), 0x6E7A60: (3, 9),
          0x6E7B68: (3, 10), 0x6E7B80: (3, 11), 0x6E7B50: (3, 12), 0x6E7C3C: (3, 13)}
 VALUES = {0x24: 0, 0x34: 1, 0x4C: 2, 0x64: 3, 0x7C: 4, 0x94: 5, 0xAC: 6, 0xC4: 7, 0xD4: 8, 0xE8: 9, 0xF8: 10, 0x10C: 11}
-BETWEEN = {0x6E7C6C: 0, 0x6E7C80: 1, 0x6E7BB0: 2}
+CLOCKS = {0x6E7C6C: 0, 0x6E7C80: 1, 0x6E7BB0: 2}
 
 
-def between(one):
-    kind = BETWEEN[word(one)]
+def clock(one):
+    kind = CLOCKS[word(one)]
     return f" {kind}" + (f" {word(one + 4):x} {uc.mem_read(one + 8, 1)[0]}" if kind == 2 else "")
 
 
@@ -100,13 +100,13 @@ def rule(one, of):
     elif way in (2, 3):
         said += rule(word(data), of)
     elif way == 4:
-        said += f"{between(word(data))} {word(data + 4):x}"
+        said += f"{clock(word(data))} {word(data + 4):x}"
         for i in range(count):
             keys, two, first, without, at = words(one + 0x10 + 4 * count + 0x14 * i, 5)
             said += f" [{keys} {two} {first if keys else 0:x} {without:x}" + (f" {hexed(words(at, 4 * keys))}" if keys else "") + "]"
     elif way == 6:
         pictures = word(one + 0xC)
-        said += f"{between(word(data))} {pictures} {hexed(words(one + 0x10, 3) + words(word(one + 0x1C), pictures))}"
+        said += f"{clock(word(data))} {pictures} {hexed(words(one + 0x10, 3) + words(word(one + 0x1C), pictures))}"
     elif way == 8:
         said += f" {word(one + 0x10):x} {uc.mem_read(one + 0x14, 1)[0]}"
     elif way == 9:
@@ -181,8 +181,8 @@ def call_for(function, *arguments):
     return argument(0)
 
 
-def drawn_effect(rng, only=None):
-    """`only`: these ways of rules, in an effect that can go on."""
+def drawn_effect(rng, goes_on=False):
+    """`goes_on`: with a period and with emitters that let it."""
     b = Builder(rng, bytes(0x28))
 
     def number(most=9.0):
@@ -191,7 +191,7 @@ def drawn_effect(rng, only=None):
     def numbers(count):
         return [number() for _ in range(count)]
 
-    def kind_of_between(three=0):
+    def kind_of_clock():
         kind = rng.randrange(3)
         return kind, b.words(number(), rng.randrange(256)) if kind == 2 else 0
 
@@ -202,23 +202,23 @@ def drawn_effect(rng, only=None):
         """A rule's words, for one that lies in another too."""
         count = 1 if value in (0, 7, 9) else 2 if value in (8, 10) else 3
         ways = [0, 1, 4, 5] + [2, 3, 13] * (depth < 2) + [6] * (count == 2) + [8, 9, 10, 11, 12] * (count == 3)
-        way = rng.choice([way for way in ways if way in only] if only else ways)
+        way = rng.choice(ways)
         out = [value, way]
         if way in (0, 1, 5):
             out += numbers({0: count, 1: 2 * count, 5: 2 + 3 * count}[way]) + [rng.randrange(256)] * (way == 1)
         elif way in (2, 3):
             out += rule_words(value, depth + 1)
         elif way == 4:
-            kind, bend = kind_of_between()
+            kind, every = kind_of_clock()
 
             def curve():
                 keys = rng.randrange(4)
                 return b.words(keys, number(), *numbers(4 * keys))
-            out += [kind, number(), bend, b.list([curve() for _ in range(count + (rng.random() < 0.2))])]
+            out += [kind, number(), every, b.list([curve() for _ in range(count + (rng.random() < 0.2))])]
         elif way == 6:
-            kind, bend = kind_of_between()
+            kind, every = kind_of_clock()
             pictures = rng.randrange(9)
-            out += [kind, *struct.unpack("<I", struct.pack("<f", pictures + rng.choice((0, 0.3, -0.4, 0.49)))), bend, rng.randrange(1, 9), rng.randrange(1, 9),
+            out += [kind, *struct.unpack("<I", struct.pack("<f", pictures + rng.choice((0, 0.3, -0.4, 0.49)))), every, rng.randrange(1, 9), rng.randrange(1, 9),
                     *(rng.randrange(8) for _ in range(pictures))]
         elif way == 8:
             out += [number(), rng.randrange(2)]
@@ -245,7 +245,7 @@ def drawn_effect(rng, only=None):
     materials = [one_material() for _ in range(rng.randrange(1, 4))]
     drawn = some(4, lambda: b.words(rng.randrange(30), rng.randrange(len(sets)), rng.choice(materials)))
     def rates():
-        if not only:
+        if not goes_on:
             return numbers(6)
         return struct.unpack("<6I", struct.pack("<6f", rng.choice((-1.0, 0.0, 0.5, 2.0)), rng.choice((0.0, 0.0, 0.1, -0.1)), rng.uniform(0, 9), rng.choice((0.0, 0.3, 1.0, 1.5)),
                                                 rng.uniform(0, 0.2), rng.choice((0.0, 0.4, -1.0))))
@@ -254,8 +254,8 @@ def drawn_effect(rng, only=None):
         return struct.unpack("<I", struct.pack("<f", rng.uniform(0.01, 0.1)))[0]
     emitters = some(4, lambda: b.words(*rates(), rng.randrange(6), *numbers(10), rng.choice(sets)))
     names_of = ["MinPeriod", "TimeStepRestricted", "Preload", "BlockRotate"]
-    parameters = some(4, lambda: b.words(b.put(rng.choice(names_of).encode() + b"\0"), rng.choice((period() if only else number(), 0x3F000000, 0x3F000001))))
-    b.data[:0x28] = struct.pack("<4s2If6I", b"MPSY", 0x120001, period() if only else number(), 0, *map(b.list, (sets, materials, drawn, emitters, rules, parameters)))
+    parameters = some(4, lambda: b.words(b.put(rng.choice(names_of).encode() + b"\0"), rng.choice((period() if goes_on else number(), 0x3F000000, 0x3F000001))))
+    b.data[:0x28] = struct.pack("<4s2If6I", b"MPSY", 0x120001, period() if goes_on else number(), 0, *map(b.list, (sets, materials, drawn, emitters, rules, parameters)))
     b.put(bytes(4))
     return bytes(b.data)
 

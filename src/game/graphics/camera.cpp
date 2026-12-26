@@ -7,6 +7,7 @@
 #include "game/graphics/drawer.h"
 #include "game/graphics/scene.h"
 #include "game/graphics/screen_point.h"
+#include "game/math/directions.h"
 
 namespace msr::game {
 
@@ -22,31 +23,14 @@ constexpr float kStraight = 1.6666666f;              // @ 0x001B2650, the top sc
 Vector3 sum(const Vector3& a, const Vector3& b) { return {canonical(a.x + b.x), canonical(a.y + b.y), canonical(a.z + b.z)}; }
 Vector3 difference(const Vector3& a, const Vector3& b) { return {canonical(a.x - b.x), canonical(a.y - b.y), canonical(a.z - b.z)}; }
 float length(const Vector3& v) { return std::sqrt(v.x * v.x + v.y * v.y + v.z * v.z); }
-// Not quite 1 long, and nothing stays nothing.
-Vector3 one_long(const Vector3& v) { return scaled(v, 1.0f / (length(v) + 0.0001f)); }
 Vector3 across(const Vector3& a, const Vector3& b) {
     return {canonical(a.y * b.z - a.z * b.y), canonical(a.z * b.x - a.x * b.z), canonical(a.x * b.y - a.y * b.x)};
-}
-
-// @ 0x00190EFC, in radians
-Matrix turn_about(const Vector3& axis, float angle) {
-    const auto [x, y, z] = one_long(axis);
-    const float cosine = crt::f32_cos(angle), sine = crt::f32_sin(angle), rest = 1.0f - cosine;
-    return {{{cosine + rest * (x * x), x * y * rest - z * sine, x * z * rest + y * sine, 0},
-             {y * x * rest + z * sine, cosine + rest * (y * y), y * z * rest - x * sine, 0},
-             {z * x * rest - y * sine, z * y * rest + x * sine, cosine + rest * (z * z), 0},
-             {0, 0, 0, 1}}};
 }
 
 // @ 0x0053B7DC, through three points
 Plane plane(const Vector3& a, const Vector3& b, const Vector3& c) {
     const Vector3 normal = one_long(across(difference(b, a), difference(c, a)));
     return {normal, canonical(-(a.x * normal.x + a.y * normal.y) - a.z * normal.z)};
-}
-
-// @ 0x001EF544, about x and then y
-Vector3 angles_to(const Vector3& way) {
-    return {crt::f32_atan2(-way.y, std::sqrt(way.x * way.x + way.z * way.z)), crt::f32_atan2(way.x, way.z), 0.0f};
 }
 
 }  // namespace

@@ -1,4 +1,4 @@
-// Our effects as they go on, for tests/graphics/particle_steps.py. Of each effect: the file's length, where the effect is, the file, the seed of the random numbers, how
+// Our effects as they go on, for tests/graphics/particle_steps.py. Of each effect: the file's length, where the effect is, the file, where each set lies, the seed of the random numbers, how
 // many things happen, and each as two words. After each it says how the effect stands.
 #include <bit>
 #include <cstdio>
@@ -69,13 +69,16 @@ int main() {
         Matrix place;
         uint32_t seed, count;
         rom.data.resize(size);
-        if (!take(place) || std::fread(rom.data.data(), 1, size, stdin) != size || !take(seed) || !take(count)) return 1;
+        if (!take(place) || std::fread(rom.data.data(), 1, size, stdin) != size) return 1;
         auto* const one = static_cast<resource::GraphicsResource*>(resources->load(StringId("one"), resource::Group::Graphics, resource::kPlain));
         if (!one) return 2;
         {
             ParticleSystem effect;
             effect.m_place = place;
             effect.set_resource(one);
+            for (ParticleSet& set : effect.m_sets)
+                if (!take(set.m_stands_for)) return 1;
+            if (!take(seed) || !take(count)) return 1;
             crt::seed_random(seed);
             for (uint32_t i = 0; i < count; ++i) {
                 uint32_t what[2];

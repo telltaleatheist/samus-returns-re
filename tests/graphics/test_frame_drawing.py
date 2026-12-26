@@ -113,7 +113,7 @@ void free_put_off() {{}}
 void show_pictures() {{}}
 }}
 """
-LIGHT = [f"src/{name}.cpp" for name in ("game/graphics/light_in_pass", "game/graphics/camera", "game/graphics/bounds", "game/graphics/object_place", "game/math/matrix", "game/math/vector3", "game/engine/game_clock", "platform/clock/system_tick", "crt/float_math", "crt/random")]   # the scene's own
+LIGHT = [f"src/{name}.cpp" for name in ("game/graphics/light_in_pass", "game/graphics/camera", "game/graphics/bounds", "game/graphics/object_place", "game/math/matrix", "game/math/directions", "game/math/vector3", "game/engine/game_clock", "platform/clock/system_tick", "crt/float_math", "crt/random")]   # the scene's own
 IN_SCENE = ("Scene::", "void Scene::", "ShownRange g_shown", "DrawnItem* g_pass_items")   # what scene.cpp has itself
 
 

@@ -4,8 +4,8 @@ An effect is a file of particles (MPSY, `.bcptl`): sparks, smoke, blasts, dust. 
 `src/game/resource/particle_file.h` reads one, `src/game/graphics/particle_system.h` is one at play. All names here are ours. What a field is
 for was read from the code where an address is given, else guessed from its values.
 
-**Ported:** the reader, what is made of a file when an effect starts, its steps with the birth and death of particles, and six ways of rules: 0 to 3, 5 and 11, which are most of the
-rules in the files. **Not yet:** the other ways, the corners and vertices, the drawing, and the calls that start an effect. So no effect is seen in play.
+**Ported:** the reader, what is made of a file when an effect starts, its steps with the birth and death of particles, and all the ways of rules. **Not yet:** the corners and
+vertices, the drawing, and the calls that start an effect. So no effect is seen in play.
 
 ## Who moves an effect on
 
@@ -59,17 +59,29 @@ A rule works on one of the eleven numbers of a particle: life, place, axis, size
 | 0 | gives a value | all | | the value |
 | 1 | gives a random one between two | all | | the two, and whether all components get one random number |
 | 2, 3 | adds what the rule inside it gives, or multiplies by it | all | | a rule |
-| 4 | follows a curve over the particle's life | all | 0x579838, 0x578F58, 0x5794F0 | how to go from key to key, the length, a curve for each component |
+| 4 | follows a curve, by a clock | all | 0x579838, 0x578F58, 0x5794F0 | the clock, the length, a curve for each component |
 | 5 | goes straight from one value to another, stays there, and goes on to a third at the end of the particle's life (0x6BB464, 0x6BB620) | all | | the two moments, as parts of the life, and three values |
-| 6 | picks one of the pictures in a texture | those of two components | 0x57A394 | as 4, then columns, rows, the pictures' numbers. In two files there are none |
-| 8 | moves on away from where it was born | those of three | 0x57A1F0 | how far, a flag |
-| 9 | turns about an axis | those of three | 0x578BE8 | the axis and the angle |
+| 6 | picks one of the pictures in a texture, by a clock | those of two components | 0x57A394 | as 4, but the length says how many pictures; then columns, rows, the pictures' numbers. In two files there are none |
+| 8 | moves on, away from its emitter | those of three | 0x57A1F0 | how far each time; whether the particle's height counts as 0 there |
+| 9 | turns about an axis through 0 | those of three | 0x578BE8 | the axis and the angle |
 | 10 | takes the angles at which another of its values points | those of three | 0x579DBC | which: 1 to 6, or 11 for how far it moved |
 | 11 | moves by its speed | those of three | 0x579FC0 | |
 | 12 | puts place, axis and speed where the effect is | those of three | 0x579A9C | |
-| 13 | does the rule inside it once in so many seconds | all | | the seconds, a rule |
+| 13 | does the rule inside it once in so many seconds of the particle's age | all | 0x6BC2D0, 0x6BC168, 0x6BC000 | the seconds, a rule |
 
-What wasn't read to the end: the flag of 8. A number that no rule works on is kept once for the whole set, not for each particle; so a rule that is made also makes room.
+**The clocks** (0x5773E8) give a share from 0 to 1:
+
+| clock | what it gives | in |
+|---|---|---|
+| 0 | the particle's own share, the same for all its life: made of when it was born, its number, and noise | 0x578A68 |
+| 1 | how much of its life is over | 0x578AD8 |
+| 2 | how much of so many seconds is over, again and again; from its birth, or each particle from elsewhere, by the same noise | 0x5789D0 |
+
+**The noise is the set's address in memory**, a millionth of it. So two effects of a kind don't move in step, and no random number is drawn for it. Ours has no such address: each set gets the
+next place in a row of its own (`next_place`, [fixes.md](fixes.md)), so the same play gives the same picture.
+
+What moves by 9 and 11 also notes how far it moved (+0x10C). Neither these two nor 8 ask how long the step is: they go by steps. 13 asks whether its time came round in the last thirtieth of a second, whatever the
+step. The period of 1/30 in every file is what makes that right. A number that no rule works on is kept once for the whole set, not for each particle; so a rule that is made also makes room.
 
 ### Birth and death
 
@@ -92,5 +104,4 @@ no vertices until its first step in view. Its joint is the effect's own place, o
 starts, each rule included. Not compared: what turns the corners (chosen by 0x5579C4, not ported) and the textures that a file holds.
 
 `particle_steps` (200 made-up files) and `particle_steps_real` (every file, 60 steps each) let effects go on, seen and not seen, from the same random numbers, and compare after each step every number that is kept of
-every particle, the order they are in and the next random number. Rules of the ways that aren't ported are taken out of the files first: they draw random numbers, too, so until all are in, an
-effect can't draw as many as the original's.
+every particle, the order they are in and the next random number. For the noise ours is told where the original's sets lie.

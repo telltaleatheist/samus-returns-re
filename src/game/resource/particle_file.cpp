@@ -58,14 +58,14 @@ ParticleRule read_rule(FileReader& file, uint32_t at, int depth = 0) {
         if (numbers_of(rule.inner->value) != each) file.spoil();   // the original goes by the outer one
     };
     const auto keys = [&] {
-        rule.between = file.word(data);
+        rule.clock = RuleClock(file.word(data));
         rule.length = file.get<float>(data + 4);
-        if (rule.between == 2) {
-            const uint32_t bend = file.word(data + 8);
-            if (bend == 0) file.spoil();
-            rule.bend = file.get<float>(bend);
-            rule.bend_flag = file.get<uint8_t>(bend + 4);
-        } else if (rule.between > 2) {
+        if (rule.clock == RuleClock::Every) {
+            const uint32_t every = file.word(data + 8);
+            if (every == 0) file.spoil();
+            rule.every = file.get<float>(every);
+            rule.apart = file.get<uint8_t>(every + 4);
+        } else if (rule.clock > RuleClock::Every) {
             file.spoil();
         }
     };

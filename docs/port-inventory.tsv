@@ -2929,7 +2929,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00190C30	96	4			graphics-engine	likely	related code 0.94, strength 2.1: callers			
 00190C90	440	4			graphics-engine	weak	related code 0.80, strength 1.7: neighbors, callers	src/game/math/matrix.cpp	look_at_00190C90 camera_works_out_00586974	
 00190E48	180	4			unknown	none	no evidence	src/game/math/matrix.cpp	movements movements_real samus_walks samus_walks_in_first_level	
-00190EFC	288	4			unknown	none	no evidence	src/game/graphics/camera.cpp	camera_works_out_00586974	
+00190EFC	288	4			unknown	none	no evidence	src/game/math/directions.cpp turn_about	camera_works_out_00586974 particle_steps particle_steps_real	
 0019101C	96	4			unknown	none	no evidence			
 0019107C	60	8			unknown	none	no evidence	src/game/graphics/screen_picture.cpp	make_picture_00172544	
 001910B8	60	8			unknown	none	no evidence	src/game/graphics/screen_picture.cpp	make_picture_00172544	
@@ -4427,7 +4427,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001EF4E0	60	40			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lmem.c		
 001EF51C	32				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lobject.c	lua_scripts lua_suite	
 001EF53C	8				lua	weak	related code 1.00, strength 1.5: neighbors	src/game/world/movement.cpp CMovementComponent::looking_angles	samus_walks samus_walks_in_first_level	001EF544
-001EF544	88	4			unknown	none	no evidence	src/game/graphics/camera.cpp	camera_steps_0057E82C projectiles	
+001EF544	88	4			unknown	none	no evidence	src/game/math/directions.cpp angles_to	camera_steps_0057E82C projectiles particle_steps particle_steps_real	
 001EF59C	1388	36			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lundump.c	lua_scripts lua_shipped lua_suite	
 001EFB08	292				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldo.c	lua_scripts lua_suite	
 001EFC2C	1640	40			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ldo.c	lua_scripts lua_suite	
@@ -17387,48 +17387,48 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0057878C	220	8			unknown	none	no evidence	src/game/graphics/particle_rules.cpp put_random	particle_steps particle_steps_real	
 00578868	292	8			unknown	none	no evidence	src/game/graphics/particle_rules.cpp put_random	particle_steps particle_steps_real	
 0057898C	68	4			unknown	none	no evidence	src/game/graphics/particle_rules.cpp put_random	particle_steps particle_steps_real	
-005789D0	152	8			unknown	none	no evidence			
-00578A68	100	16			unknown	none	no evidence			
-00578ACC	12				unknown	none	no evidence			00578AD8
+005789D0	152	8			unknown	none	no evidence	src/game/graphics/particle_rules.cpp share_by_clock	particle_steps particle_steps_real	
+00578A68	100	16			unknown	none	no evidence	src/game/graphics/particle_rules.cpp share_by_clock	particle_steps particle_steps_real	
+00578ACC	12				unknown	none	no evidence	src/game/graphics/particle_rules.cpp share_by_clock	particle_steps particle_steps_real	00578AD8
 00578AD8	64				unknown	none	no evidence	src/game/graphics/particle_system.cpp past_life	particle_steps particle_steps_real	
-00578B18	88				unknown	none	no evidence			
-00578B70	120				unknown	none	no evidence			
+00578B18	88				unknown	none	no evidence	src/game/graphics/particle_rules.cpp apply_to	particle_steps particle_steps_real	
+00578B70	120				unknown	none	no evidence	src/game/graphics/particle_rules.cpp apply	particle_steps particle_steps_real	
 00578BE8	80	4			unknown	none	no evidence	src/game/resource/particle_file.cpp read_rule	particle_files particle_files_real	
 00578C38	28	4			unknown	none	no evidence			
-00578C54	120				unknown	none	no evidence			
-00578CCC	652	12			unknown	none	no evidence			
+00578C54	120				unknown	none	no evidence	src/game/graphics/particle_rules.cpp put_curve	particle_steps particle_steps_real	
+00578CCC	652	12			unknown	none	no evidence	src/game/graphics/particle_rules.cpp apply	particle_steps particle_steps_real	
 00578F58	300	16			unknown	none	no evidence	src/game/resource/particle_file.cpp read_rule	particle_files particle_files_real	
 00579084	80	8			unknown	none	no evidence			
-005790D4	148				unknown	none	no evidence			
-00579168	904	12			unknown	none	no evidence			
+005790D4	148				unknown	none	no evidence	src/game/graphics/particle_rules.cpp put_curve	particle_steps particle_steps_real	
+00579168	904	12			unknown	none	no evidence	src/game/graphics/particle_rules.cpp apply	particle_steps particle_steps_real	
 005794F0	308	8			unknown	none	no evidence	src/game/resource/particle_file.cpp read_rule	particle_files particle_files_real	
 00579624	80	8			unknown	none	no evidence			
-00579674	80				unknown	none	no evidence			
-005796C4	372	12			unknown	none	no evidence			
+00579674	80				unknown	none	no evidence	src/game/graphics/particle_rules.cpp put_curve	particle_steps particle_steps_real	
+005796C4	372	12			unknown	none	no evidence	src/game/graphics/particle_rules.cpp apply	particle_steps particle_steps_real	
 00579838	188	12			unknown	none	no evidence	src/game/resource/particle_file.cpp read_rule	particle_files particle_files_real	
 005798F4	80	8			unknown	none	no evidence			
-00579944	148				unknown	none	no evidence			
-005799D8	196				unknown	none	no evidence			
+00579944	148				unknown	none	no evidence	src/game/graphics/particle_rules.cpp apply_to	particle_steps particle_steps_real	
+005799D8	196				unknown	none	no evidence	src/game/graphics/particle_rules.cpp apply	particle_steps particle_steps_real	
 00579A9C	220	8			unknown	none	no evidence	src/game/resource/particle_file.cpp read_rule	particle_files particle_files_real	
 00579B78	36	4			unknown	none	no evidence			
-00579B9C	172	16			unknown	none	no evidence			
-00579C48	372	16			unknown	none	no evidence			
+00579B9C	172	16			unknown	none	no evidence	src/game/graphics/particle_rules.cpp apply_to	particle_steps particle_steps_real	
+00579C48	372	16			unknown	none	no evidence	src/game/graphics/particle_rules.cpp apply	particle_steps particle_steps_real	
 00579DBC	32	4			unknown	none	no evidence	src/game/resource/particle_file.cpp read_rule	particle_files particle_files_real	
 00579DDC	28	4			unknown	none	no evidence			
 00579DF8	120				unknown	none	no evidence	src/game/graphics/particle_rules.cpp apply_to	particle_steps particle_steps_real	
 00579E70	336				unknown	none	no evidence	src/game/graphics/particle_rules.cpp apply	particle_steps particle_steps_real	
 00579FC0	48	4			unknown	none	no evidence	src/game/resource/particle_file.cpp read_rule	particle_files particle_files_real	
 00579FF0	32	4			unknown	none	no evidence			
-0057A010	212	12			unknown	none	no evidence			
-0057A0E4	268	12			unknown	none	no evidence			
+0057A010	212	12			unknown	none	no evidence	src/game/graphics/particle_rules.cpp apply_to	particle_steps particle_steps_real	
+0057A0E4	268	12			unknown	none	no evidence	src/game/graphics/particle_rules.cpp apply	particle_steps particle_steps_real	
 0057A1F0	72	4			unknown	none	no evidence	src/game/resource/particle_file.cpp read_rule	particle_files particle_files_real	
 0057A238	32	4			unknown	none	no evidence			
 0057A258	4				unknown	none	no evidence			
-0057A25C	140				unknown	none	no evidence			
-0057A2E8	172				unknown	none	no evidence			
+0057A25C	140				unknown	none	no evidence	src/game/graphics/particle_rules.cpp put_picture	particle_steps particle_steps_real	
+0057A2E8	172				unknown	none	no evidence	src/game/graphics/particle_rules.cpp apply	particle_steps particle_steps_real	
 0057A394	200	16			unknown	none	no evidence	src/game/resource/particle_file.cpp read_rule	particle_files particle_files_real	
 0057A45C	80	8			unknown	none	no evidence			
-0057A4AC	20	4			unknown	none	no evidence			
+0057A4AC	20	4			unknown	none	no evidence	src/game/graphics/particle_rules.cpp share_by_clock	particle_steps particle_steps_real	
 0057A4C0	4				unknown	none	no evidence			
 0057A4C4	4				unknown	none	no evidence			
 0057A4C8	56				unknown	none	no evidence			
@@ -22910,14 +22910,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006BBEE4	88				unknown	none	no evidence	src/game/graphics/particle_rules.cpp apply_to	particle_steps particle_steps_real	
 006BBF3C	116				unknown	none	no evidence	src/game/graphics/particle_rules.cpp apply	particle_steps particle_steps_real	
 006BBFB0	80	8			unknown	none	no evidence			
-006BC000	128	4			unknown	none	no evidence			
-006BC080	152	4			unknown	none	no evidence			
+006BC000	128	4			unknown	none	no evidence	src/game/graphics/particle_rules.cpp apply_to	particle_steps particle_steps_real	
+006BC080	152	4			unknown	none	no evidence	src/game/graphics/particle_rules.cpp apply	particle_steps particle_steps_real	
 006BC118	80	8			unknown	none	no evidence			
-006BC168	128	4			unknown	none	no evidence			
-006BC1E8	152	4			unknown	none	no evidence			
+006BC168	128	4			unknown	none	no evidence	src/game/graphics/particle_rules.cpp apply_to	particle_steps particle_steps_real	
+006BC1E8	152	4			unknown	none	no evidence	src/game/graphics/particle_rules.cpp apply	particle_steps particle_steps_real	
 006BC280	80	8			unknown	none	no evidence			
-006BC2D0	128	4			unknown	none	no evidence			
-006BC350	152	4			unknown	none	no evidence			
+006BC2D0	128	4			unknown	none	no evidence	src/game/graphics/particle_rules.cpp apply_to	particle_steps particle_steps_real	
+006BC350	152	4			unknown	none	no evidence	src/game/graphics/particle_rules.cpp apply	particle_steps particle_steps_real	
 006BC3E8	80	8			unknown	none	no evidence			
 006BC438	104				unknown	none	no evidence	src/game/graphics/particle_rules.cpp apply_to	particle_steps particle_steps_real	
 006BC4A0	124				unknown	none	no evidence	src/game/graphics/particle_rules.cpp apply	particle_steps particle_steps_real	

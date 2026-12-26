@@ -177,6 +177,7 @@ add_library(msr_game STATIC
   src/game/input/touch_device.cpp
   src/game/lua/lua_state.cpp
   src/game/lua/script_garbage.cpp
+  src/game/math/directions.cpp
   src/game/math/interpolate.cpp
   src/game/math/angles.cpp
   src/game/math/matrix.cpp

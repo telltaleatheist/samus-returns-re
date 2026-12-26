@@ -65,8 +65,10 @@ struct ParticleSet {
     Vector2 m_pivot;                                          // +0x280
     uint32_t m_most;                                          // +0x288
     uint32_t m_alive = 0;                                     // +0x28C
+    uint32_t m_stands_for;                                    // no field: where the set would lie in the original's memory, of which it makes noise
     std::vector<uint32_t> m_order;                            // +0x290, the first m_alive of them are alive
     Matrix m_place;                                           // +0x294, the system's, or none for one in the world
+    const Matrix* m_system;                                   // no field: where the effect is. The rules that ask for it have the effect itself
     Matrix m_back = {{{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}}};   // +0x2D4, from there
     // +0x314 not kept, 4 bytes: what turns its corners, chosen by which numbers each has (0x005579C4)
     bool m_has_kind;                                          // +0x318

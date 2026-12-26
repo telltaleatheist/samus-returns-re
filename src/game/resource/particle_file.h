@@ -31,6 +31,12 @@ enum class RuleWay : uint32_t {
     Every = 13,          // the rule inside it, once in so many seconds
 };
 
+enum class RuleClock : uint32_t {
+    Own = 0,             // it stands still: a share of the particle's own, the same for all its life
+    Life = 1,            // how much of its life is over
+    Every = 2,           // round and round
+};
+
 struct ParticleRule {                    // as long as its way asks
     struct Key {                         // 0x10 bytes
         float at, in, out, value;
@@ -44,14 +50,14 @@ struct ParticleRule {                    // as long as its way asks
     RuleWay way;                         // +0x04
     // +0x08. Constant: a value. Random: two. Straight: when it is there, when it goes on, three values. Turning: four numbers. Outward, Every: one.
     std::vector<float> numbers;
-    uint8_t flag = 0;                    // after those. Random: all components get one random number. Outward: not known
+    uint8_t flag = 0;                    // after those. Random: all components get one random number. Outward: y counts for nothing
     uint32_t other = 0;                  // +0x08 of Facing: a ParticleValue
     std::unique_ptr<ParticleRule> inner; // +0x08 of Plus and Times, +0x0C of Every
     // Curve and Pictures.
-    uint32_t between = 0;                // +0x08, how to come from key to key, 0 to 2
-    float bend = 0;                      // of the third way: at the place in +0x10
-    uint8_t bend_flag = 0;               // after that
-    float length = 0;                    // +0x0C
+    RuleClock clock = RuleClock::Own;    // +0x08
+    float every = 0;                     // of the last clock, in seconds: at the place in +0x10
+    uint8_t apart = 0;                   // after that: each particle begins elsewhere
+    float length = 0;                    // +0x0C, of the curves, or how many pictures
     std::vector<Curve> curves;           // +0x14, a list, one of each number
     uint32_t columns = 0, rows = 0;      // +0x14, +0x18: Pictures
     std::vector<uint32_t> pictures;      // +0x1C

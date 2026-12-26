@@ -52,11 +52,19 @@ void keep_what_it_needs(ParticleSet& set, const resource::ParticleRule& rule) {
         }
 }
 
+// FIX (A): the original makes noise of a set's address (0x005789EC, 0x00578A68), which differs with all that was made before. Ours counts: each set has a place
+// after that of the one made before it, in the memory of the original's heaps, and after the last comes the first.
+uint32_t next_place() {
+    constexpr uint32_t kHeaps = 0x30000000, kPlaces = 0x037C0000 / ParticleSet::k3dsSize;
+    static uint32_t made = 0;
+    return kHeaps + made++ % kPlaces * ParticleSet::k3dsSize;
+}
+
 }  // namespace
 
 ParticleSet::ParticleSet(const resource::ParticleSet& from, const Matrix& system)
-    : m_birth_rules(&from.birth), m_step_rules(&from.steps), m_kind(from.kind), m_pivot(from.pivot), m_most(std::min(from.most, kMostParticles)), m_order(m_most),
-      m_place(from.in_world ? kNoTurn : system), m_has_kind(from.kind != 0), m_is_kind_2(from.kind == 2), m_in_world(from.in_world) {
+    : m_birth_rules(&from.birth), m_step_rules(&from.steps), m_kind(from.kind), m_pivot(from.pivot), m_most(std::min(from.most, kMostParticles)),
+      m_stands_for(next_place()), m_order(m_most), m_place(from.in_world ? kNoTurn : system), m_system(&system), m_has_kind(from.kind != 0), m_is_kind_2(from.kind == 2), m_in_world(from.in_world) {
     m_life.m_all = from.life;
     m_places.m_all = from.place;
     m_axis.m_all = from.axis;

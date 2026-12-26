@@ -36,9 +36,9 @@ void say_words(const void* from, size_t count) {
 }
 template <class T> void say_it(const T& one) { say_words(&one, sizeof one / 4); }
 
-void say_between(const resource::ParticleRule& rule) {
-    say(" %u", rule.between);
-    if (rule.between == 2) say_it(rule.bend), say(" %d", rule.bend_flag);
+void say_clock(const resource::ParticleRule& rule) {
+    say(" %u", uint32_t(rule.clock));
+    if (rule.clock == resource::RuleClock::Every) say_it(rule.every), say(" %d", rule.apart);
 }
 
 void say_rule(const resource::ParticleRule& rule) {
@@ -54,7 +54,7 @@ void say_rule(const resource::ParticleRule& rule) {
     if (rule.way == RuleWay::Random || rule.way == RuleWay::Outward) say(" %d", rule.flag);
     if (rule.way == RuleWay::Facing) say(" %u", rule.other);
     if (rule.way == RuleWay::Curve) {
-        say_between(rule);
+        say_clock(rule);
         say_it(rule.length);
         for (uint32_t i = 0; i < numbers_of(rule.value); ++i) {   // the original passes over any more
             const auto& [without, keys] = rule.curves[i];
@@ -66,7 +66,7 @@ void say_rule(const resource::ParticleRule& rule) {
         }
     }
     if (rule.way == RuleWay::Pictures) {
-        say_between(rule);
+        say_clock(rule);
         say(" %zu %x", rule.pictures.size(), rule.columns);
         say_it(float(rule.columns - 1) * 0.5f);
         say_it(float(rule.rows - 1) * 0.5f);
