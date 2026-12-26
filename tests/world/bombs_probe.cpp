@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "crt/arm_float.h"
+#include "effects_noted.h"
 #include "game/base/memory_stream.h"
 #include "game/collision/collider.h"
 #include "game/combat/guns.h"
@@ -109,6 +110,7 @@ uint32_t bits(float x) { return std::bit_cast<uint32_t>(x); }
 void say(const char* what, const Vector3& v) { say(what, {bits(v.x), bits(v.y), bits(v.z)}); }
 
 void show(Lying& all) {
+    say_effects();
     const CBombMovement& m = *all.moves;
     say("speed", m.speed), say("added", m.added), say("air", {m.in_air, bits(m.seconds_in_air), bits(m.seconds_on_ground)});
     say("numbers", {bits(m.m_farthest), bits(m.m_grows_for), bits(m.m_stays_for), bits(m.m_waits_for)});
@@ -168,6 +170,8 @@ int main() {
             CBombMovement& m = *all->moves;
             m.m_farthest = number(0), m.m_grows_for = number(1), m.m_stays_for = number(2), m.m_waits_for = number(3);
             if (CPowerBombMovement* const its = power(m)) its->m_farthest_reach = number(4), its->m_reach_speed = number(5);
+        } else if (what == "effect") {
+            all->moves->m_effect = StringId(given[0] ? "boom" : ""), all->entity.drift_factor = number(1);
         } else if (what == "speed") {
             all->moves->speed = place(0), all->moves->m_turns = number(3);
         } else if (what == "held") {

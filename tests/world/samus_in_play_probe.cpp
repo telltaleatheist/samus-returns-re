@@ -43,6 +43,7 @@
 #include "game/graphics/held_model.h"
 #include "game/graphics/light_in_pass.h"
 #include "game/graphics/model_object.h"
+#include "game/graphics/world_entries.h"
 #include "game/lua/lua_api.h"
 #include "game/lua/script_garbage.h"
 #include "game/reflection/class.h"
@@ -237,7 +238,14 @@ void shoots(uint32_t frame, CEntity& samus) {
             if (one.settings.program && std::string(one.settings.program) == "mp_billboardmtl00_ctr") drawn.push_back(one.draw.count * 10 + one.settings.blend.color_target);
         std::string all;
         for (const uint32_t each : drawn) all += " " + std::to_string(each);
-        if (frame == fired + 1) check(all == " 127 121 61", "it is seen: its two pictures over what is behind them, then their light, then the glow's");
+        if (frame == fired + 1) {
+            // Both are as far away, and the original's sort leaves such in an order that depends on how many things there are.
+            std::vector<uint32_t> keys;
+            for (uint32_t i = 0; i < g_world_entries.m_order_count; ++i)
+                if (g_world_entries.m_order[i]->m_kind == 8) keys.push_back(g_world_entries.m_order[i]->m_key);
+            const bool as_far = keys.size() == 2 && keys[0] == keys[1];
+            check(as_far && (all == " 127 121 61" || all == " 61 127 121"), "it is seen: its two pictures over what is behind them, then their light; and the glow's before or after, being as far away");
+        }
         save(frame);
     }
     if (std::any_of(g_shots.m_shots.begin() + 1, g_shots.m_shots.end(), [](const Shot& each) { return each.m_flies; })) check(false, "one shot at a time");

@@ -8,6 +8,7 @@
 #include "game/graphics/scene.h"
 #include "game/graphics/scene_layers.h"
 #include "game/graphics/shader_list.h"
+#include "game/graphics/surroundings.h"
 #include "game/resource/resource_manager.h"
 
 namespace msr::game {
@@ -105,6 +106,20 @@ HeldEffect* SharedEffects::fire(const StringId& name, const Vector3& place, cons
     object.m_least_speed = speed;
     m_fired.push_back(fired);
     return fired;
+}
+
+// One color for all materials of the effect: what one was given the next one is given its own over.
+void tint(HeldEffect* held, const float (&color)[4]) {
+    ParticleSystem* const effect = held ? held->m_object.m_item->effect() : nullptr;
+    if (!effect) return;                             // FIX (A): without an effect the original reads through null
+    for (uint32_t i = 0; i < effect->m_materials.size(); ++i) {
+        const float (&much)[4] = *reinterpret_cast<const float (*)[4]>(effect->m_materials[i].m_mix[2]);
+        const float (&now)[4] = *reinterpret_cast<const float (*)[4]>(effect->m_materials[i].m_mix[0]);
+        if (!(much[3] > 0)) continue;
+        float mixed[4];
+        mix(now, color, much[3], mixed);
+        effect->set_mix_color(i, 0, mixed);
+    }
 }
 
 void SharedEffects::give_back(HeldEffect* effect) {

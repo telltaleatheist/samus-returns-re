@@ -98,7 +98,7 @@ Both rules outlast a level: nothing sets them back.
 - **The ball's weight.** The ball asks for `Blocks::stand_on` in 0x337A2C, which comes with the ball.
 - **What Samus breaks by touching it.** Her life part says for each kind whether she does (its +0x9C): then the block breaks (0x34CEB4, from 0x2CA028 and 0x2CAD70) and doesn't slow her (0x5B3070, from 0x2C9384).
 - **The player's life:** the original stops the countdown while her life part's +0x51 is 2.
-- **Effects and sounds** of a change (0x180FC4).
+- **Sounds** of a change (0x180FC4), and what the lower screen's map is told of it. The effects are ported: [effects.md](effects.md), "Fired once".
 - **Saves** (0x14C6A8, written by 0x1AB1F8): they keep a bit for each block of super missiles and power bombs, which are there broken when it is clear, and one for each shared cover. Until then every block is there and all covers are on.
 - **The lower screen's map** of blocks (0x1BCE0C).
 - **What the Scan Pulse shows** when a group is turned on (0x1AACA0): it comes with that ability.

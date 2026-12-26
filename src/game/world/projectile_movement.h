@@ -112,9 +112,11 @@ class CProjectileMovement : public CWeaponMovement {
 
     // vtable +0x120, on its way to that place: it ends at what is there. @ 0x0036C374
     virtual void meet(const Vector3& to);
-    // vtable +0xF8. Left out: the rumble, the effects, that the gun hears of it (its +0x78 to +0x80), and what scripts are told ("OnCollision"). @ 0x0036C5AC
+    // vtable +0xF8. Left out: the rumble, that the gun hears of it (its +0x78 to +0x80), and what scripts are told ("OnCollision"). @ 0x0036C5AC
     HitResult strike(CEntity& whom) override;
-    virtual void did_no_harm() {}                                    // vtable +0x128. Left out: its effect. @ 0x0036AC98
+    // vtable +0x124: the effect of a hit, `name` or, if that is empty, its own; none at all without one of its own. Left out: the rumble and shaking after it. @ 0x0036AD98
+    void show_hit(const Vector3& at, const Vector3& angles, const Vector3& scale, const StringId& name);
+    virtual void did_no_harm(const Vector3& at, const Vector3& angles);   // vtable +0x128, the effect of a hit that does nothing. @ 0x0036AC98
     virtual bool hit_entity(const Touch& touch, CEntity& whom);      // vtable +0x11C, it stands where it hit if it ends there. @ 0x0036AF6C
     // vtable +0x114, +0x118. Both end it.
     virtual bool hit_blocks(const Touch& touch);                     // @ 0x0036C320
@@ -126,9 +128,9 @@ class CProjectileMovement : public CWeaponMovement {
 
     float m_farthest = -1.0f;                        // +0x2AC, from the shooter; below 0: any
     float m_seconds = -1.0f;                         // +0x2B0, that it lasts; from 0 down: as long as it likes
-    StringId m_hit_effect{""};                       // +0x2B4; nothing ported plays the three
+    StringId m_hit_effect{""};                       // +0x2B4
     StringId m_no_harm_effect{""};                   // +0x2B8
-    StringId m_shield_effect{""};                    // +0x2BC
+    StringId m_shield_effect{""};                    // +0x2BC; nothing ported plays it
     float m_effect_turn = 0;                         // +0x2C0
     float m_effect_scale = 1.0f;                     // +0x2C4
     float m_falls_by = 0;                            // +0x2C8, "Gravity", in a second
@@ -174,7 +176,7 @@ class CMissileMovement : public CProjectileMovement {
     void step(float delta) override;                                 // @ 0x002F47E4
     void take_step(float delta) override;                            // @ 0x002F41CC
     void meet(const Vector3& to) override;                           // @ 0x002F4738
-    void did_no_harm() override;                                     // it bounces, if it has an action for that. @ 0x002F43F0
+    void did_no_harm(const Vector3& at, const Vector3& angles) override;   // it bounces, if it has an action for that. @ 0x002F43F0
     // The speed, and after it, if the file has them, the slow one and the two times. @ 0x002F4150
     void set_speed_params(MemoryStream& given) override;
 

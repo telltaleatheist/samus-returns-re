@@ -1,4 +1,4 @@
-// The game itself, without a window, in the first level with the player, and an effect of the level's own files, which this fires. Then those that the game fires: a hard hit's, and a hundred bombs'. It is looked at in what the
+// The game itself, without a window, in the first level with the player, and an effect of the level's own files, which this fires. Then those that the game fires: a hard hit's, those of a missile and of the block that it breaks and that comes back, and a hundred bombs'. It is looked at in what the
 // renderer is told: that it comes after all that is solid, among see-through things and a shot's pictures by the numbers in its file, and only then by how far away it is, that it is drawn too where rock hides it, and isn't where the
 // camera doesn't look. With MSR_PICTURES, a folder, pictures are saved there, and compared where rock hides it, which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder
 // made for this.
@@ -31,6 +31,7 @@
 #include "game/reflection/class.h"
 #include "game/script/script_host.h"
 #include "game/tunables/balance_file.h"
+#include "game/world/blocks.h"
 #include "game/world/bomb_movement.h"
 #include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
@@ -46,7 +47,7 @@ using namespace msr::game;
 
 namespace {
 
-constexpr uint32_t kAsk = 60, kPut = 200, kStarts = kPut + 60, kLooks = kStarts + 20, kFires = kLooks + 21, kHidden = kFires + 40, kBack = kHidden + 60, kEnds = kBack + 40, kHit = kEnds + 30, kBall = kHit + 100, kBombs = kBall + 60, kLast = kBombs + 2500;
+constexpr uint32_t kAsk = 60, kPut = 200, kStarts = kPut + 60, kLooks = kStarts + 20, kFires = kLooks + 21, kHidden = kFires + 40, kBack = kHidden + 60, kEnds = kBack + 40, kHit = kEnds + 30, kMissile = kHit + 100, kBall = kMissile + 1000, kBombs = kBall + 60, kLast = kBombs + 2500;
 constexpr int kAcross = gfx::SettingsRenderer::kAcross, kLength = gfx::SettingsRenderer::kTopLength;
 const char* const pictures = std::getenv("MSR_PICTURES");
 int right = 0, wrong = 0;
@@ -173,6 +174,64 @@ HeldEffect* flying(const char* name) {
     return nullptr;
 }
 
+Block* block_at(const Vector2& at) {
+    for (const auto& group : g_level_blocks->m_groups)
+        for (Block& each : group->m_blocks)
+            if (each.m_at.x == at.x && each.m_at.y == at.y) return &each;
+    return nullptr;
+}
+
+// She fires a missile at a wall, turns around, and fires one at a block that only missiles break, and which stays away. Then she shoots a block that comes back.
+void breaks_blocks(uint32_t since, CEntity& samus) {
+    static constexpr const char *kExplosion = "maps/blocks/breakable_block_undefined/fx/explosion.bcptl", *kRespawn = "maps/blocks/breakable_block_undefined/fx/respawn.bcptl";
+    constexpr uint32_t kReadies = 60, kWall = kReadies + 10, kTurns = kWall + 60, kFires = kTurns + 30, kGoes = kFires + 80, kShoots = kGoes + 60, kEnds = kBall - kMissile - 100;
+    static Vector3 was_at;
+    static HeldEffect *hit = nullptr, *breaks = nullptr;
+    static uint32_t met = 0, broke = 0, shot = 0, back = 0;
+    std::vector<HeldEffect*>& fired = shared_effects().m_fired;
+    Block *const first = block_at({700, 2400}), *const second = block_at({-1800, 2000});
+    auto* const input = dynamic_cast<CInputComponent*>(samus.way(Way::kInput));
+    if (since == 0) was_at = samus.place.place(), samus.put_at({-250, 2400, was_at.z}), check(first && first->m_kind == BlockKind::kMissile && second && second->m_kind == BlockKind::kPowerBeam, "there is a block for missiles, and one for shots");
+    if (!first || !second || !input) return;
+    const auto place = [](HeldEffect& its) { return its.m_object.m_place.place(); };
+    const auto is_drawn = [](HeldEffect* its, const char* name) {
+        check(its && place_of(*its).its > 0, std::string(name) + " is drawn");
+        if (pictures && its) check(points_of(*its, name).first > 100, "and in the picture");
+    };
+    const auto is_colored = [&](const Block& block) {
+        const float (&color)[4] = breaks->m_object.m_item->effect()->m_mix[0];
+        std::printf("at step %u, its color %.2f %.2f %.2f\n", since, double(color[0]), double(color[1]), double(color[2]));
+        check(place(*breaks).x == block.m_at.x + 50 && place(*breaks).y == block.m_at.y + 50, "in the middle of the block");
+    };
+    if (since >= kReadies && since < kFires + 10) input->m_listener.take({kInputR, since == kReadies ? InputEvent::kPressed : InputEvent::kHeld, 0.0f, 1.0f});
+    for (const uint32_t fires : {kWall, kFires, kShoots})
+        if (since >= fires && since < fires + 3) input->m_listener.take({kInputY, static_cast<InputEvent>(since - fires + 1), 0.0f, 1.0f});
+    if (since >= kTurns && since < kTurns + 5) input->m_listener.take({kInputStickX, InputEvent::kHeld, 0.0f, 1.0f});
+    if (since < kTurns && !met && !fired.empty()) met = since, hit = fired[0], std::printf("a missile meets the wall at %.0f %.0f\n", double(place(*hit).x), double(place(*hit).y));
+    if (met && since == met + 4) check(fired.size() == 1 && fired[0] == hit && hit->m_object.m_bounds.m_radius == 200, "a missile that meets a wall fires its effect"), is_drawn(hit, "missile_wall");
+    if (since == kTurns) check(met && fired.empty() && first->m_state != BlockState::kBroken, "it is over, and the block is whole"), samus.put_at({500, 2400, was_at.z});
+    if (since > kTurns && !broke && first->m_state == BlockState::kBroken) {
+        broke = since, breaks = flying(kExplosion);
+        for (HeldEffect* const each : fired) if (each != breaks) hit = each;
+        check(fired.size() == 2 && hit && breaks && std::abs(place(*hit).x - 700) < 5, "a missile that hits the block fires its effect there, and the block that breaks another");
+        if (breaks) is_colored(*first), check(breaks->m_object.m_item->effect()->m_mix[0][1] < 0.2f, "in the red of the blocks for missiles");
+    }
+    if (broke && since == broke + 4) is_drawn(hit, "missile_block"), is_drawn(breaks, "block_breaks");
+    if (since == kGoes) check(broke && fired.empty(), "both are over"), samus.put_at({-2000, 2000, was_at.z});
+    if (since > kGoes && !shot && second->m_state == BlockState::kBroken) {
+        shot = since, breaks = flying(kExplosion);
+        check(breaks && fired.size() == 1, "a block that a shot breaks fires its effect too");
+        if (breaks) is_colored(*second), check(breaks->m_object.m_item->effect()->m_mix[0][1] > 0.4f, "in the gray of the blocks for the power beam");
+    }
+    if (shot && !back && second->m_state == BlockState::kStanding) {
+        back = since, breaks = flying(kRespawn);
+        check(breaks && fired.size() == 1, "it comes back with an effect");
+        if (breaks) is_colored(*second);
+    }
+    if (back && since == back + 6) is_drawn(breaks, "block_back");
+    if (since == kEnds) check(back && fired.empty(), "that is over too"), samus.put_at(was_at);
+}
+
 // What the game itself fires.
 void in_play(uint32_t frame, CEntity& samus) {
     static constexpr const char *kHardHit = "system/fx/hits/hardimpact.bcptl", *kExplosion = "actors/weapons/bomb/fx/explosion.bcptl";
@@ -201,7 +260,8 @@ void in_play(uint32_t frame, CEntity& samus) {
         check(held->m_object.m_seen && alive(*held->m_object.m_item->effect()) > 0 && its.its > 0, "it is seen, and drawn");
         if (pictures) check(points_of(*held, "hard_hit").first > 100, "the picture has it");
     }
-    if (frame > kHit && frame < kBall && held && !flying(kHardHit)) held = nullptr, over = frame - kHit, things(&count), check(count == before, "over, it leaves nothing in the pass");
+    if (frame > kHit && frame < kMissile && held && !flying(kHardHit)) held = nullptr, over = frame - kHit, things(&count), check(count == before, "over, it leaves nothing in the pass");
+    if (frame >= kMissile && frame < kBall) breaks_blocks(frame - kMissile, samus);
     if (frame == kBall) {
         std::printf("a hard hit's effect was over after %u steps\n", over);
         check(over > 5, "it was over by itself");
@@ -365,7 +425,7 @@ int main() {
         run_game(kLast + 1, input, *files, nullptr, &looks);
     }
     std::filesystem::remove_all(folder);
-    const int wanted = pictures ? 30 : 26;
+    const int wanted = pictures ? 51 : 43;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != wanted || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
     return right == wanted && !wrong ? 0 : 1;

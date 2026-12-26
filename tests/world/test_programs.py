@@ -133,7 +133,8 @@ PICTURES = dict(target="shots_probe", script="tests/world/shot_pictures.py", nee
 program("shot_pictures", **PICTURES, arguments=["shots"])
 program("shot_picture_corners", **PICTURES, arguments=["corners"])
 program("guns", target="guns_probe", script="tests/world/guns.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
-program("bombs", target="bombs_probe", script="tests/world/bombs.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
+program("bombs", target="bombs_probe", script="tests/world/bombs.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/effects_noted.py"])
+program("fired_effects", target="fired_effects_probe", script="tests/world/fired_effects.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/effects_noted.py"])
 program("projectiles", target="projectiles_probe", script="tests/world/projectiles.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
 
 program("life", target="life_probe", script="tests/world/life.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
@@ -153,13 +154,13 @@ WAYS = dict(target="ways_probe", script="tests/world/nav_ways.py")
 program("ways", **WAYS, needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
 program("ways_real", **WAYS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tools/packs.py"])
 program("enemy_life", target="enemy_life_probe", script="tests/world/enemy_life.py", needs=["MSR_CODE_BIN"],
-        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
+        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/effects_noted.py"])
 program("melee", target="melee_probe", script="tests/world/melee.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("melee_hits", target="melee_hits_probe", script="tests/world/melee_hits.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("player_life", target="player_life_probe", script="tests/world/player_life.py", needs=["MSR_CODE_BIN"],
-        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
+        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/effects_noted.py"])
 program("triggers", target="triggers_probe", script="tests/world/triggers.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 DOORS = dict(target="doors_probe", script="tests/world/doors.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])

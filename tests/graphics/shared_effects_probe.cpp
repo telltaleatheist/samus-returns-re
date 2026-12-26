@@ -126,6 +126,9 @@ int main() {
                     case 5:
                         if (!effects.m_fired.empty()) effects.m_fired[what[2] % effects.m_fired.size()]->m_object.m_left = number(3);
                         break;
+                    case 6:
+                        if (!effects.m_fired.empty()) tint(effects.m_fired[what[2] % effects.m_fired.size()], {number(3), number(4), number(5), number(6)});
+                        break;
                     default: effects.end_all();
                 }
                 for (HeldEffect* const each : all_of(effects)) {

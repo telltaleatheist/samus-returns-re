@@ -9,7 +9,7 @@ And her death (0x383D14) and coming alive (0x384094): the action for it, what he
 Stood in for: the action's tags (0x1ED38C), the inventory's own work (0x1A9FE0, 0x1C895C, 0x368CD8), her movement's stop and its changes of ground, whether it
 keeps her angles, the turning itself (0x1D7200), what the gun gives up (0x2AB1A0), the start of an action (0x1E1FF8), the materials that get the colors (0x404920), what comes of no
 life (0x382A18), a script's call (0x18406C), whether the mode INGAME is there (0x1A5608) and what her movement does when she dies or lives again. Left out, as in ours: her abilities (0x3099DC, 0x5A99A4, 0x270C60, 0x2711DC), the ball (0x19E888; and 0x1BECA4, which ours has and nothing here checks),
-the camera's shaking (0x26EFC0), the effect of a hard hit (0x1A058C), sounds (0x593378), whoever else is told,
+the camera's shaking (0x26EFC0), sounds (0x593378), whoever else is told,
 and of her death the gun's charge (0x2A7CE4), what is shown of it (0x24F68C) and a boss's lists (0x3A3984). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os
@@ -20,6 +20,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import effects_noted  # noqa: E402
 import life as base  # noqa: E402
 from life import bits, byte, guest, out, room, uc, word  # noqa: E402
 
@@ -57,7 +58,7 @@ def starts():
 
 
 colors, scene = {}, {"keeps": 0, "ingame": 0}
-NOTHING = (0x3099DC, 0x5A99A4, 0x270C60, 0x593378, 0x2711DC, 0x19E888, 0x1BECA4, 0x26EFC0, 0x1A058C, 0x2A89AC, 0x125F0C, 0x307608, 0x6B2694, 0x6B29DC, 0x2A7CE4, 0x24F68C, 0x3A3984)
+NOTHING = (0x3099DC, 0x5A99A4, 0x270C60, 0x593378, 0x2711DC, 0x19E888, 0x1BECA4, 0x26EFC0, 0x2A89AC, 0x125F0C, 0x307608, 0x6B2694, 0x6B29DC, 0x2A7CE4, 0x24F68C, 0x3A3984)
 STANDS = {each: lambda: 0 for each in NOTHING} | {
     0x1A9FE0: keeps, 0x18406C: tells, 0x1A5608: lambda: scene["ingame"], ALIVE: lambda: base.say("lives again"), DEAD: lambda: base.say("is dead"),
     0x404920: shown, 0x1D7200: faces, 0x1E1FF8: starts, 0x1EB828: lambda: 1,
@@ -69,6 +70,7 @@ for at, its in STANDS.items():
     guest.CALLED[at] = its
     guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
 base.player = 0
+effects_noted.listen()
 
 
 class Original:
@@ -134,6 +136,8 @@ class Original:
             guest.new_name(part + 0xB4, b"hurt" if how & 16 else b"")
             guest.new_name(part + 0xC4, b"hard" if how & 32 else b"")
             guest.new_name(part + 0xB8, b"dead" if how & 256 else b"")
+            guest.new_name(part + 0xDC, b"burst" if how & 512 else b"")
+            guest.put(entity + 0x11C, bits(0.4 if how & 1024 else 1))
             guest.put(self.other + 0x70, x)
             guest.put(self.other + 0x80, y)
             guest.put(entity + 0xA4, 0, angle, 0)
@@ -201,6 +205,7 @@ class Original:
             answer = f"{self.slot(0x6C, call)} {bytes(uc.mem_read(word(call + 0x1C), 4)).hex()}"
         if draws := out.count("draws"):                          # ours says it at the end
             out[:] = [each for each in out if each != "draws"] + [f"draws {draws}"]
+        out.extend(effects_noted.said())
         if answer is not None:
             out.append(f"answers {answer}")
         w = lambda offset: f"{word(part + offset):x}"            # noqa: E731
@@ -229,7 +234,7 @@ def requests(rng):
            f(99, 45.5, 0, 250), f(99, 199, 299), f(1, 1, 0), f(1, 1, 0), sum(1 << rng.randrange(6) for _ in range(1)) if rng.random() < 0.35 else 0)
     yield ("poke", f(99, 199, 299), a((bits(99), bits(99), bits(150.5), bits(20), bits(8), 0, NAN)), f(0, 0, 0, 0.5), a((0, 0, 0, 1)), f(0, 0, 0, 0.5), a((0, 0, 0, 0, 1)),
            f(0, 0, 0, 1.2, -1), a((0, 0, 0, 0, 0, 1)), a((1, 1, 1, 1, 1, 2, 0)), f(1.5, 1), f(0, 0.25, 0.01))
-    yield ("scene", a((0, 1)) | a((0, 0, 2)) | a((0, 4)) | a((8, 8, 8, 0)) | a((16, 16, 0)) | a((0, 32)) | a((0, 64)) | a((0, 128)) | a((256, 256, 0)), f(100, -100, 0, 0.001), f(50, -50, 0),
+    yield ("scene", a((0, 1)) | a((0, 0, 2)) | a((0, 4)) | a((8, 8, 8, 0)) | a((16, 16, 0)) | a((0, 32)) | a((0, 64)) | a((0, 128)) | a((256, 256, 0)) | a((512, 512, 1536, 0)), f(100, -100, 0, 0.001), f(50, -50, 0),
            a((SIDE, SIDE | 1 << 31, 0, NAN)), f(-300, 20), f(290, 310, 50), f(700, 500), f(1700, 1500), f(1200, 0), f(2000, 333.3), f(3400, 2222.2), f(2400, 0.1))
     if rng.random() < 0.5:
         yield "flash", f(0, 1.5, 1.2, 0.7, 0.01), f(0, 0.3, 0.1), f(0, 0.1, 0.35, 0.5, 1.4), a((0, 1, 2))
@@ -280,7 +285,7 @@ def main():
             found.update([line[0]] + [each.split(" ")[0] for each in wanted if each[:4] not in ("part", "spee", "look", "colo")] + [f"{line[0]} {each[:9]}" for each in wanted if each[:7] == "answers"] + ["plays dead" for each in wanted if each[:10] == "plays dead"])
             if wanted != got:
                 raise SystemExit(f"request {count}: {line}\n  original {wanted}\n  ours     {got}")
-    for each in ("died", "alive", "is", "lives", "tells", "plays dead", "lost", "plays", "draws", "stops", "ground", "air", "hit answers 0", "hit answers 1", "hit answers 7"):
+    for each in ("died", "alive", "is", "lives", "tells", "plays dead", "lost", "plays", "draws", "stops", "ground", "air", "fired", "hit answers 0", "hit answers 1", "hit answers 7"):
         if found[each] < 30:
             raise SystemExit(f"hardly any case of {each}: {found}")
     print(f"{count} requests alike, {found['hit']} hits, {found['trigger']} by triggers, {found['died']} deaths, {found['plays']} actions of being hurt")

@@ -1,5 +1,6 @@
 #include "game/world/enemy_life.h"
 
+#include <cmath>
 #include <string>
 #include <variant>
 
@@ -10,6 +11,8 @@
 #include "game/engine/game_steps.h"
 #include "game/graphics/model_in_pass.h"
 #include "game/graphics/model_object.h"
+#include "game/graphics/shared_effects.h"
+#include "game/math/directions.h"
 #include "game/reflection/declare.h"
 #include "game/tunables/enemy_tunables.h"
 #include "game/world/action_tags.h"
@@ -164,7 +167,11 @@ HitResult CEnemyLifeComponent::hit(Hit& hit) {
     }
     if (hit.m_contact.m_says & Contact::kAt) m_hit_at = hit.m_contact.m_at;
     if (hit.m_contact.m_says & Contact::kToward) m_hit_toward = hit.m_contact.m_toward;
-    if (is_dead() || action_has(*entity, "Invulnerability")) return HitResult::kNothing;
+    if (is_dead()) return HitResult::kNothing;
+    if (const ActionCall::Span* const invulnerable = action_tag(*entity, "Invulnerability")) {
+        if (invulnerable->arguments) show_block(*invulnerable->arguments);
+        return HitResult::kNothing;
+    }
 
     bool reacts = !hit.m_without_reaction && m44 <= 0 && entity->way(Way::kAnimation) && !action_has(*entity, "Ignore Reaction");
     if (hit.m_by && is_behind(hit.m_by->place.place().x) && has_action(*entity, "turn180"))
@@ -187,7 +194,7 @@ HitResult CEnemyLifeComponent::hit(Hit& hit) {
         ai->m_values.get(CAIComponent::section(), damage_so_far(), &so_far);
         ai->m_values.set(CAIComponent::section(), damage_so_far(), canonical(hit.m_damage + so_far));
     }
-    flash();
+    flash(hit);
     if (its && (!(m_since_sound >= 0) || m_since_sound >= m_next_sound)) {
         constexpr float kShare = 0x1.0002p-15f;      // 1 / 32767, at 0x00365590
         m_since_sound = 0;
@@ -256,12 +263,37 @@ void CEnemyLifeComponent::play_death(const Hit& hit) {
     plays(has_action(*entity, sided.c_str()) ? StringId(sided.c_str()) : m_death_action);
 }
 
-// Left out: the spark and the effect of a hit, the ice's own flash (0x2F019C), the effect that some have in place of the flash (0x26694C), and that a boss flashes its own way
-// (its AI's vtable +0x160, 0x002E7228).
-void CEnemyLifeComponent::flash() {
-    static const StringId kEffects("FX");
+// The tag of an enemy that nothing hurts can ask for an effect: where it stands, or that far from there toward its target.
+void CEnemyLifeComponent::show_block(NamedValues& tag) {
+    static const StringId kShows("Launch Block FX"), kToward("Block FX Relative To Player"), kFar("Block FX Relative To Player Radius"), kBlock("system/fx/generic/block.bcptl");
+    bool shows = false, toward = false;
+    if (!tag.get(kShows.hash(), &shows) || !shows) return;
+    float far = 0;                                  // below 0: its own radius
+    tag.get(kToward.hash(), &toward);
+    tag.get_number(kFar, &far);
+    if (far < 0) far = entity->mC0;
+    Vector3 at = entity->place.place();
+    if (const CEntity* const target = toward ? target_of(*entity) : nullptr) {
+        const Vector3 there = target->place.place();
+        const float x = canonical(there.x - at.x), y = canonical(there.y - at.y), z = canonical(there.z - at.z);
+        const float long_ = canonical(std::sqrt(canonical(canonical(canonical(x * x) + canonical(y * y)) + canonical(z * z))));
+        const float one = canonical(1.0f / canonical(long_ + 0.0001f));
+        at = {canonical(at.x + canonical(canonical(x * one) * far)), canonical(at.y + canonical(canonical(y * one) * far)), canonical(at.z + canonical(canonical(z * one) * far))};
+    }
+    shared_effects().fire(kBlock, at, {0, 0, 0}, entity->drift_factor, {1, 1, 1});
+}
+
+// Left out: the spark of a hit, that its effects part can name a blood of its own (its +0x5C), the ice's own flash (0x2F019C), the effect that some have in place of the flash
+// (0x26694C), and that a boss flashes its own way (its AI's vtable +0x160, 0x002E7228).
+void CEnemyLifeComponent::flash(const Hit& hit) {
+    static const StringId kEffects("FX"), kBlood("system/fx/generic/blood.bcptl");
+    if (!entity->part(kEffects)) return;
+    if (hit.m_effect == HitEffect::kBlood) {
+        const Vector3& toward = hit.m_contact.m_toward;
+        shared_effects().fire(kBlood, hit.m_contact.m_at, angles_to({toward.x, -toward.y, toward.z}), entity->drift_factor, {1, 1, 1});
+    }
     const CCharClassEnemyLifeComponent* const its = own();
-    if (!its || !entity->part(kEffects) || its->m_immune_effect) return;
+    if (!its || its->m_immune_effect) return;
     m_flash_left = its->m_flash_for;
     if (m_flash_left > 0) show_flash(true);
 }

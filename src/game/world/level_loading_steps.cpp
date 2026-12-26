@@ -509,8 +509,9 @@ PoolItem* show_block(BlockKind kind, const Matrix& place) {
 
 void hide_block(PoolItem& item) { drop_large_item(*g_frame_drawing->m_scene->m_passes[kPassWorld]->m_layer, item); }
 
-void block_has_changed(const Block& block, BlockState, bool) {
-    if (block.m_state != BlockState::kCovered) leave_out("the effects and sounds of a block that changes (0x00180FC4)");
+void block_has_changed(const Block& block, BlockState from, bool quiet) {
+    show_block_change(block, from, quiet);
+    if (block.m_state != BlockState::kCovered) leave_out("the sounds of a block that changes (0x00180FC4)");
 }
 bool block_may_come_back(const Block& block) {
     const CEntity* const player = game_entities().m_player.get();

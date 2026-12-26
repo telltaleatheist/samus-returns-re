@@ -190,6 +190,7 @@ void turn_scenery_at_once(const StringId& name, bool on);          // 0x001D6224
 PoolItem* show_block(BlockKind kind, const Matrix& place);         // 0x001E96A8, null without its model
 void hide_block(PoolItem& item);                                   // 0x001D61E4
 void block_has_changed(const Block& block, BlockState from, bool quiet);   // 0x00180FC4
+void show_block_change(const Block& block, BlockState from, bool quiet);   // its effects
 bool block_may_come_back(const Block& block);                      // block_has_room, there
 float seconds_of_blocks();                                         // 0x001BD4FC
 

@@ -165,9 +165,27 @@ game's step (0x11483C): one made ahead is switched off and is free again, any ot
 
 It gets a place, angles, a scale, and a speed that it goes by when the scene's changes: what Phase Drift leaves of Samus's own. Sub-areas that change end all that fly (0x14322C).
 
-**Not ported:** what waits for an effect to end, the damage numbers that the same object has, and all callers but three: a hard hit on Samus (0x38493C), a bomb (0x2A48C4), and what is made ahead.
+**Who fires what:**
 
-`shared_effects` makes, fires, ends and drops effects of made-up files, 2,147 things done, with the original's code for all of it from the holder up, and compares who is taken, who flies, the folders, and each effect as `effect_in_pass` does.
+| Who | Which effect | How |
+|---|---|---|
+| Samus, hit hard (0x38493C) | her life part's `m_sHardImpactFX` | where she was hit |
+| A bomb (0x2A48C4), a power bomb (0x347718) | their own | where they lie; a power bomb's is as large as its wave goes far, 1 for 1,000, and goes on whether in view or not |
+| A missile that does harm, or meets a wall or a block (0x36AD98) | `m_sCollisionFX` | 20 in front of where it hit, turned to who was hit or along the wall, by its file's `m_fFXScl` and `m_fFXAngZOffset`, with a sphere of 200 around it |
+| A missile that does none (0x36AC98) | `m_sNoDamageFX` | there too, and it goes on whether in view or not. Neither of the two for a creature that dies of the hit, unless a missile did it |
+| A block (0x180FC4) | `rupture` as it is uncovered, `explosion` as it breaks, `respawn` as it comes back | in its middle, 0.4 as fast; the last two in the color of its kind (table 0x7C46A0) |
+| A thing that is shot to pieces (0x334ED8) | its life part's own | where it stands |
+| A creature that nothing hurts just now (0x3648F8) | `system/fx/generic/block.bcptl` | only if its action's tag "Invulnerability" says so ("Launch Block FX"); where it stands, or toward its target |
+| A creature that is hurt and bleeds (0x363230) | `system/fx/generic/blood.bcptl` | where it was hit |
+
+**Colored** (0x1B1694): each material's first mix color goes toward the color given, as far as the fourth number of its third mix color says. All materials of an effect share the color that is set, and no other effect has it.
+
+**Not ported:** what waits for an effect to end, the damage numbers that the same object has, a beam's hits (0x273E94), the Spider Ball's boost (0x341EC8), a second part of a creature that blocks (the end of 0x3648F8), blood of a creature's own (its effects part's +0x5C), and all that an actor's
+effects part carries (0x26A488, 0x1C5C40, 0x2657FC).
+
+`shared_effects` makes, fires, ends colors and drops effects of made-up files, 2,304 things done, with the original's code for all of it from the holder up, and compares who is taken, who flies, the folders, and each effect as `effect_in_pass` does.
+Who fires is compared by the arguments of 0x1A058C and by what is changed on the effect after it (`tests/world/effects_noted.py`): in `fired_effects` for blocks, missiles and things that break, in `bombs`, `player_life` and `enemy_life` for the rest.
+`effect_in_level` has a hard hit, a missile, a block that breaks and comes back, and bombs in the first level.
 
 **Tests of the corners:** `particle_corners` draws about 1,900 sets, each of the 96 functions 20 times, and compares places and colors to the bit and what lies on the picture within 5e-7 (at most 1.2e-7 was seen). Its numbers are
 made up; it doesn't play a file. `draw_world_0058F59C` has effects among models and small pictures, `draw_particles_0058DB8C` one node.

@@ -2,11 +2,11 @@
 """The Morph Ball's bombs, ours (src/game/world/bomb_movement.h, CBombGun in src/game/combat/guns.h) against the original's: whether one can be laid (0x5E3468, 0x5CC408), laid (0x5959C4, with
 0x5E3438, 0x5E3448, 0x5E3458, 0x5CC3EC) where the ball is (0x2A5488), made (0x2A4A44, 0x2A5A38), begun anew (0x2A5060, 0x2E27F4), and its steps (0x345E24, 0x2A4C24, 0x344458) until it goes off
 (0x2A48C4), its blast has grown and it is gone. Drawn bombs; after each call all that is kept is compared bit by bit. And the power bomb in the same way (0x5A87B8, 0x2B17E8, 0x347A84, 0x347C34,
-0x347C5C, 0x347AF4, 0x347718), with the flash that it asks for.
+0x347C5C, 0x347AF4, 0x347718), with the flash that it asks for. And the effects that both fire (effects_noted.py).
 
 Stood in for in the original: the bomb out of the store (0x1C8540) and how many are at rest there (0x3300CC), the player's items (0x27109C, 0x1C895C, 0x1A9FE0), the flash (0x14369C, 0x15C8F8), the camera's
 shaking (0x26EFC0), what the blast meets (0x2A5554), the
-effects (0x1C5C40, 0x1A058C), what scripts hear (0x20F0F0), its model, which only says whether it is seen, and what deletes it (0x1D71EC), which here only says so."""
+effect that it carries (0x1C5C40), what scripts hear (0x20F0F0), its model, which only says whether it is seen, and what deletes it (0x1D71EC), which here only says so."""
 import collections
 import math
 import os
@@ -17,6 +17,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import effects_noted  # noqa: E402
 import sub_areas as guest  # noqa: E402
 from sub_areas import uc, word, words  # noqa: E402
 
@@ -57,12 +58,13 @@ def takes_one():
 
 
 for at, its in {0x14369C: lambda: flashes(1), 0x15C8F8: lambda: flashes(0), 0x1A9FE0: takes_one, 0x26EFC0: lambda: 0, 0x26D0CC: lambda: 0, 0x19E928: lambda: guest.allocate(guest.arg(0)), 0x1337E8: lambda: 0, 0x1912A8: lambda: guest.arg(0), 0x1C8540: lambda: laid[0], 0x3300CC: lambda: at_rest[0],
-                0x1E9878: lambda: laid[1], 0x27109C: lambda: 1, 0x1C895C: gives_amount, 0x2A5554: lambda: 0, 0x1C5C40: lambda: 0, 0x1A058C: lambda: 0, 0x1A3BEC: lambda: 0, 0x20F0F0: lambda: 0,
+                0x1E9878: lambda: laid[1], 0x27109C: lambda: 1, 0x1C895C: gives_amount, 0x2A5554: lambda: 0, 0x1C5C40: lambda: 0, 0x20F0F0: lambda: 0,
                 0x163ACC: lambda: guest.arg(0), 0x184768: lambda: guest.arg(0), 0x15D4F0: lambda: guest.arg(0), 0x1D71EC: lambda: uc.mem_write(guest.arg(0) + 0x40, b"\1") or 0,
                 SEES: lambda: guest.put(guest.arg(0) + 0x34, guest.arg(1)) or 0}.items():
     guest.CALLED[at] = its
     if at not in guest.HOOKS:
         guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
+effects_noted.listen()
 
 
 class Original:
@@ -136,6 +138,9 @@ class Original:
             guest.put(at + 0x2B4, *given[:4])
             if self.power:
                 guest.put(at + 0x2EC, *given[4:])
+        elif what == "effect":
+            guest.new_name(at + 0x2AC, b"boom" if given[0] else b"")
+            guest.put(self.entity + 0x11C, given[1])
         elif what == "speed":
             guest.put(at + 0x128, *given[:3])
             guest.put(at + 0x2D4, given[3])
@@ -179,7 +184,7 @@ class Original:
         shooter = word(at + 0x178)
         if not word(entity + 0xBC) & 1:
             raise SystemExit("the original's angles aren't known")
-        return [line("speed", *words(at + 0x128, 3)), line("added", *words(at + 0x150, 3)), line("air", byte(at + 0x81), *words(at + 0x148, 2)), line("numbers", *words(at + 0x2B4, 4)),
+        return [*effects_noted.said(), line("speed", *words(at + 0x128, 3)), line("added", *words(at + 0x150, 3)), line("air", byte(at + 0x81), *words(at + 0x148, 2)), line("numbers", *words(at + 0x2B4, 4)),
                 line("bomb", byte(at + 0x2B0), byte(at + 0x2C4), *words(at + 0x2C8, 4)), line("hits", word(at + 0x208), word(at + 0x268), *words(at + 0x270, 2), int(shooter != 0)),
                 line("at", *(word(entity + 0x70 + 0x10 * i) for i in range(3))), line("angles", *words(entity + 0xA4, 3)), line("going", byte(entity + 0x40), word(word(entity + 0x160) + 0x34)),
                 line("flash", *flash), *([line("wave", byte(at + 0x2E0), byte(at + 0x2E1), *words(at + 0x2E4, 4))] if self.power else [])]
@@ -207,7 +212,7 @@ def main():
             sys.exit(f"turn {turn}: made differently\n  theirs {said}\n  ours   {mine}")
         steps = []
         for lies in range(2):
-            steps += [("renew", []), ("laid", ball() + floats(rng.choice((10, 25))))]
+            steps += [("renew", []), ("effect", [int(rng.random() < 0.8), bits(rng.choice((1, 1, 0.4)))]), ("laid", ball() + floats(rng.choice((10, 25))))]
             if turn % 2:
                 steps.append(("numbers", floats(rng.choice((100, 60, 0)), rng.choice((0.35, 0.1, 0.02, 0, math.nan, math.nan)), rng.choice((0.5, 0.2, 0)), rng.choice((0.81, 0.1, 0)),
                                                rng.choice((1500, 300, 0, math.nan)), rng.choice((1500, 4000, 700, 700, math.nan)))))
@@ -231,6 +236,8 @@ def main():
                 found[("power bombs " if power else "") + ("laid by the gun" if len(more) > 1 else "not laid")] += 1
             now, was = ({each.split()[0]: each.split() for each in lines} for lines in (said, before))
             if step[0] == "step":
+                if said[0].startswith("fired"):
+                    found["effects of power bombs" if power else "effects of bombs"] += 1
                 found["go off"] += now["bomb"][2] != was["bomb"][2]
                 if power:
                     for what, i in (("power bombs go off", 1), ("waves are at their widest", 2), ("steps in which a wave changes", 3)):

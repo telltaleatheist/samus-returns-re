@@ -12,6 +12,7 @@
 
 #include "crt/arm_float.h"
 #include "crt/random.h"
+#include "effects_noted.h"
 #include "game/base/named_values.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
@@ -35,7 +36,7 @@ using namespace msr::game;
 namespace {
 
 std::set<std::string> tags, actions;             // of the action at play, and those that its file has
-ActionCall::Span hurt_tweak, death_tweak;
+ActionCall::Span hurt_tweak, death_tweak, block_tag;
 float number(uint32_t bits) { return std::bit_cast<float>(bits); }
 uint32_t bits(float value) { return std::bit_cast<uint32_t>(value); }
 
@@ -88,7 +89,7 @@ void write_setting(std::vector<uint8_t>& to, const char* name, const char* text)
 // In place of the game's, which would need an animation.
 bool msr::game::action_has(const CEntity&, const char* tag) { return tags.contains(tag); }
 const ActionCall::Span* msr::game::action_tag(const CEntity&, const char* tag) {
-    return !tags.contains(tag) ? nullptr : std::string(tag) == "Tweak Impact Animation" ? &hurt_tweak : &death_tweak;
+    return !tags.contains(tag) ? nullptr : std::string(tag) == "Tweak Impact Animation" ? &hurt_tweak : std::string(tag) == "Invulnerability" ? &block_tag : &death_tweak;
 }
 bool msr::game::has_action(const CEntity&, const char* name) { return actions.contains(name); }
 bool msr::game::plays_action(const CEntity&, const char*) { return false; }
@@ -139,6 +140,7 @@ int main() {
         const std::string what = words.text();
         if (what == "new") {
             part = std::make_unique<Told>();
+            hers.place.put_at({0, 0, 0});
             part->entity = &entity, part->settings = &settings;
             ai = std::make_unique<CAIComponent>(), navigation = std::make_unique<CAINavigationComponent>();
             ai->take_settings(&minds, false), ai->entity = navigation->entity = &entity;
@@ -167,12 +169,21 @@ int main() {
             if (how & 32) entity.parts.append(&effects);
             entity.ways[size_t(Way::kAI)] = (how & 320) == 64 ? ai.get() : nullptr;
             if (how & 64) entity.parts.append(how & 256 ? &unported : ai.get());
-            entity.drift_factor = 1;
+            entity.drift_factor = how & 512 ? 0.4f : 1.0f;
             const float x = words.real();
             entity.place.put_at({x, 0, 0});
             entity.place.take_angles({0, words.real(), 0});
             const std::string named = words.text();
             write_setting(ai_settings.kept, "sLife", named.c_str()), minds.m_life = StringId(named.c_str());
+            block_tag.arguments = std::make_unique<NamedValues>();
+            const uint32_t block = words.next(), far = words.next();
+            if (block & 1) block_tag.arguments->set(name_hash("Launch Block FX"), true);
+            if (block & 4) block_tag.arguments->set(name_hash("Block FX Relative To Player"), (block & 2) != 0);
+            if (block & 16) block_tag.arguments->set(name_hash("Block FX Relative To Player Radius"), int32_t(far));
+            else if (block & 8) block_tag.arguments->set(name_hash("Block FX Relative To Player Radius"), number(far));
+            entity.mC0 = words.real();
+            const float her_y = words.real(), her_z = words.real();
+            hers.place.put_at({hers.place.place().x, her_y, her_z});
             for (auto* const all : {&tags, &actions}) {
                 all->clear();
                 for (std::string each = words.text(); each != "."; each = words.text()) {
@@ -203,13 +214,15 @@ int main() {
             Hit hit;
             hit.m_damage = words.real(), hit.m_kinds = words.next();
             const float x = words.real();
-            (how & 1 ? hers : other).place.put_at({x, 0, 0});
+            how & 1 ? hers.place.put_at({x, hers.place.place().y, hers.place.place().z}) : other.place.put_at({x, 0, 0});
+            hit.m_effect = how & 32 ? HitEffect::kBlood : HitEffect::kUnknown;
             hit.m_by = how & 1 ? &hers : how & 2 ? &other : nullptr;
             hit.m_without_action = how & 4, hit.m_without_reaction = how & 8, hit.m_without_turn = how & 16;
             hit.m_action = StringId(words.text().c_str());
             hit.m_contact.m_says = words.next();
             hit.m_contact.m_at = {words.real(), 5, 6}, hit.m_contact.m_toward = {words.real(), 7, 8};
             const HitResult result = part->hit(hit);
+            say_effects();
             std::printf("answers %d %x %x %x %d\n", int(result), bits(hit.m_damage), bits(hit.m6C), bits(hit.m70), hit.m_turned);
         } else if (what == "step") {
             part->step(words.real());

@@ -18,11 +18,6 @@ void copy(const float (&from)[4], float (&to)[4]) { std::copy_n(from, 4, to); }
 // @ 0x001B8724, 0x001B87C8
 void copy_held(const float (&from)[4], float (&to)[4]) { std::transform(from, from + 4, to, unit); }
 
-// @ 0x001D503C
-void mix(const float (&from)[4], const float (&to)[4], float at, float (&out)[4]) {
-    for (int i = 0; i < 4; ++i) out[i] = unit(interpolate(from[i], to[i], at));
-}
-
 // @ 0x00158D8C
 Vector3 mix(const Vector3& from, const Vector3& to, float at) {
     return {interpolate(from.x, to.x, at), interpolate(from.y, to.y, at), interpolate(from.z, to.z, at)};
@@ -37,6 +32,10 @@ const Row* row_of(const List<Row>& rows, const StringId& name) {
 }  // namespace
 
 Surroundings* g_surroundings;
+
+void mix(const float (&from)[4], const float (&to)[4], float at, float (&out)[4]) {
+    for (int i = 0; i < 4; ++i) out[i] = unit(interpolate(from[i], to[i], at));
+}
 
 void SurroundingValues::set_off(SurroundingNumber which, float speed) {
     m_done[which] = false;

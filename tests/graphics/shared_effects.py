@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The effects that anyone fires once, ours (src/game/graphics/shared_effects.h) and the original's (0x17C6B0, 0x1A058C, 0x11483C, 0x24A15C, 0x14322C, and below them the holder, 0x1C3164 and
+"""The effects that anyone fires once, ours (src/game/graphics/shared_effects.h) and the original's (0x17C6B0, 0x1A058C, 0x11483C, 0x24A15C, 0x14322C, the color that one is given, 0x1B1694, and below them the holder, 0x1C3164 and
 0x1D42E8): made ahead, fired, over and given back, dropped, all from drawn files. After each thing done it compares with which texture folders a file was loaded, who is in the pool and who is taken,
 who flies in which order, how many stand in the pass, and of each that was fired all that effect_in_pass.py compares.
 
@@ -18,11 +18,11 @@ from particle_files import MANAGER, STOOD_IN, allocate, argument, byte, call, ca
 from unicorn import UC_HOOK_CODE
 from unicorn import arm_const as arm
 
-MAKE, DROP, FIRE, STEP, READY, LAST, END = range(7)
+MAKE, DROP, FIRE, STEP, READY, LAST, TINT, END = range(8)
 NAMES = ["actors/weapons/thing/fx/first.bcptl", "system/fx/second.bcptl", "maps/third.bcptl"]
 TOP = MEMORY + 0xF00000                    # the game's own objects
 EFFECTS, SCENE, TABLE, LAYERS, NO_NAME = TOP, TOP + 0x8000, TOP + 0x8400, TOP + 0x8500, TOP + 0x8600
-said, folders, made, resources, users, passes = [], [], [], {}, {}, [0]
+said, folders, made, resources, users, passes, tinted = [], [], [], {}, {}, [0], [0]
 
 
 def record(name):
@@ -146,6 +146,11 @@ def show():
     return out, fired
 
 
+def materials_of(held):
+    effect = word(word(held + 0xEC) + 0x44)
+    return words(word(effect + 0x2C), word(effect + 0x18))
+
+
 def do(what, given, fired):
     name = TOP + 0x8800
     uc.mem_write(name, struct.pack("<I", record(NAMES[given[0] % len(NAMES)])))
@@ -168,6 +173,14 @@ def do(what, given, fired):
             call(word(word(held + 0x14) + 0x30), held + 0x14, given[1])
     elif what == LAST and fired:
         uc.mem_write(fired[given[1] % len(fired)] + 0xF0, struct.pack("<I", given[2]))
+    elif what == TINT and fired:
+        its = fired[given[1] % len(fired)]
+        if word(word(its + 0x114) + 0x44) != word(word(its + 0xEC) + 0x44):
+            raise SystemExit("the effect that is tinted isn't the one that is drawn")
+        uc.mem_write(name, struct.pack("<4I", *given[2:6]))
+        before = [bytes(uc.mem_read(word(m + 0x24), 16)) for m in materials_of(its)]
+        call(0x1B1694, its, name)
+        tinted[0] += any(was != bytes(uc.mem_read(word(m + 0x24), 16)) for was, m in zip(before, materials_of(its)))
     elif what == END:
         call(0x14322C, EFFECTS)
 
@@ -182,7 +195,10 @@ def life_of(rng, count):
             out.append((DROP, name))
         elif chance < 0.45:
             speed, scale = rng.choice((1.0, 1.0, 0.4, 0.0)), rng.choice(((1.0, 1.0, 1.0), (0.5, 2.0, 1.5)))
-            out += [(FIRE, name, *three(rng, 500), *three(rng, 3), bits(speed), *map(bits, scale)), (READY, 0, 1)]
+            out.append((FIRE, name, *three(rng, 500), *three(rng, 3), bits(speed), *map(bits, scale)))
+            if rng.random() < 0.4:
+                out.append((TINT, 0, rng.choice((0xFFFFFFFF, rng.randrange(9))), *map(bits, rng.choice(((0.0, 1.0, 0.5, 1.0), (1.0, 0.1, 0.0, 1.0), (0.3, 0.3, 2.0, 0.2))))))
+            out.append((READY, 0, 1))
         elif chance < 0.5:
             out.append((READY, 0, rng.randrange(2)))
         elif chance < 0.65:
@@ -226,7 +242,7 @@ def main():
             raise SystemExit(f"{where}:\n  the original: {line}\n  ours:         {got}")
     if ours.returncode or len(answers) != len(wanted):
         raise SystemExit(f"our program said {len(answers)} lines of {len(wanted)} and ended with {ours.returncode}")
-    print(f"{done} things done with shared effects as in the original, {loads} made, up to {most} at once")
+    print(f"{done} things done with shared effects as in the original, {loads} made, {tinted[0]} given another color, up to {most} at once")
 
 
 if __name__ == "__main__":

@@ -3,6 +3,7 @@
 #include "crt/arm_float.h"
 #include "game/combat/damage_source.h"
 #include "game/engine/game_steps.h"
+#include "game/graphics/shared_effects.h"
 #include "game/reflection/declare.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
@@ -60,6 +61,7 @@ HitResult CItemLifeComponent::hit(Hit& hit) {
         if (!is_open_to(hit)) {
             withstood(hit);
         } else if (breaks(hit)) {
+            if (!m_end_effect.empty()) shared_effects().fire(m_end_effect, entity->place.place(), entity->place.angles(), entity->drift_factor, {1, 1, 1});   // 0x00334ED8
             game_entities().delete_later(*entity);
             return lets_all_by() ? HitResult::kFliesOn : HitResult::kHurt;
         }

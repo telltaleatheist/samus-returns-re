@@ -11,6 +11,7 @@
 
 #include "crt/arm_float.h"
 #include "crt/random.h"
+#include "effects_noted.h"
 #include "game/base/memory_stream.h"
 #include "game/collision/collider.h"
 #include "game/engine/game_object.h"
@@ -183,6 +184,7 @@ int main() {
             other.ways[size_t(Way::kModelUpdater)] = how & 64 ? &others_looks : nullptr;
             part->m_hurt_action = StringId(how & 16 ? "hurt" : ""), part->m_hard_action = StringId(how & 32 ? "hard" : ""), part->m_death_action = StringId(how & 256 ? "dead" : "");
             part->ingame = how & 128;
+            part->m_hard_effect = StringId(how & 512 ? "burst" : ""), entity.drift_factor = how & 1024 ? 0.4f : 1.0f;
             entity.place.take_angles({0, words.real(), 0});
             box.m_bounds.least.x = words.real(), box.m_bounds.most.x = words.real();
             for (float* const each : {&moves.m_impact_x, &moves.m_impact_y, &moves.m_impact_air_y, &moves.m_hard_impact_x, &moves.m_hard_impact_y, &moves.m_hard_impact_air_y}) *each = words.real();
@@ -205,6 +207,7 @@ int main() {
             begin_draws();
             const HitResult result = part->hit(hit);
             say_draws();
+            say_effects();
             std::printf("answers %d %x %d\n", int(result), bits(hit.m_damage), hit.m_turned);
         } else if (what == "trigger") {
             g_game->m_game_time = words.real();
@@ -216,6 +219,7 @@ int main() {
             begin_draws();
             action.carry_out(entity);
             say_draws();
+            say_effects();
             std::printf("answers %x\n", bits(action.m_since));
         } else if (what == "flashes") {
             const float seconds = words.real();

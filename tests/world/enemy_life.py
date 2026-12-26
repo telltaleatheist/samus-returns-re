@@ -19,22 +19,24 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import effects_noted  # noqa: E402
 import life as base  # noqa: E402
 from life import bits, byte, guest, out, room, uc, word  # noqa: E402
 
 S = [getattr(guest.arm, f"UC_ARM_REG_S{i}") for i in range(3)]
 NAMES = {0x708578: b"Ignore Impact", 0x7080D4: b"Crazy", 0x708688: b"Invulnerability", 0x7085A4: b"Ignore Reaction", 0x7085AC: b"Ignore Rotate To Instigator", 0x708ED8: b"turn180",
          0x708ECC: b"Turn", 0x708304: b"Flying", 0x708F04: b"Tweak Impact Animation", 0x708EF0: b"Tweak Death Action", 0x707D40: b"Action", 0x708328: b"Frame", 0x708BB4: b"right",
-         0x7087C4: b"left", 0x708230: b"p", 0x707ECC: b"bImpacted", 0x707EB4: b"bDamaged", 0x70828C: b"fAccumulatedDamage", 0x708508: b"ID", 0x7085B4: b"Ignore Rotation"}
+         0x7087A0: b"Launch Block FX", 0x707F04: b"Block FX Relative To Player", 0x707F08: b"Block FX Relative To Player Radius", 0x7087C4: b"left", 0x708230: b"p", 0x707ECC: b"bImpacted", 0x707EB4: b"bDamaged", 0x70828C: b"fAccumulatedDamage", 0x708508: b"ID", 0x7085B4: b"Ignore Rotation"}
 KEEPS, IGNORES = guest.RETURN + 0x910, guest.RETURN + 0x920
 STREAM = 0x14                                 # of a stream: its data
 now = {"ignores": 0, "player": 0, "random": 0, "hurt": 0, "death": 0, "actions": ()}
-places, colors, found = {}, [], collections.Counter()
+colors, found = [], collections.Counter()
 
 
 def place_of():
-    uc.reg_write(S[0], places[guest.arg(0)])
-    return places[guest.arg(0)]
+    for i in range(3):
+        uc.reg_write(S[i], word(guest.arg(0) + 0x70 + 0x10 * i))
+    return word(guest.arg(0) + 0x70)
 
 
 def starts():
@@ -45,7 +47,14 @@ def starts():
 
 def tag():
     its = guest.said(guest.arg(1))
-    return now["hurt" if its == "Tweak Impact Animation" else "death"] if its in base.tags else 0
+    return now[{"Tweak Impact Animation": "hurt", "Invulnerability": "block"}.get(its, "death")] if its in base.tags else 0
+
+
+def launches():
+    """The tag's argument "Launch Block FX"."""
+    assert guest.said(guest.arg(1)) == "Invulnerability" and guest.said(guest.arg(2)) == "Launch Block FX"
+    uc.mem_write(guest.arg(3), bytes([now["launches"]]))
+    return 0
 
 
 def life_by_name():
@@ -65,9 +74,9 @@ def takes_color():
     return 1
 
 
-NOTHING = (0x257F68, 0x163DE0, 0x173384, 0x1A058C, 0x1A3BEC, 0x1EF544, 0x2657FC, 0x26694C, 0x18406C, 0x2C19B8, 0x20F0F0, 0x15D4F0, 0x180B24, 0x593378)
+NOTHING = (0x257F68, 0x163DE0, 0x173384, 0x2657FC, 0x26694C, 0x18406C, 0x2C19B8, 0x20F0F0, 0x15D4F0, 0x180B24, 0x593378)
 STANDS = {each: lambda: 0 for each in NOTHING} | {
-    KEEPS: lambda: int("Ignore Rotation" in base.tags), IGNORES: lambda: now["ignores"], 0x5B34D0: lambda: uc.mem_write(guest.arg(3), b"\0") or 0, 0x1ED38C: lambda: int(guest.said(guest.arg(1)) in base.tags), 0x5B33F8: tag, 0x1E1FF8: starts,
+    KEEPS: lambda: int("Ignore Rotation" in base.tags), IGNORES: lambda: now["ignores"], 0x5B34D0: launches, 0x1ED38C: lambda: int(guest.said(guest.arg(1)) in base.tags), 0x5B33F8: tag, 0x1E1FF8: starts,
     0x203F64: lambda: int(guest.said(guest.arg(1)) in now["actions"]), 0x1D9E7C: place_of, 0x1A5654: lambda: now["player"], 0x5A4DEC: life_by_name, 0x103580: lambda: now["random"],
     0x1EB828: lambda: int(now["side"] and guest.arg(0) == now["moves"]), 0x5E0E30: color_of, 0x5860A4: takes_color}
 uc.hook_del(guest.HOOKS.pop(0x1C5428))           # the sections of the values: the original's own
@@ -81,6 +90,7 @@ for at, its in STANDS.items():
 # At its end a hit of three shots at once tells the AI, without asking whether there is one.
 uc.hook_add(guest.UC_HOOK_CODE, lambda *_: now["ai"] or uc.reg_write(guest.arm.UC_ARM_REG_PC, 0x365574), begin=0x365500, end=0x365500)
 base.player = 0
+effects_noted.listen()
 
 
 def said_died(*_):
@@ -131,12 +141,11 @@ class Original:
         guest.call(0x3A2070, self.navigation)
         guest.put(0x79AFE0 + 0x38, bits(0.4))
         guest.put(0x79B0A8, 0, 0, 0, bits(1), 0, 0, 0, 0)           # as the original begins them, at 0x63F744 and 0x63F768
-        guest.put(0x75E5C4, guest.name(b""), guest.name(b""))
+        guest.new_name(0x75E5C0, b"system/fx/generic/block.bcptl"), guest.new_name(0x75E5C4, b"system/fx/generic/blood.bcptl")
         guest.put(0x7049F8, guest.name(b""))
         guest.put(self.entity + 0x11C, bits(1))
         colors[:] = [(0, 0, 0, 0)] * 2
         self.has_ai, self.how = 0, 0
-        places.clear()
 
     def values(self, action, frame):
         at, rows, data = room(0x54), room(0x18), b""
@@ -146,6 +155,20 @@ class Original:
             data += each
         guest.put(at, rows, len(said))
         uc.mem_write(at + 0x30, bytes(uc.mem_read(base.Original.stream(None, data), 0x24)))
+        return at
+
+    def block(self, how, radius, own_radius):
+        """The tag "Invulnerability"'s other arguments: whether it asks for a place toward the player, and how far, as a float or an int."""
+        at, rows, data = room(0x54), room(0x18), b""
+        said = [("Block FX Relative To Player", "b", bytes([how >> 1 & 1]))] * (how >> 2 & 1)
+        if how & 24:
+            said.append(("Block FX Relative To Player Radius", "i" if how & 16 else "f", struct.pack("<I", radius)))
+        for i, (name, kind, each) in enumerate(said):
+            guest.put(rows + 0xC * i, guest.hash_of(name.encode()), len(data), ord(kind))
+            data += each
+        guest.put(at, rows, len(said))
+        uc.mem_write(at + 0x30, bytes(uc.mem_read(base.Original.stream(None, data), 0x24)))
+        guest.put(self.entity + 0xC0, own_radius)
         return at
 
     def slot(self, offset, *arguments):
@@ -184,6 +207,10 @@ class Original:
             uc.mem_write(self.settings + 0x70, bytes([how >> 1 & 1, how >> 2 & 1]))
         elif what == "around":
             how, x, angle, ai_life, *rest = given
+            now["block"], now["launches"] = self.block(*rest[:3]), rest[0] & 1
+            for i, value in enumerate(rest[3:5]):
+                guest.put(self.hers + 0x80 + 0x10 * i, value)
+            rest = rest[5:]
             tags, rest = rest[:rest.index(".")], rest[rest.index(".") + 1:]
             actions, (hurt, death, frame) = rest[:rest.index(".")], rest[rest.index(".") + 1:]
             base.tags.clear(), base.tags.update(each.replace("~", " ") for each in tags)
@@ -199,10 +226,9 @@ class Original:
             now["ai"] = self.ai if self.has_ai == 1 else 0
             guest.put(entity + 0x16C, now["ai"])
             guest.new_name(self.ai_settings + 0x90, ai_life.strip("-").encode())
-            guest.put(entity + 0x11C, bits(1))
+            guest.put(entity + 0x11C, bits(0.4 if how & 512 else 1))
             guest.put(entity + 0xA4, 0, angle, 0)
             guest.put(entity + 0xBC, 1)
-            places[entity] = x
             guest.put(entity + 0x70, x)
         elif what == "minds":
             now["ignores"], boost, sleeps, navigates, own_side, her_side, *look = given
@@ -221,7 +247,6 @@ class Original:
         elif what == "hit":
             _, how, damage, kinds, x, action, says, at_x, toward = given
             hit = room(0x80)
-            places[self.hers if how & 1 else self.other] = x
             guest.put((self.hers if how & 1 else self.other) + 0x70, x)
             guest.put(hit + 4, damage, self.hers if how & 1 else self.other if how & 2 else 0)
             uc.mem_write(hit + 0x1C, bytes([how >> 2 & 1]))
@@ -229,8 +254,9 @@ class Original:
             guest.new_name(hit + 0x58, action.strip("-").encode())
             guest.put(hit + 0x28, at_x, bits(5), bits(6), toward, bits(7), bits(8))
             guest.put(hit + 0x50, says)
-            guest.put(hit + 0x64, kinds)
+            guest.put(hit + 0x60, 3 if how & 32 else 0, kinds)
             answer = self.slot(0x8C, hit)
+            out.extend(effects_noted.said())
             out.append(f"answers {answer} {word(hit + 4):x} {word(hit + 0x6C):x} {word(hit + 0x70):x} {byte(hit + 0x11)}")
         elif what == "step":
             uc.reg_write(S[0], given[0])
@@ -258,16 +284,22 @@ TAGS = ("Ignore~Impact", "Crazy", "Crazy", "Invulnerability", "Ignore~Reaction",
 ACTIONS = ("turn180", "hurt", "hurtback", "death", "leftdeath", "rightdeath", "deathback", "air", "airback", "p")
 
 
+def blocks(a, f):
+    """How the tag "Invulnerability" asks for an effect, how far from it, its own radius, and where else her place is."""
+    how = a((0, 1, 1, 1)) | a((0, 4, 6, 6)) | a((0, 8, 16))
+    return how, a((120, 0, 0xFFFFFFFB)) if how & 16 else f(75, 120.5, 0, -1), f(100, 33.3), f(0, 40, -90.5), f(0, 10)
+
+
 def requests(rng, fresh):
     a, f = rng.choice, lambda *values: bits(rng.choice(values))
     if fresh:
         yield "names", *(a((each, each, each, "-")) for each in ("hurt", "death", "hurtback", "deathback", "air", "airback"))
     yield ("settings", *(f(1, 1, 0, 2, 0.3, rng.random()) for _ in range(12)), f(0.15, 0.15, 0, 0.5, -1), f(0.1, 0), f(0.2, 0.1, 1), a((0, 1, 1, 2, 3)) | a((0, 0, 0, 4)))
     x, angle = f(0, -350, 1200.5), f(1.5, -1.5, 1.5, -1.5, 0, 0.001)
-    tags = {a(TAGS) for _ in range(a((0, 0, 0, 1, 1, 2)))}
+    tags = {a(TAGS) for _ in range(a((0, 0, 0, 1, 1, 2)))} | ({"Invulnerability"} if rng.random() < 0.15 else set())
     actions = {each for each in ACTIONS if rng.random() < 0.6}
-    how = a((1, 1, 0)) | a((0, 2, 2, 6)) | a((8, 8, 8, 0, 24)) | a((32, 32, 32, 0)) | a((64, 64, 64, 0, 320)) | a((0, 0, 128))
-    yield "around", how, x, angle, a(("fLifeHornoad", "fLifeHornoad", "fLifeNobody", "-")), *sorted(tags), ".", *sorted(actions), ".", a(("other", "-")), a(("other", "-", "death")), a((0, 7))
+    how = a((1, 1, 0)) | a((0, 2, 2, 6)) | a((8, 8, 8, 0, 24)) | a((32, 32, 32, 0)) | a((64, 64, 64, 0, 320)) | a((0, 0, 128)) | a((0, 0, 512))
+    yield "around", how, x, angle, a(("fLifeHornoad", "fLifeHornoad", "fLifeNobody", "-")), *blocks(a, f), *sorted(tags), ".", *sorted(actions), ".", a(("other", "-")), a(("other", "-", "death")), a((0, 7))
     yield "minds", int(rng.random() < 0.1), a((0, 1, 1)), a((0, 0, 1)), a((0, 1, 1)), a((4, 4, 0)), a((1, 1, 1, 0, 4)), f(1, -1, 1, -1, 0.5, 0, math.nan), f(0, 0.25), f(0, -0.0)
     yield ("colors", *(f(0, 0.25, 0.5, 1) for _ in range(8)))
     yield "poke", bits(200), f(200, 200, 25, 25, 10, 0.5, 0), f(0, 0, 0, 0.5, -1), a((0, 0, 0, 0, 1)), a((1, 1, 1, 1, 2)), f(-1, 0, 0.1, 0.15), f(0, 0.1, 0.15), f(0, 0.15, 0.01)
@@ -276,7 +308,7 @@ def requests(rng, fresh):
         if what == "hit":
             here = struct.unpack("<f", struct.pack("<I", x))[0]
             boosts = how & 320 == 64 and rng.random() < 0.15
-            yield (what, rng.randrange(1, 9999), a((1, 1, 1, 1, 2, 0)) | a((0, 0, 0, 4)) | a((0, 0, 0, 8)) | a((0, 0, 0, 0, 16)), f(25, 25, 25, 100, 200, 0, 1000), 0x1000 if boosts else sum({a(KINDS) for _ in range(a((1, 1, 1, 2)))}),
+            yield (what, rng.randrange(1, 9999), a((1, 1, 1, 1, 2, 0)) | a((0, 0, 0, 4)) | a((0, 0, 0, 8)) | a((0, 0, 0, 0, 16)) | a((0, 32)), f(25, 25, 25, 100, 200, 0, 1000), 0x1000 if boosts else sum({a(KINDS) for _ in range(a((1, 1, 1, 2)))}),
                    bits(here + a((-200, 200, 0))), a(("-", "-", "-", "other")), a((0x38, 0x38, 0x8, 0x20, 0)), bits(here + a((-50, 50, 0))), f(1, -1))
         elif what == "step":
             yield what, f(1 / 30, 1 / 60, 0.2)
@@ -295,7 +327,7 @@ def main():
             said.append(its.rstrip("\n"))
         return said
 
-    count = 0
+    count, own_radius = 0, False
     for _ in range(700):
         theirs = Original()
         send("new")
@@ -306,13 +338,18 @@ def main():
             count += 1
             found["turned"] += line[0] == "hit" and any(each[:7] == "answers" and each[-1] == "1" for each in wanted)
             found["looks back"] += line[0] == "hit" and wanted != [] and any(each[:5] == "looks" and each.split(" ")[2:4] == ["0", "1"] for each in wanted)
+            if line[0] == "around":
+                own_radius = line[5] & 7 == 7 and line[5] & 24 and line[6] >> 31
+            found["blocks at its own radius"] += bool(own_radius) and any(each.startswith("fired system/fx/generic/block") for each in wanted)
+            found["blocks"] += any(each.startswith("fired system/fx/generic/block") for each in wanted)
+            found["bleeds"] += any(each.startswith("fired system/fx/generic/blood") for each in wanted)
             found["boost"] += line[0] == "hit" and line[4] == 0x1000 and "answers 1" in " ".join(wanted)
             found["harmless"] += line[0] == "hit" and "answers 2" in " ".join(wanted)
             found["damage counted"] += line[0] == "hit" and "kept bDamaged 1" in wanted
             found.update([line[0]] + [each.split(" ")[0] for each in wanted if each[:4] not in ("part", "hit ", "look", "hear", "kept")] + [" ".join(each.split(" ")[:2]) for each in wanted if each[:6] in ("starts", "answer")])
             if wanted != got:
                 raise SystemExit(f"request {count}: {line}\n  original {wanted}\n  ours     {got}")
-    for each in ("died", "out", "starts hurtback", "starts other", "starts death", "starts leftdeath", "starts rightdeath", "starts deathback", "starts air", "starts airback", "answers 0", "answers 1", "answers 7", "turned", "looks back", "harmless", "damage counted", "boost"):
+    for each in ("died", "out", "starts hurtback", "starts other", "starts death", "starts leftdeath", "starts rightdeath", "starts deathback", "starts air", "starts airback", "answers 0", "answers 1", "answers 7", "turned", "looks back", "harmless", "damage counted", "boost", "blocks", "blocks at its own radius", "bleeds"):
         if found[each] < 15:
             raise SystemExit(f"hardly any case of {each}: {found}")
     print(f"{count} requests alike, {found['hit']} hits, {found['died']} deaths")

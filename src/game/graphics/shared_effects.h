@@ -56,6 +56,9 @@ class SharedEffects {                                  // @ 0x001A3BEC
     void drop_unused();                                // @ 0x001432A8
 };
 
+// Gives an effect a color: as much of it as the fourth number of its materials' third mix color says. Null: nothing. @ 0x001B1694
+void tint(HeldEffect* effect, const float (&color)[4]);
+
 SharedEffects& shared_effects();                       // made when first needed; the original's is at *0x0076F218
 void end_shared_effects();
 

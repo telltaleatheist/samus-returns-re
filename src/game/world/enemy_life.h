@@ -6,6 +6,10 @@
 #include "game/world/actor_class.h"
 #include "game/world/life_component.h"
 
+namespace msr {
+class NamedValues;
+}
+
 namespace msr::game {
 
 // vtable 0x006DCCFC
@@ -76,7 +80,8 @@ class CEnemyLifeComponent : public CCharacterLifeComponent {
     void turn_to_who_hit(Hit& hit);                                  // and it will look there as it stands. vtable +0xB8. @ 0x00363B04
     void react(const Hit& hit);                                      // vtable +0x98. @ 0x003646FC
     void play_death(const Hit& hit);                                 // in 0x00363F30
-    void flash();                                                    // vtable +0xC0. @ 0x00363230
+    void show_block(NamedValues& tag);                               // in 0x003648F8
+    void flash(const Hit& hit);                                      // vtable +0xC0, and it bleeds. @ 0x00363230
     void end_flash();                                                // @ 0x003635C4
     void show_flash(bool on);                                        // the same in both
 };

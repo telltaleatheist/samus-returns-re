@@ -138,9 +138,11 @@ SharedEffects& msr::game::shared_effects() {
     return one;
 }
 void msr::game::end_shared_effects() {}
+void msr::game::tint(HeldEffect*, const float (&)[4]) {}
 SharedEffects::~SharedEffects() = default;
 EffectPool::~EffectPool() = default;
 void SharedEffects::make_ahead(const StringId&, uint32_t, bool) {}
+void SharedEffects::drop(const StringId&) {}
 void SharedEffects::step() {}
 void SharedEffects::end_all() {}
 HeldEffect* SharedEffects::fire(const StringId& name, const Vector3& place, const Vector3& angles, float speed, const Vector3& scale) {

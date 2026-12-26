@@ -15,8 +15,11 @@
 #include "game/combat/damage_source.h"
 #include "game/combat/shots.h"
 #include "game/engine/game_steps.h"
+#include "game/graphics/held_effect.h"
 #include "game/graphics/scene.h"
 #include "game/graphics/screen_point.h"
+#include "game/graphics/shared_effects.h"
+#include "game/math/directions.h"
 #include "game/reflection/declare.h"
 #include "game/world/action_tags.h"
 #include "game/world/blocks.h"
@@ -50,6 +53,7 @@ constexpr Choices<Strength> kStrength{kStrengthNames, Strength::kNone};
 Vector3 along(const Vector3& way, float speed) { return {canonical(way.x * speed), canonical(way.y * speed), canonical(way.z * speed)}; }
 void add(Vector3& to, const Vector3& more) { to = {canonical(to.x + more.x), canonical(to.y + more.y), canonical(to.z + more.z)}; }
 
+Vector3 in_front(const Vector3& at) { return {canonical(at.x + 0.0f), canonical(at.y + 0.0f), canonical(at.z + 20.0f)}; }   // 0x00793CAC
 Matrix placed_at(float x, float y, float z) { return {{{1, 0, 0, x}, {0, 1, 0, y}, {0, 0, 1, z}, {0, 0, 0, 1}}}; }
 
 float take_number(MemoryStream& from) {
@@ -326,8 +330,32 @@ HitResult CProjectileMovement::strike(CEntity& whom) {
     const HitResult result = hurt(whom);
     const CLifeComponent* const life = life_of(whom);
     if (!(m_hit.m_kinds & (kMissile | kSuperMissile)) && whom.way(Way::kAI) && life && life->is_dead()) return result;
-    if (result == HitResult::kNothing || result == HitResult::kNoHarm || result == HitResult::kCannotBeHurt || result == HitResult::kOpensLater) did_no_harm();
+    if (result == HitResult::kFliesOn) return result;
+    const Vector3 angles = angles_to(m_hit.m_contact.m_toward);
+    if (result == HitResult::kNothing || result == HitResult::kNoHarm || result == HitResult::kCannotBeHurt || result == HitResult::kOpensLater) {
+        did_no_harm(m_hit.m_contact.m_at, angles);
+    } else {
+        show_hit(m_hit.m_contact.m_at, angles, {1, 1, 1}, StringId());
+    }
     return result;
+}
+
+void CProjectileMovement::show_hit(const Vector3& at, const Vector3& angles, const Vector3& scale, const StringId& name) {
+    if (m_hit_effect.empty()) return;
+    const Vector3 place = in_front(at);
+    HeldEffect* const effect =
+        shared_effects().fire(name.empty() ? m_hit_effect : name, place, {angles.x, angles.y, canonical(angles.z + m_effect_turn)}, entity->drift_factor, {1, 1, 1});
+    if (!effect) return;
+    effect->m_object.set_scale({canonical(scale.x * m_effect_scale), canonical(scale.y * m_effect_scale), canonical(scale.z * m_effect_scale)});
+    Bounds around;                                   // 0x00591910
+    around.set_center(place);
+    around.set_radius(200.0f);
+    effect->m_object.set_sphere(around);
+}
+
+void CProjectileMovement::did_no_harm(const Vector3& at, const Vector3& angles) {
+    if (m_no_harm_effect.empty()) return;
+    if (HeldEffect* const effect = shared_effects().fire(m_no_harm_effect, in_front(at), angles, entity->drift_factor, {1, 1, 1})) effect->m_object.set_can_be_unseen(false);
 }
 
 bool CProjectileMovement::hit_blocks(const Touch& touch) {
@@ -335,12 +363,14 @@ bool CProjectileMovement::hit_blocks(const Touch& touch) {
     return hit_wall(touch);
 }
 
-// Left out: the effect (vtable +0x124), and that the gun makes a sound and scripts hear of it.
+// Left out: that the gun makes a sound and scripts hear of it.
 bool CProjectileMovement::hit_wall(const Touch& touch) {
     m_hit.m_edge = ShapeListener::kNoEdge;
     m_hit.m_contact = wall_hit(touch, m_shooter.get());
     entity->place.put_at(m_hit.m_contact.m_at);
     entity->was_placed = true;
+    const Vector3& normal = m_hit.m_contact.m_toward;
+    show_hit(m_hit.m_contact.m_at, {0, 0, crt::f32_atan2(normal.y, normal.x)}, {1, 1, 1}, StringId());
     return true;
 }
 
@@ -409,8 +439,9 @@ void CMissileMovement::meet(const Vector3& to) {
     if (!entity->is_going && hits(origin, to, false, true) && !m_bounces) game_entities().delete_later(*entity);
 }
 
-// Left out: its effects, which end here, and that the gun hears of it.
-void CMissileMovement::did_no_harm() {
+// Left out: the effects that it carries, which end here, and that the gun hears of it.
+void CMissileMovement::did_no_harm(const Vector3& at, const Vector3& angles) {
+    CProjectileMovement::did_no_harm(at, angles);
     constexpr float kQuarter = 0x1.921fb6p+0f;
     if (!entity->way(Way::kAnimation)) return;
     m_bounces = start_action(*entity, "bounce");

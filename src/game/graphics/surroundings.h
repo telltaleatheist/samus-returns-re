@@ -139,6 +139,7 @@ struct Surroundings {
 extern Surroundings* g_surroundings;             // @ 0x0076F28C
 
 // What the picture has now, and setting it: the renderer's.
+void mix(const float (&from)[4], const float (&to)[4], float at, float (&out)[4]);   // of two colors, each number from 0 to 1. @ 0x001D503C
 void set_world_fog_color(const float (&color)[4]);      // @ 0x0013FDD4 with 0, the world's pass
 void world_fog_color(float (&color)[4]);                // @ 0x001D9BAC
 void set_world_fog_reach(float reach);                  // @ 0x00155454

@@ -142,7 +142,7 @@ A missile is no record among the fifty but **an actor of its own**, `missile`, t
 she stands right at.
 
 Ported: the primary guns' groups, the choice, the secondary guns, the classes of the power beam and of the missiles' gun, and the missile's flight. The log names each other gun of the actor files once, and there is none in
-its place. **Not ported:** those guns, the Super Missile's flight, the reserve tank, the missile's trail, the burst as it leaves and the ignition of its drive (0x2F4790, 0x26A488, 0x1C5C40), its explosion, the effect of one that bounces (0x36AC98), its sounds, the rumble, that the gun and the scripts hear of a hit (0x36C5AC), that each creature of a swarm counts as met by itself, the charge (`end_charge` is its place), a change of beam that goes back
+its place. **Not ported:** those guns, the Super Missile's flight, the reserve tank, the missile's trail, the burst as it leaves and the ignition of its drive (0x2F4790, 0x26A488, 0x1C5C40), its sounds, the rumble, that the gun and the scripts hear of a hit (0x36C5AC), that each creature of a swarm counts as met by itself, the charge (`end_charge` is its place), a change of beam that goes back
 after a shot (+0xB8, +0xBC), the effects and sounds, and what the displays and scripts are told of a change.
 
 ## The ball's bombs
@@ -177,7 +177,7 @@ It is a bomb of its own class (`CPowerBombMovement`, `src/game/world/bomb_moveme
 - **Creatures and things** are hit as by a bomb. Most lose all their life ([life.md](life.md)). Whom it hurt it doesn't hurt again.
 - **Whoever plays** isn't hurt. As it goes off, and only then, it asks for the player where it lies (0x347DA0). A ball that rolls is left alone; one that clings by the Spider Ball is flung off what it clings to (0x33FFEC), which isn't ported, as the Spider Ball isn't.
 
-**Left out:** its effects (0x1A058C, 0x26A488), the camera's shaking (0x26EFC0), what the scripts hear, which makes the sounds ("OnPowerBombFire", "OnExplosion"), what the boss of the place does (0x3DA914), that the game remembers the last one (0x26D0CC), and the queen's (`CPowerBombQueenMovement`).
+**Left out:** the effect that it carries (0x26A488), the camera's shaking (0x26EFC0), what the scripts hear, which makes the sounds ("OnPowerBombFire", "OnExplosion"), what the boss of the place does (0x3DA914), that the game remembers the last one (0x26D0CC), and the queen's (`CPowerBombQueenMovement`).
 
 ## How it is checked
 

@@ -275,6 +275,7 @@ add_library(msr_game STATIC
   src/game/world/component.cpp
   src/game/world/entity.cpp
   src/game/world/block_walls.cpp
+  src/game/world/block_effects.cpp
   src/game/world/blocks.cpp
   src/game/world/entity_lists.cpp
   src/game/world/entity_store.cpp
@@ -557,6 +558,8 @@ add_executable(guns_probe EXCLUDE_FROM_ALL tests/world/guns_probe.cpp)
 target_link_libraries(guns_probe PRIVATE msr_game)
 add_executable(bombs_probe EXCLUDE_FROM_ALL tests/world/bombs_probe.cpp)
 target_link_libraries(bombs_probe PRIVATE msr_game)
+add_executable(fired_effects_probe EXCLUDE_FROM_ALL tests/world/fired_effects_probe.cpp)
+target_link_libraries(fired_effects_probe PRIVATE msr_game)
 add_executable(projectiles_probe EXCLUDE_FROM_ALL tests/world/projectiles_probe.cpp)
 target_link_libraries(projectiles_probe PRIVATE msr_game)
 add_executable(life_probe EXCLUDE_FROM_ALL tests/world/life_probe.cpp)

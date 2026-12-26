@@ -10,6 +10,7 @@
 #include "game/engine/fades.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/graphics/held_effect.h"
 #include "game/graphics/shared_effects.h"
 #include "game/reflection/declare.h"
 #include "game/world/ball_movement.h"
@@ -206,6 +207,13 @@ void CPowerBombMovement::blast_meets(CEntity& whom, const Touch&) {
 // the place does (0x003DA914).
 void CPowerBombMovement::go_off() {
     g_game->m_first_fade.fade_out(1.0f, kFlashAlpha, kWhite, false);
+    if (!m_effect.empty()) {
+        if (HeldEffect* const effect = shared_effects().fire(m_effect, entity->place.place(), entity->place.angles(), entity->drift_factor, {1, 1, 1})) {
+            const float scale = canonical(m_farthest_reach * 0.001f);
+            effect->m_object.set_can_be_unseen(false);
+            effect->m_object.set_scale({scale, scale, scale});
+        }
+    }
     m_waits = false;
     blast(m_reach, kHittablePlayer, &CBombMovement::blast_meets);
     if (CComponent* const model = entity->way(Way::kModelUpdater)) model->set_visible(false);
