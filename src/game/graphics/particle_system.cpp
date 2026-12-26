@@ -6,6 +6,7 @@
 #include <numeric>
 
 #include "crt/arm_float.h"
+#include "game/graphics/particle_rules.h"
 
 namespace msr::game {
 
@@ -15,6 +16,13 @@ namespace {
 
 constexpr uint32_t kMostParticles = 1000;   // at 0x00764854
 constexpr Matrix kNoTurn{{{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}}};   // at 0x007C2840
+
+// By how much one of an emitter's numbers differs this time: at most by that part of it, and one random number, or none. @ 0x001D40C4
+float drawn_variance(float number, float part) {
+    if (!(part > 0.0f) || std::bit_cast<int32_t>(part) > 0x3F800000) return 0.0f;
+    const float most = number * part;
+    return canonical(-most + random_share() * (most + most));
+}
 
 // The makers of the rules (0x0057748C, 0x00577DA0, 0x0057792C, 0x005775F4) see to it that what they work on is there for each particle.
 void keep_what_it_needs(ParticleSet& set, const resource::ParticleRule& rule) {
@@ -79,9 +87,156 @@ ParticleSet::ParticleSet(const resource::ParticleSet& from, const Matrix& system
     for (const resource::ParticleRule& rule : from.steps) keep_what_it_needs(*this, rule);
 }
 
+uint32_t ParticleSet::give_birth(uint32_t count, ParticleEmitter* emitter) {
+    if (m_most < count + m_alive) count = m_most - m_alive;
+    for (uint32_t i = 0; i < count; ++i) {
+        const uint32_t particle = m_order[m_alive++];
+        m_emitter.m_each[particle] = emitter;
+        m_birth.m_each[particle] = m_clock;
+        m_life.begin(particle);
+        m_places.m_each[particle] = emitter ? emitter->birth_place() : m_places.m_all;
+        m_axis.begin(particle);
+        m_size.begin(particle);   // the second size isn't: it is what the last one here left
+        m_speed.begin(particle);
+        m_color.begin(particle);
+        m_alpha.begin(particle);
+        m_shift.begin(particle);
+        m_turn.begin(particle);
+        m_scale.begin(particle);
+        m_moved.m_each[particle] = {0, 0, 0};
+        for (const resource::ParticleRule& rule : *m_birth_rules) apply(rule, *this, {&particle, 1});
+        if (emitter && !m_speed.m_each.empty()) m_speed.m_each[particle] = turned(emitter->m_place, m_speed.m_each[particle]);
+    }
+    return count;
+}
+
+void ParticleSet::grow_old(float seconds) {
+    m_clock = canonical(m_clock + seconds);
+    for (uint32_t left = m_alive, i = 0; left > 0; --left) {
+        const uint32_t particle = m_order[i];
+        if (crt::lt_or_nan(canonical(m_clock - m_birth.m_each[particle]), m_life.of(particle)))
+            ++i;
+        else
+            std::swap(m_order[i], m_order[--m_alive]);
+    }
+}
+
+void ParticleSet::step(float seconds) {
+    m_stepped = true;
+    grow_old(seconds);
+    for (const resource::ParticleRule& rule : *m_step_rules) apply(rule, *this, {m_order.data(), m_alive});
+}
+
+void ParticleSet::step_unseen(float seconds) {
+    grow_old(seconds);
+    m_mesh.m_vertices = nullptr;
+    m_mesh.m_parts[0].m_indices = nullptr;
+}
+
+void ParticleSet::restart() {
+    m_clock = 0;
+    m_alive = 0;
+    m_mesh.m_vertices = nullptr;
+    m_mesh.m_parts[0].m_indices = nullptr;
+    m_stepped = false;
+}
+
+float ParticleSet::past_life(uint32_t particle) const { return canonical(canonical(m_clock - m_birth.m_each[particle]) / m_life.of(particle)); }
+
 ParticleEmitter::ParticleEmitter(ParticleSet* set, const resource::ParticleEmitter& from)
     : m_set(set), m_next(from.start), m_place(place_turn_and_scale(from.place, from.angles, {1, 1, 1})), m_from(&from),
       m_goes_on(from.life < 0.0f || canonical(from.start + from.life) >= 0.0f) {}
+
+void ParticleEmitter::restart() {
+    m_clock = 0;
+    m_next = m_from->start;
+    m_left_over = 0;
+    m_goes_on = m_from->life < 0.0f || canonical(m_from->start + m_from->life) >= 0.0f;
+}
+
+void ParticleEmitter::step(float seconds, bool seen) {
+    const resource::ParticleEmitter& from = *m_from;
+    m_clock = canonical(m_clock + seconds);
+    m_goes_on = from.life < 0.0f || canonical(from.start + from.life) >= m_clock;
+    if (!m_goes_on || !(m_clock > from.start) || !(m_clock > m_next)) return;
+    m_left_over = canonical(drawn_variance(from.rate, from.rate_variance) + canonical(m_left_over + from.rate));
+    if (uint32_t count = crt::to_u32(m_left_over); count != 0) {
+        if (seen) count = m_set->give_birth(count, this);
+        m_left_over = canonical(m_left_over - float(count));
+    }
+    m_next = canonical(drawn_variance(from.period, from.period_variance) + canonical(m_next + from.period));
+}
+
+Vector3 ParticleEmitter::birth_place() const {
+    float x = 0, y = 0, z = 0;
+    if (const uint32_t shape = m_from->shape) {
+        x = random_share() * 2.0f + -1.0f;
+        y = random_share() * 2.0f + -1.0f;
+        z = random_share() * 2.0f + -1.0f;
+        if (shape == 1) {   // round about y
+            if (const float length = canonical(std::sqrt(x * x + z * z)); length != 0.0f) x /= length, z /= length;
+        } else if (shape == 2) {   // a ball
+            const float by = 1.0f / (std::sqrt(x * x + y * y + z * z) + std::bit_cast<float>(0x38D1B717u));
+            x *= by, y *= by, z *= by;
+        } else if (shape == 3) {   // a box
+            const float farthest = std::max(std::max({x, y, z}), -std::min({x, y, z}));
+            if (farthest <= 0.0f) {
+                x = 0, y = 0, z = 1;
+            } else {
+                const float by = 1.0f / farthest;
+                x *= by, y *= by, z *= by;
+            }
+        }
+        const float hollow = canonical(m_from->m1C * m_from->m1C);
+        const float out = canonical(std::sqrt(hollow + random_share() * (1.0f - hollow)));
+        x *= out, y *= out, z *= out;
+    }
+    const Vector3 scale = scale_of(m_place), &size = m_from->size;
+    return placed(m_place, {canonical(x * size.x * scale.x), canonical(y * size.y * scale.y), canonical(z * size.z * scale.z)});
+}
+
+void ParticleSystem::step_emitters(float seconds, bool seen) {
+    for (ParticleEmitter& emitter : m_emitters) emitter.step(seconds, seen);
+}
+
+// FIX (A): a period that isn't above 0, or is too short to change the time, never ends in the original. Ours takes no whole periods then.
+void ParticleSystem::step(float seconds) {
+    m_left_over = canonical(m_left_over + seconds);
+    if (m_seen) {
+        const auto goes_down = [&](float time) { return time > m_period && canonical(time - m_period) < time; };
+        if (m_emits)
+            for (float time = m_left_over; goes_down(time);) {
+                time -= m_period;
+                step_emitters(m_period, true);
+            }
+        while (goes_down(m_left_over)) {
+            m_left_over -= m_period;
+            for (ParticleSet& set : m_sets) set.step(m_period);
+        }
+        if (!m_whole_periods) {
+            if (m_emits) step_emitters(m_left_over, true);
+            for (ParticleSet& set : m_sets) set.step(m_left_over);
+            m_left_over = 0;
+        }
+    } else {
+        if (m_emits) step_emitters(m_left_over, false);
+        for (ParticleSet& set : m_sets) set.step_unseen(m_left_over);
+        m_left_over = 0;
+    }
+    m_alive = (m_emits && std::any_of(m_emitters.begin(), m_emitters.end(), [](const ParticleEmitter& e) { return e.m_goes_on; })) ||
+              std::any_of(m_sets.begin(), m_sets.end(), [](const ParticleSet& s) { return s.m_alive != 0; });
+    if (m_alive) return;
+    m_seen = false;
+    m_left_over = 0;
+}
+
+void ParticleSystem::restart() {
+    for (ParticleEmitter& emitter : m_emitters) emitter.restart();
+    for (ParticleSet& set : m_sets) set.restart();
+    m_left_over = 0;
+    m_emits = true;
+    m_alive = true;
+}
 
 const float* ParticleSystem::find_parameter(const StringId& name) const {
     const auto found = m_parameters.find(name.hash());

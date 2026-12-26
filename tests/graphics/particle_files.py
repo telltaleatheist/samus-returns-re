@@ -22,7 +22,7 @@ from unicorn import arm_const as arm  # noqa: E402
 
 LOADED, MANAGER, HOLDER, NAME, FILE, ROOM = MEMORY, MEMORY + 0x80, MEMORY + 0xC0, MEMORY + 0xE0, MEMORY + 0x100, MEMORY + 0x400000
 ALLOCATE, FREE = RETURN + 0x100, RETURN + 0x104
-room, names, whirls, blank = [ROOM], {}, {}, [0]
+room, names, whirls, fresh = [ROOM], {}, {}, [0xCD]   # the last: what lies in memory that nothing has set
 
 
 def argument(i):
@@ -33,7 +33,7 @@ def allocate(size):
     at, room[0] = room[0], room[0] + (size + 23 & ~7)
     if room[0] > MEMORY + 0x1000000:
         raise SystemExit("the test's memory is full")
-    uc.mem_write(at, b"\xCD" * size)   # what isn't set shows
+    uc.mem_write(at, bytes(fresh) * size)
     return at
 
 
@@ -128,7 +128,8 @@ def byte(at, count=1):
     return " ".join(str(b) for b in uc.mem_read(at, count))
 
 
-def original(place, data):
+def make(place, data):
+    """The original's effect of this file."""
     room[0] = ROOM
     names.clear()
     whirls.clear()
@@ -142,6 +143,11 @@ def original(place, data):
     uc.mem_write(resource + 0x30, struct.pack("<2I", LOADED, 6))
     uc.mem_write(one + 8, struct.pack("<I", resource))
     call(0x5773C4, one)
+    return one
+
+
+def original(place, data):
+    one = make(place, data)
     sets, materials, nodes, _, emitters = words(one + 0x14, 5)
     at_sets, at_materials, at_nodes, at_emitters = words(one + 0x28, 4)
     at_sets, at_materials = words(at_sets, sets), words(at_materials, materials)
@@ -175,7 +181,8 @@ def call_for(function, *arguments):
     return argument(0)
 
 
-def drawn_effect(rng):
+def drawn_effect(rng, only=None):
+    """`only`: these ways of rules, in an effect that can go on."""
     b = Builder(rng, bytes(0x28))
 
     def number(most=9.0):
@@ -195,7 +202,7 @@ def drawn_effect(rng):
         """A rule's words, for one that lies in another too."""
         count = 1 if value in (0, 7, 9) else 2 if value in (8, 10) else 3
         ways = [0, 1, 4, 5] + [2, 3, 13] * (depth < 2) + [6] * (count == 2) + [8, 9, 10, 11, 12] * (count == 3)
-        way = rng.choice(ways)
+        way = rng.choice([way for way in ways if way in only] if only else ways)
         out = [value, way]
         if way in (0, 1, 5):
             out += numbers({0: count, 1: 2 * count, 5: 2 + 3 * count}[way]) + [rng.randrange(256)] * (way == 1)
@@ -237,10 +244,18 @@ def drawn_effect(rng):
     sets = [one_set() for _ in range(rng.randrange(1, 4))]
     materials = [one_material() for _ in range(rng.randrange(1, 4))]
     drawn = some(4, lambda: b.words(rng.randrange(30), rng.randrange(len(sets)), rng.choice(materials)))
-    emitters = some(4, lambda: b.words(*numbers(6), rng.randrange(6), *numbers(10), rng.choice(sets)))
+    def rates():
+        if not only:
+            return numbers(6)
+        return struct.unpack("<6I", struct.pack("<6f", rng.choice((-1.0, 0.0, 0.5, 2.0)), rng.choice((0.0, 0.0, 0.1, -0.1)), rng.uniform(0, 9), rng.choice((0.0, 0.3, 1.0, 1.5)),
+                                                rng.uniform(0, 0.2), rng.choice((0.0, 0.4, -1.0))))
+
+    def period():
+        return struct.unpack("<I", struct.pack("<f", rng.uniform(0.01, 0.1)))[0]
+    emitters = some(4, lambda: b.words(*rates(), rng.randrange(6), *numbers(10), rng.choice(sets)))
     names_of = ["MinPeriod", "TimeStepRestricted", "Preload", "BlockRotate"]
-    parameters = some(4, lambda: b.words(b.put(rng.choice(names_of).encode() + b"\0"), rng.choice((number(), 0x3F000000, 0x3F000001))))
-    b.data[:0x28] = struct.pack("<4s2If6I", b"MPSY", 0x120001, number(), 0, *map(b.list, (sets, materials, drawn, emitters, rules, parameters)))
+    parameters = some(4, lambda: b.words(b.put(rng.choice(names_of).encode() + b"\0"), rng.choice((period() if only else number(), 0x3F000000, 0x3F000001))))
+    b.data[:0x28] = struct.pack("<4s2If6I", b"MPSY", 0x120001, period() if only else number(), 0, *map(b.list, (sets, materials, drawn, emitters, rules, parameters)))
     b.put(bytes(4))
     return bytes(b.data)
 

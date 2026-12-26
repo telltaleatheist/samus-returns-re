@@ -17,6 +17,8 @@ struct ParticleSystem;
 // One of the numbers of a set's particles: one for all, or one for each. Vtables 0x6E7CD0 and on, but for the kinds of T.
 template <class T> struct ParticleNumbers {
     void keep_each(uint32_t most) { m_each.resize(most); }
+    const T& of(uint32_t particle) const { return m_each.empty() ? m_all : m_each[particle]; }
+    void begin(uint32_t particle) { if (!m_each.empty()) m_each[particle] = m_all; }
 
     // +0x04 not kept, 4 bytes: the set
     T m_all{};                                                // +0x08
@@ -28,6 +30,13 @@ struct ParticleSet {
     static constexpr uint32_t k3dsSize = 0x31C;
 
     ParticleSet(const resource::ParticleSet& from, const Matrix& system);   // @ 0x00576264
+
+    // So many more, or as many as there is room for, which it answers. An emitter that isn't there: where the set is.
+    uint32_t give_birth(uint32_t count, ParticleEmitter* emitter);   // @ 0x001E779C
+    void step(float seconds);                                 // @ 0x001B54FC
+    void step_unseen(float seconds);                          // @ 0x001B5458, they only grow old. Its mesh loses its vertices
+    void restart();                                           // @ 0x005761CC
+    float past_life(uint32_t particle) const;                 // which part of its life is over. @ 0x00578AD8
 
     ParticleNumbers<ParticleEmitter*> m_emitter;              // +0x04
     ParticleNumbers<float> m_birth;                           // +0x14, when, by m_clock
@@ -64,6 +73,9 @@ struct ParticleSet {
     bool m_is_kind_2;                                         // +0x319
     bool m_in_world;                                          // +0x31A
     bool m_stepped = false;                                   // +0x31B
+
+ private:
+    void grow_old(float seconds);
 };
 
 // Vtable 0x6E7980.
@@ -71,6 +83,10 @@ struct ParticleEmitter {
     static constexpr uint32_t k3dsSize = 0x90;
 
     ParticleEmitter(ParticleSet* set, const resource::ParticleEmitter& from);   // @ 0x00578678
+
+    void step(float seconds, bool seen);                      // @ 0x001B56B4; not seen, 0x001B55D0: nothing is born, but it draws its random numbers
+    void restart();                                           // @ 0x00578630
+    Vector3 birth_place() const;                              // @ 0x001F74BC, four random numbers, but none for a point
 
     ParticleSet* m_set;                                       // +0x04
     float m_clock = 0;                                        // +0x08
@@ -89,6 +105,8 @@ struct ParticleSystem : LoadedObject {
     ParticleSystem() = default;                               // @ 0x005781B0
     ~ParticleSystem() override = default;                     // @ 0x005783B8
 
+    void step(float seconds);                                 // @ 0x00194B1C
+    void restart();                                           // @ 0x00578134
     const float* find_parameter(const StringId& name) const;  // null: the file has none of that name. @ 0x00576C28
 
     // Each in the file's order.
@@ -108,6 +126,7 @@ struct ParticleSystem : LoadedObject {
     bool m_whole_periods = true;                              // +0xE7, what is left of the time after those waits
 
  private:
+    void step_emitters(float seconds, bool seen);
     void fill() override;                                     // @ 0x005773C4, 0x00576C90
 };
 

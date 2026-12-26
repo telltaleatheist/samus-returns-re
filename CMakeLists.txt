@@ -382,6 +382,7 @@ add_library(msr_data STATIC
   src/game/graphics/model_in_pass.cpp
   src/game/graphics/model_object.cpp
   src/game/graphics/object_mesh.cpp
+  src/game/graphics/particle_rules.cpp
   src/game/graphics/particle_system.cpp
   src/game/graphics/fade_picture.cpp
   src/game/graphics/picture_object.cpp
@@ -458,6 +459,8 @@ add_executable(resource_test EXCLUDE_FROM_ALL tests/resource/resource_test.cpp)
 target_link_libraries(resource_test PRIVATE msr_data)
 add_executable(graphics_resource_test EXCLUDE_FROM_ALL tests/resource/graphics_resource_test.cpp)
 target_link_libraries(graphics_resource_test PRIVATE msr_data)
+add_executable(particle_steps_probe EXCLUDE_FROM_ALL tests/graphics/particle_steps_probe.cpp)
+target_link_libraries(particle_steps_probe PRIVATE msr_data)
 add_executable(particle_files_probe EXCLUDE_FROM_ALL tests/graphics/particle_files_probe.cpp)
 target_link_libraries(particle_files_probe PRIVATE msr_data)
 add_executable(model_files_probe EXCLUDE_FROM_ALL tests/resource/model_files_probe.cpp)

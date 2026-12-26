@@ -4,8 +4,8 @@ An effect is a file of particles (MPSY, `.bcptl`): sparks, smoke, blasts, dust. 
 `src/game/resource/particle_file.h` reads one, `src/game/graphics/particle_system.h` is one at play. All names here are ours. What a field is
 for was read from the code where an address is given, else guessed from its values.
 
-**Ported:** the reader and what is made of a file when an effect starts. **Not yet:** birth, movement and death, the corners and vertices, the
-drawing, and the calls that start an effect. So no effect is seen in play.
+**Ported:** the reader, what is made of a file when an effect starts, its steps with the birth and death of particles, and six ways of rules: 0 to 3, 5 and 11, which are most of the
+rules in the files. **Not yet:** the other ways, the corners and vertices, the drawing, and the calls that start an effect. So no effect is seen in play.
 
 ## Who moves an effect on
 
@@ -71,6 +71,18 @@ A rule works on one of the eleven numbers of a particle: life, place, axis, size
 
 What wasn't read to the end: the flag of 8. A number that no rule works on is kept once for the whole set, not for each particle; so a rule that is made also makes room.
 
+### Birth and death
+
+An emitter runs from its start until its life is over. Each time its period has gone by it adds its rate to what it has left over, and as many whole particles as that makes are born (0x1E779C), as far as
+there is room; the rest it keeps. Rate and period differ each time by up to the part of them that the file gives, for one random number each, or none when that part is 0 or over 1 (0x1D40C4).
+
+**Where one is born** (0x1F74BC): 0 a point, without a random number. Else four are drawn: three for a direction, one for how far out. The direction is brought to the wall of a round pipe
+about y (1), a ball (2) or a box (3), or left as it is (any other). How far out begins at the emitter's +0x1C and favors the outside. Then come its size, its scale and its place.
+
+A particle begins with the set's own numbers, then the birth rules go over it, and its speed is turned as the emitter is. Its second size alone isn't set: it is what the last
+particle in that place left behind. **One dies** when it is as old as its life says; the last of the living takes its place in the order (0x1B54FC). So a set's step ages all, takes out the dead, and lets each rule
+go over all that are left, one rule after the other. That order decides who gets which random number.
+
 ### An effect at play
 
 0x5781B0 makes an empty one, 0x576C90 fills it: a set (0x576264) and an emitter (0x578678) for each of the file's, a material as a model's, and a node for each thing that is drawn. A set's mesh has
@@ -78,3 +90,7 @@ no vertices until its first step in view. Its joint is the effect's own place, o
 
 **Tests:** `particle_files` (300 made-up files, and 600 damaged ones that only ours is given) and `particle_files_real` (every file). Both compare all that the original has made of a file when the effect
 starts, each rule included. Not compared: what turns the corners (chosen by 0x5579C4, not ported) and the textures that a file holds.
+
+`particle_steps` (200 made-up files) and `particle_steps_real` (every file, 60 steps each) let effects go on, seen and not seen, from the same random numbers, and compare after each step every number that is kept of
+every particle, the order they are in and the next random number. Rules of the ways that aren't ported are taken out of the files first: they draw random numbers, too, so until all are in, an
+effect can't draw as many as the original's.
