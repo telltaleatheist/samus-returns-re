@@ -8,6 +8,7 @@
 #include <new>
 #include <sstream>
 #include <string>
+#include <string_view>
 
 #include "crt/arm_float.h"
 #include "effects_noted.h"
@@ -18,6 +19,7 @@
 #include "game/lua/lua_api.h"
 #include "game/lua/script_garbage.h"
 #include "game/script/arguments.h"
+#include "game/script/script_host.h"
 #include "game/tunables/world_tunables.h"
 #include "game/world/actor_class.h"
 #include "game/world/actor_class_parts.h"
@@ -32,6 +34,7 @@
 #include "game/world/player_movement.h"
 #include "game/world/samus_movement.h"
 #include "game/world/scenario.h"
+#include "game/world/script_component.h"
 #define private public
 #include "game/world/sub_areas.h"
 #undef private
@@ -74,11 +77,14 @@ template <class Of> struct Told : Of {
     }
 };
 
-// A function of a script: its name, then what it is given.
+// A function of a script: its name, then what it is given, after its entity for a trigger's own.
 int say_call(lua_State* L) {
     std::printf("script %s", lua_tostring(L, lua_upvalueindex(1)));
-    for (int i = 1; i <= lua_gettop(L); ++i)
+    const bool own = std::string_view(lua_tostring(L, lua_upvalueindex(1))).starts_with("Own.");
+    if (own) std::printf(" of %s", static_cast<const CEntity*>(script::check_object(L, 1))->name.c_str());
+    for (int i = 1 + own; i <= lua_gettop(L); ++i)
         if (const char* const text = lua_tostring(L, i)) std::printf(" '%s'", text);
+        else if (lua_isboolean(L, i)) std::printf(" %d", lua_toboolean(L, i));
         else if (const auto* const v = static_cast<const Vector3*>(lua_touserdata(L, i))) std::printf(" %x %x %x", bits(v->x), bits(v->y), bits(v->z));
     std::puts("");
     return 0;
@@ -87,7 +93,7 @@ int say_call(lua_State* L) {
 void add_script(const char* table) {
     lua_State* const L = lua::g_state;
     lua_newtable(L);
-    for (const char* const each : {"On", "OnEnable", "OnDisable", "OnA", "OnB"}) {
+    for (const char* const each : {"On", "OnEnable", "OnDisable", "OnA", "OnB", "OnEnter", "OnExit", "OnStay"}) {
         lua_pushfstring(L, "%s.%s", table, each);
         lua_pushcclosure(L, say_call, 1);
         lua_setfield(L, -2, each);
@@ -95,14 +101,14 @@ void add_script(const char* table) {
     lua_setglobal(L, table);
 }
 
-// The part that says an entity has a script.
-struct Script : CComponent {
-    explicit Script(CEntity& of) {
-        its.name = StringId("SCRIPT"), its.component = StringId("CScriptComponent");
-        settings = &its, entity = &of;
-        of.parts.append(this);
+// The part with an entity's script. 0: it has none; 1: one without a name; 2: "Own", which lacks "OnAllExit"; 3: one of which nothing is there.
+struct Script : CScriptComponent {
+    explicit Script(CEntity& of) { entity = &of, have(1); }
+    void have(uint32_t which) {
+        entity->ways[size_t(Way::kScript)] = which ? this : nullptr;
+        m_name.set(which == 2 ? "Own" : which == 3 ? "Gone" : "");
+        m_missing.clear();
     }
-    CCharClassComponent its;
 };
 
 std::unique_ptr<Shape> shape_of(Words& given) {
@@ -165,7 +171,7 @@ struct Level {
             has_areas |= triggers[i]->get_class() != &Trigger::s_class;
             triggers[i]->entity = &entity, entity.ways[size_t(Way::kTrigger)] = triggers[i];
             entity.parts.append(triggers[i]);
-            scripts[i] = new Script(entity);
+            scripts[i] = std::make_unique<Script>(entity);
         }
         for (int i = 0; i < 2; ++i) players[i] = make(i);
         link();
@@ -239,7 +245,7 @@ struct Level {
             players[0]->entity.ways[size_t(Way::kAnimation)] = how & 2 ? &players[0]->plays : nullptr;
         } else if (what == "scripted") {
             const uint32_t who = given.next(), has = given.next();
-            (who < 2 ? players[who]->script : *scripts[who - 2]).its.component = StringId(has ? "CScriptComponent" : "none");
+            (who < 2 ? players[who]->script : *scripts[who - 2]).have(has);
         } else if (what == "time") {
             g_game->m_game_time = given.real();
         } else if (what == "sounds") {
@@ -314,7 +320,7 @@ struct Level {
                 if (const auto* const box = dynamic_cast<const BoxShape*>(its->m_shape.get()))
                     std::printf(" %x %x %x %x", bits(box->m_least.x), bits(box->m_least.y), bits(box->m_most.x), bits(box->m_most.y));
             }
-            std::printf(" harms %d %x was %d%d calls %d sounds %d\n", t.m_harms, t.m_harms_by, t.m_was_on, t.m_was_off, t.m_calls_entity_script, t.m_sounds_so);
+            std::printf(" harms %d %x was %d%d calls %d%d%d%d%d sounds %d\n", t.m_harms, t.m_harms_by, t.m_was_on, t.m_was_off, t.m_calls_entity_script, t.m_script_has[0], t.m_script_has[1], t.m_script_has[2], t.m_script_has[3], t.m_sounds_so);
             for (const auto& c : t.m_conditions) {
                 const TriggeredAction& a = c->m_action;
                 std::printf(" condition '%s' %x '%s' %d%d%d%d%d%d %x %x %d does", c->m_name.c_str(), uint32_t(c->m_when), c->m_who.c_str(), c->m_top, c->m_bottom, c->m_left, c->m_right,
@@ -356,7 +362,7 @@ struct Level {
     std::unique_ptr<CEntity> places[3];
     Trigger* triggers[3];
     bool has_areas = false;
-    Script* scripts[3];
+    std::unique_ptr<Script> scripts[3];
     std::unique_ptr<Player> players[2];
 };
 
@@ -369,7 +375,8 @@ int main() {
     static SubAreas areas;
     g_sub_areas = &areas;
     lua::g_state = luaL_newstate();
-    add_script("X"), add_script("scenario");
+    script::add_game_to_scripts(lua::g_state);
+    add_script("X"), add_script("scenario"), add_script("Own");
     std::unique_ptr<Level> level;
     for (std::string line; std::getline(std::cin, line);) {
         Words words{std::istringstream(line)};

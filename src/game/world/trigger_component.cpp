@@ -23,6 +23,7 @@
 #include "game/world/sound_there.h"
 #include "game/world/player_movement.h"
 #include "game/world/scenario.h"
+#include "game/world/script_component.h"
 
 namespace msr::game {
 
@@ -217,12 +218,13 @@ void CTriggerComponent::left(ScenarioEntities& from) {
     if (found != from.m_triggers.end()) from.m_triggers.erase(found);
 }
 
-// The level's function, with the entity's name. FIX (A): none without a level, where the original reads through null. Left out: the one that the entity's own script has for it, with m_calls_entity_script (0x0020F0F0).
+// The level's function, with the entity's name. FIX (A): none without a level, where the original reads through null.
 void CTriggerComponent::tell_script(const char* event, const String& function) {
-    if (!has_script(*entity)) return;
-    if (m_calls_entity_script) log_once(std::string("Not called, as an actor's script isn't ported: its ") + event);
+    CScriptComponent* const its = script_of(*entity);
+    if (!its) return;
+    if (m_calls_entity_script && *its->m_name.c_str()) its->call_own(event);
     const auto* const scenario = static_cast<const Scenario*>(game_entities().m_scenario);
-    if (*function.c_str() && scenario) script::call((std::string(scenario->m_name.c_str()) + "." + function.c_str()).c_str(), {entity->name.c_str()});
+    if (*function.c_str() && scenario) its->call_any((std::string(scenario->m_name.c_str()) + "." + function.c_str()).c_str(), {entity->name.c_str()});
 }
 
 void CTriggerComponent::turned_on() {
@@ -288,22 +290,27 @@ void CTriggerComponent::is_left_empty(CEntity& by) {
     if (!entity->is_going) happens(Happens::kLeftEmpty, by);
 }
 
-// Left out: that a kept one's m_done is in the blackboard (0x001DB19C), and the function of the entity's own script, with m_calls_entity_script (0x0020F0F0).
+// Left out: that a kept one's m_done is in the blackboard (0x001DB19C).
 void CTriggerComponent::happens(Happens what, CEntity& to) {
+    bool any = false;                       // of the conditions waited for it, whoever they are for
     for (size_t i = 0; i < m_conditions.size(); ++i) {
         Condition& each = *m_conditions[i];
         if (what == Happens::kGoesOut) each.m_action.m_since = -1;
         if (each.m_when == Happens::kStays && each.m_interval >= 0 && g_game->m_game_time <= canonical(each.m_last + each.m_interval)) continue;
         if (each.m_when != what || !each.m_on || (!each.m_each_time && each.m_done)) continue;
+        any = true;
         if (*each.m_who.c_str() && !(to.actor_class && to.actor_class->name.hash() == each.m_who.hash())) continue;
         if (!is_on_side(each, to)) continue;
         const String& function = each.m_action.m_function;
-        if (has_script(to) && !each.m_action.m_calls_another && *function.c_str() && game_entities().m_scenario)
-            script::call(function.c_str(), {entity->name.c_str(), to.name.c_str(), direction_of(to)});
+        CScriptComponent* const theirs = script_of(to);
+        if (theirs && !each.m_action.m_calls_another && *function.c_str() && game_entities().m_scenario)
+            theirs->call_any(function.c_str(), {entity->name.c_str(), to.name.c_str(), direction_of(to)});
         act(each, to);
         if (!each.m_each_time) each.m_done = true;
     }
-    if (m_calls_entity_script && has_script(*entity)) log_once(std::string("Not called, as an actor's script isn't ported: its ") + kEvents[size_t(what)]);
+    CScriptComponent* const its = script_of(*entity);
+    bool& still = m_script_has[size_t(what)];
+    if (its && m_calls_entity_script && *its->m_name.c_str() && still) still = its->call_own(kEvents[size_t(what)], {to.name.c_str(), direction_of(to), any});
 }
 
 void CTriggerComponent::act(Condition& by, CEntity& on) { by.m_action.carry_out(on); }

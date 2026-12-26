@@ -28,6 +28,7 @@
 #include "game/world/movement.h"
 #include "game/world/scenario.h"
 #include "game/world/scenario_entities.h"
+#include "game/world/script_component.h"
 #include "game/world/spawn_group.h"
 #include "game/world/start_point.h"
 
@@ -234,7 +235,7 @@ void CSpawnPointComponent::came(CEntity& creature) {
     if (m_most < 0 && !(its && its->m_again)) m_died = false;
     creature.made_by = entity->name;
     if (its) its->creature_came(creature);
-    if (!has_script(*entity) || !*m_tells.c_str() || !script::find_function(lua::g_state, m_tells.c_str())) return;
+    if (!script_of(*entity) || !*m_tells.c_str() || !script::find_function(lua::g_state, m_tells.c_str())) return;
     script::push_object(lua::g_state, *entity);
     script::push_object(lua::g_state, creature);
     script::call_pushed(lua::g_state, 2, m_tells.c_str());

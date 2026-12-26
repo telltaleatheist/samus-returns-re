@@ -16,6 +16,7 @@
 #include "game/world/life_component.h"
 #include "game/world/model_component.h"
 #include "game/world/samus_movement.h"
+#include "game/world/script_component.h"
 
 namespace msr::game {
 
@@ -128,6 +129,9 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
     switch (kind) {   // the table at 0x00357878
         case 0:
             if (!cutscene_holds_fades()) play_one_of(*arguments);
+            return;
+        case 1: case 12: case 13:   // 0x00357C80
+            if (CScriptComponent* const its = script_of(*entity)) its->happened(kind, *arguments);
             return;
         case 45:
             if (!cutscene_holds_fades()) play_sound(*arguments);

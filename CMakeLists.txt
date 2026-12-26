@@ -313,6 +313,7 @@ add_library(msr_game STATIC
   src/game/world/scenario.cpp
   src/game/world/scenario_entities.cpp
   src/game/world/scenery_file.cpp
+  src/game/world/script_component.cpp
   src/game/world/item_life.cpp
   src/game/world/door_life.cpp
   src/game/world/door_shield_life.cpp
@@ -578,6 +579,9 @@ target_include_directories(water_in_play_probe PRIVATE tests/graphics)
 add_executable(sounds_in_play_probe EXCLUDE_FROM_ALL tests/world/sounds_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(sounds_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(sounds_in_play_probe PRIVATE tests/graphics)
+add_executable(scripts_in_play_probe EXCLUDE_FROM_ALL tests/world/scripts_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(scripts_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(scripts_in_play_probe PRIVATE tests/graphics)
 add_executable(door_shields_in_play_probe EXCLUDE_FROM_ALL tests/world/door_shields_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(door_shields_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(door_shields_in_play_probe PRIVATE tests/graphics)

@@ -32,6 +32,7 @@
 #include "game/reflection/class_table.h"
 #include "game/resource/graphics_resource.h"
 #include "game/resource/resource_manager.h"
+#include "game/script/script_host.h"
 #include "game/world/actor_classes.h"
 #include "game/world/entity_lists.h"
 #include "game/world/level_shapes.h"
@@ -136,6 +137,8 @@ int main() {
     for (const char* const pack : kPacks) CHECK(files->manager->mount(StringId(pack)));
     build_classes();
     lua::g_state = luaL_newstate();   // which a new actor clears a little of
+    script::ScriptHost no_scripts([](const std::string&, std::string*) { return false; });   // the actors' own aren't read
+    script::g_script_host = &no_scripts;
     GameClock clock;
     g_clock = &clock;
     clock.restart();

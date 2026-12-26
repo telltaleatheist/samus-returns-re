@@ -1,4 +1,4 @@
-// Our script host (src/game/script) on the commands of tests/script/script_calls.py and script_items.py, which have the original's side.
+// Our script host (src/game/script) on the commands of tests/script/script_calls.py, script_items.py and thing_scripts.py, which have the original's side.
 // stdin: a command to a line, its parts separated by tabs, texts in hex; stdout: what each says, then what it leaves.
 #include <bit>
 #include <cstdio>
@@ -17,6 +17,7 @@
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/frame_drawing.h"
+#include "game/graphics/animation_nodes.h"
 #include "game/lua/lua_state.h"
 #include "game/lua/script_garbage.h"
 #include "game/menus/menu_manager.h"
@@ -26,11 +27,13 @@
 #include "game/script/delayed_calls.h"
 #include "game/script/report.h"
 #include "game/script/script_host.h"
+#include "game/world/callbacks_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/husks.h"
 #include "game/world/inventory_component.h"
 #include "game/world/scenario.h"
+#include "game/world/script_component.h"
 #include "game/world/sub_areas.h"
 
 using namespace msr;
@@ -251,6 +254,73 @@ bool items_command(game::CInventoryComponent& has, const std::vector<std::string
     return true;
 }
 
+// What thing_scripts.py does with the script that she brings along. False for something else.
+struct Node : game::CAnimatedNode {
+    void play(float, const game::Action&, uint32_t) override {}
+};
+struct Thing {
+    explicit Thing(game::CEntity& of) {
+        script.entity = callbacks.entity = &of;
+        of.ways[static_cast<size_t>(game::Way::kScript)] = &script;
+    }
+    ~Thing() { script.entity->ways[static_cast<size_t>(game::Way::kScript)] = nullptr; }
+    static void write(MemoryStream& to, const std::vector<std::string>& part, size_t from) {
+        for (size_t i = from; i < part.size(); ++i) {
+            const std::string text = from_hex(part[i]);
+            to.write(text.c_str(), static_cast<uint32_t>(text.size()) + 1);
+        }
+        to.move_to(0);
+    }
+    void show() const {
+        std::printf("thing '%s' '%s' missing", script.m_path.c_str(), script.m_name.c_str());
+        for (const uint32_t each : script.m_missing) std::printf(" %08x", each);
+        std::printf("\n");
+    }
+    bool obey(const std::vector<std::string>& part) {
+        const std::string& what = part[0];
+        std::vector<std::string> texts;
+        if (what == "params") {
+            MemoryStream given;
+            write(given, part, 1);
+            script.set_params(given);
+        } else if (what == "begins") {
+            part[1] == "1" ? script.begin_play() : script.pre_begin_play();
+        } else if (what == "own" || what == "any") {
+            const auto v = values_of({part.begin() + 2, part.end()}, texts);
+            const std::string name = from_hex(part[1]);
+            const auto call = [&](game::CScriptComponent::Values values) {
+                return what == "own" ? script.call_own(name.c_str(), values) : script.call_any(name.c_str(), values);
+            };
+            std::printf("worked %d\n", v.empty() ? call({}) : v.size() == 1 ? call({v[0]}) : v.size() == 2 ? call({v[0], v[1]}) : call({v[0], v[1], v[2]}));
+        } else if (what == "event") {
+            static const char* const kNames[] = {"CallbackName", "Param1", "Param2"};
+            NamedValues with;
+            for (size_t i = 0; i < 3; ++i)
+                if (part[2 + i] != "-") with.set(StringId(kNames[i]), from_hex(part[2 + i].substr(1)).c_str());
+            Node node;
+            callbacks.happened(static_cast<int16_t>(std::stoi(part[1])), &with, node);
+        } else if (what == "byname") {
+            game::FunctionCall given;
+            given.function = StringId(part[1].c_str()), given.m30 = part[2] == "1";
+            if (given.m30) write(given.arguments, part, 3);
+            std::printf("answers %d", script.call(given));
+            if (!given.m30 && given.arguments.size()) {
+                char text[MemoryStream::kText + 1];
+                given.arguments.move_to(0);
+                given.arguments.read_text(text);
+                std::printf(" %u '%s'", given.arguments.size(), text);
+            }
+            std::printf("\n");
+        } else {
+            return false;
+        }
+        show();
+        return true;
+    }
+    game::CScriptComponent script;
+    game::CCallbacksComponent callbacks;
+};
+
 }  // namespace
 
 int main() {
@@ -274,6 +344,7 @@ int main() {
     std::unique_ptr<game::CEntity> samus, waits;   // of script_items.py: she with what she has, and one who isn't in play yet
     game::CCharClassComponent has_settings;
     std::unique_ptr<game::CInventoryComponent> has;
+    std::unique_ptr<Thing> thing;               // of thing_scripts.py
     const auto stop = [&] {
         delayed.reset();
         if (lua::g_state)
@@ -306,6 +377,7 @@ int main() {
             continue;
         }
         if (what == "new") {
+            thing.reset();
             stop();
             forget_samus();
             objects.clear();
@@ -460,6 +532,12 @@ int main() {
             lists.m_first_player = game::EntityHandle(samus.get());
             if (part[1] == "1") lists.m_player = game::EntityHandle(samus.get());
         } else if (has && items_command(*has, part)) {
+        } else if (what == "thing") {
+            thing = std::make_unique<Thing>(*samus);
+            thing->show();
+        } else if (what == "gone") {
+            thing.reset();
+        } else if (thing && thing->obey(part)) {
         } else if (what == "destroy") {
             objects.erase(part[1]);
         } else {
@@ -471,6 +549,7 @@ int main() {
             std::printf(" %s:%d", script.name.c_str(), script.loads);
         std::printf("\n");
     }
+    thing.reset();
     forget_samus();
     stop();
     return 0;

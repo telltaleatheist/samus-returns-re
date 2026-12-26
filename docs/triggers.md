@@ -69,7 +69,7 @@ When something happens (0x322EF8), all conditions are gone through in their orde
 
 **The interval.** While one stays, a condition with an interval of 0 or more counts when more than that has gone by since the last time. That is one time for all who stay, noted at the end of the trigger's step, whether anyone was in it or not.
 
-**Its own script.** With +0x2D set, the function `OnEnter`, `OnExit`, `OnAllExit` or `OnStay` of the trigger's own script is called last (0x20F0F0), with the entity's name, the way it went and whether any condition was up for it. No level sets it.
+**Its own script** ([lua.md](lua.md), "The scripts of things"). With +0x2D set, the function `OnEnter`, `OnExit`, `OnAllExit` or `OnStay` of the trigger's own script is called last (0x20F0F0), with the entity's name, the way it went and whether any condition was up for it. Once one isn't there or fails, it is not called again (+0x3A). `OnEnable` and `OnDisable` are called before the level's. No level sets it.
 
 **On and off.** Turned on and turned off, a trigger calls the functions it has for that, each once unless it is told each time (0x323D84, 0x3213AC). Their names are looked for in the level's own script. Turned off, all go out first.
 
@@ -125,7 +125,8 @@ The test `samus_in_play` walks through its first rooms. These triggers go off th
 | `TG_MeleeTutoCutscene` | `CurrentScenario.OnEnter_EnableFade` | `CurrentScenario.OnExit_DisableFade` |
 | `TG_StartMeleeReminderTuto` | `CurrentScenario.OnStartMeleeReminderTutoTrigger` | nothing |
 
-(1) Isn't there yet: the function is in a script that another actor of the level loads, `tutorialmissile` for the first, and the part that does it (`CScriptComponent`) isn't ported.
+(1) The function is in a script that another actor of the level brings along, `tutorialmissile` for the first. It is called, and asks that actor's part of the tutorial for the function of the same name. The three parts aren't ported, so it stops there with an error in the log:
+`CTutorialMissileComponent`, `CTutorialAimingComponent` and `CTutorialMissileAimingComponent`, all of `CTutorialComponent`, whose `OnEnter` is 0x34EB4C (table +0x84) and `OnExit` 0x34EA80 (+0x8C). Each kind has its own table +0x80 and +0x88: 0x3E4A38 and 0x3E49A8, 0x3CB784 and 0x3CB6E0, 0x431B7C and 0x431A8C. About 3.4 KB in all, without what they call.
 
 The level has 29 triggers. The test's way passes these five.
 
@@ -136,7 +137,6 @@ The level has 29 triggers. The test's way passes these five.
 - **Who else asks about water:** two enemies' code (0x3B7188, 0x414EA8), and the effects of the rolling ball (0x33AE60, 0x3432AC).
 - **The blackboard:** what a kept trigger remembers of its settings and of conditions that count once (0x3214DC, 0x5AF2E0, 0x1DB19C in 0x322EF8), and scripts that ask for it (0x22B8C8, 0x22C580, 0x23A8D8, 0x23E554, 0x5BE634). Until then a condition that
   counts once counts again when the level is loaded again. 2.5 KB.
-- **A trigger's own script** (0x20F0F0), as the part that has it isn't ported. The log says so once.
 
 ## Tests
 
@@ -146,6 +146,7 @@ The level has 29 triggers. The test's way passes these five.
   Stood in for: the scripts' own calls (0x203D84, 0x20F0F0), the action (0x202CF0, which `player_life` has), the sound itself, the blackboard (0x1DB19C), and whether an animation plays "grapplehang" (never). The tests of shapes against each other are [collision.md](collision.md)'s.
   Some triggers are water or slow; the players have a Gravity Suit or not, speeds, a chest and ears. Compared are the counts, whose actions are for water, the splashes and what sound is asked for. A player leaving water while nobody plays is kept out: the original reads through null there.
   Then the original alone is asked for a trigger for everyone: it touches the player's collider and still finds nobody.
+- `scripts_in_play`: in the first level Samus is held in each of the three triggers of the tutorials. Each function (1) is called once, and gets as far as said there.
 - `areas`: 300 such runs in which some of the three are areas of music or of a sound, with drawn names and numbers. Compared is also each sound that begins or ends and with what, whose music there is, and which sounds repeat. Stood in for: the music and the sounds themselves
   (0x1B5CB0, 0x172CA4, 0x1B1CA8, 0x1E490C); each sound that is asked for begins, so one that couldn't, or that ended by itself, isn't compared.
 - `water_in_play` in the game's second level: from the start point `ST_Teleporter_01_01` Samus runs into the pool beside it (`Water_Trigger_010`), with 0.6 of her speed and her actions for water, and out of it nothing slows her; with the Gravity Suit she runs as on land. Then

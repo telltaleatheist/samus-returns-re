@@ -74,10 +74,25 @@ def told():
     """0x203D84: a script's function, its format and what it is given."""
     line, rest = f"script {guest.text_at(guest.arg(1)).decode()}", [guest.arg(3), *guest.words(uc.reg_read(guest.arm.UC_ARM_REG_SP), 4)]
     for letter, value in zip(guest.text_at(guest.arg(2)).decode(), rest):
-        line += f" '{guest.text_at(value).decode()}'" if letter == "s" else f" {w(value)} {w(value + 4)} {w(value + 8)}"
+        line += {"s": lambda: f" '{guest.text_at(value).decode()}'", "b": lambda: f" {value & 0xFF}", "v": lambda: f" {w(value)} {w(value + 4)} {w(value + 8)}"}[letter]()
     # The scripts that ours has: X.OnA, but not X.OnNone. A trigger's own are called with the scenario before them.
     table, _, function = line.split(" ")[1].partition(".")
     return base.say(line) if table in ("X", "scenario") and function in ("On", "OnEnable", "OnDisable", "OnA", "OnB") else 0
+
+
+def text_of(text):
+    at = room(16)
+    uc.mem_write(at, text + b"\0")
+    return at
+
+
+def own():
+    """0x20F0F0: a function of the entity's own script."""
+    script, function = guest.text_at(word(guest.arg(0) + 0x5C)).decode(), guest.text_at(guest.arg(1)).decode()
+    line, rest = f"script {script}.{function} of {said_of(word(guest.arg(0) + 8))}", [guest.arg(3), *guest.words(uc.reg_read(guest.arm.UC_ARM_REG_SP), 4)]
+    for letter, value in zip(guest.text_at(guest.arg(2)).decode(), rest):
+        line += {"s": lambda: f" '{guest.text_at(value).decode()}'", "b": lambda: f" {value & 0xFF}", "v": lambda: f" {w(value)} {w(value + 4)} {w(value + 8)}"}[letter]()
+    return base.say(line, 1) if script == "Own" and function != "OnAllExit" else 0
 
 
 def acts():
@@ -88,7 +103,7 @@ def acts():
 
 for at, its in {**{each: sets_off("in", True) for each in (0x3239B0, 0x3557F4, 0x355CD0)}, **{each: sets_off("out", True) for each in (0x323674, 0x355780, 0x355BC4)}, 0x32376C: sets_off("stays", False), 0x323D30: sets_off("empty", False)}.items():
     uc.hook_add(guest.UC_HOOK_CODE, lambda *_, its=its: its(), begin=at, end=at)
-for at, its in {0x203D84: told, 0x202CF0: acts, 0x20F0F0: lambda: 1, 0x1DB19C: lambda: 0, 0x1035B8: lambda: uc.mem_write(guest.arg(0), guest.text_at(guest.arg(2)) + b"\0") or 0,
+for at, its in {0x203D84: told, 0x202CF0: acts, 0x20F0F0: own, 0x1DB19C: lambda: 0, 0x1035B8: lambda: uc.mem_write(guest.arg(0), guest.text_at(guest.arg(2)) + b"\0") or 0,
                 0x51D560: sounds(1, lambda: guest.arg(1)), 0x1B1A58: sounds(0, lambda: guest.arg(1)), 0x1CFED0: sounds(0, lambda: 0xFFFFFFFF), 0x365C6C: lambda: 0, 0x365CE8: lambda: 0, 0x1C895C: amount,
                 0x1EB828: lambda: int(guest.arg(0) == Original.now.scenario or guest.arg(1) == BALLS_CLASS and guest.arg(0) == word(Original.now.players[1] + 0x148)), 0x1A8F44: lambda: BALLS_CLASS,
                 0x19E888: lambda: 0, 0x1445DC: lambda: 0, 0x19DEA4: by_name, 0x203FCC: lambda: 0,
@@ -298,7 +313,11 @@ class Original:
             guest.put(self.players[0] + 0x15C, self.plays[0] if given[0] & 2 else 0)
         elif what == "scripted":
             who, has = given
-            guest.put((self.players + self.places)[who] + 0x140, room(0x70) if has else 0)
+            its = (self.players + self.places)[who]
+            guest.put(its + 0x140, script := room(0x70) if has else 0)
+            if has:
+                guest.put(script + 8, its)
+                guest.put(script + 0x5C, (0, 0, text_of(b"Own"), text_of(b"Gone"))[has])
         elif what == "time":
             guest.put(guest.GAME + 0x1860, given[0])
         elif what == "sounds":
@@ -369,7 +388,7 @@ class Original:
                 line += f" shape {kind:x} layers {word(collider + 0x88) & 0xFFFF:x}"
                 if kind == 4:
                     line += "".join(f" {w(its + offset)}" for offset in (0x44, 0x48, 0x4C, 0x50))
-            out.append(line + f" harms {byte(t + 0x18C)} {word(t + 0x190):x} was {byte(t + 0x172)}{byte(t + 0x173)} calls {byte(t + 0x2D)} sounds {byte(t + 0x38)}")
+            out.append(line + f" harms {byte(t + 0x18C)} {word(t + 0x190):x} was {byte(t + 0x172)}{byte(t + 0x173)} calls {byte(t + 0x2D)}{''.join(str(byte(t + 0x3A + each)) for each in range(4))} sounds {byte(t + 0x38)}")
             for c in walk(t + 0x1A4):
                 line = f" condition '{guest.text_at(word(c)).decode()}' {byte(c + 0x14):x} '{guest.text_at(word(c + 0x18)).decode()}' " + "".join(str(byte(c + at)) for at in range(0x2C, 0x32))
                 line += f" {w(c + 0x34)} {w(c + 0x38)} {byte(c + 0x110)} does" + "".join(f" '{guest.text_at(word(c + 0x3C + at)).decode()}'" for at in (0x0C, 0x20, 0x38, 0x50, 0x64, 0x78, 0x94, 0xAC))
@@ -464,6 +483,9 @@ def requests(rng, kinds=(PLAIN,) * 3):
         yield "params", i, box, params(rng, box)
         for _ in range(a((0, 1, 2, 3))):
             yield "call", i, *a_call(rng)
+        if rng.random() < 0.4:
+            yield "scripted", 2 + i, a((2, 2, 2, 3))
+            yield "call", i, "SetCallEntityLuaCallback", 1, b"\1"
     for who in (0, 1):
         yield "comes", who
     for _ in range(35):
@@ -509,7 +531,7 @@ def requests(rng, kinds=(PLAIN,) * 3):
             yield what, a((0, 0, 1, 2, 3, 3))
             yield "step", i
         elif what == "scripted":
-            yield what, rng.randrange(5), a((0, 1, 1))
+            yield what, rng.randrange(5), a((0, 1, 2, 2, 3))
         elif what == "going":
             yield what, i, a((0, 0, 1))
         elif what == "call":
@@ -584,7 +606,7 @@ def main():
             count += 1
             found.update(each.split(" ")[1] for each in wanted if each.startswith("Trigger"))
             found.update(["touch" for each in wanted if each.startswith("answers 1")])
-            found.update(["script" for each in wanted if each.startswith("script")] + ["edges let go" for each in wanted if each == "edges 0"])
+            found.update(["own script" for each in wanted if each.startswith("script Own")] + ["script" for each in wanted if each.startswith("script")] + ["edges let go" for each in wanted if each == "edges 0"])
             for each in wanted:
                 if each.startswith("fired"):
                     found["splash " + each.split("/")[-1].split(".")[0]] += 1
@@ -597,7 +619,7 @@ def main():
             if wanted != got:
                 differs = next(i for i in range(max(len(wanted), len(got))) if wanted[i:i + 1] != got[i:i + 1])
                 raise SystemExit(f"run {run}, request {count}: {line}\n  original {wanted[differs:differs + 2]}\n  ours     {got[differs:differs + 2]}\n  after {before[-6:]}")
-    for each in ("in", "out", "begins", "begins a loop", "ends", "music of an area") if areas else ("in", "out", "stays", "empty", "touch", "gone", "script", "acts", "edges let go", "over", "splash watersplash", "splash waterexit", "slowed", "dry in water", "ears under", "acts for water", "muffled"):
+    for each in ("in", "out", "begins", "begins a loop", "ends", "music of an area") if areas else ("in", "out", "stays", "empty", "touch", "gone", "script", "own script", "acts", "edges let go", "over", "splash watersplash", "splash waterexit", "slowed", "dry in water", "ears under", "acts for water", "muffled"):
         if found[each] < (20 if areas else 40):
             raise SystemExit(f"hardly any case of {each}: {found}")
     if not areas:

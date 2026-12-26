@@ -62,6 +62,7 @@
 #include "game/world/samus_model.h"
 #include "game/world/samus_movement.h"
 #include "game/world/scenario.h"
+#include "game/world/script_component.h"
 #include "game/world/door_life.h"
 #include "game/world/door_shield_life.h"
 #include "game/world/enemy_life.h"
@@ -294,6 +295,7 @@ std::span<CClass* const> all_classes() {
         &game::CAttackComponent::s_class,
         &game::CFactionComponent::s_class,
         &game::CCallbacksComponent::s_class,
+        &game::CScriptComponent::s_class,
         &game::CInventoryComponent::s_class,
         &game::CPositionalSoundComponent::s_class,
         &game::CFXComponent::s_class,

@@ -1151,11 +1151,11 @@ int main() {
         MadeUpInput looks{{}};
         run_game(kFrames, input, *files, nullptr, &looks);
     }
-    // The tutorials' functions come with the scripts of other actors, whose part for it isn't ported. docs/triggers.md
+    // The tutorials' functions come with the scripts of other actors. docs/triggers.md
     check(went_off == std::vector<std::string>{
-              "into TG_Tutorial_Missile: TutorialMissile.OnEnter, which isn't there", "out of TG_Tutorial_Missile: TutorialMissile.OnExit, which isn't there",
-              "into TG_Tutorial_Aiming: TutorialAiming.OnEnter, which isn't there", "out of TG_Tutorial_Aiming: TutorialAiming.OnExit, which isn't there",
-              "into TG_Tutorial_Shoot: TutorialMissileAiming.OnEnter, which isn't there", "out of TG_Tutorial_Shoot: TutorialMissileAiming.OnExit, which isn't there",
+              "into TG_Tutorial_Missile: TutorialMissile.OnEnter", "out of TG_Tutorial_Missile: TutorialMissile.OnExit",
+              "into TG_Tutorial_Aiming: TutorialAiming.OnEnter", "out of TG_Tutorial_Aiming: TutorialAiming.OnExit",
+              "into TG_Tutorial_Shoot: TutorialMissileAiming.OnEnter", "out of TG_Tutorial_Shoot: TutorialMissileAiming.OnExit",
               "into TG_MeleeTutoCutscene: CurrentScenario.OnEnter_EnableFade", "out of TG_MeleeTutoCutscene: CurrentScenario.OnExit_DisableFade",
               "into TG_StartMeleeReminderTuto: CurrentScenario.OnStartMeleeReminderTutoTrigger", "out of TG_StartMeleeReminderTuto: nothing",
               "into TG_SP_Spikes_001: nothing", "out of TG_SP_Spikes_001: nothing"},

@@ -1,5 +1,6 @@
 // A place in a level that notices who comes in, stays and goes out. docs/triggers.md.
 #pragma once
+#include <array>
 #include <cstdint>
 #include <memory>
 #include <vector>
@@ -71,7 +72,7 @@ class CTriggerComponent : public CComponent {
     int32_t m_low_pass_filter = -1;                  // +0x34
     bool m_sounds_so = false;                        // +0x38, now
     bool m_changes_sound = false;                    // +0x39
-    // +0x3A not kept, 4 bytes: whether the entity's script is still to be called, for each of the four things that happen
+    std::array<bool, 4> m_script_has{true, true, true, true};   // +0x3A, for each of what happens, whether the entity's own script is still told: until it has no function for it, or that fails
     std::vector<Inside> m_inside;                    // +0x40, a count and room for 16
     StringId m_player_inside;                        // +0x144, the name of the player who is in it, or empty
     String m_on_enable;                              // +0x148, a script's function

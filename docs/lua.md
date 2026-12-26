@@ -281,12 +281,21 @@ as docs/timing.md, "Where `dt` goes", says.
 | `gui_functions.cpp` | native functions that hand what a script gives to the menus: the picture sheets (docs/menus.md, "Picture sheets") |
 | `slow_motion_end.h`, `.cpp` | the function a script wants called when slow motion ends, `CallbackOnEndSlomo` and `CallbackOnEndSlomoWithParams` |
 | `vector_type.cpp`, `object_type.cpp` | `V3D` and the typed object. The display object has its metatable, with methods that aren't ported |
+| `../world/script_component.h`, `.cpp` | the script that an actor brings along |
 | `report.h` | what goes wrong with a script, for our log |
 
 **A native function that isn't ported** is there under its name. Calling it says so in the log, once, with its name and
 address, and returns nothing: the script reads nil where the original gives a value. Script errors are as silent for the
 game as in the original, but the log has each one once. One that comes back is told again at its 10th time, its 100th and
 so on, with the count (`src/app/script_log.h`).
+
+**The scripts of things.** An actor of a level can bring a script along (`src/game/world/script_component.h`, `CScriptComponent`, record 0x79AC60, table 0x6CFA74, 0x70 bytes). Its file or the level's gives a path and a name (0x2F7F34);
+the script is loaded under that name and its main is called. As the actor goes, it is unloaded (0x2F80B4), or only counted down while another has it too.
+
+- **Its own functions** (0x20F0F0) are "Name.Function" and get the entity before anything else: `PreBeginPlay` (0x2F7C6C) and `BeginPlay` (0x2F7E14), what the game's code calls by name, and what an action of its animation names: events
+  of the kinds 1, 12 and 13, with none, one or two texts (0x2F7C90).
+- **Any script's function** (0x203D84) is called the same way without the entity. Spaces in its name are dropped.
+- **One that isn't there** is remembered (+0x30) and never looked for again by that part, even if a script adds it later. One that stops with an error is called again the next time.
 
 **A typed object's functions** read their arguments from a stream in the original (0x228618), each as it likes. Ours take
 the ones they were registered with; other types are reported and the function isn't called. The letter `o`, which 3
@@ -314,6 +323,7 @@ the game's float mode:
 | `lua_suite` | 19 scripts of the official 5.1 test suite the same way, with failed asserts printed instead of stopping | the same |
 | `lua_shipped` | every script in the player's dump, loose and in packs, through our loader and back out through our writer | all 242 load, and come back byte for byte |
 | `script_items` | what an entity has, by its own functions and the scripts' ([entities.md](entities.md)): 50 runs of drawn commands | the same |
+| `thing_scripts` | the script that an actor brings along: 60 runs of drawn commands, with files that aren't there or are no Lua, functions that are missing, come later or fail, and an action's events | what the scripts print, the path, the name and the missing functions, Lua's stack and the loaded scripts |
 | `script_calls` | loading, calling and unloading made-up scripts, native functions' arguments, `V3D`, typed objects, the delayed calls, the call at slow motion's end, the camera's presets, what else the start-up scripts hand to the game, the blackboards, and the menus' picture sheets: 150 runs of drawn commands | the same |
 | `open_dump_real` | the seven start-up scripts from the player's dump, in our program | all load, and no function they call is missing |
 | `random_00103580` | 20,000 numbers of `rand`, from the start and from 49 seeds | the same |

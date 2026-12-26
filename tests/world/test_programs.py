@@ -32,6 +32,7 @@ program("melee_camera_cut_by_level", target="melee_in_play_probe", arguments=["l
 program("near_aim_in_play", target="near_aim_in_play_probe", needs=["MSR_DUMP"])
 program("water_in_play", target="water_in_play_probe", needs=["MSR_DUMP"])
 program("sounds_in_play", target="sounds_in_play_probe", needs=["MSR_DUMP"])
+program("scripts_in_play", target="scripts_in_play_probe", needs=["MSR_DUMP"])
 program("door_shields_in_play", target="door_shields_in_play_probe", needs=["MSR_DUMP"])
 program("beams_in_play", target="beams_in_play_probe", needs=["MSR_DUMP"])
 program("frozen_in_play", target="frozen_in_play_probe", needs=["MSR_DUMP"])

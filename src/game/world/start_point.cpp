@@ -9,14 +9,18 @@
 #include "game/collision/find_contact.h"
 #include "game/collision/space.h"
 #include "game/engine/game_steps.h"
+#include "game/lua/script_garbage.h"
 #include "game/reflection/declare.h"
+#include "game/script/script_host.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/level_shapes.h"
 #include "game/world/model_component.h"
 #include "game/world/player_movement.h"
+#include "game/world/scenario.h"
 #include "game/world/scenario_entities.h"
+#include "game/world/script_component.h"
 #include "game/world/trigger_component.h"
 
 namespace msr::game {
@@ -53,13 +57,22 @@ int32_t CStartPointComponent::call(FunctionCall& given) {
     return 1;
 }
 
-// Left out: the script's function, as the part that has the script isn't ported, and the elevators' message (0x001663E4).
+// Left out: the elevators' message (0x001663E4).
 void CStartPointComponent::arrived(CEntity& player) {
     if (auto* const its = dynamic_cast<CCharacterMovement*>(player.way(Way::kSamusMovement))) {
         if (!its->on_ground) its->on_ground = true, its->ground_changed();
         if (its->in_air) its->in_air = false, its->air_changed();
     }
-    if (*on_teleport.c_str()) log_once(std::string("Not called, as an actor's script isn't ported: ") + on_teleport.c_str());
+    if (script_of(*entity) && *on_teleport.c_str()) {
+        std::string function = on_teleport.c_str();            // without a dot one of the level's
+        const auto* const scenario = static_cast<const Scenario*>(game_entities().m_scenario);
+        if (function.find('.') == std::string::npos && scenario) function = std::string(scenario->m_name.c_str()) + "." + function;
+        if (script::find_function(lua::g_state, function.c_str())) {
+            script::push_object(lua::g_state, *entity);
+            script::push_object(lua::g_state, player);
+            script::call_pushed(lua::g_state, 2, function.c_str());
+        }
+    }
     if (!*camera.c_str() || !game_entities().m_scenario) return;
     CLogicCamera* const wanted = find_level_camera(game_entities(), StringId(camera.c_str()));   // @ 0x001FA944
     if (CCameraComponent* const its = game_camera(game_entities()); wanted && its) its->show(*wanted, camera_at_once, true, true);
