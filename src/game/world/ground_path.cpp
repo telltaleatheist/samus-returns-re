@@ -179,6 +179,11 @@ int32_t GroundPath::nearest(const Vector2& to, float* share, Vector2* at) const 
     return found;
 }
 
+float GroundPath::distance(uint32_t number, const Vector2& from) const {
+    Vector2 there;
+    return canonical(std::sqrt(square_to_line(line(number), from, there)));
+}
+
 void GroundPath::clear() {
     m_points.clear();
     m_closed = false;

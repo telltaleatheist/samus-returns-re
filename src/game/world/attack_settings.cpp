@@ -1,12 +1,17 @@
 #include "game/world/attack_settings.h"
 
+#include <bit>
 #include <cmath>
 
 #include "crt/arm_float.h"
 #include "crt/random.h"
 #include "game/engine/game_steps.h"
+#include "game/graphics/animation_nodes.h"
+#include "game/graphics/animation_tree.h"
 #include "game/reflection/declare.h"
+#include "game/world/actor_actions.h"
 #include "game/world/ai_component.h"
+#include "game/world/animation_component.h"
 #include "game/world/attack.h"
 #include "game/world/attack_turns.h"
 #include "game/world/entity.h"
@@ -80,6 +85,27 @@ bool player_is_right(uint32_t wanted, const CEntity* target) {
     return wanted & CAttackPreset_Default::kInAir ? moves->in_air : right;
 }
 
+// An action plays that has turned it round if it is cut short. @ 0x00354068
+bool is_turning(const CEntity& entity) {
+    constexpr int16_t kTurned = 0x93;
+    const auto* const animation = dynamic_cast<const CAnimationComponent*>(entity.way(Way::kAnimation));
+    if (!animation || !animation->m_tree) return false;
+    for (const CAnimatedNode* const node : animation->m_tree->m_animated)
+        if (const Action* const action = node->m_runs ? node->m_playing.m28 : nullptr)
+            for (const ActionNote& note : action->notes[1])
+                if (note.kind == kTurned) return true;
+    return false;
+}
+
+// It looks to its target, or away from it while it turns; what stands straight above or below counts either way. Compared as bits.
+bool looks_to(const CEntity& own, const CEntity& target) {
+    const auto* const moves = dynamic_cast<const CMovementComponent*>(own.way(Way::kMovement));
+    if (!moves) return true;
+    const Vector3 here = own.place.place(), there = target.place.place();
+    const float along = canonical(canonical(moves->look.x * canonical(there.x - here.x)) + canonical(moves->look.y * canonical(there.y - here.y)));
+    return is_turning(own) ? std::bit_cast<int32_t>(along) <= 0x33FFFFFF : std::bit_cast<uint32_t>(along) <= 0xB3FFFFFF;
+}
+
 bool distance_is_right(const CCharClassAttack& its, const CEntity& own, const CEntity& target) {
     float least = its.least_distance(own), most = its.most_distance(own);
     least = least >= 0 ? canonical(least + target.mC0) : -1.0f;
@@ -96,6 +122,7 @@ bool CAttackPreset_Default::allows(const AttackAsked& asked, const CCharClassAtt
     if (!CAttackPreset::allows(asked, its) || is_too_soon(asked, *this)) return false;
     const CEntity* const target = asked.m_own ? target_of(*asked.m_own) : nullptr;
     if (m_player_is && !player_is_right(m_player_is, target)) return false;
+    if (asked.m_minds_look && target && m_looks_to_target && !looks_to(*asked.m_own, *target)) return false;
     return !m_minds_distance || !target || distance_is_right(its, *asked.m_own, *target);
 }
 

@@ -76,14 +76,17 @@ AI's +0x1C0). The attack is asked with how far off the target is, from middle to
 - **The creature:** in the air or not (+0x28), and able to reach its target, if that is asked (+0x51).
 - **The distance** is between +0x78 and +0x7C, each made longer by the target's own size (its +0xC0), and the target is no more than +0x74 above. An attack that the AI chose already, and whose creature was stopped on its
   way, may begin from farther off as well.
+- **The path,** for one that goes along the ground (0x5A04F4, 0x5A0714): the target is no farther past the end ahead of it than the attack reaches. And when the end behind it is too near for it to go back to the least distance, a target
+  nearer than what it lacks is let alone.
 - **The target** (+0x4C): in the air or on the ground, not hanging, not crouched, not a ball.
-- **The preset** (0x5B9784): it is enabled; the same attack wasn't made in the last `m_fRepeatAttackTime` seconds; the player is on the floor or in the air (+0x44); and with +0x4C the distance counts once more, now with the depth
+- **The preset** (0x5B9784): it is enabled; the creature looks to its target (`m_bCheckViewDirection`), or away from it while an action plays that has a note of kind 0x93 for when it is cut short (0x354068); the same attack wasn't made in the last `m_fRepeatAttackTime` seconds; the player is on the floor or in the air (+0x44); and with +0x4C the distance counts once more, now with the depth
   as well, and with no exception.
 
 After an attack its AI pauses for a time between `m_fMinNextAttackTime` and `m_fMaxNextAttackTime` by chance (0x5BA3EC). It remembers its last ten attacks and when they ended (0x25794C).
 
 In a behavior tree `CCanAttackCondition` (0x283610) asks for one attack by its name, or for the one that the AI chose. It says no as well while the creature turns (the tag "Turn"). `CAttackAction` (0x27AA68) begins it, and runs until the
-attack is over. When it is aborted, `m_bWaitOnAbort` has it wait for that too.
+attack is over. When it is aborted, `m_bWaitOnAbort` has it wait for that too. `CCheckCancelAttackOrderAction` (0x298AA4) asks all of this again in each step for the attack that the AI chose ahead, while none is at play, and lets it go
+when the answer is no; with `m_bCheckRotation` off it doesn't mind where the creature looks.
 
 ## Which attack comes next (0x256CC4)
 
@@ -140,8 +143,9 @@ It hurts by its touch, as at any other time, but more: the action of the dive na
 - Of `CAIAttackComponent`: what a counter does to the creature (0x325634), for which scripts give two actions and a time ("SetAttackFailParams"), and that attacks hear how a step of the movement ended (0x3253D0, 0x325560).
 - Of taking turns: the pause for all after the attack of one whose AI asks for it (its settings' +0xD9, with 0x255EA8, 0x27491C and the list's +0x94, and in 0x5E19D4); the switch at the list's +0x84, with which 0x5E19D4 asks for less; that a script (0x23E20C) and a cutscene (0x1BA3F4) have all choose; and that a creature gives up its turn when its preset changes (0x257F68, 0x2570F0).
 - That the AI chooses another attack in its step when it waits too long (0x256930, 0x259B00). A preset without `m_fAbuseTime` never asks for that. One boss puts its attacks in an order of its own (0x2584E4, in the vtable at 0x6D0758).
-- In 0x5E19D4: a target that is held (+0x80, 0x5A991C), a boss's attacks (+0x68), how far along the creature's path the target is (0x5A0714, 0x5A04F4), a free line to the target (+0x30, 0x5A39D4), Samus as a ball
+- In 0x5E19D4: a target that is held (+0x80, 0x5A991C), a boss's attacks (+0x68), a free line to the target (+0x30, 0x5A39D4), Samus as a ball
   (+0x4C, bit 0x10), and that "Ignore Attack" may end with the action (in 0x5E2D70).
-- In 0x5B9784: whether the creature looks to its target or away (`m_bCheckViewDirection`, `m_bCheckNotViewDirection`), places that the target must be past (+0x5C, +0x74, +0x8C, 0x5A0384), room behind (+0x48, 0x5DE3A4) and a
+- In 0x5B9784: whether the creature looks away from its target (`m_bCheckNotViewDirection`), which way one looks that goes along walls (0x5A8FDC), or whose movement is a `CSideEnemyMovement` or a kind of it (0x5B30E8: by the step of its path, turned
+  round by bits of its animation part's +0x128, or by its angles). Ours takes the movement's +0x48 for all. That is right for a `CEnemyMovement`, as the hornoad's; the gullugg's is a side one, but its preset has `m_bCheckViewDirection` off. And places that the target must be past (+0x5C, +0x74, +0x8C, 0x5A0384), room behind (+0x48, 0x5DE3A4) and a
   boss's phase (+0x50, +0x54).
 - Every other creature's own attacks: its list is empty, and no attack begins.

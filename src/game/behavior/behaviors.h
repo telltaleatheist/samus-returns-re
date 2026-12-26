@@ -287,4 +287,17 @@ class CCheckDamageAndTurnAction : public CBaseAction {
     StringId m_seconds_name{""};                     // +0x24
 };
 
+// Goes on for good: the attack that its AI chose ahead is let go once it may not begin any more, while none is at play. vtable 0x006E3598
+class CCheckCancelAttackOrderAction : public CBaseAction {
+ public:
+    static constexpr uint32_t k3dsSize = 0x1C;
+    static CClass s_class;   // @ 0x0077D010
+    static void declare(Declare<CCheckCancelAttackOrderAction>& d);  // @ 0x00298C08
+    const CClass* get_class() const override { return &s_class; }
+    BehaviorStatus run(float delta) override;                        // @ 0x00298AA4
+    BehaviorStatus abort() override { return BehaviorStatus::kAborted; }   // @ 0x00298C00
+
+    bool m_minds_look = true;                        // +0x18, also once it doesn't look to its target
+};
+
 }  // namespace msr::game

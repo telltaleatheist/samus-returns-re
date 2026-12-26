@@ -12,6 +12,8 @@ It does nothing unless the part, its entity and the level are on. Then, in this 
 1. The clocks go on. There are two kinds: seconds left, which end at 0, and seconds since something, which are below 0 while it hasn't happened. How long it has been on the screen, and how long off it.
 2. Is it ignored? Its action has the tag "Ignore AI", or it was told so for some seconds (+0x21E, +0x220).
 3. Is there a target (0x259580)? It is whoever is the player (0x19E80C). Without a path to keep to, a target that is there can always be reached.
+   For one that goes along the ground (`m_follows` 1) the target must be above one of the lines of [its path](enemy-movement.md), or beside it by no more than half of the creature's width and half of Samus's. Then it is there (+0x38),
+   and it can be reached (+0x2E) if it is no higher above the nearest such line than the creature is tall and half of Samus. The last such line's number is kept (+0x3C).
 4. The state steps.
 5. The values `bImpacted`, `bDamaged` and `bEntityImpacted` are off again: what happened to it holds for one step.
 6. **A creature that was made out of view falls asleep** (0x5927A4), once, at its first step after the entity's second, unless `m_bSuspendIfNotInFrustum` is off. The entity's own rules wake it
@@ -47,6 +49,7 @@ its parent, which goes to the front of the queue, and so does each child that be
 | `CWasImpacted` | asks whether the last hit was less than `m_fTime` seconds ago; with `m_bCheckTargetInTheBack` also whether its target is behind it, and it may turn ([hits](#hits)) |
 | `CTurnWhenImpacted` | when it was hit less than `m_fTimeSinceLastImpact` seconds ago and its target is behind it, turns it round |
 | `CCheckDamageAndTurnAction` | the same once hits have taken so much energy, or its target could be reached for so long |
+| `CCheckCancelAttackOrderAction` | goes on for good; lets the attack go that the AI chose ahead, once it may not begin any more ([attacks.md](attacks.md), "Taking turns") |
 | `CSetCrazyEndAnimAction` | once its action has the tag "Allow Crazy End", starts the one that ends being crazy |
 | `CIdleAction` | goes on until it is aborted; in each step it orders the creature to stand where it is, and to look at its target, or with `m_bUpdateViewDirection` off to where it was last told to look |
 
@@ -141,7 +144,7 @@ Its settings name the creature's life ([life.md](life.md)). One whose AI says so
 
 - **Of the tree:** that all choose their attacks when a tree begins (in 0x371E48, with the settings' +0x11D), what nodes hear of events (0x371DB8). `CTargetDistanceCondition` (0x2919D8). An action that waits for its own end, or begins where the last one was (in 0x280D88). A node that a script adds (0x27AC1C). The classes of nodes that only other creatures' trees have.
 - **Attacks:** 0x5BABF4 and the settings' +0x30, and that it chooses another when it waits too long for the one it chose (0x256930, 0x259B00). Who chooses first: [attacks.md](attacks.md), "Taking turns".
-- **Paths:** whether a target can be reached by one (in 0x259580); a path
+- **Paths:** whether a target can be reached by one along walls (the settings' +0x99 at 2, in 0x259580; and that the settings' +0x118, which is 0 and which nothing found sets, is added to that height while Samus hangs); a path
   along the ground, for those who walk (0x25A344).
 - **Of its navigation:** the modes 3 and 4 (0x42C048, 0x4461B8); a function to call once it stands or is at a path's end (an order's +0x1C). What the part hears of its movement and its collision (0x3A1BC0, 0x3A1840) goes to the modes, and these four do nothing with it.
 - **What it hears of events of actions, and what scripts call it for** (0x258084, 0x5A2448), its next way to attack after a hit (0x257F68; those ported have one), what it does when a shot of three hits it and it lives (its vtable +0x148, 0x259564, which does nothing in most), and that it is one of four lists' members (0x5414F4, 0x5415B0, 0x54166C, 0x541724).

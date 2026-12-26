@@ -8,6 +8,9 @@
 #include "crt/arm_int.h"
 #include "crt/random.h"
 #include "game/behavior/behavior_tree.h"
+#include "game/collision/collider.h"
+#include "game/collision/plane.h"
+#include "game/collision/shape.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/animation_nodes.h"
 #include "game/reflection/declare.h"
@@ -52,6 +55,17 @@ void count_down(float* seconds, float delta) {
 void add_to_one(bool holds, float* held, float* not_held, float delta) {
     add(holds ? held : not_held, delta);
     *(holds ? not_held : held) = 0;
+}
+
+// The shape that counts of what moves so, and how wide and high the box around it is.
+const Shape* shape_of(const CEntity& entity, Way way) {
+    const auto* const moves = dynamic_cast<const CCharacterMovement*>(entity.way(way));
+    const Collider* const used = !moves ? nullptr : moves->m_by_action ? moves->m_by_action : moves->m_usual;
+    return used ? used->m_shape.get() : nullptr;
+}
+Vector2 size_of(const Shape& shape) {
+    const Bounds3 box = const_cast<Shape&>(shape).box(shape.m_place);
+    return {canonical(box.most.x - box.least.x), canonical(box.most.y - box.least.y)};
 }
 
 // Along a path, faster than it is told to. In 0x0025B630, with 0x003A1800
@@ -493,8 +507,36 @@ HitResult CAIComponent::met_hit(Hit&) {
 
 // Left out: the path that it has to keep to, without which every target can be reached.
 void CAIComponent::look_for_target(bool* reached, bool* there, int32_t* on_side) const {
-    *reached = *there = target_of(*entity) != nullptr;
+    const CEntity* const target = target_of(*entity);
+    *reached = *there = target != nullptr;
     *on_side = -1;
+    if (!target || !m_own || m_own->m_follows != CCharClassAIComponent::Follows::kGround || m_path.lines() == 0) return;
+    const Vector3 its_place = target->place.place();
+    const Vector2 at{its_place.x, its_place.y};
+    float aside = 0, high = 0;                       // the target is over a line also with a part of its width or the creature's
+    const Shape *const own = shape_of(*entity, Way::kMovement), *const hers = shape_of(*target, Way::kPlayerMovement);
+    if (own && hers) {
+        const Vector2 mine = size_of(*own), its = size_of(*hers);
+        aside = canonical(canonical(mine.x * 0.5f) + canonical(its.x * 0.5f));
+        high = canonical(mine.y + canonical(its.y * 0.5f));
+    }
+    float nearest = 0x1.fffffep127f;
+    for (uint32_t i = 0; i < m_path.lines(); ++i) {
+        const GroundPath::Line line = m_path.line(i);
+        const Vector2 up = plane::left_of(plane::minus(line.to, line.from)), from = plane::minus(at, line.from);
+        const float far_off = canonical(std::sqrt(plane::dot(from, from)));
+        const Vector2 way = far_off == 0 ? from : plane::times(from, canonical(1.0f / far_off));
+        if (!(plane::dot(up, way) > 0) || !(line.from.x <= canonical(at.x + aside)) || !(canonical(at.x - aside) <= line.to.x)) continue;
+        *on_side = int32_t(i);
+        if (const float far = m_path.distance(i, at); !crt::le_or_nan(nearest, far)) nearest = far;
+    }
+    *there = *on_side >= 0;
+    *reached = *there && crt::le_or_nan(nearest, high);
+}
+
+std::optional<float> CAIComponent::path_end(bool to_left) const {
+    if (!m_own || m_own->m_follows != CCharClassAIComponent::Follows::kGround || m_path.lines() == 0) return std::nullopt;
+    return to_left ? m_path.line(0).from.x : m_path.line(m_path.lines() - 1).to.x;
 }
 
 // Left out: its attacks (0x005BABF4, 0x00256930), and the effect of one that is crazy (in 0x00255EFC).

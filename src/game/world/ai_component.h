@@ -1,6 +1,7 @@
 // The AI part of a creature: what it knows from step to step, and the state that says what it does. docs/ai.md.
 #pragma once
 #include <cstdint>
+#include <optional>
 
 #include "game/base/list.h"
 #include "game/base/string.h"
@@ -163,6 +164,8 @@ class CAIComponent : public CComponent {
     // One of its preset's paths: of those that its target is over or under the one whose middle is nearest to it, else the one with the nearest middle, else any.
     // Null without one. @ 0x005A22F8
     const LevelPath* choose_path() const;
+    // Where its path along the ground ends to that side; none for one that doesn't walk along the ground, or without a path. @ 0x005A04F4, 0x005A0714
+    std::optional<float> path_end(bool to_left) const;
     const LevelPath* path_in_front() const;                          // the one whose middle is nearest, on the side that it looks to. @ 0x005A51CC
     bool target_is_over(const LevelPath& path) const;                // or under it; false for a path of several lines. @ 0x005A0424
 
@@ -182,10 +185,12 @@ class CAIComponent : public CComponent {
 
     const List<String>& paths_of_preset() const;                     // vtable +0x100. @ 0x005A0AB8
 
+    // Whether there is a target, and whether it could be reached; for one that goes along the ground, whether it is above a line of its path, and
+    // no higher than the two are tall, with that line's number. Left out: one that goes along walls. vtable +0x168. @ 0x00259580
+    virtual void look_for_target(bool* reached, bool* there, int32_t* on_side) const;
+
  private:
     int32_t nearest_path(const List<String>& names) const;           // -1 for none. @ 0x005A1AFC
-    // Whether there is a target, and whether it could be reached. vtable +0x168. @ 0x00259580
-    virtual void look_for_target(bool* reached, bool* there, int32_t* on_side) const;
     virtual void ignored_changed() {}                                // vtable +0x164. @ 0x00256D24
 
  public:

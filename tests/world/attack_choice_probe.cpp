@@ -15,9 +15,14 @@
 #include "game/base/named_values.h"
 #include "game/behavior/behaviors.h"
 #include "game/collision/collider.h"
+#include "game/collision/shape.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/graphics/animation_nodes.h"
+#include "game/graphics/animation_tree.h"
+#include "game/graphics/animation_tree_file.h"
 #include "game/world/action_tags.h"
+#include "game/world/actor_actions.h"
 #include "game/world/ai_attack_component.h"
 #include "game/world/ai_component.h"
 #include "game/world/animation_component.h"
@@ -63,6 +68,10 @@ struct Words {
     String string() { return String(text().c_str()); }
 };
 
+struct Node : CAnimatedNode {
+    void play(float, const Action&, uint32_t) override {}
+};
+
 // What one creature has; the settings belong to it.
 struct Creature {
     CCharClassBehaviorTreeAIComponent ai_settings;
@@ -93,6 +102,14 @@ int main() {
     CAnimationComponent animation, her_animation;
     CEnemyMovement moves;
     CSamusMovement her_moves;
+    const AnimationTreeFile no_file{StringId("made up")};
+    AnimationTree& tree = *new AnimationTree(no_file);   // these stay to the end
+    Node& node = *new Node;
+    Action& action = *new Action(1);
+    node.m_tree = &tree, node.m_runs = true, node.m_playing.m28 = &action;
+    tree.m_animated.push_back(&node);
+    animation.m_tree = &tree;
+    Collider usual[2], by_action[2];
     moves.entity = &entity, her_moves.entity = &hers;
     const Handle<Collider> floor(new Collider);
     std::unique_ptr<Creature> now;
@@ -124,6 +141,7 @@ int main() {
             preset.m_enabled = words.next(), preset.m_least_pause = words.real(), preset.m_most_pause = words.real(), preset.m_again_after = words.real();
             preset.m_player_is = words.next(), preset.m_minds_distance = words.next();
             for (float* const each : {&preset.m_near, &preset.m_medium, &preset.m_far, &preset.m_abused_near, &preset.m_abused_medium, &preset.m_abused_far}) *each = words.real();
+            preset.m_looks_to_target = words.next();
         } else if (what == "ai") {
             CAIComponent& ai = now->ai;
             ai.m_forced_attack = words.name();
@@ -148,6 +166,33 @@ int main() {
             entity.mC0 = words.real(), hers.mC0 = words.real();
             entity.place.put_at(words.vector()), hers.place.put_at(words.vector());
             her_moves.kept_touch.m_contact.m_normal = words.vector();
+        } else if (what == "ground") {
+            GroundPath& path = now->ai.m_path;
+            path.clear();
+            path.m_closed = words.next();
+            const uint32_t which = words.next(), notes = words.next();
+            action.notes[1].clear();
+            if (notes >= 2) action.notes[1].emplace_back().kind = 4;
+            if (notes == 1 || notes == 2) action.notes[1].emplace_back().kind = 0x93;
+            moves.look = words.vector();
+            for (int i = 0; i < 2; ++i) {
+                CCharacterMovement& its = i ? static_cast<CCharacterMovement&>(her_moves) : moves;
+                auto box = std::make_unique<BoxShape>();
+                box->m_least.x = words.real(), box->m_least.y = words.real(), box->m_most.x = words.real(), box->m_most.y = words.real();
+                const bool by = which >> i & 1;
+                its.m_usual = &usual[i], its.m_by_action = by ? &by_action[i] : nullptr;
+                usual[i].m_shape.reset();
+                (by ? by_action : usual)[i].m_shape = std::move(box);
+            }
+            for (uint32_t left = words.next(); left--;) {
+                const float x = words.real(), y = words.real();
+                path.m_points.append({{x, y}, GroundPath::Of::kWall});
+            }
+        } else if (what == "target") {
+            bool reached = false, there = false;
+            int32_t line = 0;
+            now->ai.look_for_target(&reached, &there, &line);
+            std::printf("reached %d there %d line %x\n", reached, there, uint32_t(line));
         } else if (what == "tags") {
             for (std::set<std::string>& its : tags) {
                 its.clear();
@@ -203,6 +248,16 @@ int main() {
             crt::seed_random(words.next());
             const bool holds = node.holds();
             std::printf("holds %d\n", holds);
+        } else if (what == "chooses") {
+            const uint32_t chosen = words.next();
+            now->ai.m_chosen = chosen ? &now->attacks[chosen - 1] : nullptr;
+        } else if (what == "cancel") {
+            CCheckCancelAttackOrderAction node;
+            node.m_entity = &entity, node.m_minds_look = words.next();
+            const uint32_t at_play = words.next();
+            now->part.m_attack = at_play ? &now->attacks[at_play - 1] : nullptr;
+            std::printf("status %d\n", int(node.run(0)));
+            std::printf("chosen %d\n", now->ai.m_chosen ? int(now->ai.m_chosen - now->attacks) + 1 : 0);
         } else if (what == "act") {
             CAttackAction node;
             node.m_entity = &entity, node.m_attack = words.string(), node.m_attack_name = words.name(), node.m_ends_it_first = words.next();

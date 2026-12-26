@@ -106,6 +106,7 @@ std::span<CClass* const> all_classes() {
         &game::CSetEndAnimAction::s_class,
         &game::CAttackAction::s_class,
         &game::CStorePosInBlcAction::s_class,
+        &game::CCheckCancelAttackOrderAction::s_class,
         &game::CFollowPathAction::s_class,
         &game::CGotoAction::s_class,
         &game::CPatrolBlcPosAction::s_class,

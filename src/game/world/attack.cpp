@@ -1,5 +1,8 @@
 #include "game/world/attack.h"
 
+#include <cmath>
+#include <optional>
+
 #include "crt/arm_float.h"
 #include "game/world/action_tags.h"
 #include "game/world/ai_attack_component.h"
@@ -64,12 +67,33 @@ bool CAttack::distance_is_right(const AttackAsked& asked) const {
     least = least >= 0 ? canonical(least + outside) : -1.0f;
     most = most >= 0 ? canonical(most + outside) : -1.0f;
     const bool near_enough = most < 0 || asked.m_far < 0 || asked.m_far <= most;
-    if (least < 0) return near_enough;
-    const bool far_enough = asked.m_near < 0 || least <= asked.m_near;
-    if (far_enough && near_enough) return true;
+    const bool far_enough = least < 0 || asked.m_near < 0 || least <= asked.m_near;
+    const bool right = far_enough && near_enough, may_be_wrong = !(least < 0) && (most < 0 || far_enough);
+    return (right || (may_be_wrong && was_stopped(asked))) && path_is_right(asked, least, most);
+}
+
+bool CAttack::was_stopped(const AttackAsked& asked) const {
     const auto* const moves = dynamic_cast<const CEnemyMovement*>(m_entity->way(Way::kEnemyMovement));
-    const bool stopped = moves && moves->shows == 6 && ai_of(*asked.m_own)->m_chosen == this;
-    return stopped && (most < 0 || far_enough);
+    return moves && moves->shows == 6 && ai_of(*asked.m_own)->m_chosen == this;
+}
+
+// For one that goes along the ground: the target isn't farther past the end of its path ahead than the attack reaches; and one that is too near to
+// the end behind it to go back as far as it must doesn't attack a target that is nearer than what it lacks.
+bool CAttack::path_is_right(const AttackAsked& asked, float least, float most) const {
+    const CEntity* const target = target_of(*asked.m_own);
+    const auto* const moves = dynamic_cast<const CMovementComponent*>(asked.m_own->way(Way::kMovement));
+    if (!target || !moves) return true;
+    const CAIComponent& ai = *ai_of(*asked.m_own);
+    const float here = asked.m_own->place.place().x, there = target->place.place().x;
+    const bool to_left = moves->look.x < 0;
+    if (most > 0)
+        if (const std::optional<float> end = ai.path_end(to_left); end && (to_left ? there < *end : there > *end) && std::fabs(canonical(there - *end)) > most) return false;
+    if (least > 0)
+        if (const std::optional<float> end = ai.path_end(!to_left)) {
+            const float lacks = canonical(least - std::fabs(canonical(here - *end)));
+            if (lacks > 0 && lacks > std::fabs(canonical(there - here))) return was_stopped(asked);
+        }
+    return true;
 }
 
 bool CAttack::target_is_right() const {

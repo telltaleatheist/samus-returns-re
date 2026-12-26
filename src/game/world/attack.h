@@ -51,8 +51,8 @@ class CAttack : public CTypedObject {
     virtual void step(float /*delta*/) {}                            // vtable +0x1C
     virtual void ends() {}                                           // vtable +0x20
     // Whether it may begin now, with its AI's preset of that number. vtable +0x24. Left out: what CCharClassAttack leaves out; that
-    // "Ignore Attack" may say to count no longer once the action is over (in 0x005E2D70); how far along its path the target is, for one that
-    // goes along the ground (0x005A04F4, 0x005A0714); that creatures take turns (0x0015D4F0); and one that looks for a ball (Target::kNotBall). @ 0x005E19D4
+    // "Ignore Attack" may say to count no longer once the action is over (in 0x005E2D70); that creatures take turns (0x0015D4F0); and one that
+    // looks for a ball (Target::kNotBall). @ 0x005E19D4
     virtual bool may_be_chosen(const AttackAsked& asked, int32_t preset) const;
     virtual void event_148() {}                                      // vtable +0x28, its action set that off
     virtual void event_142() {}                                      // vtable +0x2C
@@ -71,6 +71,8 @@ class CAttack : public CTypedObject {
  private:
     bool ai_lets(const AttackAsked& asked) const;
     bool distance_is_right(const AttackAsked& asked) const;
+    bool path_is_right(const AttackAsked& asked, float least, float most) const;
+    bool was_stopped(const AttackAsked& asked) const;                // it is chosen already, and something stopped the creature
     bool target_is_right() const;
 };
 

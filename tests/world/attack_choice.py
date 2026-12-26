@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Whether a creature's attack may begin, ours (src/game/world/attack.h, attack_settings.h) against the original's (0x5E19D4 with 0x5E2D70, 0x5E2E84, 0x5AC04C, the settings'
 0x5AC044 and 0x5AC03C, and a preset's 0x5B9784, 0x5A84FC), the pause after it (0x5E28E8, 0x5BA3EC), its action and name (0x5E26D4, 0x5E2E6C), the last ten attacks (0x25794C), an attack by its
-name (0x5A3F74) and the two nodes of a behavior tree that ask for one and begin it (0x283610; 0x27AA68, 0x27A83C, 0x27A8E8, with 0x5A5F88, and 0x2744D4 with 0x256B58). What an attack, its settings, its preset and an AI
+name (0x5A3F74), whether the target is there and in reach of one that goes along the ground (0x259580) and the nodes of a behavior tree that ask for one and begin it (0x283610; 0x27AA68, 0x27A83C, 0x27A8E8, with 0x5A5F88, and 0x2744D4 with 0x256B58), and the one that lets a chosen one go (0x298AA4). What an attack, its settings, its preset and an AI
 are made with (0x2EC3FC, 0x390538, 0x25C504) is the original's own. Numbers are NaN at times.
 
 Stood in for: the action's tags (0x1ED38C, 0x1ED304), the target (0x19E80C), a part by its name (0x1E9878) and what a thing is (0x1EB828), a setting's text by its name (0x5A4BCC),
 whether an action may start and its start (0x2E45CC, 0x2E674C), random numbers (0x103580: ours). Not run, as ours leaves it out: the turns to
 attack (an AI's +0xD9, the object at 0x76F228 but for who is in it, 0x255EA8), whether an action with "Ignore Attack" is over (0x5B37F8: no), who holds the target (0x5A991C), a boss's attacks (+0x68, a preset's +0x50),
-how far along its path the target is (0x5A0714, 0x5A04F4), a free line to it (0x5A39D4), Samus as a ball, and of a preset the look (+0x40, +0x41), the places (+0x5C, +0x74, +0x8C) and the room behind
+what goes along walls, a free line to the target (0x5A39D4), Samus as a ball, and of a preset the look away (+0x41), the places (+0x5C, +0x74, +0x8C) and the room behind
 (+0x48). Which attack comes next (0x256CC4, 0x257BE4, 0x258794, a preset's 0x5BA428) goes by who is among those that may attack and how far off
 (0x274AB8, 0x180B24, 0x5A4A78); the distances are drawn. A boss's own way to order them (0x2584E4) isn't run.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
@@ -55,7 +55,7 @@ for each, its in STANDS.items():
 
 # The settings that are drawn: their places, and how many bytes.
 FIELDS = ((0x28, 1), (0x29, 1), (0x2C, 4), (0x48, 4), (0x4C, 4), (0x50, 1), (0x51, 1), (0x54, 4), (0x58, 4), (0x5C, 4), (0x60, 4), (0x64, 4), (0x74, 4), (0x78, 4), (0x7C, 4))
-PRESET_FIELDS = ((0xC, 1), (0x18, 4), (0x1C, 4), (0x20, 4), (0x44, 4), (0x4C, 1), *((offset, 4) for offset in range(0x28, 0x40, 4)))
+PRESET_FIELDS = ((0xC, 1), (0x18, 4), (0x1C, 4), (0x20, 4), (0x44, 4), (0x4C, 1), *((offset, 4) for offset in range(0x28, 0x40, 4)), (0x40, 1))
 AI_FIELDS = ((0x2E, 1), (0x198, 4), (0x1A0, 1), (0x1A4, 4), (0x1C0, 4), (0x2C4, 4), (0x2C8, 4), (0x2CC, 4), (0x2D4, 4), (0x7F4, 4), (0x8BC, 4), (0x8C1, 1), (0x8C4, 4), (0x8C8, 1))
 
 
@@ -67,6 +67,7 @@ def fill(at, fields, values):
 class Original(ai_attack.Original):
     def __init__(self):
         super().__init__()
+        attack.Original.trees[:] = room(0xC0), room(0xC0)
         for at, text in NAMES.items():
             guest.new_name(at, text)
         guest.put(SECTION_NUMBER, guest.hash_of(b"Params"))
@@ -94,10 +95,25 @@ class Original(ai_attack.Original):
         guest.put(self.moves + 8, self.entity)
         guest.put(self.her_moves + 8, self.hers)
         guest.put(self.collider + 8, self.theirs)
-        self.can, self.act = room(0x34), room(0x34)
+        self.shapes = room(0x54), room(0x54)
+        for animation, tree in zip(self.animations, attack.Original.trees):
+            guest.put(animation + 0x30, tree)
+        for shape, moves in zip(self.shapes, (self.moves, self.her_moves)):
+            guest.put(shape, 0x6E74B8, *(bits(row == column) for row in range(4) for column in range(4)))
+            guest.put(moves + 0x1BC, room(0x90))
+        self.by_action = room(0x90), room(0x90)
+        guest.put(self.moves, 0x6CD730)
+        self.playing, node, notes = room(0xF8), room(0x90), room(0x18)
+        guest.put(node + 0x10, 1)
+        guest.put(node + 0x84, self.playing)
+        guest.put(self.playing + 0xC8, notes)
+        guest.put(attack.Original.trees[0] + 0xB4, nodes := room(4), 1)
+        guest.put(nodes, node)
+        self.can, self.act, self.cancel = room(0x34), room(0x34), room(0x1C)
+        guest.put(self.cancel + 0xC, self.entity)
         guest.put(self.can + 0xC, self.entity)
         guest.put(self.act + 0xC, self.entity)
-        now["is"] = {self.ai: AI, self.part: AI_PART, self.her_moves: SAMUS, **{each: SETTINGS for each in self.their_settings}}
+        now["is"] = {self.ai: AI, self.part: AI_PART, self.moves: 0x7915EC, self.her_moves: SAMUS, **{each: SETTINGS for each in self.their_settings}}
 
     def without_height(self):
         """Without a target the original reads through null for its height, and ours asks for none: it isn't asked. What it was."""
@@ -122,7 +138,6 @@ class Original(ai_attack.Original):
             guest.call(0x390538, preset)
             now["is"][preset] = PRESET
             guest.put(preset + 0x10, its)
-            uc.mem_write(preset + 0x40, b"\0")
             fill(preset, PRESET_FIELDS, values)
             count = word(its + 0xC)
             if not word(its + 8) or not count:
@@ -161,6 +176,27 @@ class Original(ai_attack.Original):
                 for offset, value in zip((0x70, 0x80, 0x90), at):
                     guest.put(whose + offset, value)
                 guest.put(whose + 0xBC, 3)
+        elif what == "ground":
+            closed, which, notes, *look = given[:6]
+            uc.mem_write(ai + 0x68, bytes([closed]))
+            for i, moves in enumerate((self.moves, self.her_moves)):
+                usual, by_action = word(moves + 0x1BC), self.by_action[i]
+                guest.put(moves + 0x1BC, usual, by_action if which >> i & 1 else 0)
+                guest.put(by_action + 0x74, self.shapes[i])
+                guest.put(usual + 0x74, 0 if which >> i & 1 else self.shapes[i])
+                guest.put(self.shapes[i] + 0x44, *given[6 + 4 * i:10 + 4 * i])
+            guest.put(self.moves + 0x48, *look)
+            guest.put(self.playing + 0xCC, len(kinds := {0: (), 1: (0x93,), 2: (4, 0x93), 3: (4,)}[notes]))
+            for i, kind in enumerate(kinds):
+                guest.put(word(self.playing + 0xC8) + 12 * i + 4, kind)
+            points = given[15:]
+            guest.put(ai + 0x4C, first := room(4 + 12 * len(points)), len(points) // 2)
+            for i in range(len(points) // 2):
+                guest.put(first + 12 * i, *points[2 * i:2 * i + 2], 1)
+        elif what == "target":
+            said = room(12)
+            guest.call(0x259580, ai, said, said + 4, said + 8)
+            out.append(f"reached {byte(said)} there {byte(said + 4)} line {word(said + 8):x}")
         elif what == "tags":
             now["tags"] = tuple({each.replace("~", " ") for each in its.split(",")} for its in given)
         elif what == "values":
@@ -222,12 +258,23 @@ class Original(ai_attack.Original):
             out.append(f"pause {uc.reg_read(S0):x}")
             guest.call(0x5E26D4, self.attacks[0], self.entity)
             out.append(f"action '{guest.said(uc.reg_read(guest.R[0]))}'")
+        elif what == "chooses":
+            guest.put(ai + 0x1C4, self.attacks[given[0] - 1] if given[0] else 0)
         elif what == "can":
             self.text(self.can + 0x1C, given[0])
             uc.mem_write(self.can + 0x30, bytes(given[1:4]))
             now["random"] = given[4][:]
             guest.call(0x283610, self.can)
             out.append(f"holds {uc.reg_read(guest.R[0]) & 0xFF}")
+        elif what == "cancel":
+            uc.mem_write(self.cancel + 0x18, bytes(given[:1]))
+            guest.put(part + 0xD0, self.attacks[given[1] - 1] if given[1] else 0)
+            heights = self.without_height()
+            guest.call(0x298AA4, self.cancel)
+            for its, height in heights:
+                guest.put(its + 0x74, height)
+            out.append(f"status {uc.reg_read(guest.R[0])}")
+            out.append(f"chosen {self.attacks.index(word(ai + 0x1C4)) + 1 if word(ai + 0x1C4) else 0}")
         elif what == "act":
             self.text(self.act + 0x18, given[0])
             guest.new_name(self.act + 0x2C, given[1].strip("-").encode())
@@ -277,8 +324,8 @@ def main():
             yield ("attack", which, names, pick("attack", "-"), pick(0, 1, 2), a((0, 1)), pick(*f(0.4, 1, None)), a((seconds(), seconds(), *f(1, 3))), pick(0, 1, 2, 4, 8, 0x20, 0x2E, 6), a((0, 1)), pick(0, 1),
                    seconds(), a(f(-1, 0, 5, 60, None)), seconds(), seconds(), seconds(), pick(bits(-1), *f(0, 10, 50, None)), a(f(-1, -1, 0, 50, 10, None)), a(f(-1, 550, 100, 60, 50, None)))
             for _ in range(a((0, 1, 1, 2))):
-                yield ("preset", which, pick(1, 0), *f(a((1.5, 0, None)), a((2, 1.5, 3))), a(f(-1, 0, 2, 2, None)), pick(0, 1, 2, 3), a((0, 1)), *(a(chances) for _ in range(6)))
-        yield ("ai", pick("-", "dive", "dive", "other"), a((0, 1, 1, 2)), a((0, 0, 1)), pick(1, 0), *f(a((3, 1, 0.5))), pick(1, 0), pick(0, *f(-1, 0.5, None)), a((0, 0, 1, 2)), a(f(-1, 0, 1, 2, 0.5, None)),
+                yield ("preset", which, pick(1, 0), *f(a((1.5, 0, None)), a((2, 1.5, 3))), a(f(-1, 0, 2, 2, None)), pick(0, 1, 2, 3), a((0, 1)), *(a(chances) for _ in range(6)), a((0, 0, 1)))
+        yield ("ai", pick("-", "dive", "dive", "other"), a((0, 1, 1, 2)), a((0, 1, 1)), pick(1, 0), *f(a((3, 1, 0.5))), pick(1, 0), pick(0, *f(-1, 0.5, None)), a((0, 0, 1, 2)), a(f(-1, 0, 1, 2, 0.5, None)),
                a(f(-1, 0, 1, 2, 0.5, None)), a(f(-1, 0, 1, 2, 0.5, None)), a(f(-1, 0, 1, 2, 0.5, None)), pick(bits(5), *f(0.4, 0.2, 1, None)), a((0, 1, 2)), pick(0, 1), pick(0, *f(-1, 1, None)), pick(0, 1))
         yield ("turns", *f(a((-1, 0, 50, 100, None)), a((-1, 0, 50, 100, 300, None))), a((0, 1, 1)), a(f(0, 50, 80, 100, 400, None)), a((0, 1)), a(f(5, 200)))
         near = lambda *values: pick(bits(a(values)), NAN)                        # noqa: E731
@@ -286,6 +333,11 @@ def main():
             how = sum(bit for bit in (1, 2, 4, 8) if rng.random() >= odd / 2) | sum(bit for bit in (16, 32) if rng.random() < 0.4)
             yield ("around", how, a((0, 5, 6, 6)), pick(1, 0), pick(1, 0), pick(bits(-1), *f(0, 1, None)), pick(bits(-1), *f(0, 1, None)), *f(a((12.5, 14, 30))), near(0, 20), near(0, 10, 40),
                    near(0, 50), near(0, 100), near(0, 5), near(0, 60, 50, 110, -120), near(100, 110, 50, 170, -60), near(0, 30), *(near(0, 1, -1, 0.5) for _ in range(3)))
+            wide = lambda: [near(-60, -20, -5, 0), near(-50, 0, 0), near(60, 20, 5, 0), near(0, 5, 50, 100)]   # noqa: E731
+            along = sorted(rng.sample((-300, -130, -70, -20, 5, 15, 45, 70, 130, 400), a((0, 1, 2, 2, 3, 3, 4, 5))))
+            points = [each for x in along for each in (near(x), near(0, 40, 60, 95, -60))]
+            yield ("ground", a((0, 0, 0, 1)), rng.randrange(4), a((0, 0, 1, 2, 3)), near(1, 1, -1, -1, 0), near(0, 0, 0.1), 0, *wide(), *wide(), len(points) // 2, *points)
+            yield ("target",)
             yield "tags", pick("-", "Ignore~Attack", "Turn", "Flying", "Flying,Turn"), a(("-", "-", "Hang", "Crouch", "Hang,Crouch", "Ignore~Attack"))
             yield "values", a(("-", "dive", "other")), a(("-", "dive", "other"))
             if rng.random() < 0.35:
@@ -297,21 +349,27 @@ def main():
                 yield "can", a(("dive", "dive", "other", "-", "none")), a((0, 1)), a((0, 0, 1)), a((0, 1)), *numbers()
                 yield "choose", far, far, a((0, 0, 1)), a((0, 1)), *numbers()
             yield "pause", a((0, 0, 1, 2)), *numbers()
+            if rng.random() < 0.6:
+                yield "chooses", a((1, 1, 1, 2, 0))
+                yield "cancel", a((0, 1)), a((0, 0, 0, 0, 1))
             yield "act", a(("dive", "other", "-", "none")), a(("-", "-", "sAttack", TEXT_SETTING, "sNone")), a((0, 1)), a((0, 1))
 
-    count = 0
+    count = chosen = 0
     for _ in range(260):
         theirs = Original()
         send("new")
         for line in (each for _ in range(4) for each in requests()):
             wanted, got = theirs.do(*line), send(*line)
             count += 1
-            found.update([line[0]] + [each for each in wanted if each[:5] in ("may 0", "may 1", "holds", "statu", "begun")])
+            found.update([line[0]] + [each for each in wanted if each[:5] in ("may 0", "may 1", "holds", "statu", "begun", "reach")])
+            if line[0] == "cancel":
+                found["kept" if wanted[1] != "chosen 0" else "let go" if chosen else "none"] += 1
+            chosen = line[1] if line[0] == "chooses" else 0
             if line[0] == "choose":
                 found[f"of {len(wanted[0].split()[-1].strip('-'))}"] += 1
             if wanted != got:
                 raise SystemExit(f"request {count}: {line}\n  original {wanted}\n  ours     {got}")
-    for each in ("may 0", "may 1", "holds 0", "holds 1", "status 2", "status 3", "status 5", "status 6", "status 7", "begun 0 0", "begun 1 1", "begun 1 2", "remember", "of 0", "of 1", "of 2", "of 3"):
+    for each in ("reached 0 there 0 line ffffffff", "reached 1 there 1 line ffffffff", *(f"reached {n} there 1 line {line}" for n in (0, 1) for line in (0, 1, 2)), "may 0", "may 1", "kept", "let go", "holds 0", "holds 1", "status 2", "status 3", "status 5", "status 6", "status 7", "begun 0 0", "begun 1 1", "begun 1 2", "remember", "of 0", "of 1", "of 2", "of 3"):
         if found[each] < 25:
             raise SystemExit(f"hardly any case of {each}: {found}")
     print(f"{count} requests alike, {found['may 1']} of {found['may']} attacks may begin, {found['holds 1']} of {found['can']} by the node, {found['remember']} remembered, "

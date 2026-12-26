@@ -39,7 +39,7 @@ class CAttackPreset_Default : public CAttackPreset {
     static void declare(Declare<CAttackPreset_Default>& d);          // @ 0x003900D4
     const CClass* get_class() const override { return &s_class; }
 
-    // Left out: whether it looks to its target or away from it (m_looks_to_target, m_looks_away); places that the target must be past (+0x5C, +0x74, +0x8C, with
+    // Left out: that it looks away from its target (m_looks_away); how one that goes along walls looks (0x005A8FDC), and one whose movement is a CSideEnemyMovement, by its path (0x005B30E8); places that the target must be past (+0x5C, +0x74, +0x8C, with
     // 0x005A0384); how much room must be behind it (+0x48); and in which phase a boss is (+0x50, +0x54). @ 0x005B9784
     bool allows(const AttackAsked& asked, const CCharClassAttack& its) const override;
     float chance(const AttackAsked& asked) const override;           // by how far its creature is from its target. @ 0x005BA428

@@ -12,6 +12,7 @@
 #include "game/world/ai_attack_component.h"
 #include "game/world/ai_component.h"
 #include "game/world/ai_navigation.h"
+#include "game/world/attack_settings.h"
 #include "game/world/attack_turns.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
@@ -40,6 +41,7 @@ constinit CClass CStorePosInBlcAction::s_class = a_class<CStorePosInBlcAction, C
 constinit CClass CWasImpacted::s_class = a_class<CWasImpacted, CBaseCondition>("CWasImpacted");
 constinit CClass CTurnWhenImpacted::s_class = a_class<CTurnWhenImpacted, CBaseAction>("CTurnWhenImpacted");
 constinit CClass CCheckDamageAndTurnAction::s_class = a_class<CCheckDamageAndTurnAction, CBaseAction>("CCheckDamageAndTurnAction");
+constinit CClass CCheckCancelAttackOrderAction::s_class = a_class<CCheckCancelAttackOrderAction, CBaseAction>("CCheckCancelAttackOrderAction");
 
 namespace {
 constexpr Choices<CFollowPathAction::PathType>::Choice kPathTypeNames[] = {
@@ -120,6 +122,7 @@ void CAttackAction::declare(Declare<CAttackAction>& d) {
     d.field<&CAttackAction::m_attack_name>("m_sAttackBlc", "");
     d.field<&CAttackAction::m_ends_it_first>("m_bWaitOnAbort", true);
 }
+void CCheckCancelAttackOrderAction::declare(Declare<CCheckCancelAttackOrderAction>& d) { d.field<&CCheckCancelAttackOrderAction::m_minds_look>("m_bCheckRotation", true); }
 void CGotoAction::declare(Declare<CGotoAction>&) {}
 void CFollowPathAction::declare(Declare<CFollowPathAction>& d) {
     using C = CFollowPathAction;
@@ -439,6 +442,17 @@ BehaviorStatus CAttackAction::run(float) {
 }
 
 BehaviorStatus CAttackAction::abort() { return m_begun && m_ends_it_first && attacks() ? kAborting : kAborted; }
+
+BehaviorStatus CCheckCancelAttackOrderAction::run(float) {
+    const CAIComponent* const ai = ai_of(m_entity);
+    const CAIAttackComponent* const part = attacks_of(m_entity);
+    if (!ai || !ai->m_chosen || (part && part->m_attack)) return kRunning;
+    if (!dynamic_cast<const CAttackPreset_Default*>(ai->m_chosen->preset(ai->m_preset))) return kRunning;
+    AttackAsked asked{.m_own = m_entity, .m_done = &ai->m_done};
+    asked.m_minds_look = m_minds_look, asked.m_disabled_too = true;
+    if (!ai->m_chosen->may_be_chosen(asked, ai->m_preset)) AttackTurns::give_up(*m_entity);
+    return kRunning;
+}
 
 const char* CSetCrazyEndAnimAction::end_action() const {
     const CAIComponent* const ai = ai_of(m_entity);
