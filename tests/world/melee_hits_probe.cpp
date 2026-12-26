@@ -27,6 +27,7 @@
 #include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/frozen_component.h"
 #include "game/world/gullugg_ai.h"
 #include "game/world/gun_component.h"
 #include "game/world/hornoad_ai.h"
@@ -40,7 +41,7 @@ using namespace msr::game;
 namespace {
 
 enum Scene { kSays = 1, kInAir = 2, kHasBack = 4, kLocks = 8, kNoSamus = 16, kHasAction = 32, kKeeps = 64, kGun = 128, kNoAim = 256, kLocked = 512 };
-enum Its { kAI = 1, kThing = 4, kDead = 8, kOpen = 16, kNoMovement = 32, kNoLife = 64, kNoBody = 256, kMarked = 512, kCalledBody = 1024, kNoActions = 2048, kUnblocked = 4096, kFlag = 8192 };
+enum Its { kAI = 1, kThing = 4, kDead = 8, kOpen = 16, kNoMovement = 32, kNoLife = 64, kNoBody = 256, kMarked = 512, kCalledBody = 1024, kNoActions = 2048, kUnblocked = 4096, kFlag = 8192, kFrozen = 16384 };
 const char* const kActions[] = {"leftcrazyinit", "rightcrazyinit", "crazyinit", "crazy", "leftcrazypush", "rightcrazypush", "crazypush", "leftpushshort", "rightpushshort", "pushshort", "leftpush", "rightpush", "push"};
 enum How { kEnemy = 1 << 13, kModel = 1 << 14, kWalls = 1 << 15 };
 uint32_t scene = 0;
@@ -56,7 +57,7 @@ struct ThingLife : CItemLifeComponent {
     HitResult hit(Hit& hit) override;
 };
 struct CreatureLife : CCharacterLifeComponent {
-    HitResult hit(Hit&) override { return std::puts("a creature is hit"), HitResult::kHurt; }
+    HitResult hit(Hit& hit) override;
 };
 struct Says : CCharClassAIComponent {
     uint32_t answer = 0;
@@ -82,6 +83,7 @@ struct One {
     CMovementComponent any_moves;
     Creature moves;
     CModelUpdaterComponent model;
+    CFrozenComponent ice;
     CAnimationComponent animation;                   // that there is one
     Says says;
     CCharClassHornoadAIComponent hornoad;
@@ -97,15 +99,17 @@ struct One {
 };
 uint32_t hers = 0;
 
-HitResult ThingLife::hit(Hit& hit) {
+HitResult is_hit(const CLifeComponent& life, const Hit& hit) {
     const auto which = [](const Collider* of) { return int(std::ranges::find_if(*all, [of](const auto& each) { return &each->collider == of; }) - all->begin()); };
-    const int own = int(std::ranges::find_if(*all, [this](const auto& each) { return &each->thing == this; }) - all->begin());
+    const int own = int(std::ranges::find_if(*all, [&life](const auto& each) { return &each->thing == &life || &each->creature == &life; }) - all->begin());
     std::printf("hit %d %x %d %d %x", own, bits(hit.m_damage), hit.m_by == hers_is, which(hit.m_touched), hit.m_edge);
     const Contact& at = hit.m_contact;
     for (const Vector3& each : {at.m_at, at.m_toward, at.m_normal}) std::printf(" %x %x %x", bits(each.x), bits(each.y), bits(each.z));
     std::printf(" %x %x %d %x\n", bits(at.m_share), uint32_t(at.m_says), hit.m_by_collider == melee, hit.m_kinds);
     return HitResult::kHurt;
 }
+HitResult ThingLife::hit(Hit& hit) { return is_hit(*this, hit); }
+HitResult CreatureLife::hit(Hit& hit) { return is_hit(*this, hit); }
 
 }  // namespace
 
@@ -231,6 +235,8 @@ int main() {
                 each->entity.ways[size_t(Way::kMovement)] = is & kNoMovement ? nullptr : &movement;
                 each->entity.ways[size_t(Way::kEnemyMovement)] = is & kNoMovement || !is_enemy ? nullptr : &each->moves;
                 for (CLifeComponent* const life : std::initializer_list<CLifeComponent*>{&each->thing, &each->creature}) life->m_state = is & kDead ? CLifeComponent::State::kDead : CLifeComponent::State::kAlive;
+                each->entity.ways[size_t(Way::kFrozen)] = &each->ice, each->ice.m_state = is & kFrozen ? CFrozenComponent::State::kInFrame : CFrozenComponent::State::kNot;
+                each->thing.m_life = each->creature.m_life = 37.5f;
                 each->thing.m_open_to = is & kOpen ? 0x800 : 0x7FF;
                 each->says.answer = answer;
                 CCharClassAIComponent* const own = answer == 0x100 ? &each->hornoad : answer == 0x101 ? &each->gullugg : answer == 0x102 ? &each->any : static_cast<CCharClassAIComponent*>(&each->says);

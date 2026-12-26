@@ -27,6 +27,7 @@
 #include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/frozen_component.h"
 #include "game/world/gun_component.h"
 #include "game/world/item_life.h"
 #include "game/world/level_shapes.h"
@@ -237,10 +238,10 @@ bool CAbilityComponent::reaches(const CEntity& who, const Vector3& at) const {
 }
 
 // FIX (A): the original asks whether she hangs through her movement, which it reads through null when she has none. Left out, docs/melee.md has them: bosses
-// (0x005ACD34, 0x00307B88), frozen ones, swarms, an electric blow, and the scripts that sound (0x0020F0F0).
+// (0x005ACD34, 0x00307B88), swarms, an electric blow, and the scripts that sound (0x0020F0F0).
 Struck CAbilityComponent::strike_one(CEntity& who, Collider* hers, const Touch& touch) {
     if (const CLifeComponent* const life = life_of(who); life && life->is_dead()) return Struck::kNothing;
-    if (action_has(who, "Ignore Melee Hit") || action_has(who, "Attack Fail Action")) return Struck::kNothing;
+    if ((action_has(who, "Ignore Melee Hit") && !is_frozen(who)) || action_has(who, "Attack Fail Action")) return Struck::kNothing;
     auto* const ai = dynamic_cast<CAIComponent*>(who.way(Way::kAI));
     Struck does = ai && ai->own() ? ai->own()->struck(who) : Struck::kNothing;
     if (does == Struck::kNothing)
@@ -354,19 +355,20 @@ void CAbilityComponent::follow_up(CEntity& who) {
     if (auto* const gun = dynamic_cast<CGunComponent*>(entity->way(Way::kGun)); gun && gun->mB0 != FireKind::kThree) gun->fill_charge();
 }
 
-// Left out: a creature, which only a frozen one can be, and a swarm.
+// What is frozen loses all the life that it has. Left out: a creature that isn't (its AI's vtable +0xE8, 0x00255E08), and a swarm.
 void CAbilityComponent::hit_thing(CEntity& who, Collider* hers, const Touch& touch) {
-    auto* const thing = dynamic_cast<CItemLifeComponent*>(life_of(who));
-    if (!thing || who.way(Way::kAI)) return;
+    const bool frozen = is_frozen(who);
+    CLifeComponent* const its = life_of(who);
+    if (!its || (!frozen && (who.way(Way::kAI) || !dynamic_cast<const CItemLifeComponent*>(its)))) return;
     Hit hit;
-    hit.m_damage = 1000.0f;
+    hit.m_damage = frozen ? its->life() : 1000.0f;
     hit.m_by = entity;
     hit.m_kinds = kMelee;
     hit.m_touched = touch.m_collider.get();
     hit.m_edge = touch.m_edge;
     hit.m_contact = touch.m_contact;
     hit.m_by_collider = hers;
-    thing->hit(hit);
+    its->hit(hit);
 }
 
 // Left out, docs/melee.md has them: a boss whose attack any blow ends (0x005ACD34), and what the abilities keep off (0x005B7588, 0x0037A508).

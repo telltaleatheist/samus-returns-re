@@ -9257,7 +9257,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00303D70	40			128	crt	high	called only by the C library			
 00303D98	64			128	sdk	high	Thumb code: only the libraries have any			
 00303DD8	1008	102		128	crt	high	read: the printf engine			
-003041C8	772	16		128	samus	high	file 128: between 00302DFC and 00304884	src/game/world/ability_component.cpp CAbilityComponent::hit_thing	melee_hits	
+003041C8	772	16		128	samus	high	file 128: between 00302DFC and 00304884	src/game/world/ability_component.cpp CAbilityComponent::hit_thing	melee_hits frozen_in_play	
 003044CC	32			128	crt	high	called only by the C library			
 003044EC	444	32		128	samus	high	file 128: between 00302DFC and 00304884			
 003046A8	12			128	samus	high	file 128: between 00302DFC and 00304884			
@@ -10564,7 +10564,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0035EA28	324	12		704	collision	high	class 00790778: accessor	src/game/world/collision_component.cpp	movements movements_real level_real	
 0035EB6C	308	16		704	collision	high	file 704: between 0035EA28 and 0035EE08			
 0035ECA0	360	4		704	collision	high	file 704: between 0035EA28 and 0035EE08	src/game/world/collision_component.cpp	movements movements_real level_real	
-0035EE08	356	8		704	collision	high	class 00790778: vtable			
+0035EE08	356	8		704	collision	high	class 00790778: vtable	src/game/world/frozen_component.cpp is_frozen	colliders_by_action frozen_in_play	
 0035EF6C	4			704	collision	high	class 00790778: vtable	src/game/world/collision_component.cpp	movements movements_real level_real	0035EF70
 0035EF70	856			704	collision	high	file 704: between 0035EF6C and 0035F2C8	src/game/world/collision_component.cpp CCollisionComponent	colliders_by_action, samus_in_play	
 0035F2C8	4			704	collision	high	class 00790778: vtable	src/game/world/collision_component.h put_away		

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The life part of a door, ours (src/game/world/door_life.h) against the original's (0x32FA54): what its level says of it (0x32D684, 0x32DFF0), how it begins (0x32C454, 0x32F900,
 0x32DE38, 0x32D390), what a hit does (0x32F580, 0x5AFE54, 0x32CF04), its states and its step (0x32F204, 0x6A6DBC, 0x6A6EB0, 0x32C998, 0x32D110, 0x32C73C), its sub-area turned on and
-off (0x32DDA8, 0x32EC6C) and what scripts ask (0x32FA10, 0x32D3DC, 0x5B01F8). With "colliders": what an action does to a creature's colliders (0x35F810 with 0x360F7C, 0x360244 and
+off (0x32DDA8, 0x32EC6C) and what scripts ask (0x32FA10, 0x32D3DC, 0x5B01F8). With "colliders": what an action does to a creature's colliders, frozen or not (0x35F810 with 0x360F7C, 0x360244 and
 0x35FFF0; ours in src/game/world/collision_component.h).
 
 Stood in for: whether an action plays and its start (0x19E888, 0x1E1FF8, 0x1D846C, 0x351C10), an action's tags (0x1ED304, 0x1ED38C), who plays (0x1A5654) with the collider and the
@@ -62,9 +62,9 @@ def in_space():
 
 
 def tag():
-    assert guest.said(guest.arg(1)) in ("Freeze In Frame", "Modify Collider State")
-    guest.put(guest.arg(2), now["tag"])
-    return int(now["tag"] != 0)
+    its = now[{"Freeze In Frame": "in_frame", "Modify Collider State": "tag"}[guest.said(guest.arg(1))]]
+    guest.put(guest.arg(2), its)
+    return int(its != 0)
 
 
 NOTHING = (0x2C1144, 0x32DB00, 0x32E0B0, 0x32EDA0, 0x593378, 0x20EEBC, 0x1B1CA8, 0x17C6B0, 0x1A3BEC, 0x2657FC, 0x266208, 0x1AE614, 0x1CEE98, 0x1F5AEC, 0x51030C, 0x4EBD54, 0x1E472C,
@@ -228,12 +228,15 @@ ALL_KINDS = ("door", "damage", "body", "")
 class Colliders:
     def __init__(self):
         begin()
-        now.update(tag=0, takes_out=False)
+        now.update(tag=0, in_frame=0, takes_out=False)
         self.part, self.entity, self.count, self.settings, self.tags = room(0x94), entity_of(), 0, room(0x50), []
         guest.call(0x361D58, self.part)
         guest.put(self.part + 8, self.entity)
         guest.put(self.part + 0x28, self.settings)
         guest.put(self.entity + 0x15C, room(0x34))
+        self.ice = room(0xA0)
+        guest.put(link := room(12), 0, 100, self.ice)
+        guest.put(self.part + 0x90, link)
 
     def do(self, what, *given):
         part = self.part
@@ -261,7 +264,8 @@ class Colliders:
             guest.put(span + 8, values)
             self.tags.append(span)
         elif what == "says":
-            now.update(tag=self.tags[given[0] - 1] if given[0] else 0, takes_out=bool(given[1]))
+            now.update(tag=self.tags[given[0] - 1] if given[0] else 0, takes_out=bool(given[1]), in_frame=self.tags[given[2] - 1] if given[2] else 0)
+            uc.mem_write(self.ice + 0x44, bytes([given[3]]))
         elif what == "more":                                     # as scripts and movements do
             collider = word(word(part + 0x30) + 0x1C * given[0] + 0x18)
             guest.call(0x1D2730, collider, given[1])
@@ -285,7 +289,7 @@ def collider_requests(rng, fresh):
     for _ in range(12):
         what = a(("says", "says", "step", "step", "step", "on", "off", "renew", "more"))
         if what == "says":
-            yield what, rng.randrange(5), a((0, 0, 1))
+            yield what, rng.randrange(5), a((0, 0, 1)), a((0, 0, 1, 2, 3, 4)), a((0, 0, 1, 2, 5))
         elif what == "more":
             yield what, 0, a((0x40A, 0, 0x80, 0xFFFF))
         else:

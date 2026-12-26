@@ -16,6 +16,7 @@
 #include "game/world/action_tags.h"
 #include "game/world/actor_class_parts.h"
 #include "game/world/entity.h"
+#include "game/world/frozen_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/movement.h"
 
@@ -70,10 +71,10 @@ void CCollisionComponent::step(float delta) {
     place_all(false);
 }
 
-// Left out: the tag "Freeze In Frame", which goes before the other for what is frozen (its handle at +0x90), as nothing is frozen without the ice.
 void CCollisionComponent::follow_action() {
     if (!entity->way(Way::kAnimation)) return;
-    const ActionCall::Span* const says = action_tag(*entity, "Modify Collider State");
+    const ActionCall::Span* says = is_frozen(*entity) ? action_tag(*entity, "Freeze In Frame") : nullptr;
+    if (!says) says = action_tag(*entity, "Modify Collider State");
     if (says != m_action_says) {
         if (says && says->arguments) change_as(*says->arguments, m_action_says);
         else as_in_file();

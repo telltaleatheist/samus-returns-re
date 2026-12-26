@@ -76,6 +76,7 @@ class CCharClassAIComponent : public CCharClassComponent {
     float m_melee_camera_for = -1.0f;                // +0xB4
     float m_counter_camera_z = 1200.0f;              // +0xB8
     StringId m_lock_node{""};                        // +0xBC
+    Struck m_struck_frozen = Struck::kImpact;        // +0xC0, what a blow does to it while it is frozen; no name in the file
     bool m_through_blocks = false;                   // +0xC4, its ways go through what blocks fill; no name in the file, and one class turns it on (0x0043F43C)
     StringId m_crazy_end_action{"crazyend"};         // +0xC8
     ElectrifiedReaction m_electrified_reaction = ElectrifiedReaction::kPush;   // +0xCC
@@ -91,8 +92,8 @@ class CCharClassAIComponent : public CCharClassComponent {
     bool m_struck_only_ahead_hanging = false;        // +0x115, the same while she hangs
 
  protected:
-    // An action with the tag "Allow Crazy" makes the difference. Left out: a frozen one, to whom it is an impact (+0xC0).
-    static Struck struck_by_action(const CEntity& own);
+    // An action with the tag "Allow Crazy" makes the difference, or that it is frozen.
+    Struck struck_by_action(const CEntity& own) const;
 };
 
 // vtable 0x006DF5B0

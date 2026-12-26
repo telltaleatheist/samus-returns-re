@@ -230,7 +230,7 @@ model, or without that bone, the collider stays where it was.
   colliders have now (0x360F7C). If one tag follows another directly, it starts from the file's layers instead, and both that enable count before both that disable (0x360244). When the tag is over the file's layers are back (0x35FFF0).
 - **"Disable Colliders"** takes all out of the space, and puts them back afterwards if they were in it, or would have come in meanwhile.
 
-**Not ported:** what freezes them (0x35EE08), and "Freeze In Frame", which goes before the first tag for what is frozen.
+While its creature is frozen, a tag "Freeze In Frame" goes before the first of these and is read in the same way ([freezing.md](freezing.md)).
 
 ## What isn't ported
 

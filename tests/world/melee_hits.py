@@ -7,7 +7,7 @@ pushed are compared.
 
 Stood in for: what her collider touches (0x1BD84C) and that it is found (0x19DEA4), the action's tags (0x1ED38C, 0x5B33F8, 0x5B34D0), the start of an action (0x1E1FF8) and whether there is one
 (0x203F64), what a class is (0x1EB828), the hit on a thing (its life part's vtable +0x8C), the gun's charge (0x2ABAB4: that it is asked for), and of a creature's
-movement that it turns to her and how it stands (its vtable +0x124, +0x128, which `ground_steps` has). Left out, as in ours: a frozen one (its AI's vtable +0xE8), a boss that holds against it (0x5ACD34), swarms, what the lock does with the camera (0x2A1370, of which whom it is told is kept) and the scripts
+movement that it turns to her and how it stands (its vtable +0x124, +0x128, which `ground_steps` has). A frozen one loses all its life by the blow. Left out, as in ours: a creature that isn't frozen and takes a hit (its AI's vtable +0xE8), a boss that holds against it (0x5ACD34), swarms, what the lock does with the camera (0x2A1370, of which whom it is told is kept) and the scripts
 (0x20F0F0). The effect of a blow (0x1A058C) is compared as it is asked for, without what the creature's action adds to its angle (0x353E4C, which `actions` has) or a joint of its model.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
@@ -35,7 +35,7 @@ HERS = ("Hang", "Allow Crazy", "Melee Damage", "Melee")
 THEIRS = ("Ignore Melee Hit", "Allow Crazy", "Flying", "Ignore Crazy", "Ignore Push", "Crazy", "Attack", "Cant Be Blocked With Melee")
 ACTIONS = ("leftcrazyinit", "rightcrazyinit", "crazyinit", "crazy", "leftcrazypush", "rightcrazypush", "crazypush", "leftpushshort", "rightpushshort", "pushshort", "leftpush", "rightpush", "push")
 SAYS, IN_AIR, HAS_BACK, LOCKS, NO_SAMUS, HAS_ACTION, KEEPS, GUN, NO_AIM, LOCKED = (1 << i for i in range(10))
-AI, ALIVE_AI, IS_THING, DEAD, OPEN, NO_MOVEMENT, NO_LIFE, HANGING, NO_BODY, MARKED, CALLED_BODY, NO_ACTIONS, UNBLOCKED, FLAG = (1 << i for i in range(14))
+AI, ALIVE_AI, IS_THING, DEAD, OPEN, NO_MOVEMENT, NO_LIFE, HANGING, NO_BODY, MARKED, CALLED_BODY, NO_ACTIONS, UNBLOCKED, FLAG, FROZEN = (1 << i for i in range(15))
 ENEMY, MODEL, WALLS = (1 << i + len(ACTIONS) for i in range(3))
 found, now = collections.Counter(), {}
 
@@ -92,7 +92,8 @@ def touched():
 def hit():
     at = guest.arg(1)
     w = lambda *offsets: " ".join(f"{word(at + offset):x}" for offset in offsets)   # noqa: E731
-    found["hits on things"] += 1
+    ours = now["theirs"][now["lives"].index(guest.arg(0))]
+    found["hits on frozen ones" if ours[0] & FROZEN else "hits on things"] += 1
     return base.say(f"hit {now['lives'].index(guest.arg(0))} {w(4)} {int(word(at + 8) == now['entity'])} {[*now['colliders'], 0].index(word(at + 0x20))} {w(*range(0x24, 0x54, 4))} {int(word(at + 0x54) == now['melee'])} {w(0x64)}", 1)
 
 
@@ -219,6 +220,10 @@ class Original:
             guest.put(word(ai) + 0xA8, NOTHING_DONE if is_ & UNBLOCKED else 0x5A0A20)
             guest.put(word(moves + 0x28) + 0x30, bits(0.1 if is_ & FLAG else 1))
             guest.put(who + 0x16C, ai if is_ & AI else 0)
+            guest.put(who + 0x1B4, ice := room(0xA0))
+            uc.mem_write(ice + 0x44, bytes([5 if is_ & FROZEN else 0]))
+            guest.put(life + 0x38, bits(37.5))
+            guest.put(own + 0xC0, 3)
             guest.put(who + 0x148, 0 if is_ & NO_MOVEMENT else moves)
             uc.mem_write(life + 0x51, bytes([2 if is_ & DEAD else 1]))
             guest.put(life + 0xB4, 0x800 if is_ & OPEN else 0x7FF)
@@ -267,7 +272,7 @@ def a_blow(rng):                                 # blocked without a movement of
         if rng.random() < 0.1:
             place = a(([bits(100), bits(50), 0], [NAN, bits(50), 0], [bits(100), NAN, 0], [bits(100), bits(90), 0]))
         how = some(len(ACTIONS), a((0.2, 0.5))) | a((0, ENEMY, ENEMY)) | a((0, MODEL, MODEL)) | a((0, 0, WALLS))
-        its = a((AI, AI, IS_THING, IS_THING | OPEN, 0)) | a((0,) * 6 + (DEAD,)) | a((0, 0, NO_MOVEMENT)) | a((0,) * 6 + (NO_LIFE,)) | a((MARKED, MARKED | CALLED_BODY, CALLED_BODY, 0)) | a((0, 0, 0, NO_ACTIONS)) | a((0, 0, 0, 0, UNBLOCKED)) | a((0, FLAG))
+        its = a((AI, AI, IS_THING, IS_THING | OPEN, 0)) | a((0,) * 6 + (DEAD,)) | a((0, 0, NO_MOVEMENT)) | a((0,) * 6 + (NO_LIFE,)) | a((MARKED, MARKED | CALLED_BODY, CALLED_BODY, 0)) | a((0, 0, 0, NO_ACTIONS)) | a((0, 0, 0, 0, UNBLOCKED)) | a((0, FLAG)) | a((0, 0, 0, 0, 0, FROZEN))
         says = a((0x100, 0x100, 0x101, 0x102, 0, 1, 2, 2, 2, 3, 4, 4))
         line += [its, some(6, 0.2) | 64 * a((1, 1, 1, 0)) | 128 * a((0, 0, 0, 1)), 2 if says == 4 and line[0] & NO_SAMUS else says, *place, how, bits(a((0, 40, 65, 130))), a(tuple(map(bits, (-1, -1, 0, 1, 2.2, 2.19, 5))) + (NAN,)), bits(a((0, 1.5, -2, 0.3))), 0, a((0, 0, 0, 1, 2, 3))]
     touches = [[rng.randrange(4), a((0, 3, 0xFFFFFFFF)), *(bits(rng.uniform(-9, 9)) for _ in range(10)), rng.randrange(16), 1] for _ in range(a((1, 2, 3, 5, 8, 0)))]
@@ -303,7 +308,7 @@ def main():
             found["not kept off"] += wanted[0] == "keeps 0"
             if wanted != got:
                 raise SystemExit(f"turn {turn}: {line}\n  original {wanted}\n  ours     {got}")
-    for each in ("plays 0 'wins'", "plays 0 'winsback'", "plays 0 'meleefail'", "plays 0 'meleehangfail'", "a", *(f"plays its '{each}'" for each in ACTIONS), "hits on things", "struck someone", "blocked by one", "to strike again at once", "strikes back", "kept off", "not kept off"):
+    for each in ("plays 0 'wins'", "plays 0 'winsback'", "plays 0 'meleefail'", "plays 0 'meleehangfail'", "a", *(f"plays its '{each}'" for each in ACTIONS), "hits on things", "hits on frozen ones", "struck someone", "blocked by one", "to strike again at once", "strikes back", "kept off", "not kept off"):
         if found[each] < 30:
             raise SystemExit(f"hardly any case of {each}: {found}")
     print(", ".join(f"{count} {what}" for what, count in found.items()))

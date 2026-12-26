@@ -65,15 +65,21 @@ After a charged shot it is in state 3 or 6 for the difference between the two ti
 - **The effect** goes along with "DC_Ice" (0x2EF5EC). When it ends its last particles still fly. One that was frozen in the middle of an action bursts when it thaws ("explosion_ice", in 0x2F0EC4). The burst of the others belongs to their action "unfreeze".
 - **A hit** makes the extra material alone flash (0x2F019C), for as long as the creature's own flash takes, and the colors stand still meanwhile. The end puts back what they would be (0x2EFEDC).
 
+## Samus and a frozen one
+
+- **She stands on it and is stopped by it.** While it is frozen, its action's tag "Freeze In Frame" says what its colliders are, and without that one "Modify Collider State" does (0x35F810, [collision.md](collision.md)). A frozen hornoad's "body" and "feet" are on the
+  layer `CHARACTER_FROZEN` then, which is in the way of her as a floor or a wall is.
+- **A blow kills it at once.** What the AI's settings say of a blow is for a frozen one always their +0xC0 (3, a hit, from the constructor 0x393670), and the tag "Ignore Melee Hit" doesn't help it (0x302DFC). The hit takes as much as the life that it has
+  just then (0x3041C8).
+
 ## Left out
 
 - **Its sounds** (0x593378), and their end (in 0x2EFB20).
 - **The pieces** that it goes to (0x26D768: five of the actor "ice_casquery"; they move by `CFakePhysicsMovement`, 0x799D60, which isn't ported), and what it drops then (0x2B6278).
 - **Those that differ:** what a Metroid (0x36A5F0) and a moheek (0x3374F0) do as they thaw (their AI's vtable +0x138); the glowfly's part (0x785F6C), which doesn't freeze while its AI's +0x8E0 is set (0x3B7590); the nodes `CSetAnimationForImpact` (0x28D038,
   0x28D204) and `CGammaIsFrozenCondition`.
-- **Others with it:** that she stands on one (0x35EE08, and "Freeze In Frame" in 0x35F810), and her melee against one ([melee.md](melee.md)).
 
 ## Tests
 
 `frozen`: drawn hits, steps and calls against the original's, and the three nodes; with the colors, and where the ice is and how large. `enemy_life`: when the life asks the part, the cry, and that the ice flashes. `samus_locks`: that she stays locked on a frozen one. `player_life`: that one doesn't hurt her. `gullugg_dive`: the dive's end. `frozen_in_play`: in the first
-level a hornoad and a gullugg are frozen by her shots, plain and charged, thaw after their time and go on, and die frozen; that the ice and the effect are there, and the ice melts.
+level a hornoad and a gullugg are frozen by her shots, plain and charged, thaw after their time and go on, and die frozen; that the ice and the effect are there, and the ice melts; she stands on a frozen hornoad, is stopped by it, and kills it with one blow. `melee_hits`: the blow. `colliders_by_action`: the tags.

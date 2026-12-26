@@ -24,6 +24,7 @@
 #include "game/world/collision_component.h"
 #include "game/world/door_life.h"
 #include "game/world/entity.h"
+#include "game/world/frozen_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/inventory_component.h"
 #include "game/world/level_loading.h"
@@ -35,6 +36,7 @@ using namespace msr::game;
 namespace {
 
 std::string plays;                               // the action of the door, or nothing
+const ActionCall::Span* in_frame;                // and as "Freeze In Frame"
 const ActionCall::Span* says_now;                // what the action has as "Modify Collider State"
 bool takes_out;                                  // and whether it has "Disable Colliders"
 
@@ -169,7 +171,8 @@ class Colliders {
     Colliders() {
         m_part.entity = &m_entity, m_part.settings = &m_settings;
         m_entity.ways[size_t(Way::kAnimation)] = &m_acts;
-        says_now = nullptr, takes_out = false;
+        m_entity.ways[size_t(Way::kFrozen)] = &m_ice;
+        says_now = in_frame = nullptr, takes_out = false;
     }
     void obey(const std::string& what, Words& given) {
         if (what == "rows") {
@@ -195,6 +198,9 @@ class Colliders {
             const uint32_t which = given.next();
             says_now = which ? m_tags[which - 1].get() : nullptr;
             takes_out = given.next();
+            const uint32_t frame = given.next();
+            in_frame = frame ? m_tags[frame - 1].get() : nullptr;
+            m_ice.m_state = static_cast<CFrozenComponent::State>(given.next());
         } else if (what == "more") {
             Collider& its = *m_part.m_rows[given.next()].m_collider;
             its.set_layers(uint16_t(given.next()));
@@ -213,6 +219,7 @@ class Colliders {
     CCharClassCollisionComponent m_settings;
     CEntity& m_entity = *new CEntity;
     CComponent m_acts;
+    CFrozenComponent m_ice;
     std::vector<std::unique_ptr<ActionCall::Span>> m_tags;
     CCollisionComponent m_part;
 };
@@ -220,7 +227,7 @@ class Colliders {
 }  // namespace
 
 // In place of the game's, which would need an animation.
-const ActionCall::Span* msr::game::action_tag(const CEntity&, const char* tag) { return std::string(tag) == "Modify Collider State" ? says_now : nullptr; }
+const ActionCall::Span* msr::game::action_tag(const CEntity&, const char* tag) { return std::string(tag) == "Modify Collider State" ? says_now : std::string(tag) == "Freeze In Frame" ? in_frame : nullptr; }
 bool msr::game::action_has(const CEntity&, const char* tag) { return takes_out && std::string(tag) == "Disable Colliders"; }
 bool msr::game::plays_action(const CEntity&, const char* name) { return plays == name; }
 bool msr::game::start_action(const CEntity&, const char* name, uint32_t flags, int32_t) { return plays = name, std::printf("starts %s %x\n", name, flags), true; }

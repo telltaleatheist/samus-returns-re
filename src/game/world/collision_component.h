@@ -54,15 +54,15 @@ class CCollisionComponent : public CComponent {
     bool m_follows = true;                           // +0x49, its settings' +0x44: each step, not only when it is put somewhere
     bool m_was_in_space = false;                     // +0x4A, before an action took them out, or since something would have put them in
     bool m_action_takes_out = false;                 // +0x4B
-    const void* m_action_says = nullptr;             // +0x4C, the tag "Modify Collider State" that they are changed by now, or null
-    // +0x50 not kept, 68 bytes: not known, and a handle to what freezes it
+    const void* m_action_says = nullptr;             // +0x4C, the tag "Modify Collider State", or while it is frozen "Freeze In Frame", that they are changed by now, or null
+    // +0x50 not kept, 68 bytes: not known, and a handle to its frozen part, which 0x0035EE08 looks up
 
     // Each collider's layers are those of its file again, and her movement chooses which can be hit.
     void as_in_file();                                               // @ 0x0035FFF0
 
     static const file::Registry* s_files;            // ours alone: where their files are read from; set by ActorClasses
 
-    // As its action at play says: on other layers while it has "Modify Collider State", out of the space while it has "Disable Colliders".
+    // As its action at play says: on other layers while it has "Modify Collider State" (or, frozen, "Freeze In Frame"), out of the space while it has "Disable Colliders".
     // @ 0x0035F810
     void follow_action();
 

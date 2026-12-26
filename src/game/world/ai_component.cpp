@@ -25,6 +25,7 @@
 #include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/frozen_component.h"
 #include "game/world/model_component.h"
 #include "game/world/nav_mesh.h"
 #include "game/world/projectile_movement.h"
@@ -142,7 +143,10 @@ template <class Then> void add_two(AIStateMachine& to, CEntity& creature) {
 void CCharClassAIComponent::add_states(AIStateMachine& to, CEntity& creature) const { add_two<CAIIdleState>(to, creature); }
 void CCharClassBehaviorTreeAIComponent::add_states(AIStateMachine& to, CEntity& creature) const { add_two<CAIBehaviorTreeState>(to, creature); }
 
-Struck CCharClassAIComponent::struck_by_action(const CEntity& own) { return action_has(own, "Allow Crazy") ? Struck::kCrazy : Struck::kPushed; }
+Struck CCharClassAIComponent::struck_by_action(const CEntity& own) const {
+    if (is_frozen(own)) return m_struck_frozen;
+    return action_has(own, "Allow Crazy") ? Struck::kCrazy : Struck::kPushed;
+}
 
 const char* CAIComponent::side_away_from(const Vector2& toward) const {
     if (!own() || own()->m_follows != CCharClassAIComponent::Follows::kWalls) return crt::gt_or_nan(toward.x, 0) ? "left" : "right";

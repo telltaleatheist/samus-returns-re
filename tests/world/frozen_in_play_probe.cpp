@@ -1,5 +1,6 @@
 // The game itself, without a window, in the first level: Samus shoots a hornoad and a gullugg with the Ice Beam. Each freezes at the first hit and loses no life by it, stands still, thaws after its time and
 // goes on; after a charged shot that is longer, and it doesn't hurt her who touches it. Then one is shot until it dies frozen, and is gone at once.
+// She stands on a frozen hornoad, and one blow kills it.
 // With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <algorithm>
 #include <cmath>
@@ -31,6 +32,7 @@
 #include "game/world/actor_class.h"
 #include "game/world/action_tags.h"
 #include "game/world/animation_component.h"
+#include "game/world/collision_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/frozen_component.h"
 #include "game/world/fx_component.h"
@@ -38,6 +40,7 @@
 #include "game/world/input_component.h"
 #include "game/world/inventory_component.h"
 #include "game/world/life_component.h"
+#include "game/world/movement.h"
 #include "game/world/scenario.h"
 #include "game/world/spawn_group.h"
 #include "game/world/spawn_point.h"
@@ -50,7 +53,7 @@ using namespace msr::game;
 
 namespace {
 
-constexpr uint32_t kAsk = 60, kPut = 200, kSteps = 2600;
+constexpr uint32_t kAsk = 60, kPut = 200, kSteps = 3000;
 constexpr int kAcross = gfx::SettingsRenderer::kAcross, kLength = gfx::SettingsRenderer::kTopLength;
 const char* const pictures = std::getenv("MSR_PICTURES");
 int right = 0, wrong = 0;
@@ -252,6 +255,52 @@ void dies(uint32_t frame, CEntity& samus, const Place& from) {
     if (life_of(*it)->is_dead()) dead = frame, check(is_frozen(*it), name + ": it dies frozen");
 }
 
+void carries(uint32_t frame, CEntity& samus, const Place& from) {
+    static EntityHandle handle;
+    static Vector3 stood;
+    static uint32_t froze = 0;
+    static bool is_ice = false;
+    constexpr uint32_t kDrops = 5, kStands = 45, kStays = 65, kBeside = 66, kStrikes = 80;
+    const std::string name = from.kind;
+    const uint32_t step = frame - began, since = frame - froze;
+    if (step == 0) return samus.put_at(ground_under(samus, {from.x, from.y, 0}));
+    if (step < kWakes) return;
+    if (step == kWakes) {
+        CEntity* const it = nearest(from.kind, from.x, from.y);
+        if (!it) return check(false, "there is a third " + name), next(frame);
+        handle = EntityHandle(it), froze = 0;
+        const Vector3 its = it->place.place();
+        life_of(samus)->set_life(life_of(samus)->most(), false);
+        return samus.put_at(ground_under(samus, {its.x + from.off, its.y + 60, 0}));
+    }
+    CEntity* const it = handle.get();
+    if (!it && froze) return check(is_ice && since > kStrikes && since < kStrikes + 10, name + ": one blow kills it, frozen, and it is gone at once"), next(frame);
+    if (!it || step > kLongest) return check(false, name + ": it freezes, and a blow kills it"), next(frame);
+    const Vector3 its = it->place.place(), her = samus.place.place();
+    if (!froze) {
+        if (step % 16 == 3) static_cast<CGunComponent*>(samus.way(Way::kGun))->fill_charge();
+        aims_and_fires(samus, *it, step, true);
+        if (is_frozen(*it)) froze = frame;
+        return;
+    }
+    is_ice = is_frozen(*it);
+    const auto& moves = *static_cast<const CMovementComponent*>(samus.way(Way::kMovement));
+    if (since == kDrops) samus.put_at({its.x, its.y + 250, 0});
+    if (since == kStands) {
+        std::string layers;
+        for (const ColliderRow& row : static_cast<const CCollisionComponent*>(it->way(Way::kCollision))->m_rows) layers += " " + std::string(row.m_name.c_str()) + " " + std::to_string(row.m_collider->m_layers);
+        std::printf("  she is at %.1f %.1f, it at %.1f %.1f, in the air %d, its colliders%s\n", double(her.x), double(her.y), double(its.x), double(its.y), moves.in_air, layers.c_str());
+        stood = her, save(name + "_stands");
+    }
+    if (since == kStays) check(!moves.in_air && her.y > its.y + 40 && her.y == stood.y && std::abs(her.x - its.x) < 30, name + ": she stands on it");
+    if (since == kBeside + 10) check(her.x > its.x - 100 && her.x < its.x - 40, name + ": and is stopped by it");
+    if (since == kBeside) samus.put_at(ground_under(samus, {its.x - 150, its.y + 60, 0}));
+    auto* const input = dynamic_cast<CInputComponent*>(samus.way(Way::kInput));
+    if (since > kBeside && since < kBeside + 6)
+        for (const uint64_t key : {kInputStickX, kInputStickXFull}) input->m_listener.take({key, InputEvent::kHeld, 0.0f, 1.0f});
+    if (since >= kStrikes && since < kStrikes + 3) input->m_listener.take({kInputX, static_cast<InputEvent>(since - kStrikes + 1), 0.0f, 1.0f});
+}
+
 void at_step(uint32_t frame) {
     GameObject& game = *g_game;
     if (frame == kAsk) {
@@ -263,9 +312,10 @@ void at_step(uint32_t frame) {
     CEntity* const samus = frame >= kPut ? game_entities().m_player.get() : nullptr;
     if (!samus) return;
     if (frame == kPut) g_renderer = &keeper;
-    if (which >= 3 * std::size(kPlaces)) return keeper.told.clear();
-    const Place& from = kPlaces[which / 3];
-    which % 3 == 2 ? dies(frame, *samus, from) : freezes(frame, *samus, from, which % 3 == 1);
+    if (which > 3 * std::size(kPlaces)) return keeper.told.clear();
+    const bool is_last = which == 3 * std::size(kPlaces);
+    const Place& from = kPlaces[is_last ? 0 : which / 3];
+    is_last ? carries(frame, *samus, from) : which % 3 == 2 ? dies(frame, *samus, from) : freezes(frame, *samus, from, which % 3 == 1);
     keeper.told.clear();
 }
 
@@ -295,6 +345,6 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 26 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 26 && !wrong ? 0 : 1;
+    if (right != 29 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 29 && !wrong ? 0 : 1;
 }
