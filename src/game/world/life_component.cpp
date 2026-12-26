@@ -13,6 +13,7 @@
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/inventory_component.h"
+#include "game/world/spawn_point.h"
 
 namespace msr::game {
 
@@ -163,9 +164,10 @@ HitResult CLifeComponent::lose_to(const Hit& hit) {
     return result;
 }
 
-// Left out: "OnDead" of its script (0x0020F0F0), and that where it was made hears of it (0x0038A35C). One with an AI part does the latter, and +0xB0, only when that part's +0x224 is set.
+// Left out: "OnDead" of its script (0x0020F0F0). One with an AI part tells its point, and sets +0xB0, only when that part's +0x224 is set.
 void CLifeComponent::died(State, const Hit*) {
     m_alive_for = m_dead_for = 0;
+    if (CSpawnPointComponent* const point = point_of(*entity)) point->died(*entity);   // @ 0x002C1148
     mB0 = true;
     CComponent* const colliders = entity->way(Way::kCollision);
     if (m_leaves_space && colliders) colliders->turned_off();

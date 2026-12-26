@@ -1,5 +1,6 @@
 // The game itself, without a window, in the first level with the player. She is put into the areas of spawn groups, and what their points make is looked at: whose
-// area she is in has its creatures, each one where its point says and of the kind it says, in the level, on, with a model; the others have none.
+// area she is in has its creatures, each one where its point says and of the kind it says, in the level, on, with a model; the others have none. Then she goes away and
+// comes back, twice: the living are gone and there again; one that died is there again only after its group's pause. A script hears of each that is made.
 // With "all" every group of the level makes its creatures at once, wherever it is, and it prints what a step takes before and after. No test runs that.
 // With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <algorithm>
@@ -24,6 +25,7 @@
 #include "game/graphics/flat_pass.h"
 #include "game/graphics/frame_drawing.h"
 #include "game/graphics/held_model.h"
+#include "game/lua/script_garbage.h"
 #include "game/reflection/class.h"
 #include "game/script/script_host.h"
 #include "game/tunables/balance_file.h"
@@ -31,6 +33,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
 #include "game/world/level_shapes.h"
+#include "game/world/life_component.h"
 #include "game/world/model_component.h"
 #include "game/world/scenario.h"
 #include "game/world/spawn_group.h"
@@ -128,6 +131,52 @@ void say(const CSpawnGroupComponent& group) {
         }
 }
 
+// The group's three creatures.
+void goes_and_comes(uint32_t frame, CEntity& samus, CSpawnGroupComponent& group, const Vector3& start) {
+    constexpr uint32_t kGone = 20, kBack = 21, kKilled = 50, kGoneAgain = 100, kSoon = 120, kGoneLong = 150;   // of 1/30 second; a group looks every quarter
+    static const Vector3 near{-750, 2100, start.z}, away{-3000, 2100, start.z};   // just outside its area
+    static uint32_t back = 0;
+    static EntityHandle dead;
+    CSpawnPointComponent& point = *group.m_points[0];
+    const auto counts = [&group](int made, int one, int two, int three) {
+        return group.m_there == made && group.m_count == one + two + three && group.m_points[0]->m_count == one && group.m_points[1]->m_count == two && group.m_points[2]->m_count == three;
+    };
+    if (frame == 1) samus.put_at(away);
+    if (frame == kGone) {
+        const auto* const kept = g_entity_store->has(point.makes) ? g_entity_store->kept().find(point.makes)->value : nullptr;
+        check(counts(0, 0, 0, 0) && group.m_made.empty(), "when she has left, its creatures are gone, and count as never made");
+        check(kept && kept->at_rest == int32_t(kept->rows.size()), "they are in the store again");
+        point.m_tells.set("CurrentScenario.OnTest");
+        check(!luaL_dostring(lua::g_state, "told = 0  CurrentScenario.OnTest = function(point, creature) if point and creature and point ~= creature then told = told + 1 end end"), "a function for the script");
+    }
+    if (frame == kBack) samus.put_at(near);
+    if (frame == kKilled) {
+        check(counts(3, 1, 1, 1) && all_are_right(group), "as she comes back they are there at once");
+        lua_getglobal(lua::g_state, "told");
+        check(lua_tonumber(lua::g_state, -1) == 1, "the script's function was called with the point and its creature");
+        lua_pop(lua::g_state, 1);
+        save("back");
+        dead = point.m_last;
+        if (CLifeComponent* const life = dead.get() ? life_of(*dead.get()) : nullptr) life->die(true, true);
+        check(point.m_died && group.m_there == 2 && group.m_made.size() == 2 && group.m_count == 3, "one that dies isn't there any more, but still counts as made");
+    }
+    if (frame == kGoneAgain) {
+        check(group.m_there == 2, "while she stays there is no other");
+        if (dead.get()) game_entities().delete_later(*dead.get());                 // which its AI does; that isn't ported
+        samus.put_at(away);
+    }
+    if (frame == kSoon) check(!group.m_player_inside && group.m_made.empty() && group.m_count == 1, "she leaves, and only the dead one still counts"), samus.put_at(near);
+    if (frame == kSoon + 20) check(counts(2, 1, 1, 1), "as she comes back soon only the two that lived are there"), save("one_died");
+    if (frame == kGoneLong) samus.put_at(away), back = kGoneLong + uint32_t(group.m_pause * 30) + 20;
+    if (back && frame == back) samus.put_at(near);
+    if (back && frame == back + 20) {
+        check(group.m_pause == 10 && counts(3, 2, 1, 1) && !point.m_died, "when she has been away for the group's 10 seconds, there are three again");
+        const CLifeComponent* const life = point.m_last.get() ? life_of(*point.m_last.get()) : nullptr;
+        check(life && !life->is_dead() && life->life() == life->most(), "with all its life");
+        save("returned");
+    }
+}
+
 // Behind the place where three creatures come on their own is one of those that come one after the other.
 void looks_at_one(uint32_t frame, CEntity& samus) {
     constexpr uint32_t kThere = kPut + 60, kMoved = kThere + 2, kStands = kMoved + 3;
@@ -172,6 +221,7 @@ void looks_at_one(uint32_t frame, CEntity& samus) {
         point->m_needs_room = false;
         check(point->may_make(-1.0f), "one that needs no room would");
     }
+    if (frame > kStands) goes_and_comes(frame - kStands, samus, *point->spawn_group(), start);
 }
 
 double seconds_of_work() { return double(std::clock()) / CLOCKS_PER_SEC; }
@@ -243,11 +293,11 @@ int main(int count, char** given) {
         if (!files->sets_read || !load_tunables(files->devices)) return std::fprintf(stderr, "the dump's files can't be read\n"), 1;
         PcInput input{ControlSettings{}};
         MadeUpInput looks{{}};
-        run_game(all_at_once ? kPut + 2 * kMeasured + 40 : kPut + 70, input, *files, nullptr, &looks);
+        run_game(all_at_once ? kPut + 2 * kMeasured + 40 : kPut + 600, input, *files, nullptr, &looks);
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
     if (all_at_once) return wrong ? 1 : 0;
-    if (right != 12 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 12 && !wrong ? 0 : 1;
+    if (right != 23 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 23 && !wrong ? 0 : 1;
 }

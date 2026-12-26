@@ -1,10 +1,12 @@
 // A spawn group and its points on the requests of tests/world/spawns.py, which has the original's side. stdin: a command to a line; stdout: what was made, the
 // group and its points, and a line with a dot.
+#include <algorithm>
 #include <bit>
 #include <cstdio>
 #include <cstdlib>
 #include <iostream>
 #include <memory>
+#include <new>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -16,6 +18,8 @@
 #include "game/engine/game_steps.h"
 #include "game/world/actor_class_parts.h"
 #include "game/world/entity_lists.h"
+#include "game/world/level_loading.h"
+#include "game/world/life_component.h"
 #include "game/world/scenario.h"
 #include "game/world/spawn_group.h"
 #include "game/world/spawn_point.h"
@@ -25,19 +29,7 @@ using namespace msr::game;
 
 namespace {
 
-std::vector<std::unique_ptr<CEntity>> creatures;
 uint32_t bits(float value) { return std::bit_cast<uint32_t>(value); }
-
-// Without an actor file there is only the creature's entity, and what the group and the point keep of it.
-struct Point : CSpawnPointComponent {
-    CEntity* make() override {
-        CEntity* const creature = creatures.emplace_back(std::make_unique<CEntity>()).get();
-        came(*creature);
-        ++m_count, m_last = EntityHandle(creature);
-        std::printf("made by %s\n", creature->made_by.c_str());
-        return creature;
-    }
-};
 
 struct One {
     CCharClassComponent settings;
@@ -50,15 +42,60 @@ struct One {
         entity.on = true;
     }
 };
+std::vector<std::unique_ptr<One>> creatures;
 
-void given(CComponent& part, const std::string& hex) {
-    MemoryStream stream;
+struct Life : CCharacterLifeComponent {
+    Life() { m_state = State::kAlive; }
+    HitResult hit(Hit&) override { return {}; }
+};
+
+// Without an actor file there is only the creature's entity, and what the group and the point keep of it.
+struct Point : CSpawnPointComponent {
+    CEntity* make() override {
+        CEntity* const creature = &creatures.emplace_back(std::make_unique<One>("creature", "LIFE", std::make_unique<Life>()))->entity;
+        came(*creature);
+        ++m_count, m_last = EntityHandle(creature);
+        std::printf("made by %s\n", creature->made_by.c_str());
+        return creature;
+    }
+};
+
+void fill(MemoryStream& stream, const std::string& hex) {
     for (size_t i = 0; i + 1 < hex.size(); i += 2) {
         const auto byte = static_cast<uint8_t>(std::stoul(hex.substr(i, 2), nullptr, 16));
         stream.write(&byte, 1);
     }
+}
+
+void given(CComponent& part, const std::string& hex) {
+    MemoryStream stream;
+    fill(stream, hex);
     stream.move_to(0);
     part.set_scenario_params(stream);
+}
+
+// What it answers, and what is in the call afterwards.
+std::string answer_of(CComponent& part, const std::string& name, bool sets, const std::string& hex) {
+    FunctionCall call;
+    call.function = StringId(name.c_str()), call.m30 = sets;
+    fill(call.arguments, hex);
+    std::string its = std::to_string(part.call(call)) + " ";
+    call.arguments.move_to(0);
+    char two[3];
+    for (uint8_t byte; call.arguments.has_more() && call.arguments.read(&byte, 1);) std::snprintf(two, sizeof two, "%02x", byte), its += two;
+    return its;
+}
+
+void show_kept(const std::vector<std::string>& names) {
+    std::vector<std::string> all;
+    for (const std::string& name : names) {
+        bool on = false;
+        int32_t deaths = 0;
+        if (g_game->m_board.get(section_of_level(), StringId((name + "_enabled").c_str()), &on)) all.push_back(name + "_enabled " + std::to_string(on));
+        if (g_game->m_board.get(section_of_level(), StringId((name + "_deaths").c_str()), &deaths)) all.push_back(name + "_deaths " + std::to_string(deaths));
+    }
+    std::ranges::sort(all);
+    for (const std::string& one : all) std::printf("kept entity_%s\n", one.substr(7).c_str());
 }
 
 void show(const CSpawnGroupComponent& g) {
@@ -66,8 +103,8 @@ void show(const CSpawnGroupComponent& g) {
                 bits(g.m_since_began), bits(g.m_since_made), bits(g.m_pause), bits(g.m_left_at), g.m_first, g.m_count, g.m_most, g.m_most_at_once, g.m_there, g.m_waits_for_others,
                 g.m_others, g.m_player_inside, g.m_arena.c_str(), g.m_made.size());
     for (const CSpawnPointComponent* const p : g.m_points)
-        std::printf("point %s %s '%s' '%s' %d %d %x %d '%s' %d %s %d %d\n", p->entity->name.c_str(), p->makes.c_str(), p->m_first_action.c_str(), p->m_tells.c_str(), p->m_on_ground,
-                    p->m_needs_room, bits(p->m_not_before), p->m_most, p->m_route.c_str(), p->m_is_kept, p->m_was_on.c_str(), p->m_died, p->m_count);
+        std::printf("point %s %s '%s' '%s' %d %d %x %d '%s' %d %s %d %d %d\n", p->entity->name.c_str(), p->makes.c_str(), p->m_first_action.c_str(), p->m_tells.c_str(), p->m_on_ground,
+                    p->m_needs_room, bits(p->m_not_before), p->m_most, p->m_route.c_str(), p->m_is_kept, p->m_was_on.c_str(), p->m_died, p->m_count, p->entity->on);
 }
 
 }  // namespace
@@ -76,6 +113,7 @@ int main() {
     build_classes();
     crt::set_game_float_mode();
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
+    new (&g_game->m_board) Blackboard;
     EntityLists& lists = game_entities();
     std::unique_ptr<One> group;
     std::vector<std::unique_ptr<One>> points;
@@ -86,10 +124,15 @@ int main() {
         std::string what, text;
         words >> what >> std::hex;
         const auto next = [&words] { uint32_t value = 0; return words >> value, value; };
+        const auto point = [&]() -> CSpawnPointComponent& { return static_cast<CSpawnPointComponent&>(*points.at(next())->entity.parts[0]); };
+        std::string answer;
         const auto real = [&next] { return std::bit_cast<float>(next()); };
         if (what == "new") {
             if (scenario) scenario->m_actors.clear();               // which it would delete
+            lists.m_going.clear();
             scenario.reset(), points.clear(), group.reset(), creatures.clear();
+            g_game->m_board.~Blackboard();
+            new (&g_game->m_board) Blackboard;
             crt::seed_random(next());
             words >> text;
             group = std::make_unique<One>("group", "SPAWNGROUP", std::make_unique<CSpawnGroupComponent>());
@@ -98,11 +141,13 @@ int main() {
             lists.m_scenario = scenario.get();
             scenario->m_actors.emplace_back(&group->entity);   // where the points find it
             given(*its, text);
+            its->pre_begin_play();
         } else if (what == "point") {
             words >> text;
             points.push_back(std::make_unique<One>(text.c_str(), "SPAWNPOINT", std::make_unique<Point>()));
             words >> text;
             given(*points.back()->entity.parts[0], text);
+            scenario->m_actors.emplace_back(&points.back()->entity);
         } else if (what == "poke") {
             CSpawnGroupComponent& g = *its;
             g.m_on = next(), g.m_makes_none = next(), g.m_player_inside = next(), g.m_since_began = real(), g.m_since_made = real(), g.m_left_at = real();
@@ -118,10 +163,39 @@ int main() {
             its->begin();
         } else if (what == "comes_in") {
             its->player_is(true);
+        } else if (what == "goes_out") {
+            its->player_is(false);
+        } else if (what == "end") {
+            its->stop();
+        } else if (what == "begin_play") {
+            its->begin_play();
+        } else if (what == "turn") {
+            CSpawnPointComponent& p = point();
+            next() ? p.activate() : p.deactivate();
+        } else if (what == "dies") {
+            if (!creatures.empty()) {
+                CEntity& creature = creatures[next() % creatures.size()]->entity;
+                life_of(creature)->m_state = CLifeComponent::State::kDead;
+                point_of(creature)->died(creature);
+            }
+        } else if (what == "call" || what == "call_point") {
+            CComponent& part = what == "call" ? static_cast<CComponent&>(*its) : point();
+            std::string name, data;
+            words >> name;
+            const bool sets = next();
+            words >> data;
+            answer = answer_of(part, name, sets, data);
         } else if (what == "may_make") {
-            auto& p = static_cast<CSpawnPointComponent&>(*points.at(next())->entity.parts[0]);
-            std::printf("answers %d\n", p.may_make(real()));
+            CSpawnPointComponent& p = point();
+            answer = std::to_string(p.may_make(real()));
         }
+        std::vector<std::string> names{"entity_group"};
+        for (const auto& one : points) names.push_back(std::string("entity_") + one->entity.name.c_str());
+        for (CEntity* const one : lists.m_going)
+            std::printf("goes %td\n", std::ranges::find_if(creatures, [one](const auto& each) { return &each->entity == one; }) - creatures.begin());
+        lists.m_going.clear();
+        show_kept(names);
+        if (!answer.empty()) std::printf("answers %s\n", answer.c_str());
         show(*its);
         std::puts(".");
         std::fflush(stdout);

@@ -38,21 +38,44 @@ once. The creature keeps the point's name (+0xE0), and the group and the point n
 
 A point's actor file is in use while the point's sub-area is; its group sees to that (0x387FA8, 0x3885B4).
 
+## Going away, coming back and dying
+
+**When she leaves the area** (0x3881E0, 0x387E98) its creatures are deleted, or go back in the store. The living don't count as made any more, neither by the group (+0xA8) nor by their
+points (+0x94), so they are there again the moment she returns. Everything looks at the area only when the group's part steps, every quarter of a second or so.
+
+**One that dies** (0x38A35C, 0x386C7C) isn't there any more (+0xB4), but still counts as made. In a group that makes all at once its point has a mark (+0x90) and makes no other
+until the group's pause has passed **since Samus last left the area** (+0xA0), 10 seconds for the first level's hornoads. Leaving again starts it anew. In a group that makes one after the other
+the next comes as always. A group without a pause has its dead back as soon as she returns.
+
+The dead stay where they lie, in the level and out of the store, until their AI takes them away. No AI is ported, so in ours they stay for good.
+
+**A kept group** (+0x7B, 49 on the cartridge) has two values on the blackboard, in the level's section: `entity_<name>_enabled`, whether it has begun, and `entity_<name>_deaths`, how many
+of its creatures died. As the level begins it reads them (0x388D04, 0x387FE0): it begins if the first says so, or without one if it begins by itself, and it counts so many as made, at most its limit
+(+0xAC); without a limit that is 0. With the last of its creatures dead it ends (0x1F337C), and it is noted that it doesn't begin again.
+
+## What scripts do
+
+- `EnableSpawnGroup` (0x38747C) begins a group; `DisableSpawnGroup` (0x3875CC) ends it, and what is there stays. `Activate` and `Deactivate` (0x38B2CC, 0x389D00) turn a point on and off, and note
+  it on the blackboard for a kept point.
+- 1,511 points name a function of the level's script (+0x54), for example `CurrentScenario.OnGravittBuried_Generated`. It is called with the point and the new creature (0x20F708).
+- By name (0x388D64) a group is asked for or given `IsGenerator` (+0x79), `MaxToGenerate` (+0xAC) and `NumGenerated` (+0xA8), only asked for `IsAutoenabled` (+0x7C) and `IsAutomanaged`
+  (+0x7B), and only given `IsInfinite` (+0x7A), `MaxSimultaneous` (+0xB0) and `GenerateEvery` (+0x9C). `Enable`, `Disable` and `Reset` are known, and do nothing.
+- A point (0x38B35C) is asked for or given `MaxToGenerate` (+0x70) and `NumGenerated` (+0x94), and only given `CharClass` (+0x30), `StartAnimation` (+0x3C), `SpawnOnFloor` (+0x68),
+  `OnEntityGenerated` (+0x54) and `OnBeforeGenerate` (+0x40). `GenerateEntity` has it make one at once, whether it may or not.
+
 ## Not ported yet
 
-- **Going out of the area** (the other half of 0x3881E0, with 0x387E98 and 0x387E58), which takes the creatures away. In ours a group stays as if she were in it, and its creatures stay.
-- What a creature's death changes (0x38A35C, 0x386C7C), so nothing sets a point's +0x90.
-- What scripts do: 0x38747C ("EnableSpawnGroup") works, 0x3875CC ("DisableSpawnGroup") doesn't; what they ask of a group and a point by name (0x388D64, 0x38B35C, 0x38B2CC, 0x389D00);
-  the function of the level's script that hears of a new creature (+0x54, in 0x20F708: 1,511 points name one).
-- Groups that are kept on the blackboard (0x3871F4, 0x387FE0, 0x1F37B8, 0x388768): they don't begin by themselves. Whether a point is on is read from there, and nothing writes it.
+- What else belongs to a group's creatures: the list at +0x60 (0x386B64 adds to it), which goes with them (0x387E58, 0x3885EC), and a death in it (in 0x386C7C).
 - A point's two shapes for its creature (0x38A128, 0x38AC48).
-- That the creature's AI hears it was made (its vtable +0x150), as no AI is ported.
-- The Metroids' groups and arenas (0x59DB00, 0x59DBEC, 0x2A4590), and the scenario's list of points that have something to make (its +0x2BC).
+- That the creature's AI hears it was made (its vtable +0x150), and that one with an AI part tells its point of its death only when that part's +0x224 is set, as no AI is ported.
+- The Metroids' groups and arenas: 0x59DB00, 0x59DBEC, 0x2A4590, the last death in an arena (0x2A417C), and what a Metroid's point notes on the blackboard (in 0x38A35C). The scenario's list of points that
+  have something to make (its +0x2BC).
+- That a point counts as having made none, not one less, when a creature is taken away while the byte +0x154 of the game object is set (in 0x387E98).
 - The fleech swarm's points, 4 on the cartridge (0x430C14, 0x430D90): they make nothing.
-- Nothing on the cartridge uses these: a function that is asked before a creature is made (0x20F41C, 0x216E68), and nine functions that a group can call (0x203D84). Who else hears of
-  a group (0x213FA4): not looked into.
+- Nothing on the cartridge's lists uses these: a function that is asked before a creature is made (0x20F41C, 0x216E68), and nine functions that a group can call (0x203D84), which
+  `OnEnable` and eight more names give it. Who else hears of a group (0x213FA4, 0x272C50, `AddTriggeredAction`): not looked into.
 
 ## Tests
 
-`spawns`: groups and points with drawn settings, steps, beginnings and comings in, against the original's. `spawns_in_play`: the first level, with Samus put into two groups' areas: what is made,
-where it stands, and a point that needs room.
+`spawns`: groups and points with drawn settings, steps, beginnings and ends, comings in and goings out, deaths, what is kept, and the calls by name, against the original's. `spawns_in_play`: the first
+level, with Samus put into two groups' areas: what is made, where it stands, a point that needs room, the function of the script; then she leaves and returns, with all alive, with one dead, and after the pause.

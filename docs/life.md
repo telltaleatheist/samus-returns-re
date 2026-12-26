@@ -23,7 +23,7 @@ An entity whose life part isn't ported has none in ours: a shot ends at it, and 
 - **How much life it has and can have** (+0x38, +0x34), from its actor file, or from the inventory's "ITEM_CURRENT_LIFE" and "ITEM_MAX_LIFE" as it is made ready to play (0x2C1344) and when "InitFromInventory" is called (0x2C1348). It is always between none and all (0x2C1E80).
 - **Its state** (+0x51): new, alive or dead. A creature without life dies in its next step (0x3B6A58), not at the hit, unless its action has the tag "Ignore Death". The dead who get life are alive again.
 - **What keeps it from being hurt:** `SetInvulnerable` (+0x48), `SetInvulnerableFor` (+0x4C, seconds), `SetInvulnerableWithReaction` (+0x50), the seconds at +0x3C, and the tag "Ignore Damage" of its action. With `m_bCurrentLifeLocked` (+0x40) it keeps 1 of its life.
-- **When it dies** its colliders leave the space, unless `m_bDisableCollidersOnDead` is off (0x2C1CA0).
+- **When it dies** its colliders leave the space, unless `m_bDisableCollidersOnDead` is off (0x2C1CA0), and the spawn point that made it hears of it ([spawning.md](spawning.md)).
 
 ## How a shot hurts
 
@@ -57,9 +57,8 @@ What comes back: 0 nothing, 1 hurt, 2 no harm, 7 it can't be hurt now, 12 the sh
 ## What isn't ported
 
 - **Of the enemies:** their AI, which hears of every hit and takes the dead away; that a boss (`CBossAIComponent`) doesn't die of a charged shot in its charge; that one turns toward who hit it (0x363B04), which needs its movement; what its shield, its ice, its target part and who holds it answer; drops; the sparks, effects and sounds of a hit and of a death, and the effect that some have in place of the flash (0x26694C); what scripts hear ("LaunchDamageSound", 0x2C19B8); that nobody aims at the dead (0x180B24); that a `CSideEnemyMovement`'s death has no other action for each side.
-- What a creature's death changes for the spawn point that made it ([spawning.md](spawning.md)).
 
-- What scripts and spawn points hear of an end ("OnDead", 0x20F0F0; 0x38A35C), what a thing drops (0x2B6628) and the effect of its end (0x334ED8).
+- What scripts hear of an end ("OnDead", 0x20F0F0), what a thing drops (0x2B6628) and the effect of its end (0x334ED8).
 - The Energy Shield (0x59F588, 0x5A4760), which gives back what was lost.
 - That a movement of the class `CZetaFireBallMovement` lets shots through (0x122F58), and that an AI part can say that the file's life doesn't count (its +0x814).
 - That each creature of a swarm counts as met by itself (0x5B4FA0).

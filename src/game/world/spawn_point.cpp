@@ -12,7 +12,10 @@
 #include "game/graphics/animation_nodes.h"
 #include "game/graphics/held_model.h"
 #include "game/graphics/model_object.h"
+#include "game/lua/script_garbage.h"
 #include "game/reflection/declare.h"
+#include "game/script/arguments.h"
+#include "game/script/script_host.h"
 #include "game/world/actor_class_parts.h"
 #include "game/world/actor_classes.h"
 #include "game/world/animation_component.h"
@@ -44,8 +47,13 @@ void CSpawnPointComponent::declare(Declare<CSpawnPointComponent>& d) {
     d.read_only<&C::group>("sSpawnGroup");
 }
 
-void CSpawnPointComponent::activate() { log_once("A call that does nothing yet, as spawning isn't ported: Activate"); }
-void CSpawnPointComponent::deactivate() { log_once("A call that does nothing yet, as spawning isn't ported: Deactivate"); }
+void CSpawnPointComponent::activate() { turn(true); }
+void CSpawnPointComponent::deactivate() { turn(false); }
+
+void CSpawnPointComponent::turn(bool on) {
+    entity->turn(on);
+    if (m_is_kept && g_game) g_game->m_board.set(section_of_level(), m_was_on, on);
+}
 
 CSpawnPointComponent::~CSpawnPointComponent() {
     if (CSpawnGroupComponent* const its = spawn_group()) its->forget(*this);   // FIX (A): the original's group goes on with it
@@ -97,22 +105,29 @@ void CSpawnPointComponent::set_scenario_params(MemoryStream& given) {
     if (auto* const its = other ? dynamic_cast<CSpawnGroupComponent*>(other->part(kSpawnGroup)) : nullptr) its->add(*this);
 }
 
+// Left out: the function that is asked first.
 int32_t CSpawnPointComponent::call(FunctionCall& given) {
-    static const StringId kCharClass("CharClass"), kNotYet[] = {StringId("MaxToGenerate"), StringId("NumGenerated"), StringId("StartAnimation"), StringId("SpawnOnFloor"),
-                                                               StringId("OnBeforeGenerate"), StringId("OnEntityGenerated"), StringId("RenderDebug")};
-    if (given.function == kCharClass && given.m30) {
-        Text text;
-        given.arguments.move_to(0);
-        given.arguments.read_text(text);
-        makes = StringId(text);
-        return 1;
+    static const StringId kMost("MaxToGenerate"), kMade("NumGenerated"), kCharClass("CharClass"), kNothing("RenderDebug"), kFirstAction("StartAnimation"), kOnGround("SpawnOnFloor"),
+        kAsked("OnBeforeGenerate"), kTells("OnEntityGenerated"), kMake("GenerateEntity");
+    const StringId& name = given.function;
+    MemoryStream& values = given.arguments;
+    const auto take = [&values](auto& to) { return values.move_to(0), static_cast<int32_t>(values.read(&to, sizeof to) != 0); };
+    Text its_text;
+    const auto text = [&]() -> const char* { return values.move_to(0), values.read_text(its_text), its_text; };
+    if (!given.m30) {
+        if (name == kMost) return values.write(&m_most, sizeof m_most) != 0;
+        if (name == kMade) return values.write(&m_count, sizeof m_count) != 0;
+        return CComponent::call(given);
     }
-    for (const StringId& name : kNotYet)
-        if (given.function == name && given.m30) {
-            log_once(std::string("A call that does nothing yet, as spawning isn't ported: ") + name.c_str());
-            return 1;
-        }
-    return CComponent::call(given);
+    if (name == kMost) return take(m_most);
+    if (name == kMade) return take(m_count);
+    if (name == kCharClass) return makes = StringId(text()), 1;
+    if (name == kFirstAction) return m_first_action = StringId(text()), 1;
+    if (name == kOnGround) return take(m_on_ground), 1;
+    if (name == kTells) return m_tells.set(text()), 1;
+    if (name == kAsked) return log_once("A call that does nothing yet, as spawn points ask no script first: OnBeforeGenerate"), 1;
+    if (name == kMake) return make(), 1;
+    return name == kNothing ? 1 : CComponent::call(given);
 }
 
 // Left out: the scenario's list of those that have something to make (its +0x2BC).
@@ -194,12 +209,31 @@ CEntity* CSpawnPointComponent::make() {
     return creature;
 }
 
-// Left out: the function of the level's script (m_tells).
 void CSpawnPointComponent::came(CEntity& creature) {
+    static const StringId kScript("SCRIPT"), kScriptPart("CScriptComponent");
     CSpawnGroupComponent* const its = spawn_group();
     if (m_most < 0 && !(its && its->m_again)) m_died = false;
     creature.made_by = entity->name;
     if (its) its->creature_came(creature);
+    const CComponent* const script = entity->part(kScript);
+    if (!script || !script->settings || !(script->settings->component == kScriptPart) || !*m_tells.c_str() || !script::find_function(lua::g_state, m_tells.c_str())) return;
+    script::push_object(lua::g_state, *entity);
+    script::push_object(lua::g_state, creature);
+    script::call_pushed(lua::g_state, 2, m_tells.c_str());
+}
+
+// Left out: that a Metroid's point is noted on the blackboard (0x0059DB00).
+void CSpawnPointComponent::died(const CEntity& creature) {
+    CSpawnGroupComponent* const its = spawn_group();
+    if (!its) return;
+    if (m_most < 0 && !its->m_again) m_died = true;
+    its->creature_died(creature);
+}
+
+CSpawnPointComponent* point_of(const CEntity& creature) {
+    static const StringId kSpawnPoint("SPAWNPOINT");
+    const CEntity* const its = game_entities().find(creature.made_by, EntityLists::kAsScripts);
+    return its ? dynamic_cast<CSpawnPointComponent*>(its->part(kSpawnPoint)) : nullptr;
 }
 
 bool CFleechSwarmSpawnPointComponent::may_make(float) {

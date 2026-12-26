@@ -4166,7 +4166,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E1FF8	168	8			unknown	none	no evidence	src/game/world/animation_component.cpp CAnimationComponent::play	actions	
 001E20A0	416	16			engine	weak	related code 0.86, strength 1.5: callers	src/game/world/actor_class.cpp CCharClassComponent::read	actor_files, actor_files_real	
 001E2240	256	16			world	weak	related code 0.74, strength 2.3: callers, callees	src/game/world/spawn_group.cpp CSpawnGroupComponent::begin	spawns spawns_in_play	
-001E2340	32				unknown	none	no evidence			
+001E2340	32				unknown	none	no evidence	src/game/world/spawn_group.cpp CSpawnGroupComponent::stop	spawns	
 001E2360	240				unknown	none	no evidence			
 001E2450	240	24			sdk	likely	related code 1.00, strength 2.5: callers, neighbors			
 001E2540	304	64			sdk	high	same code as A Link Between Worlds 00112D70	src/game/graphics/vertex_format.cpp	set_vertex_format_001B49C4	
@@ -4477,10 +4477,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001F2EC4	1080	40		725	samus	high	file 725: reads its variable 0074D578			
 001F32FC	116	8			unknown	none	no evidence			
 001F3370	12	4	returns constant	903	world	high	file 903: reads its variable 0079A818			
-001F337C	260	12			world	likely	related code 0.86, strength 2.4: callers, neighbors			
+001F337C	260	12			world	likely	related code 0.86, strength 2.4: callers, neighbors	src/game/world/spawn_group.cpp CSpawnGroupComponent::ended	spawns	
 001F3480	328	8			world	likely	related code 0.85, strength 2.4: callers, neighbors	src/game/collision/find_contact.cpp	contacts_found contacts_found_in_levels	
 001F35C8	496	20			world	weak	related code 0.78, strength 1.9: neighbors, callers	src/game/world/spawn_group.cpp CSpawnGroupComponent::make_from_each	spawns spawns_in_play	
-001F37B8	716				world	weak	related code 0.70, strength 1.4: callers, neighbors			
+001F37B8	716				world	weak	related code 0.70, strength 1.4: callers, neighbors	src/game/world/spawn_group.cpp CSpawnGroupComponent::keep_whether_on	spawns	
 001F3A84	384	4			unknown	none	no evidence	src/game/world/actor_class.cpp PartCall::read	actor_files, actor_files_real	
 001F3C04	264				unknown	none	no evidence			
 001F3D0C	268				sdk	high	same code as A Link Between Worlds 001138EC			
@@ -8141,7 +8141,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002C109C	112	4		916	enemies	high	class 0079B0C8: vtable	src/game/world/life_component.cpp CLifeComponent::renew	life	
 002C110C	56	4		916	enemies	high	class 0079B0C8: accessor	src/game/world/life_component.h CLifeComponent::set_cannot_be_hurt	life	
 002C1144	4			916	enemies	high	class 0079B0C8: vtable			002C1148
-002C1148	428	20		916	enemies	high	file 916: between 002C1144 and 002C1344			
+002C1148	428	20		916	enemies	high	file 916: between 002C1144 and 002C1344	src/game/world/spawn_point.cpp point_of	spawns spawns_in_play	
 002C12F4	80			916	enemies	high	file 916: between 002C1144 and 002C1344	src/game/world/life_component.cpp CLifeComponent::lets_through	life shots_hurt	
 002C1344	4			916	enemies	high	class 0079B0C8: vtable	src/game/world/life_component.h CLifeComponent::pre_begin_play	life	002C1348
 002C1348	208	12		916	enemies	high	file 916: between 002C1344 and 002C1418	src/game/world/life_component.cpp CLifeComponent::take_from_items	life	
@@ -11161,41 +11161,41 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00386850	724	4		903	world	high	class 0079A818: vtable			
 00386B24	64		create	903	world	high	class 0079A818: create			
 00386B64	280			903	world	high	file 903: between 00386B24 and 003871F4			
-00386C7C	1400	24		903	world	high	file 903: between 00386B24 and 003871F4			
-003871F4	180	12		903	world	high	class 0079A818: vtable			
+00386C7C	1400	24		903	world	high	file 903: between 00386B24 and 003871F4	src/game/world/spawn_group.cpp CSpawnGroupComponent::creature_died	spawns spawns_in_play	
+003871F4	180	12		903	world	high	class 0079A818: vtable	src/game/world/spawn_group.cpp CSpawnGroupComponent::pre_begin_play	spawns spawns_in_play	
 003872A8	468			903	world	high	file 903: between 003871F4 and 0038747C	src/game/world/spawn_group.cpp CSpawnGroupComponent::add	spawns spawns_in_play	
 0038747C	152	4		903	world	high	class 0079A818: accessor	src/game/world/spawn_group.cpp CSpawnGroupComponent::begin		
 00387514	184	4		903	world	high	file 903: between 0038747C and 003875CC	src/game/world/spawn_group.cpp CSpawnGroupComponent::turned_on	spawns spawns_in_play	
-003875CC	40			903	world	high	class 0079A818: accessor			
+003875CC	40			903	world	high	class 0079A818: accessor	src/game/world/spawn_group.cpp CSpawnGroupComponent::stop	spawns	
 003875F4	268	60	fields	903	world	high	class 0079A818: fields	src/game/world/spawn_group.cpp CSpawnGroupComponent::declare	registrations	
 00387700	1820	64		903	world	high	class 0079A818: vtable	src/game/world/spawn_group.cpp CSpawnGroupComponent::set_scenario_params	spawns spawns_in_play	
 00387E1C	60	4		903	world	high	file 903: between 00387700 and 00387FA8			
 00387E58	64			903	world	high	file 903: between 00387700 and 00387FA8			
-00387E98	272	16		903	world	high	file 903: between 00387700 and 00387FA8			
+00387E98	272	16		903	world	high	file 903: between 00387700 and 00387FA8	src/game/world/spawn_group.cpp CSpawnGroupComponent::take_away	spawns spawns_in_play	
 00387FA8	56			903	world	high	class 0079A818: vtable	src/game/world/spawn_group.cpp CSpawnGroupComponent::entered	spawns_in_play	
-00387FE0	504	4		903	world	high	class 0079A818: vtable			
-003881D8	8			903	world	high	class 0079A818: vtable			003881E0
-003881E0	696	20		903	world	high	file 903: between 003881D8 and 003885B4			
+00387FE0	504	4		903	world	high	class 0079A818: vtable	src/game/world/spawn_group.cpp CSpawnGroupComponent::player_is_reset	spawns spawns_in_play	
+003881D8	8			903	world	high	class 0079A818: vtable	src/game/world/spawn_group.cpp CSpawnGroupComponent::player_is	spawns spawns_in_play	003881E0
+003881E0	696	20		903	world	high	file 903: between 003881D8 and 003885B4	src/game/world/spawn_group.cpp CSpawnGroupComponent::player_is	spawns spawns_in_play	
 00388498	96			903	world	high	file 903: between 003881D8 and 003885B4			
 003884F8	96			903	world	high	file 903: between 003881D8 and 003885B4			
 00388558	92			903	world	high	file 903: between 003881D8 and 003885B4			
 003885B4	56			903	world	high	class 0079A818: vtable	src/game/world/spawn_group.cpp CSpawnGroupComponent::left		
 003885EC	380			903	world	high	file 903: between 003885B4 and 00388BC0			
-00388768	872			903	world	high	file 903: between 003885B4 and 00388BC0			
+00388768	872			903	world	high	file 903: between 003885B4 and 00388BC0	src/game/world/spawn_group.cpp CSpawnGroupComponent::keep_death	spawns	
 00388AD0	196	28		903	world	high	file 903: between 003885B4 and 00388BC0			
 00388B94	44	4		903	world	high	file 903: between 003885B4 and 00388BC0			
 00388BC0	324	8		903	world	high	class 0079A818: vtable	src/game/world/spawn_group.cpp CSpawnGroupComponent::step	spawns spawns_in_play	
-00388D04	32	4		903	world	high	class 0079A818: vtable			
+00388D04	32	4		903	world	high	class 0079A818: vtable	src/game/world/spawn_group.cpp CSpawnGroupComponent::begin_play	spawns spawns_in_play	
 00388D24	64	4		903	world	high	class 0079A818: vtable	src/game/world/spawn_group.cpp CSpawnGroupComponent::turned_on	spawns_in_play	
-00388D64	2100	108		903	world	high	class 0079A818: vtable			
+00388D64	2100	108		903	world	high	class 0079A818: vtable	src/game/world/spawn_group.cpp CSpawnGroupComponent::call	spawns	
 00389598	792	24		903	world	high	class 0079A818: constructor	src/game/world/spawn_group.h CSpawnGroupComponent::CSpawnGroupComponent	spawns spawns_in_play	
 003898B0	16			903	world	high	class 0079A818: vtable			
 003898C0	1088	20		903	world	high	class 0079A818: vtable	src/game/world/spawn_group.cpp CSpawnGroupComponent::~CSpawnGroupComponent	spawns spawns_in_play	
-00389D00	144	4		904	world	high	class 0079A8A4: accessor			
+00389D00	144	4		904	world	high	class 0079A8A4: accessor	src/game/world/spawn_point.cpp CSpawnPointComponent::deactivate	spawns	
 00389D90	920	32		904	world	high	file 904: between 00389D00 and 0038A31C	src/game/world/spawn_point.cpp CSpawnPointComponent::may_make	spawns spawns_in_play	
 0038A128	500	4		904	world	high	file 904: between 00389D00 and 0038A31C			
 0038A31C	64		create	904	world	high	class 0079A8A4: create			
-0038A35C	296	12		904	world	high	file 904: between 0038A31C and 0038A50C			
+0038A35C	296	12		904	world	high	file 904: between 0038A31C and 0038A50C	src/game/world/spawn_point.cpp CSpawnPointComponent::died	spawns spawns_in_play	
 0038A484	136	12		904	world	high	file 904: between 0038A31C and 0038A50C			
 0038A50C	252	44	fields	904	world	high	class 0079A8A4: fields	src/game/world/spawn_point.cpp CSpawnPointComponent::declare	registrations	
 0038A608	1600	68		904	world	high	class 0079A8A4: vtable	src/game/world/spawn_point.cpp CSpawnPointComponent::set_scenario_params	spawns spawns_in_play	
@@ -11205,8 +11205,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0038B050	236	12		904	world	high	file 904: between 0038AF34 and 0038B2CC	src/game/world/spawn_point.cpp CSpawnPointComponent::use_file	spawns_in_play entity_store entity_store_real	
 0038B13C	132	20		904	world	high	file 904: between 0038AF34 and 0038B2CC			
 0038B1C0	268	8		904	world	high	file 904: between 0038AF34 and 0038B2CC	src/game/world/spawn_point.cpp CSpawnPointComponent::let_file_go	entity_store entity_store_real	
-0038B2CC	144	4		904	world	high	class 0079A8A4: accessor			
-0038B35C	988	56		904	world	high	class 0079A8A4: vtable			
+0038B2CC	144	4		904	world	high	class 0079A8A4: accessor	src/game/world/spawn_point.cpp CSpawnPointComponent::activate	spawns	
+0038B35C	988	56		904	world	high	class 0079A8A4: vtable	src/game/world/spawn_point.cpp CSpawnPointComponent::call	spawns	
 0038B738	336	20		904	world	high	class 0079A8A4: constructor	src/game/world/spawn_point.h CSpawnPointComponent::CSpawnPointComponent	spawns spawns_in_play	
 0038B888	16			904	world	high	class 0079A8A4: vtable			
 0038B898	464	8		904	world	high	class 0079A8A4: vtable	src/game/world/spawn_point.cpp CSpawnPointComponent::~CSpawnPointComponent	spawns spawns_in_play	

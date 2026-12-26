@@ -24,16 +24,15 @@ class CSpawnPointComponent : public CComponent {
     ~CSpawnPointComponent() override;                                // @ 0x0038B898
 
     void set_scenario_params(MemoryStream& given) override;          // @ 0x0038A608
-    int32_t call(FunctionCall& given) override;                      // @ 0x0038B35C, only what it makes
+    int32_t call(FunctionCall& given) override;                      // @ 0x0038B35C
     // The actor file has a user more. One with a group leaves that to it. @ 0x0038AE3C
     void entered(ScenarioEntities&) override;
     void left(ScenarioEntities&) override;                           // @ 0x0038AF34
     void use_file();                                                 // @ 0x0038B050
     void let_file_go();                                              // @ 0x0038B1C0
 
-    // Named in the log only.
-    void activate();                                                 // 0x0038B2CC
-    void deactivate();                                               // 0x00389D00
+    void activate();                                                 // @ 0x0038B2CC
+    void deactivate();                                               // @ 0x00389D00
     const char* group() const;                                       // its name. @ 0x005E5A24
     CSpawnGroupComponent* spawn_group() const;                       // or null. @ 0x00217048
 
@@ -42,13 +41,14 @@ class CSpawnPointComponent : public CComponent {
     // Puts one where it is, or on the ground under that, and into the scenario. Null when none is to be had. @ 0x00204514
     // Virtual for the test's sake alone.
     virtual CEntity* make();
+    void died(const CEntity& creature);                              // what it made. @ 0x0038A35C
 
     StringId makes;                                  // +0x30, an actor file
     // +0x34 not kept, 4 bytes: what it makes is called: its own name, _ and the actor file's
     EntityHandle m_group;                            // +0x38, the entity that has it
     StringId m_first_action;                         // +0x3C, of what it makes
     // +0x40 not kept, 20 bytes: a function that is asked first; no level of the cartridge has one
-    String m_tells;                                  // +0x54, a function of the level's script; nothing ported calls it
+    String m_tells;                                  // +0x54, a function of the level's script, which gets the two entities
     bool m_on_ground = false;                        // +0x68
     bool m_needs_room = false;                       // +0x69, no one may stand there
     float m_not_before = 0;                          // +0x6C, seconds after its group began
@@ -57,16 +57,20 @@ class CSpawnPointComponent : public CComponent {
     StringId m_route;                                // +0x84, another; nothing ported asks
     bool m_is_kept = false;                          // +0x88, on the blackboard, whether it is on
     StringId m_was_on;                               // +0x8C, by this name
-    bool m_died = false;                             // +0x90, what it made; nothing ported sets it
-    int32_t m_count = 0;                             // +0x94, how many it made
+    bool m_died = false;                             // +0x90, what it made
+    int32_t m_count = 0;                             // +0x94, how many it made, less those that were taken away alive
     EntityHandle m_last;                             // +0x98, that it made
 
  protected:
     void came(CEntity& creature);                    // @ 0x0020F708
 
  private:
+    void turn(bool on);                              // its entity, and on the blackboard
     bool has_room() const;                           // in 0x00389D90
 };
+
+// The point that made it, or null. Inline in 0x00387E98 and 0x002C1148
+CSpawnPointComponent* point_of(const CEntity& creature);
 
 // vtable 0x006DECBC
 class CFleechSwarmSpawnPointComponent : public CSpawnPointComponent {

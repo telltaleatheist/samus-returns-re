@@ -2,14 +2,19 @@
 
 #include <algorithm>
 #include <bit>
+#include <span>
+#include <string>
 
 #include "crt/arm_float.h"
 #include "crt/random.h"
 #include "game/collision/find_contact.h"
+#include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/reflection/declare.h"
 #include "game/world/character_movement.h"
 #include "game/world/entity_lists.h"
+#include "game/world/level_loading.h"
+#include "game/world/life_component.h"
 #include "game/world/scenario.h"
 #include "game/world/spawn_point.h"
 
@@ -29,8 +34,6 @@ void CSpawnGroupComponent::declare(Declare<CSpawnGroupComponent>& d) {
 CSpawnGroupComponent::~CSpawnGroupComponent() {
     if (m_area_is_levels) (void)m_area->m_shape.release();
 }
-
-void CSpawnGroupComponent::stop() { log_once("A call that does nothing yet, as that isn't ported: DisableSpawnGroup"); }
 
 // "bbiifsssssssss", then what may be missing: "b", "b", "s", "ffffff", "b", "ff", "i", "s", "b". Left out: the nine names of functions, which the cartridge's
 // levels leave empty, and the second "ff", of which the first number goes to +0x1CC, that nothing found reads.
@@ -113,20 +116,126 @@ void CSpawnGroupComponent::step(float delta) {
     if (m_pause <= m_since_made && !(m_waits_for_others && m_others > 0)) make_in_turns(false);
 }
 
-// Left out: that it is noted on the blackboard (0x001F37B8), and that scripts are told (0x00203D84, 0x00213FA4).
+// Left out, here and in ended(): that scripts are told (0x00203D84, 0x00213FA4).
 void CSpawnGroupComponent::begin() {
     if (m_on) return;
     m_on = true;
     m_since_began = 0;
+    if (m_is_kept) keep_whether_on();
     if (!m_player_inside && game_entities().m_player.get()) m_player_inside = touches_player();
     make_from_each();
 }
 
-// Left out: what happens when she goes out (0x00387E98, 0x00387E58). The group stays as if she were in it, and its creatures stay too.
+void CSpawnGroupComponent::stop() {
+    if (!m_on) return;
+    m_on = false;
+    m_makes_none = false;
+    ended();
+}
+
+void CSpawnGroupComponent::ended() {
+    if (m_is_kept) keep_whether_on();
+    if (is_any_time(m_pause)) m_left_at = game_entities().game_time();
+}
+
+// Left out: that what else belongs to its creatures goes with them (0x00387E58), and that scripts are told that she went out (0x00203D84).
 void CSpawnGroupComponent::player_is(bool inside) {
-    if (inside == m_player_inside || !inside) return;
-    m_player_inside = true;
-    make_from_each();
+    if (inside == m_player_inside) return;
+    m_player_inside = inside;
+    if (inside) return make_from_each();
+    for (const EntityHandle& each : m_made)
+        if (CEntity* const creature = each.get()) take_away(*creature);
+    m_made.clear();
+    m_there = 0;
+    if (is_any_time(m_pause)) m_left_at = game_entities().game_time();
+}
+
+// One that lives doesn't count as made any more, so there may be another in its place. Left out: that its point has then made none at all, while the byte +0x154
+// of the game object is set.
+// FIX (A): the original writes through null when what has its point's name isn't a spawn point.
+void CSpawnGroupComponent::take_away(CEntity& creature) {
+    const CLifeComponent* const life = life_of(creature);
+    if (m_count > 0 && life && !life->is_dead()) {
+        if (CSpawnPointComponent* const point = point_of(creature)) --point->m_count;
+        --m_count;
+        if (m_there > 0) --m_there;
+    }
+    game_entities().delete_later(creature);
+}
+
+// Left out: the same for what else belongs to its creatures, scripts that are told of a death and of the last (0x00203D84, 0x00213FA4), and what the last death
+// in an arena does (0x002A417C): the arena is noted as over, and its other group stops.
+void CSpawnGroupComponent::creature_died(const CEntity& creature) {
+    const auto its = std::ranges::find_if(m_made, [&creature](const EntityHandle& each) { return each.get() == &creature; });
+    if (its == m_made.end()) return;
+    *its = m_made.back();
+    m_made.pop_back();
+    --m_there;
+    if (m_is_kept) keep_death();
+    if (m_there != 0 || (m_count != m_most && m_again && m_on)) return;
+    if (m_is_kept) stop();
+}
+
+void CSpawnGroupComponent::keep_whether_on() {
+    if (g_game) g_game->m_board.set(section_of_level(), m_was_on, m_on);
+}
+
+void CSpawnGroupComponent::keep_death() {
+    if (!g_game) return;
+    int32_t deaths = 0;
+    g_game->m_board.get(section_of_level(), m_deaths, &deaths);
+    g_game->m_board.set(section_of_level(), m_deaths, deaths + 1);
+}
+
+void CSpawnGroupComponent::pre_begin_play() {
+    const std::string its = std::string("entity_") + entity->name.c_str();
+    m_was_on = StringId((its + "_enabled").c_str());
+    m_deaths = StringId((its + "_deaths").c_str());
+}
+
+void CSpawnGroupComponent::begin_play() {
+    if (g_game) player_is_reset(g_game->m_board);
+}
+
+void CSpawnGroupComponent::player_is_reset(Blackboard& kept) {
+    if (!m_is_kept) return;
+    bool was_on = m_begins_by_itself;
+    kept.get(section_of_level(), m_was_on, &was_on);
+    if (was_on) begin();
+    int32_t deaths = 0;
+    if (kept.get(section_of_level(), m_deaths, &deaths)) m_count = std::min(deaths, m_most);
+}
+
+// Left out: the functions of scripts that it calls, and who else hears of it (0x00272C50).
+int32_t CSpawnGroupComponent::call(FunctionCall& given) {
+    static const StringId kNothing[] = {StringId("Enable"), StringId("Disable"), StringId("Reset")};
+    static const StringId kToldOf[] = {StringId("OnBeforeGenerateEntity"), StringId("OnEntityGenerated"), StringId("OnEnable"), StringId("OnDisable"), StringId("OnMaxSimultaneous"),
+                                       StringId("OnMaxGenerated"), StringId("OnEntityDead"), StringId("OnEntityDamaged"), StringId("OnAllEntitiesDead")};
+    static const StringId kBegins("IsAutoenabled"), kKept("IsAutomanaged"), kAgain("IsGenerator"), kNoLimit("IsInfinite"), kMost("MaxToGenerate"), kMade("NumGenerated"),
+        kMostAtOnce("MaxSimultaneous"), kPause("GenerateEvery"), kHears("AddTriggeredAction"), kText("SetAmmoCharclasses");
+    const StringId& name = given.function;
+    MemoryStream& values = given.arguments;
+    const auto is_one_of = [&name](std::span<const StringId> names) { return std::ranges::find(names, name) != names.end(); };
+    const auto answer = [&values](auto its) { return static_cast<int32_t>(values.write(&its, sizeof its) != 0); };
+    const auto take = [&values](auto& to) { return values.move_to(0), static_cast<int32_t>(values.read(&to, sizeof to) != 0); };
+    if (given.m30) {
+        if (is_one_of(kNothing)) return 1;
+        if (is_one_of(kToldOf)) return log_once(std::string("A call that does nothing yet, as scripts aren't told of spawn groups: ") + name.c_str()), 1;
+        if (name == kAgain) return take(m_again);
+        if (name == kNoLimit) return take(m_no_limit);
+        if (name == kMost) return take(m_most);
+        if (name == kMade) return take(m_count);
+        if (name == kMostAtOnce) return take(m_most_at_once);
+        if (name == kPause) return take(m_pause);
+    } else {
+        if (name == kBegins) return answer(m_begins_by_itself);
+        if (name == kKept) return answer(m_is_kept);
+        if (name == kAgain) return answer(m_again);
+        if (name == kMost) return answer(m_most);
+        if (name == kMade) return answer(m_count);
+    }
+    if (name == kHears) return log_once("A call that does nothing yet, as scripts aren't told of spawn groups: AddTriggeredAction"), 1;
+    return name == kText ? 1 : CComponent::call(given);
 }
 
 bool CSpawnGroupComponent::may_have_more() const {

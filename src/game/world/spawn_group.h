@@ -27,15 +27,20 @@ class CSpawnGroupComponent : public CComponent {
     void set_scenario_params(MemoryStream& given) override;          // @ 0x00387700
     void entered(ScenarioEntities& scenario) override;               // its points' actor files have a user more. @ 0x00387FA8
     void left(ScenarioEntities& scenario) override;                  // @ 0x003885B4
+    void pre_begin_play() override;                                  // @ 0x003871F4
+    void begin_play() override;                                      // @ 0x00388D04
+    void player_is_reset(Blackboard& kept) override;                 // whether it had begun, and how many had died. @ 0x00387FE0
+    int32_t call(FunctionCall& given) override;                      // @ 0x00388D64
     void step(float delta) override;                                 // @ 0x00388BC0
     void turned_on() override;                                       // @ 0x00388D24
 
     void add(CSpawnPointComponent& point);                           // @ 0x003872A8
     void forget(const CSpawnPointComponent& point);                  // ours alone: that one goes
     void begin();                                                    // "EnableSpawnGroup". @ 0x001E2240, 0x0038747C
-    void stop();                                                     // "DisableSpawnGroup", 0x003875CC, isn't ported
+    void stop();                                                     // "DisableSpawnGroup". What is there stays. @ 0x001E2340, 0x003875CC
     const char* arena() const { return m_arena.c_str(); }            // @ 0x005E5A0C
     void creature_came(CEntity& creature);                           // one of its points made it. @ 0x00216BC4
+    void creature_died(const CEntity& creature);                     // the same. @ 0x00386C7C
     bool touches_player() const;                                     // its area does. @ 0x001F3480
     void player_is(bool inside);                                     // @ 0x003881E0
 
@@ -45,7 +50,7 @@ class CSpawnGroupComponent : public CComponent {
     bool m_on = false;                               // +0x78, it has begun
     bool m_again = false;                            // +0x79, it makes one after the other, for as long as Samus is there
     bool m_no_limit = false;                         // +0x7A, the two "most" don't count
-    bool m_is_kept = false;                          // +0x7B, on the blackboard, whether it has begun and how many it made
+    bool m_is_kept = false;                          // +0x7B, on the blackboard, whether it has begun and how many died
     bool m_begins_by_itself = false;                 // +0x7C
     bool m_makes_none = false;                       // +0x7D, for now; nothing ported sets it
     // +0x80 not kept, 20 bytes: a text; nothing found reads it
@@ -66,11 +71,17 @@ class CSpawnGroupComponent : public CComponent {
     // +0xC5 not kept, 3 bytes: whether it calls the functions of scripts that +0xCC names
     StringId m_arena;                                // +0xC8, it is of; nothing ported asks
     // +0xCC not kept, 268 bytes: twelve names of functions, for what happens to it, and who else hears of that
+    StringId m_was_on;                               // +0x1D0, on the blackboard by this name
+    StringId m_deaths;                               // +0x1D4, the same
 
  private:
     bool may_have_more() const;                      // inline in 0x001F35C8 and 0x002041A0
     void make_from_each();                           // @ 0x001F35C8
     void make_in_turns(bool as_she_comes);           // @ 0x002041A0
+    void take_away(CEntity& creature);               // @ 0x00387E98
+    void ended();                                    // @ 0x001F337C
+    void keep_whether_on();                          // @ 0x001F37B8
+    void keep_death();                               // one more. @ 0x00388768
 };
 
 }  // namespace msr::game

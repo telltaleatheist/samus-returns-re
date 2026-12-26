@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
 """A spawn group and its points, ours (src/game/world/spawn_group.h, spawn_point.h) against the original's: what a level's list tells them (0x387700, 0x38A608 with
-0x3872A8), the group's step (0x388BC0 with 0x387514), its beginning (0x1E2240), Samus coming in (0x3881E0), which points make something then (0x1F35C8, 0x2041A0),
-whether one may (0x389D90), and what is noted of it (0x20F708, 0x216BC4). The fields that the code compares are drawn, their borders among them.
+0x3872A8), the group's step (0x388BC0 with 0x387514), its beginning and end (0x1E2240, 0x3875CC), Samus coming in and going out (0x3881E0 with 0x387E98), which points make something then (0x1F35C8, 0x2041A0),
+whether one may (0x389D90), what is noted of it (0x20F708, 0x216BC4) and of a death (0x38A35C, 0x386C7C), what is kept of groups and points on the blackboard (0x3871F4,
+0x388D04 with 0x387FE0, 0x1F37B8, 0x388768, 0x38B2CC, 0x389D00), and what is asked and set by name (0x388D64, 0x38B35C). The fields that the code compares are drawn, their
+borders among them.
 
 Stood in for: making the creature itself (0x204514: here only an entity, which 0x20F708 is then told of), the store of entities (0x1C86B0: it has none, so
 0x3300CC isn't asked), whether there is a player (0x1A5654: no) and so whether her collider touches the area (0x1F3480), the level's shapes (0x59DA4C: none, so a group
-has no area and the two of a point, 0x38A128 and 0x38AC48, aren't made), whether there is room (points here never ask), which files are Metroids (0x59DB00: none), the
-blackboard (nothing here is kept), and who else hears of it (0x203D84, 0x213FA4: nobody). tests/world/spawns_in_play_probe.cpp has most of these.
+has no area and the two of a point, 0x38A128 and 0x38AC48, aren't made), whether there is room (points here never ask), which files are Metroids (0x59DB00: none), which
+of the blackboard's sections is the level's (0x1ED424, 0x1C5428: there is one), the entity of a name (0x1C5E0C), the removal itself (0x1D71EC), a call that the two classes don't know
+(0x249A14), and who else hears of it (0x203D84, 0x213FA4: nobody). What the last death in an arena does
+(0x2A417C) does nothing. A point has no script, so the function of a point (+0x54) isn't called.
+tests/world/spawns_in_play_probe.cpp has most of these.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os
@@ -22,6 +27,7 @@ from sub_areas import uc, word  # noqa: E402
 
 S0, PC = guest.arm.UC_ARM_REG_S0, guest.arm.UC_ARM_REG_PC
 SEED, TELLS = 0x101000, 0x50000000
+STREAM, STREAM_SIZE = 0x14, 0x18              # in a stream: its bytes, and how many
 out, found = [], collections.Counter()
 bits = lambda value: struct.unpack("<I", struct.pack("<f", value))[0]          # noqa: E731
 byte = lambda at: uc.mem_read(at, 1)[0]                                         # noqa: E731
@@ -46,13 +52,24 @@ def turned():
     return 0
 
 
+def entity_named():
+    return next((word(each + 8) for each in group.points if word(word(each + 8) + 0x3C) == word(guest.arg(1))), 0)
+
+
+def part_of():
+    if guest.arg(1) == word(0x20F864):             # its script
+        return 0
+    return next((each for each in (group.part, *group.points) if word(each + 8) == guest.arg(0)), 0)
+
+
 handles = {}
 for each in (0x1D1240, 0x1D1318, 0x1B3180):             # texts out of a stream, and names that go: here the original's own, or nothing
     uc.hook_del(guest.HOOKS.pop(each))
 for at, its in {0x1B3180: lambda: guest.arg(0), 0x19E928: lambda: room(guest.arg(0)), 0x1BEDB4: lambda: room(guest.arg(0)), 0x30490C: lambda: 0,
                 0x249974: lambda: 0, 0x59DA4C: lambda: 0, 0x59DB00: lambda: 0, 0x1A5654: lambda: 0, 0x1C86B0: lambda: 0, 0x203D84: lambda: 0, 0x213FA4: lambda: 0,
                 0x20A154: lambda: guest.SCENARIO, 0x1BB540: lambda: group.entity if guest.said(guest.arg(1)) == "group" else 0,
-                0x1E9878: lambda: group.part if guest.arg(0) == group.entity else 0, 0x1EB828: lambda: guest.arg(0), 0x1EEBD4: lambda: handle_of(guest.arg(0)),
+                0x1E9878: part_of, 0x1C5E0C: entity_named, 0x249A14: lambda: 2, 0x2A417C: lambda: 0,
+                0x1D71EC: lambda: gone.append(f"goes {group.creatures.index(guest.arg(0))}") or 0, 0x1EB828: lambda: guest.arg(0), 0x1EEBD4: lambda: handle_of(guest.arg(0)),
                 0x1B9B64: turned, 0x1035B8: lambda: uc.mem_write(guest.arg(0), b"\0") or 0}.items():
     guest.CALLED[at] = its
     guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
@@ -63,7 +80,10 @@ def make(*_):
     point = guest.arg(0)
     creature = room(0x1C8)
     guest.new_name(creature + 0x3C, b"creature")
-    guest.put(point + 0x94, word(point + 0x94) + 1)
+    guest.put(creature + 0x12C, life := room(0xC0))
+    uc.mem_write(life + 0x51, b"\1")
+    group.creatures.append(creature)
+    guest.put(point + 0x94, word(point + 0x94) + 1 & 0xFFFFFFFF)
     made.append(creature)
     uc.reg_write(guest.R[1], creature)
     uc.reg_write(PC, TELLS)
@@ -72,7 +92,16 @@ def make(*_):
 uc.mem_map(TELLS, 0x1000)                      # push {r4-r6, lr}; r4 = r0; r5 = r1; call 0x20F708; r0 = r5; pop {r4-r6, pc}
 guest.put(TELLS, 0xE92D4070, 0xE1A04000, 0xE1A05001, 0xE59FC008, 0xE12FFF3C, 0xE1A00005, 0xE8BD8070, 0x20F708)
 uc.hook_add(guest.UC_HOOK_CODE, make, begin=0x204514, end=0x204514)
-made = []
+made, gone = [], []
+# What the two are called by, each in the global that the original has its name in.
+POINT_CALLS = {"MaxToGenerate": 0x708878, "NumGenerated": 0x70899C, "CharClass": 0x707FE0, "RenderDebug": 0x708BA0, "StartAnimation": 0x708DCC, "SpawnOnFloor": 0x708D78,
+               "OnBeforeGenerate": 0x7089FC, "OnEntityGenerated": 0x708A28, "GenerateEntity": 0x7083BC}
+GROUP_CALLS = {"Enable": 0x708234, "Disable": 0x7081A4, "Reset": 0x708BA8, "OnBeforeGenerateEntity": 0x708A00, "OnEntityGenerated": 0x708A28, "OnEnable": 0x708A10,
+               "OnDisable": 0x708A08, "OnMaxSimultaneous": 0x708A38, "OnMaxGenerated": 0x708A34, "OnEntityDead": 0x708A24, "OnEntityDamaged": 0x708A20, "OnAllEntitiesDead": 0x7089F0,
+               "IsGenerator": 0x7086A8, "IsAutoenabled": 0x708690, "IsAutomanaged": 0x708694, "IsInfinite": 0x7086AC, "MaxToGenerate": 0x708878, "NumGenerated": 0x70899C,
+               "MaxSimultaneous": 0x708868, "GenerateEvery": 0x7083C0, "AddTriggeredAction": 0x707D6C, "SetAmmoCharclasses": 0x708C90}
+NUMBERS = {"MaxToGenerate", "NumGenerated", "MaxSimultaneous", "GenerateEvery"}
+FLAGS = {"IsGenerator", "IsAutoenabled", "IsAutomanaged", "IsInfinite", "SpawnOnFloor"}
 
 
 class Original:
@@ -84,10 +113,38 @@ class Original:
         uc.mem_write(guest.GAME, bytes(0x1C00))
         guest.put(guest.GAME + 0x318, guest.SCENARIO)
         guest.new_name(word(0x38B878), b"")        # the empty name that a point begins with
+        for each, at in (POINT_CALLS | GROUP_CALLS).items():
+            guest.new_name(at, each.encode())
+        uc.mem_write(guest.SECTION, bytes(0x60))                     # the blackboard's, empty
+        for its_list in (4, 0x1C):                                   # the values, and their names
+            guest.put(guest.SECTION + its_list + 0xC, 10, 0x0F01, guest.ALLOCATOR)
+        guest.call(0x1D13D4, guest.SECTION + 0x34)
         guest.call(SEED | 1, seed)
-        self.entity, self.part, self.points = self.one(b"group", 0x1D8, 0x389598), None, []
+        self.part, self.points, self.creatures = 0, [], []
+        self.entity = self.one(b"group", 0x1D8, 0x389598)
         self.part = self.last
         guest.call(0x387700, self.part, self.stream(settings))
+        guest.call(0x3871F4, self.part)
+
+    def kept(self):
+        names = {guest.hash_of(text): text.decode() for text in guest.ids}
+        for at in guest.rows(guest.SECTION + 4, 12):
+            its_hash, offset, kind = guest.words(at, 3)
+            value = word(guest.SECTION + 0x34 + STREAM) + offset
+            yield f"kept {names[its_hash]} {byte(value) if kind & 0xFF == 0x62 else signed(value)}"
+
+    def called(self, function, part, name, sets, data):
+        at = room(0x34)
+        guest.new_name(at + 4, name.encode())
+        guest.call(0x1D13D4, at + 8)
+        if data:
+            uc.mem_write(filled := room(len(data)), data)
+            uc.mem_write(guest.STACK_TOP - 64, bytes(16))
+            guest.call(0x1D1378, at + 8, filled, len(data), 1)
+        uc.mem_write(at + 0x30, bytes([sets]))
+        guest.call(function, part, at)
+        size = word(at + 8 + STREAM_SIZE)
+        return f"{uc.reg_read(guest.R[0]) & 0xFF} {uc.mem_read(word(at + 8 + STREAM), size).hex() if size else ''}"
 
     def one(self, name, size, constructor):
         entity, self.last = room(0x1C8), room(size)
@@ -113,7 +170,7 @@ class Original:
         return at
 
     def do(self, what, *given):
-        made.clear()
+        made.clear(), gone.clear()
         answer = None
         if what == "new":
             self.new(*given)
@@ -138,11 +195,27 @@ class Original:
             guest.call(0x1E2240, self.part, self.started())
         elif what == "comes_in":
             guest.call(0x3881E0, self.part, 1)
+        elif what == "goes_out":
+            guest.call(0x3881E0, self.part, 0)
+        elif what == "end":
+            guest.call(0x3875CC, self.part)
+        elif what == "begin_play":
+            guest.call(0x388D04, self.part)
+        elif what == "turn":
+            guest.call(0x38B2CC if given[1] else 0x389D00, self.points[given[0]])
+        elif what == "dies" and self.creatures:
+            creature = self.creatures[given[0] % len(self.creatures)]
+            uc.mem_write(word(creature + 0x12C) + 0x51, b"\2")
+            guest.call(0x38A35C, next(each for each in self.points if word(word(each + 8) + 0x3C) == word(creature + 0xE0)), creature)
+        elif what == "call":
+            answer = self.called(0x388D64, self.part, *given)
+        elif what == "call_point":
+            answer = self.called(0x38B35C, self.points[given[0]], *given[1:])
         elif what == "may_make":
             uc.reg_write(S0, given[1])
             guest.call(0x389D90, self.points[given[0]])
             answer = uc.reg_read(guest.R[0]) & 0xFF
-        said = [f"made by {guest.said(each + 0xE0)}" for each in made]
+        said = [f"made by {guest.said(each + 0xE0)}" for each in made] + gone + sorted(self.kept())
         if answer is not None:
             said.append(f"answers {answer}")
         g, points = self.part, word(self.part + 0x30)
@@ -151,7 +224,7 @@ class Original:
                                        *(i(g + at) for at in (0xA4, 0xA8, 0xAC, 0xB0, 0xB4)), b(g + 0xB8), i(g + 0xBC), b(g + 0xC4), f"'{guest.said(g + 0xC8)}'", i(g + 0x4C)))))
         for p in (word(points + 4 * n) for n in range(word(g + 0x34))):
             said.append(f"point {guest.said(word(p + 8) + 0x3C)} {guest.said(p + 0x30)} '{guest.said(p + 0x3C)}' '{guest.text_at(word(p + 0x54)).decode()}' {b(p + 0x68)} {b(p + 0x69)} "
-                        f"{x(p + 0x6C)} {i(p + 0x70)} '{guest.said(p + 0x84)}' {b(p + 0x88)} {guest.said(p + 0x8C)} {b(p + 0x90)} {i(p + 0x94)}")
+                        f"{x(p + 0x6C)} {i(p + 0x70)} '{guest.said(p + 0x84)}' {b(p + 0x88)} {guest.said(p + 0x8C)} {b(p + 0x90)} {i(p + 0x94)} {b(word(p + 8) + 0x1C4)}")
         return said
 
 
@@ -164,7 +237,7 @@ FEW = (0, 0, 0, 1, 1, 2, 3, 0xFFFFFFFF)
 def requests(rng):
     a = rng.choice
     text = lambda *all: b"".join(each.encode() + b"\0" for each in all)         # noqa: E731
-    parts = [struct.pack("<BBIII", a((0, 1)), a((0, 0, 0, 1)), a(FEW), a(FEW), a(PAUSES)) + text(*[""] * 9), b"\0", bytes([a((0, 1, 1))]), text(a(("", "a shape"))),
+    parts = [struct.pack("<BBIII", a((0, 1)), a((0, 0, 0, 1)), a(FEW), a(FEW), a(PAUSES)) + text(*[""] * 9), bytes([a((0, 0, 1))]), bytes([a((0, 1, 1))]), text(a(("", "a shape"))),
              struct.pack("<6f", *[0.0] * 6), b"\1", bytes(8), struct.pack("<I", a(FEW)), text(a(("", "arena"))), bytes([a((0, 1))])]
     parts[3] = text("a shape")
     yield "new", rng.randrange(1 << 31), b"".join(parts[:a((len(parts), len(parts), len(parts), rng.randrange(4, len(parts))))])
@@ -172,21 +245,34 @@ def requests(rng):
     alone = [rng.random() < 0.1 for _ in range(count)]                         # without a group; the original reads through null when what one made has died
     for each in range(count):
         parts = [text("none" if alone[each] else "group", a(("", "hornoad", "moheek")), a(("", "relax")), "", a(("", "Scenario.OnIt"))) + bytes([a((0, 1))]), b"\0",
-                 struct.pack("<II", a(TIMES), a((0xFFFFFFFF, 0xFFFFFFFF, 0, 1, 2))), text(""), text(""), bytes([a((0, 1, 1, 1)), 0]), text(a(("", "a route")))]
+                 struct.pack("<II", a(TIMES), a((0xFFFFFFFF, 0xFFFFFFFF, 0, 1, 2))), text(""), text(""), bytes([a((0, 1, 1, 1)), a((0, 0, 1))]), text(a(("", "a route")))]
         yield "point", f"point{each}", b"".join(parts[:a((len(parts), len(parts), rng.randrange(1, len(parts))))])
+    yield ("begin_play",)
     for _ in range(5):
         yield ("poke", a((0, 1, 1)), a((0, 0, 0, 1)), a((0, 0, 1)), a(TIMES), a(TIMES), a(TIMES + (bits(-1),) * 3), *(a((0, 0, 1, 2, 3)) for _ in range(2)), a((0, 0, 1, 0xFFFFFFFF)),
                a(tuple(map(bits, (0, 1, 5, 10, 11, 30)))))
         for each in range(count):
             if rng.random() < 0.6:
                 yield "poke_point", each, a((0, 1, 1, 1, 1)), a((0, 1, 1, 1, 1)), 0 if alone[each] else a((0, 1)), a((0, 0, 1, 2))
-        for _ in range(3):
-            what = a(("step", "step", "step", "begin", "comes_in", "may_make"))
+        for _ in range(6):
+            what = a(("step", "step", "step", "begin", "comes_in", "comes_in", "goes_out", "end", "may_make", "dies", "dies", "turn", "call", "call_point", "begin_play"))
             if what == "step":
                 yield what, a(tuple(map(bits, (1 / 60, 1 / 30, 1))))
             elif what == "may_make" and count:
                 yield what, rng.randrange(count), a(TIMES)
-            elif what != "may_make":
+            elif what == "turn" and count:
+                yield what, rng.randrange(count), a((0, 1, 1))
+            elif what == "dies":
+                yield what, rng.randrange(8)
+            elif what == "call" or what == "call_point" and count:
+                each = rng.randrange(max(count, 1))
+                name, sets = a((*(GROUP_CALLS if what == "call" else POINT_CALLS), "Unknown")), a((0, 1))
+                sets |= name == "CharClass"        # the one that a part of any class answers
+                data = struct.pack("<I", a(FEW)) if name in NUMBERS else bytes([a((0, 1))]) if name in FLAGS else text("OnIt", "") if name != "AddTriggeredAction" else b""
+                if what == "call_point" and name == "GenerateEntity" and alone[each]:   # the original reads through null
+                    continue
+                yield what, *(() if what == "call" else (each,)), name, sets, data if sets and (name not in (NUMBERS | FLAGS) - {"SpawnOnFloor"} or rng.random() < 0.9) or name == "SetAmmoCharclasses" else b""
+            elif what not in ("may_make", "turn", "call_point"):
                 yield (what,)
 
 
@@ -206,14 +292,16 @@ def main():
         for line in requests(rng):
             wanted, got = theirs.do(*line), send(*line)
             count += 1
+            found["goes"] += any(each[:4] == "goes" for each in wanted)
+            found["kept"] += any(each[:4] == "kept" and "_deaths" in each for each in wanted)
             found[line[0], sum(each[:4] == "made" for each in wanted), "answers 1" in wanted] += 1
             if wanted != got:
                 raise SystemExit(f"request {count}: {line}\n  original {wanted}\n  ours     {got}")
     for case in (("step", 0, False), ("step", 1, False), ("step", 3, False), ("begin", 1, False), ("comes_in", 1, False), ("comes_in", 3, False),
-                 ("may_make", 0, True), ("may_make", 0, False)):
+                 ("may_make", 0, True), ("may_make", 0, False), ("dies", 0, False), ("call_point", 1, False), "goes", "kept"):
         if found[case] < 10:
             raise SystemExit(f"hardly any case of {case}: {found}")
-    print(f"{count} requests alike, {sum(times * made for (_, made, _), times in found.items())} creatures made")
+    print(f"{count} requests alike, {sum(times * case[1] for case, times in found.items() if len(case) == 3)} creatures made")
 
 
 if __name__ == "__main__":
