@@ -110,6 +110,7 @@ PICTURES = dict(target="shots_probe", script="tests/world/shot_pictures.py", nee
 program("shot_pictures", **PICTURES, arguments=["shots"])
 program("shot_picture_corners", **PICTURES, arguments=["corners"])
 program("guns", target="guns_probe", script="tests/world/guns.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
+program("projectiles", target="projectiles_probe", script="tests/world/projectiles.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
 
 program("life", target="life_probe", script="tests/world/life.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
 program("enemy_life", target="enemy_life_probe", script="tests/world/enemy_life.py", needs=["MSR_CODE_BIN"],

@@ -1,19 +1,24 @@
 #include "game/combat/guns.h"
 
 #include "crt/arm_float.h"
+#include "game/combat/added_speed.h"
 #include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
 #include "game/graphics/animation_nodes.h"
 #include "game/graphics/animation_tree.h"
 #include "game/graphics/model_in_pass.h"
 #include "game/graphics/model_object.h"
 #include "game/reflection/declare.h"
 #include "game/tunables/weapon_tunables.h"
+#include "game/world/actor_classes.h"
 #include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
+#include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
 #include "game/world/gun_component.h"
 #include "game/world/inventory_component.h"
 #include "game/world/movement.h"
+#include "game/world/projectile_movement.h"
 
 namespace msr::game {
 
@@ -51,28 +56,30 @@ bool CGun::can_fire() const { return m_between <= 0 || m_between <= crt::canonic
 
 void CGun::fired() { m_fired_at = g_game->m_game_time; }
 
-// From the joint "DC_Shot" of her model, where her upper half aims. Left out: a charged shot of the kind that is three at once (0x0041BDC0), and that her
-// scripts, sounds and displays hear of it (0x0020F0F0).
-bool CPowerBeamGun::fire(const FireKind& how) {
+CGun::Aimed CGun::aimed() const {
     static const StringId kTop("Top"), kMuzzle("DC_Shot");
-    if (!can_fire()) return false;
-    Vector3 direction{1, 0, 0};
-    uint8_t aims = kAimNone;
+    Aimed out;
     if (const CAnimationComponent* const its = animation_of(*m_entity)) {
-        if (const auto* const top = its->m_tree ? dynamic_cast<const CSamusBaseAnimationNode*>(its->m_tree->node(kTop)) : nullptr) aims = top->m_aims;
+        if (const auto* const top = its->m_tree ? dynamic_cast<const CSamusBaseAnimationNode*>(its->m_tree->node(kTop)) : nullptr) out.aims = top->m_aims;
         if (const auto* const aim = dynamic_cast<const CAimComponent*>(m_entity->way(Way::kAim)))   // FIX (A): the original reads through null
-            aim->direct_shot(aims, &direction);
+            aim->direct_shot(out.aims, &out.direction);
     }
-    Vector3 muzzle = m_entity->place.place();
+    out.muzzle = m_entity->place.place();
     CComponent* const model = m_entity->way(Way::kModelUpdater);
     Matrix joint;
     if (DrawnModel* const drawn = model ? model->drawn_model() : nullptr; drawn && drawn->joint_place(kMuzzle, joint))
-        muzzle = {joint.rows[0][3], joint.rows[1][3], joint.rows[2][3]};
-    return fire_one(how, muzzle, direction, aims);
+        out.muzzle = {joint.rows[0][3], joint.rows[1][3], joint.rows[2][3]};
+    return out;
 }
 
-// She adds the speed that she moves with, but only along the way the shot goes. Left out: with a charge of the first kind the boost's factor counts; and that
-// she has none while the Grapple Beam holds her (0x005A991C).
+// Left out: a charged shot of the kind that is three at once (0x0041BDC0), and that her scripts, sounds and displays hear of it (0x0020F0F0).
+bool CPowerBeamGun::fire(const FireKind& how) {
+    if (!can_fire()) return false;
+    const Aimed its = aimed();
+    return fire_one(how, its.muzzle, its.direction, its.aims);
+}
+
+// Left out: with a charge of the first kind the boost's factor counts.
 bool CPowerBeamGun::fire_one(const FireKind& how, const Vector3& muzzle, const Vector3& direction, uint8_t aims) {
     Shot* const shot = g_shots.take(Beam::kPower);
     if (!shot) return false;
@@ -85,14 +92,7 @@ bool CPowerBeamGun::fire_one(const FireKind& how, const Vector3& muzzle, const V
     shot->m_metroid_factor = how.m_kind == FireKind::kThree ? numbers.boost_metroid_damage_factor : 1.0f;
     shot->m14 = numbers.heat;
     shot->m18 = 0;
-    const auto* const movement = static_cast<const CMovementComponent*>(m_entity->way(Way::kMovement));
-    Vector3 more = movement ? movement->real_speed : Vector3{0, 0, 0};
-    if (aims == kAimUp) more.x = 0, more.y = more.y > 0 ? more.y : 0;
-    else if (aims == kAimDown) more.x = 0, more.y = more.y > 0 ? 0 : more.y;
-    else if (aims <= kAimFrontDown) more.y = 0;
-    if ((more.x > 0 && direction.x <= 0) || (more.x < 0 && direction.x >= 0)) more.x = 0;
-    if ((more.y > 0 && direction.y <= 0) || (more.y < 0 && direction.y >= 0)) more.y = 0;
-    shot->m_added_speed = more;
+    shot->m_added_speed = added_speed(*m_entity, direction, aims);
     shot->begin(how, m_entity, false);
     if (leave_gun(*shot, m_entity, muzzle, direction, true)) shot->m_flies = false;
     return true;
@@ -114,6 +114,29 @@ float CMissileBaseGun::most() const {
     return items ? items->amount(m_item) : 0;        // FIX (A): the same
 }
 
+bool CMissileBaseGun::fire(const FireKind&) {
+    static const StringId kMovement("MOVEMENT");
+    // The flags: 0x00706AF0, set by 0x0062D000.
+    constexpr uint8_t kFlags = kListed | kBeginsPlay | kFromStore | kWaitsForGroup | kInScenario;
+    if (!can_fire()) return false;
+    count_one();
+    CEntity* const shot = make_entity(game_entities(), m_actor.c_str(), g_actor_classes ? g_actor_classes->find(m_actor) : nullptr, kFlags);   // 0x001C8540
+    if (!shot) return false;
+    const Aimed its = aimed();
+    shot->put_at(its.muzzle);
+    shot->face(CMovementComponent::angles_along({its.direction.x, its.direction.y, 0}));
+    auto* const flies = dynamic_cast<CWeaponMovement*>(shot->part(kMovement));
+    if (!flies) return true;
+    flies->way = its.direction;
+    flies->set_shooter(m_entity);
+    flies->m_hit.m_damage = damage();
+    flies->m_hit.m_kinds = kinds();
+    flies->m_hit.m6C = heat();
+    flies->m_hit.m70 = 0;
+    flies->m_added_speed = added_speed(*m_entity, its.direction, its.aims);
+    return true;
+}
+
 void CMissileGun::put_away() {
     CGun::put_away();
     show_part_of(*m_entity, missile_part(), false);
@@ -130,10 +153,9 @@ void CMissileGun::show_taken(const CGunComponent& by) {
 
 void CMissileGun::step_in_use() { show_part_of(*m_entity, missile_part(), can_fire()); }
 
-bool CMissileGun::fire(const FireKind&) {
-    log_once("Samus's missiles can't be fired yet");
-    return false;
-}
+float CMissileGun::damage() const { return CTunableMissile::s_tunable.damage; }
+uint32_t CMissileGun::kinds() const { return CTunableMissile::s_tunable.source.kinds; }
+float CMissileGun::heat() const { return CTunableMissile::s_tunable.heat; }
 
 // Left out: after the last one the missiles of the amiibo's reserve tank (+0x184 of the game's object).
 void CMissileGun::count_one() {

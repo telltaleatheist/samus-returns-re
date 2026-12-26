@@ -45,6 +45,13 @@ class CGun : public CTypedObject {
 
  protected:
     CGun() = default;                                // @ 0x0051B804
+
+    // From where a shot leaves, and where to: the joint "DC_Shot" of her model, or her place without one, and where her upper half aims.
+    struct Aimed {
+        Vector3 muzzle, direction{1, 0, 0};
+        uint8_t aims = 0;                            // an Aim
+    };
+    Aimed aimed() const;                             // inline at 0x002B07D0, 0x002DC420
 };
 
 // vtable 0x006CBEC4. A group is what one choice of beam stands for; of a group's guns the one with the greatest rank that she has counts.
@@ -114,6 +121,14 @@ class CMissileBaseGun : public CSecondaryGun {
     bool can_fire() const override;                  // one is left, the last one is long enough ago, and not all of the store's fly. @ 0x005AA9A8
     float left() const override;                     // of who plays. @ 0x002DB8A8
     float most() const override;                     // @ 0x002DB884
+    // Left out: that it ends at once when it leaves the gun within a wall (0x002DC0A8), whom it tells (0x0020F0F0), and the Grapple Beam as in added_speed().
+    bool fire(const FireKind& how) override;         // @ 0x002DC420
+
+    virtual void count_one() = 0;                    // vtable +0xA8, she has one less
+    // What a missile does to who is hit: vtable +0x84, +0x90 and +0x98.
+    virtual float damage() const = 0;
+    virtual uint32_t kinds() const = 0;              // a DamageSource for each
+    virtual float heat() const = 0;                  // for the hit's +0x6C
 
  protected:
     CMissileBaseGun() = default;                     // @ 0x002DC88C
@@ -130,8 +145,10 @@ class CMissileGun : public CMissileBaseGun {
     void put_away() override;                        // her cannon shuts. @ 0x00252064
     void show_taken(const CGunComponent& by) override;   // it opens. @ 0x00252CBC
     void step_in_use() override;                     // the missile in it is seen while it can be fired. @ 0x00252DB0
-    bool fire(const FireKind& how) override;         // not ported (0x002DC420): none leaves it, and none is counted
-    void count_one();                                // vtable +0xA8, she has one less. @ 0x00252170
+    void count_one() override;                       // @ 0x00252170
+    float damage() const override;                   // @ 0x0059FF14
+    uint32_t kinds() const override;                 // @ 0x0059FF24
+    float heat() const override;                     // @ 0x0059FEF8
 };
 
 }  // namespace msr::game

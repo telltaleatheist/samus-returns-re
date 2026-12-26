@@ -73,7 +73,7 @@ follows once all entities have had theirs. So the button is heard, she aims and 
 
 ## What isn't ported
 
-**Of firing:** the charge (its places are `hold_charge` and `end_charge` in `gun_component.cpp`, and in `fire_one` its share of the numbers), the three shots at once (`CPowerBeamGun::fire`), the missile itself, the Super Missile and the Power Bomb, the attacks in a spin (0x34D41C), the effects at the muzzle and the sounds (0x51B698), the laser (0x29EB80), the
+**Of firing:** the charge (its places are `hold_charge` and `end_charge` in `gun_component.cpp`, and in `fire_one` its share of the numbers), the three shots at once (`CPowerBeamGun::fire`), the Super Missile and the Power Bomb, the attacks in a spin (0x34D41C), the effects at the muzzle and the sounds (0x51B698), the laser (0x29EB80), the
 speed she doesn't have while the Grapple Beam holds her (0x5A991C), and what scripts are told.
 
 **Of a shot,** each of these is one function of `Shot` that does nothing yet:
@@ -112,8 +112,21 @@ a shot. The number goes to +0x18 of the gun, which 0x5CC408 holds against the ga
   shot, and not when none is left: then the cannon opens all the same, and the button fires nothing.
 - **One less** (0x252170). After the last one the original fills up from the amiibo's reserve tank, if she has it; that isn't ported.
 
-Ported: the primary guns' groups, the choice, the secondary guns, and the classes of the power beam and of the missiles' gun, of which the missile itself doesn't leave yet (`CMissileGun::fire`, 0x2DC420). The log names each other gun of the actor files once, and there is none in
-its place. **Not ported:** those guns, the reserve tank, the charge (`end_charge` is its place), a change of beam that goes back
+### A missile flies
+
+A missile is no record among the fifty but **an actor of its own**, `missile`, taken out of the store (0x1C8540) with its model, its animation and its part "MOVEMENT" (`CMissileMovement`, `src/game/world/projectile_movement.h`). It takes its steps among the entities.
+
+- **It leaves** (0x2DC420) from the joint "DC_Shot", in the direction that she aims in, and with her own speed by the power beam's rules. It gets its damage, its kinds and its heat from the tunable numbers "Missile".
+- **Its speed** (0x2F41CC) is the call `SetSpeedParams` of its actor file (0x2F4150): 2750 a second at the end, 1000 at first, until 0.2 seconds, and the whole from 0.4 seconds on. In between it grows by the sine of a share that goes up to 1, and not to a quarter turn. So it
+  comes to 0.84 of the way, and then it is at full speed at once.
+- **Her speed** is measured anew in each step as for the beams (0x36C0BC, the same rule as 0x548150), but only while she is there, and only when she is a player.
+- **It is over** (0x36C22C) when it is more than 1400 from her *and* no longer on the screen (0x1BE718), or out of the camera's view. Then it goes back to rest in the store.
+- **Its place** is written straight to the entity in each step (0x36A820): there is no mover, and none of its parts is told.
+
+**It flies through everything so far:** what a missile meets (0x2F4738, 0x36B2B0) isn't ported, nor the look at the wall that she stands at (0x2DC0A8).
+
+Ported: the primary guns' groups, the choice, the secondary guns, the classes of the power beam and of the missiles' gun, and the missile's flight. The log names each other gun of the actor files once, and there is none in
+its place. **Not ported:** those guns, the Super Missile's flight, the reserve tank, the missile's trail, the burst as it leaves and the ignition of its drive (0x2F4790, 0x26A488, 0x1C5C40), its explosion and its sounds, the charge (`end_charge` is its place), a change of beam that goes back
 after a shot (+0xB8, +0xBC), the effects and sounds, and what the displays and scripts are told of a change.
 
 ## How it is checked
@@ -122,7 +135,11 @@ after a shot (+0xB8, +0xBC), the effects and sounds, and what the displays and s
 room for.
 
 `guns`: made, chosen, reset and renewed, over drawn guns of the power beam's and the missiles' classes, in drawn groups and ranks, with items that she or the other player has or not; readied and put away by the buttons, by the ball's part and as she begins to play again; how many are
-left, whether one can be fired, and which parts of her model are shown. `samus_in_play` holds R in the first level, with missiles and without.
+left, whether one can be fired, which parts of her model are shown, and what a missile is as it leaves. Stood in for there: the actor out of the store, the joint and her aim (ahead), and the wall at her muzzle (none). `samus_in_play` holds R in the first level, with missiles and
+without, and fires one: it leaves her cannon, flies by its speed as its actor file says, is shown where it is and turned its way, and is at rest again once it is far away and out of sight.
+
+`projectiles`: drawn flights of the missile and of the plain class that it derives from: made, begun, given a shooter who walks, falls, goes or isn't there, pushed, with and without gravity, a time and a distance, and begun anew. All that it keeps, its place and its angles are compared after each call.
+Stood in for: the action's tag, the hit test, the effects, and what deletes it.
 
 `samus_shoots`: Samus with drawn models, animation trees, actions and their tags, walking, jumping, crouching and aiming freely, while the fire button is tapped, held, held from before, and let go and pressed within a step. The whole step is compared, in the order above:
 her buttons' messages, aim, movement, gun, animation, model, "FIRE" and the shots, on both sides from the same place. Compared after each: what her movement, animations, aim, gun and "FIRE" keep, and every shot. `samus_shoots_in_first_level`: the same with her own files, her recoils

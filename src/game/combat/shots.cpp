@@ -12,6 +12,7 @@
 #include "game/collision/find_contact.h"
 #include "game/collision/shape.h"
 #include "game/collision/space.h"
+#include "game/combat/added_speed.h"
 #include "game/combat/damage_source.h"
 #include "game/graphics/scene.h"
 #include "game/graphics/screen_point.h"
@@ -107,32 +108,13 @@ bool Shot::is_far_away() const {
     return bits(canonical(x * x + y * y + z * z)) > kFarthest;
 }
 
-void Shot::follow_shooter(float delta) {
-    const CEntity* const shooter = m_shooter.get();
-    if (!shooter || !shooter->way(Way::kPlayerMovement) || !(delta > 0)) return;
-    const Vector3 at = shooter->place.place();
-    const float x = (at.x - m_shooter_was_at.x) / delta, y = (at.y - m_shooter_was_at.y) / delta;
-    m_shooter_was_at = at;
-    // Only where it goes with the shot, only for one that flies straight along an axis, and the most of all steps.
-    const auto with = [](float speed, float along) { return (along > 0 && speed > 0) || (along < 0 && speed < 0) ? speed : 0.0f; };
-    constexpr int32_t kOne = 0x3F800000;
-    constexpr uint32_t kMinusOne = 0xBF800000;
-    const auto keep = [](float& most, float speed, float along) {
-        if (bits(along) >= kOne) most = most > speed ? most : speed;
-        else if (static_cast<uint32_t>(bits(along)) >= kMinusOne) most = most > speed ? speed : most;
-        else return false;
-        return true;
-    };
-    if (!keep(m_added_speed.x, with(x, m_direction.x), m_direction.x)) keep(m_added_speed.y, with(y, m_direction.y), m_direction.y);
-}
-
 void Shot::step(float delta) {
     if (is_far_away() && !tail_is_on_screen(*this)) {
         m_flies = false;
         return;
     }
     mB9 = false;
-    follow_shooter(delta);
+    grow_added_speed(m_added_speed, m_shooter.get(), m_shooter_was_at, m_direction, delta);
     Vector3 to{canonical(m_at.x + m_speed.x * delta), canonical(m_at.y + m_speed.y * delta), canonical(m_at.z + m_speed.z * delta)};
     if (m_seconds != 0) {
         const Vector3& more = m_added_speed;

@@ -52,6 +52,7 @@ class CMovementComponent : public CComponent {
     virtual void ask_for(const Vector3* way, const Vector3* look, const float* how_much);   // vtable +0xD0. @ 0x00344EA8
     // The angles with which it looks that way, vtable +0xE4. @ 0x001EF53C
     virtual Vector3 looking_angles() const;
+    static Vector3 angles_along(const Vector3& way);                 // @ 0x001EF544
     virtual void keep_ground(const Touch& touch) { ground = touch; }   // vtable +0xE0. @ 0x00344684
 
     void keep_touch(const Touch& given);                             // vtable +0xDC. @ 0x003448D0

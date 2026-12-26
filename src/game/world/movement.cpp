@@ -138,9 +138,11 @@ Vector3 CMovementComponent::along_floor(bool in_air, const Touch& floor) {
     return {canonical(up.y - up.z * 0.0f), canonical(up.z * 0.0f - up.x), canonical(up.x * 0.0f - up.y * 0.0f)};
 }
 
-Vector3 CMovementComponent::looking_angles() const {
-    const float across = canonical(std::sqrt(look.x * look.x + look.z * look.z));
-    return {crt::f32_atan2(-look.y, across), crt::f32_atan2(look.x, look.z), 0};
+Vector3 CMovementComponent::looking_angles() const { return angles_along(look); }
+
+Vector3 CMovementComponent::angles_along(const Vector3& way) {
+    const float across = canonical(std::sqrt(way.x * way.x + way.z * way.z));
+    return {crt::f32_atan2(-way.y, across), crt::f32_atan2(way.x, way.z), 0};
 }
 
 // Left out: in the slowed time of the game an action of Samus's goes by her own (0x002DD92C), as in step().

@@ -70,7 +70,6 @@ class Shot {                                         // @ 0x00128C28
 
  private:
     bool is_far_away() const;                        // the first part of 0x00548944
-    void follow_shooter(float delta);                // @ 0x00548150
     bool hit_wall(const Touch& touch);               // @ 0x0054800C
     bool hit_blocks(const Touch& touch);             // from 0x00547DE0 on in 0x00547980
     bool hit_entity(const Touch& touch, CEntity& whom);   // @ 0x005482AC, 0x005471A0, 0x005476D4

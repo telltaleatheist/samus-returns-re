@@ -1,0 +1,169 @@
+// How something flies that was fired as an actor of its own: Samus's missiles. docs/shots.md, "The missiles".
+#pragma once
+#include <cstdint>
+
+#include "game/base/handle.h"
+#include "game/base/string.h"
+#include "game/base/string_id.h"
+#include "game/combat/hit.h"
+#include "game/world/entity.h"
+#include "game/world/movement.h"
+
+namespace msr::game {
+
+class Collider;
+
+// vtable 0x006D92EC
+class CCharClassWeaponMovement : public CCharClassComponent {
+ public:
+    static constexpr uint32_t k3dsSize = 0x6C;
+    static CClass s_class;   // @ 0x00793414
+    static void declare(Declare<CCharClassWeaponMovement>& d);
+    const CClass* get_class() const override { return &s_class; }
+
+    const char* damage_name() const { return m_damage_name.c_str(); }    // 0x005E6970
+    void set_damage_name(const char* name) { m_damage_name.set(name); }   // 0x005E6978
+    const char* source_names() const { return m_source_names.c_str(); }   // 0x005E6AA0
+    void add_source(const char* names);              // the kinds are added to those already there. 0x005E6AA8, @ 0x003C5500
+
+    enum class DamageType : int32_t { kUnknown, kElectric, kFire, kBlood, kSteam, kNone };
+    enum class LightningReaction : int32_t { kNone, kPush, kImpact, kLoop, kNoAnimation, kInhibits };
+    enum class Strength : int32_t { kDefault, kMedium, kHard, kSuperHard, kNone };
+
+    String m_damage_name;                            // +0x34, of a number in a table (0x003D2264); the missiles name none
+    String m_source_names;                           // +0x48
+    uint32_t m_kinds = 0;                            // +0x5C, a DamageSource for each
+    DamageType m_type = DamageType::kUnknown;        // +0x60; nothing ported looks at it, nor at the next two
+    LightningReaction m_lightning = LightningReaction::kInhibits;   // +0x64
+    Strength m_strength = Strength::kDefault;        // +0x68
+};
+
+// vtable 0x006DCFA0
+class CCharClassProjectileMovement : public CCharClassWeaponMovement {
+ public:
+    static constexpr uint32_t k3dsSize = 0x74;
+    static CClass s_class;   // @ 0x00793B80
+    static void declare(Declare<CCharClassProjectileMovement>& d);
+    const CClass* get_class() const override { return &s_class; }
+
+    StringId m_camera_effect{""};                    // +0x6C, as it hits; nothing ported plays it
+    bool m_looks_before = false;                     // +0x70, "UseCheckBeforeCast"
+};
+
+// vtable 0x006CECF0. The original gives it no create function.
+class CWeaponMovement : public CMovementComponent {
+ public:
+    static CClass s_class;   // @ 0x007944DC
+    static void declare(Declare<CWeaponMovement>& d);
+    const CClass* get_class() const override { return &s_class; }
+
+    CWeaponMovement() = default;                                     // @ 0x002E35EC
+    void take_settings(CCharClassComponent* settings, bool its_own) override;   // @ 0x002E3454
+    void start() override;                                           // @ 0x00343BF8
+    void renew() override;                                           // without what the class it derives from does. @ 0x002E27F4
+    virtual void set_shooter(CEntity* shooter);                      // vtable +0xF0. @ 0x002E3354
+    virtual void set_speed_params(MemoryStream& given);              // vtable +0xF4, the speed along its way. @ 0x002E271C
+    void set_collision_params(const char* layers);                   // @ 0x002E2ED8
+
+    // Left out: the scenario's list of them (its +0x544), which they enter and leave (0x002E2F28, 0x002E3028) and which nothing ported goes through.
+
+    EntityHandle m_shooter;                          // +0x178
+    Vector3 m_added_speed{0, 0, 0};                  // +0x17C, the shooter's
+    Hit m_usual_hit;                                 // +0x188, as its settings say; at the start of each flight the next is the same
+    Hit m_hit;                                       // +0x204, what it does to whom it hits
+    uint16_t m_layers = 0;                           // +0x280, that it hits
+    uint32_t m_breaks = 0;                           // +0x284, a bit for each BlockKind
+    // +0x288 not kept, 24 bytes: whom it hit
+    // +0x2A0 not kept, 8 bytes: the one before and after it in the scenario's list
+    // +0x2A8 not kept, 4 bytes: its settings once more
+};
+
+// vtable 0x006D4028. What it does about what it meets isn't ported (vtable +0x120, 0x0036C374): it flies through everything.
+class CProjectileMovement : public CWeaponMovement {
+ public:
+    static constexpr uint32_t k3dsSize = 0x348;
+    static CClass s_class;   // @ 0x00793C8C
+    static void declare(Declare<CProjectileMovement>& d);
+    const CClass* get_class() const override { return &s_class; }
+
+    CProjectileMovement() = default;                                 // @ 0x0036CA50
+    void start() override;                                           // @ 0x0036A724
+    void pre_begin_play() override { find_collider(); }              // @ 0x0036A7C0
+    void begin_play() override { fly_with(how_much); }               // @ 0x0036C9A8
+    void renew() override;                                           // @ 0x0036AA1C
+    void take_step(float delta) override;                            // @ 0x0036A820
+    void set_shooter(CEntity* shooter) override;                     // @ 0x0036C874
+
+    virtual void remember_place();                                   // vtable +0x108, where it was. @ 0x0036BA08
+    virtual void go_on(float delta, Vector3& to);                    // vtable +0x10C. @ 0x0036AB28
+    virtual Vector3 flying_angles() const;                           // vtable +0x110, along its way. @ 0x0036A730
+    virtual bool is_over(float delta);                               // vtable +0x12C, its time, or too far and out of sight. @ 0x0036C22C
+
+    float m_farthest = -1.0f;                        // +0x2AC, from the shooter; below 0: any
+    float m_seconds = -1.0f;                         // +0x2B0, that it lasts; from 0 down: as long as it likes
+    StringId m_hit_effect{""};                       // +0x2B4; nothing ported plays the three
+    StringId m_no_harm_effect{""};                   // +0x2B8
+    StringId m_shield_effect{""};                    // +0x2BC
+    float m_effect_turn = 0;                         // +0x2C0
+    float m_effect_scale = 1.0f;                     // +0x2C4
+    float m_falls_by = 0;                            // +0x2C8, "Gravity", in a second
+    StringId m_collider_name{""};                    // +0x2CC
+    Handle<Collider> m_collider;                     // +0x2D0
+    Vector3 m_velocity{0, 0, 0};                     // +0x2D4
+    Vector3 m_shooter_was_at{0, 0, 0};               // +0x2E0
+    // +0x2EC not kept, 4 bytes: the gun, for whom it tells of a hit
+    // +0x2F0 not kept, 20 bytes: a color for its trail, and whether it has one
+    // +0x304 not kept, 12 bytes: 0 in each flight, not known
+    Vector3 m_push{0, 0, 0};                         // +0x310, a push that dies away; nothing ported gives it one
+    // +0x31C not kept, 4 bytes: 0 in each flight, not known
+    float m_push_speed = 0;                          // +0x320
+    float m_push_lost = 0;                           // +0x324, the share of it lost in a second
+    // +0x328 not kept, 16 bytes: 0 in each flight, not known
+    float m_left = -1.0f;                            // +0x338, of its seconds
+    bool m_follows_shooter = true;                   // +0x33C, its speed is added in each step
+    bool m_faces_way = true;                         // +0x33D
+    // +0x33E not kept, 10 bytes: not known
+
+ protected:
+    void fly_with(float speed);                      // along its way
+
+ private:
+    void find_collider();
+};
+
+// vtable 0x006CF674. It leaves the gun slowly, and then its own drive takes it to full speed.
+class CMissileMovement : public CProjectileMovement {
+ public:
+    static constexpr uint32_t k3dsSize = 0x370;
+    static CClass s_class;   // @ 0x00793A68
+    static void declare(Declare<CMissileMovement>& d);
+    const CClass* get_class() const override { return &s_class; }
+
+    CMissileMovement();                                              // @ 0x002F405C
+    void start() override;                                           // @ 0x002F4040
+    void begin_play() override { fly_with(m_slow); }                 // @ 0x002F47F8
+    void renew() override;                                           // @ 0x002F437C
+    void step(float delta) override;                                 // @ 0x002F47E4
+    void take_step(float delta) override;                            // @ 0x002F41CC
+    // The speed, and after it, if the file has them, the slow one and the two times. @ 0x002F4150
+    void set_speed_params(MemoryStream& given) override;
+
+    // Left out: the effects as it leaves and as its drive starts, with their color (0x002F4790, 0x0026A488, 0x001C5C40), and the scenario's list of
+    // missiles (its +0x248), which it enters and leaves (0x002F45FC, 0x002F4674).
+
+    bool m_is_at_full_speed = false;                 // +0x348
+    float m_flown = 0;                               // +0x34C, seconds
+    StringId m_trail_effect{"trail"};                // +0x350
+    StringId m_burst_effect{"burstmodel"};           // +0x354
+    StringId m_ignition_effect{"ignition"};          // +0x358
+    bool m_has_ended = false;                        // +0x35C; nothing ported sets it
+    float m_slow = 800.0f;                           // +0x360, its speed at first
+    float m_slow_until = 0.2f;                       // +0x364, seconds
+    float m_full_from = 0.4f;                        // +0x368, seconds
+    bool m_stands_still = false;                     // +0x36C; nothing ported sets it
+};
+
+// Whether the place of one with a model that is in view is on the screen. @ 0x001BE718, asked with 0
+bool stands_on_screen(const CEntity& entity);
+
+}  // namespace msr::game

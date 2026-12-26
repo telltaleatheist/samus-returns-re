@@ -1,5 +1,6 @@
 // The guns of Samus's gun part on the requests of tests/world/guns.py, which has the original's side. stdin: a command to a line; stdout: after each the part, its
 // guns, and a line with a dot.
+#include <array>
 #include <bit>
 #include <cstdio>
 #include <cstdlib>
@@ -7,14 +8,17 @@
 #include <memory>
 #include <sstream>
 #include <string>
+#include <vector>
 
 #include "crt/arm_float.h"
 #include "game/base/memory_stream.h"
 #include "game/engine/blackboard.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/file/devices.h"
 #include "game/lua/script_garbage.h"
 #include "game/reflection/class.h"
+#include "game/tunables/weapon_tunables.h"
 #include "game/graphics/model_in_pass.h"
 #include "game/graphics/model_object.h"
 #include "game/world/actor_classes.h"
@@ -22,6 +26,7 @@
 #include "game/world/entity_store.h"
 #include "game/world/gun_component.h"
 #include "game/world/inventory_component.h"
+#include "game/world/projectile_movement.h"
 
 extern "C" {
 #include "lauxlib.h"
@@ -37,12 +42,13 @@ const char* const kParts[] = {"C01_Missile_Ch", "C01_MuzzleClosed_Ch", "C01_Muzz
 // Her model: three parts that can be shown, and one of another name.
 struct Model : CComponent {
     DrawnModel item;
+    bool has_joints = true;                          // without, what is fired leaves from where she is
     Model() {
         auto* const object = new ModelObject;
         for (const char* const each : kParts) object->m_ids.push_back({StringId(each)});
         item.m_drawn = object;
     }
-    DrawnModel* drawn_model() override { return &item; }
+    DrawnModel* drawn_model() override { return has_joints ? &item : nullptr; }
 };
 
 struct Two {
@@ -52,6 +58,7 @@ struct Two {
     CInputComponent input;
     CGunComponent gun, balls;
     Model model;
+    CMovementComponent moves;
     explicit Two(bool has_inventory) {
         if (has_inventory) her.ways[static_cast<size_t>(Way::kInventory)] = &hers;
         other.ways[static_cast<size_t>(Way::kInventory)] = &others;
@@ -60,6 +67,7 @@ struct Two {
         her.ways[static_cast<size_t>(Way::kGun)] = &gun;
         her.ways[static_cast<size_t>(Way::kInput)] = &input;
         her.ways[static_cast<size_t>(Way::kModelUpdater)] = &model;
+        her.ways[static_cast<size_t>(Way::kMovement)] = &moves;
         other.ways[static_cast<size_t>(Way::kGun)] = &balls;
         settings.name = StringId("GUN"), other.parts.append(&balls);
         game_entities().m_first_player = EntityHandle(&her);
@@ -69,6 +77,29 @@ struct Two {
 };
 
 void text(MemoryStream& to, const std::string& what) { to.write(what.c_str(), static_cast<uint32_t>(what.size() + 1)); }
+
+// The one actor file there is, "shot": kept in store, one of it, with the movement of a missile and no settings.
+struct Actor : file::Storage {
+    std::vector<uint8_t> data;
+    Actor() {
+        MemoryStream to;
+        const auto put = [&to](auto value) { to.write(&value, sizeof value); };
+        text(to, "MSAD123"), text(to, "shot"), text(to, "");
+        put(uint8_t{0});
+        for (int i = 0; i < 9; ++i) put(0.0f);
+        put(uint8_t{0}), put(int32_t{1}), put(int32_t{0});
+        for (const uint8_t each : {1, 0, 0}) put(each);
+        text(to, "Weapons"), put(uint8_t{0}), put(int32_t{0}), put(int32_t{0}), put(int32_t{1});
+        text(to, "MOVEMENT"), text(to, "CMissileMovement");
+        put(int32_t{0}), put(0.0f), put(int32_t{0}), put(int32_t{0});
+        put(int32_t{0});                                 // no actions
+        data.resize(to.size());
+        to.move_to(0), to.read(data.data(), to.size());
+    }
+    file::Status read(const std::string&, std::vector<uint8_t>* out) override { return *out = data, file::Status::Ok; }
+    file::Status size(const std::string&, uint64_t* out) override { return *out = data.size(), file::Status::Ok; }
+    file::Status write(const std::string&, const uint8_t*, size_t) override { return file::Status::NoSize; }
+};
 
 void show(const CGunComponent& part) {
     std::string in_use = "none";
@@ -100,11 +131,12 @@ int main() {
     crt::set_game_float_mode();
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
     lua::g_state = luaL_newstate();              // making an entity collects the scripts' garbage
-    file::Registry no_files;
-    ActorClasses classes(no_files);
+    Actor file;
+    file::Registry files;
+    files.add(std::make_unique<file::StorageDevice>(StringId("memory"), &file))->open();
+    ActorClasses classes(files);
     EntityStore& store = *new EntityStore(game_entities(), classes);   // stays to the end, as does its class
-    CCharClass& stored = *new CCharClass;
-    stored.name = StringId("shot"), stored.is_stored = true, stored.stored = 1;
+    CCharClass& stored = *classes.load(StringId("shot"), "memory:shot");
     store.make(stored, false);
     std::unique_ptr<Two> two;
     Blackboard kept;
@@ -156,6 +188,29 @@ int main() {
             what == "use" ? part.use_second(second) : part.next_gun();
         } else if (what == "count") {
             static_cast<CMissileGun*>(two->gun.m_second)->count_one();
+        } else if (what == "fire") {                      // where she is and how she moves, and the missile's three numbers
+            std::array<uint32_t, 9> given{};
+            for (uint32_t& each : given) words >> std::hex >> each;
+            const auto number = [&](size_t i) { return std::bit_cast<float>(given[i]); };
+            two->her.place.put_at({number(0), number(1), number(2)}), two->moves.real_speed = {number(3), number(4), number(5)};
+            CTunableMissile& numbers = CTunableMissile::s_tunable;
+            numbers.damage = number(6), numbers.source.kinds = given[7], numbers.heat = number(8);
+            auto& kept_ones = *store.kept().find(StringId("shot"))->value;
+            const int32_t at_rest = kept_ones.at_rest;
+            two->model.has_joints = false;
+            const bool left = two->gun.m_second->fire({});
+            two->model.has_joints = true;
+            std::printf("fires %d\n", left);
+            CEntity& shot = *kept_ones.rows[0].entity;
+            if (left) {
+                const auto& its = *static_cast<const CMissileMovement*>(shot.way(Way::kMovement));
+                std::printf("shot %d", its.m_shooter.get() == &two->her);
+                const Vector3 at = shot.place.place();
+                for (const Vector3& v : {at, shot.place.angles(), its.way, its.m_added_speed, its.m_shooter_was_at}) std::printf(" %x %x %x", std::bit_cast<uint32_t>(v.x), std::bit_cast<uint32_t>(v.y), std::bit_cast<uint32_t>(v.z));
+                std::printf(" %x %x %x %x\n", std::bit_cast<uint32_t>(its.m_hit.m_damage), its.m_hit.m_kinds, std::bit_cast<uint32_t>(its.m_hit.m6C), std::bit_cast<uint32_t>(its.m_hit.m70));
+                store.put_back(shot);
+            }
+            kept_ones.at_rest = at_rest;
         } else if (what == "hear") {                      // whether she is deaf, and the messages: an action and what became of it
             int action = 0, event = 0;
             words >> two->input.m_is_deaf;

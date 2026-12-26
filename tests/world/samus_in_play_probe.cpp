@@ -63,6 +63,7 @@
 #include "game/world/inventory_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/player_movement.h"
+#include "game/world/projectile_movement.h"
 #include "game/world/samus_model.h"
 #include "game/world/scenario_entities.h"
 #include "game/world/scenario.h"
@@ -81,7 +82,7 @@ constexpr uint32_t kAsk = 60, kPut = 200, kJump = 210, kHeldFor = 8, kPush = 260
                    kFreely = 545, kFreeSlant = 565, kFreeEnds = 585, kFreed = 605, kLowered = 660,
                    kCrouches = 662, kCrouchAims = 690, kCrouchFreely = 710, kStandsUp = 735, kUpAgain = 830,
                    kRuns = 836, kArrived = 1041, kBlocked = 1120, kOpens = kBlocked + 2, kBreaksSecond = kOpens + 20, kGoesOn = kOpens + 40, kAllBack = kOpens + 185, kPast = kAllBack + 110, kFalls = kPast + 2, kFallen = kPast + 100, kShoots = kPast + 104,
-                   kStepsOn = kShoots + 444, kSteppedOn = kStepsOn + 150, kDoors = kSteppedOn, kFoe = kDoors + 900, kReadies = kFoe + 360, kLastShot = kReadies + 100, kLeaves = kLastShot + 4, kFrames = kLeaves + 65;
+                   kStepsOn = kShoots + 444, kSteppedOn = kStepsOn + 150, kDoors = kSteppedOn, kFoe = kDoors + 900, kReadies = kFoe + 360, kMissile = kReadies + 100, kLastShot = kMissile + 130, kLeaves = kLastShot + 4, kFrames = kLeaves + 65;
 constexpr int kAcross = gfx::SettingsRenderer::kAcross, kLength = gfx::SettingsRenderer::kTopLength;
 const char* const pictures = std::getenv("MSR_PICTURES");
 int right = 0, wrong = 0;
@@ -472,6 +473,54 @@ void readies(uint32_t frame, CEntity& samus) {
     if (step >= 55 && step < 58) input->m_listener.take({kInputY, static_cast<InputEvent>(step - 55 + 1), 0.0f, 1.0f});
 }
 
+// The fire button with R held: a missile leaves the cannon, slowly at first, and then its drive takes it to full speed. Out of sight it is over, and at rest again.
+void fires_missile(uint32_t frame, CEntity& samus) {
+    static constexpr float kDelta = 1.0f / 30, kSlow = 1000, kFull = 2750, kFar = 1400;   // the last three as its actor file has them
+    static const StringId kActor("missile"), kLeft("ITEM_WEAPON_MISSILE_CURRENT");
+    static uint32_t left_at = 0, speeds = 0;
+    static bool follows = true, as_file = true, refilled = true;
+    static Vector3 was_at, was_fast;
+    static float had = 0, last_far = 0;
+    static int32_t at_rest = 0;
+    const uint32_t step = frame - kMissile;
+    auto* const input = dynamic_cast<CInputComponent*>(samus.way(Way::kInput));
+    const auto* const items = dynamic_cast<const CInventoryComponent*>(samus.way(Way::kInventory));
+    if (step >= 5 && step < 120) input->m_listener.take({kInputR, step == 5 ? InputEvent::kPressed : InputEvent::kHeld, 0.0f, 1.0f});
+    if (step >= 15 && step < 18) input->m_listener.take({kInputY, static_cast<InputEvent>(step - 15 + 1), 0.0f, 1.0f});
+    if (step == 0) had = items->amount(kLeft), at_rest = g_entity_store->at_rest(kActor);
+    const auto& rows = g_entity_store->kept().find(kActor)->value->rows;
+    const auto row = std::ranges::find_if(rows, [](const auto& each) { return !each.at_rest; });
+    CEntity* const it = row == rows.end() ? nullptr : row->entity;
+    const Vector3 her = samus.place.place();
+    const auto near = [](float a, float b) { return std::abs(a - b) < 0.1f; };
+    if (it) {
+        const auto& flies = *dynamic_cast<const CMissileMovement*>(it->way(Way::kMovement));
+        const Vector3 at = it->place.place(), fast = flies.m_velocity;
+        const auto& shown = it->way(Way::kModelUpdater)->drawn_model()->m_place.m_matrix.rows;
+        if (!left_at) {
+            left_at = step;
+            check(at.x < her.x - 30 && at.x > her.x - 130 && at.y > her.y - 20 && at.y < her.y + 60 && near(fast.x, -kSlow) && near(fast.y, 0) && flies.m_shooter.get() == &samus, "a missile leaves her cannon, the way she looks");
+            check(items->amount(kLeft) == had - 1 && g_entity_store->at_rest(kActor) == at_rest - 1, "she has one less, and one less is at rest");
+        } else if (!near(at.x, was_at.x + was_fast.x * kDelta) || !near(at.y, was_at.y)) follows = false;
+        if (!near(shown[0][3], at.x) || !near(shown[1][3], at.y) || std::abs(shown[0][2] + 1) > 0.001f) follows = false;
+        const uint32_t steps = step - left_at;       // 0.2 s slowly, and from 0.4 s on at full speed
+        if (steps <= 6 ? !near(fast.x, -kSlow) : steps < 13 ? !(fast.x < was_fast.x && fast.x > -kFull) : !near(fast.x, -kFull)) as_file = false;
+        was_at = at, was_fast = fast, last_far = her.x - at.x, ++speeds;
+    }
+    if (left_at && step - left_at < 20) {            // the cannon has the next one 0.25 s after the last left it
+        const bool shows = samus.way(Way::kModelUpdater)->drawn_model()->model()->find_id(name_hash("C01_Missile_Ch"))->m_shown;
+        if (shows != (step == left_at || step - left_at >= 8)) refilled = false;   // it looks before it fires
+    }
+    if (step == 100) {
+        std::printf("the missile: %u steps, last seen %.0f from her at speed %.0f\n", speeds, double(last_far), double(-was_fast.x));
+        check(speeds > 20 && follows, "it flies on by its speed, shown where it is and turned its way");
+        check(as_file, "slowly at first, and then faster up to full speed, as its actor file says");
+        check(refilled, "the cannon is empty until the next can be fired");
+        check(!it && g_entity_store->at_rest(kActor) == at_rest && last_far > kFar - kFull * kDelta && last_far < kFar + kFull * kDelta, "far from her and out of sight it is over, and at rest again");
+    }
+    if (left_at && (step - left_at == 1 || step - left_at == 4 || step - left_at == 8)) save(frame);
+}
+
 void at_step(uint32_t frame) {
     step_now = frame;
     GameObject& game = *g_game;
@@ -721,7 +770,8 @@ void at_step(uint32_t frame) {
     if (frame >= kStepsOn && frame < kSteppedOn) steps_on(frame, *samus, *movement);
     if (frame >= kDoors && frame < kFoe) doors(frame, *samus, *movement);
     if (frame >= kFoe && frame < kReadies) foe(frame, *samus);
-    if (frame >= kReadies && frame < kLastShot) readies(frame, *samus);
+    if (frame >= kReadies && frame < kMissile) readies(frame, *samus);
+    if (frame >= kMissile && frame < kLastShot) fires_missile(frame, *samus);
     if (frame >= kLastShot && frame < kLastShot + 3)
         dynamic_cast<CInputComponent*>(samus->way(Way::kInput))->m_listener.take({kInputY, static_cast<InputEvent>(frame - kLastShot + 1), 0.0f, 1.0f});
     if (frame == kLeaves) game.ask_for_mode(String("MAINMENU"));
@@ -780,6 +830,6 @@ int main() {
     check(!g_shots.m_pictures.m_shown[0][0] && !g_shots.m_pictures.m_shown_glows[0][1], "the shots' pictures go with the game");
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 126 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 126 && !wrong ? 0 : 1;
+    if (right != 132 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 132 && !wrong ? 0 : 1;
 }

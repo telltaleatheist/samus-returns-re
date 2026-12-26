@@ -35,6 +35,7 @@
 #include "game/world/inventory_component.h"
 #include "game/world/model_component.h"
 #include "game/world/player_movement.h"
+#include "game/world/projectile_movement.h"
 #include "game/world/samus_model.h"
 #include "game/world/samus_movement.h"
 #include "game/world/scenario.h"
@@ -147,6 +148,11 @@ std::span<CClass* const> all_classes() {
         &game::CCharClassMovementComponent::s_class,
         &game::CSamusMovement::s_class,
         &game::CTunableUnlockAreaSmartObjectComponent::s_class,
+        &game::CCharClassWeaponMovement::s_class,
+        &game::CMissileMovement::s_class,
+        &game::CCharClassProjectileMovement::s_class,
+        &game::CProjectileMovement::s_class,
+        &game::CWeaponMovement::s_class,
         &game::CLowerScreenMenu::s_class,
         &game::CTunableMetroidRadar::s_class,
         &game::CTunableMinimapScenario::s_class,
