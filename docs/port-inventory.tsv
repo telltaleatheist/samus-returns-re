@@ -4030,7 +4030,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D80B8	108				unknown	none	no evidence	src/game/world/actor_actions.cpp ActionGroup::set_named	actor_files, actor_files_real	
 001D8124	60				unknown	none	no evidence	src/game/world/entity_lists.h is_a_player	scenario_list scenario_list_real level_real	
 001D8160	576	36			unknown	none	no evidence	src/game/world/blocks.cpp block_has_room	blocks	
-001D83A0	16				samus	likely	related code 0.92, strength 2.9: callers	inline: Block::m_kind	shots_into_blocks	
+001D83A0	16				samus	likely	related code 0.92, strength 2.9: callers	src/game/world/blocks.h m_kind	shots_into_blocks	
 001D83B0	60	16		1067	unknown	none	no evidence			
 001D83EC	40				unknown	none	no evidence	src/game/world/aim_component.cpp action_of	samus_aims_freely samus_aims_freely_in_first_level	
 001D8414	48	4			unknown	none	no evidence			

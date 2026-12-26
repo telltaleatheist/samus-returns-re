@@ -669,6 +669,24 @@ def function_kind(labels, a):
     return ''
 
 
+def names_it(text, name):
+    """Whether a source file has that name: as it stands, or for `Class::name` in the class's own body too."""
+    if re.search(r'(?<!\w)%s(?!\w)' % re.escape(name), text):
+        return True
+    owner, _, own = name.rpartition('::')
+    if not owner:
+        return False
+    text = re.sub(r'//[^\n]*', '', text)
+    for head in re.finditer(r'\b(?:class|struct)\s+%s\b[^;{}()]*\{' % re.escape(owner), text):
+        depth, end = 1, head.end()
+        while depth and end < len(text):
+            depth += {'{': 1, '}': -1}.get(text[end], 0)
+            end += 1
+        if re.search(r'(?<![\w.>])%s\s*\(' % re.escape(own), text[head.end():end]):
+            return True
+    return False
+
+
 def check_ported(rows):
     """Refuse a ported_where that names a file or a function that isn't in the tree. It reads
     `src/a/b.cpp`, or `src/a/b.cpp Class::name` to say which."""
@@ -681,7 +699,7 @@ def check_ported(rows):
                 wrong.append('%s: %s' % (r['address'], r['ported_where']))
                 continue
             with open(file, encoding='utf-8') as f:
-                if name and not re.search(r'(?<!\w)%s(?!\w)' % re.escape(name), f.read()):
+                if name and not names_it(f.read(), name):
                     wrong.append('%s: %s' % (r['address'], r['ported_where']))
     if wrong:
         raise SystemExit('inventory: ported_where names what is not in the tree (a file, or a file, a space and a function):\n  ' +
