@@ -44,6 +44,7 @@
 #include "game/world/blocks.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
+#include "game/world/frozen_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/fire_component.h"
 #include "game/world/fx_component.h"
@@ -641,7 +642,9 @@ int main() {
                 test_input.of = &test_stick, entity->ways[static_cast<size_t>(Way::kInput)] = &test_input;
                 const float x = read_one<float>(), y = read_one<float>(), z = read_one<float>();
                 locked.entity.place.put_at({x, y, z}), locked.entity.place.take_angles({0, read_one<float>(), 0});
-                locked.life.m_dead_for = read_one<float>(), locked.life.m_state = static_cast<CLifeComponent::State>(step.b);
+                locked.life.m_dead_for = read_one<float>(), locked.life.m_state = static_cast<CLifeComponent::State>(step.b & 3);
+                static CFrozenComponent ice;
+                ice.m_state = static_cast<CFrozenComponent::State>(step.b >> 2), locked.entity.ways[static_cast<size_t>(Way::kFrozen)] = &ice;
                 its_aim->lock_on_interp = read_one<float>(), its_aim->lock_on_prediction = read_one<float>(), its_aim->lock_after_dead = read_one<float>();
                 locked.own.m_lock_node = StringId(step.a & 4 ? "joint1" : ""), locked.ai.m_own = &locked.own;
                 const auto part = [&](Way way, uint32_t bit, CComponent* its) { locked.entity.ways[static_cast<size_t>(way)] = step.a & bit ? its : nullptr; };

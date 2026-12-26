@@ -9,6 +9,7 @@
 #include <set>
 #include <sstream>
 #include <string>
+#include <utility>
 
 #include "crt/arm_float.h"
 #include "crt/random.h"
@@ -132,6 +133,7 @@ int main() {
     effects.settings = &effects_settings, unported.settings = &ai_settings;
     Colliders colliders;
     Ice ice;
+    ice.entity = &entity, ice.m_flash_left = -7;
     Looks looks;
     ByTag<CCharacterMovement> any_moves;
     ByTag<CSideEnemyMovement> side_moves;
@@ -260,6 +262,7 @@ int main() {
         float so_far = 0;
         for (const char* const name : {"bDamaged", "bImpacted"}) if (ai->m_values.get(CAIComponent::section(), StringId(name), &yes)) std::printf("kept %s %d\n", name, yes);
         if (ai->m_values.get(CAIComponent::section(), StringId("fAccumulatedDamage"), &so_far)) std::printf("kept fAccumulatedDamage %x\n", bits(so_far));
+        std::printf("ice %x\n", bits(std::exchange(ice.m_flash_left, -7.0f)));
         std::printf("colors");
         for (int i = 0; i < 2; ++i)
             for (int j = 0; j < 4; ++j) std::printf(" %x", bits(looks.mix(i)[j]));

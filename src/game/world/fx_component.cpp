@@ -211,6 +211,26 @@ void CFXComponent::activate(const StringId& name, bool on, bool then_off) {
     if (then_off) its->m_effect->m_object.end_after_last();
 }
 
+void CFXComponent::show_at_joint(const StringId& name, const StringId& path, const char* joint) {
+    HeldEffect* its = effect(name);
+    if (!its) {
+        if (its = make(path, true, 0); !its) return;
+        put(*its, {{0, 0, 0}, {0, 0, 0}, Link::kWithJointPlace, joint}, "");
+        keep(*its, name, nullptr, false);
+    }
+    switch_on(*its, true, false);
+    let_emit(*its, true);
+}
+
+void CFXComponent::end_and_let_go(const StringId& name) {
+    HeldEffect* const its = effect(name);
+    if (!its) return;
+    let_emit(*its, false);
+    its->m_object.end_after_last();
+    forget(*its);
+    shared_effects().let_fly(its);
+}
+
 void CFXComponent::renew() {
     static const StringId kEnabled("Param13"), kActive("Param14");   // of FXCreateAndLink
     CComponent::renew();

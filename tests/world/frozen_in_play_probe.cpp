@@ -25,6 +25,7 @@
 #include "game/graphics/drawer.h"
 #include "game/graphics/flat_pass.h"
 #include "game/graphics/frame_drawing.h"
+#include "game/graphics/held_model.h"
 #include "game/script/script_host.h"
 #include "game/tunables/balance_file.h"
 #include "game/world/actor_class.h"
@@ -32,6 +33,7 @@
 #include "game/world/animation_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/frozen_component.h"
+#include "game/world/fx_component.h"
 #include "game/world/gun_component.h"
 #include "game/world/input_component.h"
 #include "game/world/inventory_component.h"
@@ -150,7 +152,7 @@ struct Place {
     float off;                                       // where she stands, from it
     bool touches;                                    // she can reach it
 };
-constexpr Place kPlaces[] = {{"hornoad", -750, 2100, -450, true}, {"gullugg", -18950, 5400, -500, false}};
+constexpr Place kPlaces[] = {{"hornoad", -750, 2100, -450, true}, {"gullugg", -18950, 5400, -380, false}};
 // A creature isn't stepped in each of the game's steps, so what it does comes up to four of them late.
 constexpr uint32_t kWakes = 40, kLongest = 560;
 uint32_t which = 0, began = kPut;
@@ -163,6 +165,8 @@ void freezes(uint32_t frame, CEntity& samus, const Place& from, bool charged) {
     static Vector3 at;
     static uint32_t froze = 0, thaws = 0, thawed = 0, moved = 0;
     static CFrozenComponent::State was;
+    static float most = 0, least = 0;                // sizes of the ice
+    static bool is_late = false;
     const std::string name = std::string(from.kind) + (charged ? "_charged" : "");
     const uint32_t step = frame - began;
     if (step == 0) return samus.put_at(ground_under(samus, {from.x, from.y, 0})), froze = thaws = thawed = moved = 0, was = CFrozenComponent::State::kNot, void();
@@ -178,6 +182,11 @@ void freezes(uint32_t frame, CEntity& samus, const Place& from, bool charged) {
         takes_ice_beam(samus);
         return;
     }
+    if (!froze && !from.touches) {                   // of those that fly there, the one that the pictures show too
+        const Vector3 her = samus.place.place();
+        constexpr float kAbove = 250;
+        if (CEntity* const one = nearest(from.kind, her.x, her.y + kAbove)) handle = EntityHandle(one), life = life_of(*one)->life();
+    }
     CEntity* const it = handle.get();
     if (!it || step > kLongest) return check(false, name + ": it lives, and all comes in time"), next(frame);
     CFrozenComponent& ice = *frozen_of(*it);
@@ -188,11 +197,25 @@ void freezes(uint32_t frame, CEntity& samus, const Place& from, bool charged) {
         std::printf("  %u: %d after %.3f s of the one before, at %.1f %.1f, angle %.2f, \"%s\", life %.1f\n", frame, int(ice.m_state), double(ice.m_for), double(now.x), double(now.y),
                     double(it->place.angles().y), actions_of(*it).c_str(), double(life_of(*it)->life()));
         was = ice.m_state;
-        if (!froze && ice.is_frozen()) froze = frame, at = now, energy = life_of(samus)->life(), save(name + "_frozen");
+        if (!froze && ice.is_frozen()) froze = frame, at = now, energy = life_of(samus)->life();
         else if (froze && ice.m_state == CFrozenComponent::State::kThaws) thaws = frame, save(name + "_thaws");
         else if (froze && !ice.is_frozen()) thawed = frame, save(name + "_thawed");
+        if (thawed == frame) check(!ice.m_ice[0] && !ice.m_ice[1] && least < most - 0.01f, name + ": the ice melted, and is gone");
         if (froze == frame) check(life_of(*it)->life() == life, name + ": the shot that freezes it doesn't hurt it");
     }
+    if (froze == frame) {
+        auto* const effects = dynamic_cast<CFXComponent*>(it->way(Way::kFX));
+        check(ice.m_ice[0] && !ice.m_ice[1] == !charged && effects && effects->effect(StringId("Frozen")), name + ": ice is on it, and the effect of the cold");
+        most = 0, least = 100, is_late = false;
+    }
+    if (froze && ice.m_ice[0]) {
+        const float size = ice.m_ice[0]->m_object.m_place.scale().x;
+        most = std::max(most, size), least = std::min(least, size);
+    }
+    if (froze && frame == froze + 2) save(name + "_frozen");
+    constexpr float kLate = 0.12f;
+    const bool thaws_now = ice.m_state == CFrozenComponent::State::kThaws;
+    if (froze && !is_late && (thaws_now || ice.m_state == CFrozenComponent::State::kInFrame) && ice.m_for > (thaws_now ? ice.m_thaw_seconds : ice.m_seconds) - kLate) is_late = true, save(name + "_late");
     if (froze && !thawed && (now.x != at.x || now.y != at.y)) moved = moved ? moved : frame, at = now;
     if (charged && from.touches && froze && !thawed && frame == froze + 30) samus.put_at(ground_under(samus, {now.x - 60, now.y + 60, 0}));
     if (charged && from.touches && froze && !thawed && frame == froze + 60) check(life_of(samus)->life() == energy, name + ": it doesn't hurt her who touches it"), samus.put_at(ground_under(samus, {now.x + from.off, now.y + 60, 0}));
@@ -272,6 +295,6 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 18 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 18 && !wrong ? 0 : 1;
+    if (right != 26 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 26 && !wrong ? 0 : 1;
 }

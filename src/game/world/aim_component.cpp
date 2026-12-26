@@ -272,7 +272,7 @@ bool CAimComponent::may_lock() const {
     return life && !crt::gt_or_nan(life->m_dead_for, settings_of_it().lock_after_dead);
 }
 
-// Her stick ends it when it points elsewhere, and so does what it struck once it acts again.
+// Her stick ends it when it points elsewhere, and so does what it struck once it acts again, but not while that is frozen.
 AimState CAimComponent::wanted_when_locked(bool anew) const {
     constexpr float kLeast = 0x1.99999ap-4f, kFar = 0x1.333334p-2f;
     const float off = m_near.off;

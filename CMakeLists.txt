@@ -327,6 +327,7 @@ add_library(msr_game STATIC
   src/game/world/ai_states.cpp
   src/game/world/enemy_life.cpp
   src/game/world/frozen_component.cpp
+  src/game/world/frozen_look.cpp
   src/game/world/enemy_movement.cpp
   src/game/world/finish_in_limits_attack.cpp
   src/game/world/gullugg_ai.cpp

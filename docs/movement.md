@@ -330,7 +330,7 @@ After a blow in time ([melee.md](melee.md)) she aims at what she threw back with
 - **Her body** takes the four actions of the free aim, and their time is the angle again. The angle goes to the target by "m_fAutoAimLockOnInterp" (0x5A7C48), and never waits in the stretch that is closed while she hangs.
 - **Where to** (0x2A0D50, 0x5A82F8): to that one's place, or a joint that its AI names, from a point near her that each of the four actions has. As she fires she turns there at once, and to where a creature whose action says "Flying" will be a little later
   ("m_fAutoAimLockOnPredictionTime"), as far as its action still goes.
-- **It ends** when the stick points more than 0.3 away from there (into the free aim with L held, else at any push), when the creature has neither the tag "Crazy" nor "Can Be Grabbed" any more, or when it is gone. With L held the free aim follows, but not
+- **It ends** when the stick points more than 0.3 away from there (into the free aim with L held, else at any push), when the creature has neither the tag "Crazy" nor "Can Be Grabbed" any more and isn't frozen, or when it is gone. With L held the free aim follows, but not
   while she points behind herself. Without L she lowers the gun with "crouchshotend" or "relaxshotend".
 - **The charge that the blow gave her** goes when she hasn't fired after 0.4 seconds, and in any case when the lock ends.
 

@@ -40,6 +40,7 @@ class CModelUpdaterComponent : public CComponent {
     // is still in use. @ 0x003AB2AC
     bool load(const char* file, const char* second);
     void show_part(const StringId& name, bool shown);                // @ 0x003A8288, 0x003AB26C, 0x003AB28C
+    int32_t pass() const { return m_pass < 0 ? 0 : m_pass; }         // the one that it is drawn in. @ 0x005BC410
     // It trembles by so much to every side, ten times a second, until the seconds are over. @ 0x003A8388
     void shake(float seconds, float most) { m_shakes_for = seconds, m_shakes_by = most, m_since_shake = 0; }
 
@@ -76,7 +77,6 @@ class CModelUpdaterComponent : public CComponent {
     void show_random_part(MemoryStream& given);      // inline at 0x003AB7E8
     void find_floor();                               // inline at 0x003AB2AC
     void let_go();
-    int32_t pass() const { return m_pass < 0 ? 0 : m_pass; }
 };
 
 // Where it stands: its place, lower by the model's m_floor. @ 0x0019E79C

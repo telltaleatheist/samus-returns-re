@@ -29,7 +29,7 @@ place behind a shot is off the screen (0x5DECBC). She has the input part's atten
 While she aims freely her shots also look for who is near her aim (0x5A65C0, 0x5A68C8), and there is nobody; near_aims.py has it with creatures.
 
 In "locks" and "locks_real" there is also a creature that she is locked on now and then, as after a blow of hers: 0x2A1370, 0x2A1330, 0x2A0AB0, 0x2A082C, 0x2A0940,
-0x2A0D50, 0x5A82F8, 0x5A7C48 and 0x29EFA0. It plays what she plays and has her joints, so its actions' tags are drawn like hers. Not covered: the camera "MELEE", the queen, and a frozen one.
+0x2A0D50, 0x5A82F8, 0x5A7C48 and 0x29EFA0. It plays what she plays and has her joints, so its actions' tags are drawn like hers. Now and then it is frozen, which keeps her locked on it without a tag. Not covered: the camera "MELEE", and the queen.
 
 "drawn": drawn actions, their tags and animations, on drawn floors with a drawn stick. "real": her own model, tree, actor file and animations on the
 floors of the player's own first level. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM.
@@ -315,7 +315,9 @@ class Original(movements.Original):
                 guest.put(whom + at, value)
             guest.put(whom + 0xA4, 0, angle, 0, 0x3F800000, 0x3F800000, 0x3F800000, 3)
             guest.put(life + 0x58, dead_for)
-            guest.uc.mem_write(life + 0x51, bytes([b]))
+            guest.uc.mem_write(life + 0x51, bytes([b & 3]))
+            guest.put(whom + 0x1B4, ice := guest.allocate(0xA0))
+            guest.uc.mem_write(ice + 0x44, bytes([b >> 2]))         # frozen, or not
             guest.put(word(self.real_aim + 0xFC) + 0x40, *rest)
             guest.put(ai + 0x28, its)
             guest.put(its + 0xBC, word(guest.new_name(guest.ARGUMENTS, b"joint1")) if a & 4 else word(0x7049EC) + 4)
@@ -528,26 +530,26 @@ def aims(rng, both, low=False, fires=True, freely=False):
 def locks(rng, both, low=False):
     """She shoots, jumps and aims freely as ever, and is locked on a creature about her that moves on; for a while then her stick is mostly let go of."""
     shooting = shoots(rng, both, low, freely=True)
-    quiet, off, by, has, numbers, dead_for = 0, [0, 0], [0, 0], 15, (3, 0.5, 0.66), 0.0
+    quiet, off, by, has, numbers, dead_for, frozen = 0, [0, 0], [0, 0], 15, (3, 0.5, 0.66), 0.0, 0
     aim, entity = both.original.real_aim, both.original.entity
     before = [1, 0, 0]
 
     def change(both, step):
-        nonlocal quiet, off, by, has, numbers, dead_for
+        nonlocal quiet, off, by, has, numbers, dead_for, frozen
         shooting(both, step)
         a = 0
         if rng.random() < 0.3:
             quiet, off, by = rng.choice((4, 15, 30)), [rng.uniform(-300, 300), rng.uniform(-300, 300)], [rng.uniform(-9, 9), rng.uniform(-30, 30)]
             has = rng.choice((1, 1, 1, 1, 1, 0)) | rng.choice((2, 2, 2, 2, 2, 0)) | rng.choice((0, 0, 4)) | rng.choice((8, 8, 0))
             numbers, dead_for = rng.choice(((3, 0.5, 0.66), (6, 0.2, 0.5), (0.5, 2, 0.1), (15, 0.05, 0.5))), 0.0
-            a = 16
+            a, frozen = 16, rng.choice((0, 0, 8))
         elif rng.random() < 0.02:
             a = rng.choice((32, 64, 128, 128))
         dying = dead_for > 0 or rng.random() < 0.02
         dead_for += dying / 30
         off = [off[0] + by[0], off[1] + by[1]]
         place = [real(entity + 0x70) + off[0], real(entity + 0x80) + off[1], rng.choice((0, 0, 5))]
-        both.do("*", a | has, 2 if dying else 1, floats(*place, rng.uniform(-math.pi, math.pi), math.nan if rng.random() < 0.01 else dead_for, *numbers))
+        both.do("*", a | has, (2 if dying else 1) | frozen, floats(*place, rng.uniform(-math.pi, math.pi), math.nan if rng.random() < 0.01 else dead_for, *numbers))
         if quiet:
             quiet -= 1
             both.do("S", more=stick(*rng.choice((*[(0, 0)] * 12, (0.09, 0.09), (0.11, 0.11), (0, 0.11, -0.11), (0.7, 1, 0.7)))))
@@ -557,6 +559,7 @@ def locks(rng, both, low=False):
         found["locks ended"] += now == 1 and before[0] == 3
         found["locks ended into the free aim"] += now == 2 and before[0] == 3
         found["steps locked"] += now == 3
+        found["steps locked on a frozen one"] += now == 3 and frozen > 0
         found["steps locked with L held"] += now == 3 and movements.byte(aim + 0x17C)
         found["shots while locked"] += now == 3 and shots > before[1]
         found["steps that turn to it"] += now == 3 and off_now != before[2]
@@ -1466,7 +1469,7 @@ def with_a_lock():
 
 
 def locks_asked(*more):
-    for each in ("locks begun as she aims freely", "locks ended", "locks ended into the free aim", "steps locked with L held", "shots while locked", "steps that turn to it", *more):
+    for each in ("locks begun as she aims freely", "locks ended", "locks ended into the free aim", "steps locked with L held", "shots while locked", "steps that turn to it", "steps locked on a frozen one", *more):
         if found[each] < (1 if each in more else 5):
             raise SystemExit(f"hardly any {each}: {movements.summary()}")
     return movements.summary()

@@ -18,6 +18,11 @@
 #include "game/graphics/animation_nodes.h"
 #include "game/graphics/animation_tree.h"
 #include "game/graphics/animation_tree_file.h"
+#include "game/graphics/frame_drawing.h"
+#include "game/graphics/held_model.h"
+#include "game/graphics/model_in_pass.h"
+#include "game/graphics/model_object.h"
+#include "game/graphics/scene.h"
 #include "game/tunables/enemy_tunables.h"
 #include "game/world/action_tags.h"
 #include "game/world/actor_actions.h"
@@ -86,12 +91,19 @@ bool msr::game::start_action(const CEntity& of, const char* name, uint32_t flags
 void msr::game::start_action_at_end(const CEntity&, const char*) {}
 bool msr::game::names_action(NamedValues&, StringId*) { return false; }
 
+// Without files: a model of ice that shows nothing.
+HeldModel::~HeldModel() = default;
+void HeldModel::show_part(const StringId&, bool) {}
+HeldModel* msr::game::make_held_model(const StringId&, const StringId&) { return new HeldModel; }
+HeldModel* msr::game::hold_model(resource::Resource*) { return nullptr; }
+
 int main() {
     build_classes();
     crt::set_game_float_mode();
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
     CEntity& entity = *new CEntity;                  // all of these stay to the end
     CEntity& other = *new CEntity;
+    entity.place.move_to({3, 4, 5});
     CCharClass& creature = *new CCharClass;
     ScenarioEntities* const group = reinterpret_cast<ScenarioEntities*>(&other);   // only whether there is one counts
     entity.actor_class = &creature;
@@ -125,6 +137,23 @@ int main() {
     for (CComponent* const each : {static_cast<CComponent*>(&any_moves), static_cast<CComponent*>(&side_moves), static_cast<CComponent*>(&ai), static_cast<CComponent*>(&life),
                                    static_cast<CComponent*>(&colliders), static_cast<CComponent*>(&model), static_cast<CComponent*>(&animation)})
         each->entity = &entity;
+    ModelObject& looks = *new ModelObject;            // of three materials, the last two with names
+    static resource::ModelMaterial from[3]{};
+    from[0].name = "body", from[1].name = "Extra", from[2].name = "eyes";
+    for (resource::ModelMaterial& each : from) each.shader = "";
+    static const Texture* const kNoPictures[3]{};
+    looks.m_materials.reserve(3);
+    for (const resource::ModelMaterial& each : from) looks.m_materials.emplace_back(each, kNoPictures);
+    looks.m_material_animations.resize(3);
+    looks.m_skeleton.reset(static_cast<Skeleton*>(std::calloc(1, sizeof(Skeleton))));   // of one joint, and no file
+    looks.m_skeleton->m_joints.resize(1), looks.m_skeleton->m_settled = true;
+    Joint& joint = looks.m_skeleton->m_joints[0];
+    joint.m_in_model = {{{0.6f, -0.8f, 0, 10}, {0.8f, 0.6f, 0, 20}, {0, 0, 1, 30}, {0, 0, 0, 1}}};
+    model.m_held = new HeldModel;
+    model.m_held->m_object.m_item->m_drawn = &looks;
+    g_frame_drawing = new FrameDrawing;
+    g_frame_drawing->m_scene = new Scene;
+    for (float* each = &CTunableFrozenComponent::s_tunable.default_color_r; each <= &CTunableFrozenComponent::s_tunable.default_color_a; ++each) *each = 0;
     std::unique_ptr<CFrozenComponent> part;
     CEnemyMovement* moves = &any_moves;
     for (std::string line; std::getline(std::cin, line);) {
@@ -147,7 +176,11 @@ int main() {
             creature.name = StringId(words.text().c_str());
             part->m_restores_action = words.next(), settings.m_absorbs_ice = words.next(), settings.m_goes_to_pieces = words.next(), settings.m_thaws_by_action = words.next();
             settings.m_keeps_damage = words.next(), settings.m_shakes_for = words.real(), settings.m_shakes_by = words.real();
-            for (float* each = &CTunableFrozenComponent::s_tunable.chute_leech_charged; each <= &CTunableFrozenComponent::s_tunable.spider_impulse_damage_factor; ++each) *each = words.real();
+            for (float* each = &CTunableFrozenComponent::s_tunable.charged_color_r; each <= &CTunableFrozenComponent::s_tunable.spider_impulse_damage_factor; ++each) *each = words.real();
+            settings.m_ice_scale = words.real(), settings.m_ice_model = StringId(words.text().c_str()), settings.m_charged_ice_model = StringId(words.text().c_str());
+            settings.m_extra_material = StringId(words.text().c_str());
+            for (float* each = &settings.m_extra_charged_color_r; each <= &settings.m_extra_usual_color_acc1; ++each) *each = words.real();
+            for (uint32_t i = 0; i < 9; ++i) looks.set_mix_color(i / 3, i % 3, {0.5f, 0.5f, 0.5f, 0.5f});
         } else if (what == "around") {
             const uint32_t how = words.next();
             moves = how & 8 ? static_cast<CEnemyMovement*>(&side_moves) : &any_moves;
@@ -162,10 +195,11 @@ int main() {
             moves->in_air = how & 4, moves->is_enabled = how & 0x4000;
             life.m_state = how & 64 ? CLifeComponent::State::kDead : CLifeComponent::State::kAlive;
             entity.on = how & 512, entity.waits_for_group = how & 1024, entity.group = how & 0x8000 ? group : nullptr, part->is_enabled = how & 2048;
+            joint.m_name = StringId(how & 0x10000 ? "DC_Ice" : "DC_Root");
             how_it_moves.moves_when_frozen = how & 4096;
             minds.m_follows = how & 8192 ? CCharClassAIComponent::Follows::kWalls : CCharClassAIComponent::Follows::kNothing;
-            const float x = words.real(), y = words.real();
-            entity.place.take_angles({x, y, 0});
+            const float x = words.real(), y = words.real(), z = words.real();
+            entity.place.take_angles({x, y, z});
             model.m_shakes_for = words.real(), model.m_shakes_by = 0, model.m_since_shake = 5;
             words.texts(tags), words.texts(actions);
             animation.m_actions = actions.contains("unfreeze") ? &file : nullptr, thaws.seconds = words.real();
@@ -204,6 +238,10 @@ int main() {
             std::printf("node %d %d\n", what == "ends" ? ends.m_started : sets.m_started, sets.m_suffix);
         } else if (what == "step") {
             part->step(words.real());
+        } else if (what == "flash") {
+            part->flash(words.real());
+        } else if (what == "away") {
+            part->put_away();
         } else if (what == "off") {
             part->turned_off();
         } else if (what == "renew") {
@@ -220,6 +258,19 @@ int main() {
         const Vector3 angles = entity.place.angles();
         std::printf("around %d %d %x %x %x model %x %x %x\n", moves->is_enabled, moves->in_air, bits(angles.x), bits(angles.y), bits(angles.z), bits(model.m_shakes_for), bits(model.m_shakes_by),
                     bits(model.m_since_shake));
+        std::printf("look %x %x", bits(p.m_flash_left), bits(p.m_extra_cover));
+        for (const auto* const color : {&p.m_color, &p.m_extra_color}) for (const float each : color->of) std::printf(" %x", bits(each));
+        for (const Material& each : looks.m_materials) for (uint32_t i = 0; i < 12; ++i) std::printf(" %x", bits(each.m_mix[i / 4][i % 4]));
+        std::puts("");
+        for (const HeldModel* const ice : p.m_ice) {
+            if (!ice) {
+                std::puts("no ice");
+                continue;
+            }
+            ObjectPlace place = ice->m_object.m_place;
+            const Vector3 at = place.place(), turned = place.angles(), size = place.scale();
+            std::printf("ice %x %x %x %x %x\n", bits(at.x), bits(at.y), bits(at.z), bits(turned.z), bits(size.x));
+        }
         std::printf("nodes");
         for (const CAnimatedNode* const node : nodes) std::printf(" %x %x", bits(node->m_playing.m04), bits(node->m_playing.m10));
         std::puts("\n.");

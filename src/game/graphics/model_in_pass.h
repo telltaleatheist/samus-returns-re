@@ -54,6 +54,7 @@ struct DrawnModel : DrawnItem {                        // @ 0x00175580
     // One of a material's three colors, at once or in so many seconds. False without that material.
     bool set_mix_color(const StringId& material, uint32_t which, const float (&color)[4]);   // @ 0x00586048
     void set_mix_color(uint32_t material, uint32_t which, const float (&color)[4]);          // the same by its number. @ 0x005860A4
+    bool mix_color(const StringId& material, uint32_t which, float (&out)[4]) const;         // what it is now; `out` stays without that material. @ 0x005E0D98
     // False too when nine others change. @ 0x00586214, 0x00586308
     bool change_mix_color(const StringId& material, uint32_t which, const float (&color)[4], float seconds);
     bool change_mix_color(uint32_t material, uint32_t which, const float (&color)[4], float seconds);   // the same by its number. @ 0x005863D0

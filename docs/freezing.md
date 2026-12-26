@@ -20,7 +20,7 @@ The creature's life asks this part before it loses any energy ([life.md](life.md
 | each by its name, of 24 (0x2EED24) | two tunables: after a charged shot, and after any other |
 | any other | 10 and 6 |
 
-A hornoad and a gullugg: 10 and 1.5 by the code; the game's own tunables say 10 and 0.75. A Metroid's last part always takes 1.5 seconds (0x2F3114), whatever its tunable says.
+A hornoad and a gullugg: 10 and 1.5 by the code; the game's own tunables say 10 and 0.75. A Metroid's last part always takes 1.5 seconds (0x2F083C), whatever its tunable says.
 
 After a charged shot it is in state 3 or 6 for the difference between the two times, then goes on as after a plain one. Another plain shot begins the time anew, but not while a charged one's difference lasts.
 
@@ -43,19 +43,37 @@ After a charged shot it is in state 3 or 6 for the difference between the two ti
   makes it tremble anew can put that off. With the tag "Fall After Frozen" it then falls.
 - With `m_bRestoreAnimationAfterFrozen` it goes on in the action that it was in, at the same time in it (0x2EF960).
 - **When it dies frozen** it goes to pieces, without `m_bShouldDeadAsCasquery` it thaws and dies by its action.
-- A frozen creature doesn't hurt Samus who touches it (in 0x384C94), and doesn't cry when it is hit (in 0x3648F8). Her aim doesn't stay locked on it ([movement.md](movement.md)).
+- A frozen creature doesn't hurt Samus who touches it (in 0x384C94), and doesn't cry when it is hit (in 0x3648F8). Her aim stays locked on it for as long, once it is locked ([movement.md](movement.md)).
 - Nodes of [behavior trees](ai.md) ask for it: `CIsFrozen`, and those that wait for an action's end wait for this too.
+
+## Its look
+
+`frozen_look.cpp`.
+
+| State | Models of ice | Its colors | The effect "Frozen" |
+|---|---|---|---|
+| 3, 6: after a charged shot | both, the second shrinks from its size to a quarter | from the charged ones to the frozen ones | on |
+| 2, 5: frozen | the first, which shrinks to `m_fNormalIceModelMinScale` of its size | from the frozen ones to the thawing ones | on |
+| 7 | the same | the same | not begun |
+| 1: it thaws | the first, at its whole size again | stay | ends |
+| 4: in pieces | none | stay | stays |
+| 0 | none | the usual ones | ends |
+
+- **The ice** (0x2F0148) is one model or two that the settings name, held apart from the creature's own. Each step puts them where the creature's joint "DC_Ice" is, or without one where it is itself (0x2F0AE8). Only the joint's turn as seen from the side counts.
+- **The colors** go into the second mix color of all of the creature's materials (0x57D2A8). They are the same for all creatures, from `CTunableFrozenComponent`. Some name one more material, `m_sExtraFrozenMaterial`, with colors of its own in their
+  settings; those go into its third mix color, and how much of it is seen into the fourth number of the second (0x2F0504). As the creature begins to play it keeps what that material has (0x2EED24).
+- **The effect** goes along with "DC_Ice" (0x2EF5EC). When it ends its last particles still fly. One that was frozen in the middle of an action bursts when it thaws ("explosion_ice", in 0x2F0EC4). The burst of the others belongs to their action "unfreeze".
+- **A hit** makes the extra material alone flash (0x2F019C), for as long as the creature's own flash takes, and the colors stand still meanwhile. The end puts back what they would be (0x2EFEDC).
 
 ## Left out
 
-- **Its look:** the models of ice (0x2EF6D8, 0x2F0148), its colors (in 0x2F083C, 0x2F0C88, 0x2F0EC4, 0x2F2DAC, 0x2F3114, with 0x57D2A8), the material that some have over them (0x2F0504, 0x2F0AE8, 0x2F0A9C, 0x2EF5EC), the flash when a frozen one is hit (0x2F019C, 0x2EFEDC), what
-  is gathered for it from the settings (0x3D2DC8) and put away (0x2EFB20); its effects "Frozen" and that of ice that bursts (0x748D50, 0x748D54), and the sounds (0x593378).
-- **The pieces** that it goes to (0x26D768), and what it drops then (0x2B6278).
+- **Its sounds** (0x593378), and their end (in 0x2EFB20).
+- **The pieces** that it goes to (0x26D768: five of the actor "ice_casquery"; they move by `CFakePhysicsMovement`, 0x799D60, which isn't ported), and what it drops then (0x2B6278).
 - **Those that differ:** what a Metroid (0x36A5F0) and a moheek (0x3374F0) do as they thaw (their AI's vtable +0x138); the glowfly's part (0x785F6C), which doesn't freeze while its AI's +0x8E0 is set (0x3B7590); the nodes `CSetAnimationForImpact` (0x28D038,
   0x28D204) and `CGammaIsFrozenCondition`.
 - **Others with it:** that she stands on one (0x35EE08, and "Freeze In Frame" in 0x35F810), and her melee against one ([melee.md](melee.md)).
 
 ## Tests
 
-`frozen`: drawn hits, steps and calls against the original's, and the three nodes. `enemy_life`: when the life asks the part, and the cry. `player_life`: that one doesn't hurt her. `gullugg_dive`: the dive's end. `frozen_in_play`: in the first
-level a hornoad and a gullugg are frozen by her shots, plain and charged, thaw after their time and go on, and die frozen.
+`frozen`: drawn hits, steps and calls against the original's, and the three nodes; with the colors, and where the ice is and how large. `enemy_life`: when the life asks the part, the cry, and that the ice flashes. `samus_locks`: that she stays locked on a frozen one. `player_life`: that one doesn't hurt her. `gullugg_dive`: the dive's end. `frozen_in_play`: in the first
+level a hornoad and a gullugg are frozen by her shots, plain and charged, thaw after their time and go on, and die frozen; that the ice and the effect are there, and the ice melts.

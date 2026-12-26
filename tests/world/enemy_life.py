@@ -7,7 +7,7 @@ Stood in for: the action's tags (0x1ED38C, 0x5B33F8), the start of an action (0x
 look-up of a tunable number by its name (0x5A4DEC), the next random number (0x103580), the model's colors (0x5E0E30, 0x5860A4), the colliders going out (0x35EF70), whether its
 movement keeps its angles, which only a tag says here, whether its AI's settings say that a hit does no harm, and the inventory's amounts. What its AI hears (0x25BC1C, 0x25BBA0) and the
 values that it keeps are the original's own, as is how it turns (0x363B04, 0x1D7200, 0x1E2360). Left out, as in ours: its AI's next way to attack (0x257F68), its shield, its
-target part and who holds it answer; effects and sounds (0x1A058C, 0x1EF544, 0x2657FC, 0x26694C, 0x5B34D0, 0x18406C, 0x593378) and the flash of ice (0x2F019C); what scripts are told
+target part and who holds it answer; effects and sounds (0x1A058C, 0x1EF544, 0x2657FC, 0x26694C, 0x5B34D0, 0x18406C, 0x593378); that its ice flashes (0x2F019C), and for how long; what scripts are told
 (0x2C19B8, 0x20F0F0); the list of targets (0x15D4F0, 0x180B24). Stood in for too: what its ice answers, which `frozen` has, and whether its movement is a CSideEnemyMovement (0x1EB828). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import math
@@ -74,8 +74,14 @@ def takes_color():
     return 1
 
 
-NOTHING = (0x2F019C, 0x257F68, 0x163DE0, 0x173384, 0x2657FC, 0x26694C, 0x18406C, 0x2C19B8, 0x20F0F0, 0x15D4F0, 0x180B24, 0x593378)
+def ice_flashes():
+    now["ice flashes"] = uc.reg_read(S[0])
+    return 0
+
+
+NOTHING = (0x257F68, 0x163DE0, 0x173384, 0x2657FC, 0x26694C, 0x18406C, 0x2C19B8, 0x20F0F0, 0x15D4F0, 0x180B24, 0x593378)
 STANDS = {each: lambda: 0 for each in NOTHING} | {
+    0x2F019C: ice_flashes,
     KEEPS: lambda: int("Ignore Rotation" in base.tags), IGNORES: lambda: now["ignores"], ICE: lambda: base.say("asks the ice", now["ice"]), 0x5B34D0: launches, 0x1ED38C: lambda: int(guest.said(guest.arg(1)) in base.tags), 0x5B33F8: tag, 0x1E1FF8: starts,
     0x203F64: lambda: int(guest.said(guest.arg(1)) in now["actions"]), 0x1D9E7C: place_of, 0x1A5654: lambda: now["player"], 0x5A4DEC: life_by_name, 0x103580: lambda: now["random"],
     0x1EB828: lambda: int(now["side"] and guest.arg(0) == now["moves"]), 0x5E0E30: color_of, 0x5860A4: takes_color}
@@ -200,6 +206,7 @@ class Original:
 
     def do(self, what, *given):
         part, entity = self.part, self.entity
+        now["ice flashes"] = bits(-7)
         if what == "names":
             for offset, text in zip((0xB4, 0xB8, 0xC0, 0xC4, 0xC8, 0xCC), given):
                 guest.new_name(part + offset, text.strip("-").encode())
@@ -282,6 +289,7 @@ class Original:
         out.append(f"hit at {w(0x98)} {w(0x9C)} {w(0xA0)} toward {w(0xA4)} {w(0xA8)} {w(0xAC)}, drift {word(entity + 0x11C):x} speed {word(self.moves + 0x12C):x}")
         out.append(f"looks {word(entity + 0xA8):x} {byte(entity + 0x108)} {byte(self.navigation + 0x2D)} " + " ".join(f"{each:x}" for each in guest.words(self.navigation + 0x48, 3)))
         out.extend(sorted(self.kept()))
+        out.append(f"ice {now['ice flashes']:x}")
         out.append("colors " + " ".join(f"{each:x}" for color in colors for each in color))
         done = out[:]
         out.clear()

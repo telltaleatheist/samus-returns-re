@@ -97,6 +97,11 @@ constexpr struct {
 constexpr const char* kFullBody = "FullBody";
 
 bool in_frame(const CEntity& entity) { return action_has(entity, "Freeze In Frame"); }
+// How much of a time has gone by, from 0 to 1.
+float share_of(float at, float whole) {
+    const float share = canonical(at / whole);
+    return share <= 0 ? 0 : share >= 1 ? 1 : share;
+}
 void play(const CEntity& entity, const char* action) { start_action(entity, action, kOnlyAfter); }
 
 }  // namespace
@@ -110,7 +115,6 @@ bool is_frozen(const CEntity& entity) {
 
 const CCharClassFrozenComponent* CFrozenComponent::own() const { return dynamic_cast<const CCharClassFrozenComponent*>(settings); }
 
-// Left out: the look of the ice (docs/freezing.md).
 void CFrozenComponent::pre_begin_play() {
     m_thaw_seconds = 0;
     m_seconds_charged = 10, m_seconds = 6;
@@ -121,11 +125,13 @@ void CFrozenComponent::pre_begin_play() {
     }
     const CAnimationComponent* const its = animation_of(*entity);
     if (const Action* const thaws = its ? its->find_action(StringId(kFullBody), StringId("unfreeze"), false) : nullptr) m_thaw_seconds = thaws->seconds;
+    keep_extra_color();
 }
 
 void CFrozenComponent::renew() {
     CComponent::renew();
     m_was_charged = false;
+    end_flash();
 }
 
 HitResult CFrozenComponent::hit(Hit& hit) {
@@ -210,6 +216,11 @@ void CFrozenComponent::set_state(State to, bool again) {
     if (m_state == to && !again) return;
     leave_state(to);
     m_state = to, m_for = 0;
+    const bool charged = to == State::kCharged || to == State::kChargedInFrame;
+    show_ice(0, to != State::kNot && to != State::kGoesToPieces);
+    show_ice(1, charged);
+    if (to == State::kNot || to == State::kThaws) end_cold();
+    if (to == State::kNot) show(Shade::kUsual);
     switch (to) {
         case State::kNot: return thaw();
         case State::kThaws: return play(*entity, "unfreeze");
@@ -222,7 +233,11 @@ void CFrozenComponent::set_state(State to, bool again) {
             if (CAnimationComponent* const its = animation_of(*entity)) its->hold(true);
             break;
     }
-    if (to != State::kCharged && to != State::kChargedInFrame) return;
+    show(charged ? Shade::kCharged : Shade::kFrozen);
+    place_ice(0);
+    if (to != State::kThawsAtOnce) begin_cold();
+    if (!charged) return;
+    place_ice(1);
     if (auto* const colliders = dynamic_cast<CCollisionComponent*>(entity->way(Way::kCollision))) colliders->follow_action();
 }
 
@@ -253,6 +268,7 @@ void CFrozenComponent::step(float delta) {
         case State::kNot:
         case State::kGoesToPieces: break;
         case State::kThaws: {
+            place_ice(0);
             const CAnimationComponent* const animation = animation_of(*entity);
             if (!animation || !animation->m_tree || !plays_action(*entity, "unfreeze") || animation->is_over()) set_state(State::kNot, false);
             break;
@@ -260,28 +276,33 @@ void CFrozenComponent::step(float delta) {
         case State::kFrozen: {
             constexpr float kMetroidSeconds = 1.5f;
             const float all = entity->actor_class && entity->actor_class->name == StringId("metroid") ? kMetroidSeconds : m_seconds;
-            const float seconds = canonical(all - m_thaw_seconds);
-            if (over(0 > seconds ? 0 : seconds)) set_state(State::kThaws, false);
+            const float left = canonical(all - m_thaw_seconds), seconds = 0 > left ? 0 : left;
+            show_melting(seconds > 0 ? share_of(m_for, seconds) : 1);
+            if (over(seconds)) set_state(State::kThaws, false);
             break;
         }
         case State::kCharged:
-            if (over(canonical(m_seconds_charged - m_seconds))) set_state(State::kFrozen, false);
+        case State::kChargedInFrame: {
+            const float seconds = canonical(m_seconds_charged - m_seconds);
+            show_charge_ending(share_of(m_for, seconds));
+            if (over(seconds)) set_state(m_state == State::kCharged ? State::kFrozen : State::kInFrame, false);
             break;
-        case State::kChargedInFrame:
-            if (over(canonical(m_seconds_charged - m_seconds))) set_state(State::kInFrame, false);
-            break;
+        }
         case State::kInFrame: {
+            show_melting(m_seconds > 0 ? share_of(m_for, m_seconds) : 1);
             // A model that doesn't tremble begins to, also when the time is over already. So it thaws in the first step after that time in which its model still trembles.
             auto* const model = dynamic_cast<CModelUpdaterComponent*>(entity->way(Way::kModelUpdater));
             const float shakes_for = its ? its->m_shakes_for : 0, by = its ? its->m_shakes_by : 0;
             if (shakes_for > 0 && by > 0 && !crt::gt_or_nan(canonical(m_seconds - shakes_for), m_for) && model && !crt::gt_or_nan(model->m_shakes_for, 0)) model->shake(shakes_for, by);
-            else if (!crt::gt_or_nan(m_seconds, m_for)) set_state(State::kNot, false);
+            else if (!crt::gt_or_nan(m_seconds, m_for)) burst(), set_state(State::kNot, false);
             break;
         }
         case State::kThawsAtOnce:
+            show_melting(share_of(m_for, m_seconds));
             if (over(m_seconds)) set_state(State::kNot, false);
             break;
     }
+    if (m_flash_left > 0 && (m_flash_left = canonical(m_flash_left - delta)) <= 0) end_flash();
 }
 
 }  // namespace msr::game

@@ -144,6 +144,14 @@ void DrawnModel::set_mix_color(uint32_t material, uint32_t which, const float (&
         if (m_changes[i].m_material == material && m_changes[i].m_which == which) std::swap(m_changes[i], m_changes[--m_change_count]);
 }
 
+bool DrawnModel::mix_color(const StringId& material, uint32_t which, float (&out)[4]) const {
+    const int32_t found = model() ? model()->find_material(material) : -1;
+    if (found < 0 || which >= 3) return false;
+    const float* const now = model()->m_materials[size_t(found)].m_mix[which];
+    std::transform(now, now + 4, out, unit);
+    return true;
+}
+
 // FIX (A): nothing for a fourth color, which the original would begin with the object's own first words.
 bool DrawnModel::change_mix_color(const StringId& material, uint32_t which, const float (&color)[4], float seconds) {
     const int32_t found = model() ? model()->find_material(material) : -1;

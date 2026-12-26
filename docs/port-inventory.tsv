@@ -6393,9 +6393,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00266EB8	152	4		913	graphics-engine	high	file 913: between 00266B14 and 00266F50	src/game/world/fx_component.cpp CFXComponent::end_dissolving	fx_component effect_in_level	
 00266F50	656	28		913	graphics-engine	high	file 913: reads its variable 0079AEC8	src/game/world/fx_component.cpp CFXComponent::dissolve	fx_component effect_in_level	
 002671E0	336	8		913	graphics-engine	high	file 913: between 00266F50 and 00267388	src/game/world/fx_component.cpp CFXComponent::forget	fx_component	
-00267330	88			913	graphics-engine	high	file 913: between 00266F50 and 00267388			
+00267330	88			913	graphics-engine	high	file 913: between 00266F50 and 00267388	src/game/world/fx_component.cpp CFXComponent::end_and_let_go	frozen_in_play	
 00267388	100	4		913	graphics-engine	high	class 0079AEA8: accessor	src/game/world/fx_component.cpp CFXComponent::set_active	fx_component	
-002673EC	72	8		913	graphics-engine	high	file 913: between 00267388 and 00267434			
+002673EC	72	8		913	graphics-engine	high	file 913: between 00267388 and 00267434	src/game/world/fx_component.cpp CFXComponent::end_and_let_go	frozen_in_play	
 00267434	332	44		913	graphics-engine	high	class 0079AEA8: vtable			
 00267580	108	4		913	graphics-engine	high	class 0079AEA8: accessor	src/game/world/fx_component.cpp CFXComponent::set_enabled	fx_component	
 002675EC	108			913	graphics-engine	high	file 913: between 00267580 and 0026787C			
@@ -8766,26 +8766,26 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002EECD4	16			668	graphics-engine	high	class 0078EAFC: vtable	src/game/camera/death_camera.h get_class	registrations	
 002EECE4	64		create	681	enemies	high	class 0078F2FC: create			
 002EED24	2248	316		681	enemies	high	class 0078F2FC: vtable	src/game/world/frozen_component.cpp CFrozenComponent::pre_begin_play	frozen frozen_in_play	
-002EF5EC	236	20		681	enemies	high	file 681: reads its variable 00748D50			
-002EF6D8	648	16		681	enemies	high	file 681: between 002EF5EC and 002EF960			
+002EF5EC	236	20		681	enemies	high	file 681: reads its variable 00748D50	src/game/world/frozen_look.cpp CFrozenComponent::begin_cold	frozen_in_play	
+002EF6D8	648	16		681	enemies	high	file 681: between 002EF5EC and 002EF960	src/game/world/frozen_look.cpp CFrozenComponent::show_ice	frozen_in_play	
 002EF960	448	24		681	enemies	high	file 681: reads its variable 0078F380	src/game/world/frozen_component.cpp CFrozenComponent::thaw	frozen frozen_in_play	
-002EFB20	144	8		681	enemies	high	class 0078F2FC: vtable			
+002EFB20	144	8		681	enemies	high	class 0078F2FC: vtable	src/game/world/frozen_component.h CFrozenComponent::put_away	frozen	
 002EFBB0	676	136		681	enemies	high	file 681: between 002EFB20 and 002EFE54	src/game/world/frozen_component.cpp CFrozenComponent::go_to_pieces	frozen frozen_in_play	
 002EFE54	104	64	fields	681	enemies	high	class 0078F2FC: fields	src/game/world/frozen_component.cpp CFrozenComponent::declare	registrations	
 002EFEBC	32			681	enemies	high	class 0078F2FC: vtable	src/game/world/frozen_component.cpp CFrozenComponent::renew	frozen frozen_in_play	002EFEDC
-002EFEDC	292	12		681	enemies	high	file 681: between 002EFEBC and 002F02A0			
+002EFEDC	292	12		681	enemies	high	file 681: between 002EFEBC and 002F02A0	src/game/world/frozen_look.cpp CFrozenComponent::end_flash	frozen	
 002F0000	328	4		681	enemies	high	file 681: between 002EFEBC and 002F02A0	src/game/world/frozen_component.cpp CFrozenComponent::freeze	frozen frozen_in_play	
-002F0148	84	4		681	enemies	high	file 681: between 002EFEBC and 002F02A0			
-002F019C	260	20		681	enemies	high	file 681: between 002EFEBC and 002F02A0			
+002F0148	84	4		681	enemies	high	file 681: between 002EFEBC and 002F02A0	src/game/world/frozen_look.cpp CFrozenComponent::show_ice	frozen frozen_in_play	
+002F019C	260	20		681	enemies	high	file 681: between 002EFEBC and 002F02A0	src/game/world/frozen_look.cpp CFrozenComponent::flash	frozen	
 002F02A0	300	20		681	enemies	high	file 681: reads its variable 00748D58	src/game/world/frozen_component.cpp CFrozenComponent::end_in_frame	frozen frozen_in_play	
 002F03CC	312	16		681	enemies	high	file 681: reads its variable 0078F364			
-002F0504	204	8		681	enemies	high	file 681: between 002F03CC and 002F05D0			
+002F0504	204	8		681	enemies	high	file 681: between 002F03CC and 002F05D0	src/game/world/frozen_look.cpp CFrozenComponent::set_extra_color	frozen	
 002F05D0	340	16		681	enemies	high	file 681: reads its variable 0078F354			
 002F0724	280	12		681	enemies	high	file 681: reads its variable 0078F364			
 002F083C	604	24		681	enemies	high	file 681: reads its variable 0078F31C	src/game/world/frozen_component.cpp CFrozenComponent::step	frozen frozen_in_play	
 002F0A98	4			681	enemies	high	class 0078F2FC: vtable			
-002F0A9C	76			681	enemies	high	file 681: between 002F0A98 and 002F0C88			
-002F0AE8	416	4		681	enemies	high	file 681: between 002F0A98 and 002F0C88			
+002F0A9C	76			681	enemies	high	file 681: between 002F0A98 and 002F0C88	src/game/world/frozen_look.cpp CFrozenComponent::size_ice	frozen frozen_in_play	
+002F0AE8	416	4		681	enemies	high	file 681: between 002F0A98 and 002F0C88	src/game/world/frozen_look.cpp CFrozenComponent::place_ice	frozen frozen_in_play	
 002F0C88	572	24		681	enemies	high	file 681: reads its variable 0078F31C	src/game/world/frozen_component.cpp CFrozenComponent::step	frozen frozen_in_play	
 002F0EC4	1400	144		681	enemies	high	file 681: reads its variable 0078F31C	src/game/world/frozen_component.cpp CFrozenComponent::step	frozen frozen_in_play	
 002F143C	8		create	681	enemies	high	class 0078F488: create			
@@ -8805,8 +8805,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002F37E8	4			681	enemies	high	class 0078F2FC: vtable			
 002F37EC	4			681	enemies	high	class 0078F2FC: vtable			
 002F37F0	268	32		681	enemies	high	class 0078F2FC: constructor	src/game/world/frozen_component.h CFrozenComponent	frozen frozen_in_play	
-002F38FC	180	8		681	enemies	high	class 0078F2FC: vtable			
-002F39B0	168	8		681	enemies	high	class 0078F2FC: vtable			
+002F38FC	180	8		681	enemies	high	class 0078F2FC: vtable	src/game/world/frozen_look.cpp CFrozenComponent::~CFrozenComponent	frozen_in_play	
+002F39B0	168	8		681	enemies	high	class 0078F2FC: vtable	src/game/world/frozen_look.cpp CFrozenComponent::~CFrozenComponent	frozen_in_play	
 002F3A58	84	4	create	448	enemies	high	class 00786688: create			
 002F3AAC	4		fields	448	enemies	high	class 00786688: fields			
 002F3AB0	16			448	enemies	high	class 00786688: vtable			
@@ -17496,7 +17496,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0057D214	68	8			unknown	none	no evidence			
 0057D258	60	8			world	weak	related code 0.67, strength 1.0: shared data			
 0057D294	20				graphics-engine	weak	related code 0.60, strength 1.5: callers	src/game/graphics/held_model.h change_model	samus_model	
-0057D2A8	116				enemies	likely	related code 1.00, strength 3.2: callers			
+0057D2A8	116				enemies	likely	related code 1.00, strength 3.2: callers	src/game/world/frozen_look.cpp set_all	frozen frozen_in_play	
 0057D31C	76				graphics-engine	weak	related code 0.60, strength 1.5: callers			
 0057D368	28				unknown	none	no evidence	src/game/graphics/held_model.h set_scale	model_component model_component_real	
 0057D384	56				unknown	none	no evidence			
@@ -19230,7 +19230,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BC3A0	48				world	weak	related code 0.90, strength 1.8: callers, neighbors			
 005BC3D0	32	4			game-sound	weak	related code 0.75, strength 1.5: callers			
 005BC3F0	32				game-sound	weak	related code 0.74, strength 1.5: callers			
-005BC410	16				unknown	none	no evidence			
+005BC410	16				unknown	none	no evidence	src/game/world/model_component.h CModelUpdaterComponent::pass	frozen_in_play	
 005BC420	68				unknown	none	no evidence			
 005BC464	12	4	returns constant	921	graphics-engine	high	class 0079B45C: vtable			
 005BC470	12	4	returns constant	492	enemies	high	class 00788100: vtable			
@@ -20200,7 +20200,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E0BC0	248	4			graphics-engine	weak	related code 1.00, strength 1.8: callers	src/game/graphics/model_in_pass.cpp DrawnModel::joint_at_rest	model_component model_component_real	
 005E0CB8	88	4			graphics-engine	weak	related code 0.77, strength 0.9: callers			
 005E0D10	136				bosses	weak	related code 0.90, strength 1.5: callers			
-005E0D98	152	4			unknown	none	no evidence			
+005E0D98	152	4			unknown	none	no evidence	src/game/graphics/model_in_pass.cpp DrawnModel::mix_color	frozen	
 005E0E30	96	4			unknown	none	no evidence	src/game/world/enemy_life.cpp CEnemyLifeComponent::show_flash	samus_in_play	
 005E0E90	52				graphics-engine	weak	related code 1.00, strength 1.8: callers, neighbors			
 005E0EC4	136	8			unknown	none	no evidence			

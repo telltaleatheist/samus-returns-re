@@ -8,7 +8,9 @@
 
 namespace msr::game {
 
-// vtable 0x006DA0FC. Left out: after_reading (0x003D2DC8), which only gathers what the look needs.
+struct HeldModel;
+
+// vtable 0x006DA0FC. Left out: after_reading (0x003D2DC8), which only copies what the look needs.
 class CCharClassFrozenComponent : public CCharClassComponent {
  public:
     static constexpr uint32_t k3dsSize = 0xB8;
@@ -49,7 +51,7 @@ class CCharClassFrozenComponent : public CCharClassComponent {
     float m_extra_usual_color_acc1 = 1;              // +0xB4
 };
 
-// vtable 0x006CF3C4. Left out: all that shows it, and what stands on it or strikes it. docs/freezing.md has the addresses.
+// vtable 0x006CF3C4. Left out: its sounds, and what stands on it or strikes it. docs/freezing.md has the addresses. How it looks is in frozen_look.cpp.
 class CFrozenComponent : public CComponent {
  public:
     static constexpr uint32_t k3dsSize = 0xA0;
@@ -62,13 +64,21 @@ class CFrozenComponent : public CComponent {
         kNot = 0, kThaws = 1, kFrozen = 2, kCharged = 3, kGoesToPieces = 4, kInFrame = 5, kChargedInFrame = 6, kThawsAtOnce = 7,
     };
 
-    CFrozenComponent() = default;                                    // @ 0x002F37F0
+    struct Color {
+        float of[4];                                                 // from 0 to 1
+    };
+
+    CFrozenComponent();                                              // @ 0x002F37F0
+    ~CFrozenComponent() override;                                    // @ 0x002F38FC, 0x002F39B0
     void pre_begin_play() override;                                  // how long it stays frozen. @ 0x002EED24
     void renew() override;                                           // @ 0x002EFEBC
     void turned_off() override { set_state(State::kNot, false); }    // @ 0x002F35D0
+    void put_away() override { end_flash(); }                        // @ 0x002EFB20, less its sound
     void step(float delta) override;                                 // @ 0x002F3328
     // What its life asks before it loses any: the hit may freeze it, and hurts a frozen one less or more. vtable +0x80. @ 0x002F3530
     virtual HitResult hit(Hit& hit);
+
+    void flash(float seconds);                                       // as it is hit; only its material flashes, if it has one. @ 0x002F019C
 
     bool is_frozen() const { return m_state != State::kNot; }
 
@@ -77,12 +87,18 @@ class CFrozenComponent : public CComponent {
     float m_seconds_before = -1.0f;                  // +0x40, into that action
     State m_state = State::kNot;                     // +0x44
     float m_for = 0;                                 // +0x48, seconds in that state
-    // +0x4C not kept, 16 bytes: its two models of ice, and what draws them
+    HeldModel* m_ice[2]{};                           // +0x4C, the second one only after a charged shot
+    // +0x54 not kept, 8 bytes: their passes, which their marks have
     float m_thaw_seconds = 0;                        // +0x5C, of the action "unfreeze"
     float m_seconds_charged = 0;                     // +0x60, that it is frozen after a charged shot
     float m_seconds = 0;                             // +0x64, after any other
     bool m_was_charged = false;                      // +0x68, the last shot
-    // +0x6C not kept, 52 bytes: its settings once more, two colors, seconds, and a handle to its sound
+    // +0x6C not kept, 4 bytes: its settings once more
+    Color m_color;                                   // +0x70, of its model's materials when it doesn't flash
+    Color m_extra_color;                             // +0x80, of the material that some have over them
+    float m_extra_cover = 0;                         // +0x90, how much of that is seen
+    float m_flash_left = 0;                          // +0x94, seconds
+    // +0x98 not kept, 8 bytes: a handle to its sound
 
  private:
     const CCharClassFrozenComponent* own() const;                    // null without settings of that class
@@ -93,6 +109,27 @@ class CFrozenComponent : public CComponent {
     void go_to_pieces();                                             // @ 0x002EFBB0
     HitResult freeze(uint32_t kinds);                                // @ 0x002F0000
     float factor(uint32_t kinds) const;                              // @ 0x002F2BB4
+
+    enum class Shade : uint8_t { kCharged, kFrozen, kThawing, kUsual };
+    struct Colors {
+        Color model, extra;
+        float cover;
+    };
+    Colors colors(Shade of) const;                                   // inline wherever they are shown
+    void show(Shade of);                                             // in 0x002F35DC
+    void show_between(Shade from, Shade to, float share);            // in 0x002F083C and those like it
+    void show_melting(float share);                                  // from frozen to thawed: the colors, and the ice gets smaller. In 0x002F083C, 0x002F0EC4, 0x002F3114
+    void show_charge_ending(float share);                            // in 0x002F0C88, 0x002F2DAC
+    void set_color(const Color& color);                              // in all of those
+    void set_extra_color(const Color& color, float cover);           // @ 0x002F0504
+    void keep_extra_color();                                         // as its material has it now. In 0x002EED24
+    void show_ice(uint32_t which, bool shown);                       // @ 0x002F0148, 0x002EF6D8
+    void place_ice(uint32_t which);                                  // @ 0x002F0AE8
+    void size_ice(uint32_t which, float size);                       // @ 0x002F0A9C
+    void begin_cold();                                               // the effect that lasts. @ 0x002EF5EC
+    void end_cold();                                                 // in 0x002F35DC
+    void burst();                                                    // in 0x002F0EC4
+    void end_flash();                                                // @ 0x002EFEDC
 };
 
 CFrozenComponent* frozen_of(const CEntity& entity);                  // or null
