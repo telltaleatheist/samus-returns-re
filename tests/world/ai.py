@@ -14,7 +14,7 @@ Stood in for: the search through the level's polygons for a way to a path (0x2DC
 time (0x2498D0 reads it), whether it is a boss (0x1EB828: no), the class of a number in a file (0x275908),
 an action's tag with what it says (0x5B33F8), whether an action plays (0x19E888), what a spawn point has the settings and the script do (0x25C400), the effect of one that is crazy (0x26A488,
 0x2657FC), and the list of those that wait to attack (0x15D4F0, 0x15CF18, 0x180B24).
-Of two nodes only the settings are compared, and what they do is stood in for by what ours does: CCanAttackCondition (0x283610) and CAttackAction (0x27AA68, 0x27A83C, 0x27A8E8).
+Of two nodes only the settings are compared here, and what they do without an attack is stood in for: CCanAttackCondition (0x283610) and CAttackAction (0x27AA68, 0x27A83C, 0x27A8E8). attack_choice runs them.
 CFollowPathAction's own functions are the original's (0x27F570, 0x27ED9C, 0x27F08C, 0x27F3E8, 0x27F2A4, with 0x5A51AC, 0x5A51CC, 0x5A5178, 0x5A0424, 0x5A057C); that its movement hears of it (0x2BA5B8, 0x2B90FC) isn't
 in it, as the entity here has no enemy movement.
 Not in it, as ours lacks them: its attacks (0x256930, 0x5BABF4 has none), the navigation's modes 3 and 4, what an order says on that search (its +0x7C, +0x81), effects, a script part, which the entity here doesn't

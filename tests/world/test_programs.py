@@ -125,6 +125,8 @@ program("attack", target="attack_probe", script="tests/world/attack.py", needs=[
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("ai_attack", target="ai_attack_probe", script="tests/world/ai_attack.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py"])
+program("attack_choice", target="attack_choice_probe", script="tests/world/attack_choice.py", needs=["MSR_CODE_BIN"],
+        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py"])
 program("enemy_life", target="enemy_life_probe", script="tests/world/enemy_life.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("player_life", target="player_life_probe", script="tests/world/player_life.py", needs=["MSR_CODE_BIN"],

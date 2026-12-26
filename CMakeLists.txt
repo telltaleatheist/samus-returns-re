@@ -301,7 +301,9 @@ add_library(msr_game STATIC
   src/game/world/ai_component.cpp
   src/game/world/ai_attack_component.cpp
   src/game/world/damage_component.cpp
+  src/game/world/attack.cpp
   src/game/world/attack_component.cpp
+  src/game/world/attack_settings.cpp
   src/game/world/ai_navigation.cpp
   src/game/world/ai_path_following.cpp
   src/game/world/model_joint.cpp
@@ -522,6 +524,8 @@ add_executable(attack_probe EXCLUDE_FROM_ALL tests/world/attack_probe.cpp)
 target_link_libraries(attack_probe PRIVATE msr_game)
 add_executable(ai_attack_probe EXCLUDE_FROM_ALL tests/world/ai_attack_probe.cpp)
 target_link_libraries(ai_attack_probe PRIVATE msr_game)
+add_executable(attack_choice_probe EXCLUDE_FROM_ALL tests/world/attack_choice_probe.cpp)
+target_link_libraries(attack_choice_probe PRIVATE msr_game)
 add_executable(damage_probe EXCLUDE_FROM_ALL tests/world/damage_probe.cpp)
 target_link_libraries(damage_probe PRIVATE msr_game)
 add_executable(enemy_life_probe EXCLUDE_FROM_ALL tests/world/enemy_life_probe.cpp)

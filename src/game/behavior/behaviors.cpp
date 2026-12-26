@@ -1,11 +1,13 @@
 #include "game/behavior/behaviors.h"
 
+#include <cmath>
 #include <optional>
 
 #include "crt/arm_float.h"
 #include "game/graphics/animation_nodes.h"
 #include "game/reflection/declare.h"
 #include "game/world/action_tags.h"
+#include "game/world/ai_attack_component.h"
 #include "game/world/ai_component.h"
 #include "game/world/ai_navigation.h"
 #include "game/world/entity.h"
@@ -46,6 +48,29 @@ void find_number(const CEntity* entity, const StringId& name, float* number) {
     if (!field) return;
     const Value value = field->get(*ai->settings);
     if (const float* const its = std::get_if<float>(&value)) *number = *its;
+}
+
+// The same for a text. @ 0x005A5F88, with 0x005A4BCC
+void find_text(const CEntity* entity, const StringId& name, String* text) {
+    CAIComponent* const ai = ai_of(entity);
+    if (!ai || ai->m_values.get(CAIComponent::section(), name, text) || !ai->settings) return;
+    const Field* const field = ai->settings->get_class()->field(name);
+    if (!field) return;
+    const Value value = field->get(*ai->settings);
+    if (const char* const* const its = std::get_if<const char*>(&value)) *text = String(*its);
+}
+
+CAIAttackComponent* attacks_of(const CEntity* entity) { return entity ? dynamic_cast<CAIAttackComponent*>(entity->way(Way::kAIAttack)) : nullptr; }
+
+// Its AI's attack of that name; without a name the one that the AI chose.
+CAttack* find_attack(CAIComponent* ai, const String& name) { return !ai ? nullptr : name.length() ? ai->attack_named(name) : ai->m_chosen; }
+
+// How far off its target is for its attacks.
+float distance_for_attacks(const CEntity& own, const CAIComponent& ai, const CEntity& target) {
+    const Vector3 here = own.place.place(), there = target.place.place();
+    const float x = canonical(here.x - there.x), y = canonical(here.y - there.y);
+    if (ai.own() && ai.own()->m_only_sideways) return std::fabs(x);
+    return canonical(std::sqrt(canonical(canonical(x * x) + canonical(y * y))));
 }
 }  // namespace
 
@@ -237,6 +262,36 @@ void CFollowPathAction::ends(BehaviorStatus) {
     stand.place = m_entity->place.place();
     navigation->order(stand, true);
 }
+
+bool CCanAttackCondition::holds() const {
+    CAIComponent* const ai = ai_of(m_entity);
+    const CEntity* const target = m_entity ? target_of(*m_entity) : nullptr;
+    CAttack* const attack = find_attack(ai, m_attack);
+    if (!target || !attack) return false;
+    AttackAsked asked{.m_own = m_entity, .m_minds_look = m_minds_turn, .m_done = &ai->m_done};
+    if (!m_any_distance) asked.m_far = asked.m_near = distance_for_attacks(*m_entity, *ai, *target);
+    if (!attack->may_be_chosen(asked, ai->m_preset)) return false;
+    const CAIAttackComponent* const part = attacks_of(m_entity);
+    return part && part->may_begin(*attack, 0) && !action_has(*m_entity, "Turn");
+}
+
+void CAttackAction::begin() {
+    m_begun = false;
+    String name = m_attack;
+    if (!m_attack_name.empty()) find_text(m_entity, m_attack_name, &name);
+    CAttack* const attack = find_attack(ai_of(m_entity), name);
+    CAIAttackComponent* const part = attacks_of(m_entity);
+    if (part && attack) m_begun = part->begin(-1.0f, attack, 0, StringId(""), 0);
+}
+
+bool CAttackAction::attacks() const {
+    const CAIAttackComponent* const part = attacks_of(m_entity);
+    return part && part->m_attacks;
+}
+
+BehaviorStatus CAttackAction::run(float) { return !m_begun ? kFailed : attacks() ? kRunning : kSuccess; }
+
+BehaviorStatus CAttackAction::abort() { return m_begun && m_ends_it_first && attacks() ? kAborting : kAborted; }
 
 const char* CSetCrazyEndAnimAction::end_action() const {
     const CAIComponent* const ai = ai_of(m_entity);

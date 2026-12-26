@@ -161,9 +161,9 @@ void CAIComponent::take_settings(CCharClassComponent* its, bool its_own) {
     m_own = dynamic_cast<const CCharClassAIComponent*>(its);
 }
 
-// Left out: its attacks learn whose they are.
 void CAIComponent::start() {
     m1A4 = 0;
+    for (CAttack* const each : m_attacks) each->m_entity = entity;
     delete m_states;
     m_states = nullptr;
     if (!m_own) return;
@@ -192,6 +192,18 @@ void CAIComponent::met_wall(const Touch& touch) const {
     if (auto* const attack = dynamic_cast<CAIAttackComponent*>(entity->way(Way::kAIAttack))) attack->met_wall(touch);
 }
 
+CAttack* CAIComponent::attack_named(const String& name) const {
+    const StringId wanted(name.c_str());
+    for (CAttack* const each : m_attacks)
+        if (each->name() == wanted) return each;
+    return nullptr;
+}
+
+void CAIComponent::remember(const CAttack& attack) {
+    if (m_done.size() > 9) m_done.remove_at(0);
+    m_done.append({&attack, game_entities().game_time()});
+}
+
 void CBehaviorTreeAIComponent::came_from_point() {
     CAIComponent::came_from_point();
     const auto* const its = dynamic_cast<const CCharClassBehaviorTreeAIComponent*>(own());
@@ -199,7 +211,7 @@ void CBehaviorTreeAIComponent::came_from_point() {
     if (file) m_values.take_from(&file->values, Blackboard::Take::kAll);
 }
 
-// Left out: what goes with its attacks (+0x1DC), its path along the ground (+0x884) and its look as a placeholder (0x00553F20).
+// Left out: its path along the ground (+0x884) and its look as a placeholder (0x00553F20).
 void CAIComponent::renew() {
     CComponent::renew();
     m_no_attacks = m8C8 = false;
@@ -209,6 +221,7 @@ void CAIComponent::renew() {
     m_reached_for = m_unreached_for = m_there_for = m_not_there_for = 0;
     m198 = m228 = 0;
     if (m_states) m_states->begin_again();
+    m_done.clear();
     m_values.clear();
     m1A4 = 0, m1A0 = true;
     if (m_own) m_may_sleep = m_own->m_sleeps_out_of_view;

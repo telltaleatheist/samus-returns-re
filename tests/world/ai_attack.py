@@ -4,8 +4,8 @@
 touches and hurts someone (0x3265F4, 0x326564) and what a script gives it (0x3266E8). Seconds are NaN at times.
 
 Stood in for: the attack itself, whose calls are compared; whether an action may start and its start (0x2E45CC, 0x2E674C: the test attack has them), the life part's hit, the action's tags
-(0x1ED38C, 0x1ED304), the start of an action (0x1E1FF8), the target (0x19E80C), and what its AI keeps when it hurt someone (0x256BA8). Not run, as ours leaves it out: the turns to attack
-(0x255EA8, 0x15D4F0), the ten last attacks (0x25794C), and in 0x325DD8 the parts for +0x188 and +0x18B, which nothing found sets.
+(0x1ED38C, 0x1ED304), the start of an action (0x1E1FF8), the target (0x19E80C), what its AI keeps when it hurt someone (0x256BA8), and the ten last attacks (0x25794C: attack_choice has them). Not run, as ours leaves it out: the turns to attack
+(0x255EA8, 0x15D4F0), and in 0x325DD8 the parts for +0x188 and +0x18B, which nothing found sets.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os

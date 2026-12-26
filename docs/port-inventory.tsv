@@ -6257,7 +6257,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00256D28	968	424	fields	900	enemies	high	class 0079A674: fields	src/game/world/ai_component.cpp CAIComponent::declare	registrations	
 002570F0	212	4		900	enemies	high	file 900: between 00256D28 and 002571C4			
 002571C4	1928	36		900	enemies	high	class 0079A674: accessor	src/game/world/ai_component.cpp CAIComponent::add_value	ai	
-0025794C	264	8		900	enemies	high	file 900: between 002571C4 and 00257A54			
+0025794C	264	8		900	enemies	high	file 900: between 002571C4 and 00257A54	src/game/world/ai_component.cpp CAIComponent::remember	attack_choice	
 00257A54	168	12		900	enemies	high	class 0079A674: accessor	src/game/world/ai_component.cpp CAIComponent::add_preset_path	ai	
 00257AFC	152			900	enemies	high	file 900: between 00257A54 and 00258084	src/game/world/ai_component.cpp CAIComponent::add_preset_path	ai	
 00257B94	80			900	enemies	high	file 900: between 00257A54 and 00258084			
@@ -6721,11 +6721,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0027A6C0	256	4		271	enemies	high	file 271: between 0027A634 and 0027A7C0			
 0027A7C0	16			271	enemies	high	class 0077FFA0: vtable			
 0027A7D0	108	8	create	173	enemies	high	class 0077CA98: create			
-0027A83C	172	8		173	enemies	high	file 173: between 0027A7D0 and 0027A95C			
-0027A8E8	116	4		173	enemies	high	file 173: between 0027A7D0 and 0027A95C			
+0027A83C	172	8		173	enemies	high	file 173: between 0027A7D0 and 0027A95C	src/game/behavior/behaviors.cpp CAttackAction::run	attack_choice	
+0027A8E8	116	4		173	enemies	high	file 173: between 0027A7D0 and 0027A95C	src/game/behavior/behaviors.cpp CAttackAction::abort	attack_choice	
 0027A95C	264	160	fields	173	enemies	high	class 0077CA98: fields	src/game/behavior/behaviors.cpp CAttackAction::declare	registrations	
 0027AA64	4			173	enemies	high	file 173: between 0027A95C and 0027ABB0			
-0027AA68	328	20		173	enemies	high	file 173: between 0027A95C and 0027ABB0			
+0027AA68	328	20		173	enemies	high	file 173: between 0027A95C and 0027ABB0	src/game/behavior/behaviors.cpp CAttackAction::begin	attack_choice	
 0027ABB0	64	8		173	enemies	high	class 0077CA98: sets its vtable			
 0027ABF0	44	4		173	enemies	high	class 0077CA98: vtable			
 0027AC1C	580	12		301	enemies	high	class 00780F90: accessor			
@@ -6944,7 +6944,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0028346C	16			297	enemies	high	class 00780D90: vtable			
 0028347C	104	8	create	238	enemies	high	class 0077EDA0: create			
 002834E4	300	172	fields	238	enemies	high	class 0077EDA0: fields	src/game/behavior/behaviors.cpp CCanAttackCondition::declare	registrations	
-00283610	964	8		238	enemies	high	file 238: between 002834E4 and 002839D4			
+00283610	964	8		238	enemies	high	file 238: between 002834E4 and 002839D4	src/game/behavior/behaviors.cpp CCanAttackCondition::holds	attack_choice	
 002839D4	60	8		238	enemies	high	class 0077EDA0: sets its vtable			
 00283A10	36	4		238	enemies	high	class 0077EDA0: vtable			
 00283A34	96	8	create	175	enemies	high	class 0077CBB0: create			
@@ -7756,7 +7756,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002A4590	344	76			unknown	none	no evidence			
 002A46E8	68				world	weak	related code 0.60, strength 1.5: callers			
 002A472C	96	8	create	161	enemies	high	class 0077C414: create			
-002A478C	72	32	fields	161	enemies	high	class 0077C414: fields			
+002A478C	72	32	fields	161	enemies	high	class 0077C414: fields	src/game/world/attack_settings.cpp CAttackPreset::declare	registrations	
 002A47D4	52	8		161	enemies	high	class 0077C414: sets its vtable			
 002A4808	16			161	enemies	high	class 0077C414: vtable			
 002A4818	172	4		775	samus	high	class 007931A4: vtable			
@@ -8587,7 +8587,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002E3D78	56	8		620	bosses	high	class 0078CAC0: sets its vtable			
 002E3DB0	116	8		620	bosses	high	class 0078CAC0: vtable			
 002E3E24	108	8		620	bosses	high	class 0078CAC0: vtable			
-002E3E90	328	12			unknown	none	no evidence			
+002E3E90	328	12			unknown	none	no evidence	src/game/world/attack.h AttackAsked	attack_choice	
 002E3FD8	32	4			unknown	none	no evidence			
 002E3FF8	4				enemies	weak	related code 0.69, strength 1.5: callers			002E3FFC
 002E3FFC	4				unknown	none	no evidence			
@@ -8728,8 +8728,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002EC0AC	16			35	graphics-engine	high	class 007716BC: vtable			
 002EC0BC	764	28		35	graphics-engine	high	class 007716BC: vtable	src/game/camera/camera_component.cpp CCameraComponent::~CCameraComponent	camera	
 002EC3B8	64		create	144	enemies	high	class 0077BAC8: create			
-002EC3F8	4		fields	144	enemies	high	class 0077BAC8: fields			
-002EC3FC	260	20		144	enemies	high	class 0077BAC8: constructor			
+002EC3F8	4		fields	144	enemies	high	class 0077BAC8: fields	src/game/world/attack_settings.h CCharClassAttack::declare	registrations	
+002EC3FC	260	20		144	enemies	high	class 0077BAC8: constructor	src/game/world/attack_settings.h CCharClassAttack	registrations	
 002EC500	16			144	enemies	high	class 0077BAC8: vtable			
 002EC510	4			386	bosses	high	class 007842D8: vtable			002EC514
 002EC514	1236	4		144	enemies	high	class 0077BAC8: vtable			
@@ -9770,10 +9770,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00324F04	284	80		809	enemies	high	class 00794450: vtable			
 00325020	16			809	enemies	high	class 00794450: vtable			
 00325030	244	28		623	bosses	high	file 623: reads its variable 0078CC84			
-00325124	332	4			bosses	weak	related code 0.74, strength 3.7: callers, neighbors	src/game/world/ai_attack_component.cpp CAIAttackComponent::begin	ai_attack	
+00325124	332	4			bosses	weak	related code 0.74, strength 3.7: callers, neighbors	src/game/world/ai_attack_component.cpp CAIAttackComponent::begin	ai_attack attack_choice	
 00325270	64		create	905	enemies	high	class 0079A930: create	src/game/world/ai_attack_component.h CAIAttackComponent	registrations	
 003252B0	28			905	enemies	high	file 905: between 00325270 and 003253D0	src/game/world/ai_attack_component.cpp CAIAttackComponent::met_wall	ai_attack enemy_contacts	
-003252CC	116			905	enemies	high	file 905: between 00325270 and 003253D0	src/game/world/ai_attack_component.cpp CAIAttackComponent::may_begin	ai_attack	
+003252CC	116			905	enemies	high	file 905: between 00325270 and 003253D0	src/game/world/ai_attack_component.cpp CAIAttackComponent::may_begin	ai_attack attack_choice	
 00325340	56			905	enemies	high	file 905: between 00325270 and 003253D0	src/game/world/ai_attack_component.cpp CAIAttackComponent::ends	ai_attack	
 00325378	88			905	enemies	high	file 905: between 00325270 and 003253D0	src/game/world/ai_attack_component.cpp CAIAttackComponent::begins	ai_attack	
 003253D0	364	4		905	enemies	high	class 0079A930: vtable			
@@ -9790,7 +9790,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00326470	244	8		905	enemies	high	class 0079A930: vtable	src/game/world/ai_attack_component.cpp CAIAttackComponent::step	ai_attack	
 00326564	144			905	enemies	high	file 905: between 00326470 and 003266E8	src/game/world/ai_attack_component.cpp CAIAttackComponent::hurt	ai_attack	
 003265F4	108			905	enemies	high	file 905: between 00326470 and 003266E8	src/game/world/ai_attack_component.cpp CAIAttackComponent::touched	ai_attack	
-00326660	136			905	enemies	high	file 905: between 00326470 and 003266E8	src/game/world/ai_attack_component.cpp CAIAttackComponent::end_attack	ai_attack	
+00326660	136			905	enemies	high	file 905: between 00326470 and 003266E8	src/game/world/ai_attack_component.cpp CAIAttackComponent::end_attack	ai_attack attack_choice	
 003266E8	252	16		905	enemies	high	class 0079A930: vtable	src/game/world/ai_attack_component.cpp CAIAttackComponent::call	ai_attack	
 003267E4	552	60		905	enemies	high	class 0079A930: constructor	src/game/world/ai_attack_component.h CAIAttackComponent	ai_attack registrations	
 00326A0C	224	8		905	enemies	high	class 0079A930: vtable			
@@ -11309,8 +11309,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0039005C	40	4		331	bosses	high	class 00782204: vtable			
 00390084	16			331	bosses	high	class 00782204: vtable			
 00390094	64		create	162	enemies	high	class 0077C4A0: create			
-003900D4	1124	788	fields	162	enemies	high	class 0077C4A0: fields			
-00390538	240	16		162	enemies	high	class 0077C4A0: constructor			
+003900D4	1124	788	fields	162	enemies	high	class 0077C4A0: fields	src/game/world/attack_settings.cpp CAttackPreset_Default::declare	registrations	
+00390538	240	16		162	enemies	high	class 0077C4A0: constructor	src/game/world/attack_settings.h CAttackPreset_Default	registrations	
 00390628	16			162	enemies	high	class 0077C4A0: vtable			
 00390638	272	8		162	enemies	high	class 0077C4A0: vtable			
 00390748	192	20	create	320	bosses	high	class 00781A60: create			
@@ -17997,7 +17997,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00592650	4			140	enemies	high	class 0077B898: vtable			
 00592654	4			159	enemies	high	class 0077C2FC: vtable			00592658
 00592658	4			140	enemies	high	class 0077B898: vtable			
-0059265C	8			140	enemies	high	class 0077B898: vtable			
+0059265C	8			140	enemies	high	class 0077B898: vtable	src/game/world/attack.h CAttack::take_settings	attack_choice	
 00592664	36	4		140	enemies	high	class 0077B898: constructor			
 00592688	16			140	enemies	high	class 0077B898: vtable			
 00592698	4			159	enemies	high	class 0077C2FC: vtable			0059269C
@@ -18306,7 +18306,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A3060	2420	24		900	enemies	high	file 900: between 005A2448 and 005A3FE8			
 005A39D4	1280	12		900	enemies	high	file 900: between 005A2448 and 005A3FE8			
 005A3ED4	160			900	enemies	high	file 900: between 005A2448 and 005A3FE8			
-005A3F74	116			900	enemies	high	file 900: between 005A2448 and 005A3FE8			
+005A3F74	116			900	enemies	high	file 900: between 005A2448 and 005A3FE8	src/game/world/ai_component.cpp CAIComponent::attack_named	attack_choice	
 005A3FE8	12	4	returns constant	900	enemies	high	class 0079A674: vtable			
 005A3FF4	12	4	returns constant	901	enemies	high	class 0079A700: vtable			
 005A4000	12	4	returns constant	117	graphics-engine	high	class 0077A0A8: vtable			
@@ -18346,7 +18346,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A4ACC	12	4	returns constant	164	enemies	high	class 0077C5B8: vtable			
 005A4AD8	108				unknown	none	no evidence	src/game/reflection/class.cpp CClass::field	registration	
 005A4B44	136				enemies	likely	related code 0.92, strength 2.0: callers, neighbors			
-005A4BCC	136				enemies	weak	related code 0.63, strength 1.9: neighbors, callers			
+005A4BCC	136				enemies	weak	related code 0.63, strength 1.9: neighbors, callers	src/game/behavior/behaviors.cpp find_text		
 005A4C54	136				unknown	none	no evidence			
 005A4CDC	136				unknown	none	no evidence	src/game/behavior/behaviors.cpp find_number	ai	
 005A4D64	136				unknown	none	no evidence			
@@ -18526,7 +18526,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A5E70	12	4	returns constant	263	enemies	high	class 0077FB40: vtable			
 005A5E7C	12	4	returns constant	294	enemies	high	class 00780C10: vtable			
 005A5E88	256	4			enemies	likely	related code 1.00, strength 4.1: callers, neighbors			
-005A5F88	268	4			enemies	likely	related code 1.00, strength 3.4: callers, neighbors			
+005A5F88	268	4			enemies	likely	related code 1.00, strength 3.4: callers, neighbors	src/game/behavior/behaviors.cpp find_text	attack_choice	
 005A6094	256	4			enemies	likely	related code 1.00, strength 2.8: callers, neighbors			
 005A6194	256	4			enemies	likely	related code 0.93, strength 4.4: callers, neighbors	src/game/behavior/behaviors.cpp find_number	ai	
 005A6294	256	4			unknown	none	no evidence			
@@ -18551,7 +18551,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A84D8	12	4	returns constant	114	graphics-engine	high	class 00779F28: vtable			
 005A84E4	12	4	returns constant	109	graphics-engine	high	class 00779CB0: vtable			
 005A84F0	12	4	returns constant	1108	world	high	class 007C4D14: vtable			
-005A84FC	36			161	enemies	high	class 0077C414: vtable			
+005A84FC	36			161	enemies	high	class 0077C414: vtable	src/game/world/attack_settings.cpp CAttackPreset::allows	attack_choice	
 005A8520	12	4		161	enemies	high	class 0077C414: vtable			
 005A852C	12	4	returns constant	161	enemies	high	class 0077C414: vtable			
 005A8538	32				unknown	none	no evidence			
@@ -18727,11 +18727,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005ABFC8	32	4		35	graphics-engine	high	file 35: reads its variable 007716DC			
 005ABFE8	56			35	graphics-engine	high	file 35: between 005ABFC8 and 005AC020			
 005AC020	12	4	returns constant	35	graphics-engine	high	class 007716BC: vtable			
-005AC02C	8			144	enemies	high	class 0077BAC8: vtable			
+005AC02C	8			144	enemies	high	class 0077BAC8: vtable	src/game/world/attack_settings.h CCharClassAttack::action	attack_choice	
 005AC034	8			144	enemies	high	file 144: between 005AC02C and 005AC03C			
-005AC03C	8			144	enemies	high	class 0077BAC8: vtable			
-005AC044	8			144	enemies	high	class 0077BAC8: vtable			
-005AC04C	24			144	enemies	high	file 144: between 005AC044 and 005AC064			
+005AC03C	8			144	enemies	high	class 0077BAC8: vtable	src/game/world/attack_settings.h CCharClassAttack::most_distance	attack_choice	
+005AC044	8			144	enemies	high	class 0077BAC8: vtable	src/game/world/attack_settings.h CCharClassAttack::least_distance	attack_choice	
+005AC04C	24			144	enemies	high	file 144: between 005AC044 and 005AC064	src/game/world/attack_settings.cpp CCharClassAttack::preset	attack_choice	
 005AC064	12	4	returns constant	144	enemies	high	class 0077BAC8: vtable			
 005AC070	12	4	returns constant	667	enemies	high	class 0078EA70: vtable			
 005AC07C	12	4	returns constant	668	graphics-engine	high	class 0078EAFC: vtable			
@@ -19135,7 +19135,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B976C	12	4	returns constant	132	samus	high	class 0077B198: vtable			
 005B9778	12	4	returns constant	331	bosses	high	class 00782204: vtable			
 005B9784	3176	40		162	enemies	high	class 0077C4A0: vtable			
-005BA3EC	60	4		162	enemies	high	class 0077C4A0: vtable			
+005BA3EC	60	4		162	enemies	high	class 0077C4A0: vtable	src/game/world/attack_settings.cpp CAttackPreset_Default::pause	attack_choice	
 005BA428	304	8		162	enemies	high	class 0077C4A0: vtable			
 005BA558	12	4	returns constant	162	enemies	high	class 0077C4A0: vtable			
 005BA564	84				enemies	weak	related code 0.67, strength 1.0: neighbors			
@@ -20223,17 +20223,17 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E1378	288	4			enemies	weak	related code 0.61, strength 1.4: callers, neighbors	src/game/world/animation_component.cpp CAnimationComponent::motion	actions, actions_real	
 005E1498	1336	36			unknown	none	no evidence	src/game/graphics/action_clock.cpp own_seconds	actions, actions_real	
 005E19D0	4			164	enemies	high	class 0077C5B8: vtable			005E19D4
-005E19D4	3328	24		140	enemies	high	class 0077B898: vtable			
-005E26D4	36	4		140	enemies	high	class 0077B898: vtable			
+005E19D4	3328	24		140	enemies	high	class 0077B898: vtable	src/game/world/attack.cpp CAttack::may_be_chosen	attack_choice	
+005E26D4	36	4		140	enemies	high	class 0077B898: vtable	src/game/world/attack.cpp CAttack::action	attack_choice	
 005E26F8	20			140	enemies	high	file 140: between 005E26D4 and 005E270C			
 005E270C	240	8		140	enemies	high	class 0077B898: vtable			
 005E27FC	232	4			enemies	likely	related code 1.00, strength 4.3: neighbors, callers, callees			
 005E28E4	4			461	enemies	high	class 00786DAC: vtable			005E28E8
-005E28E8	84	4		140	enemies	high	class 0077B898: vtable			
+005E28E8	84	4		140	enemies	high	class 0077B898: vtable	src/game/world/attack.cpp CAttack::pause_after	attack_choice	
 005E293C	1076	16		140	enemies	high	file 140: between 005E28E8 and 005E2F04			
 005E2D70	252	8		140	enemies	high	file 140: between 005E28E8 and 005E2F04			
-005E2E6C	24	4		140	enemies	high	file 140: between 005E28E8 and 005E2F04			
-005E2E84	128	4		140	enemies	high	file 140: between 005E28E8 and 005E2F04			
+005E2E6C	24	4		140	enemies	high	file 140: between 005E28E8 and 005E2F04	src/game/world/attack.cpp CAttack::name	attack_choice	
+005E2E84	128	4		140	enemies	high	file 140: between 005E28E8 and 005E2F04	src/game/world/attack.cpp CAttack::preset	attack_choice	
 005E2F04	12	4	returns constant	140	enemies	high	class 0077B898: vtable			
 005E2F10	48				unknown	none	no evidence			
 005E2F40	84				unknown	none	no evidence			

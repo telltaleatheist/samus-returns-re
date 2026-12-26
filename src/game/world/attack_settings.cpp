@@ -1,0 +1,106 @@
+#include "game/world/attack_settings.h"
+
+#include <cmath>
+
+#include "crt/arm_float.h"
+#include "crt/random.h"
+#include "game/engine/game_steps.h"
+#include "game/reflection/declare.h"
+#include "game/world/ai_component.h"
+#include "game/world/attack.h"
+#include "game/world/entity.h"
+#include "game/world/entity_lists.h"
+#include "game/world/player_movement.h"
+
+namespace msr::game {
+
+using crt::canonical;
+
+constinit CClass CAttackPreset::s_class = a_class<CAttackPreset, CTypedObject>("CAttackPreset");
+constinit CClass CAttackPreset_Default::s_class = a_class<CAttackPreset_Default, CAttackPreset>("CAttackPreset_Default");
+constinit CClass CCharClassAttack::s_class = a_class<CCharClassAttack, CTypedObject>("CCharClassAttack");
+
+void CAttackPreset::declare(Declare<CAttackPreset>& d) { d.field<&CAttackPreset::m_enabled>("m_bEnabled", true); }
+
+void CAttackPreset_Default::declare(Declare<CAttackPreset_Default>& d) {
+    using C = CAttackPreset_Default;
+    d.field<&C::m_looks_to_target>("m_bCheckViewDirection", true);
+    d.field<&C::m_looks_away>("m_bCheckNotViewDirection", false);
+    d.field<&C::m_least_pause>("m_fMinNextAttackTime", 0.0f);
+    d.field<&C::m_most_pause>("m_fMaxNextAttackTime", 0.0f);
+    d.field<&C::m_again_after>("m_fRepeatAttackTime", 0.0f);
+    d.field<&C::m_near>("m_fShortDistanceProb", 0.0f);
+    d.field<&C::m_medium>("m_fMediumDistanceProb", 0.0f);
+    d.field<&C::m_far>("m_fLongDistanceProb", 0.0f);
+    d.field<&C::m_abused_near>("m_fAbuseShortDistanceProb", 0.0f);
+    d.field<&C::m_abused_medium>("m_fAbuseMediumDistanceProb", 0.0f);
+    d.field<&C::m_abused_far>("m_fAbuseLongDistanceProb", 0.0f);
+    d.field<&C::m_abuse_time>("m_fAbuseTime", -1.0f);
+}
+
+CCharClassAttack::~CCharClassAttack() {
+    for (const CAttackPreset* const each : m_presets) delete each;
+}
+
+CAttackPreset& CCharClassAttack::add_preset(std::unique_ptr<CAttackPreset> preset) {
+    preset->m_of = this;
+    m_presets.append(preset.get());
+    return *preset.release();
+}
+
+const CAttackPreset* CCharClassAttack::preset(int32_t number) const {
+    return number >= 0 && uint32_t(number) < m_presets.size() ? m_presets.begin()[number] : nullptr;
+}
+
+bool CAttackPreset::allows(const AttackAsked& asked, const CCharClassAttack&) const { return asked.m_disabled_too || m_enabled; }
+
+namespace {
+
+// Not so soon again after the last time.
+bool is_too_soon(const AttackAsked& asked, const CAttackPreset_Default& preset) {
+    const auto* const ai = asked.m_own ? dynamic_cast<const CAIComponent*>(asked.m_own->way(Way::kAI)) : nullptr;
+    if (!(0 < preset.m_again_after) || !ai || !ai->m_forced_attack.empty() || !asked.m_done) return false;
+    for (uint32_t i = asked.m_done->size(); i--;) {
+        const AttackDone& done = asked.m_done->begin()[i];
+        if (done.m_attack->m_its == preset.m_of) return preset.m_again_after > canonical(game_entities().game_time() - done.m_at);
+    }
+    return false;
+}
+
+// What is asked last counts, if both are.
+bool player_is_right(uint32_t wanted, const CEntity* target) {
+    const auto* const moves = target ? dynamic_cast<const CPlayerMovement*>(target->way(Way::kPlayerMovement)) : nullptr;
+    if (!moves) return true;
+    bool right = true;
+    if (wanted & CAttackPreset_Default::kOnFloor) {
+        const Vector3& normal = moves->kept_touch.m_contact.m_normal;
+        right = !moves->in_air && (!moves->kept_touch.m_collider.get() || crt::gt_or_nan(normal.x * 0.0f + normal.y + normal.z * 0.0f, 0));
+    }
+    return wanted & CAttackPreset_Default::kInAir ? moves->in_air : right;
+}
+
+bool distance_is_right(const CCharClassAttack& its, const CEntity& own, const CEntity& target) {
+    float least = its.least_distance(own), most = its.most_distance(own);
+    least = least >= 0 ? canonical(least + target.mC0) : -1.0f;
+    most = most >= 0 ? canonical(most + target.mC0) : -1.0f;
+    const Vector3 there = target.place.place(), here = own.place.place();
+    const float x = there.x - here.x, y = there.y - here.y, z = there.z - here.z;
+    const float away = canonical(std::sqrt(x * x + y * y + z * z));
+    return !(least > 0 && away < least) && !(most > 0 && away > most);
+}
+
+}  // namespace
+
+bool CAttackPreset_Default::allows(const AttackAsked& asked, const CCharClassAttack& its) const {
+    if (!CAttackPreset::allows(asked, its) || is_too_soon(asked, *this)) return false;
+    const CEntity* const target = asked.m_own ? target_of(*asked.m_own) : nullptr;
+    if (m_player_is && !player_is_right(m_player_is, target)) return false;
+    return !m_minds_distance || !target || distance_is_right(its, *asked.m_own, *target);
+}
+
+float CAttackPreset_Default::pause() const {
+    const float share = canonical(float(crt::random() & 0x7FFF) * 0x1.0002p-15f);
+    return canonical(m_least_pause + canonical(canonical(m_most_pause - m_least_pause) * share));
+}
+
+}  // namespace msr::game

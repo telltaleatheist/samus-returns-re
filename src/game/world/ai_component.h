@@ -9,6 +9,7 @@
 #include "game/math/matrix.h"
 #include "game/world/actor_class.h"
 #include "game/world/ai_states.h"
+#include "game/world/attack.h"
 #include "game/world/component.h"
 
 namespace msr::game {
@@ -19,7 +20,7 @@ struct Touch;
 // What becomes of a creature that touches the lightning armor.
 enum class ElectrifiedReaction : int32_t { kNone, kPush, kImpact, kLoop, kNoAction, kNoneFromHer };
 
-// Left out: its attacks and their presets (+0x34). vtable 0x006D5C08
+// Left out: the attacks' presets by name (+0x34). vtable 0x006D5C08
 class CCharClassAIComponent : public CCharClassComponent {
  public:
     static CClass s_class;   // @ 0x00783484
@@ -37,6 +38,7 @@ class CCharClassAIComponent : public CCharClassComponent {
     bool m_same_from_both_sides = false;             // +0x8C, what it plays goes by left and right, whichever way it looks
     StringId m_life{""};                             // +0x90, a tunable number's name
     StringId m_defeated_class{""};                   // +0x94
+    bool m_only_sideways = false;                    // +0x99, how far off its target is counts by left and right alone
     float m_least_chase = 150.0f;                    // +0x9C
     float m_most_chase = 442.0f;                     // +0xA0
     bool m_electric_area = false;                    // +0xA4
@@ -125,6 +127,9 @@ class CAIComponent : public CComponent {
     void met(const Touch& touch) const;                              // its movement did. vtable +0xC0. @ 0x00258400
     void met_wall(const Touch& touch) const;                         // what stops it from the side. vtable +0xBC. @ 0x00259568
 
+    CAttack* attack_named(const String& name) const;                 // of its own, or null. @ 0x005A3F74
+    void remember(const CAttack& attack);                            // it is over; the last ten are kept. @ 0x0025794C
+
     // Its movement turns it round. vtable +0x158. @ 0x0025B61C
     void turned_round() { ++m810; }
 
@@ -177,7 +182,10 @@ class CAIComponent : public CComponent {
     float m1B8 = -1.0f;                              // +0x1B8
     AIStateMachine* m_states = nullptr;              // +0x1BC, its own
     int32_t m_preset = 0;                            // +0x1C0, of the attack it is at
+    CAttack* m_chosen = nullptr;                     // +0x1C4, the attack that is to come next; nothing ported chooses one
+    // +0x1C8 not kept, 12 bytes: what goes with that choice (0x00256930)
     float m1D4 = 0;                                  // +0x1D4, seconds left
+    List<AttackDone> m_done;                         // +0x1DC, its last ten attacks, there the last first, here the last at the end
     bool m_may_sleep = false;                        // +0x21C, until its first step
     bool m_ignored = false;                          // +0x21D, it does nothing
     bool m_ignored_for_time = false;                 // +0x21E
@@ -203,6 +211,7 @@ class CAIComponent : public CComponent {
     bool m_uses_polygons = false;                    // +0x7FC
     int32_t m810 = 0;                                // +0x810, how often it turned round
     const CCharClassAIComponent* m_own = nullptr;    // +0x814
+    List<CAttack*> m_attacks;                        // +0x818, a list with a fixed room in the original; each is its class's own
     StringId m_forced_attack{""};                    // +0x8B8
     int32_t m_forced_preset = 0;                     // +0x8BC
     bool m8C0 = false;                               // +0x8C0, only within a step

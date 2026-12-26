@@ -56,8 +56,8 @@ class CCanAttackCondition : public CBaseCondition {
     static CClass s_class;   // @ 0x0077EDA0
     static void declare(Declare<CCanAttackCondition>& d);            // @ 0x002834E4
     const CClass* get_class() const override { return &s_class; }
-    // Left out: all of it (0x00283610). It has no attack, as they aren't ported.
-    bool holds() const override { return false; }
+    // Left out: that without that attack another may be taken (m_takes_other, with 0x00256CC4). @ 0x00283610
+    bool holds() const override;
 
     String m_attack{""};                             // +0x1C
     bool m_minds_turn = true;                        // +0x30
@@ -71,7 +71,7 @@ class CBaseAction : public CBehavior {
     static CClass s_class;   // @ 0x0077EA88
     static void declare(Declare<CBaseAction>& d);                    // @ 0x00279B24
     const CClass* get_class() const override { return &s_class; }
-    // The ported ones stop at once. @ 0x00279D84, 0x0027A0EC, 0x00281074
+    // Most stop at once. @ 0x00279D84, 0x0027A0EC, 0x00281074
     BehaviorStatus abort() override { return BehaviorStatus::kAborted; }
 };
 
@@ -142,12 +142,18 @@ class CAttackAction : public CBaseAction {
     static CClass s_class;   // @ 0x0077CA98
     static void declare(Declare<CAttackAction>& d);                  // @ 0x0027A95C
     const CClass* get_class() const override { return &s_class; }
-    // Left out: the attack (0x0027AA68, 0x0027A8E8). As in the original without one it fails. @ 0x0027A83C
-    BehaviorStatus run(float) override { return BehaviorStatus::kFailed; }
+    void begin() override;                                           // @ 0x0027AA68
+    // It runs while the attack does, and fails when that couldn't begin. Left out: that it then lets others have its turn (0x002744D4). @ 0x0027A83C
+    BehaviorStatus run(float) override;
+    BehaviorStatus abort() override;                                 // @ 0x0027A8E8
 
     String m_attack{""};                             // +0x18
     StringId m_attack_name{""};                      // +0x2C, a value's that is used instead
     bool m_ends_it_first = true;                     // +0x30, when it is aborted
+    bool m_begun = false;                            // +0x31
+
+ private:
+    bool attacks() const;
 };
 
 // The binary has no vtable of its own for it.

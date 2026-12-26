@@ -8,7 +8,9 @@ A creature hurts Samus by touching her. Two parts are needed for that. Hers find
 | `CAttackComponent` | `CComponent` | `attack_component.h` (0x79A9BC, vtable 0x6CEF98, 0xA0 bytes) |
 | `CAIAttackComponent` | `CAttackComponent` | `ai_attack_component.h` (0x79A930, vtable 0x6D110C, 0x1EC bytes; the entity keeps it at +0x190 as well): creatures with an AI, which choose among attacks |
 | `CDamageComponent` | `CComponent` | `damage_component.h` (0x78EA70, vtable 0x6CF2BC, 0x50 bytes): of one who can be hurt by a touch |
-| `CAttack` | `CTypedObject` | `attack.h` (0x77B898, vtable 0x6E0704, 0x10 bytes): one of those attacks. The base does nothing |
+| `CAttack` | `CTypedObject` | `attack.h` (0x77B898, vtable 0x6E0704, 0x10 bytes): one of those attacks. The base says when it may begin, and does nothing in it |
+| `CCharClassAttack` | `CTypedObject` | `attack_settings.h` (0x77BAC8, vtable 0x6CF294, 0x84 bytes): the settings of one attack |
+| `CAttackPreset_Default` | `CAttackPreset`, `CTypedObject` | `attack_settings.h` (0x77C4A0, vtable 0x6D59E0, 0xA0 bytes): one of the presets in them |
 | `CTsumuriAttackComponent`, `CSwarmAttackComponent`, and eight of bosses and others | `CAttackComponent` or the one above | not ported |
 
 Their settings are a `CCharClassAttackComponent` (0x78E48C, vtable 0x6DA070, 0xB8 bytes), apart from the first two of the last row, which have more. A creature whose attack part isn't ported has its settings, but hurts nobody.
@@ -62,6 +64,26 @@ Its part (`CAIAttackComponent`) is at one of its AI's attacks (+0xD0), each a `C
 In 0x325DD8 the same tag was meant to hurt someone who is bumped into (+0x188), once each: who was hurt is kept in a list. But the test is the wrong way round. It goes on only for one who is in the list already, and nothing else
 puts anyone there. Nothing found sets +0x188 either, nor +0x18B, for an AI that was stopped. Both are left out.
 
+## Whether an attack may begin (0x5E19D4)
+
+An AI has a list of attacks (+0x818), and each attack its settings, with a list of presets. Settings and presets are written in code, one function per creature, not in a file. A script chooses which preset counts, by its number (the
+AI's +0x1C0). The attack is asked with how far off the target is, from middle to middle. It may begin only if all of this holds:
+
+- **The AI:** it is not told to do without attacks, not after its target (+0x8C8), and its action has no tag "Ignore Attack". If a script names one attack (`m_sForcedAttack`), only that one may, with the preset that goes with it.
+- **Time:** the pause after the last attack is over (+0x50), the creature was on the screen for a while (+0x29, 0.4 seconds), and it lived for some seconds before its first attack (+0x48). Three more times (+0x54, +0x5C, +0x60) count
+  from something that nothing ported tells yet. A target near enough (+0x58) makes up for the first two.
+- **The creature:** in the air or not (+0x28), and able to reach its target, if that is asked (+0x51).
+- **The distance** is between +0x78 and +0x7C, each made longer by the target's own size (its +0xC0), and the target is no more than +0x74 above. An attack that the AI chose already, and whose creature was stopped on its
+  way, may begin from farther off as well.
+- **The target** (+0x4C): in the air or on the ground, not hanging, not crouched, not a ball.
+- **The preset** (0x5B9784): it is enabled; the same attack wasn't made in the last `m_fRepeatAttackTime` seconds; the player is on the floor or in the air (+0x44); and with +0x4C the distance counts once more, now with the depth
+  as well, and with no exception.
+
+After an attack its AI pauses for a time between `m_fMinNextAttackTime` and `m_fMaxNextAttackTime` by chance (0x5BA3EC). It remembers its last ten attacks and when they ended (0x25794C).
+
+In a behavior tree `CCanAttackCondition` (0x283610) asks for one attack by its name, or for the one that the AI chose. It says no as well while the creature turns (the tag "Turn"). `CAttackAction` (0x27AA68) begins it, and runs until the
+attack is over. When it is aborted, `m_bWaitOnAbort` has it wait for that too.
+
 ## Not ported yet
 
 - **Samus's melee attack:** while her gun part is at one (+0x148), no collider on an enemy's hittable layers hurts her (in 0x2EDFC8).
@@ -70,5 +92,10 @@ puts anyone there. Nothing found sets +0x188 either, nor +0x18B, for an AI that 
 - At an attack's end: that it no longer waits for its turn (0x15D4F0) and that its AI lets go of the attack (0x256B58).
 - That one that an interpolation part shows elsewhere is taken to be there (0x5E2FA0).
 - Of `CAIAttackComponent`: what a counter does to the creature (0x325634), for which scripts give two actions and a time ("SetAttackFailParams"), and that attacks hear how a step of the movement ended (0x3253D0, 0x325560).
-- That creatures take turns to attack (0x255EA8), and that an AI remembers its last ten attacks (0x25794C).
-- Of `CAttack`: its settings (`CCharClassAttack`, 0x77BAC8), so its action and its pause (0x5E26D4, 0x5E28E8), and the choice among attacks (0x5E19D4, 0x258794, 0x256930). Until an attack is chosen none begins.
+- That creatures take turns to attack (0x255EA8; in 0x5E19D4 the settings' +0xD9 with the object at `*0x76F228`, its +0x84 and +0x94; in 0x27A83C with 0x2744D4).
+- The choice among several attacks (0x258794, 0x257BE4, 0x256CC4, 0x256930), with how likely a preset makes one (0x5BA428), and so `CCanAttackCondition`'s `m_bUseSuitableAttack`. The gullugg's tree names its attack.
+- In 0x5E19D4: a target that is held (+0x80, 0x5A991C), a boss's attacks (+0x68), how far along the creature's path the target is (0x5A0714, 0x5A04F4), a free line to the target (+0x30, 0x5A39D4), Samus as a ball
+  (+0x4C, bit 0x10), and that "Ignore Attack" may end with the action (in 0x5E2D70).
+- In 0x5B9784: whether the creature looks to its target or away (`m_bCheckViewDirection`, `m_bCheckNotViewDirection`), places that the target must be past (+0x5C, +0x74, +0x8C, 0x5A0384), room behind (+0x48, 0x5DE3A4) and a
+  boss's phase (+0x50, +0x54).
+- Every creature's own attacks. As none is there, the lists are empty and no attack begins.

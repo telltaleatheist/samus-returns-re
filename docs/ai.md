@@ -1,7 +1,7 @@
 # What creatures do: the AI part
 
 A creature's AI is a part of it, a `CAIComponent` (`ai_component.h`, vtable 0x6CC11C). It knows how things are around the creature, and has a state that says what it does. Most creatures' state goes
-through a behavior tree. Ported are the part's life, its step, the states, what scripts give it, and the tree with the nodes that the gullugg's has. The choice of an attack isn't, so a creature
+through a behavior tree. Ported are the part's life, its step, the states, what scripts give it, and the tree with the nodes that the gullugg's has. Whether an attack may begin is too, but no creature has one, so it
 goes through its tree and is told to stand, where to look and to follow a path, but not to attack. How it moves when it is told: [enemy-movement.md](enemy-movement.md). How it hurts who touches it: [attacks.md](attacks.md).
 Of the 3DS's classes with an AI of their own, ours has the gullugg's (`CGulluggAIComponent`), a flying creature.
 
@@ -45,7 +45,7 @@ its parent, which goes to the front of the queue, and so does each child that be
 | `CSetCrazyEndAnimAction` | once its action has the tag "Allow Crazy End", starts the one that ends being crazy |
 | `CIdleAction` | goes on until it is aborted; in each step it orders the creature to stand where it is, and to look at its target, or with `m_bUpdateViewDirection` off to where it was last told to look |
 
-`CCanAttackCondition` and `CAttackAction` have their fields only: the first says no, the second fails. `CFollowPathAction`: "Along a path" below.
+`CCanAttackCondition` and `CAttackAction`: [attacks.md](attacks.md). `CFollowPathAction`: "Along a path" below.
 
 ## Where it goes
 
@@ -112,8 +112,7 @@ Its settings name the creature's life ([life.md](life.md)). One whose AI says so
 
 ## Not ported yet
 
-- **Of the tree:** that a creature may wait for its attack (0x371BEC, and in 0x371E48) and what nodes hear of events (0x371DB8). `CCanAttackCondition` (0x283610), `CAttackAction` (0x27AA68, 0x27A83C,
-  0x27A8E8), `CTargetDistanceCondition` (0x2919D8). An action that waits for its own end, or begins where the last one was (in 0x280D88). A
+- **Of the tree:** that a creature may wait for its attack (0x371BEC, and in 0x371E48) and what nodes hear of events (0x371DB8). `CTargetDistanceCondition` (0x2919D8). An action that waits for its own end, or begins where the last one was (in 0x280D88). A
   vector among a file's values. A node that a script adds (0x27AC1C). The classes of nodes that only other creatures' trees have.
 - **Attacks:** 0x5BABF4, 0x256930, the settings' +0x30, the gullugg's 0x412364 and 0x4125C0; which comes next (0x258794); and the object at `*0x76F228` where those wait who want to attack (0x15D4F0, 0x15CF18,
   0x180B24, 0x274AB8).

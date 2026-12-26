@@ -33,6 +33,7 @@
 #include "game/world/aim_component.h"
 #include "game/world/ai_attack_component.h"
 #include "game/world/attack_component.h"
+#include "game/world/attack_settings.h"
 #include "game/world/damage_component.h"
 #include "game/world/animation_component.h"
 #include "game/world/callbacks_component.h"
@@ -93,6 +94,9 @@ std::span<CClass* const> all_classes() {
         &game::CTunableAim::s_class,
         &game::CCharClassAimComponent::s_class,
         &game::CAttack::s_class,
+        &game::CCharClassAttack::s_class,
+        &game::CAttackPreset::s_class,
+        &game::CAttackPreset_Default::s_class,
         &game::CBehaviorTreeAIComponent::s_class,
         &game::CSetCrazyEndAnimAction::s_class,
         &game::CSetEndAnimAction::s_class,

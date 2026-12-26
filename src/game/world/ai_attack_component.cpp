@@ -49,10 +49,12 @@ bool CAIAttackComponent::may_begin(CAttack& attack, uint32_t flags) const {
     return !is_held() && may_start(attack.action(*entity), flags);
 }
 
-// Left out: that its AI remembers the last ten (0x0025794C), which its choice looks at.
 void CAIAttackComponent::end_attack() {
     CAIComponent* const ai = ai_of(*entity);
-    if (ai && m_attack) ai->m1A4 = m_attack->pause_after(*entity, ai->m_preset);
+    if (ai && m_attack) {
+        ai->remember(*m_attack);
+        ai->m1A4 = m_attack->pause_after(*entity, ai->m_preset);
+    }
     CAttackComponent::end_attack();
     if (!m_keeps && ai) ai->attack_ended();
 }
