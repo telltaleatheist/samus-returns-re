@@ -62,6 +62,8 @@ class EffectObject : public PassObject {
     virtual void restart() {}                          // @ 0x0057D560
     virtual void end_after_last() {}
     virtual bool is_alive() const { return true; }     // @ 0x005E0464
+    // One of the three colors of all its materials, each number from 0 to 1. Of a held one +0x74
+    virtual void set_mix_color(uint32_t, const float (&)[4]) {}
 
     float m_least_speed = -1.0f;                       // +0xB8, above 0: it goes by this instead of the scene's speed, from a half to 1
     // +0xD4 not kept, 1 byte: what is_alive() said last
@@ -105,6 +107,7 @@ class EffectInPass : public EffectObject {
     void restart() override;                           // 0x00581560
     void end_after_last() override { if (m_on) m_off_at_end = true; }   // @ 0x001B7394
     bool is_alive() const override;                    // +0x50 @ 0x005E06AC
+    void set_mix_color(uint32_t which, const float (&color)[4]) override;   // @ 0x0057D8D0
 
     EffectItem* m_item;                                // +0xD8
     float m_left = FLT_MAX;                            // +0xDC, seconds

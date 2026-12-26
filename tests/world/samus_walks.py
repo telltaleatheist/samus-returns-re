@@ -9,7 +9,7 @@ She jumps with the button too, in "jumps" and "jumps_real": 0x2CB7B0, 0x2CC388, 
 In "aims" and "aims_real" she has the original's aim, from its constructor (0x2A22B4), and a gun, whose fields are drawn: 0x2A2128, 0x2A21B4 with 0x29ED48,
 which state she aims in (0x2A2010, 0x6A6388, 0x29F228), 0x2A127C, 0x5A7724, 0x3BA7A8 and 0x2A1138. What the aim holds and the animation that each half of her takes
 for it are compared too. Not covered, as this file answers in place of the original:
-- 0x29F608, the laser: nothing;
+- what the laser (0x29F608) shows, as there is no part for effects: how long it waits is compared, and aim_laser.py has the rest;
 - 0x1D42CC, her model brought up to date at once: nothing;
 - 0x2184F0, where an action's animation is kept: an object for each entry;
 - the sounds of a jump and a landing (0x593378), and the chance that chooses one (0x103580): nothing;
@@ -1208,13 +1208,22 @@ def own_animation():
     return own[key]
 
 
+def gun_that_fires():
+    """0x2A8AFC, as the laser (0x29F608) asks it whether to stay away: no. Nobody else gets one."""
+    if guest.uc.reg_read(guest.arm.UC_ARM_REG_LR) != 0x29F664:
+        return 0
+    beam = movements.current.room("gun that fires", 0x40)
+    guest.put(beam, 0x6CCD80)
+    return beam
+
+
 def with_her_aim():
     files.CALLED[0x2184F0] = own_animation
-    guest.CALLED[0x29F608] = lambda: 0                              # the laser
+    guest.CALLED[0x2A8AFC] = gun_that_fires
     guest.CALLED[0x2A127C] = lambda: files.call(0x2A127C, guest.arg(0))
     for each in (0x351C10, 0x3512D0):                               # her actions' time, and whether one may play
         guest.CALLED[each] = run_there(each)
-    for each in (0x29F608, 0x2A127C, 0x351C10, 0x3512D0):
+    for each in (0x2A127C, 0x351C10, 0x3512D0):
         guest.uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=each, end=each)
     files.uc.hook_del(NO_AIM)
     files.CALLED[0x1D42CC] = lambda: 0                              # her model, brought up to date at once

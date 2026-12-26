@@ -6,7 +6,7 @@ She stands or plays an action of the free aim, with a drawn model and its "DC_Sh
 capsules, on the layers that count, on the one that isn't aimed at and on others, of creatures and of things, two of one creature now and then, in the level's space. After each
 question everything that the aim keeps of it is compared.
 
-Stood in for in the original: whether a creature is on the screen (0x1BE718), which is drawn, and what a class is (0x1EB828). Not covered: the laser's question (0x29F608).
+Stood in for in the original: whether a creature is on the screen (0x1BE718), which is drawn, and what a class is (0x1EB828). The laser's own question (0x29F608) is aim_laser.py's.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import math
 import os
@@ -31,6 +31,24 @@ class Original(movements.Original):
         if what != "&":
             return super().do(what, a, b, more)
         aim = self.real_aim
+        put, creatures = self.given(a, b, more)
+        now, self.lines_asked = word(aim + 0x38), 0
+        if b & 4:
+            guest.put(aim + 0x38, aim + 0x90)                          # the free aim's state
+            guest.call(0x2A1858, aim, 0)
+        else:
+            movements.with_float(-1)
+            guest.call(0x5A7CE8, aim, aim + 0x1B4, 0x17 if b & 1 else 6)
+        guest.put(aim + 0x38, now)
+        whom = word(aim + 0x1F4) and word(word(aim + 0x1F4) + 8)
+        said = "near" + movements.bits(*guest.words(aim + 0x1B4, 3), *guest.words(aim + 0x1CC, 6), creatures.index(whom) + 1 if whom else 0, *guest.words(aim + 0x1F8, 3),
+                                       *guest.words(aim + 0x21C, 6), word(aim + 0x100))
+        self.gone(put)
+        return [*self.lines(), said]
+
+    def given(self, count, bits, more):
+        """What the aim has before it is asked, and who is about."""
+        aim = self.real_aim
         its = word(aim + 0xFC)
         aims, rest = more[:64], more[64:]
         numbers = struct.unpack("<16I", aims)
@@ -40,9 +58,13 @@ class Original(movements.Original):
         guest.put(aim + 0x15C, *numbers[6:10])
         guest.put(aim + 0x1B4, *numbers[10:13])
         guest.put(aim + 0x1F4, 0)                                      # the creatures of the last question are gone
-        guest.uc.mem_write(aim + 0x1A8, bytes([b >> 1 & 1]))
+        guest.uc.mem_write(aim + 0x1A8, bytes([bits >> 1 & 1]))
+        return self.stand(count, rest)
+
+    def stand(self, count, rest):
+        """The colliders and whose they are, in the level's space."""
         self.seen, self.parts, put, creatures = set(), set(), [], []
-        for i in range(a):
+        for i in range(count):
             kind, layers, bits, *of_it = struct.unpack("<10I", rest[40 * i:40 * i + 40])
             if not bits & 16 or not creatures:
                 creatures.append(self.room(f"creature {i}", 0x1C8))
@@ -66,21 +88,12 @@ class Original(movements.Original):
             guest.call(0x1B44D4, self.space(0), collider)
             put.append(collider)
         guest.call(0x1D2248, self.space(0))
-        now, self.lines_asked = word(aim + 0x38), 0
-        if b & 4:
-            guest.put(aim + 0x38, aim + 0x90)                          # the free aim's state
-            guest.call(0x2A1858, aim, 0)
-        else:
-            movements.with_float(-1)
-            guest.call(0x5A7CE8, aim, aim + 0x1B4, 0x17 if b & 1 else 6)
-        guest.put(aim + 0x38, now)
-        whom = word(aim + 0x1F4) and word(word(aim + 0x1F4) + 8)
-        said = "near" + movements.bits(*guest.words(aim + 0x1B4, 3), *guest.words(aim + 0x1CC, 6), creatures.index(whom) + 1 if whom else 0, *guest.words(aim + 0x1F8, 3),
-                                       *guest.words(aim + 0x21C, 6), word(aim + 0x100))
+        return put, creatures
+
+    def gone(self, put):
         for collider in put:
             guest.call(0x1D1EC0, self.space(0), collider)
         guest.call(0x1D2248, self.space(0))
-        return [*self.lines(), said]
 
 
 movements.LEVEL_BITS = [0x3F800000, 0, 0, 0, 0, 0x3F800000, 0, 0, 0, 0, 0x3F800000, 0]
@@ -89,6 +102,21 @@ movements.Original = Original
 
 def is_a():
     return int(guest.arg(1) == walks.COLLIDING and guest.arg(0) in movements.current.parts) or walks.is_a()
+
+
+def about_the_way(rng, count, came, angle, cone, width):
+    creatures = b""
+    for _ in range(count):
+        kind, big = rng.randrange(3), rng.choice((5, 20, 45))
+        far, beside = rng.choice((60, 150, 210, 300, 500, 900, 1490, 1600, 2400)) * rng.uniform(0.8, 1.1), rng.choice((0, 0, 20, 32, 45, 60, 90, 200)) * rng.choice((1, -1)) + rng.uniform(-3, 3)
+        if count < 3 and rng.random() < 0.4:                               # its edge alone comes into the cone
+            beside = math.copysign(min(1, far / cone) * width + big * rng.uniform(0.2, 1.1), beside)
+        x, y = came[0] + math.cos(angle) * far - math.sin(angle) * beside, came[1] + math.sin(angle) * far + math.cos(angle) * beside
+        size = ((-big, -big / 2, big, big), (0, 0, big, 0), (0, big, big, big / 2))[kind]
+        layers = rng.choice((ENEMY, ENEMY, ENEMY, ENEMY, ENEMY, ENEMY | 0x40, NO_AUTO_AIM, ENEMY | NO_AUTO_AIM, 0x40, 1))
+        bits = sum(bit for bit, chance in ((1, 0.93), (2, 0.9), (4, 0.85), (8, 0.5), (16, 0.15), (32, 0.95)) if rng.random() < chance)
+        creatures += struct.pack("<3I", kind, layers, bits) + floats(x, y, rng.choice((0, 0, 7)), *size)
+    return creatures
 
 
 def ask(rng, both):
@@ -111,17 +139,8 @@ def ask(rng, both):
         came = [real(aim + 0x1F8 + 4 * i) for i in range(3)]              # her muzzle, as it was last
     if not how & 1 and rng.random() < 0.04:
         pointed = (math.nan, 0.5)
-    creatures, count = b"", rng.choice((0, 1, 1, 2, 2, 3, 5, 9)) if how & 1 else 0
-    for _ in range(count):
-        kind, big = rng.randrange(3), rng.choice((5, 20, 45))
-        far, beside = rng.choice((60, 150, 210, 300, 500, 900, 1490, 1600, 2400)) * rng.uniform(0.8, 1.1), rng.choice((0, 0, 20, 32, 45, 60, 90, 200)) * rng.choice((1, -1)) + rng.uniform(-3, 3)
-        if count < 3 and rng.random() < 0.4:                               # its edge alone comes into the cone
-            beside = math.copysign(min(1, far / cone) * width + big * rng.uniform(0.2, 1.1), beside)
-        x, y = came[0] + math.cos(angle) * far - math.sin(angle) * beside, came[1] + math.sin(angle) * far + math.cos(angle) * beside
-        size = ((-big, -big / 2, big, big), (0, 0, big, 0), (0, big, big, big / 2))[kind]
-        layers = rng.choice((ENEMY, ENEMY, ENEMY, ENEMY, ENEMY, ENEMY | 0x40, NO_AUTO_AIM, ENEMY | NO_AUTO_AIM, 0x40, 1))
-        bits = sum(bit for bit, chance in ((1, 0.93), (2, 0.9), (4, 0.85), (8, 0.5), (16, 0.15), (32, 0.95)) if rng.random() < chance)
-        creatures += struct.pack("<3I", kind, layers, bits) + floats(x, y, rng.choice((0, 0, 7)), *size)
+    count = rng.choice((0, 1, 1, 2, 2, 3, 5, 9)) if how & 1 else 0
+    creatures = about_the_way(rng, count, came, angle, cone, width)
     if rng.random() < 0.3:
         both.do("f", more=floats(0, rng.choice((1, -1)) * math.pi / 2, 0))
     other = [each * rng.choice((1, 1, 0.9)) for each in pointed]

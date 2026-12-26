@@ -1,4 +1,5 @@
 // The game itself, without a window, in the first level: with L held Samus aims a little above a hornoad and fires, and turns to it and hits it; then too far above it, and doesn't.
+// Her laser is seen meanwhile: it goes to that hornoad, is away after the shot and comes back; straight ahead it ends at a wall; and it is gone as L is let go.
 // With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <algorithm>
 #include <cmath>
@@ -22,6 +23,7 @@
 #include "game/graphics/drawer.h"
 #include "game/graphics/flat_pass.h"
 #include "game/graphics/frame_drawing.h"
+#include "game/graphics/held_effect.h"
 #include "game/graphics/held_model.h"
 #include "game/reflection/class.h"
 #include "game/script/script_host.h"
@@ -32,6 +34,7 @@
 #include "game/world/animation_component.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity_lists.h"
+#include "game/world/fx_component.h"
 #include "game/world/input_component.h"
 #include "game/world/life_component.h"
 #include "game/world/scenario.h"
@@ -139,6 +142,13 @@ float angle_above(const CEntity& it, const Vector3& from, float above) {
     return angle;
 }
 
+// Her laser, or null while none is seen. Its length is its size along itself.
+const EffectObject* laser_of(const CEntity& samus) {
+    HeldEffect* const its = dynamic_cast<CFXComponent*>(samus.way(Way::kFX))->effect(StringId("lasertarget"));
+    return its && its->m_object.m_on ? &its->m_object : nullptr;
+}
+float length_of(const EffectObject* laser) { return laser ? const_cast<EffectObject*>(laser)->m_place.scale().x : 0; }
+
 void next(uint32_t frame) { ++turn, began = frame + 1; }
 
 // She stands off from it with L held, aims past it, and fires as soon as her gun points there and it only walks or stands.
@@ -173,6 +183,12 @@ void aims_beside(uint32_t frame, CEntity& samus) {
     if (!fired) return;
     press(samus, kInputY, step - fired);
     if (step < fired + 6) std::printf("  %u: \"%s\" %.0f from her, asks for %.3f, aims at %.3f, off %.3f, at %s\n", step - fired, actions_of(*it).c_str(), double(across), double(angle), double(aim.m_free_angle), double(aim.m_near.off), aim.m_near.who.get() ? "one" : "none");
+    if (step == fired) {
+        std::printf("  her laser is %.0f long, and %s\n", double(length_of(laser_of(samus))), aim.m_laser_finds ? "goes to one" : "goes to none");
+        check(laser_of(samus) && aim.m_laser_finds == now.turns, now.turns ? "her laser says that the shot will turn to it" : "her laser says that it won't");
+    }
+    if (step == fired + 3) check(!laser_of(samus), "it goes with the shot");
+    if (step == fired + 25) check(laser_of(samus), "and is back later"), save(std::string(now.name) + "_after");
     turned |= aim.m_near.who.get() == it && aim.m_near.off < -0.02f;
     if (step == fired + 3) save(now.name);
     if (step < fired + 40) return;
@@ -182,6 +198,35 @@ void aims_beside(uint32_t frame, CEntity& samus) {
     check(turned == now.turns, now.turns ? "aimed freely a little above a hornoad she turns to it as she fires" : "aimed too far above it she doesn't turn");
     check((life_of(*it)->m_life < life) == now.turns, now.turns ? "and the shot hits it" : "and the shot misses it");
     next(frame);
+}
+
+// With L held she aims straight ahead, and lets go.
+void aims_ahead(uint32_t frame, CEntity& samus) {
+    const uint32_t step = frame - began;
+    constexpr uint32_t kHolds = 40, kFor = 30;
+    if (step == 0) return samus.put_at(ground_under(samus, {-750, 2100, 0}));
+    if (step < kHolds) return;
+    auto& listener = dynamic_cast<CInputComponent*>(samus.way(Way::kInput))->m_listener;
+    const auto& aim = *static_cast<const CAimComponent*>(samus.way(Way::kAim));
+    const EffectObject* const laser = laser_of(samus);
+    if (step < kHolds + kFor) {
+        listener.take({kInputL, step == kHolds ? InputEvent::kPressed : InputEvent::kHeld, 0.0f, 1.0f});
+        for (const uint64_t key : {kInputStickX, kInputStickXFull}) listener.take({key, InputEvent::kHeld, 0.0f, 1.0f});
+        for (const uint64_t key : {kInputStickY, kInputStickYFull}) listener.take({key, InputEvent::kHeld, 0.0f, 0.0f});
+    }
+    if (step == kHolds + kFor - 1) {
+        AutoAim from;
+        aim.place_cone(aim.m_free_angle, from);
+        std::printf("  at %.2f it is %.1f long, from %.1f %.1f\n", double(aim.m_free_angle), double(length_of(laser)), double(from.from.x), double(from.from.y));
+        check(laser && length_of(laser) > 200 && length_of(laser) < 600, "ahead of her it ends at the wall");
+        save("at_wall");
+    }
+    if (step == kHolds + kFor) check(laser, "it is there until then"), listener.take({kInputL, InputEvent::kReleased, 0.0f, 1.0f});
+    if (step == kHolds + kFor + 3) {
+        check(!laser, "her laser is gone as L is let go");
+        save("let_go");
+        next(frame);
+    }
 }
 
 void at_step(uint32_t frame) {
@@ -196,6 +241,7 @@ void at_step(uint32_t frame) {
     if (!samus) return;
     if (frame == kPut) g_renderer = &keeper;
     if (turn < std::size(kTurns)) aims_beside(frame, *samus);
+    else if (turn == std::size(kTurns)) aims_ahead(frame, *samus);
     keeper.told.clear();
 }
 
@@ -225,6 +271,6 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 5 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 5 && !wrong ? 0 : 1;
+    if (right != 14 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 14 && !wrong ? 0 : 1;
 }

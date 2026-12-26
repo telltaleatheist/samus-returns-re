@@ -113,6 +113,10 @@ float EffectObject::own_time(float seconds) const {
     return canonical(seconds * by);
 }
 
+void EffectInPass::set_mix_color(uint32_t which, const float (&color)[4]) {
+    for (uint32_t i = 0; particles() && i < particles()->m_materials.size(); ++i) particles()->set_mix_color(i, which, color);   // FIX (A): the original reads through null
+}
+
 bool EffectObject::fade(float seconds) {
     if (!(0.0f < m_fade_left)) return false;
     m_fade_left = canonical(m_fade_left - seconds);

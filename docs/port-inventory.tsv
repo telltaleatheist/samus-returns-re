@@ -3651,7 +3651,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001BE518	212	4			unknown	none	no evidence			
 001BE5EC	292				engine	weak	related code 0.62, strength 1.0: neighbors	src/game/world/actor_actions.cpp Action::call	actions, actions_real	
 001BE710	8			839	engine	high	class 00798904: accessor			001BE718
-001BE718	1256	12			unknown	none	no evidence	src/game/world/projectile_movement.cpp stands_on_screen	projectiles	
+001BE718	1256	12			unknown	none	no evidence	src/game/world/projectile_movement.cpp stands_on_screen	projectiles aim_laser	
 001BEC00	8				game-sound	weak	related code 0.73, strength 1.8: callers			001BEC08
 001BEC08	20				unknown	none	no evidence			
 001BEC1C	136				unknown	none	no evidence			
@@ -7669,8 +7669,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0029E4DC	1676	696	fields	138	samus	high	class 0077B75C: fields	src/game/tunables/weapon_tunables.cpp CTunableAim::declare	registrations	
 0029EB68	16			138	samus	high	class 0077B75C: vtable			
 0029EB78	4			138	samus	high	class 0077B75C: vtable			
-0029EB7C	4			138	samus	high	file 138: between 0029EB78 and 0029EB80			0029EB80
-0029EB80	136	4		138	samus	high	file 138: reads its variable 0070F380			
+0029EB7C	4			138	samus	high	file 138: between 0029EB78 and 0029EB80	src/game/world/aim_laser.cpp CAimComponent::hide_laser	near_aim_in_play	0029EB80
+0029EB80	136	4		138	samus	high	file 138: reads its variable 0070F380	src/game/world/aim_laser.cpp CAimComponent::hide_laser	aim_laser near_aim_in_play	
 0029EC08	32			138	samus	high	file 138: between 0029EB80 and 0029ECA8	src/game/world/aim_component.cpp CAimComponent::end_free	samus_aims_freely samus_aims_freely_in_first_level samus_locks samus_locks_in_first_level	
 0029EC28	128	4		138	samus	high	file 138: between 0029EB80 and 0029ECA8	src/game/world/aim_component.cpp CAimComponent::step_free	samus_aims_freely samus_aims_freely_in_first_level	
 0029ECA8	64		create	138	samus	high	class 0077B694: create	src/game/world/aim_component.cpp CAimComponent::CAimComponent	registrations	
@@ -7682,7 +7682,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0029F138	240	36		138	samus	high	file 138: between 0029ECA8 and 0029F244			
 0029F228	28			138	samus	high	file 138: between 0029ECA8 and 0029F244	src/game/world/aim_component.cpp CAimComponent::step_state	samus_aims samus_aims_freely samus_aims_freely_in_first_level	
 0029F244	964	68		138	samus	high	file 138: reads its variable 0070F3AC	src/game/world/aim_component.cpp CAimComponent::end_free	samus_aims_freely samus_aims_freely_in_first_level samus_locks samus_locks_in_first_level	
-0029F608	3664	176		138	samus	high	file 138: reads its variable 0077B6B4			
+0029F608	3664	176		138	samus	high	file 138: reads its variable 0077B6B4	src/game/world/aim_laser.cpp CAimComponent::step_laser	aim_laser near_aim_in_play	
 002A0458	4			138	samus	high	file 138: between 0029F608 and 002A0678	src/game/world/aim_component.cpp CAimComponent::begin_free	samus_aims_freely samus_aims_freely_in_first_level	002A045C
 002A045C	540	56		138	samus	high	file 138: between 0029F608 and 002A0678	src/game/world/aim_component.cpp CAimComponent::begin_free	samus_aims_freely samus_aims_freely_in_first_level	
 002A0678	436	4		138	samus	high	class 0077B694: vtable	src/game/world/aim_component.cpp CAimComponent::prepare	samus_in_play	
@@ -8237,7 +8237,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002CA39C	96	4		739	samus	high	file 739: reads its variable 0074ED88	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002CA3FC	652	48		739	samus	high	file 739: between 002CA39C and 002CA734	src/game/world/samus_movement.cpp CSamusMovement::fall_end	samus_walks samus_walks_in_first_level	
 002CA688	172	8		739	samus	high	file 739: between 002CA39C and 002CA734	src/game/world/movement.cpp	movements movements_real	
-002CA734	220	4		739	samus	high	file 739: reads its variable 0074ED8C	src/game/world/samus_movement.cpp CSamusMovement::crouch_or_ball	samus_crouches samus_crouches_in_first_level	
+002CA734	220	4		739	samus	high	file 739: reads its variable 0074ED8C	src/game/world/samus_movement.cpp CSamusMovement::begin_ball	samus_crouches samus_crouches_in_first_level	
 002CA810	276	12		739	samus	high	file 739: between 002CA734 and 002CA9B4	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002CA924	144			739	samus	high	file 739: between 002CA734 and 002CA9B4	src/game/world/samus_movement.cpp CSamusMovement::done	samus_on_blocks	
 002CA9B4	860	44		739	samus	high	file 739: reads its variable 0074ED9C	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
@@ -17553,7 +17553,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0057D8B8	8				unknown	none	no evidence			
 0057D8C0	8				unknown	none	no evidence			
 0057D8C8	8				unknown	none	no evidence			
-0057D8D0	136				unknown	none	no evidence			
+0057D8D0	136				unknown	none	no evidence	src/game/graphics/effect_in_pass.cpp EffectInPass::set_mix_color	near_aim_in_play	
 0057D958	64				unknown	none	no evidence			
 0057D998	24				bosses	weak	related code 0.60, strength 1.8: callers			
 0057D9B0	24				unknown	none	no evidence			
@@ -17806,7 +17806,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00585974	496	12			unknown	none	no evidence	src/game/graphics/light_in_pass.cpp	light_pulses_00585974	
 00585B64	28				unknown	none	no evidence	src/game/graphics/light_in_pass.h		
 00585B80	988	8			unknown	none	no evidence			
-00585F5C	236				unknown	none	no evidence			
+00585F5C	236				unknown	none	no evidence	src/game/graphics/model_effect_in_pass.cpp ModelEffectInPass::set_mix_color	near_aim_in_play	
 00586048	92				unknown	none	no evidence	src/game/graphics/model_in_pass.cpp set_mix_color	callbacks callbacks_real	
 005860A4	172				unknown	none	no evidence	src/game/graphics/model_in_pass.cpp set_mix_color	callbacks callbacks_real	
 00586150	88	4			graphics-engine	weak	related code 1.00, strength 1.8: callers	src/game/graphics/model_in_pass.cpp	scene_models scene_models_real samus_model	
@@ -18540,12 +18540,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A63E8	12	4	returns constant	138	samus	high	class 0077B75C: vtable			
 005A63F4	460	24		138	samus	high	file 138: between 005A63E8 and 005A72A8	src/game/world/aim_component.cpp CAimComponent::direct_shot	samus_shoots samus_shoots_in_first_level	
 005A65C0	776	24		138	samus	high	file 138: between 005A63E8 and 005A72A8	src/game/world/auto_aim.cpp CAimComponent::place_cone	near_aims near_aim_in_play	
-005A68C8	2528	40		138	samus	high	file 138: between 005A63E8 and 005A72A8	src/game/world/auto_aim.cpp CAimComponent::find_near	near_aims near_aim_in_play	
+005A68C8	2528	40		138	samus	high	file 138: between 005A63E8 and 005A72A8	src/game/world/auto_aim.cpp CAimComponent::find_near	near_aims near_aim_in_play aim_laser	
 005A72A8	1148	60		138	samus	high	file 138: reads its variable 0070F390	src/game/world/aim_component.cpp CAimComponent::wanted_state	samus_aims samus_aims_freely samus_aims_freely_in_first_level samus_locks samus_locks_in_first_level	
 005A7724	1112	68		138	samus	high	file 138: reads its variable 0070F38C	src/game/world/aim_component.cpp CAimComponent::direction	samus_aims samus_aims_in_first_level	
 005A7B7C	204	8		138	samus	high	file 138: between 005A7724 and 005A82F8	src/game/world/aim_component.cpp CAimComponent::out_of_closed	samus_aims_freely samus_aims_freely_in_first_level	
 005A7C48	160	12		138	samus	high	file 138: between 005A7724 and 005A82F8	src/game/world/aim_component.cpp CAimComponent::turn_off	samus_locks samus_locks_in_first_level melee_in_play near_aims	
-005A7CE8	1552	48		138	samus	high	file 138: between 005A7724 and 005A82F8	src/game/world/auto_aim.cpp CAimComponent::asked_angle	samus_aims_freely samus_aims_freely_in_first_level near_aims near_aim_in_play	
+005A7CE8	1552	48		138	samus	high	file 138: between 005A7724 and 005A82F8	src/game/world/auto_aim.cpp CAimComponent::asked_angle	samus_aims_freely samus_aims_freely_in_first_level near_aims near_aim_in_play aim_laser	
 005A82F8	468	48		138	samus	high	file 138: reads its variable 0077B80C	src/game/world/aim_component.cpp CAimComponent::off_to_target	samus_locks samus_locks_in_first_level melee_in_play near_aims	
 005A84CC	12	4	returns constant	138	samus	high	class 0077B694: vtable			
 005A84D8	12	4	returns constant	114	graphics-engine	high	class 00779F28: vtable			
@@ -22866,7 +22866,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006BAA40	1128	8			unknown	none	no evidence			
 006BAEA8	148	8			unknown	none	no evidence	src/game/collision/mover.cpp	moves_in_space moves_in_levels	
 006BAF3C	128	8			unknown	none	no evidence			
-006BAFBC	316	12			unknown	none	no evidence			
+006BAFBC	316	12			unknown	none	no evidence	src/game/world/aim_laser.cpp touched	aim_laser	
 006BB0F8	116	4			graphics-engine	weak	related code 0.69, strength 1.0: neighbors			
 006BB16C	52	4			graphics-engine	likely	related code 1.00, strength 2.5: callers, shared data			
 006BB1A0	100	8			graphics-engine	weak	related code 0.69, strength 1.0: neighbors	src/game/graphics/particle_system.cpp keep_what_it_needs	particle_files particle_files_real	

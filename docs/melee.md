@@ -65,7 +65,7 @@ nothing helps (`Hit::m_whatever`) goes through.
 - **What a boss does about it:** that its attack is blocked by a blow in time (0x5ACD34, 0x307B78, 0x307B88, 0x372264). And the Energy Shield, which keeps hits off by itself (0x5B7588, 0x37A508).
 - **Effects:** the trail ("meleetrail", "meleetrailend", by 0x1C5C40) and what a blow shows besides where it hits (0x3044EC, 0x30504C). And the sounds, which are the scripts "OnMeleeAttack", "OnMeleeAttackPush", "OnMeleeAttackCrazy", "OnMeleeAttackImpact" and
   "OnMeleeAttackBlocked".
-- **That a blow ends other things:** the Grapple Beam (0x2C8394), the aim's laser (0x29EB7C).
+- **That a blow ends other things:** the Grapple Beam (0x2C8394).
 - **The electric blow**, which the Lightning Armor makes of it, and what it costs (0x3BC088).
 - **The abilities:** which there are (0x3004B8, "AddAbility"), choosing one (0x307364), turning it on and off (0x3092A0, 0x3080C0, 0x307A68, 0x308514, 0x305E14), and what the scripts ask about them (0x305D48, 0x302968, 0x306860, 0x30761C). None is
   there, so none is ever active.

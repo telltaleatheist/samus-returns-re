@@ -325,9 +325,14 @@ void CSamusMovement::count_pushes_down(const StickNow& now) {
     none();                                          // a push up between them
 }
 
-// The action's own event then changes her, unless its tag has it done at once. Left out: in the air the free aim's button for it (+0x2D4); what 0x002CA734 does before
-// it starts the action: her gun is lowered (0x002AAA18), she turns round into the free aim (0x002A1A94), and a sound ends (0x001C5C40); the end of her aim's effect once
-// it runs (0x0029EB7C); the sound of the change at once.
+// The laser of her aim goes once the action runs. Left out, before it starts: her gun is lowered (0x002AAA18), she turns round into the free aim (0x002A1A94), and a
+// sound ends (0x001C5C40).
+void CSamusMovement::begin_ball(CAnimationComponent& its, const StringId& name, uint32_t flags) const {
+    if (!its.play(name, -1.0f, flags)) return;
+    if (auto* const hers = dynamic_cast<CAimComponent*>(entity->way(Way::kAim))) hers->hide_laser();
+}
+
+// The action's own event then changes her, unless its tag has it done at once. Left out: in the air the free aim's button for it (+0x2D4); the sound of the change at once.
 void CSamusMovement::crouch_or_ball() {
     static const StringId kCrouch("relax2crouch"), kShooting("relax2crouchshot"), kBall("ITEM_MORPH_BALL");
     static const StringId kBecomes("crouch2mb"), kBecomesFalling("fall2mb"), kBecomesAtOnce("spinfall2mb");
@@ -346,19 +351,19 @@ void CSamusMovement::crouch_or_ball() {
     if (in_air || action_has(*entity, "Hang")) {
         if (!asked || !may_be_ball || !has_ball) return;
         const bool at_once = action_has(*entity, "Instant Morphball Conversion");
-        its->play(at_once ? kBecomesAtOnce : kBecomesFalling, -1.0f, at_once ? 8 : 0);
+        begin_ball(*its, at_once ? kBecomesAtOnce : kBecomesFalling, at_once ? 8 : 0);
         if (at_once) ask_for_ball(*g_game, true, false);
         return;
     }
     if (asked && may_be_ball) {
-        if (has_ball) its->play(kBecomes);
+        if (has_ball) begin_ball(*its, kBecomes, 0);
         return;
     }
     if (std::bit_cast<uint32_t>(m_stick_y) <= 0xBF6C835E || crt::gt_or_nan(how_much, 0)) return;   // the cosine of 22.5 degrees
     if (action_has(*entity, "Crouch") && may_be_ball) {
         if (pushed_to_crouch || !has_ball) return;
         if (aim_state() != AimState::kUsual) pushed_to_crouch = true;
-        else its->play(kBecomes);                    // pushed down once more
+        else begin_ball(*its, kBecomes, 0);          // pushed down once more
         return;
     }
     if (down_is_used) return;

@@ -236,7 +236,6 @@ Ported: `CAimComponent` in `src/game/world/aim_component.h` (entity +0x1A8, "AIM
 
 | what | functions | bytes |
 |---|---|---|
-| the laser, with what it asks for near her aim | 0x29F608 | 3,664 |
 | of the lock: what a script sets | 0x22DB04 | not counted |
 | what else her movement hears of an action's events: looking one way while she goes the other (kind 76), effects and states (19, 42, 161, 169) | 0x2C86B4, without kind 182 | 640 |
 | turning round into the free aim | the rest of 0x2CA734, 0x2A1A94 | 676 |
@@ -293,9 +292,26 @@ With L held a shot that would go a little beside a creature goes to it (`auto_ai
 - **How far she turns** (0x5A82F8, 0x5A7C48): at once to where the strip met it, not to its middle.
 - **Letting go:** what she turned stays while the stick rests, and then goes by as much as the stick moves, or by half of that while it moves to the side that she turned to.
 
-The same is asked by the end of the lock, for where the stick points (0x5A72A8), and by the laser (0x29F608), which isn't ported: it looks in every step, also without the stick, and goes there bit by bit.
+The same is asked by the end of the lock, for where the stick points (0x5A72A8), and by the laser, below.
 
 Checked by `near_aims` against the original, with drawn creatures about her, and in the first level by `near_aim_in_play`.
+
+### The laser
+
+It shows where a shot would go, while she aims freely or is locked on (`aim_laser.cpp`, 0x29F608, in each step after she has turned). It is an effect of her actor file that is a model one long, "lasertarget", or "lasertargeautoaim" while she is locked
+on: [effects.md](effects.md). Its length along itself is all that is set, and its width, so it always goes straight ahead of her gun: it doesn't bend to a creature.
+
+- **From her muzzle** ("DC_Shot"), or from what is up to 120 behind it: with her gun in a wall it doesn't begin beyond that.
+- **To the first that it meets** of walls, creatures and what can be hit, up to 3000 away. A creature on the layer "HITTABLE_ENEMY_NOAUTOAIM" ends it as a wall does.
+- **It looks another way when a shot would hit a creature:** when it touches one with an AI, nearer than 1400 or partly on the screen; or when a shot would be turned to one near the aim. That is looked for in every third step only, and what was found
+  stays between. Without the stick it is looked for straight ahead. Locked on, it is while the aim is within 0.3 of where it goes to.
+- **How it looks** is in the tunables, `CTunableAim`: a color, how much of it, a second color and the width, each for the two cases.
+- **It is away** when an action says "Cant Fire", from a shot until "m_fLaserDeactivationTime" (0.4 seconds) after it, as a blow begins, as she becomes the ball, and as the free aim ends.
+- **"lockon"** (0x70F380) is switched on with it while it goes to a creature. It is one of particles in her file, and takes the first color.
+
+Left out: that a gun may hold it back (its vtable +0x20; none that is ported does), the Grapple Beam's colors and what it looks for (0x29FAC0 to 0x29FDAC), the script "OnAnalogAimingLaserCreated", and the sound "weapons/gotcha.wav" as it finds one (0x593378).
+
+Checked by `aim_laser` against the original over drawn aims, and in the first level by `near_aim_in_play`.
 
 ### She is locked on a creature
 
@@ -312,7 +328,7 @@ After a blow in time ([melee.md](melee.md)) she aims at what she threw back with
 
 How the camera draws near meanwhile is in [scene.md](scene.md), "When a blow strikes back".
 
-Left out: the laser (0x29F608, 0x29EB80), what is the queen's own (0x1203A0, 0x2A8A58), a creature that is frozen, which keeps the lock (its +0x1B4), the time that a
+Left out: what is the queen's own (0x1203A0, 0x2A8A58), a creature that is frozen, which keeps the lock (its +0x1B4), the time that a
 tutorial's script sets in place of the 0.4 seconds (0x22DB04, the gun's +0xD4), and the bosses that lock her aim by themselves (0x307B78, 0x307B88).
 
 Checked by `samus_locks` and `samus_locks_in_first_level` against the original, and in the first level by `melee_in_play`.
@@ -325,7 +341,7 @@ Sizes are bytes of the original's code.
 - **When** (0x2C984C): on the ground, down twice, or down once more while she crouches; in the air by the same asking or the free aim's button (+0x2D4, left out). She needs the item "ITEM_MORPH_BALL" (0x1C895C), no "Ignore Morphball" on
   the action, nothing left of a short wait (+0xBBC), no faded crossing under way, and a ball that isn't already the player (0x5A46E4).
 - **How:** she plays "crouch2mb", or "fall2mb" in the air, and **an event of kind 4 in that action** asks for the change (0x2C86B4, whatever state she is in). In a spin, whose action says "Instant Morphball Conversion", "spinfall2mb" starts and the change is asked for at once.
-  Left out of 0x2CA734, which starts the action: her gun is lowered (0x2AAA18), she turns round into the free aim (0x2A1A94), a sound ends (0x1C5C40).
+  Left out of 0x2CA734 (`begin_ball`), which starts the action: her gun is lowered (0x2AAA18), she turns round into the free aim (0x2A1A94), a sound ends (0x1C5C40).
 - **The change of players**, 4.6 KB. She becomes the ball: 0x2CA734 (220) starts the action, 0x1F2074 (232) asks for the change. The ball becomes Samus: 0x1A52D8 (228). Asked for in the player's own step it waits until that is over
   (+0x1858 of the game's object). Then 0x1E12AC (452) does it: to the ball 0x1E0E34 (644), to Samus 0x1E09B8 (1,148) if 0x1EB4AC (892) finds room for her standing. 0x1FAA80 (224) and 0x1FAB60
   (440): how the two colliders lie to each other. Ported.
@@ -578,7 +594,7 @@ After these: the grapple, water, being hit, the ball
   crouches to a little higher than she stands. With and without the Morph Ball's item; when she asks for the ball, by the action's event or at once, is compared. The change itself is `player_changes`'.
 - `samus_crouches_in_first_level`: the same with her own files in that level, where no low ceiling is reached and no shot plays.
 - `samus_aims`: she has an aim and a gun. The stick at the borders between the directions, just beside them, all the way out or not; the free aim's stick and button; actions with an animation for most directions, each another file, and the tags
-  that the aim asks for; a gun that fires, or is of the second kind; the events of kind 3 (without its "Time") and 179. After each step all that the aim holds and the animation that each half of her took are compared. Jumping, then crouching. The original's own 0x2A2010 asks for the state. Replaced on its side: the laser (0x29F608), where an action's animation is kept (0x2184F0), the sounds of a jump and a landing (0x593378) and the chance that chooses one (0x103580), and what the gun and the lock are told (0x2AC8B8, 0x2AB1A0, 0x2AD274, 0x2A1370). Her movement asks the real aim and gun.
+  that the aim asks for; a gun that fires, or is of the second kind; the events of kind 3 (without its "Time") and 179. After each step all that the aim holds and the animation that each half of her took are compared. Jumping, then crouching. The original's own 0x2A2010 asks for the state. Replaced on its side: where an action's animation is kept (0x2184F0), the sounds of a jump and a landing (0x593378) and the chance that chooses one (0x103580), and what the gun and the lock are told (0x2AC8B8, 0x2AB1A0, 0x2AD274, 0x2A1370). Her movement asks the real aim and gun.
 - `samus_hangs`: thrown at the corners of drawn pillars, with a top near the ground, under a ceiling, with something on it, or leaning; from above and below, rising and falling, aiming and with her gun charging. Hanging, she aims
   about, lets go, jumps off, and loses what she hangs from. The drawn actions have the tags of her own. Her drawn climb goes about as far as onto the edge, and in a third of the levels something is in the way of its end only. Replaced in the original: the share of gravity while she is on the Grapple Beam, and what it finds for a joint without an inverse. The ball's climb is never reached, as she doesn't have the item. Not drawn: edges that don't hold.
 - `samus_hangs_in_first_level`: the same at the 326 square corners of the surface of SR388, with her own files.

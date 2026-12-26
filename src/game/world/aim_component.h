@@ -13,6 +13,7 @@ namespace msr { class NamedValues; }
 namespace msr::game {
 
 class CSamusMovement;
+struct HeldEffect;
 
 // A direction of her aim. The animations of an action have these names; "Default" is for none.
 enum Aim : uint8_t { kAimNone = 0, kAimUp = 1, kAimFrontUp = 2, kAimFront = 3, kAimFrontDown = 4, kAimDown = 5 };
@@ -100,6 +101,10 @@ class CAimComponent : public CComponent {
     // In auto_aim.cpp. `fires`: by the stick as it is, not by m_smooth_x, and to what is near there at once. @ 0x005A7CE8
     float asked_angle(AutoAim& it, bool fires) const;
     void place_cone(float angle, AutoAim& it) const;                 // from her muzzle. @ 0x005A65C0
+    // Whether there is one that a shot would be turned to now; without the stick, one straight ahead. 0x005A7CE8 as the laser asks it
+    bool has_one_near() const;
+    // In aim_laser.cpp. Also when a blow begins and when she becomes the ball. @ 0x0029EB80, 0x0029EB7C
+    void hide_laser();
 
     AimState m_state = AimState::kUsual;             // +0x38, there a pointer to one of the four states, each with its number
     // +0x3C not kept, 40 bytes: the state before, and a list of the four
@@ -132,12 +137,15 @@ class CAimComponent : public CComponent {
     bool m_lets_front_go = false;                    // +0x188, an action asks for it in this step
     StringId m_laser_effect;                         // +0x18C
     StringId m_auto_aim_effect;                      // +0x190
-    // +0x194 not kept, 20 bytes: the laser, and what hears the gun
+    StringId m_laser;                                // +0x194, the name of the one that shows, of those two; empty: it isn't found. There the effect itself
+    // +0x198 not kept, 16 bytes: what hears the gun
     bool m_auto_aim = true;                          // +0x1A8
     float m_auto_aim_width = 0;                      // +0x1AC, now
     float m_auto_aim_cone_length = 0;                // +0x1B0
     AutoAim m_near;                                  // +0x1B4
-    // +0x24C not kept, 8 bytes: the laser's
+    uint32_t m_laser_steps = 0;                      // +0x24C, since it last found one; whom it goes to is looked for in every third
+    bool m_laser_finds = false;                      // +0x250, it goes to one that can be hit, or would with a shot
+    // +0x251 not kept, 1 byte: the same for what the Grapple Beam takes hold of
     EntityHandle m_locked_on;                        // +0x254
     float m_locked_for = 0;                          // +0x258, seconds
     int32_t m_shots = 0;                             // +0x25C, since then
@@ -170,9 +178,14 @@ class CAimComponent : public CComponent {
     float off_to_target(const AutoAim& it, float angle) const;       // from that angle on. @ 0x005A82F8
     static void turn_off(AutoAim& it, float delta, float speed);     // its off toward off_to. @ 0x005A7C48
     // In auto_aim.cpp.
-    void find_near(float angle, AutoAim& it) const;                  // @ 0x005A68C8
+    void find_near(float angle, AutoAim& it, bool fires) const;      // @ 0x005A68C8
     void let_go_of_near(float angle, AutoAim& it) const;             // a part of 0x005A7CE8
     float out_of_closed(float angle) const;                          // @ 0x005A7B7C
+    bool stick_angle(float across, float up, AutoAim& it, float* angle) const;   // a part of 0x005A7CE8
+    // In aim_laser.cpp.
+    HeldEffect* laser() const;                                       // the one that shows, or null
+    void step_laser(float delta);                                    // @ 0x0029F608
+    void change_laser(const StringId& to);                           // on as the one before. In 0x002A0AB4 and 0x002A0830
     void turn_to(float angle, float delta);                          // @ 0x002A1C5C
     void look_by_stick(bool else_ahead) const;                       // inline in 0x002A1C5C and 0x0029F244
 };

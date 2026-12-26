@@ -23,6 +23,7 @@ class ModelEffectInPass : public EffectObject {
     DrawnItem* item() override { return m_item; }      // @ 0x005E0674
     bool is_model() const override { return true; }
     void show_file(resource::Resource* file) override;   // @ 0x0057FA68
+    void set_mix_color(uint32_t which, const float (&color)[4]) override;   // @ 0x00585F5C
 
     void stand_as_item();                              // the rest of show_file()
 

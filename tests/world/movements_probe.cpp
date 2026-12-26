@@ -23,9 +23,13 @@
 #include "game/graphics/animation_tree.h"
 #include "game/graphics/animation_tree_file.h"
 #include "game/graphics/drawer.h"
+#include "game/graphics/held_effect.h"
 #include "game/graphics/model_in_pass.h"
+#include "game/graphics/model_object.h"
+#include "game/graphics/scene_layers.h"
 #include "game/graphics/screen_point.h"
 #include "game/graphics/shader_list.h"
+#include "game/graphics/skeleton.h"
 #include "game/resource/graphics_resource.h"
 #include "game/resource/resource_manager.h"
 #include "game/tunables/samus_tunables.h"
@@ -33,13 +37,16 @@
 #include "game/world/actor_class_parts.h"
 #include "game/world/actor_classes.h"
 #include "game/world/ai_component.h"
+#define private public
 #include "game/world/aim_component.h"
+#undef private
 #include "game/world/animation_component.h"
 #include "game/world/blocks.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/fire_component.h"
+#include "game/world/fx_component.h"
 #include "game/world/gun_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/life_component.h"
@@ -132,6 +139,34 @@ struct NearOne {
     Collider collider;
 };
 bool all_on_screen = false;
+const Vector2* screen_from = nullptr;                // for her laser: the place at the picture's corner, a point for each unit from there
+
+// An effect that keeps what it is told.
+struct ToldEffect : EffectObject {
+    explicit ToldEffect(bool model) : is_a_model(model) {}
+    void set_angles(const Vector3&) override {}
+    void set_scale(const Vector3& scale) override { size = scale; }
+    void show_file(resource::Resource*) override {}
+    DrawnItem* item() override { return nullptr; }
+    bool is_model() const override { return is_a_model; }
+    void set_mix_color(uint32_t which, const float (&color)[4]) override { std::copy_n(color, 4, colors[which]); }
+    bool is_a_model;
+    Vector3 size{0, 0, 0};
+    float colors[3][4]{};
+};
+
+// What is asked of her laser, a step of it. has: 1, it was found before, 2, it is on, 4, 8, 16, there is one, one for what she is locked on, and what shows that it goes to one, 32, 64, 128, those are models; 256, no part
+// for effects, 512, she is locked. then: 1, it goes, 2, 3, she begins or ends to be locked.
+struct LaserAsked {
+    uint32_t has, then, steps, finds;
+    float waits, delta;
+    Matrix muzzle;
+    Vector3 first[2], third[2];
+    float alpha[2], wide[2];
+    Vector2 corner;
+    Vector3 size;
+};
+
 
 struct ModelPart : CComponent {
     DrawnModel* drawn_model() override { return &thing; }
@@ -177,6 +212,48 @@ struct Acting {
         delete std::exchange(g_shader_list, nullptr);
     }
 };
+
+void step_laser(CAimComponent& aim, Acting& acting, const LaserAsked& asked) {
+    static const StringId kNames[] = {StringId("lasertarget"), StringId("lasertargeautoaim"), StringId("lockon")};
+    CTunableAim& looks = CTunableAim::s_tunable;
+    looks.locked_color_0 = asked.first[0], looks.unlocked_color_0 = asked.first[1], looks.locked_color_2 = asked.third[0], looks.unlocked_color_2 = asked.third[1];
+    looks.locked_alpha_0 = asked.alpha[0], looks.unlocked_alpha_0 = asked.alpha[1], looks.locked_scale = asked.wide[0], looks.unlocked_scale = asked.wide[1];
+    static CFXComponent effects;
+    static std::unique_ptr<HeldEffect> held[3];
+    effects.m_kept.clear(), effects.entity = aim.entity;
+    for (int i = 0; i < 3; ++i) {
+        const bool model = asked.has & 32u << i;
+        held[i] = std::make_unique<HeldEffect>(std::make_unique<ToldEffect>(model), model ? HeldEffect::kModel | kNoPass : HeldEffect::kOfParticles | kNoPass);
+        held[i]->m_object.m_on = i == 0 && asked.has & 2;
+        if (asked.has & 4u << i) effects.m_kept.push_back({.m_effect = held[i].get(), .m_name = kNames[i]});
+    }
+    aim.entity->ways[static_cast<size_t>(Way::kFX)] = asked.has & 256 ? nullptr : &effects;
+    aim.m_laser_effect = kNames[0], aim.m_auto_aim_effect = kNames[1];
+    aim.m_laser = asked.has & 1 ? kNames[0] : StringId();
+    aim.m_laser_waits = asked.waits, aim.m_laser_steps = asked.steps, aim.m_laser_finds = asked.finds;
+    aim.m_state = asked.has & 512 ? AimState::kLocked : AimState::kFree;
+    ModelObject& model = *acting.model.thing.model();
+    Joint* const joint = model.m_skeleton->find(StringId("DC_Shot").hash());
+    const Matrix in_model = joint ? std::exchange(joint->m_in_model, asked.muzzle) : Matrix();
+    const bool settled = std::exchange(model.m_skeleton->m_settled, true);
+    const ObjectPlace place = std::exchange(acting.model.thing.m_place, ObjectPlace());
+    screen_from = &asked.corner;
+    aim.step_laser(asked.delta);
+    if (asked.then == 1) aim.hide_laser();
+    if (asked.then == 2) aim.begin_locked(AimState::kFree);
+    if (asked.then == 3) aim.end_locked(AimState::kFree);
+    screen_from = nullptr;
+    effects.m_kept.clear();                          // they are the test's own
+    if (joint) joint->m_in_model = in_model;
+    model.m_skeleton->m_settled = settled, acting.model.thing.m_place = place;
+    aim.entity->ways[static_cast<size_t>(Way::kFX)] = nullptr;
+    say(aim.m_laser_waits, aim.m_laser_steps, uint32_t(aim.m_laser_finds), uint32_t(aim.m_laser.empty() ? 0 : aim.m_laser == kNames[0] ? 1 : 2));
+    for (const auto& each : held) {
+        const auto& its = static_cast<const ToldEffect&>(each->m_object);
+        say(uint32_t(its.m_on), its.size.x, its.size.y, its.size.z);
+        for (const int which : {0, 2}) say(its.colors[which][0], its.colors[which][1], its.colors[which][2], its.colors[which][3]);
+    }
+}
 
 void say_actions(const CAnimationComponent& part) {
     const AnimationTree& tree = *part.m_tree;
@@ -332,7 +409,10 @@ void fill(CInventoryComponent& bag, uint32_t has) {
 }  // namespace
 
 // In place of the library's: nothing here is drawn on a screen, and only what is near her aim asks for it.
-bool msr::game::find_on_screen(const Vector3&, uint32_t, ScreenPoint&) { return all_on_screen; }
+bool msr::game::find_on_screen(const Vector3& at, uint32_t, ScreenPoint& point) {
+    if (screen_from) point = {crt::to_s32(crt::canonical(at.x - screen_from->x)), crt::to_s32(crt::canonical(at.y - screen_from->y))};
+    return screen_from || all_on_screen;
+}
 
 int main() {
     crt::set_game_float_mode();
@@ -571,7 +651,7 @@ int main() {
                 if (step.a & 128) aim->happened(111, nullptr);
                 break;
             }
-            case '&': {                                           // near_aims.py: what is near her aim, a: how many; b: 1, she fires, 2, it goes there by itself, 4, by the whole of what she does as she fires
+            case '&': {                                           // near_aims.py: what is near her aim, a: how many; b: 1, she fires, 2, it goes there by itself, 4, by the whole of what she does as she fires, 8, her laser
                 its_aim->auto_aim_length = read_one<float>();
                 aim->m_auto_aim_width = read_one<float>(), aim->m_auto_aim_cone_length = read_one<float>();
                 aim->m_side = read_one<float>(), aim->m_closed[0].from = read_one<float>(), aim->m_closed[0].to = read_one<float>();
@@ -611,6 +691,15 @@ int main() {
                 }
                 level->m_space.sort();
                 const AimState now = aim->m_state;
+                if (step.b & 8) {
+                    const auto asked = read_one<LaserAsked>();
+                    for (const auto& one : ones) one->entity.place.put_at({one->collider.m_place.rows[0][3], one->collider.m_place.rows[1][3], 0}), one->entity.mCC = {asked.size.x, asked.size.y, 0}, one->entity.mD8 = asked.size.z;
+                    said.clear(), step_laser(*aim, *acting, asked), answer = "laser" + said + "\n", said.clear();
+                    aim->m_state = now;
+                    for (const auto& one : ones) level->m_space.remove(one->collider);
+                    level->m_space.sort();
+                    break;
+                }
                 all_on_screen = true;
                 if (step.b & 4) aim->m_state = AimState::kFree, aim->about_to_fire();
                 else aim->asked_angle(near, step.b & 1);

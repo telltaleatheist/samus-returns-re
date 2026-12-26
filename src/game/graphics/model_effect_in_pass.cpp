@@ -38,6 +38,10 @@ void ModelEffectInPass::set_on(bool on) {
     m_until_turned = 0.0f;
 }
 
+void ModelEffectInPass::set_mix_color(uint32_t which, const float (&color)[4]) {
+    for (uint32_t i = 0; m_item->model() && i < m_item->model()->m_materials.size(); ++i) m_item->set_mix_color(i, which, color);   // FIX (A): as in step()
+}
+
 // The original then takes the radius that the file names BSphereRadius; none of the game's names one.
 void ModelEffectInPass::show_file(resource::Resource* file) {
     m_item->show(file);

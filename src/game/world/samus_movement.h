@@ -196,6 +196,7 @@ class CSamusMovement : public CPlayerMovement {
     const CGunComponent* gun() const;
     AimState aim_state() const;
     bool aims_freely_or_locked() const;
+    void begin_ball(CAnimationComponent& its, const StringId& name, uint32_t flags) const;   // @ 0x002CA734
     void act_while_charging();                                       // inline in 0x002C6478
     void end_spin_by_gun(float delta);                               // @ 0x002C8230
     void ask_by_input();                                             // @ 0x002C50B8

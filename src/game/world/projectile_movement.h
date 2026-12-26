@@ -200,5 +200,7 @@ class CMissileMovement : public CProjectileMovement {
 
 // Whether the place of one with a model that is in view is on the screen. @ 0x001BE718, asked with 0
 bool stands_on_screen(const CEntity& entity);
+// Whether a corner of its box is, of one that isn't a player: there it is the box of what can be hit. The same, asked with 1
+bool is_partly_on_screen(const CEntity& entity);
 
 }  // namespace msr::game

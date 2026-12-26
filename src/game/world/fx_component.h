@@ -51,6 +51,7 @@ class CFXComponent : public CComponent {
     };
     HeldEffect* effect(const StringId& name) { return kept(name) ? kept(name)->m_effect : nullptr; }   // null: none of that name. @ 0x0026A488
     void enable(const StringId& name, bool on, bool restarts);       // on only while it is in play. @ 0x001C5C40
+    void switch_on(HeldEffect& effect, bool on, bool restarts);      // also while the part isn't in play; and it goes where it belongs at once. @ 0x001E0858
     void activate(const StringId& name, bool on, bool then_off);     // particles are born, and it is on; or no more, and it is off after the last. @ 0x0017FF4C
 
     // +0x30 not kept, 12 bytes: the pass, which is the world's here, and how large its effects are, which is 1
@@ -88,7 +89,6 @@ class CFXComponent : public CComponent {
     std::vector<Follower*> m_followers;              // +0xEC, and their effects at +0xF0
     // +0xF8 not kept, 16 bytes: the room for those
 
-    void switch_on(HeldEffect& effect, bool on, bool restarts);      // and it goes where it belongs at once. @ 0x001E0858
     static bool goes_by_itself(Link link) { return link == Link::kWithEntity || (link >= Link::kWithPlace && link <= Link::kWithJointTurn); }   // what 0x0024A9A8 makes
     Kept* kept(const StringId& name);                                // @ 0x001F1EE0
     void keep(HeldEffect& effect, const StringId& name, const PartCall* told, bool lasts);   // in place of one of that name; without a name it flies. @ 0x00266208

@@ -126,8 +126,7 @@ bool CAbilityComponent::may_strike() {
     return false;
 }
 
-// Left out: an electric blow, which one of the abilities makes of it, with its script "OnElectricMeleeStart"; that the Grapple Beam lets go (0x002C8394), and
-// the end of the aim's effect (0x0029EB7C).
+// Left out: an electric blow, which one of the abilities makes of it, with its script "OnElectricMeleeStart"; and that the Grapple Beam lets go (0x002C8394).
 void CAbilityComponent::strike() {
     if (!plays_samus()) {
         ask_for_samus(*g_game, true, false, StandsUp::kUpright, StringId(), true);
@@ -144,7 +143,10 @@ void CAbilityComponent::strike() {
         if (crt::canonical(entity->place.angles().y * to) < 0 && !action_has(*entity, "Hang"))
             entity->place.take_angles({0, float(int(to > 0) - int(to < 0)) * (std::numbers::pi_v<float> / 2), 0});
     }
-    if (auto* const aim = dynamic_cast<CAimComponent*>(entity->way(Way::kAim))) aim->lock_on(nullptr);
+    if (auto* const aim = dynamic_cast<CAimComponent*>(entity->way(Way::kAim))) {
+        aim->lock_on(nullptr);
+        aim->hide_laser();
+    }
     m_struck_angle = entity->place.angles().y;
     m_struck_at = g_game->m_game_time;
     m_struck.clear();

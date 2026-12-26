@@ -80,7 +80,7 @@ void CAimComponent::place_cone(float angle, AutoAim& it) const {
 }
 
 // FIX (A): a contact whose collider is gone is passed over. The original reads through null.
-void CAimComponent::find_near(float angle, AutoAim& it) const {
+void CAimComponent::find_near(float angle, AutoAim& it, bool fires) const {
     const Vector3 side = beside(way_of(angle, entity->place.angles().y < 0));
     it.target_at = {0, 0, 0};
     it.who = {};
@@ -88,9 +88,9 @@ void CAimComponent::find_near(float angle, AutoAim& it) const {
     Space& space = g_level_shapes->m_space;
     const Vector3 along = scaled(it.way, settings_of_it().auto_aim_length);
 
-    // She aims at one already: that is no target, and she turns to none.
+    // She aims at one already: that is no target, and she turns to none. The laser takes that one like any other.
     NearestTouch straight(it.from);
-    if (space.test_line(kLooksFor, line(it.from, sum(it.from, along)), &straight))
+    if (fires && space.test_line(kLooksFor, line(it.from, sum(it.from, along)), &straight))
         if (const CEntity* const who = struck(straight.m_touch, true); who && who->way(Way::kAI)) {
             it.target_at = straight.m_touch.m_contact.m_at;
             return;
@@ -136,19 +136,22 @@ void CAimComponent::let_go_of_near(float angle, AutoAim& it) const {
     }
 }
 
-// Where the stick points, from the side she faces; ahead while it is less than a third of the way out. Left out: what it does for the laser (0x0029F608), which
-// goes to its target by "m_fAutoAimInterp" and also looks straight ahead without the stick.
-float CAimComponent::asked_angle(AutoAim& it, bool fires) const {
-    const float across = fires ? m_free_x : m_smooth_x, up = fires ? m_free_y : m_smooth_y;
+// Where the stick points, from the side she faces; false, and ahead, while it is less than a third of the way out.
+bool CAimComponent::stick_angle(float across, float up, AutoAim& it, float* angle) const {
     const float squared = canonical(canonical(across * across) + canonical(up * up));
-    const bool points = plane::whole(squared) >= 0x3DDF06F8;
-    float angle = 0;
-    if (points) {
-        const float by = canonical(1.0f / canonical(std::sqrt(squared) + 0x1.a36e2ep-14f));
-        it.way = {canonical(across * by), canonical(up * by), canonical(0 * by)};
-        angle = crt::f32_acos(m_side >= 0 ? it.way.x : -it.way.x);
-        if (it.way.y < 0) angle = canonical(kTurn - angle);
-    } else {
+    *angle = 0;
+    if (plane::whole(squared) < 0x3DDF06F8) return false;
+    const float by = canonical(1.0f / canonical(std::sqrt(squared) + 0x1.a36e2ep-14f));
+    it.way = {canonical(across * by), canonical(up * by), canonical(0 * by)};
+    *angle = crt::f32_acos(m_side >= 0 ? it.way.x : -it.way.x);
+    if (it.way.y < 0) *angle = canonical(kTurn - *angle);
+    return true;
+}
+
+float CAimComponent::asked_angle(AutoAim& it, bool fires) const {
+    float angle;
+    const bool points = stick_angle(fires ? m_free_x : m_smooth_x, fires ? m_free_y : m_smooth_y, it, &angle);
+    if (!points) {
         it.way = {0, 0, 0};
         it.off = it.off_to = 0;
     }
@@ -158,7 +161,7 @@ float CAimComponent::asked_angle(AutoAim& it, bool fires) const {
         angle = out_of_closed(angle);
         if (m_auto_aim) {
             place_cone(angle, it);
-            find_near(angle, it);
+            find_near(angle, it, true);
             it.off_to = off_to_target(it, angle);
             turn_off(it, -1.0f, settings_of_it().auto_aim_interp);
         } else {
@@ -166,6 +169,26 @@ float CAimComponent::asked_angle(AutoAim& it, bool fires) const {
         }
     }
     return it.asked = out_of_closed(canonical(it.off + angle));
+}
+
+// The original asks for an angle as well, by "m_fAutoAimInterp", and drops it.
+bool CAimComponent::has_one_near() const {
+    AutoAim it;
+    float angle;
+    if (stick_angle(m_smooth_x, m_smooth_y, it, &angle)) {
+        if (!m_auto_aim) return false;
+        angle = out_of_closed(angle);
+        place_cone(angle, it);
+        find_near(angle, it, false);
+        return it.who.get() != nullptr;
+    }
+    if (!g_level_shapes) return false;
+    place_cone(0, it);
+    const float ahead = settings_of_it().auto_aim_length;
+    NearestTouch straight(it.from);
+    if (!g_level_shapes->m_space.test_line(kLooksFor, line(it.from, sum(it.from, {entity->place.angles().y > 0 ? ahead : -ahead, 0, 0})), &straight)) return false;
+    const CEntity* const who = struck(straight.m_touch, true);
+    return who && who->way(Way::kAI);
 }
 
 }  // namespace msr::game

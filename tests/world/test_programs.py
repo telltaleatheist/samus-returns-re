@@ -202,4 +202,5 @@ program("samus_shoots_in_first_level", **WALKS, arguments=["shoots_real"], needs
 program("samus_locks", **WALKS, arguments=["locks"], needs=["MSR_CODE_BIN"])
 program("samus_locks_in_first_level", **WALKS, arguments=["locks_real"], needs=["MSR_CODE_BIN", "MSR_DUMP"])
 program("near_aims", **(WALKS | dict(script="tests/world/near_aims.py", files=[*WALKS["files"], "tests/world/samus_walks.py"])), needs=["MSR_CODE_BIN"])
+program("aim_laser", **(WALKS | dict(script="tests/world/aim_laser.py", files=[*WALKS["files"], "tests/world/samus_walks.py", "tests/world/near_aims.py"])), needs=["MSR_CODE_BIN"])
 program("samus_walks_in_first_level", **WALKS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"])

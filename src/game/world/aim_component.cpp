@@ -388,22 +388,23 @@ void CAimComponent::begin_free() {
     m_free_angle = asked_angle(m_near, false);
 }
 
-// Left out: the laser (0x0029F608).
 void CAimComponent::step_free(float delta) {
     find_direction();
     m_free_speed = canonical(m_free_speed + canonical(delta * kTurn));
     if (settings_of_it().analog_interp < m_free_speed) m_free_speed = settings_of_it().analog_interp;
     turn_to(asked_angle(m_near, false), delta);
+    step_laser(delta);
     ask_for_state();
 }
 
-// Her body goes back to what it does without. Left out: that the laser goes (0x0029EB80).
+// Her body goes back to what it does without.
 void CAimComponent::end_free(bool was_locked) {
     static const StringId kInvert("fallanaloginvert"), kFall("fall"), kHangEnd("hangaimend"), kCrouchEnd("crouchshot"), kRelaxEnd("relaxshot"),
         kCrouchUnlocked("crouchshotend"), kRelaxUnlocked("relaxshotend");
     CAnimationComponent* const its = animation_of(*entity);
+    if (its) hold(*its, false);
+    hide_laser();
     if (!its) return;
-    hold(*its, false);
     if (!action_has(*entity, "Analog Aim")) return;
     auto* const samus = dynamic_cast<CSamusMovement*>(entity->way(Way::kSamusMovement));
     if (!samus) return;   // FIX (A): the original reads through null
@@ -429,10 +430,10 @@ float CAimComponent::side_of_motion() const {
     return crt::lt_or_nan(product(entity->place.matrix(), its->m_motion).rows[0][2], 0) ? -1.0f : 1.0f;
 }
 
-// Left out: her laser changes, here and at its end, and is drawn in its step (0x0029F608).
 void CAimComponent::begin_locked(AimState before) {
     m_locked_for = 0, m_shots = 0;
     if (before != AimState::kFree) begin_free();
+    change_laser(m_auto_aim_effect);
     aim_at_locked(-1.0f, false);
 }
 
@@ -440,6 +441,7 @@ void CAimComponent::end_locked(AimState next) {
     lock_on(nullptr);
     if (next != AimState::kFree) end_free(true);
     if (auto* const gun = dynamic_cast<CGunComponent*>(entity->way(Way::kGun))) gun->fire_nothing();
+    change_laser(m_laser_effect);
     m_locked_for = 0, m_shots = 0;
 }
 
@@ -452,6 +454,7 @@ void CAimComponent::step_locked(float delta) {
     m_free_speed = canonical(m_free_speed + canonical(delta * kTurn));
     if (settings_of_it().analog_interp < m_free_speed) m_free_speed = settings_of_it().analog_interp;
     aim_at_locked(delta, false);
+    step_laser(delta);
     ask_for_state();
 }
 
@@ -595,9 +598,9 @@ void CAimComponent::about_to_fire() {
     shake_camera(StringId("MELEE_COUNTER"), way_to(*entity, *who));
 }
 
-// Left out: the laser goes (0x0029EB80).
 void CAimComponent::gun_fired() {
     m_since_shot = 0;
+    hide_laser();
     if (m_state == AimState::kLocked) ++m_shots;
     if (m_direction == kAimNone) m_direction = kAimFront;
 }
