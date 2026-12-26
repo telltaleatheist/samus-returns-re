@@ -293,9 +293,10 @@ class Original:
                                                           "s": lambda: guest.text_at(value).decode()}[kind]()
 
 
-LEFT = tuple(map(bits, (0, 0, 0, 0.01, 1 / 60, 1 / 30, 1, 5, -1, -0.0, 1e-40)))
+NAN = 0x7FC00000
+LEFT = tuple(map(bits, (0, 0, 0, 0.01, 1 / 60, 1 / 30, 1, 5, -1, -0.0, 1e-40))) + (NAN,)
 SINCE = tuple(map(bits, (-1, -1, 0, 0, -0.0, 0.5, 7, -1e-40, -0.01)))
-DELTAS = tuple(map(bits, (1 / 60, 1 / 60, 1 / 30, 1 / 30, 1, 0)))
+DELTAS = (*map(bits, (1 / 60, 1 / 60, 1 / 30, 1 / 30, 1, 0) * 3), NAN)
 TAGS = ("Electrified", "Ignore_AI", "Can_Blend_to_Relax", "Crazy", "Allow_Crazy_End", "Names_Other", "Refused", "Plays")   # the last three are the test's own
 VTABLES = {"CParallel": 0x6E4160, "CSelector": 0x6E41B4, "CSequence": 0x6E4208, "CRepeat": 0x6E3FAC, "CIsDead": 0x6E3F50, "CIsElectrified": 0x6E1288, "CIsAIIgnored": 0x6E0F9C,
            "CHasTrackAtCondition": 0x6E1EE0, "CCanAttackCondition": 0x6E1B70, "CIdleAction": 0x6E0E44, "CWaitAction": 0x6E0F48, "CSetCrazyEndAnimAction": 0x6E240C,
@@ -306,7 +307,7 @@ ASKS = {"bNegate": (0, 1), "eReturnStatusSuccess": STATUSES, "eReturnStatusFaile
 FIELDS = {"CRepeat": {"bWait": (0, 1, 1)}, "CIsDead": ASKS, "CIsElectrified": ASKS, "CIsAIIgnored": ASKS, "CHasTrackAtCondition": {**ASKS, "sTrack": ("Crazy", "Electrified", "None")},
           "CCanAttackCondition": {**ASKS, "sAttack": ("ONE", ""), "bCheckRotation": (0, 1), "bIgnoreDistance": (0, 1), "bUseSuitableAttack": (0, 1)},
           "CIdleAction": {"bUpdateViewDirection": (0, 1)},
-          "CWaitAction": {"fTime": (0.0, 0.01, 0.05, 1.0, -1.0), "sTime": ("", "fCrazyTime", "fNowhere", "fChaseMinDistance", "fShortDistance", "bYes"), "bWaitTick": (0, 1)},
+          "CWaitAction": {"fTime": (0.0, 0.01, 0.05, 1.0, -1.0, float("nan")), "sTime": ("", "fCrazyTime", "fNowhere", "fChaseMinDistance", "fShortDistance", "bYes"), "bWaitTick": (0, 1)},
           "CSetCrazyEndAnimAction": {"bForce": (0, 1), "bWaitIfFrozen": (0, 1)}, "CAttackAction": {"sAttack": ("ONE", ""), "sAttackBlc": ("sText", ""), "bWaitOnAbort": (0, 1)},
           "CFollowPathAction": {"fTimeToChangePath": (0.0, 3.5), "fRadiusOffset": (0.0, -20.0), "bLookToInitialPathNode": (0, 1), "ePathType": ("Once", "PingPong", "Loop", "Other"),
                                 "bStartGoingToThePlayer": (0, 1), "bIgnoreCollisionInPath": (0, 1)}}

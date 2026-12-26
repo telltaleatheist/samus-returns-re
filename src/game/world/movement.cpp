@@ -109,8 +109,16 @@ bool CMovementComponent::goes_through_all() const { return entity->actor_class &
 bool CMovementComponent::keeps_its_angles() const { return action_has(*entity, "Ignore Rotation"); }
 // FIX (A): one that no entity has isn't. The original's getter (0x005E58CC) reads through null.
 bool CMovementComponent::is_flying() const { return entity && action_has(*entity, "Flying"); }
-// Left out: the factor of the action's "Tweak Motion Speed".
-float CMovementComponent::motion_speed() const { return settings_of_it().motion_speed; }
+
+float CMovementComponent::motion_speed() const {
+    static const uint32_t kFactor = name_hash("Factor");
+    const float speed = settings_of_it().motion_speed;
+    const ActionCall::Span* const tweak = action_tag(*entity, "Tweak Motion Speed");
+    if (!tweak || !tweak->arguments) return speed;
+    float factor = 1.0f;
+    tweak->arguments->get(kFactor, &factor);
+    return canonical(speed * factor);
+}
 
 void CMovementComponent::set_speed(const Vector3& to) {
     speed = to;
@@ -159,14 +167,26 @@ void CMovementComponent::go_by_action(float delta, ObjectPlace& to, Vector3& raw
     const uint32_t parts = waits ? 0 : (tree.m148 ? kMotionPlace : 0u) | (tree.m149 ? kMotionTurn : 0u);
     if (parts) ahead = its->motion_ahead(delta, true, true, parts), motion = product(motion, *ahead);
     if (tree.m144) its->mAC = canonical(tree.m144->m_playing.m10 + delta);   // @ 0x003540EC
-    if (kept || ahead) carry(to, motion, raw, carried);
+    carry(delta, to, kept || ahead ? &motion : nullptr, raw, carried);
     turn_by_action(to, kept ? &*kept : nullptr, parts & kMotionTurn ? &*ahead : nullptr, turn, new_look);
 }
 
-// Left out: a creature whose AI says so goes by its "motion speed" too (its +0x16C, vtable +0x84), and a push for a time (+0x15C).
-void CMovementComponent::carry(ObjectPlace& to, const Matrix& motion, Vector3& raw, Vector3& carried) const {
-    const Vector3 moved = msr::turned(to.matrix(), {motion.rows[0][3], motion.rows[1][3], motion.rows[2][3]});
-    const Vector3 along = project(along_floor(in_air, kept_touch), moved);
+// Left out: a push for a time (+0x15C).
+void CMovementComponent::carry(float delta, ObjectPlace& to, const Matrix* motion, Vector3& raw, Vector3& carried) const {
+    Vector3 moved{0, 0, 0}, along{0, 0, 0};
+    if (motion) {
+        moved = msr::turned(to.matrix(), {motion->rows[0][3], motion->rows[1][3], motion->rows[2][3]});
+        along = project(along_floor(in_air, kept_touch), moved);
+    }
+    const CComponent* const ai = entity->way(Way::kAI);
+    if (ai && ai->goes_by_motion_speed() && !action_has(*entity, "Ignore Motion Speed")) {
+        if (const float by = motion_speed(); 0 < by) {
+            const auto part = [&](float of) { return canonical(canonical(canonical(of * how_much) * by) * delta); };
+            const Vector3 goes{part(way.x), part(way.y), part(way.z)};
+            moved = {canonical(moved.x + goes.x), canonical(moved.y + goes.y), canonical(moved.z + goes.z)};
+            along = {canonical(along.x + goes.x), canonical(along.y + goes.y), canonical(along.z + goes.z)};
+        }
+    }
     raw = {canonical(raw.x + moved.x), canonical(raw.y + moved.y), canonical(raw.z + moved.z)};
     carried = {canonical(carried.x + along.x), canonical(carried.y + along.y), canonical(carried.z + along.z)};
 }

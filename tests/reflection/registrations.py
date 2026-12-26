@@ -146,7 +146,7 @@ def original_defaults(reader, names):
                 continue
             if text_object(f):
                 m.uc.mem_write(at + f["offset"], bytes(0x14))
-            elif f["kind"] == reflection.STRING_ID:
+            elif id_object(f):
                 m.put(at + f["offset"], m.pool + 4)
             else:                              # so that a field nobody writes shows
                 m.uc.mem_write(at + f["offset"], b"\xA5" * {"v": 12, "b": 1, "s": 1}.get(f["type"], 4))
@@ -156,7 +156,10 @@ def original_defaults(reader, names):
         for f in fields:
             if f["kind"] == reflection.READ_ONLY and f["offset"] is not None:
                 continue
-            if f["offset"] is None or f["kind"] == reflection.PROPERTY and f["type"] == "i" or nameless(m, at, f):   # some getters convert
+            if "getter converts" in (f["note"] or "") and f["type"] == "f":
+                m.run(f["getter"], (at,))
+                left[c["name"], plain(f["name"])] = f"{m.uc.reg_read(m.arm.UC_ARM_REG_S0):08X}"
+            elif f["offset"] is None or f["kind"] == reflection.PROPERTY and f["type"] == "i" or nameless(m, at, f):   # some getters convert
                 m.run(f["getter"], (at,))
                 left[c["name"], plain(f["name"])] = (value_left(m, m.reg(0), f) if f["type"] == "v" else
                                                      f'"{m.text(m.reg(0)) or ""}"' if f["type"] == "s" else
@@ -170,6 +173,10 @@ def text_object(f):
     return f["type"] == "s" and (f["kind"] == reflection.MEMBER or "held as a string object" in (f["note"] or ""))
 
 
+def id_object(f):
+    return f["kind"] == reflection.STRING_ID or "held as a string id" in (f["note"] or "")
+
+
 def nameless(m, at, f):
     """An enum's number that has no name: its getter says something for it."""
     return f.get("values") and f["getter"] and not any(v.endswith(f":{m.uc.mem_read(at + f['offset'], 1)[0]}") for v in f["values"].split(" "))
@@ -181,7 +188,7 @@ def value_left(m, at, f):
         return next((f'"{v.rpartition(":")[0]}"' for v in f["values"].split(" ") if v.endswith(f":{number}")), number)
     if f["type"] == "s":
         text = m.get(at)                                           # a string object's text, or an id's entry
-        return f'"{m.text(m.get(text) if f["kind"] == reflection.STRING_ID else text) or ""}"'
+        return f'"{m.text(m.get(text) if id_object(f) else text) or ""}"'
     if f["type"] == "b":
         return f"{m.uc.mem_read(at, 1)[0]:02X}"
     return " ".join(f"{m.get(at + 4 * i):08X}" for i in range(3 if f["type"] == "v" else 1))

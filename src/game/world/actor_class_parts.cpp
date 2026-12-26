@@ -9,6 +9,7 @@
 #include "game/reflection/class_table.h"
 #include "game/reflection/declare.h"
 #include "game/world/enemy_life.h"
+#include "game/world/enemy_movement_settings.h"
 #include "game/world/item_life.h"
 #include "game/world/movement.h"
 #include "game/world/projectile_movement.h"
@@ -26,9 +27,11 @@ constexpr const CClass* kPlain = &CCharClassComponent::s_class;
 constexpr Known kKnown[] = {
     {"CADNMovementComponent", &CCharClassMovementComponent::s_class},
     {"CADNScannerUserComponent", kPlain},
+    {"CArachnusBallMovement", &CCharClassEnemyMovement::s_class},
     {"CArachnusEnergyWaveMovement", &CCharClassProjectileMovement::s_class},
     {"CAudioComponent", kPlain},
     {"CBabyHatchlingCreationComponent", kPlain},
+    {"CBabyHatchlingMovement", &CCharClassEnemyMovement::s_class},
     {"CBillboardCollisionComponent", &CCharClassCollisionComponent::s_class},
     {"CBillboardLifeComponent", kPlain},
     {"CBombMovement", &CCharClassWeaponMovement::s_class},
@@ -49,6 +52,7 @@ constexpr Known kKnown[] = {
     {"CGammaElectricPulse", kPlain},
     {"CGlowflyAnimationComponent", &CCharClassAnimationComponent::s_class},
     {"CGunComponent", kPlain},
+    {"CGunzooMovement", &CCharClassEnemyMovement::s_class},
     {"CHazarousPoolComponent", kPlain},
     {"CHomingMovement", &CCharClassProjectileMovement::s_class},
     {"CInputComponent", kPlain},
@@ -69,6 +73,7 @@ constexpr Known kKnown[] = {
     {"CQueenPlasmaArcComponent", kPlain},
     {"CReturnAreaSmartObjectComponent", kPlain},
     {"CRidleyStormComponent", kPlain},
+    {"CRockIcicleMovement", &CCharClassEnemyMovement::s_class},
     {"CSamusGunComponent", kPlain},
     {"CSamusModelUpdaterComponent", &CCharClassModelUpdaterComponent::s_class},
     {"CSamusMovement", &CCharClassMovementComponent::s_class},

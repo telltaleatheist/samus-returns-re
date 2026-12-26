@@ -47,6 +47,7 @@
 #include "game/world/scenario.h"
 #include "game/world/door_life.h"
 #include "game/world/enemy_life.h"
+#include "game/world/enemy_movement.h"
 #include "game/world/item_life.h"
 #include "game/world/life_component.h"
 #include "game/world/spawn_group.h"
@@ -120,6 +121,7 @@ std::span<CClass* const> all_classes() {
         &game::CTunableCharClassGammaEvolvedAIComponent::s_class,
         &game::CCharClassGulluggAIComponent::s_class,
         &game::CGulluggAIComponent::s_class,
+        &game::CGulluggMovement::s_class,
         &game::CTunableManicMinerBotHiddenMovement::s_class,
         &game::CTunableCharClassManicMinerBotAIComponent::s_class,
         &game::CTunableCharClassMetroidAIComponent::s_class,
@@ -177,9 +179,11 @@ std::span<CClass* const> all_classes() {
         &game::CMultiModelUpdaterComponent::s_class,
         &game::CSamusModelUpdaterComponent::s_class,
         &game::CTunableMorphBallMovement::s_class,
+        &game::CCharClassEnemyMovement::s_class,
         &game::CTunableCharacterMovement::s_class,
         &game::CCharacterMovement::s_class,
         &game::CCharClassMovementComponent::s_class,
+        &game::CSideEnemyMovement::s_class,
         &game::CSamusMovement::s_class,
         &game::CTunableUnlockAreaSmartObjectComponent::s_class,
         &game::CCharClassWeaponMovement::s_class,
@@ -201,6 +205,7 @@ std::span<CClass* const> all_classes() {
         &game::CLogicCamera::s_class,
         &game::CTunableCutscene::s_class,
         &game::CComponent::s_class,
+        &game::CEnemyMovement::s_class,
         &game::CMovementComponent::s_class,
         &game::CTunablePlayerMovement::s_class,
         &game::CPlayerMovement::s_class,

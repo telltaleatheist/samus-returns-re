@@ -106,6 +106,9 @@ class CAIComponent : public CComponent {
     bool shown_placeholder() const { return false; }                 // a boss says its own. @ 0x005E3E20
     void set_placeholder(bool on) { m_placeholder = on; }            // @ 0x005E3E44
 
+    // Its movement stands on the ground. vtable +0x14C. Left out: its path is new (+0x880). @ 0x0025BC54
+    virtual void on_ground_again() { m49 = true; }
+
     // The seconds it stays electrified from now on, 0 for none. @ 0x002592F8
     void electrify(float seconds);
 
@@ -163,6 +166,7 @@ class CAIComponent : public CComponent {
     float m_since_electrified = -1.0f;               // +0x2D0
     float m_electrified_for = -1.0f;                 // +0x2D4, seconds left, none at first
     List<Landmark> m_landmarks;                      // +0x56C, a list with a fixed room in the original
+    float m_speed_factor = 1.0f;                     // +0x7F0, of its settings' speed; its vtable +0x8C, 0x005A1AD0, gives it
     float m_on_screen_for = 0;                       // +0x7F4
     float m_off_screen_for = 0;                      // +0x7F8
     bool m_uses_polygons = false;                    // +0x7FC
@@ -194,6 +198,7 @@ class CGulluggAIComponent : public CBehaviorTreeAIComponent {
     static CClass s_class;   // @ 0x007865FC
     static void declare(Declare<CGulluggAIComponent>& d);
     const CClass* get_class() const override { return &s_class; }
+    bool goes_by_motion_speed() const override { return true; }      // @ 0x005B6B68
 };
 
 // Whom it is after: the player, for one that isn't the player. Left out: another that its own part for it names (+0x198). @ 0x0019E80C

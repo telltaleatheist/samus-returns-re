@@ -26,9 +26,13 @@ SYSTEM = [reflection.INIT_TABLE + 4 * 961]   # the initializer that asks the 3DS
 PORTED = ["CCharClassComponent", "CCharClassModelUpdaterComponent", "CCharClassAnimationComponent", "CCharClassFXComponent", "CCharClassCollisionComponent",
           "CCharClassMenuAnimationChangeComponent", "CCharClassMovementComponent", "CCharClassAimComponent", "CCharClassItemLifeComponent",
           "CCharClassEnemyLifeComponent", "CCharClassAIComponent", "CCharClassBehaviorTreeAIComponent", "CCharClassGulluggAIComponent",
-          "CCharClassWeaponMovement", "CCharClassProjectileMovement"]
+          "CCharClassWeaponMovement", "CCharClassProjectileMovement", "CCharClassEnemyMovement"]
 AI_FIELDS = [("f", 0x60), ("f", 0x64), ("b", 0x69), ("s", 0x90), ("s", 0x94), ("f", 0x9C), ("f", 0xA0), ("b", 0xA4), ("f", 0xA8), ("b", 0xAC), ("b", 0xAD), ("b", 0xAE), ("f", 0xB0),
              ("f", 0xB4), ("f", 0xB8), ("s", 0xBC), ("s", 0xC8), ("b", 0xCC), ("s", 0xD4), ("s", 0xDC), ("v", 0xE0), ("v", 0xEC), ("s", 0xF8), ("v", 0xFC), ("v", 0x108)]
+MOVE_FIELDS = [("f", 0x30), ("f", 0x34), ("b", 0x38), ("f", 0x3C), ("f", 0x40), ("s", 0x44), ("s", 0x48), ("s", 0x4C), ("s", 0x50), ("s", 0x54), ("s", 0x58), ("s", 0x5C), ("s", 0x60), ("s", 0x64),
+               ("s", 0x68), ("s", 0x6C), ("s", 0x70), ("s", 0x74), ("f", 0x78), ("f", 0x7C), ("f", 0x80), ("b", 0x84), ("f", 0x88), ("s", 0x8C), ("s", 0x90), ("s", 0x94),
+               ("s", 0x9C), ("b", 0xA4), ("f", 0xA8), ("f", 0xAC), ("f", 0xB0), ("f", 0xB4), ("f", 0xB8), ("f", 0xBC), ("s", 0xC0), ("s", 0xC4), ("f", 0xC8), ("f", 0xCC),
+               ("f", 0xD0), ("f", 0xD4), ("b", 0xD8), ("b", 0xD9), ("b", 0xDA), ("b", 0xDB), ("b", 0xDC), ("b", 0xDD), ("f", 0xE0), ("b", 0xE4), ("b", 0xE5), ("f", 0xE8)]
 PLAIN = ["CAudioComponent", "CInputComponent", "CGammaElectricPulse"]
 BY_ANCESTOR = ["CGlowflyAnimationComponent", "CTsumuriAcidDroolCollision", "CBossLifeComponent", "CLarvaMetroidLifeComponent"]
 animations, places, records, components, without_fields, initializers = {}, {}, {}, [], [], []
@@ -154,12 +158,12 @@ def show_part(part):
         says += hexed(part + 0x30, 12)
     elif kind == PORTED[9]:
         says += f"{hexed(part + 0x30, 12)} {byte(part + 0x60)}{hexed(part + 0x64, 3)} {byte(part + 0x70)} {byte(part + 0x71)}"
-    elif kind in PORTED[13:]:
+    elif kind in PORTED[13:15]:
         says += f" {text_at(word(part + 0x34))} {text_at(word(part + 0x48))}{hexed(part + 0x5C, 4)}"
         if kind == PORTED[14]:
             says += f" {name_at(part + 0x6C)} {byte(part + 0x70)}"
     elif kind in PORTED[10:]:
-        for letter, at in AI_FIELDS + ([("s", 0x120)] if kind != PORTED[10] else []):
+        for letter, at in MOVE_FIELDS if kind == PORTED[15] else AI_FIELDS + ([("s", 0x120)] if kind != PORTED[10] else []):
             says += {"s": lambda: " " + name_at(part + at), "b": lambda: f" {byte(part + at)}", "f": lambda: hexed(part + at, 1), "v": lambda: hexed(part + at, 3)}[letter]()
     out.append(says)
     for i in range(word(part + 0x1C)):

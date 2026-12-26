@@ -14,6 +14,7 @@
 #include "game/world/ai_component.h"
 #include "game/world/aim_component.h"
 #include "game/world/enemy_life.h"
+#include "game/world/enemy_movement_settings.h"
 #include "game/world/item_life.h"
 #include "game/world/movement.h"
 #include "game/world/projectile_movement.h"
@@ -39,6 +40,11 @@ void show_stream(const MemoryStream& stream) {
     copy.read(bytes.data(), copy.size());
     show_bytes(bytes.data(), bytes.size());
 }
+
+void show_one(const StringId& name) { std::printf(" %s", name.c_str()); }
+void show_one(bool is) { std::printf(" %d", is); }
+template <typename T>
+void show_one(const T& value) { std::printf(" %08x", std::bit_cast<uint32_t>(value)); }
 
 void show_part(const CCharClassComponent& part) {
     std::printf("part %s %s %08x %d %s", part.name.c_str(), part.component.c_str(), bits(part.interval), part.m14,
@@ -69,6 +75,15 @@ void show_part(const CCharClassComponent& part) {
     if (const auto* const p = dynamic_cast<const CCharClassWeaponMovement*>(&part))
         std::printf(" %s %s %08x %08x %08x %08x", p->m_damage_name.c_str(), p->m_source_names.c_str(), p->m_kinds, uint32_t(p->m_type), uint32_t(p->m_lightning), uint32_t(p->m_strength));
     if (const auto* const p = dynamic_cast<const CCharClassProjectileMovement*>(&part)) std::printf(" %s %d", p->m_camera_effect.c_str(), p->m_looks_before);
+    if (const auto* const p = dynamic_cast<const CCharClassEnemyMovement*>(&part)) {
+        const auto show = [](const auto&... each) { (show_one(each), ...); };
+        show(p->can_fall, p->initial_state, p->turn_180, p->idle, p->walking_relax, p->walking_front, p->walking_back, p->walking_front_begins, p->walking_back_begins,
+             p->walking_front_ends, p->walking_back_ends, p->flying_relax, p->flying_front, p->flying_back, p->flying_up, p->flying_down, p->flying_blend, p->flying_up_from,
+             p->flying_down_from, p->has_flying_turn_speed, p->flying_turn_speed, p->side_relax, p->side_walk, p->side_left, p->side_right, p->turns_as_it_moves,
+             p->least_speed_to_turn, p->full_speed_to_turn, p->most_turn_y, p->usual_turn_y, p->most_turn_z, p->usual_turn_z, p->walk_up, p->walk_down, p->walk_up_blend,
+             p->walk_down_blend, p->corner_from, p->corner_until, p->corner_by_distance, p->walk_up_goes_on, p->walk_down_goes_on, p->along_ground, p->on_two_legs,
+             p->moves_when_frozen, p->collision_rounds, p->stops_in_last_round, p->only_its_scenery, p->ground_tolerance);
+    }
     if (const auto* const p = dynamic_cast<const CCharClassAIComponent*>(&part)) {
         const auto real = [](float x) { std::printf(" %08x", bits(x)); };
         const auto three = [&real](const Vector3& v) { real(v.x), real(v.y), real(v.z); };

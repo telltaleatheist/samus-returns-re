@@ -1,8 +1,8 @@
 # What creatures do: the AI part
 
 A creature's AI is a part of it, a `CAIComponent` (`ai_component.h`, vtable 0x6CC11C). It knows how things are around the creature, and has a state that says what it does. Most creatures' state goes
-through a behavior tree. Ported are the part's life, its step, the states, what scripts give it, and the tree with the nodes that the gullugg's has. The attacks and the movement aren't, so a creature
-goes through its tree but doesn't move or attack by it.
+through a behavior tree. Ported are the part's life, its step, the states, what scripts give it, and the tree with the nodes that the gullugg's has. The attacks and the paths aren't, so a creature
+goes through its tree but isn't told where to go or to attack by it. How it moves when it is told: [enemy-movement.md](enemy-movement.md).
 Of the 3DS's classes with an AI of their own, ours has the gullugg's (`CGulluggAIComponent`), a flying creature.
 
 ## A step (0x25B630)

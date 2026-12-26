@@ -213,7 +213,6 @@ class CSamusMovement : public CPlayerMovement {
     };
     AirFriction air_friction() const;                                // @ 0x005AA040
     void move_through_level(StepFrame& frame);                       // vtable +0x108. @ 0x002C718C
-    void find_ground_height(StepFrame& frame);                       // vtable +0x98. @ 0x00329E08
     // It is the top of a block that breaks under her weight, so it doesn't hold her. While time is slow it does. @ 0x005AB214
     bool gives_way(const Touch& touch, Block** which = nullptr) const;
     void drop(float seconds);                                        // off the ground, as if since that long; inline in the original

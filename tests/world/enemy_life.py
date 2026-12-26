@@ -7,7 +7,7 @@ Stood in for: the action's tags (0x1ED38C, 0x5B33F8), the start of an action (0x
 look-up of a tunable number by its name (0x5A4DEC), the next random number (0x103580), the model's colors (0x5E0E30, 0x5860A4), the colliders going out (0x35EF70), and the
 inventory's amounts. Left out, as in ours: what its AI (0x257F68, 0x1BF92C; it is there only as the part begins), its shield, its ice, its target part and who holds it answer; the
 turn to who hit it (0x363B04, whose movement says no here); effects and sounds (0x1A058C, 0x1EF544, 0x2657FC, 0x26694C, 0x5B34D0, 0x18406C, 0x593378); what scripts are told
-(0x2C19B8, 0x20F0F0); the list of targets (0x15D4F0, 0x180B24); a CSideEnemyMovement (0x1EB828 says no). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+(0x2C19B8, 0x20F0F0); the list of targets (0x15D4F0, 0x180B24). Stood in for too: whether its movement is a CSideEnemyMovement (0x1EB828). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os
 from pathlib import Path
@@ -62,11 +62,11 @@ def takes_color():
     return 1
 
 
-NOTHING = (0x257F68, 0x1BF92C, 0x1A058C, 0x1A3BEC, 0x1EF544, 0x2657FC, 0x26694C, 0x18406C, 0x2C19B8, 0x20F0F0, 0x15D4F0, 0x180B24, 0x1EB828, 0x593378, SAYS_NO)
+NOTHING = (0x257F68, 0x1BF92C, 0x1A058C, 0x1A3BEC, 0x1EF544, 0x2657FC, 0x26694C, 0x18406C, 0x2C19B8, 0x20F0F0, 0x15D4F0, 0x180B24, 0x593378, SAYS_NO)
 STANDS = {each: lambda: 0 for each in NOTHING} | {
     SAYS_NO: lambda: 1, 0x5B34D0: lambda: uc.mem_write(guest.arg(3), b"\0") or 0, 0x1ED38C: lambda: int(guest.said(guest.arg(1)) in base.tags), 0x5B33F8: tag, 0x1E1FF8: starts,
     0x203F64: lambda: int(guest.said(guest.arg(1)) in now["actions"]), 0x1D9E7C: place_of, 0x1A5654: lambda: now["player"], 0x5A4DEC: life_by_name, 0x103580: lambda: now["random"],
-    0x5E0E30: color_of, 0x5860A4: takes_color}
+    0x1EB828: lambda: int(now["side"] and guest.arg(0) == now["moves"]), 0x5E0E30: color_of, 0x5860A4: takes_color}
 for at, its in STANDS.items():
     if at in guest.HOOKS:
         uc.hook_del(guest.HOOKS.pop(at))
@@ -155,7 +155,7 @@ class Original:
             tags, rest = rest[:rest.index(".")], rest[rest.index(".") + 1:]
             actions, (hurt, death, frame) = rest[:rest.index(".")], rest[rest.index(".") + 1:]
             base.tags.clear(), base.tags.update(each.replace("~", " ") for each in tags)
-            now.update(actions=actions, hurt=self.values(hurt, 0), death=self.values(death, frame), player=self.hers if how & 8 else 0)
+            now.update(actions=actions, hurt=self.values(hurt, 0), death=self.values(death, frame), player=self.hers if how & 8 else 0, side=how & 128, moves=self.moves)
             guest.put(entity + 0x1A0, 1 if how & 1 else 0)
             guest.put(entity + 0x148, self.moves if how & 2 else 0)
             uc.mem_write(self.moves + 0x81, bytes([how >> 2 & 1]))
@@ -217,7 +217,7 @@ def requests(rng, fresh):
     x, angle = f(0, -350, 1200.5), f(1.5, -1.5, 1.5, -1.5, 0, 0.001)
     tags = {a(TAGS) for _ in range(a((0, 0, 0, 1, 1, 2)))}
     actions = {each for each in ACTIONS if rng.random() < 0.6}
-    how = a((1, 1, 0)) | a((0, 2, 2, 6)) | a((8, 8, 8, 0, 24)) | a((32, 32, 32, 0)) | a((64, 64, 0))
+    how = a((1, 1, 0)) | a((0, 2, 2, 6)) | a((8, 8, 8, 0, 24)) | a((32, 32, 32, 0)) | a((64, 64, 0)) | a((0, 0, 128))
     yield "around", how, x, angle, a(("fLifeHornoad", "fLifeHornoad", "fLifeNobody", "-")), *sorted(tags), ".", *sorted(actions), ".", a(("other", "-")), a(("other", "-", "death")), a((0, 7))
     yield ("colors", *(f(0, 0.25, 0.5, 1) for _ in range(8)))
     yield "poke", bits(200), f(200, 200, 25, 25, 10, 0.5, 0), f(0, 0, 0, 0.5, -1), a((0, 0, 0, 0, 1)), a((1, 1, 1, 1, 2)), f(-1, 0, 0.1, 0.15), f(0, 0.1, 0.15), f(0, 0.15, 0.01)

@@ -21,6 +21,7 @@
 #include "game/world/action_tags.h"
 #include "game/world/actor_class_parts.h"
 #include "game/world/character_movement.h"
+#include "game/world/enemy_movement.h"
 #include "game/world/enemy_life.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
@@ -110,9 +111,11 @@ int main() {
     effects.settings = &effects_settings, ai.settings = &ai_settings;
     Colliders colliders;
     Looks looks;
-    CCharacterMovement moves, her_moves;
+    CCharacterMovement any_moves, her_moves;
+    CSideEnemyMovement side_moves;
     Told her_life;
-    moves.entity = &entity;
+    any_moves.entity = side_moves.entity = &entity;
+    CCharacterMovement* its_moves = &any_moves;
     hers.ways[size_t(Way::kLife)] = &her_life;
     entity.ways[size_t(Way::kModelUpdater)] = &looks;
     std::unique_ptr<Told> part;
@@ -122,7 +125,7 @@ int main() {
         if (what == "new") {
             part = std::make_unique<Told>();
             part->entity = &entity, part->settings = &settings;
-            entity.drift_factor = 1, moves.speed = {0, 0, 0};
+            entity.drift_factor = 1, any_moves.speed = side_moves.speed = {0, 0, 0};
             std::fill_n(looks.mix(0), 4, 0.0f), std::fill_n(looks.mix(1), 4, 0.0f);
         } else if (what == "names") {            // its six actions
             for (StringId* const each : {&part->m_hurt_action, &part->m_death_action, &part->m_hurt_back_action, &part->m_death_back_action, &part->m_death_air_action, &part->m_death_air_back_action})
@@ -137,9 +140,10 @@ int main() {
         } else if (what == "around") {           // what there is of it and of her, how it stands, the tags and actions
             const uint32_t how = words.next();
             entity.ways[size_t(Way::kCollision)] = how & 1 ? &colliders : nullptr;
-            entity.ways[size_t(Way::kMovement)] = how & 2 ? &moves : nullptr;
+            its_moves = how & 128 ? &side_moves : &any_moves;
+            entity.ways[size_t(Way::kMovement)] = how & 2 ? its_moves : nullptr;
             entity.ways[size_t(Way::kAnimation)] = &animation;
-            moves.in_air = how & 4, moves.speed = {1, 2, 3};
+            its_moves->in_air = how & 4, its_moves->speed = {1, 2, 3};
             game_entities().m_player = EntityHandle(how & 8 ? &hers : nullptr);
             her_life.m_state = how & 16 ? CLifeComponent::State::kDead : CLifeComponent::State::kAlive;
             entity.parts.clear();
@@ -199,7 +203,7 @@ int main() {
         std::printf("part %x %x %x %d %x %x %x %d %d %x %x %x\n", bits(p.m_most), bits(p.m_life), bits(p.m44), int(p.m_state), bits(p.m_alive_for), bits(p.m_dead_for), p.m_died_of, p.m_died_specially,
                     p.m_died_charging, bits(p.m_since_sound), bits(p.m_next_sound), bits(p.m_flash_left));
         std::printf("hit at %x %x %x toward %x %x %x, drift %x speed %x\n", bits(p.m_hit_at.x), bits(p.m_hit_at.y), bits(p.m_hit_at.z), bits(p.m_hit_toward.x), bits(p.m_hit_toward.y),
-                    bits(p.m_hit_toward.z), bits(entity.drift_factor), bits(moves.speed.y));
+                    bits(p.m_hit_toward.z), bits(entity.drift_factor), bits(its_moves->speed.y));
         std::printf("colors");
         for (int i = 0; i < 2; ++i)
             for (int j = 0; j < 4; ++j) std::printf(" %x", bits(looks.mix(i)[j]));

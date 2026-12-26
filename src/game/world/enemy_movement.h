@@ -1,0 +1,110 @@
+// How a creature moves through the air: the way that its AI asks for, and the action that shows it. docs/enemy-movement.md.
+#pragma once
+#include <cstdint>
+
+#include "game/world/character_movement.h"
+#include "game/world/enemy_movement_settings.h"
+
+namespace msr::game {
+
+// vtable 0x006CD730. Left out: what one with `along_ground` does (0x002B9BAC, 0x002BBE28), so it stays where it is; what stops one that flies
+// (0x002B80C4, 0x002BC08C, 0x002B705C); where it may not go (0x002BA748); that it turns round (0x002BC504); and who hears how a step ended (+0x304).
+class CEnemyMovement : public CCharacterMovement {
+ public:
+    using State = CCharClassEnemyMovement::State;
+    static constexpr uint32_t k3dsSize = 0x3E4;
+    static CClass s_class;   // @ 0x00799CD4
+    static void declare(Declare<CEnemyMovement>& d);                 // @ 0x002B8AE8
+    const CClass* get_class() const override { return &s_class; }
+
+    CEnemyMovement();                                                // @ 0x002BCD40
+    void take_settings(CCharClassComponent* settings, bool its_own) override;   // @ 0x002BCD24
+    void pre_begin_play() override { has_states = its != nullptr; }             // @ 0x002B72A4
+    void begin_play() override;                                      // @ 0x002BC998
+    void renew() override;                                           // @ 0x002B7698
+    void put_away() override;                                        // @ 0x002B7F28
+    void take_step(float delta) override;                            // @ 0x002B7530
+    void air_changed() override;                                     // @ 0x002B7C24
+    bool falls() const override { return may_fall && CCharacterMovement::falls(); }   // @ 0x002B71CC
+    float motion_speed() const override;                             // @ 0x005A9208
+    void ask_for(const Vector3* way, const Vector3* look, const float* how_much) override;   // @ 0x002B951C
+    void find_ground_height(StepFrame& frame) override;              // @ 0x002B7174
+
+    // Its AI asks it to go that way, to look that way, and how much; null for what stays. vtable +0xC8. @ 0x002B8B7C
+    virtual void ask_to_go(const Vector3* way, const Vector3* look, const float* how_much);
+    virtual void set_angles(Vector3& /*angles*/) const {}            // vtable +0x130, for how it moves. @ 0x002BCD3C
+    virtual bool turns_as_it_moves() const { return false; }         // vtable +0x134. @ 0x002B9BA4
+
+    void set_state(MemoryStream& given);                             // "SetState". @ 0x002BC8A0
+
+    Vector3 asked_way{0, 0, 0};                      // +0x1F8, for the next step
+    Vector3 asked_look{0, 0, 0};                     // +0x204
+    float asked_how_much = 0;                        // +0x210
+    bool has_ground_height = true;                   // +0x214
+    bool may_fall = true;                            // +0x215
+    float since_turn = 0;                            // +0x218, seconds
+    // What it shows: 0 anything, 1 it stays, 2 and 3 forward and back, 4 and 5 up and down, 6 it was stopped.
+    uint8_t shows = 0;                               // +0x21C
+    bool is_limited = true;                          // +0x21D
+    State state = State::kUnset;                     // +0x228, there the state itself, whose number is at its +0x08
+    // +0x22C not kept, 4 bytes: the state before
+    bool has_states = false;                         // +0x230, there how many: they are put in the machine of its states before play begins
+    // +0x234 not kept, 32 bytes: which
+    // +0x254 not kept, 7 bytes: the state that is asked for, and what could put it off, which nothing ported does
+    bool looks_right = true;                         // +0x25C, as it began
+    // +0x260 not kept, 161 bytes: along the ground
+    bool takes_class_scale = false;                  // +0x301, at each step
+    // +0x304 not kept, 80 bytes: who hears how a step ended
+    float seconds_flying = 0;                        // +0x354
+    float seconds_not_flying = 0;                    // +0x358
+    // +0x35C not kept, 1 byte: it looks for ground to follow
+    bool shows_fall = true;                          // +0x35D, not since it began
+    // +0x360 not kept, 128 bytes: the four states, who hears of an action's end (+0x3CC), and +0x3DC
+    const CCharClassEnemyMovement* its = nullptr;    // +0x3E0, its settings
+
+ protected:
+    void ask_next(const Vector3* way, const Vector3* look, const float* how_much);   // what isn't given stays as in this step
+
+ private:
+    void change_state(State to);                                     // @ 0x006A9920
+    void fly(float delta);                                           // vtable +0x148. @ 0x002BACF0
+    // Starts the action for how it moves, and goes by that one instead. @ 0x002BA2B0
+    void show_move(StepFrame& frame, Vector3& new_look);
+    ActionAsked action_to_show();                                    // as its state has it, vtable +0x1C of that
+    StringId flying_action(float* seconds);                          // @ 0x003A12D8
+};
+
+// One that is seen from the side, and looks left or right. vtable 0x006D2968
+class CSideEnemyMovement : public CEnemyMovement {
+ public:
+    static constexpr uint32_t k3dsSize = 0x3F4;
+    static CClass s_class;   // @ 0x00791754
+    static void declare(Declare<CSideEnemyMovement>&);
+    const CClass* get_class() const override { return &s_class; }
+
+    void begin_play() override;                                      // @ 0x0034E150
+    bool keeps_its_angles() const override;                          // @ 0x005B3280
+    // It looks where it goes, and `look` counts for nothing. @ 0x0034DF3C
+    void ask_to_go(const Vector3* way, const Vector3* look, const float* how_much) override;
+    void set_angles(Vector3& angles) const override;                 // @ 0x0034E1E8
+    bool turns_as_it_moves() const override { return its && its->turns_as_it_moves; }   // @ 0x0034E024
+
+    // +0x3E4 not kept, 4 bytes: its settings once more
+    Vector3 first_angles{0, 0, 0};                   // +0x3E8
+};
+
+// vtable 0x006CF450
+class CGulluggMovement : public CSideEnemyMovement {
+ public:
+    static constexpr uint32_t k3dsSize = 0x3F8;
+    static CClass s_class;   // @ 0x00786688
+    static void declare(Declare<CGulluggMovement>&);
+    const CClass* get_class() const override { return &s_class; }
+
+    void ask_to_go(const Vector3* way, const Vector3* look, const float* how_much) override;   // @ 0x0034DE50
+    void set_angles(Vector3& angles) const override;                 // @ 0x0034E1BC
+
+    bool looks_along = false;                        // +0x3F4, turned the way that it is told to look
+};
+
+}  // namespace msr::game

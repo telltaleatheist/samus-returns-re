@@ -60,6 +60,8 @@ class CComponent : public CTypedObject {
     virtual void turned(const Vector3&) {}
     // Ours too, of a model or a billboard: it isn't in the camera's view. 0x001BBDC4 and 0x001BBDF0 look into them for it.
     virtual bool is_out_of_view() const { return false; }
+    // Ours too, of an AI, for its movement: it goes the way asked for by its settings' speed. Its vtable +0x84. @ 0x005A0ACC
+    virtual bool goes_by_motion_speed() const { return false; }
     // Ours alone, of a model: what is drawn, which an animation moves.
     virtual DrawnModel* drawn_model() { return nullptr; }
 

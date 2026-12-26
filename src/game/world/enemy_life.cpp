@@ -176,7 +176,6 @@ void CEnemyLifeComponent::died(State before, const Hit* given) {
     if (auto* const moves = dynamic_cast<CMovementComponent*>(entity->way(Way::kMovement))) moves->speed = {0, 0, 0};
 }
 
-// Left out: that a CSideEnemyMovement's has no other for each side.
 void CEnemyLifeComponent::play_death(const Hit& hit) {
     static const uint32_t kFrame = name_hash("Frame");
     if (const ActionCall::Span* const tweak = action_tag(*entity, "Tweak Death Action")) {
@@ -197,6 +196,11 @@ void CEnemyLifeComponent::play_death(const Hit& hit) {
     }
     if (from_behind && plays(m_death_back_action)) return;
     if (m_death_action.empty()) return;
+    static const StringId kSeenFromSide("CSideEnemyMovement");
+    if (moves && is_of(*moves, kSeenFromSide)) {
+        plays(m_death_action);
+        return;
+    }
     const std::string sided = std::string(entity->place.angles().y < 0 ? "left" : "right") + m_death_action.c_str();
     plays(has_action(*entity, sided.c_str()) ? StringId(sided.c_str()) : m_death_action);
 }

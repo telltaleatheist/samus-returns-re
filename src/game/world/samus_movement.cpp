@@ -713,22 +713,6 @@ void CSamusMovement::move_through_level(StepFrame& frame) {
     if (!on_ground) find_crushing(state);
 }
 
-// Left out: the ground far below, looked for while she flies.
-void CSamusMovement::find_ground_height(StepFrame& frame) {
-    const Collider* const its = ground.m_collider.get();
-    if (!its || !its->m_shape) return;
-    Vector3 place = frame.to.place();
-    if (its->m_shape->kind() != ShapeKind::kPolygons) {
-        place.z = ground.m_contact.m_at.z;
-    } else {
-        const auto& polygons = static_cast<const PolygonsShape&>(*its->m_shape).m_polygons;
-        if (const uint32_t number = ground.m_edge >> 16 & 0x7FFF; number < polygons.size())
-            place.z = canonical(polygons.begin()[number].m18 + product(its->m_place, its->m_shape->m_place).rows[2][3]);
-    }
-    last_ground_height = place.z;
-    frame.to.put_at(place);
-}
-
 bool CSamusMovement::gives_way(const Touch& touch, Block** which) const {
     const Vector3 &at = touch.m_contact.m_at, from = entity->place.place();
     const Vector3 toward{canonical(at.x - from.x), canonical(at.y - from.y), canonical(at.z - from.z)};

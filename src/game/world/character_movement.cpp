@@ -3,15 +3,18 @@
 #include <algorithm>
 #include <bit>
 #include <cmath>
+#include <limits>
 
 #include "crt/arm_float.h"
 #include "game/collision/collider.h"
+#include "game/collision/find_contact.h"
 #include "game/collision/plane.h"
 #include "game/reflection/declare.h"
 #include "game/world/action_tags.h"
 #include "game/world/animation_component.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
+#include "game/world/level_shapes.h"
 
 namespace msr::game {
 
@@ -169,6 +172,26 @@ ActionAsked CCharacterMovement::fall_end() const {
     names_action(*says, &asked.name);
     says->get(kMaintain, &asked.keeps_seconds);
     return asked;
+}
+
+void CCharacterMovement::find_ground_height(StepFrame& frame) {
+    if (Collider* const usual = !ground.m_collider && is_flying() && g_level_shapes ? usual_collider() : nullptr) {
+        constexpr float kFlattest = -0.3f, kFar = 3000.0f;      // from 0x00329F24, 0x00329F20
+        Touch far;
+        if (find_ground(g_level_shapes->m_space, m1C8, *usual, entity->place.place(), {kDown, kFar, std::numeric_limits<float>::max(), 0, kFlattest}, nullptr, &far)) keep_touch(far);
+    }
+    const Collider* const its = ground.m_collider.get();
+    if (!its || !its->m_shape) return;
+    Vector3 place = frame.to.place();
+    if (its->m_shape->kind() != ShapeKind::kPolygons) {
+        place.z = ground.m_contact.m_at.z;
+    } else {
+        const auto& polygons = static_cast<const PolygonsShape&>(*its->m_shape).m_polygons;
+        if (const uint32_t number = ground.m_edge >> 16 & 0x7FFF; number < polygons.size())
+            place.z = canonical(polygons.begin()[number].m18 + product(its->m_place, its->m_shape->m_place).rows[2][3]);
+    }
+    last_ground_height = place.z;
+    frame.to.put_at(place);
 }
 
 ActionAsked CCharacterMovement::to_run(bool only_after) const {

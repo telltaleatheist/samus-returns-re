@@ -36,7 +36,7 @@ void add_once_begun(float* seconds, float delta) { if (0 <= *seconds) add(second
 void count_down(float* seconds, float delta) {
     if (!(0 < *seconds)) return;
     const float left = canonical(*seconds - delta);
-    *seconds = left <= 0 ? 0.0f : left;
+    *seconds = left > 0 ? left : 0.0f;
 }
 void add_to_one(bool holds, float* held, float* not_held, float delta) {
     add(holds ? held : not_held, delta);

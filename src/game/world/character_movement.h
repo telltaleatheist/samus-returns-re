@@ -6,22 +6,13 @@
 
 #include "game/collision/mover.h"
 #include "game/graphics/object_place.h"
+#include "game/world/action_asked.h"
 #include "game/world/movement.h"
 
 namespace msr::game {
 
 class Collider;
 class CCollisionComponent;
-
-// An action to start and how, as another one's tag names it. Without a name none is.
-struct ActionAsked {
-    static constexpr uint32_t k3dsSize = 0x14;
-    StringId name;                                   // +0x00
-    float seconds = -1;                              // +0x04, to pass over in; below 0: its own
-    bool keeps_seconds = false;                      // +0x08
-    int32_t frame = 0;                               // +0x0C
-    bool only_after = false;                         // +0x10
-};
 
 // One step on its way: where the entity stands, how it is carried, and where it comes to.
 struct StepFrame {
@@ -57,6 +48,9 @@ class CCharacterMovement : public CMovementComponent,   // +0x00
     virtual Collider* usual_collider();                              // vtable +0xFC, "Character". @ 0x005AFDDC
     virtual void use_collider(Collider* to) { m_usual = to; }        // vtable +0x100. @ 0x0032A6B0
     virtual void ground_changed();                                   // vtable +0x104, on_ground did. @ 0x0032B4A0
+
+    // The depth of the ground that it is on, or far below it while it flies. vtable +0x98. @ 0x00329E08
+    virtual void find_ground_height(StepFrame& frame);
 
     // Its collider, put where it is now. @ 0x001EB9FC
     Collider* collider();

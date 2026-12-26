@@ -59,7 +59,7 @@ class CMovementComponent : public CComponent {
     void start_over_from_here();                                     // vtable +0xB0. @ 0x00343FD4
     bool goes_through_all() const;                                   // vtable +0x80. @ 0x0034440C
     virtual bool keeps_its_angles() const;                                 // vtable +0x94. @ 0x005B26D4
-    float motion_speed() const;                                      // vtable +0xAC. @ 0x005B25E4
+    virtual float motion_speed() const;                              // vtable +0xAC. @ 0x005B25E8
     bool is_flying() const;                                          // @ 0x005B2808
     void set_speed(const Vector3& to);                               // @ 0x00203F04
     void leave_ground();                                             // inline at 0x0034454C
@@ -69,13 +69,13 @@ class CMovementComponent : public CComponent {
     static Vector3 along_floor(bool in_air, const Touch& floor);
     void find_real_speed(float delta);                               // from where it was. @ 0x002CA688
     // How the action at play carries it in this step, and what is left of one that was cut short: the way as it is, the way along the floor, the
-    // turn, and the side to which it looks after it. @ 0x00344EFC
+    // turn, and the side to which it looks after it. One whose AI says so goes the way asked for, too. @ 0x00344EFC
     void go_by_action(float delta, ObjectPlace& to, Vector3& raw, Vector3& carried, Matrix& turn, Vector3& new_look) const;
 
     // Left out, as what they need isn't ported: taking over from another entity's (+0x3C, 0x0032A1B0), events (+0x74, 0x00344918), the ground's
-    // height (+0x98), a place corrected by the model's height (+0x9C), and starting an action for a way (+0xC8, 0x003446C8).
+    // height (+0x98; a character's is ported), a place corrected by the model's height (+0x9C), and starting an action for a way (+0xC8, 0x003446C8).
 
-    // +0x2D not kept, 1 byte: set by 0x003446C8, which isn't ported
+    bool was_asked = false;                          // +0x2D, to go some way, once; of an enemy alone here
     Vector3 way{1, 0, 0};                            // +0x30, the way asked for
     Vector3 last_way{1, 0, 0};                       // +0x3C, in the step before
     Vector3 look{1, 0, 0};                           // +0x48, the way it looks
@@ -110,7 +110,7 @@ class CMovementComponent : public CComponent {
     const CCharClassMovementComponent& settings_of_it() const;   // ours alone; the plain ones when its file's aren't ported
 
  private:
-    void carry(ObjectPlace& to, const Matrix& motion, Vector3& raw, Vector3& carried) const;   // @ 0x00345384
+    void carry(float delta, ObjectPlace& to, const Matrix* motion, Vector3& raw, Vector3& carried) const;   // @ 0x00345384
     Vector3 project(const Vector3& along, const Vector3& moved) const;                         // @ 0x00345A24, 0x00345B2C
     void turn_by_action(ObjectPlace& to, const Matrix* kept, const Matrix* ahead, Matrix& turn, Vector3& new_look) const;   // @ 0x00345634
 };

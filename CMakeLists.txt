@@ -297,6 +297,9 @@ add_library(msr_game STATIC
   src/game/world/ai_component.cpp
   src/game/world/ai_states.cpp
   src/game/world/enemy_life.cpp
+  src/game/world/enemy_movement.cpp
+  src/game/world/action_asked.cpp
+  src/game/world/enemy_movement_settings.cpp
   src/game/world/life_component.cpp
   src/game/world/spawn_group.cpp
   src/game/world/spawn_point.cpp
@@ -482,6 +485,8 @@ target_link_libraries(samus_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(samus_in_play_probe PRIVATE tests/graphics)
 add_executable(ai_probe EXCLUDE_FROM_ALL tests/world/ai_probe.cpp)
 target_link_libraries(ai_probe PRIVATE msr_game)
+add_executable(enemy_movement_probe EXCLUDE_FROM_ALL tests/world/enemy_movement_probe.cpp)
+target_link_libraries(enemy_movement_probe PRIVATE msr_game)
 add_executable(spawns_probe EXCLUDE_FROM_ALL tests/world/spawns_probe.cpp)
 target_link_libraries(spawns_probe PRIVATE msr_game)
 add_executable(spawns_in_play_probe EXCLUDE_FROM_ALL tests/world/spawns_in_play_probe.cpp src/app/run_game.cpp)

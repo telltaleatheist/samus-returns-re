@@ -23,6 +23,7 @@ stories 1 to 4 and 7 below are ported. It was read as decompiled C, once; what w
 | `CPlayerMovement` | 0x6CEA6C, 0x2DEF1C (216) | what Samus and the ball share |
 | `CSamusMovement` | 0x6CDC74, 0x2CCC88 (1,216) | everything below |
 | `CMorphBallMovement` | 0x6D2208, 0x343508 | the ball and the Spider Ball |
+| `CEnemyMovement` | 0x6CD730, 0x2BCD40 | the creatures ([enemy-movement.md](enemy-movement.md)) |
 
 Her step with everything it calls directly is 162 KB, but only 28 KB of that is movement; the rest is animation, sound, effects and
 the sweep. The ball needs 40 KB more.
@@ -298,7 +299,7 @@ Nothing in her movement has a speed for the ground: **the animation carries her*
    "spinfallend" or "spinfallend2run" (0x2CA3FC).
 
 **Left out by name:** while she aims, which side she looks to and that she may go backwards (+0x2DC, +0x2E0, her aim's +0x178 and +0x17C, "relaxanalogwideturn"), that her gun is told of a turn (0x2AC8B8), Samus's own time in
-slow motion (0x2DD92C), an enemy's "motion speed" and a push for a time (+0x16C and +0x15C, in 0x345384), and the Grapple Beam's gravity.
+slow motion (0x2DD92C), a push for a time (+0x15C, in 0x345384), and the Grapple Beam's gravity.
 
 ## The mover (0x5432A8)
 

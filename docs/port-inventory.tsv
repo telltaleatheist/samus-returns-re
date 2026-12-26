@@ -6302,7 +6302,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0025B630	1392	36		900	enemies	high	class 0079A674: vtable	src/game/world/ai_component.cpp CAIComponent::step	ai	
 0025BBA0	124	4		900	enemies	high	file 900: between 0025B630 and 0025BC64			
 0025BC1C	56			900	enemies	high	file 900: between 0025B630 and 0025BC64			
-0025BC54	16			900	enemies	high	file 900: between 0025B630 and 0025BC64			
+0025BC54	16			900	enemies	high	file 900: between 0025B630 and 0025BC64	src/game/world/ai_component.h CAIComponent::on_ground_again	enemy_movement	
 0025BC64	1344	36		900	enemies	high	file 900: reads its variable 0075CA4C			
 0025C1A4	4				enemies	likely	related code 1.00, strength 2.0: neighbors			
 0025C1A8	4			590	enemies	high	class 0078BA58: vtable			0025C1AC
@@ -8021,43 +8021,43 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002B6FC4	80	4		883	engine	high	class 00799C48: vtable			
 002B7014	72	4		883	engine	high	class 00799C48: vtable			
 002B705C	280	8			unknown	none	no evidence			
-002B7174	84	4			unknown	none	no evidence			
+002B7174	84	4			unknown	none	no evidence	src/game/world/enemy_movement.cpp CEnemyMovement::find_ground_height	enemy_movement	
 002B71C8	4				unknown	none	no evidence			002B71CC
-002B71CC	24				enemies	weak	related code 0.71, strength 1.0: neighbors			
+002B71CC	24				enemies	weak	related code 0.71, strength 1.0: neighbors	src/game/world/enemy_movement.h CEnemyMovement::falls	enemy_movement	
 002B71E4	124	16			enemies	likely	related code 0.93, strength 2.5: callers, neighbors			
 002B7260	64		create	884	enemies	high	class 00799CD4: create			
 002B72A0	4			633	bosses	high	class 0078D474: vtable			002B72A4
-002B72A4	444			884	enemies	high	class 00799CD4: vtable			
+002B72A4	444			884	enemies	high	class 00799CD4: vtable	src/game/world/enemy_movement.h CEnemyMovement::pre_begin_play	enemy_movement	
 002B7460	204	4			enemies	likely	related code 1.00, strength 2.8: callers, neighbors			
 002B752C	4				enemies	weak	related code 1.00, strength 1.5: neighbors			002B7530
-002B7530	356				unknown	none	no evidence			
+002B7530	356				unknown	none	no evidence	src/game/world/enemy_movement.cpp CEnemyMovement::take_step	enemy_movement	
 002B7694	4			453	enemies	high	class 0078694C: vtable			002B7698
-002B7698	68	4		884	enemies	high	class 00799CD4: vtable			
+002B7698	68	4		884	enemies	high	class 00799CD4: vtable	src/game/world/enemy_movement.cpp CEnemyMovement::renew	enemy_movement	
 002B76DC	1352	12		884	enemies	high	file 884: reads its variable 0075AEFC			
-002B7C24	772	32		884	enemies	high	file 884: between 002B76DC and 002B7F28			
-002B7F28	296			884	enemies	high	class 00799CD4: vtable			
+002B7C24	772	32		884	enemies	high	file 884: between 002B76DC and 002B7F28	src/game/world/enemy_movement.cpp CEnemyMovement::air_changed	enemy_movement	
+002B7F28	296			884	enemies	high	class 00799CD4: vtable	src/game/world/enemy_movement.cpp CEnemyMovement::put_away	enemy_movement	
 002B8050	116	8		884	enemies	high	file 884: between 002B7F28 and 002B80C4			
 002B80C4	2012	40		884	enemies	high	file 884: reads its variable 00799D18			
 002B88A0	584	4		884	enemies	high	file 884: between 002B80C4 and 002B8AE8			
-002B8AE8	148	40	fields	884	enemies	high	class 00799CD4: fields			
-002B8B7C	212			884	enemies	high	file 884: between 002B8AE8 and 002B93FC			
+002B8AE8	148	40	fields	884	enemies	high	class 00799CD4: fields	src/game/world/enemy_movement.cpp CEnemyMovement::declare	registrations	
+002B8B7C	212			884	enemies	high	file 884: between 002B8AE8 and 002B93FC	src/game/world/enemy_movement.cpp CEnemyMovement::ask_to_go	enemy_movement	
 002B8C50	1196	16		884	enemies	high	file 884: between 002B8AE8 and 002B93FC			
 002B90FC	516			884	enemies	high	file 884: between 002B8AE8 and 002B93FC			
 002B9300	252			884	enemies	high	file 884: between 002B8AE8 and 002B93FC			
 002B93FC	288	20		884	enemies	high	class 00799CD4: vtable			
-002B951C	104			884	enemies	high	file 884: between 002B93FC and 002B99E8			
+002B951C	104			884	enemies	high	file 884: between 002B93FC and 002B99E8	src/game/world/enemy_movement.cpp CEnemyMovement::ask_for	enemy_movement	
 002B9584	428			884	enemies	high	file 884: between 002B93FC and 002B99E8			
 002B9730	240	4		884	enemies	high	file 884: between 002B93FC and 002B99E8			
 002B9820	456	20		884	enemies	high	file 884: between 002B93FC and 002B99E8			
 002B99E8	444	4		884	enemies	high	file 884: reads its variable 00799CF4			
-002B9BA4	8			884	enemies	high	file 884: between 002B99E8 and 002B9BAC			
+002B9BA4	8			884	enemies	high	file 884: between 002B99E8 and 002B9BAC	src/game/world/enemy_movement.h CEnemyMovement::turns_as_it_moves	enemy_movement	
 002B9BAC	1796	80		884	enemies	high	file 884: reads its variable 00799D3C			
-002BA2B0	776	24		884	enemies	high	file 884: reads its variable 00799CF4			
+002BA2B0	776	24		884	enemies	high	file 884: reads its variable 00799CF4	src/game/world/enemy_movement.cpp CEnemyMovement::show_move	enemy_movement	
 002BA5B8	400			884	enemies	high	file 884: between 002BA2B0 and 002BACF0			
 002BA748	1120	24		884	enemies	high	file 884: between 002BA2B0 and 002BACF0			
 002BABA8	224	4		884	enemies	high	file 884: between 002BA2B0 and 002BACF0			
 002BAC88	104			884	enemies	high	file 884: between 002BA2B0 and 002BACF0			
-002BACF0	1800	76		884	enemies	high	file 884: reads its variable 00799D3C			
+002BACF0	1800	76		884	enemies	high	file 884: reads its variable 00799D3C	src/game/world/enemy_movement.cpp CEnemyMovement::fly	enemy_movement	
 002BB3F8	104			884	enemies	high	file 884: between 002BACF0 and 002BBB34			
 002BB460	1104	20		884	enemies	high	file 884: between 002BACF0 and 002BBB34			002BB8B0
 002BB8B0	644	8		884	enemies	high	file 884: between 002BACF0 and 002BBB34			
@@ -8070,11 +8070,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002BC654	72	4		884	enemies	high	file 884: between 002BC08C and 002BC8A0			
 002BC69C	412	12		884	enemies	high	file 884: between 002BC08C and 002BC8A0			
 002BC838	104			884	enemies	high	file 884: between 002BC08C and 002BC8A0			
-002BC8A0	248	20		884	enemies	high	class 00799CD4: accessor			
-002BC998	908	12		884	enemies	high	class 00799CD4: vtable			
-002BCD24	24			884	enemies	high	class 00799CD4: vtable			
-002BCD3C	4			884	enemies	high	file 884: between 002BCD24 and 002BCD40			
-002BCD40	636	28		884	enemies	high	class 00799CD4: constructor			
+002BC8A0	248	20		884	enemies	high	class 00799CD4: accessor	src/game/world/enemy_movement.cpp CEnemyMovement::set_state	enemy_movement	
+002BC998	908	12		884	enemies	high	class 00799CD4: vtable	src/game/world/enemy_movement.cpp CEnemyMovement::begin_play	enemy_movement	
+002BCD24	24			884	enemies	high	class 00799CD4: vtable	src/game/world/enemy_movement.cpp CEnemyMovement::take_settings	enemy_movement	
+002BCD3C	4			884	enemies	high	file 884: between 002BCD24 and 002BCD40	src/game/world/enemy_movement.h CEnemyMovement::set_angles	enemy_movement	
+002BCD40	636	28		884	enemies	high	class 00799CD4: constructor	src/game/world/enemy_movement.cpp CEnemyMovement::CEnemyMovement	enemy_movement	
 002BCFBC	16			884	enemies	high	class 00799CD4: vtable			
 002BCFCC	4			729	enemies	high	class 00791754: vtable			002BCFD0
 002BCFD0	236	12		884	enemies	high	class 00799CD4: vtable			
@@ -9853,7 +9853,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00329DAC	4		fields	707	bosses	high	class 0079091C: fields			
 00329DB0	16			707	bosses	high	class 0079091C: vtable			
 00329DC0	72				unknown	none	no evidence			
-00329E08	288	16			unknown	none	no evidence	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
+00329E08	288	16			unknown	none	no evidence	src/game/world/character_movement.cpp CCharacterMovement::find_ground_height	enemy_movement samus_falls samus_falls_in_levels	
 00329F28	40				unknown	none	no evidence	src/game/world/character_movement.cpp	movements movements_real	
 00329F50	348	12			unknown	none	no evidence			
 0032A0AC	100	4			samus	weak	related code 0.70, strength 1.4: callers, neighbors	src/game/world/character_movement.cpp	movements movements_real	
@@ -10206,12 +10206,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00344918	1424	68		886	engine	high	class 00799DEC: vtable			
 00344EA8	80			886	engine	high	file 886: between 00344918 and 00344EF8	src/game/world/movement.cpp	movements movements_real	
 00344EF8	4			886	engine	high	class 00799DEC: vtable			
-00344EFC	508	8			unknown	none	no evidence	src/game/world/movement.cpp CMovementComponent::go_by_action	samus_walks samus_walks_in_first_level	
+00344EFC	508	8			unknown	none	no evidence	src/game/world/movement.cpp CMovementComponent::go_by_action	enemy_movement samus_walks samus_walks_in_first_level	
 003450F8	112			739	samus	high	class 00791CE4: vtable			00345168
 00345168	164	16		886	engine	high	class 00799DEC: vtable	src/game/world/movement.cpp	movements movements_real	
 0034520C	116	8		886	engine	high	file 886: between 00345168 and 00345634	src/game/world/movement.cpp	samus_falls samus_falls_in_levels	
 00345280	260	12		886	engine	high	file 886: between 00345168 and 00345634			
-00345384	620	8		886	engine	high	file 886: between 00345168 and 00345634	src/game/world/movement.cpp CMovementComponent::carry	samus_walks samus_walks_in_first_level	
+00345384	620	8		886	engine	high	file 886: between 00345168 and 00345634	src/game/world/movement.cpp CMovementComponent::carry	enemy_movement samus_walks samus_walks_in_first_level	
 003455F0	4			886	engine	high	file 886: between 00345168 and 00345634	src/game/world/movement.h colliders_are_new	movements	
 003455F4	64			886	engine	high	file 886: between 00345168 and 00345634			
 00345634	856	20		886	engine	high	file 886: reads its variable 00799E0C	src/game/world/movement.cpp CMovementComponent::turn_by_action	samus_walks samus_walks_in_first_level	
@@ -10343,15 +10343,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0034DDDC	104	8	create	729	enemies	high	class 00791754: create			
 0034DE44	8			729	enemies	high	class 00791754: vtable			
 0034DE4C	4		fields	729	enemies	high	class 00791754: fields			
-0034DE50	236			729	enemies	high	file 729: between 0034DE4C and 0034E0F8			0034DF3C
-0034DF3C	232	12		729	enemies	high	file 729: between 0034DE4C and 0034E0F8			
-0034E024	28			729	enemies	high	file 729: between 0034DE4C and 0034E0F8			
+0034DE50	236			729	enemies	high	file 729: between 0034DE4C and 0034E0F8	src/game/world/enemy_movement.cpp CGulluggMovement::ask_to_go	enemy_movement	0034DF3C
+0034DF3C	232	12		729	enemies	high	file 729: between 0034DE4C and 0034E0F8	src/game/world/enemy_movement.cpp CSideEnemyMovement::ask_to_go	enemy_movement	
+0034E024	28			729	enemies	high	file 729: between 0034DE4C and 0034E0F8	src/game/world/enemy_movement.h CSideEnemyMovement::turns_as_it_moves	enemy_movement	
 0034E040	184	4		729	enemies	high	file 729: between 0034DE4C and 0034E0F8			
 0034E0F8	88	8		729	enemies	high	file 729: reads its variable 00791774			
-0034E150	84			729	enemies	high	class 00791754: vtable			
+0034E150	84			729	enemies	high	class 00791754: vtable	src/game/world/enemy_movement.cpp CSideEnemyMovement::begin_play	enemy_movement	
 0034E1A4	24			729	enemies	high	class 00791754: vtable			
-0034E1BC	44			729	enemies	high	file 729: between 0034E1A4 and 0034E318			0034E1E8
-0034E1E8	304	12		729	enemies	high	file 729: between 0034E1A4 and 0034E318			
+0034E1BC	44			729	enemies	high	file 729: between 0034E1A4 and 0034E318	src/game/world/enemy_movement.cpp CGulluggMovement::set_angles	enemy_movement	0034E1E8
+0034E1E8	304	12		729	enemies	high	file 729: between 0034E1A4 and 0034E318	src/game/world/enemy_movement.cpp CSideEnemyMovement::set_angles	enemy_movement	
 0034E318	68	8		729	enemies	high	class 00791754: constructor			
 0034E35C	16			729	enemies	high	class 00791754: vtable			
 0034E36C	104	4	create	752	world	high	class 00792458: create			
@@ -11628,7 +11628,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003A12A4	24	4		812	bosses	high	class 007945E8: constructor			
 003A12BC	16			812	bosses	high	class 007945E8: vtable			
 003A12CC	12				bosses	weak	related code 0.83, strength 1.0: neighbors			
-003A12D8	724	40			unknown	none	no evidence			
+003A12D8	724	40			unknown	none	no evidence	src/game/world/enemy_movement.cpp CEnemyMovement::flying_action	enemy_movement	
 003A15AC	4				unknown	none	no evidence			
 003A15B0	32	4			enemies	weak	related code 0.67, strength 1.5: callers			
 003A15D0	4				unknown	none	no evidence			
@@ -11983,7 +11983,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003B4510	16			663	engine	high	class 0078E840: vtable			
 003B4520	64		create	726	enemies	high	class 00791560: create			
 003B4560	64			726	enemies	high	file 726: between 003B4520 and 003B45A0			
-003B45A0	4632	3072	fields	726	enemies	high	class 00791560: fields			
+003B45A0	4632	3072	fields	726	enemies	high	class 00791560: fields	src/game/world/enemy_movement_settings.cpp CCharClassEnemyMovement::declare	registrations	
 003B57B8	512	116		726	enemies	high	class 00791560: constructor			
 003B59B8	180	4		726	enemies	high	class 00791560: vtable			
 003B5A6C	176	4		726	enemies	high	class 00791560: vtable			
@@ -18286,7 +18286,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A0A34	52				unknown	none	no evidence			005A0A68
 005A0A68	80	4			unknown	none	no evidence			
 005A0AB8	20				unknown	none	no evidence			
-005A0ACC	8				enemies	weak	related code 1.00, strength 1.0: neighbors			
+005A0ACC	8				enemies	weak	related code 1.00, strength 1.0: neighbors	src/game/world/component.h CComponent::goes_by_motion_speed	enemy_movement	
 005A0AD4	3020	32			enemies	likely	related code 1.00, strength 2.1: callers, neighbors			
 005A16A0	116	4			unknown	none	no evidence			
 005A1714	956	20			enemies	weak	related code 1.00, strength 1.3: neighbors, callees			
@@ -18599,7 +18599,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A8FDC	60				unknown	none	no evidence			
 005A9018	288	4			unknown	none	no evidence			
 005A9138	208	16			unknown	none	no evidence			
-005A9208	64				unknown	none	no evidence			
+005A9208	64				unknown	none	no evidence	src/game/world/enemy_movement.cpp CEnemyMovement::motion_speed	enemy_movement	
 005A9248	28				unknown	none	no evidence			
 005A9264	20				bosses	weak	related code 0.71, strength 2.4: callers			
 005A9278	12	4	returns constant	884	enemies	high	class 00799CD4: vtable			
@@ -18965,7 +18965,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B30D8	16				samus	weak	related code 0.61, strength 1.0: neighbors			
 005B30E8	256	12			unknown	none	no evidence			
 005B31E8	152	8			unknown	none	no evidence			
-005B3280	28				unknown	none	no evidence			
+005B3280	28				unknown	none	no evidence	src/game/world/enemy_movement.cpp CSideEnemyMovement::keeps_its_angles	enemy_movement	
 005B329C	12				enemies	weak	related code 0.83, strength 1.0: neighbors			
 005B32A8	12	4	returns constant	729	enemies	high	class 00791754: vtable			
 005B32B4	12	4	returns constant	752	world	high	class 00792458: vtable			
@@ -19040,7 +19040,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B6750	1024	20			unknown	none	no evidence			
 005B6B50	12	4	returns constant	433	enemies	high	class 00785E60: vtable			
 005B6B5C	12	4	returns constant	443	enemies	high	class 007863CC: vtable			
-005B6B68	8				enemies	likely	related code 1.00, strength 2.0: neighbors			
+005B6B68	8				enemies	likely	related code 1.00, strength 2.0: neighbors	src/game/world/ai_component.h CGulluggAIComponent::goes_by_motion_speed	enemy_movement	
 005B6B70	12	4	returns constant	447	enemies	high	class 007865FC: vtable			
 005B6B7C	12	4	returns constant	464	enemies	high	class 00786F50: vtable			
 005B6B88	528	16		158	enemies	high	class 0077C270: vtable			
@@ -20522,7 +20522,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E6344	8			726	enemies	high	class 00791560: accessor			
 005E634C	8			726	enemies	high	class 00791560: accessor			
 005E6354	20	4		726	enemies	high	class 00791560: accessor			
-005E6368	32	8		726	enemies	high	class 00791560: accessor			
+005E6368	32	8		726	enemies	high	class 00791560: accessor	src/game/world/enemy_movement_settings.cpp CCharClassEnemyMovement::set_up_from	registrations	
 005E6388	8			726	enemies	high	class 00791560: accessor			
 005E6390	8			726	enemies	high	class 00791560: accessor			
 005E6398	8			726	enemies	high	class 00791560: accessor			
@@ -22466,7 +22466,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006A97A4	372				gui	weak	related code 0.82, strength 1.5: callers			
 006A9918	4				unknown	none	no evidence			
 006A991C	4				enemies	weak	related code 1.00, strength 1.0: neighbors			
-006A9920	244				enemies	likely	related code 1.00, strength 2.4: callers			
+006A9920	244				enemies	likely	related code 1.00, strength 2.4: callers	src/game/world/enemy_movement.cpp CEnemyMovement::change_state	enemy_movement	
 006A9A14	4				enemies	weak	related code 1.00, strength 1.0: neighbors			
 006A9A18	4				unknown	none	no evidence			
 006A9A1C	372				collision	weak	related code 0.75, strength 1.5: callers			

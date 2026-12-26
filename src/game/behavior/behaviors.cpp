@@ -109,7 +109,7 @@ void CWaitAction::begin() {
 
 BehaviorStatus CWaitAction::run(float delta) {
     m_waited = canonical(m_waited + delta);
-    if (m_most <= m_waited && !m_first) return kSuccess;
+    if (!(m_most > m_waited) && !m_first) return kSuccess;
     m_first = false;
     return kRunning;
 }
