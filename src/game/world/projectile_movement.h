@@ -69,9 +69,10 @@ class CWeaponMovement : public CMovementComponent {
 
     // It meets one of a level's blocks: breaks it, or uncovers it, as a shot does. @ 0x002E3234
     void hit_block_of(const Touch& touch);
-    // It meets someone, but nobody twice in a flight. True when it ends there. @ 0x002E305C, with 0x002E254C, 0x002E2980
+    // It meets someone, but nobody twice in a flight. True when it ends there. @ 0x002E305C, with 0x002E2980
     // Left out: that each creature of a swarm counts by itself (0x005B4FA0), as in Shot.
     bool hit_whom(const Touch& touch, CEntity& whom);
+    bool has_met(const CEntity& whom) const;                         // @ 0x002E254C
     virtual HitResult strike(CEntity& whom) { return hurt(whom); }   // vtable +0xF8, it hurts them and shows it
     HitResult hurt(CEntity& whom);                                   // vtable +0xFC, which all have from here. @ 0x002E2758
 

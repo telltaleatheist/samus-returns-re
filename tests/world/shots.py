@@ -7,6 +7,8 @@ the other. After each shot and each step all that is kept of a shot is compared 
 Stood in for: whose a collider is (0x1EB828), the action's tags (0x1ED38C), the gun's own functions, the pictures of shots and hits, and what a creature does
 about a shot: it takes it, and in "hurts" gives a drawn answer, and what it was told is compared. "missiles", "missiles_into_blocks": what flies as an actor of its own (src/game/world/projectile_movement.h) and its way through the same shapes and
 blocks: out of the gun (0x2DC0A8), then its steps with its own collider or without one (0x36B2B0, 0x36BC28, 0x36BA68, 0x36C320, 0x2E3234, 0x2F4738, 0x36C374), on each side.
+"bombs_hurt", "bombs_into_blocks": the blast of the Morph Ball's bomb (src/game/world/bomb_movement.h) as it grows (0x2A4C24, 0x2A5554, 0x6BA36C) into creatures and things
+(0x2A58FC, 0x2A5100, 0x2E254C, 0x2E2980) and into blocks (0x2A57C0, 0x5B4364, 0x5A8538).
 "drawn": shots among shapes, and the
 cases by themselves; no block is there. "real": the same through the walls of the cartridge's levels. "blocks": into blocks of every kind, with the original's own (0x5B4B04, 0x15D7AC, 0x548410, 0x548528, 0x1BBE5C), under each of the rules that scripts set;
 stood in for there is also what blocks.py names, but its pool: the blocks have no models. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
@@ -432,7 +434,7 @@ def real(rng):
             both.do("E")
 
 
-def into_blocks(rng, missiles=False):
+def into_blocks(rng, missiles=False, bombs=False):
     import blocks
     tags = lambda: int(guest.arg(1) == TAGS[tag_now])  # noqa: E731
     whose = lambda: CLASSES[BLOCKS] if guest.arg(0) in blocks.groups() else word(guest.arg(0) + 0x80)  # noqa: E731
@@ -478,6 +480,8 @@ def into_blocks(rng, missiles=False):
     space.Original = WithBlocks
     if missiles:
         with_missiles()
+    if bombs:
+        with_bombs()
     states = collections.Counter()
     for turn in range(24):
         both = walls(rng, (9000, 0, 10, 10))
@@ -500,6 +504,11 @@ def into_blocks(rng, missiles=False):
             x, y = x - along[0] * away, y - along[1] * away
             camera(rng, both, x, y)
             shooter(both, (x, y, 0))
+            if bombs:
+                at = rng.choice(((x, y), (x, y), rng.choice(cells)[:2]))   # on a corner now and then
+                bomb(both, (*at, 0), width=rng.choice(WIDTHS), steps=rng.choice((3, 14)), after=lambda: both.do("b"))
+                both.do("T", more=floats(1 / 30))
+                continue
             if missiles:                                     # by a line, as here it has no collider
                 breaks = rng.choice((1 << blocks.KINDS.index(b"missile"), 0, rng.getrandbits(9)))
                 missile(both, NO_COLLIDER, (x, y, 0), along, weapon=rng.choice((8, 8, 1, 2, 0x4000, 0x400000)), breaks=breaks)
@@ -525,6 +534,10 @@ def into_blocks(rng, missiles=False):
                 states[blocks.KINDS[(kind & 0x3FF) >> 5], one[14] & 0xFF] += 1
         both.do("E")
         both.do("b")
+    if bombs:                                                # with the first two, those of whatever breaks them; the others are uncovered
+        if min(states[kind, 2] for kind in blocks.KINDS[:3]) == 0 or any(states[kind, 2] for kind in blocks.KINDS[3:9]) or not states[b"baby", 0]:
+            raise SystemExit(f"others broke, or too few: {states}")
+        return
     if missiles:
         if min(states[kind, 2] for kind in blocks.KINDS[:9]) == 0:
             raise SystemExit(f"a kind never broke: {states}")
@@ -648,6 +661,95 @@ def with_missiles():
     space.Original = WithMissiles
 
 
+def with_bombs():
+    """The original's bomb with a fuse that is nearly burnt. Whether it is seen, its effects and what scripts hear are stood in for; what deletes it only says so."""
+    def deleted():
+        uc.mem_write(guest.arg(0) + 0x40, b"\1")
+        return 0
+    for at, its in {0x1C5C40: lambda: 0, 0x1A058C: lambda: 0, 0x1A3BEC: lambda: 0, 0x20F0F0: lambda: 0, 0x163ACC: lambda: guest.arg(0), 0x1D71EC: deleted}.items():
+        guest.CALLED[at] = its
+        if at not in guest.HOOKS:
+            guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
+
+    class WithBombs(space.Original):
+        def line(self):
+            at = self.bomb
+            return "bomb" + bits(byte(word(at + 8) + 0x40), byte(at + 0x2C4), word(at + 0x2C8), word(at + 0x28C))
+
+        def do(self, what, which, a, b, more):
+            if what == "N":
+                uc.reg_write(guest.arm.UC_ARM_REG_S0, struct.unpack("<I", more)[0])
+                guest.call(word(word(self.bomb) + 0x54), self.bomb)
+                said = [*told, self.line()]
+                told.clear()
+                return said
+            if what != "n":
+                return super().do(what, which, a, b, more)
+            space.now = self
+            entity, settings = self.room(0x1C8), self.room(0x74)
+            for i in range(3):
+                guest.put(entity + 0x64 + 0x14 * i, 0x3F800000)
+                guest.put(entity + 0xB0 + 4 * i, 0x3F800000)
+                uc.mem_write(entity + 0x70 + 0x10 * i, more[4 * i:4 * i + 4])
+            guest.put(entity + 0xBC, 7)
+            guest.put(entity + 0x160, updater := self.room(0x100))
+            guest.put(updater, table := self.room(0x100))
+            guest.put(table, *[STAND_IN] * 0x40)
+            guest.call(0x2A4A44, 0)
+            at = self.bomb = uc.reg_read(guest.R[0])
+            guest.call(0x2E3454, at, settings, 0)
+            guest.put(at + 8, entity)
+            guest.put(entity + 0x148, at)
+            guest.call(word(word(at) + 0x34), at)
+            guest.put(at + 0x268, a)
+            guest.put(at + 0x20C, getattr(self, "shooter", 0))
+            uc.mem_write(at + 0x2B4, more[12:16])
+            uc.mem_write(at + 0x2CC, floats(0.8))
+            player = self.colliders[which] if which < len(self.colliders) else 0
+            guest.put(self.game + 0xFC, handle := self.room(0xC))
+            guest.put(handle, 0, 1, word(word(player + 8) + 8) if player else 0)
+            return [self.line()]
+
+    space.Original = WithBombs
+
+
+NOBODY, WIDTHS = 9999, (100, 100, 60, 250, 0)
+
+
+def bomb(both, at, player=NOBODY, kinds=0x10, width=100, steps=14, after=lambda: None):
+    both.do("n", player, kinds, more=floats(*at, width))
+    for i in range(steps):
+        said = both.do("N", more=floats(1 / 30))
+        after()
+        met = int(said[-1].split()[-1], 16)
+    found["bomb", "goes off"] += 1
+    return met
+
+
+def bombs_hurt(rng):
+    """Into some that lie about the place where it goes off, with a life part of a character or a thing, or without one; now and then one of them plays."""
+    with_life()
+    with_bombs()
+    met = collections.Counter()
+    for turn in range(30):
+        lie = [(rng.uniform(-260, 260), rng.uniform(-260, 260), rng.choice((20, 80, 300)), rng.choice((20, 80))) for _ in range(15 if turn % 5 == 0 else 5)]   # 15: more than it keeps
+        both = walls(rng, *lie)
+        space.now = both.original
+        for i in range(len(lie)):
+            both.do("l", i, rng.choice((0x80, 0x80, 0x400, 0x1000, 0x20, 0x81, 1)))
+        for _ in range(12):
+            for i in range(len(lie)):
+                how = rng.choice((CHARACTER, CHARACTER, THING, THING, CHARACTER | NOT_MET, 0)) | rng.choice((0, 0, 0, 0, DEAD, GOING))
+                both.do("W", i, ENTITYS)
+                both.do("L", i, how, 1, struct.pack("<2I", rng.choice((0xFFFFFFFF, 0x10, 4)), rng.choice((0, 1, 1, 1, 2, 7, 12))))
+            shooter(both, (0, 0, 0))
+            at = rng.uniform(-200, 200), rng.uniform(-200, 200), rng.choice((0, 0, 30))
+            count = bomb(both, at, rng.choice((NOBODY, *range(len(lie)))), rng.choice((0x10, 4)), rng.choice(WIDTHS))
+            met["none" if not count else "one" if count == 1 else "more"] += 1
+    if min([found["hurt", f"answers {each}"] for each in (0, 1, 2, 7, 12)] + [met[each] for each in ("none", "one", "more")]) < 20:
+        raise SystemExit(f"hardly any case of an answer: {found}, {met}")
+
+
 def missile(both, collider, at, along, added=(0, 0, 0), kind=MISSILES, side=1, layers=1, weapon=8, breaks=0):
     return both.do("m", collider, layers, kind | side << 2, floats(*at, *along, *added) + struct.pack("<2I", weapon, breaks))
 
@@ -728,5 +830,6 @@ def missiles(rng):
 
 if __name__ == "__main__":
     space.ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-    {"drawn": drawn, "real": real, "blocks": into_blocks, "hurts": hurts, "missiles": missiles, "missiles_hurt": missiles_hurt, "missiles_into_blocks": lambda rng: into_blocks(rng, True)}[sys.argv[1]](random.Random(sys.argv[1]))
+    {"drawn": drawn, "real": real, "blocks": into_blocks, "hurts": hurts, "missiles": missiles, "missiles_hurt": missiles_hurt, "missiles_into_blocks": lambda rng: into_blocks(rng, True),
+     "bombs_hurt": bombs_hurt, "bombs_into_blocks": lambda rng: into_blocks(rng, bombs=True)}[sys.argv[1]](random.Random(sys.argv[1]))
     print("; ".join(f"{a} {b}: {n}" for (a, b), n in sorted(found.items())))

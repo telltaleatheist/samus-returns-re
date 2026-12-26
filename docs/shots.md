@@ -151,6 +151,11 @@ The Morph Ball has a gun part of its own, of the plain class. Its primary gun is
 - **What it does** (0x5959C4): its damage, kinds and heat are the tunable numbers "Bomb".
 - **It goes off** (0x2A4C24, 0x2A48C4) 0.81 seconds after that. Its model is hidden then, and it is an effect alone, which isn't ported.
 - **The blast** begins with nothing in that very step and grows evenly to a radius of 100 in 0.35 seconds. It looks around itself in each step while it grows, and no more after that. Half a second after it went off the bomb goes back to the store: so each one is away for 1.31 seconds.
+- **What it meets** (0x2A5554): in each of those steps a circle around the bomb's place looks for colliders on the layers 0x14A0, and of each keeps the touch nearest to the middle, twelve colliders at most.
+- **Blocks** (0x2A57C0): of a group that is touched, up to ten blocks that the circle meets and that aren't broken (0x5B4364), walls or not between them. Those of bombs, of the power beam and of no kind break (0x5A8538); a covered one of any other kind is uncovered, but for the baby's. The rule that scripts
+  set for shots (`Uncovers`) isn't asked, only whether hits are locked.
+- **Creatures and things** (0x2A5100): their life part is hit away from the bomb, by its damage. One that was hurt isn't hit again; one that answers anything else is hit again in the next step.
+- **Whoever plays** isn't hurt (0x2A58FC).
 
 **Left out:** that it goes round with ground that turns itself (0x2A52E0), the lists of bombs (0x2A59C4, 0x2A4818, 0x2A5410, 0x2E2F64), a creature that sets one off early (0x2A4AEC), what a boss's AI (its vtable +0x16C) and the scripts hear of one laid ("OnBombFire") and gone off
 ("OnExplosion"), which make the sounds, the effects (0x1A058C, 0x1C5C40), and the queen's bombs, for which the ball's action names another actor.
@@ -164,6 +169,9 @@ room for.
 left, whether one can be fired, which parts of her model are shown, and what a missile is as it leaves. It leaves while she aims up, down, on a slant either way, ahead and nowhere, turned to both sides. Stood in for there: the actor out of the store, the joint, and the wall at her muzzle (none). `samus_in_play` holds R in the first level, with missiles and
 without, and fires one: it leaves her cannon, flies by its speed as its actor file says, is shown where it is and turned its way, and is at rest again once it is far away and out of sight. Before that she breaks the block at x 700 with one, standing right at it. Last a hornoad gets three: one that the test lets do no harm
 bounces off and goes, one that finds twice its life takes its damage and makes it flash, and one that finds just its life kills it.
+
+`bombs_hurt`: the blast as it grows, among up to 15 that lie about it in drawn sizes on drawn layers, with a character's life part, a thing's or none, dead, about to go, not to be met, or the one who plays: what each part is told, bit by bit, and whom the bomb remembers. `bombs_into_blocks`: beside, on the corners of and
+within blocks of every kind, covered or not, with hits locked or not and under each rule: what the blocks are and the walls around them. In the first level `ball_in_play` breaks a block of bombs with one and rolls on, and hurts a hornoad.
 
 `projectiles`: drawn flights of the missile and of the plain class that it derives from: made, begun, given a shooter who walks, falls, goes or isn't there, pushed, with and without gravity, a time and a distance, and begun anew. All that it keeps, its place and its angles are compared after each call.
 Stood in for: the action's tag, the hit test, the effects, and what deletes it. And whose side an entity is on, by the names that its actor file may give it.

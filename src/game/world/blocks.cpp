@@ -8,6 +8,7 @@
 #include "crt/arm_float.h"
 #include "game/collision/contact.h"
 #include "game/collision/shape.h"
+#include "game/collision/shape_tests.h"
 #include "game/collision/space.h"
 #include "game/graphics/item_pools.h"
 #include "game/world/entity.h"
@@ -143,6 +144,18 @@ Block* BlockGroup::touched(const Vector3& at, const Vector3* toward) {
         return crt::to_u32(in <= 0 ? 0 : in >= last ? last : in);
     };
     return const_cast<Block*>(this->at(cell(at.x, m_origin.x, toward ? &toward->x : nullptr, m_columns), cell(at.y, m_origin.y, toward ? &toward->y : nullptr, m_rows)));
+}
+
+std::vector<Block*> BlockGroup::within(const Vector2& middle, float radius) {
+    constexpr size_t kMost = 10;
+    std::vector<Block*> found;
+    for (Block& block : m_blocks) {
+        if (block.m_state == BlockState::kBroken || found.size() == kMost) continue;
+        Contacts contacts;
+        box_meets_circle({block.m_at, {block.m_at.x + kSize, block.m_at.y + kSize}}, middle, radius, true, contacts);
+        if (contacts.m_count) found.push_back(&block);
+    }
+    return found;
 }
 
 // --- all of them ---

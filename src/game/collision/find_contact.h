@@ -69,6 +69,24 @@ class NearestOfEach : public ShortTouchList {
     Vector3 m_from;                                  // +0x238
 };
 
+// The same two for 12. vtables 0x006E7644, 0x006E76BC
+class TwelveTouches : public TouchListener {
+ public:
+    static constexpr uint32_t k3dsSize = 0x2A8;
+    uint32_t touched(const Touch& touch) override;   // @ 0x006B9AB0
+
+    uint32_t m_count = 0;                            // +0x04
+    std::array<Touch, 12> m_touches;                 // +0x08
+};
+class NearestOfEachOfTwelve : public TwelveTouches {
+ public:
+    static constexpr uint32_t k3dsSize = 0x2B4;
+    explicit NearestOfEachOfTwelve(const Vector3& from) : m_from(from) {}
+    uint32_t touched(const Touch& touch) override;   // @ 0x006BA36C
+
+    Vector3 m_from;                                  // +0x2A8
+};
+
 // The same for 8. vtable 0x006E7698
 class EightTouches : public TouchListener {
  public:

@@ -56,24 +56,27 @@ template <size_t N> uint32_t keep(const Touch& touch, uint32_t& count, std::arra
 
 uint32_t TouchList::touched(const Touch& touch) { return keep(touch, m_count, m_touches); }
 uint32_t ShortTouchList::touched(const Touch& touch) { return keep(touch, m_count, m_touches); }
+uint32_t TwelveTouches::touched(const Touch& touch) { return keep(touch, m_count, m_touches); }
 uint32_t EightTouches::touched(const Touch& touch) { return keep(touch, m_count, m_touches); }
 uint32_t FourTouches::touched(const Touch& touch) { return keep(touch, m_count, m_touches); }
 uint32_t ThreeTouches::touched(const Touch& touch) { return keep(touch, m_count, m_touches); }
 uint32_t TwoTouches::touched(const Touch& touch) { return keep(touch, m_count, m_touches); }
 
-uint32_t NearestOfEach::touched(const Touch& touch) {
-    const auto squared_to = [this](const Vector3& at) {
-        const float x = canonical(m_from.x - at.x), y = canonical(m_from.y - at.y), z = canonical(m_from.z - at.z);
+template <size_t N> uint32_t keep_nearest(const Vector3& from, const Touch& touch, uint32_t& count, std::array<Touch, N>& touches) {
+    const auto squared_to = [&from](const Vector3& at) {
+        const float x = canonical(from.x - at.x), y = canonical(from.y - at.y), z = canonical(from.z - at.z);
         return canonical(canonical(x * x + y * y) + z * z);
     };
-    for (uint32_t i = 0; i < m_count; ++i) {
-        if (m_touches[i].m_collider.get() != touch.m_collider.get()) continue;
-        const float nearer = canonical(squared_to(m_touches[i].m_contact.m_at) - squared_to(touch.m_contact.m_at));
-        if (nearer > 0) return m_touches[i] = touch, kTouched;
+    for (uint32_t i = 0; i < count; ++i) {
+        if (touches[i].m_collider.get() != touch.m_collider.get()) continue;
+        const float nearer = canonical(squared_to(touches[i].m_contact.m_at) - squared_to(touch.m_contact.m_at));
+        if (nearer > 0) return touches[i] = touch, kTouched;
         if (nearer < 0) return 0;
     }
-    return ShortTouchList::touched(touch);
+    return keep(touch, count, touches);
 }
+uint32_t NearestOfEach::touched(const Touch& touch) { return keep_nearest(m_from, touch, m_count, m_touches); }
+uint32_t NearestOfEachOfTwelve::touched(const Touch& touch) { return keep_nearest(m_from, touch, m_count, m_touches); }
 
 uint32_t NearestTouches::touched(const Touch& touch) {
     const uint32_t answer = keep(touch, m_count, m_touches);

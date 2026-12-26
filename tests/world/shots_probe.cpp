@@ -24,6 +24,7 @@
 #include "no_actions.h"
 #include "game/world/actor_class_parts.h"
 #include "game/world/blocks.h"
+#include "game/world/bomb_movement.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/faction_component.h"
@@ -184,6 +185,23 @@ struct Flying {
     }
 };
 std::unique_ptr<Flying> flying;
+
+// A bomb whose fuse is nearly burnt.
+struct Laid {
+    CEntity entity;
+    CCharClassWeaponMovement settings;
+    CBombMovement moves;
+    Laid() {
+        moves.take_settings(&settings, false);
+        moves.entity = &entity, entity.ways[size_t(Way::kMovement)] = &moves;
+        moves.renew();
+        moves.m_waited = 0.8f;
+    }
+    void say_all() const {
+        said += "bomb", say(uint32_t(entity.is_going), uint32_t(moves.m_went_off), moves.m_radius, uint32_t(moves.m_met.size())), said += "\n";
+    }
+};
+std::unique_ptr<Laid> laid;
 std::vector<Collider*> all;
 
 HitResult Creature::told(Hit& hit) {
@@ -253,7 +271,8 @@ int main() {
                 if (!level->read_walls(bytes(step.a)) || !level->read_cameras(bytes(step.b))) return 1;
                 for (ColliderRow& row : level->m_walls) all.push_back(row.m_collider.get());
                 g_shots = Shots();
-                game_entities().m_going.clear(), flying.reset();
+                game_entities().m_going.clear(), flying.reset(), laid.reset();
+                game_entities().m_player = {};
                 shooter.reset();
                 continue;
             case 'k': bytes(step.a), level->use_walls(StringId("collision")); continue;   // which reading the files does in the original
@@ -347,6 +366,17 @@ int main() {
                 break;
             }
             case 'M': ++g_step_count, flying->moves->step(read_one<float>()), flying->say_all(); break;
+            case 'n': {                                           // a bomb; a: its kinds. The one of that collider plays
+                const Vector3 at = read_one<Vector3>();
+                game_entities().m_going.clear();
+                laid = std::make_unique<Laid>();
+                laid->entity.place.put_at(at);
+                laid->moves.m_farthest = read_one<float>(), laid->moves.m_hit.m_kinds = step.a, laid->moves.m_hit.m_by = shooter ? &shooter->entity : nullptr;
+                game_entities().m_player = c && c->m_part ? EntityHandle(c->m_part->entity) : EntityHandle{};
+                laid->say_all();
+                break;
+            }
+            case 'N': ++g_step_count, laid->moves.step(read_one<float>()), laid->say_all(); break;
             case 'P': crt::seed_random(1), g_shots.m_pictures.start(), say_start(); break;   // the pictures from here on, too
             case 'G': {                                           // pictures to be filled; a: how many, b: whether they are turned
                 HeldBillboards& of = held(step.which);

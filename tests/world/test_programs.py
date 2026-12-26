@@ -121,6 +121,8 @@ program("shots_into_blocks", **SHOTS, arguments=["blocks"], needs=["MSR_CODE_BIN
 program("missiles_among_shapes", **SHOTS, arguments=["missiles"], needs=["MSR_CODE_BIN"], files=SHOT_FILES)
 program("missiles_hurt", **SHOTS, arguments=["missiles_hurt"], needs=["MSR_CODE_BIN"], files=SHOT_FILES)
 program("missiles_into_blocks", **SHOTS, arguments=["missiles_into_blocks"], needs=["MSR_CODE_BIN"], files=[*SHOT_FILES, "tests/world/blocks.py"])
+program("bombs_hurt", **SHOTS, arguments=["bombs_hurt"], needs=["MSR_CODE_BIN"], files=SHOT_FILES)
+program("bombs_into_blocks", **SHOTS, arguments=["bombs_into_blocks"], needs=["MSR_CODE_BIN"], files=[*SHOT_FILES, "tests/world/blocks.py"])
 program("shots_hurt", **SHOTS, arguments=["hurts"], needs=["MSR_CODE_BIN"], files=SHOT_FILES)
 PICTURES = dict(target="shots_probe", script="tests/world/shot_pictures.py", needs=["MSR_CODE_BIN"], files=[*SHOT_FILES, "tests/world/shots.py"])
 program("shot_pictures", **PICTURES, arguments=["shots"])

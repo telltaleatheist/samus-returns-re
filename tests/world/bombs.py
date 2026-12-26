@@ -6,6 +6,7 @@
 Stood in for in the original: the bomb out of the store (0x1C8540) and how many are at rest there (0x3300CC), the player's items (0x27109C, 0x1C895C), what the blast meets (0x2A5554), the
 effects (0x1C5C40, 0x1A058C), what scripts hear (0x20F0F0), its model, which only says whether it is seen, and what deletes it (0x1D71EC), which here only says so."""
 import collections
+import math
 import os
 from pathlib import Path
 import random
@@ -176,8 +177,8 @@ def main():
         steps = []
         for lies in range(2):
             steps += [("renew", []), ("laid", ball() + floats(rng.choice((10, 25))))]
-            if turn % 3 == 2:
-                steps.append(("numbers", floats(rng.choice((100, 60, 0)), rng.choice((0.35, 0.1, 0.02)), rng.choice((0.5, 0.2, 0)), rng.choice((0.81, 0.1, 0)))))
+            if turn % 2:
+                steps.append(("numbers", floats(rng.choice((100, 60, 0)), rng.choice((0.35, 0.1, 0.02, 0, math.nan, math.nan)), rng.choice((0.5, 0.2, 0)), rng.choice((0.81, 0.1, 0)))))
             steps += [("fire", ball() + floats(rng.uniform(0, 90)) + [rng.randrange(0x400000)] + floats(rng.random(), 5, rng.choice((0, 4.9, 5)), rng.choice((0, 0, 0.1, 0.5)),
                        rng.choice((1, 1, 1, 0, 0.5, 2))) + [rng.choice((0, 1, 1, 1))]) for _ in range(3)]
             if rng.random() < 0.3:
@@ -200,6 +201,7 @@ def main():
             if step[0] == "step":
                 found["go off"] += now["bomb"][2] != was["bomb"][2]
                 found["steps in which the blast grows"] += now["bomb"][3] != was["bomb"][3]
+                found["times that the radius isn't a number"] += now["bomb"][3] != was["bomb"][3] and int(now["bomb"][3], 16) & 0x7FFFFFFF > 0x7F800000
                 found["steps in which it moves"] += now["at"] != was["at"]
                 found["steps in which it turns"] += now["angles"] != was["angles"]
                 found["ends"] += now["going"][1] != was["going"][1]

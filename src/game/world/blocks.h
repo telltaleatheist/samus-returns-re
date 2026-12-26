@@ -82,6 +82,8 @@ class BlockGroup {                                   // @ 0x00186958, 0x001A94E0
     const Block* at(uint32_t column, uint32_t row) const;   // null where there is none
     // The block that was touched at that place, on the way that a line went; the nearest cell for a place outside. @ 0x005B4B04, 0x005B4980
     Block* touched(const Vector3& at, const Vector3* toward);
+    // Those that a circle meets and that aren't broken, ten at most. @ 0x005B4364, 0x00538D94, less its list of where it meets them
+    std::vector<Block*> within(const Vector2& middle, float radius);
 
     uint32_t m_id;                                   // +0x08, from 1 in the file's order
     bool m_on = false;                               // +0x0C

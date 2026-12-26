@@ -1,6 +1,6 @@
 // The game itself, without a window, in the first level, with the Morph Ball in Samus's bag. All by the stick and the button that a player has: before a passage too low to walk
 // into she crouches, shoots the blocks in it, pushes the stick down once more and is the ball, rolls through, can't stand up in there, falls down a step at its end, is stopped by a wall and stands up.
-// She becomes the ball in a jump too, and the ball jumps once she has the Spring Ball. Elsewhere it falls through a gap in the floor. Spikes throw the ball, and it goes on; and when they take the last energy it is Samus who dies.
+// She becomes the ball in a jump too, and the ball jumps once she has the Spring Ball, and lays bombs once she has those. Elsewhere it falls through a gap in the floor, breaks a block with a bomb and hurts a creature with one. Spikes throw the ball, and it goes on; and when they take the last energy it is Samus who dies.
 // It prints what is so on the way. With MSR_PICTURES, a folder, pictures of it are saved there, which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <algorithm>
 #include <cmath>
@@ -34,6 +34,7 @@
 #include "game/tunables/balance_file.h"
 #include "game/world/animation_component.h"
 #include "game/world/ball_movement.h"
+#include "game/world/blocks.h"
 #include "game/world/bomb_movement.h"
 #include "game/world/entity_lists.h"
 #include "game/world/input_component.h"
@@ -51,7 +52,7 @@ using namespace msr::game;
 
 namespace {
 
-constexpr uint32_t kAsk = 60, kPut = 200, kFrames = 1500;
+constexpr uint32_t kAsk = 60, kPut = 200, kFrames = 1800;
 int right = 0, wrong = 0;
 std::string wrong_ones;
 
@@ -175,7 +176,7 @@ struct Part {
 };
 constexpr float kStands = 126.6f, kLies = 42;         // Samus's place above the floor, and the ball's
 constexpr float kFloor = -4100, kPassage = 10100, kEdge = 11500, kFarWall = 11600, kBelow = -4600;   // where the first level has the Morph Ball: a passage 100 high, and a step of 500 behind it
-constexpr float kDeep = -7900, kShaft = 6285, kSecond = 6400, kDeeper = -8500;     // another passage, with a shaft 115 wide down to a third one
+constexpr float kDeep = -7900, kShaft = 6285, kSecond = 6400, kDeeper = -8500, kSecondBlock = 7100;   // another passage, with a shaft 115 wide down to a third one, and a block in that
 bool stood_in_passage = false, jumped_without = false;
 float energy = 0;
 
@@ -313,6 +314,48 @@ const Part kParts[] = {
         check(is_ball() && !moves().in_air && std::abs(at().y - kDeeper - kLies) < 2, "it falls through a gap in the floor and rolls into the passage at its end");
         return true;
     }},
+    // The passage goes on behind a block that only bombs break.
+    {"a block of bombs", 200, [](uint32_t since) {
+        static const Block* block = nullptr;
+        static uint32_t broke = 0;
+        if (since < 60) push(1, 0);
+        if (since == 58) {
+            for (const auto& group : g_level_blocks->m_groups)
+                for (const Block& each : group->m_blocks)
+                    if (each.m_at.x == kSecondBlock && each.m_at.y == kDeeper) block = &each;
+            check(block && block->m_kind == BlockKind::kBomb && block->m_state != BlockState::kBroken && std::abs(at().x - (kSecondBlock - kLies)) < 1, "a block of bombs stops the ball");
+        }
+        if (!block) return since > 60;
+        if (since >= 60) fire(since - 60);
+        if (since % 2 == 0) save(2200 + since);
+        if (!broke && block->m_state == BlockState::kBroken) broke = since, std::printf("it breaks %u steps after the button\n", since - 60);
+        if (broke) push(1, 0);
+        if (at().x < kSecondBlock + 60) return false;
+        check(broke > 80 && is_ball() && block->m_state == BlockState::kBroken, "a bomb breaks it, and the ball rolls on where it was");
+        return true;
+    }},
+    {"a creature", 160, [](uint32_t since) {
+        static CEntity* whom = nullptr;
+        static float had = 0;
+        if (!since) {
+            const Vector3 there = game_entities().m_scenario->find(StringId("Hornoad_003"))->place.place();
+            who().put_at({there.x, there.y + 100, at().z});
+        }
+        if (since == 60) {
+            for (CEntity* const each : game_entities().m_enemies) {
+                const Vector3 its = each->place.place();
+                if (life_of(*each) && !life_of(*each)->is_dead() && (!whom || std::hypot(its.x - at().x, its.y - at().y) < std::hypot(whom->place.place().x - at().x, whom->place.place().y - at().y))) whom = each;
+            }
+            if (!whom) return check(false, "a creature is there"), true;
+            had = life_of(*whom)->m_life;
+        }
+        if (since < 60) return false;
+        if (since < 90) who().put_at({whom->place.place().x, whom->place.place().y + 60, at().z}), moves().set_speed({0, 0, 0});
+        fire(since - 60);
+        if (since < 110) return false;
+        std::printf("a %s had energy %.0f, and has %.0f\n", whom->actor_class->name.c_str(), double(had), double(life_of(*whom)->m_life));
+        return check(life_of(*whom)->m_life < had, "a bomb hurts a creature"), true;
+    }},
     {"spikes", 120, [](uint32_t since) {
         auto& hers = *dynamic_cast<CPlayerLifeComponent*>(who().way(Way::kLife));
         static bool thrown = false;
@@ -395,6 +438,6 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 27 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 27 && !wrong ? 0 : 1;
+    if (right != 30 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 30 && !wrong ? 0 : 1;
 }
