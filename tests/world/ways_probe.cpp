@@ -9,6 +9,7 @@
 
 #include "crt/arm_float.h"
 #include "game/world/blocks.h"
+#include "game/world/ground_path.h"
 #include "game/world/level_shapes.h"
 #include "game/world/nav_mesh.h"
 #include "game/world/nav_search.h"
@@ -61,6 +62,11 @@ void show(const NavMesh& mesh) {
     }
     for (const BoxNode& box : mesh.m_boxes)
         add("box %08x %08x %08x %08x %08x\n", bits(box.m_bounds.least.x), bits(box.m_bounds.least.y), bits(box.m_bounds.most.x), bits(box.m_bounds.most.y), box.m_next);
+    for (const NavRoute& route : mesh.m_routes) {
+        add("route %s", route.m_name.c_str());
+        for (const uint16_t corner : route.m_corners) add(" %u", corner);
+        said += "\n";
+    }
 }
 
 bool part(std::vector<uint8_t>& bytes) {
@@ -93,6 +99,23 @@ void run(NavMesh& mesh, Blocks& blocks, std::istream& lines) {
             const std::vector<Vector2> way = find_way(mesh, radius, begins, ends, through);
             add("way %d", !way.empty());
             for (const Vector2& at : way) add(" %08x %08x", bits(at.x), bits(at.y));
+            said += "\n";
+        } else if (what == "ground") {
+            std::string route;
+            from >> route;
+            GroundAsked asked;
+            for (Vector2* each : {&asked.stands_at, &asked.middle, &asked.up}) *each = place(from);
+            for (float* each : {&asked.radius, &asked.least_up, &asked.most_after, &asked.most_before}) *each = number(from);
+            asked.route = mesh.route(StringId(route.c_str()));
+            GroundPath path;
+            PathEnd after, before;
+            const bool found = find_ground_path(mesh, asked, path, after, before);
+            add("ground %d ends %d %d closed %d", found, int(after), int(before), path.m_closed);
+            for (const GroundPath::Point& each : path.m_points) add(" | %08x %08x %d", bits(each.at.x), bits(each.at.y), int(each.of));
+            said += " long";
+            for (const float each : path.m_lengths) add(" %08x", bits(each));
+            said += " by";
+            for (const uint16_t each : path.m_polygons) add(" %u", each);
             said += "\n";
         } else if (what == "at") {
             const Vector2 point = place(from);

@@ -2,12 +2,14 @@
 """The polygons that a level's creatures can go through, ours (src/game/world/nav_mesh.h) against the original's: a .bmsnav is read (0x16EE2C with 0x191CBC, 0x1B3330),
 blocks that break open and close the polygons that they fill (0x191BEC, 0x191BBC, 0x1E51BC), and points are looked up in them (0x1BD584 with 0x1D93DC). All that ours
 keeps is compared, bit by bit. And whole ways through them (src/game/world/nav_search.h) from one drawn place to another, for creatures of drawn widths (0x2DC8B4, 0x6BF6F0 with 0x6B8408, 0x6BF550,
-0x5388C0, 0x5DB598, 0x5DB674, 0x6BEFB0): each place that they turn at.
+0x5388C0, 0x5DB598, 0x5DB674, 0x6BEFB0): each place that they turn at. And the path along the ground from where a creature stands (src/game/world/ground_path.h; 0x5A0AD4 with
+0x5AB010, 0x5AB07C, 0x5AAA88, 0x5DB818, 0x5DB92C, 0x5CE318, 0x38D4C4, 0x38D180; 0x5AFD78): its points, lengths and polygons, and why it ends; for the dump's files from each spawn
+point whose creature is put on the ground.
 
 Without an argument: made-up files, and damaged ones, which only ours is given. With "real": every such file of the player's dump. Stood in for: the file (as in
 sub_areas.py), and the manager of the blocks with its groups, which is laid out here as 0x1BCF98 and 0x1D8540 look for them: the original's own reads them in the test
-blocks. That a way hears when a polygon
-closes (0x6B7FA8) isn't in it, as ours lacks it. The two lists at a file's end, which ours doesn't read, are cut off. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+blocks; and for a path the creature: where it stands, its place (0x1D9E7C), its collider (0x1EB9FC) and its spawn point's route (its AI's vtable +0x110, +0x114). That a way
+hears when a polygon closes (0x6B7FA8) isn't in it, as ours lacks it. The list at a file's end, which ours doesn't read, is cut off. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import os
 from pathlib import Path
 import random
@@ -26,8 +28,20 @@ bits = lambda value: struct.unpack("<I", struct.pack("<f", value))[0]           
 byte = lambda at: uc.mem_read(at, 1)[0]                                          # noqa: E731
 half = lambda at: struct.unpack("<H", uc.mem_read(at, 2))[0]                     # noqa: E731
 groups = {}                                                                      # the blocks of each group, by its number
+creature = {}                                                                    # what the original is told of the one whose path it looks for
+grounds = {}                                                                     # how often a path along the ground went so
+ITS_ROUTE, ITS_TOUCH, CREATURE = guest.RETURN + 0x140, guest.RETURN + 0x144, MEMORY + 0x2B80
+
+
+def its_place():
+    for register, value in zip((arm.UC_ARM_REG_S0, arm.UC_ARM_REG_S1, arm.UC_ARM_REG_S2), creature["place"]):
+        uc.reg_write(register, value)
+    return guest.arg(0)
+
+
 went = {}                                                                        # how often a search ended so, and with corners on its way
-for each, its in {0x1BEDB4: lambda: allocate(guest.arg(0)), 0x19E928: lambda: allocate(guest.arg(0)), 0x6B7FA8: lambda: 0}.items():
+for each, its in {0x1BEDB4: lambda: allocate(guest.arg(0)), 0x19E928: lambda: allocate(guest.arg(0)), 0x6B7FA8: lambda: 0,
+                  0x1EB9FC: lambda: 1, 0x1D9E7C: its_place, ITS_ROUTE: lambda: creature["route"], ITS_TOUCH: lambda: creature["touch"]}.items():
     if each not in guest.HOOKS:
         guest.CALLED[each] = its
         guest.HOOKS[each] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=each, end=each)
@@ -58,6 +72,7 @@ def read(data):
     uc.mem_write(MESH, bytes(0x140))
     for at in (8, 0x20, 0x11C):
         put(MESH + at, 0, 0, 0, 10, 0x0F01, guest.ALLOCATOR)
+    put(MESH + 0xC0, guest.ALLOCATOR, 0, 0, room(4 * 61), 61, 61)
     guest.load(data)
     put(PATH, guest.name(b"a file"))
     call(0x16EE2C, MESH, PATH)
@@ -73,6 +88,41 @@ def show(lines):
         text = f"polygon {byte(at + 0x38)} {byte(at + 0x39)} of" + "".join(f" {half(each)}" for each in guest.rows(at + 4, 2))
         lines.append(text + "".join(f" | {byte(each)} {half(each + 2)} {byte(each + 4)}" + "".join(f" {one:08x}" for one in words(each + 8, 3)) for each in guest.rows(at + 0x1C, 0x14)))
     lines += ["box" + "".join(f" {each:08x}" for each in words(at, 5)) for at in guest.rows(MESH + 0x11C, 0x14)]
+    at = word(MESH + 0xE8)
+    while at:
+        lines.append(f"route {guest.said(at)}" + "".join(f" {half(at + 8 + 2 * i)}" for i in range(word(at + 4))))
+        at = word(at + 0x108)
+
+
+def ground(search, route, *numbers):
+    x, y, middle_x, middle_y, up_x, up_y, radius, least_up, after, before = numbers
+    ai, vtable, entity, movement, settings, collider, held, path, name = (room(each) for each in (0xC, 0x118, 0x15C, 0x1C4, 0xDC, 0x90, 0xC, 0x150, 4))
+    creature.update(place=(middle_x, middle_y, 0), route=guest.new_name(name, route.encode() if route != "-" else b""), touch=(touch := room(0x38)))
+    put(vtable + 0x110, ITS_ROUTE, ITS_TOUCH)
+    put(ai, vtable, 0, entity)
+    put(entity + 0x158, movement)
+    put(movement + 0x28, settings)
+    put(movement + 0x1C0, collider)
+    put(collider + 0x78, radius ^ 0x80000000, radius ^ 0x80000000, radius, radius)
+    put(held, 0, 0, movement)
+    put(touch, held, 0, x, y, 0)
+    put(touch + 0x20, up_x, up_y, 0)
+    for at in (path, path + 0x30):
+        put(at, 0, 0, 0, 10, 0x0F01, guest.ALLOCATOR)
+    put(search, MESH, MESH)
+    put(0x76F238, search)
+    call(0x38D43C, path)
+    for register, value in zip((arm.UC_ARM_REG_S0, arm.UC_ARM_REG_S1, arm.UC_ARM_REG_S2), (least_up, after, before)):
+        uc.reg_write(register, value)
+    call(0x5A0AD4, ai, path, CREATURE, CREATURE + 1)
+    ends, found = (byte(CREATURE), byte(CREATURE + 1)), guest.arg(0)
+    how = "found nothing" if not found else ENDS[ends[0]] if ends[0] in (4, 5) else ENDS[ends[1]] if ends[1] == 5 else f"{ENDS[ends[0]]} and {ENDS[ends[1]]}"
+    grounds[how] = grounds.get(how, 0) + 1
+    return (f"ground {found} ends {ends[0]} {ends[1]} closed {byte(path + 0x1C)}" + "".join(" | {:08x} {:08x} {}".format(*words(at, 3)) for at in guest.rows(path, 0xC))
+            + " long" + "".join(f" {word(at):08x}" for at in guest.rows(path + 0x30, 4)) + " by" + "".join(f" {half(path + 0x4C + 2 * i)}" for i in range(word(path + 0x48))))
+
+
+ENDS = {0: "its length", 1: "too steep", 2: "its route's end", 3: "out of its route at once", 4: "all round", 5: "given up"}
 
 
 def original(data, commands):
@@ -106,6 +156,8 @@ def original(data, commands):
             how = ("nowhere" if NOTHING in (half(search + 4 + 0x12E4), half(search + 4 + 0x12F0)) else "straight" if found and len(places) == 2 else "around corners" if found
                    else "given up as too far" if 150 in (word(search + 0x264), word(search + 0x4C0)) else "no way")
             went[how] = went.get(how, 0) + 1
+        elif what == "ground":
+            lines.append(ground(search, *rest))
         elif what == "at":
             put(POINT, *rest)
             found = []
@@ -148,7 +200,7 @@ def tree(boxes, numbers):
     return [(len(out), *around)] + out[1:]
 
 
-def written(corners, faces, boxes):
+def written(corners, faces, boxes, routes=()):
     data = b"MNAV" + struct.pack("<2I", 0xC0001, len(corners)) + b"".join(struct.pack("<2f", *at) for at in corners)
     data += struct.pack("<i", len(faces))
     for (group, block, flag), its, edges in faces:
@@ -157,7 +209,8 @@ def written(corners, faces, boxes):
             data += struct.pack("<i", len(edges)) + b"".join(struct.pack("<3i", *edge) for edge in edges)
     if corners and faces:
         data += struct.pack("<I", len(boxes)) + b"".join(struct.pack("<I4f", *box) for box in boxes)
-    return data + bytes(8)
+    data += struct.pack("<i", len(routes)) + b"".join(name.encode() + struct.pack(f"<x{len(its) + 1}i", len(its), *its) for name, its in routes)
+    return data + bytes(4)
 
 
 def made_up(rng, blocks, reach=0):
@@ -195,8 +248,8 @@ def made_up(rng, blocks, reach=0):
     return corners, faces, tree(boxes, list(range(len(boxes)))) if boxes and rng.random() < 0.7 else []
 
 
-def without_lists(data):
-    """The player's file up to its polygons' tree, with nothing in the two lists after it; and what is in it."""
+def without_landings(data):
+    """The player's file with nothing in its last list; and what is in it."""
     at = 8
 
     def take(form):
@@ -209,7 +262,25 @@ def without_lists(data):
         of, its = take("3B"), take(f"{take('i')[0]}i")
         faces.append((of, its, [take("3i") for _ in range(take("i")[0])] if its else []))
     boxes = [take("I4f") for _ in range(take("I")[0])] if corners and faces else []
-    return data[:at] + bytes(8), corners, faces, boxes
+    for _ in range(take("i")[0]):
+        at = data.index(b"\0", at) + 1
+        take(f"{take('i')[0]}i")
+    return data[:at] + bytes(4), corners, faces, boxes
+
+
+def on_the_ground(level):
+    """Of a level's list: where the spawn points are whose creatures are put on the ground, and the route of each."""
+    at = 0
+    while (at := level.find(b"SPAWNPOINT\0", at)) >= 0:
+        place = struct.unpack_from("<2f", level, at - 28)
+        at = level.index(b"\0", at + 11) + 1
+        count, told, at = struct.unpack_from("<i", level, at)[0], [], at + 4
+        for _ in range(count):
+            kind, at = level[at], at + 4
+            size = level.index(b"\0", at) + 1 - at if kind == ord("s") else 1 if kind == ord("b") else 4
+            told, at = told + [level[at:at + size]], at + size
+        if told[5] == b"\1":
+            yield place, told[-1][:-1].decode() or "-"
 
 
 def of_the_dump():
@@ -218,9 +289,9 @@ def of_the_dump():
     for path in sorted(rom.files):
         if path.endswith(".pkg"):
             pack = rom.read(path)
-            for _, start, end in packs.read_pack(pack):
-                if pack[start:start + 4] == b"MNAV":
-                    yield path, pack[start:end]
+            its = {pack[start:start + 4]: pack[start:end] for _, start, end in packs.read_pack(pack)}
+            if b"MNAV" in its:
+                yield its.get(b"MSLD", b""), its[b"MNAV"]
 
 
 # --- what is asked ---
@@ -251,6 +322,60 @@ def some_searches(rng, corners, faces, size, count):
     return out
 
 
+def walls(corners, faces, level=False):
+    """The edges with nothing beyond, each from its first corner to its second; or only those that one can stand on."""
+    out = []
+    for _, its, beside in faces:
+        open_ones = {edge[0] for edge in beside}
+        out += [(corners[its[i]], corners[its[(i + 1) % len(its)]]) for i in range(len(its)) if i not in open_ones]
+    return [(a, b) for a, b in out if b[0] - a[0] > 0.01] if level else out
+
+
+def ground_asked(route, at, middle, up, radius, least_up, after, before):
+    return "ground", route, *map(bits, (*at, *middle, *up, radius, least_up, after, before))
+
+
+def some_grounds(rng, corners, faces, routes, size, count):
+    """From a place on a wall, of all kinds, or beside one; some numbers are NaN."""
+    out = []
+    for _ in range(count):
+        a, b = rng.choice(walls(corners, faces))
+        share = rng.choice((rng.random(), rng.random(), 0.0, 1.0))
+        at = [a[k] + share * (b[k] - a[k]) for k in (0, 1)]
+        length = max(((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5, 0.001)
+        up = [(a[1] - b[1]) / length, (b[0] - a[0]) / length]
+        middle = [at[k] + rng.choice((0.0, 0.05, 1.0, 60.0)) * up[k] for k in (0, 1)]
+        if rng.random() < 0.15:
+            at = [each + rng.uniform(-15, 15) for each in at]
+        most = [rng.choice((-1.0, -1.0, -1.0, 0.0, rng.uniform(0, 6) * size)) for _ in range(2)]
+        numbers = [*at, *middle, *up, rng.choice((0.0, 0.2, rng.random(), 1.5)) * size, rng.choice((0.7, 0.7, -1.0, -1.0, 0.0, 1.0)), *most]
+        if rng.random() < 0.05:
+            numbers[rng.randrange(len(numbers))] = float("nan")
+        out.append(("ground", rng.choice(routes)[0] if routes and rng.random() < 0.6 else rng.choice(("-", "Unknown")), *map(bits, numbers)))
+    return out
+
+
+def some_routes(rng, corners, faces):
+    """Names with corners that lie side by side in a file, or everywhere; one with none."""
+    out = [("Empty", [])]
+    for i in range(3):
+        its = [each for _, face, _ in rng.sample(faces, min(len(faces), rng.randrange(1, 12))) for each in face] if i else [k for k in range(len(corners)) if rng.random() < 0.9]
+        out.append((f"Route{i}", its[:128]))
+    return out
+
+
+def grounds_of(rng, level, corners, faces, count):
+    """What the walkers of a level ask, each from the nearest ground under its spawn point; and as many from drawn places on walls."""
+    out, on = [], walls(corners, faces, True)
+    for (x, y), route in on_the_ground(level):
+        under = [(y - height, height, a, b) for a, b in on if a[0] <= x <= b[0] and (height := a[1] + (x - a[0]) / (b[0] - a[0]) * (b[1] - a[1])) <= y + 30]
+        if under:
+            _, height, a, b = min(under)
+            for least_up in (0.7, -1.0):
+                out.append(ground_asked(route, (x, height), (x, max(height, y)), (0.0, 1.0), rng.choice((30.0, 60.0, 100.0)), least_up, -1.0, -1.0))
+    return out, some_grounds(rng, corners, faces, [(asked[1],) for asked in out], 120.0, count)
+
+
 def some_blocks(rng, faces, count):
     return [("block", *rng.choice([(of[0], of[1]) for of, _, _ in faces if of[:2] != (255, 255)] + [(1, 0)]), rng.choice((1, 2, 2))) for _ in range(count)]
 
@@ -260,7 +385,7 @@ def main():
     seen = {}
 
     def ask(blocks, data, commands):
-        text = lambda command: " ".join(f"{each:x}" if command[0] in ("at", "go") and i else str(each) for i, each in enumerate(command)) + "\n"   # noqa: E731
+        text = lambda command: " ".join(f"{each:x}" if command[0] in ("at", "go", "ground") and i and isinstance(each, int) else str(each) for i, each in enumerate(command)) + "\n"   # noqa: E731
         for part in (file_of_blocks(blocks), data, "".join(map(text, commands)).encode()):
             ours.stdin.write(struct.pack("<I", len(part)) + part)
         ours.stdin.flush()
@@ -288,34 +413,40 @@ def main():
 
     places = lambda rng, corners, faces, count: [("at", *map(bits, some_place(rng, corners, faces))) for _ in range(count)]   # noqa: E731
     if sys.argv[1:] == ["real"]:
-        files, rng = 0, random.Random("ways, real")
-        for _, data in of_the_dump():
-            data, corners, faces, _ = without_lists(data)
+        files, rng, points = 0, random.Random("ways, real"), 0
+        for level, data in of_the_dump():
+            data, corners, faces, _ = without_landings(data)
             blocks = [0] * max([of[0] for of, _, _ in faces if of[0] != 255] + [0])
             for of, _, _ in faces:
                 if of[:2] != (255, 255):
                     blocks[of[0] - 1] = max(blocks[of[0] - 1], of[1] + 1)
             compare(f"file {files}", blocks, data, [("show",), *places(rng, corners, faces, 40), *some_searches(rng, corners, faces, 120.0, 30), *some_blocks(rng, faces, 6),
                                                         *places(rng, corners, faces, 40), *some_searches(rng, corners, faces, 120.0, 30)])
+            asked, drawn = grounds_of(rng, level, corners, faces, 30)
+            answers = compare(f"file {files}", blocks, data, [*asked, *some_blocks(rng, faces, 20), *asked, *drawn]).split("\n")
+            points += sum(line.startswith("ground 1") and " 5 " not in line[:16] for line in answers[:len(asked)]) // 2
             files += 1
         if not files:
             raise SystemExit("no such file in the dump")
         enough(50)
-        print(f"{files} files as the original does: " + tell(went) + "; " + ", ".join(f"{count} {kind}" for kind, count in sorted(seen.items()) if kind))
+        if points < 300:
+            raise SystemExit(f"too few spawn points with a path along the ground: {points}")
+        print(f"{files} files as the original does: " + tell(went) + f"; along the ground from {points} spawn points, and in all: " + tell(grounds) + "; " + ", ".join(f"{count} {kind}" for kind, count in sorted(seen.items()) if kind))
         return
     rng = random.Random("ways")
     for i in range(120):
         blocks = [rng.randrange(1, 5) for _ in range(rng.choice((0, 2, 5)))]
         corners, faces, boxes = made_up(rng, blocks)
         commands = [("show",)]
+        routes = some_routes(rng, corners, faces) if faces else []
         if faces:
             for _ in range(3):
-                commands += places(rng, corners, faces, 10) + some_searches(rng, corners, faces, 100.0, 12) + some_blocks(rng, faces, 2)
+                commands += places(rng, corners, faces, 10) + some_searches(rng, corners, faces, 100.0, 12) + some_blocks(rng, faces, 2) + some_grounds(rng, corners, faces, routes, 100.0, 25)
             commands.append(("go", bits(float("nan")), *map(bits, (*some_place(rng, corners, faces), *some_place(rng, corners, faces))), 0))
         commands += [("at", bits(float("nan")), bits(0.0)), ("at", bits(0.0), bits(float("nan")))]
-        compare(f"made-up file {i}", blocks, written(corners, faces, boxes), commands)
+        compare(f"made-up file {i}", blocks, written(corners, faces, boxes, routes), commands)
     square = [(0.0, 0.0), (100.0, 0.0), (100.0, 100.0), (0.0, 100.0)]
-    whole = written(square, [((255, 255, 0), [0, 1, 2, 3], [(0, 1, 0)]), ((255, 255, 0), [0, 1, 2, 3], [(0, 0, 0)])], [])[:-8]
+    whole = written(square, [((255, 255, 0), [0, 1, 2, 3], [(0, 1, 0)]), ((255, 255, 0), [0, 1, 2, 3], [(0, 0, 0)])], [], [("Route", [0, 1])])[:-4]
     for end in range(8, len(whole)):
         if (answer := ask([], whole[:end], [])) != "damaged\n":
             raise SystemExit(f"a file cut off at {end} gives {answer:.300}")
@@ -326,7 +457,9 @@ def main():
     if any(seen.get(kind, 0) < 50 for kind in ("polygon", "box", "found", "not found", "open", "way")):
         raise SystemExit(f"too little happened: {seen}")
     enough(20)
-    print("120 made-up files as the original does, damaged ones refused: " + tell(went) + "; " + ", ".join(f"{count} {kind}" for kind, count in sorted(seen.items()) if kind))
+    if any(sum(count for kind, count in grounds.items() if its in kind) < 20 for its in (*ENDS.values(), "found nothing")):
+        raise SystemExit(f"too few paths along the ground of some kind: {tell(grounds)}")
+    print("120 made-up files as the original does, damaged ones refused: " + tell(went) + "; along the ground: " + tell(grounds) + "; " + ", ".join(f"{count} {kind}" for kind, count in sorted(seen.items()) if kind))
 
 
 if __name__ == "__main__":

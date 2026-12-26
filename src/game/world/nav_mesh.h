@@ -3,6 +3,7 @@
 #include <cstdint>
 
 #include "game/base/list.h"
+#include "game/base/string_id.h"
 #include "game/collision/boxes.h"
 #include "game/data/file_reader.h"
 #include "game/math/vector2.h"
@@ -30,7 +31,7 @@ struct NavPolygon {                                  // @ 0x00192360
     static constexpr uint32_t k3dsSize = 0x3C;
 
     // +0x00 not kept, 2 bytes: which of the level's it is
-    // +0x02 not kept, 2 bytes: the group and the number of the block that fills it; the block knows it (Block::m_fills)
+    bool m_of_block = false;                         // +0x02, there the group and the number of the block that fills it; the block knows it (Block::m_fills)
     List<uint16_t> m_corners{10};                    // +0x04
     List<NavEdge> m_edges{10};                       // +0x1C
     // +0x34 not kept, 4 bytes: the mesh it is of
@@ -41,12 +42,26 @@ struct NavPolygon {                                  // @ 0x00192360
 
 struct NavCorners { uint16_t from, to; };
 
+// A polygon and one of its edges.
+struct NavPlace {
+    uint16_t polygon = NavEdge::kNoPolygon;
+    uint8_t edge = NavEdge::kNoEdge;
+    bool operator==(const NavPlace&) const = default;
+};
+
+// The corners that lie in one of the level's shapes, by its name: who is bound to that shape doesn't walk past others.
+struct NavRoute {
+    static constexpr uint32_t k3dsSize = 0x114;
+    StringId m_name;                                 // +0x00
+    List<uint16_t> m_corners{};                      // +0x04, there room for 128
+};
+
 class NavMesh {
  public:
     static constexpr uint16_t kNowhere = 0xFFFF;
 
     // A .bmsnav, and which of the blocks fill a polygon. False for a damaged one. @ 0x0016EE2C
-    // Left out: which polygons a spawn point has, and where its creatures can land, two lists by name at the file's end; nothing ported asks for them.
+    // Left out: where creatures can land, the list at the file's end; nothing ported asks for it.
     bool read(data::Bytes bytes, Blocks* blocks);
     // The one with that point, or kNowhere; a closed one counts only for who goes `through_blocks`. @ 0x001BD584
     uint16_t polygon_at(const Vector2& point, bool through_blocks) const;
@@ -58,10 +73,17 @@ class NavMesh {
     // Whether something is beyond that edge, and open or `through_blocks`. @ 0x005CE3A4
     bool leads_on(const NavEdge& edge, bool through_blocks) const { return edge.leads_on() && (through_blocks || polygon(edge.m_beyond).m_open); }
 
+    // The wall that comes after one, going round with the air to the left; and the one before. A polygon that is closed ends behind a wall.
+    NavPlace wall_after(NavPlace wall) const;                                                             // @ 0x005DB818
+    NavPlace wall_before(NavPlace wall) const;                                                            // @ 0x005DB92C
+    const NavRoute* route(const StringId& name) const;                                                    // null without one. In 0x005A0AD4
+
     List<NavPolygon> m_polygons;                     // +0x08
     List<Vector2> m_corners;                         // +0x20
     // +0x38 not kept, 4 bytes: a z for all, which only places have that nothing asks for it
-    // +0x3C not kept, 224 bytes: who hears that a polygon closed or opened, and the lists that are left out
+    // +0x3C not kept, 132 bytes: who hears that a polygon closed or opened
+    List<NavRoute> m_routes;                         // +0xC0, there a table by name, 44 bytes
+    // +0xEC not kept, 48 bytes: the list that is left out
     List<BoxNode> m_boxes;                           // +0x11C, a tree of the polygons' boxes; empty: all are looked at
 
  private:

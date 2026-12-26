@@ -13,7 +13,8 @@ cartridge there are 1,785 points and 799 groups; the first level has 86 and 37. 
 It has an **area**, a shape of the level's list or a box around its entity (0x387700), and its points, which find it by its name as the level is read (0x38A608, 0x3872A8). Every step
 it asks whether Samus's collider touches the area (0x388BC0, 0x1F3480). When she comes in (0x3881E0), and it has **begun**, its points make their creatures. 567 of
 the cartridge's groups begin on their own in their first step (0x387514). 49 are kept on the blackboard, and 28 of those begin the first time (0x387FE0). The other 183 wait until something
-begins them, as "EnableSpawnGroup" does for scripts; which script begins which: not looked into.
+begins them, as "EnableSpawnGroup" does for scripts; which script begins which: not looked into. In the first level that is why visiting their areas brings no gullugg of SpawnGroup028, 031 and
+035 and no hornoad of SpawnGroup025. Its 11 points for hornoads are in 7 groups.
 
 There are two kinds, by the byte at +0x79:
 

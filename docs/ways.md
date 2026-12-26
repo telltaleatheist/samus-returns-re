@@ -14,8 +14,9 @@ Read by 0x16EE2C, after the level's blocks. All numbers are 4 bytes unless it sa
    - how many corners, and which, counterclockwise;
    - if it has any: how many of its edges have something beyond, and for each its number, the polygon there and which of that one's edges it is. Edge 0 goes from its first corner to the second. An edge that isn't named is a wall.
 4. If there are corners and polygons: a tree of the polygons' boxes, as the level's walls have it ([collision.md](collision.md)).
-5. Which polygons a spawn point has, by its name.
-6. Where the creatures of a spawn point can land, by its name: two ends of a line, two polygons and two more numbers.
+5. Routes: for shapes of the level's list, by name ("LS_Route_..."), which corners lie in them, up to 35. A spawn point names one (+0x84), and its walking creatures keep to those corners.
+6. Where creatures can land, by the name of a spawn group ("SG_..."): lines, each with its two ends, two polygons and two more numbers, as far as it was looked into. Ours leaves it out: nothing of
+   the original that has been read so far uses it.
 
 The cartridge has 17, with 255 to 1124 polygons. A polygon has up to 36 corners.
 
@@ -33,12 +34,28 @@ The cartridge has 17, with 255 to 1124 polygons. A polygon has up to 36 corners.
 4. After 150 polygons, or with 150 waiting, it gives up: then there is no way. A polygon can wait more than once, by ways of different lengths. So a place at the far end of a level isn't found, though one could get there.
 5. The way through the edges is pulled tight like a string (0x6BEFB0), the radius away from the corners that it goes around.
 
+## The path along the ground
+
+A creature that walks keeps to a path that is made for it from the walls of the polygons (`find_ground_path`, `ground_path.h`; 0x5A0AD4). So far no creature asks for one.
+
+1. A line of 20 through the place where it touches the ground, away from its own place, goes into a wall (0x5AB07C). If it meets none there is no path.
+2. From there the walls are followed to both sides (0x5AAA88), around corners and from polygon to polygon (0x5DB818, 0x5DB92C). What a block fills is a wall while it is closed.
+3. Each side ends where the path is as long as it may be; where the ground is too steep, which is when its normal's y is below a limit; at the last corner of the route that the spawn point
+   names; or back at the beginning, and then the path is closed. At a steep place or a route's end it stops the creature's half width earlier, if the wall before is that long.
+4. If one side can't be followed, or the path would go by more than 128 polygons, it is a single point, twice.
+5. Otherwise it is the corners between both ends, without those hardly away from the one before, and for each line its length and whether it is the level's or a block's side.
+
+The limit is 0.7 for creatures that go left and right, and -1, none, for those that go along walls and ceilings (0x2590FC).
+
 ## Not ported yet
 
-- The two lists at the file's end, and who asks for them.
+- The list of landing places at the file's end.
+- Who asks for a path along the ground, and the other way to make one, from the edges of the level's collision (0x259DC0, 0x25A344). One script of the cartridge asks for that
+  (`SetNavPathPolyGenerationType`), the fifth area's.
 - That a creature hears when a polygon closes or opens (0x191BBC tells those who are listed by 0x5414F4 and 0x5415B0; for a creature it is 0x2BB3F8).
 - The generator.
 
 ## Tests
 
-`ways`: made-up files read, blocks broken and mended, points looked up, and whole ways between drawn places, all through the original's own functions. `ways_real`: the same with the cartridge's 17 files. `ai`: a creature that goes such a way to its path. `spawns_in_play`: a gullugg of the first level goes around a wall. `blocks`: when a block opens and closes its polygon.
+`ways`: made-up files read, blocks broken and mended, points looked up, whole ways between drawn places, and paths along the ground from drawn places
+on walls and beside them, all through the original's own functions. `ways_real`: the same with the cartridge's 17 files, and the paths of all spawn points there whose creatures stand on the ground. `ai`: a creature that goes such a way to its path. `spawns_in_play`: a gullugg of the first level goes around a wall. `blocks`: when a block opens and closes its polygon.

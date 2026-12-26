@@ -68,6 +68,7 @@ bool NavMesh::read(data::Bytes bytes, Blocks* blocks) {
         const auto group = file.take<uint8_t>(), block = file.take<uint8_t>();
         polygon.m39 = file.flag();
         if (group != 0xFF || block != 0xFF) {
+            polygon.m_of_block = true;
             polygon.m_open = false;
             if (Block* const its = blocks ? blocks->find(group, block) : nullptr) its->m_fills = &polygon;   // 0x00191BEC
         }
@@ -76,13 +77,50 @@ bool NavMesh::read(data::Bytes bytes, Blocks* blocks) {
     for (const NavPolygon& its : m_polygons)
         for (const NavEdge& edge : its.m_edges)
             if (edge.leads_on() && (edge.m_beyond >= m_polygons.size() || edge.m_its_edge >= polygon(edge.m_beyond).m_corners.size())) return false;
-    if (corners <= 0 || count <= 0) return file.good();
-    const auto boxes = file.take<uint32_t>();
+    const auto boxes = corners > 0 && count > 0 ? file.take<uint32_t>() : 0;
     for (uint32_t i = 0; i < boxes && file.good(); ++i) {
         const auto next = file.take<uint32_t>();
         m_boxes.append({file.take<Bounds2>(), next});
     }
+    const auto routes = file.take<int32_t>();
+    for (int32_t i = 0; i < routes && file.good(); ++i) {
+        NavRoute route{StringId(file.text())};
+        const auto its = file.take<int32_t>();
+        for (int32_t k = 0; k < its && file.good(); ++k) route.m_corners.append(uint16_t(file.take<uint32_t>()));
+        m_routes.append(route);
+    }
     return file.good();
+}
+
+const NavRoute* NavMesh::route(const StringId& name) const {
+    for (uint32_t i = m_routes.size(); i-- > 0;)
+        if (m_routes.begin()[i].m_name == name) return &m_routes.begin()[i];
+    return nullptr;
+}
+
+// Round the corner at the wall's end: from polygon to polygon until an edge leads nowhere.
+// FIX (A): in a damaged file no edge there may be a wall, and the original goes round forever; here there is none after it then.
+NavPlace NavMesh::wall_after(NavPlace wall) const {
+    if (wall.polygon == kNowhere || wall.edge == NavEdge::kNoEdge) return {};
+    for (uint32_t i = 0; i <= m_polygons.size(); ++i) {
+        wall.edge = uint8_t(wall.edge + 1 == int(polygon(wall.polygon).m_corners.size()) ? 0 : wall.edge + 1);
+        const NavEdge& next = edge(wall.polygon, wall.edge);
+        if (!leads_on(next, false)) return wall;
+        wall = {next.m_beyond, next.m_its_edge};
+    }
+    return {};
+}
+
+// FIX (A): as wall_after.
+NavPlace NavMesh::wall_before(NavPlace wall) const {
+    if (wall.polygon == kNowhere || wall.edge == NavEdge::kNoEdge) return {};
+    for (uint32_t i = 0; i <= m_polygons.size(); ++i) {
+        wall.edge = uint8_t((wall.edge == 0 ? polygon(wall.polygon).m_corners.size() : wall.edge) - 1);
+        const NavEdge& next = edge(wall.polygon, wall.edge);
+        if (!leads_on(next, false)) return wall;
+        wall = {next.m_beyond, next.m_its_edge};
+    }
+    return {};
 }
 
 // How often a line to one side crosses its edges.

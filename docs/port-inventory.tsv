@@ -11270,9 +11270,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0038D064	16			136	world	high	class 0077B47C: vtable			
 0038D074	236	12		136	world	high	class 0077B47C: vtable			
 0038D160	32				world	weak	related code 0.61, strength 1.0: neighbors			0038D180
-0038D180	700	4			enemies	weak	related code 0.75, strength 2.3: callers			
-0038D43C	136	4			enemies	weak	related code 0.60, strength 1.5: callers			
-0038D4C4	540				enemies	weak	related code 0.68, strength 1.9: callers			
+0038D180	700	4			enemies	weak	related code 0.75, strength 2.3: callers	src/game/world/ground_path.cpp GroundPath::close	ways ways_real	
+0038D43C	136	4			enemies	weak	related code 0.60, strength 1.5: callers	src/game/world/ground_path.cpp GroundPath::clear	ways ways_real	
+0038D4C4	540				enemies	weak	related code 0.68, strength 1.9: callers	src/game/world/ground_path.cpp GroundPath::add	ways ways_real	
 0038D6E0	204	4			enemies	weak	related code 0.61, strength 1.8: callers			
 0038D7AC	92	8		132	samus	high	class 0077B198: vtable			
 0038D808	4			132	samus	high	class 0077B198: vtable			
@@ -16743,7 +16743,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00522B90	596	8			unknown	none	no evidence			
 00522DE4	96				collision	likely	called only by 0053C2AC and what it calls			
 00522E44	140	4			collision	weak	related code 0.82, strength 2.0: neighbors			
-00522ED0	100	4			collision	likely	related code 0.88, strength 3.6: callers, neighbors	src/game/menus/touch_shape.cpp	shape_holds_006BE234	
+00522ED0	100	4			collision	likely	related code 0.88, strength 3.6: callers, neighbors	src/game/menus/touch_shape.cpp	shape_holds_006BE234 ways ways_real	
 00522F34	68	8			collision	likely	related code 0.91, strength 2.3: callers, neighbors	src/game/menus/touch_shape.cpp	shape_holds_006BE234	
 00522F78	20				unknown	none	no evidence			
 00522F8C	80	8			graphics-engine	likely	related code 0.93, strength 5.7: callers			
@@ -18287,7 +18287,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A0A68	80	4			unknown	none	no evidence			
 005A0AB8	20				unknown	none	no evidence	src/game/world/ai_component.cpp CAIComponent::paths_of_preset	ai	
 005A0ACC	8				enemies	weak	related code 1.00, strength 1.0: neighbors	src/game/world/component.h CComponent::goes_by_motion_speed	enemy_movement	
-005A0AD4	3020	32			enemies	likely	related code 1.00, strength 2.1: callers, neighbors			
+005A0AD4	3020	32			enemies	likely	related code 1.00, strength 2.1: callers, neighbors	src/game/world/ground_path.cpp find_ground_path	ways ways_real	
 005A16A0	116	4			unknown	none	no evidence			
 005A1714	956	20			enemies	weak	related code 1.00, strength 1.3: neighbors, callees			
 005A1AD0	12				enemies	weak	related code 1.00, strength 1.3: neighbors			
@@ -18680,9 +18680,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AA968	64				unknown	none	no evidence			
 005AA9A8	212	12		693	samus	high	class 0078FD38: vtable	src/game/combat/guns.cpp CMissileBaseGun::can_fire	guns	
 005AAA7C	12	4	returns constant	693	samus	high	class 0078FD38: vtable			
-005AAA88	1416	8			unknown	none	no evidence			
-005AB010	108				unknown	none	no evidence			
-005AB07C	304				unknown	none	no evidence			
+005AAA88	1416	8			unknown	none	no evidence	src/game/world/ground_path.cpp Walk::go	ways ways_real	
+005AB010	108				unknown	none	no evidence	src/game/world/ground_path.cpp find_ground_path	ways ways_real	
+005AB07C	304				unknown	none	no evidence	src/game/world/ground_path.cpp wall_ahead	ways ways_real	
 005AB1AC	12	4	returns constant	118	graphics-engine	high	class 0077A128: vtable			
 005AB1B8	8				graphics-engine	weak	related code 0.67, strength 1.0: neighbors			
 005AB1C0	84	8			samus	weak	related code 0.71, strength 1.9: neighbors, callers	src/game/world/player_movement.cpp CPlayerMovement::cannot_steer	samus_jumps samus_jumps_in_first_level samus_in_play ball_rolls	
@@ -19992,7 +19992,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005CDAF0	204	12			sdk	high	makes a system call			
 005CDBBC	44				unknown	none	no evidence	src/game/collision/capsule.h	round_shapes_on_their_way samus_on_her_way_in_levels samus_moves_in_levels	
 005CDBE8	20				enemies	weak	related code 0.66, strength 2.4: callers			
-005CDBFC	40				unknown	none	no evidence			
+005CDBFC	40				unknown	none	no evidence	src/game/world/ground_path.cpp GroundPath::add	ways ways_real	
 005CDC24	232	4			unknown	none	no evidence			
 005CDD0C	36				collision	likely	called only by 0053C2AC and what it calls			
 005CDD30	88				collision	weak	related code 0.82, strength 2.0: neighbors			
@@ -20002,7 +20002,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005CE184	164	8			collision	weak	related code 0.62, strength 0.7: neighbors, callees	src/game/collision/shape.cpp	shape_boxes	
 005CE228	20				graphics-engine	weak	related code 0.75, strength 1.5: callers			
 005CE23C	220	8			unknown	none	no evidence			
-005CE318	140				collision	weak	related code 0.60, strength 1.4: callers, neighbors			
+005CE318	140				collision	weak	related code 0.60, strength 1.4: callers, neighbors	src/game/world/ground_path.cpp side_of	ways ways_real	
 005CE3A4	80				collision	weak	related code 0.65, strength 1.3: neighbors, callers	src/game/world/nav_mesh.h NavMesh::leads_on		
 005CE3F4	68	4		106	collision	high	file 106: reads its variable 00779B90	src/game/world/nav_mesh.cpp NavMesh::edge		
 005CE438	8				collision	weak	related code 0.86, strength 1.5: neighbors			
@@ -20038,8 +20038,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005DB58C	12	4	returns constant	105	collision	high	class 00779B04: vtable			
 005DB598	220	4			collision	weak	related code 0.74, strength 1.2: neighbors	src/game/world/nav_search.cpp Search::is_wide_enough	ways ways_real	
 005DB674	420	8			unknown	none	no evidence	src/game/world/nav_search.cpp Search::ends_at_wall	ways ways_real	
-005DB818	276				unknown	none	no evidence			
-005DB92C	264				collision	weak	related code 0.74, strength 1.2: neighbors			
+005DB818	276				unknown	none	no evidence	src/game/world/nav_mesh.cpp NavMesh::wall_after	ways ways_real	
+005DB92C	264				collision	weak	related code 0.74, strength 1.2: neighbors	src/game/world/nav_mesh.cpp NavMesh::wall_before	ways ways_real	
 005DBA34	12	4	returns constant	103	collision	high	class 00779A18: vtable			
 005DBA40	8				collision	weak	related code 1.00, strength 1.0: neighbors	src/game/collision/shape.h		
 005DBA48	200	4			unknown	none	no evidence	src/game/collision/shape.cpp	shape_boxes	

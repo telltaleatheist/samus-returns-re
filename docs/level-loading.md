@@ -67,7 +67,7 @@ Three things that the reading showed:
 | 10 | `.bmsnd` | sounds that stand in places, as entities with a sound part | 0x157940, 0x168444 | about 9 | yes |
 | 11 | `.bmsld` | **the actors**, and the groups they are in | 0x157910, 0x1668C8, 0x18A560 | ported ([scenario.md](scenario.md)) | yes |
 | 12 | `.bmsbk` | blocks that can be broken. INGAME only | 0x14B6DC | ported ([blocks.md](blocks.md)) | no |
-| 13 | `.bmsnav` | where creatures can walk and fly; part of the scenario, +0x3A4 | 0x157320, 0x16EE2C | ported ([ways.md](ways.md)), but for two lists at its end | no |
+| 13 | `.bmsnav` | where creatures can walk and fly; part of the scenario, +0x3A4 | 0x157320, 0x16EE2C | ported ([ways.md](ways.md)), but for the list at its end | no |
 
 Then, still in 0x130790:
 
