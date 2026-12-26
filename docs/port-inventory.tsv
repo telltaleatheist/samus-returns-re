@@ -6736,7 +6736,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0027B014	140	4			enemies	likely	related code 1.00, strength 2.7: callers, neighbors, callees			
 0027B0A0	424	4			enemies	likely	related code 1.00, strength 3.7: callers, neighbors	src/game/behavior/behavior_tree.cpp CBehaviorTree::abort	ai	
 0027B248	132	4			enemies	likely	related code 1.00, strength 2.7: callers, neighbors	src/game/behavior/behavior_tree.cpp CBehaviorTree::begin	ai	
-0027B2CC	28			295	enemies	high	class 00780C90: vtable			0027B2E8
+0027B2CC	28			295	enemies	high	class 00780C90: vtable	src/game/behavior/composites.cpp CRepeatIfFailed::child_aborted	ai	0027B2E8
 0027B2E8	300	4			enemies	likely	related code 1.00, strength 4.7: callers, neighbors	src/game/behavior/behavior_tree.cpp CBehaviorTree::go_on	ai	
 0027B414	560	8			enemies	weak	related code 0.70, strength 4.1: neighbors, shared data, callers	src/game/behavior/behavior_tree.cpp CBehaviorTree::step	ai	
 0027B644	36				enemies	likely	related code 1.00, strength 3.2: callers, neighbors			
@@ -6786,11 +6786,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0027CDAC	112	20		197	enemies	high	class 0077D794: sets its vtable			
 0027CE1C	128	8		197	enemies	high	class 0077D794: vtable			
 0027CE9C	84	4	create	295	enemies	high	class 00780C90: create			
-0027CEF0	88			295	enemies	high	file 295: between 0027CE9C and 0027CF78			
-0027CF48	48			295	enemies	high	file 295: between 0027CE9C and 0027CF78			
-0027CF78	44			295	enemies	high	class 00780C90: vtable			
-0027CFA4	84	44	fields	295	enemies	high	class 00780C90: fields			
-0027CFF8	28			295	enemies	high	file 295: between 0027CFA4 and 0027D014			
+0027CEF0	88			295	enemies	high	file 295: between 0027CE9C and 0027CF78	src/game/behavior/composites.cpp CRepeatIfFailed::run	ai	
+0027CF48	48			295	enemies	high	file 295: between 0027CE9C and 0027CF78	src/game/behavior/composites.cpp CRepeatIfFailed::abort	ai	
+0027CF78	44			295	enemies	high	class 00780C90: vtable	src/game/behavior/composites.cpp CRepeatIfFailed::child_ended	ai	
+0027CFA4	84	44	fields	295	enemies	high	class 00780C90: fields	src/game/behavior/composites.cpp CRepeatIfFailed::declare	registrations ai	
+0027CFF8	28			295	enemies	high	file 295: between 0027CFA4 and 0027D014	src/game/behavior/composites.h CRepeatIfFailed::begin	ai	
 0027D014	16			295	enemies	high	class 00780C90: vtable			
 0027D024	76	4	create	210	enemies	high	class 0077DE98: create			
 0027D070	436	8		210	enemies	high	file 210: between 0027D024 and 0027D22C			
@@ -6985,14 +6985,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002875A0	240			281	enemies	high	file 281: between 0028759C and 00287690			
 00287690	16			281	enemies	high	class 0078050C: vtable			
 002876A0	64		create	200	enemies	high	class 0077D938: create			
-002876E0	1040	24		200	enemies	high	file 200: between 002876A0 and 00287BC8			
-00287AF0	8			200	enemies	high	file 200: between 002876A0 and 00287BC8			
-00287AF8	208	4		200	enemies	high	file 200: between 002876A0 and 00287BC8			
-00287BC8	700	404	fields	200	enemies	high	class 0077D938: fields			
-00287E84	352	16		200	enemies	high	file 200: between 00287BC8 and 0028815C			
-00287FE4	376	4		200	enemies	high	file 200: between 00287BC8 and 0028815C			
-0028815C	200	24		200	enemies	high	class 0077D938: constructor			
-00288224	164	8		200	enemies	high	class 0077D938: vtable			
+002876E0	1040	24		200	enemies	high	file 200: between 002876A0 and 00287BC8	src/game/behavior/behaviors.cpp CPatrolBlcPosAction::run	patrol	
+00287AF0	8			200	enemies	high	file 200: between 002876A0 and 00287BC8	src/game/behavior/behaviors.h CPatrolBlcPosAction::abort	patrol	
+00287AF8	208	4		200	enemies	high	file 200: between 002876A0 and 00287BC8	src/game/behavior/behaviors.cpp CPatrolBlcPosAction::stepped	patrol	
+00287BC8	700	404	fields	200	enemies	high	class 0077D938: fields	src/game/behavior/behaviors.cpp CPatrolBlcPosAction::declare	registrations patrol	
+00287E84	352	16		200	enemies	high	file 200: between 00287BC8 and 0028815C	src/game/behavior/behaviors.cpp CPatrolBlcPosAction::ends	patrol	
+00287FE4	376	4		200	enemies	high	file 200: between 00287BC8 and 0028815C	src/game/behavior/behaviors.cpp CPatrolBlcPosAction::begin	patrol	
+0028815C	200	24		200	enemies	high	class 0077D938: constructor	src/game/behavior/behaviors.h CPatrolBlcPosAction	patrol	
+00288224	164	8		200	enemies	high	class 0077D938: vtable	src/game/behavior/behaviors.h CPatrolBlcPosAction::~CPatrolBlcPosAction	patrol	
 002882C8	96	12	create	248	enemies	high	class 0077F30C: create			
 00288328	224	148	fields	248	enemies	high	class 0077F30C: fields			
 00288408	452	12		248	enemies	high	file 248: between 00288328 and 002885CC			
@@ -7042,9 +7042,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0028AA08	56			202	enemies	high	file 202: between 0028A9B4 and 0028AA40			
 0028AA40	16			202	enemies	high	class 0077DA50: vtable			
 0028AA50	92	8	create	180	enemies	high	class 0077CE6C: create			
-0028AAAC	304	16		180	enemies	high	file 180: between 0028AA50 and 0028ABE4			
-0028ABDC	8			180	enemies	high	file 180: between 0028AA50 and 0028ABE4			
-0028ABE4	132	56	fields	180	enemies	high	class 0077CE6C: fields			
+0028AAAC	304	16		180	enemies	high	file 180: between 0028AA50 and 0028ABE4	src/game/behavior/behaviors.cpp CStorePosInBlcAction::run	ai	
+0028ABDC	8			180	enemies	high	file 180: between 0028AA50 and 0028ABE4	src/game/behavior/behaviors.h CStorePosInBlcAction::abort	ai	
+0028ABE4	132	56	fields	180	enemies	high	class 0077CE6C: fields	src/game/behavior/behaviors.cpp CStorePosInBlcAction::declare	registrations ai	
 0028AC68	48	8		180	enemies	high	class 0077CE6C: sets its vtable			
 0028AC98	44	4		180	enemies	high	class 0077CE6C: vtable			
 0028ACC4	64	4	create	188	enemies	high	class 0077D2CC: create			
@@ -7605,7 +7605,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0029CB20	84	44	fields	294	enemies	high	class 00780C10: fields	src/game/behavior/composites.cpp CRepeat::declare	registrations	
 0029CB74	28			294	enemies	high	file 294: between 0029CB20 and 0029CB90	src/game/behavior/composites.h CRepeat::begin	ai	
 0029CB90	16			294	enemies	high	class 00780C10: vtable			
-0029CBA0	600	12			enemies	weak	related code 0.83, strength 3.4: neighbors, callers			
+0029CBA0	600	12			enemies	weak	related code 0.83, strength 3.4: neighbors, callers	src/game/engine/blackboard.cpp Blackboard::set	ai	
 0029CDF8	556	12			enemies	likely	related code 1.00, strength 2.2: callers, neighbors			
 0029D024	424	4			enemies	likely	related code 1.00, strength 2.1: callers, neighbors			
 0029D1CC	448	8			enemies	likely	related code 0.90, strength 3.0: callers, neighbors			
@@ -18274,10 +18274,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A0378	12	4	returns constant	107	enemies	high	class 00779C10: vtable			
 005A0384	160	4			unknown	none	no evidence			
 005A0424	208	8			unknown	none	no evidence	src/game/world/ai_component.cpp CAIComponent::target_is_over	ai	
-005A04F4	136				enemies	weak	related code 0.73, strength 2.4: callers, neighbors			
+005A04F4	136				enemies	weak	related code 0.73, strength 2.4: callers, neighbors	src/game/behavior/behaviors.cpp CPatrolBlcPosAction::run	patrol	
 005A057C	8				unknown	none	no evidence	src/game/behavior/behaviors.cpp CFollowPathAction::run	ai	
 005A0584	400	12			enemies	weak	related code 0.65, strength 2.6: shared data, callers, neighbors			
-005A0714	136				enemies	weak	related code 0.72, strength 2.3: callers, neighbors			
+005A0714	136				enemies	weak	related code 0.72, strength 2.3: callers, neighbors	src/game/behavior/behaviors.cpp CPatrolBlcPosAction::run	patrol	
 005A079C	36				enemies	weak	related code 0.67, strength 1.7: callers			
 005A07C0	452	8			enemies	weak	related code 1.00, strength 1.5: callers			
 005A0984	156	4			bosses	weak	related code 0.67, strength 1.9: callers			
@@ -18345,10 +18345,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A4AC0	12	4	returns constant	163	enemies	high	class 0077C52C: vtable			
 005A4ACC	12	4	returns constant	164	enemies	high	class 0077C5B8: vtable			
 005A4AD8	108				unknown	none	no evidence	src/game/reflection/class.cpp CClass::field	registration	
-005A4B44	136				enemies	likely	related code 0.92, strength 2.0: callers, neighbors			
-005A4BCC	136				enemies	weak	related code 0.63, strength 1.9: neighbors, callers	src/game/behavior/behaviors.cpp find_text		
+005A4B44	136				enemies	likely	related code 0.92, strength 2.0: callers, neighbors	src/game/behavior/behaviors.cpp find_value	patrol	
+005A4BCC	136				enemies	weak	related code 0.63, strength 1.9: neighbors, callers	src/game/behavior/behaviors.cpp find_value	ai	
 005A4C54	136				unknown	none	no evidence			
-005A4CDC	136				unknown	none	no evidence	src/game/behavior/behaviors.cpp find_number	ai	
+005A4CDC	136				unknown	none	no evidence	src/game/behavior/behaviors.cpp find_value	ai patrol	
 005A4D64	136				unknown	none	no evidence			
 005A4DEC	108				enemies	weak	related code 0.67, strength 2.0: callers, neighbors	src/game/world/enemy_life.cpp CEnemyLifeComponent::take_from_ai	samus_in_play	
 005A4E58	12	4	returns constant	863	engine	high	class 007994B0: vtable	src/game/reflection/class.cpp CTypedObject::get_class	get_class_005A4E58	
@@ -18525,10 +18525,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A5E64	12	4	returns constant	628	bosses	high	class 0078CF20: vtable			
 005A5E70	12	4	returns constant	263	enemies	high	class 0077FB40: vtable			
 005A5E7C	12	4	returns constant	294	enemies	high	class 00780C10: vtable			
-005A5E88	256	4			enemies	likely	related code 1.00, strength 4.1: callers, neighbors			
-005A5F88	268	4			enemies	likely	related code 1.00, strength 3.4: callers, neighbors	src/game/behavior/behaviors.cpp find_text	attack_choice	
+005A5E88	256	4			enemies	likely	related code 1.00, strength 4.1: callers, neighbors	src/game/behavior/behaviors.cpp find_value	patrol	
+005A5F88	268	4			enemies	likely	related code 1.00, strength 3.4: callers, neighbors	src/game/behavior/behaviors.cpp find_value	attack_choice ai	
 005A6094	256	4			enemies	likely	related code 1.00, strength 2.8: callers, neighbors			
-005A6194	256	4			enemies	likely	related code 0.93, strength 4.4: callers, neighbors	src/game/behavior/behaviors.cpp find_number	ai	
+005A6194	256	4			enemies	likely	related code 0.93, strength 4.4: callers, neighbors	src/game/behavior/behaviors.cpp find_value	ai patrol	
 005A6294	256	4			unknown	none	no evidence			
 005A6394	12	4	returns constant	234	enemies	high	class 0077EB88: vtable			
 005A63A0	12	4	returns constant	293	enemies	high	class 00780B90: vtable			

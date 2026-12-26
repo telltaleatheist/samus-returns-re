@@ -26,7 +26,7 @@ tables. Ours is `NamedValues` in `src/game/base/named_values.h`. The names of th
 | `c` | bytes, after their count (0x1BF7F0) | 4 and up |
 | `v` | three floats | 12 |
 
-I saw `u` and `c` only where blackboards and saves use them, and `v` only in the reader below. Nothing hands them to a widget.
+I saw `u` and `c` only where blackboards and saves use them, and `v` only in the reader below and among the values of a creature's AI (0x29CBA0, 0x5A5E88). Nothing hands them to a widget.
 
 ## Read from a file (0x211D4C)
 

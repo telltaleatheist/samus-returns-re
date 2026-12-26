@@ -6,6 +6,7 @@
 #include "game/base/memory_stream.h"
 #include "game/base/string.h"
 #include "game/base/string_id.h"
+#include "game/math/vector3.h"
 
 namespace msr::data { class FileReader; }
 
@@ -28,11 +29,13 @@ class NamedValues {
     void set(uint32_t id, int32_t value);                     // inline at 0x006A5A4C, 0x004A567C
     void set(uint32_t id, float value);                       // @ 0x006BC88C
     void set(uint32_t id, const char* text);                  // @ 0x0057C8E8
+    void set(uint32_t id, const Vector3& value);              // inline at 0x0029CBA0
     // These keep the name itself too.
     void set(const StringId& name, bool value);               // @ 0x00218A3C
     void set(const StringId& name, int32_t value);            // @ 0x006BCCCC, inline at 0x001DB444
     void set(const StringId& name, float value);              // @ 0x001DCE6C
     void set(const StringId& name, const char* text);         // @ 0x001F7B8C
+    void set(const StringId& name, const Vector3& value);     // inline at 0x0029CBA0
 
     void set(const StringId& name, const uint8_t* bytes, uint32_t count);   // inline at 0x001BF7F0
     void set_hash(uint32_t id, uint32_t value);               // inline at 0x001C5428
@@ -42,6 +45,7 @@ class NamedValues {
     bool get(uint32_t id, int32_t* value);
     bool get(uint32_t id, float* value);
     bool get(uint32_t id, String* value);
+    bool get(uint32_t id, Vector3* value);                    // inline at 0x005A5E88
     bool get_number(const StringId& name, float* value);      // @ 0x001D988C: a float, or an int made one
 
     // Copies the other's values into this one, which has none, but not its names.

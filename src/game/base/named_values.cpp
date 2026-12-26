@@ -60,6 +60,11 @@ void NamedValues::set(uint32_t id, const char* text) {
         values_.fill(0, MemoryStream::kText - count);
 }
 
+void NamedValues::set(uint32_t id, const Vector3& value) {
+    go_to(id, 'v');
+    values_.write(&value, 12);
+}
+
 void NamedValues::set(const StringId& name, bool value) {
     set(name.hash(), value);
     keep(name);
@@ -77,6 +82,11 @@ void NamedValues::set(const StringId& name, float value) {
 
 void NamedValues::set(const StringId& name, const char* text) {
     set(name.hash(), text);
+    keep(name);
+}
+
+void NamedValues::set(const StringId& name, const Vector3& value) {
+    set(name.hash(), value);
     keep(name);
 }
 
@@ -112,6 +122,10 @@ bool NamedValues::get(uint32_t id, int32_t* value) {
 
 bool NamedValues::get(uint32_t id, float* value) {
     return go_to_value(id, 'f') && (values_.read(value, 4), true);
+}
+
+bool NamedValues::get(uint32_t id, Vector3* value) {
+    return go_to_value(id, 'v') && (values_.read(value, 12), true);
 }
 
 bool NamedValues::get(uint32_t id, String* value) {

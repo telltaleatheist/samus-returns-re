@@ -122,4 +122,23 @@ class CRepeat : public CDecorator {
     bool m_child_runs = false;                       // +0x1E
 };
 
+// Its child again for as long as that fails; otherwise it ends as its child does. vtable 0x006E13E8
+class CRepeatIfFailed : public CDecorator {
+ public:
+    static constexpr uint32_t k3dsSize = 0x20;
+    static CClass s_class;   // @ 0x00780C90
+    static void declare(Declare<CRepeatIfFailed>& d);                // @ 0x0027CFA4
+    const CClass* get_class() const override { return &s_class; }
+
+    void child_ended(CBehavior& child, BehaviorStatus how) override;   // @ 0x0027CF78
+    void child_aborted(CBehavior& child) override;                   // @ 0x0027B2CC
+    void begin() override { m_begun = m_child_runs = false; }        // @ 0x0027CFF8
+    BehaviorStatus run(float delta) override;                        // @ 0x0027CEF0
+    BehaviorStatus abort() override;                                 // @ 0x0027CF48
+
+    bool m_waits = false;                            // +0x1C, for the next step before it begins again
+    bool m_begun = false;                            // +0x1D
+    bool m_child_runs = false;                       // +0x1E
+};
+
 }  // namespace msr::game

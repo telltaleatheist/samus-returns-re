@@ -1,4 +1,4 @@
-// The AI part on the requests of tests/world/ai.py, which has the original's side. stdin: a command to a line; stdout: what was played, the part, its states and
+// The AI part on the requests of tests/world/ai.py and patrol.py, which have the original's side. stdin: a command to a line; stdout: what was played, the part, its states and
 // what it keeps, and a line with a dot.
 #include <algorithm>
 #include <bit>
@@ -89,6 +89,11 @@ std::vector<uint8_t> bytes_in(const std::string& text) {
     return out;
 }
 
+CBehaviorTree* tree_of(const CAIComponent& ai) {
+    const auto* const its = ai.m_states->m_states.size() > 1 ? dynamic_cast<const CAIBehaviorTreeState*>(ai.m_states->m_states[1].get()) : nullptr;
+    return its ? its->m_tree.get() : nullptr;
+}
+
 uint32_t bits(float value) { return std::bit_cast<uint32_t>(value); }
 
 void list(CBehavior& node, std::vector<CBehavior*>& all) {
@@ -114,6 +119,16 @@ void show_tree(const CBehaviorTree& tree) {
         if (const auto* its = dynamic_cast<const CSelector*>(each)) std::printf(" %d %d", its->m_at, int(its->m_last));
         if (const auto* its = dynamic_cast<const CSequence*>(each)) std::printf(" %d %d", its->m_at, int(its->m_last));
         if (const auto* its = dynamic_cast<const CRepeat*>(each)) std::printf(" %d %d %d", its->m_waits, its->m_begun, its->m_child_runs);
+        if (const auto* its = dynamic_cast<const CRepeatIfFailed*>(each)) std::printf(" %d %d %d", its->m_waits, its->m_begun, its->m_child_runs);
+        if (const auto* its = dynamic_cast<const CStorePosInBlcAction*>(each)) std::printf(" '%s' '%s'", its->m_value.c_str(), its->m_entity_name.c_str());
+        if (const auto* its = dynamic_cast<const CPatrolBlcPosAction*>(each)) {
+            std::printf(" %d", its->m_looks_along);
+            for (const float value : {its->m_left_offset.x, its->m_left_offset.y, its->m_left_offset.z, its->m_right_offset.x, its->m_right_offset.y, its->m_right_offset.z, its->m_left_path_offset,
+                                      its->m_right_path_offset})
+                std::printf(" %x", bits(value));
+            for (const StringId* const name : {&its->m_left_offset_name, &its->m_right_offset_name, &its->m_left_path_offset_name, &its->m_right_path_offset_name}) std::printf(" '%s'", name->c_str());
+            std::printf(" %d %d", its->m_stopped, int(its->m_going));
+        }
         if (const auto* its = dynamic_cast<const CHasTrackAtCondition*>(each)) std::printf(" '%s'", its->m_tag.c_str());
         if (const auto* its = dynamic_cast<const CCanAttackCondition*>(each)) std::printf(" '%s' %d %d %d", its->m_attack.c_str(), its->m_minds_turn, its->m_any_distance, its->m_takes_other);
         if (const auto* its = dynamic_cast<const CIdleAction*>(each)) std::printf(" %d", its->m_looks_at_target);
@@ -150,8 +165,7 @@ void show(const CAIComponent& ai, const CEntity& entity) {
     const auto name = [](const CAIBaseState* state) { return state ? state->m_name.c_str() : "none"; };
     std::printf("states %s after %s\n", name(ai.m_states->m_now.get()), name(ai.m_states->m_before.get()));
     for (const auto& each : ai.m_states->m_states) std::printf("state %s %x next %s\n", each->m_name.c_str(), bits(each->m_for), name(each->m_next.get()));
-    const auto* const its = ai.m_states->m_states.size() > 1 ? dynamic_cast<const CAIBehaviorTreeState*>(ai.m_states->m_states[1].get()) : nullptr;
-    if (its && its->m_tree) show_tree(*its->m_tree);
+    if (const CBehaviorTree* const its = tree_of(ai)) show_tree(*its);
 }
 
 void show_way(const CAINavigationComponent& its, const CEnemyMovement& movement) {
@@ -183,6 +197,8 @@ void show_values(CAIComponent& ai, const std::set<std::string>& names) {
         int32_t whole = 0;
         float number = 0;
         String text;
+        Vector3 place{0, 0, 0};
+        if (kind == 'v') ai.m_values.get(CAIComponent::section(), id, &place), std::printf("kept %s v %x %x %x\n", name.c_str(), bits(place.x), bits(place.y), bits(place.z));
         if (kind == 'b') ai.m_values.get(CAIComponent::section(), id, &yes), std::printf("kept %s b %d\n", name.c_str(), yes);
         if (kind == 'i') ai.m_values.get(CAIComponent::section(), id, &whole), std::printf("kept %s i %d\n", name.c_str(), whole);
         if (kind == 'f') ai.m_values.get(CAIComponent::section(), id, &number), std::printf("kept %s f %x\n", name.c_str(), bits(number));
@@ -203,7 +219,7 @@ bool msr::game::place_of_joint(const CEntity&, const StringId&, Vector3* out) { 
 bool msr::game::plays_action(const CEntity&, const char*) { return tags.contains("Plays"); }
 bool msr::game::names_action(NamedValues&, StringId* name) { return tags.contains("Names Other") && (*name = StringId("other"), true); }
 // The rest of the two files that those are of, so that they aren't linked.
-bool msr::game::has_action(const CEntity&, const char*) { return false; }
+bool msr::game::has_action(const CEntity&, const char*) { return std::puts("turns round"), false; }   // only its movement asks, for that
 void msr::game::start_action_at_end(const CEntity&, const char*) {}
 msr::game::ScreenPoint msr::game::on_screen(const CameraView&, const PassView&, const Vector3&) { return {}; }
 bool msr::game::find_on_screen(const Vector3&, uint32_t, ScreenPoint&) { return on_screen_now; }
@@ -239,7 +255,9 @@ int main() {
         const auto real = [&next] { return std::bit_cast<float>(next()); };
         if (what == "new") {
             ai = std::make_unique<Gullugg>(), walks = std::make_unique<Walks>();
+            if (hers) game_entities().m_stepped.forget(*hers);
             entity = std::make_unique<CEntity>(), hers = std::make_unique<CEntity>();
+            hers->name = StringId("some"), game_entities().m_stepped.add(hers->name, hers.get());
             life = std::make_unique<Life>(), her_life = std::make_unique<Life>();
             entity->ways[size_t(Way::kLife)] = life.get(), entity->ways[size_t(Way::kAI)] = ai.get(), hers->ways[size_t(Way::kLife)] = her_life.get();
             CCharClassAIComponent& its = next() ? static_cast<CCharClassAIComponent&>(tree) : idle;
@@ -255,7 +273,7 @@ int main() {
             if (words >> text) sent->data = bytes_in(text), tree.m_tree = StringId("a.bmtre"), tree.after_reading();
             ai->take_settings(&its, false);
             ai->entity = entity.get();
-            names = {"bImpacted", "bDamaged", "bEntityImpacted", "fCrazyTime", "iCount", "bYes", "sText", "eKind"};
+            names = {"", "bImpacted", "bDamaged", "bEntityImpacted", "fCrazyTime", "iCount", "bYes", "sText", "eKind", "vPlace", "InitialPos", "fLeft", "fRight"};
             tags.clear(), joint_now = {0, 0, 0};
         } else if (what == "there") {            // how things are around it
             entity->on = next(), ai->is_enabled = next(), entity->waits_for_group = next();
@@ -302,6 +320,23 @@ int main() {
             ai->m_preset = next();
             const LevelPath* const path = ai->choose_path();
             std::printf("chose %s\n", path ? path->name.c_str() : "none");
+        } else if (what == "ground") {           // its path along the ground, whether that is closed, how far it was to go, whether the target is reached, and a setting that is a place
+            ai->m_path.clear();
+            ai->m_reached = next(), ai->m_most_after = real(), ai->m_most_before = real();
+            tree.m_crazy_place.x = real(), tree.m_crazy_place.y = real(), tree.m_crazy_place.z = real();
+            ai->m_path.m_closed = next();
+            for (uint32_t left = next(); left--;) {
+                const float x = real(), y = real();
+                ai->m_path.m_points.append({{x, y}, GroundPath::Of::kWall});
+            }
+        } else if (what == "thinks") {           // its tree alone, as one that goes along the ground
+            tree.m_follows = CCharClassAIComponent::Follows::kGround;
+            if (CBehaviorTree* const its = tree_of(*ai)) its->step(real());
+            tree.m_follows = CCharClassAIComponent::Follows::kNothing;
+        } else if (what == "hears") {            // of a step of its movement
+            const auto how = StepListener::How(next());
+            std::printf("told %u\n", walks->listeners.size());
+            for (StepListener* const each : walks->listeners) each->stepped(how);
         } else if (what == "poke") {
             for (float* const each : {&ai->m1A4, &ai->m1A8, &ai->m1AC, &ai->m1B4, &ai->m1B8, &ai->m1D4, &ai->m2C4, &ai->m2C8, &ai->m2CC, &ai->m_since_electrified, &ai->m_electrified_for, &ai->m8C4,
                                       &ai->m8CC, &ai->m_ignored_for})

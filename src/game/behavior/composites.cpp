@@ -15,6 +15,7 @@ constinit CClass CSelector::s_class = a_class<CSelector, CComposite>("CSelector"
 constinit CClass CSequence::s_class = a_class<CSequence, CComposite>("CSequence");
 constinit CClass CDecorator::s_class = an_abstract_class<CDecorator, CBehavior>("CDecorator");
 constinit CClass CRepeat::s_class = a_class<CRepeat, CDecorator>("CRepeat");
+constinit CClass CRepeatIfFailed::s_class = a_class<CRepeatIfFailed, CDecorator>("CRepeatIfFailed");
 
 void CComposite::declare(Declare<CComposite>&) {}
 void CParallel::declare(Declare<CParallel>&) {}
@@ -22,6 +23,7 @@ void CSelector::declare(Declare<CSelector>&) {}
 void CSequence::declare(Declare<CSequence>&) {}
 void CDecorator::declare(Declare<CDecorator>&) {}
 void CRepeat::declare(Declare<CRepeat>& d) { d.field<&CRepeat::m_waits>("m_bWait", false); }
+void CRepeatIfFailed::declare(Declare<CRepeatIfFailed>& d) { d.field<&CRepeatIfFailed::m_waits>("m_bWait", false); }
 
 CComposite::~CComposite() {
     for (CBehavior* const child : m_children) delete child;
@@ -204,5 +206,33 @@ BehaviorStatus CRepeat::run(float) {
 }
 
 BehaviorStatus CRepeat::abort() { return !m_child_runs || m_tree->abort(m_child) ? kAborted : kSuspended; }
+
+// As it ends with its child, m_child_runs stays set: a quirk without an effect, as it begins anew before it runs again.
+void CRepeatIfFailed::child_ended(CBehavior&, BehaviorStatus how) {
+    if (how == kFailed) {
+        m_begun = true;
+        m_child_runs = false;
+        how = kRunning;
+    }
+    m_tree->go_on(*this, how);
+}
+
+void CRepeatIfFailed::child_aborted(CBehavior&) {
+    m_child_runs = false;
+    m_tree->go_on(*this, kAborting);
+}
+
+BehaviorStatus CRepeatIfFailed::run(float) {
+    if (m_begun && m_waits) {
+        m_begun = false;
+        return kRunning;
+    }
+    if (!m_child) return kFailed;
+    m_tree->begin(m_child);
+    m_begun = m_child_runs = true;
+    return kSuspended;
+}
+
+BehaviorStatus CRepeatIfFailed::abort() { return !m_child_runs || m_tree->abort(m_child) ? kAborted : kSuspended; }
 
 }  // namespace msr::game

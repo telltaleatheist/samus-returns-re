@@ -33,6 +33,7 @@ to the front of its bucket, so of two with one key the later is found.
   in a locked blackboard. Only 0x143368 looks without making.
 - **A float that is nearly the same isn't set.** 0x22ACE4 leaves the old one when they differ by at most 2^-23, whatever their size (0x22AEB0). So a number
   that is itself smaller can't be put in the place of a 0.
+- **Three floats aren't set** when each is within a thousandth of the one that is there, or one of the two is a NaN (0x29CBA0).
 - **Setting what is there already** does nothing: the section isn't marked as changed. Bytes (0x1BF7F0) are always set and marked.
 - **A copied section forgets its names.** 0x1C5A30 copies the entries and the values, not the list of names, and the copy is in no package until it is added.
 - **A section goes to the first package that has its id,** else to the default one, which then has its id too (0x1A4534). Taking a section out (0x1A47F8) doesn't

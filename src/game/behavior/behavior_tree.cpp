@@ -144,7 +144,7 @@ bool BehaviorTreeFile::read(data::Bytes file) {
             case 'f': values.set(section, name, from.take<float>()); break;
             case 'b': values.set(section, name, from.flag()); break;
             case 's': case 'e': values.set(section, name, String(from.text())); break;
-            case 'v': from.skip(12); break;
+            case 'v': values.set(section, name, from.take<Vector3>()); break;
             case 'u': from.spoil(); break;           // FIX (A): the original goes on at the file's beginning (0x001D0E40)
         }
     }

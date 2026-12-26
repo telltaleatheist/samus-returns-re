@@ -1,9 +1,11 @@
 #include "game/behavior/behaviors.h"
 
+#include <bit>
 #include <cmath>
 #include <optional>
 
 #include "crt/arm_float.h"
+#include "game/engine/game_steps.h"
 #include "game/graphics/animation_nodes.h"
 #include "game/reflection/declare.h"
 #include "game/world/action_tags.h"
@@ -11,6 +13,7 @@
 #include "game/world/ai_component.h"
 #include "game/world/ai_navigation.h"
 #include "game/world/entity.h"
+#include "game/world/entity_lists.h"
 #include "game/world/scenario.h"
 
 namespace msr::game {
@@ -31,6 +34,8 @@ constinit CClass CSetCrazyEndAnimAction::s_class = a_class<CSetCrazyEndAnimActio
 constinit CClass CAttackAction::s_class = a_class<CAttackAction, CBaseAction>("CAttackAction");
 constinit CClass CGotoAction::s_class = an_abstract_class<CGotoAction, CBaseAction>("CGotoAction");
 constinit CClass CFollowPathAction::s_class = a_class<CFollowPathAction, CGotoAction>("CFollowPathAction");
+constinit CClass CPatrolBlcPosAction::s_class = a_class<CPatrolBlcPosAction, CGotoAction>("CPatrolBlcPosAction");
+constinit CClass CStorePosInBlcAction::s_class = a_class<CStorePosInBlcAction, CBaseAction>("CStorePosInBlcAction");
 
 namespace {
 constexpr Choices<CFollowPathAction::PathType>::Choice kPathTypeNames[] = {
@@ -40,25 +45,25 @@ constexpr Choices<CFollowPathAction::PathType> kPathTypes{kPathTypeNames, CFollo
 
 CAIComponent* ai_of(const CEntity* entity) { return entity ? dynamic_cast<CAIComponent*>(entity->way(Way::kAI)) : nullptr; }
 
-// The number of that name: a value of its AI, or else a setting. `number` stays without either. @ 0x005A6194, with 0x005A4CDC
-void find_number(const CEntity* entity, const StringId& name, float* number) {
+// What has that name: a value of its AI, or else a setting. `out` stays without either. @ 0x005A6194, 0x005A5F88, 0x005A5E88, with 0x005A4CDC, 0x005A4BCC, 0x005A4B44
+template <class Setting, class V>
+bool find_value(const CEntity* entity, const StringId& name, V* out) {
     CAIComponent* const ai = ai_of(entity);
-    if (!ai || ai->m_values.get(CAIComponent::section(), name, number) || !ai->settings) return;
-    const Field* const field = ai->settings->get_class()->field(name);
-    if (!field) return;
+    if (!ai) return false;
+    if (ai->m_values.get(CAIComponent::section(), name, out)) return true;
+    const Field* const field = ai->settings ? ai->settings->get_class()->field(name) : nullptr;
+    if (!field) return false;
     const Value value = field->get(*ai->settings);
-    if (const float* const its = std::get_if<float>(&value)) *number = *its;
+    const Setting* const its = std::get_if<Setting>(&value);
+    if (its) *out = V(*its);
+    return its != nullptr;
 }
 
-// The same for a text. @ 0x005A5F88, with 0x005A4BCC
-void find_text(const CEntity* entity, const StringId& name, String* text) {
-    CAIComponent* const ai = ai_of(entity);
-    if (!ai || ai->m_values.get(CAIComponent::section(), name, text) || !ai->settings) return;
-    const Field* const field = ai->settings->get_class()->field(name);
-    if (!field) return;
-    const Value value = field->get(*ai->settings);
-    if (const char* const* const its = std::get_if<const char*>(&value)) *text = String(*its);
-}
+bool find_number(const CEntity* entity, const StringId& name, float* number) { return find_value<float>(entity, name, number); }
+bool find_text(const CEntity* entity, const StringId& name, String* text) { return find_value<const char*>(entity, name, text); }
+bool find_place(const CEntity* entity, const StringId& name, Vector3* place) { return find_value<Vector3>(entity, name, place); }
+
+CEnemyMovement* enemy_movement_of(const CEntity* entity) { return entity ? static_cast<CEnemyMovement*>(entity->way(Way::kEnemyMovement)) : nullptr; }
 
 CAIAttackComponent* attacks_of(const CEntity* entity) { return entity ? dynamic_cast<CAIAttackComponent*>(entity->way(Way::kAIAttack)) : nullptr; }
 
@@ -112,6 +117,22 @@ void CFollowPathAction::declare(Declare<CFollowPathAction>& d) {
     d.choice<&C::m_type, kPathTypes>("m_ePathType", "Loop");
     d.field<&C::m_begins_toward_player>("m_bStartGoingToThePlayer", false);
     d.field<&C::m_ignores_collision>("m_bIgnoreCollisionInPath", false);
+}
+void CPatrolBlcPosAction::declare(Declare<CPatrolBlcPosAction>& d) {
+    using C = CPatrolBlcPosAction;
+    d.field<&C::m_looks_along>("m_bUpdateViewDirection", true);
+    d.field<&C::m_left_offset>("m_vLeftOffset", {0, 0, 0});
+    d.field<&C::m_left_offset_name>("m_sLeftOffset", "");
+    d.field<&C::m_right_offset>("m_vRightOffset", {0, 0, 0});
+    d.field<&C::m_right_offset_name>("m_sRightOffset", "");
+    d.field<&C::m_left_path_offset>("m_fLeftPathOffset", -1.0f);
+    d.field<&C::m_left_path_offset_name>("m_sLeftPathOffset", "");
+    d.field<&C::m_right_path_offset>("m_fRightPathOffset", -1.0f);
+    d.field<&C::m_right_path_offset_name>("m_sRightPathOffset", "");
+}
+void CStorePosInBlcAction::declare(Declare<CStorePosInBlcAction>& d) {
+    d.field<&CStorePosInBlcAction::m_entity_name>("m_sEntityNameBlc", "");
+    d.field<&CStorePosInBlcAction::m_value>("m_sPropName", "");
 }
 
 bool CIsDead::holds() const { return is_dead(m_entity); }
@@ -263,6 +284,100 @@ void CFollowPathAction::ends(BehaviorStatus) {
     stand.how_much = 0.0f;
     stand.place = m_entity->place.place();
     navigation->order(stand, true);
+}
+
+void CPatrolBlcPosAction::listen_to(CEnemyMovement* moves) {
+    if (auto* const last = static_cast<CEnemyMovement*>(m_moves.get())) last->no_longer_tells(*this);
+    m_moves.clear();
+    if (!moves) return;
+    m_moves = ObjectRef(moves);
+    moves->tells(*this);
+}
+
+void CPatrolBlcPosAction::begin() {
+    m_stopped = false;
+    m_going = Going::kUnknown;
+    if (CEnemyMovement* const moves = enemy_movement_of(m_entity)) listen_to(moves);
+}
+
+// Left out: the angles of one that has an interpolation part (0x005E2F40).
+void CPatrolBlcPosAction::stepped(How how) {
+    if (how == How::kForward) m_stopped = false;
+    if (how != How::kStopped || m_stopped) return;
+    const int32_t angle = std::bit_cast<int32_t>(m_entity->place.angles().y);
+    const bool to_left = uint32_t(angle) > 0xBFC00000, to_right = angle > 0x3FC00000;   // past -1.5 and 1.5, compared as bits
+    if (m_going != Going::kLeft && m_going != Going::kRight) return;
+    const bool left = m_going == Going::kLeft;
+    if (left ? to_left : to_right) m_going = left ? Going::kRight : Going::kLeft;
+    else if (left ? to_right : to_left) m_going = Going::kTurns;
+    else return;
+    m_stopped = true;
+}
+
+// How far from the end it turns back.
+float CPatrolBlcPosAction::offset(const StringId& number, const Vector3& usual, const StringId& place, float most) const {
+    float its = -1.0f;
+    find_number(m_entity, number, &its);
+    if (!(its < 0)) return its;
+    Vector3 at = usual;
+    if (!place.empty()) find_place(m_entity, place, &at);
+    return canonical(std::fabs(canonical(std::fabs(at.x) - most)));
+}
+
+// FIX (A): without a target it goes nowhere, where the original reads through null.
+BehaviorStatus CPatrolBlcPosAction::run(float) {
+    const CAIComponent* const ai = ai_of(m_entity);
+    CAINavigationComponent* const navigation = ai ? navigation_of(*m_entity) : nullptr;
+    if (!navigation) return kFailed;
+    const CEntity* const target = target_of(*m_entity);
+    if (!target || !ai->own() || ai->own()->m_follows != CCharClassAIComponent::Follows::kGround || ai->m_path.lines() == 0) return kRunning;
+    const Vector3 here = m_entity->place.place(), there = target->place.place();
+    const float left = ai->m_path.line(0).from.x, right = ai->m_path.line(ai->m_path.lines() - 1).to.x;
+    if (m_going == Going::kUnknown || m_going == Going::kTurns) {
+        if (action_has(*m_entity, "Turn")) m_going = Going::kTurns;
+        else m_going = m_entity->place.angles().y < 0 ? Going::kLeft : Going::kRight;
+    }
+    if (m_going == Going::kTurns) return kRunning;
+    const bool to_left = m_going == Going::kLeft;
+    Vector3 goal = here;
+    if (to_left) goal.x = canonical(left + offset(m_left_path_offset_name, m_left_offset, m_left_offset_name, ai->m_most_before));
+    else goal.x = canonical(right - offset(m_right_path_offset_name, m_right_offset, m_right_offset_name, ai->m_most_after));
+    if (ai->m_reached && (to_left ? there.x > left && here.x > there.x : there.x < right && here.x < there.x)) goal = there;
+    NavigationOrder go;
+    go.kind = NavigationOrder::Kind::kStand;
+    if (m_looks_along) go.look = Vector3{to_left ? -1.0f : 1.0f, 0, 0};
+    go.how_much = 1.0f;
+    go.place = goal;
+    navigation->order(go, true);
+    if (to_left ? !(goal.x > here.x) : !(goal.x < here.x)) return kRunning;
+    if (to_left ? crt::gt_or_nan(there.x, left) && crt::gt_or_nan(here.x, there.x) : crt::lt_or_nan(there.x, right) && crt::lt_or_nan(here.x, there.x)) return kRunning;
+    m_going = Going::kTurns;
+    if (CEnemyMovement* const moves = enemy_movement_of(m_entity)) moves->turn_round();
+    return kRunning;
+}
+
+void CPatrolBlcPosAction::ends(BehaviorStatus) {
+    const CEntity* const target = m_entity ? target_of(*m_entity) : nullptr;
+    CAINavigationComponent* const navigation = ai_of(m_entity) ? navigation_of(*m_entity) : nullptr;
+    if (target && navigation) {
+        NavigationOrder stand;
+        stand.kind = NavigationOrder::Kind::kStand;
+        stand.place = target->place.place();
+        stand.look = Vector3{stand.place->x > m_entity->place.place().x ? 1.0f : -1.0f, 0, 0};
+        stand.how_much = 0.0f;
+        navigation->order(stand, true);
+    }
+    if (enemy_movement_of(m_entity)) listen_to(nullptr);
+}
+
+BehaviorStatus CStorePosInBlcAction::run(float) {
+    const CEntity* whose = nullptr;
+    String name;
+    if (!m_entity_name.empty() && find_text(m_entity, m_entity_name, &name)) whose = game_entities().find(StringId(name.c_str()), EntityLists::kAsScripts);
+    if (!whose) whose = m_entity;
+    if (!whose) return kFailed;
+    if (CAIComponent* const ai = ai_of(m_entity)) ai->m_values.set(CAIComponent::section(), m_value, whose->place.place());
+    return kSuccess;
 }
 
 bool CCanAttackCondition::holds() const {

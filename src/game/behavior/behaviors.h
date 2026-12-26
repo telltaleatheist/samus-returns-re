@@ -4,6 +4,7 @@
 #include "game/base/string_id.h"
 #include "game/behavior/base_condition.h"
 #include "game/world/ai_navigation.h"
+#include "game/world/enemy_movement.h"
 
 namespace msr::game {
 
@@ -192,6 +193,56 @@ class CFollowPathAction : public CGotoAction {
 
  private:
     void follow();                                   // vtable +0x4C. @ 0x0027F2A4
+};
+
+// Goes from one end of its path along the ground to the other and back, or toward its target, while that is to be reached before the end. vtable 0x006E1D24
+class CPatrolBlcPosAction : public CGotoAction,      // +0x00
+                            public StepListener {    // +0x50, there three words: itself and its function
+ public:
+    static constexpr uint32_t k3dsSize = 0x60;
+    static CClass s_class;   // @ 0x0077D938
+    static void declare(Declare<CPatrolBlcPosAction>& d);            // @ 0x00287BC8
+    const CClass* get_class() const override { return &s_class; }
+    CPatrolBlcPosAction() = default;                                 // @ 0x0028815C
+    ~CPatrolBlcPosAction() override { listen_to(nullptr); }          // @ 0x00288224
+    void begin() override;                                           // @ 0x00287FE4
+    BehaviorStatus run(float delta) override;                        // @ 0x002876E0
+    BehaviorStatus abort() override { return BehaviorStatus::kAborted; }   // @ 0x00287AF0
+    void ends(BehaviorStatus how) override;                          // it stands and looks to its target. @ 0x00287E84
+    void stepped(How how) override;                                  // stopped, it turns back. @ 0x00287AFC
+
+    enum class Going : uint8_t { kUnknown = 0, kLeft = 1, kRight = 2, kTurns = 3 };   // the way that it goes; the last two mean: by how it looks
+
+    bool m_looks_along = true;                       // +0x18
+    Vector3 m_left_offset{0, 0, 0};                  // +0x1C, how far from its path's left end it turns back, as x and from where the path was to end
+    StringId m_left_offset_name{""};                 // +0x28, a value's that is used instead
+    Vector3 m_right_offset{0, 0, 0};                 // +0x2C
+    StringId m_right_offset_name{""};                // +0x38
+    float m_left_path_offset = -1.0f;                // +0x3C, nothing reads it, nor the one for the right
+    StringId m_left_path_offset_name{""};            // +0x40, a value's: how far from the end; it goes before m_left_offset
+    float m_right_path_offset = -1.0f;               // +0x44
+    StringId m_right_path_offset_name{""};           // +0x48
+    bool m_stopped = false;                          // +0x4C, since it last went forward
+    Going m_going = Going::kUnknown;                 // +0x4D
+    ObjectRef m_moves;                               // +0x5C, the movement that tells it
+
+ private:
+    void listen_to(CEnemyMovement* moves);
+    float offset(const StringId& number, const Vector3& usual, const StringId& place, float most) const;
+};
+
+// Keeps where the creature is, or another one that a value names, among its AI's values. vtable 0x006E1FEC
+class CStorePosInBlcAction : public CBaseAction {
+ public:
+    static constexpr uint32_t k3dsSize = 0x20;
+    static CClass s_class;   // @ 0x0077CE6C
+    static void declare(Declare<CStorePosInBlcAction>& d);           // @ 0x0028ABE4
+    const CClass* get_class() const override { return &s_class; }
+    BehaviorStatus run(float delta) override;                        // @ 0x0028AAAC
+    BehaviorStatus abort() override { return BehaviorStatus::kAborted; }   // @ 0x0028ABDC
+
+    StringId m_value{""};                            // +0x18
+    StringId m_entity_name{""};                      // +0x1C, of a value that has the other's name
 };
 
 }  // namespace msr::game

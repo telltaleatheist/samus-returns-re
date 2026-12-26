@@ -17,11 +17,12 @@ Stood in for: that a way hears when a polygon closes (0x6B7FA8), where a joint i
 time (0x2498D0 reads it), whether it is a boss (0x1EB828: no), the class of a number in a file (0x275908),
 an action's tag with what it says (0x5B33F8), whether an action plays (0x19E888), what a spawn point has the settings and the script do (0x25C400), the effect of one that is crazy (0x26A488,
 0x2657FC), and the list of those that wait to attack (0x15D4F0, 0x15CF18, 0x180B24).
+What stores a place in a value (0x28AAAC with 0x29CBA0) finds the other creature by a stand-in (0x1C5E0C). `patrol` has the node that goes to and fro on the ground.
 Of two nodes only the settings are compared here, and what they do without an attack is stood in for: CCanAttackCondition (0x283610) and CAttackAction (0x27AA68, 0x27A83C, 0x27A8E8). attack_choice runs them.
 That the movement tells the behavior tree of its steps (0x2BA5B8, 0x2B90FC) is stood in for too.
 CFollowPathAction's own functions are the original's (0x27F570, 0x27ED9C, 0x27F08C, 0x27F3E8, 0x27F2A4, with 0x5A51AC, 0x5A51CC, 0x5A5178, 0x5A0424, 0x5A057C).
 Not in it, as ours lacks them: its attacks (0x256930, 0x5BABF4 has none), the navigation's modes 3 and 4, effects, a script part, which the entity here doesn't
-have; a node that waits for the end of its action (CSetEndAnimAction's m_bWaitAnimEnd, m_bSyncWithCurrent); a vector in a tree's file; that scripts give it a vector (0x2571C4), a preset below 0 or more paths than there is room for; its look as a placeholder (0x553F20).
+have; a node that waits for the end of its action (CSetEndAnimAction's m_bWaitAnimEnd, m_bSyncWithCurrent); that scripts give it a vector (0x2571C4), a preset below 0 or more paths than there is room for; its look as a placeholder (0x553F20).
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os
@@ -104,7 +105,7 @@ for at, its in {0x1B3180: lambda: guest.arg(0), 0x19E928: lambda: room(guest.arg
                 0x15D4F0: lambda: 0, 0x15CF18: lambda: 0, 0x180B24: lambda: 0, 0x256930: lambda: 0, 0x26A488: lambda: 0, 0x2657FC: lambda: 0, 0x1EB828: lambda: 0,
                 0x275908: lambda: BY_HASH.get(guest.arg(1), 0), 0x5B33F8: tag_says, 0x19E888: lambda: int("Plays" in now["tags"]), 0x25C400: lambda: 0,
                 0x283610: lambda: 0, 0x27AA68: lambda: 0, 0x27A83C: lambda: 6, 0x27A8E8: lambda: 7,
-                0x1BD000: joint, 0x6B7FA8: lambda: 0, 0x2BA5B8: lambda: 0, 0x2B90FC: lambda: 0,  0x173384: lambda: 0, 0x163DE0: lambda: 0, ASKED: asked, 0x1337E8: lambda: 0}.items():
+                0x1BD000: joint, 0x6B7FA8: lambda: 0, 0x2BA5B8: lambda: 0, 0x2B90FC: lambda: 0,  0x173384: lambda: 0, 0x1C5E0C: lambda: theirs.hers if guest.said(guest.arg(1)) == "some" else 0, 0x163DE0: lambda: 0, ASKED: asked, 0x1337E8: lambda: 0}.items():
     guest.CALLED[at] = its
     if at in guest.HOOKS:
         uc.hook_del(guest.HOOKS[at])
@@ -120,7 +121,8 @@ TABLES = {"CTypedObject": (0x7994B0, None, 0, 0), "CCharClassComponent": (0x79C2
           "CBehavior": (0x77EB88, "CTypedObject", 0, 0x29D39C), "CComposite": (0x77EC14, "CBehavior", 0, 0x279274), "CDecorator": (0x780B10, "CBehavior", 0, 0x27967C),
           "CBaseCondition": (0x77EB08, "CBehavior", 0, 0x27B93C), "CBaseAction": (0x77EA88, "CBehavior", 0, 0x279B24), "CGotoAction": (0x77D4FC, "CBaseAction", 0, 0x279B58),
           "CSetEndAnimAction": (0x77C98C, "CBaseAction", 0, 0x28107C), "CParallel": (0x780E10, "CComposite", 0x29D748, 0x29DFFC), "CSelector": (0x780E90, "CComposite", 0x29E1AC, 0x29E314),
-          "CSequence": (0x780F10, "CComposite", 0x29E348, 0x29E4A0), "CRepeat": (0x780C10, "CDecorator", 0x29CA04, 0x29CB20), "CIsDead": (0x77FB40, "CBaseCondition", 0x29C984, 0x29C9C4),
+          "CSequence": (0x780F10, "CComposite", 0x29E348, 0x29E4A0), "CRepeat": (0x780C10, "CDecorator", 0x29CA04, 0x29CB20), "CRepeatIfFailed": (0x780C90, "CDecorator", 0x27CE9C, 0x27CFA4), "CStorePosInBlcAction": (0x77CE6C, "CBaseAction", 0x28AA50, 0x28ABE4),
+          "CIsDead": (0x77FB40, "CBaseCondition", 0x29C984, 0x29C9C4),
           "CIsElectrified": (0x77FBCC, "CBaseCondition", 0x27BC24, 0x27BC64), "CIsAIIgnored": (0x77FA28, "CBaseCondition", 0x27A2B0, 0x27A2F0),
           "CHasTrackAtCondition": (0x77ED14, "CBaseCondition", 0x28A7A0, 0x28A7F4), "CCanAttackCondition": (0x77EDA0, "CBaseCondition", 0x28347C, 0x2834E4),
           "CIdleAction": (0x77DADC, "CBaseAction", 0x279B5C, 0x279D8C), "CWaitAction": (0x77E97C, "CBaseAction", 0x27A034, 0x27A0F4),
@@ -204,7 +206,7 @@ class Original:
                 first, count = guest.words(at + 0x18, 2)
                 for i in range(count):
                     yield from below(word(first + 4 * i))
-            elif kind == "CRepeat":
+            elif kind in ("CRepeat", "CRepeatIfFailed"):
                 yield from below(word(at + 0x18))
         return list(below(word(tree + 0x4C)))
 
@@ -228,7 +230,7 @@ class Original:
                     active = word(active + 4)
             elif kind in ("CSelector", "CSequence"):
                 its = [str(signed(at + 0x30)), *b(0x34)]
-            elif kind == "CRepeat":
+            elif kind in ("CRepeat", "CRepeatIfFailed"):
                 its = b(0x1C, 0x1D, 0x1E)
             elif kind == "CHasTrackAtCondition":
                 its.append(text(word(at + 0x1C)))
@@ -242,6 +244,10 @@ class Original:
                 its = b(0x18, 0x19, 0x1A, 0x1B, 0x1C)
             elif kind == "CAttackAction":
                 its = [text(at + 0x18), text(word(at + 0x2C)), *b(0x30)]
+            elif kind == "CStorePosInBlcAction":
+                its = [text(word(at + 0x18)), text(word(at + 0x1C))]
+            elif kind == "CPatrolBlcPosAction":
+                its = [*b(0x18), *(f"{each:x}" for each in (*guest.words(at + 0x1C, 3), *guest.words(at + 0x2C, 3), word(at + 0x3C), word(at + 0x44))), *(text(word(at + each)) for each in (0x28, 0x38, 0x40, 0x48)), *b(0x4C, 0x4D)]
             elif kind == "CFollowPathAction":
                 its = [f"{word(at + 0x18):x}", f"{word(at + 0x1C):x}", *b(0x20), str(signed(at + 0x24)), *b(0x34, 0x35), self.paths[word(at + 0x28)], *(f"{each:x}" for each in guest.words(at + 0x2C, 2)), *b(0x36)]
             yield " ".join(["node", str(i), kind, *its])
@@ -438,7 +444,7 @@ class Original:
                     continue
                 value, kind = word(its + 0x34 + STREAM) + offset, chr(kind & 0xFF)
                 yield f"kept {names[its_hash]} {kind} " + {"b": lambda: str(byte(value)), "i": lambda: str(signed(value)), "f": lambda: f"{word(value):x}",
-                                                          "s": lambda: guest.text_at(value).decode()}[kind]()
+                                                          "v": lambda: " ".join(f"{each:x}" for each in guest.words(value, 3)), "s": lambda: guest.text_at(value).decode()}[kind]()
 
 
 NAN = 0x7FC00000
@@ -446,13 +452,14 @@ LEFT = tuple(map(bits, (0, 0, 0, 0.01, 1 / 60, 1 / 30, 1, 5, -1, -0.0, 1e-40))) 
 SINCE = tuple(map(bits, (-1, -1, 0, 0, -0.0, 0.5, 7, -1e-40, -0.01)))
 DELTAS = (*map(bits, (1 / 60, 1 / 60, 1 / 30, 1 / 30, 1, 0) * 3), NAN)
 TAGS = ("Electrified", "Ignore_AI", "Can_Blend_to_Relax", "Crazy", "Allow_Crazy_End", "Ignore_AI_Navigation", "Ignore_Follow_Path", "Ignore_Follow_Path_Speed_Interpolation", "Ignore_Follow_Path_Action_Speed_Interpolation", "Names_Joint", "Names_Other", "Refused", "Plays")   # the last four are the test's own
-VTABLES = {"CParallel": 0x6E4160, "CSelector": 0x6E41B4, "CSequence": 0x6E4208, "CRepeat": 0x6E3FAC, "CIsDead": 0x6E3F50, "CIsElectrified": 0x6E1288, "CIsAIIgnored": 0x6E0F9C,
+VTABLES = {"CParallel": 0x6E4160, "CSelector": 0x6E41B4, "CSequence": 0x6E4208, "CRepeat": 0x6E3FAC, "CRepeatIfFailed": 0x6E13E8, "CStorePosInBlcAction": 0x6E1FEC, "CIsDead": 0x6E3F50, "CIsElectrified": 0x6E1288, "CIsAIIgnored": 0x6E0F9C,
            "CHasTrackAtCondition": 0x6E1EE0, "CCanAttackCondition": 0x6E1B70, "CIdleAction": 0x6E0E44, "CWaitAction": 0x6E0F48, "CSetCrazyEndAnimAction": 0x6E240C,
            "CAttackAction": 0x6E1104, "CFollowPathAction": 0x6E1704}
 BY_HASH = {guest.hash_of(each.encode()): TABLES[each][0] for each in VTABLES}    # those that a file may have
 STATUSES = ("Running", "Success", "Success", "Failed", "Failed", "Aborted", "Suspended", "Invalid", "Aborting", "Other")
 ASKS = {"bNegate": (0, 1), "eReturnStatusSuccess": STATUSES, "eReturnStatusFailed": STATUSES}
-FIELDS = {"CRepeat": {"bWait": (0, 1, 1)}, "CIsDead": ASKS, "CIsElectrified": ASKS, "CIsAIIgnored": ASKS, "CHasTrackAtCondition": {**ASKS, "sTrack": ("Crazy", "Electrified", "None")},
+FIELDS = {"CRepeat": {"bWait": (0, 1, 1)}, "CRepeatIfFailed": {"bWait": (0, 1, 1)}, "CStorePosInBlcAction": {"sEntityNameBlc": ("sText", "sText", "", "fCrazyTime"), "sPropName": ("InitialPos", "vPlace", "iCount")},
+          "CIsDead": ASKS, "CIsElectrified": ASKS, "CIsAIIgnored": ASKS, "CHasTrackAtCondition": {**ASKS, "sTrack": ("Crazy", "Electrified", "None")},
           "CCanAttackCondition": {**ASKS, "sAttack": ("ONE", ""), "bCheckRotation": (0, 1), "bIgnoreDistance": (0, 1), "bUseSuitableAttack": (0, 1)},
           "CIdleAction": {"bUpdateViewDirection": (0, 1)},
           "CWaitAction": {"fTime": (0.0, 0.01, 0.05, 1.0, -1.0, float("nan")), "sTime": ("", "fCrazyTime", "fNowhere", "fChaseMinDistance", "fShortDistance", "bYes"), "bWaitTick": (0, 1)},
@@ -463,21 +470,21 @@ FIELDS = {"CRepeat": {"bWait": (0, 1, 1)}, "CIsDead": ASKS, "CIsElectrified": AS
 
 def in_file(kind, value):
     return {"b": lambda: bytes([value]), "f": lambda: struct.pack("<f", value), "i": lambda: struct.pack("<i", value),
-            "s": lambda: value.encode() + b"\0", "e": lambda: value.encode() + b"\0"}[kind]()
+            "v": lambda: struct.pack("<3f", *value), "s": lambda: value.encode() + b"\0", "e": lambda: value.encode() + b"\0"}[kind]()
 
 
 def node(rng, depth):
-    leaves = [each for each in VTABLES if each not in ("CParallel", "CSelector", "CSequence", "CRepeat")]
-    kind = rng.choice(("CParallel", "CParallel", "CSelector", "CSequence", "CRepeat")) if depth < 2 or depth < 4 and rng.random() < 0.4 else rng.choice(leaves)
+    leaves = [each for each in VTABLES if each not in ("CParallel", "CSelector", "CSequence", "CRepeat", "CRepeatIfFailed")]
+    kind = rng.choice(("CParallel", "CParallel", "CSelector", "CSequence", "CRepeat", "CRepeatIfFailed")) if depth < 2 or depth < 4 and rng.random() < 0.4 else rng.choice(leaves)
     fields = [each for each in FIELDS.get(kind, {}).items() if rng.random() < 0.4]
-    below = 0 if kind in leaves else 1 if kind == "CRepeat" else rng.choice((0, 1, 2, 2, 3, 3, 4))
+    below = 0 if kind in leaves else 1 if kind[:7] == "CRepeat" else rng.choice((0, 1, 2, 2, 3, 3, 4))
     return b"".join((struct.pack("<II", guest.hash_of(kind.encode()), len(fields)),
                      *(struct.pack("<I", guest.hash_of(name.encode())) + in_file(name[0], rng.choice(values)) for name, values in fields),
                      struct.pack("<I", below), *(node(rng, depth + 1) for _ in range(below))))
 
 
 def tree_file(rng):
-    values = [each for each in (("fCrazyTime", 0.05), ("iCount", -3), ("bYes", 1), ("sText", "some"), ("eKind", "Loop")) if rng.random() < 0.6]
+    values = [each for each in (("fCrazyTime", 0.05), ("iCount", -3), ("bYes", 1), ("sText", "some"), ("eKind", "Loop"), ("vPlace", (1.5, -2, 1e6))) if rng.random() < 0.6]
     return b"BTRE" + struct.pack("<II", 1, len(values)) + b"".join(name.encode() + b"\0" + in_file(name[0], value) for name, value in values) + node(rng, 0)
 
 
@@ -733,11 +740,11 @@ def main():
                                 ("takes a path", any(a[0] == "none" != b[0] for a, b in changes)), ("changes paths", any("none" not in (a[0], b[0]) and a[0] != b[0] for a, b in changes)),
                                 ("goes on in front", any(a[3] != "1" == b[3] for a, b in changes)), ("no longer", any(a[3] == "1" != b[3] for a, b in changes)),
                                 *((kind, line[0] == "step" and any(each.split()[2] == kind for each in wanted if each[:5] == "node ")) for kind in VTABLES),
-                                *((f"kept {kind}", any(each[:4] == "kept" and each.split()[2] == kind for each in wanted)) for kind in "bifs")):
+                                *((f"kept {kind}", any(each[:4] == "kept" and each.split()[2] == kind for each in wanted)) for kind in "bifsv")):
                 found[case] += there
             if wanted != got:
                 raise SystemExit(f"request {count}: {line}\n  original {wanted}\n  ours     {got}")
-    for case in ("chose", "asks", "goes by itself", "held", "may go", "turned", "order", "slows down", "step", "electrify", "link", "turned_off", "plays", "INITIAL after", "sleeps", "kept b", "kept i", "kept f", "kept s", "tasks", "ends early", "along a path", "along a way", "from a way to its path", "another place", "through walls", "at its end", "let go", "takes a path", "changes paths", "goes on in front", "no longer", *VTABLES):
+    for case in ("chose", "asks", "goes by itself", "held", "may go", "turned", "order", "slows down", "step", "electrify", "link", "turned_off", "plays", "INITIAL after", "sleeps", "kept b", "kept i", "kept f", "kept s", "kept v", "tasks", "ends early", "along a path", "along a way", "from a way to its path", "another place", "through walls", "at its end", "let go", "takes a path", "changes paths", "goes on in front", "no longer", *VTABLES):
         if found[case] < (20 if case in ("slows down", "goes on in front", "no longer") else 50):
             raise SystemExit(f"hardly any case of {case}: {found}")
     print(f"{count} requests alike, {found['step']} steps, {found['asks']} times asked to go, {found['chose']} paths chosen, {found['plays']} actions started, {found['along a path']} times along a path")

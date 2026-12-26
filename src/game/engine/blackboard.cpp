@@ -12,6 +12,11 @@ namespace {
 bool same(bool a, bool b) { return a == b; }
 bool same(int32_t a, int32_t b) { return a == b; }
 bool same(float a, float b) { return std::bit_cast<int32_t>(std::fabs(a - b)) <= 0x34000000; }
+// Within a thousandth, from *0x006C85A0; so is a NaN.
+bool same(const Vector3& a, const Vector3& b) {
+    const auto near = [](float value, float was) { return !(was - 0.001f > value) && !(was + 0.001f < value); };
+    return near(a.x, b.x) && near(a.y, b.y) && near(a.z, b.z);
+}
 
 uint32_t hash_of(uint32_t name) { return name; }
 uint32_t hash_of(const StringId& name) { return name.hash(); }
@@ -74,6 +79,8 @@ void Blackboard::set(uint32_t id, uint32_t name, int32_t value) { set_number(id,
 void Blackboard::set(uint32_t id, uint32_t name, float value) { set_number(id, name, value); }
 void Blackboard::set(uint32_t id, const StringId& name, float value) { set_number(id, name, value); }
 
+void Blackboard::set(uint32_t id, const StringId& name, const Vector3& value) { set_number(id, name, value); }
+
 void Blackboard::set(uint32_t id, const StringId& name, const String& text) {
     Section& to = section(id);
     if (!locked_) to.set_text(name, text);
@@ -89,6 +96,7 @@ void Blackboard::set(uint32_t id, const StringId& name, std::span<const uint8_t>
 bool Blackboard::get(uint32_t id, const StringId& name, bool* value) { return section(id).values.get(name.hash(), value); }
 bool Blackboard::get(uint32_t id, const StringId& name, int32_t* value) { return section(id).values.get(name.hash(), value); }
 bool Blackboard::get(uint32_t id, const StringId& name, float* value) { return section(id).values.get(name.hash(), value); }
+bool Blackboard::get(uint32_t id, const StringId& name, Vector3* value) { return section(id).values.get(name.hash(), value); }
 bool Blackboard::get(uint32_t id, const StringId& name, String* value) { return section(id).values.get(name.hash(), value); }
 
 // The first package that names the section takes it, else the default one, which then names it too.

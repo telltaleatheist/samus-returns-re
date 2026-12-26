@@ -40,12 +40,23 @@ its parent, which goes to the front of the queue, and so does each child that be
 | `CSelector` | the same, until one succeeds |
 | `CParallel` | all side by side; the first that ends decides, and the others are aborted |
 | `CRepeat` | its child again and again; with `m_bWait` from the next step on |
+| `CRepeatIfFailed` | the same for as long as its child fails; when that succeeds, so does this |
 | `CBaseCondition` | asks, and answers yes and no with the statuses that it is given; "Running" asks again. `CIsDead`, `CIsElectrified`, `CIsAIIgnored`, `CHasTrackAtCondition` (a tag of its action) |
 | `CWaitAction` | waits some seconds, given as a number or as the name of a value or a setting |
+| `CStorePosInBlcAction` | keeps where the creature is among its AI's values, as three numbers under the name `m_sPropName`; or where another one is, whose name is in the value `m_sEntityNameBlc` |
 | `CSetCrazyEndAnimAction` | once its action has the tag "Allow Crazy End", starts the one that ends being crazy |
 | `CIdleAction` | goes on until it is aborted; in each step it orders the creature to stand where it is, and to look at its target, or with `m_bUpdateViewDirection` off to where it was last told to look |
 
 `CCanAttackCondition` and `CAttackAction`: [attacks.md](attacks.md). `CFollowPathAction`: "Along a path" below.
+
+**`CPatrolBlcPosAction`** has a creature that walks go to and fro on [its path along the ground](enemy-movement.md) (0x2876E0). It goes the way that it looks, to a place some way before the path's end: as far as a value or a
+setting says, whose name is in `m_sLeftPathOffset` or `m_sRightPathOffset`. If there is none, or it is below 0, it takes `m_vLeftOffset` or `m_vRightOffset`, or the place that the value named beside it has: how much farther or less far
+than the path was to go (the AI's +0x2BC, +0x2B8) that is. The numbers `m_fLeftPathOffset` and `m_fRightPathOffset` do nothing; that is so in the original.
+
+- **Its target goes first,** when it can be reached and is on the way before the path's end: the creature goes to it.
+- **Past that place it turns round,** and then goes the way that it looks. While its action has the tag "Turn" no new order is given.
+- **When something stops it** it goes back the other way (0x287AFC). It hears that from [its movement](enemy-movement.md).
+- **When the node ends,** the creature is told to stand and look to its target (0x287E84).
 
 ## Where it goes
 
@@ -112,8 +123,7 @@ Its settings name the creature's life ([life.md](life.md)). One whose AI says so
 
 ## Not ported yet
 
-- **Of the tree:** that a creature may wait for its attack (0x371BEC, and in 0x371E48) and what nodes hear of events (0x371DB8). `CTargetDistanceCondition` (0x2919D8). An action that waits for its own end, or begins where the last one was (in 0x280D88). A
-  vector among a file's values. A node that a script adds (0x27AC1C). The classes of nodes that only other creatures' trees have.
+- **Of the tree:** that a creature may wait for its attack (0x371BEC, and in 0x371E48) and what nodes hear of events (0x371DB8). `CTargetDistanceCondition` (0x2919D8). An action that waits for its own end, or begins where the last one was (in 0x280D88). A node that a script adds (0x27AC1C). The classes of nodes that only other creatures' trees have.
 - **Attacks:** 0x5BABF4, 0x256930, the settings' +0x30; and that those who want to attack wait for their turn at the object at `*0x76F228` (0x15D4F0, 0x15CF18).
 - **Paths:** whether a target can be reached by one (in 0x259580); a path
   along the ground, for those who walk (0x25A344).
@@ -127,4 +137,4 @@ Its settings name the creature's life ([life.md](life.md)). One whose AI says so
 ## Tests
 
 `ai`: a gullugg's part with plain settings and with those of a tree, in drawn surroundings, with drawn clocks and with drawn states that follow. After each step or call all that ours keeps, its values and
-its states are compared with the original's, bit by bit; and with a drawn file its tree: which nodes are on, and what each node keeps. The ways to its paths lead through drawn polygons. Paths of several places are without a NaN, as the original never ends with one. What is stood in for is named in the test's head.
+its states are compared with the original's, bit by bit; and with a drawn file its tree: which nodes are on, and what each node keeps. The ways to its paths lead through drawn polygons. `patrol`: the node that goes to and fro, in the same way, on drawn paths. Paths of several places are without a NaN, as the original never ends with one. What is stood in for is named in the test's head.
