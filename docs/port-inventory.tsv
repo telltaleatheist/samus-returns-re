@@ -3621,7 +3621,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001BCEF0	32				unknown	none	no evidence			001BCF10
 001BCF10	136	20			gui	weak	related code 0.62, strength 1.5: callers			
 001BCF98	104				unknown	none	no evidence			
-001BD000	100				unknown	none	no evidence			
+001BD000	100				unknown	none	no evidence	src/game/world/model_joint.cpp place_of_joint		
 001BD064	624	24			sdk	high	same code as A Link Between Worlds 005626C0	src/game/graphics/lights.cpp	tell_light_uses_00193ADC set_program_0019391C choose_shader_001750BC	
 001BD2D4	252	12			gui	weak	related code 0.81, strength 4.7: callers	src/game/menus/placement.cpp	placement_place_of_edge_001BD2D4	
 001BD3D0	16				gui	weak	related code 0.83, strength 2.4: callers			
@@ -11635,7 +11635,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003A15D4	68	4	create	634	collision	high	class 0078D500: create			
 003A1618	456			634	collision	high	class 0078D500: vtable	src/game/world/ai_navigation.cpp CAINavigationComponent::pre_begin_play	ai	
 003A17E0	32			634	collision	high	file 634: between 003A1618 and 003A18A4			
-003A1800	32			634	collision	high	file 634: between 003A1618 and 003A18A4			
+003A1800	32			634	collision	high	file 634: between 003A1618 and 003A18A4	src/game/world/ai_component.cpp goes_too_fast	ai	
 003A1820	32			634	collision	high	file 634: between 003A1618 and 003A18A4			
 003A1840	100			634	collision	high	file 634: between 003A1618 and 003A18A4			
 003A18A4	732	4		634	collision	high	class 0078D500: vtable			
@@ -13298,19 +13298,19 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004058A4	76	4		763	world	high	file 763: between 0040573C and 00405990			
 004058F0	160	8		763	world	high	file 763: between 0040573C and 00405990			
 00405990	40	4		763	world	high	class 00792B00: vtable			
-004059B8	432				world	weak	related code 0.62, strength 1.0: neighbors			
+004059B8	432				world	weak	related code 0.62, strength 1.0: neighbors	src/game/world/ai_path_following.cpp FollowingMode::go_to	ai	
 00405B68	448	4			unknown	none	no evidence			
-00405D28	588	20			bosses	weak	related code 0.84, strength 1.7: vtable, neighbors			
-00405F74	528				bosses	weak	related code 0.71, strength 1.8: vtable, neighbors			
-00406184	1748	28			unknown	none	no evidence			
-00406858	1100	12			bosses	weak	related code 0.76, strength 1.4: callers, neighbors			
+00405D28	588	20			bosses	weak	related code 0.84, strength 1.7: vtable, neighbors	src/game/world/ai_path_following.cpp FollowingMode::released	ai	
+00405F74	528				bosses	weak	related code 0.71, strength 1.8: vtable, neighbors	src/game/world/ai_path_following.cpp FollowingMode::take	ai	
+00406184	1748	28			unknown	none	no evidence	src/game/world/ai_path_following.cpp FollowingMode::find_path	ai	
+00406858	1100	12			bosses	weak	related code 0.76, strength 1.4: callers, neighbors	src/game/world/ai_path_following.cpp FollowingMode::go_ahead	ai	
 00406CA4	4				bosses	weak	related code 1.00, strength 1.0: neighbors			00406CA8
-00406CA8	96	4			bosses	likely	related code 1.00, strength 2.5: vtable, neighbors			
-00406D08	1284	36		1064	bosses	high	file 1064: reads its variable 007680FC			
-0040720C	164	4			bosses	weak	related code 0.79, strength 2.5: vtable, neighbors			
-004072B0	424				unknown	none	no evidence			
-00407458	412	4			bosses	weak	related code 0.67, strength 1.3: callers, neighbors			
-004075F4	264	12			unknown	none	no evidence			
+00406CA8	96	4			bosses	likely	related code 1.00, strength 2.5: vtable, neighbors	src/game/world/ai_path_following.cpp FollowingMode::ends	ai	
+00406D08	1284	36		1064	bosses	high	file 1064: reads its variable 007680FC	src/game/world/ai_path_following.cpp FollowingMode::step	ai	
+0040720C	164	4			bosses	weak	related code 0.79, strength 2.5: vtable, neighbors	src/game/world/ai_path_following.cpp FollowingMode::begins	ai	
+004072B0	424				unknown	none	no evidence	src/game/world/ai_path_following.cpp FollowingMode::take	ai	
+00407458	412	4			bosses	weak	related code 0.67, strength 1.3: callers, neighbors	src/game/world/ai_path_following.cpp FollowingMode::forget_order	ai	
+004075F4	264	12			unknown	none	no evidence	src/game/world/ai_path_following.h FollowingMode::FollowingMode	ai	
 004076FC	32	4			unknown	none	no evidence			
 0040771C	1292	8			enemies	likely	related code 0.93, strength 2.3: callers, callees, neighbors			
 00407C28	452	4			enemies	likely	related code 1.00, strength 3.8: neighbors, callers			
@@ -16739,7 +16739,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00522940	132	8			unknown	none	no evidence	src/game/camera/animated_camera.cpp by_sine	camera_files camera_files_real	
 005229C4	116	12			graphics-engine	weak	related code 0.67, strength 1.5: callers	src/game/camera/animated_camera.cpp by_sine	camera_files camera_files_real	
 00522A38	24	4			graphics-engine	weak	related code 0.69, strength 1.5: callers	src/game/camera/animated_camera.cpp on_curve	camera_files camera_files_real	
-00522A50	320	12			unknown	none	no evidence			
+00522A50	320	12			unknown	none	no evidence	src/game/world/ai_path_following.cpp FollowingMode::keeps_to_line	ai	
 00522B90	596	8			unknown	none	no evidence			
 00522DE4	96				collision	likely	called only by 0053C2AC and what it calls			
 00522E44	140	4			collision	weak	related code 0.82, strength 2.0: neighbors			
@@ -19535,14 +19535,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C3FB4	84	8			unknown	none	no evidence			
 005C4008	12	4	returns constant	763	world	high	class 00792B00: vtable			
 005C4014	104				unknown	none	no evidence			
-005C407C	244				unknown	none	no evidence			
-005C4170	400				bosses	weak	related code 0.78, strength 1.9: callers, neighbors			
-005C4300	628	12			bosses	weak	related code 0.84, strength 2.4: callers, neighbors			
+005C407C	244				unknown	none	no evidence	src/game/world/ai_path_following.cpp place_of	ai	
+005C4170	400				bosses	weak	related code 0.78, strength 1.9: callers, neighbors	src/game/world/ai_path_following.cpp FollowingMode::following	ai	
+005C4300	628	12			bosses	weak	related code 0.84, strength 2.4: callers, neighbors	src/game/world/ai_path_following.cpp FollowingMode::nearest	ai	
 005C4574	500	12		1064	bosses	high	file 1064: reads its variable 007C383C			
-005C4768	592	12			bosses	likely	related code 0.85, strength 2.4: callers, neighbors			
+005C4768	592	12			bosses	likely	related code 0.85, strength 2.4: callers, neighbors	src/game/world/ai_path_following.cpp FollowingMode::way_from	ai	
 005C49B8	60				unknown	none	no evidence			
-005C49F4	164	4			unknown	none	no evidence			
-005C4A98	44				enemies	likely	related code 0.89, strength 2.0: callers, neighbors			
+005C49F4	164	4			unknown	none	no evidence	src/game/world/ai_path_following.cpp FollowingMode::is_there	ai	
+005C4A98	44				enemies	likely	related code 0.89, strength 2.0: callers, neighbors	src/game/world/ai_path_following.h FollowingMode::wanted	ai	
 005C4AC4	372	24			enemies	likely	related code 0.93, strength 2.5: callers, neighbors			
 005C4C38	12	4	returns constant	644	enemies	high	class 0078DA54: vtable			
 005C4C44	12	4	returns constant	645	graphics-engine	high	class 0078DAE0: vtable			

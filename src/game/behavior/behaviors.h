@@ -3,6 +3,7 @@
 #include "game/base/string.h"
 #include "game/base/string_id.h"
 #include "game/behavior/base_condition.h"
+#include "game/world/ai_navigation.h"
 
 namespace msr::game {
 
@@ -167,7 +168,7 @@ class CFollowPathAction : public CGotoAction {
     // Left out: all that it does (0x0027F570, 0x0027ED9C, 0x0027F08C, 0x0027F3E8).
     BehaviorStatus run(float) override { return BehaviorStatus::kRunning; }
 
-    enum class PathType : int32_t { kNone, kOnce, kPingPong, kLoop };
+    using PathType = PathOrder::Type;
 
     float m_change_after = 10.0f;                    // +0x18, seconds, to another of its paths
     float m_radius = 0;                              // +0x1C

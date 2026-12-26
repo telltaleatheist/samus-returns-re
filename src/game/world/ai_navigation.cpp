@@ -5,12 +5,15 @@
 #include <cmath>
 
 #include "crt/arm_float.h"
+#include "game/base/named_values.h"
 #include "game/collision/plane.h"
 #include "game/reflection/declare.h"
 #include "game/world/action_tags.h"
+#include "game/world/ai_path_following.h"
 #include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
 #include "game/world/life_component.h"
+#include "game/world/model_joint.h"
 
 namespace msr::game {
 
@@ -101,7 +104,10 @@ bool StandingMode::may_go(const Vector3& from, const Vector3& to, Vector3* out) 
 }
 
 void CAINavigationComponent::pre_begin_play() {
-    if (m_modes.empty()) m_modes.push_back(std::make_unique<StandingMode>());
+    if (m_modes.empty()) {
+        m_modes.push_back(std::make_unique<StandingMode>());
+        m_modes.push_back(std::make_unique<FollowingMode>());
+    }
     for (const auto& each : m_modes) each->m_entity = entity, each->m_its = dynamic_cast<const CCharClassAINavigationComponent*>(settings);
     m_next = Kind::kStand;
     if (!m_is_stepping) change_mode();
@@ -157,12 +163,43 @@ void CAINavigationComponent::turned(const Vector3& angles) {
     order(looks, false);
 }
 
+void CAINavigationComponent::hold() {
+    m_is_held = true;
+    const auto* const life = dynamic_cast<const CLifeComponent*>(entity->way(Way::kLife));
+    if (life && life->m_state == CLifeComponent::State::kDead) {
+        m_joint = StringId("");
+        return;
+    }
+    const ActionCall::Span* const tag = entity->way(Way::kModelUpdater) ? action_tag(*entity, "Ignore AI Navigation") : nullptr;
+    if (!tag) {
+        m_is_held = false;
+        return;
+    }
+    static const uint32_t kJoint = name_hash("SpeedSampleNode");
+    String name;
+    if (!tag->arguments || !tag->arguments->get(kJoint, &name) || !*name.c_str() || StringId(name.c_str()) == m_joint) return;
+    m_joint = StringId(name.c_str());
+    place_of_joint(*entity, m_joint, &m_joint_at);
+    m_held_for = 0;
+}
+
 // The dead stay where they are, and so does one whose action has the tag "Ignore AI Navigation"; they look to the side that they looked to.
 void CAINavigationComponent::step(float delta) {
     CComponent::step(delta);
     if (!m_has_order) return;
-    const auto* const life = dynamic_cast<const CLifeComponent*>(entity->way(Way::kLife));
-    m_is_held = (life && life->m_state == CLifeComponent::State::kDead) || (entity->way(Way::kModelUpdater) && action_tag(*entity, "Ignore AI Navigation"));
+    const bool is_named = *m_joint.c_str(), was_held = m_is_held;
+    if (is_named) m_held_for = canonical(m_held_for + delta);
+    hold();
+    if (was_held && !m_is_held) {
+        Vector3 speed{0, 0, 0};
+        if (*m_joint.c_str()) {
+            Vector3 now{0, 0, 0};
+            place_of_joint(*entity, m_joint, &now);
+            speed = {canonical(canonical(now.x - m_joint_at.x) / m_held_for), canonical(canonical(now.y - m_joint_at.y) / m_held_for), canonical(canonical(now.z - m_joint_at.z) / m_held_for)};
+            m_joint = StringId("");
+        }
+        if (m_mode) m_mode->released(speed);
+    }
     if (m_is_held) {
         m_place = entity->place.place();
         m_way = {0, 0, 0}, m_how_much = 0;

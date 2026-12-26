@@ -53,10 +53,11 @@ The part `CAINavigationComponent` (`ai_navigation.h`, vtable 0x6D6A5C) is betwee
 use, to which place. An order takes the place of the one before, or changes only what it says. From its first order on it tells the movement in each step (0x3A1C68) the way to the place, in the plane, the look and
 how much.
 
-There is one mode for each kind of order. Ported is the first, to stand: it goes to the place and stays there. Only those whose AI goes by the settings' speed (the gullugg's does) slow down for the last bit, so that
+There is one mode for each kind of order. Ported are the second, [along a path](#along-a-path), and the first, to stand: it goes to the place and stays there. Only those whose AI goes by the settings' speed (the gullugg's does) slow down for the last bit, so that
 they get there exactly (0x3FC430). In a step that would take it past the place it ends there (0x3FC2E0).
 
-It stands while it is dead or its action has the tag "Ignore AI Navigation". Orders to stand come from `CIdleAction`, from the state `IDLE` (0x25CB30), and when the creature is turned off (0x255894). One that is turned
+It stands while it is dead or its action has the tag "Ignore AI Navigation". That tag can name a joint ("SpeedSampleNode"): when the action lets the creature go, how fast the joint went on average is told to the
+mode (0x3A1C68), and one that follows a path goes on that fast. Orders to stand come from `CIdleAction`, from the state `IDLE` (0x25CB30), and when the creature is turned off (0x255894). One that is turned
 round by someone else is told to look to that side (in 0x1D7200).
 
 ## Electrified
@@ -78,6 +79,23 @@ ported. A path that the level doesn't have, or a preset that the creature doesn'
 **Which one it takes** (0x5A22F8, 0x5A1AFC). Those of its preset are gone through once, beginning at a random one. A path with one line whose left and right ends its target is between comes first; of several, the
 one whose middle is nearest to the target. If there is none, it is the one whose middle is nearest among the others; and if no path has one line, or there is no target, any.
 
+## Along a path
+
+The navigation's mode 2 (`ai_path_following.h`, vtable 0x6DCA84) follows the first line of a path. Nothing gives that order in ours: `CFollowPathAction`, which does, isn't ported.
+
+- **It begins** (0x406184) at the nearest place on the side that it looks to, or to which the order says (0x5C4300), and goes the way whose next place lies more to that side (0x5C4768). On a path of the type "Once" it
+  always goes toward the last place.
+- **It goes to a point that runs ahead** (0x406858), at least 120 away as its settings say, and so cuts the corners. At the end of the line "PingPong" turns round and "Loop" goes on at the other end. Any other path ends
+  there: once the creature is within 25 of the last place, or past it, it forgets its order and stands (0x5C49F4, 0x407458).
+- **How fast** is a share of its speed. It comes to the share that it is told by 1 a second, or as the order says, and four times as fast after an action let it go faster than its own speed; that lasts until it is no longer
+  faster than 1 / 0.97 of what it is told (in 0x25B630). The tag "Ignore Follow Path Speed Interpolation" has it change at once, and with "Ignore Follow Path" it stays.
+- **It looks** to the side that the point is on, and up or down with it if its settings or the order say so.
+- **Through walls** it goes if the order says so, between two places of the path and while it is less than 20 from the line through them.
+
+**Left out:** the search for a way through the level's polygons (0x2DC8B4, 0x6BF6F0). In the original a creature that begins on a path goes there by such a way if it is far enough from the place: if the square of the
+distance is greater than half the greatest size of its collider, so already a few units away. It goes that way, and looks to the path or to where it goes as the order says. Ours goes straight there, as the original does when it finds no way, and can so be stopped by a wall. For a gullugg that is after a dive, after it was
+pushed, and whenever it takes a path that it isn't on.
+
 ## Its life and its death
 
 Its settings name the creature's life ([life.md](life.md)). One whose AI says so (+0x224, on unless a class turns it off) tells its spawn point of its death; else nobody is told (0x2C1CA0).
@@ -89,10 +107,9 @@ Its settings name the creature's life ([life.md](life.md)). One whose AI says so
   vector among a file's values. A node that a script adds (0x27AC1C). The classes of nodes that only other creatures' trees have.
 - **Attacks:** 0x5BABF4, 0x256930, the settings' +0x30, the gullugg's 0x412364 and 0x4125C0; which comes next (0x258794); and the object at `*0x76F228` where those wait who want to attack (0x15D4F0, 0x15CF18,
   0x180B24, 0x274AB8).
-- **Paths:** that a creature takes one ([below](#paths) is only which); whether a target can be reached by one (0x2590FC, 0x38D43C, 0x38D180); a path
+- **Paths:** that a creature takes one ([Paths](#paths) is only which, and [Along a path](#along-a-path) how it goes); whether a target can be reached by one (0x2590FC, 0x38D43C, 0x38D180); a path
   along the ground, for those who walk (0x25A344).
-- **Of its navigation:** the modes 2 to 4, of which 2 follows a path (0x4075F4 with 0x406D08, 0x42C048, 0x4461B8); a function to call once it stands (an order's +0x1C); and that a mode goes on by how fast the joint
-  went that the tag "Ignore AI Navigation" names (in 0x3A1C68). What the part hears of its movement and its collision (0x3A1BC0, 0x3A1840) goes to the modes, and these four do nothing with it.
+- **Of its navigation:** the modes 3 and 4 (0x42C048, 0x4461B8); a function to call once it stands or is at a path's end (an order's +0x1C); and the search for a way to a path (0x2DC8B4, 0x6BF6F0). What the part hears of its movement and its collision (0x3A1BC0, 0x3A1840) goes to the modes, and these four do nothing with it.
 - **What it hears of hits** (0x258084, 0x5A2448), and that it is one of four lists' members (0x5414F4, 0x5415B0, 0x54166C, 0x541724).
 - **Effects:** of the crazy (0x255EFC, 0x2657FC), the electrified, and an electric area (0x24A3CC, 0x24A70C, 0x5A3060).
 - **Its script's functions:** `PreBeginPlay`, `ConfigureEnemyDef`, `BeginPlay` (0x203D84, 0x25C1AC), and the one when a spawn point made it (0x25C400).
@@ -102,4 +119,4 @@ Its settings name the creature's life ([life.md](life.md)). One whose AI says so
 ## Tests
 
 `ai`: a gullugg's part with plain settings and with those of a tree, in drawn surroundings, with drawn clocks and with drawn states that follow. After each step or call all that ours keeps, its values and
-its states are compared with the original's, bit by bit; and with a drawn file its tree: which nodes are on, and what each node keeps. What is stood in for is named in the test's head.
+its states are compared with the original's, bit by bit; and with a drawn file its tree: which nodes are on, and what each node keeps. Paths of several places are without a NaN, as the original never ends with one. What is stood in for is named in the test's head.

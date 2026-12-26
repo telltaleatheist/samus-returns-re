@@ -6,16 +6,17 @@
 tree (src/game/behavior/): the file, drawn, is read (0x28A274 with 0x289588, 0x289404), copied (0x5A5000 with 0x275974), its values given to the AI (0x5C9614), and its nodes
 run (0x27B414 with 0x29D3AC and the nodes' own functions). And its navigation part (src/game/world/ai_navigation.h), made (0x3A2070), told of its play (0x3A1618), taken
 into use anew (0x3A1B80), given orders (0x1E2360, by the tree's idle node, the idle state, one that is turned off, and one that is turned round: 0x1D7200) and its step
-(0x3A1C68 with 0x6A9A1C and the standing mode's 0x3FC430, 0x3FC194, 0x3FC2E0). The original builds the tables of the nodes' classes itself (0x13CACC). What is around it, its times and which
+(0x3A1C68 with 0x6A9A1C and the standing mode's 0x3FC430, 0x3FC194, 0x3FC2E0, and the one's that follows a path: 0x4075F4, 0x40720C, 0x406CA8, 0x406D08, 0x405F74, 0x405D28 with 0x406184,
+0x406858, 0x4059B8, 0x5C4300, 0x5C4768, 0x5C4170, 0x5C49F4, 0x522A50, 0x407458). The original builds the tables of the nodes' classes itself (0x13CACC). What is around it, its times and which
 state follows which are drawn. All that ours keeps is compared after each call, bit by bit: with the tree's, its values, which nodes are on, and what each node keeps.
 
-Stood in for: the movement, which says what it is asked for (its vtable +0xC8), the action's tags (0x1ED38C), the start of an action (0x1E1FF8), where it stands (0x1D9E7C), whether that is on the screen (0x1BE718), who plays (0x1A5654), the
+Stood in for: the search through the level's polygons for a way to a path (0x2DC8B4, 0x6BF6F0: there is none; ours lacks it), where a joint is (0x1BD000), the movement, which says what it is asked for (its vtable +0xC8), the action's tags (0x1ED38C), the start of an action (0x1E1FF8), where it stands (0x1D9E7C), whether that is on the screen (0x1BE718), who plays (0x1A5654), the
 time (0x2498D0 reads it), whether it is a boss (0x1EB828: no), the class of a number in a file (0x275908),
 an action's tag with what it says (0x5B33F8), whether an action plays (0x19E888), what a spawn point has the settings and the script do (0x25C400), the effect of one that is crazy (0x26A488,
 0x2657FC), and the list of those that wait to attack (0x15D4F0, 0x15CF18, 0x180B24).
 Of three nodes only the settings are compared, and what they do is stood in for by what ours does: CCanAttackCondition (0x283610), CAttackAction (0x27AA68, 0x27A83C, 0x27A8E8)
 and CFollowPathAction (0x27F570, 0x27ED9C, 0x27F08C, 0x27F3E8).
-Not in it, as ours lacks them: its attacks (0x256930, 0x5BABF4 has none), the navigation's modes 2 to 4, effects, a script part, which the entity here doesn't
+Not in it, as ours lacks them: its attacks (0x256930, 0x5BABF4 has none), the navigation's modes 3 and 4, what an order says on that search (its +0x7C, +0x81), effects, a script part, which the entity here doesn't
 have; a node that waits for the end of its action (CSetEndAnimAction's m_bWaitAnimEnd, m_bSyncWithCurrent); a vector in a tree's file; that scripts give it a vector (0x2571C4), a preset below 0 or more paths than there is room for; its look as a placeholder (0x553F20).
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
@@ -65,17 +66,25 @@ def plays():
     return int("Refused" not in now["tags"])
 
 
+def joint():
+    uc.mem_write(guest.arg(2), struct.pack("<3I", *now["joint"]))
+    return 1
+
+
 def tag_says():
     """What the action has with that tag: values by name, of which "Action" is one here, or none."""
     if guest.said(guest.arg(1)).replace(" ", "_") not in now["tags"]:
         return 0
-    values = room(0x58)
+    values, rows = room(0x58), []
     if "Names_Other" in now["tags"]:
-        row, text = room(12), room(8)
-        uc.mem_write(text, b"other")
-        guest.put(row, guest.hash_of(b"Action"), 0, ord("s"))
-        guest.put(values, row, 1)
-        guest.put(values + 0x44, text)
+        rows.append((b"Action", b"other"))
+    if "Names_Joint" in now["tags"]:
+        rows.append((b"SpeedSampleNode", b"one" if "Names_Other" in now["tags"] else b"another"))
+    guest.put(values, row := room(12 * len(rows)), len(rows))
+    guest.put(values + 0x44, text := room(8 * len(rows)))
+    for i, (key, its) in enumerate(rows):
+        uc.mem_write(text + 8 * i, its)
+        guest.put(row + 12 * i, guest.hash_of(key), 8 * i, ord("s"))
     return values
 
 
@@ -89,12 +98,12 @@ for at, its in {0x1B3180: lambda: guest.arg(0), 0x19E928: lambda: room(guest.arg
                 0x15D4F0: lambda: 0, 0x15CF18: lambda: 0, 0x180B24: lambda: 0, 0x181D80: lambda: guest.arg(0), 0x256930: lambda: 0, 0x26A488: lambda: 0, 0x2657FC: lambda: 0, 0x1EB828: lambda: 0,
                 0x275908: lambda: BY_HASH.get(guest.arg(1), 0), 0x5B33F8: tag_says, 0x19E888: lambda: int("Plays" in now["tags"]), 0x25C400: lambda: 0,
                 0x283610: lambda: 0, 0x27AA68: lambda: 0, 0x27A83C: lambda: 6, 0x27A8E8: lambda: 7, 0x27F570: lambda: 0, 0x27ED9C: lambda: 2, 0x27F08C: lambda: 7,
-                0x27F3E8: lambda: 0, 0x173384: lambda: 0, 0x163DE0: lambda: 0, ASKED: asked, 0x1337E8: lambda: 0}.items():
+                0x27F3E8: lambda: 0, 0x1BD000: joint, 0x2DC8B4: lambda: 0, 0x6BF6F0: lambda: 0, 0x173384: lambda: 0, 0x163DE0: lambda: 0, ASKED: asked, 0x1337E8: lambda: 0}.items():
     guest.CALLED[at] = its
     guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
 
 NAMES = {0x708220: "Electrified", 0x70851C: "Ignore AI", 0x707FA4: "Can Blend to Relax", 0x707ECC: "bImpacted", 0x707EB4: "bDamaged", 0x707ED0: "bEntityImpacted",
-         0x708508: "ID", 0x708A64: "Params", 0x707D40: "Action", 0x7129A8: "Allow Crazy End", 0x708520: "Ignore AI Navigation", 0x708F08: "Tweak Motion Speed", 0x708294: "Factor", 0x744354: "Not Known"}
+         0x708508: "ID", 0x708A64: "Params", 0x707D40: "Action", 0x7129A8: "Allow Crazy End", 0x708520: "Ignore AI Navigation", 0x708F08: "Tweak Motion Speed", 0x708294: "Factor", 0x744354: "SpeedSampleNode", 0x70855C: "Ignore Follow Path", 0x7680FC: "Ignore Follow Path Speed Interpolation"}
 FUNCTIONS = {"AddPresetLogicPath": 0x257A54, "AddIdleLogicPath": 0x256898, "AddLandmark": 0x255A14, "AddBlackboardParam": 0x2571C4, "SetNavPathPolyGenerationType": 0x259D98}
 CLASSES = {0x779C90: b"CAIInitialState", 0x79A700: b"CAIIdleState", 0x78D830: b"CAIBehaviorTreeState"}   # their records begin with their names
 # Of each class: its record, its parent, what makes one and what declares its fields. The nodes, and the settings, whose fields a node may name.
@@ -130,7 +139,7 @@ class Original:
             guest.put(word(each), 0)
         guest.put(SECTION_NUMBER, guest.hash_of(b"Params"))
         guest.put(FILES, 0)
-        now.update(tags=set(), place=(0, 0, 0), hers=(0, 0, 0), player=0, model=0, out=0, screen=0)
+        now.update(tags=set(), place=(0, 0, 0), hers=(0, 0, 0), joint=(0, 0, 0), player=0, model=0, out=0, screen=0)
         self.settings, self.ai, self.entity, self.hers = room(0x1A8), room(0x924), room(0x1C8), room(0x1C8)
         guest.call(0x4385F4 if tree else 0x393670, self.settings)
         guest.put(self.settings, 0x6DF5B0 if tree else 0x6D5C08)
@@ -160,7 +169,8 @@ class Original:
         if navigates:
             guest.call(0x3A2070, self.navigation)
             guest.put(self.navigation + 8, self.entity)
-            guest.put(self.navigation + 0x28, room(0x4C))
+            guest.put(self.navigation + 0x28, its := room(0x4C))
+            guest.put(its + 0x30, 0, *map(bits, (150, 1, 25, 120, 3, 0.5)))
         guest.put(guest_table := room(0x200), *guest.words(word(self.ai), 0x80))
         guest.put(guest_table + 0x84, 0x5B6B68 if by_speed else 0x5A0ACC)
         guest.put(self.ai, guest_table)
@@ -244,6 +254,7 @@ class Original:
         elif what == "there":
             on, enabled, waits, animated, now["model"], now["out"], now["screen"], life, hers, who, steps, *where = given[:17]
             now["place"], now["hers"], now["tags"] = where[:3], where[3:6], set(given[17:]) if animated else set()
+            now["animated"] = animated
             for i in range(3):
                 guest.put(self.entity + 0x70 + 0x10 * i, where[i])
                 guest.put(self.hers + 0x70 + 0x10 * i, where[3 + i])
@@ -261,12 +272,12 @@ class Original:
             guest.put(self.settings + 0x30, given[0])
             guest.call(0x101000 | 1, given[1])
             guest.put(guest.GAME + 0x318, scenario := room(0x44) if given[2] else 0)
-            self.paths, below = {0: "none"}, 0
+            self.paths, self.by_name, below = {0: "none"}, {}, 0
             its = list(given[4:])[::-1]
             for _ in range(given[3]):
                 text, lines = its.pop(), its.pop()
                 name, path = guest.name(text.encode()), room(0x30)
-                self.paths[path] = text
+                self.paths[path], self.by_name[text] = text, path
                 guest.put(path, 0x6CBC00)
                 guest.put(path + 0x18, first := room(0x38 * lines), lines)
                 for i in range(lines):
@@ -314,6 +325,22 @@ class Original:
             kind, every, looks, much, where, *its = given
             guest.put(at := room(0x3C), 0x6E4794, *its[:3], looks, its[3], much, 0, 0, 0, kind, *its[4:7], where)
             guest.call(0x1E2360, self.navigation, at, every)
+        elif what == "follow":
+            every, name, has_path, typed, kind, much, share, near, reached, far, ahead, quick, change, looks, how, high, full, most, factor, toward, x, y, z, passes, through = given
+            guest.put(at := room(0x88), 0x6E47C4, 0, 0, 0, 0, share, much, 0, 0, 0, 2, self.by_name.get(name, 0) if has_path else 0, has_path, kind, typed, reached, near, ahead, far, change, quick,
+                      how, looks, full, high, factor, most, x, y, z, toward, 0, 0, 0)
+            uc.mem_write(at + 0x83, bytes([through, passes]))
+            guest.call(0x1E2360, self.navigation, at, every)
+        elif what == "acts":
+            now["tags"] = set(given) if now["animated"] else set()
+        elif what == "at":
+            *where, angle, speed, now["joint"] = *given[:5], given[5:]
+            now["place"] = where
+            for i in range(3):
+                guest.put(self.entity + 0x70 + 0x10 * i, where[i])
+            guest.put(self.entity + 0xA4, 0, angle, 0)
+            guest.put(self.entity + 0xBC, 1)
+            guest.put(self.movement + 0x9C, speed)
         elif what in ("nav_begins", "nav_renews"):
             guest.call(0x3A1618 if what == "nav_begins" else 0x3A1B80, self.navigation)
         elif what == "may_go":
@@ -322,7 +349,7 @@ class Original:
                 at = room(36)
                 for i, each in enumerate(given):
                     uc.mem_write(at + 4 * i, struct.pack("<f", min(max(struct.unpack("<f", struct.pack("<I", wanted[i % 3]))[0], -1e9), 1e9) + each))
-                guest.call(0x3FC2E0, mode, at, at + 12, at + 24)
+                guest.call(word(word(mode) + 0x20), mode, at, at + 12, at + 24)
                 yes = uc.reg_read(guest.R[0])
                 said.append(f"may {yes} " + " ".join(f"{each:x}" for each in guest.words(at + 24, 3)))
         elif what == "came":
@@ -368,7 +395,10 @@ class Original:
     def goes(self):
         if n := self.navigation:
             mode, x = word(n + 0x60), lambda at, count: " ".join(f"{each:x}" for each in guest.words(at, count))
-            yield f"goes {byte(n + 0x2D)} {x(n + 0x30, 10)} {byte(n + 0x2401)}" + (f" by {word(mode + 8)} {x(mode + 0x10, 7)}" if mode else "")
+            yield f"goes {byte(n + 0x2D)} {x(n + 0x30, 10)} {byte(n + 0x2401)}" + (f" by {word(mode + 8)} {x(mode + 0x10, 7)}" if mode else "") + (
+                f" held '{guest.said(n + 0x2404)}' {x(n + 0x2408, 4)}") + ("" if not mode or word(mode + 8) != 2 else " on " + " ".join(
+                    "-1" if each == 0x80000001 else str(signed_of(each)) for each in (word(mode + 0x64), 0x80000001 if signed_of(word(mode + 0x64)) < 0 else word(mode + 0x68), word(mode + 0x74), byte(mode + 0x80), byte(self.movement + 0x140)))
+                    + f" {x(mode + 0x78, 2)} {x(mode + 0x8C, 2)} {x(mode + 0x9C, 3)} " + (self.paths[word(mode + 0xD4)] if byte(mode + 0xD8) else "-"))
 
     def kept(self):
         names = {guest.hash_of(text): text.decode() for text in guest.ids}
@@ -390,7 +420,7 @@ NAN = 0x7FC00000
 LEFT = tuple(map(bits, (0, 0, 0, 0.01, 1 / 60, 1 / 30, 1, 5, -1, -0.0, 1e-40))) + (NAN,)
 SINCE = tuple(map(bits, (-1, -1, 0, 0, -0.0, 0.5, 7, -1e-40, -0.01)))
 DELTAS = (*map(bits, (1 / 60, 1 / 60, 1 / 30, 1 / 30, 1, 0) * 3), NAN)
-TAGS = ("Electrified", "Ignore_AI", "Can_Blend_to_Relax", "Crazy", "Allow_Crazy_End", "Ignore_AI_Navigation", "Names_Other", "Refused", "Plays")   # the last three are the test's own
+TAGS = ("Electrified", "Ignore_AI", "Can_Blend_to_Relax", "Crazy", "Allow_Crazy_End", "Ignore_AI_Navigation", "Ignore_Follow_Path", "Ignore_Follow_Path_Speed_Interpolation", "Names_Joint", "Names_Other", "Refused", "Plays")   # the last four are the test's own
 VTABLES = {"CParallel": 0x6E4160, "CSelector": 0x6E41B4, "CSequence": 0x6E4208, "CRepeat": 0x6E3FAC, "CIsDead": 0x6E3F50, "CIsElectrified": 0x6E1288, "CIsAIIgnored": 0x6E0F9C,
            "CHasTrackAtCondition": 0x6E1EE0, "CCanAttackCondition": 0x6E1B70, "CIdleAction": 0x6E0E44, "CWaitAction": 0x6E0F48, "CSetCrazyEndAnimAction": 0x6E240C,
            "CAttackAction": 0x6E1104, "CFollowPathAction": 0x6E1704}
@@ -426,6 +456,83 @@ def tree_file(rng):
     return b"BTRE" + struct.pack("<II", 1, len(values)) + b"".join(name.encode() + b"\0" + in_file(name[0], value) for name, value in values) + node(rng, 0)
 
 
+# Those of several places are without a NaN, and on a round or to and fro so are how far it looks ahead and where it is: the original never ends with one. Nor does it on a round of one place.
+FLIGHTS = ("FLY_a", "FLY_b", "FLY_one")
+
+
+def flight(rng):
+    """It is told to follow a path, and goes where its navigation says, about as fast as that says. At last it is told to stand."""
+    a = rng.choice
+    some = lambda *all: (int(rng.random() < 0.5), bits(a(all)))                     # noqa: E731
+    nan = float("nan")
+
+    ways = a((FLIGHTS[:2], FLIGHTS[:2], FLIGHTS[:2], FLIGHTS[2:]))
+    types = (0, 1, 2, 2, 3, 3, 3) if len(ways) > 1 else (0, 1, 2)
+    path, kind, ahead, lost = None, 0, 120, False
+
+    def ends():
+        """The point runs on until it is as far off as it is to look ahead: on a path that stays nearer than that the original never ends."""
+        if not path or kind < 2:
+            return True
+        if lost:
+            return False
+        first, count = guest.words(word(path + 0x18) + 4, 2)
+        places = (struct.unpack("<2f", uc.mem_read(first + 0x10 * i + 4, 8)) for i in range(count))
+        return any((x - at[0]) ** 2 + (y - at[1]) ** 2 > (ahead + 1) ** 2 for x, y in places)
+
+    def follow(every):
+        nonlocal path, kind, ahead
+        before = None, 0, 120
+        if not every:                                                               # what it was told before, as it forgets an order that is done
+            before = (word(mode + 0xD4) if byte(mode + 0xD8) else None, word(mode + 0xDC) if byte(mode + 0xE0) else 0,
+                      struct.unpack("<f", uc.mem_read(mode + 0xEC, 4))[0] if byte(mode + 0xF0) else 120)
+        while True:
+            its = ("follow", every, a(ways), int(rng.random() < (0.97 if every else 0.2)), int(rng.random() < 0.85), a(types), *some(0, 0.5, 1, 1, 2, nan), *some(5, 25, 60, nan), *some(0, 30, 120, 400, nan),
+                   *some(0.5, 2, 30, nan), int(rng.random() < 0.6), a((0, 1, 2, 3, 4, 5)), *some(0, 50, 150, nan), *some(0.5, 1, nan), int(rng.random() < 0.3),
+                   *(bits(a((0, 1, -1, 0.5, nan))) for _ in range(3)), int(rng.random() < 0.7), a((0, 1)))
+            path, kind, ahead = (None, 0, 120) if every else before
+            if its[3]:
+                path = theirs.by_name.get(its[2])
+            if its[4]:
+                kind = its[5]
+            if its[10]:
+                ahead = struct.unpack("<f", struct.pack("<I", its[11]))[0]
+            # With another kind of way on the same path, and through walls without a path, the original can read through null.
+            if ends() and (its[3] or not its[4]) and (path or not its[-1]):
+                return its
+
+    def there(speed=None):
+        nonlocal lost
+        lost = (not path or kind < 2) and rng.random() < 0.1
+        return ("at", *map(bits, (*((nan, *at[1:]) if lost else at), a((0, 1.5, -1.5, 0.5, -0.5, 1.0, -1.0, nan)), a((0, 60, 150, 400, nan)) if speed is None else speed, *(rng.uniform(-10, 10) * a((0, 1, 1, 1)) for _ in range(3)))))
+    at, quick = [rng.uniform(-200, 200), rng.uniform(-200, 200), a((0, 0, 7))], a((3, 10, 40))
+    yield there()
+    yield follow(1)
+    mode = word(theirs.navigation + 0x60)
+    for _ in range(14):
+        its = [struct.unpack("<f", struct.pack("<I", each))[0] for each in guest.words(theirs.navigation + 0x30, 2)]
+        far = ((its[0] - at[0]) ** 2 + (its[1] - at[1]) ** 2) ** 0.5
+        if far < 1e6:                                                               # to there, with some wind, or somewhere else
+            by = min(1, quick / far) if far else 0
+            at = [at[i] + (its[i] - at[i]) * by + rng.uniform(-1, 1) * a((0, 0, 1, 25)) for i in (0, 1)] + at[2:]
+        if rng.random() < 0.05:
+            at[a((0, 1))] += a((-1, 1)) * 100
+        lost = False
+        if not ends():
+            break
+        yield there()
+        if rng.random() < 0.4:
+            yield "acts", *(each for each in TAGS if rng.random() < 0.3)
+        if rng.random() < 0.15:
+            yield a((follow, follow, lambda every: ("step", a(DELTAS)), lambda every: ("nav_renews",)))(a((0, 1)))
+        yield "goes", a([each for each in DELTAS[:-1] if each])                     # in no time a joint is infinitely fast, and that is a NaN too
+        if byte(theirs.ai + 0x8C8) and byte(mode + 0xC0) and not lost:              # nearly as fast as it is told to go
+            much, whole = (struct.unpack("<f", uc.mem_read(each, 4))[0] for each in (mode + 0xBC, word(theirs.movement + 0x144) + 0x30))
+            yield there(much * whole * a((0.9, 1.0, 1.05)))
+            yield "step", a(DELTAS)
+    yield "order", 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+
+
 PATHS = ("PATH_a", "PATH_b", "PATH_c", "PATH_d")
 
 
@@ -438,6 +545,12 @@ def level(rng):
             paths.append(count := a((0, 1, 2, 2, 3, 4, 4)))
             middle, wide = rng.uniform(-120, 120), a((0.5, 50, 300, 300))
             paths += (NAN if rng.random() < 0.01 else bits(each) for _ in range(count) for each in (middle + rng.uniform(-wide, wide), rng.uniform(-50, 50), a((0, 5))))
+    for name in FLIGHTS:
+        paths += (name, lines := a((1, 1, 1, 1, 2, 0)))
+        for _ in range(lines):
+            paths.append(count := 1 if name == "FLY_one" else a((2, 2, 3, 4, 5)))
+            wide = a((40, 200, 500))
+            paths += (bits(each) for _ in range(count) for each in (rng.uniform(-wide, wide) if count > 1 or rng.random() < 0.9 else float("nan"), rng.uniform(-wide, wide), a((0, 0, 5))))
     there = rng.random() < 0.95
     return "level", a((1, 1, 2, 3, 0)), rng.getrandbits(31), int(there), sum(isinstance(each, str) for each in paths) if there else 0, *(paths if there else ())
 
@@ -472,6 +585,9 @@ def requests(rng):
         if rng.random() < 0.5:
             yield "link", a((0, 1, 2) if tree else (0, 1, 2, 3)), a((0, 0, 1))
         for _ in range(8 if navigates else 5):
+            if navigates and now["animated"] and rng.random() < 0.12:               # without an animation the original reads through null
+                yield from flight(rng)
+                continue
             what = a(("goes", "goes", "goes", "goes", "order", "order", "turned", "nav_renews", "may_go", "may_go") if navigates and rng.random() < 0.5 else ("step", "step", "step", "step", "electrify", "renew", "put_away", "turned_off", "start", "calls", "calls", "calls", "choose", "choose", "came"))
             if what in ("step", "goes"):
                 yield what, a(DELTAS)
@@ -520,26 +636,30 @@ def main():
         return [each for each in answer if each[:4] != "kept"] + sorted(each for each in answer if each[:4] == "kept")
 
     global theirs
-    theirs, count = Original(), 0
+    theirs, count, on, joint = Original(), 0, [], False
     for _ in range(1500):
         for line in requests(rng):
             wanted, got = theirs.do(*line), send(*line)
             count += 1
             found[line[0]] += 1
+            goes = next((each.partition(" held ")[2].partition(" on ") for each in wanted if each[:5] == "goes "), ("", "", ""))
+            on, before, joint, held = goes[2].split(), [] if line[0] == "new" else on, goes[0][:2] != "''" and goes[0] != "", False if line[0] == "new" else joint
             for case, there in (("asks", wanted[0][:5] == "asks "), ("goes by itself", wanted[0][:5] == "asks " and wanted[0].split()[1] not in ("0", "80000000")),
                                 ("chose", wanted[0][:6] == "chose " and wanted[0] != "chose none"), ("held", line[0] == "goes" and any(each[:5] == "goes " and each.split()[12] == "1" for each in wanted)), ("may go", wanted[0][:5] == "may 1"), ("slows down", wanted[0][:5] == "asks " and wanted[0].split()[7] not in ("0", "3f000000", "3f800000")),
                                 ("plays", wanted[0][:5] == "plays"), ("INITIAL after", any(each.startswith("states INITIAL after ") and "none" not in each for each in wanted)),
                                 ("sleeps", line[0] == "step" and wanted[-1] and any(each[:4] == "part" and each.split()[-3] == "1" for each in wanted)),
                                 ("tasks", line[0] == "step" and any(each[:6] == "tasks " for each in wanted)), ("ends early", any(each[:6] == "tasks " and " 1:end" in each for each in wanted)),
+                                ("along a path", bool(on) and on[0] != "-1"), ("through walls", bool(on) and on[4] == "1"), ("at its end", bool(before) and before[0] != "-1" and before[-1] != "-" and on[-1:] == ["-"] and line[0] == "goes"),
+                                ("another place", bool(on and before) and "-1" not in (on[0], before[0]) and on[0] != before[0]), ("let go", bool(held and not joint)),
                                 *((kind, line[0] == "step" and any(each.split()[2] == kind for each in wanted if each[:5] == "node ")) for kind in VTABLES),
                                 *((f"kept {kind}", any(each[:4] == "kept" and each.split()[2] == kind for each in wanted)) for kind in "bifs")):
                 found[case] += there
             if wanted != got:
                 raise SystemExit(f"request {count}: {line}\n  original {wanted}\n  ours     {got}")
-    for case in ("chose", "asks", "goes by itself", "held", "may go", "turned", "order", "slows down", "step", "electrify", "link", "turned_off", "plays", "INITIAL after", "sleeps", "kept b", "kept i", "kept f", "kept s", "tasks", "ends early", *VTABLES):
+    for case in ("chose", "asks", "goes by itself", "held", "may go", "turned", "order", "slows down", "step", "electrify", "link", "turned_off", "plays", "INITIAL after", "sleeps", "kept b", "kept i", "kept f", "kept s", "tasks", "ends early", "along a path", "another place", "through walls", "at its end", "let go", *VTABLES):
         if found[case] < (20 if case == "slows down" else 50):
             raise SystemExit(f"hardly any case of {case}: {found}")
-    print(f"{count} requests alike, {found['step']} steps, {found['asks']} times asked to go, {found['chose']} paths chosen, {found['plays']} actions started")
+    print(f"{count} requests alike, {found['step']} steps, {found['asks']} times asked to go, {found['chose']} paths chosen, {found['plays']} actions started, {found['along a path']} times along a path")
 
 
 if __name__ == "__main__":

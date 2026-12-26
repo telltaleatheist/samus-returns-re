@@ -25,11 +25,13 @@
 #include "game/world/action_tags.h"
 #include "game/world/ai_component.h"
 #include "game/world/ai_navigation.h"
+#include "game/world/ai_path_following.h"
 #include "game/world/animation_component.h"
 #include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/life_component.h"
+#include "game/world/model_joint.h"
 #include "game/world/scenario.h"
 
 using namespace msr;
@@ -38,6 +40,7 @@ using namespace msr::game;
 namespace {
 std::set<std::string> tags;
 bool on_screen_now = false;
+Vector3 joint_now{0, 0, 0};
 
 struct Looks : CComponent {
     bool out = false;
@@ -147,12 +150,19 @@ void show(const CAIComponent& ai, const CEntity& entity) {
     if (its && its->m_tree) show_tree(*its->m_tree);
 }
 
-void show_way(const CAINavigationComponent& its) {
+void show_way(const CAINavigationComponent& its, const CEnemyMovement& movement) {
     const auto put = [](const Vector3& each) { std::printf(" %x %x %x", bits(each.x), bits(each.y), bits(each.z)); };
     std::printf("goes %d", its.m_has_order);
     put(its.m_place), put(its.m_way), put(its.m_look);
     std::printf(" %x %d", bits(its.m_how_much), its.m_is_held);
     if (const NavigationMode* const mode = its.mode()) std::printf(" by %d", int(mode->m_kind)), put(mode->m_place), put(mode->m_look), std::printf(" %x", bits(mode->m_how_much));
+    std::printf(" held '%s'", its.m_joint.c_str()), put(its.m_joint_at), std::printf(" %x", bits(its.m_held_for));
+    if (const auto* const on = dynamic_cast<const FollowingMode*>(its.mode())) {
+        std::printf(" on %d %d %d %d %d", on->m_at, on->m_at < 0 ? -1 : on->m_before,   // the original leaves it unset at first
+                     on->m_way, on->m_has_next, movement.through_all);
+        for (const float each : {on->m_ahead.x, on->m_ahead.y, on->m_to.x, on->m_to.y, on->m_way_there.x, on->m_way_there.y, on->m_share}) std::printf(" %x", bits(each));
+        std::printf(" %s", !on->m_follow.path ? "-" : *on->m_follow.path ? (*on->m_follow.path)->name.c_str() : "none");
+    }
     std::puts("");
 }
 
@@ -176,9 +186,11 @@ bool msr::game::action_has(const CEntity& entity, const char* tag) { return enti
 bool msr::game::start_action(const CEntity&, const char* name, uint32_t flags, int32_t frame) { return std::printf("plays %s %x %d\n", name, flags, frame), !tags.contains("Refused"); }
 const ActionCall::Span* msr::game::action_tag(const CEntity& entity, const char* tag) {
     static ActionCall::Span its;
-    if (!its.arguments) its.arguments = std::make_unique<NamedValues>();
+    its.arguments = std::make_unique<NamedValues>();
+    if (tags.contains("Names Joint")) its.arguments->set(name_hash("SpeedSampleNode"), tags.contains("Names Other") ? "one" : "another");
     return action_has(entity, tag) ? &its : nullptr;
 }
+bool msr::game::place_of_joint(const CEntity&, const StringId&, Vector3* out) { return *out = joint_now, true; }
 bool msr::game::plays_action(const CEntity&, const char*) { return tags.contains("Plays"); }
 bool msr::game::names_action(NamedValues&, StringId* name) { return tags.contains("Names Other") && (*name = StringId("other"), true); }
 // The rest of the two files that those are of, so that they aren't linked.
@@ -233,7 +245,7 @@ int main() {
             ai->take_settings(&its, false);
             ai->entity = entity.get();
             names = {"bImpacted", "bDamaged", "bEntityImpacted", "fCrazyTime", "iCount", "bYes", "sText", "eKind"};
-            tags.clear();
+            tags.clear(), joint_now = {0, 0, 0};
         } else if (what == "there") {            // how things are around it
             entity->on = next(), ai->is_enabled = next(), entity->waits_for_group = next();
             entity->ways[size_t(Way::kAnimation)] = next() ? &animation : nullptr;
@@ -263,7 +275,7 @@ int main() {
                     line.resize(next());
                     for (Vector3& at : line) at.x = real(), at.y = real(), at.z = real();
                 }
-                scenario->m_paths.push_back(std::move(path));
+                if (scenario) scenario->m_paths.push_back(std::move(path));
             }
         } else if (what == "choose") {
             ai->m_preset = next();
@@ -310,6 +322,31 @@ int main() {
             if (much) order.how_much = how_much;
             if (where) order.place = place;
             navigation->order(order, every);
+        } else if (what == "follow") {           // an order to follow a path: whether it is all, the path, and what else it says
+            NavigationOrder order;
+            order.kind = NavigationOrder::Kind::kFollowPath;
+            const bool every = next();
+            words >> text;
+            const LevelPath* path = scenario ? find(scenario->m_paths, StringId(text.c_str())) : nullptr;
+            const auto some = [&](auto& it) { const bool given = next(); const float its = real(); if (given) it = its; };
+            if (next()) order.follow.path = path;
+            if (next()) order.follow.type = PathOrder::Type(next()); else next();
+            some(order.how_much), some(order.follow.reached_at), some(order.follow.looks_ahead), some(order.follow.change_a_second);
+            if (next()) order.follow.looks_up = CCharClassAINavigationComponent::LooksUp(next()); else next();
+            some(order.follow.full_look_up_at), some(order.follow.most_look_up);
+            const bool toward = next();
+            const float x = real(), y = real(), z = real();
+            if (toward) order.follow.begins_toward = Vector3{x, y, z};
+            if (next()) order.follow.ignores_collision = next(); else next();
+            navigation->order(order, every);
+        } else if (what == "acts") {             // the tags of another action
+            tags.clear();
+            while (words >> text) std::replace(text.begin(), text.end(), '_', ' '), tags.insert(text);
+        } else if (what == "at") {               // where it is, which way it looks, how fast it was, and where its joint is
+            const float x = real(), y = real(), z = real(), angle = real();
+            entity->place.put_at({x, y, z}), entity->place.take_angles({0, angle, 0});
+            walks->real_speed_length = real();
+            joint_now.x = real(), joint_now.y = real(), joint_now.z = real();
         } else if (what == "nav_begins") {
             navigation->pre_begin_play();
         } else if (what == "nav_renews") {
@@ -334,7 +371,7 @@ int main() {
             if (words >> text) names.insert(text);
         }
         show(*ai, *entity);
-        if (navigation) show_way(*navigation);
+        if (navigation) show_way(*navigation, *walks);
         show_values(*ai, names);
         std::puts(".");
         std::fflush(stdout);

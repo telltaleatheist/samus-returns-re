@@ -12,6 +12,7 @@
 #include "game/reflection/declare.h"
 #include "game/world/action_tags.h"
 #include "game/world/ai_navigation.h"
+#include "game/world/ai_path_following.h"
 #include "game/world/animation_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
@@ -46,6 +47,15 @@ void count_down(float* seconds, float delta) {
 void add_to_one(bool holds, float* held, float* not_held, float delta) {
     add(holds ? held : not_held, delta);
     *(holds ? not_held : held) = 0;
+}
+
+// Along a path, faster than it is told to. In 0x0025B630, with 0x003A1800
+bool goes_too_fast(const CEntity& entity) {
+    const auto* const movement = dynamic_cast<const CMovementComponent*>(entity.way(Way::kMovement));
+    const CAINavigationComponent* const navigation = navigation_of(entity);
+    const auto* const follows = navigation ? dynamic_cast<const FollowingMode*>(navigation->mode()) : nullptr;
+    if (!movement || !follows || !follows->wanted()) return false;
+    return !(canonical(movement->real_speed_length * 0.97f) <= canonical(movement->CMovementComponent::motion_speed() * *follows->wanted()));
 }
 
 // Of the level that is loaded, by its name. @ 0x0059D734
@@ -295,7 +305,7 @@ void CAIComponent::step(float delta) {
     if (!is_enabled || !entity || !entity->on || !entity->in_play() || !m_own) return;
     count_down(&m8C4, delta);
     add_once_begun(&m8CC, delta);
-    if (m8C8) m8C8 = false, m8CC = 0;                // it is after nothing: only one that follows a path is
+    if (m8C8 && !goes_too_fast(*entity)) m8C8 = false, m8CC = 0;
     add(&m198, delta);
     if (0 < m1D4) m1D4 = canonical(m1D4 - delta);
     add_to_one(stands_on_screen(*entity), &m_on_screen_for, &m_off_screen_for, delta);

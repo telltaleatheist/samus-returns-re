@@ -296,6 +296,8 @@ add_library(msr_game STATIC
   src/game/world/door_life.cpp
   src/game/world/ai_component.cpp
   src/game/world/ai_navigation.cpp
+  src/game/world/ai_path_following.cpp
+  src/game/world/model_joint.cpp
   src/game/world/ai_states.cpp
   src/game/world/enemy_life.cpp
   src/game/world/enemy_movement.cpp

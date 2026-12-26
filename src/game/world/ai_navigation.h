@@ -11,6 +11,7 @@
 namespace msr::game {
 
 class CEnemyMovement;
+struct LevelPath;
 
 // vtable 0x006DE938
 class CCharClassAINavigationComponent : public CCharClassComponent {
@@ -28,10 +29,28 @@ class CCharClassAINavigationComponent : public CCharClassComponent {
     float m_most_look_up = 1.0f;                     // +0x38
     float m_reached_at = 25.0f;                      // +0x3C, a point of its path
     float m_looks_ahead = 120.0f;                    // +0x40, on its path
-    // +0x44 not kept, 8 bytes: 3 and 0.5; no name
+    float m_looks_after_action = 3.0f;               // +0x44, as many times that far when an action let it go that had it move; no name in the file
+    // +0x48 not kept, 4 bytes: 0.5; where a search for a way begins, which is left out
 };
 
-// What its AI wants. vtables 0x006E441C and, to stand, 0x006E4794
+// How to follow a path, and which. What isn't given is as its settings say.
+struct PathOrder {
+    enum class Type : int32_t { kNone, kOnce, kPingPong, kLoop };
+
+    std::optional<const LevelPath*> path;            // +0x2C of the order
+    std::optional<Type> type;                        // +0x34
+    std::optional<float> reached_at;                 // +0x3C
+    std::optional<float> looks_ahead;                // +0x44
+    std::optional<float> change_a_second;            // +0x4C, of the share of its speed; 1 when it isn't given
+    std::optional<CCharClassAINavigationComponent::LooksUp> looks_up;   // +0x54
+    std::optional<float> full_look_up_at;            // +0x5C
+    std::optional<float> most_look_up;               // +0x64
+    std::optional<Vector3> begins_toward;            // +0x6C, else to the side that it looks to
+    // +0x7C not kept, 7 bytes: how much farther to search for a way to the path, and whether it looks to the path on that way (+0x81); left out with it
+    std::optional<bool> ignores_collision;           // +0x83, while it is near the line
+};
+
+// What its AI wants. vtables 0x006E441C, to stand 0x006E4794, and to follow a path 0x006E47C4
 struct NavigationOrder {
     enum class Kind : int32_t { kAny = 0, kStand = 1, kFollowPath = 2, kNone = 5 };   // 3 and 4 are left out
 
@@ -40,6 +59,7 @@ struct NavigationOrder {
     // +0x1C not kept, 12 bytes: a function to call once it no longer moves; nothing ported gives one
     Kind kind = Kind::kAny;                          // +0x28
     std::optional<Vector3> place;                    // +0x2C, of one to stand: where
+    PathOrder follow;                                // +0x2C, of one to follow a path
 };
 
 // One of the ways to go. @ 0x00326D18
@@ -56,6 +76,9 @@ class NavigationMode {
     virtual void take(const NavigationOrder& order, bool all);
     // Whether it may go from one place to another, and as far as it may. vtable +0x20. @ 0x00326CA0
     virtual bool may_go(const Vector3& from, const Vector3& to, Vector3* out) const;
+
+    // An action that had it stay has ended, and moved it this fast. vtable +0x24. @ 0x00326BC8
+    virtual void released(const Vector3& /*speed*/) {}
 
     Kind m_kind;                                     // +0x08
     CEntity* m_entity = nullptr;                     // +0x0C
@@ -77,8 +100,7 @@ class StandingMode : public NavigationMode {
     NavigationOrder m_to_stand;                      // +0x64, of the orders of its own kind
 };
 
-// vtable 0x006D6A5C. Left out: the modes 2 to 4, of which 2 follows a path (0x004075F4, 0x0042C048, 0x004461B8); and the joint that the tag
-// "Ignore AI Navigation" names, by whose motion such a mode goes on (+0x2404, in 0x003A1C68).
+// vtable 0x006D6A5C. Left out: the modes 3 and 4 (0x0042C048, 0x004461B8).
 class CAINavigationComponent : public CComponent {
  public:
     using Kind = NavigationOrder::Kind;
@@ -102,9 +124,13 @@ class CAINavigationComponent : public CComponent {
     Vector3 m_look{0, 0, 0};                         // +0x48
     float m_how_much = 0;                            // +0x54
     bool m_is_held = false;                          // +0x2401, its action has it stay
+    StringId m_joint{""};                            // +0x2404, which that action names: how fast it moves is how the creature goes on. Empty for none
+    Vector3 m_joint_at{0, 0, 0};                     // +0x2408, where it was at first
+    float m_held_for = 0;                            // +0x2414, seconds since then
 
  private:
     void change_mode();                                              // to the next, if it has that. @ 0x001A0B54
+    void hold();                                                     // whether it is held; in 0x003A1C68
     void step_modes(float delta);                                    // @ 0x006A9A1C
 
     std::vector<std::unique_ptr<NavigationMode>> m_modes;   // +0x68
