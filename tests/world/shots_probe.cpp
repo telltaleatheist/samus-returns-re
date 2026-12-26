@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cstdlib>
 #include <cstring>
+#include <iterator>
 #include <map>
 #include <memory>
 #include <vector>
@@ -83,8 +84,10 @@ void say_picture(const Billboard& b) {
 template <class T, size_t N> void say_all(const T (&all)[N]) {
     for (const T& each : all) say(each);
 }
-// The shots' own and their glow, for one that isn't charged and one that is.
-HeldBillboards& held(uint32_t which) { return *(which & 1 ? g_shots.m_pictures.m_shown_glows : g_shots.m_pictures.m_shown)[0][which >> 1]; }
+// The shots' own and their glow, for each beam's look that has pictures.
+constexpr uint8_t kPictured[][2] = {{0, 0}, {0, 1}, {1, 0}, {1, 1}, {2, 0}, {2, 1}, {2, 2}, {3, 0}, {3, 1}, {3, 2}, {4, 0}, {4, 1}, {4, 2}};
+constexpr uint32_t kHeld = 2 * uint32_t(std::size(kPictured));
+HeldBillboards& held(uint32_t which) { return *(which & 1 ? g_shots.m_pictures.m_shown_glows : g_shots.m_pictures.m_shown)[kPictured[which >> 1][0]][kPictured[which >> 1][1]]; }
 
 void say_item(const HeldBillboards& its) {
     const BillboardItem& item = *its.m_object.m_item;
@@ -107,13 +110,20 @@ void say_item(const HeldBillboards& its) {
     said += "\n";
 }
 void say_start() {
-    for (uint32_t i = 0; i < 4; ++i) say_item(held(i));
-    for (uint32_t i = 0; i < 2; ++i) {
-        const ShotLook& look = g_shots.m_pictures.m_looks[0][i];
+    for (uint32_t i = 0; i < kHeld; ++i) say_item(held(i));
+    for (const auto& which : kPictured) {
+        const ShotLook& look = g_shots.m_pictures.m_looks[which[0]][which[1]];
         said += "look", say(uint32_t(look.m_parts.size())), say_all(look.m_glow_color), say(look.m_glow_across, look.m_glow_up), said += "\n";
         for (const ShotPart& part : look.m_parts) {
             said += "part", say_vector(part.m_shift), say_all(part.m_color);
             say(part.m_first_row, part.m_columns, part.m_rows, part.m_across, part.m_up), said += "\n";
+        }
+        if (const ShotGrowth* const its = look.m_growth) {
+            const auto say_size = [](const ShotGrowth::Size& size) { say(size.across, size.up); };
+            said += "grows";
+            for (const auto& sizes : its->m_sizes) for (const auto& size : sizes) say_size(size);
+            for (const auto& alphas : its->m_alphas) say_all(alphas);
+            say(its->m_seconds, its->m_behind), say_size(its->m_glow_sizes[0]), say_size(its->m_glow_sizes[1]), said += "\n";
         }
     }
     for (const auto& group : g_shots.m_pictures.m_lists)
@@ -445,7 +455,7 @@ int main() {
                     for (uint32_t j = 0; j < Shot::kMostPictures; ++j)
                         if (shot.m_kept >> j & 1) said += "picture", say_picture(shot.m_pictures[j]), said += "\n";
                 }
-                for (uint32_t i = 0; i < 4; ++i) say_filled(held(i));
+                for (uint32_t i = 0; i < kHeld; ++i) say_filled(held(i));
                 break;
             }
             case 'E': g_shots.end_all(); continue;

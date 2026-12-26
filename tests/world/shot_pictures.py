@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""What is seen of the power beam's shots, ours (src/game/combat/shot_pictures.h, src/game/graphics/billboards.h) against the original's: the numbers it is set up
-with (0x117F34), the lists that the step of all shots fills (0x273E94, 0x595DD0, 0x59613C) and hands over (0x13E1FC), what a shot keeps of them, and the corners
+"""What is seen of the five beams' shots, ours (src/game/combat/shot_pictures.h, src/game/graphics/billboards.h) against the original's: the numbers it is set up
+with (0x117F34), how those of three beams grow and fade (0x5AB7C8, 0x5AB830, 0x5AB920, 0x5ABA34, 0x5ABAB0), the lists that the step of all shots fills (0x273E94, 0x595DD0, 0x59613C) and hands over (0x13E1FC), what a shot keeps of them, and the corners
 made of them (0x587194, 0x5872D8, the turns 0x1E94F4). All bit by bit.
 
 "shots": Samus's shots, charged ones and the three at once too, among drawn shapes, as in shots.py, which has the rest of it. "corners": drawn pictures, mirrored,
@@ -17,7 +17,7 @@ import shots
 from shots import MOST, SHOT, bits, byte, floats, guest, space, uc, word, words
 
 BEAMS, LOOKS, ROOM = 5, 3, 125
-POWERS = [(0, look) for look in (0, 1)]
+PICTURED = [(beam, look) for beam in range(BEAMS) for look in range(LOOKS) if beam > 1 or look < 2]   # the others have no pictures
 ready, corners_drawn = [], 0
 
 
@@ -91,7 +91,7 @@ class Original(shots.Original):
             yield "corner" + bits(*words(its + 0x30 * i, 12))
 
     def all_held(self):
-        return [word(self.shots + list_at + 4 * (3 * beam + look)) for beam, look in POWERS for list_at in (0xA8, 0xE4)]
+        return [word(self.shots + list_at + 4 * (3 * beam + look)) for beam, look in PICTURED for list_at in (0xA8, 0xE4)]
 
     def do(self, what, which, a, b, more):
         if what == "P":
@@ -104,11 +104,13 @@ class Original(shots.Original):
             guest.call(SET_UP, self.shots)
             self.on = True
             lines = [line for held in self.all_held() for line in self.item_lines(held)]
-            for beam, look in POWERS:
+            for beam, look in PICTURED:
                 at = self.shots + 0x13D88 + 0xCC * beam + 0x44 * look
                 parts, count = words(at, 2)
                 lines.append("look" + bits(count, *words(at + 0x14, 4), *words(at + 0x34, 2)))
                 lines += ["part" + bits(*words(parts + 0x34 * i, 7), *words(parts + 0x34 * i + 0x20, 5)) for i in range(count)]
+                if word(at + 0x3C):
+                    lines.append("grows" + bits(*words(word(at + 0x40), 24)))
             return lines + ["begins" + bits(*uc.mem_read(self.shots + 0x120 + 0x1194 * i + 0x24 * j + 0x1C, 2)) for i in range(9) for j in range(ROOM)]
         if what == "G":
             held = self.all_held()[which]
@@ -145,11 +147,19 @@ def fly(rng):
             if rng.random() < (0.5, 0.9, 0.05)[turn]:
                 how = rng.choice((0, 0, 0, shots.CHARGED, shots.THREE))
                 along = shots.direction(rng)
-                both.do("F", 0, 0, how, floats(rng.uniform(-90, 90), rng.uniform(-90, 90), rng.choice((0, 5)), *along, 0, 0, 0))
+                both.do("F", 0, rng.randrange(BEAMS), how, floats(rng.uniform(-90, 90), rng.uniform(-90, 90), rng.choice((0, 5)), *along, 0, 0, 0))
             both.do("T", more=floats(rng.choice(shots.STEPS)))
         both.do("E")
         both.do("T", more=floats(1 / 30))                      # none is left to be seen, and then none is told of again
         both.do("T", more=floats(1 / 30))
+    # A time that is no number: they never stop growing.
+    both = shots.walls(rng, (9000, 0, 1, 1))
+    both.do("P")
+    shots.shooter(both, (0, 0, 0), tag=0)
+    for beam in range(BEAMS):
+        both.do("F", 0, beam, 0, floats(0, 50 * beam, 0, *shots.direction(rng), 0, 0, 0))
+    for step in (1 / 30, float("nan"), 1 / 30):
+        both.do("T", more=floats(step))
     # As many as there are.
     both = shots.walls(rng, (9000, 0, 1, 1))
     both.do("P")
@@ -168,7 +178,7 @@ def corners(rng):
         flat = 1e30 if i % 40 == 39 else 1
         pictures = b"".join(floats(*(rng.uniform(-9000, 9000) * flat for _ in range(3)), *(rng.choice((0, 1, rng.uniform(-0.5, 1.5), float("nan"))) for _ in range(4)))
                             + struct.pack("<2B2bB3x", rng.randrange(256), rng.randrange(256), *((0, 0) if i % 10 == 9 else (size(), size())), rng.randrange(256)) for _ in range(count))
-        both.do("G", rng.randrange(4), count, rng.random() < 0.6, floats(rng.choice((0.5, 1)), rng.choice((0.125, 1, 0.3)), rng.choice((1, 1.2, 2)),
+        both.do("G", rng.randrange(2 * len(PICTURED)), count, rng.random() < 0.6, floats(rng.choice((0.5, 1)), rng.choice((0.125, 1, 0.3)), rng.choice((1, 1.2, 2)),
                                                                        *(rng.choice((1, rng.uniform(-0.5, 1.5))) for _ in range(4))) + pictures)
 
 

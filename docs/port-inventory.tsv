@@ -754,7 +754,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00117E34	152	24			unknown	none	no evidence	src/game/engine/game_modes.cpp	mode_new_LoadingMode_00117E34	
 00117ECC	92	24			unknown	none	no evidence	src/game/engine/game_modes.cpp	mode_new_MapMenuMode_00117ECC	
 00117F28	12	4	returns constant	529	bosses	high	file 529: reads its variable 0078975C			
-00117F34	13464	580		27	samus	high	file 27: reads its variable 00770AA0			
+00117F34	13464	580		27	samus	high	file 27: reads its variable 00770AA0	src/game/combat/shot_pictures.cpp ShotPictures::start	shot_pictures beams_in_play shot_picture_corners	
 0011B3CC	12104	1152			samus	high	read: loads the beam and missile effects	src/game/combat/shot_hits.cpp ShotHits::start	shot_hits	
 0011E314	64	8			engine	weak	related code 0.75, strength 1.5: callers			
 0011E354	116	4			engine	weak	related code 0.60, strength 1.5: callers			
@@ -1945,7 +1945,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001465BC	6640	128			world	high	read: loads the sub-areas	src/game/world/sub_areas.cpp	sub_areas sub_areas_real	
 00147FAC	2536	56			world	high	read: turns one part of a sub-area on or off	src/game/world/sub_area_parts.cpp turn	sub_area_parts	
 00148994	496	8			engine	weak	related code 0.65, strength 1.8: callers	src/game/tunables/balance_file.cpp find_tunable	balance_file shipped_values	
-00148B84	224				samus	weak	related code 0.75, strength 1.5: callers			
+00148B84	224				samus	weak	related code 0.75, strength 1.5: callers	src/game/combat/shot_pictures.cpp ShotPictures::start	shot_pictures beams_in_play	
 00148C64	36				graphics-engine	weak	related code 0.60, strength 0.9: callers	src/game/camera/camera_component.cpp CCameraComponent::ease_all	camera_files camera_files_real	
 00148C88	200				unknown	none	no evidence			
 00148D50	252	4			lua	weak	related code 0.75, strength 1.7: callers			
@@ -2353,7 +2353,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001646B0	204	4			world	weak	related code 0.67, strength 1.5: callers			
 0016477C	84				world	weak	related code 0.69, strength 1.5: callers			
 001647D0	660				unknown	none	no evidence			
-00164A64	252	48			game-sound	weak	related code 0.61, strength 1.0: neighbors			
+00164A64	252	48			game-sound	weak	related code 0.61, strength 1.0: neighbors	src/game/combat/shot_pictures.h ShotGrowth	shot_pictures beams_in_play	
 00164B60	3200	20			game-sound	high	read: reads a level's environment music			
 001657E0	1868	20			game-sound	high	read: reads a level's environment sounds			
 00165F2C	72	4			unknown	none	no evidence			
@@ -2371,10 +2371,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00168714	16				world	likely	related code 0.90, strength 2.4: neighbors, callers			00168724
 00168724	360	16			unknown	none	no evidence			
 0016888C	160	20		845	world	high	file 845: reads its variable 00798C84			
-0016892C	236	40			unknown	none	no evidence			
+0016892C	236	40			unknown	none	no evidence	src/game/combat/shot_pictures.h ShotGrowth	shot_pictures beams_in_play	
 00168A18	364	12			enemies	weak	related code 0.83, strength 3.4: callers, neighbors, callees			
 00168B84	444	44		354	enemies	high	file 354: reads its variable 00725088			
-00168D40	244	44			unknown	none	no evidence			
+00168D40	244	44			unknown	none	no evidence	src/game/combat/shot_pictures.h ShotGrowth	shot_pictures beams_in_play	
 00168E34	992	8			sdk	weak	related code 0.83, strength 2.5: callers, neighbors			
 00169214	232	28		959	sdk	high	file 959: reads its variable 0079CD88			
 001692FC	228	8			sdk	high	same code as A Link Between Worlds 0010F708			
@@ -10881,7 +10881,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003717A8	448	24		590	enemies	high	file 590: between 00371684 and 00371968			
 00371968	152			590	enemies	high	class 0078BA58: vtable			
 00371A00	64	4		590	enemies	high	class 0078BA58: vtable			
-00371A40	164	8			enemies	weak	related code 0.82, strength 2.0: neighbors			
+00371A40	164	8			enemies	weak	related code 0.82, strength 2.0: neighbors	src/game/combat/shot_pictures.cpp ShotGrowth::size	shot_pictures beams_in_play	
 00371AE4	40			640	enemies	high	class 0078D830: vtable	src/game/behavior/behavior_tree.cpp CBehaviorTree::belong_to	ai	
 00371B0C	76	4	create	640	enemies	high	class 0078D830: create			
 00371B58	16	4		640	enemies	high	class 0078D830: vtable	src/game/world/ai_states.h CAIBehaviorTreeState::own_name	ai	
@@ -12416,7 +12416,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003CB708	124	4		751	world	high	class 007923CC: vtable			
 003CB784	44	4		751	world	high	file 751: between 003CB708 and 003CB7B0			
 003CB7B0	76	8		751	world	high	class 007923CC: vtable			
-003CB7FC	164	8			unknown	none	no evidence			
+003CB7FC	164	8			unknown	none	no evidence	src/game/combat/shot_pictures.cpp ShotGrowth::size	shot_pictures beams_in_play	
 003CB8A0	4			131	samus	high	class 0077B060: vtable			
 003CB8A4	180	28		131	samus	high	class 0077B060: vtable			
 003CB958	600	40		131	samus	high	class 0077B060: vtable			
@@ -12780,7 +12780,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003E4E54	44	4		603	enemies	high	class 0078C174: constructor			
 003E4E80	40	4		603	enemies	high	class 0078C174: vtable			
 003E4EA8	36	4		603	enemies	high	class 0078C174: vtable			
-003E4ECC	164	8			unknown	none	no evidence			
+003E4ECC	164	8			unknown	none	no evidence	src/game/combat/shot_pictures.cpp ShotGrowth::size	shot_pictures beams_in_play	
 003E4F70	4			768	bosses	high	class 00792DF4: vtable			
 003E4F74	4			768	bosses	high	file 768: between 003E4F70 and 003E4F78			
 003E4F78	76	4	create	768	bosses	high	class 00792DF4: create			
@@ -18104,8 +18104,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005959C0	4		fields	687	samus	high	class 0078F828: fields	src/game/combat/guns.h	registrations	
 005959C4	1020	40		687	samus	high	class 0078F828: vtable	src/game/combat/guns.cpp CBombGun::fire	bombs ball_in_play	
 00595DC0	16			687	samus	high	class 0078F828: vtable			
-00595DD0	876	24			unknown	none	no evidence	src/game/combat/shot_pictures.cpp ShotPictures::fill	shot_pictures	
-0059613C	360	24			unknown	none	no evidence	src/game/combat/shot_pictures.cpp ShotPictures::fill_glow	shot_pictures	
+00595DD0	876	24			unknown	none	no evidence	src/game/combat/shot_pictures.cpp ShotPictures::fill	shot_pictures beams_in_play	
+0059613C	360	24			unknown	none	no evidence	src/game/combat/shot_pictures.cpp ShotPictures::fill_glow	shot_pictures beams_in_play	
 005962A4	4		fields	862	engine	high	class 00799490: fields			
 005962A8	52	4		862	engine	high	class 00799490: sets its vtable			
 005962DC	44	4		862	engine	high	class 00799490: vtable			
@@ -18704,11 +18704,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AB51C	12	4	returns constant	614	bosses	high	class 0078C778: vtable			
 005AB528	660	16		620	bosses	high	class 0078CAC0: vtable			
 005AB7BC	12	4	returns constant	620	bosses	high	class 0078CAC0: vtable			
-005AB7C8	104	8			unknown	none	no evidence			
-005AB830	240	8			unknown	none	no evidence			
-005AB920	276	12			unknown	none	no evidence			
-005ABA34	124				unknown	none	no evidence			
-005ABAB0	44	4			unknown	none	no evidence			
+005AB7C8	104	8			unknown	none	no evidence	src/game/combat/shot_pictures.cpp ShotGrowth::size	shot_pictures beams_in_play	
+005AB830	240	8			unknown	none	no evidence	src/game/combat/shot_pictures.cpp ShotGrowth::alpha	shot_pictures beams_in_play	
+005AB920	276	12			unknown	none	no evidence	src/game/combat/shot_pictures.cpp ShotGrowth::glow_size	shot_pictures beams_in_play	
+005ABA34	124				unknown	none	no evidence	src/game/combat/shot_pictures.cpp ShotPictures::fill	shot_pictures beams_in_play	
+005ABAB0	44	4			unknown	none	no evidence	src/game/combat/shot_pictures.cpp ShotPictures::fill	shot_pictures beams_in_play	
 005ABADC	12	4	returns constant	112	graphics-engine	high	class 00779E28: vtable			
 005ABAE8	12	4	returns constant	113	graphics-engine	high	class 00779EA8: vtable			
 005ABAF4	12	4	returns constant	906	enemies	high	class 0079A9BC: vtable			

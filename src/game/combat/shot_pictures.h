@@ -25,6 +25,26 @@ struct ShotPart {
     uint32_t m_up;                              // +0x30
 };
 
+// How the pictures of a shot grow and fade from when it is fired. The original has three such classes with the same functions, one for each look.
+struct ShotGrowth {                             // @ 0x00164A64, 0x00168D40, 0x0016892C
+    static constexpr uint32_t k3dsSize = 0x60;
+    static constexpr uint32_t kParts = 3;
+    struct Size { float across, up; };
+
+    Size m_sizes[2][kParts];                    // +0x00, of each part at first and at last, as factors
+    float m_alphas[2][kParts];                  // +0x30, the same
+    float m_seconds;                            // +0x48
+    float m_behind;                             // +0x4C, how far their middle lies behind the shot, in halves of half their width; for the glow in whole ones
+    Size m_glow_sizes[2];                       // +0x50
+
+    Size size(float seconds, uint32_t part) const;     // @ 0x00371A40, 0x003E4ECC, 0x003CB7FC, by 0x005AB7C8
+    float alpha(float seconds, uint32_t part) const;   // in 0x005AB830
+    Size glow_size(float seconds) const;               // in 0x005AB920
+
+ private:
+    float share(float seconds) const;
+};
+
 // How the shots of a beam look.
 struct ShotLook {                               // @ 0x0012BCD8
     static constexpr uint32_t k3dsSize = 0x44;
@@ -35,7 +55,7 @@ struct ShotLook {                               // @ 0x0012BCD8
     // +0x24 not kept, 16 bytes: nothing ported uses it
     uint32_t m_glow_across = 0;                 // +0x34
     uint32_t m_glow_up = 0;                     // +0x38
-    // +0x3C not kept, 8 bytes: how it grows, which the power beam's doesn't
+    const ShotGrowth* m_growth = nullptr;       // +0x40, with which class at +0x3C; null: it stays as it is
 };
 
 class ShotPictures {
@@ -45,14 +65,14 @@ class ShotPictures {
     ShotPictures();
     ~ShotPictures();
     ShotPictures& operator=(ShotPictures&&);
-    void start();                               // @ 0x00117F34, the power beam's
+    void start();                               // @ 0x00117F34
     void end();                                 // ours alone: before the scene and the resources go
     void add(Shot& shot);                       // for one that flies, in 0x00273E94
     void show();                                // all that were added, and none is there for the next step. In 0x00273E94
 
     uint32_t m_counts[kBeams][kLooks] = {};               // +0x30
     uint32_t m_glow_counts[kBeams][kLooks] = {};          // +0x6C
-    std::unique_ptr<HeldBillboards> m_shown[kBeams][kLooks];         // +0xA8, null: that beam's aren't seen
+    std::unique_ptr<HeldBillboards> m_shown[kBeams][kLooks];         // +0xA8, null: that look has no pictures, as the power and ice beams' for one of three
     std::unique_ptr<HeldBillboards> m_shown_glows[kBeams][kLooks];   // +0xE4
     // Those of one kind. All beams but the ice beam share the first group, and the third isn't used.
     Billboard m_lists[kGroups][kLooks][kRoom];            // +0x120

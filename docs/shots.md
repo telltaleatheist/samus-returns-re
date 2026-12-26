@@ -1,6 +1,6 @@
 # Shots
 
-What Samus's beams fire, and the guns that do. `src/game/combat/shots.h`, `guns.h`, `src/game/world/gun_component.h`. All five beams fire; only the power beam's shots are seen in flight.
+What Samus's beams fire, and the guns that do. `src/game/combat/shots.h`, `guns.h`, `src/game/world/gun_component.h`. All five beams fire, and their shots are seen.
 
 ## A shot is no entity
 
@@ -40,7 +40,7 @@ A shot has no model. It is a few **small flat pictures out of one texture**, tur
 - **How a beam looks** (0x44 bytes from +0x13D88 on, by beam and by +0x05 of the shot: 0 plain, 1 charged, 2 one of three) is written out in the set-up (0x117F34). The power beam's plain shot: one picture of 144 by 36 at its place, one of 240 by 60 with its middle
   30 behind that, and an orange glow of 240 by 96. The numbers there are halves, and each group has a factor (the item's +0x254, here 1.2). The charged one, with a texture of its own, has 200 by 80, 200 by 48 with its middle 100 behind, and 240 by 120, by the factor 2.
 - **After each shot's step** (0x273E94) its pictures go into the list for its kind, 0x24 bytes each, up to 125 (0x595DD0), and its glow into another (0x59613C). When all shots have had theirs, each list is handed to what draws it (0x13E1FC), and none is left for the next step.
-- **Only the first time** is a picture worked out: place, size, color, turn. The shot keeps it (+0x104, +0x108, five at most) and from then on only its place moves with the shot.
+- **Only the first time** is a picture worked out, unless it grows (below): place, size, color, turn. The shot keeps it (+0x104, +0x108, five at most) and from then on only its place moves with the shot.
 - **It flickers:** in each step the next part of the texture is shown, along a row and then the next one. Which one a shot begins with is left over from whoever had this place in the list before, and the first time it is by chance, from numbers drawn at the set-up. Those numbers
   don't disturb the others: the game seeds them anew after that (0x1096C0).
 - **The turn** is a byte, 256 for once round (0x777CA8, 0x1E94F4), but it is worked out with 255. So the pictures of a shot that flies to the left are turned by 178.6 degrees instead of 180.
@@ -52,7 +52,17 @@ A shot has no model. It is a few **small flat pictures out of one texture**, tur
 - **They outlive the level.** The pass keeps them through its layers, and only the step of all shots gives them new lists. Leaving the level for the title ends no shot: the last pictures stay where they were, in the world behind the title, where the title's camera doesn't see them.
   Of the nine functions that take the shots (`*0x76F31C`), none belongs to the end of a level.
 
-Other beams' pictures also grow or fade with the time (0x5AB7C8, 0x5AB830, 0x5AB920, 0x5ABAB0), which the power beam's don't: that isn't ported, nor their looks (all but 2 KB of 0x117F34), nor the other way in which 0x5872D8 fills.
+**The other beams' looks.** The ice beam's shot is one picture and a blue glow, and stays as it is. The wave, spazer and plasma beams' are three pictures at one place: the core, a wave and a tail, with a glow. The spazer beam has the wave beam's texture, the plasma beam its own.
+The power and ice beams have no look for one of three.
+
+**The shots of those three grow** (a record of 0x60 bytes by the look, 0x164A64, 0x168D40, 0x16892C), for 0.3 seconds, one of three for 0.2:
+
+- **Size** (0x5AB7C8): the core goes from half its width (one of three: from the whole) to three times it, the wave from half to four times, and both get lower. The tail stays. It is quick at first and slow at last: the share is (1 - (1 - t)²)², and for the core's height that squared again.
+- **Alpha** (0x5AB830): the core and the wave fade, by t³. **The glow** (0x5AB920) grows as the core does.
+- **Their middle lies behind the shot** (0x5ABAB0), by twice half their width, and the glow's by four times its own: so they stretch backward from it.
+- While a shot grows its pictures are worked out anew in each step (0x5ABA34), and after that they are kept as the power beam's are.
+
+**Left out:** the other way in which 0x5872D8 fills, which no shot asks for.
 
 ## Where a shot hits
 
@@ -101,8 +111,6 @@ speed she doesn't have while the Grapple Beam holds her (0x5A991C), and what scr
 | `show_hit_on` | what the gun makes of who was hit. Who is hurt, and how, is ported: [life.md](life.md) | the gun's +0x78, +0x7C, +0x80 |
 | `hit_blocks` | looks up the block at the place, breaks or shows it, and may fly on ([blocks.md](blocks.md)). In ours it is all there. | 0x5B4B04, 0x548528, 0x548410, 0x15D7AC |
 | `tell_gun_of_wall` | the gun makes the sound of the wall | the gun's +0x74 |
-
-The pictures of the shots are the power beam's only.
 
 ## Her guns
 
@@ -210,7 +218,7 @@ It is a bomb of its own class (`CPowerBombMovement`, `src/game/world/bomb_moveme
 
 ## How it is checked
 
-`shot_pictures`: the set-up's numbers, and Samus's shots, plain, charged and three at once, among drawn walls: after each step what every shot keeps, the lists and the corners made of them. `shot_picture_corners`: drawn pictures, mirrored, turned or not, without a size, more than there is With both, the material's settings and what is told to it. `shot_hits`: the looks of all beams, hits with drawn places and angles, more than there is room for, and those of shots at walls, creatures and things with every answer: after each step the hits, the lists and the effects fired. `effect_in_level` has a hit on a wall, one on a hornoad and a charged one in the first level.
+`shot_pictures`: the set-up's numbers, and Samus's shots of all five beams, plain, charged and three at once, among drawn walls: after each step what every shot keeps, the lists and the corners made of them. `shot_picture_corners`: drawn pictures, mirrored, turned or not, without a size, more than there is With both, the material's settings and what is told to it. `shot_hits`: the looks of all beams, hits with drawn places and angles, more than there is room for, and those of shots at walls, creatures and things with every answer: after each step the hits, the lists and the effects fired. `effect_in_level` has a hit on a wall, one on a hornoad and a charged one in the first level.
 `draw_billboards_0058D740`, `draw_billboards_twice_0058BDC0`: every setting and draw. `draw_world_0058F59C`: their place in the order among models. `kinds_of_surface`: the vertex program. `samus_in_play` counts the draws of each shot, and leaves the level while one flies.
 room for.
 
@@ -240,6 +248,7 @@ too, among the walls of the first level. Stood in for in both: the charge's effe
 
 `beam_guns`: 960 times one of the five beams' guns fires, made by the original's own functions, with drawn numbers, from before, at and in a wall, with her aim, speed and action drawn; each shot it makes is compared, and what it is told to do. In some there is place for two
 shots, one or none. The burst isn't compared, as ours leaves it out.
+`beams_in_play`: in the first level she is given each beam and fires it, plain and charged: how many shots fly, with which look, and whether they grow.
 
 `shots`: ours and the original's functions over shots among drawn shapes, in every direction, of all five beams, with a shooter that walks, falls, or is no one; and by themselves: from inside a wall and through its corner, the fifty all in use, Samus running
 with the shot and away from it, the distance's border to the last bit, the tail at the screen's edges, a level that ends while shots fly. All that a record keeps is compared after each step. `shots_in_levels`: through the walls of five of the cartridge's levels. `shots_into_blocks`: into blocks ([blocks.md](blocks.md)).

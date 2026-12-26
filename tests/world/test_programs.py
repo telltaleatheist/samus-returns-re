@@ -31,6 +31,7 @@ program("melee_camera_cut_by_death", target="melee_in_play_probe", arguments=["d
 program("melee_camera_cut_by_level", target="melee_in_play_probe", arguments=["leaves"], needs=["MSR_DUMP"])
 program("near_aim_in_play", target="near_aim_in_play_probe", needs=["MSR_DUMP"])
 program("door_shields_in_play", target="door_shields_in_play_probe", needs=["MSR_DUMP"])
+program("beams_in_play", target="beams_in_play_probe", needs=["MSR_DUMP"])
 program("ai", target="ai_probe", script="tests/world/ai.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/nav_ways.py"])
 program("patrol", target="ai_probe", script="tests/world/patrol.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/nav_ways.py", "tests/world/ai.py"])
