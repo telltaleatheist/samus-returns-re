@@ -3,7 +3,9 @@
 #include <cstdint>
 #include <vector>
 
+#include "game/graphics/shared_effects.h"
 #include "game/world/component.h"
+#include "game/world/entity.h"
 
 namespace msr { class NamedValues; }
 
@@ -27,6 +29,7 @@ class CFXComponent : public CComponent {
     void turned_on() override;                                       // @ 0x0026A49C
     void turned_off() override;                                      // @ 0x002651D8
     void set_visible(bool visible) override;                         // @ 0x00265544
+    void step(float delta) override;                                 // @ 0x002691B4
     int32_t call(FunctionCall& given) override;                      // @ 0x0026A5E8
     void happened(int16_t kind, NamedValues& with);                  // vtable +0x74. @ 0x00267B7C
 
@@ -60,7 +63,7 @@ class CFXComponent : public CComponent {
     bool m_bursts = true;                            // +0x98
     float m_selected_low_radius = 1000.0f;           // +0xA8
     float m_selected_high_radius = 400.0f;           // +0xAC
-    // +0xB0 not kept, 88 bytes: its action's list, and who takes its effects along
+    // +0xB0 not kept, 60 bytes: its action's list
 
  private:
     // How an effect stands to its entity. The others go along with it.
@@ -70,6 +73,22 @@ class CFXComponent : public CComponent {
         Link link = Link::kNone;
         const char* joint = nullptr;                 // null: none is named
     };
+    // Takes one along by itself: where the entity or the joint is, and the effect's own place beside it. 0x00365FB0, 0x00401D14, 0x0042D18C
+    struct Follower : EffectFollower {
+        Follower(CFXComponent& part, HeldEffect& effect, CEntity& whom, const Where& where);
+        ~Follower() override;                                        // @ 0x00366020, 0x00401DAC, 0x0042D250
+        void step(bool in_any_case) const;                           // only one that is seen, otherwise. @ 0x00365E5C, 0x00401C30, 0x0042D010
+        CFXComponent* m_part;                                        // +0x14; +0x2C of one by a joint
+        EntityHandle m_whom;                                         // +0x10; +0x28
+        Vector3 m_at;                                                // +0x18; +0x10
+        Vector3 m_angles;                                            // +0x24; +0x1C
+        Link m_link;                                                 // its class, and +0x34
+        StringId m_joint;                                            // +0x30, by a joint alone
+    };
+    std::vector<Follower*> m_followers;              // +0xEC, and their effects at +0xF0
+    // +0xF8 not kept, 16 bytes: the room for those
+
+    void switch_on(HeldEffect& effect, bool on, bool restarts);      // and it goes where it belongs at once. @ 0x001E0858
     static bool goes_by_itself(Link link) { return link == Link::kWithEntity || (link >= Link::kWithPlace && link <= Link::kWithJointTurn); }   // what 0x0024A9A8 makes
     Kept* kept(const StringId& name);                                // @ 0x001F1EE0
     void keep(HeldEffect& effect, const StringId& name, const PartCall* told, bool lasts);   // in place of one of that name; without a name it flies. @ 0x00266208

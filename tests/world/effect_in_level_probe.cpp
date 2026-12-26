@@ -131,19 +131,21 @@ HeldEffect* fire(const char* name, const Vector3& at) { return shared_effects().
 struct Place {
     size_t before = 0, its = 0;                // draws before it, and its own
     std::vector<gfx::DrawSettings> settings;
+    std::vector<Told> without;                       // what is drawn when it isn't
 };
 Place place_of(PassObject& object) {
     const auto same = [](const Told& a, const Told& b) { return a.draw.indices == b.draw.indices && a.draw.count == b.draw.count && a.settings.program == b.settings.program; };
     uint16_t& part = object.item()->m_part;
     const uint16_t had = std::exchange(part, uint16_t(0));
     draw_level();
-    const std::vector<Told> without = keeper.told;
+    std::vector<Told> without = keeper.told;
     part = had;
     draw_level();
     Place its;
     its.its = keeper.told.size() - without.size();
     while (its.before < without.size() && same(without[its.before], keeper.told[its.before])) ++its.before;
     for (size_t i = its.before; i < its.before + its.its; ++i) its.settings.push_back(keeper.told[i].settings);
+    its.without = std::move(without);
     return its;
 }
 
@@ -162,12 +164,10 @@ size_t alive(const ParticleSystem& effect) {
 // How many points of the picture are the effect's; and how many would be if nothing hid it.
 std::pair<size_t, size_t> points_of(PassObject& object, const std::string& name) {
     const Place its = place_of(object);
-    const std::vector<Told> all = keeper.told;
-    const auto from = all.begin() + ptrdiff_t(its.before), to = from + ptrdiff_t(its.its);
     const gfx::Image with = save_told(name);
     for (size_t i = its.before; i < its.before + its.its; ++i) keeper.told[i].settings.depth.test = false;
     const gfx::Image over_all = save_told(name + "_over_all");
-    keeper.told.assign(all.begin(), from), keeper.told.insert(keeper.told.end(), to, all.end());
+    keeper.told = its.without;                       // not by its draws, as another effect's may be just like them
     const gfx::Image without = save_told(name + "_without");
     return {different_points(with, without), different_points(over_all, without)};
 }
@@ -423,10 +423,18 @@ void in_play(uint32_t frame, CEntity& samus) {
         before = count;
     }
     static std::map<const CBombMovement*, bool> bombs;
+    static HeldEffect* aura = nullptr;
     std::map<const CBombMovement*, bool> now;
     for (const EntityPointer& each : game_entities().m_scenario->m_inside)
         if (const auto* const its = each.get() ? dynamic_cast<const CBombMovement*>(each.get()->way(Way::kMovement)) : nullptr; its && !each.get()->is_going) {
             now[its] = its->m_went_off;
+            if (!aura && !its->m_went_off && its->m_waited > 0.12f) {
+                aura = dynamic_cast<CFXComponent*>(each.get()->way(Way::kFX))->effect(StringId("BlueAura"));
+                const Vector3 at = each.get()->place.place(), its_place = aura ? aura->m_object.m_place.place() : Vector3{0, 0, 0};
+                check(aura && aura->m_object.m_on && aura->m_object.m_seen && place_of(aura->m_object).its > 0, "a bomb that lies there pulses");
+                check(its_place.x == at.x && its_place.y == at.y, "where it is");
+                if (pictures && aura) check(points_of(aura->m_object, "pulse").first > 50, "and in the picture");
+            }
             if (its->m_went_off && !bombs[its] && ++went_off == 1) where = each.get()->place.place(), seen = frame;
         }
     bombs = now;
@@ -438,6 +446,7 @@ void in_play(uint32_t frame, CEntity& samus) {
         check(held && pool != shared_effects().m_pools.end() && pool->second->m_effects.size() == 4 && pool->second->m_effects[0] == held, "a bomb that goes off fires the first of the four that were made ahead");
         if (held) check(held->m_object.m_place.place().x == where.x && held->m_object.m_place.place().y == where.y, "where it lay");
     }
+    if (seen && frame == seen + 7) check(aura && !aura->m_object.m_on, "it pulses no more after it went off");
     if (seen && held && frame == seen + 7) {
         check(held->m_object.m_seen && alive(*held->m_object.m_item->effect()) > 0 && place_of(held->m_object).its > 0, "it is seen, and drawn");
         if (pictures) check(points_of(held->m_object, "bomb").first > 100, "the picture has it");
@@ -572,7 +581,7 @@ int main() {
         run_game(kLast + 1, input, *files, nullptr, &looks);
     }
     std::filesystem::remove_all(folder);
-    const int wanted = pictures ? 79 : 64;
+    const int wanted = pictures ? 83 : 67;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != wanted || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
     return right == wanted && !wrong ? 0 : 1;

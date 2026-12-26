@@ -31,6 +31,17 @@ struct EffectPool {                                    // @ 0x0019BACC
     uint32_t m_taken = ~0u;                            // +0x20, a bit each; those past the last are set
 };
 
+// Who takes an effect along by itself, step by step, until the effect is given back.
+struct EffectFollower {
+    explicit EffectFollower(HeldEffect& effect) : m_effect(&effect) {}
+    virtual ~EffectFollower() = default;
+    EffectFollower(const EffectFollower&) = delete;
+    EffectFollower& operator=(const EffectFollower&) = delete;
+    // +0x00 not kept, 4 bytes: its class
+    HeldEffect* m_effect;                              // +0x04
+    // +0x08 not kept, 8 bytes: whose it is while it isn't moved, always 0, and nothing ported uses the other
+};
+
 class SharedEffects {                                  // @ 0x001A3BEC
  public:
     SharedEffects() = default;
@@ -49,8 +60,10 @@ class SharedEffects {                                  // @ 0x001A3BEC
     void give_back(HeldEffect* effect);                // one that was taken and doesn't fly. @ 0x00142AA4
     void step();                                       // those that are over are given back. 0x0011483C
     void end_all();                                    // @ 0x0014322C
+    void end_following(const HeldEffect& effect) { std::erase_if(m_followers, [&](const auto& each) { return each->m_effect == &effect; }); }   // @ 0x0024A07C
 
-    // Left out: the damage numbers (its +0x0C to +0x34 and from +0x168 on), and who waits for an effect to end (+0x04).
+    // Left out: the damage numbers (its +0x0C to +0x34 and from +0x168 on).
+    std::vector<std::unique_ptr<EffectFollower>> m_followers;  // +0x04, the last one made first
     std::map<uint32_t, std::unique_ptr<EffectPool>> m_pools;   // +0x5C, by the names' hashes
     std::vector<HeldEffect*> m_fired;                  // +0xB4, in order
     std::vector<uint32_t> m_unused;                    // +0x124, pools that nobody asks for any more and that got their last one back

@@ -68,7 +68,7 @@ struct Someone {
         model.m_held->m_object.m_item->m_drawn = object;
     }
     void stand(uint32_t how, float drift, const std::array<Matrix, 3>& places) {
-        entity.place.m_matrix = places[0], entity.place.m_known = 7;
+        entity.place = {}, entity.place.m_matrix = places[0], entity.place.m_known = 6;   // its angles are worked out
         entity.is_going = how & kGoing, entity.drift_factor = drift;
         entity.ways[size_t(Way::kModelUpdater)] = how & kModel ? &model : nullptr;
         ModelInPass& object = model.m_held->m_object;
@@ -145,7 +145,7 @@ void SharedEffects::let_fly(HeldEffect* effect) {
         if (each.held.get() == effect) each.begun = true;
     went_away(effect, "flies ");
 }
-void SharedEffects::give_back(HeldEffect* effect) { went_away(effect, "is given back "); }
+void SharedEffects::give_back(HeldEffect* effect) { went_away(effect, "is given back "), end_following(*effect); }
 HeldEffect* SharedEffects::fire(const StringId& name, const Vector3& place, const Vector3& angles, float speed, const Vector3& scale) {
     HeldEffect* const its = take(name);
     EffectInPass& object = its->m_object;
@@ -238,13 +238,15 @@ int main() {
                 say_kept(*part);
                 break;
             }
-            case 'W':                                        // a: is it in play, which `on` alone says here. Then it is turned on or off, put away, renewed, or nothing
+            case 'W':                                        // a: is it in play, which `on` alone says here. Then it is turned on or off, put away, renewed, stepped, or nothing. b: whether it is seen, or its effects are alive
                 who[0].entity.on = step.a != 0, who[0].entity.waits_for_group = false;
+                for (const CFXComponent::Kept& each : part->m_kept) each.m_effect->m_object.m_item->effect()->m_alive = step.b != 0;
                 if (step.which == 'I') part->turned_on();
                 if (step.which == 'O') part->turned_off();
                 if (step.which == 'A') part->put_away();
                 if (step.which == 'R') part->renew();
                 if (step.which == 'V') part->set_visible(step.b != 0);
+                if (step.which == 'S') part->step(0.25f);
                 say_kept(*part);
                 break;
             case 'O': part->turned_off(); continue;
@@ -256,6 +258,7 @@ int main() {
                 NamedValues values;
                 values.read(from, false);
                 for (Taken& each : effects) each.held->m_object.m_item->m_drawn = nullptr;
+                shared_effects().m_followers.clear();
                 effects.clear();
                 part->happened(static_cast<int16_t>(step.which), values);
                 say_effects();

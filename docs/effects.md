@@ -196,7 +196,7 @@ dissolves with. That call's third text names another effect, and an empty one no
 With `DropToFloor` it goes onto the floor (0x269F7C): from 5 above the entity, the model or the joint a line goes down for 500, on the layers 1 and 8, and the effect gets the height of the nearest contact. The line is under what the effect is linked to, not under the effect
 itself, so dust that is put 25 to her side lies as high as the ground below her, whatever is beside her. `Target` doesn't count here.
 
-The cartridge's 400 different actor files have 482 events of the kind 114, of which 455 are shown by what is ported, and 84 of 86. In the packs of the first level and of the players it's 59 of 62, and 18. Samus lands (`fallend`, `spinfallend`: `groundlanding.bcptl` at the joint `DC_Floor`, twice) and runs on or turns (`groundlandingrun.bcptl`) with dust.
+The cartridge's 400 different actor files have 482 events of the kind 114, of which 478 are shown by what is ported, and 84 of 86. In the packs of the first level and of the players it's 59 of 62, and 18. Samus lands (`fallend`, `spinfallend`: `groundlanding.bcptl` at the joint `DC_Floor`, twice) and runs on or turns (`groundlandingrun.bcptl`) with dust.
 
 With `LinkType` 5 the effect hangs on the entity's model and with 6 on one of its joints, and goes along with it ([below](#what-hangs-on-a-model)). So does one on the floor whose joint isn't there. Without a model, or with 6 when `Additional` isn't said, it stays where it is.
 
@@ -224,12 +224,25 @@ A missile (0x2F437C, 0x2F41CC, 0x2F43F0) switches `trail`, `ignition` and `burst
 
 The cartridge's actor files have 757 calls `FXCreateAndLink`, 1,051 events 128, 741 of 130, 51 of 115, 2 each of 116 and 132, and none of the other kinds.
 
-**Left out** of the part, each named in the log once when it comes up: effects that go along by themselves (`LinkType` 4 and 7 to 9, 0x24A9A8), 23 of the 482 events and 164 of the 757 calls. Effects that are models or materials (the kinds
-of 0x2657FC but 0), 4 of the events and 75 of the calls. The kinds of events that no actor file has: 54, 120, 121, 127, 129, 131, 192, 228 and 231. The calls `FXForcePool`, `FXCreateCustomMaterial`, `InitDamageFX` and `InitVulnerableFX`, and those that no file has. The dissolving itself (0x580EB4, 0x212C44) and its way back (kind 62, 0x2666E8): the model stays as it is while the burst goes off.
-What an action switches when it is broken off (in 0x2651D8). What a ragdoll shows (49, 74), and what the special abilities and a frozen or burning creature add in the part's step (0x2691B4) and as she changes (0x267434). Apart from the missile, whoever switches an effect by its name in code (0x26A488, 0x1C5C40, 0x17FF4C) doesn't do so yet.
+### Along by themselves
 
-`fx_component` compares both kinds with the original's code from the event down: 2,400 events on drawn entities among drawn shapes, and what hangs again as its model or joint goes elsewhere, twice, and after it has let go. Then 2,880 steps with effects that are kept: calls, events, scripts, and what becomes of the entity.
-`effect_in_level` has Samus land, a hornoad charge and die, and a missile fly with its ignition, in the first level.
+With `LinkType` 4, 7, 8 or 9 an effect doesn't hang on anything. The part itself puts it in its place, in each step after its entity's own (0x2691B4), as long as it is on, shown and alive, and at once when it is switched on (0x24A9A8, 0x1E0858). The effect keeps its own size then, whatever the model's is.
+
+| `LinkType` | Where it goes | How it is turned | Step |
+|---|---|---|---|
+| 4 | the entity's place and its own beside it | the entity's angles and its own, number by number | 0x365E5C |
+| 7 | the same | by its own angles, once | 0x401C30 |
+| 8 | the joint's place and its own beside it | the same; also when it's no longer alive | 0x42D010 |
+| 9 | the joint's place and its own beside that, turned with the joint | the same | 0x42D010 |
+
+Without that joint it goes by 0, 0, 0. It ends as the effect is given back, or with the part (0x24A07C). A bomb's pulse goes by 4, until 0.14 seconds after the bomb went off (0x2A4ECC).
+
+**Left out** of the part, each named in the log once when it comes up: effects that are models or materials (the kinds
+of 0x2657FC but 0), 4 of the events and 75 of the calls. The kinds of events that no actor file has: 54, 120, 121, 127, 129, 131, 192, 228 and 231. The calls `FXForcePool`, `FXCreateCustomMaterial`, `InitDamageFX` and `InitVulnerableFX`, and those that no file has. The dissolving itself (0x580EB4, 0x212C44) and its way back (kind 62, 0x2666E8): the model stays as it is while the burst goes off.
+What an action switches when it is broken off (in 0x2651D8). What a ragdoll shows (49, 74), and what the special abilities and a frozen or burning creature add in the part's step (0x2691B4) and as she changes (0x267434). Apart from the missile and the bomb, whoever switches an effect by its name in code (0x26A488, 0x1C5C40, 0x17FF4C) doesn't do so yet.
+
+`fx_component` compares both kinds with the original's code from the event down: 2,400 events on drawn entities among drawn shapes, and what hangs again as its model or joint goes elsewhere, twice, and after it has let go. Then 2,880 steps with effects that are kept or go along by themselves: calls, events, scripts, the part's own step, and what becomes of the entity.
+`effect_in_level` has Samus land, a hornoad charge and die, a missile fly with its ignition, and a bomb pulse, in the first level.
 
 ### What hangs on a model
 

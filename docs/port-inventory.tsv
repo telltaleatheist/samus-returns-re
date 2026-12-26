@@ -4145,7 +4145,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E05F4	404	8			engine	weak	related code 0.75, strength 1.5: callers	src/game/world/actor_actions.h ActionGroup	actor_files, actor_files_real	
 001E0788	104				unknown	none	no evidence			
 001E07F0	104	12			unknown	none	no evidence			
-001E0858	352				unknown	none	no evidence			
+001E0858	352				unknown	none	no evidence	src/game/world/fx_component.cpp CFXComponent::switch_on	fx_component	
 001E09B8	1148	56			unknown	none	no evidence	src/game/world/player_change.cpp become_samus	player_changes	
 001E0E34	644	28			game-sound	weak	related code 0.69, strength 1.0: shared data	src/game/world/player_change.cpp become_ball	player_changes	
 001E10B8	500	16			unknown	none	no evidence	src/game/world/entity_lists.cpp free_name	entity_lists level_real	
@@ -6020,14 +6020,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00249FCC	36	4			engine	weak	related code 0.69, strength 1.0: neighbors	src/game/combat/shot_hits.cpp	shot_hits	
 00249FF0	72	4			unknown	none	no evidence	src/game/combat/shot_hits.cpp ShotHits::begin	shot_hits	
 0024A038	68	4			unknown	none	no evidence	src/game/combat/shot_hits.cpp ShotHits::step	shot_hits	
-0024A07C	224				graphics-engine	weak	related code 0.88, strength 1.8: callers, neighbors			
+0024A07C	224				graphics-engine	weak	related code 0.88, strength 1.8: callers, neighbors	src/game/graphics/shared_effects.h SharedEffects::end_following	fx_component	
 0024A15C	116				unknown	none	no evidence	src/game/graphics/shared_effects.cpp SharedEffects::drop	shared_effects	
 0024A1D0	64	4			unknown	none	no evidence			
 0024A210	444	28			unknown	none	no evidence			
 0024A3CC	832	36		937	graphics-engine	high	file 937: reads its variable 00760C98			
 0024A70C	108	8			enemies	weak	related code 0.64, strength 1.8: callers, neighbors			
 0024A778	560	8			unknown	none	no evidence			
-0024A9A8	420				graphics-engine	weak	related code 0.79, strength 1.8: callers, neighbors			
+0024A9A8	420				graphics-engine	weak	related code 0.79, strength 1.8: callers, neighbors	src/game/world/fx_component.cpp CFXComponent::put	fx_component	
 0024AB4C	292				unknown	none	no evidence			
 0024AC70	64	4	create	159	enemies	high	class 0077C2FC: create			
 0024ACB0	4			545	enemies	high	class 0078A0F0: vtable			0024ACB4
@@ -6407,9 +6407,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002690A0	176	4		913	graphics-engine	high	class 0079AEA8: accessor	src/game/world/fx_component.cpp CFXComponent::set_all_active	fx_component	
 00269150	64	8		913	graphics-engine	high	class 0079AEA8: vtable			
 00269190	36			913	graphics-engine	high	file 913: between 00269150 and 002691B4			
-002691B4	3528	56		913	graphics-engine	high	class 0079AEA8: vtable			
+002691B4	3528	56		913	graphics-engine	high	class 0079AEA8: vtable	src/game/world/fx_component.cpp CFXComponent::step	fx_component	
 00269F7C	868	76		913	graphics-engine	high	file 913: between 002691B4 and 0026A470	src/game/world/fx_component.cpp CFXComponent::put_on_floor	fx_component	
-0026A2E0	272			913	graphics-engine	high	file 913: between 002691B4 and 0026A470			
+0026A2E0	272			913	graphics-engine	high	file 913: between 002691B4 and 0026A470	src/game/world/fx_component.cpp CFXComponent::Follower::~Follower	fx_component	
 0026A3F0	128			913	graphics-engine	high	file 913: between 002691B4 and 0026A470			
 0026A470	24			913	graphics-engine	high	class 0079AEA8: vtable			
 0026A488	20			913	graphics-engine	high	file 913: between 0026A470 and 0026A49C	src/game/world/fx_component.h CFXComponent::effect	effect_in_level	
@@ -10639,9 +10639,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00365CE8	12				world	weak	related code 0.80, strength 1.5: callers			
 00365CF4	336	36			unknown	none	no evidence			
 00365E44	24	4			lua	weak	related code 0.86, strength 1.5: callers			
-00365E5C	340				unknown	none	no evidence			
-00365FB0	112	8			unknown	none	no evidence			
-00366020	44	4			enemies	weak	related code 0.75, strength 1.0: neighbors			
+00365E5C	340				unknown	none	no evidence	src/game/world/fx_component.cpp CFXComponent::Follower::step	fx_component	
+00365FB0	112	8			unknown	none	no evidence	src/game/world/fx_component.cpp CFXComponent::Follower::Follower	fx_component	
+00366020	44	4			enemies	weak	related code 0.75, strength 1.0: neighbors	src/game/world/fx_component.cpp CFXComponent::Follower::~Follower	fx_component	
 0036604C	64	4	create	157	enemies	high	class 0077C1E4: create			
 0036608C	4		fields	157	enemies	high	class 0077C1E4: fields			
 00366090	4			157	enemies	high	class 0077C1E4: vtable			
@@ -13232,9 +13232,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00401C04	24	4		608	bosses	high	class 0078C430: sets its vtable			
 00401C1C	16			608	bosses	high	class 0078C430: vtable			
 00401C2C	4			608	bosses	high	class 0078C430: vtable			
-00401C30	228				bosses	weak	related code 0.75, strength 1.0: neighbors			
-00401D14	152	12			unknown	none	no evidence			
-00401DAC	44	4			enemies	weak	related code 0.60, strength 1.0: neighbors			
+00401C30	228				bosses	weak	related code 0.75, strength 1.0: neighbors	src/game/world/fx_component.cpp CFXComponent::Follower::step	fx_component	
+00401D14	152	12			unknown	none	no evidence	src/game/world/fx_component.cpp CFXComponent::Follower::Follower	fx_component	
+00401DAC	44	4			enemies	weak	related code 0.60, strength 1.0: neighbors	src/game/world/fx_component.cpp CFXComponent::Follower::~Follower	fx_component	
 00401DD8	112	8	create	426	enemies	high	class 00785A78: create			
 00401E48	232	16		426	enemies	high	file 426: between 00401DD8 and 00402064			
 00401F30	308	12		426	enemies	high	file 426: between 00401DD8 and 00402064			
@@ -14171,9 +14171,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0042CF78	96	44	fields	811	bosses	high	class 00794568: fields			
 0042CFD8	40	4		811	bosses	high	class 00794568: constructor			
 0042D000	16			811	bosses	high	class 00794568: vtable			
-0042D010	380	8			bosses	weak	related code 1.00, strength 1.3: neighbors			
-0042D18C	196	12			bosses	weak	related code 0.69, strength 1.0: neighbors			
-0042D250	52	4			bosses	weak	related code 0.80, strength 1.3: neighbors			
+0042D010	380	8			bosses	weak	related code 1.00, strength 1.3: neighbors	src/game/world/fx_component.cpp CFXComponent::Follower::step	fx_component	
+0042D18C	196	12			bosses	weak	related code 0.69, strength 1.0: neighbors	src/game/world/fx_component.cpp CFXComponent::Follower::Follower	fx_component	
+0042D250	52	4			bosses	weak	related code 0.80, strength 1.3: neighbors	src/game/world/fx_component.cpp CFXComponent::Follower::~Follower	fx_component	
 0042D284	64	4	create	796	bosses	high	class 00793D24: create			
 0042D2C4	4		fields	796	bosses	high	class 00793D24: fields			
 0042D2C8	108	20		796	bosses	high	file 796: between 0042D2C4 and 0042D364			

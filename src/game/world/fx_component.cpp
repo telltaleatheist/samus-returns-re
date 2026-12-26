@@ -21,7 +21,6 @@ namespace msr::game {
 
 using crt::canonical;
 
-constexpr const char* kGoesByItself = "action that sets off an effect that goes along by itself";
 constexpr float kTurns = 0x1.45f306p+5f;               // 256 / (2 pi)
 
 constinit CClass CFXComponent::s_class = a_class<CFXComponent, CComponent>("CFXComponent");
@@ -44,10 +43,11 @@ HeldModel* model_of(const CEntity& entity) {
     return its ? its->m_held : nullptr;
 }
 
-bool joint_of(const CEntity& entity, const char* joint, Matrix& out) {
+bool joint_of(const CEntity& entity, const StringId& joint, Matrix& out) {
     HeldModel* const model = model_of(entity);
-    return model && joint && model->m_object.m_item->joint_place(StringId(joint), out);
+    return model && model->m_object.m_item->joint_place(joint, out);
 }
+bool joint_of(const CEntity& entity, const char* joint, Matrix& out) { return joint && joint_of(entity, StringId(joint), out); }
 
 void put_at(Matrix& matrix, const Vector3& at) { matrix.rows[0][3] = at.x, matrix.rows[1][3] = at.y, matrix.rows[2][3] = at.z; }
 Vector3 place_in(const Matrix& matrix) { return {matrix.rows[0][3], matrix.rows[1][3], matrix.rows[2][3]}; }
@@ -79,7 +79,57 @@ void let_emit(HeldEffect& effect, bool on) {
 
 }  // namespace
 
-CFXComponent::~CFXComponent() { give_back(true); }
+CFXComponent::~CFXComponent() {
+    give_back(true);
+    while (!m_followers.empty()) shared_effects().end_following(*m_followers[0]->m_effect);
+}
+
+CFXComponent::Follower::Follower(CFXComponent& part, HeldEffect& effect, CEntity& whom, const Where& where)
+    : EffectFollower(effect), m_part(&part), m_whom(&whom), m_at(where.at), m_angles(where.angles), m_link(where.link), m_joint(where.joint ? where.joint : "") {
+    if (m_link != Link::kWithEntity) effect.set_angles(m_angles);
+}
+
+// The last one takes its place.
+CFXComponent::Follower::~Follower() {
+    std::vector<Follower*>& all = m_part->m_followers;
+    std::swap(*std::ranges::find(all, this), all.back());
+    all.pop_back();
+}
+
+// FIX (A): whom the original goes by after they are gone, and a model that it reads through null.
+// Left out: the place that is drawn between two steps (the entity's +0x168).
+void CFXComponent::Follower::step(bool in_any_case) const {
+    const EffectInPass& object = m_effect->m_object;
+    CEntity* const whom = m_whom.get();
+    const bool by_joint = m_link == Link::kWithJointPlace || m_link == Link::kWithJointTurn;
+    if (!whom || (!in_any_case && !(object.m_on && object.m_shown && (by_joint || object.is_alive())))) return;
+    Vector3 from{0, 0, 0}, own = m_at;
+    if (!by_joint) {
+        from = whom->place.place();
+    } else if (Matrix joint; joint_of(*whom, m_joint, joint)) {
+        from = place_in(joint);
+        put_at(joint, {0, 0, 0});
+        if (m_link == Link::kWithJointTurn) own = msr::placed(joint, own);
+    }
+    m_effect->set_place({canonical(from.x + own.x), canonical(from.y + own.y), canonical(from.z + own.z)});
+    if (m_link != Link::kWithEntity) return;
+    const Vector3 turned = whom->place.angles();
+    m_effect->set_angles({canonical(turned.x + m_angles.x), canonical(turned.y + m_angles.y), canonical(turned.z + m_angles.z)});
+}
+
+// Left out: the times of what a special ability shows, of being lit up and of the dissolving, and what an action switches (its +0xC8).
+void CFXComponent::step(float delta) {
+    CComponent::step(delta);
+    for (const Follower* const each : m_followers) each->step(false);
+}
+
+void CFXComponent::switch_on(HeldEffect& effect, bool on, bool restarts) {
+    effect.set_on(on);
+    if (restarts) effect.m_object.restart();
+    if (!on) return;
+    const auto takes_it = [&](const Follower* each) { return each->m_effect == &effect; };
+    if (const auto at = std::ranges::find_if(m_followers, takes_it); at != m_followers.end()) (*at)->step(true);
+}
 
 CFXComponent::Kept* CFXComponent::kept(const StringId& name) {
     const auto at = std::ranges::find(m_kept, name, &Kept::m_name);
@@ -120,7 +170,7 @@ void CFXComponent::enable(const StringId& name, bool on, bool restarts) {
     Kept* const its = kept(name);
     if (!its) return;
     const bool in_play = enabled();
-    its->m_effect->set_on(on && in_play);
+    switch_on(*its->m_effect, on && in_play, false);
     if (!in_play) its->m_was_on = on;
     if (restarts) its->m_effect->m_object.restart();
 }
@@ -154,6 +204,7 @@ void CFXComponent::put_away() {
 
 void CFXComponent::turned_on() {
     for (Kept& each : m_kept) each.m_effect->set_on(each.m_was_on && !each.m_starts_off);
+    for (const Follower* const each : m_followers) each->step(false);
 }
 
 // Left out: what its action switches when it is broken off.
@@ -247,7 +298,6 @@ void CFXComponent::create_and_link(FunctionCall& given) {
     const bool on = !from.has_more() || read_flag(from, true), active = !from.has_more() || read_flag(from, true);
     read_three(from, scale);
     if (uint8_t(kind) != 0) return isnt_ported("effect that is a model or a material");
-    if (goes_by_itself(where.link)) return isnt_ported(kGoesByItself);
     const bool lasts = given.from && given.from->lasts;
     HeldEffect* const held = make(path, !lasts);
     if (!held) return;
@@ -283,10 +333,7 @@ void CFXComponent::happened(int16_t kind, NamedValues& with) {
     switch (kind) {
         case 115: its->m_object.fade_to(number(kTo, 0.0f), number(kTime, 0.0f), number(kFrom, -1.0f), flag(kEnableBefore, false), flag(kDisableAfter, false)); return;
         case 116: forget(*its), shared_effects().give_back(its); return;
-        case 128:
-            its->set_on(flag(kEnable, true));
-            if (flag(kReset, false)) its->m_object.restart();
-            return;
+        case 128: return switch_on(*its, flag(kEnable, true), flag(kReset, false));
         case 130:
             let_emit(*its, flag(kActive, true));
             if (flag(kThenOff, false)) its->m_object.end_after_last();
@@ -330,13 +377,12 @@ void CFXComponent::show_once(NamedValues& with) {
     take(kAt, where.at), take(kTurned, where.angles), take(kScale, scale);
     where.link = Link(uint8_t(link)), where.joint = names_joint ? joint.c_str() : nullptr;
     if (uint8_t(kind) != 0) return isnt_ported("action that sets off something else than particles");
-    if (goes_by_itself(where.link) && !on_floor) return isnt_ported(kGoesByItself);
     HeldEffect* const held = make(StringId(path.c_str()), true);
     if (!held) return;
     on_floor ? put_on_floor(*held, where) : put(*held, where, whose.c_str());
     held->m_object.set_scale(scale);
     keep(*held, StringId(name.c_str()), nullptr, false);
-    held->set_on(true);
+    switch_on(*held, true, false);
     let_emit(*held, true);
 }
 
@@ -378,7 +424,10 @@ void CFXComponent::put(HeldEffect& effect, const Where& where, const char* whose
         where.link == Link::kWithModel ? effect.hang_on(*model, own) : effect.hang_on(*model, StringId(where.joint), own);
         return;
     } else if (goes_by_itself(where.link)) {
-        return isnt_ported(kGoesByItself);
+        auto made = std::make_unique<Follower>(*this, effect, *its, where);
+        m_followers.push_back(made.get());
+        shared_effects().m_followers.insert(shared_effects().m_followers.begin(), std::move(made));
+        return;
     } else if (where.link != Link::kJoint || !joint_of(*its, where.joint, from)) {
         return;
     }

@@ -127,6 +127,7 @@ void tint(HeldEffect* held, const float (&color)[4]) {
 }
 
 void SharedEffects::give_back(HeldEffect* effect) {
+    end_following(*effect);
     effect->m_attachment.let_go();
     for (const auto& [name, pool] : m_pools) {
         if (effect->m_file->name() != name) continue;

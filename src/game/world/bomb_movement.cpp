@@ -17,6 +17,7 @@
 #include "game/world/blocks.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity_lists.h"
+#include "game/world/fx_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/life_component.h"
 
@@ -52,7 +53,7 @@ void CBombMovement::renew() {
     m_radius = m_waited = m_stayed = m_turns = 0;
 }
 
-// Left out: it goes round with ground that turns itself (its last part), and an effect that ends 0.14 seconds after it went off (0x001C5C40).
+// Left out: it goes round with ground that turns itself (its last part).
 void CBombMovement::take_step(float delta) {
     CMovementComponent::take_step(delta);
     if (m_is_held) {
@@ -81,7 +82,11 @@ void CBombMovement::take_step(float delta) {
         go_off();
         if (!m_went_off) return;                     // a power bomb
     }
-    m_stayed = canonical(m_stayed + delta);
+    static const StringId kAura("BlueAura");
+    constexpr float kAuraStays = 0.14f;
+    const float stayed = m_stayed;
+    m_stayed = canonical(stayed + delta);
+    if (auto* const effects = dynamic_cast<CFXComponent*>(entity->way(Way::kFX)); effects && stayed < kAuraStays && m_stayed >= kAuraStays) effects->enable(kAura, false, false);
     if (m_radius < m_farthest) {
         const float next = canonical(canonical(canonical(m_farthest * delta) / m_grows_for) + m_radius);
         m_radius = crt::le_or_nan(next, m_farthest) ? next : m_farthest;
