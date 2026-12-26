@@ -43,6 +43,8 @@
 #include "game/graphics/held_model.h"
 #include "game/graphics/light_in_pass.h"
 #include "game/graphics/model_object.h"
+#include "game/lua/lua_api.h"
+#include "game/lua/script_garbage.h"
 #include "game/reflection/class.h"
 #include "game/script/script_host.h"
 #include "game/tunables/balance_file.h"
@@ -70,6 +72,7 @@
 #include "game/world/scenario.h"
 #include "game/world/spawn_point.h"
 #include "game/world/sub_areas.h"
+#include "game/world/trigger_component.h"
 #include "platform/fs/storages.h"
 #include "platform/gfx/settings_renderer.h"
 
@@ -702,8 +705,38 @@ void hunts(uint32_t frame, CEntity& samus) {
     if (hit_at && its->is_dead() && (frame == hit_at + 15 || frame == hit_at + 30)) save(frame);
 }
 
+// The triggers that she goes into and out of, with the level's function that each calls for it, each said once.
+std::vector<std::string> went_off;
+
+void see_triggers() {
+    static std::vector<std::pair<StringId, StringId>> before;       // each with its function for going out
+    std::vector<std::pair<StringId, StringId>> now;
+    const auto say = [](const char* how, const StringId& which, const char* function) {
+        const std::string line = std::string(how) + " " + which.c_str() + ": " + (*function ? function : "nothing") + (*function && !script::find_function(lua::g_state, function) ? ", which isn't there" : "");
+        lua_settop(lua::g_state, 0);
+        if (std::find(went_off.begin(), went_off.end(), line) != went_off.end()) return;
+        went_off.push_back(line);
+        std::printf("trigger, step %u: %s\n", step_now, line.c_str());
+    };
+    if (const CEntity* const she = game_entities().m_player.get())
+        for (const CEntity* const each : she->triggers_in) {
+            const char *in = "", *out = "";
+            for (const auto& condition : static_cast<const CTriggerComponent*>(each->way(Way::kTrigger))->m_conditions) {
+                const char* const function = condition->m_action.m_function.c_str();
+                if (*function && condition->m_when == CTriggerComponent::Happens::kComesIn) in = function;
+                if (*function && condition->m_when == CTriggerComponent::Happens::kGoesOut) out = function;
+            }
+            now.emplace_back(each->name, StringId(out));
+            if (std::find(before.begin(), before.end(), now.back()) == before.end()) say("into", each->name, in);
+        }
+    for (const auto& each : before)
+        if (std::find(now.begin(), now.end(), each) == now.end()) say("out of", each.first, each.second.c_str());
+    before = now;
+}
+
 void at_step(uint32_t frame) {
     step_now = frame;
+    see_triggers();
     GameObject& game = *g_game;
     if (frame == kAsk) {
         check(script::call("Init.InitGameBlackboard"), "the game's script fills the blackboard for a new game");
@@ -1010,9 +1043,17 @@ int main() {
         MadeUpInput looks{{}};
         run_game(kFrames, input, *files, nullptr, &looks);
     }
+    // The tutorials' functions come with the scripts of other actors, whose part for it isn't ported. docs/triggers.md
+    check(went_off == std::vector<std::string>{
+              "into TG_Tutorial_Missile: TutorialMissile.OnEnter, which isn't there", "out of TG_Tutorial_Missile: TutorialMissile.OnExit, which isn't there",
+              "into TG_Tutorial_Aiming: TutorialAiming.OnEnter, which isn't there", "out of TG_Tutorial_Aiming: TutorialAiming.OnExit, which isn't there",
+              "into TG_Tutorial_Shoot: TutorialMissileAiming.OnEnter, which isn't there", "out of TG_Tutorial_Shoot: TutorialMissileAiming.OnExit, which isn't there",
+              "into TG_MeleeTutoCutscene: CurrentScenario.OnEnter_EnableFade", "out of TG_MeleeTutoCutscene: CurrentScenario.OnExit_DisableFade",
+              "into TG_StartMeleeReminderTuto: CurrentScenario.OnStartMeleeReminderTutoTrigger", "out of TG_StartMeleeReminderTuto: nothing"},
+          "the triggers on her way go off, each with the level's function");
     check(!g_shots.m_pictures.m_shown[0][0] && !g_shots.m_pictures.m_shown_glows[0][1], "the shots' pictures go with the game");
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 156 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 156 && !wrong ? 0 : 1;
+    if (right != 157 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 157 && !wrong ? 0 : 1;
 }

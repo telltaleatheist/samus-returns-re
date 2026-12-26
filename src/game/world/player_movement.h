@@ -27,6 +27,7 @@ class CPlayerMovement : public CCharacterMovement {
     void ground_changed() override;                                  // @ 0x002DEB20
 
     virtual void let_run(bool on) = 0;                               // vtable +0x120
+    virtual Collider* harmed_collider() { return collider(); }       // vtable +0x15C, for a trigger that harms; null: it doesn't. @ 0x001EB9F8
     virtual void choose_hittable();                                  // vtable +0x154. @ 0x002DECC8
     virtual void landed() = 0;                                       // vtable +0x144
     virtual void input_ends() {}                                     // vtable +0x134, her input part hears nothing from now on

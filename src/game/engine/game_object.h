@@ -74,8 +74,8 @@ class GameObject {
     // +0x0D4 not kept, 28 bytes: the entities that aren't stepped, 0x12D8BC: in m_entities
     // +0x0F0 not kept, 16 bytes: handles of the first, second, a third and the present player, 0x1C310C: the last is in m_entities
     // +0x100 not kept, 46 bytes: the two button layouts (input/button_layout.h), and what is kept of the player between scenarios (?), 0x115B40
-    bool m_edges_hold = true;                  // +0x12E, Samus can hang on edges; triggers of a level switch it off (0x001F2A60)
-    // +0x12F not kept, 101 bytes: more of the same (?)
+    bool m_edges_hold = true;                  // +0x12E, Samus can hang on edges; triggers of a level that harm switch it off (0x001F2A60)
+    // +0x12F not kept, 101 bytes: whether she is in a trigger that harms, and more of the same (?)
     // +0x194 not kept, 192 bytes: the entities that are deleted, leave and come, 0x15AEA8: in m_entities
     String m_previous_mode{""};                // +0x254
     // +0x268 not kept, 24 bytes: the list of modes: s_modes

@@ -4339,7 +4339,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001EB854	292	32			unknown	none	no evidence	src/game/world/blocks.cpp place_of_model	blocks blocks_real	
 001EB978	92				unknown	none	no evidence			
 001EB9D4	36	4			unknown	none	no evidence	src/game/world/samus_hanging.cpp	samus_hangs samus_hangs_in_first_level	
-001EB9F8	4				unknown	none	no evidence			001EB9FC
+001EB9F8	4				unknown	none	no evidence	src/game/world/player_movement.h	triggers	001EB9FC
 001EB9FC	64				unknown	none	no evidence	src/game/world/character_movement.cpp	movements movements_real	
 001EBA3C	60				world	weak	related code 0.67, strength 1.4: callers	src/game/world/blocks.cpp between_0_and_1	blocks blocks_real	
 001EBA78	828				unknown	none	no evidence	src/game/world/block_walls.cpp BlockGroup::fill	blocks blocks_real	
@@ -4472,7 +4472,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001F2890	104	4			unknown	none	no evidence	src/game/world/actor_class.h FunctionCall	scenario_list scenario_list_real level_real	
 001F28F8	32				unknown	none	no evidence			
 001F2918	328	4			unknown	none	no evidence			
-001F2A60	200	4			unknown	none	no evidence			
+001F2A60	200	4			unknown	none	no evidence	src/game/world/trigger_component.cpp	triggers	
 001F2B28	924	20			samus	weak	related code 0.67, strength 2.5: callers, neighbors	src/game/collision/find_contact.cpp	contacts_found contacts_found_in_levels	
 001F2EC4	1080	40		725	samus	high	file 725: reads its variable 0074D578			
 001F32FC	116	8			unknown	none	no evidence			
@@ -6528,9 +6528,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00272AFC	216	12			unknown	none	no evidence			
 00272BD4	8				unknown	none	no evidence	src/game/engine/game_modes.cpp	mode_is_paused_LoadingMode_00272BD4	
 00272BDC	116	12			unknown	none	no evidence			
-00272C50	1464	168			world	weak	related code 0.88, strength 1.8: callers			
-00273208	20				world	weak	related code 0.82, strength 1.5: callers			
-0027321C	200	12			world	weak	related code 0.81, strength 2.1: callers			
+00272C50	1464	168			world	weak	related code 0.88, strength 1.8: callers	src/game/world/triggered_action.cpp	triggers	
+00273208	20				world	weak	related code 0.82, strength 1.5: callers	src/game/world/trigger_component.cpp	triggers	
+0027321C	200	12			world	weak	related code 0.81, strength 2.1: callers	src/game/world/triggered_action.h	triggers	
 002732E4	76				world	weak	related code 0.68, strength 2.1: callers			
 00273330	168	20	create	866	graphics-engine	high	class 00799590: create			
 002733D8	4		fields	866	graphics-engine	high	class 00799590: fields	src/game/world/scenario.h declare	registrations	
@@ -9710,7 +9710,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003212EC	172	4		888	collision	high	file 888: between 003212E8 and 00321398			
 00321398	16			888	collision	high	class 00799F7C: vtable			
 003213A8	4			666	collision	high	class 0078E9CC: vtable			003213AC
-003213AC	304	32		899	world	high	class 0079A580: vtable			
+003213AC	304	32		899	world	high	class 0079A580: vtable	src/game/world/trigger_component.cpp turned_off	triggers	
 003214DC	748	16		899	world	high	class 0079A580: vtable			
 003217C8	244	12		899	world	high	file 899: between 003214DC and 003218BC			
 003218BC	228	12		899	world	high	class 0079A580: accessor			
@@ -9721,28 +9721,28 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00321C78	468	120	fields	899	world	high	class 0079A580: fields	src/game/world/trigger_component.cpp declare	registrations	
 00321E4C	1380	56		899	world	high	class 0079A580: vtable	src/game/world/trigger_component.cpp set_scenario_params	triggers	
 003223B0	156	12		899	world	high	file 899: reads its variable 0075C870			
-0032244C	120	12		899	world	high	file 899: between 003223B0 and 003224C4			
+0032244C	120	12		899	world	high	file 899: between 003223B0 and 003224C4	src/game/world/trigger_component.cpp	triggers	
 003224C4	180			899	world	high	class 0079A580: vtable	src/game/world/trigger_component.cpp	triggers	
 00322578	1172	16		899	world	high	file 899: between 003224C4 and 00322AA8	src/game/world/trigger_component.cpp	triggers	
-00322A0C	156	4		899	world	high	file 899: between 003224C4 and 00322AA8			
+00322A0C	156	4		899	world	high	file 899: between 003224C4 and 00322AA8	src/game/world/trigger_component.cpp add	triggers	
 00322AA8	72			899	world	high	class 0079A580: vtable	src/game/world/trigger_component.cpp	triggers	
 00322AF0	196	8		899	world	high	file 899: between 00322AA8 and 00322BB4	src/game/world/trigger_component.cpp	triggers	
 00322BB4	8		create	899	world	high	class 0079A5E8: create			
 00322BBC	808	108	fields	899	world	high	class 0079A5E8: fields	src/game/tunables/world_tunables.cpp CTunableTriggerComponent::declare	registrations	
 00322EE4	16			899	world	high	class 0079A5E8: vtable			
 00322EF4	4			899	world	high	class 0079A5E8: vtable			
-00322EF8	1376	52		899	world	high	file 899: reads its variable 0075C870			
-00323458	164			899	world	high	file 899: between 00322EF8 and 003234FC			
-003234FC	376	28		899	world	high	file 899: reads its variable 0075C870			
-00323674	248	8		899	world	high	file 899: between 003234FC and 003238C0			
-0032376C	340	12		899	world	high	file 899: between 003234FC and 003238C0			
+00322EF8	1376	52		899	world	high	file 899: reads its variable 0075C870	src/game/world/trigger_component.cpp happens	triggers	
+00323458	164			899	world	high	file 899: between 00322EF8 and 003234FC	src/game/world/trigger_component.cpp drop_conditions	triggers	
+003234FC	376	28		899	world	high	file 899: reads its variable 0075C870	src/game/world/trigger_component.cpp condition	triggers	
+00323674	248	8		899	world	high	file 899: between 003234FC and 003238C0	src/game/world/trigger_component.cpp goes_out	triggers	
+0032376C	340	12		899	world	high	file 899: between 003234FC and 003238C0	src/game/world/trigger_component.cpp stays	triggers	
 003238C0	240	8		899	world	high	class 0079A580: vtable	src/game/world/trigger_component.cpp	triggers	
-003239B0	388	12			unknown	none	no evidence			
+003239B0	388	12			unknown	none	no evidence	src/game/world/trigger_component.cpp comes_in	triggers	
 00323B34	508	8			world	weak	related code 0.80, strength 2.0: callers, neighbors	src/game/world/trigger_component.cpp	triggers	
-00323D30	80				unknown	none	no evidence			
+00323D30	80				unknown	none	no evidence	src/game/world/trigger_component.cpp is_left_empty	triggers	
 00323D80	4			666	collision	high	class 0078E9CC: vtable			00323D84
-00323D84	300	32		899	world	high	class 0079A580: vtable			
-00323EB0	1836	84		899	world	high	class 0079A580: vtable			
+00323D84	300	32		899	world	high	class 0079A580: vtable	src/game/world/trigger_component.cpp turned_on	triggers	
+00323EB0	1836	84		899	world	high	class 0079A580: vtable	src/game/world/trigger_component.cpp call	triggers	
 003245DC	308	24		899	world	high	class 0079A580: constructor	src/game/world/trigger_component.h	triggers	
 00324710	16			899	world	high	class 0079A580: vtable	src/game/world/trigger_component.cpp	triggers	
 00324720	4			666	collision	high	class 0078E9CC: vtable			00324724
@@ -18006,7 +18006,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00592708	64		create	839	engine	high	class 00798904: create			
 00592748	92			839	engine	high	file 839: between 00592708 and 00592854			
 005927A4	24	4		839	engine	high	file 839: between 00592708 and 00592854	src/game/world/ai_component.cpp CAIComponent::step	ai	
-005927BC	152	4		839	engine	high	file 839: between 00592708 and 00592854			
+005927BC	152	4		839	engine	high	file 839: between 00592708 and 00592854	src/game/world/trigger_component.cpp is_on_side	triggers	
 00592854	244	20		839	engine	high	class 00798904: accessor			
 00592948	92	8		839	engine	high	class 00798904: accessor			
 005929A4	20			839	engine	high	file 839: between 00592948 and 00592AB0			
@@ -18641,7 +18641,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AA040	416	40			samus	weak	related code 0.76, strength 3.1: callers, shared data, neighbors	src/game/world/samus_movement.cpp CSamusMovement::air_friction	samus_falls samus_falls_in_levels samus_walks samus_walks_in_first_level	
 005AA1E0	592	16			samus	weak	related code 0.70, strength 2.9: callers, neighbors, callees	src/game/world/samus_hanging.cpp CSamusMovement::has_room_after	samus_hangs samus_hangs_in_first_level	
 005AA430	40				unknown	none	no evidence	src/game/world/samus_movement.h	samus_jumps samus_jumps_in_first_level samus_in_play	
-005AA458	96	4			samus	weak	related code 1.00, strength 0.7: neighbors			
+005AA458	96	4			samus	weak	related code 1.00, strength 0.7: neighbors	src/game/world/samus_hanging.cpp	triggers	
 005AA4B8	32				samus	weak	related code 0.69, strength 2.1: neighbors, callers			
 005AA4D8	32				samus	likely	related code 1.00, strength 2.5: callers, neighbors			
 005AA4F8	12	4	returns constant	739	samus	high	class 00791CE4: vtable			
@@ -18860,7 +18860,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AF220	180	12			unknown	none	no evidence			
 005AF2D4	12	4	returns constant	899	world	high	class 0079A5E8: vtable			
 005AF2E0	140	16		899	world	high	file 899: between 005AF2D4 and 005AF378			
-005AF36C	12			899	world	high	file 899: between 005AF2D4 and 005AF378			
+005AF36C	12			899	world	high	file 899: between 005AF2D4 and 005AF378	src/game/world/trigger_component.h	triggers	
 005AF378	12	4	returns constant	899	world	high	class 0079A580: vtable	src/game/world/trigger_component.h	triggers	
 005AF384	144				unknown	none	no evidence			
 005AF414	12	4	returns constant	585	enemies	high	class 0078B7A0: vtable			
@@ -19395,9 +19395,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C0618	12	4	returns constant	630	bosses	high	class 0078D1B8: vtable			
 005C0624	12	4	returns constant	630	bosses	high	class 0078D1D8: vtable			
 005C0630	12	4	returns constant	630	bosses	high	class 0078D038: vtable			
-005C063C	84	8		642	game-sound	high	file 642: reads its variable 0078D95C			
+005C063C	84	8		642	game-sound	high	file 642: reads its variable 0078D95C	src/game/world/trigger_component.cpp size	triggers	
 005C0690	552	20		642	game-sound	high	file 642: between 005C063C and 005C08B8	src/game/world/trigger_component.cpp touches	triggers	
-005C08B8	100	12		642	game-sound	high	file 642: reads its variable 0078D95C			
+005C08B8	100	12		642	game-sound	high	file 642: reads its variable 0078D95C	src/game/world/trigger_component.cpp middle	triggers	
 005C091C	12	4	returns constant	666	collision	high	class 0078E9CC: vtable			
 005C0928	12	4	returns constant	589	enemies	high	class 0078B9B8: vtable			
 005C0934	148	4		400	bosses	high	class 00784A80: vtable			

@@ -99,6 +99,12 @@ bool is_of(const CComponent& part, const StringId& component) {
     return type && is_a(part, type);
 }
 
+bool has_script(const CEntity& entity) {
+    static const StringId kScript("SCRIPT"), kScriptPart("CScriptComponent");
+    const CComponent* const its = entity.part(kScript);
+    return its && its->settings && its->settings->component == kScriptPart;
+}
+
 std::unique_ptr<CComponent> make_component(const StringId& component) {
     const CClass* const type = class_table().find(component);
     if (!type) return std::make_unique<UnportedComponent>(component);

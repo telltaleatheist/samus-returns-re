@@ -14,12 +14,18 @@
 #include "game/collision/collider.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/lua/lua_api.h"
+#include "game/lua/script_garbage.h"
+#include "game/script/arguments.h"
 #include "game/tunables/world_tunables.h"
+#include "game/world/actor_class.h"
 #include "game/world/actor_class_parts.h"
+#include "game/world/animation_component.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/player_movement.h"
+#include "game/world/samus_movement.h"
 #include "game/world/scenario.h"
 #include "game/world/trigger_component.h"
 
@@ -40,16 +46,48 @@ struct Words {
 struct Trigger : CColliderTriggerComponent {
     using CColliderTriggerComponent::touches;
     ~Trigger() override = default;
-    void comes_in(CEntity& who, const Vector3& at) override { say("in", who, &at); }
-    void goes_out(CEntity& who, const Vector3* at) override { say("out", who, at); }
-    void stays(CEntity& who) override { say("stays", who, nullptr); }
-    void is_left_empty(CEntity& by) override { say("empty", by, nullptr); }
+    void comes_in(CEntity& who, const Vector3& at) override { say("in", who, &at), CColliderTriggerComponent::comes_in(who, at); }
+    void goes_out(CEntity& who, const Vector3* at) override { say("out", who, at), CColliderTriggerComponent::goes_out(who, at); }
+    void stays(CEntity& who) override { say("stays", who, nullptr), CColliderTriggerComponent::stays(who); }
+    void is_left_empty(CEntity& by) override { say("empty", by, nullptr), CColliderTriggerComponent::is_left_empty(by); }
+    void act(const Condition& by, CEntity& on) override { std::printf("%s acts %s %s\n", entity->name.c_str(), by.m_name.c_str(), on.name.c_str()); }
 
  private:
     void say(const char* what, const CEntity& who, const Vector3* at) const {
         std::printf("%s %s %s", entity->name.c_str(), what, who.name.c_str());
         at ? std::printf(" %x %x %x\n", bits(at->x), bits(at->y), bits(at->z)) : std::printf("\n");
     }
+};
+
+// A function of a script: its name, then what it is given.
+int say_call(lua_State* L) {
+    std::printf("script %s", lua_tostring(L, lua_upvalueindex(1)));
+    for (int i = 1; i <= lua_gettop(L); ++i)
+        if (const char* const text = lua_tostring(L, i)) std::printf(" '%s'", text);
+        else if (const auto* const v = static_cast<const Vector3*>(lua_touserdata(L, i))) std::printf(" %x %x %x", bits(v->x), bits(v->y), bits(v->z));
+    std::puts("");
+    return 0;
+}
+
+void add_script(const char* table) {
+    lua_State* const L = lua::g_state;
+    lua_newtable(L);
+    for (const char* const each : {"On", "OnEnable", "OnDisable", "OnA", "OnB"}) {
+        lua_pushfstring(L, "%s.%s", table, each);
+        lua_pushcclosure(L, say_call, 1);
+        lua_setfield(L, -2, each);
+    }
+    lua_setglobal(L, table);
+}
+
+// The part that says an entity has a script.
+struct Script : CComponent {
+    explicit Script(CEntity& of) {
+        its.name = StringId("SCRIPT"), its.component = StringId("CScriptComponent");
+        settings = &its, entity = &of;
+        of.parts.append(this);
+    }
+    CCharClassComponent its;
 };
 
 struct Moves : CPlayerMovement {
@@ -72,20 +110,29 @@ std::unique_ptr<Shape> shape_of(Words& given) {
 }
 
 struct Player {
-    explicit Player(const char* name) {
+    Player(const char* name, CPlayerMovement& by) : moves(by) {
         entity.name = StringId(name);
-        entity.ways[size_t(Way::kPlayerMovement)] = &moves, moves.entity = &entity;
+        for (const Way way : {Way::kMovement, Way::kPlayerMovement}) entity.ways[size_t(way)] = &moves;
+        moves.entity = &entity, plays.entity = &entity;
+        kind.name = entity.name, entity.actor_class = &kind;
         colliders.entity = &entity;
         ColliderRow& row = colliders.m_rows.emplace_back();
         row.m_name = StringId("Feet"), row.m_placed_at = ~0u, row.m_collider = std::make_unique<Collider>();
     }
-    ~Player() { entity.ways.fill(nullptr); }
+    ~Player() {
+        entity.ways.fill(nullptr);
+        entity.parts.resize(0);
+        entity.actor_class = nullptr;
+    }
     void take(Collider& to, Words& given) {
         to.m_place.rows[0][3] = given.real(), to.m_place.rows[1][3] = given.real();
         to.m_shape = shape_of(given), to.m_bounds_are_old = true;
     }
     CEntity entity;
-    Moves moves;
+    CPlayerMovement& moves;
+    CAnimationComponent plays;                           // nothing
+    CCharClass kind;
+    Script script{entity};
     Collider body;
     CCollisionComponent colliders;
 };
@@ -98,9 +145,18 @@ struct Level {
             triggers[i] = new Trigger;
             triggers[i]->entity = &entity, entity.ways[size_t(Way::kTrigger)] = triggers[i];
             entity.parts.append(triggers[i]);
+            scripts[i] = new Script(entity);
         }
-        for (int i = 0; i < 2; ++i) players[i] = std::make_unique<Player>(i ? "Morph" : "Samus");
+        for (int i = 0; i < 2; ++i) players[i] = make(i);
         link();
+    }
+    static std::unique_ptr<Player> make(uint32_t i) {
+        static CSamusMovement samus;
+        static Moves ball;
+        CPlayerMovement& by = i ? static_cast<CPlayerMovement&>(ball) : samus;
+        by.m_usual = nullptr, by.origin = {0, 0, 0};
+        if (!i) samus.m_moves_as = MovesAs::kUsual;
+        return std::make_unique<Player>(i ? "Morph" : "Samus", by);
     }
     ~Level() {
         for (auto& each : triggers) each->m_inside.clear();
@@ -127,11 +183,25 @@ struct Level {
         } else if (what == "gone") {
             const uint32_t who = given.next();
             const bool played = game_entities().m_player.get() == &players[who]->entity;
-            players[who] = std::make_unique<Player>(who ? "Morph" : "Samus");
+            players[who] = nullptr;
+            players[who] = make(who);
             link();
             if (played) game_entities().m_player = {};
         } else if (what == "leaves" || what == "comes") {
             players[given.next()]->entity.enter(what == "comes" ? &scenario : nullptr);
+        } else if (what == "goes") {
+            Player& its = *players[given.next()];
+            const auto three = [&given] { const float x = given.real(), y = given.real(); return Vector3{x, y, given.real()}; };
+            its.moves.origin = three(), its.entity.place.put_at(three()), its.entity.mCC = three(), its.entity.mD8 = given.real();
+        } else if (what == "hangs") {
+            const uint32_t how = given.next();
+            static_cast<CSamusMovement&>(players[0]->moves).m_moves_as = how & 1 ? MovesAs::kHangs : MovesAs::kUsual;
+            players[0]->entity.ways[size_t(Way::kAnimation)] = how & 2 ? &players[0]->plays : nullptr;
+        } else if (what == "scripted") {
+            const uint32_t who = given.next(), has = given.next();
+            (who < 2 ? players[who]->script : *scripts[who - 2]).its.component = StringId(has ? "CScriptComponent" : "none");
+        } else if (what == "time") {
+            g_game->m_game_time = given.real();
         } else if (what == "sounds") {
             CTunableTriggerComponent& its = CTunableTriggerComponent::s_tunable;
             its.water_reverb = int32_t(given.next()), its.water_low_pass_filter = int32_t(given.next());
@@ -150,11 +220,15 @@ struct Level {
             else if (what == "params") {
                 const bool box = given.next();
                 MemoryStream stream;
-                for (std::string data = given.text(); data.size() > 1; data.erase(0, 2)) {
-                    const auto byte = uint8_t(std::stoul(data.substr(0, 2), nullptr, 16));
-                    stream.write(&byte, 1);
-                }
+                fill(stream, given.text());
                 box ? its.set_trigger_params(stream) : its.set_scenario_params(stream);
+            } else if (what == "call") {
+                FunctionCall one;
+                one.function = StringId(given.text().c_str()), one.m30 = given.next();
+                fill(one.arguments, given.text());
+                std::printf("answers %x\n", uint32_t(its.call(one)));
+            } else if (what == "going") {
+                entity.is_going = given.next();
             } else if (what == "turn") {
                 call(its, given.next() ? "EnableTrigger" : "DisableTrigger");
             } else if (what == "step") its.step(1.0f / 30);
@@ -165,6 +239,13 @@ struct Level {
                 std::printf("answers %d %x %x %x\n", does, bits(at.x), bits(at.y), bits(at.z));
             }
         }
+    }
+    static void fill(MemoryStream& stream, std::string data) {
+        for (; data.size() > 1; data.erase(0, 2)) {
+            const auto byte = uint8_t(std::stoul(data.substr(0, 2), nullptr, 16));
+            stream.write(&byte, 1);
+        }
+        stream.move_to(0);
     }
     static std::optional<Value> call(Trigger& its, const char* name) { return CTriggerComponent::s_class.function(StringId(name))->call(its, nullptr); }
     void show() {
@@ -181,8 +262,17 @@ struct Level {
                 if (const auto* const box = dynamic_cast<const BoxShape*>(its->m_shape.get()))
                     std::printf(" %x %x %x %x", bits(box->m_least.x), bits(box->m_least.y), bits(box->m_most.x), bits(box->m_most.y));
             }
-            std::puts("");
+            std::printf(" harms %d %x was %d%d calls %d\n", t.m_harms, t.m_harms_by, t.m_was_on, t.m_was_off, t.m_calls_entity_script);
+            for (const auto& c : t.m_conditions) {
+                const TriggeredAction& a = c->m_action;
+                std::printf(" condition '%s' %x '%s' %d%d%d%d%d%d %x %x %d does", c->m_name.c_str(), uint32_t(c->m_when), c->m_who.c_str(), c->m_top, c->m_bottom, c->m_left, c->m_right,
+                            c->m_on, c->m_each_time, bits(c->m_interval), bits(c->m_last), c->m_done);
+                for (const String* const text : {&a.m_whose, &a.m_function, &a.m_group, &a.m_level, &a.m_scenario, &a.m_start_point, &a.m_impact, &a.m_kind}) std::printf(" '%s'", text->c_str());
+                std::printf(" %d%d%d%d%d%d%d%d%d%d %x %x %x %x %x\n", a.m_calls_another, a.m_m34, a.m_group_on, a.m_kills, a.m_m91, a.m_no_impact, a.m_mA8, a.m_puts_back, a.m_mAA, a.m_grows,
+                            bits(a.m_damage), a.m_kinds, bits(a.m_first_damage), bits(a.m_grows_for), bits(a.m_since));
+            }
         }
+        std::printf("edges %d\n", g_game->m_edges_hold);
         for (const auto& each : players) {
             std::printf("%s in", each->entity.name.c_str());
             for (const CEntity* const trigger : each->entity.triggers_in) std::printf(" %s", trigger->name.c_str());
@@ -196,6 +286,7 @@ struct Level {
     Scenario scenario;
     std::unique_ptr<CEntity> places[3];
     Trigger* triggers[3];
+    Script* scripts[3];
     std::unique_ptr<Player> players[2];
 };
 
@@ -205,6 +296,8 @@ int main() {
     build_classes();
     crt::set_game_float_mode();
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
+    lua::g_state = luaL_newstate();
+    add_script("X"), add_script("scenario");
     std::unique_ptr<Level> level;
     for (std::string line; std::getline(std::cin, line);) {
         Words words{std::istringstream(line)};
@@ -212,6 +305,8 @@ int main() {
         if (what == "new") {
             level.reset();
             level = std::make_unique<Level>();
+            game_entities().m_scenario = &level->scenario;
+            g_game->m_edges_hold = true, g_game->m_game_time = 0;
         } else {
             level->obey(what, words);
         }

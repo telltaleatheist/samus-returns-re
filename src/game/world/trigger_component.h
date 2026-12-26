@@ -6,9 +6,11 @@
 
 #include "game/base/string.h"
 #include "game/base/string_id.h"
+#include "game/math/vector2.h"
 #include "game/math/vector3.h"
 #include "game/world/component.h"
 #include "game/world/entity.h"
+#include "game/world/triggered_action.h"
 
 namespace msr::game {
 
@@ -31,6 +33,7 @@ class CTriggerComponent : public CComponent {
     void entered(ScenarioEntities& to) override;                     // the scenario's triggers have it. @ 0x003224C4
     void left(ScenarioEntities& from) override;                      // @ 0x00322AA8
     void step(float delta) override;                                 // @ 0x003238C0
+    void turned_on() override;                                       // @ 0x00323D84
     void turned_off() override;                                      // @ 0x003213AC
 
     // Someone in it, and where they touch it.
@@ -39,6 +42,26 @@ class CTriggerComponent : public CComponent {
         EntityHandle who;                                            // +0x00
         Vector3 at{0, 0, 0};                                         // +0x04
     };
+    enum class Happens : uint8_t { kComesIn, kGoesOut, kLeftEmpty, kStays };
+    // What is done when one of these happens, under which circumstances.
+    struct Condition {
+        static constexpr uint32_t k3dsSize = 0x114;
+        String m_name;                                               // +0x00
+        Happens m_when = Happens::kComesIn;                          // +0x14
+        String m_who;                                                // +0x18, the class of the entities that it is for; empty: any
+        bool m_top = true;                                           // +0x2C, the sides on which they may be; with all four, anywhere
+        bool m_bottom = true;                                        // +0x2D
+        bool m_left = true;                                          // +0x2E
+        bool m_right = true;                                         // +0x2F
+        bool m_on = true;                                            // +0x30
+        bool m_each_time = false;                                    // +0x31, not once
+        float m_interval = -1;                                       // +0x34, seconds, while they stay; below 0: each step
+        float m_last = 0;                                            // +0x38, the game's time then
+        TriggeredAction m_action;                                    // +0x3C
+        bool m_done = false;                                         // +0x110
+    };
+    bool harms() const { return m_harms; }                           // @ 0x005AF36C
+
     void let_go(CEntity& who);                                       // who leaves the scenario goes out, if in it. @ 0x001C85CC
 
     bool m_calls_entity_script = false;              // +0x2D
@@ -53,15 +76,18 @@ class CTriggerComponent : public CComponent {
     String m_on_disable;                             // +0x15C
     bool m_enables_always = false;                   // +0x170, that function is called each time, not once
     bool m_disables_always = false;                  // +0x171
-    // +0x172 not kept, 2 bytes: whether each was called
+    bool m_was_on = false;                           // +0x172, the one was called
+    bool m_was_off = false;                          // +0x173, the other
     bool m_is_water = false;                         // +0x174
     bool m_is_heat = false;                          // +0x175 (?): what lowers a count of the game (its +0x128), unless a suit helps
     bool m_for_everyone = false;                     // +0x176, not only the player. No level says so, and it would find nobody
     // +0x177 not kept, 1 byte: only ever set to 0. With it the scenario has it in a second list, and comes_in does more
-    // +0x178 not kept, 28 bytes: a text that goes with that, and of a condition that harms
+    // +0x178 not kept, 20 bytes: a text that goes with that
+    bool m_harms = false;                            // +0x18C, by one of its conditions
+    uint32_t m_harms_by = 0;                         // +0x190, a DamageSource: that of the last of them
     bool m_player_was_there = false;                 // +0x194, whether the next is the player's place after its last step
     Vector3 m_player_place{0, 0, 0};                 // +0x198
-    // +0x1A4 not kept, 24 bytes: its conditions
+    std::vector<std::unique_ptr<Condition>> m_conditions;   // +0x1A4, a list
     bool m_is_kept = false;                          // +0x1BC, what was done, in the blackboard
 
  protected:
@@ -70,16 +96,28 @@ class CTriggerComponent : public CComponent {
     // Whether the player's collider of that name does, or, without a name, their body's. Null for the place: not asked. vtable +0x94
     virtual bool touches(const StringId& collider, Vector3* at) = 0;
 
-    // What it sets off. Left out: all of it. docs/triggers.md, "Conditions, and what they set off"
-    virtual void comes_in(CEntity&, const Vector3& /*at*/) {}        // vtable +0x88. @ 0x003239B0
-    virtual void goes_out(CEntity&, const Vector3* /*at*/) {}        // vtable +0x8C, null when the scenario is left. @ 0x00323674
-    virtual void stays(CEntity&) {}                                  // vtable +0x98. @ 0x0032376C
-    virtual void is_left_empty(CEntity& /*by*/) {}                   // vtable +0x9C. @ 0x00323D30
+    // Where the middle of its shape is, and how wide and high it is; 0 without one. vtable +0x80, +0x84
+    virtual Vector2 middle() = 0;
+    virtual Vector2 size() = 0;
+
+    // Left out of these four: water, heat and how it sounds in there. docs/triggers.md, "Not ported"
+    virtual void comes_in(CEntity& who, const Vector3& at);          // vtable +0x88. @ 0x003239B0
+    virtual void goes_out(CEntity& who, const Vector3* at);          // vtable +0x8C, null when the scenario is left. @ 0x00323674
+    virtual void stays(CEntity& who);                                // vtable +0x98. @ 0x0032376C
+    virtual void is_left_empty(CEntity& by);                         // vtable +0x9C. @ 0x00323D30
+    virtual void act(const Condition& by, CEntity& on);              // what a condition does but for the level's function; left out. In 0x00322EF8
 
  private:
     void enable_trigger();                                           // @ 0x003218BC
     void disable_trigger();                                          // @ 0x00321A80
     bool is_player_inside();                                         // @ 0x00321C44
+    Condition* condition(Happens when, bool make);                   // the one for a level's function, or null. @ 0x003234FC
+    void add(std::unique_ptr<Condition> next);                       // @ 0x00322A0C
+    void drop_conditions();                                          // @ 0x00323458
+    void set_function(Happens when, const char* function);           // in 0x00321E4C and 0x00323EB0
+    void happens(Happens what, CEntity& to);                         // @ 0x00322EF8
+    bool is_on_side(const Condition& by, const CEntity& who);        // of the four, or was one step ago. In 0x00322EF8
+    void tell_script(const char* event, const String& function);     // in 0x00323D84 and 0x003213AC
     void find_who_is_in();                                           // @ 0x00322578
     void take_in(const Inside& next);                                // @ 0x00323B34
     void take_out(size_t which, bool has_place);                     // inline at 0x00322578, 0x00322AF0 and 0x001C85CC
@@ -107,6 +145,8 @@ class CColliderTriggerComponent : public CTriggerComponent {         // @ 0x003D
  protected:
     void find_touching(std::vector<Inside>& now) override;           // @ 0x003D63E4
     bool touches(const StringId& collider, Vector3* at) override;    // @ 0x005C0690
+    Vector2 middle() override;                                       // @ 0x005C08B8
+    Vector2 size() override;                                         // @ 0x005C063C
 
  private:
     void make_collider();                                            // a new one, without a shape. In 0x003D6830 and 0x001AD040

@@ -230,13 +230,11 @@ CEntity* CSpawnPointComponent::make() {
 }
 
 void CSpawnPointComponent::came(CEntity& creature) {
-    static const StringId kScript("SCRIPT"), kScriptPart("CScriptComponent");
     CSpawnGroupComponent* const its = spawn_group();
     if (m_most < 0 && !(its && its->m_again)) m_died = false;
     creature.made_by = entity->name;
     if (its) its->creature_came(creature);
-    const CComponent* const script = entity->part(kScript);
-    if (!script || !script->settings || !(script->settings->component == kScriptPart) || !*m_tells.c_str() || !script::find_function(lua::g_state, m_tells.c_str())) return;
+    if (!has_script(*entity) || !*m_tells.c_str() || !script::find_function(lua::g_state, m_tells.c_str())) return;
     script::push_object(lua::g_state, *entity);
     script::push_object(lua::g_state, creature);
     script::call_pushed(lua::g_state, 2, m_tells.c_str());

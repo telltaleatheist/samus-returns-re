@@ -193,6 +193,11 @@ void CSamusMovement::step_usual(StepFrame& frame) {
     else step_up(frame);
 }
 
+Collider* CSamusMovement::harmed_collider() {
+    if (m_moves_as == MovesAs::kHangs && entity->way(Way::kAnimation) && !plays_action(*entity, "grapplehang")) return nullptr;
+    return collider();
+}
+
 // --- low edges ---
 
 bool CSamusMovement::may_step_up() const {

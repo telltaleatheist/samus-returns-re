@@ -38,7 +38,7 @@ In the trigger's step (0x3238C0, 0x322578), if it is on, in play and its interva
 2. Each that was in it (+0x40: a count and room for 16, each a handle and a place): one who is gone is dropped; one who no longer touches it leaves; one who still does gets the new place, and "stays" (table +0x98).
 3. Each that is left over comes in (0x323B34).
 
-Coming in: the player's name is noted at +0x144, for `IsPlayerInside`; the trigger's entity goes into the entity's chain at +0x08; the edges are switched (below); then "comes in" (table +0x88). Going out: the name is empty again, the last takes the place in the list,
+Coming in: the player's name is noted at +0x144, for `IsPlayerInside`; the trigger's entity goes into the entity's chain at +0x08; whether edges hold her is looked at (below); then "comes in" (table +0x88). Going out: the name is empty again, the last takes the place in the list,
 then "goes out" (table +0x8C), the chain, the edges, and, when nobody is left, "all are out" (table +0x9C).
 
 All leave at once when it is turned off (0x3213AC), when its entity leaves the scenario (0x322AA8) and when it is deleted (0x324724), the last who came first (0x322AF0). An entity that leaves the scenario leaves its triggers
@@ -55,34 +55,64 @@ The scenario keeps its triggers in a list (+0x1A8), and in another (+0x1F0) thos
 
 ## Conditions, and what they set off
 
-A condition (0x114 bytes, 0x3234FC, `AddActivationCondition` in 0x323EB0) has a name, when it counts (enter, exit, all out, stay), the class of the entity it is for, on which of the four sides one must be, whether it is on, whether it counts each time or once
-(+0x110, kept in the blackboard as "..._Done"), how often it counts while one stays, and what is done (+0x3C: a triggered action of 0xD4 bytes). When something happens, all that fit are gone through (0x322EF8): the script function with
-the entity's name and whether it came from the inside (?), then the triggered action (0x202CF0): it calls another entity's function, turns a group on, loads another scenario or harms. Last, when the trigger's entity has a script and
-+0x2D is set, that script's own function `OnEnter`, `OnExit`, `OnAllExit` or `OnStay`.
+A condition (0x114 bytes, `Condition` in `trigger_component.h`) has a name; when it counts: coming in, going out, all being out, staying; the class of the entity it is for, or any; four sides; whether it is on; whether it counts each time or
+once; how often it counts while one stays; and what is done, a `TriggeredAction` (0xD4 bytes, `triggered_action.h`). A level's file gives them with `AddActivationCondition` (0x323EB0, 0x272C50). The functions for `OnEnter` and the like are
+conditions, too, "_DefaultOnEnter" and so on (0x3234FC).
 
-All 961 conditions of the levels are named for damage: by spikes (645), brambles (242), lava (40), poison (26) and heat (8). They count on entering (484) or while one stays (477).
+When something happens (0x322EF8), all conditions are gone through in their order, and each that fits
 
-A trigger that harms (+0x18C, from a condition's damage, with the kinds at +0x190) switches the edges off for Samus while she is in it, and so whether she can hang on one (0x1F2A60, the game's +0x12E): but not in water, nor for three of the kinds
-(0x20000, 0x40000, 0x200000).
+1. calls its function of a script, if the entity that came has a script itself, with the trigger's name, that entity's name and the way it went in this step, as long as 1 (0x32244C);
+2. does its action (0x202CF0): it calls a function of another entity, turns a group on, loads another scenario or harms.
 
-## The pieces
+**The sides.** With all four on, anywhere will do. Else the middle of the entity's box must be at or past one of the sides that are on, seen from the middle of the trigger's shape; or the player's place at the end of the step before was (0x5927BC,
+0x5C08B8, 0x5C063C). In the levels all four are on.
 
-| piece | functions | KB |
+**The interval.** While one stays, a condition with an interval of 0 or more counts when more than that has gone by since the last time. That is one time for all who stay, noted at the end of the trigger's step, whether anyone was in it or not.
+
+**Its own script.** With +0x2D set, the function `OnEnter`, `OnExit`, `OnAllExit` or `OnStay` of the trigger's own script is called last (0x20F0F0), with the entity's name, the way it went and whether any condition was up for it. No level sets it.
+
+**On and off.** Turned on and turned off, a trigger calls the functions it has for that, each once unless it is told each time (0x323D84, 0x3213AC). Their names are looked for in the level's own script. Turned off, all go out first.
+
+All 961 conditions that the levels give are named for damage: by spikes (645), brambles (242), lava (40), poison (26) and heat (8). They count on coming in (484) or while one stays (477).
+
+**A trigger that harms** (+0x18C) is one with a condition whose damage is above 0, and +0x190 has the kinds of the last of those. It changes two things besides:
+
+- **Edges** (0x1F2A60, the game's +0x12E): Samus can't take hold of one while she is in such a trigger, unless it is water, brambles, heat or lava. It is looked at each time the player goes into a trigger or out of one.
+- **Her body** (0x5AA458): while she hangs from an edge she counts as not in it, unless her animation plays the action "grapplehang". The ball always counts.
+
+## In the first level
+
+The test `samus_in_play` walks through its first rooms. These triggers go off there:
+
+| trigger | as she comes in | as she goes out |
 |---|---|---|
-| the part, its shape, who is in it | 0x3245DC, 0x324724, 0x321E4C, 0x3224C4, 0x322AA8, 0x322AF0, 0x3238C0, 0x322578, 0x323B34, 0x1C85CC; 0x3D6AC4, 0x3D62F8, 0x3D6830, 0x3D6A6C, 0x3D633C, 0x3D63E4, 0x5C0690 | 7.1 |
-| conditions, the edges, and the script functions they call | 0x3234FC, 0x323458, 0x322A0C, 0x323EB0, 0x1F2A60, 0x322EF8, 0x32244C, 0x5C08B8, 0x5C063C, 0x323D84, 0x3213AC | 4.9 |
-| what the triggered action does: harm, groups, another scenario | 0x27321C, 0x272C50, 0x2732E4, 0x202CF0, 0x5AA458 | 2.8 |
-| water, lava and heat, and how they sound | 0x3239B0, 0x323674, 0x32376C, 0x3217C8, 0x323D30, with the game's +0x100: 0x252EDC, 0x15C97C, 0x1445DC | 2.5 |
-| what is kept in the blackboard, and scripts asking | 0x3214DC, 0x5AF2E0, 0x3218BC, 0x321A80, 0x321C44, 0x22B8C8, 0x22C580, 0x23A8D8, 0x23E554, 0x5BE634 | 2.5 |
-| areas with music or a sound of their own | 0x355CD0, 0x355BC4, 0x3557F4, 0x355780 | 1.0 |
+| `TG_Tutorial_Missile` | `TutorialMissile.OnEnter` (1) | `TutorialMissile.OnExit` (1) |
+| `TG_Tutorial_Aiming` | `TutorialAiming.OnEnter` (1) | `TutorialAiming.OnExit` (1) |
+| `TG_Tutorial_Shoot` | `TutorialMissileAiming.OnEnter` (1) | `TutorialMissileAiming.OnExit` (1) |
+| `TG_MeleeTutoCutscene` | `CurrentScenario.OnEnter_EnableFade` | `CurrentScenario.OnExit_DisableFade` |
+| `TG_StartMeleeReminderTuto` | `CurrentScenario.OnStartMeleeReminderTutoTrigger` | nothing |
 
-The Morph Ball's change hands a trigger from one player to the other without anyone leaving (0x1F2918, called by 0x1E09B8 and 0x1E0E34): that goes with the ball.
+(1) Isn't there yet: the function is in a script that another actor of the level loads, `tutorialmissile` for the first, and the part that does it (`CScriptComponent`) isn't ported.
 
-The first is ported, but for these: the conditions made from a level's own functions, the edge switch, the function for `OnDisable`, the scenario's lists of water and heat (+0x1C0, +0x1D8) and the look of water (0x1445DC). The log
-names each call to a trigger that does nothing yet, once. Not ported either: a trigger's settings kept in the blackboard, which `EnableTrigger` and `DisableTrigger` write.
+The level has 29 triggers. The test's way passes these five.
+
+## Not ported
+
+- **What a condition does** but for the script's function (0x202CF0): harm, another entity's function, groups, other scenarios. The log names each kind once. 2.8 KB with what it needs.
+  In the levels no condition names another entity's function or a scenario, but 322 of the 961 name a group to turn on or off. Some of those names look like other things' ("PATH_Gamma001_A_003", "TG_LS_Spikes_0010"). Whether groups of these
+  names exist: not checked.
+- **Water, lava and heat, and how they sound:** the parts of 0x3239B0, 0x323674 and 0x32376C that tell the player's parts and the sound (0x3217C8, 0x252EDC, 0x15C97C, 0x253ACC, 0x253290), the scenario's lists of water and heat (+0x1C0, +0x1D8)
+  and the look of water (0x1445DC). 2.5 KB.
+- **The areas with music or a sound of their own** (0x355CD0, 0x355BC4, 0x3557F4, 0x355780). 1.0 KB.
+- **The blackboard:** what a kept trigger remembers of its settings and of conditions that count once (0x3214DC, 0x5AF2E0, 0x1DB19C in 0x322EF8), and scripts that ask for it (0x22B8C8, 0x22C580, 0x23A8D8, 0x23E554, 0x5BE634). Until then a condition that
+  counts once counts again when the level is loaded again. 2.5 KB.
+- **A trigger's own script** (0x20F0F0), as the part that has it isn't ported. The log says so once.
+- The Morph Ball's change hands a trigger from one player to the other without anyone leaving (0x1F2918, called by 0x1E09B8 and 0x1E0E34).
 
 ## Tests
 
-- `triggers`: three triggers with boxes and shapes of the level's, and two players, against the original's code: 600 runs in which players move, take each other's place, leave the level and are deleted, and triggers are told new
-  settings, moved, turned on and off, and leave the level. What is set off is only said, with who and where; all that is kept is compared after each request. The tests of shapes against each other are [collision.md](collision.md)'s.
+- `triggers`: three triggers with boxes and shapes of the level's, and two players, against the original's code: 400 runs in which players move, take each other's place, leave the level and are deleted, and triggers are told new
+  settings, moved, turned on and off, and leave the level. They are given conditions of every kind, with sides, intervals, classes and damage, while time goes on, Samus hangs or doesn't, and players have
+  a script or not. Compared are who comes, stays and goes and where, each script's function that is called with what it is given, each action that would be done, and after each request all that is kept, with whether edges hold.
+  Stood in for: the scripts' own calls (0x203D84, 0x20F0F0), the action (0x202CF0), water, heat and sound, the blackboard (0x1DB19C), and whether an animation plays "grapplehang" (never). The tests of shapes against each other are [collision.md](collision.md)'s.
   Then the original alone is asked for a trigger for everyone: it touches the player's collider and still finds nobody.

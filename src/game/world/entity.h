@@ -129,6 +129,8 @@ std::unique_ptr<CComponent> make_component(const StringId& component);
 
 // Whether the part is of that class. Nothing is of one that isn't ported.
 bool is_of(const CComponent& part, const StringId& component);
+// Whether it has a part for a script, which the original asks to call one: not ported itself.
+bool has_script(const CEntity& entity);
 
 // A new entity of that class, with its parts, told what the file says, at 0, 0, 0. Null without a class. Its name is that one or, if
 // something in the lists has it, one like it. With kListed the lists own it, else the caller does. With kFromStore, and a class that the store has:

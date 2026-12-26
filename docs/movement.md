@@ -171,7 +171,7 @@ that is moved onto the top, and nothing in one half as wide beside the wall.
 - she let go less than 0.2 seconds ago (+0x2D8);
 - she is in the fight with the Queen ("queen") or Manic Miner Bot ("manicminerbot"): one of them is the last boss that was taken out of the store and is still there ([entities.md](entities.md), "Left out");
 - the wall is a block that gives way under her weight;
-- the game says that edges don't hold (its +0x12E, set by triggers, 0x1F2A60; the triggers aren't ported, so ours always holds);
+- the game says that edges don't hold (its +0x12E, 0x1F2A60): she is in a trigger that harms her, and it isn't water, brambles, heat or lava ([triggers.md](triggers.md));
 - there is a floor within 250 below the corner. That line is tested as a shape (0x5DE218), so it also counts what it begins in.
 
 Her place becomes the wall's side at the corner's height less 63.5, her speed goes, and she counts as on the ground from then on. She plays "hanginit", or "hanginitback" when she looks away from the wall. Her own actions for

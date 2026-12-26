@@ -2,15 +2,20 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cmath>
 #include <string>
 
 #include "crt/arm_float.h"
 #include "game/base/memory_stream.h"
 #include "game/collision/collider.h"
 #include "game/collision/shape_tests.h"
+#include "game/combat/damage_source.h"
+#include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/reflection/declare.h"
+#include "game/script/script_host.h"
 #include "game/tunables/world_tunables.h"
+#include "game/world/actor_class.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/player_movement.h"
@@ -48,6 +53,28 @@ class FirstMet : public ShapeListener {
     Vector3 m_at{0, 0, 0};
 };
 
+constexpr const char* kEvents[] = {"OnEnter", "OnExit", "OnAllExit", "OnStay"};    // @ 0x0075C870
+
+// The way that it went in this step, as long as 1; 0, 0, 0 when it doesn't move by itself. @ 0x0032244C
+Vector3 direction_of(const CEntity& who) {
+    const auto* const moves = dynamic_cast<const CMovementComponent*>(who.way(Way::kMovement));
+    if (!moves) return {0, 0, 0};
+    const Vector3 at = who.place.place(), &from = moves->origin;
+    const Vector3 went{canonical(at.x - from.x), canonical(at.y - from.y), canonical(at.z - from.z)};
+    const float square = canonical(canonical(canonical(went.x * went.x) + canonical(went.y * went.y)) + canonical(went.z * went.z));
+    const float factor = canonical(1.0f / canonical(canonical(std::sqrt(square)) + 0.0001f));
+    return {canonical(went.x * factor), canonical(went.y * factor), canonical(went.z * factor)};
+}
+
+// No edge holds the one who plays while they are in a trigger that harms, but for water, brambles, heat and lava. @ 0x001F2A60
+void see_whether_edges_hold(const CEntity& who) {
+    if (&who != game_entities().m_player.get()) return;
+    g_game->m_edges_hold = std::ranges::none_of(who.triggers_in, [](const CEntity* each) {
+        const auto* const its = static_cast<const CTriggerComponent*>(each->way(Way::kTrigger));
+        return its && its->harms() && !its->m_is_water && !(its->m_harms_by & (kBrambles | kHeat | kLava));
+    });
+}
+
 }  // namespace
 
 // @ 0x00321C78
@@ -69,16 +96,24 @@ void CTriggerComponent::disable_trigger() { enable(false); }
 
 bool CTriggerComponent::is_player_inside() { return !m_player_inside.empty(); }
 
-// "bsssssbbbbb", then as many as there are of "bbbbs". Left out: the functions for coming in, going out and all being out, with whether each is called
-// each time, which are conditions; the scenario's lists of water (+0x1C0) and heat (+0x1D8), and the look of water, "WATER" (0x001445DC).
+// "bsssssbbbbb", then as many as there are of "bbbbs". Left out: the scenario's lists of water (+0x1C0) and heat (+0x1D8), and the look of water,
+// "WATER" (0x001445DC).
 void CTriggerComponent::set_scenario_params(MemoryStream& given) {
     CComponent::set_scenario_params(given);
-    bool on = false, each_time;
-    Text text;
+    constexpr Happens kWhen[] = {Happens::kComesIn, Happens::kGoesOut, Happens::kLeftEmpty};
+    bool on = false;
+    Text text, functions[3];
     read(given, on), read(given, m_on_enable), read(given, m_on_disable);
-    for (int i = 0; i < 3; ++i) given.read_text(text);
+    for (Text& each : functions) given.read_text(each);
     read(given, m_enables_always), read(given, m_disables_always);
-    for (int i = 0; i < 3; ++i) read(given, each_time);
+    drop_conditions();
+    for (int i = 0; i < 3; ++i) {
+        bool each_time = false;
+        read(given, each_time);
+        if (!*functions[i]) continue;
+        set_function(kWhen[i], functions[i]);
+        condition(kWhen[i], false)->m_each_time = each_time;
+    }
     enable(on);
     if (given.has_more()) read(given, m_for_everyone);
     for (bool* const kind : {&m_is_water, &m_is_heat}) {
@@ -100,13 +135,73 @@ void CTriggerComponent::set_scenario_params(MemoryStream& given) {
 }
 
 int32_t CTriggerComponent::call(FunctionCall& given) {
-    static const StringId kLater[] = {StringId("OnEnter"), StringId("OnExit"), StringId("OnAllExit"), StringId("OnStay"), StringId("OnEnable"), StringId("OnDisable"),
-                                      StringId("DeleteAllActivationConditions"), StringId("AddActivationCondition"), StringId("SetCallEntityLuaCallback"),
-                                      StringId("OnEnterAlways"), StringId("OnStayAlways"), StringId("OnExitAlways"), StringId("OnAllExitAlways"), StringId("OnEnableAlways"),
-                                      StringId("OnDisableAlways")};
-    if (!given.m30 || std::ranges::find(kLater, given.function) == std::end(kLater)) return CComponent::call(given);
-    log_once(std::string("A call to a trigger that does nothing yet: ") + given.function.c_str());
+    struct ByName {
+        StringId function, always;
+    };
+    static const ByName kWhen[] = {{StringId("OnEnter"), StringId("OnEnterAlways")}, {StringId("OnExit"), StringId("OnExitAlways")},
+                                   {StringId("OnAllExit"), StringId("OnAllExitAlways")}, {StringId("OnStay"), StringId("OnStayAlways")}};
+    static const StringId kOnEnable("OnEnable"), kOnDisable("OnDisable"), kDeleteAll("DeleteAllActivationConditions"), kAdd("AddActivationCondition"),
+        kCallsScript("SetCallEntityLuaCallback"), kEnableAlways("OnEnableAlways"), kDisableAlways("OnDisableAlways");
+    if (!given.m30) return CComponent::call(given);
+    const StringId& name = given.function;
+    for (size_t i = 0; i < std::size(kWhen); ++i) {
+        if (name == kWhen[i].function) {
+            Text text;
+            given.arguments.read_text(text);
+            set_function(Happens(i), text);
+            return 1;
+        }
+        if (name == kWhen[i].always) {
+            bool each_time = false;
+            read(given.arguments, each_time);
+            if (Condition* const its = condition(Happens(i), false)) its->m_each_time = each_time;
+            return 1;
+        }
+    }
+    if (name == kOnEnable) return read(given.arguments, m_on_enable), 1;
+    if (name == kOnDisable) return read(given.arguments, m_on_disable), 1;
+    if (name == kDeleteAll) return drop_conditions(), 1;
+    if (name == kCallsScript) return read(given.arguments, m_calls_entity_script), 1;
+    if (name == kEnableAlways) return read(given.arguments, m_enables_always), 1;
+    if (name == kDisableAlways) return read(given.arguments, m_disables_always), 1;
+    if (name != kAdd) return CComponent::call(given);
+    auto next = std::make_unique<Condition>();               // "sibbbbbbsf", then what it does
+    int32_t when = 0;
+    read(given.arguments, next->m_name), given.arguments.read(&when, sizeof when);
+    next->m_when = Happens(when - 1);
+    for (bool* const each : {&next->m_top, &next->m_bottom, &next->m_left, &next->m_right, &next->m_on, &next->m_each_time}) read(given.arguments, *each);
+    read(given.arguments, next->m_who), given.arguments.read(&next->m_interval, sizeof next->m_interval);
+    next->m_action.m_of = entity;
+    next->m_action.read(given.arguments);
+    add(std::move(next));
     return 1;
+}
+
+CTriggerComponent::Condition* CTriggerComponent::condition(Happens when, bool make) {
+    const String name((std::string("_Default") + kEvents[size_t(when)]).c_str());
+    for (const auto& each : m_conditions)
+        if (each->m_name.hash() == name.hash()) return each.get();
+    if (!make) return nullptr;
+    auto made = std::make_unique<Condition>();
+    made->m_name = name, made->m_when = when, made->m_action.m_of = entity;
+    add(std::move(made));
+    return m_conditions.back().get();
+}
+
+void CTriggerComponent::add(std::unique_ptr<Condition> next) {
+    if (next->m_action.m_damage > 0) m_harms = true, m_harms_by = next->m_action.m_kinds;
+    m_conditions.push_back(std::move(next));
+}
+
+void CTriggerComponent::drop_conditions() {
+    m_conditions.clear();
+    m_harms = false;
+}
+
+void CTriggerComponent::set_function(Happens when, const char* function) {
+    TriggeredAction& its = condition(when, true)->m_action;
+    its.m_calls_another = false;
+    its.m_function.set(function);
 }
 
 void CTriggerComponent::entered(ScenarioEntities& to) {
@@ -119,8 +214,26 @@ void CTriggerComponent::left(ScenarioEntities& from) {
     if (found != from.m_triggers.end()) from.m_triggers.erase(found);
 }
 
-// Left out: the functions of m_on_enable (in 0x00323D84) and m_on_disable.
-void CTriggerComponent::turned_off() { all_go_out(); }
+// The level's function, with the entity's name. FIX (A): none without a level, where the original reads through null. Left out: the one that the entity's own script has for it, with m_calls_entity_script (0x0020F0F0).
+void CTriggerComponent::tell_script(const char* event, const String& function) {
+    if (!has_script(*entity)) return;
+    if (m_calls_entity_script) log_once(std::string("Not called, as an actor's script isn't ported: its ") + event);
+    const auto* const scenario = static_cast<const Scenario*>(game_entities().m_scenario);
+    if (*function.c_str() && scenario) script::call((std::string(scenario->m_name.c_str()) + "." + function.c_str()).c_str(), {entity->name.c_str()});
+}
+
+void CTriggerComponent::turned_on() {
+    if (!m_enables_always && m_was_on) return;
+    m_was_on = true;
+    tell_script("OnEnable", m_on_enable);
+}
+
+void CTriggerComponent::turned_off() {
+    all_go_out();
+    if (!m_disables_always && m_was_off) return;
+    m_was_off = true;
+    tell_script("OnDisable", m_on_disable);
+}
 
 void CTriggerComponent::step(float) {
     if (!enabled()) return;
@@ -128,6 +241,66 @@ void CTriggerComponent::step(float) {
     const CEntity* const player = game_entities().m_player.get();
     m_player_was_there = player != nullptr;
     if (player) m_player_place = player->place.place();
+    const float now = g_game->m_game_time;
+    for (const auto& each : m_conditions)
+        if (each->m_when == Happens::kStays && each->m_interval >= 0 && canonical(each->m_last + each->m_interval) < now) each->m_last = now;
+}
+
+void CTriggerComponent::comes_in(CEntity& who, const Vector3&) {
+    if (!entity->is_going) happens(Happens::kComesIn, who);
+}
+
+void CTriggerComponent::goes_out(CEntity& who, const Vector3*) { happens(Happens::kGoesOut, who); }
+
+void CTriggerComponent::stays(CEntity& who) {
+    if (!who.is_going) happens(Happens::kStays, who);
+}
+
+void CTriggerComponent::is_left_empty(CEntity& by) {
+    if (!entity->is_going) happens(Happens::kLeftEmpty, by);
+}
+
+// Left out: that a kept one's m_done is in the blackboard (0x001DB19C), and the function of the entity's own script, with m_calls_entity_script (0x0020F0F0).
+void CTriggerComponent::happens(Happens what, CEntity& to) {
+    for (size_t i = 0; i < m_conditions.size(); ++i) {
+        Condition& each = *m_conditions[i];
+        if (what == Happens::kGoesOut) each.m_action.m_since = -1;
+        if (each.m_when == Happens::kStays && each.m_interval >= 0 && g_game->m_game_time <= canonical(each.m_last + each.m_interval)) continue;
+        if (each.m_when != what || !each.m_on || (!each.m_each_time && each.m_done)) continue;
+        if (*each.m_who.c_str() && !(to.actor_class && to.actor_class->name.hash() == each.m_who.hash())) continue;
+        if (!is_on_side(each, to)) continue;
+        const String& function = each.m_action.m_function;
+        if (has_script(to) && !each.m_action.m_calls_another && *function.c_str() && game_entities().m_scenario)
+            script::call(function.c_str(), {entity->name.c_str(), to.name.c_str(), direction_of(to)});
+        act(each, to);
+        if (!each.m_each_time) each.m_done = true;
+    }
+    if (m_calls_entity_script && has_script(*entity)) log_once(std::string("Not called, as an actor's script isn't ported: its ") + kEvents[size_t(what)]);
+}
+
+void CTriggerComponent::act(const Condition& by, CEntity&) {
+    const TriggeredAction& its = by.m_action;
+    if (its.m_calls_another && *its.m_function.c_str()) log_once(std::string("A trigger doesn't call another's function yet: ") + its.m_function.c_str());
+    if (*its.m_group.c_str()) log_once(std::string("A trigger doesn't turn a group on or off yet: ") + its.m_group.c_str());
+    if (*its.m_scenario.c_str()) log_once(std::string("A trigger doesn't load a scenario yet: ") + its.m_scenario.c_str());
+    if (its.m_damage > 0 || its.m_kills) log_once(std::string("A trigger doesn't harm yet: ") + its.m_kind.c_str());
+}
+
+bool CTriggerComponent::is_on_side(const Condition& by, const CEntity& who) {
+    if (by.m_top && by.m_bottom && by.m_left && by.m_right) return true;
+    const auto at_side = [this, &by](float x, float y) {
+        const Vector2 its = middle(), whole = size();
+        x = canonical(x - its.x), y = canonical(y - its.y);
+        return (by.m_left && x <= canonical(whole.x * -0.5f)) || (by.m_right && x >= canonical(whole.x * 0.5f)) ||
+               (by.m_bottom && y <= canonical(whole.y * -0.5f)) || (by.m_top && y >= canonical(whole.y * 0.5f));
+    };
+    const auto middle_of = [](float at, float whole) {       // of its box, from 0x005927BC
+        const float half = canonical(whole * 0.5f);
+        return canonical(canonical(canonical(at - half) + canonical(at + half)) * 0.5f);
+    };
+    const Vector3 at = who.place.place();
+    if (at_side(middle_of(at.x, who.mCC.x), middle_of(canonical(who.mD8 + at.y), who.mCC.y))) return true;
+    return m_player_was_there && &who == game_entities().m_player.get() && at_side(m_player_place.x, m_player_place.y);
 }
 
 // FIX (A): the list is looked at again after each. One that is turned off by what staying sets off is empty then, and the original goes on past its end.
@@ -154,12 +327,12 @@ void CTriggerComponent::find_who_is_in() {
     for (const Inside& next : now) take_in(next);
 }
 
-// Left out: the edges hold Samus no more while she is in one that harms (0x001F2A60), here and in take_out.
 void CTriggerComponent::take_in(const Inside& next) {
     CEntity& who = *next.who.get();
     if (&who == game_entities().m_player.get()) m_player_inside = who.name;
     m_inside.push_back(next);
     who.triggers_in.push_back(entity);
+    see_whether_edges_hold(who);
     comes_in(who, next.at);
 }
 
@@ -174,6 +347,7 @@ void CTriggerComponent::take_out(size_t which, bool has_place) {
     if (which < m_inside.size()) at = m_inside[which].at;
     goes_out(*who, has_place ? &at : nullptr);
     if (const auto found = std::ranges::find(who->triggers_in, entity); found != who->triggers_in.end()) who->triggers_in.erase(found);
+    see_whether_edges_hold(*who);
     if (m_inside.empty()) is_left_empty(*who);
 }
 
@@ -246,14 +420,14 @@ void CColliderTriggerComponent::find_touching(std::vector<Inside>& now) {
     if (player && touches(StringId(), &at)) now.push_back({EntityHandle(player), at});
 }
 
-// Left out: for a trigger that harms Samus's movement says which her body is (0x005AA458). FIX (A): a player without the part that is asked, and a trigger without a
+// FIX (A): a player without the part that is asked, and a trigger without a
 // shape, don't touch, where the original reads through null.
 bool CColliderTriggerComponent::touches(const StringId& name, Vector3* at) {
     const CEntity* const player = game_entities().m_player.get();
     if (!player || !m_collider) return false;
     Collider* theirs = nullptr;
     if (name.empty()) {
-        if (auto* const moves = dynamic_cast<CPlayerMovement*>(player->way(Way::kPlayerMovement))) theirs = moves->collider();
+        if (auto* const moves = dynamic_cast<CPlayerMovement*>(player->way(Way::kPlayerMovement))) theirs = harms() ? moves->harmed_collider() : moves->collider();
     } else if (auto* const its = dynamic_cast<CCollisionComponent*>(player->way(Way::kCollision))) {
         theirs = its->find(name);
     }
@@ -266,6 +440,20 @@ bool CColliderTriggerComponent::touches(const StringId& name, Vector3* at) {
     if (!(test_shapes(m_collider->m_shape.get(), place(*m_collider), theirs->m_shape.get(), place(*theirs), &met, 0) & kTouched)) return false;
     if (at) *at = met.m_at;
     return true;
+}
+
+Vector2 CColliderTriggerComponent::middle() {
+    if (!m_collider) return {0, 0};
+    if (m_collider->m_bounds_are_old) m_collider->find_bounds();
+    const auto& its = m_collider->m_bounds;
+    return {canonical(canonical(its.least.x + its.most.x) * 0.5f), canonical(canonical(its.least.y + its.most.y) * 0.5f)};
+}
+
+Vector2 CColliderTriggerComponent::size() {
+    if (!m_collider) return {0, 0};
+    if (m_collider->m_bounds_are_old) m_collider->find_bounds();
+    const auto& its = m_collider->m_bounds;
+    return {canonical(its.most.x - its.least.x), canonical(its.most.y - its.least.y)};
 }
 
 }  // namespace msr::game
