@@ -36,6 +36,7 @@ constinit CClass CBeamGun::s_class = an_abstract_class<CBeamGun, CPrimaryGun>("C
 constinit CClass CPowerBeamGun::s_class = a_class<CPowerBeamGun, CBeamGun>("CPowerBeamGun");
 constinit CClass CBombGun::s_class = a_class<CBombGun, CPrimaryGun>("CBombGun");
 constinit CClass CSecondaryGun::s_class = an_abstract_class<CSecondaryGun, CGun>("CSecondaryGun");
+constinit CClass CPowerBombGun::s_class = a_class<CPowerBombGun, CSecondaryGun>("CPowerBombGun");
 constinit CClass CMissileBaseGun::s_class = an_abstract_class<CMissileBaseGun, CSecondaryGun>("CMissileBaseGun");
 constinit CClass CMissileGun::s_class = a_class<CMissileGun, CMissileBaseGun>("CMissileGun");
 
@@ -51,11 +52,26 @@ const StringId& open_part() { static const StringId its("C01_MuzzleOpened_Ch"); 
 
 const StringId& bomb_actor() { static const StringId its("bomb"); return its; }   // @ 0x00707F1C, whatever the gun's own actor is
 
+const StringId& power_bomb_actor() { static const StringId its("powerbomb"); return its; }   // @ 0x00708AEC, the same
+
 // FIX (A): the original reads through null without a model.
 void show_part_of(const CEntity& entity, const StringId& name, bool shown) {
     CComponent* const updater = entity.way(Way::kModelUpdater);
     DrawnModel* const drawn = updater ? updater->drawn_model() : nullptr;
     if (ObjectMeshId* const part = drawn && drawn->model() ? drawn->model()->find_id(name.hash()) : nullptr) part->m_shown = shown;
+}
+
+// Where the one is who lays it, with the numbers of its kind.
+void lay(CBombMovement& bomb, CEntity& by, const auto& numbers) {
+    Vector3 at{0, 0, 0}, angles{0, 0, 0};
+    bomb.where_laid(by, &at, &angles);
+    bomb.entity->put_at(at);
+    bomb.entity->face(angles);
+    bomb.set_shooter(&by);
+    bomb.m_hit.m_damage = numbers.damage;
+    bomb.m_hit.m_kinds = numbers.source.kinds;
+    bomb.m_hit.m6C = numbers.heat;
+    bomb.m_hit.m70 = 0;
 }
 
 }  // namespace
@@ -129,15 +145,36 @@ bool CBombGun::fire(const FireKind&) {
     if (!bomb) return false;
     auto* const its = dynamic_cast<CBombMovement*>(bomb->part(kMovement));
     if (!its) return true;
-    Vector3 at{0, 0, 0}, angles{0, 0, 0};
-    its->where_laid(*m_entity, &at, &angles);
-    bomb->put_at(at);
-    bomb->face(angles);
-    its->set_shooter(m_entity);
-    its->m_hit.m_damage = CTunableBomb::s_tunable.damage;
-    its->m_hit.m_kinds = CTunableBomb::s_tunable.source.kinds;
-    its->m_hit.m6C = CTunableBomb::s_tunable.heat;
-    its->m_hit.m70 = 0;
+    lay(*its, *m_entity, CTunableBomb::s_tunable);
+    return true;
+}
+
+bool CPowerBombGun::can_fire() const {
+    const CInventoryComponent* const items = items_of_player();
+    return items && items->amount(m_left_item) > 0 && g_entity_store && g_entity_store->at_rest(power_bomb_actor()) > 0;
+}
+
+float CPowerBombGun::left() const {
+    const CInventoryComponent* const items = items_of_player();
+    return items ? items->amount(m_left_item) : 0;   // FIX (A): the original reads through null without one
+}
+
+float CPowerBombGun::most() const {
+    const CInventoryComponent* const items = items_of_player();
+    return items ? items->amount(m_item) : 0;
+}
+
+// Left out: that the ball's action names another actor than "powerbomb" ("CharClass"), as inside the queen, that the game remembers the last one (0x0026D0CC),
+// and that the scripts hear of it, for the sound ("OnPowerBombFire", 0x0020F0F0).
+bool CPowerBombGun::fire(const FireKind&) {
+    static const StringId kMovement("MOVEMENT");
+    if (!can_fire()) return false;
+    CEntity* const bomb = make_entity(game_entities(), power_bomb_actor().c_str(), g_actor_classes ? g_actor_classes->find(power_bomb_actor()) : nullptr, kFired);   // 0x001C8540
+    if (!bomb) return false;
+    if (auto* const items = dynamic_cast<CInventoryComponent*>(m_entity->way(Way::kInventory))) items->set(m_left_item, items->amount(m_left_item) - 1);
+    auto* const its = dynamic_cast<CBombMovement*>(bomb->part(kMovement));
+    if (!its) return true;
+    lay(*its, *m_entity, CTunablePowerBomb::s_tunable);
     return true;
 }
 

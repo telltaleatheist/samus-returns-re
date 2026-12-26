@@ -7909,16 +7909,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002B07D0	708	20		696	samus	high	class 0078FFFC: vtable	src/game/combat/guns.cpp CPowerBeamGun::fire	samus_shoots samus_shoots_in_first_level	
 002B0A94	660	32		696	samus	high	file 696: between 002B07D0 and 002B0D28	src/game/combat/guns.cpp CPowerBeamGun::fire_one	samus_shoots samus_shoots_in_first_level	
 002B0D28	16			696	samus	high	class 0078FFFC: vtable			
-002B0D38	68	8	create	697	samus	high	class 00790110: create			
-002B0D7C	40	4		697	samus	high	class 00790110: vtable			
+002B0D38	68	8	create	697	samus	high	class 00790110: create	src/game/combat/guns.h	registrations	
+002B0D7C	40	4		697	samus	high	class 00790110: vtable	src/game/combat/guns.cpp CPowerBombGun::left	ball_in_play	
 002B0DA4	8		create	697	samus	high	class 00790188: create			
 002B0DAC	844	172	fields	697	samus	high	class 00790188: fields	src/game/tunables/weapon_tunables.cpp CTunablePowerBomb::declare	registrations	
 002B10F8	1704	156		697	samus	high	file 697: between 002B0DAC and 002B17A0	src/game/combat/damage_source.cpp DamageSources::add	add_source_PowerBomb_005E5534	
 002B17A0	36	4		697	samus	high	class 00790188: vtable			
 002B17C4	32	4		697	samus	high	class 00790188: vtable			
-002B17E4	4		fields	697	samus	high	class 00790110: fields			
-002B17E8	832	52		697	samus	high	class 00790110: vtable			
-002B1B28	4			697	samus	high	class 00790110: vtable			
+002B17E4	4		fields	697	samus	high	class 00790110: fields	src/game/combat/guns.h	registrations	
+002B17E8	832	52		697	samus	high	class 00790110: vtable	src/game/combat/guns.cpp CPowerBombGun::fire	bombs ball_in_play	
+002B1B28	4			697	samus	high	class 00790110: vtable	src/game/combat/guns.h		
 002B1B2C	16			697	samus	high	class 00790110: vtable			
 002B1B3C	4				samus	weak	related code 1.00, strength 1.0: neighbors	src/game/engine/game_modes.cpp		
 002B1B40	8				unknown	none	no evidence	src/game/engine/game_modes.cpp		
@@ -10250,14 +10250,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00347630	100	12		732	world	high	class 007918F8: sets its vtable			
 00347694	68	4		732	world	high	class 007918F8: vtable			
 003476D8	64	4		732	world	high	class 007918F8: vtable			
-00347718	876	68		778	samus	high	file 778: reads its variable 007525EC			
-00347A84	112	12	create	778	samus	high	class 00793388: create			
-00347AF4	320	28		778	samus	high	file 778: between 00347A84 and 00347C34			
-00347C34	40	4		778	samus	high	class 00793388: vtable			
-00347C5C	88	16		778	samus	high	class 00793388: vtable			
-00347CB4	236	136	fields	778	samus	high	class 00793388: fields			
-00347DA0	160	4		778	samus	high	file 778: between 00347CB4 and 00347E40			
-00347E40	68	12		778	samus	high	class 00793388: constructor			
+00347718	876	68		778	samus	high	file 778: reads its variable 007525EC	src/game/world/bomb_movement.cpp CPowerBombMovement::go_off	bombs bombs_hurt ball_in_play	
+00347A84	112	12	create	778	samus	high	class 00793388: create	src/game/world/bomb_movement.h	bombs registrations	
+00347AF4	320	28		778	samus	high	file 778: between 00347A84 and 00347C34	src/game/world/bomb_movement.cpp CPowerBombMovement::take_step	bombs bombs_hurt bombs_into_blocks ball_in_play	
+00347C34	40	4		778	samus	high	class 00793388: vtable	src/game/world/bomb_movement.cpp CPowerBombMovement::renew	bombs ball_in_play	
+00347C5C	88	16		778	samus	high	class 00793388: vtable	src/game/world/bomb_movement.cpp CPowerBombMovement::put_away	bombs ball_in_play	
+00347CB4	236	136	fields	778	samus	high	class 00793388: fields	src/game/world/bomb_movement.cpp CPowerBombMovement::declare	registrations	
+00347DA0	160	4		778	samus	high	file 778: between 00347CB4 and 00347E40	src/game/world/bomb_movement.cpp CPowerBombMovement::blast_meets	bombs_hurt ball_in_play	
+00347E40	68	12		778	samus	high	class 00793388: constructor	src/game/world/bomb_movement.h	bombs registrations	
 00347E84	16			778	samus	high	class 00793388: vtable			
 00347E94	68				unknown	none	no evidence			
 00347ED8	60	44			bosses	weak	related code 0.67, strength 1.0: neighbors			
@@ -18571,12 +18571,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A8748	36	8		696	samus	high	class 0078FFFC: vtable			
 005A876C	4			696	samus	high	class 0078FFFC: vtable			
 005A8770	12	4	returns constant	696	samus	high	class 0078FFFC: vtable			
-005A877C	16	4		697	samus	high	class 00790110: vtable			
-005A878C	16	4		697	samus	high	class 00790110: vtable			
-005A879C	16	4		697	samus	high	class 00790110: vtable			
+005A877C	16	4		697	samus	high	class 00790110: vtable	src/game/combat/guns.cpp CPowerBombGun::fire	bombs	
+005A878C	16	4		697	samus	high	class 00790110: vtable	src/game/combat/guns.cpp CPowerBombGun::fire	bombs	
+005A879C	16	4		697	samus	high	class 00790110: vtable	src/game/combat/guns.cpp CPowerBombGun::fire	bombs	
 005A87AC	12	4	returns constant	697	samus	high	class 00790188: vtable			
-005A87B8	140	16		697	samus	high	class 00790110: vtable			
-005A8844	12	4	returns constant	697	samus	high	class 00790110: vtable			
+005A87B8	140	16		697	samus	high	class 00790110: vtable	src/game/combat/guns.cpp CPowerBombGun::can_fire	bombs ball_in_play	
+005A8844	12	4	returns constant	697	samus	high	class 00790110: vtable	src/game/combat/guns.h		
 005A8850	360	4		561	bosses	high	class 0078A9B0: vtable			
 005A89B8	172	8		561	bosses	high	file 561: between 005A8850 and 005A8A64			
 005A8A64	12	4	returns constant	561	bosses	high	class 0078A9B0: vtable			
@@ -18938,8 +18938,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B2808	56	4		886	engine	high	file 886: between 005B27F8 and 005B2840	src/game/world/movement.cpp	movements movements_real	
 005B2840	12	4	returns constant	886	engine	high	class 00799DEC: vtable			
 005B284C	12	4	returns constant	732	world	high	class 007918F8: vtable			
-005B2858	36				unknown	none	no evidence			
-005B287C	12	4	returns constant	778	samus	high	class 00793388: vtable			
+005B2858	36				unknown	none	no evidence	src/game/world/bomb_movement.cpp CPowerBombMovement::breaks	bombs_into_blocks	
+005B287C	12	4	returns constant	778	samus	high	class 00793388: vtable	src/game/world/bomb_movement.h		
 005B2888	188	8		577	bosses	high	file 577: reads its variable 0073DDF8			
 005B2944	76	4		577	bosses	high	file 577: between 005B2888 and 005B2B78			
 005B2990	152			577	bosses	high	file 577: between 005B2888 and 005B2B78			

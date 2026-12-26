@@ -143,7 +143,7 @@ after a shot (+0xB8, +0xBC), the effects and sounds, and what the displays and s
 
 ## The ball's bombs
 
-The Morph Ball has a gun part of its own, of the plain class. Its primary gun is "Bomb" (`CBombGun`), its secondary one the Power Bomb, which isn't ported. So the fire button lays a bomb as it is pressed, on the same way through "GUN" and "FIRE" as a shot; none of the ball's actions has
+The Morph Ball has a gun part of its own, of the plain class. Its primary gun is "Bomb" (`CBombGun`), its secondary one the Power Bomb ([below](#the-power-bomb)). So the fire button lays a bomb as it is pressed, on the same way through "GUN" and "FIRE" as a shot; none of the ball's actions has
 "Cant Fire". A bomb is an actor out of the store, `bomb`, as a missile is. `src/game/world/bomb_movement.h`.
 
 - **One can be laid** (0x5E3468) with the item "ITEM_WEAPON_BOMB" while one is at rest in the store. The actor file has four made ahead, so never more than four lie there. There is no time to wait between two.
@@ -160,6 +160,21 @@ The Morph Ball has a gun part of its own, of the plain class. Its primary gun is
 **Left out:** that it goes round with ground that turns itself (0x2A52E0), the lists of bombs (0x2A59C4, 0x2A4818, 0x2A5410, 0x2E2F64), a creature that sets one off early (0x2A4AEC), what a boss's AI (its vtable +0x16C) and the scripts hear of one laid ("OnBombFire") and gone off
 ("OnExplosion"), which make the sounds, the effects (0x1A058C, 0x1C5C40), and the queen's bombs, for which the ball's action names another actor.
 
+### The power bomb
+
+It is a bomb of its own class (`CPowerBombMovement`, `src/game/world/bomb_movement.h`) and an actor of its own, `powerbomb`. The ball lays it with R held and the fire button.
+
+- **One can be laid** (0x5A87B8) with one left ("ITEM_WEAPON_POWER_BOMB_CURRENT") and one at rest in the store. The actor file has a single one, so there is no second while the first is out, 1.5 seconds and more after it went off. The gun's seconds between two aren't asked.
+- **Laid** (0x2B17E8) it lies and waits as a bomb does, 0.81 seconds. Its numbers are the tunable numbers "PowerBomb".
+- **It goes off** (0x347718) with a flash: the first screen fade goes to white in a second, to an alpha of 0.15, and back in half a second once the wave is at its widest (0x15C8F8).
+- **The wave** (0x347AF4) grows by 1500 a second until it is wider than 1500. Then it shrinks twice as fast and touches nothing any more, and at 0 the bomb is gone. In each step in which it grows it is a circle as a bomb's blast is, with the same search (0x2A5554), but on the layers 0x1480: all but the
+  player's. It stays where it went off.
+- **Blocks:** those that a bomb breaks and those of power bombs (0x5B2858), walls or not between them; the others are uncovered. Only groups that are on are there to be found, so not those of other rooms. Ten blocks of a group in a step at most, so a big group goes in several.
+- **Creatures and things** are hit as by a bomb. Most lose all their life ([life.md](life.md)). Whom it hurt it doesn't hurt again.
+- **Whoever plays** isn't hurt. As it goes off, and only then, it asks for the player where it lies (0x347DA0). A ball that rolls is left alone; one that clings by the Spider Ball is flung off what it clings to (0x33FFEC), which isn't ported, as the Spider Ball isn't.
+
+**Left out:** its effects (0x1A058C, 0x26A488), the camera's shaking (0x26EFC0), what the scripts hear, which makes the sounds ("OnPowerBombFire", "OnExplosion"), what the boss of the place does (0x3DA914), that the game remembers the last one (0x26D0CC), and the queen's (`CPowerBombQueenMovement`).
+
 ## How it is checked
 
 `shot_pictures`: the set-up's numbers, and Samus's shots, plain, charged and three at once, among drawn walls: after each step what every shot keeps, the lists and the corners made of them. `shot_picture_corners`: drawn pictures, mirrored, turned or not, without a size, more than there is With both, the material's settings and what is told to it. `draw_billboards_0058D740`, `draw_billboards_twice_0058BDC0`: every setting and draw. `draw_world_0058F59C`: their place in the order among models. `kinds_of_surface`: the vertex program. `samus_in_play` counts the draws of each shot, and leaves the level while one flies.
@@ -170,7 +185,7 @@ left, whether one can be fired, which parts of her model are shown, and what a m
 without, and fires one: it leaves her cannon, flies by its speed as its actor file says, is shown where it is and turned its way, and is at rest again once it is far away and out of sight. Before that she breaks the block at x 700 with one, standing right at it. Last a hornoad gets three: one that the test lets do no harm
 bounces off and goes, one that finds twice its life takes its damage and makes it flash, and one that finds just its life kills it.
 
-`bombs_hurt`: the blast as it grows, among up to 15 that lie about it in drawn sizes on drawn layers, with a character's life part, a thing's or none, dead, about to go, not to be met, or the one who plays: what each part is told, bit by bit, and whom the bomb remembers. `bombs_into_blocks`: beside, on the corners of and
+`bombs_hurt`: the blast as it grows, among up to 15 that lie about it in drawn sizes on drawn layers, with a character's life part, a thing's or none, dead, about to go, not to be met, or the one who plays: what each part is told, bit by bit, and whom the bomb remembers. After the bombs come power bombs, laid beside one who plays, or right at them, as the ball or not. `bombs_into_blocks`: beside, on the corners of and
 within blocks of every kind, covered or not, with hits locked or not and under each rule: what the blocks are and the walls around them. In the first level `ball_in_play` breaks a block of bombs with one and rolls on, and hurts a hornoad.
 
 `projectiles`: drawn flights of the missile and of the plain class that it derives from: made, begun, given a shooter who walks, falls, goes or isn't there, pushed, with and without gravity, a time and a distance, and begun anew. All that it keeps, its place and its angles are compared after each call.
@@ -181,7 +196,7 @@ of the hit. `missiles_into_blocks`: into blocks of every kind, broken by drawn s
 Stood in for in all three: that its collider is found by its name, a life part's own answer to the hit, that an action starts, the rumble, the effects, and what deletes it.
 
 `bombs`: whether one can be laid, laid by the gun and by itself over drawn places of the ball with and without ground, used again, and its steps at drawn frame lengths until it goes, with its own numbers and with drawn ones, moved and turned as nothing ported does.
-Stood in for: the actor out of the store and how many are at rest, the player's items, what the blast meets, the effects, the scripts, whether the model is seen, and what deletes it. `ball_in_play` lays them in the first level by the button.
+After the bombs come power bombs, with the flash that each asks for. Stood in for: the actor out of the store and how many are at rest, the player's items, the fades, what the blast meets, the effects, the scripts, whether the model is seen, and what deletes it. `ball_in_play` lays them in the first level by the button, and a power bomb with R held, which breaks a block of its kind at the end of a cave.
 
 `samus_shoots`: Samus with drawn models, animation trees, actions and their tags, walking, jumping, crouching and aiming freely, while the fire button is tapped, held, held from before, and let go and pressed within a step. The whole step is compared, in the order above:
 her buttons' messages, aim, movement, gun, animation, model, "FIRE" and the shots, on both sides from the same place. Compared after each: what her movement, animations, aim, gun and "FIRE" keep, and every shot. `samus_shoots_in_first_level`: the same with her own files, her recoils

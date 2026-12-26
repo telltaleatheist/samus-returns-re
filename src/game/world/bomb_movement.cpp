@@ -7,6 +7,8 @@
 #include "game/collision/find_contact.h"
 #include "game/collision/shape.h"
 #include "game/collision/space.h"
+#include "game/engine/fades.h"
+#include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/reflection/declare.h"
 #include "game/world/ball_movement.h"
@@ -27,11 +29,15 @@ bool is_something(float x) {
     return crt::gt_or_nan(canonical(x - kHardly), 0) || crt::lt_or_nan(canonical(x + kHardly), 0);
 }
 
-constexpr uint32_t kBlastLayers = 0x14A0;
+constexpr uint32_t kBlastLayers = kHittableEnemyNoAutoaim | kHittableProp | kHittableEnemy | kHittablePlayer;
+constexpr uint32_t kWaveLayers = kBlastLayers & ~kHittablePlayer;
+
+constexpr float kWhite[3] = {1, 1, 1}, kFlashAlpha = 0.15f;
 
 }  // namespace
 
 constinit CClass CBombMovement::s_class = a_class<CBombMovement, CWeaponMovement>("CBombMovement");
+constinit CClass CPowerBombMovement::s_class = a_class<CPowerBombMovement, CBombMovement>("CPowerBombMovement");
 
 // @ 0x002A5288
 void CBombMovement::declare(Declare<CBombMovement>& d) { d.field<&CBombMovement::m_effect>("m_sCollisionFX", ""); }
@@ -71,12 +77,13 @@ void CBombMovement::take_step(float delta) {
         if (!(m_waits_for > before) || crt::gt_or_nan(m_waits_for, m_waited)) return;
         m_waited = m_waits_for;
         go_off();
+        if (!m_went_off) return;                     // a power bomb
     }
     m_stayed = canonical(m_stayed + delta);
     if (m_radius < m_farthest) {
         const float next = canonical(canonical(canonical(m_farthest * delta) / m_grows_for) + m_radius);
         m_radius = crt::le_or_nan(next, m_farthest) ? next : m_farthest;
-        blast(kBlastLayers);
+        blast(m_radius, kBlastLayers, &CBombMovement::blast_meets);
     }
     if (m_stayed >= m_stays_for) game_entities().delete_later(*entity);
 }
@@ -95,25 +102,25 @@ void CBombMovement::where_laid(const CEntity& by, Vector3* at, Vector3* angles) 
     at->z = canonical(canonical(by.mC0 + entity->mC0) + at->z);
 }
 
-void CBombMovement::blast(uint32_t layers) {
+void CBombMovement::blast(float radius, uint32_t layers, void (CBombMovement::*meets)(CEntity&, const Touch&)) {
     if (!g_level_shapes) return;
     const Vector3 at = entity->place.place();
     CircleShape circle;
-    circle.m_radius = m_radius;
+    circle.m_radius = radius;
     NearestOfEachOfTwelve touches(at);
     g_level_shapes->m_space.test_shape(layers, circle, place_and_scale(at, {1, 1, 1}), &touches);
     for (uint32_t i = 0; i < touches.m_count; ++i) {
         const Touch& touch = touches.m_touches[i];
         const Collider* const its = touch.m_collider.get();
         if (!its) continue;
-        if (its->m_whose == Whose::kEntitys) blast_meets(*its->m_part->entity, touch);
-        else if (BlockGroup* const group = g_level_blocks ? g_level_blocks->group_of(*its) : nullptr) blast_blocks(*group, at, touch);
+        if (its->m_whose == Whose::kEntitys) (this->*meets)(*its->m_part->entity, touch);
+        else if (BlockGroup* const group = g_level_blocks ? g_level_blocks->group_of(*its) : nullptr) blast_blocks(*group, at, radius, touch);
     }
 }
 
-void CBombMovement::blast_blocks(BlockGroup& group, const Vector3& at, const Touch&) {
+void CBombMovement::blast_blocks(BlockGroup& group, const Vector3& at, float radius, const Touch&) {
     if (g_block_rules.m_hits_are_locked) return;
-    for (Block* const block : group.within({at.x, at.y}, m_radius))
+    for (Block* const block : group.within({at.x, at.y}, radius))
         if (block->m_kind != BlockKind::kBaby) g_level_blocks->set_state(*block, breaks(block->m_kind) ? BlockState::kBroken : BlockState::kStanding, false);
 }
 
@@ -147,6 +154,58 @@ void CBombMovement::blast_hits(CEntity& whom, const Touch& touch) {
 // Left out: its effect (0x001A058C), and the sound that its script makes ("OnExplosion", 0x0020F0F0).
 void CBombMovement::go_off() {
     m_went_off = true;
+    if (CComponent* const model = entity->way(Way::kModelUpdater)) model->set_visible(false);
+}
+
+// @ 0x00347CB4
+void CPowerBombMovement::declare(Declare<CPowerBombMovement>& d) {
+    using C = CPowerBombMovement;
+    d.field<&C::m_farthest_reach>("m_fExplosionMaxRadius", 1500.0f);
+    d.field<&C::m_reach_speed>("m_fExplosionSpeed", 1500.0f);
+    d.field<&C::m_alerts_ball_within>("m_fRadiusToAlertMorphball", 75.0f);
+}
+
+void CPowerBombMovement::renew() {
+    CBombMovement::renew();
+    m_reach = 0;
+    m_waits = m_grows = true;
+}
+
+void CPowerBombMovement::put_away() { g_game->m_first_fade.fade_in(0, 0, kFlashAlpha, kWhite); }
+
+// No step of a movement's own once it went off: the wave stays where it began.
+void CPowerBombMovement::take_step(float delta) {
+    if (m_waits) return CBombMovement::take_step(delta);
+    m_waited = canonical(m_waited + delta);
+    if (!m_grows) {
+        m_reach = canonical(m_reach - canonical(m_reach_speed * canonical(delta * 2.0f)));
+        if (m_reach < 0) game_entities().delete_later(*entity);
+        return;
+    }
+    m_reach = canonical(m_reach + canonical(m_reach_speed * delta));
+    if (m_reach > m_farthest_reach) {
+        m_grows = false;
+        g_game->m_first_fade.fade_in(0, 0.5f, kFlashAlpha, kWhite);
+    }
+    blast(m_reach, kWaveLayers, &CBombMovement::blast_hits);
+}
+
+bool CPowerBombMovement::breaks(BlockKind kind) const { return kind <= BlockKind::kBomb || kind == BlockKind::kPowerBomb; }
+
+// It asks only for the one who plays, where it went off, and leaves a ball that rolls alone. Left out: one that clings by the Spider Ball (its +0x284 is 2) is
+// flung off (0x0033FFEC).
+void CPowerBombMovement::blast_meets(CEntity& whom, const Touch&) {
+    const CEntity* const player = game_entities().m_player.get();   // FIX (A): the original reads through null without one
+    if (!player || !dynamic_cast<const CMorphBallMovement*>(player->way(Way::kMovement)) || has_met(whom)) return;
+    m_met.push_back(EntityHandle(&whom));
+}
+
+// Left out: its effects (0x001A058C, 0x0026A488), the camera's shaking (0x0026EFC0), the sound that its script makes ("OnExplosion", 0x0020F0F0), and what the boss of
+// the place does (0x003DA914).
+void CPowerBombMovement::go_off() {
+    g_game->m_first_fade.fade_out(1.0f, kFlashAlpha, kWhite, false);
+    m_waits = false;
+    blast(m_reach, kHittablePlayer, &CBombMovement::blast_meets);
     if (CComponent* const model = entity->way(Way::kModelUpdater)) model->set_visible(false);
 }
 

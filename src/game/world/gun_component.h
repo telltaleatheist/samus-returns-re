@@ -1,4 +1,4 @@
-// Samus's guns, as her actor file names them, and the one in use. Of them the power beam's, the missiles' and the ball's bombs are ported: the log names the others, and the
+// Samus's guns, as her actor file names them, and the one in use. Of them the power beam's, the missiles' and the ball's two are ported: the log names the others, and the
 // calls about them do nothing. docs/shots.md, "Her guns" and "From the button to the shot".
 #pragma once
 #include <cstdint>

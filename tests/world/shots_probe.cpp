@@ -13,17 +13,20 @@
 #include "crt/random.h"
 #include "game/combat/guns.h"
 #include "game/combat/shots.h"
+#include "game/engine/fades.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/engine/game_clock.h"
 #include "game/graphics/frame_drawing.h"
 #include "game/graphics/held_billboards.h"
 #include "game/graphics/screen_point.h"
+#include "game/lua/script_garbage.h"
 #include "game/tunables/ability_tunables.h"
 #include "game/tunables/weapon_tunables.h"
 #include "no_actions.h"
 #include "game/world/actor_class_parts.h"
 #include "game/world/blocks.h"
+#include "game/world/ball_movement.h"
 #include "game/world/bomb_movement.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity_lists.h"
@@ -33,6 +36,10 @@
 #include "game/world/life_component.h"
 #include "game/world/movement.h"
 #include "game/world/projectile_movement.h"
+
+extern "C" {
+#include "lauxlib.h"
+}
 
 using namespace said_shapes;
 
@@ -190,15 +197,17 @@ std::unique_ptr<Flying> flying;
 struct Laid {
     CEntity entity;
     CCharClassWeaponMovement settings;
-    CBombMovement moves;
-    Laid() {
+    CBombMovement plain;
+    CPowerBombMovement power;
+    CBombMovement& moves;
+    explicit Laid(bool is_power) : moves(is_power ? power : plain) {
         moves.take_settings(&settings, false);
         moves.entity = &entity, entity.ways[size_t(Way::kMovement)] = &moves;
         moves.renew();
         moves.m_waited = 0.8f;
     }
     void say_all() const {
-        said += "bomb", say(uint32_t(entity.is_going), uint32_t(moves.m_went_off), moves.m_radius, uint32_t(moves.m_met.size())), said += "\n";
+        said += "bomb", say(uint32_t(entity.is_going), uint32_t(moves.m_went_off), moves.m_radius, uint32_t(moves.m_met.size()), power.m_reach), said += "\n";
     }
 };
 std::unique_ptr<Laid> laid;
@@ -237,6 +246,8 @@ int main() {
     GameClock clock{};
     g_clock = &clock;
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
+    g_game->m_first_fade.m_rectangle = new FadeRectangle;            // for a power bomb's flash, which asks the scripts too
+    lua::g_state = luaL_newstate();
     std::map<uint32_t, std::unique_ptr<Creature>> creatures;
     std::vector<Billboard> pictures;
     auto& boosts = CTunableAbilityEnergyWave::s_tunable;             // 1 for each name but one, as in shots.py
@@ -366,13 +377,15 @@ int main() {
                 break;
             }
             case 'M': ++g_step_count, flying->moves->step(read_one<float>()), flying->say_all(); break;
-            case 'n': {                                           // a bomb; a: its kinds. The one of that collider plays
+            case 'n': {                                           // a bomb; a: its kinds; b, bits: a power bomb, the one of that collider, who plays, is the ball
                 const Vector3 at = read_one<Vector3>();
                 game_entities().m_going.clear();
-                laid = std::make_unique<Laid>();
+                laid = std::make_unique<Laid>(step.b & 1);
                 laid->entity.place.put_at(at);
-                laid->moves.m_farthest = read_one<float>(), laid->moves.m_hit.m_kinds = step.a, laid->moves.m_hit.m_by = shooter ? &shooter->entity : nullptr;
+                (step.b & 1 ? laid->power.m_farthest_reach : laid->plain.m_farthest) = read_one<float>(), laid->moves.m_hit.m_kinds = step.a, laid->moves.m_hit.m_by = shooter ? &shooter->entity : nullptr;
                 game_entities().m_player = c && c->m_part ? EntityHandle(c->m_part->entity) : EntityHandle{};
+                static CMorphBallMovement ball;
+                if (c && c->m_part) c->m_part->entity->ways[size_t(Way::kMovement)] = step.b & 2 ? &ball : nullptr;
                 laid->say_all();
                 break;
             }

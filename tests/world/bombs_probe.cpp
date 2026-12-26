@@ -1,6 +1,7 @@
 // Our bombs of the Morph Ball on the requests of tests/world/bombs.py, which has the original's side. stdin: a command to a line, numbers as their bits; stdout: after each
 // what the bomb's movement keeps and where it is.
 #include <bit>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <iostream>
@@ -13,6 +14,7 @@
 #include "game/base/memory_stream.h"
 #include "game/collision/collider.h"
 #include "game/combat/guns.h"
+#include "game/engine/fades.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/file/devices.h"
@@ -38,15 +40,17 @@ struct Model : CComponent {
     void set_visible(bool visible) override { seen = visible; }
 };
 
+CPowerBombMovement* power(CBombMovement& its) { return dynamic_cast<CPowerBombMovement*>(&its); }
+
 struct Lying {
     CEntity entity;
     CCharClassWeaponMovement settings;
     Model model;
     CBombMovement* moves;
-    Lying() {
+    explicit Lying(bool power) {
         settings.name = StringId("MOVEMENT");
         settings.m_kinds = 0x5A;
-        auto its = std::make_unique<CBombMovement>();
+        std::unique_ptr<CBombMovement> its = power ? std::make_unique<CPowerBombMovement>() : std::make_unique<CBombMovement>();
         moves = its.get();
         its->take_settings(&settings, false);
         entity.add(std::move(its));
@@ -60,36 +64,39 @@ struct Ball {
     CMovementComponent moves;
     CInventoryComponent items;
     Collider floor;
-    CBombGun gun;
+    CBombGun plain;
+    CPowerBombGun power;
     Ball() {
         entity.ways[static_cast<size_t>(Way::kMovement)] = &moves, entity.ways[static_cast<size_t>(Way::kInventory)] = &items;
-        gun.m_entity = &entity;
+        plain.m_entity = power.m_entity = &entity;
+        power.m_left_item = StringId("ITEM_WEAPON_POWER_BOMB_CURRENT");
         game_entities().m_player = EntityHandle(&entity), game_entities().m_second_player = EntityHandle(&entity);
     }
 };
 
 void text(MemoryStream& to, const std::string& what) { to.write(what.c_str(), static_cast<uint32_t>(what.size() + 1)); }
 
-// The one actor file there is, "bomb": kept in store, one of it, with its movement and no settings.
+// The actor files "bomb" and "powerbomb": kept in store, one of each, with its movement and no settings.
 struct Actor : file::Storage {
-    std::vector<uint8_t> data;
-    Actor() {
+    static std::vector<uint8_t> made(const std::string& name) {
+        std::vector<uint8_t> data;
         MemoryStream to;
         const auto put = [&to](auto value) { to.write(&value, sizeof value); };
-        text(to, "MSAD123"), text(to, "bomb"), text(to, "");
+        text(to, "MSAD123"), text(to, name), text(to, "");
         put(uint8_t{0});
         for (int i = 0; i < 9; ++i) put(0.0f);
         put(uint8_t{0}), put(int32_t{1}), put(int32_t{0});
         for (const uint8_t each : {1, 0, 0}) put(each);
         text(to, "Weapons"), put(uint8_t{0}), put(int32_t{0}), put(int32_t{0}), put(int32_t{1});
-        text(to, "MOVEMENT"), text(to, "CBombMovement");
+        text(to, "MOVEMENT"), text(to, name == "bomb" ? "CBombMovement" : "CPowerBombMovement");
         put(int32_t{0}), put(0.0f), put(int32_t{0}), put(int32_t{0});
         put(int32_t{0});                                 // no actions
         data.resize(to.size());
         to.move_to(0), to.read(data.data(), to.size());
+        return data;
     }
-    file::Status read(const std::string&, std::vector<uint8_t>* out) override { return *out = data, file::Status::Ok; }
-    file::Status size(const std::string&, uint64_t* out) override { return *out = data.size(), file::Status::Ok; }
+    file::Status read(const std::string& path, std::vector<uint8_t>* out) override { return *out = made(path), file::Status::Ok; }
+    file::Status size(const std::string& path, uint64_t* out) override { return *out = made(path).size(), file::Status::Ok; }
     file::Status write(const std::string&, const uint8_t*, size_t) override { return file::Status::NoSize; }
 };
 
@@ -109,6 +116,10 @@ void show(Lying& all) {
     say("hits", {bits(m.m_hit.m_damage), m.m_hit.m_kinds, bits(m.m_hit.m6C), bits(m.m_hit.m70), bool(m.m_shooter)});
     say("at", all.entity.place.place()), say("angles", all.entity.place.angles());
     say("going", {all.entity.is_going, all.model.seen});
+    const FadeRectangle& flash = *g_game->m_first_fade.m_rectangle;
+    say("flash", {g_game->m_first_fade.m_is_out, static_cast<uint32_t>(std::lround(flash.m_length * 1000)), bits(flash.m_from.r), bits(flash.m_from.a), bits(flash.m_to.a)});
+    if (const CPowerBombMovement* const its = power(*all.moves))
+        say("wave", {its->m_waits, its->m_grows, bits(its->m_reach), bits(its->m_alerts_ball_within), bits(its->m_farthest_reach), bits(its->m_reach_speed)});
     std::printf(".\n");
     std::fflush(stdout);
 }
@@ -125,8 +136,10 @@ int main() {
     files.add(std::make_unique<file::StorageDevice>(StringId("memory"), &file))->open();
     ActorClasses classes(files);
     EntityStore& store = *new EntityStore(game_entities(), classes);   // stays to the end, as does its class
-    CCharClass& stored = *classes.load(StringId("bomb"), "memory:bomb");
-    store.make(stored, false);
+    for (const char* const name : {"bomb", "powerbomb"}) store.make(*classes.load(StringId(name), (std::string("memory:") + name).c_str()), false);
+    g_game->m_first_fade.m_rectangle = new FadeRectangle;
+    constexpr float kWhite[3] = {1, 1, 1};
+    g_game->m_first_fade.fade_in(0, 0, 0.15f, kWhite);
     Ball& ball = *new Ball;
     std::unique_ptr<Lying> all;
     for (std::string line; std::getline(std::cin, line);) {
@@ -145,14 +158,16 @@ int main() {
         };
         if (what == "new") {
             game_entities().m_going.clear();         // the one before is of the test, not of the lists
-            all = std::make_unique<Lying>();
+            all = std::make_unique<Lying>(given[0] != 0);
         } else if (what == "renew") {
             game_entities().m_going.clear();
             all->entity.is_going = false, all->model.seen = true;
+            all->moves->put_away();
             all->moves->renew();
         } else if (what == "numbers") {
             CBombMovement& m = *all->moves;
             m.m_farthest = number(0), m.m_grows_for = number(1), m.m_stays_for = number(2), m.m_waits_for = number(3);
+            if (CPowerBombMovement* const its = power(m)) its->m_farthest_reach = number(4), its->m_reach_speed = number(5);
         } else if (what == "speed") {
             all->moves->speed = place(0), all->moves->m_turns = number(3);
         } else if (what == "held") {
@@ -165,16 +180,21 @@ int main() {
             all->entity.put_at(at), all->entity.face(angles);
         } else if (what == "fire") {                 // the ball, the bomb's three numbers, the time, that of the last one, the seconds between, the item, and how many are at rest
             stands();
-            CTunableBomb& numbers = CTunableBomb::s_tunable;
-            numbers.damage = number(8), numbers.source.kinds = given[9], numbers.heat = number(10);
-            g_game->m_game_time = number(11), ball.gun.m_fired_at = number(12), ball.gun.m_between = number(13);
-            ball.items.set(StringId("ITEM_WEAPON_BOMB"), number(14));
-            auto& kept = *store.kept().find(StringId("bomb"))->value;
+            const bool is_power = power(*all->moves) != nullptr;
+            const auto takes = [&](auto& numbers) { numbers.damage = number(8), numbers.source.kinds = given[9], numbers.heat = number(10); };
+            if (is_power) takes(CTunablePowerBomb::s_tunable);
+            else takes(CTunableBomb::s_tunable);
+            CGun& gun = is_power ? static_cast<CGun&>(ball.power) : ball.plain;
+            const StringId item(is_power ? "ITEM_WEAPON_POWER_BOMB_CURRENT" : "ITEM_WEAPON_BOMB");
+            g_game->m_game_time = number(11), gun.m_fired_at = number(12), gun.m_between = number(13);
+            ball.items.set(item, number(14));
+            auto& kept = *store.kept().find(StringId(is_power ? "powerbomb" : "bomb"))->value;
             const int32_t at_rest = kept.at_rest;
             if (!given[15]) kept.at_rest = 0;
-            const bool can = ball.gun.can_fire(), left = ball.gun.fire({});
+            const bool can = gun.can_fire(), left = gun.fire({});
             say("fires", {can, left});
             if (left) {
+                say("left", {bits(ball.items.amount(item))});
                 CEntity& bomb = *kept.rows[0].entity;
                 const auto& its = *static_cast<const CBombMovement*>(bomb.way(Way::kMovement));
                 say("shot", {its.m_shooter.get() == &ball.entity, bits(its.m_hit.m_damage), its.m_hit.m_kinds, bits(its.m_hit.m6C), bits(its.m_hit.m70)});

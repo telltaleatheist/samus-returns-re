@@ -1,4 +1,4 @@
-// The guns that Samus's gun part holds, and how they fire. The power beam's, the missiles' and the ball's bombs are ported. docs/shots.md, "Her guns".
+// The guns that Samus's gun part holds, and how they fire. The power beam's, the missiles' and the ball's two are ported. docs/shots.md, "Her guns".
 #pragma once
 #include <cstdint>
 
@@ -122,6 +122,21 @@ class CSecondaryGun : public CGun {
 
  protected:
     CSecondaryGun() = default;                       // @ 0x002B2374
+};
+
+// vtable 0x006CCE38. The Morph Ball's, which lays one at a time.
+class CPowerBombGun : public CSecondaryGun {
+ public:
+    static constexpr uint32_t k3dsSize = 0x15B0;
+    static CClass s_class;   // @ 0x00790110
+    static void declare(Declare<CPowerBombGun>&) {}                  // @ 0x002B17E4
+    const CClass* get_class() const override { return &s_class; }
+
+    // One is left, and the store's is at rest: so the one before is gone. The seconds between two aren't asked. @ 0x005A87B8
+    bool can_fire() const override;
+    bool fire(const FireKind& how) override;         // @ 0x002B17E8, with 0x005A877C, 0x005A878C, 0x005A879C
+    float left() const override;                     // of who plays. @ 0x002B0D7C
+    float most() const override;                     // the original's table has none, as nothing asks it
 };
 
 // vtable 0x006CE930

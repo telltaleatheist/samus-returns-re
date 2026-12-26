@@ -1,6 +1,6 @@
 // The game itself, without a window, in the first level, with the Morph Ball in Samus's bag. All by the stick and the button that a player has: before a passage too low to walk
 // into she crouches, shoots the blocks in it, pushes the stick down once more and is the ball, rolls through, can't stand up in there, falls down a step at its end, is stopped by a wall and stands up.
-// She becomes the ball in a jump too, and the ball jumps once she has the Spring Ball, and lays bombs once she has those. Elsewhere it falls through a gap in the floor, breaks a block with a bomb and hurts a creature with one. Spikes throw the ball, and it goes on; and when they take the last energy it is Samus who dies.
+// She becomes the ball in a jump too, and the ball jumps once she has the Spring Ball, and lays bombs once she has those. Elsewhere it falls through a gap in the floor, breaks a block with a bomb, another with a power bomb, and hurts a creature with one. Spikes throw the ball, and it goes on; and when they take the last energy it is Samus who dies.
 // It prints what is so on the way. With MSR_PICTURES, a folder, pictures of it are saved there, which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <algorithm>
 #include <cmath>
@@ -21,6 +21,7 @@
 #include "game/graphics/animation_nodes.h"
 #include "game/graphics/animation_tree.h"
 #include "game/graphics/draw.h"
+#include "game/engine/fades.h"
 #include "game/graphics/draw_state.h"
 #include "game/graphics/drawer.h"
 #include "game/graphics/flat_pass.h"
@@ -38,6 +39,7 @@
 #include "game/world/bomb_movement.h"
 #include "game/world/entity_lists.h"
 #include "game/world/input_component.h"
+#include "game/world/inventory_component.h"
 #include "game/world/level_loading.h"
 #include "game/world/model_component.h"
 #include "game/world/player_life.h"
@@ -52,7 +54,7 @@ using namespace msr::game;
 
 namespace {
 
-constexpr uint32_t kAsk = 60, kPut = 200, kFrames = 2000;
+constexpr uint32_t kAsk = 60, kPut = 200, kFrames = 2230;
 int right = 0, wrong = 0;
 std::string wrong_ones;
 
@@ -177,6 +179,7 @@ struct Part {
 constexpr float kStands = 126.6f, kLies = 42;         // Samus's place above the floor, and the ball's
 constexpr float kFloor = -4100, kPassage = 10100, kEdge = 11500, kFarWall = 11600, kBelow = -4600;   // where the first level has the Morph Ball: a passage 100 high, and a step of 500 behind it
 constexpr float kDeep = -7900, kShaft = 6285, kSecond = 6400, kDeeper = -8500, kSecondBlock = 7100;   // another passage, with a shaft 115 wide down to a third one, and a block in that
+constexpr float kPowerBlock = 6500, kPowerBlockLies = -9000, kCave = -9200;   // and one of power bombs at the end of a cave below that
 bool stood_in_passage = false, jumped_without = false;
 float energy = 0;
 
@@ -358,6 +361,51 @@ const Part kParts[] = {
         check(broke > 80 && is_ball() && block->m_state == BlockState::kBroken, "a bomb breaks it, and the ball rolls on where it was");
         return true;
     }},
+    // With R held the button lays these. The block lies in the corner of the cave, above its floor.
+    {"a power bomb", 220, [](uint32_t since) {
+        static const Block* block = nullptr;
+        static const CPowerBombMovement* its = nullptr;
+        static Vector3 began{0, 0, 0};
+        static uint32_t went_off = 0, broke = 0, gone = 0;
+        static float widest = 0, had = 0;
+        const auto left = [] { return items_for(who())->amount(StringId("ITEM_WEAPON_POWER_BOMB_CURRENT")); };
+        InputListener& to = dynamic_cast<CInputComponent*>(who().way(Way::kInput))->m_listener;
+        auto& hers = *dynamic_cast<CPlayerLifeComponent*>(who().way(Way::kLife));
+        if (since % 50 == 0) hers.set_life(99, true);   // the air down here is poison
+        if (!since) {
+            who().put_at({kPowerBlock - 500, kCave + kLies, at().z}), moves().set_speed({0, 0, 0});
+            for (const auto& group : g_level_blocks->m_groups)
+                for (const Block& each : group->m_blocks)
+                    if (each.m_kind == BlockKind::kPowerBomb && each.m_at.x == kPowerBlock && each.m_at.y == kPowerBlockLies) block = &each;
+            script::call("Game.SetItemAmount", {"morphball", "ITEM_WEAPON_POWER_BOMB_MAX", 5.0f});
+        }
+        if (since < 200) to.take({kInputR, since ? InputEvent::kHeld : InputEvent::kPressed, 0.0f, 1.0f});
+        if (since >= 10 && since < 60 && since != 30) fire((since - 10) % 5);   // the first button and more of them
+        if (since == 29) check(bombs().empty(), "with R held and no power bomb left none is laid");
+        if (since == 30) script::call("Game.SetItemAmount", {"morphball", "ITEM_WEAPON_POWER_BOMB_CURRENT", 2.0f});
+        if (since % 2 == 0) save(2800 + since);
+        if (const auto all = bombs(); !its && !all.empty()) {
+            its = dynamic_cast<const CPowerBombMovement*>(all[0]);
+            began = at();
+            check(its && all.size() == 1 && left() == 1, "with two left R and the fire button lay a power bomb, and one is left");
+        }
+        if (!its) return since > 60;
+        if (!went_off && !its->m_waits) {
+            went_off = since, had = hers.m_life;
+            const FadeRectangle& flash = *g_game->m_first_fade.m_rectangle;
+            check(g_game->m_first_fade.m_is_out && flash.m_to.r == 1 && flash.m_to.a > 0.1f, "it goes off with a white flash");
+        }
+        if (went_off && since == went_off + 2) check(hers.m_life == had, "which does the ball no harm");
+        if (!gone && went_off) widest = std::max(widest, its->m_reach);
+        if (!broke && block && block->m_state == BlockState::kBroken) broke = since;
+        if (!gone && went_off && bombs().empty()) gone = since;
+        if (since < 200) return false;
+        std::printf("it goes off after step %u, its wave is %.0f wide, the block breaks at step %u, and it is gone at %u\n", went_off, double(widest), broke, gone);
+        check(broke > went_off && gone > broke && widest >= 1500, "its wave breaks a block of power bombs at the end of the cave, and then it is gone");
+        check(left() == 1, "the button lays no second one before that");
+        check(is_ball() && std::hypot(at().x - began.x, at().y - began.y) < 1, "and the ball stays where it lies");
+        return true;
+    }},
     {"a creature", 160, [](uint32_t since) {
         static CEntity* whom = nullptr;
         static float had = 0;
@@ -462,6 +510,6 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 33 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 33 && !wrong ? 0 : 1;
+    if (right != 40 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 40 && !wrong ? 0 : 1;
 }

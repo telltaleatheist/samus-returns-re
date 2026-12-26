@@ -8,7 +8,7 @@ Stood in for: whose a collider is (0x1EB828), the action's tags (0x1ED38C), the 
 about a shot: it takes it, and in "hurts" gives a drawn answer, and what it was told is compared. "missiles", "missiles_into_blocks": what flies as an actor of its own (src/game/world/projectile_movement.h) and its way through the same shapes and
 blocks: out of the gun (0x2DC0A8), then its steps with its own collider or without one (0x36B2B0, 0x36BC28, 0x36BA68, 0x36C320, 0x2E3234, 0x2F4738, 0x36C374), on each side.
 "bombs_hurt", "bombs_into_blocks": the blast of the Morph Ball's bomb (src/game/world/bomb_movement.h) as it grows (0x2A4C24, 0x2A5554, 0x6BA36C) into creatures and things
-(0x2A58FC, 0x2A5100, 0x2E254C, 0x2E2980) and into blocks (0x2A57C0, 0x5B4364, 0x5A8538).
+(0x2A58FC, 0x2A5100, 0x2E254C, 0x2E2980) and into blocks (0x2A57C0, 0x5B4364, 0x5A8538), and the power bomb's (0x347718, 0x347AF4, 0x347DA0, 0x33FFEC, 0x5B2858).
 "drawn": shots among shapes, and the
 cases by themselves; no block is there. "real": the same through the walls of the cartridge's levels. "blocks": into blocks of every kind, with the original's own (0x5B4B04, 0x15D7AC, 0x548410, 0x548528, 0x1BBE5C), under each of the rules that scripts set;
 stood in for there is also what blocks.py names, but its pool: the blocks have no models. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
@@ -483,7 +483,8 @@ def into_blocks(rng, missiles=False, bombs=False):
     if bombs:
         with_bombs()
     states = collections.Counter()
-    for turn in range(24):
+    for turn in range(36 if bombs else 24):
+        power = turn >= 24
         both = walls(rng, (9000, 0, 10, 10))
         some, cells = [], []
         for left in (-1000, 0, 1000):
@@ -508,7 +509,7 @@ def into_blocks(rng, missiles=False, bombs=False):
                 width, (left, low, _) = rng.choice(WIDTHS), rng.choice(cells)
                 beside = rng.choice(((left + 100 + width, low + rng.uniform(0, 100)), (left - width, low + rng.uniform(0, 100)), (left + rng.uniform(0, 100), low + 100 + width), (left + 50, low - width)))
                 at = rng.choice(((x, y), (x, y), (left, low), beside))   # on a corner now and then, or just as far off as it reaches
-                bomb(both, (*at, 0), width=width, steps=rng.choice((3, 14)), after=lambda: both.do("b"))
+                bomb(both, (*at, 0), width=width, steps=rng.choice((3, 14)), after=lambda: both.do("b"), how=POWER if power else 0)
                 both.do("T", more=floats(1 / 30))
                 continue
             if missiles:                                     # by a line, as here it has no collider
@@ -533,12 +534,13 @@ def into_blocks(rng, missiles=False, bombs=False):
         for group in blocks.groups():
             for i in range(word(group + 0x38)):
                 _, kind, *_ = one = words(word(group + 0x3C) + 0x50 * i, 20)
-                states[blocks.KINDS[(kind & 0x3FF) >> 5], one[14] & 0xFF] += 1
+                states[(b"for a power bomb " if power else b"") + blocks.KINDS[(kind & 0x3FF) >> 5], one[14] & 0xFF] += 1
         both.do("E")
         both.do("b")
     if bombs:                                                # with the first two, those of whatever breaks them; the others are uncovered
-        if min(states[kind, 2] for kind in blocks.KINDS[:3]) == 0 or any(states[kind, 2] for kind in blocks.KINDS[3:9]) or not states[b"baby", 0]:
-            raise SystemExit(f"others broke, or too few: {states}")
+        for name, breaks in ((b"", blocks.KINDS[:3]), (b"for a power bomb ", (*blocks.KINDS[:3], b"power_bomb"))):
+            if min(states[name + kind, 2] for kind in breaks) == 0 or any(states[name + kind, 2] for kind in blocks.KINDS[:9] if kind not in breaks) or not states[name + b"baby", 0]:
+                raise SystemExit(f"others broke, or too few: {states}")
         return
     if missiles:
         if min(states[kind, 2] for kind in blocks.KINDS[:9]) == 0:
@@ -668,7 +670,8 @@ def with_bombs():
     def deleted():
         uc.mem_write(guest.arg(0) + 0x40, b"\1")
         return 0
-    for at, its in {0x1C5C40: lambda: 0, 0x1A058C: lambda: 0, 0x1A3BEC: lambda: 0, 0x20F0F0: lambda: 0, 0x163ACC: lambda: guest.arg(0), 0x1D71EC: deleted}.items():
+    for at, its in {0x1C5C40: lambda: 0, 0x1A058C: lambda: 0, 0x1A3BEC: lambda: 0, 0x20F0F0: lambda: 0, 0x163ACC: lambda: guest.arg(0), 0x1D71EC: deleted,
+                    0x14369C: lambda: 0, 0x15C8F8: lambda: 0, 0x26EFC0: lambda: 0}.items():
         guest.CALLED[at] = its
         if at not in guest.HOOKS:
             guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
@@ -676,7 +679,7 @@ def with_bombs():
     class WithBombs(space.Original):
         def line(self):
             at = self.bomb
-            return "bomb" + bits(byte(word(at + 8) + 0x40), byte(at + 0x2C4), word(at + 0x2C8), word(at + 0x28C))
+            return "bomb" + bits(byte(word(at + 8) + 0x40), byte(at + 0x2C4), word(at + 0x2C8), word(at + 0x28C), word(at + 0x2E4) if self.power else 0)
 
         def do(self, what, which, a, b, more):
             if what == "N":
@@ -697,7 +700,9 @@ def with_bombs():
             guest.put(entity + 0x160, updater := self.room(0x100))
             guest.put(updater, table := self.room(0x100))
             guest.put(table, *[STAND_IN] * 0x40)
-            guest.call(0x2A4A44, 0)
+            self.power = b & POWER
+            guest.put(0x76F228, self.room(0x98))             # no boss
+            guest.call(0x347A84 if self.power else 0x2A4A44, 0)
             at = self.bomb = uc.reg_read(guest.R[0])
             guest.call(0x2E3454, at, settings, 0)
             guest.put(at + 8, entity)
@@ -705,26 +710,34 @@ def with_bombs():
             guest.call(word(word(at) + 0x34), at)
             guest.put(at + 0x268, a)
             guest.put(at + 0x20C, getattr(self, "shooter", 0))
-            uc.mem_write(at + 0x2B4, more[12:16])
+            if self.power:
+                uc.mem_write(at + 0x2EC, more[12:16] + floats(1500))
+            else:
+                uc.mem_write(at + 0x2B4, more[12:16])
             uc.mem_write(at + 0x2CC, floats(0.8))
             player = self.colliders[which] if which < len(self.colliders) else 0
             guest.put(self.game + 0xFC, handle := self.room(0xC))
-            guest.put(handle, 0, 1, word(word(player + 8) + 8) if player else 0)
+            guest.put(handle, 0, 1, its := word(word(player + 8) + 8) if player else 0)
+            if its:
+                guest.put(its + 0x148, ball := self.room(0x4EC) if b & BALL else 0)
+                if ball:
+                    guest.put(ball + 0x80, 0x791458)
             return [self.line()]
 
     space.Original = WithBombs
 
 
 NOBODY, WIDTHS = 9999, (100, 100, 60, 250, 0)
+POWER, BALL = 1, 2                                               # a power bomb; the one who plays is the ball
 
 
-def bomb(both, at, player=NOBODY, kinds=0x10, width=100, steps=14, after=lambda: None):
-    both.do("n", player, kinds, more=floats(*at, width))
+def bomb(both, at, player=NOBODY, kinds=0x10, width=100, steps=14, after=lambda: None, how=0):
+    both.do("n", player, kinds, how, more=floats(*at, width))
     for i in range(steps):
         said = both.do("N", more=floats(1 / 30))
         after()
-        met = int(said[-1].split()[-1], 16)
-    found["bomb", "goes off"] += 1
+        met = int(said[-1].split()[-2], 16)
+    found["power bomb" if how & POWER else "bomb", "goes off"] += 1
     return met
 
 
@@ -733,7 +746,8 @@ def bombs_hurt(rng):
     with_life()
     with_bombs()
     met = collections.Counter()
-    for turn in range(30):
+    for turn in range(45):
+        power = turn >= 30
         lie = [(rng.uniform(-260, 260), rng.uniform(-260, 260), rng.choice((20, 80, 300)), rng.choice((20, 80))) for _ in range(15 if turn % 5 == 0 else 5)]   # 15: more than it keeps
         both = walls(rng, *lie)
         space.now = both.original
@@ -746,9 +760,14 @@ def bombs_hurt(rng):
                 both.do("L", i, how, 1, struct.pack("<2I", rng.choice((0xFFFFFFFF, 0x10, 4)), rng.choice((0, 1, 1, 1, 2, 7, 12))))
             shooter(both, (0, 0, 0))
             at = rng.uniform(-200, 200), rng.uniform(-200, 200), rng.choice((0, 0, 30))
-            count = bomb(both, at, rng.choice((NOBODY, *range(len(lie)))), rng.choice((0x10, 4)), rng.choice(WIDTHS))
+            player, how = rng.choice((NOBODY, *range(len(lie)))), rng.choice((POWER, POWER | BALL)) if power else 0
+            if power and player != NOBODY:
+                both.do("l", player, rng.choice((0x20, 0x20, 0x80, 0xA0)))
+                at = (*lie[player][:2], 0) if rng.random() < 0.7 else at
+            count = bomb(both, at, player, rng.choice((0x20, 4) if power else (0x10, 4)), rng.choice(WIDTHS), how=how)
+            met["power bombs of a ball that met someone" if how & BALL else "power bombs of another that did" if how else "bombs that did"] += count > 0
             met["none" if not count else "one" if count == 1 else "more"] += 1
-    if min([found["hurt", f"answers {each}"] for each in (0, 1, 2, 7, 12)] + [met[each] for each in ("none", "one", "more")]) < 20:
+    if min([found["hurt", f"answers {each}"] for each in (0, 1, 2, 7, 12)] + [met[each] for each in met]) < 20:
         raise SystemExit(f"hardly any case of an answer: {found}, {met}")
 
 
