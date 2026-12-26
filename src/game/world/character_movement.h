@@ -12,6 +12,7 @@
 namespace msr::game {
 
 class Collider;
+class Shape;
 class CCollisionComponent;
 
 // One step on its way: where the entity stands, how it is carried, and where it comes to.
@@ -58,6 +59,10 @@ class CCharacterMovement : public CMovementComponent,   // +0x00
     ActionAsked to_run(bool only_after) const;                       // what its action's "To Run" says. @ 0x0032A308
     virtual void fall_ended() {}                                     // vtable +0x114, as what fall_end() says starts. @ 0x0032A6B8
     void end_fall();                                                 // vtable +0x110, after a step. @ 0x0032A204
+
+    // Moves the place, in three tries at most, to one where a shape touches none of those layers: hers, or, for null, its usual collider's. False, and the
+    // place as it was, when there is none, or without a level. vtable +0xD4. @ 0x005AF6BC
+    bool find_room(Vector3& place, uint16_t layers, Shape* shape = nullptr);
 
     // The mover's listener, vtable +0xF4 and +0xF8 of the classes that derive from it. For each contact here: what goes into it is lost, of the
     // speeds the mover goes on with and of the speed that it keeps. @ 0x0032B3FC

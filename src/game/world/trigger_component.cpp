@@ -345,6 +345,19 @@ void CTriggerComponent::take_out(size_t which, bool has_place) {
     if (m_inside.empty()) is_left_empty(*who);
 }
 
+void CTriggerComponent::hand_over(CEntity& from, CEntity& to) {
+    const auto found = std::ranges::find_if(m_inside, [&from](const Inside& each) { return each.who.get() == &from; });
+    if (found != m_inside.end()) found->who = &to;       // FIX (A): for one who isn't in it the original writes past the last
+    std::erase(from.triggers_in, entity);
+    to.triggers_in.push_back(entity);
+    m_player_inside = to.name;
+}
+
+void hand_over_triggers(CEntity& from, CEntity& to) {
+    while (!from.triggers_in.empty()) static_cast<CTriggerComponent*>(from.triggers_in.front()->way(Way::kTrigger))->hand_over(from, to);
+    see_whether_edges_hold(to);
+}
+
 void CTriggerComponent::drop(size_t which) {
     if (which + 1 != m_inside.size()) m_inside[which] = m_inside.back();
     m_inside.pop_back();

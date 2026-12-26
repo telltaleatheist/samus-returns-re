@@ -22,7 +22,8 @@ class CPlayerMovement : public CCharacterMovement {
     void step(float delta) override;                                 // @ 0x002DEEF8
     void take_step(float delta) override;                            // @ 0x002DCF14
     void stop(bool starts_action) override;                          // @ 0x002DCD54
-    // Left out: with one before, what it takes over from its movement (0x002DCF78, 0x0032A1B0; Samus's 0x002C7140).
+    // It takes over what the one before stands in and how long that one was in the air or on the ground. @ 0x002DCF78, 0x0032A1B0
+    void begins_to_play(CEntity* before) override;
     void player_is_reset(Blackboard& kept) override;                 // @ 0x002DD93C
     void level_changed() override;                                   // @ 0x002DD950
     void use_collider(Collider* to) override;                        // takes the layers of a player's from the one before. @ 0x002DD97C

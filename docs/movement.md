@@ -32,7 +32,7 @@ the sweep. The ball needs 40 KB more.
 
 - the collider that an action may ask for ("Change Character Collider");
 - Samus's own time while the game is slowed (0x2DD0C0);
-- taking over from another entity's movement (0x32A1B0, 0x2DCF78, 0x2C7140): how long it was in the air, what it touches and whom it holds. It is for the ball, whose movement isn't ported, events (0x344918, 0x2DD5A8), a place corrected by the model's height (0x343E20), and the calls "OriginPos", "OriginAng" and "ConfrontedTo".
+- what the ball's movement alone has as Samus takes over from it (+0x4D0, in 0x2C7140), events (0x344918, 0x2DD5A8), a place corrected by the model's height (0x343E20), and the calls "OriginPos", "OriginAng" and "ConfrontedTo".
 
 **A step** goes through them in this order: what she met and was asked for in the last one is put away and the times count (0x345E24); gravity is added (0x344184); where she would be (`StepFrame`, 0x32A6BC);
 the mover, with 0x32B3FC and 0x32B740 as its listener; the entity is put there; the speed she really had (0x2CA688); on the ground or in the air; the end of a fall (0x32A204). The parts are the base
@@ -284,18 +284,68 @@ While L is held (state 2, `begin_free`, `step_free`, `end_free` and `turn_to` in
 
 ### What the ball needs
 
-Not ported. Where the original would turn into the ball, ours says so once in the log and she stays as she is. Sizes are bytes of the original's code.
+Ported is the change from one to the other, below; the ball itself isn't, and nothing asks for the change. Where the original would turn into the ball, ours says so once in the log and she stays as she is.
+Sizes are bytes of the original's code.
 
 - **When** (0x2C984C): on the ground, down twice, or down once more while she crouches; in the air or hanging, by the same asking or the button (+0x2D4). She needs the item "ITEM_MORPH_BALL" (0x1C895C), no "Ignore Morphball" on
   the action, nothing left of a short wait (+0xBBC), and a ball that isn't already the player (0x5A46E4). The actions are "crouch2mb", "fall2mb" and "spinfall2mb". Her action events (0x2C86B4) use "Crouch" and start the ball too:
   not read in full.
-- **The change of players**, 1.5 KB: 0x2CA734 (220), 0x1F2074 (232), 0x1E12AC (452), 0x1E0E34 (644). Two more for its other kind: 0x1EB4AC (892), 0x1E09B8 (1,148).
-- **A place with room near one**, 0x5AF6BC (1,092, table +0xD4, three tries). Called in the change of players (0x1EB654 and 0x1EB780, in 0x1EB4AC) and where a character takes another collider (0x185860, in 0x185804, which the ball's own code
+- **The change of players**, 4.6 KB. She becomes the ball: 0x2CA734 (220) starts the action, 0x1F2074 (232) asks for the change. The ball becomes Samus: 0x1A52D8 (228). Asked for in the player's own step it waits until that is over
+  (+0x1858 of the game's object). Then 0x1E12AC (452) does it: to the ball 0x1E0E34 (644), to Samus 0x1E09B8 (1,148) if 0x1EB4AC (892) finds room for her standing. 0x1FAA80 (224) and 0x1FAB60
+  (440): how the two colliders lie to each other. Ported.
+- **A place with room near one**, 0x5AF6BC (1,092, table +0xD4, three tries), ported. Called in the change of players (0x1EB654 and 0x1EB780, in 0x1EB4AC) and where a character takes another collider (0x185860, in 0x185804, which the ball's own code
   uses at 0x33D1DC). So it belongs to the ball, not to climbing. Three more calls through +0xD4 (0x3A056C, 0x519C78, 0x4A85F4) weren't looked into.
 - **Climbing into gaps**, 4.0 KB: 0x2C7B54 (1,756), 0x2C4338 (1,512; hanging calls it too, 0x36E6F0 and 0x36EAE8), 0x5AA1E0 (592; also 0x2C8EF4, 0x3BB4A8) and 0x5AFB00 (284; also 0x398514, 0x399A7C), the last three ported. It ends as the ball,
   by "climb1m2mb" and "climb2m2mb", so it comes after it.
-- **The ball's own movement**, roughly, from the inventory: 99 functions, 51 KB, nearly all between 0x337970 and 0x343A1C, with the Spider Ball in it; 1 KB of that is ported. Another 25 functions, 5 KB, from 0x33629C to
-  0x337450 may be a neighbor's: not checked.
+- **The ball's own movement**: 99 functions, 51 KB, nearly all between 0x337970 and 0x343A1C. It moves in one of five ways (+0x284): 1 rolls; 2, 4 and 5 are the Spider Ball, on a surface, round a corner and on something
+  round that turns; 3 flies off by the Spider Boost. **Plain rolling reaches about 21 KB of it**, below, 4 KB of that to make it. Another 25 functions, 5 KB, from 0x33629C to 0x337450 aren't called from there: a neighbor's.
+
+Each function with its size. "Part" says how much of a function rolling reaches, roughly.
+
+| for rolling | functions |
+|---|---|
+| made, freed, settings | 0x339580 (68) create, 0x343508 (1,284) constructor, 0x343A1C (476) and 0x343A0C (16) destructor, 0x33DF50 (1,828) the registered fields; ported: 0x340BE4 (984) and four small ones, the tunables |
+| begins, ends | 0x33D17C (96) hears the input part, 0x337970 (188) set back, 0x343218 (148) turned on, 0x33F3E0 (120) off, 0x33D5AC (72) takes over from Samus, 0x340068 (4) and 0x343180 (36) reset and a new level, 0x338AD4 (56) stops, 0x33CC68 (124) and 0x33C170 (152) input ends and begins, 0x33C15C (20) may run, 0x342DF0 (136) dies: she is Samus again |
+| the step | 0x33CCE4 (1,176, part 200: the rest is an animation in something that holds her), 0x33B980 (1,868, part 1,300), 0x33C40C (656) times, 0x3413B0 (172) the speed she really had |
+| the stick | 0x3395C4 (6,216, part 1,500: the rest steers the Spider Ball round corners), 0x33E674 (444) the way asked for |
+| speed | 0x3376E8 (648) toward the way asked for, 0x339420 (352) gravity, 0x33B0D4 (252) friction in the air, 0x342AA0 (168) and 0x342974 (300) off an edge into a gap, 0x340100 (588) turns the ball as far as it rolls |
+| the level | 0x33D7C4 (1,072) the mover, 0x337A2C (1,696, part 600) and 0x341EC8 (2,460, part 1,400) its listener, 0x341AE0 (952) the same after a move, 0x33F73C (292, part 100) keeps a contact, 0x33C208 (440) finds the ground, 0x341E98 (40) how far below |
+| falls, lands | 0x33D55C (80) and 0x340478 (496) two sounds, 0x340FD0 (32), 0x343150 (48), 0x34006C (148) |
+| put elsewhere | 0x33D1DC (72) its collider, 0x338AA0 (52), 0x3380CC (32), 0x33894C (340) and 0x33C0CC (144) a place on the ground |
+| which way it moves | 0x3431A4 (104), 0x33B1D0 (1,968, part 700), 0x33C3C0 (76) may be the Spider Ball |
+| Samus again | 0x33EF2C (944, part 350): pushed up, by 0x1A52D8 |
+| is heard | 0x33F990 (1,032, part 400) rolling louder and higher, with 0x1F2EC4 (1,068) for less |
+| a hit | 0x34093C (672, part 250) |
+
+| not for rolling | functions |
+|---|---|
+| jumps, with "ITEM_SPRING_BALL" | 0x342FD0 (384) may, 0x342B48 (680) and its end 0x342E78 (344), 0x34320C (12), 0x341EC0 (8) |
+| bombs | 0x33C760 (1,288) thrown by one |
+| the Spider Ball | 0x33E830 (1,788) begins and ends to be seen and heard, 0x3380EC (2,144) and 0x338B0C (2,324) along edges and round corners, 0x340668 (704), 0x33F860 (304), 0x33FF40 (172), 0x33FD98 (424), 0x341238 (376) what it holds on to, 0x33D400 (348) and 0x33D3F8 (8) that goes, 0x33D224 (468), 0x33DBF4 (376), 0x342864 (272) and 0x33AE0C (84) from one side to another, 0x33AE60 (628), 0x3432AC (604), 0x33F2DC (260), 0x341568 (284), 0x33D5F4 (464), 0x33DD80 (464), 0x34034C (300) seen and heard, 0x340FF0 (564) on something round |
+| the Spider Boost | 0x33FFEC (124) begins, 0x33C69C (196), 0x341684 (1,096), 0x34145C (268), 0x33F458 (740) ends at a wall |
+| names | 0x33DD6C, 0x340928, 0x341224, 0x341ACC (20 each) |
+
+### From one to the other
+
+`src/game/world/player_change.h`. The two are entities of their own that are both there all the time; one plays and is on. The change (0x1E12AC) comes at once, or after the player's step when that asks for it.
+
+**To the ball** (0x1E0E34): not when the ball plays already or a faded crossing is under way, unless forced. The ball is put so that its lower side is where hers was, or, while she spins or hangs, just where she is. It has
+her speed and look. Ground at most 20 below that isn't steeper than about 72 degrees (its normal's y above 0.3) keeps it on the ground; else it is in the air.
+
+**To Samus** (0x1E09B8), if there is room (0x1EB4AC) or the change is forced:
+
+- Her usual collider's lower left corner goes to the ball's; when the asker wants both sides tried and there is no room, the upper right corner to its upper right one.
+- She is dropped from 5 above that, by 5 more than her height at most (0x2C4920). The first ground so met says whether she is near ground, and the search above whether she can stand on it.
+- Room is found as in 0x5AF6BC: a copy of her shape, 0.999 as large, must touch nothing. Otherwise the box around it is held against the outlines, and she goes the shortest way out of one of up to 8 things, by at least 1 and 1.01
+  times as far. After three such tries there is none. A way out counts only when the shorter of its two parts is below 42 ("fix_position_default_tolerance"). **Wholly inside something larger the box touches no outline, and that counts as room.**
+- She stands in the place found when the asker wants that (`to_place`), and only then begins on the ground; otherwise she is where the ball was, in the air.
+- She begins with the action that was asked for, or with "mb2fall" in the air, and on the ground with "mb2crouch", "mb2relax" or none.
+- Near ground that she can't stand on she is pushed aside at 150 when the ball rolled at more than 0.1. From the air she keeps the ball's speed and look.
+- For 0.27 seconds (+0xBBC) she can't become the ball again: counted, and not asked yet.
+
+Both ways, the triggers that one stood in have the other in them, without anyone leaving or coming (0x1F2918).
+
+**Left out:** the end of the ball's sounds (0x1F2EC4) and effects (0x1F32FC) as she stands up, what the ball's movement takes over (0x33D5AC), and +0x208 of a movement, which is only set back.
 
 ## Samus walks and runs
 
@@ -415,6 +465,9 @@ After these: the grapple, water, being hit, the ball
 - `movements`: characters among drawn boxes, 60 steps each, with ways asked for, stops, turns, an animation's motion and their colliders taken out and in; one between an enemy and a ceiling; turns
   and scales that a step sets right or leaves; the calls by name; colliders that a file's call makes. All that a movement holds, its place and its colliders are compared after each step.
 - `movements_real`: the cartridge's characters among the walls of 5 levels, 60 steps each: in each level Samus's two files, with a capsule, and six others, with circles and boxes.
+- `player_changes`: two characters in one drawn level, of which either plays. The change both ways, forced or not, to the place found or not, with every action, while a crossing is faded or a player steps; between the changes both take steps. `find_room` (0x5AF6BC)
+  and `drop_from` (0x2C4920) by themselves. After each what both movements hold, their places and what is still asked for are compared. Replaced in the original: 0x1E1470 (compared by `players`), the playing of the action, of which name, seconds and flags are compared, and
+  where the player was put being told to creatures (0x15CF18). Not come to: the ball put just where she spins or hangs.
 - `samus_falls`: Samus made up, dropped from heights, on slopes, at ledges, along walls and into corners, over gaps, and under ceilings that are too low to stand; with creatures under her.
   After each whole step (+0x54 of her table) all that her movement holds, her place and her colliders are compared. The original's functions that are left out are answered with "no".
 - `samus_falls_in_levels`: the same with her own file in 4 levels, 12 places in each, falling or thrown.

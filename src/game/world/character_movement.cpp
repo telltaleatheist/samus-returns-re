@@ -9,7 +9,10 @@
 #include "game/collision/collider.h"
 #include "game/collision/find_contact.h"
 #include "game/collision/plane.h"
+#include "game/collision/shape.h"
+#include "game/collision/shape_tests.h"
 #include "game/reflection/declare.h"
+#include "game/tunables/samus_tunables.h"
 #include "game/world/action_tags.h"
 #include "game/world/animation_component.h"
 #include "game/world/collision_component.h"
@@ -40,6 +43,15 @@ void scale_back(Matrix& turned, float scale) {
     if (near(has.x, scale, kOff) && near(has.y, scale, kOff) && near(has.z, scale, kOff)) return;
     if (whole(has.x) <= whole(kOff) || whole(has.y) <= whole(kOff) || whole(has.z) <= whole(kOff)) return;
     turned = product(turned, scale_matrix(canonical(scale / has.x), canonical(scale / has.y), canonical(scale / has.z)));
+}
+
+// How far a box must go to be off what touches it there, along x or y, whichever is less; the direction is away from what is touched. @ 0x0032AB10
+Vector2 way_out(const Vector3& at, const Vector3& direction, const Bounds3& box) {
+    const auto along = [](float place, float to, float least, float most) { return to > 0 ? canonical(place - least) : to < 0 ? canonical(place - most) : 0; };
+    const Vector2 way{along(at.x, direction.x, box.least.x, box.most.x), along(at.y, direction.y, box.least.y, box.most.y)};
+    const float x = std::fabs(way.x), y = std::fabs(way.y);
+    if (x > 0 && (y == 0 || y > x)) return {way.x, 0};
+    return {0, way.y};
 }
 
 }  // namespace
@@ -204,6 +216,50 @@ ActionAsked CCharacterMovement::to_run(bool only_after) const {
     says->get(kMaintain, &asked.keeps_seconds);
     if (!asked.keeps_seconds) says->get(kFrame, &asked.frame);
     return asked;
+}
+
+bool CCharacterMovement::find_room(Vector3& place, uint16_t layers, Shape* shape) {
+    constexpr float kSmaller = 0.999f, kFarther = 1.01f, kNothing = 1e-5f;
+    if (!g_level_shapes) return false;
+    if (const Collider* const its = shape ? nullptr : usual_collider()) shape = its->m_shape.get();
+    const std::unique_ptr<Shape> body = shape ? shape->copy() : nullptr;
+    if (!body) return false;                         // FIX (A): the original goes on with null
+    const Bounds3 bounds = shape->box(shape->m_place);
+    BoxShape box;
+    box.m_least = plane::xy(bounds.least), box.m_most = plane::xy(bounds.most);
+    body->scale(kSmaller);
+    Vector3 at = place;
+    for (int tries = 0; tries < 3; ++tries) {
+        const Matrix there = place_and_scale(at, {1, 1, 1});
+        EightTouches touches;
+        if (g_level_shapes->m_space.test_shape(layers, *body, there, nullptr)) g_level_shapes->m_space.test_shape(layers, box, there, &touches, kOutlinesOnly);
+        if (!touches.m_count) {                      // so inside something larger there is room, too: the box meets no outline
+            place = at;
+            return true;
+        }
+        // The shortest way out of any one of them, or, for a direction that gives none, toward where it touches.
+        Vector2 out{0, 0};
+        float least = CTunableCharacterMovement::s_tunable.fix_position_default_tolerance;
+        const auto take = [&](const Vector2& way) {
+            const float x = std::fabs(way.x), y = std::fabs(way.y), length = x > y ? x : y;
+            if (whole(x + y) <= whole(kNothing) || !(length < least)) return false;
+            out = way, least = length;
+            return true;
+        };
+        bool any = false;
+        for (uint32_t i = 0; i < touches.m_count; ++i) {
+            const Contact& contact = touches.m_touches[i].m_contact;
+            const Vector3 from{canonical(contact.m_at.x - at.x), canonical(contact.m_at.y - at.y), canonical(contact.m_at.z - at.z)};
+            any |= take(way_out(from, contact.m_normal, bounds)) || take(way_out(from, {-from.x, -from.y, -from.z}, bounds));
+        }
+        if (!any) return false;
+        if (const float squared = canonical(canonical(out.x * out.x) + out.y * out.y); whole(squared) < whole(1.0f)) {
+            const float longer = canonical(1.0f / canonical(std::sqrt(squared)));
+            out = {canonical(out.x * longer), canonical(out.y * longer)};
+        }
+        at = {canonical(at.x + canonical(out.x * kFarther)), canonical(at.y + canonical(out.y * kFarther)), canonical(at.z + 0.0f)};
+    }
+    return false;
 }
 
 void CCharacterMovement::stop_way_into(const Touch& touch, const MoveRound& round) const {

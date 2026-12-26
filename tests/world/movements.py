@@ -181,6 +181,8 @@ class Original(moves.Original):
         friction, motion, interval, scale, greatest = numbers
         guest.put(STEP_COUNT, 1)
         sizes = dict(entity=0x1C8, action=0x40, kind=0x100, part=0x38, its_part=0x54, colliding=0x94, moving=0xBE4 if player == SAMUS else 0x244, frame=0x114, vector=0x40, stick=0xC40, aim=0x200)
+        sizes["moving"] = max(sizes["moving"], 0x4EC)            # the ball's is written to when Samus comes in its place
+        sizes["vector"] = 0x80
         for each, size in sizes.items():
             setattr(self, each, self.room(each, size))
         guest.put(self.entity + 0x5C, self.kind, self.at)
@@ -289,6 +291,28 @@ class Original(moves.Original):
         elif what == "r":
             put_floats(self.moving + 0x264, *numbers[:5])
             put_floats(self.moving + 0x84, numbers[5])
+        elif what == "O":
+            put_floats(self.vector, *numbers)
+            self.its(0xD4, self.vector, a, 0)
+            has_room = uc.reg_read(guest.R[0])
+            found[("no room", "room")[has_room] + (", moved" if has_room and bytes(uc.mem_read(self.vector, 12)) != more else "")] += 1
+            return [*self.lines(), "room" + bits(has_room, *words(self.vector, 3))]
+        elif what == "d":
+            put_floats(self.vector, *numbers[:3])
+            guest.call(0x1E527C, self.vector + 32)
+            uc.mem_write(self.vector + 12, b"\0")
+            with_float(numbers[3])
+            self.its(0x9C, self.vector, self.vector + 12, self.vector + 32)
+            at = [uc.reg_read(guest.arm.UC_ARM_REG_S0 + i) for i in range(3)]
+            found["came down on something"] += byte(self.vector + 12)
+            return [*self.lines(), bits(byte(self.vector + 12), *at) + self.touched("dropped", self.vector + 32)]
+        elif what == "C":
+            self.other, now = {each: getattr(self, each, None) for each in self.HALF}, self.other
+            vars(self).update(now)
+            if a:
+                return None
+        elif what == "z":
+            return self.change(a, b, numbers)
         elif what == "m":
             self.go(a, b, *numbers[:2], numbers[2:5], numbers[5:])
         return self.lines()
@@ -336,6 +360,64 @@ class Original(moves.Original):
         guest.call(0x38BBAC, point, call)
         answered = uc.reg_read(guest.R[0])
         return [*self.lines(), said + bits(byte(point + 0x58), byte(point + 0x59), byte(point + 0x5A), answered) + f"|{text(point + 0x30)}"]
+
+    HALF = ("entity", "action", "kind", "part", "its_part", "colliding", "moving", "stick", "aim", "player", "heard", "items")
+    other = {}
+
+    def change(self, wanted, bits_of, numbers):
+        """Samus is the character now, the ball the other one: which plays, what is asked for, and what comes of it."""
+        samus, ball = self.entity, self.other["entity"]
+        for each, moving, colliding, values in ((samus, self.moving, self.colliding, numbers[:4]), (ball, self.other["moving"], self.other["colliding"], numbers[4:])):
+            for at, value in zip((0xC0, 0xC8, 0xD0, 0xD8), values):
+                put_floats(each + at, value)
+            guest.put(parts := guest.allocate(8), colliding, moving)
+            guest.put(each + 0x44, parts, 2)
+            guest.put(each + 0x14C, moving)
+        guest.put(samus + 0x150, self.moving)
+        guest.put(ball + 0x154, self.other["moving"])
+        game = self.game
+        for at, each in ((0xF0, samus), (0xF4, ball), (0xFC, ball if bits_of & 1 else samus)):
+            guest.put(handle := guest.allocate(12), 0, 100, each)
+            guest.put(game + at, handle)
+        guest.put(areas := self.room("areas", 0x1C8), 0, 0, 2 if bits_of & 2 else 0)
+        guest.put(0x76F240, areas)
+        uc.mem_write(game + 0x1848, bytes(0x10))
+        guest.new_name(game + 0x1850, b"")
+        guest.new_name(0x7049F8, b"")
+        for at, text in ((0x708884, b"mb2fall"), (0x708880, b"mb2crouch"), (0x708888, b"mb2relax")):
+            guest.new_name(at, text)
+        uc.mem_write(game + 0x1858, bytes([bits_of >> 7 & 1]))
+        if wanted & 4:
+            guest.put(game + 0x1848, wanted & 3)
+            uc.mem_write(game + 0x1855, b"\1")
+        self.begun = ""
+        uc.mem_write(self.vector, bytes(32))
+        guest.put(guest.STACK_TOP - 64, bits_of >> 4 & 1)
+        guest.call(0x1EB4AC, game, self.vector, self.vector + 12, self.vector + 16)
+        has_room = uc.reg_read(guest.R[0]), *words(self.vector, 3), byte(self.vector + 12), byte(self.vector + 16)
+        apart = []
+        for at, *given in ((0x1FAA80, self.moving), (0x1FAB60, self.other["moving"], 0), (0x1FAB60, self.other["moving"], 1)):
+            guest.call(at, *given)
+            apart += [uc.reg_read(guest.arm.UC_ARM_REG_S0 + i) for i in range(3)]
+        said = ()
+        to_place, forced, how = bits_of >> 2 & 1, bits_of >> 3 & 1, bits_of >> 8
+        if wanted & 3 == 1:
+            guest.new_name(self.vector + 32, b"mb2climb" if bits_of & 32 else b"")
+            guest.put(guest.STACK_TOP - 64, self.vector + 32, bits_of >> 4 & 1)
+            guest.call(0x1A52D8, game, to_place, forced, how)
+        else:
+            guest.call(0x1F2074, game, to_place, forced)
+        if bits_of & 128:
+            said = *words(game + 0x1848, 2), byte(game + 0x1854), byte(game + 0x1855), byte(game + 0x1856)
+            guest.call(0x1E12AC, game)
+        ball_plays = behind(word(game + 0xFC)) == ball
+        found["changes"] += ball_plays != (bits_of & 1)
+        found["places with room for her"] += has_room[0]
+        after = int(ball_plays), byte(samus + 0x1C4), byte(ball + 0x1C4), word(game + 0x1848), word(self.moving + 0xBBC)
+        for at in (samus + 0x44, samus + 0x48, ball + 0x44, ball + 0x48, game + 0xF0, game + 0xF4, game + 0xFC, 0x76F240):      # none of it for the other steps
+            guest.put(at, 0)
+        self.ball_plays = ball_plays
+        return [*self.lines(), "change" + bits(*said, *has_room, *apart, *after) + f" begins {self.begun}"]
 
     def lines_after(self, answer):
         return [*self.lines(), "answered" + bits(*answer)]
@@ -432,7 +514,7 @@ class Original(moves.Original):
             lines.append("samus" + bits(*words(at + 0x264, 5), word(at + 0x84), byte(at + 0x11C), *words(at + 0x1F4, 2), byte(at + 0x30C)))
             lines.append("jump" + bits(byte(at + 0x2C3), *words(at + 0x2C4, 4), *words(at + 0x2EC, 2), *words(at + 0x2F8, 3), word(at + 0x324), word(at + 0x2D8), *words(at + 0xB94, 4)))
             lines.append("wall" + bits(byte(at + 0x2E8), byte(at + 0x2E9), byte(at + 0x30D), *words(at + 0x310, 4)))
-            lines.append("crouch" + bits(*(byte(at + each) for each in (0x304, 0x305, 0x306, 0x307)), *words(at + 0x308, 1), word(at + 0xBA4), byte(at + 0xBAC), *words(at + 0xBB0, 2), byte(at + 0xBB8)))
+            lines.append("crouch" + bits(*(byte(at + each) for each in (0x304, 0x305, 0x306, 0x307)), *words(at + 0x308, 1), word(at + 0xBA4), byte(at + 0xBAC), *words(at + 0xBB0, 2), byte(at + 0xBB8), word(at + 0xBBC)))
             lines.append("low edge" + bits(byte(at + 0xBC0), *words(at + 0xBC4, 6)))
             if word(at + 0x754) and word(word(at + 0x754) + 8) == 3:
                 hangs = word(at + 0x754)
@@ -464,6 +546,8 @@ class Both:
         ours.stdin.write(struct.pack("<3I", ord(what), a, b) + more)
         ours.stdin.flush()
         wanted = self.original.do(what, a, b, more)
+        if wanted is None:                                      # nothing is said
+            return
         length = ours.stdout.read(4)
         if len(length) != 4:
             raise SystemExit(f"our program stopped with {ours.wait()}")
@@ -608,6 +692,86 @@ def odd(rng):
             both.do("f", more=floats(rng.choice((0, rng.uniform(-9, 9))), rng.choice((math.pi / 2, -math.pi / 2, rng.uniform(-9, 9))), rng.uniform(-9, 9)))
             both.move(delta=rng.choice((0, 1 / 30, 1)))
             both.do("b")
+
+
+def begins(*_):
+    """0x1E1FF8: the action, over -1 second, with the flag 1 alone."""
+    how = uc.reg_read(guest.arm.UC_ARM_REG_S0), guest.arg(2), guest.arg(3), word(uc.reg_read(guest.arm.UC_ARM_REG_SP))
+    if how != (0xBF800000, 1, 0, 0):
+        raise SystemExit(f"her action begins another way: {how}")
+    current.begun = space.said(guest.arg(1))
+    return 0
+
+
+# 0x1E1470, the game and who plays from now on: that is players.py's. Here its two parts are told alone (table +0x3C).
+TOLD_TO_PLAY, PARTS_TOLD = guest.RETURN + 0x980, guest.RETURN + 0x9C0
+guest.put(TOLD_TO_PLAY, 0xE92D4010, 0xE59F4028, 0xE594C000, 0xE5940004, 0xE5941008, 0xE12FFF3C, 0xE594C00C, 0xE5940010, 0xE5941014, 0xE12FFF3C, 0xE8BD8010, 0, 0, PARTS_TOLD)
+
+
+def lets_play(_uc, _address, _size, _data):
+    game, player = guest.arg(0), guest.arg(1)
+    before = behind(word(game + 0xFC))
+    guest.put(handle := guest.allocate(12), 0, 100, player)
+    guest.put(game + 0xFC, handle)
+    told = []
+    for part in words(word(player + 0x44), 2):
+        told += [word(word(part) + 0x3C), part, before]
+    guest.put(PARTS_TOLD, *told)
+    uc.reg_write(guest.arm.UC_ARM_REG_PC, TOLD_TO_PLAY)
+
+
+def changes(rng):
+    """The ball in place of Samus, and she in its place, among drawn walls and in tight ones: where there is room, how they lie to each other, and all that
+    both hold afterwards. No action has a tag, so not when she spins or hangs; and nobody is in a trigger."""
+    guest.CALLED[0x1E1FF8], guest.CALLED[0x1EB828] = begins, lambda: 1      # and both are of a player's class
+    uc.hook_del(guest.HOOKS.pop(0x1F2074))                      # the other modes answer for it
+    uc.hook_add(guest.UC_HOOK_CODE, lets_play, begin=0x1E1470, end=0x1E1470)
+    for at in (0x1F2EC4, 0x1F32FC, 0x1F2A60, 0x15CF18):        # its sounds and effects end; whether edges hold her; creatures hear where the player was put
+        guest.CALLED[at] = lambda: 0
+        guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
+    put_floats(0x791644, 42)                                    # the tunable "BFix position default tolerance"
+    level = a_box(b"floor", b"GENERIC", 9000, 200)
+    cave = a_floor((-600, -300), (-600, 700), (-500, 700), (-500, 100), (0, 100), (0, 130), (100, 130), (200, 100), (330, 180), (400, 180), (400, 420), (300, 420),
+                   (300, 440), (900, 440), (900, 700), (1000, 700), (1000, -300))
+    low = [a_box(b"ceiling_%d" % i, b"GENERIC", 300, 200, 300 * i - 1200, 200 + high) for i, high in enumerate((70, 95, 120, 150, 168, 171, 175, 190, 230))]
+    for turn in range(45):
+        walls = [a_box(b"wall_%d" % i, b"GENERIC", rng.uniform(50, 200), rng.uniform(100, 900), rng.uniform(-1200, 1200), rng.uniform(-100, 500)) for i in range(8)]
+        shelves = [a_box(b"shelf_%d" % i, b"GENERIC", rng.uniform(30, 90), 20, rng.uniform(-300, 300), rng.uniform(150, 500)) for i in range(9)]
+        both = Both(a_file(*((level, *walls), (cave,), (level, *low), (level, *shelves))[turn % 4]), False)
+        ball = a_file(a_box(b"Character", b"NONE", 76, 80, rng.choice((0, 0, 6)), 40)) if turn % 3 else a_file(a_capsule(b"Character", 38, 6, 41))
+        both.make(ball, player=1, scale=1, greatest=60)
+        start(both, rng, (0, 300, 0))
+        both.do("o", 0)
+        both.do("C", 1)
+        both.make(made_up_samus(), player=SAMUS, greatest=90)
+        start(both, None, (rng.uniform(-500, 500), 300, 0), rng.choice((-1, 1)))
+        for _ in range(rng.choice((0, 5, 12))):
+            both.step()
+        ball_plays = False
+        for _ in range(14):
+            place = floats(rng.uniform(-1250, 1250) if turn % 4 % 2 == 0 else rng.uniform(-480, 480), rng.choice((101, 101, 102, 104, 107, 130, 180, rng.uniform(90, 600))), 0)
+            speed = floats(rng.choice((0, 0.05, -0.05, 300, -300)), rng.choice((0, 0, -300, 900)), 0)
+            if ball_plays:
+                both.do("C")
+            both.do("p", more=place)
+            both.do("v", more=speed)
+            both.do("O", rng.choice((1, 9, 0x209)), more=place)
+            if ball_plays:
+                both.do("C")
+            else:
+                both.do("d", more=place + floats(rng.choice((5, 90, 400))))
+            bits_of = ball_plays | (rng.random() < 0.1) << 1 | rng.randrange(2) << 2 | (rng.random() < 0.3) << 3 | rng.randrange(2) << 4 | (rng.random() < 0.2) << 5 | rng.randrange(2) << 7
+            bits_of |= rng.randrange(3) << 8
+            wanted = (1 if ball_plays else 2) if rng.random() < 0.9 else rng.choice((1, 2))
+            both.do("z", wanted | (rng.random() < 0.1) << 2, bits_of, floats(*(rng.uniform(20, 200) for _ in range(8))))
+            ball_plays = both.original.ball_plays
+            both.do("C")
+            both.do("C")
+            for _ in range(0 if ball_plays else rng.choice((0, 0, 3))):
+                both.step()
+    if min(found[each] for each in ("room", "room, moved", "no room", "changes", "places with room for her", "came down on something")) < 20:
+        raise SystemExit(f"not what was meant: {summary()}")
+    return summary()
 
 
 def in_levels(rng):
@@ -946,4 +1110,4 @@ def summary():
 
 if __name__ == "__main__":
     ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-    print({"drawn": drawn, "real": in_levels, "samus": samus_falls, "samus_real": samus_in_levels, "starts": starts, "blocks": samus_on_blocks}[sys.argv[1]](random.Random(sys.argv[1])))
+    print({"drawn": drawn, "real": in_levels, "samus": samus_falls, "samus_real": samus_in_levels, "starts": starts, "blocks": samus_on_blocks, "changes": changes}[sys.argv[1]](random.Random(sys.argv[1])))

@@ -62,6 +62,7 @@ class CTriggerComponent : public CComponent {
     };
     bool harms() const { return m_harms; }                           // @ 0x005AF36C
 
+    void hand_over(CEntity& from, CEntity& to);                      // the one who is in it is now the other: nobody goes out. @ 0x001F2918
     void let_go(CEntity& who);                                       // who leaves the scenario goes out, if in it. @ 0x001C85CC
 
     bool m_calls_entity_script = false;              // +0x2D
@@ -155,5 +156,8 @@ class CColliderTriggerComponent : public CTriggerComponent {         // @ 0x003D
 
     bool m_shape_is_levels = false;                  // ours alone: the shape isn't its own to delete, which the collider's +0x8B says there
 };
+
+// All triggers that one player is in have the other in them from now on. In 0x001E0E34 and 0x001E09B8.
+void hand_over_triggers(CEntity& from, CEntity& to);
 
 }  // namespace msr::game

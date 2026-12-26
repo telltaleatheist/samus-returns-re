@@ -27,6 +27,7 @@
 #include "game/graphics/shader_list.h"
 #include "game/resource/graphics_resource.h"
 #include "game/resource/resource_manager.h"
+#include "game/tunables/samus_tunables.h"
 #include "game/tunables/weapon_tunables.h"
 #include "game/world/actor_class_parts.h"
 #include "game/world/actor_classes.h"
@@ -44,6 +45,10 @@
 #include "game/world/player_movement.h"
 #include "game/world/samus_movement.h"
 #include "game/world/scenario_entities.h"
+#include "game/world/players.h"
+#define private public
+#include "game/world/sub_areas.h"
+#undef private
 #include "game/world/shared_animations.h"
 #include "game/world/start_point.h"
 
@@ -216,7 +221,7 @@ void say_movement(CEntity& entity, CCharacterMovement& m, const CCollisionCompon
         said += "jump", say(s->holds_jump, s->since_spin, s->spin_seconds, s->space_jump_seconds, s->grapple_seconds, s->falling_seconds, s->not_rising_seconds, s->kept_side);
         say(s->kept_side_seconds, s->relaxed_seconds, uint32_t(s->space_jumps), s->lets_go_seconds, s->jumped_at_y, s->highest, s->jumped_at_x, s->farthest_aside), said += "\n";
         said += "wall", say(s->jumps_off_wall, s->turned_by_wall, s->at_wall, s->at_wall_seconds, s->at_wall_angles.x, s->at_wall_angles.y, s->at_wall_angles.z), said += "\n";
-        said += "crouch", say(s->pushed_to_crouch, s->down_is_used, s->stands_up, s->up_is_used, s->standing_up_seconds, s->pushes_down, s->stick_let_go, s->pushes_within, s->push_seconds, s->asks_for_ball), said += "\n";
+        said += "crouch", say(s->pushed_to_crouch, s->down_is_used, s->stands_up, s->up_is_used, s->standing_up_seconds, s->pushes_down, s->stick_let_go, s->pushes_within, s->push_seconds, s->asks_for_ball, s->since_ball_seconds), said += "\n";
         said += "low edge", say(s->m_at_low_edge), say_all({s->m_low_edge_from, s->m_low_edge_look}), said += "\n";
     }
     if (const auto* s = dynamic_cast<const CSamusMovement*>(&m); s && s->m_moves_as == MovesAs::kHangs) {
@@ -244,6 +249,17 @@ void say_blocks(const Blocks& blocks) {
         said += " walls " + std::to_string(static_cast<const PolygonsShape&>(*group->m_collider.m_shape).m_polygons.size()) + "\n";
     }
 }
+
+// The other of two characters, Samus and one that stands in for the ball, with what each was made of.
+struct Other {
+    std::unique_ptr<file::Files> files;
+    std::unique_ptr<ActorClasses> actors;
+    std::unique_ptr<CCharClassMovementComponent> its_movement;
+    std::unique_ptr<CCharClassCollisionComponent> its_colliders;
+    std::unique_ptr<CEntity> entity;
+    CCharacterMovement* movement = nullptr;
+    CCollisionComponent* colliders = nullptr;
+};
 
 // What she has: 1, the High Jump Boots, 2, the Space Jump, 4, the Morph Ball.
 void fill(CInventoryComponent& bag, uint32_t has) {
@@ -277,6 +293,7 @@ int main() {
     CFireComponent* fires = nullptr;
     CCharClassComponent its_fire;
     std::unique_ptr<GameObject> game;
+    Other other;
     float scale_now = 1;
     bool edges_hold = false;
     CCharClass boss_class;
@@ -299,7 +316,7 @@ int main() {
             }
             case 'E': edges_hold = step.a != 0; continue;         // before she has an aim
             case 'l': {                                           // a level's walls
-                acting.reset(), entity.reset();
+                acting.reset(), entity.reset(), other = {};
                 g_level_blocks = nullptr, blocks.reset(), g_time_speed = 1;
                 level = std::make_unique<LevelShapes>();
                 g_level_shapes = level.get();
@@ -453,6 +470,7 @@ int main() {
             case 'f': entity->face(read_one<Vector3>()); break;
             case 's': movement->stop(true); break;
             case 'j': case 'J': {                                 // at a start point: while the level is loaded, or after it
+                if (!game) game = std::make_unique<GameObject>(), g_game = game.get();
                 CEntity start;
                 CCharClassComponent its;
                 its.name = StringId("STARTPOINT");
@@ -537,6 +555,62 @@ int main() {
                 say(rest, row.m_layers, row.m_collider->m8A, row.m_collider->m_in_tree), said += "\n";
                 say_shape(row.m_collider->m_shape.get());
                 answer = "created " + std::string(row.m_name.c_str()) + "|" + row.m_kind.c_str() + "|" + row.m_bone.c_str() + said, said.clear();
+                break;
+            }
+            case 'O': {                                           // a place with room for it, a: the layers
+                Vector3 at = read_one<Vector3>();
+                CTunableCharacterMovement::s_tunable.fix_position_default_tolerance = 42;
+                const bool found = movement->find_room(at, uint16_t(step.a));
+                say(found, at.x, at.y, at.z);
+                answer = "room" + said + "\n", said.clear();
+                break;
+            }
+            case 'd': {                                           // down to the ground
+                const auto from = read_one<Vector3>();
+                const auto below = read_one<float>();
+                bool touches = false;
+                Touch touch;
+                const Vector3 at = dynamic_cast<CSamusMovement&>(*movement).drop_from(from, below, &touches, &touch);
+                say(touches, at.x, at.y, at.z), say_touch("dropped", touch);
+                answer = said, said.clear();
+                break;
+            }
+            case 'C':                                             // the other one of two
+                std::swap(files, other.files), std::swap(actors, other.actors), std::swap(its_movement, other.its_movement), std::swap(its_colliders, other.its_colliders);
+                std::swap(entity, other.entity), std::swap(movement, other.movement), std::swap(colliders, other.colliders);
+                if (step.a) continue;                             // which isn't made yet
+                break;
+            case 'z': {                                           // Samus is the character now, the ball the other. a: 1, to Samus, 2, to the ball; b: bits
+                if (!game) game = std::make_unique<GameObject>(), g_game = game.get();
+                EntityLists& lists = game_entities();
+                for (CEntity* const each : {entity.get(), other.entity.get()})
+                    each->mC0 = read_one<float>(), each->mC8 = read_one<float>(), each->mCC.y = read_one<float>(), each->mD8 = read_one<float>();
+                lists.m_first_player = entity.get(), lists.m_second_player = other.entity.get();
+                lists.m_player = step.b & 1 ? other.entity.get() : entity.get();
+                lists.m_player_is_stepping = step.b & 128;
+                static SubAreas areas;
+                g_sub_areas = &areas, areas.m_crossing = step.b & 2 ? SubAreas::Crossing::kFaded : SubAreas::Crossing::kNone;
+                const bool to_place = step.b & 4, forced = step.b & 8;
+                const auto how = static_cast<StandsUp>(step.b >> 8);
+                const StringId action = step.b & 32 ? StringId("mb2climb") : StringId();
+                if (step.a & 4) game->m_change = PlayerChange(step.a & 3), game->m_change_is_forced = true;      // as if it had been asked for before
+                RoomForSamus room;
+                const bool found = find_room_for_samus(lists, room, step.b & 16);
+                const Vector3 apart[] = {from_samus_to_ball(lists, dynamic_cast<CPlayerMovement&>(*movement)), from_ball_to_samus(lists, dynamic_cast<CPlayerMovement&>(*other.movement), false),
+                                         from_ball_to_samus(lists, dynamic_cast<CPlayerMovement&>(*other.movement), true)};
+                (step.a & 3) == 1 ? ask_for_samus(*game, to_place, forced, how, action, step.b & 16) : ask_for_ball(*game, to_place, forced);
+                if (lists.m_player_is_stepping) {
+                    say(uint32_t(game->m_change), uint32_t(game->m_change_how), game->m_change_to_place, game->m_change_is_forced, game->m_change_tries_both);
+                    change_player(*game, lists);
+                }
+                say(found), say_all({room.place}), say(room.near_ground, room.on_ground);
+                say_all({apart[0], apart[1], apart[2]});
+                say(lists.m_player.get() == other.entity.get(), entity->on, other.entity->on, uint32_t(game->m_change), dynamic_cast<CSamusMovement&>(*movement).since_ball_seconds);
+                const bool stood_up = step.b & 1 && lists.m_player.get() == entity.get();
+                answer = "change" + said + " begins " + (stood_up ? stands_up_with(how, to_place && room.on_ground, action).c_str() : "") + "\n";
+                said.clear();
+                g_sub_areas = nullptr;
+                lists.m_player = lists.m_first_player = lists.m_second_player = nullptr;
                 break;
             }
             case 'Q':                                             // the level's blocks, all of them on

@@ -293,6 +293,7 @@ add_library(msr_game STATIC
   src/game/world/start_point.cpp
   src/game/world/trigger_component.cpp
   src/game/world/triggered_action.cpp
+  src/game/world/player_change.cpp
   src/game/world/players.cpp
   src/game/world/scenario.cpp
   src/game/world/scenario_entities.cpp

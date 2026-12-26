@@ -68,6 +68,15 @@ void CPlayerMovement::take_step(float delta) {
     if (g_level_shapes && m220 > 0) m220 = canonical(m220 - delta), m220 = 0 < m220 ? m220 : 0;
 }
 
+void CPlayerMovement::begins_to_play(CEntity* before) {
+    renew();
+    const auto* const other = before ? dynamic_cast<const CPlayerMovement*>(before->way(Way::kMovement)) : nullptr;
+    if (!other) return;
+    smart_object = other->smart_object;
+    seconds_in_air = other->seconds_in_air;
+    seconds_on_ground = other->seconds_on_ground;
+}
+
 // Left out: its interpolation part is told (+0x50).
 void CPlayerMovement::stop(bool starts_action) {
     CCharacterMovement::stop(starts_action);

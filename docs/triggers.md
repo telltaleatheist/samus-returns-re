@@ -114,11 +114,10 @@ The level has 29 triggers. The test's way passes these five.
 - **The blackboard:** what a kept trigger remembers of its settings and of conditions that count once (0x3214DC, 0x5AF2E0, 0x1DB19C in 0x322EF8), and scripts that ask for it (0x22B8C8, 0x22C580, 0x23A8D8, 0x23E554, 0x5BE634). Until then a condition that
   counts once counts again when the level is loaded again. 2.5 KB.
 - **A trigger's own script** (0x20F0F0), as the part that has it isn't ported. The log says so once.
-- The Morph Ball's change hands a trigger from one player to the other without anyone leaving (0x1F2918, called by 0x1E09B8 and 0x1E0E34).
 
 ## Tests
 
-- `triggers`: three triggers with boxes and shapes of the level's, and two players, against the original's code: 400 runs in which players move, take each other's place, leave the level and are deleted, and triggers are told new
+- `triggers`: three triggers with boxes and shapes of the level's, and two players, against the original's code: 400 runs in which players move, take each other's place, become the other in the triggers they are in (0x1F2918), leave the level and are deleted, and triggers are told new
   settings, moved, turned on and off, and leave the level. They are given conditions of every kind, with sides, intervals, classes and damage, while time goes on, Samus hangs or doesn't, and players have
   a script or not. Compared are who comes, stays and goes and where, each script's function that is called with what it is given, each action that would be done, and after each request all that is kept, with whether edges hold.
   Stood in for: the scripts' own calls (0x203D84, 0x20F0F0), the action (0x202CF0, which `player_life` has), water, heat and sound, the blackboard (0x1DB19C), and whether an animation plays "grapplehang" (never). The tests of shapes against each other are [collision.md](collision.md)'s.

@@ -65,6 +65,8 @@ class CSamusMovement : public CPlayerMovement {
     ~CSamusMovement() override;                                      // @ 0x002CD158
     void prepare() override;                                         // she hears her input part's actions. @ 0x002C6BBC
     void start() override;                                           // @ 0x002C4294
+    // Left out: from the ball whether she still rises off a wall (its +0x4D0).
+    void begins_to_play(CEntity* before) override;                   // @ 0x002C7140
     void take_step(float delta) override;                            // @ 0x002C6478
     void stop(bool starts_action) override;                          // @ 0x002C4E7C
     void air_changed() override;                                     // @ 0x002C7110
@@ -171,11 +173,14 @@ class CSamusMovement : public CPlayerMovement {
     float pushes_within = 0.4f;                      // +0xBB0, seconds for the second one
     float push_seconds = 0.4f;                       // +0xBB4, since the first
     bool asks_for_ball = false;                      // +0xBB8, by the second
-    // +0xBBC not kept, 4 bytes: since she was the ball
+    float since_ball_seconds = 0;                    // +0xBBC, that are left in which she doesn't become the ball again
     bool m_at_low_edge = false;                      // +0xBC0, found in the last step's move
     Vector3 m_low_edge_from{0, 0, 0};                // +0xBC4, where "borderup" begins
     Vector3 m_low_edge_look{0, 0, 0};                // +0xBD0, how she looked then
     // +0xBDC not kept, 8 bytes: what is below
+
+    // Down from there with her collider, at most so far: where she is then, and what she touches. Without anything there: that place. vtable +0x9C. @ 0x002C4920
+    Vector3 drop_from(const Vector3& from, float below, bool* touches, Touch* touch);
 
     // False when no action starts for it. @ 0x002C571C
     bool start_turn(bool forced);

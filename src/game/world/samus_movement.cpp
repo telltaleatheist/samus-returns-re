@@ -122,10 +122,35 @@ void CSamusMovement::start() {
     other_rise_seconds = -1;
 }
 
+void CSamusMovement::begins_to_play(CEntity* before) {
+    CPlayerMovement::begins_to_play(before);
+    if (before) since_ball_seconds = 0.27f;
+}
+
+Vector3 CSamusMovement::drop_from(const Vector3& from, float below, bool* touches, Touch* touch) {
+    if (!g_level_shapes) return from;
+    Collider* hers = collider();
+    if (!hers) find_collider(), hers = collider();
+    SoonestTouch first;
+    const Vector2 way{0, -below};
+    const Vector3 start = plus(from, {0, 5, 0});
+    bool found = false;
+    if (hers && hers->m_shape) {                     // FIX (A): the original reads through null
+        Matrix place = hers->m_place;
+        place.rows[0][3] = start.x, place.rows[1][3] = start.y, place.rows[2][3] = start.z;
+        found = g_level_shapes->m_space.test_way(m1C8, *hers->m_shape, place, way, &first);
+    }
+    if (touches) *touches = found;
+    if (!found) return from;
+    if (touch) *touch = first.m_touch;
+    return plus(start, scaled({way.x, way.y, 0}, first.m_touch.m_contact.m_share));
+}
+
 void CSamusMovement::take_step(float delta) {
     CPlayerMovement::take_step(delta);
     if (!g_level_shapes) return;
     act_while_charging();
+    if (since_ball_seconds > 0) since_ball_seconds = canonical(since_ball_seconds - delta), since_ball_seconds = 0 < since_ball_seconds ? since_ball_seconds : 0;
     farthest = canonical(entity->mC0 / g_clock->m_delta);
     if (!action_has(*entity, "Spin Jump")) space_jumps = 0;
     if (push_seconds < pushes_within) {
@@ -185,6 +210,7 @@ void CSamusMovement::stop(bool starts_action) {
     stick_let_go = true;
     push_seconds = pushes_within;
     asks_for_ball = false;
+    since_ball_seconds = 0;
     m_at_low_edge = false;
 }
 

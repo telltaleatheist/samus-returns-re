@@ -13,6 +13,7 @@
 #include "game/engine/fades.h"
 #include "game/engine/game_modes.h"
 #include "game/input/input_listener.h"
+#include "game/world/player_change.h"
 
 namespace msr::script {
 struct SlowMotionValues;
@@ -178,12 +179,12 @@ class GameObject {
     bool m_menu_fades_sound = false;           // +0x1840
     bool m_sound_is_paused = false;            // +0x1841
     float m_volume_before = 0.0f;              // +0x1844
-    uint32_t m1848 = 0;                        // +0x1848
-    uint32_t m184C = 0;                        // +0x184C
-    StringId m1850;                            // +0x1850
-    bool m1854 = false;                        // +0x1854
-    bool m1855 = false;                        // +0x1855
-    bool m1856 = false;                        // +0x1856
+    PlayerChange m_change = PlayerChange::kNone;   // +0x1848, asked for and not made yet: player_change.h
+    StandsUp m_change_how = StandsUp::kNothing;    // +0x184C
+    StringId m_change_action;                  // +0x1850
+    bool m_change_to_place = false;            // +0x1854
+    bool m_change_is_forced = false;           // +0x1855
+    bool m_change_tries_both = false;          // +0x1856
     // +0x1858 not kept, 1 byte: the player is being stepped: in m_entities
     bool m_fusion = false;                     // +0x1859
     bool m_fusion_is_forced = false;           // +0x185A

@@ -187,6 +187,12 @@ struct Level {
             players[who] = make(who);
             link();
             if (played) game_entities().m_player = {};
+        } else if (what == "over") {
+            const uint32_t who = given.next();
+            CEntity &to = players[who]->entity, &from = players[1 - who]->entity;
+            game_entities().m_player = EntityHandle(&to);
+            for (const CEntity* const each : from.triggers_in) std::printf("%s over\n", each->name.c_str());
+            hand_over_triggers(from, to);
         } else if (what == "leaves" || what == "comes") {
             players[given.next()]->entity.enter(what == "comes" ? &scenario : nullptr);
         } else if (what == "goes") {

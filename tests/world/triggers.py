@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A level's triggers, ours (src/game/world/trigger_component.h) against the original's (0x3D6AC4): what the level says of one (0x3D633C, 0x3D6A6C, 0x321E4C), its shape (0x3D6830, 0x1AD040),
 who is in it after a step (0x3238C0, 0x322578, 0x3D63E4, 0x5C0690, 0x323B34, 0x1EE2FC), all going out when it is turned off (0x3213AC) or leaves the scenario (0x3224C4, 0x322AA8, 0x322AF0),
-and an entity that leaves the scenario leaving its triggers (0x1B9D10, 0x1C85CC). Three triggers, some with one of two shapes of the level's, and two players, of whom one or none plays.
+an entity that leaves the scenario leaving its triggers (0x1B9D10, 0x1C85CC), and one player taking the other's place in them (0x1F2918). Three triggers, some with one of two shapes of the level's, and two players, of whom one or none plays.
 At the end the original is asked for a trigger for everyone, with the player's collider in the level's space: it finds nobody (docs/triggers.md).
 
 Stood in for: what is set off (0x3239B0, 0x323674, 0x32376C, 0x323D30), conditions (0x3234FC), the edges (0x1F2A60), the look of water (0x1445DC), a collider of the player's by its name
@@ -154,6 +154,13 @@ class Original:
             guest.put(row, node)
         elif what == "plays":
             guest.put(guest.GAME + 0xFC, word(self.players[given[0] - 1] + 0x124) if given[0] else 0)
+        elif what == "over":                                        # that one plays now, and is in all triggers that the other was in, as at 0x1E1048
+            to, before = self.players[given[0]], self.players[1 - given[0]]
+            guest.put(guest.GAME + 0xFC, word(to + 0x124))
+            for trigger in list(walk(before + 8)):
+                guest.call(0x1F2918, word(trigger + 0x144), to, before)
+                out.append(f"{said_of(trigger)} over")
+            guest.call(0x1F2A60, to)
         elif what in ("body", "feet"):
             who, has, x, y, kind, *numbers = given
             collider = room(0x90)
@@ -324,14 +331,14 @@ def requests(rng):
     for who in (0, 1):
         yield "comes", who
     for _ in range(25):
-        what, i, who = a(("step",) * 14 + ("body",) * 6 + ("plays", "gone", "leaves", "comes", "enter", "turn", "turn", "state", "params", "place", "touches", "touches", "feet") + ("time", "goes") * 4 + ("hangs", "hangs", "scripted", "going", "call", "call")), rng.randrange(3), a((0, 1))
+        what, i, who = a(("step",) * 14 + ("body",) * 8 + ("plays", "gone", "gone", "leaves", "comes", "enter", "turn", "turn", "state", "params", "place", "touches", "touches", "feet") + ("time", "goes") * 4 + ("over",) * 6 + ("hangs", "hangs", "scripted", "going", "call", "call")), rng.randrange(3), a((0, 1))
         if what in ("body", "feet"):
             yield what, who, int(rng.random() < 0.95), a(NUMBERS), a(NUMBERS), *a_body(rng)
             for each in range(3):
                 yield "step", each
         elif what == "plays":
             yield what, a((0, 1, 1, 2, 2))
-        elif what in ("leaves", "comes"):
+        elif what in ("leaves", "comes", "over"):
             yield what, who
         elif what == "gone":                                        # without having left: the next step notices. The original's other ways read through null
             for each in range(3):
@@ -426,7 +433,7 @@ def main():
             if wanted != got:
                 differs = next(i for i in range(max(len(wanted), len(got))) if wanted[i:i + 1] != got[i:i + 1])
                 raise SystemExit(f"run {run}, request {count}: {line}\n  original {wanted[differs:differs + 2]}\n  ours     {got[differs:differs + 2]}\n  after {asked[-6:]}")
-    for each in ("in", "out", "stays", "empty", "touch", "gone", "script", "acts", "edges let go"):
+    for each in ("in", "out", "stays", "empty", "touch", "gone", "script", "acts", "edges let go", "over"):
         if found[each] < 40:
             raise SystemExit(f"hardly any case of {each}: {found}")
     for_everyone()

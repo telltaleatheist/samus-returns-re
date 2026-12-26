@@ -171,7 +171,7 @@ int main() {
             ++g_step_count;
             lists.settle();
             level.settle();
-            lists.step(1.0f / 30, true, true, [] { return false; });
+            lists.step(1.0f / 30, true, true, [] { return false; }, [] {});
             reset_drawing(*drawing->m_drawer);         // as the menus and the HUD leave it, which are drawn last in every frame of the game
             drawing->begin();
             drawing->prepare(1.0f / 30);

@@ -54,9 +54,10 @@ class EntityLists {
     void delete_those_going();                           // the part of it that deletes, or puts back in the store. @ 0x0014428C
     void delete_those_waiting();                         // the same, as a level is left, but for the camera. @ 0x001447DC
 
+    // change_player: another may play from there on (player_change.h).
     // Everyone's step: the player's, the camera's, the others', the enemies'. Without a player only the main menu has the last two.
     // @ 0x0026DBD4
-    void step(float delta, bool with_camera, bool in_main_menu, bool (*cutscene_is_playing)());
+    void step(float delta, bool with_camera, bool in_main_menu, bool (*cutscene_is_playing)(), void (*change_player)());
     bool is_a_player(const CEntity& entity) const {      // the first or the second. @ 0x001D8124
         return &entity == m_first_player.get() || &entity == m_second_player.get();
     }

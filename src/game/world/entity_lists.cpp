@@ -228,14 +228,14 @@ CEntity* EntityLists::camera() {
     return m_camera.get();
 }
 
-void EntityLists::step(float delta, bool with_camera, bool in_main_menu, bool (*cutscene_is_playing)()) {
+void EntityLists::step(float delta, bool with_camera, bool in_main_menu, bool (*cutscene_is_playing)(), void (*change_player)()) {
     // Left out: the timers of what is kept of the player between scenarios (0x00254300).
     CEntity* const camera_entity = camera();
     // Left out: 0x0026E0E8, which deletes those without an actor file when the byte +0x139C asks for it.
     m_player_is_stepping = true;
     if (CEntity* const player = m_player.get(); player && player->takes_steps()) player->step(*this, delta);
     m_player_is_stepping = false;
-    // Left out: the player may be exchanged for another here (0x001E12AC).
+    change_player();
     const bool has_player = m_player.get();
     if (with_camera && camera_entity && camera_entity->takes_steps() && !cutscene_is_playing()) camera_entity->step(*this, delta);
     if (!has_player && !in_main_menu) return;

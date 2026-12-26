@@ -691,7 +691,7 @@ int main() {
             cutscene = name[2] == '1';
             game_time = numbers.y;
             ++g_step_count;
-            lists.step(numbers.x, name[0] == '1', name[1] == '1', [] { return cutscene; });
+            lists.step(numbers.x, name[0] == '1', name[1] == '1', [] { return cutscene; }, [] {});
             show(lists);
         } else if (what == "space") {      // level.py: what stands in the level's space
             const Space& space = level_shapes->m_space;
