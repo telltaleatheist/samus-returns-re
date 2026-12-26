@@ -50,6 +50,23 @@ struct AimStretch {
     float to = -1;     // +0x4
 };
 
+// What her aim goes to by itself, or is locked on, and by how much. @ 0x0029EFA0
+struct AutoAim {
+    static constexpr uint32_t k3dsSize = 0x98;
+    float off = 0;                                   // +0x00, from where she would aim without it. While she is locked that is ahead
+    float off_to = 0;                                // +0x04, where that goes
+    float asked = 0;                                 // +0x08, the angle that comes of the stick and of it
+    // +0x0C not kept, 12 bytes: the way before, which nothing reads
+    Vector3 way{0, 0, 0};                            // +0x18, of the stick, one long
+    Vector3 target_at{0, 0, 0};                      // +0x24, where what she aims at is
+    // +0x30 not kept, 16 bytes: the middle and the name of its collider, which nothing is seen to read
+    EntityHandle who;                                // +0x40, null too while she aims straight at one
+    Vector3 from{0, 0, 0};                           // +0x44, her muzzle at that angle
+    // +0x50 not kept, 24 bytes: the near corners of the cone
+    Vector3 edges[2]{};                              // +0x68, its far ones, to either side of the way
+    // +0x80 not kept, 24 bytes: those of the strip behind it
+};
+
 // vtable 0x006CC87C. docs/movement.md, "Where she aims", "She aims freely" and "She is locked on a creature", names what isn't ported.
 class CAimComponent : public CComponent {
  public:
@@ -78,6 +95,10 @@ class CAimComponent : public CComponent {
     // From now on she aims at that one, or, with null, at none. Another state comes at the next step. @ 0x002A1370, 0x002A181C
     void lock_on(CEntity* who) { m_locked_on = EntityHandle(who); }
     void let_go_when_hurt();                                         // @ 0x002A1330
+
+    // In auto_aim.cpp. `fires`: by the stick as it is, not by m_smooth_x, and to what is near there at once. @ 0x005A7CE8
+    float asked_angle(AutoAim& it, bool fires) const;
+    void place_cone(float angle, AutoAim& it) const;                 // from her muzzle. @ 0x005A65C0
 
     AimState m_state = AimState::kUsual;             // +0x38, there a pointer to one of the four states, each with its number
     // +0x3C not kept, 40 bytes: the state before, and a list of the four
@@ -114,12 +135,8 @@ class CAimComponent : public CComponent {
     bool m_auto_aim = true;                          // +0x1A8
     float m_auto_aim_width = 0;                      // +0x1AC, now
     float m_auto_aim_cone_length = 0;                // +0x1B0
-    float m_off = 0;                                 // +0x1B4, of what she aims at from where she would aim without it. While she is locked that is ahead
-    float m_off_to = 0;                              // +0x1B8, where that goes
-    float m_asked_angle = 0;                         // +0x1BC, where the stick wants the free aim
-    // +0x1C0 not kept, 24 bytes: of what it aims at by itself
-    Vector3 m_target_at;                             // +0x1D8, where what she aims at is
-    // +0x1E4 not kept, 112 bytes: of what it aims at by itself, and the laser's
+    AutoAim m_near;                                  // +0x1B4
+    // +0x24C not kept, 8 bytes: the laser's
     EntityHandle m_locked_on;                        // +0x254
     float m_locked_for = 0;                          // +0x258, seconds
     int32_t m_shots = 0;                             // +0x25C, since then
@@ -149,10 +166,11 @@ class CAimComponent : public CComponent {
     // Turns to it, at once with a `delta` below 0. `ahead`: to where one that flies soon is. @ 0x002A0D50
     void aim_at_locked(float delta, bool ahead);
     void place_ahead(CEntity& who);                                  // the last part of that
-    float off_to_target() const;                                     // @ 0x005A82F8
-    void turn_off(float delta, float speed);                         // m_off toward m_off_to. @ 0x005A7C48
-    float stick_angle(bool at_once) const;                           // most of 0x005A7CE8
-    float asked_angle(bool at_once = false);                         // `at_once`: by the stick as it is, not by m_smooth_x. @ 0x005A7CE8
+    float off_to_target(const AutoAim& it, float angle) const;       // from that angle on. @ 0x005A82F8
+    static void turn_off(AutoAim& it, float delta, float speed);     // its off toward off_to. @ 0x005A7C48
+    // In auto_aim.cpp.
+    void find_near(float angle, AutoAim& it) const;                  // @ 0x005A68C8
+    void let_go_of_near(float angle, AutoAim& it) const;             // a part of 0x005A7CE8
     float out_of_closed(float angle) const;                          // @ 0x005A7B7C
     void turn_to(float angle, float delta);                          // @ 0x002A1C5C
     void look_by_stick(bool else_ahead) const;                       // inline in 0x002A1C5C and 0x0029F244

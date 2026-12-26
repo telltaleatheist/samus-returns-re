@@ -7698,7 +7698,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002A1330	64			138	samus	high	file 138: between 002A127C and 002A1370	src/game/world/aim_component.cpp CAimComponent::let_go_when_hurt	player_life samus_locks samus_locks_in_first_level	002A1370
 002A1370	1196	52		138	samus	high	file 138: reads its variable 0070F3A0			
 002A181C	60			138	samus	high	file 138: between 002A1370 and 002A1858	src/game/world/aim_component.h CAimComponent::lock_on	melee_hits melee_in_play	
-002A1858	572	36		138	samus	high	file 138: reads its variable 0070F398	src/game/world/aim_component.cpp CAimComponent::about_to_fire	samus_shoots samus_shoots_in_first_level samus_locks samus_locks_in_first_level	
+002A1858	572	36		138	samus	high	file 138: reads its variable 0070F398	src/game/world/aim_component.cpp CAimComponent::about_to_fire	samus_shoots samus_shoots_in_first_level samus_locks samus_locks_in_first_level near_aims near_aim_in_play	
 002A1A94	456	48		138	samus	high	file 138: reads its variable 0070F3AC			
 002A1C5C	944	20		138	samus	high	file 138: between 002A1A94 and 002A2110	src/game/world/aim_component.cpp CAimComponent::turn_to	samus_aims_freely samus_aims_freely_in_first_level	
 002A200C	4			138	samus	high	file 138: between 002A1A94 and 002A2110	src/game/world/aim_component.cpp CAimComponent::ask_for_state	samus_aims samus_aims_freely samus_aims_freely_in_first_level	002A2010
@@ -18539,14 +18539,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A63DC	12	4	returns constant	300	enemies	high	class 00780F10: vtable			
 005A63E8	12	4	returns constant	138	samus	high	class 0077B75C: vtable			
 005A63F4	460	24		138	samus	high	file 138: between 005A63E8 and 005A72A8	src/game/world/aim_component.cpp CAimComponent::direct_shot	samus_shoots samus_shoots_in_first_level	
-005A65C0	776	24		138	samus	high	file 138: between 005A63E8 and 005A72A8			
-005A68C8	2528	40		138	samus	high	file 138: between 005A63E8 and 005A72A8			
+005A65C0	776	24		138	samus	high	file 138: between 005A63E8 and 005A72A8	src/game/world/auto_aim.cpp CAimComponent::place_cone	near_aims near_aim_in_play	
+005A68C8	2528	40		138	samus	high	file 138: between 005A63E8 and 005A72A8	src/game/world/auto_aim.cpp CAimComponent::find_near	near_aims near_aim_in_play	
 005A72A8	1148	60		138	samus	high	file 138: reads its variable 0070F390	src/game/world/aim_component.cpp CAimComponent::wanted_state	samus_aims samus_aims_freely samus_aims_freely_in_first_level samus_locks samus_locks_in_first_level	
 005A7724	1112	68		138	samus	high	file 138: reads its variable 0070F38C	src/game/world/aim_component.cpp CAimComponent::direction	samus_aims samus_aims_in_first_level	
 005A7B7C	204	8		138	samus	high	file 138: between 005A7724 and 005A82F8	src/game/world/aim_component.cpp CAimComponent::out_of_closed	samus_aims_freely samus_aims_freely_in_first_level	
-005A7C48	160	12		138	samus	high	file 138: between 005A7724 and 005A82F8	src/game/world/aim_component.cpp CAimComponent::turn_off	samus_locks samus_locks_in_first_level melee_in_play	
-005A7CE8	1552	48		138	samus	high	file 138: between 005A7724 and 005A82F8	src/game/world/aim_component.cpp CAimComponent::asked_angle	samus_aims_freely samus_aims_freely_in_first_level	
-005A82F8	468	48		138	samus	high	file 138: reads its variable 0077B80C	src/game/world/aim_component.cpp CAimComponent::off_to_target	samus_locks samus_locks_in_first_level melee_in_play	
+005A7C48	160	12		138	samus	high	file 138: between 005A7724 and 005A82F8	src/game/world/aim_component.cpp CAimComponent::turn_off	samus_locks samus_locks_in_first_level melee_in_play near_aims	
+005A7CE8	1552	48		138	samus	high	file 138: between 005A7724 and 005A82F8	src/game/world/auto_aim.cpp CAimComponent::asked_angle	samus_aims_freely samus_aims_freely_in_first_level near_aims near_aim_in_play	
+005A82F8	468	48		138	samus	high	file 138: reads its variable 0077B80C	src/game/world/aim_component.cpp CAimComponent::off_to_target	samus_locks samus_locks_in_first_level melee_in_play near_aims	
 005A84CC	12	4	returns constant	138	samus	high	class 0077B694: vtable			
 005A84D8	12	4	returns constant	114	graphics-engine	high	class 00779F28: vtable			
 005A84E4	12	4	returns constant	109	graphics-engine	high	class 00779CB0: vtable			

@@ -152,7 +152,7 @@ void CAimComponent::forget() {
     m_front_seconds = 0;
     m_lets_front_go = false;
     m_laser_waits = 0;
-    m_off = m_off_to = 0;
+    m_near.off = m_near.off_to = 0;
     m_locked_for = 0;
     m_wanted = AimState::kUsual;
     if (!m_steps) to_wanted();
@@ -279,7 +279,7 @@ bool CAimComponent::may_lock() const {
 // Her stick ends it when it points elsewhere, and so does what it struck once it acts again. Left out: one that is frozen (its part "FROZEN") keeps her.
 AimState CAimComponent::wanted_when_locked(bool anew) const {
     constexpr float kLeast = 0x1.99999ap-4f, kFar = 0x1.333334p-2f;
-    const float off = m_off;
+    const float off = m_near.off;
     const AimState other = m_holds && (plane::whole(off) <= 0x3FC90FDB || plane::whole(off) >= 0x4096CBE4) ? AimState::kFree : AimState::kUsual;
     if (!anew && !action_has(*entity, "Analog Aim")) return AimState::kUsual;
     const CEntity* const who = m_locked_on.get();
@@ -288,7 +288,8 @@ AimState CAimComponent::wanted_when_locked(bool anew) const {
     const auto pushed = [](float to) { return crt::gt_or_nan(canonical(to - kLeast), 0) || crt::lt_or_nan(canonical(to + kLeast), 0); };
     if (input && (pushed(input->m_x) || pushed(input->m_y))) {
         if (!m_holds) return AimState::kUsual;
-        float asked = stick_angle(true);
+        AutoAim now;
+        float asked = asked_angle(now, true);
         if (asked < 0) asked = canonical(asked + kTurn);
         asked = nearest_turn(asked, m_free_angle);
         if (crt::gt_or_nan(canonical(asked - kFar), m_free_angle) || crt::lt_or_nan(canonical(asked + kFar), m_free_angle)) return AimState::kFree;
@@ -361,7 +362,7 @@ void CAimComponent::step_state(float delta) {
 }
 
 void CAimComponent::begin_free() {
-    m_off = 0;
+    m_near.off = 0;
     m_closed[0] = m_closed[1] = {};
     m_closed_speed = 0x1.921fb6p+0f;
     CAnimationComponent* const its = animation_of(*entity);
@@ -379,7 +380,7 @@ void CAimComponent::begin_free() {
         m_since_shot = settings_of_it().laser_goes_after;
     }
     m_side = side_of_motion() > 0 ? kQuarter : -kQuarter;
-    m_free_angle = asked_angle();
+    m_free_angle = asked_angle(m_near, false);
 }
 
 // Left out: the laser (0x0029F608).
@@ -387,7 +388,7 @@ void CAimComponent::step_free(float delta) {
     find_direction();
     m_free_speed = canonical(m_free_speed + canonical(delta * kTurn));
     if (settings_of_it().analog_interp < m_free_speed) m_free_speed = settings_of_it().analog_interp;
-    turn_to(asked_angle(), delta);
+    turn_to(asked_angle(m_near, false), delta);
     ask_for_state();
 }
 
@@ -452,15 +453,17 @@ void CAimComponent::step_locked(float delta) {
 void CAimComponent::aim_at_locked(float delta, bool ahead) {
     CEntity* const who = m_locked_on.get();
     if (!who) return;
-    m_target_at = who->place.place();
+    m_near.who = m_locked_on;
+    place_cone(0, m_near);
+    m_near.target_at = who->place.place();
     const auto* const ai = dynamic_cast<const CAIComponent*>(who->way(Way::kAI));
-    if (ai && ai->own() && !ai->own()->m_lock_node.empty()) place_of_joint(*who, ai->own()->m_lock_node, &m_target_at);
+    if (ai && ai->own() && !ai->own()->m_lock_node.empty()) place_of_joint(*who, ai->own()->m_lock_node, &m_near.target_at);
     if (ahead) place_ahead(*who);
-    m_off_to = off_to_target();
-    if (crt::lt_or_nan(delta, 0)) m_off = m_off_to;
-    else turn_off(delta, settings_of_it().lock_on_interp);
-    m_asked_angle = out_of_closed(canonical(m_off + 0.0f));
-    turn_to(m_asked_angle, delta);
+    m_near.off_to = off_to_target(m_near, 0);
+    if (crt::lt_or_nan(delta, 0)) m_near.off = m_near.off_to;
+    else turn_off(m_near, delta, settings_of_it().lock_on_interp);
+    m_near.asked = out_of_closed(canonical(m_near.off + 0.0f));
+    turn_to(m_near.asked, delta);
 }
 
 // As far as its action still goes, unless that one repeats.
@@ -477,55 +480,39 @@ void CAimComponent::place_ahead(CEntity& who) {
     if (!crt::gt_or_nan(canonical(more - kLeast), 0) && !crt::lt_or_nan(canonical(more + kLeast), 0)) return;
     const Matrix moves = its->motion(at, more, now, true, true, kMotionPlace);
     const Vector3 by = msr::turned(turn_by(who.place.angles()), {moves.rows[0][3], moves.rows[1][3], moves.rows[2][3]});
-    m_target_at = {canonical(m_target_at.x + by.x), canonical(m_target_at.y + by.y), canonical(m_target_at.z + by.z)};
+    m_near.target_at = {canonical(m_near.target_at.x + by.x), canonical(m_near.target_at.y + by.y), canonical(m_near.target_at.z + by.z)};
 }
 
 // From her place in an action that isn't one of the free aim's.
-float CAimComponent::off_to_target() const {
+float CAimComponent::off_to_target(const AutoAim& it, float angle) const {
+    if (!it.who) return 0;
     Vector3 gun{0, 0, 0};
     for (const int i : {0, 3, 2, 1})
         if (plays_action(*entity, kFreeActions[i].c_str())) { gun = kGunAt[i]; break; }
     const bool left = entity->place.angles().y < 0;
     const Vector3 from = entity->place.place();
     const auto part = [](float to, float at, float more) { return canonical(to - canonical(at + more)); };
-    const Vector3 way{part(m_target_at.x, from.x, left ? -gun.x : gun.x), part(m_target_at.y, from.y, gun.y), part(m_target_at.z, from.z, gun.z)};
+    const Vector3 way{part(it.target_at.x, from.x, left ? -gun.x : gun.x), part(it.target_at.y, from.y, gun.y), part(it.target_at.z, from.z, gun.z)};
     const float squared = canonical(canonical(canonical(way.x * way.x) + canonical(way.y * way.y)) + canonical(way.z * way.z));
     const float share = canonical(1.0f / canonical(std::sqrt(squared) + 0x1.a36e2ep-14f));
     const float x = canonical(way.x * share), y = canonical(way.y * share);
-    float angle = crt::f32_atan2(y, left ? -x : x);
-    if (angle < 0) angle = canonical(angle + kTurn);
-    return within_half_turn(canonical(angle - 0.0f));
+    float there = crt::f32_atan2(y, left ? -x : x);
+    if (there < 0) there = canonical(there + kTurn);
+    return within_half_turn(canonical(there - angle));
 }
 
 // The way up is the shorter one when it is down by more than half a turn; the other way it isn't looked at.
-void CAimComponent::turn_off(float delta, float speed) {
-    float to = m_off_to;
-    if (delta < 0) m_off = to;
+void CAimComponent::turn_off(AutoAim& it, float delta, float speed) {
+    float to = it.off_to;
+    if (delta < 0) it.off = to;
     else {
-        if (plane::whole(canonical(to - m_off)) > 0x40490FDB) to = canonical(to - kTurn);
+        if (plane::whole(canonical(to - it.off)) > 0x40490FDB) to = canonical(to - kTurn);
         const float by = canonical(speed * delta);
-        if (m_off < to) m_off = canonical(m_off + by), m_off = m_off > to ? to : m_off;
-        else if (m_off > to) m_off = canonical(m_off - by), m_off = m_off > to ? m_off : to;
+        if (it.off < to) it.off = canonical(it.off + by), it.off = it.off > to ? to : it.off;
+        else if (it.off > to) it.off = canonical(it.off - by), it.off = it.off > to ? it.off : to;
     }
-    m_off = within_half_turn(m_off);
+    it.off = within_half_turn(it.off);
 }
-
-// Where the stick points, from the side she faces; ahead while it is less than a third of the way out.
-float CAimComponent::stick_angle(bool at_once) const {
-    const float across = at_once ? m_free_x : m_smooth_x, up = at_once ? m_free_y : m_smooth_y;
-    const float squared = canonical(canonical(across * across) + canonical(up * up));
-    float angle = 0;
-    if (plane::whole(squared) >= 0x3DDF06F8) {
-        const float by = canonical(1.0f / canonical(std::sqrt(squared) + 0x1.a36e2ep-14f));
-        const float x = canonical(across * by), y = canonical(up * by);
-        angle = crt::f32_acos(m_side >= 0 ? x : -x);
-        if (y < 0) angle = canonical(kTurn - angle);
-    }
-    return out_of_closed(angle);
-}
-
-// Left out: what it aims at by itself (0x005A68C8).
-float CAimComponent::asked_angle(bool at_once) { return m_asked_angle = stick_angle(at_once); }
 
 // An angle in a closed stretch goes to the end that is nearer.
 float CAimComponent::out_of_closed(float angle) const {
@@ -571,7 +558,11 @@ void CAimComponent::turn_to(float angle, float delta) {
 // Left out: while she is locked, the camera "MELEE" hears of it (0x002F3FEC).
 void CAimComponent::about_to_fire() {
     if (!m_auto_aim) return;
-    if (m_state == AimState::kFree) turn_to(asked_angle(true), -1.0f);
+    if (m_state == AimState::kFree) {
+        float angle = asked_angle(m_near, true);
+        if (angle < 0) angle = canonical(angle + kTurn);
+        turn_to(m_near.asked = out_of_closed(angle), -1.0f);
+    }
     if (m_state == AimState::kLocked) aim_at_locked(-1.0f, true);
 }
 

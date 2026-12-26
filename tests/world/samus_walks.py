@@ -23,8 +23,10 @@ In "frees" and "frees_real" she also aims freely, with L held for long: 0x5A72A8
 In "shoots" and "shoots_real" she fires: a gun part and a part "FIRE" from the original's constructors, heard and told as their 0x2A92B0 and the aim's
 0x2A0678 make it, with the power beam's gun alone. A step is the original's: aim, movement, gun (0x2AC8D4 with 0x2A7FE0 and 0x2AC270), action, model, "FIRE"
 (0x2BD17C with 0x2B07D0), and after them the shots (0x273E94). What the gun and the part hold and every shot are compared too. Stood in for there: whether the gun
-can charge (0x5CC460: no), what the aim looks for by itself (0x5A65C0, 0x5A68C8, 0x5A82F8, 0x5A7C48), effects (0x51AE18, 0x547920), sounds (0x2AFA18), scripts (0x20F0F0), the map on the touch screen, how the shots are drawn, and that the
+can charge (0x5CC460: no), effects (0x51AE18, 0x547920), sounds (0x2AFA18), scripts (0x20F0F0), the map on the touch screen, how the shots are drawn, and that the
 place behind a shot is off the screen (0x5DECBC). She has the input part's attention all the time.
+
+While she aims freely her shots also look for who is near her aim (0x5A65C0, 0x5A68C8), and there is nobody; near_aims.py has it with creatures.
 
 In "locks" and "locks_real" there is also a creature that she is locked on now and then, as after a blow of hers: 0x2A1370, 0x2A1330, 0x2A0AB0, 0x2A082C, 0x2A0940,
 0x2A0D50, 0x5A82F8, 0x5A7C48 and 0x29EFA0. It plays what she plays and has her joints, so its actions' tags are drawn like hers. Not covered: the camera "MELEE", the queen, and a frozen one.
@@ -465,7 +467,7 @@ def one_of_her(walls, model, tree, actor, animations, colliders, scale=1.0, in_u
     gun = guest.allocate(0x400)       # one that does nothing
     guest.uc.mem_write(gun, bytes(0x400))
     guest.put(both.original.entity + 0x1A4, gun)
-    if hangs:                         # the model once more, for where its joints are
+    if 0x212C5C in guest.HOOKS:       # the model once more, for where its joints are
         guest.put(word(word(both.original.entity + 0x160) + 0x30) + 0xE8, actions.the["thing"])
     both.do("A")
     both.do("M", 1, 1, floats(0))     # the model's place was still each side's own
@@ -1403,15 +1405,14 @@ def with_her_gun():
     guest.uc.mem_write(nothing, bytes(0x2500))
     for each in (0x212C5C, 0x1BD000):                              # where a joint of her model is: in an action, and now
         guest.CALLED[each] = run_there(each)
-    answers = {0x1A4D30: nothing, 0x1E9878: 0, **dict.fromkeys((0x5A9388, 0x2A94F0, 0x5471A0, 0x5476D4, 0x548ABC, 0x5B4B04, 0x51AE18, 0x1B7394, 0x547920, 0x2AFA18, 0x29EB80, 0x5A68C8, 0x5A82F8, 0x5A7C48, 0x2D8FC0, 0x5DECBC, 0x595DD0, 0x59613C, 0x117F34, 0x11B3CC), 0)}
+    answers = {0x1A4D30: nothing, 0x1E9878: 0, **dict.fromkeys((0x5A9388, 0x2A94F0, 0x5471A0, 0x5476D4, 0x548ABC, 0x5B4B04, 0x51AE18, 0x1B7394, 0x547920, 0x2AFA18, 0x29EB80, 0x2D8FC0, 0x5DECBC, 0x595DD0, 0x59613C, 0x117F34, 0x11B3CC), 0)}
     for each, answer in answers.items():
         guest.CALLED[each] = lambda its=answer: its
     guest.CALLED[0x593378] = no_sound
     others = guest.CALLED[0x1C895C]
     guest.CALLED[0x1C895C] = lambda: movements.with_float(movements.current.charges) or 0 if word(guest.arg(1)) == word(0x708710) else others()
-    guest.CALLED[0x5A65C0] = lambda: guest.put(guest.arg(1), 0) or 0   # no creature to aim at by itself
     guest.CALLED[0x1147C0] = lambda: guest.uc.mem_write(guest.arg(0), bytes(0x2C)) or 0
-    for each in (0x212C5C, 0x1BD000, 0x5A65C0, 0x1147C0, *answers):
+    for each in (0x212C5C, 0x1BD000, 0x1147C0, *answers):
         if each not in guest.HOOKS:
             guest.HOOKS[each] = guest.uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=each, end=each)
 
@@ -1421,10 +1422,7 @@ def with_a_lock():
     locking = True
     FREELY.extend(("crouchshotend", "relaxshotend"))
     with_her_gun()
-    for each in (0x2A1370, 0x5A82F8, 0x5A7C48):
-        guest.uc.hook_del(guest.HOOKS.pop(each))
-    guest.CALLED[0x5A65C0] = lambda: 0                              # where it would look for one by itself
-    guest.CALLED[0x5A68C8] = lambda: guest.put(guest.arg(1) + 0x40, 0) or 0   # there is none
+    guest.uc.hook_del(guest.HOOKS.pop(0x2A1370))
     actions.NAMES.update({0x707F9C: "Can Be Grabbed", 0x708304: "Flying", 0x708104: "crouchshotend", 0x708B90: "relaxshotend"})
 
 

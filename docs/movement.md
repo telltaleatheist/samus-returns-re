@@ -236,8 +236,7 @@ Ported: `CAimComponent` in `src/game/world/aim_component.h` (entity +0x1A8, "AIM
 
 | what | functions | bytes |
 |---|---|---|
-| the laser | 0x29F608 | 3,664 |
-| aiming by itself at what is near | 0x5A68C8, 0x5A65C0 | 3,368 |
+| the laser, with what it asks for near her aim | 0x29F608 | 3,664 |
 | of the lock: the camera "MELEE" and what a script sets | the rest of 0x2A1370, 0x2F4010, 0x2F3FEC, 0x22DB04 | 1,196 for the first, with its ported part |
 | what else her movement hears of an action's events: looking one way while she goes the other (kind 76), effects and states (19, 42, 161, 169) | 0x2C86B4, without kind 182 | 640 |
 | turning round into the free aim | the rest of 0x2CA734, 0x2A1A94 | 676 |
@@ -272,7 +271,7 @@ While L is held (state 2, `begin_free`, `step_free`, `end_free` and `turn_to` in
   action no longer says "Analog Aim". A step may ask for another state, whose step then comes at once, up to ten in all (0x6A6388).
 - **Four actions, one for each way she can be** (0x2A045C): "fallanalog" in the air, "hanganalog", "crouchanalogwide" and "relaxanalogwide". Their time isn't time: it is the angle, a whole turn from start to end, so the animation is held (0x1E1F48) and set
   to where she points.
-- **The angle** (+0x100) follows the stick without its dead zone; with the stick less than a third of the way out it is ahead, on the side she faces (0x5A7CE8). It goes there faster the farther off it is, by "m_fAnalogModeDefaultInterp" of the actor file
+- **The angle** (+0x100) follows the stick without its dead zone; with the stick less than a third of the way out it is ahead, on the side she faces (0x5A7CE8). As she fires it goes to a creature near there: "What is near her aim", below. It goes there faster the farther off it is, by "m_fAnalogModeDefaultInterp" of the actor file
   (0x2A1C5C).
 - **Hanging, a stretch of the turn is closed** (+0x108, 0x5A7B7C): that of frames 45 to 75 of the action. It comes out at the nearer end.
 - **Leaving** (0x29F244): "fall", "hangaimend", "crouchshot" or "relaxshot", or a turn round when she points behind her. After "hangaimend" and a turn she keeps her angles. When she lets go in the air pointing up past
@@ -281,6 +280,22 @@ While L is held (state 2, `begin_free`, `step_free`, `end_free` and `turn_to` in
 - **She lowers the gun by herself.** In the player's own file "relaxshot" and "crouchshot" have an event of kind 182 on their last frame, 35. It reaches her movement through the callbacks part (0x357CA8), and the start of "relaxshotend" or "crouchshotend"
   is its answer (0x2C86B4), unless the gun's +0xC8 is set.
 - **L first, then the stick:** a push up that comes before L makes her stand up from crouching, as in the original.
+
+### What is near her aim
+
+With L held a shot that would go a little beside a creature goes to it (`auto_aim.cpp`, called by `about_to_fire`, 0x2A1858). In the usual aim, without L, nothing of this happens: there she aims in five directions only.
+
+- **When:** only as she fires, with the stick at least a third of the way out. While she only aims, 0x5A7CE8 looks for nobody.
+- **At one already:** a line from her muzzle ("DC_Shot") as long as "m_fAutoAimLength" of the actor file (2500 in hers), along the stick. If the first that it meets is a creature with an AI, she turns to nobody.
+- **Else who is near** (0x5A68C8): a line across her aim, "m_fAutoAimWidth" (50) to each side, is moved along that way. Of the eight nearest that it meets, the first counts that is somebody's, on the screen, and not on the layer "HITTABLE_ENEMY_NOAUTOAIM".
+- **Near her that strip narrows to a point** (0x5A65C0): two edges go from her muzzle to where the strip is "m_fAutoAimConeLength" (210) away. One who is met outside them counts only if the edge on that side meets that one first.
+- **Walls don't count:** only the two layers of creatures are looked at, so she also turns to one behind a wall.
+- **How far she turns** (0x5A82F8, 0x5A7C48): at once to where the strip met it, not to its middle.
+- **Letting go:** what she turned stays while the stick rests, and then goes by as much as the stick moves, or by half of that while it moves to the side that she turned to.
+
+The same is asked by the end of the lock, for where the stick points (0x5A72A8), and by the laser (0x29F608), which isn't ported: it looks in every step, also without the stick, and goes there bit by bit.
+
+Checked by `near_aims` against the original, with drawn creatures about her, and in the first level by `near_aim_in_play`.
 
 ### She is locked on a creature
 
@@ -569,7 +584,7 @@ After these: the grapple, water, being hit, the ball
   one that is no number at every compare that one can reach. Replaced in the original: which block is at a touch (0x5B4B04: none).
 - `samus_low_edges_in_first_level`: the same at that level's square corners, with her own files.
 - `samus_aims_in_first_level`: the same with her own files, without the gun's fields. There "front" and "Default" often name one file; the original keeps an object for each, and passes over from one to the other.
-- `samus_aims_freely`: the same with L held for long stretches and drawn free sticks, standing, crouching, hanging and in the air, and leaving each. Also replaced there: her model brought up to date at once (0x1D42CC). Never come to: the lock's part of 0x5A72A8, what 0x5A7CE8 aims at by itself,
+- `samus_aims_freely`: the same with L held for long stretches and drawn free sticks, standing, crouching, hanging and in the air, and leaving each. Also replaced there: her model brought up to date at once (0x1D42CC). Never come to: the lock's part of 0x5A72A8, what is near her aim (`near_aims` has it),
   and the instructions of 0x2A1C5C, 0x5A7B7C and 0x29F244 for them.
 - `samus_aims_freely_in_first_level`: the same with her own files; mostly standing and falling.
 - `samus_jumps_in_first_level`: jumps with her own files, as in the next one, with 146 of her own animations.

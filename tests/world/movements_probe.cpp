@@ -24,6 +24,7 @@
 #include "game/graphics/animation_tree_file.h"
 #include "game/graphics/drawer.h"
 #include "game/graphics/model_in_pass.h"
+#include "game/graphics/screen_point.h"
 #include "game/graphics/shader_list.h"
 #include "game/resource/graphics_resource.h"
 #include "game/resource/resource_manager.h"
@@ -118,6 +119,20 @@ struct Locked {
     CCharClassAIComponent own;
 };
 
+// What is near her aim: colliders in the level's space, and whose they are.
+struct NearOne {
+    struct View : CComponent {
+        bool away = false;
+        bool is_out_of_view() const override { return away; }
+    };
+    CEntity entity;
+    CAIComponent ai;
+    View view;
+    CCollisionComponent part;
+    Collider collider;
+};
+bool all_on_screen = false;
+
 struct ModelPart : CComponent {
     DrawnModel* drawn_model() override { return &thing; }
     DrawnModel thing;
@@ -177,9 +192,9 @@ void say_aim(const CAimComponent& aim, const CAnimationComponent& part) {
     said += "aim", say(aim.m_x, aim.m_y, aim.m_length, aim.m_angle, aim.m_free_x, aim.m_free_y, aim.m_smooth_x, aim.m_smooth_y, aim.m_last_x, aim.m_last_y);
     say(aim.m_direction, aim.m_let_go_at, aim.m_holds, aim.m_since_shot, aim.m_front_seconds, aim.m_lets_front_go, aim.m_laser_waits);
     say(static_cast<uint32_t>(aim.m_state), aim.m_free_angle, aim.m_side, aim.m_closed[0].from, aim.m_closed[0].to, aim.m_closed[1].from, aim.m_closed[1].to, aim.m_closed_speed,
-        aim.m_free_speed, aim.m_asked_angle);
-    say(aim.m_off, aim.m_locked_for, aim.m_shots, bool(aim.m_locked_on));
-    if (aim.m_state == AimState::kLocked) say(aim.m_target_at.x, aim.m_target_at.y, aim.m_target_at.z);
+        aim.m_free_speed, aim.m_near.asked);
+    say(aim.m_near.off, aim.m_locked_for, aim.m_shots, bool(aim.m_locked_on));
+    if (aim.m_state == AimState::kLocked) say(aim.m_near.target_at.x, aim.m_near.target_at.y, aim.m_near.target_at.z);
     said += "\n";
     for (const CAnimatedNode* const node : part.m_tree->m_animated) {
         const auto& its = dynamic_cast<const CSamusBaseAnimationNode&>(*node);
@@ -315,6 +330,9 @@ void fill(CInventoryComponent& bag, uint32_t has) {
 }
 
 }  // namespace
+
+// In place of the library's: nothing here is drawn on a screen, and only what is near her aim asks for it.
+bool msr::game::find_on_screen(const Vector3&, uint32_t, ScreenPoint&) { return all_on_screen; }
 
 int main() {
     crt::set_game_float_mode();
@@ -551,6 +569,60 @@ int main() {
                 if (step.a & 32) aim->let_go_when_hurt();
                 if (step.a & 64) locked.entity.m_link.renew();
                 if (step.a & 128) aim->happened(111, nullptr);
+                break;
+            }
+            case '&': {                                           // near_aims.py: what is near her aim, a: how many; b: 1, she fires, 2, it goes there by itself, 4, by the whole of what she does as she fires
+                its_aim->auto_aim_length = read_one<float>();
+                aim->m_auto_aim_width = read_one<float>(), aim->m_auto_aim_cone_length = read_one<float>();
+                aim->m_side = read_one<float>(), aim->m_closed[0].from = read_one<float>(), aim->m_closed[0].to = read_one<float>();
+                aim->m_free_x = read_one<float>(), aim->m_free_y = read_one<float>(), aim->m_smooth_x = read_one<float>(), aim->m_smooth_y = read_one<float>();
+                AutoAim& near = aim->m_near;
+                near.off = read_one<float>(), near.off_to = read_one<float>(), near.asked = read_one<float>();
+                read_one<Vector3>(), near.who = {};
+                aim->m_auto_aim = step.b & 2;
+                std::vector<std::unique_ptr<NearOne>> ones;
+                std::vector<CEntity*> creatures;
+                for (uint32_t i = 0; i < step.a; ++i) {
+                    NearOne& one = *ones.emplace_back(std::make_unique<NearOne>());
+                    const auto kind = read_one<uint32_t>(), layers = read_one<uint32_t>(), bits = read_one<uint32_t>();
+                    const auto at = read_one<Vector3>();
+                    const auto numbers = read_one<std::array<float, 4>>();
+                    if (!(bits & 16) || creatures.empty()) {
+                        creatures.push_back(&one.entity);
+                        one.view.away = !(bits & 4);
+                        one.entity.ways[static_cast<size_t>(Way::kModelUpdater)] = &one.view;
+                        if (bits & 2) one.entity.ways[static_cast<size_t>(Way::kAI)] = &one.ai;
+                    }
+                    one.part.entity = creatures.back();
+                    if (kind == 0) {
+                        auto box = std::make_unique<BoxShape>();
+                        box->m_least = {numbers[0], numbers[1]}, box->m_most = {numbers[2], numbers[3]}, one.collider.m_shape = std::move(box);
+                    } else if (kind == 1) {
+                        auto circle = std::make_unique<CircleShape>();
+                        circle->m_middle = {numbers[0], numbers[1]}, circle->m_radius = numbers[2], one.collider.m_shape = std::move(circle);
+                    } else {
+                        auto capsule = std::make_unique<CapsuleShape>();
+                        capsule->m_middle = {numbers[0], numbers[1]}, capsule->m_half_length = numbers[2], capsule->m_radius = numbers[3], one.collider.m_shape = std::move(capsule);
+                    }
+                    one.collider.m_layers = static_cast<uint16_t>(layers), one.collider.m_place = place_and_scale(at, {1, 1, 1});
+                    one.collider.m_in_tree = bits & 8, one.collider.m8A = bits & 32, one.collider.m_part = &one.part;
+                    one.collider.m_whose = bits & 1 ? Whose::kEntitys : Whose::kNobodys;
+                    level->m_space.add(one.collider);
+                }
+                level->m_space.sort();
+                const AimState now = aim->m_state;
+                all_on_screen = true;
+                if (step.b & 4) aim->m_state = AimState::kFree, aim->about_to_fire();
+                else aim->asked_angle(near, step.b & 1);
+                all_on_screen = false, aim->m_state = now;
+                const auto whom = std::find(creatures.begin(), creatures.end(), near.who.get());
+                answer = "near", said.clear();
+                say(near.off, near.off_to, near.asked, near.way.x, near.way.y, near.way.z, near.target_at.x, near.target_at.y, near.target_at.z);
+                say(static_cast<uint32_t>(whom == creatures.end() ? 0 : whom - creatures.begin() + 1), near.from.x, near.from.y, near.from.z);
+                for (const Vector3& edge : near.edges) say(edge.x, edge.y, edge.z);
+                say(aim->m_free_angle), answer += said + "\n", said.clear();
+                for (const auto& one : ones) level->m_space.remove(one->collider);
+                level->m_space.sort();
                 break;
             }
             case 'V': {

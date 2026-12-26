@@ -219,7 +219,7 @@ After the bombs come power bombs, with the flash that each asks for. Stood in fo
 
 `samus_shoots`: Samus with drawn models, animation trees, actions and their tags, walking, jumping, crouching and aiming freely, while the fire button is tapped, held, held from before, and let go and pressed within a step, with and without the Charge Beam, and the charge is now and then made full or given a drawn length. The whole step is compared, in the order above:
 her buttons' messages, aim, movement, gun, animation, model, "FIRE" and the shots, on both sides from the same place. Compared after each: what her movement, animations, aim, gun and "FIRE" keep, and every shot. `samus_shoots_in_first_level`: the same with her own files, her recoils
-too, among the walls of the first level. Stood in for in both: the charge's effects and sound, what the aim looks for by itself, and all that "What isn't ported" names. Not in them: her input ignored or missing.
+too, among the walls of the first level. Stood in for in both: the charge's effects and sound, and all that "What isn't ported" names. Not in them: her input ignored or missing, and creatures near her aim, which `near_aims` has ([movement.md](movement.md)).
 
 `samus_in_play` fires in the real first level, by the buttons alone: standing, running, aiming up, in a jump, down in a jump, freely at 60 degrees, crouching, and at a wall. Each shot goes the way she aims, straight, and ends at a wall or breaks a block.
 
