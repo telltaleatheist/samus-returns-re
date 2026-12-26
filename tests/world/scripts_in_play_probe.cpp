@@ -1,9 +1,11 @@
-// The game itself, without a window, in the first level: its actors bring their scripts along, and Samus is held in each of the three triggers of the tutorials, whose functions for going
-// in and out are then called. Each asks the tutorial's own part of an entity for the function of the same name, which isn't ported, and stops there. What scripts ask for that isn't ported
-// is listed. The dump is MSR_DUMP's; saves go into a folder made for this.
+// The game itself, without a window, in the first level: its actors bring their scripts along, and Samus goes through the three tutorials there. In each place the script's function is called,
+// the tutorial's part asks for its message, she does what it teaches by the stick and the buttons, the message is taken away, and as she leaves the place is gone for good. What scripts ask
+// for that isn't ported is listed. The dump is MSR_DUMP's; saves go into a folder made for this.
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
+#include <initializer_list>
 #include <map>
 #include <random>
 #include <string>
@@ -19,10 +21,16 @@
 #include "game/script/report.h"
 #include "game/script/script_host.h"
 #include "game/tunables/balance_file.h"
+#include "game/world/blocks.h"
 #include "game/world/entity_lists.h"
+#include "game/world/input_component.h"
+#include "game/world/level_loading.h"
 #include "game/world/movement.h"
 #include "game/world/scenario.h"
+#include "game/world/samus_movement.h"
 #include "game/world/script_component.h"
+#include "game/world/tutorial_component.h"
+#include "game/world/tutorial_message.h"
 #include "platform/fs/storages.h"
 
 using namespace msr;
@@ -30,13 +38,16 @@ using namespace msr::game;
 
 namespace {
 
-constexpr uint32_t kAsk = 60, kPut = 200, kHold = 60;
+constexpr uint32_t kAsk = 60, kPut = 200, kEach = 120, kHangs = 260;
 struct Tutorial {
     const char* trigger;
     const char* table;
+    Vector2 from, block;                                   // where she is put, and the block in her way
 };
-constexpr Tutorial kTutorials[] = {{"TG_Tutorial_Missile", "TutorialMissile"}, {"TG_Tutorial_Aiming", "TutorialAiming"}, {"TG_Tutorial_Shoot", "TutorialMissileAiming"}};
-constexpr uint32_t kSteps = kPut + (2 * std::size(kTutorials) + 1) * kHold;
+constexpr Tutorial kTutorials[] = {{"TG_Tutorial_Missile", "TutorialMissile", {630, 2526.6f}, {700, 2400}},
+                                   {"TG_Tutorial_Aiming", "TutorialAiming", {1700, 2326.6f}, {2200, 2800}},
+                                   {"TG_Tutorial_Shoot", "TutorialMissileAiming", {3300, 3026.6f}, {3700, 3500}}};
+constexpr uint32_t kSteps = kPut + 3 * kEach + kHangs;
 
 int right = 0, wrong = 0;
 std::string wrong_ones;
@@ -82,34 +93,105 @@ const CEntity* actor(const char* name) {
     return nullptr;
 }
 
+CTutorialComponent* tutorial_of(const Tutorial& its) {
+    for (const EntityHandle& handle : static_cast<const Scenario*>(game_entities().m_scenario)->m_actors)
+        if (const CEntity* const each = handle.get())
+            for (CComponent* const part : each->parts)
+                if (auto* const found = dynamic_cast<CTutorialComponent*>(part); found && found->m_trigger == its.trigger) return found;
+    return nullptr;
+}
+
+Block* block_at(const Vector2& at) {
+    for (const auto& group : g_level_blocks->m_groups)
+        for (Block& each : group->m_blocks)
+            if (each.m_at.x == at.x && each.m_at.y == at.y) return &each;
+    return nullptr;
+}
+
+void look_around() {
+    int with = 0, loaded = 0;
+    for (const EntityHandle& handle : static_cast<const Scenario*>(game_entities().m_scenario)->m_actors) {
+        const CScriptComponent* const its = handle.get() ? script_of(*handle.get()) : nullptr;
+        if (!its || !*its->m_name.c_str()) continue;
+        ++with;
+        lua_getfield(lua::g_state, LUA_GLOBALSINDEX, its->m_name.c_str());
+        loaded += lua_istable(lua::g_state, -1);
+        lua_pop(lua::g_state, 1);
+    }
+    std::printf("  %d actors with a script of their own\n", with);
+    check(with && loaded == with, "the actors' scripts are there");
+    for (const Tutorial& each : kTutorials)
+        check(actor(each.trigger) && tutorial_of(each) && block_at(each.block) && count_calls(each.table, "OnEnter") && count_calls(each.table, "OnExit"), std::string(each.table) + " has its two functions, its part and a block");
+    check(begun.empty(), "none of them was called yet");
+}
+
 void next(uint32_t step, CEntity& samus) {
     static Vector3 start;
-    if (step == 0) {
-        start = samus.place.place();
-        int with = 0, loaded = 0;
+    static EntityHandle its_entity, its_trigger;
+    static CTutorialComponent* part;
+    static uint32_t hung = 0;
+    if (step == 0) start = samus.place.place(), look_around();
+    const uint32_t which = std::min(step / kEach, 2u), n = step - which * kEach;
+    const Tutorial& now = kTutorials[which];
+    const std::string table = now.table;
+    auto* const input = dynamic_cast<CInputComponent*>(samus.way(Way::kInput));
+    Block* const block = block_at(now.block);
+    if (!input || !block) return;
+    const auto push = [&](std::initializer_list<uint64_t> keys, float by) { for (const uint64_t key : keys) input->m_listener.take({key, InputEvent::kHeld, 0.0f, by}); };
+    const auto press = [&](uint64_t key, uint32_t first, uint32_t last, uint32_t at) {
+        if (at >= first && at <= last) input->m_listener.take({key, at == first ? InputEvent::kPressed : at < last ? InputEvent::kHeld : InputEvent::kReleased, 0.0f, 1.0f});
+    };
+    const auto is_done = [&](const char* how) { check(part->m_done == part->m_done_at && g_tutorial_message == TutorialMessage::kNone && its_trigger.get(), table + ": " + how + ", which counts, and the message is gone"); };
+    const auto leaves = [&](uint32_t at) {
+        if (at == 0) samus.put_at(start);
+        if (at != 10) return;
+        bool kept = false;
+        const StringId name(which == 0 ? "entity_tutorial_missile_done" : "entity_tutorial_aiming_done");   // the last two share it, as nothing gives the last its own in a level
+        check(begun[table + ".OnExit"] == 1 && !its_entity.get() && !its_trigger.get() && g_game->m_board.get(section_of_level(), name, &kept) && kept, table + ".OnExit was called once, and the place is gone for good");
+        check(!g_level_blocks->m_listener, "nobody hears of blocks any more");
+    };
+    if (n == 0) {
+        part = tutorial_of(now);
+        if (!part) return check(false, table + " is there");
         for (const EntityHandle& handle : static_cast<const Scenario*>(game_entities().m_scenario)->m_actors) {
-            const CScriptComponent* const its = handle.get() ? script_of(*handle.get()) : nullptr;
-            if (!its || !*its->m_name.c_str()) continue;
-            ++with;
-            lua_getfield(lua::g_state, LUA_GLOBALSINDEX, its->m_name.c_str());
-            loaded += lua_istable(lua::g_state, -1);
-            lua_pop(lua::g_state, 1);
+            if (handle.get() == part->entity) its_entity = handle;
+            if (handle.get() == actor(now.trigger)) its_trigger = handle;
         }
-        std::printf("  %d actors with a script of their own\n", with);
-        check(with && loaded == with, "the actors' scripts are there");
-        for (const Tutorial& each : kTutorials) check(actor(each.trigger) && count_calls(each.table, "OnEnter") && count_calls(each.table, "OnExit"), std::string(each.table) + " has its two functions");
-        check(begun.empty(), "none of them was called yet");
+        if (which == 2) g_level_blocks->set_state(*block, BlockState::kBroken, true);   // a missile opens that way in play
+        samus.put_at({now.from.x, now.from.y, start.z});
     }
-    const uint32_t part = step / kHold;
-    const Tutorial* const in = part % 2 && part / 2 < std::size(kTutorials) ? &kTutorials[part / 2] : nullptr;
-    const CEntity* const trigger = in ? actor(in->trigger) : nullptr;
-    samus.put_at(trigger ? trigger->place.place() : start);
-    dynamic_cast<CMovementComponent*>(samus.way(Way::kMovement))->set_speed({0, 0, 0});
-    if (step % kHold != kHold - 1 || part == 0) return;
-    const char* const table = kTutorials[(part - 1) / 2].table;
-    const std::string function = std::string(table) + (in ? ".OnEnter" : ".OnExit");
-    const std::string stops = std::string("Property '") + (in ? "OnEnter" : "OnExit") + "' not found";
-    check(begun[function] == 1 && failed[function].ends_with(stops), function + " was called once, and asked for the function of the tutorial's part");
+    if (which < 2) {
+        if (n == 20) {
+            check(begun[table + ".OnEnter"] == 1 && part->m_is_inside && part->m_done == 0, table + ".OnEnter was called once, and the tutorial has begun");
+            check(g_tutorial_message == (which == 0 ? TutorialMessage::kMissile : TutorialMessage::kAiming), "it asks for its message");
+            check(block->m_state != BlockState::kBroken, "a block is in her way");
+        }
+        if (n > 4 && n < 8) push({kInputStickX}, 1);
+        if (which == 0) press(kInputR, 22, 45, n), press(kInputY, 32, 34, n);
+        else {
+            press(kInputL, 30, 70, n), press(kInputY, 60, 62, n);
+            if (n > 31 && n < 70) push({kInputStickX, kInputStickXFull, kInputStickY, kInputStickYFull}, 0x1.6a09e6p-1f);
+            if (n == 45) check(g_tutorial_message == TutorialMessage::kAimingHeld && part->m_done == 0, "while she aims it asks for the next");
+        }
+        if (n == 90) check(block->m_state == BlockState::kBroken, "she breaks it"), is_done("she broke a block");
+        if (n >= 100) leaves(n - 100);
+        return;
+    }
+    const auto* const movement = dynamic_cast<const CSamusMovement*>(samus.way(Way::kMovement));
+    const bool hangs = movement && movement->m_moves_as == MovesAs::kHangs;
+    if (!hung) {
+        push({kInputStickX}, 1), press(kInputB, 20, 42, n);
+        if (hangs) hung = n;
+        if (n == 90) check(false, "she hangs from the edge");
+        return;
+    }
+    const uint32_t since = n - hung;
+    if (since == 120) check(begun[table + ".OnEnter"] == 1 && part->m_is_inside && hangs && g_tutorial_message == TutorialMessage::kNone, table + ".OnEnter was called once, and nothing is said while she hangs there for a short time");
+    if (since == 160) check(hangs && part->m_done == 0 && g_tutorial_message == TutorialMessage::kMissileAiming, "after five seconds it asks for its message");
+    press(kInputL, 165, 200, since);
+    if (since > 166 && since < 200) push({kInputStickX, kInputStickXFull}, -0x1.6a09e6p-1f), push({kInputStickY, kInputStickYFull}, 0x1.6a09e6p-1f);
+    if (since == 195) check(hangs, "she still hangs"), is_done("she aimed freely");
+    if (since >= 205) leaves(since - 205);
 }
 
 void at_step(uint32_t frame) {
@@ -153,7 +235,7 @@ int main() {
     }
     script::on_report = {};
     std::filesystem::remove_all(folder);
-    constexpr int kChecks = 12;
+    constexpr int kChecks = 27;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != kChecks || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
     return right == kChecks && !wrong ? 0 : 1;

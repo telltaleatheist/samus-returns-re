@@ -74,6 +74,7 @@
 #include "game/world/spawn_point.h"
 #include "game/world/start_point.h"
 #include "game/world/trigger_component.h"
+#include "game/world/tutorial_component.h"
 
 namespace msr {
 
@@ -251,6 +252,10 @@ std::span<CClass* const> all_classes() {
         &game::CSamusMovement::s_class,
         &game::CTunableUnlockAreaSmartObjectComponent::s_class,
         &game::CSynchronizedBlockCameraCtrl::s_class,
+        &game::CTutorialAimingComponent::s_class,
+        &game::CTutorialComponent::s_class,
+        &game::CTutorialMissileAimingComponent::s_class,
+        &game::CTutorialMissileComponent::s_class,
         &game::CBombMovement::s_class,
         &game::CPowerBombMovement::s_class,
         &game::CCharClassWeaponMovement::s_class,

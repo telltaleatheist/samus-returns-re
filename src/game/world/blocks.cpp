@@ -11,6 +11,7 @@
 #include "game/collision/shape_tests.h"
 #include "game/collision/space.h"
 #include "game/graphics/item_pools.h"
+#include "game/world/block_listener.h"
 #include "game/world/entity.h"
 #include "game/world/nav_mesh.h"
 #include "game/world/sub_areas.h"
@@ -349,7 +350,10 @@ void Blocks::set_state(Block& block, BlockState state, bool quiet) {
             break;
     }
     block_has_changed(block, from, quiet);
-    if (state == BlockState::kBroken) block.m_group->find_walls();   // 0x0019DE74
+    if (state == BlockState::kBroken) {              // 0x0019DE74
+        block.m_group->find_walls();
+        if (m_listener) m_listener->block_broke();
+    }
     tell_ways(block);
 }
 

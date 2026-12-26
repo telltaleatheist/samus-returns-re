@@ -306,6 +306,8 @@ add_library(msr_game STATIC
   src/game/world/player_change.cpp
   src/game/world/player_in_water.cpp
   src/game/world/sound_there.cpp
+  src/game/world/tutorial_component.cpp
+  src/game/world/tutorial_message.cpp
   src/game/world/area_components.cpp
   src/game/world/level_sounds.cpp
   src/game/world/placed_sound.cpp
@@ -617,6 +619,8 @@ add_executable(door_shields_probe EXCLUDE_FROM_ALL tests/world/door_shields_prob
 target_link_libraries(door_shields_probe PRIVATE msr_game)
 add_executable(frozen_probe EXCLUDE_FROM_ALL tests/world/frozen_probe.cpp)
 target_link_libraries(frozen_probe PRIVATE msr_game)
+add_executable(tutorials_probe EXCLUDE_FROM_ALL tests/world/tutorials_probe.cpp)
+target_link_libraries(tutorials_probe PRIVATE msr_game)
 add_executable(level_sounds_probe EXCLUDE_FROM_ALL tests/world/level_sounds_probe.cpp)
 target_link_libraries(level_sounds_probe PRIVATE msr_game)
 add_executable(triggers_probe EXCLUDE_FROM_ALL tests/world/triggers_probe.cpp)

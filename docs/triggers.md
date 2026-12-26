@@ -125,8 +125,7 @@ The test `samus_in_play` walks through its first rooms. These triggers go off th
 | `TG_MeleeTutoCutscene` | `CurrentScenario.OnEnter_EnableFade` | `CurrentScenario.OnExit_DisableFade` |
 | `TG_StartMeleeReminderTuto` | `CurrentScenario.OnStartMeleeReminderTutoTrigger` | nothing |
 
-(1) The function is in a script that another actor of the level brings along, `tutorialmissile` for the first. It is called, and asks that actor's part of the tutorial for the function of the same name. The three parts aren't ported, so it stops there with an error in the log:
-`CTutorialMissileComponent`, `CTutorialAimingComponent` and `CTutorialMissileAimingComponent`, all of `CTutorialComponent`, whose `OnEnter` is 0x34EB4C (table +0x84) and `OnExit` 0x34EA80 (+0x8C). Each kind has its own table +0x80 and +0x88: 0x3E4A38 and 0x3E49A8, 0x3CB784 and 0x3CB6E0, 0x431B7C and 0x431A8C. About 3.4 KB in all, without what they call.
+(1) The function is in a script that another actor of the level brings along, `tutorialmissile` for the first, and asks that actor's part of the tutorial for the function of the same name: [tutorials.md](tutorials.md).
 
 The level has 29 triggers. The test's way passes these five.
 
@@ -146,7 +145,7 @@ The level has 29 triggers. The test's way passes these five.
   Stood in for: the scripts' own calls (0x203D84, 0x20F0F0), the action (0x202CF0, which `player_life` has), the sound itself, the blackboard (0x1DB19C), and whether an animation plays "grapplehang" (never). The tests of shapes against each other are [collision.md](collision.md)'s.
   Some triggers are water or slow; the players have a Gravity Suit or not, speeds, a chest and ears. Compared are the counts, whose actions are for water, the splashes and what sound is asked for. A player leaving water while nobody plays is kept out: the original reads through null there.
   Then the original alone is asked for a trigger for everyone: it touches the player's collider and still finds nobody.
-- `scripts_in_play`: in the first level Samus is held in each of the three triggers of the tutorials. Each function (1) is called once, and gets as far as said there.
+- `scripts_in_play`: in the first level Samus goes through the three tutorials (1): [tutorials.md](tutorials.md), "Tests".
 - `areas`: 300 such runs in which some of the three are areas of music or of a sound, with drawn names and numbers. Compared is also each sound that begins or ends and with what, whose music there is, and which sounds repeat. Stood in for: the music and the sounds themselves
   (0x1B5CB0, 0x172CA4, 0x1B1CA8, 0x1E490C); each sound that is asked for begins, so one that couldn't, or that ended by itself, isn't compared.
 - `water_in_play` in the game's second level: from the start point `ST_Teleporter_01_01` Samus runs into the pool beside it (`Water_Trigger_010`), with 0.6 of her speed and her actions for water, and out of it nothing slows her; with the Gravity Suit she runs as on land. Then

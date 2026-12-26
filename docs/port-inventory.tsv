@@ -1037,7 +1037,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001208C8	12	4	returns constant	569	bosses	high	file 569: reads its variable 0078AE10			
 001208D4	12	4	returns constant	699	samus	high	file 699: reads its variable 007902A0			
 001208E0	12	4	returns constant	729	enemies	high	file 729: reads its variable 00791754			
-001208EC	12	4	returns constant	752	world	high	file 752: reads its variable 00792458			
+001208EC	12	4	returns constant	752	world	high	file 752: reads its variable 00792458	src/game/world/tutorial_component.cpp CTutorialComponent::s_class	tutorials scripts_in_play	
 001208F8	12	4	returns constant	617	bosses	high	file 617: reads its variable 0078C91C			
 00120904	12	4	returns constant	773	bosses	high	file 773: reads its variable 00793098			
 00120910	12	4	returns constant	352	enemies	high	file 352: reads its variable 00782DA8			
@@ -1212,7 +1212,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0012573C	12	4	returns constant	797	bosses	high	file 797: reads its variable 00793DB0			
 00125748	12	4	returns constant	798	bosses	high	file 798: reads its variable 00793E3C			
 00125754	12	4	returns constant	536	bosses	high	file 536: reads its variable 00789B30			
-00125760	12	4	returns constant	751	world	high	file 751: reads its variable 007923CC			
+00125760	12	4	returns constant	751	world	high	file 751: reads its variable 007923CC	src/game/world/tutorial_component.cpp CTutorialAimingComponent::s_class	tutorials scripts_in_play	
 0012576C	12	4	returns constant		unknown	none	no evidence			
 00125778	12	4	returns constant	304	bosses	high	file 304: reads its variable 00781190			
 00125784	12	4	returns constant	305	bosses	high	file 305: reads its variable 0078121C			
@@ -1244,7 +1244,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00125AAC	12	4	returns constant	562	bosses	high	file 562: reads its variable 0078AA3C			
 00125AB8	408	4			unknown	none	no evidence			
 00125C50	12	4	returns constant	657	enemies	high	file 657: reads its variable 0078E144			
-00125C5C	12	4	returns constant	754	world	high	file 754: reads its variable 00792584			
+00125C5C	12	4	returns constant	754	world	high	file 754: reads its variable 00792584	src/game/world/tutorial_component.cpp CTutorialMissileComponent::s_class	tutorials scripts_in_play	
 00125C68	12	4	returns constant	594	enemies	high	file 594: reads its variable 0078BC88			
 00125C74	12	4	returns constant	603	enemies	high	file 603: reads its variable 0078C174			
 00125C80	12	4	returns constant	768	bosses	high	file 768: reads its variable 00792DF4			
@@ -1404,7 +1404,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00126720	12	4	returns constant	679	enemies	high	file 679: reads its variable 0078F1D8			
 0012672C	12	4	returns constant	744	world	high	file 744: reads its variable 00791F94			
 00126738	12	4	returns constant	570	bosses	high	file 570: reads its variable 0078AE9C			
-00126744	12	4	returns constant	753	world	high	file 753: reads its variable 007924E4			
+00126744	12	4	returns constant	753	world	high	file 753: reads its variable 007924E4	src/game/world/tutorial_component.cpp CTutorialMissileAimingComponent::s_class	tutorials scripts_in_play	
 00126750	12	4	returns constant	745	world	high	file 745: reads its variable 00792020			
 0012675C	12	4	returns constant	326	bosses	high	file 326: reads its variable 00781F48			
 00126768	12	4	returns constant	343	enemies	high	file 343: reads its variable 00782894			
@@ -3128,7 +3128,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0019DBEC	72	4			world	weak	related code 0.76, strength 2.2: neighbors, callers	src/game/world/sub_areas.cpp	sub_areas sub_areas_real	
 0019DC34	448	36			world	likely	called only by 001761BC and what it calls			
 0019DDF4	128				world	weak	related code 0.76, strength 2.9: neighbors, callers	src/game/script/camera_functions.cpp set_entity_action	title_in_play	
-0019DE74	48	4			world	likely	related code 0.91, strength 2.0: callers, neighbors	src/game/world/blocks.cpp Blocks::set_state	blocks blocks_real	
+0019DE74	48	4			world	likely	related code 0.91, strength 2.0: callers, neighbors	src/game/world/blocks.cpp Blocks::set_state	blocks blocks_real scripts_in_play tutorials	
 0019DEA4	100				unknown	none	no evidence	src/game/world/collision_component.cpp	movements movements_real level_real	
 0019DF08	76				unknown	none	no evidence			
 0019DF54	104				unknown	none	no evidence	src/game/world/blocks.cpp Blocks::find	blocks blocks_real	
@@ -10354,21 +10354,21 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0034E1E8	304	12		729	enemies	high	file 729: between 0034E1A4 and 0034E318	src/game/world/enemy_movement.cpp CSideEnemyMovement::set_angles	enemy_movement	
 0034E318	68	8		729	enemies	high	class 00791754: constructor			
 0034E35C	16			729	enemies	high	class 00791754: vtable			
-0034E36C	104	4	create	752	world	high	class 00792458: create			
-0034E3D4	36			752	world	high	class 00792458: vtable			
-0034E3F8	248	60	fields	752	world	high	class 00792458: fields			
-0034E4F0	312	8		752	world	high	class 00792458: vtable			
-0034E628	1112	4		752	world	high	file 752: between 0034E4F0 and 0034EB48			
-0034EA80	24			752	world	high	file 752: between 0034E4F0 and 0034EB48			
-0034EA98	176	8		752	world	high	file 752: between 0034E4F0 and 0034EB48			
-0034EB48	4			752	world	high	class 00792458: vtable			
-0034EB4C	24				world	likely	related code 1.00, strength 2.0: neighbors			
-0034EB64	12				world	likely	related code 1.00, strength 3.6: callers, neighbors			
-0034EB70	4			751	world	high	class 007923CC: vtable			0034EB74
-0034EB74	72	4		752	world	high	class 00792458: vtable			
-0034EBBC	64	4		752	world	high	class 00792458: constructor			
-0034EBFC	44	4		752	world	high	class 00792458: vtable			
-0034EC28	40	4		752	world	high	class 00792458: vtable			
+0034E36C	104	4	create	752	world	high	class 00792458: create	src/game/world/tutorial_component.h CTutorialComponent	tutorials scripts_in_play	
+0034E3D4	36			752	world	high	class 00792458: vtable	src/game/world/tutorial_component.cpp CTutorialComponent::renew	tutorials	
+0034E3F8	248	60	fields	752	world	high	class 00792458: fields	src/game/world/tutorial_component.cpp CTutorialComponent::declare	scripts_in_play	
+0034E4F0	312	8		752	world	high	class 00792458: vtable	src/game/world/tutorial_component.cpp CTutorialComponent::player_is_reset	tutorials scripts_in_play	
+0034E628	1112	4		752	world	high	file 752: between 0034E4F0 and 0034EB48	src/game/world/tutorial_component.cpp CTutorialComponent::goes_out	tutorials scripts_in_play	
+0034EA80	24			752	world	high	file 752: between 0034E4F0 and 0034EB48	src/game/world/tutorial_component.h CTutorialComponent::on_exit	tutorials scripts_in_play	
+0034EA98	176	8		752	world	high	file 752: between 0034E4F0 and 0034EB48	src/game/world/tutorial_component.cpp CTutorialComponent::goes_out	tutorials scripts_in_play	
+0034EB48	4			752	world	high	class 00792458: vtable	src/game/world/tutorial_component.cpp CComponent::step	tutorials scripts_in_play	
+0034EB4C	24				world	likely	related code 1.00, strength 2.0: neighbors	src/game/world/tutorial_component.h CTutorialComponent::on_enter	tutorials scripts_in_play	
+0034EB64	12				world	likely	related code 1.00, strength 3.6: callers, neighbors	src/game/world/tutorial_component.h CTutorialComponent::goes_in	tutorials scripts_in_play	
+0034EB70	4			751	world	high	class 007923CC: vtable	src/game/world/tutorial_component.cpp CTutorialComponent::begin_play	tutorials scripts_in_play	0034EB74
+0034EB74	72	4		752	world	high	class 00792458: vtable	src/game/world/tutorial_component.cpp CTutorialComponent::begin_play	tutorials scripts_in_play	
+0034EBBC	64	4		752	world	high	class 00792458: constructor	src/game/world/tutorial_component.h CTutorialComponent	tutorials scripts_in_play	
+0034EBFC	44	4		752	world	high	class 00792458: vtable	src/game/world/tutorial_component.h ~CTutorialComponent	tutorials scripts_in_play	
+0034EC28	40	4		752	world	high	class 00792458: vtable	src/game/world/tutorial_component.h ~CTutorialComponent	tutorials scripts_in_play	
 0034EC50	724	8			unknown	none	no evidence	src/game/world/shared_animations.cpp SharedAnimations::forget	shared_animations	
 0034EF24	624	12			graphics-engine	weak	related code 0.60, strength 1.5: callers	src/game/world/shared_animations.cpp SharedAnimations::give_back	shared_animations	
 0034F194	52				unknown	none	no evidence			
@@ -12409,13 +12409,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003CB60C	16			536	bosses	high	class 00789B30: vtable			
 003CB61C	4			536	bosses	high	class 00789B30: vtable			
 003CB620	4				unknown	none	no evidence	src/game/world/samus_movement.cpp CSamusMovement::take_step	samus_in_play	
-003CB624	124	12	create	751	world	high	class 007923CC: create			
-003CB6A0	60	8		751	world	high	class 007923CC: vtable			
-003CB6DC	4		fields	751	world	high	class 007923CC: fields			
-003CB6E0	40	4		751	world	high	file 751: between 003CB6DC and 003CB708			
-003CB708	124	4		751	world	high	class 007923CC: vtable			
-003CB784	44	4		751	world	high	file 751: between 003CB708 and 003CB7B0			
-003CB7B0	76	8		751	world	high	class 007923CC: vtable			
+003CB624	124	12	create	751	world	high	class 007923CC: create	src/game/world/tutorial_component.cpp CTutorialAimingComponent	tutorials scripts_in_play	
+003CB6A0	60	8		751	world	high	class 007923CC: vtable	src/game/world/tutorial_component.cpp CTutorialAimingComponent::renew	tutorials	
+003CB6DC	4		fields	751	world	high	class 007923CC: fields	src/game/world/tutorial_component.h CTutorialAimingComponent::declare	scripts_in_play	
+003CB6E0	40	4		751	world	high	file 751: between 003CB6DC and 003CB708	src/game/world/tutorial_component.cpp CTutorialAimingComponent::goes_out	tutorials scripts_in_play	
+003CB708	124	4		751	world	high	class 007923CC: vtable	src/game/world/tutorial_component.cpp CTutorialAimingComponent::step	tutorials scripts_in_play	
+003CB784	44	4		751	world	high	file 751: between 003CB708 and 003CB7B0	src/game/world/tutorial_component.cpp CTutorialAimingComponent::goes_in	tutorials scripts_in_play	
+003CB7B0	76	8		751	world	high	class 007923CC: vtable	src/game/world/tutorial_component.h ~CTutorialAimingComponent	tutorials	
 003CB7FC	164	8			unknown	none	no evidence	src/game/combat/shot_pictures.cpp ShotGrowth::size	shot_pictures beams_in_play	
 003CB8A0	4			131	samus	high	class 0077B060: vtable			
 003CB8A4	180	28		131	samus	high	class 0077B060: vtable			
@@ -12759,14 +12759,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003E46F8	100	4		657	enemies	high	class 0078E144: constructor			
 003E475C	196	4		657	enemies	high	class 0078E144: vtable			
 003E4820	188	4		657	enemies	high	class 0078E144: vtable			
-003E48DC	132	12	create	754	world	high	class 00792584: create			
-003E4960	68	8		754	world	high	class 00792584: vtable			
-003E49A4	4		fields	754	world	high	class 00792584: fields			
-003E49A8	56	4		754	world	high	file 754: between 003E49A4 and 003E49E0			
-003E49E0	88	4		754	world	high	class 00792584: vtable			
-003E4A38	64	4		754	world	high	file 754: between 003E49E0 and 003E4A78			
-003E4A78	4			754	world	high	class 00792584: vtable			
-003E4A7C	76	8		754	world	high	class 00792584: vtable			
+003E48DC	132	12	create	754	world	high	class 00792584: create	src/game/world/tutorial_component.cpp CTutorialMissileComponent	tutorials scripts_in_play	
+003E4960	68	8		754	world	high	class 00792584: vtable	src/game/world/tutorial_component.cpp CTutorialMissileComponent::renew	tutorials	
+003E49A4	4		fields	754	world	high	class 00792584: fields	src/game/world/tutorial_component.h CTutorialMissileComponent::declare	scripts_in_play	
+003E49A8	56	4		754	world	high	file 754: between 003E49A4 and 003E49E0	src/game/world/tutorial_component.cpp CTutorialMissileComponent::goes_out	tutorials scripts_in_play	
+003E49E0	88	4		754	world	high	class 00792584: vtable	src/game/world/tutorial_component.cpp CTutorialMissileComponent::step	tutorials scripts_in_play	
+003E4A38	64	4		754	world	high	file 754: between 003E49E0 and 003E4A78	src/game/world/tutorial_component.cpp CTutorialMissileComponent::goes_in	tutorials scripts_in_play	
+003E4A78	4			754	world	high	class 00792584: vtable	src/game/world/tutorial_component.cpp CTutorialComponent::begin_play	tutorials scripts_in_play	
+003E4A7C	76	8		754	world	high	class 00792584: vtable	src/game/world/tutorial_component.h ~CTutorialMissileComponent	tutorials	
 003E4AC8	64	4	create	594	enemies	high	class 0078BC88: create			
 003E4B08	4		fields	594	enemies	high	class 0078BC88: fields			
 003E4B0C	20			594	enemies	high	file 594: between 003E4B08 and 003E4B20			
@@ -14337,14 +14337,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0043189C	32	4		570	bosses	high	class 0078AE9C: sets its vtable			
 004318BC	16			570	bosses	high	class 0078AE9C: vtable			
 004318CC	4			570	bosses	high	class 0078AE9C: vtable			
-004318D0	164	20	create	753	world	high	class 007924E4: create			
-00431974	100	16		753	world	high	class 007924E4: vtable			
-004319D8	180	112	fields	753	world	high	class 007924E4: fields			
-00431A8C	40	4		753	world	high	file 753: between 004319D8 and 00431AB4			
-00431AB4	200	8		753	world	high	class 007924E4: vtable			
-00431B7C	44	4		753	world	high	file 753: between 00431AB4 and 00431BA8			
-00431BA8	48	4		753	world	high	class 007924E4: vtable			
-00431BD8	88	8		753	world	high	class 007924E4: vtable			
+004318D0	164	20	create	753	world	high	class 007924E4: create	src/game/world/tutorial_component.cpp CTutorialMissileAimingComponent	tutorials scripts_in_play	
+00431974	100	16		753	world	high	class 007924E4: vtable	src/game/world/tutorial_component.cpp CTutorialMissileAimingComponent::renew	tutorials	
+004319D8	180	112	fields	753	world	high	class 007924E4: fields	src/game/world/tutorial_component.cpp CTutorialMissileAimingComponent::declare	scripts_in_play	
+00431A8C	40	4		753	world	high	file 753: between 004319D8 and 00431AB4	src/game/world/tutorial_component.cpp CTutorialMissileAimingComponent::goes_out	tutorials scripts_in_play	
+00431AB4	200	8		753	world	high	class 007924E4: vtable	src/game/world/tutorial_component.cpp CTutorialMissileAimingComponent::step	tutorials scripts_in_play	
+00431B7C	44	4		753	world	high	file 753: between 00431AB4 and 00431BA8	src/game/world/tutorial_component.cpp CTutorialMissileAimingComponent::goes_in	tutorials scripts_in_play	
+00431BA8	48	4		753	world	high	class 007924E4: vtable	src/game/world/tutorial_component.cpp CTutorialComponent::begin_play	tutorials scripts_in_play	
+00431BD8	88	8		753	world	high	class 007924E4: vtable	src/game/world/tutorial_component.h ~CTutorialMissileAimingComponent	tutorials	
 00431C30	4				world	weak	related code 1.00, strength 1.5: neighbors			
 00431C34	68	4			world	weak	related code 1.00, strength 1.5: neighbors			
 00431C78	352	24		745	world	high	file 745: reads its variable 0079207C			
@@ -18968,7 +18968,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B3280	28				unknown	none	no evidence	src/game/world/enemy_movement.cpp CSideEnemyMovement::keeps_its_angles	enemy_movement	
 005B329C	12				enemies	weak	related code 0.83, strength 1.0: neighbors			
 005B32A8	12	4	returns constant	729	enemies	high	class 00791754: vtable			
-005B32B4	12	4	returns constant	752	world	high	class 00792458: vtable			
+005B32B4	12	4	returns constant	752	world	high	class 00792458: vtable	src/game/world/tutorial_component.h CTutorialComponent::get_class	tutorials scripts_in_play	
 005B32C0	212			617	bosses	high	class 0078C91C: vtable			
 005B3394	68	12		617	bosses	high	class 0078C91C: vtable			
 005B33D8	12	4	returns constant	617	bosses	high	class 0078C91C: vtable			
@@ -19357,7 +19357,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BFAEC	12	4	returns constant	798	bosses	high	class 00793E3C: vtable			
 005BFAF8	104	4		536	bosses	high	class 00789B30: vtable			
 005BFB60	12	4	returns constant	536	bosses	high	class 00789B30: vtable			
-005BFB6C	12	4	returns constant	751	world	high	class 007923CC: vtable			
+005BFB6C	12	4	returns constant	751	world	high	class 007923CC: vtable	src/game/world/tutorial_component.h CTutorialAimingComponent::get_class	tutorials scripts_in_play	
 005BFB78	76	12		131	samus	high	class 0077B060: vtable			
 005BFBC4	412	52		131	samus	high	file 131: between 005BFB78 and 005BFD60			
 005BFD60	12	4	returns constant	131	samus	high	class 0077B0F4: vtable			
@@ -19421,7 +19421,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C1778	1020	4		657	enemies	high	file 657: between 005C176C and 005C1BD8			
 005C1B74	100	8		657	enemies	high	file 657: between 005C176C and 005C1BD8			
 005C1BD8	12	4	returns constant	657	enemies	high	class 0078E144: vtable			
-005C1BE4	12	4	returns constant	754	world	high	class 00792584: vtable			
+005C1BE4	12	4	returns constant	754	world	high	class 00792584: vtable	src/game/world/tutorial_component.h CTutorialMissileComponent::get_class	tutorials scripts_in_play	
 005C1BF0	12	4	returns constant	594	enemies	high	class 0078BC88: vtable			
 005C1BFC	12	4	returns constant	603	enemies	high	class 0078C174: vtable			
 005C1C08	12	4	returns constant	768	bosses	high	class 00792DF4: vtable			
@@ -19718,7 +19718,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C8774	348	16		570	bosses	high	class 0078AE9C: vtable			
 005C88D0	156	8		570	bosses	high	class 0078AE9C: vtable			
 005C896C	12	4	returns constant	570	bosses	high	class 0078AE9C: vtable			
-005C8978	12	4	returns constant	753	world	high	class 007924E4: vtable			
+005C8978	12	4	returns constant	753	world	high	class 007924E4: vtable	src/game/world/tutorial_component.h CTutorialMissileAimingComponent::get_class	tutorials scripts_in_play	
 005C8984	12	4	returns constant	745	world	high	class 00792090: vtable			
 005C8990	12	4	returns constant	745	world	high	class 00792020: vtable			
 005C899C	12	4	returns constant	326	bosses	high	class 00781F48: vtable			
@@ -20292,12 +20292,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E3B90	28	4			unknown	none	no evidence			
 005E3BAC	44				unknown	none	no evidence			
 005E3BD8	112				unknown	none	no evidence	src/game/graphics/animation_nodes.cpp tell	actions, actions_real	
-005E3C48	24				unknown	none	no evidence			
-005E3C60	4				unknown	none	no evidence			
-005E3C64	12				unknown	none	no evidence			
-005E3C70	4				unknown	none	no evidence			
-005E3C74	32				unknown	none	no evidence			
-005E3C94	4				engine	weak	related code 1.00, strength 1.0: neighbors			
+005E3C48	24				unknown	none	no evidence	src/game/world/tutorial_component.cpp CTutorialAimingComponent::block_broke	tutorials scripts_in_play	
+005E3C60	4				unknown	none	no evidence	src/game/world/block_listener.h BlockListener	tutorials	
+005E3C64	12				unknown	none	no evidence	src/game/world/tutorial_component.h CTutorialMissileComponent::block_broke	tutorials scripts_in_play	
+005E3C70	4				unknown	none	no evidence	src/game/world/block_listener.h BlockListener	tutorials	
+005E3C74	32				unknown	none	no evidence	src/game/world/tutorial_component.cpp CTutorialMissileAimingComponent::block_broke	tutorials	
+005E3C94	4				engine	weak	related code 1.00, strength 1.0: neighbors	src/game/world/block_listener.h BlockListener	tutorials	
 005E3C98	76			881	engine	high	class 00799BBC: accessor	src/game/world/component.cpp enabled	entities entities_real	
 005E3CE4	100			881	engine	high	class 00799BBC: accessor	src/game/world/component.cpp enable	entities entities_real entity_steps entity_steps_real	
 005E3D48	20	4		692	samus	high	class 0078FCAC: accessor	src/game/tunables/weapon_tunables.h	registrations shipped_values	

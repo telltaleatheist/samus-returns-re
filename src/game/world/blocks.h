@@ -17,6 +17,7 @@
 namespace msr::game {
 
 struct PoolItem;
+class BlockListener;
 class Space;
 class SubAreas;
 struct Touch;
@@ -140,6 +141,7 @@ class Blocks {
     using Groups = std::vector<BlockGroup*>;
     std::vector<std::unique_ptr<BlockGroup>> m_groups;            // +0x58, in the order they were made
     std::vector<std::pair<StringId, Groups>> m_named;             // +0x04, the last of a name counts
+    BlockListener* m_listener = nullptr;                          // +0x94, told of each that breaks
 
  private:
     struct Cover {
