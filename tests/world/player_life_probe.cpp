@@ -46,7 +46,7 @@ struct Told : CPlayerLifeComponent {
     void came_alive(State before) override { std::printf("alive %d\n", int(before)), CPlayerLifeComponent::came_alive(before); }
     void play(const StringId& action, float seconds, uint32_t flags) override { std::printf("plays %s %x %x 0\n", action.c_str(), bits(seconds), flags); }
     void tell_scripts(const char* function) override { std::printf("tells %s s %s\n", function, entity->name.c_str()); }
-    bool plays_in_game() const override { return ingame; }
+    bool begin_end() override { return ingame; }
     bool ingame = false;
 };
 constexpr const char* kMaterials[] = {"MP_SamusMtl00_00", "MP_SamusMtl00_01", "MP_SamusMtl00_02", "MP_SamusMtl00_11", "MP_SamusMtl00_12", "MP_SamusMtl00_21", "MP_SamusMtl00_22", "MP_SamusMtl00_31"};

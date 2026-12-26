@@ -9,6 +9,7 @@
 #include "game/script/native_functions.h"
 #include "game/text/texts.h"
 #include "game/world/blocks.h"
+#include "game/world/component.h"
 #include "game/world/husks.h"
 #include "game/world/sub_areas.h"
 
@@ -93,6 +94,21 @@ int add_blackboard_package(lua_State* L) {
             ids.push_back(name_hash(section));
         game::g_game->m_saved_board.add_package(StringId(name), ids);
     }
+    return 0;
+}
+
+// "checkpoint", or "savedata" for the player's file, which isn't ported.
+int save_game(lua_State* L) {
+    const char *where = nullptr, *key = nullptr, *start_point = nullptr;
+    bool same_too = false;
+    if (!read_arguments(L, "sssb", &where, &key, &start_point, &same_too)) return 0;
+    if (std::string_view(where) == "checkpoint") game::g_game->keep(String(key), String(start_point), {.same_too = same_too});
+    else if (std::string_view(where) == "savedata") game::log_once("A save into the player's file does nothing yet, as that isn't ported");
+    return 0;
+}
+
+int save_new_game(lua_State*) {
+    game::g_game->keep_new_game();
     return 0;
 }
 

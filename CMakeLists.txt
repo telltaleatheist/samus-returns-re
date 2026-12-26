@@ -132,6 +132,8 @@ add_library(msr_game STATIC
   src/game/engine/main_menu_mode.cpp
   src/game/engine/menu_modes.cpp
   src/game/engine/mode_steps.cpp
+  src/game/engine/checkpoint.cpp
+  src/game/engine/player_end.cpp
   src/game/engine/scenario_request.cpp
   src/game/engine/system_steps.cpp
   src/game/graphics/billboards.cpp
@@ -498,6 +500,9 @@ add_executable(enemy_movement_probe EXCLUDE_FROM_ALL tests/world/enemy_movement_
 target_link_libraries(enemy_movement_probe PRIVATE msr_game)
 add_executable(spawns_probe EXCLUDE_FROM_ALL tests/world/spawns_probe.cpp)
 target_link_libraries(spawns_probe PRIVATE msr_game)
+add_executable(samus_dies_probe EXCLUDE_FROM_ALL tests/world/samus_dies_probe.cpp src/app/run_game.cpp)
+target_link_libraries(samus_dies_probe PRIVATE msr_data msr_platform)
+target_include_directories(samus_dies_probe PRIVATE tests/graphics)
 add_executable(spawns_in_play_probe EXCLUDE_FROM_ALL tests/world/spawns_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(spawns_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(spawns_in_play_probe PRIVATE tests/graphics)

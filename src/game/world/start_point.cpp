@@ -1,6 +1,7 @@
 #include "game/world/start_point.h"
 
 #include <string>
+#include <string_view>
 
 #include "crt/arm_float.h"
 #include "game/camera/camera_component.h"
@@ -102,6 +103,20 @@ void start_at(CEntity& player, CEntity& start) {
         its->stop(true);
     }
     if (point) point->arrived(player);
+}
+
+const CEntity* nearest_start_point(const ScenarioEntities& level, const Vector3& to) {
+    const CEntity* nearest = nullptr;
+    float least = 0x1.e43e92p+63f;
+    for (const EntityPointer& each : level.m_inside) {
+        const CEntity* const entity = each.get();
+        if (!entity || !dynamic_cast<const CStartPointComponent*>(entity->part(StringId("STARTPOINT"))) || std::string_view(entity->name.c_str()).starts_with("ST_DEBUG_")) continue;
+        const Vector3 at = entity->place.place();
+        const float x = crt::canonical(at.x - to.x), y = crt::canonical(at.y - to.y), z = crt::canonical(at.z - to.z);
+        const float far = crt::canonical(crt::canonical(crt::canonical(x * x) + crt::canonical(y * y)) + crt::canonical(z * z));
+        if (far < least) least = far, nearest = entity;
+    }
+    return nearest;
 }
 
 }  // namespace msr::game

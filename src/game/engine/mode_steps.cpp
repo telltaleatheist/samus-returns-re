@@ -12,9 +12,12 @@ namespace msr::game {
 
 void IngameMode::step(float delta) {
     script::make_delayed_calls(delta, is_paused());
-    if (is_paused()) return;                                       // and while its +0x68 is below 2, which nothing ported sets
-    if (!cutscene_is_playing()) step_entities(delta);
-    step_shots(delta);
+    if (is_paused()) return;
+    if (m_end < 2) {                                               // then the world stands still
+        if (!cutscene_is_playing()) step_entities(delta);
+        step_shots(delta);
+    }
+    if (m_end) step_end(delta);
 }
 void IngameMode::enter(const String& previous) {                    // only what it does to the camera
     if (previous == "LOADING")

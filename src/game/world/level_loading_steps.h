@@ -22,6 +22,7 @@ void collect_script_garbage();                 // @ 0x0015C2D4, between the step
 
 // Around the loading (0x00116450).
 void take_player_out_of_scenario();            // @ 0x00157370, the first player, when it is in this scenario
+void take_players_out_of_scenario();           // each of the three, when it is in this one. The first part of 0x0027067C
 void stop_level_sounds();                      // 0x001511E0, on the sound player
 bool cutscenes_let_music_end();                // 0x00158E38: +0x39 of the object at 0x0076F268 is 0
 void end_music(float seconds);                 // 0x00172CA4, with 2 and all ten groups

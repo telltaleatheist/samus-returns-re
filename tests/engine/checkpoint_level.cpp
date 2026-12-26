@@ -1,0 +1,49 @@
+// What stands around the game object in test_checkpoint.py: a player who may have an inventory, and no level. In a file of its own, as the test's glue would have to
+// lay out every class of these headers.
+#define private public
+#include "game/world/inventory_component.h"
+#undef private
+#include <cstdlib>
+#include <cstring>
+#include <new>
+
+#include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
+#include "game/world/component.h"
+#include "game/world/entity_lists.h"
+#include "game/world/level_loading.h"
+#include "game/world/level_loading_steps.h"
+#include "game/world/start_point.h"
+#include "game/world/sub_areas.h"
+
+void told_sub_areas(const msr::game::Blackboard* from);   // the glue's
+void told_reset();
+
+namespace {
+alignas(16) char lists_room[sizeof(msr::game::EntityLists)], entity_room[sizeof(msr::game::CEntity)], items_room[sizeof(msr::game::CInventoryComponent)],
+    areas_room[sizeof(msr::game::SubAreas)];
+const msr::game::EntityHandle its_handle(&reinterpret_cast<msr::game::CEntity&>(entity_room));   // not in a case, where it would count
+}
+
+void begin_level(bool has_player) {
+    using namespace msr::game;
+    std::memset(lists_room, 0, sizeof lists_room);
+    auto& player = reinterpret_cast<CEntity&>(entity_room);
+    auto* const items = reinterpret_cast<CInventoryComponent*>(items_room);
+    items->section_ = msr::name_hash("ITEMS");
+    player.ways[size_t(Way::kInventory)] = items;
+    if (has_player) new (&game_entities().m_player) EntityHandle(its_handle);
+    g_sub_areas = reinterpret_cast<SubAreas*>(areas_room);
+}
+
+namespace msr::game {
+GameObject* g_game;
+SubAreas* g_sub_areas;
+EntityLists& game_entities() { return reinterpret_cast<EntityLists&>(lists_room); }
+const CEntity* nearest_start_point(const ScenarioEntities&, const Vector3&) { std::abort(); }
+uint32_t section_of_level() { return StringId("").hash(); }
+void log_once(const std::string&) {}
+void take_players_out_of_scenario() {}
+void SubAreas::start(Blackboard& from, uint32_t) { told_sub_areas(&from); }
+void reset_player() { told_reset(); }
+}

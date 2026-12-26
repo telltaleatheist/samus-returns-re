@@ -2,7 +2,7 @@
 
 What the game remembers: what Samus carries, which doors are open, how far the story is. A blackboard holds sections by id, and each section
 is a table of [values by name](named-values.md). The game object has six (+0x428 and on, [game-object.md](game-object.md)): the profile, the
-game now, the checkpoint, the last save, and two more. Ours is `Blackboard` in `src/game/engine/blackboard.h`. The game's own scripts know the name: `Blackboard.GetProp`,
+game now, the checkpoint ([checkpoints.md](checkpoints.md)), the last save, and two more. Ours is `Blackboard` in `src/game/engine/blackboard.h`. The game's own scripts know the name: `Blackboard.GetProp`,
 `SetProp` and ten others. `Section` and `SectionPackage` are our words; the script calls the latter a package (`AddPackage`, 0x22EB64).
 
 ## The objects

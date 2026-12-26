@@ -273,8 +273,8 @@ So the map and the pause menu are the game paused, in a mode that steps all the 
 
 **INGAME.** Step: whether the world's objects step (0x19B2E4; not in a pause, unless the free camera is on; they are drawn either way); the scripts' timers (0x3E0F28), told whether it is
 paused; the time played, by raw time of at most 1 s, not in a cutscene; paused, it ends here. Then item drops (0x27498C), the cutscene if there is
-one, else the entities (0x26DBD4), then 0x273E94 and 0x3A8108 (graphics, ?). When byte +0x68 is above 0, 0x24FD90 runs too, a sequence of six parts with white
-fades that puts the third entity in the player's place. It looks like Samus's death, but who starts it is not checked.
+one, else the entities (0x26DBD4), then 0x273E94 and 0x3A8108 (graphics, ?). When byte +0x68 is above 0, 0x24FD90 runs too: Samus's end, begun by
+her death, and from its second part on the entities and shots stand still ([checkpoints.md](checkpoints.md), "After her death").
 Enter: gives back the speed; from the menus and the credits it goes on where it was; from the main menu and the like it makes the camera "MainCamera" (0x26C724, ported: [scene.md](scene.md)) and
 the HUD (0x251C84); from a cutscene it sets +0x139E. Leave: keeps the speed; to INGAME_MENU and MAP_MENU it unloads nothing; to CREDITS it drops the HUD; to
 LOADING it unloads the scenario only (0x132594); to anything else it unloads all.
@@ -408,7 +408,6 @@ The smaller of 0x1255F8 (3.4), 0x1211E8 (0.3), 0x11483C (0.4), 0x273E94 (5.9) an
 
 - Members marked (?), and every byte the rest row only names.
 - What 0x1255F8, 0x1211E8 and 0x11483C step. They were read, but only their callees would say.
-- What sets INGAME's +0x68.
 - What starts the first of the transition's two times (+0x00).
 - What sets CUTSCENE's +0x20, which sends it back to INTROLOGOS, other than INTROLOGOS itself (0x2DA0E4).
 - Which button the "one more" in 0x115EF8 is. It is read from the button object at run time.

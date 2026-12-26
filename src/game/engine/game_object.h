@@ -60,6 +60,21 @@ class GameObject {
     void fade_sound_for_menu(bool fades);                            // @ 0x00270AB0
     void show_phase_displacement(bool shown);                        // @ 0x00271724, the look of slowed time, when it is slowed
 
+    // The four boards from +0x4A8 on, by the original's number. What the fourth is for: not known.
+    enum class Kept : uint32_t { kNow, kCheckpoint, kSaved, kFourth };
+    Blackboard& kept(Kept which);
+    // What the game is now goes into a board to come back to. In checkpoint.cpp, with the next three.
+    struct Keeping {
+        bool same_too = true;                                        // though the last one had the same key
+        bool all = false;                                            // every section, not only what changed
+        bool writes = true;                                          // where the player is and what the level has, first
+        Kept from = Kept::kNow, to = Kept::kCheckpoint;
+    };
+    // `key` names the checkpoint; without a start point it is the nearest to the player. "[MANTAIN]" for one of them: it stays as it is.
+    // False: it was the same. @ 0x001802E0
+    bool keep(const String& key, const String& start_point, const Keeping& how);
+    void keep_new_game();                                            // @ 0x00228314, 0x0026C330 with 2
+    void go_back_to_checkpoint();                                    // the next step loads its level. @ 0x00270138
     void add_blackboard_section(const StringId& scenario, const StringId& section);   // @ 0x0027155C
     // Each scenario's section in the blackboards. The original has two arrays at +0x728.
     static std::vector<std::pair<StringId, StringId>> s_blackboard_sections;
@@ -179,6 +194,7 @@ class GameObject {
     // +0x18AC not kept, 24 bytes: a list of cutscenes to have loaded by the next step, 0x15CD1C
 
  private:
+    void go_back_to(Kept which);               // @ 0x0027023C
     void take_input();                         // @ 0x00115EF8
     bool take_scenario_request();              // the end of 0x0010C688. False: the step ends there
     void add_mode(GameMode* mode);             // @ 0x0012DD68

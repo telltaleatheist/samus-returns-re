@@ -820,6 +820,8 @@ void see_triggers() {
     before = now;
 }
 
+bool she_died = false;
+
 void at_step(uint32_t frame) {
     step_now = frame;
     see_triggers();
@@ -832,6 +834,7 @@ void at_step(uint32_t frame) {
     }
     if (frame > kLeaves) return leaves(frame);
     CEntity* const samus = frame >= kPut ? game_entities().m_player.get() : nullptr;
+    if (const auto* const life = samus ? life_of(*samus) : nullptr; life && life->is_dead()) she_died = true;
     if (!samus) return;
     auto* const model = dynamic_cast<CSamusModelUpdaterComponent*>(samus->way(Way::kModelUpdater));
     auto* const movement = dynamic_cast<CPlayerMovement*>(samus->way(Way::kMovement));
@@ -1140,9 +1143,10 @@ int main() {
               "into TG_StartMeleeReminderTuto: CurrentScenario.OnStartMeleeReminderTutoTrigger", "out of TG_StartMeleeReminderTuto: nothing",
               "into TG_SP_Spikes_001: nothing", "out of TG_SP_Spikes_001: nothing"},
           "the triggers on her way go off, each with the level's function");
+    check(!she_died, "nobody takes all her energy on the way, which would begin the level again");
     check(!g_shots.m_pictures.m_shown[0][0] && !g_shots.m_pictures.m_shown_glows[0][1], "the shots' pictures go with the game");
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 167 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 167 && !wrong ? 0 : 1;
+    if (right != 168 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 168 && !wrong ? 0 : 1;
 }

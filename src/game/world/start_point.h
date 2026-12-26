@@ -9,6 +9,7 @@
 namespace msr::game {
 
 class Collider;
+class ScenarioEntities;
 class Space;
 
 // vtable 0x006D5418
@@ -38,5 +39,8 @@ Vector3 ground_under(const CEntity& entity, const Vector3& place);
 Collider* put_at_start(CEntity& player, const CEntity& start, Space& cameras);   // 0x00131C94 to 0x00131CEC
 // Once it is loaded: put there, turned as the start point is, and stopped.
 void start_at(CEntity& player, CEntity& start);      // 0x0012FB94 to 0x0012FEE8
+
+// The nearest in the level to there, without those whose name begins with "ST_DEBUG_"; null without any. @ 0x001BB25C
+const CEntity* nearest_start_point(const ScenarioEntities& level, const Vector3& to);
 
 }  // namespace msr::game

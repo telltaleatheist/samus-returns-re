@@ -154,6 +154,11 @@ void Blackboard::take_from(const Blackboard* other, Take what) {
     }
 }
 
+void Blackboard::set_unchanged() {
+    for (uint32_t i = 0; i < sections_.size(); ++i) sections_.value(i)->changed = false;
+    for (auto* node = packages_.first(); node; node = node->next) node->value->changed = false;
+}
+
 void Blackboard::set_changed() {
     for (uint32_t i = 0; i < sections_.size(); ++i) sections_.value(i)->set_changed();
 }

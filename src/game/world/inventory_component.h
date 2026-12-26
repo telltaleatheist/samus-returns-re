@@ -32,6 +32,8 @@ class CInventoryComponent : public CComponent {
 
     int32_t call(FunctionCall& given) override;                      // @ 0x00368F34
 
+    uint32_t section() const { return section_; }
+
     // For tests.
     const OrderedTable<uint32_t, float>& amounts() const { return amounts_; }
 

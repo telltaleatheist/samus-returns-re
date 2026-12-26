@@ -295,6 +295,13 @@ void put_player_at(const String& name) {
 }
 bool has_one_sub_area() { return sub_areas->end() - sub_areas->begin() == 1; }
 void enter_only_sub_area() { sub_areas->enter(*sub_areas->begin(), false); }
+void take_players_out_of_scenario() {
+    const EntityLists& lists = game_entities();
+    if (!lists.m_scenario) return;
+    for (const EntityHandle* const each : {&lists.m_first_player, &lists.m_second_player, &lists.m_third_player})
+        if (CEntity* const player = each->get(); player && player->group == lists.m_scenario) lists.m_scenario->remove(player);
+}
+
 void reset_player() { reset_players(game_entities(), g_game->m_board); }
 void turn_scenery_on() {
     sub_areas->turn_scenery_on();

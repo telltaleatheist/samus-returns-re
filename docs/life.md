@@ -87,7 +87,7 @@ This is the way out of spikes. In the test in the first level she drifts against
 2. She stops flashing and plays `m_sDeadAnim`, unless the hit says not to (+0x1C).
 3. Her movement gets a way of its own for the dead (0x2CC310; [movement.md](movement.md), "Samus hangs from an edge"), so no fall begins over that action. She goes on falling and landing.
 4. The scripts' `OnPlayerDead` is called, with her name: that of `guicallbacks`, of `logiccallbacks` and of the level.
-5. In the mode INGAME nothing hurts her from then on.
+5. In the mode INGAME nothing hurts her from then on, and the end begins that leads back to the last checkpoint ([checkpoints.md](checkpoints.md), "After her death").
 
 **Alive again** (0x384094), by any life above 0: her movement goes back to the usual way.
 

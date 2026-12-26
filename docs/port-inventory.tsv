@@ -2746,7 +2746,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0018002C	444	4			unknown	none	no evidence	src/game/world/entity_lists.cpp delete_later	entity_steps entity_steps_real level_real	
 001801E8	228	4			unknown	none	no evidence	src/game/camera/camera_component.cpp find_level_camera	actors_in_scene script_items samus_in_play	
 001802CC	20				unknown	none	no evidence	src/game/camera/camera_component.cpp game_camera	actors_in_scene	
-001802E0	1788	80			unknown	none	no evidence			
+001802E0	1788	80			unknown	none	no evidence	src/game/engine/checkpoint.cpp GameObject::keep	keep_checkpoint_001802E0	
 001809DC	88	8			unknown	none	no evidence	src/game/engine/game_object.cpp	game_ease_speed_001809DC	
 00180A34	116				world	likely	called only by 001668C8 and what it calls	src/game/world/scenario.cpp read_named	scenario_list scenario_list_real level_real	
 00180AA8	124	20		866	graphics-engine	high	class 00799590: sets its vtable	src/game/world/scenario.h CLogicCamera	scenario_list scenario_list_real level_real	
@@ -3243,7 +3243,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A3BE0	12	4	returns constant	881	engine	high	file 881: reads its variable 00799BBC			
 001A3BEC	2376	328		937	graphics-engine	high	file 937: reads its variable 00760C80			
 001A4534	464				unknown	none	no evidence	src/game/engine/blackboard.cpp	add_section_001A4534 find_section_001C5428	
-001A4704	164				unknown	none	no evidence			
+001A4704	164				unknown	none	no evidence	src/game/engine/blackboard.cpp Blackboard::set_unchanged	set_all_unchanged_001A4704	
 001A47A8	80				unknown	none	no evidence	src/game/engine/blackboard.cpp	remove_section_001A47A8	001A47F8
 001A47F8	340				unknown	none	no evidence	src/game/engine/blackboard.cpp	remove_section_001A47A8 remove_all_but_0024B5CC take_sections_001A494C	
 001A494C	284				unknown	none	no evidence	src/game/engine/blackboard.cpp	take_sections_001A494C	
@@ -3602,7 +3602,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001BAB74	1572	48		870	world	high	file 870: reads its variable 00799748			
 001BB198	136	8			world	weak	related code 0.75, strength 1.3: neighbors			
 001BB220	60				world	weak	related code 0.69, strength 1.0: neighbors			
-001BB25C	332	40			world	weak	related code 0.72, strength 2.9: shared data, neighbors, callees			
+001BB25C	332	40			world	weak	related code 0.72, strength 2.9: shared data, neighbors, callees	src/game/world/start_point.cpp nearest_start_point	samus_dies	
 001BB3A8	408	4			world	likely	related code 0.87, strength 2.4: neighbors, callers	src/game/world/scenario.cpp read_actor	scenario_list scenario_list_real level_real	
 001BB540	96				world	likely	related code 0.90, strength 2.4: callers, neighbors	src/game/world/scenario_entities.cpp find	entity_steps entity_steps_real level_real	
 001BB5A0	64	4			world	weak	related code 0.82, strength 2.0: neighbors			
@@ -5169,7 +5169,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00223804	404	68			lua	high	in the script function table 006C6BE8			
 00223998	48	4			lua	high	in the script function table 006C6BE8	src/game/script/script_host.cpp		
 002239C8	36	4			lua	high	in the script function table 006C6BE8			
-002239EC	328	36			lua	high	in the script function table 006C6BE8			
+002239EC	328	36			lua	high	in the script function table 006C6BE8	src/game/script/game_functions.cpp save_game	samus_dies	
 00223B34	64	12			lua	high	in the script function table 006C6BE8			
 00223B74	780	28			lua	high	in the script function table 006C6BE8			
 00223E80	132	24			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
@@ -5265,7 +5265,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002282EC	8				lua	high	in the script function table 006C6BE8	src/game/script/natives_game.cpp	script_calls	
 002282F4	16				lua	high	in the script function table 006C6BE8			
 00228304	16				lua	high	in the script function table 006C6BE8			
-00228314	92	4			lua	high	in the script function table 006C6BE8			
+00228314	92	4			lua	high	in the script function table 006C6BE8	src/game/engine/checkpoint.cpp GameObject::keep_new_game	samus_dies	
 00228370	92	8			lua	high	in the script function table 006C6BE8			
 002283CC	80	8			lua	high	in the script function table 006C6BE8			
 0022841C	84	12			lua	high	in the script function table 006C6BE8			
@@ -6114,11 +6114,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0024F0B0	180	8			unknown	none	no evidence	src/game/engine/game_modes.cpp	mode_toggle_pause_IngameMode_0024F0B0	
 0024F164	4				unknown	none	no evidence			
 0024F168	212	52			gui	weak	related code 0.78, strength 2.4: callers			
-0024F23C	1104	140			unknown	none	no evidence			
+0024F23C	1104	140			unknown	none	no evidence	src/game/engine/player_end.cpp IngameMode::go_on	samus_dies	
 0024F68C	1268	104		917	samus	high	file 917: reads its variable 0079B174			
 0024FB80	528	16			gui	weak	related code 0.74, strength 2.8: callers, neighbors			
 0024FD90	3056	140		929	gui	likely	file 929: reads its variable 0075FF58			
-00250980	388	8			gui	likely	related code 0.89, strength 2.3: neighbors, callers			
+00250980	388	8			gui	likely	related code 0.89, strength 2.3: neighbors, callers	src/game/engine/player_end.cpp IngameMode::drop_end	samus_dies	
 00250B04	416	84			gui	weak	related code 0.73, strength 1.5: neighbors			
 00250CA4	8				gui	weak	related code 1.00, strength 1.5: neighbors	src/game/engine/game_modes.cpp		
 00250CAC	1872	76			gui	high	read: the in-game menu			
@@ -6469,10 +6469,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0026FB2C	860	100			unknown	none	no evidence			
 0026FE88	300	8			unknown	none	no evidence			
 0026FFB4	388	56			unknown	none	no evidence			
-00270138	224	16			unknown	none	no evidence			
+00270138	224	16			unknown	none	no evidence	src/game/engine/checkpoint.cpp GameObject::go_back_to_checkpoint	go_back_to_checkpoint_00270138	
 00270218	36				graphics-engine	weak	related code 1.00, strength 1.8: callers			
-0027023C	1088	68			unknown	none	no evidence			
-0027067C	232	4			unknown	none	no evidence			
+0027023C	1088	68			unknown	none	no evidence	src/game/engine/checkpoint.cpp GameObject::go_back_to	go_back_to_checkpoint_00270138	
+0027067C	232	4			unknown	none	no evidence	src/game/engine/checkpoint.cpp GameObject::go_back_to_checkpoint	go_back_to_checkpoint_00270138	
 00270764	248	40			gui	weak	related code 0.77, strength 0.9: callers			
 0027085C	148				bosses	weak	related code 0.60, strength 1.5: callers			
 002708F0	56				lua	weak	related code 1.00, strength 1.5: callers			00270928
@@ -8246,9 +8246,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002CAD64	12			739	samus	high	file 739: between 002CA9B4 and 002CAD70			
 002CAD70	2624	92		739	samus	high	file 739: reads its variable 00791D28	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels samus_on_blocks	
 002CB7B0	2912	260		739	samus	high	file 739: between 002CAD70 and 002CCC40	src/game/world/samus_movement.cpp	samus_jumps samus_jumps_in_first_level samus_in_play	
-002CC310	120			739	samus	high	file 739: between 002CAD70 and 002CCC40	src/game/world/samus_hanging.cpp CSamusMovement::dies	samus_in_play	
+002CC310	120			739	samus	high	file 739: between 002CAD70 and 002CCC40	src/game/world/samus_hanging.cpp CSamusMovement::dies	samus_dies	
 002CC388	632	132		739	samus	high	file 739: between 002CAD70 and 002CCC40	src/game/world/samus_movement.cpp	samus_jumps samus_jumps_in_first_level samus_in_play	
-002CC600	44			739	samus	high	file 739: between 002CAD70 and 002CCC40	src/game/world/samus_movement.h CSamusMovement::lives_again	samus_in_play	
+002CC600	44			739	samus	high	file 739: between 002CAD70 and 002CCC40	src/game/world/samus_movement.h CSamusMovement::lives_again	samus_dies	
 002CC62C	1440	352		739	samus	high	file 739: between 002CAD70 and 002CCC40	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002CCBCC	116	8		739	samus	high	file 739: between 002CAD70 and 002CCC40			
 002CCC40	72			739	samus	high	class 00791CE4: vtable	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
@@ -11102,7 +11102,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00383D00	16			917	samus	high	class 0079B1CC: vtable			
 00383D10	4			917	samus	high	class 0079B1CC: vtable			
 00383D14	628	160		917	samus	high	file 917: between 00383D10 and 0038402C	src/game/world/player_life.cpp CPlayerLifeComponent::died	player_life	
-00383F88	164	56		917	samus	high	file 917: between 00383D10 and 0038402C			
+00383F88	164	56		917	samus	high	file 917: between 00383D10 and 0038402C	src/game/world/player_life.cpp CPlayerLifeComponent::revived	samus_dies	
 0038402C	104	4		917	samus	high	class 0079B154: vtable	src/game/world/player_life.cpp CPlayerLifeComponent::step	player_life	
 00384094	48			917	samus	high	file 917: between 0038402C and 0038493C	src/game/world/player_life.cpp CPlayerLifeComponent::came_alive	player_life	
 003840C4	2168	12		917	samus	high	file 917: between 0038402C and 0038493C	src/game/world/player_life.cpp CPlayerLifeComponent::set_life	player_life, samus_in_play	

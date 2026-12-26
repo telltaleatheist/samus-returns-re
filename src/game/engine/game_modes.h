@@ -73,8 +73,15 @@ class IngameMode : public GameMode {
     uint32_t m5C = 0;                                   // +0x5C
     uint32_t m60 = 0;                                   // +0x60
     uint32_t m64 = 0;                                   // +0x64
-    bool m68 = false;                                   // +0x68
-    float m6C = 0.0f;                                   // +0x6C
+    uint8_t m_end = 0;                                  // +0x68, how far the player's end is, 1 to 6; 0: there is none
+    float m_end_seconds = 0.0f;                         // +0x6C, that are left of that
+
+    void begin_end();                                   // the player died. In player_end.cpp, with the next three. @ 0x0024F68C
+    void drop_end();                                    // @ 0x00250980
+
+ private:
+    void step_end(float delta);                         // @ 0x0024FD90
+    void go_on();                                       // after it. @ 0x0024F23C
 };
 
 // vtable 0x006CCD30

@@ -1,0 +1,147 @@
+"""The checkpoint against the original's: which board gets what as the game is kept (0x001802E0), and what is read as the player goes back to it (0x00270138).
+Without a level, so not compared: the nearest start point (0x001BB25C) and the level's own section, which tests/world/samus_dies_probe.cpp has."""
+import itertools
+import struct
+
+from base.named_values import hashed, stream
+from engine.boards import board, padded, pairs
+from engine.calls import PAGE, Calls
+from engine.game_object_calls import game, text
+from harness.differential import Array, Case, Global, Object, differential
+from harness.heap import Heap
+from harness.memory import NO_NAME
+from harness.names import Names
+
+SOURCES = ["src/game/engine/checkpoint.cpp", "src/game/engine/blackboard.cpp", "src/game/base/named_values.cpp", "src/game/base/memory_stream.cpp",
+           "src/game/base/list.cpp", "src/game/base/string.cpp", "src/game/reflection/class.cpp", "tests/engine/checkpoint_level.cpp"]
+OTHER, HANDLE, PLAYER, ITEMS = (PAGE + 0x1000 * i for i in range(1, 5))
+SINGLETONS = (0x76F240, 0x76F258, 0x76F278, 0x76F2C8)
+ITEMS_SECTION = "ITEMS"
+ID = Global("Section::s_id_name", value="ID")
+STAYS = "[MANTAIN]"
+
+
+# The original's own names, which the program's static constructors make; ours has its own.
+IDS = {0x708AAC: "PLAYER", 0x70839C: "GAME", 0x707FF8: "CheckPointKey", 0x708DD8: "StartPoint", 0x708EB8: "TotalPlayTime", 0x705140: "ModifiedBuildVersionNumber",
+       0x7086C4: "ITEM_CURRENT_LIFE", 0x7086D4: "ITEM_MAX_LIFE", 0x7086E8: "ITEM_SECONDARY_WEAPON_AMMUNITION", 0x7087CC: "LevelID", 0x708C70: "ScenarioID", 0x705114: "samus"}
+
+
+class ProgramNames(Names):
+    def before_original(self, original, case):
+        super().before_original(original, case)
+        for at, word in IDS.items():
+            self._write(at, self._make(word.encode()))
+        self._write(0x7049F8, NO_NAME)
+        self._before = self._counts()
+
+
+def section(word, values, changed):
+    """A section with those values, each (name, kind, value)."""
+    entries, data = [{"id": hashed("ID"), "place": 0, "kind": ord("u")}], struct.pack("<I", hashed(word))
+    for name, kind, value in values:
+        entries.append({"id": hashed(name), "place": len(data), "kind": ord(kind)})
+        data += value.encode() + b"\0" if kind == "s" else struct.pack("<" + kind, value)
+    names = [name for name, _, _ in values]
+    room, kept = padded(len(entries)), padded(len(names))
+    return Object("game::Section", package=None, changed=changed, values={
+        "entries_": {"data_": Array("NamedValues::Entry", entries + [{"id": 0, "place": 0, "kind": 0}] * (room - len(entries))),
+                     "count_": len(entries), "room_": room, "step_": 10, "grows_on_access_": True},
+        "names_": {"data_": Array("StringId", [{"": w} for w in names + [None] * (kept - len(names))]) if kept else None, "count_": len(names),
+                   "room_": kept, "step_": 10, "grows_on_access_": True},
+        "values_": stream(data, 0)})
+
+
+def drawn_board(rng, **sections):
+    """Some sections that nobody asks for, and these: word=(values) or None."""
+    made = board(rng, 0)
+    held = [(hashed(w), section(w, [("x", "f", rng.random())], rng.getrandbits(1))) for w in rng.sample(["MAP", "BOSSES", "s010"], rng.randrange(4))]
+    held += [(hashed(w), section(w, values, rng.getrandbits(1))) for w, values in sections.items() if values is not None]
+    made.rows[0]["sections_"] = pairs(held)
+    return made.rows[0]
+
+
+GLUE = """
+#include "game/engine/game_object.h"
+using namespace msr;
+using namespace msr::game;
+template struct msr::TableNode<uint32_t, uint32_t>;
+template struct msr::TableNode<StringId, SectionPackage*>;
+void begin_level(bool has_player);
+void calls_during(const char*) {}
+static GameObject* tested;
+void told_sub_areas(const Blackboard* from) { note("start_sub_areas %d", from == &tested->m_checkpoint_board); }
+void told_reset() { note("reset_player"); }
+static void begin(GameObject* object) {
+    tested = object;
+    begin_level(given("player") != 0);
+}
+void GameObject::ask_for_scenario(const String& level, const String& scenario, const String& start_point, const StringId& player, uint8_t fade_in, const String& a, const String& b) {
+    note("ask %s %s %s %s %d '%s' '%s'", level.c_str(), scenario.c_str(), start_point.c_str(), player.c_str(), fade_in, a.c_str(), b.c_str());
+}
+"""
+
+
+def before(calls, _case):
+    for at in SINGLETONS:
+        calls.write(at, OTHER)
+    calls.write(HANDLE + 8, PLAYER)
+    calls.write(PLAYER + 0x18C, ITEMS)
+    calls.write(ITEMS + 0x60, hashed(ITEMS_SECTION))
+    calls.write(calls.object + 0xF0, 0, 0, 0, HANDLE if calls.given("player") else 0)
+    calls.write(calls.object + 0x318, 0)
+    calls.write(calls.object + 0x17FC, 0)
+
+
+def no_text(calls):
+    """0x001A4F4C: the description, a text of its own to r0."""
+    calls.write(calls.reg("r0"), 0, 0, 0, 0, 0xFFFFFFFF)
+
+
+def set_text(calls):
+    """0x001A0A18, but the description's isn't ported."""
+    return 0 if calls.reg("r2") == 0x70818C else calls.RUN
+
+
+def ask(calls):
+    stack = calls.reg("sp")
+    calls.note("ask " + " ".join(calls.string(calls.reg(r)) for r in ("r1", "r2", "r3")) + f" {calls.string(calls.word(calls.word(stack)))} {calls.word(stack + 4)}"
+               f" '{calls.string(calls.word(stack + 8))}' '{calls.string(calls.word(stack + 12))}'")
+
+
+KEEP = {0x1A4F4C: no_text, 0x1A0A18: set_text, 0x1A89C8: (None, ""), 0x1AB1F8: (None, "")}
+KEYS = ["", "CP_1", STAYS]
+USED = dict(sources=SOURCES)
+
+
+@differential(0x001802E0, takes=["pointer", "pointer", "pointer", "u32", "u32", "u32", "u32", "u32"], returns="u32", **USED,
+              additions=[Calls(KEEP, at=0x001802E0, before=before), ProgramNames(), Heap()], glue=GLUE + """
+extern "C" uint32_t ours(GameObject* g, const String* key, const String* start, uint32_t same_too, uint32_t all, uint32_t writes, uint32_t from, uint32_t to) {
+    begin(g);
+    return g->keep(*key, *start, {same_too != 0, all != 0, writes != 0, GameObject::Kept(from), GameObject::Kept(to)});
+}""")
+def keep_checkpoint_001802E0(rng):
+    ways = [(1, 0, 1, 0, 1), (0, 0, 1, 0, 1), (1, 1, 1, 0, 1), (1, 0, 0, 0, 2), (1, 0, 0, 1, 2), (1, 0, 1, 0, 0)]
+    for key, start, way, known in itertools.product(KEYS, ("ST_A", "", STAYS), ways, (None, "", "CP_1", "CP_2")):
+        for played, kept in ((10.0, None), (10.0, 9.5), (10.0, 9.0), (3.0, 8.0)):
+            now = drawn_board(rng, PLAYER=None if known is None else [("LevelID", "s", "a"), ("CheckPointKey", "s", known), ("StartPoint", "s", rng.choice(("ST_A", "ST_B")))],
+                              GAME=None if kept is None else [("TotalPlayTime", "f", kept)])
+            yield Case(game(m_time_played=played, m_board=now, m_checkpoint_board=drawn_board(rng, PLAYER=rng.choice((None, [("CheckPointKey", "s", "CP_1")]))),
+                            m_saved_board=drawn_board(rng)), Object("String", **text(key)), Object("String", **text(start)), *way, uses=[ID])
+
+
+BACK = {0x11FB00: (None, ""), 0x116CB0: (None, ""), 0x1A52D8: (None, ""), 0x57A988: (None, ""), 0x2B67E4: (None, ""),
+        0x146058: lambda calls: calls.note(f"start_sub_areas {int(calls.reg('r1') == calls.object + 0x528)}"),
+        0x144938: lambda calls: calls.note("reset_player"), 0x143918: ask}
+
+
+@differential(0x00270138, takes=["pointer"], returns="void", **USED, additions=[Calls(BACK, at=0x00270138, before=before), ProgramNames(), Heap()], glue=GLUE + """
+extern "C" void ours(GameObject* g) {
+    begin(g);
+    g->go_back_to_checkpoint();
+}""")
+def go_back_to_checkpoint_00270138(rng):
+    wheres = [("LevelID", "s", "c10_samus"), ("ScenarioID", "s", "s010_area1"), ("StartPoint", "s", "ST_A")]
+    for player, life, where, played in itertools.product((0, 1), (None, [], [("ITEM_CURRENT_LIFE", "f", 40.0), ("ITEM_MAX_LIFE", "f", 199.0)], [("ITEM_MAX_LIFE", "f", 99.0)]),
+                                                         (None, wheres, wheres[1:], wheres[:1] + wheres[2:], wheres[:2]), (None, 55.5)):
+        kept = drawn_board(rng, PLAYER=where, ITEMS=life, GAME=None if played is None else [("TotalPlayTime", "f", played)])
+        yield Case(game(m_time_played=10.0, m_board=drawn_board(rng, PLAYER=wheres[:1]), m_checkpoint_board=kept, m_saved_board=drawn_board(rng)), answers={"player": [player]}, uses=[ID])

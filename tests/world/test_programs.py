@@ -84,6 +84,7 @@ program("model_component", **MODELS, needs=["MSR_CODE_BIN"], files=MODEL_FILES)
 program("model_component_real", **MODELS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=MODEL_FILES)
 program("samus_model", **MODELS, arguments=["suits"], needs=["MSR_CODE_BIN"], files=MODEL_FILES)
 program("samus_in_play", target="samus_in_play_probe", needs=["MSR_DUMP"])
+program("samus_dies", target="samus_dies_probe", needs=["MSR_DUMP"])
 CALLBACKS = dict(target="model_component_probe", script="tests/world/callbacks.py")
 CALLBACK_FILES = [*MODEL_FILES, "tests/world/model_component.py", "tests/world/action_events.py", "tests/world/actor_files.py", "tools/reflection.py"]
 program("callbacks", **CALLBACKS, needs=["MSR_CODE_BIN"], files=CALLBACK_FILES)
