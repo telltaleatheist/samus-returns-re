@@ -26,6 +26,7 @@ program("player_in_play", **IN_PLAY, arguments=["c10_samus", "s000_surface", "pl
 program("effect_in_level", target="effect_in_level_probe", needs=["MSR_DUMP"])
 program("spawns_in_play", target="spawns_in_play_probe", needs=["MSR_DUMP"])
 program("hornoad_in_play", target="hornoad_in_play_probe", needs=["MSR_DUMP"])
+program("melee_in_play", target="melee_in_play_probe", needs=["MSR_DUMP"])
 program("ai", target="ai_probe", script="tests/world/ai.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/nav_ways.py"])
 program("patrol", target="ai_probe", script="tests/world/patrol.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/nav_ways.py", "tests/world/ai.py"])
@@ -152,6 +153,8 @@ WAYS = dict(target="ways_probe", script="tests/world/nav_ways.py")
 program("ways", **WAYS, needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
 program("ways_real", **WAYS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tools/packs.py"])
 program("enemy_life", target="enemy_life_probe", script="tests/world/enemy_life.py", needs=["MSR_CODE_BIN"],
+        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
+program("melee", target="melee_probe", script="tests/world/melee.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("player_life", target="player_life_probe", script="tests/world/player_life.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])

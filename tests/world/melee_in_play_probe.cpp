@@ -1,0 +1,195 @@
+// The game itself, without a window, in the first level: Samus strikes when its button is pressed, standing, running and in a jump, and not again before the original lets her.
+// With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
+#include <cstdio>
+#include <cstdlib>
+#include <filesystem>
+#include <random>
+#include <string>
+#include <vector>
+
+#include "app/run_game.h"
+#include "check.h"
+#include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
+#include "game/file/pack_manager.h"
+#include "game/graphics/animation_nodes.h"
+#include "game/graphics/animation_tree.h"
+#include "game/graphics/draw.h"
+#include "game/graphics/draw_state.h"
+#include "game/graphics/drawer.h"
+#include "game/graphics/flat_pass.h"
+#include "game/graphics/frame_drawing.h"
+#include "game/graphics/held_model.h"
+#include "game/reflection/class.h"
+#include "game/script/script_host.h"
+#include "game/tunables/balance_file.h"
+#include "game/tunables/samus_tunables.h"
+#include "game/world/ability_component.h"
+#include "game/world/actor_class.h"
+#include "game/world/action_tags.h"
+#include "game/world/animation_component.h"
+#include "game/world/entity_lists.h"
+#include "game/world/input_component.h"
+#include "game/world/model_component.h"
+#include "game/world/scenario.h"
+#include "game/world/start_point.h"
+#include "platform/fs/storages.h"
+#include "platform/gfx/settings_renderer.h"
+
+using namespace msr;
+using namespace msr::game;
+
+namespace {
+
+constexpr uint32_t kAsk = 60, kPut = 200, kSteps = 700;
+constexpr int kAcross = gfx::SettingsRenderer::kAcross, kLength = gfx::SettingsRenderer::kTopLength;
+const char* const pictures = std::getenv("MSR_PICTURES");
+int right = 0, wrong = 0;
+std::string wrong_ones;
+
+void check(bool good, const std::string& what) {
+    std::printf("%s: %s\n", good ? "ok" : "WRONG", what.c_str());
+    ++(good ? right : wrong);
+    if (!good) wrong_ones += "WRONG: " + what + "\n";
+}
+
+struct Told {
+    gfx::DrawSettings settings;
+    gfx::Draw draw;
+};
+struct Keeper : gfx::Renderer {
+    std::vector<Told> told;
+    void draw(const gfx::DrawSettings& settings, const gfx::Draw& draw) override { told.push_back({settings, draw}); }
+} keeper;
+
+// The level alone.
+void save(const std::string& name) {
+    if (!pictures) return;
+    keeper.told.clear();
+    reset_drawing(*g_frame_drawing->m_drawer);
+    g_frame_drawing->m_drawer->tell_frame();
+    g_frame_drawing->m_scene->m_passes[kPassWorld]->draw();
+    static gfx::GraphicsCard::Failure failure;
+    static const auto card = gfx::GraphicsCard::open(&failure, true);
+    if (!card) return check(false, "the graphics card opens");
+    static const gfx::GraphicsCard::Picture picture = card->make_picture(kAcross, kLength);
+    {
+        gfx::SettingsRenderer renderer(card.get());
+        renderer.draw_in(picture);
+        renderer.clear({false, true, true, {0.2f, 0.25f, 0.35f, 1}, 1});
+        for (Told one : keeper.told) {
+            one.settings.changed = ~0u;
+            renderer.draw(one.settings, one.draw);
+        }
+    }
+    gfx::Image out;
+    if (!card->read(picture, &out) || !out.upright().save_png(std::string(pictures) + "/" + name + ".png")) check(false, "a picture is saved");
+}
+
+std::string actions_of(const CEntity& of) {
+    std::string all;
+    if (const auto* const its = dynamic_cast<const CAnimationComponent*>(of.way(Way::kAnimation)); its && its->m_tree)
+        for (const CAnimatedNode* const node : its->m_tree->m_animated)
+            if (node->m_runs && node->m_playing.m28) all += (all.empty() ? "" : " ") + std::string(node->m_playing.m28->name.c_str());
+    return all;
+}
+
+// What a player's button does: pressed, held, released.
+void press(CEntity& samus, uint64_t key, uint32_t since, uint32_t last = 2) {
+    if (auto* const input = dynamic_cast<CInputComponent*>(samus.way(Way::kInput)); input && since <= last)
+        input->m_listener.take({key, since == 0 ? InputEvent::kPressed : since == last ? InputEvent::kReleased : InputEvent::kHeld, 0.0f, 1.0f});
+}
+
+enum class Leg { kStands, kRuns, kJumps, kDone } leg = Leg::kStands;
+uint32_t began = kPut;
+
+void next(uint32_t frame) { leg = Leg(int(leg) + 1), began = frame + 1; }
+
+// The button again and again: how long one blow keeps her from the next.
+void stands(uint32_t frame, CEntity& samus, const CAbilityComponent& melee) {
+    static std::vector<float> blows;
+    const uint32_t step = frame - began;
+    constexpr uint32_t kFirst = 20, kEvery = 4;
+    if (step < kFirst) return;
+    press(samus, kInputX, (step - kFirst) % kEvery);
+    if (step == kFirst + 1) check(plays_action(samus, "melee") && melee.m_begun && melee.m_blow == 1, "standing she strikes when the button is pressed"), save("stands");
+    if (step == kFirst + 8) save("stands_8");
+    if (melee.m_struck_at > 0 && (blows.empty() || melee.m_struck_at != blows.back())) blows.push_back(melee.m_struck_at), std::printf("  %u: a blow at %.3f, \"%s\"\n", frame, double(blows.back()), actions_of(samus).c_str());
+    if (blows.size() < 3 && step < 300) return;
+    const float least = CTunableAbilityComponent::s_tunable.min_time_between_melee;
+    bool apart = blows.size() == 3;
+    for (size_t i = 1; i < blows.size(); ++i) apart = apart && blows[i] - blows[i - 1] >= least - 0.001f && blows[i] - blows[i - 1] < least + 0.3f;
+    check(apart, "and with the button pressed again and again only once the original's time between blows is over");
+    next(frame);
+}
+
+void runs(uint32_t frame, CEntity& samus, const CAbilityComponent& melee) {
+    static float from = 0;
+    const uint32_t step = frame - began;
+    constexpr uint32_t kStrikes = 90;
+    if (step >= 60 && step < kStrikes + 4)
+        for (const uint64_t key : {kInputStickX, kInputStickXFull}) dynamic_cast<CInputComponent*>(samus.way(Way::kInput))->m_listener.take({key, InputEvent::kHeld, 0.0f, 1.0f});
+    if (step == kStrikes - 1) from = samus.place.place().x, std::printf("  before: \"%s\"\n", actions_of(samus).c_str());
+    if (step >= kStrikes) press(samus, kInputX, step - kStrikes);
+    if (step == kStrikes + 1) check(plays_action(samus, "melee") && melee.m_begun, "running she strikes too"), save("runs"), std::printf("  \"%s\", %.1f on\n", actions_of(samus).c_str(), double(samus.place.place().x - from));
+    if (step > kStrikes + 1 && !melee.m_begun) std::printf("  over after %u steps, %.1f on, \"%s\"\n", step - kStrikes, double(samus.place.place().x - from), actions_of(samus).c_str()), check(melee.m_blow == 0, "and the blow ends with its action"), next(frame);
+}
+
+void jumps(uint32_t frame, CEntity& samus, const CAbilityComponent& melee) {
+    const uint32_t step = frame - began;
+    constexpr uint32_t kJumps = 60, kStrikes = kJumps + 12;
+    if (step >= kJumps) press(samus, kInputB, step - kJumps, 14);
+    if (step >= kStrikes) press(samus, kInputX, step - kStrikes);
+    if (step == kStrikes - 1) std::printf("  before: \"%s\"\n", actions_of(samus).c_str());
+    if (step == kStrikes + 1) check(plays_action(samus, "meleefall") && melee.m_begun, "and in a jump, with the action of the air"), save("jumps"), std::printf("  \"%s\"\n", actions_of(samus).c_str());
+    if (step > kStrikes + 40) next(frame);
+}
+
+void at_step(uint32_t frame) {
+    GameObject& game = *g_game;
+    if (frame == kAsk) {
+        check(script::call("Init.InitGameBlackboard"), "the game's script fills the blackboard for a new game");
+        game.ask_for_mode(String("INGAME"));
+        game.ask_for_scenario(String("c10_samus"), String("s000_surface"), String("StartPoint0"), StringId("samus"), 0, String(""), String(""));
+        game.m_skip_recovery_once = true;       // the game would restart first
+    }
+    CEntity* const samus = frame >= kPut ? game_entities().m_player.get() : nullptr;
+    if (!samus) return;
+    if (frame == kPut) g_renderer = &keeper;
+    const auto* const melee = dynamic_cast<const CAbilityComponent*>(samus->part(StringId("ABILITY")));
+    if (!melee) return check(false, "she has the part"), leg = Leg::kDone, void();
+    if (leg == Leg::kStands) stands(frame, *samus, *melee);
+    else if (leg == Leg::kRuns) runs(frame, *samus, *melee);
+    else if (leg == Leg::kJumps) jumps(frame, *samus, *melee);
+    keeper.told.clear();
+}
+
+}  // namespace
+
+// The run asks this one each step what is pressed; here it looks instead.
+msr::MadeUpInput::~MadeUpInput() = default;
+void msr::MadeUpInput::step(uint32_t frame, PcInput&) { at_step(frame); }
+
+int main() {
+    if (pictures && !start_unseen()) return 1;
+    const char* const dump = std::getenv("MSR_DUMP");
+    std::string why;
+    const auto rom = dump ? open_dump_files(dump, &why) : nullptr;
+    if (!rom) return std::fprintf(stderr, "MSR_DUMP can't be read: %s\n", why.c_str()), 1;
+    const std::filesystem::path folder = std::filesystem::temp_directory_path() / ("msr-melee-in-play-" + std::to_string(std::random_device()()));
+    std::filesystem::remove_all(folder);
+    std::filesystem::create_directories(folder);
+    {
+        const auto saves = open_save_files(folder.string() + "/");
+        const auto files = file::start_files(rom.get(), saves.get());
+        build_classes();
+        if (!files->sets_read || !load_tunables(files->devices)) return std::fprintf(stderr, "the dump's files can't be read\n"), 1;
+        PcInput input{ControlSettings{}};
+        MadeUpInput looks{{}};
+        run_game(kSteps, input, *files, nullptr, &looks);
+    }
+    std::filesystem::remove_all(folder);
+    std::printf("%d right, %d wrong\n", right, wrong);
+    if (right != 6 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 6 && !wrong ? 0 : 1;
+}

@@ -154,7 +154,7 @@ bool CAttackComponent::action_says(const Touch* touch, Said* said) const {
     return true;
 }
 
-// Left out: that Samus, at a melee attack or a counter, stops one that comes from the side she looks to (0x0034BF3C).
+// Left out: that Samus, in the charged spin or the Screw Attack, hurts the creature instead (0x0034BF3C).
 HitResult CAttackComponent::hurt(CEntity& who, Hit& hit, Collider* /*theirs*/) {
     CLifeComponent* const life = life_of(who);
     if (!life || life->is_dead()) return HitResult::kNothing;

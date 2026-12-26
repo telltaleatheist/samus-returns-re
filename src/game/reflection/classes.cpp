@@ -27,6 +27,7 @@
 #include "game/tunables/tunable.h"
 #include "game/tunables/weapon_tunables.h"
 #include "game/tunables/world_tunables.h"
+#include "game/world/ability_component.h"
 #include "game/world/actor_class_parts.h"
 #include "game/world/ai_component.h"
 #include "game/world/ball_movement.h"
@@ -89,11 +90,13 @@ std::span<CClass* const> all_classes() {
         &game::CSimpleSkeletalAnimationNode::s_class,
         &game::CSkeletalAnimationNode::s_class,
         &game::CSkeletalMultiAnimation::s_class,
+        &game::CAbilityComponent::s_class,
         &game::CTunableAbilityComponent::s_class,
         &game::CTunableAbilityEnergyShield::s_class,
         &game::CTunableAbilityEnergyWave::s_class,
         &game::CTunableAbilityPhaseDisplacement::s_class,
         &game::CTunableAbilityScanningPulse::s_class,
+        &game::CCharClassAbilityComponent::s_class,
         &game::CTunableADNComponent::s_class,
         &game::CTunableADNScannerUserComponent::s_class,
         &game::CAimComponent::s_class,

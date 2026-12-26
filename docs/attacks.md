@@ -151,8 +151,8 @@ The class between, `CFinishInLimitsAttack` (0x77C158), is that of all attacks th
 - In 0x5E19D4, at 0x5E2530, the AI is asked too (its vtable +0x88). For all but one that is its +0x1A0 again (0x2560C8), which is checked already; one boss has its own answer (0x311020, in the vtable at 0x6D0468, with its +0xD8C and
   +0xD88).
 
-- **Samus's melee attack:** while her gun part is at one (+0x148), no collider on an enemy's hittable layers hurts her (in 0x2EDFC8).
-- **Samus's counter:** in 0x2E58C4, at a melee attack or a counter her gun part is asked first (0x34BF3C), and may stop the attack.
+- **Samus's charged spin:** while her gun part has it on (+0x148; its effect is "spinattack"), no collider on an enemy's hittable layers hurts her (in 0x2EDFC8).
+- **Her spin against an attack:** in 0x2E58C4, while she has the charged spin or the Screw Attack on (+0x150), her gun part is asked first (0x34BF3C with 0x34C200 and 0x34CAF8), and may hurt the creature instead. Her [melee](melee.md) is asked by her life part, in the hit.
 - Who else is told that it hurt someone (+0x48, with 0x2E53B4 and 0x2E55BC). The one found is the creature's navigation (0x3A1840), whose ported modes do nothing with it.
 - That one that an interpolation part shows elsewhere is taken to be there (0x5E2FA0).
 - Of `CAIAttackComponent`: what a counter does to the creature (0x325634), for which scripts give two actions and a time ("SetAttackFailParams"), and that attacks hear how a step of the movement ended (0x3253D0, 0x325560).

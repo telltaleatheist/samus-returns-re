@@ -29,7 +29,7 @@ void CDamageComponent::set_layers(MemoryStream& given) {
 }
 
 // Who has hurt her isn't asked again in the same step, whichever of their colliders touch which of hers. One who is dead hurts nobody, unless she only reacts to hits.
-// Left out: at a melee attack of her gun part (+0x148) nothing on an enemy's hittable layers hurts her.
+// Left out: while her gun part has the charged spin on (+0x148) nothing on an enemy's hittable layers hurts her.
 void CDamageComponent::step(float delta) {
     CComponent::step(delta);
     auto* const colliders = dynamic_cast<CCollisionComponent*>(entity->way(Way::kCollision));

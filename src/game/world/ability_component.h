@@ -1,0 +1,74 @@
+// Samus's melee: what strikes when its button is pressed. The original has her Aeion abilities in the same part; none of them is ported. docs/melee.md.
+#pragma once
+#include <cstdint>
+
+#include "game/base/string_id.h"
+#include "game/world/component.h"
+#include "game/world/input_component.h"
+
+namespace msr::game {
+
+// What the actor file says of it. vtable 0x006DB0DC
+class CCharClassAbilityComponent : public CCharClassComponent {
+ public:
+    static constexpr uint32_t k3dsSize = 0x3C;
+    static CClass s_class;   // @ 0x0077B2C4
+    static void declare(Declare<CCharClassAbilityComponent>& d);     // @ 0x003E550C
+    const CClass* get_class() const override { return &s_class; }
+
+    bool m_locks_on = false;                         // +0x30, she aims at what a blow threw back
+    StringId m_kill_effect{""};                      // +0x34
+    StringId m_kill_sound{""};                       // +0x38
+};
+
+// vtable 0x006CFF78. Left out: all that is about the abilities; docs/melee.md has them by address.
+class CAbilityComponent : public CComponent {
+ public:
+    static constexpr uint32_t k3dsSize = 0xD4;
+    static CClass s_class;   // @ 0x0077A658
+    static void declare(Declare<CAbilityComponent>& d);              // @ 0x003055A0
+    const CClass* get_class() const override { return &s_class; }
+
+    CAbilityComponent() { m_hears.m_most = 20; }                     // @ 0x00309C48
+    ~CAbilityComponent() override;                                   // @ 0x00309D9C
+
+    void prepare() override;                                         // hears her input part. @ 0x00302A44
+    void stops_playing(CEntity* next) override;                      // hears the next one's. @ 0x00305BBC
+    void step(float delta) override;                                 // @ 0x00309840
+    int32_t call(FunctionCall& given) override;                      // "AddAbility", which does nothing. @ 0x00309B9C
+
+    // By name, for scripts. Without abilities none is active, and none can be chosen.
+    void unlock_ability(const char*, bool) {}                    // @ 0x00305D48
+    bool is_ability_active(const char*) { return false; }        // @ 0x00302968
+    bool has_any_ability() { return false; }                         // @ 0x00306860
+    bool choose_ability(const char*, bool, bool) { return false; }   // @ 0x0030761C
+
+    PlayerActionListener m_hears;                    // +0x54, "ABILITY_INPUT"
+    // +0x7C not kept, 9 bytes: the abilities' button, how long it is held, and the one that fires
+    bool m_is_allowed = true;                        // +0x85, as the game's +0x13CC is
+    // +0x86 not kept, 1 byte: not known; on from the start
+    bool m_begun = false;                            // +0x87, a blow whose action goes on
+    float m_seconds = 0x1.fffffep127f;               // +0x88, since it began
+    uint32_t m_blow = 0;                             // +0x8C: 1 a blow, 2 an electric one, which is an ability's; 0 none
+    float m_struck_at = -1;                          // +0x90, the game's time. kAgainAtOnce: the next one waits for nothing
+    float m_struck_angle = 0;                        // +0x94, hers about y as it began
+    bool m_waits = false;                            // +0x98, the button was pressed when she couldn't: she does as soon as she can
+    // +0x99 not kept, 1 byte: the abilities'
+    bool m_accurate_aiming = false;                  // +0x9A
+    bool m_electric_costs = true;                    // +0x9B, an electric blow Aeion
+    // +0x9C not kept, 12 bytes: how long a tutorial waits, her part "SPECIALENERGY", when an effect was started
+    StringId m_block_effect{""};                     // +0xA8
+    // +0xAC not kept, 40 bytes: whom this blow has hit, nine at most, and its settings
+
+    static constexpr float kAgainAtOnce = -0x1.fffffep127f;
+
+ private:
+    void hear_input();                                               // @ 0x00301174
+    bool may_strike();                                               // or it waits. @ 0x003017F0
+    void strike();                                                   // the ball becomes Samus first. @ 0x003009F0
+    bool start_action_of_blow();                                     // @ 0x00305A7C
+    void mark(bool begun);                                           // @ 0x003060D0
+    void step_blow(float delta);                                     // @ 0x00300E40
+};
+
+}  // namespace msr::game

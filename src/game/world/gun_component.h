@@ -45,6 +45,9 @@ class CGunComponent : public CComponent {
     void fire_nothing();
     bool fires() const { return mA6 || mA8 > 0; }                    // inline at 0x003BA7A8
 
+    // Left out: the charge ends (0x002A7CE4), and a full one would be fired.
+    void end_charge() {}
+
     // By name, from actor files and scripts. Those that only a gun which isn't ported needs say so in the log.
     void add_primary_gun(MemoryStream& given);                       // @ 0x002A874C, with 0x002A8368
     void add_secondary_gun(MemoryStream& given);                     // @ 0x002A91D4, with 0x002A8EB0
@@ -80,8 +83,6 @@ class CGunComponent : public CComponent {
     void use_strongest();                            // vtable +0x84: of the first group, the one that she has of the greatest rank. @ 0x002AC024
     // Left out: with the button held a charge begins or goes on, when `may` (the last part of 0x002A7FE0, and vtable +0x8C, 0x0034BD28).
     void hold_charge(bool /*may*/) {}
-    // Left out: the charge ends (0x002A7CE4), and a full one would be fired.
-    void end_charge() {}
 };
 
 // vtable 0x006D28C0

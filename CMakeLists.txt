@@ -260,6 +260,7 @@ add_library(msr_game STATIC
   src/game/world/animation_component.cpp
   src/game/world/callbacks_component.cpp
   src/game/world/inventory_component.cpp
+  src/game/world/ability_component.cpp
   src/game/world/aim_component.cpp
   src/game/world/gun_component.cpp
   src/game/world/fire_component.cpp
@@ -538,6 +539,9 @@ target_include_directories(ball_in_play_probe PRIVATE tests/graphics)
 add_executable(hornoad_in_play_probe EXCLUDE_FROM_ALL tests/world/hornoad_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(hornoad_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(hornoad_in_play_probe PRIVATE tests/graphics)
+add_executable(melee_in_play_probe EXCLUDE_FROM_ALL tests/world/melee_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(melee_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(melee_in_play_probe PRIVATE tests/graphics)
 add_executable(spawns_in_play_probe EXCLUDE_FROM_ALL tests/world/spawns_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(spawns_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(spawns_in_play_probe PRIVATE tests/graphics)
@@ -576,6 +580,8 @@ add_executable(damage_probe EXCLUDE_FROM_ALL tests/world/damage_probe.cpp)
 target_link_libraries(damage_probe PRIVATE msr_game)
 add_executable(enemy_life_probe EXCLUDE_FROM_ALL tests/world/enemy_life_probe.cpp)
 target_link_libraries(enemy_life_probe PRIVATE msr_game)
+add_executable(melee_probe EXCLUDE_FROM_ALL tests/world/melee_probe.cpp)
+target_link_libraries(melee_probe PRIVATE msr_game)
 add_executable(player_life_probe EXCLUDE_FROM_ALL tests/world/player_life_probe.cpp)
 target_link_libraries(player_life_probe PRIVATE msr_game)
 add_executable(shots_probe EXCLUDE_FROM_ALL tests/world/shots_probe.cpp)

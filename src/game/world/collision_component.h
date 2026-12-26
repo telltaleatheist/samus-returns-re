@@ -57,6 +57,9 @@ class CCollisionComponent : public CComponent {
     const void* m_action_says = nullptr;             // +0x4C, the tag "Modify Collider State" that they are changed by now, or null
     // +0x50 not kept, 68 bytes: not known, and a handle to what freezes it
 
+    // Each collider's layers are those of its file again, and her movement chooses which can be hit.
+    void as_in_file();                                               // @ 0x0035FFF0
+
     static const file::Registry* s_files;            // ours alone: where their files are read from; set by ActorClasses
 
  private:
@@ -66,7 +69,6 @@ class CCollisionComponent : public CComponent {
     // @ 0x0035F810
     void follow_action();
     void change_as(NamedValues& arguments, bool from_file);          // of that tag: from the layers they have, or from its file's. @ 0x00360F7C, 0x00360244
-    void as_in_file();                                               // @ 0x0035FFF0
     void drop_other_side();                                          // @ 0x0035F99C
 };
 

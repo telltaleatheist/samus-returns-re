@@ -9197,10 +9197,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00300978	68			128	sdk	high	Thumb code: only the libraries have any			
 003009BC	36	4		128	samus	high	class 0077A658: vtable			
 003009E0	16			128	sdk	high	Thumb code: only the libraries have any			
-003009F0	824	36		128	samus	high	file 128: reads its variable 0070E1C8			
+003009F0	824	36		128	samus	high	file 128: reads its variable 0070E1C8	src/game/world/ability_component.cpp CAbilityComponent::strike	melee melee_in_play samus_in_play	
 00300D28	12	2		128	sdk	high	Thumb code: only the libraries have any			
 00300D34	268	16		128	samus	high	file 128: between 003009F0 and 00300E40			
-00300E40	600	72		128	samus	high	file 128: reads its variable 0070E1AC			
+00300E40	600	72		128	samus	high	file 128: reads its variable 0070E1AC	src/game/world/ability_component.cpp CAbilityComponent::step_blow	melee melee_in_play samus_in_play	
 00301098	32	8		128	sdk	high	Thumb code: only the libraries have any			
 003010B8	12	4		128	sdk	high	Thumb code: only the libraries have any			
 003010C4	24			128	samus	high	file 128: between 00300E40 and 003010DC			
@@ -9208,7 +9208,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0030111C	8			128	samus	high	file 128: between 003010DC and 00301170			
 00301124	76	4		128	sdk	high	Thumb code: only the libraries have any			
 00301170	4			128	samus	high	class 0077A658: vtable			
-00301174	688	28		128	samus	high	file 128: between 00301170 and 003017F0			
+00301174	688	28		128	samus	high	file 128: between 00301170 and 003017F0	src/game/world/ability_component.cpp CAbilityComponent::hear_input	melee melee_in_play samus_in_play	
 00301424	244	4		128	sdk	high	Thumb code: only the libraries have any			
 00301518	148			128	sdk	high	Thumb code: only the libraries have any			
 003015AC	84	8		128	sdk	high	Thumb code: only the libraries have any			
@@ -9217,7 +9217,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00301794	12			128	samus	high	file 128: between 00301170 and 003017F0			
 003017A0	24			128	sdk	high	Thumb code: only the libraries have any			
 003017B8	56			128	sdk	high	same code as A Link Between Worlds 0010C180			
-003017F0	288	16		128	samus	high	file 128: reads its variable 0077A678			
+003017F0	288	16		128	samus	high	file 128: reads its variable 0077A678	src/game/world/ability_component.cpp CAbilityComponent::may_strike	melee melee_in_play samus_in_play	
 00301910	16	2		128	sdk	high	Thumb code: only the libraries have any			
 00301920	384	160		128	samus	high	file 128: reads its variable 0070E1F0			
 00301AA0	20			128	sdk	high	Thumb code: only the libraries have any			
@@ -9244,7 +9244,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00302924	68			128	samus	high	file 128: between 00301920 and 00302968			
 00302968	152	4		128	samus	high	class 0077A658: accessor			
 00302A00	68	2		128	sdk	high	Thumb code: only the libraries have any			
-00302A44	476	8		128	samus	high	class 0077A658: vtable			
+00302A44	476	8		128	samus	high	class 0077A658: vtable	src/game/world/ability_component.cpp CAbilityComponent::prepare	melee_in_play samus_in_play	
 00302C20	104	50		128	sdk	high	Thumb code: only the libraries have any			
 00302C88	168			128	sdk	high	Thumb code: only the libraries have any			
 00302D30	32	2		128	sdk	high	Thumb code: only the libraries have any			
@@ -9297,16 +9297,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003054B0	76				sdk	high	Thumb code: only the libraries have any			
 003054FC	132	4		128	samus	high	class 0077A658: vtable			
 00305580	32	4		128	sdk	high	Thumb code: only the libraries have any			
-003055A0	916	480	fields	128	samus	high	class 0077A658: fields			
+003055A0	916	480	fields	128	samus	high	class 0077A658: fields	src/game/world/ability_component.cpp CAbilityComponent::declare	registrations	
 00305934	12			128	sdk	high	Thumb code: only the libraries have any			
 00305940	224	20		128	samus	high	file 128: reads its variable 0070E1B0			
 00305A20	10			128	sdk	high	Thumb code: only the libraries have any			
 00305A2A	30	2		128	sdk	high	Thumb code: only the libraries have any			
 00305A48	16	6		128	sdk	high	Thumb code: only the libraries have any			
 00305A58	36	2		128	sdk	high	Thumb code: only the libraries have any			
-00305A7C	308	32		128	samus	high	file 128: reads its variable 0070E18C			
+00305A7C	308	32		128	samus	high	file 128: reads its variable 0070E18C	src/game/world/ability_component.cpp CAbilityComponent::start_action_of_blow	melee melee_in_play samus_in_play	
 00305BB0	12	4		128	samus	high	class 0077A658: vtable			
-00305BBC	248	4		128	samus	high	class 0077A658: vtable			
+00305BBC	248	4		128	samus	high	class 0077A658: vtable	src/game/world/ability_component.cpp CAbilityComponent::stops_playing	ball_in_play samus_in_play	
 00305CB4	8			128	sdk	high	Thumb code: only the libraries have any			
 00305CBC	12			128	samus	high	file 128: between 00305BBC and 00305D48			
 00305CC8	16	2		128	sdk	high	Thumb code: only the libraries have any			
@@ -9326,7 +9326,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00306054	44			128	samus	high	file 128: between 00305D48 and 003060D0			
 00306080	20			128	sdk	high	Thumb code: only the libraries have any			
 00306094	60			128	sdk	high	Thumb code: only the libraries have any			
-003060D0	116	8		128	samus	high	file 128: reads its variable 0077A678			
+003060D0	116	8		128	samus	high	file 128: reads its variable 0077A678	src/game/world/ability_component.cpp CAbilityComponent::mark	melee melee_in_play samus_in_play	
 00306144	8			128	samus	high	file 128: between 003060D0 and 003061EC			
 0030614C	12			128	sdk	high	Thumb code: only the libraries have any			
 00306158	20	6		128	sdk	high	Thumb code: only the libraries have any			
@@ -9434,15 +9434,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00309498	240	32		128	samus	high	file 128: between 003092A0 and 00309588			
 00309588	280	8		128	samus	high	file 128: reads its variable 0070E1C4			
 003096A0	416	24		128	samus	high	file 128: between 00309588 and 00309840			
-00309840	412	12		128	samus	high	class 0077A658: vtable			
+00309840	412	12		128	samus	high	class 0077A658: vtable	src/game/world/ability_component.cpp CAbilityComponent::step	melee melee_in_play samus_in_play	
 003099DC	388	12		128	samus	high	file 128: between 00309840 and 00309B60			
 00309B60	32	4		128	samus	high	class 0077A658: vtable			
 00309B80	24			128	samus	high	class 0077A658: vtable			
 00309B98	4			128	samus	high	class 0077A658: vtable			
 00309B9C	172	8		128	samus	high	class 0077A658: vtable			
-00309C48	324	44		128	samus	high	class 0077A658: constructor			
+00309C48	324	44		128	samus	high	class 0077A658: constructor	src/game/world/ability_component.h CAbilityComponent::CAbilityComponent	melee registrations	
 00309D8C	16			128	samus	high	class 0077A658: vtable			
-00309D9C	408	12		128	samus	high	class 0077A658: vtable			
+00309D9C	408	12		128	samus	high	class 0077A658: vtable	src/game/world/ability_component.cpp CAbilityComponent::~CAbilityComponent	melee melee_in_play samus_in_play	
 00309F34	472	64		319	bosses	high	file 319: reads its variable 00721124			
 0030A10C	100	8		319	bosses	high	file 319: between 00309F34 and 0030A170			
 0030A170	68	4	create	319	bosses	high	class 007819C4: create			
@@ -12797,7 +12797,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003E547C	24			768	bosses	high	class 00792DF4: vtable			
 003E5494	16			768	bosses	high	class 00792DF4: vtable			
 003E54A4	104	8	create	133	samus	high	class 0077B2C4: create			
-003E550C	224	108	fields	133	samus	high	class 0077B2C4: fields			
+003E550C	224	108	fields	133	samus	high	class 0077B2C4: fields	src/game/world/ability_component.cpp CCharClassAbilityComponent::declare	registrations	
 003E55EC	60	8		133	samus	high	class 0077B2C4: sets its vtable			
 003E5628	44	4		133	samus	high	class 0077B2C4: vtable			
 003E5654	68	8		321	bosses	high	class 00781AEC: vtable			
