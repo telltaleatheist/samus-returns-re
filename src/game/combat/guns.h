@@ -1,4 +1,4 @@
-// The guns that Samus's gun part holds, and how they fire. The power beam's, the missiles' and the ball's two are ported. docs/shots.md, "Her guns".
+// The guns that Samus's gun part holds, and how they fire. The five beams', the missiles' and the ball's two are ported. docs/shots.md, "Her guns".
 #pragma once
 #include <cstdint>
 
@@ -72,6 +72,16 @@ class CPrimaryGun : public CGun {
     CPrimaryGun() = default;                         // @ 0x00254728
 };
 
+// What a beam's shot is told as it leaves, each a call of its gun's in the original.
+struct BeamNumbers {
+    uint32_t kinds;                                  // vtable +0x90, a DamageSource for each
+    float damage;                                    // vtable +0x84
+    float charged_factor;                            // vtable +0x88
+    float metroid_factor;                            // vtable +0x94
+    float heat;                                      // vtable +0x98, for the hit's +0x6C
+    float heat_of_shot;                              // vtable +0x9C, for the hit's +0x70
+};
+
 // vtable 0x006E0860
 class CBeamGun : public CPrimaryGun {
  public:
@@ -81,9 +91,13 @@ class CBeamGun : public CPrimaryGun {
 
  protected:
     CBeamGun() = default;                            // @ 0x00594F10
+
+    bool fire_one(Beam beam, const FireKind& how, const BeamNumbers& numbers, const Aimed& its) const;   // @ 0x002B0A94, 0x00278BB0, and in 0x0024EBB0
+    // One to each side of her aim and one between them. True even when no place for a shot was left. @ 0x002CEB10 with 0x002CEEA0, 0x002C3A80 with 0x002C3E14
+    bool fire_three(Beam beam, const FireKind& how, const BeamNumbers& numbers, float to_the_side) const;
 };
 
-// vtable 0x006CCD80
+// vtable 0x006CCD80. The one that she begins with.
 class CPowerBeamGun : public CBeamGun {
  public:
     static constexpr uint32_t k3dsSize = 0x15F0;
@@ -91,12 +105,59 @@ class CPowerBeamGun : public CBeamGun {
     static void declare(Declare<CPowerBeamGun>&) {}                  // @ 0x002B07CC
     const CClass* get_class() const override { return &s_class; }
 
-    bool fire(const FireKind& how) override;         // @ 0x002B07D0
+    bool fire(const FireKind& how) override;         // @ 0x002B07D0, with 0x005A86DC to 0x005A8728
 
     // +0x15B4 not kept, 60 bytes: how it fires three shots at once
+};
 
- private:
-    bool fire_one(const FireKind& how, const Vector3& muzzle, const Vector3& direction, uint8_t aims);   // @ 0x002B0A94
+// vtable 0x006CBCD0
+class CIceBeamGun : public CBeamGun {
+ public:
+    static constexpr uint32_t k3dsSize = 0x15B4;
+    static CClass s_class;   // @ 0x0078FC2C
+    static void declare(Declare<CIceBeamGun>&) {}                    // @ 0x0024EBAC
+    const CClass* get_class() const override { return &s_class; }
+
+    bool fire(const FireKind& how) override;         // @ 0x0024EBB0, with 0x0059FE70 to 0x0059FEBC
+};
+
+// vtable 0x006CC7C4. Its shot, as those of the next two, flies through walls.
+class CWaveBeamGun : public CBeamGun {
+ public:
+    static constexpr uint32_t k3dsSize = 0x15F0;
+    static CClass s_class;   // @ 0x0079064C
+    static void declare(Declare<CWaveBeamGun>&) {}                   // @ 0x00278878
+    const CClass* get_class() const override { return &s_class; }
+
+    bool fire(const FireKind& how) override;         // @ 0x002788CC, with 0x005A4E64 to 0x005A4EEC
+
+    // +0x15B4 not kept, 60 bytes: how it fires three shots at once
+};
+
+// vtable 0x006CDBBC
+class CPlasmaBeamGun : public CBeamGun {
+ public:
+    static constexpr uint32_t k3dsSize = 0x1668;
+    static CClass s_class;   // @ 0x0078FEC8
+    static void declare(Declare<CPlasmaBeamGun>&) {}                 // @ 0x002C2B38
+    const CClass* get_class() const override { return &s_class; }
+
+    bool fire(const FireKind& how) override;         // @ 0x002C3A80, with 0x005A99EC to 0x005A9A74
+
+    // +0x15B4 not kept, 180 bytes: how it fires three shots at once
+};
+
+// vtable 0x006CDDE4
+class CSpazerBeamGun : public CBeamGun {
+ public:
+    static constexpr uint32_t k3dsSize = 0x1668;
+    static CClass s_class;   // @ 0x00790418
+    static void declare(Declare<CSpazerBeamGun>&) {}                 // @ 0x002CDC00
+    const CClass* get_class() const override { return &s_class; }
+
+    bool fire(const FireKind& how) override;         // @ 0x002CEB10, with 0x005AA504 to 0x005AA58C
+
+    // +0x15B4 not kept, 180 bytes: how it fires three shots at once
 };
 
 // vtable 0x006E0918. The Morph Ball's, which lays bombs where the ball is.

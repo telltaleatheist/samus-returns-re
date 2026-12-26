@@ -6095,7 +6095,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0024DA5C	16				unknown	none	no evidence			
 0024DA6C	224	12			unknown	none	no evidence			
 0024DB4C	16				samus	weak	related code 1.00, strength 1.0: neighbors			
-0024DB5C	68	8	create	692	samus	high	class 0078FC2C: create			
+0024DB5C	68	8	create	692	samus	high	class 0078FC2C: create	src/game/combat/guns.h CIceBeamGun	beam_guns	
 0024DBA0	340	48		692	samus	high	class 0078FC2C: vtable			
 0024DCF4	72	8		692	samus	high	class 0078FC2C: vtable			
 0024DD3C	8		create	692	samus	high	class 0078FCAC: create			
@@ -6106,8 +6106,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0024E830	284	48		692	samus	high	class 0078FC2C: vtable			
 0024E94C	284	48		692	samus	high	class 0078FC2C: vtable			
 0024EA68	324	48		692	samus	high	class 0078FC2C: vtable			
-0024EBAC	4		fields	692	samus	high	class 0078FC2C: fields			
-0024EBB0	992	48		692	samus	high	class 0078FC2C: vtable			
+0024EBAC	4		fields	692	samus	high	class 0078FC2C: fields	src/game/combat/guns.h CIceBeamGun::declare	registrations	
+0024EBB0	992	48		692	samus	high	class 0078FC2C: vtable	src/game/combat/guns.cpp CIceBeamGun::fire	beam_guns	
 0024EF90	16			692	samus	high	class 0078FC2C: vtable			
 0024EFA0	268	28			samus	weak	related code 0.72, strength 1.2: neighbors			
 0024F0AC	4				samus	weak	related code 1.00, strength 0.7: neighbors			
@@ -6621,7 +6621,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00276FD8	136			863	engine	high	file 863: between 002767BC and 002771A4			
 00277060	324	24		863	engine	high	file 863: between 002767BC and 002771A4			
 002771A4	88	4		863	engine	high	class 007994B0: vtable			
-002771FC	192	36	create	703	samus	high	class 0079064C: create			
+002771FC	192	36	create	703	samus	high	class 0079064C: create	src/game/combat/guns.h CWaveBeamGun	beam_guns	
 002772BC	192	64		703	samus	high	class 0079064C: vtable			
 0027737C	688	188		703	samus	high	class 0079064C: vtable			
 0027762C	76	12		703	samus	high	class 0079064C: vtable			
@@ -6633,10 +6633,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00278564	44	4		703	samus	high	class 007906EC: vtable			
 00278590	40	4		703	samus	high	class 007906EC: vtable			
 002785B8	704	192		703	samus	high	class 0079064C: vtable			
-00278878	4		fields	703	samus	high	class 0079064C: fields			
+00278878	4		fields	703	samus	high	class 0079064C: fields	src/game/combat/guns.h CWaveBeamGun::declare	registrations	
 0027887C	80	16		703	samus	high	class 0079064C: vtable			
-002788CC	740	20		703	samus	high	class 0079064C: vtable			
-00278BB0	744	44		703	samus	high	file 703: reads its variable 0079066C			
+002788CC	740	20		703	samus	high	class 0079064C: vtable	src/game/combat/guns.cpp CWaveBeamGun::fire	beam_guns	
+00278BB0	744	44		703	samus	high	file 703: reads its variable 0079066C	src/game/combat/guns.cpp CBeamGun::fire_one	beam_guns	
 00278E98	16			703	samus	high	class 0079064C: vtable			
 00278EA8	88	4			samus	likely	related code 0.91, strength 2.5: callers, neighbors			
 00278F00	56				samus	likely	related code 0.86, strength 2.0: callers, neighbors			
@@ -7906,8 +7906,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002B0788	36	4		696	samus	high	class 00790084: vtable			
 002B07AC	32	4		696	samus	high	class 00790084: vtable			
 002B07CC	4		fields	696	samus	high	class 0078FFFC: fields	src/game/combat/guns.h	registrations	
-002B07D0	708	20		696	samus	high	class 0078FFFC: vtable	src/game/combat/guns.cpp CPowerBeamGun::fire	samus_shoots samus_shoots_in_first_level	
-002B0A94	660	32		696	samus	high	file 696: between 002B07D0 and 002B0D28	src/game/combat/guns.cpp CPowerBeamGun::fire_one	samus_shoots samus_shoots_in_first_level	
+002B07D0	708	20		696	samus	high	class 0078FFFC: vtable	src/game/combat/guns.cpp CPowerBeamGun::fire	samus_shoots samus_shoots_in_first_level beam_guns	
+002B0A94	660	32		696	samus	high	file 696: between 002B07D0 and 002B0D28	src/game/combat/guns.cpp CBeamGun::fire_one	samus_shoots samus_shoots_in_first_level beam_guns	
 002B0D28	16			696	samus	high	class 0078FFFC: vtable			
 002B0D38	68	8	create	697	samus	high	class 00790110: create	src/game/combat/guns.h	registrations	
 002B0D7C	40	4		697	samus	high	class 00790110: vtable	src/game/combat/guns.cpp CPowerBombGun::left	ball_in_play	
@@ -8167,7 +8167,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002C2418	188	20		916	enemies	high	class 0079B0C8: constructor	src/game/world/life_component.h CLifeComponent	life registrations	
 002C24D4	92	4		916	enemies	high	class 0079B0C8: vtable			
 002C2530	84	4		916	enemies	high	class 0079B0C8: vtable			
-002C2584	68	4	create	695	samus	high	class 0078FEC8: create			
+002C2584	68	4	create	695	samus	high	class 0078FEC8: create	src/game/combat/guns.h CPlasmaBeamGun	beam_guns	
 002C25C8	192	64		695	samus	high	class 0078FEC8: vtable			
 002C2688	188	28		695	samus	high	class 0078FEC8: vtable			
 002C2744	72	8		695	samus	high	class 0078FEC8: vtable			
@@ -8175,16 +8175,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002C279C	28			695	samus	high	class 0078FEC8: vtable			
 002C27B8	192	64		695	samus	high	class 0078FEC8: vtable			
 002C2878	704	192		695	samus	high	class 0078FEC8: vtable			
-002C2B38	4		fields	695	samus	high	class 0078FEC8: fields			
+002C2B38	4		fields	695	samus	high	class 0078FEC8: fields	src/game/combat/guns.h CPlasmaBeamGun::declare	registrations	
 002C2B3C	8		create	695	samus	high	class 0078FF70: create			
 002C2B44	2036	1052	fields	695	samus	high	class 0078FF70: fields	src/game/tunables/weapon_tunables.cpp CTunablePlasmaBeam::declare	registrations	
 002C3338	1704	156		695	samus	high	file 695: between 002C2B44 and 002C39E0	src/game/combat/damage_source.cpp DamageSources::add	add_source_PlasmaBeam_005E5664	
 002C39E0	44	4		695	samus	high	class 0078FF70: vtable			
 002C3A0C	40	4		695	samus	high	class 0078FF70: vtable			
 002C3A34	76	12		695	samus	high	class 0078FEC8: vtable			
-002C3A80	916	48		695	samus	high	class 0078FEC8: vtable			
-002C3E14	688	20		695	samus	high	file 695: reads its variable 0078FEE8			
-002C40C4	448	60		695	samus	high	class 0078FEC8: constructor			
+002C3A80	916	48		695	samus	high	class 0078FEC8: vtable	src/game/combat/guns.cpp CPlasmaBeamGun::fire	beam_guns	
+002C3E14	688	20		695	samus	high	file 695: reads its variable 0078FEE8	src/game/combat/guns.cpp CBeamGun::fire_three	beam_guns	
+002C40C4	448	60		695	samus	high	class 0078FEC8: constructor	src/game/combat/guns.h CPlasmaBeamGun	beam_guns	
 002C4284	16			695	samus	high	class 0078FEC8: vtable			
 002C4294	44	4		739	samus	high	class 00791CE4: vtable	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002C42C0	4			739	samus	high	class 00791CE4: vtable			
@@ -8255,7 +8255,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002CCC88	1216	120		739	samus	high	class 00791CE4: constructor	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002CD148	16			739	samus	high	class 00791CE4: vtable	src/game/world/samus_movement.h		
 002CD158	1252	76		739	samus	high	class 00791CE4: vtable	src/game/world/samus_movement.h		
-002CD63C	68	4	create	701	samus	high	class 00790418: create			
+002CD63C	68	4	create	701	samus	high	class 00790418: create	src/game/combat/guns.h CSpazerBeamGun	beam_guns door_shields_in_play	
 002CD680	192	64		701	samus	high	class 00790418: vtable			
 002CD740	188	28		701	samus	high	class 00790418: vtable			
 002CD7FC	76	12		701	samus	high	class 00790418: vtable			
@@ -8263,16 +8263,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002CD864	28			701	samus	high	class 00790418: vtable			
 002CD880	192	64		701	samus	high	class 00790418: vtable			
 002CD940	704	192		701	samus	high	class 00790418: vtable			
-002CDC00	4		fields	701	samus	high	class 00790418: fields			
+002CDC00	4		fields	701	samus	high	class 00790418: fields	src/game/combat/guns.h CSpazerBeamGun::declare	registrations	
 002CDC04	8		create	701	samus	high	class 007904BC: create			
 002CDC0C	1976	1016	fields	701	samus	high	class 007904BC: fields	src/game/tunables/weapon_tunables.cpp CTunableSpazerBeam::declare	registrations	
 002CE3C4	1704	156		701	samus	high	file 701: between 002CDC0C and 002CEA6C	src/game/combat/damage_source.cpp DamageSources::add	add_source_SpazerBeam_005E56B8	
 002CEA6C	44	4		701	samus	high	class 007904BC: vtable			
 002CEA98	40	4		701	samus	high	class 007904BC: vtable			
 002CEAC0	80	16		701	samus	high	class 00790418: vtable			
-002CEB10	912	48		701	samus	high	class 00790418: vtable			
-002CEEA0	696	20		701	samus	high	file 701: reads its variable 00790438			
-002CF158	392	60		701	samus	high	class 00790418: constructor			
+002CEB10	912	48		701	samus	high	class 00790418: vtable	src/game/combat/guns.cpp CSpazerBeamGun::fire	beam_guns door_shields_in_play	
+002CEEA0	696	20		701	samus	high	file 701: reads its variable 00790438	src/game/combat/guns.cpp CBeamGun::fire_three	beam_guns door_shields_in_play	
+002CF158	392	60		701	samus	high	class 00790418: constructor	src/game/combat/guns.h CSpazerBeamGun	beam_guns door_shields_in_play	
 002CF2E0	16			701	samus	high	class 00790418: vtable			
 002CF2F0	4				unknown	none	no evidence			
 002CF2F4	228	36			unknown	none	no evidence			
@@ -18244,12 +18244,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0059FE44	8			890	graphics-engine	high	class 0079A088: vtable			
 0059FE4C	12	4	returns constant	890	graphics-engine	high	class 0079A088: vtable			
 0059FE58	24				unknown	none	no evidence			
-0059FE70	16	4		692	samus	high	class 0078FC2C: vtable			
+0059FE70	16	4		692	samus	high	class 0078FC2C: vtable	src/game/combat/guns.cpp CIceBeamGun::fire	beam_guns	
 0059FE80	12	4	returns constant	692	samus	high	class 0078FCAC: vtable			
-0059FE8C	16	4		692	samus	high	class 0078FC2C: vtable			
-0059FE9C	16	4		692	samus	high	class 0078FC2C: vtable			
-0059FEAC	16	4		692	samus	high	class 0078FC2C: vtable			
-0059FEBC	16	4		692	samus	high	class 0078FC2C: vtable			
+0059FE8C	16	4		692	samus	high	class 0078FC2C: vtable	src/game/combat/guns.cpp CIceBeamGun::fire	beam_guns	
+0059FE9C	16	4		692	samus	high	class 0078FC2C: vtable	src/game/combat/guns.cpp CIceBeamGun::fire	beam_guns	
+0059FEAC	16	4		692	samus	high	class 0078FC2C: vtable	src/game/combat/guns.cpp CIceBeamGun::fire	beam_guns	
+0059FEBC	16	4		692	samus	high	class 0078FC2C: vtable	src/game/combat/guns.cpp CIceBeamGun::fire	beam_guns	
 0059FECC	12	4	returns constant	692	samus	high	class 0078FC2C: vtable			
 0059FED8	32	24			samus	likely	related code 1.00, strength 2.0: neighbors	src/game/script/delayed_calls.cpp	script_calls	
 0059FEF8	16	4		694	samus	high	class 0078FDC4: vtable	src/game/combat/guns.cpp CMissileGun	guns	
@@ -18352,13 +18352,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A4D64	136				unknown	none	no evidence			
 005A4DEC	108				enemies	weak	related code 0.67, strength 2.0: callers, neighbors	src/game/world/enemy_life.cpp CEnemyLifeComponent::take_from_ai	samus_in_play	
 005A4E58	12	4	returns constant	863	engine	high	class 007994B0: vtable	src/game/reflection/class.cpp CTypedObject::get_class	get_class_005A4E58	
-005A4E64	44	4		703	samus	high	class 0079064C: vtable			
-005A4E90	16	4		703	samus	high	class 0079064C: vtable			
-005A4EA0	16	4		703	samus	high	class 0079064C: vtable			
+005A4E64	44	4		703	samus	high	class 0079064C: vtable	src/game/combat/guns.cpp numbers_of	beam_guns	
+005A4E90	16	4		703	samus	high	class 0079064C: vtable	src/game/combat/guns.cpp numbers_of	beam_guns	
+005A4EA0	16	4		703	samus	high	class 0079064C: vtable	src/game/combat/guns.cpp numbers_of	beam_guns	
 005A4EB0	12	4	returns constant	703	samus	high	class 007906EC: vtable			
-005A4EBC	16	4		703	samus	high	class 0079064C: vtable			
-005A4ECC	32	8		703	samus	high	class 0079064C: vtable			
-005A4EEC	44	4		703	samus	high	class 0079064C: vtable			
+005A4EBC	16	4		703	samus	high	class 0079064C: vtable	src/game/combat/guns.cpp numbers_of	beam_guns	
+005A4ECC	32	8		703	samus	high	class 0079064C: vtable	src/game/combat/guns.cpp numbers_of	beam_guns	
+005A4EEC	44	4		703	samus	high	class 0079064C: vtable	src/game/combat/guns.cpp numbers_of	beam_guns	
 005A4F18	36	8		703	samus	high	class 0079064C: vtable			
 005A4F3C	4			703	samus	high	class 0079064C: vtable			
 005A4F40	12	4	returns constant	703	samus	high	class 0079064C: vtable			
@@ -18562,12 +18562,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A8698	20				unknown	none	no evidence			
 005A86AC	36	4			samus	likely	related code 0.90, strength 3.1: callers, neighbors			
 005A86D0	12	4	returns constant	691	samus	high	class 0078FBA0: vtable			
-005A86DC	16	4		696	samus	high	class 0078FFFC: vtable			
-005A86EC	16	4		696	samus	high	class 0078FFFC: vtable			
-005A86FC	16	4		696	samus	high	class 0078FFFC: vtable			
+005A86DC	16	4		696	samus	high	class 0078FFFC: vtable	src/game/combat/guns.cpp CPowerBeamGun::fire	beam_guns	
+005A86EC	16	4		696	samus	high	class 0078FFFC: vtable	src/game/combat/guns.cpp CPowerBeamGun::fire	beam_guns	
+005A86FC	16	4		696	samus	high	class 0078FFFC: vtable	src/game/combat/guns.cpp CPowerBeamGun::fire	beam_guns	
 005A870C	12	4	returns constant	696	samus	high	class 00790084: vtable			
-005A8718	16	4		696	samus	high	class 0078FFFC: vtable			
-005A8728	32	8		696	samus	high	class 0078FFFC: vtable			
+005A8718	16	4		696	samus	high	class 0078FFFC: vtable	src/game/combat/guns.cpp CPowerBeamGun::fire	beam_guns	
+005A8728	32	8		696	samus	high	class 0078FFFC: vtable	src/game/combat/guns.cpp CPowerBeamGun::fire	beam_guns	
 005A8748	36	8		696	samus	high	class 0078FFFC: vtable			
 005A876C	4			696	samus	high	class 0078FFFC: vtable			
 005A8770	12	4	returns constant	696	samus	high	class 0078FFFC: vtable			
@@ -18617,13 +18617,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A9960	68	8			unknown	none	no evidence	src/game/world/life_component.h CLifeComponent::cannot_be_hurt	player_life, doors, enemy_contacts, samus_in_play	
 005A99A4	60	4			unknown	none	no evidence			
 005A99E0	12	4	returns constant	916	enemies	high	class 0079B0C8: vtable			
-005A99EC	44	4		695	samus	high	class 0078FEC8: vtable			
-005A9A18	16	4		695	samus	high	class 0078FEC8: vtable			
-005A9A28	16	4		695	samus	high	class 0078FEC8: vtable			
+005A99EC	44	4		695	samus	high	class 0078FEC8: vtable	src/game/combat/guns.cpp numbers_of	beam_guns	
+005A9A18	16	4		695	samus	high	class 0078FEC8: vtable	src/game/combat/guns.cpp numbers_of	beam_guns	
+005A9A28	16	4		695	samus	high	class 0078FEC8: vtable	src/game/combat/guns.cpp numbers_of	beam_guns	
 005A9A38	12	4	returns constant	695	samus	high	class 0078FF70: vtable			
-005A9A44	16	4		695	samus	high	class 0078FEC8: vtable			
-005A9A54	32	8		695	samus	high	class 0078FEC8: vtable			
-005A9A74	44	4		695	samus	high	class 0078FEC8: vtable			
+005A9A44	16	4		695	samus	high	class 0078FEC8: vtable	src/game/combat/guns.cpp numbers_of	beam_guns	
+005A9A54	32	8		695	samus	high	class 0078FEC8: vtable	src/game/combat/guns.cpp numbers_of	beam_guns	
+005A9A74	44	4		695	samus	high	class 0078FEC8: vtable	src/game/combat/guns.cpp numbers_of	beam_guns	
 005A9AA0	36	8		695	samus	high	class 0078FEC8: vtable			
 005A9AC4	4			695	samus	high	class 0078FEC8: vtable			
 005A9AC8	12	4	returns constant	695	samus	high	class 0078FEC8: vtable			
@@ -18645,13 +18645,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AA4B8	32				samus	weak	related code 0.69, strength 2.1: neighbors, callers			
 005AA4D8	32				samus	likely	related code 1.00, strength 2.5: callers, neighbors			
 005AA4F8	12	4	returns constant	739	samus	high	class 00791CE4: vtable			
-005AA504	44	4		701	samus	high	class 00790418: vtable			
-005AA530	16	4		701	samus	high	class 00790418: vtable			
-005AA540	16	4		701	samus	high	class 00790418: vtable			
+005AA504	44	4		701	samus	high	class 00790418: vtable	src/game/combat/guns.cpp numbers_of	beam_guns	
+005AA530	16	4		701	samus	high	class 00790418: vtable	src/game/combat/guns.cpp numbers_of	beam_guns	
+005AA540	16	4		701	samus	high	class 00790418: vtable	src/game/combat/guns.cpp numbers_of	beam_guns	
 005AA550	12	4	returns constant	701	samus	high	class 007904BC: vtable			
-005AA55C	16	4		701	samus	high	class 00790418: vtable			
-005AA56C	32	8		701	samus	high	class 00790418: vtable			
-005AA58C	44	4		701	samus	high	class 00790418: vtable			
+005AA55C	16	4		701	samus	high	class 00790418: vtable	src/game/combat/guns.cpp numbers_of	beam_guns	
+005AA56C	32	8		701	samus	high	class 00790418: vtable	src/game/combat/guns.cpp numbers_of	beam_guns	
+005AA58C	44	4		701	samus	high	class 00790418: vtable	src/game/combat/guns.cpp numbers_of	beam_guns	
 005AA5B8	36	8		701	samus	high	class 00790418: vtable			
 005AA5DC	4			701	samus	high	class 00790418: vtable			
 005AA5E0	12	4	returns constant	701	samus	high	class 00790418: vtable			

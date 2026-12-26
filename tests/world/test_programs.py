@@ -129,6 +129,7 @@ SHOT_FILES = ["tests/harness/original.py", "tests/world/sub_areas.py", *(f"tests
 program("shots", **SHOTS, arguments=["drawn"], needs=["MSR_CODE_BIN"], files=SHOT_FILES)
 program("shots_in_levels", **SHOTS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*SHOT_FILES, "tools/packs.py"])
 program("shots_into_blocks", **SHOTS, arguments=["blocks"], needs=["MSR_CODE_BIN"], files=[*SHOT_FILES, "tests/world/blocks.py"])
+program("beam_guns", target="shots_probe", script="tests/world/beam_guns.py", needs=["MSR_CODE_BIN"], files=[*SHOT_FILES, "tests/world/shots.py"])
 program("missiles_among_shapes", **SHOTS, arguments=["missiles"], needs=["MSR_CODE_BIN"], files=SHOT_FILES)
 program("missiles_hurt", **SHOTS, arguments=["missiles_hurt"], needs=["MSR_CODE_BIN"], files=SHOT_FILES)
 program("missiles_into_blocks", **SHOTS, arguments=["missiles_into_blocks"], needs=["MSR_CODE_BIN"], files=[*SHOT_FILES, "tests/world/blocks.py"])

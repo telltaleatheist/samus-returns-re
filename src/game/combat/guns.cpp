@@ -30,10 +30,16 @@
 
 namespace msr::game {
 
+using crt::canonical;
+
 constinit CClass CGun::s_class = an_abstract_class<CGun, CTypedObject>("CGun");
 constinit CClass CPrimaryGun::s_class = an_abstract_class<CPrimaryGun, CGun>("CPrimaryGun");
 constinit CClass CBeamGun::s_class = an_abstract_class<CBeamGun, CPrimaryGun>("CBeamGun");
 constinit CClass CPowerBeamGun::s_class = a_class<CPowerBeamGun, CBeamGun>("CPowerBeamGun");
+constinit CClass CIceBeamGun::s_class = a_class<CIceBeamGun, CBeamGun>("CIceBeamGun");
+constinit CClass CWaveBeamGun::s_class = a_class<CWaveBeamGun, CBeamGun>("CWaveBeamGun");
+constinit CClass CPlasmaBeamGun::s_class = a_class<CPlasmaBeamGun, CBeamGun>("CPlasmaBeamGun");
+constinit CClass CSpazerBeamGun::s_class = a_class<CSpazerBeamGun, CBeamGun>("CSpazerBeamGun");
 constinit CClass CBombGun::s_class = a_class<CBombGun, CPrimaryGun>("CBombGun");
 constinit CClass CSecondaryGun::s_class = an_abstract_class<CSecondaryGun, CGun>("CSecondaryGun");
 constinit CClass CPowerBombGun::s_class = a_class<CPowerBombGun, CSecondaryGun>("CPowerBombGun");
@@ -109,30 +115,72 @@ CGun::Aimed CGun::aimed() const {
     return out;
 }
 
-// Left out: a charged shot of the kind that is three at once (0x0041BDC0), and that her scripts, sounds and displays hear of it (0x0020F0F0).
-bool CPowerBeamGun::fire(const FireKind& how) {
-    if (!can_fire()) return false;
-    const Aimed its = aimed();
-    return fire_one(how, its.muzzle, its.direction, its.aims);
+// Left out: with a charge of the first kind the boost's factor counts (vtable +0x8C).
+bool CBeamGun::fire_one(Beam beam, const FireKind& how, const BeamNumbers& numbers, const Aimed& its) const {
+    const bool through = beam != Beam::kPower && beam != Beam::kIce;
+    Shot* const shot = g_shots.take(beam);
+    if (!shot) return false;
+    shot->m_at = its.muzzle, shot->m_direction = its.direction;
+    shot->m_goes_through_blocks = through;
+    shot->m_bits = numbers.kinds;
+    shot->m_damage = numbers.damage;
+    shot->m_charged_factor = numbers.charged_factor;
+    shot->m_metroid_factor = numbers.metroid_factor;
+    shot->m14 = numbers.heat;
+    shot->m18 = numbers.heat_of_shot;
+    shot->m_added_speed = added_speed(*m_entity, its.direction, its.aims);
+    shot->begin(how, m_entity, false);
+    if (leave_gun(*shot, m_entity, its.muzzle, its.direction, !through)) shot->m_flies = false;
+    return true;
 }
 
-// Left out: with a charge of the first kind the boost's factor counts.
-bool CPowerBeamGun::fire_one(const FireKind& how, const Vector3& muzzle, const Vector3& direction, uint8_t aims) {
-    Shot* const shot = g_shots.take(Beam::kPower);
-    if (!shot) return false;
-    const CTunablePowerBeam& numbers = CTunablePowerBeam::s_tunable;
-    shot->m_at = muzzle, shot->m_direction = direction;
-    shot->m_goes_through_blocks = false;
-    shot->m_bits = numbers.source.kinds;
-    shot->m_damage = numbers.damage;
-    shot->m_charged_factor = numbers.charge_damage_factor;
-    shot->m_metroid_factor = how.m_kind == FireKind::kThree ? numbers.boost_metroid_damage_factor : 1.0f;
-    shot->m14 = numbers.heat;
-    shot->m18 = 0;
-    shot->m_added_speed = added_speed(*m_entity, direction, aims);
-    shot->begin(how, m_entity, false);
-    if (leave_gun(*shot, m_entity, muzzle, direction, true)) shot->m_flies = false;
+bool CBeamGun::fire_three(Beam beam, const FireKind& how, const BeamNumbers& numbers, float to_the_side) const {
+    const Aimed its = aimed();
+    const Vector3 side{-its.direction.y, its.direction.x, its.direction.z};   // as the original has it
+    for (const float by : {-to_the_side, to_the_side, 0.0f}) {
+        Aimed one = its;
+        one.muzzle = {canonical(its.muzzle.x + canonical(side.x * by)), canonical(its.muzzle.y + canonical(side.y * by)), canonical(its.muzzle.z + canonical(side.z * by))};
+        fire_one(beam, how, numbers, one);
+    }
     return true;
+}
+
+// Left out, of all beams: a charged shot of the kind that is three at once, whose shots are strewn and shake the camera (0x0041BDC0, 0x0041BF90, 0x0026EFC0),
+// and that her scripts, sounds and displays hear of it (0x0020F0F0).
+bool CPowerBeamGun::fire(const FireKind& how) {
+    if (!can_fire()) return false;
+    const CTunablePowerBeam& its = CTunablePowerBeam::s_tunable;
+    return fire_one(Beam::kPower, how, {its.source.kinds, its.damage, its.charge_damage_factor, how.m_kind == FireKind::kThree ? its.boost_metroid_damage_factor : 1.0f, its.heat, 0}, aimed());
+}
+
+bool CIceBeamGun::fire(const FireKind& how) {
+    if (!can_fire()) return false;
+    const CTunableIceBeam& its = CTunableIceBeam::s_tunable;
+    return fire_one(Beam::kIce, how, {its.source.kinds, its.damage, its.charge_damage_factor, its.metroid_damage_factor, its.heat, 0}, aimed());
+}
+
+namespace {
+
+// Of the three beams that have numbers of their own for three shots at once.
+BeamNumbers numbers_of(const auto& its, const FireKind& how) {
+    const bool three = how.m_kind == FireKind::kThree;
+    const float heat = !three ? its.max_heat : how.m_charged ? its.boost_burst_max_heat : its.boost_max_heat;
+    const float heat_of_shot = !three ? its.heat_per_shot : how.m_charged ? its.heat_per_boost_burst_shot : its.heat_per_boost_shot;
+    return {its.source.kinds, its.damage, its.charge_damage_factor, three ? its.boost_metroid_damage_factor : 1.0f, heat, heat_of_shot};
+}
+
+}  // namespace
+
+bool CWaveBeamGun::fire(const FireKind& how) { return can_fire() && fire_one(Beam::kWave, how, numbers_of(CTunableWaveBeam::s_tunable, how), aimed()); }
+
+bool CPlasmaBeamGun::fire(const FireKind& how) {
+    const CTunablePlasmaBeam& its = CTunablePlasmaBeam::s_tunable;
+    return can_fire() && fire_three(Beam::kPlasma, how, numbers_of(its, how), its.perpendicular_offset);
+}
+
+bool CSpazerBeamGun::fire(const FireKind& how) {
+    const CTunableSpazerBeam& its = CTunableSpazerBeam::s_tunable;
+    return can_fire() && fire_three(Beam::kSpazer, how, numbers_of(its, how), its.perpendicular_offset);
 }
 
 // Left out, here and in fire(): that the ball's action names another actor than "bomb" ("CharClass"), as inside the queen.
@@ -226,7 +274,6 @@ bool CMissileBaseGun::fire(const FireKind&) {
 
 bool CMissileBaseGun::ends_in_gun(const CEntity& shot, CProjectileMovement& flies, const Vector3& muzzle, const Vector3& direction) const {
     static constexpr char kBounces[] = "bounce";      // it does in what is no wall: then it goes by itself
-    using crt::canonical;
     bool looks = false;
     const float room = canonical(room_behind(m_entity, looks) + 15.0f);
     Vector3 from{canonical(muzzle.x - canonical(direction.x * room)), canonical(muzzle.y - canonical(direction.y * room)), canonical(muzzle.z - canonical(direction.z * room))};

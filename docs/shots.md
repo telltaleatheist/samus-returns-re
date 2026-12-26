@@ -1,6 +1,6 @@
 # Shots
 
-What Samus's beams fire, and the guns that do. `src/game/combat/shots.h`, `guns.h`, `src/game/world/gun_component.h`. The power beam only so far; the other beams use the same records.
+What Samus's beams fire, and the guns that do. `src/game/combat/shots.h`, `guns.h`, `src/game/world/gun_component.h`. All five beams fire; only the power beam's shots are seen in flight.
 
 ## A shot is no entity
 
@@ -67,7 +67,6 @@ of the power beam or the ice beam, has an effect file instead ([effects.md](effe
 - **In front of what was hit** by 50, or by 15 while an animation moves the camera (0x2EA4DC).
 - **After each step** of all shots (0x273E94) the pictures go into the list for their look, and an empty list's thing isn't in the pass.
 
-A gun with a beam other than the power beam isn't ported, but how their hits look is.
 
 ## From the button to the shot
 
@@ -92,7 +91,7 @@ follows once all entities have had theirs. So the button is heard, she aims and 
 
 ## What isn't ported
 
-**Of firing:** the charge's effects, sound and script (0x51AF3C, 0x51B018, 0x51AEBC, 0x2A94F0), the charged spin (in 0x34BD28), the three shots at once (`CPowerBeamGun::fire`), the Super Missile and the Power Bomb, the attacks in a spin (0x34D41C), the effects at the muzzle and the sounds (0x51B698), the laser (0x29EB80), the
+**Of firing:** the charge's effects, sound and script (0x51AF3C, 0x51B018, 0x51AEBC, 0x2A94F0), the charged spin (in 0x34BD28), the burst of an ability, a charged shot of the kind that is three at once: all beams but the ice beam strew those (0x41BDC0, 0x41BF90) and shake the camera with them (0x26EFC0), the Super Missile and the Power Bomb, the attacks in a spin (0x34D41C), the effects at the muzzle and the sounds (0x51B698), the laser (0x29EB80), the
 speed she doesn't have while the Grapple Beam holds her (0x5A991C), and what scripts are told.
 
 **Of a shot,** each of these is one function of `Shot` that does nothing yet:
@@ -118,6 +117,22 @@ Her part "GUN" (`CSamusGunComponent`, entity +0x1A4) has the guns, each an objec
   other one shoots. When she is deaf the primary one comes back, but not while the way to another room is black. The ball's part tells Samus's, and as she comes out of the ball what was asked for last counts (0x2A9E9C).
 - **The next one** (0x2AABEC): the action "SwitchGun" goes to the next group of beams whose first gun she has, or, while the secondary ones are ready, to the next of those. That also comes by itself when a gun other than the first is readied and has none left.
 - **How it fires** (+0xB0): 1, or 2 while the ability is on that fires in bursts (0x2A8E1C).
+
+### The five beams
+
+Each has a class of its own, and their fire functions are nearly one and the same, so ours has them once (`CBeamGun::fire_one`, `fire_three`). What is different:
+
+| beam | how it fires | its shot |
+|---|---|---|
+| Power (0x2B07D0, 0x2B0A94) | one shot | stopped by walls and blocks. As it leaves, a wall that she hangs at is looked for behind the muzzle |
+| Ice (0x24EBB0) | one shot | the same. Its factor for metroids always counts, for the others only for three shots at once |
+| Wave (0x2788CC, 0x278BB0) | one shot | flies through walls and blocks; no wall is looked for behind the muzzle |
+| Plasma (0x2C3A80, 0x2C3E14) | three side by side | as the Wave Beam's, and goes on through creatures ([life.md](life.md)) |
+| Spazer (0x2CEB10, 0x2CEEA0) | three side by side | as the Wave Beam's |
+
+- **Three side by side:** first one to the right of her aim, seen the way it flies, then one to the left, then the middle one, by the tunable `perpendicular_offset`. Each takes a place among the fifty; with too few left the last ones aren't fired, and the gun has fired all the same.
+- **What they do** comes from the beam's tunable numbers. Two of them say how hot a shot is (the hit's +0x6C and +0x70); those of the Wave, Plasma and Spazer Beams have others for three at once. The power beam and the ice beam have 0 for the second.
+- **Freezing** isn't the gun's: the Ice Beam's shot has "ICE_BEAM" among its kinds, and who is hit makes of that what it will. The gun's own calls about a hit (+0x74 to +0x80) are sounds.
 
 ### The missiles
 
@@ -222,6 +237,9 @@ her buttons' messages, aim, movement, gun, animation, model, "FIRE" and the shot
 too, among the walls of the first level. Stood in for in both: the charge's effects and sound, and all that "What isn't ported" names. Not in them: her input ignored or missing, and creatures near her aim, which `near_aims` has ([movement.md](movement.md)).
 
 `samus_in_play` fires in the real first level, by the buttons alone: standing, running, aiming up, in a jump, down in a jump, freely at 60 degrees, crouching, and at a wall. Each shot goes the way she aims, straight, and ends at a wall or breaks a block.
+
+`beam_guns`: 960 times one of the five beams' guns fires, made by the original's own functions, with drawn numbers, from before, at and in a wall, with her aim, speed and action drawn; each shot it makes is compared, and what it is told to do. In some there is place for two
+shots, one or none. The burst isn't compared, as ours leaves it out.
 
 `shots`: ours and the original's functions over shots among drawn shapes, in every direction, of all five beams, with a shooter that walks, falls, or is no one; and by themselves: from inside a wall and through its corner, the fifty all in use, Samus running
 with the shot and away from it, the distance's border to the last bit, the tail at the screen's edges, a level that ends while shots fly. All that a record keeps is compared after each step. `shots_in_levels`: through the walls of five of the cartridge's levels. `shots_into_blocks`: into blocks ([blocks.md](blocks.md)).

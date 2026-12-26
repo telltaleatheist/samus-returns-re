@@ -1,4 +1,4 @@
-// Our shots, told what to do by tests/world/shots.py, shot_pictures.py and shot_hits.py: a letter and four numbers for each step, then what the step needs. A step that asks gets a length
+// Our shots, told what to do by tests/world/shots.py, beam_guns.py, shot_pictures.py and shot_hits.py: a letter and four numbers for each step, then what the step needs. A step that asks gets a length
 // and a text back, numbers as their bits.
 #include <cstdio>
 #include <algorithm>
@@ -21,12 +21,17 @@
 #include "game/graphics/frame_drawing.h"
 #include "game/graphics/held_billboards.h"
 #include "game/graphics/screen_point.h"
+#include "game/graphics/animation_nodes.h"
+#include "game/graphics/animation_tree.h"
+#include "game/graphics/animation_tree_file.h"
 #include "game/lua/script_garbage.h"
 #include "game/tunables/ability_tunables.h"
 #include "game/tunables/weapon_tunables.h"
 #include "effects_noted.h"
 #include "no_actions.h"
 #include "game/world/actor_class_parts.h"
+#include "game/world/aim_component.h"
+#include "game/world/animation_component.h"
 #include "game/world/blocks.h"
 #include "game/world/ball_movement.h"
 #include "game/world/bomb_movement.h"
@@ -198,6 +203,23 @@ struct Shooter {
 };
 
 std::unique_ptr<Shooter> shooter;
+
+// How she aims, for the guns: her upper half in the animation tree says it. These stay to the end.
+struct Aiming {
+    AnimationTreeFile no_file{StringId("made up")};
+    AnimationTree tree{no_file};
+    CSamusBaseAnimationNode top;
+    CAnimationComponent plays;
+    CAimComponent aim;
+    Aiming() { tree.m_by_name.add(StringId("Top"), &top), plays.m_tree = &tree; }
+};
+
+template <class T> void read_numbers(T& its) {           // as beam_guns.py sends them
+    its.source.kinds = read_one<uint32_t>();
+    for (float* const each : {&its.damage, &its.charge_damage_factor, &its.boost_metroid_damage_factor, &its.max_heat, &its.boost_max_heat, &its.boost_burst_max_heat, &its.heat_per_shot,
+                              &its.heat_per_boost_shot, &its.heat_per_boost_burst_shot})
+        *each = read_one<float>();
+}
 
 // A missile, or the plain one that it derives from, with a collider of its own that is in no space.
 struct Flying {
@@ -371,6 +393,39 @@ int main() {
                 shot->begin({step.b & 1 ? 2 : 0, (step.b & 2) != 0, (step.b & 4) != 0}, shooter ? &shooter->entity : nullptr, step.b & 8);
                 if (leave_gun(*shot, shooter ? &shooter->entity : nullptr, muzzle, direction, step.b & 16)) shot->m_flies = false;
                 say_shot(uint32_t(shot - g_shots.m_shots.data()), *shot);
+                break;
+            }
+            case 'z': {                                           // a gun fires; which: the beam's; a: where she aims; b, bits: three, charged. Then its numbers
+                static Aiming& aiming = *new Aiming;
+                CEntity& her = shooter->entity;
+                aiming.top.m_aims = uint8_t(step.a), aiming.aim.entity = &her;
+                her.ways[size_t(Way::kAnimation)] = &aiming.plays, her.ways[size_t(Way::kAim)] = &aiming.aim;
+                her.place.take_angles({0, read_one<float>(), 0});
+                CTunablePowerBeam& power = CTunablePowerBeam::s_tunable;
+                CTunableIceBeam& ice = CTunableIceBeam::s_tunable;
+                std::unique_ptr<CBeamGun> gun;
+                switch (Beam(step.which)) {
+                    case Beam::kPower:
+                        gun = std::make_unique<CPowerBeamGun>(), power.source.kinds = read_one<uint32_t>();
+                        for (float* const each : {&power.damage, &power.charge_damage_factor, &power.boost_metroid_damage_factor, &power.heat}) *each = read_one<float>();
+                        break;
+                    case Beam::kIce:
+                        gun = std::make_unique<CIceBeamGun>(), ice.source.kinds = read_one<uint32_t>();
+                        for (float* const each : {&ice.damage, &ice.charge_damage_factor, &ice.metroid_damage_factor, &ice.heat}) *each = read_one<float>();
+                        break;
+                    case Beam::kWave: gun = std::make_unique<CWaveBeamGun>(), read_numbers(CTunableWaveBeam::s_tunable); break;
+                    case Beam::kPlasma: gun = std::make_unique<CPlasmaBeamGun>(), read_numbers(CTunablePlasmaBeam::s_tunable), CTunablePlasmaBeam::s_tunable.perpendicular_offset = read_one<float>(); break;
+                    case Beam::kSpazer: gun = std::make_unique<CSpazerBeamGun>(), read_numbers(CTunableSpazerBeam::s_tunable), CTunableSpazerBeam::s_tunable.perpendicular_offset = read_one<float>(); break;
+                }
+                gun->m_entity = &her;
+                for (Shot& shot : g_shots.m_shots) shot.m_seconds = -1;   // which are new
+                said += "fires", say(uint32_t(gun->fire({step.b & 1 ? 2 : 0, (step.b & 2) != 0}))), said += "\n";
+                her.ways[size_t(Way::kAnimation)] = her.ways[size_t(Way::kAim)] = nullptr;
+                for (uint32_t i = 0; i < Shots::kMost; ++i) {
+                    const Shot& shot = g_shots.m_shots[i];
+                    if (shot.m_seconds == -1) continue;
+                    say_shot(i, shot), said += "told", say(shot.m_charged_factor, shot.m_metroid_factor, shot.m_damage, shot.m14, shot.m18), said += "\n";
+                }
                 break;
             }
             case 'T': {                                           // a step of all

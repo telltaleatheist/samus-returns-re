@@ -1,7 +1,8 @@
 // The game itself, without a window, in the first level: before a door with a missile's shield Samus fires a plain shot, which does nothing, a missile, which breaks the
-// shield, and a plain shot again, which opens the door. The eyes of the Spazer Beam's door shut and open, and it breaks: its gun isn't ported, so these hits are given by
-// hand. Both are gone as the level is entered again. With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card. The dump is MSR_DUMP's; saves
+// shield, and a plain shot again, which opens the door. Before the door with three eyes she fires a plain shot, which shuts one of them, and with the Spazer Beam given to her three
+// of its, which break the door. Both are gone as the level is entered again. With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card. The dump is MSR_DUMP's; saves
 // go into a folder made for this.
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -11,6 +12,7 @@
 
 #include "app/run_game.h"
 #include "check.h"
+#include "game/engine/blackboard.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/collision/collider.h"
@@ -27,7 +29,6 @@
 #include "game/reflection/class.h"
 #include "game/script/script_host.h"
 #include "game/tunables/balance_file.h"
-#include "game/tunables/weapon_tunables.h"
 #include "game/world/actor_class.h"
 #include "game/world/animation_component.h"
 #include "game/world/collision_component.h"
@@ -35,7 +36,9 @@
 #include "game/world/door_shield_life.h"
 #include "game/world/entity_lists.h"
 #include "game/world/fx_component.h"
+#include "game/world/gun_component.h"
 #include "game/world/input_component.h"
+#include "game/world/inventory_component.h"
 #include "game/world/life_component.h"
 #include "game/world/scenario.h"
 #include "game/world/start_point.h"
@@ -47,7 +50,7 @@ using namespace msr::game;
 
 namespace {
 
-constexpr uint32_t kAsk = 60, kPut = 200, kLooks = kPut + 320, kAgain = kLooks + 170, kThere = kAgain + 100, kSteps = kThere + 60;
+constexpr uint32_t kAsk = 60, kPut = 200, kLooks = kPut + 320, kAgain = kLooks + 240, kThere = kAgain + 100, kSteps = kThere + 60;
 constexpr int kAcross = gfx::SettingsRenderer::kAcross, kLength = gfx::SettingsRenderer::kTopLength;
 const char* const pictures = std::getenv("MSR_PICTURES");
 int right = 0, wrong = 0;
@@ -146,8 +149,18 @@ void shoots_shield(uint32_t step, CEntity& samus) {
     if (part == kOpens && since == kPart - 1) check(is_open(kDoor), "a plain shot opens the door then");
 }
 
-// The Spazer Beam's gun isn't hers in this game: the hits on the eyes are given by hand.
-void hits_eyes(uint32_t step, CEntity& samus) {
+// What she finds later in the game is given to her here: the best beam that she has is the one that fires.
+void gives_beam(CEntity& samus, const char* item) {
+    auto& guns = *static_cast<CGunComponent*>(samus.way(Way::kGun));
+    static_cast<CInventoryComponent*>(samus.way(Way::kInventory))->set(StringId(item), 1);
+    Blackboard none;
+    guns.player_is_reset(none);
+    std::printf("  she fires the %s\n", guns.in_use()->m_name.c_str());
+    check(guns.in_use()->m_item == StringId(item), "with the item its gun is the one that fires");
+}
+
+// Before the door with three eyes. The Spazer Beam's three shots leave her cannon one above the other, as far from one another as the eyes are.
+void shoots_eyes(uint32_t step, CEntity& samus) {
     if (step == 0) return samus.put_at(ground_under(samus, {-18950 - 350, 5400, 0})), samus.place.take_angles({0, 1.5707964f, 0});
     if (step < kSettles) return;
     const uint32_t since = step - kSettles;
@@ -158,34 +171,30 @@ void hits_eyes(uint32_t step, CEntity& samus) {
         for (const char* const lid : {"C01_EyeLid_Ch", "C02_EyeLid_Ch", "C03_EyeLid_Ch"}) shut += it->way(Way::kModelUpdater)->drawn_model()->model()->find_id(name_hash(lid))->m_shown;
         return shut;
     };
-    const auto hits = [&](const char* eye) {
-        for (const auto& row : dynamic_cast<CCollisionComponent*>(it->way(Way::kCollision))->m_rows)
-            if (row.m_kind == StringId(eye)) {
-                Hit hit;
-                hit.m_by = &samus, hit.m_touched = row.m_collider.get(), hit.m_kinds = CTunableSpazerBeam::s_tunable.source.kinds, hit.m_damage = 50;
-                return its->hit(hit);
-            }
-        return HitResult::kNothing;
-    };
     static float life = 0;
-    static HitResult answers[3];
+    static int most_shut = 0;
     if (since == 0) {
         check(its, "a door with three eyes is there");
-        if (its) life = its->m_life, std::printf("  %d of its eyes are shut, %.0f left; a shot of the Spazer Beam is of the kinds %x\n", lids(), double(life), CTunableSpazerBeam::s_tunable.source.kinds);
+        if (its) life = its->m_life, std::printf("  %d of its eyes are shut, %.0f left\n", lids(), double(life));
         save("eyes_open");
     }
-    if (!its && since < 60) return;
-    if (since == 1) answers[0] = hits("eye1");
-    if (since == 3) check(answers[0] == HitResult::kHurt && lids() == 1 && its->m_life == life, "a hit on one eye shuts it and does no harm"), save("one_shut");
-    if (since == 20) check(lids() == 0, "it opens again");
-    if (since >= 21 && since < 60 && since % 9 == 3) for (const char* const eye : {"eye1", "eye2", "eye3"}) hits(eye);
-    if (its && since % 9 == 4) std::printf("  %u: %.0f left, \"%s\"\n", since, double(its->m_life), actions_of(*it).c_str());
-    if (since >= 21 && since < 90 && since % 3 == 0) save("eyes_" + std::to_string(since));
-    if (since == 24) check(its->m_life == life - 50 && lids() == 3, "three at once do");
+    constexpr uint32_t kGiven = 40, kPause = 25;
+    const uint32_t shot = since < kGiven ? 0 : (since - kGiven) / kPause + 1;     // 0 the Power Beam's, then the Spazer Beam's
+    if (since == kGiven) {
+        check(its && its->m_life == life && most_shut == 1, "a shot of the Power Beam shuts one eye and does no harm");
+        gives_beam(samus, "ITEM_WEAPON_SPAZER_BEAM"), most_shut = 0;
+    }
+    if (shot <= 3) press(samus, kInputY, since < kGiven ? since : (since - kGiven) % kPause);
+    if (its) most_shut = std::max(most_shut, lids());
     const auto* const effects = it ? dynamic_cast<const CFXComponent*>(it->way(Way::kFX)) : nullptr;
-    if (since == 24) check(effects && effects->m_hurt_model, "it is lit up then");
-    if (since == 48) check(effects && effects->m_dissolving && effects->m_dissolving->m_object.m_on, "without life it dissolves");
-    if (since == 120) check(!it, "and break it at last"), save("eyes_gone");
+    static bool was_lit = false;
+    was_lit = was_lit || (effects && effects->m_hurt_model);
+    if (its && since >= kGiven && since % 8 == 0) std::printf("  %u: %.0f left, %d shut, \"%s\"\n", since, double(its->m_life), lids(), actions_of(*it).c_str());
+    if (since >= kGiven && since < 130 && since % 3 == 0) save("eyes_" + std::to_string(since));
+    if (since == kGiven + kPause) check(its && most_shut == 3 && its->m_life < life && its->m_life > 0 && was_lit, "one of the Spazer Beam shuts all three and harms it, and it is lit up");
+    if (since == kGiven + 2 * kPause + 7) check(its && its->m_life == 0, "the third takes the last of its life");
+    if (since == kGiven + 2 * kPause + 30) check(effects && effects->m_dissolving && effects->m_dissolving->m_object.m_on, "it dissolves then");
+    if (since == 180) check(!it, "and is gone at last"), save("eyes_gone");
 }
 
 void at_step(uint32_t frame) {
@@ -205,7 +214,7 @@ void at_step(uint32_t frame) {
     if (frame == kSteps - 2) check(samus && !one_called(kShield) && one_called("Door002") && !one_called(kEyes), "but gone once she comes near, and so are the eyes");
     if (!samus || frame >= kAgain) return keeper.told.clear();
     if (frame < kLooks) shoots_shield(frame - kPut, *samus);
-    else hits_eyes(frame - kLooks, *samus);
+    else shoots_eyes(frame - kLooks, *samus);
     keeper.told.clear();
 }
 

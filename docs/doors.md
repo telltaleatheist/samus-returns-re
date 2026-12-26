@@ -61,7 +61,6 @@ file (`AddDamageSource`, [life.md](life.md)).
 - **The map**: that it shows a door as opened, and "entity_*name*_dead" on the blackboard (0x1AE614, 0x1CEE98, 0x1F5AEC, 0x51030C, 0x4EBD54, 0x1E472C, 0x508B60).
 - **The game object's byte +0xC61**, with which no door opens (0x5A9960). Nothing ported sets it.
 - **Of a shield:** its hum (0x3C6664, 0x5933E0) and its sounds when it is hurt and when it breaks (0x1B1CA8).
-- **The Spazer Beam's gun.** Samus can't break that door in ours; a power bomb's hit shuts all the eyes.
 
 ## How it is checked
 
@@ -71,7 +70,7 @@ who plays and with what collider (0x1A5654, 0x1EB9FC), the blackboard (0x1C5428,
 `door_shields`: 1,400 shields and Spazer doors, each with drawn life, settings, colliders and model, through hits of all kinds on all colliders, steps, resets and questions what flies through, with no numbers among them. After each all that the part keeps, the colors of the model and what they change to, its lids, its
 answer, the actions it starts and what goes on the blackboard are compared. The test's head names what is stood in for. Of what its effects part makes of a hit and an end only the seconds are compared; the rest is `fx_component`'s.
 
-`door_shields_in_play` in the first level: before Door002 a plain shot leaves the shield as it is, a missile breaks it, and then a plain shot opens the door. At Door012 the eyes shut and open, and it is lit up by three hits at once and breaks and dissolves after three such rounds; those are given to its part by hand, of the kinds that the Spazer Beam's shot has. As the level
+`door_shields_in_play` in the first level: before Door002 a plain shot leaves the shield as it is, a missile breaks it, and then a plain shot opens the door. At Door012 a plain shot shuts one eye and does no harm. Then the Spazer Beam is given to her: each time she fires, all three eyes shut, it is lit up and loses life, and with the third it breaks and dissolves. As the level
 is entered again both are gone.
 
 `samus_in_play` in the first level: Samus is put before doors, as she can't get there on foot (a missile's block is in the way). From the left and from the right one shot of the Power Beam opens Door001, she runs through, and far behind her it is shut again; while she stands near it stays open. Door004, which asks for a charged
