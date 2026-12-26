@@ -1309,7 +1309,14 @@ def asked_directly(rng, both, corner, feet=0):
         found["asked directly"] += 1
         both.do("h", rng.choice((1, 1, 1, 1, 1, 1, 1, 0)), rng.choice((0, 0, 0, 0, 1, 2, 4)), floats(*values))
         kept = [*place, side * around(1, 1, 1, -1, math.nan), 0, 0, side * around(1, 1, 1, -1, math.nan), 0, 0]
+        made = found["steps up made"]
         both.do("i", 0, rng.choice((1, 1, 1, 1, 0)), floats(*kept))
+        for _ in range(3 if found["steps up made"] > made else 0):  # she goes on with it
+            both.original.stepped = 1
+            both.step()
+            both.do("V", more=floats(1 / 30))
+            both.do("D", more=floats(1 / 30))
+            both.do("M", 1, 1, floats(1 / 30))
         found["steps up asked with a number that is none"] += kept[3] != kept[3] or kept[6] != kept[6]
 
 
