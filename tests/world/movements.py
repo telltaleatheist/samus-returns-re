@@ -776,7 +776,7 @@ def changes(rng):
         walls = [a_box(b"wall_%d" % i, b"GENERIC", rng.uniform(50, 200), rng.uniform(100, 900), rng.uniform(-1200, 1200), rng.uniform(-100, 500)) for i in range(8)]
         shelves = [a_box(b"shelf_%d" % i, b"GENERIC", rng.uniform(30, 90), 20, rng.uniform(-300, 300), rng.uniform(150, 500)) for i in range(9)]
         both = Both(a_file(*((level, *walls), (cave,), (level, *low), (level, *shelves))[turn % 4]), False)
-        ball = a_file(a_circle(b"Character", rng.choice((40, 40, 38, 35)), rng.choice((40, 40, 46))))
+        ball = a_file(a_circle(b"Character", rng.choice((40, 40, 38, 35)), rng.choice((0, 0, 0, 40, 6))))
         both.make(ball, player=BALL, scale=1, greatest=60)
         start(both, rng, (0, 300, 0))
         both.do("o", 0)
@@ -814,55 +814,62 @@ def changes(rng):
     return summary()
 
 
-def rolls(rng):
-    """The ball on floors and slopes and in the air, by all that its stick may say, where nothing stops it."""
-    answers_nothing(0x342AA0, 0x342FD0, *BALLS_LOOK)            # gaps and its jump
+def roll_about(both, rng, steps, through):
+    """What the ball hears and what is done to it before each step. `through`: 2, nothing stops it."""
     move, look, pressed, held, released = 1, 2, 1, 2, 3
     pushes = (-1, 1, 0.05, -0.1, 0.1001, 0.3, -0.31, 0.5, 0.7, -0.71, 0.75, -0.75, 0.9, 0)
+    now = {move: 0, look: 0}
+    for step in range(steps):
+        what = rng.random()
+        said = []
+        for action in (move, look):
+            if now[action] and rng.random() < 0.15:
+                now[action] = 0
+                said.append((action, released, 0))
+            elif not now[action] and rng.random() < 0.3:
+                now[action] = rng.choice(pushes)
+                said += [(action, pressed, now[action])] * (rng.random() < 0.9) + [(action, held, now[action])] * (rng.random() < 0.9)
+            elif now[action]:
+                now[action] = rng.choice(pushes) if rng.random() < 0.2 else now[action]
+                said.append((action, held, now[action]))
+        if rng.random() < 0.02:
+            said.insert(rng.randrange(len(said) + 1), (0x4000, pressed, 0))
+        if said and rng.random() < 0.95:
+            both.do("1", len(said), more=b"".join(struct.pack("<2If", *each) for each in said))
+        if what < 0.04:
+            both.do("3", through | rng.randrange(2) | (rng.random() < 0.3) << 2, more=floats(*(rng.choice((0, 0.05, 0.2)) for _ in range(5))))
+        elif what < 0.08:
+            forced = rng.randrange(2)
+            both.do("2", forced, more=floats(rng.choice(pushes), rng.choice(pushes)) if forced else floats(0, 0))
+        elif what < 0.1:
+            both.do("4", rng.randrange(2))
+        elif what < 0.13:
+            both.do("v", more=floats(rng.uniform(-900, 900), rng.choice((0, 0, 700, 2500, -12000)), 0))
+        elif what < 0.15:
+            both.do("o", 0)
+            if rng.random() < 0.8:
+                both.do("o", 1)
+        elif what < 0.16:
+            both.do(*rng.choice(("s", ("k", 0), ("k", 1), ("k", 2))))
+        elif what < 0.17:
+            both.do("w", rng.random() < 0.8, 0, floats(rng.choice((-1, 1)), 0, 0, rng.choice((-1, 1)), 0, 0, rng.random(), rng.uniform(-90, 90), 0, 0, rng.uniform(-0.1, 0.3)))
+        yield step
+
+
+def rolls(rng):
+    """The ball on floors and slopes and in the air, by all that its stick may say, where nothing stops it."""
+    answers_nothing(0x342FD0, *BALLS_LOOK)                      # its jump
     for turn in range(60):
         rise = rng.choice((0, 0, 20, -90, 300, -300, 900))
         ground = a_floor((-9000, -900), (-9000, 100 + abs(rise)), (-300, 100 + abs(rise)), (300, 100 + abs(rise) + rise), (9000, 100 + abs(rise) + rise), (9000, -900))
         both = Both(a_file(a_box(b"floor", b"GENERIC", 9000, 200)) if turn % 3 == 0 else a_file(ground), False)
-        ball = a_file(a_circle(b"Character", *rng.choice(((40, 40), (40, 40), (35, 46), (45, 45)))))
+        radius, middle = rng.choice(((40, 0), (40, 0), (40, 0), (35, 46), (45, 45)))
+        ball = a_file(a_circle(b"Character", radius, middle))
         both.make(ball, player=BALL, greatest=rng.choice((60, 38, 90)), follows=turn % 5 > 0)
         x = rng.uniform(-280, 280)
-        start(both, rng, (x, (100 if turn % 3 == 0 else 100 + abs(rise) + rise * (x + 300) / 600) + rng.choice((1, 1, 5, 200)), 0), rng.choice((-1, 1)))
+        start(both, rng, (x, (100 if turn % 3 == 0 else 100 + abs(rise) + rise * (x + 300) / 600) + radius - middle + rng.choice((1, 1, 5, 200)), 0), rng.choice((-1, 1)))
         both.do("3", 2, more=floats(0, -1, 0, 0, 0))
-        now = {move: 0, look: 0}
-        for step in range(50):
-            what = rng.random()
-            said = []
-            for action in (move, look):
-                if now[action] and rng.random() < 0.15:
-                    now[action] = 0
-                    said.append((action, released, 0))
-                elif not now[action] and rng.random() < 0.3:
-                    now[action] = rng.choice(pushes)
-                    said += [(action, pressed, now[action])] * (rng.random() < 0.9) + [(action, held, now[action])] * (rng.random() < 0.9)
-                elif now[action]:
-                    now[action] = rng.choice(pushes) if rng.random() < 0.2 else now[action]
-                    said.append((action, held, now[action]))
-            if rng.random() < 0.02:
-                said.insert(rng.randrange(len(said) + 1), (0x4000, pressed, 0))
-            if said and rng.random() < 0.95:
-                both.do("1", len(said), more=b"".join(struct.pack("<2If", *each) for each in said))
-            if what < 0.04:
-                both.do("3", 2 | rng.randrange(2) | (rng.random() < 0.3) << 2, more=floats(*(rng.choice((0, 0.05, 0.2)) for _ in range(5))))
-            elif what < 0.08:
-                forced = rng.randrange(2)
-                both.do("2", forced, more=floats(rng.choice(pushes), rng.choice(pushes)) if forced else floats(0, 0))
-            elif what < 0.1:
-                both.do("4", rng.randrange(2))
-            elif what < 0.13:
-                both.do("v", more=floats(rng.uniform(-900, 900), rng.choice((0, 0, 700, 2500, -12000)), 0))
-            elif what < 0.15:
-                both.do("o", 0)
-                if rng.random() < 0.8:
-                    both.do("o", 1)
-            elif what < 0.16:
-                both.do(*rng.choice(("s", ("k", 0), ("k", 1), ("k", 2))))
-            elif what < 0.17:
-                both.do("w", rng.random() < 0.8, 0, floats(rng.choice((-1, 1)), 0, 0, rng.choice((-1, 1)), 0, 0, rng.random(), rng.uniform(-90, 90), 0, 0, rng.uniform(-0.1, 0.3)))
+        for step in roll_about(both, rng, 50, 2):
             both.step(rng.choice((1 / 30, 1 / 30, 1 / 60)))
             moving = both.original.moving
             found["steps with the stick to a side"] += real(moving + 0x2BC) > 0
@@ -870,6 +877,51 @@ def rolls(rng):
             found["steps in which it rises off a wall"] += byte(moving + 0x4D0)
             found["balls on slopes"] += bool(step == 0 and byte(moving + 0x1B0) and rise and turn % 3)
     if min(found[each] for each in ("steps with the stick to a side", "steps at full speed", "steps in which it rises off a wall", "on ground", "in the air", "balls on slopes")) < 5:
+        raise SystemExit(f"not what was meant: {summary()}")
+    return summary()
+
+
+def rolls_in_level(rng):
+    """The ball between walls, up and down steps and slopes, under low ceilings, through what only it fits through, along creatures, and over blocks that give way."""
+    answers_nothing(0x342FD0, *BALLS_LOOK)
+    blocks = with_blocks()
+
+    def comes_by(what):
+        def count(*_):
+            found[what] += 1
+        return count
+    paths = {0x342974: "falls into gaps", 0x343150: "landings", 0x337A2C: "touches", 0x2B3654: "blocks under it", 0x34276C - 0x10: "edges rolled off"}
+    for at, what in paths.items():
+        uc.hook_add(guest.UC_HOOK_CODE, comes_by(what), begin=at, end=at)
+    level = a_box(b"floor", b"GENERIC", 9000, 200)
+    cave = a_floor((-600, -300), (-600, 700), (-500, 700), (-500, 100), (0, 100), (0, 130), (100, 130), (200, 100), (330, 180), (400, 180), (400, 420), (300, 420),
+                   (300, 440), (900, 440), (900, 700), (1000, 700), (1000, -300))
+    for turn in range(80):
+        steps = [a_box(b"step_%d" % i, b"GENERIC", rng.uniform(40, 200), rng.choice((10, 20, 38, 60, 120)), rng.uniform(-400, 400), rng.uniform(95, 130)) for i in range(5)]
+        low = [a_box(b"ceiling_%d" % i, b"GENERIC", 200, 100, 200 * i - 400, 150 + rng.choice((79, 81, 85, 100, 160))) for i in range(5)]
+        shelves = [a_box(b"shelf_%d" % i, b"GENERIC", rng.uniform(30, 160), 20, rng.uniform(-300, 300), rng.uniform(150, 500)) for i in range(9)]
+        crowd = [a_box(b"creature_%d" % i, b"CHARACTER_ENEMY", 80, 80, 250 * i - 300, 140) for i in range(3)]
+        gaps = [a_box(b"part_%d" % i, b"GENERIC", 200, 60, (200 + wide) * i - 500, 300) for wide in (rng.choice((78, 82, 100, 130)),) for i in range(5)]
+        both = Both(a_file(*((level, *steps), (cave,), (level, *low), (level, *shelves), (level, *crowd), (level, *gaps), (level, *gaps), (a_box(b"floor", b"GENERIC", 9000, 200, 0, -500),))[turn % 8]), False)
+        radius, middle = rng.choice(((40, 0), (40, 0), (40, 0), (35, 46)))
+        both.make(a_file(a_circle(b"Character", radius, middle)), player=BALL, greatest=rng.choice((60, 38, 90)), follows=turn % 5 > 0)
+        x, y = rng.uniform(-280, 280), rng.choice((101, 101, 140, 300, 520))
+        if turn % 8 in (5, 6):
+            y = 331
+        if turn % 8 == 7:                                         # blocks from -300 to 400, up to 200 high, some of which hold
+            cells = [((100.0 * i - 300, 100.0), rng.choice((b"weight", b"weight", b"bomb"))) for i in range(7)]
+            file = blocks.written([(len(cells), 1, [(kind, [((*at, 0.0), 0, 0.0, b"", b"")]) for at, kind in cells])], [(b"bg_all", [0])])
+            both.do("Q", len(file), more=file)
+            y = rng.choice((155, 180, 300))
+        start(both, rng, (x, y + radius - middle, 0), rng.choice((-1, 1)))
+        both.do("3", 0, more=floats(0, -1, 0, 0, 0))
+        for step in roll_about(both, rng, 60, 0):
+            if turn % 8 == 7 and rng.random() < 0.06:
+                both.do("X", more=floats(rng.choice((1, 1, 0.1))))
+            if turn % 8 == 7 and step % 17 == 16:
+                both.do("R")
+            both.step(rng.choice((1 / 30, 1 / 30, 1 / 60)))
+    if min(found[each] for each in (*paths.values(), "on ground", "in the air", "crushing")) < 5:
         raise SystemExit(f"not what was meant: {summary()}")
     return summary()
 
@@ -904,7 +956,7 @@ def a_capsule(name, radius, length, y, layer=b"NONE"):
 
 
 def a_circle(name, radius, y):
-    """The ball's shape: with any other the original reads through null as it finds a floor of lines."""
+    """The ball's shape, in the game's own file around its place: with any but a circle the original reads through null as it finds a floor of lines."""
     return name + b"\0\0\0NONE\0\1CIRCLE\0" + floats(0, y, 0, radius)
 
 
@@ -1060,22 +1112,13 @@ def samus_in_levels(rng):
     return summary()
 
 
-def samus_on_blocks(rng):
-    """She falls on blocks of every kind, stands, walks, runs and is thrown over them, at any speed of time, and the broken ones are put back (0x15D7AC).
-    The blocks are the original's own, less what blocks.py names, and they have no models. That they come back by themselves is blocks.py's."""
+def with_blocks():
+    """From now on the original has the blocks of a level, too."""
     import blocks
     of_blocks = lambda: int(guest.arg(1) == 0x798340 and guest.arg(0) in blocks.groups())  # noqa: E731
     for at in {*blocks.HOOKED, 0x12091C} & {*guest.HOOKS}:         # blocks.py hooks them once more; and one that is the original's own here
         uc.hook_del(guest.HOOKS.pop(at))
     guest.CALLED[0x1EB828], guest.CALLED[0x1ED38C] = of_blocks, lambda: 0
-
-    def comes_by(at, what):
-        def count(*_):
-            found[what] += at != 0x2C54A8 or uc.reg_read(guest.R[0]) == 1
-        return count
-    paths = {0x2CA250: "stood on", 0x2DEAD4: "stood on at a gap", 0x2CA28C: "drops", 0x2CB42C: "times no ground", 0x2C942C: "touches that don't slow her", 0x2C54A8: "jumps refused"}
-    for at, what in paths.items():
-        uc.hook_add(guest.UC_HOOK_CODE, comes_by(at, what), begin=at, end=at)
 
     class WithBlocks(Original):
         blocks = 0
@@ -1119,6 +1162,22 @@ def samus_on_blocks(rng):
             return lines
 
     globals()["Original"] = WithBlocks
+    return blocks
+
+
+def samus_on_blocks(rng):
+    """She falls on blocks of every kind, stands, walks, runs and is thrown over them, at any speed of time, and the broken ones are put back (0x15D7AC).
+    The blocks are the original's own, less what blocks.py names, and they have no models. That they come back by themselves is blocks.py's."""
+    blocks = with_blocks()
+
+    def comes_by(at, what):
+        def count(*_):
+            found[what] += at != 0x2C54A8 or uc.reg_read(guest.R[0]) == 1
+        return count
+    paths = {0x2CA250: "stood on", 0x2DEAD4: "stood on at a gap", 0x2CA28C: "drops", 0x2CB42C: "times no ground", 0x2C942C: "touches that don't slow her", 0x2C54A8: "jumps refused"}
+    for at, what in paths.items():
+        uc.hook_add(guest.UC_HOOK_CODE, comes_by(at, what), begin=at, end=at)
+
     level = a_box(b"floor", b"GENERIC", 9000, 200, 0, -500)
     ledges = [a_box(b"left", b"GENERIC", 900, 200, -450, 0), a_box(b"right", b"GENERIC", 900, 200, 850, 0)]   # up to 100 high, and from 0 to 400 the blocks
 
@@ -1215,4 +1274,4 @@ def summary():
 
 if __name__ == "__main__":
     ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-    print({"drawn": drawn, "real": in_levels, "samus": samus_falls, "samus_real": samus_in_levels, "starts": starts, "blocks": samus_on_blocks, "changes": changes, "ball": rolls}[sys.argv[1]](random.Random(sys.argv[1])))
+    print({"drawn": drawn, "real": in_levels, "samus": samus_falls, "samus_real": samus_in_levels, "starts": starts, "blocks": samus_on_blocks, "changes": changes, "ball": rolls, "ball_level": rolls_in_level}[sys.argv[1]](random.Random(sys.argv[1])))

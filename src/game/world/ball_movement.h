@@ -30,6 +30,9 @@ class CMorphBallMovement : public CPlayerMovement {
     void let_run(bool) override {}                                   // it writes +0x2E8, which nothing reads. @ 0x0033C15C
     void landed() override;                                          // @ 0x00343150
     void fall_ended() override;                                      // @ 0x0034006C
+    bool touched(const Touch& touch, const MoveRound& round) override;                          // @ 0x00337A2C
+    void round_done(const MoveRound& round) override;                                          // @ 0x00341EC8
+    void done(const MoveOptions& options, const Motion& motion, MoveState& state) override;    // @ 0x00341AE0
     void input_ends() override;                                      // @ 0x0033CC68
     void input_begins() override;                                    // @ 0x0033C170
 
@@ -107,6 +110,10 @@ class CMorphBallMovement : public CPlayerMovement {
     void ask_to_go(const Vector3& way, const Vector3* look, float how_much);
     bool cannot_steer() const override { return CPlayerMovement::cannot_steer() || rises_off_wall; }   // @ 0x005B2314
     void roll(float delta);                                          // @ 0x0033B980
+    void move_through_level(StepFrame& frame);                       // vtable +0x108. @ 0x0033D7C4
+    bool find_ground_at(const MoveOptions& options, const MoveState& state, float below, Touch& found) const;
+    void look_below(const MoveOptions& options, const MoveState& state);
+    void fall_into_gap();                                            // @ 0x00342974
     void count(float delta);                                         // @ 0x0033C40C
     bool stands() const;                                             // @ 0x005AFC1C
     void go_faster(const Vector3& along, float delta);               // @ 0x003376E8

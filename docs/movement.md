@@ -300,7 +300,7 @@ Sizes are bytes of the original's code.
 - **The ball's own movement**: 99 functions, 51 KB, nearly all between 0x337970 and 0x343A1C. It moves in one of five ways (+0x284): 1 rolls; 2, 4 and 5 are the Spider Ball, on a surface, round a corner and on something
   round that turns; 3 flies off by the Spider Boost. **Plain rolling reaches about 21 KB of it**, below, 4 KB of that to make it. Another 25 functions, 5 KB, from 0x33629C to 0x337450 aren't called from there: a neighbor's.
 
-Each function with its size. "Part" says how much of a function rolling reaches, roughly. Ported are the rows up to "speed", but for the gaps and for dying; "The ball rolls" below says how it goes.
+Each function with its size. "Part" says how much of a function rolling reaches, roughly. Ported are the rows up to "falls, lands", but for the two sounds and for dying; "The ball rolls" below says how it goes.
 
 | for rolling | functions |
 |---|---|
@@ -351,7 +351,7 @@ When she became the ball while she rose off a wall, the ball does so, too (+0x4D
 
 ### The ball rolls
 
-`src/game/world/ball_movement.h`, `CMorphBallMovement`: way 1 of the five. **Not in play yet:** nothing stops the ball so far, and nothing asks for it. In each step (0x33CCE4, 0x33B980), in this order:
+`src/game/world/ball_movement.h`, `CMorphBallMovement`: way 1 of the five. **Not in play yet:** nothing asks for it. In each step (0x33CCE4, 0x33B980), in this order:
 
 1. **The stick** (0x3395C4, 0x33E674). Its length counts in three steps: up to 0.1 nothing, up to 0.7 half, else all; but half is as good as all in what follows. Above 0.3 the ball also looks to that side. In the air it turns round at once and keeps all of its speed. Up and down are taken once
    for each push past 0.75, and for 0.2 seconds they and a push to a side are fresh, by which the ball asks to be Samus again.
@@ -360,11 +360,17 @@ When she became the ball while she rose off a wall, the ball does so, too (+0x4D
    and from 0.75 of its speed the other way in the air.
 4. **Gravity** (0x339420): 3700, the same as Samus's. On a floor what pulls along it is taken off, so **the ball doesn't roll down a slope by itself**.
 5. **Slower** (0x33B0D4): without the stick it loses 6 times its speed in a second, on the ground and in the air alike.
-6. It goes on, and **turns** (0x340100) by as much as something as wide as the entity would roll on that way, also when a wall stops it, and in the air.
+6. **The mover** (0x33D7C4) with two rounds, as for Samus, but the ground counts to the end. What the ball touches takes the speed into it (0x337A2C, as for any character: no corners apart, as for her). A block that gives way under weight lets it fall.
+7. **A gap** (0x342AA0): as it leaves the ground, Samus's own search (0x2DE6F4) looks for more ground across, as high. If the ball would fit in between, it falls (0x342974): at 0.6 of its speed but at least 70 to the side, at 500 down or more, and for 0.6 seconds nobody steers.
+   In that step it goes only half of its way.
+8. It **turns** (0x340100) by as much as something as wide as the entity would roll on its way, also when a wall stops it, and in the air.
+
+After each round (0x341EC8) and at the end (0x341AE0) the ground is looked for: 20 below what it touches, or 40 below when it touches nothing and was on the ground, so **it follows a slope or a low step down instead of flying off**. As it lands, the speed that it had
+along x goes along the floor.
 
 A stick that a script forces (+0x214) moves the ball only to the right: to the left it is pressed but never held (0x2DD9CC). Whether a script does that isn't known.
 
-**Left out:** the Spider Ball and its boost, the Spring Ball's jump (0x342FD0, 0x342B48), being held inside the queen (+0x4A8), ground that turns the ball with it (0x2DD7F4), a push to the right while the game object's +0x14C is set (0x2DD6F0), Samus's own time while
+**Left out:** the Spider Ball and its boost, the Spring Ball's jump (0x342FD0, 0x342B48), being held inside the queen (+0x4A8), ground that turns the ball with it (0x2DD7F4, 0x2DDD08), a smart object under it being told (0x2DD420), the queen's mouth (+0x4E4), a push to the right while the game object's +0x14C is set (0x2DD6F0), Samus's own time while
 the game is slowed (0x2DD0C0), sounds and effects (0x33E830, 0x33F990, 0x340478, 0x1F2EC4), and that its model is told to look like the ball (0x553F20, 0x1437CC).
 
 
@@ -490,7 +496,8 @@ After these: the grapple, water, being hit, the ball
   and `drop_from` (0x2C4920) by themselves. After each what both movements hold, their places and what is still asked for are compared. Replaced in the original: 0x1E1470 (compared by `players`), the playing of the action, of which name, seconds and flags are compared, and
   where the player was put being told to creatures (0x15CF18). Not come to: the ball put just where she spins or hangs.
 - `ball_rolls`: the ball with its original class on flat floors, on slopes and in the air, with all that its stick can say, a forced stick, its input ending, beginning and deaf, as it rises off a wall, set back and turned off and on. Nothing stops it: +0x140 is set. Answered
-  with "no": effects and sounds, the jump (0x342FD0), gaps (0x342AA0). Skipped: what its model is told (0x343240 to 0x343270).
+  with "no": effects and sounds, the jump (0x342FD0). Skipped: what its model is told (0x343240 to 0x343270).
+- `ball_in_level`: the same between walls and steps, on a floor of lines with slopes, under ceilings as low as the ball, on shelves, with creatures, over gaps a little wider or narrower than the ball, and over blocks that give way, at any speed of time.
 - `samus_falls`: Samus made up, dropped from heights, on slopes, at ledges, along walls and into corners, over gaps, and under ceilings that are too low to stand; with creatures under her.
   After each whole step (+0x54 of her table) all that her movement holds, her place and her colliders are compared. The original's functions that are left out are answered with "no".
 - `samus_falls_in_levels`: the same with her own file in 4 levels, 12 places in each, falling or thrown.

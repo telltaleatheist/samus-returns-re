@@ -103,6 +103,7 @@ program("movements_real", **MOVEMENTS, arguments=["real"], needs=["MSR_CODE_BIN"
 program("samus_falls", **MOVEMENTS, arguments=["samus"], needs=["MSR_CODE_BIN"], files=MOVEMENT_FILES)
 program("player_changes", **MOVEMENTS, arguments=["changes"], needs=["MSR_CODE_BIN"], files=MOVEMENT_FILES)
 program("ball_rolls", **MOVEMENTS, arguments=["ball"], needs=["MSR_CODE_BIN"], files=MOVEMENT_FILES)
+program("ball_in_level", **MOVEMENTS, arguments=["ball_level"], needs=["MSR_CODE_BIN"], files=[*MOVEMENT_FILES, "tests/world/blocks.py"])
 program("samus_on_blocks", **MOVEMENTS, arguments=["blocks"], needs=["MSR_CODE_BIN"], files=[*MOVEMENT_FILES, "tests/world/blocks.py"])
 program("samus_starts", **MOVEMENTS, arguments=["starts"], needs=["MSR_CODE_BIN"], files=MOVEMENT_FILES)
 program("samus_falls_in_levels", **MOVEMENTS, arguments=["samus_real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*MOVEMENT_FILES, "tools/packs.py"])

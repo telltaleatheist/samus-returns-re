@@ -5,6 +5,7 @@
 
 #include "crt/arm_float.h"
 #include "game/collision/collider.h"
+#include "game/collision/find_contact.h"
 #include "game/collision/plane.h"
 #include "game/combat/damage_source.h"
 #include "game/combat/hit.h"
@@ -20,6 +21,8 @@ namespace msr::game {
 
 using crt::canonical;
 using plane::whole;
+
+static Matrix level_place(const Vector3& place) { return place_and_scale(place, {1, 1, 1}); }   // @ 0x001D0108
 
 constinit CClass CPlayerMovement::s_class = an_abstract_class<CPlayerMovement, CCharacterMovement>("CPlayerMovement");
 
@@ -127,6 +130,45 @@ bool CPlayerMovement::gives_way(const Touch& touch, Block** which) const {
     if (!block || block->m_kind != BlockKind::kWeight || whole(g_time_speed) < whole(1.0f)) return false;
     if (which) *which = block;
     return std::bit_cast<uint32_t>(touch.m_contact.m_normal.y) <= 0xB4000000 && whole(touch.m_contact.m_toward.y) <= 0x34000000;
+}
+
+void CPlayerMovement::drop(float seconds) {
+    if (on_ground) on_ground = false, ground_changed();
+    leave_ground();
+    seconds_in_air = seconds;
+}
+
+// Past an edge without a gap she goes on falling a little to that side.
+// It has just left the ground, or it gives way, and as far off as it is wide there is more of it, at the same height, on which it could stand.
+bool CPlayerMovement::is_over_gap() {
+    if (!gives_way(ground) && (!ground.m_collider || whole(seconds_in_air) > whole(0.1f) || on_ground)) return false;
+    Collider* const usual = usual_collider();
+    if (!usual || !usual->m_shape) return false;
+    const Vector2 way{canonical(real_speed.x * 0.25f), canonical(canonical(real_speed.y + -10.0f) * 0.25f)};
+    const float squared = plane::dot(way, way);
+    if (whole(squared) <= 0x34000000) return false;
+    const float by = canonical(1.0f / std::sqrt(squared)), across = canonical(way.x * by);
+    const Vector2 back = plane::times({across, canonical(way.y * by)}, 15.0f);
+    const Vector3 at = entity->place.place();
+    ShortTouchList touches;
+    Space& space = g_level_shapes->m_space;
+    if (!space.test_way(stopping_too, *usual->m_shape, level_place({canonical(at.x - back.x), canonical(at.y - back.y), at.z}), plane::plus(way, back), &touches)) return false;
+    for (const Touch& each : std::span(touches.m_touches.data(), touches.m_count)) {
+        const Vector3 &there = each.m_contact.m_at, &here = ground.m_contact.m_at;
+        if (std::bit_cast<uint32_t>(canonical(each.m_contact.m_normal.y)) >= 0xB4000000) continue;   // it faces down
+        if (Block* under = nullptr; !in_air && gives_way(ground, &under) && !action_has(*entity, "Climbing")) {
+            drop(0x1.9999bap-4f);                    // 0.1 and a little: too late for a jump
+            g_level_blocks->stand_on(*under);
+            return true;
+        }
+        const float x = std::abs(canonical(here.x - there.x)), y = std::abs(canonical(here.y - there.y));
+        if (whole(x) <= whole(60.0f) || whole(x) >= whole(140.0f) || whole(y) >= whole(5.0f)) continue;
+        const Bounds3 box = usual->m_shape->box(usual->m_shape->m_place);
+        const float half = canonical(5.0f + canonical(canonical(box.most.x - box.least.x) * 0.5f));
+        const Vector3 stands{canonical(there.x + canonical((across < 0 ? 1.0f : -1.0f) * half)), there.y, there.z};
+        if (!space.test_shape(stopping_too, *usual->m_shape, level_place(stands), nullptr)) return true;
+    }
+    return false;
 }
 
 Collider* CPlayerMovement::hittable_collider() {

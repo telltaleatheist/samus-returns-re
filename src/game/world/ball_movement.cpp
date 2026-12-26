@@ -1,5 +1,6 @@
 #include "game/world/ball_movement.h"
 
+#include <bit>
 #include <cmath>
 #include <limits>
 #include <utility>
@@ -12,6 +13,7 @@
 #include "game/math/angles.h"
 #include "game/reflection/declare.h"
 #include "game/world/actor_class.h"
+#include "game/world/blocks.h"
 #include "game/world/entity.h"
 #include "game/world/level_shapes.h"
 #include "game/world/samus_movement.h"
@@ -329,7 +331,8 @@ void CMorphBallMovement::add_its_gravity(const Vector3& along) {
     added = plus(added, down);
 }
 
-// One turn for each length of its edge, by how wide the entity is. Left out: on ground that turns itself (+0x208).
+// One turn for each length of its edge, by how wide the entity is. Left out: on ground that turns itself (+0x208), and six times as much
+// while +0x460 is set, which its way 1 never leaves set.
 Vector3 CMorphBallMovement::turned_by_rolling(const Vector3& angles, float to_x) const {
     constexpr float kTurn = 0x1.921fb6p+2f;          // 6.283185
     const float turns = canonical(std::abs(canonical(to_x - origin.x)) / canonical(entity->mC0 * kTurn));
@@ -339,8 +342,96 @@ Vector3 CMorphBallMovement::turned_by_rolling(const Vector3& angles, float to_x)
     return within_half_turn({angles.x, angles.y, z});
 }
 
-// Left out: what stops it (0x0033D7C4), and the gaps that it falls into (0x00342AA0); a push to the right of all that move while the game object's
-// +0x14C is set (0x002DD6F0); ground that turns with it (0x002DD7F4); being Samus again (0x0033EF2C).
+void CMorphBallMovement::fall_into_gap() {
+    constexpr float kSeconds = 0.6f, kLeast = 70.0f, kFastest = -500.0f;   // the last two from 0x006C5788
+    m220 = m1B4 = kSeconds;
+    const float kept = canonical(std::abs(real_speed.x) * kSeconds), down = canonical(canonical(speed.y + kFastest) * 0.5f);
+    speed.x = canonical(static_cast<float>(side(real_speed.x)) * (kept < kLeast ? kLeast : kept));
+    speed.y = kFastest < down ? kFastest : down;
+    drop(canonical(late_jump + 0x1p-23f));           // too late for a jump
+}
+
+void CMorphBallMovement::move_through_level(StepFrame& frame) {
+    MoveOptions options;
+    options.m_rounds = 2;
+    options.m0C = 2;
+    options.m_thing = collider();
+    if (!options.m_thing) return;                    // FIX (A): the original reads through null
+    options.m_layers = options.m_pushing = goes_through_creatures() ? stopping : stopping_too;
+    options.m_pushing_last = stopping;
+    Motion motion;
+    motion.m_seconds = frame.seconds;
+    motion.m_place = frame.from.place(), motion.m_angles = frame.from.angles(), motion.m_angles.z = 0;
+    motion.m_more_speed = more_speed, motion.m_speed = speed, motion.m_added = added;
+    motion.m40 = frame.m60, motion.m_carried = frame.carried;
+    motion.m_flattest = kFlattest;
+    MoveState state;
+    const Moved moved = move(options, motion, &state, this);
+    frame.to.put_at(moved.m_place);
+    speed = moved.m_speed, added = moved.m_added;
+    find_crushing(state);
+}
+
+// A block that gives way under the ball lets it through, and it falls.
+bool CMorphBallMovement::touched(const Touch& touch, const MoveRound& round) {
+    if (is_crushed_by(touch)) return false;
+    CCharacterMovement::touched(touch, round);
+    const Vector3 &at = touch.m_contact.m_at, from = entity->place.place();
+    const Vector3 toward{canonical(at.x - from.x), canonical(at.y - from.y), canonical(at.z - from.z)};
+    Block* const block = find_block(touch, &toward);
+    if (!block || block->m_kind != BlockKind::kWeight) return true;
+    if (std::bit_cast<uint32_t>(touch.m_contact.m_normal.y) > 0xB4000000 || whole(touch.m_contact.m_toward.y) > 0x34000000) return true;
+    g_level_blocks->stand_on(*block);
+    if (whole(g_time_speed) < whole(1.0f)) return true;
+    fall_into_gap();
+    round.m_state.m_speed = speed;
+    return true;
+}
+
+bool CMorphBallMovement::find_ground_at(const MoveOptions& options, const MoveState& state, float below, Touch& found) const {
+    return find_ground(g_level_shapes->m_space, m1C8, *options.m_thing, state.m_place, {kDown, below, std::numeric_limits<float>::max(), 0, kFlattest}, nullptr, &found);
+}
+
+// Nothing holds it up. If it was on the ground, there may still be some a little below.
+void CMorphBallMovement::look_below(const MoveOptions& options, const MoveState& state) {
+    if (in_air) return;
+    Touch found;
+    if (const bool holds = find_ground_at(options, state, 40, found); on_ground != holds) on_ground = holds, ground_changed();
+    if (on_ground) return;
+    if (!in_air) in_air = true, air_changed();
+    kept_touch.m_collider = {}, kept_touch.m_contact.m_says = 0;
+}
+
+void CMorphBallMovement::round_done(const MoveRound& round) {
+    keep_smart_object(round);
+    MoveState& state = round.m_state;
+    if (!state.m_ground.m_collider) return look_below(round.m_options, state);
+    // Left out: the queen's mouth, which holds the ball (+0x4E4).
+    constexpr uint32_t kSmart = 0x40;
+    const Vector3 before = along_floor(in_air, kept_touch);
+    if (state.m_ground.m_collider->m_layers & (m1C8 | kSmart)) keep_touch(state.m_ground);
+    const bool lands = in_air;
+    if (lands) in_air = false, air_changed();
+    Touch found;
+    const bool holds = find_ground_at(round.m_options, state, 20, found) && !gives_way(found);
+    if (on_ground != holds) on_ground = holds, ground_changed();
+    if (!lands) return;
+    landed();
+    if (!stands()) return;
+    // What it had along x goes along the floor now. Left out: a smart object under it is told (0x002DD420).
+    const Vector3 along = along_floor(false, kept_touch);
+    for (Vector3* const each : {&state.m_speed, &state.m_way_speed}) *each = plus(*each, times(along, canonical(dot(*each, before) - dot(*each, along))));
+}
+
+void CMorphBallMovement::done(const MoveOptions& options, const Motion&, MoveState& state) {
+    if (!state.m_ground.m_collider) return look_below(options, state);
+    Touch found;
+    const bool holds = find_ground_at(options, state, 20, found);
+    if (holds && in_air) in_air = false, air_changed();
+    if (on_ground != holds) on_ground = holds, ground_changed();
+}
+
+// Left out: a push to the right of all that move while the game object's +0x14C is set (0x002DD6F0); ground that turns with it (0x002DD7F4); being Samus again (0x0033EF2C).
 void CMorphBallMovement::roll(float delta) {
     if (!is_enabled || !entity->on || !entity->in_play()) return;
     count_through_creatures(delta);
@@ -358,6 +449,12 @@ void CMorphBallMovement::roll(float delta) {
     constexpr float kFastestDown = -10000;           // from 0x0033BCE0
     speed.y = speed.y <= kFastestDown ? kFastestDown : speed.y >= fastest_up ? fastest_up : speed.y;
     frame.go(entity->actor_class->scale, speed, added);
+    if (!goes_through_all()) move_through_level(frame);
+    if (is_over_gap()) {
+        fall_into_gap();
+        const Vector3 there = frame.to.place(), here = frame.from.place();
+        frame.to.put_at(times(plus(there, here), 0.5f));
+    }
     find_ground_height(frame);
     frame.to.take_angles(turned_by_rolling(frame.to.angles(), wanted_x));
     frame.put(*entity);

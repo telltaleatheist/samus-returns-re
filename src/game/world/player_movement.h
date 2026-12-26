@@ -71,6 +71,8 @@ class CPlayerMovement : public CCharacterMovement {
     virtual bool cannot_steer() const;
     // It is the top of a block that breaks under its weight, so it doesn't hold it. While time is slow it does. @ 0x005AB214
     bool gives_way(const Touch& touch, Block** which = nullptr) const;
+    void drop(float seconds);                                        // off the ground, as if since that long; inline in the original
+    bool is_over_gap();                                              // @ 0x002DE6F4
 
  private:
     Collider* hittable_collider();                                   // vtable +0x158. @ 0x005AB318

@@ -229,9 +229,7 @@ class CSamusMovement : public CPlayerMovement {
     };
     AirFriction air_friction() const;                                // @ 0x005AA040
     void move_through_level(StepFrame& frame);                       // vtable +0x108. @ 0x002C718C
-    void drop(float seconds);                                        // off the ground, as if since that long; inline in the original
     bool slip_off();                                                 // into a gap. @ 0x002C9DC0
-    bool is_over_gap();                                              // @ 0x002DE6F4
 
     // samus_hanging.cpp
     friend struct SamusHanging;
