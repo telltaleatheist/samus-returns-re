@@ -4,7 +4,7 @@ as a script gives them (0x2EA308, 0x185954), and it is stepped, eased in and out
 Everything that camera.py compares is compared, and what ANIMATED keeps of its own, and the scripts' functions it calls. With "real": every file of
 the player's dump that moves a camera, each of its cameras played from its start to its end. Run by the test ledger, which sets MSR_PROGRAM.
 
-ANIMATED has its own functions here, the other controllers those of the class that all share, as in camera.py. Written here in place of the original: finding
+ANIMATED has its own functions here, the others that are drawn those of the class that all share, as in camera.py. Written here in place of the original: finding
 the file (0x1B17B8), giving a thing of the scene back (0x19B120) and calling a script (0x18406C). Left empty, so not compared: whom a file is played
 around, whom the camera follows, the player, and the sub-area, whose test is sub_area_parts."""
 import os
@@ -15,7 +15,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.append(str(Path(__file__).resolve().parents[2] / "tools"))
 import camera  # noqa: E402
-from camera import CONTROLLERS, OUT, at, bits, byte, call, files, hexed, put, uc, word, zeros  # noqa: E402
+from camera import OUT, SHARED_ONES, at, bits, byte, call, files, hexed, put, uc, word, zeros  # noqa: E402
 
 WORDS = {0x708254: "Entity", 0x70882C: "ManuallyControlled", 0x708DD0: "StartCallback", 0x708244: "EndCallback", 0x708B5C: "RawChange", 0x7084EC: "HideGUI",
          0x70827C: "ExitInterpTime", 0x708280: "InitInterpCurve", 0x708284: "ExitInterpCurve", 0x708278: "ExitInterpStoringValues", 0x708684: "InvertSide",
@@ -181,7 +181,7 @@ def a_run(rng):
     yield "make", "MainCamera"
     for i in range(3):
         yield "cut", f"cut{i}", a_file(rng)
-    few = ["PUREFOLLOW", *rng.sample([c for c in CONTROLLERS if c not in ("PUREFOLLOW", "METROID", "ANIMATED")], 2)]
+    few = ["PUREFOLLOW", *rng.sample([c for c in SHARED_ONES if c != "PUREFOLLOW"], 2)]
     for name in few:
         yield "want", name, *numbers(3, -900, 900), *numbers(3, -1, 1)
     if rng.random() < 0.8:
