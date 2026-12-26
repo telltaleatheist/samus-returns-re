@@ -66,6 +66,7 @@
 #include "game/world/script_component.h"
 #include "game/world/door_life.h"
 #include "game/world/door_shield_life.h"
+#include "game/world/drop_component.h"
 #include "game/world/enemy_life.h"
 #include "game/world/frozen_component.h"
 #include "game/world/enemy_movement.h"
@@ -193,7 +194,9 @@ std::span<CClass* const> all_classes() {
         &game::CDamageComponent::s_class,
         &game::CDeathCameraCtrl::s_class,
         &game::CTunableDroppable::s_class,
+        &game::CCharClassDropComponent::s_class,
         &game::CTunableDropComponent::s_class,
+        &game::CDropComponent::s_class,
         &game::CFleechSwarmSpawnPointComponent::s_class,
         &game::CCharClassFrozenComponent::s_class,
         &game::CTunableFrozenComponent::s_class,

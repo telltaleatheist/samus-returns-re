@@ -76,7 +76,7 @@ The level is then loaded from the beginning ([level-loading.md](level-loading.md
   So after her death all blocks are whole again, where the original reads which stay broken.
 - **Triggers** that were turned off by going off are on again. Whether the original's board keeps any of that: not checked.
 - **The player's file:** `SaveGame("savedata", ...)` (0x26F074) and the writing of a new game's save do nothing.
-- A yes or no of the first level's (0x2B67E4), and that a level's `GetOnDeathOverrides` can lead to the main menu. All 17 levels' scripts say no to that.
+- That a level's `GetOnDeathOverrides` can lead to the main menu. All 17 levels' scripts say no to that.
 - **Back on the spot**, without a level loaded: the game does that while its +0x154 is set.
 
 ## Open

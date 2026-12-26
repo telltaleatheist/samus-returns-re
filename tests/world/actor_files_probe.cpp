@@ -17,6 +17,7 @@
 #include "game/world/attack_component.h"
 #include "game/world/door_shield_life.h"
 #include "game/world/aim_component.h"
+#include "game/world/drop_component.h"
 #include "game/world/enemy_life.h"
 #include "game/world/enemy_movement_settings.h"
 #include "game/world/frozen_component.h"
@@ -85,6 +86,15 @@ void show_part(const CCharClassComponent& part) {
              p->m_extra_charged_color_r, p->m_extra_charged_color_g, p->m_extra_charged_color_b, p->m_extra_charged_color_a, p->m_extra_color_r, p->m_extra_color_g, p->m_extra_color_b, p->m_extra_color_a,
              p->m_extra_thaw_color_r, p->m_extra_thaw_color_g, p->m_extra_thaw_color_b, p->m_extra_thaw_color_a, p->m_extra_usual_color_r, p->m_extra_usual_color_g, p->m_extra_usual_color_b,
              p->m_extra_usual_color_a, p->m_extra_charged_color_acc1, p->m_extra_color_acc1, p->m_extra_thaw_color_acc1, p->m_extra_usual_color_acc1);
+    }
+    if (const auto* const p = dynamic_cast<const CCharClassDropComponent*>(&part)) {
+        const auto show = [](const auto&... each) { (show_one(each), ...); };
+        show(p->m_nothing, p->m_life, p->m_big_life, p->m_aeion, p->m_missile, p->m_super_missile, p->m_power_bomb, p->m_dna, p->m_spring_ball, p->m_aeion_factor_when_charging, p->m_least_aeion,
+             p->m_most_aeion, p->m_least_big_aeion, p->m_most_big_aeion, p->m_count, p->m_least_boosted_aeion, p->m_most_boosted_aeion, p->m_least_boosted_big_aeion, p->m_most_boosted_big_aeion,
+             p->m_least_distance, p->m_most_distance, p->m_depth, p->m_least_of_kind, p->m_most_of_kind, p->m_least_super_missiles, p->m_most_super_missiles, p->m_on_death, p->m_items_on_death,
+             p->m_aeion_on_death, p->m_items_by_melee, p->m_aeion_by_melee, p->m_items_by_electric_melee, p->m_aeion_by_electric_melee, p->m_not_into_ground, p->m_joint);
+        for (const Vector3& v : {p->m_offset, p->m_drop_offset}) show(v.x, v.y, v.z);
+        std::printf(" %s", p->m_side.c_str()), show(p->m_only_that_side, p->m_taken_at_once);
     }
     if (const auto* const p = dynamic_cast<const CCharClassAbilityComponent*>(&part)) std::printf(" %d %s %s", p->m_locks_on, p->m_kill_effect.c_str(), p->m_kill_sound.c_str());
     if (const auto* const p = dynamic_cast<const CCharClassWeaponMovement*>(&part))

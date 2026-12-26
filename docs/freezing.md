@@ -76,6 +76,9 @@ After a charged shot it is in state 3 or 6 for the difference between the two ti
 
 - **It goes to five of them** as it dies frozen (0x2EFBB0): each is an entity of the actor "ice_casquery" out of the store (0x26D768), put where the creature is, or at the joint "DC_Ice" of the piece's own model if it has one. The model has four shapes, "OB_TrozoCarne01", "03",
   "05" and "06", of which chance shows one. `fly_off_in_pieces` in `src/game/world/flying_pieces.h`.
+- **They are almost white,** unlike the blue ice that was on the creature: the model's one material shows its texture as it is, without light and without a color of its own, and that texture, beside the model, is nearly white. A blue one of the same name lies in `system/fx/textures`; it
+  isn't used, as the model's own folder is looked in first. 0x26D768 sets no color.
+- **What it leaves behind** is chosen then, too ([drops.md](drops.md)).
 - **Each flies off** with a speed by chance: -1200 to 1200 to the sides, -100 to 1200 up, -100 to 3000 toward the viewer. It turns by 5 radians in a second about two axes, and is gone after two seconds.
 - **How they move** is `CFakePhysicsMovement` (0x799D60, `src/game/world/fake_physics_movement.h`), in each step (0x38079C): the forces of the step, of which its weight (1500 down for each of its mass, 50) is the only one seen, change its speed, and that its place. No collider is
   asked for: whether it meets something is for a class that derives from it to say (vtable +0xFC). Its own (0x381008) says no, and only finds the angles along its way. So what it would do then never runs in the game: it is thrown back with a share of its speed, comes to rest after so many
@@ -85,7 +88,6 @@ After a charged shot it is in state 3 or 6 for the difference between the two ti
 ## Left out
 
 - **Its sounds** (0x593378), and their end (in 0x2EFB20).
-- **What it drops** as it goes to pieces (0x2B6278, which goes on to 0x2B3FB4, 0x546D20 and 0x2B486C).
 - **Those that differ:** what a Metroid (0x36A5F0) and a moheek (0x3374F0) do as they thaw (their AI's vtable +0x138); the glowfly's part (0x785F6C), which doesn't freeze while its AI's +0x8E0 is set (0x3B7590); the nodes `CSetAnimationForImpact` (0x28D038,
   0x28D204) and `CGammaIsFrozenCondition`.
 

@@ -12,6 +12,7 @@
 #include "game/world/action_tags.h"
 #include "game/world/animation_component.h"
 #include "game/world/collision_component.h"
+#include "game/world/drop_component.h"
 #include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
@@ -256,6 +257,7 @@ void CFrozenComponent::go_to_pieces() {
     static const StringId kPiece("ice_casquery");
     fly_off_in_pieces(*entity, kPiece, 5, {-1200, -100, -100}, {1200, 1200, 3000});
     crt::random();                                   // which of two sounds
+    if (CDropComponent* const drops = drop_of(*entity)) drops->fall(drops->m_usual);
     game_entities().delete_later(*entity);
 }
 

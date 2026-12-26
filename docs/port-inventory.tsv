@@ -6479,7 +6479,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00270928	392	16			unknown	none	no evidence			
 00270AB0	396	28			unknown	none	no evidence	src/game/engine/menu_modes.cpp	game_fade_sound_for_menu_00270AB0	
 00270C3C	36				unknown	none	no evidence			
-00270C60	88	4			unknown	none	no evidence			
+00270C60	88	4			unknown	none	no evidence	src/game/world/drop_component.cpp can_use_aeion	drops	
 00270CB8	92	36			unknown	none	no evidence			
 00270D14	404	52			world	weak	related code 0.69, strength 1.0: neighbors			
 00270EA8	208	12			world	likely	related code 1.00, strength 2.3: callers, callees			
@@ -7978,35 +7978,35 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002B35E4	112				graphics-engine	weak	related code 0.83, strength 2.5: callers, neighbors			
 002B3654	96	12			unknown	none	no evidence	src/game/world/blocks.cpp Blocks::stand_on	blocks samus_on_blocks	
 002B36B4	44	4		1093	world	high	file 1093: reads its variable 0076AA20			
-002B36E0	16			677	world	high	class 0078F048: vtable			
-002B36F0	100	4		677	world	high	file 677: between 002B36E0 and 002B3B44			
-002B3754	1008	44		677	world	high	file 677: between 002B36E0 and 002B3B44			
-002B3B44	64		create	677	world	high	class 0078F048: create			
-002B3B84	512	36		677	world	high	file 677: reads its variable 0078F048			
+002B36E0	16			677	world	high	class 0078F048: vtable	src/game/world/drop_component.cpp CDropComponent::start	drops	
+002B36F0	100	4		677	world	high	file 677: between 002B36E0 and 002B3B44	src/game/world/drop_component.cpp CDropComponent::may	drops	
+002B3754	1008	44		677	world	high	file 677: between 002B36E0 and 002B3B44	src/game/world/drop_component.cpp drawn_kind	drops	
+002B3B44	64		create	677	world	high	class 0078F048: create	src/game/world/drop_component.h	drops	
+002B3B84	512	36		677	world	high	file 677: reads its variable 0078F048	src/game/world/drop_component.cpp way_out	drops	
 002B3D84	556	16		845	world	high	file 845: reads its variable 00798BD4			
 002B3FB0	4			677	world	high	class 0078F048: vtable			
 002B3FB4	1932	64		677	world	high	file 677: reads its variable 0078F048			
-002B4740	300	12		677	world	high	file 677: reads its variable 0078F048			
-002B486C	740	32		677	world	high	file 677: between 002B4740 and 002B4BF0			
-002B4B50	160	12		677	world	high	file 677: between 002B4740 and 002B4BF0			
-002B4BF0	4		fields	677	world	high	class 0078F048: fields			
+002B4740	300	12		677	world	high	file 677: reads its variable 0078F048	src/game/world/drop_component.cpp CDropComponent::draw_limits	drops	
+002B486C	740	32		677	world	high	file 677: between 002B4740 and 002B4BF0	src/game/world/drop_component.cpp CDropComponent::aeion_falls	drops	
+002B4B50	160	12		677	world	high	file 677: between 002B4740 and 002B4BF0	src/game/world/drop_component.cpp CDropComponent::fall_from_thing	drops	
+002B4BF0	4		fields	677	world	high	class 0078F048: fields	src/game/world/drop_component.h	registrations	
 002B4BF4	3840	188		677	world	high	class 0078F048: vtable			
 002B5AF4	8		create	677	world	high	class 0078F0C0: create			
 002B5AFC	1092	292	fields	677	world	high	class 0078F0C0: fields	src/game/tunables/world_tunables.cpp CTunableDropComponent::declare	registrations	
 002B5F40	16			677	world	high	class 0078F0C0: vtable			
 002B5F50	4			677	world	high	class 0078F0C0: vtable			
 002B5F54	16	4		677	world	high	file 677: between 002B5F50 and 002B5F64			
-002B5F64	32			677	world	high	class 0078F048: vtable			002B5F84
-002B5F84	492	40			world	likely	related code 1.00, strength 11.8: shared data, callers, neighbors			
-002B6170	8				world	likely	related code 1.00, strength 2.0: neighbors			002B6178
-002B6178	256	16			world	likely	related code 1.00, strength 6.4: callers, shared data, neighbors			
-002B6278	516	20		845	world	high	file 845: reads its variable 00798BD4			
-002B647C	428	20		845	world	high	file 845: reads its variable 00798BD4			
-002B6628	216				world	likely	related code 1.00, strength 5.8: callees, neighbors, callers			
-002B6700	204	8		677	world	high	class 0078F048: vtable			
-002B67CC	24			677	world	high	class 0078F048: vtable			
-002B67E4	244	16		677	world	high	file 677: reads its variable 007485DC			
-002B68D8	220	24		677	world	high	class 0078F048: constructor			
+002B5F64	32			677	world	high	class 0078F048: vtable	src/game/world/drop_component.cpp CDropComponent::renew	drops	002B5F84
+002B5F84	492	40			world	likely	related code 1.00, strength 11.8: shared data, callers, neighbors	src/game/world/drop_component.cpp CDropComponent::start	drops	
+002B6170	8				world	likely	related code 1.00, strength 2.0: neighbors	src/game/world/drop_component.cpp which_falls	drops	002B6178
+002B6178	256	16			world	likely	related code 1.00, strength 6.4: callers, shared data, neighbors	src/game/world/drop_component.cpp which_falls	drops	
+002B6278	516	20		845	world	high	file 845: reads its variable 00798BD4	src/game/world/drop_component.cpp CDropComponent::fall	drops	
+002B647C	428	20		845	world	high	file 845: reads its variable 00798BD4	src/game/world/drop_component.cpp CDropComponent::fall_from_thing	drops	
+002B6628	216				world	likely	related code 1.00, strength 5.8: callees, neighbors, callers	src/game/world/drop_component.cpp CDropComponent::fall_from_thing	drops	
+002B6700	204	8		677	world	high	class 0078F048: vtable	src/game/world/drop_component.cpp CDropComponent::begin_play	drops	
+002B67CC	24			677	world	high	class 0078F048: vtable	src/game/world/drop_component.h	drops	
+002B67E4	244	16		677	world	high	file 677: reads its variable 007485DC	src/game/world/drop_component.cpp read_first_statue	go_back_to_checkpoint_00270138	
+002B68D8	220	24		677	world	high	class 0078F048: constructor	src/game/world/drop_component.h	drops	
 002B69B4	36	4		677	world	high	class 0078F048: vtable			
 002B69D8	120	8	create	883	engine	high	class 00799C48: create			
 002B6A50	668	4		883	engine	high	file 883: between 002B69D8 and 002B6CEC			
@@ -10386,7 +10386,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0034FC28	148	8		617	bosses	high	class 0078C91C: vtable			
 0034FCBC	256	48			unknown	none	no evidence			
 0034FDBC	304	48			unknown	none	no evidence			
-0034FEEC	268	4			unknown	none	no evidence			
+0034FEEC	268	4			unknown	none	no evidence	src/game/world/drop_component.h	drops	
 0034FFF8	24			889	graphics-engine	high	class 00799FFC: vtable	src/game/camera/animated_camera.h is_over	camera_files camera_files_real	
 00350010	4			889	graphics-engine	high	class 00799FFC: vtable			
 00350014	64		create	889	graphics-engine	high	class 00799FFC: create			
@@ -11973,9 +11973,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003B3704	712	28		897	graphics-engine	high	class 0079A468: vtable	src/game/camera/camera_fx.cpp CCameraFX_RotationShake::step	camera_shakes	
 003B39CC	72	20		897	graphics-engine	high	class 0079A468: sets its vtable			
 003B3A14	36	4		897	graphics-engine	high	class 0079A468: vtable			
-003B3A38	64		create	675	world	high	class 0078EF30: create			
-003B3A78	2200	1156	fields	675	world	high	class 0078EF30: fields			
-003B4310	276	40		675	world	high	class 0078EF30: constructor			
+003B3A38	64		create	675	world	high	class 0078EF30: create	src/game/world/drop_component.h	actor_files	
+003B3A78	2200	1156	fields	675	world	high	class 0078EF30: fields	src/game/world/drop_component.cpp CCharClassDropComponent::declare	registrations actor_files	
+003B4310	276	40		675	world	high	class 0078EF30: constructor	src/game/world/drop_component.h	drops	
 003B4424	44	4		675	world	high	class 0078EF30: vtable			
 003B4450	76	4	create	663	engine	high	class 0078E840: create			
 003B449C	84	32	fields	663	engine	high	class 0078E840: fields			
@@ -19023,7 +19023,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B5578	352	12			unknown	none	no evidence			
 005B56D8	12	4	returns constant	669	world	high	class 0078EBE8: vtable			
 005B56E4	12	4	returns constant	669	world	high	class 0078EB88: vtable			
-005B56F0	56	4			unknown	none	no evidence			
+005B56F0	56	4			unknown	none	no evidence	src/game/world/drop_component.cpp which_falls	drops	
 005B5728	12	4	returns constant	915	enemies	high	class 0079B01C: vtable			
 005B5734	12	4	returns constant	915	enemies	high	class 0079AFC0: vtable			
 005B5740	12	4	returns constant	782	samus	high	class 007935A0: vtable			

@@ -321,6 +321,8 @@ add_library(msr_game STATIC
   src/game/world/script_component.cpp
   src/game/world/item_life.cpp
   src/game/world/door_life.cpp
+  src/game/world/drop_component.cpp
+  src/game/world/flying_drops.cpp
   src/game/world/door_shield_life.cpp
   src/game/world/ai_component.cpp
   src/game/world/ai_attack_component.cpp
@@ -608,6 +610,8 @@ add_executable(colliders_probe EXCLUDE_FROM_ALL tests/collision/colliders_probe.
 target_link_libraries(colliders_probe PRIVATE msr_game)
 add_executable(guns_probe EXCLUDE_FROM_ALL tests/world/guns_probe.cpp)
 target_link_libraries(guns_probe PRIVATE msr_game)
+add_executable(drops_probe EXCLUDE_FROM_ALL tests/world/drops_probe.cpp)
+target_link_libraries(drops_probe PRIVATE msr_game)
 add_executable(pieces_probe EXCLUDE_FROM_ALL tests/world/pieces_probe.cpp)
 target_link_libraries(pieces_probe PRIVATE msr_game)
 add_executable(bombs_probe EXCLUDE_FROM_ALL tests/world/bombs_probe.cpp)

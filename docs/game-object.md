@@ -121,7 +121,7 @@ Everything not named otherwise starts at 0, empty or "no name".
 
 **The start,** in order:
 
-1. The text for the language (0x11F844), the classes (0x11E3E0), the balance file (0x133C60), item drops (0x15D4F0, 0x11E314) and their models (0x12355C).
+1. The text for the language (0x11F844), the classes (0x11E3E0), the balance file (0x133C60), the turns to attack (0x15D4F0, 0x11E314), and the [drops](drops.md) with their pictures (0x1377A0, 0x12355C).
 2. An easing from the speed to itself, so slow motion is at rest (0x151908). The cutscene manager (0x11F27C).
 3. The first fade goes to black at once (0x14369C with a length of 0). The transition's fade is made (0x1205F4).
 4. The modes are made and added in this order: INGAME, MAINMENU, INGAME_MENU, MAP_MENU, CUTSCENE, CREDITS, INTROLOGOS, RECOVERY, LOADING. Each one's
@@ -178,7 +178,7 @@ It is called from three places: twice in the step, and at once by the cutscene m
 | | not paused | paused |
 |---|---|---|
 | a | game time +0x1860 | the mode's step, only if its +0x24 says so |
-| b | 0x1218EC (the blocks that break), 0x1255F8 (item drops, ?), 0x1211E8 (sound, ?) | the camera's step, if it is the free camera; else "PAUSED" in the middle of the screen, if the menus allow (0x126AEC) |
+| b | 0x1218EC (the blocks that break), 0x1255F8 (the [drops](drops.md)), 0x1211E8 (sound, ?) | the camera's step, if it is the free camera; else "PAUSED" in the middle of the screen, if the menus allow (0x126AEC) |
 | c | the speed from the easing, by raw time (0x128654); slow motion's time left, and at its end the ease back to 1 and the script function (0x143A60) | |
 | d | **the mode's step** (vtable +0x08) | |
 | e | the menus (0x126DE4) | the menus |
@@ -274,7 +274,7 @@ Where each mode's functions are, with sizes:
 So the map and the pause menu are the game paused, in a mode that steps all the same. That is what the draw's +0x24 question is for.
 
 **INGAME.** Step: whether the world's objects step (0x19B2E4; not in a pause, unless the free camera is on; they are drawn either way); the scripts' timers (0x3E0F28), told whether it is
-paused; the time played, by raw time of at most 1 s, not in a cutscene; paused, it ends here. Then item drops (0x27498C), the cutscene if there is
+paused; the time played, by raw time of at most 1 s, not in a cutscene; paused, it ends here. Then the creatures' turns to attack (0x27498C), the cutscene if there is
 one, else the entities (0x26DBD4), then 0x273E94 and 0x3A8108 (graphics, ?). When byte +0x68 is above 0, 0x24FD90 runs too: Samus's end, begun by
 her death, and from its second part on the entities and shots stand still ([checkpoints.md](checkpoints.md), "After her death").
 Enter: gives back the speed; from the menus and the credits it goes on where it was; from the main menu and the like it makes the camera "MainCamera" (0x26C724, ported: [scene.md](scene.md)) and

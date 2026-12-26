@@ -6,6 +6,7 @@
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/world/component.h"
+#include "game/world/drop_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/inventory_component.h"
 #include "game/world/level_loading.h"
@@ -86,7 +87,7 @@ void GameObject::go_back_to_checkpoint() {
     m_request.m5A = false;
 }
 
-// Left out: the music's (+0x44 of the object at *0x0076F2C8, 0x0057A988), a yes or no of the first level's (0x002B67E4), and the minimap (0x005106AC).
+// Left out: the music's (+0x44 of the object at *0x0076F2C8, 0x0057A988), and the minimap (0x005106AC).
 void GameObject::go_back_to(Kept which) {
     Blackboard& from = kept(which);
     if (from.has_section(kGame.hash())) {
@@ -98,6 +99,7 @@ void GameObject::go_back_to(Kept which) {
     ask_for_samus(*this, false, true, StandsUp::kCrouched, StringId(), false);
     take_players_out_of_scenario();
     reset_player();
+    read_first_statue(m_board);
     String level(""), scenario(""), start_point("");
     if (!from.has_section(kGame.hash()) || !from.get(kPlayer.hash(), StringId("LevelID"), &level) || !from.get(kPlayer.hash(), StringId("ScenarioID"), &scenario) ||
         !from.get(kPlayer.hash(), kStartPoint, &start_point))

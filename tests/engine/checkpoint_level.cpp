@@ -10,6 +10,7 @@
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/world/component.h"
+#include "game/world/drop_component.h"
 #include "game/world/entity_lists.h"
 #include "game/world/level_loading.h"
 #include "game/world/level_loading_steps.h"
@@ -19,6 +20,7 @@
 
 void told_sub_areas(const msr::game::Blackboard* from);   // the glue's
 void told_reset();
+void told_statue(const msr::game::Blackboard* from);
 void told_change(bool to_place, bool forced, uint32_t how, bool no_action, bool both);
 
 namespace {
@@ -49,4 +51,5 @@ void take_players_out_of_scenario() {}
 void ask_for_samus(GameObject&, bool to_place, bool forced, StandsUp how, const StringId& action, bool both) { told_change(to_place, forced, uint32_t(how), action.empty(), both); }
 void SubAreas::start(Blackboard& from, uint32_t) { told_sub_areas(&from); }
 void reset_player() { told_reset(); }
+void read_first_statue(Blackboard& of_game) { told_statue(&of_game); }
 }

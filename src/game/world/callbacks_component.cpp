@@ -10,6 +10,7 @@
 #include "game/reflection/declare.h"
 #include "game/world/ai_attack_component.h"
 #include "game/world/aim_component.h"
+#include "game/world/drop_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/fx_component.h"
@@ -149,6 +150,9 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
             return;
         case 35:   // 0x00357DE4
             if (CLifeComponent* const life = life_of(*entity)) life->happened(kind, arguments);
+            return;
+        case 29: case 87: case 241: case 248:   // 0x00357DF8
+            if (CDropComponent* const drops = drop_of(*entity)) drops->happened(kind, arguments);
             return;
         case 142: case 148:   // 0x00357C94
             if (auto* const attack = dynamic_cast<CAIAttackComponent*>(entity->way(Way::kAttack))) attack->happened(kind);

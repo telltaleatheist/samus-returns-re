@@ -186,7 +186,7 @@ Main hands it to 0x109CA0 (372 bytes), which first calls 0x1131C8 and makes a sm
 1. 0x11F844 [3.1]: the text file for the console's region and language, one of eight.
 2. 0x1A5820, 0x11E3E0 [246.8]: the class registry; walks the class list and registers every class with its fields (docs/reflection.md).
 3. 0x133C60 [22.5]: the balance file, `system/tunables/tunables.bmtun`.
-4. 0x15D4F0, 0x1377A0, 0x12355C [21.9]: the item drops and their models. (?)
+4. 0x15D4F0 with 0x11E314: whose turn it is to attack ([attacks.md](attacks.md)). 0x1377A0, 0x12355C [21.9]: the drops and their pictures ([drops.md](drops.md)).
 5. The modes, each an object with a name: "INGAME", "MAINMENU", "INGAME_MENU", "MAP_MENU", "CUTSCENE", "CREDITS", "INTROLOGOS", "RECOVERY", "LOADING"; also
    the cutscene manager (0x11F27C) and the screen fade.
 6. 0x134F7C [34.9]: the script host runs the start-up scripts: init, scenario, camerafxpresets, cutscenes, husks, enemies, sound.

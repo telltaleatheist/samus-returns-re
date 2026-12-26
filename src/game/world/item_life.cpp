@@ -5,6 +5,7 @@
 #include "game/engine/game_steps.h"
 #include "game/graphics/shared_effects.h"
 #include "game/reflection/declare.h"
+#include "game/world/drop_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 
@@ -51,7 +52,7 @@ bool CItemLifeComponent::lets_all_by() const {
     return !(m_open_to & (kMissile | kSuperMissile)) && movement && is_of(*movement, kFliesByItself);
 }
 
-// Nothing is taken from its life. Left out: what it drops (0x002B6628), and the effect of its end (0x00334ED8).
+// Nothing is taken from its life.
 HitResult CItemLifeComponent::hit(Hit& hit) {
     if (m_cannot_be_hurt || is_dead() || entity->is_going) return HitResult::kNothing;
     if (enabled()) {
@@ -61,6 +62,7 @@ HitResult CItemLifeComponent::hit(Hit& hit) {
         if (!is_open_to(hit)) {
             withstood(hit);
         } else if (breaks(hit)) {
+            if (CDropComponent* const drops = drop_of(*entity)) drops->fall_from_thing(hit);
             if (!m_end_effect.empty()) shared_effects().fire(m_end_effect, entity->place.place(), entity->place.angles(), entity->drift_factor, {1, 1, 1});   // 0x00334ED8
             game_entities().delete_later(*entity);
             return lets_all_by() ? HitResult::kFliesOn : HitResult::kHurt;
