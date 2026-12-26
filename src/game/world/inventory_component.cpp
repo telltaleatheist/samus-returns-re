@@ -84,11 +84,16 @@ int32_t CInventoryComponent::call(FunctionCall& given) {
     return 1;
 }
 
-const CInventoryComponent* items_for(const CEntity& entity) {
+const CInventoryComponent* items_of_player() {
     const EntityLists& lists = game_entities();
-    for (const CEntity* const one : std::initializer_list<const CEntity*>{&entity, lists.m_player.get(), lists.m_first_player.get(), lists.m_second_player.get()})
+    for (const CEntity* const one : std::initializer_list<const CEntity*>{lists.m_player.get(), lists.m_first_player.get(), lists.m_second_player.get()})
         if (const auto* const its = one ? dynamic_cast<const CInventoryComponent*>(one->way(Way::kInventory)) : nullptr) return its;
     return nullptr;
+}
+
+const CInventoryComponent* items_for(const CEntity& entity) {
+    const auto* const its = dynamic_cast<const CInventoryComponent*>(entity.way(Way::kInventory));
+    return its ? its : items_of_player();
 }
 
 }  // namespace msr::game

@@ -73,8 +73,7 @@ follows once all entities have had theirs. So the button is heard, she aims and 
 
 ## What isn't ported
 
-**Of firing:** the charge (its places are `hold_charge` and `end_charge` in `gun_component.cpp`, and in `fire_one` its share of the numbers), the three shots at once (`CPowerBeamGun::fire`), the secondary guns (the button for them, 0x2A8C14, and 0x2A9E9C, which
-without one only goes back to the first gun; **both must be filled in when the missiles come**), the button for another beam (0x2AABEC), the attacks in a spin (0x34D41C), the effects at the muzzle and the sounds (0x51B698), the laser (0x29EB80), the
+**Of firing:** the charge (its places are `hold_charge` and `end_charge` in `gun_component.cpp`, and in `fire_one` its share of the numbers), the three shots at once (`CPowerBeamGun::fire`), the missile itself, the Super Missile and the Power Bomb, the attacks in a spin (0x34D41C), the effects at the muzzle and the sounds (0x51B698), the laser (0x29EB80), the
 speed she doesn't have while the Grapple Beam holds her (0x5A991C), and what scripts are told.
 
 **Of a shot,** each of these is one function of `Shot` that does nothing yet:
@@ -97,9 +96,24 @@ Her part "GUN" (`CSamusGunComponent`, entity +0x1A4) has the guns, each an objec
   the item it names is in the inventory, or when it names none, as the power beam does (0x5CC004).
 - **Secondary guns** (+0x84) are the missiles, the Super Missile and the Power Bomb.
 - **In use** is one primary (+0x9C) and one secondary (+0xA0); +0xA4 says which of both fires. `SelectGun` names one (0x2AD648).
+- **Readied** (0x2A8C14, in each step by the button's part 0x2A7FE0): while the action "SwitchGunMode", the button R, is held, the secondary gun is the one that fires, and else the primary one. The gun that fired until then still hears the fire button of that step, and the
+  other one shoots. When she is deaf the primary one comes back, but not while the way to another room is black. The ball's part tells Samus's, and as she comes out of the ball what was asked for last counts (0x2A9E9C).
+- **The next one** (0x2AABEC): the action "SwitchGun" goes to the next group of beams whose first gun she has, or, while the secondary ones are ready, to the next of those. That also comes by itself when a gun other than the first is readied and has none left.
 - **How it fires** (+0xB0): 1, or 2 while the ability is on that fires in bursts (0x2A8E1C).
 
-Ported: the primary guns' groups, the choice, and the class of the power beam. The log names each other gun of the actor files once, and there is none in its place. **Not ported:** those guns, the charge (`end_charge` is its place), a change of beam that goes back
+### The missiles
+
+`AddSecondaryGun` (0x2A91D4, 0x2A8EB0) has these values, in this order: the gun's name, its class, the actor that it fires, **the seconds between two shots**, the item for how many she can have, the item for how many she has left, the effect at the muzzle, and whom it tells of
+a shot. The number goes to +0x18 of the gun, which 0x5CC408 holds against the game's time since the last shot: 0.25 for the missile, 0.5 for the Super Missile.
+
+- **A new game's missiles** are the script's `Init.tNewGameInventory.ITEM_WEAPON_MISSILE_MAX`, 24, a number that the script's code puts at that very name. The function that fills her inventory for a new game (line 94 of that script) then sets how many she has (`ITEM_WEAPON_MISSILE_CURRENT`) to the same.
+- **She can fire one** (0x5AA9A8) when one is left, the last one is long enough ago, and one of the actor is at rest in the store ([entities.md](entities.md), "The store"): the missile's actor file has 16 made ahead, so never more than 16 fly.
+- **Her cannon** has three parts for it in her model (0x252CBC, 0x252064): `C01_MuzzleClosed_Ch`, or, readied, `C01_MuzzleOpened_Ch` with `C01_Missile_Ch` in it. In each step the missile in it is seen only while one can be fired (0x252DB0), so not for the quarter of a second after a
+  shot, and not when none is left: then the cannon opens all the same, and the button fires nothing.
+- **One less** (0x252170). After the last one the original fills up from the amiibo's reserve tank, if she has it; that isn't ported.
+
+Ported: the primary guns' groups, the choice, the secondary guns, and the classes of the power beam and of the missiles' gun, of which the missile itself doesn't leave yet (`CMissileGun::fire`, 0x2DC420). The log names each other gun of the actor files once, and there is none in
+its place. **Not ported:** those guns, the reserve tank, the charge (`end_charge` is its place), a change of beam that goes back
 after a shot (+0xB8, +0xBC), the effects and sounds, and what the displays and scripts are told of a change.
 
 ## How it is checked
@@ -107,7 +121,8 @@ after a shot (+0xB8, +0xBC), the effects and sounds, and what the displays and s
 `shot_pictures`: the set-up's numbers, and Samus's shots, plain, charged and three at once, among drawn walls: after each step what every shot keeps, the lists and the corners made of them. `shot_picture_corners`: drawn pictures, mirrored, turned or not, without a size, more than there is With both, the material's settings and what is told to it. `draw_billboards_0058D740`, `draw_billboards_twice_0058BDC0`: every setting and draw. `draw_world_0058F59C`: their place in the order among models. `kinds_of_surface`: the vertex program. `samus_in_play` counts the draws of each shot, and leaves the level while one flies.
 room for.
 
-`guns`: made, chosen, reset and renewed, over drawn guns of the power beam's class in drawn groups and ranks, with items that she or the other player has or not. Not in the test: the change from Samus to the ball.
+`guns`: made, chosen, reset and renewed, over drawn guns of the power beam's and the missiles' classes, in drawn groups and ranks, with items that she or the other player has or not; readied and put away by the buttons, by the ball's part and as she begins to play again; how many are
+left, whether one can be fired, and which parts of her model are shown. `samus_in_play` holds R in the first level, with missiles and without.
 
 `samus_shoots`: Samus with drawn models, animation trees, actions and their tags, walking, jumping, crouching and aiming freely, while the fire button is tapped, held, held from before, and let go and pressed within a step. The whole step is compared, in the order above:
 her buttons' messages, aim, movement, gun, animation, model, "FIRE" and the shots, on both sides from the same place. Compared after each: what her movement, animations, aim, gun and "FIRE" keep, and every shot. `samus_shoots_in_first_level`: the same with her own files, her recoils

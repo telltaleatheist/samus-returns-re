@@ -7,6 +7,7 @@
 #include "game/base/memory_stream.h"
 #include "game/base/named_values.h"
 #include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
 #include "game/graphics/animation_nodes.h"
 #include "game/graphics/animation_tree.h"
 #include "game/reflection/class_table.h"
@@ -15,7 +16,9 @@
 #include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
 #include "game/world/entity.h"
+#include "game/world/entity_lists.h"
 #include "game/world/fire_component.h"
+#include "game/world/sub_areas.h"
 
 namespace msr::game {
 namespace {
@@ -52,7 +55,7 @@ void CGunComponent::prepare() {
     m_hears.m_part = this;
 }
 
-// Left out: a change of beam that goes back (vtable +0x88, 0x0034CE40), what the guns do in each step (their +0x50 and +0x54: the charge's effects), the
+// Left out: a change of beam that goes back (vtable +0x88, 0x0034CE40), what all guns do in each step (their +0x54: the charge's effects), the
 // charge's sound, what displays and scripts hear (+0xDC to +0xDF), and the attacks in a spin (0x0034D41C).
 void CGunComponent::step(float delta) {
     CComponent::step(delta);
@@ -61,26 +64,32 @@ void CGunComponent::step(float delta) {
         const float left = crt::canonical(mA8 - delta);
         mA8 = left <= 0 ? 0 : left;
     }
+    if (CGun* const gun = in_use()) gun->step_in_use();
     if (mAC) mAC = false, shoot(m_uses_first);
 }
 
-// Left out: the button for another beam (0x002AABEC) and the one for the secondary guns (0x002A8C14), and that nothing is heard while the map is open on the
-// touch screen (+0x24C2 of an object of the game's).
+// The gun that fired until now hears the button, and then the other one may be the one that shoots. While the way to another room is black the gun stays as it
+// is. Left out: that nothing is heard while the map is open on the touch screen (+0x24C2 of an object of the game's).
 void CGunComponent::hear_input() {
     const auto* const stick = dynamic_cast<const PlayerStick*>(entity->way(Way::kInput));
     const auto* const input = dynamic_cast<const CInputComponent*>(stick);
     if (!stick || (input && input->is_input_ignored())) {
+        if (!g_sub_areas || g_sub_areas->crossing() != SubAreas::Crossing::kFaded) use_second(false);   // FIX (A): the original makes the sub-areas
         end_charge();
         return m_hears.m_messages.clear();
     }
     const bool held = mDA;
-    bool may_charge = false;
+    bool may_charge = false, readies = false;
     mDA = false;
-    for (const PlayerActionMessage& each : m_hears.m_messages)
+    for (const PlayerActionMessage& each : m_hears.m_messages) {
+        if (each.event == InputEvent::kPressed && each.action == PlayerAction::kSwitchGun) next_gun();
         if (each.event == InputEvent::kHeld && each.action == PlayerAction::kFire) mDA = true, may_charge = !action_has(*entity, "Cant Charge");
+        if (each.event == InputEvent::kHeld && each.action == PlayerAction::kSwitchGunMode) readies = true;
+    }
     m_hears.m_messages.clear();
-    CGun* const gun = m_uses_first ? m_gun : nullptr;   // the secondary ones aren't ported
+    CGun* const gun = in_use();
     const int answer = !gun || held == mDA ? 0 : mDA ? gun->pressed() : gun->let_go();
+    use_second(readies);
     if (answer == 1) shoot(m_uses_first);
     hold_charge(may_charge && answer == 0);
 }
@@ -89,7 +98,7 @@ void CGunComponent::hear_input() {
 // ("Gun Unpossess Check Cant Fire"), and that a creature she is locked on may forbid the kept shot ("Buffer Input Action Forbidden").
 void CGunComponent::shoot(bool first) {
     static const StringId kCantFire("Cant Fire"), kBuffer("Buffer Input"), kBufferAction("Buffer Input Action"), kFire("Fire Action"), kShot("Fire Action Shot");
-    CGun* const gun = first ? m_gun : nullptr;
+    CGun* const gun = first ? static_cast<CGun*>(m_gun) : m_second;
     CAnimationComponent* const its = animation_of(*entity);
     if (!gun || !its || !its->m_tree) return;        // FIX (A): the original reads through null without an animation
     if (const ActionCall::Span* const cant = its->m_tree->tag(kCantFire)) {
@@ -131,12 +140,12 @@ void CGunComponent::fire_nothing() {
 
 // Not kept: its effects, its sounds and their loudness, and whom it tells of a shot.
 void CGunComponent::add_primary_gun(MemoryStream& given) {
-    Text name, type, item, unused;
+    Text name, type, actor, item, unused;
     float between = 0;
     int32_t group = -1, rank = -1;
     given.read_text(name);
     given.read_text(type);
-    given.read_text(unused);
+    given.read_text(actor);
     given.read(&between, sizeof between);
     given.read_text(item);
     for (int i = 0; i < 5; ++i) given.read_text(unused);
@@ -148,6 +157,7 @@ void CGunComponent::add_primary_gun(MemoryStream& given) {
     if (group < 0) return;                           // FIX (A): the original writes before its list
     std::unique_ptr<CPrimaryGun> gun(static_cast<CPrimaryGun*>(its->code->create()));
     gun->m_name = StringId(name);
+    gun->m_actor = StringId(actor);
     gun->m_entity = entity;
     gun->m_between = between;
     gun->m_fired_at = -between;
@@ -158,8 +168,30 @@ void CGunComponent::add_primary_gun(MemoryStream& given) {
     m_groups[group].push_back(std::move(gun));
 }
 
+// Not kept: the effect at the muzzle, and whom it tells of a shot.
+void CGunComponent::add_secondary_gun(MemoryStream& given) {
+    Text name, type, actor, item, left_item;
+    float between = 0;
+    given.read_text(name);
+    given.read_text(type);
+    given.read_text(actor);
+    given.read(&between, sizeof between);
+    given.read_text(item);
+    given.read_text(left_item);
+    const CClass* const its = class_table().find(StringId(type));
+    if (!its || !its->code->create || !its->derives_from(&CSecondaryGun::s_class))
+        return log_once(std::string("A gun of Samus's that isn't ported: ") + name);
+    std::unique_ptr<CSecondaryGun> gun(static_cast<CSecondaryGun*>(its->code->create()));
+    gun->m_name = StringId(name);
+    gun->m_actor = StringId(actor);
+    gun->m_entity = entity;
+    gun->m_between = between;
+    gun->m_fired_at = -between;
+    gun->m_item = StringId(item);
+    gun->m_left_item = StringId(left_item);
+    m_seconds.push_back(std::move(gun));
+}
 
-void CGunComponent::add_secondary_gun(MemoryStream&) { left_out("AddSecondaryGun"); }
 void CGunComponent::select_gun(MemoryStream& given) {
     Text name;
     bool primary = true;
@@ -168,7 +200,7 @@ void CGunComponent::select_gun(MemoryStream& given) {
     given.read(&primary, sizeof primary);
     end_charge();
     if (primary) select(StringId(name));
-    else log_once(std::string("A gun of Samus's that isn't ported: ") + name);
+    else select_second(StringId(name));
 }
 
 void CGunComponent::set_charge(MemoryStream&) { left_out("SetGunChargeParams"); }
@@ -180,22 +212,66 @@ void CGunComponent::set_billboards(MemoryStream&) { left_out("SetBillBoardGroupP
 bool CGunComponent::select(const StringId& name) {
     const auto found = std::ranges::find_if(m_groups, [&name](const auto& group) { return !group.empty() && group[0]->m_name == name && group[0]->is_owned(); });
     if (found == m_groups.end() || (*found)[0].get() == m_gun) return false;
-    put_away_gun();
+    put_down(m_gun);
     m_gun = (*found)[0].get();
     take(*m_gun);
     return true;
 }
 
+// Left out: that the script "OnMissileWeaponChanged" hears of it.
+bool CGunComponent::select_second(const StringId& name) {
+    const auto found = std::ranges::find_if(m_seconds, [&name](const auto& gun) { return gun->m_name == name && gun->is_owned(); });
+    if (found == m_seconds.end() || found->get() == m_second) return false;
+    put_down(m_second);
+    m_second = found->get();
+    take(*m_second);
+    return true;
+}
+
+// Left out: what the touch screen shows of it (0x001F452C, and +0xDD).
+void CGunComponent::use_second(bool second) {
+    const CEntity* const samus = game_entities().m_first_player.get();
+    if (auto* const hers = samus && samus != entity ? dynamic_cast<CGunComponent*>(samus->way(Way::kGun)) : nullptr) hers->use_second(second);
+    m_first_asked = !second;
+    if (!m_second || !m_gun || m_gun->m_in_use != second || !m_second->is_owned()) return;
+    put_down(second ? static_cast<CGun*>(m_gun) : m_second);
+    m_uses_first = !second;
+    if (second && m_second->left() <= 0 && m_seconds[0].get() != m_second) next_gun();
+    take(*in_use());
+}
+
+// Left out: with the ability that fires in bursts one of the beams is passed over.
+void CGunComponent::next_gun() {
+    const CEntity* const samus = game_entities().m_first_player.get();
+    if (auto* const hers = samus && samus != entity ? dynamic_cast<CGunComponent*>(samus->way(Way::kGun)) : nullptr) return hers->next_gun();
+    size_t now = 0;
+    if (m_uses_first) {
+        for (size_t i = 0; i < m_groups.size(); ++i)
+            if (std::ranges::any_of(m_groups[i], [this](const auto& gun) { return gun.get() == m_gun; })) now = i;
+        for (size_t i = 1; i < m_groups.size(); ++i) {
+            const auto& group = m_groups[(now + i) % m_groups.size()];
+            if (!group.empty() && group[0]->is_owned()) return void(select(group[0]->m_name));   // FIX (A): the original reads through null at an empty group
+        }
+        return;
+    }
+    for (size_t i = 0; i < m_seconds.size(); ++i)
+        if (m_seconds[i].get() == m_second) now = i;
+    for (size_t i = 1; i < m_seconds.size(); ++i) {
+        const CSecondaryGun& next = *m_seconds[(now + i) % m_seconds.size()];
+        if (next.is_owned()) return void(select_second(next.m_name));
+    }
+}
+
 // Left out: with the ability that fires in bursts +0xB0 is 2 (0x002A8E1C).
-void CGunComponent::take(CPrimaryGun& gun) {
-    gun.taken();
+void CGunComponent::take(CGun& gun) {
+    gun.taken(*this);
     mB0 = 1;
 }
 
-void CGunComponent::put_away_gun() {
-    if (!m_gun) return;
+void CGunComponent::put_down(CGun* gun) {
+    if (!gun) return;
     if (mC8) mAC = false;
-    m_gun->put_away();
+    gun->put_away();
     end_charge();
 }
 
@@ -207,7 +283,7 @@ void CGunComponent::use_strongest() {
     for (auto& each : group)
         if (each->is_owned() && rank < each->m_rank) rank = each->m_rank, best = &each;
     const bool changes = best && *best != group[0], was_in_use = changes && group[0].get() == m_gun;
-    if (was_in_use) put_away_gun();
+    if (was_in_use) put_down(m_gun);
     if (changes) std::swap(group[0], *best);
     if (m_gun && !was_in_use) return;
     m_gun = group[0].get();
@@ -223,17 +299,24 @@ void CGunComponent::renew() {
 
 void CGunComponent::begins_to_play(CEntity* before) {
     renew();
-    if (const auto* const other = before ? dynamic_cast<const CGunComponent*>(before->part(StringId("GUN"))) : nullptr) mDA = other->mDA;
+    const auto* const other = before ? dynamic_cast<const CGunComponent*>(before->part(StringId("GUN"))) : nullptr;
+    if (!other) return;
+    use_second(m_second && m_second->is_owned() && !other->m_first_asked);
+    mDA = other->mDA;
 }
 
 // Left out: a script hears that the secondary guns changed.
 void CGunComponent::player_is_reset(Blackboard&) {
     end_charge();
     m_gun = m_groups.empty() || m_groups[0].empty() ? nullptr : m_groups[0][0].get();   // FIX (A): the original reads through null
-    m_uses_first = true;
+    m_second = m_seconds.empty() ? nullptr : m_seconds[0].get();                          // the same
+    m_uses_first = m_first_asked = true;
     mA8 = 0;
     mAC = mC8 = mDA = false;
+    if (m_gun) m_gun->show_taken(*this);
+    if (m_second) m_second->show_taken(*this);
     use_strongest();
+    use_second(false);
 }
 
 // @ 0x0034C95C

@@ -1,4 +1,4 @@
-// The guns that Samus's gun part holds, and how they fire. The power beam's alone is ported. docs/shots.md, "Her guns".
+// The guns that Samus's gun part holds, and how they fire. The power beam's and the missiles' are ported. docs/shots.md, "Her guns".
 #pragma once
 #include <cstdint>
 
@@ -9,6 +9,7 @@
 namespace msr::game {
 
 class CEntity;
+class CGunComponent;
 
 // vtable 0x006E0600
 class CGun : public CTypedObject {
@@ -18,7 +19,11 @@ class CGun : public CTypedObject {
     const CClass* get_class() const override { return &s_class; }
 
     bool is_owned() const;                           // she has the item it needs, or it needs none. @ 0x005CC004
-    virtual void taken() { m_in_use = true; }        // vtable +0x58, less its sound. @ 0x0051B778
+    // It is chosen, though it may be a gun of the other kind that fires now. vtable +0x58, less its sound. @ 0x0051B778
+    void taken(const CGunComponent& by) { m_in_use = true, show_taken(by); }
+    // Her model shows whether it is the one that fires. vtable +0x70; of the beams only effects, which are left out
+    virtual void show_taken(const CGunComponent&) {}
+    virtual void step_in_use() {}                    // vtable +0x50, in each step while it is the one that fires; of the beams nothing
     virtual void put_away() { m_in_use = false; }    // vtable +0x5C. @ 0x0051AE08
 
     // What the fire button does to it. The gun part fires it when the answer is 1.
@@ -28,7 +33,7 @@ class CGun : public CTypedObject {
     virtual bool fire(const FireKind& how) = 0;      // vtable +0x18. Whether a shot left it, also one that ended at once
     virtual void fired();                            // vtable +0x1C. Left out: the muzzle's effects. @ 0x0051B698
 
-    // +0x08 not kept, 4 bytes: its third text in the actor file
+    StringId m_actor;                                // +0x08, the class of the actor that it fires; of the beams nothing reads it
     CEntity* m_entity = nullptr;                     // +0x0C
     StringId m_name;                                 // +0x10
     StringId m_item;                                 // +0x14
@@ -81,6 +86,52 @@ class CPowerBeamGun : public CBeamGun {
 
  private:
     bool fire_one(const FireKind& how, const Vector3& muzzle, const Vector3& direction, uint8_t aims);   // @ 0x002B0A94
+};
+
+// vtable 0x006CCF88. The guns that she readies, whose shots are counted.
+class CSecondaryGun : public CGun {
+ public:
+    static CClass s_class;   // @ 0x0079038C
+    static void declare(Declare<CSecondaryGun>&) {}                  // @ 0x002B2370
+    const CClass* get_class() const override { return &s_class; }
+
+    virtual float left() const = 0;                  // vtable +0xA4, how many she has
+    virtual float most() const = 0;                  // vtable +0xA0, how many she can have
+
+    StringId m_left_item;                            // +0x15AC, whose amount says how many there are; that of m_item how many there can be
+
+ protected:
+    CSecondaryGun() = default;                       // @ 0x002B2374
+};
+
+// vtable 0x006CE930
+class CMissileBaseGun : public CSecondaryGun {
+ public:
+    static CClass s_class;   // @ 0x0078FD38
+    static void declare(Declare<CMissileBaseGun>&) {}                // @ 0x002DC0A4
+    const CClass* get_class() const override { return &s_class; }
+
+    bool can_fire() const override;                  // one is left, the last one is long enough ago, and not all of the store's fly. @ 0x005AA9A8
+    float left() const override;                     // of who plays. @ 0x002DB8A8
+    float most() const override;                     // @ 0x002DB884
+
+ protected:
+    CMissileBaseGun() = default;                     // @ 0x002DC88C
+};
+
+// vtable 0x006CBDF4
+class CMissileGun : public CMissileBaseGun {
+ public:
+    static constexpr uint32_t k3dsSize = 0x15B0;
+    static CClass s_class;   // @ 0x0078FDC4
+    static void declare(Declare<CMissileGun>&) {}                    // @ 0x00252DAC
+    const CClass* get_class() const override { return &s_class; }
+
+    void put_away() override;                        // her cannon shuts. @ 0x00252064
+    void show_taken(const CGunComponent& by) override;   // it opens. @ 0x00252CBC
+    void step_in_use() override;                     // the missile in it is seen while it can be fired. @ 0x00252DB0
+    bool fire(const FireKind& how) override;         // not ported (0x002DC420): none leaves it, and none is counted
+    void count_one();                                // vtable +0xA8, she has one less. @ 0x00252170
 };
 
 }  // namespace msr::game

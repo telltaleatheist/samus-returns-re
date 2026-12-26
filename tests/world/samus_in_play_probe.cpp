@@ -80,7 +80,7 @@ constexpr uint32_t kAsk = 60, kPut = 200, kJump = 210, kHeldFor = 8, kPush = 260
                    kFreely = 545, kFreeSlant = 565, kFreeEnds = 585, kFreed = 605, kLowered = 660,
                    kCrouches = 662, kCrouchAims = 690, kCrouchFreely = 710, kStandsUp = 735, kUpAgain = 830,
                    kRuns = 836, kArrived = 1041, kBlocked = 1120, kOpens = kBlocked + 2, kBreaksSecond = kOpens + 20, kGoesOn = kOpens + 40, kAllBack = kOpens + 185, kPast = kAllBack + 110, kFalls = kPast + 2, kFallen = kPast + 100, kShoots = kPast + 104,
-                   kStepsOn = kShoots + 444, kSteppedOn = kStepsOn + 150, kDoors = kSteppedOn, kFoe = kDoors + 900, kLastShot = kFoe + 360, kLeaves = kLastShot + 4, kFrames = kLeaves + 65;
+                   kStepsOn = kShoots + 444, kSteppedOn = kStepsOn + 150, kDoors = kSteppedOn, kFoe = kDoors + 900, kReadies = kFoe + 360, kLastShot = kReadies + 100, kLeaves = kLastShot + 4, kFrames = kLeaves + 65;
 constexpr int kAcross = gfx::SettingsRenderer::kAcross, kLength = gfx::SettingsRenderer::kTopLength;
 const char* const pictures = std::getenv("MSR_PICTURES");
 int right = 0, wrong = 0;
@@ -441,6 +441,36 @@ void foe(uint32_t frame, CEntity& samus) {
     if (step == kLastFire + 10) check(died_at && died_at + 40 < frame && its->m_life == 0 && hit_at == died_at && actions_of(*it) == "death" && is_usual(), "it lies there, and her shots go past");
 }
 
+// The button R held: her cannon opens and a missile is seen in it. Let go: it shuts. Without a missile left it opens, but none is in it and none is fired.
+void readies(uint32_t frame, CEntity& samus) {
+    static const char *const kLeft = "ITEM_WEAPON_MISSILE_CURRENT", *const kMost = "ITEM_WEAPON_MISSILE_MAX";
+    const uint32_t step = frame - kReadies;
+    auto* const input = dynamic_cast<CInputComponent*>(samus.way(Way::kInput));
+    const auto* const items = dynamic_cast<const CInventoryComponent*>(samus.way(Way::kInventory));
+    const auto* const gun = dynamic_cast<const CGunComponent*>(samus.way(Way::kGun));
+    ModelObject* const model = samus.way(Way::kModelUpdater)->drawn_model()->model();
+    const auto shows = [&](bool missile, bool open) {
+        const auto one = [&](const char* name) { const ObjectMeshId* const its = model->find_id(name_hash(name)); return its && its->m_shown; };
+        return one("C01_Missile_Ch") == missile && one("C01_MuzzleOpened_Ch") == open && one("C01_MuzzleClosed_Ch") == !open;
+    };
+    static float fired_at = 0;
+    if (step == 0) {
+        std::printf("missiles: %.0f of %.0f, %d made ahead, %.3f s between two\n", double(items->amount(StringId(kLeft))), double(items->amount(StringId(kMost))), g_entity_store->at_rest(StringId("missile")),
+                    double(gun->m_second ? gun->m_second->m_between : 0));
+        check(items->amount(StringId(kLeft)) > 0 && items->amount(StringId(kLeft)) == items->amount(StringId(kMost)), "a new game gives her missiles, as many as she can have");
+        check(gun->m_second && gun->m_second->m_name == StringId("Missile") && !gun->uses_second() && shows(false, false), "her cannon is shut");
+    }
+    if (step == 10 || step == 50) check(gun->in_use() == gun->m_second && shows(step == 10, true), step == 10 ? "with R held it is open, and a missile in it" : "without a missile left it opens too, but none is in it");
+    if (step == 25 || step == 95) check(gun->in_use() == gun->m_gun && shows(false, false), "let go, it shuts");
+    if (step == 30) script::call("Game.SetItemAmount", {"Samus", kLeft, 0.0f});
+    if (step == 50) fired_at = gun->m_second->m_fired_at;
+    if (step == 65) check(gun->uses_second() && gun->m_second->m_fired_at == fired_at && gun->m_gun->m_fired_at < g_game->m_game_time - 1 && items->amount(StringId(kLeft)) == 0, "and the fire button fires nothing");
+    if (step == 90) script::call("Game.SetItemAmount", {"Samus", kLeft, items->amount(StringId(kMost))});
+    if (step == 0 || step == 10 || step == 25 || step == 50) save(frame);
+    if ((step >= 5 && step < 20) || (step >= 40 && step < 80)) input->m_listener.take({kInputR, step == 5 || step == 40 ? InputEvent::kPressed : InputEvent::kHeld, 0.0f, 1.0f});
+    if (step >= 55 && step < 58) input->m_listener.take({kInputY, static_cast<InputEvent>(step - 55 + 1), 0.0f, 1.0f});
+}
+
 void at_step(uint32_t frame) {
     step_now = frame;
     GameObject& game = *g_game;
@@ -689,7 +719,8 @@ void at_step(uint32_t frame) {
     if (frame >= kShoots) shoots(frame, *samus);
     if (frame >= kStepsOn && frame < kSteppedOn) steps_on(frame, *samus, *movement);
     if (frame >= kDoors && frame < kFoe) doors(frame, *samus, *movement);
-    if (frame >= kFoe && frame < kLastShot) foe(frame, *samus);
+    if (frame >= kFoe && frame < kReadies) foe(frame, *samus);
+    if (frame >= kReadies && frame < kLastShot) readies(frame, *samus);
     if (frame >= kLastShot && frame < kLastShot + 3)
         dynamic_cast<CInputComponent*>(samus->way(Way::kInput))->m_listener.take({kInputY, static_cast<InputEvent>(frame - kLastShot + 1), 0.0f, 1.0f});
     if (frame == kLeaves) game.ask_for_mode(String("MAINMENU"));
@@ -748,6 +779,6 @@ int main() {
     check(!g_shots.m_pictures.m_shown[0][0] && !g_shots.m_pictures.m_shown_glows[0][1], "the shots' pictures go with the game");
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 119 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 119 && !wrong ? 0 : 1;
+    if (right != 126 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 126 && !wrong ? 0 : 1;
 }

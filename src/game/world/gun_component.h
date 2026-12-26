@@ -1,4 +1,4 @@
-// Samus's guns, as her actor file names them, and the one in use. Of them the power beam's alone is ported: the log names the others, and the
+// Samus's guns, as her actor file names them, and the one in use. Of them the power beam's and the missiles' are ported: the log names the others, and the
 // calls about them do nothing. docs/shots.md, "Her guns" and "From the button to the shot".
 #pragma once
 #include <cstdint>
@@ -29,13 +29,17 @@ class CGunComponent : public CComponent {
     void step(float delta) override;                                 // @ 0x002AC8D4
 
     void renew() override;                                           // @ 0x002A945C
-    void begins_to_play(CEntity* before) override;                   // @ 0x002A9E9C, less the secondary guns
+    void begins_to_play(CEntity* before) override;                   // @ 0x002A9E9C
     void left(ScenarioEntities&) override { end_charge(); }          // @ 0x002ABAAC
     void player_is_reset(Blackboard& kept) override;                 // @ 0x002A7CAC, with 0x002AA184
 
-    CGun* in_use() const { return m_gun; }           // the secondary one while that is chosen. @ 0x002A8AFC
+    CGun* in_use() const { return m_uses_first ? static_cast<CGun*>(m_gun) : m_second; }   // the one that fires. @ 0x002A8AFC
+    // The secondary gun fires from now on, or the primary one again. Samus's own part is told too, when this is the ball's. @ 0x002A8C14
+    void use_second(bool second);
+    void next_gun();                                 // of those that fire now, the next one that she has: the button "SwitchGun". @ 0x002AABEC
     // To the first gun of a group, by its name. False when there is none, she doesn't have it, or it is in use already. @ 0x002AD648
     bool select(const StringId& name);
+    bool select_second(const StringId& name);        // the same of the secondary ones
     bool uses_second() const { return !m_uses_first; }               // @ 0x0020A348
     // A jump begins: what her part "FIRE" would fire next isn't fired. @ 0x002AB1A0
     void fire_nothing();
@@ -43,7 +47,7 @@ class CGunComponent : public CComponent {
 
     // By name, from actor files and scripts. Those that only a gun which isn't ported needs say so in the log.
     void add_primary_gun(MemoryStream& given);                       // @ 0x002A874C, with 0x002A8368
-    void add_secondary_gun(MemoryStream&);                           // @ 0x002A91D4
+    void add_secondary_gun(MemoryStream& given);                     // @ 0x002A91D4, with 0x002A8EB0
     void select_gun(MemoryStream& given);                                 // @ 0x002AD8C8
     void set_charge(MemoryStream&);                                  // @ 0x002AA934
     void set_boost(MemoryStream&);                                   // @ 0x002AAB5C
@@ -53,10 +57,11 @@ class CGunComponent : public CComponent {
     // +0x34 not kept, 16 bytes: whom it tells of a shot
     PlayerActionListener m_hears;                    // +0x44, "GUN_INPUT"
     std::vector<std::vector<std::unique_ptr<CPrimaryGun>>> m_groups;   // +0x6C, by the gun's group, the one that counts first
-    // +0x84 not kept, 24 bytes: the secondary guns, missiles and the like
+    std::vector<std::unique_ptr<CSecondaryGun>> m_seconds;             // +0x84, missiles and the like, in the actor file's order
     CPrimaryGun* m_gun = nullptr;                    // +0x9C, the primary one in use
-    // +0xA0 not kept, 4 bytes: the secondary one
+    CSecondaryGun* m_second = nullptr;               // +0xA0, the secondary one
     bool m_uses_first = true;                        // +0xA4, a primary gun, not a secondary one
+    bool m_first_asked = true;                       // +0xA5, what use_second() was last asked for, whether she could or not
     bool mA6 = false;                                // +0xA6, the animations are those of a shot's recoil
     float mA8 = 0;                                   // +0xA8, the same while it is above 0
     bool mAC = false;                                // +0xAC, a shot is kept for the next step: her action didn't let her fire. The free aim's animation comes at once, without passing over
@@ -64,14 +69,14 @@ class CGunComponent : public CComponent {
     bool mC8 = false;                                // +0xC8, with the stick pushed ahead she always aims ahead
     // +0xD8 not kept, 2 bytes: a charged shot that is forced, and the shot's bit 0x100
     bool mDA = false;                                // +0xDA, the fire button is held
-    // +0xDC not kept, 104 bytes: nothing ported reads it
+    // +0xDB not kept, 105 bytes: nothing ported reads it. While +0xDB is on, which a script sets (0x002AB168), no gun changes
 
  private:
     void hear_input();                               // @ 0x002A7FE0
     void shoot(bool first);                          // the primary gun or the secondary one, if she may now. @ 0x002AC270
     void recoil(NamedValues& says);                  // her action says how. @ 0x002A9F5C
-    void take(CPrimaryGun& gun);                     // vtable +0x94, less the displays and the sound. @ 0x002A9680
-    void put_away_gun();                             // vtable +0x98, less a charge. @ 0x002AA838
+    void take(CGun& gun);                            // vtable +0x94, less the displays and the sound. @ 0x002A9680
+    void put_down(CGun* gun);                        // vtable +0x98, less a charge. @ 0x002AA838
     void use_strongest();                            // vtable +0x84: of the first group, the one that she has of the greatest rank. @ 0x002AC024
     // Left out: with the button held a charge begins or goes on, when `may` (the last part of 0x002A7FE0, and vtable +0x8C, 0x0034BD28).
     void hold_charge(bool /*may*/) {}

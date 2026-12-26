@@ -13,28 +13,59 @@
 #include "game/engine/blackboard.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/lua/script_garbage.h"
 #include "game/reflection/class.h"
+#include "game/graphics/model_in_pass.h"
+#include "game/graphics/model_object.h"
+#include "game/world/actor_classes.h"
 #include "game/world/entity_lists.h"
+#include "game/world/entity_store.h"
 #include "game/world/gun_component.h"
 #include "game/world/inventory_component.h"
+
+extern "C" {
+#include "lauxlib.h"
+}
 
 using namespace msr;
 using namespace msr::game;
 
 namespace {
 
+const char* const kParts[] = {"C01_Missile_Ch", "C01_MuzzleClosed_Ch", "C01_MuzzleOpened_Ch"};
+
+// Her model: three parts that can be shown, and one of another name.
+struct Model : CComponent {
+    DrawnModel item;
+    Model() {
+        auto* const object = new ModelObject;
+        for (const char* const each : kParts) object->m_ids.push_back({StringId(each)});
+        item.m_drawn = object;
+    }
+    DrawnModel* drawn_model() override { return &item; }
+};
+
 struct Two {
     CEntity her, other;
     CInventoryComponent hers, others;
     CCharClassComponent settings;
-    CGunComponent gun;
+    CInputComponent input;
+    CGunComponent gun, balls;
+    Model model;
     explicit Two(bool has_inventory) {
         if (has_inventory) her.ways[static_cast<size_t>(Way::kInventory)] = &hers;
         other.ways[static_cast<size_t>(Way::kInventory)] = &others;
         gun.entity = &her, gun.settings = &settings;
+        balls.entity = &other, balls.settings = &settings;
+        her.ways[static_cast<size_t>(Way::kGun)] = &gun;
+        her.ways[static_cast<size_t>(Way::kInput)] = &input;
+        her.ways[static_cast<size_t>(Way::kModelUpdater)] = &model;
+        other.ways[static_cast<size_t>(Way::kGun)] = &balls;
+        settings.name = StringId("GUN"), other.parts.append(&balls);
         game_entities().m_first_player = EntityHandle(&her);
         game_entities().m_second_player = EntityHandle(&other);
     }
+    ~Two() { other.parts.remove_at(0); }                 // it isn't the entity's to delete
 };
 
 void text(MemoryStream& to, const std::string& what) { to.write(what.c_str(), static_cast<uint32_t>(what.size() + 1)); }
@@ -44,12 +75,21 @@ void show(const CGunComponent& part) {
     for (size_t g = 0; g < part.m_groups.size(); ++g)
         for (size_t i = 0; i < part.m_groups[g].size(); ++i)
             if (part.m_groups[g][i].get() == part.m_gun) in_use = std::to_string(g) + " " + std::to_string(i);
-    std::printf("part %s %d %x %d %d %d %d\n", in_use.c_str(), part.m_uses_first, std::bit_cast<uint32_t>(part.mA8), part.mAC, part.mB0, part.mC8, part.mDA);
+    for (size_t i = 0; i < part.m_seconds.size(); ++i)
+        if (part.m_seconds[i].get() == part.m_second) in_use += " " + std::to_string(i);
+    std::printf("part %s %d %d %x %d %d %d %d\n", in_use.c_str(), part.m_uses_first, part.m_first_asked, std::bit_cast<uint32_t>(part.mA8), part.mAC, part.mB0, part.mC8, part.mDA);
     for (size_t g = 0; g < part.m_groups.size(); ++g)
         for (const auto& gun : part.m_groups[g])
             std::printf("gun %zu %s %s %x %x %d %d %d\n", g, gun->m_name.c_str(), gun->m_item.empty() ? "-" : gun->m_item.c_str(), std::bit_cast<uint32_t>(gun->m_between),
                         std::bit_cast<uint32_t>(gun->m_fired_at), gun->m_in_use, gun->m_group, gun->m_rank);
-    std::printf(".\n");
+    for (const auto& gun : part.m_seconds) {
+        if (part.entity) std::printf("second %s %s %s %s %x %x %d %d %x %x\n", gun->m_name.c_str(), gun->m_actor.c_str(), gun->m_item.empty() ? "-" : gun->m_item.c_str(), gun->m_left_item.c_str(),
+            std::bit_cast<uint32_t>(gun->m_between), std::bit_cast<uint32_t>(gun->m_fired_at), gun->m_in_use, gun->can_fire(), std::bit_cast<uint32_t>(gun->left()), std::bit_cast<uint32_t>(gun->most()));
+    }
+    ModelObject* const model = part.entity->way(Way::kModelUpdater)->drawn_model()->model();
+    std::printf("shown");
+    for (const char* const each : kParts) std::printf(" %d", model->find_id(name_hash(each))->m_shown);
+    std::printf("\n.\n");
     std::fflush(stdout);
 }
 
@@ -59,6 +99,13 @@ int main() {
     build_classes();
     crt::set_game_float_mode();
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
+    lua::g_state = luaL_newstate();              // making an entity collects the scripts' garbage
+    file::Registry no_files;
+    ActorClasses classes(no_files);
+    EntityStore& store = *new EntityStore(game_entities(), classes);   // stays to the end, as does its class
+    CCharClass& stored = *new CCharClass;
+    stored.name = StringId("shot"), stored.is_stored = true, stored.stored = 1;
+    store.make(stored, false);
     std::unique_ptr<Two> two;
     Blackboard kept;
     for (std::string line; std::getline(std::cin, line);) {
@@ -89,6 +136,38 @@ int main() {
             float amount = 0;
             words >> whose >> item >> amount;
             (whose == 1 ? two->hers : two->others).set(StringId(item.c_str()), amount);
+        } else if (what == "add2") {
+            uint32_t between = 0;
+            std::string left;
+            words >> name >> type >> item >> left >> std::hex >> between;
+            MemoryStream given;
+            text(given, name), text(given, type), text(given, "shot"), given.write(&between, 4), text(given, item == "-" ? "" : item), text(given, left), text(given, "burst"), text(given, "told");
+            given.move_to(0);
+            two->gun.add_secondary_gun(given);
+        } else if (what == "select2") {
+            words >> name;
+            MemoryStream given;
+            text(given, name), given.write("\0", 1);
+            two->gun.select_gun(given);
+        } else if (what == "use" || what == "next") {     // told to her own part or to the ball's
+            bool balls = false, second = false;
+            words >> balls >> second;
+            CGunComponent& part = balls ? two->balls : two->gun;
+            what == "use" ? part.use_second(second) : part.next_gun();
+        } else if (what == "count") {
+            static_cast<CMissileGun*>(two->gun.m_second)->count_one();
+        } else if (what == "hear") {                      // whether she is deaf, and the messages: an action and what became of it
+            int action = 0, event = 0;
+            words >> two->input.m_is_deaf;
+            while (words >> action >> event) two->gun.m_hears.m_messages.push_back({PlayerAction(action), InputEvent(event)});
+            two->gun.step(0);
+        } else if (what == "step") {
+            two->gun.in_use()->step_in_use();
+        } else if (what == "begin") {
+            words >> two->balls.m_first_asked >> two->balls.mDA;
+            two->gun.begins_to_play(&two->other);
+        } else if (what == "there") {                     // the time, and how many are at rest
+            words >> g_game->m_game_time >> store.kept().find(StringId("shot"))->value->at_rest;
         } else if (what == "reset") {
             two->gun.player_is_reset(kept);
         } else if (what == "renew") {

@@ -5,10 +5,13 @@
 #include "game/graphics/animation_nodes.h"
 #include "game/graphics/animation_tree.h"
 #include "game/graphics/model_in_pass.h"
+#include "game/graphics/model_object.h"
 #include "game/reflection/declare.h"
 #include "game/tunables/weapon_tunables.h"
 #include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
+#include "game/world/entity_store.h"
+#include "game/world/gun_component.h"
 #include "game/world/inventory_component.h"
 #include "game/world/movement.h"
 
@@ -18,6 +21,25 @@ constinit CClass CGun::s_class = an_abstract_class<CGun, CTypedObject>("CGun");
 constinit CClass CPrimaryGun::s_class = an_abstract_class<CPrimaryGun, CGun>("CPrimaryGun");
 constinit CClass CBeamGun::s_class = an_abstract_class<CBeamGun, CPrimaryGun>("CBeamGun");
 constinit CClass CPowerBeamGun::s_class = a_class<CPowerBeamGun, CBeamGun>("CPowerBeamGun");
+constinit CClass CSecondaryGun::s_class = an_abstract_class<CSecondaryGun, CGun>("CSecondaryGun");
+constinit CClass CMissileBaseGun::s_class = an_abstract_class<CMissileBaseGun, CSecondaryGun>("CMissileBaseGun");
+constinit CClass CMissileGun::s_class = a_class<CMissileGun, CMissileBaseGun>("CMissileGun");
+
+namespace {
+
+// @ 0x00707F68, 0x00707F6C, 0x00707F70
+const StringId& missile_part() { static const StringId its("C01_Missile_Ch"); return its; }
+const StringId& shut_part() { static const StringId its("C01_MuzzleClosed_Ch"); return its; }
+const StringId& open_part() { static const StringId its("C01_MuzzleOpened_Ch"); return its; }
+
+// FIX (A): the original reads through null without a model.
+void show_part_of(const CEntity& entity, const StringId& name, bool shown) {
+    CComponent* const updater = entity.way(Way::kModelUpdater);
+    DrawnModel* const drawn = updater ? updater->drawn_model() : nullptr;
+    if (ObjectMeshId* const part = drawn && drawn->model() ? drawn->model()->find_id(name.hash()) : nullptr) part->m_shown = shown;
+}
+
+}  // namespace
 
 bool CGun::is_owned() const {
     if (m_item.empty()) return true;
@@ -74,6 +96,49 @@ bool CPowerBeamGun::fire_one(const FireKind& how, const Vector3& muzzle, const V
     shot->begin(how, m_entity, false);
     if (leave_gun(*shot, m_entity, muzzle, direction, true)) shot->m_flies = false;
     return true;
+}
+
+bool CMissileBaseGun::can_fire() const {
+    const auto* const items = dynamic_cast<const CInventoryComponent*>(m_entity->way(Way::kInventory));
+    if (items && items->amount(m_left_item) <= 0) return false;
+    return CGun::can_fire() && !m_actor.empty() && g_entity_store && g_entity_store->at_rest(m_actor) > 0;
+}
+
+float CMissileBaseGun::left() const {
+    const CInventoryComponent* const items = items_of_player();
+    return items ? items->amount(m_left_item) : 0;   // FIX (A): the original reads through null without one
+}
+
+float CMissileBaseGun::most() const {
+    const CInventoryComponent* const items = items_of_player();
+    return items ? items->amount(m_item) : 0;        // FIX (A): the same
+}
+
+void CMissileGun::put_away() {
+    CGun::put_away();
+    show_part_of(*m_entity, missile_part(), false);
+    show_part_of(*m_entity, open_part(), false);
+    show_part_of(*m_entity, shut_part(), true);
+}
+
+void CMissileGun::show_taken(const CGunComponent& by) {
+    const bool fires = by.in_use() == this;
+    show_part_of(*m_entity, missile_part(), fires);
+    show_part_of(*m_entity, open_part(), fires);
+    show_part_of(*m_entity, shut_part(), !fires);
+}
+
+void CMissileGun::step_in_use() { show_part_of(*m_entity, missile_part(), can_fire()); }
+
+bool CMissileGun::fire(const FireKind&) {
+    log_once("Samus's missiles can't be fired yet");
+    return false;
+}
+
+// Left out: after the last one the missiles of the amiibo's reserve tank (+0x184 of the game's object).
+void CMissileGun::count_one() {
+    auto* const items = dynamic_cast<CInventoryComponent*>(m_entity->way(Way::kInventory));
+    if (items) items->set(m_left_item, items->amount(m_left_item) - 1);   // FIX (A): the original reads through null without one
 }
 
 }  // namespace msr::game

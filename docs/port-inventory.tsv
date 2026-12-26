@@ -6133,17 +6133,17 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00251FC4	76	4			unknown	none	no evidence	src/game/script/delayed_calls.cpp	script_calls	
 00252010	24	4			lua	weak	related code 0.75, strength 1.5: callers			
 00252028	60	8			samus	weak	related code 1.00, strength 1.0: neighbors	src/game/script/delayed_calls.cpp	script_calls	
-00252064	124	12		694	samus	high	class 0078FDC4: vtable			
-002520E0	144	20	create	694	samus	high	class 0078FDC4: create			
-00252170	268	12		694	samus	high	class 0078FDC4: vtable			
+00252064	124	12		694	samus	high	class 0078FDC4: vtable	src/game/combat/guns.cpp CMissileGun::put_away	guns	
+002520E0	144	20	create	694	samus	high	class 0078FDC4: create	src/game/combat/guns.h	guns	
+00252170	268	12		694	samus	high	class 0078FDC4: vtable	src/game/combat/guns.cpp CMissileGun::count_one	guns	
 0025227C	8		create	694	samus	high	class 0078FE3C: create			
 00252284	844	172	fields	694	samus	high	class 0078FE3C: fields	src/game/tunables/weapon_tunables.cpp CTunableMissile::declare	registrations	
 002525D0	1704	156		694	samus	high	file 694: between 00252284 and 00252C78	src/game/combat/damage_source.cpp DamageSources::add	add_source_Missile_005E3DA0	
 00252C78	36	4		694	samus	high	class 0078FE3C: vtable			
 00252C9C	32	4		694	samus	high	class 0078FE3C: vtable			
-00252CBC	240	12		694	samus	high	class 0078FDC4: vtable			
-00252DAC	4		fields	694	samus	high	class 0078FDC4: fields			
-00252DB0	284	16		694	samus	high	class 0078FDC4: vtable			
+00252CBC	240	12		694	samus	high	class 0078FDC4: vtable	src/game/combat/guns.cpp CMissileGun::show_taken	guns	
+00252DAC	4		fields	694	samus	high	class 0078FDC4: fields	src/game/combat/guns.h	registrations	
+00252DB0	284	16		694	samus	high	class 0078FDC4: vtable	src/game/combat/guns.cpp CMissileGun::step_in_use	guns	
 00252ECC	16			694	samus	high	class 0078FDC4: vtable			
 00252EDC	588	60		851	samus	high	file 851: reads its variable 00798FA4			
 00253128	64		create	851	samus	high	class 00798F84: create			
@@ -7821,36 +7821,36 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002A7E18	216	4		691	samus	high	file 691: between 002A7CAC and 002A7EF0			
 002A7EF0	64		create	691	samus	high	class 0078FBA0: create			
 002A7F30	176			691	samus	high	class 0078FBA0: vtable			
-002A7FE0	904	20		691	samus	high	file 691: between 002A7F30 and 002A874C	src/game/world/gun_component.cpp CGunComponent::hear_input	samus_shoots samus_shoots_in_first_level	
+002A7FE0	904	20		691	samus	high	file 691: between 002A7F30 and 002A874C	src/game/world/gun_component.cpp CGunComponent::hear_input	guns samus_shoots samus_shoots_in_first_level	
 002A8368	996	4		691	samus	high	file 691: between 002A7F30 and 002A874C	src/game/world/gun_component.cpp CGunComponent::add_primary_gun	guns	
 002A874C	608	36		691	samus	high	class 0078FBA0: accessor	src/game/world/gun_component.cpp CGunComponent::add_primary_gun	guns	
 002A89AC	172	8		691	samus	high	file 691: between 002A874C and 002A91D4			
 002A8A58	164	4		691	samus	high	file 691: between 002A874C and 002A91D4			
-002A8AFC	20			691	samus	high	file 691: between 002A874C and 002A91D4			
+002A8AFC	20			691	samus	high	file 691: between 002A874C and 002A91D4	src/game/world/gun_component.h in_use	guns	
 002A8B10	260	4		691	samus	high	file 691: between 002A874C and 002A91D4			
-002A8C14	388	8		691	samus	high	file 691: between 002A874C and 002A91D4			
+002A8C14	388	8		691	samus	high	file 691: between 002A874C and 002A91D4	src/game/world/gun_component.cpp CGunComponent::use_second	guns	
 002A8D98	48			691	samus	high	file 691: between 002A874C and 002A91D4			
 002A8DC8	84	8		691	samus	high	file 691: between 002A874C and 002A91D4			
 002A8E1C	148	4		691	samus	high	file 691: between 002A874C and 002A91D4			
-002A8EB0	804	8		691	samus	high	file 691: between 002A874C and 002A91D4			
-002A91D4	160	16		691	samus	high	class 0078FBA0: accessor			
+002A8EB0	804	8		691	samus	high	file 691: between 002A874C and 002A91D4	src/game/world/gun_component.cpp CGunComponent::add_secondary_gun	guns	
+002A91D4	160	16		691	samus	high	class 0078FBA0: accessor	src/game/world/gun_component.cpp CGunComponent::add_secondary_gun	guns	
 002A9274	60	4		691	samus	high	file 691: between 002A91D4 and 002A92B0			
 002A92B0	428	8		691	samus	high	class 0078FBA0: vtable	src/game/world/gun_component.cpp CGunComponent::prepare	samus_shoots samus_shoots_in_first_level	
 002A945C	148	12		691	samus	high	class 0078FBA0: vtable	src/game/world/gun_component.cpp CGunComponent::renew	guns	
 002A94F0	400	36		691	samus	high	file 691: between 002A945C and 002A9E9C			
 002A9680	2076	4		691	samus	high	file 691: between 002A945C and 002A9E9C	src/game/world/gun_component.cpp CGunComponent::take	guns	
-002A9E9C	192	16		691	samus	high	class 0078FBA0: vtable	src/game/world/gun_component.cpp CGunComponent::begins_to_play		
+002A9E9C	192	16		691	samus	high	class 0078FBA0: vtable	src/game/world/gun_component.cpp CGunComponent::begins_to_play	guns	
 002A9F5C	552	16		691	samus	high	file 691: between 002A9E9C and 002AA260	src/game/world/gun_component.cpp CGunComponent::recoil	samus_shoots samus_shoots_in_first_level	
 002AA184	220	16		691	samus	high	file 691: between 002A9E9C and 002AA260	src/game/world/gun_component.cpp CGunComponent::player_is_reset	guns	
 002AA260	188	8		691	samus	high	class 0078FBA0: vtable			
 002AA31C	792	284	fields	691	samus	high	class 0078FBA0: fields	src/game/world/gun_component.cpp CGunComponent::declare	registrations	
 002AA634	516			691	samus	high	file 691: between 002AA31C and 002AA838			
-002AA838	144	4		691	samus	high	file 691: reads its variable 00749E20	src/game/world/gun_component.cpp CGunComponent::put_away_gun	guns	
+002AA838	144	4		691	samus	high	file 691: reads its variable 00749E20	src/game/world/gun_component.cpp CGunComponent::put_down	guns	
 002AA8C8	108	8		691	samus	high	class 0078FBA0: vtable			
 002AA934	228	8		691	samus	high	class 0078FBA0: accessor			
 002AAA18	324	12		691	samus	high	file 691: reads its variable 00749E20			
 002AAB5C	144	8		691	samus	high	class 0078FBA0: accessor			
-002AABEC	1004	8		691	samus	high	file 691: between 002AAB5C and 002ABAAC			
+002AABEC	1004	8		691	samus	high	file 691: between 002AAB5C and 002ABAAC	src/game/world/gun_component.cpp CGunComponent::next_gun	guns	
 002AAFD8	400			691	samus	high	file 691: between 002AAB5C and 002ABAAC			
 002AB168	40			691	samus	high	file 691: between 002AAB5C and 002ABAAC			002AB190
 002AB190	16			691	samus	high	file 691: between 002AAB5C and 002ABAAC			
@@ -7938,8 +7938,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002B228C	116	8		561	bosses	high	class 0078A9B0: vtable			
 002B2300	4			565	bosses	high	class 0078ABE0: vtable			002B2304
 002B2304	108	8		561	bosses	high	class 0078A9B0: vtable			
-002B2370	4		fields	700	samus	high	class 0079038C: fields			
-002B2374	48	8		700	samus	high	class 0079038C: constructor			
+002B2370	4		fields	700	samus	high	class 0079038C: fields	src/game/combat/guns.h	registrations	
+002B2374	48	8		700	samus	high	class 0079038C: constructor	src/game/combat/guns.h	guns	
 002B23A4	44	4		700	samus	high	class 0079038C: vtable			
 002B23D0	4			693	samus	high	class 0078FD38: vtable			002B23D4
 002B23D4	40	4		700	samus	high	class 0079038C: vtable			
@@ -8458,16 +8458,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002DB3E4	648	20			unknown	none	no evidence			
 002DB66C	144	8			unknown	none	no evidence			
 002DB6FC	392	4			unknown	none	no evidence			
-002DB884	36	4		693	samus	high	class 0078FD38: vtable			
-002DB8A8	40	4		693	samus	high	class 0078FD38: vtable			
+002DB884	36	4		693	samus	high	class 0078FD38: vtable	src/game/combat/guns.cpp CMissileBaseGun::most	guns	
+002DB8A8	40	4		693	samus	high	class 0078FD38: vtable	src/game/combat/guns.cpp CMissileBaseGun::left	guns	
 002DB8D0	592	152		693	samus	high	class 0078FD38: vtable			
 002DBB20	412	108		693	samus	high	class 0078FD38: vtable			
 002DBCBC	412	108		693	samus	high	class 0078FD38: vtable			
 002DBE58	588	148		693	samus	high	class 0078FD38: vtable			
-002DC0A4	4		fields	693	samus	high	class 0078FD38: fields			
+002DC0A4	4		fields	693	samus	high	class 0078FD38: fields	src/game/combat/guns.h	registrations	
 002DC0A8	888	40		690	samus	high	file 690: reads its variable 0078FAC4			
 002DC420	1132	64		693	samus	high	class 0078FD38: vtable			
-002DC88C	24	4		693	samus	high	class 0078FD38: constructor			
+002DC88C	24	4		693	samus	high	class 0078FD38: constructor	src/game/combat/guns.h	guns	
 002DC8A4	16			693	samus	high	class 0078FD38: vtable			
 002DC8B4	36				enemies	weak	related code 0.63, strength 2.4: callers			
 002DC8D8	16				world	weak	related code 0.60, strength 1.5: callers			
@@ -9932,7 +9932,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0032FF18	100			378	enemies	high	class 00783D3C: vtable			
 0032FF7C	40	4		378	enemies	high	class 00783D3C: vtable			
 0032FFA4	296	8			enemies	weak	related code 0.71, strength 1.3: neighbors			
-003300CC	20				unknown	none	no evidence			
+003300CC	20				unknown	none	no evidence	src/game/world/entity_store.h at_rest		
 003300E0	76				gui	weak	related code 0.61, strength 2.1: callers			
 0033012C	96	8	create	428	enemies	high	class 00785B90: create			
 0033018C	4		fields	428	enemies	high	class 00785B90: fields			
@@ -16536,7 +16536,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0051B694	4				samus	likely	related code 1.00, strength 2.8: callers, neighbors			
 0051B698	216	12			samus	weak	related code 1.00, strength 1.8: neighbors, callees	src/game/combat/guns.cpp CGun::fired	samus_shoots samus_shoots_in_first_level	
 0051B770	4				samus	weak	related code 1.00, strength 1.5: neighbors			
-0051B774	4			694	samus	high	class 0078FDC4: vtable			0051B778
+0051B774	4			694	samus	high	class 0078FDC4: vtable	src/game/combat/guns.h	guns	0051B778
 0051B778	36	4			samus	likely	related code 1.00, strength 3.3: callers, neighbors	src/game/combat/guns.h	guns	
 0051B79C	104				samus	likely	related code 1.00, strength 2.0: neighbors			
 0051B804	444	28		690	samus	high	class 0078FAA4: sets its vtable	src/game/combat/guns.h	guns	
@@ -18678,7 +18678,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AA89C	36				unknown	none	no evidence			
 005AA8C0	168				enemies	weak	related code 0.65, strength 2.1: callers			
 005AA968	64				unknown	none	no evidence			
-005AA9A8	212	12		693	samus	high	class 0078FD38: vtable			
+005AA9A8	212	12		693	samus	high	class 0078FD38: vtable	src/game/combat/guns.cpp CMissileBaseGun::can_fire	guns	
 005AAA7C	12	4	returns constant	693	samus	high	class 0078FD38: vtable			
 005AAA88	1416	8			unknown	none	no evidence			
 005AB010	108				unknown	none	no evidence			
