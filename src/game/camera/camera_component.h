@@ -12,6 +12,7 @@ namespace msr::script { struct Properties; }
 
 namespace msr::game {
 
+class CEntity;
 class Collider;
 class EntityLists;
 struct CameraObject;
@@ -40,6 +41,8 @@ class CCameraComponent : public CComponent {
     void play(CCameraCtrl& controller, bool at_once);                // @ 0x001C6C0C
     // The level's camera: its controller is told where to be, and played if it is wanted and isn't already the first. @ 0x00162564
     void show(CLogicCamera& camera, bool at_once, bool takes_interp, bool plays);
+    // MELEE anew, though it has the camera, as Samus struck `who` back. @ 0x002A1370, a part
+    void play_melee(CEntity& who, float seconds, float least_distance);
     // ANIMATED gets that file, with what a script says of it, and is played. Nothing when it has the camera and may not be interrupted.
     void play_file(const script::Properties& options, const StringId& file);   // @ 0x002EA308, without somebody it is played around
     void stop_file() const;                                          // @ 0x001344BC

@@ -5,8 +5,12 @@
 
 #include "crt/arm_float.h"
 #include "game/camera/camera_component.h"
+#include "game/engine/game_steps.h"
 #include "game/graphics/scene_layers.h"
 #include "game/reflection/declare.h"
+#include "game/world/action_tags.h"
+#include "game/world/entity.h"
+#include "game/world/entity_lists.h"
 
 namespace msr::game {
 namespace {
@@ -127,6 +131,14 @@ void CCameraCtrl::ease(float share) {
     m_now.field = between(share, m_now.field, m_wanted.field);
     m_now.roll = between(share, m_now.roll, m_wanted.roll);
     m_now.depth = between(share, m_now.depth, m_wanted.depth);
+}
+
+float CCameraCtrl::wanted_depth() const {
+    const CEntity* const player = game_entities().m_player.get();
+    if (!player) return 1.0f;
+    const float z = action_has(*player, "Force Camera Detph Entity Position Zero") ? 0.0f : player->place.place().z;
+    const float depth = canonical(std::fabs(z - m_wanted.position.z) - 500.0f);
+    return crt::le_or_nan(1.0f, depth) ? depth : 1.0f;
 }
 
 }  // namespace msr::game

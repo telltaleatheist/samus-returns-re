@@ -6068,7 +6068,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0024C670	60	20	fields	890	graphics-engine	high	class 0079A088: fields	src/game/camera/camera_controller.cpp CCameraCtrl::declare	registrations	
 0024C6AC	1068	28		890	graphics-engine	high	class 0079A088: vtable			
 0024CAD8	4			890	graphics-engine	high	class 0079A088: vtable			
-0024CADC	136	16		890	graphics-engine	high	file 890: between 0024CAD8 and 0024CB64	src/game/camera/metroid_camera.cpp CMetroidCameraCtrl::wanted_depth	metroid_camera metroid_camera_real samus_in_play	
+0024CADC	136	16		890	graphics-engine	high	file 890: between 0024CAD8 and 0024CB64	src/game/camera/camera_controller.cpp CCameraCtrl::wanted_depth	metroid_camera metroid_camera_real samus_in_play melee_camera	
 0024CB64	308	12		890	graphics-engine	high	class 0079A088: vtable	src/game/camera/camera_controller.cpp CCameraCtrl::ease	camera	
 0024CC98	4				unknown	none	no evidence			
 0024CC9C	4			660	bosses	high	class 0078E368: vtable			0024CCA0
@@ -6428,7 +6428,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0026C724	1584	96			graphics-engine	weak	related code 0.67, strength 3.0: callees, neighbors	src/game/camera/camera_component.cpp make_camera_entity	camera	
 0026CD54	64	12			gui	weak	related code 0.64, strength 2.4: callers, shared data			
 0026CD94	20	4			unknown	none	no evidence	src/game/engine/game_object.cpp	game_give_back_speed_0026CD94	
-0026CDA8	220	4			unknown	none	no evidence			
+0026CDA8	220	4			unknown	none	no evidence	src/game/camera/melee_camera.cpp turn_ai_on	melee_in_play	
 0026CE84	584	8			enemies	weak	related code 1.00, strength 1.5: callers			
 0026D0CC	112				samus	weak	related code 1.00, strength 1.5: callers			
 0026D13C	392	48			unknown	none	no evidence			
@@ -7696,8 +7696,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002A1138	324	8		138	samus	high	class 0077B694: vtable	src/game/world/aim_component.cpp CAimComponent::happened	samus_aims samus_aims_in_first_level	
 002A127C	180	4		138	samus	high	file 138: reads its variable 0070F388	src/game/world/aim_component.cpp CAimComponent::find_direction	samus_aims samus_aims_in_first_level	
 002A1330	64			138	samus	high	file 138: between 002A127C and 002A1370	src/game/world/aim_component.cpp CAimComponent::let_go_when_hurt	player_life samus_locks samus_locks_in_first_level	002A1370
-002A1370	1196	52		138	samus	high	file 138: reads its variable 0070F3A0			
-002A181C	60			138	samus	high	file 138: between 002A1370 and 002A1858	src/game/world/aim_component.h CAimComponent::lock_on	melee_hits melee_in_play	
+002A1370	1196	52		138	samus	high	file 138: reads its variable 0070F3A0	src/game/world/aim_component.cpp CAimComponent::lock_on	melee_camera melee_in_play	
+002A181C	60			138	samus	high	file 138: between 002A1370 and 002A1858	src/game/world/aim_component.cpp CAimComponent::lock_on	melee_hits melee_in_play	
 002A1858	572	36		138	samus	high	file 138: reads its variable 0070F398	src/game/world/aim_component.cpp CAimComponent::about_to_fire	samus_shoots samus_shoots_in_first_level samus_locks samus_locks_in_first_level near_aims near_aim_in_play	
 002A1A94	456	48		138	samus	high	file 138: reads its variable 0070F3AC			
 002A1C5C	944	20		138	samus	high	file 138: between 002A1A94 and 002A2110	src/game/world/aim_component.cpp CAimComponent::turn_to	samus_aims_freely samus_aims_freely_in_first_level	
@@ -8701,7 +8701,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002E9C6C	192	4		302	bosses	high	class 0078101C: vtable			
 002E9D2C	20	4		35	graphics-engine	high	class 007716BC: vtable	src/game/camera/camera_component.h turned_off	camera	
 002E9D40	64		create	35	graphics-engine	high	class 007716BC: create			
-002E9D80	176	16		35	graphics-engine	high	file 35: reads its variable 00706768	src/game/camera/metroid_camera.cpp CMetroidCameraCtrl::wanted_depth	metroid_camera metroid_camera_real samus_in_play	
+002E9D80	176	16		35	graphics-engine	high	file 35: reads its variable 00706768	src/game/camera/camera_controller.cpp CCameraCtrl::wanted_depth	metroid_camera metroid_camera_real samus_in_play melee_camera	
 002E9E30	252	4		35	graphics-engine	high	file 35: between 002E9D80 and 002E9FE4	src/game/camera/boundary_camera.cpp CCameraBoundaryCtrl::find_region	boundary_camera_looked_for	
 002E9F2C	60	4		35	graphics-engine	high	file 35: between 002E9D80 and 002E9FE4			
 002E9F68	124			35	graphics-engine	high	file 35: between 002E9D80 and 002E9FE4	src/game/camera/camera_component.cpp CCameraComponent::next	camera_files camera_files_real	
@@ -8815,12 +8815,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002F3BC4	744	140		933	gui	high	file 933: between 002F3AC0 and 002F3EAC	src/game/text/texts.cpp number_in	menu_scripts_of_the_dump	
 002F3EAC	32	8		933	gui	high	file 933: reads its variable 007606C8	src/game/text/texts.cpp	menu_scripts menu_scripts_of_the_dump	
 002F3ECC	32	8		933	gui	high	file 933: reads its variable 007606EC			
-002F3EEC	176	8		719	graphics-engine	high	class 00791118: vtable			
-002F3F9C	76	4	create	719	graphics-engine	high	class 00791118: create			
-002F3FE8	4		fields	719	graphics-engine	high	class 00791118: fields			
-002F3FEC	12			719	graphics-engine	high	file 719: between 002F3FE8 and 002F3FF8			
-002F3FF8	24			719	graphics-engine	high	class 00791118: vtable			
-002F4010	32	4		719	graphics-engine	high	class 00791118: sets its vtable			
+002F3EEC	176	8		719	graphics-engine	high	class 00791118: vtable	src/game/camera/melee_camera.cpp CMeleeCameraCtrl::is_over	melee_camera melee_in_play	
+002F3F9C	76	4	create	719	graphics-engine	high	class 00791118: create	src/game/camera/camera_component.cpp kind	registrations melee_camera melee_in_play	
+002F3FE8	4		fields	719	graphics-engine	high	class 00791118: fields	src/game/camera/melee_camera.h CMeleeCameraCtrl::declare	registrations	
+002F3FEC	12			719	graphics-engine	high	file 719: between 002F3FE8 and 002F3FF8	src/game/world/aim_component.cpp CAimComponent::about_to_fire	melee_camera melee_in_play	
+002F3FF8	24			719	graphics-engine	high	class 00791118: vtable	src/game/camera/melee_camera.cpp CMeleeCameraCtrl::end	melee_camera melee_in_play	
+002F4010	32	4		719	graphics-engine	high	class 00791118: sets its vtable	src/game/camera/melee_camera.h CMeleeCameraCtrl::CMeleeCameraCtrl	melee_camera melee_in_play	
 002F4030	16			719	graphics-engine	high	class 00791118: vtable			
 002F4040	28	4		791	samus	high	class 00793A68: vtable	src/game/world/projectile_movement.cpp CMissileMovement::start	projectiles	
 002F405C	244	28	create	791	samus	high	class 00793A68: create	src/game/world/projectile_movement.cpp CMissileMovement::CMissileMovement	projectiles	
@@ -13593,24 +13593,24 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0041B214	84	4	create	122	graphics-engine	high	class 0077A34C: create	src/game/graphics/animation_nodes.h CSimpleSkeletalAnimationNode	animation_trees, animation_trees_real, registrations	
 0041B268	4		fields	122	graphics-engine	high	class 0077A34C: fields	src/game/graphics/animation_nodes.cpp CSimpleSkeletalAnimationNode::declare	registrations	
 0041B26C	112	4		122	graphics-engine	high	class 0077A34C: vtable			
-0041B2DC	196	8		750	graphics-engine	high	class 00792340: vtable			
+0041B2DC	196	8		750	graphics-engine	high	class 00792340: vtable	src/game/camera/melee_camera.cpp CSynchronizedBlockCameraCtrl::is_over	melee_camera melee_in_play	
 0041B3A0	4			750	graphics-engine	high	class 00792340: vtable			
-0041B3A4	132	8		750	graphics-engine	high	class 00792340: vtable			
-0041B428	64		create	750	graphics-engine	high	class 00792340: create			
-0041B468	772	28		750	graphics-engine	high	file 750: between 0041B428 and 0041B880			
-0041B76C	8			750	graphics-engine	high	file 750: between 0041B428 and 0041B880			
-0041B774	8			750	graphics-engine	high	file 750: between 0041B428 and 0041B880			
-0041B77C	8			750	graphics-engine	high	file 750: between 0041B428 and 0041B880			
-0041B784	252	4		750	graphics-engine	high	file 750: between 0041B428 and 0041B880			
-0041B880	4		fields	750	graphics-engine	high	class 00792340: fields			
-0041B884	8			750	graphics-engine	high	file 750: between 0041B880 and 0041B9EC			
-0041B88C	8			750	graphics-engine	high	file 750: between 0041B880 and 0041B9EC			
-0041B894	24			750	graphics-engine	high	file 750: between 0041B880 and 0041B9EC			
-0041B8AC	320	12		750	graphics-engine	high	file 750: between 0041B880 and 0041B9EC			
-0041B9EC	132	8		750	graphics-engine	high	class 00792340: vtable			
-0041BA70	228	16		750	graphics-engine	high	class 00792340: vtable			
-0041BB54	204	24		750	graphics-engine	high	class 00792340: vtable			
-0041BC20	240	20		750	graphics-engine	high	class 00792340: constructor			
+0041B3A4	132	8		750	graphics-engine	high	class 00792340: vtable	src/game/camera/melee_camera.cpp CSynchronizedBlockCameraCtrl::start_over	melee_camera melee_in_play	
+0041B428	64		create	750	graphics-engine	high	class 00792340: create	src/game/camera/camera_component.cpp kind	registrations	
+0041B468	772	28		750	graphics-engine	high	file 750: between 0041B428 and 0041B880	src/game/camera/melee_camera.cpp CSynchronizedBlockCameraCtrl::look_for	melee_camera melee_in_play	
+0041B76C	8			750	graphics-engine	high	file 750: between 0041B428 and 0041B880	src/game/camera/melee_camera.h CSynchronizedBlockCameraCtrl::target_offset	melee_camera melee_in_play	
+0041B774	8			750	graphics-engine	high	file 750: between 0041B428 and 0041B880	src/game/camera/melee_camera.h CSynchronizedBlockCameraCtrl::target_offset	melee_camera melee_in_play	
+0041B77C	8			750	graphics-engine	high	file 750: between 0041B428 and 0041B880	src/game/camera/melee_camera.h CSynchronizedBlockCameraCtrl::target_offset	melee_camera melee_in_play	
+0041B784	252	4		750	graphics-engine	high	file 750: between 0041B428 and 0041B880	src/game/camera/camera_component.cpp CCameraComponent::play_melee	melee_camera melee_in_play	
+0041B880	4		fields	750	graphics-engine	high	class 00792340: fields	src/game/camera/melee_camera.h CSynchronizedBlockCameraCtrl::declare	registrations	
+0041B884	8			750	graphics-engine	high	file 750: between 0041B880 and 0041B9EC	src/game/camera/melee_camera.cpp CSynchronizedBlockCameraCtrl::eye_offset	melee_camera melee_in_play	
+0041B88C	8			750	graphics-engine	high	file 750: between 0041B880 and 0041B9EC	src/game/camera/melee_camera.cpp CSynchronizedBlockCameraCtrl::eye_offset	melee_camera melee_in_play	
+0041B894	24			750	graphics-engine	high	file 750: between 0041B880 and 0041B9EC	src/game/camera/melee_camera.cpp CSynchronizedBlockCameraCtrl::eye_offset	melee_camera melee_in_play	
+0041B8AC	320	12		750	graphics-engine	high	file 750: between 0041B880 and 0041B9EC	src/game/camera/melee_camera.cpp CSynchronizedBlockCameraCtrl::come_nearer	melee_camera melee_in_play	
+0041B9EC	132	8		750	graphics-engine	high	class 00792340: vtable	src/game/camera/melee_camera.cpp CSynchronizedBlockCameraCtrl::step	melee_camera melee_in_play	
+0041BA70	228	16		750	graphics-engine	high	class 00792340: vtable	src/game/camera/melee_camera.cpp CSynchronizedBlockCameraCtrl::begin	melee_camera melee_in_play	
+0041BB54	204	24		750	graphics-engine	high	class 00792340: vtable	src/game/camera/melee_camera.cpp CSynchronizedBlockCameraCtrl::end	melee_camera melee_in_play	
+0041BC20	240	20		750	graphics-engine	high	class 00792340: constructor	src/game/camera/melee_camera.h CSynchronizedBlockCameraCtrl::CSynchronizedBlockCameraCtrl	melee_camera melee_in_play	
 0041BD10	92	4		750	graphics-engine	high	class 00792340: vtable			
 0041BD6C	84	4		750	graphics-engine	high	class 00792340: vtable			
 0041BDC0	464	16			unknown	none	no evidence			

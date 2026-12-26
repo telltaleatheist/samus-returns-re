@@ -6,8 +6,11 @@
 #include "crt/arm_float.h"
 #include "crt/float_math.h"
 #include "game/base/named_values.h"
+#include "game/camera/camera_component.h"
+#include "game/camera/melee_camera.h"
 #include "game/collision/plane.h"
 #include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
 #include "game/graphics/animation_nodes.h"
 #include "game/graphics/animation_tree.h"
 #include "game/math/angles.h"
@@ -555,7 +558,15 @@ void CAimComponent::turn_to(float angle, float delta) {
     look_by_stick(true);
 }
 
-// Left out: while she is locked, the camera "MELEE" hears of it (0x002F3FEC).
+// Left out: what is the queen's own.
+void CAimComponent::lock_on(CEntity* who, bool with_camera) {
+    m_locked_on = EntityHandle(who);
+    const auto* const ai = who && with_camera ? dynamic_cast<const CAIComponent*>(who->way(Way::kAI)) : nullptr;
+    if (!ai || !ai->own() || !ai->own()->m_melee_camera) return;
+    if (CCameraComponent* const camera = game_camera(game_entities())) camera->play_melee(*who, ai->own()->m_melee_camera_for, ai->own()->m_melee_camera_z);
+}
+
+// Left out: what shakes the camera, "MELEE_COUNTER" (0x0026EFC0).
 void CAimComponent::about_to_fire() {
     if (!m_auto_aim) return;
     if (m_state == AimState::kFree) {
@@ -563,7 +574,13 @@ void CAimComponent::about_to_fire() {
         if (angle < 0) angle = canonical(angle + kTurn);
         turn_to(m_near.asked = out_of_closed(angle), -1.0f);
     }
-    if (m_state == AimState::kLocked) aim_at_locked(-1.0f, true);
+    if (m_state != AimState::kLocked) return;
+    aim_at_locked(-1.0f, true);
+    const CEntity* const who = m_locked_on.get();
+    const auto* const ai = who ? dynamic_cast<const CAIComponent*>(who->way(Way::kAI)) : nullptr;
+    if (!ai || !ai->own() || !ai->own()->m_melee_camera) return;
+    const CCameraComponent* const camera = game_camera(game_entities());
+    if (auto* const melee = camera ? dynamic_cast<CMeleeCameraCtrl*>(camera->first()) : nullptr) melee->m_no_shot = false;   // 0x002F3FEC
 }
 
 // Left out: the laser goes (0x0029EB80).

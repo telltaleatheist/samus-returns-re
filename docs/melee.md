@@ -63,7 +63,7 @@ nothing helps (`Hit::m_whatever`) goes through.
 - **A frozen creature** is hit instead of pushed (its AI's vtable +0xE8, 0x2560EC, 0x255E08, 0x2560D4). And that one is brought to a height that fits her blow (0x258418, 0x345DB4).
 - **Swarms** ("CONTROLLER", "BILLBOARD") that a blow touches: 0x125C50, 0x125F30.
 - **What a boss does about it:** that its attack is blocked by a blow in time (0x5ACD34, 0x307B78, 0x307B88, 0x372264). And the Energy Shield, which keeps hits off by itself (0x5B7588, 0x37A508).
-- **The camera "MELEE"** (0x2F4010), which a blow that struck back asks for in the rest of 0x2A1370.
+- **What shakes the camera** when a blow strikes back (0x26EFC0). How the camera draws near then is in [scene.md](scene.md), "When a blow strikes back".
 - **Effects:** the trail ("meleetrail", "meleetrailend", by 0x1C5C40) and what a blow shows besides where it hits (0x3044EC, 0x30504C). And the sounds, which are the scripts "OnMeleeAttack", "OnMeleeAttackPush", "OnMeleeAttackCrazy", "OnMeleeAttackImpact" and
   "OnMeleeAttackBlocked".
 - **That a blow ends other things:** the Grapple Beam (0x2C8394), the aim's laser (0x29EB7C).

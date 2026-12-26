@@ -93,7 +93,8 @@ class CAimComponent : public CComponent {
     void find_direction();                                           // in each step, and for an animation that is chosen. @ 0x002A127C
     void end_free(bool was_locked = false);                          // @ 0x0029F244
     // From now on she aims at that one, or, with null, at none. Another state comes at the next step. @ 0x002A1370, 0x002A181C
-    void lock_on(CEntity* who) { m_locked_on = EntityHandle(who); }
+    // The camera draws near for a creature that wants it, with `with_camera`.
+    void lock_on(CEntity* who, bool with_camera = false);
     void let_go_when_hurt();                                         // @ 0x002A1330
 
     // In auto_aim.cpp. `fires`: by the stick as it is, not by m_smooth_x, and to what is near there at once. @ 0x005A7CE8

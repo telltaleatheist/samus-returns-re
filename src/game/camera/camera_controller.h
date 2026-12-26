@@ -77,6 +77,10 @@ class CCameraCtrl : public CTypedObject {
     ObjectRef m_level_camera;                // +0x90, the level's camera it was last asked for by, or null
     float m_own_interp = -1.0f;              // +0x94
     float m_interp = -1.0f;                  // +0x98, how fast it goes; 0 or less: as its part says
+
+ protected:
+    // How deep it looks: as far as the player is away, less 500.
+    float wanted_depth() const;                                      // left out: one that is set (the part's +0x38). @ 0x0024CADC, 0x002E9D80
 };
 
 }  // namespace msr::game

@@ -348,7 +348,7 @@ void CAbilityComponent::follow_up(CEntity& who) {
     }
     const auto* const its = dynamic_cast<const CCharClassAbilityComponent*>(settings);
     if (!its || !its->m_locks_on) return;
-    if (auto* const aim = dynamic_cast<CAimComponent*>(entity->way(Way::kAim))) aim->lock_on(&who);
+    if (auto* const aim = dynamic_cast<CAimComponent*>(entity->way(Way::kAim))) aim->lock_on(&who, true);
     if (auto* const gun = dynamic_cast<CGunComponent*>(entity->way(Way::kGun)); gun && gun->mB0 != FireKind::kThree) gun->fill_charge();
 }
 

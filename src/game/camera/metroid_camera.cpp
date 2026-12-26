@@ -169,14 +169,6 @@ void CMetroidCameraCtrl::look_for() {
     m_wanted.depth = wanted_depth();
 }
 
-float CMetroidCameraCtrl::wanted_depth() const {
-    const CEntity* const player = game_entities().m_player.get();
-    if (!player) return 1.0f;
-    const float z = action_has(*player, "Force Camera Detph Entity Position Zero") ? 0.0f : player->place.place().z;
-    const float depth = canonical(std::fabs(z - m_wanted.position.z) - 500.0f);
-    return depth >= 1.0f ? depth : 1.0f;
-}
-
 void CMetroidCameraCtrl::be_there() {
     CCameraBoundaryCtrl::be_there();
     m_across_speed = m_wants_across_speed;

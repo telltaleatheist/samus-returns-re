@@ -27,6 +27,8 @@ program("effect_in_level", target="effect_in_level_probe", needs=["MSR_DUMP"])
 program("spawns_in_play", target="spawns_in_play_probe", needs=["MSR_DUMP"])
 program("hornoad_in_play", target="hornoad_in_play_probe", needs=["MSR_DUMP"])
 program("melee_in_play", target="melee_in_play_probe", needs=["MSR_DUMP"])
+program("melee_camera_cut_by_death", target="melee_in_play_probe", arguments=["dies"], needs=["MSR_DUMP"])
+program("melee_camera_cut_by_level", target="melee_in_play_probe", arguments=["leaves"], needs=["MSR_DUMP"])
 program("near_aim_in_play", target="near_aim_in_play_probe", needs=["MSR_DUMP"])
 program("ai", target="ai_probe", script="tests/world/ai.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/nav_ways.py"])
 program("patrol", target="ai_probe", script="tests/world/patrol.py", needs=["MSR_CODE_BIN"],
@@ -63,6 +65,7 @@ program("boundary_camera_real", **BOUNDARY, arguments=["real"], needs=["MSR_CODE
 METROID = dict(target="metroid_camera_probe", script="tests/world/metroid_camera.py")
 program("metroid_camera", **METROID, arguments=["drawn"], needs=["MSR_CODE_BIN"], files=[*BOUNDARY_FILES, "tests/world/boundary_camera.py"])
 program("metroid_camera_real", **METROID, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*BOUNDARY_FILES, "tests/world/boundary_camera.py", "tools/packs.py"])
+program("melee_camera", target="melee_camera_probe", script="tests/world/melee_camera.py", needs=["MSR_CODE_BIN"], files=[*BOUNDARY_FILES, "tests/world/boundary_camera.py", "tests/world/metroid_camera.py"])
 STEPS = dict(target="entities_probe", script="tests/world/entity_steps.py")
 STEP_FILES = [*ENTITY_FILES, "tests/world/entities.py", "tests/world/entity_lists.py"]
 program("entity_steps", **STEPS, needs=["MSR_CODE_BIN"], files=STEP_FILES)

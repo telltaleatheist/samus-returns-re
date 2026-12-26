@@ -148,9 +148,29 @@ In play METROID has the camera (`metroid_camera.cpp`, class 0x7912B4). The game'
 **Not ported:** following the ball (0x336A3C to 0x336B04, 0x336C08, 0x3362B4), with the region that changes fast behind it (0x3370B4).
 **How far up or down she aims** is asked of her upper half's node, whose choice of an animation says it ([movement.md](movement.md), "Where she aims").
 
-**Not ported:** what the other controllers do of their own, so all but METROID and ANIMATED move as the class they share does (0x6CBC30), and the log says so when one is
+**Not ported:** what the other controllers do of their own, so all but METROID, ANIMATED, SYNCRONIZEDBLOCK, MELEE and death move as the class they share does (0x6CBC30), and the log says so when one is
 played; the presets that shake it; the calls by name (0x2EB9D8: `Init`, `ChangeCameraMode`, `StopCameraAnimation` and others);
 "CompositeLights", which FREECAMERA sets in the renderer.
+
+### When a blow strikes back
+
+A blow in time ([melee.md](melee.md)) gives the camera to MELEE (`melee_camera.cpp`, class 0x791118), if the creature wants it, "m_bWantsMeleeCamera" in its actor file (0x2A1370). When MELEE has the camera already, it ends and begins anew. It is SYNCRONIZEDBLOCK
+(0x792340) with an end of its own; nothing ported plays that one.
+
+- **Time nearly stands still:** it goes at 0.01, and is back at its own speed 0.33 seconds later, by the curve "diss" (0x41BA70).
+- **What it shows** is Samus and the creature: a box around both, with 100 more to each side and 50 above and below, in the middle of the picture. The camera looks the way it looked when the blow struck (0x41B468).
+- **How near:** as near as the box allows, but no nearer than "m_fMeleeCameraMinExtraZDist" of the creature, 1,400 for one that says nothing. In play METROID is 1,665.8 away, so for a small creature the camera comes 266 nearer and no more.
+- **It goes there** as every one in a region does, and what it looks at goes by the distance times the time times 1,000, so it is there at once when time goes as usual (0x41B8AC).
+- **It is over** (0x2F3EEC, 0x41B2DC) when
+  - "m_fMeleeCameraTime" of the creature is up, which below 0 it never is,
+  - Samus turned round and is farther back than where she struck,
+  - she isn't locked on anyone ([movement.md](movement.md)) and her action doesn't have the tag "Melee Camera Allowed", or
+  - she is locked on the creature, and the charge that the blow gave her is gone without a shot. After a shot (0x2F3FEC) it stays as long as the lock.
+- **At its end** time goes at its own speed at once, and all creatures act again (0x41BB54, 0x26CDA8). It ends that way too when she dies, as "death" ranks higher, and when another level comes. Then METROID has the camera again and eases back.
+
+Left out: what shakes the camera meanwhile, the presets "MELEE" and, for the shot, "MELEE_COUNTER" (0x26EFC0, 0x26F3C8); a switch of the gun that nothing turns on (its +0xD8); and the bosses' counters, which ask for the camera themselves (0x307B88).
+
+Checked by `melee_camera` against the original, and in the first level by `melee_in_play`, `melee_camera_cut_by_death` and `melee_camera_cut_by_level`.
 
 ## A file that moves the camera
 

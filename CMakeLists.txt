@@ -113,6 +113,7 @@ add_library(msr_game STATIC
   src/game/camera/camera_fx.cpp
   src/game/camera/camera_presets.cpp
   src/game/camera/death_camera.cpp
+  src/game/camera/melee_camera.cpp
   src/game/camera/metroid_camera.cpp
   src/game/combat/damage_source.cpp
   src/game/combat/added_speed.cpp
@@ -509,6 +510,8 @@ add_executable(camera_probe EXCLUDE_FROM_ALL tests/world/camera_probe.cpp)
 target_link_libraries(camera_probe PRIVATE msr_data)
 add_executable(boundary_camera_probe EXCLUDE_FROM_ALL tests/world/boundary_camera_probe.cpp)
 target_link_libraries(boundary_camera_probe PRIVATE msr_data)
+add_executable(melee_camera_probe EXCLUDE_FROM_ALL tests/world/melee_camera_probe.cpp)
+target_link_libraries(melee_camera_probe PRIVATE msr_data)
 add_executable(metroid_camera_probe EXCLUDE_FROM_ALL tests/world/metroid_camera_probe.cpp)
 target_link_libraries(metroid_camera_probe PRIVATE msr_data)
 add_executable(model_component_probe EXCLUDE_FROM_ALL tests/world/model_component_probe.cpp)

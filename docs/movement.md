@@ -237,7 +237,7 @@ Ported: `CAimComponent` in `src/game/world/aim_component.h` (entity +0x1A8, "AIM
 | what | functions | bytes |
 |---|---|---|
 | the laser, with what it asks for near her aim | 0x29F608 | 3,664 |
-| of the lock: the camera "MELEE" and what a script sets | the rest of 0x2A1370, 0x2F4010, 0x2F3FEC, 0x22DB04 | 1,196 for the first, with its ported part |
+| of the lock: what a script sets | 0x22DB04 | not counted |
 | what else her movement hears of an action's events: looking one way while she goes the other (kind 76), effects and states (19, 42, 161, 169) | 0x2C86B4, without kind 182 | 640 |
 | turning round into the free aim | the rest of 0x2CA734, 0x2A1A94 | 676 |
 
@@ -310,7 +310,9 @@ After a blow in time ([melee.md](melee.md)) she aims at what she threw back with
   while she points behind herself. Without L she lowers the gun with "crouchshotend" or "relaxshotend".
 - **The charge that the blow gave her** goes when she hasn't fired after 0.4 seconds, and in any case when the lock ends.
 
-Left out: the camera "MELEE" (the rest of 0x2A1370; 0x2F4010; a shot tells it, 0x2F3FEC), the laser (0x29F608, 0x29EB80), what is the queen's own (0x1203A0, 0x2A8A58), a creature that is frozen, which keeps the lock (its +0x1B4), the time that a
+How the camera draws near meanwhile is in [scene.md](scene.md), "When a blow strikes back".
+
+Left out: what shakes the camera at the shot (0x26EFC0), the laser (0x29F608, 0x29EB80), what is the queen's own (0x1203A0, 0x2A8A58), a creature that is frozen, which keeps the lock (its +0x1B4), the time that a
 tutorial's script sets in place of the 0.4 seconds (0x22DB04, the gun's +0xD4), and the bosses that lock her aim by themselves (0x307B78, 0x307B88).
 
 Checked by `samus_locks` and `samus_locks_in_first_level` against the original, and in the first level by `melee_in_play`.

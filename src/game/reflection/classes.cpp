@@ -9,6 +9,7 @@
 #include "game/camera/camera_component.h"
 #include "game/camera/camera_fx.h"
 #include "game/camera/death_camera.h"
+#include "game/camera/melee_camera.h"
 #include "game/camera/metroid_camera.h"
 #include "game/graphics/animation_nodes.h"
 #include "game/menus/display_container.h"
@@ -218,6 +219,7 @@ std::span<CClass* const> all_classes() {
         &game::CTunableDoorLifeComponent::s_class,
         &game::CTunableEnemyShield::s_class,
         &game::CItemLifeComponent::s_class,
+        &game::CMeleeCameraCtrl::s_class,
         &game::CCharClassMenuAnimationChangeComponent::s_class,
         &game::CMetroidCameraCtrl::s_class,
         &game::CMultiModelUpdaterComponent::s_class,
@@ -231,6 +233,7 @@ std::span<CClass* const> all_classes() {
         &game::CSideEnemyMovement::s_class,
         &game::CSamusMovement::s_class,
         &game::CTunableUnlockAreaSmartObjectComponent::s_class,
+        &game::CSynchronizedBlockCameraCtrl::s_class,
         &game::CBombMovement::s_class,
         &game::CPowerBombMovement::s_class,
         &game::CCharClassWeaponMovement::s_class,

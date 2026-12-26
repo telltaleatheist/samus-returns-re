@@ -7,6 +7,7 @@
 #include "crt/arm_float.h"
 #include "game/camera/animated_camera.h"
 #include "game/camera/death_camera.h"
+#include "game/camera/melee_camera.h"
 #include "game/camera/metroid_camera.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
@@ -46,8 +47,8 @@ const Kind& kind(size_t i) {
         {StringId("FREECAMERA"), 6, false, kByTime, kRound},             // @ 0x002D5B78
         {StringId("ANIMATED"), 5, false, kByTime, kRound, -1.0f, [] () -> CCameraCtrl* { return new CAnimatedCameraCtrl; }},   // @ 0x00350F58
         {StringId("RIDLEYPRESETCHANGE"), 3, true, kInRounds, 0, 1.0f},   // @ 0x00421EDC
-        {StringId("SYNCRONIZEDBLOCK"), 3, true, kInRounds, 0, 1000.0f},  // @ 0x0041BC20
-        {StringId("MELEE"), 3, true, kInRounds, 0, 1000.0f},             // @ 0x002F4010
+        {StringId("SYNCRONIZEDBLOCK"), 3, true, kInRounds, 0, 1000.0f, [] () -> CCameraCtrl* { return new CSynchronizedBlockCameraCtrl; }},   // @ 0x0041BC20
+        {StringId("MELEE"), 3, true, kInRounds, 0, 1000.0f, [] () -> CCameraCtrl* { return new CMeleeCameraCtrl; }},   // @ 0x002F4010
         {StringId("MANICMINERBOTSTUN"), 3, true, kByTime, 0, 20.0f},     // @ 0x0041A810
         {StringId("QUEENGRAPPLE"), 3, true, kByTime, 0, 5.0f},           // @ 0x003B9F70
         {StringId("BOSS"), 2},                                           // @ 0x002D473C
@@ -186,6 +187,26 @@ void CCameraComponent::show(CLogicCamera& camera, bool at_once, bool takes_inter
     static const StringId kAnimated("ANIMATED");
     const CCameraCtrl* const playing = first();
     if (plays && (!playing || playing->m_name != camera.controller || playing->m_name == kAnimated || !playing->m_enabled)) play(camera.controller, at_once);
+}
+
+// Left out: what shakes it, "MELEE" (0x0026EFC0).
+void CCameraComponent::play_melee(CEntity& who, float seconds, float least_distance) {
+    static const StringId kMelee("MELEE"), kCurve("diss");
+    if (dynamic_cast<CMeleeCameraCtrl*>(first())) {
+        first()->end();
+        m_at_play.remove_at(0);
+        if (CCameraCtrl* const next = first(); next && !next->is_over()) next->begin(*m_camera);
+    }
+    auto* const melee = dynamic_cast<CMeleeCameraCtrl*>(controller(kMelee));
+    if (!melee) return;
+    melee->m_other = EntityHandle(&who);
+    melee->m_time_left = seconds;
+    melee->m_ahead = melee->m_behind = {100.0f, 50.0f};
+    melee->m_least_distance = least_distance;
+    melee->m_slow_for = 0x1.51eb86p-2f;      // 0.33
+    melee->m_slow_speed = 0x1.47ae14p-7f;    // 0.01
+    melee->m_slow_curve = kCurve;
+    play(*melee, false);
 }
 
 void CCameraComponent::play_file(const script::Properties& options, const StringId& file) {

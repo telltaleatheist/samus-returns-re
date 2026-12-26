@@ -1,6 +1,7 @@
 // The game itself, without a window, in the first level: Samus strikes when its button is pressed, standing, running and in a jump, and not again before the original lets her. Then her gun's
 // charge, held by the button and given at once as a good blow gives it. At last she strikes at a hornoad,
-// which is only pushed; then against its jump: so late that the jump hits her in the blow, too early, and in time, which throws it back and gives her the charge that kills it.
+// which is only pushed; then against its jump: so late that the jump hits her in the blow, too early, and in time, which throws it back and gives her the charge that kills it. Meanwhile the
+// camera is near. With "dies" or "leaves" that is cut short, by her end or by another level.
 // With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <algorithm>
 #include <cstdio>
@@ -12,6 +13,7 @@
 
 #include "app/run_game.h"
 #include "check.h"
+#include "game/camera/camera_component.h"
 #include "game/combat/shots.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
@@ -263,15 +265,56 @@ void meets_jump(uint32_t frame, CEntity& samus, const CAbilityComponent& melee, 
     next(frame);
 }
 
+// Where the camera is from her, and who has it.
+struct Eye {
+    std::string whose;
+    Vector3 from_her;
+};
+Eye eye_on(const CEntity& samus) {
+    const CCameraComponent* const camera = game_camera(game_entities());
+    if (!camera || !camera->first()) return {"nobody", {0, 0, 0}};
+    const Vector3 eye = camera->position(), her = samus.place.place();
+    return {camera->first()->m_name.c_str(), {eye.x - her.x, eye.y - her.y, eye.z}};
+}
+bool near(const Vector3& a, const Vector3& b, float most) { return std::abs(a.x - b.x) < most && std::abs(a.y - b.y) < most && std::abs(a.z - b.z) < most; }
+void print(const char* when, const Eye& eye) { std::printf("  %s %s has the camera, %.1f %.1f %.1f from her, time goes at %.3f\n", when, eye.whose.c_str(), double(eye.from_her.x), double(eye.from_her.y), double(eye.from_her.z), double(g_game->m_speed)); }
+
+// While the camera is near after a blow, what ends that: she dies, or another level comes. Whether it has.
+enum class Cut { kNothing, kDies, kLeaves } cut = Cut::kNothing;
+bool cut_short(uint32_t frame, uint32_t since, CEntity& samus, const Eye& before) {
+    static bool dead = false;
+    static uint32_t back = 0;
+    const Eye eye = eye_on(samus);
+    if (since == 5) {
+        print("just before,", eye);
+        check(eye.whose == "MELEE" && g_game->m_speed < 0.5f, "the camera is near and time is slow");
+        if (cut == Cut::kDies) life_of(samus)->die(true, false);
+        else g_game->ask_for_scenario(String("c10_samus"), String("s010_area1"), String("StartPoint0"), StringId("samus"), 0, String(""), String(""));
+    }
+    if (since > 5 && !dead && (dead = cut == Cut::kDies && eye.whose == "death")) print("as she dies", eye), check(g_game->m_speed == 1, "her end takes the camera, and time goes on");
+    const auto* const level = static_cast<const Scenario*>(game_entities().m_scenario);
+    if (since > 30 && !back && eye.whose == "METROID" && level && samus.group == level) back = since;
+    if (!back && since < 900) return true;
+    if (back && since < back + 90) return true;
+    print("later", eye);
+    check(eye.whose == "METROID" && g_game->m_speed == 1 && g_game->m_ai_is_on, "and later the camera follows her again, at the game's own speed");
+    check(std::abs(eye.from_her.z - before.from_her.z) < 5, "as far away as before");
+    next(frame);
+    return true;
+}
+
 // Its jump is met by a blow, and what is thrown back is shot at.
 void throws_back(uint32_t frame, CEntity& samus, const CAbilityComponent& melee) {
     const uint32_t step = frame - began;
-    static uint32_t strikes = 0, struck = 0, dies = 0;
-    static float from = 0;
+    static uint32_t strikes = 0, struck = 0, dies = 0, over = 0;
+    static float from = 0, nearest = 1e9f, slowest = 1;
+    static Eye before;
+    if (step == 0 && cut == Cut::kDies) script::call("Game.SaveGame", {"checkpoint", "AProbe", "StartPoint0", false});   // where she comes back
+    if (struck && cut != Cut::kNothing) return cut_short(frame, step - struck, samus, before), void();
     CEntity* const it = made_by("Hornoad_003");
     const bool dead = !it || life_of(*it)->m_life <= 0;
     if (it) print_new_actions(step, samus, *it);
-    if (const uint32_t since = !struck && it ? strikes_at(step, 200, samus, *it) : 0; since == 1) strikes = step, save("jump");
+    if (const uint32_t since = !struck && it ? strikes_at(step, 200, samus, *it) : 0; since == 1) strikes = step, save("jump"), before = eye_on(samus), print("before,", before);
     const auto* const gun = static_cast<const CGunComponent*>(samus.way(Way::kGun));
     if (strikes && step > strikes + 1 && !struck && it && !melee.m_struck.empty()) {
         struck = step, from = it->place.place().x;
@@ -279,6 +322,12 @@ void throws_back(uint32_t frame, CEntity& samus, const CAbilityComponent& melee)
         check(melee.m_struck_at == CAbilityComponent::kAgainAtOnce && gun->mC8 && gun->m_charge_stays, "a blow against its jump is in time and fills her charge"), save("in_time");
     }
     if (struck && step == struck + 4) save("thrown");
+    const Eye eye = eye_on(samus);
+    if (struck && eye.whose == "MELEE" && eye.from_her.z < nearest - 0.01f) nearest = eye.from_her.z;
+    if (struck) slowest = std::min(slowest, g_game->m_speed);
+    if (struck && step == struck + 1) check(eye.whose == "MELEE", "the camera draws near for it");
+    if (struck && step == struck + 16) print("near,", eye), check(std::abs(eye.from_her.z - 1400) < 0.5f && slowest < 0.02f && g_game->m_speed == 1, "as near as the hornoad's file says, and time nearly stood still"), save("near");
+    if (struck && !over && eye.whose == "METROID") over = step, print("over,", eye);
     static uint32_t locked = 0;
     const auto* const aim = static_cast<const CAimComponent*>(samus.way(Way::kAim));
     if (struck && it && !locked && aim->m_state == AimState::kLocked) {
@@ -292,7 +341,9 @@ void throws_back(uint32_t frame, CEntity& samus, const CAbilityComponent& melee)
     }
     if (struck && step >= struck + 12) press(samus, kInputY, step - struck - 12);
     if (struck && !dies && dead) dies = step, check(step > struck + 12, "the charged shot kills it"), save("dies"), std::printf("  dead %u steps after the blow\n", step - struck);
-    if (step < 700 && !(dies && step > dies + 5)) return;
+    if (step < 900 && !(dies && over && step > over + 150)) return;
+    print("after,", eye), save("after");
+    check(over && dies && over > dies && near(eye.from_her, before.from_her, 5), "the camera goes back to where it was from her");
     check(locked && locked < dies, "she aims at it before it dies");
     if (!dies) check(false, "the charged shot kills it");
     next(frame);
@@ -327,7 +378,11 @@ void at_step(uint32_t frame) {
 msr::MadeUpInput::~MadeUpInput() = default;
 void msr::MadeUpInput::step(uint32_t frame, PcInput&) { at_step(frame); }
 
-int main() {
+int main(int argc, char** argv) {
+    const std::string how = argc > 1 ? argv[1] : "";
+    if (how == "dies") cut = Cut::kDies;
+    if (how == "leaves") cut = Cut::kLeaves;
+    const int all = cut == Cut::kNothing ? 25 : cut == Cut::kDies ? 22 : 21;
     if (pictures && !start_unseen()) return 1;
     const char* const dump = std::getenv("MSR_DUMP");
     std::string why;
@@ -347,6 +402,6 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 22 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 22 && !wrong ? 0 : 1;
+    if (right != all || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == all && !wrong ? 0 : 1;
 }

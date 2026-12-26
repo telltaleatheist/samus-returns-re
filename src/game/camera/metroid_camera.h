@@ -65,8 +65,6 @@ class CMetroidCameraCtrl : public CCameraBoundaryCtrl {
 
  private:
     float ahead_of(CEntity& samus, float faces, bool hangs) const;   // where she faces, across
-    // How deep it looks: as far as she is away, less 500.
-    float wanted_depth() const;                                      // left out: one that is set (the part's +0x38). @ 0x0024CADC, 0x002E9D80
     void jump_there();
 };
 
