@@ -26,6 +26,7 @@
 #include "game/menus/main_menu_calls.h"
 #include "game/reflection/class.h"
 #include "game/script/report.h"
+#include "game/script/script_host.h"
 #include "game/tunables/balance_file.h"
 #include "game/world/actor_actions.h"
 #include "game/world/animation_component.h"
@@ -44,7 +45,7 @@ namespace {
 constexpr uint32_t kAsk = 60, kEnter = 200, kLook = 280, kFrames = 400;
 std::string level, scenario;
 int sub_area = -1;
-bool stopped = false, with_player = false, passed = false;
+bool stopped = false, with_player = false, begun = false, passed = false;
 float then = 0;
 
 struct Counts { unsigned made = 0, in_play = 0, stepped = 0, parts = 0, parts_on_time = 0; };
@@ -124,6 +125,7 @@ bool title_is_right(const CAnimatedCameraCtrl* mover) {
 void at_step(uint32_t frame) {
     GameObject& game = *g_game;
     if (!level.empty() && frame == kAsk) {
+        if (with_player) begun = script::call("Init.InitGameBlackboard") && script::call("Game.SaveNewGame");   // without it she has no energy, and dies
         game.ask_for_mode(String("INGAME"));
         game.ask_for_scenario(String(level.c_str()), String(scenario.c_str()), String(with_player ? "StartPoint0" : ""), StringId(with_player ? "samus" : ""), 0, String(""), String(""));
         game.m_skip_recovery_once = true;       // the game would restart first
@@ -157,7 +159,7 @@ void at_step(uint32_t frame) {
         passed = passed && there;
         if (level.empty()) passed = title_is_right(mover) && passed;
         if (with_player) {
-            passed = say_players() && there;
+            passed = say_players() && there && begun;
             unload_players();                   // as the end of the run does
             const EntityLists& lists = game_entities();
             const bool gone = !lists.m_first_player.get() && !lists.m_second_player.get() && !lists.m_third_player.get() && !lists.m_player.get();
