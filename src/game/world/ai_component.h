@@ -14,6 +14,7 @@
 namespace msr::game {
 
 struct LevelPath;
+struct Touch;
 
 // What becomes of a creature that touches the lightning armor.
 enum class ElectrifiedReaction : int32_t { kNone, kPush, kImpact, kLoop, kNoAction, kNoneFromHer };
@@ -118,6 +119,11 @@ class CAIComponent : public CComponent {
     virtual void on_ground_again() { m49 = true; }
 
     virtual bool may_hurt() const { return true; }                   // vtable +0x144, who touches it. @ 0x005A3050
+
+    void attack_ended() { m810 = 0; }                                // vtable +0xB0. @ 0x00255AB8
+    void has_hurt();                                                 // someone, by its attack; until its next step. vtable +0xC4. @ 0x00256BA8
+    void met(const Touch& touch) const;                              // its movement did. vtable +0xC0. @ 0x00258400
+    void met_wall(const Touch& touch) const;                         // what stops it from the side. vtable +0xBC. @ 0x00259568
 
     // Its movement turns it round. vtable +0x158. @ 0x0025B61C
     void turned_round() { ++m810; }

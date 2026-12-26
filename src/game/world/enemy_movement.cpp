@@ -356,7 +356,6 @@ void CEnemyMovement::move_through_level(StepFrame& frame) {
     go();
 }
 
-// Left out: that its attack hears of it (0x00258400, 0x00259568).
 bool CEnemyMovement::touched(const Touch& touch, const MoveRound& round) {
     const Contact& contact = touch.m_contact;
     if (touch.m_collider && touch.m_collider->m_layers & kCharacterPlayer && contact.m_says & Contact::kToward &&
@@ -364,7 +363,13 @@ bool CEnemyMovement::touched(const Touch& touch, const MoveRound& round) {
         return false;
     if (!CCharacterMovement::touched(touch, round)) return false;
     const bool beside = std::bit_cast<int32_t>(std::abs(contact.m_normal.y)) < 0x3ECCCCCD;   // 0.4
-    if (entity->way(Way::kAI) && beside && !its->along_ground) shows = 6;
+    const auto* const ai = dynamic_cast<const CAIComponent*>(entity->way(Way::kAI));
+    if (!ai) return true;
+    if (is_flying() || beside) ai->met(touch);
+    if (beside && !its->along_ground) {
+        shows = 6;
+        ai->met_wall(touch);
+    }
     return true;
 }
 

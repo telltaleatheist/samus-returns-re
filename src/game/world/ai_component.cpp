@@ -11,6 +11,7 @@
 #include "game/graphics/animation_nodes.h"
 #include "game/reflection/declare.h"
 #include "game/world/action_tags.h"
+#include "game/world/ai_attack_component.h"
 #include "game/world/ai_navigation.h"
 #include "game/world/ai_path_following.h"
 #include "game/world/animation_component.h"
@@ -176,6 +177,19 @@ void CAIComponent::pre_begin_play() {
     entity->m38 |= 2;
     if (!m_states) return;
     for (const auto& each : m_states->m_states) each->prepare();
+}
+
+void CAIComponent::has_hurt() {
+    static const StringId kHurt("bEntityImpacted");
+    m_values.set(section(), kHurt, true);
+}
+
+void CAIComponent::met(const Touch& touch) const {
+    if (auto* const attack = dynamic_cast<CAIAttackComponent*>(entity->way(Way::kAIAttack))) attack->met(touch);
+}
+
+void CAIComponent::met_wall(const Touch& touch) const {
+    if (auto* const attack = dynamic_cast<CAIAttackComponent*>(entity->way(Way::kAIAttack))) attack->met_wall(touch);
 }
 
 void CBehaviorTreeAIComponent::came_from_point() {

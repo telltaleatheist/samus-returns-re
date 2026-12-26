@@ -6223,7 +6223,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00255890	4			302	bosses	high	class 0078101C: vtable			00255894
 00255894	384	28		900	enemies	high	class 0079A674: vtable	src/game/world/ai_component.cpp CAIComponent::turned_off	ai	
 00255A14	164	4		900	enemies	high	class 0079A674: accessor	src/game/world/ai_component.cpp CAIComponent::add_landmark	ai	
-00255AB8	12				unknown	none	no evidence			
+00255AB8	12				unknown	none	no evidence	src/game/world/ai_component.h CAIComponent::attack_ended	ai_attack	
 00255AC4	4				enemies	weak	related code 1.00, strength 0.8: neighbors			
 00255AC8	4				enemies	weak	related code 1.00, strength 0.8: neighbors			
 00255ACC	152	8			enemies	weak	related code 0.83, strength 3.5: callers, neighbors, callees			
@@ -6248,7 +6248,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00256898	152	8		900	enemies	high	class 0079A674: accessor	src/game/world/ai_component.cpp CAIComponent::add_idle_path	ai	
 00256930	552	8			enemies	likely	related code 0.93, strength 4.4: callers, neighbors, callees			
 00256B58	80				unknown	none	no evidence			
-00256BA8	44	8			enemies	weak	related code 0.85, strength 3.9: neighbors, callers, shared data			
+00256BA8	44	8			enemies	weak	related code 0.85, strength 3.9: neighbors, callers, shared data	src/game/world/ai_component.cpp CAIComponent::has_hurt		
 00256BD4	4			490	enemies	high	class 00787FE8: vtable			00256BD8
 00256BD8	120	4		900	enemies	high	class 0079A674: vtable	src/game/world/ai_component.cpp CAIComponent::put_away	ai	
 00256C50	116			900	enemies	high	file 900: between 00256BD8 and 00256D28			
@@ -6269,7 +6269,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00257F68	212	4		900	enemies	high	file 900: between 00257A54 and 00258084			
 0025803C	72			900	enemies	high	file 900: between 00257A54 and 00258084			
 00258084	892	32		900	enemies	high	class 0079A674: vtable			
-00258400	24			900	enemies	high	file 900: between 00258084 and 002592F8			
+00258400	24			900	enemies	high	file 900: between 00258084 and 002592F8	src/game/world/ai_component.cpp CAIComponent::met	enemy_contacts	
 00258418	184	8		900	enemies	high	file 900: between 00258084 and 002592F8			
 002584D0	4			900	enemies	high	file 900: between 00258084 and 002592F8			002584D4
 002584D4	16	4		900	enemies	high	file 900: between 00258084 and 002592F8			
@@ -6285,7 +6285,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002594EC	4			900	enemies	high	file 900: between 002592F8 and 00259D98			
 002594F0	116	4		900	enemies	high	file 900: between 002592F8 and 00259D98			
 00259564	4			900	enemies	high	file 900: between 002592F8 and 00259D98			
-00259568	24			900	enemies	high	file 900: between 002592F8 and 00259D98			
+00259568	24			900	enemies	high	file 900: between 002592F8 and 00259D98	src/game/world/ai_component.cpp CAIComponent::met_wall	enemy_contacts	
 00259580	1408	16		900	enemies	high	file 900: between 002592F8 and 00259D98	src/game/world/ai_component.cpp CAIComponent::look_for_target	ai	
 00259B00	584	12		900	enemies	high	file 900: between 002592F8 and 00259D98			
 00259D48	80			900	enemies	high	file 900: between 002592F8 and 00259D98			
@@ -9770,29 +9770,29 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00324F04	284	80		809	enemies	high	class 00794450: vtable			
 00325020	16			809	enemies	high	class 00794450: vtable			
 00325030	244	28		623	bosses	high	file 623: reads its variable 0078CC84			
-00325124	332	4			bosses	weak	related code 0.74, strength 3.7: callers, neighbors			
-00325270	64		create	905	enemies	high	class 0079A930: create			
-003252B0	28			905	enemies	high	file 905: between 00325270 and 003253D0			
-003252CC	116			905	enemies	high	file 905: between 00325270 and 003253D0			
-00325340	56			905	enemies	high	file 905: between 00325270 and 003253D0			
-00325378	88			905	enemies	high	file 905: between 00325270 and 003253D0			
+00325124	332	4			bosses	weak	related code 0.74, strength 3.7: callers, neighbors	src/game/world/ai_attack_component.cpp CAIAttackComponent::begin	ai_attack	
+00325270	64		create	905	enemies	high	class 0079A930: create	src/game/world/ai_attack_component.h CAIAttackComponent	registrations	
+003252B0	28			905	enemies	high	file 905: between 00325270 and 003253D0	src/game/world/ai_attack_component.cpp CAIAttackComponent::met_wall	ai_attack enemy_contacts	
+003252CC	116			905	enemies	high	file 905: between 00325270 and 003253D0	src/game/world/ai_attack_component.cpp CAIAttackComponent::may_begin	ai_attack	
+00325340	56			905	enemies	high	file 905: between 00325270 and 003253D0	src/game/world/ai_attack_component.cpp CAIAttackComponent::ends	ai_attack	
+00325378	88			905	enemies	high	file 905: between 00325270 and 003253D0	src/game/world/ai_attack_component.cpp CAIAttackComponent::begins	ai_attack	
 003253D0	364	4		905	enemies	high	class 0079A930: vtable			
-0032553C	32			905	enemies	high	class 0079A930: vtable			
+0032553C	32			905	enemies	high	class 0079A930: vtable	src/game/world/ai_attack_component.h CAIAttackComponent::put_away	ai_attack	
 0032555C	108			905	enemies	high	file 905: between 0032553C and 003255C8			
-003255C8	108	76	fields	905	enemies	high	class 0079A930: fields			
+003255C8	108	76	fields	905	enemies	high	class 0079A930: fields	src/game/world/ai_attack_component.cpp CAIAttackComponent::declare	registrations	
 00325634	1620	80		905	enemies	high	file 905: reads its variable 0079A998			
-00325C88	92			905	enemies	high	class 0079A930: vtable			
-00325CE4	48			905	enemies	high	file 905: between 00325C88 and 00326470			
+00325C88	92			905	enemies	high	class 0079A930: vtable	src/game/world/ai_attack_component.cpp CAIAttackComponent::happened	ai_attack	
+00325CE4	48			905	enemies	high	file 905: between 00325C88 and 00326470	src/game/world/ai_attack_component.cpp CAIAttackComponent::met	ai_attack enemy_contacts	
 00325D14	196	12		905	enemies	high	file 905: between 00325C88 and 00326470			
-00325DD8	1624	60		905	enemies	high	file 905: between 00325C88 and 00326470			
+00325DD8	1624	60		905	enemies	high	file 905: between 00325C88 and 00326470	src/game/world/ai_attack_component.cpp CAIAttackComponent::look_for_bump	ai_attack	
 00326430	32	4		905	enemies	high	file 905: between 00325C88 and 00326470			
 00326450	32	4		905	enemies	high	file 905: between 00325C88 and 00326470			
-00326470	244	8		905	enemies	high	class 0079A930: vtable			
-00326564	144			905	enemies	high	file 905: between 00326470 and 003266E8			
-003265F4	108			905	enemies	high	file 905: between 00326470 and 003266E8			
-00326660	136			905	enemies	high	file 905: between 00326470 and 003266E8			
-003266E8	252	16		905	enemies	high	class 0079A930: vtable			
-003267E4	552	60		905	enemies	high	class 0079A930: constructor			
+00326470	244	8		905	enemies	high	class 0079A930: vtable	src/game/world/ai_attack_component.cpp CAIAttackComponent::step	ai_attack	
+00326564	144			905	enemies	high	file 905: between 00326470 and 003266E8	src/game/world/ai_attack_component.cpp CAIAttackComponent::hurt	ai_attack	
+003265F4	108			905	enemies	high	file 905: between 00326470 and 003266E8	src/game/world/ai_attack_component.cpp CAIAttackComponent::touched	ai_attack	
+00326660	136			905	enemies	high	file 905: between 00326470 and 003266E8	src/game/world/ai_attack_component.cpp CAIAttackComponent::end_attack	ai_attack	
+003266E8	252	16		905	enemies	high	class 0079A930: vtable	src/game/world/ai_attack_component.cpp CAIAttackComponent::call	ai_attack	
+003267E4	552	60		905	enemies	high	class 0079A930: constructor	src/game/world/ai_attack_component.h CAIAttackComponent	ai_attack registrations	
 00326A0C	224	8		905	enemies	high	class 0079A930: vtable			
 00326AEC	212	8		905	enemies	high	class 0079A930: vtable			
 00326BC0	4				bosses	weak	related code 0.60, strength 1.5: vtable			
@@ -17986,9 +17986,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00591A1C	1656				unknown	none	no evidence			
 00592094	320	16			unknown	none	no evidence	src/game/world/actor_actions.cpp Action::~Action	shared_animations	
 005921D4	1040	8			enemies	weak	related code 0.69, strength 1.0: neighbors			
-005925E4	80	4	create	140	enemies	high	class 0077B898: create			
+005925E4	80	4	create	140	enemies	high	class 0077B898: create	src/game/world/attack.h CAttack	registrations	
 00592634	4			140	enemies	high	class 0077B898: vtable			
-00592638	4		fields	140	enemies	high	class 0077B898: fields			
+00592638	4		fields	140	enemies	high	class 0077B898: fields	src/game/world/attack.h CAttack::declare	registrations	
 0059263C	4			140	enemies	high	class 0077B898: vtable			
 00592640	4			140	enemies	high	class 0077B898: vtable			
 00592644	4			140	enemies	high	class 0077B898: vtable			

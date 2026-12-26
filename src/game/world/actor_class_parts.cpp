@@ -29,7 +29,6 @@ constexpr const CClass* kPlain = &CCharClassComponent::s_class;
 constexpr Known kKnown[] = {
     {"CADNMovementComponent", &CCharClassMovementComponent::s_class},
     {"CADNScannerUserComponent", kPlain},
-    {"CAIAttackComponent", &CCharClassAttackComponent::s_class},
     {"CArachnusBallMovement", &CCharClassEnemyMovement::s_class},
     {"CArachnusEnergyWaveMovement", &CCharClassProjectileMovement::s_class},
     {"CAudioComponent", kPlain},

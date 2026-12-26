@@ -22,6 +22,7 @@
 #include "game/graphics/animation_tree_file.h"
 #include "game/world/action_asked.h"
 #include "game/world/action_tags.h"
+#include "game/world/ai_attack_component.h"
 #include "game/world/ai_component.h"
 #include "game/world/ai_navigation.h"
 #include "game/world/animation_component.h"
@@ -68,6 +69,8 @@ std::vector<uint8_t> bytes_of(const std::string& hex) {
     return all;
 }
 
+CAIAttackComponent attack_part;                  // only hears what the creature runs into
+
 void show(const CEnemyMovement& its, CEntity& entity, const CAIComponent& ai) {
     std::printf("numbers");
     for (const Vector3* const each : {&its.way, &its.last_way, &its.look, &its.last_look}) say(*each);
@@ -91,7 +94,7 @@ void show(const CEnemyMovement& its, CEntity& entity, const CAIComponent& ai) {
     if (at.m_known & ObjectPlace::kMatrix)
         for (int row = 0; row < 3; ++row) say({at.m_matrix.rows[row][0], at.m_matrix.rows[row][1], at.m_matrix.rows[row][2]});
     std::printf(" %d %d again %d\n", entity.was_placed, entity.was_turned, ai.m49);
-    if (shows_touches) show("kept", its.kept_touch), show("smart", its.smart_object), std::printf("turned %x\n", ai.m810);
+    if (shows_touches) show("kept", its.kept_touch), show("smart", its.smart_object), std::printf("turned %x met %d%d\n", ai.m810, attack_part.m_met, attack_part.m_met_wall);
 }
 }  // namespace
 
@@ -170,6 +173,8 @@ int main() {
             animation->entity = entity.get();
             animation->m_tree = new AnimationTree(tree_file);
             entity->ways[size_t(Way::kMovement)] = its, entity->ways[size_t(Way::kEnemyMovement)] = its, entity->ways[size_t(Way::kAI)] = ai.get();
+            entity->ways[size_t(Way::kAIAttack)] = &attack_part;
+            attack_part.m_met = attack_part.m_met_wall = false;
             entity->ways[size_t(Way::kAnimation)] = animation.get();
             entity->on = true;
             settings = std::make_unique<CCharClassEnemyMovement>();
@@ -271,6 +276,7 @@ int main() {
         } else if (what == "air_changed") {
             its->air_changed();
         } else if (what == "step") {
+            attack_part.m_met = attack_part.m_met_wall = false;
             its->take_step(real());
         } else if (what == "ask_to_go" || what == "ask_for") {
             const uint32_t given = next();

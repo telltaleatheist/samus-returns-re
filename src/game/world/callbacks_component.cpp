@@ -8,6 +8,7 @@
 #include "game/base/named_values.h"
 #include "game/engine/game_steps.h"
 #include "game/reflection/declare.h"
+#include "game/world/ai_attack_component.h"
 #include "game/world/aim_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
@@ -139,6 +140,9 @@ void CCallbacksComponent::happened(int16_t kind, NamedValues* arguments, CAnimat
             return;
         case 35:   // 0x00357DE4
             if (CLifeComponent* const life = life_of(*entity)) life->happened(kind, arguments);
+            return;
+        case 142: case 148:   // 0x00357C94
+            if (auto* const attack = dynamic_cast<CAIAttackComponent*>(entity->way(Way::kAttack))) attack->happened(kind);
             return;
         case 182:   // 0x00357CA8, and 161 and 169 below. Left out: the other kinds that her movement hears
             if (auto* const samus = dynamic_cast<CSamusMovement*>(entity->way(Way::kMovement))) samus->lower_gun();

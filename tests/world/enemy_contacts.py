@@ -6,7 +6,7 @@ boxes fly, fall and land among drawn boxes and circles, with a player about. All
 
 Stood in for: the action's tags (0x1ED38C, 0x5B33F8), the start of one (0x1E1FF8), whether there is one of a name (0x203F64), the action at the end of a fall (0x353AF8), what walking and
 being seen from the side show (0x3B0AE4, 0x371FBC), and what the states do to the AI's path as they begin (0x371F74, 0x3B0F10, 0x3721E0). Not in ours, and not in it: a path that keeps
-one that walks between its ends (0x2B9730), the attack that hears of contacts (0x258400, 0x259568: here a creature has none).
+one that walks between its ends (0x2B9730). That its attack part hears of contacts (0x258400, 0x259568) is compared after each step.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import os
 import math
@@ -97,6 +97,7 @@ class Original(alone.Original):
             data, turn, rounds, stops, scenery, tolerance = given
             guest.put(self.ai_settings, 0x6D5C08)
             guest.put(self.ai + 8, e)
+            guest.put(e + 0x190, room(0x1EC))
             guest.call(0x361D58, colliding := room(0x94))
             guest.put(colliding + 8, e)
             guest.new_name(at := room(4), b"its.bmscd")
@@ -145,6 +146,8 @@ class Original(alone.Original):
             guest.put(m + 0x150, *numbers[:3])
             guest.put(m + 0x134, *numbers[3:])
         else:
+            if what == "step" and word(e + 0x190):
+                uc.mem_write(word(e + 0x190) + 0x189, b"\0\0")
             return super().do(what, *given)
         return list(self.state())
 
@@ -155,7 +158,11 @@ class Original(alone.Original):
             handle = word(at)
             collider = word(handle + 8) if handle else 0
             yield f"{what} {space.said(collider + 0x28) if collider else 'none'}" + space.bits(word(at + 0x30), *(guest.words(at + 8, 10 - 1) if collider else ()), *((word(at + 0x2C),) if collider else ()))
-        yield f"turned {word(self.ai + 0x810):x}"
+        attack = word(self.entity + 0x190)
+        met, wall = (byte(attack + 0x189), byte(attack + 0x18A)) if attack else (0, 0)
+        found["heard of a contact"] += met
+        found["heard of a wall"] += wall
+        yield f"turned {word(self.ai + 0x810):x} met {met}{wall}"
 
 
 theirs = Original()
@@ -269,9 +276,9 @@ def main():
         if not byte(theirs.its + 0x1B0) or not -0.01 < height < 1:
             raise SystemExit(f"one that fell isn't on the floor: {height}")
         found["landed"] += 1
-    if min(found[each] for each in ("on the ground", "stopped", "contacts with her", "contacts with the point's edge", "on a circle", "turns", *PLACES.values())) < 20:
+    if min(found[each] for each in ("on the ground", "stopped", "contacts with her", "contacts with the point's edge", "on a circle", "turns", "heard of a contact", "heard of a wall", *PLACES.values())) < 20:
         raise SystemExit(f"hardly any of something: {found}")
-    print(f"{count} requests alike: " + ", ".join(f"{found[each]} {each}" for each in ("steps", "on the ground", "stopped", "contacts with her", "contacts with the point's edge", "on a circle", "turns", *PLACES.values(), "landed")))
+    print(f"{count} requests alike: " + ", ".join(f"{found[each]} {each}" for each in ("steps", "on the ground", "stopped", "contacts with her", "contacts with the point's edge", "on a circle", "turns", "heard of a contact", "heard of a wall", *PLACES.values(), "landed")))
 
 
 if __name__ == "__main__":

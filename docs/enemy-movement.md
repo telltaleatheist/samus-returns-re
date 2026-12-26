@@ -53,7 +53,7 @@ Its [navigation](ai.md) has the last word, and in the original that takes the pl
 
 - **That one seen from the side is on its other side after a turn** (0x34E040), for the names of its actions; and how an interpolation part goes to new angles.
 - **More of where it may not go:** not past the ends of its AI's path (0x2B9730), which only those that walk have. Nothing else says no: that it is stopped there (+0x21C is 6) comes with that.
-- That its attack hears of what it touches (0x258400, 0x259568), and that the ground knows of who stands on it (0x2B9584).
+- That the ground knows of who stands on it (0x2B9584).
 - With +0x3DC it goes on in another direction once at least; nothing found sets it.
 - **Along the ground:** 0x2B9BAC, 0x2BBE28, and the creatures that walk on walls (0x2B71E4).
 - What walking and being seen from the side show (0x3B0AE4, 0x371FBC), and what the states do to the AI's path as they begin and end (0x371F74, 0x3B0F10, 0x3721E0).
