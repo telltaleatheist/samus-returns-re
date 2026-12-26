@@ -239,8 +239,8 @@ Ported: `CAimComponent` in `src/game/world/aim_component.h` (entity +0x1A8, "AIM
 | the laser | 0x29F608 | 3,664 |
 | aiming by itself at what is near | 0x5A68C8, 0x5A65C0, 0x5A82F8, 0x5A7C48 | 3,932 |
 | the lock after a counter | 0x2A1370, 0x2A1858 for its part, 0x2A0D50, 0x2A0AB0, 0x2A082C, 0x2A0940, 0x2A1330, 0x2A181C, and the script's 0x22DB04 | 3,848 |
-| what else her movement hears of an action's events: looking one way while she goes the other (kind 76), the ball (4), effects and states (19, 42, 161, 169) | 0x2C86B4, without kind 182 | 640 |
-| turning round into the free aim | 0x2CA734, 0x2A1A94 | 676 |
+| what else her movement hears of an action's events: looking one way while she goes the other (kind 76), effects and states (19, 42, 161, 169) | 0x2C86B4, without kind 182 | 640 |
+| turning round into the free aim | the rest of 0x2CA734, 0x2A1A94 | 676 |
 
 **Ported, but not happening in play yet: the end of a spin jump by her gun** (0x2C8230). With the gun's +0xC8 set and its state (+0xB0) at 2 a spin becomes "fall" after 0.1 seconds, and she stops. What that state is isn't known. The power beam alone brings neither
 about, so a spin goes on until she lands or does something else.
@@ -251,7 +251,7 @@ about, so a spin goes on until she lands or does something else.
 |---|---|---|
 | the buttons and the stick (0x2C50B8) | for 0.04 seconds after L is let go she stands still on the ground, and that push down is used up | done |
 | counting pushes down (from 0x2C5568) | none count while she aims freely or is locked on | done |
-| crouching and the ball (0x2C984C) | only in the usual state; else that push is used up. In the air, with the ball's button: whether she aims down | done, the ball isn't ported |
+| crouching and the ball (0x2C984C) | only in the usual state; else that push is used up. In the air, with the ball's button: whether she aims down | done, but for that button |
 | standing up (0x2C6C1C) | not in the free aim, and by the stick alone only in the usual state | done |
 | turning round (0x2C571C) | "relaxanalogwideturn" in the free aim or locked on | done; the gun isn't told (0x2AC8B8) |
 | "relax" or "run" (0x2C89AC) | L held keeps "run" from being forced, unless the action says "WhileAimPressed" | done |
@@ -284,12 +284,13 @@ While L is held (state 2, `begin_free`, `step_free`, `end_free` and `turn_to` in
 
 ### What the ball needs
 
-Ported is the change from one to the other, below; the ball itself isn't, and nothing asks for the change. Where the original would turn into the ball, ours says so once in the log and she stays as she is.
+Ported is the way there and back, below, and the ball while it rolls. Not ported: the Spring Ball, the Spider Ball, bombs, climbing into gaps, "hangclimb2mb" from an edge, and becoming the ball by a hit.
 Sizes are bytes of the original's code.
 
-- **When** (0x2C984C): on the ground, down twice, or down once more while she crouches; in the air or hanging, by the same asking or the button (+0x2D4). She needs the item "ITEM_MORPH_BALL" (0x1C895C), no "Ignore Morphball" on
-  the action, nothing left of a short wait (+0xBBC), and a ball that isn't already the player (0x5A46E4). The actions are "crouch2mb", "fall2mb" and "spinfall2mb". Her action events (0x2C86B4) use "Crouch" and start the ball too:
-  not read in full.
+- **When** (0x2C984C): on the ground, down twice, or down once more while she crouches; in the air by the same asking or the free aim's button (+0x2D4, left out). She needs the item "ITEM_MORPH_BALL" (0x1C895C), no "Ignore Morphball" on
+  the action, nothing left of a short wait (+0xBBC), no faded crossing under way, and a ball that isn't already the player (0x5A46E4).
+- **How:** she plays "crouch2mb", or "fall2mb" in the air, and **an event of kind 4 in that action** asks for the change (0x2C86B4; while she hangs 0x3BAE5C hears it). In a spin, whose action says "Instant Morphball Conversion", "spinfall2mb" starts and the change is asked for at once.
+  Left out of 0x2CA734, which starts the action: her gun is lowered (0x2AAA18), she turns round into the free aim (0x2A1A94), a sound ends (0x1C5C40).
 - **The change of players**, 4.6 KB. She becomes the ball: 0x2CA734 (220) starts the action, 0x1F2074 (232) asks for the change. The ball becomes Samus: 0x1A52D8 (228). Asked for in the player's own step it waits until that is over
   (+0x1858 of the game's object). Then 0x1E12AC (452) does it: to the ball 0x1E0E34 (644), to Samus 0x1E09B8 (1,148) if 0x1EB4AC (892) finds room for her standing. 0x1FAA80 (224) and 0x1FAB60
   (440): how the two colliders lie to each other. Ported.
@@ -300,7 +301,7 @@ Sizes are bytes of the original's code.
 - **The ball's own movement**: 99 functions, 51 KB, nearly all between 0x337970 and 0x343A1C. It moves in one of five ways (+0x284): 1 rolls; 2, 4 and 5 are the Spider Ball, on a surface, round a corner and on something
   round that turns; 3 flies off by the Spider Boost. **Plain rolling reaches about 21 KB of it**, below, 4 KB of that to make it. Another 25 functions, 5 KB, from 0x33629C to 0x337450 aren't called from there: a neighbor's.
 
-Each function with its size. "Part" says how much of a function rolling reaches, roughly. Ported are the rows up to "falls, lands", but for the two sounds and for dying; "The ball rolls" below says how it goes.
+Each function with its size. "Part" says how much of a function rolling reaches, roughly. Ported are the rows up to "falls, lands", but for the two sounds; "The ball rolls" below says how it goes.
 
 | for rolling | functions |
 |---|---|
@@ -341,7 +342,7 @@ her speed and look. Ground at most 20 below that isn't steeper than about 72 deg
 - She stands in the place found when the asker wants that (`to_place`), and only then begins on the ground; otherwise she is where the ball was, in the air.
 - She begins with the action that was asked for, or with "mb2fall" in the air, and on the ground with "mb2crouch", "mb2relax" or none.
 - Near ground that she can't stand on she is pushed aside at 150 when the ball rolled at more than 0.1. From the air she keeps the ball's speed and look.
-- For 0.27 seconds (+0xBBC) she can't become the ball again: counted, and not asked yet.
+- For 0.27 seconds (+0xBBC) she can't become the ball again.
 
 Both ways, the triggers that one stood in have the other in them, without anyone leaving or coming (0x1F2918).
 
@@ -349,14 +350,25 @@ When she became the ball while she rose off a wall, the ball does so, too (+0x4D
 
 **Left out:** the end of the ball's sounds (0x1F2EC4) and effects (0x1F32FC) as she stands up, and +0x208 of a movement, which is only set back.
 
+**Who asks for Samus:**
+
+| | how |
+|---|---|
+| the stick pushed up as the ball (0x33EF2C), at least 0.65 of the way, freshly | after the step, if there is room; she crouches |
+| the ball's last energy is gone (0x342DF0) | at once, room or not, so that she plays her end |
+| the way back to the checkpoint, before the players are taken out of the level (0x27023C), and a level that begins (`start_player_at`) | at once, room or not |
+| the scripts' `Game.ForceConvertToSamus` (0x2353F4) | |
+
+**A hit throws the ball** (0x34093C) at the speed that it would give Samus. For 0.45 seconds each (the settings' "m_fImpactIgnoreInputTime" and "m_fImpactIgnoreFrictionTime") the stick does nothing and nothing slows the ball. It stays the ball.
+
 ### The ball rolls
 
-`src/game/world/ball_movement.h`, `CMorphBallMovement`: way 1 of the five. **Not in play yet:** nothing asks for it. In each step (0x33CCE4, 0x33B980), in this order:
+`src/game/world/ball_movement.h`, `CMorphBallMovement`: way 1 of the five. In each step (0x33CCE4, 0x33B980), in this order:
 
 1. **The stick** (0x3395C4, 0x33E674). Its length counts in three steps: up to 0.1 nothing, up to 0.7 half, else all; but half is as good as all in what follows. Above 0.3 the ball also looks to that side. In the air it turns round at once and keeps all of its speed. Up and down are taken once
    for each push past 0.75, and for 0.2 seconds they and a push to a side are fresh, by which the ball asks to be Samus again.
 2. **Times** (0x33C40C): how long it has been falling, how long nothing slows it after a hit.
-3. **Faster** (0x3376E8): by 2000 a second along the floor or, in the air, along x, to 560 at most, however far the stick is pushed. Against its way it stops first and begins from 0 on the ground,
+3. **Faster** (0x3376E8): by 2000 a second along the floor or, in the air, along x, to 700 at most in the cartridge's files, however far the stick is pushed. Against its way it stops first and begins from 0 on the ground,
    and from 0.75 of its speed the other way in the air.
 4. **Gravity** (0x339420): 3700, the same as Samus's. On a floor what pulls along it is taken off, so **the ball doesn't roll down a slope by itself**.
 5. **Slower** (0x33B0D4): without the stick it loses 6 times its speed in a second, on the ground and in the air alike.
@@ -480,7 +492,7 @@ KB are of the functions named, from `docs/port-inventory.tsv`.
 | 8 | **she jumps:** standing, spinning, and lands | 0x2CB7B0, 0x2C8418, 0x2C5A64 | 5.0 | written | |
 | 9 | she jumps off walls | 0x2C5E70, 0x5AA020, 0x6B9EF0, 0x6B9D5C | 1.7 | written | |
 | 10 | she crouches and stands up | 0x2C984C, 0x2C6C1C | 1.9 | written | |
-| 11 | she turns into the ball, and climbs into gaps | see "What the ball needs" | 6.6, and the ball's own movement | not cut yet | 10 |
+| 11 | she turns into the ball, and it rolls | see "What the ball needs" | 6.6, and the ball's own movement | written; climbing into gaps isn't | 10 |
 
 **A capsule is two circles and a box** (0x53B1DC, 0x53AACC), so a capsule's sums needed every one of a circle's: story 7 came with Samus's own shape.
 
@@ -511,8 +523,10 @@ After these: the grapple, water, being hit, the ball
 - `samus_wall_jumps`: spins between two walls, upright, leaning a little or much, far apart or too near, of boxes and polygons, some with oil, the button pressed early, in time and late; and, with the Space Jump,
   again and again in one spin.
 - `samus_wall_jumps_in_first_level`: the same with her own files, beside that level's walls. None of those it draws is too near another.
+- `ball_in_play`: the game itself in the first level, headless. By the stick and the buttons Samus crouches, shoots the three blocks out of the passage behind the Morph Ball's place, becomes the ball and rolls through; the stick up does nothing in there; it falls down
+  a step along a wall, comes to rest, and she is Samus again and stands up. The ball in a jump, through a gap 115 wide, thrown by spikes, and dying. Ours alone: nothing of the original runs. In the poison down there it is put by the test.
 - `samus_crouches`: the stick down, up and to the sides, tapped twice, held from before, just inside and outside the angle, with jumps, shots and ways asked for while she crouches; half of the places have ceilings from lower than she
-  crouches to a little higher than she stands. With and without the Morph Ball's item.
+  crouches to a little higher than she stands. With and without the Morph Ball's item; when she asks for the ball, by the action's event or at once, is compared. The change itself is `player_changes`'.
 - `samus_crouches_in_first_level`: the same with her own files in that level, where no low ceiling is reached and no shot plays.
 - `samus_aims`: she has an aim and a gun. The stick at the borders between the directions, just beside them, all the way out or not; the free aim's stick and button; actions with an animation for most directions, each another file, and the tags
   that the aim asks for; a gun that fires, or is of the second kind; the events of kind 3 (without its "Time") and 179. After each step all that the aim holds and the animation that each half of her took are compared. Jumping, then crouching. The original's own 0x2A2010 asks for the state. Replaced on its side: the laser (0x29F608), where an action's animation is kept (0x2184F0), the sounds of a jump and a landing (0x593378) and the chance that chooses one (0x103580), and what the gun and the lock are told (0x2AC8B8, 0x2AB1A0, 0x2AD274, 0x2A1370). Her movement asks the real aim and gun.

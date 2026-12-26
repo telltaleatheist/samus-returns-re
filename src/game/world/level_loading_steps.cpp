@@ -35,6 +35,7 @@
 #include "game/world/input_component.h"
 #include "game/world/level_shapes.h"
 #include "game/world/nav_mesh.h"
+#include "game/world/player_change.h"
 #include "game/world/player_movement.h"
 #include "game/world/players.h"
 #include "game/world/samus_movement.h"
@@ -345,7 +346,7 @@ bool first_player_is_there() { return game_entities().m_first_player.get() != nu
 void start_player_at(const String& name) {
     const EntityLists& lists = game_entities();
     CEntity* const player = lists.m_first_player.get();
-    if (lists.m_player.get() != player) leave_out("the ball's change to Samus (0x001A52D8)");
+    if (g_game) ask_for_samus(*g_game, false, true, StandsUp::kCrouched, StringId(), false);
     if (CEntity* const start = *name.c_str() && level ? level->scenario->find(StringId(name.c_str())) : nullptr) start_at(*player, *start);
     for (CEntity* const each : {player, lists.m_second_player.get()})
         if (each) each->show(true);                  // 0x0012FEEC

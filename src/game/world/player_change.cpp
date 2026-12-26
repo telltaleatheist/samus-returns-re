@@ -72,13 +72,15 @@ void ask_for_samus(GameObject& game, bool to_place, bool forced, StandsUp how, c
     if (EntityLists& lists = game_entities(); !lists.m_player_is_stepping) change_player(game, lists);
 }
 
+bool may_become_ball(const EntityLists& lists) { return lists.m_player.get() != lists.m_second_player.get() && !is_faded_crossing(); }
+
 void change_player(GameObject& game, EntityLists& lists) {
     if (game.m_change == PlayerChange::kToSamus) {
         RoomForSamus room;
         if (find_room_for_samus(lists, room, game.m_change_tries_both) || game.m_change_is_forced)
             become_samus(lists, game.m_change_to_place ? &room : nullptr, game.m_change_how, game.m_change_action);
     } else if (game.m_change == PlayerChange::kToBall) {
-        if (game.m_change_is_forced || (lists.m_player.get() != lists.m_second_player.get() && !is_faded_crossing())) become_ball(lists);
+        if (game.m_change_is_forced || may_become_ball(lists)) become_ball(lists);
     }
     game.m_change = PlayerChange::kNone;
 }

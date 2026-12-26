@@ -55,6 +55,7 @@ int set_item_amount(lua_State* L);                   // @ 0x0022BD5C
 int has_item(lua_State* L);                          // @ 0x00222908
 int set_item(lua_State* L);                          // @ 0x00222A3C
 int reset_player_from_blackboard(lua_State* L);      // @ 0x00240168
+int force_convert_to_samus(lua_State* L);            // @ 0x002353F4
 int player_section_name(lua_State* L);               // @ 0x002444B8
 
 int fade_out(lua_State* L);                    // @ 0x002227D0

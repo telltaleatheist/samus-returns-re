@@ -13,11 +13,13 @@
 #include "game/world/entity_lists.h"
 #include "game/world/level_loading.h"
 #include "game/world/level_loading_steps.h"
+#include "game/world/player_change.h"
 #include "game/world/start_point.h"
 #include "game/world/sub_areas.h"
 
 void told_sub_areas(const msr::game::Blackboard* from);   // the glue's
 void told_reset();
+void told_change(bool to_place, bool forced, uint32_t how, bool no_action, bool both);
 
 namespace {
 alignas(16) char lists_room[sizeof(msr::game::EntityLists)], entity_room[sizeof(msr::game::CEntity)], items_room[sizeof(msr::game::CInventoryComponent)],
@@ -44,6 +46,7 @@ const CEntity* nearest_start_point(const ScenarioEntities&, const Vector3&) { st
 uint32_t section_of_level() { return StringId("").hash(); }
 void log_once(const std::string&) {}
 void take_players_out_of_scenario() {}
+void ask_for_samus(GameObject&, bool to_place, bool forced, StandsUp how, const StringId& action, bool both) { told_change(to_place, forced, uint32_t(how), action.empty(), both); }
 void SubAreas::start(Blackboard& from, uint32_t) { told_sub_areas(&from); }
 void reset_player() { told_reset(); }
 }

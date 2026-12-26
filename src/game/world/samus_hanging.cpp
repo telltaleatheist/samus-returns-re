@@ -20,6 +20,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/gun_component.h"
 #include "game/world/level_shapes.h"
+#include "game/world/player_change.h"
 #include "game/world/life_component.h"
 #include "game/world/player_stick.h"
 #include "game/world/samus_movement.h"
@@ -337,7 +338,7 @@ bool CSamusMovement::climb(StepFrame& frame) {
     const Collider* const hers = m_by_action ? m_by_action : m_usual;
     Vector3 there{0, 0, 0};
     if (lets_go_seconds > 0 || action_has(*entity, "Ignore Hang")) return false;
-    if (!has_room_after(kClimb, hers ? hers->m_shape.get() : nullptr, m1C8, frame.to.place(), &there)) return false;
+    if (!has_room_after(kClimb, hers ? hers->m_shape.get() : nullptr, m1C8, frame.from.place(), &there)) return false;
     m_hanging.m_stand = there;
     its->play(kClimb, 0, kAgain);
     landed();
@@ -347,6 +348,7 @@ bool CSamusMovement::climb(StepFrame& frame) {
 // Of an action's events, those that her way to move hears. Nothing on the cartridge has 161: it is the climb's own motion that carries her up.
 void CSamusMovement::happened(int16_t kind) {
     static const StringId kShotEnd("hangshotend");
+    if (kind == 4) return ask_for_ball(*g_game, true, false);
     if (m_moves_as != MovesAs::kHangs) return;
     if (kind == 161) {
         entity->place.put_at(m_hanging.m_stand);

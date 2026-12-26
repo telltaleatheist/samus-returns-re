@@ -36,6 +36,7 @@ class CPlayerMovement : public CCharacterMovement {
     virtual void choose_hittable();                                  // vtable +0x154. @ 0x002DECC8
     virtual void landed() = 0;                                       // vtable +0x144
     virtual void lives_again() {}                                    // vtable +0x14C, her life part came alive
+    virtual void thrown(const Vector3& by) { set_speed(by); }        // by a hit. vtable +0x148
     virtual void dies() {}                                           // vtable +0x150. @ 0x002DEEF4
     virtual void input_ends() {}                                     // vtable +0x134, her input part hears nothing from now on
     virtual void input_begins() {}                                   // vtable +0x138, or hears again

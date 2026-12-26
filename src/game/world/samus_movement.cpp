@@ -12,6 +12,7 @@
 #include "game/collision/find_contact.h"
 #include "game/engine/game_clock.h"
 #include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
 #include "game/graphics/animation_tree.h"
 #include "game/reflection/declare.h"
 #include "game/world/action_tags.h"
@@ -21,9 +22,11 @@
 #include "game/world/blocks.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
+#include "game/world/entity_lists.h"
 #include "game/world/aim_component.h"
 #include "game/world/gun_component.h"
 #include "game/world/level_shapes.h"
+#include "game/world/player_change.h"
 #include "game/world/inventory_component.h"
 
 namespace msr::game {
@@ -322,9 +325,12 @@ void CSamusMovement::count_pushes_down(const StickNow& now) {
     none();                                          // a push up between them
 }
 
-// Left out: the ball, for which she needs the item; and in the air, the button for it. Taken for granted: that there is a ball to change to (0x005A46E4).
+// The action's own event then changes her, unless its tag has it done at once. Left out: in the air the free aim's button for it (+0x2D4); what 0x002CA734 does before
+// it starts the action: her gun is lowered (0x002AAA18), she turns round into the free aim (0x002A1A94), and a sound ends (0x001C5C40); the end of her aim's effect once
+// it runs (0x0029EB7C); the sound of the change at once.
 void CSamusMovement::crouch_or_ball() {
     static const StringId kCrouch("relax2crouch"), kShooting("relax2crouchshot"), kBall("ITEM_MORPH_BALL");
+    static const StringId kBecomes("crouch2mb"), kBecomesFalling("fall2mb"), kBecomesAtOnce("spinfall2mb");
     const bool asked = asks_for_ball;
     asks_for_ball = false;
     CAnimationComponent* const its = animation_of(*entity);
@@ -336,20 +342,23 @@ void CSamusMovement::crouch_or_ball() {
     }
     const auto* const items = dynamic_cast<const CInventoryComponent*>(entity->way(Way::kInventory));
     const bool has_ball = items && whole(items->amount(kBall)) >= whole(1.0f);
-    const auto to_ball = [has_ball] {
-        if (has_ball) log_once("Samus would turn into the Morph Ball here, which isn't ported: she stays as she is");
-    };
-    const bool may_be_ball = !action_has(*entity, "Ignore Morphball");
+    const bool may_be_ball = since_ball_seconds <= 0 && may_become_ball(game_entities()) && !action_has(*entity, "Ignore Morphball");
     if (in_air || action_has(*entity, "Hang")) {
-        if (asked && may_be_ball) to_ball();
+        if (!asked || !may_be_ball || !has_ball) return;
+        const bool at_once = action_has(*entity, "Instant Morphball Conversion");
+        its->play(at_once ? kBecomesAtOnce : kBecomesFalling, -1.0f, at_once ? 8 : 0);
+        if (at_once) ask_for_ball(*g_game, true, false);
         return;
     }
-    if (asked && may_be_ball) return to_ball();
+    if (asked && may_be_ball) {
+        if (has_ball) its->play(kBecomes);
+        return;
+    }
     if (std::bit_cast<uint32_t>(m_stick_y) <= 0xBF6C835E || crt::gt_or_nan(how_much, 0)) return;   // the cosine of 22.5 degrees
     if (action_has(*entity, "Crouch") && may_be_ball) {
-        if (pushed_to_crouch) return;
-        if (has_ball && aim_state() != AimState::kUsual) pushed_to_crouch = true;
-        else to_ball();                              // pushed down once more
+        if (pushed_to_crouch || !has_ball) return;
+        if (aim_state() != AimState::kUsual) pushed_to_crouch = true;
+        else its->play(kBecomes);                    // pushed down once more
         return;
     }
     if (down_is_used) return;

@@ -1,5 +1,6 @@
 // The native functions for what an entity has, and for the player's parts of the blackboard. Each ends as the original's: where there is no such
 // entity, or it has no inventory, some give back 1 without a value pushed, so the script gets the last argument.
+#include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/script/arguments.h"
 #include "game/script/native_functions.h"
@@ -7,6 +8,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/inventory_component.h"
 #include "game/world/level_loading_steps.h"
+#include "game/world/player_change.h"
 
 namespace msr::script {
 
@@ -51,6 +53,11 @@ int set_item(lua_State* L) {
     game::CInventoryComponent* const its = inventory_of(entity);
     if (!its) return 1;
     its->set(StringId(item), 1);
+    return 0;
+}
+
+int force_convert_to_samus(lua_State*) {
+    game::ask_for_samus(*game::g_game, true, true, game::StandsUp::kCrouched, StringId(), false);
     return 0;
 }
 

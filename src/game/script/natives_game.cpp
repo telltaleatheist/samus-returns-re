@@ -105,7 +105,7 @@ const std::vector<Native> kGameNatives = {
     {"GetDefaultPlayerName", 0x237290},
     {"GetPlayerInfo", 0x22BAC8},
     {"GetPlayerName", 0x22BAE8},
-    {"ForceConvertToSamus", 0x2353F4},
+    {"ForceConvertToSamus", 0x2353F4, force_convert_to_samus},
     {"GetPlayerEnergyStatus", 0x23A440},
     {"GetPlayerCurrentModeGuns", 0x23E7A4},
     {"GetPlayerSpecialEnergyStatus", 0x242F34},

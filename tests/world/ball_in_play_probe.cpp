@@ -1,0 +1,342 @@
+// The game itself, without a window, in the first level, with the Morph Ball in Samus's bag. All by the stick and the button that a player has: before a passage too low to walk
+// into she crouches, shoots the blocks in it, pushes the stick down once more and is the ball, rolls through, can't stand up in there, falls down a step at its end, is stopped by a wall and stands up.
+// She becomes the ball in a jump too. Elsewhere it falls through a gap in the floor. Spikes throw the ball, and it goes on; and when they take the last energy it is Samus who dies.
+// It prints what is so on the way. With MSR_PICTURES, a folder, pictures of it are saved there, which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <filesystem>
+#include <optional>
+#include <random>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "app/run_game.h"
+#include "check.h"
+#include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
+#include "game/file/pack_manager.h"
+#include "game/graphics/animation_nodes.h"
+#include "game/graphics/animation_tree.h"
+#include "game/graphics/draw.h"
+#include "game/graphics/draw_state.h"
+#include "game/graphics/drawer.h"
+#include "game/graphics/flat_pass.h"
+#include "game/graphics/frame_drawing.h"
+#include "game/graphics/held_model.h"
+#include "game/graphics/scene.h"
+#include "game/graphics/world_drawer.h"
+#include "game/input/inputs.h"
+#include "game/reflection/class.h"
+#include "game/script/script_host.h"
+#include "game/tunables/balance_file.h"
+#include "game/world/animation_component.h"
+#include "game/world/ball_movement.h"
+#include "game/world/entity_lists.h"
+#include "game/world/input_component.h"
+#include "game/world/level_loading.h"
+#include "game/world/model_component.h"
+#include "game/world/player_life.h"
+#include "game/world/samus_movement.h"
+#include "game/world/scenario.h"
+#include "game/world/trigger_component.h"
+#include "platform/fs/storages.h"
+#include "platform/gfx/settings_renderer.h"
+
+using namespace msr;
+using namespace msr::game;
+
+namespace {
+
+constexpr uint32_t kAsk = 60, kPut = 200, kFrames = 1500;
+int right = 0, wrong = 0;
+std::string wrong_ones;
+
+void check(bool good, const std::string& what) {
+    std::printf("%s: %s\n", good ? "ok" : "WRONG", what.c_str());
+    ++(good ? right : wrong);
+    if (!good) wrong_ones += "WRONG: " + what + "\n";
+}
+
+std::string actions_of(const CEntity& one) {
+    std::string all;
+    if (const CAnimationComponent* const its = animation_of(one); its && its->m_tree)
+        for (const CAnimatedNode* const node : its->m_tree->m_animated)
+            if (node->m_runs && node->m_playing.m28) all += (all.empty() ? "" : " ") + std::string(node->m_playing.m28->name.c_str());
+    return all;
+}
+
+const char* const pictures = std::getenv("MSR_PICTURES");
+
+struct Told {
+    std::optional<gfx::ScreenClear> clear;           // or a draw
+    gfx::DrawSettings settings;
+    gfx::Draw draw;
+};
+struct Keeper : gfx::Renderer {
+    std::vector<Told> told;
+    void draw(const gfx::DrawSettings& settings, const gfx::Draw& draw) override { told.push_back({{}, settings, draw}); }
+    void clear(const gfx::ScreenClear& what) override { told.push_back({what, {}, {}}); }
+} keeper;
+
+// The level, less the menus.
+void save(uint32_t frame) {
+    if (!pictures) return;
+    keeper.told.clear();
+    gfx::Renderer* const before = std::exchange(g_renderer, &keeper);
+    ScenePass& world = *g_frame_drawing->m_scene->m_passes[kPassWorld];
+    reset_drawing(*g_frame_drawing->m_drawer);
+    g_frame_drawing->m_drawer->tell_frame();
+    world.draw();
+    g_renderer = before;
+    static gfx::GraphicsCard::Failure failure;
+    static const auto card = gfx::GraphicsCard::open(&failure, true);
+    if (!card) return check(false, "the graphics card opens");
+    static const gfx::GraphicsCard::Picture picture = card->make_picture(gfx::SettingsRenderer::kAcross, gfx::SettingsRenderer::kTopLength);
+    {
+        gfx::SettingsRenderer renderer(card.get());
+        renderer.draw_in(picture);
+        renderer.clear({false, true, true, {0, 0, 0, 1}, 1});
+        for (Told one : keeper.told) {
+            if (one.clear) {
+                renderer.clear(*one.clear);
+                continue;
+            }
+            one.settings.changed = ~0u;
+            renderer.draw(one.settings, one.draw);
+        }
+    }
+    gfx::Image out;
+    if (!card->read(picture, &out) || !out.upright().save_png(std::string(pictures) + "/ball_" + std::to_string(frame) + ".png")) check(false, "a picture is saved");
+}
+
+CEntity& who() { return *game_entities().m_player.get(); }
+bool is_ball() { return &who() == game_entities().m_second_player.get(); }
+Vector3 at() { return who().place.place(); }
+CCharacterMovement& moves() { return *dynamic_cast<CCharacterMovement*>(who().way(Way::kMovement)); }
+
+// What a player does with the stick and the jump button. As the console's input tells it: pressed, held, and released once it is let go.
+Vector2 stick{0, 0};
+void push(float x, float y) { stick = {x, y}; }
+void send_stick() {
+    static Vector2 before{0, 0};
+    auto& to = dynamic_cast<CInputComponent*>(who().way(Way::kInput))->m_listener;
+    const auto send = [&to](std::initializer_list<uint64_t> keys, float now, float was) {
+        for (const uint64_t key : keys) {
+            if (now != 0 && was == 0) to.take({key, InputEvent::kPressed, 0.0f, now});
+            if (now != 0) to.take({key, InputEvent::kHeld, 0.0f, now});
+            if (now == 0 && was != 0) to.take({key, InputEvent::kReleased, 0.0f, 0.0f});
+        }
+    };
+    send({kInputStickX, kInputStickXFull}, stick.x, before.x);
+    send({kInputStickY, kInputStickYFull}, stick.y, before.y);
+    before = std::exchange(stick, {0, 0});
+}
+void jump(uint32_t since) { dynamic_cast<CInputComponent*>(who().way(Way::kInput))->m_listener.take({kInputB, since ? InputEvent::kHeld : InputEvent::kPressed, 0.0f, 1.0f}); }
+void twice_down(uint32_t since) {
+    if (since < 4 || (since >= 8 && since < 12)) push(0, -1);
+}
+
+bool model_is_seen(const CEntity* of) { return of && static_cast<const CModelUpdaterComponent*>(of->way(Way::kModelUpdater))->m_held->m_object.m_on; }
+
+Vector3 middle_of(const char* name) {
+    struct Open : CTriggerComponent {
+        using CTriggerComponent::middle;
+    };
+    CEntity* const its = game_entities().m_scenario->find(StringId(name));
+    auto* const trigger = its ? dynamic_cast<CTriggerComponent*>(its->way(Way::kTrigger)) : nullptr;
+    if (!trigger) return check(false, std::string(name) + " is there"), Vector3{0, 0, 0};
+    const Vector2 middle = (trigger->*(&Open::middle))();
+    return {middle.x, middle.y, at().z};
+}
+
+// One after another; each is over when it says so.
+struct Part {
+    const char* name;
+    uint32_t most;                                   // steps
+    bool (*step)(uint32_t since);
+};
+constexpr float kStands = 126.6f, kLies = 42;         // Samus's place above the floor, and the ball's
+constexpr float kFloor = -4100, kPassage = 10100, kEdge = 11500, kFarWall = 11600, kBelow = -4600;   // where the first level has the Morph Ball: a passage 100 high, and a step of 500 behind it
+constexpr float kDeep = -7900, kShaft = 6285, kSecond = 6400, kDeeper = -8500;     // another passage, with a shaft 115 wide down to a third one
+bool stood_in_passage = false;
+float energy = 0;
+
+const Part kParts[] = {
+    {"she can't walk into the passage", 100, [](uint32_t since) {
+        if (!since) who().put_at({kPassage - 300, kFloor + kStands, at().z});
+        if (since > 30) push(1, 0);
+        if (since < 90) return false;
+        check(!is_ball() && at().x < kPassage && at().x > kPassage - 80 && std::abs(moves().real_speed.x) < 1, "Samus runs to the passage and stands before it");
+        return true;
+    }},
+    // Three blocks close it, which a shot breaks for good.
+    {"she shoots it free", 100, [](uint32_t since) {
+        if (since < 4) push(0, -1);
+        if (since == 8) check(!is_ball() && actions_of(who()) == "crouch crouch", "the stick down once makes her crouch");
+        if (since >= 10 && since < 90 && since % 10 < 3) dynamic_cast<CInputComponent*>(who().way(Way::kInput))->m_listener.take({kInputY, static_cast<InputEvent>(since % 10 + 1), 0.0f, 1.0f});
+        if (since < 95) return false;
+        check(!is_ball(), "and shoot into the passage");
+        return true;
+    }},
+    {"down once more", 60, [](uint32_t since) {
+        if (since < 4) push(0, -1);
+        if (since % 2 == 0) save(1000 + since);
+        if (!is_ball()) return false;
+        std::printf("the ball after %u steps, \"%s\"\n", since, actions_of(who()).c_str());
+        const CEntity* const samus = game_entities().m_first_player.get();
+        check(who().on && !samus->on && who().group == game_entities().m_scenario, "down once more makes her the ball, and Samus is off");
+        check(model_is_seen(&who()) && !model_is_seen(samus), "the ball is seen, and she isn't");
+        return true;
+    }},
+    {"through the passage", 250, [](uint32_t since) {
+        const bool tries = since >= 40 && since < 60;
+        if (since > 5 && !tries) push(1, 0);
+        if (tries) push(0, 1), stood_in_passage |= !is_ball();
+        if (since % 8 == 0) save(1100 + since);
+        if (tries && since == 50) check(at().x > kPassage + 50 && at().x < kEdge && std::abs(at().y - kFloor - kLies) < 2, "it is in the passage and on its floor");
+        if (at().x < kEdge + 20) return false;
+        std::printf("through after %u steps, at %.1f %.1f, %.0f a second\n", since, double(at().x), double(at().y), double(moves().real_speed.x));
+        check(is_ball() && !stood_in_passage, "with the stick up it stays the ball in there, where Samus has no room");
+        return true;
+    }},
+    {"down the step", 100, [](uint32_t since) {
+        push(since < 12 ? 1 : 0, 0);
+        if (since % 6 == 0) save(1400 + since);
+        if (since == 8) check(moves().in_air && moves().speed.y < -100 && std::abs(at().x - (kFarWall - kLies)) < 1, "it falls down the step, along the wall that stops it");
+        if (since < 60) return false;
+        std::printf("it lies at %.1f %.1f\n", double(at().x), double(at().y));
+        check(is_ball() && !moves().in_air && std::abs(at().y - kBelow - kLies) < 2 && std::abs(moves().real_speed.x) < 1, "and comes to rest below without the stick");
+        return true;
+    }},
+    {"up", 60, [](uint32_t since) {
+        if (since < 4) push(0, 1);
+        if (since % 3 == 0) save(1700 + since);
+        if (since == 6) {
+            std::printf("\"%s\"\n", actions_of(who()).c_str());
+            check(!is_ball() && who().on && !game_entities().m_second_player.get()->on && model_is_seen(&who()) && !model_is_seen(game_entities().m_second_player.get()), "the stick up makes her Samus again");
+        }
+        if (since == 20) check(!moves().in_air && actions_of(who()) == "crouch crouch", "who crouches at first");
+        if (since > 24 && since < 34) push(0, 1);
+        if (since < 58) return false;
+        check(actions_of(who()) == "relax relax" && !moves().in_air, "and stands up when it is pushed once more");
+        return true;
+    }},
+    {"in a jump", 120, [](uint32_t since) {
+        static uint32_t became = 0;
+        if (!since) who().put_at({kPassage - 500, kFloor + kStands, at().z});
+        if (since < 20) return false;                // the picture is dark on the way into another room, and the stick does nothing
+        if (since < 32) jump(since - 20);
+        if (since >= 28 && !became) twice_down(since - 28);
+        if (since % 3 == 0) save(1800 + since);
+        if (is_ball() && !became) {
+            became = since;
+            std::printf("the ball %u steps after the button\n", since - 20);
+            check(moves().in_air, "down twice in a jump makes her the ball in the air");
+        }
+        if (since < 100) return false;
+        check(is_ball() && !moves().in_air, "and it lands as the ball");
+        return true;
+    }},
+    {"a script", 90, [](uint32_t since) {
+        if (!since) script::call("Game.ForceConvertToSamus");
+        if (since == 3) check(!is_ball() && who().on, "a script can make the ball Samus again");
+        if (since >= 30) twice_down(since - 30);
+        return is_ball() && since > 30;
+    }},
+    {"into a gap", 90, [](uint32_t since) {
+        if (!since) who().put_at({kShaft - 300, kDeep + kLies, at().z});
+        push(1, 0);
+        if (since % 4 == 0) save(1950 + since);
+        if (at().x < kSecond + 30) return false;
+        std::printf("in the third passage after %u steps, at %.1f %.1f\n", since, double(at().x), double(at().y));
+        check(is_ball() && !moves().in_air && std::abs(at().y - kDeeper - kLies) < 2, "it falls through a gap in the floor and rolls into the passage at its end");
+        return true;
+    }},
+    {"spikes", 120, [](uint32_t since) {
+        auto& hers = *dynamic_cast<CPlayerLifeComponent*>(who().way(Way::kLife));
+        static bool thrown = false;
+        if (!since) hers.set_life(99, true), energy = hers.m_life;
+        if (since == 0 || since == 30) who().put_at(middle_of("TG_SP_Spikes_003")), moves().set_speed({0, 0, 0});
+        push(-1, 0);
+        if (hers.m_life < energy && !thrown) {
+            thrown = true;
+            std::printf("spikes after %u steps, speed %.1f %.1f, energy %.1f to %.1f\n", since, double(moves().speed.x), double(moves().speed.y), double(energy), double(hers.m_life));
+            check(is_ball() && moves().speed.x > 100, "spikes hurt the ball, and throw it away from them");
+        }
+        if (since < 110) return false;
+        check(thrown && is_ball(), "it stays the ball");
+        return true;
+    }},
+    {"the end", 300, [](uint32_t since) {
+        auto& hers = *dynamic_cast<CPlayerLifeComponent*>(who().way(Way::kLife));
+        static uint32_t died = 0;
+        if (!since) hers.set_life(5, true), who().put_at(middle_of("TG_SP_Spikes_003")), moves().set_speed({0, 0, 0});
+        if (!died) push(-1, 0);
+        if (hers.is_dead() && !died) died = since;
+        if (died && since == died + 3) {
+            std::printf("dies after %u steps, \"%s\"\n", died, actions_of(who()).c_str());
+            check(!is_ball() && who().on && actions_of(who()).find(hers.m_death_action.c_str()) != std::string::npos, "as the ball loses its last energy it is Samus who plays her end");
+        }
+        if (!died || hers.is_dead() || since < died + 170) return false;
+        check(!is_ball() && who().on && actions_of(who()).find("relax") != std::string::npos, "she stands at the checkpoint again");
+        return true;
+    }},
+};
+
+void at_step(uint32_t frame) {
+    GameObject& game = *g_game;
+    // As Init.CreateNewGameData does, less the profile. That the level is asked for here, and not by the title's menu, is this test's own way.
+    if (frame == kAsk) {
+        check(script::call("Init.InitGameBlackboard") && script::call("Game.SaveNewGame"), "the game's scripts begin a new game");
+        game.ask_for_mode(String("INGAME"));
+        game.ask_for_scenario(String("c10_samus"), String("s000_surface"), String("StartPoint0"), StringId("samus"), 0, String(""), String(""));
+        game.m_skip_recovery_once = true;            // the game would restart first
+    }
+    if (frame < kPut || !game_entities().m_player.get()) return;
+    if (frame == kPut) script::call("Game.SetItemAmount", {"Samus", "ITEM_MORPH_BALL", 1.0f});
+    static size_t now = 0;
+    static uint32_t began = kPut;
+    if (now == std::size(kParts)) return;
+    const Part& part = kParts[now];
+    if (std::getenv("MSR_TRACE")) std::printf("%u %s %u: %s %.1f %.1f speed %.0f %.0f %s energy %.0f\n", frame, part.name, frame - began, is_ball() ? "ball" : "samus", double(at().x), double(at().y), double(moves().speed.x), double(moves().speed.y), actions_of(who()).c_str(), double(dynamic_cast<CLifeComponent*>(who().way(Way::kLife))->m_life));
+    const bool late = frame - began >= part.most;
+    if (late) check(false, std::string(part.name) + ": it takes too long");
+    const bool over = late || part.step(frame - began);
+    send_stick();
+    if (!over) return;
+    ++now, began = frame + 1;
+}
+
+}  // namespace
+
+// The run asks this one each step what is pressed; here it looks instead.
+msr::MadeUpInput::~MadeUpInput() = default;
+void msr::MadeUpInput::step(uint32_t frame, PcInput&) { at_step(frame); }
+
+int main() {
+    std::setvbuf(stdout, nullptr, _IOLBF, 0);
+    if (pictures && !start_unseen()) return 1;
+    const char* const dump = std::getenv("MSR_DUMP");
+    std::string why;
+    const auto rom = dump ? open_dump_files(dump, &why) : nullptr;
+    if (!rom) return std::fprintf(stderr, "MSR_DUMP can't be read: %s\n", why.c_str()), 1;
+    const std::filesystem::path folder = std::filesystem::temp_directory_path() / ("msr-ball-in-play-" + std::to_string(std::random_device()()));
+    std::filesystem::remove_all(folder);
+    std::filesystem::create_directories(folder);
+    {
+        const auto saves = open_save_files(folder.string() + "/");
+        const auto files = file::start_files(rom.get(), saves.get());
+        build_classes();
+        if (!files->sets_read || !load_tunables(files->devices)) return std::fprintf(stderr, "the dump's files can't be read\n"), 1;
+        PcInput input{ControlSettings{}};
+        MadeUpInput looks{{}};
+        run_game(kFrames, input, *files, nullptr, &looks);
+    }
+    std::filesystem::remove_all(folder);
+    std::printf("%d right, %d wrong\n", right, wrong);
+    if (right != 21 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 21 && !wrong ? 0 : 1;
+}

@@ -10,6 +10,7 @@
 #include "game/collision/find_contact.h"
 #include "game/collision/plane.h"
 #include "game/engine/game_clock.h"
+#include "game/engine/game_object.h"
 #include "game/math/angles.h"
 #include "game/reflection/declare.h"
 #include "game/world/actor_class.h"
@@ -431,7 +432,26 @@ void CMorphBallMovement::done(const MoveOptions& options, const Motion&, MoveSta
     if (on_ground != holds) on_ground = holds, ground_changed();
 }
 
-// Left out: a push to the right of all that move while the game object's +0x14C is set (0x002DD6F0); ground that turns with it (0x002DD7F4); being Samus again (0x0033EF2C).
+void CMorphBallMovement::ask_to_stand_up() {
+    if (asks_for_samus == StandsUp::kNothing && whole(m_stick_y) >= whole(0.65f)) asks_for_samus = StandsUp::kCrouched;
+    const StandsUp how = std::exchange(asks_for_samus, StandsUp::kNothing);
+    if (before_samus_seconds <= 0 && how != StandsUp::kNothing) ask_for_samus(*g_game, true, false, how, StringId(), false);
+}
+
+// Left out: the boost, which only some hits end.
+void CMorphBallMovement::thrown(const Vector3& by) {
+    ask_for_nothing();
+    set_speed(by);
+    constexpr uint16_t kActions = uint16_t(PlayerAction::kJump) | uint16_t(PlayerAction::kMove) | uint16_t(PlayerAction::kLook);
+    if (auto* const input = dynamic_cast<CInputComponent*>(entity->way(Way::kInput))) input->ignore_for(hit_without_stick, {.actions = kActions, .to_right = true, .to_left = true}, false);
+    no_stick_seconds = hit_without_stick;
+    slides_seconds = hit_without_friction;
+    takes_stick = true;
+}
+
+void CMorphBallMovement::dies() { ask_for_samus(*g_game, false, true, StandsUp::kCrouched, StringId(), false); }
+
+// Left out: a push to the right of all that move while the game object's +0x14C is set (0x002DD6F0); ground that turns with it (0x002DD7F4).
 void CMorphBallMovement::roll(float delta) {
     if (!is_enabled || !entity->on || !entity->in_play()) return;
     count_through_creatures(delta);
@@ -450,7 +470,7 @@ void CMorphBallMovement::roll(float delta) {
     speed.y = speed.y <= kFastestDown ? kFastestDown : speed.y >= fastest_up ? fastest_up : speed.y;
     frame.go(entity->actor_class->scale, speed, added);
     if (!goes_through_all()) move_through_level(frame);
-    if (is_over_gap()) {
+    if (is_over_gap()) {                             // Left out: not in a jump of its own (vtable +0x124) that still rises
         fall_into_gap();
         const Vector3 there = frame.to.place(), here = frame.from.place();
         frame.to.put_at(times(plus(there, here), 0.5f));
@@ -463,6 +483,7 @@ void CMorphBallMovement::roll(float delta) {
         no_stick_seconds = canonical(no_stick_seconds - delta);
         if (no_stick_seconds < 0) takes_stick = true;
     }
+    ask_to_stand_up();
 }
 
 }  // namespace msr::game

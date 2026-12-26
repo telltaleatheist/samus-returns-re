@@ -33,6 +33,8 @@ class CMorphBallMovement : public CPlayerMovement {
     bool touched(const Touch& touch, const MoveRound& round) override;                          // @ 0x00337A2C
     void round_done(const MoveRound& round) override;                                          // @ 0x00341EC8
     void done(const MoveOptions& options, const Motion& motion, MoveState& state) override;    // @ 0x00341AE0
+    void thrown(const Vector3& by) override;                         // for a while the stick does nothing and nothing slows it. @ 0x0034093C
+    void dies() override;                                            // it is Samus who does. @ 0x00342DF0
     void input_ends() override;                                      // @ 0x0033CC68
     void input_begins() override;                                    // @ 0x0033C170
 
@@ -114,6 +116,7 @@ class CMorphBallMovement : public CPlayerMovement {
     bool find_ground_at(const MoveOptions& options, const MoveState& state, float below, Touch& found) const;
     void look_below(const MoveOptions& options, const MoveState& state);
     void fall_into_gap();                                            // @ 0x00342974
+    void ask_to_stand_up();                                          // by the stick pushed up. A part of 0x0033EF2C
     void count(float delta);                                         // @ 0x0033C40C
     bool stands() const;                                             // @ 0x005AFC1C
     void go_faster(const Vector3& along, float delta);               // @ 0x003376E8

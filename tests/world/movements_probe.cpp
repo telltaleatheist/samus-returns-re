@@ -210,6 +210,16 @@ void say_touch(const char* what, const Touch& touch) {
     said += "\n";
 }
 
+// What her movement or the ball's asked for since the last answer.
+uint32_t wants(PlayerChange change) {
+    if (!g_game || g_game->m_change != change) return 0;
+    g_game->m_change = PlayerChange::kNone;
+    const uint32_t how = change == PlayerChange::kToSamus ? uint32_t(g_game->m_change_how) << 3 | g_game->m_change_tries_both << 5 : 0;
+    return 1 | g_game->m_change_to_place << 1 | std::exchange(g_game->m_change_is_forced, false) << 2 | how;
+}
+
+bool g_looks_for_edges_alone = false;                // only ours looks for edges to hold on to, and what it asks brings bounds up to date
+
 void say_movement(CEntity& entity, CCharacterMovement& m, const CCollisionComponent& c) {
     said += "asked", say_all({m.way, m.last_way, m.look, m.last_look}), say(m.how_much, m.last_how_much), said += "\n";
     said += "was", say_all({m.origin, m.origin_angles, m.real_speed}), say(m.real_speed_length, m.farthest, m.gravity), said += "\n";
@@ -223,13 +233,16 @@ void say_movement(CEntity& entity, CCharacterMovement& m, const CCollisionCompon
         said += "jump", say(s->holds_jump, s->since_spin, s->spin_seconds, s->space_jump_seconds, s->grapple_seconds, s->falling_seconds, s->not_rising_seconds, s->kept_side);
         say(s->kept_side_seconds, s->relaxed_seconds, uint32_t(s->space_jumps), s->lets_go_seconds, s->jumped_at_y, s->highest, s->jumped_at_x, s->farthest_aside), said += "\n";
         said += "wall", say(s->jumps_off_wall, s->turned_by_wall, s->at_wall, s->at_wall_seconds, s->at_wall_angles.x, s->at_wall_angles.y, s->at_wall_angles.z), said += "\n";
-        said += "crouch", say(s->pushed_to_crouch, s->down_is_used, s->stands_up, s->up_is_used, s->standing_up_seconds, s->pushes_down, s->stick_let_go, s->pushes_within, s->push_seconds, s->asks_for_ball, s->since_ball_seconds), said += "\n";
+        said += "crouch", say(s->pushed_to_crouch, s->down_is_used, s->stands_up, s->up_is_used, s->standing_up_seconds, s->pushes_down, s->stick_let_go, s->pushes_within, s->push_seconds, s->asks_for_ball, s->since_ball_seconds, wants(PlayerChange::kToBall)), said += "\n";
         said += "low edge", say(s->m_at_low_edge), say_all({s->m_low_edge_from, s->m_low_edge_look}), said += "\n";
     }
     if (const auto* b = dynamic_cast<const CMorphBallMovement*>(&m)) {
         said += "ball", say_all({b->m_way}), say(b->m_way_much, b->m_stick_x, b->m_stick_y, b->stick_taken.x, b->stick_taken.y, b->stick_last.x, b->stick_last.y);
         say(b->since_x, b->since_y, b->takes_stick, b->pushed_y, b->slides_seconds, b->no_stick_seconds, uint32_t(b->asks_for_samus), b->before_samus_seconds, b->rises_off_wall);
-        say(b->falling_seconds, b->through_creatures_seconds, b->through_creatures), said += "\n";
+        say(b->falling_seconds, b->through_creatures_seconds, b->through_creatures, wants(PlayerChange::kToSamus));
+        if (const auto* const its = dynamic_cast<const CInputComponent*>(entity.way(Way::kInput)))
+            say(its->m_ignored_seconds, uint32_t(its->m_ignored.actions), its->m_ignored.to_right, its->m_ignored.to_left, uint32_t(its->m_hearers.size()));
+        said += "\n";
     }
     if (const auto* s = dynamic_cast<const CSamusMovement*>(&m); s && s->m_moves_as == MovesAs::kHangs) {
         const SamusHanging& on = s->m_hanging;
@@ -245,7 +258,7 @@ void say_movement(CEntity& entity, CCharacterMovement& m, const CCollisionCompon
     said += "colliders", say(c.m_in_space, c.m_follows), said += "\n";
     for (const ColliderRow& row : c.m_rows) {
         said += std::string("collider ") + name_of(row.m_collider.get()), say_place(row.m_collider->m_place);
-        say(row.m_placed_at, row.m_collider->m_layers, row.m_collider->m_space != nullptr, row.m_collider->m_bounds_are_old), said += "\n";
+        say(row.m_placed_at, row.m_collider->m_layers, row.m_collider->m_space != nullptr, row.m_collider->m_bounds_are_old && !g_looks_for_edges_alone), said += "\n";
     }
 }
 
@@ -267,6 +280,13 @@ struct Other {
     CCharacterMovement* movement = nullptr;
     CCollisionComponent* colliders = nullptr;
 };
+
+// There is a ball that she could be; and it is only kept that she wants to.
+void with_ball(std::unique_ptr<GameObject>& game) {
+    static CEntity ball;
+    if (!game) game = std::make_unique<GameObject>(), g_game = game.get();
+    game_entities().m_second_player = &ball, game_entities().m_player_is_stepping = true;
+}
 
 // What she has: 1, the High Jump Boots, 2, the Space Jump, 4, the Morph Ball.
 void fill(CInventoryComponent& bag, uint32_t has) {
@@ -337,6 +357,7 @@ int main() {
             case 'c': {                                           // a character
                 const auto made = read_one<Made>();
                 acting.reset(), entity.reset(), aim = nullptr, fires = nullptr;
+                with_ball(game), g_looks_for_edges_alone = false;
                 scale_now = made.scale;
                 times_landed = 0, g_step_count = 1;
                 rom.files["its.bmscd"] = bytes(step.a);
@@ -366,7 +387,7 @@ int main() {
                 colliders->start(), movement->start();
                 test_stick.now = {}, fill(bag, 0);
                 if (made.player == 2) entity->ways[static_cast<size_t>(Way::kInput)] = &test_stick;
-                if (made.player == 3) entity->ways[static_cast<size_t>(Way::kInput)] = &balls_input, balls_input.m_is_deaf = false, movement->prepare();
+                if (made.player == 3) entity->ways[static_cast<size_t>(Way::kInput)] = &balls_input, balls_input.m_is_deaf = false, balls_input.ignore_nothing(), balls_input.m_hearers.clear(), movement->prepare();
                 if (entity->way(Way::kMovement) != movement || entity->way(Way::kCollision) != colliders) return 1;
                 break;
             }
@@ -411,12 +432,16 @@ int main() {
                 step.a ? ball.input_begins() : ball.input_ends();
                 break;
             }
+            case '5': dynamic_cast<CMorphBallMovement&>(*movement).thrown(read_one<Vector3>()); break;
+            case '6': dynamic_cast<CMorphBallMovement&>(*movement).dies(); break;
+            case '7': movement->prepare(); break;
             case 'S': test_stick.now = {read_one<float>(), read_one<float>(), 0}, test_stick.now.length = read_one<float>(); break;
             case 'B':                                             // the jump button's messages, a: a digit of base 4 for each
                 for (uint32_t left = step.a; left; left /= 4)
                     dynamic_cast<CSamusMovement&>(*movement).m_hears.m_messages.push_back({.action = PlayerAction::kJump, .event = static_cast<InputEvent>(left % 4), .value = 1});
                 break;
-            case 'I': fill(bag, step.a), entity->ways[static_cast<size_t>(Way::kInventory)] = &bag; break;   // a: 1, the High Jump Boots, 2, the Space Jump, 4, the Morph Ball
+            case 'I':
+                fill(bag, step.a), entity->ways[static_cast<size_t>(Way::kInventory)] = &bag; break;   // a: 1, the High Jump Boots, 2, the Space Jump, 4, the Morph Ball
             case 'Y': {                                           // she has an aim and a gun, with five of the aim's settings
                 its_aim = std::make_unique<CCharClassAimComponent>();
                 its_aim->name = StringId("AIM"), its_gun.name = StringId("GUN");
@@ -424,7 +449,7 @@ int main() {
                 its_aim->front_after_slant = read_one<float>(), its_aim->front_after_second_gun = read_one<float>(), its_aim->analog_interp = read_one<float>();
                 if (!game) game = std::make_unique<GameObject>(), g_game = game.get();
                 game->m_game_time = 1;
-                game->m_edges_hold = edges_hold;
+                game->m_edges_hold = edges_hold, g_looks_for_edges_alone = !edges_hold;
                 auto aims = std::make_unique<CAimComponent>();
                 auto holds = std::make_unique<CSamusGunComponent>();
                 aim = aims.get(), gun = holds.get();
@@ -489,7 +514,7 @@ int main() {
                 if (step.b & 16) aim->m_front_seconds = front;
                 NamedValues none;
                 if (step.a == 182) dynamic_cast<CSamusMovement&>(*movement).lower_gun();
-                else if (step.a == 161 || step.a == 169) dynamic_cast<CSamusMovement&>(*movement).happened(static_cast<int16_t>(step.a));
+                else if (step.a == 4 || step.a == 161 || step.a == 169) dynamic_cast<CSamusMovement&>(*movement).happened(static_cast<int16_t>(step.a));
                 else if (step.a) aim->happened(static_cast<int16_t>(step.a), &none);
                 break;
             }

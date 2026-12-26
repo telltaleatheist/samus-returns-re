@@ -145,6 +145,7 @@ class Original(movements.Original):
 
     def with_aim(self, settings):
         """An aim as its constructor and its reset (0x2A2128) leave it, and a gun."""
+        self.says_bounds = bool(movements.byte(self.game + 0x12E))   # as may_hang() has it
         self.real_aim, self.real_gun, its = guest.allocate(0x270), guest.allocate(0x400), guest.allocate(0x64)
         for at, size in ((self.real_aim, 0x270), (self.real_gun, 0x400), (its, 0x64)):
             guest.uc.mem_write(at, bytes(size))
@@ -287,7 +288,7 @@ class Original(movements.Original):
             if a:
                 none = guest.allocate(0x54)
                 guest.uc.mem_write(none, bytes(0x54))
-                guest.call(*((0x2C86B4, self.moving) if a in (161, 169, 182) else (0x2A1138, self.real_aim)), a, none)
+                guest.call(*((0x2C86B4, self.moving) if a in (4, 161, 169, 182) else (0x2A1138, self.real_aim)), a, none)
         elif what == "P":
             files.uc.reg_write(files.arm.UC_ARM_REG_S0, 0xBF800000)
             files.call(0x1E1FF8, part, actions.name(more[:-1].decode()), a, 0, 0)
@@ -607,6 +608,10 @@ def crouches(rng, both, ball, low=()):
         was = crouching, stands_up
         if not left:
             side = rng.choice((-1, 1))
+            if ball and not under and rng.random() < 0.2:        # let fall, with the stick down twice on the way
+                both.do("p", more=floats(x, y + rng.choice((300, 600)), 0))
+                both.do("P", 0, 5, b"fall\0")
+                then = [(stick(0, 0), 2), (stick(0, 1, -1), 2), (stick(0, 0.2, -0.2), 1), (stick(0, 1, -1), 3)]
             down, up = stick(0, 1, -1), stick(0, 1, 1)
             if then:
                 (now, left), *then = then
@@ -675,13 +680,14 @@ def spins(text, frames):
     return [struct.pack("<I", 1) + trees.text(key) + struct.pack("<2i", 0, frames) + values(*its) for key, its in (("Spin Jump", []), ("Tweak Fall Action", [("Action", "s", text)]))]
 
 
-CROUCHING = ["relax2crouch", "crouch2relax", "relax2crouchshot", "crouch2relaxshot", "shot"]
+CROUCHING = ["relax2crouch", "crouch2relax", "relax2crouchshot", "crouch2relaxshot", "shot", "crouch2mb", "fall2mb", "spinfall2mb"]
 
 
 def low_tags(rng, text, frames):
     """The tags of an action from standing to crouching, most of its time, and those that keep her from it now and then."""
     often = {"Crouch": 0.95 if text in ("crouch", "relax2crouch", "relax2crouchshot", "crouchturn") else 0.5 if text == "shot" else 0.05, "Force Default Action": 0.6 if text == "crouch2relax" else 0.2, "Turn End": 0.4 if "turn" in text else 0.05,
-             "Turn": 0.7 if "turn" in text else 0.05, "Ignore Crouch": 0.05, "Ignore Crouch End": 0.08, "Ignore Morphball": 0.08}
+             "Turn": 0.7 if "turn" in text else 0.05, "Ignore Crouch": 0.05, "Ignore Crouch End": 0.08, "Ignore Morphball": 0.08,
+             "Instant Morphball Conversion": 0.5 if text in ("fall", "jumpinit") else 0.05}
     rows = []
     for key, chance in often.items():
         if rng.random() < chance:
@@ -915,7 +921,7 @@ def at_edges(rng, both, corners, walls):
                 name = rng.choice((b"blockhang", b"meleehang", b"hang", b"hanginit", b"fall")) + b"\0"
                 both.do("P", 2, len(name), name)
             elif what < 0.2:
-                both.do("W", rng.choice((0, 0, 161, 169, 169)), rng.choice((1, 1, 5, 5, 5, 0x41, 0xC1)), floats(0, 0, 0))
+                both.do("W", rng.choice((0, 0, 161, 169, 169, 4)), rng.choice((1, 1, 5, 5, 5, 0x41, 0xC1)), floats(0, 0, 0))
             elif what < 0.23 and walls:
                 on = movements.behind(word(word(its.moving + 0x754) + 0x34))
                 if on in its.colliders:

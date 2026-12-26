@@ -59,7 +59,7 @@ Each part but the first lasts one step longer than its seconds. During the end t
 
 1. The boss can be hurt again, and the end is over (0x250980).
 2. The checkpoint gets a number for her energy, 0 if it had none (0x270138). It reads the most she can have, too, and does nothing with it. So she comes back with the energy she had at the checkpoint, not with all of it.
-3. The players are taken out of the level, and the checkpoint becomes the board now (0x27067C).
+3. The ball becomes Samus again, room or not (0x1A52D8). The players are taken out of the level, and the checkpoint becomes the board now (0x27067C).
 4. The time played is the checkpoint's. Samus is made anew from the board (0x144938), and the level is asked for at the checkpoint's start point (0x27023C).
 5. The scripts' `guicallbacks.OnPlayerRevived` is called with her name (0x383F88).
 
@@ -77,7 +77,7 @@ The level is then loaded from the beginning ([level-loading.md](level-loading.md
   So after her death all blocks are whole again, where the original reads which stay broken.
 - **Triggers** that were turned off by going off are on again. Whether the original's board keeps any of that: not checked.
 - **The player's file:** `SaveGame("savedata", ...)` (0x26F074) and the writing of a new game's save do nothing.
-- That the ball becomes Samus before the way back (0x1A52D8), a yes or no of the first level's (0x2B67E4), and that a level's `GetOnDeathOverrides` can lead to the main menu. All 17 levels' scripts say no to that.
+- A yes or no of the first level's (0x2B67E4), and that a level's `GetOnDeathOverrides` can lead to the main menu. All 17 levels' scripts say no to that.
 - **Back on the spot**, without a level loaded: the game does that while its +0x154 is set.
 
 ## Open

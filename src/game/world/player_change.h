@@ -17,6 +17,7 @@ enum class StandsUp : uint32_t { kNothing, kCrouched, kUpright };    // the acti
 // The change is made at once, or, asked for in the player's step, after it. Forced: with a player that it isn't for, a faded crossing under way, or no room.
 // Asking for the same again keeps an earlier "forced".
 void ask_for_ball(GameObject& game, bool to_place, bool forced);     // @ 0x001F2074
+bool may_become_ball(const EntityLists& lists);                      // no faded crossing is under way, and the ball doesn't play. @ 0x005A46E4
 // to_place: she is put where room was found for her, not just where the ball is. An action without a name: that of `how`, or "mb2fall" off the ground.
 void ask_for_samus(GameObject& game, bool to_place, bool forced, StandsUp how, const StringId& action, bool tries_both_sides);   // @ 0x001A52D8
 void change_player(GameObject& game, EntityLists& lists);            // what was asked for. @ 0x001E12AC

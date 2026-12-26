@@ -223,7 +223,7 @@ void CPlayerLifeComponent::throw_back(const Hit& hit) {
     auto* const moves = static_cast<CPlayerMovement*>(entity->way(Way::kPlayerMovement));
     if (!moves) return;
     const bool climbs = entity->way(Way::kSamusMovement) && action_has(*entity, "Climbing");
-    moves->set_speed(moves->impact(climbs ? entity->place.angles() : away_angles(hit), hit));
+    moves->thrown(moves->impact(climbs ? entity->place.angles() : away_angles(hit), hit));
 }
 
 // Left out: the script's "OnBeforeDamage" (0x0020F0F0), who holds her (0x002C02BC), that she becomes the ball in "crouch2mb" and by a tag (0x001F2074), the effect of a hard hit

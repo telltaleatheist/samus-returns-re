@@ -5550,7 +5550,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002351C8	232	40			lua	high	in the script function table 006C6B3C	src/game/script/blackboard_functions.cpp delete_blackboard_section	script_calls	
 002352B0	280	12			lua	high	in the script function table 006C7E18	src/game/script/widget_functions.cpp	menu_scripts menu_scripts_of_the_dump	
 002353C8	44	4			lua	high	in the script function table 006C7E18			
-002353F4	124	12			lua	high	in the script function table 006C6BE8			
+002353F4	124	12			lua	high	in the script function table 006C6BE8	src/game/script/item_functions.cpp	ball_in_play	
 00235470	176	12			lua	high	in the script function table 006C6BE8			
 00235520	96	12			lua	high	in the script function table 006C6BE8			
 00235580	764	20			lua	high	in the script function table 006C6BE8			
@@ -8230,14 +8230,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002C8E48	172	8		739	samus	high	file 739: between 002C89AC and 002C9384	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002C8EF4	1168	32		739	samus	high	file 739: between 002C89AC and 002C9384	src/game/world/samus_hanging.cpp CSamusMovement::find_low_edge	samus_low_edges samus_low_edges_in_first_level	
 002C9384	1224	48		739	samus	high	file 739: reads its variable 00791D28	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels samus_on_blocks	
-002C984C	1396	144		739	samus	high	file 739: reads its variable 0074EDAC	src/game/world/samus_movement.cpp CSamusMovement::crouch_or_ball	samus_crouches samus_crouches_in_first_level	
+002C984C	1396	144		739	samus	high	file 739: reads its variable 0074EDAC	src/game/world/samus_movement.cpp CSamusMovement::crouch_or_ball	samus_crouches samus_crouches_in_first_level ball_in_play	
 002C9DC0	616	36		739	samus	high	file 739: between 002C984C and 002CA028	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels samus_on_blocks	
 002CA028	868	40		739	samus	high	file 739: reads its variable 00791D04	src/game/world/samus_movement.cpp CSamusMovement::done	samus_on_blocks	
 002CA38C	16	4		739	samus	high	file 739: between 002CA028 and 002CA39C	src/game/world/samus_movement.h colliders_are_new		
 002CA39C	96	4		739	samus	high	file 739: reads its variable 0074ED88	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002CA3FC	652	48		739	samus	high	file 739: between 002CA39C and 002CA734	src/game/world/samus_movement.cpp CSamusMovement::fall_end	samus_walks samus_walks_in_first_level	
 002CA688	172	8		739	samus	high	file 739: between 002CA39C and 002CA734	src/game/world/movement.cpp	movements movements_real	
-002CA734	220	4		739	samus	high	file 739: reads its variable 0074ED8C			
+002CA734	220	4		739	samus	high	file 739: reads its variable 0074ED8C	src/game/world/samus_movement.cpp CSamusMovement::crouch_or_ball	samus_crouches samus_crouches_in_first_level	
 002CA810	276	12		739	samus	high	file 739: between 002CA734 and 002CA9B4	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002CA924	144			739	samus	high	file 739: between 002CA734 and 002CA9B4	src/game/world/samus_movement.cpp CSamusMovement::done	samus_on_blocks	
 002CA9B4	860	44		739	samus	high	file 739: reads its variable 0074ED9C	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
@@ -10115,7 +10115,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0033C760	1288	80		725	samus	high	file 725: between 0033C69C and 0033D17C			
 0033CC68	124	4		725	samus	high	file 725: between 0033C69C and 0033D17C	src/game/world/ball_movement.cpp input_ends	ball_rolls	
 0033CCE4	1176	64		725	samus	high	file 725: between 0033C69C and 0033D17C	src/game/world/ball_movement.cpp take_step	ball_rolls	
-0033D17C	96			725	samus	high	class 00791458: vtable	src/game/world/ball_movement.cpp prepare		
+0033D17C	96			725	samus	high	class 00791458: vtable	src/game/world/ball_movement.cpp prepare	ball_rolls ball_in_level	
 0033D1DC	72			725	samus	high	file 725: between 0033D17C and 0033D5AC	src/game/world/ball_movement.cpp find_collider	ball_rolls	
 0033D224	468	12		725	samus	high	file 725: between 0033D17C and 0033D5AC			
 0033D3F8	8			725	samus	high	file 725: between 0033D17C and 0033D5AC			0033D400
@@ -10130,7 +10130,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0033DF50	1828	1064	fields	725	samus	high	class 00791458: fields	src/game/world/ball_movement.cpp declare	registrations	
 0033E674	444	12		725	samus	high	file 725: between 0033DF50 and 0033F3E0	src/game/world/ball_movement.cpp ask_to_go	ball_rolls	
 0033E830	1788	352		725	samus	high	file 725: between 0033DF50 and 0033F3E0			
-0033EF2C	944	36		725	samus	high	file 725: between 0033DF50 and 0033F3E0			
+0033EF2C	944	36		725	samus	high	file 725: between 0033DF50 and 0033F3E0	src/game/world/ball_movement.cpp CMorphBallMovement::ask_to_stand_up	ball_rolls ball_in_level ball_in_play	
 0033F2DC	260	8		725	samus	high	file 725: between 0033DF50 and 0033F3E0			
 0033F3E0	120	8		725	samus	high	class 00791458: vtable			
 0033F458	740	104		725	samus	high	file 725: reads its variable 00791500			
@@ -10147,7 +10147,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00340478	496	120		725	samus	high	file 725: between 0034034C and 00340BDC			
 00340668	704	8		725	samus	high	file 725: between 0034034C and 00340BDC			
 00340928	20	4		725	samus	high	file 725: between 0034034C and 00340BDC			
-0034093C	672	24		725	samus	high	file 725: between 0034034C and 00340BDC			
+0034093C	672	24		725	samus	high	file 725: between 0034034C and 00340BDC	src/game/world/ball_movement.cpp CMorphBallMovement::thrown	ball_rolls ball_in_level ball_in_play	
 00340BDC	8		create	725	samus	high	class 007914C8: create			
 00340BE4	984	240	fields	725	samus	high	class 007914C8: fields	src/game/tunables/samus_tunables.cpp CTunableMorphBallMovement::declare	registrations	
 00340FBC	16			725	samus	high	class 007914C8: vtable			
@@ -10169,7 +10169,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00342974	300	36			samus	likely	related code 1.00, strength 3.8: neighbors, callers	src/game/world/ball_movement.cpp fall_into_gap	ball_in_level	
 00342AA0	168	8			samus	likely	related code 1.00, strength 3.3: callers, neighbors, callees	src/game/world/ball_movement.cpp roll	ball_in_level	
 00342B48	680	52		887	samus	high	file 887: reads its variable 00799E98			
-00342DF0	136	12			samus	likely	related code 1.00, strength 2.1: neighbors, callees			
+00342DF0	136	12			samus	likely	related code 1.00, strength 2.1: neighbors, callees	src/game/world/ball_movement.cpp CMorphBallMovement::dies	ball_rolls ball_in_level ball_in_play	
 00342E78	344	40		725	samus	high	file 725: reads its variable 0074D564			
 00342FD0	384	32		725	samus	high	file 725: between 00342E78 and 00343180			
 00343150	48	4		725	samus	high	file 725: between 00342E78 and 00343180	src/game/world/ball_movement.cpp landed	ball_in_level	
@@ -18325,7 +18325,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A42AC	12	4	returns constant	23	game-sound	high	class 007708BC: vtable			
 005A42B8	112				graphics-engine	weak	related code 0.60, strength 1.5: callers			
 005A4328	956	204			unknown	none	no evidence			
-005A46E4	112	4			samus	weak	related code 0.75, strength 1.5: callers			
+005A46E4	112	4			samus	weak	related code 0.75, strength 1.5: callers	src/game/world/player_change.cpp may_become_ball	ball_in_play	
 005A4754	12				lua	weak	related code 0.77, strength 1.5: callers			
 005A4760	104	4			unknown	none	no evidence			
 005A47C8	20	4			unknown	none	no evidence			

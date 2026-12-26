@@ -71,6 +71,7 @@ void calls_during(const char*) {}
 static GameObject* tested;
 void told_sub_areas(const Blackboard* from) { note("start_sub_areas %d", from == &tested->m_checkpoint_board); }
 void told_reset() { note("reset_player"); }
+void told_change(bool to_place, bool forced, uint32_t how, bool no_action, bool both) { note("to Samus %d %d %d %d %d", to_place, forced, how, no_action, both); }
 static void begin(GameObject* object) {
     tested = object;
     begin_level(given("player") != 0);
@@ -108,6 +109,12 @@ def ask(calls):
                f" '{calls.string(calls.word(stack + 8))}' '{calls.string(calls.word(stack + 12))}'")
 
 
+def to_samus(calls):
+    stack = calls.reg("sp")
+    action = calls.string(calls.word(calls.word(stack)))
+    calls.note(f"to Samus {calls.reg('r1')} {calls.reg('r2')} {calls.reg('r3')} {int(not action)} {calls.word(stack + 4)}")
+
+
 KEEP = {0x1A4F4C: no_text, 0x1A0A18: set_text, 0x1A89C8: (None, ""), 0x1AB1F8: (None, "")}
 KEYS = ["", "CP_1", STAYS]
 USED = dict(sources=SOURCES)
@@ -129,7 +136,7 @@ def keep_checkpoint_001802E0(rng):
                             m_saved_board=drawn_board(rng)), Object("String", **text(key)), Object("String", **text(start)), *way, uses=[ID])
 
 
-BACK = {0x11FB00: (None, ""), 0x116CB0: (None, ""), 0x1A52D8: (None, ""), 0x57A988: (None, ""), 0x2B67E4: (None, ""),
+BACK = {0x11FB00: (None, ""), 0x116CB0: (None, ""), 0x1A52D8: to_samus, 0x57A988: (None, ""), 0x2B67E4: (None, ""),
         0x146058: lambda calls: calls.note(f"start_sub_areas {int(calls.reg('r1') == calls.object + 0x528)}"),
         0x144938: lambda calls: calls.note("reset_player"), 0x143918: ask}
 

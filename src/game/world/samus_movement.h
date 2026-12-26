@@ -125,7 +125,7 @@ class CSamusMovement : public CPlayerMovement {
     float spin_seconds = 0;                          // +0x2C8
     float space_jump_seconds = 0;                    // +0x2CC, spinning since she did one
     float grapple_seconds = 0;                       // +0x2D0
-    // +0x2D4 not kept, 4 bytes: the ball's button
+    // +0x2D4 not kept, 4 bytes: a button of the free aim's for the ball
     float lets_go_seconds = 0;                       // +0x2D8, that are left in which she takes hold of nothing
     // +0x2DC not kept, 12 bytes: what the aim needs
     bool jumps_off_wall = false;                     // +0x2E8, she still rises from one, and the stick does nothing
@@ -184,7 +184,7 @@ class CSamusMovement : public CPlayerMovement {
     // False when no action starts for it. @ 0x002C571C
     bool start_turn(bool forced);
     void lower_gun();                                                // an action's event 182. A part of 0x002C86B4
-    void happened(int16_t kind);                                     // its events 161 and 169. @ 0x003BAE5C, a part of 0x002C86B4
+    void happened(int16_t kind);                                     // its events 4, 161 and 169. @ 0x003BAE5C, a part of 0x002C86B4
     const Vector3& hangs_at() const { return m_hanging.m_edge; }     // @ 0x001EB978
 
     // samus_hanging.cpp: an edge that she touches in the air, low enough to step up onto by an action of its own.
