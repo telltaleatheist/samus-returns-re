@@ -266,11 +266,13 @@ void CFollowPathAction::ends(BehaviorStatus) {
 bool CCanAttackCondition::holds() const {
     CAIComponent* const ai = ai_of(m_entity);
     const CEntity* const target = m_entity ? target_of(*m_entity) : nullptr;
-    CAttack* const attack = find_attack(ai, m_attack);
-    if (!target || !attack) return false;
+    CAttack* attack = find_attack(ai, m_attack);
+    if (!target || !ai || !(attack || m_takes_other)) return false;
     AttackAsked asked{.m_own = m_entity, .m_minds_look = m_minds_turn, .m_done = &ai->m_done};
     if (!m_any_distance) asked.m_far = asked.m_near = distance_for_attacks(*m_entity, *ai, *target);
-    if (!attack->may_be_chosen(asked, ai->m_preset)) return false;
+    if (!attack) attack = ai->choose_attack(asked, false);
+    else if (!attack->may_be_chosen(asked, ai->m_preset)) return false;
+    if (!attack) return false;
     const CAIAttackComponent* const part = attacks_of(m_entity);
     return part && part->may_begin(*attack, 0) && !action_has(*m_entity, "Turn");
 }

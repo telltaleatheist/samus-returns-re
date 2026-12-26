@@ -118,6 +118,12 @@ class CAIComponent : public CComponent {
     void met_wall(const Touch& touch) const;                         // what stops it from the side. vtable +0xBC. @ 0x00259568
 
     CAttack* attack_named(const String& name) const;                 // of its own, or null. @ 0x005A3F74
+    // Puts those of its attacks in asked.m_may that may begin now, with that preset. Whether there is one. vtable +0x120. @ 0x00257BE4
+    virtual bool find_attacks(AttackAsked& asked, int32_t preset) const;
+    // Puts first the one that comes next, by chance; by_distance: then those last whose distance is wrong. vtable +0x124.
+    // Left out: a boss's own, which prefers one attack to others (0x002584E4, in the vtable at 0x006D0758). @ 0x00258794
+    virtual void order_attacks(AttackAsked& asked, int32_t preset, bool by_distance) const;
+    CAttack* choose_attack(AttackAsked& asked, bool by_distance) const;   // of those that may begin; null without one. @ 0x00256CC4
     void remember(const CAttack& attack);                            // it is over; the last ten are kept. @ 0x0025794C
 
     // Its movement turns it round. vtable +0x158. @ 0x0025B61C

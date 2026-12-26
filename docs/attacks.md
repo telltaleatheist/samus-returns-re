@@ -85,6 +85,21 @@ After an attack its AI pauses for a time between `m_fMinNextAttackTime` and `m_f
 In a behavior tree `CCanAttackCondition` (0x283610) asks for one attack by its name, or for the one that the AI chose. It says no as well while the creature turns (the tag "Turn"). `CAttackAction` (0x27AA68) begins it, and runs until the
 attack is over. When it is aborted, `m_bWaitOnAbort` has it wait for that too.
 
+## Which attack comes next (0x256CC4)
+
+When several attacks may begin, chance decides (`CAIComponent::choose_attack`). First come all that may begin with the AI's preset (0x257BE4), and then they are put in order (0x258794), of which the first is the one:
+
+1. **The last attack isn't drawn.** It goes to the end if its preset has a chance at all, so it comes again only when there is no other.
+2. **One is drawn** by how likely each is, and goes to the front. Those before it that have no chance are gone.
+3. **What it did before goes back:** each of its last ten attacks, from the oldest on, goes to the end every second time, also the one just drawn.
+4. If asked for, those whose distance is wrong go behind the others, from middle to middle with both sizes. `CCanAttackCondition` doesn't ask for that, nor does a tree that chooses ahead (0x371BEC); the AI's step does (0x256930).
+
+**How likely a preset is** (0x5BA428) goes by how far off the target is: near, medium or far, by the AI settings' `m_fShortDistance` and `m_fLongDistance`; with neither of the two it is 0. There are three numbers for that, and three more for when the
+creature "abuses" an attack, which is when it waits too long to make the one it chose (`m_fAbuseTime`, 0x256930). The distance isn't the one now, but the one that was last taken by the object at `*0x76F228`
+(`AttackTurns`), where all who may attack are (0x274AB8, 0x180B24); for one that isn't there it is the most there is, so far.
+
+In ours nobody is there, as taking turns isn't ported. The gullugg has one attack, which its tree names, so nothing is chosen in play. `CCanAttackCondition` with `m_bUseSuitableAttack` asks for the choice when there is no attack of its name.
+
 ## The gullugg's dive (0x7864E4)
 
 A gullugg has one attack, `GULLUGG_DIVE_ATTACK`, with one preset (0x412364). It may dive while it flies, when it has been on the screen for 0.4 seconds, Samus is between 50 and 550 units away, and its last attack was 1.5 to 2 seconds ago.
@@ -112,8 +127,8 @@ It hurts by its touch, as at any other time, but more: the action of the dive na
 - At an attack's end: that it no longer waits for its turn (0x15D4F0) and that its AI lets go of the attack (0x256B58).
 - That one that an interpolation part shows elsewhere is taken to be there (0x5E2FA0).
 - Of `CAIAttackComponent`: what a counter does to the creature (0x325634), for which scripts give two actions and a time ("SetAttackFailParams"), and that attacks hear how a step of the movement ended (0x3253D0, 0x325560).
-- That creatures take turns to attack (0x255EA8; in 0x5E19D4 the settings' +0xD9 with the object at `*0x76F228`, its +0x84 and +0x94; in 0x27A83C with 0x2744D4).
-- The choice among several attacks (0x258794, 0x257BE4, 0x256CC4, 0x256930), with how likely a preset makes one (0x5BA428), and so `CCanAttackCondition`'s `m_bUseSuitableAttack`. The gullugg's tree names its attack.
+- That creatures take turns to attack (0x15CF18, 0x27498C, with 0x15CE68, 0x15CFA4, 0x15D048, 0x15CBC8 and 0x15CDF8; that they join and leave, 0x25C318; 0x255EA8; in 0x5E19D4 the settings' +0xD9 with the object at `*0x76F228`, its +0x84 and +0x94; in 0x27A83C with 0x2744D4).
+- That the AI chooses another attack in its step when it waits too long (0x256930, 0x259B00), and that its tree chooses one ahead (0x371BEC). One boss puts its attacks in an order of its own (0x2584E4, in the vtable at 0x6D0758).
 - In 0x5E19D4: a target that is held (+0x80, 0x5A991C), a boss's attacks (+0x68), how far along the creature's path the target is (0x5A0714, 0x5A04F4), a free line to the target (+0x30, 0x5A39D4), Samus as a ball
   (+0x4C, bit 0x10), and that "Ignore Attack" may end with the action (in 0x5E2D70).
 - In 0x5B9784: whether the creature looks to its target or away (`m_bCheckViewDirection`, `m_bCheckNotViewDirection`), places that the target must be past (+0x5C, +0x74, +0x8C, 0x5A0384), room behind (+0x48, 0x5DE3A4) and a

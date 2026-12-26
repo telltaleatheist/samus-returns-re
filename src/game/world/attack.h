@@ -24,16 +24,18 @@ struct AttackDone {
     // +0x0C not kept, 12 bytes: whether it hurt someone, which nothing ported reads; and the one before and after
 };
 
-// What an attack is asked with, whether it may be chosen. Left out: those that may be (+0x18), and that of these one is taken as when it is abused (+0x10).
+// What an attack is asked with, whether it may be chosen; and which may be.
 struct AttackAsked {                                 // @ 0x002E3E90
     static constexpr uint32_t k3dsSize = 0x30;
     const CEntity* m_own = nullptr;                  // +0x00
     float m_far = -1.0f;                             // +0x04, how far off the target is, for the attack's most; below 0 when that doesn't count
     float m_near = -1.0f;                            // +0x08, for its least
     const CClass* m_class = nullptr;                 // +0x0C, only an attack of this one, if there is one
+    bool m_abused = false;                           // +0x10, that a preset is as likely as its m_abused_near and the next two say
     bool m_minds_look = true;                        // +0x11
     bool m_disabled_too = false;                     // +0x12
     const List<AttackDone>* m_done = nullptr;        // +0x14, there the last first, here the last at the end
+    List<CAttack*> m_may{};                          // +0x18, a list with a fixed room in the original
 };
 
 // Left out: the least and the most distance from the middle of the target (vtable +0x40, 0x005E270C). vtable 0x006E0704

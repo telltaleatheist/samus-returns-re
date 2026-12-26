@@ -8,6 +8,7 @@
 #include "game/reflection/declare.h"
 #include "game/world/ai_component.h"
 #include "game/world/attack.h"
+#include "game/world/attack_turns.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/player_movement.h"
@@ -96,6 +97,16 @@ bool CAttackPreset_Default::allows(const AttackAsked& asked, const CCharClassAtt
     const CEntity* const target = asked.m_own ? target_of(*asked.m_own) : nullptr;
     if (m_player_is && !player_is_right(m_player_is, target)) return false;
     return !m_minds_distance || !target || distance_is_right(its, *asked.m_own, *target);
+}
+
+float CAttackPreset_Default::chance(const AttackAsked& asked) const {
+    const auto* const ai = asked.m_own ? dynamic_cast<const CAIComponent*>(asked.m_own->way(Way::kAI)) : nullptr;
+    if (!ai || !ai->own()) return 0;
+    const float away = attack_turns().distance_of(*asked.m_own), near = ai->own()->m_short_distance, far = ai->own()->m_long_distance;
+    if (near >= away && near > 0) return asked.m_abused ? m_abused_near : m_near;
+    if (far <= away && far > 0) return asked.m_abused ? m_abused_far : m_far;
+    if (near > 0 || far > 0) return asked.m_abused ? m_abused_medium : m_medium;
+    return 0;
 }
 
 float CAttackPreset_Default::pause() const {

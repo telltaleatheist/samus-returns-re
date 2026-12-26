@@ -6,9 +6,10 @@ are made with (0x2EC3FC, 0x390538, 0x25C504) is the original's own. Numbers are 
 
 Stood in for: the action's tags (0x1ED38C, 0x1ED304), the target (0x19E80C), a part by its name (0x1E9878) and what a thing is (0x1EB828), a setting's text by its name (0x5A4BCC),
 whether an action may start and its start (0x2E45CC, 0x2E674C), random numbers (0x103580: ours), and that a creature gives up its turn (0x2744D4). Not run, as ours leaves it out: the turns to
-attack (an AI's +0xD9, the manager at 0x76F228, 0x255EA8), whether an action with "Ignore Attack" is over (0x5B37F8: no), who holds the target (0x5A991C), a boss's attacks (+0x68, a preset's +0x50),
+attack (an AI's +0xD9, the object at 0x76F228 but for who is in it, 0x255EA8), whether an action with "Ignore Attack" is over (0x5B37F8: no), who holds the target (0x5A991C), a boss's attacks (+0x68, a preset's +0x50),
 how far along its path the target is (0x5A0714, 0x5A04F4), a free line to it (0x5A39D4), Samus as a ball, and of a preset the look (+0x40, +0x41), the places (+0x5C, +0x74, +0x8C) and the room behind
-(+0x48); and of the first node another attack than its own (0x256CC4).
+(+0x48). Which attack comes next (0x256CC4, 0x257BE4, 0x258794, a preset's 0x5BA428) goes by who is among those that may attack and how far off
+(0x274AB8, 0x180B24, 0x5A4A78); the distances are drawn. A boss's own way to order them (0x2584E4) isn't run.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import os
@@ -23,9 +24,10 @@ from ai_attack import NAN, S0, attack, base, bits, byte, guest, out, room, uc, w
 
 NAMES = {0x70852C: b"Ignore Attack", 0x708784: b"KeepApplyingAfterAnimationIsFinished", 0x70891C: b"MOVEMENT", 0x708304: b"Flying", 0x708494: b"Hang", 0x7080F0: b"Crouch", 0x708508: b"ID",
          0x707E5C: b"ATTACK", 0x707ED0: b"bEntityImpacted"}
+ATTACKS = 4
 AI_PART, SAMUS, PRESET, SETTINGS, ATTACK = 0x79A930, 0x791CE4, 0x77C4A0, 0x77BAC8, 0x77B898
 SECTION_NUMBER, TURNS, TEXT_SETTING = 0x718D20, 0x76F228, "sCrazyEndAnim"
-found, now = collections.Counter(), {"tags": (set(), set()), "target": 0, "random": 0, "is": {}, "setting": ""}
+found, now = collections.Counter(), {"tags": (set(), set()), "target": 0, "random": [], "is": {}, "setting": ""}
 
 
 def tag():
@@ -40,7 +42,7 @@ def setting():
 
 
 STANDS = {0x1ED38C: tag, 0x1ED304: tag, 0x19E80C: lambda: now["target"], 0x1E9878: lambda: now["parts"].get((guest.arg(0), guest.said(guest.arg(1))), 0),
-          0x1EB828: lambda: int(now["is"].get(guest.arg(0)) == guest.arg(1)), 0x5A4BCC: setting, 0x103580: lambda: now["random"], 0x2744D4: lambda: 0, 0x5B37F8: lambda: 0}
+          0x1EB828: lambda: int(now["is"].get(guest.arg(0)) == guest.arg(1)), 0x5A4BCC: setting, 0x103580: lambda: now["random"].pop(0), 0x2744D4: lambda: 0, 0x5B37F8: lambda: 0}
 for each in (0x25794C, 0x1C5428):
     if each in guest.HOOKS:
         uc.hook_del(guest.HOOKS.pop(each))
@@ -53,7 +55,7 @@ for each, its in STANDS.items():
 
 # The settings that are drawn: their places, and how many bytes.
 FIELDS = ((0x28, 1), (0x29, 1), (0x2C, 4), (0x48, 4), (0x4C, 4), (0x50, 1), (0x51, 1), (0x54, 4), (0x58, 4), (0x5C, 4), (0x60, 4), (0x64, 4), (0x74, 4), (0x78, 4), (0x7C, 4))
-PRESET_FIELDS = ((0xC, 1), (0x18, 4), (0x1C, 4), (0x20, 4), (0x44, 4), (0x4C, 1))
+PRESET_FIELDS = ((0xC, 1), (0x18, 4), (0x1C, 4), (0x20, 4), (0x44, 4), (0x4C, 1), *((offset, 4) for offset in range(0x28, 0x40, 4)))
 AI_FIELDS = ((0x2E, 1), (0x198, 4), (0x1A0, 1), (0x1A4, 4), (0x1C0, 4), (0x2C4, 4), (0x2C8, 4), (0x2CC, 4), (0x2D4, 4), (0x7F4, 4), (0x8BC, 4), (0x8C1, 1), (0x8C4, 4), (0x8C8, 1))
 
 
@@ -72,6 +74,7 @@ class Original(ai_attack.Original):
         for each in (0x2559F8, 0x2559FC, 0x25BA58):   # one object each, made when it is first asked for: nobody is in them
             guest.put(word(each), 0)
         guest.put(TURNS, room(0x98))
+        guest.put(word(TURNS) + 0x10, guest.ALLOCATOR, 5)
         table = word(self.ai)
         self.ai, self.ai_settings = room(0x924), room(0x1A8)
         guest.call(0x25C504, self.ai)
@@ -82,11 +85,11 @@ class Original(ai_attack.Original):
         guest.put(self.ai + 8, self.entity)
         guest.put(self.ai + 0x28, self.ai_settings)
         guest.put(self.ai + 0x814, self.ai_settings)
-        self.attacks, self.their_settings = [room(0x10), room(0x10)], [room(0x84), room(0x84)]
+        self.attacks, self.their_settings = [room(0x10) for _ in range(ATTACKS)], [room(0x84) for _ in range(ATTACKS)]
         for each, its in zip(self.attacks, self.their_settings):
             guest.put(each, 0x6E0704, 0, self.entity, its)
             guest.call(0x2EC3FC, its)
-        guest.put(self.ai + 0x818, 2, *self.attacks)
+        guest.put(self.ai + 0x818, ATTACKS, *self.attacks)
         self.moves, self.her_moves, self.setting, self.collider = room(0x3E4), room(0x400), room(0x14), room(0xC)
         guest.put(self.moves + 8, self.entity)
         guest.put(self.her_moves + 8, self.hers)
@@ -95,6 +98,14 @@ class Original(ai_attack.Original):
         guest.put(self.can + 0xC, self.entity)
         guest.put(self.act + 0xC, self.entity)
         now["is"] = {self.part: AI_PART, self.her_moves: SAMUS, **{each: SETTINGS for each in self.their_settings}}
+
+    def without_height(self):
+        """Without a target the original reads through null for its height, and ours asks for none: it isn't asked. What it was."""
+        heights = [(its, word(its + 0x74)) for its in self.their_settings]
+        if not now["target"]:
+            for its, _ in heights:
+                guest.put(its + 0x74, bits(-1))
+        return heights
 
     def do(self, what, *given):
         ai, part = self.ai, self.part
@@ -166,27 +177,55 @@ class Original(ai_attack.Original):
                 said.append(f"{self.attacks.index(word(node + 4))}:{word(node + 8):x}")
                 node = word(node + 0x10)
             out.append(" ".join(said))
+        elif what == "turns":
+            guest.put(self.ai_settings + 0x60, *given[:2])
+            for whose, joins, distance in ((self.entity, *given[2:4]), (self.hers, *given[4:6])):
+                guest.call(0x274AB8 if joins else 0x180B24, word(TURNS), whose)
+                node = word(word(TURNS) + 8)
+                while node and word(word(node) + 8) != whose:
+                    node = word(node + 0xC)
+                if node:
+                    guest.put(node + 4, distance)
+            for whose in (self.entity, self.hers):
+                guest.call(0x5A4A78, word(TURNS), whose)
+                out.append(f"off {uc.reg_read(S0):x}")
+        elif what == "choose":
+            far, near, abused, by_distance, now["random"], _ = given
+            now["random"] = now["random"][:]
+            asked = room(0x30)
+            guest.call(0x2E3E90, asked, self.entity, ai + 0x1DC)
+            guest.put(asked + 4, far, near)
+            uc.mem_write(asked + 0x10, bytes([abused]))
+            heights = self.without_height()
+            guest.call(0x256CC4, ai, asked, by_distance)
+            for its, height in heights:
+                guest.put(its + 0x74, height)
+            chosen, node, order = uc.reg_read(guest.R[0]), word(asked + 0x20), []
+            while node:
+                order.append(self.attacks.index(word(node)))
+                node = word(node + 4)
+            out.append(f"chosen {self.attacks.index(chosen) if chosen else '-'} of {''.join(map(str, order)) or '-'}")
         elif what == "may":
             far, near, kind, minds, disabled, number = given
             asked = room(0x30)
             guest.call(0x2E3E90, asked, self.entity, ai + 0x1DC)
             guest.put(asked + 4, far, near, (0, ATTACK, SETTINGS)[kind])
             uc.mem_write(asked + 0x11, bytes([minds, disabled]))
-            height = word(self.their_settings[0] + 0x74)
-            if not now["target"]:                    # without one it reads through null for its height, and ours asks for none
-                guest.put(self.their_settings[0] + 0x74, bits(-1))
+            heights = self.without_height()
             guest.call(0x5E19D4, self.attacks[0], asked, number)
-            guest.put(self.their_settings[0] + 0x74, height)
+            for its, height in heights:
+                guest.put(its + 0x74, height)
             out.append(f"may {uc.reg_read(guest.R[0]) & 0xFF}")
         elif what == "pause":
-            now["random"] = given[1]
+            now["random"] = given[1][:]
             guest.call(0x5E28E8, self.attacks[0], self.entity, given[0])
             out.append(f"pause {uc.reg_read(S0):x}")
             guest.call(0x5E26D4, self.attacks[0], self.entity)
             out.append(f"action '{guest.said(uc.reg_read(guest.R[0]))}'")
         elif what == "can":
             self.text(self.can + 0x1C, given[0])
-            uc.mem_write(self.can + 0x30, bytes([given[1], given[2], 0]))
+            uc.mem_write(self.can + 0x30, bytes(given[1:4]))
+            now["random"] = given[4][:]
             guest.call(0x283610, self.can)
             out.append(f"holds {uc.reg_read(guest.R[0]) & 0xFF}")
         elif what == "act":
@@ -210,7 +249,7 @@ def main():
     ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 
     def send(*line):
-        print(*(each if isinstance(each, str) else f"{each:x}" for each in line), file=ours.stdin, flush=True)
+        print(*(each if isinstance(each, str) else f"{each:x}" for each in line if not isinstance(each, list)), file=ours.stdin, flush=True)
         said = []
         while (its := ours.stdout.readline()) not in (".\n", ""):
             said.append(its.rstrip("\n"))
@@ -222,17 +261,25 @@ def main():
     f = lambda *values: [NAN if value is None else bits(value) for value in values]   # noqa: E731
     seconds = lambda: pick(bits(-1), *f(0, 1, 2, None))                          # noqa: E731
 
+    chances = f(1, 1, 2, 5, 0.5, 0, -1, None)
+
+    def numbers():
+        """What is drawn after a seed, and the seed. After 0x93E5 the first is the most there is, so all chances together."""
+        seed = a((0x93E5, *(rng.randrange(1, 1 << 31) for _ in range(5))))
+        return [int(each, 16) for each in send("random", seed)], seed
+
     def requests():
         nonlocal odd
         odd = a((0.0, 0.03, 0.08, 0.25))
-        for which in (0, 1):
-            names = pick(("dive", "other")[which], "-", "other")
+        for which in range(ATTACKS):
+            names = pick(("dive", "other", "third", "fourth")[which], "-", "other")
             yield ("attack", which, names, pick("attack", "-"), pick(0, 1, 2), a((0, 1)), pick(*f(0.4, 1, None)), a((seconds(), seconds(), *f(1, 3))), pick(0, 1, 2, 4, 8, 0x20, 0x2E, 6), a((0, 1)), pick(0, 1),
                    seconds(), a(f(-1, 0, 5, 60, None)), seconds(), seconds(), seconds(), pick(bits(-1), *f(0, 10, 50, None)), a(f(-1, -1, 0, 50, 10, None)), a(f(-1, 550, 100, 60, 50, None)))
             for _ in range(a((0, 1, 1, 2))):
-                yield ("preset", which, pick(1, 0), *f(a((1.5, 0, None)), a((2, 1.5, 3))), a(f(-1, 0, 2, 2, None)), pick(0, 1, 2, 3), a((0, 1)))
+                yield ("preset", which, pick(1, 0), *f(a((1.5, 0, None)), a((2, 1.5, 3))), a(f(-1, 0, 2, 2, None)), pick(0, 1, 2, 3), a((0, 1)), *(a(chances) for _ in range(6)))
         yield ("ai", pick("-", "dive", "dive", "other"), a((0, 1, 1, 2)), a((0, 0, 1)), pick(1, 0), *f(a((3, 1, 0.5))), pick(1, 0), pick(0, *f(-1, 0.5, None)), a((0, 0, 1, 2)), a(f(-1, 0, 1, 2, 0.5, None)),
                a(f(-1, 0, 1, 2, 0.5, None)), a(f(-1, 0, 1, 2, 0.5, None)), a(f(-1, 0, 1, 2, 0.5, None)), pick(bits(5), *f(0.4, 0.2, 1, None)), a((0, 1, 2)), pick(0, 1), pick(0, *f(-1, 1, None)), pick(0, 1))
+        yield ("turns", *f(a((-1, 0, 50, 100, None)), a((-1, 0, 50, 100, 300, None))), a((0, 1, 1)), a(f(0, 50, 80, 100, 400, None)), a((0, 1)), a(f(5, 200)))
         near = lambda *values: pick(bits(a(values)), NAN)                        # noqa: E731
         for _ in range(3):
             how = sum(bit for bit in (1, 2, 4, 8) if rng.random() >= odd / 2) | sum(bit for bit in (16, 32) if rng.random() < 0.4)
@@ -242,13 +289,13 @@ def main():
             yield "values", a(("-", "dive", "other")), a(("-", "dive", "other"))
             if rng.random() < 0.35:
                 for _ in range(a((1, 1, 2, 11))):
-                    yield "remember", *f(a((11, 12, 12.5, 13, None))), a((0, 0, 1))
+                    yield "remember", *f(a((11, 12, 12.5, 13, None))), a((0, 0, 1, 2, 3))
             for _ in range(3):
                 far = a(f(-1, 0, 50, 60, 100, 300, 600, None))
                 yield "may", far, a((far, far, *f(-1, 40, 59))), pick(0, 1, 2), a((0, 1)), pick(0, 1), a((0, 0, 1, 2))
-                yield "can", a(("dive", "dive", "other", "-", "none")), a((0, 1)), a((0, 0, 1))
-            seed = rng.randrange(1, 1 << 31)
-            yield "pause", a((0, 0, 1, 2)), int(send("random", seed)[0], 16), seed
+                yield "can", a(("dive", "dive", "other", "-", "none")), a((0, 1)), a((0, 0, 1)), a((0, 1)), *numbers()
+                yield "choose", far, far, a((0, 0, 1)), a((0, 1)), *numbers()
+            yield "pause", a((0, 0, 1, 2)), *numbers()
             yield "act", a(("dive", "other", "-", "none")), a(("-", "-", "sAttack", TEXT_SETTING, "sNone")), a((0, 1)), a((0, 1))
 
     count = 0
@@ -259,12 +306,15 @@ def main():
             wanted, got = theirs.do(*line), send(*line)
             count += 1
             found.update([line[0]] + [each for each in wanted if each[:5] in ("may 0", "may 1", "holds", "statu", "begun")])
+            if line[0] == "choose":
+                found[f"of {len(wanted[0].split()[-1].strip('-'))}"] += 1
             if wanted != got:
                 raise SystemExit(f"request {count}: {line}\n  original {wanted}\n  ours     {got}")
-    for each in ("may 0", "may 1", "holds 0", "holds 1", "status 2", "status 3", "status 5", "status 6", "status 7", "begun 0 0", "begun 1 1", "begun 1 2", "remember"):
+    for each in ("may 0", "may 1", "holds 0", "holds 1", "status 2", "status 3", "status 5", "status 6", "status 7", "begun 0 0", "begun 1 1", "begun 1 2", "remember", "of 0", "of 1", "of 2", "of 3"):
         if found[each] < 25:
             raise SystemExit(f"hardly any case of {each}: {found}")
-    print(f"{count} requests alike, {found['may 1']} of {found['may']} attacks may begin, {found['holds 1']} of {found['can']} by the node, {found['remember']} remembered")
+    print(f"{count} requests alike, {found['may 1']} of {found['may']} attacks may begin, {found['holds 1']} of {found['can']} by the node, {found['remember']} remembered, "
+          f"{found['choose'] - found['of 0']} of {found['choose']} times one chosen, {found['of 3'] + found['of 4']} times among more than two")
 
 
 if __name__ == "__main__":

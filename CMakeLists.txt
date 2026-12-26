@@ -305,6 +305,7 @@ add_library(msr_game STATIC
   src/game/world/attack.cpp
   src/game/world/attack_component.cpp
   src/game/world/attack_settings.cpp
+  src/game/world/attack_turns.cpp
   src/game/world/ai_navigation.cpp
   src/game/world/ai_path_following.cpp
   src/game/world/model_joint.cpp

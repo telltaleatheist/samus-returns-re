@@ -1,5 +1,6 @@
 #include "game/world/ai_component.h"
 
+#include <algorithm>
 #include <cmath>
 #include <memory>
 
@@ -15,6 +16,7 @@
 #include "game/world/ai_navigation.h"
 #include "game/world/ai_path_following.h"
 #include "game/world/animation_component.h"
+#include "game/world/attack_settings.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/projectile_movement.h"
@@ -188,6 +190,69 @@ CAttack* CAIComponent::attack_named(const String& name) const {
     for (CAttack* const each : m_attacks)
         if (each->name() == wanted) return each;
     return nullptr;
+}
+
+bool CAIComponent::find_attacks(AttackAsked& asked, int32_t preset) const {
+    asked.m_may.clear();
+    for (CAttack* const each : m_attacks)
+        if (each->may_be_chosen(asked, preset)) asked.m_may.append(each);
+    return !asked.m_may.empty();
+}
+
+// The attack that it made last isn't drawn, but goes to the end if its preset has a chance. The one that is drawn goes to the front; but then each of its last attacks, from the oldest on, goes to the end every
+// second time, so that one may, too.
+void CAIComponent::order_attacks(AttackAsked& asked, int32_t preset, bool by_distance) const {
+    if (!asked.m_own) return;
+    List<CAttack*>& may = asked.m_may;
+    const auto share = [] { return canonical(float(crt::random() & 0x7FFF) * 0x1.0002p-15f); };
+    const auto chance = [&](const CAttack* each) { return each->preset(preset)->chance(asked); };
+    const auto last_done = [&](uint32_t i) { return const_cast<CAttack*>(asked.m_done->begin()[i].m_attack); };
+    const uint32_t done = asked.m_done ? asked.m_done->size() : 0;
+
+    CAttack* last = done ? last_done(done - 1) : nullptr;
+    if (CAttack** const at = std::find(may.begin(), may.end(), last); at != may.end()) may.remove_at(uint32_t(at - may.begin()));
+    else last = nullptr;
+
+    may.resize(uint32_t(std::remove_if(may.begin(), may.end(), [&](const CAttack* each) { return !each->preset(preset); }) - may.begin()));
+    float all = 0, so_far = 0;
+    for (const CAttack* const each : may) all = canonical(all + chance(each));
+    const float drawn = canonical(share() * all);
+    for (uint32_t i = 0; i < may.size();) {
+        const float its = chance(may.begin()[i]);
+        if (!(its > 0)) {
+            may.remove_at(i);
+            continue;
+        }
+        so_far = canonical(so_far + its);
+        if (so_far > drawn) {
+            std::rotate(may.begin(), may.begin() + i, may.begin() + i + 1);
+            break;
+        }
+        ++i;
+    }
+    for (uint32_t i = 0; i < done; ++i) {
+        CAttack** const at = std::find(may.begin(), may.end(), last_done(i));
+        if (at != may.end() && share() > 0.5f) std::rotate(at, at + 1, may.end());
+    }
+
+    const CEntity* const target = by_distance ? target_of(*asked.m_own) : nullptr;
+    if (target) {
+        const Vector3 there = target->place.place(), here = asked.m_own->place.place();
+        const float x = canonical(there.x - here.x), y = canonical(there.y - here.y), z = canonical(there.z - here.z);
+        const float away = canonical(std::sqrt(canonical(canonical(canonical(x * x) + canonical(y * y)) + canonical(z * z))));
+        const float outside = canonical(target->mC0 + asked.m_own->mC0);
+        std::stable_partition(may.begin(), may.end(), [&](const CAttack* each) {
+            const float least = each->m_its->least_distance(*entity), most = each->m_its->most_distance(*entity);
+            return (least > 0 ? canonical(outside + least) : away) <= away && (most > 0 ? canonical(outside + most) : away) >= away;
+        });
+    }
+    if (last && last->preset(preset) && chance(last) > 0) may.append(last);
+}
+
+CAttack* CAIComponent::choose_attack(AttackAsked& asked, bool by_distance) const {
+    if (!find_attacks(asked, m_preset)) return nullptr;
+    order_attacks(asked, m_preset, by_distance);
+    return asked.m_may.empty() ? nullptr : asked.m_may.begin()[0];
 }
 
 void CAIComponent::remember(const CAttack& attack) {

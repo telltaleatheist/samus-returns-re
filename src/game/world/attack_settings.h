@@ -24,12 +24,14 @@ class CAttackPreset : public CTypedObject {
     // Whether the attack may begin now, by this preset. vtable +0x14. @ 0x005A84FC
     virtual bool allows(const AttackAsked& asked, const CCharClassAttack& its) const;
 
+    virtual float chance(const AttackAsked&) const { return 0; }     // how likely it is among several. vtable +0x18. @ 0x005A8520
+
     // +0x08 not kept, 4 bytes: a number that nothing ported reads
     bool m_enabled = true;                           // +0x0C
     const CCharClassAttack* m_of = nullptr;          // +0x10, whose list has it
 };
 
-// Left out: how likely the attack is among several (vtable +0x18, 0x005BA428). vtable 0x006D59E0
+// vtable 0x006D59E0
 class CAttackPreset_Default : public CAttackPreset {
  public:
     static constexpr uint32_t k3dsSize = 0xA0;
@@ -40,6 +42,7 @@ class CAttackPreset_Default : public CAttackPreset {
     // Left out: whether it looks to its target or away from it (m_looks_to_target, m_looks_away); places that the target must be past (+0x5C, +0x74, +0x8C, with
     // 0x005A0384); how much room must be behind it (+0x48); and in which phase a boss is (+0x50, +0x54). @ 0x005B9784
     bool allows(const AttackAsked& asked, const CCharClassAttack& its) const override;
+    float chance(const AttackAsked& asked) const override;           // by how far its creature is from its target. @ 0x005BA428
     float pause() const;                                             // after the attack, in seconds. vtable +0x1C. @ 0x005BA3EC
 
     float m_least_pause = 0;                         // +0x18

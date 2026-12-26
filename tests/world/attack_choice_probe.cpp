@@ -22,6 +22,7 @@
 #include "game/world/ai_component.h"
 #include "game/world/animation_component.h"
 #include "game/world/attack_settings.h"
+#include "game/world/attack_turns.h"
 #include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
@@ -66,8 +67,9 @@ struct Words {
 struct Creature {
     CCharClassBehaviorTreeAIComponent ai_settings;
     CBehaviorTreeAIComponent ai;
-    CCharClassAttack settings[2];
-    CAttack attacks[2];
+    static constexpr int kAttacks = 4;
+    CCharClassAttack settings[kAttacks];
+    CAttack attacks[kAttacks];
     Part part;
 };
 
@@ -101,7 +103,8 @@ int main() {
             now = std::make_unique<Creature>();
             now->ai.take_settings(&now->ai_settings, false);
             now->ai.entity = now->part.entity = &entity;
-            for (int i = 0; i < 2; ++i) {
+            attack_turns().m_members.clear();
+            for (int i = 0; i < Creature::kAttacks; ++i) {
                 now->attacks[i].m_entity = &entity;
                 now->attacks[i].take_settings(&now->settings[i]);
                 now->ai.m_attacks.append(&now->attacks[i]);
@@ -120,6 +123,7 @@ int main() {
             auto& preset = static_cast<CAttackPreset_Default&>(its.add_preset(std::make_unique<CAttackPreset_Default>()));
             preset.m_enabled = words.next(), preset.m_least_pause = words.real(), preset.m_most_pause = words.real(), preset.m_again_after = words.real();
             preset.m_player_is = words.next(), preset.m_minds_distance = words.next();
+            for (float* const each : {&preset.m_near, &preset.m_medium, &preset.m_far, &preset.m_abused_near, &preset.m_abused_medium, &preset.m_abused_far}) *each = words.real();
         } else if (what == "ai") {
             CAIComponent& ai = now->ai;
             ai.m_forced_attack = words.name();
@@ -166,18 +170,37 @@ int main() {
             asked.m_class = kind == 0 ? nullptr : kind == 1 ? &CAttack::s_class : &CCharClassAttack::s_class;
             asked.m_minds_look = words.next(), asked.m_disabled_too = words.next();
             std::printf("may %d\n", now->attacks[0].may_be_chosen(asked, int32_t(words.next())));
-        } else if (what == "random") {               // the first number after that seed
+        } else if (what == "turns") {
+            now->ai_settings.m_short_distance = words.real(), now->ai_settings.m_long_distance = words.real();
+            for (CEntity* const each : {&entity, &hers}) {
+                if (words.next()) attack_turns().join(*each);
+                else attack_turns().leave(*each);
+                const float away = words.real();
+                for (AttackTurns::Member& member : attack_turns().m_members)
+                    if (member.m_own.get() == each) member.m_distance = away;
+            }
+            for (const CEntity* const each : {&entity, &hers}) std::printf("off %x\n", bits(attack_turns().distance_of(*each)));
+        } else if (what == "choose") {
+            AttackAsked asked{.m_own = &entity, .m_done = &now->ai.m_done};
+            asked.m_far = words.real(), asked.m_near = words.real(), asked.m_abused = words.next();
+            const bool by_distance = words.next();
             crt::seed_random(words.next());
-            std::printf("%x\n", uint32_t(crt::random()));
+            const CAttack* const its = now->ai.choose_attack(asked, by_distance);
+            std::printf("chosen %s of ", its ? std::to_string(its - now->attacks).c_str() : "-");
+            for (const CAttack* const each : asked.m_may) std::printf("%d", int(each - now->attacks));
+            std::puts(asked.m_may.empty() ? "-" : "");
+        } else if (what == "random") {               // the first numbers after that seed
+            crt::seed_random(words.next());
+            for (int i = 0; i < 24; ++i) std::printf("%x\n", uint32_t(crt::random()));
         } else if (what == "pause") {
             const int32_t preset = int32_t(words.next());
-            words.next();
             crt::seed_random(words.next());
             const float pause = now->attacks[0].pause_after(entity, preset);
             std::printf("pause %x\naction '%s'\n", bits(pause), now->attacks[0].action(entity).c_str());
         } else if (what == "can") {
             CCanAttackCondition node;
-            node.m_entity = &entity, node.m_attack = words.string(), node.m_minds_turn = words.next(), node.m_any_distance = words.next();
+            node.m_entity = &entity, node.m_attack = words.string(), node.m_minds_turn = words.next(), node.m_any_distance = words.next(), node.m_takes_other = words.next();
+            crt::seed_random(words.next());
             const bool holds = node.holds();
             std::printf("holds %d\n", holds);
         } else if (what == "act") {

@@ -56,7 +56,7 @@ class CCanAttackCondition : public CBaseCondition {
     static CClass s_class;   // @ 0x0077EDA0
     static void declare(Declare<CCanAttackCondition>& d);            // @ 0x002834E4
     const CClass* get_class() const override { return &s_class; }
-    // Left out: that without that attack another may be taken (m_takes_other, with 0x00256CC4). @ 0x00283610
+    // Without that attack another counts, if m_takes_other: the one that the AI would choose. @ 0x00283610
     bool holds() const override;
 
     String m_attack{""};                             // +0x1C
