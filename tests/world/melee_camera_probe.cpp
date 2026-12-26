@@ -163,7 +163,7 @@ int main() {
         say(one->m_followed), say(one->m_wants_to_follow), say(one->m_distance_before, one->m_distance, one->m_wants_distance);
         say(one->m_last_wanted), say(one->m_last_push.x, one->m_last_push.y, one->m_push.x, one->m_push.y);
         say(one->m_looks_along), say(one->m_slow_for, one->m_slow_speed), say(one->m_ahead.across, one->m_ahead.up, one->m_behind.across, one->m_behind.up);
-        say(one->m_time_left, one->m_least_distance, one->m_began_at), say(one->m_faced), say(one->m_offset), say(part->m_current_interp, part->m_wait);
+        say(one->m_time_left, one->m_least_distance, one->m_began_at), say(one->m_faced), say(one->m_offset), say(part->m_current_interp, part->m_wait), say(one->m_shakes_along);
         int region = -1;
         for (size_t i = 0; i < shapes->m_cameras.size(); ++i)
             if (shapes->m_cameras[i].m_collider.get() == part->m_region.get()) region = int(i);

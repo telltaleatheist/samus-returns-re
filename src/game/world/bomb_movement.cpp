@@ -3,6 +3,7 @@
 #include <cmath>
 
 #include "crt/arm_float.h"
+#include "game/camera/camera_presets.h"
 #include "game/collision/collider.h"
 #include "game/collision/find_contact.h"
 #include "game/collision/shape.h"
@@ -208,7 +209,7 @@ void CPowerBombMovement::blast_meets(CEntity& whom, const Touch&) {
     m_met.push_back(EntityHandle(&whom));
 }
 
-// Left out: its effects (0x001A058C, 0x0026A488), the camera's shaking (0x0026EFC0), the sound that its script makes ("OnExplosion", 0x0020F0F0), and what the boss of
+// Left out: its effects (0x001A058C, 0x0026A488), the sound that its script makes ("OnExplosion", 0x0020F0F0), and what the boss of
 // the place does (0x003DA914).
 void CPowerBombMovement::go_off() {
     g_game->m_first_fade.fade_out(1.0f, kFlashAlpha, kWhite, false);
@@ -219,6 +220,7 @@ void CPowerBombMovement::go_off() {
             effect->m_object.set_scale({scale, scale, scale});
         }
     }
+    shake_camera(StringId("POWER_BOMB"), {0, 0, 0});
     m_waits = false;
     blast(m_reach, kHittablePlayer, &CBombMovement::blast_meets);
     if (CComponent* const model = entity->way(Way::kModelUpdater)) model->set_visible(false);

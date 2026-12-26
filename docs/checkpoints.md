@@ -72,7 +72,6 @@ The level is then loaded from the beginning ([level-loading.md](level-loading.md
 - **The sounds and the music of the end** (0x172CA4, 0x1B5CB0, 0x1510D8, 0x57A988, 0x51D560, 0x51CC58).
 - **The picture of the lower screen's menu** in the fifth and sixth parts (0x47A678), and what its menu is told as the end begins (0x451400).
 - **A mode of the picture** (0x12B8B4, the renderer's +0x234): it is 0 from the second part until she goes on, which sets two numbers of the shaders to 0. The names of these numbers weren't found, so what one sees of it: not checked.
-- **The presets that shake the camera** aren't ported, so the end doesn't stop them (0x1C6B10).
 - **What a checkpoint doesn't keep yet:** which blocks are broken (written at 0x1AB1F8, read at 0x14C6A8), which husks were found (0x1A89C8), the minimap (written at 0x18F934, read at 0x5106AC), and the line of text that a save is shown with (0x1A4F4C).
   So after her death all blocks are whole again, where the original reads which stay broken.
 - **Triggers** that were turned off by going off are on again. Whether the original's board keeps any of that: not checked.

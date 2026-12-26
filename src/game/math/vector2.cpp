@@ -76,4 +76,16 @@ Vector3 ahead(const Vector3& angles) {
     return {canonical(sine_y * cosine_x), canonical(0.0f - sine_x), canonical(cosine_y * cosine_x)};
 }
 
+Vector3 turned(const Vector3& v, const Vector3& angles) {
+    constexpr float kTurns = 40.743664f;   // 256 / (2 pi)
+    float sine_x, cosine_x, sine_y, cosine_y, sine_z, cosine_z;
+    table_sin_cos(canonical(angles.x * kTurns), sine_x, cosine_x);
+    table_sin_cos(canonical(angles.y * kTurns), sine_y, cosine_y);
+    table_sin_cos(canonical(angles.z * kTurns), sine_z, cosine_z);
+    const auto sum = [](float a, float b, float c, float d) { return canonical(canonical(a * b) + canonical(c * d)); };
+    const float across = sum(cosine_z, v.x, -sine_z, v.y), up = sum(sine_z, v.x, cosine_z, v.y);
+    const float deep = sum(sine_x, up, cosine_x, v.z);
+    return {sum(cosine_y, across, sine_y, deep), sum(cosine_x, up, -sine_x, v.z), sum(cosine_y, deep, -sine_y, across)};
+}
+
 }  // namespace msr

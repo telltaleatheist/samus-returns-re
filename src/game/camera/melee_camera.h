@@ -39,7 +39,9 @@ class CSynchronizedBlockCameraCtrl : public CCameraBoundaryCtrl {
 
     EntityHandle m_other;                    // +0x154. @ 0x0041B784
     Vector3 m_looks_along{0, 0, 0};          // +0x158, the way the camera looked when it began
-    // +0x164 not kept, 28 bytes: where the camera stood then, and what shakes it, a preset's name and a way (0x0026EFC0)
+    // +0x164 not kept, 12 bytes: where the camera stood then
+    StringId m_shake;                        // +0x170, what shakes it (camera_presets.h)
+    Vector3 m_shakes_along{0, 0, 0};         // +0x174
     float m_slow_for = 0;                    // +0x180, seconds; above 0 time slows down when it begins
     float m_slow_speed = 0;                  // +0x184, to that
     StringId m_slow_curve;                   // +0x188

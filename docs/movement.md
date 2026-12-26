@@ -312,7 +312,7 @@ After a blow in time ([melee.md](melee.md)) she aims at what she threw back with
 
 How the camera draws near meanwhile is in [scene.md](scene.md), "When a blow strikes back".
 
-Left out: what shakes the camera at the shot (0x26EFC0), the laser (0x29F608, 0x29EB80), what is the queen's own (0x1203A0, 0x2A8A58), a creature that is frozen, which keeps the lock (its +0x1B4), the time that a
+Left out: the laser (0x29F608, 0x29EB80), what is the queen's own (0x1203A0, 0x2A8A58), a creature that is frozen, which keeps the lock (its +0x1B4), the time that a
 tutorial's script sets in place of the 0.4 seconds (0x22DB04, the gun's +0xD4), and the bosses that lock her aim by themselves (0x307B78, 0x307B88).
 
 Checked by `samus_locks` and `samus_locks_in_first_level` against the original, and in the first level by `melee_in_play`.

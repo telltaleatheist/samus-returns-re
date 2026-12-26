@@ -1,4 +1,4 @@
-// Our side of tests/world/camera.py and, after "fresh files", of camera_files.py. stdin: a command to a line; stdout: the entity of the game's own camera, its part, its controllers and the camera.
+// Our side of tests/world/camera.py and, after "fresh files", of camera_files.py, after "fresh shakes" of camera_shakes.py. stdin: a command to a line; stdout: the entity of the game's own camera, its part, its controllers and the camera.
 #include <bit>
 #include <cstdio>
 #include <cstdlib>
@@ -12,8 +12,11 @@
 #include <vector>
 
 #include "crt/arm_float.h"
+#include "crt/random.h"
 #include "game/camera/animated_camera.h"
 #include "game/camera/camera_component.h"
+#include "game/camera/camera_fx.h"
+#include "game/camera/camera_presets.h"
 #include "game/engine/game_object.h"
 #include "game/file/pack_manager.h"
 #include "game/graphics/camera_animation.h"
@@ -91,6 +94,21 @@ void show_file(const CAnimatedCameraCtrl& c) {
     std::puts("");
 }
 
+// Which shake it, what each preset keeps, and the next random number.
+void show_shakes(const CCameraComponent& part) {
+    std::printf("shakes");
+    for (const CCameraFX* const each : part.m_shakes) std::printf(" %s", each->id.c_str());
+    std::puts("");
+    for (const CCameraFX* const each : g_camera_presets) {
+        std::printf("%s %d", each->id.c_str(), each->over());
+        say(&each->direction, 3);
+        if (const auto* const its = dynamic_cast<const CCameraFX_Shake*>(each)) say(&its->time_passed, 1);
+        if (const auto* const its = dynamic_cast<const CCameraFX_RandShake*>(each)) say(&its->drawn, 4);
+        std::puts("");
+    }
+    std::printf("random %d\n", crt::random());
+}
+
 struct Kept : file::Storage {
     std::map<std::string, std::vector<uint8_t>> files;
     file::Status read(const std::string& path, std::vector<uint8_t>* out) override {
@@ -161,6 +179,8 @@ int main() {
     const float game_time = 0;
     std::unique_ptr<EntityLists> lists;
     std::deque<CLogicCamera> cameras;
+    CEntity player;
+    bool with_shakes = false;
     CEntity* entity = nullptr;
     CCameraComponent* part = nullptr;
     for (std::string line; std::getline(std::cin, line);) {
@@ -181,7 +201,12 @@ int main() {
             entity = nullptr, part = nullptr;
             cameras.clear();
             rom.files.clear();
-            with_files = bool(words >> what);
+            what.clear();
+            words >> what;
+            with_files = what == "files", with_shakes = what == "shakes";
+            drop_camera_presets();
+            g_game->m_entities = with_shakes ? lists.get() : nullptr;
+            crt::seed_random(1);
             g_game->m_speed = 1.0f;
             continue;
         } else if (what == "make") {
@@ -249,10 +274,45 @@ int main() {
             part->stop_file();
         } else if (what == "which") {
             static_cast<CAnimatedCameraCtrl*>(part->controller(StringId("ANIMATED")))->m_which = uint32_t(flag());
+        } else if (what == "preset") {
+            words >> what;
+            CCameraFX* made = nullptr;
+            const StringId id = text();
+            if (what == "still") made = new CCameraFX;
+            const auto timed = [&](auto* one) { return one->time = number(), made = one; };
+            const auto curve = [&] { return words >> name, name == "-" ? "" : name.c_str(); };
+            if (what == "plain") timed(new CCameraFX_Shake);
+            if (what == "cross") {
+                auto* const one = new CCameraFX_CrossShake;
+                timed(one), one->distance = number(), one->iterations = std::bit_cast<int32_t>(number());
+            } else if (what == "motion") {
+                auto* const one = new CCameraFX_MotionShake;
+                timed(one), one->distance = number(), one->function = StringId(curve());
+            } else if (what == "random") {
+                auto* const one = new CCameraFX_RandShake;
+                timed(one), one->function = StringId(curve()), one->distance = number(), one->twist = number();
+            } else if (what == "turning") {
+                auto* const one = new CCameraFX_RotationShake;
+                timed(one), one->amplitude = number(), one->function = String(curve()), one->centered = flag();
+            }
+            made->id = id;
+            g_camera_presets.push_back(made);
+        } else if (what == "shake") {
+            const StringId id = text();
+            shake_camera(id, vector());
+        } else if (what == "end_shake") {
+            stop_shaking_camera(text());
+        } else if (what == "end_shakes") {
+            part->stop_shaking();
+        } else if (what == "player") {
+            player.place.put_at(vector());
+            player.mC8 = number();
+            lists->m_player = flag() ? &player : nullptr;
         } else if (what == "carrier") {
             part->m_camera->m_object.m_view->m_carrier = vector(), part->m_camera->m_object.m_view->m_carrier_angles = vector();
         }
         show(*entity, part);
+        if (with_shakes && part) show_shakes(*part);
         if (with_files && part) show_file(*static_cast<const CAnimatedCameraCtrl*>(part->controller(StringId("ANIMATED"))));
     }
 }

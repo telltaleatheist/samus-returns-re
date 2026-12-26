@@ -1,7 +1,7 @@
 // The game itself, without a window, in the first level: Samus strikes when its button is pressed, standing, running and in a jump, and not again before the original lets her. Then her gun's
 // charge, held by the button and given at once as a good blow gives it. At last she strikes at a hornoad,
 // which is only pushed; then against its jump: so late that the jump hits her in the blow, too early, and in time, which throws it back and gives her the charge that kills it. Meanwhile the
-// camera is near. With "dies" or "leaves" that is cut short, by her end or by another level.
+// camera is near, and what shakes it is looked at, at last by a hard hit. With "dies" or "leaves" that is cut short, by her end or by another level.
 // With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <algorithm>
 #include <cstdio>
@@ -14,6 +14,8 @@
 #include "app/run_game.h"
 #include "check.h"
 #include "game/camera/camera_component.h"
+#include "game/camera/camera_fx.h"
+#include "game/combat/hit.h"
 #include "game/combat/shots.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
@@ -26,6 +28,7 @@
 #include "game/graphics/flat_pass.h"
 #include "game/graphics/frame_drawing.h"
 #include "game/graphics/held_model.h"
+#include "game/math/directions.h"
 #include "game/reflection/class.h"
 #include "game/script/script_host.h"
 #include "game/tunables/balance_file.h"
@@ -113,7 +116,7 @@ void press(CEntity& samus, uint64_t key, uint32_t since, uint32_t last = 2) {
         input->m_listener.take({key, since == 0 ? InputEvent::kPressed : since == last ? InputEvent::kReleased : InputEvent::kHeld, 0.0f, 1.0f});
 }
 
-enum class Leg { kStands, kRuns, kJumps, kCharges, kHits, kKeepsOff, kTooEarly, kThrowsBack, kDone } leg = Leg::kStands;
+enum class Leg { kStands, kRuns, kJumps, kCharges, kHits, kKeepsOff, kTooEarly, kThrowsBack, kIsHurt, kDone } leg = Leg::kStands;
 uint32_t began = kPut;
 
 void next(uint32_t frame) { leg = Leg(int(leg) + 1), began = frame + 1; }
@@ -349,6 +352,52 @@ void throws_back(uint32_t frame, CEntity& samus, const CAbilityComponent& melee)
     next(frame);
 }
 
+// What shakes the picture, from its start to its end. Meanwhile the picture is seen from elsewhere than where the camera follows her, before and after from there.
+struct Shaken {
+    std::string by;
+    uint32_t steps = 0;
+    float most = 0, most_turned = 0;
+};
+std::vector<Shaken> shaken;
+bool still_is_there = true;
+void look_at_shakes(uint32_t frame) {
+    const CCameraComponent* const camera = game_camera(game_entities());
+    if (!camera || !camera->first() || !camera->m_camera) return;
+    static std::string last;
+    std::string now;
+    for (const CCameraFX* const each : camera->m_shakes) now += (now.empty() ? "" : " ") + std::string(each->id.c_str());
+    const Vector3 its = camera->position(), drawn = camera->m_camera->m_object.m_view->m_eye;
+    const Vector3 way = one_long(camera->direction()), ahead = one_long(camera->m_camera->m_object.m_view->m_ahead);
+    const auto apart = [](const Vector3& a, const Vector3& b) { return std::max({std::abs(a.x - b.x), std::abs(a.y - b.y), std::abs(a.z - b.z)}); };
+    const float off = apart(drawn, its), turned = apart(ahead, way);
+    if (now != last && !now.empty()) shaken.push_back({now}), std::printf("  %u: \"%s\" shakes the camera\n", frame, now.c_str());
+    if (now.empty() && last.empty()) still_is_there = still_is_there && off < 0.002f && turned < 0.00001f;   // roundings
+    if (!now.empty()) ++shaken.back().steps, shaken.back().most = std::max(shaken.back().most, off), shaken.back().most_turned = std::max(shaken.back().most_turned, turned);
+    if (now.empty() && !last.empty()) std::printf("  %u: still again after %u steps, %.2f off and %.4f turned at most\n", frame, shaken.back().steps, double(shaken.back().most), double(shaken.back().most_turned));
+    last = now;
+}
+
+// A hard hit out of nowhere.
+void is_hurt(uint32_t frame, CEntity& samus) {
+    const uint32_t step = frame - began;
+    if (cut != Cut::kNothing) return leg = Leg::kDone, void();
+    if (step == 30) {
+        const auto by = [](const char* name) {
+            const auto one = std::ranges::find_if(shaken, [name](const Shaken& each) { return each.by == name; });
+            return one != shaken.end() && one->steps > 5 && one->steps < 30 && one->most > 1;
+        };
+        check(by("MELEE") && by("MELEE_COUNTER"), "the blow in time shakes the picture, and so does the shot after it, each for a moment");
+        shaken.clear();
+        Hit hit;
+        hit.m_damage = 5, hit.m_whatever = hit.m_always_reacts = true, hit.m_strength = 2;
+        life_of(samus)->hit(hit);
+    }
+    if (step < 100) return;
+    check(shaken.size() == 1 && shaken[0].by == "DAMAGE_STRENGTH_HARD" && shaken[0].steps > 5 && shaken[0].steps < 60 && shaken[0].most_turned > 0.001f, "a hard hit shakes it too, by turning it");
+    check(still_is_there, "and when nothing shakes it the picture is seen from where the camera follows her");
+    leg = Leg::kDone;
+}
+
 void at_step(uint32_t frame) {
     GameObject& game = *g_game;
     if (frame == kAsk) {
@@ -360,6 +409,7 @@ void at_step(uint32_t frame) {
     CEntity* const samus = frame >= kPut ? game_entities().m_player.get() : nullptr;
     if (!samus) return;
     if (frame == kPut) g_renderer = &keeper;
+    look_at_shakes(frame);
     const auto* const melee = dynamic_cast<const CAbilityComponent*>(samus->part(StringId("ABILITY")));
     if (!melee) return check(false, "she has the part"), leg = Leg::kDone, void();
     if (leg == Leg::kStands) stands(frame, *samus, *melee);
@@ -369,6 +419,7 @@ void at_step(uint32_t frame) {
     else if (leg == Leg::kHits) hits(frame, *samus, *melee);
     else if (leg == Leg::kKeepsOff || leg == Leg::kTooEarly) meets_jump(frame, *samus, *melee, leg == Leg::kKeepsOff);
     else if (leg == Leg::kThrowsBack) throws_back(frame, *samus, *melee);
+    else if (leg == Leg::kIsHurt) is_hurt(frame, *samus);
     keeper.told.clear();
 }
 
@@ -382,7 +433,7 @@ int main(int argc, char** argv) {
     const std::string how = argc > 1 ? argv[1] : "";
     if (how == "dies") cut = Cut::kDies;
     if (how == "leaves") cut = Cut::kLeaves;
-    const int all = cut == Cut::kNothing ? 25 : cut == Cut::kDies ? 22 : 21;
+    const int all = cut == Cut::kNothing ? 28 : cut == Cut::kDies ? 22 : 21;
     if (pictures && !start_unseen()) return 1;
     const char* const dump = std::getenv("MSR_DUMP");
     std::string why;

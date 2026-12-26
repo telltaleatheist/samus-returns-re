@@ -57,6 +57,7 @@ CAMERA_FILES = dict(target="camera_probe", script="tests/world/camera_files.py")
 CAMERA_PARTS = [*ENTITY_FILES, "tests/world/entities.py", "tests/world/entity_lists.py", "tests/world/camera.py"]
 program("camera_files", **CAMERA_FILES, needs=["MSR_CODE_BIN"], files=CAMERA_PARTS)
 program("camera_files_real", **CAMERA_FILES, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=CAMERA_PARTS)
+program("camera_shakes", target="camera_probe", script="tests/world/camera_shakes.py", needs=["MSR_CODE_BIN"], files=CAMERA_PARTS)
 BOUNDARY = dict(target="boundary_camera_probe", script="tests/world/boundary_camera.py")
 BOUNDARY_FILES = ["tests/harness/original.py", "tests/world/sub_areas.py", "tests/collision/colliders.py", "tests/collision/space.py"]
 program("boundary_camera", **BOUNDARY, arguments=["drawn"], needs=["MSR_CODE_BIN"], files=BOUNDARY_FILES)

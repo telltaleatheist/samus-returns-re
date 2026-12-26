@@ -349,15 +349,36 @@ finds the later one first.
 A field is set only by a value of its own type. `m_fIterations` is an integer, and a number whose name starts with an f
 always arrives as a float (0x1FFAC8), so it stays 0.
 
-**Not ported: what plays a preset,** 3.0 KB. It has no caller among the ported functions.
+**How a preset is played.** 0x26EFC0 finds it by its name, gives it a direction and hands it to the camera's part (0x2EB2E4), which keeps
+those at play in a list (+0x80), in the order in which they came. Each then starts from its beginning. A preset that is at play already isn't added
+again, and it forgets its direction, the new one too. 0x26F3C8 stops one by its name, 0x1C6B10 all.
 
-- 0x26EFC0 (180 bytes) finds a preset by its name, gives it a direction and hands it to the camera (0x2EB2E4). Its callers:
-  the script functions 0x2340B8 (`PlayCameraFXPreset`), 0x243D84 (`PlayDirectionalCameraFXPreset`) and 0x22DB04, and
-  0x257D00, 0x278BB0, 0x2A1858, 0x2BFEBC, 0x2C3E14, 0x2CEEA0, 0x2D3884, 0x33F458, 0x347718, 0x357854, 0x36AD98, 0x383648,
-  0x41BA70 and 0x43498C.
-- The classes' own functions, reached through their vtables and from one another:
+In each step of the camera (0x2EB3B0), once the controller at play has moved, each preset in turn moves a copy of the place, the direction, the field
+and the roll, and only the picture gets the copy. So when a shake ends the camera is where it would have been without it. A preset that is over is taken out.
 
-| vtable | what, read only as far as this | `CCameraFX` | `_Shake` | `_CrossShake` | `_MotionShake` | `_RandShake` | `_RotationShake` |
+| kind | what it does with the picture |
+|---|---|
+| `_Shake` | nothing; it counts the time, at most a 30th of a second in a step |
+| `_CrossShake` | along a bow, two straight lines and two slants (0x37F510), as far as `fDistance` across and up |
+| `_MotionShake` | to its direction, `fDistance` far, by the curve |
+| `_RandShake` | at random, up to `fDistance` along x, y and z, and turned about the line of sight by up to `fTwist` |
+| `_RotationShake` | turned about its direction by `fAmplitude` degrees times the curve; with `bCentered` about Samus, as far from her as before |
+
+**Its random numbers** come from the one sequence that the whole program shares (0x103580), so a shake changes what is drawn after it. A `_RandShake`
+draws four as it starts, whose result is never used, and four in each step but those after its end: x, y, z, the twist. A curve with an `r`
+draws one of its own first, in every kind that has a curve. They are drawn when the camera's part steps, and those of the start at the moment of the counter, the shot, the hit or the bomb.
+
+**Who plays one, in ours:** a blow that strikes back ("MELEE", 0x41BA70, which its end stops, 0x41BB54) and the shot after it ("MELEE_COUNTER", 0x2A1858);
+a hit of strength 2 or 3 on Samus ("DAMAGE_STRENGTH_HARD", 0x383648); the power bomb ("POWER_BOMB", 0x347718); a projectile that hits, by the name in its
+actor file (0x36AD98); and the scripts' `PlayCameraFXPreset` (0x2340B8) and `PlayDirectionalCameraFXPreset` (0x243D84). The camera of Samus's death stops all.
+**Not ported,** as the code around them isn't: 0x22DB04 (`OnMeleeTutorial`), 0x257D00, 0x278BB0, 0x2BFEBC, 0x2C3E14, 0x2CEEA0, 0x2D3884, 0x33F458,
+0x357854 and 0x43498C; 0x2D2ED4 and 0x434840, which stop one; and 0x1BA3F4, which stops all as a cutscene starts.
+
+Checked by `camera_shakes` against the original, all kinds with drawn settings and several at once, and in the first level by `melee_in_play`.
+
+The classes' own functions, reached through their vtables and from one another:
+
+| vtable | what | `CCameraFX` | `_Shake` | `_CrossShake` | `_MotionShake` | `_RandShake` | `_RotationShake` |
 |---|---|---|---|---|---|---|---|
 | +0x14 | one step of the shake | 0x59C348 | 0x2D4968 | 0x37F5D8, with 0x37F510 | 0x392030 | 0x35D96C | 0x3B3704 |
 | +0x18 | is it over? | 0x59C27C (yes) | 0x2D48A0 | 0x37F420 | 0x391F2C | 0x35D6D8 | 0x3B35AC |

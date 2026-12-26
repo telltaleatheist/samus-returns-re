@@ -149,7 +149,7 @@ In play METROID has the camera (`metroid_camera.cpp`, class 0x7912B4). The game'
 **How far up or down she aims** is asked of her upper half's node, whose choice of an animation says it ([movement.md](movement.md), "Where she aims").
 
 **Not ported:** what the other controllers do of their own, so all but METROID, ANIMATED, SYNCRONIZEDBLOCK, MELEE and death move as the class they share does (0x6CBC30), and the log says so when one is
-played; the presets that shake it; the calls by name (0x2EB9D8: `Init`, `ChangeCameraMode`, `StopCameraAnimation` and others);
+played; the calls by name (0x2EB9D8: `Init`, `ChangeCameraMode`, `StopCameraAnimation` and others);
 "CompositeLights", which FREECAMERA sets in the renderer.
 
 ### When a blow strikes back
@@ -168,7 +168,8 @@ A blow in time ([melee.md](melee.md)) gives the camera to MELEE (`melee_camera.c
   - she is locked on the creature, and the charge that the blow gave her is gone without a shot. After a shot (0x2F3FEC) it stays as long as the lock.
 - **At its end** time goes at its own speed at once, and all creatures act again (0x41BB54, 0x26CDA8). It ends that way too when she dies, as "death" ranks higher, and when another level comes. Then METROID has the camera again and eases back.
 
-Left out: what shakes the camera meanwhile, the presets "MELEE" and, for the shot, "MELEE_COUNTER" (0x26EFC0, 0x26F3C8); a switch of the gun that nothing turns on (its +0xD8); and the bosses' counters, which ask for the camera themselves (0x307B88).
+Meanwhile the preset "MELEE" shakes the camera, and "MELEE_COUNTER" at the shot ([game-object.md](game-object.md), "The camera's presets").
+Left out: that the Grapple Beam doesn't shake it so (in 0x2A1858); a switch of the gun that nothing turns on (its +0xD8); and the bosses' counters, which ask for the camera themselves (0x307B88).
 
 Checked by `melee_camera` against the original, and in the first level by `melee_in_play`, `melee_camera_cut_by_death` and `melee_camera_cut_by_level`.
 

@@ -87,6 +87,7 @@ EntityLists& game_entities() { return *lists.get(); }
 CLifeComponent* life_of(const CEntity& of) { return static_cast<CLifeComponent*>(of.way(Way::kLife)); }
 Vector3 SceneCamera::place() { return stands; }
 CCameraCtrl* CCameraComponent::next() const { return behind; }
+void CCameraComponent::stop_shaking() { said("shakes end"); }
 CClass CCameraBoundaryCtrl::s_class, CLogicCamera::s_class;
 bool ObjectPlace::move_to(const Vector3&) { return false; }
 void ObjectPlace::put_at(const Vector3& to) { m_matrix.rows[0][3] = to.x, m_matrix.rows[1][3] = to.y, m_matrix.rows[2][3] = to.z; }

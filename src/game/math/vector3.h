@@ -21,4 +21,7 @@ inline Vector3 along(const Vector3& a, const Vector3& b, float share) {
     return {a.x * rest + b.x * share, a.y * rest + b.y * share, a.z * rest + b.z * share};
 }
 
+// Of a line through both, however far it goes on, the place that is nearest. @ 0x00522A50, 0x0053B5E0
+Vector3 nearest_on_line(const Vector3& from, const Vector3& to, const Vector3& place);
+
 }  // namespace msr

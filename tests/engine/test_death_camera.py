@@ -1,5 +1,5 @@
 """Where the camera of the player's end wants to be when it gets the camera (0x002EEA40), and when it is over (0x002EE9B8), against the original's. What any controller does as it begins
-(0x0024CF88), the one behind it (0x002E9F68) and where the camera is (0x001ED108) are given, and the presets that shake the camera (0x001C6B10) are left out."""
+(0x0024CF88), the one behind it (0x002E9F68) and where the camera is (0x001ED108) are given; that no preset shakes the camera any more (0x001C6B10) is only noted."""
 import itertools
 import struct
 
@@ -46,7 +46,7 @@ def stands(calls):
         calls.set(register, calls.now[9 + i])
 
 
-CALLS = {0x1A5654: lambda calls: PLAYER if calls.now[HAS_PLAYER] else 0, 0x1ED108: stands, 0x2E9F68: lambda calls: BEFORE if calls.now[NEXT] else 0, 0x1802CC: lambda calls: PART, 0x1C6B10: (None, ""),
+CALLS = {0x1A5654: lambda calls: PLAYER if calls.now[HAS_PLAYER] else 0, 0x1ED108: stands, 0x2E9F68: lambda calls: BEFORE if calls.now[NEXT] else 0, 0x1802CC: lambda calls: PART, 0x1C6B10: lambda calls: calls.note("shakes end"),
          0x24CF88: lambda calls: calls.note("begins " + " ".join(f"{calls.word(CONTROLLER + 0x58 + 4 * i):08X}" for i in range(6)))}
 GLUE = """
 #include <string>

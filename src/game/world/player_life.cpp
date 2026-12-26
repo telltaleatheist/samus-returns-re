@@ -6,6 +6,7 @@
 #include "crt/arm_float.h"
 #include "crt/random.h"
 #include "game/base/memory_stream.h"
+#include "game/camera/camera_presets.h"
 #include "game/combat/damage_source.h"
 #include "game/collision/collider.h"
 #include "game/engine/game_modes.h"
@@ -14,6 +15,7 @@
 #include "game/graphics/animation_tree.h"
 #include "game/graphics/model_in_pass.h"
 #include "game/graphics/shared_effects.h"
+#include "game/math/directions.h"
 #include "game/reflection/declare.h"
 #include "game/script/script_host.h"
 #include "game/tunables/samus_tunables.h"
@@ -206,12 +208,13 @@ HitResult CPlayerLifeComponent::hit(Hit& hit) {
     return result;
 }
 
-// Left out: the camera's shaking by a hard hit (0x0026EFC0).
 void CPlayerLifeComponent::throw_back(const Hit& hit) {
     auto* const moves = static_cast<CPlayerMovement*>(entity->way(Way::kPlayerMovement));
     if (!moves) return;
     const bool climbs = entity->way(Way::kSamusMovement) && action_has(*entity, "Climbing");
-    moves->thrown(moves->impact(climbs ? entity->place.angles() : away_angles(hit), hit));
+    const Vector3 way = moves->impact(climbs ? entity->place.angles() : away_angles(hit), hit);
+    moves->thrown(way);
+    if (hit.m_strength == 2 || hit.m_strength == 3) shake_camera(StringId("DAMAGE_STRENGTH_HARD"), one_long(way));
 }
 
 // Left out: the script's "OnBeforeDamage" (0x0020F0F0), who holds her (0x002C02BC), that she becomes the ball in "crouch2mb" and by a tag (0x001F2074), sounds,

@@ -24,6 +24,19 @@ int add_camera_fx_preset(lua_State* L) {
     return 0;
 }
 
+int play_camera_fx_preset(lua_State* L) {
+    const char* name = nullptr;
+    if (read_arguments(L, "s", &name)) game::shake_camera(StringId(name), {0, 0, 0});
+    return 0;
+}
+
+int play_directional_camera_fx_preset(lua_State* L) {
+    const char* name = nullptr;
+    Vector3 direction{0, 0, 0};
+    if (read_arguments(L, "sv", &name, &direction)) game::shake_camera(StringId(name), direction);
+    return 0;
+}
+
 int play_camera_animation(lua_State* L) {
     static const StringId kFile("AnimationPath");
     game::CCameraComponent* const camera = game::game_camera(game::game_entities());

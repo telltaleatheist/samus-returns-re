@@ -6,6 +6,7 @@
 
 #include "crt/arm_float.h"
 #include "game/camera/animated_camera.h"
+#include "game/camera/camera_fx.h"
 #include "game/camera/death_camera.h"
 #include "game/camera/melee_camera.h"
 #include "game/camera/metroid_camera.h"
@@ -189,8 +190,23 @@ void CCameraComponent::show(CLogicCamera& camera, bool at_once, bool takes_inter
     if (plays && (!playing || playing->m_name != camera.controller || playing->m_name == kAnimated || !playing->m_enabled)) play(camera.controller, at_once);
 }
 
-// Left out: what shakes it, "MELEE" (0x0026EFC0).
-void CCameraComponent::play_melee(CEntity& who, float seconds, float least_distance) {
+void CCameraComponent::shake(CCameraFX& preset) {
+    if (std::ranges::find(m_shakes, &preset) == m_shakes.end()) m_shakes.append(&preset);
+    else preset.forget_direction();
+    preset.start();
+}
+
+void CCameraComponent::stop_shake(CCameraFX& preset) {
+    m_shakes.remove(&preset);
+    preset.forget_direction();
+}
+
+void CCameraComponent::stop_shaking() {
+    for (CCameraFX* const each : m_shakes) each->forget_direction();
+    m_shakes.clear();
+}
+
+void CCameraComponent::play_melee(CEntity& who, const Vector3& way, float seconds, float least_distance) {
     static const StringId kMelee("MELEE"), kCurve("diss");
     if (dynamic_cast<CMeleeCameraCtrl*>(first())) {
         first()->end();
@@ -203,6 +219,7 @@ void CCameraComponent::play_melee(CEntity& who, float seconds, float least_dista
     melee->m_time_left = seconds;
     melee->m_ahead = melee->m_behind = {100.0f, 50.0f};
     melee->m_least_distance = least_distance;
+    melee->m_shake = kMelee, melee->m_shakes_along = way;
     melee->m_slow_for = 0x1.51eb86p-2f;      // 0.33
     melee->m_slow_speed = 0x1.47ae14p-7f;    // 0.01
     melee->m_slow_curve = kCurve;
@@ -318,8 +335,13 @@ void CCameraComponent::step(float delta) {
         m_current_interp = canonical(m_current_interp + canonical(wanted - m_current_interp) * share);
     }
     playing->step(delta);
-    const CameraStand stand = playing->m_now;
-    // Left out: the presets that shake it, which come in between here.
+    CameraStand stand = playing->m_now;
+    for (uint32_t i = 0; i < m_shakes.size();) {
+        CCameraFX* const each = m_shakes[i];
+        each->step(delta, stand);
+        if (each->over()) m_shakes.remove_at(i), each->forget_direction();
+        else ++i;
+    }
     CameraView& view = *m_camera->m_object.m_view;
     if (view.m_is_carried) return;
     m_camera->m_object.look_back(stand.position, stand.field, m_farthest);

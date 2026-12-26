@@ -18,7 +18,6 @@ using crt::canonical;
 
 constinit CClass CDeathCameraCtrl::s_class = a_class<CDeathCameraCtrl, CCameraCtrl>("CDeathCameraCtrl");
 
-// Left out: the presets that shake the camera end (0x001C6B10).
 void CDeathCameraCtrl::begin(CameraObject& camera) {
     const CEntity* const player = game_entities().m_player.get();
     const Vector3 stands = camera.m_object.place();
@@ -43,6 +42,7 @@ void CDeathCameraCtrl::begin(CameraObject& camera) {
         m_wanted.position = stands;
     }
     CCameraCtrl::begin(camera);
+    if (m_part) m_part->stop_shaking();              // FIX (A): the original asks without one too
 }
 
 bool CDeathCameraCtrl::is_over() const {

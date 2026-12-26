@@ -191,7 +191,7 @@ It is a bomb of its own class (`CPowerBombMovement`, `src/game/world/bomb_moveme
 - **Creatures and things** are hit as by a bomb. Most lose all their life ([life.md](life.md)). Whom it hurt it doesn't hurt again.
 - **Whoever plays** isn't hurt. As it goes off, and only then, it asks for the player where it lies (0x347DA0). A ball that rolls is left alone; one that clings by the Spider Ball is flung off what it clings to (0x33FFEC), which isn't ported, as the Spider Ball isn't.
 
-**Left out:** the effect that it carries (0x26A488), the camera's shaking (0x26EFC0), what the scripts hear, which makes the sounds ("OnPowerBombFire", "OnExplosion"), what the boss of the place does (0x3DA914), that the game remembers the last one (0x26D0CC), and the queen's (`CPowerBombQueenMovement`).
+**Left out:** the effect that it carries (0x26A488), what the scripts hear, which makes the sounds ("OnPowerBombFire", "OnExplosion"), what the boss of the place does (0x3DA914), that the game remembers the last one (0x26D0CC), and the queen's (`CPowerBombQueenMovement`).
 
 ## How it is checked
 

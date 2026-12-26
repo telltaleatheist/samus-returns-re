@@ -6,6 +6,7 @@
 #include "crt/arm_float.h"
 #include "crt/float_math.h"
 #include "game/camera/camera_component.h"
+#include "game/camera/camera_presets.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/scene_layers.h"
@@ -59,10 +60,10 @@ float nearer(float from, float to, float by) {
 constinit CClass CSynchronizedBlockCameraCtrl::s_class = a_class<CSynchronizedBlockCameraCtrl, CCameraBoundaryCtrl>("CSynchronizedBlockCameraCtrl");
 constinit CClass CMeleeCameraCtrl::s_class = a_class<CMeleeCameraCtrl, CSynchronizedBlockCameraCtrl>("CMeleeCameraCtrl");
 
-// Left out: what shakes the camera (0x0026EFC0).
 void CSynchronizedBlockCameraCtrl::begin(CameraObject& camera) {
     m_time_is_up = false;
     m_looks_along = camera.m_object.m_view->m_ahead;
+    if (!m_shake.empty()) shake_camera(m_shake, m_shakes_along);
     if (m_slow_for > 0) {
         g_game->ease_speed(1.0f, 0);
         g_game->ease_speed_for(m_slow_speed, m_slow_for, m_slow_curve);
@@ -74,9 +75,9 @@ void CSynchronizedBlockCameraCtrl::begin(CameraObject& camera) {
     CCameraCtrl::begin(camera);
 }
 
-// Left out: that nothing shakes the camera any more (0x0026F3C8).
 void CSynchronizedBlockCameraCtrl::end() {
     CCameraCtrl::end();
+    if (!m_shake.empty()) stop_shaking_camera(m_shake), m_shake = StringId();
     if (m_slow_for > 0) {
         g_game->ease_speed(1.0f, 0);
         m_slow_for = m_slow_speed = 0;

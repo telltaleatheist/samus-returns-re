@@ -9,6 +9,7 @@
 #include "crt/arm_float.h"
 #include "crt/float_math.h"
 #include "game/base/memory_stream.h"
+#include "game/camera/camera_presets.h"
 #include "game/collision/collider.h"
 #include "game/collision/find_contact.h"
 #include "game/collision/space.h"
@@ -342,16 +343,18 @@ HitResult CProjectileMovement::strike(CEntity& whom) {
 }
 
 void CProjectileMovement::show_hit(const Vector3& at, const Vector3& angles, const Vector3& scale, const StringId& name) {
-    if (m_hit_effect.empty()) return;
     const Vector3 place = in_front(at);
-    HeldEffect* const effect =
+    HeldEffect* const effect = m_hit_effect.empty() ? nullptr :
         shared_effects().fire(name.empty() ? m_hit_effect : name, place, {angles.x, angles.y, canonical(angles.z + m_effect_turn)}, entity->drift_factor, {1, 1, 1});
-    if (!effect) return;
-    effect->m_object.set_scale({canonical(scale.x * m_effect_scale), canonical(scale.y * m_effect_scale), canonical(scale.z * m_effect_scale)});
-    Bounds around;                                   // 0x00591910
-    around.set_center(place);
-    around.set_radius(200.0f);
-    effect->m_object.set_sphere(around);
+    if (effect) {
+        effect->m_object.set_scale({canonical(scale.x * m_effect_scale), canonical(scale.y * m_effect_scale), canonical(scale.z * m_effect_scale)});
+        Bounds around;                               // 0x00591910
+        around.set_center(place);
+        around.set_radius(200.0f);
+        effect->m_object.set_sphere(around);
+    }
+    const auto* const how = settings && is_a(*settings, &CCharClassProjectileMovement::s_class) ? static_cast<const CCharClassProjectileMovement*>(settings) : nullptr;
+    if (how && !how->m_camera_effect.empty()) shake_camera(how->m_camera_effect, way);
 }
 
 void CProjectileMovement::did_no_harm(const Vector3& at, const Vector3& angles) {

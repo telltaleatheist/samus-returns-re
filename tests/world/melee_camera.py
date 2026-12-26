@@ -126,7 +126,7 @@ class Original(metroid.Original):
         over = guest.uc.reg_read(guest.R[0]) & 0xFF
         region, whom = word(p + 0xC80), word(c + 0x154)
         numbers = (*words(c + 0x28, 2), *words(c + 0x34, 18), *words(c + 0xFC, 9), *words(c + 0x12C, 7), *words(c + 0x158, 3), *words(c + 0x180, 2), *words(c + 0x190, 2), *words(c + 0x19C, 2),
-                   *words(c + 0x1A8, 9), *words(p + 0xE8, 1), *words(p + 0xC84, 1))
+                   *words(c + 0x1A8, 9), *words(p + 0xE8, 1), *words(p + 0xC84, 1), *words(c + 0x174, 3))
         flags = [*uc.mem_read(c + 0x148, 5), over, uc.mem_read(c + 0x1CC, 1)[0], int(whom != 0 and word(whom + 8) != 0), at["regions"].index(word(region + 8)) if region else -1]
         speeds = [line.split() for line in said if line.startswith(("speed", "slows"))]
         flags += ["acts" in said, said.count("next begins"), any(line[0] == "speed" for line in speeds)]
@@ -135,7 +135,7 @@ class Original(metroid.Original):
 
 NAMES = [*"time field".split(), *(f"{a}.{b}" for a in ("now", "wanted") for b in "px py pz dx dy dz field roll depth".split()), *(f"{a}.{b}" for a in ("followed", "to follow") for b in "xyz"),
          "distance before", "distance", "wants distance", *"last.x last.y last.z push.x push.y pushes.x pushes.y".split(), *"along.x along.y along.z".split(), "slow for", "slow speed",
-         *"ahead.x ahead.y behind.x behind.y".split(), "time left", "least", "began at", *"faced.x faced.y faced.z offset.x offset.y offset.z".split(), "interp", "wait",
+         *"ahead.x ahead.y behind.x behind.y".split(), "time left", "least", "began at", *"faced.x faced.y faced.z offset.x offset.y offset.z".split(), "interp", "wait", *"shakes.x shakes.y shakes.z".split(),
          "held", "region changed", "change waits", "holds x", "holds y", "over", "no shot", "other", "region", "acts", "next begins", "speed", "to", "for", "curve"]
 
 

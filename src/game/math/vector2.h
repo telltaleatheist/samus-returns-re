@@ -20,4 +20,7 @@ Vector2 turned(const Vector2& v, float angle);
 Vector3 ahead(const Vector3& angles);
 inline float looks_to_x(const Vector3& angles) { return ahead(angles).x; }
 
+// Turned by such angles: about z, then x, then y. @ 0x00247FC8
+Vector3 turned(const Vector3& v, const Vector3& angles);
+
 }  // namespace msr

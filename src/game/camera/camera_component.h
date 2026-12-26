@@ -12,6 +12,7 @@ namespace msr::script { struct Properties; }
 
 namespace msr::game {
 
+class CCameraFX;
 class CEntity;
 class Collider;
 class EntityLists;
@@ -41,10 +42,13 @@ class CCameraComponent : public CComponent {
     void play(CCameraCtrl& controller, bool at_once);                // @ 0x001C6C0C
     // The level's camera: its controller is told where to be, and played if it is wanted and isn't already the first. @ 0x00162564
     void show(CLogicCamera& camera, bool at_once, bool takes_interp, bool plays);
-    // MELEE anew, though it has the camera, as Samus struck `who` back. @ 0x002A1370, a part
-    void play_melee(CEntity& who, float seconds, float least_distance);
+    // MELEE anew, though it has the camera, as Samus struck `who` back, who is that way from her. @ 0x002A1370, a part
+    void play_melee(CEntity& who, const Vector3& way, float seconds, float least_distance);
     // ANIMATED gets that file, with what a script says of it, and is played. Nothing when it has the camera and may not be interrupted.
     void play_file(const script::Properties& options, const StringId& file);   // @ 0x002EA308, without somebody it is played around
+    void shake(CCameraFX& preset);                                   // @ 0x002EB2E4
+    void stop_shake(CCameraFX& preset);                              // @ 0x002EB8B0
+    void stop_shaking();                                             // @ 0x001C6B10
     void stop_file() const;                                          // @ 0x001344BC
     void look_as_at_first() const;                                   // back along z, with the field it was made with. @ 0x0013455C
     // The first at play is there from now on, and wants to be. Nothing without one.
@@ -77,7 +81,8 @@ class CCameraComponent : public CComponent {
     List<CCameraCtrl*> m_at_play;                    // +0x3C, a chain in the original
     List<CCameraCtrl*> m_controllers;                // +0x54, its own; a table by name in the original
     // +0x6C not kept, 20 bytes: the rest of that table
-    // +0x80 not kept, 64 bytes: the presets that shake it now (game/camera/camera_fx.h), not ported; a name
+    List<CCameraFX*> m_shakes;                       // +0x80, the presets that shake it now; a chain in the original
+    // +0x98 not kept, 40 bytes: a name
     float m_first_field = 45.0f;                     // +0xC0
     float m_first_nearest = 100.0f;                  // +0xC4
     float m_first_farthest = 60000.0f;               // +0xC8
