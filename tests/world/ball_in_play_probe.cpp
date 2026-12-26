@@ -409,6 +409,7 @@ const Part kParts[] = {
     {"a creature", 160, [](uint32_t since) {
         static CEntity* whom = nullptr;
         static float had = 0;
+        static Vector3 stays{0, 0, 0};           // it would walk on, or jump, before the bomb goes off
         if (!since) {
             const Vector3 there = game_entities().m_scenario->find(StringId("Hornoad_003"))->place.place();
             who().put_at({there.x, there.y + 100, at().z});
@@ -419,9 +420,10 @@ const Part kParts[] = {
                 if (life_of(*each) && !life_of(*each)->is_dead() && (!whom || std::hypot(its.x - at().x, its.y - at().y) < std::hypot(whom->place.place().x - at().x, whom->place.place().y - at().y))) whom = each;
             }
             if (!whom) return check(false, "a creature is there"), true;
-            had = life_of(*whom)->m_life;
+            had = life_of(*whom)->m_life, stays = whom->place.place();
         }
         if (since < 60) return false;
+        whom->put_at(stays);
         if (since < 90) who().put_at({whom->place.place().x, whom->place.place().y + 60, at().z}), moves().set_speed({0, 0, 0});
         fire(since - 60);
         if (since < 110) return false;
