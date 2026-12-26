@@ -30,7 +30,9 @@
 #include "game/world/actor_class_parts.h"
 #include "game/world/ai_component.h"
 #include "game/world/ball_movement.h"
+#include "game/world/finish_in_limits_attack.h"
 #include "game/world/gullugg_ai.h"
+#include "game/world/hornoad_ai.h"
 #include "game/world/ai_navigation.h"
 #include "game/world/ai_states.h"
 #include "game/world/aim_component.h"
@@ -99,6 +101,8 @@ std::span<CClass* const> all_classes() {
         &game::CCharClassAimComponent::s_class,
         &game::CAttack::s_class,
         &game::CCharClassAttack::s_class,
+        &game::CCharClassFinishInLimitsAttack::s_class,
+        &game::CFinishInLimitsAttack::s_class,
         &game::CAttackPreset::s_class,
         &game::CAttackPreset_Default::s_class,
         &game::CBehaviorTreeAIComponent::s_class,
@@ -146,6 +150,10 @@ std::span<CClass* const> all_classes() {
         &game::CCharClassGulluggAIComponent::s_class,
         &game::CGulluggAIComponent::s_class,
         &game::CGulluggMovement::s_class,
+        &game::CCharClassHornoadRabidJumpAttack::s_class,
+        &game::CHornoadRabidJumpAttack::s_class,
+        &game::CCharClassHornoadAIComponent::s_class,
+        &game::CHornoadAIComponent::s_class,
         &game::CTunableManicMinerBotHiddenMovement::s_class,
         &game::CTunableCharClassManicMinerBotAIComponent::s_class,
         &game::CTunableCharClassMetroidAIComponent::s_class,

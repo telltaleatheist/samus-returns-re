@@ -130,6 +130,21 @@ More must hold (0x5B0408): it goes to a place of its path just then (its AI's +0
 It hurts by its touch, as at any other time, but more: the action of the dive names another number for it (`fDamageGulluggDive`). None of the checks that are left out below counts for it: its settings and its preset ask for none of them, and its AI's
 +0xD9 is 0, so it takes no turns with others.
 
+## The hornoad's jump (0x786D20)
+
+A hornoad has one attack, `RABIDJUMP`, with one preset (0x41270C), and its AI chooses it ahead ("Taking turns"). It may jump while it stands on its path, when it has been on the screen for half a second, can reach Samus, looks to her, and she is no
+more than 509 units away and half of her own size. Between two jumps it waits for 0.2 to 0.3 seconds. More must hold:
+
+- **It looks straight to the left or the right** (0x5BCED8), to within 0.001 of that angle: not while it turns.
+- **The jump ends on its path** (0x5BADA0), or no more than 100 units past the end.
+
+**How far it jumps** is chosen as it begins (0x5C8D7C). There are three actions: `attackchargesmall` carries it 255 units, `attackchargemedium` 356, and `attackcharge` 509 (settings of its AI). For the Morph Ball it takes the shortest that reaches past
+the ball. While Samus isn't a ball it doesn't matter how near she is: it takes the longest for which its path has room. So it jumps over or past her when she is near.
+
+While it jumps its navigation is told in each step to go on to where it looks (0x396CD4), and the action itself moves it. It hurts more than its touch does at other times: 20 against 10 in the first level.
+
+The class between, `CFinishInLimitsAttack` (0x77C158), is that of all attacks that must end on the path; other creatures have such too.
+
 ## Not ported yet
 
 - In the dive: that one that is frozen stops at once (0x33079C with the entity's +0x1B4).
@@ -148,4 +163,6 @@ It hurts by its touch, as at any other time, but more: the action of the dive na
 - In 0x5B9784: whether the creature looks away from its target (`m_bCheckNotViewDirection`), which way one looks that goes along walls (0x5A8FDC), or whose movement is a `CSideEnemyMovement` or a kind of it (0x5B30E8: by the step of its path, turned
   round by bits of its animation part's +0x128, or by its angles). Ours takes the movement's +0x48 for all. That is right for a `CEnemyMovement`, as the hornoad's; the gullugg's is a side one, but its preset has `m_bCheckViewDirection` off. And places that the target must be past (+0x5C, +0x74, +0x8C, 0x5A0384), room behind (+0x48, 0x5DE3A4) and a
   boss's phase (+0x50, +0x54).
+- Of the hornoad: that the stronger hornoads spit, and in which order they take their two attacks (0x3686D8, 0x5A1DA8); what its AI's settings say of a frozen one (0x5C4EB0). Of `CFinishInLimitsAttack`: how far an action carries whose length isn't in
+  the settings (0x5BAF10).
 - Every other creature's own attacks: its list is empty, and no attack begins.

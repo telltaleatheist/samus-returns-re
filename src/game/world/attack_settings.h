@@ -71,7 +71,7 @@ class CCharClassAttack : public CTypedObject {
     static void declare(Declare<CCharClassAttack>&) {}               // @ 0x002EC3F8
     const CClass* get_class() const override { return &s_class; }
 
-    virtual StringId action() const { return m_action; }             // vtable +0x14. @ 0x005AC02C
+    virtual StringId action(const CEntity& /*own*/) const { return m_action; }   // vtable +0x14. @ 0x005AC02C
     // How near and how far off the target may be, from the outside of it; below 0 for any. vtable +0x18, +0x1C. @ 0x005AC044, 0x005AC03C
     virtual float least_distance(const CEntity&) const { return m_least_distance; }
     virtual float most_distance(const CEntity&) const { return m_most_distance; }

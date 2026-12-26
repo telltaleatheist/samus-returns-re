@@ -16,7 +16,8 @@ void table_sin_cos(float steps, float& sine, float& cosine);
 // Turned by an angle in radians, from the first axis to the second. @ 0x0020153C
 Vector2 turned(const Vector2& v, float angle);
 
-// 0, 0, 1 turned by such angles: its x. Of 0x00247FC8
-float looks_to_x(const Vector3& angles);
+// Where a thing with such angles looks: 0, 0, 1 turned by them. Of 0x00247FC8
+Vector3 ahead(const Vector3& angles);
+inline float looks_to_x(const Vector3& angles) { return ahead(angles).x; }
 
 }  // namespace msr

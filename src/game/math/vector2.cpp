@@ -67,12 +67,13 @@ Vector2 turned(const Vector2& v, float angle) {
     return {canonical(v.x * cosine - sine * v.y), canonical(v.x * sine + cosine * v.y)};
 }
 
-float looks_to_x(const Vector3& angles) {
+Vector3 ahead(const Vector3& angles) {
     constexpr float kTurns = 40.743664f;   // 256 / (2 pi)
+    if (std::isnan(angles.z)) return {canonical(angles.z), canonical(angles.z), canonical(angles.z)};   // the turn about z does nothing else to it
     float sine_y, cosine_y, sine_x, cosine_x;
     table_sin_cos(angles.y * kTurns, sine_y, cosine_y);
     table_sin_cos(angles.x * kTurns, sine_x, cosine_x);
-    return sine_y * cosine_x;
+    return {canonical(sine_y * cosine_x), canonical(0.0f - sine_x), canonical(cosine_y * cosine_x)};
 }
 
 }  // namespace msr

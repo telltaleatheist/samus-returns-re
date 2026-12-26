@@ -24,6 +24,7 @@ program("title_in_play", **IN_PLAY)
 program("level_in_play", **IN_PLAY, arguments=["c10_samus", "s000_surface", "0"])
 program("player_in_play", **IN_PLAY, arguments=["c10_samus", "s000_surface", "player"])
 program("spawns_in_play", target="spawns_in_play_probe", needs=["MSR_DUMP"])
+program("hornoad_in_play", target="hornoad_in_play_probe", needs=["MSR_DUMP"])
 program("ai", target="ai_probe", script="tests/world/ai.py", needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/nav_ways.py"])
 program("patrol", target="ai_probe", script="tests/world/patrol.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/nav_ways.py", "tests/world/ai.py"])
@@ -144,6 +145,8 @@ program("attack_turns", target="attack_turns_probe", script="tests/world/attack_
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py"])
 program("gullugg_dive", target="gullugg_dive_probe", script="tests/world/gullugg_dive.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py"])
+program("hornoad_jump", target="hornoad_jump_probe", script="tests/world/hornoad_jump.py", needs=["MSR_CODE_BIN"],
+        files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py", "tests/world/gullugg_dive.py"])
 WAYS = dict(target="ways_probe", script="tests/world/nav_ways.py")
 program("ways", **WAYS, needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
 program("ways_real", **WAYS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tools/packs.py"])

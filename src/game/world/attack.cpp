@@ -42,7 +42,7 @@ float CAttack::pause_after(CEntity&, int32_t number) const {
     return its ? its->pause() : 0.0f;
 }
 
-StringId CAttack::action(CEntity&) const { return m_its ? m_its->action() : StringId(""); }
+StringId CAttack::action(CEntity& own) const { return m_its ? m_its->action(own) : StringId(""); }
 
 bool CAttack::ai_lets(const AttackAsked& asked) const {
     const CAIComponent& ai = *ai_of(*asked.m_own);

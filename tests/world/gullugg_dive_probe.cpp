@@ -109,7 +109,7 @@ int main() {
             now->ai.take_settings(&now->settings, false);
             now->ai.entity = &entity;
             const CCharClassAttack& its = now->settings.m_dive;
-            std::printf("'%s' '%s' %d %d %d %d %d\n", its.m_name.c_str(), its.action().c_str(), int(its.m_flying), its.m_on_screen, its.m_after_pause, its.m_reaches_target, int(its.m_target_is));
+            std::printf("'%s' '%s' %d %d %d %d %d\n", its.m_name.c_str(), its.m_action.c_str(), int(its.m_flying), its.m_on_screen, its.m_after_pause, its.m_reaches_target, int(its.m_target_is));
             const float numbers[] = {its.m_on_screen_for, its.m_after_begin, its.m_after_2C4, its.m_near_enough, its.m_after_2C8, its.m_after_2CC, its.m_electrified_for, its.m_most_height, its.m_least_distance, its.m_most_distance};
             std::printf("numbers");
             for (const float each : numbers) std::printf(" %x", bits(each));

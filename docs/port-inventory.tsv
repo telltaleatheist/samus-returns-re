@@ -5923,7 +5923,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00247038	172				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltablib.c	lua_scripts lua_suite	
 002470E4	280	16			lua	high	in the script function table 006C7E18			
 002471FC	48	4			lua	high	in the script function table 006C6BE8	src/game/script/script_host.cpp	script_calls	
-0024722C	236	8			unknown	none	no evidence			
+0024722C	236	8			unknown	none	no evidence	src/game/math/vector2.cpp ahead	hornoad_jump	
 00247318	264	8			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp turned_by	particle_corners	
 00247420	184				lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/ltablib.c	lua_scripts	
 002474D8	232	4			lua	likely	related code 1.00, strength 3.5: neighbors, callers	extern/lua-5.1.4/src/lauxlib.c		
@@ -5943,7 +5943,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00247964	172	16			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
 00247A10	140	36			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
 00247A9C	1324	76			lua	high	Lua's libraries or interpreter, or called by them	src/game/lua/lstrlib.c	lua_scripts lua_suite	
-00247FC8	260	8			unknown	none	no evidence			
+00247FC8	260	8			unknown	none	no evidence	src/game/math/vector2.cpp ahead	hornoad_jump	
 002480CC	280	8			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp turned_by	particle_corners	
 002481E4	444	92			lua	high	Lua's libraries or interpreter, or called by them	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
 002483A0	92				lua	likely	related code 1.00, strength 3.5: neighbors, callers	extern/lua-5.1.4/src/lbaselib.c	lua_scripts lua_suite	
@@ -10717,7 +10717,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00368674	96	8	create	464	enemies	high	class 00786F50: create			
 003686D4	4		fields	464	enemies	high	class 00786F50: fields			
 003686D8	672	16		464	enemies	high	file 464: between 003686D4 and 00368978			
-00368978	100			464	enemies	high	class 00786F50: vtable			
+00368978	100			464	enemies	high	class 00786F50: vtable	src/game/world/hornoad_ai.cpp CHornoadAIComponent::take_settings	hornoad_jump	
 003689DC	44	4		464	enemies	high	class 00786F50: constructor			
 00368A08	40	4		464	enemies	high	class 00786F50: vtable			
 00368A30	36	4		464	enemies	high	class 00786F50: vtable			
@@ -11411,9 +11411,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00396C8C	64	4	create	156	enemies	high	class 0077C158: create			
 00396CCC	4		fields	156	enemies	high	class 0077C158: fields			
 00396CD0	4			156	enemies	high	class 0077C158: vtable			
-00396CD4	316	16		156	enemies	high	class 0077C158: vtable			
+00396CD4	316	16		156	enemies	high	class 0077C158: vtable	src/game/world/finish_in_limits_attack.cpp CFinishInLimitsAttack::step	hornoad_jump	
 00396E10	4			156	enemies	high	class 0077C158: vtable			
-00396E14	56			156	enemies	high	class 0077C158: vtable			
+00396E14	56			156	enemies	high	class 0077C158: vtable	src/game/world/finish_in_limits_attack.cpp CFinishInLimitsAttack::take_settings	hornoad_jump	
 00396E4C	24	4		156	enemies	high	class 0077C158: constructor			
 00396E64	16			156	enemies	high	class 0077C158: vtable			
 00396E74	4			460	enemies	high	class 00786D20: vtable			00396E78
@@ -12034,7 +12034,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003B75E8	16			435	enemies	high	class 00785F6C: vtable			
 003B75F8	76	4	create	460	enemies	high	class 00786D20: create			
 003B7644	4		fields	460	enemies	high	class 00786D20: fields			
-003B7648	56			460	enemies	high	class 00786D20: vtable			
+003B7648	56			460	enemies	high	class 00786D20: vtable	src/game/world/finish_in_limits_attack.cpp CFinishInLimitsAttack::take_settings	hornoad_jump	
 003B7680	32	4		460	enemies	high	class 00786D20: sets its vtable			
 003B76A0	16			460	enemies	high	class 00786D20: vtable			
 003B76B0	8			919	graphics-engine	high	class 0079B344: vtable			
@@ -13425,12 +13425,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00412664	96	4	create	446	enemies	high	class 00786570: create			
 004126C4	4		fields	446	enemies	high	class 00786570: fields			
 004126C8	36	4		446	enemies	high	class 00786570: vtable			
-004126EC	32			462	enemies	high	class 00786E38: vtable			
-0041270C	596	44		462	enemies	high	class 00786E38: vtable			
-00412960	164			462	enemies	high	class 00786E38: vtable			
+004126EC	32			462	enemies	high	class 00786E38: vtable	src/game/world/hornoad_ai.cpp CCharClassHornoadAIComponent::set_defaults	hornoad_jump	
+0041270C	596	44		462	enemies	high	class 00786E38: vtable	src/game/world/hornoad_ai.cpp CCharClassHornoadAIComponent::add_attacks	hornoad_jump	
+00412960	164			462	enemies	high	class 00786E38: vtable	src/game/world/hornoad_ai.h CCharClassHornoadAIComponent::add_presets		
 00412A04	96	4	create	462	enemies	high	class 00786E38: create			
-00412A64	228	112	fields	462	enemies	high	class 00786E38: fields			
-00412B48	48	4		462	enemies	high	class 00786E38: constructor			
+00412A64	228	112	fields	462	enemies	high	class 00786E38: fields	src/game/world/hornoad_ai.cpp CCharClassHornoadAIComponent::declare	registrations	
+00412B48	48	4		462	enemies	high	class 00786E38: constructor	src/game/world/hornoad_ai.h CCharClassHornoadAIComponent::CCharClassHornoadAIComponent	registrations	
 00412B78	36	4		462	enemies	high	class 00786E38: vtable			
 00412B9C	32	4		462	enemies	high	class 00786E38: vtable			
 00412BBC	312	12			unknown	none	no evidence			
@@ -19171,8 +19171,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BAD58	12	4	returns constant	155	enemies	high	class 0077C0CC: vtable			
 005BAD64	12	4	returns constant	714	enemies	high	class 00790E44: vtable			
 005BAD70	12	4	returns constant	714	enemies	high	class 00790DD0: vtable			
-005BAD7C	36			156	enemies	high	class 0077C158: vtable			
-005BADA0	368	4		156	enemies	high	file 156: between 005BAD7C and 005BAF10			
+005BAD7C	36			156	enemies	high	class 0077C158: vtable	src/game/world/finish_in_limits_attack.cpp CFinishInLimitsAttack::may_be_chosen	hornoad_jump	
+005BADA0	368	4		156	enemies	high	file 156: between 005BAD7C and 005BAF10	src/game/world/finish_in_limits_attack.cpp CFinishInLimitsAttack::ends_on_path	hornoad_jump	
 005BAF10	280	12		156	enemies	high	class 0077C158: vtable			
 005BB028	12	4	returns constant	156	enemies	high	class 0077C158: vtable			
 005BB034	12	4	returns constant	423	bosses	high	class 007858D4: vtable			
@@ -19278,8 +19278,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BCEB8	8			382	enemies	high	file 382: between 005BCEAC and 005BCEC0			
 005BCEC0	12	4	returns constant	382	enemies	high	class 00783F6C: vtable			
 005BCECC	12	4	returns constant	435	enemies	high	class 00785F6C: vtable			
-005BCED8	180	12		460	enemies	high	class 00786D20: vtable			
-005BCF8C	460	28		460	enemies	high	class 00786D20: vtable			
+005BCED8	180	12		460	enemies	high	class 00786D20: vtable	src/game/world/hornoad_ai.cpp CHornoadRabidJumpAttack::may_be_chosen	hornoad_jump	
+005BCF8C	460	28		460	enemies	high	class 00786D20: vtable	src/game/world/hornoad_ai.cpp CHornoadRabidJumpAttack::carries	hornoad_jump	
 005BD158	12	4	returns constant	460	enemies	high	class 00786D20: vtable			
 005BD164	12	4	returns constant	919	graphics-engine	high	class 0079B344: vtable			
 005BD170	16	4		852	samus	high	file 852: reads its variable 00799030			
@@ -19732,7 +19732,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C8D5C	12	4	returns constant	359	enemies	high	class 00783170: vtable			
 005C8D68	8			380	enemies	high	class 00783E54: vtable			
 005C8D70	12	4	returns constant	380	enemies	high	class 00783E54: vtable			
-005C8D7C	388	12		458	enemies	high	class 00786C08: vtable			
+005C8D7C	388	12		458	enemies	high	class 00786C08: vtable	src/game/world/hornoad_ai.cpp CCharClassHornoadRabidJumpAttack::action	hornoad_jump	
 005C8F00	12	4	returns constant	458	enemies	high	class 00786C08: vtable			
 005C8F0C	12	4	returns constant	523	bosses	high	class 00789414: vtable			
 005C8F18	12	4	returns constant	525	bosses	high	class 0078952C: vtable			

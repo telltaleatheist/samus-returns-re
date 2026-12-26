@@ -269,7 +269,7 @@ def without_landings(data):
 
 
 def on_the_ground(level):
-    """Of a level's list: where the spawn points are whose creatures are put on the ground, and the route of each."""
+    """Of a level's list: where the spawn points are whose creatures are put on the ground, the route of each, and whether it makes hornoads."""
     at = 0
     while (at := level.find(b"SPAWNPOINT\0", at)) >= 0:
         place = struct.unpack_from("<2f", level, at - 28)
@@ -280,7 +280,7 @@ def on_the_ground(level):
             size = level.index(b"\0", at) + 1 - at if kind == ord("s") else 1 if kind == ord("b") else 4
             told, at = told + [level[at:at + size]], at + size
         if told[5] == b"\1":
-            yield place, told[-1][:-1].decode() or "-"
+            yield place, told[-1][:-1].decode() or "-", b"hornoad\0" in told
 
 
 def of_the_dump():
@@ -365,14 +365,15 @@ def some_routes(rng, corners, faces):
 
 
 def grounds_of(rng, level, corners, faces, count):
-    """What the walkers of a level ask, each from the nearest ground under its spawn point; and as many from drawn places on walls."""
+    """What the walkers of a level ask, each from the nearest ground under its spawn point; and as many from drawn places on walls. A hornoad is 40 wide to each side of its
+    middle, as hornoad_in_play prints it; the others' widths are drawn."""
     out, on = [], walls(corners, faces, True)
-    for (x, y), route in on_the_ground(level):
+    for (x, y), route, is_hornoad in on_the_ground(level):
         under = [(y - height, height, a, b) for a, b in on if a[0] <= x <= b[0] and (height := a[1] + (x - a[0]) / (b[0] - a[0]) * (b[1] - a[1])) <= y + 30]
         if under:
             _, height, a, b = min(under)
             for least_up in (0.7, -1.0):
-                out.append(ground_asked(route, (x, height), (x, max(height, y)), (0.0, 1.0), rng.choice((30.0, 60.0, 100.0)), least_up, -1.0, -1.0))
+                out.append(ground_asked(route, (x, height), (x, max(height, y)), (0.0, 1.0), 40.0 if is_hornoad else rng.choice((30.0, 60.0, 100.0)), least_up, -1.0, -1.0))
     return out, some_grounds(rng, corners, faces, [(asked[1],) for asked in out], 120.0, count)
 
 

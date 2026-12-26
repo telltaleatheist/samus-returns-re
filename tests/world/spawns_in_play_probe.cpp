@@ -39,6 +39,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
 #include "game/world/gullugg_ai.h"
+#include "game/world/hornoad_ai.h"
 #include "game/world/level_shapes.h"
 #include "game/world/life_component.h"
 #include "game/world/model_component.h"
@@ -111,7 +112,7 @@ std::vector<CSpawnGroupComponent*> groups() {
     return all;
 }
 
-// Whether each of a group's creatures is where its point says and does what it says, in the level, on, with its model.
+// Whether each of a group's creatures is where its point says, or near there if it is a hornoad, as those walk about; and does what it says, in the level, on, with its model.
 bool all_are_right(const CSpawnGroupComponent& group) {
     for (const EntityHandle& each : group.m_made) {
         CEntity* const one = each.get();
@@ -119,7 +120,9 @@ bool all_are_right(const CSpawnGroupComponent& group) {
         if (!one || point == group.m_points.end() || (*point)->m_last.get() != one || (*point)->m_count != 1 || !(one->actor_class->name == (*point)->makes)) return false;
         const Vector3 wanted = (*point)->m_on_ground ? ground_under(*one, (*point)->entity->place.place()) : (*point)->entity->place.place(), at = one->place.place();
         const auto* const model = dynamic_cast<const CModelUpdaterComponent*>(one->way(Way::kModelUpdater));
-        if (at.x != wanted.x || std::abs(at.y - wanted.y) > 0.1f || at.z != wanted.z || !one->on || one->group != game_entities().m_scenario || !one->steps_taken || !model || !model->m_held) return false;
+        const bool walks = dynamic_cast<const CHornoadAIComponent*>(one->way(Way::kAI));
+        if (walks ? std::abs(at.x - wanted.x) > 500 || std::abs(at.y - wanted.y) > 100 : at.x != wanted.x || std::abs(at.y - wanted.y) > 0.1f || at.z != wanted.z) return false;
+        if (!one->on || one->group != game_entities().m_scenario || !one->steps_taken || !model || !model->m_held) return false;
     }
     return group.m_made.size() == size_t(group.m_there) && group.m_there == group.m_count;
 }
@@ -222,8 +225,7 @@ void looks_at_one(uint32_t frame, CEntity& samus) {
         check(!in[0]->m_again && in[0]->m_there == 3 && in[0]->m_points.size() == 3, "one group has a creature from each of its three points");
         check(in[1]->m_again && in[1]->m_most_at_once == 1 && in[1]->m_there == 1, "the other makes one after the other, and has the one that it may have at once");
         save("creatures");
-        point = in[0]->m_points[0];
-        CEntity* const hornoad = point->m_last.get();
+        CEntity* const hornoad = in[0]->m_points[0]->m_last.get();
         const auto* const model = hornoad ? dynamic_cast<const CModelUpdaterComponent*>(hornoad->way(Way::kModelUpdater)) : nullptr;
         check(model && !model->is_out_of_view(), "the nearest is in the picture");
         if (CEntity* const other = in[0]->m_points[1]->m_last.get()) {
@@ -232,8 +234,10 @@ void looks_at_one(uint32_t frame, CEntity& samus) {
             const float angle = other->place.angles().y;
             check(hit_from(behind, *other, &hit) && !hit.m_turned && other->place.angles().y == angle && has_action(*other, "turn180"), "another, hit from behind, leaves it to its AI to turn, by an action");
         }
-        if (hornoad) point->m_needs_room = true, check(!point->may_make(-1.0f), "a point that needs room makes no other where it stands");
-        if (hornoad) hornoad->put_at({hornoad->place.place().x, hornoad->place.place().y + 1000, 0});
+        point = in[0]->m_points[2];                  // of one on a wall, that stays there
+        CEntity* const stays = point->m_last.get();
+        if (stays) point->m_needs_room = true, check(!point->may_make(-1.0f), "a point that needs room makes no other where it stands");
+        if (stays) stays->put_at({stays->place.place().x, stays->place.place().y + 1000, 0});
     }
     if (!point) return;
     if (frame == kMoved) {
@@ -257,8 +261,9 @@ void sees_one_fly(uint32_t frame, CEntity& samus) {
     const auto group = std::ranges::find_if(all, [](const auto* each) { return each->entity->name == kGroup; });
     if (group == all.end()) return;
     if (frame == 0) {
+        life_of(samus)->m_cannot_be_hurt = false;
         const Vector3 at = (*group)->m_points[0]->entity->place.place();
-        samus.put_at({at.x + 150, at.y - 100, samus.place.place().z});
+        samus.put_at({at.x + 265, at.y - 100, samus.place.place().z});              // she falls to where it doesn't touch her
     }
     if (frame != 60 && frame != 90) return;
     CEntity* const flies = (*group)->m_points[0]->m_last.get();
@@ -396,6 +401,7 @@ void at_step(uint32_t frame) {
     static double began = 0;
     if (frame == kPut) {
         g_renderer = &keeper;
+        if (CLifeComponent* const life = life_of(*samus)) life->m_cannot_be_hurt = true;    // the hornoads jump at her
         began = seconds_of_work();
     }
     if (all_at_once) {

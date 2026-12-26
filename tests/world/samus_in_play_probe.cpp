@@ -503,7 +503,14 @@ void doors(uint32_t frame, CEntity& samus, const CPlayerMovement& movement) {
     if (runs == 120) ++turn, began = frame + 1;
 }
 
-// The hornoad nearest to the start, where its spawn point says. That point makes nothing in ours, so the test takes one out of the store. It has no AI and doesn't move.
+// The hornoad nearest to the start stands where its spawn point says: its AI is off as soon as it is made (hornoad_in_play has what that does).
+void stays_where_made() {
+    CEntity* const point = game_entities().m_scenario->find(StringId("Hornoad_003"));
+    const auto* const its = point ? dynamic_cast<const CSpawnPointComponent*>(point->part(StringId("SPAWNPOINT"))) : nullptr;
+    CEntity* const made = its ? its->m_last.get() : nullptr;
+    if (CComponent* const ai = made ? made->way(Way::kAI) : nullptr) ai->is_enabled = false;
+}
+
 void foe(uint32_t frame, CEntity& samus) {
     constexpr uint32_t kMade = 60, kAims = 70, kFires = 100, kEvery = 12, kLastFire = 240, kBack = 290;
     constexpr Vector2 kAim{0.97f, -0.24f};
@@ -512,6 +519,7 @@ void foe(uint32_t frame, CEntity& samus) {
     static float life = 0;
     static uint32_t hits = 0, hit_at = 0, died_at = 0;
     const uint32_t step = frame - kFoe;
+    if (step < kMade) stays_where_made();
     auto* const input = dynamic_cast<CInputComponent*>(samus.way(Way::kInput));
     if (step == 0) put_in = frame, samus.put_at({-750, 2100, came_from.z});
     if (step == kBack) put_in = frame, samus.put_at(came_from);
@@ -649,6 +657,7 @@ void hunts(uint32_t frame, CEntity& samus) {
     static int32_t at_rest = 0;
     static uint32_t hit_at = 0, bounced_at = 0, gone_at = 0;
     const uint32_t step = frame - kHunts, shot = step < kFires ? 0 : (step - kFires) / kEvery;
+    if (step < kMade) stays_where_made();
     auto* const input = dynamic_cast<CInputComponent*>(samus.way(Way::kInput));
     if (step == 0) put_in = frame, samus.put_at({-750, 2100, came_from.z});
     if (step == kBack) put_in = frame, samus.put_at(came_from);

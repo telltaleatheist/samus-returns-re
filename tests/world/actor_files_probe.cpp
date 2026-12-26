@@ -17,6 +17,7 @@
 #include "game/world/aim_component.h"
 #include "game/world/enemy_life.h"
 #include "game/world/enemy_movement_settings.h"
+#include "game/world/hornoad_ai.h"
 #include "game/world/item_life.h"
 #include "game/world/movement.h"
 #include "game/world/projectile_movement.h"
@@ -105,6 +106,7 @@ void show_part(const CCharClassComponent& part) {
         three(p->m_electrified_place), three(p->m_electrified_angles);
     }
     if (const auto* const p = dynamic_cast<const CCharClassBehaviorTreeAIComponent*>(&part)) std::printf(" %s", p->m_tree.c_str());
+    if (const auto* const p = dynamic_cast<const CCharClassHornoadAIComponent*>(&part)) std::printf(" %08x %08x %08x", bits(p->m_short_jump), bits(p->m_medium_jump), bits(p->m_long_jump));
     if (const auto* const p = dynamic_cast<const CCharClassCollisionComponent*>(&part)) {
         const Vector3& v = p->size_added_at_spawn_point;
         std::printf(" %s %d %d %08x %08x %08x", p->shapes.c_str(), p->m44, p->m45, bits(v.x), bits(v.y), bits(v.z));

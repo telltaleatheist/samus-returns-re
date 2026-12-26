@@ -316,7 +316,9 @@ add_library(msr_game STATIC
   src/game/world/ai_states.cpp
   src/game/world/enemy_life.cpp
   src/game/world/enemy_movement.cpp
+  src/game/world/finish_in_limits_attack.cpp
   src/game/world/gullugg_ai.cpp
+  src/game/world/hornoad_ai.cpp
   src/game/world/nav_mesh.cpp
   src/game/world/nav_search.cpp
   src/game/world/ground_path.cpp
@@ -529,6 +531,9 @@ target_include_directories(samus_dies_probe PRIVATE tests/graphics)
 add_executable(ball_in_play_probe EXCLUDE_FROM_ALL tests/world/ball_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(ball_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(ball_in_play_probe PRIVATE tests/graphics)
+add_executable(hornoad_in_play_probe EXCLUDE_FROM_ALL tests/world/hornoad_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(hornoad_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(hornoad_in_play_probe PRIVATE tests/graphics)
 add_executable(spawns_in_play_probe EXCLUDE_FROM_ALL tests/world/spawns_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(spawns_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(spawns_in_play_probe PRIVATE tests/graphics)
@@ -554,6 +559,8 @@ add_executable(attack_choice_probe EXCLUDE_FROM_ALL tests/world/attack_choice_pr
 target_link_libraries(attack_choice_probe PRIVATE msr_game)
 add_executable(attack_turns_probe EXCLUDE_FROM_ALL tests/world/attack_turns_probe.cpp)
 target_link_libraries(attack_turns_probe PRIVATE msr_game)
+add_executable(hornoad_jump_probe EXCLUDE_FROM_ALL tests/world/hornoad_jump_probe.cpp)
+target_link_libraries(hornoad_jump_probe PRIVATE msr_game)
 add_executable(gullugg_dive_probe EXCLUDE_FROM_ALL tests/world/gullugg_dive_probe.cpp)
 target_link_libraries(gullugg_dive_probe PRIVATE msr_game)
 add_executable(ways_probe EXCLUDE_FROM_ALL tests/world/ways_probe.cpp)

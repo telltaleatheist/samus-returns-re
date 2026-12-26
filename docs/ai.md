@@ -1,9 +1,9 @@
 # What creatures do: the AI part
 
 A creature's AI is a part of it, a `CAIComponent` (`ai_component.h`, vtable 0x6CC11C). It knows how things are around the creature, and has a state that says what it does. Most creatures' state goes
-through a behavior tree. Ported are the part's life, its step, the states, what scripts give it, and the tree with the nodes that the gullugg's has. So is the
-gullugg's attack; no other creature has one. How it moves when it is told: [enemy-movement.md](enemy-movement.md). How it hurts who touches it: [attacks.md](attacks.md).
-Of the 3DS's classes with an AI of their own, ours has the gullugg's (`CGulluggAIComponent`), a flying creature.
+through a behavior tree. Ported are the part's life, its step, the states, what scripts give it, and the tree with the nodes that the gullugg's and the hornoad's have. So are the
+attacks of these two; no other creature has one. How it moves when it is told: [enemy-movement.md](enemy-movement.md). How it hurts who touches it: [attacks.md](attacks.md).
+Of the 3DS's classes with an AI of their own, ours has the gullugg's (`CGulluggAIComponent`), a flying creature, and the hornoad's (`CHornoadAIComponent`, `hornoad_ai.h`), which goes along the ground.
 
 ## A step (0x25B630)
 
@@ -63,6 +63,9 @@ than the path was to go (the AI's +0x2BC, +0x2B8) that is. The numbers `m_fLeftP
 - **Past that place it turns round,** and then goes the way that it looks. While its action has the tag "Turn" no new order is given.
 - **When something stops it** it goes back the other way (0x287AFC). It hears that from [its movement](enemy-movement.md).
 - **When the node ends,** the creature is told to stand and look to its target (0x287E84).
+
+**What a hornoad does** by its tree: it goes to and fro on its path, and turns before each end once it has gone past the place 175 units from there. It turns to Samus behind it after a hit, or when it could have reached her for half a second,
+and [jumps at her](attacks.md) when that may begin. A hornoad that was made out of view sleeps until it is in the picture.
 
 ## Where it goes
 
@@ -156,4 +159,5 @@ Its settings name the creature's life ([life.md](life.md)). One whose AI says so
 ## Tests
 
 `ai`: a gullugg's part with plain settings and with those of a tree, in drawn surroundings, with drawn clocks and with drawn states that follow. After each step or call all that ours keeps, its values and
-its states are compared with the original's, bit by bit; and with a drawn file its tree: which nodes are on, and what each node keeps. The ways to its paths lead through drawn polygons. `patrol`: the node that goes to and fro and those that turn after hits, in the same way, on drawn paths. Paths of several places are without a NaN, as the original never ends with one. What is stood in for is named in the test's head.
+its states are compared with the original's, bit by bit; and with a drawn file its tree: which nodes are on, and what each node keeps. The ways to its paths lead through drawn polygons. `patrol`: the node that goes to and fro and those that turn after hits, in the same way, on drawn paths. Paths of several places are without a NaN, as the original never ends with one. What is stood in for is named in the test's head. `hornoad_in_play`: the game itself, without a window, with the hornoads of the first level: one goes to and fro, jumps at Samus and hurts her, turns when it is shot from behind, and dies by
+her shots; two that share a path jump at her side by side.
