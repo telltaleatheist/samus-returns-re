@@ -51,6 +51,7 @@
 #include "game/tunables/enemy_tunables.h"
 #include "game/tunables/weapon_tunables.h"
 #include "game/world/action_tags.h"
+#include "game/world/actor_class.h"
 #include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
 #include "game/world/blocks.h"
@@ -219,6 +220,9 @@ void shoots(uint32_t frame, CEntity& samus) {
     const Vector3 at = samus.place.place();
     const Shot& shot = g_shots.m_shots[0];
     if (frame == kShoots) fired_at = gun->in_use()->m_fired_at;
+    if (frame == kShoots)                            // the gulluggs fly through where she shoots
+        for (CEntity* const each : game_entities().m_enemies)
+            if (each->actor_class && each->actor_class->name == StringId("gullugg")) each->turn(false);
     if (gun->in_use()->m_fired_at != fired_at) {
         fired_at = gun->in_use()->m_fired_at, first = shot.m_at, she = at, ++seen, flew = shot.m_flies, fired = frame;
         std::printf("%u: %s, %s: she is at %.1f %.1f, the shot %s at %.1f %.1f on its way %.3f %.3f\n", frame, now.what, actions_of(samus).c_str(), double(at.x), double(at.y), flew ? "flies" : "ended at once",
