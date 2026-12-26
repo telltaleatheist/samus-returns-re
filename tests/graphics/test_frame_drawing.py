@@ -99,6 +99,7 @@ struct SteppedObjects : PassObjects {{
     void start_steps(PassObject&) override {{}}
     void stop_steps(PassObject&) override {{}}
     void delete_all() override {{}}
+    void leave_out(bool) override {{}}
     void order_changed() override {{}}
     uint32_t id;                                            // +0x04
 }};
