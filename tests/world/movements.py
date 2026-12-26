@@ -356,6 +356,16 @@ class Original(moves.Original):
         elif what == "5":
             put_floats(self.vector, *numbers)
             guest.call(0x34093C, self.moving, self.vector, 0)
+        elif what == "8":                # a bomb goes off beside it, 0x33C760. a: what holds it lies another way
+            if a and behind(word(self.moving + 0xA0)):
+                uc.mem_write(self.moving + 0xB4, more[12:])
+            put_floats(self.vector, *(real(self.entity + 0x70 + 0x10 * i) + numbers[i] for i in range(3)))
+            guest.put(word(0x76F314) + 0x134, 0x3F800000)
+            up_before = real(self.moving + 0x12C)
+            guest.call(0x33C760, self.moving, self.vector)
+            now = [real(self.moving + 0x128 + 4 * i) for i in range(2)]
+            found["bombs that throw it " + ("up" if now[1] > up_before + 700 else "down" if now[1] < up_before - 700 else "not upward")] += 1
+            found["bombs that throw it aside"] += abs(now[0]) >= 600
         elif what in "67":
             guest.call({"6": 0x342DF0, "7": 0x33D17C}[what], self.moving)
         elif what == "I":                # what she has, a: 1, the High Jump Boots, 2, the Space Jump, 4, the Morph Ball, 8, the Spring Ball
@@ -585,7 +595,7 @@ class Original(moves.Original):
             lines.append(f"player {name_of(word(at + 0x240))}" + bits(byte(at + 0x214), *words(at + 0x218, 3), landed))
         if self.player == BALL:
             lines.append("ball" + bits(*words(at + 0x2B0, 4), *words(at + 0x1F4, 2), *words(at + 0x3C0, 4), *words(at + 0x3DC, 2), byte(at + 0x3AC), byte(at + 0x3BD), word(at + 0x2F4), word(at + 0x300),
-                                       word(at + 0x444), word(at + 0x448), byte(at + 0x4D0), byte(at + 0x2E9), byte(at + 0x2EA), word(at + 0x4D8), word(at + 0x84), byte(at + 0x11C), self.wants_samus, *self.ignored, len(self.hearers)))
+                                       word(at + 0x444), word(at + 0x448), byte(at + 0x4D0), byte(at + 0x2E9), byte(at + 0x2EA), word(at + 0x4D8), *uc.mem_read(at + 0x306, 3), word(at + 0x84), byte(at + 0x11C), self.wants_samus, *self.ignored, len(self.hearers)))
             self.wants_samus = 0
         if self.player == SAMUS:
             lines.append("samus" + bits(*words(at + 0x264, 5), word(at + 0x84), byte(at + 0x11C), *words(at + 0x1F4, 2), byte(at + 0x30C)))
@@ -891,6 +901,10 @@ def roll_about(both, rng, steps, through):
             found["throws"] += 1
         elif rng.random() < 0.01:
             both.do(rng.choice("67"))
+        if rng.random() < 0.05:
+            turn = rng.choice((0, math.pi / 4, math.pi / 2, math.pi, -math.pi / 2, rng.uniform(-4, 4)))   # how what holds it lies, now and then
+            both.do("8", rng.random() < 0.5, more=floats(rng.choice((0, 0, 20, -20, 21, -30, 60, -90)), rng.choice((-13, -13, -13, -90, 30, 0)), rng.choice((0, 50)), -math.sin(turn), -math.cos(turn), 0))
+            found["bombs"] += 1
         for action in (move, look):
             if now[action] and rng.random() < 0.15:
                 now[action] = 0
@@ -956,7 +970,7 @@ def rolls(rng):
             found["steps on the way up without the button"] += byte(moving + 0x2E9) and not byte(moving + 0x2EA) and real(moving + 0x12C) > 0
             found["steps in which it rises off a wall"] += byte(moving + 0x4D0)
             found["balls on slopes"] += bool(step == 0 and byte(moving + 0x1B0) and rise and turn % 3)
-    if min(found[each] for each in ("steps with the stick to a side", "steps at full speed", "steps in which it rises off a wall", "on ground", "in the air", "balls on slopes", "throws", "jumps", "steps on the way up without the button", "times it was to be Samus")) < 5:
+    if min(found[each] for each in ("steps with the stick to a side", "steps at full speed", "steps in which it rises off a wall", "bombs that throw it up", "bombs that throw it not upward", "bombs that throw it down", "bombs that throw it aside", "on ground", "in the air", "balls on slopes", "throws", "jumps", "steps on the way up without the button", "times it was to be Samus")) < 5:
         raise SystemExit(f"not what was meant: {summary()}")
     return summary()
 

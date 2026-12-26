@@ -7772,7 +7772,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002A5488	204	8		775	samus	high	file 775: between 002A5410 and 002A5554	src/game/world/bomb_movement.cpp CBombMovement::where_laid	bombs ball_in_play	
 002A5554	620	20		775	samus	high	file 775: reads its variable 00793204	src/game/world/bomb_movement.cpp CBombMovement::blast	bombs_hurt bombs_into_blocks ball_in_play	
 002A57C0	316	12		775	samus	high	file 775: between 002A5554 and 002A59C4	src/game/world/bomb_movement.cpp CBombMovement::blast_blocks	bombs_into_blocks ball_in_play	
-002A58FC	200	4		775	samus	high	file 775: between 002A5554 and 002A59C4			
+002A58FC	200	4		775	samus	high	file 775: between 002A5554 and 002A59C4	src/game/world/bomb_movement.cpp CBombMovement::blast_meets	bombs_hurt ball_in_play	
 002A59C4	116	4		775	samus	high	class 007931A4: vtable			
 002A5A38	124	28		775	samus	high	class 007931A4: constructor	src/game/world/bomb_movement.h	bombs registrations	
 002A5AB4	260	8		775	samus	high	class 007931A4: vtable			
@@ -10112,7 +10112,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0033C3C0	76	4		725	samus	high	file 725: between 0033C170 and 0033C69C			
 0033C40C	656	12		725	samus	high	file 725: between 0033C170 and 0033C69C	src/game/world/ball_movement.cpp count	ball_rolls	
 0033C69C	196	12		725	samus	high	file 725: reads its variable 00791458			
-0033C760	1288	80		725	samus	high	file 725: between 0033C69C and 0033D17C			
+0033C760	1288	80		725	samus	high	file 725: between 0033C69C and 0033D17C	src/game/world/ball_movement.cpp CMorphBallMovement::thrown_by_bomb	ball_rolls ball_in_level ball_in_play	
 0033CC68	124	4		725	samus	high	file 725: between 0033C69C and 0033D17C	src/game/world/ball_movement.cpp input_ends	ball_rolls	
 0033CCE4	1176	64		725	samus	high	file 725: between 0033C69C and 0033D17C	src/game/world/ball_movement.cpp take_step	ball_rolls	
 0033D17C	96			725	samus	high	class 00791458: vtable	src/game/world/ball_movement.cpp prepare	ball_rolls ball_in_level	
@@ -16746,7 +16746,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00522ED0	100	4			collision	likely	related code 0.88, strength 3.6: callers, neighbors	src/game/menus/touch_shape.cpp	shape_holds_006BE234 ways ways_real	
 00522F34	68	8			collision	likely	related code 0.91, strength 2.3: callers, neighbors	src/game/menus/touch_shape.cpp	shape_holds_006BE234	
 00522F78	20				unknown	none	no evidence			
-00522F8C	80	8			graphics-engine	likely	related code 0.93, strength 5.7: callers			
+00522F8C	80	8			graphics-engine	likely	related code 0.93, strength 5.7: callers	src/game/world/ball_movement.cpp over_length	ball_rolls	
 00522FDC	88	4			graphics-engine	weak	related code 0.82, strength 2.0: neighbors	src/game/math/matrix.cpp between	between_00521CB0 animations animations_real	
 00523034	52				graphics-engine	likely	related code 1.00, strength 2.5: callers, neighbors			
 00523068	88	8			graphics-engine	weak	related code 0.82, strength 2.0: neighbors			
@@ -18920,13 +18920,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B1870	456	12			samus	weak	related code 0.83, strength 2.5: callers, neighbors			
 005B1A38	524	12			samus	likely	related code 0.87, strength 2.3: callers, neighbors			
 005B1C44	436	12			samus	likely	related code 1.00, strength 3.5: neighbors, callers			
-005B1DF8	576	16			samus	likely	related code 0.92, strength 2.3: callers, neighbors			
+005B1DF8	576	16			samus	likely	related code 0.92, strength 2.3: callers, neighbors	src/game/world/ball_movement.cpp one_of_eight	ball_rolls ball_in_level	
 005B2038	488	12			samus	likely	related code 0.90, strength 4.2: callers, neighbors, shared data			
 005B2220	244	32			samus	likely	related code 0.90, strength 2.3: callers, neighbors			
 005B2314	40				samus	likely	related code 1.00, strength 2.0: neighbors	src/game/world/ball_movement.h	ball_rolls	
 005B233C	12	4	returns constant	725	samus	high	class 007914C8: vtable			
 005B2348	120	32		725	samus	high	file 725: between 005B233C and 005B23C0			
-005B23C0	224	12		725	samus	high	file 725: reads its variable 0074D55C			
+005B23C0	224	12		725	samus	high	file 725: reads its variable 0074D55C	src/game/world/ball_movement.cpp CMorphBallMovement::thrown_by_bomb		
 005B24A0	12	4	returns constant	725	samus	high	class 00791458: vtable			
 005B24AC	312	16			samus	weak	related code 0.62, strength 1.0: neighbors			
 005B25E4	4				unknown	none	no evidence	src/game/world/movement.cpp	movements movements_real	005B25E8

@@ -52,7 +52,7 @@ using namespace msr::game;
 
 namespace {
 
-constexpr uint32_t kAsk = 60, kPut = 200, kFrames = 1800;
+constexpr uint32_t kAsk = 60, kPut = 200, kFrames = 2000;
 int right = 0, wrong = 0;
 std::string wrong_ones;
 
@@ -299,6 +299,30 @@ const Part kParts[] = {
         check(went_off > 20 && went_off < 30 && bombs().empty(), "each goes off, and then is gone");
         return true;
     }},
+    // One under it, then one that it lay before it rolled a little to the right.
+    {"the bomb jump", 160, [](uint32_t since) {
+        static float highest = -10000, had = 0, began = 0;
+        static uint32_t left = 0, landed = 0;
+        auto& hers = *dynamic_cast<CPlayerLifeComponent*>(who().way(Way::kLife));
+        if (!since) who().put_at({kPassage - 500, kFloor + kLies, at().z}), moves().set_speed({0, 0, 0}), began = at().x, had = hers.m_life;
+        if (since % 80 >= 5) fire(since % 80 - 5);
+        if (since % 2 == 0) save(2500 + since);
+        highest = std::max(highest, at().y);
+        if (!left && moves().in_air && since > 10) left = since;
+        if (left && !landed && !moves().in_air) landed = since;
+        if (since == 79) {
+            std::printf("a bomb throws the ball %.1f high, %u steps after the button, and it lands after %u more, %.1f aside\n", double(highest - kFloor - kLies), left - 5, landed - left, double(at().x - began));
+            check(is_ball() && !moves().in_air && std::abs(highest - kFloor - kLies - 300) < 20 && std::abs(at().x - began) < 1, "a bomb under it throws the ball as high as the Spring Ball does, straight up");
+            check(hers.m_life == had, "and does it no harm");
+            highest = -10000;
+        }
+        if (since >= 88 && since < 90) push(1, 0);
+        if (since == 100) began = at().x;
+        if (since < 155) return false;
+        std::printf("the second %.1f high, and %.1f aside\n", double(highest - kFloor - kLies), double(at().x - began));
+        check(at().x - began > 100 && !moves().in_air, "one beside it throws it away from there");
+        return true;
+    }},
     {"a script", 90, [](uint32_t since) {
         if (!since) script::call("Game.ForceConvertToSamus");
         if (since == 3) check(!is_ball() && who().on, "a script can make the ball Samus again");
@@ -438,6 +462,6 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 30 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 30 && !wrong ? 0 : 1;
+    if (right != 33 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 33 && !wrong ? 0 : 1;
 }

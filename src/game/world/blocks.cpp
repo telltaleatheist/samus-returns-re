@@ -146,6 +146,7 @@ Block* BlockGroup::touched(const Vector3& at, const Vector3* toward) {
     return const_cast<Block*>(this->at(cell(at.x, m_origin.x, toward ? &toward->x : nullptr, m_columns), cell(at.y, m_origin.y, toward ? &toward->y : nullptr, m_rows)));
 }
 
+// The original first asks whether the middle's cell is near the group, but that one is always within it (0x005B4980), so that never fails.
 std::vector<Block*> BlockGroup::within(const Vector2& middle, float radius) {
     constexpr size_t kMost = 10;
     std::vector<Block*> found;

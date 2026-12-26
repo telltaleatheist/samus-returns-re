@@ -239,7 +239,7 @@ void say_movement(CEntity& entity, CCharacterMovement& m, const CCollisionCompon
     if (const auto* b = dynamic_cast<const CMorphBallMovement*>(&m)) {
         said += "ball", say_all({b->m_way}), say(b->m_way_much, b->m_stick_x, b->m_stick_y, b->stick_taken.x, b->stick_taken.y, b->stick_last.x, b->stick_last.y);
         say(b->since_x, b->since_y, b->takes_stick, b->pushed_y, b->slides_seconds, b->no_stick_seconds, uint32_t(b->asks_for_samus), b->before_samus_seconds, b->rises_off_wall, b->jumps, b->holds_jump);
-        say(b->falling_seconds, b->through_creatures_seconds, b->through_creatures, wants(PlayerChange::kToSamus));
+        say(b->falling_seconds, b->loses_speed, b->loses_on_ground, b->loses_once_turned, b->through_creatures_seconds, b->through_creatures, wants(PlayerChange::kToSamus));
         if (const auto* const its = dynamic_cast<const CInputComponent*>(entity.way(Way::kInput)))
             say(its->m_ignored_seconds, uint32_t(its->m_ignored.actions), its->m_ignored.to_right, its->m_ignored.to_left, uint32_t(its->m_hearers.size()));
         said += "\n";
@@ -433,6 +433,12 @@ int main() {
                 break;
             }
             case '5': dynamic_cast<CMorphBallMovement&>(*movement).thrown(read_one<Vector3>()); break;
+            case '8': {
+                const Vector3 off = read_one<Vector3>(), toward = read_one<Vector3>(), at = entity->place.place();
+                if (step.a && movement->kept_touch.m_collider) movement->kept_touch.m_contact.m_toward = toward;
+                dynamic_cast<CMorphBallMovement&>(*movement).thrown_by_bomb({crt::canonical(at.x + off.x), crt::canonical(at.y + off.y), crt::canonical(at.z + off.z)});
+                break;
+            }
             case '6': dynamic_cast<CMorphBallMovement&>(*movement).dies(); break;
             case '7': movement->prepare(); break;
             case 'S': test_stick.now = {read_one<float>(), read_one<float>(), 0}, test_stick.now.length = read_one<float>(); break;

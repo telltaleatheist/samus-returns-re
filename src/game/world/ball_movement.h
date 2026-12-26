@@ -33,6 +33,7 @@ class CMorphBallMovement : public CPlayerMovement {
     bool touched(const Touch& touch, const MoveRound& round) override;                          // @ 0x00337A2C
     void round_done(const MoveRound& round) override;                                          // @ 0x00341EC8
     void done(const MoveOptions& options, const Motion& motion, MoveState& state) override;    // @ 0x00341AE0
+    void thrown_by_bomb(const Vector3& from);                        // that lies there. @ 0x0033C760, with 0x005B23C0
     void thrown(const Vector3& by) override;                         // for a while the stick does nothing and nothing slows it. @ 0x0034093C
     void dies() override;                                            // it is Samus who does. @ 0x00342DF0
     void input_ends() override;                                      // @ 0x0033CC68
@@ -71,7 +72,11 @@ class CMorphBallMovement : public CPlayerMovement {
     // +0x2F8 not kept, 4 bytes: the same for the stick, of the Spider Ball
     float friction = 6;                              // +0x2FC, the share of its speed that it loses in a second
     float no_stick_seconds = -1;                     // +0x300, that are left after a hit
-    // +0x304 not kept, 168 bytes: +0x306 to +0x308, that nothing slows it, are the boost's; two lists of actions; where and when it jumped, and how far it came, which nothing of its own reads; the Spider Ball
+    // +0x304 not kept, 2 bytes: the Spider Ball's boost
+    bool loses_speed = true;                         // +0x306, when nothing asks it to go. Not after a bomb threw it, and then again
+    bool loses_on_ground = false;                    // +0x307, once it lies on something
+    bool loses_once_turned = false;                  // +0x308, or once the stick turns it round in the air
+    // +0x309 not kept, 163 bytes: two lists of actions; where and when it jumped, and how far it came, which nothing of its own reads; the Spider Ball
     bool takes_stick = false;                        // +0x3AC, in the next step, however little it moved
     // +0x3AD not kept, 16 bytes: the same for the Spider Ball's button, the way along the floor, and that the stick was pushed to a side
     bool pushed_y = false;                           // +0x3BD, the stick was pushed up or down, and it wasn't taken yet
@@ -99,7 +104,7 @@ class CMorphBallMovement : public CPlayerMovement {
     StringId oil_fall_effect{"actors/characters/morphball/fx/oilimpact.bcptl"};   // +0x490
     // +0x494 not kept, 28 bytes: effects, and what holds it inside the queen
     StringId impulse_shake;                          // +0x4B0
-    // +0x4B4 not kept, 28 bytes: the Spider Ball's, and the speed before a touch, which nothing reads
+    // +0x4B4 not kept, 28 bytes: the Spider Ball's, how many bombs threw it since it was on the ground, which counts only while the player is slowed, and the speed before a touch, which nothing reads
     bool rises_off_wall = false;                     // +0x4D0, as Samus did before: the stick does nothing
     // +0x4D1 not kept, 7 bytes: padding, and how long it doesn't rise, which nothing reads
     float falling_seconds = 0;                       // +0x4D8
@@ -107,6 +112,7 @@ class CMorphBallMovement : public CPlayerMovement {
 
  private:
     void begin_rolling();                                            // @ 0x0033B1D0, its case 1
+    void lose_speed_again();                                         // a part of several
     void ask_for_nothing();                                          // @ 0x0033AE0C
     void find_ground_below();                                        // @ 0x0033C208
     void hear(float delta);                                          // @ 0x003395C4

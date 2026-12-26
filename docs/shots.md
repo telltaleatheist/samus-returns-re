@@ -155,7 +155,7 @@ The Morph Ball has a gun part of its own, of the plain class. Its primary gun is
 - **Blocks** (0x2A57C0): of a group that is touched, up to ten blocks that the circle meets and that aren't broken (0x5B4364), walls or not between them. Those of bombs, of the power beam and of no kind break (0x5A8538); a covered one of any other kind is uncovered, but for the baby's. The rule that scripts
   set for shots (`Uncovers`) isn't asked, only whether hits are locked.
 - **Creatures and things** (0x2A5100): their life part is hit away from the bomb, by its damage. One that was hurt isn't hit again; one that answers anything else is hit again in the next step.
-- **Whoever plays** isn't hurt (0x2A58FC).
+- **Whoever plays** isn't hurt (0x2A58FC), but the ball is thrown, once by each bomb: [movement.md](movement.md), "The bomb jump".
 
 **Left out:** that it goes round with ground that turns itself (0x2A52E0), the lists of bombs (0x2A59C4, 0x2A4818, 0x2A5410, 0x2E2F64), a creature that sets one off early (0x2A4AEC), what a boss's AI (its vtable +0x16C) and the scripts hear of one laid ("OnBombFire") and gone off
 ("OnExplosion"), which make the sounds, the effects (0x1A058C, 0x1C5C40), and the queen's bombs, for which the ball's action names another actor.

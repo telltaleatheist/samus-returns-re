@@ -35,6 +35,20 @@ float dot(const Vector3& a, const Vector3& b) { return canonical(a.x * b.x + a.y
 Vector3 plus(const Vector3& a, const Vector3& b) { return {canonical(a.x + b.x), canonical(a.y + b.y), canonical(a.z + b.z)}; }
 Vector3 times(const Vector3& a, float by) { return {canonical(a.x * by), canonical(a.y * by), canonical(a.z * by)}; }
 int side(float of) { return (of > 0) - (of < 0); }
+Vector3 over_length(const Vector3& of) { return times(of, canonical(1.0f / canonical(canonical(std::sqrt(dot(of, of))) + 0x1.a36e2ep-14f))); }   // and 0.0001. @ 0x00522F8C
+
+// Up, down, a side, or half way between two of them. Up or down and the sides only for what hardly differs. @ 0x005B1DF8
+Vector3 one_of_eight(const Vector3& way) {
+    const auto unless_small = [](float x) { return std::abs(x) < 0.995f ? 0.0f : x; };
+    const Vector3 slant_right = over_length({1, 1, 0}), slant_left = over_length({-1, 1, 0});
+    const std::pair<float, Vector3> all[] = {{unless_small(way.y), {0, 1, 0}}, {unless_small(way.x), {1, 0, 0}}, {dot(slant_right, way), slant_right}, {dot(slant_left, way), slant_left}};
+    float most = std::abs(all[0].first);
+    for (const auto& [much, axis] : all)
+        if (most < std::abs(much)) most = std::abs(much);
+    for (const auto& [much, axis] : all)
+        if (std::abs(much) == most) return times(axis, static_cast<float>(side(much)));
+    return {0, 1, 0};
+}
 
 }  // namespace
 
@@ -133,8 +147,13 @@ void CMorphBallMovement::stop(bool starts_action) {
     rises_off_wall = false;
 }
 
-void CMorphBallMovement::input_ends() {
+void CMorphBallMovement::lose_speed_again() {
+    loses_speed = true, loses_on_ground = loses_once_turned = false;
     slides_seconds = 0;
+}
+
+void CMorphBallMovement::input_ends() {
+    lose_speed_again();
     how_much = 0;
     m_stick_x = m_stick_y = 0;
     stick_last = stick_taken = {0, 0};
@@ -155,7 +174,7 @@ void CMorphBallMovement::landed() {
 
 void CMorphBallMovement::fall_ended() {
     if (in_air) in_air = false, air_changed();
-    slides_seconds = 0;
+    lose_speed_again();
     speed.y = speed.z = 0;
     rises_off_wall = false;
 }
@@ -301,6 +320,43 @@ void CMorphBallMovement::jump_began() {
     speed.z = 0;
 }
 
+// Away from the ground that it lies on, straight up without any, and to the side when the bomb isn't under its middle.
+// Left out: that something forbids it (the game's +0x130 and +0x134), which nothing ported does; the Spider Ball, which lets go when the bomb is near enough; and the slowed player, of whose
+// throws each is weaker than the one before (CTunableMorphBallMovement's water_bomb_..._impact_factor), all by 0.72 (as in jump()).
+void CMorphBallMovement::thrown_by_bomb(const Vector3& from) {
+    static const StringId kBoots("ITEM_HIGH_JUMP_BOOTS");
+    constexpr float kAside = 600, kFastestFall = 880, kNoStick = 0.2f;
+    const Vector3& toward = kept_touch.m_contact.m_toward;
+    const Vector3 up = kept_touch.m_collider ? one_of_eight({-toward.x, -toward.y, -toward.z}) : Vector3{0, 1, 0};
+    const Vector3 at = entity->place.place(), off{canonical(at.x - from.x), canonical(at.y - from.y), 0};
+    Vector3 then{0, 0, 0};
+    const auto keeps_speed = [this] { loses_speed = false, loses_on_ground = loses_once_turned = true; };
+    if (dot(off, up) > 0) {
+        if (!in_air) in_air = true, air_changed();
+        const float goes = dot(speed, up);
+        auto* const items = dynamic_cast<CInventoryComponent*>(entity->way(Way::kInventory));
+        const float throws = items && items->whole_amount(kBoots) != 0 ? high_jump_y : jump_y;
+        if (canonical(throws * throws) < goes) then = times(up, goes);   // the original compares with the square, so hardly ever
+        else then = up.y > 0 ? times(up, throws) : times(times(up, throws), 0.5f);
+        keeps_speed();
+        constexpr uint16_t kActions = uint16_t(PlayerAction::kJump) | uint16_t(PlayerAction::kMove) | uint16_t(PlayerAction::kLook);
+        if (whole(then.y) < whole(0.7f))
+            if (auto* const input = dynamic_cast<CInputComponent*>(entity->way(Way::kInput))) input->ignore_for(kNoStick, {.actions = kActions, .to_right = true, .to_left = true}, false);
+    }
+    const Vector3 aside{canonical(up.y - up.z * 0.0f), canonical(up.z * 0.0f - up.x), canonical(up.x * 0.0f - up.y * 0.0f)};
+    then = plus(then, times(aside, dot(speed, aside)));
+    const float is_aside = dot(off, aside), much = canonical(entity->mC0 * 0.5f);
+    if (is_aside > much || is_aside < -much) {
+        const float by = is_aside > much ? kAside : -kAside;
+        then = plus(then, times(aside, by));
+        if (is_aside > much ? aside.y > 0.9f : aside.y < -0.9f) then = plus(then, times(aside, by));
+        keeps_speed();
+    }
+    if (then.y < -kFastestFall) then.y = -kFastestFall, then = times(over_length(then), kFastestFall);
+    speed = then;
+    jumps = false;
+}
+
 void CMorphBallMovement::ask_to_go(const Vector3& to, const Vector3* to_look, float much) {
     if (!is_enabled || !entity || !entity->on || !entity->in_play()) return;
     was_asked = true;
@@ -308,7 +364,10 @@ void CMorphBallMovement::ask_to_go(const Vector3& to, const Vector3* to_look, fl
     way = to;
     if (in_air) {
         if (stays) way.x = 0;
-        else if (side(way.x) * side(speed.x) < 0) speed.x = -speed.x;   // it turns round at once, as fast as before
+        else if (side(way.x) * side(speed.x) < 0) {
+            speed.x = -speed.x;                      // it turns round at once, as fast as before
+            if (!loses_speed && loses_once_turned) lose_speed_again();
+        }
     }
     if (to_look) {
         look = *to_look;
@@ -352,7 +411,7 @@ void CMorphBallMovement::go_faster(const Vector3& along, float delta) {
 
 // A speed that would turn round is none.
 void CMorphBallMovement::slow_down(const Vector3& along, float delta) {
-    if (!near(how_much, 0, kNothing) || !near(slides_seconds, 0, kNothing)) return;
+    if (!loses_speed || !near(how_much, 0, kNothing) || !near(slides_seconds, 0, kNothing)) return;
     const float goes = dot(along, speed);
     float left = canonical(goes - canonical(friction * canonical(goes * delta)));
     if (goes > 0 ? left < 0 : left > 0) left = 0;
@@ -492,6 +551,7 @@ void CMorphBallMovement::dies() { ask_for_samus(*g_game, false, true, StandsUp::
 void CMorphBallMovement::roll(float delta) {
     if (!is_enabled || !entity->on || !entity->in_play()) return;
     count_through_creatures(delta);
+    if (!loses_speed && loses_on_ground && !in_air) lose_speed_again();
     count(delta);
     StepFrame frame;
     frame.seconds = delta;

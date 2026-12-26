@@ -505,8 +505,10 @@ def into_blocks(rng, missiles=False, bombs=False):
             camera(rng, both, x, y)
             shooter(both, (x, y, 0))
             if bombs:
-                at = rng.choice(((x, y), (x, y), rng.choice(cells)[:2]))   # on a corner now and then
-                bomb(both, (*at, 0), width=rng.choice(WIDTHS), steps=rng.choice((3, 14)), after=lambda: both.do("b"))
+                width, (left, low, _) = rng.choice(WIDTHS), rng.choice(cells)
+                beside = rng.choice(((left + 100 + width, low + rng.uniform(0, 100)), (left - width, low + rng.uniform(0, 100)), (left + rng.uniform(0, 100), low + 100 + width), (left + 50, low - width)))
+                at = rng.choice(((x, y), (x, y), (left, low), beside))   # on a corner now and then, or just as far off as it reaches
+                bomb(both, (*at, 0), width=width, steps=rng.choice((3, 14)), after=lambda: both.do("b"))
                 both.do("T", more=floats(1 / 30))
                 continue
             if missiles:                                     # by a line, as here it has no collider

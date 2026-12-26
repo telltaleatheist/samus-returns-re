@@ -321,7 +321,7 @@ Each function with its size. "Part" says how much of a function rolling reaches,
 | not for rolling | functions |
 |---|---|
 | jumps, with "ITEM_SPRING_BALL" | 0x342FD0 (384) may, 0x342B48 (680) and its end 0x342E78 (344), 0x34320C (12), 0x341EC0 (8) |
-| bombs | 0x33C760 (1,288) thrown by one |
+| bombs | 0x33C760 (1,288) thrown by one, 0x5B23C0 (224) whether it may be, 0x5B1DF8 (576) which way |
 | the Spider Ball | 0x33E830 (1,788) begins and ends to be seen and heard, 0x3380EC (2,144) and 0x338B0C (2,324) along edges and round corners, 0x340668 (704), 0x33F860 (304), 0x33FF40 (172), 0x33FD98 (424), 0x341238 (376) what it holds on to, 0x33D400 (348) and 0x33D3F8 (8) that goes, 0x33D224 (468), 0x33DBF4 (376), 0x342864 (272) and 0x33AE0C (84) from one side to another, 0x33AE60 (628), 0x3432AC (604), 0x33F2DC (260), 0x341568 (284), 0x33D5F4 (464), 0x33DD80 (464), 0x34034C (300) seen and heard, 0x340FF0 (564) on something round |
 | the Spider Boost | 0x33FFEC (124) begins, 0x33C69C (196), 0x341684 (1,096), 0x34145C (268), 0x33F458 (740) ends at a wall |
 | names | 0x33DD6C, 0x340928, 0x341224, 0x341ACC (20 each) |
@@ -380,12 +380,23 @@ When she became the ball while she rose off a wall, the ball does so, too (+0x4D
 After each round (0x341EC8) and at the end (0x341AE0) the ground is looked for: 20 below what it touches, or 40 below when it touches nothing and was on the ground, so **it follows a slope or a low step down instead of flying off**. As it lands, the speed that it had
 along x goes along the floor.
 
+**The bomb jump** (0x33C760). A bomb's blast ([shots.md](shots.md), "The ball's bombs") throws the ball once, as soon as it reaches it, on the ground or in the air:
+
+- **Up** is away from what the ball lies on, in one of eight directions (0x5B1DF8): straight up, down or to a side only for what is within some 6 degrees of that, else the nearer slant. Without anything under it, it is straight up.
+- **When the ball's place is on that side of the bomb,** it gets the speed of the Spring Ball's jump that way, 1510, or 1740 with the High Jump Boots, whatever it had before. So on a floor it goes just as high, 300 in the first level, but letting go of a button doesn't cut it short.
+  Half as much when that way isn't upward at all. When less than 0.7 a second of it goes up, the stick and the jump button do nothing for 0.2 seconds.
+- **Aside:** when the ball's middle is more than half its size (+0xC0) to one side of the bomb, it also gets 600 to that side, and 600 more on a wall when that is up or down. What it had along there stays.
+- **Nothing slows it** without the stick (+0x306) until it is on the ground or the stick turns it round in the air (+0x307, +0x308).
+
+Left out: while the player is slowed the speed is 0.72 of that, and with each throw before the ball is on the ground again less (+0x4BC, `CTunableMorphBallMovement`'s five factors); that something may forbid it (the game's +0x130 and +0x134, which hold off the Spider Ball too; what sets them wasn't
+found); and what a bomb does to the Spider Ball, which lets go when it is near enough.
+
 **The Spring Ball.** With the item "ITEM_SPRING_BALL" the jump button (0x342FD0, 0x342B48) sends the ball up at 1510, or at 1740 with the High Jump Boots: some 300 and 400 high while the button is held, and much less when it is let go early. It must be on the ground, and not on
 a block that gives way under it. Left out: 0.72 of the speed while the player is slowed (the game's +0x128 is above 0, which a trigger's +0x175 counts up), and the jump's two sounds, of which chance takes one. Where it jumped and how far it came (+0x340 to +0x350) is kept by the original, and nothing in the ball's own code reads it.
 
 A stick that a script forces (+0x214) moves the ball only to the right: to the left it is pressed but never held (0x2DD9CC). Whether a script does that isn't known.
 
-**Left out:** the Spider Ball and its boost, being held inside the queen (+0x4A8), ground that turns the ball with it (0x2DD7F4, 0x2DDD08), a smart object under it being told (0x2DD420), the queen's mouth (+0x4E4), a push to the right while the game object's +0x14C is set (0x2DD6F0), Samus's own time while
+**Left out:** the Spider Ball and its boost, that no bomb throws a ball held inside the queen, being held inside the queen (+0x4A8), ground that turns the ball with it (0x2DD7F4, 0x2DDD08), a smart object under it being told (0x2DD420), the queen's mouth (+0x4E4), a push to the right while the game object's +0x14C is set (0x2DD6F0), Samus's own time while
 the game is slowed (0x2DD0C0), sounds and effects (0x33E830, 0x33F990, 0x340478, 0x1F2EC4), and that its model is told to look like the ball (0x553F20, 0x1437CC).
 
 
@@ -510,8 +521,8 @@ After these: the grapple, water, being hit, the ball
 - `player_changes`: Samus and the ball in one drawn level, of which either plays. The change both ways, forced or not, to the place found or not, with every action, while a crossing is faded or a player steps; between the changes both take steps. `find_room` (0x5AF6BC)
   and `drop_from` (0x2C4920) by themselves. After each what both movements hold, their places and what is still asked for are compared. Replaced in the original: 0x1E1470 (compared by `players`), the playing of the action, of which name, seconds and flags are compared, and
   where the player was put being told to creatures (0x15CF18). Not come to: the ball put just where she spins or hangs.
-- `ball_rolls`: the ball with its original class on flat floors, on slopes and in the air, with all that its stick can say, a forced stick, its input ending, beginning and deaf, as it rises off a wall, set back and turned off and on. Nothing stops it: +0x140 is set. Answered
-  with "no": effects and sounds, the jump (0x342FD0). Skipped: what its model is told (0x343240 to 0x343270).
+- `ball_rolls`: the ball with its original class on flat floors, on slopes and in the air, with all that its stick can say, a forced stick, its input ending, beginning and deaf, as it rises off a wall, set back, turned off and on, jumping, and thrown by bombs beside it from every side, with what holds it lying any way. Nothing stops it: +0x140 is set. Answered
+  with "no": effects and sounds. Skipped: what its model is told (0x343240 to 0x343270).
 - `ball_in_level`: the same between walls and steps, on a floor of lines with slopes, under ceilings as low as the ball, on shelves, with creatures, over gaps a little wider or narrower than the ball, and over blocks that give way, at any speed of time.
 - `samus_falls`: Samus made up, dropped from heights, on slopes, at ledges, along walls and into corners, over gaps, and under ceilings that are too low to stand; with creatures under her.
   After each whole step (+0x54 of her table) all that her movement holds, her place and her colliders are compared. The original's functions that are left out are answered with "no".

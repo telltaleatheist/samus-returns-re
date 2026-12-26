@@ -9,6 +9,7 @@
 #include "game/collision/space.h"
 #include "game/engine/game_steps.h"
 #include "game/reflection/declare.h"
+#include "game/world/ball_movement.h"
 #include "game/world/blocks.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity_lists.h"
@@ -118,10 +119,12 @@ void CBombMovement::blast_blocks(BlockGroup& group, const Vector3& at, const Tou
 
 bool CBombMovement::breaks(BlockKind kind) const { return kind <= BlockKind::kBomb; }
 
-// The one who plays isn't hurt. Left out: a ball is thrown (0x0033C760).
+// The one who plays isn't hurt, but a ball is thrown.
 void CBombMovement::blast_meets(CEntity& whom, const Touch& touch) {
-    if (&whom != game_entities().m_player.get()) blast_hits(whom, touch);
-    else if (!has_met(whom)) m_met.push_back(EntityHandle(&whom));
+    if (&whom != game_entities().m_player.get()) return blast_hits(whom, touch);
+    if (has_met(whom)) return;
+    m_met.push_back(EntityHandle(&whom));
+    if (auto* const ball = dynamic_cast<CMorphBallMovement*>(whom.way(Way::kMovement))) ball->thrown_by_bomb(entity->place.place());
 }
 
 // Whom it hurt it doesn't hurt again; one that it did no harm is hit in each step.
