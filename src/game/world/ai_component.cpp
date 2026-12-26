@@ -8,6 +8,7 @@
 #include "game/graphics/animation_nodes.h"
 #include "game/reflection/declare.h"
 #include "game/world/action_tags.h"
+#include "game/world/ai_navigation.h"
 #include "game/world/animation_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
@@ -183,8 +184,15 @@ void CAIComponent::renew() {
 
 void CAIComponent::put_away() { electrify(0); }
 
-// Left out: that its navigation stops (0x001E2360) and its attacks are no longer waited for (0x00180B24).
+// Left out: that its attacks are no longer waited for (0x00180B24).
 void CAIComponent::turned_off() {
+    if (CAINavigationComponent* const navigation = navigation_of(*entity)) {
+        NavigationOrder stand;
+        stand.kind = NavigationOrder::Kind::kStand;
+        stand.how_much = 0.0f;
+        stand.place = entity->place.place();
+        navigation->order(stand, true);
+    }
     const CAnimationComponent* const plays = animation_of(*entity);
     if (plays && action_has(*entity, "Can Blend to Relax")) start_action(*entity, plays->m_default.c_str(), kOnlyAfter);
 }
@@ -228,7 +236,7 @@ void CAIComponent::step(float delta) {
     if (!is_enabled || !entity || !entity->on || !entity->in_play() || !m_own) return;
     count_down(&m8C4, delta);
     add_once_begun(&m8CC, delta);
-    if (m8C8) m8C8 = false, m8CC = 0;                // without a navigation it is after nothing
+    if (m8C8) m8C8 = false, m8CC = 0;                // it is after nothing: only one that follows a path is
     add(&m198, delta);
     if (0 < m1D4) m1D4 = canonical(m1D4 - delta);
     add_to_one(stands_on_screen(*entity), &m_on_screen_for, &m_off_screen_for, delta);

@@ -5,6 +5,7 @@
 #include "game/reflection/declare.h"
 #include "game/world/action_tags.h"
 #include "game/world/ai_component.h"
+#include "game/world/ai_navigation.h"
 #include "game/world/entity.h"
 
 namespace msr::game {
@@ -99,6 +100,24 @@ bool CIsAIIgnored::holds() const {
 }
 
 bool CHasTrackAtCondition::holds() const { return m_entity && action_has(*m_entity, m_tag.c_str()); }
+
+BehaviorStatus CIdleAction::run(float) {
+    const CEntity* const target = m_entity ? target_of(*m_entity) : nullptr;
+    CAINavigationComponent* const navigation = target && ai_of(m_entity) ? navigation_of(*m_entity) : nullptr;
+    if (!navigation) return kRunning;
+    NavigationOrder stand;
+    stand.kind = NavigationOrder::Kind::kStand;
+    stand.how_much = 0.0f;
+    stand.place = m_entity->place.place();
+    if (m_looks_at_target) {
+        const float to = canonical(target->place.place().x - stand.place->x);
+        stand.look = Vector3{to > 0 ? 1.0f : to < 0 ? -1.0f : 0.0f, 0, 0};
+    } else if (const NavigationMode* const mode = navigation->mode()) {
+        stand.look = mode->m_order.look;
+    }
+    navigation->order(stand, true);
+    return kRunning;
+}
 
 void CWaitAction::begin() {
     m_waited = 0;

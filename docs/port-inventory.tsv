@@ -3185,7 +3185,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001A058C	1016	32		937	graphics-engine	high	file 937: reads its variable 00760C7C			
 001A0984	148				graphics-engine	weak	related code 0.62, strength 1.0: neighbors			
 001A0A18	316	8			unknown	none	no evidence			
-001A0B54	244				unknown	none	no evidence			
+001A0B54	244				unknown	none	no evidence	src/game/world/ai_navigation.cpp CAINavigationComponent::change_mode	ai	
 001A0C48	44				unknown	none	no evidence			
 001A0C74	4				unknown	none	no evidence			
 001A0C78	12				sdk	weak	related code 0.62, strength 1.0: neighbors			
@@ -4012,7 +4012,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D6A00	2000	104			unknown	none	no evidence	src/game/world/entity.cpp find_ways	entities entities_real	
 001D71D0	28				unknown	none	no evidence			001D71EC
 001D71EC	20	4			unknown	none	no evidence	src/game/world/callbacks_component.cpp CCallbacksComponent::goes_in	callbacks callbacks_real spawns_in_play	
-001D7200	468	16			unknown	none	no evidence	src/game/world/entity.cpp face	entities entities_real	
+001D7200	468	16			unknown	none	no evidence	src/game/world/entity.cpp face	ai entities entities_real	
 001D73D4	12				unknown	none	no evidence			001D73E0
 001D73E0	304	12			unknown	none	no evidence	src/game/world/entity.cpp put_at	entities entities_real	
 001D7510	112				unknown	none	no evidence			
@@ -4167,7 +4167,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E20A0	416	16			engine	weak	related code 0.86, strength 1.5: callers	src/game/world/actor_class.cpp CCharClassComponent::read	actor_files, actor_files_real	
 001E2240	256	16			world	weak	related code 0.74, strength 2.3: callers, callees	src/game/world/spawn_group.cpp CSpawnGroupComponent::begin	spawns spawns_in_play	
 001E2340	32				unknown	none	no evidence	src/game/world/spawn_group.cpp CSpawnGroupComponent::stop	spawns	
-001E2360	240				unknown	none	no evidence			
+001E2360	240				unknown	none	no evidence	src/game/world/ai_navigation.cpp CAINavigationComponent::order	ai	
 001E2450	240	24			sdk	likely	related code 1.00, strength 2.5: callers, neighbors			
 001E2540	304	64			sdk	high	same code as A Link Between Worlds 00112D70	src/game/graphics/vertex_format.cpp	set_vertex_format_001B49C4	
 001E2670	152	4			sdk	high	same code as A Link Between Worlds 00112EA0	src/game/graphics/vertex_format.cpp	set_vertex_format_001B49C4	
@@ -6318,7 +6318,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0025CAD0	76	4	create	901	enemies	high	class 0079A700: create			
 0025CB1C	16	4		901	enemies	high	class 0079A700: vtable	src/game/world/ai_states.h CAIIdleState::own_name	ai	
 0025CB2C	4		fields	901	enemies	high	class 0079A700: fields			
-0025CB30	304	16		901	enemies	high	class 0079A700: vtable			
+0025CB30	304	16		901	enemies	high	class 0079A700: vtable	src/game/world/ai_states.cpp CAIIdleState::step	ai	
 0025CC60	32	4		901	enemies	high	class 0079A700: sets its vtable			
 0025CC80	80	4		901	enemies	high	class 0079A700: vtable			
 0025CCD0	252	4			enemies	weak	related code 0.86, strength 1.0: neighbors			
@@ -6678,7 +6678,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00279B48	16			232	enemies	high	class 0077EA88: vtable			
 00279B58	4		fields	192	enemies	high	class 0077D4FC: fields	src/game/behavior/behaviors.cpp CGotoAction::declare	registrations	
 00279B5C	76	4	create	203	enemies	high	class 0077DADC: create			
-00279BA8	476	8		203	enemies	high	file 203: between 00279B5C and 00279D8C	src/game/behavior/behaviors.h CIdleAction::run	ai	
+00279BA8	476	8		203	enemies	high	file 203: between 00279B5C and 00279D8C	src/game/behavior/behaviors.cpp CIdleAction::run	ai	
 00279D84	8			203	enemies	high	file 203: between 00279B5C and 00279D8C	src/game/behavior/behaviors.h CBaseAction::abort	ai	
 00279D8C	88	48	fields	203	enemies	high	class 0077DADC: fields	src/game/behavior/behaviors.cpp CIdleAction::declare	registrations	
 00279DE4	16			203	enemies	high	class 0077DADC: vtable			
@@ -9799,10 +9799,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00326BC4	4				bosses	weak	related code 0.75, strength 1.5: vtable			
 00326BC8	4				unknown	none	no evidence			
 00326BCC	4				bosses	weak	related code 0.78, strength 1.5: vtable			
-00326BD0	208				unknown	none	no evidence			
-00326CA0	32				bosses	weak	related code 0.63, strength 1.5: vtable			
-00326CC0	88				bosses	weak	related code 0.60, strength 0.9: callers			
-00326D18	124	12			unknown	none	no evidence			
+00326BD0	208				unknown	none	no evidence	src/game/world/ai_navigation.cpp NavigationMode::take	ai	
+00326CA0	32				bosses	weak	related code 0.63, strength 1.5: vtable	src/game/world/ai_navigation.cpp NavigationMode::may_go	ai enemy_contacts	
+00326CC0	88				bosses	weak	related code 0.60, strength 0.9: callers	src/game/world/ai_navigation.cpp NavigationMode::step	ai	
+00326D18	124	12			unknown	none	no evidence	src/game/world/ai_navigation.h NavigationMode	ai	
 00326D94	16	4			samus	weak	related code 0.62, strength 1.0: neighbors			
 00326DA4	4			130	samus	high	class 0077AE38: vtable			
 00326DA8	236	24		130	samus	high	class 0077AE38: vtable			
@@ -11633,18 +11633,18 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003A15B0	32	4			enemies	weak	related code 0.67, strength 1.5: callers			
 003A15D0	4				unknown	none	no evidence			
 003A15D4	68	4	create	634	collision	high	class 0078D500: create			
-003A1618	456			634	collision	high	class 0078D500: vtable			
+003A1618	456			634	collision	high	class 0078D500: vtable	src/game/world/ai_navigation.cpp CAINavigationComponent::pre_begin_play	ai	
 003A17E0	32			634	collision	high	file 634: between 003A1618 and 003A18A4			
 003A1800	32			634	collision	high	file 634: between 003A1618 and 003A18A4			
 003A1820	32			634	collision	high	file 634: between 003A1618 and 003A18A4			
 003A1840	100			634	collision	high	file 634: between 003A1618 and 003A18A4			
 003A18A4	732	4		634	collision	high	class 0078D500: vtable			
-003A1B80	64			634	collision	high	class 0078D500: vtable			
+003A1B80	64			634	collision	high	class 0078D500: vtable	src/game/world/ai_navigation.cpp CAINavigationComponent::renew	ai	
 003A1BC0	100			634	collision	high	file 634: between 003A1B80 and 003A1C24			
 003A1C24	4		fields	634	collision	high	class 0078D500: fields			
 003A1C28	64			634	collision	high	class 0078D500: vtable			
-003A1C68	1032	28		634	collision	high	class 0078D500: vtable			
-003A2070	316	28		634	collision	high	class 0078D500: constructor			
+003A1C68	1032	28		634	collision	high	class 0078D500: vtable	src/game/world/ai_navigation.cpp CAINavigationComponent::step	ai	
+003A2070	316	28		634	collision	high	class 0078D500: constructor	src/game/world/ai_navigation.h CAINavigationComponent::CAINavigationComponent	ai	
 003A21AC	16			634	collision	high	class 0078D500: vtable			
 003A21BC	304	16		634	collision	high	class 0078D500: vtable			
 003A22EC	92	4	create	755	world	high	class 00792610: create			
@@ -13102,11 +13102,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003FC118	56	4		619	bosses	high	class 0078CA34: sets its vtable			
 003FC150	36	4		619	bosses	high	class 0078CA34: vtable			
 003FC174	32	4		619	bosses	high	class 0078CA34: vtable			
-003FC194	332				bosses	weak	related code 1.00, strength 1.2: neighbors			
-003FC2E0	336	8			bosses	weak	related code 1.00, strength 0.7: neighbors			
-003FC430	356	12			unknown	none	no evidence			
+003FC194	332				bosses	weak	related code 1.00, strength 1.2: neighbors	src/game/world/ai_navigation.cpp StandingMode::take	ai	
+003FC2E0	336	8			bosses	weak	related code 1.00, strength 0.7: neighbors	src/game/world/ai_navigation.cpp StandingMode::may_go	ai enemy_contacts	
+003FC430	356	12			unknown	none	no evidence	src/game/world/ai_navigation.cpp StandingMode::step	ai	
 003FC594	84	8			unknown	none	no evidence			
-003FC5E8	108	12			collision	weak	related code 0.68, strength 1.5: callers			
+003FC5E8	108	12			collision	weak	related code 0.68, strength 1.5: callers	src/game/world/ai_navigation.h StandingMode	ai	
 003FC654	16	4			unknown	none	no evidence			
 003FC664	24			772	bosses	high	class 0079300C: vtable			
 003FC67C	92	8	create	772	bosses	high	class 0079300C: create			
@@ -14243,7 +14243,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0042F524	212	12		355	enemies	high	class 00782F4C: accessor			
 0042F5F8	84	4		355	enemies	high	class 00782F4C: vtable			
 0042F64C	132	28	create	635	collision	high	class 0078D58C: create			
-0042F6D0	416	228	fields	635	collision	high	class 0078D58C: fields			
+0042F6D0	416	228	fields	635	collision	high	class 0078D58C: fields	src/game/world/ai_navigation.cpp CCharClassAINavigationComponent::declare	registrations	
 0042F870	16			635	collision	high	class 0078D58C: vtable			
 0042F880	120	16	create	327	bosses	high	class 00781FD4: create			
 0042F8F8	4		fields	327	bosses	high	class 00781FD4: fields			
@@ -18930,7 +18930,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B24A0	12	4	returns constant	725	samus	high	class 00791458: vtable			
 005B24AC	312	16			samus	weak	related code 0.62, strength 1.0: neighbors			
 005B25E4	4				unknown	none	no evidence	src/game/world/movement.cpp	movements movements_real	005B25E8
-005B25E8	224	12			unknown	none	no evidence			
+005B25E8	224	12			unknown	none	no evidence	src/game/world/movement.cpp CMovementComponent::motion_speed	ai	
 005B26C8	12				unknown	none	no evidence			
 005B26D4	56	4			unknown	none	no evidence	src/game/world/movement.cpp	movements movements_real	
 005B270C	236	4			unknown	none	no evidence			
@@ -22469,7 +22469,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006A9920	244				enemies	likely	related code 1.00, strength 2.4: callers	src/game/world/enemy_movement.cpp CEnemyMovement::change_state	enemy_movement	
 006A9A14	4				enemies	weak	related code 1.00, strength 1.0: neighbors			
 006A9A18	4				unknown	none	no evidence			
-006A9A1C	372				collision	weak	related code 0.75, strength 1.5: callers			
+006A9A1C	372				collision	weak	related code 0.75, strength 1.5: callers	src/game/world/ai_navigation.cpp CAINavigationComponent::step_modes	ai	
 006A9B90	4				unknown	none	no evidence			
 006A9B94	4				unknown	none	no evidence			
 006A9B98	244				unknown	none	no evidence			

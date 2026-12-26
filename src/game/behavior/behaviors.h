@@ -81,10 +81,9 @@ class CIdleAction : public CBaseAction {
     static CClass s_class;   // @ 0x0077DADC
     static void declare(Declare<CIdleAction>& d);                    // @ 0x00279D8C
     const CClass* get_class() const override { return &s_class; }
-    // Left out: the order to its navigation (0x001E2360) to stand, and to look at its target or where it looks. @ 0x00279BA8
-    BehaviorStatus run(float) override { return BehaviorStatus::kRunning; }
+    BehaviorStatus run(float delta) override;                        // @ 0x00279BA8
 
-    bool m_looks_at_target = true;                   // +0x18
+    bool m_looks_at_target = true;                   // +0x18, else to where it was told to look last
 };
 
 // vtable 0x006E0F48

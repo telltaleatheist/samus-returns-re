@@ -23,6 +23,7 @@
 #include "game/world/action_asked.h"
 #include "game/world/action_tags.h"
 #include "game/world/ai_component.h"
+#include "game/world/ai_navigation.h"
 #include "game/world/animation_component.h"
 #include "game/world/enemy_movement.h"
 #include "game/world/collision_component.h"
@@ -134,6 +135,7 @@ int main() {
     std::unique_ptr<CEnemyMovement> movement;
     std::unique_ptr<LevelShapes> level;              // these are for enemy_contacts.py
     std::unique_ptr<CCollisionComponent> body;
+    std::unique_ptr<CAINavigationComponent> navigation;
     std::vector<ColliderRow> hers, edge;
     CEntity player;
     Player her_movement;
@@ -252,6 +254,10 @@ int main() {
             if (point->m_edge) (void)point->m_edge->m_shape.release(), point->m_within.reset(), point->m_edge.reset();
             words >> text;
             if (text != "-") read_colliders(bytes_of(text), false, edge), point->stay_within(*edge[0].m_collider->m_shape);
+        } else if (what == "goal") {             // whether it has a navigation, which goes to that place
+            navigation = next() ? std::make_unique<CAINavigationComponent>() : nullptr;
+            entity->ways[size_t(Way::kAINavigation)] = navigation.get();
+            if (navigation) navigation->entity = entity.get(), navigation->pre_begin_play(), const_cast<NavigationMode*>(navigation->mode())->m_place = three();
         } else if (what == "how") {              // what else counts: more speed, half of what falls, the tree's word on a turn, whether it is stopped, and limits
             its->m80 = next(), animation->m_tree->m149 = next(), its->is_limited = next(), its->added = three(), its->more_speed = three();
         } else if (what == "pre_begin_play") {

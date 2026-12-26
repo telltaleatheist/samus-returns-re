@@ -28,6 +28,7 @@
 #include "game/tunables/world_tunables.h"
 #include "game/world/actor_class_parts.h"
 #include "game/world/ai_component.h"
+#include "game/world/ai_navigation.h"
 #include "game/world/ai_states.h"
 #include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
@@ -132,6 +133,8 @@ std::span<CClass* const> all_classes() {
         &game::CTunableCharClassZetaAIComponent::s_class,
         &game::CTunableCharClassZetaEvolvedAIComponent::s_class,
         &game::CTunableZetaAIComponent::s_class,
+        &game::CAINavigationComponent::s_class,
+        &game::CCharClassAINavigationComponent::s_class,
         &game::CAIBehaviorTreeState::s_class,
         &game::CCharClassAnimationComponent::s_class,
         &game::CTunableSwarmDamage::s_class,

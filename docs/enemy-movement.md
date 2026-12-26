@@ -47,11 +47,12 @@ After each round (0x2BC08C) it is on the ground if the mover says so and there i
 it is stopped: what it shows (+0x21C) becomes 6.
 
 **Where it may not go** (0x2BA748): into the box around the player. It ends as far before that as its class is long, or stays where it is if that would be behind it. Without `is_limited` (+0x21D) it goes there.
+Its [navigation](ai.md) has the last word, and in the original that takes the place of the end before the player: so only one without a navigation keeps off her. No mode of a navigation says no.
 
 ## Not ported yet
 
 - **That one seen from the side is on its other side after a turn** (0x34E040), for the names of its actions; and how an interpolation part goes to new angles.
-- **More of where it may not go:** not past the ends of its AI's path (0x2B9730), which only those that walk have, and what its navigation part says.
+- **More of where it may not go:** not past the ends of its AI's path (0x2B9730), which only those that walk have. Nothing else says no: that it is stopped there (+0x21C is 6) comes with that.
 - That its attack hears of what it touches (0x258400, 0x259568), and that the ground knows of who stands on it (0x2B9584).
 - With +0x3DC it goes on in another direction once at least; nothing found sets it.
 - **Along the ground:** 0x2B9BAC, 0x2BBE28, and the creatures that walk on walls (0x2B71E4).

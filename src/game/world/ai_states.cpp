@@ -1,11 +1,13 @@
 #include "game/world/ai_states.h"
 
 #include <algorithm>
+#include <cmath>
 
 #include "crt/arm_float.h"
 #include "game/behavior/behavior_tree.h"
 #include "game/reflection/declare.h"
 #include "game/world/ai_component.h"
+#include "game/world/ai_navigation.h"
 #include "game/world/entity.h"
 #include "game/world/life_component.h"
 
@@ -43,6 +45,25 @@ void CAIState::choose_next() {
     if (ai && ai->m_ignored) m_next = m_when_ignored;
     if (is_dead(target_of(*m_entity))) m_next = m_when_target_dead;
     if (is_dead(m_entity)) m_next = m_when_dead;
+}
+
+void CAIIdleState::step(float delta) {
+    constexpr float kHardly = 0x1.a36e2ep-14f;                    // 0.0001, from 0x0025CC58
+    CAIState::step(delta);
+    CAINavigationComponent* const navigation = navigation_of(*m_entity);
+    if (!navigation) return;
+    const Vector3 at = m_entity->place.place();
+    NavigationOrder stand;
+    stand.kind = NavigationOrder::Kind::kStand;
+    stand.how_much = 0.0f;
+    stand.place = at;
+    stand.look = Vector3{1, 0, 0};
+    if (const CEntity* const target = target_of(*m_entity)) {
+        const Vector3 its = target->place.place(), to{canonical(its.x - at.x), canonical(its.y - at.y), canonical(its.z - at.z)};
+        const float by = canonical(1.0f / canonical(canonical(std::sqrt(to.x * to.x + to.y * to.y + to.z * to.z)) + kHardly));
+        stand.look = Vector3{canonical(to.x * by), canonical(to.y * by), canonical(to.z * by)};
+    }
+    navigation->order(stand, true);
 }
 
 void CAIIdleState::choose_next() {

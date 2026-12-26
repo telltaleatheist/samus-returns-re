@@ -23,7 +23,9 @@
 #include "game/graphics/screen_point.h"
 #include "game/world/action_tags.h"
 #include "game/world/ai_component.h"
+#include "game/world/ai_navigation.h"
 #include "game/world/animation_component.h"
+#include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/life_component.h"
@@ -41,6 +43,20 @@ struct Looks : CComponent {
 };
 struct Life : CCharacterLifeComponent {
     HitResult hit(Hit&) override { return {}; }
+};
+
+// Says what it is asked for.
+struct Walks : CEnemyMovement {
+    void ask_to_go(const Vector3* way, const Vector3* look, const float* much) override {
+        std::printf("asks");
+        for (const float each : {way->x, way->y, way->z, look->x, look->y, look->z, *much}) std::printf(" %x", std::bit_cast<uint32_t>(each));
+        std::puts("");
+    }
+};
+// An AI that goes by its actions alone, or by its settings' speed.
+struct Gullugg : CGulluggAIComponent {
+    bool by_speed = false;
+    bool goes_by_motion_speed() const override { return by_speed; }
 };
 
 // Every file is the one that was sent.
@@ -121,6 +137,15 @@ void show(const CAIComponent& ai, const CEntity& entity) {
     if (its && its->m_tree) show_tree(*its->m_tree);
 }
 
+void show_way(const CAINavigationComponent& its) {
+    const auto put = [](const Vector3& each) { std::printf(" %x %x %x", bits(each.x), bits(each.y), bits(each.z)); };
+    std::printf("goes %d", its.m_has_order);
+    put(its.m_place), put(its.m_way), put(its.m_look);
+    std::printf(" %x %d", bits(its.m_how_much), its.m_is_held);
+    if (const NavigationMode* const mode = its.mode()) std::printf(" by %d", int(mode->m_kind)), put(mode->m_place), put(mode->m_look), std::printf(" %x", bits(mode->m_how_much));
+    std::puts("");
+}
+
 void show_values(CAIComponent& ai, const std::set<std::string>& names) {
     for (const std::string& name : names) {
         const StringId id(name.c_str());
@@ -162,7 +187,11 @@ int main() {
     Looks looks;
     std::unique_ptr<CEntity> entity, hers;
     std::unique_ptr<Life> life, her_life;
-    std::unique_ptr<CGulluggAIComponent> ai;
+    std::unique_ptr<Gullugg> ai;
+    std::unique_ptr<CAINavigationComponent> navigation;
+    std::unique_ptr<Walks> walks;
+    CCharClassEnemyMovement walks_so;
+    CCharClassAINavigationComponent goes_so;
     std::set<std::string> names;
     file::Registry devices;
     auto* const sent = static_cast<OneFile*>(devices.add(std::make_unique<OneFile>()));
@@ -175,12 +204,17 @@ int main() {
         const auto next = [&words] { uint32_t value = 0; return words >> value, value; };
         const auto real = [&next] { return std::bit_cast<float>(next()); };
         if (what == "new") {
-            ai = std::make_unique<CGulluggAIComponent>();
+            ai = std::make_unique<Gullugg>(), walks = std::make_unique<Walks>();
             entity = std::make_unique<CEntity>(), hers = std::make_unique<CEntity>();
             life = std::make_unique<Life>(), her_life = std::make_unique<Life>();
             entity->ways[size_t(Way::kLife)] = life.get(), entity->ways[size_t(Way::kAI)] = ai.get(), hers->ways[size_t(Way::kLife)] = her_life.get();
             CCharClassAIComponent& its = next() ? static_cast<CCharClassAIComponent&>(tree) : idle;
             its.m_sleeps_out_of_view = next();
+            navigation = next() ? std::make_unique<CAINavigationComponent>() : nullptr;
+            ai->by_speed = next(), walks_so.motion_speed = real();
+            walks->take_settings(&walks_so, false), walks->entity = entity.get();
+            entity->ways[size_t(Way::kMovement)] = entity->ways[size_t(Way::kEnemyMovement)] = walks.get(), entity->ways[size_t(Way::kAINavigation)] = navigation.get();
+            if (navigation) navigation->take_settings(&goes_so, false), navigation->entity = entity.get();
             files.reset(), files = std::make_unique<BehaviorTreeFiles>(devices);
             tree.m_tree = StringId("");
             if (words >> text) sent->data = bytes_in(text), tree.m_tree = StringId("a.bmtre"), tree.after_reading();
@@ -199,6 +233,8 @@ int main() {
             entity->steps_taken = next();
             const float x = real(), y = real(), z = real();
             entity->place.put_at({x, y, z});
+            const float her_x = real(), her_y = real(), her_z = real();
+            hers->place.put_at({her_x, her_y, her_z});
             tags.clear();
             while (words >> text) {
                 for (char& c : text) c = c == '_' ? ' ' : c;
@@ -229,6 +265,33 @@ int main() {
             ai->step(real());
         } else if (what == "turned_off") {
             ai->turned_off();
+        } else if (what == "goes") {
+            navigation->step(real());
+        } else if (what == "turned") {
+            navigation->turned({0, real(), 0});
+        } else if (what == "order") {
+            NavigationOrder order;
+            order.kind = NavigationOrder::Kind(next());
+            const bool every = next(), looks = next(), much = next(), where = next();
+            Vector3 look, place;
+            look.x = real(), look.y = real(), look.z = real();
+            const float how_much = real();
+            place.x = real(), place.y = real(), place.z = real();
+            if (looks) order.look = look;
+            if (much) order.how_much = how_much;
+            if (where) order.place = place;
+            navigation->order(order, every);
+        } else if (what == "nav_begins") {
+            navigation->pre_begin_play();
+        } else if (what == "nav_renews") {
+            navigation->renew();
+        } else if (what == "may_go") {
+            if (const NavigationMode* const mode = navigation->mode()) {
+                Vector3 from = mode->m_place, to = from, out{0, 0, 0};
+                from.x += real(), from.y += real(), from.z += real(), to.x += real(), to.y += real(), to.z += real();
+                const bool yes = mode->may_go(from, to, &out);
+                std::printf("may %d %x %x %x\n", yes, bits(out.x), bits(out.y), bits(out.z));
+            }
         } else if (what == "electrify") {
             ai->electrify(real());
         } else if (what == "calls") {            // a function by its name, with what an actor file or a script gives it
@@ -242,6 +305,7 @@ int main() {
             if (words >> text) names.insert(text);
         }
         show(*ai, *entity);
+        if (navigation) show_way(*navigation);
         show_values(*ai, names);
         std::puts(".");
         std::fflush(stdout);

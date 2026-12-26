@@ -12,6 +12,7 @@
 #include "game/world/actor_class_parts.h"
 #include "game/world/actor_classes.h"
 #include "game/world/ai_component.h"
+#include "game/world/ai_navigation.h"
 #include "game/world/aim_component.h"
 #include "game/world/enemy_life.h"
 #include "game/world/enemy_movement_settings.h"
@@ -75,6 +76,8 @@ void show_part(const CCharClassComponent& part) {
     if (const auto* const p = dynamic_cast<const CCharClassWeaponMovement*>(&part))
         std::printf(" %s %s %08x %08x %08x %08x", p->m_damage_name.c_str(), p->m_source_names.c_str(), p->m_kinds, uint32_t(p->m_type), uint32_t(p->m_lightning), uint32_t(p->m_strength));
     if (const auto* const p = dynamic_cast<const CCharClassProjectileMovement*>(&part)) std::printf(" %s %d", p->m_camera_effect.c_str(), p->m_looks_before);
+    if (const auto* const p = dynamic_cast<const CCharClassAINavigationComponent*>(&part))
+        show_one(p->m_looks_up), show_one(p->m_full_look_up_at), show_one(p->m_most_look_up), show_one(p->m_reached_at), show_one(p->m_looks_ahead);
     if (const auto* const p = dynamic_cast<const CCharClassEnemyMovement*>(&part)) {
         const auto show = [](const auto&... each) { (show_one(each), ...); };
         show(p->can_fall, p->initial_state, p->turn_180, p->idle, p->walking_relax, p->walking_front, p->walking_back, p->walking_front_begins, p->walking_back_begins,

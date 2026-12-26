@@ -2,7 +2,7 @@
 
 A creature's AI is a part of it, a `CAIComponent` (`ai_component.h`, vtable 0x6CC11C). It knows how things are around the creature, and has a state that says what it does. Most creatures' state goes
 through a behavior tree. Ported are the part's life, its step, the states, what scripts give it, and the tree with the nodes that the gullugg's has. The attacks and the paths aren't, so a creature
-goes through its tree but isn't told where to go or to attack by it. How it moves when it is told: [enemy-movement.md](enemy-movement.md).
+goes through its tree and is told to stand and where to look, but not to follow a path or to attack. How it moves when it is told: [enemy-movement.md](enemy-movement.md).
 Of the 3DS's classes with an AI of their own, ours has the gullugg's (`CGulluggAIComponent`), a flying creature.
 
 ## A step (0x25B630)
@@ -43,9 +43,21 @@ its parent, which goes to the front of the queue, and so does each child that be
 | `CBaseCondition` | asks, and answers yes and no with the statuses that it is given; "Running" asks again. `CIsDead`, `CIsElectrified`, `CIsAIIgnored`, `CHasTrackAtCondition` (a tag of its action) |
 | `CWaitAction` | waits some seconds, given as a number or as the name of a value or a setting |
 | `CSetCrazyEndAnimAction` | once its action has the tag "Allow Crazy End", starts the one that ends being crazy |
-| `CIdleAction` | goes on until it is aborted |
+| `CIdleAction` | goes on until it is aborted; in each step it orders the creature to stand where it is, and to look at its target, or with `m_bUpdateViewDirection` off to where it was last told to look |
 
 `CCanAttackCondition`, `CAttackAction` and `CFollowPathAction` have their fields only: the first says no, the second fails, the third goes on and does nothing.
+
+## Where it goes
+
+The part `CAINavigationComponent` (`ai_navigation.h`, vtable 0x6D6A5C) is between the AI and [the movement](enemy-movement.md). The AI gives it orders (0x1E2360): of what kind, where to look, how much of its speed to
+use, to which place. An order takes the place of the one before, or changes only what it says. From its first order on it tells the movement in each step (0x3A1C68) the way to the place, in the plane, the look and
+how much.
+
+There is one mode for each kind of order. Ported is the first, to stand: it goes to the place and stays there. Only those whose AI goes by the settings' speed (the gullugg's does) slow down for the last bit, so that
+they get there exactly (0x3FC430). In a step that would take it past the place it ends there (0x3FC2E0).
+
+It stands while it is dead or its action has the tag "Ignore AI Navigation". Orders to stand come from `CIdleAction`, from the state `IDLE` (0x25CB30), and when the creature is turned off (0x255894). One that is turned
+round by someone else is told to look to that side (in 0x1D7200).
 
 ## Electrified
 
@@ -70,7 +82,8 @@ Its settings name the creature's life ([life.md](life.md)). One whose AI says so
   0x180B24, 0x274AB8).
 - **Paths:** the level's (0x59D734), which `AddPresetLogicPath` (0x257A54, 0x257AFC) and `AddIdleLogicPath` (0x256898) name; whether a target can be reached by one (0x2590FC, 0x38D43C, 0x38D180); a path
   along the ground, for those who walk (0x25A344).
-- **Orders to its navigation:** 0x1E2360, and that `IDLE` looks at the target (0x25CB30).
+- **Of its navigation:** the modes 2 to 4, of which 2 follows a path (0x4075F4 with 0x406D08, 0x42C048, 0x4461B8); a function to call once it stands (an order's +0x1C); and that a mode goes on by how fast the joint
+  went that the tag "Ignore AI Navigation" names (in 0x3A1C68). What the part hears of its movement and its collision (0x3A1BC0, 0x3A1840) goes to the modes, and these four do nothing with it.
 - **What it hears of hits** (0x258084, 0x5A2448), and that it is one of four lists' members (0x5414F4, 0x5415B0, 0x54166C, 0x541724).
 - **Effects:** of the crazy (0x255EFC, 0x2657FC), the electrified, and an electric area (0x24A3CC, 0x24A70C, 0x5A3060).
 - **Its script's functions:** `PreBeginPlay`, `ConfigureEnemyDef`, `BeginPlay` (0x203D84, 0x25C1AC), and the one when a spawn point made it (0x25C400).

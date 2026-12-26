@@ -1,0 +1,119 @@
+// Where a creature goes: its AI gives the order, and this part tells its movement the way in each step. docs/ai.md, "Where it goes".
+#pragma once
+#include <cstdint>
+#include <memory>
+#include <optional>
+#include <vector>
+
+#include "game/world/actor_class.h"
+#include "game/world/component.h"
+
+namespace msr::game {
+
+class CEnemyMovement;
+
+// vtable 0x006DE938
+class CCharClassAINavigationComponent : public CCharClassComponent {
+ public:
+    static constexpr uint32_t k3dsSize = 0x4C;
+    static CClass s_class;   // @ 0x0078D58C
+    static void declare(Declare<CCharClassAINavigationComponent>& d);   // @ 0x0042F6D0
+    const CClass* get_class() const override { return &s_class; }
+
+    // How one that follows a path looks up or down as it goes; the names say by what
+    enum class LooksUp : int32_t { kNever, kAsItGoes, kTheOtherWay, kUp, kDown, kHorizontal };
+
+    LooksUp m_looks_up = LooksUp::kNever;            // +0x30
+    float m_full_look_up_at = 150.0f;                // +0x34
+    float m_most_look_up = 1.0f;                     // +0x38
+    float m_reached_at = 25.0f;                      // +0x3C, a point of its path
+    float m_looks_ahead = 120.0f;                    // +0x40, on its path
+    // +0x44 not kept, 8 bytes: 3 and 0.5; no name
+};
+
+// What its AI wants. vtables 0x006E441C and, to stand, 0x006E4794
+struct NavigationOrder {
+    enum class Kind : int32_t { kAny = 0, kStand = 1, kFollowPath = 2, kNone = 5 };   // 3 and 4 are left out
+
+    std::optional<Vector3> look;                     // +0x04
+    std::optional<float> how_much;                   // +0x14, of its speed, 0 to 1
+    // +0x1C not kept, 12 bytes: a function to call once it no longer moves; nothing ported gives one
+    Kind kind = Kind::kAny;                          // +0x28
+    std::optional<Vector3> place;                    // +0x2C, of one to stand: where
+};
+
+// One of the ways to go. @ 0x00326D18
+class NavigationMode {
+ public:
+    using Kind = NavigationOrder::Kind;
+    explicit NavigationMode(Kind kind) : m_kind(kind) {}
+    virtual ~NavigationMode() = default;
+
+    virtual void begins(Kind /*before*/) {}                          // vtable +0x08. @ 0x006BCD84
+    virtual void ends(Kind /*next*/) {}                              // vtable +0x0C. @ 0x006BCD80
+    virtual void step(float delta);                                  // vtable +0x10. @ 0x00326CC0
+    // All of an order, or only what it says. vtable +0x1C. @ 0x00326BD0
+    virtual void take(const NavigationOrder& order, bool all);
+    // Whether it may go from one place to another, and as far as it may. vtable +0x20. @ 0x00326CA0
+    virtual bool may_go(const Vector3& from, const Vector3& to, Vector3* out) const;
+
+    Kind m_kind;                                     // +0x08
+    CEntity* m_entity = nullptr;                     // +0x0C
+    Vector3 m_place{0, 0, 0};                        // +0x10, where it goes
+    Vector3 m_look{0, 0, 0};                         // +0x1C
+    float m_how_much = 0;                            // +0x28
+    const CCharClassAINavigationComponent* m_its = nullptr;   // +0x34
+    NavigationOrder m_order;                         // +0x38
+};
+
+// It goes to a place and stays there. vtable 0x006DBF3C. @ 0x003FC5E8
+class StandingMode : public NavigationMode {
+ public:
+    StandingMode() : NavigationMode(Kind::kStand) {}
+    void step(float delta) override;                                 // @ 0x003FC430
+    void take(const NavigationOrder& order, bool all) override;      // @ 0x003FC194
+    bool may_go(const Vector3& from, const Vector3& to, Vector3* out) const override;   // @ 0x003FC2E0
+
+    NavigationOrder m_to_stand;                      // +0x64, of the orders of its own kind
+};
+
+// vtable 0x006D6A5C. Left out: the modes 2 to 4, of which 2 follows a path (0x004075F4, 0x0042C048, 0x004461B8); and the joint that the tag
+// "Ignore AI Navigation" names, by whose motion such a mode goes on (+0x2404, in 0x003A1C68).
+class CAINavigationComponent : public CComponent {
+ public:
+    using Kind = NavigationOrder::Kind;
+    static constexpr uint32_t k3dsSize = 0x2438;
+    static CClass s_class;   // @ 0x0078D500
+    static void declare(Declare<CAINavigationComponent>& d);
+    const CClass* get_class() const override { return &s_class; }
+
+    CAINavigationComponent() = default;                              // @ 0x003A2070
+    void pre_begin_play() override;                                  // @ 0x003A1618
+    void renew() override;                                           // @ 0x003A1B80
+    void step(float delta) override;                                 // @ 0x003A1C68
+    void turned(const Vector3& angles) override;                     // that it looks to that side; in 0x001D7200
+
+    void order(const NavigationOrder& given, bool all);              // @ 0x001E2360
+    const NavigationMode* mode() const { return m_mode; }
+
+    bool m_has_order = false;                        // +0x2D
+    Vector3 m_place{0, 0, 0};                        // +0x30, where it goes
+    Vector3 m_way{0, 0, 0};                          // +0x3C, and the way there
+    Vector3 m_look{0, 0, 0};                         // +0x48
+    float m_how_much = 0;                            // +0x54
+    bool m_is_held = false;                          // +0x2401, its action has it stay
+
+ private:
+    void change_mode();                                              // to the next, if it has that. @ 0x001A0B54
+    void step_modes(float delta);                                    // @ 0x006A9A1C
+
+    std::vector<std::unique_ptr<NavigationMode>> m_modes;   // +0x68
+    NavigationMode* m_mode = nullptr;                // +0x60
+    Kind m_next = Kind::kNone;                       // +0x8C
+    bool m_is_stepping = false;                      // +0x90, the change waits. +0x91 not kept, 1 byte: always; nothing found sets it
+};
+
+// The navigation of a creature, or null.
+CAINavigationComponent* navigation_of(const CEntity& entity);
+
+}  // namespace msr::game

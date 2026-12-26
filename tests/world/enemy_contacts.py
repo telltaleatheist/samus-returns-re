@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """What stops a creature in the air, ours (src/game/world/enemy_movement.h) against the original's: whole steps (0x2B7530, 0x2BACF0, 0x2BA2B0 and all they call, as in `enemy_movement`)
 with the mover's two goes, against the player and against the level (0x2B80C4, 0x5B4F3C, 0x5A9960), what it does with each contact and each round (0x2B705C, 0x2BC08C, 0x2B9584), where
-it may not go (0x2BA748), that it turns round (0x2BC504, 0x25B61C), what it shows where it is stopped (0x2B8050), and the shape of the point that made it (0x38AC48). Creatures of drawn
+it may not go (0x2BA748, with what its navigation's standing mode says: 0x3FC2E0), that it turns round (0x2BC504, 0x25B61C), what it shows where it is stopped (0x2B8050), and the shape of the point that made it (0x38AC48). Creatures of drawn
 boxes fly, fall and land among drawn boxes and circles, with a player about. All that ours keeps is compared after each step, bit by bit. Then boxes fall on a floor: none is under it afterwards.
 
 Stood in for: the action's tags (0x1ED38C, 0x5B33F8), the start of one (0x1E1FF8), whether there is one of a name (0x203F64), the action at the end of a fall (0x353AF8), what walking and
 being seen from the side show (0x3B0AE4, 0x371FBC), and what the states do to the AI's path as they begin (0x371F74, 0x3B0F10, 0x3721E0). Not in ours, and not in it: a path that keeps
-one that walks between its ends (0x2B9730), the attack that hears of contacts (0x258400, 0x259568: here a creature has none), and the navigation part's say in where it may go.
+one that walks between its ends (0x2B9730), the attack that hears of contacts (0x258400, 0x259568: here a creature has none).
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import os
 import math
@@ -42,6 +42,7 @@ def at_touch(*_):
 
 uc.hook_add(guest.UC_HOOK_CODE, at_touch, begin=0x2B705C, end=0x2B705C)
 PLACES = {0x2BAAD0: "kept off her", 0x2BAAF8: "kept where it is"}     # in 0x2BA748
+PLACES[0x3FC400] = "ended where it went to"                          # in 0x3FC2E0
 for each in PLACES:
     uc.hook_add(guest.UC_HOOK_CODE, lambda _uc, at, *_: found.update([PLACES[at]]), begin=each, end=each)
 
@@ -128,6 +129,14 @@ class Original(alone.Original):
                 self.edge = word(point + 0x7C)
             guest.put(handle := room(12), 0, 1000, point)
             guest.put(self.life + 0x30, handle)
+        elif what == "goal":                                    # its navigation, with the standing mode and where that goes, or none
+            guest.put(e + 0x19C, 0)
+            if given[0]:
+                guest.put(navigation := room(0x64))
+                guest.put(navigation + 0x60, mode := room(0xA0))
+                guest.put(mode, 0x6DBF3C)
+                guest.put(mode + 0x10, *given[1:])
+                guest.put(e + 0x19C, navigation)
         elif what == "how":
             keeps, turns, limited, *numbers = given
             uc.mem_write(m + 0x80, bytes([keeps]))
@@ -196,8 +205,13 @@ def requests(rng):
         yield there(*dict.fromkeys(tags + ["Flying"] * flies), far=a((0, 800, 20, 2)), life=a((1, 1, 1, 0)))
         x, y = a((hers, a(spots)))
         angle = lambda: a((0, 0.5, -0.5, 1.5, -1.5, math.pi, u(-3, 3)))              # noqa: E731
-        yield poke(x + u(-250, 250), y + u(-250, 250), (u(-900, 900), u(-900, 900), 0) if rng.random() < 0.6 else (0, 0, 0), a((0, 1, 1)), a((0, 1)), a((0, 1, 1)), (angle(), angle(), 0))
+        x, y = x + u(-250, 250), y + u(-250, 250)
+        yield poke(x, y, (u(-900, 900), u(-900, 900), 0) if rng.random() < 0.6 else (0, 0, 0), a((0, 1, 1)), a((0, 1)), a((0, 1, 1)), (angle(), angle(), 0))
         yield ("how", a((0, 1)), a((0, 0, 0, 1)), a((1, 1, 1, 0)), *(bits(a((0, 0, u(-500, 500)))) for _ in range(2)), 0, *(bits(a((0, 0, u(-300, 300)))) for _ in range(2)), 0)
+        of, far, goes = u(-math.pi, math.pi), u(2, 40), a((0, 0, 1))
+        yield "goal", goes, bits(x + far * math.cos(of)), bits(y + far * math.sin(of)), 0
+        if goes:
+            yield "ask_to_go", 7, bits(math.cos(of)), bits(math.sin(of)), 0, bits(1), 0, 0, bits(1)
         for _ in range(9):
             of = u(-math.pi, math.pi)
             other = u(-math.pi, math.pi)

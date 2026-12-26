@@ -3,16 +3,18 @@
 0x5BA960, 0x5C967C), told of its play (0x255B68), taken into use anew (0x256560), put away (0x256BD8) and turned off (0x255894), its step (0x25B630 with 0x259580,
 0x2592F8, 0x255EFC), the states' (0x2CFC80 with 0x2CF7B0, and the five classes'), and three functions that scripts call (0x255A14, 0x2571C4, 0x259D98). With them its behavior
 tree (src/game/behavior/): the file, drawn, is read (0x28A274 with 0x289588, 0x289404), copied (0x5A5000 with 0x275974), its values given to the AI (0x5C9614), and its nodes
-run (0x27B414 with 0x29D3AC and the nodes' own functions). The original builds the tables of the nodes' classes itself (0x13CACC). What is around it, its times and which
+run (0x27B414 with 0x29D3AC and the nodes' own functions). And its navigation part (src/game/world/ai_navigation.h), made (0x3A2070), told of its play (0x3A1618), taken
+into use anew (0x3A1B80), given orders (0x1E2360, by the tree's idle node, the idle state, one that is turned off, and one that is turned round: 0x1D7200) and its step
+(0x3A1C68 with 0x6A9A1C and the standing mode's 0x3FC430, 0x3FC194, 0x3FC2E0). The original builds the tables of the nodes' classes itself (0x13CACC). What is around it, its times and which
 state follows which are drawn. All that ours keeps is compared after each call, bit by bit: with the tree's, its values, which nodes are on, and what each node keeps.
 
-Stood in for: the action's tags (0x1ED38C), the start of an action (0x1E1FF8), where it stands (0x1D9E7C), whether that is on the screen (0x1BE718), who plays (0x1A5654), the
+Stood in for: the movement, which says what it is asked for (its vtable +0xC8), the action's tags (0x1ED38C), the start of an action (0x1E1FF8), where it stands (0x1D9E7C), whether that is on the screen (0x1BE718), who plays (0x1A5654), the
 time (0x2498D0 reads it), whether it is a boss (0x1EB828: no), the class of a number in a file (0x275908),
 an action's tag with what it says (0x5B33F8), whether an action plays (0x19E888), what a spawn point has the settings and the script do (0x25C400), the effect of one that is crazy (0x26A488,
 0x2657FC), and the list of those that wait to attack (0x15D4F0, 0x15CF18, 0x180B24).
 Of three nodes only the settings are compared, and what they do is stood in for by what ours does: CCanAttackCondition (0x283610), CAttackAction (0x27AA68, 0x27A83C, 0x27A8E8)
 and CFollowPathAction (0x27F570, 0x27ED9C, 0x27F08C, 0x27F3E8).
-Not in it, as ours lacks them: its attacks (0x256930, 0x5BABF4 has none), a path, a navigation part, effects, a script part, which the entity here doesn't
+Not in it, as ours lacks them: its attacks (0x256930, 0x5BABF4 has none), a path and with it the navigation's modes 2 to 4, effects, a script part, which the entity here doesn't
 have; a node that waits for the end of its action (CSetEndAnimAction's m_bWaitAnimEnd, m_bSyncWithCurrent); a vector in a tree's file; that scripts give it a vector (0x2571C4) or paths of the level (0x257A54, 0x256898); its look as a placeholder (0x553F20).
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
@@ -48,6 +50,11 @@ def place():
     return 0
 
 
+def asked():
+    said.append("asks " + " ".join(f"{each:x}" for at, count in ((1, 3), (2, 3), (3, 1)) for each in guest.words(guest.arg(at), count)))
+    return 0
+
+
 def plays():
     stack = word(uc.reg_read(guest.arm.UC_ARM_REG_SP))
     if uc.reg_read(S0) != bits(-1.0) or stack:
@@ -70,6 +77,7 @@ def tag_says():
     return values
 
 
+ASKED = 0x2B951C                              # a function of a creature's movement; here in the place of the one that it is asked through
 signed_of = lambda value: value - (value >> 31 << 32)                            # noqa: E731
 for each in (0x1D1240, 0x1D1318, 0x1B3180, 0x1C5428):    # texts out of a stream, names that go, sections: the original's own, or nothing
     uc.hook_del(guest.HOOKS.pop(each))
@@ -79,12 +87,12 @@ for at, its in {0x1B3180: lambda: guest.arg(0), 0x19E928: lambda: room(guest.arg
                 0x15D4F0: lambda: 0, 0x15CF18: lambda: 0, 0x180B24: lambda: 0, 0x181D80: lambda: guest.arg(0), 0x256930: lambda: 0, 0x26A488: lambda: 0, 0x2657FC: lambda: 0, 0x1EB828: lambda: 0,
                 0x275908: lambda: BY_HASH.get(guest.arg(1), 0), 0x5B33F8: tag_says, 0x19E888: lambda: int("Plays" in now["tags"]), 0x25C400: lambda: 0,
                 0x283610: lambda: 0, 0x27AA68: lambda: 0, 0x27A83C: lambda: 6, 0x27A8E8: lambda: 7, 0x27F570: lambda: 0, 0x27ED9C: lambda: 2, 0x27F08C: lambda: 7,
-                0x27F3E8: lambda: 0}.items():
+                0x27F3E8: lambda: 0, 0x173384: lambda: 0, 0x163DE0: lambda: 0, ASKED: asked, 0x1337E8: lambda: 0}.items():
     guest.CALLED[at] = its
     guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
 
 NAMES = {0x708220: "Electrified", 0x70851C: "Ignore AI", 0x707FA4: "Can Blend to Relax", 0x707ECC: "bImpacted", 0x707EB4: "bDamaged", 0x707ED0: "bEntityImpacted",
-         0x708508: "ID", 0x708A64: "Params", 0x707D40: "Action", 0x7129A8: "Allow Crazy End"}
+         0x708508: "ID", 0x708A64: "Params", 0x707D40: "Action", 0x7129A8: "Allow Crazy End", 0x708520: "Ignore AI Navigation", 0x708F08: "Tweak Motion Speed", 0x708294: "Factor", 0x744354: "Not Known"}
 FUNCTIONS = {"AddLandmark": 0x255A14, "AddBlackboardParam": 0x2571C4, "SetNavPathPolyGenerationType": 0x259D98}
 CLASSES = {0x779C90: b"CAIInitialState", 0x79A700: b"CAIIdleState", 0x78D830: b"CAIBehaviorTreeState"}   # their records begin with their names
 # Of each class: its record, its parent, what makes one and what declares its fields. The nodes, and the settings, whose fields a node may name.
@@ -107,7 +115,7 @@ FLAGS = (0x48, 0x49, 0x8C0, 0x8C8, 0x21E)
 
 
 class Original:
-    def new(self, tree, sleeps, data=b""):
+    def new(self, tree, sleeps, navigates, by_speed, speed, data=b""):
         guest.begin()
         for each, text in NAMES.items():
             guest.new_name(each, text.encode())
@@ -138,6 +146,22 @@ class Original:
         guest.put(self.animation + 0x30, room(4))         # its tree, which the stand-ins never read
         guest.put(self.model + 0x30, held)
         self.held, self.tree = held, tree
+        self.movement, table, its = room(0x3E4), room(0x140), room(0x40)
+        guest.put(self.movement, table)
+        guest.put(table + 0xC8, ASKED)
+        guest.put(self.movement + 8, self.entity)
+        guest.put(self.movement + 0x144, its)
+        guest.put(its + 0x30, speed)
+        guest.put(self.entity + 0x148, self.movement)
+        self.navigation = room(0x2438) if navigates else 0
+        guest.put(self.entity + 0x19C, self.navigation)
+        if navigates:
+            guest.call(0x3A2070, self.navigation)
+            guest.put(self.navigation + 8, self.entity)
+            guest.put(self.navigation + 0x28, room(0x4C))
+        guest.put(guest_table := room(0x200), *guest.words(word(self.ai), 0x80))
+        guest.put(guest_table + 0x84, 0x5B6B68 if by_speed else 0x5A0ACC)
+        guest.put(self.ai, guest_table)
         if not data:
             return
         for each, (record, parent, creates, declares) in TABLES.items():
@@ -216,8 +240,11 @@ class Original:
         if what == "new":
             self.new(*given)
         elif what == "there":
-            on, enabled, waits, animated, now["model"], now["out"], now["screen"], life, hers, who, steps, *where = given[:14]
-            now["place"], now["tags"] = where, set(given[14:]) if animated else set()
+            on, enabled, waits, animated, now["model"], now["out"], now["screen"], life, hers, who, steps, *where = given[:17]
+            now["place"], now["tags"] = where[:3], set(given[17:]) if animated else set()
+            for i in range(3):
+                guest.put(self.entity + 0x70 + 0x10 * i, where[i])
+                guest.put(self.hers + 0x70 + 0x10 * i, where[3 + i])
             now["player"] = (0, self.hers, self.entity)[who]
             uc.mem_write(self.entity + 0x1C4, bytes([on]))
             uc.mem_write(self.ai + 0x18, bytes([enabled]))
@@ -243,6 +270,28 @@ class Original:
         elif what in ("step", "electrify"):
             uc.reg_write(S0, given[0])
             guest.call(0x25B630 if what == "step" else 0x2592F8, self.ai)
+        elif what in ("goes", "turned"):
+            if what == "goes":
+                uc.reg_write(S0, given[0])
+                guest.call(0x3A1C68, self.navigation)
+            else:
+                uc.mem_write(at := room(12), struct.pack("<3I", 0, given[0], 0))
+                guest.call(0x1D7200, self.entity, at)
+        elif what == "order":                                   # its kind, whether it is all, and what it says: a look, how much, a place, each or not
+            kind, every, looks, much, where, *its = given
+            guest.put(at := room(0x3C), 0x6E4794, *its[:3], looks, its[3], much, 0, 0, 0, kind, *its[4:7], where)
+            guest.call(0x1E2360, self.navigation, at, every)
+        elif what in ("nav_begins", "nav_renews"):
+            guest.call(0x3A1618 if what == "nav_begins" else 0x3A1B80, self.navigation)
+        elif what == "may_go":
+            if mode := word(self.navigation + 0x60):
+                wanted = guest.words(mode + 0x10, 3)
+                at = room(36)
+                for i, each in enumerate(given):
+                    uc.mem_write(at + 4 * i, struct.pack("<f", min(max(struct.unpack("<f", struct.pack("<I", wanted[i % 3]))[0], -1e9), 1e9) + each))
+                guest.call(0x3FC2E0, mode, at, at + 12, at + 24)
+                yes = uc.reg_read(guest.R[0])
+                said.append(f"may {yes} " + " ".join(f"{each:x}" for each in guest.words(at + 24, 3)))
         elif what == "came":
             guest.call(0x5C9614 if self.tree else 0x25C400, self.ai)
         elif what == "calls":
@@ -255,7 +304,7 @@ class Original:
             guest.call(FUNCTIONS[given[0]], self.ai, at)
         else:
             guest.call({"start": 0x2557C4, "pre_begin_play": 0x255B68, "renew": 0x256560, "put_away": 0x256BD8, "turned_off": 0x255894}[what], self.ai)
-        return said + list(self.state()) + sorted(self.kept())
+        return said + list(self.state()) + list(self.goes()) + sorted(self.kept())
 
     def state(self):
         a = self.ai
@@ -277,6 +326,11 @@ class Original:
         if self.tree and (tree := word(states[1] + 0x38)):
             yield from self.behavior(tree)
 
+    def goes(self):
+        if n := self.navigation:
+            mode, x = word(n + 0x60), lambda at, count: " ".join(f"{each:x}" for each in guest.words(at, count))
+            yield f"goes {byte(n + 0x2D)} {x(n + 0x30, 10)} {byte(n + 0x2401)}" + (f" by {word(mode + 8)} {x(mode + 0x10, 7)}" if mode else "")
+
     def kept(self):
         names = {guest.hash_of(text): text.decode() for text in guest.ids}
         sections, numbers, count = guest.words(self.ai + 0x23C, 3)
@@ -297,7 +351,7 @@ NAN = 0x7FC00000
 LEFT = tuple(map(bits, (0, 0, 0, 0.01, 1 / 60, 1 / 30, 1, 5, -1, -0.0, 1e-40))) + (NAN,)
 SINCE = tuple(map(bits, (-1, -1, 0, 0, -0.0, 0.5, 7, -1e-40, -0.01)))
 DELTAS = (*map(bits, (1 / 60, 1 / 60, 1 / 30, 1 / 30, 1, 0) * 3), NAN)
-TAGS = ("Electrified", "Ignore_AI", "Can_Blend_to_Relax", "Crazy", "Allow_Crazy_End", "Names_Other", "Refused", "Plays")   # the last three are the test's own
+TAGS = ("Electrified", "Ignore_AI", "Can_Blend_to_Relax", "Crazy", "Allow_Crazy_End", "Ignore_AI_Navigation", "Names_Other", "Refused", "Plays")   # the last three are the test's own
 VTABLES = {"CParallel": 0x6E4160, "CSelector": 0x6E41B4, "CSequence": 0x6E4208, "CRepeat": 0x6E3FAC, "CIsDead": 0x6E3F50, "CIsElectrified": 0x6E1288, "CIsAIIgnored": 0x6E0F9C,
            "CHasTrackAtCondition": 0x6E1EE0, "CCanAttackCondition": 0x6E1B70, "CIdleAction": 0x6E0E44, "CWaitAction": 0x6E0F48, "CSetCrazyEndAnimAction": 0x6E240C,
            "CAttackAction": 0x6E1104, "CFollowPathAction": 0x6E1704}
@@ -337,26 +391,37 @@ def requests(rng):
     a = rng.choice
     tree = a((0, 1))
     has_file = tree and rng.random() < 0.6
-    yield ("new", tree, a((0, 1, 1)), *((tree_file(rng),) if has_file else ()))
+    navigates = a((0, 1, 1))
+    yield ("new", tree, a((0, 1, 1)), navigates, a((0, 1)), bits(a((0, 1, 120, 300))), *((tree_file(rng),) if has_file else ()))
     yield ("start",)
     if rng.random() < 0.8:
         yield ("renew",)
     yield ("pre_begin_play",)
+    if navigates:
+        yield ("nav_begins",)
     if tree and rng.random() < 0.7:
         yield ("came",)
     text = lambda *all: b"".join(each.encode() + b"\0" for each in all)         # noqa: E731
     landmarks = 0
     for _ in range(4):
+        here = [a((0, 1.5, -2000, 750.25)) for _ in range(3)]
         yield ("there", *(a((1, 1, 1, 1, 1, 0)) for _ in range(2)), a((0, 0, 0, 0, 1)), a((0, 1, 1, 1)), a((0, 1)), a((0, 1)), a((0, 1)), a((0, 1, 1, 1, 2)), a((0, 1, 1, 1, 2)), a((0, 1, 1, 1, 2)),
-               a((0, 1, 2, 3)), *(bits(a((0, 1.5, -2000, 750.25))) for _ in range(3)), *(tag for tag in TAGS if rng.random() < 0.4))
+               a((0, 1, 2, 3)), *map(bits, here), *(bits(a((0, 1.5, -2000, 750.25))) for _ in range(3)), *(tag for tag in TAGS if rng.random() < 0.4))
         if rng.random() < 0.6:
             yield ("poke", *(a(LEFT if at in (0x1A4, 0x1D4, 0x2D4, 0x8C4, 0x220) else SINCE) for at in TIMES), *(a((0, 0, 1)) for _ in FLAGS))
         if rng.random() < 0.5:
             yield "link", a((0, 1, 2) if tree else (0, 1, 2, 3)), a((0, 0, 1))
-        for _ in range(5):
-            what = a(("step", "step", "step", "step", "electrify", "renew", "put_away", "turned_off", "start", "calls", "calls", "came"))
-            if what == "step":
+        for _ in range(8 if navigates else 5):
+            what = a(("goes", "goes", "goes", "goes", "order", "order", "turned", "nav_renews", "may_go", "may_go") if navigates and rng.random() < 0.5 else ("step", "step", "step", "step", "electrify", "renew", "put_away", "turned_off", "start", "calls", "calls", "came"))
+            if what in ("step", "goes"):
                 yield what, a(DELTAS)
+            elif what == "order":
+                yield (what, a((1, 1, 1, 0, 5)), *(a((0, 1)) for _ in range(4)), *(bits(a((0, 1, -1, 0.5))) for _ in range(3)), bits(a((0, 1, 1, 0.5))),
+                       *(bits(each + a((0, 0, 1.5, -2.5, 40))) for each in here))
+            elif what == "turned":
+                yield what, bits(a((0, 1.5, -1.5, -0.0, float("nan"))))
+            elif what == "may_go":
+                yield what, *(a((0.0, 5.0, -5.0, 0.5, 40.0, -80.0)) for _ in range(6))
             elif what == "electrify":
                 yield what, a(LEFT)
             elif what == "calls":
@@ -381,7 +446,7 @@ def main():
     ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 
     def send(*line):
-        print(*(each if isinstance(each, str) else each.hex() if isinstance(each, bytes) else f"{each:x}" for each in line), file=ours.stdin, flush=True)
+        print(*(each if isinstance(each, str) else each.hex() if isinstance(each, bytes) else f"{bits(each):x}" if isinstance(each, float) else f"{each:x}" for each in line), file=ours.stdin, flush=True)
         answer = []
         while (its := ours.stdout.readline()) not in (".\n", ""):
             answer.append(its.rstrip("\n"))
@@ -393,7 +458,9 @@ def main():
             wanted, got = theirs.do(*line), send(*line)
             count += 1
             found[line[0]] += 1
-            for case, there in (("plays", wanted[0][:5] == "plays"), ("INITIAL after", any(each.startswith("states INITIAL after ") and "none" not in each for each in wanted)),
+            for case, there in (("asks", wanted[0][:5] == "asks "), ("goes by itself", wanted[0][:5] == "asks " and wanted[0].split()[1] not in ("0", "80000000")),
+                                ("held", line[0] == "goes" and any(each[:5] == "goes " and each.split()[12] == "1" for each in wanted)), ("may go", wanted[0][:5] == "may 1"), ("slows down", wanted[0][:5] == "asks " and wanted[0].split()[7] not in ("0", "3f000000", "3f800000")),
+                                ("plays", wanted[0][:5] == "plays"), ("INITIAL after", any(each.startswith("states INITIAL after ") and "none" not in each for each in wanted)),
                                 ("sleeps", line[0] == "step" and wanted[-1] and any(each[:4] == "part" and each.split()[-3] == "1" for each in wanted)),
                                 ("tasks", line[0] == "step" and any(each[:6] == "tasks " for each in wanted)), ("ends early", any(each[:6] == "tasks " and " 1:end" in each for each in wanted)),
                                 *((kind, line[0] == "step" and any(each.split()[2] == kind for each in wanted if each[:5] == "node ")) for kind in VTABLES),
@@ -401,10 +468,10 @@ def main():
                 found[case] += there
             if wanted != got:
                 raise SystemExit(f"request {count}: {line}\n  original {wanted}\n  ours     {got}")
-    for case in ("step", "electrify", "link", "turned_off", "plays", "INITIAL after", "sleeps", "kept b", "kept i", "kept f", "kept s", "tasks", "ends early", *VTABLES):
-        if found[case] < 50:
+    for case in ("asks", "goes by itself", "held", "may go", "turned", "order", "slows down", "step", "electrify", "link", "turned_off", "plays", "INITIAL after", "sleeps", "kept b", "kept i", "kept f", "kept s", "tasks", "ends early", *VTABLES):
+        if found[case] < (20 if case == "slows down" else 50):
             raise SystemExit(f"hardly any case of {case}: {found}")
-    print(f"{count} requests alike, {found['step']} steps, {found['plays']} actions started")
+    print(f"{count} requests alike, {found['step']} steps, {found['asks']} times asked to go, {found['plays']} actions started")
 
 
 if __name__ == "__main__":

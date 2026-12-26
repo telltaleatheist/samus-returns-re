@@ -18,6 +18,7 @@
 #include "game/reflection/declare.h"
 #include "game/world/action_tags.h"
 #include "game/world/ai_component.h"
+#include "game/world/ai_navigation.h"
 #include "game/world/animation_component.h"
 #include "game/world/collision_component.h"
 #include "game/world/entity.h"
@@ -405,19 +406,21 @@ void CEnemyMovement::round_done(const MoveRound& round) {
 }
 
 // Left out: the ends of the path of its AI, between which one that walks stays (0x002B9730). Its "Ignore Cant Fall" and its settings' +0x54 are for that alone.
+// What its navigation says takes the place of the end before the player's box, as in the original.
 bool CEnemyMovement::may_go(const Vector3& from, const Vector3& to, Vector3* out) const {
     if (!is_limited) return true;
     *out = to;
-    CEntity* const player = player_to_hurt();
-    if (!player) return true;
-    Contacts contacts;
-    const Bounds2 box = box_of(*player);
-    box_meets_segment(box, plane::xy(from), plane::xy(to), true, contacts);
-    if (contacts.m_count == 0) return true;
-    const Vector3 along = direction(minus(to, from));
-    *out = minus(contacts.m_all[0].m_at, scaled(along, entity->mC0));
-    if (crt::le_or_nan(canonical(dot(along, direction(minus(*out, from)))), 0)) *out = from;
-    return true;
+    if (CEntity* const player = player_to_hurt()) {
+        Contacts contacts;
+        box_meets_segment(box_of(*player), plane::xy(from), plane::xy(to), true, contacts);
+        if (contacts.m_count != 0) {
+            const Vector3 along = direction(minus(to, from));
+            *out = minus(contacts.m_all[0].m_at, scaled(along, entity->mC0));
+            if (crt::le_or_nan(canonical(dot(along, direction(minus(*out, from)))), 0)) *out = from;
+        }
+    }
+    const CAINavigationComponent* const navigation = entity->way(Way::kAI) ? navigation_of(*entity) : nullptr;
+    return navigation && navigation->mode() ? navigation->mode()->may_go(from, to, out) : true;
 }
 
 void CSideEnemyMovement::begin_play() {

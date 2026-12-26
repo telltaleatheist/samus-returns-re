@@ -79,7 +79,7 @@ class CAIIdleState : public CAIState {
     static void declare(Declare<CAIIdleState>& d);
     const CClass* get_class() const override { return &s_class; }
     const char* own_name() const override { return "IDLE"; }      // @ 0x0025CB1C
-    // Left out: that it looks at its target, an order to its navigation (0x0025CB30).
+    void step(float delta) override;                              // it stands and looks at its target. @ 0x0025CB30
     void choose_next() override;                                  // @ 0x002553C8
 
     Handle<CAIBaseState> m_after;                     // +0x38
