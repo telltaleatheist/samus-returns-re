@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <memory>
+#include <string>
 
 #include "crt/arm_float.h"
 #include "crt/arm_int.h"
@@ -24,6 +25,7 @@
 #include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/model_component.h"
 #include "game/world/nav_mesh.h"
 #include "game/world/projectile_movement.h"
 #include "game/world/scenario.h"
@@ -141,6 +143,44 @@ void CCharClassAIComponent::add_states(AIStateMachine& to, CEntity& creature) co
 void CCharClassBehaviorTreeAIComponent::add_states(AIStateMachine& to, CEntity& creature) const { add_two<CAIBehaviorTreeState>(to, creature); }
 
 Struck CCharClassAIComponent::struck_by_action(const CEntity& own) { return action_has(own, "Allow Crazy") ? Struck::kCrazy : Struck::kPushed; }
+
+const char* CAIComponent::side_away_from(const Vector2& toward) const {
+    if (!own() || own()->m_follows != CCharClassAIComponent::Follows::kWalls) return crt::gt_or_nan(toward.x, 0) ? "left" : "right";
+    const Matrix& stands = entity->place.matrix();
+    return crt::lt_or_nan(canonical(canonical(-stands.rows[1][1] * toward.x) + canonical(stands.rows[0][1] * toward.y)), 0) ? "left" : "right";
+}
+
+void CAIComponent::thrown_back(CEntity&) {
+    m2C4 = 0;
+    if (auto* const movement = dynamic_cast<CEnemyMovement*>(entity->way(Way::kEnemyMovement))) movement->turn_to_player();
+}
+
+bool CAIComponent::push(CEntity& by) {
+    constexpr float kSoon = 0x1.19999ap+1f;              // seconds, 2.2
+    if (!entity->way(Way::kAnimation) || action_has(*entity, "Ignore Push")) return false;
+    const Vector3 from = foot_of(by), at = entity->place.place();
+    const std::string side = side_away_from({canonical(from.x - at.x), canonical(from.y - at.y)});
+    bool of_no_side = false;
+    const auto plays = [&](const char* name) {
+        if (start_action(*entity, (side + name).c_str(), kAgain)) return true;
+        return of_no_side = start_action(*entity, name, kAgain);
+    };
+    bool is_pushed = false;
+    if (action_has(*entity, "Crazy")) {
+        is_pushed = plays("crazypush");
+    } else {
+        if (m2C8 != -1.0f && plane::whole(m2C8) < plane::whole(kSoon)) is_pushed = plays("pushshort");
+        is_pushed = is_pushed || plays("push");
+    }
+    auto* const movement = is_pushed ? dynamic_cast<CMovementComponent*>(entity->way(Way::kMovement)) : nullptr;
+    if (!movement) return is_pushed;
+    movement->set_speed({0, 0, 0});
+    if (auto* const creatures = dynamic_cast<CEnemyMovement*>(movement)) {
+        creatures->turn_to_player();
+        if (of_no_side) entity->place.take_angles(creatures->angles_on_path()), entity->was_turned = true;
+    }
+    return true;
+}
 
 void CAIComponent::declare(Declare<CAIComponent>& d) {
     using C = CAIComponent;

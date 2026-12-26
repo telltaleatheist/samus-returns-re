@@ -283,4 +283,10 @@ void CModelUpdaterComponent::show_random_part(MemoryStream& given) {
     for (int64_t i = first; i <= last; ++i) show_part(StringId((start + std::to_string(i)).c_str()), i == chosen);
 }
 
+Vector3 foot_of(const CEntity& entity) {
+    const Vector3 at = entity.place.place();
+    const auto* const model = dynamic_cast<const CModelUpdaterComponent*>(entity.way(Way::kModelUpdater));
+    return {at.x, crt::canonical(at.y - (model ? model->m_floor : 0.0f)), at.z};
+}
+
 }  // namespace msr::game

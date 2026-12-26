@@ -30,21 +30,32 @@ What comes of it (0x302DFC) is decided by who it is:
 
 - **Nothing** for the dead, and in an action with the tag "Ignore Melee Hit". Such a one can still be struck later in the same blow.
 - **A creature** answers by its AI's settings (vtable +0x3C). The usual one answers nothing (0x5BAA44). The hornoad (0x5C4EB0) and the gullugg (0x5C4E50) are pushed, unless their action has the tag "Allow Crazy", as while they charge: then the blow was
-  **in time**.
+  **in time**. What becomes of it is below.
 - **A thing** whose life part is open to melee takes a hit with a damage of 1000 (0x3041C8).
-- **One that blocks** (no creature that is ported does) makes her play "meleefail", at a ledge "meleehangfail".
+- **One that blocks** (no creature that is ported does) makes her play "meleefail", at a ledge "meleehangfail". Only while she has the part that aims (her +0x1A8).
 
 After a blow in time she may strike again at once. If her action has the tag "Melee Success Action" and she isn't in the air, she plays the action that it names, with "back" at its end when the creature is behind her and there is one, and her gun is
 charged in full ([shots.md](shots.md)).
 
+## What becomes of the creature
+
+- **In time it is thrown back** (0x301E04, its AI's vtable +0xE0, 0x255ACC): it turns to her, and plays "crazyinit", or "crazy" without one, which it stays in until its AI has it end ([attacks.md](attacks.md)). Not in an action with the tag
+  "Ignore Crazy".
+- **Out of time it is pushed** (vtable +0xE4, 0x255E28, with 0x25BC64): it plays "push", and turns to her. While it is "Crazy" it plays "crazypush" instead, and when it was pushed less than 2.2 seconds
+  before, "pushshort" goes first. Not in an action with the tag "Ignore Push".
+- Of each such action one with "left" or "right" before its name goes first: the side away from her (0x5A0584).
+- **It is kept off her** (the end of 0x302DFC): in 0.03 seconds, whatever its action does meanwhile, it is brought to where her collider's reach ends, but never nearer to her than it is. One that stands on the ground stays at its height.
+- **The effect** "melee", or "meleesuc" in time (0x301920), is fired there, and points to where the creature goes: with what its action moves it from first to last.
+
 ## Not ported yet
 
-- **What becomes of the creature:** that it is thrown back (0x301E04) or pushed (0x25BC64, by its AI's vtable +0xE4), and kept as far away as her collider reaches (0x345CA0, 0x3455F4). A frozen one is hit instead. And that a blow in time guards her from
-  an attack: 0x3099DC, 0x5AD58C, 0x308D14.
+- **That a blow in time guards her from an attack:** 0x3099DC, 0x5AD58C, 0x308D14.
+- **Whom her aim is locked on** (that part's +0x254): while there is one, a blow that is blocked shows nothing (0x3030C0).
+- **A frozen creature** is hit instead of pushed (its AI's vtable +0xE8, 0x2560EC, 0x255E08, 0x2560D4). And that one is brought to a height that fits her blow (0x258418, 0x345DB4).
 - **Swarms** ("CONTROLLER", "BILLBOARD") that a blow touches: 0x125C50, 0x125F30.
 - **What a boss does about it:** that its attack is blocked by a blow in time (0x5ACD34, 0x307B88, 0x372264).
 - **The camera "MELEE"** (0x2F4010), which a blow that struck back asks for in the rest of 0x2A1370, and the lock on the creature that belongs to it.
-- **Effects:** the trail ("meleetrail", "meleetrailend", by 0x1C5C40) and those of a blow that hits (0x301920, 0x3044EC, 0x30504C). And the sounds, which are the scripts "OnMeleeAttack", "OnMeleeAttackPush", "OnMeleeAttackCrazy", "OnMeleeAttackImpact" and
+- **Effects:** the trail ("meleetrail", "meleetrailend", by 0x1C5C40) and what a blow shows besides where it hits (0x3044EC, 0x30504C). And the sounds, which are the scripts "OnMeleeAttack", "OnMeleeAttackPush", "OnMeleeAttackCrazy", "OnMeleeAttackImpact" and
   "OnMeleeAttackBlocked".
 - **That a blow ends other things:** the Grapple Beam (0x2C8394), the aim's lock and laser (0x2A181C, 0x29EB7C).
 - **The electric blow**, which the Lightning Armor makes of it, and what it costs (0x3BC088).

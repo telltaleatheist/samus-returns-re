@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """How a creature walks on its path along the ground, ours (src/game/world/enemy_movement.h, ground_walk.h) against the original's: whole steps (0x2B7530) on it (0x2B9BAC, 0x2BBB34,
 0x5A9248, 0x5A9138), as far as the ground goes and around its corners (0x2B76DC with what `ground_walk` has), what it shows (0x3B0AE4, 0x32A308), that it turns round (0x2BC504, 0x2B9300), and
-before it has a path (0x2BBE28 with all that `enemy_contacts` has), where it may not go past the path's ends (0x2B9730, 0x5A2B78, 0x5A16A0). Creatures of drawn boxes among drawn boxes, on drawn paths of
+it turns to who plays (0x2BC69C, 0x2BABA8, and how one that is seen from the side stands then, 0x5B31E8), and before it has a path (0x2BBE28 with all that `enemy_contacts` has), where it may not go past the path's ends (0x2B9730, 0x5A2B78, 0x5A16A0). Creatures of drawn boxes among drawn boxes, on drawn paths of
 long and short lines, closed and open, on two legs or not. All that ours keeps is compared after each call, bit by bit.
 
 Stood in for: what `enemy_contacts` names. That one whose action has the
 tag "Turn" listens to its end (0x3519B4) isn't in ours.
-Not in ours, and not in it: one that is seen from the side (0x5B30E8, 0x5B31E8, 0x371FBC), and an interpolation part.
+Not in ours, and not in it: one that is seen from the side (0x5B30E8, 0x371FBC), and an interpolation part.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import math
 from pathlib import Path
@@ -21,9 +21,21 @@ from enemy_contacts import bits, box, byte, file_of, found, guest, has, poke, ro
 
 guest.CALLED[0x1BBCD4] = lambda: int(guest.said(guest.arg(2)) in theirs.actions)
 guest.CALLED[0x3519B4] = lambda: 0
+
+
+def ordered():
+    at = guest.arg(1)
+    if guest.arg(2) or byte(at + 0x10) != 1 or byte(at + 0x18) or byte(at + 0x38):
+        raise SystemExit("another order to its navigation")
+    said.append(f"ordered {word(at + 0x28)} " + " ".join(f"{each:x}" for each in guest.words(at + 4, 3)))
+    return 0
+
+
+guest.CALLED[0x1E2360] = ordered
+guest.HOOKS[0x1E2360] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=0x1E2360, end=0x1E2360)
 guest.HOOKS[0x3519B4] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=0x3519B4, end=0x3519B4)
 AT = {0x2B9BAC: "steps on the path", 0x2BBE28: "steps to the ground", 0x2B7888: "off a curve", 0x2B7AA0: "at an outer corner", 0x2B7A04: "at an inner corner", 0x2B7AFC: "straight on", 0x2B7B88: "at the end",
-      0x2B7ADC: "on around the corner", 0x2B9300: "turned", 0x2B97AC: "kept on its path", 0x5A9138: "stands as the ground does", 0x3B0CF8: "forward", 0x3B0E0C: "back"}
+      0x2B7ADC: "on around the corner", 0x2B9300: "turned", 0x2B97AC: "kept on its path", 0x2BC69C: "turned to her", 0x5A9138: "stands as the ground does", 0x3B0CF8: "forward", 0x3B0E0C: "back"}
 for each in AT:
     uc.hook_add(guest.UC_HOOK_CODE, lambda _uc, at, *_: found.update([AT[at]]), begin=each, end=each)
 NAN = float("nan")
@@ -45,7 +57,7 @@ class Original(contacts.Original):
             super().do(what, *given)
             guest.put(self.ai + 0x1B8, bits(-1.0))
             return list(self.state())
-        if what not in ("walks", "path", "take_path", "along"):
+        if what not in ("walks", "path", "take_path", "along", "faces"):
             return super().do(what, *given)
         said.clear()
         m, ai, s = self.its, self.ai, self.settings
@@ -73,6 +85,22 @@ class Original(contacts.Original):
             guest.put(m + 0x2EC, left, gone)
             guest.put(self.animation + 0x128, side)
             guest.put(m + 0x27C, angle)
+        elif what == "faces":
+            her = room(0x1C8)
+            guest.put(her + 0x70, given[0])
+            guest.put(her + 0x80, given[1])
+            guest.put(handle := room(12), 0, 1000, her)
+            guest.put(at := word(contacts.finds.THE_GAME) + 0xFC, handle)
+            guest.put(self.entity + 0x19C, room(0x100))
+            guest.put(ai + 8, self.entity)
+            guest.call(0x2BC69C, m)
+            guest.put(at, 0)
+            guest.put(self.entity + 0x19C, 0)
+            stands = []
+            for way in (0x5A9138, 0x5B31E8):
+                guest.call(way, m)
+                stands += [f"{uc.reg_read(contacts.alone.S0 + i):x}" for i in range(3)]
+            said.append("stands " + " ".join(stands))
         else:
             guest.call(0x2BB460, m)
         return said + list(self.state())
@@ -163,6 +191,8 @@ def requests(rng):
             if rng.random() < 0.4:
                 turned = a((0, 0, 0, 0.5, math.pi))
                 yield "motion", bits(math.cos(turned)), bits(math.sin(turned)), bits(u(-9, 9)), bits(u(-9, 9)), bits(NAN if odd and rng.random() < 0.4 else u(-40, 60))
+            if rng.random() < 0.15 and not odd:
+                yield "faces", bits(x + u(-300, 300)), bits(y + u(-300, 300))
             if rng.random() < 0.1:
                 yield contacts.there(*dict.fromkeys(tag for tag in tags + [a(walks), "Has_A_Turn"] if rng.random() < 0.7))
             yield "step", contacts.STEP if rng.random() < 0.9 else a((0, bits(1 / 60), bits(0.05)))
@@ -196,6 +226,8 @@ def main():
     for _ in range(900):
         for line in requests(rng):
             last = [*last[-5:], line]
+            if line[0] == "faces" and not word(theirs.its + 0x274) < word(theirs.ai + 0x50) - 1 + byte(theirs.ai + 0x68):   # of a line that isn't there the original reads what lies beside
+                continue
             if bits(NAN) in line[1:] and byte(theirs.its + 0x278):   # on a curve the original's sine never ends with one
                 break
             print(*(each if isinstance(each, str) else f"{each:x}" for each in line), file=ours.stdin, flush=True)

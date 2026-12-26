@@ -318,6 +318,14 @@ bool CAnimationComponent::motion_of(const StringId& name, Matrix* out) const {
     return true;
 }
 
+Vector3 CAnimationComponent::whole_way(const Vector3& angles) const {
+    const CAnimatedNode* const mover = m_tree ? m_tree->m144 : nullptr;
+    const Action* const action = mover ? mover->m_playing.m28 : nullptr;
+    if (!action) return {0, 0, 0};
+    const Matrix moves = motion(0, action->seconds, action, false, false, kMotionPlace);
+    return msr::turned(turn_by(angles), {moves.rows[0][3], moves.rows[1][3], moves.rows[2][3]});
+}
+
 void CAnimationComponent::keep_motion(const Action& stopped) {
     const float left = canonical(stopped.seconds - mAC);
     if (stopped.m04 == Action::kRepeats || std::bit_cast<int32_t>(left) <= kHardly || !mA4) return;

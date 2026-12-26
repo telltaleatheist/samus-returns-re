@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """A creature's actions, ours (src/game/world/animation_component.h) against the original's: an actor file's actions are started by name on a tree
-(0x1E1FF8), stepped (0x35410C), go on to the next, and are asked for their tags (0x1ED38C) and for how they move the creature (0x5B4078). After each
+(0x1E1FF8), stepped (0x35410C), go on to the next, and are asked for their tags (0x1ED38C) and for how they move the creature (0x5B4078, and to the end of one, 0x353E4C). After each
 command the clock of every node, the part and the tree are compared bit by bit, and what the actions told on the way (0x5E3BD8): who hears of it
 sometimes starts another action from inside, or makes the node wait.
 
@@ -22,7 +22,7 @@ sys.path[:0] = [str(ROOT / "tests" / "graphics"), str(ROOT / "tests" / "world")]
 import actor_files as actors  # noqa: E402
 import tree_steps as steps  # noqa: E402
 import animation_trees as trees  # noqa: E402
-from animations import bits, drawn_animation, joints_of, with_float  # noqa: E402
+from animations import STACK_TOP, bits, drawn_animation, joints_of, with_float  # noqa: E402
 from model_object import SHADERS, allocate, byte, call, drawn_model, files, hexed, out, put, the, uc, word  # noqa: E402
 
 MODEL, TREE, ACTOR, PLAYED = "one.bcmdl", "t.bmsat", "creature.bmsad", ["a.bcskla", "b.bcskla", "c.bcskla"]
@@ -144,6 +144,15 @@ def moves(seconds, own, tweaked, parts):
     out.append(f"moves{hexed_all(at, 16)}")
 
 
+def whole(*angles):
+    """Of 0x353E4C only that, as a blow asks for it."""
+    at = allocate(0x80)
+    put(at + 0x60, *map(bits, angles), 2)
+    put(STACK_TOP - 64, 0, 0)
+    call(0x353E4C, at, the["part"], at + 0x60, at + 0x6C)
+    out.append(f"whole{hexed_all(at + 4, 3)}")
+
+
 def tags(*texts):
     for text in texts:
         at = allocate(0x20)
@@ -214,7 +223,7 @@ def new():
 
 
 files.COMMANDS.update({
-    "new": new, "creature": creature, "start": start, "again": again, "moves": moves, "tags": tags, "keeps": keeps, "default": set_default,
+    "new": new, "creature": creature, "start": start, "again": again, "moves": moves, "whole": whole, "tags": tags, "keeps": keeps, "default": set_default,
     "advance": lambda seconds: with_float(seconds, 0x35410C, the["part"]), "backward": lambda back: uc.mem_write(the["part"] + 0xB8, bytes([back])),
     "time": lambda seconds, tells: with_float(seconds, 0x351C10, the["part"], tells), "where": lambda place: put(the["part"] + 0x128, place),
     "plan": plan, "goes_on": goes_on, "renew": renew, "told": lambda moments: put(the["tree"] + 0x100, moments), "share": steps.share, "forget": lambda: call(0x163DE0, the["part"])})
@@ -355,6 +364,8 @@ def run_of(rng, model, tree, actor_file, animations, count, brings=()):
         if rng.random() < 0.5 and not any(word(node + 0x6C) >> 31 for node in nodes()):
             own = rng.randrange(2)
             yield "moves", rng.choice((third, 0.1) if own else (third, 0.1, 0.9)), own, rng.randrange(2), rng.choice((0, 2, 4, 6, 6))
+        if rng.random() < 0.3:
+            yield "whole", *(rng.choice((0.0, 1.5, -1.5, rng.uniform(-3, 3))) for _ in range(3))
         if step % 4 == 0:
             yield "tags", *(rng.sample(tags_of, min(4, len(tags_of))))
 

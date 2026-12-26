@@ -3146,7 +3146,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0019E5F8	56				unknown	none	no evidence	src/game/world/level_loading_steps.cpp add_differing_lights	samus_in_play	
 0019E630	192				unknown	none	no evidence	src/game/graphics/model_in_pass.cpp DrawnModel::joint_place	tree_steps, tree_steps_real	
 0019E6F0	172	4			unknown	none	no evidence	src/game/graphics/camera.cpp	sphere_is_seen_0019E6F0	
-0019E79C	72	4			unknown	none	no evidence			
+0019E79C	72	4			unknown	none	no evidence	src/game/world/model_component.cpp foot_of	melee_hits melee_in_play	
 0019E7E4	40	4			unknown	none	no evidence			
 0019E80C	72	4			unknown	none	no evidence	src/game/world/ai_component.cpp target_of	ai	
 0019E854	40				unknown	none	no evidence	src/game/graphics/shared_effects.cpp EffectPool::is_whole	shared_effects effect_in_level	
@@ -6226,14 +6226,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00255AB8	12				unknown	none	no evidence	src/game/world/ai_component.h CAIComponent::attack_ended	ai_attack	
 00255AC4	4				enemies	weak	related code 1.00, strength 0.8: neighbors			
 00255AC8	4				enemies	weak	related code 1.00, strength 0.8: neighbors			
-00255ACC	152	8			enemies	weak	related code 0.83, strength 3.5: callers, neighbors, callees			
+00255ACC	152	8			enemies	weak	related code 0.83, strength 3.5: callers, neighbors, callees	src/game/world/ai_component.cpp CAIComponent::thrown_back	melee_hits melee_in_play	
 00255B64	4			382	enemies	high	class 00783F6C: vtable			00255B68
 00255B68	340	48		900	enemies	high	class 0079A674: vtable	src/game/world/ai_component.cpp CAIComponent::pre_begin_play	ai	
 00255CBC	44			900	enemies	high	file 900: between 00255B68 and 00255EFC			
 00255CE8	288	4		900	enemies	high	file 900: between 00255B68 and 00255EFC			
 00255E08	28	4		900	enemies	high	file 900: between 00255B68 and 00255EFC			
 00255E24	4			900	enemies	high	file 900: between 00255B68 and 00255EFC			00255E28
-00255E28	128	8		900	enemies	high	file 900: between 00255B68 and 00255EFC			
+00255E28	128	8		900	enemies	high	file 900: between 00255B68 and 00255EFC	src/game/world/ai_component.h CAIComponent::pushed	melee_hits melee_in_play	
 00255EA8	76	4		900	enemies	high	file 900: between 00255B68 and 00255EFC			
 00255EF4	8			900	enemies	high	file 900: between 00255B68 and 00255EFC			
 00255EFC	388	20		900	enemies	high	file 900: reads its variable 0075CA58			
@@ -6303,7 +6303,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0025BBA0	124	4		900	enemies	high	file 900: between 0025B630 and 0025BC64	src/game/world/ai_component.h CAIComponent::was_hurt	enemy_life	
 0025BC1C	56			900	enemies	high	file 900: between 0025B630 and 0025BC64	src/game/world/ai_component.cpp CAIComponent::met_hit	enemy_life	
 0025BC54	16			900	enemies	high	file 900: between 0025B630 and 0025BC64	src/game/world/ai_component.h CAIComponent::on_ground_again	enemy_movement	
-0025BC64	1344	36		900	enemies	high	file 900: reads its variable 0075CA4C			
+0025BC64	1344	36		900	enemies	high	file 900: reads its variable 0075CA4C	src/game/world/ai_component.cpp CAIComponent::push	melee_hits melee_in_play	
 0025C1A4	4				enemies	likely	related code 1.00, strength 2.0: neighbors			
 0025C1A8	4			590	enemies	high	class 0078BA58: vtable			0025C1AC
 0025C1AC	264	24		900	enemies	high	class 0079A674: vtable	src/game/world/ai_component.cpp CAIComponent::begin_play	attack_turns	
@@ -8068,7 +8068,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002BC500	4			884	enemies	high	file 884: between 002BC08C and 002BC8A0			
 002BC504	336	16		884	enemies	high	file 884: between 002BC08C and 002BC8A0	src/game/world/enemy_movement.cpp CEnemyMovement::turn_round	enemy_contacts ground_steps	
 002BC654	72	4		884	enemies	high	file 884: between 002BC08C and 002BC8A0			
-002BC69C	412	12		884	enemies	high	file 884: between 002BC08C and 002BC8A0			
+002BC69C	412	12		884	enemies	high	file 884: between 002BC08C and 002BC8A0	src/game/world/enemy_movement.cpp CEnemyMovement::turn_to_player	ground_steps melee_in_play	
 002BC838	104			884	enemies	high	file 884: between 002BC08C and 002BC8A0			
 002BC8A0	248	20		884	enemies	high	class 00799CD4: accessor	src/game/world/enemy_movement.cpp CEnemyMovement::set_state	enemy_movement	
 002BC998	908	12		884	enemies	high	class 00799CD4: vtable	src/game/world/enemy_movement.cpp CEnemyMovement::begin_play	enemy_movement	
@@ -9219,7 +9219,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003017B8	56			128	sdk	high	same code as A Link Between Worlds 0010C180			
 003017F0	288	16		128	samus	high	file 128: reads its variable 0077A678	src/game/world/ability_component.cpp CAbilityComponent::may_strike	melee melee_in_play samus_in_play	
 00301910	16	2		128	sdk	high	Thumb code: only the libraries have any			
-00301920	384	160		128	samus	high	file 128: reads its variable 0070E1F0			
+00301920	384	160		128	samus	high	file 128: reads its variable 0070E1F0	src/game/world/ability_component.cpp CAbilityComponent::keep_off	melee_hits melee_in_play	
 00301AA0	20			128	sdk	high	Thumb code: only the libraries have any			
 00301AB4	76			128	sdk	high	Thumb code: only the libraries have any			
 00301B00	76			128	sdk	high	Thumb code: only the libraries have any			
@@ -9228,7 +9228,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00301BB0	56			128	sdk	high	Thumb code: only the libraries have any			
 00301BE8	40			128	sdk	high	Thumb code: only the libraries have any			
 00301C10	500	14		128	sdk	high	Thumb code: only the libraries have any			
-00301E04	936	32		128	samus	high	file 128: between 00301920 and 00302968			
+00301E04	936	32		128	samus	high	file 128: between 00301920 and 00302968	src/game/world/ability_component.cpp CAbilityComponent::throw_back	melee_hits melee_in_play	
 003021AC	12	4	returns constant	128	samus	high	file 128: between 00301920 and 00302968			
 003021B8	92			128	samus	high	file 128: between 00301920 and 00302968			00302214
 00302214	244	4		128	samus	high	file 128: between 00301920 and 00302968	src/game/menus/widget_call.h	call_on_a_widget_004A7010 call_on_a_container_004F0854	
@@ -10213,12 +10213,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00345280	260	12		886	engine	high	file 886: between 00345168 and 00345634			
 00345384	620	8		886	engine	high	file 886: between 00345168 and 00345634	src/game/world/movement.cpp CMovementComponent::carry	enemy_movement samus_walks samus_walks_in_first_level	
 003455F0	4			886	engine	high	file 886: between 00345168 and 00345634	src/game/world/movement.h colliders_are_new	movements	
-003455F4	64			886	engine	high	file 886: between 00345168 and 00345634			
+003455F4	64			886	engine	high	file 886: between 00345168 and 00345634	src/game/world/movement.cpp CMovementComponent::push_to	melee_hits melee_in_play	
 00345634	856	20		886	engine	high	file 886: reads its variable 00799E0C	src/game/world/movement.cpp CMovementComponent::turn_by_action	samus_walks samus_walks_in_first_level	
 0034598C	152	12		886	engine	high	file 886: between 00345634 and 00345CA0	src/game/world/aim_component.cpp CAimComponent::side_of_motion	samus_aims_freely samus_aims_freely_in_first_level	
 00345A24	264	8		886	engine	high	file 886: between 00345634 and 00345CA0	src/game/world/movement.cpp CMovementComponent::project	samus_walks samus_walks_in_first_level	
 00345B2C	372	12		886	engine	high	file 886: between 00345634 and 00345CA0	src/game/world/movement.cpp CMovementComponent::project	samus_walks samus_walks_in_first_level	
-00345CA0	164	16		886	engine	high	file 886: reads its variable 00799E18			
+00345CA0	164	16		886	engine	high	file 886: reads its variable 00799E18	src/game/world/movement.cpp CMovementComponent::push_to	melee_hits melee_in_play	
 00345D44	112	8		886	engine	high	file 886: reads its variable 00799E0C			
 00345DB4	112			886	engine	high	file 886: between 00345D44 and 00345E24			
 00345E24	216	8		886	engine	high	class 00799DEC: vtable	src/game/world/movement.cpp	movements movements_real	
@@ -18276,7 +18276,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A0424	208	8			unknown	none	no evidence	src/game/world/ai_component.cpp CAIComponent::target_is_over	ai	
 005A04F4	136				enemies	weak	related code 0.73, strength 2.4: callers, neighbors	src/game/world/ai_component.cpp CAIComponent::path_end	patrol attack_choice	
 005A057C	8				unknown	none	no evidence	src/game/behavior/behaviors.cpp CFollowPathAction::run	ai	
-005A0584	400	12			enemies	weak	related code 0.65, strength 2.6: shared data, callers, neighbors			
+005A0584	400	12			enemies	weak	related code 0.65, strength 2.6: shared data, callers, neighbors	src/game/world/ai_component.cpp CAIComponent::side_away_from	melee_hits melee_in_play	
 005A0714	136				enemies	weak	related code 0.72, strength 2.3: callers, neighbors	src/game/world/ai_component.cpp CAIComponent::path_end	patrol attack_choice	
 005A079C	36				enemies	weak	related code 0.67, strength 1.7: callers			
 005A07C0	452	8			enemies	weak	related code 1.00, strength 1.5: callers			
@@ -18964,7 +18964,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B30CC	12	4	returns constant	699	samus	high	class 007902A0: vtable			
 005B30D8	16				samus	weak	related code 0.61, strength 1.0: neighbors			
 005B30E8	256	12			unknown	none	no evidence			
-005B31E8	152	8			unknown	none	no evidence			
+005B31E8	152	8			unknown	none	no evidence	src/game/world/enemy_movement.cpp CSideEnemyMovement::angles_on_path	ground_steps	
 005B3280	28				unknown	none	no evidence	src/game/world/enemy_movement.cpp CSideEnemyMovement::keeps_its_angles	enemy_movement	
 005B329C	12				enemies	weak	related code 0.83, strength 1.0: neighbors			
 005B32A8	12	4	returns constant	729	enemies	high	class 00791754: vtable			

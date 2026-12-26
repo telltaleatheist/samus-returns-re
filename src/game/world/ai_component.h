@@ -159,6 +159,12 @@ class CAIComponent : public CComponent {
 
     void attack_ended() { m810 = 0; }                                // vtable +0xB0. @ 0x00255AB8
     void has_hurt();                                                 // someone, by its attack; until its next step. vtable +0xC4. @ 0x00256BA8
+    // It is thrown back by a blow in time, or pushed by another one: then its action is "crazypush", soon after the last push "pushshort", or "push", with "left" or
+    // "right" before the name when there is one for that side. vtable +0xE0, +0xE4. Left out: that one that flies is brought to her height (0x00258418), and which
+    // blow it was (+0x8D0). @ 0x00255ACC, 0x00255E28
+    virtual void thrown_back(CEntity& by);
+    virtual void pushed(CEntity& by) { if (push(by)) m2C8 = 0; }
+    const char* side_away_from(const Vector2& toward) const;         // "left" or "right"; for one on walls as it stands there. @ 0x005A0584
     virtual void blocked(CEntity& /*by*/) { m2CC = 0; }              // a blow, by its creature. vtable +0xEC. @ 0x002584D4
     void met(const Touch& touch) const;                              // its movement did. vtable +0xC0. @ 0x00258400
     void met_wall(const Touch& touch) const;                         // what stops it from the side. vtable +0xBC. @ 0x00259568
@@ -211,6 +217,7 @@ class CAIComponent : public CComponent {
     virtual void look_for_target(bool* reached, bool* there, int32_t* on_side) const;
 
  private:
+    bool push(CEntity& by);                                          // whether it had an action for it. @ 0x0025BC64
     int32_t nearest_path(const List<String>& names) const;           // -1 for none. @ 0x005A1AFC
     virtual void ignored_changed() {}                                // vtable +0x164. @ 0x00256D24
 
@@ -252,8 +259,8 @@ class CAIComponent : public CComponent {
     float m_most_after = -1.0f;                      // +0x2B8, how long its path is at most, as GroundAsked has it
     float m_most_before = -1.0f;                     // +0x2BC
     bool m2C0 = false;                               // +0x2C0
-    float m2C4 = -1.0f;                              // +0x2C4, seconds since something, as m_since_hurt
-    float m2C8 = -1.0f;                              // +0x2C8
+    float m2C4 = -1.0f;                              // +0x2C4, seconds since a blow threw it back, as m_since_hurt
+    float m2C8 = -1.0f;                              // +0x2C8, since one pushed it
     float m2CC = -1.0f;                              // +0x2CC
     float m_since_electrified = -1.0f;               // +0x2D0
     float m_electrified_for = -1.0f;                 // +0x2D4, seconds left, none at first

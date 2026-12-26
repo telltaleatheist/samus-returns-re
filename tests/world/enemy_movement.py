@@ -185,6 +185,8 @@ class Original:
             guest.put(self.animation + 0x48, cosine, 0, sine, x, 0, bits(1.0), 0, y, sine ^ 1 << 31, 0, cosine, z, 0, 0, 0, bits(1.0))
             guest.put(self.animation + 0xA0, 4)                                 # its matrix is known
             guest.put(self.animation + 0xA8, 3)
+        elif what == "push":
+            guest.put(m + 0x15C, *given)
         elif what == "hears":
             guest.call(0x2B90FC if given[1] else 0x2BA5B8, m, self.hear[given[0]])
         elif what == "step":
@@ -211,7 +213,7 @@ class Original:
         x = lambda at, *all: " ".join(f"{word(at + each):x}" for each in all)      # noqa: E731
         three = lambda *all: [each + i for each in all for i in (0, 4, 8)]         # noqa: E731
         yield "numbers " + x(m, *three(0x30, 0x3C, 0x48, 0x54), 0x60, 0x64, *three(0x68, 0x74), 0x84, 0x88, *three(0x90), 0x9C, 0x120, *three(0x128, 0x134), 0x148, 0x14C,
-                             *three(0x150, 0x1F8, 0x204), 0x210, 0x218, 0x354, 0x358)
+                             *three(0x150, 0x1F8, 0x204), 0x210, 0x218, 0x354, 0x358, 0x174)
         state = word(m + 0x228)
         yield "flags " + " ".join(str(byte(m + at)) for at in (0x2D, 0x80, 0x81, 0x82, 0x8C, 0x11C, 0x1B0, 0x1B1, 0x1B2, 0x214, 0x215, 0x21C, 0x21D, 0x25C, 0x301, 0x35D)) + f" state {word(state + 8) if state else 5}"
         if self.kind:
@@ -260,7 +262,7 @@ def requests(rng):
             if rng.random() < 0.5:
                 yield "hears", who, a((0, 1, 1))
         for i in range(10):
-            what = a(("step", "step", "step", "step", "poke", "poke", "motion", "ask_to_go", "ask_to_go", "ask_for", "calls", "renew", "put_away", "air_changed", "begin_play"))
+            what = a(("step", "step", "step", "step", "poke", "poke", "motion", "push", "ask_to_go", "ask_to_go", "ask_for", "calls", "renew", "put_away", "air_changed", "begin_play"))
             # A NaN stays, and the original's sine never ends with one: so they are drawn for a creature's last step only.
             odd = turn == 3 and i > 7
             if odd:
@@ -274,6 +276,8 @@ def requests(rng):
             elif what == "motion":
                 turn = a((0, 0.1, math.pi, 1.0))
                 yield what, bits(math.cos(turn)), bits(math.sin(turn)), *(bits(rng.uniform(-9, 9)) for _ in range(3))
+            elif what == "push":                                                # how far in a second, what it leaves of the action's way, for how long
+                yield what, *(bits(rng.uniform(-900, 900)) for _ in range(3)), *(bits(a((0, 0, 1, 0.5))) for _ in range(3)), a(tuple(map(bits, (0.03, 0.03, 0.2, 1e-8, 0))))
             elif what in ("ask_to_go", "ask_for"):
                 given = rng.randrange(8)
                 if kind == 2 and what == "ask_to_go" and given & 1:
@@ -317,7 +321,7 @@ def main():
             if "7fc00000" in wanted[-1]:            # a place with a NaN in it, which a look straight up can make: the original's sine never ends with it
                 found["lost its place"] += 1
                 break
-    for case in ("hears 1", "hears 2", "hears 3", "hears 6", "step", "moved", "begin_play", "ask_to_go", "calls", "air_changed 'fall'", "air_changed 'other'", *(f"step '{each}'" for each in ("glide", "relax", "front", "back", "up", "down"))):
+    for case in ("hears 1", "hears 2", "hears 3", "hears 6", "step", "moved", "push", "begin_play", "ask_to_go", "calls", "air_changed 'fall'", "air_changed 'other'", *(f"step '{each}'" for each in ("glide", "relax", "front", "back", "up", "down"))):
         if found[case] < 50:
             raise SystemExit(f"hardly any case of {case}: {found}")
     print(f"{count} requests alike, {found['step']} steps, {found['moved']} of them with a change of place")

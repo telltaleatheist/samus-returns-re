@@ -85,14 +85,18 @@ In a closed room that is narrower than the creature itself 0x2B76DC goes round w
 After each step those who asked for it hear how it went (0x6ABFB8, the list at +0x308): it stays, 1; forward, 2; back, up or down, 3; or something stopped it, 6, but not in an action with the tag "Ignore Stopped". Who asks again goes
 last. The gullugg's [dive](attacks.md) ends by that. In the original the attack part of each creature hears of it too (0x3253D0), for two attacks of others.
 
+## Pushed and turned from outside
+
+A blow of Samus's ([melee.md](melee.md)) pushes a creature for a time (+0x15C, +0x168, +0x174, in 0x345384): over the way that its action moves it, of which a share is left. It also turns one that follows the ground to her
+(vtable +0x124, 0x2BC69C): its path runs her way from then on, the next step goes by the side she is on, and its navigation has it stand.
+
 ## Not ported yet
 
 - **That one seen from the side is on its other side after a turn** (0x34E040), for the names of its actions; and how an interpolation part goes to new angles.
 - That the ground knows of who stands on it (0x2B9584).
 - With +0x3DC it goes on in another direction once at least; nothing found sets it.
-- **The creatures that walk on walls** (0x2B71E4), and how one that is seen from the side means to look and stands on a path (0x5B30E8, 0x5B31E8). A look that is given for the next step along the ground (0x2BC69C): nothing found calls it. While the action has the tag "Turn", a new path is looked at once more at the action's end (0x2BAC8C).
+- **The creatures that walk on walls** (0x2B71E4), and how one that is seen from the side means to look on a path (0x5B30E8). While the action has the tag "Turn", a new path is looked at once more at the action's end (0x2BAC8C).
 - What being seen from the side shows (0x371FBC), and which action the side state shows first (in 0x3721E0).
-- A push for a time (+0x15C, in 0x345384).
 
 ## Tests
 

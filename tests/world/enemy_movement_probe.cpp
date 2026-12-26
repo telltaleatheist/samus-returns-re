@@ -103,7 +103,7 @@ void show(const CEnemyMovement& its, CEntity& entity, const CAIComponent& ai) {
     for (const Vector3* const each : {&its.speed, &its.more_speed}) say(*each);
     std::printf(" %x %x", bits(its.seconds_in_air), bits(its.seconds_on_ground));
     for (const Vector3* const each : {&its.added, &its.asked_way, &its.asked_look}) say(*each);
-    std::printf(" %x %x %x %x", bits(its.asked_how_much), bits(its.since_turn), bits(its.seconds_flying), bits(its.seconds_not_flying));
+    std::printf(" %x %x %x %x %x", bits(its.asked_how_much), bits(its.since_turn), bits(its.seconds_flying), bits(its.seconds_not_flying), bits(its.push_seconds));
     std::printf("\nflags %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d state %d\n", its.was_asked, its.m80, its.in_air, its.was_in_air, its.has_gravity, its.through_creatures, its.on_ground,
                 its.was_on_ground, its.fall_has_no_end, its.has_ground_height, its.may_fall, its.shows, its.is_limited, its.walk.m_onward, its.takes_class_scale, its.shows_fall, int(its.state));
     if (const auto* const side = dynamic_cast<const CSideEnemyMovement*>(&its)) std::printf("side"), say(side->first_angles), std::puts("");
@@ -260,6 +260,20 @@ int main() {
             const Vector3 way = three();
             animation->m_motion = {{{cosine, 0, sine, way.x}, {0, 1, 0, way.y}, {-sine, 0, cosine, way.z}, {0, 0, 0, 1}}};
             animation->mA8 = 3;
+        } else if (what == "push") {
+            its->push = three(), its->push_leaves = three(), its->push_seconds = real();
+        } else if (what == "faces") {            // who plays, there: it turns to her, by a navigation of its own
+            CAINavigationComponent looks;
+            looks.entity = entity.get(), looks.pre_begin_play();
+            entity->ways[size_t(Way::kAINavigation)] = &looks;
+            player.place.put_at({real(), real(), 0});
+            game_entities().m_player = EntityHandle(&player);
+            its->turn_to_player();
+            entity->ways[size_t(Way::kAINavigation)] = nullptr, game_entities().m_player = EntityHandle();
+            std::printf("ordered %d", looks.mode() ? int(looks.mode()->m_kind) : -1), say(looks.m_look), std::puts("");
+            CSideEnemyMovement side;
+            side.its = its->its, side.walk = its->walk, side.entity = entity.get();
+            std::printf("stands"), say(its->angles_on_path()), say(side.angles_on_path()), std::puts("");
         } else if (what == "level") {
             if (entity) entity->ways[size_t(Way::kCollision)] = nullptr;
             if (movement) movement->kept_touch = movement->smart_object = {};

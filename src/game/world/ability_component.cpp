@@ -1,19 +1,21 @@
 #include "game/world/ability_component.h"
 
 #include <algorithm>
-#include <bit>
 #include <cmath>
 #include <numbers>
 
 #include "crt/arm_float.h"
+#include "crt/float_math.h"
 #include "game/collision/collider.h"
 #include "game/collision/find_contact.h"
+#include "game/collision/plane.h"
 #include "game/collision/space.h"
 #include "game/combat/damage_source.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/animation_nodes.h"
 #include "game/graphics/animation_tree.h"
+#include "game/graphics/shared_effects.h"
 #include "game/reflection/class_table.h"
 #include "game/reflection/declare.h"
 #include "game/tunables/samus_tunables.h"
@@ -21,11 +23,14 @@
 #include "game/world/animation_component.h"
 #include "game/world/ball_movement.h"
 #include "game/world/collision_component.h"
+#include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/gun_component.h"
 #include "game/world/item_life.h"
 #include "game/world/level_shapes.h"
+#include "game/world/model_component.h"
+#include "game/world/model_joint.h"
 #include "game/world/player_change.h"
 #include "game/world/samus_movement.h"
 
@@ -227,8 +232,8 @@ bool CAbilityComponent::reaches(const CEntity& who, const Vector3& at) const {
     return !only_ahead || !crt::lt_or_nan(crt::canonical(to.x * (left ? -1.0f : 1.0f) + to.y * 0 + to.z * 0), 0);
 }
 
-// FIX (A): the original asks whether she hangs through her movement, which it reads through null when she has none. Left out, docs/melee.md has them: what becomes of
-// a creature that was struck, bosses (0x005ACD34, 0x00307B88), swarms, an electric blow, the scripts that sound (0x0020F0F0), the effects, and the lock (0x002A1370).
+// FIX (A): the original asks whether she hangs through her movement, which it reads through null when she has none. Left out, docs/melee.md has them: bosses
+// (0x005ACD34, 0x00307B88), frozen ones, swarms, an electric blow, the scripts that sound (0x0020F0F0), and the lock (0x002A1370) with what it forbids.
 Struck CAbilityComponent::strike_one(CEntity& who, Collider& hers, const Touch& touch) {
     if (const CLifeComponent* const life = life_of(who); life && life->is_dead()) return Struck::kNothing;
     if (action_has(who, "Ignore Melee Hit") || action_has(who, "Attack Fail Action")) return Struck::kNothing;
@@ -237,13 +242,19 @@ Struck CAbilityComponent::strike_one(CEntity& who, Collider& hers, const Touch& 
     if (does == Struck::kNothing)
         if (const auto* const thing = dynamic_cast<const CItemLifeComponent*>(life_of(who)); thing && thing->m_open_to & kMelee) does = Struck::kImpact;
     switch (does) {
-        case Struck::kPushed: break;
+        case Struck::kPushed:
+            if (ai) ai->pushed(*entity);
+            keep_off(who, hers, false);
+            break;
         case Struck::kCrazy:
+            throw_back(who);
             m_struck_at = kAgainAtOnce;
+            keep_off(who, hers, true);
             follow_up(who);
             break;
         case Struck::kImpact: hit_thing(who, hers, touch); break;
         case Struck::kBlocked:
+            if (!entity->way(Way::kAim)) break;
             start_action(*entity, action_has(*entity, "Hang") ? "meleehangfail" : "meleefail", kOnlyAfter);
             if (ai) ai->blocked(*entity);
             break;
@@ -251,6 +262,70 @@ Struck CAbilityComponent::strike_one(CEntity& who, Collider& hers, const Touch& 
         case Struck::kHeld: break;
     }
     return does;
+}
+
+// Left out: what an electric blow does besides (0x0037A398).
+void CAbilityComponent::throw_back(CEntity& who) {
+    if (!who.way(Way::kAnimation) || action_has(who, "Ignore Crazy")) return;
+    auto* const ai = dynamic_cast<CAIComponent*>(who.way(Way::kAI));
+    std::string name;
+    if (ai) {
+        const Vector3 from = foot_of(*entity), its = who.place.place();
+        name = ai->side_away_from({crt::canonical(from.x - its.x), crt::canonical(from.y - its.y)});
+    }
+    name += "crazyinit";
+    const bool of_no_side = !has_action(who, name.c_str());
+    if (of_no_side) {
+        name = has_action(who, "crazyinit") ? "crazyinit" : "crazy";
+        if (!has_action(who, name.c_str())) return;
+    }
+    start_action(who, name.c_str(), kOnlyAfter);
+    if (ai) ai->thrown_back(*entity);
+    auto* const movement = dynamic_cast<CEnemyMovement*>(who.way(Way::kEnemyMovement));
+    if (!movement) return;
+    movement->set_speed({0, 0, 0});
+    if (of_no_side) who.place.take_angles(movement->angles_on_path()), who.was_turned = true;
+}
+
+// One that stands on the ground stays at its height, its foot where the round about her ends. Nobody is drawn nearer. The effect points to where it goes from there.
+void CAbilityComponent::keep_off(CEntity& who, Collider& hers, bool in_time) {
+    constexpr float kSeconds = 0x1.eb851ep-6f;           // 0.03
+    // The names are 0x00301920's.
+    static const StringId kHit("system/fx/hits/melee.bcptl"), kHitInTime("system/fx/hits/meleesuc.bcptl"), kRoot("C01_Master_SKN");
+    const auto part = [](float x) { return crt::canonical(x); };
+    const auto between = [&](const Vector3& a, const Vector3& b) { return Vector3{part(b.x - a.x), part(b.y - a.y), part(b.z - a.z)}; };
+    const auto squared = [&](const Vector3& of) { return part(part(part(of.x * of.x) + part(of.y * of.y)) + part(of.z * of.z)); };
+    if (hers.m_bounds_are_old) hers.find_bounds();
+    const float wide = hers.m_bounds.most.x - hers.m_bounds.least.x, high = hers.m_bounds.most.y - hers.m_bounds.least.y;
+    const float reach = (wide > high ? wide : high) * 0.5f;
+    if (!(reach > 0)) return;
+    const Vector3 from = entity->place.place(), its = who.place.place(), far = between(from, its);
+    const float share = 1.0f / (std::sqrt(squared(far)) + 0x1.a36e2ep-14f);
+    const Vector3 way{part(far.x * share), part(far.y * share), part(far.z * share)};
+    Vector3 at{part(from.x + part(way.x * reach)), part(from.y + part(way.y * reach)), part(from.z + part(way.z * reach))};
+    float angle = crt::f32_atan2(way.y, way.x);
+    if (auto* const movement = dynamic_cast<CEnemyMovement*>(who.way(Way::kEnemyMovement))) {
+        const auto* const model = dynamic_cast<const CModelUpdaterComponent*>(who.way(Way::kModelUpdater));
+        Vector3 to = at;
+        if (!movement->is_flying() && model) {
+            const float across = std::sqrt(part(part(reach * reach) - part(model->m_floor * model->m_floor)));
+            to = {part(from.x + part((way.x > 0 ? 1.0f : -1.0f) * across)), its.y, its.z};
+        }
+        if (squared(between(from, to)) < squared(far)) to = its;
+        movement->push_to(to, kSeconds);
+        at.y = its.y;
+        if (Vector3 root{0, 0, 0}; model && place_of_joint(who, kRoot, &root)) at.y = root.y;
+        Vector3 goes = between(at, to);
+        if (const CAnimationComponent* const animation = animation_of(who)) {
+            const Vector3 more = animation->whole_way(who.place.angles());
+            goes = {part(goes.x + more.x), part(goes.y + more.y), part(goes.z + more.z)};
+        }
+        if (const float length = squared(goes); plane::whole(length) > 0x34000000) {   // 1.2e-7
+            const float one = part(1.0f / part(std::sqrt(length)));
+            angle = crt::f32_atan2(part(goes.y * one), part(goes.x * one));
+        }
+    }
+    shared_effects().fire(in_time ? kHitInTime : kHit, at, {0, 0, angle}, entity->drift_factor, {1, 1, 1});
 }
 
 // With a full charge for her gun at once.

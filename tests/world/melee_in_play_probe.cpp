@@ -1,5 +1,6 @@
 // The game itself, without a window, in the first level: Samus strikes when its button is pressed, standing, running and in a jump, and not again before the original lets her. Then her gun's
-// charge, held by the button and given at once as a good blow gives it. At last she strikes at a hornoad.
+// charge, held by the button and given at once as a good blow gives it. At last she strikes at a hornoad,
+// which is only pushed; then in time against its jump, which throws it back and gives her the charge that kills it.
 // With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <algorithm>
 #include <cstdio>
@@ -36,6 +37,7 @@
 #include "game/world/gun_component.h"
 #include "game/world/input_component.h"
 #include "game/world/inventory_component.h"
+#include "game/world/life_component.h"
 #include "game/world/model_component.h"
 #include "game/world/scenario.h"
 #include "game/world/spawn_group.h"
@@ -49,7 +51,7 @@ using namespace msr::game;
 
 namespace {
 
-constexpr uint32_t kAsk = 60, kPut = 200, kSteps = 1150;
+constexpr uint32_t kAsk = 60, kPut = 200, kSteps = 1300;
 constexpr int kAcross = gfx::SettingsRenderer::kAcross, kLength = gfx::SettingsRenderer::kTopLength;
 const char* const pictures = std::getenv("MSR_PICTURES");
 int right = 0, wrong = 0;
@@ -108,7 +110,7 @@ void press(CEntity& samus, uint64_t key, uint32_t since, uint32_t last = 2) {
         input->m_listener.take({key, since == 0 ? InputEvent::kPressed : since == last ? InputEvent::kReleased : InputEvent::kHeld, 0.0f, 1.0f});
 }
 
-enum class Leg { kStands, kRuns, kJumps, kCharges, kHits, kDone } leg = Leg::kStands;
+enum class Leg { kStands, kRuns, kJumps, kCharges, kHits, kThrowsBack, kDone } leg = Leg::kStands;
 uint32_t began = kPut;
 
 void next(uint32_t frame) { leg = Leg(int(leg) + 1), began = frame + 1; }
@@ -186,11 +188,18 @@ CEntity* made_by(const char* point) {
     return nullptr;
 }
 
+void print_new_actions(uint32_t step, const CEntity& samus, const CEntity& it) {
+    static std::string last;
+    const std::string now = actions_of(it) + "\" and hers \"" + actions_of(samus);
+    if (now != last) std::printf("  %u: its \"%s\", %.1f from her\n", step, now.c_str(), double(it.place.place().x - samus.place.place().x));
+    last = now;
+}
+
 // One blow too far from it, then one beside it. It is awake only once it was in the picture.
 void hits(uint32_t frame, CEntity& samus, const CAbilityComponent& melee) {
     const uint32_t step = frame - began;
     constexpr uint32_t kGoes = 32, kFar = kGoes + 6, kNear = kFar + 60, kEnds = kNear + 14;
-    static float to = 0;
+    static float to = 0, from = 0;
     if (step == 0) return samus.put_at(ground_under(samus, {-750, 2100, 0}));
     CEntity* const it = step >= kGoes ? made_by("Hornoad_003") : nullptr;
     if (step >= kGoes && !it) return check(false, "there is a hornoad"), next(frame);
@@ -204,10 +213,43 @@ void hits(uint32_t frame, CEntity& samus, const CAbilityComponent& melee) {
         std::printf("  struck %u steps after the button, \"%s\" against \"%s\"\n", step - kNear, actions_of(samus).c_str(), actions_of(*it).c_str());
         const bool in_time = action_has(*it, "Allow Crazy");
         check(melee.m_struck.size() == 1 && melee.m_struck[0] == it, "one beside it strikes it, once"), save("hits");
-        check((melee.m_struck_at == CAbilityComponent::kAgainAtOnce) == in_time && gun->mC8 == in_time, "and out of time it gives her no charge");
+        check(!in_time && melee.m_struck_at != CAbilityComponent::kAgainAtOnce && !gun->mC8, "and out of time it gives her no charge");
+        from = it->place.place().x;
     }
-    if (step < kEnds + 10) return;
+    if (step > kNear && step < kEnds + 30) print_new_actions(step - kNear, samus, *it);
+    if (step == kNear + 8) save("pushed");
+    if (step < kEnds + 30) return;
     if (!seen) check(false, "one beside it strikes it");
+    std::printf("  pushed %.1f, life %.0f of %.0f\n", double(it->place.place().x - from), double(life_of(*it)->m_life), double(life_of(*it)->m_most));
+    check(it->place.place().x - from > 100 && !action_has(*it, "Crazy") && life_of(*it)->m_life == life_of(*it)->m_most, "but it only pushes it away");
+    next(frame);
+}
+
+// Its jump is met by a blow, and what is thrown back is shot at.
+void throws_back(uint32_t frame, CEntity& samus, const CAbilityComponent& melee) {
+    const uint32_t step = frame - began;
+    static uint32_t strikes = 0, struck = 0, dies = 0;
+    static float from = 0;
+    CEntity* const it = made_by("Hornoad_003");
+    const bool dead = !it || life_of(*it)->m_life <= 0;
+    if (it) print_new_actions(step, samus, *it);
+    if (!strikes && it && action_has(*it, "Allow Crazy") && std::abs(it->place.place().x - samus.place.place().x) < 200) strikes = step, save("jump");
+    if (strikes) press(samus, kInputX, step - strikes);
+    const auto* const gun = static_cast<const CGunComponent*>(samus.way(Way::kGun));
+    if (strikes && step > strikes + 1 && !struck && it && !melee.m_struck.empty()) {
+        struck = step, from = it->place.place().x;
+        std::printf("  struck %u steps after the button, \"%s\" against \"%s\"\n", step - strikes, actions_of(samus).c_str(), actions_of(*it).c_str());
+        check(melee.m_struck_at == CAbilityComponent::kAgainAtOnce && gun->mC8 && gun->m_charge_stays, "a blow against its jump is in time and fills her charge"), save("in_time");
+    }
+    if (struck && step == struck + 4) save("thrown");
+    if (struck && step == struck + 10) {
+        std::printf("  thrown %.1f\n", double(it ? it->place.place().x - from : 0));
+        check(it && it->place.place().x - from > 100 && action_has(*it, "Crazy"), "and throws it back");
+    }
+    if (struck && step >= struck + 12) press(samus, kInputY, step - struck - 12);
+    if (struck && !dies && dead) dies = step, check(step > struck + 12, "the charged shot kills it"), save("dies"), std::printf("  dead %u steps after the blow\n", step - struck);
+    if (step < 300 && !(dies && step > dies + 5)) return;
+    if (!dies) check(false, "the charged shot kills it");
     next(frame);
 }
 
@@ -229,6 +271,7 @@ void at_step(uint32_t frame) {
     else if (leg == Leg::kJumps) jumps(frame, *samus, *melee);
     else if (leg == Leg::kCharges) charges(frame, *samus);
     else if (leg == Leg::kHits) hits(frame, *samus, *melee);
+    else if (leg == Leg::kThrowsBack) throws_back(frame, *samus, *melee);
     keeper.told.clear();
 }
 
@@ -258,6 +301,6 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 14 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 14 && !wrong ? 0 : 1;
+    if (right != 18 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 18 && !wrong ? 0 : 1;
 }

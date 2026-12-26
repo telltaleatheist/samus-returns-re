@@ -79,4 +79,7 @@ class CModelUpdaterComponent : public CComponent {
     int32_t pass() const { return m_pass < 0 ? 0 : m_pass; }
 };
 
+// Where it stands: its place, lower by the model's m_floor. @ 0x0019E79C
+Vector3 foot_of(const CEntity& entity);
+
 }  // namespace msr::game

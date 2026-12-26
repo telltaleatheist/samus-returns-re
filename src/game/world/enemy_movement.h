@@ -46,6 +46,9 @@ class CEnemyMovement : public CCharacterMovement {
     void round_done(const MoveRound& round) override;
     // Starts the action that turns it round, if it has one: whether it has. vtable +0x118. @ 0x002BC504
     virtual bool turn_round();
+    // One that follows the ground turns to who plays, on its path, and its navigation has it stand. vtable +0x124. @ 0x002BC69C
+    virtual void turn_to_player();
+    virtual Vector3 angles_on_path() const;                          // for its feet to be on the ground. vtable +0x128. @ 0x005A9138
     // Whether it may go from one place to another, and as far as it may: not past the ends of its path, nor the box around Samus. Without `is_limited` nothing is written.
     // vtable +0x138. @ 0x002BA748
     bool may_go(const Vector3& from, const Vector3& to, Vector3* out) const;
@@ -89,6 +92,7 @@ class CEnemyMovement : public CCharacterMovement {
     const CCharClassEnemyMovement* its = nullptr;    // +0x3E0, its settings
 
  protected:
+    float leans_on_path() const;                                     // with the ground, but not on two legs
     void ask_next(const Vector3* way, const Vector3* look, const float* how_much);   // what isn't given stays as in this step
 
  private:
@@ -98,7 +102,6 @@ class CEnemyMovement : public CCharacterMovement {
     void step_on_path(float delta, CAIComponent& ai);                // vtable +0x140. @ 0x002B9BAC
     // Where the action for how it walks takes it on its path, and how it stands there. @ 0x002BBB34
     void go_along_path(StepFrame& frame, const GroundPath& path, Vector3& new_look);
-    Vector3 angles_on_path() const;                                  // for its feet to be on the ground. vtable +0x128. @ 0x005A9138
     void step_to_ground(float delta);                                // before it has a path. vtable +0x144. @ 0x002BBE28
     bool past_path(const CAIComponent& ai, const Vector3& from, const Vector3& to, Vector3* out) const;   // the end, by that step. The other way round @ 0x002B9730
     void take_place(const Vector3& there);                           // its entity
@@ -131,6 +134,7 @@ class CSideEnemyMovement : public CEnemyMovement {
     void ask_to_go(const Vector3* way, const Vector3* look, const float* how_much) override;
     void set_angles(Vector3& angles) const override;                 // @ 0x0034E1E8
     bool turns_as_it_moves() const override { return its && its->turns_as_it_moves; }   // @ 0x0034E024
+    Vector3 angles_on_path() const override;                         // about y as it is. @ 0x005B31E8
 
     // +0x3E4 not kept, 4 bytes: its settings once more
     Vector3 first_angles{0, 0, 0};                   // +0x3E8

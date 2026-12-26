@@ -62,6 +62,8 @@ class CMovementComponent : public CComponent {
     virtual float motion_speed() const;                              // vtable +0xAC. @ 0x005B25E8
     bool is_flying() const;                                          // @ 0x005B2808
     void set_speed(const Vector3& to);                               // @ 0x00203F04
+    // It is there after so long, whatever its action does. In 0x00302DFC, by 0x00345CA0 and 0x003455F4
+    void push_to(const Vector3& to, float seconds);
     void leave_ground();                                             // inline at 0x0034454C
     void count_through_creatures(float delta);                       // @ 0x00344394
     bool goes_through_creatures() const;                             // @ 0x0034421C
@@ -70,7 +72,7 @@ class CMovementComponent : public CComponent {
     void find_real_speed(float delta);                               // from where it was. @ 0x002CA688
     // How the action at play carries it in this step, and what is left of one that was cut short: the way as it is, the way along the floor, the
     // turn, and the side to which it looks after it. One whose AI says so goes the way asked for, too. @ 0x00344EFC
-    void go_by_action(float delta, ObjectPlace& to, Vector3& raw, Vector3& carried, Matrix& turn, Vector3& new_look) const;
+    void go_by_action(float delta, ObjectPlace& to, Vector3& raw, Vector3& carried, Matrix& turn, Vector3& new_look);
 
     // Left out, as what they need isn't ported: taking over from another entity's (+0x3C, 0x0032A1B0), events (+0x74, 0x00344918), the ground's
     // height (+0x98; a character's is ported), a place corrected by the model's height (+0x9C), and starting an action for a way (+0xC8, 0x003446C8).
@@ -105,12 +107,15 @@ class CMovementComponent : public CComponent {
     float seconds_in_air = 0;                        // +0x148
     float seconds_on_ground = 0;                     // +0x14C
     Vector3 added{0, 0, 0};                          // +0x150, to its speed in each second, for one step
-    // +0x15C not kept, 28 bytes: not known, and set by stop()
+    // A push for a time, over what its action does: how far in a second, how much is left of the action's own way, and the seconds left.
+    Vector3 push{0, 0, 0};                           // +0x15C
+    Vector3 push_leaves{1, 1, 1};                    // +0x168
+    float push_seconds = 0;                          // +0x174
 
     const CCharClassMovementComponent& settings_of_it() const;   // ours alone; the plain ones when its file's aren't ported
 
  private:
-    void carry(float delta, ObjectPlace& to, const Matrix* motion, Vector3& raw, Vector3& carried) const;   // @ 0x00345384
+    void carry(float delta, ObjectPlace& to, const Matrix* motion, Vector3& raw, Vector3& carried);   // @ 0x00345384
     Vector3 project(const Vector3& along, const Vector3& moved) const;                         // @ 0x00345A24, 0x00345B2C
     void turn_by_action(ObjectPlace& to, const Matrix* kept, const Matrix* ahead, Matrix& turn, Vector3& new_look) const;   // @ 0x00345634
 };

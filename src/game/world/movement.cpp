@@ -79,6 +79,9 @@ void CMovementComponent::stop(bool) {
     m80 = true;
     in_air = false;
     gravity = kGravity;
+    push = {0, 0, 0};
+    push_leaves = {1, 1, 1};
+    push_seconds = 0;
 }
 
 void CMovementComponent::renew() {
@@ -121,6 +124,14 @@ float CMovementComponent::motion_speed() const {
     return canonical(speed * factor);
 }
 
+void CMovementComponent::push_to(const Vector3& to, float seconds) {
+    const Vector3 from = entity->place.place();
+    const float rate = 1.0f / seconds;
+    push = {canonical((to.x - from.x) * rate), canonical((to.y - from.y) * rate), canonical((to.z - from.z) * rate)};
+    push_leaves = {0, 0, 0};
+    push_seconds = seconds;
+}
+
 void CMovementComponent::set_speed(const Vector3& to) {
     speed = to;
     if (whole(speed.y) > whole(kSpeedUp)) leave_ground();
@@ -157,7 +168,7 @@ Vector3 CMovementComponent::angles_along(const Vector3& way) {
 }
 
 // Left out: in the slowed time of the game an action of Samus's goes by her own (0x002DD92C), as in step().
-void CMovementComponent::go_by_action(float delta, ObjectPlace& to, Vector3& raw, Vector3& carried, Matrix& turn, Vector3& new_look) const {
+void CMovementComponent::go_by_action(float delta, ObjectPlace& to, Vector3& raw, Vector3& carried, Matrix& turn, Vector3& new_look) {
     new_look = look;
     CAnimationComponent* const its = animation_of(*entity);
     if (!its || !its->m_tree) return;                // FIX (A): the original reads through null
@@ -174,8 +185,7 @@ void CMovementComponent::go_by_action(float delta, ObjectPlace& to, Vector3& raw
     turn_by_action(to, kept ? &*kept : nullptr, parts & kMotionTurn ? &*ahead : nullptr, turn, new_look);
 }
 
-// Left out: a push for a time (+0x15C).
-void CMovementComponent::carry(float delta, ObjectPlace& to, const Matrix* motion, Vector3& raw, Vector3& carried) const {
+void CMovementComponent::carry(float delta, ObjectPlace& to, const Matrix* motion, Vector3& raw, Vector3& carried) {
     Vector3 moved{0, 0, 0}, along{0, 0, 0};
     if (motion) {
         moved = msr::turned(to.matrix(), {motion->rows[0][3], motion->rows[1][3], motion->rows[2][3]});
@@ -189,6 +199,15 @@ void CMovementComponent::carry(float delta, ObjectPlace& to, const Matrix* motio
             moved = {canonical(moved.x + goes.x), canonical(moved.y + goes.y), canonical(moved.z + goes.z)};
             along = {canonical(along.x + goes.x), canonical(along.y + goes.y), canonical(along.z + goes.z)};
         }
+    }
+    if (whole(push_seconds) > 0x34000000) {              // 1.2e-7
+        const float now = delta < push_seconds ? delta : push_seconds;
+        const auto pushed = [&](const Vector3& by) {
+            const auto part = [now](float action, float leaves, float way) { return canonical(canonical(action * leaves) + canonical(way * now)); };
+            return Vector3{part(by.x, push_leaves.x, push.x), part(by.y, push_leaves.y, push.y), part(by.z, push_leaves.z, push.z)};
+        };
+        moved = pushed(moved), along = pushed(along);
+        push_seconds = canonical(push_seconds - delta);
     }
     raw = {canonical(raw.x + moved.x), canonical(raw.y + moved.y), canonical(raw.z + moved.z)};
     carried = {canonical(carried.x + along.x), canonical(carried.y + along.y), canonical(carried.z + along.z)};

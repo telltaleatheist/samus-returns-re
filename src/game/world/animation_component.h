@@ -75,6 +75,8 @@ class CAnimationComponent : public CComponent {
     Matrix motion_left(uint32_t parts) const;                        // of that action to its end, in the action's own seconds. @ 0x005B4248
     // How an action would move the creature, from its first frame to its end, whatever plays; false when none has that joint. @ 0x005B3F14
     bool motion_of(const StringId& name, Matrix* out) const;
+    // How the action at play carries the creature from its first frame to its end, when it is turned so. Without one: nowhere. In 0x00353E4C
+    Vector3 whole_way(const Vector3& angles) const;
     void keep_motion(const Action& stopped);                         // what is left of it when it is cut short. @ 0x00353B58
     void forget_motion();                                            // @ 0x00163DE0
 

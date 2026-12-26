@@ -302,14 +302,18 @@ void CEnemyMovement::step_on_path(float delta, CAIComponent& ai) {
     end_step(delta);
 }
 
-// Without an action for it, it stays where it is. Left out: which way one that is seen from the side means to look and how it stands (0x005B30E8, 0x005B31E8).
+// Without an action for it, it stays where it is. Left out: which way one that is seen from the side means to look (0x005B30E8).
 void CEnemyMovement::go_along_path(StepFrame& frame, const GroundPath& path, Vector3& new_look) {
     frame.to = frame.from;
     if (state == State::kUnset) return;
     const ActionAsked asked = action_to_show();
     if (asked.name.empty()) return;
-    const Matrix& stands = entity->place.matrix();
-    const Vector2 ahead{stands.rows[0][2], stands.rows[1][2]};   // vtable +0x14C. @ 0x005A9248
+    const auto looks = [this] {                          // vtable +0x14C. @ 0x005A9248
+        const Matrix& stands = entity->place.matrix();
+        return Vector2{stands.rows[0][2], stands.rows[1][2]};
+    };
+    const Vector2 ahead = walk.m_next_toward ? *walk.m_next_toward : looks();
+    walk.m_next_toward.reset();
     bool began_curve = false, at_end = false;
     const Vector2 there = walk.go(path, plane::xy(frame.carried), ahead, its->on_two_legs, &began_curve, &at_end);
     if (began_curve) way = {0, 0, 0};
@@ -321,12 +325,34 @@ void CEnemyMovement::go_along_path(StepFrame& frame, const GroundPath& path, Vec
     if (start_action(*entity, asked)) go_by_action(frame.seconds, frame.to, frame.m60, frame.carried, frame.turn, new_look);
 }
 
-Vector3 CEnemyMovement::angles_on_path() const {
+float CEnemyMovement::leans_on_path() const {
     constexpr float kQuarter = 0x1.921fb6p+0f;
     Vector2 up = walk.m_normal;
     if (its->on_two_legs) up = {0, 1};
     else if (walk.m_on_curve) up = {crt::f32_cos(walk.m_angle), crt::f32_sin(walk.m_angle)};
-    const float leans = canonical(crt::f32_atan2(-up.y, -up.x) + kQuarter);
+    return canonical(crt::f32_atan2(-up.y, -up.x) + kQuarter);
+}
+
+// FIX (A): without a player or an AI the original reads through null; here it doesn't turn.
+void CEnemyMovement::turn_to_player() {
+    const CEntity* const player = game_entities().m_player.get();
+    const auto* const ai = dynamic_cast<const CAIComponent*>(entity->way(Way::kAI));
+    if (!its->along_ground || !player || !ai) return;
+    const Vector3 hers = player->place.place(), own = entity->place.place();
+    const Vector2 toward{canonical(hers.x - own.x), canonical(hers.y - own.y)};
+    walk.turn_toward(ai->m_path, toward);
+    walk.m_next_toward = toward;
+    auto* const navigation = dynamic_cast<CAINavigationComponent*>(entity->way(Way::kAINavigation));
+    if (!navigation) return;
+    look = asked_look = {float(int(toward.x > 0) - int(toward.x < 0)), 0, 0};
+    NavigationOrder stand;
+    stand.look = look, stand.kind = NavigationOrder::Kind::kStand;
+    navigation->order(stand, false);
+}
+
+Vector3 CEnemyMovement::angles_on_path() const {
+    constexpr float kQuarter = 0x1.921fb6p+0f;
+    const float leans = leans_on_path();
     return within_half_turn(Vector3{walk.m_onward || keeps_its_angles() ? -leans : leans, walk.m_onward ? kQuarter : -kQuarter, 0});
 }
 
@@ -629,6 +655,8 @@ void CSideEnemyMovement::begin_play() {
 }
 
 bool CSideEnemyMovement::keeps_its_angles() const { return !its || !its->along_ground || CEnemyMovement::keeps_its_angles(); }
+
+Vector3 CSideEnemyMovement::angles_on_path() const { return within_half_turn(Vector3{-leans_on_path(), entity->place.angles().y, 0}); }
 
 void CSideEnemyMovement::ask_to_go(const Vector3* to, const Vector3*, const float* much) {
     if (!enabled() || !entity->way(Way::kAnimation)) return;

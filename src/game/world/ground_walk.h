@@ -1,6 +1,7 @@
 // Where a creature is on its path along the ground, which way it goes there, and what is at both ends of the line that it is on. docs/enemy-movement.md.
 #pragma once
 #include <cstdint>
+#include <optional>
 
 #include "game/world/ground_path.h"
 
@@ -55,7 +56,7 @@ struct GroundWalk {
     bool m_goes_back = false;                        // +0x8C, the other way than it looks
     float m_left = 0;                                // +0x90, of the line, ahead
     float m_gone = 0;                                // +0x94, behind
-    // +0x98 not kept, 13 bytes: `toward` of the last go(), which an action could give for the next one (0x002BC69C, that nothing found calls)
+    std::optional<Vector2> m_next_toward;            // +0x98 and +0xA4, for the next go() in place of where it looks, once
 };
 
 }  // namespace msr::game

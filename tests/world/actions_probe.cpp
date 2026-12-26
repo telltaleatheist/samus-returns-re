@@ -265,6 +265,12 @@ int main() {
             std::printf("moves");
             say(&moved, sizeof moved);
             std::puts("");
+        } else if (what == "whole") {
+            const float x = number(), y = number(), z = number();
+            const Vector3 moved = part.whole_way({x, y, z});
+            std::printf("whole");
+            say(&moved, sizeof moved);
+            std::puts("");
         } else if (what == "tags") {
             while (words >> name) {
                 CAnimatedNode* in = nullptr;

@@ -16,18 +16,22 @@
 #include "game/engine/game_object.h"
 #include "game/graphics/animation_nodes.h"
 #include "game/graphics/animation_tree.h"
+#include "game/graphics/shared_effects.h"
 #include "game/reflection/class_table.h"
 #include "game/world/ability_component.h"
 #include "game/world/action_tags.h"
 #include "game/world/ai_component.h"
+#include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
 #include "game/world/collision_component.h"
+#include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/gullugg_ai.h"
 #include "game/world/gun_component.h"
 #include "game/world/hornoad_ai.h"
 #include "game/world/item_life.h"
+#include "game/world/model_component.h"
 #include "game/world/samus_movement.h"
 
 using namespace msr;
@@ -35,8 +39,10 @@ using namespace msr::game;
 
 namespace {
 
-enum Scene { kSays = 1, kInAir = 2, kHasBack = 4, kLocks = 8, kNoSamus = 16, kHasAction = 32, kKeeps = 64, kGun = 128 };
+enum Scene { kSays = 1, kInAir = 2, kHasBack = 4, kLocks = 8, kNoSamus = 16, kHasAction = 32, kKeeps = 64, kGun = 128, kNoAim = 256 };
 enum Its { kAI = 1, kThing = 4, kDead = 8, kOpen = 16, kNoMovement = 32, kNoLife = 64 };
+const char* const kActions[] = {"leftcrazyinit", "rightcrazyinit", "crazyinit", "crazy", "leftcrazypush", "rightcrazypush", "crazypush", "leftpushshort", "rightpushshort", "pushshort", "leftpush", "rightpush", "push"};
+enum How { kEnemy = 1 << 13, kModel = 1 << 14, kWalls = 1 << 15 };
 uint32_t scene = 0;
 float number(uint32_t bits) { return std::bit_cast<float>(bits); }
 uint32_t bits(float value) { return std::bit_cast<uint32_t>(value); }
@@ -56,6 +62,11 @@ struct Says : CCharClassAIComponent {
     uint32_t answer = 0;
     Struck struck(const CEntity&) const override { return Struck(answer); }
 };
+struct Creature : CEnemyMovement {                   // in place of what `ground_steps` has
+    void turn_to_player() override { std::printf("turns %d\n", number); }
+    Vector3 angles_on_path() const override { return {0.25f, -0.5f, 0.75f}; }
+    int number = 0;
+};
 struct One {
     CEntity entity;
     CCollisionComponent body;
@@ -63,15 +74,19 @@ struct One {
     ThingLife thing;
     CreatureLife creature;
     CAIComponent ai;
-    CMovementComponent moves;
+    CMovementComponent any_moves;
+    Creature moves;
+    CModelUpdaterComponent model;
+    CAnimationComponent animation;                   // that there is one
     Says says;
     CCharClassHornoadAIComponent hornoad;
     CCharClassGulluggAIComponent gullugg;
     CCharClassAIComponent any;
-    uint32_t tags = 0;
+    uint32_t tags = 0, how = 0;
     One() {
         collider.m_part = &body;
-        for (CComponent* const each : std::initializer_list<CComponent*>{&body, &thing, &creature, &ai, &moves}) each->entity = &entity;
+        entity.ways[size_t(Way::kAnimation)] = &animation;
+        for (CComponent* const each : std::initializer_list<CComponent*>{&body, &thing, &creature, &ai, &any_moves, &moves}) each->entity = &entity;
     }
 };
 uint32_t hers = 0;
@@ -93,7 +108,8 @@ bool msr::game::action_has(const CEntity& entity, const char* tag) {
     const std::string its = tag;
     if (&entity == hers_is) return (its == "Hang" && hers & 1) || (its == "Allow Crazy" && hers & 2);
     for (const auto& each : *all)
-        if (&each->entity == &entity) return (its == "Ignore Melee Hit" && each->tags & 1) || (its == "Allow Crazy" && each->tags & 2) || (its == "Flying" && each->tags & 4);
+        if (&each->entity == &entity) return (its == "Ignore Melee Hit" && each->tags & 1) || (its == "Allow Crazy" && each->tags & 2) || (its == "Flying" && each->tags & 4) || (its == "Ignore Crazy" && each->tags & 8) ||
+                                             (its == "Ignore Push" && each->tags & 16) || (its == "Crazy" && each->tags & 32);
     return false;
 }
 const ActionCall::Span* msr::game::action_tag(const CEntity&, const char* tag) {
@@ -104,11 +120,34 @@ const ActionCall::Span* msr::game::action_tag(const CEntity&, const char* tag) {
     if (scene & kKeeps) its.arguments->set(name_hash("Maintain Frame"), true);
     return &its;
 }
-bool msr::game::has_action(const CEntity&, const char* name) { return std::string(name) == "winsback" && scene & kHasBack; }
+int number_of(const CEntity& entity) { return &entity == hers_is ? 0 : int(std::ranges::find_if(*all, [&entity](const auto& each) { return &each->entity == &entity; }) - all->begin()) + 1; }
+bool msr::game::has_action(const CEntity& entity, const char* name) {
+    const std::string its = name;
+    if (&entity == hers_is) return its != "winsback" || scene & kHasBack;
+    const auto at = std::ranges::find(kActions, its);
+    return at != std::end(kActions) && (*all)[size_t(number_of(entity) - 1)]->how >> (at - kActions) & 1;
+}
 bool msr::game::plays_action(const CEntity&, const char*) { return false; }
-bool msr::game::start_action(const CEntity&, const char* name, uint32_t flags, int32_t frame) { return std::printf("plays '%s' %x %d\n", name, flags, frame), true; }
+bool msr::game::start_action(const CEntity& entity, const char* name, uint32_t flags, int32_t frame) { return std::printf("plays %d '%s' %x %d\n", number_of(entity), name, flags, frame), has_action(entity, name); }
 void msr::game::start_action_at_end(const CEntity&, const char*) {}
 bool msr::game::names_action(NamedValues&, StringId*) { return false; }
+
+// Of the game's effects only that one is asked for: in place of the file that has them.
+SharedEffects& msr::game::shared_effects() {
+    static SharedEffects one;
+    return one;
+}
+void msr::game::end_shared_effects() {}
+SharedEffects::~SharedEffects() = default;
+EffectPool::~EffectPool() = default;
+void SharedEffects::make_ahead(const StringId&, uint32_t, bool) {}
+void SharedEffects::step() {}
+void SharedEffects::end_all() {}
+HeldEffect* SharedEffects::fire(const StringId& name, const Vector3& place, const Vector3& angles, float speed, const Vector3& scale) {
+    std::printf("effect '%s'", name.c_str());
+    for (const float each : {place.x, place.y, place.z, angles.x, angles.y, angles.z, speed, scale.x, scale.y, scale.z}) std::printf(" %x", bits(each));
+    return std::puts(""), nullptr;
+}
 
 int main() {
     build_classes();
@@ -119,13 +158,17 @@ int main() {
     CSamusMovement moves;
     CGunComponent gun;
     CPowerBeamGun beam;
+    CAimComponent aim;
+    CModelUpdaterComponent model;
     CCollisionComponent colliders;
     Collider blow;
     melee = &blow;
     beam.m_charges = true, gun.m_gun = &beam, beam.m_entity = &entity;
     CCharClassAbilityComponent settings;
     for (CComponent* const each : std::initializer_list<CComponent*>{&moves, &gun, &colliders}) each->entity = &entity;
-    entity.ways[size_t(Way::kMovement)] = &moves, entity.ways[size_t(Way::kGun)] = &gun, entity.ways[size_t(Way::kCollision)] = &colliders;
+    entity.ways[size_t(Way::kMovement)] = &moves, entity.ways[size_t(Way::kGun)] = &gun, entity.ways[size_t(Way::kCollision)] = &colliders, entity.ways[size_t(Way::kModelUpdater)] = &model;
+    blow.m_bounds_are_old = false;
+    entity.drift_factor = 0.75f;
     std::unique_ptr<CAbilityComponent> part;
     std::array<std::unique_ptr<One>, 4> theirs;
     all = &theirs;
@@ -139,11 +182,14 @@ int main() {
         if (what == "new") {
             part = std::make_unique<CAbilityComponent>();
             part->entity = &entity, part->settings = &settings;
-            for (auto& each : theirs) each = std::make_unique<One>();
+            for (int i = 0; auto& each : theirs) each = std::make_unique<One>(), each->moves.number = i++;
         } else {
             scene = next(), hers = next();
             entity.place.put_at(three());
             entity.place.take_angles({0, real(), 0});
+            entity.ways[size_t(Way::kAim)] = scene & kNoAim ? nullptr : &aim;
+            model.m_floor = real();
+            blow.m_bounds.least = {0, 0}, blow.m_bounds.most.x = real(), blow.m_bounds.most.y = real();
             entity.ways[size_t(Way::kSamusMovement)] = scene & kNoSamus ? nullptr : &moves;
             moves.in_air = scene & kInAir, settings.m_locks_on = scene & kLocks, gun.mB0 = scene & kGun ? 1 : 2;
             gun.end_charge(false), gun.m_charge_given = false;
@@ -152,15 +198,23 @@ int main() {
                 each->tags = next();
                 const uint32_t answer = next();
                 each->entity.place.put_at(three());
-                next(), next(), next();
+                each->how = next(), each->model.m_floor = real(), each->ai.m2C8 = real(), each->ai.m2C4 = -1;
+                each->entity.place.take_angles({0, 0, real()}), each->entity.was_turned = false;
+                next();
+                const bool is_enemy = each->how & kEnemy;
+                CMovementComponent& movement = is_enemy ? each->moves : each->any_moves;
+                movement.speed = {7, 8, 9}, movement.push = {0, 0, 0}, movement.push_leaves = {1, 1, 1}, movement.push_seconds = 0;
+                each->entity.ways[size_t(Way::kModelUpdater)] = each->how & kModel ? &each->model : nullptr;
                 const uint32_t ahead = next();
                 each->entity.ways[size_t(Way::kLife)] = is & kNoLife ? nullptr : is & kThing ? static_cast<CComponent*>(&each->thing) : &each->creature;
                 each->entity.ways[size_t(Way::kAI)] = is & kAI ? &each->ai : nullptr;
-                each->entity.ways[size_t(Way::kMovement)] = is & kNoMovement ? nullptr : &each->moves;
+                each->entity.ways[size_t(Way::kMovement)] = is & kNoMovement ? nullptr : &movement;
+                each->entity.ways[size_t(Way::kEnemyMovement)] = is & kNoMovement || !is_enemy ? nullptr : &each->moves;
                 for (CLifeComponent* const life : std::initializer_list<CLifeComponent*>{&each->thing, &each->creature}) life->m_state = is & kDead ? CLifeComponent::State::kDead : CLifeComponent::State::kAlive;
                 each->thing.m_open_to = is & kOpen ? 0x800 : 0x7FF;
                 each->says.answer = answer;
                 CCharClassAIComponent* const own = answer == 0x100 ? &each->hornoad : answer == 0x101 ? &each->gullugg : answer == 0x102 ? &each->any : static_cast<CCharClassAIComponent*>(&each->says);
+                own->m_follows = each->how & kWalls ? CCharClassAIComponent::Follows::kWalls : CCharClassAIComponent::Follows::kNothing;
                 own->m_struck_only_ahead = ahead & 1, own->m_struck_only_ahead_hanging = ahead & 2;
                 each->ai.m_own = own, each->ai.m2CC = -1;
             }
@@ -182,6 +236,13 @@ int main() {
             std::printf("%s at %x blocked", part->m_struck.empty() ? " " : "", bits(part->m_struck_at));
             for (const auto& each : theirs) std::printf(" %d", each->ai.m2CC == 0);
             std::puts("");
+            for (int i = 0; auto& each : theirs) {
+                const CMovementComponent& movement = each->how & kEnemy ? each->moves : each->any_moves;
+                std::printf("%d: %x %x", i++, bits(each->ai.m2C4), bits(each->ai.m2C8));
+                const auto say = [](const Vector3& of) { std::printf(" %x %x %x", bits(of.x), bits(of.y), bits(of.z)); };
+                say(each->entity.place.angles()), std::printf(" %d", each->entity.was_turned), say(movement.speed), say(movement.push), say(movement.push_leaves);
+                std::printf(" %x\n", bits(movement.push_seconds));
+            }
         }
         std::puts(".");
         std::fflush(stdout);

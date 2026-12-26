@@ -418,7 +418,7 @@ Nothing in her movement has a speed for the ground: **the animation carries her*
    "spinfallend" or "spinfallend2run" (0x2CA3FC).
 
 **Left out by name:** while she aims, which side she looks to and that she may go backwards (+0x2DC, +0x2E0, her aim's +0x178 and +0x17C, "relaxanalogwideturn"), that her gun is told of a turn (0x2AC8B8), Samus's own time in
-slow motion (0x2DD92C), a push for a time (+0x15C, in 0x345384), and the Grapple Beam's gravity.
+slow motion (0x2DD92C), and the Grapple Beam's gravity.
 
 ## The mover (0x5432A8)
 
