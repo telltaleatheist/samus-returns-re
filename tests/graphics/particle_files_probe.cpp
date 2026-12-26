@@ -128,7 +128,7 @@ void say_effect(const ParticleSystem& one, const resource::ParticleFile& file) {
         say(" %d\n", e.m_goes_on);
     }
     std::map<std::string, float> parameters;
-    for (const auto& [name, value] : file.parameters()) parameters[name] = *one.find_parameter(StringId(name));
+    for (const auto& [name, value, second] : file.parameters()) parameters[name] = *one.find_parameter(StringId(name));
     for (const auto& [name, value] : parameters) say("parameter %s", name.c_str()), say_it(value), say("\n");
 }
 

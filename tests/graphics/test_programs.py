@@ -15,6 +15,10 @@ PARTICLE_STEPS = dict(target="particle_steps_probe", script="tests/graphics/part
 PARTICLE_STEPS_FILES = ["tests/graphics/particle_files.py", "tests/harness/original.py", "tests/resource/model_files.py", "tools/packs.py"]
 program("particle_steps", **PARTICLE_STEPS, x86_64=True, needs=["MSR_CODE_BIN"], files=PARTICLE_STEPS_FILES)
 program("particle_steps_real", **PARTICLE_STEPS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=PARTICLE_STEPS_FILES)
+EFFECT_IN_PASS = dict(target="effect_in_pass_probe", script="tests/graphics/effect_in_pass.py")
+EFFECT_IN_PASS_FILES = [*PARTICLE_STEPS_FILES, "tests/graphics/particle_steps.py"]
+program("effect_in_pass", **EFFECT_IN_PASS, x86_64=True, needs=["MSR_CODE_BIN"], files=EFFECT_IN_PASS_FILES)
+program("effect_in_pass_real", **EFFECT_IN_PASS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=EFFECT_IN_PASS_FILES)
 program("particle_corners", target="particle_corners_probe", script="tests/graphics/particle_corners.py", x86_64=True, needs=["MSR_CODE_BIN"],
         files=["tests/graphics/particle_files.py", "tests/harness/original.py", "tests/resource/model_files.py"])
 program("texture_decoder", target="texture_decoder_test")

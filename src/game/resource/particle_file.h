@@ -98,6 +98,7 @@ struct DrawnParticles {                  // 0x0C bytes
 struct ParticleParameter {               // 0x08 bytes
     const char* name;                    // +0x00
     float value;                         // +0x04
+    float second;                        // +0x08, only of Preload, else 0
 };
 
 class ParticleFile {

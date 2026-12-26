@@ -385,6 +385,8 @@ add_library(msr_data STATIC
   src/game/graphics/model_in_pass.cpp
   src/game/graphics/model_object.cpp
   src/game/graphics/object_mesh.cpp
+  src/game/graphics/effect_in_pass.cpp
+  src/game/graphics/held_effect.cpp
   src/game/graphics/particle_corners.cpp
   src/game/graphics/particle_rules.cpp
   src/game/graphics/particle_system.cpp
@@ -467,6 +469,8 @@ add_executable(particle_steps_probe EXCLUDE_FROM_ALL tests/graphics/particle_ste
 target_link_libraries(particle_steps_probe PRIVATE msr_data)
 add_executable(particle_corners_probe EXCLUDE_FROM_ALL tests/graphics/particle_corners_probe.cpp)
 target_link_libraries(particle_corners_probe PRIVATE msr_data)
+add_executable(effect_in_pass_probe EXCLUDE_FROM_ALL tests/graphics/effect_in_pass_probe.cpp)
+target_link_libraries(effect_in_pass_probe PRIVATE msr_data)
 add_executable(particle_files_probe EXCLUDE_FROM_ALL tests/graphics/particle_files_probe.cpp)
 target_link_libraries(particle_files_probe PRIVATE msr_data)
 add_executable(model_files_probe EXCLUDE_FROM_ALL tests/resource/model_files_probe.cpp)
@@ -537,6 +541,9 @@ target_include_directories(hornoad_in_play_probe PRIVATE tests/graphics)
 add_executable(spawns_in_play_probe EXCLUDE_FROM_ALL tests/world/spawns_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(spawns_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(spawns_in_play_probe PRIVATE tests/graphics)
+add_executable(effect_in_level_probe EXCLUDE_FROM_ALL tests/world/effect_in_level_probe.cpp src/app/run_game.cpp)
+target_link_libraries(effect_in_level_probe PRIVATE msr_data msr_platform)
+target_include_directories(effect_in_level_probe PRIVATE tests/graphics)
 add_executable(colliders_probe EXCLUDE_FROM_ALL tests/collision/colliders_probe.cpp)
 target_link_libraries(colliders_probe PRIVATE msr_game)
 add_executable(guns_probe EXCLUDE_FROM_ALL tests/world/guns_probe.cpp)

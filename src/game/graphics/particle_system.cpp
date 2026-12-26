@@ -62,6 +62,15 @@ uint32_t next_place() {
 
 }  // namespace
 
+// One in the world has the effect's place from here on, too, but still isn't drawn there.
+void ParticleSet::move(const Matrix& system) {
+    m_place = system;
+    if (!m_in_world) m_back = inverse(m_place);   // FIX (A): as when it is made
+    m_mesh.take_joints();
+    m_mesh.m_middle_in_model = {m_place.rows[0][3], m_place.rows[1][3], m_place.rows[2][3]};
+    m_mesh.m_radius = 100.0f;
+}
+
 ParticleSet::ParticleSet(const resource::ParticleSet& from, const Matrix& system)
     : m_birth_rules(&from.birth), m_step_rules(&from.steps), m_kind(from.kind), m_pivot(from.pivot), m_most(std::min(from.most, kMostParticles)),
       m_stands_for(next_place()), m_order(m_most), m_place(from.in_world ? kNoTurn : system), m_system(&system), m_has_kind(from.kind != 0), m_is_kind_2(from.kind == 2), m_in_world(from.in_world) {
@@ -246,9 +255,24 @@ void ParticleSystem::restart() {
     m_alive = true;
 }
 
+void ParticleSystem::move(const Matrix& to) {
+    m_place = to;
+    for (ParticleSet& set : m_sets) set.move(m_place);
+}
+
+// One color for all materials, so each gives the next one's its own; what is drawn is each one's as it was taken. FIX (A): nothing for a fourth color.
+void ParticleSystem::set_mix_color(uint32_t material, uint32_t which, const float (&color)[4]) {
+    if (material >= m_materials.size() || which >= 3) return;
+    std::copy_n(color, 4, m_mix[which]);
+    Material& of = m_materials[material];
+    if (of.m_mix[which] != of.m_from->colors.mix[which]) return;
+    of.m_mix[which] = m_mix[which];
+    of.take_mix_color(which);
+}
+
 const float* ParticleSystem::find_parameter(const StringId& name) const {
     const auto found = m_parameters.find(name.hash());
-    return found == m_parameters.end() ? nullptr : &found->second;
+    return found == m_parameters.end() ? nullptr : found->second.data();
 }
 
 // FIX (A): a resource that isn't a loaded effect gives nothing. The original reads through null.
@@ -265,7 +289,7 @@ void ParticleSystem::fill() {
         m_nodes.push_back({&m_sets[from.set].m_mesh, &m_materials[size_t(from.material - file.materials().data())], nullptr, from.m00});
     m_emitters.reserve(file.emitters().size());
     for (const resource::ParticleEmitter& from : file.emitters()) m_emitters.emplace_back(&m_sets[size_t(from.set - file.sets().data())], from);
-    for (const resource::ParticleParameter& from : file.parameters()) m_parameters[name_hash(from.name)] = from.value;   // of two of a name the last
+    for (const resource::ParticleParameter& from : file.parameters()) m_parameters[name_hash(from.name)] = {from.value, from.second};   // of two of a name the last
     for (const Material& material : m_materials) m_flags |= material.m_state.flags;
     if (const float* const period = find_parameter(StringId("MinPeriod"))) m_period = *period;
     if (const float* const restricted = find_parameter(StringId("TimeStepRestricted"))) m_whole_periods = std::bit_cast<int32_t>(0.5f) < std::bit_cast<int32_t>(*restricted);

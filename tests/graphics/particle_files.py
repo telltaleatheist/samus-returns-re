@@ -253,8 +253,8 @@ def drawn_effect(rng, goes_on=False):
     def period():
         return struct.unpack("<I", struct.pack("<f", rng.uniform(0.01, 0.1)))[0]
     emitters = some(4, lambda: b.words(*rates(), rng.randrange(6), *numbers(10), rng.choice(sets)))
-    names_of = ["MinPeriod", "TimeStepRestricted", "Preload", "BlockRotate"]
-    parameters = some(4, lambda: b.words(b.put(rng.choice(names_of).encode() + b"\0"), rng.choice((period() if goes_on else number(), 0x3F000000, 0x3F000001))))
+    names_of = ["MinPeriod", "TimeStepRestricted", "Preload", "BlockRotate", "AutoOrient", "BSphereRadius"]
+    parameters = some(4, lambda: b.words(b.put(rng.choice(names_of).encode() + b"\0"), rng.choice((period() if goes_on else number(), 0x3F000000, 0x3F000001)), 0x3D4CCCCD))
     b.data[:0x28] = struct.pack("<4s2If6I", b"MPSY", 0x120001, period() if goes_on else number(), 0, *map(b.list, (sets, materials, drawn, emitters, rules, parameters)))
     b.put(bytes(4))
     return bytes(b.data)

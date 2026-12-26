@@ -1,5 +1,7 @@
 #include "game/graphics/object_place.h"
 
+#include <cstring>
+
 #include "crt/arm_float.h"
 
 namespace msr::game {
@@ -22,6 +24,13 @@ bool ObjectPlace::move_to(const Vector3& place) {
     if (!is_off(this->place(), place)) return false;
     put_at(place);
     return true;
+}
+
+bool ObjectPlace::is_like(const ObjectPlace& other) const {
+    if (is_off(place(), other.place())) return false;
+    constexpr uint32_t kBoth = kAngles | kScale;
+    if ((m_known & other.m_known & kBoth) == kBoth && !is_off(m_angles, other.m_angles) && !is_off(m_scale, other.m_scale)) return true;
+    return (m_known & kMatrix) == (other.m_known & kMatrix) && std::memcmp(&m_matrix, &other.m_matrix, sizeof(Matrix)) == 0;
 }
 
 void ObjectPlace::put_at(const Vector3& place) {

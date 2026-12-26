@@ -141,7 +141,10 @@ ParticleFile::ParticleFile(file::Bytes bytes) {
                              sets.at(file.word(at + 0x44))});
         if (!emitters_.back().set) file.spoil();
     });
-    file.each(file.word(0x24), [&](uint32_t at) { parameters_.push_back({file.text(file.word(at)), file.get<float>(at + 4)}); });
+    file.each(file.word(0x24), [&](uint32_t at) {
+        const char* const name = file.text(file.word(at));
+        parameters_.push_back({name, file.get<float>(at + 4), std::string_view(name) == "Preload" ? file.get<float>(at + 8) : 0.0f});
+    });
     whole_ = file.good();
     if (whole_) return;
     period_ = 0;

@@ -1,12 +1,12 @@
 // An effect at play: its sets of particles and the emitters that give birth to them. docs/effects.md.
 #pragma once
+#include <array>
 #include <cstdint>
 #include <map>
 #include <memory>
 #include <vector>
 
 #include "game/graphics/model_object.h"
-#include "game/graphics/scene_objects.h"
 #include "game/graphics/vertex_format.h"
 #include "game/math/vector2.h"
 #include "game/resource/particle_file.h"
@@ -48,6 +48,7 @@ struct ParticleSet {
     void step(float seconds);                                 // @ 0x001B54FC
     void step_unseen(float seconds);                          // @ 0x001B5458, they only grow old. Its mesh loses its vertices
     void restart();                                           // @ 0x005761CC
+    void move(const Matrix& system);                          // @ 0x005761F4
     float past_life(uint32_t particle) const;                 // which part of its life is over. @ 0x00578AD8
 
     ParticleNumbers<ParticleEmitter*> m_emitter;              // +0x04
@@ -121,7 +122,9 @@ struct ParticleSystem : LoadedObject {
 
     void step(float seconds);                                 // @ 0x00194B1C
     void restart();                                           // @ 0x00578134
-    const float* find_parameter(const StringId& name) const;  // null: the file has none of that name. @ 0x00576C28
+    void move(const Matrix& to);                              // @ 0x00577380
+    void set_mix_color(uint32_t material, uint32_t which, const float (&color)[4]);   // @ 0x001D4054
+    const float* find_parameter(const StringId& name) const;  // two numbers; null: the file has none of that name. @ 0x00576C28
 
     // Each in the file's order.
     std::vector<ParticleSet> m_sets;                          // +0x14, +0x28
@@ -132,8 +135,8 @@ struct ParticleSystem : LoadedObject {
     float m_left_over = 0;                                    // +0x3C
     Matrix m_place{{{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}}};   // +0x40
     uint32_t m_flags = 0;                                     // +0x80, those of all its materials
-    // +0x84 not kept, 48 bytes: its box, made anew in each step that is seen
-    std::map<uint32_t, float> m_parameters;                   // +0xB4, 48 bytes: a table by the names' hashes
+    float m_mix[3][4]{};                                      // +0x84, the colors that set_mix_color() gave: all materials have the same
+    std::map<uint32_t, std::array<float, 2>> m_parameters;     // +0xB4, 48 bytes: a table by the names' hashes
     bool m_emits = true;                                      // +0xE4
     bool m_alive = false;                                     // +0xE5
     bool m_seen = false;                                      // +0xE6
@@ -142,15 +145,6 @@ struct ParticleSystem : LoadedObject {
  private:
     void step_emitters(float seconds, bool seen);
     void fill() override;                                     // @ 0x005773C4, 0x00576C90
-};
-
-// What an object of the scene gives the drawer of an effect.
-struct EffectItem : ItemHolder {
-    static constexpr uint16_t kPart = 0x400;
-
-    ParticleSystem* effect() const { return static_cast<ParticleSystem*>(m_drawn); }
-
-    bool mA8 = false;                                         // +0xA8, its corners stay as they are
 };
 
 }  // namespace msr::game

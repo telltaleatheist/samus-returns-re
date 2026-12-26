@@ -12,6 +12,7 @@ struct Bounds {                       // @ 0x001D6310
 
     void set_center(const Vector3& center);   // @ 0x001D623C
     void set_radius(float radius);            // @ 0x001D62AC, a negative one changes nothing
+    void grow(const Vector3& center, float radius);   // @ 0x00591870, by how much farther than its own radius the other reaches
     void scale(float by);                     // @ 0x00209D38, of the size it was made with
 
     // +0x00 not kept, 4 bytes: its class (0x006E8CD8)

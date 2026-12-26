@@ -6,6 +6,7 @@
 
 #include "../tests/graphics/world_given.h"
 #include "game/graphics/billboards.h"
+#include "game/graphics/effect_in_pass.h"
 #include "game/graphics/fog.h"
 #include "game/graphics/item_pools.h"
 #include "game/graphics/mesh_drawing.h"
@@ -98,8 +99,8 @@ void msr::draw_given(Drawer& drawer, const CameraView& camera, const PassView& v
                 ours.m_nodes.push_back(node_of(*given.m_nodes[n]));
             }
             ours.m_flags = given.m_flags, ours.m_alive = given.m_alive, ours.m_seen = given.m_seen;
-            (*effect_items[i]).m_drawn = &ours, (*effect_items[i]).mA8 = holder.mA8;
-            effect_ones[i] = {kEffectItem, items[i]->m_part, &*effect_items[i]};
+            (*effect_items[i]).m_drawn = &ours, (*effect_items[i]).m_stays = holder.mA8;
+            effect_ones[i] = {kEffectItem, items[i]->m_part, reinterpret_cast<ItemHolder*>(&*effect_items[i])};
             ones[i] = &effect_ones[i];
             continue;
         }

@@ -10,6 +10,7 @@
 #include "game/graphics/draw.h"
 #include "game/graphics/draw_state.h"
 #include "game/graphics/drawer.h"
+#include "game/graphics/effect_in_pass.h"
 #include "game/graphics/flat_pass.h"
 #include "game/graphics/fog.h"
 #include "game/graphics/item_pools.h"
@@ -73,10 +74,11 @@ void WorldEntries::add(const DrawnItem& item, const CameraView& camera) {
         return;
     }
     if (item.m_kind == kEffectItem) {
-        const auto& holder = *static_cast<const EffectItem*>(item.m_holder);
+        const auto& holder = *reinterpret_cast<const EffectItem*>(item.m_holder);
+        if (!holder.effect()) return;   // FIX (A): the original reads through null
         ParticleSystem& effect = *holder.effect();
         if (item.m_part != EffectItem::kPart || !effect.m_alive || !effect.m_seen) return;
-        if (!holder.mA8) fill_corners(effect, camera.m_ahead);
+        if (!holder.m_stays) fill_corners(effect, camera.m_ahead);
         for (const ObjectNode& node : effect.m_nodes)
             if (shows(node) && node.m_mesh->m_vertices && node.m_mesh->m_parts[0].m_indices)   // the last: 0x005DF44C
                 add({5, nullptr, effect.m_flags, &node, node.m_material, 0xFFFFFFFF, nullptr, EntryWay::kParticles, false});
