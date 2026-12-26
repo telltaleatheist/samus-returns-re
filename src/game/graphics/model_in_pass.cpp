@@ -147,17 +147,22 @@ void DrawnModel::set_mix_color(uint32_t material, uint32_t which, const float (&
 // FIX (A): nothing for a fourth color, which the original would begin with the object's own first words.
 bool DrawnModel::change_mix_color(const StringId& material, uint32_t which, const float (&color)[4], float seconds) {
     const int32_t found = model() ? model()->find_material(material) : -1;
-    if (found < 0 || which >= 3) return false;
+    return found >= 0 && change_mix_color(uint32_t(found), which, color, seconds);
+}
+
+bool DrawnModel::change_mix_color(uint32_t material, uint32_t which, const float (&color)[4], float seconds) {
+    if (which >= 3) return false;
     MixChange* const end = m_changes + m_change_count;
-    MixChange* const change = std::find_if(m_changes, end, [&](const MixChange& one) { return one.m_material == uint32_t(found) && one.m_which == which; });
+    MixChange* const change = std::find_if(m_changes, end, [&](const MixChange& one) { return one.m_material == material && one.m_which == which; });
     if (change == end) {
         if (m_change_count == std::size(m_changes)) return false;
         ++m_change_count;
     }
-    std::transform(model()->m_materials[size_t(found)].m_mix[which], model()->m_materials[size_t(found)].m_mix[which] + 4, change->m_from, unit);
+    const float* const now = model()->m_materials[material].m_mix[which];
+    std::transform(now, now + 4, change->m_from, unit);
     std::transform(color, color + 4, change->m_to, unit);
     change->m_left = change->m_seconds = seconds;
-    change->m_material = uint32_t(found);
+    change->m_material = material;
     change->m_which = which;
     return true;
 }

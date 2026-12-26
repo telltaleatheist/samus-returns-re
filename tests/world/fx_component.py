@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The effects that an entity's actions set off (src/game/world/fx_component.h) against the original's: the burst as it dies (0x267B7C with 86, 0x266F50), and an effect that is shown once (with 114): where it is put
 by its entity, its model or a joint (0x2648FC), on the floor below (0x269F7C), how it is turned and how large it is. On an entity with drawn places, among drawn shapes, and between them what turns it off, puts it away
-or hides it (0x2651D8, 0x26B724, 0x265544), and how its actor file has it dissolve (0x26A5E8). After each event the effects are compared bit by bit: the file, the place, the angles, the size, the speed, and whether it is on.
+or hides it (0x2651D8, 0x26B724, 0x265544), and how its actor file has it dissolve and be lit up (0x26A5E8). After each event the effects are compared bit by bit: the file, the place, the angles, the size, the speed, and whether it is on.
 
 Stood in for in the original: the effects themselves and the pool they come from (0x6A3ED0), which tests/graphics/shared_effects.py has, the list of those that fly (0x1C534C), a joint's place (0x19E630), which
 model_component.py's models have, the lookup of an entity (0x1C5E0C, 0x1A5654), and the material that a model dissolves with (0x17E190, 0x580EB4, 0x212BB4). Not drawn, as ours leaves them out: effects of another
@@ -27,6 +27,7 @@ import space  # noqa: E402
 from space import byte, guest, uc, word, words  # noqa: E402
 
 NAMES = 0x603B8C, 0x5FC884                          # the start-up functions of the names that code compares with, and of the part's own
+PARTS = "C01_Body_Ch", "C01_Chest_Ch"
 METHODS = guest.RETURN + 0x800                      # an effect's functions, a word each
 OTHER, HER, JOINT = b"other", b"_player_", b"DC_Joint"
 VISIBLE, MODEL, SHOWN, GOING, HAS_JOINT, LEVEL = (1 << i for i in range(6))
@@ -114,7 +115,11 @@ def shown_file():
 
 
 def laid():
-    of(guest.arg(0))["laid"].append(guest.arg(1))
+    """On all of the model, or on those of the named parts that it has."""
+    its, item = of(guest.arg(0)), word(guest.arg(0) + 0x110)
+    parts = [guest.said(word(item + 0x78) + 4 * i) for i in range(word(item + 0x7C))] if guest.arg(2) else []
+    its["laid"] += [(guest.arg(1), part) for part in parts if part in PARTS] if parts else [(guest.arg(1), "")]
+    found["laid on parts"] += bool(parts)
     return 0
 
 
@@ -122,7 +127,7 @@ def taken_off():
     if not guest.arg(0):
         return 0                                    # another that all share, which ours leaves out
     its = of(guest.arg(0))
-    its["laid"] = [each for each in its["laid"] if each != guest.arg(1)]
+    its["laid"] = [each for each in its["laid"] if each[0] != guest.arg(1)]
     return 0
 
 
@@ -152,7 +157,7 @@ def cover_stands(at):
     found["anew"] += anew
     found["laid"] += bool(its["laid"])
     flags = byte(at + 0xE5), byte(at + 0xE4), byte(at + 0xE3), byte(at + 0x109), byte(at + 0x10B), its["in"], anew
-    return " ".join([its["name"], *(str(int(bool(flag))) for flag in flags), str(len(its["laid"])), *(f"{n:x}" for n in numbers)])
+    return " ".join([its["name"], *(str(int(bool(flag))) for flag in flags), str(len(its["laid"])) + "".join("/" + part for _, part in its["laid"]), *(f"{n:x}" for n in numbers)])
 
 
 def model_stands(held):
@@ -252,7 +257,7 @@ def entity_of_name():
 scene = {}
 SCRIPTS = {"SetAllEffectsActive": 0x2690A0, "SetEffectActive": 0x267388, "SetEffectEnabled": 0x267580}
 nothing = (0x1D8124, 0x267A34, 0x16C8BC, 0x16C864, 0x18FDA0, 0x1A3BEC, 0x1B28E8)
-for at, its in ({each: lambda: guest.arg(0) for each in nothing} | {0x6A3ED0: taken, 0x1C534C: begins, 0x19E630: joint, 0x212C44: laid, 0x209B04: taken_off, 0x217874: all_taken_off, 0x588ABC: shown_file, 0x1C5E0C: entity_of_name,
+for at, its in ({each: lambda: guest.arg(0) for each in nothing} | {0x1BEDB4: lambda: guest.allocate(guest.arg(0)), 0x6A3ED0: taken, 0x1C534C: begins, 0x19E630: joint, 0x212C44: laid, 0x209B04: taken_off, 0x217874: all_taken_off, 0x588ABC: shown_file, 0x1C5E0C: entity_of_name,
                  0x1A5654: lambda: scene["entities"][1]["at"],
                  METHODS + 0x08: told("place"), METHODS + 0x0C: told("angles"), METHODS + 0x10: told("scale"), METHODS + 0x14: gives_place, 0x1D440C: switched, 0x5E0A50: joint_number, 0x1D9AA8: numbered_joint,
                  METHODS + 0x2C: keeps("emits", lambda: guest.arg(1) == 1), METHODS + 0x4C: keeps("with_scene", lambda: guest.arg(1)), METHODS + 0x50: keeps("speed", lambda: s(0)),
@@ -502,7 +507,7 @@ def asked(rng):
     """One step with effects that are kept by name: what it is called, and what `do` is given."""
     name = rng.choice((b"left", b"left", b"right", b"third", b"none"))
     flag, three = lambda: rng.random() < 0.5, lambda numbers: [("f", rng.choice(numbers)) for _ in range(3)]
-    asks = rng.choice(("make", "make", "make", "link", "size", "view", "starts off", "event", "event", "event", "event", "event", "script", "script", "own", "own", "own"))
+    asks = rng.choice(("make", "make", "make", "link", "size", "view", "starts off", "event", "event", "event", "event", "event", "script", "script", "own", "own", "own", "lit parts"))
     if asks == "event":
         kind = rng.choice((114, 115, 116, 128, 128, 130, 130, 132, 62, 86))
         if kind == 114:
@@ -531,6 +536,9 @@ def asked(rng):
         function, given = "FXSetScale", [("s", name), *three((1, 0.5, 2))]
     elif asks == "view":
         function, given = "FXEnableCulling", [("s", name), ("b", flag())]
+    elif asks == "lit parts":
+        names = [("s", rng.choice((*(part.encode() for part in PARTS), b"none"))) for _ in range(rng.randrange(4))]
+        function, given = "InitDamageFX", [("i", len(names)), *names]
     elif asks == "starts off":
         function, given = "FXDisableOnStart", [("s", name)]
     else:
@@ -606,7 +614,7 @@ def drawn(rng):
                 found[f"{what}: {'none' if not said else 'an effect' if was_put else 'an effect that is put nowhere'}"] += 1
     least = {"on a floor that is there": 40, "burst: an effect": 40, "burst: none": 40, **{f"{how} by {link}: an effect": 25 for how in ("put", "on the floor") for link in range(4)}, **{f"put by {link}: an effect": 25 for link in range(4, 10)}, "on the floor, but going along": 5, "put by 3: an effect that is put nowhere": 10,
              "flies": 40, "is given back": 100, "kept": 4, **{each: 50 for each in ("FXCreateAndLink", "FXDisableOnStart", "FXEnableCulling", "FXLink", "FXSetScale", *SCRIPTS)},
-             **{f"event {kind}": 50 for kind in (62, 86, 114, 115, 116, 128, 130, 132)}, "anew": 40, "laid": 400, **{f"own {each}": 20 for each in "IOARVS"}}
+             **{f"event {kind}": 50 for kind in (62, 86, 114, 115, 116, 128, 130, 132)}, "anew": 40, "laid": 400, "laid on parts": 10, "InitDamageFX": 50, **{f"own {each}": 20 for each in "IOARVS"}}
     if short := [each for each, count in least.items() if found[each] < count]:
         raise SystemExit(f"too few of {short}: {dict(found)}")
     return ", ".join(f"{count} {what}" for what, count in sorted(found.items()))

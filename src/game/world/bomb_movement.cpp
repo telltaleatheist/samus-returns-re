@@ -156,7 +156,7 @@ void CBombMovement::blast_hits(CEntity& whom, const Touch& touch) {
     hit.m_edge = ShapeListener::kNoEdge;
     hit.m_contact = {touch.m_contact.m_at, toward, touch.m_contact.m_says & Contact::kNormal ? touch.m_contact.m_normal : Vector3{-toward.x, -toward.y, -toward.z}, 0,
                      Contact::kAt | Contact::kNormal | Contact::kToward};
-    if (life->lets_through(hit.m_kinds) != Passes::kUnmet && life->hit(hit) == HitResult::kHurt) m_met.push_back(EntityHandle(&whom));
+    if (life->lets_through(hit.m_kinds, hit.m_touched) != Passes::kUnmet && life->hit(hit) == HitResult::kHurt) m_met.push_back(EntityHandle(&whom));
 }
 
 // Left out: the sound that its script makes ("OnExplosion", 0x0020F0F0).

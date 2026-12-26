@@ -71,7 +71,8 @@ class CFXComponent : public CComponent {
     float m_selected_high_radius = 400.0f;           // +0xAC
     // +0xB0 not kept, 28 bytes: times of what isn't ported, and its action's list
     ModelObject* m_hurt_model = nullptr;             // +0xCC, null: it isn't lit up as one that was hurt
-    // +0xD0 not kept, 28 bytes: which of its meshes are, if not all, and other models that something is laid on
+    std::vector<StringId> m_hurt_parts;              // +0xD0, +0xD4, the meshes that are; none: all of them
+    // +0xD8 not kept, 20 bytes: other models that something is laid on
 
  private:
     // How an effect stands to its entity. The others go along with it.
@@ -106,6 +107,7 @@ class CFXComponent : public CComponent {
     void link(MemoryStream& given);
     void lay(HeldEffect& effect, bool on);                           // a material on its own model, or off it
     void init_dissolving(MemoryStream& given);                       // in 0x0026A5E8
+    void init_hurt(MemoryStream& given);                             // in 0x0026A5E8
     void end_dissolving();                                           // @ 0x00266EB8
     void end_hurt();                                                 // @ 0x001E07F0
     void show_once(NamedValues& with);                               // in 0x00267B7C, at 0x002682A8

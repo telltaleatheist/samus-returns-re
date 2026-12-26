@@ -61,6 +61,7 @@
 #include "game/world/samus_movement.h"
 #include "game/world/scenario.h"
 #include "game/world/door_life.h"
+#include "game/world/door_shield_life.h"
 #include "game/world/enemy_life.h"
 #include "game/world/enemy_movement.h"
 #include "game/world/item_life.h"
@@ -213,10 +214,13 @@ std::span<CClass* const> all_classes() {
         &game::CTunableWaveBeam::s_class,
         &game::CCollisionComponent::s_class,
         &game::CInputComponent::s_class,
+        &game::CCharClassDoorShieldLifeComponent::s_class,
         &game::CCharClassEnemyLifeComponent::s_class,
         &game::CCharClassItemLifeComponent::s_class,
         &game::CDoorLifeComponent::s_class,
         &game::CTunableDoorLifeComponent::s_class,
+        &game::CDoorShieldLifeComponent::s_class,
+        &game::CDoorSpazerBeamLifeComponent::s_class,
         &game::CTunableEnemyShield::s_class,
         &game::CItemLifeComponent::s_class,
         &game::CMeleeCameraCtrl::s_class,

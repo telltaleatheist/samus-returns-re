@@ -171,7 +171,7 @@ struct Creature {
     template <class Life> struct Told : Life {
         Creature* its = nullptr;
         HitResult hit(Hit& hit) override { return its->told(hit); }
-        Passes lets_through(uint32_t kinds) const override { return its->unmet ? Passes::kUnmet : Life::lets_through(kinds); }
+        Passes lets_through(uint32_t kinds, const Collider* touched) const override { return its->unmet ? Passes::kUnmet : Life::lets_through(kinds, touched); }
     };
     CEntity entity;
     CCharClass its_class;

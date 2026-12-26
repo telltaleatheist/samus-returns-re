@@ -287,10 +287,10 @@ void CFXComponent::set_visible(bool visible) {
 }
 
 int32_t CFXComponent::call(FunctionCall& given) {
-    static const StringId kInitDissolve("InitDisolveFX");
+    static const StringId kInitDissolve("InitDisolveFX"), kInitHurt("InitDamageFX");
     static const StringId kCreate("FXCreateAndLink"), kLink("FXLink"), kStartsOff("FXDisableOnStart"), kCulling("FXEnableCulling"), kScale("FXSetScale");
     static const StringId kOthers[] = {StringId("SetSceneIdx"), StringId("FXCreateCustomMaterial"), StringId("FXCreatePool"), StringId("FXDisableOnEmpty"), StringId("FXHitType"),
-                                       StringId("FXInheritFatherVisiblity"), StringId("FXSetNodeCount"), StringId("InitDamageFX"), StringId("SetSelectedFXEnabled"), StringId("SetSelectedFXRadius")};
+                                       StringId("FXInheritFatherVisiblity"), StringId("FXSetNodeCount"), StringId("SetSelectedFXEnabled"), StringId("SetSelectedFXRadius")};
     if (given.function == kStartsOff) {
         if (Kept* const its = kept(read_name(given.arguments))) its->m_starts_off = true;
         return CComponent::call(given);
@@ -311,6 +311,7 @@ int32_t CFXComponent::call(FunctionCall& given) {
         return 1;
     }
     if (given.function == kInitDissolve && given.m30) return init_dissolving(given.arguments), 1;
+    if (given.function == kInitHurt && given.m30) return init_hurt(given.arguments), 1;
     for (const StringId& each : kOthers)
         if (given.function == each) return isnt_ported(each.c_str()), 1;
     return CComponent::call(given);
@@ -399,6 +400,14 @@ void CFXComponent::happened(int16_t kind, NamedValues& with) {
     }
 }
 
+// How many, and the names of the meshes. FIX (A): with fewer than that the original takes a name from what its stack holds.
+void CFXComponent::init_hurt(MemoryStream& given) {
+    m_hurt_parts.clear();
+    uint32_t count = 0;
+    given.read(&count, sizeof count);
+    for (uint32_t i = 0; i < count && given.has_more(); ++i) m_hurt_parts.push_back(read_name(given));
+}
+
 // Once until it is hidden, put away or turned off.
 void CFXComponent::dissolve(float seconds) {
     static const StringId kDeath("system/fx/generic/enemydeath.bcptl");
@@ -426,7 +435,8 @@ void CFXComponent::end_dissolving() {
     }
 }
 
-// Once more starts it anew. Not while it dissolves, nor when it is dead or its life part isn't in play. Left out: that `InitDamageFX` may name the meshes.
+// Once more starts it anew. Not while it dissolves, nor when it is dead or its life part isn't in play. The names of the meshes stay with what all share, so one is also lit
+// up where those were that others named before.
 void CFXComponent::show_hurt(float seconds) {
     if (entity->is_going || (m_dissolving && m_dissolving->m_object.m_on)) return;
     if (const CLifeComponent* const life = life_of(*entity); life && (!life->enabled() || life->m_state == CLifeComponent::State::kDead)) return;
@@ -438,7 +448,8 @@ void CFXComponent::show_hurt(float seconds) {
     if (m_hurt_model) its.m_cover.take_off(*m_hurt_model);
     m_hurt_model = model;
     its.restart();
-    its.lay_on(*model, false);
+    for (const StringId& each : m_hurt_parts) its.add_part(each);
+    its.lay_on(*model, !m_hurt_parts.empty());
 }
 
 void CFXComponent::end_hurt() {

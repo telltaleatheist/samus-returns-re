@@ -39,7 +39,8 @@ class CLifeComponent : public CComponent {
     // vtable +0x88, at once. by_player: who plays did it. @ 0x002C2084
     virtual void die(bool with_action, bool by_player);
     virtual HitResult hit(Hit& hit) = 0;                             // vtable +0x8C
-    virtual Passes lets_through(uint32_t kinds) const;               // vtable +0x90. @ 0x002C12F4
+    // vtable +0x90. `touched`: which of its colliders is met, or null. @ 0x002C12F4
+    virtual Passes lets_through(uint32_t kinds, const Collider* touched) const;
     virtual HitResult lose_to(const Hit& hit);                       // vtable +0x94, the hit's damage. @ 0x002C1EE0
     virtual void lost_all(float /*before*/, const Hit&) {}           // vtable +0x9C, to a hit. @ 0x002C0F74
     virtual void died(State before, const Hit* hit);                 // vtable +0xA0. @ 0x002C1CA0
@@ -96,7 +97,7 @@ class CCharacterLifeComponent : public CLifeComponent {
 
     CCharacterLifeComponent() = default;                             // @ 0x003B6ABC
     void step(float delta) override;                                 // without life it dies. @ 0x003B6A58
-    Passes lets_through(uint32_t kinds) const override;              // the Plasma Beam. @ 0x003B6848
+    Passes lets_through(uint32_t kinds, const Collider*) const override;   // the Plasma Beam. @ 0x003B6848
 
     // It looks to the side of who hits it, and the hit knows. `always`: also while its action keeps its angles. vtable +0xB0. @ 0x003B68D8
     virtual void turn_to(Hit& hit, bool always);

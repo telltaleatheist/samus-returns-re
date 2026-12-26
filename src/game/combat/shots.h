@@ -88,7 +88,7 @@ float room_behind(const CEntity* shooter, bool& looks);
 Contact wall_hit(const Touch& touch, const CEntity* shooter);
 
 // Whether what is of these kinds goes on behind who is hit: the life part says it. Beams that go through things don't meet a grapple point. In 0x005482AC and 0x002E305C
-Passes passes_through(const CEntity& whom, uint32_t kinds);
+Passes passes_through(const CEntity& whom, uint32_t kinds, const Collider* touched);
 
 // A shot leaves a gun: not from inside or behind a wall that she stands at. True when it ends there at once. @ 0x00594C6C
 bool leave_gun(Shot& shot, const CEntity* shooter, const Vector3& muzzle, const Vector3& direction, bool looks_behind);

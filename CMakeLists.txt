@@ -310,6 +310,7 @@ add_library(msr_game STATIC
   src/game/world/scenery_file.cpp
   src/game/world/item_life.cpp
   src/game/world/door_life.cpp
+  src/game/world/door_shield_life.cpp
   src/game/world/ai_component.cpp
   src/game/world/ai_attack_component.cpp
   src/game/world/damage_component.cpp
@@ -564,6 +565,9 @@ target_include_directories(melee_in_play_probe PRIVATE tests/graphics)
 add_executable(near_aim_in_play_probe EXCLUDE_FROM_ALL tests/world/near_aim_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(near_aim_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(near_aim_in_play_probe PRIVATE tests/graphics)
+add_executable(door_shields_in_play_probe EXCLUDE_FROM_ALL tests/world/door_shields_in_play_probe.cpp src/app/run_game.cpp)
+target_link_libraries(door_shields_in_play_probe PRIVATE msr_data msr_platform)
+target_include_directories(door_shields_in_play_probe PRIVATE tests/graphics)
 add_executable(spawns_in_play_probe EXCLUDE_FROM_ALL tests/world/spawns_in_play_probe.cpp src/app/run_game.cpp)
 target_link_libraries(spawns_in_play_probe PRIVATE msr_data msr_platform)
 target_include_directories(spawns_in_play_probe PRIVATE tests/graphics)
@@ -586,6 +590,8 @@ add_executable(life_probe EXCLUDE_FROM_ALL tests/world/life_probe.cpp)
 target_link_libraries(life_probe PRIVATE msr_game)
 add_executable(doors_probe EXCLUDE_FROM_ALL tests/world/doors_probe.cpp)
 target_link_libraries(doors_probe PRIVATE msr_game)
+add_executable(door_shields_probe EXCLUDE_FROM_ALL tests/world/door_shields_probe.cpp)
+target_link_libraries(door_shields_probe PRIVATE msr_game)
 add_executable(triggers_probe EXCLUDE_FROM_ALL tests/world/triggers_probe.cpp)
 target_link_libraries(triggers_probe PRIVATE msr_game)
 add_executable(attack_probe EXCLUDE_FROM_ALL tests/world/attack_probe.cpp)

@@ -150,7 +150,7 @@ void CLifeComponent::die(bool with_action, bool by_player) {
 }
 
 // Left out: a movement of the class "CZetaFireBallMovement" lets all through that isn't a burst (0x00122F58).
-Passes CLifeComponent::lets_through(uint32_t kinds) const {
+Passes CLifeComponent::lets_through(uint32_t kinds, const Collider*) const {
     return kinds & (kWaveBeam | kSpazerBeam | kPlasmaBeam) ? Passes::kYes : Passes::kNo;
 }
 
@@ -227,7 +227,7 @@ void CCharacterLifeComponent::step(float delta) {
     set_state(State::kDead, &hit);
 }
 
-Passes CCharacterLifeComponent::lets_through(uint32_t kinds) const { return kinds & kPlasmaBeam ? Passes::kYes : Passes::kNo; }
+Passes CCharacterLifeComponent::lets_through(uint32_t kinds, const Collider*) const { return kinds & kPlasmaBeam ? Passes::kYes : Passes::kNo; }
 
 CLifeComponent* life_of(const CEntity& entity) { return static_cast<CLifeComponent*>(entity.way(Way::kLife)); }
 

@@ -256,7 +256,7 @@ int main() {
         } else if (what == "plays") {
             part->begins_to_play(words.next() ? &other : nullptr);
         } else if (what == "lets") {
-            std::printf("answers %d\n", int(part->lets_through(words.next())));
+            std::printf("answers %d\n", int(part->lets_through(words.next(), nullptr)));
         } else if (what == "tanks") {
             FunctionCall call;
             call.function = StringId("CurrentTanks");

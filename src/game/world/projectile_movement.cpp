@@ -139,7 +139,7 @@ bool CWeaponMovement::has_met(const CEntity& whom) const {
 
 bool CWeaponMovement::hit_whom(const Touch& touch, CEntity& whom) {
     if (has_met(whom)) return false;                 // FIX (A): of one without a life part the original reads its answer through null
-    const Passes passes = passes_through(whom, m_hit.m_kinds);
+    const Passes passes = passes_through(whom, m_hit.m_kinds, touch.m_collider.get());
     if (passes == Passes::kUnmet) return false;
     m_met.push_back(EntityHandle(&whom));
     Vector3 normal = touch.m_contact.m_normal;

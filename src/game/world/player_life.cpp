@@ -285,7 +285,7 @@ void CPlayerLifeComponent::step_flash(float delta) {
     show(*entity, look);
 }
 
-Passes CPlayerLifeComponent::lets_through(uint32_t) const { return cannot_be_hurt() ? Passes::kYes : Passes::kNo; }
+Passes CPlayerLifeComponent::lets_through(uint32_t, const Collider*) const { return cannot_be_hurt() ? Passes::kYes : Passes::kNo; }
 
 // Left out: her abilities end (0x003080C0), who holds her lets go (0x005A991C, 0x002C02BC), the hit's own action for it (its +0x5C, which nothing
 // ported sets), the script's "OnPlayerDeadControl" in a room that brings her back on the spot (the game's +0x154), two lists of a boss's checkpoint (0x003A3984),

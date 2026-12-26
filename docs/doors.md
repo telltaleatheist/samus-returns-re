@@ -33,6 +33,26 @@ Its states are a machine of the game's own (0x6A6DBC, 0x6A6EB0), four in all, an
 
 When its sub-area is turned off, an open door that she is far enough from closes (0x32EC6C); when it is turned on again, one that was closing is closed at once (0x32DDA8). Scripts have `CloseDoor` (0x32FA10) and `CanBeClosedSafely` (0x32D3DC with 0x5B01F8), which says whether she is clear of it.
 
+## Shields
+
+What covers a door is an entity of its own in front of it, with a life part that comes from a thing's: `CDoorShieldLifeComponent` (0x790CB8, vtable 0x6D9360, 0x10C bytes; `door_shield_life.h`). The door behind it lets nothing open it while the shield is there. What may hurt a shield is in its actor
+file (`AddDamageSource`, [life.md](life.md)).
+
+- **A hit** (0x3C6E08). Of another kind than those: nothing happens, and the answer is 2, no harm. Of the right kind: it loses the life that the hit takes, and nothing of the settings' factors counts, as it would for any other thing. A power bomb takes all of it. A shield whose most life is none or less breaks at
+  the first right hit: so do the missile's two in the first level, whose file says -1.
+- **It is hurt** (0x3C6098): the action "impacta", or "impactb" if that doesn't play. For `m_fDamageFXTime` seconds, 0.15 if nothing else is said, a red glow lies on it ([effects.md](effects.md), 62). The missile's shields write no depth, so the glow is hardly to be seen on them; on the Spazer Beam's door it is plain.
+- **It breaks:** its colliders are off at once and the action "death" plays. After `m_fTimeToStartDisolve` seconds, or at once, it fades (0x3C5FA0): with `m_bDisolveByMaterial` the first color of each of its materials goes to an alpha of 0, else it dissolves as a creature does. That takes half a second, or a whole one
+  if it began at once and there is a "death" to play. A tenth of a second later the entity goes. For the missile's shields it is 0.2 seconds, and then half a second by the materials.
+- **What is kept:** "entity_*name*_dead" in the level's section. A shield asks for it as it begins to play and at each reset of the player, and goes if it is there (0x3C6588). Those in a sub-area that is far off begin only when she comes near.
+- **Its color** (`m_eColor`: RED, GREEN or YELLOW) is put on its first material as it is made ready (0x3C5E04).
+- **What flies through** (0x3C6354): the shield of an actor "doorwave" isn't met by the Wave, Spazer and Plasma Beams at its collider of the kind "shield", nor that of a "doorcreature" by the Plasma Beam at "body". At all else of a shield every shot ends.
+
+**The Spazer Beam's door** (`CDoorSpazerBeamLifeComponent`, 0x790D44, vtable 0x6DD09C, 0x118 bytes) has three eyes, each a collider of the kind "eye1" to "eye3" and a lid in its model.
+
+- A hit on an eye shuts it for 0.15 seconds (0x413FD4), then it opens again (0x413EDC). Any weapon that its file lets through does that, the Power Beam too.
+- Only while all three are shut does it lose life, and only to a hit whose kinds have the Spazer Beam or the power bomb in them. The Spazer Beam fires three shots side by side (0x2CEB10), so it meets all three eyes at once. A power bomb shuts all three by itself.
+- The rest is as for a shield. In the first level it has 150 life. It counts none of the times that every life part has, nor those of a shield (`m_fTimeToStartDisolve` would never come).
+
 ## What isn't ported
 
 - **Its colors and glow** (0x32DB00, 0x32E0B0, and their parts of 0x32D110, 0x32F204 and 0x32F580), and an overcharged one's particles (0x2657FC, 0x266208, 0x17C6B0). So doors for different weapons look alike.
@@ -40,12 +60,19 @@ When its sub-area is turned off, an open door that she is far enough from closes
 - **The lock**: `LockDoor` (0x32F3C4, 0x32F480) and the state (0x32C7DC, 0x32CF6C, 0x32C26C). A script that locks a door is only logged.
 - **The map**: that it shows a door as opened, and "entity_*name*_dead" on the blackboard (0x1AE614, 0x1CEE98, 0x1F5AEC, 0x51030C, 0x4EBD54, 0x1E472C, 0x508B60).
 - **The game object's byte +0xC61**, with which no door opens (0x5A9960). Nothing ported sets it.
-- **Shields** (`CDoorShieldLifeComponent`) and the Spazer Beam's door, which are classes of their own. A shield stands there and never goes, so its door stays shut.
+- **Of a shield:** its hum (0x3C6664, 0x5933E0) and its sounds when it is hurt and when it breaks (0x1B1CA8).
+- **The Spazer Beam's gun.** Samus can't break that door in ours; a power bomb's hit shuts all the eyes.
 
 ## How it is checked
 
 `doors`: 700 doors with drawn lists, distances and shields, each through a row of hits, steps, resets and turnings on and off; after each all that the part keeps, its answer and the actions it starts are compared. Stood in for: whether an action plays and its start (0x19E888, 0x1E1FF8, 0x1D846C, 0x351C10),
 who plays and with what collider (0x1A5654, 0x1EB9FC), the blackboard (0x1C5428, 0x1DB19C), the look-up of the shield (0x1C5E0C) and where it was made (0x2C1144). What an overcharged door counts for its color isn't compared.
+
+`door_shields`: 1,400 shields and Spazer doors, each with drawn life, settings, colliders and model, through hits of all kinds on all colliders, steps, resets and questions what flies through, with no numbers among them. After each all that the part keeps, the colors of the model and what they change to, its lids, its
+answer, the actions it starts and what goes on the blackboard are compared. The test's head names what is stood in for. Of what its effects part makes of a hit and an end only the seconds are compared; the rest is `fx_component`'s.
+
+`door_shields_in_play` in the first level: before Door002 a plain shot leaves the shield as it is, a missile breaks it, and then a plain shot opens the door. At Door012 the eyes shut and open, and it is lit up by three hits at once and breaks and dissolves after three such rounds; those are given to its part by hand, of the kinds that the Spazer Beam's shot has. As the level
+is entered again both are gone.
 
 `samus_in_play` in the first level: Samus is put before doors, as she can't get there on foot (a missile's block is in the way). From the left and from the right one shot of the Power Beam opens Door001, she runs through, and far behind her it is shut again; while she stands near it stays open. Door004, which asks for a charged
 shot, stays shut from the left, and she runs against it.

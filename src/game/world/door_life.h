@@ -31,7 +31,7 @@ class CDoorLifeComponent : public CItemLifeComponent {
     void player_is_reset(Blackboard& kept) override;                 // whether it was opened before. @ 0x0032DE38
     void step(float delta) override;                                 // @ 0x0032F204
     HitResult hit(Hit& hit) override;                                // @ 0x0032F580
-    Passes lets_through(uint32_t) const override { return Passes::kNo; }   // @ 0x0032D3FC
+    Passes lets_through(uint32_t, const Collider*) const override { return Passes::kNo; }   // @ 0x0032D3FC
     bool is_open_to(const Hit& hit) const override;                  // by the side that is hit. @ 0x005AFE54
     bool breaks(Hit& hit) override;                                  // it opens. @ 0x0032CF04
 

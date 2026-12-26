@@ -67,9 +67,9 @@ float room_behind(const CEntity* shooter, bool& looks) {
     return numbers.check_back_default_distance;
 }
 
-Passes passes_through(const CEntity& whom, uint32_t kinds) {
+Passes passes_through(const CEntity& whom, uint32_t kinds, const Collider* touched) {
     static const StringId kGrapplePoint("GRAPPLEPOINT"), kItsClass("CGrapplePointComponent");
-    if (const CLifeComponent* const its = life_of(whom)) return its->lets_through(kinds);
+    if (const CLifeComponent* const its = life_of(whom)) return its->lets_through(kinds, touched);
     const CComponent* const point = whom.part(kGrapplePoint);
     return point && is_of(*point, kItsClass) && kinds & (kWaveBeam | kSpazerBeam | kPlasmaBeam) ? Passes::kUnmet : Passes::kNo;
 }
@@ -221,7 +221,7 @@ bool Shot::hit_blocks(const Touch& touch) {
 bool Shot::hit_entity(const Touch& touch, CEntity& whom) {
     for (const EntityHandle& met : m_met)
         if (met.get() == &whom) return false;        // FIX (A): of one without a life part the original reads its answer through null
-    const Passes passes = passes_through(whom, m_bits);
+    const Passes passes = passes_through(whom, m_bits, touch.m_collider.get());
     if (passes == Passes::kUnmet) return false;
     m_met.push_back(EntityHandle(&whom));
     m_hit_edge = ShapeListener::kNoEdge;

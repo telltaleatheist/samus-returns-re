@@ -15,6 +15,7 @@
 #include "game/world/ai_component.h"
 #include "game/world/ai_navigation.h"
 #include "game/world/attack_component.h"
+#include "game/world/door_shield_life.h"
 #include "game/world/aim_component.h"
 #include "game/world/enemy_life.h"
 #include "game/world/enemy_movement_settings.h"
@@ -69,6 +70,7 @@ void show_part(const CCharClassComponent& part) {
         for (const float x : {p->m_power_beam, p->m_wave_beam, p->m_spazer_beam, p->m_plasma_beam, p->m_ice_beam, p->m_charge_beam, p->m_weapon_boost, p->m_missile, p->m_super_missile,
                               p->m_bomb, p->m_screw_attack, p->m_spin_attack})
             std::printf(" %08x", bits(x));
+    if (const auto* const p = dynamic_cast<const CCharClassDoorShieldLifeComponent*>(&part)) std::printf(" %d %08x", p->m_by_material, bits(p->m_goes_after));
     if (const auto* const p = dynamic_cast<const CCharClassEnemyLifeComponent*>(&part)) {
         for (const float x : {p->m_power_beam, p->m_wave_beam, p->m_spazer_beam, p->m_plasma_beam, p->m_ice_beam, p->m_charge_beam, p->m_weapon_boost, p->m_missile, p->m_super_missile,
                               p->m_bomb, p->m_screw_attack, p->m_spin_attack})

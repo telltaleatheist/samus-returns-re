@@ -93,6 +93,7 @@ struct Someone {
         object->m_skeleton->m_joints = std::vector<Joint>(1);
         object->m_skeleton->m_settled = true;
         joint = &object->m_skeleton->m_joints[0];
+        for (const char* const part : {"C01_Body_Ch", "C01_Chest_Ch"}) object->m_ids.push_back({StringId(part)});
         model.m_held = new HeldModel;
         model.m_held->m_object.m_item->m_drawn = object;
     }
@@ -137,6 +138,7 @@ void say_cover(HeldEffect* held) {
     for (const bool flag : {its.m_on, its.m_shown, its.m_can_be_unseen, its.m_off_after_fade, its.m_with_scene, (held->m_marks & kNoPass) != kNoPass, clock == 0.0f}) said += flag ? " 1" : " 0";
     clock = kBefore;
     said += " " + std::to_string(its.m_item.m_cover.m_covered.size());
+    for (const CoveredModel& each : its.m_item.m_cover.m_covered) said += "/", said += each.m_part.c_str();
     say(its.m_fade_to, its.m_fade_seconds, its.m_fade_left, its.m_fade_from, its.m_least_speed, its.m_item.m_cover.m_color[3]);
     said += "\n";
 }

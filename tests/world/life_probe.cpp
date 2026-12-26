@@ -144,7 +144,7 @@ int main() {
             given.write(&most, 4);
             part->set_params(given);
         } else if (what == "lets") {
-            std::printf("answers %d\n", int(part->lets_through(next())));
+            std::printf("answers %d\n", int(part->lets_through(next(), nullptr)));
         } else if (what == "event") {                             // its kind; for both arguments: 2 for none, or what it says
             const auto kind = int16_t(next());
             NamedValues given;

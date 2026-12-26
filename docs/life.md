@@ -13,7 +13,8 @@ What can be hurt has a life part: creatures, Samus, doors, and things that some 
 | `CBossLifeComponent` and `CLarvaMetroidLifeComponent` | `CEnemyLifeComponent` | not ported |
 | `CPlayerLifeComponent` | `CCharacterLifeComponent` | `player_life.h` (0x79B154, vtable 0x6D4F98, 0xF8 bytes): Samus, and the same part goes along to the ball |
 | `CDoorLifeComponent` | `CItemLifeComponent` | `door_life.h`: [doors.md](doors.md) |
-| `CDoorShieldLifeComponent` and from that `CDoorSpazerBeamLifeComponent`, `CPowerUpLifeComponent` | `CItemLifeComponent` | not ported |
+| `CDoorShieldLifeComponent` and from that `CDoorSpazerBeamLifeComponent` | `CItemLifeComponent` | `door_shield_life.h`: [doors.md](doors.md), "Shields" |
+| `CPowerUpLifeComponent` | `CItemLifeComponent` | not ported |
 | `CBillboardLifeComponent` | `CLifeComponent` | not ported |
 
 An entity whose life part isn't ported has none in ours: a shot ends at it, and nothing happens.

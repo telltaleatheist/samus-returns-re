@@ -191,8 +191,9 @@ An entity's effects part (`CFXComponent`, record 0x79AEA8; `src/game/world/fx_co
 [material](#a-material-over-other-models) it dissolves in: its first text's file, or `disolve.bcmdl`, and by its second text one more that fades with it, such as the glow of `disolve_color.bcmdl`. The third text names another effect, and an empty one none: a missile has it so. While it dissolves, and
 once it is gone, a second event does nothing. That ends, and the model is as before, as it is turned off, hidden or put away (0x266EB8). What takes the creature away is another event of the same action, 60: a hornoad goes 0.6 seconds after it.
 
-**62, lit up.** For `Time` seconds a glow lies on the model, `damage.bcmdl`, which all share (0x2666E8). Not while it dissolves, is dead, or has a life part that isn't in play. **No actor file has this event, and nothing ported sets it off:** in code the shields of doors do as they are hit (0x3C6098), falling
-rocks (`CStalactiteMovement`, 0x37064C) and some bosses. Creatures such as the hornoad flash by themselves, without it ([life.md](life.md), "The enemies"). That `InitDamageFX` may name the meshes it lies on is left out.
+**62, lit up.** For `Time` seconds a glow lies on the model, `damage.bcmdl`, which all share (0x2666E8). Not while it dissolves, is dead, or has a life part that isn't in play. **No actor file has this event:** in code the shields of doors set it off as they are hit (0x3C6098, [doors.md](doors.md)), and, not ported, falling
+rocks (`CStalactiteMovement`, 0x37064C) and some bosses. Creatures such as the hornoad flash by themselves, without it ([life.md](life.md), "The enemies"). `InitDamageFX` in an actor file names the meshes that it lies on, such as "C01_Body_Ch" of the shield
+`doorwave`; without it it lies on all. The names stay with the one material that all share (0x588C4C), so of an actor that names some it also lies on those that others named before.
 
 **114, once.** It takes one of the effects made ahead, or a new one, puts it somewhere and, unless `Name` names it, forgets it. With `LinkType` 0 the event's place and angles are as they are said; with 1 they are seen from the entity, with 2 from its model, with 3 from the joint that `Additional` names
 (0x2648FC). `Target` names another entity for that, `_player_` the player. An effect whose entity, model or joint isn't there stays where it was before. `Scale` is its size.
@@ -241,7 +242,7 @@ With `LinkType` 4, 7, 8 or 9 an effect doesn't hang on anything. The part itself
 
 Without that joint it goes by 0, 0, 0. It ends as the effect is given back, or with the part (0x24A07C). A bomb's pulse goes by 4, until 0.14 seconds after the bomb went off (0x2A4ECC).
 
-**Left out** of the part, each named in the log once when it comes up: the lightning of a Gamma Metroid (kind 5 of 0x2657FC, 3 calls). The kinds of events that no actor file has: 54, 120, 121, 127, 129, 131, 192, 228 and 231. The calls `FXForcePool`, `FXCreateCustomMaterial`, `InitDamageFX` and `InitVulnerableFX`, and those that no file has.
+**Left out** of the part, each named in the log once when it comes up: the lightning of a Gamma Metroid (kind 5 of 0x2657FC, 3 calls). The kinds of events that no actor file has: 54, 120, 121, 127, 129, 131, 192, 228 and 231. The calls `FXForcePool`, `FXCreateCustomMaterial` and `InitVulnerableFX`, and those that no file has.
 The other materials that all share (0x1A3BEC): what lies on a boss that nothing hurts (`immune.bcmdl`, 0x26694C) and on what is selected (`selected_hi.bcmdl`, `selected_lo.bcmdl`, 0x267A40).
 What an action switches when it is broken off (in 0x2651D8). What a ragdoll shows (49, 74), and what the special abilities and a frozen or burning creature add in the part's step (0x2691B4) and as she changes (0x267434). Apart from the missile and the bomb, whoever switches an effect by its name in code (0x26A488, 0x1C5C40, 0x17FF4C) doesn't do so yet.
 
