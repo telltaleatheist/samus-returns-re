@@ -100,11 +100,11 @@ Then the navigation:
 - **It looks** to the side that the point is on, and up or down with it if its settings or the order say so.
 - **Through walls** it goes if the order says so, between two places of the path and while it is less than 20 from the line through them.
 
-**Left out:** the search for a way through the level's polygons (0x2DC8B4, 0x6BF6F0). In the original a creature that begins on a path goes there by such a way if it is far enough from the place: if the square of the
-distance is greater than half the greatest size of its collider, so already a few units away. It goes that way, and looks to the path or to where it goes as the order says. Ours goes straight there, as the original does when it finds no way, and can so be stopped by a wall. The node's `fRadiusOffset` and `bLookToInitialPathNode` belong to that search.
+**The way to its path** (0x406184). A creature that begins on a path first goes to the nearest place of it. If the square of the distance is greater than half the greatest side of its collider, so already a few units away, it goes there by a way around walls
+([ways.md](ways.md)), which keeps off corners by half that side and what the node's `fRadiusOffset` adds. When there is no way it goes straight there. On that way it looks to the place that the way leads to, or, with `bLookToInitialPathNode` off, to where it goes just then. After
+an action that moved it the way first leads on to that side.
 
-For a gullugg that is every time that it takes a path: its collider is 120 by 120, so the search begins beyond 7.75. Its spawn point is farther from its path than that: of the first level's gulluggs, the 23 that were made in a visit to each spawn point
-all take a path, and begin 59 to 562 away from it. All 23 get there straight, without a wall in their way. After a dive, or after it was pushed, it would search too.
+For a gullugg that is every time that it takes a path: its collider is 120 by 120, so it looks for a way beyond 7.75. Of the first level's gulluggs, the 23 that were made in a visit to each spawn point begin 59 to 562 away from their paths. After its dive it goes back that way too.
 
 ## Its life and its death
 
@@ -117,7 +117,7 @@ Its settings name the creature's life ([life.md](life.md)). One whose AI says so
 - **Attacks:** 0x5BABF4, 0x256930, the settings' +0x30; and that those who want to attack wait for their turn at the object at `*0x76F228` (0x15D4F0, 0x15CF18).
 - **Paths:** whether a target can be reached by one (0x2590FC, 0x38D43C, 0x38D180); a path
   along the ground, for those who walk (0x25A344).
-- **Of its navigation:** the modes 3 and 4 (0x42C048, 0x4461B8); a function to call once it stands or is at a path's end (an order's +0x1C); and the search for a way to a path (0x2DC8B4, 0x6BF6F0). What the part hears of its movement and its collision (0x3A1BC0, 0x3A1840) goes to the modes, and these four do nothing with it.
+- **Of its navigation:** the modes 3 and 4 (0x42C048, 0x4461B8); a function to call once it stands or is at a path's end (an order's +0x1C). What the part hears of its movement and its collision (0x3A1BC0, 0x3A1840) goes to the modes, and these four do nothing with it.
 - **What it hears of hits** (0x258084, 0x5A2448), and that it is one of four lists' members (0x5414F4, 0x5415B0, 0x54166C, 0x541724).
 - **Effects:** of the crazy (0x255EFC, 0x2657FC), the electrified, and an electric area (0x24A3CC, 0x24A70C, 0x5A3060).
 - **Its script's functions:** `PreBeginPlay`, `ConfigureEnemyDef`, `BeginPlay` (0x203D84, 0x25C1AC), and the one when a spawn point made it (0x25C400).
@@ -127,4 +127,4 @@ Its settings name the creature's life ([life.md](life.md)). One whose AI says so
 ## Tests
 
 `ai`: a gullugg's part with plain settings and with those of a tree, in drawn surroundings, with drawn clocks and with drawn states that follow. After each step or call all that ours keeps, its values and
-its states are compared with the original's, bit by bit; and with a drawn file its tree: which nodes are on, and what each node keeps. Paths of several places are without a NaN, as the original never ends with one. What is stood in for is named in the test's head.
+its states are compared with the original's, bit by bit; and with a drawn file its tree: which nodes are on, and what each node keeps. The ways to its paths lead through drawn polygons. Paths of several places are without a NaN, as the original never ends with one. What is stood in for is named in the test's head.

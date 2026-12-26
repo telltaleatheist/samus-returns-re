@@ -10,14 +10,17 @@ into use anew (0x3A1B80), given orders (0x1E2360, by the tree's idle node, the i
 0x406858, 0x4059B8, 0x5C4300, 0x5C4768, 0x5C4170, 0x5C49F4, 0x522A50, 0x407458). The original builds the tables of the nodes' classes itself (0x13CACC). What is around it, its times and which
 state follows which are drawn. All that ours keeps is compared after each call, bit by bit: with the tree's, its values, which nodes are on, and what each node keeps.
 
-Stood in for: the search through the level's polygons for a way to a path (0x2DC8B4, 0x6BF6F0: there is none; ours lacks it), where a joint is (0x1BD000), the movement, which says what it is asked for (its vtable +0xC8), the action's tags (0x1ED38C), the start of an action (0x1E1FF8), where it stands (0x1D9E7C), whether that is on the screen (0x1BE718), who plays (0x1A5654), the
+To a path it goes by a way through polygons that are drawn (0x2DC8B4, 0x6BF6F0, which `ways` compares on their own), read
+by 0x16EE2C, some of them closed.
+
+Stood in for: that a way hears when a polygon closes (0x6B7FA8), where a joint is (0x1BD000), the movement, which says what it is asked for (its vtable +0xC8), the action's tags (0x1ED38C), the start of an action (0x1E1FF8), where it stands (0x1D9E7C), whether that is on the screen (0x1BE718), who plays (0x1A5654), the
 time (0x2498D0 reads it), whether it is a boss (0x1EB828: no), the class of a number in a file (0x275908),
 an action's tag with what it says (0x5B33F8), whether an action plays (0x19E888), what a spawn point has the settings and the script do (0x25C400), the effect of one that is crazy (0x26A488,
 0x2657FC), and the list of those that wait to attack (0x15D4F0, 0x15CF18, 0x180B24).
 Of two nodes only the settings are compared here, and what they do without an attack is stood in for: CCanAttackCondition (0x283610) and CAttackAction (0x27AA68, 0x27A83C, 0x27A8E8). attack_choice runs them.
-CFollowPathAction's own functions are the original's (0x27F570, 0x27ED9C, 0x27F08C, 0x27F3E8, 0x27F2A4, with 0x5A51AC, 0x5A51CC, 0x5A5178, 0x5A0424, 0x5A057C); that its movement hears of it (0x2BA5B8, 0x2B90FC) isn't
-in it, as the entity here has no enemy movement.
-Not in it, as ours lacks them: its attacks (0x256930, 0x5BABF4 has none), the navigation's modes 3 and 4, what an order says on that search (its +0x7C, +0x81), effects, a script part, which the entity here doesn't
+That the movement tells the behavior tree of its steps (0x2BA5B8, 0x2B90FC) is stood in for too.
+CFollowPathAction's own functions are the original's (0x27F570, 0x27ED9C, 0x27F08C, 0x27F3E8, 0x27F2A4, with 0x5A51AC, 0x5A51CC, 0x5A5178, 0x5A0424, 0x5A057C).
+Not in it, as ours lacks them: its attacks (0x256930, 0x5BABF4 has none), the navigation's modes 3 and 4, effects, a script part, which the entity here doesn't
 have; a node that waits for the end of its action (CSetEndAnimAction's m_bWaitAnimEnd, m_bSyncWithCurrent); a vector in a tree's file; that scripts give it a vector (0x2571C4), a preset below 0 or more paths than there is room for; its look as a placeholder (0x553F20).
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
@@ -30,10 +33,12 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sub_areas as guest  # noqa: E402
+import nav_ways  # noqa: E402
 from sub_areas import uc, word  # noqa: E402
 
 S0 = guest.arm.UC_ARM_REG_S0
 STREAM, STREAM_SIZE = 0x14, 0x18              # in a stream: its bytes, and how many
+SEARCHER = 0x76F238                           # where the original keeps what searches for a way
 SECTION_NUMBER = 0x718D20                     # where the original keeps the number of the section that the values are in
 bits = lambda value: struct.unpack("<I", struct.pack("<f", value))[0]          # noqa: E731
 byte = lambda at: uc.mem_read(at, 1)[0]                                         # noqa: E731
@@ -96,11 +101,13 @@ for each in (0x1D1240, 0x1D1318, 0x1B3180, 0x1C5428):    # texts out of a stream
 for at, its in {0x1B3180: lambda: guest.arg(0), 0x19E928: lambda: room(guest.arg(0)), 0x1BEDB4: lambda: room(guest.arg(0)), 0x30490C: lambda: 0,
                 0x1ED38C: lambda: int(guest.said(guest.arg(1)).replace(" ", "_") in now["tags"]), 0x1E1FF8: plays, 0x1D9E7C: place,
                 0x1BE718: lambda: int(not (now["model"] and now["out"]) and (bool(guest.arg(1)) or now["screen"])), 0x1A5654: lambda: now["player"],
-                0x15D4F0: lambda: 0, 0x15CF18: lambda: 0, 0x180B24: lambda: 0, 0x181D80: lambda: guest.arg(0), 0x256930: lambda: 0, 0x26A488: lambda: 0, 0x2657FC: lambda: 0, 0x1EB828: lambda: 0,
+                0x15D4F0: lambda: 0, 0x15CF18: lambda: 0, 0x180B24: lambda: 0, 0x256930: lambda: 0, 0x26A488: lambda: 0, 0x2657FC: lambda: 0, 0x1EB828: lambda: 0,
                 0x275908: lambda: BY_HASH.get(guest.arg(1), 0), 0x5B33F8: tag_says, 0x19E888: lambda: int("Plays" in now["tags"]), 0x25C400: lambda: 0,
                 0x283610: lambda: 0, 0x27AA68: lambda: 0, 0x27A83C: lambda: 6, 0x27A8E8: lambda: 7,
-                0x1BD000: joint, 0x2DC8B4: lambda: 0, 0x6BF6F0: lambda: 0, 0x173384: lambda: 0, 0x163DE0: lambda: 0, ASKED: asked, 0x1337E8: lambda: 0}.items():
+                0x1BD000: joint, 0x6B7FA8: lambda: 0, 0x2BA5B8: lambda: 0, 0x2B90FC: lambda: 0,  0x173384: lambda: 0, 0x163DE0: lambda: 0, ASKED: asked, 0x1337E8: lambda: 0}.items():
     guest.CALLED[at] = its
+    if at in guest.HOOKS:
+        uc.hook_del(guest.HOOKS[at])
     guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
 
 NAMES = {0x708220: "Electrified", 0x70851C: "Ignore AI", 0x707FA4: "Can Blend to Relax", 0x707ECC: "bImpacted", 0x707EB4: "bDamaged", 0x707ED0: "bEntityImpacted",
@@ -296,6 +303,20 @@ class Original:
             if scenario:
                 guest.put(scenario + 0x2C, bucket := room(4), 1, 1)     # one row for every name
                 guest.put(bucket, below)
+        elif what == "ways":
+            data, through, has_one, *sides, count = given[:8]
+            nav_ways.read(data)
+            guest.put(SEARCHER, 0)
+            uc.mem_write(self.settings + 0xC4, bytes([through]))
+            self.body = room(0x100)
+            guest.put(self.body + 0x78, *sides)
+            guest.put(self.movement + 0x1BC, self.body if has_one else 0)
+            guest.put(self.entity + 0x158, self.movement)
+            for each in given[8:]:
+                uc.mem_write(nav_ways.polygons()[each] + 0x38, b"\0")
+            guest.put(SEARCHER, its := room(0x1304))
+            guest.call(0x181D80, its)
+            guest.put(its, nav_ways.MESH, nav_ways.MESH)
         elif what == "choose":
             guest.put(self.ai + 0x1C0, given[0])
             guest.call(0x5A22F8, self.ai)
@@ -327,10 +348,11 @@ class Original:
             guest.put(at := room(0x3C), 0x6E4794, *its[:3], looks, its[3], much, 0, 0, 0, kind, *its[4:7], where)
             guest.call(0x1E2360, self.navigation, at, every)
         elif what == "follow":
-            every, name, has_path, typed, kind, much, share, near, reached, far, ahead, quick, change, looks, how, high, full, most, factor, toward, x, y, z, passes, through = given
+            every, name, has_path, typed, kind, much, share, near, reached, far, ahead, quick, change, looks, how, high, full, most, factor, toward, x, y, z, passes, through, farther, offset, looks_there, to_path = given
             guest.put(at := room(0x88), 0x6E47C4, 0, 0, 0, 0, share, much, 0, 0, 0, 2, self.by_name.get(name, 0) if has_path else 0, has_path, kind, typed, reached, near, ahead, far, change, quick,
                       how, looks, full, high, factor, most, x, y, z, toward, 0, 0, 0)
-            uc.mem_write(at + 0x83, bytes([through, passes]))
+            guest.put(at + 0x7C, offset, farther)
+            uc.mem_write(at + 0x81, bytes([to_path, looks_there, through, passes]))
             guest.call(0x1E2360, self.navigation, at, every)
         elif what == "acts":
             now["tags"] = set(given) if now["animated"] else set()
@@ -398,8 +420,10 @@ class Original:
             mode, x = word(n + 0x60), lambda at, count: " ".join(f"{each:x}" for each in guest.words(at, count))
             yield f"goes {byte(n + 0x2D)} {x(n + 0x30, 10)} {byte(n + 0x2401)}" + (f" by {word(mode + 8)} {x(mode + 0x10, 7)}" if mode else "") + (
                 f" held '{guest.said(n + 0x2404)}' {x(n + 0x2408, 4)}") + ("" if not mode or word(mode + 8) != 2 else " on " + " ".join(
-                    "-1" if each == 0x80000001 else str(signed_of(each)) for each in (word(mode + 0x64), 0x80000001 if signed_of(word(mode + 0x64)) < 0 else word(mode + 0x68), word(mode + 0x74), byte(mode + 0x80), byte(self.movement + 0x140)))
+                    "none" if each == 0x80000001 else str(signed_of(each)) for each in (word(mode + 0x64), 0x80000001 if word(mode + 0x64) == 0x80000001 else word(mode + 0x68), word(mode + 0x74), byte(mode + 0x80), byte(self.movement + 0x140)))
                     + f" {x(mode + 0x78, 2)} {x(mode + 0x8C, 2)} {x(mode + 0x9C, 3)} " + (self.paths[word(mode + 0xD4)] if byte(mode + 0xD8) else "-"))
+            if mode and word(mode + 8) == 2 and 0x80000001 < word(mode + 0x64):
+                yield f"way to {signed(mode + 0x6C)}" + "".join(f" {x(mode + 0x148 + 0x18 * i, 2)}" for i in range(word(mode + 0x13C)))
 
     def kept(self):
         names = {guest.hash_of(text): text.decode() for text in guest.ids}
@@ -433,7 +457,7 @@ FIELDS = {"CRepeat": {"bWait": (0, 1, 1)}, "CIsDead": ASKS, "CIsElectrified": AS
           "CIdleAction": {"bUpdateViewDirection": (0, 1)},
           "CWaitAction": {"fTime": (0.0, 0.01, 0.05, 1.0, -1.0, float("nan")), "sTime": ("", "fCrazyTime", "fNowhere", "fChaseMinDistance", "fShortDistance", "bYes"), "bWaitTick": (0, 1)},
           "CSetCrazyEndAnimAction": {"bForce": (0, 1), "bWaitIfFrozen": (0, 1)}, "CAttackAction": {"sAttack": ("ONE", ""), "sAttackBlc": ("sText", ""), "bWaitOnAbort": (0, 1)},
-          "CFollowPathAction": {"fTimeToChangePath": (0.0, 3.5, 0.05, float("nan")), "fRadiusOffset": (0.0, -20.0), "bLookToInitialPathNode": (0, 1), "ePathType": ("Once", "PingPong", "Loop", "Other"),
+          "CFollowPathAction": {"fTimeToChangePath": (0.0, 3.5, 0.05, float("nan")), "fRadiusOffset": (0.0, -20.0, 25.0, float("nan")), "bLookToInitialPathNode": (0, 1), "ePathType": ("Once", "PingPong", "Loop", "Other"),
                                 "bStartGoingToThePlayer": (0, 1), "bIgnoreCollisionInPath": (0, 1)}}
 
 
@@ -492,7 +516,7 @@ def flight(rng, follows):
         while True:
             its = ("follow", every, a(ways), int(rng.random() < (0.97 if every else 0.2)), int(rng.random() < 0.85), a(types), *some(0, 0.5, 1, 1, 2, nan), *some(5, 25, 60, nan), *some(0, 30, 120, 400, nan),
                    *some(0.5, 2, 30, nan), int(rng.random() < 0.6), a((0, 1, 2, 3, 4, 5)), *some(0, 50, 150, nan), *some(0.5, 1, nan), int(rng.random() < 0.3),
-                   *(bits(a((0, 1, -1, 0.5, nan))) for _ in range(3)), int(rng.random() < 0.7), a((0, 1)))
+                   *(bits(a((0, 1, -1, 0.5, nan))) for _ in range(3)), int(rng.random() < 0.7), a((0, 1)), *some(0, 30, -20, nan), int(rng.random() < 0.7), a((0, 1)))
             path, kind, ahead = (None, 0, 120) if every else before
             if its[3]:
                 path = theirs.by_name.get(its[2])
@@ -501,7 +525,7 @@ def flight(rng, follows):
             if its[10]:
                 ahead = struct.unpack("<f", struct.pack("<I", its[11]))[0]
             # With another kind of way on the same path, and through walls without a path, the original can read through null.
-            if ends() and (its[3] or not its[4]) and (path or not its[-1]):
+            if ends() and (its[3] or not its[4]) and (path or not its[-5]):
                 return its
 
     def there(speed=None):
@@ -533,7 +557,7 @@ def flight(rng, follows):
             much, whole = (struct.unpack("<f", uc.mem_read(each, 4))[0] for each in (mode + 0xBC, word(theirs.movement + 0x144) + 0x30))
             yield there(much * whole * a((0.9, 1.0, 1.05)))
             yield "step", a(DELTAS)
-    yield "follow", 1, "FLY_a", *(0,) * 23                                          # an action of its tree would go on along that path from anywhere
+    yield "follow", 1, "FLY_a", *(0,) * 27                                          # an action of its tree would go on along that path from anywhere
     yield "order", 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 
 
@@ -561,6 +585,14 @@ def level(rng, follows):
     return "level", a((1, 1, 2, 3, 1 if follows else 0)), rng.getrandbits(31), int(there), sum(isinstance(each, str) for each in paths) if there else 0, *(paths if there else ())
 
 
+def some_ways(rng):
+    """Where its level's creatures can go: polygons around all the paths, some of them closed; and how large its collider is."""
+    corners, faces, boxes = nav_ways.made_up(rng, [], 600)
+    closed = [i for i in range(len(faces)) if rng.random() < 0.05]
+    half = rng.choice((0, 20, 60, 60))
+    return ("ways", nav_ways.written(corners, faces, boxes), rng.choice((0, 0, 1)), int(rng.random() < 0.8), *map(bits, (-half, -half * rng.uniform(0, 1.2), half, half)), len(closed), *closed)
+
+
 def along(rng):
     """One whose tree only follows paths, awake and near them, with a target that goes about; an action often has it move as it begins."""
     a = rng.choice
@@ -568,7 +600,7 @@ def along(rng):
     fields = [(name, a(values)) for name, values in FIELDS[kind].items() if rng.random() < 0.6]
     yield ("new", 1, 0, 1, a((0, 1)), bits(a((1, 120, 300))), b"BTRE" + struct.pack("<IIII", 1, 0, guest.hash_of(kind.encode()), len(fields))
            + b"".join(struct.pack("<I", guest.hash_of(name.encode())) + in_file(name[0], value) for name, value in fields) + bytes(4))
-    yield from (("start",), ("pre_begin_play",), ("nav_begins",), level(rng, True))
+    yield from (("start",), ("pre_begin_play",), ("nav_begins",), level(rng, True), some_ways(rng))
     for name in ("PATH_a", *(each for each in PATHS[1:] if rng.random() < 0.8)):
         yield "calls", "AddPresetLogicPath", struct.pack("<f", 0) + name.encode() + b"\0"
     hers = [rng.uniform(-200, 200), 0, 0]
@@ -607,6 +639,7 @@ def requests(rng):
     if tree and rng.random() < 0.7:
         yield ("came",)
     yield level(rng, follows)
+    yield some_ways(rng)
     its_path = ("calls", "AddPresetLogicPath", struct.pack("<f", 0) + b"PATH_a\0")
     if follows:
         yield its_path
@@ -695,8 +728,8 @@ def main():
                                 ("plays", wanted[0][:5] == "plays"), ("INITIAL after", any(each.startswith("states INITIAL after ") and "none" not in each for each in wanted)),
                                 ("sleeps", line[0] == "step" and wanted[-1] and any(each[:4] == "part" and each.split()[-3] == "1" for each in wanted)),
                                 ("tasks", line[0] == "step" and any(each[:6] == "tasks " for each in wanted)), ("ends early", any(each[:6] == "tasks " and " 1:end" in each for each in wanted)),
-                                ("along a path", bool(on) and on[0] != "-1"), ("through walls", bool(on) and on[4] == "1"), ("at its end", bool(before) and before[0] != "-1" and before[-1] != "-" and on[-1:] == ["-"] and line[0] == "goes"),
-                                ("another place", bool(on and before) and "-1" not in (on[0], before[0]) and on[0] != before[0]), ("let go", bool(held and not joint)),
+                                ("along a path", bool(on) and on[0] != "none"), ("through walls", bool(on) and on[4] == "1"), ("at its end", bool(before) and before[0] != "none" and before[-1] != "-" and on[-1:] == ["-"] and line[0] == "goes"),
+                                ("along a way", bool(on) and on[0][0] == "-"), ("from a way to its path", bool(on and before) and before[0][0] == "-" and on[0].isdigit()), ("another place", bool(on and before) and "none" not in (on[0], before[0]) and on[0] != before[0]), ("let go", bool(held and not joint)),
                                 ("takes a path", any(a[0] == "none" != b[0] for a, b in changes)), ("changes paths", any("none" not in (a[0], b[0]) and a[0] != b[0] for a, b in changes)),
                                 ("goes on in front", any(a[3] != "1" == b[3] for a, b in changes)), ("no longer", any(a[3] == "1" != b[3] for a, b in changes)),
                                 *((kind, line[0] == "step" and any(each.split()[2] == kind for each in wanted if each[:5] == "node ")) for kind in VTABLES),
@@ -704,7 +737,7 @@ def main():
                 found[case] += there
             if wanted != got:
                 raise SystemExit(f"request {count}: {line}\n  original {wanted}\n  ours     {got}")
-    for case in ("chose", "asks", "goes by itself", "held", "may go", "turned", "order", "slows down", "step", "electrify", "link", "turned_off", "plays", "INITIAL after", "sleeps", "kept b", "kept i", "kept f", "kept s", "tasks", "ends early", "along a path", "another place", "through walls", "at its end", "let go", "takes a path", "changes paths", "goes on in front", "no longer", *VTABLES):
+    for case in ("chose", "asks", "goes by itself", "held", "may go", "turned", "order", "slows down", "step", "electrify", "link", "turned_off", "plays", "INITIAL after", "sleeps", "kept b", "kept i", "kept f", "kept s", "tasks", "ends early", "along a path", "along a way", "from a way to its path", "another place", "through walls", "at its end", "let go", "takes a path", "changes paths", "goes on in front", "no longer", *VTABLES):
         if found[case] < (20 if case in ("slows down", "goes on in front", "no longer") else 50):
             raise SystemExit(f"hardly any case of {case}: {found}")
     print(f"{count} requests alike, {found['step']} steps, {found['asks']} times asked to go, {found['chose']} paths chosen, {found['plays']} actions started, {found['along a path']} times along a path")

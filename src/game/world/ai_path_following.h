@@ -2,15 +2,15 @@
 #pragma once
 #include <cstdint>
 #include <optional>
+#include <vector>
 
 #include "game/math/vector2.h"
 #include "game/world/ai_navigation.h"
 
 namespace msr::game {
 
-// It goes to a point that runs ahead of it on the path, and so cuts the corners. vtable 0x006DCA84. @ 0x004075F4
-// Left out: the search through the level's polygons (0x002DC8B4, 0x006BF6F0) for a way to a path that is more than a few units off; it goes straight
-// there, as the original does when it finds none. With it the way that was found (+0x130, 0x006B82B4) and its places, which have numbers below 0.
+// It goes to a point that runs ahead of it on the path, and so cuts the corners. To a path that is more than a few units off it goes by a way around walls
+// (docs/ways.md); that one's places have numbers below 0, the last one -1. vtable 0x006DCA84. @ 0x004075F4
 class FollowingMode : public NavigationMode {
  public:
     FollowingMode() : NavigationMode(Kind::kFollowPath) {}
@@ -23,8 +23,11 @@ class FollowingMode : public NavigationMode {
     // The share of its speed that it is told to come to, if any. @ 0x005C4A98
     const std::optional<float>& wanted() const { return m_wanted; }
 
-    int32_t m_at = kNowhere;                         // +0x64, the place of the path that it goes to
+    static constexpr int32_t kNowhere = -0x7FFFFFFF;
+
+    int32_t m_at = kNowhere;                         // +0x64, the place of the path that it goes to, or below 0 of the way there
     int32_t m_before = kNowhere;                     // +0x68, and the one before
+    int32_t m_first = kNowhere;                      // +0x6C, the place of the path that the way leads to
     int32_t m_way = 0;                               // +0x74, 1 or -1: which follows
     Vector2 m_ahead{0, 0};                           // +0x78, the point that it goes to
     bool m_has_next = false;                         // +0x80, a place follows
@@ -35,12 +38,15 @@ class FollowingMode : public NavigationMode {
     float m_share = 0;                               // +0xA4, of its speed, now
     std::optional<float> m_wanted;                   // +0xBC, of the orders of its own kind, as the next
     PathOrder m_follow;                              // +0xD4
+    // Left out: that a way hears when a polygon closes (+0x1074, 0x006B81B4), which does nothing to this one: it keeps no list of its polygons.
+    std::vector<Vector3> m_way_to_path;              // +0x130, its first is where it began
     Vector3 m_offset{0, 0, 0};                       // +0x1080, while it begins again: how far from itself it looks for the path
 
  private:
-    static constexpr int32_t kNowhere = -1;          // -0x7FFFFFFF in the original
-
+    const Vector3* place_of(int32_t number) const;   // of the path, or of the way to it; null for none. @ 0x005C407C
     void find_path(const LevelPath* path);           // where it begins on it. @ 0x00406184
+    // A way from there to m_to, if that is far enough: false without one. In 0x00406184
+    bool find_way_there(const Vector2& from);
     int32_t nearest() const;                         // @ 0x005C4300
     int32_t way_from(int32_t place) const;           // @ 0x005C4768
     const Vector3* following(int32_t place, int32_t way) const;      // @ 0x005C4170

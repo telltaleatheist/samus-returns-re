@@ -113,7 +113,7 @@ More must hold (0x5B0408): it goes to a place of its path just then (its AI's +0
 4. **At its end** (0x33079C) it looks left or right again, and stands until its tree sends it back to its path.
 
 It hurts by its touch, as at any other time, but more: the action of the dive names another number for it (`fDamageGulluggDive`). None of the checks that are left out below counts for it: its settings and its preset ask for none of them, and its AI's
-+0xD9 is 0, so it takes no turns with others. But as long as the search for a way around walls is left out ([ai.md](ai.md)), a gullugg that would go such a way counts as on its path, and may dive.
++0xD9 is 0, so it takes no turns with others.
 
 ## Not ported yet
 

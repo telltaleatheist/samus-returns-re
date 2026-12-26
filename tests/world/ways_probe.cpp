@@ -11,6 +11,7 @@
 #include "game/world/blocks.h"
 #include "game/world/level_shapes.h"
 #include "game/world/nav_mesh.h"
+#include "game/world/nav_search.h"
 #include "game/world/sub_areas.h"
 
 using namespace msr;
@@ -83,6 +84,15 @@ void run(NavMesh& mesh, Blocks& blocks, std::istream& lines) {
             if (Block* const its = blocks.find(group, block)) blocks.set_state(*its, BlockState(state), true);
             said += "open";
             for (const NavPolygon& polygon : mesh.m_polygons) add(" %d", polygon.m_open);
+            said += "\n";
+        } else if (what == "go") {
+            const float radius = number(from);
+            int through = 0;
+            const Vector2 begins = place(from), ends = place(from);
+            from >> through;
+            const std::vector<Vector2> way = find_way(mesh, radius, begins, ends, through);
+            add("way %d", !way.empty());
+            for (const Vector2& at : way) add(" %08x %08x", bits(at.x), bits(at.y));
             said += "\n";
         } else if (what == "at") {
             const Vector2 point = place(from);

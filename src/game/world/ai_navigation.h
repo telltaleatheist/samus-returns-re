@@ -30,7 +30,7 @@ class CCharClassAINavigationComponent : public CCharClassComponent {
     float m_reached_at = 25.0f;                      // +0x3C, a point of its path
     float m_looks_ahead = 120.0f;                    // +0x40, on its path
     float m_looks_after_action = 3.0f;               // +0x44, as many times that far when an action let it go that had it move; no name in the file
-    // +0x48 not kept, 4 bytes: 0.5; where a search for a way begins, which is left out
+    float m_way_begins = 0.5f;                       // +0x48, such a share of that far off a way to a path begins; no name in the file
 };
 
 // How to follow a path, and which. What isn't given is as its settings say.
@@ -46,7 +46,8 @@ struct PathOrder {
     std::optional<float> full_look_up_at;            // +0x5C
     std::optional<float> most_look_up;               // +0x64
     std::optional<Vector3> begins_toward;            // +0x6C, else to the side that it looks to
-    // +0x7C not kept, 7 bytes: how much farther to search for a way to the path, and whether it looks to the path on that way (+0x81); left out with it
+    std::optional<float> radius_offset;              // +0x7C, how much farther its way to the path keeps off walls than its own size
+    std::optional<bool> looks_to_path;               // +0x81, on that way, else to where it goes; true when it isn't given
     std::optional<bool> ignores_collision;           // +0x83, while it is near the line
 };
 

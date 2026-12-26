@@ -15,6 +15,7 @@
 #include "crt/arm_float.h"
 #include "crt/random.h"
 #include "game/base/memory_stream.h"
+#include "game/collision/collider.h"
 #include "game/behavior/behavior_tree.h"
 #include "game/behavior/behaviors.h"
 #include "game/behavior/composites.h"
@@ -33,6 +34,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/life_component.h"
 #include "game/world/model_joint.h"
+#include "game/world/nav_mesh.h"
 #include "game/world/scenario.h"
 
 using namespace msr;
@@ -160,10 +162,15 @@ void show_way(const CAINavigationComponent& its, const CEnemyMovement& movement)
     if (const NavigationMode* const mode = its.mode()) std::printf(" by %d", int(mode->m_kind)), put(mode->m_place), put(mode->m_look), std::printf(" %x", bits(mode->m_how_much));
     std::printf(" held '%s'", its.m_joint.c_str()), put(its.m_joint_at), std::printf(" %x", bits(its.m_held_for));
     if (const auto* const on = dynamic_cast<const FollowingMode*>(its.mode())) {
-        std::printf(" on %d %d %d %d %d", on->m_at, on->m_at < 0 ? -1 : on->m_before,   // the original leaves it unset at first
+        const auto place = [](int32_t number) { return number == FollowingMode::kNowhere ? std::string("none") : std::to_string(number); };
+        std::printf(" on %s %s %d %d %d", place(on->m_at).c_str(), place(on->m_at == FollowingMode::kNowhere ? on->m_at : on->m_before).c_str(),   // the original leaves it unset at first
                      on->m_way, on->m_has_next, movement.through_all);
         for (const float each : {on->m_ahead.x, on->m_ahead.y, on->m_to.x, on->m_to.y, on->m_way_there.x, on->m_way_there.y, on->m_share}) std::printf(" %x", bits(each));
         std::printf(" %s", !on->m_follow.path ? "-" : *on->m_follow.path ? (*on->m_follow.path)->name.c_str() : "none");
+        if (on->m_at < 0 && on->m_at != FollowingMode::kNowhere) {
+            std::printf("\nway to %s", place(on->m_first).c_str());
+            for (const Vector3& each : on->m_way_to_path) std::printf(" %x %x", bits(each.x), bits(each.y));
+        }
     }
     std::puts("");
 }
@@ -222,6 +229,8 @@ int main() {
     devices.set_default(StringId("one"));
     std::unique_ptr<BehaviorTreeFiles> files;
     std::unique_ptr<Scenario> scenario;
+    Collider body;
+    std::unique_ptr<NavMesh> ways;
     for (std::string line; std::getline(std::cin, line);) {
         std::istringstream words(line);
         std::string what, text;
@@ -279,6 +288,16 @@ int main() {
                 }
                 if (scenario) scenario->m_paths.push_back(std::move(path));
             }
+        } else if (what == "ways") {             // where the level's creatures can go, as its file has it, and which polygons are closed; whether it goes through those; its collider
+            words >> text;
+            ways = std::make_unique<NavMesh>(), g_nav_mesh = ways.get();
+            if (!ways->read(bytes_in(text), nullptr)) return 1;
+            idle.m_through_blocks = tree.m_through_blocks = next();
+            const bool has_one = next();
+            body.m_bounds.least.x = real(), body.m_bounds.least.y = real(), body.m_bounds.most.x = real(), body.m_bounds.most.y = real();
+            body.m_bounds_are_old = false;
+            walks->m_usual = has_one ? &body : nullptr;
+            for (uint32_t left = next(); left--;) ways->m_polygons[next()].m_open = false;
         } else if (what == "choose") {
             ai->m_preset = next();
             const LevelPath* const path = ai->choose_path();
@@ -341,6 +360,8 @@ int main() {
             const float x = real(), y = real(), z = real();
             if (toward) order.follow.begins_toward = Vector3{x, y, z};
             if (next()) order.follow.ignores_collision = next(); else next();
+            some(order.follow.radius_offset);
+            if (next()) order.follow.looks_to_path = next(); else next();
             navigation->order(order, every);
         } else if (what == "acts") {             // the tags of another action
             tags.clear();

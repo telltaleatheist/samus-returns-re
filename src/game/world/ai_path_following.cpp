@@ -4,11 +4,14 @@
 #include <cmath>
 
 #include "crt/arm_float.h"
+#include "game/collision/collider.h"
 #include "game/collision/plane.h"
 #include "game/world/action_tags.h"
 #include "game/world/ai_component.h"
+#include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
-#include "game/world/movement.h"
+#include "game/world/nav_mesh.h"
+#include "game/world/nav_search.h"
 #include "game/world/scenario.h"
 
 namespace msr::game {
@@ -31,9 +34,6 @@ Vector2 direction(const Vector2& way) {
 
 // The original goes along the path's first line, and has no other.
 int32_t places_of(const LevelPath* path) { return path && !path->lines.empty() ? int32_t(path->lines[0].size()) : 0; }
-const Vector3* place_of(const LevelPath* path, int32_t number) {   // @ 0x005C407C
-    return number >= 0 && number < places_of(path) ? &path->lines[0][size_t(number)] : nullptr;
-}
 
 // How fast it moved, as a share of its speed.
 float share_of_speed(const CMovementComponent* movement) {
@@ -48,15 +48,29 @@ void take_one(std::optional<T>& kept, const std::optional<T>& given, bool all) {
 }
 }  // namespace
 
-const Vector3* FollowingMode::following(int32_t place, int32_t way) const {
+const Vector3* FollowingMode::place_of(int32_t number) const {
+    if (number < 0) {
+        const auto count = int32_t(m_way_to_path.size());
+        return number + count > 0 ? &m_way_to_path[size_t(number + count)] : nullptr;
+    }
     const LevelPath* const path = m_follow.path.value_or(nullptr);
-    const int32_t count = places_of(path), next = place + way;
+    return number < places_of(path) ? &path->lines[0][size_t(number)] : nullptr;
+}
+
+const Vector3* FollowingMode::following(int32_t place, int32_t way) const {
+    const int32_t count = places_of(m_follow.path.value_or(nullptr));
+    int32_t next = place + way;
+    if (place < 0) {
+        next = place + 1;
+        if (const Vector3* const its = next < 0 ? place_of(next) : nullptr) return its;
+        if (next == 0) next = m_first;
+    }
     if (count > 0 && (next < 0 || next >= count)) {
-        if (m_follow.type == PathOrder::Type::kPingPong) return place_of(path, place - way);
-        if (m_follow.type == PathOrder::Type::kLoop) return place_of(path, way > 0 ? 0 : count - 1);
+        if (m_follow.type == PathOrder::Type::kPingPong) return place_of(place - way);
+        if (m_follow.type == PathOrder::Type::kLoop) return place_of(way > 0 ? 0 : count - 1);
         return nullptr;
     }
-    return place_of(path, next);
+    return place_of(next);
 }
 
 // The nearest of those on the side that it looks to, or that the order says; if it looks to neither, the nearest on the side whose nearest is farther.
@@ -67,7 +81,7 @@ int32_t FollowingMode::nearest() const {
     int32_t left = kNowhere, right = kNowhere;
     float left_away = 0x1.fffffep127f, right_away = left_away;
     for (int32_t i = 0; i < places_of(path); ++i) {
-        const Vector3& place = *place_of(path, i);
+        const Vector3& place = *place_of(i);
         const Vector3 way{canonical(place.x - here.x), canonical(place.y - here.y), canonical(place.z - here.z)};
         const float away = way.x * way.x + way.y * way.y + way.z * way.z;
         if (place.x > here.x) {
@@ -92,13 +106,13 @@ int32_t FollowingMode::way_from(int32_t place) const {
     if (!after) return before ? -1 : 1;
     if (!before) return 1;
     const Vector2 side = m_follow.begins_toward ? xy(*m_follow.begins_toward) : Vector2{m_entity->place.angles().y > 0 ? 1.0f : -1.0f, 0};
-    const Vector2 from = xy(*place_of(*m_follow.path, place));
+    const Vector2 from = xy(*place_of(place));
     const Vector2 to_after = direction(plane::minus(xy(*after), from)), to_before = direction(plane::minus(xy(*before), from));
     return plane::dot(side, to_before) < plane::dot(side, to_after) ? 1 : -1;
 }
 
 bool FollowingMode::go_to(int32_t place) {
-    const Vector3* const its = place_of(m_follow.path.value_or(nullptr), place);
+    const Vector3* const its = place_of(place);
     if (!its) return false;
     m_to = xy(*its);
     m_way_there = plane::minus(m_to, xy(m_entity->place.place()));
@@ -139,7 +153,9 @@ void FollowingMode::go_ahead(const Vector2& here) {
             if (!m_has_next) break;
             const int32_t count = places_of(path);
             int32_t next = m_at + m_way, its_way = m_way;
-            if (next < 0 || next >= count) {
+            if (m_at < 0) {
+                next = m_at + 1 < 0 ? m_at + 1 : m_first;
+            } else if (next < 0 || next >= count) {
                 if (m_follow.type == PathOrder::Type::kPingPong)
                     its_way = -m_way, next = m_at - m_way;
                 else if (m_follow.type == PathOrder::Type::kLoop)
@@ -154,16 +170,45 @@ void FollowingMode::go_ahead(const Vector2& here) {
     m_way_there = plane::minus(m_to, xy(m_entity->place.place()));
 }
 
+// An action that let it go moves where it looks from (m_offset): the way still begins where it is, and goes toward there first.
+// FIX (A): in a level without a file of its polygons the original reads through null; here there is no way then.
+bool FollowingMode::find_way_there(const Vector2& from) {
+    float half = 0;                                  // the greater side's of its collider. @ 0x005AFD78
+    const auto* const movement = dynamic_cast<const CEnemyMovement*>(m_entity->way(Way::kEnemyMovement));
+    if (Collider* const its = !movement ? nullptr : movement->m_by_action ? movement->m_by_action : movement->m_usual) {
+        if (its->m_bounds_are_old) its->find_bounds();
+        const float wide = its->m_bounds.most.x - its->m_bounds.least.x, high = its->m_bounds.most.y - its->m_bounds.least.y;
+        half = canonical((crt::le_or_nan(wide, high) ? high : wide) * 0.5f);
+    }
+    const Vector2 far = plane::minus(from, m_to);
+    if (!(plane::dot(far, far) > half) || !g_nav_mesh) return false;
+    const auto* const ai = dynamic_cast<const CAIComponent*>(m_entity->way(Way::kAI));
+    const std::vector<Vector2> found = find_way(*g_nav_mesh, canonical(half + m_follow.radius_offset.value_or(0.0f)), from, m_to, ai && ai->own() && ai->own()->m_through_blocks);
+    if (found.empty()) return false;
+    constexpr float kHardly = 0.001f;
+    m_way_to_path.clear();
+    const bool aside = !is_none(m_offset.x, kHardly) || !is_none(m_offset.y, kHardly) || !is_none(m_offset.z, kHardly);
+    if (aside) m_way_to_path.push_back(m_entity->place.place());
+    for (const Vector2& each : found) m_way_to_path.push_back(plane::flat(each));
+    if (aside) m_way_to_path[1] = plane::flat(plane::plus(xy(m_way_to_path[0]), plane::times(xy(m_offset), m_its->m_way_begins)));
+    return true;
+}
+
 void FollowingMode::find_path(const LevelPath* path) {
     if (!path) return;
     const bool was_on_it = m_at != kNowhere;
     const Vector2 before = m_ahead;
     m_has_next = false;
-    const Vector2 here = xy(m_entity->place.place());
-    m_ahead = plane::plus(here, xy(m_offset));
+    const Vector2 here = xy(m_entity->place.place()), from = plane::plus(here, xy(m_offset));
+    m_ahead = from;
     const int32_t first = nearest();
     m_way = way_from(first);
     if (!go_to(first)) return;
+    if (find_way_there(from)) {
+        m_first = first;
+        m_has_next = false;
+        if (!go_to(1 - int32_t(m_way_to_path.size()))) return;
+    }
     if (was_on_it) m_ahead = before;
     go_ahead(here);
     m_place = plane::flat(m_ahead);
@@ -175,9 +220,10 @@ void FollowingMode::begins(Kind) {
 }
 
 void FollowingMode::ends(Kind) {
-    m_at = kNowhere;
+    m_at = m_first = kNowhere;
     m_way = 0;
     m_has_next = false;
+    m_way_to_path.clear();
     m_to = m_way_there = {0, 0};
     if (CMovementComponent* const movement = movement_of(*m_entity)) movement->through_all = false;
 }
@@ -197,8 +243,11 @@ void FollowingMode::take(const NavigationOrder& order, bool all) {
     take_one(m_follow.most_look_up, its.most_look_up, all);
     take_one(m_follow.begins_toward, its.begins_toward, all);
     take_one(m_follow.ignores_collision, its.ignores_collision, all);
+    take_one(m_follow.radius_offset, its.radius_offset, all);
+    take_one(m_follow.looks_to_path, its.looks_to_path, all);
     if (!its.path.value_or(nullptr)) return;
-    m_at = m_before = kNowhere;
+    m_at = m_before = m_first = kNowhere;
+    m_way_to_path.clear();
     const CAINavigationComponent* const navigation = m_entity->way(Way::kAI) ? navigation_of(*m_entity) : nullptr;
     if (navigation && navigation->mode() == this) find_path(*m_follow.path);
 }
@@ -219,7 +268,8 @@ void FollowingMode::released(const Vector3& speed) {
     } else {
         m_share = share_of_speed(movement);
     }
-    m_at = m_before = kNowhere;
+    m_at = m_before = m_first = kNowhere;
+    m_way_to_path.clear();
     find_path(m_follow.path.value_or(nullptr));
     m_offset = {0, 0, 0};
 }
@@ -244,8 +294,8 @@ void FollowingMode::look_up(const Vector2& here) {
 
 // It is between two places, and less than 20 from the line through them. FIX (A): without a path the original reads through null.
 bool FollowingMode::keeps_to_line() const {
-    const Vector3* const from = place_of(m_follow.path.value_or(nullptr), m_before);
-    if (!from || m_at == kNowhere) return false;
+    const Vector3* const from = place_of(m_before);
+    if (!from || m_at < 0) return false;
     const Vector2 here = xy(m_entity->place.place()), along = plane::minus(xy(*from), m_to);
     const Vector2 its = plane::times(along, canonical(1.0f / canonical(length(along) + 0.0001f)));
     const float past = canonical(its.y * from->y + canonical(its.x * from->x - plane::dot(here, its)));
@@ -271,7 +321,8 @@ void FollowingMode::step(float delta) {
             const Vector2 here = xy(m_entity->place.place());
             go_ahead(here);
             m_place = plane::flat(m_ahead);
-            m_look = {m_ahead.x > here.x ? 1.0f : -1.0f, 0, 0};
+            const Vector3* const first = m_at < 0 && m_follow.looks_to_path.value_or(true) ? place_of(m_first) : nullptr;
+            m_look = {(first ? first->x : m_ahead.x) > here.x ? 1.0f : -1.0f, 0, 0};
             look_up(here);
         }
     }

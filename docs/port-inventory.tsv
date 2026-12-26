@@ -8469,7 +8469,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002DC420	1132	64		693	samus	high	class 0078FD38: vtable	src/game/combat/guns.cpp CMissileBaseGun::fire	guns	
 002DC88C	24	4		693	samus	high	class 0078FD38: constructor	src/game/combat/guns.h	guns	
 002DC8A4	16			693	samus	high	class 0078FD38: vtable			
-002DC8B4	36				enemies	weak	related code 0.63, strength 2.4: callers			
+002DC8B4	36				enemies	weak	related code 0.63, strength 2.4: callers	src/game/world/nav_search.cpp find_way	ways ways_real ai	
 002DC8D8	16				world	weak	related code 0.60, strength 1.5: callers			
 002DC8E8	528	12			graphics-engine	weak	related code 0.75, strength 1.0: neighbors	src/game/graphics/animation_nodes.cpp CNodeFilterNode::make	animation_trees, animation_trees_real	
 002DCAF8	452	8	create	118	graphics-engine	high	class 0077A128: create	src/game/graphics/animation_nodes.h CNodeFilterNode	animation_trees, animation_trees_real, registrations	
@@ -16816,7 +16816,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00538834	56				gui	weak	related code 1.00, strength 1.8: callers			
 0053886C	60				unknown	none	no evidence			
 005388A8	24				gui	weak	related code 0.90, strength 1.5: callers			
-005388C0	372	8			unknown	none	no evidence			
+005388C0	372	8			unknown	none	no evidence	src/game/world/nav_search.cpp Search::place_on	ways ways_real	
 00538A34	12				enemies	weak	related code 1.00, strength 1.5: callers			
 00538A40	88				collision	weak	related code 1.00, strength 1.8: callers			
 00538A98	84				unknown	none	no evidence	src/game/collision/way_tests.cpp	round_shapes_on_their_way	
@@ -16854,7 +16854,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0053BAA0	52	4			unknown	none	no evidence			
 0053BAD4	60	8			enemies	weak	related code 0.69, strength 1.8: callers, shared data			
 0053BB10	4				collision	weak	related code 0.77, strength 0.8: neighbors			
-0053BB14	44	4			collision	weak	related code 0.74, strength 1.2: neighbors			
+0053BB14	44	4			collision	weak	related code 0.74, strength 1.2: neighbors	src/game/world/nav_search.cpp Step	ways ways_real	
 0053BB40	528				collision	likely	called only by 0053C2AC and what it calls			
 0053BD50	296				collision	likely	called only by 0053C2AC and what it calls			
 0053BE78	1012	4			collision	likely	related code 1.00, strength 4.8: neighbors, callers, shared data			
@@ -18879,7 +18879,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AFC1C	208	8		727	samus	high	file 727: between 005AF6BC and 005AFD6C	src/game/world/ball_movement.cpp stands	ball_rolls	
 005AFCEC	128			727	samus	high	file 727: between 005AF6BC and 005AFD6C	src/game/world/character_movement.cpp	samus_falls samus_falls_in_levels movements	
 005AFD6C	12	4	returns constant	727	samus	high	class 00791648: vtable			
-005AFD78	100	8		727	samus	high	file 727: between 005AFD6C and 005AFE48			
+005AFD78	100	8		727	samus	high	file 727: between 005AFD6C and 005AFE48	src/game/world/ai_path_following.cpp FollowingMode::find_way_there	ai	
 005AFDDC	32	4		727	samus	high	file 727: between 005AFD6C and 005AFE48	src/game/world/character_movement.cpp	movements movements_real	
 005AFDFC	76	4		727	samus	high	file 727: between 005AFD6C and 005AFE48	src/game/world/character_movement.cpp	samus_falls samus_falls_in_levels movements	
 005AFE48	12	4	returns constant	727	samus	high	class 007915EC: vtable			
@@ -19535,7 +19535,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C3FB4	84	8			unknown	none	no evidence			
 005C4008	12	4	returns constant	763	world	high	class 00792B00: vtable			
 005C4014	104				unknown	none	no evidence			
-005C407C	244				unknown	none	no evidence	src/game/world/ai_path_following.cpp place_of	ai	
+005C407C	244				unknown	none	no evidence	src/game/world/ai_path_following.cpp FollowingMode::place_of	ai	
 005C4170	400				bosses	weak	related code 0.78, strength 1.9: callers, neighbors	src/game/world/ai_path_following.cpp FollowingMode::following	ai	
 005C4300	628	12			bosses	weak	related code 0.84, strength 2.4: callers, neighbors	src/game/world/ai_path_following.cpp FollowingMode::nearest	ai	
 005C4574	500	12		1064	bosses	high	file 1064: reads its variable 007C383C			
@@ -20036,8 +20036,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005DA9B4	2000	36			collision	likely	related code 0.91, strength 2.9: neighbors, callers			
 005DB184	1032	16			collision	likely	called only by 0053C2AC and what it calls			
 005DB58C	12	4	returns constant	105	collision	high	class 00779B04: vtable			
-005DB598	220	4			collision	weak	related code 0.74, strength 1.2: neighbors			
-005DB674	420	8			unknown	none	no evidence			
+005DB598	220	4			collision	weak	related code 0.74, strength 1.2: neighbors	src/game/world/nav_search.cpp Search::is_wide_enough	ways ways_real	
+005DB674	420	8			unknown	none	no evidence	src/game/world/nav_search.cpp Search::ends_at_wall	ways ways_real	
 005DB818	276				unknown	none	no evidence			
 005DB92C	264				collision	weak	related code 0.74, strength 1.2: neighbors			
 005DBA34	12	4	returns constant	103	collision	high	class 00779A18: vtable			
@@ -22836,11 +22836,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006B8218	156				enemies	weak	related code 0.71, strength 3.8: vtable, neighbors, callees			
 006B82B4	128	16			enemies	likely	related code 0.88, strength 4.1: shared data, callers, neighbors			
 006B8334	152	4			enemies	likely	related code 0.87, strength 3.7: callers, shared data, vtable			
-006B83CC	60	4			enemies	likely	related code 1.00, strength 3.0: neighbors, callers			
-006B8408	3200	12			enemies	weak	related code 0.77, strength 1.5: neighbors			
+006B83CC	60	4			enemies	likely	related code 1.00, strength 3.0: neighbors, callers	src/game/world/nav_search.cpp Gate	ways ways_real	
+006B8408	3200	12			enemies	weak	related code 0.77, strength 1.5: neighbors	src/game/world/nav_search.cpp Search::run	ways ways_real	
 006B9088	128				enemies	likely	related code 0.96, strength 5.1: vtable, callers, neighbors			
 006B9108	140	4			enemies	likely	related code 0.90, strength 2.4: callers, shared data, vtable			
-006B9194	44				enemies	weak	related code 0.69, strength 1.0: neighbors			
+006B9194	44				enemies	weak	related code 0.69, strength 1.0: neighbors	src/game/world/nav_search.cpp Waiting	ways ways_real	
 006B91C0	416	4			unknown	none	no evidence	src/game/collision/find_contact.cpp	contacts_found	
 006B9360	108				unknown	none	no evidence	src/game/camera/boundary_camera.cpp	boundary_camera boundary_camera_looked_for boundary_camera_real	
 006B93CC	284	12			unknown	none	no evidence	src/game/collision/find_contact.cpp	contacts_found contacts_found_in_levels	
@@ -23003,9 +23003,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006BEF98	8				enemies	likely	related code 1.00, strength 2.3: vtable			
 006BEFA0	8				enemies	likely	related code 1.00, strength 2.3: vtable			
 006BEFA8	8				enemies	likely	related code 1.00, strength 2.3: vtable			
-006BEFB0	1440	8			enemies	likely	related code 1.00, strength 3.0: neighbors, callers			
-006BF550	416	12			enemies	weak	related code 0.77, strength 1.5: neighbors			
-006BF6F0	4596	12			enemies	likely	related code 0.96, strength 2.4: callers			
+006BEFB0	1440	8			enemies	likely	related code 1.00, strength 3.0: neighbors, callers	src/game/world/nav_search.cpp pull	ways ways_real	
+006BF550	416	12			enemies	weak	related code 0.77, strength 1.5: neighbors	src/game/world/nav_search.cpp Search::place_on	ways ways_real	
+006BF6F0	4596	12			enemies	likely	related code 0.96, strength 2.4: callers	src/game/world/nav_search.cpp Search::way	ways ways_real	
 006C08E4	8				enemies	likely	related code 1.00, strength 2.3: vtable			
 006C08EC	324	8			enemies	likely	related code 1.00, strength 2.3: vtable			
 006C0A30	16				enemies	likely	related code 1.00, strength 2.3: vtable			

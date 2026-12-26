@@ -51,6 +51,7 @@ class CCharClassAIComponent : public CCharClassComponent {
     float m_melee_camera_for = -1.0f;                // +0xB4
     float m_counter_camera_z = 1200.0f;              // +0xB8
     StringId m_lock_node{""};                        // +0xBC
+    bool m_through_blocks = false;                   // +0xC4, its ways go through what blocks fill; no name in the file, and one class turns it on (0x0043F43C)
     StringId m_crazy_end_action{"crazyend"};         // +0xC8
     ElectrifiedReaction m_electrified_reaction = ElectrifiedReaction::kPush;   // +0xCC
     StringId m_electrified_end_action{"electrifiedpushend"};                   // +0xD4

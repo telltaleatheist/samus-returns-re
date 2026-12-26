@@ -1,7 +1,7 @@
 // The game itself, without a window, in the first level with the player. She is put into the areas of spawn groups, and what their points make is looked at: whose
 // area she is in has its creatures, each one where its point says and of the kind it says, in the level, on, with a model; the others have none. Then she goes away and
 // comes back, twice: the living are gone and there again; one that died is there again only after its group's pause. A script hears of each that is made. At last a gullugg flies along its path,
-// and dives at her.
+// dives at her, and goes around a wall back to it.
 // With "all" every group of the level makes its creatures at once, wherever it is, and it prints what a step takes before and after. No test runs that.
 // With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <algorithm>
@@ -53,7 +53,7 @@ using namespace msr::game;
 
 namespace {
 
-constexpr uint32_t kAsk = 60, kPut = 200, kMeasured = 120, kFlies = kPut + 620, kDives = kFlies + 95, kSeen = 70;
+constexpr uint32_t kAsk = 60, kPut = 200, kMeasured = 120, kFlies = kPut + 620, kDives = kFlies + 95, kSeen = 100, kRound = kDives + kSeen + 1, kRoundFor = 150;
 constexpr int kAcross = gfx::SettingsRenderer::kAcross, kLength = gfx::SettingsRenderer::kTopLength;
 const char* const pictures = std::getenv("MSR_PICTURES");
 bool all_at_once = false;
@@ -307,6 +307,54 @@ void sees_one_dive(uint32_t frame, CEntity& samus) {
     check(back && ai->m1A4 > 0 && !part->m_attack, "then it goes back to its path, and doesn't attack again at once");
 }
 
+// The same gullugg is put behind a wall, where it sees her, and told to take its path. It goes there around the wall, and doesn't dive at her on that way, though it may attack again.
+void goes_round(uint32_t frame, CEntity& samus) {
+    static const StringId kGroup("SpawnGroup036");
+    static constexpr uint32_t kPutThere = 30;
+    static uint32_t could = 0, there = 0;
+    static bool dives = false;
+    const auto all = groups();
+    const auto group = std::ranges::find_if(all, [](const auto* each) { return each->entity->name == kGroup; });
+    if (group == all.end() || there) return;
+    if (frame == 0) return samus.put_at(ground_under(samus, {5050, -4900, samus.place.place().z}));
+    if (frame < kPutThere) return;
+    CEntity* const flies = (*group)->m_points[0]->m_last.get();
+    auto* const goes = flies ? dynamic_cast<CAINavigationComponent*>(flies->way(Way::kAINavigation)) : nullptr;
+    const auto* const mode = goes ? dynamic_cast<const FollowingMode*>(goes->mode()) : nullptr;
+    auto* const ai = flies ? dynamic_cast<CGulluggAIComponent*>(flies->way(Way::kAI)) : nullptr;
+    const auto* const part = flies ? dynamic_cast<const CAIAttackComponent*>(flies->way(Way::kAIAttack)) : nullptr;
+    if (frame == kPutThere) {
+        if (!mode || !ai || !part || part->m_attack) return check(false, "the gullugg follows its path");
+        flies->put_at({4900, -4850, 0});
+        ai->m1A4 = 0.2f;                             // its AI hears only in the next step that it isn't on its path
+        NavigationOrder again;
+        again.kind = NavigationOrder::Kind::kFollowPath;
+        again.follow.path = mode->m_follow.path;
+        goes->order(again, false);
+        CircleShape as_wide_as_it;
+        as_wide_as_it.m_radius = 60;
+        const auto wall = [&](const Vector3& to) {
+            const Vector3 from = flies->place.place();
+            return g_level_shapes->m_space.test_way(3, as_wide_as_it, place_and_scale({from.x, from.y, 0}, {1, 1, 1}), {to.x - from.x, to.y - from.y}, nullptr);
+        };
+        const LevelPath* const path = *mode->m_follow.path;
+        check(mode->m_at == -3 && mode->m_way_to_path.size() == 4 && mode->m_first >= 0 && wall(path->lines[0][size_t(mode->m_first)]) && !wall(mode->m_way_to_path[1]),
+              "a gullugg with a wall before its path finds a way around it");
+        return;
+    }
+    dives = dives || !mode || (part && part->m_attack);
+    if (mode && ai && mode->m_at < 0) {
+        const Vector3 at = flies->place.place(), her = samus.place.place();
+        const float x = at.x - her.x, y = at.y - her.y, far = std::sqrt(x * x + y * y);
+        could += !(ai->m1A4 > 0) && far > 50 && far < 550;
+    }
+    if ((frame - kPutThere) % 15 == 1) save("goes_round_" + std::to_string(frame - kPutThere));
+    if (mode && mode->m_at >= 0) there = frame - kPutThere;
+    if (!there && frame != kRoundFor) return;
+    std::printf("  it is on its path after %u steps, and near enough to her to dive in %u of them\n", there, could);
+    check(there > 60 && !dives && could > 30, "it goes that way to its path, and doesn't dive at her on it");
+}
+
 double seconds_of_work() { return double(std::clock()) / CLOCKS_PER_SEC; }
 
 void at_step(uint32_t frame) {
@@ -351,6 +399,7 @@ void at_step(uint32_t frame) {
         looks_at_one(frame, *samus);
         if (frame >= kFlies && frame < kDives) sees_one_fly(frame - kFlies, *samus);
         if (frame >= kDives) sees_one_dive(frame - kDives, *samus);
+        if (frame >= kRound) goes_round(frame - kRound, *samus);
     }
     keeper.told.clear();
 }
@@ -378,11 +427,11 @@ int main(int count, char** given) {
         if (!files->sets_read || !load_tunables(files->devices)) return std::fprintf(stderr, "the dump's files can't be read\n"), 1;
         PcInput input{ControlSettings{}};
         MadeUpInput looks{{}};
-        run_game(all_at_once ? kPut + 2 * kMeasured + 40 : kDives + kSeen + 1, input, *files, nullptr, &looks);
+        run_game(all_at_once ? kPut + 2 * kMeasured + 40 : kRound + kRoundFor + 1, input, *files, nullptr, &looks);
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
     if (all_at_once) return wrong ? 1 : 0;
-    if (right != 33 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 33 && !wrong ? 0 : 1;
+    if (right != 35 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 35 && !wrong ? 0 : 1;
 }

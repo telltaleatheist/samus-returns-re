@@ -184,6 +184,8 @@ void CFollowPathAction::follow() {
         const Vector3 there = target->place.place(), here = m_entity->place.place();
         order.follow.begins_toward = Vector3{canonical(there.x - here.x), canonical(there.y - here.y), canonical(there.z - here.z)};
     }
+    if (m_radius > 0) order.follow.radius_offset = m_radius;
+    order.follow.looks_to_path = m_looks_to_first;
     order.follow.ignores_collision = m_ignores_collision;
     navigation->order(order, true);
 }
