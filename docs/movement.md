@@ -123,8 +123,8 @@ Ported: `CSamusMovement` in `src/game/world/samus_movement.h`, with a step of it
 - **What stops her from below** takes the sideways speed it would add, down to what she had (0x2C9384).
 
 **Left out by name:** the contact that 0x2C9384 keeps for climbing into a gap (+0x350, read at 0x2C7BE8), 0x2C8230, the ball (below), her aim's state (the usual one, 1, is taken for granted; its constructor asks for it, 0x2A22B4), the state of the Grapple Beam, and
-0x2DD6F0, 0x2DD7F4 and 0x2DDD08 (round ground), smart objects (0x2DD420), the factor on the fastest fall (at 0x2C69B4), the collider in a grapple's swing (in 0x2CA9B4), a life that can't be hurt for a time
-(0x5A9960), the sound and dust of landing (in 0x2CC62C), being put on the ground (0x2C5660, 0x2C4318, 0x2C4920), and the blocks that she breaks by touching them (0x34CEB4,
+0x2DD6F0, 0x2DD7F4 and 0x2DDD08 (round ground), smart objects (0x2DD420), the factor on the fastest fall (at 0x2C69B4), the collider in a grapple's swing (in 0x2CA9B4),
+the sound and dust of landing (in 0x2CC62C), being put on the ground (0x2C5660, 0x2C4318, 0x2C4920), and the blocks that she breaks by touching them (0x34CEB4,
 0x5B3070). Those that break under her weight: [blocks.md](blocks.md), "Under Samus".
 
 ## Samus jumps

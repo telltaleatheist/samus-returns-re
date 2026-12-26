@@ -41,6 +41,7 @@
 #include "game/world/faction_component.h"
 #include "game/world/inventory_component.h"
 #include "game/world/model_component.h"
+#include "game/world/player_life.h"
 #include "game/world/player_movement.h"
 #include "game/world/projectile_movement.h"
 #include "game/world/samus_model.h"
@@ -236,6 +237,7 @@ std::span<CClass* const> all_classes() {
         &game::CEnemyLifeComponent::s_class,
         &game::CTunableEnemyLifeComponent::s_class,
         &game::CLifeComponent::s_class,
+        &game::CPlayerLifeComponent::s_class,
         &game::CTunablePlayerLifeComponent::s_class,
         &game::CStartPointComponent::s_class,
         &game::CModelUpdaterComponent::s_class,

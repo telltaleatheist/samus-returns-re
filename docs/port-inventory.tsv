@@ -3588,7 +3588,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B9958	360	16			unknown	none	no evidence	src/game/graphics/large_items.cpp find_seen	scenery scenery_real	
 001B9AC0	164				unknown	none	no evidence	src/game/world/entity.cpp pre_begin_play	entities entities_real	
 001B9B64	192				unknown	none	no evidence	src/game/world/entity.cpp turn	entities entities_real entity_steps entity_steps_real	
-001B9C24	68				unknown	none	no evidence			
+001B9C24	68				unknown	none	no evidence	src/game/world/input_component.cpp CInputComponent::tell_input_ends		
 001B9C68	168	4			unknown	none	no evidence	src/game/world/entity.cpp start_parts	entities entities_real	
 001B9D10	280				world	weak	related code 0.62, strength 0.9: callers	src/game/world/entity.cpp enter	entity_steps entity_steps_real	
 001B9E28	152	16			game-sound	weak	related code 1.00, strength 1.5: callers			
@@ -4559,7 +4559,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001F9F5C	968	16			unknown	none	no evidence	src/game/graphics/animation_tree.cpp AnimationTree::name_nodes	animation_trees, animation_trees_real	
 001FA324	1556	36		870	world	high	file 870: reads its variable 007997F0			
 001FA938	12	4	returns constant	934	world	high	file 934: reads its variable 0079BF74			
-001FA944	80	4			world	weak	related code 0.64, strength 1.0: neighbors			
+001FA944	80	4			world	weak	related code 0.64, strength 1.0: neighbors	src/game/world/triggered_action.cpp TriggeredAction::carry_out		
 001FA994	60				graphics-engine	weak	related code 0.75, strength 1.5: callers			
 001FA9D0	60				graphics-engine	weak	related code 0.75, strength 1.5: callers			
 001FAA0C	60				graphics-engine	weak	related code 0.77, strength 1.5: callers			
@@ -4652,7 +4652,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00202C0C	72				unknown	none	no evidence			
 00202C54	100	12			world	weak	related code 1.00, strength 1.5: callers			
 00202CB8	56				world	weak	related code 0.82, strength 1.5: callers			
-00202CF0	1024	140			world	weak	related code 0.66, strength 0.9: callers			
+00202CF0	1024	140			world	weak	related code 0.66, strength 0.9: callers	src/game/world/triggered_action.cpp TriggeredAction::carry_out	player_life	
 002030F0	2260	12			unknown	none	no evidence	src/game/graphics/animation_tree_file.cpp TreeArguments::read	animation_trees, animation_trees_real	
 002039C4	400				unknown	none	no evidence	src/game/graphics/animation_tree.cpp AnimationTree::name_nodes	animation_trees, animation_trees_real	
 00203B54	248	4			unknown	none	no evidence	src/game/graphics/animation_tree.cpp AnimationTree::name_nodes	animation_trees, animation_trees_real	
@@ -11081,21 +11081,21 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00382A04	16			920	samus	high	class 0079B3D0: vtable			
 00382A14	4			917	samus	high	class 0079B154: vtable			
 00382A18	108	4		917	samus	high	file 917: between 00382A14 and 00382AFC			
-00382A84	120	4		917	samus	high	file 917: between 00382A14 and 00382AFC			
-00382AFC	192	24	create	917	samus	high	class 0079B154: create			
+00382A84	120	4		917	samus	high	file 917: between 00382A14 and 00382AFC	src/game/world/player_life.cpp CPlayerLifeComponent::set_most	player_life	
+00382AFC	192	24	create	917	samus	high	class 0079B154: create	src/game/world/player_life.cpp CPlayerLifeComponent::s_class	player_life, registrations	
 00382BBC	256	28		917	samus	high	file 917: reads its variable 0079B2A8			
 00382CBC	52	4		917	samus	high	file 917: between 00382BBC and 00382CF0			
 00382CF0	704	40		917	samus	high	file 917: reads its variable 0079B2A8			
 00382FB0	356	8		917	samus	high	class 0079B154: vtable			
 00383114	176	4		917	samus	high	class 0079B154: vtable			
-003831C4	288	20		917	samus	high	class 0079B154: vtable			
-003832E4	20			917	samus	high	file 917: between 003831C4 and 003832F8			
-003832F8	16	4		917	samus	high	class 0079B154: vtable			
-00383308	276	180	fields	917	samus	high	class 0079B154: fields			
+003831C4	288	20		917	samus	high	class 0079B154: vtable	src/game/world/player_life.cpp CPlayerLifeComponent::begins_to_play	player_life	
+003832E4	20			917	samus	high	file 917: between 003831C4 and 003832F8	src/game/world/player_life.cpp CPlayerLifeComponent::lets_through	player_life	
+003832F8	16	4		917	samus	high	class 0079B154: vtable	src/game/world/player_life.h CPlayerLifeComponent::input_ends	player_life	
+00383308	276	180	fields	917	samus	high	class 0079B154: fields	src/game/world/player_life.cpp CPlayerLifeComponent::declare	registrations	
 0038341C	4			917	samus	high	class 0079B154: vtable			
 00383420	4			917	samus	high	class 0079B154: vtable			
-00383424	512	8		917	samus	high	class 0079B154: vtable			
-00383624	36	4		917	samus	high	class 0079B154: vtable			
+00383424	512	8		917	samus	high	class 0079B154: vtable	src/game/world/player_life.cpp CPlayerLifeComponent::player_is_reset	player_life	
+00383624	36	4		917	samus	high	class 0079B154: vtable	src/game/world/player_life.cpp CPlayerLifeComponent::level_changed	player_life	
 00383648	316	16		917	samus	high	file 917: reads its variable 0075E980			
 00383784	8		create	917	samus	high	class 0079B1CC: create			
 0038378C	1396	596	fields	917	samus	high	class 0079B1CC: fields	src/game/tunables/samus_tunables.cpp CTunablePlayerLifeComponent::declare	registrations	
@@ -11103,14 +11103,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00383D10	4			917	samus	high	class 0079B1CC: vtable			
 00383D14	628	160		917	samus	high	file 917: between 00383D10 and 0038402C			
 00383F88	164	56		917	samus	high	file 917: between 00383D10 and 0038402C			
-0038402C	104	4		917	samus	high	class 0079B154: vtable			
+0038402C	104	4		917	samus	high	class 0079B154: vtable	src/game/world/player_life.cpp CPlayerLifeComponent::step	player_life	
 00384094	48			917	samus	high	file 917: between 0038402C and 0038493C			
-003840C4	2168	12		917	samus	high	file 917: between 0038402C and 0038493C			
+003840C4	2168	12		917	samus	high	file 917: between 0038402C and 0038493C	src/game/world/player_life.cpp CPlayerLifeComponent::set_life	player_life, samus_in_play	
 0038493C	856	96		917	samus	high	file 917: reads its variable 0079B1EC			
-00384C94	4168	44		917	samus	high	file 917: reads its variable 0079B174			
+00384C94	4168	44		917	samus	high	file 917: reads its variable 0079B174	src/game/world/player_life.cpp CPlayerLifeComponent::hit	player_life, samus_in_play	
 00385CDC	4			917	samus	high	class 0079B154: vtable			
-00385CE0	176	4		917	samus	high	file 917: between 00385CDC and 00385D90			
-00385D90	100	8		917	samus	high	class 0079B154: vtable			
+00385CE0	176	4		917	samus	high	file 917: between 00385CDC and 00385D90	src/game/world/player_life.cpp CPlayerLifeComponent::die	player_life	
+00385D90	100	8		917	samus	high	class 0079B154: vtable	src/game/world/player_life.cpp CPlayerLifeComponent::call	player_life	
 00385DF4	148	24		917	samus	high	class 0079B154: sets its vtable			
 00385E88	104	4		917	samus	high	class 0079B154: vtable			
 00385EF0	64	4	create	530	bosses	high	class 007897E8: create			
@@ -18614,7 +18614,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A9860	188	8			enemies	weak	related code 0.66, strength 1.2: callers, neighbors			
 005A991C	56				unknown	none	no evidence			
 005A9954	12	4	returns constant	910	enemies	high	class 0079ACEC: vtable			
-005A9960	68	8			unknown	none	no evidence	src/game/world/door_life.cpp CDoorLifeComponent::hit	doors, enemy_contacts samus_in_play	
+005A9960	68	8			unknown	none	no evidence	src/game/world/life_component.h CLifeComponent::cannot_be_hurt	player_life, doors, enemy_contacts, samus_in_play	
 005A99A4	60	4			unknown	none	no evidence			
 005A99E0	12	4	returns constant	916	enemies	high	class 0079B0C8: vtable			
 005A99EC	44	4		695	samus	high	class 0078FEC8: vtable			

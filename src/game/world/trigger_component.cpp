@@ -278,13 +278,7 @@ void CTriggerComponent::happens(Happens what, CEntity& to) {
     if (m_calls_entity_script && has_script(*entity)) log_once(std::string("Not called, as an actor's script isn't ported: its ") + kEvents[size_t(what)]);
 }
 
-void CTriggerComponent::act(const Condition& by, CEntity&) {
-    const TriggeredAction& its = by.m_action;
-    if (its.m_calls_another && *its.m_function.c_str()) log_once(std::string("A trigger doesn't call another's function yet: ") + its.m_function.c_str());
-    if (*its.m_group.c_str()) log_once(std::string("A trigger doesn't turn a group on or off yet: ") + its.m_group.c_str());
-    if (*its.m_scenario.c_str()) log_once(std::string("A trigger doesn't load a scenario yet: ") + its.m_scenario.c_str());
-    if (its.m_damage > 0 || its.m_kills) log_once(std::string("A trigger doesn't harm yet: ") + its.m_kind.c_str());
-}
+void CTriggerComponent::act(Condition& by, CEntity& on) { by.m_action.carry_out(on); }
 
 bool CTriggerComponent::is_on_side(const Condition& by, const CEntity& who) {
     if (by.m_top && by.m_bottom && by.m_left && by.m_right) return true;

@@ -306,6 +306,7 @@ add_library(msr_game STATIC
   src/game/world/action_asked.cpp
   src/game/world/enemy_movement_settings.cpp
   src/game/world/life_component.cpp
+  src/game/world/player_life.cpp
   src/game/world/spawn_group.cpp
   src/game/world/spawn_point.cpp
   src/game/world/faded_crossing.cpp
@@ -511,6 +512,8 @@ add_executable(triggers_probe EXCLUDE_FROM_ALL tests/world/triggers_probe.cpp)
 target_link_libraries(triggers_probe PRIVATE msr_game)
 add_executable(enemy_life_probe EXCLUDE_FROM_ALL tests/world/enemy_life_probe.cpp)
 target_link_libraries(enemy_life_probe PRIVATE msr_game)
+add_executable(player_life_probe EXCLUDE_FROM_ALL tests/world/player_life_probe.cpp)
+target_link_libraries(player_life_probe PRIVATE msr_game)
 add_executable(shots_probe EXCLUDE_FROM_ALL tests/world/shots_probe.cpp)
 target_link_libraries(shots_probe PRIVATE msr_game)
 target_include_directories(shots_probe PRIVATE tests/collision)

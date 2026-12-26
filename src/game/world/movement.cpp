@@ -12,6 +12,7 @@
 #include "game/world/action_tags.h"
 #include "game/world/animation_component.h"
 #include "game/world/entity.h"
+#include "game/world/life_component.h"
 
 namespace msr::game {
 
@@ -137,8 +138,10 @@ void CMovementComponent::count_through_creatures(float delta) {
     through_creatures = left > 0 || action_has(*entity, "Ghost Time");
 }
 
-// Left out: what its life says, that nothing can hurt it for a time (0x005A9960).
-bool CMovementComponent::goes_through_creatures() const { return through_creatures || entity->is_going; }
+bool CMovementComponent::goes_through_creatures() const {
+    const CLifeComponent* const life = life_of(*entity);
+    return through_creatures || entity->is_going || (life && life->cannot_be_hurt());
+}
 
 Vector3 CMovementComponent::along_floor(bool in_air, const Touch& floor) {
     const Vector3& toward = floor.m_contact.m_toward;

@@ -51,6 +51,7 @@ class CLifeComponent : public CComponent {
     bool lose(float life);                                           // @ 0x002C0F78
     bool lose_part(float part);                                      // @ 0x002C1028
     void take_from_items();                                          // as much as its inventory has. @ 0x002C1348
+    bool cannot_be_hurt() const { return m_cannot_be_hurt || m_not_hurt_for > 0; }   // @ 0x005A9960, but for a switch of the game's (+0xC61 of *0x0076F320)
     bool is_dead() const { return m_state == State::kDead; }
     float most() const { return m_most; }                            // @ 0x005E5614
     float life() const { return m_life; }                            // @ 0x005E5628

@@ -14,9 +14,11 @@ struct Hit {                                         // @ 0x0020EE08, 0x00216A7C
     static constexpr uint32_t k3dsSize = 0x80;
     float m_damage = 0;                              // +0x04
     CEntity* m_by = nullptr;                         // +0x08
-    // +0x0C not kept, 2 bytes: nothing ported looks at it
-    bool m_without_reaction = false;                 // +0x0E, an enemy that is hurt plays no action; nothing ported sets it
-    // +0x0F not kept, 2 bytes: nothing ported looks at it
+    bool m_always_reacts = false;                    // +0x0C, Samus does though nothing hurt her; nothing ported sets it
+    bool m_whatever = false;                         // +0x0D, it hurts Samus also while nothing can
+    bool m_without_reaction = false;                 // +0x0E, who is hurt plays no action, and nothing keeps Samus from being hurt again at once
+    bool m_without_turn = false;                     // +0x0F, Samus doesn't turn to it
+    // +0x10 not kept, 1 byte: nothing ported looks at it
     // +0x11 not kept, 1 byte: an enemy's action for being hurt starts with the flag 64 (0x364710); not known what sets it
     // +0x12 not kept, 10 bytes: nothing ported looks at it
     bool m_without_action = false;                   // +0x1C, who dies of it plays no action

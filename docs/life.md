@@ -11,7 +11,7 @@ What can be hurt has a life part: creatures, Samus, doors, and things that some 
 | `CItemLifeComponent` | `CLifeComponent` | `item_life.h` (0x790ED0, vtable 0x6D1F14, 0xC8 bytes): things |
 | `CEnemyLifeComponent` | `CCharacterLifeComponent` | `enemy_life.h` (0x79AFC0, vtable 0x6D347C, 0xF4 bytes): the creatures that fight Samus |
 | `CBossLifeComponent` and `CLarvaMetroidLifeComponent` | `CEnemyLifeComponent` | not ported |
-| `CPlayerLifeComponent` | `CCharacterLifeComponent` | not ported |
+| `CPlayerLifeComponent` | `CCharacterLifeComponent` | `player_life.h` (0x79B154, vtable 0x6D4F98, 0xF8 bytes): Samus, and the same part goes along to the ball |
 | `CDoorLifeComponent` | `CItemLifeComponent` | `door_life.h`: [doors.md](doors.md) |
 | `CDoorShieldLifeComponent` and from that `CDoorSpazerBeamLifeComponent`, `CPowerUpLifeComponent` | `CItemLifeComponent` | not ported |
 | `CBillboardLifeComponent` | `CLifeComponent` | not ported |
@@ -54,6 +54,32 @@ What comes back: 0 nothing, 1 hurt, 2 no harm, 7 it can't be hurt now, 12 the sh
 
 **Its death** (0x363F30): the colliders leave the space, it stops, and it plays an action: the one that the tag "Tweak Death Action" names, from the frame that it says; or in the air `m_sDeadAirBackAnim` from behind, else `m_sDeadAirAnim`; or `m_sDeadBackAnim` from behind, else `m_sDeadAnim`, with "left" or "right" before the name if it has such an action and isn't one that is seen from the side (`CSideEnemyMovement`). From then on Phase Drift slows it by a number of its own. The action itself takes it away: its event of kind 60 says in how many seconds the entity goes, or at once ([animation-trees.md](animation-trees.md), "What an action sets off").
 
+## Samus
+
+Everything that hurts her comes in at one door: her part's `hit` (0x384C94) with a `Hit` that says how much, of which kinds, by whom and where.
+
+1. **The game's mode.** In the Fusion mode the damage is multiplied by the tunable `m_fFusionDamageMult`, else in the hard mode by `m_fHardModeDamageMult`. What levels do is left as it is: spikes, brambles, heat, poison, lava and the fleech swarm.
+2. **Her suits.** With the Gravity Suit nothing comes of heat, lava and the fleech swarm; with the Varia Suit alone, of heat. Other harm is multiplied by the suit's factor, only the Gravity Suit's when she has both. Poison is never made weaker.
+3. **Nothing happens** while she can't be hurt, during an action with the tag "Ignore Impact", when she is dead, or when whoever hits her is dead. A hit may be marked to hurt her even so (+0x0D), as most of the levels' are, but not when she or who hits her is dead.
+4. She loses the damage. For spikes a random number is drawn, for one of two sounds.
+5. **From then on nothing hurts her** for `m_fImpactInvulnerableTime` (+0xC0), also when the hit took nothing. A hit without reaction (+0x0E) gives her no such time: the poison of the first level takes its share every half second.
+
+**Her life and her tanks** (0x3840C4, 0x382A84): a new amount within 0.00001 of the old one changes nothing. Else her inventory has it at once ("ITEM_CURRENT_LIFE", "ITEM_MAX_LIFE"), and the full tanks of 100 are counted; scripts ask for them with "CurrentTanks".
+
+**After a reset** (0x383424) nothing hurts her for a quarter of a second. She stands, still, in her usual action, and what was pressed and aimed at is forgotten. When her step ends that time, it also takes back a `SetInvulnerable` from elsewhere.
+
+**Dead at once** (0x385CE0): a trigger or a script can end her without a hit.
+
+**Not ported of her part**, by what it does:
+
+- Being thrown back, turned to who hit her, and flashing: 0x38493C, 0x383648, 0x2DEB50, 0x3B68D8, 0x3B6950, 0x382CF0, 0x382BBC, 0x404920.
+- **Dying** (0x383D14) and coming back (0x383F88, part of 0x384094). In ours her part is dead at no energy and the log says so once; she stays in play and can still be moved.
+- The reserve tank of an amiibo, which fills her up at no energy (0x382A18, 0x49CE14, the game's +0x160).
+- What her Aeion abilities do to a hit (0x3099DC, 0x5B7620, 0x5ACD34, 0x5AD58C, 0x5B7588, 0x37A508), and the Energy Shield (0x59F588, 0x5A4760).
+- What a creature that holds her answers (0x2C02BC), that a frozen one doesn't hurt her (its +0x1B4), and the ball's Spider Boost, which hurts who hits it (her part's +0xE4).
+- That she becomes the ball by a tag of her action, "Convert To Mb On Damage" (0x1F2074), and when the ball counts a hit of nothing.
+- The game's switch at +0xC61 of `*0x76F320`, with which nothing hurts her (0x5A9960), her start point after a reset (+0xBC), sounds, scripts, and who else is told of hits and of her life (the game's +0x1750, +0x16B0).
+
 ## What isn't ported
 
 - **Of the enemies:** that their AI hears of every hit; that a boss (`CBossAIComponent`) doesn't die of a charged shot in its charge; that one turns toward who hit it (0x363B04), which needs its movement; what its shield, its ice, its target part and who holds it answer; drops; the sparks, effects and sounds of a hit and of a death, and the effect that some have in place of the flash (0x26694C); what scripts hear ("LaunchDamageSound", 0x2C19B8); that nobody aims at the dead (0x180B24).
@@ -71,7 +97,9 @@ What comes back: 0 nothing, 1 hurt, 2 no harm, 7 it can't be hurt now, 12 the sh
 
 `enemy_life`: an enemy's part, with settings, tags, actions, places and sides drawn: hits, deaths, steps, and its beginning, each with the colors of a model of two materials. Its head names what is stood in for and what is left out.
 
-`samus_in_play`: Samus shoots a hornoad where the first one's spawn point says, until it is dead. Back again, it gets missiles: 100 by the tunable numbers and twice that by its actor file, so one is enough. One that it survives makes it flash like a shot does.
+`player_life`: Samus's part, and the action of a trigger's condition that hits it: hits of every kind with suits, modes, tags, times and marks drawn, life and tanks set to amounts near the old one, resets, steps, and harm that grows. NaNs are drawn too, where a compare decides. Its head names what is stood in for.
+
+`samus_in_play`: Samus is put into spikes of the first level, where she can't get on foot. They take 15 by the level's file less the Gravity Suit's share, and the same again 0.1 seconds later, as she is still in them. Before that she shoots a hornoad where the first one's spawn point says, until it is dead. Back again, it gets missiles: 100 by the tunable numbers and twice that by its actor file, so one is enough. One that it survives makes it flash like a shot does.
 
 `shots_hurt`: shots of every beam, plain, charged and three at once, at four in a row with a character's part, a thing's or none, dead, about to go or not to be met. Compared: what each part is told, bit by bit, and what the shot keeps. Stood in for: the part's own answer to the hit, the look-up of the tunable
 number (0x5A4CDC), the classes (0x1EB828), the picture of the hit (0x547920). There is no gun. Not in it: grapple points, swarms, and "None" without a life part met twice, where the original reads through null.

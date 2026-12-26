@@ -75,6 +75,15 @@ When something happens (0x322EF8), all conditions are gone through in their orde
 
 All 961 conditions that the levels give are named for damage: by spikes (645), brambles (242), lava (40), poison (26) and heat (8). They count on coming in (484) or while one stays (477).
 
+**What a condition does** (0x202CF0), after the level's function, in this order: another entity's function, a camera, another scenario, harm.
+
+- **The camera** (0x1FA944) is one of the level's, found by its name and shown ([scene.md](scene.md)). 322 of the 961 conditions name one, and none of them is one: the levels have 28 cameras, all named "CAM_...", and the names given are of paths ("PATH_Gamma001_A_003"), of spawn groups ("Group" and a number), of a trigger
+  ("TG_LS_Spikes_0010") and of an elevator ("LE_Elevator_FromArea02_down"); some are of nothing in their level. So nothing comes of any. Scripts can make cameras too: whether one ever has such a name isn't checked.
+- **Harm** comes to who has a life part, when the damage is above 0.00000012 (2 to the -23rd). It is a hit by the trigger, of the condition's kinds ([life.md](life.md), "Samus"). With the impact "None" the hit has no reaction and she doesn't turn.
+  717 conditions, all but 244 of the spikes', are marked to hurt also while nothing else can (+0xAA). So who stays in such spikes loses the whole again at each interval, 0.1 to 0.5 seconds. The original throws Samus back at each hit, which gets her out; that isn't ported yet.
+- **Harm that grows** goes from a first amount to the whole in as many seconds as the condition says, from the first time it hurts, and begins anew once someone went out. The poison of the first level grows from 1 to 14 in 5 seconds.
+- **One that kills** ends the life part without a hit. Marked at +0xA9, who dies goes on as fast as before, without an action for it.
+
 **A trigger that harms** (+0x18C) is one with a condition whose damage is above 0, and +0x190 has the kinds of the last of those. It changes two things besides:
 
 - **Edges** (0x1F2A60, the game's +0x12E): Samus can't take hold of one while she is in such a trigger, unless it is water, brambles, heat or lava. It is looked at each time the player goes into a trigger or out of one.
@@ -98,9 +107,7 @@ The level has 29 triggers. The test's way passes these five.
 
 ## Not ported
 
-- **What a condition does** but for the script's function (0x202CF0): harm, another entity's function, groups, other scenarios. The log names each kind once. 2.8 KB with what it needs.
-  In the levels no condition names another entity's function or a scenario, but 322 of the 961 name a group to turn on or off. Some of those names look like other things' ("PATH_Gamma001_A_003", "TG_LS_Spikes_0010"). Whether groups of these
-  names exist: not checked.
+- **Of what a condition does:** another entity's function (0x20F0F0) and another scenario (0x203D84). No level's condition names either; the log says so if one does.
 - **Water, lava and heat, and how they sound:** the parts of 0x3239B0, 0x323674 and 0x32376C that tell the player's parts and the sound (0x3217C8, 0x252EDC, 0x15C97C, 0x253ACC, 0x253290), the scenario's lists of water and heat (+0x1C0, +0x1D8)
   and the look of water (0x1445DC). 2.5 KB.
 - **The areas with music or a sound of their own** (0x355CD0, 0x355BC4, 0x3557F4, 0x355780). 1.0 KB.
@@ -114,5 +121,5 @@ The level has 29 triggers. The test's way passes these five.
 - `triggers`: three triggers with boxes and shapes of the level's, and two players, against the original's code: 400 runs in which players move, take each other's place, leave the level and are deleted, and triggers are told new
   settings, moved, turned on and off, and leave the level. They are given conditions of every kind, with sides, intervals, classes and damage, while time goes on, Samus hangs or doesn't, and players have
   a script or not. Compared are who comes, stays and goes and where, each script's function that is called with what it is given, each action that would be done, and after each request all that is kept, with whether edges hold.
-  Stood in for: the scripts' own calls (0x203D84, 0x20F0F0), the action (0x202CF0), water, heat and sound, the blackboard (0x1DB19C), and whether an animation plays "grapplehang" (never). The tests of shapes against each other are [collision.md](collision.md)'s.
+  Stood in for: the scripts' own calls (0x203D84, 0x20F0F0), the action (0x202CF0, which `player_life` has), water, heat and sound, the blackboard (0x1DB19C), and whether an animation plays "grapplehang" (never). The tests of shapes against each other are [collision.md](collision.md)'s.
   Then the original alone is asked for a trigger for everyone: it touches the player's collider and still finds nobody.

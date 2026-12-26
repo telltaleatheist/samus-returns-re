@@ -129,7 +129,9 @@ def original_defaults(reader, names):
     for c in reversed(reader.classes):
         if c["name"] in names and not m.run(0x0013CACC, (c["record"],)):
             fault(f"{c['name']}: the original's tables weren't built: {m.fault}")
-    m.put(CURRENT_SCENES, m.allocate(0x400))    # none: the credits' colors look for a running "CREDITS"
+    game = m.allocate(0x1C00)                  # nothing runs: the credits' colors look for a running "CREDITS", and nobody hears of Samus's life
+    m.uc.mem_write(game, bytes(0x1C00))
+    m.put(CURRENT_SCENES, game)
     nobody = m.allocate(0x1C8)
     m.uc.mem_write(nobody, bytes(0x1C8))
     for c in reader.classes:
@@ -155,6 +157,8 @@ def original_defaults(reader, names):
                 m.put(at + f["offset"], m.pool + 4)
             else:                              # so that a field nobody writes shows
                 m.uc.mem_write(at + f["offset"], b"\xA5" * {"v": 12, "b": 1, "s": 1}.get(f["type"], 4))
+        if c["name"] == "CPlayerLifeComponent":     # it keeps a life that is as good as the new one: the -1 of its constructor
+            m.put(at + 0x38, 0xBF800000)
         if not m.run(0x001337E8, (at,)):
             fault(f"{c['name']}: the original's set_defaults didn't finish: {m.fault}")
             continue

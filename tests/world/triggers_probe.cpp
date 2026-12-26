@@ -50,7 +50,7 @@ struct Trigger : CColliderTriggerComponent {
     void goes_out(CEntity& who, const Vector3* at) override { say("out", who, at), CColliderTriggerComponent::goes_out(who, at); }
     void stays(CEntity& who) override { say("stays", who, nullptr), CColliderTriggerComponent::stays(who); }
     void is_left_empty(CEntity& by) override { say("empty", by, nullptr), CColliderTriggerComponent::is_left_empty(by); }
-    void act(const Condition& by, CEntity& on) override { std::printf("%s acts %s %s\n", entity->name.c_str(), by.m_name.c_str(), on.name.c_str()); }
+    void act(Condition& by, CEntity& on) override { std::printf("%s acts %s %s\n", entity->name.c_str(), by.m_name.c_str(), on.name.c_str()); }
 
  private:
     void say(const char* what, const CEntity& who, const Vector3* at) const {
@@ -267,8 +267,8 @@ struct Level {
                 const TriggeredAction& a = c->m_action;
                 std::printf(" condition '%s' %x '%s' %d%d%d%d%d%d %x %x %d does", c->m_name.c_str(), uint32_t(c->m_when), c->m_who.c_str(), c->m_top, c->m_bottom, c->m_left, c->m_right,
                             c->m_on, c->m_each_time, bits(c->m_interval), bits(c->m_last), c->m_done);
-                for (const String* const text : {&a.m_whose, &a.m_function, &a.m_group, &a.m_level, &a.m_scenario, &a.m_start_point, &a.m_impact, &a.m_kind}) std::printf(" '%s'", text->c_str());
-                std::printf(" %d%d%d%d%d%d%d%d%d%d %x %x %x %x %x\n", a.m_calls_another, a.m_m34, a.m_group_on, a.m_kills, a.m_m91, a.m_no_impact, a.m_mA8, a.m_puts_back, a.m_mAA, a.m_grows,
+                for (const String* const text : {&a.m_whose, &a.m_function, &a.m_camera, &a.m_level, &a.m_scenario, &a.m_start_point, &a.m_impact, &a.m_kind}) std::printf(" '%s'", text->c_str());
+                std::printf(" %d%d%d%d%d%d%d%d%d%d %x %x %x %x %x\n", a.m_calls_another, a.m_m34, a.m_camera_at_once, a.m_kills, a.m_m91, a.m_no_impact, a.m_dies_by_action, a.m_keeps_speed, a.m_whatever, a.m_grows,
                             bits(a.m_damage), a.m_kinds, bits(a.m_first_damage), bits(a.m_grows_for), bits(a.m_since));
             }
         }

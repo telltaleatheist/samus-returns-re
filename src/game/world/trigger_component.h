@@ -105,7 +105,7 @@ class CTriggerComponent : public CComponent {
     virtual void goes_out(CEntity& who, const Vector3* at);          // vtable +0x8C, null when the scenario is left. @ 0x00323674
     virtual void stays(CEntity& who);                                // vtable +0x98. @ 0x0032376C
     virtual void is_left_empty(CEntity& by);                         // vtable +0x9C. @ 0x00323D30
-    virtual void act(const Condition& by, CEntity& on);              // what a condition does but for the level's function; left out. In 0x00322EF8
+    virtual void act(Condition& by, CEntity& on);                    // what a condition does but for the level's function. In 0x00322EF8
 
  private:
     void enable_trigger();                                           // @ 0x003218BC
