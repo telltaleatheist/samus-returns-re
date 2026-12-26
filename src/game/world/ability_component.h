@@ -10,6 +10,8 @@
 
 namespace msr::game {
 
+struct Hit;
+
 class EightTouches;
 
 // What the actor file says of it. vtable 0x006DB0DC
@@ -49,7 +51,11 @@ class CAbilityComponent : public CComponent {
 
     // What the blow does to those that its collider touches, each once; and to one of them. @ 0x00304934, 0x00302DFC
     void strike_all(Collider& hers, const EightTouches& touches);
-    Struck strike_one(CEntity& who, Collider& hers, const Touch& touch);
+    Struck strike_one(CEntity& who, Collider* hers, const Touch& touch);
+
+    // A hit of hers comes while she strikes: whether the blow keeps it off her, and then it strikes who hits. @ 0x003099DC with 0x005AD58C, 0x00308D14
+    bool keeps_off(const Hit& hit) const;
+    void answer(const Hit& hit);
 
     PlayerActionListener m_hears;                    // +0x54, "ABILITY_INPUT"
     // +0x7C not kept, 9 bytes: the abilities' button, how long it is held, and the one that fires
@@ -81,8 +87,8 @@ class CAbilityComponent : public CComponent {
     void strike_touched();                                           // the first part of 0x00304934
     bool reaches(const CEntity& who, const Vector3& at) const;       // @ 0x005AD6BC, with 0x00309498
     void throw_back(CEntity& who);                                   // a blow in time does. @ 0x00301E04
-    void keep_off(CEntity& who, Collider& hers, bool in_time);       // as far as her collider reaches, with the blow's effect. In 0x00302DFC
-    void hit_thing(CEntity& who, Collider& hers, const Touch& touch);   // @ 0x003041C8
+    void keep_away(CEntity& who, bool in_time);                      // as far as her collider reaches, with the blow's effect. In 0x00302DFC
+    void hit_thing(CEntity& who, Collider* hers, const Touch& touch);   // @ 0x003041C8
     void follow_up(const CEntity& who);                              // her own action after a blow in time. In 0x00302DFC
 };
 

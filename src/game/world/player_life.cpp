@@ -17,6 +17,7 @@
 #include "game/reflection/declare.h"
 #include "game/script/script_host.h"
 #include "game/tunables/samus_tunables.h"
+#include "game/world/ability_component.h"
 #include "game/world/action_tags.h"
 #include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
@@ -153,7 +154,7 @@ float CPlayerLifeComponent::factor(uint32_t kinds, bool* never) const {
     return 1.0f;
 }
 
-// Left out: the ball's Spider Boost, which hurts who hits it (+0xE4); her abilities, of which some keep a hit off or answer it (0x005B7620, 0x003099DC), and the Energy Shield
+// Left out: the ball's Spider Boost, which hurts who hits it (+0xE4); her abilities, of which some keep a hit off or answer it (0x005B7620), and the Energy Shield
 // (0x005A4760); that who is frozen doesn't hurt her (its +0x1B4); that in the ball with both ways shut nothing at all counts as with her; that who holds her (+0x184) matters;
 // that she becomes the ball by the tag "Convert To Mb On Damage" (0x001F2074); what scripts and others hear (0x002C19B8, +0x1750 of the game's object); and what comes of no life with "Ignore Death".
 HitResult CPlayerLifeComponent::hit(Hit& hit) {
@@ -177,23 +178,27 @@ HitResult CPlayerLifeComponent::hit(Hit& hit) {
     const bool nothing_new = entity->way(Way::kSamusMovement) && cannot_be_hurt() && canonical(hit.m_damage - kLittle) <= 0 && canonical(hit.m_damage + kLittle) >= 0;
     const bool is_safe_then = !m_only_reacts && !nothing_new;     // for a time
 
+    // FIX (A): the original reads that part through null.
+    static const StringId kAbility("ABILITY");
+    auto* const melee = dynamic_cast<CAbilityComponent*>(entity->part(kAbility));
     HitResult result = HitResult::kNothing;
-    if (!m_only_reacts) result = lose_to(hit);
+    if (!m_only_reacts) result = melee && melee->keeps_off(hit) ? HitResult::kBlocked : lose_to(hit);
     if (result == HitResult::kHurt) {
         if (hit.m_kinds & kSpikes) crt::random();                  // which of two sounds
         if (!hit.m_without_reaction && is_safe_then) flash(Flash::kHurt);
         else m_red_left = m_red_for, step_flash(0);
     }
 
-    const bool reacts = (!hit.m_without_reaction && !(m44 > 0) && !action_has(*entity, "Ignore Reaction") && result != HitResult::kCannotBeHurt) || hit.m_always_reacts;
+    const bool reacts = (!hit.m_without_reaction && !(m44 > 0) && !action_has(*entity, "Ignore Reaction") && result != HitResult::kCannotBeHurt && result != HitResult::kBlocked) || hit.m_always_reacts;
     const bool climbs = entity->way(Way::kSamusMovement) && action_has(*entity, "Climbing");   // @ 0x005A9AD4
-    if (hit.m_by && !climbs && !hit.m_without_turn && !action_has(*entity, "Ignore Rotate To Damage") && (reacts || m_life <= 0)) turn_to(hit, false);
+    if (hit.m_by && result != HitResult::kBlocked && !climbs && !hit.m_without_turn && !action_has(*entity, "Ignore Rotate To Damage") && (reacts || m_life <= 0)) turn_to(hit, false);
 
     if (!(m_life > 0)) {
         if (!action_has(*entity, "Ignore Death")) set_state(State::kDead, &hit);
         return result;
     }
     if (reacts) react(hit);
+    if (result == HitResult::kBlocked) return melee->answer(hit), result;
     if (result != HitResult::kNoHarm && !hit.m_without_reaction && is_safe_then) {
         m_not_hurt_for = m_safe_for;
         if (result != HitResult::kHurt) flash(Flash::kUnhurt);

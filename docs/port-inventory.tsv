@@ -9219,7 +9219,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003017B8	56			128	sdk	high	same code as A Link Between Worlds 0010C180			
 003017F0	288	16		128	samus	high	file 128: reads its variable 0077A678	src/game/world/ability_component.cpp CAbilityComponent::may_strike	melee melee_in_play samus_in_play	
 00301910	16	2		128	sdk	high	Thumb code: only the libraries have any			
-00301920	384	160		128	samus	high	file 128: reads its variable 0070E1F0	src/game/world/ability_component.cpp CAbilityComponent::keep_off	melee_hits melee_in_play	
+00301920	384	160		128	samus	high	file 128: reads its variable 0070E1F0	src/game/world/ability_component.cpp CAbilityComponent::keep_away	melee_hits melee_in_play	
 00301AA0	20			128	sdk	high	Thumb code: only the libraries have any			
 00301AB4	76			128	sdk	high	Thumb code: only the libraries have any			
 00301B00	76			128	sdk	high	Thumb code: only the libraries have any			
@@ -9426,7 +9426,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00308CDC	36	6			sdk	high	Thumb code: only the libraries have any			
 00308D00	16			128	samus	high	class 0077A6DC: vtable			
 00308D10	4			128	samus	high	class 0077A6DC: vtable			
-00308D14	448	8		128	samus	high	file 128: between 00308D10 and 003092A0			
+00308D14	448	8		128	samus	high	file 128: between 00308D10 and 003092A0	src/game/world/ability_component.cpp CAbilityComponent::answer	melee_hits melee_in_play	
 00308ED4	368	16		128	samus	high	file 128: between 00308D10 and 003092A0			
 00309044	148	16		128	samus	high	file 128: between 00308D10 and 003092A0			
 003090D8	456	24		128	samus	high	file 128: between 00308D10 and 003092A0			
@@ -9435,7 +9435,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00309588	280	8		128	samus	high	file 128: reads its variable 0070E1C4			
 003096A0	416	24		128	samus	high	file 128: between 00309588 and 00309840			
 00309840	412	12		128	samus	high	class 0077A658: vtable	src/game/world/ability_component.cpp CAbilityComponent::step	melee melee_in_play samus_in_play	
-003099DC	388	12		128	samus	high	file 128: between 00309840 and 00309B60			
+003099DC	388	12		128	samus	high	file 128: between 00309840 and 00309B60	src/game/world/ability_component.cpp CAbilityComponent::keeps_off	melee_hits player_life melee_in_play	
 00309B60	32	4		128	samus	high	class 0077A658: vtable			
 00309B80	24			128	samus	high	class 0077A658: vtable			
 00309B98	4			128	samus	high	class 0077A658: vtable			
@@ -18281,7 +18281,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A079C	36				enemies	weak	related code 0.67, strength 1.7: callers			
 005A07C0	452	8			enemies	weak	related code 1.00, strength 1.5: callers			
 005A0984	156	4			bosses	weak	related code 0.67, strength 1.9: callers			
-005A0A20	8				unknown	none	no evidence			
+005A0A20	8				unknown	none	no evidence	src/game/world/ai_component.h CAIComponent::can_be_blocked	melee_hits melee_in_play	
 005A0A28	12				unknown	none	no evidence			
 005A0A34	52				unknown	none	no evidence			005A0A68
 005A0A68	80	4			unknown	none	no evidence	src/game/world/ai_component.cpp CAIComponent::find_path_along_ground	ground_walk	
@@ -18801,8 +18801,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005AD460	92			128	samus	high	file 128: between 005ACD34 and 005AD4BC			
 005AD4BC	12	4	returns constant	128	samus	high	class 0077A6DC: vtable			
 005AD4C8	196	8		128	samus	high	file 128: between 005AD4BC and 005AD790			
-005AD58C	304	16		128	samus	high	file 128: between 005AD4BC and 005AD790			
-005AD6BC	212			128	samus	high	file 128: between 005AD4BC and 005AD790			
+005AD58C	304	16		128	samus	high	file 128: between 005AD4BC and 005AD790	src/game/world/ability_component.cpp CAbilityComponent::keeps_off	melee_hits player_life melee_in_play	
+005AD6BC	212			128	samus	high	file 128: between 005AD4BC and 005AD790	src/game/world/ability_component.cpp CAbilityComponent::reaches	melee_hits melee_in_play	
 005AD790	12	4	returns constant	128	samus	high	class 0077A658: vtable			
 005AD79C	8				samus	weak	related code 1.00, strength 1.0: neighbors			
 005AD7A4	60				unknown	none	no evidence			

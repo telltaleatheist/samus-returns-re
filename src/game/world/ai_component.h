@@ -159,6 +159,7 @@ class CAIComponent : public CComponent {
 
     void attack_ended() { m810 = 0; }                                // vtable +0xB0. @ 0x00255AB8
     void has_hurt();                                                 // someone, by its attack; until its next step. vtable +0xC4. @ 0x00256BA8
+    virtual bool can_be_blocked() const { return true; }             // its attack, by a blow. vtable +0xA8. @ 0x005A0A20
     // It is thrown back by a blow in time, or pushed by another one: then its action is "crazypush", soon after the last push "pushshort", or "push", with "left" or
     // "right" before the name when there is one for that side. vtable +0xE0, +0xE4. Left out: that one that flies is brought to her height (0x00258418), and which
     // blow it was (+0x8D0). @ 0x00255ACC, 0x00255E28

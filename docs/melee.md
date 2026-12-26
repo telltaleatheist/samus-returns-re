@@ -47,13 +47,23 @@ charged in full ([shots.md](shots.md)).
 - **It is kept off her** (the end of 0x302DFC): in 0.03 seconds, whatever its action does meanwhile, it is brought to where her collider's reach ends, but never nearer to her than it is. One that stands on the ground stays at its height.
 - **The effect** "melee", or "meleesuc" in time (0x301920), is fired there, and points to where the creature goes: with what its action moves it from first to last.
 
+## What a blow keeps off
+
+A hit that comes from someone while she strikes asks the blow first (0x3099DC, from her life part's hit, 0x384C94). It is kept off her (0x5AD58C) when
+
+- her action has the tag "Melee Damage" just then,
+- who hits stands where the blow reaches, and
+- its action has the tag "Attack", but not "Cant Be Blocked With Melee". An AI may refuse (vtable +0xA8); no ported one does.
+
+Then she loses no energy, isn't thrown back and doesn't turn, and nothing keeps the next hit off her. The blow ends, and strikes who hit her as if it had touched them (0x308D14): a hornoad that jumps into it is thrown back. A hit against which
+nothing helps (`Hit::m_whatever`) goes through.
+
 ## Not ported yet
 
-- **That a blow in time guards her from an attack:** 0x3099DC, 0x5AD58C, 0x308D14.
 - **Whom her aim is locked on** (that part's +0x254): while there is one, a blow that is blocked shows nothing (0x3030C0).
 - **A frozen creature** is hit instead of pushed (its AI's vtable +0xE8, 0x2560EC, 0x255E08, 0x2560D4). And that one is brought to a height that fits her blow (0x258418, 0x345DB4).
 - **Swarms** ("CONTROLLER", "BILLBOARD") that a blow touches: 0x125C50, 0x125F30.
-- **What a boss does about it:** that its attack is blocked by a blow in time (0x5ACD34, 0x307B88, 0x372264).
+- **What a boss does about it:** that its attack is blocked by a blow in time (0x5ACD34, 0x307B78, 0x307B88, 0x372264). And the Energy Shield, which keeps hits off by itself (0x5B7588, 0x37A508).
 - **The camera "MELEE"** (0x2F4010), which a blow that struck back asks for in the rest of 0x2A1370, and the lock on the creature that belongs to it.
 - **Effects:** the trail ("meleetrail", "meleetrailend", by 0x1C5C40) and what a blow shows besides where it hits (0x3044EC, 0x30504C). And the sounds, which are the scripts "OnMeleeAttack", "OnMeleeAttackPush", "OnMeleeAttackCrazy", "OnMeleeAttackImpact" and
   "OnMeleeAttackBlocked".

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Whom a blow of Samus's melee strikes and what comes of it, ours (src/game/world/ability_component.h, ai_component.h) against the original's (0x304934 with 0x309498, 0x302DFC with 0x3041C8,
-what the creature's AI says of it, 0x5C4EB0, 0x5C4E50, 0x5BAA44, 0x2584D4, and what becomes of the creature: 0x301E04, 0x25BC64, 0x5A0584, 0x19E79C, 0x255ACC, 0x255E28, 0x345CA0, 0x3455F4). Drawn touches of up to four that she may have struck already: creatures and things, dead, over or under her, ahead or behind, flying or
+what the creature's AI says of it, 0x5C4EB0, 0x5C4E50, 0x5BAA44, 0x2584D4, and what becomes of the creature: 0x301E04, 0x25BC64, 0x5A0584, 0x19E79C, 0x255ACC, 0x255E28, 0x345CA0, 0x3455F4); and
+whether a blow keeps a hit off her and strikes back (0x3099DC with 0x5AD58C and 0x5A0A20, 0x308D14). Drawn touches of up to four that she may have struck already: creatures and things, dead, over or under her, ahead or behind, flying or
 not, on walls or not, with and without an AI, with drawn actions. After each blow what was asked for, whom she has struck, when she may strike again, and how each creature is turned and
 pushed are compared.
 
@@ -27,13 +28,14 @@ HIT, ANSWERS, NOTHING_DONE, TURNS, STANDS_SO = (guest.RETURN + at for at in (0x9
 NAMES = {0x70858C: b"Ignore Melee Hit", 0x707E60: b"Attack Fail Action", 0x707CE4: b"CONTROLLER", 0x70E1DC: b"Melee Success Action", 0x70E1E0: b"Action", 0x70E1E4: b"Maintain Frame", 0x70889C: b"Melee Damage",
          0x707FF4: b"CheckCollider", 0x708894: b"Melee", 0x70821C: b"ElectricMelee", 0x707EC8: b"BILLBOARD", 0x707DA8: b"Allow Crazy", 0x708304: b"Flying", 0x708494: b"Hang", 0x7088A0: b"meleefail",
          0x7088AC: b"meleehangfail", 0x708548: b"Ignore Crazy", 0x7080D8: b"crazyinit", 0x7080D0: b"crazy", 0x70859C: b"Ignore Push", 0x7080D4: b"Crazy", 0x7080DC: b"crazypush", 0x708B3C: b"push",
-         0x75CA4C: b"short", 0x708BB4: b"right", 0x7087C4: b"left", 0x7049F8: b"", 0x70E1E8: b"system/fx/hits/melee.bcptl",
+         0x75CA4C: b"short", 0x708BB4: b"right", 0x7087C4: b"left", 0x7049F8: b"", 0x707E58: b"Attack", 0x707F98: b"Cant Be Blocked With Melee", 0x707F18: b"Body", 0x70824C: b"EnergyShield",
+         0x70E1E8: b"system/fx/hits/melee.bcptl",
          0x70E1EC: b"system/fx/generic/energyblock.bcptl", 0x70E1F0: b"system/fx/hits/meleesuc.bcptl", 0x70E1F4: b"system/fx/generic/energyblocksuc.bcptl"}
-HERS = ("Hang", "Allow Crazy")
-THEIRS = ("Ignore Melee Hit", "Allow Crazy", "Flying", "Ignore Crazy", "Ignore Push", "Crazy")
+HERS = ("Hang", "Allow Crazy", "Melee Damage", "Melee")
+THEIRS = ("Ignore Melee Hit", "Allow Crazy", "Flying", "Ignore Crazy", "Ignore Push", "Crazy", "Attack", "Cant Be Blocked With Melee")
 ACTIONS = ("leftcrazyinit", "rightcrazyinit", "crazyinit", "crazy", "leftcrazypush", "rightcrazypush", "crazypush", "leftpushshort", "rightpushshort", "pushshort", "leftpush", "rightpush", "push")
 SAYS, IN_AIR, HAS_BACK, LOCKS, NO_SAMUS, HAS_ACTION, KEEPS, GUN, NO_AIM = (1 << i for i in range(9))
-AI, ALIVE_AI, IS_THING, DEAD, OPEN, NO_MOVEMENT, NO_LIFE, HANGING = (1 << i for i in range(8))
+AI, ALIVE_AI, IS_THING, DEAD, OPEN, NO_MOVEMENT, NO_LIFE, HANGING, NO_BODY, MARKED, CALLED_BODY, NO_ACTIONS, UNBLOCKED, FLAG = (1 << i for i in range(14))
 ENEMY, MODEL, WALLS = (1 << i + len(ACTIONS) for i in range(3))
 found, now = collections.Counter(), {}
 
@@ -60,6 +62,19 @@ def effect():
     return base.say(f"effect '{guest.said(guest.arg(1))}' " + " ".join(f"{uc.reg_read(base.S0 + i):x}" for i in range(10)))
 
 
+def its_collider():
+    if guest.arg(0) not in now["bodies"]:
+        return now["melee"]
+    which = now["bodies"].index(guest.arg(0))
+    return now["colliders"][which] if now["theirs"][which][0] & CALLED_BODY and guest.said(guest.arg(1)) == "Body" else 0
+
+
+def marked():
+    assert guest.arg(1) == 0x100
+    which = now["bodies"].index(guest.arg(0))
+    return now["colliders"][which] if now["theirs"][which][0] & MARKED else 0
+
+
 def stands_so():
     for i, each in enumerate((0.25, -0.5, 0.75)):
         uc.reg_write(base.S0 + i, bits(each))
@@ -78,13 +93,13 @@ def hit():
     at = guest.arg(1)
     w = lambda *offsets: " ".join(f"{word(at + offset):x}" for offset in offsets)   # noqa: E731
     found["hits on things"] += 1
-    return base.say(f"hit {now['lives'].index(guest.arg(0))} {w(4)} {int(word(at + 8) == now['entity'])} {now['colliders'].index(word(at + 0x20))} {w(*range(0x24, 0x54, 4))} {int(word(at + 0x54) == now['melee'])} {w(0x64)}", 1)
+    return base.say(f"hit {now['lives'].index(guest.arg(0))} {w(4)} {int(word(at + 8) == now['entity'])} {[*now['colliders'], 0].index(word(at + 0x20))} {w(*range(0x24, 0x54, 4))} {int(word(at + 0x54) == now['melee'])} {w(0x64)}", 1)
 
 
 STANDS = {each: lambda: 0 for each in (0x20F0F0, 0x5ACD34, 0x1E9878, 0x1C84BC, 0x2A1370, 0x30504C, 0x20EE90, 0x1BD000, NOTHING_DONE)} | {
     0x1ED38C: lambda: int(bool(tag_of(guest.arg(0), guest.said(guest.arg(1))))), 0x5B33F8: lambda: now["says"], 0x5B34D0: lambda: uc.mem_write(guest.arg(3), b"\1") or 1,
     0x1E1FF8: starts, 0x203F64: lambda: there_is(now["animations"].index(guest.arg(0)), guest.said(guest.arg(1))),
-    0x1EB828: lambda: int((guest.arg(0), guest.arg(1)) in now["kinds"]), 0x19DEA4: lambda: now["melee"], 0x1BD84C: touched, 0x2ABAB4: lambda: now.update(charged=True) or 1,
+    0x1EB828: lambda: int((guest.arg(0), guest.arg(1)) in now["kinds"]), 0x19DEA4: its_collider, 0x5B51F8: marked, 0x1BD84C: touched, 0x2ABAB4: lambda: now.update(charged=True) or 1,
     0x353E4C: lambda: guest.put(guest.arg(0), *[0] * 24) or 0, 0x1A058C: effect,
     TURNS: lambda: base.say(f"turns {now['movements'].index(guest.arg(0))}"), STANDS_SO: stands_so,
     HIT: hit, ANSWERS: lambda: now["answers"][guest.arg(0)]}
@@ -119,7 +134,7 @@ class Original:
         melee = room(0xA0)
         guest.put(0x76F218, room(4))
         guest.put(0x799E18, *[bits(1)] * 3)
-        now.update(animations=[], movements=[], entity=self.entity, melee=melee, trees=[room(4)], colliders=[], links=[], lives=[], kinds=set(), answers={})
+        now.update(animations=[], movements=[], entity=self.entity, melee=melee, trees=[room(4)], bodies=[], colliders=[], links=[], lives=[], kinds=set(), answers={})
         guest.put(self.entity + 0x15C, at := room(0x34))
         guest.put(at + 0x30, now["trees"][0])
         now["animations"].append(at)
@@ -136,6 +151,8 @@ class Original:
             guest.put(who + 0x15C, animation)
             guest.put(moves + 8, who)
             guest.put(ai, table := room(0x200))
+            guest.put(table + 0xA8, 0x5A0A20)
+            guest.put(moves + 0x28, room(0x38))
             guest.put(table + 0xE0, 0x255ACC, 0x255E28, NOTHING_DONE, 0x2584D4)
             guest.put(table + 0xFC, NOTHING_DONE)
             guest.put(ai + 8, who)
@@ -147,8 +164,9 @@ class Original:
             guest.put(life, table := room(0x100))
             guest.put(table + 0x8C, HIT)
             now["kinds"].add((body, COLLIDING))
-            for key, its in (("trees", tree), ("animations", animation), ("movements", moves), ("colliders", collider), ("links", handle(collider)), ("lives", life)):
+            for key, its in (("trees", tree), ("animations", animation), ("movements", moves), ("bodies", body), ("colliders", collider), ("links", handle(collider)), ("lives", life)):
                 now[key].append(its)
+            guest.put(collider + 4, now["links"][-1])
             self.theirs.append((who, life, ai, own, moves))
             guest.put(who + 0x160, 0)
             self.models = [*getattr(self, "models", []), room(0x2E4)]
@@ -159,9 +177,10 @@ class Original:
         guest.put(entity + 0xA4, 0, angle, lean, bits(1), bits(1), bits(1), 3)
         uc.mem_write(entity + 0x108, b"\0")
 
-    def blow(self, scene, hers, x, y, z, angle, floor, wide, high, *rest):
+    def blow(self, by, whatever, scene, hers, x, y, z, angle, floor, wide, high, *rest):
         part, entity = self.part, self.entity
         now.update(charged=False, scene=scene, hers=hers, theirs=[tuple(rest[12 * i:12 * i + 12]) for i in range(4)])
+        out.clear()
         self.put(entity, x, y, z, angle)
         guest.put(entity + 0x150, 0 if scene & NO_SAMUS else self.hers)
         uc.mem_write(self.hers + 0x81, bytes([bool(scene & IN_AIR)]))
@@ -192,6 +211,10 @@ class Original:
             guest.put(moves + 0x128, bits(7), bits(8), bits(9))
             guest.put(moves + 0x15C, *[0] * 3, *[bits(1)] * 3, 0)
             guest.put(who + 0x12C, 0 if is_ & NO_LIFE else life)
+            guest.put(who + 0x15C, 0 if is_ & NO_ACTIONS else now["animations"][1 + self.theirs.index((who, life, ai, own, moves))])
+            guest.put(who + 0x1A0, 0 if is_ & NO_BODY else now["bodies"][self.theirs.index((who, life, ai, own, moves))])
+            guest.put(word(ai) + 0xA8, NOTHING_DONE if is_ & UNBLOCKED else 0x5A0A20)
+            guest.put(word(moves + 0x28) + 0x30, bits(0.1 if is_ & FLAG else 1))
             guest.put(who + 0x16C, ai if is_ & AI else 0)
             guest.put(who + 0x148, 0 if is_ & NO_MOVEMENT else moves)
             uc.mem_write(life + 0x51, bytes([2 if is_ & DEAD else 1]))
@@ -204,7 +227,16 @@ class Original:
         touches = rest[48:]
         now["touches"] = [touches[i:i + 14] for i in range(1, len(touches), 14)]
         guest.put(part + 0x90, bits(5))
-        guest.call(0x304934, part)
+        if by == STRIKES:
+            guest.call(0x304934, part)
+        else:                                    # a hit as `touches` has the first, by that one or nobody
+            guest.put(at := room(0x80), 0, 0, 0 if by == NOBODY else self.theirs[by][0], whatever << 8)
+            guest.put(at + 0x24, *now["touches"][0][1:13])
+            keeps = guest.call(0x3099DC, part, at) or uc.reg_read(guest.R[0])
+            out.append(f"keeps {keeps}")
+            if keeps:
+                assert keeps == 4
+                guest.call(0x308D14, part, at)
         if now["charged"]:                       # ours tells it once a blow
             out.append("a full charge")
         struck = [[each[0] for each in self.theirs].index(who) for who in guest.words(part + 0xB0, word(part + 0xAC))]
@@ -216,24 +248,26 @@ class Original:
         return done
 
 
+NOBODY, STRIKES = 4, 5
 NAN, SIDE = 0x7FC00000, 0x3FC90FDB
 
 
 def a_blow(rng):                                 # blocked without a movement of hers, the original reads through null
     a = rng.choice
     some = lambda count, chance: sum(1 << i for i in range(count) if rng.random() < chance)   # noqa: E731
-    line = [some(8, 0.5) | NO_AIM * (rng.random() < 0.1) | HAS_BACK * a((1, 1, 0)) | a((SAYS, SAYS, 0)) | a((HAS_ACTION, HAS_ACTION, 0)), some(2, 0.3), bits(100), bits(50), bits(0), a((SIDE, SIDE | 1 << 31, bits(0.01), 0)), bits(a((0, 85, -20))), bits(a((200, 200, 0, 90))), bits(a((200, 120, 0)))]
+    line = [some(8, 0.5) | NO_AIM * (rng.random() < 0.1) | HAS_BACK * a((1, 1, 0)) | a((SAYS, SAYS, 0)) | a((HAS_ACTION, HAS_ACTION, 0)), some(2, 0.3) | 4 * a((1, 1, 0)) | 8 * a((1, 0)), bits(100), bits(50), bits(0), a((SIDE, SIDE | 1 << 31, bits(0.01), 0)), bits(a((0, 85, -20))), bits(a((200, 200, 0, 90))), bits(a((200, 120, 0)))]
     for _ in range(4):
         turn, far = rng.uniform(-math.pi, math.pi) if rng.random() < 0.7 else a((-0.5, 0.5, math.pi - 0.5)) + rng.uniform(-0.03, 0.03), rng.uniform(1, 150)
         place = [bits(100 + far * math.cos(turn)), bits(50 + far * math.sin(turn)), bits(a((0, 0, 5)))]
         if rng.random() < 0.1:
             place = a(([bits(100), bits(50), 0], [NAN, bits(50), 0], [bits(100), NAN, 0], [bits(100), bits(90), 0]))
         how = some(len(ACTIONS), a((0.2, 0.5))) | a((0, ENEMY, ENEMY)) | a((0, MODEL, MODEL)) | a((0, 0, WALLS))
-        its = a((AI, AI, IS_THING, IS_THING | OPEN, 0)) | a((0,) * 6 + (DEAD,)) | a((0, 0, NO_MOVEMENT)) | a((0,) * 6 + (NO_LIFE,))
+        its = a((AI, AI, IS_THING, IS_THING | OPEN, 0)) | a((0,) * 6 + (DEAD,)) | a((0, 0, NO_MOVEMENT)) | a((0,) * 6 + (NO_LIFE,)) | a((MARKED, MARKED | CALLED_BODY, CALLED_BODY, 0)) | a((0, 0, 0, NO_ACTIONS)) | a((0, 0, 0, 0, UNBLOCKED)) | a((0, FLAG))
         says = a((0x100, 0x100, 0x101, 0x102, 0, 1, 2, 2, 2, 3, 4, 4))
-        line += [its, some(6, 0.2), 2 if says == 4 and line[0] & NO_SAMUS else says, *place, how, bits(a((0, 40, 65, 130))), a(tuple(map(bits, (-1, -1, 0, 1, 2.2, 2.19, 5))) + (NAN,)), bits(a((0, 1.5, -2, 0.3))), 0, a((0, 0, 0, 1, 2, 3))]
+        line += [its, some(6, 0.2) | 64 * a((1, 1, 1, 0)) | 128 * a((0, 0, 0, 1)), 2 if says == 4 and line[0] & NO_SAMUS else says, *place, how, bits(a((0, 40, 65, 130))), a(tuple(map(bits, (-1, -1, 0, 1, 2.2, 2.19, 5))) + (NAN,)), bits(a((0, 1.5, -2, 0.3))), 0, a((0, 0, 0, 1, 2, 3))]
     touches = [[rng.randrange(4), a((0, 3, 0xFFFFFFFF)), *(bits(rng.uniform(-9, 9)) for _ in range(10)), rng.randrange(16), 1] for _ in range(a((1, 2, 3, 5, 8, 0)))]
-    return [*line, len(touches), *(each for touch in touches for each in touch)]
+    by, whatever = (a((0, 1, 2, 3, 0, 1, 2, 3, NOBODY)), int(rng.random() < 0.1)) if touches and rng.random() < 0.5 else (STRIKES, 0)
+    return [by, whatever, *line, len(touches), *(each for touch in touches for each in touch)]
 
 
 def main():
@@ -247,7 +281,7 @@ def main():
             said.append(its.rstrip("\n"))
         return said
 
-    for turn in range(9000):
+    for turn in range(12000):
         theirs = Original()
         send("new")
         for _ in range(2):                       # the second one doesn't strike whom the first did
@@ -259,9 +293,12 @@ def main():
             found["struck someone"] += not wanted[-5].startswith("struck  at")
             found["blocked by one"] += "1" in wanted[-5].split("blocked")[1]
             found["to strike again at once"] += " at ff7fffff " in wanted[-5]
+            found["strikes back"] += wanted[0] == "keeps 4" and len(wanted) > 6
+            found["kept off"] += wanted[0] == "keeps 4"
+            found["not kept off"] += wanted[0] == "keeps 0"
             if wanted != got:
                 raise SystemExit(f"turn {turn}: {line}\n  original {wanted}\n  ours     {got}")
-    for each in ("plays 0 'wins'", "plays 0 'winsback'", "plays 0 'meleefail'", "plays 0 'meleehangfail'", "a", *(f"plays its '{each}'" for each in ACTIONS), "hits on things", "struck someone", "blocked by one", "to strike again at once"):
+    for each in ("plays 0 'wins'", "plays 0 'winsback'", "plays 0 'meleefail'", "plays 0 'meleehangfail'", "a", *(f"plays its '{each}'" for each in ACTIONS), "hits on things", "struck someone", "blocked by one", "to strike again at once", "strikes back", "kept off", "not kept off"):
         if found[each] < 30:
             raise SystemExit(f"hardly any case of {each}: {found}")
     print(", ".join(f"{count} {what}" for what, count in found.items()))

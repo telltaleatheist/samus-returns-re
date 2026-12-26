@@ -208,7 +208,7 @@ void CAbilityComponent::strike_all(Collider& hers, const EightTouches& touches) 
         if (!part || !part->entity) continue;
         CEntity& who = *part->entity;
         if (std::ranges::find(m_struck, &who) != m_struck.end() || !reaches(who, who.place.place())) continue;
-        if (strike_one(who, hers, touches.m_touches[i]) != Struck::kNothing) m_struck.push_back(&who);
+        if (strike_one(who, &hers, touches.m_touches[i]) != Struck::kNothing) m_struck.push_back(&who);
     }
 }
 
@@ -234,7 +234,7 @@ bool CAbilityComponent::reaches(const CEntity& who, const Vector3& at) const {
 
 // FIX (A): the original asks whether she hangs through her movement, which it reads through null when she has none. Left out, docs/melee.md has them: bosses
 // (0x005ACD34, 0x00307B88), frozen ones, swarms, an electric blow, the scripts that sound (0x0020F0F0), and the lock (0x002A1370) with what it forbids.
-Struck CAbilityComponent::strike_one(CEntity& who, Collider& hers, const Touch& touch) {
+Struck CAbilityComponent::strike_one(CEntity& who, Collider* hers, const Touch& touch) {
     if (const CLifeComponent* const life = life_of(who); life && life->is_dead()) return Struck::kNothing;
     if (action_has(who, "Ignore Melee Hit") || action_has(who, "Attack Fail Action")) return Struck::kNothing;
     auto* const ai = dynamic_cast<CAIComponent*>(who.way(Way::kAI));
@@ -244,12 +244,12 @@ Struck CAbilityComponent::strike_one(CEntity& who, Collider& hers, const Touch& 
     switch (does) {
         case Struck::kPushed:
             if (ai) ai->pushed(*entity);
-            keep_off(who, hers, false);
+            keep_away(who, false);
             break;
         case Struck::kCrazy:
             throw_back(who);
             m_struck_at = kAgainAtOnce;
-            keep_off(who, hers, true);
+            keep_away(who, true);
             follow_up(who);
             break;
         case Struck::kImpact: hit_thing(who, hers, touch); break;
@@ -288,15 +288,18 @@ void CAbilityComponent::throw_back(CEntity& who) {
 }
 
 // One that stands on the ground stays at its height, its foot where the round about her ends. Nobody is drawn nearer. The effect points to where it goes from there.
-void CAbilityComponent::keep_off(CEntity& who, Collider& hers, bool in_time) {
+void CAbilityComponent::keep_away(CEntity& who, bool in_time) {
+    auto* const colliders = dynamic_cast<CCollisionComponent*>(entity->way(Way::kCollision));
+    Collider* const hers = colliders ? colliders->find(StringId("Melee")) : nullptr;
+    if (!hers) return;
     constexpr float kSeconds = 0x1.eb851ep-6f;           // 0.03
     // The names are 0x00301920's.
     static const StringId kHit("system/fx/hits/melee.bcptl"), kHitInTime("system/fx/hits/meleesuc.bcptl"), kRoot("C01_Master_SKN");
     const auto part = [](float x) { return crt::canonical(x); };
     const auto between = [&](const Vector3& a, const Vector3& b) { return Vector3{part(b.x - a.x), part(b.y - a.y), part(b.z - a.z)}; };
     const auto squared = [&](const Vector3& of) { return part(part(part(of.x * of.x) + part(of.y * of.y)) + part(of.z * of.z)); };
-    if (hers.m_bounds_are_old) hers.find_bounds();
-    const float wide = hers.m_bounds.most.x - hers.m_bounds.least.x, high = hers.m_bounds.most.y - hers.m_bounds.least.y;
+    if (hers->m_bounds_are_old) hers->find_bounds();
+    const float wide = hers->m_bounds.most.x - hers->m_bounds.least.x, high = hers->m_bounds.most.y - hers->m_bounds.least.y;
     const float reach = (wide > high ? wide : high) * 0.5f;
     if (!(reach > 0)) return;
     const Vector3 from = entity->place.place(), its = who.place.place(), far = between(from, its);
@@ -347,7 +350,7 @@ void CAbilityComponent::follow_up(const CEntity& who) {
 }
 
 // Left out: a creature, which only a frozen one can be, and a swarm.
-void CAbilityComponent::hit_thing(CEntity& who, Collider& hers, const Touch& touch) {
+void CAbilityComponent::hit_thing(CEntity& who, Collider* hers, const Touch& touch) {
     auto* const thing = dynamic_cast<CItemLifeComponent*>(life_of(who));
     if (!thing || who.way(Way::kAI)) return;
     Hit hit;
@@ -357,8 +360,34 @@ void CAbilityComponent::hit_thing(CEntity& who, Collider& hers, const Touch& tou
     hit.m_touched = touch.m_collider.get();
     hit.m_edge = touch.m_edge;
     hit.m_contact = touch.m_contact;
-    hit.m_by_collider = &hers;
+    hit.m_by_collider = hers;
     thing->hit(hit);
+}
+
+// Left out, docs/melee.md has them: a boss whose attack any blow ends (0x005ACD34), and what the abilities keep off (0x005B7588, 0x0037A508).
+bool CAbilityComponent::keeps_off(const Hit& hit) const {
+    if (hit.m_whatever || !hit.m_by) return false;
+    const CEntity& who = *hit.m_by;
+    const bool strikes = action_has(*entity, "Melee Damage");
+    if ((!strikes && !action_has(*entity, "Melee")) || !reaches(who, who.place.place())) return false;
+    if (const auto* const ai = dynamic_cast<const CAIComponent*>(who.way(Way::kAI)); ai && !ai->can_be_blocked()) return false;
+    if (who.way(Way::kAnimation)) return strikes && action_has(who, "Attack") && !action_has(who, "Cant Be Blocked With Melee");
+    // Of one without actions the original takes this number's lowest byte for a flag.
+    const auto* const moves = dynamic_cast<const CMovementComponent*>(who.way(Way::kMovement));
+    const auto* const its = moves ? dynamic_cast<const CCharClassMovementComponent*>(moves->settings) : nullptr;
+    return its && (std::bit_cast<uint32_t>(its->motion_speed) & 0xFF) != 0;
+}
+
+// Who hits is struck where it hit her, by its own collider.
+void CAbilityComponent::answer(const Hit& hit) {
+    mark(false);
+    if (!hit.m_by) return;
+    auto* const colliders = dynamic_cast<CCollisionComponent*>(hit.m_by->way(Way::kCollision));
+    Collider* its = colliders ? colliders->find_marked(kDamage) : nullptr;
+    if (!its && colliders) its = colliders->find(StringId("Body"));
+    Touch touch;
+    touch.m_collider = Handle<Collider>(its), touch.m_edge = hit.m_edge, touch.m_contact = hit.m_contact;
+    strike_one(*hit.m_by, nullptr, touch);
 }
 
 }  // namespace msr::game

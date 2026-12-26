@@ -100,7 +100,7 @@ This is the way out of spikes. In the test in the first level she drifts against
   sets it), the level's `OnPlayerDeadControl` while the game's +0x154 is set (what sets it: not checked), and two lists of a boss's checkpoint that are emptied (0x3A3984).
 - That a hit ends the lock on whom she aims at (0x2A1370, in 0x2A1330).
 - The reserve tank of an amiibo, which fills her up at no energy (0x382A18, 0x49CE14, the game's +0x160).
-- What her Aeion abilities do to a hit (0x3099DC, 0x5B7620, 0x5ACD34, 0x5AD58C, 0x5B7588, 0x37A508), and the Energy Shield (0x59F588, 0x5A4760).
+- What her Aeion abilities do to a hit (0x5B7620, 0x5ACD34, 0x5B7588, 0x37A508), and the Energy Shield (0x59F588, 0x5A4760).
 - What a creature that holds her answers (0x2C02BC), that a frozen one doesn't hurt her (its +0x1B4), and the ball's Spider Boost, which hurts who hits it (her part's +0xE4).
 - That she becomes the ball by a tag of her action, "Convert To Mb On Damage", or in "crouch2mb" (0x1F2074), and when the ball counts a hit of nothing.
 - The game's switch at +0xC61 of `*0x76F320`, with which nothing hurts her (0x5A9960), her start point after a reset (+0xBC), sounds, scripts, and who else is told of hits and of her life (the game's +0x1750, +0x16B0).

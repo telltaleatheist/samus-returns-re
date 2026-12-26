@@ -21,6 +21,7 @@
 #include "game/tunables/samus_tunables.h"
 #include "game/world/action_tags.h"
 #include "game/world/actor_class.h"
+#include "game/world/ability_component.h"
 #include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
 #include "game/world/entity.h"
@@ -110,8 +111,8 @@ void say_draws() {
 
 // In place of the game's, which would need an animation.
 bool msr::game::action_has(const CEntity&, const char* tag) {
-    static const char* const kTags[] = {"Ignore Impact", "Ignore Reaction", "Ignore Rotate To Damage", "Climbing", "Ignore Damage", "Ignore Death"};
-    for (int i = 0; i < 6; ++i)
+    static const char* const kTags[] = {"Ignore Impact", "Ignore Reaction", "Ignore Rotate To Damage", "Climbing", "Ignore Damage", "Ignore Death", "Melee Damage", "Attack"};
+    for (int i = 0; i < 8; ++i)
         if (std::string(tag) == kTags[i]) return tags >> i & 1;
     return false;
 }
@@ -132,6 +133,10 @@ int main() {
     CEntity entity, other;
     entity.name = StringId("Samus");
     CCharClassComponent settings;
+    CAbilityComponent melee;
+    CCharClassAbilityComponent of_melee;
+    of_melee.name = StringId("ABILITY"), melee.entity = &entity, melee.settings = &of_melee;
+    entity.parts.append(&melee);
     Moves moves;
     moves.entity = &entity;
     Told other_life;
@@ -205,7 +210,11 @@ int main() {
             hit.m_strength = int32_t(words.next());
             hit.m_action = StringId(how & 64 ? "own" : ""), hit.m_turns_to_collider = how & 128, hit.m_by_collider = how & 256 ? &box : nullptr;
             begin_draws();
+            melee.m_begun = true;                // a blow goes on; it ends when it answers
+            other.ways[size_t(Way::kAnimation)] = &animation;
             const HitResult result = part->hit(hit);
+            if (!melee.m_begun) std::puts("strikes back");
+            other.ways[size_t(Way::kAnimation)] = nullptr;
             say_draws();
             say_effects();
             std::printf("answers %d %x %d\n", int(result), bits(hit.m_damage), hit.m_turned);

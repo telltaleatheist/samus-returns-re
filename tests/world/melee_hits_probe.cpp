@@ -40,7 +40,7 @@ using namespace msr::game;
 namespace {
 
 enum Scene { kSays = 1, kInAir = 2, kHasBack = 4, kLocks = 8, kNoSamus = 16, kHasAction = 32, kKeeps = 64, kGun = 128, kNoAim = 256 };
-enum Its { kAI = 1, kThing = 4, kDead = 8, kOpen = 16, kNoMovement = 32, kNoLife = 64 };
+enum Its { kAI = 1, kThing = 4, kDead = 8, kOpen = 16, kNoMovement = 32, kNoLife = 64, kNoBody = 256, kMarked = 512, kCalledBody = 1024, kNoActions = 2048, kUnblocked = 4096, kFlag = 8192 };
 const char* const kActions[] = {"leftcrazyinit", "rightcrazyinit", "crazyinit", "crazy", "leftcrazypush", "rightcrazypush", "crazypush", "leftpushshort", "rightpushshort", "pushshort", "leftpush", "rightpush", "push"};
 enum How { kEnemy = 1 << 13, kModel = 1 << 14, kWalls = 1 << 15 };
 uint32_t scene = 0;
@@ -67,13 +67,18 @@ struct Creature : CEnemyMovement {                   // in place of what `ground
     Vector3 angles_on_path() const override { return {0.25f, -0.5f, 0.75f}; }
     int number = 0;
 };
+struct Mind : CAIComponent {
+    bool can_be_blocked() const override { return !unblocked; }
+    bool unblocked = false;
+};
 struct One {
     CEntity entity;
     CCollisionComponent body;
-    Collider collider;
+    Collider& collider = *(body.m_rows.emplace_back().m_collider = std::make_unique<Collider>());
     ThingLife thing;
     CreatureLife creature;
-    CAIComponent ai;
+    Mind ai;
+    CCharClassMovementComponent speeds;
     CMovementComponent any_moves;
     Creature moves;
     CModelUpdaterComponent model;
@@ -85,6 +90,7 @@ struct One {
     uint32_t tags = 0, how = 0;
     One() {
         collider.m_part = &body;
+        any_moves.settings = moves.settings = &speeds;
         entity.ways[size_t(Way::kAnimation)] = &animation;
         for (CComponent* const each : std::initializer_list<CComponent*>{&body, &thing, &creature, &ai, &any_moves, &moves}) each->entity = &entity;
     }
@@ -106,10 +112,11 @@ HitResult ThingLife::hit(Hit& hit) {
 // In place of the game's, which would need the actions of a file.
 bool msr::game::action_has(const CEntity& entity, const char* tag) {
     const std::string its = tag;
-    if (&entity == hers_is) return (its == "Hang" && hers & 1) || (its == "Allow Crazy" && hers & 2);
+    if (&entity == hers_is) return (its == "Hang" && hers & 1) || (its == "Allow Crazy" && hers & 2) || (its == "Melee Damage" && hers & 4) || (its == "Melee" && hers & 8);
+    if (!entity.way(Way::kAnimation)) return false;
     for (const auto& each : *all)
         if (&each->entity == &entity) return (its == "Ignore Melee Hit" && each->tags & 1) || (its == "Allow Crazy" && each->tags & 2) || (its == "Flying" && each->tags & 4) || (its == "Ignore Crazy" && each->tags & 8) ||
-                                             (its == "Ignore Push" && each->tags & 16) || (its == "Crazy" && each->tags & 32);
+                                             (its == "Ignore Push" && each->tags & 16) || (its == "Crazy" && each->tags & 32) || (its == "Attack" && each->tags & 64) || (its == "Cant Be Blocked With Melee" && each->tags & 128);
     return false;
 }
 const ActionCall::Span* msr::game::action_tag(const CEntity&, const char* tag) {
@@ -163,7 +170,9 @@ int main() {
     CAimComponent aim;
     CModelUpdaterComponent model;
     CCollisionComponent colliders;
-    Collider blow;
+    ColliderRow& row = colliders.m_rows.emplace_back();
+    row.m_name = StringId("Melee"), row.m_collider = std::make_unique<Collider>();
+    Collider& blow = *row.m_collider;
     melee = &blow;
     beam.m_charges = true, gun.m_gun = &beam, beam.m_entity = &entity;
     CCharClassAbilityComponent settings;
@@ -186,6 +195,7 @@ int main() {
             part->entity = &entity, part->settings = &settings;
             for (int i = 0; auto& each : theirs) each = std::make_unique<One>(), each->moves.number = i++;
         } else {
+            const uint32_t by = next(), whatever = next();
             scene = next(), hers = next();
             entity.place.put_at(three());
             entity.place.take_angles({0, real(), 0});
@@ -219,6 +229,11 @@ int main() {
                 own->m_follows = each->how & kWalls ? CCharClassAIComponent::Follows::kWalls : CCharClassAIComponent::Follows::kNothing;
                 own->m_struck_only_ahead = ahead & 1, own->m_struck_only_ahead_hanging = ahead & 2;
                 each->ai.m_own = own, each->ai.m2CC = -1;
+                each->ai.unblocked = is & kUnblocked, each->speeds.motion_speed = is & kFlag ? 0.1f : 1.0f;
+                each->entity.ways[size_t(Way::kAnimation)] = is & kNoActions ? nullptr : &each->animation;
+                each->entity.ways[size_t(Way::kCollision)] = is & kNoBody ? nullptr : &each->body;
+                each->body.m_rows[0].m_name = StringId(is & kCalledBody ? "Body" : "Other");
+                each->collider.m8A = is & kMarked, each->collider.m_layers = 0x100;
             }
             EightTouches touches;
             touches.m_count = next();
@@ -231,7 +246,16 @@ int main() {
                 next();
             }
             part->m_struck_at = 5, part->m_blow = 1;
-            if (touches.m_count) part->strike_all(blow, touches);
+            if (by == 5) {
+                if (touches.m_count) part->strike_all(blow, touches);
+            } else {
+                Hit hit;
+                hit.m_by = by < 4 ? &theirs[by]->entity : nullptr, hit.m_whatever = whatever;
+                hit.m_edge = touches.m_touches[0].m_edge, hit.m_contact = touches.m_touches[0].m_contact;
+                const bool keeps = part->keeps_off(hit);
+                std::printf("keeps %d\n", keeps ? 4 : 0);
+                if (keeps) part->answer(hit);
+            }
             if (gun.m_charge_given) std::puts("a full charge");
             std::printf("struck");
             for (const CEntity* const who : part->m_struck) std::printf(" %d", int(std::ranges::find_if(theirs, [who](const auto& each) { return &each->entity == who; }) - theirs.begin()));
