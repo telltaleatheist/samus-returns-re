@@ -8,6 +8,7 @@
 #include "../tests/graphics/pictures_given.h"
 #include "game/graphics/draw_state.h"
 #include "game/graphics/mesh_drawing.h"
+#include "game/graphics/model_cover.h"
 #include "game/graphics/model_object.h"
 #include "game/graphics/pixel_settings.h"
 #include "game/graphics/program_choice.h"
@@ -18,6 +19,7 @@ using namespace msr;
 using namespace msr::game;
 
 void tell(const char* form, int a, int b, int c);   // a note, by the test's glue
+static bool (*is_there)();
 
 namespace msr::game {
 Shader* ShaderList::find(const StringId&) const { return nullptr; }
@@ -26,6 +28,11 @@ void use_kept_textures(const TextureStates&) { tell("use_textures", 0, 0, 0); }
 void drop_kept_textures() {}
 std::unique_ptr<DrawState> keep_state() { tell("keep_state", 0, 0, 0); return std::make_unique<DrawState>(); }
 void use_kept_state(const DrawState&) { tell("use_state", 0, 0, 0); }
+ModelObject* ModelCover::begin(uint32_t index) {
+    tell("begin %d", int(index), 0, 0);
+    return is_there() ? m_covered[index].m_model : nullptr;
+}
+void ModelCover::end(uint32_t index) { tell("end %d", int(index), 0, 0); }
 void set_texture_places(Drawer&, const Material* m, gfx::DrawSettings&) { tell("places %d", int(m->m_cull), 0, 0); }
 void set_texture_moves(Drawer&, const Material* m, gfx::DrawSettings&) { tell("moves %d", int(m->m_cull), 0, 0); }
 }  // namespace msr::game
@@ -130,6 +137,29 @@ void msr::draw_given_object(const ItemGiven* item) {
     draw_object(drawer, *object, item->m_node ? &one : nullptr);
     drawer.m_object_place = &g.m_place;
     object->m_nodes.~vector();
+    world.end(drawer);
+}
+
+void msr::draw_given_cover(const CoverEntryGiven* entry, bool (*asked)()) {
+    is_there = asked;
+    World world;
+    Drawer& drawer = *g_drawer;
+    world.begin(drawer);
+    const CoverGiven& g = *entry->m_cover;
+    std::deque<Made<ModelObject>> objects(g.m_count);
+    ModelCover cover;
+    cover.m_material = world.material(g.m_material);
+    for (uint32_t i = 0; i < g.m_count; ++i) {
+        const ObjectGiven& its = *g.m_covered[i].m_object;
+        for (size_t n = 0; n < its.m_count; ++n) objects[i]->m_nodes.push_back(world.node(its.m_nodes[n]));
+        objects[i]->m40 = its.m_place;
+        cover.m_covered.push_back({&*objects[i], StringId()});
+    }
+    const Matrix* const was = drawer.m_object_place;
+    draw_cover(drawer, cover);
+    for (uint32_t i = 0; i < g.m_count; ++i)
+        if (drawer.m_object_place != was && drawer.m_object_place == &objects[i]->m40) drawer.m_object_place = &g.m_covered[i].m_object->m_place;
+    for (auto& object : objects) object->m_nodes.~vector();
     world.end(drawer);
 }
 

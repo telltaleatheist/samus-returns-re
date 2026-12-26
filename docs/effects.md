@@ -264,6 +264,21 @@ It fades by the fourth number of each material's first color, and begins with wh
 
 `model_effect_in_pass` compares it with the original's code: 400 models, 20,135 things done with them.
 
+### A material over other models
+
+What a dying creature dissolves in: a file with a model of which only the first material counts (`src/game/graphics/cover_in_pass.h`; the original's object is made by 0x1B6EA4, its functions are at 0x6E8668). It is laid on models that are there already, whole or only on the meshes
+of some names (0x212C44, 0x21C1C4), and taken off again (0x209B04), or off all as it is switched off. It has no place and no particles, and fades by the fourth number of its first color.
+
+- **How it is drawn** (`src/game/graphics/model_cover.h`, 0x58DA7C): each mesh of its models once more, where the model stands, in the one material. It comes before everything else that is solid, or before all that is see-through, by what the material is. With
+  less than 0.001 in all four numbers of its first color it isn't drawn (0x5893F8). A model that is gone is taken off then.
+- **How a creature dissolves:** a material that writes depth, as `disolve.bcmdl` does, has its models' own materials changed as long as it lies on them: they write no depth and are drawn only where the depth is just what is there. The material leaves depth where its texture's alpha
+  is enough, more or less of it as it fades, and the model shows there alone. At 1 the model is whole, at 0 it is gone.
+- **One that writes no depth**, such as `sedisolve.bcmdl`, is itself drawn only where the depth is just the model's: a glow over it.
+- **On a graphics card of today** the depth is just the same both times when both vertex programs work it out alike. Ours do, from the same lines of source, and in the test's picture on a Mac every point agrees. Nothing makes a shader compiler keep to that; Windows and Linux: not checked.
+
+`cover_in_pass` compares the object and what it does to the models with the original's code: 400 materials, 25,265 things done. `draw_cover_0058DA7C` compares the draws, `draw_world_0058F59C` its order among the rest. How its file is loaded isn't compared. `effect_in_level` lays the
+dissolving material on Samus in the first level, which the game never does, and compares pictures of her whole, half gone and gone. **Not used yet:** nothing in play takes one.
+
 **Not ported:** lights and models that hang on a model (0x3AA630 has the models').
 
 **Not ported:** what waits for an effect to end, the damage numbers that the same object has, the Spider Ball's boost (0x341EC8), a second part of a creature that blocks (the end of 0x3648F8), and blood of a creature's own (its effects part's +0x5C).

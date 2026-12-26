@@ -158,7 +158,7 @@ void show(const ModelObject& one, resource::ResourceManager& resources, const Ca
         }
         std::puts("");
     }
-    for (const ObjectMeshId& id : one.m_ids) std::printf("id %08x %d %d\n", id.m_name.hash(), id.m_shown, id.m05);
+    for (const ObjectMeshId& id : one.m_ids) std::printf("id %08x %d %d\n", id.m_name.hash(), id.m_shown, id.m_shown_before);
     for (const ObjectNode& node : one.m_nodes)
         std::printf("node %td %td %td %u %d %d\n", node.m_mesh - one.m_meshes.data(), node.m_material - one.m_materials.data(), node.m_id ? node.m_id - one.m_ids.data() : -1, node.m0C,
                     node.m10, node.m11);

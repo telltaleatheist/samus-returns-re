@@ -6,6 +6,7 @@
 
 #include "../tests/graphics/world_given.h"
 #include "game/graphics/billboards.h"
+#include "game/graphics/cover_in_pass.h"
 #include "game/graphics/effect_in_pass.h"
 #include "game/graphics/fog.h"
 #include "game/graphics/item_pools.h"
@@ -25,6 +26,7 @@ namespace msr::game {
 bool shows(const ObjectNode& node) { return node.m11 && node.m10; }
 void draw_object(Drawer&, const ModelObject& object, const ObjectNode* node) { tell("draw %d %d", int(object.m_triangles), int(node - object.m_nodes.data())); }
 void draw_billboards(Drawer&, const ObjectNode& node, bool twice) { tell("pictures %d, twice %d", int(node.m_material->m_number), twice); }
+void draw_cover(Drawer&, ModelCover& cover) { tell("cover %d", int(cover.m_material->m_number), 0); }
 void draw_particles(Drawer&, const ObjectNode& node) { tell("particles %d", int(node.m_material->m_number), 0); }
 
 void set_fog(bool on) { tell("fog %d", on, 0); }
@@ -58,6 +60,7 @@ void msr::draw_given(Drawer& drawer, const CameraView& camera, const PassView& v
     static Made<BillboardItem> pictures[16];
     static Made<ParticleSystem> effects[16];
     static Made<EffectItem> effect_items[16];
+    static Made<CoverItem> covers[16];
     static DrawnItem effect_ones[16];
     DrawnItem* ones[16];
     const auto node_of = [&](const NodeGiven& node) {
@@ -82,6 +85,16 @@ void msr::draw_given(Drawer& drawer, const CameraView& camera, const PassView& v
             BillboardItem& ours = *pictures[i];
             ours.m_kind = kBillboardItem, ours.m_part = items[i]->m_part, ours.m_holder = reinterpret_cast<ItemHolder*>(&ours);
             ours.m_node = node_of(given.m_node), ours.m_count = given.m_count, ours.m_twice = given.m_twice != 0;
+            ones[i] = &ours;
+            continue;
+        }
+        if (items[i]->m_kind == kEffectItem && items[i]->m_part == CoverItem::kPart) {
+            const auto& given = *reinterpret_cast<const CoverGiven*>(items[i]->m_holder);
+            Material& m = *materials[used++];
+            m.m_mix[0] = given.m_material->m_color->m_parts, m.m_state.flags = given.m_material->m_flags, m.m_number = given.m_material->m_number;
+            CoverItem& ours = *covers[i];
+            ours.m_kind = kEffectItem, ours.m_part = CoverItem::kPart, ours.m_holder = reinterpret_cast<ItemHolder*>(&ours);
+            ours.m_cover.m_material = &m, ours.m_cover.m_covered.resize(given.m_count);
             ones[i] = &ours;
             continue;
         }

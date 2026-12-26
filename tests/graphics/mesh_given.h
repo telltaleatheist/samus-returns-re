@@ -90,6 +90,17 @@ struct ItemGiven {
     const NodeGiven* m_node;         // +0x0C
 };
 
+struct CoveredGiven {
+    static constexpr uint32_t k3dsSize = 0x08;
+    const ObjectGiven* m_object;     // +0x00
+};
+struct CoverGiven {
+    MaterialGiven* m_material;       // +0x04
+    const CoveredGiven* m_covered;   // +0x08
+    uint32_t m_count;                // +0x0C
+};
+struct CoverEntryGiven { const CoverGiven* m_cover; };   // +0x04
+
 // One with only its textures' moves and places.
 const game::Material* material_that_moves(const MaterialGiven* given);
 
@@ -99,6 +110,7 @@ struct ParticlesGiven {
 };
 
 void draw_given_object(const ItemGiven* item);
+void draw_given_cover(const CoverEntryGiven* entry, bool (*is_there)());   // asked of each model as it is drawn
 void draw_given_particles(game::Drawer& drawer, const ParticlesGiven* given);
 void draw_given_node(game::Drawer& drawer, const NodeGiven& given, bool only_mesh, bool without_fog);
 

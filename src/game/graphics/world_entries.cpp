@@ -7,6 +7,7 @@
 
 #include "crt/arm_float.h"
 #include "game/graphics/billboards.h"
+#include "game/graphics/cover_in_pass.h"
 #include "game/graphics/draw.h"
 #include "game/graphics/draw_state.h"
 #include "game/graphics/drawer.h"
@@ -73,6 +74,13 @@ void WorldEntries::add(const DrawnItem& item, const CameraView& camera) {
             add({8, nullptr, node.m_material->m_state.flags, &node, node.m_material, 0xFFFFFFFF, nullptr, pictures.m_twice ? EntryWay::kBillboardsTwice : EntryWay::kBillboards, false});
         return;
     }
+    if (item.m_kind == kEffectItem && item.m_part == CoverItem::kPart) {
+        ModelCover& cover = reinterpret_cast<CoverItem*>(item.m_holder)->m_cover;
+        const auto is_seen = [](float part) { return part > 0.001f; };
+        if (!cover.m_covered.empty() && std::any_of(cover.m_material->m_mix[0], cover.m_material->m_mix[0] + 4, is_seen))
+            add({6, &cover, cover.m_material->m_state.flags, nullptr, nullptr, 0, nullptr, EntryWay::kCover, false});
+        return;
+    }
     if (item.m_kind == kEffectItem) {
         const auto& holder = *reinterpret_cast<const EffectItem*>(item.m_holder);
         if (!holder.effect()) return;   // FIX (A): the original reads through null
@@ -85,7 +93,7 @@ void WorldEntries::add(const DrawnItem& item, const CameraView& camera) {
         return;
     }
     if (item.m_kind != kModelItem) return;
-    const ModelObject& object = *reinterpret_cast<const DrawnModel*>(item.m_holder)->model();
+    ModelObject& object = *reinterpret_cast<const DrawnModel*>(item.m_holder)->model();
     for (const ObjectNode& node : object.m_nodes) {
         if (!shows(node) || !node.m_material) continue;   // FIX (A): the original reads a material's flags through null
         add({0, &object, node.m_material->m_state.flags, &node, node.m_material, 0xFFFFFFFF, &object.m40, EntryWay::kModel, true});
@@ -173,7 +181,9 @@ void draw_in_order(Drawer& drawer, const WorldEntries& entries) {
     for (uint32_t i = 0; i < entries.m_order_count; ++i) {
         const WorldEntry& entry = *entries.m_order[i];
         if (entry.m_way == EntryWay::kModel)
-            draw_object(drawer, *entry.m_object, entry.m_node);
+            draw_object(drawer, *static_cast<const ModelObject*>(entry.m_drawn), entry.m_node);
+        else if (entry.m_way == EntryWay::kCover)
+            draw_cover(drawer, *static_cast<ModelCover*>(entry.m_drawn));
         else if (entry.m_way == EntryWay::kParticles)
             draw_particles(drawer, *entry.m_node);
         else

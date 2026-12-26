@@ -3540,7 +3540,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B6950	600	8		1047	graphics-engine	high	file 1047: reads its variable 00766920	src/game/graphics/effect_in_pass.cpp EffectObject::take_place	model_effect_in_pass fx_component	
 001B6BA8	108				unknown	none	no evidence			
 001B6C14	656	48			graphics-engine	weak	related code 0.69, strength 1.0: neighbors			
-001B6EA4	660	52			graphics-engine	weak	related code 0.75, strength 1.3: neighbors			
+001B6EA4	660	52			graphics-engine	weak	related code 0.75, strength 1.3: neighbors	src/game/graphics/cover_in_pass.h CoverInPass::CoverInPass	cover_in_pass	
 001B7138	604	8		98	graphics-engine	high	file 98: reads its variable 0070C540	src/game/graphics/effect_in_pass.cpp take_place	effect_in_pass, effect_in_pass_real	
 001B7394	20				unknown	none	no evidence	src/game/graphics/effect_in_pass.h EffectInPass::end_after_last	fx_component	
 001B73A8	56				graphics-engine	weak	related code 0.61, strength 1.4: callers, neighbors	src/game/graphics/surroundings_drawing.cpp	turn_world_fog_001B73A8	
@@ -3987,7 +3987,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D5994	332	12			unknown	none	no evidence	src/game/graphics/frame_settings.cpp	set_picture_color_001D5994	
 001D5AE0	40				unknown	none	no evidence			
 001D5B08	36				unknown	none	no evidence	src/game/graphics/animation.h LoadedAnimation	animations animations_real	
-001D5B2C	40				unknown	none	no evidence			
+001D5B2C	40				unknown	none	no evidence	src/game/graphics/cover_in_pass.h CoverItem	cover_in_pass	
 001D5B54	20	4			unknown	none	no evidence	src/game/graphics/large_items.cpp give_back	scenery scenery_real	
 001D5B68	604	16			graphics-engine	weak	related code 0.84, strength 1.4: callers, shared data	src/game/graphics/animation.cpp AnimationPlayer	animations animations_real	
 001D5DC4	120	12			unknown	none	no evidence	src/game/graphics/animation.h PlayedAnimation	animations animations_real	
@@ -4520,7 +4520,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001F7398	36	4			graphics-engine	weak	related code 0.82, strength 1.3: callers, shared data			
 001F73BC	120				unknown	none	no evidence	src/game/graphics/model_object.cpp set_mix_color	callbacks callbacks_real	
 001F7434	28				graphics-engine	weak	related code 0.77, strength 0.9: callers	src/game/graphics/object_mesh.h	model_object	
-001F7450	108	8			unknown	none	no evidence			
+001F7450	108	8			unknown	none	no evidence	src/game/graphics/model_cover.cpp ModelCover	cover_in_pass	
 001F74BC	548	24			unknown	none	no evidence	src/game/graphics/particle_system.cpp birth_place	particle_steps particle_steps_real	
 001F76E0	112	4			unknown	none	no evidence			
 001F7750	112	4			unknown	none	no evidence			
@@ -4694,7 +4694,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0020987C	268	12			graphics-engine	weak	related code 0.65, strength 2.4: callees, callers	src/game/graphics/mesh_drawing.cpp	set_camera_0058A758	
 00209988	180				unknown	none	no evidence	src/game/graphics/large_items.cpp add_large_item	blocks	
 00209A3C	200				unknown	none	no evidence	src/game/graphics/large_items.cpp drop_large_item	blocks	
-00209B04	24				graphics-engine	weak	related code 0.83, strength 2.5: callers			
+00209B04	24				graphics-engine	weak	related code 0.83, strength 2.5: callers	src/game/graphics/model_cover.cpp ModelCover::take_off	cover_in_pass	
 00209B1C	20				unknown	none	no evidence	src/game/graphics/model_in_pass.cpp DrawnModel::move_by	tree_steps, tree_steps_real	
 00209B30	128				unknown	none	no evidence	src/game/graphics/effect_in_pass.cpp turn_to	effect_in_pass, effect_in_pass_real	
 00209BB0	392	32			unknown	none	no evidence			
@@ -4809,8 +4809,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00211D4C	3608	12			unknown	none	no evidence	src/game/base/named_values.cpp NamedValues::read	read_00211D4C, actor_files, actor_files_real	
 00212B64	72	8			graphics-engine	weak	related code 0.75, strength 1.6: neighbors, callers	src/game/graphics/animation.cpp KeptAnimation::load	shared_animations	
 00212BAC	8				graphics-engine	weak	related code 1.00, strength 1.3: neighbors			00212BB4
-00212BB4	144	4			graphics-engine	likely	related code 0.95, strength 2.4: callers, neighbors			
-00212C44	24				graphics-engine	likely	related code 0.91, strength 2.6: callers, neighbors			
+00212BB4	144	4			graphics-engine	likely	related code 0.95, strength 2.4: callers, neighbors	src/game/graphics/cover_in_pass.cpp CoverInPass::set_on	cover_in_pass	
+00212C44	24				graphics-engine	likely	related code 0.91, strength 2.6: callers, neighbors	src/game/graphics/cover_in_pass.cpp CoverItem::lay_on	cover_in_pass	
 00212C5C	172	12			unknown	none	no evidence	src/game/world/animation_component.cpp CAnimationComponent::joint_in	samus_shoots samus_shoots_in_first_level	
 00212D08	248				graphics-engine	weak	related code 0.75, strength 1.6: callers, neighbors, callees	src/game/world/animation_component.cpp CAnimationComponent::motion_of	samus_hangs samus_hangs_in_first_level	
 00212E00	156	12			gui	weak	related code 0.73, strength 1.8: callers	src/game/menus/placement.cpp	placement_place_of_00212E00	
@@ -4892,7 +4892,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00217710	128	20			unknown	none	no evidence	src/game/collision/shape_tests.cpp	shapes_in_space	
 00217790	104				collision	weak	related code 0.82, strength 1.3: callers, neighbors	src/game/collision/polygon_tests.cpp	shapes_and_polygons shapes_in_levels	
 002177F8	124				unknown	none	no evidence	src/game/collision/shape_tests.cpp	shapes_in_space	
-00217874	152	4			graphics-engine	weak	related code 0.88, strength 1.5: callers			
+00217874	152	4			graphics-engine	weak	related code 0.88, strength 1.5: callers	src/game/graphics/model_cover.cpp ModelCover::take_off_all	cover_in_pass	
 0021790C	348	8			unknown	none	no evidence			
 00217A68	588	16			unknown	none	no evidence	src/game/world/animation_component.cpp CAnimationComponent::joint_in	samus_shoots samus_shoots_in_first_level	
 00217CB4	12				game-sound	weak	related code 0.77, strength 0.9: callers			
@@ -4949,15 +4949,15 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0021B898	300	12			unknown	none	no evidence	src/game/collision/line_tests.cpp	lines_in_space lines_in_levels	
 0021B9C4	1000	12			unknown	none	no evidence	src/game/collision/line_tests.cpp	lines_in_space lines_in_levels	
 0021BDAC	264	4			unknown	none	no evidence	src/game/graphics/animation.cpp joint_at	animations animations_real	
-0021BEB4	104				unknown	none	no evidence			
+0021BEB4	104				unknown	none	no evidence	src/game/graphics/model_object.h is_there	cover_in_pass	
 0021BF1C	680	8			graphics-engine	weak	related code 1.00, strength 1.5: callers			
-0021C1C4	232	8			unknown	none	no evidence			
-0021C2AC	16				unknown	none	no evidence			
-0021C2BC	16				unknown	none	no evidence			
+0021C1C4	232	8			unknown	none	no evidence	src/game/graphics/model_cover.cpp ModelCover::lay_on	cover_in_pass	
+0021C2AC	16				unknown	none	no evidence	src/game/graphics/model_cover.cpp ModelCover	cover_in_pass	
+0021C2BC	16				unknown	none	no evidence	src/game/graphics/model_cover.cpp ModelCover	cover_in_pass	
 0021C2CC	80				unknown	none	no evidence	src/game/world/animation_component.cpp CAnimationComponent::motion_of	samus_hangs samus_hangs_in_first_level	
 0021C31C	688	8			unknown	none	no evidence	src/game/collision/line_tests.cpp	lines_in_space lines_in_levels	
 0021C5CC	60				graphics-engine	weak	related code 0.75, strength 1.4: callers	src/game/graphics/animation.cpp find	animations animations_real	
-0021C608	116				unknown	none	no evidence			
+0021C608	116				unknown	none	no evidence	src/game/graphics/model_object.cpp find_id	cover_in_pass	
 0021C67C	320	8			unknown	none	no evidence	src/game/base/list.h		
 0021C7BC	4				unknown	none	no evidence			
 0021C7C0	840	128			sdk	high	same code as A Link Between Worlds 001146F8			
@@ -17205,9 +17205,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00553398	104				unknown	none	no evidence			
 00553400	2716	12			unknown	none	no evidence	src/game/graphics/model_object.cpp	model_object	
 00553E9C	132				unknown	none	no evidence			
-00553F20	124				unknown	none	no evidence	src/game/graphics/held_model.cpp show_part	model_component model_component_real	
+00553F20	124				unknown	none	no evidence	src/game/graphics/held_model.cpp show_part	model_component model_component_real cover_in_pass	
 00553F9C	36				unknown	none	no evidence	src/game/graphics/model_object.cpp	model_object	
-00553FC0	96				unknown	none	no evidence			
+00553FC0	96				unknown	none	no evidence	src/game/graphics/model_cover.cpp ModelCover::begin	cover_in_pass	
 00554020	44				unknown	none	no evidence			
 0055404C	16				unknown	none	no evidence	src/game/graphics/model_object.h	model_object	
 0055405C	548	4			unknown	none	no evidence	src/game/graphics/object_mesh.cpp	model_object	
@@ -17364,7 +17364,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00576264	1540	48		1015	graphics-engine	high	file 1015: reads its variable 007C2840	src/game/graphics/particle_system.cpp ParticleSet	particle_files particle_files_real	
 00576868	16				graphics-engine	likely	related code 1.00, strength 5.5: vtable, neighbors, callees			
 00576878	620	16			graphics-engine	likely	related code 0.92, strength 5.0: shared data, vtable, neighbors	src/game/graphics/particle_system.h ParticleSet		
-00576AE4	116				graphics-engine	weak	related code 0.64, strength 1.0: neighbors			
+00576AE4	116				graphics-engine	weak	related code 0.64, strength 1.0: neighbors	src/game/graphics/model_cover.cpp ModelCover::set_material	cover_in_pass	
 00576B58	80	4			unknown	none	no evidence			
 00576BA8	128				graphics-engine	likely	related code 1.00, strength 2.2: callers, neighbors	src/game/graphics/particle_corners.cpp fill_corners	particle_corners	
 00576C28	104				graphics-engine	weak	related code 1.00, strength 1.8: callers, neighbors	src/game/graphics/particle_system.cpp find_parameter	particle_files particle_files_real	
@@ -17659,13 +17659,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00580D78	88				unknown	none	no evidence			
 00580DD0	92	8			unknown	none	no evidence			
 00580E2C	8				unknown	none	no evidence			00580E34
-00580E34	64				unknown	none	no evidence			
-00580E74	16				unknown	none	no evidence			
-00580E84	40	4			unknown	none	no evidence			
+00580E34	64				unknown	none	no evidence	src/game/graphics/effect_in_pass.cpp EffectObject::set_shown	cover_in_pass	
+00580E74	16				unknown	none	no evidence	src/game/graphics/scene_objects.h PassObject::make_ready	cover_in_pass	
+00580E84	40	4			unknown	none	no evidence	src/game/graphics/cover_in_pass.cpp CoverInPass::show_file	effect_in_level	
 00580EAC	8				unknown	none	no evidence			00580EB4
-00580EB4	72	4			unknown	none	no evidence			
-00580EFC	476	20			unknown	none	no evidence			
-005810D8	88				unknown	none	no evidence			
+00580EB4	72	4			unknown	none	no evidence	src/game/graphics/effect_in_pass.cpp EffectObject::fade_to	cover_in_pass	
+00580EFC	476	20			unknown	none	no evidence	src/game/graphics/cover_in_pass.cpp CoverInPass::step	cover_in_pass	
+005810D8	88				unknown	none	no evidence	src/game/graphics/scene_objects.cpp PassObject::enter	effect_in_level	
 00581130	92	8			unknown	none	no evidence			
 0058118C	88	8			unknown	none	no evidence			
 005811E4	40				enemies	weak	related code 1.00, strength 1.5: callers	src/game/graphics/effect_in_pass.cpp set_sphere	effect_in_pass, effect_in_pass_real	
@@ -17831,13 +17831,13 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00587288	20				unknown	none	no evidence			
 0058729C	60	4			graphics-engine	likely	related code 1.00, strength 3.0: neighbors, callers			
 005872D8	6116	28		89	graphics-engine	high	file 89: reads its variable 00777CA8			
-00588ABC	400	12			graphics-engine	weak	related code 0.82, strength 2.0: neighbors			
-00588C4C	216	4			graphics-engine	likely	related code 1.00, strength 2.3: callers, neighbors			
-00588D24	8				graphics-engine	weak	related code 1.00, strength 1.3: neighbors			00588D2C
+00588ABC	400	12			graphics-engine	weak	related code 0.82, strength 2.0: neighbors	src/game/graphics/cover_in_pass.cpp CoverItem::show	effect_in_level	
+00588C4C	216	4			graphics-engine	likely	related code 1.00, strength 2.3: callers, neighbors	src/game/graphics/cover_in_pass.cpp CoverItem::add_part	cover_in_pass	
+00588D24	8				graphics-engine	weak	related code 1.00, strength 1.3: neighbors	src/game/graphics/cover_in_pass.h CoverInPass::stop	cover_in_pass	00588D2C
 00588D2C	120	4			graphics-engine	weak	related code 0.69, strength 1.0: neighbors			
 00588DA4	8				graphics-engine	weak	related code 1.00, strength 1.3: neighbors			00588DAC
 00588DAC	64	4			graphics-engine	likely	related code 1.00, strength 2.6: callers, neighbors			
-00588DEC	24				graphics-engine	weak	related code 0.77, strength 1.5: neighbors			
+00588DEC	24				graphics-engine	weak	related code 0.77, strength 1.5: neighbors	src/game/graphics/cover_in_pass.h CoverItem::step	cover_in_pass	
 00588E04	140				graphics-engine	weak	related code 0.73, strength 1.5: neighbors			
 00588E90	876	48		1036	graphics-engine	high	file 1036: reads its variable 007654B0	src/game/graphics/effect_in_pass.cpp show	effect_in_pass, effect_in_pass_real	
 005891FC	100				graphics-engine	weak	related code 0.69, strength 1.0: neighbors	src/game/graphics/effect_in_pass.h take	effect_in_pass, effect_in_pass_real	
@@ -17906,7 +17906,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0058D954	20	4			graphics-engine	likely	related code 1.00, strength 3.0: callers, callees, neighbors	src/game/graphics/flat_pass.cpp	flat_pass_0058F2C4	
 0058D968	40	4			samus	weak	related code 0.75, strength 1.5: callers			
 0058D990	236	8			graphics-engine	likely	related code 1.00, strength 2.3: callers, neighbors, callees			
-0058DA7C	272	8			graphics-engine	likely	related code 1.00, strength 3.0: callers, neighbors, callees			
+0058DA7C	272	8			graphics-engine	likely	related code 1.00, strength 3.0: callers, neighbors, callees	src/game/graphics/mesh_drawing.cpp	draw_cover_0058DA7C	
 0058DB8C	136	12		50	graphics-engine	high	file 50: reads its variable 00771C54	src/game/graphics/mesh_drawing.cpp draw_particles	draw_particles_0058DB8C	
 0058DC14	1140	8			graphics-engine	weak	related code 1.00, strength 1.5: neighbors, callees	src/game/graphics/animation.cpp JointControl::bend	tree_steps, tree_steps_real	
 0058E088	148	12			graphics-engine	weak	related code 0.64, strength 1.0: neighbors	src/game/graphics/animation.h JointControl	animation_trees, animation_trees_real	
@@ -20120,8 +20120,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005DF554	76				unknown	none	no evidence			
 005DF5A0	124	4			unknown	none	no evidence	src/game/graphics/flat_items.cpp	settle_text_005DF5A0 draw_text_0058B7D0	
 005DF61C	68				unknown	none	no evidence	src/game/graphics/light_file.cpp show_light	scenery	
-005DF660	300	8			unknown	none	no evidence			
-005DF78C	268	8			unknown	none	no evidence			
+005DF660	300	8			unknown	none	no evidence	src/game/graphics/model_cover.cpp ModelCover::begin	cover_in_pass	
+005DF78C	268	8			unknown	none	no evidence	src/game/graphics/model_cover.cpp ModelCover::end	cover_in_pass	
 005DF898	488	32			graphics-engine	likely	related code 0.92, strength 2.4: callers, neighbors	src/game/graphics/world_entries.cpp	order_key_005DF898 draw_world_0058F59C	
 005DFA80	176	4			graphics-engine	likely	related code 1.00, strength 2.3: callers, neighbors	src/game/graphics/mesh_drawing.cpp	draw_object_0058D8A4 draw_node_0058A35C	
 005DFB30	144	4			graphics-engine	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/graphics/mesh_drawing.cpp	draw_object_0058D8A4 draw_node_0058A35C	
@@ -20170,7 +20170,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E067C	8				unknown	none	no evidence			
 005E0684	8				unknown	none	no evidence	src/game/graphics/billboards.h		
 005E068C	8				unknown	none	no evidence			
-005E0694	8				unknown	none	no evidence			
+005E0694	8				unknown	none	no evidence	src/game/graphics/cover_in_pass.h CoverInPass::item	effect_in_level	
 005E069C	8				unknown	none	no evidence	src/game/graphics/effect_in_pass.h item	effect_in_level	
 005E06A4	8				unknown	none	no evidence			005E06AC
 005E06AC	64	4			enemies	weak	related code 1.00, strength 1.5: callers	src/game/graphics/effect_in_pass.cpp is_alive	effect_in_pass, effect_in_pass_real	

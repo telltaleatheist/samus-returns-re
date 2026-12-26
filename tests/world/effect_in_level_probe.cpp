@@ -18,6 +18,7 @@
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/file/pack_manager.h"
+#include "game/graphics/cover_in_pass.h"
 #include "game/graphics/draw.h"
 #include "game/graphics/draw_state.h"
 #include "game/graphics/drawer.h"
@@ -25,12 +26,15 @@
 #include "game/graphics/frame_drawing.h"
 #include "game/graphics/held_billboards.h"
 #include "game/graphics/held_effect.h"
+#include "game/graphics/model_in_pass.h"
 #include "game/graphics/particle_system.h"
 #include "game/graphics/scene_steps.h"
+#include "game/graphics/shader_list.h"
 #include "game/graphics/shared_effects.h"
 #include "game/graphics/world_entries.h"
 #include "game/reflection/class.h"
 #include "game/script/script_host.h"
+#include "game/resource/resource_manager.h"
 #include "game/tunables/balance_file.h"
 #include "game/world/action_tags.h"
 #include "game/world/blocks.h"
@@ -474,6 +478,48 @@ void in_play(uint32_t frame, CEntity& samus) {
     if (frame == kLast) check(false, "a hundred bombs go off");
 }
 
+// Samus dissolves in the material that a dying creature does, which nothing in play gives her: here it is laid on her, and all is drawn within one step.
+void dissolve(CEntity& samus) {
+    DrawnModel* const drawn = dynamic_cast<CModelUpdaterComponent*>(samus.way(Way::kModelUpdater))->drawn_model();
+    ModelObject& model = *drawn->model();
+    SceneLayer& layer = *g_frame_drawing->m_scene->m_passes[kPassWorld]->m_layer;
+    resource::Resource* const file = g_shader_list->resources().load(StringId("system/engine/models/disolve.bcmdl"), resource::Group::Graphics, 0);
+    const auto shows = [](const std::string& name) {
+        draw_level();
+        return pictures ? save_told(name) : gfx::Image();
+    };
+    const auto where_covered = [] { return std::ranges::count_if(keeper.told, [](const Told& one) { return one.settings.depth.test && one.settings.depth.compare == 2 && !one.settings.depth.write; }); };
+    const gfx::Image before = shows("dissolves_not");
+    const size_t draws = keeper.told.size();
+    const auto equal_before = where_covered();
+    CoverInPass cover;
+    cover.show_file(file);
+    file->manager().give_back(file);
+    layer.add(&cover);
+    cover.m_item.lay_on(model, false);
+    const gfx::Image whole = shows("dissolves_0");
+    const size_t more = keeper.told.size() - draws;
+    const auto covered = where_covered() - equal_before;
+    std::printf("the material is drawn in %zu draws, and %ld of hers go by it\n", more, long(covered));
+    check(more > 3 && size_t(covered) == more, "a material lies over Samus: each of her meshes is drawn in it once more, and then only where it was");
+    cover.fade_to(0.0f, 1.0f, 1.0f, false, false);
+    cover.step(0.5f);
+    const gfx::Image half = shows("dissolves_1");
+    cover.step(0.5f);
+    const gfx::Image gone = shows("dissolves_2");
+    check(keeper.told.size() == draws && where_covered() - equal_before == covered, "faded away it isn't drawn any more, but she still only where it is");
+    cover.set_on(false);
+    const gfx::Image back = shows("dissolves_back");
+    check(keeper.told.size() == draws && where_covered() == equal_before, "switched off it lets her be drawn as before");
+    layer.remove(&cover);
+    if (!pictures) return;
+    const size_t all = different_points(before, gone), part = different_points(before, half), little = different_points(before, whole);
+    std::printf("of %zu points of hers %zu are gone half way, and %zu at the start\n", all, part, little);
+    check(all > 500 && part * 10 > all && part * 10 < all * 9, "in the picture she is there in part half way, and gone at the end");
+    check(little * 200 < all, "and whole at the start, where each point of hers is as near as the material's");
+    check(different_points(before, back) == 0, "as she is again without it");
+}
+
 void at_step(uint32_t frame) {
     static Vector3 at;
     static uint32_t flies = 0;
@@ -561,6 +607,7 @@ void at_step(uint32_t frame) {
         ended = &std::exchange(held, nullptr)->m_object;
     }
     if (frame == kEnds + 2) {
+        dissolve(*samus);
         draw_level();
         uint32_t count = 0;
         PassObject* const* const all = things(&count);
@@ -593,7 +640,7 @@ int main() {
         run_game(kLast + 1, input, *files, nullptr, &looks);
     }
     std::filesystem::remove_all(folder);
-    const int wanted = pictures ? 87 : 70;
+    const int wanted = pictures ? 93 : 73;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != wanted || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
     return right == wanted && !wrong ? 0 : 1;

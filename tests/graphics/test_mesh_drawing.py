@@ -179,6 +179,30 @@ def draw_node_0058A35C(rng):
         yield Case(drawer, Object("NodeGiven", **node(rng, [mesh(rng)], materials)), int(i % 4 == 0), i % 2, uses=around(rng, drawer), drawer=drawer, answers={"shader": [rng.getrandbits(1)]})
 
 
+def begin_model(calls):
+    cover, index = calls.reg("r0"), calls.reg("r1")
+    calls.note(f"begin {index}")
+    return calls.word(calls.word(cover + 8) + index * 8) if calls.given("there") else 0
+
+
+COVER = {**NODES, 0x5DF660: begin_model, 0x5DF78C: said("end %d", "r1")}
+
+
+@differential(0x0058DA7C, takes=["pointer"], returns="void", sources=SOURCES, additions=[Calls(COVER)],
+              glue=HEADERS + STEPS + GIVEN + 'extern "C" void ours(const CoverEntryGiven* entry) { draw_given_cover(entry, [] { return given("there") != 0; }); }')
+def draw_cover_0058DA7C(rng):
+    for i in range(200):
+        materials = [material(rng, n) for n in range(3)]
+        models = []
+        for _ in range(rng.randrange(1, 4)):
+            nodes = Array("NodeGiven", [node(rng, [mesh(rng) for _ in range(2)], materials) for _ in range(rng.randrange(1, 4))])
+            models.append(dict(m_object=Object("ObjectGiven", m_count=len(nodes.rows), m_nodes=nodes, m_place=rows(rng))))
+        drawer = painter(rng, materials)
+        cover = Object("CoverGiven", m_material=rng.choice(materials), m_covered=Array("CoveredGiven", models), m_count=len(models) if i % 20 else 0)
+        yield Case(Object("CoverEntryGiven", m_cover=cover), uses=around(rng, drawer), drawer=drawer,
+                   answers={"shader": [rng.getrandbits(1) for _ in range(2)], "there": [int(rng.random() < 0.8) for _ in range(4)]})
+
+
 # --- small pictures ---
 def pictures(rng, count, twice):
     for _ in range(count):

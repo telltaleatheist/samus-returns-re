@@ -10,6 +10,7 @@ namespace msr::game {
 struct DrawnLight;
 struct Drawer;
 struct Material;
+struct ModelCover;
 struct ModelObject;
 struct ObjectNode;
 struct PoolItem;
@@ -19,17 +20,18 @@ enum class EntryWay : uint32_t {
     kModel,                          // 0x0058D8A4
     kParticles,                      // 0x0058DB8C
     kBillboards,                     // 0x0058D740
-    kBillboardsTwice                 // 0x0058D940
+    kBillboardsTwice,                // 0x0058D940
+    kCover                           // 0x0058DA7C
 };
 
 // One node of one model, or all the small pictures of one item.
 struct WorldEntry {
     static constexpr uint32_t k3dsSize = 0x24;
 
-    uint32_t m_kind;                 // +0x00, 0: a model's, 5: an effect's, 8: small pictures
-    const ModelObject* m_object;     // +0x04, null for pictures and effects, where the original has the node once more, or the effect
+    uint32_t m_kind;                 // +0x00, 0: a model's, 5: an effect's, 6: a material over models, 8: small pictures
+    void* m_drawn;                   // +0x04, a ModelObject or, of kind 6, a ModelCover; null for pictures and effects, where the original has the node once more, or the effect
     uint32_t m_flags;                // +0x08, its material's, or of all of an effect's: 1 solid, 0xE see-through, or both
-    const ObjectNode* m_node;        // +0x0C
+    const ObjectNode* m_node;        // +0x0C, of kind 6 null like its material
     const Material* m_material;      // +0x10
     uint32_t m_key;                  // +0x14, the lowest is drawn first; 0: it gets none
     const Matrix* m_place;           // +0x18, the object's; null: none

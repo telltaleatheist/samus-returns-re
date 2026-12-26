@@ -8,7 +8,7 @@ from harness.floats import draw
 from harness.heap import Heap
 
 GRAPHICS = "src/game/graphics/"
-SOURCES = ["tests/graphics/world_stand_ins.cpp", GRAPHICS + "world_entries.cpp", GRAPHICS + "color_mixing.cpp", GRAPHICS + "object_place.cpp", "src/game/math/angles.cpp", "src/game/math/matrix.cpp", "src/game/math/vector3.cpp", "src/crt/float_math.cpp"]
+SOURCES = ["tests/graphics/world_stand_ins.cpp", GRAPHICS + "world_entries.cpp", GRAPHICS + "color_mixing.cpp", GRAPHICS + "object_place.cpp", "src/game/base/string_id.cpp", "src/game/math/angles.cpp", "src/game/math/matrix.cpp", "src/game/math/vector3.cpp", "src/crt/float_math.cpp"]
 # What the pass calls, but for the nodes' draws: ours of each, and the original's in WORLD.
 STEPS = """
 #include <cstring>
@@ -79,6 +79,10 @@ def note_particles(calls):
     calls.note(f"particles {calls.word(calls.word(calls.reg('r0') + 0x10) + 0xA4)}")
 
 
+def note_cover(calls):
+    calls.note(f"cover {calls.word(calls.word(calls.word(calls.reg('r0') + 4) + 4) + 0xA4)}")
+
+
 def note_corners(calls):
     calls.note(f"corners {calls.word(calls.reg('r0') + 0x80):X}, to {calls.word(calls.reg('r1')):08X}")
 
@@ -96,7 +100,7 @@ def no_other_items(calls, _case):
 
 NOTHING = (None, "")
 WORLD = {0x58D224: begin_view, 0x1536BC: note_clear, 0x155A08: note_flat, 0x58CFD0: says("end"), 0x58A758: says("camera"), 0x1934F8: says("drop textures"), 0x192D74: says("drop state"),
-         0x58D8A4: note_draw, 0x58D740: note_pictures(False), 0x58BDC0: note_pictures(True), 0x58DB8C: note_particles, 0x576BA8: note_corners, 0x58D354: says("lights"), 0x58AC30: NOTHING, 0x589F44: NOTHING}   # things of other kinds
+         0x58D8A4: note_draw, 0x58D740: note_pictures(False), 0x58BDC0: note_pictures(True), 0x58DB8C: note_particles, 0x58DA7C: note_cover, 0x576BA8: note_corners, 0x58D354: says("lights"), 0x58AC30: NOTHING, 0x589F44: NOTHING}   # things of other kinds
 
 
 
@@ -199,6 +203,12 @@ def effect(rng, number):
     return Object("DrawnItem", m_kind=0x20, m_part=rng.choice((0x400, 0x400, 0x400, 1)), m_holder=Object("EffectItemGiven", m_drawn=its, mA8=int(rng.random() < 0.2)))
 
 
+def cover(rng, number):
+    parts = [rng.choice((0.0, 0.0, 0.001, 0.0011, -1.0, 1.0)) for _ in range(4)]
+    material = Object("MaterialGiven", m_color=Object("ColorGiven", m_parts=parts), m_flags=rng.choice((1, 1, 2, 3, 0x10)), m_number=number)
+    return Object("DrawnItem", m_kind=0x20, m_part=0x2000, m_holder=Object("CoverGiven", m_material=material, m_count=rng.choice((0, 1, 3))))
+
+
 @differential(0x0058F59C, takes=["pointer", "pointer"], returns="void", sources=[*SOURCES, "src/game/base/list.cpp"], additions=[Calls(WORLD, at=0x0058F59C, before=no_other_items)],
               glue=STEPS + '#include "game/base/list.h"\n' + ORIGINAL_PASS + """
 extern "C" void ours(PassGiven* p, const PassView* view) { draw_given(*p->m_drawer, *p->m_camera, *view, p->m_models.begin(), p->m_models.size()); }""")
@@ -218,6 +228,9 @@ def draw_world_0058F59C(rng):
         yield case([small_pictures(rng, 100 + i) if rng.random() < 0.5 else item(model(rng, i, rng.randrange(4), (2, 8, 1, 3))) for i in range(rng.randrange(1, 13))])
     for _ in range(80):                                        # and effects among them
         yield case([rng.choice((lambda: effect(rng, 200 + 10 * i), lambda: small_pictures(rng, 100 + i), lambda: item(model(rng, i, rng.randrange(4), (2, 8, 1, 3)))))()
+                    for i in range(rng.randrange(1, 13))])
+    for _ in range(60):                                        # and materials over models
+        yield case([cover(rng, 300 + i) if rng.random() < 0.4 else rng.choice((lambda: effect(rng, 200 + 10 * i), lambda: item(model(rng, i, rng.randrange(4), (2, 8, 1, 3)))))()
                     for i in range(rng.randrange(1, 13))])
 
 

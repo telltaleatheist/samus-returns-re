@@ -8,8 +8,10 @@
 
 namespace msr {
 struct ShaderNumber { int32_t m_number; };   // +0x28
+struct ColorGiven { float m_parts[4]; };   // +0x00
 struct MaterialGiven {
     const ShaderNumber* m_shader;    // +0x04
+    const ColorGiven* m_color;       // +0x24, only of one over models
     uint32_t m_group;                // +0x64
     uint32_t m_flags;                // +0x74
     uint32_t m_number;               // +0xA4
@@ -53,6 +55,11 @@ struct EffectGiven {
 struct EffectItemGiven {
     const EffectGiven* m_drawn;      // +0x44
     uint8_t mA8;                     // +0xA8
+};
+
+struct CoverGiven {                  // an item with a material over models
+    const MaterialGiven* m_material; // +0x4C
+    uint32_t m_count;                // +0x54
 };
 
 struct OwnerGiven { const ModelGiven* m_drawn; };   // +0x44

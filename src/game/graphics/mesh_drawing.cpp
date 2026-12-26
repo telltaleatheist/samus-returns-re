@@ -9,6 +9,7 @@
 #include "game/graphics/flat_items.h"
 #include "game/graphics/fog.h"
 #include "game/graphics/lights.h"
+#include "game/graphics/model_cover.h"
 #include "game/graphics/model_object.h"
 #include "game/graphics/pixel_settings.h"
 #include "game/graphics/program_choice.h"
@@ -180,6 +181,23 @@ void draw_object(Drawer& drawer, const ModelObject& object, const ObjectNode* no
         return;
     }
     for (size_t i = object.m_nodes.size(); i > 0; --i) draw_node(drawer, object.m_nodes[i - 1], false, false);
+}
+
+void draw_cover(Drawer& drawer, ModelCover& cover) {
+    const uint32_t count = uint32_t(cover.m_covered.size());
+    if (!count) return;
+    if (drawer.m_fog) set_fog(true);
+    if (drawer.m_material == cover.m_material)
+        ++g_draw_defaults.m_same_materials;
+    else if (drawer.m_sets_materials)
+        set_material(drawer, *cover.m_material, false);
+    for (uint32_t i = 0; i < count; ++i) {
+        if (const ModelObject* const model = cover.begin(i)) {
+            drawer.m_object_place = &model->m40;
+            for (const ObjectNode& node : model->m_nodes) draw_node(drawer, node, true, false);
+        }
+        cover.end(i);
+    }
 }
 
 void draw_node(Drawer& drawer, const ObjectNode& node, bool only_mesh, bool without_fog) {

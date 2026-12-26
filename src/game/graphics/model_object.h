@@ -2,6 +2,7 @@
 #pragma once
 #include <cstdint>
 #include <memory>
+#include <unordered_set>
 #include <vector>
 
 #include "game/graphics/material.h"
@@ -38,7 +39,7 @@ struct ObjectMeshId {
 
     StringId m_name;                                          // +0x00
     bool m_shown = true;                                      // +0x04, or so it looks
-    bool m05 = true;                                          // +0x05
+    bool m_shown_before = true;                               // +0x05, while a part of the model is drawn alone (ModelCover::begin)
 };
 
 // What is drawn: a mesh in a material.
@@ -58,8 +59,11 @@ struct ModelObject : LoadedObject {
     static constexpr uint32_t k3dsSize = 0x53C;
     static constexpr uint32_t kMovedMaterials = 22;
 
-    ModelObject() = default;                                  // @ 0x001D3C08
-    ~ModelObject() override = default;                        // @ 0x00556D48, 0x0055404C
+    ModelObject() { all().insert(this); }                     // @ 0x001D3C08
+    ~ModelObject() override { all().erase(this); }            // @ 0x00556D48, 0x0055404C
+    // Whether a model that something has the address of is still there. @ 0x0021BEB4
+    static bool is_there(const ModelObject* model) { return all().contains(model); }
+    static std::unordered_set<const ModelObject*>& all() { static auto& models = *new std::unordered_set<const ModelObject*>; return models; }   // *0x0076F338
 
     void settle();                                            // @ 0x001E687C, its joints and what they move, when a joint has moved
     void step(float seconds);                                 // @ 0x001D3B78, settles it, and moves its materials on, once in a step of the game
