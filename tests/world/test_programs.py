@@ -132,6 +132,9 @@ program("attack_choice", target="attack_choice_probe", script="tests/world/attac
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py"])
 program("gullugg_dive", target="gullugg_dive_probe", script="tests/world/gullugg_dive.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py", "tests/world/attack.py", "tests/world/ai_attack.py", "tests/world/attack_choice.py"])
+WAYS = dict(target="ways_probe", script="tests/world/nav_ways.py")
+program("ways", **WAYS, needs=["MSR_CODE_BIN"], files=["tests/harness/original.py", "tests/world/sub_areas.py"])
+program("ways_real", **WAYS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=["tests/harness/original.py", "tests/world/sub_areas.py", "tools/packs.py"])
 program("enemy_life", target="enemy_life_probe", script="tests/world/enemy_life.py", needs=["MSR_CODE_BIN"],
         files=["tests/harness/original.py", "tests/world/sub_areas.py", "tests/world/life.py"])
 program("player_life", target="player_life_probe", script="tests/world/player_life.py", needs=["MSR_CODE_BIN"],

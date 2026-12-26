@@ -11,6 +11,7 @@
 #include "game/collision/space.h"
 #include "game/graphics/item_pools.h"
 #include "game/world/entity.h"
+#include "game/world/nav_mesh.h"
 #include "game/world/sub_areas.h"
 
 namespace msr::game {
@@ -53,6 +54,11 @@ void show(Block& block) {
     hide(block);
     block.m_item = show_block(block.m_kind, place_turn_and_scale({block.m_at.x, block.m_at.y, block.m_group->m_origin.z}, {0, 0, 0}, {1, 1, 1}));
     grow(block);
+}
+
+// Creatures can go where it was, or no longer. @ 0x001E51BC
+void tell_ways(const Block& block) {
+    if (block.m_fills) block.m_fills->m_open = block.m_state == BlockState::kBroken;
 }
 
 }  // namespace
@@ -280,6 +286,7 @@ void Blocks::turn_on(Block& block) {
             block.m_state = BlockState::kStanding;
             show(block);
             block.m_group->find_walls();
+            tell_ways(block);
         }
     }
     block.m_off_since = 0;
@@ -329,6 +336,7 @@ void Blocks::set_state(Block& block, BlockState state, bool quiet) {
     }
     block_has_changed(block, from, quiet);
     if (state == BlockState::kBroken) block.m_group->find_walls();   // 0x0019DE74
+    tell_ways(block);
 }
 
 // --- breaking, and coming back ---
@@ -399,6 +407,11 @@ bool block_has_room(const Block& block, Space& space, const Hanging* samus) {
     if (above < -kNothing || above > (samus->climbs ? kSize * 2 : kSize) + kNothing) return true;
     if (block.m_at.x < samus->at.x) return aside >= 0 || aside <= kSize * -kBeside;
     return aside <= 0 || aside >= kSize * kBeside;
+}
+
+Block* Blocks::find(uint32_t group, uint32_t number) {
+    BlockGroup* const its = group - 1 < m_groups.size() ? m_groups[group - 1].get() : nullptr;   // the ids are from 1, in this order
+    return its && number < its->m_blocks.size() ? &its->m_blocks[number] : nullptr;
 }
 
 BlockGroup* Blocks::group_of(const Collider& collider) {

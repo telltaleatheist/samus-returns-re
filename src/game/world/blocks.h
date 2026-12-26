@@ -21,6 +21,7 @@ class Space;
 class SubAreas;
 struct Touch;
 class BlockGroup;
+struct NavPolygon;
 
 // By what breaks it.
 enum class BlockKind : uint8_t { kUndefined, kPowerBeam, kBomb, kMissile, kSuperMissile, kPowerBomb, kScrewAttack, kWeight, kBaby };
@@ -61,7 +62,8 @@ struct Block {                                       // @ 0x00181ABC
     float m_gives_in = -1.0f;                        // +0x3C, a weight's block that someone stands on while time is slow: the seconds left, below 0: no one
     float m_gives_after = 0.1f;                      // +0x40
     PoolItem* m_item = nullptr;                      // +0x44, what is seen of it
-    // +0x48 not kept, 8 bytes: who is told when it changes. Nothing was found that sets it
+    NavPolygon* m_fills = nullptr;                   // +0x48, there with a function (0x001E51BC): the polygon of the creatures' ways that is open while it is broken
+    // +0x4C not kept, 4 bytes: that function
 };
 
 // vtable 0x00798340
@@ -131,6 +133,7 @@ class Blocks {
     // Of all groups that are on. In 0x001218EC, and 0x00135480
     void step(float delta);
     BlockGroup* group_of(const Collider& collider);  // null when it is none's
+    Block* find(uint32_t group, uint32_t number);    // of the group of that id, null when there is none. @ 0x001BCF98, 0x001D8540
 
     using Groups = std::vector<BlockGroup*>;
     std::vector<std::unique_ptr<BlockGroup>> m_groups;            // +0x58, in the order they were made

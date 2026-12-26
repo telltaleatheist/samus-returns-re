@@ -34,6 +34,7 @@
 #include "game/world/entity_store.h"
 #include "game/world/input_component.h"
 #include "game/world/level_shapes.h"
+#include "game/world/nav_mesh.h"
 #include "game/world/player_movement.h"
 #include "game/world/players.h"
 #include "game/world/samus_movement.h"
@@ -53,6 +54,7 @@ struct Level {
     Scenery* scenery = nullptr;   // the world's layer has it
     std::array<HeldModel*, kBlockKinds> block_models{};   // the game's own in the original, at its +0x145C; null: not there
     std::unique_ptr<Blocks> blocks;
+    std::unique_ptr<NavMesh> ways;
 };
 
 file::Files* files;
@@ -84,6 +86,7 @@ void drop_level() {
     if (!level) return;
     level->scenario.reset();
     game_entities().settle();   // its actors go, while the shapes that theirs stand among are there
+    g_nav_mesh = nullptr;
     g_level_blocks = nullptr;
     level->blocks.reset();
     for (HeldModel* const model : level->block_models) delete_held(model, kPassWorld);
@@ -272,7 +275,12 @@ void read_level_blocks(const String& path) {
 void remove_husk_in_use() { leave_out("the husk in use (0x00179E9C)"); }
 
 void read_level_ways(const String& path) {
-    if (open(path.c_str())) leave_out("where creatures can go, .bmsnav (0x0016EE2C)");
+    level->ways = std::make_unique<NavMesh>();
+    read_file(path.c_str(), [](data::Bytes bytes) {
+        const bool good = level->ways->read(bytes, level->blocks.get());
+        g_nav_mesh = good ? level->ways.get() : nullptr;
+        return good;
+    });
 }
 
 void gather_loose_things() {

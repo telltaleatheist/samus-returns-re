@@ -85,6 +85,8 @@ Both rules outlast a level: nothing sets them back.
 
 **Blocks that no sub-area has** (0x161094) get a group of their own, `bg_SubArea__NO_SUBAREA_RUNTIME`. For the actors there is such a group too, and that is turned on; for the blocks nothing was found that does. On the cartridge no level has such a block.
 
+**Creatures' ways:** a block can fill a polygon of the air that creatures go through ([ways.md](ways.md)), and opens it while it is broken (+0x48, 0x1E51BC).
+
 ## In ours
 
 - The models are made with the level, where the original makes them once at its start (0x1215BC). Which of two see-through models is drawn first can go by which was made first.

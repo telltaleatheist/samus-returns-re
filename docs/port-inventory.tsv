@@ -2197,7 +2197,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001571F8	176	8			unknown	none	no evidence			
 001572A8	60				world	weak	related code 0.64, strength 0.9: callers			
 001572E4	60				world	weak	related code 0.60, strength 0.9: callers			
-00157320	80	8			world	weak	related code 0.75, strength 1.5: callers			
+00157320	80	8			world	weak	related code 0.75, strength 1.5: callers	src/game/world/level_loading_steps.cpp read_level_ways		
 00157370	76				unknown	none	no evidence	src/game/world/scenario_entities.cpp remove	entity_steps entity_steps_real level_real	
 001573BC	1364	16			collision	high	read: reads a level's collision	src/game/world/level_shapes.cpp	collision_spaces	
 00157910	48				world	high	read: reads a level's actors	src/game/world/level_loading_steps.cpp read_level_actors		
@@ -2475,7 +2475,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0016EC14	404				engine	weak	related code 0.88, strength 1.8: callers	src/game/base/string_id.cpp	string_ids	
 0016EDA8	68				unknown	none	no evidence	src/game/base/string.cpp String::equals	string_equals_0016EDA8	
 0016EDEC	64				unknown	none	no evidence			
-0016EE2C	3536	36			unknown	none	no evidence			
+0016EE2C	3536	36			unknown	none	no evidence	src/game/world/nav_mesh.cpp NavMesh::read	ways ways_real	
 0016FBFC	1180	20		103	collision	high	class 00779A18: constructor			
 00170098	72	8			unknown	none	no evidence			
 001700E0	28	4			collision	weak	related code 0.67, strength 2.2: callers, neighbors			
@@ -2954,10 +2954,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00191934	84	4			world	weak	related code 1.00, strength 1.5: callers			
 00191988	92				unknown	none	no evidence			
 001919E4	472	12			unknown	none	no evidence	src/game/collision/shape.cpp	colliders colliders_real	
-00191BBC	48				collision	weak	related code 0.64, strength 0.9: callers			
-00191BEC	208	16			unknown	none	no evidence			
-00191CBC	1700	16			unknown	none	no evidence			
-00192360	148	4			unknown	none	no evidence			
+00191BBC	48				collision	weak	related code 0.64, strength 0.9: callers	src/game/world/blocks.cpp tell_ways	ways ways_real blocks	
+00191BEC	208	16			unknown	none	no evidence	src/game/world/nav_mesh.cpp NavMesh::read	ways ways_real	
+00191CBC	1700	16			unknown	none	no evidence	src/game/world/nav_mesh.cpp NavMesh::read_polygon	ways ways_real	
+00192360	148	4			unknown	none	no evidence	src/game/world/nav_mesh.h NavPolygon	ways ways_real	
 001923F4	308	4			world	likely	related code 0.90, strength 3.3: callers, neighbors	src/game/collision/space.cpp	collision_spaces	
 00192528	180	4			world	likely	related code 0.86, strength 2.6: callers, neighbors			
 001925DC	224				world	weak	related code 0.69, strength 2.8: neighbors, callers			
@@ -3481,7 +3481,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B32B8	52				unknown	none	no evidence			
 001B32EC	28	4			world	weak	related code 0.75, strength 1.5: callers			
 001B3308	40				unknown	none	no evidence	src/game/collision/shape.h	colliders colliders_real	
-001B3330	352	4			collision	weak	related code 0.68, strength 1.1: callers, neighbors			
+001B3330	352	4			collision	weak	related code 0.68, strength 1.1: callers, neighbors	src/game/world/nav_mesh.cpp NavMesh::read_polygon	ways ways_real	
 001B3490	1036				collision	weak	related code 0.60, strength 0.9: callers, neighbors			
 001B389C	392	16			collision	weak	related code 0.65, strength 1.9: callers, neighbors			
 001B3A24	648	4			world	weak	related code 0.75, strength 1.5: callers			
@@ -3620,7 +3620,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001BCE38	184	20			unknown	none	no evidence			
 001BCEF0	32				unknown	none	no evidence			001BCF10
 001BCF10	136	20			gui	weak	related code 0.62, strength 1.5: callers			
-001BCF98	104				unknown	none	no evidence			
+001BCF98	104				unknown	none	no evidence	src/game/world/blocks.cpp Blocks::find	ways ways_real	
 001BD000	100				unknown	none	no evidence	src/game/world/model_joint.cpp place_of_joint	spawns_in_play	
 001BD064	624	24			sdk	high	same code as A Link Between Worlds 005626C0	src/game/graphics/lights.cpp	tell_light_uses_00193ADC set_program_0019391C choose_shader_001750BC	
 001BD2D4	252	12			gui	weak	related code 0.81, strength 4.7: callers	src/game/menus/placement.cpp	placement_place_of_edge_001BD2D4	
@@ -3632,7 +3632,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001BD4D4	40				unknown	none	no evidence			
 001BD4FC	48	4			unknown	none	no evidence	src/game/engine/game_clock.cpp	clock_seconds_since_start_001BD4FC	
 001BD52C	88	8			bosses	weak	related code 0.60, strength 1.5: callers			
-001BD584	712	12			enemies	weak	related code 0.63, strength 1.8: callers			
+001BD584	712	12			enemies	weak	related code 0.63, strength 1.8: callers	src/game/world/nav_mesh.cpp NavMesh::polygon_at	ways ways_real	
 001BD84C	1088	24			unknown	none	no evidence	src/game/collision/space.cpp	shapes_in_space	
 001BDC8C	64				graphics-engine	likely	related code 0.94, strength 2.1: callers	src/game/graphics/shader_list.cpp	shader_files	
 001BDCCC	796				graphics-engine	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/graphics/program_choice.cpp	choose_shader_001750BC	001BDFE8
@@ -4038,7 +4038,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D846C	48				world	weak	related code 0.71, strength 1.7: callers	src/game/world/action_tags.cpp start_action_at_end		
 001D849C	108				unknown	none	no evidence	src/game/world/animation_component.cpp CAnimationComponent::tag_number	actions, actions_real	
 001D8508	56				world	weak	related code 0.75, strength 1.5: callers	src/game/world/blocks.cpp place_of_model	blocks blocks_real	
-001D8540	36				unknown	none	no evidence			
+001D8540	36				unknown	none	no evidence	src/game/world/blocks.cpp Blocks::find	ways ways_real	
 001D8564	136	8		132	samus	high	file 132: reads its variable 0077B1B8			
 001D85EC	156				unknown	none	no evidence			
 001D8688	556	40			sdk	high	same code as A Link Between Worlds 005613D4			
@@ -4057,7 +4057,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D927C	124	4			unknown	none	no evidence			
 001D92F8	156				unknown	none	no evidence	src/game/world/entity_lists.cpp free_name	entity_lists level_real	
 001D9394	72	8			unknown	none	no evidence	src/game/resource/resource_manager.cpp	resource_requests	
-001D93DC	240				unknown	none	no evidence			
+001D93DC	240				unknown	none	no evidence	src/game/world/nav_mesh.cpp NavMesh::holds	ways ways_real	
 001D94CC	280				unknown	none	no evidence	src/game/graphics/shader_file.cpp	shader_files	
 001D95E4	104				graphics-engine	weak	related code 0.83, strength 1.5: callers	src/game/graphics/shader_list.cpp	shader_files shader_uses	
 001D964C	68	4			unknown	none	no evidence	src/game/graphics/light_in_pass.cpp	light_reaches_00154E74 light_is_placed_00198374	
@@ -4231,7 +4231,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E4D30	44				unknown	none	no evidence	src/game/collision/boxes.cpp	collision_spaces	
 001E4D5C	44	8			unknown	none	no evidence	src/game/collision/shape.h	colliders colliders_real	
 001E4D88	1076	16			unknown	none	no evidence	src/game/collision/boxes.cpp	collision_spaces	
-001E51BC	56				unknown	none	no evidence			
+001E51BC	56				unknown	none	no evidence	src/game/world/blocks.cpp tell_ways	ways ways_real blocks	
 001E51F4	136				unknown	none	no evidence			
 001E527C	84	4			samus	weak	related code 0.67, strength 2.8: callers	src/game/collision/contact.h	lines_in_space lines_in_levels	
 001E52D0	100	12			unknown	none	no evidence	src/game/collision/shape.h	boundary_camera_looked_for	
@@ -4363,7 +4363,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001ECB30	56				unknown	none	no evidence			
 001ECB68	56	4			gui	weak	related code 0.60, strength 1.6: callers			
 001ECBA0	84				unknown	none	no evidence			
-001ECBF4	80	4			unknown	none	no evidence			
+001ECBF4	80	4			unknown	none	no evidence	src/game/world/nav_mesh.cpp NavMesh::corners	ways ways_real	
 001ECC44	588	24			unknown	none	no evidence	src/game/collision/space.cpp	shapes_in_space	
 001ECE90	408				unknown	none	no evidence	src/game/collision/collider.cpp	collision_spaces	
 001ED028	44	4		833	collision	high	file 833: reads its variable 00757338	src/game/world/block_walls.cpp BlockGroup::find_walls	blocks blocks_real	
@@ -16885,7 +16885,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005417DC	296	4		103	collision	high	file 103: between 005414F0 and 00541904			
 00541904	16			103	collision	high	class 00779A18: vtable			
 00541914	952	8		103	collision	high	class 00779A18: vtable			
-00541CCC	224				unknown	none	no evidence			
+00541CCC	224				unknown	none	no evidence	src/game/world/nav_mesh.h NavMesh::polygon		
 00541DAC	100				samus	weak	related code 0.79, strength 1.8: callers			
 00541E10	308	4			samus	weak	related code 0.85, strength 1.8: callers			
 00541F44	160				unknown	none	no evidence	src/game/base/handle.h	moves_in_space moves_in_levels	
@@ -20003,8 +20003,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005CE228	20				graphics-engine	weak	related code 0.75, strength 1.5: callers			
 005CE23C	220	8			unknown	none	no evidence			
 005CE318	140				collision	weak	related code 0.60, strength 1.4: callers, neighbors			
-005CE3A4	80				collision	weak	related code 0.65, strength 1.3: neighbors, callers			
-005CE3F4	68	4		106	collision	high	file 106: reads its variable 00779B90			
+005CE3A4	80				collision	weak	related code 0.65, strength 1.3: neighbors, callers	src/game/world/nav_mesh.h NavMesh::leads_on		
+005CE3F4	68	4		106	collision	high	file 106: reads its variable 00779B90	src/game/world/nav_mesh.cpp NavMesh::edge		
 005CE438	8				collision	weak	related code 0.86, strength 1.5: neighbors			
 005CE440	8				collision	weak	related code 0.86, strength 1.5: neighbors			
 005CE448	1208	16			collision	likely	called only by 0053C2AC and what it calls			

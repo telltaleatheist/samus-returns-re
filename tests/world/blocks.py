@@ -3,7 +3,8 @@
 the walls around its groups (0x1BBE5C, 0x1EBA78); those that no sub-area has get a group (0x161094); groups are turned on and off, also from one into another
 (0x188D74, 0x166038, 0x186844), and blocks change what they are (0x15D7AC). Blocks are looked for by where they are touched (0x5B4B04, 0x5B4980), someone heavy
 stands on them (0x2B3654), and time goes on at any speed (0x1218EC, 0x135480, 0x144F88), so that they come back if nothing is in the way (0x1D8160): shapes on the
-layers, and Samus as she hangs (0x1EB978, 0x1EB9D4, 0x5A9AD4). After each command everything the blocks hold is compared, and what they asked for.
+layers, and Samus as she hangs (0x1EB978, 0x1EB9D4, 0x5A9AD4). Each block has a polygon of the creatures' ways of its own, which it opens and closes
+(0x1E51BC). After each command everything the blocks hold is compared, and what they asked for.
 
 The original's own are the manager (0x12195C), the space (0x178E5C, 0x1B44D4, 0x1D1EC0, 0x1D2248, 0x1BD84C) and the pool of what is seen (0x156990, 0x1E96A8,
 0x1D61E4, 0x1E9680). What is put in the test's place, so not covered: the scenery's groups (0x1D6224), which every third time aren't done yet; the effects and sounds
@@ -98,7 +99,8 @@ def show():
         for i in range(0, len(every), 20):
             one = every[i:i + 20]
             text = (f"block {(one[1] & 0x3FF) >> 5} {one[2]} {one[3]} state {one[14] & 0xFF}" + "".join(f" {x:08x}" for x in one[4:9])
-                    + f" cover {one[9]:08x} {one[10]:08x} at {one[11]:08x} {one[12]:08x} {one[14] >> 8 & 0xFF} gives {one[15]:08x} {one[16]:08x}")
+                    + f" cover {one[9]:08x} {one[10]:08x} at {one[11]:08x} {one[12]:08x} {one[14] >> 8 & 0xFF} gives {one[15]:08x} {one[16]:08x}"
+                    + f" open {byte(one[18] + 0x38)}")
             if (item := one[17]) != NONE:
                 text += f" seen {number(item)} {word(item + 0x7C)} {word(item + 0x80)}{hexed(item + 4, 16)}{hexed(item + 0x48, 12)} {byte(item + 0x78)}"
             lines.append(text)
@@ -208,6 +210,9 @@ def original(data, commands):
     lines.clear()
     guest.load(data)
     call(0x14B6DC, SCENARIO, ID, BLOCKS)
+    for group in groups():
+        for block in range(word(group + 0x3C), word(group + 0x3C) + 0x50 * word(group + 0x38), 0x50):
+            put(block + 0x48, room(0x3C), 0x1E51BC)
     show()
     for command in commands:
         what, *rest = command

@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <memory>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -16,6 +17,7 @@
 #include "game/graphics/scene_objects.h"
 #include "game/world/blocks.h"
 #include "game/world/level_shapes.h"
+#include "game/world/nav_mesh.h"
 #include "game/world/sub_areas.h"
 
 using namespace msr;
@@ -83,6 +85,7 @@ void show(const Blocks& all) {
             words(&block.m_at, 2);
             add(" %d gives", block.m39);
             words(&block.m_gives_in, 2);
+            add(" open %d", block.m_fills->m_open);
             if (const PoolItem* const item = block.m_item) {
                 add(" seen %td %u %u", item - pool.m_items, uint32_t(item->m_index), uint32_t(item->m_used_index));
                 words(&item->m_place, 16);
@@ -157,7 +160,13 @@ int main() {
             Blocks all(space);
             if (areas.size() && !sub_areas.read(areas, StringId("s0_Test"), nullptr)) return 1;
             std::istringstream lines(std::string(commands.begin(), commands.end()));
+            std::vector<std::unique_ptr<NavPolygon>> ways;
             if (all.read(file)) {
+                for (const auto& group : all.m_groups)
+                    for (Block& block : group->m_blocks) {
+                        block.m_fills = ways.emplace_back(std::make_unique<NavPolygon>()).get();
+                        block.m_fills->m_open = false;
+                    }
                 show(all);
                 std::string line, what, name, staying;
                 while (std::getline(lines, line)) {
