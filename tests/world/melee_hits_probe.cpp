@@ -152,7 +152,9 @@ void SharedEffects::make_ahead(const StringId&, uint32_t, bool) {}
 void SharedEffects::drop(const StringId&) {}
 void SharedEffects::step() {}
 void SharedEffects::end_all() {}
-HeldEffect* SharedEffects::take(const StringId&, bool, bool) { return nullptr; }
+HeldEffect* SharedEffects::take(const StringId&, bool, EffectKind) { return nullptr; }
+HeldEffect* SharedEffects::make_cover(const StringId&, bool) { return nullptr; }
+HeldEffect* SharedEffects::hurt_cover() { return nullptr; }
 void SharedEffects::let_fly(HeldEffect*) {}
 void SharedEffects::give_back(HeldEffect*) {}
 void SharedEffects::begin(HeldEffect*) {}

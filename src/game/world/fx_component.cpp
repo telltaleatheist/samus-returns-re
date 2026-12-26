@@ -7,14 +7,18 @@
 #include "game/base/named_values.h"
 #include "game/collision/find_contact.h"
 #include "game/engine/game_steps.h"
+#include "game/graphics/cover_in_pass.h"
 #include "game/graphics/held_effect.h"
 #include "game/graphics/held_model.h"
 #include "game/graphics/particle_system.h"
+#include "game/graphics/scene.h"
+#include "game/graphics/scene_layers.h"
 #include "game/graphics/shared_effects.h"
 #include "game/reflection/declare.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/level_shapes.h"
+#include "game/world/life_component.h"
 #include "game/world/model_component.h"
 
 namespace msr::game {
@@ -41,6 +45,11 @@ void isnt_ported(const char* what) { log_once(std::string("An effects part's ") 
 HeldModel* model_of(const CEntity& entity) {
     auto* const its = dynamic_cast<CModelUpdaterComponent*>(entity.way(Way::kModelUpdater));
     return its ? its->m_held : nullptr;
+}
+
+ModelObject* drawn_model_of(const CEntity& entity) {
+    HeldModel* const model = model_of(entity);
+    return model ? model->m_object.m_item->model() : nullptr;
 }
 
 bool joint_of(const CEntity& entity, const StringId& joint, Matrix& out) {
@@ -72,8 +81,11 @@ void read_three(MemoryStream& from, Vector3& to) {
     for (float* const each : {&to.x, &to.y, &to.z}) from.read(each, sizeof *each);
 }
 
-constexpr uint8_t kParticles = 0, kModel = 3;          // what an effect is made of; 4 is a material
-bool is_ported(int32_t kind) { return uint8_t(kind) == kParticles || uint8_t(kind) == kModel; }
+// The other is 5, a Gamma Metroid's lightning.
+bool is_ported(int32_t kind) {
+    const EffectKind which = EffectKind(uint8_t(kind));
+    return which == EffectKind::kParticles || which == EffectKind::kModel || which == EffectKind::kCover;
+}
 
 // FIX (A): without particles the original reads through null.
 void let_emit(HeldEffect& effect, bool on) {
@@ -83,7 +95,10 @@ void let_emit(HeldEffect& effect, bool on) {
 }  // namespace
 
 CFXComponent::~CFXComponent() {
+    end_hurt();
     give_back(true);
+    for (HeldEffect* const each : {m_dissolving, m_dissolving_too})
+        if (each) each->set_on(false), shared_effects().give_back(each);
     while (!m_followers.empty()) shared_effects().end_following(*m_followers[0]->m_effect);
 }
 
@@ -120,13 +135,23 @@ void CFXComponent::Follower::step(bool in_any_case) const {
     m_effect->set_angles({canonical(turned.x + m_angles.x), canonical(turned.y + m_angles.y), canonical(turned.z + m_angles.z)});
 }
 
-// Left out: the times of what a special ability shows, of being lit up and of the dissolving, and what an action switches (its +0xC8).
+// Left out: the times of what a special ability shows and of a boss that nothing hurts, and what an action switches (its +0xC8).
 void CFXComponent::step(float delta) {
     CComponent::step(delta);
+    if (!entity->is_going && !(m_hurt_left > 0 && (m_hurt_left = canonical(m_hurt_left - delta)) > 0)) end_hurt();
     for (const Follower* const each : m_followers) each->step(false);
 }
 
+// FIX (A): without an entity's model part the original reads through null.
+void CFXComponent::lay(HeldEffect& effect, bool on) {
+    ModelObject* const model = drawn_model_of(*entity);
+    if (!model) return;
+    CoverItem& its = effect.m_object.cover()->m_item;
+    on ? its.lay_on(*model, true) : its.m_cover.take_off(*model);
+}
+
 void CFXComponent::switch_on(HeldEffect& effect, bool on, bool restarts) {
+    if (effect.m_object.cover() && on != effect.m_object.m_on) lay(effect, on);
     effect.set_on(on);
     if (restarts) effect.m_object.restart();
     if (!on) return;
@@ -201,19 +226,33 @@ void CFXComponent::renew() {
 }
 
 void CFXComponent::put_away() {
+    end_hurt();
     end_dissolving();
     give_back(false);
 }
 
 void CFXComponent::turned_on() {
-    for (Kept& each : m_kept) each.m_effect->set_on(each.m_was_on && !each.m_starts_off);
+    for (Kept& each : m_kept) {
+        if (each.m_effect->m_object.cover()) lay(*each.m_effect, each.m_was_on);
+        each.m_effect->set_on(each.m_was_on && !each.m_starts_off);
+    }
+    if (m_dissolving)
+        for (HeldEffect* const each : {m_dissolving, m_dissolving_too})
+            if (each) put_in_pass(each->m_marks, each->m_object, kPassWorld);
     for (const Follower* const each : m_followers) each->step(false);
 }
 
 // Left out: what its action switches when it is broken off.
 void CFXComponent::turned_off() {
-    for (Kept& each : m_kept) each.m_was_on = each.m_effect->m_object.m_on, each.m_effect->set_on(false);
+    for (Kept& each : m_kept) {
+        each.m_was_on = each.m_effect->m_object.m_on;
+        if (each.m_effect->m_object.cover()) lay(*each.m_effect, false);
+        each.m_effect->set_on(false);
+    }
     end_dissolving();
+    if (m_dissolving)
+        for (HeldEffect* const each : {m_dissolving, m_dissolving_too})
+            if (each) take_from_pass(each->m_marks, each->m_object);
 }
 
 void CFXComponent::set_all_active(MemoryStream& given) {
@@ -240,6 +279,7 @@ void CFXComponent::set_visible(bool visible) {
     if (m_visible == visible) return;
     m_visible = visible;
     for (Kept& each : m_kept) {
+        if (each.m_effect->m_object.cover()) continue;   // it lies on what isn't drawn then
         if (!visible) each.m_was_shown = each.m_effect->m_object.m_shown;
         each.m_effect->set_shown(visible && each.m_was_shown);
     }
@@ -260,7 +300,7 @@ int32_t CFXComponent::call(FunctionCall& given) {
     if (given.m30 && given.function == kCulling) {
         HeldEffect* const its = effect(read_name(given.arguments));
         const bool can = read_flag(given.arguments, false);
-        if (its) its->m_object.set_can_be_unseen(can);
+        if (its && !its->m_object.cover()) its->m_object.set_can_be_unseen(can);
         return 1;
     }
     if (given.m30 && given.function == kScale) {
@@ -270,20 +310,30 @@ int32_t CFXComponent::call(FunctionCall& given) {
         if (its) its->m_object.set_scale(scale);
         return 1;
     }
-    if (given.function == kInitDissolve && given.m30) {   // its first two texts are the materials' files
-        char text[MemoryStream::kText + 1];
-        for (int i = 0; i < 2 && given.arguments.has_more(); ++i) given.arguments.read_text(text);
-        if (given.arguments.has_more()) {
-            given.arguments.read_text(text);
-            m_burst = StringId(text);
-            if (!*text) m_bursts = false;
-        }
-        m_dissolves = Dissolves::kNot;
-        return 1;
-    }
+    if (given.function == kInitDissolve && given.m30) return init_dissolving(given.arguments), 1;
     for (const StringId& each : kOthers)
         if (given.function == each) return isnt_ported(each.c_str()), 1;
     return CComponent::call(given);
+}
+
+// "sss", each of which may be missing: the two materials' files and the burst's.
+void CFXComponent::init_dissolving(MemoryStream& given) {
+    static const StringId kFile("system/engine/models/disolve.bcmdl");
+    const bool in_play = enabled();
+    char text[MemoryStream::kText + 1];
+    for (HeldEffect** const each : {&m_dissolving, &m_dissolving_too}) {
+        if (!given.has_more()) break;
+        given.read_text(text);
+        if (!*each && *text) *each = shared_effects().make_cover(StringId(text), in_play);
+    }
+    if (!m_dissolving) m_dissolving = shared_effects().make_cover(kFile, in_play);
+    if (given.has_more()) {
+        given.read_text(text);
+        m_burst = StringId(text);
+        if (!*text) m_bursts = false;
+    }
+    for (HeldEffect* const each : {m_dissolving, m_dissolving_too})
+        if (each) each->set_on(false);               // FIX (A): without the first's file the original reads through null
 }
 
 // "ssssii", then what may be missing: "fff" for the place, "fff" for the angles, "b", "b", and "fff" for the size.
@@ -300,7 +350,7 @@ void CFXComponent::create_and_link(FunctionCall& given) {
     read_three(from, where.at), read_three(from, where.angles);
     const bool on = !from.has_more() || read_flag(from, true), active = !from.has_more() || read_flag(from, true);
     read_three(from, scale);
-    if (!is_ported(kind)) return isnt_ported("effect that is a material");
+    if (!is_ported(kind)) return isnt_ported("effect that is lightning");
     const bool lasts = given.from && given.from->lasts;
     HeldEffect* const held = make(path, !lasts, kind);
     if (!held) return;
@@ -342,20 +392,60 @@ void CFXComponent::happened(int16_t kind, NamedValues& with) {
             if (flag(kThenOff, false)) its->m_object.end_after_last();
             return;
         case 132: forget(*its), shared_effects().let_fly(its); return;
-        case 86: burst(); return;
+        case 62: show_hurt(number(kTime, 0.0f)); return;
+        case 86: dissolve(number(kTime, 0.0f)); return;
         case 114: show_once(with); return;
         default: log_once("What an action sets off with number " + std::to_string(kind) + " isn't ported");
     }
 }
 
-// Once until it is put away or turned off: as long as it dissolves. Left out: the dissolving itself.
-void CFXComponent::burst() {
+// Once until it is hidden, put away or turned off.
+void CFXComponent::dissolve(float seconds) {
     static const StringId kDeath("system/fx/generic/enemydeath.bcptl");
-    if (!m_visible || m_dissolves != Dissolves::kNot) return;
+    if (!m_visible || !m_dissolving || m_dissolving->m_object.m_on) return;
     const HeldModel* const model = model_of(*entity);
     if (!model || !model->m_object.m_shown || entity->is_going) return;
-    m_dissolves = Dissolves::kNow;
+    end_hurt();
+    for (HeldEffect* const each : {m_dissolving, m_dissolving_too}) {
+        if (!each) continue;
+        each->m_object.cover()->m_item.lay_on(*model->m_object.m_item->model(), false);
+        each->m_object.fade_to(0.0f, seconds, 1.0f, true, false);
+    }
     if (m_bursts) shared_effects().fire(m_burst.empty() ? kDeath : m_burst, entity->place.place(), {0, 0, 0}, entity->drift_factor, {1, 1, 1});
+}
+
+void CFXComponent::end_dissolving() {
+    if (!m_dissolving) return;
+    ModelObject* const model = drawn_model_of(*entity);
+    for (HeldEffect* const each : {m_dissolving, m_dissolving_too}) {
+        if (!each) continue;
+        ModelCover& its = each->m_object.cover()->m_item.m_cover;
+        if (model) its.take_off(*model);
+        each->set_on(false);
+        its.m_color[3] = 1.0f;
+    }
+}
+
+// Once more starts it anew. Not while it dissolves, nor when it is dead or its life part isn't in play. Left out: that `InitDamageFX` may name the meshes.
+void CFXComponent::show_hurt(float seconds) {
+    if (entity->is_going || (m_dissolving && m_dissolving->m_object.m_on)) return;
+    if (const CLifeComponent* const life = life_of(*entity); life && (!life->enabled() || life->m_state == CLifeComponent::State::kDead)) return;
+    m_hurt_left = seconds;
+    HeldEffect* const held = shared_effects().hurt_cover();
+    ModelObject* const model = drawn_model_of(*entity);
+    if (!model || !held) return;                     // FIX (A): without the file the original reads through null
+    CoverItem& its = held->m_object.cover()->m_item;
+    if (m_hurt_model) its.m_cover.take_off(*m_hurt_model);
+    m_hurt_model = model;
+    its.restart();
+    its.lay_on(*model, false);
+}
+
+void CFXComponent::end_hurt() {
+    m_hurt_left = 0.0f;
+    if (!m_hurt_model) return;
+    if (HeldEffect* const held = shared_effects().hurt_cover()) held->m_object.cover()->m_item.m_cover.take_off(*m_hurt_model);
+    m_hurt_model = nullptr;
 }
 
 // FIX (A): what isn't said is 0, where the original takes the kind, the link and whether it is on the floor from what its stack holds.
@@ -379,7 +469,7 @@ void CFXComponent::show_once(NamedValues& with) {
     const auto take = [&with](const StringId (&names)[3], Vector3& to) { with.get_number(names[0], &to.x), with.get_number(names[1], &to.y), with.get_number(names[2], &to.z); };
     take(kAt, where.at), take(kTurned, where.angles), take(kScale, scale);
     where.link = Link(uint8_t(link)), where.joint = names_joint ? joint.c_str() : nullptr;
-    if (!is_ported(kind)) return isnt_ported("action that sets off a material");
+    if (!is_ported(kind)) return isnt_ported("action that sets off lightning");
     HeldEffect* const held = make(StringId(path.c_str()), true, kind);
     if (!held) return;
     on_floor ? put_on_floor(*held, where) : put(*held, where, whose.c_str());
@@ -391,13 +481,14 @@ void CFXComponent::show_once(NamedValues& with) {
 
 // Null: there is no such file.
 HeldEffect* CFXComponent::make(const StringId& path, bool made_ahead, int32_t kind) {
-    HeldEffect* const held = shared_effects().take(path, made_ahead, uint8_t(kind) == kModel);
+    HeldEffect* const held = shared_effects().take(path, made_ahead, EffectKind(uint8_t(kind)));
     if (!held) return nullptr;
     EffectObject& effect = held->m_object;
     effect.m_with_scene = entity->drift_factor != 1.0f;
     effect.m_least_speed = entity->drift_factor;
     effect.set_scale({1, 1, 1});
-    held->set_on(false), held->set_on(true);          // from here on: what goes along is where it belongs at once, and gets its size with the next step
+    held->set_on(false);
+    switch_on(*held, true, false);                   // from here on: what goes along is where it belongs at once, and gets its size with the next step
     return held;
 }
 

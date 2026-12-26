@@ -14,11 +14,14 @@
 #include "game/data/file_reader.h"
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
+#include "game/graphics/cover_in_pass.h"
+#include "game/graphics/frame_drawing.h"
 #include "game/graphics/held_effect.h"
 #include "game/graphics/held_model.h"
 #include "game/graphics/model_effect_in_pass.h"
 #include "game/graphics/model_object.h"
 #include "game/graphics/particle_system.h"
+#include "game/graphics/scene.h"
 #include "game/graphics/scene_layers.h"
 #include "game/graphics/shared_effects.h"
 #include "game/graphics/skeleton.h"
@@ -27,6 +30,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/fx_component.h"
 #include "game/world/level_shapes.h"
+#include "game/world/life_component.h"
 #include "game/world/model_component.h"
 
 using namespace said_shapes;
@@ -41,6 +45,30 @@ struct Taken {
     bool begun = false, was_along = false;
 };
 std::vector<Taken> effects;
+struct Cover {
+    std::string name;
+    HeldEffect* held;                                // it stays to the end
+};
+std::vector<Cover> covers;                           // the first is what all share who were hurt
+constexpr float kBefore = 5.0f;                      // what the clock of a material's animation says until it begins anew
+
+// Of its file it has a material, as what it lies on is asked for, and one animation with a clock.
+struct Clock : MaterialAnimation {
+    explicit Clock(const resource::ModelMaterialAnimation& from) : MaterialAnimation(from) { m_time = kBefore; }
+    void step(float) override {}
+};
+HeldEffect* cover(const std::string& name, bool in_pass) {
+    static auto& material = *static_cast<Material*>(std::calloc(1, sizeof(Material)));
+    static const auto& from = *static_cast<const resource::ModelMaterialAnimation*>(std::calloc(1, sizeof(resource::ModelMaterialAnimation)));
+    auto* const held = new HeldEffect(std::make_unique<CoverInPass>(), HeldEffect::kCover);
+    CoverItem& its = held->m_object.cover()->m_item;
+    its.m_model = std::make_unique<ModelObject>();
+    its.m_model->m_material_animations.push_back(std::make_unique<Clock>(from));
+    its.m_cover.m_material = &material, its.m_cover.m_color[3] = 1.0f;
+    put_in_pass(held->m_marks, held->m_object, in_pass ? kPassWorld : -1);
+    covers.push_back({name, held});
+    return held;
+}
 std::string went;                                    // what became of those that nobody keeps any more
 
 template <class T> T read_one() {
@@ -99,6 +127,27 @@ void say_effects() {
     }
 }
 
+// What it is told, how it fades, how often it lies on a model, whether it is in a pass, and whether it has begun anew since the last time.
+void say_cover(HeldEffect* held) {
+    if (!held) return void(said += "none\n");
+    const auto at = std::ranges::find(covers, held, &Cover::held);
+    CoverInPass& its = *held->m_object.cover();
+    float& clock = its.m_item.m_model->m_material_animations[0]->m_time;
+    said += at->name;
+    for (const bool flag : {its.m_on, its.m_shown, its.m_can_be_unseen, its.m_off_after_fade, its.m_with_scene, (held->m_marks & kNoPass) != kNoPass, clock == 0.0f}) said += flag ? " 1" : " 0";
+    clock = kBefore;
+    said += " " + std::to_string(its.m_item.m_cover.m_covered.size());
+    say(its.m_fade_to, its.m_fade_seconds, its.m_fade_left, its.m_fade_from, its.m_least_speed, its.m_item.m_cover.m_color[3]);
+    said += "\n";
+}
+
+// The two materials that it dissolves in, and whether it is lit up as one that was hurt.
+void say_lit(const CFXComponent& part) {
+    said += "dissolves ", say_cover(part.m_dissolving);
+    said += "and ", say_cover(part.m_dissolving_too);
+    said += "hurt", say(part.m_hurt_left), said += part.m_hurt_model ? " 1 " : " 0 ", say_cover(covers[0].held);
+}
+
 // Those that the part keeps, in its order, with what was done to each since the last time; and what became of others.
 void say_kept(CFXComponent& part) {
     said += went, went.clear();
@@ -106,6 +155,11 @@ void say_kept(CFXComponent& part) {
         EffectObject& object = each.m_effect->m_object;
         auto* const particles = dynamic_cast<EffectInPass*>(&object);
         said += each.m_name.c_str();
+        if (object.cover()) {
+            for (const bool flag : {each.m_was_on, each.m_was_shown, each.m_lasts, each.m_starts_off}) said += flag ? " 1" : " 0";
+            said += " ", say_cover(each.m_effect);
+            continue;
+        }
         for (const bool flag : {each.m_was_on, each.m_was_shown, each.m_lasts, each.m_starts_off, object.m_on, object.m_shown, particles && particles->m_first, particles && particles->m_off_at_end, object.m_can_be_unseen, object.m_off_after_fade,
                                 particles && particles->m_item->effect()->m_emits, each.m_effect->m_attachment.m_carrier != nullptr})
             said += flag ? " 1" : " 0";
@@ -116,11 +170,14 @@ void say_kept(CFXComponent& part) {
         said += "\n";
         if (particles) particles->m_first = false;
     }
+    say_lit(part);
 }
 
 void went_away(HeldEffect* effect, const char* how) {
     for (const Taken& each : effects)
         if (each.held.get() == effect) went += how + each.name + "\n";
+    for (const Cover& each : covers)
+        if (each.held == effect) went += how + each.name + "\n";
 }
 
 }  // namespace
@@ -133,8 +190,9 @@ void SharedEffects::make_ahead(const StringId&, uint32_t, bool) {}
 void SharedEffects::drop(const StringId&) {}
 void SharedEffects::step() {}
 void SharedEffects::end_all() {}
-HeldEffect* SharedEffects::take(const StringId& name, bool made_ahead, bool model) {
-    if (model) {                                         // it stands where it is made
+HeldEffect* SharedEffects::take(const StringId& name, bool made_ahead, EffectKind kind) {
+    if (kind == EffectKind::kCover) return cover(name.c_str(), true);
+    if (kind == EffectKind::kModel) {                                         // it stands where it is made
         Taken& its = effects.emplace_back(name.c_str() + std::string(" model"), std::make_unique<HeldEffect>(std::make_unique<ModelEffectInPass>(), HeldEffect::kModel));
         its.held->m_marks = kNoPass;
         return its.held.get();
@@ -146,6 +204,8 @@ HeldEffect* SharedEffects::take(const StringId& name, bool made_ahead, bool mode
     static_cast<EffectInPass&>(object).m_item->m_drawn = std::calloc(1, sizeof(ParticleSystem));   // without any particles; it stays
     return its.held.get();
 }
+HeldEffect* SharedEffects::make_cover(const StringId& name, bool in_pass) { return cover(name.c_str(), in_pass); }
+HeldEffect* SharedEffects::hurt_cover() { return covers[0].held; }
 void SharedEffects::begin(HeldEffect* effect) { effect->set_on(true), let_fly(effect); }
 void SharedEffects::let_fly(HeldEffect* effect) {
     for (Taken& each : effects)
@@ -173,6 +233,11 @@ int main() {
     build_classes();
     crt::set_game_float_mode();
     g_game = static_cast<GameObject*>(std::calloc(1, sizeof(GameObject)));
+    g_frame_drawing = static_cast<FrameDrawing*>(std::calloc(1, sizeof(FrameDrawing)));   // one pass, which nothing draws
+    g_frame_drawing->m_scene = static_cast<Scene*>(std::calloc(1, sizeof(Scene)));
+    auto* const pass = static_cast<ScenePass*>(std::calloc(1, sizeof(ScenePass)));
+    new (&pass->m_objects) List<PassObject*>{0x200, 0x20}, new (&g_frame_drawing->m_scene->m_passes) List<ScenePass*>;
+    g_frame_drawing->m_scene->m_passes.append(pass);
     std::unique_ptr<LevelShapes> level;
     std::vector<Collider*> all;
     auto& who = *new std::array<Someone, 3>;       // the one with the effects, the player, and another
@@ -182,6 +247,10 @@ int main() {
     std::unique_ptr<CFXComponent> part;
     CCharClassComponent settings;
     std::vector<std::unique_ptr<PartCall>> told;
+    struct Life : CLifeComponent {
+        HitResult hit(Hit&) override { return HitResult::kNothing; }
+    } life;
+    life.entity = &who[0].entity;
     struct Step {
         uint32_t what, which, a, b;
     } step;
@@ -202,9 +271,13 @@ int main() {
             case 'a': level->m_space.add(*c); continue;
             case 's': level->m_space.sort(); continue;
             case 'N': {                                      // a new part. which: it is told to dissolve, by the texts
+                part.reset();
+                covers.clear();
+                cover("hurt", true);
                 part = std::make_unique<CFXComponent>();
                 part->entity = &who[0].entity, part->settings = &settings;
                 who[0].entity.on = false;
+                who[0].entity.ways[size_t(Way::kLife)] = nullptr;
                 went.clear();
                 const auto texts = bytes(step.a);
                 if (!step.which) continue;
@@ -255,8 +328,15 @@ int main() {
                 if (step.which == 'R') part->renew();
                 if (step.which == 'V') part->set_visible(step.b != 0);
                 if (step.which == 'S') part->step(0.25f);
+                if (step.which == 'S')                       // as if each that is on had faded halfway by itself
+                    for (const Cover& each : covers)
+                        if (each.held->m_object.m_on) each.held->m_object.cover()->m_item.m_cover.m_color[3] = each.held->m_object.m_alpha = 0.5f;
                 say_kept(*part);
                 break;
+            case 'D':                                        // its life part: none, in play, dead, or not in play
+                life.is_enabled = step.which != 3, life.m_state = step.which == 2 ? CLifeComponent::State::kDead : CLifeComponent::State::kAlive;
+                who[0].entity.ways[size_t(Way::kLife)] = step.which ? &life : nullptr;
+                continue;
             case 'O': part->turned_off(); continue;
             case 'A': part->put_away(); continue;
             case 'V': part->set_visible(step.a != 0); continue;
@@ -271,6 +351,7 @@ int main() {
                 effects.clear();
                 part->happened(static_cast<int16_t>(step.which), values);
                 say_effects();
+                say_lit(*part);
                 break;
             }
             case 'L':                                        // what hangs lets go, and all go along
@@ -279,6 +360,7 @@ int main() {
             case 'G':
                 for (Someone& each : who) each.model.m_held->m_attachment.carry();
                 say_effects();
+                say_lit(*part);
                 break;
             default: return 1;
         }

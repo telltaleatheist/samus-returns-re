@@ -2704,7 +2704,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0017DD58	96				unknown	none	no evidence	src/game/reflection/class.cpp	menu_delete_widget_0018C774	
 0017DDB8	616	16			collision	likely	related code 0.95, strength 4.8: shared data, callers	src/game/collision/collider.cpp	colliders colliders_real	
 0017E020	368	4			unknown	none	no evidence			
-0017E190	328	8			graphics-engine	weak	related code 0.65, strength 1.8: callers			
+0017E190	328	8			graphics-engine	weak	related code 0.65, strength 1.8: callers	src/game/graphics/shared_effects.cpp SharedEffects::make_cover	effect_in_level	
 0017E2D8	8				unknown	none	no evidence			
 0017E2E0	88				sdk	high	same code as A Link Between Worlds 00691F30			
 0017E338	24				sdk	high	makes a system call			
@@ -3009,7 +3009,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00194DDC	200				lua	weak	related code 0.61, strength 3.3: callers	src/game/base/named_values.h	destroy_values_00194DDC	
 00194EA4	84	8			gui	weak	related code 0.60, strength 1.5: callers			
 00194EF8	112	12			world	likely	called only by 001761BC and what it calls			
-00194F68	92	12			unknown	none	no evidence			
+00194F68	92	12			unknown	none	no evidence	src/game/graphics/held_effect.h HeldEffect	effect_in_level	
 00194FC4	1184	8			graphics-engine	weak	related code 0.62, strength 2.0: callees	src/game/graphics/attachment.cpp Attachment::follow	fx_component effect_in_level	
 00195464	628	4			unknown	none	no evidence	src/game/graphics/attachment.cpp Attachment::carry_on	fx_component	
 001956D8	12				unknown	none	no evidence			001956E4
@@ -4144,7 +4144,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001E0428	460	4			engine	weak	related code 0.60, strength 1.5: callers	src/game/world/actor_actions.cpp ActionGroup::set_named	actor_files, actor_files_real	
 001E05F4	404	8			engine	weak	related code 0.75, strength 1.5: callers	src/game/world/actor_actions.h ActionGroup	actor_files, actor_files_real	
 001E0788	104				unknown	none	no evidence			
-001E07F0	104	12			unknown	none	no evidence			
+001E07F0	104	12			unknown	none	no evidence	src/game/world/fx_component.cpp CFXComponent::end_hurt	fx_component	
 001E0858	352				unknown	none	no evidence	src/game/world/fx_component.cpp CFXComponent::switch_on	fx_component	
 001E09B8	1148	56			unknown	none	no evidence	src/game/world/player_change.cpp become_samus	player_changes	
 001E0E34	644	28			game-sound	weak	related code 0.69, strength 1.0: shared data	src/game/world/player_change.cpp become_ball	player_changes	
@@ -6386,12 +6386,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00266208	868	12		913	graphics-engine	high	file 913: between 0026616C and 0026656C	src/game/world/fx_component.cpp CFXComponent::keep	fx_component	
 0026656C	20	4		913	graphics-engine	high	file 913: reads its variable 0075E208			
 00266580	360	20		913	graphics-engine	high	file 913: reads its variable 0075E218			
-002666E8	532	8		913	graphics-engine	high	file 913: between 00266580 and 002668FC			
+002666E8	532	8		913	graphics-engine	high	file 913: between 00266580 and 002668FC	src/game/world/fx_component.cpp CFXComponent::show_hurt	fx_component	
 002668FC	80	8		913	graphics-engine	high	file 913: reads its variable 0075E208			
 0026694C	456	16		913	graphics-engine	high	file 913: between 002668FC and 00266B14			
 00266B14	932	24		913	graphics-engine	high	file 913: reads its variable 0075E218			
-00266EB8	152	4		913	graphics-engine	high	file 913: between 00266B14 and 00266F50			
-00266F50	656	28		913	graphics-engine	high	file 913: reads its variable 0079AEC8			
+00266EB8	152	4		913	graphics-engine	high	file 913: between 00266B14 and 00266F50	src/game/world/fx_component.cpp CFXComponent::end_dissolving	fx_component effect_in_level	
+00266F50	656	28		913	graphics-engine	high	file 913: reads its variable 0079AEC8	src/game/world/fx_component.cpp CFXComponent::dissolve	fx_component effect_in_level	
 002671E0	336	8		913	graphics-engine	high	file 913: between 00266F50 and 00267388	src/game/world/fx_component.cpp CFXComponent::forget	fx_component	
 00267330	88			913	graphics-engine	high	file 913: between 00266F50 and 00267388			
 00267388	100	4		913	graphics-engine	high	class 0079AEA8: accessor	src/game/world/fx_component.cpp CFXComponent::set_active	fx_component	
@@ -17835,8 +17835,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00588C4C	216	4			graphics-engine	likely	related code 1.00, strength 2.3: callers, neighbors	src/game/graphics/cover_in_pass.cpp CoverItem::add_part	cover_in_pass	
 00588D24	8				graphics-engine	weak	related code 1.00, strength 1.3: neighbors	src/game/graphics/cover_in_pass.h CoverInPass::stop	cover_in_pass	00588D2C
 00588D2C	120	4			graphics-engine	weak	related code 0.69, strength 1.0: neighbors			
-00588DA4	8				graphics-engine	weak	related code 1.00, strength 1.3: neighbors			00588DAC
-00588DAC	64	4			graphics-engine	likely	related code 1.00, strength 2.6: callers, neighbors			
+00588DA4	8				graphics-engine	weak	related code 1.00, strength 1.3: neighbors	src/game/graphics/cover_in_pass.h CoverInPass::restart	fx_component	00588DAC
+00588DAC	64	4			graphics-engine	likely	related code 1.00, strength 2.6: callers, neighbors	src/game/graphics/cover_in_pass.cpp CoverItem::restart	fx_component	
 00588DEC	24				graphics-engine	weak	related code 0.77, strength 1.5: neighbors	src/game/graphics/cover_in_pass.h CoverItem::step	cover_in_pass	
 00588E04	140				graphics-engine	weak	related code 0.73, strength 1.5: neighbors			
 00588E90	876	48		1036	graphics-engine	high	file 1036: reads its variable 007654B0	src/game/graphics/effect_in_pass.cpp show	effect_in_pass, effect_in_pass_real	

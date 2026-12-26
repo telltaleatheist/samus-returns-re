@@ -28,6 +28,12 @@ void CoverItem::stop() {
     if (from) from->manager().give_back(from);
 }
 
+void CoverItem::restart() {
+    if (!m_model) return;   // FIX (A): the original reads through null
+    for (const auto& animation : m_model->m_material_animations)
+        if (animation) animation->m_time = 0.0f;
+}
+
 void CoverItem::add_part(const StringId& name) {
     if (std::find(m_parts.begin(), m_parts.end(), name) == m_parts.end()) m_parts.push_back(name);
 }

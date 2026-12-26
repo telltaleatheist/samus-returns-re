@@ -1,4 +1,4 @@
-// The part of an entity that shows effects: what its actions set off, and a burst when it dies. docs/effects.md, "What an action sets off".
+// The part of an entity that shows effects: what its actions set off, and how it dissolves with a burst when it dies. docs/effects.md, "What an action sets off".
 #pragma once
 #include <cstdint>
 #include <vector>
@@ -12,6 +12,7 @@ namespace msr { class NamedValues; }
 namespace msr::game {
 
 struct HeldEffect;
+struct ModelObject;
 
 // vtable 0x006CC3EC
 class CFXComponent : public CComponent {
@@ -32,6 +33,8 @@ class CFXComponent : public CComponent {
     void step(float delta) override;                                 // @ 0x002691B4
     int32_t call(FunctionCall& given) override;                      // @ 0x0026A5E8
     void happened(int16_t kind, NamedValues& with);                  // vtable +0x74. @ 0x00267B7C
+    void dissolve(float seconds);                                    // its model, and it bursts. @ 0x00266F50
+    void show_hurt(float seconds);                                   // it is lit up. @ 0x002666E8
 
     // From scripts: whether particles are born, and whether it is on.
     void set_all_active(MemoryStream& given);                        // @ 0x002690A0
@@ -57,14 +60,18 @@ class CFXComponent : public CComponent {
     // +0x30 not kept, 12 bytes: the pass, which is the world's here, and how large its effects are, which is 1
     std::vector<Kept> m_kept;                        // +0x3C, and the names at +0x40
     bool m_visible = true;                           // +0x60
-    // +0x64 not kept, 40 bytes: how long it is lit up and dissolves, and its times
-    enum class Dissolves : uint32_t { kNever, kNot, kNow };
-    Dissolves m_dissolves = Dissolves::kNever;       // +0x8C, the material for it: here only whether there is one, and whether that is on
+    // +0x64 not kept, 20 bytes: how long it is lit up, and times of what isn't ported
+    float m_hurt_left = 0.0f;                        // +0x78, seconds
+    // +0x7C not kept, 16 bytes: as those before
+    HeldEffect* m_dissolving = nullptr;              // +0x8C, the material that its model dissolves in, on while it does; null: it never does
+    HeldEffect* m_dissolving_too = nullptr;          // +0x90, a second one, such as a glow; only with the first
     StringId m_burst;                                // +0x94, the effect as it begins to dissolve; empty: enemydeath
     bool m_bursts = true;                            // +0x98
     float m_selected_low_radius = 1000.0f;           // +0xA8
     float m_selected_high_radius = 400.0f;           // +0xAC
-    // +0xB0 not kept, 60 bytes: its action's list
+    // +0xB0 not kept, 28 bytes: times of what isn't ported, and its action's list
+    ModelObject* m_hurt_model = nullptr;             // +0xCC, null: it isn't lit up as one that was hurt
+    // +0xD0 not kept, 28 bytes: which of its meshes are, if not all, and other models that something is laid on
 
  private:
     // How an effect stands to its entity. The others go along with it.
@@ -97,8 +104,10 @@ class CFXComponent : public CComponent {
     HeldEffect* make(const StringId& path, bool made_ahead, int32_t kind);   // in 0x002657FC
     void create_and_link(FunctionCall& given);                       // in 0x0026A5E8, as the next
     void link(MemoryStream& given);
-    void end_dissolving() { if (m_dissolves == Dissolves::kNow) m_dissolves = Dissolves::kNot; }   // in 0x00266EB8
-    void burst();                                                    // @ 0x00266F50
+    void lay(HeldEffect& effect, bool on);                           // a material on its own model, or off it
+    void init_dissolving(MemoryStream& given);                       // in 0x0026A5E8
+    void end_dissolving();                                           // @ 0x00266EB8
+    void end_hurt();                                                 // @ 0x001E07F0
     void show_once(NamedValues& with);                               // in 0x00267B7C, at 0x002682A8
     void put(HeldEffect& effect, const Where& where, const char* whose);   // it stays where it is when what it is linked to isn't there. @ 0x002648FC
     void put_on_floor(HeldEffect& effect, Where where);            // @ 0x00269F7C

@@ -58,7 +58,9 @@ HeldEffect* SharedEffects::fire(const StringId& name, const Vector3& place, cons
     each.held->m_object.m_place.take_scale(scale);
     return each.held.get();
 }
-HeldEffect* SharedEffects::take(const StringId&, bool, bool) { return nullptr; }
+HeldEffect* SharedEffects::take(const StringId&, bool, EffectKind) { return nullptr; }
+HeldEffect* SharedEffects::make_cover(const StringId&, bool) { return nullptr; }
+HeldEffect* SharedEffects::hurt_cover() { return nullptr; }
 void SharedEffects::let_fly(HeldEffect*) {}
 void SharedEffects::give_back(HeldEffect*) {}
 void SharedEffects::begin(HeldEffect*) {}

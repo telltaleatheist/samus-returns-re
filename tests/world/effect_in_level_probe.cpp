@@ -340,13 +340,76 @@ void shows_hits(uint32_t since, CEntity& samus) {
     if (since == kEnds) check(hits == 2 && charged && shared_effects().m_fired.empty(), "all of them were seen, and are over"), samus.put_at(was_at);
 }
 
-// What an action sets off: she falls and lands, with dust around her feet, the hornoad charges with an effect that hangs on it, and it dies and bursts.
+ModelInPass& model_of(const CEntity& it) { return dynamic_cast<CModelUpdaterComponent*>(it.way(Way::kModelUpdater))->m_held->m_object; }
+
+void hurt(CEntity& it, float damage) {
+    Hit hit;
+    hit.m_damage = damage, hit.m_kinds = 1;
+    life_of(it)->hit(hit);
+}
+
+// Its own flash: no material's own color is left (docs/life.md).
+bool is_lit(const CEntity& it) {
+    return std::ranges::all_of(model_of(it).m_item->model()->m_materials, [](const Material& each) { return each.m_mix[0][3] == 0; });
+}
+
+gfx::Image shown(const std::string& name) {
+    draw_level();
+    return pictures ? save_told(name) : gfx::Image();
+}
+
+// How much of a creature is in the picture: at the same step whole, as it dissolves, and left out.
+struct Seen {
+    size_t whole, now;
+    bool is_told;                                    // it is drawn only where the material was
+};
+Seen seen(CEntity& it, HeldEffect& in, const std::string& name) {
+    float& alpha = in.m_object.cover()->m_item.m_cover.m_color[3];
+    uint16_t &its = model_of(it).item()->m_part, &over = in.m_object.item()->m_part;
+    draw_level();
+    Seen all{0, 0, std::ranges::any_of(keeper.told, [](const Told& one) { return one.settings.depth.test && one.settings.depth.compare == 2 && !one.settings.depth.write; })};
+    if (!pictures) return all;
+    const gfx::Image now = save_told(name);
+    const float was = std::exchange(alpha, 1.0f);
+    draw_level();
+    const gfx::Image whole = save_told(name + "_whole");
+    alpha = was;
+    const uint16_t had = std::exchange(its, uint16_t(0)), had_over = std::exchange(over, uint16_t(0));
+    draw_level();
+    const gfx::Image without = save_told(name + "_without");
+    its = had, over = had_over;
+    all.whole = different_points(whole, without), all.now = different_points(now, without);
+    std::printf("%s: %zu of its %zu points are there\n", name.c_str(), all.now, all.whole);
+    return all;
+}
+
+// The hornoad that was hit dissolves within 0.25 seconds, and is taken away 0.6 after its action says so, at the frame 19 or, hit from behind, 17, of 30 in a second; so are the steps.
+void goes_away(uint32_t since, HeldEffect& in) {
+    CEntity* const it = hornoad();
+    static uint32_t gone = 0;
+    if (since == 0) check(in.m_object.m_on && in.m_object.cover()->m_item.m_cover.m_covered.size() == 1, "and dissolves: the material lies on it");
+    if (since == 4 && it) {
+        const Seen half = seen(*it, in, "death_half");
+        check(half.is_told && in.m_object.m_alpha > 0.3f && in.m_object.m_alpha < 0.7f, "half dissolved it is drawn only where the material was");
+        if (pictures) check(half.whole > 300 && half.now * 10 > half.whole && half.now * 10 < half.whole * 9, "and is there in part in the picture");
+    }
+    if (since == 12 && it) {
+        const Seen none = seen(*it, in, "death_gone");
+        check(none.is_told && in.m_object.m_alpha <= 0, "after 0.25 seconds it is all dissolved, but still an entity");
+        if (pictures) check(none.whole > 300 && none.now * 100 < none.whole, "and is gone from the picture");
+    }
+    if (!it && !gone) gone = since, std::printf("it is taken away after %u steps\n", gone);
+    if (since == 60) check(gone >= 34 && gone <= 38, "it is taken away when its action says so");
+}
+
+// What an action sets off: she falls and lands, with dust around her feet, the hornoad charges with an effect that hangs on it, flashes as it is hurt, and it dies, bursts and dissolves.
 void acts(uint32_t since, CEntity& samus) {
     static constexpr const char *kDeath = "system/fx/generic/enemydeath.bcptl", *kCharge = "actors/characters/zeta/fx/blockingattackend.bcptl";
-    constexpr uint32_t kFalls = 10, kGoes = 100, kCharges = kGoes + 40, kKills = kCharges + 120, kEnds = kBall - kActions - 1;
+    constexpr uint32_t kFalls = 10, kGoes = 100, kCharges = kGoes + 40, kKills = kCharges + 120, kHurts = kKills - 30, kEnds = kBall - kActions - 1;
     static Vector3 was_at;
     static float ground = 0;
-    static HeldEffect *dust = nullptr, *burst = nullptr, *charge = nullptr;
+    static HeldEffect *dust = nullptr, *burst = nullptr, *charge = nullptr, *dissolves_in = nullptr;
+    static gfx::Image unhurt;
     static uint32_t landed = 0, burst_at = 0, charged = 0, along = 0;
     static float most_off = 0, least_x = 1e9f, most_x = -1e9f;
     CEntity* const it = hornoad();
@@ -376,18 +439,27 @@ void acts(uint32_t since, CEntity& samus) {
         }
         if (charged && since == charged + 6) is_drawn(charge, "charge");
     }
+    if (since == kHurts && it) {
+        unhurt = shown("hurt_not");
+        hurt(*it, 1);
+        const gfx::Image now = shown("hurt");
+        check(is_lit(*it), "a hornoad that is hurt and lives on flashes");
+        if (pictures) check(different_points(unhurt, now) > 300, "and in the picture");
+    }
+    if (since == kHurts + 12 && it) check(!is_lit(*it), "for less than a fifth of a second");
     if (since == kKills) {
         std::printf("the charge's effect comes after %u steps, for %u; from x %.1f to %.1f, %.3f off its joint at most\n", charged - kCharges, along, double(least_x), double(most_x), double(most_off));
         check(charged && most_off < 1 && most_x - least_x > 1, "a hornoad that charges has an effect that goes along with its joint");
         check(landed && it, "the hornoad is there");
         if (!it) return;
         const Vector3 at = it->place.place();
-        Hit hit;
-        hit.m_damage = 1000, hit.m_kinds = 1;
-        life_of(*it)->hit(hit);
+        dissolves_in = dynamic_cast<CFXComponent*>(it->way(Way::kFX))->m_dissolving;
+        check(dissolves_in && !dissolves_in->m_object.m_on, "it has a material to dissolve in");
+        hurt(*it, 1000);
         burst = flying(kDeath), burst_at = burst ? since : 0;
         check(burst && burst->m_object.m_place.place().x == at.x && burst->m_object.m_place.place().y == at.y, "a hornoad that dies bursts where it is");
     }
+    if (burst_at && dissolves_in && since <= burst_at + 60) goes_away(since - burst_at, *dissolves_in);
     if (burst_at && since == burst_at + 6) is_drawn(burst, "death");
     if (since == kEnds) check(landed && burst_at && !flying(kDust) && !flying(kDeath) && !flying(kCharge), "both were seen, and are over"), samus.put_at(was_at);
 }
@@ -640,7 +712,7 @@ int main() {
         run_game(kLast + 1, input, *files, nullptr, &looks);
     }
     std::filesystem::remove_all(folder);
-    const int wanted = pictures ? 93 : 73;
+    const int wanted = pictures ? 103 : 80;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != wanted || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
     return right == wanted && !wrong ? 0 : 1;

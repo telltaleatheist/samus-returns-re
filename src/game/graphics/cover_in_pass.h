@@ -20,6 +20,7 @@ struct CoverItem : DrawnItem {                         // @ 0x001D5B2C
     void show(resource::Resource* file);               // the first material of the file. @ 0x00588ABC
     void stop();                                       // in 0x00588D24
     void step(float seconds) { if (!m_cover.m_covered.empty()) m_model->step(seconds); }   // @ 0x00588DEC
+    void restart();                                    // @ 0x00588DAC
     void add_part(const StringId& name);               // @ 0x00588C4C
     void lay_on(ModelObject& model, bool by_parts);    // by_parts: only on those of m_parts that it has, or on all of it without any. @ 0x00212C44
 
@@ -42,6 +43,8 @@ class CoverInPass : public EffectObject {
     void set_on(bool on) override;                     // off: it is taken off all its models. @ 0x00212BB4
     DrawnItem* item() override { return &m_item; }     // @ 0x005E0694
     void show_file(resource::Resource* file) override;   // @ 0x00580E84
+    CoverInPass* cover() override { return this; }
+    void restart() override { m_item.restart(); }      // @ 0x00588DA4
 
     CoverItem m_item;                                  // +0xD8, another object there
 };

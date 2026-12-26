@@ -46,7 +46,8 @@ void ModelCover::lay_on(ModelObject& model, const StringId& part) {
 }
 
 void ModelCover::take_off(const ModelObject& model) {
-    if (m_material->m_state.depth_write && ModelObject::is_there(&model)) draw_as_before(const_cast<ModelObject&>(model));
+    if (m_material && m_material->m_state.depth_write && ModelObject::is_there(&model))   // FIX (A): as for all
+        draw_as_before(const_cast<ModelObject&>(model));
     std::erase_if(m_covered, [&](const CoveredModel& its) { return its.m_model == &model; });
 }
 

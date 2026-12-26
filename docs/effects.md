@@ -185,10 +185,14 @@ It gets a place, angles, a scale, and a speed that it goes by when the scene's c
 
 ### What an action sets off
 
-An entity's effects part (`CFXComponent`, record 0x79AEA8; `src/game/world/fx_component.h`) gets twenty kinds of events from its actions (0x267B7C). Seven are ported: these two, and five for effects that are [kept by name](#kept-by-name).
+An entity's effects part (`CFXComponent`, record 0x79AEA8; `src/game/world/fx_component.h`) gets twenty kinds of events from its actions (0x267B7C). Eight are ported: these three, and five for effects that are [kept by name](#kept-by-name).
 
-**86, the burst.** A creature that dies dissolves, and an effect goes off where it stands (0x266F50). Only while it is shown, has a model that is shown, and isn't on its way out; and only when its actor file has called `InitDisolveFX`, which makes the material it
-dissolves with. That call's third text names another effect, and an empty one none: a missile has it so. While it dissolves a second event does nothing. That ends as it is turned off, hidden or put away.
+**86, the death.** A creature that dies dissolves within the event's `Time`, mostly 0.25 seconds, and an effect goes off where it stands (0x266F50). Only while it is shown, has a model that is shown, and isn't on its way out; and only when its actor file has called `InitDisolveFX`, which makes the
+[material](#a-material-over-other-models) it dissolves in: its first text's file, or `disolve.bcmdl`, and by its second text one more that fades with it, such as the glow of `disolve_color.bcmdl`. The third text names another effect, and an empty one none: a missile has it so. While it dissolves, and
+once it is gone, a second event does nothing. That ends, and the model is as before, as it is turned off, hidden or put away (0x266EB8). What takes the creature away is another event of the same action, 60: a hornoad goes 0.6 seconds after it.
+
+**62, lit up.** For `Time` seconds a glow lies on the model, `damage.bcmdl`, which all share (0x2666E8). Not while it dissolves, is dead, or has a life part that isn't in play. **No actor file has this event, and nothing ported sets it off:** in code the shields of doors do as they are hit (0x3C6098), falling
+rocks (`CStalactiteMovement`, 0x37064C) and some bosses. Creatures such as the hornoad flash by themselves, without it ([life.md](life.md), "The enemies"). That `InitDamageFX` may name the meshes it lies on is left out.
 
 **114, once.** It takes one of the effects made ahead, or a new one, puts it somewhere and, unless `Name` names it, forgets it. With `LinkType` 0 the event's place and angles are as they are said; with 1 they are seen from the entity, with 2 from its model, with 3 from the joint that `Additional` names
 (0x2648FC). `Target` names another entity for that, `_player_` the player. An effect whose entity, model or joint isn't there stays where it was before. `Scale` is its size.
@@ -196,7 +200,7 @@ dissolves with. That call's third text names another effect, and an empty one no
 With `DropToFloor` it goes onto the floor (0x269F7C): from 5 above the entity, the model or the joint a line goes down for 500, on the layers 1 and 8, and the effect gets the height of the nearest contact. The line is under what the effect is linked to, not under the effect
 itself, so dust that is put 25 to her side lies as high as the ground below her, whatever is beside her. `Target` doesn't count here.
 
-The cartridge's 400 different actor files have 482 events of the kind 114, of which 478 are shown by what is ported, and 84 of 86. In the packs of the first level and of the players it's 59 of 62, and 18. Samus lands (`fallend`, `spinfallend`: `groundlanding.bcptl` at the joint `DC_Floor`, twice) and runs on or turns (`groundlandingrun.bcptl`) with dust.
+The cartridge's 400 different actor files have 482 events of the kind 114, all of which are shown by what is ported, and 84 of 86. In the packs of the first level and of the players it's 59 of 62, and 18. Samus lands (`fallend`, `spinfallend`: `groundlanding.bcptl` at the joint `DC_Floor`, twice) and runs on or turns (`groundlandingrun.bcptl`) with dust.
 
 With `LinkType` 5 the effect hangs on the entity's model and with 6 on one of its joints, and goes along with it ([below](#what-hangs-on-a-model)). So does one on the floor whose joint isn't there. Without a model, or with 6 when `Additional` isn't said, it stays where it is.
 
@@ -237,12 +241,13 @@ With `LinkType` 4, 7, 8 or 9 an effect doesn't hang on anything. The part itself
 
 Without that joint it goes by 0, 0, 0. It ends as the effect is given back, or with the part (0x24A07C). A bomb's pulse goes by 4, until 0.14 seconds after the bomb went off (0x2A4ECC).
 
-**Left out** of the part, each named in the log once when it comes up: effects that are materials (kind 4 of 0x2657FC, 8 calls and 4 events) or the lightning of a Gamma Metroid (kind 5, 3 calls). The kinds of events that no actor file has: 54, 120, 121, 127, 129, 131, 192, 228 and 231. The calls `FXForcePool`, `FXCreateCustomMaterial`, `InitDamageFX` and `InitVulnerableFX`, and those that no file has. The dissolving itself (0x580EB4, 0x212C44) and its way back (kind 62, 0x2666E8): the model stays as it is while the burst goes off.
+**Left out** of the part, each named in the log once when it comes up: the lightning of a Gamma Metroid (kind 5 of 0x2657FC, 3 calls). The kinds of events that no actor file has: 54, 120, 121, 127, 129, 131, 192, 228 and 231. The calls `FXForcePool`, `FXCreateCustomMaterial`, `InitDamageFX` and `InitVulnerableFX`, and those that no file has.
+The other materials that all share (0x1A3BEC): what lies on a boss that nothing hurts (`immune.bcmdl`, 0x26694C) and on what is selected (`selected_hi.bcmdl`, `selected_lo.bcmdl`, 0x267A40).
 What an action switches when it is broken off (in 0x2651D8). What a ragdoll shows (49, 74), and what the special abilities and a frozen or burning creature add in the part's step (0x2691B4) and as she changes (0x267434). Apart from the missile and the bomb, whoever switches an effect by its name in code (0x26A488, 0x1C5C40, 0x17FF4C) doesn't do so yet.
 
 `fx_component` compares both kinds with the original's code from the event down: 2,400 events on drawn entities among drawn shapes, and what hangs again as its model or joint goes elsewhere, twice, and after it has let go. Then 2,880 steps with effects that are kept or go along by themselves: calls, events, scripts, the part's own step, and what becomes of the entity.
-Models are among them, on the original's own objects.
-`effect_in_level` has Samus land, a hornoad charge and die, a missile fly with its flame and its ignition, and a bomb pulse, in the first level.
+Models and materials are among them, on the original's own objects; how a creature dissolves and is lit up is compared after each step, by what the materials are told and what they lie on.
+`effect_in_level` has Samus land, a hornoad charge, flash, die and dissolve, a missile fly with its flame and its ignition, and a bomb pulse, in the first level.
 
 ### What hangs on a model
 
@@ -277,7 +282,10 @@ of some names (0x212C44, 0x21C1C4), and taken off again (0x209B04), or off all a
 - **On a graphics card of today** the depth is just the same both times when both vertex programs work it out alike. Ours do, from the same lines of source, and in the test's picture on a Mac every point agrees. Nothing makes a shader compiler keep to that; Windows and Linux: not checked.
 
 `cover_in_pass` compares the object and what it does to the models with the original's code: 400 materials, 25,265 things done. `draw_cover_0058DA7C` compares the draws, `draw_world_0058F59C` its order among the rest. How its file is loaded isn't compared. `effect_in_level` lays the
-dissolving material on Samus in the first level, which the game never does, and compares pictures of her whole, half gone and gone. **Not used yet:** nothing in play takes one.
+dissolving material on Samus in the first level, which the game never does, and compares pictures of her whole, half gone and gone; and has a hornoad die as the game does.
+
+**Who has one:** every creature that dissolves, for its death. And kind 4 of an effect (0x2657FC), 8 calls in the actor files and 4 events: on Samus and the Morph Ball (`ShieldImmuneFX`), as she becomes the ball, and in cutscenes. Such a one is laid on its entity's own model as it is switched on (0x1E0858),
+wherever its `LinkType` would put it, and taken off as it is switched off or its entity is turned off. It isn't hidden with its entity.
 
 **Not ported:** lights and models that hang on a model (0x3AA630 has the models').
 

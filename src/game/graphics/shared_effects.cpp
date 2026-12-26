@@ -1,6 +1,7 @@
 #include "game/graphics/shared_effects.h"
 
 #include <algorithm>
+#include <initializer_list>
 
 #include "game/graphics/frame_drawing.h"
 #include "game/graphics/held_effect.h"
@@ -21,17 +22,18 @@ std::unique_ptr<SharedEffects> effects;
 // (0x0016E6A4 frees it and gets the same place again): docs/effects.md, "In the scene".
 class EffectFolders {
  public:
-    EffectFolders() : resources_(g_shader_list->resources()) {
-        for (const char* folder : {"system/fx/textures/", "system/fx/textures/additional/", ""}) resources_.push_folder(StringId(folder));
+    explicit EffectFolders(std::initializer_list<const char*> folders = {"system/fx/textures/", "system/fx/textures/additional/", ""}) : resources_(g_shader_list->resources()), count_(folders.size()) {
+        for (const char* folder : folders) resources_.push_folder(StringId(folder));
     }
     ~EffectFolders() {
-        for (int i = 0; i < 3; ++i) resources_.pop_folder();
+        for (size_t i = 0; i < count_; ++i) resources_.pop_folder();
     }
     EffectFolders(const EffectFolders&) = delete;
     EffectFolders& operator=(const EffectFolders&) = delete;
 
  private:
     resource::ResourceManager& resources_;
+    size_t count_;
 };
 
 bool is_drawing() { return g_shader_list && g_frame_drawing; }   // the tests without drawing have no effects
@@ -67,7 +69,10 @@ bool EffectPool::is_whole() const {
     return free == m_effects.size();
 }
 
-SharedEffects::~SharedEffects() { end_all(); }
+SharedEffects::~SharedEffects() {
+    if (m_hurt) give_back(m_hurt);
+    end_all();
+}
 
 void SharedEffects::make_ahead(const StringId& name, uint32_t count, bool more) {
     if (!is_drawing()) return;
@@ -83,12 +88,24 @@ void SharedEffects::make_ahead(const StringId& name, uint32_t count, bool more) 
     }
 }
 
-HeldEffect* SharedEffects::take(const StringId& name, bool made_ahead, bool model) {
+HeldEffect* SharedEffects::take(const StringId& name, bool made_ahead, EffectKind kind) {
     if (!is_drawing()) return nullptr;
     const auto pool = made_ahead ? m_pools.find(name.hash()) : m_pools.end();
     if (HeldEffect* const free = pool != m_pools.end() ? pool->second->take() : nullptr) return free;
     const EffectFolders folders;
-    return hold_effect(name, kPassWorld, model);
+    return hold_effect(name, kPassWorld, kind);
+}
+
+HeldEffect* SharedEffects::make_cover(const StringId& name, bool in_pass) {
+    if (!is_drawing()) return nullptr;
+    const EffectFolders folders{"system/fx/textures/", "system/engine/models/textures/"};
+    return hold_effect(name, in_pass ? kPassWorld : -1, EffectKind::kCover);
+}
+
+HeldEffect* SharedEffects::hurt_cover() {
+    static const StringId kFile("system/engine/models/damage.bcmdl");
+    if (!m_hurt) m_hurt = make_cover(kFile, true);
+    return m_hurt;
 }
 
 void SharedEffects::begin(HeldEffect* effect) {

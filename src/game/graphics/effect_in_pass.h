@@ -12,6 +12,7 @@ class Resource;
 namespace msr::game {
 
 struct ParticleSystem;
+class CoverInPass;
 
 struct EffectItem : DrawnItem {                        // @ 0x001F86D0
     static constexpr uint32_t k3dsSize = 0xAC;
@@ -59,6 +60,7 @@ class EffectObject : public PassObject {
     virtual bool is_model() const { return false; }
     // What only particles do.
     virtual ParticleSystem* particles() { return nullptr; }
+    virtual CoverInPass* cover() { return nullptr; }   // itself, when it is a material over models
     virtual void restart() {}                          // @ 0x0057D560
     virtual void end_after_last() {}
     virtual bool is_alive() const { return true; }     // @ 0x005E0464

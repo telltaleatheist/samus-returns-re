@@ -31,7 +31,8 @@ METHODS = guest.RETURN + 0x800                      # an effect's functions, a w
 OTHER, HER, JOINT = b"other", b"_player_", b"DC_Joint"
 VISIBLE, MODEL, SHOWN, GOING, HAS_JOINT, LEVEL = (1 << i for i in range(6))
 COUNT_OF_MATRICES = 9                               # of the entity, of her and of the other: where it is, its model and its joint
-effects, floors, went, found = [], [], [], collections.Counter()
+effects, covers, floors, went, found = [], [], [], [], collections.Counter()   # covers: materials to lay on a model, which stay to the end
+BEFORE = 5.0                                        # what the clock of a material's animation says until it begins anew
 
 
 def bits(value):
@@ -79,13 +80,79 @@ def taken():
 
 
 def modeled():
-    """A model as an effect is the original's own (0x57D564) but for its file: this is where that is asked for."""
+    """A model or a material as an effect is the original's own (0x57D564, 0x194F68) but for its file: this is where that is asked for."""
+    if scene.pop("is a material"):
+        cover(scene.pop("made"), guest.said(guest.arg(1)))
+        return 1
     effects.append({"held": scene.pop("made"), "name": guest.said(guest.arg(1)) + " model", "model": True, "begun": False, "along": False})
     return 1
 
 
 def model_made(*_):
-    scene["made"] = guest.arg(0)
+    scene["made"], scene["is a material"] = guest.arg(0), False
+
+
+def material_made(*_):
+    scene["made"], scene["is a material"] = guest.arg(0), True
+
+
+def cover(held, name):
+    """Its file is one animation with a clock; what it lies on is only noted."""
+    model, all_of_it, clock = room(0x40), room(4), room(0x10)
+    guest.put(model + 0x24, 1)
+    guest.put(model + 0x38, all_of_it)
+    guest.put(all_of_it, clock)
+    guest.put(clock + 0xC, bits(BEFORE))
+    covers.append({"held": held, "name": name, "laid": [], "in": name == "hurt", "model": model, "clock": clock})
+
+
+def shown_file():
+    its = covers[-1]
+    guest.put(guest.arg(0) + 0x44, its["model"])
+    guest.put(guest.arg(0) + 0x74, bits(1))
+    return 0
+
+
+def laid():
+    of(guest.arg(0))["laid"].append(guest.arg(1))
+    return 0
+
+
+def taken_off():
+    if not guest.arg(0):
+        return 0                                    # another that all share, which ours leaves out
+    its = of(guest.arg(0))
+    its["laid"] = [each for each in its["laid"] if each != guest.arg(1)]
+    return 0
+
+
+def all_taken_off():
+    next(each for each in covers if word(each["held"] + 0x110) + 0x48 == guest.arg(0))["laid"].clear()
+    return 0
+
+
+def put_in(there):
+    """In the world's pass, the first, or out of it."""
+    def one():
+        if guest.arg(2) == 0:
+            for its in covers:
+                if its["held"] == guest.arg(1) - 4:
+                    its["in"] = there
+        return 0
+    return one
+
+
+def cover_stands(at):
+    """What it is told, how it fades, how often it lies on a model, whether it is in a pass, and whether it has begun anew since the last time."""
+    if not at:
+        return "none"
+    its, numbers = of(at), (word(at + 0x100), word(at + 0xF4), word(at + 0xF8), word(at + 0xFC), word(at + 0xCC), word(word(at + 0x110) + 0x74))
+    anew = word(its["clock"] + 0xC) == 0
+    guest.put(its["clock"] + 0xC, bits(BEFORE))
+    found["anew"] += anew
+    found["laid"] += bool(its["laid"])
+    flags = byte(at + 0xE5), byte(at + 0xE4), byte(at + 0xE3), byte(at + 0x109), byte(at + 0x10B), its["in"], anew
+    return " ".join([its["name"], *(str(int(bool(flag))) for flag in flags), str(len(its["laid"])), *(f"{n:x}" for n in numbers)])
 
 
 def model_stands(held):
@@ -96,7 +163,7 @@ def model_stands(held):
 
 
 def of(at):
-    return next(each for each in effects if each["held"] == at)
+    return next(each for each in effects + covers if each["held"] == at)
 
 
 def told(what):
@@ -176,20 +243,6 @@ def joint():
     return 1
 
 
-def material():
-    at, its = room(0x200), room(0x100)
-    guest.put(at + 0x110, its)
-    guest.put(guest.arg(2), at)
-    return 0
-
-
-def material_on(on):
-    def one():
-        uc.mem_write(guest.arg(0) + 0xD1, bytes([on]))
-        return 0
-    return one
-
-
 def entity_of_name():
     if guest.said(guest.arg(1)) not in (OTHER.decode(), "nobody"):
         raise SystemExit("the original looks for an entity that nobody named")
@@ -198,12 +251,12 @@ def entity_of_name():
 
 scene = {}
 SCRIPTS = {"SetAllEffectsActive": 0x2690A0, "SetEffectActive": 0x267388, "SetEffectEnabled": 0x267580}
-nothing = (0x1E07F0, 0x209B04, 0x212C44, 0x1D8124, 0x267A34, 0x19B27C, 0x16C8BC, 0x16C864, 0x18FDA0, 0x1A3BEC, 0x1B28E8)
-for at, its in ({each: lambda: guest.arg(0) for each in nothing} | {0x6A3ED0: taken, 0x1C534C: begins, 0x19E630: joint, 0x17E190: material, 0x580EB4: material_on(1), 0x212BB4: material_on(0), 0x1C5E0C: entity_of_name,
+nothing = (0x1D8124, 0x267A34, 0x16C8BC, 0x16C864, 0x18FDA0, 0x1A3BEC, 0x1B28E8)
+for at, its in ({each: lambda: guest.arg(0) for each in nothing} | {0x6A3ED0: taken, 0x1C534C: begins, 0x19E630: joint, 0x212C44: laid, 0x209B04: taken_off, 0x217874: all_taken_off, 0x588ABC: shown_file, 0x1C5E0C: entity_of_name,
                  0x1A5654: lambda: scene["entities"][1]["at"],
                  METHODS + 0x08: told("place"), METHODS + 0x0C: told("angles"), METHODS + 0x10: told("scale"), METHODS + 0x14: gives_place, 0x1D440C: switched, 0x5E0A50: joint_number, 0x1D9AA8: numbered_joint,
                  METHODS + 0x2C: keeps("emits", lambda: guest.arg(1) == 1), METHODS + 0x4C: keeps("with_scene", lambda: guest.arg(1)), METHODS + 0x50: keeps("speed", lambda: s(0)),
-                 METHODS + 0x88: lambda: 0, METHODS + 0x84: restarted, METHODS + 0x44: culled, METHODS + 0x8C: lambda: 0, METHODS + 0x40: lambda: scene["alive"], 0x19B120: lambda: 0, 0x1B17B8: modeled, 0x57FA68: lambda: 0, 0x19B1B4: lambda: 0, 0x2498D0: lambda: 0}).items():
+                 METHODS + 0x88: lambda: 0, METHODS + 0x84: restarted, METHODS + 0x44: culled, METHODS + 0x8C: lambda: 0, METHODS + 0x40: lambda: scene["alive"], 0x19B120: lambda: 0, 0x1B17B8: modeled, 0x57FA68: lambda: 0, 0x19B1B4: put_in(True), 0x19B27C: put_in(False), 0x2498D0: lambda: 0}).items():
     guest.CALLED[at] = its
     if at not in guest.HOOKS:
         guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
@@ -211,6 +264,7 @@ guest.CALLED[0x1D8124] = lambda: 0
 uc.hook_del(guest.HOOKS.pop(0x1D1318))                # a text out of a call: the original's own
 uc.hook_add(guest.UC_HOOK_CODE, lambda *_: floors.append(1), begin=0x6B93CC, end=0x6B93CC)   # it is told of a floor
 uc.hook_add(guest.UC_HOOK_CODE, model_made, begin=0x57D564, end=0x57D564)
+uc.hook_add(guest.UC_HOOK_CODE, material_made, begin=0x194F68, end=0x194F68)
 uc.hook_add(guest.UC_HOOK_CODE, given_back, begin=0x142AA4, end=0x142AA4)
 
 
@@ -247,9 +301,18 @@ class Original(shapes.Original):
             if which == ord("S"):
                 uc.reg_write(guest.arm.UC_ARM_REG_S0, bits(0.25))
                 guest.call(0x2691B4, self.part)
+                for its in covers:                       # as if each that is on had faded halfway by itself
+                    if byte(its["held"] + 0xE5):
+                        guest.put(word(its["held"] + 0x110) + 0x74, bits(0.5))
             if chr(which) in "IOARV":
                 guest.call({"I": 0x26A49C, "O": 0x2651D8, "A": 0x26B724, "R": 0x265604, "V": 0x265544}[chr(which)], self.part, b)
             return self.kept()
+        if what == "D":                         # its life part: none, in play, dead, or not in play
+            guest.put(scene["life"] + 8, scene["entities"][0]["at"])
+            uc.mem_write(scene["life"] + 0x18, bytes([which != 3]))
+            uc.mem_write(scene["life"] + 0x51, bytes([2 if which == 2 else 1]))
+            guest.put(scene["entities"][0]["at"] + 0x12C, scene["life"] if which else 0)
+            return None
         if what in "OAV":                       # turned off, put away, shown or hidden
             guest.call({"O": 0x2651D8, "A": 0x26B724, "V": 0x265544}[what], self.part, a)
             return None
@@ -268,7 +331,8 @@ class Original(shapes.Original):
     def make(self, given, texts):
         guest.call(0x26BA44, room(0x108))
         self.part = uc.reg_read(guest.R[0])
-        scene["entities"] = []
+        scene["entities"], scene["life"] = [], room(0x60)
+        covers.clear()
         went.clear()
         for i in range(3):
             entity, updater, held, item = room(0x1C8), room(0x2E4), room(0x1B4), room(0x2C8)
@@ -281,6 +345,11 @@ class Original(shapes.Original):
         guest.call(0x18F964)
         guest.put(word(word(0x76F360) + 0x210) + 4, uc.reg_read(guest.R[0]))
         guest.put(word(0x76F218) + 4, 0, 0, 0, uc.reg_read(guest.R[0]))   # who takes effects along, and where the room for that comes from
+        guest.call(0x194F68, shared := room(0x114))      # what all share who were hurt
+        cover(shared, "hurt")
+        guest.put(word(0x76F218) + 0x40, shared)
+        uc.reg_write(guest.R[0], word(shared + 0x110))
+        shown_file()
         if given:
             call = room(0x34)
             guest.put(call + 4, word(0x708628))
@@ -361,6 +430,9 @@ class Original(shapes.Original):
         went.clear()
         for i in range(count):
             row, held = rows + 12 * i, word(rows + 12 * i)
+            if any(each["held"] == held for each in covers):
+                said.append(" ".join([guest.said(names + 4 * i), *(str(byte(row + n)) for n in range(4, 8)), cover_stands(held)]))
+                continue
             its, hangs = of(held), word(held + 0x118) != 0
             if "model" in its and not hangs:
                 its |= model_stands(held)
@@ -369,17 +441,21 @@ class Original(shapes.Original):
             said.append(" ".join([guest.said(names + 4 * i), *(str(int(bool(flag))) for flag in flags), *(f"{n:x}" for n in numbers)]))
             if "model" not in its:
                 uc.mem_write(held + 0x111, b"\0")
-        return said
+        return said + self.lit()
 
-    @staticmethod
-    def said():
+    def lit(self):
+        """The two materials that it dissolves in, and whether it is lit up as one that was hurt."""
+        return [f"dissolves {cover_stands(word(self.part + 0x8C))}", f"and {cover_stands(word(self.part + 0x90))}",
+                f"hurt {word(self.part + 0x78):x} {int(word(self.part + 0xCC) != 0)} {cover_stands(word(word(0x76F218) + 0x40))}"]
+
+    def said(self):
         for each in effects:
             each["along"] |= word(each["held"] + 0x118) != 0
             if "model" in each and not each["along"]:
                 each |= model_stands(each["held"])
             if not (byte(each["held"] + 0x10C) == 1 if "model" in each else each["emits"]) or not each["begun"]:
                 raise SystemExit("the original takes an effect that it doesn't begin")
-        return [" ".join([each["name"], "along", *(f"{n:x}" for n in (*words(each["held"] + 0x20, 16), *words(each["held"] + 0x6C, 3)))]) if each["along"] else " ".join([each["name"], *(f"{n:x}" for n in (*each["place"], *each["angles"], *each["scale"], each["with_scene"], each["speed"], byte(each["held"] + 0xE5)))]) for each in effects]
+        return [" ".join([each["name"], "along", *(f"{n:x}" for n in (*words(each["held"] + 0x20, 16), *words(each["held"] + 0x6C, 3)))]) if each["along"] else " ".join([each["name"], *(f"{n:x}" for n in (*each["place"], *each["angles"], *each["scale"], each["with_scene"], each["speed"], byte(each["held"] + 0xE5)))]) for each in effects] + self.lit()
 
 
 # --- what is asked --------------------------------------------------------------------------------------------------------------
@@ -428,14 +504,15 @@ def asked(rng):
     flag, three = lambda: rng.random() < 0.5, lambda numbers: [("f", rng.choice(numbers)) for _ in range(3)]
     asks = rng.choice(("make", "make", "make", "link", "size", "view", "starts off", "event", "event", "event", "event", "event", "script", "script", "own", "own", "own"))
     if asks == "event":
-        kind = rng.choice((114, 115, 116, 128, 128, 130, 130, 132))
+        kind = rng.choice((114, 115, 116, 128, 128, 130, 130, 132, 62, 86))
         if kind == 114:
-            rows = [("Type", "i", rng.choice((0, 0, 3))), ("LinkType", "i", rng.randrange(10)), ("DropToFloor", "b", False), ("Path", "s", rng.choice((b"one", b"two"))), ("Name", "s", rng.choice((name, name, b""))),
+            rows = [("Type", "i", rng.choice((0, 0, 3, 4))), ("LinkType", "i", rng.randrange(10)), ("DropToFloor", "b", False), ("Path", "s", rng.choice((b"one", b"two"))), ("Name", "s", rng.choice((name, name, b""))),
                     ("Additional", "s", JOINT), ("Scale X", "f", 3)]
         else:
             maybe = {115: [("Time", "f", 1.5), ("IntensityDst", "f", 0.25), ("IntensitySrc", "f", rng.choice((0.75, -0.5))), ("EnableBefore", "b", flag()), ("DisableAfter", "b", flag())],
+                     62: [("Time", "f", rng.choice((0.25, 0.4, 0.75)))], 86: [("Time", "f", 0.5)],
                      128: [("Enable", "b", flag()), ("Reset", "b", flag())], 130: [("Active", "b", flag()), ("DisableOnEmpty", "b", flag())]}.get(kind, [])
-            rows = [("Name", "s", name), *(row for row in maybe if rng.random() < 0.8)]
+            rows = [("Name", "s", name), *(row for row in maybe if kind in (62, 86) or rng.random() < 0.8)]
             rng.shuffle(rows)
         data = values(rows)
         return f"event {kind}", dict(what="H", which=kind, a=len(data), more=data)
@@ -445,7 +522,7 @@ def asked(rng):
     how = 0
     if asks == "make":
         function, how = "FXCreateAndLink", rng.choice((0, 1, 3, 3))
-        given = [("s", name), ("s", rng.choice((b"one", b"two"))), ("s", rng.choice((b"", b"", OTHER))), ("s", rng.choice((JOINT, JOINT, b"none"))), ("i", rng.choice((0, 0, 3, 259))), ("i", rng.randrange(10)),
+        given = [("s", name), ("s", rng.choice((b"one", b"two"))), ("s", rng.choice((b"", b"", OTHER))), ("s", rng.choice((JOINT, JOINT, b"none"))), ("i", rng.choice((0, 0, 3, 259, 4, 260))), ("i", rng.randrange(10)),
                  *three((0, 5, -40)), *three((0, 1.5)), ("b", flag()), ("b", flag()), *three((1, 1.0005, 3))]
         given = given[:rng.choice((6, 9, 12, 13, 14, 17, 17))]
     elif asks == "link":
@@ -464,17 +541,20 @@ def asked(rng):
 
 
 def kept(rng, both, spots):
-    both.do("N", 0, 0)
+    texts = rng.choice((None, b"", b"\0\0\0", b"dark\0glow\0\0", b"dark\0\0burst\0", b"\0glow\0"))
+    both.do("N", int(texts is not None), len(texts or b""), more=texts or b"")
     effects.clear()
     both.do("S", MODEL | SHOWN | HAS_JOINT, bits(1), more=b"".join(matrix(rng, spots) for _ in range(COUNT_OF_MATRICES)))
     for _ in range(60):
         how = sum(bit for bit, chance in ((MODEL, 0.9), (SHOWN, 0.9), (HAS_JOINT, 0.8), (LEVEL, 0.9)) if rng.random() < chance)
         if rng.random() < 0.3:
-            both.do("S", how, bits(rng.choice((1, 0.4))), more=b"".join(matrix(rng, spots) for _ in range(COUNT_OF_MATRICES)))
+            both.do("S", how | (GOING if rng.random() < 0.05 else 0), bits(rng.choice((1, 0.4))), more=b"".join(matrix(rng, spots) for _ in range(COUNT_OF_MATRICES)))
+        if rng.random() < 0.1:
+            both.do("D", rng.randrange(4))
         what, step = asked(rng)
         said = both.do(**step)
         found[what] += 1
-        found["kept"] = max(found["kept"], sum(not each.startswith(("flies ", "is given back ")) for each in said))
+        found["kept"] = max(found["kept"], sum(not each.startswith(("flies ", "is given back ", "dissolves ", "and ", "hurt ")) for each in said))
         for each in ("flies", "is given back"):
             found[each] += sum(line.startswith(each + " ") for line in said)
 
@@ -513,7 +593,7 @@ def drawn(rng):
                 else:
                     kind, (what, data) = 114, shown_once(rng, how)
                 floors.clear()
-                said = both.do("E", kind, len(data), more=data)
+                said = both.do("E", kind, len(data), more=data)[:-3]
                 found["on a floor that is there"] += bool(floors)
                 if len(said) > 1:
                     raise SystemExit("the original shows more than one")
@@ -524,9 +604,9 @@ def drawn(rng):
                     found["on the floor, but going along"] += what.startswith("on")
                 was_put = said and said[0].split()[1:4] != [f"{bits(v):x}" for v in (1, 2, 3)]
                 found[f"{what}: {'none' if not said else 'an effect' if was_put else 'an effect that is put nowhere'}"] += 1
-    least = {"on a floor that is there": 80, "burst: an effect": 40, "burst: none": 40, **{f"{how} by {link}: an effect": 25 for how in ("put", "on the floor") for link in range(4)}, **{f"put by {link}: an effect": 25 for link in range(4, 10)}, "on the floor, but going along": 5, "put by 3: an effect that is put nowhere": 10,
+    least = {"on a floor that is there": 40, "burst: an effect": 40, "burst: none": 40, **{f"{how} by {link}: an effect": 25 for how in ("put", "on the floor") for link in range(4)}, **{f"put by {link}: an effect": 25 for link in range(4, 10)}, "on the floor, but going along": 5, "put by 3: an effect that is put nowhere": 10,
              "flies": 40, "is given back": 100, "kept": 4, **{each: 50 for each in ("FXCreateAndLink", "FXDisableOnStart", "FXEnableCulling", "FXLink", "FXSetScale", *SCRIPTS)},
-             **{f"event {kind}": 50 for kind in (114, 115, 116, 128, 130, 132)}, **{f"own {each}": 20 for each in "IOARVS"}}
+             **{f"event {kind}": 50 for kind in (62, 86, 114, 115, 116, 128, 130, 132)}, "anew": 40, "laid": 400, **{f"own {each}": 20 for each in "IOARVS"}}
     if short := [each for each, count in least.items() if found[each] < count]:
         raise SystemExit(f"too few of {short}: {dict(found)}")
     return ", ".join(f"{count} {what}" for what, count in sorted(found.items()))

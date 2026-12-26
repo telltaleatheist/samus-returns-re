@@ -11,6 +11,7 @@
 namespace msr::game {
 
 struct HeldEffect;
+enum class EffectKind : uint8_t;
 
 // Those of one file. Vtable 0x006E076C.
 struct EffectPool {                                    // @ 0x0019BACC
@@ -54,8 +55,10 @@ class SharedEffects {                                  // @ 0x001A3BEC
     // Null when there is no such file, and where nothing is drawn. By `speed` it goes instead of by the scene's, unless that is 1. @ 0x001A058C
     HeldEffect* fire(const StringId& name, const Vector3& place, const Vector3& angles, float speed, const Vector3& scale);
     // The two halves of it, for who places one otherwise. Taken it isn't given back by itself, and may still be where it was before; null as with `fire`.
-    // Not `made_ahead`: one of its own, whatever was made ahead. `model`: its file is a model's, which 0x002657FC does itself.
-    HeldEffect* take(const StringId& name, bool made_ahead = true, bool model = false);   // @ 0x006A3ED0
+    // Not `made_ahead`: one of its own, whatever was made ahead. Those that aren't of particles 0x002657FC makes itself.
+    HeldEffect* take(const StringId& name, bool made_ahead = true, EffectKind kind = EffectKind{});   // @ 0x006A3ED0
+    HeldEffect* make_cover(const StringId& name, bool in_pass);   // a material to lay on models, on; its textures are looked for among those of models too. In 0x001A3BEC and 0x0026A5E8
+    HeldEffect* hurt_cover();                          // the one that all share who flash as they are hurt; null as with `take`
     void begin(HeldEffect* effect);                    // it is on, and given back once it is over
     void let_fly(HeldEffect* effect);                  // the second alone. @ 0x001C534C
     void give_back(HeldEffect* effect);                // one that was taken and doesn't fly. @ 0x00142AA4
@@ -65,6 +68,7 @@ class SharedEffects {                                  // @ 0x001A3BEC
 
     // Left out: the damage numbers (its +0x0C to +0x34 and from +0x168 on).
     std::vector<std::unique_ptr<EffectFollower>> m_followers;  // +0x04, the last one made first
+    HeldEffect* m_hurt = nullptr;                      // +0x40, made when first asked for; the original makes it and six more, not used yet, at once
     std::map<uint32_t, std::unique_ptr<EffectPool>> m_pools;   // +0x5C, by the names' hashes
     std::vector<HeldEffect*> m_fired;                  // +0xB4, in order
     std::vector<uint32_t> m_unused;                    // +0x124, pools that nobody asks for any more and that got their last one back

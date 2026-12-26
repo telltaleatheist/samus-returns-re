@@ -9,13 +9,15 @@
 
 namespace msr::game {
 
+enum class EffectKind : uint8_t { kParticles = 0, kModel = 3, kCover = 4 };   // what an effect is made of, by an actor file's numbers
+
 struct HeldEffect {                                    // @ 0x001D42E8
     static constexpr uint32_t k3dsSize = 0x1D8;
 
-    static constexpr uint32_t kOfParticles = 0x0609F001, kModel = 0x0509F001;
+    static constexpr uint32_t kOfParticles = 0x0609F001, kModel = 0x0509F001, kCover = 0x0409F001;
 
     HeldEffect() : HeldEffect(std::make_unique<EffectInPass>(), kOfParticles) {}
-    HeldEffect(std::unique_ptr<EffectObject> object, uint32_t marks) : m_marks(marks), m_owned(std::move(object)), m_object(*m_owned) {}   // a model's @ 0x0057D564
+    HeldEffect(std::unique_ptr<EffectObject> object, uint32_t marks) : m_marks(marks), m_owned(std::move(object)), m_object(*m_owned) {}   // a model's @ 0x0057D564, a material's @ 0x00194F68
     ~HeldEffect();                                     // out of its pass
     HeldEffect(const HeldEffect&) = delete;
     HeldEffect& operator=(const HeldEffect&) = delete;
@@ -40,7 +42,7 @@ struct HeldEffect {                                    // @ 0x001D42E8
     Attachment m_attachment{*this};                          // +0x118, what it hangs on
 };
 
-// Null when there is no such file. `model`: the file is a model's. Its first step begins it. In 0x001C3164, which also keeps a table of all effects, for their numbers.
-HeldEffect* hold_effect(const StringId& name, int32_t pass, bool model = false);
+// Null when there is no such file. A pass below 0 is none. Its first step begins it. In 0x001C3164, which also keeps a table of all effects, for their numbers.
+HeldEffect* hold_effect(const StringId& name, int32_t pass, EffectKind kind = EffectKind::kParticles);
 
 }  // namespace msr::game
