@@ -72,8 +72,10 @@ int main() {
             for (const Field& f : *c->fields) {   // something else in every field first
                 if (!f.offset) continue;
                 const char letter = letter_of(f.initial);
-                if (letter == 's' && f.kind != Field::kProperty) f.set(*b->object, "before");
-                else std::memset(reinterpret_cast<char*>(b->object) + f.offset(), 0x55,
+                if (letter == 's' && f.set) f.set(*b->object, "before");
+                // A text now says so. An enum doesn't, and gets a number that is none of its own; a text's pointer must stay whole.
+                if (letter != 's' || shown(f.get(*b->object)) != "\"before\"")
+                    std::memset(reinterpret_cast<char*>(b->object) + f.offset(), 0x55,
                                  letter == 'v' ? 12 : letter == 'b' || letter == 's' ? 1 : 4);
             }
             b->object->set_defaults();

@@ -50,14 +50,19 @@ def source_classes():
 
 
 class Seen(Layouts):
-    """A class with members that have no one place on the 3DS (a standard string or vector) keeps its record, vtable and
-    k3dsSize, and no offsets. One that registers such a member fails where its fields are compared."""
+    """A class with members that have no one place on the 3DS (a standard string or vector) keeps its record, vtable, k3dsSize
+    and the offsets of its other members. One that registers such a member fails where its fields are compared."""
 
     def _open(self, c, raw):
         try:
             super()._open(c, raw)
         except RuntimeError:
-            c.leaves, c.size = [], c.size or 0
+            c.leaves, c.size = [(*leaf[:1], leaf[1] + there, leaf[2] + here, *leaf[3:]) for base, there, here in c.bases for leaf in base.leaves or []], c.size or 0
+            for name, there, line, member in raw[c.name]:
+                try:
+                    self._leaves(f"{c.name}::{name}", name, there, line, member, raw, c.leaves)
+                except RuntimeError:
+                    pass
 
 
 def layouts():
