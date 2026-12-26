@@ -4338,7 +4338,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001EB828	44				unknown	none	no evidence	src/game/reflection/class.cpp		
 001EB854	292	32			unknown	none	no evidence	src/game/world/blocks.cpp place_of_model	blocks blocks_real	
 001EB978	92				unknown	none	no evidence			
-001EB9D4	36	4			unknown	none	no evidence			
+001EB9D4	36	4			unknown	none	no evidence	src/game/world/samus_hanging.cpp	samus_hangs samus_hangs_in_first_level	
 001EB9F8	4				unknown	none	no evidence			001EB9FC
 001EB9FC	64				unknown	none	no evidence	src/game/world/character_movement.cpp	movements movements_real	
 001EBA3C	60				world	weak	related code 0.67, strength 1.4: callers	src/game/world/blocks.cpp between_0_and_1	blocks blocks_real	
@@ -4367,7 +4367,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001ECC44	588	24			unknown	none	no evidence	src/game/collision/space.cpp	shapes_in_space	
 001ECE90	408				unknown	none	no evidence	src/game/collision/collider.cpp	collision_spaces	
 001ED028	44	4		833	collision	high	file 833: reads its variable 00757338	src/game/world/block_walls.cpp BlockGroup::find_walls	blocks blocks_real	
-001ED054	64				collision	likely	related code 0.92, strength 2.4: callers, neighbors			
+001ED054	64				collision	likely	related code 0.92, strength 2.4: callers, neighbors	src/game/collision/collider.cpp Collider::tell_of_change	samus_hangs	
 001ED094	100				unknown	none	no evidence	src/game/graphics/animation.cpp find	animations animations_real	
 001ED0F8	16				unknown	none	no evidence	src/game/graphics/surroundings_drawing.cpp	world_fog_reach_001D993C	
 001ED108	52				unknown	none	no evidence	src/game/graphics/camera.cpp	camera_steps_0057E82C	
@@ -8190,7 +8190,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002C42C0	4			739	samus	high	class 00791CE4: vtable			
 002C42C4	84			739	samus	high	file 739: between 002C42C0 and 002C5074	src/game/world/samus_movement.cpp	samus_falls samus_falls_in_levels	
 002C4318	32			739	samus	high	file 739: between 002C42C0 and 002C5074			
-002C4338	1512	32		739	samus	high	file 739: between 002C42C0 and 002C5074			
+002C4338	1512	32		739	samus	high	file 739: between 002C42C0 and 002C5074	src/game/world/samus_hanging.cpp CSamusMovement::find_edge	samus_hangs samus_hangs_in_first_level	
 002C4920	436	20		739	samus	high	file 739: between 002C42C0 and 002C5074			
 002C4AD4	936	56		739	samus	high	file 739: between 002C42C0 and 002C5074	src/game/world/samus_movement.cpp CSamusMovement::turn_round	samus_walks samus_walks_in_first_level	
 002C4E7C	144	4		739	samus	high	file 739: between 002C42C0 and 002C5074	src/game/world/samus_movement.cpp CSamusMovement::stop	samus_walks samus_walks_in_first_level	
@@ -10822,16 +10822,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0036E0F4	16			582	enemies	high	class 0078B5FC: vtable			
 0036E104	56				unknown	none	no evidence			
 0036E13C	16				samus	weak	related code 0.81, strength 3.0: callers, neighbors			0036E14C
-0036E14C	20				samus	likely	related code 0.90, strength 3.1: callers, neighbors			
+0036E14C	20				samus	likely	related code 0.90, strength 3.1: callers, neighbors	src/game/world/samus_hanging.cpp	samus_hangs samus_hangs_in_first_level	
 0036E160	1424	28		1082	samus	high	file 1082: reads its variable 007C4000			
-0036E6F0	260	4		1082	samus	high	file 1082: between 0036E160 and 0036EAE8			
+0036E6F0	260	4		1082	samus	high	file 1082: between 0036E160 and 0036EAE8	src/game/world/samus_hanging.cpp SamusHanging::collider_changed	samus_hangs samus_hangs_in_first_level	
 0036E7F4	688	40		1082	samus	high	file 1082: between 0036E160 and 0036EAE8	src/game/world/samus_movement.cpp CSamusMovement::fall_in_air	samus_walks samus_walks_in_first_level	
 0036EAA4	4			1082	samus	high	file 1082: between 0036E160 and 0036EAE8			
 0036EAA8	4			1082	samus	high	file 1082: between 0036E160 and 0036EAE8			
 0036EAAC	48			1082	samus	high	file 1082: between 0036E160 and 0036EAE8			
 0036EADC	8			1082	samus	high	file 1082: between 0036E160 and 0036EAE8			
 0036EAE4	4			1082	samus	high	file 1082: between 0036E160 and 0036EAE8			
-0036EAE8	2336	76		1082	samus	high	file 1082: reads its variable 007C4018			
+0036EAE8	2336	76		1082	samus	high	file 1082: reads its variable 007C4018	src/game/world/samus_hanging.cpp CSamusMovement::take_hold	samus_hangs samus_hangs_in_first_level	
 0036F408	152	12	create	742	world	high	class 00791E7C: create			
 0036F4A0	608	36		742	world	high	file 742: reads its variable 00791E7C			
 0036F700	4			678	world	high	class 0078F14C: vtable			0036F704
@@ -12114,16 +12114,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003BAA74	236	12		119	samus	high	file 119: between 003BAA70 and 003BAB60	src/game/graphics/animation_nodes.cpp CSamusBaseAnimationNode::choose	samus_aims samus_aims_in_first_level	
 003BAB60	112	4		119	samus	high	class 0077A1A8: vtable			
 003BABD0	4				samus	likely	related code 1.00, strength 2.0: neighbors			
-003BABD4	648	12			samus	likely	related code 0.95, strength 3.2: callers, shared data, neighbors			
+003BABD4	648	12			samus	likely	related code 0.95, strength 3.2: callers, shared data, neighbors	src/game/world/samus_hanging.cpp CSamusMovement::hear_stick_hanging	samus_hangs samus_hangs_in_first_level	
 003BAE5C	156	8			samus	likely	related code 1.00, strength 2.0: neighbors			
-003BAEF8	300				samus	likely	related code 1.00, strength 3.1: callers, neighbors			
-003BB024	1156	32		1081	samus	high	file 1081: reads its variable 007C3F94			
+003BAEF8	300				samus	likely	related code 1.00, strength 3.1: callers, neighbors	src/game/collision/collider.cpp Collider::remove	samus_hangs samus_hangs_in_first_level	
+003BB024	1156	32		1081	samus	high	file 1081: reads its variable 007C3F94	src/game/world/samus_hanging.cpp CSamusMovement::jump_from_edge	samus_hangs samus_hangs_in_first_level	
 003BB4A8	600	20		1081	samus	high	file 1081: between 003BB024 and 003BB73C			
-003BB700	60	8		1081	samus	high	file 1081: between 003BB024 and 003BB73C			
-003BB73C	1092	32		1081	samus	high	file 1081: reads its variable 00769AB4			
-003BBB80	292	4			samus	likely	related code 1.00, strength 2.0: neighbors			
-003BBCA4	144	4			samus	likely	related code 0.88, strength 2.3: callers, neighbors			
-003BBD34	120	8			samus	likely	related code 0.85, strength 2.8: callers, shared data, neighbors			
+003BB700	60	8		1081	samus	high	file 1081: between 003BB024 and 003BB73C	src/game/world/samus_hanging.cpp CSamusMovement::end_hanging	samus_hangs samus_hangs_in_first_level	
+003BB73C	1092	32		1081	samus	high	file 1081: reads its variable 00769AB4	src/game/world/samus_hanging.cpp CSamusMovement::step_hanging	samus_hangs samus_hangs_in_first_level	
+003BBB80	292	4			samus	likely	related code 1.00, strength 2.0: neighbors	src/game/world/samus_hanging.cpp CSamusMovement::begin_hanging	samus_hangs samus_hangs_in_first_level	
+003BBCA4	144	4			samus	likely	related code 0.88, strength 2.3: callers, neighbors	src/game/world/samus_hanging.cpp CSamusMovement::may_climb	samus_hangs samus_hangs_in_first_level	
+003BBD34	120	8			samus	likely	related code 0.85, strength 2.8: callers, shared data, neighbors	src/game/world/samus_movement.h SamusHanging	samus_hangs	
 003BBDAC	188	4			graphics-engine	weak	related code 0.67, strength 2.0: neighbors, callees	src/game/graphics/animation_nodes.cpp CSkeletalMultiAnimation::run	actions, actions_real	
 003BBE68	100	8	create	125	graphics-engine	high	class 0077A4CC: create	src/game/graphics/animation_nodes.h CSkeletalMultiAnimation	animation_trees, animation_trees_real, registrations	
 003BBECC	172	8		125	graphics-engine	high	file 125: between 003BBE68 and 003BBF78	src/game/graphics/animation_nodes.cpp CSkeletalMultiAnimation::choose	tree_steps, tree_steps_real	
@@ -16844,10 +16844,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0053B314	568	20			unknown	none	no evidence	src/game/collision/way_tests.cpp	boxes_on_their_way boxes_on_their_way_in_levels	
 0053B54C	148				bosses	weak	related code 1.00, strength 1.5: callers			
 0053B5E0	48				unknown	none	no evidence			
-0053B610	200	4			samus	weak	related code 0.90, strength 1.5: callers			
+0053B610	200	4			samus	weak	related code 0.90, strength 1.5: callers	src/game/world/samus_hanging.cpp	samus_hangs samus_hangs_in_first_level	
 0053B6D8	260	8			graphics-engine	weak	related code 0.88, strength 1.5: callers			
 0053B7DC	192	8			unknown	none	no evidence	src/game/graphics/camera.cpp	camera_works_out_00586974 camera_steps_0057E82C	
-0053B89C	80	4			samus	weak	related code 0.82, strength 1.5: callers			
+0053B89C	80	4			samus	weak	related code 0.82, strength 1.5: callers	src/game/world/samus_hanging.cpp	samus_hangs samus_hangs_in_first_level	
 0053B8EC	64				graphics-engine	weak	related code 0.75, strength 1.5: callers			
 0053B92C	104				unknown	none	no evidence	src/game/collision/boxes.h	boxes_on_their_way boxes_on_their_way_in_levels	
 0053B994	268				collision	likely	called only by 0053C2AC and what it calls			
@@ -18629,12 +18629,12 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A9AC8	12	4	returns constant	695	samus	high	class 0078FEC8: vtable			
 005A9AD4	56	4			samus	weak	related code 0.67, strength 2.0: neighbors	src/game/world/samus_movement.cpp	samus_on_blocks	
 005A9B0C	164	12			samus	likely	related code 1.00, strength 2.5: callers, shared data, neighbors			
-005A9BB0	132	8			samus	likely	related code 1.00, strength 3.2: callers, shared data, neighbors			
+005A9BB0	132	8			samus	likely	related code 1.00, strength 3.2: callers, shared data, neighbors	src/game/world/samus_hanging.cpp	samus_hangs samus_hangs_in_first_level	
 005A9C34	36	4			samus	likely	related code 0.87, strength 3.4: callers, shared data, neighbors			
 005A9C58	36	4			samus	weak	related code 0.66, strength 3.5: neighbors, shared data, callers			
 005A9C7C	464	136			samus	likely	related code 1.00, strength 2.9: callers, shared data, neighbors			
 005A9E4C	112	4			samus	likely	related code 1.00, strength 3.5: neighbors, callers	src/game/world/samus_movement.cpp CSamusMovement::stands_up_by_stick	samus_aims samus_aims_in_first_level	
-005A9EBC	68	8			samus	likely	related code 1.00, strength 2.8: callers, shared data, neighbors			
+005A9EBC	68	8			samus	likely	related code 1.00, strength 2.8: callers, shared data, neighbors	src/game/world/samus_hanging.cpp	samus_hangs samus_hangs_in_first_level	
 005A9F00	68	4			bosses	weak	related code 0.65, strength 3.8: callers			
 005A9F44	220	28		1080	samus	high	file 1080: reads its variable 007C3E48	src/game/world/samus_movement.cpp CSamusMovement::gravity_of_action	samus_falls samus_falls_in_levels samus_walks samus_walks_in_first_level	
 005AA020	32	4			samus	weak	related code 1.00, strength 1.2: neighbors	src/game/world/samus_movement.h	samus_wall_jumps samus_wall_jumps_in_first_level	
@@ -20080,7 +20080,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005DE164	120	4			unknown	none	no evidence	src/game/collision/shape.cpp	shape_boxes	
 005DE1DC	8				collision	weak	related code 1.00, strength 1.0: neighbors	src/game/collision/shape.cpp	shape_boxes	
 005DE1E4	52				collision	likely	related code 0.93, strength 2.1: callers			
-005DE218	396	16			unknown	none	no evidence			
+005DE218	396	16			unknown	none	no evidence	src/game/world/samus_hanging.cpp	samus_hangs samus_hangs_in_first_level	
 005DE3A4	40				enemies	weak	related code 0.71, strength 1.8: callers			
 005DE3CC	32				unknown	none	no evidence			
 005DE3EC	588	24			unknown	none	no evidence	src/game/collision/space.cpp	boxes_on_their_way boxes_on_their_way_in_levels	
@@ -20288,7 +20288,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E3A54	132				engine	weak	related code 0.83, strength 1.5: callers	src/game/world/enemy_life.cpp CEnemyLifeComponent::take_from_ai	samus_in_play	
 005E3AD8	16				unknown	none	no evidence			005E3AE8
 005E3AE8	136				engine	weak	related code 0.91, strength 1.7: callers			
-005E3B70	32				samus	weak	related code 1.00, strength 1.0: callees			
+005E3B70	32				samus	weak	related code 1.00, strength 1.0: callees	src/game/world/samus_hanging.cpp SamusHanging::collider_changed	samus_hangs samus_hangs_in_first_level	
 005E3B90	28	4			unknown	none	no evidence			
 005E3BAC	44				unknown	none	no evidence			
 005E3BD8	112				unknown	none	no evidence	src/game/graphics/animation_nodes.cpp tell	actions, actions_real	
@@ -22475,8 +22475,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006A9B98	244				unknown	none	no evidence			
 006A9C8C	4				unknown	none	no evidence			
 006A9C90	4				samus	weak	related code 1.00, strength 1.0: neighbors			
-006A9C94	244				samus	likely	related code 0.94, strength 2.1: callers			
-006A9D88	364				samus	likely	related code 1.00, strength 2.7: callers, neighbors, callees			
+006A9C94	244				samus	likely	related code 0.94, strength 2.1: callers	src/game/world/samus_hanging.cpp CSamusMovement::change_state	samus_hangs samus_hangs_in_first_level	
+006A9D88	364				samus	likely	related code 1.00, strength 2.7: callers, neighbors, callees	src/game/world/samus_hanging.cpp CSamusMovement::step_state	samus_hangs samus_hangs_in_first_level	
 006A9EF4	4				samus	weak	related code 1.00, strength 1.0: neighbors			
 006A9EF8	4				unknown	none	no evidence			
 006A9EFC	372				unknown	none	no evidence			
@@ -22855,7 +22855,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006B9C78	228				unknown	none	no evidence			
 006B9D5C	88				unknown	none	no evidence	src/game/collision/find_contact.cpp	samus_wall_jumps samus_wall_jumps_in_first_level	
 006B9DB4	228				unknown	none	no evidence	src/game/collision/find_contact.cpp	contacts_found contacts_found_in_levels	
-006B9E98	88				unknown	none	no evidence			
+006B9E98	88				unknown	none	no evidence	src/game/collision/find_contact.cpp ThreeTouches::touched	samus_hangs samus_hangs_in_first_level	
 006B9EF0	88				unknown	none	no evidence	src/game/collision/find_contact.cpp	samus_wall_jumps samus_wall_jumps_in_first_level	
 006B9F48	228				unknown	none	no evidence			
 006BA02C	88				unknown	none	no evidence			

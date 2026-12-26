@@ -473,13 +473,15 @@ void hide_block(PoolItem& item) { drop_large_item(*g_frame_drawing->m_scene->m_p
 void block_has_changed(const Block& block, BlockState, bool) {
     if (block.m_state != BlockState::kCovered) leave_out("the effects and sounds of a block that changes (0x00180FC4)");
 }
-// Her own place stands in for the one she hangs at (0x001EB978): no action has the tag, as hanging isn't ported.
 bool block_may_come_back(const Block& block) {
     const CEntity* const player = game_entities().m_player.get();
     Hanging hanging;
     const CComponent* const movement = player ? player->way(Way::kMovement) : nullptr;
     const bool hangs = movement && is_a(*movement, &CSamusMovement::s_class) && action_has(*player, "Hang");
-    if (hangs) hanging = {{player->place.place().x, player->place.place().y}, action_has(*player, "Climbing")};
+    if (hangs) {
+        const Vector3& at = static_cast<const CSamusMovement*>(movement)->hangs_at();
+        hanging = {{at.x, at.y}, action_has(*player, "Climbing")};
+    }
     return block_has_room(block, level->shapes.m_space, hangs ? &hanging : nullptr);
 }
 

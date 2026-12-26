@@ -57,6 +57,7 @@ template <size_t N> uint32_t keep(const Touch& touch, uint32_t& count, std::arra
 uint32_t TouchList::touched(const Touch& touch) { return keep(touch, m_count, m_touches); }
 uint32_t ShortTouchList::touched(const Touch& touch) { return keep(touch, m_count, m_touches); }
 uint32_t FourTouches::touched(const Touch& touch) { return keep(touch, m_count, m_touches); }
+uint32_t ThreeTouches::touched(const Touch& touch) { return keep(touch, m_count, m_touches); }
 uint32_t TwoTouches::touched(const Touch& touch) { return keep(touch, m_count, m_touches); }
 
 uint32_t NearestTouches::touched(const Touch& touch) {

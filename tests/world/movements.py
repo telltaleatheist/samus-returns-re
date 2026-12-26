@@ -430,9 +430,12 @@ class Original(moves.Original):
             lines.append(f"player {name_of(word(at + 0x240))}" + bits(byte(at + 0x214), *words(at + 0x218, 3), landed))
         if self.player == SAMUS:
             lines.append("samus" + bits(*words(at + 0x264, 5), word(at + 0x84), byte(at + 0x11C), *words(at + 0x1F4, 2), byte(at + 0x30C)))
-            lines.append("jump" + bits(byte(at + 0x2C3), *words(at + 0x2C4, 4), *words(at + 0x2EC, 2), *words(at + 0x2F8, 3), word(at + 0x324), *words(at + 0xB94, 4)))
+            lines.append("jump" + bits(byte(at + 0x2C3), *words(at + 0x2C4, 4), *words(at + 0x2EC, 2), *words(at + 0x2F8, 3), word(at + 0x324), word(at + 0x2D8), *words(at + 0xB94, 4)))
             lines.append("wall" + bits(byte(at + 0x2E8), byte(at + 0x2E9), byte(at + 0x30D), *words(at + 0x310, 4)))
             lines.append("crouch" + bits(*(byte(at + each) for each in (0x304, 0x305, 0x306, 0x307)), *words(at + 0x308, 1), word(at + 0xBA4), byte(at + 0xBAC), *words(at + 0xBB0, 2), byte(at + 0xBB8)))
+            if word(at + 0x754) and word(word(at + 0x754) + 8) == 3:
+                hangs = word(at + 0x754)
+                lines.append(f"hangs {name_of(behind(word(hangs + 0x34)))}" + bits(*words(hangs + 0x1C, 6), byte(hangs + 0x38), *words(hangs + 0x3C, 3), byte(hangs + 0x48), byte(hangs + 0x49), *words(hangs + 0x4C, 2), *uc.mem_read(hangs + 0x54, 3)))
         lines += [self.touched("kept", at + 0xA0), self.touched("ground", at + 0xD8), self.touched("smart", at + 0x178)]
         crushed = [words(each, 2) for each in space.rows(at + 0x1DC, 8)]
         found["crushing"] += len(crushed)

@@ -213,9 +213,13 @@ void say_movement(CEntity& entity, CCharacterMovement& m, const CCollisionCompon
     if (const auto* s = dynamic_cast<const CSamusMovement*>(&m)) {
         said += "samus", say(s->rise, s->other_rise, s->other_rise_seconds, s->to_other_rise, s->to_usual_rise, s->through_creatures_seconds, s->through_creatures, s->m_stick_x, s->m_stick_y, s->m_turns_back), said += "\n";
         said += "jump", say(s->holds_jump, s->since_spin, s->spin_seconds, s->space_jump_seconds, s->grapple_seconds, s->falling_seconds, s->not_rising_seconds, s->kept_side);
-        say(s->kept_side_seconds, s->relaxed_seconds, uint32_t(s->space_jumps), s->jumped_at_y, s->highest, s->jumped_at_x, s->farthest_aside), said += "\n";
+        say(s->kept_side_seconds, s->relaxed_seconds, uint32_t(s->space_jumps), s->lets_go_seconds, s->jumped_at_y, s->highest, s->jumped_at_x, s->farthest_aside), said += "\n";
         said += "wall", say(s->jumps_off_wall, s->turned_by_wall, s->at_wall, s->at_wall_seconds, s->at_wall_angles.x, s->at_wall_angles.y, s->at_wall_angles.z), said += "\n";
         said += "crouch", say(s->pushed_to_crouch, s->down_is_used, s->stands_up, s->up_is_used, s->standing_up_seconds, s->pushes_down, s->stick_let_go, s->pushes_within, s->push_seconds, s->asks_for_ball), said += "\n";
+    }
+    if (const auto* s = dynamic_cast<const CSamusMovement*>(&m); s && s->m_moves_as == MovesAs::kHangs) {
+        const SamusHanging& on = s->m_hanging;
+        said += std::string("hangs ") + name_of(on.m_on.get()), say_all({on.m_edge, on.m_away}), say(on.m_gone, on.m_seconds, on.m_held.x, on.m_held.y, on.m_let_go_x, on.m_let_go_y, on.m_held_then.x, on.m_held_then.y, on.m_let_go_x_then, on.m_let_go_y_then, on.m_aimed_freely), said += "\n";
     }
     say_touch("kept", m.kept_touch), say_touch("ground", m.ground), say_touch("smart", m.smart_object);
     said += "crushed";
@@ -272,6 +276,7 @@ int main() {
     CCharClassComponent its_fire;
     std::unique_ptr<GameObject> game;
     float scale_now = 1;
+    bool edges_hold = false;
     g_drawer = static_cast<Drawer*>(std::calloc(1, sizeof(Drawer)));
     CCharacterMovement* movement = nullptr;
     CCollisionComponent* colliders = nullptr;
@@ -288,6 +293,7 @@ int main() {
                 rom.files[std::string(name.begin(), name.end())] = bytes(step.b);
                 continue;
             }
+            case 'E': edges_hold = step.a != 0; continue;         // before she has an aim
             case 'l': {                                           // a level's walls
                 acting.reset(), entity.reset();
                 g_level_blocks = nullptr, blocks.reset(), g_time_speed = 1;
@@ -363,6 +369,7 @@ int main() {
                 its_aim->front_after_slant = read_one<float>(), its_aim->front_after_second_gun = read_one<float>(), its_aim->analog_interp = read_one<float>();
                 if (!game) game = std::make_unique<GameObject>(), g_game = game.get();
                 game->m_game_time = 1;
+                game->m_edges_hold = edges_hold;
                 auto aims = std::make_unique<CAimComponent>();
                 auto holds = std::make_unique<CSamusGunComponent>();
                 aim = aims.get(), gun = holds.get();
@@ -430,6 +437,8 @@ int main() {
                 else if (step.a) aim->happened(static_cast<int16_t>(step.a), &none);
                 break;
             }
+            case 'L': level->m_walls[step.a].m_collider->set_layers(uint16_t(step.b)); break;       // a wall is on other layers
+            case 'U': level->m_walls[step.a].m_collider->m_whose = Whose::kEntitys; break;          // a wall is someone's
             case 'b': colliders->begin_play(), movement->begin_play(); break;
             case 'o':
                 step.a ? colliders->turned_on() : colliders->turned_off();

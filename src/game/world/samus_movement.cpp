@@ -107,6 +107,7 @@ CSamusMovement::CSamusMovement() { stopping = 0x009, stopping_too = 0x249, m1C8 
 
 CSamusMovement::~CSamusMovement() {
     if (m_heard) m_heard->remove(m_hears);
+    if (m_hanging.m_on) m_hanging.m_on->remove(m_hanging);
 }
 
 void CSamusMovement::prepare() {
@@ -150,7 +151,9 @@ void CSamusMovement::take_step(float delta) {
     origin = frame.from.place();
     origin_angles = frame.from.angles();
     add_her_gravity(along_floor(in_air, kept_touch));
-    if (action_has(*entity, "Crouch")) stand_up();
+    step_state(frame);
+    const bool crouches = action_has(*entity, "Crouch"), moves = crouches || m_moves_as != MovesAs::kHangs;
+    if (crouches) stand_up();
     if (!slipped) {
         Vector3 to_look;
         go_by_action(delta, frame.to, frame.m60, frame.carried, frame.turn, to_look);
@@ -159,19 +162,19 @@ void CSamusMovement::take_step(float delta) {
     slow_in_air(delta);
     speed.y = !(fastest_down < speed.y) ? fastest_down : !(speed.y < fastest_up) ? fastest_up : speed.y;
     frame.go(entity->actor_class->scale, speed, added);
-    if (!goes_through_all() && !action_has(*entity, "Hang")) move_through_level(frame);   // the two are vtable +0x80, 0x002C5DC4
+    if (moves && !goes_through_all() && !action_has(*entity, "Hang")) move_through_level(frame);   // the last two are vtable +0x80, 0x002C5DC4
     find_ground_height(frame);
     frame.put(*entity);
     find_real_speed(delta);
     slip_off();
     end_fall();
-    fall_in_air();
+    if (m_moves_as == MovesAs::kUsual) fall_in_air();
 }
 
 void CSamusMovement::stop(bool starts_action) {
     CPlayerMovement::stop(starts_action);
     m_turns_back = false;
-    relaxed_seconds = 0;
+    relaxed_seconds = lets_go_seconds = 0;
     space_jumps = 0;
     jumps_off_wall = turned_by_wall = false;
     leave_wall();
@@ -192,7 +195,7 @@ void CSamusMovement::input_ends() {
 void CSamusMovement::input_begins() {
     how_much = 0;
     real_speed = {0, 0, 0};
-    m220 = 0;
+    m220 = lets_go_seconds = 0;
     m_stick_x = m_stick_y = 0;
     may_run = true;
     kept_side = kept_side_seconds = 0;
@@ -363,7 +366,7 @@ bool CSamusMovement::has(const StringId& item) const {
     return items && items->whole_amount(item) != 0;   // FIX (A): the original reads through null
 }
 
-// Left out: the Grapple Beam's jump, her states' (+0x754), what is seen and heard at a wall with oil (+0x3C4), slow motion's factors, and the
+// Left out: the Grapple Beam's jump, what is seen and heard at a wall with oil (+0x3C4), slow motion's factors, and the
 // Screw Attack's sounds.
 void CSamusMovement::jump() {
     static const StringId kBoots("ITEM_HIGH_JUMP_BOOTS"), kSpaceJump("ITEM_SPACE_JUMP"), kJump("jumpinit"), kSpin("spinjumpinit"), kFree("fallanalog");
@@ -375,6 +378,11 @@ void CSamusMovement::jump() {
         its->play(kFree, -1.0f, action_has(*entity, "Analog Aim") ? kKeepsSeconds : 0);
         speed.x = 0, speed.y = up;
         return jump_began();
+    }
+    if (m_moves_as == MovesAs::kHangs) {
+        const Answer its_own = jump_from_edge();
+        if (its_own == Answer::kJumped) jump_began();
+        if (its_own != Answer::kUsual) return;
     }
     const CGunComponent* const hers = gun();
     const bool gun_forbids = hers && hers->mB0 == 2 && hers->mDA;   // FIX (A): the original reads through null
@@ -472,12 +480,13 @@ void CSamusMovement::jump_began() {
     highest = farthest_aside = 0;
 }
 
-// Left out: the aim's times (+0x2D8, +0x2DC).
+// Left out: the aim's time (+0x2DC).
 void CSamusMovement::count_jump(float delta) {
     const auto count = [delta](float& seconds, bool goes_on) { seconds = goes_on ? canonical(seconds + delta) : 0; };
     count(relaxed_seconds, !(how_much > 0));
     // The step counts it down too (0x00344394), so it lasts half as long.
     if (float& left = through_creatures_seconds; left > 0) left = canonical(left - delta), left = left > 0 ? left : 0;
+    if (float& left = lets_go_seconds; left > 0) left = canonical(left - delta), left = left > 0 ? left : 0;
     count(grapple_seconds, action_has(*entity, "Grapple"));
     const bool spins = in_air && action_has(*entity, "Spin Jump");
     count(spin_seconds, spins);
@@ -1031,7 +1040,7 @@ void CSamusMovement::fall_ended() {
     rise = usual_rise;
     other_rise_seconds = -1;
     m_turns_back = false;
-    relaxed_seconds = kept_side = kept_side_seconds = 0;
+    relaxed_seconds = lets_go_seconds = kept_side = kept_side_seconds = 0;
     jumps_off_wall = turned_by_wall = false;
 }
 

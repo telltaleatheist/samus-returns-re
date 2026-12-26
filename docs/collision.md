@@ -63,6 +63,8 @@ The level has one space for what `.bmscd` gives and one for the camera (the scen
 
 A collider keeps the box around it (0x1ECE90) and whether it is old (+0x8E). Adding is 0x1B44D4, taking out 0x1D1EC0, a change of layers 0x1D258C.
 
+**Listeners** (+0x0C): whoever asks is told when a collider changes (0x1ED054): its layers (0x1D2730), or its shape, for a wall of blocks that is found again. Samus asks it of what she hangs from.
+
 **The walls in use:** colliders are kept by name (+0x4E0). One name's are in the space at a time: "collision" at first, or what the save's blackboard has as "ActiveScenarioCollider"
 (0x179D28). A sub-area's setup may name others (0x178FCC), and `use_camera_shape` (0x179BBC) does the same for the camera.
 

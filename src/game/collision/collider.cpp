@@ -54,7 +54,18 @@ void Collider::set_layers(uint16_t layers) {
     const uint16_t before = m_layers;
     m_layers = layers;
     if (m_space) m_space->change_layers(*this, before, layers);
+    tell_of_change();
 }
+
+void Collider::tell_of_change() const {
+    for (ColliderListener* const each : m_listeners) each->collider_changed();
+}
+
+void Collider::add(ColliderListener& listener) {
+    if (std::ranges::find(m_listeners, &listener) == m_listeners.end()) m_listeners.push_back(&listener);
+}
+
+void Collider::remove(ColliderListener& listener) { std::erase(m_listeners, &listener); }
 
 void Collider::find_bounds() {
     m_bounds_are_old = false;

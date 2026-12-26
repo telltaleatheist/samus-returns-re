@@ -2,6 +2,7 @@
 #pragma once
 #include <cstdint>
 
+#include "game/collision/collider.h"
 #include "game/world/action_tags.h"
 #include "game/world/input_component.h"
 #include "game/world/player_movement.h"
@@ -9,11 +10,50 @@
 namespace msr::game {
 
 class CAimComponent;
+class CAnimationComponent;
 class CGunComponent;
+class CSamusMovement;
 struct Block;
 enum class AimState : uint8_t;
 
-// vtable 0x006CDC74. Left out by name in docs/movement.md: the stick and buttons, what actions decide, hanging, creatures, sounds.
+// The ways she can move, each an object with that number in the original. Left out: the Grapple Beam's, 2. docs/movement.md, "Samus hangs from an edge".
+enum class MovesAs : uint32_t { kUsual = 1, kHangs = 3, kNone = 5 };
+
+struct SamusWay {
+    static constexpr uint32_t k3dsSize = 0x0C;
+    SamusWay(CSamusMovement* whose, MovesAs number) : m_whose(whose), m_number(number) {}
+    virtual ~SamusWay() = default;
+
+    CSamusMovement* m_whose;                         // +0x04, there the machine that has them
+    MovesAs m_number;                                // +0x08
+};
+
+// What she hangs from.
+struct SamusHanging :                                // @ 0x003BBD34
+    SamusWay,                                        // +0x00
+    ColliderListener {                               // +0x0C
+    static constexpr uint32_t k3dsSize = 0x58;
+
+    explicit SamusHanging(CSamusMovement* whose) : SamusWay(whose, MovesAs::kHangs) {}
+    void collider_changed() override;                // whether the edge is still there. Its other vtable's +0x00. @ 0x005E3B70
+
+    // +0x10 not kept, 12 bytes: where she stands after she climbed
+    Vector3 m_edge{0, 0, 0};                         // +0x1C, as high as it, and her width beside it
+    Vector3 m_away{0, 0, 0};                         // +0x28, from the wall
+    Handle<Collider> m_on;                           // +0x34
+    bool m_gone = false;                             // +0x38, the edge
+    float m_seconds = 0;                             // +0x3C
+    Vector2 m_held{0, 0};                            // +0x40, how the stick was when she took hold
+    bool m_let_go_x = false;                         // +0x48, that it came back from there since
+    bool m_let_go_y = false;                         // +0x49
+    // +0x4A not kept, 2 bytes: padding
+    Vector2 m_held_then{0, 0};                       // +0x4C, and how it was when she last stopped aiming freely
+    bool m_let_go_x_then = false;                    // +0x54
+    bool m_let_go_y_then = false;                    // +0x55
+    bool m_aimed_freely = false;                     // +0x56, in the last step
+};
+
+// vtable 0x006CDC74. Left out by name in docs/movement.md: the stick and buttons, what actions decide, creatures, sounds.
 class CSamusMovement : public CPlayerMovement {
  public:
     static constexpr uint32_t k3dsSize = 0xBE4;
@@ -36,7 +76,7 @@ class CSamusMovement : public CPlayerMovement {
     void colliders_are_new() override { m_hit_at = StringId(); }     // @ 0x002CA38C
     void turned_on() override;                                       // @ 0x002CCC40
     void landed() override;                                          // @ 0x002CC62C
-    // Left out: what of the aim and the jumps they set back (+0x2D8 to +0x2FC).
+    // Left out: what of the aim they set back (+0x2DC to +0x2E7).
     void input_ends() override;                                      // @ 0x002C5E10
     void input_begins() override;                                    // @ 0x002C5A1C
     // The mover's, once for each contact, once for each round and at the end of a move.
@@ -81,7 +121,9 @@ class CSamusMovement : public CPlayerMovement {
     float spin_seconds = 0;                          // +0x2C8
     float space_jump_seconds = 0;                    // +0x2CC, spinning since she did one
     float grapple_seconds = 0;                       // +0x2D0
-    // +0x2D4 not kept, 20 bytes: what the aim needs
+    // +0x2D4 not kept, 4 bytes: the ball's button
+    float lets_go_seconds = 0;                       // +0x2D8, that are left in which she takes hold of nothing
+    // +0x2DC not kept, 12 bytes: what the aim needs
     bool jumps_off_wall = false;                     // +0x2E8, she still rises from one, and the stick does nothing
     bool turned_by_wall = false;                     // +0x2E9, and turned: she keeps her angles, whatever way she looks
     float falling_seconds = 0;                       // +0x2EC
@@ -108,7 +150,13 @@ class CSamusMovement : public CPlayerMovement {
     // +0x38C not kept, 60 bytes: a touch and what is not known
     uint32_t m_touched_count = 0;                    // +0x3C8
     Touch m_touched[16];                             // +0x3CC, in all rounds of this move
-    // +0x74C not kept, 1096 bytes: her states
+    // +0x74C not kept, 8 bytes: the start of the machine that has her states
+    MovesAs m_moves_as = MovesAs::kUsual;            // +0x754, there a pointer to one of them
+    // +0x758 not kept, 40 bytes: the one before, and a list of them
+    MovesAs m_wanted = MovesAs::kNone;               // +0x780, the next one
+    // +0x784 not kept, 940 bytes: a flag for each of the two times when it doesn't change, while one steps and outside of a step, and the first three
+    SamusHanging m_hanging{this};                    // +0xB30
+    // +0xB88 not kept, 12 bytes: the last
     float jumped_at_y = 0;                           // +0xB94
     float highest = 0;                               // +0xB98, above that
     float jumped_at_x = 0;                           // +0xB9C
@@ -124,6 +172,7 @@ class CSamusMovement : public CPlayerMovement {
     // False when no action starts for it. @ 0x002C571C
     bool start_turn(bool forced);
     void lower_gun();                                                // an action's event 182. A part of 0x002C86B4
+    const Vector3& hangs_at() const { return m_hanging.m_edge; }     // @ 0x001EB978
 
  private:
     const CAimComponent* aim() const;
@@ -151,8 +200,8 @@ class CSamusMovement : public CPlayerMovement {
     void ask_to_go(const Vector3& way, const Vector3* look, float how_much);
     void turn_round();                                               // @ 0x002C4AD4
     void relax_or_run();                                             // @ 0x002C89AC
-    // In the air she plays "fall", or what her action names for it, and after a jump "jump2fall" once she goes down. Her usual state's, at
-    // +0x754 in the original, whose table (0x006D4350) has it at +0x18. @ 0x0036E7F4
+    // In the air she plays "fall", or what her action names for it, and after a jump "jump2fall" once she goes down. Her usual state's, whose
+    // table (0x006D4360) has it at +0x18; the hanging one has nothing there. @ 0x0036E7F4
     void fall_in_air();
     void find_rise(float delta);                                     // @ 0x002CA810
     void add_her_gravity(const Vector3& along);                      // @ 0x002C4F0C
@@ -170,6 +219,29 @@ class CSamusMovement : public CPlayerMovement {
     void drop(float seconds);                                        // off the ground, as if since that long; inline in the original
     bool slip_off();                                                 // into a gap. @ 0x002C9DC0
     bool is_over_gap();                                              // @ 0x002DE6F4
+
+    // samus_hanging.cpp
+    friend struct SamusHanging;
+    // An edge near a point, on the side of `way`: a level top and an upright wall, and room beside it.
+    struct Edge {
+        Vector3 at{0, 0, 0};                         // as high as the top, her width beside the wall
+        Vector3 place{0, 0, 0};                      // the same place beside the wall, as high as the point
+        Touch wall;
+    };
+    bool find_edge(const Vector3& point, const Vector3& way, Edge* edge) const;   // @ 0x002C4338
+    bool take_hold(StepFrame& frame);                                // @ 0x0036EAE8
+    void step_state(StepFrame& frame);                               // @ 0x006A9D88
+    void step_usual(StepFrame& frame);                               // @ 0x0036E160
+    void step_hanging(StepFrame& frame);                             // @ 0x003BB73C
+    void change_state();                                             // @ 0x006A9C94
+    void begin_hanging();                                            // @ 0x003BBB80
+    void end_hanging();                                              // @ 0x003BB700, 0x003BAEF8
+    enum class Answer : uint8_t { kUsual, kJumped, kNothing };
+    void raise_gun_hanging(CAnimationComponent& its);                // from 0x003BB904 on
+    void hear_stick_hanging();                                       // @ 0x003BABD4
+    bool may_climb() const;                                          // @ 0x003BBCA4
+    bool climb(StepFrame& frame);                                    // left out: she never does. @ 0x003BB4A8
+    Answer jump_from_edge();                                         // off it, or she lets go. @ 0x003BB024
     bool is_past_edge(const Touch& touch, const MoveRound& round, const Vector2& middle, const Vector2& half) const;   // @ 0x002DE15C
     bool stand_up(const Touch& found, const MoveRound& round, Collider& usual, float taller);   // inline at 0x002CB08C
 };

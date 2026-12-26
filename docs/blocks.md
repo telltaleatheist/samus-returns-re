@@ -95,7 +95,6 @@ Both rules outlast a level: nothing sets them back.
 - **All that breaks or uncovers a block but the beams and missiles.** `Blocks::hit` is there for them. They are the bombs (0x2A57C0), the baby (0x29AD9C, 0x3CDD7C), a boss (0x416AF4), creatures with blocks of their own (0x3AD58C, 0x3ACE04), and 0x2B36B4 and 0x14BB90, which set blocks back.
 - **The ball's weight.** The ball asks for `Blocks::stand_on` in 0x337A2C, which comes with the ball.
 - **What Samus breaks by touching it.** Her life part says for each kind whether she does (its +0x9C): then the block breaks (0x34CEB4, from 0x2CA028 and 0x2CAD70) and doesn't slow her (0x5B3070, from 0x2C9384).
-- **Her hanging,** and with it the place she hangs at (0x1EB978). Ours asks for the action's tag "Hang", which no action has until then.
 - **The player's life:** the original stops the countdown while her life part's +0x51 is 2.
 - **Effects and sounds** of a change (0x180FC4).
 - **Saves** (0x14C6A8, written by 0x1AB1F8): they keep a bit for each block of super missiles and power bombs, which are there broken when it is clear, and one for each shared cover. Until then every block is there and all covers are on.

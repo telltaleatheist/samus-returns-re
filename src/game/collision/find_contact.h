@@ -69,6 +69,16 @@ class FourTouches : public TouchListener {
     std::array<Touch, 4> m_touches;                  // +0x08
 };
 
+// The same for 3. vtable 0x006E7680
+class ThreeTouches : public TouchListener {
+ public:
+    static constexpr uint32_t k3dsSize = 0xB0;
+    uint32_t touched(const Touch& touch) override;   // @ 0x006B9E98
+
+    uint32_t m_count = 0;                            // +0x04
+    std::array<Touch, 3> m_touches;                  // +0x08
+};
+
 // The same for 2. vtable 0x006E7668
 class TwoTouches : public TouchListener {
  public:

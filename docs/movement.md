@@ -60,7 +60,7 @@ character asks for it, and doesn't on the ground.
 | +0x2B4 | the buttons' messages of this step | 0x2C50B8 |
 | +0x340 | the name of the collider that can be hit now: standing, running, crouching or in a spin | 0x2CA9B4 |
 | +0x350 | one more contact that is kept: a wall beside her | 0x2C9384, 0x2C7B54 |
-| +0x754 | an object that can take over for a time, asked before a jump and after a step (?) | 0x2C6478, 0x2CB7B0 |
+| +0x74C | how she moves: as usual, from the Grapple Beam, or hanging from an edge ("Samus hangs from an edge"); +0x754 is the one now | 0x6A9D88, 0x2CB7B0 |
 
 ## A step
 
@@ -83,6 +83,7 @@ The step is 0x2C6478 (1,860). In its order:
 | 0x2C5E70 | looks for a wall to jump off | 1,544 |
 | 0x2C8230 | a spin jump ends when her gun has been in one of its states (2, at +0xB0) for longer than a set time. It asks the gun, not the aim | 252 |
 | 0x2C984C | crouching, and into the ball | 1,396 |
+| 0x6A9D88 | the step of the way she moves now: as usual she takes hold of an edge there, below | 364 |
 | 0x2C6C1C | standing up from crouching, or running off, right after gravity | 520 |
 | 0x2C9DC0, 0x2DE6F4 | she has just walked off an edge, and the other side is 60 to 140 units away at the same height: she is pushed on and down, so that she falls in. Else her speed off an edge, by the action | 1,684 |
 | 0x2C4F0C, 0x5A9F44 | gravity, or what the action's "Tweak Gravity" says. While she rises with the button let go it is multiplied by +0x264, so a short press is a low jump. On the ground its part along the floor is taken off, so she stands still on a slope | 580 |
@@ -120,7 +121,7 @@ Ported: `CSamusMovement` in `src/game/world/samus_movement.h`, with a step of it
 - **An action can say otherwise** of gravity (0x5A9F44, "Tweak Gravity") and of how the air slows her when no way is asked for (0x5AA040, "Tweak Air Friction"). In a spin she keeps 600 units per second to the side.
 - **What stops her from below** takes the sideways speed it would add, down to what she had (0x2C9384).
 
-**Left out by name:** the contact that 0x2C9384 keeps for climbing into a gap (+0x350, read at 0x2C7BE8), 0x2C8230, the ball (below), her aim's state (the usual one, 1, is taken for granted; its constructor asks for it, 0x2A22B4), hanging (0x36EAE8, 0x2C8EF4), her states (+0x754: the usual one is taken for granted), and
+**Left out by name:** the contact that 0x2C9384 keeps for climbing into a gap (+0x350, read at 0x2C7BE8), 0x2C8230, the ball (below), her aim's state (the usual one, 1, is taken for granted; its constructor asks for it, 0x2A22B4), climbing from an edge and stepping up a low one (0x3BB4A8, 0x2C8EF4), the state of the Grapple Beam, and
 0x2DD6F0, 0x2DD7F4 and 0x2DDD08 (round ground), smart objects (0x2DD420), the factor on the fastest fall (at 0x2C69B4), the collider in a grapple's swing (in 0x2CA9B4), a life that can't be hurt for a time
 (0x5A9960), the sound and dust of landing (in 0x2CC62C), being put on the ground (0x2C5660, 0x2C4318, 0x2C4920), and the blocks that she breaks by touching them (0x34CEB4,
 0x5B3070). Those that break under her weight: [blocks.md](blocks.md), "Under Samus".
@@ -152,6 +153,39 @@ Ported: `CSamusMovement` in `src/game/world/samus_movement.h`, with a step of it
 **Left out by name:** "OnKickJump", which her audio part is told (0x20F0F0), that slow motion keeps her from finding a wall, the sounds of the Screw Attack (with it a spin jump and a Space Jump each draw from the shared random
 sequence for their sound, 0x2CBD10 and 0x2CC1C4), climbing into a gap (0x2C7B54), the Grapple Beam's jump and the end of its swing, her gun and aim (which may keep her from a spin and are told of a jump; the gun may end a spin, 0x2C8230:
 "Where she aims"), slow motion's factors on her speeds, and the sounds.
+
+## Samus hangs from an edge
+
+`src/game/world/samus_hanging.cpp`. She has three ways to move, each an object with a number: as usual (1), from the Grapple Beam (2, left out) and hanging (3). One steps in each of her steps, right after
+gravity (0x6A9D88). One that asks for another is left at once and the other steps too, ten times at most; what the jump button asks for between the steps comes at the next one.
+
+**An edge is only a shape** (0x2C4338). She looks at a point 40 ahead of her, by how far the stick is over, and 63.5 above her place, with a circle that is 1.05 times as wide as
+she is (+0xC0 of the entity, 42 with her own files). It has to touch exactly two things that stop her: a top that is level and a wall that is upright, each to within 8 degrees (0.99), the wall on the side she
+goes to. With more than two a circle half as wide is tried. If either belongs to someone, a creature or a door, it is no edge. The corner is where the two would meet. Then there must be something under a circle as wide as she is
+that is moved onto the top, and nothing in one half as wide beside the wall.
+
+**She takes hold** (0x36EAE8) in the air, on her way down, with the stick to a side, unless
+
+- her action says "Hang", "Grapple" or "Ignore Hang", she is dead or she aims straight down;
+- she let go less than 0.2 seconds ago (+0x2D8);
+- the wall is a block that gives way under her weight;
+- the game says that edges don't hold (its +0x12E, set by triggers, 0x1F2A60; ours always holds);
+- there is a floor within 250 below the corner. That line is tested as a shape (0x5DE218), so it also counts what it begins in.
+
+Her place becomes the wall's side at the corner's height less 63.5, her speed goes, and she counts as on the ground from then on. She plays "hanginit", or "hanginitback" when she looks away from the wall. Her own actions for
+hanging have a tag "Tweak Fall End Action" that names nothing, which keeps the landing from starting another.
+
+**While she hangs** (0x3BB73C) she stays as long as her action says "Hang". Her place isn't corrected by the level. She raises her gun ("hangshotfireinit") only while it charges. The edge's collider tells her when it changes
+(+0x0C of a collider, 0x1ED054): then the edge is looked for again, and if it is gone she falls.
+
+**The stick** does nothing until it was let go since she took hold, and since she last aimed freely (0x3BABD4), each axis by itself: back in the middle, or over to the other side. Then up climbs, down lets go, and to the wall
+climbs, or lets go if it is below the middle.
+
+**The jump button** (0x3BB024) goes by where she aims: to the front or up on a slant with the stick over, she jumps off with a spin; with no aim or up, she climbs; else she lets go ("hang2fall"). When she lets go she
+looks to the wall, unless she aims down on a slant.
+
+**Left out by name:** the climb (0x3BB4A8; until then she never can), a low edge that she steps up to (0x2C8EF4, 0x36E3D4), the ball's way from an edge ("hangclimb2mb"), the fights in which no edge holds
+her ("queen", "manicminerbot"), and the blocks that she breaks by touching them (0x34CEB4).
 
 ## Samus crouches
 
@@ -356,7 +390,7 @@ KB are of the functions named, from `docs/port-inventory.tsv`.
 
 **A capsule is two circles and a box** (0x53B1DC, 0x53AACC), so a capsule's sums needed every one of a circle's: story 7 came with Samus's own shape.
 
-After these: hanging and the grapple, water, being hit, the ball
+After these: climbing from an edge and the grapple, water, being hit, the ball
 (40 KB, a map of its own), and the enemies' use of the base classes.
 
 ## Tests
@@ -382,6 +416,9 @@ After these: hanging and the grapple, water, being hit, the ball
 - `samus_crouches_in_first_level`: the same with her own files in that level, where no low ceiling is reached and no shot plays.
 - `samus_aims`: she has an aim and a gun. The stick at the borders between the directions, just beside them, all the way out or not; the free aim's stick and button; actions with an animation for most directions, each another file, and the tags
   that the aim asks for; a gun that fires, or is of the second kind; the events of kind 3 (without its "Time") and 179. After each step all that the aim holds and the animation that each half of her took are compared. Jumping, then crouching. The original's own 0x2A2010 asks for the state. Replaced on its side: the laser (0x29F608), where an action's animation is kept (0x2184F0), the sounds of a jump and a landing (0x593378) and the chance that chooses one (0x103580), and what the gun and the lock are told (0x2AC8B8, 0x2AB1A0, 0x2AD274, 0x2A1370). Her movement asks the real aim and gun.
+- `samus_hangs`: thrown at the corners of drawn pillars, with a top near the ground, under a ceiling, with something on it, or leaning; from above and below, rising and falling, aiming and with her gun charging. Hanging, she aims
+  about, lets go, jumps off, and loses what she hangs from. The drawn actions have the tags of her own. Replaced in the original: the climb (it never can), and the share of gravity while she is on the Grapple Beam. Not drawn: the two boss fights, edges that don't hold.
+- `samus_hangs_in_first_level`: the same at the 326 square corners of the surface of SR388, with her own files.
 - `samus_aims_in_first_level`: the same with her own files, without the gun's fields. There "front" and "Default" often name one file; the original keeps an object for each, and passes over from one to the other.
 - `samus_aims_freely`: the same with L held for long stretches and drawn free sticks, standing, crouching, hanging and in the air, and leaving each. Also replaced there: her model brought up to date at once (0x1D42CC). Never come to: the lock's part of 0x5A72A8, what 0x5A7CE8 aims at by itself,
   and the instructions of 0x2A1C5C, 0x5A7B7C and 0x29F244 for them.

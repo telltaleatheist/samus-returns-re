@@ -73,6 +73,7 @@ class CAimComponent : public CComponent {
     void direct_shot(uint8_t aims, Vector3* direction) const;        // where a shot goes when her upper half aims there. @ 0x005A63F4
 
     void find_direction();                                           // in each step, and for an animation that is chosen. @ 0x002A127C
+    void end_free(AimState next);                                    // @ 0x0029EC08, 0x0029F244
 
     AimState m_state = AimState::kUsual;             // +0x38, there a pointer to one of the four states, each with its number
     // +0x3C not kept, 40 bytes: the state before, and a list of the four
@@ -128,7 +129,6 @@ class CAimComponent : public CComponent {
     void step_state(float delta);                                    // @ 0x006A6388
     void begin_free();                                               // @ 0x002A045C
     void step_free(float delta);                                     // @ 0x0029EC28
-    void end_free(AimState next);                                    // @ 0x0029EC08, 0x0029F244
     float side_of_motion() const;                                    // 1 or -1, by an action's motion that was cut short. @ 0x0034598C
     float asked_angle(bool at_once = false);                         // `at_once`: by the stick as it is, not by m_smooth_x. @ 0x005A7CE8
     float out_of_closed(float angle) const;                          // @ 0x005A7B7C

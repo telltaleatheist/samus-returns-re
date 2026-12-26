@@ -285,6 +285,7 @@ add_library(msr_game STATIC
   src/game/world/faction_component.cpp
   src/game/world/projectile_movement.cpp
   src/game/world/samus_model.cpp
+  src/game/world/samus_hanging.cpp
   src/game/world/samus_movement.cpp
   src/game/world/start_point.cpp
   src/game/world/players.cpp

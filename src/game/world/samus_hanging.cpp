@@ -1,0 +1,307 @@
+// Samus hangs from an edge: how it is found, how she takes hold, and how she lets go. docs/movement.md, "Samus hangs from an edge".
+#include <algorithm>
+#include <bit>
+#include <cmath>
+#include <span>
+#include <utility>
+
+#include "crt/arm_float.h"
+#include "game/collision/edges.h"
+#include "game/collision/find_contact.h"
+#include "game/engine/game_object.h"
+#include "game/graphics/animation_tree.h"
+#include "game/world/action_tags.h"
+#include "game/world/aim_component.h"
+#include "game/world/animation_component.h"
+#include "game/world/blocks.h"
+#include "game/world/entity.h"
+#include "game/world/gun_component.h"
+#include "game/world/level_shapes.h"
+#include "game/world/life_component.h"
+#include "game/world/player_stick.h"
+#include "game/world/samus_movement.h"
+
+namespace msr::game {
+
+using crt::canonical;
+using plane::whole;
+
+namespace {
+
+constexpr float kAhead = 40, kAbove = 63.5f;         // where she looks for an edge, from her place
+constexpr float kQuarter = 0x1.921fb6p+0f;           // half pi
+constexpr Vector3 kStill{0, 0, 0};
+
+float dot(const Vector3& a, const Vector3& b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+Vector3 plus(const Vector3& a, const Vector3& b) { return {canonical(a.x + b.x), canonical(a.y + b.y), canonical(a.z + b.z)}; }
+Vector3 minus(const Vector3& a, const Vector3& b) { return {canonical(a.x - b.x), canonical(a.y - b.y), canonical(a.z - b.z)}; }
+Vector3 times(const Vector3& a, float by) { return {canonical(a.x * by), canonical(a.y * by), canonical(a.z * by)}; }
+Vector3 negated(const Vector3& a) { return {-a.x, -a.y, -a.z}; }
+
+// Where the line from one point to another goes through what is touched, taken as endless and flat. False when both are on one side. @ 0x0053B610, 0x0053B89C
+bool crosses(const Vector3& from, const Vector3& to, const Contact& touched, Vector3* at) {
+    const Vector3 &normal = touched.m_normal, &on = touched.m_at;
+    const float past = canonical(-(normal.z * on.z) - (on.x * normal.x + on.y * normal.y));
+    const auto above = [&](const Vector3& point) { return canonical((normal.y * point.y + normal.z * point.z) + (past + normal.x * point.x)); };
+    const float first = above(from), last = above(to);
+    if ((first < 0) == (last < 0)) return false;
+    *at = plus(from, times(minus(to, from), canonical(first / canonical(first - last))));
+    return true;
+}
+
+bool touches_circle(uint32_t layers, const Vector3& middle, float radius, TouchListener* listener) {
+    CircleShape circle;
+    circle.m_radius = radius;
+    return g_level_shapes->m_space.test_shape(layers, circle, place_and_scale(middle, {1, 1, 1}), listener);
+}
+
+// The stick itself, also while another is forced on her.
+Vector2 stick_of(const CEntity& entity) {
+    const auto* const its = dynamic_cast<const PlayerStick*>(entity.way(Way::kInput));
+    const StickNow now = its ? its->stick() : StickNow{};
+    return {now.x, now.y};
+}
+
+// Whether a stick that was held there has come back to the middle since, or was there from the start.
+bool let_go_of(float held, float now) {
+    constexpr float kLeast = 0x1.0624dep-10f;
+    return (held - kLeast <= 0 && held + kLeast >= 0) || (held < 0 && now >= 0) || (held > 0 && now <= 0);
+}
+
+bool is_off_zero(float of) {
+    constexpr float kLeast = 0x1.0624dep-10f;        // 0.001
+    return of - kLeast > 0 || of + kLeast < 0;
+}
+
+}  // namespace
+
+bool CSamusMovement::find_edge(const Vector3& point, const Vector3& way, Edge* edge) const {
+    constexpr int32_t kNearlyOne = 0x3F7D70A4;       // 0.99
+    const float wide = entity->mC0, around = canonical(wide * 1.05f);
+    ThreeTouches touches;
+    if (!touches_circle(stopping, point, around, &touches)) return false;
+    if (touches.m_count > 2) {
+        touches = ThreeTouches();
+        if (!touches_circle(stopping, point, canonical(around * 0.5f), &touches)) return false;
+    }
+    if (touches.m_count != 2) return false;
+    const Touch *top = nullptr, *wall = nullptr;
+    for (const Touch& each : std::span(touches.m_touches.data(), 2)) {
+        if (each.m_collider->m_whose == Whose::kEntitys) return false;
+        const Vector3& normal = each.m_contact.m_normal;
+        if (whole(normal.y) > kNearlyOne) top = &each;
+        else if (whole(std::abs(normal.x)) > kNearlyOne && dot(negated(normal), way) >= 0) wall = &each;
+    }
+    if (!top || !wall) return false;
+
+    const Vector3 beside = times(way, wide), far = times(beside, 2);
+    Vector3 place, at;
+    if (!crosses(minus(point, far), plus(point, far), wall->m_contact, &place)) return false;
+    place = plus(place, times(wall->m_contact.m_normal, wide));
+    const Vector3 high{0, canonical(wide * 3.0f), 0};
+    if (!crosses(minus(place, high), plus(place, high), top->m_contact, &at)) return false;
+    if (!touches_circle(stopping, plus(at, beside), wide, nullptr) || touches_circle(stopping, place, canonical(wide * 0.5f), nullptr)) return false;
+    *edge = {at, place, *wall};
+    return true;
+}
+
+// Left out: no edge holds her in the fights with the Queen and Manic Miner Bot (from 0x0036EB08), nor a block that she breaks by touching it (0x0034CEB4).
+bool CSamusMovement::take_hold(StepFrame& frame) {
+    static const StringId kInit("hanginit"), kInitBack("hanginitback");
+    if (m_moves_as == MovesAs::kHangs) return false;
+    auto* const hers = dynamic_cast<CAimComponent*>(entity->way(Way::kAim));
+    if (!hers || !is_off_zero(way.x) || !in_air || !is_off_zero(speed.y) || !(speed.y < 0)) return false;
+    if (action_has(*entity, "Hang") || action_has(*entity, "Grapple") || lets_go_seconds > 0 || action_has(*entity, "Ignore Hang")) return false;
+    if (const CLifeComponent* const life = life_of(*entity); (life && life->is_dead()) || hers->m_direction == kAimDown) return false;
+
+    const Vector3 from = frame.to.place();
+    Edge edge;
+    if (!find_edge({canonical(from.x + canonical(way.x * kAhead)), canonical(from.y + kAbove), canonical(from.z + 0.0f)}, way, &edge)) return false;
+    Touch level = edge.wall;
+    level.m_contact.m_toward.y = 0;
+    if (const Block* const block = find_block(level); block && block->m_kind == BlockKind::kWeight) return false;
+    if (!g_game->m_edges_hold) return false;
+    constexpr float kLeastDeep = 250;
+    SegmentShape down;
+    down.m_from = {edge.at.x, edge.at.y}, down.m_to = {edge.at.x, canonical(edge.at.y - kLeastDeep)};
+    if (g_level_shapes->m_space.test_shape(stopping, down, place_and_scale({0, 0, 0}, {1, 1, 1}), nullptr)) return false;   // @ 0x005DE218
+
+    frame.to.put_at({edge.place.x, canonical(edge.at.y - kAbove), edge.place.z});
+    frame.m60 = frame.carried = kStill;
+    set_speed(kStill);
+    added = kStill;
+    const Vector3& away = edge.wall.m_contact.m_normal;
+    m_hanging.m_edge = edge.at, m_hanging.m_away = away, m_hanging.m_on = edge.wall.m_collider, m_hanging.m_gone = false;
+
+    const bool freely = hers->m_state == AimState::kFree;
+    bool looks_away = false;                         // or, as she aims freely, she aims away from the wall
+    if (freely) {
+        looks_away = (away.x > 0 && look.x > 0) || (away.x <= 0 && look.x <= 0);
+    } else if (const float angle = frame.from.angles().y; away.x > 0) {
+        looks_away = whole(angle) > whole(1.5f);
+    } else if (away.x <= 0) {
+        looks_away = std::bit_cast<uint32_t>(angle) > std::bit_cast<uint32_t>(-1.5f);
+    }
+    if (CAnimationComponent* const its = animation_of(*entity)) its->play(looks_away ? kInitBack : kInit, freely && !looks_away ? 0.0f : -1.0f, 0x40 | kOnlyAfter);
+    if (freely) hers->end_free(AimState::kUsual);
+    const float side = away.x > 0 ? 1.0f : -1.0f;
+    frame.to.take_angles({0, looks_away ? side * kQuarter : -side * kQuarter, 0});
+    look = {side, 0, 0};
+    if (in_air) in_air = false, air_changed();
+    if (!on_ground) on_ground = true, ground_changed();
+    return true;
+}
+
+void SamusHanging::collider_changed() {
+    CSamusMovement::Edge edge;
+    if (!m_whose->find_edge(m_edge, negated(m_away), &edge)) m_gone = true;
+}
+
+// --- her states ---
+
+void CSamusMovement::change_state() {
+    const MovesAs next = std::exchange(m_wanted, MovesAs::kNone);
+    if (next == MovesAs::kNone || next == m_moves_as) return;
+    if (m_moves_as == MovesAs::kHangs) end_hanging();
+    m_moves_as = next;
+    if (next == MovesAs::kHangs) begin_hanging();
+}
+
+// What was asked for outside of a step, by the jump button, comes only now.
+void CSamusMovement::step_state(StepFrame& frame) {
+    if (m_wanted != MovesAs::kNone) change_state();
+    for (int left = 10; left; --left) {              // the next one steps at once
+        m_moves_as == MovesAs::kHangs ? step_hanging(frame) : step_usual(frame);
+        if (m_wanted == MovesAs::kNone) break;
+        change_state();
+    }
+}
+
+// Left out: the Grapple Beam's state, and a low edge that she steps up to (0x0036E3D4).
+void CSamusMovement::step_usual(StepFrame& frame) {
+    if (take_hold(frame)) m_wanted = MovesAs::kHangs;
+}
+
+void CSamusMovement::begin_hanging() {
+    if (Collider* const its = m_hanging.m_on.get()) its->add(m_hanging);
+    m_hanging.m_seconds = 0;
+    if (entity->way(Way::kInput)) m_hanging.m_held = stick_of(*entity);
+    m_hanging.m_held_then = {0, 0};
+    m_hanging.m_let_go_x = m_hanging.m_let_go_y = m_hanging.m_let_go_x_then = m_hanging.m_let_go_y_then = m_hanging.m_aimed_freely = false;
+}
+
+void CSamusMovement::end_hanging() {
+    m_hanging.m_seconds = 0;
+    seconds_in_air = canonical(late_jump + 0x1p-23f);   // too late for a jump
+    if (Collider* const its = m_hanging.m_on.get()) its->remove(m_hanging);
+    m_hanging.m_on = {};
+}
+
+// The stick with which she took hold does nothing until it was let go; the one with which she aimed freely, neither.
+void CSamusMovement::hear_stick_hanging() {
+    SamusHanging& its = m_hanging;
+    const Vector2 now = stick_of(*entity);
+    const bool aims_freely = action_has(*entity, "Analog Aim");
+    if (its.m_aimed_freely && !aims_freely) its.m_held_then = now, its.m_let_go_x_then = its.m_let_go_y_then = false;
+    its.m_aimed_freely = aims_freely;
+    its.m_let_go_x |= let_go_of(its.m_held.x, now.x);
+    its.m_let_go_y |= let_go_of(its.m_held.y, now.y);
+    its.m_let_go_x_then |= let_go_of(its.m_held_then.x, now.x);
+    its.m_let_go_y_then |= let_go_of(its.m_held_then.y, now.y);
+}
+
+bool CSamusMovement::may_climb() const {
+    const CAimComponent* const hers = aim();
+    return !action_has(*entity, "Climbing") && hers && hers->m_state != AimState::kFree && !action_has(*entity, "Ignore Climb");
+}
+
+// Left out: the climb. 0x003BB4A8
+bool CSamusMovement::climb(StepFrame&) { return false; }
+
+void CSamusMovement::raise_gun_hanging(CAnimationComponent& its) {
+    static const StringId kFireInit("hangshotfireinit"), kFullBody("FullBody");
+    const CGunComponent* const hers = gun();
+    if (!hers || !hers->mC8 || action_has(*entity, "Cant Fire") || action_has(*entity, "Hang Shot") || plays_action(*entity, "blockhang")) return;
+    if (plays_action(*entity, "meleehang")) {
+        const AnimationTree::Named* const named = its.m_tree->named(kFullBody);
+        if (!named || named->nodes.empty() || named->nodes[0]->m_playing.m14 < 20) return;
+    }
+    its.play(kFireInit, 0.12f);
+}
+
+void CSamusMovement::step_hanging(StepFrame& frame) {
+    step_usual(frame);
+    m_hanging.m_seconds = canonical(m_hanging.m_seconds + frame.seconds);
+    CAnimationComponent* const its = animation_of(*entity);
+    CAimComponent* const hers = dynamic_cast<CAimComponent*>(entity->way(Way::kAim));
+    if (!hers || !its) return;
+    hear_stick_hanging();
+    if (!action_has(*entity, "Hang")) {
+        m_wanted = MovesAs::kUsual;
+        return;
+    }
+    set_speed(kStill);
+    if (m_hanging.m_gone || !m_hanging.m_on) {
+        jump_from_edge();
+        return;
+    }
+    raise_gun_hanging(*its);
+
+    const bool let_go = m_hanging.m_let_go_x_then && m_hanging.m_let_go_y_then;
+    if (let_go && hers->m_direction == kAimUp && may_climb()) {
+        climb(frame);
+    } else if (let_go && hers->m_direction == kAimDown && may_climb()) {
+        jump();
+    }
+    if (!let_go || !m_hanging.m_let_go_x || !m_hanging.m_let_go_y) return;
+    const Vector2 stick = stick_of(*entity);
+    const bool to_wall = (m_hanging.m_away.x > 0 && stick.x < 0) || (m_hanging.m_away.x < 0 && stick.x > 0);
+    if (!to_wall || !may_climb()) return;
+    if (stick.y >= 0) {
+        climb(frame);
+    } else {
+        hers->m_direction = kAimDown;
+        jump();
+    }
+}
+
+CSamusMovement::Answer CSamusMovement::jump_from_edge() {
+    static const StringId kFalls("hang2fall"), kSpin("spinjumpinit"), kBoots("ITEM_HIGH_JUMP_BOOTS");
+    constexpr float kSeconds = 0.2f;                 // before she takes hold again
+    CAnimationComponent* const its = animation_of(*entity);
+    const CAimComponent* const hers = aim();
+    if (!its || !hers) return Answer::kUsual;
+    const Vector3 away = angles_along(m_hanging.m_away);
+    const uint8_t aims = hers->m_direction;
+    const bool holds = !m_hanging.m_gone && m_hanging.m_on;
+    if (action_has(*entity, "Climbing")) return Answer::kUsual;
+    if (holds && (aims == kAimNone || aims == kAimUp)) {
+        if (!may_climb()) return Answer::kUsual;
+        StepFrame frame;
+        frame.from = frame.to = entity->place;
+        if (!climb(frame)) return Answer::kNothing;
+        frame.put(*entity);
+        return Answer::kJumped;
+    }
+
+    const CGunComponent* const gun_part = gun();
+    const bool may_spin = !action_has(*entity, "Spin Jump") && !(gun_part && gun_part->mB0 == 2 && gun_part->mDA) && !action_has(*entity, "Ignore SpinJump");   // @ 0x005A9BB0. FIX (A): it reads through null without a gun
+    if (holds && how_much > 0 && may_spin && (aims == kAimFrontUp || aims == kAimFront)) {
+        its->play(kSpin, -1.0f, kOnlyAfter);
+        const float across = whole(how_much) >= whole(0.5f) ? canonical(running_jump_x * way.x) : speed.x;
+        set_speed({across, has(kBoots) ? high_jump_y : jump_y, speed.z});
+        entity->face(away);
+    } else {
+        its->play(kFalls, 0, kAgain);
+        set_speed({speed.x, 0, speed.z});
+        if (hers->m_direction != kAimFrontDown) {
+            entity->face(negated(away));
+            its->forget_motion();
+        }
+    }
+    lets_go_seconds = kSeconds;
+    m_wanted = MovesAs::kUsual;
+    return Answer::kJumped;
+}
+
+}  // namespace msr::game

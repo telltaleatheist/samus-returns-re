@@ -30,6 +30,13 @@ uint16_t layers_of(std::string_view names);          // @ 0x001B3F1C
 // By the class of the part whose it is: 0x00790778, 0x0079BF74 and 0x00798340.
 enum class Whose : uint8_t { kNobodys, kEntitys, kLevels, kBlocks };
 
+class ColliderListener {
+ public:
+    static constexpr uint32_t k3dsSize = 4;
+    virtual ~ColliderListener() = default;
+    virtual void collider_changed() = 0;             // table +0x00; there it is told which one, and what of it: 1, its shape, 2, its layers
+};
+
 // vtable 0x006E776C
 class Collider {                                     // @ 0x001D279C
  public:
@@ -37,13 +44,16 @@ class Collider {                                     // @ 0x001D279C
     static constexpr uint32_t kNowhere = 0xFFFFFFFF;
 
     // Its groups change too. In a tree its new layers count from the next sort on.
-    void set_layers(uint16_t layers);                // @ 0x001D2730, less telling those at +0x14
+    void set_layers(uint16_t layers);                // @ 0x001D2730
+    void tell_of_change() const;                     // @ 0x001ED054
+    void add(ColliderListener& listener);            // once at most. In 0x003BBB80
+    void remove(ColliderListener& listener);         // in 0x003BAEF8
     // The shape's box, or the place alone without a shape.
     void find_bounds();                              // @ 0x001ECE90
 
     HandleLink<Collider> m_link;                     // +0x04
     CCollisionComponent* m_part = nullptr;           // +0x08, whose it is; for an entity's only
-    // +0x0C not kept, 28 bytes: who is told when it changes
+    std::vector<ColliderListener*> m_listeners;      // +0x0C, who is told when it changes; a list there, 24 bytes
     StringId m_name;                                 // +0x28, its hash at +0x24
     Space* m_space = nullptr;                        // +0x2C, that it is in
     uint32_t m_number = kNowhere;                    // +0x30, in the space's m_in_tree, 0 for one that isn't in a tree

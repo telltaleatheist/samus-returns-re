@@ -148,6 +148,7 @@ void BlockGroup::find_walls() {
     for (const Cell& cell : parts) trace(cell, walls);
     for (const Cell& cell : holes) trace_hole(cell, walls);
     m_collider.m_bounds_are_old = true;   // 0x001ED028
+    m_collider.tell_of_change();
 }
 
 }  // namespace msr::game
