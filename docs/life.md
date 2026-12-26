@@ -71,7 +71,7 @@ What comes back: 0 nothing, 1 hurt, 2 no harm, 7 it can't be hurt now, 12 the sh
 
 `enemy_life`: an enemy's part, with settings, tags, actions, places and sides drawn: hits, deaths, steps, and its beginning, each with the colors of a model of two materials. Its head names what is stood in for and what is left out.
 
-`samus_in_play`: Samus shoots a hornoad where the first one's spawn point says, until it is dead.
+`samus_in_play`: Samus shoots a hornoad where the first one's spawn point says, until it is dead. Back again, it gets missiles: 100 by the tunable numbers and twice that by its actor file, so one is enough. One that it survives makes it flash like a shot does.
 
 `shots_hurt`: shots of every beam, plain, charged and three at once, at four in a row with a character's part, a thing's or none, dead, about to go or not to be met. Compared: what each part is told, bit by bit, and what the shot keeps. Stood in for: the part's own answer to the hit, the look-up of the tunable
 number (0x5A4CDC), the classes (0x1EB828), the picture of the hit (0x547920). There is no gun. Not in it: grapple points, swarms, and "None" without a life part met twice, where the original reads through null.

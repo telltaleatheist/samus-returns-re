@@ -103,6 +103,7 @@ class Original(shapes.Original):
         part, _, entity, its_class, life, table = self.creatures[i]
         guest.new_name(its_class + 0x38, NAMES[name])
         uc.mem_write(entity + 0x40, bytes([bool(how & GOING)]))
+        guest.put(entity + 0x16C, part if how & HAS_AI else 0)        # any will do
         guest.put(entity + 0x12C, life if how & (CHARACTER | THING) else 0)
         uc.mem_write(life + 0x51, bytes([2 if how & DEAD else 1]))
         guest.put(life + 0x80, 0x790ED0 if how & THING else 0)
@@ -193,8 +194,8 @@ class Original(shapes.Original):
         return None
 
 
-NAMES = b"None", b"alpha", b"metroid", b"queen", b"zetaevolved", b"autoad", b"hornoad", b""
-CHARACTER, THING, DEAD, GOING, NOT_MET = 1, 2, 4, 8, 16
+NAMES = b"None", b"alpha", b"metroid", b"queen", b"zetaevolved", b"autoad", b"hornoad", b"", b"queendoor"
+CHARACTER, THING, DEAD, GOING, NOT_MET, HAS_AI = 1, 2, 4, 8, 16, 32
 HURT, UNMET = guest.RETURN + 0x904, guest.RETURN + 0x908
 told = []
 
@@ -535,7 +536,8 @@ def into_blocks(rng, missiles=False):
 
 
 MISSILE, FLIES_PLAIN = 0x2F405C, 0x36A780
-MISSILES, SIDES, NO_COLLIDER = 1, (0, 1, 2, 4), 9999
+MISSILES, SIDES, NO_COLLIDER, BOUNCES, TO_THE_LEFT = 1, (0, 1, 2, 4), 9999, 32, 64
+started = [False, False]                                         # whether its action starts, and whether it did
 
 
 def with_missiles():
@@ -544,6 +546,12 @@ def with_missiles():
         uc.mem_write(guest.arg(0) + 0x40, b"\1")
         return 0
 
+    def start():
+        if guest.arg(1) != 0x707F3C:                             # "bounce", as 0x00607BC8 makes it
+            raise SystemExit("the missile starts another action")
+        started[1] = started[0]
+        return int(started[0])
+
     def collider():
         """Found by its name, it is put where the missile is."""
         if at := space.now.its_collider:
@@ -551,18 +559,25 @@ def with_missiles():
                 guest.put(at + 0x40 + 0x10 * i, word(space.now.missile + 0x70 + 0x10 * i))
             uc.mem_write(at + 0x8E, b"\1")
         return at
-    for at, its in {0x19DEA4: collider, 0x26A488: lambda: 0, 0x1C5C40: lambda: 0, 0x2E305C: lambda: 0, 0x36AF6C: lambda: 0, 0x19E888: lambda: 0, 0x1D71EC: deleted,
+    for at, its in {0x19DEA4: collider, 0x26A488: lambda: 0, 0x1C5C40: lambda: 0, 0x19E888: lambda: int(started[1]), 0x1E1FF8: start, 0x1D71EC: deleted,
                     0x1733B0: lambda: 0, 0x173384: lambda: 0, 0x163DE0: lambda: 0}.items():
         guest.CALLED[at] = its
         if at not in guest.HOOKS:
             guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
+
+    def met_without_life(*_):
+        """FIX (A): of one without a life part, met before, the original reads its answer through null; ours takes it as met."""
+        if not uc.reg_read(guest.R[0]):
+            uc.reg_write(guest.arm.UC_ARM_REG_R7, 2)
+            uc.reg_write(guest.arm.UC_ARM_REG_PC, 0x2E321C)
+    uc.hook_add(guest.UC_HOOK_CODE, met_without_life, begin=0x2E308C, end=0x2E308C)
 
     class WithMissiles(space.Original):
         its_collider = 0
 
         def line(self):
             at, entity, hit = self.flies, self.missile, self.flies + 0x204
-            return "missile" + bits(byte(entity + 0x40), *(word(entity + 0x70 + 0x10 * i) for i in range(3)), *words(at + 0x2D4, 3), *words(at + 0x17C, 3), word(hit + 0x24), *words(hit + 0x28, 11))
+            return "missile" + bits(byte(entity + 0x40), *(word(entity + 0x70 + 0x10 * i) for i in range(3)), *words(at + 0x2D4, 3), *words(at + 0x17C, 3), word(hit + 0x24), *words(hit + 0x28, 11), *((byte(at + 0x35C), *words(entity + 0xA4, 3)) if self.is_missile else ()))
 
         def do(self, what, which, a, b, more):
             if what not in "mM":
@@ -572,11 +587,16 @@ def with_missiles():
                 guest.call(word(word(self.flies) + 0x54), self.flies)
                 now = self.line()
                 found["missile", "flies on" if now.split()[1] == "0" else "ends"] += 1
-                return [now]
+                said = [*told, now]
+                told.clear()
+                return said
             space.now = self
             self.its_collider = self.colliders[which] if which < len(self.colliders) else 0
             entity, settings, faction = self.room(0x1C8), self.room(0x74), self.room(0x48)
+            started[:] = [bool(b & BOUNCES), False]
+            self.is_missile = bool(b & 1)
             guest.put(entity + 0xBC, 7)
+            uc.mem_write(entity + 0xA8, floats(-math.pi / 2 if b & TO_THE_LEFT else 0))
             for i in range(3):
                 guest.put(entity + 0x64 + 0x14 * i, 0x3F800000)
                 guest.put(entity + 0xB0 + 4 * i, 0x3F800000)
@@ -589,10 +609,11 @@ def with_missiles():
             guest.put(entity + 0x160, updater := self.room(0x100))
             guest.put(updater + 0x30, self.room(0x100))
             uc.mem_write(settings + 0x70, bytes([bool(b & 2)]))
-            uc.mem_write(faction + 0x44, bytes([b >> 2]))
+            uc.mem_write(faction + 0x44, bytes([b >> 2 & 7]))
             guest.put(entity + 0x148, at)
             guest.put(entity + 0x188, faction)
-            guest.put(entity + 0x15C, self.room(0x140))
+            guest.put(entity + 0x15C, plays := self.room(0x140))
+            guest.put(plays + 0x30, self.room(0x100))            # a tree: what it plays is said above
             guest.put(entity + 0x1A0, self.room(0x94))
             if self.its_collider:
                 guest.new_name(at + 0x2CC, b"missile")
@@ -610,19 +631,53 @@ def with_missiles():
             uc.mem_write(at + 0x30, more[12:24])
             uc.mem_write(at + 0x17C, more[24:36])
             guest.call(word(word(at) + 0xF0), at, getattr(self, "shooter", 0), 0)
+            guest.put(at + 0x2EC, handle := self.room(0xC))
+            guest.put(handle, 0, 1, self.gun)
+            guest.put(0x76F300, self.room(0x20))                 # nothing rumbles
+            guest.new_name(0x754FD8, b"queendoor")
             guest.put(self.gun + 0xC, getattr(self, "shooter", 0))
             guest.put(guest.STACK_TOP - 64, at)
             guest.call(0x2DC0A8, self.gun, self.given, self.given + 12, entity)
             ends = uc.reg_read(guest.R[0])
             found["missile", "ends in the gun" if ends else "leaves the gun"] += 1
             guest.call(word(word(at) + 0x30), at)
-            return ["ends" + bits(ends), self.line()]
+            said = [*told, "ends" + bits(ends), self.line()]
+            told.clear()
+            return said
 
     space.Original = WithMissiles
 
 
 def missile(both, collider, at, along, added=(0, 0, 0), kind=MISSILES, side=1, layers=1, weapon=8, breaks=0):
     return both.do("m", collider, layers, kind | side << 2, floats(*at, *along, *added) + struct.pack("<2I", weapon, breaks))
+
+
+def missiles_hurt(rng):
+    """Into four in a row with a life part of a character or a thing, or without one."""
+    with_life()
+    with_missiles()
+    for _ in range(40):
+        both = walls(rng, *((150 + 120 * i, 0, 40, 200) for i in range(4)))
+        space.now = both.original
+        for i in range(4):
+            both.do("l", i, 0x81)
+        for _ in range(16):
+            for i in range(4):
+                how = rng.choice((CHARACTER, CHARACTER, THING, THING, CHARACTER | NOT_MET, 0)) | rng.choice((0, 0, 0, 0, DEAD, GOING)) | rng.choice((0, HAS_AI))
+                both.do("W", i, ENTITYS)
+                both.do("L", i, how, rng.choice((0, 1, 5, 6, 7, 8, 8)), struct.pack("<2I", rng.choice((0xFFFFFFFF, 0x2000, 4)), rng.choice((0, 1, 1, 2, 7, 8, 9, 12, 12, 12))))
+            x = rng.choice((0, 0, 0, 100, 700))
+            along = (1 if x < 700 else -1, 0, 0)
+            shooter(both, (x, 0, 0), how=rng.choice((THERE | MOVES | PLAYER, 0)))
+            kind = rng.choice((MISSILES, MISSILES, MISSILES, 0)) | rng.choice((0, BOUNCES)) | (TO_THE_LEFT if x == 700 else 0)
+            said = missile(both, NO_COLLIDER, (x, rng.uniform(-90, 90), 0), along, kind=kind, side=rng.choice(SIDES), weapon=rng.choice((4, 4, 4, 8, 1, 2, 0x2000, 0x8000)))
+            for _ in range(30):
+                if said[-2] == "ends 1" or said[-1].split()[1] == "1":
+                    break
+                said = ["", *both.do("M", more=floats(1 / 30))]
+            found["missile", "bounced" if started[1] else "didn't bounce"] += 1
+    if min([found["hurt", f"answers {each}"] for each in (0, 1, 2, 7, 8, 9, 12)] + [found["missile", "bounced"]]) < 20:
+        raise SystemExit(f"hardly any case of an answer: {found}")
 
 
 def missiles(rng):
@@ -673,5 +728,5 @@ def missiles(rng):
 
 if __name__ == "__main__":
     space.ours = subprocess.Popen([os.environ["MSR_PROGRAM"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-    {"drawn": drawn, "real": real, "blocks": into_blocks, "hurts": hurts, "missiles": missiles, "missiles_into_blocks": lambda rng: into_blocks(rng, True)}[sys.argv[1]](random.Random(sys.argv[1]))
+    {"drawn": drawn, "real": real, "blocks": into_blocks, "hurts": hurts, "missiles": missiles, "missiles_hurt": missiles_hurt, "missiles_into_blocks": lambda rng: into_blocks(rng, True)}[sys.argv[1]](random.Random(sys.argv[1]))
     print("; ".join(f"{a} {b}: {n}" for (a, b), n in sorted(found.items())))

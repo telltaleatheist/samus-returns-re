@@ -147,7 +147,7 @@ bool CMissileBaseGun::fire(const FireKind&) {
 }
 
 bool CMissileBaseGun::ends_in_gun(const CEntity& shot, CProjectileMovement& flies, const Vector3& muzzle, const Vector3& direction) const {
-    static constexpr char kBreaksByHazard[] = "breakhazard";
+    static constexpr char kBounces[] = "bounce";      // it does in what is no wall: then it goes by itself
     using crt::canonical;
     bool looks = false;
     const float room = canonical(room_behind(m_entity, looks) + 15.0f);
@@ -167,7 +167,7 @@ bool CMissileBaseGun::ends_in_gun(const CEntity& shot, CProjectileMovement& flie
             }
         }
     }
-    return flies.hits(from, muzzle, looks, false) && shot.way(Way::kAnimation) && !plays_action(shot, kBreaksByHazard);
+    return flies.hits(from, muzzle, looks, false) && shot.way(Way::kAnimation) && !plays_action(shot, kBounces);
 }
 
 void CMissileGun::put_away() {

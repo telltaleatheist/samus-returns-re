@@ -1,6 +1,7 @@
 // How something flies that was fired as an actor of its own: Samus's missiles. docs/shots.md, "The missiles".
 #pragma once
 #include <cstdint>
+#include <vector>
 
 #include "game/base/handle.h"
 #include "game/base/string.h"
@@ -68,6 +69,11 @@ class CWeaponMovement : public CMovementComponent {
 
     // It meets one of a level's blocks: breaks it, or uncovers it, as a shot does. @ 0x002E3234
     void hit_block_of(const Touch& touch);
+    // It meets someone, but nobody twice in a flight. True when it ends there. @ 0x002E305C, with 0x002E254C, 0x002E2980
+    // Left out: that each creature of a swarm counts by itself (0x005B4FA0), as in Shot.
+    bool hit_whom(const Touch& touch, CEntity& whom);
+    virtual HitResult strike(CEntity& whom) { return hurt(whom); }   // vtable +0xF8, it hurts them and shows it
+    HitResult hurt(CEntity& whom);                                   // vtable +0xFC, which all have from here. @ 0x002E2758
 
     // Left out: the scenario's list of them (its +0x544), which they enter and leave (0x002E2F28, 0x002E3028) and which nothing ported goes through.
 
@@ -77,12 +83,12 @@ class CWeaponMovement : public CMovementComponent {
     Hit m_hit;                                       // +0x204, what it does to whom it hits
     uint16_t m_layers = 0;                           // +0x280, that it hits
     uint32_t m_breaks = 0;                           // +0x284, a bit for each BlockKind
-    // +0x288 not kept, 24 bytes: whom it hit
+    std::vector<EntityHandle> m_met;                 // +0x288, whom it hit already; rows of 16 bytes in the original
     // +0x2A0 not kept, 8 bytes: the one before and after it in the scenario's list
     // +0x2A8 not kept, 4 bytes: its settings once more
 };
 
-// vtable 0x006D4028. What it does about a creature or a thing isn't ported (vtable +0x11C, 0x0036AF6C): it flies through them.
+// vtable 0x006D4028.
 class CProjectileMovement : public CWeaponMovement {
  public:
     static constexpr uint32_t k3dsSize = 0x348;
@@ -105,6 +111,10 @@ class CProjectileMovement : public CWeaponMovement {
 
     // vtable +0x120, on its way to that place: it ends at what is there. @ 0x0036C374
     virtual void meet(const Vector3& to);
+    // vtable +0xF8. Left out: the rumble, the effects, that the gun hears of it (its +0x78 to +0x80), and what scripts are told ("OnCollision"). @ 0x0036C5AC
+    HitResult strike(CEntity& whom) override;
+    virtual void did_no_harm() {}                                    // vtable +0x128. Left out: its effect. @ 0x0036AC98
+    virtual bool hit_entity(const Touch& touch, CEntity& whom);      // vtable +0x11C, it stands where it hit if it ends there. @ 0x0036AF6C
     // vtable +0x114, +0x118. Both end it.
     virtual bool hit_blocks(const Touch& touch);                     // @ 0x0036C320
     virtual bool hit_wall(const Touch& touch);                       // it stands there from now on. @ 0x0036BA68
@@ -163,6 +173,7 @@ class CMissileMovement : public CProjectileMovement {
     void step(float delta) override;                                 // @ 0x002F47E4
     void take_step(float delta) override;                            // @ 0x002F41CC
     void meet(const Vector3& to) override;                           // @ 0x002F4738
+    void did_no_harm() override;                                     // it bounces, if it has an action for that. @ 0x002F43F0
     // The speed, and after it, if the file has them, the slow one and the two times. @ 0x002F4150
     void set_speed_params(MemoryStream& given) override;
 
@@ -174,7 +185,7 @@ class CMissileMovement : public CProjectileMovement {
     StringId m_trail_effect{"trail"};                // +0x350
     StringId m_burst_effect{"burstmodel"};           // +0x354
     StringId m_ignition_effect{"ignition"};          // +0x358
-    bool m_has_ended = false;                        // +0x35C; nothing ported sets it
+    bool m_bounces = false;                          // +0x35C, and flies no more: its action deletes it at its end
     float m_slow = 800.0f;                           // +0x360, its speed at first
     float m_slow_until = 0.2f;                       // +0x364, seconds
     float m_full_from = 0.4f;                        // +0x368, seconds

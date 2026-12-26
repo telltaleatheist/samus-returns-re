@@ -67,6 +67,13 @@ float room_behind(const CEntity* shooter, bool& looks) {
     return numbers.check_back_default_distance;
 }
 
+Passes passes_through(const CEntity& whom, uint32_t kinds) {
+    static const StringId kGrapplePoint("GRAPPLEPOINT"), kItsClass("CGrapplePointComponent");
+    if (const CLifeComponent* const its = life_of(whom)) return its->lets_through(kinds);
+    const CComponent* const point = whom.part(kGrapplePoint);
+    return point && is_of(*point, kItsClass) && kinds & (kWaveBeam | kSpazerBeam | kPlasmaBeam) ? Passes::kUnmet : Passes::kNo;
+}
+
 Contact wall_hit(const Touch& touch, const CEntity* shooter) {
     constexpr int32_t kSteep = 0x3F333333;           // 0.7
     Vector3 at = touch.m_contact.m_at;
@@ -212,17 +219,10 @@ bool Shot::hit_blocks(const Touch& touch) {
 
 // Whom it met before it flies through. Left out: that each billboard of a swarm counts by itself (0x005B4FA0).
 bool Shot::hit_entity(const Touch& touch, CEntity& whom) {
-    static const StringId kGrapplePoint("GRAPPLEPOINT"), kItsClass("CGrapplePointComponent");
     for (const EntityHandle& met : m_met)
         if (met.get() == &whom) return false;        // FIX (A): of one without a life part the original reads its answer through null
-    const CLifeComponent* const its = life_of(whom);
-    Passes passes = Passes::kNo;
-    if (its) {
-        passes = its->lets_through(m_bits);
-        if (passes == Passes::kUnmet) return false;
-    } else if (const CComponent* const point = whom.part(kGrapplePoint); point && is_of(*point, kItsClass) && m_bits & (kWaveBeam | kSpazerBeam | kPlasmaBeam)) {
-        return false;
-    }
+    const Passes passes = passes_through(whom, m_bits);
+    if (passes == Passes::kUnmet) return false;
     m_met.push_back(EntityHandle(&whom));
     m_hit_edge = ShapeListener::kNoEdge;
     m_hit = {touch.m_contact.m_at, m_direction, touch.m_contact.m_normal, 0, Contact::kAt | Contact::kNormal | Contact::kToward};

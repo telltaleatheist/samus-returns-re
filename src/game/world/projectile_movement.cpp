@@ -23,6 +23,7 @@
 #include "game/world/entity_lists.h"
 #include "game/world/faction_component.h"
 #include "game/world/level_shapes.h"
+#include "game/world/life_component.h"
 
 namespace msr::game {
 
@@ -106,6 +107,7 @@ void CWeaponMovement::start() {
 }
 
 void CWeaponMovement::renew() {
+    m_met.clear();
     m_shooter = {};
     m_added_speed = {0, 0, 0};
     m_hit = m_usual_hit;
@@ -122,6 +124,35 @@ void CWeaponMovement::hit_block_of(const Touch& touch) {
     constexpr uint32_t kAlways = 1u << static_cast<uint32_t>(BlockKind::kUndefined) | 1u << static_cast<uint32_t>(BlockKind::kPowerBeam);
     if (g_block_rules.m_hits_are_locked) return;
     if (Block* const block = find_block(touch)) hit_block(*block, m_breaks | kAlways, m_usual_hit.m_kinds);
+}
+
+bool CWeaponMovement::hit_whom(const Touch& touch, CEntity& whom) {
+    for (const EntityHandle& met : m_met)
+        if (met.get() == &whom) return false;        // FIX (A): of one without a life part the original reads its answer through null
+    const Passes passes = passes_through(whom, m_hit.m_kinds);
+    if (passes == Passes::kUnmet) return false;
+    m_met.push_back(EntityHandle(&whom));
+    Vector3 normal = touch.m_contact.m_normal;
+    if (!(touch.m_contact.m_says & Contact::kNormal)) {
+        const Vector3 &at = entity->place.place(), &to = whom.place.place();
+        const Vector3 away{canonical(to.x - at.x), canonical(to.y - at.y), canonical(to.z - at.z)};
+        const float square = canonical(canonical(canonical(away.x * away.x) + canonical(away.y * away.y)) + canonical(away.z * away.z));
+        const float part = canonical(1.0f / canonical(canonical(std::sqrt(square)) + 0.0001f));
+        normal = {canonical(away.x * part), canonical(away.y * part), canonical(away.z * part)};
+    }
+    m_hit.m_edge = ShapeListener::kNoEdge;
+    m_hit.m_contact = {touch.m_contact.m_at, way, normal, 0, Contact::kAt | Contact::kNormal | Contact::kToward};
+    m_hit.m_touched = touch.m_collider.get();
+    return strike(whom) != HitResult::kFliesOn && passes == Passes::kNo;
+}
+
+// What the one who is hit does to the hit stays out of it, other than with a shot.
+HitResult CWeaponMovement::hurt(CEntity& whom) {
+    static const StringId kQueensDoor("queendoor");
+    CLifeComponent* const life = life_of(whom);
+    if (!life || life->is_dead() || whom.is_going) return whom.actor_class && whom.actor_class->name == kQueensDoor ? HitResult::kHurt : HitResult::kNothing;
+    Hit hit = m_hit;
+    return life->hit(hit);
 }
 
 void CWeaponMovement::set_collision_params(const char* layers) { m_layers = layers_of(layers ? layers : ""); }
@@ -264,8 +295,10 @@ bool CProjectileMovement::ends_at(const NearestTouches& all, bool inside, const 
         const float against = canonical(canonical(normal.x * along.x) + canonical(normal.y * along.y));
         if (inside && (!(touch.m_contact.m_says & Contact::kNormal) || !(canonical(against + kHardly) < 0 || std::isnan(against)))) continue;
         switch (its->m_whose) {
-            case Whose::kNobodys:
-            case Whose::kEntitys: break;             // left out: a creature or a thing (vtable +0x11C)
+            case Whose::kNobodys: break;
+            case Whose::kEntitys:
+                if (hit_entity(touch, *its->m_part->entity)) return true;
+                break;
             case Whose::kBlocks:
                 if (hit_blocks(touch)) return true;
                 break;
@@ -276,6 +309,21 @@ bool CProjectileMovement::ends_at(const NearestTouches& all, bool inside, const 
         }
     }
     return false;
+}
+
+bool CProjectileMovement::hit_entity(const Touch& touch, CEntity& whom) {
+    if (!hit_whom(touch, whom)) return false;
+    entity->place.put_at(m_hit.m_contact.m_at);
+    entity->was_placed = true;
+    return true;
+}
+
+HitResult CProjectileMovement::strike(CEntity& whom) {
+    const HitResult result = hurt(whom);
+    const CLifeComponent* const life = life_of(whom);
+    if (!(m_hit.m_kinds & (kMissile | kSuperMissile)) && whom.way(Way::kAI) && life && life->is_dead()) return result;
+    if (result == HitResult::kNothing || result == HitResult::kNoHarm || result == HitResult::kCannotBeHurt || result == HitResult::kOpensLater) did_no_harm();
+    return result;
 }
 
 bool CProjectileMovement::hit_blocks(const Touch& touch) {
@@ -333,13 +381,13 @@ CMissileMovement::CMissileMovement() {
 
 void CMissileMovement::start() {
     m_flown = 0;
-    m_is_at_full_speed = m_has_ended = false;
+    m_is_at_full_speed = m_bounces = false;
     CProjectileMovement::start();
 }
 
 void CMissileMovement::renew() {
     CProjectileMovement::renew();
-    m_is_at_full_speed = m_has_ended = m_stands_still = false;
+    m_is_at_full_speed = m_bounces = m_stands_still = false;
     m_flown = 0;
 }
 
@@ -350,11 +398,19 @@ void CMissileMovement::set_speed_params(MemoryStream& given) {
 }
 
 void CMissileMovement::step(float delta) {
-    if (!m_has_ended) CProjectileMovement::step(delta);
+    if (!m_bounces) CProjectileMovement::step(delta);
 }
 
 void CMissileMovement::meet(const Vector3& to) {
-    if (!entity->is_going && hits(origin, to, false, true) && !m_has_ended) game_entities().delete_later(*entity);
+    if (!entity->is_going && hits(origin, to, false, true) && !m_bounces) game_entities().delete_later(*entity);
+}
+
+// Left out: its effects, which end here, and that the gun hears of it.
+void CMissileMovement::did_no_harm() {
+    constexpr float kQuarter = 0x1.921fb6p+0f;
+    if (!entity->way(Way::kAnimation)) return;
+    m_bounces = start_action(*entity, "bounce");
+    if (m_bounces) entity->face({0, entity->place.angles().y < 0 ? -kQuarter : kQuarter, 0});
 }
 
 void CMissileMovement::take_step(float delta) {

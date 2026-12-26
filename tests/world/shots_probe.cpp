@@ -178,7 +178,9 @@ struct Flying {
     void say_all() const {
         const CProjectileMovement& m = *moves;
         said += "missile", say(uint32_t(entity.is_going)), say_vector(entity.place.place()), say_vector(m.m_velocity), say_vector(m.m_added_speed), say(m.m_hit.m_edge);
-        say_vector(m.m_hit.m_contact.m_at), say_vector(m.m_hit.m_contact.m_toward), say_vector(m.m_hit.m_contact.m_normal), say(m.m_hit.m_contact.m_share, m.m_hit.m_contact.m_says), said += "\n";
+        say_vector(m.m_hit.m_contact.m_at), say_vector(m.m_hit.m_contact.m_toward), say_vector(m.m_hit.m_contact.m_normal), say(m.m_hit.m_contact.m_share, m.m_hit.m_contact.m_says);
+        if (const auto* const missile = dynamic_cast<const CMissileMovement*>(&m)) say(uint32_t(missile->m_bounces)), say_vector(ObjectPlace(entity.place).angles());
+        said += "\n";
     }
 };
 std::unique_ptr<Flying> flying;
@@ -263,7 +265,7 @@ int main() {
             case 'l': c->set_layers(static_cast<uint16_t>(step.a)); continue;
             case 'W': c->m_whose = Whose(step.a), c->m_part = c->m_whose == Whose::kEntitys ? &parts[step.b] : nullptr; continue;
             case 'L': {                                           // it is a creature's; a, bits: a character, a thing, dead, going, not met; b: its class's name
-                static constexpr const char* kNames[] = {"None", "alpha", "metroid", "queen", "zetaevolved", "autoad", "hornoad", ""};
+                static constexpr const char* kNames[] = {"None", "alpha", "metroid", "queen", "zetaevolved", "autoad", "hornoad", "", "queendoor"};
                 auto& its = creatures[step.which];
                 if (!its) its = std::make_unique<Creature>();
                 CLifeComponent& life = step.a & 2 ? static_cast<CLifeComponent&>(its->thing) : its->character;
@@ -271,6 +273,7 @@ int main() {
                 its->entity.ways[size_t(Way::kLife)] = step.a & 3 ? &life : nullptr;
                 life.m_state = step.a & 4 ? CLifeComponent::State::kDead : CLifeComponent::State::kAlive;
                 its->entity.is_going = step.a & 8, its->unmet = step.a & 16;
+                its->entity.ways[size_t(Way::kAI)] = step.a & 32 ? &its->part : nullptr;   // any will do
                 its->thing.m_open_to = read_one<uint32_t>(), its->answer = HitResult(read_one<int32_t>());
                 c->m_part = &its->part;
                 continue;
@@ -328,17 +331,19 @@ int main() {
                 game_entities().m_going.clear(), ++g_step_count;   // its collider is put where it is once in a step
                 flying = std::make_unique<Flying>(step.b & 1, c);
                 CProjectileMovement& moves = *flying->moves;
-                flying->settings.m_looks_before = step.b & 2, flying->faction.m_side = Side(step.b >> 2);
+                flying->settings.m_looks_before = step.b & 2, flying->faction.m_side = Side(step.b >> 2 & 7);
+                actions_start = step.b & 32, started_action.clear();
                 moves.m_layers = uint16_t(step.a), moves.how_much = 2750, moves.m_usual_hit.m_kinds = kinds, moves.m_breaks = breaks, moves.m_farthest = 1400;
                 if (auto* const missile = dynamic_cast<CMissileMovement*>(&moves)) missile->m_slow = 1000;
                 flying->entity.put_at(muzzle);
+                flying->entity.place.take_angles({0, step.b & 64 ? -0x1.921fb6p+0f : 0, 0});
                 moves.renew(), moves.way = direction, moves.m_added_speed = added;
                 moves.set_shooter(shooter ? &shooter->entity : nullptr);
                 CMissileGun gun;
                 gun.m_entity = shooter ? &shooter->entity : nullptr;
                 const bool ends = gun.ends_in_gun(flying->entity, moves, muzzle, direction);
                 moves.begin_play();
-                said = "ends", say(ends), said += "\n", flying->say_all();
+                said += "ends", say(ends), said += "\n", flying->say_all();
                 break;
             }
             case 'M': ++g_step_count, flying->moves->step(read_one<float>()), flying->say_all(); break;

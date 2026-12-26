@@ -130,13 +130,15 @@ A missile is no record among the fifty but **an actor of its own**, `missile`, t
   neither both of the enemies' and the player's.
 - **A wall** ends it (0x36BA68), as it does a shot: on a floor or a ceiling a tenth of a second of Samus's own speed further on. One whose outside points the way that it flies (more than 0.9) doesn't: that is the back of a wall.
 - **A block** ends it too (0x36C320), and hears of the hit first (0x2E3234, [blocks.md](blocks.md)): a missile breaks its own kind and those that any weapon breaks.
-- **A creature or a thing** isn't ported (0x36AF6C): it flies through them.
+- **A creature or a thing** hears of the hit by its life part (0x36AF6C, 0x2E305C, 0x2E2758; [life.md](life.md)), nobody twice in a flight. Whether the missile ends there is said by the part, as with a shot (0x90 of its vtable): it flies on through some, and always when the
+  answer to the hit is 12. Else it stands where it hit. A shot remembers what the one who is hit does to the damage; a missile gives each a copy, so the next one is told the same as the first.
+- **Doing no harm it bounces** (0x2F43F0; the answers 0, 2, 7 and 9): it plays the action "bounce" of its file, in which it tumbles, at the place where it hit, turned straight to its side, and that action's event of kind 60 takes it away. Then it doesn't end at once, neither in its flight nor at the cannon.
 
 **Out of the cannon** (0x2DC0A8) it looks behind itself, as the beams do ([above](#out-of-the-gun)), but 15 further, and from half its collider's width before a wall there. When something is in the way it ends at once, and a block there still breaks: so Samus can break one that
 she stands right at.
 
 Ported: the primary guns' groups, the choice, the secondary guns, the classes of the power beam and of the missiles' gun, and the missile's flight. The log names each other gun of the actor files once, and there is none in
-its place. **Not ported:** those guns, the Super Missile's flight, the reserve tank, what it does to creatures and things (0x36AF6C), the missile's trail, the burst as it leaves and the ignition of its drive (0x2F4790, 0x26A488, 0x1C5C40), its explosion and its sounds, the charge (`end_charge` is its place), a change of beam that goes back
+its place. **Not ported:** those guns, the Super Missile's flight, the reserve tank, the missile's trail, the burst as it leaves and the ignition of its drive (0x2F4790, 0x26A488, 0x1C5C40), its explosion, the effect of one that bounces (0x36AC98), its sounds, the rumble, that the gun and the scripts hear of a hit (0x36C5AC), that each creature of a swarm counts as met by itself, the charge (`end_charge` is its place), a change of beam that goes back
 after a shot (+0xB8, +0xBC), the effects and sounds, and what the displays and scripts are told of a change.
 
 ## How it is checked
@@ -146,13 +148,15 @@ room for.
 
 `guns`: made, chosen, reset and renewed, over drawn guns of the power beam's and the missiles' classes, in drawn groups and ranks, with items that she or the other player has or not; readied and put away by the buttons, by the ball's part and as she begins to play again; how many are
 left, whether one can be fired, which parts of her model are shown, and what a missile is as it leaves. It leaves while she aims up, down, on a slant either way, ahead and nowhere, turned to both sides. Stood in for there: the actor out of the store, the joint, and the wall at her muzzle (none). `samus_in_play` holds R in the first level, with missiles and
-without, and fires one: it leaves her cannon, flies by its speed as its actor file says, is shown where it is and turned its way, and is at rest again once it is far away and out of sight. Before that she breaks the block at x 700 with one, standing right at it.
+without, and fires one: it leaves her cannon, flies by its speed as its actor file says, is shown where it is and turned its way, and is at rest again once it is far away and out of sight. Before that she breaks the block at x 700 with one, standing right at it. Last a hornoad gets three: one that the test lets do no harm
+bounces off and goes, one that finds twice its life takes its damage and makes it flash, and one that finds just its life kills it.
 
 `projectiles`: drawn flights of the missile and of the plain class that it derives from: made, begun, given a shooter who walks, falls, goes or isn't there, pushed, with and without gravity, a time and a distance, and begun anew. All that it keeps, its place and its angles are compared after each call.
 Stood in for: the action's tag, the hit test, the effects, and what deletes it. And whose side an entity is on, by the names that its actor file may give it.
 
 `missiles_among_shapes`: the missile and the plain class out of the gun and through their steps among the drawn shapes of `shots`, with a collider of their own of each plain kind or without one, on every side, for a shooter who walks, falls or stands: where it ends, and what it keeps
-of the hit. `missiles_into_blocks`: into blocks of every kind, broken by drawn sets of kinds, by a line. Stood in for in both: that its collider is found by its name, who is hit (a creature or a thing: nothing happens), the effects, and what deletes it.
+of the hit. `missiles_into_blocks`: into blocks of every kind, broken by drawn sets of kinds, by a line. `missiles_hurt`: at four in a row with a character's life part, a thing's or none, dead, about to go or not to be met: what each part is told, bit by bit, whether it flies on, ends or bounces, and what it keeps.
+Stood in for in all three: that its collider is found by its name, a life part's own answer to the hit, that an action starts, the rumble, the effects, and what deletes it.
 
 `samus_shoots`: Samus with drawn models, animation trees, actions and their tags, walking, jumping, crouching and aiming freely, while the fire button is tapped, held, held from before, and let go and pressed within a step. The whole step is compared, in the order above:
 her buttons' messages, aim, movement, gun, animation, model, "FIRE" and the shots, on both sides from the same place. Compared after each: what her movement, animations, aim, gun and "FIRE" keep, and every shot. `samus_shoots_in_first_level`: the same with her own files, her recoils

@@ -9,7 +9,7 @@
 // Then she is put above three blocks that break under her weight.
 // Then she is put before two doors, as she can't get there on foot either: one that a plain shot doesn't open, and one that it opens from the left and from the right. She runs through that, and it closes far behind her.
 // It prints what is so on the way.
-// With MSR_PICTURES, a folder, pictures of it are saved there (samus_210 to samus_240 are the jump, samus_353 on crouching and standing up, samus_405 on aiming, samus_1773 to samus_2137 her shots, samus_2168 to samus_2312 the block that breaks under her, samus_2404 to samus_2555 the door that stays shut, samus_2655 to samus_3197 the one that opens, samus_3314 to samus_3464 the hornoad that is shot and dies, samus_3644 the title after them, samus_986 to samus_1041 the way into the next sub-area, samus_1115 to samus_1307 the blocks, samus_1428 to samus_1531 the one that a missile breaks and the cliff, samus_1622 to samus_1657 the run into the one after, with the fade), which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
+// With MSR_PICTURES, a folder, pictures of it are saved there (samus_210 to samus_240 are the jump, samus_353 on crouching and standing up, samus_405 on aiming, samus_1773 to samus_2137 her shots, samus_2168 to samus_2312 the block that breaks under her, samus_2404 to samus_2555 the door that stays shut, samus_2655 to samus_3197 the one that opens, samus_3314 to samus_3464 the hornoad that is shot and dies, samus_3916 to samus_4036 the one that gets missiles, samus_4204 the title after them, samus_986 to samus_1041 the way into the next sub-area, samus_1115 to samus_1307 the blocks, samus_1428 to samus_1531 the one that a missile breaks and the cliff, samus_1622 to samus_1657 the run into the one after, with the fade), which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -82,7 +82,7 @@ constexpr uint32_t kAsk = 60, kPut = 200, kJump = 210, kHeldFor = 8, kPush = 260
                    kFreely = 545, kFreeSlant = 565, kFreeEnds = 585, kFreed = 605, kLowered = 660,
                    kCrouches = 662, kCrouchAims = 690, kCrouchFreely = 710, kStandsUp = 735, kUpAgain = 830,
                    kRuns = 836, kArrived = 1041, kBlocked = 1120, kOpens = kBlocked + 2, kBreaksSecond = kOpens + 20, kGoesOn = kOpens + 40, kAllBack = kOpens + 185, kPast = kAllBack + 110, kGone = kPast + 200, kFalls = kGone + 2, kFallen = kGone + 100, kShoots = kGone + 104,
-                   kStepsOn = kShoots + 444, kSteppedOn = kStepsOn + 150, kDoors = kSteppedOn, kFoe = kDoors + 900, kReadies = kFoe + 360, kMissile = kReadies + 100, kLastShot = kMissile + 130, kLeaves = kLastShot + 4, kFrames = kLeaves + 65;
+                   kStepsOn = kShoots + 444, kSteppedOn = kStepsOn + 150, kDoors = kSteppedOn, kFoe = kDoors + 900, kReadies = kFoe + 360, kMissile = kReadies + 100, kHunts = kMissile + 130, kLastShot = kHunts + 330, kLeaves = kLastShot + 4, kFrames = kLeaves + 65;
 constexpr int kAcross = gfx::SettingsRenderer::kAcross, kLength = gfx::SettingsRenderer::kTopLength;
 const char* const pictures = std::getenv("MSR_PICTURES");
 int right = 0, wrong = 0;
@@ -553,6 +553,80 @@ void fires_missile(uint32_t frame, CEntity& samus) {
     if (left_at && (step - left_at == 1 || step - left_at == 4 || step - left_at == 8)) save(frame);
 }
 
+// The hornoad once more, there again after she was away for long enough, now with three missiles. The first one the test lets do it no harm, before
+// the second it gives it twice the life.
+void hunts(uint32_t frame, CEntity& samus) {
+    constexpr uint32_t kMade = 60, kAims = 70, kFires = 100, kEvery = 45, kLastFire = kFires + 3 * kEvery, kBack = 300;
+    constexpr Vector2 kAim{0.97f, -0.24f};
+    static const StringId kActor("missile");
+    static const Vector3 came_from = samus.place.place();
+    static EntityHandle handle;
+    static float life = 0;
+    static int32_t at_rest = 0;
+    static uint32_t hit_at = 0, bounced_at = 0, gone_at = 0;
+    const uint32_t step = frame - kHunts, shot = step < kFires ? 0 : (step - kFires) / kEvery;
+    auto* const input = dynamic_cast<CInputComponent*>(samus.way(Way::kInput));
+    if (step == 0) put_in = frame, samus.put_at({-750, 2100, came_from.z});
+    if (step == kBack) put_in = frame, samus.put_at(came_from);
+    if (step >= kBack + 20 && step < kBack + 24) input->m_listener.take({kInputStickX, InputEvent::kHeld, 0.0f, -1.0f});   // she looks back to the left
+    if (step == kMade) {
+        const CEntity* const point = game_entities().m_scenario->find(StringId("Hornoad_003"));
+        const auto* const its = point ? dynamic_cast<const CSpawnPointComponent*>(point->part(StringId("SPAWNPOINT"))) : nullptr;
+        if (its && its->m_last.get()) handle = EntityHandle(its->m_last.get());
+        check(handle.get(), "the hornoad is there again");
+        at_rest = g_entity_store->at_rest(kActor);
+    }
+    if (step >= kAims && step < kLastFire) {
+        for (const uint64_t key : {kInputR, kInputL}) input->m_listener.take({key, step == kAims ? InputEvent::kPressed : InputEvent::kHeld, 0.0f, 1.0f});
+        for (const uint64_t key : {kInputStickX, kInputStickXFull}) input->m_listener.take({key, InputEvent::kHeld, 0.0f, kAim.x});
+        for (const uint64_t key : {kInputStickY, kInputStickYFull}) input->m_listener.take({key, InputEvent::kHeld, 0.0f, kAim.y});
+        if (step >= kFires && (step - kFires) % kEvery < 3) input->m_listener.take({kInputY, static_cast<InputEvent>((step - kFires) % kEvery + 1), 0.0f, 1.0f});
+    }
+    if (step == kBack - 1) {
+        std::printf("the hornoad is gone %u steps after it died\n", gone_at - hit_at);
+        check(!handle.get() && gone_at > hit_at && g_entity_store->at_rest(kActor) == at_rest, "it is gone after its death, and no missile flies any more");
+    }
+    CEntity* const it = handle.get();
+    if (!it && hit_at && !gone_at) gone_at = frame;
+    if (!it) return;
+    auto* const its = dynamic_cast<CEnemyLifeComponent*>(it->way(Way::kLife));
+    const auto* const own = its ? dynamic_cast<const CCharClassEnemyLifeComponent*>(its->settings) : nullptr;
+    if (!own) return check(false, "it has an enemy's life");
+    const float damage = CTunableMissile::s_tunable.damage * own->m_missile;
+    const auto is_white = [&] { return std::ranges::all_of(it->way(Way::kModelUpdater)->drawn_model()->model()->m_materials, [](const Material& each) { return each.m_mix[0][3] == 0; }); };
+    if (step == kFires - 1) {
+        check(its->m_life == its->m_most && its->m_most > 0 && !its->is_dead() && damage > CTunableMissile::s_tunable.damage, "it has all its life, and by its actor file a missile hurts it more than others");
+        life = its->m_life, its->m_cannot_be_hurt = true;
+    }
+    if (shot == 0 && step >= kFires) {
+        const auto& rows = g_entity_store->kept().find(kActor)->value->rows;
+        const auto row = std::ranges::find_if(rows, [](const auto& each) { return !each.at_rest; });
+        const CEntity* const flies = row == rows.end() ? nullptr : row->entity;
+        static Vector3 stood{};
+        static bool stands = true;
+        if (flies && plays_action(*flies, "bounce")) {
+            if (!bounced_at) bounced_at = frame, stood = flies->place.place(), save(frame);
+            if (frame == bounced_at + 8) save(frame);
+            if (flies->place.place().x != stood.x) stands = false;
+        }
+        if (step == kFires + kEvery - 1) {
+            check(bounced_at && stands && its->m_life == life && !is_white(), "a missile that can't harm it bounces, and it doesn't flash");
+            check(!flies && g_entity_store->at_rest(kActor) == at_rest, "and then the missile is gone");
+            its->m_cannot_be_hurt = false, life = its->m_life = 2 * its->m_most;
+        }
+    }
+    if (shot > 0 && its->m_life != life) {
+        std::printf("%u: a missile takes the hornoad from %.0f to %.0f of %.0f, \"%s\"\n", frame, double(life), double(its->m_life), double(its->m_most), actions_of(*it).c_str());
+        const bool first = shot == 1;
+        check(its->m_life == std::max(life - damage, 0.0f) && is_white() && its->is_dead() != first,
+              first ? "a missile that it doesn't die of takes its damage and makes it flash" : "one that finds no more than all its life kills it");
+        check(actions_of(*it) == (first ? "relax" : "deathinit"), first ? "and it goes on with what it does" : "it plays its death");
+        life = its->m_life, hit_at = frame, save(frame);
+    }
+    if (hit_at && frame == hit_at + 5) check(!is_white(), "the flash is over after 0.15 seconds");
+    if (hit_at && its->is_dead() && (frame == hit_at + 15 || frame == hit_at + 30)) save(frame);
+}
+
 void at_step(uint32_t frame) {
     step_now = frame;
     GameObject& game = *g_game;
@@ -804,7 +878,8 @@ void at_step(uint32_t frame) {
     if (frame >= kFoe && frame < kReadies) foe(frame, *samus);
     if (frame >= kPast && frame < kGone) breaks_for_missile(frame, *samus, *movement);
     if (frame >= kReadies && frame < kMissile) readies(frame, *samus);
-    if (frame >= kMissile && frame < kLastShot) fires_missile(frame, *samus);
+    if (frame >= kMissile && frame < kHunts) fires_missile(frame, *samus);
+    if (frame >= kHunts && frame < kLastShot) hunts(frame, *samus);
     if (frame >= kLastShot && frame < kLastShot + 3)
         dynamic_cast<CInputComponent*>(samus->way(Way::kInput))->m_listener.take({kInputY, static_cast<InputEvent>(frame - kLastShot + 1), 0.0f, 1.0f});
     if (frame == kLeaves) game.ask_for_mode(String("MAINMENU"));
@@ -863,6 +938,6 @@ int main() {
     check(!g_shots.m_pictures.m_shown[0][0] && !g_shots.m_pictures.m_shown_glows[0][1], "the shots' pictures go with the game");
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 137 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 137 && !wrong ? 0 : 1;
+    if (right != 148 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 148 && !wrong ? 0 : 1;
 }

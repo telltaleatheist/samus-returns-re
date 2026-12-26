@@ -66,7 +66,7 @@ void show(Flying& all) {
     say("left", {bits(m.m_left), bits(m.m_push_speed), bits(m.seconds_in_air), bits(m.seconds_on_ground)});
     say("hits", {bits(m.m_hit.m_damage), m.m_hit.m_kinds, bits(m.m_hit.m6C), bits(m.m_hit.m70), m.m_hit.m_by == &all.entity, m.m_breaks, m.m_layers, bool(m.m_shooter)});
     if (const auto* const its = dynamic_cast<const CMissileMovement*>(&m))
-        say("missile", {its->m_is_at_full_speed, bits(its->m_flown), its->m_has_ended, bits(its->m_slow), bits(its->m_slow_until), bits(its->m_full_from), its->m_stands_still});
+        say("missile", {its->m_is_at_full_speed, bits(its->m_flown), its->m_bounces, bits(its->m_slow), bits(its->m_slow_until), bits(its->m_full_from), its->m_stands_still});
     say("at", all.entity.place.place()), say("angles", all.entity.place.angles());
     say("going", {all.entity.is_going});
     std::printf(".\n");
@@ -151,7 +151,7 @@ int main() {
             all->entity.put_at(place(0)), all->entity.face(all->moves->angles_along(place(3)));
         } else if (what == "says") {                  // of its action, of its model, and what only a hit does
             stays = given[0] != 0, all->model.unseen = given[1] != 0;
-            if (auto* const its = missile()) its->m_has_ended = given[2] != 0, its->m_stands_still = given[3] != 0;
+            if (auto* const its = missile()) its->m_bounces = given[2] != 0, its->m_stands_still = given[3] != 0;
         } else {
             all->moves->step(number(0));
         }
