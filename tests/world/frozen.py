@@ -8,7 +8,7 @@ The original's own, too: what an action's nodes say of it (0x5B3498, 0x1D8414, 0
 tags (0x1ED38C, 0x5B33F8), the start of an action (0x1E1FF8), whether there is one (0x203F64), what its file says of one (0x1BBCD4), the nodes by a name (0x1D77CC), the time of a node (0x1F2420),
 the turn of an entity (0x1D7200), the colliders by the action (0x35F810), the next random number (0x103580), and that it goes (0x1D71EC). So is what the look goes to: a model of ice is
 made or goes (0x2F0148), its place, angles and size (0x1733B0, 0x173384, 0x57D368), the joint for it (0x19DFBC), the materials' colors (0x57D2A8, 0x586048, 0x5E0D98). Not compared: the effects (0x26A488, 0x2EF5EC, 0x1BD000, 0x1A058C), which
-`frozen_in_play` looks at. Left out, as in ours: the pieces (0x26D768) and the sounds (0x593378). Not covered: an action that
+`frozen_in_play` looks at. The pieces that it goes to (0x26D768) are only asked for: `pieces` has them. Left out, as in ours: the sounds (0x593378). Not covered: an action that
 a value names (0x5A5F88), and one that a tag names. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import math
@@ -107,6 +107,11 @@ def no_sound():
     return guest.arg(0)
 
 
+def pieces():
+    stack = uc.reg_read(guest.arm.UC_ARM_REG_SP)
+    return say(" ".join([f"pieces {guest.said(guest.arg(2))} {guest.arg(3)}", *(f"{each:x}" for at in (stack, stack + 4) for each in guest.words(word(at), 3))]))
+
+
 def set_all():
     for each in MATERIALS:
         looks[each][guest.arg(1)] = [unit(its) for its in guest.words(guest.arg(2), 4)]
@@ -125,7 +130,7 @@ def get_one():
     return 0
 
 
-STANDS = {0x2F0148: ice, 0x1733B0: of_ice(0, 3), 0x173384: of_ice(3, 1, 8), 0x57D368: of_ice(4, 1), 0x57D2A8: set_all, 0x586048: set_one, 0x5E0D98: get_one, 0x19DFBC: joint, 0x593378: no_sound} | {each: lambda: 0 for each in (0x26A488, 0x2EF5EC, 0x26D768, 0x1A058C, 0x1A3BEC, NOTHING, 0x307608)} | {
+STANDS = {0x2F0148: ice, 0x26D768: pieces, 0x1733B0: of_ice(0, 3), 0x173384: of_ice(3, 1, 8), 0x57D368: of_ice(4, 1), 0x57D2A8: set_all, 0x586048: set_one, 0x5E0D98: get_one, 0x19DFBC: joint, 0x593378: no_sound} | {each: lambda: 0 for each in (0x26A488, 0x2EF5EC, 0x1A058C, 0x1A3BEC, NOTHING, 0x307608)} | {
     0x1BD000: lambda: 1, 0x1ED38C: lambda: int(guest.said(guest.arg(1)) in base.tags), 0x5B33F8: lambda: now["empty"] if guest.said(guest.arg(1)) in base.tags else 0, 0x1E1FF8: starts, 0x203F64: lambda: int(guest.said(guest.arg(1)) in now["actions"]),
     0x1BBCD4: lambda: now["thaws"] if guest.said(guest.arg(2)) in now["actions"] else 0, 0x1D77CC: lambda: now["named"], 0x1F2420: time_of_node, 0x1D7200: turns,
     0x35F810: lambda: say("colliders"), 0x103580: draws, ON: lambda: say("moves"), OFF: lambda: say("stops"), AIR: lambda: say("falls"), ENDS: lambda: now["ends"], ALLOWS: lambda: now["allows"]}

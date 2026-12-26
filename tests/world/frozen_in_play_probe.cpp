@@ -1,6 +1,6 @@
 // The game itself, without a window, in the first level: Samus shoots a hornoad and a gullugg with the Ice Beam. Each freezes at the first hit and loses no life by it, stands still, thaws after its time and
 // goes on; after a charged shot that is longer, and it doesn't hurt her who touches it. Then one is shot until it dies frozen, and is gone at once.
-// She stands on a frozen hornoad, and one blow kills it.
+// She stands on a frozen hornoad, and one blow kills it. Of each that dies so five pieces of ice fly off, and are gone after two seconds.
 // With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <algorithm>
 #include <cmath>
@@ -27,6 +27,7 @@
 #include "game/graphics/flat_pass.h"
 #include "game/graphics/frame_drawing.h"
 #include "game/graphics/held_model.h"
+#include "game/graphics/model_object.h"
 #include "game/script/script_host.h"
 #include "game/tunables/balance_file.h"
 #include "game/world/actor_class.h"
@@ -40,6 +41,7 @@
 #include "game/world/input_component.h"
 #include "game/world/inventory_component.h"
 #include "game/world/life_component.h"
+#include "game/world/model_component.h"
 #include "game/world/movement.h"
 #include "game/world/scenario.h"
 #include "game/world/spawn_group.h"
@@ -149,6 +151,48 @@ void takes_ice_beam(CEntity& samus) {
     guns.next_gun();
 }
 
+std::vector<CEntity*> pieces() {
+    static const StringId kPiece("ice_casquery");
+    std::vector<CEntity*> all;
+    for (CEntity* const one : game_entities().m_stepped.m_entities)
+        if (one && one->actor_class && one->actor_class->name == kPiece && !one->is_going) all.push_back(one);
+    return all;
+}
+
+int shapes_seen(const CEntity& piece) {
+    int seen = 0;
+    const auto* const its = dynamic_cast<const CModelUpdaterComponent*>(piece.way(Way::kModelUpdater));
+    ModelObject* const model = its && its->m_held ? its->m_held->m_object.m_item->model() : nullptr;
+    for (const char* const name : {"OB_TrozoCarne01", "OB_TrozoCarne03", "OB_TrozoCarne05", "OB_TrozoCarne06"})
+        if (const ObjectMeshId* const part = model ? model->find_id(StringId(name).hash()) : nullptr) seen += part->m_shown;
+    return seen;
+}
+
+// From the step in which the creature is gone; true once the pieces are, too.
+bool pieces_fly(uint32_t since, const Vector3& from, const std::string& name) {
+    static float highest = 0, lowest = 0, widest = 0;
+    const std::vector<CEntity*> all = pieces();
+    if (since == 0) {
+        bool good = all.size() == 5;
+        for (const CEntity* const each : all) {
+            const Vector3 at = each->place.place();
+            good = good && shapes_seen(*each) == 1 && std::hypot(at.x - from.x, at.y - from.y) < 200;
+        }
+        check(good, name + ": five pieces of ice are where it was, each of one shape"), highest = lowest = from.y, widest = 0;
+    }
+    for (const CEntity* const each : all) {
+        const Vector3 at = each->place.place();
+        highest = std::max(highest, at.y), lowest = std::min(lowest, at.y), widest = std::max(widest, std::abs(at.x - from.x));
+    }
+    for (const uint32_t shown : {2, 6, 12, 20})
+        if (since == shown) save(name + "_pieces_" + std::to_string(shown));
+    constexpr uint32_t kLast = 70;
+    if (!all.empty() && since < kLast) return false;
+    std::printf("  %s: its pieces were gone after %u steps, went %.0f up, %.0f down and %.0f to a side\n", name.c_str(), since, double(highest - from.y), double(from.y - lowest), double(widest));
+    check(all.empty() && since > 55 && highest > from.y + 50 && lowest < from.y - 300 && widest > 200, name + ": they fly off, fall, and are gone after two seconds");
+    return true;
+}
+
 struct Place {
     const char* kind;
     float x, y;                                      // near it
@@ -234,8 +278,10 @@ void freezes(uint32_t frame, CEntity& samus, const Place& from, bool charged) {
 void dies(uint32_t frame, CEntity& samus, const Place& from) {
     static EntityHandle handle;
     static float life = 0;
-    static uint32_t dead = 0;
+    static uint32_t dead = 0, gone = 0;
+    static Vector3 was;
     const std::string name = from.kind;
+    if (gone) return pieces_fly(frame - gone, was, name + "_shot") ? gone = 0, next(frame) : void();
     const uint32_t step = frame - began;
     if (step == 0) {
         CEntity* const it = nearest(from.kind, from.x, from.y);
@@ -246,8 +292,9 @@ void dies(uint32_t frame, CEntity& samus, const Place& from) {
         return samus.put_at(ground_under(samus, {its.x + from.off, its.y + 60, 0}));
     }
     CEntity* const it = handle.get();
-    if (dead && !it) return check(frame <= dead + 8, name + ": dead, it is gone at once"), next(frame);
+    if (dead && !it) return check(frame <= dead + 8, name + ": dead, it is gone at once"), gone = frame, pieces_fly(0, was, name + "_shot"), void();
     if (!it || step > kLongest) return check(false, name + ": it dies by her shots"), next(frame);
+    was = it->place.place();
     aims_and_fires(samus, *it, step, !dead);
     if (life_of(*it)->life() == life) return;
     std::printf("  %u: life %.1f, from %.1f, frozen %d\n", frame, double(life_of(*it)->life()), double(life), int(frozen_of(*it)->m_state));
@@ -257,12 +304,13 @@ void dies(uint32_t frame, CEntity& samus, const Place& from) {
 
 void carries(uint32_t frame, CEntity& samus, const Place& from) {
     static EntityHandle handle;
-    static Vector3 stood;
-    static uint32_t froze = 0;
+    static Vector3 stood, was;
+    static uint32_t froze = 0, gone = 0;
     static bool is_ice = false;
     constexpr uint32_t kDrops = 5, kStands = 45, kStays = 65, kBeside = 66, kStrikes = 80;
     const std::string name = from.kind;
     const uint32_t step = frame - began, since = frame - froze;
+    if (gone) return pieces_fly(frame - gone, was, name + "_blow") ? gone = 0, next(frame) : void();
     if (step == 0) return samus.put_at(ground_under(samus, {from.x, from.y, 0}));
     if (step < kWakes) return;
     if (step == kWakes) {
@@ -274,9 +322,9 @@ void carries(uint32_t frame, CEntity& samus, const Place& from) {
         return samus.put_at(ground_under(samus, {its.x + from.off, its.y + 60, 0}));
     }
     CEntity* const it = handle.get();
-    if (!it && froze) return check(is_ice && since > kStrikes && since < kStrikes + 10, name + ": one blow kills it, frozen, and it is gone at once"), next(frame);
+    if (!it && froze) return check(is_ice && since > kStrikes && since < kStrikes + 10, name + ": one blow kills it, frozen, and it is gone at once"), gone = frame, pieces_fly(0, was, name + "_blow"), void();
     if (!it || step > kLongest) return check(false, name + ": it freezes, and a blow kills it"), next(frame);
-    const Vector3 its = it->place.place(), her = samus.place.place();
+    const Vector3 its = was = it->place.place(), her = samus.place.place();
     if (!froze) {
         if (step % 16 == 3) static_cast<CGunComponent*>(samus.way(Way::kGun))->fill_charge();
         aims_and_fires(samus, *it, step, true);
@@ -293,10 +341,11 @@ void carries(uint32_t frame, CEntity& samus, const Place& from) {
         stood = her, save(name + "_stands");
     }
     if (since == kStays) check(!moves.in_air && her.y > its.y + 40 && her.y == stood.y && std::abs(her.x - its.x) < 30, name + ": she stands on it");
-    if (since == kBeside + 10) check(her.x > its.x - 100 && her.x < its.x - 40, name + ": and is stopped by it");
+    if (since == kBeside + 9) stood = her;
+    if (since == kBeside + 11) check(her.x == stood.x && her.x > its.x - 130 && her.x < its.x - 40, name + ": and is stopped by it");
     if (since == kBeside) samus.put_at(ground_under(samus, {its.x - 150, its.y + 60, 0}));
     auto* const input = dynamic_cast<CInputComponent*>(samus.way(Way::kInput));
-    if (since > kBeside && since < kBeside + 6)
+    if (since > kBeside && since < kBeside + 12)
         for (const uint64_t key : {kInputStickX, kInputStickXFull}) input->m_listener.take({key, InputEvent::kHeld, 0.0f, 1.0f});
     if (since >= kStrikes && since < kStrikes + 3) input->m_listener.take({kInputX, static_cast<InputEvent>(since - kStrikes + 1), 0.0f, 1.0f});
 }
@@ -345,6 +394,6 @@ int main() {
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
-    if (right != 29 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 29 && !wrong ? 0 : 1;
+    if (right != 35 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 35 && !wrong ? 0 : 1;
 }

@@ -15,6 +15,7 @@
 #include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/flying_pieces.h"
 #include "game/world/life_component.h"
 #include "game/world/model_component.h"
 
@@ -252,6 +253,8 @@ void CFrozenComponent::thaw() {
 
 // Left out: the pieces themselves (0x0026D768), the sound, and what it drops (0x002B6278).
 void CFrozenComponent::go_to_pieces() {
+    static const StringId kPiece("ice_casquery");
+    fly_off_in_pieces(*entity, kPiece, 5, {-1200, -100, -100}, {1200, 1200, 3000});
     crt::random();                                   // which of two sounds
     game_entities().delete_later(*entity);
 }

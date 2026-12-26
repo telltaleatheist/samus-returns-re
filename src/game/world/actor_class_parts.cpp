@@ -47,7 +47,6 @@ constexpr Known kKnown[] = {
     {"CEnergyWaveMovement", &CCharClassProjectileMovement::s_class},
     {"CEnergyWaveQueenMovement", &CCharClassProjectileMovement::s_class},
     {"CFactionComponent", kPlain},
-    {"CFakePhysicsMovement", &CCharClassMovementComponent::s_class},
     {"CFireComponent", kPlain},
     {"CFleechSwarmEffectsComponent", kPlain},
     {"CFleechSwarmNavigationComponent", &CCharClassAINavigationComponent::s_class},

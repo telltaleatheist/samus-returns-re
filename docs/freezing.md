@@ -72,14 +72,24 @@ After a charged shot it is in state 3 or 6 for the difference between the two ti
 - **A blow kills it at once.** What the AI's settings say of a blow is for a frozen one always their +0xC0 (3, a hit, from the constructor 0x393670), and the tag "Ignore Melee Hit" doesn't help it (0x302DFC). The hit takes as much as the life that it has
   just then (0x3041C8).
 
+## The pieces
+
+- **It goes to five of them** as it dies frozen (0x2EFBB0): each is an entity of the actor "ice_casquery" out of the store (0x26D768), put where the creature is, or at the joint "DC_Ice" of the piece's own model if it has one. The model has four shapes, "OB_TrozoCarne01", "03",
+  "05" and "06", of which chance shows one. `fly_off_in_pieces` in `src/game/world/flying_pieces.h`.
+- **Each flies off** with a speed by chance: -1200 to 1200 to the sides, -100 to 1200 up, -100 to 3000 toward the viewer. It turns by 5 radians in a second about two axes, and is gone after two seconds.
+- **How they move** is `CFakePhysicsMovement` (0x799D60, `src/game/world/fake_physics_movement.h`), in each step (0x38079C): the forces of the step, of which its weight (1500 down for each of its mass, 50) is the only one seen, change its speed, and that its place. No collider is
+  asked for: whether it meets something is for a class that derives from it to say (vtable +0xFC). Its own (0x381008) says no, and only finds the angles along its way. So what it would do then never runs in the game: it is thrown back with a share of its speed, comes to rest after so many
+  meetings with a floor, and lies down with angles of its own. That is ported and compared all the same.
+- **Who else uses it:** the Alpha's and the Gamma's AI go to such pieces too as they thaw (0x309F34, 0x30FCD0), by the same function. No other actor file names the movement, and no class derives from it.
+
 ## Left out
 
 - **Its sounds** (0x593378), and their end (in 0x2EFB20).
-- **The pieces** that it goes to (0x26D768: five of the actor "ice_casquery"; they move by `CFakePhysicsMovement`, 0x799D60, which isn't ported), and what it drops then (0x2B6278).
+- **What it drops** as it goes to pieces (0x2B6278, which goes on to 0x2B3FB4, 0x546D20 and 0x2B486C).
 - **Those that differ:** what a Metroid (0x36A5F0) and a moheek (0x3374F0) do as they thaw (their AI's vtable +0x138); the glowfly's part (0x785F6C), which doesn't freeze while its AI's +0x8E0 is set (0x3B7590); the nodes `CSetAnimationForImpact` (0x28D038,
   0x28D204) and `CGammaIsFrozenCondition`.
 
 ## Tests
 
-`frozen`: drawn hits, steps and calls against the original's, and the three nodes; with the colors, and where the ice is and how large. `enemy_life`: when the life asks the part, the cry, and that the ice flashes. `samus_locks`: that she stays locked on a frozen one. `player_life`: that one doesn't hurt her. `gullugg_dive`: the dive's end. `frozen_in_play`: in the first
-level a hornoad and a gullugg are frozen by her shots, plain and charged, thaw after their time and go on, and die frozen; that the ice and the effect are there, and the ice melts; she stands on a frozen hornoad, is stopped by it, and kills it with one blow. `melee_hits`: the blow. `colliders_by_action`: the tags.
+`pieces`: how they move, and what a creature goes to. `frozen`: drawn hits, steps and calls against the original's, and the three nodes; with the colors, and where the ice is and how large. `enemy_life`: when the life asks the part, the cry, and that the ice flashes. `samus_locks`: that she stays locked on a frozen one. `player_life`: that one doesn't hurt her. `gullugg_dive`: the dive's end. `frozen_in_play`: in the first
+level a hornoad and a gullugg are frozen by her shots, plain and charged, thaw after their time and go on, and die frozen, and five pieces of ice fly off, fall and are gone after their time; that the ice and the effect are there, and the ice melts; she stands on a frozen hornoad, is stopped by it, and kills it with one blow. `melee_hits`: the blow. `colliders_by_action`: the tags.

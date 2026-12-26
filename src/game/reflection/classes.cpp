@@ -32,6 +32,7 @@
 #include "game/world/actor_class_parts.h"
 #include "game/world/ai_component.h"
 #include "game/world/ball_movement.h"
+#include "game/world/fake_physics_movement.h"
 #include "game/world/finish_in_limits_attack.h"
 #include "game/world/gullugg_ai.h"
 #include "game/world/hornoad_ai.h"
@@ -278,6 +279,7 @@ std::span<CClass* const> all_classes() {
         &game::CTunableCutscene::s_class,
         &game::CComponent::s_class,
         &game::CEnemyMovement::s_class,
+        &game::CFakePhysicsMovement::s_class,
         &game::CMovementComponent::s_class,
         &game::CTunablePlayerMovement::s_class,
         &game::CPlayerMovement::s_class,

@@ -1079,7 +1079,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00121384	260	4			unknown	none	no evidence			
 00121488	12	4	returns constant	151	enemies	high	file 151: reads its variable 0077BE9C			
 00121494	12	4	returns constant	610	bosses	high	file 610: reads its variable 0078C548			
-001214A0	12	4	returns constant	885	collision	high	file 885: reads its variable 00799D60			
+001214A0	12	4	returns constant	885	collision	high	file 885: reads its variable 00799D60	src/game/world/fake_physics_movement.h	pieces frozen_in_play	
 001214AC	12	4	returns constant	384	enemies	high	file 384: reads its variable 007841C0			
 001214B8	12	4	returns constant	637	bosses	high	file 637: reads its variable 0078D698			
 001214C4	12	4	returns constant	120	graphics-engine	high	file 120: reads its variable 0077A234			
@@ -6438,7 +6438,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0026D4EC	240	4			gui	weak	related code 1.00, strength 1.5: callers			
 0026D5DC	112				lua	weak	related code 1.00, strength 1.5: callers			
 0026D64C	284	36			lua	weak	related code 0.78, strength 1.5: callers			
-0026D768	832	52			unknown	none	no evidence			
+0026D768	832	52			unknown	none	no evidence	src/game/world/flying_pieces.cpp fly_off_in_pieces	pieces frozen_in_play	
 0026DAA8	56	8			graphics-engine	weak	related code 1.00, strength 1.5: callers			
 0026DAE0	188	36			unknown	none	no evidence			
 0026DB9C	56				unknown	none	no evidence	src/game/engine/game_object.cpp	game_ease_speed_for_0026DB9C	
@@ -11033,18 +11033,18 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00380668	4			612	bosses	high	class 0078C660: vtable			0038066C
 0038066C	16	4		610	bosses	high	class 0078C548: vtable			
 0038067C	4			885	collision	high	class 00799D60: vtable			
-00380680	64		create	885	collision	high	class 00799D60: create			
-003806C0	8			885	collision	high	file 885: between 00380680 and 00380F40			
-003806C8	212	32		885	collision	high	file 885: between 00380680 and 00380F40			
-0038079C	1956	32		885	collision	high	file 885: between 00380680 and 00380F40			
-00380F40	180	20		885	collision	high	class 00799D60: vtable			
-00380FF4	4		fields	885	collision	high	class 00799D60: fields			
-00380FF8	16			885	collision	high	file 885: between 00380FF4 and 003811CC			
-00381008	292	12		885	collision	high	file 885: between 00380FF4 and 003811CC			
-0038112C	160	12		885	collision	high	file 885: between 00380FF4 and 003811CC			
+00380680	64		create	885	collision	high	class 00799D60: create	src/game/world/fake_physics_movement.h	pieces frozen_in_play	
+003806C0	8			885	collision	high	file 885: between 00380680 and 00380F40	src/game/world/fake_physics_movement.cpp CFakePhysicsMovement::time_is_over	pieces frozen_in_play	
+003806C8	212	32		885	collision	high	file 885: between 00380680 and 00380F40	src/game/world/fake_physics_movement.cpp CFakePhysicsMovement::begin_anew	pieces frozen_in_play	
+0038079C	1956	32		885	collision	high	file 885: between 00380680 and 00380F40	src/game/world/fake_physics_movement.cpp CFakePhysicsMovement::take_step	pieces frozen_in_play	
+00380F40	180	20		885	collision	high	class 00799D60: vtable	src/game/world/fake_physics_movement.cpp CFakePhysicsMovement::renew	pieces frozen_in_play	
+00380FF4	4		fields	885	collision	high	class 00799D60: fields	src/game/world/fake_physics_movement.cpp CFakePhysicsMovement::declare	registrations	
+00380FF8	16			885	collision	high	file 885: between 00380FF4 and 003811CC	src/game/world/fake_physics_movement.cpp CFakePhysicsMovement::is_at_rest	pieces	
+00381008	292	12		885	collision	high	file 885: between 00380FF4 and 003811CC	src/game/world/fake_physics_movement.cpp CFakePhysicsMovement::meets	pieces frozen_in_play	
+0038112C	160	12		885	collision	high	file 885: between 00380FF4 and 003811CC	src/game/world/fake_physics_movement.cpp thrown_back	pieces	
 003811CC	4			885	collision	high	class 00799D60: vtable			
-003811D0	280	28		885	collision	high	class 00799D60: constructor			
-003812E8	116	8		885	collision	high	class 00799D60: vtable			
+003811D0	280	28		885	collision	high	class 00799D60: constructor	src/game/world/fake_physics_movement.cpp CFakePhysicsMovement::CFakePhysicsMovement	pieces frozen_in_play	
+003812E8	116	8		885	collision	high	class 00799D60: vtable	src/game/world/fake_physics_movement.h	frozen_in_play	
 0038135C	96	8	create	384	enemies	high	class 007841C0: create			
 003813BC	4		fields	384	enemies	high	class 007841C0: fields			
 003813C0	160	4		384	enemies	high	file 384: between 003813BC and 003815D8			
@@ -19094,7 +19094,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B8DA8	192	4		151	enemies	high	class 0077BE9C: vtable			
 005B8E68	12	4	returns constant	151	enemies	high	class 0077BE9C: vtable			
 005B8E74	12	4	returns constant	610	bosses	high	class 0078C548: vtable			
-005B8E80	12	4	returns constant	885	collision	high	class 00799D60: vtable			
+005B8E80	12	4	returns constant	885	collision	high	class 00799D60: vtable	src/game/world/fake_physics_movement.h CFakePhysicsMovement::get_class	registrations	
 005B8E8C	12	4	returns constant	384	enemies	high	class 007841C0: vtable			
 005B8E98	12	4	returns constant	637	bosses	high	class 0078D698: vtable			
 005B8EA4	168	8			unknown	none	no evidence			

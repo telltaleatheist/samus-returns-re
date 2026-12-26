@@ -33,6 +33,7 @@
 #include "game/world/enemy_movement.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
+#include "game/world/flying_pieces.h"
 #include "game/world/frozen_component.h"
 #include "game/world/model_component.h"
 #include "game/world/scenario.h"
@@ -90,6 +91,12 @@ bool msr::game::plays_action(const CEntity& of, const char* name) {
 bool msr::game::start_action(const CEntity& of, const char* name, uint32_t flags, int32_t frame) { return of.way(Way::kAnimation) && (std::printf("starts '%s' %x %d\n", name, flags, frame), !tags.contains("Refuses")); }
 void msr::game::start_action_at_end(const CEntity&, const char*) {}
 bool msr::game::names_action(NamedValues&, StringId*) { return false; }
+
+void msr::game::fly_off_in_pieces(const CEntity&, const StringId& actor, int count, const Vector3& least, const Vector3& most) {
+    std::printf("pieces %s %d", actor.c_str(), count);
+    for (const Vector3& each : {least, most}) std::printf(" %x %x %x", std::bit_cast<uint32_t>(each.x), std::bit_cast<uint32_t>(each.y), std::bit_cast<uint32_t>(each.z));
+    std::printf("\n");
+}
 
 // Without files: a model of ice that shows nothing.
 HeldModel::~HeldModel() = default;
