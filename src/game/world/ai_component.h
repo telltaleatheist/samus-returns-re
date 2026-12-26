@@ -1,0 +1,196 @@
+// The AI part of a creature: what it knows from step to step, and the state that says what it does. docs/ai.md.
+#pragma once
+#include <cstdint>
+
+#include "game/base/list.h"
+#include "game/base/string.h"
+#include "game/base/string_id.h"
+#include "game/engine/blackboard.h"
+#include "game/math/matrix.h"
+#include "game/world/actor_class.h"
+#include "game/world/ai_states.h"
+#include "game/world/component.h"
+
+namespace msr::game {
+
+// What becomes of a creature that touches the lightning armor.
+enum class ElectrifiedReaction : int32_t { kNone, kPush, kImpact, kLoop, kNoAction, kNoneFromHer };
+
+// Its attacks (+0x30) come with them. vtable 0x006D5C08
+class CCharClassAIComponent : public CCharClassComponent {
+ public:
+    static CClass s_class;   // @ 0x00783484
+    static void declare(Declare<CCharClassAIComponent>& d);   // @ 0x003922FC
+    const CClass* get_class() const override { return &s_class; }
+
+    virtual void add_states(AIStateMachine& to, CEntity& creature) const;   // vtable +0x24. @ 0x005BA960
+
+    float m_short_distance = -1.0f;                  // +0x60
+    float m_long_distance = -1.0f;                   // +0x64
+    bool m_sleeps_out_of_view = true;                // +0x69, until it is in view for the first time
+    StringId m_life{""};                             // +0x90, a tunable number's name
+    StringId m_defeated_class{""};                   // +0x94
+    float m_least_chase = 150.0f;                    // +0x9C
+    float m_most_chase = 442.0f;                     // +0xA0
+    bool m_electric_area = false;                    // +0xA4
+    float m_electric_area_most = -1.0f;              // +0xA8
+    bool m_uses_target_place = false;                // +0xAC
+    bool m_melee_height = false;                     // +0xAD
+    bool m_melee_camera = true;                      // +0xAE
+    float m_melee_camera_z = 1400.0f;                // +0xB0
+    float m_melee_camera_for = -1.0f;                // +0xB4
+    float m_counter_camera_z = 1200.0f;              // +0xB8
+    StringId m_lock_node{""};                        // +0xBC
+    StringId m_crazy_end_action{"crazyend"};         // +0xC8
+    ElectrifiedReaction m_electrified_reaction = ElectrifiedReaction::kPush;   // +0xCC
+    StringId m_electrified_end_action{"electrifiedpushend"};                   // +0xD4
+    StringId m_crazy_node{""};                       // +0xDC
+    Vector3 m_crazy_place{0, 0, 0};                  // +0xE0
+    Vector3 m_crazy_angles{0, 0, 0};                 // +0xEC
+    StringId m_electrified_node{""};                 // +0xF8
+    Vector3 m_electrified_place{0, 0, 0};            // +0xFC
+    Vector3 m_electrified_angles{0, 0, 0};           // +0x108
+};
+
+// vtable 0x006DF5B0
+class CCharClassBehaviorTreeAIComponent : public CCharClassAIComponent {
+ public:
+    static constexpr uint32_t k3dsSize = 0x124;
+    static CClass s_class;   // @ 0x00783638
+    static void declare(Declare<CCharClassBehaviorTreeAIComponent>& d);        // @ 0x00438584
+    const CClass* get_class() const override { return &s_class; }
+
+    void add_states(AIStateMachine& to, CEntity& creature) const override;     // @ 0x005C967C
+
+    StringId m_tree;                                 // +0x120, the file's path
+};
+
+// Left out: its attack (0x00412364, 0x004125C0). vtable 0x006DCE58
+class CCharClassGulluggAIComponent : public CCharClassBehaviorTreeAIComponent {
+ public:
+    static constexpr uint32_t k3dsSize = 0x1A8;
+    static CClass s_class;   // @ 0x00786570
+    static void declare(Declare<CCharClassGulluggAIComponent>& d);
+    const CClass* get_class() const override { return &s_class; }
+};
+
+// vtable 0x006CC11C
+class CAIComponent : public CComponent {
+ public:
+    static CClass s_class;   // @ 0x0079A674
+    static void declare(Declare<CAIComponent>& d);                   // @ 0x00256D28
+    const CClass* get_class() const override { return &s_class; }
+
+    CAIComponent() = default;                                        // @ 0x0025C504
+    ~CAIComponent() override;                                        // @ 0x0025C898
+    void start() override;                                           // @ 0x002557C4
+    void pre_begin_play() override;                                  // @ 0x00255B68
+    void renew() override;                                           // @ 0x00256560
+    void put_away() override;                                        // @ 0x00256BD8
+    void step(float delta) override;                                 // @ 0x0025B630
+    void turned_off() override;                                      // @ 0x00255894
+
+    const CCharClassAIComponent* own() const { return m_own; }
+
+    // What scripts tell it.
+    void add_landmark(const char* name, const char* place);          // @ 0x00255A14
+    void add_preset_path(float attack, const char* path);            // @ 0x00257A54
+    void add_idle_path(const char* path);                            // @ 0x00256898
+    void add_value(MemoryStream& given);                             // the name's first letter says of what kind. @ 0x002571C4
+    void use_polygons(bool on) { m_uses_polygons = on; }             // @ 0x00259D98
+    bool shown_placeholder() const { return false; }                 // a boss says its own. @ 0x005E3E20
+    void set_placeholder(bool on) { m_placeholder = on; }            // @ 0x005E3E44
+
+    // The seconds it stays electrified from now on, 0 for none. @ 0x002592F8
+    void electrify(float seconds);
+
+    // The values that its behavior tree works with are in this section.
+    static uint32_t section();                                       // 0x00718D20
+
+    struct Landmark {
+        String name;                                 // +0x00
+        String place;                                // +0x14
+    };
+
+    // vtable +0x14 keeps them. @ 0x0025C2B4
+    void take_settings(CCharClassComponent* settings, bool its_own) override;
+
+ private:
+    // Whether there is a target, and whether it could be reached. vtable +0x168. @ 0x00259580
+    virtual void look_for_target(bool* reached, bool* there, int32_t* on_side) const;
+    virtual void ignored_changed() {}                                // vtable +0x164. @ 0x00256D24
+
+ public:
+    bool m_placeholder = true;                       // +0x2D
+    bool m_reached = false;                          // +0x2E, its target
+    float m_reached_for = 0;                         // +0x30, seconds
+    float m_unreached_for = 0;                       // +0x34
+    bool m_target_there = false;                     // +0x38
+    int32_t m_target_side = -1;                      // +0x3C, of the path, that the target is nearest to
+    float m_there_for = 0;                           // +0x40
+    float m_not_there_for = 0;                       // +0x44
+    bool m48 = false;                                // +0x48, m1AC begins anew at the next step
+    bool m49 = false;                                // +0x49, m1B4 does
+    float m198 = 0;                                  // +0x198, seconds since it was taken into use
+    bool m1A0 = true;                                // +0x1A0
+    float m1A4 = 0;                                  // +0x1A4, seconds left
+    float m1A8 = -1.0f;                              // +0x1A8, seconds since something, below 0 while it wasn't, as the next
+    float m1AC = -1.0f;                              // +0x1AC
+    float m1B0 = -1.0f;                              // +0x1B0, m1AC before it began anew
+    float m1B4 = -1.0f;                              // +0x1B4
+    float m1B8 = -1.0f;                              // +0x1B8
+    AIStateMachine* m_states = nullptr;              // +0x1BC, its own
+    float m1D4 = 0;                                  // +0x1D4, seconds left
+    bool m_may_sleep = false;                        // +0x21C, until its first step
+    bool m_ignored = false;                          // +0x21D, it does nothing
+    bool m_ignored_for_time = false;                 // +0x21E
+    float m_ignored_for = 0;                         // +0x220, seconds left
+    bool m_tells_point = true;                       // +0x224, of its death
+    float m228 = 0;                                  // +0x228
+    Vector3 m_began_at{0, 0, 0};                     // +0x22C
+    Blackboard m_values;                             // +0x238
+    float m2B8 = -1.0f;                              // +0x2B8
+    float m2BC = -1.0f;                              // +0x2BC
+    bool m2C0 = false;                               // +0x2C0
+    float m2C4 = -1.0f;                              // +0x2C4, seconds since something, as m1A8
+    float m2C8 = -1.0f;                              // +0x2C8
+    float m2CC = -1.0f;                              // +0x2CC
+    float m_since_electrified = -1.0f;               // +0x2D0
+    float m_electrified_for = -1.0f;                 // +0x2D4, seconds left, none at first
+    List<Landmark> m_landmarks;                      // +0x56C, a list with a fixed room in the original
+    float m_on_screen_for = 0;                       // +0x7F4
+    float m_off_screen_for = 0;                      // +0x7F8
+    bool m_uses_polygons = false;                    // +0x7FC
+    int32_t m810 = 0;                                // +0x810
+    const CCharClassAIComponent* m_own = nullptr;    // +0x814
+    StringId m_forced_attack{""};                    // +0x8B8
+    int32_t m_forced_preset = 0;                     // +0x8BC
+    bool m8C0 = false;                               // +0x8C0, only within a step
+    bool m_no_attacks = false;                       // +0x8C1
+    float m8C4 = 0;                                  // +0x8C4, seconds left
+    bool m8C8 = false;                               // +0x8C8, it is after its target
+    float m8CC = -1.0f;                              // +0x8CC, seconds since that ended
+    bool m_shows_crazy = false;                      // +0x8D4, its effect is there
+};
+
+// vtable 0x006D9178
+class CBehaviorTreeAIComponent : public CAIComponent {
+ public:
+    static CClass s_class;   // @ 0x0077C6D0
+    static void declare(Declare<CBehaviorTreeAIComponent>& d);
+    const CClass* get_class() const override { return &s_class; }
+};
+
+// Left out: its attack (+0x8D8), and with its movement whether it is going up or down (+0x920, 0x003685A4). vtable 0x006D3AF8
+class CGulluggAIComponent : public CBehaviorTreeAIComponent {
+ public:
+    static constexpr uint32_t k3dsSize = 0x924;
+    static CClass s_class;   // @ 0x007865FC
+    static void declare(Declare<CGulluggAIComponent>& d);
+    const CClass* get_class() const override { return &s_class; }
+};
+
+// Whom it is after: the player, for one that isn't the player. Left out: another that its own part for it names (+0x198). @ 0x0019E80C
+CEntity* target_of(const CEntity& entity);
+
+}  // namespace msr::game

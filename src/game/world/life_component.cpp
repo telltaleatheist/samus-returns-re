@@ -10,6 +10,7 @@
 #include "game/reflection/class_table.h"
 #include "game/reflection/declare.h"
 #include "game/world/action_tags.h"
+#include "game/world/ai_component.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/inventory_component.h"
@@ -164,11 +165,14 @@ HitResult CLifeComponent::lose_to(const Hit& hit) {
     return result;
 }
 
-// Left out: "OnDead" of its script (0x0020F0F0). One with an AI part tells its point, and sets +0xB0, only when that part's +0x224 is set.
+// Left out: "OnDead" of its script (0x0020F0F0).
 void CLifeComponent::died(State, const Hit*) {
     m_alive_for = m_dead_for = 0;
-    if (CSpawnPointComponent* const point = point_of(*entity)) point->died(*entity);   // @ 0x002C1148
-    mB0 = true;
+    const auto* const ai = dynamic_cast<const CAIComponent*>(entity->way(Way::kAI));
+    if (!ai || ai->m_tells_point) {
+        if (CSpawnPointComponent* const point = point_of(*entity)) point->died(*entity);   // @ 0x002C1148
+        mB0 = true;
+    }
     CComponent* const colliders = entity->way(Way::kCollision);
     if (m_leaves_space && colliders) colliders->turned_off();
 }

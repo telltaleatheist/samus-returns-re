@@ -11,6 +11,7 @@
 #include "game/file/pack_manager.h"
 #include "game/world/actor_class_parts.h"
 #include "game/world/actor_classes.h"
+#include "game/world/ai_component.h"
 #include "game/world/aim_component.h"
 #include "game/world/enemy_life.h"
 #include "game/world/item_life.h"
@@ -64,6 +65,20 @@ void show_part(const CCharClassComponent& part) {
         std::printf(" %d %08x %08x %08x %d %d", p->m_dies_of_power_bombs, bits(p->m_flash_for), bits(p->m_least_between_sounds), bits(p->m_most_between_sounds), p->m_immune_effect,
                     p->m_never_turns);
     }
+    if (const auto* const p = dynamic_cast<const CCharClassAIComponent*>(&part)) {
+        const auto real = [](float x) { std::printf(" %08x", bits(x)); };
+        const auto three = [&real](const Vector3& v) { real(v.x), real(v.y), real(v.z); };
+        real(p->m_short_distance), real(p->m_long_distance);
+        std::printf(" %d %s %s", p->m_sleeps_out_of_view, p->m_life.c_str(), p->m_defeated_class.c_str());
+        real(p->m_least_chase), real(p->m_most_chase);
+        std::printf(" %d %08x %d %d %d", p->m_electric_area, bits(p->m_electric_area_most), p->m_uses_target_place, p->m_melee_height, p->m_melee_camera);
+        real(p->m_melee_camera_z), real(p->m_melee_camera_for), real(p->m_counter_camera_z);
+        std::printf(" %s %s %d %s %s", p->m_lock_node.c_str(), p->m_crazy_end_action.c_str(), int(p->m_electrified_reaction), p->m_electrified_end_action.c_str(), p->m_crazy_node.c_str());
+        three(p->m_crazy_place), three(p->m_crazy_angles);
+        std::printf(" %s", p->m_electrified_node.c_str());
+        three(p->m_electrified_place), three(p->m_electrified_angles);
+    }
+    if (const auto* const p = dynamic_cast<const CCharClassBehaviorTreeAIComponent*>(&part)) std::printf(" %s", p->m_tree.c_str());
     if (const auto* const p = dynamic_cast<const CCharClassCollisionComponent*>(&part)) {
         const Vector3& v = p->size_added_at_spawn_point;
         std::printf(" %s %d %d %08x %08x %08x", p->shapes.c_str(), p->m44, p->m45, bits(v.x), bits(v.y), bits(v.z));

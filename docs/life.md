@@ -42,7 +42,7 @@ What comes back: 0 nothing, 1 hurt, 2 no harm, 7 it can't be hurt now, 12 the sh
 
 ## The enemies
 
-**How much life** an enemy has isn't in its life part. Its AI's settings have a name, `sLife`, for example `fLifeHornoad`; the tunable numbers of the group "Life" (`CTunableCharClassAIComponent`) have the life by that name, 0 for one that isn't there (0x5BABC8). It is taken as the enemy is made ready to play and each time it comes out of the store (0x363584, 0x36394C). Our AI isn't ported; the name is read from its settings as the file has them.
+**How much life** an enemy has isn't in its life part. Its AI's settings have a name, `sLife`, for example `fLifeHornoad`; the tunable numbers of the group "Life" (`CTunableCharClassAIComponent`) have the life by that name, 0 for one that isn't there (0x5BABC8). It is taken as the enemy is made ready to play and each time it comes out of the store (0x363584, 0x36394C). For an AI whose class isn't ported ([ai.md](ai.md)) the name is read from its settings as the file has them.
 
 **A hit** (0x3648F8):
 
@@ -56,7 +56,7 @@ What comes back: 0 nothing, 1 hurt, 2 no harm, 7 it can't be hurt now, 12 the sh
 
 ## What isn't ported
 
-- **Of the enemies:** their AI, which hears of every hit; that a boss (`CBossAIComponent`) doesn't die of a charged shot in its charge; that one turns toward who hit it (0x363B04), which needs its movement; what its shield, its ice, its target part and who holds it answer; drops; the sparks, effects and sounds of a hit and of a death, and the effect that some have in place of the flash (0x26694C); what scripts hear ("LaunchDamageSound", 0x2C19B8); that nobody aims at the dead (0x180B24); that a `CSideEnemyMovement`'s death has no other action for each side.
+- **Of the enemies:** that their AI hears of every hit; that a boss (`CBossAIComponent`) doesn't die of a charged shot in its charge; that one turns toward who hit it (0x363B04), which needs its movement; what its shield, its ice, its target part and who holds it answer; drops; the sparks, effects and sounds of a hit and of a death, and the effect that some have in place of the flash (0x26694C); what scripts hear ("LaunchDamageSound", 0x2C19B8); that nobody aims at the dead (0x180B24); that a `CSideEnemyMovement`'s death has no other action for each side.
 
 - What scripts hear of an end ("OnDead", 0x20F0F0), what a thing drops (0x2B6628) and the effect of its end (0x334ED8).
 - The Energy Shield (0x59F588, 0x5A4760), which gives back what was lost.

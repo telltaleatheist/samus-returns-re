@@ -1,0 +1,253 @@
+#include "game/world/ai_component.h"
+
+#include <memory>
+
+#include "crt/arm_float.h"
+#include "game/engine/game_steps.h"
+#include "game/graphics/animation_nodes.h"
+#include "game/reflection/declare.h"
+#include "game/world/action_tags.h"
+#include "game/world/animation_component.h"
+#include "game/world/entity.h"
+#include "game/world/entity_lists.h"
+#include "game/world/projectile_movement.h"
+
+namespace msr::game {
+
+using crt::canonical;
+
+constinit CClass CCharClassAIComponent::s_class = an_abstract_class<CCharClassAIComponent, CCharClassComponent>("CCharClassAIComponent");
+constinit CClass CCharClassBehaviorTreeAIComponent::s_class = a_class<CCharClassBehaviorTreeAIComponent, CCharClassAIComponent>("CCharClassBehaviorTreeAIComponent");
+constinit CClass CCharClassGulluggAIComponent::s_class = a_class<CCharClassGulluggAIComponent, CCharClassBehaviorTreeAIComponent>("CCharClassGulluggAIComponent");
+constinit CClass CAIComponent::s_class = an_abstract_class<CAIComponent, CComponent>("CAIComponent");
+constinit CClass CBehaviorTreeAIComponent::s_class = an_abstract_class<CBehaviorTreeAIComponent, CAIComponent>("CBehaviorTreeAIComponent");
+constinit CClass CGulluggAIComponent::s_class = a_class<CGulluggAIComponent, CBehaviorTreeAIComponent>("CGulluggAIComponent");
+
+namespace {
+constexpr Choices<ElectrifiedReaction>::Choice kReactionNames[] = {
+    {"ElectrifiedPush", ElectrifiedReaction::kPush}, {"ElectrifiedImpact", ElectrifiedReaction::kImpact}, {"ElectrifiedLoop", ElectrifiedReaction::kLoop},
+    {"ElectrifiedNoAnim", ElectrifiedReaction::kNoAction}, {"InhibitInstigatorReaction", ElectrifiedReaction::kNoneFromHer},
+};
+constexpr Choices<ElectrifiedReaction> kReactions{kReactionNames, ElectrifiedReaction::kNone};
+
+void add(float* seconds, float delta) { *seconds = canonical(*seconds + delta); }
+void add_once_begun(float* seconds, float delta) { if (0 <= *seconds) add(seconds, delta); }
+void count_down(float* seconds, float delta) {
+    if (!(0 < *seconds)) return;
+    const float left = canonical(*seconds - delta);
+    *seconds = left <= 0 ? 0.0f : left;
+}
+void add_to_one(bool holds, float* held, float* not_held, float delta) {
+    add(holds ? held : not_held, delta);
+    *(holds ? not_held : held) = 0;
+}
+}  // namespace
+
+void CCharClassAIComponent::declare(Declare<CCharClassAIComponent>& d) {
+    using C = CCharClassAIComponent;
+    d.field<&C::m_life>("m_sLife", "");
+    d.field<&C::m_defeated_class>("m_sDefeatedEnemyClass", "");
+    d.property<&C::m_least_chase>("m_fChaseMinDistance", 150.0f);
+    d.property<&C::m_most_chase>("m_fChaseMaxDistance", 442.0f);
+    d.property<&C::m_electric_area>("m_bUseElectricAreaAttackFX", false);
+    d.property<&C::m_electric_area_most>("m_fElectricAreaAttackMaxDist", -1.0f);
+    d.property<&C::m_short_distance>("m_fShortDistance", -1.0f);
+    d.property<&C::m_long_distance>("m_fLongDistance", -1.0f);
+    d.field<&C::m_uses_target_place>("m_bUseTargetPos", false);
+    d.property<&C::m_sleeps_out_of_view>("m_bSuspendIfNotInFrustum", true);
+    d.property<&C::m_melee_height>("m_bWantsAdjustHeightOnMelee", false);
+    d.property<&C::m_melee_camera>("m_bWantsMeleeCamera", true);
+    d.property<&C::m_melee_camera_z>("m_fMeleeCameraMinExtraZDist", 1400.0f);
+    d.property<&C::m_melee_camera_for>("m_fMeleeCameraTime", -1.0f);
+    d.property<&C::m_counter_camera_z>("m_fMeleeCounterCameraMinExtraZDist", 1200.0f);
+    d.field<&C::m_lock_node>("m_sAutoLockOnNode", "");
+    d.field<&C::m_crazy_end_action>("m_sCrazyEndAnim", "crazyend");
+    d.field<&C::m_electrified_end_action>("m_sElectrifiedPushEndAnim", "relax");
+    d.choice<&C::m_electrified_reaction, kReactions>("m_eLightningArmorReaction", "None");
+    d.field<&C::m_crazy_node>("m_sCrazyFXNode", "");
+    d.field<&C::m_crazy_place>("m_vCrazyFXPositionOffset", {0.0f, 0.0f, 0.0f});
+    d.field<&C::m_crazy_angles>("m_vCrazyFXRotationOffset", {0.0f, 0.0f, 0.0f});
+    d.field<&C::m_electrified_node>("m_sElectrifiedFXNode", "");
+    d.field<&C::m_electrified_place>("m_vElectrifiedFXPositionOffset", {0.0f, 0.0f, 0.0f});
+    d.field<&C::m_electrified_angles>("m_vElectrifiedFXRotationOffset", {0.0f, 0.0f, 0.0f});
+}
+
+void CCharClassBehaviorTreeAIComponent::declare(Declare<CCharClassBehaviorTreeAIComponent>& d) {
+    d.field<&CCharClassBehaviorTreeAIComponent::m_tree>("m_sBehaviorTreePath", "");
+}
+void CCharClassGulluggAIComponent::declare(Declare<CCharClassGulluggAIComponent>&) {}
+
+namespace {
+// The state that is begun with, and `then` after it.
+template <class Then> void add_two(AIStateMachine& to, CEntity& creature) {
+    auto first = std::make_unique<CAIInitialState>();
+    auto then = std::make_unique<Then>();
+    first->belong_to(creature), then->belong_to(creature);
+    first->m_first = Handle<CAIBaseState>(then.get());
+    to.m_first = to.m_again = Handle<CAIBaseState>(to.add(std::move(first)));
+    to.add(std::move(then));
+}
+}  // namespace
+
+void CCharClassAIComponent::add_states(AIStateMachine& to, CEntity& creature) const { add_two<CAIIdleState>(to, creature); }
+void CCharClassBehaviorTreeAIComponent::add_states(AIStateMachine& to, CEntity& creature) const { add_two<CAIBehaviorTreeState>(to, creature); }
+
+void CAIComponent::declare(Declare<CAIComponent>& d) {
+    using C = CAIComponent;
+    d.function<&C::add_preset_path>("AddPresetLogicPath");
+    d.function<&C::add_idle_path>("AddIdleLogicPath");
+    d.function<&C::add_landmark>("AddLandmark");
+    d.property<&C::shown_placeholder, &C::set_placeholder>("bPlaceholder", true);
+    d.told<&C::add_value>("AddBlackboardParam", "s");
+    d.field<&C::m_forced_attack>("m_sForcedAttack", "");
+    d.field<&C::m_forced_preset>("m_iForcedAttackPreset", 0);
+    d.function<&C::use_polygons>("SetNavPathPolyGenerationType");
+    d.property<&C::m_no_attacks>("m_bIgnoreAttack", false);
+}
+void CBehaviorTreeAIComponent::declare(Declare<CBehaviorTreeAIComponent>&) {}
+void CGulluggAIComponent::declare(Declare<CGulluggAIComponent>&) {}
+
+uint32_t CAIComponent::section() {
+    static const StringId kParams("Params");
+    return kParams.hash();
+}
+
+CEntity* target_of(const CEntity& entity) {
+    CEntity* const player = game_entities().m_player.get();
+    return player == &entity ? nullptr : player;
+}
+
+// Left out, here and in take_settings(): the effect of an electric area (0x0024A70C, 0x0024A3CC).
+CAIComponent::~CAIComponent() { delete m_states; }
+
+void CAIComponent::take_settings(CCharClassComponent* its, bool its_own) {
+    CComponent::take_settings(its, its_own);
+    m_own = dynamic_cast<const CCharClassAIComponent*>(its);
+}
+
+// Left out: its attacks learn whose they are.
+void CAIComponent::start() {
+    m1A4 = 0;
+    delete m_states;
+    m_states = nullptr;
+    if (!m_own) return;
+    m_may_sleep = m_own->m_sleeps_out_of_view;
+    m_states = new AIStateMachine;
+    m_own->add_states(*m_states, *entity);
+}
+
+// Left out: "PreBeginPlay" and "ConfigureEnemyDef" of its script (0x00203D84), and that each state is told (vtable +0x20), which reads the tree.
+void CAIComponent::pre_begin_play() { entity->m38 |= 2; }
+
+// Left out: what goes with its attacks (+0x1C0, +0x1DC, +0x2D8), its paths (+0x4C8, +0x884) and its look as a placeholder (0x00553F20).
+void CAIComponent::renew() {
+    CComponent::renew();
+    m_no_attacks = m8C8 = false;
+    m8CC = -1.0f, m8C4 = 0;
+    m_reached = m_target_there = false;
+    m_target_side = -1;
+    m_reached_for = m_unreached_for = m_there_for = m_not_there_for = 0;
+    m198 = m228 = 0;
+    if (m_states) m_states->begin_again();
+    m_values.clear();
+    m1A4 = 0, m1A0 = true;
+    if (m_own) m_may_sleep = m_own->m_sleeps_out_of_view;
+    m_began_at = entity->place.place();
+    m2C4 = m2C8 = m2CC = m_since_electrified = m2B8 = m2BC = -1.0f;
+    m2C0 = false;
+    m1A8 = m1AC = m1B0 = m1B4 = m1B8 = -1.0f;
+    m_landmarks.clear();
+    m_placeholder = true;
+    m_forced_attack = StringId("");
+    m_forced_preset = m810 = 0;
+    m_shows_crazy = false;
+}
+
+void CAIComponent::put_away() { electrify(0); }
+
+// Left out: that its navigation stops (0x001E2360) and its attacks are no longer waited for (0x00180B24).
+void CAIComponent::turned_off() {
+    const CAnimationComponent* const plays = animation_of(*entity);
+    if (plays && action_has(*entity, "Can Blend to Relax")) start_action(*entity, plays->m_default.c_str(), kOnlyAfter);
+}
+
+// Left out: the effect, which begins and ends with it.
+void CAIComponent::electrify(float seconds) {
+    const float before = m_electrified_for;
+    m_electrified_for = seconds < 0 ? 0.0f : seconds;
+    if (m_electrified_for > 0 || !(before > 0) || !m_own || !action_has(*entity, "Electrified")) return;
+    start_action(*entity, m_own->m_electrified_end_action.c_str(), kOnlyAfter);
+}
+
+// Left out, both: the paths themselves. They are of the level's shapes (0x0059D734).
+void CAIComponent::add_preset_path(float, const char*) { log_once("A path that its attacks take isn't ported: AddPresetLogicPath"); }
+void CAIComponent::add_idle_path(const char*) { log_once("A path that a creature takes isn't ported: AddIdleLogicPath"); }
+
+void CAIComponent::add_landmark(const char* name, const char* place) { m_landmarks.append({String(name), String(place)}); }
+
+// Left out: a vector, by a name with "v".
+void CAIComponent::add_value(MemoryStream& given) {
+    char name[MemoryStream::kText + 1], text[MemoryStream::kText + 1];
+    given.read_text(name);
+    float number = 0;
+    bool yes = false;
+    switch (name[0]) {
+        case 'i': given.read(&number, sizeof number), m_values.set(section(), StringId(name), crt::to_s32(number)); break;
+        case 'f': given.read(&number, sizeof number), m_values.set(section(), StringId(name), number); break;
+        case 'b': given.read(&yes, sizeof yes), m_values.set(section(), StringId(name), yes); break;
+        case 's': given.read_text(text), m_values.set(section(), StringId(name), String(text)); break;
+    }
+}
+
+// Left out: the path that it has to keep to, without which every target can be reached.
+void CAIComponent::look_for_target(bool* reached, bool* there, int32_t* on_side) const {
+    *reached = *there = target_of(*entity) != nullptr;
+    *on_side = -1;
+}
+
+// Left out: its paths (vtable +0x10C), its attacks (0x005BABF4, 0x00256930), and the effect of one that is crazy (in 0x00255EFC).
+void CAIComponent::step(float delta) {
+    if (!is_enabled || !entity || !entity->on || !entity->in_play() || !m_own) return;
+    count_down(&m8C4, delta);
+    add_once_begun(&m8CC, delta);
+    if (m8C8) m8C8 = false, m8CC = 0;                // without a navigation it is after nothing
+    add(&m198, delta);
+    if (0 < m1D4) m1D4 = canonical(m1D4 - delta);
+    add_to_one(stands_on_screen(*entity), &m_on_screen_for, &m_off_screen_for, delta);
+    for (float* const each : {&m2C4, &m2C8, &m2CC, &m1A8, &m1AC, &m1B4, &m1B8}) add_once_begun(each, delta);
+    if (m_electrified_for > 0)
+        electrify(canonical(m_electrified_for - delta));
+    else
+        add_once_begun(&m_since_electrified, delta);
+    count_down(&m1A4, delta);
+    if (m48) m48 = false, m1B0 = m1AC, m1AC = 0;
+    if (m49) m49 = false, m1B4 = 0;
+
+    const bool was_ignored = m_ignored;
+    m_ignored = action_has(*entity, "Ignore AI");
+    if (m_ignored_for_time) {
+        m_ignored_for = canonical(m_ignored_for - delta);
+        m_ignored = !(m_ignored_for <= 0);
+        if (!m_ignored) m_ignored_for_time = false;
+    }
+    if (m_ignored != was_ignored) ignored_changed();
+
+    m_target_side = -1;
+    look_for_target(&m_reached, &m_target_there, &m_target_side);
+    add_to_one(m_reached, &m_reached_for, &m_unreached_for, delta);
+    add_to_one(m_target_there, &m_there_for, &m_not_there_for, delta);
+    if (m_states) m_states->step(delta);
+    static const StringId kTold[] = {StringId("bImpacted"), StringId("bDamaged"), StringId("bEntityImpacted")};
+    for (const StringId& each : kTold) m_values.set(section(), each, false);
+
+    if (m_may_sleep && entity->steps_taken > 1) {
+        // Left out: whether one without a model is in view (0x001BE718). It is taken to be.
+        const CComponent* const model = entity->way(Way::kModelUpdater);
+        if (model && model->is_out_of_view()) entity->sleeps = true;   // @ 0x005927A4
+        m_may_sleep = false;
+    }
+    m8C0 = false;
+    m_shows_crazy = action_has(*entity, "Crazy");
+}
+
+}  // namespace msr::game

@@ -25,7 +25,9 @@ ACTORS, CLASSES, SCRATCH = 0x76F260, 0x76F230, files.SCRATCH + 0x400
 SYSTEM = [reflection.INIT_TABLE + 4 * 961]   # the initializer that asks the 3DS's system
 PORTED = ["CCharClassComponent", "CCharClassModelUpdaterComponent", "CCharClassAnimationComponent", "CCharClassFXComponent", "CCharClassCollisionComponent",
           "CCharClassMenuAnimationChangeComponent", "CCharClassMovementComponent", "CCharClassAimComponent", "CCharClassItemLifeComponent",
-          "CCharClassEnemyLifeComponent"]
+          "CCharClassEnemyLifeComponent", "CCharClassAIComponent", "CCharClassBehaviorTreeAIComponent", "CCharClassGulluggAIComponent"]
+AI_FIELDS = [("f", 0x60), ("f", 0x64), ("b", 0x69), ("s", 0x90), ("s", 0x94), ("f", 0x9C), ("f", 0xA0), ("b", 0xA4), ("f", 0xA8), ("b", 0xAC), ("b", 0xAD), ("b", 0xAE), ("f", 0xB0),
+             ("f", 0xB4), ("f", 0xB8), ("s", 0xBC), ("s", 0xC8), ("b", 0xCC), ("s", 0xD4), ("s", 0xDC), ("v", 0xE0), ("v", 0xEC), ("s", 0xF8), ("v", 0xFC), ("v", 0x108)]
 PLAIN = ["CAudioComponent", "CInputComponent", "CGammaElectricPulse"]
 BY_ANCESTOR = ["CGlowflyAnimationComponent", "CTsumuriAcidDroolCollision", "CBossLifeComponent", "CLarvaMetroidLifeComponent"]
 animations, places, records, components, without_fields, initializers = {}, {}, {}, [], [], []
@@ -151,6 +153,9 @@ def show_part(part):
         says += hexed(part + 0x30, 12)
     elif kind == PORTED[9]:
         says += f"{hexed(part + 0x30, 12)} {byte(part + 0x60)}{hexed(part + 0x64, 3)} {byte(part + 0x70)} {byte(part + 0x71)}"
+    elif kind in PORTED[10:]:
+        for letter, at in AI_FIELDS + ([("s", 0x120)] if kind != PORTED[10] else []):
+            says += {"s": lambda: " " + name_at(part + at), "b": lambda: f" {byte(part + at)}", "f": lambda: hexed(part + at, 1), "v": lambda: hexed(part + at, 3)}[letter]()
     out.append(says)
     for i in range(word(part + 0x1C)):
         one = word(part + 0x18) + 0x44 * i

@@ -82,9 +82,13 @@ int main() {
         }
         if (c->code->create)
             if (CTypedObject* const made = c->code->create()) {
-                for (const Field& f : *c->fields)   // what goes through a function of the class is in "after" alone
-                    if (f.set && f.offset && shown(f.get(*made)) != shown(f.initial))
+                for (const Field& f : *c->fields) {   // what goes through a function of the class is in "after" alone
+                    if (!f.set || !f.offset) continue;
+                    const std::string its = shown(f.get(*made));
+                    f.set(*made, f.initial);   // an enum's default may be none of its names, and reads as something else
+                    if (its != shown(f.get(*made)))
                         std::printf("wrong\t%s\t%s\tisn't its default in a new object\n", c->name, f.name.c_str());
+                }
                 delete made;
             }
     }

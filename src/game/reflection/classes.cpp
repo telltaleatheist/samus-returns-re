@@ -24,6 +24,8 @@
 #include "game/tunables/weapon_tunables.h"
 #include "game/tunables/world_tunables.h"
 #include "game/world/actor_class_parts.h"
+#include "game/world/ai_component.h"
+#include "game/world/ai_states.h"
 #include "game/world/aim_component.h"
 #include "game/world/animation_component.h"
 #include "game/world/callbacks_component.h"
@@ -57,6 +59,8 @@ std::span<CClass* const> all_classes() {
         &game::CCameraComponent::s_class,
         &game::Reverb::s_class,
         &game::SoundModifiers::s_class,
+        &game::CAIBaseState::s_class,
+        &game::CAIInitialState::s_class,
         &game::CAnimatedNode::s_class,
         &game::CAnimTreeControl::s_class,
         &game::CAnimTreeElement::s_class,
@@ -78,16 +82,21 @@ std::span<CClass* const> all_classes() {
         &game::CAimComponent::s_class,
         &game::CTunableAim::s_class,
         &game::CCharClassAimComponent::s_class,
+        &game::CBehaviorTreeAIComponent::s_class,
         &game::CBaseCondition::s_class,
         &game::CBehavior::s_class,
         &game::CTargetDistanceCondition::s_class,
         &game::CTunableCharClassAlphaAIComponent::s_class,
         &game::CTunableCharClassAlphaEvolvedAIComponent::s_class,
         &game::CTunableCharClassAIComponent::s_class,
+        &game::CCharClassAIComponent::s_class,
+        &game::CCharClassBehaviorTreeAIComponent::s_class,
         &game::CFleechSwarmSound::s_class,
         &game::CFleechSwarmEffectsSound::s_class,
         &game::CTunableCharClassGammaAIComponent::s_class,
         &game::CTunableCharClassGammaEvolvedAIComponent::s_class,
+        &game::CCharClassGulluggAIComponent::s_class,
+        &game::CGulluggAIComponent::s_class,
         &game::CTunableManicMinerBotHiddenMovement::s_class,
         &game::CTunableCharClassManicMinerBotAIComponent::s_class,
         &game::CTunableCharClassMetroidAIComponent::s_class,
@@ -98,6 +107,7 @@ std::span<CClass* const> all_classes() {
         &game::CTunableCharClassZetaAIComponent::s_class,
         &game::CTunableCharClassZetaEvolvedAIComponent::s_class,
         &game::CTunableZetaAIComponent::s_class,
+        &game::CAIBehaviorTreeState::s_class,
         &game::CCharClassAnimationComponent::s_class,
         &game::CTunableSwarmDamage::s_class,
         &game::CCameraBoundaryCtrl::s_class,
@@ -180,6 +190,9 @@ std::span<CClass* const> all_classes() {
         &game::CCameraFX_RotationShake::s_class,
         &game::CCameraFX_Shake::s_class,
         &game::CTunableTriggerComponent::s_class,
+        &game::CAIComponent::s_class,
+        &game::CAIIdleState::s_class,
+        &game::CAIState::s_class,
         &game::CSpawnGroupComponent::s_class,
         &game::CSpawnPointComponent::s_class,
         &game::CFactionComponent::s_class,

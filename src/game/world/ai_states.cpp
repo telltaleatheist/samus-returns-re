@@ -1,0 +1,81 @@
+#include "game/world/ai_states.h"
+
+#include <algorithm>
+
+#include "crt/arm_float.h"
+#include "game/reflection/declare.h"
+#include "game/world/ai_component.h"
+#include "game/world/entity.h"
+#include "game/world/life_component.h"
+
+namespace msr::game {
+
+using crt::canonical;
+
+constinit CClass CAIBaseState::s_class = a_class<CAIBaseState, CTypedObject>("CAIBaseState");
+constinit CClass CAIInitialState::s_class = a_class<CAIInitialState, CAIBaseState>("CAIInitialState");
+constinit CClass CAIState::s_class = a_class<CAIState, CAIBaseState>("CAIState");
+constinit CClass CAIIdleState::s_class = a_class<CAIIdleState, CAIState>("CAIIdleState");
+constinit CClass CAIBehaviorTreeState::s_class = a_class<CAIBehaviorTreeState, CAIState>("CAIBehaviorTreeState");
+
+void CAIBaseState::declare(Declare<CAIBaseState>&) {}
+void CAIInitialState::declare(Declare<CAIInitialState>&) {}
+void CAIState::declare(Declare<CAIState>&) {}
+void CAIIdleState::declare(Declare<CAIIdleState>&) {}
+void CAIBehaviorTreeState::declare(Declare<CAIBehaviorTreeState>&) {}
+
+void CAIBaseState::belong_to(CEntity& creature) {
+    m_name = String(own_name());
+    m_entity = &creature;
+}
+
+void CAIState::step(float delta) { m_for = canonical(m_for + delta); }
+
+namespace {
+bool is_dead(const CEntity* entity) {
+    const auto* const life = entity ? dynamic_cast<const CLifeComponent*>(entity->way(Way::kLife)) : nullptr;
+    return life && life->m_state == CLifeComponent::State::kDead;
+}
+}  // namespace
+
+// The last that holds counts, also when it names none. Left out: that a boss is ignored while it is a placeholder (0x005A079C).
+void CAIState::choose_next() {
+    const auto* const ai = dynamic_cast<const CAIComponent*>(m_entity->way(Way::kAI));
+    if (ai && ai->m_ignored) m_next = m_when_ignored;
+    if (is_dead(target_of(*m_entity))) m_next = m_when_target_dead;
+    if (is_dead(m_entity)) m_next = m_when_dead;
+}
+
+void CAIIdleState::choose_next() {
+    CAIState::choose_next();
+    m_next = m_after;
+}
+
+CAIBaseState* AIStateMachine::add(std::unique_ptr<CAIBaseState> state) {
+    const auto known = std::ranges::find(m_states, state->get_class(), [](const auto& each) { return each->get_class(); });
+    return (known != m_states.end() ? *known : m_states.emplace_back(std::move(state))).get();
+}
+
+void AIStateMachine::change_to(CAIBaseState* state) {
+    CAIBaseState* const now = m_now.get();
+    if (!state || now == state) return;
+    m_before = Handle<CAIBaseState>(now);
+    if (now) now->ends(state);
+    m_now = Handle<CAIBaseState>(state);
+    state->begins(m_before.get());
+}
+
+// One after the other in the same step, each with all of its time, but no more than ten.
+void AIStateMachine::step(float delta) {
+    if (!m_now) change_to(m_first.get());
+    for (int count = 0; m_now && count < 10; ++count) {
+        m_now->step(delta);
+        m_now->choose_next();
+        CAIBaseState* const next = m_now->m_next.get();
+        m_now->m_next = {};
+        if (!next) return;
+        change_to(next);
+    }
+}
+
+}  // namespace msr::game

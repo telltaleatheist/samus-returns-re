@@ -125,6 +125,8 @@ def original_defaults(reader, names):
         if c["name"] in names and not m.run(0x0013CACC, (c["record"],)):
             fault(f"{c['name']}: the original's tables weren't built: {m.fault}")
     m.put(CURRENT_SCENES, m.allocate(0x400))    # none: the credits' colors look for a running "CREDITS"
+    nobody = m.allocate(0x1C8)
+    m.uc.mem_write(nobody, bytes(0x1C8))
     for c in reader.classes:
         if c["name"] not in names or not c["vtable"]:
             continue
@@ -132,10 +134,13 @@ def original_defaults(reader, names):
         fields = [f for f in reader.fields if f["class"] in line]
         at = c["instance"]                     # a tunable's one object, as its constructor left it
         if not at:
-            at = m.allocate(0x400)
+            size = max(c["size"] or 0, 0x400)
+            at = m.allocate(size)
             through = any(f["offset"] is None and f["getter"] for f in fields)   # a value that asks other objects: none is there
-            m.uc.mem_write(at, (b"\0" if through else b"\xA5") * 0x400)
+            m.uc.mem_write(at, (b"\0" if through else b"\xA5") * size)
             m.put(at, c["vtable"])
+            if "CComponent" in line:           # a part, of an entity without others
+                m.put(at + 8, nobody)
         for f in fields:                       # setting a text or an id lets go of the old one, so that has to be valid
             if f["offset"] is None or f["kind"] == reflection.READ_ONLY:     # set_defaults doesn't write these
                 continue
@@ -151,7 +156,7 @@ def original_defaults(reader, names):
         for f in fields:
             if f["kind"] == reflection.READ_ONLY and f["offset"] is not None:
                 continue
-            if f["offset"] is None or f["kind"] == reflection.PROPERTY and f["type"] == "i":        # some getters convert
+            if f["offset"] is None or f["kind"] == reflection.PROPERTY and f["type"] == "i" or nameless(m, at, f):   # some getters convert
                 m.run(f["getter"], (at,))
                 left[c["name"], plain(f["name"])] = (value_left(m, m.reg(0), f) if f["type"] == "v" else
                                                      f'"{m.text(m.reg(0)) or ""}"' if f["type"] == "s" else
@@ -163,6 +168,11 @@ def original_defaults(reader, names):
 
 def text_object(f):
     return f["type"] == "s" and (f["kind"] == reflection.MEMBER or "held as a string object" in (f["note"] or ""))
+
+
+def nameless(m, at, f):
+    """An enum's number that has no name: its getter says something for it."""
+    return f.get("values") and f["getter"] and not any(v.endswith(f":{m.uc.mem_read(at + f['offset'], 1)[0]}") for v in f["values"].split(" "))
 
 
 def value_left(m, at, f):

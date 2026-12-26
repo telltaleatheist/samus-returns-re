@@ -47,7 +47,7 @@ points (+0x94), so they are there again the moment she returns. Everything looks
 until the group's pause has passed **since Samus last left the area** (+0xA0), 10 seconds for the first level's hornoads. Leaving again starts it anew. In a group that makes one after the other
 the next comes as always. A group without a pause has its dead back as soon as she returns.
 
-The dead stay where they lie, in the level and out of the store, until their AI takes them away. No AI is ported, so in ours they stay for good.
+The dead stay where they lie, in the level and out of the store, until the action of their death takes them away ([animation-trees.md](animation-trees.md), "What an action sets off").
 
 **A kept group** (+0x7B, 49 on the cartridge) has two values on the blackboard, in the level's section: `entity_<name>_enabled`, whether it has begun, and `entity_<name>_deaths`, how many
 of its creatures died. As the level begins it reads them (0x388D04, 0x387FE0): it begins if the first says so, or without one if it begins by itself, and it counts so many as made, at most its limit
@@ -67,7 +67,7 @@ of its creatures died. As the level begins it reads them (0x388D04, 0x387FE0): i
 
 - What else belongs to a group's creatures: the list at +0x60 (0x386B64 adds to it), which goes with them (0x387E58, 0x3885EC), and a death in it (in 0x386C7C).
 - A point's two shapes for its creature (0x38A128, 0x38AC48).
-- That the creature's AI hears it was made (its vtable +0x150), and that one with an AI part tells its point of its death only when that part's +0x224 is set, as no AI is ported.
+- That the creature's AI hears it was made (its vtable +0x150). One with an AI part that isn't ported tells its point of its death as if it had none ([ai.md](ai.md)).
 - The Metroids' groups and arenas: 0x59DB00, 0x59DBEC, 0x2A4590, the last death in an arena (0x2A417C), and what a Metroid's point notes on the blackboard (in 0x38A35C). The scenario's list of points that
   have something to make (its +0x2BC).
 - That a point counts as having made none, not one less, when a creature is taken away while the byte +0x154 of the game object is set (in 0x387E98).

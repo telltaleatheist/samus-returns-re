@@ -3148,7 +3148,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0019E6F0	172	4			unknown	none	no evidence	src/game/graphics/camera.cpp	sphere_is_seen_0019E6F0	
 0019E79C	72	4			unknown	none	no evidence			
 0019E7E4	40	4			unknown	none	no evidence			
-0019E80C	72	4			unknown	none	no evidence			
+0019E80C	72	4			unknown	none	no evidence	src/game/world/ai_component.cpp target_of	ai	
 0019E854	40				unknown	none	no evidence			
 0019E87C	12				unknown	none	no evidence			
 0019E888	160				unknown	none	no evidence	src/game/world/action_tags.cpp plays_action	samus_in_play	
@@ -6199,36 +6199,36 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002551D8	4			614	bosses	high	class 0078C778: vtable			002551DC
 002551DC	4			613	bosses	high	class 0078C6EC: vtable			
 002551E0	412	8			unknown	none	no evidence			
-0025537C	76	4		107	enemies	high	class 00779C10: vtable			
-002553C8	28			901	enemies	high	class 0079A700: vtable			002553E4
+0025537C	76	4		107	enemies	high	class 00779C10: vtable	src/game/world/ai_states.cpp CAIBaseState::belong_to	ai	
+002553C8	28			901	enemies	high	class 0079A700: vtable	src/game/world/ai_states.cpp CAIIdleState::choose_next	ai	002553E4
 002553E4	272	4			enemies	likely	related code 1.00, strength 3.8: neighbors, callers			
 002554F4	104	8	create	107	enemies	high	class 00779C10: create			
 0025555C	16			107	enemies	high	file 107: between 002554F4 and 0025556C			
-0025556C	16	4		107	enemies	high	class 00779C10: vtable			
+0025556C	16	4		107	enemies	high	class 00779C10: vtable	src/game/world/ai_states.h CAIBaseState::own_name	ai	
 0025557C	4			107	enemies	high	class 00779C10: vtable			
 00255580	60			107	enemies	high	file 107: between 0025557C and 002555BC			
 002555BC	4			107	enemies	high	class 00779C10: vtable			
 002555C0	4		fields	107	enemies	high	class 00779C10: fields			
-002555C4	4			107	enemies	high	class 00779C10: vtable			
+002555C4	4			107	enemies	high	class 00779C10: vtable	src/game/world/ai_states.h CAIBaseState::choose_next	ai	
 002555C8	248	4		107	enemies	high	file 107: between 002555C4 and 002556CC			
 002556C0	12			107	enemies	high	file 107: between 002555C4 and 002556CC			
-002556CC	4			107	enemies	high	class 00779C10: vtable			
+002556CC	4			107	enemies	high	class 00779C10: vtable	src/game/world/ai_states.h CAIBaseState::ends	ai	
 002556D0	4			108	enemies	high	class 00779C90: vtable			002556D4
-002556D4	4			107	enemies	high	class 00779C10: vtable			
-002556D8	4			107	enemies	high	class 00779C10: vtable			
-002556DC	60	8		107	enemies	high	class 00779C10: constructor			
+002556D4	4			107	enemies	high	class 00779C10: vtable	src/game/world/ai_states.h CAIBaseState::step	ai	
+002556D8	4			107	enemies	high	class 00779C10: vtable	src/game/world/ai_states.h CAIBaseState::begins	ai	
+002556DC	60	8		107	enemies	high	class 00779C10: constructor	src/game/world/ai_states.h CAIBaseState::CAIBaseState	ai	
 00255718	92	4		107	enemies	high	class 00779C10: vtable			
 00255774	80	4		107	enemies	high	class 00779C10: vtable			
-002557C4	204	4		900	enemies	high	class 0079A674: vtable			
+002557C4	204	4		900	enemies	high	class 0079A674: vtable	src/game/world/ai_component.cpp CAIComponent::start	ai	
 00255890	4			302	bosses	high	class 0078101C: vtable			00255894
-00255894	384	28		900	enemies	high	class 0079A674: vtable			
-00255A14	164	4		900	enemies	high	class 0079A674: accessor			
+00255894	384	28		900	enemies	high	class 0079A674: vtable	src/game/world/ai_component.cpp CAIComponent::turned_off	ai	
+00255A14	164	4		900	enemies	high	class 0079A674: accessor	src/game/world/ai_component.cpp CAIComponent::add_landmark	ai	
 00255AB8	12				unknown	none	no evidence			
 00255AC4	4				enemies	weak	related code 1.00, strength 0.8: neighbors			
 00255AC8	4				enemies	weak	related code 1.00, strength 0.8: neighbors			
 00255ACC	152	8			enemies	weak	related code 0.83, strength 3.5: callers, neighbors, callees			
 00255B64	4			382	enemies	high	class 00783F6C: vtable			00255B68
-00255B68	340	48		900	enemies	high	class 0079A674: vtable			
+00255B68	340	48		900	enemies	high	class 0079A674: vtable	src/game/world/ai_component.cpp CAIComponent::pre_begin_play	ai	
 00255CBC	44			900	enemies	high	file 900: between 00255B68 and 00255EFC			
 00255CE8	288	4		900	enemies	high	file 900: between 00255B68 and 00255EFC			
 00255E08	28	4		900	enemies	high	file 900: between 00255B68 and 00255EFC			
@@ -6244,19 +6244,19 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002560EC	1108	68		900	enemies	high	file 900: between 00256084 and 00256540			
 00256540	28			900	enemies	high	class 0079A674: vtable			
 0025655C	4			452	enemies	high	class 007868C0: vtable			00256560
-00256560	824	16		900	enemies	high	class 0079A674: vtable			
+00256560	824	16		900	enemies	high	class 0079A674: vtable	src/game/world/ai_component.cpp CAIComponent::renew	ai	
 00256898	152	8		900	enemies	high	class 0079A674: accessor			
 00256930	552	8			enemies	likely	related code 0.93, strength 4.4: callers, neighbors, callees			
 00256B58	80				unknown	none	no evidence			
 00256BA8	44	8			enemies	weak	related code 0.85, strength 3.9: neighbors, callers, shared data			
 00256BD4	4			490	enemies	high	class 00787FE8: vtable			00256BD8
-00256BD8	120	4		900	enemies	high	class 0079A674: vtable			
+00256BD8	120	4		900	enemies	high	class 0079A674: vtable	src/game/world/ai_component.cpp CAIComponent::put_away	ai	
 00256C50	116			900	enemies	high	file 900: between 00256BD8 and 00256D28			
 00256CC4	96			900	enemies	high	file 900: between 00256BD8 and 00256D28			
-00256D24	4			900	enemies	high	file 900: between 00256BD8 and 00256D28			
-00256D28	968	424	fields	900	enemies	high	class 0079A674: fields			
+00256D24	4			900	enemies	high	file 900: between 00256BD8 and 00256D28	src/game/world/ai_component.h CAIComponent::ignored_changed	ai	
+00256D28	968	424	fields	900	enemies	high	class 0079A674: fields	src/game/world/ai_component.cpp CAIComponent::declare	registrations	
 002570F0	212	4		900	enemies	high	file 900: between 00256D28 and 002571C4			
-002571C4	1928	36		900	enemies	high	class 0079A674: accessor			
+002571C4	1928	36		900	enemies	high	class 0079A674: accessor	src/game/world/ai_component.cpp CAIComponent::add_value	ai	
 0025794C	264	8		900	enemies	high	file 900: between 002571C4 and 00257A54			
 00257A54	168	12		900	enemies	high	class 0079A674: accessor			
 00257AFC	152			900	enemies	high	file 900: between 00257A54 and 00258084			
@@ -6279,17 +6279,17 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002590F8	4			900	enemies	high	file 900: between 00258084 and 002592F8			002590FC
 002590FC	500	24		900	enemies	high	file 900: between 00258084 and 002592F8			
 002592F0	8			900	enemies	high	file 900: between 00258084 and 002592F8			
-002592F8	484	28		900	enemies	high	file 900: reads its variable 0075CA48			
+002592F8	484	28		900	enemies	high	file 900: reads its variable 0075CA48	src/game/world/ai_component.cpp CAIComponent::electrify	ai	
 002594DC	12			900	enemies	high	file 900: between 002592F8 and 00259D98			
 002594E8	4			900	enemies	high	file 900: between 002592F8 and 00259D98			
 002594EC	4			900	enemies	high	file 900: between 002592F8 and 00259D98			
 002594F0	116	4		900	enemies	high	file 900: between 002592F8 and 00259D98			
 00259564	4			900	enemies	high	file 900: between 002592F8 and 00259D98			
 00259568	24			900	enemies	high	file 900: between 002592F8 and 00259D98			
-00259580	1408	16		900	enemies	high	file 900: between 002592F8 and 00259D98			
+00259580	1408	16		900	enemies	high	file 900: between 002592F8 and 00259D98	src/game/world/ai_component.cpp CAIComponent::look_for_target	ai	
 00259B00	584	12		900	enemies	high	file 900: between 002592F8 and 00259D98			
 00259D48	80			900	enemies	high	file 900: between 002592F8 and 00259D98			
-00259D98	40	4		900	enemies	high	class 0079A674: accessor			
+00259D98	40	4		900	enemies	high	class 0079A674: accessor	src/game/world/ai_component.h CAIComponent::use_polygons	ai	
 00259DC0	1412	20		900	enemies	high	file 900: between 00259D98 and 0025B5A8			
 0025A344	3500	20		900	enemies	high	file 900: between 00259D98 and 0025B5A8			
 0025B0F0	12			900	enemies	high	file 900: between 00259D98 and 0025B5A8			0025B0FC
@@ -6299,7 +6299,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0025B5A8	116	4		900	enemies	high	file 900: reads its variable 0075CA50			
 0025B61C	16				enemies	likely	related code 1.00, strength 2.0: neighbors			
 0025B62C	4			581	enemies	high	class 0078B570: vtable			0025B630
-0025B630	1392	36		900	enemies	high	class 0079A674: vtable			
+0025B630	1392	36		900	enemies	high	class 0079A674: vtable	src/game/world/ai_component.cpp CAIComponent::step	ai	
 0025BBA0	124	4		900	enemies	high	file 900: between 0025B630 and 0025BC64			
 0025BC1C	56			900	enemies	high	file 900: between 0025B630 and 0025BC64			
 0025BC54	16			900	enemies	high	file 900: between 0025B630 and 0025BC64			
@@ -6307,16 +6307,16 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0025C1A4	4				enemies	likely	related code 1.00, strength 2.0: neighbors			
 0025C1A8	4			590	enemies	high	class 0078BA58: vtable			0025C1AC
 0025C1AC	264	24		900	enemies	high	class 0079A674: vtable			
-0025C2B4	100	8		900	enemies	high	class 0079A674: vtable			
+0025C2B4	100	8		900	enemies	high	class 0079A674: vtable	src/game/world/ai_component.cpp CAIComponent::take_settings		
 0025C318	228	12		900	enemies	high	class 0079A674: vtable			
 0025C3FC	4			900	enemies	high	file 900: between 0025C318 and 0025C400			
 0025C400	256	16		900	enemies	high	file 900: reads its variable 0075CA60			
 0025C500	4			900	enemies	high	class 0079A674: vtable			
-0025C504	900	44		900	enemies	high	class 0079A674: constructor			
+0025C504	900	44		900	enemies	high	class 0079A674: constructor	src/game/world/ai_component.h CAIComponent::CAIComponent	ai	
 0025C888	16			900	enemies	high	class 0079A674: vtable			
-0025C898	568	12		900	enemies	high	class 0079A674: vtable			
+0025C898	568	12		900	enemies	high	class 0079A674: vtable	src/game/world/ai_component.cpp CAIComponent::~CAIComponent		
 0025CAD0	76	4	create	901	enemies	high	class 0079A700: create			
-0025CB1C	16	4		901	enemies	high	class 0079A700: vtable			
+0025CB1C	16	4		901	enemies	high	class 0079A700: vtable	src/game/world/ai_states.h CAIIdleState::own_name	ai	
 0025CB2C	4		fields	901	enemies	high	class 0079A700: fields			
 0025CB30	304	16		901	enemies	high	class 0079A700: vtable			
 0025CC60	32	4		901	enemies	high	class 0079A700: sets its vtable			
@@ -8278,20 +8278,20 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002CF2F4	228	36			unknown	none	no evidence			
 002CF3D8	800	4			unknown	none	no evidence			
 002CF6F8	76	4	create	108	enemies	high	class 00779C90: create			
-002CF744	16	4		108	enemies	high	class 00779C90: vtable			
+002CF744	16	4		108	enemies	high	class 00779C90: vtable	src/game/world/ai_states.h CAIInitialState::own_name	ai	
 002CF754	4		fields	108	enemies	high	class 00779C90: fields			
-002CF758	8			108	enemies	high	class 00779C90: vtable			
+002CF758	8			108	enemies	high	class 00779C90: vtable	src/game/world/ai_states.h CAIInitialState::choose_next	ai	
 002CF760	80	4		108	enemies	high	class 00779C90: vtable			
-002CF7B0	596	4			enemies	likely	related code 1.00, strength 3.8: neighbors, callers			
+002CF7B0	596	4			enemies	likely	related code 1.00, strength 3.8: neighbors, callers	src/game/world/ai_states.cpp AIStateMachine::change_to	ai	
 002CFA04	48				enemies	likely	related code 1.00, strength 2.2: callers, neighbors			
 002CFA34	252	4			enemies	likely	related code 1.00, strength 2.5: callers, neighbors			
 002CFB30	48				enemies	likely	related code 1.00, strength 2.2: callers, neighbors			
 002CFB60	252	4			enemies	likely	related code 1.00, strength 3.0: callers, neighbors			
 002CFC5C	8			360	enemies	high	class 007831FC: vtable			002CFC64
-002CFC64	28				enemies	likely	related code 1.00, strength 2.8: callers, neighbors			
-002CFC80	268				enemies	likely	related code 1.00, strength 4.0: callees, callers, neighbors			
-002CFD8C	288	8			enemies	likely	related code 1.00, strength 2.4: callers, neighbors			
-002CFEAC	344	8			enemies	likely	related code 1.00, strength 2.5: callers, neighbors			
+002CFC64	28				enemies	likely	related code 1.00, strength 2.8: callers, neighbors	src/game/world/ai_states.h AIStateMachine::begin_again	ai	
+002CFC80	268				enemies	likely	related code 1.00, strength 4.0: callees, callers, neighbors	src/game/world/ai_states.cpp AIStateMachine::step	ai	
+002CFD8C	288	8			enemies	likely	related code 1.00, strength 2.4: callers, neighbors	src/game/world/ai_states.cpp AIStateMachine::add	ai	
+002CFEAC	344	8			enemies	likely	related code 1.00, strength 2.5: callers, neighbors	src/game/world/ai_states.h AIStateMachine::AIStateMachine	ai	
 002D0004	16				enemies	weak	related code 0.88, strength 1.5: neighbors, vtable			
 002D0014	840	12			enemies	weak	related code 0.81, strength 3.0: shared data, vtable, neighbors			
 002D035C	148				unknown	none	no evidence	src/game/graphics/animation_nodes.cpp CAnimatedNode::begin	animation_trees, animation_trees_real	
@@ -10884,7 +10884,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00371A40	164	8			enemies	weak	related code 0.82, strength 2.0: neighbors			
 00371AE4	40			640	enemies	high	class 0078D830: vtable			
 00371B0C	76	4	create	640	enemies	high	class 0078D830: create			
-00371B58	16	4		640	enemies	high	class 0078D830: vtable			
+00371B58	16	4		640	enemies	high	class 0078D830: vtable	src/game/world/ai_states.h CAIBehaviorTreeState::own_name	ai	
 00371B68	124	8		640	enemies	high	class 0078D830: vtable			
 00371BE4	4			640	enemies	high	class 0078D830: vtable			
 00371BE8	4		fields	640	enemies	high	class 0078D830: fields			
@@ -11339,7 +11339,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0039226C	64	20		895	graphics-engine	high	class 0079A350: sets its vtable			
 003922AC	36	4		895	graphics-engine	high	class 0079A350: vtable			
 003922D0	44			364	enemies	high	class 00783484: vtable			
-003922FC	1892	1088	fields	364	enemies	high	class 00783484: fields			
+003922FC	1892	1088	fields	364	enemies	high	class 00783484: fields	src/game/world/ai_component.cpp CCharClassAIComponent::declare	registrations	
 00392A60	8		create	364	enemies	high	class 007835AC: create			
 00392A68	3060	1148	fields	364	enemies	high	class 007835AC: fields	src/game/tunables/enemy_tunables.cpp CTunableCharClassAIComponent::declare	registrations	
 0039365C	16			364	enemies	high	class 007835AC: vtable			
@@ -14535,7 +14535,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004384C4	4			365	enemies	high	class 00783638: vtable			
 004384C8	88	4	create	365	enemies	high	class 00783638: create			
 00438520	100	8		365	enemies	high	class 00783638: vtable			
-00438584	112	72	fields	365	enemies	high	class 00783638: fields			
+00438584	112	72	fields	365	enemies	high	class 00783638: fields	src/game/world/ai_component.cpp CCharClassBehaviorTreeAIComponent::declare	registrations	
 004385F4	44	4		365	enemies	high	class 00783638: constructor			
 00438620	148	16		365	enemies	high	class 00783638: vtable			
 004386B4	136	16		365	enemies	high	class 00783638: vtable			
@@ -18005,7 +18005,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005926A0	104	4		839	engine	high	class 00798904: accessor			
 00592708	64		create	839	engine	high	class 00798904: create			
 00592748	92			839	engine	high	file 839: between 00592708 and 00592854			
-005927A4	24	4		839	engine	high	file 839: between 00592708 and 00592854			
+005927A4	24	4		839	engine	high	file 839: between 00592708 and 00592854	src/game/world/ai_component.cpp CAIComponent::step	ai	
 005927BC	152	4		839	engine	high	file 839: between 00592708 and 00592854			
 00592854	244	20		839	engine	high	class 00798904: accessor			
 00592948	92	8		839	engine	high	class 00798904: accessor			
@@ -18034,18 +18034,18 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00593B4C	4			901	enemies	high	class 0079A700: vtable			00593B50
 00593B50	4			902	enemies	high	class 0079A78C: vtable			
 00593B54	92	4	create	902	enemies	high	class 0079A78C: create			
-00593BB0	16	4		902	enemies	high	class 0079A78C: vtable			
+00593BB0	16	4		902	enemies	high	class 0079A78C: vtable	src/game/world/ai_states.h CAIState::own_name	ai	
 00593BC0	4		fields	902	enemies	high	class 0079A78C: fields			
 00593BC4	8				enemies	weak	related code 1.00, strength 1.3: neighbors			
 00593BCC	8				enemies	weak	related code 1.00, strength 1.0: neighbors			
 00593BD4	4				enemies	weak	related code 1.00, strength 1.3: neighbors			
 00593BD8	4			640	enemies	high	class 0078D830: vtable			00593BDC
-00593BDC	160			902	enemies	high	class 0079A78C: vtable			
+00593BDC	160			902	enemies	high	class 0079A78C: vtable	src/game/world/ai_states.cpp CAIState::choose_next	ai	
 00593C7C	4			901	enemies	high	class 0079A700: vtable			00593C80
-00593C80	16	4		902	enemies	high	class 0079A78C: vtable			
-00593C90	40			902	enemies	high	class 0079A78C: vtable			
+00593C80	16	4		902	enemies	high	class 0079A78C: vtable	src/game/world/ai_states.h CAIState::ends	ai	
+00593C90	40			902	enemies	high	class 0079A78C: vtable	src/game/world/ai_states.cpp CAIState::step	ai	
 00593CB8	4			901	enemies	high	class 0079A700: vtable			00593CBC
-00593CBC	16	4		902	enemies	high	class 0079A78C: vtable			
+00593CBC	16	4		902	enemies	high	class 0079A78C: vtable	src/game/world/ai_states.h CAIState::begins	ai	
 00593CCC	4			902	enemies	high	file 902: between 00593CBC and 00593CD0			
 00593CD0	48	4		902	enemies	high	class 0079A78C: constructor			
 00593D00	160	4		902	enemies	high	class 0079A78C: vtable			
@@ -19149,7 +19149,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005BA7AC	4			364	enemies	high	class 00783484: vtable			
 005BA7B0	428	160		364	enemies	high	class 00783484: vtable			
 005BA95C	4			364	enemies	high	class 00783484: vtable			
-005BA960	208	4		364	enemies	high	class 00783484: vtable			
+005BA960	208	4		364	enemies	high	class 00783484: vtable	src/game/world/ai_component.cpp CCharClassAIComponent::add_states	ai	
 005BAA30	20			364	enemies	high	class 00783484: vtable			
 005BAA44	8			364	enemies	high	class 00783484: vtable			
 005BAA4C	344	12		364	enemies	high	class 00783484: vtable			
@@ -19760,7 +19760,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005C9614	28				unknown	none	no evidence			005C9630
 005C9630	72	4			enemies	weak	related code 0.76, strength 3.2: callers, shared data, neighbors			
 005C9678	4			630	bosses	high	class 0078D038: vtable			005C967C
-005C967C	208	4		365	enemies	high	class 00783638: vtable			
+005C967C	208	4		365	enemies	high	class 00783638: vtable	src/game/world/ai_component.cpp CCharClassBehaviorTreeAIComponent::add_states	ai	
 005C974C	12	4	returns constant	365	enemies	high	class 00783638: vtable			
 005C9758	12	4	returns constant	708	world	high	class 007909A8: vtable			
 005C9764	12	4	returns constant	757	world	high	class 0079271C: vtable			
@@ -20308,8 +20308,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005E3DF8	8			851	samus	high	class 00798F84: accessor			
 005E3E00	8			851	samus	high	class 00798F84: accessor			
 005E3E08	24	4		540	bosses	high	class 00789E34: accessor			
-005E3E20	36			900	enemies	high	class 0079A674: accessor			
-005E3E44	64	4		900	enemies	high	class 0079A674: accessor			
+005E3E20	36			900	enemies	high	class 0079A674: accessor	src/game/world/ai_component.h CAIComponent::shown_placeholder	registrations	
+005E3E44	64	4		900	enemies	high	class 0079A674: accessor	src/game/world/ai_component.h CAIComponent::set_placeholder	registrations	
 005E3E84	12			900	enemies	high	class 0079A674: accessor			
 005E3E90	8			900	enemies	high	class 0079A674: accessor			
 005E3E98	12			926	gui	high	class 0079BBAC: accessor	src/game/tunables/world_tunables.h	registrations shipped_values	
