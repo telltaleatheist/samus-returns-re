@@ -11,6 +11,7 @@
 #include "game/world/enemy_life.h"
 #include "game/world/item_life.h"
 #include "game/world/movement.h"
+#include "game/world/projectile_movement.h"
 
 namespace msr::game {
 namespace {
@@ -25,15 +26,20 @@ constexpr const CClass* kPlain = &CCharClassComponent::s_class;
 constexpr Known kKnown[] = {
     {"CADNMovementComponent", &CCharClassMovementComponent::s_class},
     {"CADNScannerUserComponent", kPlain},
+    {"CArachnusEnergyWaveMovement", &CCharClassProjectileMovement::s_class},
     {"CAudioComponent", kPlain},
     {"CBabyHatchlingCreationComponent", kPlain},
     {"CBillboardCollisionComponent", &CCharClassCollisionComponent::s_class},
     {"CBillboardLifeComponent", kPlain},
+    {"CBombMovement", &CCharClassWeaponMovement::s_class},
+    {"CBombQueenMovement", &CCharClassWeaponMovement::s_class},
     {"CBossLifeComponent", &CCharClassEnemyLifeComponent::s_class},
     {"CCallbacksComponent", kPlain},
     {"CColliderTriggerComponent", kPlain},
     {"CDamageComponent", kPlain},
     {"CEnemyShieldComponent", kPlain},
+    {"CEnergyWaveMovement", &CCharClassProjectileMovement::s_class},
+    {"CEnergyWaveQueenMovement", &CCharClassProjectileMovement::s_class},
     {"CFactionComponent", kPlain},
     {"CFakePhysicsMovement", &CCharClassMovementComponent::s_class},
     {"CFireComponent", kPlain},
@@ -44,6 +50,7 @@ constexpr Known kKnown[] = {
     {"CGlowflyAnimationComponent", &CCharClassAnimationComponent::s_class},
     {"CGunComponent", kPlain},
     {"CHazarousPoolComponent", kPlain},
+    {"CHomingMovement", &CCharClassProjectileMovement::s_class},
     {"CInputComponent", kPlain},
     {"CInterpolationComponent", kPlain},
     {"CInventoryComponent", kPlain},
@@ -55,6 +62,8 @@ constexpr Known kKnown[] = {
     {"CPickableSpringBallComponent", kPlain},
     {"CPickableSuitComponent", kPlain},
     {"CPlayerLifeComponent", kPlain},
+    {"CPowerBombMovement", &CCharClassWeaponMovement::s_class},
+    {"CPowerBombQueenMovement", &CCharClassWeaponMovement::s_class},
     {"CPowerUpLifeComponent", &CCharClassItemLifeComponent::s_class},
     {"CQueenPlasmaArcCollision", &CCharClassCollisionComponent::s_class},
     {"CQueenPlasmaArcComponent", kPlain},
@@ -68,7 +77,9 @@ constexpr Known kKnown[] = {
     {"CSpawnGroupComponent", kPlain},
     {"CSpawnPointComponent", kPlain},
     {"CSpecialEnergyComponent", kPlain},
+    {"CStalactiteMovement", &CCharClassProjectileMovement::s_class},
     {"CStartPointComponent", kPlain},
+    {"CSuperMissileMovement", &CCharClassProjectileMovement::s_class},
     {"CTsumuriAcidDroolCollision", &CCharClassCollisionComponent::s_class},
     {"CTutorialAimingComponent", kPlain},
     {"CTutorialMissileAimingComponent", kPlain},

@@ -16,6 +16,7 @@
 #include "game/world/enemy_life.h"
 #include "game/world/item_life.h"
 #include "game/world/movement.h"
+#include "game/world/projectile_movement.h"
 
 #include "printing_cartridge.h"
 
@@ -65,6 +66,9 @@ void show_part(const CCharClassComponent& part) {
         std::printf(" %d %08x %08x %08x %d %d", p->m_dies_of_power_bombs, bits(p->m_flash_for), bits(p->m_least_between_sounds), bits(p->m_most_between_sounds), p->m_immune_effect,
                     p->m_never_turns);
     }
+    if (const auto* const p = dynamic_cast<const CCharClassWeaponMovement*>(&part))
+        std::printf(" %s %s %08x %08x %08x %08x", p->m_damage_name.c_str(), p->m_source_names.c_str(), p->m_kinds, uint32_t(p->m_type), uint32_t(p->m_lightning), uint32_t(p->m_strength));
+    if (const auto* const p = dynamic_cast<const CCharClassProjectileMovement*>(&part)) std::printf(" %s %d", p->m_camera_effect.c_str(), p->m_looks_before);
     if (const auto* const p = dynamic_cast<const CCharClassAIComponent*>(&part)) {
         const auto real = [](float x) { std::printf(" %08x", bits(x)); };
         const auto three = [&real](const Vector3& v) { real(v.x), real(v.y), real(v.z); };

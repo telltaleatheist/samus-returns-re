@@ -97,13 +97,13 @@ The original tells whether it was the last by the uses of the resource: two are 
 
 ## Parts whose class isn't ported
 
-104 classes derive from `CCharClassComponent`, with 653 settings of their own, about 80 KB. Ported are six of them and the plain one. For a part of another class, ours gets past the settings as the
+104 classes derive from `CCharClassComponent`, with 653 settings of their own, about 80 KB. Ported are fourteen of them and the plain one. For a part of another class, ours gets past the settings as the
 original does, keeps their bytes as they are in the file (`UnportedPart`), and names the component in the log, once. Nothing is made up for them.
 
 Of the 2,784 parts in the 400 files:
 
-- **2,289 are read into their class:** 1,270 plain ones and 1,019 of the six classes.
-- **495 are kept as bytes.** Their name, component, calls and numbers are read like any other's; their settings aren't understood yet.
+- **2,394 are read into their class:** 1,270 plain ones and 1,124 of the others.
+- **390 are kept as bytes.** Their name, component, calls and numbers are read like any other's; their settings aren't understood yet.
 
 As few components are ported, the class for the others comes from a list in `actor_class_parts.cpp`. A ported component is looked up as the original does it.
 
