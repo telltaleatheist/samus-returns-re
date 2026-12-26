@@ -34,10 +34,6 @@ class EffectFolders {
     resource::ResourceManager& resources_;
 };
 
-void set_on(HeldEffect& held, bool on) {   // @ 0x001B6054
-    if (held.m_object.m_on != on) held.m_object.set_on(on);
-}
-
 bool is_drawing() { return g_shader_list && g_frame_drawing; }   // the tests without drawing have no effects
 
 }  // namespace
@@ -59,7 +55,7 @@ HeldEffect* EffectPool::take() {
 bool EffectPool::give_back(HeldEffect* effect) {
     const auto at = std::ranges::find(m_effects, effect);
     if (at == m_effects.end()) return false;
-    set_on(*effect, false);
+    effect->set_on(false);
     m_taken &= ~(1u << (at - m_effects.begin()));
     return true;
 }
@@ -82,7 +78,7 @@ void SharedEffects::make_ahead(const StringId& name, uint32_t count, bool more) 
     if (more) count = std::min(count + uint32_t(pool->m_effects.size()), EffectPool::kMost);
     while (pool->m_effects.size() < count) {
         HeldEffect* const made = hold_effect(name, kPassWorld);
-        if (made) set_on(*made, false), pool->m_taken &= ~(1u << pool->m_effects.size());
+        if (made) made->set_on(false), pool->m_taken &= ~(1u << pool->m_effects.size());
         pool->m_effects.push_back(made);
     }
 }
@@ -96,7 +92,7 @@ HeldEffect* SharedEffects::take(const StringId& name) {
 }
 
 void SharedEffects::begin(HeldEffect* effect) {
-    set_on(*effect, true);
+    effect->set_on(true);
     if (ParticleSystem* const its = effect->m_object.m_item->effect()) its->set_emits(true);   // FIX (A): without an effect the original writes through null
     m_fired.push_back(effect);
 }
@@ -105,8 +101,8 @@ HeldEffect* SharedEffects::fire(const StringId& name, const Vector3& place, cons
     HeldEffect* const fired = take(name);
     if (!fired) return nullptr;
     EffectInPass& object = fired->m_object;
-    object.set_place(place);
-    object.set_angles(angles);
+    fired->set_place(place);
+    fired->set_angles(angles);
     object.set_scale(scale);
     object.m_with_scene = speed != 1.0f;
     object.m_least_speed = speed;
@@ -129,6 +125,7 @@ void tint(HeldEffect* held, const float (&color)[4]) {
 }
 
 void SharedEffects::give_back(HeldEffect* effect) {
+    effect->m_attachment.let_go();
     for (const auto& [name, pool] : m_pools) {
         if (effect->m_file->name() != name) continue;
         if (!pool->give_back(effect)) break;

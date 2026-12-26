@@ -13,7 +13,7 @@ struct ObjectPlace {
     bool move_to(const Vector3& place);    // inline at 0x0057F458, 0x0057EDD4
     bool turn_to(const Vector3& angles);   // inline at 0x0057F2F4, in radians
     bool scale_to(const Vector3& scale);   // inline at 0x0057E4C4
-    void take_scale(const Vector3& scale) { m_scale = scale, m_known = (m_known & ~kMatrix) | kScale; }
+    void take_scale(const Vector3& scale);     // @ 0x001B26C8
     bool is_like(const ObjectPlace& other) const;   // by the angles and the scale if both know them, else by the matrix. Inline at 0x001B7138
     void put_at(const Vector3& place);     // inline at 0x001D7434
     void take_angles(const Vector3& angles);   // inline at 0x001D7208

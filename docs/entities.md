@@ -189,7 +189,7 @@ takes the pointer, or empties it.
   which the functions `SetPosWorldOffset` and `SetAngWorldOffset` change; half a turn less around y while +0x6C is set; and a **shake** (0x3A8388), which each 0.1 s moves it for one step by a random number along x and y.
 - **It steps in the scene.** Its joints also step with the entity, before that (0x1D42CC), so that what asks for a joint gets this step's, when any of these is so (0x3AB160 to 0x3AB1D0):
   - `SetSynchronousUpdate` was called for it (+0x2E0);
-  - another model hangs on it (the held model's +0xF8). *Not ported.*
+  - something hangs on it (the held model's +0xF8; [effects.md](effects.md), "What hangs on a model")
   - the grab part has hold of something (+0x184, 0x5A991C). *Not ported.*
   - **a cutscene plays or is made ready:** the drawer's +0xCEB0, for the whole scene. 0x1B972C sets it, for: the start of a cutscene (0x162A1C, 0x1BA3F4), its loading (0x1761BC, off again at the end), and its end
     (0x13FFB4, 0x2ED96C: off). The script function `SetCinematicMode` (0x2301D4) does too, but none of the cartridge's 1,143 script files names it. Ours asks for it; cutscenes aren't ported, so nothing sets it yet.

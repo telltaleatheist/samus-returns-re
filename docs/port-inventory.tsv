@@ -2553,11 +2553,11 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001733B0	44				unknown	none	no evidence	src/game/graphics/held_model.h set_place	model_component model_component_real	
 001733DC	84	8			unknown	none	no evidence	src/game/graphics/held_billboards.h	shot_pictures shot_picture_corners	
 00173430	20				unknown	none	no evidence			
-00173444	104				unknown	none	no evidence			
+00173444	104				unknown	none	no evidence	src/game/graphics/attachment.cpp Attachment::carry_on	fx_component effect_in_level	
 001734AC	32				unknown	none	no evidence			001734CC
-001734CC	116				unknown	none	no evidence			
+001734CC	116				unknown	none	no evidence	src/game/graphics/attachment.cpp Attachment::carry	fx_component effect_in_level	
 00173540	32				unknown	none	no evidence			
-00173560	108				unknown	none	no evidence			
+00173560	108				unknown	none	no evidence	src/game/graphics/attachment.cpp Attachment	effect_in_level	
 001735CC	44	4			unknown	none	no evidence	src/game/graphics/camera_animation.cpp KeptCameraAnimation::~KeptCameraAnimation	camera_files camera_files_real	
 001735F8	16				unknown	none	no evidence	src/game/graphics/surroundings_drawing.cpp	set_world_fog_reach_00155454	
 00173608	348	8			unknown	none	no evidence	src/game/graphics/scene.cpp	pass_delete_layer_00173608	
@@ -3010,10 +3010,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00194EA4	84	8			gui	weak	related code 0.60, strength 1.5: callers			
 00194EF8	112	12			world	likely	called only by 001761BC and what it calls			
 00194F68	92	12			unknown	none	no evidence			
-00194FC4	1184	8			graphics-engine	weak	related code 0.62, strength 2.0: callees			
-00195464	628	4			unknown	none	no evidence			
+00194FC4	1184	8			graphics-engine	weak	related code 0.62, strength 2.0: callees	src/game/graphics/attachment.cpp Attachment::follow	fx_component effect_in_level	
+00195464	628	4			unknown	none	no evidence	src/game/graphics/attachment.cpp Attachment::carry_on	fx_component	
 001956D8	12				unknown	none	no evidence			001956E4
-001956E4	516	36			unknown	none	no evidence			
+001956E4	516	36			unknown	none	no evidence	src/game/graphics/attachment.cpp Attachment::let_go	fx_component effect_in_level	
 001958E8	68	8			unknown	none	no evidence	src/game/graphics/camera_animation.cpp KeptCameraAnimation::load	camera_files camera_files_real	
 0019592C	1208	4			world	weak	related code 0.71, strength 1.0: callers, neighbors	src/game/graphics/scene.cpp	pass_set_layer_0019592C	
 00195DE4	160				unknown	none	no evidence			
@@ -3452,7 +3452,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B2650	16	4			graphics-engine	weak	related code 0.62, strength 1.8: callers	src/game/graphics/flat_items.cpp	settle_screen_picture_005DF478 settle_text_005DF5A0	
 001B2660	28				unknown	none	no evidence	src/game/file/pack_manager.cpp	file_devices device_requests	
 001B267C	76	4			unknown	none	no evidence	src/game/file/devices.cpp	file_devices device_requests	
-001B26C8	108				unknown	none	no evidence			
+001B26C8	108				unknown	none	no evidence	src/game/graphics/object_place.cpp ObjectPlace::take_scale	fx_component	
 001B2734	28	4			gui	weak	related code 0.77, strength 2.4: callers, neighbors	src/game/camera/animated_camera.cpp on_curve	camera_files camera_files_real	
 001B2750	72	4			gui	likely	related code 0.91, strength 2.1: callers	src/game/graphics/particle_rules.cpp put_between	particle_steps particle_steps_real	
 001B2798	68	8			gui	weak	related code 0.64, strength 1.0: neighbors	src/game/math/matrix.cpp	look_at_00190C90 camera_works_out_00586974	
@@ -3527,8 +3527,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001B5B3C	372				unknown	none	no evidence			
 001B5CB0	932	4			unknown	none	no evidence			
 001B6054	56				unknown	none	no evidence	src/game/graphics/shared_effects.cpp set_on	shared_effects effect_in_level	
-001B608C	648	8			unknown	none	no evidence			
-001B6314	460	32			unknown	none	no evidence			
+001B608C	648	8			unknown	none	no evidence	src/game/graphics/attachment.cpp Attachment::find_place	fx_component effect_in_level	
+001B6314	460	32			unknown	none	no evidence	src/game/graphics/attachment.h Attachment	fx_component	
 001B64E0	40				unknown	none	no evidence			
 001B6508	44				unknown	none	no evidence			
 001B6534	180				world	weak	related code 0.90, strength 1.5: callers			
@@ -3956,7 +3956,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D4054	112				unknown	none	no evidence	src/game/graphics/particle_system.cpp set_mix_color	effect_in_pass, effect_in_pass_real	
 001D40C4	104	8			unknown	none	no evidence	src/game/graphics/particle_system.cpp drawn_variance	particle_steps particle_steps_real	
 001D412C	416	4			unknown	none	no evidence	src/game/base/named_values.cpp	keep_name_001D412C	
-001D42CC	28				unknown	none	no evidence			
+001D42CC	28				unknown	none	no evidence	src/game/graphics/held_model.h HeldModel::step_at_once	effect_in_level	
 001D42E8	120	12			graphics-engine	weak	related code 0.61, strength 1.1: callers	src/game/graphics/held_effect.h HeldEffect	shared_effects effect_in_level	
 001D4360	8				unknown	none	no evidence			
 001D4368	8				unknown	none	no evidence			
@@ -4069,7 +4069,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 001D992C	16				unknown	none	no evidence			
 001D993C	44	4			unknown	none	no evidence	src/game/graphics/surroundings_drawing.cpp	world_fog_reach_001D993C	
 001D9968	320				unknown	none	no evidence	src/game/world/scenery.cpp Scenery::add_differing	scenery	
-001D9AA8	116				unknown	none	no evidence			
+001D9AA8	116				unknown	none	no evidence	src/game/graphics/model_in_pass.cpp DrawnModel::joint_place	effect_in_level	
 001D9B1C	144				unknown	none	no evidence	src/game/graphics/camera.cpp is_seen	pool_item_is_seen_001D9B1C scenery scenery_real	
 001D9BAC	36				enemies	weak	related code 0.69, strength 1.0: neighbors	src/game/graphics/surroundings_drawing.cpp	world_fog_color_001D9BAC	
 001D9BD0	152	8			enemies	likely	related code 0.91, strength 2.1: callers	src/game/graphics/screen_point.cpp	shots shots_in_levels	
@@ -16719,7 +16719,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005218E0	224	12			unknown	none	no evidence	src/game/math/matrix.cpp matrix_of	between_00521CB0 animations animations_real	
 005219C0	156	8			samus	weak	related code 0.60, strength 1.5: callers			
 00521A5C	156	8			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp y_turned_about	particle_corners	
-00521AF8	64	4			graphics-engine	weak	related code 0.74, strength 2.8: callers, neighbors			
+00521AF8	64	4			graphics-engine	weak	related code 0.74, strength 2.8: callers, neighbors	src/game/world/fx_component.cpp CFXComponent::put	fx_component	
 00521B38	108	4			collision	likely	called only by 0053C2AC and what it calls			
 00521BA4	268	8			graphics-engine	likely	called only by 005579C4 and what it calls	src/game/graphics/particle_corners.cpp y_turned_about	particle_corners	
 00521CB0	528	8			graphics-engine	weak	related code 0.75, strength 2.7: neighbors, callers	src/game/math/matrix.cpp between	between_00521CB0 animations animations_real	
@@ -17538,14 +17538,14 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0057D66C	8				unknown	none	no evidence			
 0057D674	56				unknown	none	no evidence			
 0057D6AC	60	8			unknown	none	no evidence			
-0057D6E8	52				unknown	none	no evidence			
-0057D71C	88				unknown	none	no evidence			
-0057D774	24				unknown	none	no evidence			
-0057D78C	24				unknown	none	no evidence			
-0057D7A4	12				unknown	none	no evidence			
+0057D6E8	52				unknown	none	no evidence	src/game/graphics/held_effect.h HeldEffect::hang_on	fx_component	
+0057D71C	88				unknown	none	no evidence	src/game/graphics/held_effect.h HeldEffect::hang_on	fx_component effect_in_level	
+0057D774	24				unknown	none	no evidence	src/game/graphics/held_effect.h HeldEffect::set_angles		
+0057D78C	24				unknown	none	no evidence	src/game/graphics/held_effect.h HeldEffect::set_place		
+0057D7A4	12				unknown	none	no evidence	src/game/graphics/shared_effects.cpp SharedEffects::give_back	fx_component effect_in_level	
 0057D7B0	4				unknown	none	no evidence			
-0057D7B4	56				unknown	none	no evidence			
-0057D7EC	56				unknown	none	no evidence			
+0057D7B4	56				unknown	none	no evidence	src/game/graphics/held_effect.h HeldEffect::set_on	fx_component effect_in_level	
+0057D7EC	56				unknown	none	no evidence	src/game/graphics/held_effect.h HeldEffect::set_shown		
 0057D824	4				unknown	none	no evidence			
 0057D828	4				unknown	none	no evidence			
 0057D82C	4				unknown	none	no evidence			
@@ -17559,8 +17559,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0057D9B0	24				unknown	none	no evidence			
 0057D9C8	68	8			unknown	none	no evidence			
 0057DA0C	28				graphics-engine	weak	related code 0.87, strength 1.4: callers	src/game/graphics/animation_nodes.cpp CAnimatedNode::play	tree_steps, tree_steps_real	
-0057DA28	124				graphics-engine	weak	related code 1.00, strength 1.5: callers			
-0057DAA4	308				unknown	none	no evidence			
+0057DA28	124				graphics-engine	weak	related code 1.00, strength 1.5: callers	src/game/graphics/attachment.cpp Attachment::set_carries	effect_in_level	
+0057DAA4	308				unknown	none	no evidence	src/game/graphics/attachment.cpp Attachment::hang_on	fx_component effect_in_level	
 0057DBD8	32				unknown	none	no evidence			
 0057DBF8	436	12			graphics-engine	weak	related code 1.00, strength 1.5: callers	src/game/graphics/animation.cpp joint_moves	actions, actions_real	
 0057DDAC	84				unknown	none	no evidence			
@@ -19961,7 +19961,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005CC878	16				unknown	none	no evidence			
 005CC888	16				unknown	none	no evidence			
 005CC898	8				unknown	none	no evidence			
-005CC8A0	232	4			unknown	none	no evidence			
+005CC8A0	232	4			unknown	none	no evidence	src/game/graphics/attachment.cpp is_nothing	fx_component	
 005CC988	36	4			world	weak	related code 0.77, strength 0.9: callers			
 005CC9AC	392	16			unknown	none	no evidence	src/game/math/matrix.cpp turn_of	between_00521CB0 animations animations_real	
 005CCB34	72				unknown	none	no evidence	src/game/math/matrix.cpp between	between_00521CB0 animations animations_real	

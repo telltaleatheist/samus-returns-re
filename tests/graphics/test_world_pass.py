@@ -8,7 +8,7 @@ from harness.floats import draw
 from harness.heap import Heap
 
 GRAPHICS = "src/game/graphics/"
-SOURCES = ["tests/graphics/world_stand_ins.cpp", GRAPHICS + "world_entries.cpp", GRAPHICS + "color_mixing.cpp", GRAPHICS + "object_place.cpp", "src/game/math/matrix.cpp", "src/game/math/vector3.cpp", "src/crt/float_math.cpp"]
+SOURCES = ["tests/graphics/world_stand_ins.cpp", GRAPHICS + "world_entries.cpp", GRAPHICS + "color_mixing.cpp", GRAPHICS + "object_place.cpp", "src/game/math/angles.cpp", "src/game/math/matrix.cpp", "src/game/math/vector3.cpp", "src/crt/float_math.cpp"]
 # What the pass calls, but for the nodes' draws: ours of each, and the original's in WORLD.
 STEPS = """
 #include <cstring>

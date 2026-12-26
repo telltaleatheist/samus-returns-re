@@ -211,6 +211,18 @@ bool DrawnModel::joint_place(const StringId& name, Matrix& out) {
     return joint != nullptr;
 }
 
+bool DrawnModel::joint_place(int32_t number, Matrix& out) {
+    if (!model() || number < 0 || size_t(number) >= model()->m_skeleton->m_joints.size()) return false;   // FIX (A): the original reads on through null and past the joints
+    model()->settle();
+    out = product(m_place.matrix(), model()->m_skeleton->m_joints[size_t(number)].m_in_model);
+    return true;
+}
+
+int32_t DrawnModel::joint_number(const StringId& name) {
+    const Joint* const joint = model() ? model()->m_skeleton->find(name.hash()) : nullptr;   // FIX (A): the original reads through null without a model
+    return joint ? int32_t(joint - model()->m_skeleton->m_joints.data()) : -1;
+}
+
 bool DrawnModel::joint_at_rest(const StringId& name, Matrix& out) {
     const Joint* joint = model() ? model()->m_skeleton->find(name.hash()) : nullptr;   // FIX (A): the original reads through null without a model
     if (!joint) return false;

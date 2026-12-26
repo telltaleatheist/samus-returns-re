@@ -5,7 +5,9 @@ or hides it (0x2651D8, 0x26B724, 0x265544), and how its actor file has it dissol
 
 Stood in for in the original: the effects themselves and the pool they come from (0x6A3ED0), which tests/graphics/shared_effects.py has, the list of those that fly (0x1C534C), a joint's place (0x19E630), which
 model_component.py's models have, the lookup of an entity (0x1C5E0C, 0x1A5654), and the material that a model dissolves with (0x17E190, 0x580EB4, 0x212BB4). Not drawn, as ours leaves them out: effects that go along
-with something, with a name, or of another kind than particles. Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
+by themselves, with a name, or of another kind than particles.
+
+What hangs on a model or a joint (0x57DAA4, 0x194FC4, 0x1B608C) is compared again after what carries it has moved (0x1734CC), and once more when it has let go (0x57D7A4). Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
 import math
 import os
@@ -54,9 +56,16 @@ def taken():
     for i in range(0, 0x100, 4):
         guest.put(table + i, METHODS + i)
     guest.put(at, table)
-    uc.mem_write(at + 0xE5, b"\1")
+    for i, its in ((0x20, 0x57D7B4), (0xA4, 0x57D6E8), (0xA8, 0x57D71C)):   # these are the original's own
+        guest.put(table + i, its)
+    uc.mem_write(at + 0xE4, b"\1\1")
+    guest.put(at + 0x6C, *(bits(2),) * 3, 7)
+    guest.put(at + 0x12C, at)
+    guest.put(at + 0x128, 2)
+    guest.put(at + 0x118 + 0xB4, 0xFFFFFFFF)
+    uc.mem_write(at + 0x118 + 0xBD, b"\1")
     effects.append({"held": at, "name": guest.said(guest.arg(1)), "place": tuple(map(bits, (1, 2, 3))), "angles": tuple(map(bits, (0.5, 0.25, 0.125))), "scale": (bits(2),) * 3, "with_scene": 1,
-                    "speed": bits(-1), "emits": False, "begun": False})
+                    "speed": bits(-1), "emits": False, "begun": False, "along": False})
     return at
 
 
@@ -68,6 +77,12 @@ def told(what):
     """As the real ones do, nothing when no number is more than 0.001 off."""
     def one():
         its, new = of(guest.arg(0)), words(guest.arg(1), 3)
+        if what == "scale":
+            at = guest.arg(0) + 0x6C
+            if any(abs(real(now) - real(was)) > 0.001 for was, now in zip(words(at, 3), new)):
+                guest.put(at, *new, word(at + 0xC) & ~4 | 2)
+        elif word(guest.arg(0) + 0x118):
+            return 0                                # it hangs on something
         if any(abs(real(now) - real(was)) > 0.001 for was, now in zip(its[what], new)):
             its[what] = new
         return 0
@@ -88,8 +103,18 @@ def keeps(what, value):
 
 
 def switched():
-    uc.mem_write(guest.arg(0) + 0xE5, bytes([guest.arg(1)]))
+    uc.mem_write(guest.arg(0) + 0xD1, bytes([guest.arg(1)]))
     return 0
+
+
+def joint_number():
+    return 0 if scene["how"] & HAS_JOINT and guest.said(guest.arg(1)) == JOINT.decode() else 0xFFFFFFFF
+
+
+def numbered_joint():
+    whose = next(i for i, its in enumerate(scene["entities"]) if its["item"] == guest.arg(0))
+    uc.mem_write(guest.arg(2), scene["matrices"][3 * whose + 2])
+    return 1
 
 
 def begins():
@@ -129,7 +154,7 @@ scene = {}
 nothing = (0x1E07F0, 0x209B04, 0x212C44, 0x1D8124, 0x267A34, 0x19B27C, 0x16C8BC, 0x16C864, 0x18FDA0, 0x1A3BEC, 0x1B28E8)
 for at, its in ({each: lambda: guest.arg(0) for each in nothing} | {0x6A3ED0: taken, 0x1C534C: begins, 0x19E630: joint, 0x17E190: material, 0x580EB4: material_on(1), 0x212BB4: material_on(0), 0x1C5E0C: entity_of_name,
                  0x1A5654: lambda: scene["entities"][1]["at"],
-                 METHODS + 0x08: told("place"), METHODS + 0x0C: told("angles"), METHODS + 0x10: told("scale"), METHODS + 0x14: gives_place, METHODS + 0x20: switched,
+                 METHODS + 0x08: told("place"), METHODS + 0x0C: told("angles"), METHODS + 0x10: told("scale"), METHODS + 0x14: gives_place, 0x1D440C: switched, 0x5E0A50: joint_number, 0x1D9AA8: numbered_joint,
                  METHODS + 0x2C: keeps("emits", lambda: guest.arg(1) == 1), METHODS + 0x4C: keeps("with_scene", lambda: guest.arg(1)), METHODS + 0x50: keeps("speed", lambda: s(0)),
                  METHODS + 0x88: lambda: 0}).items():
     guest.CALLED[at] = its
@@ -162,6 +187,13 @@ class Original(shapes.Original):
         if what == "E":
             self.happens(which, more)
             return self.said()
+        if what in "GL":                        # all that hangs goes along; before that it lets go
+            if what == "L":
+                for each in effects:
+                    guest.call(0x57D7A4, each["held"])
+            for its in scene["entities"]:
+                guest.call(0x1734CC, its["held"] + 0xF4)
+            return self.said()
         return super().do(what, which, a, b, more)
 
     def make(self, given, texts):
@@ -172,6 +204,7 @@ class Original(shapes.Original):
             entity, updater, held, item = room(0x1C8), room(0x2E4), room(0x1B4), room(0x2C8)
             guest.put(updater + 0x30, held)
             guest.put(held + 0xF0, item)
+            self.hangs(held + 0xF4, 1, held)
             scene["entities"].append({"at": entity, "updater": updater, "held": held, "item": item})
         guest.put(self.part + 8, scene["entities"][0]["at"])
         if given:
@@ -181,6 +214,11 @@ class Original(shapes.Original):
             self.write(call + 8, texts)
             uc.mem_write(call + 0x30, b"\1")
             guest.call(0x26A5E8, self.part, call)
+
+    @staticmethod
+    def hangs(at, kind, whose):
+        guest.call(0x1B6314, at)
+        guest.put(at + 0x10, kind, whose)
 
     @staticmethod
     def write(stream, data):
@@ -222,9 +260,10 @@ class Original(shapes.Original):
     @staticmethod
     def said():
         for each in effects:
+            each["along"] |= word(each["held"] + 0x118) != 0
             if not each["emits"] or not each["begun"]:
                 raise SystemExit("the original takes an effect that it doesn't begin")
-        return [" ".join([each["name"], *(f"{n:x}" for n in (*each["place"], *each["angles"], *each["scale"], each["with_scene"], each["speed"], byte(each["held"] + 0xE5)))]) for each in effects]
+        return [" ".join([each["name"], "along", *(f"{n:x}" for n in (*words(each["held"] + 0x20, 16), *words(each["held"] + 0x6C, 3)))]) if each["along"] else " ".join([each["name"], *(f"{n:x}" for n in (*each["place"], *each["angles"], *each["scale"], each["with_scene"], each["speed"], byte(each["held"] + 0xE5)))]) for each in effects]
 
 
 # --- what is asked --------------------------------------------------------------------------------------------------------------
@@ -245,26 +284,26 @@ def matrix(rng, spots):
     cx, cy, cz, sx, sy, sz = *map(math.cos, turns), *map(math.sin, turns)
     rows = [[cy * cz, sx * sy * cz - cx * sz, cx * sy * cz + sx * sz], [cy * sz, sx * sy * sz + cx * cz, cx * sy * sz - sx * cz], [-sy, sx * cy, cx * cy]]
     at = (x + rng.choice((0, rng.uniform(-9, 9))), y + rng.choice((0, 3, -3, rng.uniform(0, 520), rng.uniform(-40, 40))), rng.choice((0, 0, 35.5)))
-    m = struct.pack("<16f", *(v * size for v in rows[0]), at[0], *(v * size for v in rows[1]), at[1], *(v * size for v in rows[2]), at[2], 0, 0, 0, 1)
+    m = struct.pack("<16f", *(v * size + 0.0 for v in rows[0]), at[0], *(v * size + 0.0 for v in rows[1]), at[1], *(v * size + 0.0 for v in rows[2]), at[2], 0, 0, 0, 1)
     return m
 
 
 def shown_once(rng, how):
-    """On the floor also by links that go along elsewhere: 6, 8 and 9 do so there too, when the joint is missing, so not then."""
+    """On the floor also by links that go along elsewhere: 8 and 9 do so there too, when the joint is missing, so not then."""
     on_floor = rng.random() < 0.5
-    link = rng.choice((0, 1, 2, 3, 3, *(range(4, 11) if on_floor else ())))
-    if link in (6, 8, 9) and (how & (MODEL | HAS_JOINT)) != MODEL | HAS_JOINT:
+    link = rng.choice((0, 1, 2, 3, 3, *(range(4, 11) if on_floor else (5, 6, 6, 6))))
+    if link in (8, 9) and (how & (MODEL | HAS_JOINT)) != MODEL | HAS_JOINT:
         link = 4
     rows = [("Type", "i", rng.choice((0, 0, 256))), ("LinkType", "i", link + rng.choice((0, 0, 512))), ("DropToFloor", "b", on_floor), ("Path", "s", rng.choice((b"one", b"two")))]
     maybe = [(f"Position Offset {each}", rng.choice("fi"), rng.choice((0, 5, -40, 130))) for each in "XYZ"] + [(f"Angle Offset {each}", "f", rng.choice((0, 1.5, -0.7))) for each in "XYZ"]
     maybe += [(f"Scale {each}", "f", rng.choice((1, 1.0005, 0.5, 3))) for each in "XYZ"] + [("Name", "s", b"")]
     maybe += [("Target", "s", rng.choice((b"", b"", HER, OTHER, b"nobody"))), ("Additional", "s", rng.choice((JOINT, JOINT, JOINT, b"", b"none")))]
-    if link in (6, 8, 9):
+    if link in (8, 9):
         maybe[-1:] = []
         rows.append(("Additional", "s", JOINT))
     rows += [row for row in maybe if rng.random() < 0.7]
     rng.shuffle(rows)
-    return f"{'on the floor' if on_floor else 'put'} by {link if link < 4 else 'others'}", values(rows)
+    return f"{'on the floor' if on_floor else 'put'} by {link if link < 4 or not on_floor else 'others'}", values(rows)
 
 
 def drawn(rng):
@@ -303,9 +342,14 @@ def drawn(rng):
                 found["on a floor that is there"] += bool(floors)
                 if len(said) > 1:
                     raise SystemExit("the original shows more than one")
+                if said and " along " in said[0]:
+                    for step in "GGL":              # what it hangs on goes elsewhere, and in the end alone
+                        both.do("S", how, bits(1), more=b"".join(matrix(rng, spots) for _ in range(COUNT_OF_MATRICES)))
+                        both.do(step)
+                    found["on the floor, but going along"] += what.startswith("on")
                 was_put = said and said[0].split()[1:4] != [f"{bits(v):x}" for v in (1, 2, 3)]
                 found[f"{what}: {'none' if not said else 'an effect' if was_put else 'an effect that is put nowhere'}"] += 1
-    least = {"on a floor that is there": 80, "burst: an effect": 40, "burst: none": 40, **{f"{how} by {link}: an effect": 40 for how in ("put", "on the floor") for link in range(4)}, "put by 3: an effect that is put nowhere": 10}
+    least = {"on a floor that is there": 80, "burst: an effect": 40, "burst: none": 40, **{f"{how} by {link}: an effect": 40 for how in ("put", "on the floor") for link in range(4)}, "put by 5: an effect": 40, "put by 6: an effect": 100, "on the floor, but going along": 5, "put by 3: an effect that is put nowhere": 10}
     if short := [each for each, count in least.items() if found[each] < count]:
         raise SystemExit(f"too few of {short}: {dict(found)}")
     return ", ".join(f"{count} {what}" for what, count in sorted(found.items()))

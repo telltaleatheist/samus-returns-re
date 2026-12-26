@@ -118,10 +118,12 @@ void CModelUpdaterComponent::step(float delta) {
         }
     }
     const auto moved = [](const Vector3& a, const Vector3& b) { return Vector3{canonical(a.x + b.x), canonical(a.y + b.y), canonical(a.z + b.z)}; };
+    m_held->m_attachment.set_carries(false);
     m_held->set_place(moved(at, m_place_offset));
     m_held->set_angles(moved(angles, m_angle_offset));
     const CAnimationComponent* const its = animation_of(*entity);
-    if (m_steps_at_once || g_drawer->m_in_cutscene || (its && its->steps_joints_at_once())) m_held->m_object.step_at_once(delta, its && its->steps_hidden());
+    if (m_steps_at_once || m_held->m_attachment.m_first || g_drawer->m_in_cutscene || (its && its->steps_joints_at_once())) m_held->step_at_once(delta, its && its->steps_hidden());
+    m_held->m_attachment.set_carries(true);
     m_in_view = !m_held->m_object.m_unseen;
     if (m_in_view) m_seen_at = g_clock->seconds_since_start();
 }
@@ -130,7 +132,7 @@ void CModelUpdaterComponent::turned_on() {
     if (!m_held) return;
     put_in_pass(m_held->m_marks, m_held->m_object, pass());
     m_held->set_on(true);
-    m_held->m_object.step_at_once(0.0f, false);
+    m_held->step_at_once(0.0f, false);
 }
 
 void CModelUpdaterComponent::turned_off() {

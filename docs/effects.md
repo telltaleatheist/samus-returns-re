@@ -196,13 +196,28 @@ dissolves with. That call's third text names another effect, and an empty one no
 With `DropToFloor` it goes onto the floor (0x269F7C): from 5 above the entity, the model or the joint a line goes down for 500, on the layers 1 and 8, and the effect gets the height of the nearest contact. The line is under what the effect is linked to, not under the effect
 itself, so dust that is put 25 to her side lies as high as the ground below her, whatever is beside her. `Target` doesn't count here.
 
-The cartridge's 400 different actor files have 482 events of the kind 114, of which 145 are shown by what is ported, and 84 of 86. In the packs of the first level and of the players it's 22 of 62, and 18. Samus lands (`fallend`, `spinfallend`: `groundlanding.bcptl` at the joint `DC_Floor`, twice) and runs on or turns (`groundlandingrun.bcptl`) with dust.
+The cartridge's 400 different actor files have 482 events of the kind 114, of which 431 are shown by what is ported (145 stay where they are put, 286 hang on a model); 30 of the others have a name, and 84 of 86. In the packs of the first level and of the players it's 59 of 62, and 18. Samus lands (`fallend`, `spinfallend`: `groundlanding.bcptl` at the joint `DC_Floor`, twice) and runs on or turns (`groundlandingrun.bcptl`) with dust.
 
-**Left out** of the part, each named in the log once when it comes up: effects that go along with something (`LinkType` 4 to 9, 0x24A9A8), nearly all of the other 337; also those on the floor when the joint that they'd go with isn't there. Effects that are kept by name, which 0x26A488, 0x1C5C40, 0x266208, the
+With `LinkType` 5 the effect hangs on the entity's model and with 6 on one of its joints, and goes along with it ([below](#what-hangs-on-a-model)). So does one on the floor whose joint isn't there. Without a model, or with 6 when `Additional` isn't said, it stays where it is.
+
+**Left out** of the part, each named in the log once when it comes up: effects that go along by themselves (`LinkType` 4 and 7 to 9, 0x24A9A8), 23 of the 482. Effects that are kept by name, which 0x26A488, 0x1C5C40, 0x266208, the
 kinds 54, 84, 115, 116, 120, 121, 127 to 132, 192, 228 and 231, the calls `FXCreateAndLink`, `FXLink`, `FXSetScale` and their like in 0x26A5E8, and the scripts' three functions (0x267388, 0x267580, 0x2690A0) make, switch and end. Effects that are models or materials (the kinds
 of 0x2657FC but 0). The dissolving itself (0x580EB4, 0x212C44) and its way back (kind 62, 0x2666E8): the model stays as it is while the burst goes off. What a ragdoll shows (49, 74), and what the special abilities and a frozen or burning creature add in the part's step (0x2691B4).
 
-`fx_component` compares both kinds with the original's code from the event down: 2,400 events on drawn entities among drawn shapes. `effect_in_level` has Samus land and a hornoad die in the first level.
+`fx_component` compares both kinds with the original's code from the event down: 2,400 events on drawn entities among drawn shapes. What hangs is compared again as its model or joint goes elsewhere, twice, and after it has let go. `effect_in_level` has Samus land, and a hornoad charge and die, in the first level.
+
+### What hangs on a model
+
+A held model and a held effect each have an end for it (0x1B6314, 0xC0 bytes; `src/game/graphics/attachment.h`). An effect hangs on a model as a whole or on one of its joints, by the joint's number, with a place and angles of its own from there (0x57DAA4). An effect that hangs on something can't be put elsewhere.
+
+It is brought along (0x1734CC) whenever the model is switched on, shown, moved, turned or scaled, and once its joints have stepped. In its step the model's part keeps that back until all of it is done (0x57DA28). The joints of a model on which something hangs step together with its
+entity and not later with the scene, so the effect is at this step's joint. An effect that is off or hidden isn't brought along (0x194FC4).
+
+It gets the joint's matrix with the model's own scale in it, by its own place, and then its own size again: it isn't as large as what it hangs on. The first time it is as large as its file says, since `Scale` only counts from the next step on.
+
+It lets go when it is over (0x1956E4), once more at its place. When the model goes first, it stays where it is (0x173560).
+
+**Not ported:** lights and models that hang on a model (0x3AA630 has the models'), and models as effects.
 
 **Not ported:** what waits for an effect to end, the damage numbers that the same object has, the Spider Ball's boost (0x341EC8), a second part of a creature that blocks (the end of 0x3648F8), and blood of a creature's own (its effects part's +0x5C).
 

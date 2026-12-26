@@ -8,7 +8,7 @@ namespace msr { class NamedValues; }
 
 namespace msr::game {
 
-class EffectInPass;
+struct HeldEffect;
 
 // vtable 0x006CC3EC
 class CFXComponent : public CComponent {
@@ -47,13 +47,14 @@ class CFXComponent : public CComponent {
     struct Where {
         Vector3 at{0, 0, 0}, angles{0, 0, 0};        // from what it is linked to
         Link link = Link::kNone;
-        const char* joint = "";
+        const char* joint = nullptr;                 // null: none is named
     };
+    static bool goes_by_itself(Link link) { return link == Link::kWithEntity || (link >= Link::kWithPlace && link <= Link::kWithJointTurn); }   // what 0x0024A9A8 makes
     void end_dissolving() { if (m_dissolves == Dissolves::kNow) m_dissolves = Dissolves::kNot; }   // in 0x00266EB8
     void burst();                                                    // @ 0x00266F50
     void show_once(NamedValues& with);                               // in 0x00267B7C, at 0x002682A8
-    void put(EffectInPass& effect, const Where& where, const char* whose);   // it stays where it is when what it is linked to isn't there. @ 0x002648FC
-    void put_on_floor(EffectInPass& effect, Where where);            // @ 0x00269F7C
+    void put(HeldEffect& effect, const Where& where, const char* whose);   // it stays where it is when what it is linked to isn't there. @ 0x002648FC
+    void put_on_floor(HeldEffect& effect, Where where);            // @ 0x00269F7C
 };
 
 }  // namespace msr::game

@@ -7,7 +7,7 @@ from harness.differential import Case, Global, Object, differential
 from harness.heap import Heap
 
 GRAPHICS = "src/game/graphics/"
-SOURCES = [GRAPHICS + "camera.cpp", GRAPHICS + "bounds.cpp", GRAPHICS + "object_place.cpp", GRAPHICS + "scene_objects.cpp", GRAPHICS + "flat_objects.cpp",
+SOURCES = [GRAPHICS + "camera.cpp", GRAPHICS + "bounds.cpp", GRAPHICS + "object_place.cpp", "src/game/math/angles.cpp", GRAPHICS + "scene_objects.cpp", GRAPHICS + "flat_objects.cpp",
            "src/game/base/list.cpp", "src/game/graphics/color_mixing.cpp", "src/game/math/matrix.cpp", "src/game/math/directions.cpp", "src/game/math/vector3.cpp", "src/crt/float_math.cpp"]
 GLUE = """
 #include "game/graphics/drawer.h"

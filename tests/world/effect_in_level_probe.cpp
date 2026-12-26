@@ -32,6 +32,7 @@
 #include "game/reflection/class.h"
 #include "game/script/script_host.h"
 #include "game/tunables/balance_file.h"
+#include "game/world/action_tags.h"
 #include "game/world/blocks.h"
 #include "game/world/bomb_movement.h"
 #include "game/world/entity_lists.h"
@@ -301,14 +302,15 @@ void shows_hits(uint32_t since, CEntity& samus) {
     if (since == kEnds) check(hits == 2 && charged && shared_effects().m_fired.empty(), "all of them were seen, and are over"), samus.put_at(was_at);
 }
 
-// What an action sets off: she falls and lands, with dust around her feet, and the hornoad dies and bursts.
+// What an action sets off: she falls and lands, with dust around her feet, the hornoad charges with an effect that hangs on it, and it dies and bursts.
 void acts(uint32_t since, CEntity& samus) {
-    static constexpr const char* kDeath = "system/fx/generic/enemydeath.bcptl";
-    constexpr uint32_t kFalls = 10, kGoes = 100, kKills = kGoes + 80, kEnds = kBall - kActions - 1;
+    static constexpr const char *kDeath = "system/fx/generic/enemydeath.bcptl", *kCharge = "actors/characters/zeta/fx/blockingattackend.bcptl";
+    constexpr uint32_t kFalls = 10, kGoes = 100, kCharges = kGoes + 40, kKills = kCharges + 120, kEnds = kBall - kActions - 1;
     static Vector3 was_at;
     static float ground = 0;
-    static HeldEffect *dust = nullptr, *burst = nullptr;
-    static uint32_t landed = 0, burst_at = 0;
+    static HeldEffect *dust = nullptr, *burst = nullptr, *charge = nullptr;
+    static uint32_t landed = 0, burst_at = 0, charged = 0, along = 0;
+    static float most_off = 0, least_x = 1e9f, most_x = -1e9f;
     CEntity* const it = hornoad();
     const auto is_drawn = [](HeldEffect* its, const char* name) {
         check(its->m_object.m_seen && alive(*its->m_object.m_item->effect()) > 0 && place_of(its->m_object).its > 0, "it is seen, and drawn");
@@ -324,7 +326,21 @@ void acts(uint32_t since, CEntity& samus) {
     }
     if (landed && since == landed + 9) is_drawn(dust, "landing");
     if (since == kGoes) samus.put_at({-750, 2100, was_at.z});
+    if (since == kCharges && it) start_action(*it, "attackcharge", 0, 0);
+    if (since > kCharges && since < kKills && it) {
+        HeldEffect* const its = flying(kCharge);
+        if (its && !charge) charge = its, charged = since;
+        Matrix joint;
+        if (its && dynamic_cast<CModelUpdaterComponent*>(it->way(Way::kModelUpdater))->m_held->m_object.m_item->joint_place(StringId("DC_Ice"), joint)) {
+            const Vector3 there = its->m_object.m_place.place(), from = placed(joint, {0, -5, 15});
+            most_off = std::max({most_off, std::abs(there.x - from.x), std::abs(there.y - from.y), std::abs(there.z - from.z)});
+            least_x = std::min(least_x, there.x), most_x = std::max(most_x, there.x), ++along;
+        }
+        if (charged && since == charged + 6) is_drawn(charge, "charge");
+    }
     if (since == kKills) {
+        std::printf("the charge's effect comes after %u steps, for %u; from x %.1f to %.1f, %.3f off its joint at most\n", charged - kCharges, along, double(least_x), double(most_x), double(most_off));
+        check(charged && most_off < 1 && most_x - least_x > 1, "a hornoad that charges has an effect that goes along with its joint");
         check(landed && it, "the hornoad is there");
         if (!it) return;
         const Vector3 at = it->place.place();
@@ -335,7 +351,7 @@ void acts(uint32_t since, CEntity& samus) {
         check(burst && burst->m_object.m_place.place().x == at.x && burst->m_object.m_place.place().y == at.y, "a hornoad that dies bursts where it is");
     }
     if (burst_at && since == burst_at + 6) is_drawn(burst, "death");
-    if (since == kEnds) check(landed && burst_at && !flying(kDust) && !flying(kDeath), "both were seen, and are over"), samus.put_at(was_at);
+    if (since == kEnds) check(landed && burst_at && !flying(kDust) && !flying(kDeath) && !flying(kCharge), "both were seen, and are over"), samus.put_at(was_at);
 }
 
 // What the game itself fires.
@@ -534,7 +550,7 @@ int main() {
         run_game(kLast + 1, input, *files, nullptr, &looks);
     }
     std::filesystem::remove_all(folder);
-    const int wanted = pictures ? 73 : 60;
+    const int wanted = pictures ? 76 : 62;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != wanted || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
     return right == wanted && !wrong ? 0 : 1;

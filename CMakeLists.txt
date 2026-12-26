@@ -392,6 +392,7 @@ add_library(msr_data STATIC
   src/game/graphics/object_mesh.cpp
   src/game/graphics/effect_in_pass.cpp
   src/game/graphics/held_effect.cpp
+  src/game/graphics/attachment.cpp
   src/game/graphics/shared_effects.cpp
   src/game/graphics/particle_corners.cpp
   src/game/graphics/particle_rules.cpp

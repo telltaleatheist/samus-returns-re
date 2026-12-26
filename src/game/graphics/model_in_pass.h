@@ -47,6 +47,8 @@ struct DrawnModel : DrawnItem {                        // @ 0x00175580
     void move_by(AnimationPlayer& player);
     // Where a joint is in the pass. False, and nothing given, without that joint. @ 0x0019E630
     bool joint_place(const StringId& name, Matrix& out);
+    bool joint_place(int32_t number, Matrix& out);     // the same by its number. @ 0x001D9AA8
+    int32_t joint_number(const StringId& name);        // -1: there is none. @ 0x005E0A50
     // Where the joint is at rest, from the middle of the model, by its scale but not turned. False without that joint. @ 0x005E0A50, 0x005E0BC0
     bool joint_at_rest(const StringId& name, Matrix& out);
     // One of a material's three colors, at once or in so many seconds. False without that material.

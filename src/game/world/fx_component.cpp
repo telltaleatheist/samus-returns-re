@@ -19,6 +19,9 @@ namespace msr::game {
 
 using crt::canonical;
 
+constexpr const char* kGoesByItself = "action that sets off an effect that goes along by itself";
+constexpr float kTurns = 0x1.45f306p+5f;               // 256 / (2 pi)
+
 constinit CClass CFXComponent::s_class = a_class<CFXComponent, CComponent>("CFXComponent");
 
 void CFXComponent::declare(Declare<CFXComponent>& d) {
@@ -41,7 +44,7 @@ HeldModel* model_of(const CEntity& entity) {
 
 bool joint_of(const CEntity& entity, const char* joint, Matrix& out) {
     HeldModel* const model = model_of(entity);
-    return model && model->m_object.m_item->joint_place(StringId(joint), out);
+    return model && joint && model->m_object.m_item->joint_place(StringId(joint), out);
 }
 
 void put_at(Matrix& matrix, const Vector3& at) { matrix.rows[0][3] = at.x, matrix.rows[1][3] = at.y, matrix.rows[2][3] = at.z; }
@@ -114,27 +117,27 @@ void CFXComponent::show_once(NamedValues& with) {
     with.get(kPath.hash(), &path);
     with.get(kLink.hash(), &link);
     with.get(kWhose.hash(), &whose);
-    with.get(kJoint.hash(), &joint);
+    const bool names_joint = with.get(kJoint.hash(), &joint);
     with.get(kOnFloor.hash(), &on_floor);
     const auto take = [&with](const StringId (&names)[3], Vector3& to) { with.get_number(names[0], &to.x), with.get_number(names[1], &to.y), with.get_number(names[2], &to.z); };
     take(kAt, where.at), take(kTurned, where.angles), take(kScale, scale);
-    where.link = Link(uint8_t(link)), where.joint = joint.c_str();
+    where.link = Link(uint8_t(link)), where.joint = names_joint ? joint.c_str() : nullptr;
     if (uint8_t(kind) != 0) return isnt_ported("action that sets off something else than particles");
     if (name.length() > 0) return isnt_ported("action that sets off an effect with a name");
-    if (where.link > Link::kJoint && !on_floor) return isnt_ported("action that sets off an effect that goes along");
+    if (goes_by_itself(where.link) && !on_floor) return isnt_ported(kGoesByItself);
     HeldEffect* const held = shared_effects().take(StringId(path.c_str()));
     if (!held) return;
     EffectInPass& effect = held->m_object;
     effect.m_with_scene = entity->drift_factor != 1.0f;
     effect.m_least_speed = entity->drift_factor;
     effect.set_scale({1, 1, 1});
-    effect.set_on(false);
-    on_floor ? put_on_floor(effect, where) : put(effect, where, whose.c_str());
+    held->set_on(false), held->set_on(true);          // from here on: what goes along is where it belongs at once, and gets its size with the next step
+    on_floor ? put_on_floor(*held, where) : put(*held, where, whose.c_str());
     effect.set_scale(scale);
     shared_effects().begin(held);
 }
 
-void CFXComponent::put(EffectInPass& effect, const Where& where, const char* whose) {
+void CFXComponent::put(HeldEffect& effect, const Where& where, const char* whose) {
     CEntity* its = entity;
     if (*whose) its = StringId(whose) == StringId("_player_") ? game_entities().m_player.get() : game_entities().find(StringId(whose), EntityLists::kAsScripts);
     if (where.link == Link::kNone) {
@@ -151,6 +154,16 @@ void CFXComponent::put(EffectInPass& effect, const Where& where, const char* who
         if (!model) return;
         from = turn_by(model->m_object.m_place.angles());
         put_at(from, model->m_object.m_place.place());
+    } else if (where.link == Link::kWithModel || where.link == Link::kWithJoint) {
+        HeldModel* const model = model_of(*its);
+        if (!model || (where.link == Link::kWithJoint && !where.joint)) return;
+        const Vector3 &at = where.at, &angles = where.angles;
+        Matrix own = turn_matrix({canonical(angles.x * kTurns), canonical(angles.y * kTurns), canonical(angles.z * kTurns)});   // @ 0x00521AF8
+        put_at(own, {canonical(0.0f + at.x), canonical(0.0f + at.y), canonical(0.0f + at.z)});
+        where.link == Link::kWithModel ? effect.hang_on(*model, own) : effect.hang_on(*model, StringId(where.joint), own);
+        return;
+    } else if (goes_by_itself(where.link)) {
+        return isnt_ported(kGoesByItself);
     } else if (where.link != Link::kJoint || !joint_of(*its, where.joint, from)) {
         return;
     }
@@ -162,7 +175,7 @@ void CFXComponent::put(EffectInPass& effect, const Where& where, const char* who
 }
 
 // On what is below the entity, its model or its joint, wherever the effect itself is put beside it. The floor is looked for from a little above, as it may stand in it.
-void CFXComponent::put_on_floor(EffectInPass& effect, Where where) {
+void CFXComponent::put_on_floor(HeldEffect& effect, Where where) {
     constexpr float kAbove = 5.0f, kDown = 500.0f;
     constexpr uint32_t kFloors = 9;
     Vector3 under{0, 0, 0};
@@ -182,7 +195,7 @@ void CFXComponent::put_on_floor(EffectInPass& effect, Where where) {
     const Vector2 from{under.x, canonical(under.y + kAbove)}, to{under.x, canonical(from.y - kDown)};
     NearestTouch floor(under);
     if (!g_level_shapes->m_space.test_line(kFloors, {from, to, {canonical(to.x - from.x), canonical(to.y - from.y)}}, &floor)) return;
-    Vector3 place = effect.m_place.place();
+    Vector3 place = effect.m_object.m_place.place();
     place.y = floor.m_touch.m_contact.m_at.y;
     effect.set_place(place);
 }

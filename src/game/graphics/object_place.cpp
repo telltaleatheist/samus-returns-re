@@ -41,9 +41,8 @@ void ObjectPlace::put_at(const Vector3& place) {
 }
 
 bool ObjectPlace::turn_to(const Vector3& angles) {
-    if (!is_off(m_angles, angles)) return false;
-    m_angles = angles;
-    m_known = (m_known & ~kMatrix) | kAngles;
+    if (!is_off(this->angles(), angles)) return false;
+    take_angles(angles);
     return true;
 }
 
@@ -56,8 +55,14 @@ void ObjectPlace::take_angles(const Vector3& angles) {
     m_known = (m_known & ~kMatrix) | kAngles;
 }
 
+void ObjectPlace::take_scale(const Vector3& scale) {
+    if (m_known & kMatrix) angles();                     // or they would be lost with the matrix
+    m_scale = scale;
+    m_known = (m_known & ~kMatrix) | kScale;
+}
+
 bool ObjectPlace::scale_to(const Vector3& scale) {
-    if (!is_off(m_scale, scale)) return false;
+    if (!is_off(this->scale(), scale)) return false;
     take_scale(scale);
     return true;
 }

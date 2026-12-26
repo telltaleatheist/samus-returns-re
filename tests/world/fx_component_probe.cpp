@@ -35,7 +35,7 @@ enum Has : uint32_t { kModel = 2, kShown = 4, kGoing = 8, kHasJoint = 16, kLevel
 struct Taken {
     std::string name;
     std::unique_ptr<HeldEffect> held;
-    bool begun = false;
+    bool begun = false, was_along = false;
 };
 std::vector<Taken> effects;
 
@@ -76,15 +76,23 @@ struct Someone {
 };
 
 void say_effects() {
-    for (const Taken& each : effects) {
+    for (Taken& each : effects) {
         EffectInPass& object = each.held->m_object;
         said += each.name;
+        if (each.was_along |= each.held->m_attachment.m_carrier != nullptr) {
+            said += " along";
+            for (const auto& row : object.m_place.m_matrix.rows)
+                for (const float number : row) say(number);
+            const Vector3& scale = object.m_place.m_scale;
+            say(scale.x, scale.y, scale.z);
+            said += "\n";
+            continue;
+        }
         const Vector3 place = object.m_place.place(), angles = object.m_place.angles(), scale = object.m_place.scale();
         for (const Vector3& v : {place, angles, scale}) say(v.x, v.y, v.z);
         say(object.m_with_scene, object.m_least_speed, object.m_on);
         said += each.begun ? "\n" : " not begun\n";
     }
-    effects.clear();
 }
 
 }  // namespace
@@ -106,7 +114,7 @@ HeldEffect* SharedEffects::take(const StringId& name) {
 }
 void SharedEffects::begin(HeldEffect* effect) {
     for (Taken& each : effects)
-        if (each.held.get() == effect) each.begun = true, effect->m_object.set_on(true);
+        if (each.held.get() == effect) each.begun = true, effect->set_on(true);
 }
 HeldEffect* SharedEffects::fire(const StringId& name, const Vector3& place, const Vector3& angles, float speed, const Vector3& scale) {
     HeldEffect* const its = take(name);
@@ -178,10 +186,18 @@ int main() {
                 data::FileReader from(given);
                 NamedValues values;
                 values.read(from, false);
+                effects.clear();
                 part->happened(static_cast<int16_t>(step.which), values);
                 say_effects();
                 break;
             }
+            case 'L':                                        // what hangs lets go, and all go along
+                for (Taken& each : effects) each.held->m_attachment.let_go();
+                [[fallthrough]];
+            case 'G':
+                for (Someone& each : who) each.model.m_held->m_attachment.carry();
+                say_effects();
+                break;
             default: return 1;
         }
         const auto size = static_cast<uint32_t>(said.size());
