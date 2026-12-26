@@ -83,9 +83,9 @@ void SharedEffects::make_ahead(const StringId& name, uint32_t count, bool more) 
     }
 }
 
-HeldEffect* SharedEffects::take(const StringId& name) {
+HeldEffect* SharedEffects::take(const StringId& name, bool made_ahead) {
     if (!is_drawing()) return nullptr;
-    const auto pool = m_pools.find(name.hash());
+    const auto pool = made_ahead ? m_pools.find(name.hash()) : m_pools.end();
     if (HeldEffect* const free = pool != m_pools.end() ? pool->second->take() : nullptr) return free;
     const EffectFolders folders;
     return hold_effect(name, kPassWorld);
@@ -94,8 +94,10 @@ HeldEffect* SharedEffects::take(const StringId& name) {
 void SharedEffects::begin(HeldEffect* effect) {
     effect->set_on(true);
     if (ParticleSystem* const its = effect->m_object.m_item->effect()) its->set_emits(true);   // FIX (A): without an effect the original writes through null
-    m_fired.push_back(effect);
+    let_fly(effect);
 }
+
+void SharedEffects::let_fly(HeldEffect* effect) { m_fired.push_back(effect); }
 
 HeldEffect* SharedEffects::fire(const StringId& name, const Vector3& place, const Vector3& angles, float speed, const Vector3& scale) {
     HeldEffect* const fired = take(name);

@@ -185,26 +185,51 @@ It gets a place, angles, a scale, and a speed that it goes by when the scene's c
 
 ### What an action sets off
 
-An entity's effects part (`CFXComponent`, record 0x79AEA8; `src/game/world/fx_component.h`) gets twenty kinds of events from its actions (0x267B7C). Two are ported.
+An entity's effects part (`CFXComponent`, record 0x79AEA8; `src/game/world/fx_component.h`) gets twenty kinds of events from its actions (0x267B7C). Seven are ported: these two, and five for effects that are [kept by name](#kept-by-name).
 
 **86, the burst.** A creature that dies dissolves, and an effect goes off where it stands (0x266F50). Only while it is shown, has a model that is shown, and isn't on its way out; and only when its actor file has called `InitDisolveFX`, which makes the material it
 dissolves with. That call's third text names another effect, and an empty one none: a missile has it so. While it dissolves a second event does nothing. That ends as it is turned off, hidden or put away.
 
-**114, once.** It takes one of the effects made ahead, or a new one, puts it somewhere and forgets it. With `LinkType` 0 the event's place and angles are as they are said; with 1 they are seen from the entity, with 2 from its model, with 3 from the joint that `Additional` names
+**114, once.** It takes one of the effects made ahead, or a new one, puts it somewhere and, unless `Name` names it, forgets it. With `LinkType` 0 the event's place and angles are as they are said; with 1 they are seen from the entity, with 2 from its model, with 3 from the joint that `Additional` names
 (0x2648FC). `Target` names another entity for that, `_player_` the player. An effect whose entity, model or joint isn't there stays where it was before. `Scale` is its size.
 
 With `DropToFloor` it goes onto the floor (0x269F7C): from 5 above the entity, the model or the joint a line goes down for 500, on the layers 1 and 8, and the effect gets the height of the nearest contact. The line is under what the effect is linked to, not under the effect
 itself, so dust that is put 25 to her side lies as high as the ground below her, whatever is beside her. `Target` doesn't count here.
 
-The cartridge's 400 different actor files have 482 events of the kind 114, of which 431 are shown by what is ported (145 stay where they are put, 286 hang on a model); 30 of the others have a name, and 84 of 86. In the packs of the first level and of the players it's 59 of 62, and 18. Samus lands (`fallend`, `spinfallend`: `groundlanding.bcptl` at the joint `DC_Floor`, twice) and runs on or turns (`groundlandingrun.bcptl`) with dust.
+The cartridge's 400 different actor files have 482 events of the kind 114, of which 455 are shown by what is ported, and 84 of 86. In the packs of the first level and of the players it's 59 of 62, and 18. Samus lands (`fallend`, `spinfallend`: `groundlanding.bcptl` at the joint `DC_Floor`, twice) and runs on or turns (`groundlandingrun.bcptl`) with dust.
 
 With `LinkType` 5 the effect hangs on the entity's model and with 6 on one of its joints, and goes along with it ([below](#what-hangs-on-a-model)). So does one on the floor whose joint isn't there. Without a model, or with 6 when `Additional` isn't said, it stays where it is.
 
-**Left out** of the part, each named in the log once when it comes up: effects that go along by themselves (`LinkType` 4 and 7 to 9, 0x24A9A8), 23 of the 482. Effects that are kept by name, which 0x26A488, 0x1C5C40, 0x266208, the
-kinds 54, 84, 115, 116, 120, 121, 127 to 132, 192, 228 and 231, the calls `FXCreateAndLink`, `FXLink`, `FXSetScale` and their like in 0x26A5E8, and the scripts' three functions (0x267388, 0x267580, 0x2690A0) make, switch and end. Effects that are models or materials (the kinds
-of 0x2657FC but 0). The dissolving itself (0x580EB4, 0x212C44) and its way back (kind 62, 0x2666E8): the model stays as it is while the burst goes off. What a ragdoll shows (49, 74), and what the special abilities and a frozen or burning creature add in the part's step (0x2691B4).
+### Kept by name
 
-`fx_component` compares both kinds with the original's code from the event down: 2,400 events on drawn entities among drawn shapes. What hangs is compared again as its model or joint goes elsewhere, twice, and after it has let go. `effect_in_level` has Samus land, and a hornoad charge and die, in the first level.
+The part keeps effects by a name, to switch them later: a missile's ignition, glowing eyes, the bursts at her gun's muzzle. An actor file makes them as an entity is made, with the call `FXCreateAndLink` (0x26A5E8): the name, the file, `Target` and `Additional` as above, the kind, the `LinkType`, then the
+place, the angles, whether it is on, whether particles are born, and the size; what is missing at the end is 0, 0, on, born and 1. An event 114 with a name does so too. A second effect of the same name takes the place of the first, which is given back (0x266208).
+
+**On and off** (0x1C5C40) counts only while the entity is in play. Otherwise the effect is off and gets it as the entity is turned on (0x26A49C). When it's turned off, each effect is off and keeps what it was (0x2651D8). `FXDisableOnStart` leaves one off whenever the entity is turned on. Hidden with their entity they are
+shown again as they were (0x265544).
+
+**In the store.** What a call with "lasts" made stays with an entity that goes in the store of entities, as one of its own and not one of those made ahead. It begins anew as the call says when the entity is taken out (0x265604). All others are given back as it goes (0x26B72C).
+
+| Event | What it does to the effect `Name` |
+|---|---|
+| 115 | It fades to `IntensityDst` in `Time` seconds, from `IntensitySrc`, or below 0 from where it is; `EnableBefore` switches it on, `DisableAfter` off at the end |
+| 116 | It is given back |
+| 128 | `Enable`: on or off; `Reset`: from its beginning |
+| 130 | `Active`: whether particles are born; `DisableOnEmpty`: off after the last |
+| 132 | It flies on and is given back once it is over |
+
+Further calls: `FXLink` puts one elsewhere, `FXSetScale` sizes it, `FXEnableCulling` says whether it rests out of view. Scripts have `SetEffectEnabled` (on and off), `SetEffectActive` (particles, and on with them) and `SetAllEffectsActive`.
+
+A missile (0x2F437C, 0x2F41CC, 0x2F43F0) switches `trail`, `ignition` and `burstmodel` on as it is taken out of the store, `ignition` also as its drive starts after 0.2 seconds, and all off as it bounces. No missile has a `trail`.
+
+The cartridge's actor files have 757 calls `FXCreateAndLink`, 1,051 events 128, 741 of 130, 51 of 115, 2 each of 116 and 132, and none of the other kinds.
+
+**Left out** of the part, each named in the log once when it comes up: effects that go along by themselves (`LinkType` 4 and 7 to 9, 0x24A9A8), 23 of the 482 events and 164 of the 757 calls. Effects that are models or materials (the kinds
+of 0x2657FC but 0), 4 of the events and 75 of the calls. The kinds of events that no actor file has: 54, 120, 121, 127, 129, 131, 192, 228 and 231. The calls `FXForcePool`, `FXCreateCustomMaterial`, `InitDamageFX` and `InitVulnerableFX`, and those that no file has. The dissolving itself (0x580EB4, 0x212C44) and its way back (kind 62, 0x2666E8): the model stays as it is while the burst goes off.
+What an action switches when it is broken off (in 0x2651D8). What a ragdoll shows (49, 74), and what the special abilities and a frozen or burning creature add in the part's step (0x2691B4) and as she changes (0x267434). Apart from the missile, whoever switches an effect by its name in code (0x26A488, 0x1C5C40, 0x17FF4C) doesn't do so yet.
+
+`fx_component` compares both kinds with the original's code from the event down: 2,400 events on drawn entities among drawn shapes, and what hangs again as its model or joint goes elsewhere, twice, and after it has let go. Then 2,880 steps with effects that are kept: calls, events, scripts, and what becomes of the entity.
+`effect_in_level` has Samus land, a hornoad charge and die, and a missile fly with its ignition, in the first level.
 
 ### What hangs on a model
 

@@ -152,7 +152,9 @@ void SharedEffects::make_ahead(const StringId&, uint32_t, bool) {}
 void SharedEffects::drop(const StringId&) {}
 void SharedEffects::step() {}
 void SharedEffects::end_all() {}
-HeldEffect* SharedEffects::take(const StringId&) { return nullptr; }
+HeldEffect* SharedEffects::take(const StringId&, bool) { return nullptr; }
+void SharedEffects::let_fly(HeldEffect*) {}
+void SharedEffects::give_back(HeldEffect*) {}
 void SharedEffects::begin(HeldEffect*) {}
 HeldEffect* SharedEffects::fire(const StringId& name, const Vector3& place, const Vector3& angles, float speed, const Vector3& scale) {
     std::printf("effect '%s'", name.c_str());

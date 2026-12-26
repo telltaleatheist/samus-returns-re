@@ -1,3 +1,4 @@
+#include "game/world/fx_component.h"
 #include "game/world/projectile_movement.h"
 
 #include <algorithm>
@@ -419,10 +420,18 @@ void CMissileMovement::start() {
     CProjectileMovement::start();
 }
 
+static CFXComponent* effects_of(const CEntity& entity) { return dynamic_cast<CFXComponent*>(entity.way(Way::kFX)); }
+
 void CMissileMovement::renew() {
     CProjectileMovement::renew();
     m_is_at_full_speed = m_bounces = m_stands_still = false;
     m_flown = 0;
+    show_effects(true);
+}
+
+void CMissileMovement::show_effects(bool on) {
+    if (CFXComponent* const its = effects_of(*entity))
+        for (const StringId* const each : {&m_trail_effect, &m_ignition_effect, &m_burst_effect}) its->enable(*each, on, on);
 }
 
 void CMissileMovement::set_speed_params(MemoryStream& given) {
@@ -445,7 +454,9 @@ void CMissileMovement::did_no_harm(const Vector3& at, const Vector3& angles) {
     constexpr float kQuarter = 0x1.921fb6p+0f;
     if (!entity->way(Way::kAnimation)) return;
     m_bounces = start_action(*entity, "bounce");
-    if (m_bounces) entity->face({0, entity->place.angles().y < 0 ? -kQuarter : kQuarter, 0});
+    if (!m_bounces) return;
+    entity->face({0, entity->place.angles().y < 0 ? -kQuarter : kQuarter, 0});
+    show_effects(false);
 }
 
 void CMissileMovement::take_step(float delta) {
@@ -454,6 +465,7 @@ void CMissileMovement::take_step(float delta) {
     if (m_slow_until > m_flown) {
         m_flown = canonical(m_flown + delta);
         fly_with(m_slow);
+        if (CFXComponent* const its = effects_of(*entity); its && m_slow_until <= m_flown) its->enable(m_ignition_effect, true, false);
     } else if (m_slow_until <= m_flown && !m_is_at_full_speed) {
         m_flown = canonical(m_flown + delta);
         m_is_at_full_speed = m_flown > m_full_from;

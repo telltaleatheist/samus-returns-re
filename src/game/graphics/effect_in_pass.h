@@ -63,6 +63,8 @@ class EffectInPass : public PassObject {
     DrawnItem* item() override { return m_item; }      // @ 0x005E069C
     void show_file(resource::Resource* file);          // +0x48 @ 0x00581354
     void restart();                                    // 0x00581560
+    void end_after_last() { if (m_on) m_off_at_end = true; }   // @ 0x001B7394
+    void fade_to(float alpha, float seconds, float from, bool turns_on, bool then_off);   // `from` below 0: from where it is. @ 0x00581514
     void take_place(const ObjectPlace& place);         // +0x4C @ 0x001B7138
     bool is_alive() const;                             // +0x50 @ 0x005E06AC
 

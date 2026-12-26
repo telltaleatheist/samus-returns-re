@@ -1,6 +1,7 @@
 // The part of an entity that shows effects: what its actions set off, and a burst when it dies. docs/effects.md, "What an action sets off".
 #pragma once
 #include <cstdint>
+#include <vector>
 
 #include "game/world/component.h"
 
@@ -19,18 +20,38 @@ class CFXComponent : public CComponent {
     const CClass* get_class() const override { return &s_class; }
 
     CFXComponent() = default;                                        // @ 0x0026BA44
-    void put_away() override { end_dissolving(); }                 // @ 0x0026B724
-    void turned_off() override { end_dissolving(); }               // @ 0x002651D8
+    ~CFXComponent() override;                                        // @ 0x0026BBC4
+    void renew() override;                                           // @ 0x00265604
+    void put_away() override;                                        // @ 0x0026B724
+    void begins_to_play(CEntity*) override {}                        // @ 0x00267434, which has only what a special ability shows
+    void turned_on() override;                                       // @ 0x0026A49C
+    void turned_off() override;                                      // @ 0x002651D8
     void set_visible(bool visible) override;                         // @ 0x00265544
     int32_t call(FunctionCall& given) override;                      // @ 0x0026A5E8
     void happened(int16_t kind, NamedValues& with);                  // vtable +0x74. @ 0x00267B7C
 
-    // From scripts and actor files; not ported, and in the log when they are called.
-    void set_all_active(MemoryStream& given);                        // @ 0x00267388
-    void set_active(MemoryStream& given);                            // @ 0x00267580
-    void set_enabled(MemoryStream& given);                           // @ 0x002690A0
+    // From scripts: whether particles are born, and whether it is on.
+    void set_all_active(MemoryStream& given);                        // @ 0x002690A0
+    void set_active(MemoryStream& given);                            // @ 0x00267388
+    void set_enabled(MemoryStream& given);                           // @ 0x00267580
 
-    // +0x30 not kept, 48 bytes: the pass, which is the world's here, how large its effects are, which is 1, and those it keeps by name
+    // An effect that it keeps by a name, to switch it.
+    struct Kept {
+        static constexpr uint32_t k3dsSize = 0x0C;
+        HeldEffect* m_effect = nullptr;                              // +0x00
+        bool m_was_on = false;                                       // +0x04, or would be, were its entity in play
+        bool m_was_shown = false;                                    // +0x05
+        bool m_lasts = false;                                        // +0x06, it stays when its entity goes in the store
+        bool m_starts_off = false;                                   // +0x07
+        const PartCall* m_told = nullptr;                            // +0x08, what made it; it starts as that says
+        StringId m_name;                                             // beside it, at +0x40
+    };
+    HeldEffect* effect(const StringId& name) { return kept(name) ? kept(name)->m_effect : nullptr; }   // null: none of that name. @ 0x0026A488
+    void enable(const StringId& name, bool on, bool restarts);       // on only while it is in play. @ 0x001C5C40
+    void activate(const StringId& name, bool on, bool then_off);     // particles are born, and it is on; or no more, and it is off after the last. @ 0x0017FF4C
+
+    // +0x30 not kept, 12 bytes: the pass, which is the world's here, and how large its effects are, which is 1
+    std::vector<Kept> m_kept;                        // +0x3C, and the names at +0x40
     bool m_visible = true;                           // +0x60
     // +0x64 not kept, 40 bytes: how long it is lit up and dissolves, and its times
     enum class Dissolves : uint32_t { kNever, kNot, kNow };
@@ -50,6 +71,13 @@ class CFXComponent : public CComponent {
         const char* joint = nullptr;                 // null: none is named
     };
     static bool goes_by_itself(Link link) { return link == Link::kWithEntity || (link >= Link::kWithPlace && link <= Link::kWithJointTurn); }   // what 0x0024A9A8 makes
+    Kept* kept(const StringId& name);                                // @ 0x001F1EE0
+    void keep(HeldEffect& effect, const StringId& name, const PartCall* told, bool lasts);   // in place of one of that name; without a name it flies. @ 0x00266208
+    void forget(const HeldEffect& effect);                           // @ 0x002671E0
+    void give_back(bool all);                                        // or without those that last. In 0x0026B72C
+    HeldEffect* make(const StringId& path, bool made_ahead);         // in 0x002657FC
+    void create_and_link(FunctionCall& given);                       // in 0x0026A5E8, as the next
+    void link(MemoryStream& given);
     void end_dissolving() { if (m_dissolves == Dissolves::kNow) m_dissolves = Dissolves::kNot; }   // in 0x00266EB8
     void burst();                                                    // @ 0x00266F50
     void show_once(NamedValues& with);                               // in 0x00267B7C, at 0x002682A8

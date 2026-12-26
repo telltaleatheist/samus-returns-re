@@ -1,5 +1,6 @@
 #include "game/world/fx_component.h"
 
+#include <algorithm>
 #include <string>
 
 #include "crt/arm_float.h"
@@ -8,6 +9,7 @@
 #include "game/engine/game_steps.h"
 #include "game/graphics/held_effect.h"
 #include "game/graphics/held_model.h"
+#include "game/graphics/particle_system.h"
 #include "game/graphics/shared_effects.h"
 #include "game/reflection/declare.h"
 #include "game/world/entity.h"
@@ -52,21 +54,168 @@ Vector3 place_in(const Matrix& matrix) { return {matrix.rows[0][3], matrix.rows[
 
 }  // namespace
 
-void CFXComponent::set_all_active(MemoryStream&) { isnt_ported("SetAllEffectsActive"); }
-void CFXComponent::set_active(MemoryStream&) { isnt_ported("SetEffectActive"); }
-void CFXComponent::set_enabled(MemoryStream&) { isnt_ported("SetEffectEnabled"); }
+namespace {
+
+bool read_flag(MemoryStream& from, bool otherwise) {
+    uint8_t flag = otherwise;
+    from.read(&flag, 1);
+    return flag != 0;
+}
+StringId read_name(MemoryStream& from) {
+    char text[MemoryStream::kText + 1];
+    from.read_text(text);
+    return StringId(text);
+}
+// Left alone without more to read.
+void read_three(MemoryStream& from, Vector3& to) {
+    if (!from.has_more()) return;
+    for (float* const each : {&to.x, &to.y, &to.z}) from.read(each, sizeof *each);
+}
+
+// FIX (A): without particles the original reads through null.
+void let_emit(HeldEffect& effect, bool on) {
+    if (ParticleSystem* const its = effect.m_object.m_item->effect()) its->set_emits(on);
+}
+
+}  // namespace
+
+CFXComponent::~CFXComponent() { give_back(true); }
+
+CFXComponent::Kept* CFXComponent::kept(const StringId& name) {
+    const auto at = std::ranges::find(m_kept, name, &Kept::m_name);
+    return at == m_kept.end() ? nullptr : &*at;
+}
+
+void CFXComponent::keep(HeldEffect& effect, const StringId& name, const PartCall* told, bool lasts) {
+    if (name.empty()) return forget(effect), shared_effects().let_fly(&effect);
+    if (const Kept* const before = kept(name)) {
+        HeldEffect* const its = before->m_effect;
+        forget(*its);
+        shared_effects().give_back(its);
+    }
+    m_kept.push_back({&effect, effect.m_object.m_on, effect.m_object.m_shown, lasts, false, told, name});
+}
+
+// The last one takes its place.
+void CFXComponent::forget(const HeldEffect& effect) {
+    const auto at = std::ranges::find(m_kept, &effect, &Kept::m_effect);
+    if (at == m_kept.end()) return;
+    std::swap(*at, m_kept.back());
+    m_kept.pop_back();
+}
+
+void CFXComponent::give_back(bool all) {
+    for (size_t i = 0; i < m_kept.size();) {
+        if (!all && m_kept[i].m_lasts) {
+            ++i;
+            continue;
+        }
+        HeldEffect* const its = m_kept[i].m_effect;
+        forget(*its);
+        shared_effects().give_back(its);
+    }
+}
+
+void CFXComponent::enable(const StringId& name, bool on, bool restarts) {
+    Kept* const its = kept(name);
+    if (!its) return;
+    const bool in_play = enabled();
+    its->m_effect->set_on(on && in_play);
+    if (!in_play) its->m_was_on = on;
+    if (restarts) its->m_effect->m_object.restart();
+}
+
+void CFXComponent::activate(const StringId& name, bool on, bool then_off) {
+    Kept* const its = kept(name);
+    if (!its) return;
+    if (on) enable(name, true, false);
+    let_emit(*its->m_effect, on);
+    if (then_off) its->m_effect->m_object.end_after_last();
+}
+
+void CFXComponent::renew() {
+    static const StringId kEnabled("Param13"), kActive("Param14");   // of FXCreateAndLink
+    CComponent::renew();
+    for (Kept& each : m_kept) {
+        if (!each.m_lasts) continue;
+        bool on = true, active = true;
+        if (each.m_told) each.m_told->arguments->get(kEnabled.hash(), &on), each.m_told->arguments->get(kActive.hash(), &active);
+        each.m_effect->m_object.restart();
+        let_emit(*each.m_effect, active);
+        each.m_was_on = on;
+        each.m_effect->set_on(on);
+    }
+}
+
+void CFXComponent::put_away() {
+    end_dissolving();
+    give_back(false);
+}
+
+void CFXComponent::turned_on() {
+    for (Kept& each : m_kept) each.m_effect->set_on(each.m_was_on && !each.m_starts_off);
+}
+
+// Left out: what its action switches when it is broken off.
+void CFXComponent::turned_off() {
+    for (Kept& each : m_kept) each.m_was_on = each.m_effect->m_object.m_on, each.m_effect->set_on(false);
+    end_dissolving();
+}
+
+void CFXComponent::set_all_active(MemoryStream& given) {
+    const bool on = read_flag(given, false), then_off = read_flag(given, false);
+    for (Kept& each : m_kept) {
+        let_emit(*each.m_effect, on);
+        if (then_off) each.m_effect->m_object.end_after_last();
+    }
+}
+
+void CFXComponent::set_active(MemoryStream& given) {
+    const StringId name = read_name(given);
+    const bool on = read_flag(given, false);
+    activate(name, on, read_flag(given, false));
+}
+
+void CFXComponent::set_enabled(MemoryStream& given) {
+    const StringId name = read_name(given);
+    const bool on = read_flag(given, false);
+    enable(name, on, read_flag(given, false));
+}
 
 void CFXComponent::set_visible(bool visible) {
     if (m_visible == visible) return;
     m_visible = visible;
+    for (Kept& each : m_kept) {
+        if (!visible) each.m_was_shown = each.m_effect->m_object.m_shown;
+        each.m_effect->set_shown(visible && each.m_was_shown);
+    }
     if (!visible) end_dissolving();
 }
 
 int32_t CFXComponent::call(FunctionCall& given) {
     static const StringId kInitDissolve("InitDisolveFX");
-    static const StringId kOthers[] = {StringId("SetSceneIdx"), StringId("FXCreateAndLink"), StringId("FXLink"), StringId("FXCreateCustomMaterial"), StringId("FXCreatePool"), StringId("FXDisableOnEmpty"),
-                                       StringId("FXDisableOnStart"), StringId("FXEnableCulling"), StringId("FXHitType"), StringId("FXInheritFatherVisiblity"), StringId("FXSetNodeCount"), StringId("FXSetScale"),
-                                       StringId("InitDamageFX"), StringId("SetSelectedFXEnabled"), StringId("SetSelectedFXRadius")};
+    static const StringId kCreate("FXCreateAndLink"), kLink("FXLink"), kStartsOff("FXDisableOnStart"), kCulling("FXEnableCulling"), kScale("FXSetScale");
+    static const StringId kOthers[] = {StringId("SetSceneIdx"), StringId("FXCreateCustomMaterial"), StringId("FXCreatePool"), StringId("FXDisableOnEmpty"), StringId("FXHitType"),
+                                       StringId("FXInheritFatherVisiblity"), StringId("FXSetNodeCount"), StringId("InitDamageFX"), StringId("SetSelectedFXEnabled"), StringId("SetSelectedFXRadius")};
+    if (given.function == kStartsOff) {
+        if (Kept* const its = kept(read_name(given.arguments))) its->m_starts_off = true;
+        return CComponent::call(given);
+    }
+    if (given.m30 && given.function == kCreate) return create_and_link(given), 1;
+    if (given.m30 && given.function == kLink) return link(given.arguments), 1;
+    if (given.m30 && given.function == kCulling) {
+        HeldEffect* const its = effect(read_name(given.arguments));
+        const bool can = read_flag(given.arguments, false);
+        if (its) its->m_object.set_can_be_unseen(can);
+        return 1;
+    }
+    if (given.m30 && given.function == kScale) {
+        HeldEffect* const its = effect(read_name(given.arguments));
+        Vector3 scale{0, 0, 0};
+        read_three(given.arguments, scale);
+        if (its) its->m_object.set_scale(scale);
+        return 1;
+    }
     if (given.function == kInitDissolve && given.m30) {   // its first two texts are the materials' files
         char text[MemoryStream::kText + 1];
         for (int i = 0; i < 2 && given.arguments.has_more(); ++i) given.arguments.read_text(text);
@@ -83,8 +232,66 @@ int32_t CFXComponent::call(FunctionCall& given) {
     return CComponent::call(given);
 }
 
+// "ssssii", then what may be missing: "fff" for the place, "fff" for the angles, "b", "b", and "fff" for the size.
+void CFXComponent::create_and_link(FunctionCall& given) {
+    MemoryStream& from = given.arguments;
+    const StringId name = read_name(from), path = read_name(from);
+    char whose[MemoryStream::kText + 1], joint[MemoryStream::kText + 1];
+    from.read_text(whose), from.read_text(joint);
+    int32_t kind = 0, link = 0;
+    from.read(&kind, sizeof kind), from.read(&link, sizeof link);
+    Where where;
+    where.link = Link(uint8_t(link)), where.joint = joint;
+    Vector3 scale{1, 1, 1};
+    read_three(from, where.at), read_three(from, where.angles);
+    const bool on = !from.has_more() || read_flag(from, true), active = !from.has_more() || read_flag(from, true);
+    read_three(from, scale);
+    if (uint8_t(kind) != 0) return isnt_ported("effect that is a model or a material");
+    if (goes_by_itself(where.link)) return isnt_ported(kGoesByItself);
+    const bool lasts = given.from && given.from->lasts;
+    HeldEffect* const held = make(path, !lasts);
+    if (!held) return;
+    put(*held, where, whose);
+    keep(*held, name, given.from, lasts);
+    activate(name, active, false);
+    enable(name, on, false);
+    held->m_object.set_scale(scale);
+}
+
+// "sssii", and "fff" and "fff" as above. The first number is of no use.
+void CFXComponent::link(MemoryStream& given) {
+    HeldEffect* const its = effect(read_name(given));
+    char whose[MemoryStream::kText + 1], joint[MemoryStream::kText + 1];
+    given.read_text(whose), given.read_text(joint);
+    int32_t unused = 0, link = 0;
+    given.read(&unused, sizeof unused), given.read(&link, sizeof link);
+    Where where;
+    where.link = Link(uint8_t(link)), where.joint = joint;
+    read_three(given, where.at), read_three(given, where.angles);
+    if (its) put(*its, where, whose);
+}
+
+// FIX (A): one that isn't named is none, where the original looks for what its stack holds.
 void CFXComponent::happened(int16_t kind, NamedValues& with) {
+    static const StringId kName("Name"), kEnable("Enable"), kReset("Reset"), kActive("Active"), kThenOff("DisableOnEmpty"), kTime("Time"), kTo("IntensityDst"), kFrom("IntensitySrc"),
+        kEnableBefore("EnableBefore"), kDisableAfter("DisableAfter");
+    String name;
+    HeldEffect* its = nullptr;
+    const auto flag = [&with](const StringId& which, bool otherwise) { return with.get(which.hash(), &otherwise), otherwise; };
+    const auto number = [&with](const StringId& which, float otherwise) { return with.get_number(which, &otherwise), otherwise; };
+    if ((kind == 115 || kind == 116 || kind == 128 || kind == 130 || kind == 132) && (!with.get(kName.hash(), &name) || !(its = effect(StringId(name.c_str()))))) return;
     switch (kind) {
+        case 115: its->m_object.fade_to(number(kTo, 0.0f), number(kTime, 0.0f), number(kFrom, -1.0f), flag(kEnableBefore, false), flag(kDisableAfter, false)); return;
+        case 116: forget(*its), shared_effects().give_back(its); return;
+        case 128:
+            its->set_on(flag(kEnable, true));
+            if (flag(kReset, false)) its->m_object.restart();
+            return;
+        case 130:
+            let_emit(*its, flag(kActive, true));
+            if (flag(kThenOff, false)) its->m_object.end_after_last();
+            return;
+        case 132: forget(*its), shared_effects().let_fly(its); return;
         case 86: burst(); return;
         case 114: show_once(with); return;
         default: log_once("What an action sets off with number " + std::to_string(kind) + " isn't ported");
@@ -123,18 +330,26 @@ void CFXComponent::show_once(NamedValues& with) {
     take(kAt, where.at), take(kTurned, where.angles), take(kScale, scale);
     where.link = Link(uint8_t(link)), where.joint = names_joint ? joint.c_str() : nullptr;
     if (uint8_t(kind) != 0) return isnt_ported("action that sets off something else than particles");
-    if (name.length() > 0) return isnt_ported("action that sets off an effect with a name");
     if (goes_by_itself(where.link) && !on_floor) return isnt_ported(kGoesByItself);
-    HeldEffect* const held = shared_effects().take(StringId(path.c_str()));
+    HeldEffect* const held = make(StringId(path.c_str()), true);
     if (!held) return;
+    on_floor ? put_on_floor(*held, where) : put(*held, where, whose.c_str());
+    held->m_object.set_scale(scale);
+    keep(*held, StringId(name.c_str()), nullptr, false);
+    held->set_on(true);
+    let_emit(*held, true);
+}
+
+// Null: there is no such file.
+HeldEffect* CFXComponent::make(const StringId& path, bool made_ahead) {
+    HeldEffect* const held = shared_effects().take(path, made_ahead);
+    if (!held) return nullptr;
     EffectInPass& effect = held->m_object;
     effect.m_with_scene = entity->drift_factor != 1.0f;
     effect.m_least_speed = entity->drift_factor;
     effect.set_scale({1, 1, 1});
     held->set_on(false), held->set_on(true);          // from here on: what goes along is where it belongs at once, and gets its size with the next step
-    on_floor ? put_on_floor(*held, where) : put(*held, where, whose.c_str());
-    effect.set_scale(scale);
-    shared_effects().begin(held);
+    return held;
 }
 
 void CFXComponent::put(HeldEffect& effect, const Where& where, const char* whose) {

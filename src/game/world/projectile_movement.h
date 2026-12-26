@@ -180,7 +180,7 @@ class CMissileMovement : public CProjectileMovement {
     // The speed, and after it, if the file has them, the slow one and the two times. @ 0x002F4150
     void set_speed_params(MemoryStream& given) override;
 
-    // Left out: the effects as it leaves and as its drive starts, with their color (0x002F4790, 0x0026A488, 0x001C5C40), and the scenario's list of
+    // Left out: the flame (m_burst_effect), a model, with its size as the drive starts; the trail's color (0x002F4790); and the scenario's list of
     // missiles (its +0x248), which it enters and leaves (0x002F45FC, 0x002F4674).
 
     bool m_is_at_full_speed = false;                 // +0x348
@@ -193,6 +193,9 @@ class CMissileMovement : public CProjectileMovement {
     float m_slow_until = 0.2f;                       // +0x364, seconds
     float m_full_from = 0.4f;                        // +0x368, seconds
     bool m_stands_still = false;                     // +0x36C; nothing ported sets it
+
+ private:
+    void show_effects(bool on);                      // in 0x002F437C and 0x002F43F0
 };
 
 // Whether the place of one with a model that is in view is on the screen. @ 0x001BE718, asked with 0

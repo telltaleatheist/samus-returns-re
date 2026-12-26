@@ -156,6 +156,14 @@ void EffectInPass::restart() {
     m_item->m_changed = true;
 }
 
+void EffectInPass::fade_to(float alpha, float seconds, float from, bool turns_on, bool then_off) {
+    m_fade_to = alpha;
+    m_fade_seconds = m_fade_left = seconds;
+    m_fade_from = from < 0.0f ? m_alpha : from;
+    m_off_after_fade = then_off;
+    if (turns_on) set_on(true);
+}
+
 void EffectInPass::set_on(bool on) {
     if (!m_on && on) {
         m_first = true;

@@ -37,11 +37,13 @@
 #include "game/world/bomb_movement.h"
 #include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
+#include "game/world/fx_component.h"
 #include "game/world/input_component.h"
 #include "game/world/inventory_component.h"
 #include "game/world/life_component.h"
 #include "game/world/model_component.h"
 #include "game/world/player_life.h"
+#include "game/world/projectile_movement.h"
 #include "game/world/spawn_point.h"
 #include "game/world/scenario.h"
 #include "platform/fs/storages.h"
@@ -196,17 +198,24 @@ Block* block_at(const Vector2& at) {
     return nullptr;
 }
 
-// She fires a missile at a wall, turns around, and fires one at a block that only missiles break, and which stays away. Then she shoots a block that comes back.
+CEntity* flying_missile() {
+    for (CEntity* const each : game_entities().m_stepped.m_entities)
+        if (dynamic_cast<CMissileMovement*>(each->way(Way::kMovement))) return each;
+    return nullptr;
+}
+
+// She fires a missile at a wall, with its ignition behind it, turns around, and fires one at a block that only missiles break, and which stays away. Then she shoots a block that comes back.
 void breaks_blocks(uint32_t since, CEntity& samus) {
     static constexpr const char *kExplosion = "maps/blocks/breakable_block_undefined/fx/explosion.bcptl", *kRespawn = "maps/blocks/breakable_block_undefined/fx/respawn.bcptl";
     constexpr uint32_t kReadies = 60, kWall = kReadies + 10, kTurns = kWall + 60, kFires = kTurns + 30, kGoes = kFires + 80, kShoots = kGoes + 60, kEnds = kShot - kMissile - 100;
     static Vector3 was_at;
     static HeldEffect *hit = nullptr, *breaks = nullptr;
-    static uint32_t met = 0, broke = 0, shot = 0, back = 0;
+    static uint32_t met = 0, broke = 0, shot = 0, back = 0, along = 0;
+    static float most_off = 0, least_x = 1e9f, most_x = -1e9f;
     const std::vector<HeldEffect*> fired = but_dust();
     Block *const first = block_at({700, 2400}), *const second = block_at({-1800, 2000});
     auto* const input = dynamic_cast<CInputComponent*>(samus.way(Way::kInput));
-    if (since == 0) was_at = samus.place.place(), samus.put_at({-250, 2400, was_at.z}), check(first && first->m_kind == BlockKind::kMissile && second && second->m_kind == BlockKind::kPowerBeam, "there is a block for missiles, and one for shots");
+    if (since == 0) was_at = samus.place.place(), samus.put_at({300, 2400, was_at.z}), check(first && first->m_kind == BlockKind::kMissile && second && second->m_kind == BlockKind::kPowerBeam, "there is a block for missiles, and one for shots");
     if (!first || !second || !input) return;
     const auto place = [](HeldEffect& its) { return its.m_object.m_place.place(); };
     const auto is_drawn = [](HeldEffect* its, const char* name) {
@@ -224,6 +233,19 @@ void breaks_blocks(uint32_t since, CEntity& samus) {
     if (since >= kTurns && since < kTurns + 5) input->m_listener.take({kInputStickX, InputEvent::kHeld, 0.0f, 1.0f});
     if (since < kTurns && !met && !fired.empty()) met = since, hit = fired[0], std::printf("a missile meets the wall at %.0f %.0f\n", double(place(*hit).x), double(place(*hit).y));
     if (met && since == met + 4) check(fired.size() == 1 && fired[0] == hit && hit->m_object.m_bounds.m_radius == 200, "a missile that meets a wall fires its effect"), is_drawn(hit, "missile_wall");
+    CEntity* const missile = since < kTurns && !met ? flying_missile() : nullptr;
+    HeldEffect* const ignition = missile ? dynamic_cast<CFXComponent*>(missile->way(Way::kFX))->effect(StringId("ignition")) : nullptr;
+    if (Matrix joint; ignition && ignition->m_object.m_on && dynamic_cast<CModelUpdaterComponent*>(missile->way(Way::kModelUpdater))->m_held->m_object.m_item->joint_place(StringId("DC_Root"), joint)) {
+        const Vector3 there = place(*ignition), from = placed(joint, {0, 0, -11});
+        most_off = std::max({most_off, std::abs(there.x - from.x), std::abs(there.y - from.y), std::abs(there.z - from.z)});
+        least_x = std::min(least_x, there.x), most_x = std::max(most_x, there.x);
+        if (++along == 3) check(ignition->m_object.m_seen && place_of(ignition->m_object).its > 0, "a missile's ignition is seen, and drawn");
+        if (along == 3 && pictures) check(points_of(ignition->m_object, "ignition").first > 20, "and in the picture");
+    }
+    if (since == kTurns) {
+        std::printf("a missile's ignition is on for %u steps, from x %.1f to %.1f, %.3f off its joint at most\n", along, double(least_x), double(most_x), double(most_off));
+        check(along > 3 && most_off < 1 && most_x - least_x > 50, "it goes along with the missile");
+    }
     if (since == kTurns) check(met && fired.empty() && first->m_state != BlockState::kBroken, "it is over, and the block is whole"), samus.put_at({500, 2400, was_at.z});
     if (since > kTurns && !broke && first->m_state == BlockState::kBroken) {
         broke = since, breaks = flying(kExplosion);
@@ -550,7 +572,7 @@ int main() {
         run_game(kLast + 1, input, *files, nullptr, &looks);
     }
     std::filesystem::remove_all(folder);
-    const int wanted = pictures ? 76 : 62;
+    const int wanted = pictures ? 79 : 64;
     std::printf("%d right, %d wrong\n", right, wrong);
     if (right != wanted || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
     return right == wanted && !wrong ? 0 : 1;

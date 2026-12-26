@@ -17,9 +17,11 @@
 #include "game/graphics/held_effect.h"
 #include "game/graphics/held_model.h"
 #include "game/graphics/model_object.h"
+#include "game/graphics/particle_system.h"
 #include "game/graphics/scene_layers.h"
 #include "game/graphics/shared_effects.h"
 #include "game/graphics/skeleton.h"
+#include "game/world/actor_class.h"
 #include "game/world/entity.h"
 #include "game/world/entity_lists.h"
 #include "game/world/fx_component.h"
@@ -38,6 +40,7 @@ struct Taken {
     bool begun = false, was_along = false;
 };
 std::vector<Taken> effects;
+std::string went;                                    // what became of those that nobody keeps any more
 
 template <class T> T read_one() {
     T value{};
@@ -95,6 +98,29 @@ void say_effects() {
     }
 }
 
+// Those that the part keeps, in its order, with what was done to each since the last time; and what became of others.
+void say_kept(CFXComponent& part) {
+    said += went, went.clear();
+    for (const CFXComponent::Kept& each : part.m_kept) {
+        EffectInPass& object = each.m_effect->m_object;
+        said += each.m_name.c_str();
+        for (const bool flag : {each.m_was_on, each.m_was_shown, each.m_lasts, each.m_starts_off, object.m_on, object.m_shown, object.m_first, object.m_off_at_end, object.m_can_be_unseen, object.m_off_after_fade,
+                                object.m_item->effect()->m_emits, each.m_effect->m_attachment.m_carrier != nullptr})
+            said += flag ? " 1" : " 0";
+        const Vector3 scale = object.m_place.scale();
+        say(scale.x, scale.y, scale.z, object.m_fade_to, object.m_fade_seconds, object.m_fade_left, object.m_fade_from);
+        if (!each.m_effect->m_attachment.m_carrier)
+            for (const Vector3& v : {object.m_place.place(), object.m_place.angles()}) say(v.x, v.y, v.z);
+        said += "\n";
+        object.m_first = false;
+    }
+}
+
+void went_away(HeldEffect* effect, const char* how) {
+    for (const Taken& each : effects)
+        if (each.held.get() == effect) went += how + each.name + "\n";
+}
+
 }  // namespace
 
 namespace msr::game {   // in place of src/game/graphics/shared_effects.cpp
@@ -105,17 +131,21 @@ void SharedEffects::make_ahead(const StringId&, uint32_t, bool) {}
 void SharedEffects::drop(const StringId&) {}
 void SharedEffects::step() {}
 void SharedEffects::end_all() {}
-HeldEffect* SharedEffects::take(const StringId& name) {
-    Taken& its = effects.emplace_back(name.c_str(), std::make_unique<HeldEffect>());
+HeldEffect* SharedEffects::take(const StringId& name, bool made_ahead) {
+    Taken& its = effects.emplace_back(name.c_str() + std::string(made_ahead ? "" : " its own"), std::make_unique<HeldEffect>());
     its.held->m_marks = kNoPass;
     EffectInPass& object = its.held->m_object;
     object.m_place.put_at({1, 2, 3}), object.m_place.take_angles({0.5f, 0.25f, 0.125f}), object.m_place.take_scale({2, 2, 2});
+    object.m_item->m_drawn = std::calloc(1, sizeof(ParticleSystem));   // without any particles; it stays
     return its.held.get();
 }
-void SharedEffects::begin(HeldEffect* effect) {
+void SharedEffects::begin(HeldEffect* effect) { effect->set_on(true), let_fly(effect); }
+void SharedEffects::let_fly(HeldEffect* effect) {
     for (Taken& each : effects)
-        if (each.held.get() == effect) each.begun = true, effect->set_on(true);
+        if (each.held.get() == effect) each.begun = true;
+    went_away(effect, "flies ");
 }
+void SharedEffects::give_back(HeldEffect* effect) { went_away(effect, "is given back "); }
 HeldEffect* SharedEffects::fire(const StringId& name, const Vector3& place, const Vector3& angles, float speed, const Vector3& scale) {
     HeldEffect* const its = take(name);
     EffectInPass& object = its->m_object;
@@ -143,6 +173,8 @@ int main() {
     game_entities().m_stepped.add(StringId("other"), &who[2].entity);
     game_entities().m_player = EntityHandle(&who[1].entity);
     std::unique_ptr<CFXComponent> part;
+    CCharClassComponent settings;
+    std::vector<std::unique_ptr<PartCall>> told;
     struct Step {
         uint32_t what, which, a, b;
     } step;
@@ -164,7 +196,9 @@ int main() {
             case 's': level->m_space.sort(); continue;
             case 'N': {                                      // a new part. which: it is told to dissolve, by the texts
                 part = std::make_unique<CFXComponent>();
-                part->entity = &who[0].entity;
+                part->entity = &who[0].entity, part->settings = &settings;
+                who[0].entity.on = false;
+                went.clear();
                 const auto texts = bytes(step.a);
                 if (!step.which) continue;
                 FunctionCall given;
@@ -178,6 +212,41 @@ int main() {
                 for (Someone& each : who) each.stand(step.which, std::bit_cast<float>(step.a), read_one<std::array<Matrix, 3>>());
                 g_level_shapes = step.which & kLevel ? level.get() : nullptr;
                 continue;
+            case 'C': {                                      // which: from a file, 1, and it lasts, 2. a: how long the function's name is, and b: its arguments
+                const auto function = bytes(step.a), given = bytes(step.b);
+                PartCall& its = *told.emplace_back(std::make_unique<PartCall>());
+                its.lasts = step.which & 2;
+                its.arguments = std::make_unique<NamedValues>();
+                data::FileReader from(given);
+                its.arguments->read(from, false);
+                its.call.function = StringId(reinterpret_cast<const char*>(function.data()));
+                its.call.arguments.write(its.arguments->values()), its.call.arguments.move_to(0);
+                its.call.from = step.which & 1 ? &its : nullptr, its.call.m30 = true;
+                if (its.call.function == StringId("SetAllEffectsActive")) part->set_all_active(its.call.arguments);
+                else if (its.call.function == StringId("SetEffectActive")) part->set_active(its.call.arguments);
+                else if (its.call.function == StringId("SetEffectEnabled")) part->set_enabled(its.call.arguments);
+                else part->call(its.call);
+                say_kept(*part);
+                break;
+            }
+            case 'H': {                                      // an event, as E, for those that it keeps
+                const auto given = bytes(step.a);
+                data::FileReader from(given);
+                NamedValues values;
+                values.read(from, false);
+                part->happened(static_cast<int16_t>(step.which), values);
+                say_kept(*part);
+                break;
+            }
+            case 'W':                                        // a: is it in play, which `on` alone says here. Then it is turned on or off, put away, renewed, or nothing
+                who[0].entity.on = step.a != 0, who[0].entity.waits_for_group = false;
+                if (step.which == 'I') part->turned_on();
+                if (step.which == 'O') part->turned_off();
+                if (step.which == 'A') part->put_away();
+                if (step.which == 'R') part->renew();
+                if (step.which == 'V') part->set_visible(step.b != 0);
+                say_kept(*part);
+                break;
             case 'O': part->turned_off(); continue;
             case 'A': part->put_away(); continue;
             case 'V': part->set_visible(step.a != 0); continue;
@@ -186,6 +255,7 @@ int main() {
                 data::FileReader from(given);
                 NamedValues values;
                 values.read(from, false);
+                for (Taken& each : effects) each.held->m_object.m_item->m_drawn = nullptr;
                 effects.clear();
                 part->happened(static_cast<int16_t>(step.which), values);
                 say_effects();
