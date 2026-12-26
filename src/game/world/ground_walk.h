@@ -23,6 +23,9 @@ struct GroundWalk {
     // Onto the curve of the corner that it goes to, or came from, at that angle of the ground's normal. `upright`: that doesn't turn. @ 0x002B99E8
     void begin_curve(const GroundPath& path, float angle, bool upright);
     void take_angle(bool upright);                   // of the curve: the normal and the way that go with it. @ 0x002BC46C
+    // On along the ground by that much of `move` as goes its way, past as many corners as come; `toward` is where it means to look, and what goes against that goes back. Gives the place of its middle.
+    // `began_curve`: it came onto a curve, for its movement's `way` (0x002B99E8). `at_end`: the path ended before the move did. @ 0x002B76DC
+    Vector2 go(const GroundPath& path, const Vector2& move, const Vector2& toward, bool upright, bool* began_curve, bool* at_end);
     // From its line onto what comes after it, a curve or the next line, or from a curve onto its line. Whether a curve began. @ 0x002B88A0
     bool go_past_corner(const GroundPath& path, bool upright);
     void turn_round(const GroundPath& path);         // @ 0x002B9300
@@ -30,7 +33,7 @@ struct GroundWalk {
     bool goes_onward() const { return m_goes_back ? !m_onward : m_onward; }   // as the path goes. In 0x005A9018
 
     bool m_onward = true;                            // +0x00, it looks the way that the path goes, right on ground
-    Vector2 m_at{0, 0};                              // +0x04, the place on the path that was nearest
+    Vector2 m_at{0, 0};                              // +0x04, its foot: the nearest place on the path, or on the ground that it came down to
     float m_radius = 0;                              // +0x0C
     Corner m_ahead = Corner::kUnknown;               // +0x10, where it looks
     Corner m_behind = Corner::kUnknown;              // +0x14
@@ -52,7 +55,7 @@ struct GroundWalk {
     bool m_goes_back = false;                        // +0x8C, the other way than it looks
     float m_left = 0;                                // +0x90, of the line, ahead
     float m_gone = 0;                                // +0x94, behind
-    // +0x98 not kept, 13 bytes: which way the ground under it lies, once a step has found it
+    // +0x98 not kept, 13 bytes: `toward` of the last go(), which an action could give for the next one (0x002BC69C, that nothing found calls)
 };
 
 }  // namespace msr::game

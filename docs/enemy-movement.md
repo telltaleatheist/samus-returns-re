@@ -2,7 +2,7 @@
 
 A creature's movement is its part `CEnemyMovement` (`enemy_movement.h`, vtable 0x6CD730), made from what all characters share ([movement.md](movement.md)). Its AI ([ai.md](ai.md)) says each step which way to
 go, which way to look and how much of its speed to use; the movement goes there and starts the action that shows it. There are two kinds of creature by the setting `m_bInPathMode`: one that goes along the ground,
-and one that moves freely through the air. **Ported is the free one.** One that goes along the ground stays where it is.
+and one that moves freely through the air.
 
 | Class | Vtable | What it adds |
 |---|---|---|
@@ -62,6 +62,24 @@ after it began to walk. Then its movement finds where on it it is, and keeps thi
 Past an outer corner (0x2B88A0, 0x2B99E8) it is on a **curve**: its place turns around the corner, from one line's normal to the next one's. One that stays upright (`bBipedMode`) has no curve, and is on the next line at once. If the
 path is made anew on a curve it stays on one when there still is an outer corner.
 
+## A step along the ground (0x2B7530, 0x2B9BAC, 0x2BBB34)
+
+On the ground, with a path:
+
+1. **The action that shows it** (0x3B0AE4), only for one in the walking state: staying, forward or back, by whether it goes to the side that it looks to. As it begins to walk or stops, an action for that comes first, if it has one
+   ("walkinit", "backinit", "walkend", "backend"), until it is over. The tag "To Run" names another one for forward. Without an action it doesn't move at all.
+2. **It goes along the ground** (0x2B76DC) by as much of what its action and its speed carry it as points along its line. Past a corner it goes on with the rest, and past the next. Forward or back is by the way its body faces, not by its AI's
+   look. At the path's end it stops: what it shows is 6, but not in an action with the tag "Turn".
+3. **How it stands** (0x5A9138): it leans with the ground, and only its lean changes. One on two legs stays upright, and turns as its action turns it.
+4. **It turns round** as one in the air does, and its way on the path with it (0x2B9300), but not when it is only upside down now, as on a ceiling.
+
+Neither walls nor the player stop it there.
+
+Before it has a path (0x2BBE28) it falls as in the air, looking to the right or the left. As it comes down on the ground, its AI makes the path. It may not go past the ends of a path that it has (0x2B9730) by more than the class of its AI
+says (+0x58), if that class forbids it (+0x54 off) and its action doesn't have the tag "Ignore Cant Fall".
+
+In a closed room that is narrower than the creature itself 0x2B76DC goes round without an end, in ours too.
+
 ## Who hears of a step
 
 After each step those who asked for it hear how it went (0x6ABFB8, the list at +0x308): it stays, 1; forward, 2; back, up or down, 3; or something stopped it, 6, but not in an action with the tag "Ignore Stopped". Who asks again goes
@@ -70,11 +88,10 @@ last. The gullugg's [dive](attacks.md) ends by that. In the original the attack 
 ## Not ported yet
 
 - **That one seen from the side is on its other side after a turn** (0x34E040), for the names of its actions; and how an interpolation part goes to new angles.
-- **More of where it may not go:** not past the ends of its AI's path (0x2B9730), which only those that walk have. Nothing else says no: that it is stopped there (+0x21C is 6) comes with that.
 - That the ground knows of who stands on it (0x2B9584).
 - With +0x3DC it goes on in another direction once at least; nothing found sets it.
-- **Steps along the ground:** 0x2B9BAC, 0x2BBE28 and what they ask, 0x2B76DC and 0x2BBB34; and the creatures that walk on walls (0x2B71E4). While the action has the tag "Turn", a new path is looked at once more at the action's end (0x2BAC8C).
-- What walking and being seen from the side show (0x3B0AE4, 0x371FBC), and which action the side state shows first (in 0x3721E0).
+- **The creatures that walk on walls** (0x2B71E4), and how one that is seen from the side means to look and stands on a path (0x5B30E8, 0x5B31E8). A look that is given for the next step along the ground (0x2BC69C): nothing found calls it. While the action has the tag "Turn", a new path is looked at once more at the action's end (0x2BAC8C).
+- What being seen from the side shows (0x371FBC), and which action the side state shows first (in 0x3721E0).
 - A push for a time (+0x15C, in 0x345384).
 
 ## Tests
@@ -82,6 +99,8 @@ last. The gullugg's [dive](attacks.md) ends by that. In the original the attack 
 `enemy_contacts`: creatures of drawn boxes fly, fall and land among drawn boxes and circles, with a player about, step by step beside the original; and boxes that fall must lie on the floor at the end.
 
 `ground_walk`: creatures on made-up polygons and on drawn paths: the path made, the nearest line, the corners, past them and turned round, call by call. NaNs are drawn for places, ways and lengths.
+
+`ground_steps`: creatures of drawn boxes on drawn paths, step by step: forward and back around corners, turned round, kept on their path, and falling on to it. NaNs are drawn for the last step, but not on a curve, where the original's sine never ends with one.
 
 `enemy_movement`: the three classes with drawn settings, tags, places and orders; whole steps in the air and every call. All that ours keeps is compared after each, bit by bit. What is stood in for is named in the
 test's head. NaNs are drawn for a creature's last step only, as the original's sine never ends with one.

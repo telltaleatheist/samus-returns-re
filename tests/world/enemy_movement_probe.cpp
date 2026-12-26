@@ -1,4 +1,4 @@
-// Movements of creatures on the requests of tests/world/enemy_movement.py, enemy_contacts.py and ground_walk.py, which have the original's side. stdin: a command to a line; stdout: what was
+// Movements of creatures on the requests of tests/world/enemy_movement.py, enemy_contacts.py, ground_walk.py and ground_steps.py, which have the original's side. stdin: a command to a line; stdout: what was
 // played, all that the movement keeps, where its entity is, and a line with a dot.
 #include <bit>
 #include <cstdio>
@@ -18,9 +18,11 @@
 #include "game/engine/game_object.h"
 #include "game/engine/game_steps.h"
 #include "game/reflection/class_table.h"
+#include "game/graphics/animation_nodes.h"
 #include "game/graphics/animation_tree.h"
 #include "game/graphics/animation_tree_file.h"
 #include "game/world/action_asked.h"
+#include "game/world/actor_actions.h"
 #include "game/world/action_tags.h"
 #include "game/world/ai_attack_component.h"
 #include "game/world/ai_component.h"
@@ -134,7 +136,7 @@ const ActionCall::Span* msr::game::action_tag(const CEntity& entity, const char*
 bool msr::game::names_action(NamedValues&, StringId* name) { return tags.contains("Names Other") && (*name = StringId("other"), true); }
 // The rest of the file that those are of, so that it isn't linked.
 bool msr::game::start_action(const CEntity&, const char*, uint32_t, int32_t) { return false; }
-bool msr::game::plays_action(const CEntity&, const char*) { return false; }
+bool msr::game::plays_action(const CEntity&, const char* name) { return tags.contains(std::string("Plays ") + name); }
 bool msr::game::has_action(const CEntity&, const char*) { return tags.contains("Has A Turn"); }
 void msr::game::start_action_at_end(const CEntity&, const char*) {}
 
@@ -162,6 +164,13 @@ int main() {
     std::vector<ColliderRow> hers, edge;
     std::unique_ptr<NavMesh> mesh;                   // these are for ground_walk.py
     Collider plain;
+    ActionGroup running_group{StringId("Default")};
+    ActionSet running_set(StringId("FullBody"), 1, &running_group);
+    Action running(1);
+    running.set = &running_set;
+    CAnimatedNode runs;
+    runs.m_runs = true, runs.m_playing.m28 = &running;
+    std::unique_ptr<ActionGroup> actions;            // for ground_steps.py
     CEntity player;
     Player her_movement;
     Life her_life;
@@ -184,6 +193,7 @@ int main() {
         if (what == "new") {
             if (entity) entity->actor_class = nullptr;   // the program's own, so nobody lets go of it
             movement.reset(), animation.reset();
+            ai_settings.m_leaves_path = true;
             const uint32_t kind = next();
             movement.reset(kind == 0 ? new CEnemyMovement : kind == 1 ? new CSideEnemyMovement : new CGulluggMovement);
             its = movement.get();
@@ -224,6 +234,15 @@ int main() {
                 for (char& c : text) c = c == '_' ? ' ' : c;
                 tags.insert(text);
             }
+            animation->m_tree->m_animated.clear();
+            if (tags.contains("To Run")) {       // the one tag here that is asked of the action itself
+                ActionCall& call = running.calls.emplace_back();
+                call.name = StringId("To Run"), call.spans.resize(1), call.whole = true;
+                call.spans[0].arguments = std::make_unique<NamedValues>();
+                if (tags.contains("Keeps")) call.spans[0].arguments->set(name_hash("Maintain Frame"), true);
+                if (running.calls.size() > 1) running.calls.pop_front();
+                animation->m_tree->m_animated.push_back(&runs);
+            }
         } else if (what == "poke") {
             its->in_air = next(), its->on_ground = next(), its->shows = static_cast<uint8_t>(next()), its->takes_class_scale = next(), its->has_ground_height = next(), its->may_fall = next();
             its->has_gravity = next(), its->shows_fall = next(), ai->m49 = false;
@@ -252,6 +271,9 @@ int main() {
             shows_touches = true;
             std::puts(".");
             std::fflush(stdout);
+            continue;
+        } else if (what == "shows_walk") {
+            shows_walk = true;
             continue;
         } else if (what == "body") {             // its own colliders, how it meets them, and where it turns round
             words >> text;
@@ -298,6 +320,17 @@ int main() {
             its->m_usual = next() ? &plain : nullptr;
             point->m_route = name();
             ai->m_most_after = real(), ai->m_most_before = real();
+        } else if (what == "walks") {            // on two legs, when it is turned, whether it may leave its path and how far, its seven actions, and those that there are
+            settings->along_ground = true, settings->on_two_legs = next(), settings->turn_180 = CCharClassEnemyMovement::Turn180(next());
+            ai_settings.m_leaves_path = next(), ai_settings.m_past_path = real();
+            for (StringId* const each : {&settings->walking_relax, &settings->walking_front, &settings->walking_back, &settings->walking_front_begins, &settings->walking_back_begins,
+                                         &settings->walking_front_ends, &settings->walking_back_ends})
+                *each = name();
+            actions = std::make_unique<ActionGroup>(StringId("Default"));
+            auto* const whole = new ActionSet(StringId("FullBody"), 8, actions.get());
+            while (words >> text) whole->actions.add(StringId(text.c_str()), new Action(1));
+            actions->sets.add(whole->name, whole);
+            animation->m_actions = actions.get();
         } else if (what == "stands") {           // on something, there
             its->kept_touch.m_collider = next() ? Handle<Collider>(&floor) : Handle<Collider>();
             its->kept_touch.m_contact.m_at = three(), its->kept_touch.m_contact.m_normal = three();

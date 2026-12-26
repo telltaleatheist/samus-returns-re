@@ -34,6 +34,8 @@ class CCharClassAIComponent : public CCharClassComponent {
 
     int32_t m_presets = 0;                           // +0x30, how many
 
+    bool m_leaves_path = true;                       // +0x54, it may go past the ends of the path that it walks along
+    float m_past_path = 0;                           // +0x58, how far, where it may not
     float m_short_distance = -1.0f;                  // +0x60
     float m_long_distance = -1.0f;                   // +0x64
     bool m_sleeps_out_of_view = true;                // +0x69, until it is in view for the first time

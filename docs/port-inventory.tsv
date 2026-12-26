@@ -8030,43 +8030,43 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002B72A4	444			884	enemies	high	class 00799CD4: vtable	src/game/world/enemy_movement.h CEnemyMovement::pre_begin_play	enemy_movement	
 002B7460	204	4			enemies	likely	related code 1.00, strength 2.8: callers, neighbors			
 002B752C	4				enemies	weak	related code 1.00, strength 1.5: neighbors			002B7530
-002B7530	356				unknown	none	no evidence	src/game/world/enemy_movement.cpp CEnemyMovement::take_step	enemy_contacts enemy_movement	
+002B7530	356				unknown	none	no evidence	src/game/world/enemy_movement.cpp CEnemyMovement::take_step	enemy_contacts enemy_movement ground_steps	
 002B7694	4			453	enemies	high	class 0078694C: vtable			002B7698
 002B7698	68	4		884	enemies	high	class 00799CD4: vtable	src/game/world/enemy_movement.cpp CEnemyMovement::renew	enemy_movement	
-002B76DC	1352	12		884	enemies	high	file 884: reads its variable 0075AEFC			
-002B7C24	772	32		884	enemies	high	file 884: between 002B76DC and 002B7F28	src/game/world/enemy_movement.cpp CEnemyMovement::air_changed	enemy_movement	
+002B76DC	1352	12		884	enemies	high	file 884: reads its variable 0075AEFC	src/game/world/ground_walk.cpp GroundWalk::go	ground_steps	
+002B7C24	772	32		884	enemies	high	file 884: between 002B76DC and 002B7F28	src/game/world/enemy_movement.cpp CEnemyMovement::air_changed	enemy_movement ground_steps	
 002B7F28	296			884	enemies	high	class 00799CD4: vtable	src/game/world/enemy_movement.cpp CEnemyMovement::put_away	enemy_movement	
 002B8050	116	8		884	enemies	high	file 884: between 002B7F28 and 002B80C4	src/game/world/enemy_movement.cpp CEnemyMovement::end_fall_or_stop	enemy_contacts	
 002B80C4	2012	40		884	enemies	high	file 884: reads its variable 00799D18	src/game/world/enemy_movement.cpp CEnemyMovement::move_through_level	enemy_contacts	
-002B88A0	584	4		884	enemies	high	file 884: between 002B80C4 and 002B8AE8	src/game/world/ground_walk.cpp GroundWalk::go_past_corner	ground_walk	
+002B88A0	584	4		884	enemies	high	file 884: between 002B80C4 and 002B8AE8	src/game/world/ground_walk.cpp GroundWalk::go_past_corner	ground_walk ground_steps	
 002B8AE8	148	40	fields	884	enemies	high	class 00799CD4: fields	src/game/world/enemy_movement.cpp CEnemyMovement::declare	registrations	
 002B8B7C	212			884	enemies	high	file 884: between 002B8AE8 and 002B93FC	src/game/world/enemy_movement.cpp CEnemyMovement::ask_to_go	enemy_movement	
-002B8C50	1196	16		884	enemies	high	file 884: between 002B8AE8 and 002B93FC	src/game/world/ground_walk.cpp GroundWalk::look_at_corners	ground_walk	
+002B8C50	1196	16		884	enemies	high	file 884: between 002B8AE8 and 002B93FC	src/game/world/ground_walk.cpp GroundWalk::look_at_corners	ground_walk ground_steps	
 002B90FC	516			884	enemies	high	file 884: between 002B8AE8 and 002B93FC	src/game/world/enemy_movement.cpp CEnemyMovement::tells	enemy_movement	
-002B9300	252			884	enemies	high	file 884: between 002B8AE8 and 002B93FC	src/game/world/ground_walk.cpp GroundWalk::turn_round	ground_walk	
+002B9300	252			884	enemies	high	file 884: between 002B8AE8 and 002B93FC	src/game/world/ground_walk.cpp GroundWalk::turn_round	ground_walk ground_steps	
 002B93FC	288	20		884	enemies	high	class 00799CD4: vtable			
 002B951C	104			884	enemies	high	file 884: between 002B93FC and 002B99E8	src/game/world/enemy_movement.cpp CEnemyMovement::ask_for	enemy_movement	
 002B9584	428			884	enemies	high	file 884: between 002B93FC and 002B99E8			
-002B9730	240	4		884	enemies	high	file 884: between 002B93FC and 002B99E8			
+002B9730	240	4		884	enemies	high	file 884: between 002B93FC and 002B99E8	src/game/world/enemy_movement.cpp CEnemyMovement::past_path	ground_steps	
 002B9820	456	20		884	enemies	high	file 884: between 002B93FC and 002B99E8			
-002B99E8	444	4		884	enemies	high	file 884: reads its variable 00799CF4	src/game/world/ground_walk.cpp GroundWalk::begin_curve	ground_walk	
+002B99E8	444	4		884	enemies	high	file 884: reads its variable 00799CF4	src/game/world/ground_walk.cpp GroundWalk::begin_curve	ground_walk ground_steps	
 002B9BA4	8			884	enemies	high	file 884: between 002B99E8 and 002B9BAC	src/game/world/enemy_movement.h CEnemyMovement::turns_as_it_moves	enemy_movement	
-002B9BAC	1796	80		884	enemies	high	file 884: reads its variable 00799D3C			
+002B9BAC	1796	80		884	enemies	high	file 884: reads its variable 00799D3C	src/game/world/enemy_movement.cpp CEnemyMovement::step_on_path	ground_steps	
 002BA2B0	776	24		884	enemies	high	file 884: reads its variable 00799CF4	src/game/world/enemy_movement.cpp CEnemyMovement::show_move	enemy_contacts enemy_movement	
 002BA5B8	400			884	enemies	high	file 884: between 002BA2B0 and 002BACF0	src/game/world/enemy_movement.cpp CEnemyMovement::no_longer_tells	enemy_movement	
-002BA748	1120	24		884	enemies	high	file 884: between 002BA2B0 and 002BACF0	src/game/world/enemy_movement.cpp CEnemyMovement::may_go	enemy_contacts	
-002BABA8	224	4		884	enemies	high	file 884: between 002BA2B0 and 002BACF0	src/game/world/ground_walk.cpp GroundWalk::turn_toward	ground_walk	
+002BA748	1120	24		884	enemies	high	file 884: between 002BA2B0 and 002BACF0	src/game/world/enemy_movement.cpp CEnemyMovement::may_go	enemy_contacts ground_steps	
+002BABA8	224	4		884	enemies	high	file 884: between 002BA2B0 and 002BACF0	src/game/world/ground_walk.cpp GroundWalk::turn_toward	ground_walk ground_steps	
 002BAC88	104			884	enemies	high	file 884: between 002BA2B0 and 002BACF0			
 002BACF0	1800	76		884	enemies	high	file 884: reads its variable 00799D3C	src/game/world/enemy_movement.cpp CEnemyMovement::fly	enemy_contacts enemy_movement	
 002BB3F8	104			884	enemies	high	file 884: between 002BACF0 and 002BBB34			
-002BB460	1104	20		884	enemies	high	file 884: between 002BACF0 and 002BBB34	src/game/world/enemy_movement.cpp CEnemyMovement::take_path	ground_walk	002BB8B0
-002BB8B0	644	8		884	enemies	high	file 884: between 002BACF0 and 002BBB34	src/game/world/enemy_movement.cpp CEnemyMovement::find_line	ground_walk	
-002BBB34	756	24		884	enemies	high	file 884: reads its variable 0075AED8			
-002BBE28	612	24		884	enemies	high	file 884: between 002BBB34 and 002BC08C			
-002BC08C	992	32		884	enemies	high	file 884: reads its variable 00799CF4	src/game/world/enemy_movement.cpp CEnemyMovement::round_done	enemy_contacts	
-002BC46C	148	12		884	enemies	high	file 884: between 002BC08C and 002BC8A0	src/game/world/ground_walk.cpp GroundWalk::take_angle	ground_walk	
+002BB460	1104	20		884	enemies	high	file 884: between 002BACF0 and 002BBB34	src/game/world/enemy_movement.cpp CEnemyMovement::take_path	ground_walk ground_steps	002BB8B0
+002BB8B0	644	8		884	enemies	high	file 884: between 002BACF0 and 002BBB34	src/game/world/enemy_movement.cpp CEnemyMovement::find_line	ground_walk ground_steps	
+002BBB34	756	24		884	enemies	high	file 884: reads its variable 0075AED8	src/game/world/enemy_movement.cpp CEnemyMovement::go_along_path	ground_steps	
+002BBE28	612	24		884	enemies	high	file 884: between 002BBB34 and 002BC08C	src/game/world/enemy_movement.cpp CEnemyMovement::step_to_ground	ground_steps	
+002BC08C	992	32		884	enemies	high	file 884: reads its variable 00799CF4	src/game/world/enemy_movement.cpp CEnemyMovement::round_done	enemy_contacts ground_steps	
+002BC46C	148	12		884	enemies	high	file 884: between 002BC08C and 002BC8A0	src/game/world/ground_walk.cpp GroundWalk::take_angle	ground_walk ground_steps	
 002BC500	4			884	enemies	high	file 884: between 002BC08C and 002BC8A0			
-002BC504	336	16		884	enemies	high	file 884: between 002BC08C and 002BC8A0	src/game/world/enemy_movement.cpp CEnemyMovement::turn_round	enemy_contacts	
+002BC504	336	16		884	enemies	high	file 884: between 002BC08C and 002BC8A0	src/game/world/enemy_movement.cpp CEnemyMovement::turn_round	enemy_contacts ground_steps	
 002BC654	72	4		884	enemies	high	file 884: between 002BC08C and 002BC8A0			
 002BC69C	412	12		884	enemies	high	file 884: between 002BC08C and 002BC8A0			
 002BC838	104			884	enemies	high	file 884: between 002BC08C and 002BC8A0			
@@ -9863,7 +9863,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 0032A1B0	84	4		727	samus	high	class 007915EC: vtable	src/game/world/player_movement.cpp CPlayerMovement::begins_to_play	player_changes	
 0032A204	256	16		727	samus	high	file 727: between 0032A1B0 and 0032A304	src/game/world/character_movement.cpp	movements movements_real	
 0032A304	4		fields	727	samus	high	class 007915EC: fields			
-0032A308	540	28		727	samus	high	file 727: between 0032A304 and 0032A6BC	src/game/world/character_movement.cpp CCharacterMovement::to_run	samus_walks samus_walks_in_first_level	
+0032A308	540	28		727	samus	high	file 727: between 0032A304 and 0032A6BC	src/game/world/character_movement.cpp CCharacterMovement::to_run	samus_walks samus_walks_in_first_level ground_steps	
 0032A524	396	4		727	samus	high	file 727: between 0032A304 and 0032A6BC	src/game/world/character_movement.cpp	samus_falls samus_falls_in_levels movements	
 0032A6B0	8			727	samus	high	file 727: between 0032A304 and 0032A6BC	src/game/world/character_movement.cpp	movements movements_real	
 0032A6B8	4			727	samus	high	file 727: between 0032A304 and 0032A6BC	src/game/world/character_movement.h		
@@ -11905,7 +11905,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003B0A58	4		fields	124	graphics-engine	high	class 0077A44C: fields	src/game/graphics/animation_nodes.cpp CSkeletalAnimationNode::declare	registrations	
 003B0A5C	112	4		124	graphics-engine	high	class 0077A44C: vtable			
 003B0ACC	24				graphics-engine	weak	related code 0.80, strength 1.0: neighbors	src/game/world/enemy_movement.cpp CEnemyMovement::stopped_action	enemy_contacts	
-003B0AE4	1068	12			unknown	none	no evidence			
+003B0AE4	1068	12			unknown	none	no evidence	src/game/world/enemy_movement.cpp CEnemyMovement::walking_action	ground_steps	
 003B0F10	44				bosses	weak	related code 0.62, strength 3.0: vtable, neighbors	src/game/world/enemy_movement.cpp CEnemyMovement::change_state	ground_walk	
 003B0F3C	32	4			unknown	none	no evidence			
 003B0F5C	4				bosses	likely	related code 0.91, strength 2.0: callers, neighbors			003B0F60
@@ -18288,7 +18288,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A0AB8	20				unknown	none	no evidence	src/game/world/ai_component.cpp CAIComponent::paths_of_preset	ai	
 005A0ACC	8				enemies	weak	related code 1.00, strength 1.0: neighbors	src/game/world/component.h CComponent::goes_by_motion_speed	enemy_movement	
 005A0AD4	3020	32			enemies	likely	related code 1.00, strength 2.1: callers, neighbors	src/game/world/ground_path.cpp find_ground_path	ways ways_real	
-005A16A0	116	4			unknown	none	no evidence			
+005A16A0	116	4			unknown	none	no evidence	src/game/world/enemy_movement.cpp CEnemyMovement::past_path	ground_steps	
 005A1714	956	20			enemies	weak	related code 1.00, strength 1.3: neighbors, callees			
 005A1AD0	12				enemies	weak	related code 1.00, strength 1.3: neighbors			
 005A1ADC	32	4			enemies	likely	related code 1.00, strength 2.0: callers, neighbors			
@@ -18298,7 +18298,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A23B8	144	4			enemies	weak	related code 1.00, strength 1.2: neighbors			
 005A2448	1832	64		900	enemies	high	file 900: reads its variable 0075CA5C			
 005A2B70	8			900	enemies	high	file 900: between 005A2448 and 005A3FE8			
-005A2B78	112	4		900	enemies	high	file 900: between 005A2448 and 005A3FE8			
+005A2B78	112	4		900	enemies	high	file 900: between 005A2448 and 005A3FE8	src/game/world/enemy_movement.cpp CEnemyMovement::past_path	ground_steps	
 005A2BE8	1108	16		900	enemies	high	file 900: between 005A2448 and 005A3FE8			
 005A303C	20			900	enemies	high	file 900: between 005A2448 and 005A3FE8	src/game/world/ai_component.cpp CAIComponent::find_path_along_ground	ground_walk	
 005A3050	8			900	enemies	high	file 900: between 005A2448 and 005A3FE8	src/game/world/ai_component.h CAIComponent::may_hurt		
@@ -18597,10 +18597,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005A8F60	12				unknown	none	no evidence			
 005A8F6C	112	8			enemies	weak	related code 0.66, strength 1.4: callers			
 005A8FDC	60				unknown	none	no evidence			
-005A9018	288	4			unknown	none	no evidence		ground_walk	
-005A9138	208	16			unknown	none	no evidence			
+005A9018	288	4			unknown	none	no evidence		ground_walk ground_steps	
+005A9138	208	16			unknown	none	no evidence	src/game/world/enemy_movement.cpp CEnemyMovement::angles_on_path	ground_steps	
 005A9208	64				unknown	none	no evidence	src/game/world/enemy_movement.cpp CEnemyMovement::motion_speed	enemy_movement	
-005A9248	28				unknown	none	no evidence			
+005A9248	28				unknown	none	no evidence	src/game/world/enemy_movement.cpp CEnemyMovement::go_along_path	ground_steps	
 005A9264	20				bosses	weak	related code 0.71, strength 2.4: callers			
 005A9278	12	4	returns constant	884	enemies	high	class 00799CD4: vtable			
 005A9284	36				unknown	none	no evidence			

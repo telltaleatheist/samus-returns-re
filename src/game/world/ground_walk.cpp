@@ -1,8 +1,11 @@
 #include "game/world/ground_walk.h"
 
+#include <bit>
 #include <cmath>
+#include <optional>
 #include <utility>
 
+#include "crt/arm_float.h"
 #include "crt/float_math.h"
 #include "game/collision/plane.h"
 #include "game/math/angles.h"
@@ -136,6 +139,52 @@ bool GroundWalk::go_past_corner(const GroundPath& path, bool upright) {
     m_gone = m_goes_back ? length : 0;
     m_on_curve = false;
     return false;
+}
+
+Vector2 GroundWalk::go(const GroundPath& path, const Vector2& move, const Vector2& toward, bool upright, bool* began_curve, bool* at_end) {
+    constexpr int32_t kNothing = 0x34000000;         // 2^-23, as bits
+    constexpr float kAcross = 1.0f;
+    const float amount = canonical(std::fabs(dot(move, m_way)));
+    if (plane::whole(amount) > kNothing) m_goes_back = plane::whole(dot(toward, move)) < kNothing;
+    const float forward = m_goes_back ? -amount : amount;
+    if (!(m_goes_back && m_on_curve) && amount != 0) turn_toward(path, toward);
+
+    // The rest of the move, past the corner; nothing if it ends before that.
+    std::optional<float> rest;
+    const auto past = [&] { *began_curve |= go_past_corner(path, upright); };
+    if (m_on_curve) {
+        m_angle = canonical(m_angle - canonical((goes_onward() ? amount : -amount) / m_radius));
+        take_angle(upright);
+        if (goes_onward() ? m_angle < m_least_angle : m_angle > m_most_angle) {
+            const float more = canonical((goes_onward() ? canonical(m_least_angle - m_angle) : canonical(m_angle - m_most_angle)) * m_radius);
+            past();
+            look_at_corners(path);
+            if (!crt::lt_or_nan(more, 0)) rest = m_goes_back ? -more : more;
+        }
+    } else {
+        m_gone = canonical(m_gone + forward), m_left = canonical(m_left - forward);
+        const float left = m_goes_back ? m_gone : m_left, cut = m_goes_back ? m_cut_behind : m_cut_ahead;
+        if (left < cut) {
+            const float more = canonical(m_goes_back ? left - cut : cut - left);
+            if (m_goes_back) m_left = canonical(m_left + more), m_gone = cut;
+            else m_left = cut, m_gone = canonical(m_gone - more);
+            const Corner corner = m_goes_back ? m_behind : m_ahead;
+            const auto turns_too_far = [&] {         // back around a corner that it can't
+                const float its = angle_of(m_normal), other = nearest_turn(angle_of(m_goes_back ? m_last_normal : m_next_normal), its);
+                if (corner == Corner::kOuter) m_angle = its;
+                return m_goes_back && plane::whole(std::fabs(its - other)) >= std::bit_cast<int32_t>(kAcross);
+            };
+            if (corner == Corner::kEnd) *at_end = true;
+            if (corner == Corner::kStraight || ((corner == Corner::kOuter || corner == Corner::kInner) && !turns_too_far())) {
+                past();
+                if (corner != Corner::kOuter) look_at_corners(path);
+                if (!crt::lt_or_nan(std::fabs(more), 0)) rest = more;
+            }
+        }
+    }
+    if (rest) return go(path, times(m_way, *rest), m_way, upright, began_curve, at_end);
+    m_at = m_on_curve ? m_from : plus(m_from, times(m_way, m_gone));
+    return plus(m_at, times(upright ? Vector2{0, 1} : m_normal, m_radius));
 }
 
 void GroundWalk::turn_round(const GroundPath& path) {

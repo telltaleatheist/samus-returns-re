@@ -102,6 +102,8 @@ MOVEMENT_FILES = ["tests/harness/original.py", "tests/world/sub_areas.py", *(f"t
 program("movements", **MOVEMENTS, arguments=["drawn"], needs=["MSR_CODE_BIN"], files=MOVEMENT_FILES)
 program("damage", target="damage_probe", script="tests/world/damage.py", needs=["MSR_CODE_BIN"], files=MOVEMENT_FILES)
 program("enemy_contacts", target="enemy_movement_probe", script="tests/world/enemy_contacts.py", needs=["MSR_CODE_BIN"], files=["tests/world/enemy_movement.py", *MOVEMENT_FILES])
+program("ground_steps", target="enemy_movement_probe", script="tests/world/ground_steps.py", needs=["MSR_CODE_BIN"],
+        files=["tests/world/enemy_movement.py", *MOVEMENT_FILES, "tests/world/enemy_contacts.py"])
 program("movements_real", **MOVEMENTS, arguments=["real"], needs=["MSR_CODE_BIN", "MSR_DUMP"], files=[*MOVEMENT_FILES, "tools/packs.py"])
 program("samus_falls", **MOVEMENTS, arguments=["samus"], needs=["MSR_CODE_BIN"], files=MOVEMENT_FILES)
 program("player_changes", **MOVEMENTS, arguments=["changes"], needs=["MSR_CODE_BIN"], files=MOVEMENT_FILES)

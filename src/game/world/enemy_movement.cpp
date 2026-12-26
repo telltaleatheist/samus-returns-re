@@ -15,6 +15,7 @@
 #include "game/engine/game_clock.h"
 #include "game/engine/game_steps.h"
 #include "game/graphics/animation_tree.h"
+#include "game/math/angles.h"
 #include "game/reflection/declare.h"
 #include "game/world/action_tags.h"
 #include "game/world/ai_component.h"
@@ -126,10 +127,14 @@ void CEnemyMovement::take_path(const GroundPath& path) {
 }
 
 // FIX (A): a collider without a shape the original reads through null.
+void CEnemyMovement::find_radius() {
+    if (walk.m_radius != 0) return;
+    if (const Collider* const own = collider(); own && own->m_shape) walk.m_radius = canonical(half_side() - own->m_shape->m_place.rows[1][3]);
+}
+
 void CEnemyMovement::find_line(const GroundPath& path) {
     constexpr uint32_t kOnTheLeft = 1;
-    if (its->along_ground && walk.m_radius == 0)
-        if (const Collider* const own = collider(); own && own->m_shape) walk.m_radius = canonical(half_side() - own->m_shape->m_place.rows[1][3]);
+    if (its->along_ground) find_radius();
     float share;
     if (!walk.find_line(path, plane::xy(entity->place.place()), &share)) {
         if (!in_air) in_air = true, air_changed();
@@ -158,6 +163,7 @@ void CEnemyMovement::air_changed() {
         if (auto* const ai = dynamic_cast<CAIComponent*>(entity->way(Way::kAI))) ai->on_ground_again();
         return;
     }
+    walk.m_on_curve = false;
     if (!its || !its->can_fall || !shows_fall) return;   // FIX (A): without settings the original reads through null
     const auto* const life = dynamic_cast<const CLifeComponent*>(entity->way(Way::kLife));
     if ((life && life->is_dead()) || !entity->way(Way::kAnimation) || action_has(*entity, "Ignore Gravity") || is_flying()) return;
@@ -204,7 +210,12 @@ void CEnemyMovement::take_step(float delta) {
     if (!entity || !entity->way(Way::kAnimation) || !its) return;   // FIX (A): without settings the original reads through null
     since_turn = canonical(since_turn + delta);
     way = asked_way, look = asked_look, how_much = asked_how_much;
-    if (!its->along_ground) fly(delta);
+    if (!its->along_ground) return fly(delta);
+    auto* const ai = dynamic_cast<CAIComponent*>(entity->way(Way::kAI));
+    if (!ai) return;                                     // FIX (A): the original reads through null
+    if (!in_air && ai->m_path.lines() > 0) return step_on_path(delta, *ai);
+    if (looks_for_ground) step_to_ground(delta);
+    if (ai->m_path.lines() == 0) ai->m_path_is_old = true;
 }
 
 // Left out: what the class has left out, and how its interpolation part goes to the new angles (its +0x5C, +0x64).
@@ -234,20 +245,110 @@ void CEnemyMovement::fly(float delta) {
     if (!may_go(frame.from.place(), frame.to.place(), &there)) shows = 6;
     frame.to.put_at(there);
     find_ground_height(frame);
-    entity->place.put_at(frame.to.place());
-    entity->was_placed = true;
+    take_place(frame.to.place());
     if ((!keeps_its_angles() || turns_as_it_moves()) && was_asked) {
         Vector3 angles = frame.to.angles();
         set_angles(angles);
         entity->place.take_angles(angles);
         entity->was_turned = true;
     }
+    end_step(delta);
+}
+
+void CEnemyMovement::take_place(const Vector3& there) {
+    entity->place.put_at(there);
+    entity->was_placed = true;
+}
+
+void CEnemyMovement::end_step(float delta) {
     if (0 < delta) find_real_speed(delta);
     end_fall_or_stop();
     tell_step();
     const bool flies = is_flying();
     seconds_flying = flies ? canonical(seconds_flying + delta) : 0;
     seconds_not_flying = flies ? 0 : canonical(seconds_not_flying + delta);
+}
+
+// Left out: how its interpolation part goes to the new angles (its +0x5C, +0x64).
+void CEnemyMovement::step_on_path(float delta, CAIComponent& ai) {
+    constexpr float kSame = 0x1.4f8b58p-17f;             // 1e-5, from 0x002B9EA8
+    find_radius();
+    StepFrame frame;
+    frame.seconds = delta;
+    frame.from = frame.to = entity->place;
+    origin = frame.from.place();
+    origin_angles = frame.from.angles();
+    Vector3 new_look{0, 0, 0};
+    go_by_action(delta, frame.to, frame.m60, frame.carried, frame.turn, new_look);
+    go_along_path(frame, ai.m_path, new_look);
+    if (off(new_look, look, kSame)) look = asked_look = new_look;
+    farthest = canonical(entity->mC0 / g_clock->m_delta);
+    count_through_creatures(delta);
+    if (action_has(*entity, "Ignore Movement")) {
+        real_speed = {0, 0, 0};
+        real_speed_length = 0;
+        return;
+    }
+    if (was_asked && !keeps_its_angles() && !turned_by_action() && is_turned(frame) && turn_round()) frame.to.take_angles(frame.from.angles());
+    take_place(frame.to.place());
+    const bool turns = (!keeps_its_angles() || turns_as_it_moves()) && was_asked;
+    if (turns || (!its->on_two_legs && !action_has(*entity, "Turn"))) {
+        Vector3 angles = frame.to.angles();
+        if (turns) set_angles(angles);
+        else angles = {angles.x, frame.from.angles().y, frame.from.angles().z};   // it only leans with the ground
+        entity->place.take_angles(angles);
+        entity->was_turned = true;
+    }
+    end_step(delta);
+}
+
+// Without an action for it, it stays where it is. Left out: which way one that is seen from the side means to look and how it stands (0x005B30E8, 0x005B31E8).
+void CEnemyMovement::go_along_path(StepFrame& frame, const GroundPath& path, Vector3& new_look) {
+    frame.to = frame.from;
+    if (state == State::kUnset) return;
+    const ActionAsked asked = action_to_show();
+    if (asked.name.empty()) return;
+    const Matrix& stands = entity->place.matrix();
+    const Vector2 ahead{stands.rows[0][2], stands.rows[1][2]};   // vtable +0x14C. @ 0x005A9248
+    bool began_curve = false, at_end = false;
+    const Vector2 there = walk.go(path, plane::xy(frame.carried), ahead, its->on_two_legs, &began_curve, &at_end);
+    if (began_curve) way = {0, 0, 0};
+    if (at_end && !action_has(*entity, "Turn")) shows = 6;
+    frame.to.put_at({there.x, there.y, 0});
+    if (keeps_its_angles()) frame.to.take_angles(looking_angles());
+    else if (its->on_two_legs || action_has(*entity, "Turn")) frame.to.take_matrix(product(frame.to.matrix(), frame.turn));
+    else frame.to.take_angles(angles_on_path());
+    if (start_action(*entity, asked)) go_by_action(frame.seconds, frame.to, frame.m60, frame.carried, frame.turn, new_look);
+}
+
+Vector3 CEnemyMovement::angles_on_path() const {
+    constexpr float kQuarter = 0x1.921fb6p+0f;
+    Vector2 up = walk.m_normal;
+    if (its->on_two_legs) up = {0, 1};
+    else if (walk.m_on_curve) up = {crt::f32_cos(walk.m_angle), crt::f32_sin(walk.m_angle)};
+    const float leans = canonical(crt::f32_atan2(-up.y, -up.x) + kQuarter);
+    return within_half_turn(Vector3{walk.m_onward || keeps_its_angles() ? -leans : leans, walk.m_onward ? kQuarter : -kQuarter, 0});
+}
+
+// Left out: how its interpolation part goes to the new angles (its +0x5C, +0x64).
+void CEnemyMovement::step_to_ground(float delta) {
+    constexpr float kQuarter = 0x1.921fb6p+0f;
+    StepFrame frame;
+    frame.seconds = delta;
+    frame.from = frame.to = entity->place;
+    add_gravity();
+    frame.go(-1.0f, speed, added);
+    if (!goes_through_all()) move_through_level(frame);
+    Vector3 there = frame.to.place();
+    if (!may_go(frame.from.place(), frame.to.place(), &there)) shows = 6;
+    frame.to.put_at(there);
+    find_ground_height(frame);
+    take_place(frame.to.place());
+    if ((keeps_its_angles() && !turns_as_it_moves()) || !was_asked) return;
+    Vector3 angles{0, walk.m_onward ? kQuarter : -kQuarter, 0};
+    set_angles(angles);
+    entity->place.take_angles(angles);
+    entity->was_turned = true;
 }
 
 // One that does already goes last.
@@ -286,8 +387,9 @@ void CEnemyMovement::show_move(StepFrame& frame, Vector3& new_look) {
     go_by_action(frame.seconds, frame.to, frame.m60, frame.carried, frame.turn, new_look);
 }
 
-// Left out: what it shows while it walks (0x003B0AE4) and seen from the side (0x00371FBC). In its idle state it is 0x00371F64.
+// Left out: what one that is seen from the side shows (0x00371FBC). In its idle state it is 0x00371F64.
 ActionAsked CEnemyMovement::action_to_show() {
+    if (state == State::kWalking) return walking_action();
     ActionAsked asked;
     if (state == State::kIdle) asked.name = its->idle;
     if (state == State::kFlying) asked.name = flying_action(&asked.seconds);
@@ -313,6 +415,38 @@ StringId CEnemyMovement::flying_action(float* seconds) {
     if (!its->flying_up.empty() && its->flying_up_from < angle && ((look.x < 0 && 0 < across) || (0 < look.x && across < 0))) return show(4, its->flying_up);
     if (!its->flying_down.empty() && its->flying_down_from < angle && ((look.x < 0 && across < 0) || (0 < look.x && 0 < across))) return show(5, its->flying_down);
     return toward < 0 ? show(3, its->flying_back) : show(2, its->flying_front);
+}
+
+// With an action to begin with, that plays first, and one to end with as it stops: until those are over.
+ActionAsked CEnemyMovement::walking_action() {
+    ActionAsked asked;
+    StringId& name = asked.name;
+    const CAnimationComponent* const animation = animation_of(*entity);
+    const auto* const ai = dynamic_cast<const CAIComponent*>(entity->way(Way::kAI));
+    const auto plays = [this](const StringId& of) { return !of.empty() && plays_action(*entity, of.c_str()); };
+    const auto has = [&](const StringId& of) { return !of.empty() && animation->find_action(StringId("FullBody"), of, false); };
+    const auto begin_or = [&](uint8_t what, const StringId& begin, const StringId& usual) {
+        const bool begins = shows != what && has(begin) && !plays(its->walking_front);   // that one for both ways, as in the original
+        name = begins || plays(begin) ? begin : usual;
+        shows = what;
+    };
+    if (ai && ai->own() && animation) {
+        if (how_much == 0) {
+            const StringId& end = shows == 2 ? its->walking_front_ends : its->walking_back_ends;
+            if ((shows == 2 || shows == 3) && has(end)) name = end;
+            if (plays(its->walking_front_ends)) name = its->walking_front_ends;
+            else if (plays(its->walking_back_ends)) name = its->walking_back_ends;
+            shows = 1;
+        } else if ((0 <= way.x && 0 <= look.x) || !(crt::gt_or_nan(way.x, 0) || crt::gt_or_nan(look.x, 0))) {
+            asked = to_run(false);
+            if (name.empty()) begin_or(2, its->walking_front_begins, its->walking_front);
+            shows = 2;
+        } else {
+            begin_or(3, its->walking_back_begins, its->walking_back);
+        }
+    }
+    if (name.empty()) name = its->walking_relax;
+    return asked;
 }
 
 StringId CEnemyMovement::stopped_action() const {
@@ -347,23 +481,23 @@ bool CEnemyMovement::is_turned(StepFrame& frame) const {
         case Turn180::kAxisX: return other_side(from.x, to.x) || other_side(to.x, from.x);
         case Turn180::kAxisY: return other_side(from.y, to.y) || other_side(to.y, from.y);
         case Turn180::kDot: {
-            constexpr Vector3 kAhead{0, 0, 1};           // in the class's record, +0x68
-            return std::bit_cast<uint32_t>(canonical(dot(msr::turned(turn_by(from), kAhead), msr::turned(turn_by(to), kAhead)))) > 0xBF666666;   // below -0.9
+            const auto alike = [&](const Vector3& of) { return std::bit_cast<uint32_t>(canonical(dot(msr::turned(turn_by(from), of), msr::turned(turn_by(to), of)))); };
+            constexpr uint32_t kBack = 0xBF666666;       // -0.9: what is below it is above that, as bits
+            return alike({0, 0, 1}) > kBack && (!its->along_ground || alike({0, 1, 0}) < kBack);   // on the ground not one that is upside down now
         }
         default: return false;
     }
 }
 
-// Left out: that one with `along_ground` turns its way on the ground (0x002B9300); and that one seen from the side is on its other side then, for the names
-// of its actions (0x0034E040), which no step in the air asks for.
+// Left out: that one seen from the side is on its other side then, for the names of its actions (0x0034E040), which no step in the air asks for.
 bool CEnemyMovement::turn_round() {
     static const StringId kTurn("turn180");              // its AI's settings say it: vtable +0x38. @ 0x005BA794
     auto* const ai = dynamic_cast<CAIComponent*>(entity->way(Way::kAI));
     if (!ai || !ai->own() || !has_action(*entity, kTurn.c_str())) return false;
-    if (action_has(*entity, "Ignore Turn") || turned_by_action()) return true;
     ActionAsked asked;
     asked.name = kTurn;
-    if (start_action(*entity, asked)) since_turn = 0, ai->turned_round();
+    if (!action_has(*entity, "Ignore Turn") && !turned_by_action() && start_action(*entity, asked)) since_turn = 0, ai->turned_round();
+    if (its->along_ground && !action_has(*entity, "Ignore Turn")) walk.turn_round(ai->m_path);
     return true;
 }
 
@@ -455,13 +589,27 @@ void CEnemyMovement::round_done(const MoveRound& round) {
     }
     keep_touch(found);
     if (!on_ground) on_ground = true, ground_changed();
+    if (its->along_ground) walk.m_at = plane::xy(found.m_contact.m_at);
 }
 
-// Left out: the ends of the path of its AI, between which one that walks stays (0x002B9730). Its "Ignore Cant Fall" and its settings' +0x54 are for that alone.
+bool CEnemyMovement::past_path(const CAIComponent& ai, const Vector3& from, const Vector3& to, Vector3* out) const {
+    const float goes = canonical(to.x - from.x), more = ai.own()->m_past_path;
+    if (0 < goes) {
+        if (crt::le_or_nan(to.x, canonical(ai.m_path.line(ai.m_path.lines() - 1).to.x + more))) return false;
+        *out = crt::le_or_nan(to.x, from.x) ? to : from;
+    } else {
+        if (!(goes < 0) || crt::ge_or_nan(to.x, canonical(ai.m_path.line(0).from.x - more))) return false;
+        *out = crt::ge_or_nan(to.x, from.x) ? to : from;
+    }
+    return true;
+}
+
 // What its navigation says takes the place of the end before the player's box, as in the original.
 bool CEnemyMovement::may_go(const Vector3& from, const Vector3& to, Vector3* out) const {
     if (!is_limited) return true;
     *out = to;
+    const auto* const ai = dynamic_cast<const CAIComponent*>(entity->way(Way::kAI));
+    if (ai && ai->own() && !ai->own()->m_leaves_path && !is_flying() && ai->m_path.lines() > 0 && !action_has(*entity, "Ignore Cant Fall") && past_path(*ai, from, to, out)) return false;
     if (CEntity* const player = player_to_hurt()) {
         Contacts contacts;
         box_meets_segment(box_of(*player), plane::xy(from), plane::xy(to), true, contacts);

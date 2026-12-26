@@ -8,6 +8,8 @@
 
 namespace msr::game {
 
+class CAIComponent;
+
 // Who hears how each step of a creature's movement went.
 class StepListener {
  public:
@@ -17,8 +19,7 @@ class StepListener {
     virtual void stepped(How how) = 0;
 };
 
-// vtable 0x006CD730. Left out: what one with `along_ground` does (0x002B9BAC, 0x002BBE28), so it stays where it is; and that the ground it stands on
-// knows of it (+0x1F4, 0x002B9584).
+// vtable 0x006CD730. Left out: that the ground it stands on knows of it (+0x1F4, 0x002B9584).
 class CEnemyMovement : public CCharacterMovement {
  public:
     using State = CCharClassEnemyMovement::State;
@@ -45,7 +46,7 @@ class CEnemyMovement : public CCharacterMovement {
     void round_done(const MoveRound& round) override;
     // Starts the action that turns it round, if it has one: whether it has. vtable +0x118. @ 0x002BC504
     bool turn_round();
-    // Whether it may go from one place to another, and as far as it may: not past the box around Samus. Without `is_limited` nothing is written.
+    // Whether it may go from one place to another, and as far as it may: not past the ends of its path, nor the box around Samus. Without `is_limited` nothing is written.
     // vtable +0x138. @ 0x002BA748
     bool may_go(const Vector3& from, const Vector3& to, Vector3* out) const;
 
@@ -93,6 +94,15 @@ class CEnemyMovement : public CCharacterMovement {
  private:
     void change_state(State to);                                     // @ 0x006A9920
     void find_line(const GroundPath& path);                          // @ 0x002BB8B0
+    void find_radius();                                              // for a walker without one. In 0x002B9BAC, 0x002BB8B0
+    void step_on_path(float delta, CAIComponent& ai);                // vtable +0x140. @ 0x002B9BAC
+    // Where the action for how it walks takes it on its path, and how it stands there. @ 0x002BBB34
+    void go_along_path(StepFrame& frame, const GroundPath& path, Vector3& new_look);
+    Vector3 angles_on_path() const;                                  // for its feet to be on the ground. vtable +0x128. @ 0x005A9138
+    void step_to_ground(float delta);                                // before it has a path. vtable +0x144. @ 0x002BBE28
+    bool past_path(const CAIComponent& ai, const Vector3& from, const Vector3& to, Vector3* out) const;   // the end, by that step. The other way round @ 0x002B9730
+    void take_place(const Vector3& there);                           // its entity
+    void end_step(float delta);                                      // what the steps on the path and in the air end with
     void fly(float delta);                                           // vtable +0x148. @ 0x002BACF0
     bool turned_by_action() const;                                   // @ 0x005B3F00
     bool is_turned(StepFrame& frame) const;                          // from one side to the other in this step, by its settings; in 0x002BACF0
@@ -104,6 +114,7 @@ class CEnemyMovement : public CCharacterMovement {
     void show_move(StepFrame& frame, Vector3& new_look);
     ActionAsked action_to_show();                                    // as its state has it, vtable +0x1C of that
     StringId flying_action(float* seconds);                          // @ 0x003A12D8
+    ActionAsked walking_action();                                    // @ 0x003B0AE4
 };
 
 // One that is seen from the side, and looks left or right. vtable 0x006D2968

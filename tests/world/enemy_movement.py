@@ -4,10 +4,10 @@ taken into use anew (0x2B7698), put away (0x2B7F28), asked to go (0x2B8B7C, 0x34
 their whole step in the air (0x2B7530 with 0x2BACF0, 0x2BA2B0, 0x3A12D8, 0x34E1E8, 0x34E1BC, 0x329E08 and what all movements share, 0x344EFC with 0x345384 among it). The settings,
 who hears of its steps (0x2B90FC, 0x2BA5B8, 0x6ABFB8), what the action says of itself, what it left behind of its motion and all that is around the creature are drawn. All that ours keeps is compared after each call, bit by bit.
 
-Stood in for: the action's tags (0x1ED38C, 0x5B33F8) and the start of one (0x1E1FF8). What `enemy_contacts` has, and is stood in for by what does nothing: the mover (0x2B80C4), where it may not go
-(0x2BA748: it may) and that it turns round (0x2BC504). Not in ours, and stood in for in the same way: the action at the end of a fall (0x353AF8, which `movements` has), what walking and being seen from the side show (0x3B0AE4,
-0x371FBC).
-Not in it: a creature that follows the ground (0x2B9BAC, 0x2BBE28), one that walks on walls (0x2B71E4), an action whose motion the tree gives (0x5B4078, which `actions` has), the ground
+Stood in for: the action's tags (0x1ED38C, 0x5B33F8) the start of one (0x1E1FF8), whether there is one of a name (0x1BBCD4: no) and whether it plays (0x19E888). What `enemy_contacts` has, and is stood in for by what does nothing: the mover (0x2B80C4), where it may not go
+(0x2BA748: it may) and that it turns round (0x2BC504). Stood in for in the same way: the action at the end of a fall (0x353AF8, which `movements` has) and what being seen from the side does
+(0x371FBC), which isn't in ours.
+Not in it: a creature that follows the ground, which `ground_steps` has, one that walks on walls (0x2B71E4), an action whose motion the tree gives (0x5B4078, which `actions` has), the ground
 far under one that flies (in 0x329E08: the entity here has no colliders), and an interpolation part.
 Run by the test ledger (docs/testing.md), which sets MSR_PROGRAM."""
 import collections
@@ -29,7 +29,7 @@ byte = lambda at: uc.mem_read(at, 1)[0]                                         
 said, found, now = [], collections.Counter(), {"tags": set()}
 NAMES = {0x7082BC: "fall", 0x708570: "Ignore Gravity", 0x708304: "Flying", 0x708EF8: "Tweak Fall Action", 0x707D40: "Action", 0x708824: "Maintain Frame", 0x7085B0: "Ignore Rotate When Moving",
          0x7085A0: "Ignore Rail", 0x708594: "Ignore Movement", 0x7085C8: "Ignore Stopped", 0x708590: "Ignore Motion Speed", 0x708F08: "Tweak Motion Speed", 0x708294: "Factor",
-         0x7083D4: "Ghost Time", 0x708544: "Ignore Collision", 0x708558: "Ignore Fall End", 0x7085B4: "Ignore Rotation", 0x708EFC: "Tweak Fall End Action"}
+         0x7083D4: "Ghost Time", 0x708544: "Ignore Collision", 0x708558: "Ignore Fall End", 0x7085B4: "Ignore Rotation", 0x708EFC: "Tweak Fall End Action", 0x708354: "FullBody", 0x708ECC: "Turn", 0x708EAC: "To Run", 0x708328: "Frame"}
 CLOCK = 0x76F368
 STREAM = 0x6E6E84                             # the table of functions of a stream in memory
 MASK = 0x74D914                               # what a new matrix makes of a place's angles and scale: unknown
@@ -75,10 +75,11 @@ def may_go():
     return 1
 
 
-NOTHING = (0x2B80C4, 0x2BC504, 0x353AF8, 0x3B0AE4, 0x371FBC, 0x1337E8)
+NOTHING = (0x2B80C4, 0x2BC504, 0x353AF8, 0x371FBC, 0x1337E8, 0x1BBCD4)
 for each in (0x1D1240, 0x1D1318, 0x1B3180, 0x1C5428):    # texts out of a stream, names that go: the original's own, or nothing
     uc.hook_del(guest.HOOKS.pop(each))
 for at, its in {0x1B3180: lambda: guest.arg(0), 0x1ED38C: lambda: int(has(guest.said(guest.arg(1)))), 0x5B33F8: tag_says, 0x1E1FF8: plays, 0x2BA748: may_go,
+                0x19E888: lambda: int(has("Plays " + guest.said(guest.arg(1)))),
                 0x19E928: lambda: room(guest.arg(0)), 0x1BEDB4: lambda: room(guest.arg(0)), 0x30490C: lambda: 0, **{each: lambda: 0 for each in NOTHING}}.items():
     guest.CALLED[at] = its
     guest.HOOKS[at] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=at, end=at)
