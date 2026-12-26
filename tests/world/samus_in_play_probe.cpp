@@ -66,6 +66,7 @@
 #include "game/world/samus_model.h"
 #include "game/world/scenario_entities.h"
 #include "game/world/scenario.h"
+#include "game/world/spawn_point.h"
 #include "game/world/sub_areas.h"
 #include "platform/fs/storages.h"
 #include "platform/gfx/settings_renderer.h"
@@ -399,8 +400,8 @@ void foe(uint32_t frame, CEntity& samus) {
     if (step == kBack) put_in = frame, samus.put_at(came_from);
     if (step == kMade) {
         CEntity* const point = game_entities().m_scenario->find(StringId("Hornoad_003"));
-        it = point ? g_entity_store->take(StringId("hornoad")) : nullptr;
-        if (it) it->put_at(point->place.place()), it->face(point->place.angles()), start_action(*it, "relax");
+        const auto* const its = point ? dynamic_cast<const CSpawnPointComponent*>(point->part(StringId("SPAWNPOINT"))) : nullptr;
+        it = its ? its->m_last.get() : nullptr;
         check(it, "a hornoad is where the first one's spawn point says");
     }
     if (!it) return;
