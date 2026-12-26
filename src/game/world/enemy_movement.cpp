@@ -1,18 +1,31 @@
 #include "game/world/enemy_movement.h"
 
+#include <bit>
 #include <cmath>
 #include <cstring>
+#include <limits>
 
 #include "crt/arm_float.h"
 #include "crt/float_math.h"
 #include "game/base/memory_stream.h"
+#include "game/collision/collider.h"
+#include "game/collision/find_contact.h"
+#include "game/collision/plane.h"
+#include "game/collision/shape_tests.h"
 #include "game/engine/game_clock.h"
+#include "game/engine/game_steps.h"
+#include "game/graphics/animation_tree.h"
 #include "game/reflection/declare.h"
 #include "game/world/action_tags.h"
 #include "game/world/ai_component.h"
 #include "game/world/animation_component.h"
+#include "game/world/collision_component.h"
 #include "game/world/entity.h"
+#include "game/world/entity_lists.h"
+#include "game/world/level_shapes.h"
 #include "game/world/life_component.h"
+#include "game/world/player_movement.h"
+#include "game/world/spawn_point.h"
 
 namespace msr::game {
 
@@ -26,6 +39,34 @@ namespace {
 
 bool off(float a, float b, float by) { return crt::gt_or_nan(a - by, b) || crt::lt_or_nan(a + by, b); }
 bool off(const Vector3& a, const Vector3& b, float by) { return off(a.x, b.x, by) || off(a.y, b.y, by) || off(a.z, b.z, by); }
+
+constexpr float kFlattest = -0.3f;                       // from 0x002B8490, 0x002BC464
+float dot(const Vector3& a, const Vector3& b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+Vector3 plus(const Vector3& a, const Vector3& b) { return {canonical(a.x + b.x), canonical(a.y + b.y), canonical(a.z + b.z)}; }
+Vector3 minus(const Vector3& a, const Vector3& b) { return {canonical(a.x - b.x), canonical(a.y - b.y), canonical(a.z - b.z)}; }
+// Of length 1, or a little less.
+Vector3 direction(const Vector3& way) {
+    constexpr float kHardly = 0x1.a36e2ep-14f;           // 0.0001, from 0x002BAAE0
+    return scaled(way, canonical(1.0f / canonical(std::sqrt(dot(way, way)) + kHardly)));
+}
+
+// The player, if anything can hurt her. Left out: the byte at the game object's +0xC61, with which nothing can. In 0x002B80C4, 0x002BA748
+CEntity* player_to_hurt() {
+    CEntity* const player = game_entities().m_player.get();
+    const CLifeComponent* const life = player ? life_of(*player) : nullptr;
+    return life && !life->m_cannot_be_hurt && !(life->m_not_hurt_for > 0) ? player : nullptr;   // @ 0x005A9960
+}
+
+Bounds2 box_of(CEntity& player) {
+    Vector3 at = player.place.place();
+    at.y = canonical(player.mD8 + at.y);
+    const Vector3 half = scaled(player.mCC, 0.5f);
+    if (const auto* const its = dynamic_cast<const CPlayerMovement*>(player.way(Way::kPlayerMovement)); its && its->m_hittable) {
+        if (its->m_hittable->m_bounds_are_old) its->m_hittable->find_bounds();
+        return its->m_hittable->m_bounds;
+    }
+    return {plane::xy(minus(at, half)), plane::xy(plus(at, half))};
+}
 
 }  // namespace
 
@@ -159,6 +200,11 @@ void CEnemyMovement::fly(float delta) {
     }
     add_gravity();
     frame.go(takes_class_scale ? entity->actor_class->scale : -1.0f, speed, added);
+    if (was_asked && !keeps_its_angles() && !turned_by_action() && is_turned(frame) && turn_round()) frame.to.take_angles(frame.from.angles());
+    if (!goes_through_all()) move_through_level(frame);
+    Vector3 there = frame.to.place();
+    if (!may_go(frame.from.place(), frame.to.place(), &there)) shows = 6;
+    frame.to.put_at(there);
     find_ground_height(frame);
     entity->place.put_at(frame.to.place());
     entity->was_placed = true;
@@ -169,16 +215,25 @@ void CEnemyMovement::fly(float delta) {
         entity->was_turned = true;
     }
     if (0 < delta) find_real_speed(delta);
-    end_fall();
+    end_fall_or_stop();
     const bool flies = is_flying();
     seconds_flying = flies ? canonical(seconds_flying + delta) : 0;
     seconds_not_flying = flies ? 0 : canonical(seconds_not_flying + delta);
 }
 
-// Left out: that it is stopped, and shows 6, where it may not go; and a function that has the say in place of its state (+0x3C4).
+// Left out: a function that has the say in place of its state (+0x3C4).
 void CEnemyMovement::show_move(StepFrame& frame, Vector3& new_look) {
     const ActionAsked asked = action_to_show();
-    if (asked.name.empty() || !start_action(*entity, asked)) return;
+    if (asked.name.empty()) return;
+    constexpr float kHardly = 0.1f;                      // from 0x002BA5AC
+    const Vector3 from = frame.from.place(), to = plus(from, frame.carried);
+    Vector3 there = to;
+    if (off(frame.carried, {0, 0, 0}, kHardly) && !may_go(from, to, &there) && !off(from, there, kHardly)) {
+        shows = 6;
+        frame.m60 = frame.carried = {0, 0, 0};
+        return;
+    }
+    if (!start_action(*entity, asked)) return;
     frame.m60 = frame.carried = {0, 0, 0};
     go_by_action(frame.seconds, frame.to, frame.m60, frame.carried, frame.turn, new_look);
 }
@@ -210,6 +265,159 @@ StringId CEnemyMovement::flying_action(float* seconds) {
     if (!its->flying_up.empty() && its->flying_up_from < angle && ((look.x < 0 && 0 < across) || (0 < look.x && across < 0))) return show(4, its->flying_up);
     if (!its->flying_down.empty() && its->flying_down_from < angle && ((look.x < 0 && across < 0) || (0 < look.x && 0 < across))) return show(5, its->flying_down);
     return toward < 0 ? show(3, its->flying_back) : show(2, its->flying_front);
+}
+
+StringId CEnemyMovement::stopped_action() const {
+    switch (state) {
+        case State::kIdle: return its->idle;
+        case State::kWalking: return its->walking_relax;
+        case State::kFlying: return its->flying_relax;
+        case State::kSide: return its->side_relax;
+        default: return StringId("");
+    }
+}
+
+void CEnemyMovement::end_fall_or_stop() {
+    end_fall();
+    ActionAsked asked;
+    if (shows == 6) asked.name = stopped_action();
+    if (!asked.name.empty()) start_action(*entity, asked);
+}
+
+bool CEnemyMovement::turned_by_action() const {
+    const CAnimationComponent* const animation = animation_of(*entity);
+    return animation && animation->m_tree && animation->m_tree->m149;
+}
+
+bool CEnemyMovement::is_turned(StepFrame& frame) const {
+    using Turn180 = CCharClassEnemyMovement::Turn180;
+    const Vector3 from = frame.from.angles(), to = frame.to.angles();
+    const auto other_side = [](float a, float b) {       // one more than 1, the other less than -1, as bits
+        return std::bit_cast<int32_t>(a) > 0x3F800000 && std::bit_cast<uint32_t>(b) > 0xBF800000;
+    };
+    switch (its->turn_180) {
+        case Turn180::kAxisX: return other_side(from.x, to.x) || other_side(to.x, from.x);
+        case Turn180::kAxisY: return other_side(from.y, to.y) || other_side(to.y, from.y);
+        case Turn180::kDot: {
+            constexpr Vector3 kAhead{0, 0, 1};           // in the class's record, +0x68
+            return std::bit_cast<uint32_t>(canonical(dot(msr::turned(turn_by(from), kAhead), msr::turned(turn_by(to), kAhead)))) > 0xBF666666;   // below -0.9
+        }
+        default: return false;
+    }
+}
+
+// Left out: that one with `along_ground` turns its way on the ground (0x002B9300); and that one seen from the side is on its other side then, for the names
+// of its actions (0x0034E040), which no step in the air asks for.
+bool CEnemyMovement::turn_round() {
+    static const StringId kTurn("turn180");              // its AI's settings say it: vtable +0x38. @ 0x005BA794
+    auto* const ai = dynamic_cast<CAIComponent*>(entity->way(Way::kAI));
+    if (!ai || !ai->own() || !has_action(*entity, kTurn.c_str())) return false;
+    if (action_has(*entity, "Ignore Turn") || turned_by_action()) return true;
+    ActionAsked asked;
+    asked.name = kTurn;
+    if (start_action(*entity, asked)) since_turn = 0, ai->turned_round();
+    return true;
+}
+
+// First against the player, who only stops what goes at her, then against the level: that goes on with the speeds and the contacts of the first.
+void CEnemyMovement::move_through_level(StepFrame& frame) {
+    const float seconds = frame.seconds;
+    MoveState move_state;
+    MoveOptions options;
+    options.m_leaves_ground = true;
+    Motion motion;
+    motion.m_seconds = seconds;
+    motion.m_place = frame.from.place(), motion.m_angles = frame.from.angles();
+    motion.m40 = motion.m_carried = scaled(scaled(frame.carried, canonical(1.0f / seconds)), seconds);
+    motion.m_flattest = kFlattest;
+    const auto go = [&] {
+        motion.m_more_speed = more_speed, motion.m_speed = speed, motion.m_added = added;
+        const Moved moved = move(options, motion, &move_state, this);
+        frame.to.put_at(moved.m_place);
+        speed = moved.m_speed, added = moved.m_added;
+    };
+    static const StringId kAgainstPlayer("CharacterPlayerCollision");   // what kind of collider it is
+    if (player_to_hurt() && !action_has(*entity, "Ignore Character Player Collision")) {
+        CCollisionComponent* const its_colliders = colliders();
+        options.m_thing = its_colliders ? its_colliders->find_kind(kAgainstPlayer) : nullptr;   // FIX (A): the original reads through null
+        options.m_layers = options.m_pushing = kCharacterPlayer;
+        options.m_pushing_last = stopping;
+        if (options.m_thing) go();
+    }
+    options.m_thing = collider();
+    if (!options.m_thing) return;
+    options.m_rounds = static_cast<uint32_t>(its->collision_rounds);
+    options.m_layers = options.m_pushing = options.m_pushing_last = stopping;
+    options.m0C = its->stops_in_last_round ? 1 : 2;
+    options.m_in_level = its->only_its_scenery;
+    if (const CSpawnPointComponent* const point = entity->way(Way::kLife) ? point_of(*entity) : nullptr; point && point->m_within)
+        options.m_spaces[options.m_other_spaces++] = point->m_within.get();
+    go();
+}
+
+// Left out: that its attack hears of it (0x00258400, 0x00259568).
+bool CEnemyMovement::touched(const Touch& touch, const MoveRound& round) {
+    const Contact& contact = touch.m_contact;
+    if (touch.m_collider && touch.m_collider->m_layers & kCharacterPlayer && contact.m_says & Contact::kToward &&
+        std::bit_cast<uint32_t>(contact.m_toward.y) > 0xBF19999A)   // it comes down on her: below -0.6
+        return false;
+    if (!CCharacterMovement::touched(touch, round)) return false;
+    const bool beside = std::bit_cast<int32_t>(std::abs(contact.m_normal.y)) < 0x3ECCCCCD;   // 0.4
+    if (entity->way(Way::kAI) && beside && !its->along_ground) shows = 6;
+    return true;
+}
+
+void CEnemyMovement::round_done(const MoveRound& round) {
+    keep_smart_object(round);
+    MoveState& now = round.m_state;
+    if (now.m_ground.m_collider) {
+        keep_touch(now.m_ground);
+        if (in_air) in_air = false, air_changed();
+    } else {
+        kept_touch.m_collider = {}, kept_touch.m_contact.m_says = 0;
+    }
+    if (in_air || !g_level_shapes) return;               // FIX (A): without a level the original reads through null
+    GroundSearch how;
+    how.down = kDown;
+    how.below = its->ground_tolerance;
+    how.above = std::numeric_limits<float>::max();
+    how.flattest = kFlattest;
+    Touch found;
+    if (!find_ground(g_level_shapes->m_space, m1C8, *round.m_options.m_thing, now.m_place, how, nullptr, &found)) {
+        if (on_ground) on_ground = false, ground_changed();
+        if (!in_air) in_air = true, air_changed();
+        kept_touch.m_collider = {}, kept_touch.m_contact.m_says = 0;
+        return;
+    }
+    // On the ground it keeps what goes along that, and what goes up from it.
+    const Vector3 toward = found.m_contact.m_toward, up{-toward.x, -toward.y, -toward.z};
+    const float rises = canonical(dot(up, now.m_way_speed));
+    const Vector3 lifts = scaled(up, 0 > rises ? 0 : rises);
+    if (m80) {
+        now.m_speed = {0, 0, 0};
+        now.m_way_speed = lifts;
+    } else {
+        now.m_speed = minus(now.m_way_speed, scaled(up, rises));
+        now.m_way_speed = plus(now.m_speed, lifts);
+    }
+    keep_touch(found);
+    if (!on_ground) on_ground = true, ground_changed();
+}
+
+// Left out: the ends of the path of its AI, between which one that walks stays (0x002B9730). Its "Ignore Cant Fall" and its settings' +0x54 are for that alone.
+bool CEnemyMovement::may_go(const Vector3& from, const Vector3& to, Vector3* out) const {
+    if (!is_limited) return true;
+    *out = to;
+    CEntity* const player = player_to_hurt();
+    if (!player) return true;
+    Contacts contacts;
+    const Bounds2 box = box_of(*player);
+    box_meets_segment(box, plane::xy(from), plane::xy(to), true, contacts);
+    if (contacts.m_count == 0) return true;
+    const Vector3 along = direction(minus(to, from));
+    *out = minus(contacts.m_all[0].m_at, scaled(along, entity->mC0));
+    if (crt::le_or_nan(canonical(dot(along, direction(minus(*out, from)))), 0)) *out = from;
+    return true;
 }
 
 void CSideEnemyMovement::begin_play() {

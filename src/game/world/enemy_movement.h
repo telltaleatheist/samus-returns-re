@@ -7,8 +7,8 @@
 
 namespace msr::game {
 
-// vtable 0x006CD730. Left out: what one with `along_ground` does (0x002B9BAC, 0x002BBE28), so it stays where it is; what stops one that flies
-// (0x002B80C4, 0x002BC08C, 0x002B705C); where it may not go (0x002BA748); that it turns round (0x002BC504); and who hears how a step ended (+0x304).
+// vtable 0x006CD730. Left out: what one with `along_ground` does (0x002B9BAC, 0x002BBE28), so it stays where it is; that the ground it stands on knows of
+// it (+0x1F4, 0x002B9584); and who hears how a step ended (+0x304).
 class CEnemyMovement : public CCharacterMovement {
  public:
     using State = CCharClassEnemyMovement::State;
@@ -29,6 +29,15 @@ class CEnemyMovement : public CCharacterMovement {
     float motion_speed() const override;                             // @ 0x005A9208
     void ask_for(const Vector3* way, const Vector3* look, const float* how_much) override;   // @ 0x002B951C
     void find_ground_height(StepFrame& frame) override;              // @ 0x002B7174
+
+    // Of the mover, for each contact, and after each round: whether it is stopped, and whether it stands on something. @ 0x002B705C, 0x002BC08C
+    bool touched(const Touch& touch, const MoveRound& round) override;
+    void round_done(const MoveRound& round) override;
+    // Starts the action that turns it round, if it has one: whether it has. vtable +0x118. @ 0x002BC504
+    bool turn_round();
+    // Whether it may go from one place to another, and as far as it may: not past the box around Samus. Without `is_limited` nothing is written.
+    // vtable +0x138. @ 0x002BA748
+    bool may_go(const Vector3& from, const Vector3& to, Vector3* out) const;
 
     // Its AI asks it to go that way, to look that way, and how much; null for what stays. vtable +0xC8. @ 0x002B8B7C
     virtual void ask_to_go(const Vector3* way, const Vector3* look, const float* how_much);
@@ -59,7 +68,7 @@ class CEnemyMovement : public CCharacterMovement {
     float seconds_not_flying = 0;                    // +0x358
     // +0x35C not kept, 1 byte: it looks for ground to follow
     bool shows_fall = true;                          // +0x35D, not since it began
-    // +0x360 not kept, 128 bytes: the four states, who hears of an action's end (+0x3CC), and +0x3DC
+    // +0x360 not kept, 128 bytes: the four states, who hears of an action's end (+0x3CC), and +0x3DC, with which it has two rounds of the mover at least; nothing found sets it
     const CCharClassEnemyMovement* its = nullptr;    // +0x3E0, its settings
 
  protected:
@@ -68,7 +77,12 @@ class CEnemyMovement : public CCharacterMovement {
  private:
     void change_state(State to);                                     // @ 0x006A9920
     void fly(float delta);                                           // vtable +0x148. @ 0x002BACF0
-    // Starts the action for how it moves, and goes by that one instead. @ 0x002BA2B0
+    bool turned_by_action() const;                                   // @ 0x005B3F00
+    bool is_turned(StepFrame& frame) const;                          // from one side to the other in this step, by its settings; in 0x002BACF0
+    void move_through_level(StepFrame& frame);                       // vtable +0x108. @ 0x002B80C4
+    void end_fall_or_stop();                                         // vtable +0x110. @ 0x002B8050
+    StringId stopped_action() const;                                 // as its state has it, vtable +0x20 of that. @ 0x00371F58, 0x003B0ACC, 0x003A12CC, 0x00371FB0
+    // Starts the action for how it moves, and goes by that one instead. Not when that one can't go anywhere. @ 0x002BA2B0
     void show_move(StepFrame& frame, Vector3& new_look);
     ActionAsked action_to_show();                                    // as its state has it, vtable +0x1C of that
     StringId flying_action(float* seconds);                          // @ 0x003A12D8

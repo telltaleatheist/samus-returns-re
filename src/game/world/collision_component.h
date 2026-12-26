@@ -36,6 +36,7 @@ class CCollisionComponent : public CComponent {
     void create_collider(MemoryStream& given);
     // The first collider of that name, put where the entity is now, or null. @ 0x0019DEA4
     Collider* find(const StringId& name);
+    Collider* find_kind(const StringId& kind);                       // the same for the first of that kind. @ 0x005B4F3C
     // The same for the first with its mark (Collider::m8A) that is on one of the layers. @ 0x005B51F8
     Collider* find_marked(uint32_t layers);
     // The first of that name is on these layers too: which that is, or null. Or all of that name are on them no more. @ 0x00360B38, 0x003618A0

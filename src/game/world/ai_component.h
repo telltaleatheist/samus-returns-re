@@ -109,6 +109,9 @@ class CAIComponent : public CComponent {
     // Its movement stands on the ground. vtable +0x14C. Left out: its path is new (+0x880). @ 0x0025BC54
     virtual void on_ground_again() { m49 = true; }
 
+    // Its movement turns it round. vtable +0x158. @ 0x0025B61C
+    void turned_round() { ++m810; }
+
     // The seconds it stays electrified from now on, 0 for none. @ 0x002592F8
     void electrify(float seconds);
 
@@ -170,7 +173,7 @@ class CAIComponent : public CComponent {
     float m_on_screen_for = 0;                       // +0x7F4
     float m_off_screen_for = 0;                      // +0x7F8
     bool m_uses_polygons = false;                    // +0x7FC
-    int32_t m810 = 0;                                // +0x810
+    int32_t m810 = 0;                                // +0x810, how often it turned round
     const CCharClassAIComponent* m_own = nullptr;    // +0x814
     StringId m_forced_attack{""};                    // +0x8B8
     int32_t m_forced_preset = 0;                     // +0x8BC

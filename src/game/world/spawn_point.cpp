@@ -26,6 +26,7 @@
 #include "game/world/level_shapes.h"
 #include "game/world/model_component.h"
 #include "game/world/movement.h"
+#include "game/world/scenario.h"
 #include "game/world/scenario_entities.h"
 #include "game/world/spawn_group.h"
 #include "game/world/start_point.h"
@@ -56,8 +57,21 @@ void CSpawnPointComponent::turn(bool on) {
     if (m_is_kept && g_game) g_game->m_board.set(section_of_level(), m_was_on, on);
 }
 
+CSpawnPointComponent::CSpawnPointComponent() = default;
+
 CSpawnPointComponent::~CSpawnPointComponent() {
+    if (m_edge) (void)m_edge->m_shape.release();
     if (CSpawnGroupComponent* const its = spawn_group()) its->forget(*this);   // FIX (A): the original's group goes on with it
+}
+
+void CSpawnPointComponent::stay_within(Shape& shape) {
+    m_edge = std::make_unique<Collider>();
+    m_edge->m_in_tree = true;
+    m_edge->m_shape.reset(&shape);
+    m_edge->m_layers = kAi;
+    m_edge->m8A = true;
+    m_within = std::make_unique<Space>(StringId(entity->name));
+    m_within->add(*m_edge);
 }
 
 const char* CSpawnPointComponent::group() const {
@@ -71,7 +85,7 @@ CSpawnGroupComponent* CSpawnPointComponent::spawn_group() const {
     return its ? dynamic_cast<CSpawnGroupComponent*>(its->part(kSpawnGroup)) : nullptr;
 }
 
-// "sssssb", then what may be missing: "b", "fi", "s", "s", "bb", "s". Left out: the two shapes (0x0038A128, 0x0038AC48), and the function that is asked first.
+// "sssssb", then what may be missing: "b", "fi", "s", "s", "bb", "s". Left out: the first of the two shapes (0x0038A128), and the function that is asked first.
 void CSpawnPointComponent::set_scenario_params(MemoryStream& given) {
     CComponent::set_scenario_params(given);
     m_was_on = StringId((std::string("entity_") + entity->name.c_str() + "_enabled").c_str());
@@ -90,8 +104,12 @@ void CSpawnPointComponent::set_scenario_params(MemoryStream& given) {
     m_tells.set(text);
     flag(m_on_ground), flag(m_needs_room);
     if (given.has_more()) given.read(&m_not_before, 4), given.read(&m_most, 4);
-    for (int shape = 0; shape < 2; ++shape)
-        if (given.has_more()) given.read_text(text);
+    if (given.has_more()) given.read_text(text);
+    if (given.has_more()) {
+        given.read_text(text);
+        const auto* const its = static_cast<const Scenario*>(entity->group ? entity->group : game_entities().m_scenario);
+        if (const LevelShape* const shape = *text && its ? msr::game::find(its->m_shapes, StringId(text)) : nullptr) stay_within(*shape->shape);
+    }
     bool is_on = true;
     flag(is_on), flag(m_is_kept);
     if (given.has_more()) {

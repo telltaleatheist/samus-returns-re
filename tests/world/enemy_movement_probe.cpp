@@ -1,4 +1,4 @@
-// Movements of creatures on the requests of tests/world/enemy_movement.py, which has the original's side. stdin: a command to a line; stdout: what was
+// Movements of creatures on the requests of tests/world/enemy_movement.py and enemy_contacts.py, which have the original's side. stdin: a command to a line; stdout: what was
 // played, all that the movement keeps, where its entity is, and a line with a dot.
 #include <bit>
 #include <cstdio>
@@ -7,6 +7,7 @@
 #include <set>
 #include <sstream>
 #include <string>
+#include <vector>
 
 #include "crt/arm_float.h"
 #include "game/base/memory_stream.h"
@@ -14,6 +15,8 @@
 #include "game/collision/collider.h"
 #include "game/collision/shape.h"
 #include "game/engine/game_clock.h"
+#include "game/engine/game_object.h"
+#include "game/engine/game_steps.h"
 #include "game/reflection/class_table.h"
 #include "game/graphics/animation_tree.h"
 #include "game/graphics/animation_tree_file.h"
@@ -22,7 +25,12 @@
 #include "game/world/ai_component.h"
 #include "game/world/animation_component.h"
 #include "game/world/enemy_movement.h"
+#include "game/world/collision_component.h"
 #include "game/world/entity.h"
+#include "game/world/entity_lists.h"
+#include "game/world/level_shapes.h"
+#include "game/world/player_movement.h"
+#include "game/world/spawn_point.h"
 #include "game/world/life_component.h"
 
 using namespace msr;
@@ -38,8 +46,26 @@ struct Life : CCharacterLifeComponent {
 struct Plain : CGulluggAIComponent {                 // of a creature that goes by its actions alone
     bool goes_by_motion_speed() const override { return false; }
 };
+struct Player : CPlayerMovement {
+    void let_run(bool) override {}
+    void landed() override {}
+};
+bool shows_touches = false;                          // for enemy_contacts.py
 uint32_t bits(float value) { return std::bit_cast<uint32_t>(value); }
 void say(const Vector3& of) { std::printf(" %x %x %x", bits(of.x), bits(of.y), bits(of.z)); }
+
+void show(const char* what, const Touch& touch) {
+    const Contact& its = touch.m_contact;
+    std::printf("%s %s %x", what, touch.m_collider ? touch.m_collider->m_name.c_str() : "none", its.m_says);
+    if (touch.m_collider) say(its.m_at), say(its.m_toward), say(its.m_normal), std::printf(" %x", bits(its.m_share));
+    std::puts("");
+}
+
+std::vector<uint8_t> bytes_of(const std::string& hex) {
+    std::vector<uint8_t> all;
+    for (size_t i = 0; i + 1 < hex.size(); i += 2) all.push_back(static_cast<uint8_t>(std::stoi(hex.substr(i, 2), nullptr, 16)));
+    return all;
+}
 
 void show(const CEnemyMovement& its, CEntity& entity, const CAIComponent& ai) {
     std::printf("numbers");
@@ -64,6 +90,7 @@ void show(const CEnemyMovement& its, CEntity& entity, const CAIComponent& ai) {
     if (at.m_known & ObjectPlace::kMatrix)
         for (int row = 0; row < 3; ++row) say({at.m_matrix.rows[row][0], at.m_matrix.rows[row][1], at.m_matrix.rows[row][2]});
     std::printf(" %d %d again %d\n", entity.was_placed, entity.was_turned, ai.m49);
+    if (shows_touches) show("kept", its.kept_touch), show("smart", its.smart_object), std::printf("turned %x\n", ai.m810);
 }
 }  // namespace
 
@@ -84,7 +111,7 @@ bool msr::game::names_action(NamedValues&, StringId* name) { return tags.contain
 // The rest of the file that those are of, so that it isn't linked.
 bool msr::game::start_action(const CEntity&, const char*, uint32_t, int32_t) { return false; }
 bool msr::game::plays_action(const CEntity&, const char*) { return false; }
-bool msr::game::has_action(const CEntity&, const char*) { return false; }
+bool msr::game::has_action(const CEntity&, const char*) { return tags.contains("Has A Turn"); }
 void msr::game::start_action_at_end(const CEntity&, const char*) {}
 
 int main() {
@@ -92,6 +119,8 @@ int main() {
     crt::set_game_float_mode();
     GameClock clock;
     g_clock = &clock;
+    GameObject game;
+    g_game = &game;
     CCharClassAIComponent ai_settings;
     const AnimationTreeFile tree_file(StringId("none"));
     CCharClass actor_class;
@@ -103,6 +132,19 @@ int main() {
     std::unique_ptr<CEntity> entity;
     std::unique_ptr<CAIComponent> ai;
     std::unique_ptr<CEnemyMovement> movement;
+    std::unique_ptr<LevelShapes> level;              // these are for enemy_contacts.py
+    std::unique_ptr<CCollisionComponent> body;
+    std::vector<ColliderRow> hers, edge;
+    CEntity player;
+    Player her_movement;
+    Life her_life;
+    player.ways[size_t(Way::kLife)] = &her_life;
+    player.ways[size_t(Way::kPlayerMovement)] = &her_movement;
+    auto* const maker = new CEntity;                 // the lists' own
+    CCharClassComponent maker_settings;
+    maker_settings.name = StringId("SPAWNPOINT");
+    maker->name = StringId("maker");
+    CSpawnPointComponent* point = nullptr;
     for (std::string line; std::getline(std::cin, line);) {
         std::istringstream words(line);
         std::string what, text;
@@ -169,6 +211,49 @@ int main() {
             const Vector3 way = three();
             animation->m_motion = {{{cosine, 0, sine, way.x}, {0, 1, 0, way.y}, {-sine, 0, cosine, way.z}, {0, 0, 0, 1}}};
             animation->mA8 = 3;
+        } else if (what == "level") {
+            if (entity) entity->ways[size_t(Way::kCollision)] = nullptr;
+            if (movement) movement->kept_touch = movement->smart_object = {};
+            level = std::make_unique<LevelShapes>(), g_level_shapes = level.get();
+            words >> text;
+            if (!level->read_walls(bytes_of(text))) return 1;
+            for (ColliderRow& row : level->m_walls) level->m_space.add(*row.m_collider);
+            level->m_space.sort();
+            shows_touches = true;
+            std::puts(".");
+            std::fflush(stdout);
+            continue;
+        } else if (what == "body") {             // its own colliders, how it meets them, and where it turns round
+            words >> text;
+            body = std::make_unique<CCollisionComponent>();
+            read_colliders(bytes_of(text), false, body->m_rows);
+            for (const ColliderRow& row : body->m_rows) row.m_collider->m_part = body.get(), row.m_collider->m_whose = Whose::kEntitys;
+            body->entity = entity.get();
+            entity->ways[size_t(Way::kCollision)] = body.get();
+            settings->turn_180 = CCharClassEnemyMovement::Turn180(next()), settings->collision_rounds = static_cast<int32_t>(next());
+            settings->stops_in_last_round = next(), settings->only_its_scenery = next(), settings->ground_tolerance = real();
+            its->find_collider();
+        } else if (what == "player") {           // whether there is one, whether she can be hurt, where she is, her size, and the box that can be hit
+            const bool is = next();
+            her_life.m_cannot_be_hurt = next(), her_life.m_not_hurt_for = real();
+            player.place.put_at(three());
+            player.mCC = three(), player.mD8 = real();
+            words >> text;
+            read_colliders(bytes_of(text), false, hers);
+            her_movement.m_hittable = next() ? hers[0].m_collider.get() : nullptr;
+            game_entities().m_player = is ? EntityHandle(&player) : EntityHandle();
+        } else if (what == "within") {           // the point that made it, with a shape that it stays within, or without
+            if (!point) {
+                auto part = std::make_unique<CSpawnPointComponent>();
+                point = part.get(), part->take_settings(&maker_settings, false), maker->add(std::move(part));
+                game_entities().m_stepped.add(maker->name, maker);
+            }
+            entity->made_by = maker->name;
+            if (point->m_edge) (void)point->m_edge->m_shape.release(), point->m_within.reset(), point->m_edge.reset();
+            words >> text;
+            if (text != "-") read_colliders(bytes_of(text), false, edge), point->stay_within(*edge[0].m_collider->m_shape);
+        } else if (what == "how") {              // what else counts: more speed, half of what falls, the tree's word on a turn, whether it is stopped, and limits
+            its->m80 = next(), animation->m_tree->m149 = next(), its->is_limited = next(), its->added = three(), its->more_speed = three();
         } else if (what == "pre_begin_play") {
             its->pre_begin_play();
         } else if (what == "begin_play") {
@@ -201,4 +286,6 @@ int main() {
         std::fflush(stdout);
     }
     if (entity) entity->actor_class = nullptr;
+    if (point && point->m_edge) (void)point->m_edge->m_shape.release();
+    game_entities().m_player = EntityHandle();
 }

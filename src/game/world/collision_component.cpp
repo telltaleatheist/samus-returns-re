@@ -182,6 +182,13 @@ Collider* CCollisionComponent::find(const StringId& name) {
     return found->m_collider.get();
 }
 
+Collider* CCollisionComponent::find_kind(const StringId& kind) {
+    const auto found = std::ranges::find(m_rows, kind, &ColliderRow::m_kind);
+    if (found == m_rows.end()) return nullptr;
+    place(*found, false);
+    return found->m_collider.get();
+}
+
 Collider* CCollisionComponent::find_marked(uint32_t layers) {
     const auto found = std::ranges::find_if(m_rows, [layers](const ColliderRow& row) { return row.m_collider->m8A && row.m_collider->m_layers & layers; });
     if (found == m_rows.end()) return nullptr;

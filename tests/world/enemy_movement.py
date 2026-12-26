@@ -4,8 +4,8 @@ taken into use anew (0x2B7698), put away (0x2B7F28), asked to go (0x2B8B7C, 0x34
 their whole step in the air (0x2B7530 with 0x2BACF0, 0x2BA2B0, 0x3A12D8, 0x34E1E8, 0x34E1BC, 0x329E08 and what all movements share, 0x344EFC with 0x345384 among it). The settings,
 what the action says of itself, what it left behind of its motion and all that is around the creature are drawn. All that ours keeps is compared after each call, bit by bit.
 
-Stood in for: the action's tags (0x1ED38C, 0x5B33F8) and the start of one (0x1E1FF8). Not in ours, and stood in for by what does nothing: the mover (0x2B80C4), where it may not go
-(0x2BA748: it may), that it turns round (0x2BC504), the action at the end of a fall (0x353AF8, which `movements` has), what walking and being seen from the side show (0x3B0AE4,
+Stood in for: the action's tags (0x1ED38C, 0x5B33F8) and the start of one (0x1E1FF8). What `enemy_contacts` has, and is stood in for by what does nothing: the mover (0x2B80C4), where it may not go
+(0x2BA748: it may) and that it turns round (0x2BC504). Not in ours, and stood in for in the same way: the action at the end of a fall (0x353AF8, which `movements` has), what walking and being seen from the side show (0x3B0AE4,
 0x371FBC), and what the states do to the AI's path as they begin (0x371F74, 0x3B0F10, 0x3721E0).
 Not in it: a creature that follows the ground (0x2B9BAC, 0x2BBE28), one that walks on walls (0x2B71E4), an action whose motion the tree gives (0x5B4078, which `actions` has), the ground
 far under one that flies (in 0x329E08: the entity here has no colliders), and an interpolation part.
@@ -85,8 +85,10 @@ for at, its in {0x1B3180: lambda: guest.arg(0), 0x1ED38C: lambda: int(has(guest.
 
 
 class Original:
+    begin = staticmethod(guest.begin)
+
     def new(self, kind, own_speed, motion, friction, can_fall, state, relax, front, back, up, down, blend, up_from, down_from, turns, least, full, *angles):
-        guest.begin()
+        self.begin()
         for each, text in NAMES.items():
             guest.new_name(each, text.encode())
         for each in (0x708230, 0x7049F8):
@@ -254,7 +256,7 @@ def requests(rng):
             if what == "step":
                 yield what, some(DELTAS)
             elif what == "poke":
-                yield (what, *(a((0, 1)) for _ in range(2)), rng.randrange(6), a((0, 0, 1)), *(a((0, 1, 1)) for _ in range(4)), a((0, 1)), *(some(SPEEDS) for _ in range(3)), *(some((each,)) for each in way()), *way(), some(SMALL),
+                yield (what, *(a((0, 1)) for _ in range(2)), rng.randrange(7), a((0, 0, 1)), *(a((0, 1, 1)) for _ in range(4)), a((0, 1)), *(some(SPEEDS) for _ in range(3)), *(some((each,)) for each in way()), *way(), some(SMALL),
                        some(tuple(map(bits, (0, 0, 0.01, 1, -1)))), some(SPEEDS), some(tuple(map(bits, (1, 1, 0.6, -1)))), *(bits(rng.uniform(-3000, 3000)) for _ in range(3)), angle(), angle(), a((0, angle())),
                        a((0, 0, 1)), bits(rng.uniform(-50, 50)))
             elif what == "motion":

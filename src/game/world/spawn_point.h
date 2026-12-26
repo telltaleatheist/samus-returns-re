@@ -1,5 +1,7 @@
 // Where creatures come from: an entity of the level's list that has this part makes one when its group (spawn_group.h) says so. docs/spawning.md.
 #pragma once
+#include <memory>
+
 #include "game/base/string.h"
 #include "game/base/string_id.h"
 #include "game/world/component.h"
@@ -7,7 +9,10 @@
 
 namespace msr::game {
 
+class Collider;
 class CSpawnGroupComponent;
+class Shape;
+class Space;
 
 // Whether a pause is one: the original compares the bits with those of 1.2e-7.
 bool is_any_time(float seconds);
@@ -20,7 +25,7 @@ class CSpawnPointComponent : public CComponent {
     static void declare(Declare<CSpawnPointComponent>& d);           // @ 0x0038A50C
     const CClass* get_class() const override { return &s_class; }
 
-    CSpawnPointComponent() = default;                                // @ 0x0038B738
+    CSpawnPointComponent();                                          // @ 0x0038B738
     ~CSpawnPointComponent() override;                                // @ 0x0038B898
 
     void set_scenario_params(MemoryStream& given) override;          // @ 0x0038A608
@@ -35,6 +40,8 @@ class CSpawnPointComponent : public CComponent {
     void deactivate();                                               // @ 0x00389D00
     const char* group() const;                                       // its name. @ 0x005E5A24
     CSpawnGroupComponent* spawn_group() const;                       // or null. @ 0x00217048
+
+    void stay_within(Shape& shape);                                  // what it makes: a shape of the level's list, which deletes it. @ 0x0038AC48
 
     // So many seconds after its group began; below 0: whenever that was. @ 0x00389D90
     virtual bool may_make(float since_began);                        // vtable +0x80
@@ -53,7 +60,9 @@ class CSpawnPointComponent : public CComponent {
     bool m_needs_room = false;                       // +0x69, no one may stand there
     float m_not_before = 0;                          // +0x6C, seconds after its group began
     int32_t m_most = -1;                             // +0x70, of a group that makes one after the other; below 0: any number
-    // +0x74 not kept, 16 bytes: two shapes of the level, for what it makes
+    // +0x74 not kept, 8 bytes: a collider with a shape of the level's list and a space for it, for what it makes; nothing ported asks (0x0038A128)
+    std::unique_ptr<Collider> m_edge;                // +0x7C, the same for what stops what it makes, besides the level
+    std::unique_ptr<Space> m_within;                 // +0x80, that this is in
     StringId m_route;                                // +0x84, another; nothing ported asks
     bool m_is_kept = false;                          // +0x88, on the blackboard, whether it is on
     StringId m_was_on;                               // +0x8C, by this name
