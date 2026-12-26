@@ -2,7 +2,7 @@
 """How creatures move, ours (src/game/world/enemy_movement.h) against the original's: the three classes made (0x2BCD40, 0x34E318), told of their play (0x2B72A4, 0x2BC998, 0x34E150),
 taken into use anew (0x2B7698), put away (0x2B7F28), asked to go (0x2B8B7C, 0x34DF3C, 0x34DE50, 0x2B951C), in the air or out of it (0x2B7C24), given another state (0x2BC8A0), and
 their whole step in the air (0x2B7530 with 0x2BACF0, 0x2BA2B0, 0x3A12D8, 0x34E1E8, 0x34E1BC, 0x329E08 and what all movements share, 0x344EFC with 0x345384 among it). The settings,
-what the action says of itself, what it left behind of its motion and all that is around the creature are drawn. All that ours keeps is compared after each call, bit by bit.
+who hears of its steps (0x2B90FC, 0x2BA5B8, 0x6ABFB8), what the action says of itself, what it left behind of its motion and all that is around the creature are drawn. All that ours keeps is compared after each call, bit by bit.
 
 Stood in for: the action's tags (0x1ED38C, 0x5B33F8) and the start of one (0x1E1FF8). What `enemy_contacts` has, and is stood in for by what does nothing: the mover (0x2B80C4), where it may not go
 (0x2BA748: it may) and that it turns round (0x2BC504). Not in ours, and stood in for in the same way: the action at the end of a fall (0x353AF8, which `movements` has), what walking and being seen from the side show (0x3B0AE4,
@@ -138,6 +138,10 @@ class Original:
         guest.put(table + 8, 0x3E0000)                    # which kind it is: no polygons
         guest.put(handle := room(12), 0, 1000, self.floor)
         self.handle = handle
+        self.hear = [room(12), room(12)]
+        for i, each in enumerate(self.hear):
+            guest.put(each + 4, i, 0x3E0004)
+        guest.put(m + 0x308, room(64), 0, 16)             # who hears of a step: with room for them
         now["tags"] = set()
 
     def do(self, what, *given):
@@ -180,6 +184,8 @@ class Original:
             guest.put(self.animation + 0x48, cosine, 0, sine, x, 0, bits(1.0), 0, y, sine ^ 1 << 31, 0, cosine, z, 0, 0, 0, bits(1.0))
             guest.put(self.animation + 0xA0, 4)                                 # its matrix is known
             guest.put(self.animation + 0xA8, 3)
+        elif what == "hears":
+            guest.call(0x2B90FC if given[1] else 0x2BA5B8, m, self.hear[given[0]])
         elif what == "step":
             uc.reg_write(S0, given[0])
             guest.call(0x2B7530, m)
@@ -217,7 +223,9 @@ class Original:
 NAN = 0x7FC00000
 guest.CALLED[0x3E0000] = lambda: 1
 guest.HOOKS[0x3E0000] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=0x3E0000, end=0x3E0000)
-TAGS = ("Ignore_Gravity", "Flying", "Flying", "Flying", "Tweak_Fall_Action", "Ignore_Rotate_When_Moving", "Ignore_Rail", "Ignore_Movement", "Ignore_Motion_Speed", "Tweak_Motion_Speed", "Ghost_Time",
+guest.CALLED[0x3E0004] = lambda: said.append(f"{guest.arg(0)} hears {guest.arg(1)}") or 1
+guest.HOOKS[0x3E0004] = uc.hook_add(guest.UC_HOOK_CODE, guest.at_call, begin=0x3E0004, end=0x3E0004)
+TAGS = ("Ignore_Stopped", "Ignore_Gravity", "Flying", "Flying", "Flying", "Tweak_Fall_Action", "Ignore_Rotate_When_Moving", "Ignore_Rail", "Ignore_Movement", "Ignore_Motion_Speed", "Tweak_Motion_Speed", "Ghost_Time",
         "Ignore_Collision", "Ignore_Fall_End", "Ignore_Rotation", "Factor", "Names_Other", "Keeps", "Refused")     # the last four are the test's own
 SMALL = tuple(map(bits, (0, 0, 1, 1, -1, 0.6, -0.8, 0.8, -0.0, 0.0009, 0.001, 0.0011, 1e-40)))
 SPEEDS = tuple(map(bits, (0, 0, 0, 50, 49.9, 300, 301, 175, -120, 33.25, 0.001)))
@@ -247,6 +255,9 @@ def requests(rng):
             yield ("pre_begin_play",)
             yield ("begin_play",)
             begun = True
+        for who in (0, 1):
+            if rng.random() < 0.5:
+                yield "hears", who, a((0, 1, 1))
         for i in range(10):
             what = a(("step", "step", "step", "step", "poke", "poke", "motion", "ask_to_go", "ask_to_go", "ask_for", "calls", "renew", "put_away", "air_changed", "begin_play"))
             # A NaN stays, and the original's sine never ends with one: so they are drawn for a creature's last step only.
@@ -286,13 +297,15 @@ def main():
 
     theirs, count = Original(), 0
     before = None
-    for _ in range(2500):
+    for _ in range(2700):
         for line in requests(rng):
             wanted, got = theirs.do(*line), send(*line)
             count += 1
             found[line[0]] += 1
             if line[0] in ("step", "air_changed"):
                 for each in wanted:
+                    if each[2:7] == "hears":
+                        found[each[2:]] += 1
                     if each[:5] == "plays":
                         found[f"{line[0]} {each.split()[1]}"] += 1
                 if line[0] == "step" and before and wanted[-1] != before[-1]:
@@ -303,7 +316,7 @@ def main():
             if "7fc00000" in wanted[-1]:            # a place with a NaN in it, which a look straight up can make: the original's sine never ends with it
                 found["lost its place"] += 1
                 break
-    for case in ("step", "moved", "begin_play", "ask_to_go", "calls", "air_changed 'fall'", "air_changed 'other'", *(f"step '{each}'" for each in ("glide", "relax", "front", "back", "up", "down"))):
+    for case in ("hears 1", "hears 2", "hears 3", "hears 6", "step", "moved", "begin_play", "ask_to_go", "calls", "air_changed 'fall'", "air_changed 'other'", *(f"step '{each}'" for each in ("glide", "relax", "front", "back", "up", "down"))):
         if found[case] < 50:
             raise SystemExit(f"hardly any case of {case}: {found}")
     print(f"{count} requests alike, {found['step']} steps, {found['moved']} of them with a change of place")

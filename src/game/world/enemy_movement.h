@@ -7,8 +7,17 @@
 
 namespace msr::game {
 
-// vtable 0x006CD730. Left out: what one with `along_ground` does (0x002B9BAC, 0x002BBE28), so it stays where it is; that the ground it stands on knows of
-// it (+0x1F4, 0x002B9584); and who hears how a step ended (+0x304).
+// Who hears how each step of a creature's movement went.
+class StepListener {
+ public:
+    static constexpr uint32_t k3dsSize = 0xC;
+    enum class How : int32_t { kStays = 1, kForward = 2, kBack = 3, kStopped = 6 };   // up and down count as back
+    virtual ~StepListener() = default;
+    virtual void stepped(How how) = 0;
+};
+
+// vtable 0x006CD730. Left out: what one with `along_ground` does (0x002B9BAC, 0x002BBE28), so it stays where it is; and that the ground it stands on
+// knows of it (+0x1F4, 0x002B9584).
 class CEnemyMovement : public CCharacterMovement {
  public:
     using State = CCharClassEnemyMovement::State;
@@ -46,6 +55,9 @@ class CEnemyMovement : public CCharacterMovement {
 
     void set_state(MemoryStream& given);                             // "SetState". @ 0x002BC8A0
 
+    void tells(StepListener& who);                                   // from now on. @ 0x002B90FC
+    void no_longer_tells(const StepListener& who);                   // @ 0x002BA5B8
+
     Vector3 asked_way{0, 0, 0};                      // +0x1F8, for the next step
     Vector3 asked_look{0, 0, 0};                     // +0x204
     float asked_how_much = 0;                        // +0x210
@@ -63,7 +75,7 @@ class CEnemyMovement : public CCharacterMovement {
     bool looks_right = true;                         // +0x25C, as it began
     // +0x260 not kept, 161 bytes: along the ground
     bool takes_class_scale = false;                  // +0x301, at each step
-    // +0x304 not kept, 80 bytes: who hears how a step ended
+    List<StepListener*> listeners;                   // +0x308. In the original with those who join and leave while they are told (+0x320, +0x338), for after it
     float seconds_flying = 0;                        // +0x354
     float seconds_not_flying = 0;                    // +0x358
     // +0x35C not kept, 1 byte: it looks for ground to follow
@@ -80,6 +92,7 @@ class CEnemyMovement : public CCharacterMovement {
     bool turned_by_action() const;                                   // @ 0x005B3F00
     bool is_turned(StepFrame& frame) const;                          // from one side to the other in this step, by its settings; in 0x002BACF0
     void move_through_level(StepFrame& frame);                       // vtable +0x108. @ 0x002B80C4
+    void tell_step() const;                                          // @ 0x006ABFB8
     void end_fall_or_stop();                                         // vtable +0x110. @ 0x002B8050
     StringId stopped_action() const;                                 // as its state has it, vtable +0x20 of that. @ 0x00371F58, 0x003B0ACC, 0x003A12CC, 0x00371FB0
     // Starts the action for how it moves, and goes by that one instead. Not when that one can't go anywhere. @ 0x002BA2B0

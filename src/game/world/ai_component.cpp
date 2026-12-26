@@ -26,10 +26,8 @@ using crt::canonical;
 
 constinit CClass CCharClassAIComponent::s_class = an_abstract_class<CCharClassAIComponent, CCharClassComponent>("CCharClassAIComponent");
 constinit CClass CCharClassBehaviorTreeAIComponent::s_class = a_class<CCharClassBehaviorTreeAIComponent, CCharClassAIComponent>("CCharClassBehaviorTreeAIComponent");
-constinit CClass CCharClassGulluggAIComponent::s_class = a_class<CCharClassGulluggAIComponent, CCharClassBehaviorTreeAIComponent>("CCharClassGulluggAIComponent");
 constinit CClass CAIComponent::s_class = an_abstract_class<CAIComponent, CComponent>("CAIComponent");
 constinit CClass CBehaviorTreeAIComponent::s_class = an_abstract_class<CBehaviorTreeAIComponent, CAIComponent>("CBehaviorTreeAIComponent");
-constinit CClass CGulluggAIComponent::s_class = a_class<CGulluggAIComponent, CBehaviorTreeAIComponent>("CGulluggAIComponent");
 
 namespace {
 constexpr Choices<ElectrifiedReaction>::Choice kReactionNames[] = {
@@ -104,13 +102,7 @@ CCharClassBehaviorTreeAIComponent::~CCharClassBehaviorTreeAIComponent() {
 void CCharClassBehaviorTreeAIComponent::after_reading() {
     if (g_behavior_tree_files && !m_tree.empty()) g_behavior_tree_files->use(m_tree);
     add_presets();
-}
-void CCharClassGulluggAIComponent::declare(Declare<CCharClassGulluggAIComponent>&) {}
-
-// Left out: +0x5C, which is set too and which nothing ported asks.
-void CCharClassGulluggAIComponent::set_defaults() {
-    CCharClassBehaviorTreeAIComponent::set_defaults();
-    m_same_from_both_sides = true;
+    add_attacks();
 }
 
 namespace {
@@ -141,7 +133,6 @@ void CAIComponent::declare(Declare<CAIComponent>& d) {
     d.property<&C::m_no_attacks>("m_bIgnoreAttack", false);
 }
 void CBehaviorTreeAIComponent::declare(Declare<CBehaviorTreeAIComponent>&) {}
-void CGulluggAIComponent::declare(Declare<CGulluggAIComponent>&) {}
 
 uint32_t CAIComponent::section() {
     static const StringId kParams("Params");

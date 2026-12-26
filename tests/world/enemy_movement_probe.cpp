@@ -24,6 +24,7 @@
 #include "game/world/action_tags.h"
 #include "game/world/ai_attack_component.h"
 #include "game/world/ai_component.h"
+#include "game/world/gullugg_ai.h"
 #include "game/world/ai_navigation.h"
 #include "game/world/animation_component.h"
 #include "game/world/enemy_movement.h"
@@ -48,6 +49,11 @@ struct Life : CCharacterLifeComponent {
 struct Plain : CGulluggAIComponent {                 // of a creature that goes by its actions alone
     bool goes_by_motion_speed() const override { return false; }
 };
+struct Hears : StepListener {
+    explicit Hears(int its) : number(its) {}
+    void stepped(How how) override { std::printf("%d hears %d\n", number, int(how)); }
+    int number;
+} hears[] = {Hears(0), Hears(1)};
 struct Player : CPlayerMovement {
     void let_run(bool) override {}
     void landed() override {}
@@ -278,6 +284,10 @@ int main() {
         } else if (what == "step") {
             attack_part.m_met = attack_part.m_met_wall = false;
             its->take_step(real());
+        } else if (what == "hears") {            // from now on, or no longer
+            Hears& who = hears[next()];
+            if (next()) its->tells(who);
+            else its->no_longer_tells(who);
         } else if (what == "ask_to_go" || what == "ask_for") {
             const uint32_t given = next();
             const Vector3 way = three(), look = three();

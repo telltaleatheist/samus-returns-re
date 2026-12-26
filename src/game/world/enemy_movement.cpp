@@ -217,9 +217,29 @@ void CEnemyMovement::fly(float delta) {
     }
     if (0 < delta) find_real_speed(delta);
     end_fall_or_stop();
+    tell_step();
     const bool flies = is_flying();
     seconds_flying = flies ? canonical(seconds_flying + delta) : 0;
     seconds_not_flying = flies ? 0 : canonical(seconds_not_flying + delta);
+}
+
+// One that does already goes last.
+void CEnemyMovement::tells(StepListener& who) {
+    no_longer_tells(who);
+    listeners.append(&who);
+}
+
+void CEnemyMovement::no_longer_tells(const StepListener& who) {
+    const auto at = std::find(listeners.begin(), listeners.end(), &who);
+    if (at != listeners.end()) listeners.remove_at(uint32_t(at - listeners.begin()));
+}
+
+void CEnemyMovement::tell_step() const {
+    using How = StepListener::How;
+    if (shows == 0 || (shows == 6 && action_has(*entity, "Ignore Stopped"))) return;
+    const How how = shows == 6 ? How::kStopped : shows > 2 ? How::kBack : How(shows);
+    const List<StepListener*> all(listeners);            // who joins or leaves meanwhile does so after this
+    for (StepListener* const each : all) each->stepped(how);
 }
 
 // Left out: a function that has the say in place of its state (+0x3C4).

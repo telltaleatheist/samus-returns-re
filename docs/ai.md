@@ -1,8 +1,8 @@
 # What creatures do: the AI part
 
 A creature's AI is a part of it, a `CAIComponent` (`ai_component.h`, vtable 0x6CC11C). It knows how things are around the creature, and has a state that says what it does. Most creatures' state goes
-through a behavior tree. Ported are the part's life, its step, the states, what scripts give it, and the tree with the nodes that the gullugg's has. Whether an attack may begin is too, but no creature has one, so it
-goes through its tree and is told to stand, where to look and to follow a path, but not to attack. How it moves when it is told: [enemy-movement.md](enemy-movement.md). How it hurts who touches it: [attacks.md](attacks.md).
+through a behavior tree. Ported are the part's life, its step, the states, what scripts give it, and the tree with the nodes that the gullugg's has. So is the
+gullugg's attack; no other creature has one. How it moves when it is told: [enemy-movement.md](enemy-movement.md). How it hurts who touches it: [attacks.md](attacks.md).
 Of the 3DS's classes with an AI of their own, ours has the gullugg's (`CGulluggAIComponent`), a flying creature.
 
 ## A step (0x25B630)
@@ -114,7 +114,7 @@ Its settings name the creature's life ([life.md](life.md)). One whose AI says so
 
 - **Of the tree:** that a creature may wait for its attack (0x371BEC, and in 0x371E48) and what nodes hear of events (0x371DB8). `CTargetDistanceCondition` (0x2919D8). An action that waits for its own end, or begins where the last one was (in 0x280D88). A
   vector among a file's values. A node that a script adds (0x27AC1C). The classes of nodes that only other creatures' trees have.
-- **Attacks:** 0x5BABF4, 0x256930, the settings' +0x30, the gullugg's 0x412364 and 0x4125C0; which comes next (0x258794); and the object at `*0x76F228` where those wait who want to attack (0x15D4F0, 0x15CF18,
+- **Attacks:** 0x5BABF4, 0x256930, the settings' +0x30; which comes next (0x258794); and the object at `*0x76F228` where those wait who want to attack (0x15D4F0, 0x15CF18,
   0x180B24, 0x274AB8).
 - **Paths:** whether a target can be reached by one (0x2590FC, 0x38D43C, 0x38D180); a path
   along the ground, for those who walk (0x25A344).
@@ -123,7 +123,7 @@ Its settings name the creature's life ([life.md](life.md)). One whose AI says so
 - **Effects:** of the crazy (0x255EFC, 0x2657FC), the electrified, and an electric area (0x24A3CC, 0x24A70C, 0x5A3060).
 - **Its script's functions:** `PreBeginPlay`, `ConfigureEnemyDef`, `BeginPlay` (0x203D84, 0x25C1AC), and the one when a spawn point made it (0x25C400).
 - A vector by `AddBlackboardParam`; a target that its own part for it names (+0x198 of the entity); a boss that is a placeholder (0x5A079C), and a placeholder's look (0x553F20); whether one without a model is
-  in view (0x1BE718), which ours takes to be; whether the gullugg goes up or down (+0x920, 0x3685A4).
+  in view (0x1BE718), which ours takes to be.
 
 ## Tests
 

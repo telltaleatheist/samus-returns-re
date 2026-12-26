@@ -24,6 +24,7 @@
 #include "game/graphics/screen_point.h"
 #include "game/world/action_tags.h"
 #include "game/world/ai_component.h"
+#include "game/world/gullugg_ai.h"
 #include "game/world/ai_navigation.h"
 #include "game/world/ai_path_following.h"
 #include "game/world/animation_component.h"

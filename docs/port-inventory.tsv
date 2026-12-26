@@ -8042,7 +8042,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002B8AE8	148	40	fields	884	enemies	high	class 00799CD4: fields	src/game/world/enemy_movement.cpp CEnemyMovement::declare	registrations	
 002B8B7C	212			884	enemies	high	file 884: between 002B8AE8 and 002B93FC	src/game/world/enemy_movement.cpp CEnemyMovement::ask_to_go	enemy_movement	
 002B8C50	1196	16		884	enemies	high	file 884: between 002B8AE8 and 002B93FC			
-002B90FC	516			884	enemies	high	file 884: between 002B8AE8 and 002B93FC			
+002B90FC	516			884	enemies	high	file 884: between 002B8AE8 and 002B93FC	src/game/world/enemy_movement.cpp CEnemyMovement::tells	enemy_movement	
 002B9300	252			884	enemies	high	file 884: between 002B8AE8 and 002B93FC			
 002B93FC	288	20		884	enemies	high	class 00799CD4: vtable			
 002B951C	104			884	enemies	high	file 884: between 002B93FC and 002B99E8	src/game/world/enemy_movement.cpp CEnemyMovement::ask_for	enemy_movement	
@@ -8053,7 +8053,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 002B9BA4	8			884	enemies	high	file 884: between 002B99E8 and 002B9BAC	src/game/world/enemy_movement.h CEnemyMovement::turns_as_it_moves	enemy_movement	
 002B9BAC	1796	80		884	enemies	high	file 884: reads its variable 00799D3C			
 002BA2B0	776	24		884	enemies	high	file 884: reads its variable 00799CF4	src/game/world/enemy_movement.cpp CEnemyMovement::show_move	enemy_contacts enemy_movement	
-002BA5B8	400			884	enemies	high	file 884: between 002BA2B0 and 002BACF0			
+002BA5B8	400			884	enemies	high	file 884: between 002BA2B0 and 002BACF0	src/game/world/enemy_movement.cpp CEnemyMovement::no_longer_tells	enemy_movement	
 002BA748	1120	24		884	enemies	high	file 884: between 002BA2B0 and 002BACF0	src/game/world/enemy_movement.cpp CEnemyMovement::may_go	enemy_contacts	
 002BABA8	224	4		884	enemies	high	file 884: between 002BA2B0 and 002BACF0			
 002BAC88	104			884	enemies	high	file 884: between 002BA2B0 and 002BACF0			
@@ -9953,18 +9953,18 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00330488	68	8		441	enemies	high	class 007862B4: sets its vtable			
 003304CC	16			441	enemies	high	class 007862B4: vtable			
 003304DC	4			441	enemies	high	class 007862B4: vtable			
-003304E0	64		create	445	enemies	high	class 007864E4: create			
-00330520	32			445	enemies	high	file 445: between 003304E0 and 00330540			
-00330540	4		fields	445	enemies	high	class 007864E4: fields			
-00330544	192	16		445	enemies	high	class 007864E4: vtable			
-00330604	408	40		445	enemies	high	file 445: reads its variable 0072EF08			
-0033079C	376	12		445	enemies	high	class 007864E4: vtable			
-00330914	648	36		445	enemies	high	class 007864E4: vtable			
-00330B9C	836	32		445	enemies	high	class 007864E4: vtable			
-00330EE0	56			445	enemies	high	class 007864E4: vtable			
-00330F18	100	16		445	enemies	high	class 007864E4: constructor			
-00330F7C	116	8		445	enemies	high	class 007864E4: vtable			
-00330FF0	108	8		445	enemies	high	class 007864E4: vtable			
+003304E0	64		create	445	enemies	high	class 007864E4: create	src/game/world/gullugg_ai.h CGulluggDiveAttack::CGulluggDiveAttack		
+00330520	32			445	enemies	high	file 445: between 003304E0 and 00330540	src/game/world/gullugg_ai.cpp CGulluggDiveAttack::stepped	gullugg_dive spawns_in_play	
+00330540	4		fields	445	enemies	high	class 007864E4: fields	src/game/world/gullugg_ai.h CGulluggDiveAttack::declare		
+00330544	192	16		445	enemies	high	class 007864E4: vtable	src/game/world/gullugg_ai.cpp CGulluggDiveAttack::met	gullugg_dive spawns_in_play	
+00330604	408	40		445	enemies	high	file 445: reads its variable 0072EF08	src/game/world/gullugg_ai.cpp CGulluggDiveAttack::show_end	gullugg_dive spawns_in_play	
+0033079C	376	12		445	enemies	high	class 007864E4: vtable	src/game/world/gullugg_ai.cpp CGulluggDiveAttack::ends	gullugg_dive spawns_in_play	
+00330914	648	36		445	enemies	high	class 007864E4: vtable	src/game/world/gullugg_ai.cpp CGulluggDiveAttack::step	gullugg_dive spawns_in_play	
+00330B9C	836	32		445	enemies	high	class 007864E4: vtable	src/game/world/gullugg_ai.cpp CGulluggDiveAttack::begins	gullugg_dive spawns_in_play	
+00330EE0	56			445	enemies	high	class 007864E4: vtable	src/game/world/gullugg_ai.cpp CGulluggDiveAttack::take_settings	gullugg_dive spawns_in_play	
+00330F18	100	16		445	enemies	high	class 007864E4: constructor	src/game/world/gullugg_ai.h CGulluggDiveAttack::CGulluggDiveAttack	gullugg_dive spawns_in_play	
+00330F7C	116	8		445	enemies	high	class 007864E4: vtable	src/game/world/gullugg_ai.h CGulluggDiveAttack::~CGulluggDiveAttack		
+00330FF0	108	8		445	enemies	high	class 007864E4: vtable	src/game/world/gullugg_ai.h CGulluggDiveAttack::~CGulluggDiveAttack		
 0033105C	392	4			enemies	likely	related code 1.00, strength 3.8: neighbors, callers			
 003311E4	140	12	create	452	enemies	high	class 007868C0: create			
 00331270	172	28		452	enemies	high	file 452: reads its variable 0072FA38			
@@ -10709,10 +10709,10 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003684C0	44	4		443	enemies	high	class 007863CC: constructor			
 003684EC	40	4		443	enemies	high	class 007863CC: vtable			
 00368514	36	4		443	enemies	high	class 007863CC: vtable			
-00368538	104	8	create	447	enemies	high	class 007865FC: create			
-003685A0	4		fields	447	enemies	high	class 007865FC: fields			
-003685A4	68			447	enemies	high	class 007865FC: vtable			
-003685E8	100			447	enemies	high	class 007865FC: vtable			
+00368538	104	8	create	447	enemies	high	class 007865FC: create	src/game/world/gullugg_ai.cpp CGulluggAIComponent		
+003685A0	4		fields	447	enemies	high	class 007865FC: fields	src/game/world/gullugg_ai.h CGulluggAIComponent::declare		
+003685A4	68			447	enemies	high	class 007865FC: vtable	src/game/world/gullugg_ai.cpp CGulluggAIComponent::step	gullugg_dive	
+003685E8	100			447	enemies	high	class 007865FC: vtable	src/game/world/gullugg_ai.cpp CGulluggAIComponent::take_settings	gullugg_dive	
 0036864C	40	4		447	enemies	high	class 007865FC: vtable			
 00368674	96	8	create	464	enemies	high	class 00786F50: create			
 003686D4	4		fields	464	enemies	high	class 00786F50: fields			
@@ -13142,8 +13142,8 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 003FDBEC	24	4		440	enemies	high	class 00786228: sets its vtable			
 003FDC04	16			440	enemies	high	class 00786228: vtable			
 003FDC14	4			440	enemies	high	class 00786228: vtable			
-003FDC18	64	4	create	444	enemies	high	class 00786458: create			
-003FDC58	4		fields	444	enemies	high	class 00786458: fields			
+003FDC18	64	4	create	444	enemies	high	class 00786458: create	src/game/world/gullugg_ai.cpp CCharClassGulluggDiveAttack		
+003FDC58	4		fields	444	enemies	high	class 00786458: fields	src/game/world/gullugg_ai.h CCharClassGulluggDiveAttack::declare		
 003FDC5C	24	4		444	enemies	high	class 00786458: sets its vtable			
 003FDC74	16			444	enemies	high	class 00786458: vtable			
 003FDC84	4			444	enemies	high	class 00786458: vtable			
@@ -13419,9 +13419,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 004122D4	48	4		442	enemies	high	class 00786340: constructor			
 00412304	36	4		442	enemies	high	class 00786340: vtable			
 00412328	32	4		442	enemies	high	class 00786340: vtable			
-00412348	28			446	enemies	high	class 00786570: vtable	src/game/world/ai_component.cpp CCharClassGulluggAIComponent::set_defaults	registrations	
-00412364	604	48		446	enemies	high	class 00786570: vtable			
-004125C0	164			446	enemies	high	class 00786570: vtable			
+00412348	28			446	enemies	high	class 00786570: vtable	src/game/world/gullugg_ai.cpp CCharClassGulluggAIComponent::set_defaults	registrations	
+00412364	604	48		446	enemies	high	class 00786570: vtable	src/game/world/gullugg_ai.cpp CCharClassGulluggAIComponent::add_attacks	gullugg_dive	
+004125C0	164			446	enemies	high	class 00786570: vtable	src/game/world/gullugg_ai.h CCharClassGulluggAIComponent::add_presets		
 00412664	96	4	create	446	enemies	high	class 00786570: create			
 004126C4	4		fields	446	enemies	high	class 00786570: fields			
 004126C8	36	4		446	enemies	high	class 00786570: vtable			
@@ -18019,7 +18019,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 00592FB4	112	8		839	engine	high	file 839: between 00592F50 and 00593024			
 00593024	32	4		839	engine	high	class 00798904: accessor			
 00593044	132			839	engine	high	class 00798904: accessor			
-005930C8	116			839	engine	high	file 839: between 00593044 and 0059313C			
+005930C8	116			839	engine	high	file 839: between 00593044 and 0059313C	src/game/world/gullugg_ai.cpp CGulluggDiveAttack::look_ahead	gullugg_dive	
 0059313C	68	8		839	engine	high	class 00798904: accessor			
 00593180	28	4		839	engine	high	file 839: between 0059313C and 0059319C	src/game/world/callbacks_component.cpp CCallbacksComponent::goes_in	callbacks callbacks_real spawns_in_play	
 0059319C	132			839	engine	high	class 00798904: accessor			
@@ -18894,9 +18894,9 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B0384	12	4	returns constant	428	enemies	high	class 00785B90: vtable			
 005B0390	108	4		441	enemies	high	class 007862B4: vtable			
 005B03FC	12	4	returns constant	441	enemies	high	class 007862B4: vtable			
-005B0408	476	20		445	enemies	high	class 007864E4: vtable			
-005B05E4	328	44		445	enemies	high	class 007864E4: vtable			
-005B072C	12	4	returns constant	445	enemies	high	class 007864E4: vtable			
+005B0408	476	20		445	enemies	high	class 007864E4: vtable	src/game/world/gullugg_ai.cpp CGulluggDiveAttack::may_be_chosen	gullugg_dive	
+005B05E4	328	44		445	enemies	high	class 007864E4: vtable	src/game/world/gullugg_ai.cpp CGulluggDiveAttack::action	gullugg_dive	
+005B072C	12	4	returns constant	445	enemies	high	class 007864E4: vtable	src/game/world/gullugg_ai.h CGulluggDiveAttack::get_class		
 005B0738	8				enemies	likely	related code 1.00, strength 2.0: neighbors			
 005B0740	12	4	returns constant	452	enemies	high	class 007868C0: vtable			
 005B074C	108			450	enemies	high	class 007867A8: vtable			
@@ -19040,7 +19040,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 005B6750	1024	20			unknown	none	no evidence			
 005B6B50	12	4	returns constant	433	enemies	high	class 00785E60: vtable			
 005B6B5C	12	4	returns constant	443	enemies	high	class 007863CC: vtable			
-005B6B68	8				enemies	likely	related code 1.00, strength 2.0: neighbors	src/game/world/ai_component.h CGulluggAIComponent::goes_by_motion_speed	enemy_movement	
+005B6B68	8				enemies	likely	related code 1.00, strength 2.0: neighbors	src/game/world/gullugg_ai.h CGulluggAIComponent::goes_by_motion_speed	enemy_movement	
 005B6B70	12	4	returns constant	447	enemies	high	class 007865FC: vtable			
 005B6B7C	12	4	returns constant	464	enemies	high	class 00786F50: vtable			
 005B6B88	528	16		158	enemies	high	class 0077C270: vtable			
@@ -22566,7 +22566,7 @@ address	size	inline_data	kind	file	subsystem	confidence	evidence	ported_where	re
 006AB64C	208	4			samus	likely	related code 0.94, strength 2.5: callers, shared data			
 006AB71C	1996				samus	weak	related code 0.74, strength 2.8: callers, neighbors			
 006ABEE8	208	4			enemies	likely	related code 0.91, strength 2.5: callers, shared data			
-006ABFB8	1996				enemies	likely	related code 1.00, strength 3.8: neighbors, callers			
+006ABFB8	1996				enemies	likely	related code 1.00, strength 3.8: neighbors, callers	src/game/world/enemy_movement.cpp CEnemyMovement::tell_step	enemy_movement	
 006AC784	208	4			enemies	likely	related code 0.85, strength 2.8: callers, shared data			
 006AC854	208	4			unknown	none	no evidence			
 006AC924	192	4		959	sdk	high	same code as A Link Between Worlds 006760E0			

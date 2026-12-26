@@ -311,6 +311,7 @@ add_library(msr_game STATIC
   src/game/world/ai_states.cpp
   src/game/world/enemy_life.cpp
   src/game/world/enemy_movement.cpp
+  src/game/world/gullugg_ai.cpp
   src/game/world/action_asked.cpp
   src/game/world/enemy_movement_settings.cpp
   src/game/world/life_component.cpp
@@ -527,6 +528,8 @@ add_executable(ai_attack_probe EXCLUDE_FROM_ALL tests/world/ai_attack_probe.cpp)
 target_link_libraries(ai_attack_probe PRIVATE msr_game)
 add_executable(attack_choice_probe EXCLUDE_FROM_ALL tests/world/attack_choice_probe.cpp)
 target_link_libraries(attack_choice_probe PRIVATE msr_game)
+add_executable(gullugg_dive_probe EXCLUDE_FROM_ALL tests/world/gullugg_dive_probe.cpp)
+target_link_libraries(gullugg_dive_probe PRIVATE msr_game)
 add_executable(damage_probe EXCLUDE_FROM_ALL tests/world/damage_probe.cpp)
 target_link_libraries(damage_probe PRIVATE msr_game)
 add_executable(enemy_life_probe EXCLUDE_FROM_ALL tests/world/enemy_life_probe.cpp)

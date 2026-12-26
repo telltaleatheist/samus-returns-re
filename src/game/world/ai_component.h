@@ -29,6 +29,7 @@ class CCharClassAIComponent : public CCharClassComponent {
 
     virtual void add_states(AIStateMachine& to, CEntity& creature) const;   // vtable +0x24. @ 0x005BA960
     virtual void add_presets() {}                    // vtable +0x50, the ways in which it may attack. @ 0x004384C4
+    virtual void add_attacks() {}                    // vtable +0x54, the settings of its attacks. @ 0x004384C0
 
     int32_t m_presets = 0;                           // +0x30, how many
 
@@ -75,17 +76,6 @@ class CCharClassBehaviorTreeAIComponent : public CCharClassAIComponent {
     void after_reading() override;                                             // @ 0x00438520
 
     StringId m_tree;                                 // +0x120, the file's path
-};
-
-// Left out: its attack (0x00412364). vtable 0x006DCE58
-class CCharClassGulluggAIComponent : public CCharClassBehaviorTreeAIComponent {
- public:
-    static constexpr uint32_t k3dsSize = 0x1A8;
-    static CClass s_class;   // @ 0x00786570
-    static void declare(Declare<CCharClassGulluggAIComponent>& d);
-    const CClass* get_class() const override { return &s_class; }
-    void set_defaults() override;                                              // @ 0x00412348
-    void add_presets() override { ++m_presets; }     // Left out: the preset itself. @ 0x004125C0
 };
 
 // vtable 0x006CC11C
@@ -229,16 +219,6 @@ class CBehaviorTreeAIComponent : public CAIComponent {
     static void declare(Declare<CBehaviorTreeAIComponent>& d);
     const CClass* get_class() const override { return &s_class; }
     void came_from_point() override;                                 // its values are those of its tree's file. @ 0x005C9614
-};
-
-// Left out: its attack (+0x8D8), and with its movement whether it is going up or down (+0x920, 0x003685A4). vtable 0x006D3AF8
-class CGulluggAIComponent : public CBehaviorTreeAIComponent {
- public:
-    static constexpr uint32_t k3dsSize = 0x924;
-    static CClass s_class;   // @ 0x007865FC
-    static void declare(Declare<CGulluggAIComponent>& d);
-    const CClass* get_class() const override { return &s_class; }
-    bool goes_by_motion_speed() const override { return true; }      // @ 0x005B6B68
 };
 
 // Whom it is after: the player, for one that isn't the player. Left out: another that its own part for it names (+0x198). @ 0x0019E80C

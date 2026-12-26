@@ -49,6 +49,11 @@ it is stopped: what it shows (+0x21C) becomes 6.
 **Where it may not go** (0x2BA748): into the box around the player. It ends as far before that as its class is long, or stays where it is if that would be behind it. Without `is_limited` (+0x21D) it goes there.
 Its [navigation](ai.md) has the last word, and in the original that takes the place of the end before the player: so only one without a navigation keeps off her. No mode of a navigation says no.
 
+## Who hears of a step
+
+After each step those who asked for it hear how it went (0x6ABFB8, the list at +0x308): it stays, 1; forward, 2; back, up or down, 3; or something stopped it, 6, but not in an action with the tag "Ignore Stopped". Who asks again goes
+last. The gullugg's [dive](attacks.md) ends by that. In the original the attack part of each creature hears of it too (0x3253D0), for two attacks of others.
+
 ## Not ported yet
 
 - **That one seen from the side is on its other side after a turn** (0x34E040), for the names of its actions; and how an interpolation part goes to new angles.
@@ -57,7 +62,7 @@ Its [navigation](ai.md) has the last word, and in the original that takes the pl
 - With +0x3DC it goes on in another direction once at least; nothing found sets it.
 - **Along the ground:** 0x2B9BAC, 0x2BBE28, and the creatures that walk on walls (0x2B71E4).
 - What walking and being seen from the side show (0x3B0AE4, 0x371FBC), and what the states do to the AI's path as they begin and end (0x371F74, 0x3B0F10, 0x3721E0).
-- Who hears how a step ended (+0x304), and a push for a time (+0x15C, in 0x345384).
+- A push for a time (+0x15C, in 0x345384).
 
 ## Tests
 

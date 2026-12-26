@@ -1,6 +1,7 @@
 // The game itself, without a window, in the first level with the player. She is put into the areas of spawn groups, and what their points make is looked at: whose
 // area she is in has its creatures, each one where its point says and of the kind it says, in the level, on, with a model; the others have none. Then she goes away and
-// comes back, twice: the living are gone and there again; one that died is there again only after its group's pause. A script hears of each that is made. At last a gullugg flies along its path.
+// comes back, twice: the living are gone and there again; one that died is there again only after its group's pause. A script hears of each that is made. At last a gullugg flies along its path,
+// and dives at her.
 // With "all" every group of the level makes its creatures at once, wherever it is, and it prints what a step takes before and after. No test runs that.
 // With MSR_PICTURES, a folder, pictures are saved there, which asks the graphics card. The dump is MSR_DUMP's; saves go into a folder made for this.
 #include <algorithm>
@@ -30,9 +31,12 @@
 #include "game/script/script_host.h"
 #include "game/tunables/balance_file.h"
 #include "game/world/actor_class.h"
+#include "game/world/action_tags.h"
+#include "game/world/ai_attack_component.h"
 #include "game/world/ai_path_following.h"
 #include "game/world/entity_lists.h"
 #include "game/world/entity_store.h"
+#include "game/world/gullugg_ai.h"
 #include "game/world/level_shapes.h"
 #include "game/world/life_component.h"
 #include "game/world/model_component.h"
@@ -49,7 +53,7 @@ using namespace msr::game;
 
 namespace {
 
-constexpr uint32_t kAsk = 60, kPut = 200, kMeasured = 120;
+constexpr uint32_t kAsk = 60, kPut = 200, kMeasured = 120, kFlies = kPut + 620, kDives = kFlies + 95, kSeen = 70;
 constexpr int kAcross = gfx::SettingsRenderer::kAcross, kLength = gfx::SettingsRenderer::kTopLength;
 const char* const pictures = std::getenv("MSR_PICTURES");
 bool all_at_once = false;
@@ -260,6 +264,49 @@ void sees_one_fly(uint32_t frame, CEntity& samus) {
     }
 }
 
+// The same gullugg. She stands on the ground below its path, on its left; it shows that it will dive at her, does, hurts her, and goes back to its path.
+void sees_one_dive(uint32_t frame, CEntity& samus) {
+    static const StringId kGroup("SpawnGroup036");
+    static const char* const kActions[] = {"attackleftinit", "attackleft", "attackleftend", "relax"};
+    static uint32_t shown = 0, since[4] = {};
+    static float energy = 0, taken = 0;
+    static bool straight = true, back = false;
+    static Vector3 before{0, 0, 0};
+    const auto all = groups();
+    const auto group = std::ranges::find_if(all, [](const auto* each) { return each->entity->name == kGroup; });
+    if (group == all.end()) return;
+    const Vector3 from = (*group)->m_points[0]->entity->place.place();
+    if (frame == 0) return samus.put_at(ground_under(samus, {from.x + 150, from.y, samus.place.place().z}));
+    const CEntity* const flies = (*group)->m_points[0]->m_last.get();
+    const auto* const ai = flies ? dynamic_cast<const CGulluggAIComponent*>(flies->way(Way::kAI)) : nullptr;
+    const auto* const part = flies ? dynamic_cast<const CAIAttackComponent*>(flies->way(Way::kAIAttack)) : nullptr;
+    const CLifeComponent* const life = life_of(samus);
+    if (!ai || !part || !life) return check(false, "the gullugg and she live");
+    const Vector3 at = flies->place.place();
+    if (shown < 4 && (shown == 0 || shown == 3 || part->m_attack) && plays_action(*flies, kActions[shown])) {
+        if (shown == 0) energy = life->life();
+        if (shown < 3 || !part->m_attack) {
+            since[shown] = frame;
+            save(std::string("dive_") + kActions[shown++]);
+        }
+    }
+    if (shown == 2 && frame > since[1] + 2) {        // along the line that it chose as it began
+        const Vector3 &a = ai->m_dive.m_from, &b = ai->m_dive.m_to;
+        const float x = b.x - a.x, y = b.y - a.y, across = (x * (at.y - before.y) - y * (at.x - before.x)) / std::sqrt(x * x + y * y);
+        straight = straight && std::abs(across) <= 5;
+        if ((frame - since[1]) % 4 == 0) save("dives_" + std::to_string(frame - since[1]));
+    }
+    if (shown > 0 && !(taken > 0) && life->life() < energy) taken = energy - life->life(), save("dive_hurts");
+    if (shown == 4 && ai->m_is_on_path) back = true;
+    before = at;
+    if (frame != kSeen) return;
+    std::printf("  it shows it at %u, dives at %u, ends at %u and %u; she loses %.1f\n", since[0], since[1], since[2], since[3], double(taken));
+    check(shown == 4 && since[0] < since[1] && since[1] < since[2] && since[2] < since[3], "it shows that it will dive, dives, and ends that");
+    check(straight, "it dives in a straight line");
+    check(taken > 0, "that takes energy from her");
+    check(back && ai->m1A4 > 0 && !part->m_attack, "then it goes back to its path, and doesn't attack again at once");
+}
+
 double seconds_of_work() { return double(std::clock()) / CLOCKS_PER_SEC; }
 
 void at_step(uint32_t frame) {
@@ -302,7 +349,8 @@ void at_step(uint32_t frame) {
         }
     } else {
         looks_at_one(frame, *samus);
-        if (frame >= kPut + 620) sees_one_fly(frame - kPut - 620, *samus);
+        if (frame >= kFlies && frame < kDives) sees_one_fly(frame - kFlies, *samus);
+        if (frame >= kDives) sees_one_dive(frame - kDives, *samus);
     }
     keeper.told.clear();
 }
@@ -330,11 +378,11 @@ int main(int count, char** given) {
         if (!files->sets_read || !load_tunables(files->devices)) return std::fprintf(stderr, "the dump's files can't be read\n"), 1;
         PcInput input{ControlSettings{}};
         MadeUpInput looks{{}};
-        run_game(all_at_once ? kPut + 2 * kMeasured + 40 : kPut + 715, input, *files, nullptr, &looks);
+        run_game(all_at_once ? kPut + 2 * kMeasured + 40 : kDives + kSeen + 1, input, *files, nullptr, &looks);
     }
     std::filesystem::remove_all(folder);
     std::printf("%d right, %d wrong\n", right, wrong);
     if (all_at_once) return wrong ? 1 : 0;
-    if (right != 29 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
-    return right == 29 && !wrong ? 0 : 1;
+    if (right != 33 || wrong) std::fprintf(stderr, "%s%d right, %d wrong\n", wrong_ones.c_str(), right, wrong);
+    return right == 33 && !wrong ? 0 : 1;
 }

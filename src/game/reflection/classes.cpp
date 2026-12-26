@@ -29,6 +29,7 @@
 #include "game/tunables/world_tunables.h"
 #include "game/world/actor_class_parts.h"
 #include "game/world/ai_component.h"
+#include "game/world/gullugg_ai.h"
 #include "game/world/ai_navigation.h"
 #include "game/world/ai_states.h"
 #include "game/world/aim_component.h"
@@ -131,6 +132,8 @@ std::span<CClass* const> all_classes() {
         &game::CFleechSwarmEffectsSound::s_class,
         &game::CTunableCharClassGammaAIComponent::s_class,
         &game::CTunableCharClassGammaEvolvedAIComponent::s_class,
+        &game::CCharClassGulluggDiveAttack::s_class,
+        &game::CGulluggDiveAttack::s_class,
         &game::CCharClassGulluggAIComponent::s_class,
         &game::CGulluggAIComponent::s_class,
         &game::CGulluggMovement::s_class,

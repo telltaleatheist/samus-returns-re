@@ -11,6 +11,7 @@ A creature hurts Samus by touching her. Two parts are needed for that. Hers find
 | `CAttack` | `CTypedObject` | `attack.h` (0x77B898, vtable 0x6E0704, 0x10 bytes): one of those attacks. The base says when it may begin, and does nothing in it |
 | `CCharClassAttack` | `CTypedObject` | `attack_settings.h` (0x77BAC8, vtable 0x6CF294, 0x84 bytes): the settings of one attack |
 | `CAttackPreset_Default` | `CAttackPreset`, `CTypedObject` | `attack_settings.h` (0x77C4A0, vtable 0x6D59E0, 0xA0 bytes): one of the presets in them |
+| `CGulluggDiveAttack` | `CAttack` | `gullugg_ai.h` (0x7864E4, vtable 0x6D1AF8, 0x44 bytes): the gullugg's one attack. Its settings are a `CCharClassGulluggDiveAttack` (0x786458, vtable 0x6DC1F4) |
 | `CTsumuriAttackComponent`, `CSwarmAttackComponent`, and eight of bosses and others | `CAttackComponent` or the one above | not ported |
 
 Their settings are a `CCharClassAttackComponent` (0x78E48C, vtable 0x6DA070, 0xB8 bytes), apart from the first two of the last row, which have more. A creature whose attack part isn't ported has its settings, but hurts nobody.
@@ -84,7 +85,26 @@ After an attack its AI pauses for a time between `m_fMinNextAttackTime` and `m_f
 In a behavior tree `CCanAttackCondition` (0x283610) asks for one attack by its name, or for the one that the AI chose. It says no as well while the creature turns (the tag "Turn"). `CAttackAction` (0x27AA68) begins it, and runs until the
 attack is over. When it is aborted, `m_bWaitOnAbort` has it wait for that too.
 
+## The gullugg's dive (0x7864E4)
+
+A gullugg has one attack, `GULLUGG_DIVE_ATTACK`, with one preset (0x412364). It may dive while it flies, when it has been on the screen for 0.4 seconds, Samus is between 50 and 550 units away, and its last attack was 1.5 to 2 seconds ago.
+More must hold (0x5B0408): it goes to a place of its path just then (its AI's +0x920, 0x3685A4), so not on its way back to it; and a circle as wide as Samus gets along the way of the dive without touching a wall.
+
+1. **It begins** (0x330B9C): where Samus is now is where it will dive to, less half of its own size; she may go away meanwhile. It stays, and plays `attackleftinit` or another, by where she is (0x5B05E4): `top` when she is above, from about 24
+   degrees up, `down` only when she is within 26 degrees of straight below, else `left` or `right`.
+2. **It dives** (0x330914) once that is over and an action with "attack" but not "init" in its name plays: its navigation is told to go there at full speed, and its movement turns it that very way (+0x3F4), not only left or right.
+3. **It is over** when it is within 10 units of the place, or when something stops its movement (0x330520, which hears how each step of that went). Then it plays `attackleftend` or the like by what plays (0x330604), or `relax`.
+   When it runs into something it plays the action with the name of the one at play and "end" after it (0x330544), which is the same one, without a look at how far it came.
+4. **At its end** (0x33079C) it looks left or right again, and stands until its tree sends it back to its path.
+
+It hurts by its touch, as at any other time, but more: the action of the dive names another number for it (`fDamageGulluggDive`). None of the checks that are left out below counts for it: its settings and its preset ask for none of them, and its AI's
++0xD9 is 0, so it takes no turns with others. But as long as the search for a way around walls is left out ([ai.md](ai.md)), a gullugg that would go such a way counts as on its path, and may dive.
+
 ## Not ported yet
+
+- In the dive: that one that is frozen stops at once (0x33079C with the entity's +0x1B4).
+- In 0x5E19D4, at 0x5E2530, the AI is asked too (its vtable +0x88). For all but one that is its +0x1A0 again (0x2560C8), which is checked already; one boss has its own answer (0x311020, in the vtable at 0x6D0468, with its +0xD8C and
+  +0xD88).
 
 - **Samus's melee attack:** while her gun part is at one (+0x148), no collider on an enemy's hittable layers hurts her (in 0x2EDFC8).
 - **Samus's counter:** in 0x2E58C4, at a melee attack or a counter her gun part is asked first (0x34BF3C), and may stop the attack.
@@ -98,4 +118,4 @@ attack is over. When it is aborted, `m_bWaitOnAbort` has it wait for that too.
   (+0x4C, bit 0x10), and that "Ignore Attack" may end with the action (in 0x5E2D70).
 - In 0x5B9784: whether the creature looks to its target or away (`m_bCheckViewDirection`, `m_bCheckNotViewDirection`), places that the target must be past (+0x5C, +0x74, +0x8C, 0x5A0384), room behind (+0x48, 0x5DE3A4) and a
   boss's phase (+0x50, +0x54).
-- Every creature's own attacks. As none is there, the lists are empty and no attack begins.
+- Every other creature's own attacks: its list is empty, and no attack begins.
